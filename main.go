@@ -1,7 +1,8 @@
 package main
 
-import "fmt"
+import game "card-fight/internal/game"
 
 func main() {
-	fmt.Println("Hello from card-fight!")
+	gm := game.NewGame()
+	game.RunGame(gm)
 }

@@ -39,8 +39,12 @@ func (g *GameState) GetPlayerByIndex(index uint8) *playerModel.Player {
 	return g.players[index]
 }
 
-func (g *GameState) GetTotalPlayers() uint8 {
-	return uint8(len(g.players))
+func (g *GameState) GetPlayers() []*playerModel.Player {
+	return g.players
+}
+
+func (g *GameState) GetTotalPlayers() int {
+	return len(g.players)
 }
 
 func (g *GameState) AdvanceNextPlayer() {
@@ -69,12 +73,31 @@ func (g *GameState) GetLog() []string {
 	return g.log
 }
 
-func (g *GameState) PrintGameState() {
+func (g *GameState) PrintGameState(debug bool) {
 	fmt.Println("Game State:")
-	fmt.Println("Current Player:", g.GetCurrentPlayer().GetName())
-	fmt.Println("Next Player:", g.GetNextPlayer().GetName())
-	fmt.Println("Previous Player:", g.GetPreviousPlayer().GetName())
-	fmt.Println("Player Count:", g.GetTotalPlayers())
-	fmt.Println("Turn Count:", g.GetTurnCount())
-	fmt.Println("Log:", g.GetLog())
+	fmt.Println("- Turn Count:", g.GetTurnCount())
+	fmt.Println("- Current Player:", g.GetCurrentPlayer().GetName())
+	fmt.Println("- Next Player:", g.GetNextPlayer().GetName())
+	fmt.Println("- Previous Player:", g.GetPreviousPlayer().GetName())
+	fmt.Println("------------------")
+	fmt.Printf("Player State: (%d players)\n", g.GetTotalPlayers())
+	if debug {
+		for i, player := range g.players {
+			fmt.Println("\tPlayer:", player.GetName())
+			fmt.Println("\tHP:", player.GetHP())
+			fmt.Println("\tCurrent deck count:", player.GetDeck().Count())
+			fmt.Println("\tCard on hand:")
+			for _, card := range player.GetHand() {
+				fmt.Printf("\t\t- Name: %s, ATK: %d, DEF: %d\n", card.Name, card.ATK, card.DEF)
+			}
+			fmt.Println("\tCard on field:")
+			for _, card := range player.GetField() {
+				fmt.Printf("\t\t- Name: %s, ATK: %d, DEF: %d\n", card.Name, card.ATK, card.DEF)
+			}
+			if i < g.GetTotalPlayers()-1 {
+				fmt.Println("\t--------------------------------")
+			}
+		}
+	}
+	// fmt.Println("Log:", g.GetLog())
 }

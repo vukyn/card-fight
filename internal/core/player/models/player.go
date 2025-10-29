@@ -2,9 +2,23 @@ package models
 
 import (
 	cardModel "card-fight/internal/core/card/models"
+	deckModel "card-fight/internal/core/deck/models"
 	"card-fight/internal/core/player/constants"
 	cardData "card-fight/internal/data"
 )
+
+func NewPlayer(name string, hp uint32) *Player {
+	return &Player{
+		name: name,
+		state: State{
+			hp:      hp,
+			deck:    deckModel.NewDeck(),
+			discard: make([]*cardModel.Card, 0, constants.MAX_PLAYER_HAND_SIZE),
+			field:   make([]*cardModel.Card, 0, constants.MAX_PLAYER_HAND_SIZE),
+			hand:    make([]*cardModel.Card, 0, constants.MAX_PLAYER_HAND_SIZE),
+		},
+	}
+}
 
 type Player struct {
 	name  string
@@ -38,12 +52,18 @@ func (p *Player) WithHP(hp uint32) *Player {
 	return p
 }
 
-func (p *Player) WithDefaultDeck() *Player {
-	if len(p.state.deck) > 0 {
+func (p *Player) WithDefaultDeck(shuffle bool) *Player {
+	if p.state.deck == nil {
+		p.state.deck = deckModel.NewDeck()
+	}
+	if p.state.deck.Count() > 0 {
 		return p
 	}
 	for i := range cardData.DefaultCards {
 		p.AddCardToDeck(cardData.DefaultCards[i])
+	}
+	if shuffle {
+		p.ShuffleDeck()
 	}
 	return p
 }
@@ -54,7 +74,7 @@ func (p *Player) HasTurn(hasTurn bool) {
 
 /// Card behaviors ///
 
-func (p *Player) GetDeck() []*cardModel.Card {
+func (p *Player) GetDeck() *deckModel.Deck {
 	return p.state.deck
 }
 
@@ -66,16 +86,12 @@ func (p *Player) GetHand() []*cardModel.Card {
 	return p.state.hand
 }
 
-func (p *Player) GetFieldAttack() []*cardModel.Card {
-	return p.state.fieldAttack
-}
-
-func (p *Player) GetFieldDefense() []*cardModel.Card {
-	return p.state.fieldDefense
+func (p *Player) GetField() []*cardModel.Card {
+	return p.state.field
 }
 
 func (p *Player) AddCardToDeck(card *cardModel.Card) {
-	p.state.deck = append(p.state.deck, card)
+	p.state.deck.AddCard(card)
 }
 
 func (p *Player) AddCardToDiscard(card *cardModel.Card) {
@@ -86,12 +102,33 @@ func (p *Player) AddCardToHand(card *cardModel.Card) {
 	p.state.hand = append(p.state.hand, card)
 }
 
+func (p *Player) AddCardToField(card *cardModel.Card) {
+	p.state.field = append(p.state.field, card)
+}
+
+func (p *Player) ShuffleDeck() {
+	p.state.deck.Shuffle()
+}
+
+func (p *Player) DrawCard() *cardModel.Card {
+	return p.state.deck.DrawCard()
+}
+
+func (p *Player) DrawFirstHand() {
+	for range constants.FIRST_HAND_SIZE {
+		card := p.DrawCard()
+		if card == nil {
+			break
+		}
+		p.AddCardToHand(card)
+	}
+}
+
 type State struct {
-	isTurn       bool
-	hp           uint32
-	deck         []*cardModel.Card
-	discard      []*cardModel.Card
-	hand         []*cardModel.Card
-	fieldAttack  []*cardModel.Card
-	fieldDefense []*cardModel.Card
+	isTurn  bool
+	hp      uint32
+	deck    *deckModel.Deck
+	discard []*cardModel.Card
+	hand    []*cardModel.Card
+	field   []*cardModel.Card
 }

@@ -24,16 +24,20 @@ func init() {
 // Init new game state
 func NewGame() *gameModel.GameState {
 	game := new(gameModel.GameState)
-	game.AddPlayer(player.NewPlayer("Player 1", gameConstants.DEFAULT_HP).WithDefaultDeck())
-	game.AddPlayer(player.NewPlayer("Player 2", gameConstants.DEFAULT_HP).WithDefaultDeck())
+	game.AddPlayer(player.NewPlayer("Player 1", gameConstants.DEFAULT_HP).WithDefaultDeck(true))
+	game.AddPlayer(player.NewPlayer("Player 2", gameConstants.DEFAULT_HP).WithDefaultDeck(true))
 	return game
 }
 
 func RunGame(game *gameModel.GameState) {
-	for {
-		game.PrintGameState()
-		AdvanceTurn(game)
+	// for {
+	// 	game.PrintGameState()
+	// 	AdvanceTurn(game)
+	// }
+	for _, player := range game.GetPlayers() {
+		player.DrawFirstHand()
 	}
+	game.PrintGameState(true)
 }
 
 // Advance the turn to the next player
