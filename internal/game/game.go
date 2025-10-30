@@ -5,6 +5,7 @@ import (
 	cardConstants "card-fight/internal/core/card/constants"
 	cardModel "card-fight/internal/core/card/models"
 	player "card-fight/internal/core/player"
+	playerConstants "card-fight/internal/core/player/constants"
 	cardData "card-fight/internal/data"
 	gameConstants "card-fight/internal/game/constants"
 	gameModel "card-fight/internal/game/models"
@@ -99,19 +100,100 @@ func RunGame(game *gameModel.GameState) {
 			game.AddLog(fmt.Sprintf("Coin toss: %s starts", cur.GetName()))
 		}
 
+		// First active turn is 1
+		game.SetTurnCount(1)
+
 		// Main per-turn loop
 		for {
 			clearConsole()
 			cur := game.GetCurrentPlayer()
 			next := game.GetNextPlayer()
-			fmt.Printf("Turn %d - %s's turn (Next: %s)\n", game.GetTurnCount()+1, cur.GetName(), next.GetName())
-			fmt.Println("1. View hand")
-			fmt.Println("2. Get current deck count")
-			fmt.Println("3. Inspect card (by index)")
-			fmt.Println("4. Finish")
+			/*
+				Start-of-turn upkeep:
+					- Reset flags and unlock battle
+					- Draw 1 card or lose by deck-out
+			*/
+			cur.ResetTurnFlags()
+			game.UnlockBattlePhase()
+			card := cur.DrawCard()
+			if card == nil {
+				winner := game.GetNextPlayer()
+				game.DeclareWinner(winner, "deck-out")
+				fmt.Println("Game Over by deck-out.")
+				waitForEnter(reader)
+				return
+			}
+			cur.AddCardToHand(card)
+
+			// Build action availability
+			hand := cur.GetHand()
+			field := cur.GetField()
+			oppField := next.GetField()
+			canInspectHand := len(hand) > 0
+			canInspectField := len(field) > 0
+			canSummon := cur.CanSummon() && len(hand) > 0
+			canChangeStance := false
+			for _, unit := range field {
+				if !unit.StanceChanged {
+					canChangeStance = true
+					break
+				}
+			}
+			canBattle := !game.IsFirstTurn() && !game.IsBattleLocked()
+			if canBattle {
+				// need at least one attacker available
+				canAttack := false
+				for _, u := range field {
+					if u.Stance == cardConstants.StanceAttack && !u.HasAttacked {
+						canAttack = true
+						break
+					}
+				}
+				canBattle = canAttack
+			}
+			canEndBattle := !game.IsBattleLocked()
+
+			green := "\033[32m"
+			red := "\033[31m"
+			reset := "\033[0m"
+
+			fmt.Printf("Turn %d - %s's turn (Next: %s)\n", game.GetTurnCount(), cur.GetName(), next.GetName())
+			fmt.Printf("%s1. View hand%s\n", green, reset)
+			fmt.Printf("%s2. Get current deck count%s\n", green, reset)
+			if canInspectHand {
+				fmt.Printf("%s3. Inspect hand card (by index)%s\n", green, reset)
+			} else {
+				fmt.Printf("%s3. Inspect hand card (by index)%s\n", red, reset)
+			}
+			if canInspectField {
+				fmt.Printf("%s4. Inspect field card (by index)%s\n", green, reset)
+			} else {
+				fmt.Printf("%s4. Inspect field card (by index)%s\n", red, reset)
+			}
+			if canSummon {
+				fmt.Printf("%s5. Summon from hand%s\n", green, reset)
+			} else {
+				fmt.Printf("%s5. Summon from hand%s\n", red, reset)
+			}
+			if canChangeStance {
+				fmt.Printf("%s6. Change stance%s\n", green, reset)
+			} else {
+				fmt.Printf("%s6. Change stance%s\n", red, reset)
+			}
+			if canBattle {
+				fmt.Printf("%s7. Battle Phase%s\n", green, reset)
+			} else {
+				fmt.Printf("%s7. Battle Phase%s\n", red, reset)
+			}
+			if canEndBattle {
+				fmt.Printf("%s8. End Battle Phase%s\n", green, reset)
+			} else {
+				fmt.Printf("%s8. End Battle Phase%s\n", red, reset)
+			}
+			fmt.Printf("%s9. Finish turn%s\n", green, reset)
 			if game.IsDebug() {
-				fmt.Println("5. Print game stats")
-				fmt.Println("6. Print game log")
+				fmt.Println("10. Print game stats")
+				fmt.Println("11. Print game log")
 			}
 
 			opt, err := readInt(reader, "Choose an action: ")
@@ -123,7 +205,6 @@ func RunGame(game *gameModel.GameState) {
 
 			switch opt {
 			case 1:
-				hand := cur.GetHand()
 				if len(hand) == 0 {
 					fmt.Println("Hand is empty.")
 				} else {
@@ -137,19 +218,13 @@ func RunGame(game *gameModel.GameState) {
 				fmt.Printf("Deck count: %d\n", cur.GetDeck().Count())
 				waitForEnter(reader)
 			case 3:
-				hand := cur.GetHand()
-				if len(hand) == 0 {
-					fmt.Println("Hand is empty.")
+				if !canInspectHand {
+					fmt.Println("Cannot inspect: hand is empty.")
 					waitForEnter(reader)
 					continue
 				}
-				idx, err := readInt(reader, "Enter card index: ")
-				if err != nil {
-					fmt.Println("Invalid input. Please enter a number.")
-					waitForEnter(reader)
-					continue
-				}
-				if idx < 0 || idx >= len(hand) {
+				idx, err := readInt(reader, "Enter hand card index: ")
+				if err != nil || idx < 0 || idx >= len(hand) {
 					fmt.Println("Invalid index.")
 					waitForEnter(reader)
 					continue
@@ -158,8 +233,190 @@ func RunGame(game *gameModel.GameState) {
 				fmt.Printf("Card [%d]: %s (ATK %d, DEF %d)\n", idx, c.Name, c.ATK, c.DEF)
 				waitForEnter(reader)
 			case 4:
-				AdvanceTurn(game) // Continue to next player
+				if !canInspectField {
+					fmt.Println("Cannot inspect: field is empty.")
+					waitForEnter(reader)
+					continue
+				}
+				for i, u := range field {
+					fmt.Printf("[%d] %s [%s] ATK:%d DEF:%d\n", i, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF)
+				}
+				idx, err := readInt(reader, "Enter field card index: ")
+				if err != nil || idx < 0 || idx >= len(field) {
+					fmt.Println("Invalid index.")
+					waitForEnter(reader)
+					continue
+				}
+				u := field[idx]
+				fmt.Printf("Field [%d]: %s [%s] ATK:%d DEF:%d (attacked:%t, changed:%t)\n", idx, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF, u.HasAttacked, u.StanceChanged)
+				waitForEnter(reader)
 			case 5:
+				if !canSummon {
+					fmt.Println("Cannot summon: field full or already summoned or empty hand.")
+					waitForEnter(reader)
+					continue
+				}
+				// choose card from hand
+				for i, c := range hand {
+					fmt.Printf("[%d] %s (ATK %d, DEF %d)\n", i, c.Name, c.ATK, c.DEF)
+				}
+				hIdx, err := readInt(reader, "Choose hand index to summon: ")
+				if err != nil || hIdx < 0 || hIdx >= len(hand) {
+					fmt.Println("Invalid index.")
+					waitForEnter(reader)
+					continue
+				}
+				// choose stance
+				stanceAttack := cardConstants.StanceAttack
+				stanceDefense := cardConstants.StanceDefense
+				fmt.Printf("Choose stance: %d = Attack, %d = Defense\n", stanceAttack, stanceDefense)
+				sRaw, err := readInt(reader, "Enter stance: ")
+				if err != nil || (sRaw != int(stanceAttack) && sRaw != int(stanceDefense)) {
+					fmt.Println("Invalid stance.")
+					waitForEnter(reader)
+					continue
+				}
+				// move card from hand to field with chosen stance
+				card := cur.RemoveCardFromHandAt(hIdx)
+				if card == nil {
+					fmt.Println("Failed to pick card.")
+					waitForEnter(reader)
+					continue
+				}
+				if !cur.AddCardToFieldWithStance(card, cardConstants.Stance(sRaw)) {
+					// rollback to hand
+					cur.AddCardToHand(card)
+					fmt.Printf("Field full (max %d).\n", playerConstants.MAX_FIELD_SIZE)
+					waitForEnter(reader)
+					continue
+				}
+				cur.MarkSummoned()
+				game.AddLog(fmt.Sprintf("%s summoned %s", cur.GetName(), card.Name))
+			case 6:
+				if !canChangeStance {
+					fmt.Println("No card can change stance.")
+					waitForEnter(reader)
+					continue
+				}
+				for i, u := range field {
+					changed := ""
+					if u.StanceChanged {
+						changed = " (changed)"
+					}
+					fmt.Printf("[%d] %s [%s]%s\n", i, u.Card.Name, cardConstants.StanceNames[u.Stance], changed)
+				}
+				fIdx, err := readInt(reader, "Choose field index to toggle stance: ")
+				if err != nil || fIdx < 0 || fIdx >= len(field) {
+					fmt.Println("Invalid index.")
+					waitForEnter(reader)
+					continue
+				}
+				if field[fIdx].SummonedThisTurn {
+					fmt.Println("Cannot change stance: this card was summoned this turn.")
+					waitForEnter(reader)
+					continue
+				}
+				if field[fIdx].StanceChanged {
+					fmt.Println("This card already changed stance this turn.")
+					waitForEnter(reader)
+					continue
+				}
+				if field[fIdx].Stance == cardConstants.StanceAttack {
+					field[fIdx].Stance = cardConstants.StanceDefense
+				} else {
+					field[fIdx].Stance = cardConstants.StanceAttack
+				}
+				field[fIdx].StanceChanged = true
+				fmt.Println("Stance changed.")
+				waitForEnter(reader)
+			case 7:
+				if !canBattle {
+					fmt.Println("Cannot enter Battle Phase now.")
+					waitForEnter(reader)
+					continue
+				}
+				// choose attacker
+				attackers := make([]int, 0, len(field))
+				for i, u := range field {
+					if u.Stance == cardConstants.StanceAttack && !u.HasAttacked {
+						attackers = append(attackers, i)
+					}
+				}
+				if len(attackers) == 0 {
+					fmt.Println("No available attackers.")
+					waitForEnter(reader)
+					continue
+				}
+				for _, i := range attackers {
+					u := field[i]
+					fmt.Printf("[%d] %s ATK:%d\n", i, u.Card.Name, u.Card.ATK)
+				}
+				aIdx, err := readInt(reader, "Choose attacker index: ")
+				if err != nil || aIdx < 0 || aIdx >= len(field) || !(field[aIdx].Stance == cardConstants.StanceAttack && !field[aIdx].HasAttacked) {
+					fmt.Println("Invalid attacker.")
+					waitForEnter(reader)
+					continue
+				}
+				// if opponent has field choose target; else direct
+				if len(oppField) > 0 {
+					for i, u := range oppField {
+						fmt.Printf("Target [%d] %s [%s] ATK:%d DEF:%d\n", i, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF)
+					}
+					tIdx, err := readInt(reader, "Choose target index: ")
+					if err != nil || tIdx < 0 || tIdx >= len(oppField) {
+						fmt.Println("Invalid target.")
+						waitForEnter(reader)
+						continue
+					}
+					damage := ResolveBattle(field[aIdx].Card, oppField[tIdx].Card, oppField[tIdx].Stance)
+					if damage > 0 {
+						// Opponent takes damage
+						next.ReduceHP(uint32(damage))
+						game.AddLog(fmt.Sprintf("%s dealt %d to %s", cur.GetName(), damage, next.GetName()))
+						// Defeated: remove target to discard (using our rule: damage>0)
+						if card := next.RemoveCardFromFieldAt(tIdx); card != nil {
+							next.AddCardToDiscard(card)
+							game.AddLog(fmt.Sprintf("%s moved %s to discard", next.GetName(), card.Name))
+						}
+					} else if damage < 0 {
+						cur.ReduceHP(uint32(-damage))
+						game.AddLog(fmt.Sprintf("%s took %d recoil damage", cur.GetName(), -damage))
+					} else {
+						game.AddLog("Battle resulted in 0 damage")
+					}
+				} else {
+					// direct attack
+					next.ReduceHP(field[aIdx].Card.ATK)
+					game.AddLog(fmt.Sprintf("Direct attack: %s dealt %d to %s", cur.GetName(), field[aIdx].Card.ATK, next.GetName()))
+				}
+				// mark attacker
+				field[aIdx].HasAttacked = true
+				// Check HP-based game over
+				if cur.GetHP() == 0 {
+					game.DeclareWinner(game.GetNextPlayer(), "hp")
+					fmt.Println("Game Over by HP.")
+					waitForEnter(reader)
+					return
+				}
+				if next.GetHP() == 0 {
+					game.DeclareWinner(game.GetCurrentPlayer(), "hp")
+					fmt.Println("Game Over by HP.")
+					waitForEnter(reader)
+					return
+				}
+			case 8:
+				if !canEndBattle {
+					fmt.Println("Battle already ended.")
+					waitForEnter(reader)
+					continue
+				}
+				game.LockBattlePhase()
+				fmt.Println("Battle Phase ended.")
+				waitForEnter(reader)
+			case 9:
+				AdvanceTurn(game) // next player's turn
+				// continue loop to new player; drawing will happen at the top
+			case 10:
 				if game.IsDebug() {
 					fmt.Println("--------------------------------")
 					game.PrintGameState(true)
@@ -168,7 +425,7 @@ func RunGame(game *gameModel.GameState) {
 					fmt.Println("Debug mode is not enabled. Please enable debug mode to use this option.")
 					waitForEnter(reader)
 				}
-			case 6:
+			case 11:
 				if game.IsDebug() {
 					fmt.Println("--------------------------------")
 					fmt.Println("Game log:")
@@ -202,10 +459,10 @@ func AdvanceTurn(game *gameModel.GameState) {
 }
 
 // Resolve the battle between the attacker and the defender (returns the damage dealt)
-func ResolveBattle(attacker *cardModel.Card, defender *cardModel.Card, defenseStance bool) int32 {
+func ResolveBattle(attacker *cardModel.Card, defender *cardModel.Card, stance cardConstants.Stance) int32 {
 	attackerATK := attacker.ATK
 	defenderATK := defender.ATK
-	if defenseStance {
+	if stance == cardConstants.StanceDefense {
 		defenderATK = defender.DEF
 	}
 	return int32(attackerATK - defenderATK)

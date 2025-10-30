@@ -1,6 +1,7 @@
 package models
 
 import (
+	cardConstants "card-fight/internal/core/card/constants"
 	cardModel "card-fight/internal/core/card/models"
 	deckModel "card-fight/internal/core/deck/models"
 	"card-fight/internal/core/player/constants"
@@ -14,7 +15,7 @@ func NewPlayer(name string, hp uint32) *Player {
 			hp:      hp,
 			deck:    deckModel.NewDeck(),
 			discard: make([]*cardModel.Card, 0, constants.MAX_PLAYER_HAND_SIZE),
-			field:   make([]*cardModel.Card, 0, constants.MAX_PLAYER_HAND_SIZE),
+			field:   make([]FieldUnit, 0, constants.MAX_FIELD_SIZE),
 			hand:    make([]*cardModel.Card, 0, constants.MAX_PLAYER_HAND_SIZE),
 		},
 	}
@@ -52,6 +53,14 @@ func (p *Player) WithHP(hp uint32) *Player {
 	return p
 }
 
+func (p *Player) ReduceHP(amount uint32) {
+	if amount >= p.state.hp {
+		p.state.hp = 0
+		return
+	}
+	p.state.hp -= amount
+}
+
 func (p *Player) WithDefaultDeck(shuffle bool) *Player {
 	if p.state.deck == nil {
 		p.state.deck = deckModel.NewDeck()
@@ -86,7 +95,7 @@ func (p *Player) GetHand() []*cardModel.Card {
 	return p.state.hand
 }
 
-func (p *Player) GetField() []*cardModel.Card {
+func (p *Player) GetField() []FieldUnit {
 	return p.state.field
 }
 
@@ -102,8 +111,55 @@ func (p *Player) AddCardToHand(card *cardModel.Card) {
 	p.state.hand = append(p.state.hand, card)
 }
 
-func (p *Player) AddCardToField(card *cardModel.Card) {
-	p.state.field = append(p.state.field, card)
+func (p *Player) AddCardToFieldWithStance(card *cardModel.Card, stance cardConstants.Stance) bool {
+	if len(p.state.field) >= constants.MAX_FIELD_SIZE {
+		return false
+	}
+	p.state.field = append(p.state.field, FieldUnit{
+		Card:             card,
+		Stance:           stance,
+		SummonedThisTurn: true,
+	})
+	return true
+}
+
+func (p *Player) RemoveCardFromFieldAt(index int) *cardModel.Card {
+	if index < 0 || index >= len(p.state.field) {
+		return nil
+	}
+	card := p.state.field[index].Card
+	p.state.field = append(p.state.field[:index], p.state.field[index+1:]...)
+	return card
+}
+
+func (p *Player) CanSummon() bool {
+	return !p.state.hasSummoned && len(p.state.field) < constants.MAX_FIELD_SIZE
+}
+
+func (p *Player) ResetTurnFlags() {
+	p.state.hasSummoned = false
+	for i := range p.state.field {
+		p.state.field[i].HasAttacked = false
+		p.state.field[i].StanceChanged = false
+		p.state.field[i].SummonedThisTurn = false
+	}
+}
+
+func (p *Player) HasSummoned() bool {
+	return p.state.hasSummoned
+}
+
+func (p *Player) MarkSummoned() {
+	p.state.hasSummoned = true
+}
+
+func (p *Player) RemoveCardFromHandAt(index int) *cardModel.Card {
+	if index < 0 || index >= len(p.state.hand) {
+		return nil
+	}
+	c := p.state.hand[index]
+	p.state.hand = append(p.state.hand[:index], p.state.hand[index+1:]...)
+	return c
 }
 
 func (p *Player) ShuffleDeck() {
@@ -125,10 +181,19 @@ func (p *Player) DrawFirstHand() {
 }
 
 type State struct {
-	isTurn  bool
-	hp      uint32
-	deck    *deckModel.Deck
-	discard []*cardModel.Card
-	hand    []*cardModel.Card
-	field   []*cardModel.Card
+	isTurn      bool
+	hp          uint32
+	deck        *deckModel.Deck
+	discard     []*cardModel.Card
+	hand        []*cardModel.Card
+	field       []FieldUnit
+	hasSummoned bool
+}
+
+type FieldUnit struct {
+	Card             *cardModel.Card
+	Stance           cardConstants.Stance
+	HasAttacked      bool
+	StanceChanged    bool
+	SummonedThisTurn bool
 }
