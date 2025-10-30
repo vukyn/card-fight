@@ -7,10 +7,22 @@ import (
 )
 
 type GameState struct {
+	debug              bool
 	players            []*playerModel.Player
 	currentPlayerIndex uint8
 	turnCount          uint16
 	log                []string
+}
+
+// Debug behaviors ///
+
+func (g *GameState) IsDebug() bool {
+	return g.debug
+}
+
+func (g *GameState) WithDebug(debug bool) *GameState {
+	g.debug = debug
+	return g
 }
 
 /// Player behaviors ///
@@ -35,8 +47,13 @@ func (g *GameState) GetPreviousPlayer() *playerModel.Player {
 	return g.players[(g.currentPlayerIndex-1+constants.MAX_PLAYERS)%constants.MAX_PLAYERS]
 }
 
-func (g *GameState) GetPlayerByIndex(index uint8) *playerModel.Player {
-	return g.players[index]
+// Get the player at index with a boolean indicating validity
+func (g *GameState) GetPlayerAt(index uint8) (*playerModel.Player, bool) {
+	if int(index) < 0 || int(index) >= len(g.players) {
+		g.AddLog(fmt.Sprintf("Player index %d is invalid. Cannot get player (total: %d).", index, len(g.players)))
+		return nil, false
+	}
+	return g.players[index], true
 }
 
 func (g *GameState) GetPlayers() []*playerModel.Player {
@@ -73,15 +90,17 @@ func (g *GameState) GetLog() []string {
 	return g.log
 }
 
-func (g *GameState) PrintGameState(debug bool) {
+func (g *GameState) PrintGameState(withDetails bool) {
 	fmt.Println("Game State:")
 	fmt.Println("- Turn Count:", g.GetTurnCount())
 	fmt.Println("- Current Player:", g.GetCurrentPlayer().GetName())
 	fmt.Println("- Next Player:", g.GetNextPlayer().GetName())
-	fmt.Println("- Previous Player:", g.GetPreviousPlayer().GetName())
+	if g.turnCount > 0 {
+		fmt.Println("- Previous Player:", g.GetPreviousPlayer().GetName())
+	}
 	fmt.Println("------------------")
 	fmt.Printf("Player State: (%d players)\n", g.GetTotalPlayers())
-	if debug {
+	if withDetails {
 		for i, player := range g.players {
 			fmt.Println("\tPlayer:", player.GetName())
 			fmt.Println("\tHP:", player.GetHP())

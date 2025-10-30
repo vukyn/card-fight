@@ -1,5 +1,6 @@
 # Makefile for card-fight
+DEBUG=false
 
 run:
-	go run main.go
+	go run main.go -debug=$(DEBUG)
 	

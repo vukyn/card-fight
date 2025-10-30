@@ -1,8 +1,16 @@
 package main
 
-import game "card-fight/internal/game"
+import (
+	game "card-fight/internal/game"
+	"flag"
+	"fmt"
+)
 
 func main() {
-	gm := game.NewGame()
+	debug := flag.Bool("debug", false, "enable debug mode")
+	flag.Parse()
+	fmt.Println("Debug mode:", *debug)
+
+	gm := game.NewGame(*debug)
 	game.RunGame(gm)
 }

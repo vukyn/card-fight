@@ -59,8 +59,8 @@ func (p *Player) WithDefaultDeck(shuffle bool) *Player {
 	if p.state.deck.Count() > 0 {
 		return p
 	}
-	for i := range cardData.DefaultCards {
-		p.AddCardToDeck(cardData.DefaultCards[i])
+	for i := range cardData.DefaultCardPool {
+		p.AddCardToDeck(cardData.DefaultCardPool[i])
 	}
 	if shuffle {
 		p.ShuffleDeck()
