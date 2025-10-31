@@ -152,8 +152,12 @@ func (g *GameState) PrintGameState(withDetails bool) {
 				fmt.Printf("\t\t- Name: %s, ATK: %d, DEF: %d\n", card.Name, card.ATK, card.DEF)
 			}
 			fmt.Println("\tCard on field:")
-			for _, unit := range player.GetField() {
-				fmt.Printf("\t\t- %s [%s] ATK:%d DEF:%d (attacked:%t, changed:%t)\n", unit.Card.Name, cardConstants.StanceNames[unit.Stance], unit.Card.ATK, unit.Card.DEF, unit.HasAttacked, unit.StanceChanged)
+			if len(player.GetField()) == 0 {
+				fmt.Println("\t\t (none)")
+			} else {
+				for _, unit := range player.GetField() {
+					fmt.Printf("\t\t- %s [%s] ATK:%d DEF:%d (attacked:%t, changed:%t, summoned this turn:%t)\n", unit.Card.Name, cardConstants.StanceNames[unit.Stance], unit.Card.ATK, unit.Card.DEF, unit.HasAttacked, unit.StanceChanged, unit.SummonedThisTurn)
+				}
 			}
 			if i < g.GetTotalPlayers()-1 {
 				fmt.Println("\t--------------------------------")

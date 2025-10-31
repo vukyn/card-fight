@@ -62,18 +62,30 @@ func RunGame(game *gameModel.GameState) {
 		}
 
 		// Start game: input names for P1 and P2 using safe accessor
-		for i := 0; i < 2; i++ {
-			name := readLine(reader, fmt.Sprintf("Enter name for P%d: ", i+1))
-			if strings.TrimSpace(name) == "" {
-				fmt.Println("Name cannot be empty. Try again.")
-				i--
-				continue
+		if game.IsDebug() {
+			for i := range 2 {
+				if p, ok := game.GetPlayerAt(uint8(i)); ok {
+					name := fmt.Sprintf("P%d", i+1)
+					p.WithName(name)
+					game.AddLog(fmt.Sprintf("Player %d assigned name %s", i+1, name))
+				} else {
+					fmt.Printf("Player index %d is invalid. Cannot assign name.\n", i)
+				}
 			}
-			if p, ok := game.GetPlayerAt(uint8(i)); ok {
-				p.WithName(name)
-				game.AddLog(fmt.Sprintf("Player %d assigned name %s", i+1, name))
-			} else {
-				fmt.Printf("Player index %d is invalid. Cannot assign name.\n", i)
+		} else {
+			for i := 0; i < 2; i++ {
+				name := readLine(reader, fmt.Sprintf("Enter name for P%d: ", i+1))
+				if strings.TrimSpace(name) == "" {
+					fmt.Println("Name cannot be empty. Try again.")
+					i--
+					continue
+				}
+				if p, ok := game.GetPlayerAt(uint8(i)); ok {
+					p.WithName(name)
+					game.AddLog(fmt.Sprintf("Player %d assigned name %s", i+1, name))
+				} else {
+					fmt.Printf("Player index %d is invalid. Cannot assign name.\n", i)
+				}
 			}
 		}
 
@@ -108,22 +120,12 @@ func RunGame(game *gameModel.GameState) {
 			clearConsole()
 			cur := game.GetCurrentPlayer()
 			next := game.GetNextPlayer()
+
 			/*
 				Start-of-turn upkeep:
 					- Reset flags and unlock battle
 					- Draw 1 card or lose by deck-out
 			*/
-			cur.ResetTurnFlags()
-			game.UnlockBattlePhase()
-			card := cur.DrawCard()
-			if card == nil {
-				winner := game.GetNextPlayer()
-				game.DeclareWinner(winner, "deck-out")
-				fmt.Println("Game Over by deck-out.")
-				waitForEnter(reader)
-				return
-			}
-			cur.AddCardToHand(card)
 
 			// Build action availability
 			hand := cur.GetHand()
@@ -134,6 +136,9 @@ func RunGame(game *gameModel.GameState) {
 			canSummon := cur.CanSummon() && len(hand) > 0
 			canChangeStance := false
 			for _, unit := range field {
+				if unit.SummonedThisTurn {
+					continue
+				}
 				if !unit.StanceChanged {
 					canChangeStance = true
 					break
@@ -151,7 +156,22 @@ func RunGame(game *gameModel.GameState) {
 				}
 				canBattle = canAttack
 			}
-			canEndBattle := !game.IsBattleLocked()
+			canEndBattle := !game.IsBattleLocked() && !game.IsFirstTurn()
+			if canEndBattle {
+				// if no card on field, cannot end battle
+				if len(field) == 0 {
+					canEndBattle = false
+				} else {
+					// if no card attacked yet, cannot end battle
+					for _, u := range field {
+						if u.Stance == cardConstants.StanceAttack && !u.HasAttacked {
+							canEndBattle = false
+							break
+						}
+					}
+				}
+			}
+			canFinishTurn := !canEndBattle
 
 			green := "\033[32m"
 			red := "\033[31m"
@@ -190,7 +210,11 @@ func RunGame(game *gameModel.GameState) {
 			} else {
 				fmt.Printf("%s8. End Battle Phase%s\n", red, reset)
 			}
-			fmt.Printf("%s9. Finish turn%s\n", green, reset)
+			if canFinishTurn {
+				fmt.Printf("%s9. Finish turn%s\n", green, reset)
+			} else {
+				fmt.Printf("%s9. Finish turn%s\n", red, reset)
+			}
 			if game.IsDebug() {
 				fmt.Println("10. Print game stats")
 				fmt.Println("11. Print game log")
@@ -223,6 +247,9 @@ func RunGame(game *gameModel.GameState) {
 					waitForEnter(reader)
 					continue
 				}
+				for i, c := range hand {
+					fmt.Printf("[%d] %s (ATK %d, DEF %d)\n", i, c.Name, c.ATK, c.DEF)
+				}
 				idx, err := readInt(reader, "Enter hand card index: ")
 				if err != nil || idx < 0 || idx >= len(hand) {
 					fmt.Println("Invalid index.")
@@ -230,7 +257,7 @@ func RunGame(game *gameModel.GameState) {
 					continue
 				}
 				c := hand[idx]
-				fmt.Printf("Card [%d]: %s (ATK %d, DEF %d)\n", idx, c.Name, c.ATK, c.DEF)
+				fmt.Printf("Card [%d]: %s ATK %d, DEF %d\n", idx, c.Name, c.ATK, c.DEF)
 				waitForEnter(reader)
 			case 4:
 				if !canInspectField {
@@ -248,7 +275,7 @@ func RunGame(game *gameModel.GameState) {
 					continue
 				}
 				u := field[idx]
-				fmt.Printf("Field [%d]: %s [%s] ATK:%d DEF:%d (attacked:%t, changed:%t)\n", idx, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF, u.HasAttacked, u.StanceChanged)
+				fmt.Printf("Field [%d]: %s [%s] ATK:%d DEF:%d (attacked:%t, changed:%t, summoned this turn:%t)\n", idx, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF, u.HasAttacked, u.StanceChanged, u.SummonedThisTurn)
 				waitForEnter(reader)
 			case 5:
 				if !canSummon {
@@ -291,7 +318,7 @@ func RunGame(game *gameModel.GameState) {
 					continue
 				}
 				cur.MarkSummoned()
-				game.AddLog(fmt.Sprintf("%s summoned %s", cur.GetName(), card.Name))
+				game.AddLog(fmt.Sprintf("%s summoned %s at stance %s", cur.GetName(), card.Name, cardConstants.StanceNames[cardConstants.Stance(sRaw)]))
 			case 6:
 				if !canChangeStance {
 					fmt.Println("No card can change stance.")
@@ -406,15 +433,23 @@ func RunGame(game *gameModel.GameState) {
 				}
 			case 8:
 				if !canEndBattle {
-					fmt.Println("Battle already ended.")
+					fmt.Println("Cannot end Battle Phase: battle not started or already ended.")
 					waitForEnter(reader)
 					continue
 				}
 				game.LockBattlePhase()
-				fmt.Println("Battle Phase ended.")
-				waitForEnter(reader)
 			case 9:
-				AdvanceTurn(game) // next player's turn
+				if !canFinishTurn {
+					fmt.Println("Cannot finish turn: battle not ended.")
+					waitForEnter(reader)
+					continue
+				}
+				ok, reason := AdvanceTurn(game) // next player's turn
+				if !ok {
+					fmt.Println("Game Over by", reason)
+					waitForEnter(reader)
+					return
+				}
 				// continue loop to new player; drawing will happen at the top
 			case 10:
 				if game.IsDebug() {
@@ -451,11 +486,26 @@ func CoinToss() bool {
 	return rand.IntN(2) == 0 // 0 for true, 1 for false
 }
 
-// Advance the turn to the next player
-func AdvanceTurn(game *gameModel.GameState) {
+// Advance the turn to the next player (success, reason)
+func AdvanceTurn(game *gameModel.GameState) (bool, string) {
+	next := game.GetNextPlayer()
+	cur := game.GetCurrentPlayer()
+	cur.ResetTurnFlags()
+
+	game.UnlockBattlePhase()
 	game.IncreaseTurnCount()
 	game.AdvanceNextPlayer()
 	game.AddLog(fmt.Sprintf("Turn %d: %s takes turn", game.GetTurnCount(), game.GetCurrentPlayer().GetName()))
+
+	// draw card
+	card := next.DrawCard()
+	if card == nil {
+		game.DeclareWinner(cur, "deck-out")
+		return false, "deck-out"
+	}
+	next.AddCardToHand(card)
+	game.AddLog(fmt.Sprintf("Turn %d: %s draws %s", game.GetTurnCount(), next.GetName(), card.Name))
+	return true, ""
 }
 
 // Resolve the battle between the attacker and the defender (returns the damage dealt)
