@@ -326,25 +326,14 @@ func RunGame(game *gameModel.GameState) {
 					continue
 				}
 				for i, u := range field {
-					changed := ""
-					if u.StanceChanged {
-						changed = " (changed)"
+					if u.StanceChanged || u.SummonedThisTurn {
+						continue
 					}
-					fmt.Printf("[%d] %s [%s]%s\n", i, u.Card.Name, cardConstants.StanceNames[u.Stance], changed)
+					fmt.Printf("[%d] %s [%s]\n", i, u.Card.Name, cardConstants.StanceNames[u.Stance])
 				}
 				fIdx, err := readInt(reader, "Choose field index to toggle stance: ")
-				if err != nil || fIdx < 0 || fIdx >= len(field) {
+				if err != nil || fIdx < 0 || fIdx >= len(field) || field[fIdx].SummonedThisTurn || field[fIdx].StanceChanged {
 					fmt.Println("Invalid index.")
-					waitForEnter(reader)
-					continue
-				}
-				if field[fIdx].SummonedThisTurn {
-					fmt.Println("Cannot change stance: this card was summoned this turn.")
-					waitForEnter(reader)
-					continue
-				}
-				if field[fIdx].StanceChanged {
-					fmt.Println("This card already changed stance this turn.")
 					waitForEnter(reader)
 					continue
 				}
@@ -354,8 +343,6 @@ func RunGame(game *gameModel.GameState) {
 					field[fIdx].Stance = cardConstants.StanceAttack
 				}
 				field[fIdx].StanceChanged = true
-				fmt.Println("Stance changed.")
-				waitForEnter(reader)
 			case 7:
 				if !canBattle {
 					fmt.Println("Cannot enter Battle Phase now.")
