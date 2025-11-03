@@ -163,11 +163,14 @@ func RunGame(game *gameModel.GameState) {
 					canEndBattle = false
 				} else {
 					// if no card attacked yet, cannot end battle
+					c := 0
 					for _, u := range field {
 						if u.Stance == cardConstants.StanceAttack && !u.HasAttacked {
-							canEndBattle = false
-							break
+							c++
 						}
+					}
+					if c == len(field) {
+						canEndBattle = false
 					}
 				}
 			}
@@ -220,6 +223,27 @@ func RunGame(game *gameModel.GameState) {
 				fmt.Println("11. Print game log")
 			}
 
+			// Extended inspect actions
+			canInspectOppField := len(oppField) > 0
+			if canInspectOppField {
+				fmt.Printf("%s12. Inspect opponent field%s\n", green, reset)
+			} else {
+				fmt.Printf("%s12. Inspect opponent field%s\n", red, reset)
+			}
+			fmt.Printf("%s13. Inspect opponent deck count%s\n", green, reset)
+			canInspectOwnDiscard := len(cur.GetDiscard()) > 0
+			if canInspectOwnDiscard {
+				fmt.Printf("%s14. Inspect your discard pile%s\n", green, reset)
+			} else {
+				fmt.Printf("%s14. Inspect your discard pile%s\n", red, reset)
+			}
+			canInspectOppDiscard := len(next.GetDiscard()) > 0
+			if canInspectOppDiscard {
+				fmt.Printf("%s15. Inspect opponent discard pile%s\n", green, reset)
+			} else {
+				fmt.Printf("%s15. Inspect opponent discard pile%s\n", red, reset)
+			}
+
 			opt, err := readInt(reader, "Choose an action: ")
 			if err != nil {
 				fmt.Println("Invalid input. Please enter a number.")
@@ -232,6 +256,7 @@ func RunGame(game *gameModel.GameState) {
 				if len(hand) == 0 {
 					fmt.Println("Hand is empty.")
 				} else {
+					game.AddLog(fmt.Sprintf("%s inspected hand", cur.GetName()))
 					fmt.Println("Your hand:")
 					for i, c := range hand {
 						fmt.Printf("[%d] %s (ATK %d, DEF %d)\n", i, c.Name, c.ATK, c.DEF)
@@ -239,6 +264,7 @@ func RunGame(game *gameModel.GameState) {
 				}
 				waitForEnter(reader)
 			case 2:
+				game.AddLog(fmt.Sprintf("%s inspected deck count (%d)", cur.GetName(), cur.GetDeck().Count()))
 				fmt.Printf("Deck count: %d\n", cur.GetDeck().Count())
 				waitForEnter(reader)
 			case 3:
@@ -257,6 +283,7 @@ func RunGame(game *gameModel.GameState) {
 					continue
 				}
 				c := hand[idx]
+				game.AddLog(fmt.Sprintf("%s inspected hand card at index %d (%s)", cur.GetName(), idx, c.Name))
 				fmt.Printf("Card [%d]: %s ATK %d, DEF %d\n", idx, c.Name, c.ATK, c.DEF)
 				waitForEnter(reader)
 			case 4:
@@ -275,6 +302,7 @@ func RunGame(game *gameModel.GameState) {
 					continue
 				}
 				u := field[idx]
+				game.AddLog(fmt.Sprintf("%s inspected field card at index %d (%s)", cur.GetName(), idx, u.Card.Name))
 				fmt.Printf("Field [%d]: %s [%s] ATK:%d DEF:%d (attacked:%t, changed:%t, summoned this turn:%t)\n", idx, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF, u.HasAttacked, u.StanceChanged, u.SummonedThisTurn)
 				waitForEnter(reader)
 			case 5:
@@ -343,6 +371,7 @@ func RunGame(game *gameModel.GameState) {
 					field[fIdx].Stance = cardConstants.StanceAttack
 				}
 				field[fIdx].StanceChanged = true
+				game.AddLog(fmt.Sprintf("%s changed stance of %s to %s", cur.GetName(), field[fIdx].Card.Name, cardConstants.StanceNames[field[fIdx].Stance]))
 			case 7:
 				if !canBattle {
 					fmt.Println("Cannot enter Battle Phase now.")
@@ -382,6 +411,21 @@ func RunGame(game *gameModel.GameState) {
 						waitForEnter(reader)
 						continue
 					}
+					// Mutual destruction rule: both in Attack and equal ATK
+					if oppField[tIdx].Stance == cardConstants.StanceAttack && field[aIdx].Card.ATK == oppField[tIdx].Card.ATK {
+						// remove defender first
+						if card := next.RemoveCardFromFieldAt(tIdx); card != nil {
+							next.AddCardToDiscard(card)
+							game.AddLog(fmt.Sprintf("Mutual destruction: %s's %s destroyed", next.GetName(), card.Name))
+						}
+						// remove attacker
+						if card := cur.RemoveCardFromFieldAt(aIdx); card != nil {
+							cur.AddCardToDiscard(card)
+							game.AddLog(fmt.Sprintf("Mutual destruction: %s's %s destroyed", cur.GetName(), card.Name))
+						}
+						waitForEnter(reader)
+						break
+					}
 					damage := ResolveBattle(field[aIdx].Card, oppField[tIdx].Card, oppField[tIdx].Stance)
 					if damage > 0 {
 						// Opponent takes damage
@@ -404,7 +448,9 @@ func RunGame(game *gameModel.GameState) {
 					game.AddLog(fmt.Sprintf("Direct attack: %s dealt %d to %s", cur.GetName(), field[aIdx].Card.ATK, next.GetName()))
 				}
 				// mark attacker
-				field[aIdx].HasAttacked = true
+				if aIdx >= 0 && aIdx < len(field) {
+					field[aIdx].HasAttacked = true
+				}
 				// Check HP-based game over
 				if cur.GetHP() == 0 {
 					game.DeclareWinner(game.GetNextPlayer(), "hp")
@@ -424,6 +470,7 @@ func RunGame(game *gameModel.GameState) {
 					waitForEnter(reader)
 					continue
 				}
+				game.AddLog(fmt.Sprintf("Turn %d: %s ended Battle Phase", game.GetTurnCount(), cur.GetName()))
 				game.LockBattlePhase()
 			case 9:
 				if !canFinishTurn {
@@ -431,6 +478,7 @@ func RunGame(game *gameModel.GameState) {
 					waitForEnter(reader)
 					continue
 				}
+				game.AddLog(fmt.Sprintf("Turn %d: %s finished turn", game.GetTurnCount(), cur.GetName()))
 				ok, reason := AdvanceTurn(game) // next player's turn
 				if !ok {
 					fmt.Println("Game Over by", reason)
@@ -460,6 +508,73 @@ func RunGame(game *gameModel.GameState) {
 					fmt.Println("Debug mode is not enabled. Please enable debug mode to use this option.")
 					waitForEnter(reader)
 				}
+			case 12:
+				// Inspect opponent field
+				if len(oppField) == 0 {
+					fmt.Println("Opponent field is empty.")
+					waitForEnter(reader)
+					continue
+				}
+				for i, u := range oppField {
+					fmt.Printf("[%d] %s [%s] ATK:%d DEF:%d\n", i, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF)
+				}
+				idx, err := readInt(reader, "Enter opponent field index: ")
+				if err != nil || idx < 0 || idx >= len(oppField) {
+					fmt.Println("Invalid index.")
+					waitForEnter(reader)
+					continue
+				}
+				u := oppField[idx]
+				game.AddLog(fmt.Sprintf("%s inspected opponent field card at index %d (%s)", cur.GetName(), idx, u.Card.Name))
+				fmt.Printf("Opponent Field [%d]: %s [%s] ATK:%d DEF:%d (attacked:%t, changed:%t, summoned this turn:%t)\n", idx, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF, u.HasAttacked, u.StanceChanged, u.SummonedThisTurn)
+				waitForEnter(reader)
+			case 13:
+				// Inspect opponent deck count
+				fmt.Printf("Opponent deck count: %d\n", next.GetDeck().Count())
+				game.AddLog(fmt.Sprintf("%s viewed opponent deck count (%d)", cur.GetName(), next.GetDeck().Count()))
+				waitForEnter(reader)
+			case 14:
+				// Inspect current player discard pile
+				ownDiscard := cur.GetDiscard()
+				if len(ownDiscard) == 0 {
+					fmt.Println("Your discard pile is empty.")
+					waitForEnter(reader)
+					continue
+				}
+				for i, c := range ownDiscard {
+					fmt.Printf("[%d] %s (ATK %d, DEF %d)\n", i, c.Name, c.ATK, c.DEF)
+				}
+				dIdx, err := readInt(reader, "Enter discard card index: ")
+				if err != nil || dIdx < 0 || dIdx >= len(ownDiscard) {
+					fmt.Println("Invalid index.")
+					waitForEnter(reader)
+					continue
+				}
+				c := ownDiscard[dIdx]
+				game.AddLog(fmt.Sprintf("%s inspected discard card at index %d (%s)", cur.GetName(), dIdx, c.Name))
+				fmt.Printf("Discard [%d]: %s ATK %d, DEF %d\n", dIdx, c.Name, c.ATK, c.DEF)
+				waitForEnter(reader)
+			case 15:
+				// Inspect opponent discard pile
+				oppDiscard := next.GetDiscard()
+				if len(oppDiscard) == 0 {
+					fmt.Println("Opponent discard pile is empty.")
+					waitForEnter(reader)
+					continue
+				}
+				for i, c := range oppDiscard {
+					fmt.Printf("[%d] %s (ATK %d, DEF %d)\n", i, c.Name, c.ATK, c.DEF)
+				}
+				oIdx, err := readInt(reader, "Enter opponent discard card index: ")
+				if err != nil || oIdx < 0 || oIdx >= len(oppDiscard) {
+					fmt.Println("Invalid index.")
+					waitForEnter(reader)
+					continue
+				}
+				oc := oppDiscard[oIdx]
+				game.AddLog(fmt.Sprintf("%s inspected opponent discard card at index %d (%s)", cur.GetName(), oIdx, oc.Name))
+				fmt.Printf("Opponent Discard [%d]: %s ATK %d, DEF %d\n", oIdx, oc.Name, oc.ATK, oc.DEF)
+				waitForEnter(reader)
 			default:
 				fmt.Println("Invalid action. Try again.")
 				waitForEnter(reader)
