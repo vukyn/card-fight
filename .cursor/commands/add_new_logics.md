@@ -1,0 +1,1 @@
+Refer to game logic in internal/game/game.go and add new logics to the game.

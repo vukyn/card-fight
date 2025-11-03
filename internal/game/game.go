@@ -401,6 +401,7 @@ func RunGame(game *gameModel.GameState) {
 					continue
 				}
 				// if opponent has field choose target; else direct
+				attackerDestroyed := false
 				if len(oppField) > 0 {
 					for i, u := range oppField {
 						fmt.Printf("Target [%d] %s [%s] ATK:%d DEF:%d\n", i, u.Card.Name, cardConstants.StanceNames[u.Stance], u.Card.ATK, u.Card.DEF)
@@ -438,7 +439,18 @@ func RunGame(game *gameModel.GameState) {
 						}
 					} else if damage < 0 {
 						cur.ReduceHP(uint32(-damage))
-						game.AddLog(fmt.Sprintf("%s took %d recoil damage", cur.GetName(), -damage))
+						// Check if defender is in Attack stance for self-destruction
+						if oppField[tIdx].Stance == cardConstants.StanceAttack {
+							// Attacker takes recoil damage and is destroyed
+							if card := cur.RemoveCardFromFieldAt(aIdx); card != nil {
+								cur.AddCardToDiscard(card)
+								attackerDestroyed = true
+								game.AddLog(fmt.Sprintf("%s took %d recoil damage and %s was destroyed", cur.GetName(), -damage, card.Name))
+							}
+						} else {
+							// Defender in Defense stance: only recoil damage, attacker survives
+							game.AddLog(fmt.Sprintf("%s took %d recoil damage", cur.GetName(), -damage))
+						}
 					} else {
 						game.AddLog("Battle resulted in 0 damage")
 					}
@@ -447,8 +459,8 @@ func RunGame(game *gameModel.GameState) {
 					next.ReduceHP(field[aIdx].Card.ATK)
 					game.AddLog(fmt.Sprintf("Direct attack: %s dealt %d to %s", cur.GetName(), field[aIdx].Card.ATK, next.GetName()))
 				}
-				// mark attacker
-				if aIdx >= 0 && aIdx < len(field) {
+				// mark attacker (only if it wasn't destroyed)
+				if !attackerDestroyed && aIdx >= 0 && aIdx < len(field) {
 					field[aIdx].HasAttacked = true
 				}
 				// Check HP-based game over
