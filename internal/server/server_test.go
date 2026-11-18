@@ -283,3 +283,32 @@ func TestMCPMount(t *testing.T) {
 		t.Fatalf("code = %d", resp.StatusCode)
 	}
 }
+
+func TestCreateMatchRejectsNonJSON(t *testing.T) {
+	_, ts, l := newTestServer(t)
+	resp, err := http.Post(ts.URL+"/api/matches", "text/plain", bytes.NewBufferString(`{"human_deck":"balanced","agent_deck":"aggro"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusUnsupportedMediaType {
+		t.Fatalf("code = %d", resp.StatusCode)
+	}
+	if n, _ := l.counts(); n != 0 {
+		t.Fatalf("starts = %d", n)
+	}
+}
+
+func TestWSRejectsForeignOrigin(t *testing.T) {
+	_, ts, _ := newTestServer(t)
+	_, id := createMatch(t, ts)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	c, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/matches/"+id, &websocket.DialOptions{
+		HTTPHeader: http.Header{"Origin": {"http://evil.example"}},
+	})
+	if err == nil {
+		c.CloseNow()
+		t.Fatal("foreign origin accepted")
+	}
+}
