@@ -30,7 +30,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
 | `WEB-001` | open | React UI |
 | `RPL-001` | open | Replay a match from `log.jsonl` |
-| `AGT-001` | open | Agent calls a non-existent `end_turn` tool |
+| `AGT-001` | done | Agent called a non-existent `end_turn` tool — DONE: template now says action ids are not tools (unverified against a real run) |
 | `WEB-002` | done | `reason` was stamped on every event of an apply (log.jsonl, WS, get_history), not only over WS — DONE: only the action's own event carries it |
 | `WEB-003` | open | UI never checked in a real browser |
 
@@ -40,6 +40,9 @@ Nothing shipped under a code yet. The v1 terminal game was removed and the v2 mo
 
 - [x] `WEB-002` **`match.Play` stamped the acting seat's `reason` on every event of one apply; it now stamps only the first (the action's own event).**
       Raised 2026-11-19 from E2E 1 as a WebSocket-only defect, with the claim that `log.jsonl` was correct. ⚠️ That claim was wrong: the stamping happened in `match.Play` itself, so `log.jsonl`, the WS `entries` and `get_history` all showed the agent's `end_turn` reason on the human's following `turn_start`/`draw`. Fixed 2026-11-19 in `internal/match/match.go`; `TestPlayReasonOnlyOnActionEntry` checks the returned entries, `History` and `log.jsonl` (exactly 1 `reason` field after one `end_turn` that produced 3 events).
+
+- [x] `AGT-001` **The agent tried `mcp__cardfight__end_turn`, which is not a tool; `internal/agent/claude.md.tmpl` now says outright that `end_turn` / `end_battle` / `summon:…` / `stance:…` / `attack:…` are `action_id`s, not tools, and to always call `play(action_id="end_turn", reason="…")`.**
+      Raised 2026-11-19 from E2E 1 (`docs/notes/claude-cli-spike.md`): 5 such calls in one 8-turn match, each answered with an error before the agent fell back to `play(action_id="end_turn")`. Fixed 2026-11-19 by template wording only; the opponent is also now named "đối thủ (người chơi N)". ⚠️ Unmeasured: no real match has been run since the change, so the 5-call count is not yet re-measured.
 
 ## Not done
 
@@ -67,9 +70,6 @@ Nothing shipped under a code yet. The v1 terminal game was removed and the v2 mo
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
-
-- [ ] `AGT-001` **The agent tries `mcp__cardfight__end_turn`, which is not a tool.**
-      Raised 2026-11-19 from E2E 1 (`docs/notes/claude-cli-spike.md`): 5 such calls in one 8-turn match, each answered with an error before the agent fell back to `play(action_id="end_turn")`. Likely cause: `internal/agent/claude.md.tmpl` lists `end_turn` next to the tools. Fix is wording in the template; no measured cost beyond 5 wasted calls.
 
 - [ ] `WEB-003` **The browser UI was not exercised end to end.**
       Raised 2026-11-19: E2E 1 ran with a WebSocket driver because nobody could click. Panel rendering, button enabling and reload behaviour in a real browser are unchecked.

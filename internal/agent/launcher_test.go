@@ -278,7 +278,7 @@ func TestLauncherRestartWhileRunningKillsAndResumes(t *testing.T) {
 	if st.State != "stopped" {
 		t.Errorf("status of killed process = %+v", st)
 	}
-	runs := readArgsLog(t, argsLog)
+	runs := waitRuns(t, argsLog, 2) // the new child records its args asynchronously
 	if len(runs) != 2 {
 		t.Fatalf("runs = %d, want 2", len(runs))
 	}
