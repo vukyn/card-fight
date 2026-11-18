@@ -2,7 +2,12 @@
 // UI only renders server state. Buttons come from `legal`; no rules are computed here.
 const $ = (id) => document.getElementById(id);
 let ws = null, matchId = null, retry = 0, closing = false;
+let fails = 0; // consecutive WS attempts that closed without ever opening
+let forceNext = false; // the user confirmed abandoning an unfinished match
 let view = null, legal = [], sel = null; // sel: {kind:"hand"|"field", idx}
+let agentState = null; // last agent_status payload
+let msgTimer = null, reconnectTimer = null;
+const MAX_WS_FAILS = 3;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -26,40 +31,89 @@ async function loadDecks() {
   if (decks.length > 1) $("agent-deck").value = decks[decks.length - 1].key;
 }
 
-$("start-btn").onclick = async () => {
-  $("start-err").textContent = "";
-  const r = await fetch("/api/matches", {
+function createMatch(force) {
+  return fetch("/api/matches", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ human_deck: $("human-deck").value, agent_deck: $("agent-deck").value }),
+    body: JSON.stringify({ human_deck: $("human-deck").value, agent_deck: $("agent-deck").value, force }),
   });
-  const j = await r.json();
+}
+
+$("start-btn").onclick = async () => {
+  $("start-err").textContent = "";
+  let force = forceNext;
+  let r = await createMatch(force);
+  let j = await r.json();
+  // 409: a match is unfinished or its review still runs. Ask before discarding it.
+  if (r.status === 409 && !force &&
+      confirm((j.error || "Ván trước chưa xong") + ". Dừng ván/agent cũ và tạo ván mới?")) {
+    force = true;
+    r = await createMatch(true);
+    j = await r.json();
+  }
   if (!r.ok) { $("start-err").textContent = j.error || "Lỗi " + r.status; return; }
+  forceNext = false;
   enterMatch(j.id);
 };
 
 function enterMatch(id) {
+  clearTimeout(reconnectTimer);
   matchId = id;
+  fails = 0;
+  retry = 0;
+  view = null; legal = []; sel = null; agentState = null;
   history.replaceState(null, "", "#" + id);
   $("start").classList.add("hidden");
   $("game").classList.remove("hidden");
   $("log").textContent = "";
   $("agent-stream").textContent = "";
+  setMsg("");
   connect();
 }
 
+// showStart leaves the match view and clears the URL hash. The match itself keeps
+// running on the server until a new one replaces it.
+function showStart(message) {
+  clearTimeout(reconnectTimer);
+  closing = true;
+  if (ws) { ws.close(); ws = null; }
+  matchId = null;
+  view = null; legal = []; sel = null;
+  history.replaceState(null, "", location.pathname + location.search);
+  $("game").classList.add("hidden");
+  $("start").classList.remove("hidden");
+  $("start-err").textContent = message || "";
+}
+
+$("new-btn").onclick = () => {
+  if (view && !view.over) {
+    if (!confirm("Ván này chưa xong. Bỏ ván (dừng agent) và tạo ván mới?")) return;
+    forceNext = true;
+  }
+  showStart("");
+};
+
 // ---- websocket ----
 function connect() {
+  if (!matchId) return;
   closing = false;
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
-  ws = new WebSocket(`${proto}//${location.host}/ws/matches/${matchId}`);
-  ws.onopen = () => { retry = 0; };
-  ws.onmessage = (ev) => handle(JSON.parse(ev.data));
-  ws.onclose = () => {
-    if (closing) return;
+  const sock = new WebSocket(`${proto}//${location.host}/ws/matches/${matchId}`);
+  let opened = false;
+  ws = sock;
+  sock.onopen = () => { opened = true; retry = 0; fails = 0; };
+  sock.onmessage = (ev) => handle(JSON.parse(ev.data));
+  sock.onclose = () => {
+    if (closing || ws !== sock) return;
+    // A 404 (unknown match id) is not visible to WebSocket code: the socket just
+    // closes without opening. After MAX_WS_FAILS such attempts in a row, give up.
+    if (!opened && ++fails >= MAX_WS_FAILS) {
+      showStart(`Không kết nối được ván ${matchId} (ván không tồn tại hoặc server đã khởi động lại).`);
+      return;
+    }
     const wait = Math.min(1000 * 2 ** retry++, 10000);
     setStatus("Mất kết nối, thử lại sau " + Math.round(wait / 1000) + "s...");
-    setTimeout(connect, wait);
+    reconnectTimer = setTimeout(connect, wait);
   };
 }
 
@@ -75,19 +129,26 @@ function handle(m) {
       setState(m.view, m.legal);
       applyStatus(m.agent_status);
       break;
-    case "entries": (m.entries || []).forEach(addLog); break;
+    case "entries": setMsg(""); (m.entries || []).forEach(addLog); break; // a play succeeded
     case "state": setState(m.view, m.legal); break;
     case "agent": addAgent(m.item); break;
     case "agent_status": applyStatus(m.status); break;
-    case "error": $("msg").textContent = m.message; break;
+    case "error": setMsg(m.message, 8000); break;
   }
+}
+
+// setMsg shows an error under the actions. It is cleared by the next successful play
+// (an "entries" message) or after ms milliseconds.
+function setMsg(t, ms) {
+  clearTimeout(msgTimer);
+  $("msg").textContent = t;
+  if (t && ms) msgTimer = setTimeout(() => { $("msg").textContent = ""; }, ms);
 }
 
 // ---- table ----
 function setState(v, l) {
   view = v; legal = l || []; sel = null;
-  $("msg").textContent = "";
-  render();
+  render(); // #msg is left alone: the server sends an error right before the state
 }
 
 function cardText(c) { return `${c.name} (${c.atk}/${c.def})`; }
@@ -130,6 +191,7 @@ function render() {
     hand.appendChild(d);
   });
   renderActions();
+  updateRestart();
 }
 
 function label(a) {
@@ -179,7 +241,7 @@ function addLog(e) {
     case "summon": t = `${who} summon ${e.card.name} (${e.detail})`; break;
     case "change_stance": t = `${who} đổi ${e.card.name} sang ${e.detail}`; break;
     case "attack": t = `${who}: ${e.card.name} tấn công ${e.target ? e.target.name : "trực tiếp"}`; break;
-    case "damage": t = `Sát thương ${e.amount}` + (e.detail ? ` (${e.detail})` : ""); break;
+    case "damage": t = `${who} nhận ${e.amount} sát thương` + (e.detail ? ` (${e.detail})` : ""); break; // e.player = victim
     case "destroy": t = `${e.card ? e.card.name : "?"} bị tiêu diệt`; break;
     case "end_battle": t = `${who} kết thúc battle`; break;
     case "end_turn": t = `${who} kết thúc lượt`; break;
@@ -221,6 +283,7 @@ function addAgent(it) {
       break;
     }
     case "result": node = el("div", "ag result", it.text || "(xong)"); break;
+    case "init": node = el("div", "ag thinking", "Agent khởi động" + (it.text ? " (model " + it.text + ")" : "")); break;
     default: node = el("div", "ag tool-result", safeJSON(it));
   }
   box.appendChild(node);
@@ -231,12 +294,33 @@ function safeJSON(v) { try { return v === undefined ? "" : JSON.stringify(v); } 
 
 function setStatus(t) { $("agent-status").textContent = t; }
 
+const STATE_LABEL = { running: "đang chạy", stopped: "đã dừng", done: "xong" };
+
+// applyStatus renders an agent_status payload {state, exit_code, stderr_tail}.
 function applyStatus(st) {
-  const btn = $("restart-btn");
-  if (!st) { setStatus("Agent: chưa có trạng thái"); btn.classList.add("hidden"); return; }
-  const state = st.state || "";
-  setStatus("Agent: " + state + (st.message ? " - " + st.message : st.error ? " - " + st.error : ""));
-  btn.classList.toggle("hidden", state !== "stopped");
+  agentState = st && typeof st === "object" ? st : null;
+  const box = $("agent-stderr");
+  if (!agentState) {
+    setStatus("Agent: chưa có trạng thái");
+    box.classList.add("hidden");
+    updateRestart();
+    return;
+  }
+  const state = agentState.state || "?";
+  let t = "Agent: " + (STATE_LABEL[state] || state);
+  if (typeof agentState.exit_code === "number" && state !== "running") t += " (exit " + agentState.exit_code + ")";
+  setStatus(t);
+  const tail = agentState.stderr_tail || "";
+  $("agent-stderr-text").textContent = tail;
+  box.classList.toggle("hidden", tail === "");
+  if (tail === "") box.open = false;
+  updateRestart();
+}
+
+// The restart button is offered only for a stopped agent in an unfinished game.
+function updateRestart() {
+  const show = !!agentState && agentState.state === "stopped" && !(view && view.over);
+  $("restart-btn").classList.toggle("hidden", !show);
 }
 
 $("restart-btn").onclick = () => send({ type: "restart_agent" });

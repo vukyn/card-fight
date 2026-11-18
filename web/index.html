@@ -31,7 +31,11 @@
   </main>
   <aside>
     <div id="agent-panel">
-      <div id="agent-status"></div>
+      <div class="agent-head">
+        <div id="agent-status"></div>
+        <button id="new-btn">Ván mới</button>
+      </div>
+      <details id="agent-stderr" class="hidden"><summary>stderr</summary><pre id="agent-stderr-text"></pre></details>
       <button id="restart-btn" class="hidden">Khởi động lại agent</button>
       <div id="agent-stream"></div>
     </div>
