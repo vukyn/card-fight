@@ -1,0 +1,4 @@
+name: U
+cards:
+  - { id: a, count: 29 }
+  - { id: ghost, count: 1 }
