@@ -1,6 +1,6 @@
 # TODO
 
-The index of open work for card-fight v2 (a browser card game where a human plays a Claude CLI agent over MCP). It lists what is open and what has been settled. It deliberately does not explain the design: that lives in the v2 spec and plan under `.superpowers/sdd/2026-11-18-agent-arena/` and, later, `docs/TECHNICAL_OVERVIEW.md`.
+The index of open work for card-fight v2 (a browser card game where a human plays a Claude CLI agent over MCP). It lists what is open and what has been settled. It deliberately does not explain the design: that lives in `docs/superpowers/specs/2026-11-18-agent-arena-design.md` (spec), `docs/superpowers/plans/2026-11-18-agent-arena.md` (plan) and `docs/TECHNICAL_OVERVIEW.md`.
 
 ⚠️ This file goes stale silently. Tick or move an entry here in the same commit as the work.
 
@@ -16,6 +16,7 @@ The index of open work for card-fight v2 (a browser card game where a human play
 | `WEB` | **web** | the browser UI |
 | `RPL` | **repl**ay | replaying a match from its log |
 | `AGT` | **ag**en**t** | the Claude agent: prompt template, launcher, review |
+| `SRV` | **s**e**rv**er | HTTP/WS/MCP server, match lifecycle, localhost security |
 
 Codes are permanent and never reused. Take the next free number from the index below, never by counting entries.
 
@@ -33,10 +34,23 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-001` | done | Agent called a non-existent `end_turn` tool — DONE: template now says action ids are not tools (unverified against a real run) |
 | `WEB-002` | done | `reason` was stamped on every event of an apply (log.jsonl, WS, get_history), not only over WS — DONE: only the action's own event carries it |
 | `WEB-003` | open | UI never checked in a real browser |
+| `AGT-002` | open | `AGT-001` fix not yet measured in a real match |
+| `AGT-003` | open | Launcher depends on `--append-system-prompt-file`, absent from `claude --help` |
+| `AGT-004` | open | Killing the agent does not reach grandchild processes |
+| `AGT-005` | open | A crashed post-game review cannot be restarted |
+| `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
+| `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
+| `CRD-002` | open | YAML loader accepts unknown fields and empty names |
+| `SRV-001` | open | A force-replaced match stays in the server map and still accepts plays |
+| `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
+| `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
+| `SRV-004` | open | `wait_for_my_turn` can return `still_waiting` on the agent's own turn |
+| `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
+| `WEB-005` | open | Match id from the URL hash goes into the WS URL unescaped |
 
 ## Done
 
-Nothing shipped under a code yet. The v1 terminal game was removed and the v2 module layout scaffolded (`cmd/arena`, dependencies `yaml.v3`, `coder/websocket`, `modelcontextprotocol/go-sdk`); the engine and the rest arrive in later tasks.
+v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidden views, YAML cards/decks, match coordinator with `log.jsonl`, HTTP/WebSocket server with a plain HTML UI, MCP tools for the agent, a launcher that spawns one `claude` CLI session per match and streams it to the panel, and a post-game review that rewrites `agent/lessons.md`. Verified by `go test ./... -race` and one real match against Claude (E2E 1 in `docs/notes/claude-cli-spike.md`). The capabilities themselves predate the code scheme and carry no codes.
 
 - [x] `WEB-002` **`match.Play` stamped the acting seat's `reason` on every event of one apply; it now stamps only the first (the action's own event).**
       Raised 2026-11-19 from E2E 1 as a WebSocket-only defect, with the claim that `log.jsonl` was correct. ⚠️ That claim was wrong: the stamping happened in `match.Play` itself, so `log.jsonl`, the WS `entries` and `get_history` all showed the agent's `end_turn` reason on the human's following `turn_start`/`draw`. Fixed 2026-11-19 in `internal/match/match.go`; `TestPlayReasonOnlyOnActionEntry` checks the returned entries, `History` and `log.jsonl` (exactly 1 `reason` field after one `end_turn` that produced 3 events).
@@ -72,7 +86,49 @@ Nothing shipped under a code yet. The v1 terminal game was removed and the v2 mo
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
 
 - [ ] `WEB-003` **The browser UI was not exercised end to end.**
-      Raised 2026-11-19: E2E 1 ran with a WebSocket driver because nobody could click. Panel rendering, button enabling and reload behaviour in a real browser are unchecked.
+      Raised 2026-11-19: E2E 1 ran with a WebSocket driver because nobody could click. Panel rendering, button enabling and reload behaviour in a real browser are unchecked. The final-review UI fixes ("Ván mới", WS give-up after 3 failures, agent_status exit code/stderr, error message kept) were checked only with a fake-DOM Node script (15/15).
+
+- [ ] `AGT-002` **The `AGT-001` template fix is unmeasured.**
+      Raised 2026-11-19. Baseline: 5 calls to the non-existent `mcp__cardfight__end_turn` in E2E 1 (8 turns). Re-run one real match and count; target 0.
+
+- [ ] `AGT-003` **The launcher passes the prompt with `--append-system-prompt-file`, which `claude --help` (2.1.327) does not list.**
+      Raised 2026-11-19 in Task 10. It works (Task 10 smoke run and E2E 1 in `docs/notes/claude-cli-spike.md`), but a CLI upgrade could drop it silently. ⚠️ Fallback `--append-system-prompt <content>` hits the ~32K Windows command-line limit once lessons grow. Add a startup check or a fallback.
+      → `internal/agent/workdir.go` (`BuildArgs`).
+
+- [ ] `AGT-004` **`Process.Kill` on Windows ends only `claude.exe`; a grandchild that inherits stdout keeps the pipe open and `Close` falls back to its 10s timeout.**
+      Raised 2026-11-19 in the Task 10 review. Unmeasured: on this machine `claude` resolves to `claude.exe` and no grandchild was seen. A `.cmd`/node install would orphan node. Fix: Job Object or `cmd.WaitDelay`.
+
+- [ ] `AGT-005` **After game over `Restart` returns "game is over", so a post-game review that crashed cannot be re-run from the UI; that match's lessons are lost.**
+      Raised 2026-11-19 (controller ruling R12, kept by R14 for the post-game case). Next match is unaffected.
+
+- [ ] `AGT-006` **Spec §9 asks for a configurable per-turn agent timeout; only "unlimited" exists.**
+      Raised 2026-11-19 in the final review. `wait_for_my_turn` already returns every 45s; the missing part is a limit on the agent's own thinking time.
+
+- [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
+      Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
+
+- [ ] `CRD-002` **The YAML loader is not strict: an unknown field (typo `atck: 5`) silently loads as ATK 0, and an empty `name` is accepted.**
+      Raised 2026-11-19 in the Task 6 review. Matters for spec goal 2 (custom cards). Fix: `yaml.Decoder.KnownFields(true)` and a name check.
+      → `internal/cards/cards.go`.
+
+- [ ] `SRV-001` **After a forced "Ván mới", the old match stays in the server map with its log closed; a stale tab can still apply human plays (log write then fails) and the match is never freed.**
+      Raised 2026-11-19 in the final fix wave. No integrity or security impact: the old agent is killed and cannot be restarted. Fix: remove the old match from the map and reject plays on closed matches.
+
+- [ ] `SRV-002` **`handleCreate` holds `s.mu` across `launcher.Stop`, which waits up to 10s; every match lookup (WS, MCP) blocks meanwhile. If `Stop` times out the server returns 500 and the old match stays current but unrestartable.**
+      Raised 2026-11-19 in the final re-review. No deadlock.
+
+- [ ] `SRV-003` **`/mcp/{id}` has no token; the spec §7 `.mcp.json` token was never built.**
+      Raised 2026-11-19 in the final review. Exposure is limited by the loopback-only listen address and Host allow-list, so only local processes can reach it; the match id is a predictable timestamp.
+
+- [ ] `SRV-004` **When the 45s timer and a state change fire together, `WaitForTurn` may return `still_waiting` although it is the agent's turn.**
+      Raised 2026-11-19 in the Task 7 review. Harmless (the agent calls again). Fix: re-check over/current in the timer branch.
+      → `internal/match/match.go`.
+
+- [ ] `WEB-004` **The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.**
+      Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
+
+- [ ] `WEB-005` **`app.js` puts the match id from `location.hash` into the WS URL without `encodeURIComponent`.**
+      Raised 2026-11-19 in the final re-review. Loopback-only page; low impact.
 
 ## Decided against — do not re-raise
 
