@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -73,18 +74,21 @@ func TestPlayAppendsLog(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	var last Entry
+	var endTurn Entry
 	n := 0
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		n++
-		last = Entry{}
-		if err := json.Unmarshal(sc.Bytes(), &last); err != nil {
+		var e Entry
+		if err := json.Unmarshal(sc.Bytes(), &e); err != nil {
 			t.Fatal(err)
 		}
+		if e.Type == engine.EvEndTurn {
+			endTurn = e
+		}
 	}
-	if n < 1 || last.Reason != "because" {
-		t.Fatalf("n=%d last=%+v", n, last)
+	if n < 1 || endTurn.Reason != "because" {
+		t.Fatalf("n=%d end_turn=%+v", n, endTurn)
 	}
 	raw, _ := os.ReadFile(filepath.Join(m.RunDir, "log.jsonl"))
 	var generic map[string]any
@@ -297,5 +301,33 @@ func TestOnGameOverOnce(t *testing.T) {
 	defer mu.Unlock()
 	if n != 1 {
 		t.Fatalf("fired %d", n)
+	}
+}
+
+func TestPlayReasonOnlyOnActionEntry(t *testing.T) {
+	m := newTestMatch(t, true)
+	es := mustPlay(t, m, m.Human, "end_turn")
+	if len(es) < 2 {
+		t.Fatalf("end_turn produced %d entries, want follow-on turn_start/draw", len(es))
+	}
+	if es[0].Type != engine.EvEndTurn || es[0].Reason != "because" {
+		t.Fatalf("first entry = %+v", es[0])
+	}
+	for _, e := range es[1:] {
+		if e.Reason != "" {
+			t.Errorf("follow-on entry %s carries reason %q", e.Type, e.Reason)
+		}
+	}
+	for _, e := range m.History(m.Human, 0) {
+		if e.Reason != "" && e.Type != engine.EvEndTurn {
+			t.Errorf("history entry %s carries reason %q", e.Type, e.Reason)
+		}
+	}
+	raw, err := os.ReadFile(filepath.Join(m.RunDir, "log.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(raw), `"reason"`); n != 1 {
+		t.Fatalf("log.jsonl has %d reason fields, want 1:\n%s", n, raw)
 	}
 }

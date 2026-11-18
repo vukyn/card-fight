@@ -68,6 +68,6 @@ Driver: throwaway Go WebSocket client (outside the repo, no browser: nobody coul
 
 Issues seen:
 - Agent called a non-existent tool `mcp__cardfight__end_turn` 5 times before using `play(action_id="end_turn")`; harmless, but the template lists `end_turn` among action ids in a way that looks like a tool (`AGT-001`).
-- Over WS the `reason` is also attached to the opponent's `turn_start`/`draw` entries produced by the same `end_turn` apply (not in `log.jsonl`) (`WEB-002`).
+- The `reason` is also attached to the opponent's `turn_start`/`draw` entries produced by the same `end_turn` apply; this was first noted as WS-only, but `match.Play` stamped it on every entry, so `log.jsonl` and `get_history` had it too (`WEB-002`, fixed).
 - Agent restart took one extra `wait_for_my_turn` round trip; nothing lost.
 - The UI itself (panel rendering, buttons) was not exercised: see `WEB-003`.

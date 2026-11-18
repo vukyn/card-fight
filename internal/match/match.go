@@ -119,8 +119,9 @@ func (m *Match) notifyLocked() {
 	m.changed = make(chan struct{})
 }
 
-// Play applies actionID for p, logs the resulting entries (each tagged with reason) and
-// wakes waiters. If the log write fails the action is still applied; entries and the error are both returned.
+// Play applies actionID for p, logs the resulting entries and wakes waiters. reason is
+// stamped only on the first entry (the action's own event), not on follow-on events
+// of the same apply such as the next player's turn_start/draw. If the log write fails the action is still applied; entries and the error are both returned.
 func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error) {
 	m.mu.Lock()
 	evts, err := m.g.Apply(p, actionID)
@@ -130,7 +131,10 @@ func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error
 	}
 	es := make([]Entry, len(evts))
 	for i, e := range evts {
-		es[i] = Entry{Event: e, Reason: reason}
+		es[i] = Entry{Event: e}
+	}
+	if len(es) > 0 {
+		es[0].Reason = reason
 	}
 	m.entries = append(m.entries, es...)
 	werr := m.writeLocked(es)
