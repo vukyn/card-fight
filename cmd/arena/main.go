@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"log"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 
 	"card-fight/internal/cards"
 	"card-fight/internal/match"
+	"card-fight/internal/mcpserver"
 	"card-fight/internal/server"
 )
 
@@ -37,6 +39,13 @@ func main() {
 	}
 	srv := server.New(server.Config{RunsDir: *runs}, pool, decks, noopLauncher{})
 	defer srv.Close()
+	srv.SetMCPHandler(mcpserver.Handler(srv.Match, lessonsStub{}))
 	log.Printf("listening on http://%s", *addr)
 	log.Fatal(http.ListenAndServe(*addr, srv.Handler()))
 }
+
+// lessonsStub is replaced by the file-backed implementation in a later task.
+type lessonsStub struct{}
+
+func (lessonsStub) Read() (string, error)   { return "", errors.New("lessons not configured") }
+func (lessonsStub) Write(_, _ string) error { return errors.New("lessons not configured") }

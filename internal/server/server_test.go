@@ -312,3 +312,35 @@ func TestWSRejectsForeignOrigin(t *testing.T) {
 		t.Fatal("foreign origin accepted")
 	}
 }
+
+func TestHostAllowList(t *testing.T) {
+	_, ts, _ := newTestServer(t)
+	for host, want := range map[string]int{
+		"evil.example":    403,
+		"evil.example:80": 403,
+		"localhost:8080":  200,
+		"127.0.0.1:9":     200,
+		"[::1]:8080":      200,
+		"[::1]":           200,
+	} {
+		req, _ := http.NewRequest("GET", ts.URL+"/api/decks", nil)
+		req.Host = host
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != want {
+			t.Errorf("Host %q: code %d want %d", host, resp.StatusCode, want)
+		}
+	}
+	// httptest's own 127.0.0.1 host passes
+	resp, err := http.Get(ts.URL + "/api/decks")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("default host code %d", resp.StatusCode)
+	}
+}

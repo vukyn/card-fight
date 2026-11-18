@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"mime"
+	"net"
 	"net/http"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -84,7 +86,7 @@ func (s *Server) Handler() http.Handler {
 	}
 	s.mu.Unlock()
 	mux.Handle("/", http.FileServerFS(web.Files))
-	return mux
+	return hostAllowList(mux)
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
@@ -167,4 +169,23 @@ func (s *Server) Close() {
 	for _, m := range s.matches {
 		m.Close()
 	}
+}
+
+// hostAllowList rejects requests whose Host header is not loopback (DNS-rebinding
+// defence: a hostile page cannot reach the local API via a name that resolves to 127.0.0.1).
+func hostAllowList(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := r.Host
+		if host, _, err := net.SplitHostPort(h); err == nil {
+			h = host
+		} else {
+			h = strings.Trim(h, "[]") // bare "[::1]" or hostname without port
+		}
+		switch h {
+		case "127.0.0.1", "localhost", "::1":
+			next.ServeHTTP(w, r)
+		default:
+			http.Error(w, "forbidden host", http.StatusForbidden)
+		}
+	})
 }

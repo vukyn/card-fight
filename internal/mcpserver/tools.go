@@ -1,0 +1,212 @@
+// Package mcpserver exposes one match to the agent (seat m.Agent) as MCP tools over
+// streamable HTTP. It is named mcpserver to avoid clashing with go-sdk's mcp package.
+package mcpserver
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+)
+
+// Lessons stores the agent's cross-game notes.
+type Lessons interface {
+	Read() (string, error)
+	Write(matchID, text string) error
+}
+
+const (
+	maxWait         = 45 * time.Second
+	maxLessonsWords = 1500
+	pathPrefix      = "/mcp/"
+)
+
+// Handler serves /mcp/{matchID}. Unknown match -> 404.
+//
+// It runs the streamable-HTTP transport in stateless mode: every tool call is
+// self-contained (the match holds all state), so no MCP session bookkeeping is needed
+// and the agent CLI can reconnect freely. A fresh mcp.Server is built per request.
+func Handler(lookup func(matchID string) *match.Match, lessons Lessons) http.Handler {
+	inner := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
+		m := lookup(matchID(r))
+		if m == nil {
+			return nil
+		}
+		return newServer(m, lessons)
+	}, &mcp.StreamableHTTPOptions{Stateless: true})
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		id := matchID(r)
+		if id == "" || lookup(id) == nil {
+			http.NotFound(w, r)
+			return
+		}
+		inner.ServeHTTP(w, r)
+	})
+}
+
+func matchID(r *http.Request) string {
+	id := strings.TrimPrefix(r.URL.Path, pathPrefix)
+	return strings.Trim(id, "/")
+}
+
+type noInput struct{}
+
+type playInput struct {
+	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:attack or end_turn"`
+	Reason   string `json:"reason" jsonschema:"one sentence explaining why you chose this action"`
+}
+
+type historyInput struct {
+	SinceTurn int `json:"since_turn" jsonschema:"return events from this turn onward (0 for all)"`
+}
+
+type lessonsInput struct {
+	Text string `json:"text" jsonschema:"your lessons, at most 1500 words"`
+}
+
+// Output shapes (all returned as JSON text content).
+type turnOut struct {
+	Status    string            `json:"status"`
+	View      engine.PlayerView `json:"view"`
+	Legal     []engine.Action   `json:"legal"`
+	NewEvents []match.Entry     `json:"new_events"`
+}
+
+type stateOut struct {
+	View  engine.PlayerView `json:"view"`
+	Legal []engine.Action   `json:"legal"`
+}
+
+type playOut struct {
+	NewEvents []match.Entry   `json:"new_events"`
+	Over      bool            `json:"over"`
+	Legal     []engine.Action `json:"legal"`
+}
+
+func textResult(v any) *mcp.CallToolResult {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return errResult(err.Error())
+	}
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}
+}
+
+func errResult(msg string) *mcp.CallToolResult {
+	return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: msg}}}
+}
+
+func ids(as []engine.Action) string {
+	s := make([]string, len(as))
+	for i, a := range as {
+		s[i] = a.ID
+	}
+	return strings.Join(s, ",")
+}
+
+func nonNil[T any](s []T) []T {
+	if s == nil {
+		return []T{}
+	}
+	return s
+}
+
+func newServer(m *match.Match, lessons Lessons) *mcp.Server {
+	me := m.Agent
+	s := mcp.NewServer(&mcp.Implementation{Name: "cardfight", Version: "1.0.0"}, nil)
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "wait_for_my_turn",
+		Description: "Block (up to 45s) until it is your turn or the game ends. Returns status (your_turn | still_waiting | game_over), your view, legal actions and new events. If still_waiting, call it again.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
+		ti, err := m.WaitForTurn(ctx, me, maxWait)
+		if err != nil {
+			return errResult("wait cancelled: " + err.Error()), nil, nil
+		}
+		return textResult(turnOut{Status: ti.Status, View: ti.View, Legal: nonNil(ti.Legal), NewEvents: nonNil(ti.NewEvents)}), nil, nil
+	})
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "get_state",
+		Description: "Your current view of the game and your legal actions.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
+		v, legal := m.View(me)
+		return textResult(stateOut{View: v, Legal: nonNil(legal)}), nil, nil
+	})
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "legal_actions",
+		Description: "List your legal actions (empty when it is not your turn or the game is over).",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
+		_, legal := m.View(me)
+		return textResult(nonNil(legal)), nil, nil
+	})
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "play",
+		Description: "Play one legal action by id. A non-empty one-sentence reason is required. Returns the resulting events.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in playInput) (*mcp.CallToolResult, any, error) {
+		if strings.TrimSpace(in.Reason) == "" {
+			_, legal := m.View(me)
+			return errResult("reason is required. Legal: " + ids(legal)), nil, nil
+		}
+		es, err := m.Play(me, in.ActionID, in.Reason)
+		v, legal := m.View(me)
+		if err != nil && es == nil {
+			return errResult(err.Error() + ". Legal: " + ids(legal)), nil, nil
+		}
+		if err != nil { // action applied but log write failed; still report it
+			return errResult(err.Error()), nil, nil
+		}
+		return textResult(playOut{NewEvents: nonNil(viewEntries(m, es)), Over: v.Over, Legal: nonNil(legal)}), nil, nil
+	})
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "get_history",
+		Description: "Events (with reasons) from turn since_turn onward, as you may see them.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in historyInput) (*mcp.CallToolResult, any, error) {
+		return textResult(nonNil(m.History(me, in.SinceTurn))), nil, nil
+	})
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "submit_lessons",
+		Description: "After the game is over, save lessons learned (max 1500 words) for future games.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in lessonsInput) (*mcp.CallToolResult, any, error) {
+		if v, _ := m.View(me); !v.Over {
+			return errResult("game is not over yet"), nil, nil
+		}
+		if n := len(strings.Fields(in.Text)); n > maxLessonsWords {
+			return errResult(fmt.Sprintf("too long: %d words (max %d)", n, maxLessonsWords)), nil, nil
+		}
+		if lessons == nil {
+			return errResult("lessons not configured"), nil, nil
+		}
+		if err := lessons.Write(m.ID, in.Text); err != nil {
+			return errResult(err.Error()), nil, nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "saved"}}}, nil, nil
+	})
+
+	return s
+}
+
+// viewEntries hides what the agent may not see (such as the human's drawn card) in
+// entries returned by Play, which are unfiltered.
+func viewEntries(m *match.Match, es []match.Entry) []match.Entry {
+	evts := make([]engine.Event, len(es))
+	for i, e := range es {
+		evts[i] = e.Event
+	}
+	vs := engine.ViewEvents(evts, m.Agent)
+	out := make([]match.Entry, len(es))
+	for i := range es {
+		out[i] = match.Entry{Event: vs[i], Reason: es[i].Reason}
+	}
+	return out
+}
