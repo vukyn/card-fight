@@ -45,6 +45,8 @@ type run struct {
 	workdir   string
 	sessionID string
 	reviewing bool          // game over: review pending or running; blocks Start/Restart
+	reviewEnd bool          // the post-game review has finished (or was skipped)
+	stopped   bool          // Stop was called: no review, no restart
 	cmd       *exec.Cmd     // nil when not running
 	done      chan struct{} // closed when the current process has been reaped
 }
@@ -100,13 +102,39 @@ func (l *Launcher) Start(m *match.Match) error {
 	return nil
 }
 
-// Restart resumes the agent's session after it stopped (fresh start if no session id
-// was captured). It refuses while the process is still running.
+// Restart resumes the agent's session (fresh start if no session id was captured).
+// A still-running play process is killed and reaped first (ruling R14). After the
+// game is over it refuses: the post-game review owns the session then.
 func (l *Launcher) Restart(m *match.Match) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.closed {
-		return errors.New("launcher closed")
+	for {
+		if l.closed {
+			return errors.New("launcher closed")
+		}
+		if v, _ := m.View(m.Agent); v.Over {
+			return errors.New("game is over")
+		}
+		r := l.runs[m.ID]
+		if r != nil && r.stopped {
+			return errors.New("agent was stopped")
+		}
+		if r == nil || r.cmd == nil {
+			break
+		}
+		// Kill the running process and wait for pump to reap it (it takes l.mu).
+		if r.cmd.Process != nil {
+			r.cmd.Process.Kill()
+		}
+		done := r.done
+		l.mu.Unlock()
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			l.mu.Lock()
+			return errors.New("agent process did not exit after kill")
+		}
+		l.mu.Lock() // re-check everything: state may have moved while unlocked
 	}
 	r := l.runs[m.ID]
 	if r == nil {
@@ -118,17 +146,62 @@ func (l *Launcher) Restart(m *match.Match) error {
 		l.runs[m.ID] = r
 		m.OnGameOver(func() { go l.review(m) })
 	}
-	if r.cmd != nil || r.reviewing {
-		return errors.New("agent is still running")
-	}
-	if v, _ := m.View(m.Agent); v.Over {
-		return errors.New("game is over")
+	if r.reviewing {
+		return errors.New("post-game review is running")
 	}
 	prompt := startPrompt(m)
 	if r.sessionID != "" {
 		prompt = resumePrompt(m)
 	}
 	return l.spawnLocked(m, r, prompt, r.sessionID, false)
+}
+
+// Stop kills m's agent process (play or review), waits (bounded) for it to be reaped,
+// and marks the run stopped so no review or restart follows (ruling R15). Stopping a
+// match with no agent is not an error.
+func (l *Launcher) Stop(m *match.Match) error {
+	l.mu.Lock()
+	r := l.runs[m.ID]
+	if r == nil {
+		l.mu.Unlock()
+		return nil
+	}
+	r.stopped = true
+	var done chan struct{}
+	if r.cmd != nil {
+		if r.cmd.Process != nil {
+			r.cmd.Process.Kill()
+		}
+		done = r.done
+	}
+	l.mu.Unlock()
+	if done != nil {
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			return errors.New("agent process did not exit after kill")
+		}
+	}
+	return nil
+}
+
+// Busy reports whether m's agent still has work in flight: a running process, or a
+// finished game whose post-game review has not ended yet.
+func (l *Launcher) Busy(m *match.Match) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	r := l.runs[m.ID]
+	if r == nil {
+		return false
+	}
+	if r.cmd != nil || r.reviewing {
+		return true
+	}
+	if r.stopped || r.reviewEnd || l.closed {
+		return false
+	}
+	v, _ := m.View(m.Agent)
+	return v.Over
 }
 
 // Close kills every running agent process and waits (bounded) for them to be reaped.
@@ -228,6 +301,7 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader,
 	r.cmd = nil
 	if review {
 		r.reviewing = false
+		r.reviewEnd = true
 	}
 	close(r.done)
 	m.PublishAgent("agent_status", Status{State: statusState(code, v.Over), ExitCode: code, StderrTail: tail.String()})
@@ -258,7 +332,10 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 func (l *Launcher) review(m *match.Match) {
 	l.mu.Lock()
 	r := l.runs[m.ID]
-	if l.closed || r == nil {
+	if l.closed || r == nil || r.stopped {
+		if r != nil {
+			r.reviewEnd = true
+		}
 		l.mu.Unlock()
 		return
 	}
@@ -285,17 +362,20 @@ func (l *Launcher) review(m *match.Match) {
 	prompt := l.reviewPrompt(m)
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.closed {
+	if l.closed || r.stopped {
 		r.reviewing = false
+		r.reviewEnd = true
 		return
 	}
 	if r.sessionID == "" {
 		r.reviewing = false
+		r.reviewEnd = true
 		m.PublishAgent("agent_status", Status{State: "done", StderrTail: "no session to review"})
 		return
 	}
 	if err := l.spawnLocked(m, r, prompt, r.sessionID, true); err != nil {
 		r.reviewing = false
+		r.reviewEnd = true
 		log.Printf("agent %s: review: %v", m.ID, err)
 		m.PublishAgent("agent_status", Status{State: "stopped", ExitCode: -1, StderrTail: err.Error()})
 	}

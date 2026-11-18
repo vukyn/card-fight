@@ -235,31 +235,133 @@ func TestLauncherRestartWithoutSessionStartsFresh(t *testing.T) {
 	}
 }
 
-func TestLauncherRestartWhileRunningFails(t *testing.T) {
+// waitSession polls until the launcher has captured a session id for m.
+func waitSession(t *testing.T, l *Launcher, m *match.Match) {
+	t.Helper()
+	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		l.mu.Lock()
+		r := l.runs[m.ID]
+		sid := ""
+		if r != nil {
+			sid = r.sessionID
+		}
+		l.mu.Unlock()
+		if sid != "" {
+			return
+		}
+	}
+	t.Fatal("no session id captured")
+}
+
+// Ruling R14: Restart on a running agent kills it and resumes the session.
+func TestLauncherRestartWhileRunningKillsAndResumes(t *testing.T) {
 	t.Setenv("FAKECLAUDE_SLEEP_MS", "20000")
-	l, _ := newTestLauncher(t)
+	t.Setenv("FAKECLAUDE_SESSION", "sess-live")
+	l, argsLog := newTestLauncher(t)
 	m := newTestMatch(t, "m-busy")
 	c := subscribe(t, m)
 	if err := l.Start(m); err != nil {
 		t.Fatal(err)
 	}
-	if err := l.Restart(m); err == nil {
-		t.Fatal("Restart while running should fail")
-	}
 	if err := l.Start(m); err == nil {
 		t.Fatal("second Start while running should fail")
 	}
+	waitSession(t, l, m)
 	start := time.Now()
-	l.Close() // kills the child
-	st := c.waitStopped(t, 1)
-	if st.State != "stopped" {
-		t.Errorf("status after Close = %+v", st)
+	if err := l.Restart(m); err != nil {
+		t.Fatalf("Restart while running: %v", err)
 	}
 	if time.Since(start) > 10*time.Second {
-		t.Errorf("Close did not kill the child promptly")
+		t.Errorf("Restart did not kill the child promptly")
 	}
+	st := c.waitStopped(t, 1) // the killed first process
+	if st.State != "stopped" {
+		t.Errorf("status of killed process = %+v", st)
+	}
+	runs := readArgsLog(t, argsLog)
+	if len(runs) != 2 {
+		t.Fatalf("runs = %d, want 2", len(runs))
+	}
+	i := slices.Index(runs[1].Args, "--resume")
+	if i < 0 || runs[1].Args[i+1] != "sess-live" {
+		t.Errorf("restart args = %q", runs[1].Args)
+	}
+	l.Close() // kills the second child
+	c.waitStopped(t, 2)
 	if err := l.Start(newTestMatch(t, "m-after-close")); err == nil {
 		t.Error("Start after Close should fail")
+	}
+}
+
+// Ruling R15: Stop kills a running agent; no review, no restart afterwards.
+func TestLauncherStopKillsWithoutReview(t *testing.T) {
+	t.Setenv("FAKECLAUDE_SLEEP_MS", "20000")
+	l, argsLog := newTestLauncher(t)
+	m := newShortMatch(t, "m-stopme")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	waitRuns(t, argsLog, 1)
+	if !l.Busy(m) {
+		t.Fatal("Busy = false while running")
+	}
+	start := time.Now()
+	if err := l.Stop(m); err != nil {
+		t.Fatal(err)
+	}
+	if time.Since(start) > 10*time.Second {
+		t.Errorf("Stop did not kill the child promptly")
+	}
+	if st := c.waitStopped(t, 1); st.State != "stopped" {
+		t.Errorf("status = %+v", st)
+	}
+	if l.Busy(m) {
+		t.Error("Busy = true after Stop")
+	}
+	playToEnd(t, m) // game over after Stop must not spawn a review
+	time.Sleep(300 * time.Millisecond)
+	if runs := readArgsLog(t, argsLog); len(runs) != 1 {
+		t.Fatalf("runs = %d, want 1 (no review after Stop)", len(runs))
+	}
+	if err := l.Restart(m); err == nil {
+		t.Error("Restart after Stop should fail")
+	}
+	if err := l.Stop(m); err != nil {
+		t.Errorf("second Stop: %v", err)
+	}
+	if err := l.Stop(newTestMatch(t, "m-unknown")); err != nil {
+		t.Errorf("Stop of unknown match: %v", err)
+	}
+}
+
+// Busy stays true from game over until the post-game review has finished.
+func TestLauncherBusyDuringReview(t *testing.T) {
+	l, argsLog := newTestLauncher(t)
+	m := newShortMatch(t, "m-busyreview")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1)
+	if l.Busy(m) {
+		t.Fatal("Busy after play process exited, game still on")
+	}
+	t.Setenv("FAKECLAUDE_SLEEP_MS", "20000") // the review process lingers
+	playToEnd(t, m)
+	if !l.Busy(m) {
+		t.Fatal("Busy = false right after game over (review pending)")
+	}
+	waitRuns(t, argsLog, 2)
+	if !l.Busy(m) {
+		t.Fatal("Busy = false while review runs")
+	}
+	if err := l.Stop(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 2)
+	if l.Busy(m) {
+		t.Fatal("Busy after Stop of review")
 	}
 }
 
