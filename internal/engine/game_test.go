@@ -1,0 +1,90 @@
+package engine
+
+import (
+	"errors"
+	"reflect"
+	"testing"
+)
+
+func newDefault(t *testing.T, seed int64) *Game {
+	t.Helper()
+	g, err := New(DefaultRuleset(), [2][]Card{deckOf(30, 10, 10), deckOf(30, 10, 10)}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+func TestNewDealsStartingHands(t *testing.T) {
+	g := newDefault(t, 1)
+	for p := 0; p < 2; p++ {
+		if len(g.hands[p]) != 3 || len(g.decks[p]) != 27 || g.hp[p] != 30 {
+			t.Fatalf("p%d hand=%d deck=%d hp=%d", p, len(g.hands[p]), len(g.decks[p]), g.hp[p])
+		}
+	}
+	if g.Turn() != 1 {
+		t.Fatalf("turn=%d", g.Turn())
+	}
+}
+
+func TestNewSameSeedSameGame(t *testing.T) {
+	a, b := newDefault(t, 42), newDefault(t, 42)
+	if !reflect.DeepEqual(a.Log(), b.Log()) {
+		t.Fatal("logs differ")
+	}
+}
+
+func TestNewRejectsWrongDeckSize(t *testing.T) {
+	_, err := New(DefaultRuleset(), [2][]Card{deckOf(29, 1, 1), deckOf(30, 1, 1)}, 1)
+	if !errors.Is(err, ErrBadDeck) {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestNewRejectsStatOutOfRange(t *testing.T) {
+	_, err := New(DefaultRuleset(), [2][]Card{deckOf(30, 100, 1), deckOf(30, 1, 1)}, 1)
+	if !errors.Is(err, ErrBadDeck) {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestNewHonorsRuleset(t *testing.T) {
+	r := Ruleset{StartHP: 1, StartHand: 2, MaxField: 3, DeckSize: 5}
+	g, err := New(r, [2][]Card{deckOf(5, 1, 1), deckOf(5, 1, 1)}, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.hp[0] != 1 || len(g.hands[1]) != 2 || len(g.decks[0]) != 3 {
+		t.Fatal("ruleset ignored")
+	}
+}
+
+func TestFirstPlayerNoDrawTurn1(t *testing.T) {
+	g := newDefault(t, 7)
+	var first, draws, seq int
+	var turnStart *Event
+	for i, e := range g.Log() {
+		if e.Seq != i+1 {
+			t.Fatalf("seq %d at %d", e.Seq, i)
+		}
+		seq = e.Seq
+		switch e.Type {
+		case "first_player":
+			first++
+		case "draw":
+			draws++
+		case "turn_start":
+			e := e
+			turnStart = &e
+		}
+	}
+	if first != 1 || draws != 6 || seq == 0 {
+		t.Fatalf("first=%d draws=%d", first, draws)
+	}
+	if turnStart == nil || turnStart.Player != g.Current() {
+		t.Fatal("bad turn_start")
+	}
+	if len(g.hands[g.Current()]) != 3 {
+		t.Fatal("first player drew turn 1")
+	}
+}

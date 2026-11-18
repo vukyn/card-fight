@@ -1,0 +1,89 @@
+package engine
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"slices"
+)
+
+type Game struct {
+	rules   Ruleset
+	hands   [2][]Card
+	decks   [2][]Card // index 0 is the top of the deck
+	fields  [2][]Unit
+	discard [2][]Card
+	hp      [2]int
+
+	turn         int
+	current      PlayerID
+	battleLocked bool
+	over         bool
+	winner       PlayerID
+
+	rng *rand.Rand
+	log []Event
+}
+
+// New validates decks, shuffles them, tosses a coin for first player and deals opening hands.
+func New(r Ruleset, decks [2][]Card, seed int64) (*Game, error) {
+	for p, d := range decks {
+		if len(d) != r.DeckSize {
+			return nil, fmt.Errorf("%w: player %d deck has %d cards, want %d", ErrBadDeck, p, len(d), r.DeckSize)
+		}
+		for _, c := range d {
+			if c.ATK < 0 || c.ATK > 99 || c.DEF < 0 || c.DEF > 99 {
+				return nil, fmt.Errorf("%w: card %q stats out of range 0-99", ErrBadDeck, c.ID)
+			}
+		}
+	}
+	g := &Game{
+		rules: r,
+		rng:   rand.New(rand.NewPCG(uint64(seed), uint64(seed)^0x9e3779b97f4a7c15)),
+		turn:  1,
+	}
+	for p := range decks {
+		g.decks[p] = slices.Clone(decks[p])
+		g.rng.Shuffle(len(g.decks[p]), func(i, j int) {
+			g.decks[p][i], g.decks[p][j] = g.decks[p][j], g.decks[p][i]
+		})
+		g.hp[p] = r.StartHP
+	}
+	g.current = PlayerID(g.rng.IntN(2))
+	g.emit(Event{Player: g.current, Type: EvGameStart})
+	g.emit(Event{Player: g.current, Type: EvFirstPlayer})
+	for p := PlayerID(0); p < 2; p++ {
+		for i := 0; i < r.StartHand; i++ {
+			g.draw(p)
+		}
+	}
+	g.emit(Event{Player: g.current, Type: EvTurnStart})
+	if r.FirstPlayerDrawsTurn1 {
+		g.draw(g.current)
+	}
+	return g, nil
+}
+
+func (g *Game) emit(e Event) {
+	e.Seq = len(g.log) + 1
+	e.Turn = g.turn
+	g.log = append(g.log, e)
+}
+
+// draw moves the top deck card to hand and logs it. Caller handles empty deck.
+func (g *Game) draw(p PlayerID) bool {
+	if len(g.decks[p]) == 0 {
+		return false
+	}
+	c := g.decks[p][0]
+	g.decks[p] = g.decks[p][1:]
+	g.hands[p] = append(g.hands[p], c)
+	g.emit(Event{Player: p, Type: EvDraw, Card: &c})
+	return true
+}
+
+func (g *Game) Current() PlayerID { return g.current }
+func (g *Game) Turn() int         { return g.turn }
+
+func (g *Game) Winner() (PlayerID, bool) { return g.winner, g.over }
+
+func (g *Game) Log() []Event { return slices.Clone(g.log) }
