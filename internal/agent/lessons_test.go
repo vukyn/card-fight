@@ -37,6 +37,41 @@ func TestLessonsWriteBacksUp(t *testing.T) {
 	}
 }
 
+// A second submit_lessons in the same match must keep the pre-match backup.
+func TestLessonsSecondWriteKeepsFirstBackup(t *testing.T) {
+	dir := t.TempDir()
+	fl := FileLessons{Dir: dir}
+	if err := os.WriteFile(filepath.Join(dir, "lessons.md"), []byte("pre-match"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := fl.Write("m1", "v1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := fl.Write("m1", "v2"); err != nil {
+		t.Fatal(err)
+	}
+	bak, err := os.ReadFile(filepath.Join(dir, "lessons.history", "m1.md"))
+	if err != nil || string(bak) != "pre-match" {
+		t.Fatalf("backup = %q, %v", bak, err)
+	}
+	if s, _ := fl.Read(); s != "v2" {
+		t.Fatalf("lessons = %q", s)
+	}
+}
+
+func TestLessonsRejectsBadMatchID(t *testing.T) {
+	dir := t.TempDir()
+	fl := FileLessons{Dir: dir}
+	for _, id := range []string{"", "..", ".", "../x", "a/b", `a\b`, "/abs"} {
+		if err := fl.Write(id, "text"); err == nil {
+			t.Errorf("Write(%q) accepted", id)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "lessons.md")); err == nil {
+		t.Error("lessons.md written despite bad match id")
+	}
+}
+
 func TestLessonsReadMissing(t *testing.T) {
 	s, err := FileLessons{Dir: t.TempDir()}.Read()
 	if err != nil || s != "" {
