@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -18,18 +19,22 @@ import (
 	"card-fight/internal/server"
 )
 
-// serverURL turns a listen address into a loopback URL the agent CLI can reach
-// (the server only accepts loopback Host headers).
-func serverURL(addr string) string {
+// loopbackURL checks that addr listens on loopback only and returns the URL the
+// agent CLI uses to reach it. The MCP endpoint has no token, so listening on a LAN
+// interface (or all interfaces: "", 0.0.0.0, ::) would expose the game; it is refused.
+func loopbackURL(addr string) (string, error) {
 	host, port, err := net.SplitHostPort(addr)
 	if err != nil {
-		return "http://" + addr
+		return "", fmt.Errorf("listen address %q: %w", addr, err)
 	}
 	switch host {
-	case "", "0.0.0.0", "::", "localhost":
+	case "localhost":
 		host = "127.0.0.1"
+	case "127.0.0.1", "::1":
+	default:
+		return "", fmt.Errorf("listen address %q is not loopback: host must be 127.0.0.1, localhost or ::1 (the MCP endpoint has no auth)", addr)
 	}
-	return "http://" + net.JoinHostPort(host, port)
+	return "http://" + net.JoinHostPort(host, port), nil
 }
 
 func main() {
@@ -42,6 +47,12 @@ func main() {
 	effort := flag.String("effort", "high", "agent effort")
 	flag.Parse()
 
+	url, err := loopbackURL(*addr)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "arena:", err)
+		os.Exit(2)
+	}
+
 	pool, err := cards.LoadPool(filepath.Join(*data, "cards"))
 	if err != nil {
 		log.Fatal(err)
@@ -52,7 +63,7 @@ func main() {
 	}
 	launcher := agent.NewLauncher(agent.Config{
 		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
-		AgentDir: *agentDir, ServerURL: serverURL(*addr),
+		AgentDir: *agentDir, ServerURL: url,
 	})
 	srv := server.New(server.Config{RunsDir: *runs}, pool, decks, launcher)
 	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
