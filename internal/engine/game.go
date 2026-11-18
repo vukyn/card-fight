@@ -17,6 +17,7 @@ type Game struct {
 	turn         int
 	current      PlayerID
 	battleLocked bool
+	summoned     bool // current player already summoned this turn
 	over         bool
 	winner       PlayerID
 

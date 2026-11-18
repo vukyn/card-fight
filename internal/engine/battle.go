@@ -1,0 +1,53 @@
+package engine
+
+// resolveAttack applies spec section 5 battle table. Indices were validated by LegalActions.
+func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
+	opp := other(p)
+	atkUnit := &g.fields[p][ai]
+	atkUnit.Attacked = true
+	atk := atkUnit.Card
+	if direct {
+		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct"})
+		g.damage(opp, atk.ATK)
+		return
+	}
+	def := g.fields[opp][ti]
+	g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card})
+	defVal, defDefending := def.Card.ATK, def.Stance == StanceDefense
+	if defDefending {
+		defVal = def.Card.DEF
+	}
+	diff := atk.ATK - defVal
+	switch {
+	case !defDefending && diff == 0:
+		g.destroy(opp, ti)
+		g.destroy(p, ai)
+	case diff > 0:
+		g.destroy(opp, ti)
+		g.damage(opp, diff)
+	case diff < 0:
+		if !defDefending {
+			g.destroy(p, ai)
+		}
+		g.damage(p, -diff)
+	}
+}
+
+// destroy removes a field card into its owner's discard; later indices shift down.
+func (g *Game) destroy(owner PlayerID, idx int) {
+	c := g.fields[owner][idx].Card
+	g.fields[owner] = append(g.fields[owner][:idx:idx], g.fields[owner][idx+1:]...)
+	g.discard[owner] = append(g.discard[owner], c)
+	g.emit(Event{Player: owner, Type: EvDestroy, Card: &c})
+}
+
+func (g *Game) damage(victim PlayerID, amt int) {
+	g.hp[victim] -= amt
+	if g.hp[victim] < 0 {
+		g.hp[victim] = 0
+	}
+	g.emit(Event{Player: victim, Type: EvDamage, Amount: amt})
+	if g.hp[victim] <= 0 {
+		g.gameOver(other(victim), "hp_zero")
+	}
+}

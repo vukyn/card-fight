@@ -1,0 +1,39 @@
+package engine
+
+import "testing"
+
+// setup returns a default game forced to turn 3, player 0 to act, empty hands and fields.
+func setup(t *testing.T) *Game {
+	t.Helper()
+	g := newDefault(t, 1)
+	g.forceState(0, 3)
+	return g
+}
+
+// forceState resets table state: current player, turn, empty hands/fields/discard, full HP, no flags.
+func (g *Game) forceState(cur PlayerID, turn int) {
+	g.current = cur
+	g.turn = turn
+	g.battleLocked = false
+	g.summoned = false
+	g.over = false
+	for p := 0; p < 2; p++ {
+		g.hands[p] = nil
+		g.fields[p] = nil
+		g.discard[p] = nil
+		g.hp[p] = g.rules.StartHP
+	}
+}
+
+func hasPrefixID(g *Game, p PlayerID, prefix string) bool {
+	for _, a := range g.LegalActions(p) {
+		if len(a.ID) >= len(prefix) && a.ID[:len(prefix)] == prefix {
+			return true
+		}
+	}
+	return false
+}
+
+func unit(atk, def int, st Stance, summonedTurn int) Unit {
+	return Unit{Card: Card{ID: "u", Name: "U", ATK: atk, DEF: def}, Stance: st, SummonedTurn: summonedTurn}
+}
