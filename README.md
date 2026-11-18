@@ -23,7 +23,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 
 | flag | mặc định | ý nghĩa |
 |---|---|---|
-| `-addr` | `127.0.0.1:8080` | địa chỉ lắng nghe |
+| `-addr` | `127.0.0.1:8080` | địa chỉ lắng nghe; chỉ chấp nhận loopback (`127.0.0.1`, `localhost`, `::1`) vì MCP không có xác thực |
 | `-data` | `data` | thư mục chứa `cards/` và `decks/` |
 | `-agent-dir` | `agent` | thư mục chứa `strategy.md`, `lessons.md` |
 | `-runs` | `runs` | thư mục log mỗi ván |
