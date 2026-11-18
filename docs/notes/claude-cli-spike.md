@@ -35,3 +35,17 @@ stdin: redirect from /dev/null (or provide prompt via stdin) to avoid 3s wait wa
 - `--effort high` is REQUIRED to get thinking blocks (settings and `MAX_THINKING_TOKENS` alone give none); thinking text is empty/redacted, do not rely on it for display.
 - Hooks need no extra handling (none leaked with `--setting-sources project`); `--settings` `disableAllHooks` was not needed.
 - Take `session_id` from first `system/init` line.
+
+## Task 10 smoke run (2026-11-19, one run)
+Real server (`arena.exe -addr 127.0.0.1:49623 -runs <scratch>/runs`, built from `./cmd/arena`), `POST /api/matches` (`Content-Type: application/json`, human `balanced`, agent `aggro`). Launcher spawned `C:\Users\VuKy\.local\bin\claude.exe` (exec.LookPath finds the `.exe` directly; no `.cmd` shim on this machine) via `exec.Command`, no shell, `cmd.Dir = runs/<id>/agent`, stdin = null device, env `+CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 MCP_TOOL_TIMEOUT=120000`. Exact args (`BuildArgs`):
+```
+-p "Bạn là người chơi 1. Gọi wait_for_my_turn và chơi tới hết ván." --output-format stream-json --verbose
+--model sonnet --effort high --tools "" --strict-mcp-config --mcp-config .mcp.json
+--allowedTools mcp__cardfight__* --settings {"alwaysThinkingEnabled":true} --setting-sources project
+--append-system-prompt-file CLAUDE.md          [+ --resume <session_id> on restart]
+```
+- `--append-system-prompt-file` is a real (help-hidden) flag: `--append-system-prompt-file <missing>` fails with `Append system prompt file not found: <abs path>`. Used instead of `--append-system-prompt <content>`, so the ~32K Windows command-line limit does not apply. Relative path resolves against cwd.
+- Go's Windows arg escaping kept `""` and the `--settings` JSON intact (init `tools` = only the 6 `mcp__cardfight__*` tools, `mcp_servers` cardfight `connected`, model `claude-sonnet-5-5`).
+- Observed: init (session id captured) → `wait_for_my_turn` (human moved first, so it blocked) → after the human's `end_turn` over WS: `thinking` block (empty text, as expected) → visible Vietnamese text "Đối thủ chưa có lá nào trên field. Mình summon Dark Knight (ATK 8) ở stance Attack để lượt sau đánh mạnh." → `play{summon:2:attack, reason:…}` → `play{end_turn, reason:…}` → `wait_for_my_turn` again. Reasons landed in `log.jsonl`. So the system prompt from the file is followed and the user's `~/.claude/CLAUDE.md` did not show (no RTK/caveman behaviour).
+- Tool results in this CLI version arrive as `content: [{"type":"text","text":…}]` (array), not a string as in the spike fixture; `ParseLine` handles both.
+- Workdir held only `.mcp.json` and `CLAUDE.md`; `agent-stream.jsonl` and `log.jsonl` in the run dir. Killed after ~45 s (server + claude.exe force-killed; the in-process `Launcher.Close()` path is covered by unit tests).
