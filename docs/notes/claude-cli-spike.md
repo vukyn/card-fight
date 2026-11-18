@@ -49,3 +49,25 @@ Real server (`arena.exe -addr 127.0.0.1:49623 -runs <scratch>/runs`, built from 
 - Observed: init (session id captured) → `wait_for_my_turn` (human moved first, so it blocked) → after the human's `end_turn` over WS: `thinking` block (empty text, as expected) → visible Vietnamese text "Đối thủ chưa có lá nào trên field. Mình summon Dark Knight (ATK 8) ở stance Attack để lượt sau đánh mạnh." → `play{summon:2:attack, reason:…}` → `play{end_turn, reason:…}` → `wait_for_my_turn` again. Reasons landed in `log.jsonl`. So the system prompt from the file is followed and the user's `~/.claude/CLAUDE.md` did not show (no RTK/caveman behaviour).
 - Tool results in this CLI version arrive as `content: [{"type":"text","text":…}]` (array), not a string as in the spike fixture; `ParseLine` handles both.
 - Workdir held only `.mcp.json` and `CLAUDE.md`; `agent-stream.jsonl` and `log.jsonl` in the run dir. Killed after ~45 s (server + claude.exe force-killed; the in-process `Launcher.Close()` path is covered by unit tests).
+
+## E2E 1 (2026-11-19, one real match)
+Driver: throwaway Go WebSocket client (outside the repo, no browser: nobody could click). `arena.exe -addr 127.0.0.1:18431`, `POST /api/matches` human `balanced` vs agent `aggro`, human = seat 0 playing only from `legal` (attack, else summon in attack stance, else `end_turn`). Match `20261119-005238`: 8 turns, agent won (human HP 0, agent 30/30), 28 s wall time, 11 agent plays.
+
+| check | result | evidence |
+|---|---|---|
+| `go test ./... -race` | PASS | all packages ok |
+| Agent stream items seen over WS | PASS | kinds: init, thinking (3, empty text as expected), text (6), tool_use (16), tool_result (16), result |
+| Every agent play has a reason | PASS | 11/11 agent events in `log.jsonl` carry `reason` |
+| No illegal-action loops | PASS | 0 illegal-action errors in `agent-stream.jsonl`, 0 WS `error` messages |
+| Reaches game_over | PASS | `game_over` seq 54, `hp_zero`, turn 8 |
+| Kill claude.exe mid-match, then restart | PASS | after play #2 killed the arena's child claude.exe (found by `ParentProcessId` of arena.exe; two unrelated claude.exe left alone). UI got `agent_status {"state":"stopped","exit_code":4294967295}`; `restart_agent` gave `running`, new `init`, agent called `wait_for_my_turn` and played #3 to #11 |
+| Review runs (status done) | PASS | `agent_status` `done`; review process finished (`submit_lessons` called once, no child claude left) |
+| `agent/lessons.md` updated, history exists | PASS | 38 B to 4499 B; `agent/lessons.history/20261119-005238.md` holds the old text |
+| Hidden hand never reached agent | PASS | human cards drawn but never summoned/destroyed: Shield Bearer (absent from `agent-stream.jsonl`), Berserker (present, but only as the agent's own draw/hand: its deck holds 3) |
+| Reload mid-match (snapshot) | PARTIAL | driver got a `snapshot` on connect; no browser, so UI rendering and button enabling were not checked |
+
+Issues seen:
+- Agent called a non-existent tool `mcp__cardfight__end_turn` 5 times before using `play(action_id="end_turn")`; harmless, but the template lists `end_turn` among action ids in a way that looks like a tool (`AGT-001`).
+- Over WS the `reason` is also attached to the opponent's `turn_start`/`draw` entries produced by the same `end_turn` apply (not in `log.jsonl`) (`WEB-002`).
+- Agent restart took one extra `wait_for_my_turn` round trip; nothing lost.
+- The UI itself (panel rendering, buttons) was not exercised: see `WEB-003`.

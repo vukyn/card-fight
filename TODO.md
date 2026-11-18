@@ -15,6 +15,7 @@ The index of open work for card-fight v2 (a browser card game where a human play
 | `CRD` | **c**a**rd**s | card data and the tooling that produces it |
 | `WEB` | **web** | the browser UI |
 | `RPL` | **repl**ay | replaying a match from its log |
+| `AGT` | **ag**en**t** | the Claude agent: prompt template, launcher, review |
 
 Codes are permanent and never reused. Take the next free number from the index below, never by counting entries.
 
@@ -29,6 +30,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
 | `WEB-001` | open | React UI |
 | `RPL-001` | open | Replay a match from `log.jsonl` |
+| `AGT-001` | open | Agent calls a non-existent `end_turn` tool |
+| `WEB-002` | open | `reason` is attached to the opponent's auto events over WS |
+| `WEB-003` | open | UI never checked in a real browser |
 
 ## Done
 
@@ -60,6 +64,15 @@ Nothing shipped under a code yet. The v1 terminal game was removed and the v2 mo
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
+
+- [ ] `AGT-001` **The agent tries `mcp__cardfight__end_turn`, which is not a tool.**
+      Raised 2026-11-19 from E2E 1 (`docs/notes/claude-cli-spike.md`): 5 such calls in one 8-turn match, each answered with an error before the agent fell back to `play(action_id="end_turn")`. Likely cause: `internal/agent/claude.md.tmpl` lists `end_turn` next to the tools. Fix is wording in the template; no measured cost beyond 5 wasted calls.
+
+- [ ] `WEB-002` **Over the WebSocket the agent's `reason` is shown on the opponent's `turn_start`/`draw` entries.**
+      Raised 2026-11-19 from E2E 1: `log.jsonl` is correct, but `entries` messages put the reason of the `end_turn` play on the follow-on events of the same apply.
+
+- [ ] `WEB-003` **The browser UI was not exercised end to end.**
+      Raised 2026-11-19: E2E 1 ran with a WebSocket driver because nobody could click. Panel rendering, button enabling and reload behaviour in a real browser are unchecked.
 
 ## Decided against — do not re-raise
 
