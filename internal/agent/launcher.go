@@ -1,0 +1,405 @@
+package agent
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"sync"
+	"time"
+
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+)
+
+// mcpToolTimeoutMS bounds one MCP tool call inside the CLI. wait_for_my_turn blocks at
+// most ~45s, so 2 minutes leaves headroom without hanging forever on a dead server.
+const mcpToolTimeoutMS = 120000
+
+// stderrTailBytes is how much of the child's stderr is kept for agent_status.
+const stderrTailBytes = 2048
+
+// Status is the agent_status payload published to the UI.
+type Status struct {
+	State      string `json:"state"` // "running" | "stopped" | "done"
+	ExitCode   int    `json:"exit_code"`
+	StderrTail string `json:"stderr_tail,omitempty"`
+}
+
+// statusState: "done" only for a clean exit after the game ended; anything else
+// (crash, kill, early exit) is "stopped" so the UI offers a restart.
+func statusState(exitCode int, over bool) string {
+	if exitCode == 0 && over {
+		return "done"
+	}
+	return "stopped"
+}
+
+// run is the agent process state of one match.
+type run struct {
+	workdir   string
+	sessionID string
+	reviewing bool          // game over: review pending or running; blocks Start/Restart
+	reviewEnd bool          // the post-game review has finished (or was skipped)
+	stopped   bool          // Stop was called: no review, no restart
+	cmd       *exec.Cmd     // nil when not running
+	done      chan struct{} // closed when the current process has been reaped
+}
+
+// Launcher spawns one claude CLI process per match. It implements server.AgentLauncher.
+type Launcher struct {
+	cfg Config
+
+	mu     sync.Mutex
+	runs   map[string]*run
+	closed bool
+
+	reviewWait time.Duration // how long the review waits for the play process to exit
+}
+
+func NewLauncher(cfg Config) *Launcher {
+	if cfg.ClaudeBin == "" {
+		cfg.ClaudeBin = "claude"
+	}
+	return &Launcher{cfg: cfg, runs: map[string]*run{}, reviewWait: 30 * time.Second}
+}
+
+func startPrompt(m *match.Match) string {
+	return fmt.Sprintf("Bạn là người chơi %d. Gọi wait_for_my_turn và chơi tới hết ván.", m.Agent)
+}
+
+func resumePrompt(m *match.Match) string {
+	return fmt.Sprintf("Phiên của bạn bị gián đoạn. Bạn vẫn là người chơi %d. Gọi wait_for_my_turn và chơi tiếp tới hết ván.", m.Agent)
+}
+
+// Start prepares the workdir and spawns the agent for a new match.
+func (l *Launcher) Start(m *match.Match) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.closed {
+		return errors.New("launcher closed")
+	}
+	if r := l.runs[m.ID]; r != nil && (r.cmd != nil || r.reviewing) {
+		return errors.New("agent already running")
+	}
+	dir, err := PrepareWorkdir(l.cfg, m)
+	if err != nil {
+		return fmt.Errorf("prepare workdir: %w", err)
+	}
+	r := &run{workdir: dir}
+	if err := l.spawnLocked(m, r, startPrompt(m), "", false); err != nil {
+		return err
+	}
+	l.runs[m.ID] = r
+	// The callback may run synchronously (game already over) while l.mu is held,
+	// so it only starts a goroutine.
+	m.OnGameOver(func() { go l.review(m) })
+	return nil
+}
+
+// Restart resumes the agent's session (fresh start if no session id was captured).
+// A still-running play process is killed and reaped first (ruling R14). After the
+// game is over it refuses: the post-game review owns the session then.
+func (l *Launcher) Restart(m *match.Match) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for {
+		if l.closed {
+			return errors.New("launcher closed")
+		}
+		if v, _ := m.View(m.Agent); v.Over {
+			return errors.New("game is over")
+		}
+		r := l.runs[m.ID]
+		if r != nil && r.stopped {
+			return errors.New("agent was stopped")
+		}
+		if r == nil || r.cmd == nil {
+			break
+		}
+		// Kill the running process and wait for pump to reap it (it takes l.mu).
+		if r.cmd.Process != nil {
+			r.cmd.Process.Kill()
+		}
+		done := r.done
+		l.mu.Unlock()
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			l.mu.Lock()
+			return errors.New("agent process did not exit after kill")
+		}
+		l.mu.Lock() // re-check everything: state may have moved while unlocked
+	}
+	r := l.runs[m.ID]
+	if r == nil {
+		dir, err := PrepareWorkdir(l.cfg, m)
+		if err != nil {
+			return fmt.Errorf("prepare workdir: %w", err)
+		}
+		r = &run{workdir: dir}
+		l.runs[m.ID] = r
+		m.OnGameOver(func() { go l.review(m) })
+	}
+	if r.reviewing {
+		return errors.New("post-game review is running")
+	}
+	prompt := startPrompt(m)
+	if r.sessionID != "" {
+		prompt = resumePrompt(m)
+	}
+	return l.spawnLocked(m, r, prompt, r.sessionID, false)
+}
+
+// Stop kills m's agent process (play or review), waits (bounded) for it to be reaped,
+// and marks the run stopped so no review or restart follows (ruling R15). Stopping a
+// match with no agent is not an error.
+func (l *Launcher) Stop(m *match.Match) error {
+	l.mu.Lock()
+	r := l.runs[m.ID]
+	if r == nil {
+		l.mu.Unlock()
+		return nil
+	}
+	r.stopped = true
+	var done chan struct{}
+	if r.cmd != nil {
+		if r.cmd.Process != nil {
+			r.cmd.Process.Kill()
+		}
+		done = r.done
+	}
+	l.mu.Unlock()
+	if done != nil {
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			return errors.New("agent process did not exit after kill")
+		}
+	}
+	return nil
+}
+
+// Busy reports whether m's agent still has work in flight: a running process, or a
+// finished game whose post-game review has not ended yet.
+func (l *Launcher) Busy(m *match.Match) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	r := l.runs[m.ID]
+	if r == nil {
+		return false
+	}
+	if r.cmd != nil || r.reviewing {
+		return true
+	}
+	if r.stopped || r.reviewEnd || l.closed {
+		return false
+	}
+	v, _ := m.View(m.Agent)
+	return v.Over
+}
+
+// Close kills every running agent process and waits (bounded) for them to be reaped.
+// Start and Restart fail afterwards.
+func (l *Launcher) Close() {
+	l.mu.Lock()
+	l.closed = true
+	var waits []chan struct{}
+	for _, r := range l.runs {
+		if r.cmd != nil && r.cmd.Process != nil {
+			r.cmd.Process.Kill()
+			waits = append(waits, r.done)
+		}
+	}
+	l.mu.Unlock()
+	timeout := time.After(10 * time.Second)
+	for _, w := range waits {
+		select {
+		case <-w:
+		case <-timeout:
+			return
+		}
+	}
+}
+
+// spawnLocked starts the CLI for r and a goroutine that streams its stdout. l.mu held.
+func (l *Launcher) spawnLocked(m *match.Match, r *run, prompt, resume string, review bool) error {
+	cmd := exec.Command(l.cfg.ClaudeBin, BuildArgs(l.cfg, prompt, resume)...)
+	cmd.Dir = r.workdir
+	cmd.Env = append(os.Environ(),
+		"CLAUDE_CODE_DISABLE_CLAUDE_MDS=1", // keep ~/.claude/CLAUDE.md out; rules come via --append-system-prompt-file
+		"MCP_TOOL_TIMEOUT="+strconv.Itoa(mcpToolTimeoutMS),
+	)
+	// cmd.Stdin stays nil: the child reads from the null device (no 3s stdin wait).
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	tail := &tailBuffer{max: stderrTailBytes}
+	cmd.Stderr = tail
+	streamLog, err := os.OpenFile(filepath.Join(m.RunDir, "agent-stream.jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	if err := cmd.Start(); err != nil {
+		streamLog.Close()
+		return fmt.Errorf("start %s: %w", l.cfg.ClaudeBin, err)
+	}
+	r.cmd = cmd
+	r.done = make(chan struct{})
+	m.PublishAgent("agent_status", Status{State: "running"})
+	go l.pump(m, r, cmd, stdout, streamLog, tail, review)
+	return nil
+}
+
+// pump copies stdout lines to agent-stream.jsonl and the UI, then reaps the process
+// and publishes the final agent_status.
+func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader, streamLog *os.File, tail *tailBuffer, review bool) {
+	sc := bufio.NewScanner(stdout)
+	sc.Buffer(make([]byte, 64*1024), 16*1024*1024)
+	for sc.Scan() {
+		line := sc.Bytes()
+		streamLog.Write(append(append([]byte(nil), line...), '\n'))
+		items, err := ParseLine(line)
+		if err != nil {
+			log.Printf("agent %s: unparsable stream line: %v", m.ID, err)
+			continue
+		}
+		for _, it := range items {
+			if it.SessionID != "" {
+				l.mu.Lock()
+				r.sessionID = it.SessionID
+				l.mu.Unlock()
+			}
+			m.PublishAgent("agent", it)
+		}
+	}
+	if err := sc.Err(); err != nil {
+		log.Printf("agent %s: reading stream: %v", m.ID, err)
+		io.Copy(io.Discard, stdout) // keep draining so the child is not blocked on a full pipe
+	}
+	waitErr := cmd.Wait()
+	streamLog.Close()
+	code := 0
+	if waitErr != nil {
+		code = -1
+		var ee *exec.ExitError
+		if errors.As(waitErr, &ee) {
+			code = ee.ExitCode()
+		}
+	}
+	// Publish before releasing l.mu so a stale "stopped" cannot arrive after the
+	// "running" of a Restart that slips in once r.cmd is nil. Lock order l.mu -> m.mu.
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	v, _ := m.View(m.Agent)
+	r.cmd = nil
+	if review {
+		r.reviewing = false
+		r.reviewEnd = true
+	}
+	close(r.done)
+	m.PublishAgent("agent_status", Status{State: statusState(code, v.Over), ExitCode: code, StderrTail: tail.String()})
+}
+
+// reviewPrompt builds the post-game review prompt from the final view.
+func (l *Launcher) reviewPrompt(m *match.Match) string {
+	v, _ := m.View(m.Agent)
+	outcome := "thua"
+	if v.Winner != nil && *v.Winner == m.Agent {
+		outcome = "thắng"
+	}
+	reason := "không rõ"
+	for _, e := range m.History(m.Agent, 0) {
+		if e.Type == engine.EvGameOver && e.Detail != "" {
+			reason = e.Detail
+		}
+	}
+	lessons, _ := FileLessons{Dir: l.cfg.AgentDir}.Read()
+	if lessons == "" {
+		lessons = "(chưa có)"
+	}
+	return fmt.Sprintf("Ván đã kết thúc, bạn %s (%s). Gọi get_history, rút ra bài học, rồi gọi submit_lessons với bản lessons HỢP NHẤT MỚI (viết lại toàn bộ, tối đa 1500 từ) gồm bài học cũ còn đúng + bài học mới. Lessons hiện tại:\n%s", outcome, reason, lessons)
+}
+
+// review runs after the game ends: it waits for the play process to exit (killing it
+// after reviewWait), then resumes the session with the review prompt.
+func (l *Launcher) review(m *match.Match) {
+	l.mu.Lock()
+	r := l.runs[m.ID]
+	if l.closed || r == nil || r.stopped {
+		if r != nil {
+			r.reviewEnd = true
+		}
+		l.mu.Unlock()
+		return
+	}
+	r.reviewing = true
+	var done chan struct{}
+	if r.cmd != nil {
+		done = r.done
+	}
+	l.mu.Unlock()
+
+	if done != nil {
+		select {
+		case <-done:
+		case <-time.After(l.reviewWait):
+			l.mu.Lock()
+			if r.cmd != nil && r.cmd.Process != nil {
+				r.cmd.Process.Kill()
+			}
+			l.mu.Unlock()
+			<-done
+		}
+	}
+
+	prompt := l.reviewPrompt(m)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.closed || r.stopped {
+		r.reviewing = false
+		r.reviewEnd = true
+		return
+	}
+	if r.sessionID == "" {
+		r.reviewing = false
+		r.reviewEnd = true
+		m.PublishAgent("agent_status", Status{State: "done", StderrTail: "no session to review"})
+		return
+	}
+	if err := l.spawnLocked(m, r, prompt, r.sessionID, true); err != nil {
+		r.reviewing = false
+		r.reviewEnd = true
+		log.Printf("agent %s: review: %v", m.ID, err)
+		m.PublishAgent("agent_status", Status{State: "stopped", ExitCode: -1, StderrTail: err.Error()})
+	}
+}
+
+// tailBuffer keeps the last max bytes written to it.
+type tailBuffer struct {
+	mu  sync.Mutex
+	max int
+	b   []byte
+}
+
+func (t *tailBuffer) Write(p []byte) (int, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.b = append(t.b, p...)
+	if len(t.b) > t.max {
+		t.b = append([]byte(nil), t.b[len(t.b)-t.max:]...)
+	}
+	return len(p), nil
+}
+
+func (t *tailBuffer) String() string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return string(t.b)
+}

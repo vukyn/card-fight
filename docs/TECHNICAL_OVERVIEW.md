@@ -1,106 +1,41 @@
-## Card Fight — Technical Overview
+## Card Fight v2 — Technical Overview
 
-This document orients new contributors and can be embedded in an LLM context to describe the project’s behavior and structure.
+Browser card game: a human plays a Claude CLI agent. The agent is a `claude -p` process per match that plays through MCP tools. Spec: `docs/superpowers/specs/2026-11-18-agent-arena-design.md`.
 
-### High-level Summary
+### Packages
 
--   Two-player turn-based card game in Go with a terminal UI.
--   Each turn: start-of-turn draw (deck-out loss if draw fails), actions (summon, stance, inspect), optional battle phase (skip on turn 1), finish turn.
--   Win by reducing opponent HP to 0 or via deck-out.
+| package | role |
+|---|---|
+| `cmd/arena` | wires everything, flags, HTTP server, graceful shutdown |
+| `internal/engine` | pure rules: `New`, `LegalActions`, `Apply`, `View(player)`, `Log`; no I/O; all constants in `Ruleset` |
+| `internal/cards` | loads and validates YAML cards and decks |
+| `internal/match` | one live match: engine + two seats (human 0, agent 1), event/reason log (`log.jsonl`), update fan-out, wake-ups for the waiting agent |
+| `internal/server` | HTTP + WebSocket for the UI, serves embedded `web/`, loopback Host/Origin checks |
+| `internal/mcpserver` | MCP (HTTP, `/mcp/{id}`) adapter for the agent seat |
+| `internal/agent` | spawns/restarts `claude`, parses stream-json, builds the agent workdir, post-game review, lessons file |
+| `web` | vanilla JS UI (no build step) |
 
-### Key Rules (engine behavior)
+### Data flow
 
--   Turn count starts at 1 after coin toss; `game.IsFirstTurn()` checks `turnCount == 1`.
--   Start-of-turn:
-    -   Current player `ResetTurnFlags()`; game `UnlockBattlePhase()`.
-    -   Draw 1; if deck is empty when drawing, immediate loss (deck-out).
--   Summon:
-    -   1 per turn; field max 3; choose stance (Attack/Defense).
-    -   Summoned card gets `SummonedThisTurn=true` and cannot change stance that turn.
--   Stance change:
-    -   1 per card per turn; blocked if `SummonedThisTurn`.
--   Battle Phase:
-    -   Cannot battle on the first turn of the game.
-    -   Attacker must be in Attack stance and not yet attacked.
-    -   Target any opponent field card; else direct attack if none exist.
-    -   Damage = `ResolveBattle(attacker, defender, defenderStance)`.
-    -   If both cards are in Attack stance and have equal ATK, both are destroyed (moved to respective discards) and no HP changes.
-        -   If damage > 0: opponent HP -= damage; defender is defeated → moved to opponent discard.
-        -   If damage < 0: current player HP -= -damage.
-        -   If damage = 0: no HP change.
-    -   Each card can attack once per turn.
-    -   Option 8 locks further battles for the turn.
+```
+browser --WS--> server --Apply(seat 0)--> match(engine) <--Apply(seat 1)-- mcpserver <--MCP-- claude (child)
+browser <--WS-- server <--updates (entries/state/agent/agent_status)-- match <-- agent launcher <-- claude stdout (stream-json)
+```
 
-### Codebase Layout
+- HTTP: `POST /api/matches` `{human_deck, agent_deck}` returns `{id}`; `GET /ws/matches/{id}` is the WebSocket.
+- WS server to client: `snapshot` (on connect: state, entries, agent stream, status), `entries`, `state`, `agent`, `agent_status`, `error`. Client to server: `{"type":"play","action_id"}`, `{"type":"restart_agent"}`.
+- Every action goes through `engine.Apply`, which rejects anything not in `LegalActions`; UI and MCP never evaluate rules.
+- Per match: `runs/<id>/log.jsonl` (events + agent `reason`), `agent-stream.jsonl` (raw CLI stream), `agent/` (generated `CLAUDE.md` with rules, strategy and lessons merged, plus `.mcp.json`).
+- After game over the launcher runs `claude --resume <session>` with a review prompt; the agent calls `submit_lessons`, which rewrites `agent/lessons.md` (old copy goes to `agent/lessons.history/<id>.md`).
 
--   `internal/core/card/constants/card.go`: Card caps and `Stance` enum with `StanceNames` map.
--   `internal/core/card/models/card.go`: `Card { Name, ATK, DEF }`.
--   `internal/core/deck/models/deck.go`: `Deck` with `AddCard`, `DrawCard`, `Shuffle`, `Count`.
--   `internal/core/player/constants/player.go`: `MAX_HP`, `MAX_PLAYER_HAND_SIZE`, `FIRST_HAND_SIZE`, `MAX_FIELD_SIZE`.
--   `internal/core/player/models/player.go`:
-    -   `Player` state: `hp`, `deck`, `hand`, `discard`, `field []FieldUnit`, flags.
-    -   `FieldUnit { Card, Stance, HasAttacked, StanceChanged, SummonedThisTurn }`.
-    -   APIs: `DrawCard`, `DrawFirstHand`, `AddCardToFieldWithStance`, `RemoveCardFromFieldAt`, `RemoveCardFromHandAt`, `CanSummon`, `ResetTurnFlags`, `MarkSummoned`, `ReduceHP`.
--   `internal/game/constants/game.go`: `MAX_PLAYERS`, `DEFAULT_HP`.
--   `internal/game/models/game.go`:
-    -   `GameState`: players, indices, `turnCount`, logs, `battleLocked`, `gameOver`, `winnerReason`.
-    -   Helpers: `GetCurrentPlayer*`, `AdvanceNextPlayer`, `IncreaseTurnCount`, `SetTurnCount`, `IsFirstTurn`, `Lock/UnlockBattlePhase`, `IsBattleLocked`, `DeclareWinner`.
-    -   `PrintGameState(withDetails)` shows players, HP, deck count, hands, field with stance/flags.
--   `internal/game/game.go` (UI + flow): menu loop, colored options, turn upkeep, actions, battle resolution, and win checks.
--   `internal/game/helper.go`: console helpers for input, clear screen.
--   `internal/data/card.go`: default card pool.
--   `main.go`: entry point.
+### Hidden-information boundary
 
-### Control Flow Summary
+The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own hand, both fields and discards, HP, deck/hand counts. The opponent's hand and deck order are never included; opponent draws appear as "drew a card" without a name. The agent has no file tools (`--tools ""`), so it cannot read logs; it only has the MCP tools below. The same filtering hides the agent's draws from the human in WS messages.
 
-1. `NewGame(debug)` → add two players with default decks.
-2. `RunGame(game)` → main menu → start game.
-3. Name input → `DrawFirstHand` each → coin toss → `turnCount=1`.
-4. Turn loop per current player:
-    - Upkeep (reset flags, unlock battle, draw with deck-out check).
-    - Show colored menu (availability computed from state/flags).
-    - Execute actions; log events.
-    - Battle: attacker selection, target or direct, apply damage, discard defeated, mark attacker.
-    - End battle phase to prevent further battles.
-    - Finish turn → `AdvanceNextPlayer()` and `IncreaseTurnCount()` via `AdvanceTurn`.
-5. Game ends when `DeclareWinner` is called.
+### MCP tools (server `cardfight`)
 
-### Menu Options (UI)
+`wait_for_my_turn` (blocks up to ~45 s; returns status, view, legal, new events), `get_state`, `legal_actions`, `play(action_id, reason)`, `get_history(since_turn?)` (filtered to the agent's view), `submit_lessons(text)` (review step only).
 
--   1 View hand
--   2 Get current deck count
--   3 Inspect hand card
--   4 Inspect field card
--   5 Summon from hand (1/turn; field <= 3; choose stance)
--   6 Change stance (once per card; not if `SummonedThisTurn`)
--   7 Battle Phase (skip if first turn; attacker must be ATK; once per card)
--   8 End Battle Phase (locks further battles this turn)
--   9 Finish turn
--   [Debug] 10 Print game state, 11 Print game log
--   12 Inspect opponent field (list with indices, then select to view details)
--   13 Inspect opponent deck count (number only)
--   14 Inspect your discard pile (list with indices, then select to view details)
--   15 Inspect opponent discard pile (list with indices, then select to view details)
+### CLI invocation (see `docs/notes/claude-cli-spike.md`)
 
-### Damage and ResolveBattle
-
--   `ResolveBattle(attacker, defender, stance)` returns signed int32:
-    -   defender stat used: `DEF` if stance is Defense, else `ATK`.
-    -   positive → defender overpowered; negative → attacker overpowered.
-
-### Extending the Game
-
--   Add new cards: update `internal/data/card.go` pool (ATK/DEF caps enforced at init).
--   New actions/phases: add flags to `FieldUnit` or `GameState` and extend the menu switch.
--   Alternate victory conditions: extend `DeclareWinner` usage; add post-action checks.
-
-### Known Constraints
-
--   Two players only (`MAX_PLAYERS=2`).
--   Terminal UI relies on ANSI colors (works in Git Bash/compatible terminals).
--   Simple damage/defeat rule based solely on ATK/DEF deltas.
-
-### Build/Run
-
--   `go run ./...`
--   Start the game, follow prompts in terminal.
+`claude -p ... --output-format stream-json --verbose --model sonnet --effort high --tools "" --strict-mcp-config --mcp-config .mcp.json --allowedTools "mcp__cardfight__*" --settings '{"alwaysThinkingEnabled":true}' --setting-sources project --append-system-prompt-file CLAUDE.md [--resume <id>]`, env `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`. Thinking text arrives redacted, so the panel shows visible text and reasons.

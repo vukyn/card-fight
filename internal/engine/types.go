@@ -1,0 +1,75 @@
+package engine
+
+import "errors"
+
+type PlayerID int
+
+type Stance string
+
+const (
+	StanceAttack  Stance = "attack"
+	StanceDefense Stance = "defense"
+)
+
+type Card struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	ATK  int    `json:"atk"`
+	DEF  int    `json:"def"`
+}
+
+type Ruleset struct {
+	StartHP               int  `json:"start_hp"`
+	StartHand             int  `json:"start_hand"`
+	MaxField              int  `json:"max_field"`
+	DeckSize              int  `json:"deck_size"`
+	FirstPlayerDrawsTurn1 bool `json:"first_player_draws_turn1"`
+	SummonedCanAttack     bool `json:"summoned_can_attack"`
+}
+
+func DefaultRuleset() Ruleset {
+	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30}
+}
+
+type Unit struct {
+	Card          Card   `json:"card"`
+	Stance        Stance `json:"stance"`
+	SummonedTurn  int    `json:"summoned_turn"`
+	Attacked      bool   `json:"attacked"`
+	StanceChanged bool   `json:"stance_changed"`
+}
+
+type EventType string
+
+const (
+	EvGameStart    EventType = "game_start"
+	EvFirstPlayer  EventType = "first_player"
+	EvDraw         EventType = "draw"
+	EvTurnStart    EventType = "turn_start"
+	EvSummon       EventType = "summon"
+	EvChangeStance EventType = "change_stance"
+	EvAttack       EventType = "attack"
+	EvDamage       EventType = "damage"
+	EvDestroy      EventType = "destroy"
+	EvEndBattle    EventType = "end_battle"
+	EvEndTurn      EventType = "end_turn"
+	EvGameOver     EventType = "game_over"
+)
+
+type Event struct {
+	Seq    int       `json:"seq"`
+	Turn   int       `json:"turn"`
+	Player PlayerID  `json:"player"`
+	Type   EventType `json:"type"`
+	Card   *Card     `json:"card,omitempty"`
+	Target *Card     `json:"target,omitempty"`
+	Amount int       `json:"amount,omitempty"`
+	Detail string    `json:"detail,omitempty"`
+}
+
+var (
+	ErrNotYourTurn   = errors.New("not your turn")
+	ErrIllegalAction = errors.New("illegal action")
+	ErrGameOver      = errors.New("game over")
+	ErrBadDeck       = errors.New("bad deck")
+)

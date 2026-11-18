@@ -1,0 +1,170 @@
+package agent
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+)
+
+func testDeck() []engine.Card {
+	d := make([]engine.Card, 30)
+	for i := range d {
+		d[i] = engine.Card{ID: fmt.Sprintf("c%02d", i), Name: fmt.Sprintf("Card %d", i), ATK: 10 + i%5, DEF: 5 + i%7}
+	}
+	return d
+}
+
+func newTestMatch(t *testing.T, id string) *match.Match {
+	t.Helper()
+	g, err := engine.New(engine.DefaultRuleset(), [2][]engine.Card{testDeck(), testDeck()}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := match.New(id, g, 0, filepath.Join(t.TempDir(), "runs", id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { m.Close() })
+	return m
+}
+
+func testAgentDir(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "strategy.md"), []byte("STRAT-MARK keep the field full"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "lessons.md"), []byte("LESSON-MARK do not attack into defense"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func TestPrepareWorkdirFiles(t *testing.T) {
+	m := newTestMatch(t, "m-1")
+	cfg := Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}
+	dir, err := PrepareWorkdir(cfg, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(m.RunDir, "agent"); dir != want {
+		t.Fatalf("dir = %q, want %q", dir, want)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"STRAT-MARK", "LESSON-MARK", "## Chiến thuật", "## Bài học từ các ván trước",
+		"wait_for_my_turn", "summon:<hand>:<attack|defense>", "attack:<a>:direct", "end_turn", "người chơi 1"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, ".mcp.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mc struct {
+		MCPServers map[string]struct{ Type, URL string } `json:"mcpServers"`
+	}
+	if err := json.Unmarshal(raw, &mc); err != nil {
+		t.Fatal(err)
+	}
+	cf := mc.MCPServers["cardfight"]
+	if cf.Type != "http" || cf.URL != "http://127.0.0.1:9999/mcp/m-1" {
+		t.Errorf("mcp server = %+v", cf)
+	}
+	ents, _ := os.ReadDir(dir)
+	var names []string
+	for _, e := range ents {
+		names = append(names, e.Name())
+	}
+	slices.Sort(names)
+	if !slices.Equal(names, []string{".mcp.json", "CLAUDE.md"}) {
+		t.Errorf("workdir contains %v, want only .mcp.json and CLAUDE.md", names)
+	}
+}
+
+func TestPrepareWorkdirMissingLessons(t *testing.T) {
+	m := newTestMatch(t, "m-2")
+	ad := t.TempDir()
+	os.WriteFile(filepath.Join(ad, "strategy.md"), []byte("S"), 0o644)
+	if _, err := PrepareWorkdir(Config{AgentDir: ad, ServerURL: "http://x"}, m); err != nil {
+		t.Fatalf("missing lessons.md should be treated as empty: %v", err)
+	}
+}
+
+func TestBuildArgsNoBuiltinTools(t *testing.T) {
+	args := BuildArgs(Config{Model: "sonnet", Effort: "high"}, "PROMPT", "")
+	i := slices.Index(args, "--tools")
+	if i < 0 || i+1 >= len(args) || args[i+1] != "" {
+		t.Fatalf("want --tools \"\" adjacent: %q", args)
+	}
+	for _, f := range []string{"--strict-mcp-config", "--verbose", "--setting-sources"} {
+		if !slices.Contains(args, f) {
+			t.Errorf("missing %s: %q", f, args)
+		}
+	}
+	if slices.Contains(args, "--bare") {
+		t.Errorf("must not contain --bare: %q", args)
+	}
+	if slices.Contains(args, "--resume") {
+		t.Errorf("no resume expected: %q", args)
+	}
+	pairs := map[string]string{
+		"-p":                          "PROMPT",
+		"--output-format":             "stream-json",
+		"--model":                     "sonnet",
+		"--effort":                    "high",
+		"--mcp-config":                ".mcp.json",
+		"--allowedTools":              "mcp__cardfight__*",
+		"--settings":                  `{"alwaysThinkingEnabled":true}`,
+		"--setting-sources":           "project",
+		"--append-system-prompt-file": "CLAUDE.md",
+	}
+	for k, v := range pairs {
+		i := slices.Index(args, k)
+		if i < 0 || i+1 >= len(args) || args[i+1] != v {
+			t.Errorf("want %s %q in %q", k, v, args)
+		}
+	}
+}
+
+func TestBuildArgsDefaults(t *testing.T) {
+	args := BuildArgs(Config{}, "P", "")
+	for k, v := range map[string]string{"--model": "sonnet", "--effort": "high"} {
+		i := slices.Index(args, k)
+		if i < 0 || args[i+1] != v {
+			t.Errorf("default %s should be %q: %q", k, v, args)
+		}
+	}
+}
+
+func TestBuildArgsResume(t *testing.T) {
+	args := BuildArgs(Config{Model: "m", Effort: "e"}, "P", "abc")
+	i := slices.Index(args, "--resume")
+	if i < 0 || i+1 >= len(args) || args[i+1] != "abc" {
+		t.Fatalf("want --resume abc: %q", args)
+	}
+}
+
+func TestPrepareWorkdirEmptyLessonsTitleOnly(t *testing.T) {
+	m := newTestMatch(t, "m-3")
+	ad := t.TempDir()
+	os.WriteFile(filepath.Join(ad, "lessons.md"), []byte("# Bài học từ các ván trước\n\n"), 0o644)
+	dir, err := PrepareWorkdir(Config{AgentDir: ad, ServerURL: "http://x"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if strings.Contains(string(md), "# Bài học từ các ván trước\n\n# ") || !strings.Contains(string(md), "## Bài học từ các ván trước\n(chưa có)") {
+		t.Errorf("title-only lessons should render as (chưa có):\n%s", md)
+	}
+}

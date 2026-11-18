@@ -1,0 +1,21 @@
+name: Balanced
+cards:
+  - { id: goblin_scout, count: 1 }
+  - { id: slime, count: 1 }
+  - { id: wolf_pup, count: 1 }
+  - { id: bat_swarm, count: 1 }
+  - { id: goblin_warrior, count: 2 }
+  - { id: shield_bearer, count: 2 }
+  - { id: archer, count: 2 }
+  - { id: shadow_assassin, count: 2 }
+  - { id: stone_golem, count: 2 }
+  - { id: forest_guardian, count: 2 }
+  - { id: knight, count: 2 }
+  - { id: berserker, count: 2 }
+  - { id: battle_mage, count: 2 }
+  - { id: iron_fortress, count: 2 }
+  - { id: elite_swordsman, count: 2 }
+  - { id: dragon_whelp, count: 1 }
+  - { id: dark_knight, count: 1 }
+  - { id: phoenix_warrior, count: 1 }
+  - { id: legendary_dragon, count: 1 }

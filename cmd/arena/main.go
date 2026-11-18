@@ -1,0 +1,87 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"time"
+
+	"card-fight/internal/agent"
+	"card-fight/internal/cards"
+	"card-fight/internal/mcpserver"
+	"card-fight/internal/server"
+)
+
+// loopbackURL checks that addr listens on loopback only and returns the URL the
+// agent CLI uses to reach it. The MCP endpoint has no token, so listening on a LAN
+// interface (or all interfaces: "", 0.0.0.0, ::) would expose the game; it is refused.
+func loopbackURL(addr string) (string, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "", fmt.Errorf("listen address %q: %w", addr, err)
+	}
+	switch host {
+	case "localhost":
+		host = "127.0.0.1"
+	case "127.0.0.1", "::1":
+	default:
+		return "", fmt.Errorf("listen address %q is not loopback: host must be 127.0.0.1, localhost or ::1 (the MCP endpoint has no auth)", addr)
+	}
+	return "http://" + net.JoinHostPort(host, port), nil
+}
+
+func main() {
+	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
+	data := flag.String("data", "data", "data directory (cards/, decks/)")
+	agentDir := flag.String("agent-dir", "agent", "directory with strategy.md and lessons.md")
+	runs := flag.String("runs", "runs", "directory for match logs")
+	claudeBin := flag.String("claude", "claude", "claude CLI binary")
+	model := flag.String("model", "sonnet", "agent model")
+	effort := flag.String("effort", "high", "agent effort")
+	flag.Parse()
+
+	url, err := loopbackURL(*addr)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "arena:", err)
+		os.Exit(2)
+	}
+
+	pool, err := cards.LoadPool(filepath.Join(*data, "cards"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool)
+	if err != nil {
+		log.Fatal(err)
+	}
+	launcher := agent.NewLauncher(agent.Config{
+		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
+		AgentDir: *agentDir, ServerURL: url,
+	})
+	srv := server.New(server.Config{RunsDir: *runs}, pool, decks, launcher)
+	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
+	hs := &http.Server{Addr: *addr, Handler: srv.Handler()}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	go func() {
+		<-ctx.Done()
+		sctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		hs.Shutdown(sctx)
+	}()
+	log.Printf("listening on http://%s", *addr)
+	err = hs.ListenAndServe()
+	launcher.Close() // kill agent processes before closing match logs
+	srv.Close()
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal(err)
+	}
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Fight - Agent Arena</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="start" class="screen">
+  <h1>Card Fight - Agent Arena</h1>
+  <label>Deck của bạn <select id="human-deck"></select></label>
+  <label>Deck của Claude <select id="agent-deck"></select></label>
+  <button id="start-btn">Bắt đầu đấu với Claude</button>
+  <p id="start-err" class="err"></p>
+</div>
+
+<div id="game" class="screen hidden">
+  <main>
+    <section class="side" id="opp">
+      <div class="info" id="opp-info"></div>
+      <div class="field" id="opp-field"></div>
+    </section>
+    <section class="side" id="me">
+      <div class="field" id="me-field"></div>
+      <div class="info" id="me-info"></div>
+      <div class="hand" id="hand"></div>
+      <div class="actions" id="actions"></div>
+      <div class="msg err" id="msg"></div>
+    </section>
+  </main>
+  <aside>
+    <div id="agent-panel">
+      <div class="agent-head">
+        <div id="agent-status"></div>
+        <button id="new-btn">Ván mới</button>
+      </div>
+      <details id="agent-stderr" class="hidden"><summary>stderr</summary><pre id="agent-stderr-text"></pre></details>
+      <button id="restart-btn" class="hidden">Khởi động lại agent</button>
+      <div id="agent-stream"></div>
+    </div>
+    <div id="log-panel">
+      <h3>Log ván</h3>
+      <div id="log"></div>
+    </div>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

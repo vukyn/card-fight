@@ -1,81 +1,50 @@
-## Card Fight — How to Play
+## Card Fight — Cách chơi (v2)
 
-This is a simple terminal card-battle game for two players played on one machine.
+Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu với agent Claude (người chơi 1). Luật đầy đủ nằm ở mục 5 của `docs/superpowers/specs/2026-11-18-agent-arena-design.md`; mọi hằng số nằm trong struct `engine.Ruleset`.
 
-### Objective
-- Reduce your opponent’s HP to 0, or win if your opponent must draw a card but cannot (deck-out).
+### Mục tiêu
 
-### Key Terms
-- Deck: Your draw pile.
-- Hand: Cards you hold.
-- Field: Up to 3 cards you have in play.
-- Stance: Each field card is either Attack or Defense.
+Đưa HP đối thủ về 0 hoặc thấp hơn, hoặc để đối thủ phải rút khi deck đã hết (deck-out).
 
-### Stats and Limits
-- Starting HP: 30.
-- First hand size: 3 cards.
-- Max hand size: 5 (draw still allowed; use responsibly).
-- Max field size: 3.
-- Card stats: ATK, DEF (capped by balance constants).
+### Thiết lập
 
-### Game Start
-1. Launch the program. Choose “Start game”.
-2. Enter Player 1 and Player 2 names.
-3. Each player draws their first hand.
-4. A coin toss decides who takes the first turn.
-5. Turn count starts at 1.
+- HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed.
+- Bài có `Name`, `ATK`, `DEF` (0–99).
+- Đầu ván mỗi người rút **3** lá. Tung đồng xu chọn người đi trước. Lượt đếm từ 1.
 
-### Turn Structure (for the active player)
-1) Upkeep
-   - All your per-turn flags reset (summon/battle/stance-change availability).
-   - Battle Phase is unlocked.
-   - Draw 1 card. If your deck is empty when you must draw, you immediately lose (deck-out).
+### Một lượt
 
-2) Main Actions (menu options 1–9)
-   - Menu items are colored: green = available, red = unavailable.
-   - 1. View hand: Show cards in hand.
-   - 2. View deck count: Show remaining cards in deck.
-   - 3. Inspect hand card: View details for a card in your hand.
-   - 4. Inspect field card: View details for a card on your field.
-   - 5. Summon from hand: Place 1 card from hand to your field in a chosen stance (Attack or Defense). Rules:
-     - Only 1 summon per turn.
-     - Field cannot exceed 3 cards.
-     - The summoned card is marked “Summoned this turn” and cannot change stance this turn.
-   - 6. Change stance: Choose one of your field cards and toggle Attack/Defense.
-     - Each card may change stance at most once per turn.
-     - A card summoned this turn cannot change stance.
-   - 7. Battle Phase: Declare one battle at a time.
-     - The very first turn of the duel cannot enter Battle Phase (skip on turn 1).
-     - You must select an attacker card that:
-       - Is on your field.
-       - Is in Attack stance.
-       - Has not attacked yet this turn.
-     - If the opponent has field cards: choose one target to battle.
-       - Damage = ResolveBattle(attacker, defender, defenderStance).
-       - If damage > 0: opponent loses that much HP, and the defender is defeated and moved to opponent’s discard.
-       - If damage < 0: you lose HP equal to -damage.
-       - If damage = 0: no HP change.
-     - If the opponent has no field cards: you deal direct damage to opponent equal to attacker ATK.
-     - Each card can attack at most once per turn.
-   - 8. End Battle Phase: Lock the battle phase so no more battles can occur this turn.
-   - 9. Finish turn: End your turn and pass to the opponent. Turn count increases.
+1. **Đầu lượt**: reset cờ theo lượt, rút 1 lá. Deck rỗng khi phải rút thì thua ngay. **Người đi trước không rút ở lượt 1.**
+2. **Main** (thứ tự tự do, trước hoặc sau battle):
+   - **Summon**: tối đa 1 lần/lượt, field tối đa **3** lá, chọn stance Attack hoặc Defense.
+   - **Đổi stance**: mỗi lá 1 lần/lượt.
+   - Lá **vừa summon** không được đổi stance trong lượt đó.
+3. **Battle**:
+   - **Không có battle ở lượt 1** của cả ván.
+   - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.
+   - Lá **vừa summon** không được tấn công trong lượt đó; phải chờ lượt sau của chủ.
+   - Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field trống thì đánh thẳng, trừ HP bằng ATK.
+   - `end_battle` khóa battle cho phần còn lại của lượt.
+4. **Kết thúc lượt**: `end_turn` dùng được bất cứ lúc nào (tự đóng battle).
 
-3) End of Turn
-   - After finishing, it becomes the opponent’s turn.
+### Bảng battle
 
-### Battle Details
-- Attacker must be in Attack stance.
-- Defender can be in Attack or Defense stance.
-- ResolveBattle uses the defender’s DEF when in Defense stance; otherwise defender’s ATK.
-- Positive damage means attacker overpowered the defender; negative means attacker is overpowered.
+`diff = ATK attacker − (DEF defender nếu defender đang Defense, ngược lại ATK defender)`
 
-### Win Conditions
-- HP reaches 0: that player loses.
-- Deck-out: when a player must draw at start of their turn but cannot, they lose immediately.
+| tình huống | kết quả |
+|---|---|
+| cả 2 Attack và ATK bằng nhau | cả 2 bị phá, không ai mất HP |
+| `diff > 0` | đối thủ mất `diff` HP; defender bị phá (kể cả khi đang Defense) |
+| `diff < 0`, defender đang Attack | attacker mất `-diff` HP và bị phá |
+| `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
+| `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
-### Tips
-- Summon early to build board presence within the 3-card limit.
-- Remember summoned cards cannot change stance that same turn.
-- Lock the Battle Phase (option 8) when you want to prevent accidental extra battles.
+Bài bị phá vào mộ của chủ. Giới hạn tay 5 chưa được thực thi (xem `TODO.md`, `RUL-001`).
 
+### Chơi trong giao diện
 
+1. `go run ./cmd/arena`, mở http://127.0.0.1:8080.
+2. Chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
+3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Nút hành động (Summon, đổi stance, Attack, End battle, End turn) chỉ bật khi hành động đó nằm trong danh sách hợp lệ do engine gửi; giao diện không tự tính luật.
+4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi; bên dưới là log ván. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái và stream.
+5. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.

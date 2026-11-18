@@ -1,0 +1,259 @@
+package mcpserver
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+)
+
+type fakeLessons struct{ id, text string }
+
+func (f *fakeLessons) Read() (string, error) { return f.text, nil }
+func (f *fakeLessons) Write(id, t string) error {
+	f.id, f.text = id, t
+	return nil
+}
+
+func namedDeck(format, idp string) []engine.Card {
+	d := make([]engine.Card, 5)
+	for i := range d {
+		d[i] = engine.Card{ID: fmt.Sprintf("%s%d", idp, i), Name: fmt.Sprintf(format, i), ATK: 5, DEF: 1}
+	}
+	return d
+}
+
+// setup: human seat 0 (secret-named deck), agent seat 1. Picks a seed so the desired seat moves first.
+func setup(t *testing.T, agentFirst bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
+	t.Helper()
+	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
+	var g *engine.Game
+	for seed := int64(1); seed < 100 && g == nil; seed++ {
+		gg, err := engine.New(rs, [2][]engine.Card{namedDeck("<SECRET-%03d>", "s"), namedDeck("<AGENT-%03d>", "a")}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (gg.Current() == 1) == agentFirst {
+			g = gg
+		}
+	}
+	if g == nil {
+		t.Fatal("no seed")
+	}
+	m, err := match.New("m1", g, 0, filepath.Join(t.TempDir(), "run"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { m.Close() })
+	l := &fakeLessons{}
+	ct, st := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	ss, err := newServer(m, l).Connect(ctx, st, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ss.Close() })
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "t", Version: "1"}, nil).Connect(ctx, ct, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cs.Close() })
+	return m, cs, l
+}
+
+func call(t *testing.T, cs *mcp.ClientSession, name string, args map[string]any) (string, bool) {
+	t.Helper()
+	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: name, Arguments: args})
+	if err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	var sb strings.Builder
+	for _, c := range res.Content {
+		if tc, ok := c.(*mcp.TextContent); ok {
+			sb.WriteString(tc.Text)
+		}
+	}
+	return sb.String(), res.IsError
+}
+
+func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
+	t.Helper()
+	if _, err := m.Play(p, id, "r"); err != nil {
+		t.Fatalf("play %d %s: %v", p, id, err)
+	}
+}
+
+// toGameOver: agent (first) summons, both end turn, agent attacks direct for lethal.
+func toGameOver(t *testing.T, m *match.Match) {
+	mustPlay(t, m, 1, "summon:0:attack")
+	mustPlay(t, m, 1, "end_turn")
+	mustPlay(t, m, 0, "end_turn")
+	mustPlay(t, m, 1, "attack:0:direct")
+}
+
+func TestToolsListed(t *testing.T) {
+	_, cs, _ := setup(t, true)
+	res, err := cs.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]bool{}
+	for _, tl := range res.Tools {
+		got[tl.Name] = true
+	}
+	for _, n := range []string{"wait_for_my_turn", "get_state", "legal_actions", "play", "get_history", "submit_lessons"} {
+		if !got[n] {
+			t.Errorf("missing tool %s", n)
+		}
+	}
+	if len(got) != 6 {
+		t.Errorf("tools = %v", got)
+	}
+}
+
+func TestPlayNotYourTurn(t *testing.T) {
+	_, cs, _ := setup(t, false) // human first
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "x"})
+	if !isErr || !strings.Contains(txt, "Legal:") {
+		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+}
+
+func TestPlayEmptyReason(t *testing.T) {
+	m, cs, _ := setup(t, true)
+	_, isErr := call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "  "})
+	if !isErr {
+		t.Fatal("want error")
+	}
+	if v, _ := m.View(1); v.Current != 1 {
+		t.Fatalf("state changed: %+v", v)
+	}
+}
+
+func TestPlayAfterGameOver(t *testing.T) {
+	m, cs, _ := setup(t, true)
+	toGameOver(t, m)
+	before, _ := m.View(1)
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "x"})
+	if !isErr || !strings.HasSuffix(txt, "Legal: ") {
+		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+	after, _ := m.View(1)
+	b1, _ := json.Marshal(before)
+	b2, _ := json.Marshal(after)
+	if string(b1) != string(b2) {
+		t.Fatal("state changed")
+	}
+}
+
+func TestPlayValid(t *testing.T) {
+	_, cs, _ := setup(t, true)
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "summon:0:attack", "reason": "build board"})
+	if isErr {
+		t.Fatal(txt)
+	}
+	var out struct {
+		NewEvents []match.Entry `json:"new_events"`
+	}
+	if err := json.Unmarshal([]byte(txt), &out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out.NewEvents) == 0 || out.NewEvents[0].Reason != "build board" {
+		t.Fatalf("%s", txt)
+	}
+}
+
+func TestNoLeakAcrossTools(t *testing.T) {
+	m, cs, _ := setup(t, true)
+	check := func(label, txt string) {
+		t.Helper()
+		v, _ := m.View(0)
+		for _, c := range v.Me.Hand {
+			if strings.Contains(txt, c.Name) {
+				t.Errorf("%s leaks human hand card %s: %s", label, c.Name, txt)
+			}
+		}
+	}
+	if v, _ := m.View(0); len(v.Me.Hand) == 0 {
+		t.Fatal("human hand empty; test vacuous")
+	}
+	txt, _ := call(t, cs, "wait_for_my_turn", nil)
+	check("wait", txt)
+	txt, _ = call(t, cs, "get_state", nil)
+	check("get_state", txt)
+	txt, _ = call(t, cs, "legal_actions", nil)
+	check("legal", txt)
+	// ending the agent's turn makes the human draw; play output must hide that card.
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "pass"})
+	if isErr {
+		t.Fatal(txt)
+	}
+	check("play ok", txt)
+	txt, _ = call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "again"})
+	check("play err", txt)
+	txt, _ = call(t, cs, "get_history", map[string]any{"since_turn": 0})
+	check("history", txt)
+	if !strings.Contains(txt, "draw") {
+		t.Fatalf("history unexpectedly lacks draw events: %s", txt)
+	}
+}
+
+func TestSubmitLessonsBeforeGameOver(t *testing.T) {
+	_, cs, l := setup(t, true)
+	_, isErr := call(t, cs, "submit_lessons", map[string]any{"text": "hi"})
+	if !isErr || l.text != "" {
+		t.Fatalf("isErr=%v written=%q", isErr, l.text)
+	}
+}
+
+func TestSubmitLessonsTooLong(t *testing.T) {
+	m, cs, l := setup(t, true)
+	toGameOver(t, m)
+	_, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1501)})
+	if !isErr || l.text != "" {
+		t.Fatalf("isErr=%v", isErr)
+	}
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1500)})
+	if isErr || txt != "saved" || l.id != "m1" {
+		t.Fatalf("isErr=%v txt=%q id=%q", isErr, txt, l.id)
+	}
+}
+
+func TestHandlerHTTP(t *testing.T) {
+	m, _, l := setup(t, true)
+	h := Handler(func(id string) *match.Match {
+		if id == "m1" {
+			return m
+		}
+		return nil
+	}, l)
+	ts := httptest.NewServer(h)
+	defer ts.Close()
+	resp, err := http.Post(ts.URL+"/mcp/nope", "application/json", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 404 {
+		t.Fatalf("unknown match status %d", resp.StatusCode)
+	}
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "t", Version: "1"}, nil).
+		Connect(context.Background(), &mcp.StreamableClientTransport{Endpoint: ts.URL + "/mcp/m1"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cs.Close()
+	txt, isErr := call(t, cs, "get_state", nil)
+	if isErr || !strings.Contains(txt, `"legal"`) {
+		t.Fatalf("%v %s", isErr, txt)
+	}
+}

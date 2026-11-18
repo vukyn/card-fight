@@ -1,7 +1,6 @@
 # Git ignore
 .env
 bin/
-todo
 
 # Node
 node_modules/
@@ -11,3 +10,8 @@ venv/
 
 # MacOS
 .DS_Store
+
+# Arena runs and agent lesson history
+runs/
+agent/lessons.history/
+*.exe

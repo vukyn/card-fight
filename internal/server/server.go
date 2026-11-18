@@ -1,0 +1,212 @@
+// Package server serves the web UI, the REST API and the per-match WebSocket.
+package server
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"mime"
+	"net"
+	"net/http"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"card-fight/internal/cards"
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+	"card-fight/web"
+)
+
+// Seats: the human always sits at seat 0, the agent at seat 1.
+const (
+	humanSeat = engine.PlayerID(0)
+	agentSeat = engine.PlayerID(1)
+)
+
+// AgentLauncher is implemented by the agent runner.
+type AgentLauncher interface {
+	Start(m *match.Match) error
+	// Restart kills a running agent process (if any) and resumes its session.
+	Restart(m *match.Match) error
+	// Stop kills m's agent (play or review) with no review afterwards.
+	Stop(m *match.Match) error
+	// Busy reports whether m's agent still runs, including the post-game review.
+	Busy(m *match.Match) bool
+}
+
+type Config struct {
+	RunsDir string
+	// Seed returns the shuffle seed for a new match; nil means time.Now().UnixNano().
+	Seed func() int64
+	// Ruleset is used for new matches; the zero value means engine.DefaultRuleset().
+	Ruleset engine.Ruleset
+}
+
+type Server struct {
+	cfg      Config
+	pool     map[string]engine.Card
+	decks    map[string]cards.Deck
+	launcher AgentLauncher
+
+	mu      sync.Mutex
+	matches map[string]*match.Match
+	current *match.Match
+	mcp     http.Handler
+}
+
+func New(cfg Config, pool map[string]engine.Card, decks map[string]cards.Deck, launcher AgentLauncher) *Server {
+	if cfg.Seed == nil {
+		cfg.Seed = func() int64 { return time.Now().UnixNano() }
+	}
+	if cfg.Ruleset == (engine.Ruleset{}) {
+		cfg.Ruleset = engine.DefaultRuleset()
+	}
+	return &Server{cfg: cfg, pool: pool, decks: decks, launcher: launcher, matches: map[string]*match.Match{}}
+}
+
+// SetMCPHandler mounts h under /mcp/. Call before Handler().
+func (s *Server) SetMCPHandler(h http.Handler) {
+	s.mu.Lock()
+	s.mcp = h
+	s.mu.Unlock()
+}
+
+func (s *Server) Match(id string) *match.Match {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.matches[id]
+}
+
+func (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/decks", s.handleDecks)
+	mux.HandleFunc("POST /api/matches", s.handleCreate)
+	mux.HandleFunc("GET /ws/matches/{id}", s.handleWS)
+	s.mu.Lock()
+	if s.mcp != nil {
+		mux.Handle("/mcp/", s.mcp)
+	}
+	s.mu.Unlock()
+	mux.Handle("/", http.FileServerFS(web.Files))
+	return hostAllowList(mux)
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(v)
+}
+
+func (s *Server) handleDecks(w http.ResponseWriter, r *http.Request) {
+	type item struct {
+		Key  string `json:"key"`
+		Name string `json:"name"`
+	}
+	out := []item{}
+	for k, d := range s.decks {
+		out = append(out, item{k, d.Name})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
+	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/json" {
+		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "content-type must be application/json"})
+		return
+	}
+	var req struct {
+		HumanDeck string `json:"human_deck"`
+		AgentDeck string `json:"agent_deck"`
+		// Force replaces an unfinished match (or one whose review still runs):
+		// its agent is stopped and the match closed (ruling R15).
+		Force bool `json:"force"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+		return
+	}
+	hd, ok1 := s.decks[req.HumanDeck]
+	ad, ok2 := s.decks[req.AgentDeck]
+	if !ok1 || !ok2 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown deck"})
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if old := s.current; old != nil {
+		v, _ := old.View(humanSeat)
+		busy := s.launcher.Busy(old)
+		switch {
+		case !v.Over && !req.Force:
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "a match is already running"})
+			return
+		case v.Over && busy && !req.Force:
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "review đang chạy"})
+			return
+		case !v.Over || busy: // forced
+			if err := s.launcher.Stop(old); err != nil {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "stop agent: " + err.Error()})
+				return
+			}
+			old.Close()
+			s.current = nil
+		}
+	}
+	g, err := engine.New(s.cfg.Ruleset, [2][]engine.Card{hd.Cards, ad.Cards}, s.cfg.Seed())
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	base := time.Now().Format("20060102-150405")
+	id := base
+	for n := 2; s.matches[id] != nil; n++ {
+		id = fmt.Sprintf("%s-%d", base, n)
+	}
+	m, err := match.New(id, g, humanSeat, filepath.Join(s.cfg.RunsDir, id))
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := s.launcher.Start(m); err != nil {
+		m.Close()
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "start agent: " + err.Error()})
+		return
+	}
+	s.matches[id] = m
+	s.current = m
+	writeJSON(w, http.StatusOK, map[string]string{"id": id})
+}
+
+var errNoMatch = errors.New("no such match")
+
+// Close closes every match's log file.
+func (s *Server) Close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, m := range s.matches {
+		m.Close()
+	}
+}
+
+// hostAllowList rejects requests whose Host header is not loopback (DNS-rebinding
+// defence: a hostile page cannot reach the local API via a name that resolves to 127.0.0.1).
+func hostAllowList(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := r.Host
+		if host, _, err := net.SplitHostPort(h); err == nil {
+			h = host
+		} else {
+			h = strings.Trim(h, "[]") // bare "[::1]" or hostname without port
+		}
+		switch h {
+		case "127.0.0.1", "localhost", "::1":
+			next.ServeHTTP(w, r)
+		default:
+			http.Error(w, "forbidden host", http.StatusForbidden)
+		}
+	})
+}

@@ -1,0 +1,17 @@
+Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bài học"):
+
+- **Giữ field đầy.** Summon mỗi lượt nếu field còn chỗ (tối đa 3). Field trống thì đối thủ đánh thẳng vào HP.
+- **Lá vừa summon không tấn công được lượt này**, nên summon là đầu tư cho lượt sau; chọn stance theo việc nó cần sống sót qua lượt đối thủ.
+- **Defense cho lá DEF cao** khi đối thủ có lá ATK mạnh hơn ATK của lá đó: đang Defense, attacker có ATK < DEF sẽ tự mất HP và lá của bạn sống.
+  Nhưng lá Defense vẫn bị phá nếu ATK đối thủ > DEF của nó.
+- **Tính trước mỗi đòn tấn công**: `diff = ATK của bạn − (DEF nếu mục tiêu đang Defense, ngược lại ATK)`.
+  - `diff > 0`: đối thủ mất `diff` HP và mục tiêu bị phá — tốt.
+  - `diff < 0`: bạn mất `−diff` HP; nếu mục tiêu đang Attack thì lá của bạn còn bị phá — **đừng tấn công khi thua chỉ số**.
+  - Cả 2 Attack và ATK bằng nhau: cả 2 bị phá — chỉ đáng khi lá đối thủ quý hơn lá của bạn.
+  - `diff = 0` khi mục tiêu Defense: phí lượt tấn công nhưng không mất gì.
+- **Đánh thẳng khi field đối thủ trống**: mất đúng ATK HP — ưu tiên lá ATK cao nhất.
+- **Thứ tự trong lượt**: tấn công trước bằng lá đã có sẵn, phá các lá đe dọa của đối thủ, rồi mới summon/đổi stance cho phù hợp tình hình sau battle.
+- **Đổi stance** lá đang Attack yếu sang Defense nếu đối thủ sắp đánh được nó; đổi lá Defense sang Attack khi bạn thắng chỉ số và muốn tấn công lượt này (đổi stance trước rồi tấn công).
+- **Đếm deck**: theo dõi `deck_count` của 2 bên. Ai rút khi deck rỗng sẽ thua; khi deck đối thủ ít hơn của bạn, chơi phòng thủ kéo dài có thể thắng bằng deck-out.
+- **Theo dõi HP**: khi HP đối thủ ≤ tổng ATK các lá có thể đánh thẳng, dồn đánh để kết thúc; khi HP mình thấp, tránh mọi đòn có `diff < 0`.
+- Luôn gọi `end_turn` khi không còn action có lợi.

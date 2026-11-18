@@ -1,0 +1,4 @@
+name: S
+cards:
+  - { id: a, count: 20 }
+  - { id: b, count: 9 }
