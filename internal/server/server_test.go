@@ -22,6 +22,37 @@ type fakeLauncher struct {
 	mu       sync.Mutex
 	starts   []*match.Match
 	restarts []*match.Match
+	stops    []*match.Match
+	busy     map[*match.Match]bool
+}
+
+func (f *fakeLauncher) Stop(m *match.Match) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.stops = append(f.stops, m)
+	delete(f.busy, m)
+	return nil
+}
+
+func (f *fakeLauncher) Busy(m *match.Match) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.busy[m]
+}
+
+func (f *fakeLauncher) setBusy(m *match.Match) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.busy == nil {
+		f.busy = map[*match.Match]bool{}
+	}
+	f.busy[m] = true
+}
+
+func (f *fakeLauncher) stopped() []*match.Match {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]*match.Match(nil), f.stops...)
 }
 
 func (f *fakeLauncher) Start(m *match.Match) error {
@@ -84,17 +115,38 @@ func newTestServer(t *testing.T) (*Server, *httptest.Server, *fakeLauncher) {
 }
 
 func createMatch(t *testing.T, ts *httptest.Server) (int, string) {
-	body := bytes.NewBufferString(`{"human_deck":"balanced","agent_deck":"aggro"}`)
-	resp, err := http.Post(ts.URL+"/api/matches", "application/json", body)
+	code, id, _ := postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro"}`)
+	return code, id
+}
+
+func postMatch(t *testing.T, ts *httptest.Server, body string) (int, string, string) {
+	t.Helper()
+	resp, err := http.Post(ts.URL+"/api/matches", "application/json", bytes.NewBufferString(body))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
 	var out struct {
-		ID string `json:"id"`
+		ID    string `json:"id"`
+		Error string `json:"error"`
 	}
 	json.NewDecoder(resp.Body).Decode(&out)
-	return resp.StatusCode, out.ID
+	return resp.StatusCode, out.ID, out.Error
+}
+
+// finish plays end_turn for whoever is current until the match is over.
+func finish(t *testing.T, m *match.Match) {
+	t.Helper()
+	for i := 0; i < 200; i++ {
+		v, _ := m.View(humanSeat)
+		if v.Over {
+			return
+		}
+		if _, err := m.Play(v.Current, "end_turn", ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Fatal("match did not end")
 }
 
 func dial(t *testing.T, ts *httptest.Server, id string) (*websocket.Conn, context.Context) {
@@ -159,6 +211,61 @@ func TestCreateMatchConflict(t *testing.T) {
 	createMatch(t, ts)
 	if code, _ := createMatch(t, ts); code != http.StatusConflict {
 		t.Fatalf("code = %d", code)
+	}
+}
+
+// Ruling R15: force replaces an unfinished match, stopping its agent first.
+func TestCreateMatchForceReplacesUnfinished(t *testing.T) {
+	s, ts, l := newTestServer(t)
+	_, old := createMatch(t, ts)
+	code, id, _ := postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro","force":false}`)
+	if code != http.StatusConflict || id != "" {
+		t.Fatalf("without force: code=%d id=%q", code, id)
+	}
+	if len(l.stopped()) != 0 {
+		t.Fatal("Stop called without force")
+	}
+	code, id, _ = postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro","force":true}`)
+	if code != 200 || id == "" || id == old {
+		t.Fatalf("with force: code=%d id=%q old=%q", code, id, old)
+	}
+	if st := l.stopped(); len(st) != 1 || st[0] != s.Match(old) {
+		t.Fatalf("stops = %v", st)
+	}
+	if n, _ := l.counts(); n != 2 {
+		t.Fatalf("starts = %d", n)
+	}
+}
+
+func TestCreateMatchAfterGameOver(t *testing.T) {
+	s, ts, l := newTestServer(t)
+	_, old := createMatch(t, ts)
+	finish(t, s.Match(old))
+	if code, _ := createMatch(t, ts); code != 200 {
+		t.Fatalf("code = %d", code)
+	}
+	if len(l.stopped()) != 0 {
+		t.Fatal("Stop called for a finished, idle match")
+	}
+}
+
+// A finished match whose review still runs blocks a new one unless forced.
+func TestCreateMatchWhileReviewRuns(t *testing.T) {
+	s, ts, l := newTestServer(t)
+	_, old := createMatch(t, ts)
+	m := s.Match(old)
+	finish(t, m)
+	l.setBusy(m)
+	code, _, msg := postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro"}`)
+	if code != http.StatusConflict || msg != "review đang chạy" {
+		t.Fatalf("code=%d msg=%q", code, msg)
+	}
+	code, id, _ := postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro","force":true}`)
+	if code != 200 || id == "" {
+		t.Fatalf("force: code=%d", code)
+	}
+	if st := l.stopped(); len(st) != 1 || st[0] != m {
+		t.Fatalf("stops = %v", st)
 	}
 }
 

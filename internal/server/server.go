@@ -29,7 +29,12 @@ const (
 // AgentLauncher is implemented by the agent runner.
 type AgentLauncher interface {
 	Start(m *match.Match) error
+	// Restart kills a running agent process (if any) and resumes its session.
 	Restart(m *match.Match) error
+	// Stop kills m's agent (play or review) with no review afterwards.
+	Stop(m *match.Match) error
+	// Busy reports whether m's agent still runs, including the post-game review.
+	Busy(m *match.Match) bool
 }
 
 type Config struct {
@@ -116,6 +121,9 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		HumanDeck string `json:"human_deck"`
 		AgentDeck string `json:"agent_deck"`
+		// Force replaces an unfinished match (or one whose review still runs):
+		// its agent is stopped and the match closed (ruling R15).
+		Force bool `json:"force"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
@@ -129,10 +137,23 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.current != nil {
-		if v, _ := s.current.View(humanSeat); !v.Over {
+	if old := s.current; old != nil {
+		v, _ := old.View(humanSeat)
+		busy := s.launcher.Busy(old)
+		switch {
+		case !v.Over && !req.Force:
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "a match is already running"})
 			return
+		case v.Over && busy && !req.Force:
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "review đang chạy"})
+			return
+		case !v.Over || busy: // forced
+			if err := s.launcher.Stop(old); err != nil {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "stop agent: " + err.Error()})
+				return
+			}
+			old.Close()
+			s.current = nil
 		}
 	}
 	g, err := engine.New(s.cfg.Ruleset, [2][]engine.Card{hd.Cards, ad.Cards}, s.cfg.Seed())
