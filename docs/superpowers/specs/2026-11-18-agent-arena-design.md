@@ -88,7 +88,7 @@ Lấy ý tưởng và (sau này) tài nguyên từ YGOPro, nhưng **không** tá
   - Đổi stance: mỗi lá 1 lần/lượt; không áp dụng cho lá vừa summon.
 - **Battle**:
   - Không battle ở lượt 1 của cả ván.
-  - Attacker: trên field, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần. Lá vừa summon lượt này **được** tấn công (giữ code cũ).
+  - Attacker: trên field, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần. Lá vừa summon lượt này **không được** tấn công; phải chờ tới lượt sau của chủ (đổi so với code cũ, theo yêu cầu chủ dự án — tránh bất lợi cho đối phương). Flag `Ruleset.SummonedCanAttack=false`.
   - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu. Field trống → đánh thẳng, trừ HP bằng ATK.
   - `diff = attacker.ATK − (defender đang Defense ? defender.DEF : defender.ATK)`
     - Cả 2 Attack và ATK bằng nhau → cả 2 bị phá, không mất HP.
