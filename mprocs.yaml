@@ -1,0 +1,7 @@
+# mprocs config: chạy các target trong Makefile. Dùng: `mprocs` tại thư mục gốc repo.
+procs:
+  run:
+    shell: make run
+  test:
+    shell: make test
+    autostart: false
