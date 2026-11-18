@@ -87,4 +87,11 @@ func (g *Game) Turn() int         { return g.turn }
 
 func (g *Game) Winner() (PlayerID, bool) { return g.winner, g.over }
 
-func (g *Game) Log() []Event { return slices.Clone(g.log) }
+// Log returns a deep copy of the event log.
+func (g *Game) Log() []Event {
+	out := make([]Event, len(g.log))
+	for i, e := range g.log {
+		out[i] = cloneEvent(e)
+	}
+	return out
+}
