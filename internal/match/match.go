@@ -1,0 +1,273 @@
+// Package match coordinates one game between two seats (a human and an agent).
+package match
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+
+	"card-fight/internal/engine"
+)
+
+// Entry is one engine event plus the reason the acting seat gave for it.
+type Entry struct {
+	engine.Event
+	Reason string `json:"reason,omitempty"`
+}
+
+// TurnInfo is what a seat gets back from WaitForTurn.
+type TurnInfo struct {
+	View      engine.PlayerView
+	Legal     []engine.Action
+	NewEvents []Entry // filtered for the seat, since that seat's previous WaitForTurn
+	Status    string  // "your_turn" | "still_waiting" | "game_over"
+}
+
+// Update is a broadcast message. Entries are unfiltered; consumers filter per seat.
+type Update struct {
+	Kind    string          `json:"kind"` // "entries" | "agent" | "agent_status"
+	Entries []Entry         `json:"entries,omitempty"`
+	Agent   json.RawMessage `json:"agent,omitempty"`
+}
+
+// subBuffer is each subscriber's channel capacity. A subscriber that falls this far
+// behind is closed and removed; it can call Subscribe again to resync from the backlog.
+const subBuffer = 256
+
+type Match struct {
+	ID           string
+	Human, Agent engine.PlayerID
+	RunDir       string
+
+	mu       sync.Mutex
+	g        *engine.Game
+	entries  []Entry
+	cursor   [2]int // per-seat index into entries for NewEvents
+	updates  []Update
+	subs     map[int]chan Update
+	nextSub  int
+	file     *os.File
+	changed  chan struct{} // closed and replaced on every state change
+	onOver   []func()
+	overDone bool // game-over callbacks already fired
+}
+
+// New wraps g, creates runDir and opens runDir/log.jsonl. Setup events already in
+// the engine log become the first entries.
+func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Match, error) {
+	if err := os.MkdirAll(runDir, 0o755); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(filepath.Join(runDir, "log.jsonl"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
+	if err != nil {
+		return nil, err
+	}
+	m := &Match{
+		ID: id, Human: human, Agent: 1 - human, RunDir: runDir,
+		g: g, file: f, subs: map[int]chan Update{}, changed: make(chan struct{}),
+	}
+	for _, e := range g.Log() {
+		m.entries = append(m.entries, Entry{Event: e})
+	}
+	if err := m.writeLocked(m.entries); err != nil {
+		f.Close()
+		return nil, err
+	}
+	m.updates = append(m.updates, Update{Kind: "entries", Entries: append([]Entry(nil), m.entries...)})
+	return m, nil
+}
+
+// Close closes the log file.
+func (m *Match) Close() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.file.Close()
+}
+
+func (m *Match) writeLocked(es []Entry) error {
+	for _, e := range es {
+		b, err := json.Marshal(e)
+		if err != nil {
+			return err
+		}
+		if _, err := m.file.Write(append(b, '\n')); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// broadcastLocked records u in the backlog and sends it to subscribers without blocking.
+func (m *Match) broadcastLocked(u Update) {
+	m.updates = append(m.updates, u)
+	for id, ch := range m.subs {
+		select {
+		case ch <- u:
+		default:
+			close(ch) // slow subscriber: drop it
+			delete(m.subs, id)
+		}
+	}
+}
+
+func (m *Match) notifyLocked() {
+	close(m.changed)
+	m.changed = make(chan struct{})
+}
+
+// Play applies actionID for p, logs the resulting entries (each tagged with reason) and
+// wakes waiters. If the log write fails the action is still applied; entries and the error are both returned.
+func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error) {
+	m.mu.Lock()
+	evts, err := m.g.Apply(p, actionID)
+	if err != nil {
+		m.mu.Unlock()
+		return nil, err
+	}
+	es := make([]Entry, len(evts))
+	for i, e := range evts {
+		es[i] = Entry{Event: e, Reason: reason}
+	}
+	m.entries = append(m.entries, es...)
+	werr := m.writeLocked(es)
+	m.broadcastLocked(Update{Kind: "entries", Entries: append([]Entry(nil), es...)})
+	m.notifyLocked()
+	var cbs []func()
+	if _, over := m.g.Winner(); over && !m.overDone {
+		m.overDone = true
+		cbs = m.onOver
+	}
+	m.mu.Unlock()
+	for _, fn := range cbs {
+		fn()
+	}
+	if werr != nil {
+		return es, fmt.Errorf("log write: %w", werr)
+	}
+	return es, nil
+}
+
+func (m *Match) filterLocked(es []Entry, p engine.PlayerID) []Entry {
+	evts := make([]engine.Event, len(es))
+	for i, e := range es {
+		evts[i] = e.Event
+	}
+	vs := engine.ViewEvents(evts, p)
+	out := make([]Entry, len(es))
+	for i := range es {
+		out[i] = Entry{Event: vs[i], Reason: es[i].Reason}
+	}
+	return out
+}
+
+func (m *Match) infoLocked(p engine.PlayerID, status string) TurnInfo {
+	ti := TurnInfo{
+		View:      m.g.View(p),
+		Legal:     m.g.LegalActions(p),
+		NewEvents: m.filterLocked(m.entries[m.cursor[p]:], p),
+		Status:    status,
+	}
+	m.cursor[p] = len(m.entries)
+	return ti
+}
+
+// WaitForTurn blocks until it is p's turn, the game ends, maxWait elapses or ctx is done.
+func (m *Match) WaitForTurn(ctx context.Context, p engine.PlayerID, maxWait time.Duration) (TurnInfo, error) {
+	timer := time.NewTimer(maxWait)
+	defer timer.Stop()
+	m.mu.Lock()
+	for {
+		if _, over := m.g.Winner(); over {
+			ti := m.infoLocked(p, "game_over")
+			m.mu.Unlock()
+			return ti, nil
+		}
+		if m.g.Current() == p {
+			ti := m.infoLocked(p, "your_turn")
+			m.mu.Unlock()
+			return ti, nil
+		}
+		ch := m.changed
+		m.mu.Unlock()
+		select {
+		case <-ch:
+			m.mu.Lock()
+		case <-timer.C:
+			m.mu.Lock()
+			ti := m.infoLocked(p, "still_waiting")
+			m.mu.Unlock()
+			return ti, nil
+		case <-ctx.Done():
+			return TurnInfo{}, ctx.Err()
+		}
+	}
+}
+
+// History returns entries from turn sinceTurn onward, filtered for p.
+func (m *Match) History(p engine.PlayerID, sinceTurn int) []Entry {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var sel []Entry
+	for _, e := range m.entries {
+		if e.Turn >= sinceTurn {
+			sel = append(sel, e)
+		}
+	}
+	return m.filterLocked(sel, p)
+}
+
+// View returns p's view and legal actions.
+func (m *Match) View(p engine.PlayerID) (engine.PlayerView, []engine.Action) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.g.View(p), m.g.LegalActions(p)
+}
+
+// Subscribe returns a live channel plus every Update broadcast so far. The channel is
+// closed on cancel, or by the match if the subscriber falls subBuffer updates behind.
+func (m *Match) Subscribe() (<-chan Update, func(), []Update) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ch := make(chan Update, subBuffer)
+	id := m.nextSub
+	m.nextSub++
+	m.subs[id] = ch
+	backlog := append([]Update(nil), m.updates...)
+	cancel := func() {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if c, ok := m.subs[id]; ok {
+			close(c)
+			delete(m.subs, id)
+		}
+	}
+	return ch, cancel, backlog
+}
+
+// PublishAgent broadcasts an agent update (kind "agent" or "agent_status").
+func (m *Match) PublishAgent(kind string, payload any) {
+	b, err := json.Marshal(payload)
+	if err != nil {
+		b, _ = json.Marshal(map[string]string{"error": err.Error()})
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.broadcastLocked(Update{Kind: kind, Agent: b})
+}
+
+// OnGameOver registers fn to run once, outside the lock, after the game ends.
+// If the game is already over, fn runs immediately.
+func (m *Match) OnGameOver(fn func()) {
+	m.mu.Lock()
+	if _, over := m.g.Winner(); over && m.overDone {
+		m.mu.Unlock()
+		fn()
+		return
+	}
+	m.onOver = append(m.onOver, fn)
+	m.mu.Unlock()
+}
