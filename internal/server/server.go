@@ -1,0 +1,165 @@
+// Package server serves the web UI, the REST API and the per-match WebSocket.
+package server
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"path/filepath"
+	"sort"
+	"sync"
+	"time"
+
+	"card-fight/internal/cards"
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+	"card-fight/web"
+)
+
+// Seats: the human always sits at seat 0, the agent at seat 1.
+const (
+	humanSeat = engine.PlayerID(0)
+	agentSeat = engine.PlayerID(1)
+)
+
+// AgentLauncher is implemented by the agent runner.
+type AgentLauncher interface {
+	Start(m *match.Match) error
+	Restart(m *match.Match) error
+}
+
+type Config struct {
+	RunsDir string
+	// Seed returns the shuffle seed for a new match; nil means time.Now().UnixNano().
+	Seed func() int64
+	// Ruleset is used for new matches; the zero value means engine.DefaultRuleset().
+	Ruleset engine.Ruleset
+}
+
+type Server struct {
+	cfg      Config
+	pool     map[string]engine.Card
+	decks    map[string]cards.Deck
+	launcher AgentLauncher
+
+	mu      sync.Mutex
+	matches map[string]*match.Match
+	current *match.Match
+	mcp     http.Handler
+}
+
+func New(cfg Config, pool map[string]engine.Card, decks map[string]cards.Deck, launcher AgentLauncher) *Server {
+	if cfg.Seed == nil {
+		cfg.Seed = func() int64 { return time.Now().UnixNano() }
+	}
+	if cfg.Ruleset == (engine.Ruleset{}) {
+		cfg.Ruleset = engine.DefaultRuleset()
+	}
+	return &Server{cfg: cfg, pool: pool, decks: decks, launcher: launcher, matches: map[string]*match.Match{}}
+}
+
+// SetMCPHandler mounts h under /mcp/. Call before Handler().
+func (s *Server) SetMCPHandler(h http.Handler) {
+	s.mu.Lock()
+	s.mcp = h
+	s.mu.Unlock()
+}
+
+func (s *Server) Match(id string) *match.Match {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.matches[id]
+}
+
+func (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/decks", s.handleDecks)
+	mux.HandleFunc("POST /api/matches", s.handleCreate)
+	mux.HandleFunc("GET /ws/matches/{id}", s.handleWS)
+	s.mu.Lock()
+	if s.mcp != nil {
+		mux.Handle("/mcp/", s.mcp)
+	}
+	s.mu.Unlock()
+	mux.Handle("/", http.FileServerFS(web.Files))
+	return mux
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(v)
+}
+
+func (s *Server) handleDecks(w http.ResponseWriter, r *http.Request) {
+	type item struct {
+		Key  string `json:"key"`
+		Name string `json:"name"`
+	}
+	out := []item{}
+	for k, d := range s.decks {
+		out = append(out, item{k, d.Name})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		HumanDeck string `json:"human_deck"`
+		AgentDeck string `json:"agent_deck"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+		return
+	}
+	hd, ok1 := s.decks[req.HumanDeck]
+	ad, ok2 := s.decks[req.AgentDeck]
+	if !ok1 || !ok2 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown deck"})
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.current != nil {
+		if v, _ := s.current.View(humanSeat); !v.Over {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "a match is already running"})
+			return
+		}
+	}
+	g, err := engine.New(s.cfg.Ruleset, [2][]engine.Card{hd.Cards, ad.Cards}, s.cfg.Seed())
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	base := time.Now().Format("20060102-150405")
+	id := base
+	for n := 2; s.matches[id] != nil; n++ {
+		id = fmt.Sprintf("%s-%d", base, n)
+	}
+	m, err := match.New(id, g, humanSeat, filepath.Join(s.cfg.RunsDir, id))
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := s.launcher.Start(m); err != nil {
+		m.Close()
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "start agent: " + err.Error()})
+		return
+	}
+	s.matches[id] = m
+	s.current = m
+	writeJSON(w, http.StatusOK, map[string]string{"id": id})
+}
+
+var errNoMatch = errors.New("no such match")
+
+// Close closes every match's log file.
+func (s *Server) Close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, m := range s.matches {
+		m.Close()
+	}
+}

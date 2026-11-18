@@ -1,0 +1,167 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"sync"
+	"time"
+
+	"github.com/coder/websocket"
+
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+)
+
+type wsConn struct {
+	c   *websocket.Conn
+	ctx context.Context
+	mu  sync.Mutex
+}
+
+func (w *wsConn) send(v any) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	ctx, cancel := context.WithTimeout(w.ctx, 10*time.Second)
+	defer cancel()
+	return w.c.Write(ctx, websocket.MessageText, b)
+}
+
+// filterEntries hides what the human may not see (the opponent's drawn cards).
+func filterEntries(es []match.Entry) []match.Entry {
+	evts := make([]engine.Event, len(es))
+	for i, e := range es {
+		evts[i] = e.Event
+	}
+	vs := engine.ViewEvents(evts, humanSeat)
+	out := make([]match.Entry, len(es))
+	for i := range es {
+		out[i] = match.Entry{Event: vs[i], Reason: es[i].Reason}
+	}
+	return out
+}
+
+func stateMsg(m *match.Match) map[string]any {
+	v, legal := m.View(humanSeat)
+	if legal == nil {
+		legal = []engine.Action{}
+	}
+	return map[string]any{"type": "state", "view": v, "legal": legal}
+}
+
+func snapshotMsg(m *match.Match, backlog []match.Update) map[string]any {
+	entries := []match.Entry{}
+	agent := []json.RawMessage{}
+	var status json.RawMessage
+	for _, u := range backlog {
+		switch u.Kind {
+		case "entries":
+			entries = append(entries, u.Entries...)
+		case "agent":
+			agent = append(agent, u.Agent)
+		case "agent_status":
+			status = u.Agent
+		}
+	}
+	msg := stateMsg(m)
+	msg["type"] = "snapshot"
+	msg["entries"] = filterEntries(entries)
+	msg["agent"] = agent
+	if status == nil {
+		msg["agent_status"] = nil
+	} else {
+		msg["agent_status"] = status
+	}
+	return msg
+}
+
+func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
+	m := s.Match(r.PathValue("id"))
+	if m == nil {
+		http.Error(w, errNoMatch.Error(), http.StatusNotFound)
+		return
+	}
+	c, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
+	if err != nil {
+		return
+	}
+	defer c.CloseNow()
+	ctx, cancel := context.WithCancel(r.Context())
+	defer cancel()
+	conn := &wsConn{c: c, ctx: ctx}
+
+	go func() { // reader: client commands
+		defer cancel()
+		for {
+			_, b, err := c.Read(ctx)
+			if err != nil {
+				return
+			}
+			var in struct {
+				Type     string `json:"type"`
+				ActionID string `json:"action_id"`
+			}
+			if json.Unmarshal(b, &in) != nil {
+				continue
+			}
+			switch in.Type {
+			case "play":
+				if _, err := m.Play(humanSeat, in.ActionID, ""); err != nil {
+					conn.send(map[string]any{"type": "error", "message": err.Error()})
+					conn.send(stateMsg(m))
+				}
+			case "restart_agent":
+				if err := s.launcher.Restart(m); err != nil {
+					conn.send(map[string]any{"type": "error", "message": "restart agent: " + err.Error()})
+				}
+			}
+		}
+	}()
+
+	for ctx.Err() == nil {
+		ch, unsub, backlog := m.Subscribe()
+		if conn.send(snapshotMsg(m, backlog)) != nil {
+			unsub()
+			return
+		}
+		more := pump(ctx, conn, m, ch)
+		unsub()
+		if !more {
+			return
+		}
+		// channel closed by the match (slow consumer): resubscribe and resync
+	}
+}
+
+// pump forwards updates until ctx ends or a send fails (false), or the match closes the channel (true).
+func pump(ctx context.Context, conn *wsConn, m *match.Match, ch <-chan match.Update) bool {
+	for {
+		select {
+		case <-ctx.Done():
+			return false
+		case u, open := <-ch:
+			if !open {
+				return ctx.Err() == nil
+			}
+			var err error
+			switch u.Kind {
+			case "entries":
+				err = conn.send(map[string]any{"type": "entries", "entries": filterEntries(u.Entries)})
+				if err == nil {
+					err = conn.send(stateMsg(m))
+				}
+			case "agent":
+				err = conn.send(map[string]any{"type": "agent", "item": u.Agent})
+			case "agent_status":
+				err = conn.send(map[string]any{"type": "agent_status", "status": u.Agent})
+			}
+			if err != nil {
+				return false
+			}
+		}
+	}
+}
