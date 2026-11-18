@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"card-fight/internal/engine"
 	"card-fight/internal/match"
 )
 
@@ -43,6 +44,7 @@ func statusState(exitCode int, over bool) string {
 type run struct {
 	workdir   string
 	sessionID string
+	reviewing bool          // game over: review pending or running; blocks Start/Restart
 	cmd       *exec.Cmd     // nil when not running
 	done      chan struct{} // closed when the current process has been reaped
 }
@@ -54,13 +56,15 @@ type Launcher struct {
 	mu     sync.Mutex
 	runs   map[string]*run
 	closed bool
+
+	reviewWait time.Duration // how long the review waits for the play process to exit
 }
 
 func NewLauncher(cfg Config) *Launcher {
 	if cfg.ClaudeBin == "" {
 		cfg.ClaudeBin = "claude"
 	}
-	return &Launcher{cfg: cfg, runs: map[string]*run{}}
+	return &Launcher{cfg: cfg, runs: map[string]*run{}, reviewWait: 30 * time.Second}
 }
 
 func startPrompt(m *match.Match) string {
@@ -78,7 +82,7 @@ func (l *Launcher) Start(m *match.Match) error {
 	if l.closed {
 		return errors.New("launcher closed")
 	}
-	if r := l.runs[m.ID]; r != nil && r.cmd != nil {
+	if r := l.runs[m.ID]; r != nil && (r.cmd != nil || r.reviewing) {
 		return errors.New("agent already running")
 	}
 	dir, err := PrepareWorkdir(l.cfg, m)
@@ -86,12 +90,13 @@ func (l *Launcher) Start(m *match.Match) error {
 		return fmt.Errorf("prepare workdir: %w", err)
 	}
 	r := &run{workdir: dir}
-	if err := l.spawnLocked(m, r, startPrompt(m), ""); err != nil {
+	if err := l.spawnLocked(m, r, startPrompt(m), "", false); err != nil {
 		return err
 	}
 	l.runs[m.ID] = r
-	// Hook point for Task 11 (post-game review): register it here, e.g.
-	// m.OnGameOver(func() { l.review(m) }), resuming r.sessionID once the play process exits.
+	// The callback may run synchronously (game already over) while l.mu is held,
+	// so it only starts a goroutine.
+	m.OnGameOver(func() { go l.review(m) })
 	return nil
 }
 
@@ -111,15 +116,19 @@ func (l *Launcher) Restart(m *match.Match) error {
 		}
 		r = &run{workdir: dir}
 		l.runs[m.ID] = r
+		m.OnGameOver(func() { go l.review(m) })
 	}
-	if r.cmd != nil {
+	if r.cmd != nil || r.reviewing {
 		return errors.New("agent is still running")
+	}
+	if v, _ := m.View(m.Agent); v.Over {
+		return errors.New("game is over")
 	}
 	prompt := startPrompt(m)
 	if r.sessionID != "" {
 		prompt = resumePrompt(m)
 	}
-	return l.spawnLocked(m, r, prompt, r.sessionID)
+	return l.spawnLocked(m, r, prompt, r.sessionID, false)
 }
 
 // Close kills every running agent process and waits (bounded) for them to be reaped.
@@ -146,7 +155,7 @@ func (l *Launcher) Close() {
 }
 
 // spawnLocked starts the CLI for r and a goroutine that streams its stdout. l.mu held.
-func (l *Launcher) spawnLocked(m *match.Match, r *run, prompt, resume string) error {
+func (l *Launcher) spawnLocked(m *match.Match, r *run, prompt, resume string, review bool) error {
 	cmd := exec.Command(l.cfg.ClaudeBin, BuildArgs(l.cfg, prompt, resume)...)
 	cmd.Dir = r.workdir
 	cmd.Env = append(os.Environ(),
@@ -171,13 +180,13 @@ func (l *Launcher) spawnLocked(m *match.Match, r *run, prompt, resume string) er
 	r.cmd = cmd
 	r.done = make(chan struct{})
 	m.PublishAgent("agent_status", Status{State: "running"})
-	go l.pump(m, r, cmd, stdout, streamLog, tail)
+	go l.pump(m, r, cmd, stdout, streamLog, tail, review)
 	return nil
 }
 
 // pump copies stdout lines to agent-stream.jsonl and the UI, then reaps the process
 // and publishes the final agent_status.
-func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader, streamLog *os.File, tail *tailBuffer) {
+func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader, streamLog *os.File, tail *tailBuffer, review bool) {
 	sc := bufio.NewScanner(stdout)
 	sc.Buffer(make([]byte, 64*1024), 16*1024*1024)
 	for sc.Scan() {
@@ -211,12 +220,85 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader,
 			code = ee.ExitCode()
 		}
 	}
-	v, _ := m.View(m.Agent)
+	// Publish before releasing l.mu so a stale "stopped" cannot arrive after the
+	// "running" of a Restart that slips in once r.cmd is nil. Lock order l.mu -> m.mu.
 	l.mu.Lock()
+	defer l.mu.Unlock()
+	v, _ := m.View(m.Agent)
 	r.cmd = nil
+	if review {
+		r.reviewing = false
+	}
 	close(r.done)
-	l.mu.Unlock()
 	m.PublishAgent("agent_status", Status{State: statusState(code, v.Over), ExitCode: code, StderrTail: tail.String()})
+}
+
+// reviewPrompt builds the post-game review prompt from the final view.
+func (l *Launcher) reviewPrompt(m *match.Match) string {
+	v, _ := m.View(m.Agent)
+	outcome := "thua"
+	if v.Winner != nil && *v.Winner == m.Agent {
+		outcome = "thắng"
+	}
+	reason := "không rõ"
+	for _, e := range m.History(m.Agent, 0) {
+		if e.Type == engine.EvGameOver && e.Detail != "" {
+			reason = e.Detail
+		}
+	}
+	lessons, _ := FileLessons{Dir: l.cfg.AgentDir}.Read()
+	if lessons == "" {
+		lessons = "(chưa có)"
+	}
+	return fmt.Sprintf("Ván đã kết thúc, bạn %s (%s). Gọi get_history, rút ra bài học, rồi gọi submit_lessons với bản lessons HỢP NHẤT MỚI (viết lại toàn bộ, tối đa 1500 từ) gồm bài học cũ còn đúng + bài học mới. Lessons hiện tại:\n%s", outcome, reason, lessons)
+}
+
+// review runs after the game ends: it waits for the play process to exit (killing it
+// after reviewWait), then resumes the session with the review prompt.
+func (l *Launcher) review(m *match.Match) {
+	l.mu.Lock()
+	r := l.runs[m.ID]
+	if l.closed || r == nil {
+		l.mu.Unlock()
+		return
+	}
+	r.reviewing = true
+	var done chan struct{}
+	if r.cmd != nil {
+		done = r.done
+	}
+	l.mu.Unlock()
+
+	if done != nil {
+		select {
+		case <-done:
+		case <-time.After(l.reviewWait):
+			l.mu.Lock()
+			if r.cmd != nil && r.cmd.Process != nil {
+				r.cmd.Process.Kill()
+			}
+			l.mu.Unlock()
+			<-done
+		}
+	}
+
+	prompt := l.reviewPrompt(m)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.closed {
+		r.reviewing = false
+		return
+	}
+	if r.sessionID == "" {
+		r.reviewing = false
+		m.PublishAgent("agent_status", Status{State: "done", StderrTail: "no session to review"})
+		return
+	}
+	if err := l.spawnLocked(m, r, prompt, r.sessionID, true); err != nil {
+		r.reviewing = false
+		log.Printf("agent %s: review: %v", m.ID, err)
+		m.PublishAgent("agent_status", Status{State: "stopped", ExitCode: -1, StderrTail: err.Error()})
+	}
 }
 
 // tailBuffer keeps the last max bytes written to it.

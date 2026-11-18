@@ -55,7 +55,7 @@ func main() {
 		AgentDir: *agentDir, ServerURL: serverURL(*addr),
 	})
 	srv := server.New(server.Config{RunsDir: *runs}, pool, decks, launcher)
-	srv.SetMCPHandler(mcpserver.Handler(srv.Match, lessonsStub{}))
+	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
 	hs := &http.Server{Addr: *addr, Handler: srv.Handler()}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -74,9 +74,3 @@ func main() {
 		log.Fatal(err)
 	}
 }
-
-// lessonsStub is replaced by the file-backed implementation in a later task.
-type lessonsStub struct{}
-
-func (lessonsStub) Read() (string, error)   { return "", errors.New("lessons not configured") }
-func (lessonsStub) Write(_, _ string) error { return errors.New("lessons not configured") }

@@ -1,0 +1,162 @@
+package agent
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"card-fight/internal/engine"
+	"card-fight/internal/match"
+)
+
+func TestLessonsWriteBacksUp(t *testing.T) {
+	dir := t.TempDir()
+	fl := FileLessons{Dir: dir}
+	if err := fl.Write("m0", "first"); err != nil { // no old file: no backup, no error
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "lessons.md"), []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := fl.Write("m1", "new"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "lessons.md"))
+	if err != nil || string(got) != "new" {
+		t.Fatalf("lessons.md = %q, %v", got, err)
+	}
+	bak, err := os.ReadFile(filepath.Join(dir, "lessons.history", "m1.md"))
+	if err != nil || string(bak) != "old" {
+		t.Fatalf("backup = %q, %v", bak, err)
+	}
+	if s, err := fl.Read(); err != nil || s != "new" {
+		t.Fatalf("Read = %q, %v", s, err)
+	}
+}
+
+func TestLessonsReadMissing(t *testing.T) {
+	s, err := FileLessons{Dir: t.TempDir()}.Read()
+	if err != nil || s != "" {
+		t.Fatalf("Read = %q, %v", s, err)
+	}
+}
+
+func newShortMatch(t *testing.T, id string) *match.Match {
+	t.Helper()
+	rules := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
+	deck := testDeck()[:5]
+	g, err := engine.New(rules, [2][]engine.Card{deck, deck}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := match.New(id, g, 0, filepath.Join(t.TempDir(), "runs", id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { m.Close() })
+	return m
+}
+
+// playToEnd ends turns until the deck runs out.
+func playToEnd(t *testing.T, m *match.Match) {
+	t.Helper()
+	for i := 0; i < 50; i++ {
+		v, _ := m.View(m.Agent)
+		if v.Over {
+			return
+		}
+		if _, err := m.Play(v.Current, "end_turn", "test"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Fatal("game did not end")
+}
+
+func waitRuns(t *testing.T, path string, n int) []argsRun {
+	t.Helper()
+	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+		if _, err := os.Stat(path); err == nil {
+			if runs := readArgsLog(t, path); len(runs) >= n {
+				return runs
+			}
+		}
+	}
+	t.Fatalf("fewer than %d runs", n)
+	return nil
+}
+
+func TestReviewSpawnedOnGameOver(t *testing.T) {
+	l, argsLog := newTestLauncher(t)
+	m := newShortMatch(t, "m-review")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1) // play process exits by itself (game still on)
+	playToEnd(t, m)
+	st := c.waitStopped(t, 2)
+	if st.State != "done" || st.ExitCode != 0 {
+		t.Fatalf("review status = %+v", st)
+	}
+	runs := readArgsLog(t, argsLog)
+	if len(runs) != 2 {
+		t.Fatalf("runs = %d", len(runs))
+	}
+	i := slices.Index(runs[1].Args, "--resume")
+	if i < 0 || runs[1].Args[i+1] != "sess-fake" {
+		t.Fatalf("review args = %q", runs[1].Args)
+	}
+	k := slices.Index(runs[1].Args, "-p")
+	p := runs[1].Args[k+1]
+	for _, s := range []string{"submit_lessons", "get_history", "LESSON-MARK", "deck_out"} {
+		if !strings.Contains(p, s) {
+			t.Errorf("prompt missing %q: %s", s, p)
+		}
+	}
+	if !strings.Contains(p, "thắng") && !strings.Contains(p, "thua") {
+		t.Errorf("prompt has no outcome: %s", p)
+	}
+}
+
+func TestReviewSkippedWithoutSession(t *testing.T) {
+	t.Setenv("FAKECLAUDE_SESSION", "none")
+	l, argsLog := newTestLauncher(t)
+	m := newShortMatch(t, "m-nosess")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1)
+	playToEnd(t, m)
+	st := c.waitStopped(t, 2)
+	if st.State != "done" || st.StderrTail != "no session to review" {
+		t.Fatalf("status = %+v", st)
+	}
+	if runs := readArgsLog(t, argsLog); len(runs) != 1 {
+		t.Fatalf("runs = %d, want 1", len(runs))
+	}
+}
+
+func TestReviewKillsSlowPlayerAndBlocksRestart(t *testing.T) {
+	t.Setenv("FAKECLAUDE_SLEEP_MS", "20000")
+	l, argsLog := newTestLauncher(t)
+	l.reviewWait = 200 * time.Millisecond
+	m := newShortMatch(t, "m-slow")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	waitRuns(t, argsLog, 1)
+	playToEnd(t, m)
+	c.waitStopped(t, 1) // play process killed after reviewWait
+	runs := waitRuns(t, argsLog, 2)
+	if !slices.Contains(runs[1].Args, "--resume") {
+		t.Fatalf("review args = %q", runs[1].Args)
+	}
+	if err := l.Restart(m); err == nil {
+		t.Fatal("Restart during review should fail")
+	}
+}
