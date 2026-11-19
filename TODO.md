@@ -52,6 +52,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-007` | open | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
 | `WEB-008` | open | Game log is plain text; highlight cards, moves, damage |
+| `WEB-009` | open | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
+| `RUL-004` | open | Summoned monsters may attack the same turn (from turn 2); flip `Ruleset.SummonedCanAttack` default |
 
 ## Done
 
@@ -161,9 +163,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `AGT-008` **There is no banter channel: the agent and the player cannot chat (compliments on a good move, trash talk, taunts, "this is going badly").**
       Raised 2026-11-20 by the owner. Wanted: a separate chat box where both sides can write freely — flavour that shows each side's mood, **with no effect on the agent's strategy or moves**.
 
+      **Owner decisions (2026-11-20).** The agent DOES read the player's messages; they must not influence its thinking or moves. Noise or attempts to steer it are ignored; friendly banter gets a reply. Messages pass a gate before they reach the agent.
+
       **Open design questions** (unmeasured, nothing built):
       - How the agent posts: a new MCP tool (e.g. `say(text)`) callable any time, kept separate from `play`'s `reason`.
-      - Whether the agent reads the player's messages, and how they reach it without becoming strategy input. ⚠️ Player text entering the agent's context is a prompt-injection channel ("play X", "reveal your hand"); it needs framing as untrusted chat, a length cap and probably no delivery on the agent's own turn.
+      - What the gate is and how player text reaches the agent without becoming strategy input. ⚠️ Player text entering the agent's context is a prompt-injection channel ("play X", "reveal your hand"); it needs framing as untrusted chat, a length cap and probably no delivery on the agent's own turn.
       - Cost: every extra agent message spends the owner's subscription quota; a rate cap per turn is likely needed.
       - Persistence in `log.jsonl` and hidden information (a chat line must never carry `View` data the other seat cannot see).
       → `internal/mcpserver/tools.go`, `internal/match/match.go`, `internal/agent/claude.md.tmpl`, a new UI chat panel.
@@ -171,6 +175,15 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `WEB-008` **The game log is a wall of plain text; card names, moves and damage do not stand out, so it is hard to follow.**
       Raised 2026-11-20 by the owner. Wanted: card names bold/coloured, move verbs and damage numbers emphasised, the two players distinguishable at a glance. `describeEvent` returns plain strings today, so it needs to return segments (text + kind) the log can style; the strings themselves stay as they are.
       → `ui/src/utils/describeEvent.ts`, `ui/src/components/panel/GameLog.tsx`.
+
+- [ ] `WEB-009` **Board changes snap instead of animating, and only the agent's attacks get an arrow, so a turn is hard to follow.**
+      Raised 2026-11-20 by the owner. Wanted: the replay arrow also for the player's own attacks; a hit effect on a unit or HP box that takes damage; a destroyed unit visibly moving to its graveyard instead of vanishing; a drawn card travelling from the deck to the hand; field → graveyard moves animated. Today the board jumps to each new `view` (`DuelTable`), and `ReplayArrow` is fed only from the agent replay queue (`replayMarks`).
+      ⚠️ Animations must not delay input: the player's keys stay live while an animation runs (same rule as the replay fast-forward).
+      → `ui/src/components/duel/DuelTable.tsx`, `ui/src/utils/replayMarks.ts`, `ui/src/components/board/`.
+
+- [ ] `RUL-004` **A monster summoned this turn cannot attack until its owner's next turn; the owner wants it able to attack in the same turn (turn 1 still has no battle at all).**
+      Raised 2026-11-20 by the owner. The engine already has the switch: `Ruleset.SummonedCanAttack` (`internal/engine/types.go`), default `false`, checked in the battle-action filter in `internal/engine/actions.go`. The change is the default plus every place that states the old rule: `internal/agent/claude.md.tmpl`, `agent/strategy.md`, `docs/HowToPlay.md`, the engine tests that assume the old default (`TestSummonedCanAttackTwoTurnsLater` and friends), and the UI fixtures' `legalFor` mirror.
+      ⚠️ Turn 1 keeps no battle phase at all (`to_battle` is not offered on turn 1) — that rule is separate and stays.
 
 ## Decided against — do not re-raise
 
