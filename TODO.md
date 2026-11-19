@@ -17,6 +17,7 @@ The index of open work for card-fight v2 (a browser card game where a human play
 | `RPL` | **repl**ay | replaying a match from its log |
 | `AGT` | **ag**en**t** | the Claude agent: prompt template, launcher, review |
 | `SRV` | **s**e**rv**er | HTTP/WS/MCP server, match lifecycle, localhost security |
+| `COL` | **col**lection | series, rarity, printings, the player's collection, deck builder, card shop/packs |
 
 Codes are permanent and never reused. Take the next free number from the index below, never by counting entries.
 
@@ -54,6 +55,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-008` | open | Game log is plain text; highlight cards, moves, damage |
 | `WEB-009` | open | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | open | Summoned monsters may attack the same turn (from turn 2); flip `Ruleset.SummonedCanAttack` default |
+| `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
+| `COL-002` | open | Deck builder |
+| `COL-003` | open | Card shop: gacha packs per series with published odds |
 
 ## Done
 
@@ -186,6 +190,21 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RUL-004` **A monster summoned this turn cannot attack until its owner's next turn; the owner wants it able to attack in the same turn (turn 1 still has no battle at all).**
       Raised 2026-11-20 by the owner. The engine already has the switch: `Ruleset.SummonedCanAttack` (`internal/engine/types.go`), default `false`, checked in the battle-action filter in `internal/engine/actions.go`. The change is the default plus every place that states the old rule: `internal/agent/claude.md.tmpl`, `agent/strategy.md`, `docs/HowToPlay.md`, the engine tests that assume the old default (`TestSummonedCanAttackTwoTurnsLater` and friends), and the UI fixtures' `legalFor` mirror.
       ⚠️ Turn 1 keeps no battle phase at all (`to_battle` is not offered on turn 1) — that rule is separate and stays.
+
+- [ ] `COL-001` **A card has only `id/name/atk/def`; it has no series, rarity, per-series number or printing.**
+      Raised 2026-11-20 by the owner. Wanted: each card belongs to a pack series and carries an id within that series, a rarity (which cards get which rarity is per card), and one or more **printings** — its own visual skin per printing, e.g. full-art, shimmering foil, normal, colorless, manga-style, more later.
+      ⚠️ A per-card printing is not the same thing as today's global skin toggle (`K`, `ui/src/consts/skins.ts`: parchment / full-art applied to every card). Whether the global toggle stays, becomes a default printing, or goes away is undecided.
+      ⚠️ Rules identity vs collectible identity: the engine plays a card by its rules id (`engine.Card`); two printings of the same card must play identically. Keep printing/rarity out of `engine.Card` and the agent's view unless a rule needs it.
+      → `data/cards/*.yaml`, `internal/cards/cards.go`, `ui/src/components/card/`.
+
+- [ ] `COL-002` **There is no deck builder; decks are two hand-written YAML files (`data/decks/aggro.yaml`, `balanced.yaml`).**
+      Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-003`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the server has no database today — YAML files under `data/` vs a new store), and whether the agent's deck can be built too.
+      → `internal/cards/cards.go` (`LoadDecks`), `internal/server/server.go` (`/api/decks`), a new UI page.
+
+- [ ] `COL-003` **There is no card shop: no packs, no collection, nothing to open.**
+      Raised 2026-11-20 by the owner. Wanted: a shop selling **packs per series**, opened gacha-style; each pack has a published odds table (rarity → chance) and the list of cards it can contain.
+      **Open design questions** (unmeasured, nothing built): what the player pays with and how it is earned; where the collection is stored (no DB today); whether opening is seeded/reproducible; pity/duplicate rules; whether the agent has a collection. ⚠️ Odds shown to the player must be the odds the server actually rolls with — derive both from one table, and test the roll distribution against it.
+      → new `internal/shop` (or similar), `data/packs/*.yaml`, a new UI page.
 
 ## Decided against — do not re-raise
 
