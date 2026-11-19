@@ -48,6 +48,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | open | The 20 cards have no art |
+| `RUL-003` | open | Player cannot choose which empty field slot a summon goes to |
+| `WEB-007` | open | Agent panel: persistent model badge + basic/advanced view modes |
+| `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
+| `WEB-008` | open | Game log is plain text; highlight cards, moves, damage |
 
 ## Done
 
@@ -135,6 +139,38 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-006` **The 20 cards have no art.**
       Raised 2026-11-20 with the React UI (`WEB-001`). The "Ảnh tràn viền" skin and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
+
+- [ ] `RUL-003` **Summon always appends the card to the first free spot; the player cannot choose which empty field slot it goes to.**
+      Raised 2026-11-20 by the owner: slot position will matter to strategy later (adjacency/column effects, `EFX-002`).
+
+      **What is wrong.** The field is a compacted slice (`fields [2][]Unit` in `internal/engine/game.go`); `summon:<hand>:<stance>` (`mainActions` in `internal/engine/actions.go`) appends, and a destroyed unit shifts every unit after it one slot left. There is no notion of a slot index, so a choice cannot even be expressed.
+
+      ⚠️ **This is a sweep, not a step.** A positional field (fixed `MaxField` slots, empty = hole, no compaction on destroy) changes the action id format, `attack:<a>:<t>` / `stance:<i>` indices (they become slot indices), `View` JSON, the MCP tool descriptions and `claude.md.tmpl` (the agent must learn the new ids — `AGT-002`-style measurement needed), the UI cursor model (empty slots become summon targets: hand card → Enter → pick slot) and every engine/fixture test that assumes compaction. Do not quote it as a UI-only change.
+
+      Unmeasured: no design or prototype yet.
+      → `internal/engine/{game,actions,battle,view}.go`, `internal/agent/claude.md.tmpl`, `ui/src/utils/cursor.ts`.
+
+- [ ] `WEB-007` **The agent panel buries what the agent says: the model name scrolls away in the first stream line, and raw `tool_use`/`tool_result` JSON drowns the agent's own text.**
+      Raised 2026-11-20 by the owner (screenshot of the panel during a match against `claude-sonnet-5-5`).
+
+      **Wanted.** (1) A persistent badge in the panel header with the model the agent runs (from the stream's `init` item / the launcher's `-model`). (2) Two view modes, toggled and remembered: **basic** — the agent's text and each move's `reason` only, for reviewing a match; **advanced** — today's full stream (tool calls, inputs, results, thinking), for debugging.
+
+      ⚠️ Related but not the same as `WEB-004` (the human can read the agent's hand in `tool_result` text). Basic mode would hide that text by default, but advanced mode still shows it, so `WEB-004` stays its own decision.
+      → `ui/src/components/panel/AgentPanel.tsx`, `internal/agent/stream.go`.
+
+- [ ] `AGT-008` **There is no banter channel: the agent and the player cannot chat (compliments on a good move, trash talk, taunts, "this is going badly").**
+      Raised 2026-11-20 by the owner. Wanted: a separate chat box where both sides can write freely — flavour that shows each side's mood, **with no effect on the agent's strategy or moves**.
+
+      **Open design questions** (unmeasured, nothing built):
+      - How the agent posts: a new MCP tool (e.g. `say(text)`) callable any time, kept separate from `play`'s `reason`.
+      - Whether the agent reads the player's messages, and how they reach it without becoming strategy input. ⚠️ Player text entering the agent's context is a prompt-injection channel ("play X", "reveal your hand"); it needs framing as untrusted chat, a length cap and probably no delivery on the agent's own turn.
+      - Cost: every extra agent message spends the owner's subscription quota; a rate cap per turn is likely needed.
+      - Persistence in `log.jsonl` and hidden information (a chat line must never carry `View` data the other seat cannot see).
+      → `internal/mcpserver/tools.go`, `internal/match/match.go`, `internal/agent/claude.md.tmpl`, a new UI chat panel.
+
+- [ ] `WEB-008` **The game log is a wall of plain text; card names, moves and damage do not stand out, so it is hard to follow.**
+      Raised 2026-11-20 by the owner. Wanted: card names bold/coloured, move verbs and damage numbers emphasised, the two players distinguishable at a glance. `describeEvent` returns plain strings today, so it needs to return segments (text + kind) the log can style; the strings themselves stay as they are.
+      → `ui/src/utils/describeEvent.ts`, `ui/src/components/panel/GameLog.tsx`.
 
 ## Decided against — do not re-raise
 
