@@ -26,9 +26,13 @@ type Story = StoryObj<typeof meta>;
 export const Summon: Story = {
 	args: { focusedIdx: 1 },
 	play: async ({ canvasElement }) => {
-		const items = within(canvasElement).getAllByRole("listitem");
-		await expect(items.map((item) => item.textContent)).toEqual(["Summon (tấn công)", "▸Summon (phòng thủ)"]);
-		await expect(items[1]).toHaveAttribute("aria-current", "true");
+		const canvas = within(canvasElement);
+		const listbox = canvas.getByRole("listbox", { name: "Hành động: Goblin Scout" });
+		const options = canvas.getAllByRole("option");
+		await expect(options.map((option) => option.textContent)).toEqual(["Summon (tấn công)", "▸Summon (phòng thủ)"]);
+		await expect(options[1]).toHaveAttribute("aria-selected", "true");
+		await expect(options[0]).toHaveAttribute("aria-selected", "false");
+		await expect(listbox).toHaveAttribute("aria-activedescendant", options[1].id);
 	},
 };
 
@@ -41,8 +45,10 @@ export const Attack: Story = {
 		],
 	},
 	play: async ({ canvasElement }) => {
-		const labels = within(canvasElement).getAllByRole("listitem").map((item) => item.textContent?.replace("▸", ""));
+		const options = within(canvasElement).getAllByRole("option");
+		const labels = options.map((option) => option.textContent?.replace("▸", ""));
 		await expect(labels).toEqual(["Tấn công", "Tấn công", "Đánh trực tiếp"]);
+		await expect(options[0]).toHaveAttribute("aria-selected", "true");
 	},
 };
 

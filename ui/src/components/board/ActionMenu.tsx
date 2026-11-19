@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Box, Flex, Kbd, Stack, Text } from "@chakra-ui/react";
 import type { Action } from "@/types";
 import { actionLabel } from "@/utils";
@@ -10,12 +11,17 @@ export interface ActionMenuProps {
 	title: string;
 }
 
-/** The menu `Enter` opens on a card: one row per legal action, the focused row highlighted. */
+/**
+ * The menu `Enter` opens on a card: one row per legal action, the focused row highlighted.
+ * A listbox driven by `aria-activedescendant`: the table keeps DOM focus and moves a virtual cursor.
+ */
 export function ActionMenu({ actions, focusedIdx, title }: ActionMenuProps) {
+	const baseId = useId();
+	const optionId = (index: number) => `${baseId}-option-${index}`;
+	const focusedAction = actions[focusedIdx];
+
 	return (
 		<Stack
-			as="section"
-			aria-label={`Action: ${title}`}
 			gap="1"
 			minW="200px"
 			maxW="280px"
@@ -30,15 +36,26 @@ export function ActionMenu({ actions, focusedIdx, title }: ActionMenuProps) {
 			<Text px="2" pt="1" fontSize="sm" fontWeight="700" lineClamp={2}>
 				{title}
 			</Text>
-			<Box as="ul" listStyleType="none">
+			<Box
+				as="ul"
+				role="listbox"
+				aria-label={`Hành động: ${title}`}
+				aria-activedescendant={focusedAction ? optionId(focusedIdx) : undefined}
+				tabIndex={0}
+				listStyleType="none"
+				rounded="md"
+				_focusVisible={{ outline: "2px solid", outlineColor: "cursor.ring", outlineOffset: "2px" }}
+			>
 				{actions.map((action, index) => {
 					const focused = index === focusedIdx;
 					return (
 						<Flex
 							as="li"
 							key={action.id}
+							id={optionId(index)}
+							role="option"
+							aria-selected={focused}
 							data-action={action.id}
-							aria-current={focused ? "true" : undefined}
 							align="center"
 							gap="2"
 							px="2"
