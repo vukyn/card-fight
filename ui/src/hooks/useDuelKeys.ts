@@ -28,6 +28,8 @@ function isTyping(target: EventTarget | null): boolean {
 /**
  * Duel-table keyboard: arrows/Enter/Esc drive the cursor, letters and Space fire shortcuts.
  * Listens on `window` only while `enabled` (the duel screen), so other screens keep their keys.
+ * It swallows Enter and Space, so the caller must pass `enabled = false` while a dialog or any
+ * other real button outside the table needs those keys.
  */
 export function useDuelKeys(handlers: DuelKeyHandlers, enabled: boolean): void {
 	const ref = useRef(handlers);
@@ -39,19 +41,24 @@ export function useDuelKeys(handlers: DuelKeyHandlers, enabled: boolean): void {
 		if (!enabled) return;
 		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+			const arrow = e.key.startsWith("Arrow");
 			const cursor = CURSOR_KEYS[e.key];
 			if (cursor !== undefined) {
-				if (e.key.startsWith("Arrow")) e.preventDefault();
+				// Enter is taken from a focused button too, so one keystroke is never both its
+				// native click and a cursor step.
+				if (arrow || e.key === "Enter") e.preventDefault();
+				// Holding a key repeats only movement; a held Enter must not play twice.
+				if (e.repeat && !arrow) return;
 				ref.current.onCursor(cursor);
 				return;
 			}
 			if (e.key === " ") {
 				e.preventDefault();
-				ref.current.onShortcut("Space");
+				if (!e.repeat) ref.current.onShortcut("Space");
 				return;
 			}
 			const letter = e.key.toUpperCase() as DuelShortcut;
-			if (e.key.length === 1 && LETTERS.has(letter)) ref.current.onShortcut(letter);
+			if (e.key.length === 1 && LETTERS.has(letter) && !e.repeat) ref.current.onShortcut(letter);
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);

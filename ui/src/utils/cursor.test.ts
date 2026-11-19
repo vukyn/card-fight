@@ -145,6 +145,32 @@ describe("cursor", () => {
 		expect(kept.state.pos).toEqual({ row: "hand", idx: 1 });
 	});
 
+	it("a menu never sends an action that left legal", () => {
+		const s = SCENARIOS.myMain1;
+		const opened = cursorReducer(
+			{ pos: { row: "hand", idx: 2 }, mode: { kind: "browse" } },
+			"enter",
+			{ view: s.view, legal: s.legal },
+		).state;
+		const legal = s.legal.filter((a) => a.hand_idx !== 2);
+		const out = cursorReducer(opened, "enter", { view: s.view, legal });
+		expect(out.send).toBeUndefined();
+		expect(out.state.mode.kind).toBe("browse");
+		expect(cursorStops(s.view, legal)[out.state.pos.row]).toContain(out.state.pos.idx);
+
+		// An attack entry whose attacks are all gone does not enter target mode.
+		const b = SCENARIOS.myBattle;
+		const menu = cursorReducer(
+			{ pos: { row: "myField", idx: 0 }, mode: { kind: "browse" } },
+			"enter",
+			{ view: b.view, legal: b.legal },
+		).state;
+		const noAttacks = b.legal.filter((a) => a.type !== "attack");
+		const after = cursorReducer(menu, "enter", { view: b.view, legal: noAttacks });
+		expect(after.send).toBeUndefined();
+		expect(after.state.mode.kind).toBe("browse");
+	});
+
 	it("claude turn browse", () => {
 		const s = SCENARIOS.claudeTurnAttack;
 		expect(s.legal).toEqual([]);

@@ -170,10 +170,13 @@ export function cursorReducer(
 			}
 			if (e !== "enter") return { state: s };
 			const action = mode.actions[mode.focusedIdx];
-			if (!action) return { state: s };
+			// The menu is a snapshot: if `legal` moved on before `legalChanged` arrived, drop it
+			// rather than send an action that is no longer legal.
+			const stale = { state: browse(anchor(mode.at, stops)) };
+			if (!action || !ctx.legal.some((a) => a.id === action.id)) return stale;
 			if (action.type !== "attack") return { state: browse(mode.at), send: action.id };
 			const targets = attackTargets(action.attacker_idx, ctx.legal).map((t) => t.pos);
-			if (targets.length === 0) return { state: s };
+			if (targets.length === 0) return stale;
 			return {
 				state: { pos: targets[0], mode: { kind: "target", attackerIdx: action.attacker_idx, targets, idx: 0 } },
 			};
