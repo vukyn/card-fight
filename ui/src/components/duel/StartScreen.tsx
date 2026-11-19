@@ -1,10 +1,18 @@
-import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
+"use client";
+
+import { useEffect, useRef, type KeyboardEvent } from "react";
+import { Box, Button, chakra, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 
 /** One entry of GET /api/decks: `key` is what POST /api/matches takes, `name` is shown. */
 export interface DeckOption {
 	key: string;
 	name: string;
 }
+
+export type StartFocus = "human" | "agent" | "start";
+export type DeckSeat = "human" | "agent";
+
+const ORDER: StartFocus[] = ["human", "agent", "start"];
 
 export interface StartScreenProps {
 	decks: DeckOption[];
@@ -13,13 +21,56 @@ export interface StartScreenProps {
 	/** Key of Claude's chosen deck. */
 	agentDeck: string;
 	/** Which control the keyboard cursor is on. */
-	focused: "human" | "agent" | "start";
+	focused: StartFocus;
 	/** Why the last start failed (server message). */
 	error?: string;
+	/** A start request is in flight: the start button is disabled. */
+	busy?: boolean;
+	/** A deck was chosen (click, or `←→` in a deck row). */
+	onPick?: (seat: DeckSeat, key: string) => void;
+	/** Start was asked for (the button, or `Enter` in a deck row). */
+	onStart?: () => void;
+	/**
+	 * The cursor moved (`↑↓`, Tab, click). When given, the screen is interactive and DOM focus
+	 * follows `focused`, so the ring and the focused control are always the same element.
+	 */
+	onFocusChange?: (focused: StartFocus) => void;
 }
 
 /** The deck picker shown before a match: your deck, Claude's deck, then start. */
-export function StartScreen({ decks, humanDeck, agentDeck, focused, error }: StartScreenProps) {
+export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange }: StartScreenProps) {
+	const rootRef = useRef<HTMLDivElement>(null);
+	const interactive = onFocusChange !== undefined;
+
+	useEffect(() => {
+		const root = rootRef.current;
+		if (!interactive || !root) return;
+		const control = root.querySelector<HTMLElement>(`[data-control="${focused}"]`);
+		if (!control || control.contains(document.activeElement)) return;
+		const target = control.querySelector<HTMLElement>('[aria-checked="true"]') ?? control;
+		target.focus();
+	}, [interactive, focused, humanDeck, agentDeck]);
+
+	const move = (from: StartFocus, delta: number) => {
+		const next = ORDER[ORDER.indexOf(from) + delta];
+		if (next) onFocusChange?.(next);
+	};
+
+	const deckKeys = (seat: DeckSeat, value: string) => (event: KeyboardEvent) => {
+		if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+			event.preventDefault();
+			const at = decks.findIndex((deck) => deck.key === value);
+			const next = decks[at + (event.key === "ArrowRight" ? 1 : -1)];
+			if (next) onPick?.(seat, next.key);
+		} else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+			event.preventDefault();
+			move(seat, event.key === "ArrowDown" ? 1 : -1);
+		} else if (event.key === "Enter") {
+			event.preventDefault();
+			onStart?.();
+		}
+	};
+
 	return (
 		<Flex
 			as="main"
@@ -32,6 +83,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error }: Sta
 			bgImage="radial-gradient(ellipse at center, {colors.table.felt} 0%, {colors.table.feltEdge} 100%)"
 		>
 			<Stack
+				ref={rootRef}
 				gap="6"
 				w="full"
 				maxW="lg"
@@ -51,10 +103,38 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error }: Sta
 					</Text>
 				</Stack>
 
-				<DeckPicker label="Deck của bạn" decks={decks} value={humanDeck} focused={focused === "human"} />
-				<DeckPicker label="Deck của Claude" decks={decks} value={agentDeck} focused={focused === "agent"} />
+				<DeckPicker
+					seat="human"
+					label="Deck của bạn"
+					decks={decks}
+					value={humanDeck}
+					focused={focused === "human"}
+					onPick={onPick}
+					onKeyDown={deckKeys("human", humanDeck)}
+					onFocus={() => onFocusChange?.("human")}
+				/>
+				<DeckPicker
+					seat="agent"
+					label="Deck của Claude"
+					decks={decks}
+					value={agentDeck}
+					focused={focused === "agent"}
+					onPick={onPick}
+					onKeyDown={deckKeys("agent", agentDeck)}
+					onFocus={() => onFocusChange?.("agent")}
+				/>
 
 				<Button
+					data-control="start"
+					disabled={busy}
+					onClick={() => onStart?.()}
+					onFocus={() => onFocusChange?.("start")}
+					onKeyDown={(event) => {
+						if (event.key === "ArrowUp") {
+							event.preventDefault();
+							move("start", -1);
+						}
+					}}
 					size="lg"
 					data-focused={focused === "start" || undefined}
 					aria-current={focused === "start" ? "true" : undefined}
@@ -91,10 +171,24 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error }: Sta
 	);
 }
 
-/** One deck choice: every deck as a chip, the chosen one filled; the row ringed when focused. */
-function DeckPicker({ label, decks, value, focused }: { label: string; decks: DeckOption[]; value: string; focused: boolean }) {
+interface DeckPickerProps {
+	seat: DeckSeat;
+	label: string;
+	decks: DeckOption[];
+	value: string;
+	focused: boolean;
+	onPick?: (seat: DeckSeat, key: string) => void;
+	onKeyDown?: (event: KeyboardEvent) => void;
+	onFocus?: () => void;
+}
+
+/**
+ * One deck choice: every deck as a chip, the chosen one filled; the row ringed when focused.
+ * A radio group with a roving tab stop: only the chosen chip is in the tab order.
+ */
+function DeckPicker({ seat, label, decks, value, focused, onPick, onKeyDown, onFocus }: DeckPickerProps) {
 	return (
-		<Stack gap="2" data-focused={focused || undefined}>
+		<Stack gap="2" data-focused={focused || undefined} data-control={seat}>
 			<Text fontSize="sm" fontWeight="600" color={focused ? "cursor.ring" : "panel.fg"}>
 				{label}
 			</Text>
@@ -102,6 +196,8 @@ function DeckPicker({ label, decks, value, focused }: { label: string; decks: De
 				role="radiogroup"
 				aria-label={label}
 				aria-current={focused ? "true" : undefined}
+				onKeyDown={onKeyDown}
+				onFocus={onFocus}
 				gap="2"
 				p="1.5"
 				rounded="lg"
@@ -114,11 +210,16 @@ function DeckPicker({ label, decks, value, focused }: { label: string; decks: De
 				{decks.map((deck) => {
 					const chosen = deck.key === value;
 					return (
-						<Box
+						<chakra.button
+							type="button"
 							key={deck.key}
 							data-deck={deck.key}
 							role="radio"
 							aria-checked={chosen}
+							tabIndex={chosen ? 0 : -1}
+							onClick={() => onPick?.(seat, deck.key)}
+							cursor="pointer"
+							outline="none"
 							flex="1"
 							minW="24"
 							px="3"
@@ -136,7 +237,7 @@ function DeckPicker({ label, decks, value, focused }: { label: string; decks: De
 								</Box>
 							)}
 							{deck.name}
-						</Box>
+						</chakra.button>
 					);
 				})}
 			</HStack>

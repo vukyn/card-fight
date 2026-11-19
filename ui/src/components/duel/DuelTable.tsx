@@ -11,6 +11,9 @@ import { describeEvent } from "@/utils";
  */
 export type CursorPos = { row: "hand" | "myField" | "oppField" | "oppHp" | "buttons"; idx: number };
 
+/** What a click on the table landed on: a cursor stop, or a row of the open action menu. */
+export type TablePointer = CursorPos | { row: "menu"; idx: number };
+
 export interface DuelTableProps {
 	view: PlayerView;
 	/** The only source of what can be done; the table never derives a move itself. */
@@ -39,8 +42,17 @@ export interface DuelTableProps {
 	log: GameEvent[];
 	agent: AgentState;
 	agentItems: AgentItem[];
-	/** Card shown in the detail panel; defaults to the card under the cursor. */
+	/** Card shown in the detail panel; defaults to the hovered card, then the card under the cursor. */
 	detail?: Card;
+	/** Whether Claude's moves are still being replayed; defaults to `replay !== undefined`. */
+	replaying?: boolean;
+	/** The keyboard is in the log (`L`): the log takes DOM focus and draws its ring. */
+	logFocused?: boolean;
+	/**
+	 * A click on a card, slot, HP box, phase button or menu row. One delegated listener on the
+	 * table root reads the `data-*` attributes the board already renders.
+	 */
+	onPointer?: (target: TablePointer) => void;
 	onRestart?: () => void;
 	onNewGame?: () => void;
 }
@@ -73,6 +85,28 @@ function anchorSelector(pos: CursorPos | "hp"): string {
 		case "buttons":
 			return `[data-who="me"] button[data-key="${PHASE_BUTTONS[pos.idx]?.key ?? ""}"]`;
 	}
+}
+
+/** The cursor stop (or menu row) a DOM event target sits in, read from the board's `data-*` attributes. */
+function pointerTarget(target: EventTarget | null, menu?: { actions: Action[] }): TablePointer | undefined {
+	if (!(target instanceof Element)) return undefined;
+	const option = target.closest("[data-action]");
+	if (option) {
+		const idx = menu?.actions.findIndex((action) => action.id === option.getAttribute("data-action")) ?? -1;
+		return idx >= 0 ? { row: "menu", idx } : undefined;
+	}
+	const handCard = target.closest('[data-region="hand"] [data-hand-idx]');
+	if (handCard) return { row: "hand", idx: Number(handCard.getAttribute("data-hand-idx")) };
+	const zone = target.closest("[data-zone]");
+	const region = zone?.closest("[data-region]")?.getAttribute("data-region");
+	if (zone && (region === "myField" || region === "oppField")) return { row: region, idx: Number(zone.getAttribute("data-zone")) };
+	if (target.closest('[data-who="opponent"] [data-hp]')) return { row: "oppHp", idx: 0 };
+	const button = target.closest('[data-who="me"] button[data-key]');
+	if (button) {
+		const idx = PHASE_BUTTONS.findIndex((entry) => entry.key === button.getAttribute("data-key"));
+		return idx >= 0 ? { row: "buttons", idx } : undefined;
+	}
+	return undefined;
 }
 
 type Rects = Record<string, DOMRect | undefined>;
@@ -184,10 +218,14 @@ export function DuelTable({
 	agent,
 	agentItems,
 	detail,
+	replaying = replay !== undefined,
+	logFocused = false,
+	onPointer,
 	onRestart,
 	onNewGame,
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
+	const [hovered, setHovered] = useState<CursorPos>();
 	const { me, opponent } = view;
 	const agentStatus = agent.state;
 	// Display only (turn labels); what can be done always comes from `legal` alone.
@@ -225,7 +263,9 @@ export function DuelTable({
 	}));
 
 	const pointed = cardAt(view, cursor);
-	const detailCard = detail ?? pointed.card ?? replay?.usedCard;
+	const hover = cardAt(view, hovered);
+	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
+	const detailNote = detail ? undefined : hover.card ? hover.note : pointed.note;
 	// A replayed step speaks for itself; otherwise the latest reasoned move of Claude.
 	const bubbleEvent = replay?.event ?? lastAgentReason(log, view.you);
 	const menuTitle = pointed.card?.name ?? "Hành động";
@@ -235,6 +275,15 @@ export function DuelTable({
 	return (
 		<Grid
 			ref={rootRef}
+			onClick={(event) => {
+				const target = pointerTarget(event.target, menu);
+				if (target) onPointer?.(target);
+			}}
+			onPointerOver={(event) => {
+				const target = pointerTarget(event.target);
+				setHovered(target && target.row !== "menu" ? target : undefined);
+			}}
+			onPointerLeave={() => setHovered(undefined)}
 			templateColumns="minmax(0, 1fr) auto"
 			h="100dvh"
 			overflow="hidden"
@@ -297,7 +346,7 @@ export function DuelTable({
 							isMyTurn={isMyTurn}
 							discardOnly={discardOnly}
 							targeting={targeting !== undefined}
-							replaying={replay !== undefined}
+							replaying={replaying}
 							agentStatus={agentStatus}
 						/>
 					</Flex>
@@ -334,7 +383,7 @@ export function DuelTable({
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
-					detail={<CardDetail card={detailCard} image={detailCard && catalog[detailCard.id]?.image} skin={skin} note={detail ? undefined : pointed.note} />}
+					detail={<CardDetail card={detailCard} image={detailCard && catalog[detailCard.id]?.image} skin={skin} note={detailNote} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}
@@ -351,7 +400,7 @@ export function DuelTable({
 							onNewGame={onNewGame}
 						/>
 					}
-					log={<GameLog events={log} you={view.you} focused={false} />}
+					log={<GameLog events={log} you={view.you} focused={logFocused} />}
 				/>
 			</Box>
 

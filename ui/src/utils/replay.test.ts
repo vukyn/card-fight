@@ -36,6 +36,17 @@ describe("replayReducer", () => {
 		expect(s.shown.log.map((e) => e.seq)).toEqual([1, 2, 3]);
 	});
 
+	it("records the view shown before each queued step", () => {
+		let s = replayReducer(initialReplayState, { type: "snapshot", view: view(0), legal: [], log: [] });
+		s = push(s, agentStep(1));
+		s = push(s, agentStep(2));
+		expect(s.queue.map((x) => x.before?.turn)).toEqual([0, 1]);
+		s = replayReducer(s, { type: "tick" });
+		expect(s.current?.before?.turn).toBe(0);
+		s = push(s, mine(3));
+		expect(s.current?.before?.turn).toBe(1);
+	});
+
 	it("tick on an empty queue is a no-op", () => {
 		expect(replayReducer(initialReplayState, { type: "tick" })).toEqual(initialReplayState);
 	});

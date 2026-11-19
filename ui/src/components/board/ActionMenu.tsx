@@ -13,7 +13,8 @@ export interface ActionMenuProps {
 
 /**
  * The menu `Enter` opens on a card: one row per legal action, the focused row highlighted.
- * A listbox driven by `aria-activedescendant`: the table keeps DOM focus and moves a virtual cursor.
+ * A listbox driven by `aria-activedescendant`: the table keeps DOM focus and moves a virtual cursor,
+ * so the listbox is not a tab stop of its own (`tabIndex={-1}`).
  */
 export function ActionMenu({ actions, focusedIdx, title }: ActionMenuProps) {
 	const baseId = useId();
@@ -41,7 +42,7 @@ export function ActionMenu({ actions, focusedIdx, title }: ActionMenuProps) {
 				role="listbox"
 				aria-label={`Hành động: ${title}`}
 				aria-activedescendant={focusedAction ? optionId(focusedIdx) : undefined}
-				tabIndex={0}
+				tabIndex={-1}
 				listStyleType="none"
 				rounded="md"
 				_focusVisible={{ outline: "2px solid", outlineColor: "cursor.ring", outlineOffset: "2px" }}

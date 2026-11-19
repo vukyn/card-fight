@@ -6,7 +6,7 @@ import { describeEvent } from "@/utils";
 export interface GameLogProps {
 	events: GameEvent[];
 	you: PlayerId;
-	/** The keyboard focus is on the log region: draws the focus ring. */
+	/** The keyboard is in the log: it takes DOM focus (arrows scroll it natively) and draws the focus ring. */
 	focused: boolean;
 }
 
@@ -17,6 +17,12 @@ export function GameLog({ events, you, focused }: GameLogProps) {
 		const node = ref.current;
 		if (node) node.scrollTop = node.scrollHeight;
 	}, [events.length]);
+	useEffect(() => {
+		const node = ref.current;
+		if (!node) return;
+		if (focused) node.focus();
+		else if (document.activeElement === node) node.blur();
+	}, [focused]);
 
 	return (
 		<Box bg="panel.bg" color="panel.fg" rounded="md" p="3">

@@ -1,0 +1,93 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { DeckOption } from "@/components/duel";
+import type { CreateMatchRequest } from "@/apis";
+import { StartPage } from "@/pages";
+
+const DECKS: DeckOption[] = [
+	{ key: "aggro", name: "Aggro" },
+	{ key: "balanced", name: "Balanced" },
+	{ key: "control", name: "Control" },
+];
+
+const onStarted = fn();
+/** First call: a match is unfinished (409). With `force`: created. */
+const createMatch = fn(async (request: CreateMatchRequest) =>
+	request.force ? { id: "m2" } : { conflict: "Một ván khác đang chạy" },
+);
+const api = { getDecks: () => Promise.resolve(DECKS), createMatch };
+
+const meta = {
+	title: "Pages/StartPage",
+	component: StartPage,
+	args: { onStarted, api },
+	beforeEach: () => {
+		onStarted.mockClear();
+		createMatch.mockClear();
+	},
+} satisfies Meta<typeof StartPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Decks by keyboard: ←→ changes a deck, ↓ moves on, Enter on the button starts. */
+export const Keyboard: Story = {
+	args: { api: { ...api, createMatch: fn(async () => ({ id: "m1" })) } },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		const mine = await canvas.findByRole("radiogroup", { name: "Deck của bạn" });
+		await waitFor(() => expect(within(mine).getByRole("radio", { checked: true })).toHaveFocus());
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(within(mine).getByRole("radio", { checked: true })).toHaveTextContent("Balanced"));
+		await userEvent.keyboard("{ArrowDown}{ArrowLeft}{ArrowDown}");
+		await waitFor(() => expect(canvas.getByRole("button", { name: /Bắt đầu/ })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(args.api!.createMatch).toHaveBeenCalledWith({ human_deck: "balanced", agent_deck: "balanced", force: false }));
+		await expect(onStarted).toHaveBeenCalledWith("m1");
+	},
+};
+
+/** A 409 asks before stopping the old match; Enter confirms and retries with `force`. */
+export const Conflict: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const body = within(document.body);
+		await canvas.findByRole("radio", { name: "Aggro", checked: true });
+		await userEvent.click(canvas.getByRole("button", { name: /Bắt đầu/ }));
+		const dialog = await body.findByRole("alertdialog");
+		await expect(dialog).toHaveTextContent("Một ván khác đang chạy. Dừng ván/agent cũ và tạo ván mới?");
+		const confirm = within(dialog).getByRole("button", { name: "Dừng và tạo ván mới" });
+		await waitFor(() => expect(confirm).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(createMatch).toHaveBeenCalledTimes(2));
+		await expect(createMatch).toHaveBeenLastCalledWith({ human_deck: "aggro", agent_deck: "control", force: true });
+		await expect(onStarted).toHaveBeenCalledWith("m2");
+	},
+};
+
+/** Esc on the conflict question keeps the old match: nothing is retried. */
+export const ConflictCancel: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const body = within(document.body);
+		await canvas.findByRole("radio", { name: "Aggro", checked: true });
+		await userEvent.click(canvas.getByRole("button", { name: /Bắt đầu/ }));
+		await body.findByRole("alertdialog");
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(body.queryByRole("alertdialog")).toBeNull());
+		await expect(createMatch).toHaveBeenCalledTimes(1);
+		await expect(onStarted).not.toHaveBeenCalled();
+	},
+};
+
+/** After "Ván mới" on an unfinished match the player already agreed: start goes straight to `force`. */
+export const Forced: Story = {
+	args: { force: true },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("radio", { name: "Aggro", checked: true });
+		await userEvent.click(canvas.getByRole("button", { name: /Bắt đầu/ }));
+		await waitFor(() => expect(onStarted).toHaveBeenCalledWith("m2"));
+		await expect(createMatch).toHaveBeenCalledTimes(1);
+	},
+};

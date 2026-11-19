@@ -6,3 +6,6 @@ export * from "./matchState";
 export * from "./matchSocket";
 export * from "./cursor";
 export * from "./replay";
+export * from "./link";
+export * from "./pointer";
+export * from "./replayMarks";

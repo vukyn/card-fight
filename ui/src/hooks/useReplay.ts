@@ -24,5 +24,5 @@ export function useReplay(stepMs = 700) {
 		[],
 	);
 
-	return { shown: state.shown, current: state.current, push, skip, reset };
+	return { shown: state.shown, current: state.current, replaying: hasQueue, push, skip, reset };
 }

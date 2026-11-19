@@ -5,6 +5,8 @@ export interface Step {
 	entries: GameEvent[];
 	view: PlayerView;
 	legal: Action[];
+	/** The view shown just before this step; set when the step is queued (arrow lookups). */
+	before?: PlayerView;
 }
 
 export interface ReplayState {
@@ -40,7 +42,8 @@ function flush(state: ReplayState, steps: Step[], agentSeat: PlayerId): ReplaySt
 export function replayReducer(state: ReplayState, action: ReplayAction): ReplayState {
 	switch (action.type) {
 		case "step": {
-			const { step, agentSeat } = action;
+			const { agentSeat } = action;
+			const step: Step = { ...action.step, before: state.queue.at(-1)?.view ?? state.shown.view };
 			// The server sends `legal` only for the human seat: my turn, stop replaying.
 			if (step.legal.length > 0) {
 				return flush(state, [...state.queue, step], agentSeat);
