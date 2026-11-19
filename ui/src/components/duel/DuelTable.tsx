@@ -1,0 +1,584 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
+import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
+import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
+import { describeEvent } from "@/utils";
+
+/**
+ * One stop of the keyboard cursor: a row of the table and a position in it. `oppHp` is the
+ * opponent's HP box, the stop of a direct attack (its `idx` is always 0).
+ */
+export type CursorPos = { row: "hand" | "myField" | "oppField" | "oppHp" | "buttons"; idx: number };
+
+/** What a click on the table landed on: a cursor stop, or a row of the open action menu. */
+export type TablePointer = CursorPos | { row: "menu"; idx: number };
+
+export interface DuelTableProps {
+	view: PlayerView;
+	/** The only source of what can be done; the table never derives a move itself. */
+	legal: Action[];
+	catalog: Record<string, CardInfo>;
+	skin: Skin;
+	/** Monster slots per side; comes from the ruleset, default 3. */
+	fieldSlots?: number;
+	cursor?: CursorPos;
+	/** The open action menu, already filtered to the card under the cursor. */
+	menu?: { actions: Action[]; focusedIdx: number };
+	/**
+	 * Picking a target for an attack: your attacker, the opponent slots it may hit, and whether
+	 * a direct attack on the opponent's HP is legal (copied from `legal`, never inferred).
+	 */
+	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
+	/**
+	 * One step of Claude's replayed turn: its agent move (the bubble shows it and its reason;
+	 * absent, the bubble falls back to the log), the card it used and where its move points.
+	 */
+	replay?: { event?: GameEvent; usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp" };
+	/**
+	 * Events already shown. While a turn is replayed it must hold only the entries replayed so
+	 * far, never the ones still to come (phase 2 contract).
+	 */
+	log: GameEvent[];
+	agent: AgentState;
+	agentItems: AgentItem[];
+	/** Card shown in the detail panel; defaults to the hovered card, then the card under the cursor. */
+	detail?: Card;
+	/** Whether Claude's moves are still being replayed; defaults to `replay !== undefined`. */
+	replaying?: boolean;
+	/** The keyboard is in the log (`L`): the log takes DOM focus and draws its ring. */
+	logFocused?: boolean;
+	/**
+	 * A click on a card, slot, HP box, phase button or menu row. One delegated listener on the
+	 * table root reads the `data-*` attributes the board already renders.
+	 */
+	onPointer?: (target: TablePointer) => void;
+	onRestart?: () => void;
+	onNewGame?: () => void;
+}
+
+/** Phase buttons in display order; `type` is matched against `legal`, never inferred. */
+const PHASE_BUTTONS: { key: string; label: string; type: Action["type"] }[] = [
+	{ key: "B", label: "Vào battle", type: "to_battle" },
+	{ key: "E", label: "Kết thúc battle", type: "end_battle" },
+	{ key: "T", label: "Kết thúc lượt", type: "end_turn" },
+];
+
+const AGENT_LABEL: Record<AgentStatus, { text: string; dot: string }> = {
+	running: { text: "đang chạy", dot: "agent.running" },
+	stopped: { text: "đã dừng", dot: "stat.atk" },
+	done: { text: "xong", dot: "panel.muted" },
+};
+
+/** CSS selector of the element a cursor position (or your HP box) stands for. */
+function anchorSelector(pos: CursorPos | "hp"): string {
+	if (pos === "hp") return '[data-who="me"] [data-hp]';
+	switch (pos.row) {
+		case "hand":
+			return `[data-region="hand"] [data-hand-idx="${pos.idx}"]`;
+		case "myField":
+			return `[data-region="myField"] [data-zone="${pos.idx}"]`;
+		case "oppField":
+			return `[data-region="oppField"] [data-zone="${pos.idx}"]`;
+		case "oppHp":
+			return '[data-who="opponent"] [data-hp]';
+		case "buttons":
+			return `[data-who="me"] button[data-key="${PHASE_BUTTONS[pos.idx]?.key ?? ""}"]`;
+	}
+}
+
+/** The cursor stop (or menu row) a DOM event target sits in, read from the board's `data-*` attributes. */
+function pointerTarget(target: EventTarget | null, menu?: { actions: Action[] }): TablePointer | undefined {
+	if (!(target instanceof Element)) return undefined;
+	const option = target.closest("[data-action]");
+	if (option) {
+		const idx = menu?.actions.findIndex((action) => action.id === option.getAttribute("data-action")) ?? -1;
+		return idx >= 0 ? { row: "menu", idx } : undefined;
+	}
+	const handCard = target.closest('[data-region="hand"] [data-hand-idx]');
+	if (handCard) return { row: "hand", idx: Number(handCard.getAttribute("data-hand-idx")) };
+	const zone = target.closest("[data-zone]");
+	const region = zone?.closest("[data-region]")?.getAttribute("data-region");
+	if (zone && (region === "myField" || region === "oppField")) return { row: region, idx: Number(zone.getAttribute("data-zone")) };
+	if (target.closest('[data-who="opponent"] [data-hp]')) return { row: "oppHp", idx: 0 };
+	const button = target.closest('[data-who="me"] button[data-key]');
+	if (button) {
+		const idx = PHASE_BUTTONS.findIndex((entry) => entry.key === button.getAttribute("data-key"));
+		return idx >= 0 ? { row: "buttons", idx } : undefined;
+	}
+	return undefined;
+}
+
+/** Keys the duel keyboard acts on; pressing one hands the detail panel back to the cursor. */
+const TABLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Escape", " ", "b", "e", "t", "k", "l"]);
+
+/**
+ * The card under the mouse, for the detail panel. The most recent input wins: a table key
+ * clears it (the keyboard cursor shows again), a later pointer move over a card sets it again.
+ * It only changes when the hovered stop does, not on every element crossing.
+ */
+function useHovered(): [CursorPos | undefined, (next: CursorPos | undefined) => void] {
+	const [hovered, setHovered] = useState<CursorPos>();
+	const update = (next: CursorPos | undefined) =>
+		setHovered((previous) => (previous?.row === next?.row && previous?.idx === next?.idx ? previous : next));
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (TABLE_KEYS.has(event.key.length === 1 ? event.key.toLowerCase() : event.key)) setHovered(undefined);
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, []);
+	return [hovered, update];
+}
+
+type Rects = Record<string, DOMRect | undefined>;
+
+/**
+ * Viewport boxes of named elements inside `root`, for the fixed overlays (arrow, rings, menu).
+ * Re-measured after layout, on resize, scroll, font load and the end of a CSS transition.
+ */
+function useAnchorRects(root: RefObject<HTMLElement | null>, selectors: Record<string, string | undefined>): Rects {
+	const key = JSON.stringify(selectors);
+	const [rects, setRects] = useState<Rects>({});
+
+	useLayoutEffect(() => {
+		const element = root.current;
+		if (!element) return;
+		const wanted = JSON.parse(key) as Record<string, string | undefined>;
+		let frame = 0;
+		let alive = true;
+		const measure = () => {
+			const next: Rects = { root: element.getBoundingClientRect() };
+			for (const [name, selector] of Object.entries(wanted)) {
+				const found = selector ? element.querySelector(selector) : null;
+				next[name] = found?.getBoundingClientRect();
+			}
+			setRects(next);
+		};
+		const schedule = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(measure);
+		};
+		schedule();
+		const observer = new ResizeObserver(schedule);
+		observer.observe(element);
+		window.addEventListener("resize", schedule);
+		window.addEventListener("scroll", schedule, true);
+		element.addEventListener("transitionend", schedule);
+		document.fonts?.ready.then(() => alive && schedule());
+		return () => {
+			alive = false;
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+			window.removeEventListener("resize", schedule);
+			window.removeEventListener("scroll", schedule, true);
+			element.removeEventListener("transitionend", schedule);
+		};
+	}, [root, key]);
+
+	return rects;
+}
+
+/** A ring drawn over a measured box; purely decorative. */
+function Ring({ rect, color, dashed = false }: { rect: DOMRect; color: string; dashed?: boolean }) {
+	return (
+		<Box
+			aria-hidden
+			position="fixed"
+			left={`${rect.left - 4}px`}
+			top={`${rect.top - 4}px`}
+			w={`${rect.width + 8}px`}
+			h={`${rect.height + 8}px`}
+			rounded="xl"
+			borderWidth="3px"
+			borderStyle={dashed ? "dashed" : "solid"}
+			borderColor={color}
+			boxShadow={`0 0 18px {colors.${color}}`}
+			pointerEvents="none"
+			zIndex="docked"
+		/>
+	);
+}
+
+/** The card a cursor position points at, read straight from the view. */
+function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string } {
+	if (!cursor) return {};
+	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
+	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
+	const unit = (cursor.row === "myField" ? view.me : view.opponent).field[cursor.idx];
+	if (!unit) return {};
+	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
+	if (unit.attacked) parts.push("đã tấn công lượt này");
+	return { card: unit.card, note: parts.join(" · ") };
+}
+
+/** The latest event of the other seat that carries a reason. */
+function lastAgentReason(log: GameEvent[], you: PlayerView["you"]): GameEvent | undefined {
+	for (let index = log.length - 1; index >= 0; index--) {
+		const event = log[index];
+		if (event.player !== you && event.reason) return event;
+	}
+	return undefined;
+}
+
+/**
+ * The whole duel screen, layout A: the table on the left (opponent on top, you at the
+ * bottom, phases in between) and the side panel on the right. Purely presentational:
+ * cursor, menu, targeting and replay arrive as props.
+ */
+export function DuelTable({
+	view,
+	legal,
+	catalog,
+	skin,
+	fieldSlots = 3,
+	cursor,
+	menu,
+	targeting,
+	replay,
+	log,
+	agent,
+	agentItems,
+	detail,
+	replaying = replay !== undefined,
+	logFocused = false,
+	onPointer,
+	onRestart,
+	onNewGame,
+}: DuelTableProps) {
+	const rootRef = useRef<HTMLDivElement>(null);
+	const [hovered, setHovered] = useHovered();
+	const { me, opponent } = view;
+	const agentStatus = agent.state;
+	// Display only (turn labels); what can be done always comes from `legal` alone.
+	const isMyTurn = view.current === view.you && !view.over;
+	const discardOnly = legal.length > 0 && legal.every((action) => action.type === "discard");
+
+	const rects = useAnchorRects(rootRef, {
+		table: menu ? "main" : undefined,
+		cursor: cursor && menu ? anchorSelector(cursor) : undefined,
+		hpCursor: cursor?.row === "oppHp" ? anchorSelector(cursor) : undefined,
+		attacker: targeting ? anchorSelector({ row: "myField", idx: targeting.attackerIdx }) : undefined,
+		replayFrom: replay?.from ? anchorSelector(replay.from) : undefined,
+		replayTo: replay?.to ? anchorSelector(replay.to) : undefined,
+	});
+
+	const actionableHand = [...new Set(legal.filter((action) => action.hand_idx >= 0).map((action) => action.hand_idx))];
+	// Your units named by a legal action; read from `legal` alone, like the hand.
+	const actionableMine = [
+		...new Set(
+			legal.flatMap((action) => {
+				if (action.type === "change_stance" && action.field_idx >= 0) return [action.field_idx];
+				if (action.type === "attack" && action.attacker_idx >= 0) return [action.attacker_idx];
+				return [];
+			}),
+		),
+	];
+	const usedMine = me.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
+	const usedTheirs = opponent.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
+
+	const buttons: PhaseButton[] = PHASE_BUTTONS.map((button, index) => ({
+		key: button.key,
+		label: button.label,
+		enabled: legal.some((action) => action.type === button.type),
+		focused: cursor?.row === "buttons" && cursor.idx === index,
+	}));
+
+	const pointed = cardAt(view, cursor);
+	const hover = cardAt(view, hovered);
+	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
+	const detailNote = detail ? undefined : hover.card ? hover.note : pointed.note;
+	// A replayed step speaks for itself; otherwise the latest reasoned move of Claude.
+	const bubbleEvent = replay?.event ?? lastAgentReason(log, view.you);
+	const menuTitle = pointed.card?.name ?? "Hành động";
+	const opponentTop = opponent.discard[opponent.discard.length - 1];
+	const myTop = me.discard[me.discard.length - 1];
+
+	return (
+		<Grid
+			ref={rootRef}
+			onClick={(event) => {
+				const target = pointerTarget(event.target, menu);
+				if (target) onPointer?.(target);
+			}}
+			onPointerMove={(event) => {
+				const target = pointerTarget(event.target);
+				setHovered(target && target.row !== "menu" ? target : undefined);
+			}}
+			onPointerLeave={() => setHovered(undefined)}
+			templateColumns="minmax(0, 1fr) auto"
+			h="100dvh"
+			overflow="hidden"
+			color="panel.fg"
+			bgImage="radial-gradient(ellipse at center, {colors.table.felt} 0%, {colors.table.feltEdge} 100%)"
+		>
+			<Flex
+				as="main"
+				aria-label="Bàn đấu"
+				position="relative"
+				direction="column"
+				justify="center"
+				gap="3"
+				px="6"
+				py="3"
+				minW="0"
+				minH="0"
+			>
+				<PlayerStrip
+					who="opponent"
+					label="Claude"
+					hp={opponent.hp}
+					handCount={opponent.hand_count}
+					isTurn={!view.over && view.current !== view.you}
+					status={<AgentChip status={agentStatus} />}
+					hpTarget={targeting?.direct === true}
+					hpCursor={cursor?.row === "oppHp"}
+				/>
+
+				<Flex data-region="oppField" justify="center" align="center" gap="8">
+					<PileZone kind="discard" count={opponent.discard.length} top={opponentTop} skin={skin} image={opponentTop && catalog[opponentTop.id]?.image} />
+					<FieldRow
+						owner="opponent"
+						units={opponent.field}
+						slots={fieldSlots}
+						skin={skin}
+						catalog={catalog}
+						cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
+						targetIdxs={targeting?.targetIdxs}
+						usedIdxs={usedTheirs}
+					/>
+					<PileZone kind="deck" count={opponent.deck_count} />
+				</Flex>
+
+				<Box position="relative">
+					<Flex align="center" gap="4">
+						<Text w="32" flexShrink={0} whiteSpace="nowrap" fontSize="sm" fontWeight="600" color="panel.muted">
+							Lượt {view.turn}
+						</Text>
+						<Box flex="1">
+							<PhaseBar phase={view.phase} over={view.over} />
+						</Box>
+						<Text w="32" flexShrink={0} whiteSpace="nowrap" fontSize="sm" fontWeight="600" textAlign="end" color={isMyTurn ? "cursor.ring" : "panel.muted"}>
+							{view.over ? "Hết ván" : isMyTurn ? "Lượt của bạn" : "Lượt của Claude"}
+						</Text>
+					</Flex>
+					<Flex justify="center" minH="7" mt="1.5">
+						<TableHint
+							view={view}
+							isMyTurn={isMyTurn}
+							discardOnly={discardOnly}
+							targeting={targeting !== undefined}
+							replaying={replaying}
+							agentStatus={agentStatus}
+						/>
+					</Flex>
+					{view.over && <GameOverBanner won={view.winner === view.you} />}
+				</Box>
+
+				<Flex data-region="myField" justify="center" align="center" gap="8">
+					<PileZone kind="deck" count={me.deck_count} />
+					<FieldRow
+						owner="me"
+						units={me.field}
+						slots={fieldSlots}
+						skin={skin}
+						catalog={catalog}
+						cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
+						usedIdxs={usedMine}
+						actionableIdxs={actionableMine}
+					/>
+					<PileZone kind="discard" count={me.discard.length} top={myTop} skin={skin} image={myTop && catalog[myTop.id]?.image} />
+				</Flex>
+
+				<Box data-region="hand">
+					<Hand
+						cards={me.hand ?? []}
+						skin={skin}
+						catalog={catalog}
+						cursorIdx={cursor?.row === "hand" ? cursor.idx : undefined}
+						actionableIdxs={actionableHand}
+					/>
+				</Box>
+
+				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} />
+			</Flex>
+
+			<Box h="100dvh" minH="0" overflowY="auto">
+				<SidePanel
+					detail={<CardDetail card={detailCard} image={detailCard && catalog[detailCard.id]?.image} skin={skin} note={detailNote} />}
+					bubble={
+						<ReasonBubble
+							reason={bubbleEvent?.reason}
+							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you).text : undefined}
+						/>
+					}
+					agent={
+						<AgentPanel
+							status={agentStatus}
+							items={agentItems}
+							stderr={agent.stderr_tail}
+							exitCode={agent.exit_code}
+							onRestart={view.over ? undefined : onRestart}
+							onNewGame={onNewGame}
+						/>
+					}
+					log={<GameLog events={log} you={view.you} focused={logFocused} />}
+				/>
+			</Box>
+
+			{rects.attacker && <Ring rect={rects.attacker} color="cursor.ring" dashed />}
+			{rects.hpCursor && <Ring rect={rects.hpCursor} color="cursor.ring" />}
+			{rects.replayFrom && <Ring rect={rects.replayFrom} color="replay.arrow" />}
+			{rects.replayFrom && rects.replayTo && <ReplayArrow from={rects.replayFrom} to={rects.replayTo} />}
+			{menu && rects.cursor && rects.table && (
+				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
+					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} />
+				</MenuAnchor>
+			)}
+		</Grid>
+	);
+}
+
+/**
+ * Places the action menu above the element under the cursor: its bottom edge just over the
+ * element's top, centred on it, and clamped inside the table area. The menu measures itself
+ * first (hidden for that frame), since its size depends on its rows.
+ */
+function MenuAnchor({ anchorRect, areaRect, children }: { anchorRect: DOMRect; areaRect: DOMRect; children: ReactNode }) {
+	const GAP = 10;
+	const MARGIN = 8;
+	const menuRef = useRef<HTMLDivElement>(null);
+	const [size, setSize] = useState<{ width: number; height: number }>();
+
+	useLayoutEffect(() => {
+		const element = menuRef.current;
+		if (!element) return;
+		const measure = () => {
+			const { width, height } = element.getBoundingClientRect();
+			setSize((previous) => (previous && previous.width === width && previous.height === height ? previous : { width, height }));
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, []);
+
+	const width = size?.width ?? 0;
+	const height = size?.height ?? 0;
+	const minLeft = areaRect.left + MARGIN;
+	const maxLeft = Math.max(minLeft, areaRect.right - MARGIN - width);
+	const left = Math.min(maxLeft, Math.max(minLeft, anchorRect.left + anchorRect.width / 2 - width / 2));
+	const top = Math.max(areaRect.top + MARGIN, anchorRect.top - GAP - height);
+	return (
+		<Box ref={menuRef} data-menu-anchor position="fixed" zIndex="popover" left={`${left}px`} top={`${top}px`} visibility={size ? "visible" : "hidden"}>
+			{children}
+		</Box>
+	);
+}
+
+function AgentChip({ status }: { status: AgentStatus }) {
+	const { text, dot } = AGENT_LABEL[status];
+	return (
+		<HStack gap="1.5" px="2.5" py="1" rounded="full" bg="blackAlpha.500" flexShrink={0} data-agent={status}>
+			<Box aria-hidden w="2" h="2" rounded="full" bg={dot} />
+			<Text fontSize="xs" color="panel.fg">
+				Agent {text}
+			</Text>
+		</HStack>
+	);
+}
+
+/** One line under the phase bar telling you what the table is waiting for. */
+function TableHint({
+	view,
+	isMyTurn,
+	discardOnly,
+	targeting,
+	replaying,
+	agentStatus,
+}: {
+	view: PlayerView;
+	isMyTurn: boolean;
+	discardOnly: boolean;
+	targeting: boolean;
+	replaying: boolean;
+	agentStatus: AgentStatus;
+}) {
+	if (view.over) return null;
+	let content: ReactNode = null;
+	let strong = false;
+	if (discardOnly) {
+		strong = true;
+		content = "Tay quá giới hạn: chọn 1 lá trên tay để bỏ";
+	} else if (targeting) {
+		content = (
+			<>
+				Chọn mục tiêu · <Kbd size="sm">Enter</Kbd> tấn công · <Kbd size="sm">Esc</Kbd> huỷ
+			</>
+		);
+	} else if (replaying) {
+		content = (
+			<>
+				Đang phát lại nước của Claude · <Kbd size="sm">Space</Kbd> bỏ qua phát lại
+			</>
+		);
+	} else if (!isMyTurn && agentStatus === "stopped") {
+		strong = true;
+		content = "Agent đã dừng — khởi động lại ở panel bên phải";
+	} else if (!isMyTurn) {
+		content = "Claude đang suy nghĩ…";
+	} else {
+		content = (
+			<>
+				<Kbd size="sm">B</Kbd> vào battle · <Kbd size="sm">E</Kbd> kết thúc battle · <Kbd size="sm">T</Kbd> kết thúc lượt
+			</>
+		);
+	}
+	return (
+		<Text
+			role="status"
+			data-hint={discardOnly ? "discard" : undefined}
+			fontSize="sm"
+			px="3"
+			py="0.5"
+			rounded="full"
+			color={strong ? "cursor.ink" : "panel.muted"}
+			bg={strong ? "cursor.ring" : "blackAlpha.400"}
+			fontWeight={strong ? "700" : "500"}
+		>
+			{content}
+		</Text>
+	);
+}
+
+function GameOverBanner({ won }: { won: boolean }) {
+	return (
+		<Flex
+			role="status"
+			data-result={won ? "win" : "lose"}
+			position="absolute"
+			top="50%"
+			left="50%"
+			transform="translate(-50%, -50%)"
+			direction="column"
+			align="center"
+			gap="1"
+			px="10"
+			py="4"
+			rounded="2xl"
+			bg="panel.bg"
+			borderWidth="2px"
+			borderColor={won ? "cursor.ring" : "stat.atk"}
+			boxShadow="0 16px 48px rgba(0, 0, 0, 0.6)"
+			zIndex="docked"
+			whiteSpace="nowrap"
+		>
+			<Text fontSize="3xl" fontWeight="800" color={won ? "cursor.ring" : "stat.atk"}>
+				{won ? "Bạn thắng!" : "Claude thắng"}
+			</Text>
+			<Text fontSize="sm" color="panel.muted">
+				Ván đã kết thúc · mở ván mới ở panel bên phải
+			</Text>
+		</Flex>
+	);
+}

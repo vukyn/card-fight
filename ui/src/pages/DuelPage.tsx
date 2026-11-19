@@ -1,0 +1,198 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
+import { ConfirmDialog, DuelTable } from "@/components/duel";
+import { getCards } from "@/apis";
+import { FIELD_SLOTS } from "@/consts";
+import { useDuelCursor, useDuelKeys, useMatch, useSkin, type DuelShortcut, type UseMatchDeps } from "@/hooks";
+import type { Action, CardInfo } from "@/types";
+import { replayMarks, toTableProps } from "@/utils";
+
+export interface DuelPageProps {
+	matchId: string;
+	/** Back to the start screen; `force` when the player agreed to drop an unfinished match. */
+	onLeave: (options: { force: boolean }) => void;
+	/** Fakes for stories: the socket factory, the card catalogue and the replay pace. */
+	deps?: UseMatchDeps & { getCards?: () => Promise<Record<string, CardInfo>> };
+}
+
+const SHORTCUT_ACTION: Partial<Record<DuelShortcut, Action["type"]>> = { B: "to_battle", E: "end_battle", T: "end_turn" };
+
+const NO_LEGAL: Action[] = [];
+
+/** How long the arrow and ring of Claude's last replayed move stay after it was shown. */
+const ARROW_MS = 1500;
+
+/** True for `ms` after `key` last changed. */
+function useFresh(key: unknown, ms: number): boolean {
+	const [stale, setStale] = useState<unknown>(undefined);
+	useEffect(() => {
+		if (key === undefined) return;
+		const timer = setTimeout(() => setStale(key), ms);
+		return () => clearTimeout(timer);
+	}, [key, ms]);
+	return key !== undefined && stale !== key;
+}
+
+/** The duel screen bound to one live match. */
+export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
+	const loadCards = deps?.getCards ?? getCards;
+	const [catalog, setCatalog] = useState<Record<string, CardInfo>>({});
+	useEffect(() => {
+		let alive = true;
+		// Without the catalogue the cards still render, from the names in the view.
+		loadCards().then((cards) => alive && setCatalog(cards), () => undefined);
+		return () => {
+			alive = false;
+		};
+	}, [loadCards]);
+
+	const { state, play, restart, link, gone, replay } = useMatch(matchId, deps);
+	const { view, log } = replay.shown;
+	// While Claude's moves are still being shown, the server's latest `legal` is already empty
+	// (it is Claude's turn); the shown one is stale, so nothing on the table may act on it.
+	const legal = replay.replaying ? NO_LEGAL : replay.shown.legal;
+	const { cursor, step, point } = useDuelCursor(view, legal);
+	const { skin, cycleSkin } = useSkin();
+	const [logMode, setLogMode] = useState(false);
+	const [confirmNew, setConfirmNew] = useState(false);
+	// Focus target after the "Ván mới" dialog closes: the table, not the panel button, whose
+	// native Enter would reopen the dialog.
+	const tableRef = useRef<HTMLDivElement>(null);
+	const arrowFresh = useFresh(replay.current, ARROW_MS);
+
+	useDuelKeys(
+		{
+			onCursor(event) {
+				const send = step(event);
+				if (send) play(send);
+			},
+			onShortcut(key) {
+				if (key === "K") return cycleSkin();
+				if (key === "L") return setLogMode(true);
+				if (key === "Space") return replay.skip();
+				const type = SHORTCUT_ACTION[key];
+				const action = legal.find((entry) => entry.type === type);
+				if (action) play(action.id);
+			},
+		},
+		view !== undefined && !gone && !confirmNew && !logMode,
+	);
+
+	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
+	useEffect(() => {
+		if (!logMode) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape" || event.key.toUpperCase() === "L") {
+				event.preventDefault();
+				setLogMode(false);
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [logMode]);
+
+	if (gone) {
+		return (
+			<Notice title="Ván không còn trên server">
+				<Text color="panel.muted" fontSize="sm">
+					Không kết nối được ván {matchId}: id sai, hoặc server đã khởi động lại.
+				</Text>
+				<Button autoFocus alignSelf="center" bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} onClick={() => onLeave({ force: false })}>
+					Về màn hình bắt đầu
+				</Button>
+			</Notice>
+		);
+	}
+
+	if (!view || !cursor) {
+		return (
+			<Notice title="Đang tải ván…">
+				<Spinner alignSelf="center" color="cursor.ring" />
+				{link === "reconnecting" && <LinkBanner />}
+			</Notice>
+		);
+	}
+
+	const marks = replay.current ? replayMarks(replay.current) : undefined;
+	const agent = state.agent ?? { state: "running" as const, exit_code: 0 };
+
+	return (
+		<Box ref={tableRef} data-duel-root tabIndex={-1} position="relative" outline="none">
+			<DuelTable
+				view={view}
+				legal={legal}
+				catalog={catalog}
+				skin={skin}
+				fieldSlots={FIELD_SLOTS}
+				{...toTableProps(cursor)}
+				replay={marks && { ...marks, from: arrowFresh ? marks.from : undefined, to: arrowFresh ? marks.to : undefined }}
+				replaying={replay.replaying}
+				log={log}
+				agent={agent}
+				agentItems={state.agentItems}
+				logFocused={logMode}
+				onPointer={(target) => {
+					setLogMode(false);
+					const send = point(target);
+					if (send) play(send);
+				}}
+				onRestart={agent.state === "stopped" ? restart : undefined}
+				onNewGame={() => (view.over ? onLeave({ force: false }) : setConfirmNew(true))}
+			/>
+			{(link === "reconnecting" || state.error) && (
+				<Stack position="fixed" top="3" left="50%" transform="translateX(-50%)" zIndex="toast" gap="2" align="center">
+					{link === "reconnecting" && <LinkBanner />}
+					{state.error && (
+						<Text role="alert" px="4" py="1.5" rounded="full" bg="panel.bg" borderWidth="1px" borderColor="stat.atk" color="panel.fg" fontSize="sm">
+							{state.error}
+						</Text>
+					)}
+				</Stack>
+			)}
+			<ConfirmDialog
+				open={confirmNew}
+				title="Ván này chưa xong"
+				body="Bỏ ván (dừng agent) và tạo ván mới?"
+				confirmLabel="Bỏ ván"
+				onConfirm={() => {
+					setConfirmNew(false);
+					onLeave({ force: true });
+				}}
+				onCancel={() => setConfirmNew(false)}
+				finalFocusEl={() => tableRef.current}
+			/>
+		</Box>
+	);
+}
+
+function LinkBanner() {
+	return (
+		<Text role="status" data-link="reconnecting" px="4" py="1.5" rounded="full" bg="cursor.ring" color="cursor.ink" fontWeight="700" fontSize="sm">
+			Mất kết nối, đang nối lại…
+		</Text>
+	);
+}
+
+function Notice({ title, children }: { title: string; children: ReactNode }) {
+	return (
+		<Flex
+			as="main"
+			aria-label={title}
+			minH="100dvh"
+			align="center"
+			justify="center"
+			px="4"
+			color="panel.fg"
+			bgImage="radial-gradient(ellipse at center, {colors.table.felt} 0%, {colors.table.feltEdge} 100%)"
+		>
+			<Stack gap="4" maxW="md" p="8" rounded="2xl" bg="panel.bg" borderWidth="1px" borderColor="table.zoneLine" textAlign="center">
+				<Text as="h1" fontSize="xl" fontWeight="800">
+					{title}
+				</Text>
+				{children}
+			</Stack>
+		</Flex>
+	);
+}

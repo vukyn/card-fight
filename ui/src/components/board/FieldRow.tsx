@@ -1,0 +1,49 @@
+import { Flex } from "@chakra-ui/react";
+import type { CardInfo, Skin, Unit } from "@/types";
+import { FieldZone } from "./FieldZone";
+
+export interface FieldRowProps {
+	units: Unit[];
+	/** Slot count comes from the data, never from the layout. */
+	slots: number;
+	owner: "me" | "opponent";
+	skin: Skin;
+	catalog: Record<string, CardInfo>;
+	cursorIdx?: number;
+	targetIdxs?: number[];
+	usedIdxs?: number[];
+	/** Units that have a legal action; when given, every other unit is dimmed (as in the hand). */
+	actionableIdxs?: number[];
+}
+
+const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
+	me: "Field của bạn",
+	opponent: "Field đối thủ",
+};
+
+/**
+ * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
+ * never dropped); empty ones draw a dashed outline.
+ */
+export function FieldRow({ units, slots, owner, skin, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs }: FieldRowProps) {
+	return (
+		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
+			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
+				const unit = units[index];
+				return (
+					<FieldZone
+						key={index}
+						index={index}
+						unit={unit}
+						skin={skin}
+						image={unit ? catalog[unit.card.id]?.image : undefined}
+						cursor={cursorIdx === index}
+						target={targetIdxs.includes(index)}
+						used={usedIdxs.includes(index)}
+						dimmed={actionableIdxs !== undefined && !actionableIdxs.includes(index)}
+					/>
+				);
+			})}
+		</Flex>
+	);
+}

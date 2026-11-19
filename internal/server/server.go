@@ -2,12 +2,15 @@
 package server
 
 import (
+	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"mime"
 	"net"
 	"net/http"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -17,7 +20,6 @@ import (
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
-	"github.com/vukyn/card-fight/web"
 )
 
 // Seats: the human always sits at seat 0, the agent at seat 1.
@@ -42,6 +44,12 @@ type AgentLauncher interface {
 
 type Config struct {
 	RunsDir string
+	// ImagesDir holds card art, served by /cards/img/{file}; empty disables the route's files.
+	ImagesDir string
+	// Images maps card id -> image file name inside ImagesDir.
+	Images map[string]string
+	// UI is the built React app (internal/web.FS() in production); nil serves no UI.
+	UI fs.FS
 	// Seed returns the shuffle seed for a new match; nil means time.Now().UnixNano().
 	Seed func() int64
 	// Ruleset is used for new matches; the zero value means engine.DefaultRuleset().
@@ -86,6 +94,8 @@ func (s *Server) Match(id string) *match.Match {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/decks", s.handleDecks)
+	mux.HandleFunc("GET /api/cards", s.handleCards)
+	mux.HandleFunc("GET /cards/img/{file}", s.handleCardImage)
 	mux.HandleFunc("POST /api/matches", s.handleCreate)
 	mux.HandleFunc("GET /ws/matches/{id}", s.handleWS)
 	s.mu.Lock()
@@ -93,8 +103,35 @@ func (s *Server) Handler() http.Handler {
 		mux.Handle("/mcp/", s.mcp)
 	}
 	s.mu.Unlock()
-	mux.Handle("/", http.FileServerFS(web.Files))
+	mux.Handle("/", s.spaHandler())
 	return hostAllowList(mux)
+}
+
+// spaHandler serves UI files, falling back to index.html for any other path.
+// Paths owned by the API (/api/, /ws/, /mcp/, /cards/) that reach it are
+// unknown routes: they get a JSON 404, never the app shell.
+func (s *Server) spaHandler() http.Handler {
+	ui := s.cfg.UI
+	if ui == nil {
+		ui = embed.FS{}
+	}
+	files := http.FileServerFS(ui)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := path.Clean(r.URL.Path)
+		for _, prefix := range []string{"/api/", "/ws/", "/mcp/", "/cards/"} {
+			if strings.HasPrefix(p+"/", prefix) {
+				writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+				return
+			}
+		}
+		if p != "/" {
+			if info, err := fs.Stat(ui, strings.TrimPrefix(p, "/")); err == nil && !info.IsDir() {
+				files.ServeHTTP(w, r)
+				return
+			}
+		}
+		http.ServeFileFS(w, r, ui, "index.html")
+	})
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {

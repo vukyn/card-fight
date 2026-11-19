@@ -1,0 +1,213 @@
+import { describe, expect, it } from "vitest";
+import type { Action, PlayerView, Scenario } from "@/types";
+import { SCENARIOS } from "@/fixtures";
+import {
+	actionsAt,
+	cursorReducer,
+	cursorStops,
+	initialCursor,
+	toTableProps,
+	type CursorEvent,
+	type CursorState,
+} from "@/utils/cursor";
+
+const MOVES: CursorEvent[] = ["left", "right", "up", "down", "enter", "esc"];
+const PHASE_IDS = new Set(["to_battle", "end_battle", "end_turn"]);
+
+/** Every state reachable from `start` in at most `depth` events, and every id sent on the way. */
+function explore(start: CursorState, ctx: { view: PlayerView; legal: Action[] }, depth = 40) {
+	const sent = new Map<string, CursorState>();
+	const seen = new Set<string>([JSON.stringify(start)]);
+	let frontier = [start];
+	for (let step = 0; step < depth && frontier.length > 0; step++) {
+		const next: CursorState[] = [];
+		for (const state of frontier) {
+			for (const e of MOVES) {
+				const out = cursorReducer(state, e, ctx);
+				if (out.send !== undefined) {
+					if (!sent.has(out.send)) sent.set(out.send, state);
+					continue;
+				}
+				const key = JSON.stringify(out.state);
+				if (seen.has(key)) continue;
+				seen.add(key);
+				next.push(out.state);
+			}
+		}
+		frontier = next;
+	}
+	return { sent, states: [...seen].map((s) => JSON.parse(s) as CursorState) };
+}
+
+function startStates(view: PlayerView, legal: Action[]): CursorState[] {
+	const stops = cursorStops(view, legal);
+	return (Object.keys(stops) as (keyof typeof stops)[]).flatMap((row) =>
+		stops[row].map((idx) => ({ pos: { row, idx }, mode: { kind: "browse" } }) as CursorState),
+	);
+}
+
+const playable = (Object.entries(SCENARIOS) as [string, Scenario][]).filter(([, s]) => s.legal.length > 0);
+
+describe("cursor", () => {
+	it("has playable scenarios to walk", () => {
+		expect(playable.length).toBeGreaterThan(3);
+	});
+
+	it.each(playable)("every legal action is reachable (%s)", (_, s) => {
+		const ctx = { view: s.view, legal: s.legal };
+		const sent = new Set<string>();
+		const viaButtons = new Set<string>();
+		for (const start of startStates(s.view, s.legal)) {
+			for (const [id, from] of explore(start, ctx).sent) {
+				sent.add(id);
+				if (from.pos.row === "buttons") viaButtons.add(id);
+			}
+		}
+		const ids = s.legal.map((a) => a.id);
+		expect([...sent].sort()).toEqual([...ids].sort());
+		expect([...viaButtons].sort()).toEqual(ids.filter((id) => PHASE_IDS.has(id)).sort());
+		// Starting from the initial cursor alone must reach the same set.
+		const fromInitial = explore(initialCursor(s.view, s.legal), ctx).sent;
+		expect([...fromInitial.keys()].sort()).toEqual([...ids].sort());
+	});
+
+	it("direct attack targets the HP box", () => {
+		const s = SCENARIOS.myBattleDirect;
+		const ctx = { view: s.view, legal: s.legal };
+		let state: CursorState = { pos: { row: "myField", idx: 0 }, mode: { kind: "browse" } };
+		state = cursorReducer(state, "enter", ctx).state;
+		expect(state.mode.kind).toBe("menu");
+		if (state.mode.kind !== "menu") return;
+		const attackIdx = state.mode.actions.findIndex((a) => a.type === "attack");
+		expect(attackIdx).toBeGreaterThanOrEqual(0);
+		while (state.mode.kind === "menu" && state.mode.focusedIdx < attackIdx) {
+			state = cursorReducer(state, "down", ctx).state;
+		}
+		state = cursorReducer(state, "enter", ctx).state;
+		expect(state.mode).toEqual({ kind: "target", attackerIdx: 0, targets: [{ row: "oppHp", idx: 0 }], idx: 0 });
+		expect(state.pos).toEqual({ row: "oppHp", idx: 0 });
+		expect(toTableProps(state).targeting).toEqual({ attackerIdx: 0, targetIdxs: [], direct: true });
+		const out = cursorReducer(state, "enter", ctx);
+		expect(out.send).toBe("attack:0:direct");
+	});
+
+	it("attack targets are the attacker's legal target slots, and esc steps back", () => {
+		const s = SCENARIOS.myBattle;
+		const ctx = { view: s.view, legal: s.legal };
+		let state: CursorState = { pos: { row: "myField", idx: 0 }, mode: { kind: "browse" } };
+		state = cursorReducer(state, "enter", ctx).state;
+		expect(state.mode.kind === "menu" && state.mode.actions.length).toBe(1);
+		state = cursorReducer(state, "enter", ctx).state;
+		expect(state.mode.kind).toBe("target");
+		expect(toTableProps(state).targeting).toEqual({ attackerIdx: 0, targetIdxs: [0, 1], direct: false });
+		state = cursorReducer(state, "right", ctx).state;
+		expect(state.pos).toEqual({ row: "oppField", idx: 1 });
+		expect(cursorReducer(state, "enter", ctx).send).toBe("attack:0:1");
+		state = cursorReducer(state, "esc", ctx).state;
+		expect(state.mode.kind).toBe("menu");
+		expect(state.pos).toEqual({ row: "myField", idx: 0 });
+		state = cursorReducer(state, "esc", ctx).state;
+		expect(state).toEqual({ pos: { row: "myField", idx: 0 }, mode: { kind: "browse" } });
+	});
+
+	it("end phase forces hand", () => {
+		const s = SCENARIOS.myEndDiscard;
+		const ctx = { view: s.view, legal: s.legal };
+		const start = initialCursor(s.view, s.legal);
+		expect(start.pos.row).toBe("hand");
+		const opened = cursorReducer(start, "enter", ctx).state;
+		expect(opened.mode.kind).toBe("menu");
+		if (opened.mode.kind !== "menu") return;
+		expect(opened.mode.actions.map((a) => a.id)).toEqual([`discard:${start.pos.idx}`]);
+		// A legal change into the end phase also pulls the cursor to the hand.
+		const fromButtons: CursorState = { pos: { row: "buttons", idx: 2 }, mode: { kind: "browse" } };
+		expect(cursorReducer(fromButtons, { legalChanged: true }, ctx).state.pos.row).toBe("hand");
+		expect(cursorStops(s.view, s.legal).myField).toEqual([]);
+	});
+
+	it("legal change closes menu and re-anchors", () => {
+		const s = SCENARIOS.myMain1;
+		let state: CursorState = { pos: { row: "hand", idx: 2 }, mode: { kind: "browse" } };
+		state = cursorReducer(state, "enter", { view: s.view, legal: s.legal }).state;
+		expect(state.mode.kind).toBe("menu");
+		const legal = s.legal.filter((a) => a.hand_idx !== 2);
+		const out = cursorReducer(state, { legalChanged: true }, { view: s.view, legal });
+		expect(out.send).toBeUndefined();
+		expect(out.state.mode.kind).toBe("browse");
+		expect(cursorStops(s.view, legal)[out.state.pos.row]).toContain(out.state.pos.idx);
+		expect(out.state.pos).toEqual({ row: "hand", idx: 1 });
+		// A position still legal is kept.
+		const kept = cursorReducer(
+			{ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } },
+			{ legalChanged: true },
+			{ view: s.view, legal },
+		);
+		expect(kept.state.pos).toEqual({ row: "hand", idx: 1 });
+	});
+
+	it("a menu never sends an action that left legal", () => {
+		const s = SCENARIOS.myMain1;
+		const opened = cursorReducer(
+			{ pos: { row: "hand", idx: 2 }, mode: { kind: "browse" } },
+			"enter",
+			{ view: s.view, legal: s.legal },
+		).state;
+		const legal = s.legal.filter((a) => a.hand_idx !== 2);
+		const out = cursorReducer(opened, "enter", { view: s.view, legal });
+		expect(out.send).toBeUndefined();
+		expect(out.state.mode.kind).toBe("browse");
+		expect(cursorStops(s.view, legal)[out.state.pos.row]).toContain(out.state.pos.idx);
+
+		// An attack entry whose attacks are all gone does not enter target mode.
+		const b = SCENARIOS.myBattle;
+		const menu = cursorReducer(
+			{ pos: { row: "myField", idx: 0 }, mode: { kind: "browse" } },
+			"enter",
+			{ view: b.view, legal: b.legal },
+		).state;
+		const noAttacks = b.legal.filter((a) => a.type !== "attack");
+		const after = cursorReducer(menu, "enter", { view: b.view, legal: noAttacks });
+		expect(after.send).toBeUndefined();
+		expect(after.state.mode.kind).toBe("browse");
+	});
+
+	it("claude turn browse", () => {
+		const s = SCENARIOS.claudeTurnAttack;
+		expect(s.legal).toEqual([]);
+		const ctx = { view: s.view, legal: s.legal };
+		const stops = cursorStops(s.view, s.legal);
+		expect(stops.hand).toEqual(s.view.me.hand!.map((_, i) => i));
+		expect(stops.myField).toEqual(s.view.me.field.map((_, i) => i));
+		expect(stops.oppField).toEqual(s.view.opponent.field.map((_, i) => i));
+		expect(stops.buttons).toEqual([]);
+		expect(stops.oppHp).toEqual([]);
+		const { sent, states } = explore(initialCursor(s.view, s.legal), ctx);
+		expect(sent.size).toBe(0);
+		expect(states.every((st) => st.mode.kind === "browse")).toBe(true);
+		const visited = new Set(states.map((st) => `${st.pos.row}:${st.pos.idx}`));
+		const expected = [
+			...stops.hand.map((i) => `hand:${i}`),
+			...stops.myField.map((i) => `myField:${i}`),
+			...stops.oppField.map((i) => `oppField:${i}`),
+		];
+		expect([...visited].sort()).toEqual(expected.sort());
+	});
+
+	it("no stop on inactive units", () => {
+		const s = SCENARIOS.myMain1;
+		// The golem (slot 1) already changed stance and has no attack in main1.
+		expect(s.view.me.field[1].stance_changed).toBe(true);
+		expect(cursorStops(s.view, s.legal).myField).toEqual([0]);
+		expect(actionsAt({ row: "myField", idx: 1 }, s.legal)).toEqual([]);
+	});
+
+	it("buttons keep their fixed slots and open a confirm menu", () => {
+		const s = SCENARIOS.myMain1;
+		const ctx = { view: s.view, legal: s.legal };
+		expect(cursorStops(s.view, s.legal).buttons).toEqual([0, 2]);
+		const opened = cursorReducer({ pos: { row: "buttons", idx: 2 }, mode: { kind: "browse" } }, "enter", ctx);
+		expect(opened.send).toBeUndefined();
+		expect(toTableProps(opened.state).menu?.actions.map((a) => a.id)).toEqual(["end_turn"]);
+		expect(cursorReducer(opened.state, "enter", ctx).send).toBe("end_turn");
+	});
+});

@@ -1,0 +1,399 @@
+import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import { expect, fn, waitFor, within } from "storybook/test";
+import type { Action, GameEvent, Scenario, Skin, Stance, Unit } from "@/types";
+import { card, SCENARIOS } from "@/fixtures";
+import { DuelTable, type DuelTableProps } from "@/components/duel";
+
+function skinOf(context: Pick<StoryContext, "globals">): Skin {
+	return context.globals.skin === "fullart" ? "fullart" : "parchment";
+}
+
+/** A scenario's data as DuelTable props; the skin comes from the toolbar at render time. */
+function fromScenario(scenario: Scenario): DuelTableProps {
+	return {
+		view: scenario.view,
+		legal: scenario.legal,
+		catalog: scenario.catalog,
+		skin: "parchment",
+		fieldSlots: 3,
+		log: scenario.log,
+		agent: scenario.agent,
+		agentItems: scenario.agentItems,
+		onRestart: fn(),
+		onNewGame: fn(),
+	};
+}
+
+/** The legal actions of one hand card — what a real cursor would open a menu with. */
+function handActions(legal: Action[], handIdx: number): Action[] {
+	return legal.filter((action) => action.hand_idx === handIdx);
+}
+
+/** The first logged event of a type by Claude: the event a replay step starts from. */
+function firstOf(scenario: Scenario, type: string): GameEvent {
+	const found = scenario.log.find((event) => event.type === type && event.player !== scenario.view.you);
+	if (!found) throw new Error(`${scenario.name}: no ${type} event in the log`);
+	return found;
+}
+
+const DESKTOP = { viewport: { value: "desktop", isRotated: false } };
+const FULLART = { skin: "fullart" };
+const LAPTOP = { viewport: { value: "laptop", isRotated: false } };
+const TABLET = { viewport: { value: "tablet_landscape", isRotated: false } };
+
+/**
+ * The table must fit the viewport. The root clips (`overflow: hidden`), so the page
+ * can never scroll and checking the document alone proves nothing: the table area
+ * itself must hold its content, and both player strips must sit inside the viewport.
+ */
+async function expectNoPageScroll() {
+	await waitFor(() => {
+		const table = document.querySelector<HTMLElement>('main[aria-label="Bàn đấu"]');
+		expect(table).not.toBeNull();
+		expect(table!.scrollHeight).toBeLessThanOrEqual(table!.clientHeight);
+		expect(table!.scrollWidth).toBeLessThanOrEqual(table!.clientWidth);
+		const top = document.querySelector('[data-who="opponent"]')!.getBoundingClientRect();
+		const bottom = document.querySelector('[data-who="me"]')!.getBoundingClientRect();
+		expect(top.top).toBeGreaterThanOrEqual(0);
+		expect(bottom.bottom).toBeLessThanOrEqual(window.innerHeight);
+		expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+		expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+	});
+}
+
+function overlaps(a: DOMRect, b: DOMRect): boolean {
+	return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+/** Your field slot `idx`: its zone wrapper and the card drawn in it. */
+function myZone(root: HTMLElement, idx: number) {
+	const zone = root.querySelector<HTMLElement>(`[data-region="myField"] [data-zone="${idx}"]`);
+	if (!zone) throw new Error(`no zone ${idx} on your field`);
+	return { zone, face: zone.querySelector<HTMLElement>("[data-card]") };
+}
+
+/** A unit with no legal action is dimmed and disabled; one with an action is not. */
+async function expectFieldDimming(root: HTMLElement, actionable: number, inactive: number) {
+	const off = myZone(root, inactive);
+	await expect(off.zone).toHaveAttribute("aria-disabled", "true");
+	await expect(off.face).toHaveAttribute("data-state", "dimmed");
+	const on = myZone(root, actionable);
+	await expect(on.zone).not.toHaveAttribute("aria-disabled");
+	await expect(on.face).not.toHaveAttribute("data-state", "dimmed");
+}
+
+/** Asserts the story really runs at the size it claims. */
+async function expectViewport(width: number, height: number) {
+	await expect([window.innerWidth, window.innerHeight]).toEqual([width, height]);
+}
+
+const meta = {
+	title: "Duel/DuelTable",
+	component: DuelTable,
+	args: fromScenario(SCENARIOS.myMain1),
+	render: (args, context) => <DuelTable {...args} skin={skinOf(context)} />,
+	play: async () => {
+		await expectNoPageScroll();
+	},
+} satisfies Meta<typeof DuelTable>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const main1 = SCENARIOS.myMain1;
+
+/**
+ * Your turn, Main 1: the cursor on your first hand card with its summon menu open above it.
+ * Stone Golem already changed stance this turn, so it has no action and is dimmed.
+ */
+export const MyMain1: Story = {
+	args: {
+		...fromScenario(main1),
+		cursor: { row: "hand", idx: 0 },
+		menu: { actions: handActions(main1.legal, 0), focusedIdx: 0 },
+	},
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		if (window.innerWidth === 1440) await expectViewport(1440, 900);
+		await expectNoPageScroll();
+		const canvas = within(canvasElement);
+		await expect(within(canvas.getByRole("list", { name: "Tay bài" })).getAllByRole("listitem")).toHaveLength(3);
+		await expect(canvasElement.querySelector('[data-hint="discard"]')).toBeNull();
+		await expect(await canvas.findByRole("listbox", { name: /Hành động/ })).toBeInTheDocument();
+		await expectFieldDimming(canvasElement, 0, 1);
+		// The menu opens above the selected card and leaves its neighbours uncovered.
+		await waitFor(() => {
+			const menu = canvasElement.ownerDocument.querySelector<HTMLElement>("[data-menu-anchor]")!.getBoundingClientRect();
+			const cards = [...canvasElement.querySelectorAll<HTMLElement>('[data-region="hand"] [data-hand-idx]')].map((item) => item.getBoundingClientRect());
+			expect(menu.bottom).toBeLessThanOrEqual(cards[0].top);
+			for (const neighbour of cards.slice(1)) expect(overlaps(menu, neighbour)).toBe(false);
+			expect(menu.top).toBeGreaterThanOrEqual(0);
+			expect(menu.left).toBeGreaterThanOrEqual(0);
+			expect(menu.right).toBeLessThanOrEqual(window.innerWidth);
+		});
+	},
+};
+
+/** Same as MyMain1 at 1280×720: the smallest desktop the table must fit without scrolling. */
+export const MyMain1Laptop: Story = {
+	...MyMain1,
+	globals: LAPTOP,
+	play: async (context) => {
+		await expectViewport(1280, 720);
+		await MyMain1.play?.(context);
+	},
+};
+
+/**
+ * MyMain1 at 1024×768. Below 1280 px the key hint gives way to the phase buttons: squeezed
+ * beside them it wrapped a word per line, tripled your strip and pushed Claude's HP box off the top.
+ */
+export const MyMain1Tablet: Story = {
+	...MyMain1,
+	globals: TABLET,
+	play: async (context) => {
+		await expectViewport(1024, 768);
+		await MyMain1.play?.(context);
+		const strip = context.canvasElement.querySelector<HTMLElement>('[data-who="me"]')!.getBoundingClientRect();
+		await expect(strip.height).toBeLessThan(80);
+	},
+};
+
+/** Your turn, the cursor on the "Kết thúc lượt" phase button. */
+export const MyMain1ButtonFocus: Story = {
+	args: { ...fromScenario(main1), cursor: { row: "buttons", idx: 2 } },
+};
+
+/**
+ * Battle: your Wolf Pup attacks, the cursor on a highlighted legal target. Your Stone Golem
+ * stands in defense and cannot attack, so it is dimmed; Claude's field is never dimmed.
+ */
+export const MyBattleTargeting: Story = {
+	args: {
+		...fromScenario(SCENARIOS.myBattle),
+		cursor: { row: "oppField", idx: 0 },
+		targeting: {
+			attackerIdx: 0,
+			targetIdxs: SCENARIOS.myBattle.legal.flatMap((action) => (action.attacker_idx === 0 && !action.direct ? [action.target_idx] : [])),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expectFieldDimming(canvasElement, 0, 1);
+		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-state="dimmed"]')).toHaveLength(0);
+	},
+};
+
+/** MyBattleTargeting in the fullart skin. */
+export const MyBattleTargetingFullArt: Story = { ...MyBattleTargeting, globals: FULLART };
+
+const direct = SCENARIOS.myBattleDirect;
+
+/**
+ * Battle against an empty field: the only target is Claude's HP box, highlighted like a
+ * field target, with the cursor on it.
+ */
+export const MyBattleDirect: Story = {
+	args: {
+		...fromScenario(direct),
+		cursor: { row: "oppHp", idx: 0 },
+		targeting: { attackerIdx: 0, targetIdxs: [], direct: direct.legal.some((action) => action.attacker_idx === 0 && action.direct) },
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const hp = within(canvasElement).getByRole("group", { name: /Đánh trực tiếp vào HP Claude/ });
+		await expect(hp).toHaveAttribute("aria-current", "true");
+		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-target]')).toHaveLength(0);
+	},
+};
+
+/** End phase over the hand limit: every legal action is a discard, so the hint shows. */
+export const MyEndDiscard: Story = {
+	args: { ...fromScenario(SCENARIOS.myEndDiscard), cursor: { row: "hand", idx: 4 } },
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(canvasElement.querySelector('[data-hint="discard"]')).not.toBeNull();
+	},
+};
+
+const claudeAttack = SCENARIOS.claudeTurnAttack;
+
+/** Claude's turn replayed: its Archer attacks your Wolf Pup, with its reason in the bubble. */
+export const ClaudeTurnReplayAttack: Story = {
+	args: {
+		...fromScenario(claudeAttack),
+		replay: {
+			event: firstOf(claudeAttack, "attack"),
+			usedCard: card("archer"),
+			from: { row: "oppField", idx: 1 },
+			to: { row: "myField", idx: 0 },
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[data-testid="replay-arrow"] path[d^="M"]')).not.toBeNull());
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText("Claude: Archer tấn công Wolf Pup").length).toBeGreaterThan(0);
+		await expect(canvas.getByText("“Archer mạnh hơn Wolf Pup.”")).toBeInTheDocument();
+		await expect(canvas.getByText("Claude rút 1 lá")).toBeInTheDocument();
+	},
+};
+
+const claudeDirect = SCENARIOS.claudeTurnDirect;
+
+/** A replayed direct attack: the arrow points at your HP. */
+export const ClaudeTurnReplayDirect: Story = {
+	args: {
+		...fromScenario(claudeDirect),
+		replay: { event: firstOf(claudeDirect, "attack"), usedCard: card("archer"), from: { row: "oppField", idx: 1 }, to: "hp" },
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[data-testid="replay-arrow"] path[d^="M"]')).not.toBeNull());
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText("Claude: Archer tấn công trực tiếp").length).toBeGreaterThan(0);
+		await expect(canvas.getByText("“Sân bạn trống, đánh thẳng.”")).toBeInTheDocument();
+		// Your field really is empty: three slots, none holding a unit.
+		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-zone]')).toHaveLength(3);
+		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-zone] [aria-hidden] > *')).toHaveLength(0);
+	},
+};
+
+/** ClaudeTurnReplayDirect in the fullart skin. */
+export const ClaudeTurnReplayDirectFullArt: Story = { ...ClaudeTurnReplayDirect, globals: FULLART };
+
+export const GameOverWin: Story = {
+	args: fromScenario(SCENARIOS.gameOverWin),
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(canvasElement.querySelector('[data-result="win"]')).not.toBeNull();
+	},
+};
+
+export const GameOverLose: Story = {
+	args: fromScenario(SCENARIOS.gameOverLose),
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(canvasElement.querySelector('[data-result="lose"]')).not.toBeNull();
+	},
+};
+
+/** The agent process died mid-match: restart button in the panel, hint on the table. */
+export const AgentStopped: Story = {
+	args: fromScenario(SCENARIOS.agentStopped),
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("button", { name: /Khởi động lại/i })).toBeInTheDocument();
+		await expect(canvas.getByText(/exit 1/)).toBeInTheDocument();
+		await expect(canvas.getByText(/MCP server cardfight disconnected/)).toBeInTheDocument();
+	},
+};
+
+/** A finished match never offers a restart, even though the caller passes the handler. */
+export const GameOverNoRestart: Story = {
+	args: { ...fromScenario(SCENARIOS.gameOverLose), agent: { state: "stopped", exit_code: 1 } },
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(within(canvasElement).queryByRole("button", { name: /Khởi động lại/i })).toBeNull();
+	},
+};
+
+const full = SCENARIOS.fieldFull;
+
+/** Both fields full (3/3), one defense card per side lying sideways, discard piles in use. */
+export const FieldFull: Story = {
+	args: {
+		...fromScenario(full),
+		view: {
+			...full.view,
+			me: { ...full.view.me, discard: [card("slime"), card("goblin_scout")] },
+			opponent: { ...full.view.opponent, discard: [card("bat_swarm")] },
+		},
+		cursor: { row: "myField", idx: 0 },
+	},
+	globals: DESKTOP,
+	play: async () => {
+		await expectViewport(1440, 900);
+		await expectNoPageScroll();
+	},
+};
+
+/** FieldFull in the fullart skin. */
+export const FieldFullFullArt: Story = { ...FieldFull, globals: { ...DESKTOP, ...FULLART } };
+
+/** FieldFull at 1280×720. */
+export const FieldFullLaptop: Story = {
+	...FieldFull,
+	globals: LAPTOP,
+	play: async () => {
+		await expectViewport(1280, 720);
+		await expectNoPageScroll();
+	},
+};
+
+/** Turn 1: both fields empty, dashed slots only. */
+export const FieldEmpty: Story = {
+	args: { ...fromScenario(SCENARIOS.fieldEmpty), cursor: { row: "hand", idx: 0 } },
+};
+
+function unit(id: string, stance: Stance, attacked = false): Unit {
+	return { card: card(id), stance, summoned_turn: 1, attacked, stance_changed: false };
+}
+
+/**
+ * Worst case for fit: a 5-slot ruleset, both fields full with defense cards lying
+ * sideways, a 6-card hand and both discard piles in use.
+ */
+export const FiveSlots: Story = {
+	args: {
+		...fromScenario(full),
+		fieldSlots: 5,
+		view: {
+			...full.view,
+			me: {
+				...full.view.me,
+				hand: SCENARIOS.myEndDiscard.view.me.hand,
+				hand_count: 6,
+				field: [
+					unit("wolf_pup", "attack"),
+					unit("stone_golem", "defense"),
+					unit("knight", "attack", true),
+					unit("shield_bearer", "defense"),
+					unit("long_name_hero", "attack"),
+				],
+				discard: [card("slime")],
+			},
+			opponent: {
+				...full.view.opponent,
+				hand_count: 7,
+				field: [
+					unit("shield_bearer", "defense"),
+					unit("archer", "attack"),
+					unit("dragon_whelp", "attack"),
+					unit("stone_golem", "defense"),
+					unit("legendary_dragon", "defense"),
+				],
+				discard: [card("bat_swarm")],
+			},
+		},
+		cursor: { row: "myField", idx: 1 },
+	},
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		await expectViewport(1440, 900);
+		await expectNoPageScroll();
+		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-zone]')).toHaveLength(5);
+	},
+};
+
+/** FiveSlots at 1280×720. */
+export const FiveSlotsLaptop: Story = {
+	...FiveSlots,
+	globals: LAPTOP,
+	play: async ({ canvasElement }) => {
+		await expectViewport(1280, 720);
+		await expectNoPageScroll();
+		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-zone]')).toHaveLength(5);
+	},
+};

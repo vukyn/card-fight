@@ -1,0 +1,67 @@
+<style>
+  .tbl{background:radial-gradient(ellipse at center,#1d3b34 0%,#0f201c 100%);border-radius:10px;padding:10px;color:#e8efe9;font:12px system-ui;display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;gap:6px;align-items:center;justify-content:center}
+  .zone{width:54px;height:76px;border:1px dashed #5c8c7d;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8fb5a8}
+  .card{width:54px;height:76px;border-radius:5px;background:#f2ead8;color:#2b2118;display:flex;flex-direction:column;padding:3px;box-sizing:border-box;font-size:8px}
+  .card .img{flex:1;background:repeating-linear-gradient(45deg,#d9cfb8,#d9cfb8 4px,#e6dcc5 4px,#e6dcc5 8px);border-radius:2px;margin:2px 0}
+  .card.def{transform:rotate(90deg)}
+  .back{width:54px;height:76px;border-radius:5px;background:linear-gradient(135deg,#5b2a86,#2b1645);border:2px solid #c9a24a}
+  .cursor{outline:3px solid #ffd23f;outline-offset:2px;box-shadow:0 0 12px #ffd23f}
+  .hp{font-weight:700;font-size:14px;padding:4px 8px;border-radius:6px;background:#0008}
+  .phases{display:flex;gap:4px;justify-content:center}
+  .phases span{padding:2px 8px;border-radius:10px;background:#0006;font-size:10px}
+  .phases .on{background:#ffd23f;color:#222}
+  .side{background:#14161a;color:#ccd;border-radius:8px;padding:8px;font-size:11px;display:flex;flex-direction:column;gap:6px}
+  .bubble{background:#2a2f3a;border-radius:8px;padding:6px}
+  .keys{font-size:10px;color:#9ab;text-align:center}
+  .hand{display:flex;gap:-10px;justify-content:center}
+  .hand .card{margin:0 -6px;transform:translateY(6px)}
+  .hand .card.cursor{transform:translateY(-6px)}
+  .arrow{color:#ff6b4a;font-size:18px}
+</style>
+
+<h2>Bố cục bàn đấu — chọn hướng</h2>
+<p class="subtitle">Field 3 ô mỗi bên (MaxField = 3), deck và mộ ở cạnh, tay bài dưới cùng, thanh phase giữa bàn. Viền vàng = con trỏ bàn phím. Click để chọn, rồi trả lời ở terminal.</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Bàn rộng + panel phải</h3>
+      <p>Bàn đấu chiếm phần lớn màn hình. Panel phải: chi tiết lá đang trỏ (ảnh lớn), bong bóng lý do của Claude, log ván.</p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div class="tbl" style="flex:3">
+          <div class="row"><span class="hp">Claude 30</span><span style="flex:1"></span><div class="back"></div><span style="font-size:10px">tay 4</span></div>
+          <div class="row"><div class="zone">Mộ</div><div class="card"><b>Slime</b><div class="img"></div>3/2</div><div class="zone">trống</div><div class="card def"><b>Golem</b><div class="img"></div>1/6</div><div class="zone">Deck 22</div></div>
+          <div class="phases"><span>Draw</span><span>Main 1</span><span class="on">Battle</span><span>Main 2</span><span>End</span></div>
+          <div class="row"><div class="zone">Deck 21</div><div class="card cursor"><b>Wolf</b><div class="img"></div>5/2</div><span class="arrow">↗</span><div class="card"><b>Scout</b><div class="img"></div>2/1</div><div class="zone">trống</div><div class="zone">Mộ</div></div>
+          <div class="row"><div class="hand"><div class="card"><b>Imp</b><div class="img"></div>2/2</div><div class="card"><b>Knight</b><div class="img"></div>4/4</div><div class="card"><b>Bat</b><div class="img"></div>1/1</div></div></div>
+          <div class="row"><span class="hp">Bạn 27</span><span style="flex:1"></span><span class="keys">←↑→↓ di chuyển · Enter chọn · Esc huỷ · B/E/T phase</span></div>
+        </div>
+        <div class="side" style="flex:1.2">
+          <div class="card" style="width:100%;height:130px"><b>Wolf</b><div class="img"></div>ATK 5 · DEF 2</div>
+          <div class="bubble">🤖 “Đặt Golem phòng thủ để chặn Wolf.”</div>
+          <div>Lượt 6 — Bạn<br>— Battle —<br>Wolf tấn công Slime</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Bàn toàn màn hình + lớp phủ</h3>
+      <p>Bàn chiếm hết màn hình. Chi tiết lá hiện nổi cạnh lá đang trỏ; lý do của Claude hiện thành bong bóng trên chính lá Claude vừa dùng; log thu gọn, bấm L để mở.</p>
+      <div class="tbl" style="margin-top:8px;position:relative">
+        <div class="row"><span class="hp">Claude 30</span><span style="flex:1"></span><div class="back"></div><span style="font-size:10px">tay 4</span></div>
+        <div class="row"><div class="zone">Mộ</div><div style="position:relative"><div class="card"><b>Slime</b><div class="img"></div>3/2</div><div class="bubble" style="position:absolute;top:-22px;left:40px;width:150px;font-size:9px">🤖 “Giữ Slime tấn công.”</div></div><div class="zone">trống</div><div class="card def"><b>Golem</b><div class="img"></div>1/6</div><div class="zone">Deck 22</div></div>
+        <div class="phases"><span>Draw</span><span>Main 1</span><span class="on">Battle</span><span>Main 2</span><span>End</span></div>
+        <div class="row"><div class="zone">Deck 21</div><div style="position:relative"><div class="card cursor"><b>Wolf</b><div class="img"></div>5/2</div><div class="side" style="position:absolute;left:64px;top:0;width:110px">Wolf · ATK 5 / DEF 2<br>Enter: tấn công</div></div><div class="card" style="margin-left:120px"><b>Scout</b><div class="img"></div>2/1</div><div class="zone">trống</div><div class="zone">Mộ</div></div>
+        <div class="row"><div class="hand"><div class="card"><b>Imp</b><div class="img"></div>2/2</div><div class="card"><b>Knight</b><div class="img"></div>4/4</div><div class="card"><b>Bat</b><div class="img"></div>1/1</div></div></div>
+        <div class="row"><span class="hp">Bạn 27</span><span style="flex:1"></span><span class="keys">L log · ←↑→↓ · Enter · Esc</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle">Ghi chú chung: lá Defense nằm ngang (xoay 90°). Ảnh lá chiếm phần giữa khung; chưa có ảnh thì hiện hoa văn chìm. Màu sắc ở đây chỉ để phác — khung bài và bảng màu là bước sau.</p>

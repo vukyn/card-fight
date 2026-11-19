@@ -1,0 +1,12 @@
+import type { Card, Stance } from "@/types";
+
+const STANCE_LABEL: Record<Stance, string> = {
+	attack: "tấn công",
+	defense: "phòng thủ",
+};
+
+/** Accessible name of a card on the table, e.g. "Wolf, ATK 5 DEF 2, phòng thủ". */
+export function cardLabel(card: Card, stance?: Stance): string {
+	const base = `${card.name}, ATK ${card.atk} DEF ${card.def}`;
+	return stance ? `${base}, ${STANCE_LABEL[stance]}` : base;
+}

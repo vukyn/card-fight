@@ -1,0 +1,304 @@
+import type {
+  Action,
+  ActionType,
+  GameEvent,
+  PlayerView,
+  Scenario,
+  SideView,
+  Stance,
+  Unit,
+} from "@/types";
+import { CATALOG, card } from "./cards";
+
+function act(id: string, type: ActionType, over: Partial<Action> = {}): Action {
+  return {
+    id,
+    type,
+    hand_idx: -1,
+    field_idx: -1,
+    attacker_idx: -1,
+    target_idx: -1,
+    direct: false,
+    stance: "",
+    ...over,
+  };
+}
+
+function unit(id: string, stance: Stance, over: Partial<Unit> = {}): Unit {
+  return {
+    card: card(id),
+    stance,
+    summoned_turn: 1,
+    attacked: false,
+    stance_changed: false,
+    ...over,
+  };
+}
+
+function side(over: Partial<SideView> = {}): SideView {
+  return { hp: 30, deck_count: 24, hand_count: 3, field: [], discard: [], ...over };
+}
+
+function view(over: Partial<PlayerView> & { me: SideView; opponent: SideView }): PlayerView {
+  return { you: 0, turn: 3, current: 0, phase: "main1", over: false, ...over };
+}
+
+function ev(seq: number, over: Partial<GameEvent>): GameEvent {
+  return { seq, turn: 1, player: 0, type: "turn_start", ...over };
+}
+
+const hand3 = ["goblin_scout", "knight", "long_name_hero"].map(card);
+const hand6 = [
+  "goblin_scout",
+  "slime",
+  "knight",
+  "dragon_whelp",
+  "legendary_dragon",
+  "long_name_hero",
+].map(card);
+
+const baseLog: GameEvent[] = [
+  ev(1, { type: "game_start" }),
+  ev(2, { type: "first_player", player: 0 }),
+  ev(3, { type: "summon", card: card("wolf_pup") }),
+  ev(4, { turn: 2, type: "summon", player: 1, card: card("shield_bearer"), reason: "Phòng thủ chắc trước đã." }),
+];
+
+/** Monster slots per side in the default ruleset (engine `Ruleset.MaxField`). */
+export const MAX_FIELD = 3;
+/** Hand limit checked in the end phase (engine `Ruleset.MaxHand`). */
+const MAX_HAND = 5;
+
+/**
+ * The complete legal list for the seat to act, mirroring internal/engine/actions.go
+ * (`LegalActions`, `mainActions`, `attackActions`, `discardActions`), so no fixture shows a
+ * partial `legal`. Empty when the game is over or it is not this seat's turn.
+ */
+export function legalFor(v: PlayerView, summoned = false): Action[] {
+  if (v.over || v.current !== v.you) return [];
+  const { me, opponent } = v;
+  const hand = me.hand ?? [];
+  const acts: Action[] = [];
+  switch (v.phase) {
+    case "main1":
+    case "main2":
+      if (!summoned && me.field.length < MAX_FIELD) {
+        hand.forEach((_, h) => {
+          for (const stance of ["attack", "defense"] as const) {
+            acts.push(act(`summon:${h}:${stance}`, "summon", { hand_idx: h, stance }));
+          }
+        });
+      }
+      me.field.forEach((u, i) => {
+        if (u.stance_changed || u.attacked || u.summoned_turn === v.turn) return;
+        acts.push(act(`stance:${i}`, "change_stance", { field_idx: i }));
+      });
+      if (v.phase === "main1" && v.turn > 1) acts.push(act("to_battle", "to_battle"));
+      break;
+    case "battle":
+      me.field.forEach((u, i) => {
+        // Default ruleset: a unit summoned this turn cannot attack.
+        if (u.stance !== "attack" || u.attacked || u.summoned_turn >= v.turn) return;
+        if (opponent.field.length === 0) {
+          acts.push(act(`attack:${i}:direct`, "attack", { attacker_idx: i, direct: true }));
+          return;
+        }
+        opponent.field.forEach((_, j) => {
+          acts.push(act(`attack:${i}:${j}`, "attack", { attacker_idx: i, target_idx: j }));
+        });
+      });
+      acts.push(act("end_battle", "end_battle"));
+      break;
+    case "end":
+      // The end phase only waits on you while the hand is over the limit.
+      if (hand.length <= MAX_HAND) return [];
+      return hand.map((_, h) => act(`discard:${h}`, "discard", { hand_idx: h }));
+    default:
+      return [];
+  }
+  acts.push(act("end_turn", "end_turn"));
+  return acts;
+}
+
+const myField = [unit("wolf_pup", "attack"), unit("stone_golem", "defense")];
+const foeField = [unit("shield_bearer", "defense"), unit("archer", "attack")];
+
+function make(name: string, v: PlayerView, extra: Partial<Scenario> = {}): Scenario {
+  return {
+    name,
+    view: v,
+    legal: legalFor(v, extra.summoned),
+    log: baseLog,
+    catalog: CATALOG,
+    agent: { state: "running", exit_code: 0 },
+    agentItems: [
+      { kind: "init", text: "claude" },
+      { kind: "thinking" },
+      { kind: "text", text: "Đối thủ có Shield Bearer, mình giữ thế phòng thủ." },
+      { kind: "tool_use", tool: "mcp__cardfight__play", input: { action_id: "end_turn", reason: "Chưa có đòn lợi." } },
+    ],
+    ...extra,
+  };
+}
+
+/** Claude's turn 4 up to its draw; the draw is hidden from you (no `card`). */
+const claudeTurn4: GameEvent[] = [
+  ...baseLog,
+  ev(5, { turn: 3, type: "end_turn" }),
+  ev(6, { turn: 4, player: 1, type: "turn_start" }),
+  ev(7, { turn: 4, player: 1, type: "draw" }),
+];
+
+export const SCENARIOS: Record<
+  | "myMain1"
+  | "myBattle"
+  | "myBattleDirect"
+  | "myEndDiscard"
+  | "claudeTurnAttack"
+  | "claudeTurnDirect"
+  | "gameOverWin"
+  | "gameOverLose"
+  | "agentStopped"
+  | "fieldFull"
+  | "fieldEmpty",
+  Scenario
+> = {
+  myMain1: make(
+    "Lượt của bạn - Main 1",
+    view({
+      me: side({
+        hand: hand3,
+        hand_count: 3,
+        // The golem already changed stance this turn, so it has no legal action.
+        field: [unit("wolf_pup", "attack"), unit("stone_golem", "defense", { stance_changed: true })],
+      }),
+      opponent: side({ field: [unit("shield_bearer", "defense")] }),
+    }),
+  ),
+  myBattle: make(
+    "Lượt của bạn - Chiến đấu",
+    view({
+      phase: "battle",
+      me: side({ hand: hand3, field: myField }),
+      opponent: side({ field: foeField }),
+    }),
+  ),
+  myBattleDirect: make(
+    "Lượt của bạn - đánh trực tiếp",
+    view({
+      phase: "battle",
+      me: side({ hand: hand3, field: myField }),
+      opponent: side({ hp: 18, field: [], discard: [card("shield_bearer")] }),
+    }),
+  ),
+  myEndDiscard: make(
+    "Cuối lượt - phải bỏ bài",
+    view({
+      turn: 3,
+      phase: "end",
+      me: side({ hand: hand6, hand_count: 6, field: myField }),
+      opponent: side({ field: foeField }),
+    }),
+  ),
+  claudeTurnAttack: make(
+    "Lượt của Claude - đang tấn công",
+    view({
+      turn: 4,
+      current: 1,
+      phase: "battle",
+      me: side({ hand: hand3, field: myField }),
+      opponent: side({ field: foeField, hand_count: 4 }),
+    }),
+    {
+      log: [
+        ...claudeTurn4,
+        ev(8, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup"), reason: "Archer mạnh hơn Wolf Pup." }),
+        // e.player of a damage event is the victim.
+        ev(9, { turn: 4, player: 0, type: "damage", amount: 2 }),
+      ],
+    },
+  ),
+  claudeTurnDirect: make(
+    "Lượt của Claude - đánh trực tiếp",
+    view({
+      turn: 4,
+      current: 1,
+      phase: "battle",
+      me: side({ hp: 26, hand: hand3, field: [], discard: [card("wolf_pup")] }),
+      opponent: side({ field: foeField, hand_count: 4 }),
+    }),
+    {
+      log: [
+        ...claudeTurn4,
+        ev(8, { turn: 4, player: 1, type: "attack", card: card("archer"), reason: "Sân bạn trống, đánh thẳng." }),
+        ev(9, { turn: 4, player: 0, type: "damage", amount: 4 }),
+      ],
+    },
+  ),
+  gameOverWin: make(
+    "Kết thúc - bạn thắng",
+    view({
+      turn: 7,
+      over: true,
+      winner: 0,
+      me: side({ hp: 12, hand: hand3, field: myField }),
+      opponent: side({ hp: 0, field: [] }),
+    }),
+    { agent: { state: "done", exit_code: 0 } },
+  ),
+  gameOverLose: make(
+    "Kết thúc - bạn thua",
+    view({
+      turn: 8,
+      current: 1,
+      over: true,
+      winner: 1,
+      me: side({ hp: 0, hand: hand3, field: [] }),
+      opponent: side({ hp: 9, field: foeField }),
+    }),
+    { agent: { state: "done", exit_code: 0 } },
+  ),
+  agentStopped: make(
+    "Agent đã dừng",
+    view({
+      turn: 6,
+      current: 1,
+      phase: "main1",
+      me: side({ hand: hand3, field: myField }),
+      opponent: side({ field: foeField }),
+    }),
+    {
+      agent: {
+        state: "stopped",
+        exit_code: 1,
+        stderr_tail: "Error: MCP server cardfight disconnected\n    at StreamableHTTPClientTransport.send\nclaude exited with status 1",
+      },
+      agentItems: [
+        { kind: "init", text: "claude" },
+        { kind: "result", text: "(dừng đột ngột)" },
+      ],
+    },
+  ),
+  fieldFull: make(
+    "Sân đầy 3/3",
+    view({
+      me: side({
+        hand: hand3,
+        field: [unit("wolf_pup", "attack"), unit("stone_golem", "defense"), unit("knight", "attack")],
+      }),
+      opponent: side({
+        field: [unit("shield_bearer", "defense"), unit("archer", "attack"), unit("dragon_whelp", "attack")],
+      }),
+    }),
+  ),
+  fieldEmpty: make(
+    "Sân trống - lượt 1",
+    view({
+      turn: 1,
+      phase: "main1",
+      me: side({ hand: hand3 }),
+      opponent: side({ hand_count: 3 }),
+    }),
+    { log: [ev(1, { type: "game_start" }), ev(2, { type: "first_player", player: 0 })] },
+  ),
+};

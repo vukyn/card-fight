@@ -1,0 +1,304 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
+import { CATALOG, card, legalFor, SCENARIOS } from "@/fixtures";
+import type { createMatchSocket } from "@/utils";
+import { DuelPage } from "@/pages";
+
+/**
+ * A fake match socket: the story plays the server. `sent` records every command the page sends,
+ * `emit` delivers a server message and `link` a connection event, exactly as the real socket would.
+ */
+function fakeTransport() {
+	const sent: ClientMsg[] = [];
+	let onMessage: ((message: ServerMsg) => void) | undefined;
+	let onConnection: ((connection: Connection) => void) | undefined;
+	const factory: typeof createMatchSocket = (_id, message, connection) => {
+		onMessage = message;
+		onConnection = connection;
+		connection("connecting");
+		return { send: (command) => void sent.push(command), close: () => undefined };
+	};
+	return {
+		factory,
+		sent,
+		ready: () => onMessage !== undefined,
+		emit: (message: ServerMsg) => onMessage?.(message),
+		link: (connection: Connection) => onConnection?.(connection),
+	};
+}
+
+let transport = fakeTransport();
+const onLeave = fn();
+const getCards = () => Promise.resolve(CATALOG);
+
+const plays = () => transport.sent.flatMap((command) => (command.type === "play" ? [command.action_id] : []));
+
+const main1 = SCENARIOS.myMain1;
+const agentRunning = { state: "running" as const, exit_code: 0 };
+
+function snapshot(view: PlayerView, legal = legalFor(view)): ServerMsg {
+	return { type: "snapshot", view, legal, entries: main1.log, agent: main1.agentItems, agent_status: agentRunning };
+}
+
+const unit = (id: string, summonedTurn: number): Unit => ({ card: card(id), stance: "attack", summoned_turn: summonedTurn, attacked: false, stance_changed: false });
+const ev = (seq: number, over: Partial<GameEvent>): GameEvent => ({ seq, turn: 3, player: 0, type: "turn_start", ...over });
+
+/** One server step: the entries of a move, then the state after it. */
+function step(entries: GameEvent[], view: PlayerView, legal = legalFor(view, true)) {
+	transport.emit({ type: "entries", entries });
+	transport.emit({ type: "state", view, legal });
+}
+
+// The match as the fake server plays it.
+const afterSummon: PlayerView = {
+	...main1.view,
+	me: { ...main1.view.me, hand: [card("goblin_scout"), card("long_name_hero")], hand_count: 2, field: [...main1.view.me.field, unit("knight", 3)] },
+};
+const claudeTurn: PlayerView = { ...afterSummon, turn: 4, current: 1 };
+const claudeSummoned: PlayerView = {
+	...claudeTurn,
+	opponent: { ...claudeTurn.opponent, field: [...claudeTurn.opponent.field, unit("archer", 2)] },
+};
+const claudeAttacked: PlayerView = {
+	...claudeSummoned,
+	phase: "battle",
+	me: { ...claudeSummoned.me, field: claudeSummoned.me.field.filter((entry) => entry.card.id !== "wolf_pup"), discard: [card("wolf_pup")] },
+};
+
+const table = () => document.querySelector<HTMLElement>('main[aria-label="Bàn đấu"]');
+const skinNow = () => document.querySelector("[data-skin]")?.getAttribute("data-skin");
+
+const meta = {
+	title: "Pages/DuelPage",
+	component: DuelPage,
+	args: { matchId: "m1", onLeave },
+	beforeEach: () => {
+		transport = fakeTransport();
+		onLeave.mockClear();
+	},
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, stepMs: 700 }} />,
+} satisfies Meta<typeof DuelPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+async function connect(message: ServerMsg) {
+	await waitFor(() => expect(transport.ready()).toBe(true));
+	transport.link("open");
+	transport.emit(message);
+	await waitFor(() => expect(table()).not.toBeNull());
+}
+
+/**
+ * A whole exchange driven by the keyboard against a fake server: summon (menu, then confirm),
+ * a held Enter, `T` only while `end_turn` is legal, Claude's replayed turn with `Space`, the
+ * skin key, the log, a click, and an end-phase discard.
+ */
+export const Interactive: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+
+		// The detail panel follows the most recent input: the hovered card, until a table key
+		// hands it back to the keyboard cursor; hovering again shows the hovered card again.
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
+		await userEvent.hover(foe);
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Knight"));
+		await expect(detailPanel()).not.toHaveTextContent("Shield Bearer");
+		await userEvent.hover(canvasElement.querySelector<HTMLElement>('[data-who="opponent"]')!);
+		await userEvent.hover(foe);
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
+		await userEvent.unhover(foe);
+
+		// Enter opens the menu of the card under the cursor (Knight, from the arrow above); a
+		// second Enter plays its first row once.
+		await userEvent.keyboard("{Enter}");
+		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["summon:1:attack"]);
+		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
+
+		// A held Enter: the first press plays, the repeats do nothing. The test driver never sets
+		// `repeat`, so the repeats a held key fires are dispatched by hand.
+		await userEvent.keyboard("{Enter}");
+		await canvas.findByRole("listbox");
+		await userEvent.keyboard("{Enter}");
+		for (let i = 0; i < 3; i++) {
+			document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true, cancelable: true }));
+		}
+		await expect(plays()).toEqual(["summon:1:attack", "summon:1:attack"]);
+
+		// The server answers the summon: the knight is on your field and the log has it.
+		step([ev(5, { type: "summon", card: card("knight"), detail: "attack" })], afterSummon);
+		await waitFor(() => expect(canvasElement.querySelector('[data-region="myField"] [data-zone="2"]')).toHaveTextContent("Knight"));
+		await expect(canvas.getByRole("log", { name: "Log ván" })).toHaveTextContent("Bạn summon Knight");
+
+		// T ends the turn while `end_turn` is legal...
+		await userEvent.keyboard("t");
+		await expect(plays().at(-1)).toBe("end_turn");
+		step(
+			[ev(6, { type: "end_turn" }), ev(7, { turn: 4, player: 1, type: "turn_start" }), ev(8, { turn: 4, player: 1, type: "draw" })],
+			claudeTurn,
+			[],
+		);
+		// ...and does nothing once it is not (the server's legal is empty on Claude's turn).
+		await waitFor(() => expect(canvasElement.querySelector('[data-who="me"] button[data-key="T"]')).toBeDisabled());
+		const count = transport.sent.length;
+		await userEvent.keyboard("t");
+		await expect(transport.sent).toHaveLength(count);
+
+		// Claude plays two moves; they are replayed one per 700 ms, with their reason.
+		step([ev(9, { turn: 4, player: 1, type: "summon", card: card("archer"), reason: "Đặt cung thủ phía sau." })], claudeSummoned, []);
+		step(
+			[
+				ev(10, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup"), reason: "Hạ sói con." }),
+				ev(11, { turn: 4, player: 0, type: "destroy", card: card("wolf_pup") }),
+			],
+			claudeAttacked,
+			[],
+		);
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Đặt cung thủ phía sau."), { timeout: 4000 });
+		await expect(canvas.getByRole("log", { name: "Log ván" })).not.toHaveTextContent("tấn công Wolf Pup");
+		await expect(canvasElement.querySelector('[data-owner="me"]')).toHaveTextContent("Wolf Pup");
+		await expect(canvasElement).toHaveTextContent("Đang phát lại nước của Claude");
+
+		// Space skips the rest: the attack lands at once and its arrow shows.
+		await userEvent.keyboard(" ");
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Hạ sói con."));
+		await expect(canvasElement.querySelector('[data-owner="me"]')).not.toHaveTextContent("Wolf Pup");
+		await expect(canvasElement).not.toHaveTextContent("Đang phát lại nước của Claude");
+		await waitFor(() => expect(document.querySelector('[data-testid="replay-arrow"]')).not.toBeNull());
+
+		// K changes the skin of every card; K again puts it back.
+		const before = skinNow();
+		await userEvent.keyboard("k");
+		await waitFor(() => expect(skinNow()).not.toBe(before));
+		await userEvent.keyboard("k");
+		await waitFor(() => expect(skinNow()).toBe(before));
+
+		// L puts the keyboard in the log; Esc gives it back to the table.
+		await userEvent.keyboard("l");
+		await waitFor(() => expect(document.activeElement).toBe(canvas.getByRole("log", { name: "Log ván" })));
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(document.activeElement).not.toBe(canvas.getByRole("log", { name: "Log ván" })));
+
+		// Back to you, end phase with six cards: the cursor lands in the hand and a discard
+		// still goes through a one-row menu.
+		step([ev(12, { turn: 4, player: 1, type: "end_turn" })], SCENARIOS.myEndDiscard.view, SCENARIOS.myEndDiscard.legal);
+		await waitFor(() => expect(canvasElement.querySelector('[data-hint="discard"]')).not.toBeNull());
+		// Walk to the left end first: the cursor kept its old hand slot, wherever that was.
+		await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowRight}{ArrowRight}{Enter}");
+		await canvas.findByRole("listbox");
+		await userEvent.keyboard("{Enter}");
+		await expect(plays().at(-1)).toBe("discard:2");
+
+		// A click is "move there + Enter": it opens the card's menu; Esc closes it.
+		await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-region="hand"] [data-hand-idx="4"]')!);
+		await expect(await canvas.findByRole("listbox", { name: /Hành động/ })).toBeInTheDocument();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
+	},
+};
+
+/** A dropped socket shows the reconnect banner until the next snapshot. */
+export const Reconnecting: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		transport.link("lost");
+		transport.link("connecting");
+		await expect(await within(canvasElement).findByText("Mất kết nối, đang nối lại…")).toBeInTheDocument();
+		transport.link("open");
+		transport.emit(snapshot(main1.view));
+		await waitFor(() => expect(within(canvasElement).queryByText("Mất kết nối, đang nối lại…")).toBeNull());
+	},
+};
+
+/** Three connects in a row that never open (unknown id, server restarted): give up and go back. */
+export const Gone: Story = {
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(transport.ready()).toBe(true));
+		for (let attempt = 0; attempt < 3; attempt++) {
+			transport.link("lost");
+			if (attempt < 2) transport.link("connecting");
+		}
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Ván không còn trên server")).toBeInTheDocument();
+		// The way back has focus, so Enter alone returns to the start screen.
+		await waitFor(() => expect(canvas.getByRole("button", { name: "Về màn hình bắt đầu" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(onLeave).toHaveBeenCalledWith({ force: false });
+	},
+};
+
+/**
+ * The side panel's buttons are reachable without a mouse: Tab focuses one, and Enter presses it
+ * natively instead of driving the table cursor; the table keys still work from there. Cancelling
+ * the "Ván mới" dialog returns focus to the table, never to that button: otherwise every later
+ * Enter would natively reopen the dialog and two Enters would drop the match.
+ */
+export const SidePanelKeyboard: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const body = within(document.body);
+		const newGame = within(canvasElement).getByRole("button", { name: "Ván mới" });
+		newGame.focus();
+		await userEvent.keyboard("{Enter}");
+		const dialog = await body.findByRole("alertdialog");
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Huỷ" })).toHaveFocus());
+		await expect(within(canvasElement).queryByRole("listbox", { name: /Hành động/ })).toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(body.queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(newGame).not.toHaveFocus());
+
+		// Enter now belongs to the table again: it drives the cursor and never reopens the dialog.
+		await userEvent.keyboard("{Enter}");
+		await expect(body.queryByRole("alertdialog")).toBeNull();
+		await userEvent.keyboard("{Enter}");
+		await expect(body.queryByRole("alertdialog")).toBeNull();
+		await expect(onLeave).not.toHaveBeenCalled();
+
+		// Focus left on a panel button must not swallow the table's own shortcuts.
+		await userEvent.keyboard("{Escape}");
+		newGame.focus();
+		await userEvent.keyboard("t");
+		await expect(plays().at(-1)).toBe("end_turn");
+	},
+};
+
+/**
+ * "Ván mới" on an unfinished match asks first. Focus starts on Cancel, so a stray Enter keeps the
+ * match; Esc cancels; Tab + Enter confirms; the table keys stay off meanwhile.
+ */
+export const NewGameConfirm: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const body = within(document.body);
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "Ván mới" }));
+		const dialog = await body.findByRole("alertdialog");
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Huỷ" })).toHaveFocus());
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(body.queryByRole("alertdialog")).toBeNull());
+		await expect(onLeave).not.toHaveBeenCalled();
+
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "Ván mới" }));
+		const again = await body.findByRole("alertdialog");
+		await waitFor(() => expect(within(again).getByRole("button", { name: "Huỷ" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(body.queryByRole("alertdialog")).toBeNull());
+		await expect(onLeave).not.toHaveBeenCalled();
+
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "Ván mới" }));
+		const third = await body.findByRole("alertdialog");
+		await waitFor(() => expect(within(third).getByRole("button", { name: "Huỷ" })).toHaveFocus());
+		await userEvent.tab();
+		await expect(within(third).getByRole("button", { name: "Bỏ ván" })).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(onLeave).toHaveBeenCalledWith({ force: true });
+		// Every Enter belonged to the dialog: the table neither opened a menu nor played.
+		await expect(transport.sent).toEqual([]);
+	},
+};

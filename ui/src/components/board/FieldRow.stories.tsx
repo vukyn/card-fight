@@ -1,0 +1,156 @@
+import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import { Flex, Stack, Text } from "@chakra-ui/react";
+import { expect, within } from "storybook/test";
+import type { Skin, Stance, Unit } from "@/types";
+import { card, CATALOG } from "@/fixtures";
+import { FieldRow, PileZone } from "@/components/board";
+
+function skinOf(context: Pick<StoryContext, "globals">): Skin {
+	return context.globals.skin === "fullart" ? "fullart" : "parchment";
+}
+
+function unit(id: string, stance: Stance): Unit {
+	return { card: card(id), stance, summoned_turn: 1, attacked: false, stance_changed: false };
+}
+
+function overlaps(a: DOMRect, b: DOMRect): boolean {
+	return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+/** Every card stays inside its own slot and no two slots touch. */
+async function expectNoOverlap(root: HTMLElement) {
+	const zones = [...root.querySelectorAll<HTMLElement>("[data-zone]")];
+	const boxes = zones.map((zone) => zone.getBoundingClientRect());
+	for (let i = 0; i < boxes.length; i++) {
+		for (let j = i + 1; j < boxes.length; j++) await expect(overlaps(boxes[i], boxes[j])).toBe(false);
+	}
+	zones.forEach((zone, i) => {
+		const face = zone.querySelector<HTMLElement>("[data-card]");
+		if (!face) return;
+		const box = face.getBoundingClientRect();
+		expect(box.left).toBeGreaterThanOrEqual(boxes[i].left);
+		expect(box.right).toBeLessThanOrEqual(boxes[i].right);
+		expect(box.top).toBeGreaterThanOrEqual(boxes[i].top);
+		expect(box.bottom).toBeLessThanOrEqual(boxes[i].bottom);
+	});
+}
+
+const meta = {
+	title: "Board/FieldRow",
+	component: FieldRow,
+	args: { units: [], slots: 3, owner: "me", skin: "parchment", catalog: CATALOG },
+	render: (args, context) => (
+		<Flex p="8" justify="center">
+			<FieldRow {...args} skin={skinOf(context)} />
+		</Flex>
+	),
+} satisfies Meta<typeof FieldRow>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Empty: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+		await expect(canvas.getByText("Ô 1, trống")).toBeInTheDocument();
+	},
+};
+
+export const Mixed: Story = {
+	args: { units: [unit("wolf_pup", "attack"), unit("stone_golem", "defense")] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Ô 2, Stone Golem, ATK 2 DEF 6, phòng thủ")).toBeInTheDocument();
+		await expect(canvas.getByText("Ô 3, trống")).toBeInTheDocument();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
+export const Full: Story = {
+	args: {
+		units: [unit("knight", "attack"), unit("shield_bearer", "defense"), unit("long_name_hero", "attack")],
+		cursorIdx: 0,
+		usedIdxs: [2],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const items = canvas.getAllByRole("listitem");
+		await expect(items[0]).toHaveAttribute("aria-current", "true");
+		await expect(canvas.getByText(/Ô 3, .*, đã dùng/)).toBeInTheDocument();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
+/** Your row with a legal list: units without an action are dimmed, as in the hand. */
+export const Actionable: Story = {
+	args: {
+		units: [unit("knight", "attack"), unit("stone_golem", "defense"), unit("archer", "attack")],
+		actionableIdxs: [0],
+		usedIdxs: [2],
+	},
+	play: async ({ canvasElement }) => {
+		const zones = [...canvasElement.querySelectorAll<HTMLElement>("[data-zone]")];
+		const states = zones.map((zone) => zone.querySelector("[data-card]")?.getAttribute("data-state"));
+		// Knight has an action; Golem has none; Archer already attacked, so it reads as used, not dimmed.
+		await expect(states).toEqual(["idle", "dimmed", "used"]);
+		await expect(zones.map((zone) => zone.getAttribute("aria-disabled"))).toEqual([null, "true", null]);
+		await expectNoOverlap(canvasElement);
+	},
+};
+
+const defenders = ["shield_bearer", "stone_golem", "knight", "dragon_whelp", "slime"];
+
+/** Review focus: a row full of sideways defense cards, at 1, 3 and 5 slots, must never overlap. */
+export const FieldSlots: Story = {
+	render: (args, context) => (
+		<Stack p="8" gap="8" align="center">
+			{[1, 3, 5].map((slots) => (
+				<Stack key={slots} gap="2" align="center">
+					<Text fontSize="sm" color="panel.muted">
+						{slots} ô
+					</Text>
+					<FieldRow
+						{...args}
+						slots={slots}
+						units={defenders.slice(0, slots).map((id) => unit(id, "defense"))}
+						cursorIdx={slots - 1}
+						skin={skinOf(context)}
+					/>
+				</Stack>
+			))}
+		</Stack>
+	),
+	play: async ({ canvasElement }) => {
+		const rows = [...canvasElement.querySelectorAll<HTMLElement>('[role="list"]')];
+		await expect(rows.map((row) => row.querySelectorAll("[data-zone]").length)).toEqual([1, 3, 5]);
+		for (const row of rows) await expectNoOverlap(row);
+	},
+};
+
+export const Targeting: Story = {
+	args: {
+		owner: "opponent",
+		units: [unit("shield_bearer", "defense"), unit("archer", "attack"), unit("bat_swarm", "attack")],
+		targetIdxs: [0, 1],
+		cursorIdx: 1,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("list", { name: "Field đối thủ" })).toBeInTheDocument();
+		await expect(canvasElement.querySelectorAll("[data-target]")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 2, Archer.*mục tiêu hợp lệ/)).toBeInTheDocument();
+	},
+};
+
+/** Opponent row as the table lays it out: Mộ · slots · Deck. */
+export const WithPiles: Story = {
+	args: { owner: "opponent", units: [unit("slime", "attack"), unit("stone_golem", "defense")] },
+	render: (args, context) => (
+		<Flex p="8" gap="5" justify="center" align="center">
+			<PileZone kind="discard" count={3} top={card("goblin_scout")} image={CATALOG.goblin_scout.image} skin={skinOf(context)} />
+			<FieldRow {...args} skin={skinOf(context)} />
+			<PileZone kind="deck" count={22} />
+		</Flex>
+	),
+};

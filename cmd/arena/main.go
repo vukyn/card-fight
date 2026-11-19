@@ -17,6 +17,7 @@ import (
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
+	"github.com/vukyn/card-fight/internal/web"
 )
 
 // loopbackURL checks that addr listens on loopback only and returns the URL the
@@ -57,6 +58,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	images, err := cards.LoadImages(filepath.Join(*data, "cards"))
+	if err != nil {
+		log.Fatal(err)
+	}
 	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool)
 	if err != nil {
 		log.Fatal(err)
@@ -65,7 +70,12 @@ func main() {
 		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
 		AgentDir: *agentDir, ServerURL: url,
 	})
-	srv := server.New(server.Config{RunsDir: *runs}, pool, decks, launcher)
+	srv := server.New(server.Config{
+		RunsDir:   *runs,
+		ImagesDir: filepath.Join(*data, "cards", "images"),
+		Images:    images,
+		UI:        web.FS(),
+	}, pool, decks, launcher)
 	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
 	hs := &http.Server{Addr: *addr, Handler: srv.Handler()}
 
