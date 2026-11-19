@@ -28,7 +28,7 @@ func (f FileLessons) Write(matchID, text string) error {
 	if matchID == "" || matchID == "." || matchID == ".." || filepath.Base(matchID) != matchID || strings.ContainsAny(matchID, `/\`) {
 		return fmt.Errorf("invalid match id %q", matchID)
 	}
-	if err := os.MkdirAll(f.Dir, 0o755); err != nil {
+	if err := os.MkdirAll(f.Dir, 0o750); err != nil {
 		return err
 	}
 	path := filepath.Join(f.Dir, "lessons.md")
@@ -36,11 +36,11 @@ func (f FileLessons) Write(matchID, text string) error {
 	switch {
 	case err == nil:
 		hist := filepath.Join(f.Dir, "lessons.history")
-		if err := os.MkdirAll(hist, 0o755); err != nil {
+		if err := os.MkdirAll(hist, 0o750); err != nil {
 			return err
 		}
 		// O_EXCL: only the first Write of a match backs up (the pre-match text).
-		bf, err := os.OpenFile(filepath.Join(hist, matchID+".md"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		bf, err := os.OpenFile(filepath.Join(hist, matchID+".md"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 		switch {
 		case err == nil:
 			_, werr := bf.Write(old)
@@ -57,7 +57,7 @@ func (f FileLessons) Write(matchID, text string) error {
 		return err
 	}
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, []byte(text), 0o644); err != nil {
+	if err := os.WriteFile(tmp, []byte(text), 0o600); err != nil {
 		return err
 	}
 	if err := os.Rename(tmp, path); err != nil {

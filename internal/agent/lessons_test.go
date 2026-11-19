@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 func TestLessonsWriteBacksUp(t *testing.T) {

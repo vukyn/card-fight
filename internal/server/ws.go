@@ -9,8 +9,8 @@ import (
 
 	"github.com/coder/websocket"
 
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 type wsConn struct {

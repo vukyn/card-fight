@@ -7,15 +7,16 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/coder/websocket"
 
-	"card-fight/internal/cards"
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 type fakeLauncher struct {
@@ -400,6 +401,19 @@ func TestCreateMatchRejectsNonJSON(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusUnsupportedMediaType {
 		t.Fatalf("code = %d", resp.StatusCode)
+	}
+	if n, _ := l.counts(); n != 0 {
+		t.Fatalf("starts = %d", n)
+	}
+}
+
+func TestCreateMatchRejectsOversizedBody(t *testing.T) {
+	_, ts, l := newTestServer(t)
+	// Valid JSON with known decks: without the body cap this would start a match.
+	body := `{"human_deck":"balanced","agent_deck":"aggro","pad":"` + strings.Repeat("x", maxCreateBody) + `"}`
+	code, id, _ := postMatch(t, ts, body)
+	if code != http.StatusRequestEntityTooLarge || id != "" {
+		t.Fatalf("code = %d id = %q", code, id)
 	}
 	if n, _ := l.counts(); n != 0 {
 		t.Fatalf("starts = %d", n)
