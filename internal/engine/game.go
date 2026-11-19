@@ -14,12 +14,12 @@ type Game struct {
 	discard [2][]Card
 	hp      [2]int
 
-	turn         int
-	current      PlayerID
-	battleLocked bool
-	summoned     bool // current player already summoned this turn
-	over         bool
-	winner       PlayerID
+	turn     int
+	current  PlayerID
+	phase    Phase // empty only while the turn passes or before the game starts
+	summoned bool  // current player already summoned this turn
+	over     bool
+	winner   PlayerID
 
 	rng *rand.Rand
 	log []Event
@@ -58,9 +58,7 @@ func New(r Ruleset, decks [2][]Card, seed int64) (*Game, error) {
 		}
 	}
 	g.emit(Event{Player: g.current, Type: EvTurnStart})
-	if r.FirstPlayerDrawsTurn1 {
-		g.draw(g.current)
-	}
+	g.enterPhase(PhaseDraw)
 	return g, nil
 }
 

@@ -23,6 +23,7 @@ main { padding:12px; overflow:auto; display:flex; flex-direction:column; gap:12p
 .hand { display:flex; gap:8px; flex-wrap:wrap; min-height:60px; }
 .hand .card { min-width:96px; }
 .actions { display:flex; gap:6px; flex-wrap:wrap; }
+.actions .hint { flex-basis:100%; font-size:13px; opacity:.8; }
 aside { border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
 #agent-panel { flex:1; display:flex; flex-direction:column; min-height:0; padding:10px; gap:6px; }
 #agent-status { color:var(--mute); }
@@ -43,3 +44,8 @@ aside { border-left:1px solid var(--line); display:flex; flex-direction:column; 
 .log-line { margin:2px 0; }
 .log-line .why { color:var(--mute); }
 @media (max-width: 800px) { #game { grid-template-columns:1fr; height:auto; } aside { border-left:0; } }
+#phase-bar { display:flex; gap:6px; }
+#phase-bar .phase { padding:3px 10px; border:1px solid var(--line); border-radius:12px; color:var(--mute); font-size:12px; }
+#phase-bar .phase.on { color:var(--fg); border-color:var(--acc); background:var(--panel); font-weight:600; }
+#phase-bar.over { opacity:.3; }
+.log-line.phase-line { color:var(--mute); font-size:11px; text-align:center; }

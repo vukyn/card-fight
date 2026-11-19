@@ -13,14 +13,14 @@ type SideView struct {
 
 // PlayerView is everything a player is allowed to know about the game.
 type PlayerView struct {
-	You          PlayerID  `json:"you"`
-	Turn         int       `json:"turn"`
-	Current      PlayerID  `json:"current"`
-	BattleLocked bool      `json:"battle_locked"`
-	Me           SideView  `json:"me"`
-	Opponent     SideView  `json:"opponent"`
-	Over         bool      `json:"over"`
-	Winner       *PlayerID `json:"winner,omitempty"`
+	You      PlayerID  `json:"you"`
+	Turn     int       `json:"turn"`
+	Current  PlayerID  `json:"current"`
+	Phase    Phase     `json:"phase"`
+	Me       SideView  `json:"me"`
+	Opponent SideView  `json:"opponent"`
+	Over     bool      `json:"over"`
+	Winner   *PlayerID `json:"winner,omitempty"`
 }
 
 func (g *Game) side(p PlayerID, withHand bool) SideView {
@@ -40,13 +40,13 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 // View returns a deep copy of the game as seen by p; the opponent's hand is hidden.
 func (g *Game) View(p PlayerID) PlayerView {
 	v := PlayerView{
-		You:          p,
-		Turn:         g.turn,
-		Current:      g.current,
-		BattleLocked: g.battleLocked,
-		Me:           g.side(p, true),
-		Opponent:     g.side(other(p), false),
-		Over:         g.over,
+		You:      p,
+		Turn:     g.turn,
+		Current:  g.current,
+		Phase:    g.phase,
+		Me:       g.side(p, true),
+		Opponent: g.side(other(p), false),
+		Over:     g.over,
 	}
 	if g.over {
 		w := g.winner

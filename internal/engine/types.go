@@ -25,10 +25,11 @@ type Ruleset struct {
 	DeckSize              int  `json:"deck_size"`
 	FirstPlayerDrawsTurn1 bool `json:"first_player_draws_turn1"`
 	SummonedCanAttack     bool `json:"summoned_can_attack"`
+	MaxHand               int  `json:"max_hand"`
 }
 
 func DefaultRuleset() Ruleset {
-	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30}
+	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30, MaxHand: 5}
 }
 
 type Unit struct {
@@ -51,8 +52,12 @@ const (
 	EvAttack       EventType = "attack"
 	EvDamage       EventType = "damage"
 	EvDestroy      EventType = "destroy"
+	EvPhaseStart   EventType = "phase_start"
+	EvPhaseEnd     EventType = "phase_end"
+	EvToBattle     EventType = "to_battle"
 	EvEndBattle    EventType = "end_battle"
 	EvEndTurn      EventType = "end_turn"
+	EvDiscard      EventType = "discard"
 	EvGameOver     EventType = "game_over"
 )
 

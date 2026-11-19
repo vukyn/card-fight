@@ -57,12 +57,13 @@ func mustPlay(t *testing.T, m *Match, p engine.PlayerID, id string) []Entry {
 	return es
 }
 
-// driveToLethal plays real actions: first player summons, both end turn, first player attacks direct (HP 1).
+// driveToLethal plays real actions: first player summons, both end turn, first player enters battle and attacks direct (HP 1).
 func driveToLethal(t *testing.T, m *Match, first engine.PlayerID) {
 	t.Helper()
 	mustPlay(t, m, first, "summon:0:attack")
 	mustPlay(t, m, first, "end_turn")
 	mustPlay(t, m, 1-first, "end_turn")
+	mustPlay(t, m, first, "to_battle")
 	mustPlay(t, m, first, "attack:0:direct")
 }
 
@@ -174,6 +175,7 @@ func TestWaitForTurnGameOver(t *testing.T) {
 		done <- ti
 	}()
 	time.Sleep(50 * time.Millisecond)
+	mustPlay(t, m, first, "to_battle")
 	mustPlay(t, m, first, "attack:0:direct")
 	select {
 	case ti := <-done:

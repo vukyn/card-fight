@@ -26,7 +26,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 |---|---|---|
 | `EFX-001` | open | Choose the effect scripting language |
 | `EFX-002` | open | Implement card effects and Spell/Trap cards |
-| `RUL-001` | open | Enforce the 5-card hand limit |
+| `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
 | `WEB-001` | open | React UI |
@@ -52,6 +52,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 
 v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidden views, YAML cards/decks, match coordinator with `log.jsonl`, HTTP/WebSocket server with a plain HTML UI, MCP tools for the agent, a launcher that spawns one `claude` CLI session per match and streams it to the panel, and a post-game review that rewrites `agent/lessons.md`. Verified by `go test ./... -race` and one real match against Claude (E2E 1 in `docs/notes/claude-cli-spike.md`). The capabilities themselves predate the code scheme and carry no codes.
 
+- [x] `RUL-001` **The 5-card hand limit is now enforced: in the End phase a hand above `Ruleset.MaxHand` (5) must `discard:<hand>` down to 5 before the turn passes.**
+      Raised 2026-11-19 out of spec section 10; closed 2026-11-19 with the turn-phase state machine (`draw → main1 → battle → main2 → end`) in `internal/engine/phase.go`; spec `docs/superpowers/specs/2026-11-19-turn-phases-design.md`. The same change added the stance rule: a unit that attacked this turn cannot change stance (like one just summoned or already changed); a unit that was attacked and survived still can, in Main 2.
+
 - [x] `WEB-002` **`match.Play` stamped the acting seat's `reason` on every event of one apply; it now stamps only the first (the action's own event).**
       Raised 2026-11-19 from E2E 1 as a WebSocket-only defect, with the claim that `log.jsonl` was correct. ⚠️ That claim was wrong: the stamping happened in `match.Play` itself, so `log.jsonl`, the WS `entries` and `get_history` all showed the agent's `end_turn` reason on the human's following `turn_start`/`draw`. Fixed 2026-11-19 in `internal/match/match.go`; `TestPlayReasonOnlyOnActionEntry` checks the returned entries, `History` and `log.jsonl` (exactly 1 `reason` field after one `end_turn` that produced 3 events).
 
@@ -62,6 +65,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-001` **The effect script language is not chosen.**
       Raised 2026-11-19 out of spec section 10 (open questions).
+      Attach point for phase effects: `enterPhase` in `internal/engine/phase.go` (the single phase-transition point; it emits `phase_start` / `phase_end` and passes the turn on End → Draw).
+      ⚠️ A game over mid-phase (e.g. deck-out in Draw) emits `game_over` with no closing `phase_end`, so effect code must not assume every `phase_start` has a matching `phase_end`.
 
       **Options.** Declarative YAML, Lua via `gopher-lua`, or Starlark. Current lean: YAML first, with Lua kept as the escape hatch when YAML cannot express an effect. Unmeasured: no effect has been written in any option yet, so there is no expressiveness or cost number.
 
@@ -69,9 +74,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-002` **Cards have no effects, and Spell/Trap card types do not exist.**
       Raised 2026-11-19 out of spec section 10. Blocked on `EFX-001`.
-
-- [ ] `RUL-001` **The hand limit of 5 is not enforced by the v2 engine.**
-      Raised 2026-11-19 out of spec section 10. In v1 the limit was documented but a draw was still allowed past it (`docs/HowToPlay.md`, "Max hand size: 5 (draw still allowed)"); the v2 behaviour must be decided and tested.
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.

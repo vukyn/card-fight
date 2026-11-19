@@ -143,7 +143,14 @@ func finish(t *testing.T, m *match.Match) {
 		if v.Over {
 			return
 		}
-		if _, err := m.Play(v.Current, "end_turn", ""); err != nil {
+		id := "end_turn"
+		_, legal := m.View(v.Current)
+		for _, a := range legal {
+			if a.ID == "discard:0" {
+				id = a.ID
+			}
+		}
+		if _, err := m.Play(v.Current, id, ""); err != nil {
 			t.Fatal(err)
 		}
 	}

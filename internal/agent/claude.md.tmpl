@@ -9,14 +9,11 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - 2 người chơi. HP khởi đầu **30**.
 - Deck: 30 lá, xáo ngẫu nhiên. Bài có `name`, `atk`, `def` (0–99).
 - Đầu ván: mỗi người rút **3** lá. Tung đồng xu chọn người đi trước. Lượt đếm từ 1.
-- **Đầu lượt**: rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
-  **Người đi trước không rút ở lượt 1.**
-- **Main** (thứ tự tự do, trước hoặc sau battle):
-  - Summon: tối đa 1 lần/lượt; field tối đa **3** lá; chọn stance Attack hoặc Defense.
-    Lá vừa summon không đổi stance trong lượt đó.
-  - Đổi stance: mỗi lá 1 lần/lượt; không áp dụng cho lá vừa summon.
-- **Battle**:
-  - Không battle ở lượt 1 của cả ván.
+- Một lượt có 5 phase theo thứ tự: `draw → main1 → battle → main2 → end`. Phase hiện tại nằm ở `view.phase`.
+- **Draw** (engine tự chạy): rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
+  **Người đi trước không rút ở lượt 1.** Tự sang Main 1.
+- **Main 1**: `summon:*`, `stance:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
+- **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
     **Lá vừa summon lượt này không được tấn công** (phải chờ tới lượt sau của bạn).
   - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu. Field đối thủ trống → đánh thẳng, trừ HP đối thủ bằng ATK.
@@ -25,10 +22,15 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     - `diff > 0` → đối thủ mất `diff` HP; defender bị phá (kể cả khi defender đang Defense).
     - `diff < 0` → người tấn công mất `−diff` HP; nếu defender đang Attack thì attacker bị phá, đang Defense thì attacker sống.
     - `diff = 0` (trường hợp còn lại) → không gì xảy ra.
-  - `end_battle`: khóa battle cho phần còn lại của lượt (vẫn summon/đổi stance được).
-- **Kết thúc lượt**: `end_turn` hợp lệ bất cứ lúc nào (tự đóng battle). Chuyển lượt cho đối thủ.
+- **Main 2**: `summon:*`, `stance:*`, `end_turn`. Summon và đổi stance ở Main 2 dùng chung giới hạn với Main 1.
+- **End**: engine tự chạy. Nếu tay > **5** lá, bạn phải `discard:<hand>` (không có `end_turn`), lặp tới khi tay còn 5;
+  lá bỏ vào mộ. Xong thì lượt tự chuyển cho đối thủ.
+- Giới hạn trong lượt (tính chung Main 1 + Main 2):
+  - Summon: tối đa 1 lần/lượt; field tối đa **3** lá; chọn stance Attack hoặc Defense.
+  - Đổi stance: mỗi lá 1 lần/lượt. Lá vừa summon lượt này, lá đã đổi stance, và lá **đã tấn công** lượt này thì không đổi được.
+    Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 - **Thắng**: HP đối thủ ≤ 0, hoặc đối thủ deck-out.
-- Bài bị phá → mộ (discard) của chủ. Không giới hạn số bài trên tay.
+- Bài bị phá → mộ (discard) của chủ. Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Định dạng Action ID
 Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt đầu từ 0.
@@ -36,10 +38,12 @@ Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt 
 - `stance:<field>` — đổi stance lá thứ `<field>` trên field của bạn.
 - `attack:<a>:<t>` — lá `<a>` trên field của bạn tấn công lá `<t>` trên field đối thủ.
 - `attack:<a>:direct` — lá `<a>` đánh thẳng vào HP đối thủ (chỉ khi field đối thủ trống).
-- `end_battle` — kết thúc pha battle.
-- `end_turn` — kết thúc lượt.
+- `to_battle` — từ Main 1 sang Battle (không có ở lượt 1 của ván).
+- `end_battle` — kết thúc Battle, sang Main 2 (vẫn summon/đổi stance được).
+- `end_turn` — kết thúc lượt (từ Main 1 / Battle / Main 2), sang End.
+- `discard:<hand>` — chỉ ở End khi tay > 5: bỏ lá thứ `<hand>` trên tay vào mộ.
 
-**Quan trọng:** `end_turn` / `end_battle` / `summon:…` / `stance:…` / `attack:…` là **action_id**, KHÔNG phải tool.
+**Quan trọng:** `end_turn` / `end_battle` / `to_battle` / `discard:…` / `summon:…` / `stance:…` / `attack:…` là **action_id**, KHÔNG phải tool.
 Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(action_id="end_turn", reason="…")`
 (tương tự cho mọi action khác).
 
@@ -59,8 +63,8 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
 3. Nếu `status` = `your_turn` → đọc `view` và `new_events`, chọn action từ `legal`.
    **Trước mỗi lần gọi `play`, viết 1–3 câu ngắn bằng tiếng Việt** (văn bản thường, không phải trong tool)
    nêu nhận định và lý do — người chơi xem được dòng này. Rồi gọi `play` với `action_id` và `reason`
-   (1 câu; luôn luôn truyền `reason`). Tiếp tục chơi các action khác trong lượt tới khi gọi `end_turn`,
-   rồi quay lại bước 1.
+   (1 câu; luôn luôn truyền `reason`). Tiếp tục chơi các action khác trong lượt tới khi gọi `end_turn`
+   **và** bỏ bài xong nếu được yêu cầu (`discard:…`), rồi quay lại bước 1.
 4. Nếu `status` = `game_over` (hoặc `play` trả `over: true`) → nói ngắn gọn kết quả và dừng.
 - Cần nhớ lại chuyện đã xảy ra (đối thủ đã summon gì, mất lá nào) → gọi `get_history`.
 - Nếu `play` báo lỗi, đọc danh sách `Legal` trong lỗi và chọn lại.

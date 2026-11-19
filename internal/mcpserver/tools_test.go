@@ -24,8 +24,8 @@ func (f *fakeLessons) Write(id, t string) error {
 	return nil
 }
 
-func namedDeck(format, idp string) []engine.Card {
-	d := make([]engine.Card, 5)
+func namedDeck(n int, format, idp string) []engine.Card {
+	d := make([]engine.Card, n)
 	for i := range d {
 		d[i] = engine.Card{ID: fmt.Sprintf("%s%d", idp, i), Name: fmt.Sprintf(format, i), ATK: 5, DEF: 1}
 	}
@@ -35,10 +35,15 @@ func namedDeck(format, idp string) []engine.Card {
 // setup: human seat 0 (secret-named deck), agent seat 1. Picks a seed so the desired seat moves first.
 func setup(t *testing.T, agentFirst bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
-	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
+	return setupRules(t, engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}, agentFirst)
+}
+
+// setupRules is setup with a caller-chosen ruleset; decks hold rs.DeckSize cards.
+func setupRules(t *testing.T, rs engine.Ruleset, agentFirst bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
+	t.Helper()
 	var g *engine.Game
 	for seed := int64(1); seed < 100 && g == nil; seed++ {
-		gg, err := engine.New(rs, [2][]engine.Card{namedDeck("<SECRET-%03d>", "s"), namedDeck("<AGENT-%03d>", "a")}, seed)
+		gg, err := engine.New(rs, [2][]engine.Card{namedDeck(rs.DeckSize, "<SECRET-%03d>", "s"), namedDeck(rs.DeckSize, "<AGENT-%03d>", "a")}, seed)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -92,11 +97,12 @@ func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
 	}
 }
 
-// toGameOver: agent (first) summons, both end turn, agent attacks direct for lethal.
+// toGameOver: agent (first) summons, both end turn, agent enters battle and attacks direct for lethal.
 func toGameOver(t *testing.T, m *match.Match) {
 	mustPlay(t, m, 1, "summon:0:attack")
 	mustPlay(t, m, 1, "end_turn")
 	mustPlay(t, m, 0, "end_turn")
+	mustPlay(t, m, 1, "to_battle")
 	mustPlay(t, m, 1, "attack:0:direct")
 }
 
@@ -269,5 +275,47 @@ func TestHandlerHTTP(t *testing.T) {
 	txt, isErr := call(t, cs, "get_state", nil)
 	if isErr || !strings.Contains(txt, `"legal"`) {
 		t.Fatalf("%v %s", isErr, txt)
+	}
+}
+
+func TestWaitReturnsYourTurnDuringDiscard(t *testing.T) {
+	rs := engine.Ruleset{StartHP: 1, StartHand: 3, MaxField: 3, DeckSize: 10, MaxHand: 5}
+	m, cs, _ := setupRules(t, rs, false)
+	// human first: the agent draws on turns 2, 4 and 6 and reaches 6 cards before the human does.
+	for range 3 {
+		mustPlay(t, m, 0, "end_turn")
+		mustPlay(t, m, 1, "end_turn")
+	}
+	txt, isErr := call(t, cs, "wait_for_my_turn", nil)
+	if isErr {
+		t.Fatal(txt)
+	}
+	var out struct {
+		Status string          `json:"status"`
+		Legal  []engine.Action `json:"legal"`
+	}
+	if err := json.Unmarshal([]byte(txt), &out); err != nil {
+		t.Fatal(err)
+	}
+	if out.Status != "your_turn" || len(out.Legal) == 0 {
+		t.Fatalf("%s", txt)
+	}
+	for _, a := range out.Legal {
+		if !strings.HasPrefix(a.ID, "discard:") {
+			t.Fatalf("non-discard legal action %s", a.ID)
+		}
+	}
+	txt, isErr = call(t, cs, "play", map[string]any{"action_id": "discard:0", "reason": "hand limit"})
+	if isErr {
+		t.Fatal(txt)
+	}
+	var played struct {
+		NewEvents []match.Entry `json:"new_events"`
+	}
+	if err := json.Unmarshal([]byte(txt), &played); err != nil {
+		t.Fatal(err)
+	}
+	if len(played.NewEvents) == 0 || played.NewEvents[0].Reason != "hand limit" || played.NewEvents[0].Type != engine.EvDiscard {
+		t.Fatalf("%s", txt)
 	}
 }
