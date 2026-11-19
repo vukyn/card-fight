@@ -22,7 +22,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 
 ```
 cmd/arena/            flags, loopback check, wiring, graceful shutdown
-internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset
+internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset; phase state machine in phase.go (`enterPhase` is the single phase-transition point)
 internal/cards/       loads and validates YAML cards and decks
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, serves web/, Host allowlist

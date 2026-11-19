@@ -14,18 +14,25 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 
 ### Một lượt
 
-1. **Đầu lượt**: reset cờ theo lượt, rút 1 lá. Deck rỗng khi phải rút thì thua ngay. **Người đi trước không rút ở lượt 1.**
-2. **Main** (thứ tự tự do, trước hoặc sau battle):
-   - **Summon**: tối đa 1 lần/lượt, field tối đa **3** lá, chọn stance Attack hoặc Defense.
-   - **Đổi stance**: mỗi lá 1 lần/lượt.
-   - Lá **vừa summon** không được đổi stance trong lượt đó.
-3. **Battle**:
-   - **Không có battle ở lượt 1** của cả ván.
-   - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.
-   - Lá **vừa summon** không được tấn công trong lượt đó; phải chờ lượt sau của chủ.
-   - Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field trống thì đánh thẳng, trừ HP bằng ATK.
-   - `end_battle` khóa battle cho phần còn lại của lượt.
-4. **Kết thúc lượt**: `end_turn` dùng được bất cứ lúc nào (tự đóng battle).
+Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi tới lượt đối thủ.
+
+| Phase | Diễn biến | Bạn làm được |
+|---|---|---|
+| **Draw** | Engine tự chạy: rút 1 lá. Deck rỗng khi phải rút thì thua ngay. **Người đi trước không rút ở lượt 1.** | không có |
+| **Main 1** | Chơi bài trước battle | Summon, đổi stance, "Vào battle" (`to_battle`), kết thúc lượt. **Lượt 1 của cả ván không có "Vào battle".** |
+| **Battle** | Tấn công | Attack, "End battle" (sang Main 2), kết thúc lượt |
+| **Main 2** | Chơi bài sau battle | Summon, đổi stance, kết thúc lượt |
+| **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối thủ |
+
+Giới hạn (tính chung Main 1 + Main 2):
+- **Summon**: tối đa 1 lần/lượt, field tối đa **3** lá, chọn stance Attack hoặc Defense.
+- **Đổi stance**: mỗi lá 1 lần/lượt. Lá **vừa summon**, lá **đã đổi stance** và lá **đã tấn công** trong lượt thì không đổi được. Lá bị tấn công mà sống sót vẫn đổi được ở Main 2.
+
+Battle:
+- Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.
+- Lá **vừa summon** không được tấn công trong lượt đó; phải chờ lượt sau của chủ.
+- Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field trống thì đánh thẳng, trừ HP bằng ATK.
+- `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle
 
@@ -39,12 +46,12 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 | `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
 | `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
-Bài bị phá vào mộ của chủ. Giới hạn tay 5 chưa được thực thi (xem `TODO.md`, `RUL-001`).
+Bài bị phá vào mộ của chủ. Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Chơi trong giao diện
 
 1. `go run ./cmd/arena`, mở http://127.0.0.1:8080.
 2. Chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
-3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Nút hành động (Summon, đổi stance, Attack, End battle, End turn) chỉ bật khi hành động đó nằm trong danh sách hợp lệ do engine gửi; giao diện không tự tính luật.
+3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Nút hành động (Summon, đổi stance, Vào battle, Attack, End battle, End turn, bỏ bài khi tay > 5) chỉ bật khi hành động đó nằm trong danh sách hợp lệ do engine gửi; giao diện không tự tính luật.
 4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi; bên dưới là log ván. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái và stream.
 5. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.
