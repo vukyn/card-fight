@@ -10,11 +10,11 @@ func setup(t *testing.T) *Game {
 	return g
 }
 
-// forceState resets table state: current player, turn, empty hands/fields/discard, full HP, no flags.
+// forceState resets table state: current player, turn, empty hands/fields/discard, full HP, no flags, main1.
 func (g *Game) forceState(cur PlayerID, turn int) {
 	g.current = cur
 	g.turn = turn
-	g.battleLocked = false
+	g.phase = PhaseMain1
 	g.summoned = false
 	g.over = false
 	for p := 0; p < 2; p++ {
@@ -24,6 +24,9 @@ func (g *Game) forceState(cur PlayerID, turn int) {
 		g.hp[p] = g.rules.StartHP
 	}
 }
+
+// forcePhase sets the current phase without emitting events or running automatic steps.
+func (g *Game) forcePhase(ph Phase) { g.phase = ph }
 
 func hasPrefixID(g *Game, p PlayerID, prefix string) bool {
 	for _, a := range g.LegalActions(p) {

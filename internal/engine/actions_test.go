@@ -19,12 +19,9 @@ func TestTurn1NoAttackActions(t *testing.T) {
 	g.forceState(0, 1)
 	g.hands[0] = []Card{{ID: "a", ATK: 5, DEF: 5}}
 	mustApply(t, g, 0, "summon:0:attack")
-	if hasPrefixID(g, 0, "attack:") {
-		t.Fatal("attack offered on turn 1")
-	}
 	g.fields[0][0].SummonedTurn = 0
-	if hasPrefixID(g, 0, "attack:") {
-		t.Fatal("attack offered on turn 1")
+	if hasPrefixID(g, 0, "to_battle") || hasPrefixID(g, 0, "attack:") {
+		t.Fatal("battle offered on turn 1")
 	}
 }
 
@@ -50,6 +47,7 @@ func TestSummonedCannotAttackSameTurn(t *testing.T) {
 	g := setup(t)
 	g.hands[0] = []Card{{ID: "a", ATK: 5}}
 	mustApply(t, g, 0, "summon:0:attack")
+	mustApply(t, g, 0, "to_battle")
 	if hasPrefixID(g, 0, "attack:0:") {
 		t.Fatal("new unit can attack")
 	}
@@ -65,6 +63,7 @@ func TestSummonedCanAttackTwoTurnsLater(t *testing.T) {
 	mustApply(t, g, 0, "summon:0:attack")
 	mustApply(t, g, 0, "end_turn")
 	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "to_battle")
 	if !hasPrefixID(g, 0, "attack:0:") {
 		t.Fatal("unit should attack at turn t+2")
 	}
@@ -180,7 +179,7 @@ func TestLegalActionsOrder(t *testing.T) {
 	for _, a := range g.LegalActions(0) {
 		ids = append(ids, a.ID)
 	}
-	want := []string{"summon:0:attack", "summon:0:defense", "stance:0", "attack:0:direct", "end_battle", "end_turn"}
+	want := []string{"summon:0:attack", "summon:0:defense", "stance:0", "to_battle", "end_turn"}
 	if len(ids) != len(want) {
 		t.Fatalf("%v", ids)
 	}
@@ -191,14 +190,5 @@ func TestLegalActionsOrder(t *testing.T) {
 	}
 	if g.LegalActions(1) != nil {
 		t.Fatal("non-current player has actions")
-	}
-}
-
-func TestEndBattleLocksAttacks(t *testing.T) {
-	g := setup(t)
-	g.fields[0] = []Unit{unit(5, 5, StanceAttack, 1)}
-	mustApply(t, g, 0, "end_battle")
-	if hasPrefixID(g, 0, "attack:") || hasPrefixID(g, 0, "end_battle") {
-		t.Fatal("battle not locked")
 	}
 }

@@ -92,11 +92,12 @@ func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
 	}
 }
 
-// toGameOver: agent (first) summons, both end turn, agent attacks direct for lethal.
+// toGameOver: agent (first) summons, both end turn, agent enters battle and attacks direct for lethal.
 func toGameOver(t *testing.T, m *match.Match) {
 	mustPlay(t, m, 1, "summon:0:attack")
 	mustPlay(t, m, 1, "end_turn")
 	mustPlay(t, m, 0, "end_turn")
+	mustPlay(t, m, 1, "to_battle")
 	mustPlay(t, m, 1, "attack:0:direct")
 }
 

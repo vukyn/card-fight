@@ -6,6 +6,7 @@ import "testing"
 func duel(t *testing.T, atk int, defAtk, defDef int, st Stance) *Game {
 	t.Helper()
 	g := setup(t)
+	g.forcePhase(PhaseBattle)
 	g.fields[0] = []Unit{unit(atk, 0, StanceAttack, 1)}
 	g.fields[1] = []Unit{unit(defAtk, defDef, st, 1)}
 	return g
@@ -20,6 +21,7 @@ func TestDirectAttackOnlyWhenFieldEmpty(t *testing.T) {
 
 func TestDirectAttackDamage(t *testing.T) {
 	g := setup(t)
+	g.forcePhase(PhaseBattle)
 	g.fields[0] = []Unit{unit(7, 0, StanceAttack, 1)}
 	mustApply(t, g, 0, "attack:0:direct")
 	if g.hp[1] != 23 || !g.fields[0][0].Attacked {
@@ -80,6 +82,7 @@ func TestAttackVsDefenseEqual(t *testing.T) {
 
 func TestFieldCompactsAfterDestroy(t *testing.T) {
 	g := setup(t)
+	g.forcePhase(PhaseBattle)
 	g.fields[0] = []Unit{unit(9, 0, StanceAttack, 1)}
 	g.fields[1] = []Unit{unit(1, 0, StanceAttack, 1), unit(2, 0, StanceAttack, 1), unit(3, 0, StanceAttack, 1)}
 	mustApply(t, g, 0, "attack:0:0")
@@ -90,6 +93,7 @@ func TestFieldCompactsAfterDestroy(t *testing.T) {
 
 func TestHPZeroEndsGame(t *testing.T) {
 	g := setup(t)
+	g.forcePhase(PhaseBattle)
 	g.hp[1] = 5
 	g.fields[0] = []Unit{unit(7, 0, StanceAttack, 1)}
 	mustApply(t, g, 0, "attack:0:direct")

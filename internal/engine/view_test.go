@@ -29,7 +29,7 @@ func TestViewHidesOpponentHand(t *testing.T) {
 	if len(v.Me.Hand) != 3 || v.Me.HandCount != 3 || v.Me.DeckCount != 27 || v.Me.HP != 30 {
 		t.Fatalf("me=%+v", v.Me)
 	}
-	if v.You != 1 || v.Turn != 1 || v.Over || v.Winner != nil {
+	if v.You != 1 || v.Turn != 1 || v.Phase != PhaseMain1 || v.Over || v.Winner != nil {
 		t.Fatalf("v=%+v", v)
 	}
 }
