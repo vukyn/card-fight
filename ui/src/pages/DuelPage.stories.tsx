@@ -232,6 +232,29 @@ export const Gone: Story = {
 	},
 };
 
+/**
+ * The side panel's buttons are reachable without a mouse: Tab focuses one, and Enter presses it
+ * natively instead of driving the table cursor; the table keys still work from there.
+ */
+export const SidePanelKeyboard: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const newGame = within(canvasElement).getByRole("button", { name: "Ván mới" });
+		newGame.focus();
+		await userEvent.keyboard("{Enter}");
+		const dialog = await within(document.body).findByRole("alertdialog");
+		await expect(within(dialog).getByRole("button", { name: "Bỏ ván" })).toBeInTheDocument();
+		await expect(within(canvasElement).queryByRole("listbox", { name: /Hành động/ })).toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(within(document.body).queryByRole("alertdialog")).toBeNull());
+
+		// Focus left on a panel button must not swallow the table's own shortcuts.
+		newGame.focus();
+		await userEvent.keyboard("t");
+		await expect(plays()).toEqual(["end_turn"]);
+	},
+};
+
 /** "Ván mới" on an unfinished match asks first; Esc cancels, Enter confirms, the table keys stay off meanwhile. */
 export const NewGameConfirm: Story = {
 	play: async ({ canvasElement }) => {
