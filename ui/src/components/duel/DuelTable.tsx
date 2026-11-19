@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
@@ -107,6 +107,28 @@ function pointerTarget(target: EventTarget | null, menu?: { actions: Action[] })
 		return idx >= 0 ? { row: "buttons", idx } : undefined;
 	}
 	return undefined;
+}
+
+/** Keys the duel keyboard acts on; pressing one hands the detail panel back to the cursor. */
+const TABLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Escape", " ", "b", "e", "t", "k", "l"]);
+
+/**
+ * The card under the mouse, for the detail panel. The most recent input wins: a table key
+ * clears it (the keyboard cursor shows again), a later pointer move over a card sets it again.
+ * It only changes when the hovered stop does, not on every element crossing.
+ */
+function useHovered(): [CursorPos | undefined, (next: CursorPos | undefined) => void] {
+	const [hovered, setHovered] = useState<CursorPos>();
+	const update = (next: CursorPos | undefined) =>
+		setHovered((previous) => (previous?.row === next?.row && previous?.idx === next?.idx ? previous : next));
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (TABLE_KEYS.has(event.key.length === 1 ? event.key.toLowerCase() : event.key)) setHovered(undefined);
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, []);
+	return [hovered, update];
 }
 
 type Rects = Record<string, DOMRect | undefined>;
@@ -225,7 +247,7 @@ export function DuelTable({
 	onNewGame,
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
-	const [hovered, setHovered] = useState<CursorPos>();
+	const [hovered, setHovered] = useHovered();
 	const { me, opponent } = view;
 	const agentStatus = agent.state;
 	// Display only (turn labels); what can be done always comes from `legal` alone.
@@ -279,7 +301,7 @@ export function DuelTable({
 				const target = pointerTarget(event.target, menu);
 				if (target) onPointer?.(target);
 			}}
-			onPointerOver={(event) => {
+			onPointerMove={(event) => {
 				const target = pointerTarget(event.target);
 				setHovered(target && target.row !== "menu" ? target : undefined);
 			}}

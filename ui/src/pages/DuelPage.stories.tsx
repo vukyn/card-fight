@@ -100,8 +100,23 @@ export const Interactive: Story = {
 		await connect(snapshot(main1.view));
 		const canvas = within(canvasElement);
 
-		// Enter opens the menu of the card under the cursor; a second Enter plays its first row once.
-		await userEvent.keyboard("{ArrowRight}{Enter}");
+		// The detail panel follows the most recent input: the hovered card, until a table key
+		// hands it back to the keyboard cursor; hovering again shows the hovered card again.
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
+		await userEvent.hover(foe);
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Knight"));
+		await expect(detailPanel()).not.toHaveTextContent("Shield Bearer");
+		await userEvent.hover(canvasElement.querySelector<HTMLElement>('[data-who="opponent"]')!);
+		await userEvent.hover(foe);
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
+		await userEvent.unhover(foe);
+
+		// Enter opens the menu of the card under the cursor (Knight, from the arrow above); a
+		// second Enter plays its first row once.
+		await userEvent.keyboard("{Enter}");
 		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
 		await userEvent.keyboard("{Enter}");
 		await expect(plays()).toEqual(["summon:1:attack"]);
