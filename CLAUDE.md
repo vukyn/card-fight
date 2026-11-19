@@ -129,7 +129,7 @@ directories and `0o600` for files.
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
-  127.0.0.1:8080 — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
+  127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
   `changeOrigin` (the server checks Origin host == Host).
 - **Keyboard model**: the duel table is playable without a mouse — arrows move a cursor over the
   hand, fields and HP box, Enter plays the highlighted legal action, Esc cancels; `B` enter battle,
