@@ -13,7 +13,7 @@ import (
 	"strings"
 	"text/template"
 
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 // Config configures the agent launcher.
@@ -58,7 +58,7 @@ func readOptional(path string) (string, error) {
 // lessons) and .mcp.json pointing at ServerURL/mcp/<matchID>. It returns the directory.
 func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	dir := filepath.Join(m.RunDir, "agent")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return "", err
 	}
 	strategy, err := readOptional(filepath.Join(cfg.AgentDir, "strategy.md"))
@@ -81,7 +81,7 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	}); err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(filepath.Join(dir, instructionsFile), buf.Bytes(), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, instructionsFile), buf.Bytes(), 0o600); err != nil {
 		return "", err
 	}
 	mcpCfg := map[string]any{"mcpServers": map[string]any{
@@ -94,7 +94,7 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(filepath.Join(dir, ".mcp.json"), b, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".mcp.json"), b, 0o600); err != nil {
 		return "", err
 	}
 	return dir, nil

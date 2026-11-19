@@ -12,8 +12,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 type fakeLessons struct{ id, text string }
@@ -225,6 +225,20 @@ func TestSubmitLessonsTooLong(t *testing.T) {
 	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1500)})
 	if isErr || txt != "saved" || l.id != "m1" {
 		t.Fatalf("isErr=%v txt=%q id=%q", isErr, txt, l.id)
+	}
+}
+
+func TestSubmitLessonsTooManyBytes(t *testing.T) {
+	m, cs, l := setup(t, true)
+	toGameOver(t, m)
+	// One word, so only the byte cap can reject it.
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w", maxLessonsBytes+1)})
+	if !isErr || l.text != "" || !strings.Contains(txt, "bytes") {
+		t.Fatalf("isErr=%v txt=%q written=%d bytes", isErr, txt, len(l.text))
+	}
+	txt, isErr = call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w", maxLessonsBytes)})
+	if isErr || txt != "saved" || len(l.text) != maxLessonsBytes {
+		t.Fatalf("isErr=%v txt=%q written=%d bytes", isErr, txt, len(l.text))
 	}
 }
 

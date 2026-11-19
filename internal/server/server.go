@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"card-fight/internal/cards"
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
-	"card-fight/web"
+	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
+	"github.com/vukyn/card-fight/web"
 )
 
 // Seats: the human always sits at seat 0, the agent at seat 1.
@@ -25,6 +25,9 @@ const (
 	humanSeat = engine.PlayerID(0)
 	agentSeat = engine.PlayerID(1)
 )
+
+// maxCreateBody caps the create-match request body; a real one is well under 1 KiB.
+const maxCreateBody = 1 << 16
 
 // AgentLauncher is implemented by the agent runner.
 type AgentLauncher interface {
@@ -125,7 +128,13 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 		// its agent is stopped and the match closed (ruling R15).
 		Force bool `json:"force"`
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxCreateBody)
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "body too large"})
+			return
+		}
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
 		return
 	}

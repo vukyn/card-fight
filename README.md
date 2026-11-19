@@ -6,7 +6,7 @@ Thiết kế: `docs/superpowers/specs/2026-11-18-agent-arena-design.md`. Luật:
 
 ## Yêu cầu
 
-- Go 1.25 trở lên.
+- Go 1.27.4 trở lên.
 - CLI `claude` (Claude Code) đã cài và **đã đăng nhập bằng subscription**. Không cần và không dùng API key.
 
 ## Chạy

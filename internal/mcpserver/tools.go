@@ -12,8 +12,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 // Lessons stores the agent's cross-game notes.
@@ -25,6 +25,8 @@ type Lessons interface {
 const (
 	maxWait         = 45 * time.Second
 	maxLessonsWords = 1500
+	// maxLessonsBytes caps the raw text too: the word limit alone admits huge words.
+	maxLessonsBytes = 16 << 10
 	pathPrefix      = "/mcp/"
 )
 
@@ -180,6 +182,9 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in lessonsInput) (*mcp.CallToolResult, any, error) {
 		if v, _ := m.View(me); !v.Over {
 			return errResult("game is not over yet"), nil, nil
+		}
+		if n := len(in.Text); n > maxLessonsBytes {
+			return errResult(fmt.Sprintf("too long: %d bytes (max %d)", n, maxLessonsBytes)), nil, nil
 		}
 		if n := len(strings.Fields(in.Text)); n > maxLessonsWords {
 			return errResult(fmt.Sprintf("too long: %d words (max %d)", n, maxLessonsWords)), nil, nil

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine"
 
 	"gopkg.in/yaml.v3"
 )

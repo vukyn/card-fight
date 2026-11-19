@@ -15,3 +15,6 @@ venv/
 runs/
 agent/lessons.history/
 *.exe
+
+# code-review-graph cache
+.code-review-graph/

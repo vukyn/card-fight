@@ -39,7 +39,7 @@ func New(r Ruleset, decks [2][]Card, seed int64) (*Game, error) {
 	}
 	g := &Game{
 		rules: r,
-		rng:   rand.New(rand.NewPCG(uint64(seed), uint64(seed)^0x9e3779b97f4a7c15)),
+		rng:   rand.New(rand.NewPCG(uint64(seed), uint64(seed)^0x9e3779b97f4a7c15)), // #nosec G404 -- deterministic seeded shuffle, not a security token
 		turn:  1,
 	}
 	for p := range decks {

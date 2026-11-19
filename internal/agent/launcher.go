@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 // mcpToolTimeoutMS bounds one MCP tool call inside the CLI. wait_for_my_turn blocks at
@@ -242,7 +242,7 @@ func (l *Launcher) spawnLocked(m *match.Match, r *run, prompt, resume string, re
 	}
 	tail := &tailBuffer{max: stderrTailBytes}
 	cmd.Stderr = tail
-	streamLog, err := os.OpenFile(filepath.Join(m.RunDir, "agent-stream.jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	streamLog, err := os.OpenFile(filepath.Join(m.RunDir, "agent-stream.jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}

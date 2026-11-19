@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"card-fight/internal/engine"
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 func testDeck() []engine.Card {

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine"
 )
 
 func smallRules() engine.Ruleset {

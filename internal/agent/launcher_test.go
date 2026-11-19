@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 var fakeClaude string // path of the fakeclaude binary built in TestMain
@@ -171,7 +171,17 @@ func TestLauncherReportsStop(t *testing.T) {
 	if runs[0].DisableMDs != "1" {
 		t.Errorf("CLAUDE_CODE_DISABLE_CLAUDE_MDS = %q", runs[0].DisableMDs)
 	}
-	if want := filepath.Join(m.RunDir, "agent"); !strings.EqualFold(filepath.Clean(runs[0].Cwd), filepath.Clean(want)) {
+	// Resolve symlinks on both sides: on macOS the temp dir sits under /var, a
+	// symlink to /private/var, and the child reports the resolved path.
+	want := filepath.Join(m.RunDir, "agent")
+	if r, err := filepath.EvalSymlinks(want); err == nil {
+		want = r
+	}
+	got := runs[0].Cwd
+	if r, err := filepath.EvalSymlinks(got); err == nil {
+		got = r
+	}
+	if !strings.EqualFold(filepath.Clean(got), filepath.Clean(want)) {
 		t.Errorf("cwd = %q, want %q", runs[0].Cwd, want)
 	}
 	i := slices.Index(runs[0].Args, "--tools")

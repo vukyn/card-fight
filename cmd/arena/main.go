@@ -13,10 +13,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"card-fight/internal/agent"
-	"card-fight/internal/cards"
-	"card-fight/internal/mcpserver"
-	"card-fight/internal/server"
+	"github.com/vukyn/card-fight/internal/agent"
+	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/mcpserver"
+	"github.com/vukyn/card-fight/internal/server"
 )
 
 // loopbackURL checks that addr listens on loopback only and returns the URL the

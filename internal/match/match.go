@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine"
 )
 
 // Entry is one engine event plus the reason the acting seat gave for it.
@@ -59,10 +59,10 @@ type Match struct {
 // New wraps g, creates runDir and opens runDir/log.jsonl. Setup events already in
 // the engine log become the first entries.
 func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Match, error) {
-	if err := os.MkdirAll(runDir, 0o755); err != nil {
+	if err := os.MkdirAll(runDir, 0o750); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(filepath.Join(runDir, "log.jsonl"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
+	f, err := os.OpenFile(filepath.Join(runDir, "log.jsonl"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return nil, err
 	}
