@@ -31,6 +31,12 @@ const config = defineConfig({
 				},
 				cursor: {
 					ring: { value: "#ffd23f" },
+					// Text on a cursor-gold fill (current phase, focused menu row).
+					ink: { value: "#1f1a0a" },
+				},
+				// Overlay arrow of a replayed attack.
+				replay: {
+					arrow: { value: "#ff6b4a" },
 				},
 				stat: {
 					atk: { value: "#ff7a7a" },
@@ -64,6 +70,8 @@ const config = defineConfig({
 				panel: {
 					bg: { value: "#1b1f2a" },
 					fg: { value: "#e8eaf0" },
+					// Secondary text (key hints, captions); clears 4.5:1 on felt and panel.bg.
+					muted: { value: "#a9bdb3" },
 				},
 			},
 		},

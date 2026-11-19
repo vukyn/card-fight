@@ -7,6 +7,8 @@ const SWATCHES = [
 	{ token: "table.feltEdge", hex: "#0b1d13" },
 	{ token: "table.zoneLine", hex: "#4f7a5f" },
 	{ token: "cursor.ring", hex: "#ffd23f" },
+	{ token: "cursor.ink", hex: "#1f1a0a" },
+	{ token: "replay.arrow", hex: "#ff6b4a" },
 	{ token: "stat.atk", hex: "#ff7a7a" },
 	{ token: "stat.def", hex: "#7ab8ff" },
 	{ token: "parchment.bg", hex: "#f1e4c3" },
@@ -27,6 +29,7 @@ const SWATCHES = [
 	{ token: "cardBack.fg", hex: "#f3e6c4" },
 	{ token: "panel.bg", hex: "#1b1f2a" },
 	{ token: "panel.fg", hex: "#e8eaf0" },
+	{ token: "panel.muted", hex: "#a9bdb3" },
 ] as const;
 
 function Swatch({ token, hex }: { token: string; hex: string }) {
