@@ -26,6 +26,16 @@ function apply(shown: ReplayState["shown"], step: Step): ReplayState["shown"] {
 	return { view: step.view, legal: step.legal, log: [...shown.log, ...step.entries] };
 }
 
+const AGENT_MOVES = new Set(["summon", "change_stance", "attack", "to_battle", "end_battle", "discard"]);
+
+/** Applies every step at once; `current` becomes the last flushed step holding a real agent move. */
+function flush(state: ReplayState, steps: Step[], agentSeat: PlayerId): ReplayState {
+	const last = [...steps].reverse().find((step) =>
+		step.entries.some((entry) => entry.player === agentSeat && AGENT_MOVES.has(entry.type)),
+	);
+	return { shown: steps.reduce(apply, state.shown), queue: [], current: last ?? state.current };
+}
+
 /** Displays what the server sent, paced; it never derives intermediate state. */
 export function replayReducer(state: ReplayState, action: ReplayAction): ReplayState {
 	switch (action.type) {
@@ -33,7 +43,7 @@ export function replayReducer(state: ReplayState, action: ReplayAction): ReplayS
 			const { step, agentSeat } = action;
 			// The server sends `legal` only for the human seat: my turn, stop replaying.
 			if (step.legal.length > 0) {
-				return { shown: [...state.queue, step].reduce(apply, state.shown), queue: [] };
+				return flush(state, [...state.queue, step], agentSeat);
 			}
 			const byAgent = step.entries.some((entry) => entry.player === agentSeat);
 			if (!byAgent && state.queue.length === 0) {
@@ -46,8 +56,11 @@ export function replayReducer(state: ReplayState, action: ReplayAction): ReplayS
 			if (!next) return state;
 			return { shown: apply(state.shown, next), queue: rest, current: next };
 		}
-		case "skip":
-			return { shown: state.queue.reduce(apply, state.shown), queue: [] };
+		case "skip": {
+			if (state.queue.length === 0) return state;
+			const agentSeat = (state.queue[0].view.you === 0 ? 1 : 0) as PlayerId;
+			return flush(state, state.queue, agentSeat);
+		}
 		case "snapshot":
 			return { shown: { view: action.view, legal: action.legal, log: action.log }, queue: [] };
 	}

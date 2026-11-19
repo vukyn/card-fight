@@ -46,7 +46,7 @@ describe("replayReducer", () => {
 		s = push(s, agentStep(2));
 		s = push(s, mine(3));
 		expect(s.queue).toEqual([]);
-		expect(s.current).toBeUndefined();
+		expect(s.current?.view.turn).toBe(2);
 		expect(s.shown.view?.turn).toBe(3);
 		expect(s.shown.legal).toHaveLength(1);
 		expect(s.shown.log.map((e) => e.seq)).toEqual([1, 2, 3]);
@@ -90,6 +90,46 @@ describe("replayReducer", () => {
 		const s = push(initialReplayState, { entries: [], view: view(4), legal: [action("a")] });
 		expect(s.shown.view?.turn).toBe(4);
 		expect(s.shown.log).toEqual([]);
+	});
+});
+
+const typed = (n: number, type: string, legal: Action[] = []): Step => ({
+	entries: [{ seq: n, turn: 1, player: 1, type } as GameEvent],
+	view: view(n),
+	legal,
+});
+
+describe("replayReducer last agent move", () => {
+	it("burst: current becomes the last real agent move", () => {
+		let s = push(initialReplayState, typed(1, "attack"));
+		s = push(s, typed(2, "summon"));
+		s = push(s, typed(3, "end_turn", [action("a")]));
+		expect(s.queue).toEqual([]);
+		expect(s.shown.view?.turn).toBe(3);
+		expect(s.current?.entries[0].type).toBe("summon");
+	});
+
+	it("keeps current when only end_turn is flushed", () => {
+		let s = push(initialReplayState, typed(1, "attack"));
+		s = replayReducer(s, { type: "tick" });
+		const before = s.current;
+		s = push(s, typed(2, "end_turn", [action("a")]));
+		expect(s.current).toBe(before);
+		expect(s.current?.entries[0].type).toBe("attack");
+	});
+
+	it("skip on an empty queue returns state unchanged", () => {
+		let s = push(initialReplayState, typed(1, "attack"));
+		s = replayReducer(s, { type: "tick" });
+		expect(replayReducer(s, { type: "skip" })).toBe(s);
+	});
+
+	it("skip sets current to the last real agent move", () => {
+		let s = push(initialReplayState, typed(1, "attack"));
+		s = push(s, typed(2, "end_turn"));
+		s = replayReducer(s, { type: "skip" });
+		expect(s.queue).toEqual([]);
+		expect(s.current?.entries[0].type).toBe("attack");
 	});
 });
 
