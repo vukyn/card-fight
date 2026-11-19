@@ -1,0 +1,70 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Box } from "@chakra-ui/react";
+import { expect, within } from "storybook/test";
+import type { GameEvent } from "@/types";
+import { card, SCENARIOS } from "@/fixtures";
+import { GameLog } from "@/components/panel";
+
+const meta = {
+	title: "Panel/GameLog",
+	component: GameLog,
+	args: { events: SCENARIOS.myMain1.log, you: 0, focused: false },
+	render: (args) => (
+		<Box w="72" p="3" bg="blackAlpha.500">
+			<GameLog {...args} />
+		</Box>
+	),
+} satisfies Meta<typeof GameLog>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Short: Story = {
+	play: async ({ canvasElement }) => {
+		const log = within(canvasElement).getByRole("log");
+		await expect(log).toHaveAttribute("aria-live", "polite");
+		await expect(within(log).getByText("Bạn summon Wolf Pup")).toBeInTheDocument();
+	},
+};
+
+const detailed: GameEvent[] = [
+	{ seq: 1, turn: 3, player: 0, type: "turn_start" },
+	{ seq: 2, turn: 3, player: 0, type: "phase_start", detail: "main2" },
+	{ seq: 3, turn: 3, player: 0, type: "summon", card: card("slime"), detail: "attack" },
+	{ seq: 4, turn: 3, player: 0, type: "phase_end", detail: "main2" },
+	{ seq: 5, turn: 4, player: 1, type: "draw" },
+	{ seq: 6, turn: 4, player: 1, type: "attack", card: card("archer"), target: card("slime"), reason: "Slime yếu, đánh nó trước." },
+	{ seq: 7, turn: 4, player: 0, type: "damage", amount: 2, detail: "overflow" },
+	{ seq: 8, turn: 4, player: 0, type: "destroy", card: card("slime") },
+];
+
+export const PhasesAndReasons: Story = {
+	args: { events: detailed },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("— Main 2 —")).toBeInTheDocument();
+		await expect(canvas.getByText("Claude rút 1 lá")).toBeInTheDocument();
+		await expect(canvas.getByText(/Slime yếu, đánh nó trước/)).toBeInTheDocument();
+	},
+};
+
+const long: GameEvent[] = Array.from({ length: 60 }, (_, index) => ({
+	seq: index + 1,
+	turn: Math.floor(index / 3) + 1,
+	player: (index % 2) as 0 | 1,
+	type: "end_turn",
+}));
+
+export const LongMatch: Story = {
+	args: { events: long },
+	play: async ({ canvasElement }) => {
+		const log = within(canvasElement).getByRole("log");
+		await expect(log.scrollHeight).toBeGreaterThan(log.clientHeight);
+		// Newest line stays in view.
+		await expect(log.scrollTop + log.clientHeight).toBeGreaterThanOrEqual(log.scrollHeight - 1);
+	},
+};
+
+export const Focused: Story = { args: { focused: true } };
+
+export const Empty: Story = { args: { events: [] } };

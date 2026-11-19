@@ -1,0 +1,12 @@
+import type { Phase } from "@/types";
+
+/** The turn's phases in order, with the label shown for each (PhaseBar and the log share it). */
+export const PHASES: { id: Phase; label: string }[] = [
+	{ id: "draw", label: "Draw" },
+	{ id: "main1", label: "Main 1" },
+	{ id: "battle", label: "Battle" },
+	{ id: "main2", label: "Main 2" },
+	{ id: "end", label: "End" },
+];
+
+export const PHASE_LABEL: Record<string, string> = Object.fromEntries(PHASES.map((p) => [p.id, p.label]));

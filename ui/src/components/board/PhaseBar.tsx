@@ -1,18 +1,11 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Phase } from "@/types";
+import { PHASES } from "@/consts";
 
 export interface PhaseBarProps {
 	phase: Phase;
 	over: boolean;
 }
-
-const PHASES: { id: Phase; label: string }[] = [
-	{ id: "draw", label: "Draw" },
-	{ id: "main1", label: "Main 1" },
-	{ id: "battle", label: "Battle" },
-	{ id: "main2", label: "Main 2" },
-	{ id: "end", label: "End" },
-];
 
 /** The turn's five phases in order, the current one highlighted; faded once the match is over. */
 export function PhaseBar({ phase, over }: PhaseBarProps) {
