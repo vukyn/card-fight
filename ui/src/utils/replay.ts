@@ -1,0 +1,71 @@
+import type { Action, GameEvent, PlayerId, PlayerView, ServerMsg } from "@/types";
+
+/** One `entries` message plus the `state` right after it. */
+export interface Step {
+	entries: GameEvent[];
+	view: PlayerView;
+	legal: Action[];
+}
+
+export interface ReplayState {
+	shown: { view?: PlayerView; legal: Action[]; log: GameEvent[] };
+	queue: Step[];
+	/** The step most recently ticked into view; `entries[0]` drives the table's bubble. */
+	current?: Step;
+}
+
+export type ReplayAction =
+	| { type: "step"; step: Step; agentSeat: PlayerId }
+	| { type: "tick" }
+	| { type: "skip" }
+	| { type: "snapshot"; view: PlayerView; legal: Action[]; log: GameEvent[] };
+
+export const initialReplayState: ReplayState = { shown: { legal: [], log: [] }, queue: [] };
+
+function apply(shown: ReplayState["shown"], step: Step): ReplayState["shown"] {
+	return { view: step.view, legal: step.legal, log: [...shown.log, ...step.entries] };
+}
+
+/** Displays what the server sent, paced; it never derives intermediate state. */
+export function replayReducer(state: ReplayState, action: ReplayAction): ReplayState {
+	switch (action.type) {
+		case "step": {
+			const { step, agentSeat } = action;
+			// The server sends `legal` only for the human seat: my turn, stop replaying.
+			if (step.legal.length > 0) {
+				return { shown: [...state.queue, step].reduce(apply, state.shown), queue: [] };
+			}
+			const byAgent = step.entries.some((entry) => entry.player === agentSeat);
+			if (!byAgent && state.queue.length === 0) {
+				return { shown: apply(state.shown, step), queue: [] };
+			}
+			return { ...state, queue: [...state.queue, step] };
+		}
+		case "tick": {
+			const [next, ...rest] = state.queue;
+			if (!next) return state;
+			return { shown: apply(state.shown, next), queue: rest, current: next };
+		}
+		case "skip":
+			return { shown: state.queue.reduce(apply, state.shown), queue: [] };
+		case "snapshot":
+			return { shown: { view: action.view, legal: action.legal, log: action.log }, queue: [] };
+	}
+}
+
+/** Pairs the WS sequence into steps: entries wait for the next state; a lone state is an empty step. */
+export function pairer(): (message: ServerMsg) => Step | undefined {
+	let pending: GameEvent[] = [];
+	return (message) => {
+		if (message.type === "entries") {
+			pending = [...pending, ...message.entries];
+			return undefined;
+		}
+		if (message.type === "state") {
+			const step: Step = { entries: pending, view: message.view, legal: message.legal };
+			pending = [];
+			return step;
+		}
+		return undefined;
+	};
+}

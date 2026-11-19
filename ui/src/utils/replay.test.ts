@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import type { Action, GameEvent, PlayerView, ServerMsg } from "@/types";
+import {
+	initialReplayState,
+	pairer,
+	replayReducer,
+	type ReplayState,
+	type Step,
+} from "./replay";
+
+const view = (turn: number) => ({ you: 0, turn, over: false }) as unknown as PlayerView;
+const action = (id: string) => ({ id }) as unknown as Action;
+const event = (seq: number, player: 0 | 1) =>
+	({ seq, turn: 1, player, type: "summon" }) as GameEvent;
+const agentStep = (n: number): Step => ({ entries: [event(n, 1)], view: view(n), legal: [] });
+const mine = (n: number): Step => ({ entries: [event(n, 0)], view: view(n), legal: [action("a")] });
+
+const push = (s: ReplayState, step: Step) =>
+	replayReducer(s, { type: "step", step, agentSeat: 1 });
+
+describe("replayReducer", () => {
+	it("shows the agent's steps one per tick with only replayed log", () => {
+		let s = initialReplayState;
+		for (const n of [1, 2, 3]) s = push(s, agentStep(n));
+		expect(s.queue).toHaveLength(3);
+		expect(s.shown.log).toEqual([]);
+		s = replayReducer(s, { type: "tick" });
+		expect(s.shown.view?.turn).toBe(1);
+		expect(s.shown.log.map((e) => e.seq)).toEqual([1]);
+		expect(s.current?.entries[0].seq).toBe(1);
+		s = replayReducer(s, { type: "tick" });
+		expect(s.shown.view?.turn).toBe(2);
+		expect(s.shown.log.map((e) => e.seq)).toEqual([1, 2]);
+		s = replayReducer(s, { type: "tick" });
+		expect(s.queue).toEqual([]);
+		expect(s.shown.log.map((e) => e.seq)).toEqual([1, 2, 3]);
+	});
+
+	it("tick on an empty queue is a no-op", () => {
+		expect(replayReducer(initialReplayState, { type: "tick" })).toEqual(initialReplayState);
+	});
+
+	it("fast-forwards when my legal arrives", () => {
+		let s = initialReplayState;
+		s = push(s, agentStep(1));
+		s = push(s, agentStep(2));
+		s = push(s, mine(3));
+		expect(s.queue).toEqual([]);
+		expect(s.current).toBeUndefined();
+		expect(s.shown.view?.turn).toBe(3);
+		expect(s.shown.legal).toHaveLength(1);
+		expect(s.shown.log.map((e) => e.seq)).toEqual([1, 2, 3]);
+	});
+
+	it("skip applies the whole queue", () => {
+		let s = initialReplayState;
+		s = push(s, agentStep(1));
+		s = push(s, agentStep(2));
+		s = replayReducer(s, { type: "skip" });
+		expect(s.queue).toEqual([]);
+		expect(s.shown.view?.turn).toBe(2);
+		expect(s.shown.log).toHaveLength(2);
+	});
+
+	it("snapshot clears the queue and resets shown", () => {
+		let s = push(initialReplayState, agentStep(1));
+		s = replayReducer(s, { type: "snapshot", view: view(9), legal: [], log: [event(7, 0)] });
+		expect(s.queue).toEqual([]);
+		expect(s.current).toBeUndefined();
+		expect(s.shown.view?.turn).toBe(9);
+		expect(s.shown.log.map((e) => e.seq)).toEqual([7]);
+	});
+
+	it("applies my own step immediately when the queue is empty", () => {
+		const own: Step = { entries: [event(1, 0)], view: view(1), legal: [] };
+		const s = push(initialReplayState, own);
+		expect(s.queue).toEqual([]);
+		expect(s.shown.view?.turn).toBe(1);
+		expect(s.shown.log).toHaveLength(1);
+	});
+
+	it("queues a non-agent step behind pending agent steps, keeping order", () => {
+		let s = push(initialReplayState, agentStep(1));
+		s = push(s, { entries: [event(2, 0)], view: view(2), legal: [] });
+		expect(s.queue.map((x) => x.view.turn)).toEqual([1, 2]);
+		expect(s.shown.view).toBeUndefined();
+	});
+
+	it("applies a lone state (empty entries) immediately when idle", () => {
+		const s = push(initialReplayState, { entries: [], view: view(4), legal: [action("a")] });
+		expect(s.shown.view?.turn).toBe(4);
+		expect(s.shown.log).toEqual([]);
+	});
+});
+
+describe("pairer", () => {
+	const entries = (...e: GameEvent[]): ServerMsg => ({ type: "entries", entries: e });
+	const state = (turn: number): ServerMsg => ({ type: "state", view: view(turn), legal: [] });
+
+	it("buffers entries until the next state", () => {
+		const next = pairer();
+		expect(next(entries(event(1, 1)))).toBeUndefined();
+		const step = next(state(1));
+		expect(step?.entries.map((e) => e.seq)).toEqual([1]);
+		expect(step?.view.turn).toBe(1);
+	});
+
+	it("merges consecutive entries messages", () => {
+		const next = pairer();
+		next(entries(event(1, 1)));
+		next(entries(event(2, 1)));
+		expect(next(state(1))?.entries).toHaveLength(2);
+	});
+
+	it("turns a lone state into an empty-entries step and does not leak entries", () => {
+		const next = pairer();
+		expect(next(state(1))?.entries).toEqual([]);
+		next(entries(event(1, 1)));
+		next(state(2));
+		expect(next(state(3))?.entries).toEqual([]);
+	});
+
+	it("ignores other message types", () => {
+		const next = pairer();
+		expect(next({ type: "error", message: "x" })).toBeUndefined();
+	});
+});
