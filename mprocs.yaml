@@ -3,6 +3,7 @@ procs:
   # build-web trước để server luôn phục vụ UI mới nhất (go:embed đọc internal/web/dist lúc build).
   run:
     shell: make build-web && make run
+    autostart: false
   test:
     shell: make test
     autostart: false

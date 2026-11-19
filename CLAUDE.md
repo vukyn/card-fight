@@ -54,7 +54,7 @@ make storybook    # Storybook on 127.0.0.1:6006
 make build-storybook  # tsc + build + every story rendered headless; first run needs
                       # `cd ui && npx playwright install chromium-headless-shell`
 go test ./cmd/... ./internal/... -race   # never ./... : ui/node_modules ships a Go package (flatted)
-mprocs            # repo-local mprocs.yaml: run (autostart), test, storybook, ui
+mprocs            # repo-local mprocs.yaml: run, test, storybook, ui (none autostart)
 ```
 
 Playing needs the `claude` CLI installed and logged in with a subscription (no API key). Each
