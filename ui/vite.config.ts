@@ -2,8 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
-const GO = "http://127.0.0.1:8080";
-const GO_WS = "ws://127.0.0.1:8080";
+// The Go server's port (default 8080). Only a port is configurable, never a host,
+// so the dev proxy can never point off loopback.
+const PORT = process.env.CARDFIGHT_PORT ?? "8080";
+if (!/^\d{1,5}$/.test(PORT)) throw new Error(`CARDFIGHT_PORT must be a port number, got "${PORT}"`);
+const GO = `http://127.0.0.1:${PORT}`;
+const GO_WS = `ws://127.0.0.1:${PORT}`;
 
 // Proxies only what the UI calls. Never `/mcp`: that endpoint is unauthenticated
 // and relies on loopback + the Host allowlist. `/ws` must NOT set changeOrigin:

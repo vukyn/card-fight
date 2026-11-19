@@ -1,13 +1,15 @@
 # mprocs config: chạy các target trong Makefile. Dùng: `mprocs` tại thư mục gốc repo.
 procs:
+  # build-web trước để server luôn phục vụ UI mới nhất (go:embed đọc internal/web/dist lúc build).
   run:
-    shell: make run
+    shell: make build-web && make run
   test:
     shell: make test
     autostart: false
   storybook:
     shell: make storybook
     autostart: false
+  # Vite dev (127.0.0.1:5173) proxy tới server ở cổng 8080 (CARDFIGHT_PORT để đổi).
   ui:
     shell: make web
     autostart: false
