@@ -42,4 +42,15 @@ describe("duel fixtures", () => {
       if (s.view.turn === 1) expect(s.legal.some((a) => a.type === "to_battle"), name).toBe(false);
     }
   });
+
+  it("turn parity matches first player 0", () => {
+    const acting = new Set(["summon", "attack", "change_stance", "to_battle", "end_battle", "end_turn", "discard"]);
+    const seatOf = (turn: number) => (turn % 2 === 1 ? 0 : 1);
+    for (const [name, s] of all) {
+      expect(s.view.current, name).toBe(seatOf(s.view.turn));
+      for (const e of s.log) {
+        if (acting.has(e.type)) expect(e.player, `${name}#${e.seq}`).toBe(seatOf(e.turn));
+      }
+    }
+  });
 });

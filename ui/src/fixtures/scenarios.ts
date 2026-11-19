@@ -40,7 +40,7 @@ function side(over: Partial<SideView> = {}): SideView {
 }
 
 function view(over: Partial<PlayerView> & { me: SideView; opponent: SideView }): PlayerView {
-  return { you: 0, turn: 2, current: 0, phase: "main1", over: false, ...over };
+  return { you: 0, turn: 3, current: 0, phase: "main1", over: false, ...over };
 }
 
 function ev(seq: number, over: Partial<GameEvent>): GameEvent {
@@ -61,7 +61,7 @@ const baseLog: GameEvent[] = [
   ev(1, { type: "game_start" }),
   ev(2, { type: "first_player", player: 0 }),
   ev(3, { type: "summon", card: card("wolf_pup") }),
-  ev(4, { type: "summon", player: 1, card: card("shield_bearer"), reason: "Phòng thủ chắc trước đã." }),
+  ev(4, { turn: 2, type: "summon", player: 1, card: card("shield_bearer"), reason: "Phòng thủ chắc trước đã." }),
 ];
 
 const summonActs = [
@@ -192,7 +192,7 @@ export const SCENARIOS: Record<
   agentStopped: make(
     "Agent đã dừng",
     view({
-      turn: 5,
+      turn: 6,
       current: 1,
       phase: "main1",
       me: side({ hand: hand3, field: myField }),
