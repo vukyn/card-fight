@@ -1,0 +1,6 @@
+export const ENDPOINTS = {
+	decks: "/api/decks",
+	cards: "/api/cards",
+	matches: "/api/matches",
+	matchSocket: (id: string) => `/ws/matches/${encodeURIComponent(id)}`,
+} as const;
