@@ -149,6 +149,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       ⚠️ **This is a sweep, not a step.** A positional field (fixed `MaxField` slots, empty = hole, no compaction on destroy) changes the action id format, `attack:<a>:<t>` / `stance:<i>` indices (they become slot indices), `View` JSON, the MCP tool descriptions and `claude.md.tmpl` (the agent must learn the new ids — `AGT-002`-style measurement needed), the UI cursor model (empty slots become summon targets: hand card → Enter → pick slot) and every engine/fixture test that assumes compaction. Do not quote it as a UI-only change.
 
+      **Owner decision (2026-11-20).** Every field slot has its own fixed id; a summon names its target slot, and a destroyed unit leaves its slot empty — nothing shifts.
+
       Unmeasured: no design or prototype yet.
       → `internal/engine/{game,actions,battle,view}.go`, `internal/agent/claude.md.tmpl`, `ui/src/utils/cursor.ts`.
 
@@ -163,7 +165,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `AGT-008` **There is no banter channel: the agent and the player cannot chat (compliments on a good move, trash talk, taunts, "this is going badly").**
       Raised 2026-11-20 by the owner. Wanted: a separate chat box where both sides can write freely — flavour that shows each side's mood, **with no effect on the agent's strategy or moves**.
 
-      **Owner decisions (2026-11-20).** The agent DOES read the player's messages; they must not influence its thinking or moves. Noise or attempts to steer it are ignored; friendly banter gets a reply. Messages pass a gate before they reach the agent.
+      **Owner decisions (2026-11-20).** The agent DOES read the player's messages; they must not influence its thinking or moves. Noise or attempts to steer it are ignored; friendly banter gets a reply. Messages pass a gate **before** they reach the agent (option A, 2026-11-20): the server filters out noise and steering attempts so they never enter the agent's context; how the gate decides (rules vs a model call, quota cost) is still open.
 
       **Open design questions** (unmeasured, nothing built):
       - How the agent posts: a new MCP tool (e.g. `say(text)`) callable any time, kept separate from `play`'s `reason`.
