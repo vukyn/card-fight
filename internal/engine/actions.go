@@ -66,7 +66,7 @@ func (g *Game) mainActions(p PlayerID) []Action {
 		}
 	}
 	for i, u := range g.fields[p] {
-		if u.StanceChanged || u.SummonedTurn == g.turn {
+		if u.StanceChanged || u.Attacked || u.SummonedTurn == g.turn {
 			continue
 		}
 		a := newAction(fmt.Sprintf("stance:%d", i), ActChangeStance)

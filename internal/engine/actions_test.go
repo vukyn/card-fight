@@ -192,3 +192,42 @@ func TestLegalActionsOrder(t *testing.T) {
 		t.Fatal("non-current player has actions")
 	}
 }
+
+func TestAttackedCannotChangeStanceInMain2(t *testing.T) {
+	g := setup(t)
+	g.fields[0] = []Unit{unit(10, 10, StanceAttack, 1)}
+	mustApply(t, g, 0, "to_battle")
+	mustApply(t, g, 0, "attack:0:direct")
+	mustApply(t, g, 0, "end_battle")
+	if hasPrefixID(g, 0, "stance:0") {
+		t.Fatal("unit that attacked can change stance in main2")
+	}
+}
+
+func TestAttackedTargetCanChangeStance(t *testing.T) {
+	g := setup(t)
+	g.fields[0] = []Unit{unit(5, 5, StanceAttack, 1)}
+	g.fields[1] = []Unit{unit(1, 10, StanceDefense, 1)}
+	mustApply(t, g, 0, "to_battle")
+	mustApply(t, g, 0, "attack:0:0")
+	mustApply(t, g, 0, "end_turn")
+	if len(g.fields[1]) != 1 {
+		t.Fatal("defender should survive")
+	}
+	if g.fields[1][0].Attacked {
+		t.Fatal("Attacked not reset by draw phase")
+	}
+	if !hasPrefixID(g, 1, "stance:0") {
+		t.Fatal("attacked target cannot change stance on its own turn")
+	}
+}
+
+func TestUnattackedCanChangeStanceInMain2(t *testing.T) {
+	g := setup(t)
+	g.fields[0] = []Unit{unit(5, 5, StanceAttack, 1)}
+	mustApply(t, g, 0, "to_battle")
+	mustApply(t, g, 0, "end_battle")
+	if !hasPrefixID(g, 0, "stance:0") {
+		t.Fatal("unit that did not attack cannot change stance")
+	}
+}
