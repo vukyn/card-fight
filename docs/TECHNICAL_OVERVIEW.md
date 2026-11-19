@@ -10,10 +10,11 @@ Browser card game: a human plays a Claude CLI agent. The agent is a `claude -p` 
 | `internal/engine` | pure rules: `New`, `LegalActions`, `Apply`, `View(player)`, `Log`; no I/O; all constants in `Ruleset` |
 | `internal/cards` | loads and validates YAML cards and decks |
 | `internal/match` | one live match: engine + two seats (human 0, agent 1), event/reason log (`log.jsonl`), update fan-out, wake-ups for the waiting agent |
-| `internal/server` | HTTP + WebSocket for the UI, serves embedded `web/`, loopback Host/Origin checks |
+| `internal/server` | HTTP + WebSocket for the UI, card list + images, SPA fallback, loopback Host/Origin checks |
 | `internal/mcpserver` | MCP (HTTP, `/mcp/{id}`) adapter for the agent seat |
 | `internal/agent` | spawns/restarts `claude`, parses stream-json, builds the agent workdir, post-game review, lessons file |
-| `web` | vanilla JS UI (no build step) |
+| `internal/web` | `go:embed` of the built UI (`dist/`, produced by `make build-web`) |
+| `ui` (not Go) | React 19 + Chakra v3 + Vite UI and Storybook; built into `internal/web/dist` |
 
 ### Data flow
 
@@ -22,6 +23,7 @@ browser --WS--> server --Apply(seat 0)--> match(engine) <--Apply(seat 1)-- mcpse
 browser <--WS-- server <--updates (entries/state/agent/agent_status)-- match <-- agent launcher <-- claude stdout (stream-json)
 ```
 
+- UI: the React app is served from the embedded FS; any path that is not a file and not under `/api/`, `/ws/`, `/mcp/`, `/cards/` returns `index.html`. `GET /api/cards` lists the card pool (`id`, `name`, `atk`, `def`, optional `image` URL); `GET /cards/img/{file}` serves `data/cards/images/<file>` (bare file name, `.png/.jpg/.jpeg/.webp`).
 - HTTP: `POST /api/matches` `{human_deck, agent_deck}` returns `{id}`; `GET /ws/matches/{id}` is the WebSocket.
 - WS server to client: `snapshot` (on connect: state, entries, agent stream, status), `entries`, `state`, `agent`, `agent_status`, `error`. Client to server: `{"type":"play","action_id"}`, `{"type":"restart_agent"}`.
 - Every action goes through `engine.Apply`, which rejects anything not in `LegalActions`; UI and MCP never evaluate rules.

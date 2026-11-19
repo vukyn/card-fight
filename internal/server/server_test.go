@@ -108,7 +108,7 @@ func newTestServer(t *testing.T) (*Server, *httptest.Server, *fakeLauncher) {
 	pool, decks := testDecks()
 	l := &fakeLauncher{}
 	seed := humanFirstSeed(t)
-	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }}, pool, decks, l)
+	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI()}, pool, decks, l)
 	ts := httptest.NewServer(s.Handler())
 	t.Cleanup(ts.Close)
 	t.Cleanup(s.Close)
@@ -369,18 +369,6 @@ func TestWSAgentLiveAndRestart(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	t.Fatal("Restart not called")
-}
-
-func TestStaticIndex(t *testing.T) {
-	_, ts, _ := newTestServer(t)
-	resp, err := http.Get(ts.URL + "/")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		t.Fatalf("code = %d", resp.StatusCode)
-	}
 }
 
 func TestMCPMount(t *testing.T) {

@@ -14,17 +14,13 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 
 - **Is**: a standalone Go binary — stdlib `net/http`, `github.com/coder/websocket` for the UI,
   `github.com/modelcontextprotocol/go-sdk` for the agent seat, `gopkg.in/yaml.v3` for cards and
-  decks, and a legacy vanilla-JS UI in `web/` embedded with `go:embed` (no build step, no npm),
-  being replaced by `ui/` (see next bullet).
-- **In transition**: the UI is moving to `ui/` (React 19 + Chakra v3 + Storybook, dark-only duel
-  table; conventions in `docs/frontend-structure.md` + `docs/chakra-v3.md`). `web/` keeps serving
-  the game until phase 2 ends. `make web` (Vite), `make storybook`, `make build-storybook` (tsc +
-  build + every story rendered headless; first run needs
-  `cd ui && npx playwright install chromium-headless-shell`), `make test-web`. Storybook binds
-  127.0.0.1; phase 2's Vite dev server must also bind 127.0.0.1 and proxy only `/api` and `/ws`,
-  never `/mcp`.
+  decks. The UI is `ui/` (React 19 + Chakra v3 + Vite + Storybook, dark-only duel table;
+  conventions in `docs/frontend-structure.md` + `docs/chakra-v3.md`), built into the binary with
+  `go:embed` via `internal/web`. **`make build-web` must run before `go build`** (or use
+  `make build`); a fresh checkout has only `internal/web/dist/.gitkeep`, which still compiles
+  and tests (the server then has no UI to serve).
 - **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no DB, no kuery, no
-  Chakra/React in `web/` (React/Chakra live only in `ui/`, until phase 2 ends), no fly.toml. The platform service conventions do not apply here.
+  fly.toml. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
 
 ## Layout
 
@@ -33,11 +29,12 @@ cmd/arena/            flags, loopback check, wiring, graceful shutdown
 internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset; phase state machine in phase.go (`enterPhase` is the single phase-transition point)
 internal/cards/       loads and validates YAML cards and decks
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
-internal/server/      REST + WebSocket for the UI, serves web/, Host allowlist
+internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
+internal/web/         go:embed of the built UI (dist/ is gitignored except .gitkeep)
 internal/mcpserver/   MCP streamable-HTTP adapter at /mcp/{matchID} (server name `cardfight`)
 internal/agent/       spawns/restarts `claude`, parses stream-json, builds the agent workdir,
                       post-game review, FileLessons (agent/lessons.md)
-web/                  index.html, app.js, style.css (embedded)
+ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
 data/cards, data/decks  card and deck YAML (decks are 30 cards)
 agent/strategy.md     hand-written strategy, merged into the agent prompt
 agent/lessons.md      lessons the agent writes itself (see invariants)
@@ -47,10 +44,17 @@ runs/<match-id>/      per-match logs + the agent workdir (gitignored)
 ## Commands
 
 ```bash
-make run          # go run ./cmd/arena  -> http://127.0.0.1:8080
+make run          # go run ./cmd/arena  -> http://127.0.0.1:8080 (serves the last build-web output)
+make build-web    # npm install + vite build, moved to internal/web/dist (before go build)
+make build        # build-web, then go build -o bin/arena ./cmd/arena
+make web          # Vite dev server on 127.0.0.1:5173; needs `make run` beside it
 make test         # go test ./cmd/... ./internal/...
+make test-web     # ui unit tests (vitest)
+make storybook    # Storybook on 127.0.0.1:6006
+make build-storybook  # tsc + build + every story rendered headless; first run needs
+                      # `cd ui && npx playwright install chromium-headless-shell`
 go test ./cmd/... ./internal/... -race   # never ./... : ui/node_modules ships a Go package (flatted)
-mprocs            # repo-local mprocs.yaml: run (autostart) + test
+mprocs            # repo-local mprocs.yaml: run (autostart), test, storybook, ui
 ```
 
 Playing needs the `claude` CLI installed and logged in with a subscription (no API key). Each
@@ -111,6 +115,25 @@ not a security token, so do not switch it to `crypto/rand` (the line carries a `
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
 directories and `0o600` for files.
+
+## UI serving and dev
+
+- **SPA fallback** (`spaHandler`, `internal/server/server.go`): a path that is a file in the UI FS
+  is served; any other path except `/api/`, `/ws/`, `/mcp/`, `/cards/` gets `index.html`. Those four
+  prefixes answer a JSON 404 when unmatched, never the app shell. The whole thing sits inside
+  `hostAllowList`. Server tests inject a fake UI through `Config.UI` (`fstest.MapFS`).
+- **Card images**: `GET /api/cards` lists the pool with `image` URLs; `GET /cards/img/{file}` serves
+  from `data/cards/images/`. A YAML card's `image:` must be a **bare file name** (no `/`, `\`, `..`)
+  with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
+  logs a warning at startup and the UI falls back to the art-less card.
+- **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
+  127.0.0.1:8080 — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
+  `changeOrigin` (the server checks Origin host == Host).
+- **Keyboard model**: the duel table is playable without a mouse — arrows move a cursor over the
+  hand, fields and HP box, Enter plays the highlighted legal action, Esc cancels; `B` enter battle,
+  `E` end battle, `T` end turn, `K` cycle skin, `L` open/close the log, Space skips the replay of
+  Claude's moves. `useDuelKeys` ignores typing in form fields and is disabled during dialogs and in
+  the log, so those keep Enter/Space. The UI never evaluates rules: it only offers `legal` actions.
 
 ## Gotchas
 

@@ -3,11 +3,22 @@
 run:
 	go run ./cmd/arena
 
+# Build the React UI and move it to internal/web/dist for go:embed. MUST run
+# before `go build` for a binary that has a UI.
+build-web:
+	cd ui && npm install && npm run build
+	rm -rf ./internal/web/dist
+	mv ./ui/dist ./internal/web/dist
+	touch ./internal/web/dist/.gitkeep
+
+build: build-web
+	go build -o bin/arena ./cmd/arena
+
 test:
 	go test ./cmd/... ./internal/...
 
-# Vite dev server for the new React UI in ui/ (web/ keeps serving the game
-# until phase 2).
+# Vite dev server for the React UI in ui/ (127.0.0.1:5173, proxies /api /ws /cards
+# to the Go server on :8080 — run `make run` beside it).
 web:
 	cd ui && npm run dev
 

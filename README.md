@@ -12,8 +12,12 @@ Thiết kế: `docs/superpowers/specs/2026-11-18-agent-arena-design.md`. Luật:
 ## Chạy
 
 ```
-go run ./cmd/arena
+make build-web && make run
 ```
+
+`build-web` build UI React (`ui/`) và nhúng vào binary (`internal/web/dist`, gitignore); phải chạy trước `go build`/`go run` thì mới có giao diện. Build binary: `make build` (ra `bin/arena`).
+
+Dev UI: chạy `make run` ở một terminal và `make web` ở terminal khác (Vite trên http://127.0.0.1:5173, proxy `/api`, `/ws`, `/cards` sang server Go; không proxy `/mcp`). Hoặc dùng `mprocs` (proc `ui` không tự chạy).
 
 Mở http://127.0.0.1:8080, chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
 
@@ -33,6 +37,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 
 ## File nằm ở đâu
 
+- `data/cards/images/` — ảnh lá bài; khai báo bằng `image: <tên-file>` trong YAML (chỉ tên file, đuôi `.png/.jpg/.jpeg/.webp`). Ảnh phải do bạn tự vẽ hoặc có giấy phép tự do (CC); không dùng artwork của game có sẵn.
 - `data/cards/*.yaml` — định nghĩa bài. `data/decks/*.yaml` — deck (30 lá).
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
 - `agent/lessons.md` — bài học agent tự ghi sau mỗi ván (được git theo dõi). Bản cũ nằm ở `agent/lessons.history/<match-id>.md` (gitignore).
@@ -49,4 +54,5 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 
 ```
 go test ./cmd/... ./internal/... -race
+make test-web   # test UI (vitest)
 ```

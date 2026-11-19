@@ -8,3 +8,6 @@ procs:
   storybook:
     shell: make storybook
     autostart: false
+  ui:
+    shell: make web
+    autostart: false

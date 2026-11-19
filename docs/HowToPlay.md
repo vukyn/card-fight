@@ -50,8 +50,26 @@ Bài bị phá vào mộ của chủ. Tay tối đa 5 lá khi kết thúc lượ
 
 ### Chơi trong giao diện
 
-1. `go run ./cmd/arena`, mở http://127.0.0.1:8080.
+1. `make build-web && make run`, mở http://127.0.0.1:8080.
 2. Chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
-3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Nút hành động (Summon, đổi stance, Vào battle, Attack, End battle, End turn, bỏ bài khi tay > 5) chỉ bật khi hành động đó nằm trong danh sách hợp lệ do engine gửi; giao diện không tự tính luật.
-4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi; bên dưới là log ván. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái và stream.
+3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Chỉ hành động nằm trong danh sách hợp lệ do engine gửi mới chơi được; giao diện không tự tính luật.
+4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái. Nước đi của Claude được phát lại lần lượt; Space để bỏ qua.
 5. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.
+
+**Bàn phím**
+
+| phím | tác dụng |
+|---|---|
+| `←` `↑` `→` `↓` | di chuyển con trỏ trên tay, field, ô HP |
+| `Enter` | chọn / chơi hành động đang trỏ (chỉ khi hợp lệ) |
+| `Esc` | huỷ lựa chọn |
+| `B` | vào battle |
+| `E` | kết thúc battle |
+| `T` | kết thúc lượt |
+| `K` | đổi skin |
+| `L` | mở / đóng log |
+| `Space` | bỏ qua phát lại nước đi của Claude |
+
+**Skin**: "Giấy cổ" (mặc định) và "Ảnh tràn viền"; bấm `K` hoặc nút trên thanh công cụ để đổi.
+
+**Chuột**: bấm vào lá bài hoặc nút để chọn/chơi giống Enter; hover để xem chi tiết lá.

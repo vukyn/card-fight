@@ -28,3 +28,7 @@ ui/storybook-static/
 ui/debug-storybook.log
 ui/.vitest-attachments/
 ui/src/**/__screenshots__/
+
+# Embedded UI build output — produced by `make build-web`
+internal/web/dist/*
+!internal/web/dist/.gitkeep
