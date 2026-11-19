@@ -1,0 +1,102 @@
+import { Box, Flex, Text } from "@chakra-ui/react";
+import { CardArt } from "./CardArt";
+import { StatValue } from "./StatValue";
+import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
+
+const SPEC: Record<CardSize, {
+	border: string;
+	padX: string;
+	padY: string;
+	name: string;
+	stat: string;
+	chipX: string;
+	chipRadius: string;
+	/** Detail only: effect text never shows on the table. */
+	effect?: string;
+}> = {
+	board: { border: "2px", padX: "4px", padY: "3px", name: "10px", stat: "11px", chipX: "5px", chipRadius: "4px" },
+	hand: { border: "2px", padX: "5px", padY: "4px", name: "11px", stat: "12px", chipX: "6px", chipRadius: "5px" },
+	detail: {
+		border: "clamp(2px, 1.5cqw, 3px)",
+		padX: "5cqw",
+		padY: "4cqw",
+		name: "clamp(12px, 8cqw, 22px)",
+		stat: "clamp(12px, 8cqw, 20px)",
+		chipX: "4.5cqw",
+		chipRadius: "clamp(4px, 4cqw, 8px)",
+		effect: "clamp(10px, 6cqw, 16px)",
+	},
+};
+
+const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
+
+/** Skin "Ảnh tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips. */
+export function FullArtFace({ card, image, size, effectText }: FaceProps) {
+	const spec = SPEC[size];
+	const effect = visibleEffect(size, effectText);
+
+	return (
+		<Box
+			position="relative"
+			w="100%"
+			h="100%"
+			overflow="hidden"
+			rounded={CARD_RADIUS[size]}
+			borderWidth={spec.border}
+			borderStyle="solid"
+			borderColor="fullart.frame"
+			bg="fullart.pattern"
+			color="white"
+			fontFamily="body"
+			lineHeight="1.25"
+		>
+			<Box position="absolute" inset="0">
+				<CardArt src={image} alt="" fit="bleed" />
+			</Box>
+			<Box
+				position="absolute"
+				top="0"
+				left="0"
+				right="0"
+				px={spec.padX}
+				pt={spec.padY}
+				pb={`calc(${spec.padY} * 3)`}
+				bgGradient="to-b"
+				gradientFrom="blackAlpha.800"
+				gradientTo="transparent"
+			>
+				<Text truncate title={card.name} fontSize={spec.name} fontWeight="700" textShadow={TEXT_SHADOW}>
+					{card.name}
+				</Text>
+			</Box>
+			<Flex
+				direction="column"
+				gap={spec.padY}
+				position="absolute"
+				bottom="0"
+				left="0"
+				right="0"
+				px={spec.padX}
+				pb={spec.padY}
+				pt={`calc(${spec.padY} * 4)`}
+				bgGradient="to-t"
+				gradientFrom="blackAlpha.900"
+				gradientTo="transparent"
+			>
+				{effect && (
+					<Text lineClamp={4} fontSize={spec.effect} fontStyle="italic" textShadow={TEXT_SHADOW}>
+						{effect}
+					</Text>
+				)}
+				<Flex justify="space-between" fontSize={spec.stat} fontWeight="800" lineHeight="1.35">
+					<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.atk">
+						<StatValue label="ATK" value={card.atk} size={size} />
+					</Box>
+					<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.def">
+						<StatValue label="DEF" value={card.def} size={size} />
+					</Box>
+				</Flex>
+			</Flex>
+		</Box>
+	);
+}

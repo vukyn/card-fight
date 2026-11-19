@@ -2,6 +2,7 @@ import type { Preview } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import "@/index.css";
 import { Provider } from "@/components/ui/provider";
+import { SKINS } from "@/consts";
 import { CARD_FIGHT_VIEWPORTS } from "./viewports";
 
 const preview: Preview = {
@@ -19,10 +20,8 @@ const preview: Preview = {
 			toolbar: {
 				title: "Skin",
 				icon: "paintbrush",
-				items: [
-					{ value: "parchment", title: "Giấy da" },
-					{ value: "fullart", title: "Tranh full" },
-				],
+				// Same ids and labels as the in-game skin picker.
+				items: SKINS.map((skin) => ({ value: skin.id, title: skin.label })),
 				dynamicTitle: true,
 			},
 		},

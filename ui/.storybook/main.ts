@@ -8,6 +8,9 @@ const config: StorybookConfig = {
 	// gate (`npm run test-storybook`) runs the same project from vitest.config.ts.
 	addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest"],
 	framework: { name: "@storybook/react-vite", options: {} },
+	// Fixture card art (`/fixtures/*.svg`) lives here; nothing serves it otherwise
+	// and every story would silently fall back to the no-art pattern.
+	staticDirs: ["./public"],
 	// @chakra-ui/react declares a `storybook` field that would be auto-composed
 	// cross-origin and fail with a CORS "Failed to fetch". Compose nothing.
 	refs: () => ({}),

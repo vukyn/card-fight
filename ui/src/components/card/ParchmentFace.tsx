@@ -1,0 +1,103 @@
+import { Box, Flex, Text } from "@chakra-ui/react";
+import { CardArt } from "./CardArt";
+import { StatValue } from "./StatValue";
+import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
+
+// Detail size scales with the panel through container units (CardFace makes
+// the card box an inline-size container); the table sizes are fixed pixels.
+const SPEC: Record<CardSize, {
+	border: string;
+	rim: string;
+	pad: string;
+	gap: string;
+	name: string;
+	nameX: string;
+	nameY: string;
+	stat: string;
+	statX: string;
+	/** Detail only: effect text never shows on the table. */
+	effect?: string;
+	artBorder: string;
+}> = {
+	board: { border: "2px", rim: "1px", pad: "3px", gap: "3px", name: "10px", nameX: "3px", nameY: "1px", stat: "11px", statX: "5px", artBorder: "1px" },
+	hand: { border: "2px", rim: "1px", pad: "4px", gap: "4px", name: "11px", nameX: "4px", nameY: "2px", stat: "12px", statX: "6px", artBorder: "1.5px" },
+	detail: {
+		border: "clamp(2px, 2cqw, 4px)",
+		rim: "clamp(1px, 1.3cqw, 3px)",
+		pad: "4cqw",
+		gap: "4cqw",
+		name: "clamp(12px, 8cqw, 22px)",
+		nameX: "4cqw",
+		nameY: "1.5cqw",
+		stat: "clamp(11px, 7cqw, 19px)",
+		statX: "5cqw",
+		effect: "clamp(10px, 6cqw, 16px)",
+		artBorder: "clamp(1px, 1.3cqw, 3px)",
+	},
+};
+
+/** Skin "Giấy cổ": cream card, bronze border, name band, framed art, round stat pills. */
+export function ParchmentFace({ card, image, size, effectText }: FaceProps) {
+	const spec = SPEC[size];
+	const effect = visibleEffect(size, effectText);
+
+	return (
+		<Flex
+			direction="column"
+			gap={spec.gap}
+			w="100%"
+			h="100%"
+			p={spec.pad}
+			overflow="hidden"
+			rounded={CARD_RADIUS[size]}
+			bg="parchment.bg"
+			color="parchment.ink"
+			borderWidth={spec.border}
+			borderStyle="solid"
+			borderColor="parchment.edge"
+			boxShadow={`inset 0 0 0 ${spec.rim} {colors.parchment.rim}`}
+			fontFamily="parchment"
+			lineHeight="1.25"
+		>
+			<Text
+				flexShrink={0}
+				truncate
+				title={card.name}
+				fontSize={spec.name}
+				fontWeight="700"
+				px={spec.nameX}
+				py={spec.nameY}
+				rounded="3px"
+				bg="parchment.band"
+			>
+				{card.name}
+			</Text>
+			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="parchment.edge" rounded="3px" overflow="hidden">
+				<CardArt src={image} alt="" fit="frame" />
+			</Box>
+			{effect && (
+				<Text
+					flexShrink={0}
+					lineClamp={4}
+					fontSize={spec.effect}
+					fontStyle="italic"
+					px={spec.nameX}
+					py={spec.nameY}
+					rounded="3px"
+					bg="parchment.band"
+				>
+					{effect}
+				</Text>
+			)}
+			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}
+			<Flex flexShrink={0} justify="space-between" fontFamily="body" fontSize={spec.stat} fontWeight="700" lineHeight="1.35">
+				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color="parchment.bg">
+					<StatValue label="ATK" value={card.atk} size={size} />
+				</Box>
+				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color="parchment.bg">
+					<StatValue label="DEF" value={card.def} size={size} />
+				</Box>
+			</Flex>
+		</Flex>
+	);
+}

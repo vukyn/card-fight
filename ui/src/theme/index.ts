@@ -40,6 +40,26 @@ const config = defineConfig({
 					bg: { value: "#f1e4c3" },
 					edge: { value: "#8a6d3b" },
 					ink: { value: "#2b2012" },
+					// Name band and inner rim of the parchment frame.
+					band: { value: "#e6d5ab" },
+					rim: { value: "#e2cf9f" },
+					// Stripes of the sunken pattern shown when a card has no art.
+					pattern: { value: "#cfc4ab" },
+					patternAlt: { value: "#ddd3bb" },
+				},
+				fullart: {
+					frame: { value: "#2d3340" },
+					// Chip fills: white text on them must clear 4.5:1 (axe runs at error level).
+					atk: { value: "#c43d1a" },
+					def: { value: "#1f6fbf" },
+					pattern: { value: "#3b4a5e" },
+					patternAlt: { value: "#334155" },
+				},
+				cardBack: {
+					bg: { value: "#241a33" },
+					pattern: { value: "#33264a" },
+					edge: { value: "#c9a24a" },
+					fg: { value: "#f3e6c4" },
 				},
 				panel: {
 					bg: { value: "#1b1f2a" },
