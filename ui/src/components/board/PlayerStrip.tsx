@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Box, Button, Flex, HStack, Kbd, Text } from "@chakra-ui/react";
 
 export interface PhaseButton {
@@ -17,6 +17,8 @@ export interface PlayerStripProps {
 	handCount?: number;
 	isTurn: boolean;
 	buttons?: PhaseButton[];
+	/** Extra status shown before the hand count, e.g. the agent's state. */
+	status?: ReactNode;
 }
 
 const KEY_HINTS: { keys: string; text: string }[] = [
@@ -28,7 +30,7 @@ const KEY_HINTS: { keys: string; text: string }[] = [
 ];
 
 /** A player's row: HP, whose turn it is, and either the opponent's hand count or your key hints and phase buttons. */
-export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [] }: PlayerStripProps) {
+export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status }: PlayerStripProps) {
 	return (
 		<Flex
 			as="section"
@@ -49,6 +51,8 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [] }:
 					{label}
 				</Text>
 				<Flex
+					// Anchor for overlays that point at a player's HP (a replayed direct attack).
+					data-hp
 					align="baseline"
 					gap="1"
 					px="2.5"
@@ -81,6 +85,8 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [] }:
 			</HStack>
 
 			<Box flex="1" />
+
+			{status}
 
 			{who === "opponent" && handCount !== undefined && <HandCount count={handCount} />}
 

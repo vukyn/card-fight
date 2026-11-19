@@ -1,10 +1,6 @@
-import { Center, Text } from "@chakra-ui/react";
+import { StartScreen } from "@/components/duel";
 
-// Placeholder shell: the duel table is built and reviewed in Storybook first.
+// Static shell until phase 2 wires the data layer: the duel screens are reviewed in Storybook.
 export function App() {
-	return (
-		<Center minH="100dvh" bg="table.felt" color="panel.fg">
-			<Text>Card Fight</Text>
-		</Center>
-	);
+	return <StartScreen decks={["aggro", "balanced"]} humanDeck="balanced" agentDeck="aggro" focused="start" />;
 }
