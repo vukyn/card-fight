@@ -1,0 +1,68 @@
+<style>
+  .wrap{display:flex;gap:18px;justify-content:center;align-items:flex-end;padding:10px;background:#0f201c;border-radius:10px}
+  .lbl{color:#9ab;font:11px system-ui;text-align:center;margin-top:6px}
+  .art{background:repeating-linear-gradient(45deg,#cfc4ab,#cfc4ab 6px,#ddd3bb 6px,#ddd3bb 12px);display:flex;align-items:center;justify-content:center;color:#7a6e57;font:10px system-ui}
+  /* A parchment */
+  .a{width:150px;height:210px;border-radius:9px;background:#f3ead6;border:3px solid #8a6a3b;box-shadow:inset 0 0 0 2px #e2cf9f;padding:6px;box-sizing:border-box;display:flex;flex-direction:column;font:12px Georgia,serif;color:#3a2a17}
+  .a .name{background:#e6d5ab;border-radius:4px;padding:3px 6px;font-weight:700}
+  .a .art{flex:1;margin:6px 0;border:2px solid #8a6a3b;border-radius:3px}
+  .a .stats{display:flex;justify-content:space-between;font-weight:700}
+  .a .stats span{background:#3a2a17;color:#f3ead6;border-radius:10px;padding:1px 8px;font-size:11px}
+  /* B full art */
+  .b{width:150px;height:210px;border-radius:10px;position:relative;overflow:hidden;border:2px solid #2d3340;font:12px system-ui;color:#fff}
+  .b .art{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#3b4a5e,#3b4a5e 6px,#334155 6px,#334155 12px);color:#8aa}
+  .b .top{position:absolute;top:0;left:0;right:0;padding:6px 8px;background:linear-gradient(#000a,#0000);font-weight:700}
+  .b .bot{position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(#0000,#000c);display:flex;justify-content:space-between}
+  .b .chip{border-radius:6px;padding:2px 7px;font-weight:800;font-size:12px}
+  .b .atk{background:#e4572e}.b .def{background:#2e86de}
+  /* C ink/tarot */
+  .c{width:150px;height:210px;border-radius:6px;background:#141414;border:1px solid #c9a24a;outline:1px solid #c9a24a;outline-offset:-6px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;font:12px 'Palatino',serif;color:#e9d9a8;letter-spacing:.5px}
+  .c .art{width:100%;flex:1;margin:6px 0;border-radius:50% 50% 4px 4px;background:repeating-linear-gradient(45deg,#2a2418,#2a2418 6px,#33291b 6px,#33291b 12px);color:#8b7a52}
+  .c .stats{display:flex;gap:14px;font-size:13px}
+  .small{transform:scale(.45);transform-origin:bottom center;margin:0 -40px}
+  .defpos{transform:rotate(90deg) scale(.45)}
+</style>
+
+<h2>Khung bài — chọn phong cách</h2>
+<p class="subtitle">Khung riêng của game (không chép khung TCG nào). Ô sọc = chỗ ảnh; chưa có ảnh thì hiện hoa văn này. Mỗi phong cách kèm cỡ nhỏ như trên bàn và một lá đang Defense (nằm ngang).</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Giấy cổ</h3>
+      <p>Nền kem, viền nâu đồng, tên trên dải, ảnh trong khung, ATK/DEF dạng nhãn tròn. Ấm, dễ đọc ở cỡ nhỏ.</p>
+      <div class="wrap">
+        <div><div class="a"><div class="name">Dire Wolf</div><div class="art">ảnh lá</div><div class="stats"><span>ATK 5</span><span>DEF 2</span></div></div><div class="lbl">cỡ chi tiết</div></div>
+        <div class="a small"><div class="name">Dire Wolf</div><div class="art"></div><div class="stats"><span>5</span><span>2</span></div></div>
+        <div class="a defpos"><div class="name">Golem</div><div class="art"></div><div class="stats"><span>1</span><span>6</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Ảnh tràn viền</h3>
+      <p>Ảnh phủ cả lá, tên và chỉ số nằm trên lớp mờ. ATK đỏ, DEF xanh. Hiện đại, đẹp nhất khi có ảnh thật; khi chưa có ảnh trông trống hơn.</p>
+      <div class="wrap">
+        <div><div class="b"><div class="art">ảnh lá</div><div class="top">Dire Wolf</div><div class="bot"><span class="chip atk">5</span><span class="chip def">2</span></div></div><div class="lbl">cỡ chi tiết</div></div>
+        <div class="b small"><div class="art"></div><div class="top">Dire Wolf</div><div class="bot"><span class="chip atk">5</span><span class="chip def">2</span></div></div>
+        <div class="b defpos"><div class="art"></div><div class="top">Golem</div><div class="bot"><span class="chip atk">1</span><span class="chip def">6</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Mực đen viền vàng</h3>
+      <p>Nền tối, viền vàng kép, ảnh trong khung vòm, chữ serif. Huyền bí, hợp bàn tối; tương phản cao nhưng cỡ nhỏ khó đọc tên hơn.</p>
+      <div class="wrap">
+        <div><div class="c"><div>DIRE WOLF</div><div class="art">ảnh lá</div><div class="stats"><span>⚔ 5</span><span>🛡 2</span></div></div><div class="lbl">cỡ chi tiết</div></div>
+        <div class="c small"><div>DIRE WOLF</div><div class="art"></div><div class="stats"><span>⚔ 5</span><span>🛡 2</span></div></div>
+        <div class="c defpos"><div>GOLEM</div><div class="art"></div><div class="stats"><span>⚔ 1</span><span>🛡 6</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
