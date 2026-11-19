@@ -14,14 +14,15 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 
 - **Is**: a standalone Go binary — stdlib `net/http`, `github.com/coder/websocket` for the UI,
   `github.com/modelcontextprotocol/go-sdk` for the agent seat, `gopkg.in/yaml.v3` for cards and
-  decks, and a vanilla-JS UI in `web/` embedded with `go:embed` (no build step, no npm).
+  decks, and a legacy vanilla-JS UI in `web/` embedded with `go:embed` (no build step, no npm),
+  being replaced by `ui/` (see next bullet).
 - **In transition**: the UI is moving to `ui/` (React 19 + Chakra v3 + Storybook, dark-only duel
   table; conventions in `docs/frontend-structure.md` + `docs/chakra-v3.md`). `web/` keeps serving
   the game until phase 2 ends. `make web` (Vite), `make storybook`, `make build-storybook` (tsc +
   build + every story rendered headless; first run needs
   `cd ui && npx playwright install chromium-headless-shell`), `make test-web`.
 - **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no DB, no kuery, no
-  Chakra/React, no fly.toml. The platform service conventions do not apply here.
+  Chakra/React in `web/` (React/Chakra live only in `ui/`, until phase 2 ends), no fly.toml. The platform service conventions do not apply here.
 
 ## Layout
 
