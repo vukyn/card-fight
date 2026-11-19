@@ -6,7 +6,8 @@ const GO = "http://127.0.0.1:8080";
 const GO_WS = "ws://127.0.0.1:8080";
 
 // Proxies only what the UI calls. Never `/mcp`: that endpoint is unauthenticated
-// and relies on loopback + the Host allowlist.
+// and relies on loopback + the Host allowlist. `/ws` must NOT set changeOrigin:
+// the server checks Origin host == Host, so the browser Host has to pass through.
 export default defineConfig({
 	plugins: [react()],
 	resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
@@ -15,7 +16,7 @@ export default defineConfig({
 		proxy: {
 			"/api": { target: GO, changeOrigin: true },
 			"/cards": { target: GO, changeOrigin: true },
-			"/ws": { target: GO_WS, ws: true, changeOrigin: true },
+			"/ws": { target: GO_WS, ws: true },
 		},
 	},
 });
