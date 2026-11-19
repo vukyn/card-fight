@@ -1,12 +1,14 @@
 # Makefile for card-fight
 
+.PHONY: run build-web build test web storybook build-storybook test-storybook test-web
+
 run:
 	go run ./cmd/arena
 
 # Build the React UI and move it to internal/web/dist for go:embed. MUST run
 # before `go build` for a binary that has a UI.
 build-web:
-	cd ui && npm install && npm run build
+	cd ui && npm ci && npm run build
 	rm -rf ./internal/web/dist
 	mv ./ui/dist ./internal/web/dist
 	touch ./internal/web/dist/.gitkeep

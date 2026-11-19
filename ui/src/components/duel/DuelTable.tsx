@@ -31,10 +31,10 @@ export interface DuelTableProps {
 	 */
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
 	/**
-	 * One step of Claude's replayed turn: the step's first event (the bubble shows its move and
-	 * its reason), the card it used and where its move points.
+	 * One step of Claude's replayed turn: its agent move (the bubble shows it and its reason;
+	 * absent, the bubble falls back to the log), the card it used and where its move points.
 	 */
-	replay?: { event: GameEvent; usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp" };
+	replay?: { event?: GameEvent; usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp" };
 	/**
 	 * Events already shown. While a turn is replayed it must hold only the entries replayed so
 	 * far, never the ones still to come (phase 2 contract).

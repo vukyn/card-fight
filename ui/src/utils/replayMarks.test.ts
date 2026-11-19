@@ -54,6 +54,31 @@ describe("replayMarks", () => {
 		expect(replayMarks(step)?.to).toBeUndefined();
 	});
 
+	it("the bubble shows the agent's first action, never the human's own end_turn", () => {
+		const before = view([], ["slime"]);
+		const step: Step = {
+			entries: [
+				ev(1, { type: "end_turn", player: 0 }),
+				ev(2, { type: "draw", player: 1 }),
+				ev(3, { type: "summon", card: card("knight"), reason: "Ra hiệp sĩ." }),
+			],
+			view: view([], ["slime", "knight"]),
+			legal: [],
+			before,
+		};
+		expect(replayMarks(step)?.event).toBe(step.entries[2]);
+	});
+
+	it("without an agent action the bubble falls back to the step's last agent reason", () => {
+		const step: Step = {
+			entries: [ev(1, { type: "end_turn", player: 0 }), ev(2, { type: "draw", player: 1, reason: "a" }), ev(3, { type: "draw", player: 1, reason: "b" })],
+			view: view([], []),
+			legal: [],
+		};
+		expect(replayMarks(step)?.event).toBe(step.entries[2]);
+		expect(replayMarks({ entries: [ev(1, { type: "end_turn", player: 0 })], view: view([], []), legal: [] })?.event).toBeUndefined();
+	});
+
 	it("an unknown card draws nothing and an empty step has no marks", () => {
 		const step: Step = { entries: [ev(1, { card: card("archer"), target: card("knight") })], view: view([], []), legal: [], before: view([], []) };
 		expect(replayMarks(step)).toMatchObject({ from: undefined, to: undefined });

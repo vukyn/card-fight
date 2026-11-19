@@ -1,10 +1,14 @@
 import type { CursorPos } from "@/components/duel";
 import type { Card, GameEvent, Unit } from "@/types";
-import type { Step } from "./replay";
+import { AGENT_MOVES, type Step } from "./replay";
 
 export interface ReplayMarks {
-	/** The step's first event: the move the bubble shows, with its reason. */
-	event: GameEvent;
+	/**
+	 * The agent move the bubble shows, with its reason: the step's first agent action, else its
+	 * last agent entry with a reason. Undefined when the step has neither (the table then falls
+	 * back to the log's last agent reason) — never the human's own event.
+	 */
+	event?: GameEvent;
 	usedCard?: Card;
 	from?: CursorPos;
 	/** A slot of yours, or `"hp"` for a direct attack on you. */
@@ -24,10 +28,12 @@ function slotOf(field: Unit[], id: string | undefined): number | undefined {
  * view, where the card now stands. Display only: a miss just draws no arrow.
  */
 export function replayMarks(step: Step): ReplayMarks | undefined {
-	const event = step.entries[0];
-	if (!event) return undefined;
+	if (step.entries.length === 0) return undefined;
 	const you = step.view.you;
 	const byAgent = (entry: GameEvent) => entry.player !== you;
+	const event =
+		step.entries.find((entry) => byAgent(entry) && (AGENT_MOVES.has(entry.type) || entry.type === "end_turn")) ??
+		[...step.entries].reverse().find((entry) => byAgent(entry) && !!entry.reason);
 
 	const attack = step.entries.find((entry) => entry.type === "attack" && byAgent(entry));
 	if (attack) {

@@ -25,6 +25,7 @@ export function createMatchSocket(
 	let closed = false;
 
 	const connect = () => {
+		if (closed) return;
 		onConnection("connecting");
 		const current = new Impl(url);
 		socket = current;
@@ -39,6 +40,8 @@ export function createMatchSocket(
 		current.onclose = () => {
 			if (closed || socket !== current) return;
 			onConnection("lost");
+			// The caller may have closed the socket from its "lost" handler.
+			if (closed) return;
 			timer = setTimeout(connect, retryMs);
 		};
 	};

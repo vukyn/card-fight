@@ -12,7 +12,7 @@ export interface Step {
 export interface ReplayState {
 	shown: { view?: PlayerView; legal: Action[]; log: GameEvent[] };
 	queue: Step[];
-	/** The step most recently ticked into view; `entries[0]` drives the table's bubble. */
+	/** The step most recently ticked into view; its agent move (`replayMarks`) drives the table's bubble. */
 	current?: Step;
 }
 
@@ -28,7 +28,8 @@ function apply(shown: ReplayState["shown"], step: Step): ReplayState["shown"] {
 	return { view: step.view, legal: step.legal, log: [...shown.log, ...step.entries] };
 }
 
-const AGENT_MOVES = new Set(["summon", "change_stance", "attack", "to_battle", "end_battle", "discard"]);
+/** Event types that are a real move of the agent (ending the turn is not one). */
+export const AGENT_MOVES: ReadonlySet<string> = new Set(["summon", "change_stance", "attack", "to_battle", "end_battle", "discard"]);
 
 /** Applies every step at once; `current` becomes the last flushed step holding a real agent move. */
 function flush(state: ReplayState, steps: Step[], agentSeat: PlayerId): ReplayState {

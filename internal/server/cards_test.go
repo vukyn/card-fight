@@ -119,3 +119,37 @@ func TestCardImageRoute(t *testing.T) {
 		t.Fatalf("evil host status = %d", resp.StatusCode)
 	}
 }
+
+// A file name with a space is a valid bare name: the listed URL is escaped and
+// the route serves the file at that URL.
+func TestCardImageNameWithSpace(t *testing.T) {
+	imagesDir := t.TempDir()
+	art := []byte("RIFFbigwolf")
+	if err := os.WriteFile(filepath.Join(imagesDir, "big wolf.webp"), art, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ts := cardsServer(t, imagesDir, map[string]string{"wolf": "big wolf.webp"})
+	resp, err := http.Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []map[string]any
+	err = json.NewDecoder(resp.Body).Decode(&out)
+	resp.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, _ := out[1]["image"].(string)
+	if img != "/cards/img/big%20wolf.webp" {
+		t.Fatalf("image = %q", img)
+	}
+	resp, err = http.Get(ts.URL + img)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != 200 || string(body) != string(art) {
+		t.Fatalf("status = %d body = %q", resp.StatusCode, body)
+	}
+}

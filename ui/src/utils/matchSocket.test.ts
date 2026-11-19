@@ -57,6 +57,21 @@ describe("createMatchSocket", () => {
 		expect(states).toEqual(["connecting", "open"]);
 	});
 
+	it("does not reconnect when the caller closes it from the lost handler", () => {
+		const live = createMatchSocket(
+			"m1",
+			() => {},
+			(c) => {
+				if (c === "lost") live.close();
+			},
+			{ WebSocket: FakeWS, retryMs: 50 },
+		);
+		FakeSocket.instances[0].open();
+		FakeSocket.instances[0].drop();
+		vi.advanceTimersByTime(500);
+		expect(FakeSocket.instances).toHaveLength(1);
+	});
+
 	it("uses wss on https", () => {
 		vi.stubGlobal("location", { protocol: "https:", host: "h" });
 		createMatchSocket("m1", () => {}, () => {}, { WebSocket: FakeWS });

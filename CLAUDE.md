@@ -45,7 +45,7 @@ runs/<match-id>/      per-match logs + the agent workdir (gitignored)
 
 ```bash
 make run          # go run ./cmd/arena  -> http://127.0.0.1:8080 (serves the last build-web output)
-make build-web    # npm install + vite build, moved to internal/web/dist (before go build)
+make build-web    # npm ci + vite build, moved to internal/web/dist (before go build)
 make build        # build-web, then go build -o bin/arena ./cmd/arena
 make web          # Vite dev server on 127.0.0.1:5173; needs `make run` beside it
 make test         # go test ./cmd/... ./internal/...
@@ -64,24 +64,26 @@ match spends subscription quota: one play session plus one review session.
 
 **Loopback is the security boundary.** Nothing else authenticates the MCP endpoint.
 
-- **Loopback-only listener.** `loopbackURL` (`cmd/arena/main.go:25`) refuses any `-addr` host
+- **Loopback-only listener.** `loopbackURL` in `cmd/arena/main.go` refuses any `-addr` host
   other than `127.0.0.1`, `localhost` or `::1` — including `""`, `0.0.0.0` and `::`. The process
   exits with code 2 instead of listening.
-- **Host allowlist.** `hostAllowList` (`internal/server/server.go:206`) wraps the whole mux and
+- **Host allowlist.** `hostAllowList` in `internal/server/server.go` wraps the whole mux and
   answers 403 unless the Host is `127.0.0.1`, `localhost` or `::1`. It is the DNS-rebinding
   defence; it also covers `/mcp/`.
-- **WebSocket same-origin.** `websocket.Accept(w, r, nil)` (`internal/server/ws.go:88`) keeps
+- **WebSocket same-origin.** `websocket.Accept(w, r, nil)` in `internal/server/ws.go` keeps
   coder/websocket's default Origin check (Origin host must equal Host). Never pass
   `InsecureSkipVerify` or broad `OriginPatterns`. `TestWSRejectsForeignOrigin` guards it.
 - **JSON content-type CSRF guard.** `POST /api/matches` rejects any Content-Type other than
-  `application/json` with 415 (`internal/server/server.go:120`), so a cross-site HTML form
-  cannot start a match. Its body is capped at 64 KiB (`maxCreateBody`, 413 above it).
+  `application/json` with 415 (the content-type check in `handleCreate`,
+  `internal/server/server.go`), so a cross-site HTML form cannot start a match. Its body is
+  capped at 64 KiB (`maxCreateBody`, 413 above it).
 - **`/mcp/` is unauthenticated by design.** The loopback listener plus the Host allowlist are
   its only protection. ⚠️ Any change that binds off loopback (multiplayer, LAN play, a deploy)
   must add real auth to `/mcp/` first — anyone who can reach it can play the agent's seat and
   overwrite `agent/lessons.md`.
 
-**The agent child stays sandboxed.** The CLI args are built in `internal/agent/workdir.go:118`:
+**The agent child stays sandboxed.** The CLI args are built by `BuildArgs` in
+`internal/agent/workdir.go`:
 
 - `--tools ""` — no built-in tools (no file, shell or web access). The agent cannot read logs,
   the opponent's hand or deck order; it sees only what `View(seat)` exposes.

@@ -119,10 +119,26 @@ func LoadDecks(dir string, pool map[string]engine.Card) (map[string]Deck, error)
 	return decks, nil
 }
 
+// ValidImageName accepts a bare file name (no path separator, no "..", no NUL)
+// with an allowed image extension and a non-empty stem. The image route and
+// LoadImages share it, so a name the loader keeps is one the route serves.
+func ValidImageName(name string) bool {
+	if name == "" || name == "." || name == ".." ||
+		strings.ContainsAny(name, `/\`) || strings.Contains(name, "..") || strings.ContainsRune(name, 0) {
+		return false
+	}
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".png", ".jpg", ".jpeg", ".webp":
+		return len(name) > len(filepath.Ext(name))
+	}
+	return false
+}
+
 // LoadImages returns card id -> image file name, as declared by `image:` in the
-// YAML files of dir (cards without one are absent). A declared file that is
-// missing from <dir>/images only logs a warning and stays in the map, so the UI
-// can fall back to a placeholder.
+// YAML files of dir (cards without one are absent). A name that fails
+// ValidImageName logs a warning and is skipped. A declared file that is missing
+// from <dir>/images only logs a warning and stays in the map, so the UI can fall
+// back to a placeholder.
 func LoadImages(dir string) (map[string]string, error) {
 	files, err := yamlFiles(dir)
 	if err != nil {
@@ -140,6 +156,10 @@ func LoadImages(dir string) (map[string]string, error) {
 		}
 		for _, c := range list {
 			if c.Image == "" {
+				continue
+			}
+			if !ValidImageName(c.Image) {
+				log.Printf("cards: card %q declares invalid image name %q (want a bare .png/.jpg/.jpeg/.webp file name); ignored", c.ID, c.Image)
 				continue
 			}
 			images[c.ID] = c.Image

@@ -3,10 +3,13 @@ package server
 import (
 	"mime"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/vukyn/card-fight/internal/cards"
 )
 
 // imageURLPrefix is where handleCardImage is mounted.
@@ -26,7 +29,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 	for id, c := range s.pool {
 		it := item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF}
 		if f := s.cfg.Images[id]; f != "" {
-			it.Image = imageURLPrefix + f
+			it.Image = imageURLPrefix + url.PathEscape(f)
 		}
 		out = append(out, it)
 	}
@@ -34,25 +37,12 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// validImageName accepts a bare file name with an allowed image extension.
-func validImageName(name string) bool {
-	if name == "" || name == "." || name == ".." ||
-		strings.ContainsAny(name, `/\`) || strings.Contains(name, "..") || strings.ContainsRune(name, 0) {
-		return false
-	}
-	switch strings.ToLower(filepath.Ext(name)) {
-	case ".png", ".jpg", ".jpeg", ".webp":
-		return len(name) > len(filepath.Ext(name))
-	}
-	return false
-}
-
 // handleCardImage serves one file from ImagesDir. The name is validated as a
 // bare file name, and the file is opened through os.Root, which refuses any
 // path (including symlinks) that would leave the directory.
 func (s *Server) handleCardImage(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("file")
-	if s.cfg.ImagesDir == "" || !validImageName(name) {
+	if s.cfg.ImagesDir == "" || !cards.ValidImageName(name) {
 		http.NotFound(w, r)
 		return
 	}

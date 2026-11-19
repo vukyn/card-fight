@@ -9,3 +9,4 @@ export * from "./replay";
 export * from "./link";
 export * from "./pointer";
 export * from "./replayMarks";
+export * from "./matchHash";

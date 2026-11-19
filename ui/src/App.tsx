@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { DuelPage, StartPage } from "@/pages";
+import { parseMatchHash } from "@/utils";
 
-const hashId = () => decodeURIComponent(location.hash.slice(1)) || undefined;
+/** The match id in the hash; a malformed hash is cleared and shows the start screen. */
+const hashId = () => {
+	const id = parseMatchHash(location.hash);
+	if (!id && location.hash) history.replaceState(null, "", location.pathname + location.search);
+	return id;
+};
 
 /** `#<matchId>` shows that match (a reload resumes it), no hash shows the start screen. */
 export function App() {
