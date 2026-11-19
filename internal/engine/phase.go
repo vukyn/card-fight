@@ -43,9 +43,17 @@ func (g *Game) drawPhase() {
 	g.enterPhase(PhaseMain1)
 }
 
-// endPhase finishes the turn.
+// endPhase waits for discards while the hand is over the limit, then finishes the turn.
 func (g *Game) endPhase() {
+	if g.mustDiscard() {
+		return
+	}
 	g.passTurn()
+}
+
+// mustDiscard reports whether the current player holds more cards than the hand limit; 0 means no limit.
+func (g *Game) mustDiscard() bool {
+	return g.rules.MaxHand > 0 && len(g.hands[g.current]) > g.rules.MaxHand
 }
 
 // passTurn closes the end phase and hands the turn to the other player.

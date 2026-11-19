@@ -118,3 +118,35 @@ func TestViewNoLeakJSON(t *testing.T) {
 	mustApply(t, g, 0, "summon:0:attack")
 	check("after summon", g.hands[0])
 }
+
+func TestViewEventsDiscardPublic(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = deckOf(5, 1, 1)
+	mustApply(t, g, 0, "end_turn") // P1's turn
+	mustApply(t, g, 1, "end_turn") // P0 draws to 6
+	mustApply(t, g, 0, "end_turn")
+	mustApply(t, g, 0, "discard:0")
+	evs := ViewEvents(g.Log(), 1)
+	discards, draws := 0, 0
+	for _, e := range evs {
+		switch {
+		case e.Type == EvDiscard:
+			discards++
+			if e.Card == nil {
+				t.Fatal("discard card hidden")
+			}
+		case e.Type == EvDraw && e.Player == 0:
+			draws++
+			if e.Card != nil {
+				t.Fatal("P0 draw leaked")
+			}
+		case e.Type == EvPhaseStart || e.Type == EvPhaseEnd:
+			if e.Card != nil {
+				t.Fatalf("phase event has card: %+v", e)
+			}
+		}
+	}
+	if discards != 1 || draws == 0 {
+		t.Fatalf("discards=%d draws=%d", discards, draws)
+	}
+}

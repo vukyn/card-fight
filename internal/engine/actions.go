@@ -11,6 +11,7 @@ const (
 	ActToBattle     ActionType = "to_battle"
 	ActEndBattle    ActionType = "end_battle"
 	ActEndTurn      ActionType = "end_turn"
+	ActDiscard      ActionType = "discard"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -46,6 +47,8 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 	case PhaseBattle:
 		acts = append(acts, g.attackActions(p)...)
 		acts = append(acts, newAction("end_battle", ActEndBattle))
+	case PhaseEnd:
+		return g.discardActions(p)
 	default:
 		return nil
 	}
@@ -71,6 +74,20 @@ func (g *Game) mainActions(p PlayerID) []Action {
 		}
 		a := newAction(fmt.Sprintf("stance:%d", i), ActChangeStance)
 		a.FieldIdx = i
+		acts = append(acts, a)
+	}
+	return acts
+}
+
+// discardActions lists one discard per hand card while the hand is over the limit; nil otherwise.
+func (g *Game) discardActions(p PlayerID) []Action {
+	if !g.mustDiscard() {
+		return nil
+	}
+	acts := make([]Action, 0, len(g.hands[p]))
+	for h := range g.hands[p] {
+		a := newAction(fmt.Sprintf("discard:%d", h), ActDiscard)
+		a.HandIdx = h
 		acts = append(acts, a)
 	}
 	return acts
@@ -147,6 +164,12 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	case ActEndTurn:
 		g.emit(Event{Player: p, Type: EvEndTurn})
 		g.enterPhase(PhaseEnd)
+	case ActDiscard:
+		c := g.hands[p][act.HandIdx]
+		g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
+		g.discard[p] = append(g.discard[p], c)
+		g.emit(Event{Player: p, Type: EvDiscard, Card: &c})
+		g.endPhase()
 	}
 	return append([]Event(nil), g.log[start:]...), nil
 }

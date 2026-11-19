@@ -2,6 +2,7 @@ package engine
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 )
 
@@ -154,5 +155,106 @@ func TestDeckOutAtDrawPhase(t *testing.T) {
 	}
 	if g.Phase() == PhaseMain1 {
 		t.Fatal("entered main1 after deck out")
+	}
+}
+
+func discardIDs(n int) []string {
+	ids := make([]string, n)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("discard:%d", i)
+	}
+	return ids
+}
+
+func TestEndPhaseDiscardDownToFive(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = deckOf(7, 1, 1)
+	mustApply(t, g, 0, "end_turn")
+	if g.Phase() != PhaseEnd || g.Current() != 0 {
+		t.Fatalf("phase=%s current=%d", g.Phase(), g.Current())
+	}
+	if got := legalIDs(g, 0); !equalStrings(got, discardIDs(7)) {
+		t.Fatalf("legal=%v", got)
+	}
+	ev := mustApply(t, g, 0, "discard:0")
+	if ev[0].Type != EvDiscard || ev[0].Player != 0 || ev[0].Card == nil {
+		t.Fatalf("first event=%+v", ev[0])
+	}
+	if g.Phase() != PhaseEnd || g.Current() != 0 {
+		t.Fatalf("after 1st discard phase=%s current=%d", g.Phase(), g.Current())
+	}
+	if got := legalIDs(g, 0); !equalStrings(got, discardIDs(6)) {
+		t.Fatalf("legal=%v", got)
+	}
+	ev = mustApply(t, g, 0, "discard:0")
+	if ev[0].Type != EvDiscard {
+		t.Fatalf("first event=%+v", ev[0])
+	}
+	last := ev[len(ev)-1]
+	if last.Type != EvPhaseStart || last.Detail != string(PhaseMain1) || last.Player != 1 {
+		t.Fatalf("last=%+v", last)
+	}
+	if g.Current() != 1 {
+		t.Fatalf("current=%d", g.Current())
+	}
+	if len(g.discard[0]) != 2 || len(g.hands[0]) != 5 {
+		t.Fatalf("discard=%d hand=%d", len(g.discard[0]), len(g.hands[0]))
+	}
+}
+
+func TestEndPhaseNoDiscardAtFive(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = deckOf(5, 1, 1)
+	ev := mustApply(t, g, 0, "end_turn")
+	for _, e := range ev {
+		if e.Type == EvDiscard {
+			t.Fatal("unexpected discard")
+		}
+	}
+	if g.Current() != 1 || g.Phase() != PhaseMain1 {
+		t.Fatalf("current=%d phase=%s", g.Current(), g.Phase())
+	}
+}
+
+func TestMaxHandZeroMeansNoLimit(t *testing.T) {
+	r := DefaultRuleset()
+	r.MaxHand = 0
+	g, err := New(r, [2][]Card{deckOf(30, 10, 10), deckOf(30, 10, 10)}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.forceState(0, 3)
+	g.hands[0] = deckOf(9, 1, 1)
+	mustApply(t, g, 0, "end_turn")
+	if g.Current() != 1 || g.Phase() != PhaseMain1 {
+		t.Fatalf("current=%d phase=%s", g.Current(), g.Phase())
+	}
+}
+
+func TestLongGameReachesDeckOut(t *testing.T) {
+	g := newDefault(t, 1)
+	maxHand := g.rules.MaxHand
+	for i := 0; i < 200; i++ {
+		if _, over := g.Winner(); over {
+			break
+		}
+		p := g.Current()
+		id := "end_turn"
+		if hasPrefixID(g, p, "discard:0") {
+			id = "discard:0"
+		}
+		ev := mustApply(t, g, p, id)
+		for _, e := range ev {
+			if e.Type == EvTurnStart && len(g.hands[p]) > maxHand {
+				t.Fatalf("player %d passed with hand %d", p, len(g.hands[p]))
+			}
+		}
+	}
+	if _, over := g.Winner(); !over {
+		t.Fatal("game not over after 200 actions")
+	}
+	log := g.Log()
+	if last := log[len(log)-1]; last.Type != EvGameOver || last.Detail != "deck_out" {
+		t.Fatalf("last=%+v", last)
 	}
 }
