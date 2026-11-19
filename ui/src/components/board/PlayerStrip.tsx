@@ -102,7 +102,9 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 
 			{who === "me" && (
 				<>
-					<Text as="p" fontSize="xs" color="panel.muted" display={{ base: "none", lg: "block" }}>
+					{/* Below xl the buttons leave the hint a sliver: it wraps a word per line, grows the
+					    strip and pushes the opponent's HP box (a direct-attack target) off the top. */}
+					<Text as="p" fontSize="xs" color="panel.muted" display={{ base: "none", xl: "block" }}>
 						{KEY_HINTS.map((hint, index) => (
 							<Fragment key={hint.keys}>
 								{index > 0 && " · "}

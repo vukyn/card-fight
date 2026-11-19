@@ -39,6 +39,7 @@ function firstOf(scenario: Scenario, type: string): GameEvent {
 const DESKTOP = { viewport: { value: "desktop", isRotated: false } };
 const FULLART = { skin: "fullart" };
 const LAPTOP = { viewport: { value: "laptop", isRotated: false } };
+const TABLET = { viewport: { value: "tablet_landscape", isRotated: false } };
 
 /**
  * The table must fit the viewport. The root clips (`overflow: hidden`), so the page
@@ -140,6 +141,21 @@ export const MyMain1Laptop: Story = {
 	play: async (context) => {
 		await expectViewport(1280, 720);
 		await MyMain1.play?.(context);
+	},
+};
+
+/**
+ * MyMain1 at 1024×768. Below 1280 px the key hint gives way to the phase buttons: squeezed
+ * beside them it wrapped a word per line, tripled your strip and pushed Claude's HP box off the top.
+ */
+export const MyMain1Tablet: Story = {
+	...MyMain1,
+	globals: TABLET,
+	play: async (context) => {
+		await expectViewport(1024, 768);
+		await MyMain1.play?.(context);
+		const strip = context.canvasElement.querySelector<HTMLElement>('[data-who="me"]')!.getBoundingClientRect();
+		await expect(strip.height).toBeLessThan(80);
 	},
 };
 
