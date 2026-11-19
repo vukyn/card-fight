@@ -174,8 +174,21 @@ function renderField(container, units, mine) {
   }
 }
 
+const PHASES = [["draw", "Draw"], ["main1", "Main 1"], ["battle", "Battle"], ["main2", "Main 2"], ["end", "End"]];
+const PHASE_LABEL = Object.fromEntries(PHASES);
+
+function renderPhaseBar() {
+  const bar = $("phase-bar");
+  bar.textContent = "";
+  bar.classList.toggle("over", !!view.over);
+  for (const [key, name] of PHASES) {
+    bar.appendChild(el("span", "phase" + (key === view.phase ? " on" : ""), name));
+  }
+}
+
 function render() {
   if (!view) return;
+  renderPhaseBar();
   const o = view.opponent, me = view.me;
   $("opp-info").textContent = `Claude  HP ${o.hp}  Deck ${o.deck_count}  Tay ${o.hand_count}`;
   $("me-info").textContent = `Bạn  HP ${me.hp}  Deck ${me.deck_count}` +
@@ -199,6 +212,8 @@ function label(a) {
     case "summon": return a.stance === "attack" ? "Summon (tấn công)" : "Summon (phòng thủ)";
     case "change_stance": return "Đổi thế";
     case "attack": return a.direct ? "Đánh trực tiếp" : `Tấn công ô ${a.target_idx + 1}`;
+    case "to_battle": return "Vào battle";
+    case "discard": return "Bỏ lá này";
     case "end_battle": return "Kết thúc battle";
     case "end_turn": return "Kết thúc lượt";
   }
@@ -211,7 +226,7 @@ function renderActions() {
   const has = (t) => legal.some((a) => a.type === t);
   const picked = legal.filter((a) => {
     if (!sel) return false;
-    if (sel.kind === "hand") return a.type === "summon" && a.hand_idx === sel.idx;
+    if (sel.kind === "hand") return (a.type === "summon" || a.type === "discard") && a.hand_idx === sel.idx;
     return (a.type === "change_stance" && a.field_idx === sel.idx) ||
       (a.type === "attack" && a.attacker_idx === sel.idx);
   });
@@ -220,7 +235,7 @@ function renderActions() {
     b.onclick = () => send({ type: "play", action_id: a.id });
     box.appendChild(b);
   }
-  for (const t of ["end_battle", "end_turn"]) {
+  for (const t of ["to_battle", "end_battle", "end_turn"]) {
     const a = legal.find((x) => x.type === t);
     const b = el("button", "", label({ type: t }));
     b.disabled = !a || !has(t);
@@ -243,6 +258,16 @@ function addLog(e) {
     case "attack": t = `${who}: ${e.card.name} tấn công ${e.target ? e.target.name : "trực tiếp"}`; break;
     case "damage": t = `${who} nhận ${e.amount} sát thương` + (e.detail ? ` (${e.detail})` : ""); break; // e.player = victim
     case "destroy": t = `${e.card ? e.card.name : "?"} bị tiêu diệt`; break;
+    case "to_battle": t = `${who} vào battle`; break;
+    case "discard": t = `${who} bỏ ${e.card ? e.card.name : "1 lá"}`; break;
+    case "phase_start": {
+      const sep = el("div", "log-line phase-line", `— ${PHASE_LABEL[e.detail] || e.detail} —`);
+      const lg = $("log");
+      lg.appendChild(sep);
+      lg.scrollTop = lg.scrollHeight;
+      return;
+    }
+    case "phase_end": return;
     case "end_battle": t = `${who} kết thúc battle`; break;
     case "end_turn": t = `${who} kết thúc lượt`; break;
     case "game_over": t = "Hết ván" + (e.detail ? ": " + e.detail : ""); break;
