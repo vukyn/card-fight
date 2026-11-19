@@ -5,3 +5,6 @@ procs:
   test:
     shell: make test
     autostart: false
+  storybook:
+    shell: make storybook
+    autostart: false

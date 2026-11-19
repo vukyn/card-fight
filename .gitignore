@@ -21,3 +21,10 @@ agent/lessons.history/
 
 # Superpowers scratch (brainstorm mockups, SDD ledgers)
 .superpowers/
+
+# UI build output / Storybook
+ui/dist/
+ui/storybook-static/
+ui/debug-storybook.log
+ui/.vitest-attachments/
+ui/src/**/__screenshots__/
