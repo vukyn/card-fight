@@ -38,6 +38,10 @@ const config = defineConfig({
 				replay: {
 					arrow: { value: "#ff6b4a" },
 				},
+				// Status dot of a running agent.
+				agent: {
+					running: { value: "#4ade80" },
+				},
 				stat: {
 					atk: { value: "#ff7a7a" },
 					def: { value: "#7ab8ff" },

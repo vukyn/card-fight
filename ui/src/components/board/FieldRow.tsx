@@ -19,11 +19,14 @@ const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
 	opponent: "Field đối thủ",
 };
 
-/** A side's monster slots, always `slots` of them; empty ones draw a dashed outline. */
+/**
+ * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
+ * never dropped); empty ones draw a dashed outline.
+ */
 export function FieldRow({ units, slots, owner, skin, catalog, cursorIdx, targetIdxs = [], usedIdxs = [] }: FieldRowProps) {
 	return (
 		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
-			{Array.from({ length: slots }, (_, index) => {
+			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
 				const unit = units[index];
 				return (
 					<FieldZone

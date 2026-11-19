@@ -9,6 +9,7 @@ const SWATCHES = [
 	{ token: "cursor.ring", hex: "#ffd23f" },
 	{ token: "cursor.ink", hex: "#1f1a0a" },
 	{ token: "replay.arrow", hex: "#ff6b4a" },
+	{ token: "agent.running", hex: "#4ade80" },
 	{ token: "stat.atk", hex: "#ff7a7a" },
 	{ token: "stat.def", hex: "#7ab8ff" },
 	{ token: "parchment.bg", hex: "#f1e4c3" },

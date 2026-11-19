@@ -1,8 +1,16 @@
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 
+/** One entry of GET /api/decks: `key` is what POST /api/matches takes, `name` is shown. */
+export interface DeckOption {
+	key: string;
+	name: string;
+}
+
 export interface StartScreenProps {
-	decks: string[];
+	decks: DeckOption[];
+	/** Key of your chosen deck. */
 	humanDeck: string;
+	/** Key of Claude's chosen deck. */
 	agentDeck: string;
 	/** Which control the keyboard cursor is on. */
 	focused: "human" | "agent" | "start";
@@ -84,7 +92,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error }: Sta
 }
 
 /** One deck choice: every deck as a chip, the chosen one filled; the row ringed when focused. */
-function DeckPicker({ label, decks, value, focused }: { label: string; decks: string[]; value: string; focused: boolean }) {
+function DeckPicker({ label, decks, value, focused }: { label: string; decks: DeckOption[]; value: string; focused: boolean }) {
 	return (
 		<Stack gap="2" data-focused={focused || undefined}>
 			<Text fontSize="sm" fontWeight="600" color={focused ? "cursor.ring" : "panel.fg"}>
@@ -104,10 +112,11 @@ function DeckPicker({ label, decks, value, focused }: { label: string; decks: st
 				{...(focused && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 			>
 				{decks.map((deck) => {
-					const chosen = deck === value;
+					const chosen = deck.key === value;
 					return (
 						<Box
-							key={deck}
+							key={deck.key}
+							data-deck={deck.key}
 							role="radio"
 							aria-checked={chosen}
 							flex="1"
@@ -126,7 +135,7 @@ function DeckPicker({ label, decks, value, focused }: { label: string; decks: st
 									▸
 								</Box>
 							)}
-							{deck}
+							{deck.name}
 						</Box>
 					);
 				})}

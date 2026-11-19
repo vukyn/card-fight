@@ -4,14 +4,14 @@ run:
 	go run ./cmd/arena
 
 test:
-	go test ./...
+	go test ./cmd/... ./internal/...
 
 # Vite dev server for the new React UI in ui/ (web/ keeps serving the game
 # until phase 2).
 web:
 	cd ui && npm run dev
 
-# Storybook on 0.0.0.0:6006.
+# Storybook on 127.0.0.1:6006 (loopback only, like the game).
 storybook:
 	cd ui && npm run storybook
 

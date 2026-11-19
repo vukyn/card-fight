@@ -19,6 +19,10 @@ export interface PlayerStripProps {
 	buttons?: PhaseButton[];
 	/** Extra status shown before the hand count, e.g. the agent's state. */
 	status?: ReactNode;
+	/** The HP box is a legal target: a direct attack, offered when the defender's field is empty. */
+	hpTarget?: boolean;
+	/** The keyboard cursor stands on the HP box. */
+	hpCursor?: boolean;
 }
 
 const KEY_HINTS: { keys: string; text: string }[] = [
@@ -30,7 +34,7 @@ const KEY_HINTS: { keys: string; text: string }[] = [
 ];
 
 /** A player's row: HP, whose turn it is, and either the opponent's hand count or your key hints and phase buttons. */
-export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status }: PlayerStripProps) {
+export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false }: PlayerStripProps) {
 	return (
 		<Flex
 			as="section"
@@ -53,6 +57,10 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 				<Flex
 					// Anchor for overlays that point at a player's HP (a replayed direct attack).
 					data-hp
+					data-target={hpTarget || undefined}
+					role={hpTarget ? "group" : undefined}
+					aria-label={hpTarget ? `Đánh trực tiếp vào HP ${label}: ${hp}, mục tiêu hợp lệ` : undefined}
+					aria-current={hpCursor ? "true" : undefined}
 					align="baseline"
 					gap="1"
 					px="2.5"
@@ -61,6 +69,8 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 					bg="blackAlpha.600"
 					borderWidth="1px"
 					borderColor="stat.atk"
+					// Same language as a targetable field slot: a red glow around the box.
+					boxShadow={hpTarget ? "0 0 0 2px {colors.stat.atk}, 0 0 16px {colors.stat.atk}" : undefined}
 				>
 					<Text as="span" fontSize="xs" fontWeight="600" color="stat.atk">
 						HP

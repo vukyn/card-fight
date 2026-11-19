@@ -48,5 +48,5 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 ## Test
 
 ```
-go test ./... -race
+go test ./cmd/... ./internal/... -race
 ```

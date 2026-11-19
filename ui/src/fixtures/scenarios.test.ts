@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIOS } from "./scenarios";
+import { MAX_FIELD, SCENARIOS } from "./scenarios";
 
 const all = Object.entries(SCENARIOS);
 
@@ -52,5 +52,51 @@ describe("duel fixtures", () => {
         if (acting.has(e.type)) expect(e.player, `${name}#${e.seq}`).toBe(seatOf(e.turn));
       }
     }
+  });
+
+  it("main phase offers both summons for every hand card while a summon is still allowed", () => {
+    for (const [name, s] of all) {
+      const { view } = s;
+      const myMain = !view.over && view.current === view.you && (view.phase === "main1" || view.phase === "main2");
+      if (!myMain || s.summoned || view.me.field.length >= MAX_FIELD) continue;
+      (view.me.hand ?? []).forEach((_, h) => {
+        for (const stance of ["attack", "defense"]) {
+          const found = s.legal.some((a) => a.type === "summon" && a.hand_idx === h && a.stance === stance);
+          expect(found, `${name}: summon ${h} ${stance}`).toBe(true);
+        }
+      });
+    }
+  });
+
+  it("every unit that may change stance has its stance action", () => {
+    for (const [name, s] of all) {
+      const { view } = s;
+      const myMain = !view.over && view.current === view.you && (view.phase === "main1" || view.phase === "main2");
+      if (!myMain) continue;
+      view.me.field.forEach((u, i) => {
+        const may = !u.stance_changed && !u.attacked && u.summoned_turn !== view.turn;
+        expect(s.legal.some((a) => a.type === "change_stance" && a.field_idx === i), `${name}: stance ${i}`).toBe(may);
+      });
+    }
+  });
+
+  it("a direct attack is offered only against an empty field", () => {
+    for (const [name, s] of all) {
+      for (const a of s.legal.filter((action) => action.type === "attack")) {
+        expect(a.direct, `${name}/${a.id}`).toBe(s.view.opponent.field.length === 0);
+      }
+    }
+    expect(SCENARIOS.myBattleDirect.legal.some((a) => a.direct)).toBe(true);
+  });
+
+  it("nothing is legal outside your turn", () => {
+    for (const [name, s] of all) {
+      if (s.view.over || s.view.current !== s.view.you) expect(s.legal, name).toEqual([]);
+    }
+  });
+
+  it("a hidden Claude draw is in some log", () => {
+    const hidden = all.some(([, s]) => s.log.some((e) => e.type === "draw" && e.player !== s.view.you && !e.card));
+    expect(hidden).toBe(true);
   });
 });

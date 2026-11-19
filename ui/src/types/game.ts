@@ -13,6 +13,7 @@ export interface Card {
 
 /** Catalog entry from GET /api/cards. */
 export interface CardInfo extends Card {
+  /** Ready-to-use image URL (e.g. `/cards/img/<file>`), used as-is; absent when the card has no art. */
   image?: string;
 }
 
@@ -114,6 +115,11 @@ export interface Scenario {
   legal: Action[];
   log: GameEvent[];
   catalog: Record<string, CardInfo>;
-  agentStatus: AgentStatus;
+  agent: AgentState;
   agentItems: AgentItem[];
+  /**
+   * Fixture-only: whether the seat to act already summoned this turn. The engine keeps this
+   * out of the view, but `legal` depends on it.
+   */
+  summoned?: boolean;
 }

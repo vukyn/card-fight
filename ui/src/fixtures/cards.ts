@@ -1,5 +1,10 @@
 import type { Card, CardInfo } from "@/types";
 
+/*
+ * `image` is a ready-to-use URL, as phase 2's GET /api/cards will send it (`/cards/img/<file>`).
+ * These SVG fixtures are served by Storybook only (.storybook/public); the real image route
+ * accepts png/jpg/jpeg/webp.
+ */
 const raw: CardInfo[] = [
   { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, image: "/fixtures/goblin.svg" },
   { id: "slime", name: "Slime", atk: 1, def: 2, image: "/fixtures/missing-image.svg" },

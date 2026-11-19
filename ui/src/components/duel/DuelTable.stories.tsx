@@ -1,6 +1,6 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
-import type { Action, Scenario, Skin, Stance, Unit } from "@/types";
+import type { Action, GameEvent, Scenario, Skin, Stance, Unit } from "@/types";
 import { card, SCENARIOS } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 
@@ -17,7 +17,7 @@ function fromScenario(scenario: Scenario): DuelTableProps {
 		skin: "parchment",
 		fieldSlots: 3,
 		log: scenario.log,
-		agentStatus: scenario.agentStatus,
+		agent: scenario.agent,
 		agentItems: scenario.agentItems,
 		onRestart: fn(),
 		onNewGame: fn(),
@@ -29,7 +29,15 @@ function handActions(legal: Action[], handIdx: number): Action[] {
 	return legal.filter((action) => action.hand_idx === handIdx);
 }
 
+/** The first logged event of a type by Claude: the event a replay step starts from. */
+function firstOf(scenario: Scenario, type: string): GameEvent {
+	const found = scenario.log.find((event) => event.type === type && event.player !== scenario.view.you);
+	if (!found) throw new Error(`${scenario.name}: no ${type} event in the log`);
+	return found;
+}
+
 const DESKTOP = { viewport: { value: "desktop", isRotated: false } };
+const FULLART = { skin: "fullart" };
 const LAPTOP = { viewport: { value: "laptop", isRotated: false } };
 
 /**
@@ -110,7 +118,33 @@ export const MyBattleTargeting: Story = {
 	args: {
 		...fromScenario(SCENARIOS.myBattle),
 		cursor: { row: "oppField", idx: 0 },
-		targeting: { attackerIdx: 0, targetIdxs: [0, 1] },
+		targeting: {
+			attackerIdx: 0,
+			targetIdxs: SCENARIOS.myBattle.legal.flatMap((action) => (action.attacker_idx === 0 && !action.direct ? [action.target_idx] : [])),
+		},
+	},
+};
+
+/** MyBattleTargeting in the fullart skin. */
+export const MyBattleTargetingFullArt: Story = { ...MyBattleTargeting, globals: FULLART };
+
+const direct = SCENARIOS.myBattleDirect;
+
+/**
+ * Battle against an empty field: the only target is Claude's HP box, highlighted like a
+ * field target, with the cursor on it.
+ */
+export const MyBattleDirect: Story = {
+	args: {
+		...fromScenario(direct),
+		cursor: { row: "oppHp", idx: 0 },
+		targeting: { attackerIdx: 0, targetIdxs: [], direct: direct.legal.some((action) => action.attacker_idx === 0 && action.direct) },
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const hp = within(canvasElement).getByRole("group", { name: /Đánh trực tiếp vào HP Claude/ });
+		await expect(hp).toHaveAttribute("aria-current", "true");
+		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-target]')).toHaveLength(0);
 	},
 };
 
@@ -130,26 +164,44 @@ export const ClaudeTurnReplayAttack: Story = {
 	args: {
 		...fromScenario(claudeAttack),
 		replay: {
+			event: firstOf(claudeAttack, "attack"),
 			usedCard: card("archer"),
 			from: { row: "oppField", idx: 1 },
 			to: { row: "myField", idx: 0 },
-			reason: "Archer mạnh hơn Wolf Pup.",
 		},
 	},
 	play: async ({ canvasElement }) => {
 		await expectNoPageScroll();
 		await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[data-testid="replay-arrow"] path[d^="M"]')).not.toBeNull());
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText("Claude: Archer tấn công Wolf Pup").length).toBeGreaterThan(0);
+		await expect(canvas.getByText("“Archer mạnh hơn Wolf Pup.”")).toBeInTheDocument();
+		await expect(canvas.getByText("Claude rút 1 lá")).toBeInTheDocument();
 	},
 };
+
+const claudeDirect = SCENARIOS.claudeTurnDirect;
 
 /** A replayed direct attack: the arrow points at your HP. */
 export const ClaudeTurnReplayDirect: Story = {
 	args: {
-		...fromScenario(claudeAttack),
-		replay: { usedCard: card("archer"), from: { row: "oppField", idx: 1 }, to: "hp", reason: "Sân bạn trống, đánh thẳng." },
+		...fromScenario(claudeDirect),
+		replay: { event: firstOf(claudeDirect, "attack"), usedCard: card("archer"), from: { row: "oppField", idx: 1 }, to: "hp" },
 	},
-	play: ClaudeTurnReplayAttack.play,
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[data-testid="replay-arrow"] path[d^="M"]')).not.toBeNull());
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText("Claude: Archer tấn công trực tiếp").length).toBeGreaterThan(0);
+		await expect(canvas.getByText("“Sân bạn trống, đánh thẳng.”")).toBeInTheDocument();
+		// Your field really is empty: three slots, none holding a unit.
+		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-zone]')).toHaveLength(3);
+		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-zone] [aria-hidden] > *')).toHaveLength(0);
+	},
 };
+
+/** ClaudeTurnReplayDirect in the fullart skin. */
+export const ClaudeTurnReplayDirectFullArt: Story = { ...ClaudeTurnReplayDirect, globals: FULLART };
 
 export const GameOverWin: Story = {
 	args: fromScenario(SCENARIOS.gameOverWin),
@@ -172,7 +224,19 @@ export const AgentStopped: Story = {
 	args: fromScenario(SCENARIOS.agentStopped),
 	play: async ({ canvasElement }) => {
 		await expectNoPageScroll();
-		await expect(within(canvasElement).getByRole("button", { name: /Khởi động lại/i })).toBeInTheDocument();
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("button", { name: /Khởi động lại/i })).toBeInTheDocument();
+		await expect(canvas.getByText(/exit 1/)).toBeInTheDocument();
+		await expect(canvas.getByText(/MCP server cardfight disconnected/)).toBeInTheDocument();
+	},
+};
+
+/** A finished match never offers a restart, even though the caller passes the handler. */
+export const GameOverNoRestart: Story = {
+	args: { ...fromScenario(SCENARIOS.gameOverLose), agent: { state: "stopped", exit_code: 1 } },
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(within(canvasElement).queryByRole("button", { name: /Khởi động lại/i })).toBeNull();
 	},
 };
 
@@ -195,6 +259,9 @@ export const FieldFull: Story = {
 		await expectNoPageScroll();
 	},
 };
+
+/** FieldFull in the fullart skin. */
+export const FieldFullFullArt: Story = { ...FieldFull, globals: { ...DESKTOP, ...FULLART } };
 
 /** FieldFull at 1280×720. */
 export const FieldFullLaptop: Story = {

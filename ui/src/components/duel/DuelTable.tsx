@@ -1,12 +1,15 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
-import type { Action, AgentItem, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { describeEvent } from "@/utils";
 
-/** One stop of the keyboard cursor: a row of the table and a position in it. */
-export type CursorPos = { row: "hand" | "myField" | "oppField" | "buttons"; idx: number };
+/**
+ * One stop of the keyboard cursor: a row of the table and a position in it. `oppHp` is the
+ * opponent's HP box, the stop of a direct attack (its `idx` is always 0).
+ */
+export type CursorPos = { row: "hand" | "myField" | "oppField" | "oppHp" | "buttons"; idx: number };
 
 export interface DuelTableProps {
 	view: PlayerView;
@@ -19,12 +22,22 @@ export interface DuelTableProps {
 	cursor?: CursorPos;
 	/** The open action menu, already filtered to the card under the cursor. */
 	menu?: { actions: Action[]; focusedIdx: number };
-	/** Picking a target for an attack: your attacker and the opponent slots it may hit. */
-	targeting?: { attackerIdx: number; targetIdxs: number[] };
-	/** One step of Claude's replayed turn: the card it used and where its move points. */
-	replay?: { usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp"; reason?: string };
+	/**
+	 * Picking a target for an attack: your attacker, the opponent slots it may hit, and whether
+	 * a direct attack on the opponent's HP is legal (copied from `legal`, never inferred).
+	 */
+	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
+	/**
+	 * One step of Claude's replayed turn: the step's first event (the bubble shows its move and
+	 * its reason), the card it used and where its move points.
+	 */
+	replay?: { event: GameEvent; usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp" };
+	/**
+	 * Events already shown. While a turn is replayed it must hold only the entries replayed so
+	 * far, never the ones still to come (phase 2 contract).
+	 */
 	log: GameEvent[];
-	agentStatus: AgentStatus;
+	agent: AgentState;
 	agentItems: AgentItem[];
 	/** Card shown in the detail panel; defaults to the card under the cursor. */
 	detail?: Card;
@@ -40,7 +53,7 @@ const PHASE_BUTTONS: { key: string; label: string; type: Action["type"] }[] = [
 ];
 
 const AGENT_LABEL: Record<AgentStatus, { text: string; dot: string }> = {
-	running: { text: "đang chạy", dot: "green.400" },
+	running: { text: "đang chạy", dot: "agent.running" },
 	stopped: { text: "đã dừng", dot: "stat.atk" },
 	done: { text: "xong", dot: "panel.muted" },
 };
@@ -55,6 +68,8 @@ function anchorSelector(pos: CursorPos | "hp"): string {
 			return `[data-region="myField"] [data-zone="${pos.idx}"]`;
 		case "oppField":
 			return `[data-region="oppField"] [data-zone="${pos.idx}"]`;
+		case "oppHp":
+			return '[data-who="opponent"] [data-hp]';
 		case "buttons":
 			return `[data-who="me"] button[data-key="${PHASE_BUTTONS[pos.idx]?.key ?? ""}"]`;
 	}
@@ -133,7 +148,7 @@ function Ring({ rect, color, dashed = false }: { rect: DOMRect; color: string; d
 function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string } {
 	if (!cursor) return {};
 	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
-	if (cursor.row === "buttons") return {};
+	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
 	const unit = (cursor.row === "myField" ? view.me : view.opponent).field[cursor.idx];
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
@@ -166,7 +181,7 @@ export function DuelTable({
 	targeting,
 	replay,
 	log,
-	agentStatus,
+	agent,
 	agentItems,
 	detail,
 	onRestart,
@@ -174,32 +189,34 @@ export function DuelTable({
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const { me, opponent } = view;
+	const agentStatus = agent.state;
+	// Display only (turn labels); what can be done always comes from `legal` alone.
 	const isMyTurn = view.current === view.you && !view.over;
-	const discardOnly = isMyTurn && legal.length > 0 && legal.every((action) => action.type === "discard");
+	const discardOnly = legal.length > 0 && legal.every((action) => action.type === "discard");
 
 	const rects = useAnchorRects(rootRef, {
 		cursor: cursor && menu ? anchorSelector(cursor) : undefined,
+		hpCursor: cursor?.row === "oppHp" ? anchorSelector(cursor) : undefined,
 		attacker: targeting ? anchorSelector({ row: "myField", idx: targeting.attackerIdx }) : undefined,
 		replayFrom: replay?.from ? anchorSelector(replay.from) : undefined,
 		replayTo: replay?.to ? anchorSelector(replay.to) : undefined,
 	});
 
-	const actionableHand = isMyTurn
-		? [...new Set(legal.filter((action) => action.hand_idx >= 0).map((action) => action.hand_idx))]
-		: undefined;
+	const actionableHand = [...new Set(legal.filter((action) => action.hand_idx >= 0).map((action) => action.hand_idx))];
 	const usedMine = me.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
 	const usedTheirs = opponent.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
 
 	const buttons: PhaseButton[] = PHASE_BUTTONS.map((button, index) => ({
 		key: button.key,
 		label: button.label,
-		enabled: isMyTurn && legal.some((action) => action.type === button.type),
+		enabled: legal.some((action) => action.type === button.type),
 		focused: cursor?.row === "buttons" && cursor.idx === index,
 	}));
 
 	const pointed = cardAt(view, cursor);
 	const detailCard = detail ?? pointed.card ?? replay?.usedCard;
-	const reasonEvent = lastAgentReason(log, view.you);
+	// A replayed step speaks for itself; otherwise the latest reasoned move of Claude.
+	const bubbleEvent = replay?.event ?? lastAgentReason(log, view.you);
 	const menuTitle = pointed.card?.name ?? "Hành động";
 	const opponentTop = opponent.discard[opponent.discard.length - 1];
 	const myTop = me.discard[me.discard.length - 1];
@@ -232,6 +249,8 @@ export function DuelTable({
 					handCount={opponent.hand_count}
 					isTurn={!view.over && view.current !== view.you}
 					status={<AgentChip status={agentStatus} />}
+					hpTarget={targeting?.direct === true}
+					hpCursor={cursor?.row === "oppHp"}
 				/>
 
 				<Flex data-region="oppField" justify="center" align="center" gap="8">
@@ -306,16 +325,26 @@ export function DuelTable({
 					detail={<CardDetail card={detailCard} image={detailCard && catalog[detailCard.id]?.image} skin={skin} note={detail ? undefined : pointed.note} />}
 					bubble={
 						<ReasonBubble
-							reason={replay?.reason ?? reasonEvent?.reason}
-							actionText={reasonEvent ? describeEvent(reasonEvent, view.you).text : undefined}
+							reason={bubbleEvent?.reason}
+							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you).text : undefined}
 						/>
 					}
-					agent={<AgentPanel status={agentStatus} items={agentItems} onRestart={onRestart} onNewGame={onNewGame} />}
+					agent={
+						<AgentPanel
+							status={agentStatus}
+							items={agentItems}
+							stderr={agent.stderr_tail}
+							exitCode={agent.exit_code}
+							onRestart={view.over ? undefined : onRestart}
+							onNewGame={onNewGame}
+						/>
+					}
 					log={<GameLog events={log} you={view.you} focused={false} />}
 				/>
 			</Box>
 
 			{rects.attacker && <Ring rect={rects.attacker} color="cursor.ring" dashed />}
+			{rects.hpCursor && <Ring rect={rects.hpCursor} color="cursor.ring" />}
 			{rects.replayFrom && <Ring rect={rects.replayFrom} color="replay.arrow" />}
 			{rects.replayFrom && rects.replayTo && <ReplayArrow from={rects.replayFrom} to={rects.replayTo} />}
 			{menu && rects.cursor && rects.root && (

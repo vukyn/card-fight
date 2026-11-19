@@ -20,7 +20,9 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
   table; conventions in `docs/frontend-structure.md` + `docs/chakra-v3.md`). `web/` keeps serving
   the game until phase 2 ends. `make web` (Vite), `make storybook`, `make build-storybook` (tsc +
   build + every story rendered headless; first run needs
-  `cd ui && npx playwright install chromium-headless-shell`), `make test-web`.
+  `cd ui && npx playwright install chromium-headless-shell`), `make test-web`. Storybook binds
+  127.0.0.1; phase 2's Vite dev server must also bind 127.0.0.1 and proxy only `/api` and `/ws`,
+  never `/mcp`.
 - **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no DB, no kuery, no
   Chakra/React in `web/` (React/Chakra live only in `ui/`, until phase 2 ends), no fly.toml. The platform service conventions do not apply here.
 
@@ -46,8 +48,8 @@ runs/<match-id>/      per-match logs + the agent workdir (gitignored)
 
 ```bash
 make run          # go run ./cmd/arena  -> http://127.0.0.1:8080
-make test         # go test ./...
-go test ./... -race
+make test         # go test ./cmd/... ./internal/...
+go test ./cmd/... ./internal/... -race   # never ./... : ui/node_modules ships a Go package (flatted)
 mprocs            # repo-local mprocs.yaml: run (autostart) + test
 ```
 
