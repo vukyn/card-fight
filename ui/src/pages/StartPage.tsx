@@ -78,7 +78,7 @@ export function StartPage({ force = false, onStarted, api = REAL_API }: StartPag
 			<ConfirmDialog
 				open={conflict !== undefined}
 				title="Ván trước chưa xong"
-				body={`${conflict ?? ""}. Dừng ván/agent cũ và tạo ván mới?`}
+				body={`${conflict ?? ""}. Dừng ván/agent cũ và tạo ván mới? Xác nhận sẽ dừng agent và review đang chạy — bài học của ván trước sẽ không được lưu.`}
 				confirmLabel="Dừng và tạo ván mới"
 				onConfirm={() => {
 					setConflict(undefined);

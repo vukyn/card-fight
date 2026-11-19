@@ -56,8 +56,12 @@ export const Conflict: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: /Bắt đầu/ }));
 		const dialog = await body.findByRole("alertdialog");
 		await expect(dialog).toHaveTextContent("Một ván khác đang chạy. Dừng ván/agent cũ và tạo ván mới?");
+		// Confirming kills a running post-game review too: say so, and never make it one keystroke.
+		await expect(dialog).toHaveTextContent("Xác nhận sẽ dừng agent và review đang chạy — bài học của ván trước sẽ không được lưu.");
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Huỷ" })).toHaveFocus());
 		const confirm = within(dialog).getByRole("button", { name: "Dừng và tạo ván mới" });
-		await waitFor(() => expect(confirm).toHaveFocus());
+		await userEvent.tab();
+		await expect(confirm).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(createMatch).toHaveBeenCalledTimes(2));
 		await expect(createMatch).toHaveBeenLastCalledWith({ human_deck: "aggro", agent_deck: "control", force: true });

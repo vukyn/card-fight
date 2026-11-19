@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { ConfirmDialog, DuelTable } from "@/components/duel";
 import { getCards } from "@/apis";
@@ -57,6 +57,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const { skin, cycleSkin } = useSkin();
 	const [logMode, setLogMode] = useState(false);
 	const [confirmNew, setConfirmNew] = useState(false);
+	// Focus target after the "Ván mới" dialog closes: the table, not the panel button, whose
+	// native Enter would reopen the dialog.
+	const tableRef = useRef<HTMLDivElement>(null);
 	const arrowFresh = useFresh(replay.current, ARROW_MS);
 
 	useDuelKeys(
@@ -96,7 +99,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				<Text color="panel.muted" fontSize="sm">
 					Không kết nối được ván {matchId}: id sai, hoặc server đã khởi động lại.
 				</Text>
-				<Button alignSelf="center" bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} onClick={() => onLeave({ force: false })}>
+				<Button autoFocus alignSelf="center" bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} onClick={() => onLeave({ force: false })}>
 					Về màn hình bắt đầu
 				</Button>
 			</Notice>
@@ -116,7 +119,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const agent = state.agent ?? { state: "running" as const, exit_code: 0 };
 
 	return (
-		<Box position="relative">
+		<Box ref={tableRef} data-duel-root tabIndex={-1} position="relative" outline="none">
 			<DuelTable
 				view={view}
 				legal={legal}
@@ -158,6 +161,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					onLeave({ force: true });
 				}}
 				onCancel={() => setConfirmNew(false)}
+				finalFocusEl={() => tableRef.current}
 			/>
 		</Box>
 	);

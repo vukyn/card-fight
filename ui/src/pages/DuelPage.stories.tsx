@@ -227,52 +227,78 @@ export const Gone: Story = {
 		}
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Ván không còn trên server")).toBeInTheDocument();
-		await userEvent.click(canvas.getByRole("button", { name: "Về màn hình bắt đầu" }));
+		// The way back has focus, so Enter alone returns to the start screen.
+		await waitFor(() => expect(canvas.getByRole("button", { name: "Về màn hình bắt đầu" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
 		await expect(onLeave).toHaveBeenCalledWith({ force: false });
 	},
 };
 
 /**
  * The side panel's buttons are reachable without a mouse: Tab focuses one, and Enter presses it
- * natively instead of driving the table cursor; the table keys still work from there.
+ * natively instead of driving the table cursor; the table keys still work from there. Cancelling
+ * the "Ván mới" dialog returns focus to the table, never to that button: otherwise every later
+ * Enter would natively reopen the dialog and two Enters would drop the match.
  */
 export const SidePanelKeyboard: Story = {
 	play: async ({ canvasElement }) => {
 		await connect(snapshot(main1.view));
+		const body = within(document.body);
 		const newGame = within(canvasElement).getByRole("button", { name: "Ván mới" });
 		newGame.focus();
 		await userEvent.keyboard("{Enter}");
-		const dialog = await within(document.body).findByRole("alertdialog");
-		await expect(within(dialog).getByRole("button", { name: "Bỏ ván" })).toBeInTheDocument();
+		const dialog = await body.findByRole("alertdialog");
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Huỷ" })).toHaveFocus());
 		await expect(within(canvasElement).queryByRole("listbox", { name: /Hành động/ })).toBeNull();
 		await userEvent.keyboard("{Escape}");
-		await waitFor(() => expect(within(document.body).queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(body.queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(newGame).not.toHaveFocus());
+
+		// Enter now belongs to the table again: it drives the cursor and never reopens the dialog.
+		await userEvent.keyboard("{Enter}");
+		await expect(body.queryByRole("alertdialog")).toBeNull();
+		await userEvent.keyboard("{Enter}");
+		await expect(body.queryByRole("alertdialog")).toBeNull();
+		await expect(onLeave).not.toHaveBeenCalled();
 
 		// Focus left on a panel button must not swallow the table's own shortcuts.
+		await userEvent.keyboard("{Escape}");
 		newGame.focus();
 		await userEvent.keyboard("t");
-		await expect(plays()).toEqual(["end_turn"]);
+		await expect(plays().at(-1)).toBe("end_turn");
 	},
 };
 
-/** "Ván mới" on an unfinished match asks first; Esc cancels, Enter confirms, the table keys stay off meanwhile. */
+/**
+ * "Ván mới" on an unfinished match asks first. Focus starts on Cancel, so a stray Enter keeps the
+ * match; Esc cancels; Tab + Enter confirms; the table keys stay off meanwhile.
+ */
 export const NewGameConfirm: Story = {
 	play: async ({ canvasElement }) => {
 		await connect(snapshot(main1.view));
 		const body = within(document.body);
 		await userEvent.click(within(canvasElement).getByRole("button", { name: "Ván mới" }));
 		const dialog = await body.findByRole("alertdialog");
-		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Bỏ ván" })).toHaveFocus());
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Huỷ" })).toHaveFocus());
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(body.queryByRole("alertdialog")).toBeNull());
 		await expect(onLeave).not.toHaveBeenCalled();
 
 		await userEvent.click(within(canvasElement).getByRole("button", { name: "Ván mới" }));
 		const again = await body.findByRole("alertdialog");
-		await waitFor(() => expect(within(again).getByRole("button", { name: "Bỏ ván" })).toHaveFocus());
+		await waitFor(() => expect(within(again).getByRole("button", { name: "Huỷ" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(body.queryByRole("alertdialog")).toBeNull());
+		await expect(onLeave).not.toHaveBeenCalled();
+
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "Ván mới" }));
+		const third = await body.findByRole("alertdialog");
+		await waitFor(() => expect(within(third).getByRole("button", { name: "Huỷ" })).toHaveFocus());
+		await userEvent.tab();
+		await expect(within(third).getByRole("button", { name: "Bỏ ván" })).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		await expect(onLeave).toHaveBeenCalledWith({ force: true });
-		// The Enter belonged to the dialog: the table neither opened a menu nor played.
+		// Every Enter belonged to the dialog: the table neither opened a menu nor played.
 		await expect(transport.sent).toEqual([]);
 	},
 };
