@@ -10,7 +10,7 @@ Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bà
   - Cả 2 Attack và ATK bằng nhau: cả 2 bị phá — chỉ đáng khi lá đối thủ quý hơn lá của bạn.
   - `diff = 0` khi mục tiêu Defense: phí lượt tấn công nhưng không mất gì.
 - **Đánh thẳng khi field đối thủ trống**: mất đúng ATK HP — ưu tiên lá ATK cao nhất.
-- **Thứ tự trong lượt**: Main 1 (summon/đổi stance lá sẽ tấn công) → `to_battle` (không có ở lượt 1) → tấn công, phá các lá đe dọa → `end_battle` → Main 2 (summon, và chỉ đổi stance lá chưa tấn công). Lá đã tấn công không đổi stance được nữa; muốn đổi thì đổi ở Main 1 trước khi vào battle.
+- **Thứ tự trong lượt**: Main 1 (summon; đổi stance cho lá có sẵn sẽ tấn công — lá vừa summon không tấn công được lượt này) → `to_battle` (không có ở lượt 1) → tấn công, phá các lá đe dọa → `end_battle` → Main 2 (summon, và chỉ đổi stance lá chưa tấn công). Lá đã tấn công không đổi stance được nữa; muốn đổi thì đổi ở Main 1 trước khi vào battle.
 - **Đổi stance** lá đang Attack yếu sang Defense nếu đối thủ sắp đánh được nó; đổi lá Defense sang Attack khi bạn thắng chỉ số và muốn tấn công lượt này (đổi stance trước rồi tấn công).
 - **Đếm deck**: theo dõi `deck_count` của 2 bên. Ai rút khi deck rỗng sẽ thua; khi deck đối thủ ít hơn của bạn, chơi phòng thủ kéo dài có thể thắng bằng deck-out.
 - **Theo dõi HP**: khi HP đối thủ ≤ tổng ATK các lá có thể đánh thẳng, dồn đánh để kết thúc; khi HP mình thấp, tránh mọi đòn có `diff < 0`.

@@ -115,6 +115,13 @@ func TestEndTurnEventOrder(t *testing.T) {
 	if got := phaseSeq(evts); !equalStrings(got, want) {
 		t.Fatalf("got %v", got)
 	}
+	// phase_end(end) belongs to the ending turn; turn_start to the new one.
+	if e := evts[3]; e.Turn != 3 || e.Player != 0 {
+		t.Fatalf("phase_end end: turn=%d player=%d", e.Turn, e.Player)
+	}
+	if e := evts[4]; e.Turn != 4 || e.Player != 1 {
+		t.Fatalf("turn_start: turn=%d player=%d", e.Turn, e.Player)
+	}
 	if g.Current() != 1 || g.Turn() != 4 || g.Phase() != PhaseMain1 {
 		t.Fatalf("cur=%d turn=%d phase=%q", g.Current(), g.Turn(), g.Phase())
 	}

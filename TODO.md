@@ -65,7 +65,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-001` **The effect script language is not chosen.**
       Raised 2026-11-19 out of spec section 10 (open questions).
-      Attach point for phase effects: `enterPhase` in `internal/engine/phase.go` (the single phase-transition point; it emits `phase_start` / `phase_end`).
+      Attach point for phase effects: `enterPhase` in `internal/engine/phase.go` (the single phase-transition point; it emits `phase_start` / `phase_end` and passes the turn on End → Draw).
+      ⚠️ A game over mid-phase (e.g. deck-out in Draw) emits `game_over` with no closing `phase_end`, so effect code must not assume every `phase_start` has a matching `phase_end`.
 
       **Options.** Declarative YAML, Lua via `gopher-lua`, or Starlark. Current lean: YAML first, with Lua kept as the escape hatch when YAML cannot express an effect. Unmeasured: no effect has been written in any option yet, so there is no expressiveness or cost number.
 

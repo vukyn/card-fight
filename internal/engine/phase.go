@@ -12,10 +12,16 @@ const (
 
 func (g *Game) Phase() Phase { return g.phase }
 
-// enterPhase closes the current phase, opens next and runs its automatic part.
+// enterPhase is the single phase-transition point: it closes the current phase, passes the
+// turn when moving from End to Draw, opens next and runs its automatic part.
 func (g *Game) enterPhase(next Phase) {
 	if g.phase != "" {
 		g.emit(Event{Player: g.current, Type: EvPhaseEnd, Detail: string(g.phase)})
+	}
+	if g.phase == PhaseEnd && next == PhaseDraw {
+		g.current = other(g.current)
+		g.turn++
+		g.emit(Event{Player: g.current, Type: EvTurnStart})
 	}
 	g.phase = next
 	g.emit(Event{Player: g.current, Type: EvPhaseStart, Detail: string(next)})
@@ -48,20 +54,10 @@ func (g *Game) endPhase() {
 	if g.mustDiscard() {
 		return
 	}
-	g.passTurn()
+	g.enterPhase(PhaseDraw)
 }
 
 // mustDiscard reports whether the current player holds more cards than the hand limit; 0 means no limit.
 func (g *Game) mustDiscard() bool {
 	return g.rules.MaxHand > 0 && len(g.hands[g.current]) > g.rules.MaxHand
-}
-
-// passTurn closes the end phase and hands the turn to the other player.
-func (g *Game) passTurn() {
-	g.emit(Event{Player: g.current, Type: EvPhaseEnd, Detail: string(PhaseEnd)})
-	g.phase = ""
-	g.current = other(g.current)
-	g.turn++
-	g.emit(Event{Player: g.current, Type: EvTurnStart})
-	g.enterPhase(PhaseDraw)
 }

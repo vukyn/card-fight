@@ -204,21 +204,22 @@ func TestAttackedCannotChangeStanceInMain2(t *testing.T) {
 	}
 }
 
-func TestAttackedTargetCanChangeStance(t *testing.T) {
+func TestAttackerRegainsStanceNextOwnTurn(t *testing.T) {
 	g := setup(t)
 	g.fields[0] = []Unit{unit(5, 5, StanceAttack, 1)}
 	g.fields[1] = []Unit{unit(1, 10, StanceDefense, 1)}
 	mustApply(t, g, 0, "to_battle")
 	mustApply(t, g, 0, "attack:0:0")
+	if hasPrefixID(g, 0, "stance:0") {
+		t.Fatal("attacker can change stance in the turn it attacked")
+	}
 	mustApply(t, g, 0, "end_turn")
-	if len(g.fields[1]) != 1 {
-		t.Fatal("defender should survive")
+	mustApply(t, g, 1, "end_turn")
+	if g.Current() != 0 || g.Phase() != PhaseMain1 {
+		t.Fatalf("cur=%d phase=%q", g.Current(), g.Phase())
 	}
-	if g.fields[1][0].Attacked {
-		t.Fatal("Attacked not reset by draw phase")
-	}
-	if !hasPrefixID(g, 1, "stance:0") {
-		t.Fatal("attacked target cannot change stance on its own turn")
+	if !hasPrefixID(g, 0, "stance:0") {
+		t.Fatal("attacker cannot change stance on its owner's next turn")
 	}
 }
 

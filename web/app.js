@@ -242,6 +242,10 @@ function renderActions() {
     if (a) b.onclick = () => send({ type: "play", action_id: a.id });
     box.appendChild(b);
   }
+  // Only discards are legal: the hand is over the limit and phase buttons stay disabled.
+  if (view.current === view.you && legal.length > 0 && legal.every((a) => a.type === "discard")) {
+    box.appendChild(el("div", "hint", "Tay quá giới hạn: chọn 1 lá trên tay để bỏ"));
+  }
 }
 
 // ---- log ----

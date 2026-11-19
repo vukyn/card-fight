@@ -26,7 +26,7 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 
 Giới hạn (tính chung Main 1 + Main 2):
 - **Summon**: tối đa 1 lần/lượt, field tối đa **3** lá, chọn stance Attack hoặc Defense.
-- **Đổi stance**: mỗi lá 1 lần/lượt. Lá **vừa summon**, lá **đã đổi stance** và lá **đã tấn công** trong lượt thì không đổi được. Lá bị tấn công mà sống sót vẫn đổi được ở Main 2.
+- **Đổi stance**: mỗi lá 1 lần/lượt. Lá **vừa summon**, lá **đã đổi stance** và lá **đã tấn công** trong lượt thì không đổi được. Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 
 Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.

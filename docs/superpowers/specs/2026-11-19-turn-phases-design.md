@@ -52,7 +52,7 @@ Luật stance mới — quái **không** được đổi stance nếu:
 - đã đổi stance trong lượt này (đã có), **hoặc**
 - **đã tấn công trong lượt này** (mới; chỉ áp dụng ở Main 2 vì Main 1 đi trước Battle).
 
-Quái **bị** tấn công mà sống sót vẫn được đổi stance ở Main 2 (chủ dự án chọn phương án (a)).
+Quái **bị** tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó (chủ dự án chọn phương án (a)).
 
 Lượt 1 của ván: `to_battle` không có trong `LegalActions`, nên lượt 1 chỉ có `main1 → end`.
 
