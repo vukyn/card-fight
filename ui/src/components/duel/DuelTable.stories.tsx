@@ -60,6 +60,27 @@ async function expectNoPageScroll() {
 	});
 }
 
+function overlaps(a: DOMRect, b: DOMRect): boolean {
+	return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+/** Your field slot `idx`: its zone wrapper and the card drawn in it. */
+function myZone(root: HTMLElement, idx: number) {
+	const zone = root.querySelector<HTMLElement>(`[data-region="myField"] [data-zone="${idx}"]`);
+	if (!zone) throw new Error(`no zone ${idx} on your field`);
+	return { zone, face: zone.querySelector<HTMLElement>("[data-card]") };
+}
+
+/** A unit with no legal action is dimmed and disabled; one with an action is not. */
+async function expectFieldDimming(root: HTMLElement, actionable: number, inactive: number) {
+	const off = myZone(root, inactive);
+	await expect(off.zone).toHaveAttribute("aria-disabled", "true");
+	await expect(off.face).toHaveAttribute("data-state", "dimmed");
+	const on = myZone(root, actionable);
+	await expect(on.zone).not.toHaveAttribute("aria-disabled");
+	await expect(on.face).not.toHaveAttribute("data-state", "dimmed");
+}
+
 /** Asserts the story really runs at the size it claims. */
 async function expectViewport(width: number, height: number) {
 	await expect([window.innerWidth, window.innerHeight]).toEqual([width, height]);
@@ -80,7 +101,10 @@ type Story = StoryObj<typeof meta>;
 
 const main1 = SCENARIOS.myMain1;
 
-/** Your turn, Main 1: the cursor on your first hand card with its summon menu open. */
+/**
+ * Your turn, Main 1: the cursor on your first hand card with its summon menu open above it.
+ * Stone Golem already changed stance this turn, so it has no action and is dimmed.
+ */
 export const MyMain1: Story = {
 	args: {
 		...fromScenario(main1),
@@ -95,6 +119,17 @@ export const MyMain1: Story = {
 		await expect(within(canvas.getByRole("list", { name: "Tay bài" })).getAllByRole("listitem")).toHaveLength(3);
 		await expect(canvasElement.querySelector('[data-hint="discard"]')).toBeNull();
 		await expect(await canvas.findByRole("listbox", { name: /Hành động/ })).toBeInTheDocument();
+		await expectFieldDimming(canvasElement, 0, 1);
+		// The menu opens above the selected card and leaves its neighbours uncovered.
+		await waitFor(() => {
+			const menu = canvasElement.ownerDocument.querySelector<HTMLElement>("[data-menu-anchor]")!.getBoundingClientRect();
+			const cards = [...canvasElement.querySelectorAll<HTMLElement>('[data-region="hand"] [data-hand-idx]')].map((item) => item.getBoundingClientRect());
+			expect(menu.bottom).toBeLessThanOrEqual(cards[0].top);
+			for (const neighbour of cards.slice(1)) expect(overlaps(menu, neighbour)).toBe(false);
+			expect(menu.top).toBeGreaterThanOrEqual(0);
+			expect(menu.left).toBeGreaterThanOrEqual(0);
+			expect(menu.right).toBeLessThanOrEqual(window.innerWidth);
+		});
 	},
 };
 
@@ -113,7 +148,10 @@ export const MyMain1ButtonFocus: Story = {
 	args: { ...fromScenario(main1), cursor: { row: "buttons", idx: 2 } },
 };
 
-/** Battle: your Wolf Pup attacks, the cursor on a highlighted legal target. */
+/**
+ * Battle: your Wolf Pup attacks, the cursor on a highlighted legal target. Your Stone Golem
+ * stands in defense and cannot attack, so it is dimmed; Claude's field is never dimmed.
+ */
 export const MyBattleTargeting: Story = {
 	args: {
 		...fromScenario(SCENARIOS.myBattle),
@@ -122,6 +160,11 @@ export const MyBattleTargeting: Story = {
 			attackerIdx: 0,
 			targetIdxs: SCENARIOS.myBattle.legal.flatMap((action) => (action.attacker_idx === 0 && !action.direct ? [action.target_idx] : [])),
 		},
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expectFieldDimming(canvasElement, 0, 1);
+		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-state="dimmed"]')).toHaveLength(0);
 	},
 };
 

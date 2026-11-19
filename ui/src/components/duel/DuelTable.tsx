@@ -195,6 +195,7 @@ export function DuelTable({
 	const discardOnly = legal.length > 0 && legal.every((action) => action.type === "discard");
 
 	const rects = useAnchorRects(rootRef, {
+		table: menu ? "main" : undefined,
 		cursor: cursor && menu ? anchorSelector(cursor) : undefined,
 		hpCursor: cursor?.row === "oppHp" ? anchorSelector(cursor) : undefined,
 		attacker: targeting ? anchorSelector({ row: "myField", idx: targeting.attackerIdx }) : undefined,
@@ -203,6 +204,16 @@ export function DuelTable({
 	});
 
 	const actionableHand = [...new Set(legal.filter((action) => action.hand_idx >= 0).map((action) => action.hand_idx))];
+	// Your units named by a legal action; read from `legal` alone, like the hand.
+	const actionableMine = [
+		...new Set(
+			legal.flatMap((action) => {
+				if (action.type === "change_stance" && action.field_idx >= 0) return [action.field_idx];
+				if (action.type === "attack" && action.attacker_idx >= 0) return [action.attacker_idx];
+				return [];
+			}),
+		),
+	];
 	const usedMine = me.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
 	const usedTheirs = opponent.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
 
@@ -303,6 +314,7 @@ export function DuelTable({
 						catalog={catalog}
 						cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 						usedIdxs={usedMine}
+						actionableIdxs={actionableMine}
 					/>
 					<PileZone kind="discard" count={me.discard.length} top={myTop} skin={skin} image={myTop && catalog[myTop.id]?.image} />
 				</Flex>
@@ -347,8 +359,8 @@ export function DuelTable({
 			{rects.hpCursor && <Ring rect={rects.hpCursor} color="cursor.ring" />}
 			{rects.replayFrom && <Ring rect={rects.replayFrom} color="replay.arrow" />}
 			{rects.replayFrom && rects.replayTo && <ReplayArrow from={rects.replayFrom} to={rects.replayTo} />}
-			{menu && rects.cursor && rects.root && (
-				<MenuAnchor cursorRect={rects.cursor} rootRect={rects.root} fromBottom={cursor?.row === "hand" || cursor?.row === "buttons"}>
+			{menu && rects.cursor && rects.table && (
+				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
 					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} />
 				</MenuAnchor>
 			)}
@@ -356,19 +368,38 @@ export function DuelTable({
 	);
 }
 
-/** Places the action menu beside the card under the cursor, inside the table. */
-function MenuAnchor({ cursorRect, rootRect, fromBottom, children }: { cursorRect: DOMRect; rootRect: DOMRect; fromBottom: boolean; children: ReactNode }) {
-	const MENU_WIDTH = 280;
-	const GAP = 14;
-	const fitsRight = cursorRect.right + GAP + MENU_WIDTH <= rootRect.right;
-	const horizontal = fitsRight
-		? { left: `${cursorRect.right + GAP}px` }
-		: { left: `${Math.max(rootRect.left + 8, cursorRect.left - GAP - MENU_WIDTH)}px` };
-	const vertical = fromBottom
-		? { bottom: `${Math.max(8, window.innerHeight - cursorRect.bottom)}px` }
-		: { top: `${Math.max(8, cursorRect.top)}px` };
+/**
+ * Places the action menu above the element under the cursor: its bottom edge just over the
+ * element's top, centred on it, and clamped inside the table area. The menu measures itself
+ * first (hidden for that frame), since its size depends on its rows.
+ */
+function MenuAnchor({ anchorRect, areaRect, children }: { anchorRect: DOMRect; areaRect: DOMRect; children: ReactNode }) {
+	const GAP = 10;
+	const MARGIN = 8;
+	const menuRef = useRef<HTMLDivElement>(null);
+	const [size, setSize] = useState<{ width: number; height: number }>();
+
+	useLayoutEffect(() => {
+		const element = menuRef.current;
+		if (!element) return;
+		const measure = () => {
+			const { width, height } = element.getBoundingClientRect();
+			setSize((previous) => (previous && previous.width === width && previous.height === height ? previous : { width, height }));
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, []);
+
+	const width = size?.width ?? 0;
+	const height = size?.height ?? 0;
+	const minLeft = areaRect.left + MARGIN;
+	const maxLeft = Math.max(minLeft, areaRect.right - MARGIN - width);
+	const left = Math.min(maxLeft, Math.max(minLeft, anchorRect.left + anchorRect.width / 2 - width / 2));
+	const top = Math.max(areaRect.top + MARGIN, anchorRect.top - GAP - height);
 	return (
-		<Box position="fixed" zIndex="popover" {...horizontal} {...vertical}>
+		<Box ref={menuRef} data-menu-anchor position="fixed" zIndex="popover" left={`${left}px`} top={`${top}px`} visibility={size ? "visible" : "hidden"}>
 			{children}
 		</Box>
 	);

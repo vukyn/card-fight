@@ -82,6 +82,23 @@ export const Full: Story = {
 	},
 };
 
+/** Your row with a legal list: units without an action are dimmed, as in the hand. */
+export const Actionable: Story = {
+	args: {
+		units: [unit("knight", "attack"), unit("stone_golem", "defense"), unit("archer", "attack")],
+		actionableIdxs: [0],
+		usedIdxs: [2],
+	},
+	play: async ({ canvasElement }) => {
+		const zones = [...canvasElement.querySelectorAll<HTMLElement>("[data-zone]")];
+		const states = zones.map((zone) => zone.querySelector("[data-card]")?.getAttribute("data-state"));
+		// Knight has an action; Golem has none; Archer already attacked, so it reads as used, not dimmed.
+		await expect(states).toEqual(["idle", "dimmed", "used"]);
+		await expect(zones.map((zone) => zone.getAttribute("aria-disabled"))).toEqual([null, "true", null]);
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 const defenders = ["shield_bearer", "stone_golem", "knight", "dragon_whelp", "slime"];
 
 /** Review focus: a row full of sideways defense cards, at 1, 3 and 5 slots, must never overlap. */

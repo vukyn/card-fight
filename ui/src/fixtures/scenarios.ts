@@ -166,7 +166,12 @@ export const SCENARIOS: Record<
   myMain1: make(
     "Lượt của bạn - Main 1",
     view({
-      me: side({ hand: hand3, hand_count: 3, field: [unit("wolf_pup", "attack")] }),
+      me: side({
+        hand: hand3,
+        hand_count: 3,
+        // The golem already changed stance this turn, so it has no legal action.
+        field: [unit("wolf_pup", "attack"), unit("stone_golem", "defense", { stance_changed: true })],
+      }),
       opponent: side({ field: [unit("shield_bearer", "defense")] }),
     }),
   ),

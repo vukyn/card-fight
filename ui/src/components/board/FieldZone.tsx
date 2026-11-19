@@ -13,21 +13,25 @@ export interface FieldZoneProps {
 	cursor?: boolean;
 	target?: boolean;
 	used?: boolean;
+	/** The unit has no legal action; drawn dimmed unless it is the cursor, a target or used. */
+	dimmed?: boolean;
 }
 
 /**
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, skin, image, cursor = false, target = false, used = false }: FieldZoneProps) {
+export function FieldZone({ index, unit, skin, image, cursor = false, target = false, used = false, dimmed = false }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance) : "trống"];
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
+	const inactive = unit !== undefined && dimmed && !cursor && !target && !used;
 
 	return (
 		<Flex
 			role="listitem"
 			aria-current={cursor ? "true" : undefined}
+			aria-disabled={inactive ? "true" : undefined}
 			data-zone={index}
 			data-target={target || undefined}
 			position="relative"
@@ -55,7 +59,7 @@ export function FieldZone({ index, unit, skin, image, cursor = false, target = f
 						skin={skin}
 						size="board"
 						stance={unit.stance}
-						state={cursor ? "cursor" : used ? "used" : "idle"}
+						state={cursor ? "cursor" : used ? "used" : inactive ? "dimmed" : "idle"}
 					/>
 				</Box>
 			) : (

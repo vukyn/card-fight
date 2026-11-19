@@ -145,6 +145,17 @@ Quy tắc:
 - Go: route ảnh (tên hợp lệ 200; `..`, `/`, đuôi lạ, file thiếu → 404; qua Host allowlist), `cards` load với/không `image`, `GET /api/cards` trả `image`; `TestNoLeakAcrossTools` và view MCP không đổi.
 - Smoke giai đoạn 2: chơi một ván bằng bàn phím với `claude` giả (như lần làm phase), kiểm tra mọi action trong `legal` tới được bằng phím.
 
+## 6b. Chốt sau khi duyệt Storybook giai đoạn 1 (2026-11-19)
+
+Chủ dự án trả lời các câu hỏi duyệt:
+1. Đánh trực tiếp: con trỏ dừng ở **ô HP của Claude** (giữ như hiện tại).
+2. Quái trên field có action hợp lệ: **làm mờ quái không có action**, giống tay bài.
+3. Độ mờ (`brightness 0.5`) đọc được — giữ.
+4. Gợi ý phím xuống 2 dòng ở 1280×720 — chấp nhận.
+5. Số ô field: **hard-code 3** ở giai đoạn 2 (server không gửi `max_field`; không đổi giao thức).
+6. Menu action mở **phía trên** lá/hàng đang chọn, không che các lá bên cạnh trên tay.
+7. Panel agent **hiện** stderr và exit code khi agent dừng.
+
 ## 7. Quyết định của người viết (chủ dự án kiểm khi đọc)
 
 - npm (như cookbook), không pnpm.
