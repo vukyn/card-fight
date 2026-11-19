@@ -82,3 +82,18 @@ func TestShippedDataLoads(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadImages(t *testing.T) {
+	dir := t.TempDir()
+	yml := "- {id: wolf, name: Wolf, atk: 3, def: 2, image: wolf.webp}\n- {id: grunt, name: Grunt, atk: 1, def: 1}\n"
+	if err := os.WriteFile(filepath.Join(dir, "a.yaml"), []byte(yml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	imgs, err := LoadImages(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(imgs) != 1 || imgs["wolf"] != "wolf.webp" {
+		t.Fatalf("imgs = %v", imgs)
+	}
+}

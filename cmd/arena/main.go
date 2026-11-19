@@ -57,6 +57,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	images, err := cards.LoadImages(filepath.Join(*data, "cards"))
+	if err != nil {
+		log.Fatal(err)
+	}
 	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool)
 	if err != nil {
 		log.Fatal(err)
@@ -65,7 +69,11 @@ func main() {
 		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
 		AgentDir: *agentDir, ServerURL: url,
 	})
-	srv := server.New(server.Config{RunsDir: *runs}, pool, decks, launcher)
+	srv := server.New(server.Config{
+		RunsDir:   *runs,
+		ImagesDir: filepath.Join(*data, "cards", "images"),
+		Images:    images,
+	}, pool, decks, launcher)
 	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
 	hs := &http.Server{Addr: *addr, Handler: srv.Handler()}
 

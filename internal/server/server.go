@@ -42,6 +42,10 @@ type AgentLauncher interface {
 
 type Config struct {
 	RunsDir string
+	// ImagesDir holds card art, served by /cards/img/{file}; empty disables the route's files.
+	ImagesDir string
+	// Images maps card id -> image file name inside ImagesDir.
+	Images map[string]string
 	// Seed returns the shuffle seed for a new match; nil means time.Now().UnixNano().
 	Seed func() int64
 	// Ruleset is used for new matches; the zero value means engine.DefaultRuleset().
@@ -86,6 +90,8 @@ func (s *Server) Match(id string) *match.Match {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/decks", s.handleDecks)
+	mux.HandleFunc("GET /api/cards", s.handleCards)
+	mux.HandleFunc("GET /cards/img/{file}", s.handleCardImage)
 	mux.HandleFunc("POST /api/matches", s.handleCreate)
 	mux.HandleFunc("GET /ws/matches/{id}", s.handleWS)
 	s.mu.Lock()
