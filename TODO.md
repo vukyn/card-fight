@@ -50,7 +50,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | open | The 20 cards have no art |
 | `RUL-003` | open | Player cannot choose which empty field slot a summon goes to |
-| `WEB-007` | open | Agent panel: persistent model badge + basic/advanced view modes |
+| `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | open | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
@@ -83,6 +83,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `WEB-008` **The game log now highlights card names, the two players and damage.**
       Raised 2026-11-20 by the owner; closed 2026-11-20. `describeEvent` returns `segments` (`plain` / `card` / `me` / `opponent` / `damage`) beside the unchanged `text`, and `GameLog` renders each as a bold span with `data-kind`, coloured by the `log.*` tokens (all clear 4.5:1 on `panel.bg`). Move verbs are left plain. Tests: segments join back to `text` for every event; story `Highlighted` checks card spans are weight >= 600.
+
+- [x] `WEB-007` **The agent panel now shows a persistent model badge and has a basic / advanced view toggle.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. The header badge shows the latest `init` item's model; the `role="switch"` toggle (default basic, remembered under `cardfight.agentView`) shows only the agent's `text` plus each `play` call's `reason` (bold) with its raw `action_id`, hiding `thinking`, `tool_result`, `init`, `result` and other tool calls. `WEB-004` stays open because advanced still shows `tool_result`.
 
 ## Not done
 
@@ -163,14 +166,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       Unmeasured: no design or prototype yet.
       → `internal/engine/{game,actions,battle,view}.go`, `internal/agent/claude.md.tmpl`, `ui/src/utils/cursor.ts`.
-
-- [ ] `WEB-007` **The agent panel buries what the agent says: the model name scrolls away in the first stream line, and raw `tool_use`/`tool_result` JSON drowns the agent's own text.**
-      Raised 2026-11-20 by the owner (screenshot of the panel during a match against `claude-sonnet-5-5`).
-
-      **Wanted.** (1) A persistent badge in the panel header with the model the agent runs (from the stream's `init` item / the launcher's `-model`). (2) Two view modes, toggled and remembered: **basic** — the agent's text and each move's `reason` only, for reviewing a match; **advanced** — today's full stream (tool calls, inputs, results, thinking), for debugging.
-
-      ⚠️ Related but not the same as `WEB-004` (the human can read the agent's hand in `tool_result` text). Basic mode would hide that text by default, but advanced mode still shows it, so `WEB-004` stays its own decision.
-      → `ui/src/components/panel/AgentPanel.tsx`, `internal/agent/stream.go`.
 
 - [ ] `AGT-008` **There is no banter channel: the agent and the player cannot chat (compliments on a good move, trash talk, taunts, "this is going badly").**
       Raised 2026-11-20 by the owner. Wanted: a separate chat box where both sides can write freely — flavour that shows each side's mood, **with no effect on the agent's strategy or moves**.

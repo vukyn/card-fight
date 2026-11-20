@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { AgentItem, AgentStatus } from "@/types";
+import { useAgentView } from "@/hooks";
+import { agentModel } from "@/utils";
 
 export interface AgentPanelProps {
 	status: AgentStatus;
@@ -37,6 +39,32 @@ function toolText(item: AgentItem): string {
 		return text;
 	}
 	return `${item.tool ?? "tool"} ${safeJSON(item.input)}`;
+}
+
+function isPlayCall(item: AgentItem): boolean {
+	return item.kind === "tool_use" && (item.tool ?? "").endsWith("play");
+}
+
+/** Basic view: only the agent's text and each move's reason (bold) with its raw action id. */
+function BasicLine({ item }: { item: AgentItem }) {
+	if (item.kind === "text") return <Text fontSize="sm">{item.text ?? ""}</Text>;
+	const input = item.input ?? {};
+	const reason = typeof input.reason === "string" ? input.reason : "";
+	const actionId = input.action_id !== undefined ? String(input.action_id) : "";
+	return (
+		<Box>
+			{reason && (
+				<Text fontSize="sm" fontWeight="700">
+					{reason}
+				</Text>
+			)}
+			{actionId && (
+				<Text fontSize="xs" fontFamily="mono" color="panel.muted" wordBreak="break-word">
+					{actionId}
+				</Text>
+			)}
+		</Box>
+	);
 }
 
 function AgentLine({ item }: { item: AgentItem }) {
@@ -95,6 +123,10 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGa
 		if (node) node.scrollTop = node.scrollHeight;
 	}, [items.length]);
 
+	const { view, toggle } = useAgentView();
+	const model = agentModel(items);
+	const visible = view === "basic" ? items.filter((item) => item.kind === "text" || isPlayCall(item)) : items;
+
 	let statusText = `Agent: ${STATE_LABEL[status]}`;
 	if (typeof exitCode === "number" && status !== "running") statusText += ` (exit ${exitCode})`;
 
@@ -109,6 +141,18 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGa
 						Ván mới
 					</Button>
 				)}
+			</Flex>
+			<Flex justify="space-between" align="center" gap="2">
+				{model ? (
+					<Text fontSize="xs" fontFamily="mono" color="panel.muted" aria-label="Model của agent" wordBreak="break-all">
+						{model}
+					</Text>
+				) : (
+					<span />
+				)}
+				<Button size="xs" variant="outline" colorPalette="gray" role="switch" aria-checked={view === "advanced"} onClick={toggle}>
+					{view === "basic" ? "Cơ bản" : "Nâng cao"}
+				</Button>
 			</Flex>
 			{stderr && (
 				<Box as="details" fontSize="xs" color="panel.muted">
@@ -132,9 +176,9 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGa
 				maxH="56"
 				overflowY="auto"
 			>
-				{items.map((item, index) => (
-					<AgentLine key={index} item={item} />
-				))}
+				{visible.map((item, index) =>
+					view === "basic" ? <BasicLine key={index} item={item} /> : <AgentLine key={index} item={item} />,
+				)}
 			</Stack>
 		</Stack>
 	);
