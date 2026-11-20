@@ -32,6 +32,8 @@ export interface DuelTableProps {
 	 * a direct attack on the opponent's HP is legal (copied from `legal`, never inferred).
 	 */
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
+	/** View mode: the cursor only inspects cards, so the table says so instead of offering actions. */
+	viewing?: boolean;
 	/**
 	 * One step of Claude's replayed turn: its agent move (the bubble shows it and its reason;
 	 * absent, the bubble falls back to the log), the card it used and where its move points.
@@ -243,6 +245,7 @@ export function DuelTable({
 	cursor,
 	menu,
 	targeting,
+	viewing = false,
 	replay,
 	effects,
 	reducedMotion,
@@ -372,8 +375,9 @@ export function DuelTable({
 							{view.over ? "Hết ván" : isMyTurn ? "Lượt của bạn" : "Lượt của Claude"}
 						</Text>
 					</Flex>
-					<Flex justify="center" minH="7" mt="1.5">
+					<Flex justify="center" align="center" gap="3" minH="7" mt="1.5">
 						<TableHint
+							viewing={viewing}
 							view={view}
 							isMyTurn={isMyTurn}
 							discardOnly={discardOnly}
@@ -381,6 +385,11 @@ export function DuelTable({
 							replaying={replaying}
 							agentStatus={agentStatus}
 						/>
+						{!viewing && !view.over && (
+							<Text data-hint="view-key" fontSize="xs" color="panel.muted">
+								<Kbd size="sm">V</Kbd>: xem bài
+							</Text>
+						)}
 					</Flex>
 					{view.over && <GameOverBanner won={view.winner === view.you} />}
 				</Box>
@@ -501,6 +510,7 @@ function AgentChip({ status }: { status: AgentStatus }) {
 
 /** One line under the phase bar telling you what the table is waiting for. */
 function TableHint({
+	viewing,
 	view,
 	isMyTurn,
 	discardOnly,
@@ -508,6 +518,7 @@ function TableHint({
 	replaying,
 	agentStatus,
 }: {
+	viewing: boolean;
 	view: PlayerView;
 	isMyTurn: boolean;
 	discardOnly: boolean;
@@ -518,7 +529,14 @@ function TableHint({
 	if (view.over) return null;
 	let content: ReactNode = null;
 	let strong = false;
-	if (discardOnly) {
+	if (viewing) {
+		strong = true;
+		content = (
+			<>
+				Đang xem bài · <Kbd size="sm">V</Kbd>/<Kbd size="sm">Esc</Kbd> để quay lại
+			</>
+		);
+	} else if (discardOnly) {
 		strong = true;
 		content = "Tay quá giới hạn: chọn 1 lá trên tay để bỏ";
 	} else if (targeting) {

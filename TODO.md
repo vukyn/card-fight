@@ -56,7 +56,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
 | `WEB-010` | open | Animate a summon: the card flies from the hand to its field slot |
-| `WEB-011` | open | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
+| `WEB-011` | done | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
 | `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
 | `COL-002` | open | Deck builder |
 | `COL-003` | open | Card shop: gacha packs per series with published odds |
@@ -91,6 +91,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `WEB-009` **The board now animates hits, destroys and draws, and the player's own attacks get the replay arrow too.**
       Raised 2026-11-20 by the owner; closed 2026-11-20. `boardEffects(step, you)` (`ui/src/utils/boardEffects.ts`) reads a step's `attack` / `damage` / `destroy` / `draw` entries and its `before` view (slots by card id, a duplicate id takes the first slot not used yet) into effects; `ReplayState.lastApplied` is the step just put on screen by any path (a flush animates only its last step; a snapshot animates nothing). `EffectsLayer` plays them over `DuelTable` for 350 ms (`EFFECT_MS`) with theme keyframes `boardShake` / `boardRise` / `boardFly`: a hit shakes the slot or HP box and HP damage rises as "-N" (a monster slot shakes without a number: monsters take no HP damage), a destroyed card flies to its owner's graveyard, a drawn card flies from the deck to the hand (face down for Claude). The player's arrow reuses `ReplayArrow` and leaves after 1.5 s (`ARROW_MS`) like Claude's, whose arrow keeps the `replayMarks` path. The layer is `pointer-events: none`, takes no focus and never delays a key; `prefers-reduced-motion` keeps only the arrows. Stories `Duel/EffectsLayer` (`Hit`, `Destroy`, `Draw`, `PlayerAttackArrow`, `ReducedMotion`) assert each keyframe really runs, then the element leaves; `DuelPage/Interactive` sends `end_turn` while the player's arrow is still up; `OnlyLastAppliedStepAnimates` checks a skipped draw never plays.
+
+- [x] `WEB-011` **`V` is a keyboard view mode: the cursor can inspect every visible card (your hand, your field, Claude's field) on any turn.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. `CursorMode` gains `{ kind: "view"; back }`; its stops are `cursorStops(view, [])`, arrows move as in browse, `Enter` does nothing (no `send`), `Esc` or `V` return to `back` (the browse position, the menu's card, or the attacker of a target pick), and `legalChanged` keeps the mode. `toTableProps` returns `viewing`, which makes `DuelTable` show "Đang xem bài · V/Esc để quay lại" (otherwise a small "V: xem bài" reminder); the detail panel already follows the card under the cursor. A click in view mode only moves the cursor. The opponent's hand is never a stop, so nothing hidden is revealed. Stories `DuelPage/ViewModeInspectsOpponent` and `Duel/DuelTable/Viewing`.
 
 ## Not done
 
@@ -162,9 +165,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-010` **A summoned card appears on the field with no motion; hits, destroys and draws animate (`WEB-009`) but a summon does not.**
       Raised 2026-11-20 by the owner. Design: `docs/superpowers/specs/2026-11-20-ui-batch2-design.md` (your card's face flies from its hand position; Claude's card back flies from its hand and turns face up; ~350 ms, never locks keys, off under reduced motion, only the last applied step animates).
-
-- [ ] `WEB-011` **On your own turn the cursor stops only on cards that have a legal action, so the keyboard cannot reach the opponent's field or your monsters that cannot act.**
-      Raised 2026-11-20 by the owner ("check được bài đối phương đang chơi"). Decision: a separate `V` view mode, not "every card is always a stop", so play stays as fast as before. The opponent's hand stays out of reach (card backs only, hidden information). Design: `docs/superpowers/specs/2026-11-20-ui-batch2-design.md`.
 
 - [ ] `RUL-003` **Summon always appends the card to the first free spot; the player cannot choose which empty field slot it goes to.**
       Raised 2026-11-20 by the owner: slot position will matter to strategy later (adjacency/column effects, `EFX-002`).

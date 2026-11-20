@@ -11,6 +11,11 @@ const same = (a: CursorPos, b: CursorPos) => a.row === b.row && a.idx === b.idx;
  */
 export function pointerStep(s: CursorState, target: TablePointer, ctx: CursorCtx): { state: CursorState; send?: string } {
 	const mode = s.mode;
+	// View mode only inspects: a click moves the cursor to a visible card and never acts.
+	if (mode.kind === "view") {
+		if (target.row === "menu" || !cursorStops(ctx.view, [])[target.row].includes(target.idx)) return { state: s };
+		return { state: { pos: target, mode } };
+	}
 	if (target.row === "menu") {
 		if (mode.kind !== "menu" || target.idx < 0 || target.idx >= mode.actions.length) return { state: s };
 		return cursorReducer({ ...s, mode: { ...mode, focusedIdx: target.idx } }, "enter", ctx);

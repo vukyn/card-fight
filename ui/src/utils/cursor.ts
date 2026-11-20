@@ -8,11 +8,12 @@ type Row = CursorPos["row"];
 export type CursorMode =
 	| { kind: "browse" }
 	| { kind: "menu"; at: CursorPos; actions: Action[]; focusedIdx: number }
-	| { kind: "target"; attackerIdx: number; targets: CursorPos[]; idx: number };
+	| { kind: "target"; attackerIdx: number; targets: CursorPos[]; idx: number }
+	| { kind: "view"; back: CursorPos };
 
 export type CursorState = { pos: CursorPos; mode: CursorMode };
 
-export type CursorEvent = "left" | "right" | "up" | "down" | "enter" | "esc" | { legalChanged: true };
+export type CursorEvent = "left" | "right" | "up" | "down" | "enter" | "esc" | "view" | { legalChanged: true };
 
 export type CursorCtx = { view: PlayerView; legal: Action[] };
 
@@ -145,9 +146,19 @@ export function cursorReducer(
 	ctx: CursorCtx,
 ): { state: CursorState; send?: string } {
 	const stops = cursorStops(ctx.view, ctx.legal);
-	if (typeof e === "object") return { state: browse(anchor(s.pos, stops)) };
-
 	const mode = s.mode;
+	// View mode points at every visible card and never offers an action, so it ignores `legal`.
+	const viewStops = cursorStops(ctx.view, []);
+	if (typeof e === "object") {
+		if (mode.kind === "view") return { state: { pos: anchor(s.pos, viewStops), mode } };
+		return { state: browse(anchor(s.pos, stops)) };
+	}
+	if (e === "view") {
+		if (mode.kind === "view") return { state: browse(anchor(mode.back, stops)) };
+		const back: CursorPos =
+			mode.kind === "menu" ? mode.at : mode.kind === "target" ? { row: "myField", idx: mode.attackerIdx } : s.pos;
+		return { state: { pos: anchor(s.pos, viewStops), mode: { kind: "view", back } } };
+	}
 	switch (mode.kind) {
 		case "browse": {
 			if (e === "enter") {
@@ -158,6 +169,11 @@ export function cursorReducer(
 			}
 			if (e === "esc") return { state: s };
 			return { state: browse(moveBrowse(s.pos, e, stops)) };
+		}
+		case "view": {
+			if (e === "esc") return { state: browse(anchor(mode.back, stops)) };
+			if (e === "enter") return { state: s };
+			return { state: { pos: moveBrowse(s.pos, e, viewStops), mode } };
 		}
 		case "menu": {
 			if (e === "esc") return { state: browse(mode.at) };
@@ -211,9 +227,10 @@ export function toTableProps(s: CursorState): {
 	cursor: CursorPos;
 	menu?: { actions: Action[]; focusedIdx: number };
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
+	viewing: boolean;
 } {
 	const { mode } = s;
-	if (mode.kind === "menu") return { cursor: mode.at, menu: { actions: mode.actions, focusedIdx: mode.focusedIdx } };
+	if (mode.kind === "menu") return { cursor: mode.at, menu: { actions: mode.actions, focusedIdx: mode.focusedIdx }, viewing: false };
 	if (mode.kind === "target") {
 		return {
 			cursor: s.pos,
@@ -222,7 +239,8 @@ export function toTableProps(s: CursorState): {
 				targetIdxs: mode.targets.filter((t) => t.row === "oppField").map((t) => t.idx),
 				direct: mode.targets.some((t) => t.row === "oppHp"),
 			},
+			viewing: false,
 		};
 	}
-	return { cursor: s.pos };
+	return { cursor: s.pos, viewing: mode.kind === "view" };
 }

@@ -224,6 +224,35 @@ export const Interactive: Story = {
 };
 
 /**
+ * `V` puts the cursor in view mode: on your turn, with `legal` full, the arrows still reach
+ * Claude's field and the detail panel names the card there. `Enter` plays nothing; `Esc` goes back
+ * to the play position and `Enter` opens the menu as before.
+ */
+export const ViewModeInspectsOpponent: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		await expect(canvasElement).not.toHaveTextContent("Đang xem bài");
+
+		await userEvent.keyboard("v");
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Đang xem bài"));
+		await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
+
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual([]);
+		await expect(canvas.queryByRole("listbox")).toBeNull();
+		await expect(canvasElement).toHaveTextContent("Đang xem bài");
+
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(canvasElement).not.toHaveTextContent("Đang xem bài"));
+		await userEvent.keyboard("{Enter}");
+		await expect(await canvas.findByRole("listbox", { name: /Hành động/ })).toBeInTheDocument();
+	},
+};
+
+/**
  * Clicking the Cơ bản/Nâng cao switch with the mouse leaves focus on the table: the next Enter
  * plays the highlighted action instead of toggling the view again.
  */

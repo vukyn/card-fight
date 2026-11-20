@@ -132,7 +132,8 @@ directories and `0o600` for files.
   127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
   `changeOrigin` (the server checks Origin host == Host).
 - **Keyboard model**: the duel table is playable without a mouse — arrows move a cursor over the
-  hand, fields and HP box, Enter plays the highlighted legal action, Esc cancels; `B` enter battle,
+  hand, fields and HP box, Enter plays the highlighted legal action, Esc cancels; `V` view mode (the cursor reaches
+  every visible card, yours and Claude's, on any turn; Enter does nothing, Esc/V go back), `B` enter battle,
   `E` end battle, `T` end turn, `K` cycle skin, `L` open/close the log, Space skips the replay of
   Claude's moves. `useDuelKeys` ignores typing in form fields and is disabled during dialogs and in
   the log, so those keep Enter/Space. The UI never evaluates rules: it only offers `legal` actions.
