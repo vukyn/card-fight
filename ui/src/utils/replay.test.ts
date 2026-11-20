@@ -144,6 +144,50 @@ describe("replayReducer last agent move", () => {
 	});
 });
 
+describe("replayReducer lastApplied", () => {
+	it("a step applied at once is lastApplied", () => {
+		const own: Step = { entries: [event(1, 0)], view: view(1), legal: [] };
+		const s = push(initialReplayState, own);
+		expect(s.lastApplied?.view.turn).toBe(1);
+		expect(s.lastApplied?.entries).toEqual(own.entries);
+	});
+
+	it("a queued step is not applied yet; a tick makes it lastApplied", () => {
+		let s = push(initialReplayState, agentStep(1));
+		expect(s.lastApplied).toBeUndefined();
+		s = replayReducer(s, { type: "tick" });
+		expect(s.lastApplied?.view.turn).toBe(1);
+	});
+
+	it("lastApplied is the last step after a flush", () => {
+		let s = push(initialReplayState, agentStep(1));
+		s = push(s, agentStep(2));
+		s = push(s, mine(3));
+		expect(s.lastApplied?.view.turn).toBe(3);
+	});
+
+	it("lastApplied is the last step after skip", () => {
+		let s = push(initialReplayState, agentStep(1));
+		s = push(s, agentStep(2));
+		s = replayReducer(s, { type: "skip" });
+		expect(s.lastApplied?.view.turn).toBe(2);
+	});
+
+	it("queuing behind a replay keeps the step shown last", () => {
+		let s = push(initialReplayState, agentStep(1));
+		s = replayReducer(s, { type: "tick" });
+		const shown = s.lastApplied;
+		s = push(s, agentStep(2));
+		expect(s.lastApplied).toBe(shown);
+	});
+
+	it("snapshot animates nothing", () => {
+		let s = push(initialReplayState, { entries: [event(1, 0)], view: view(1), legal: [] });
+		s = replayReducer(s, { type: "snapshot", view: view(9), legal: [], log: [] });
+		expect(s.lastApplied).toBeUndefined();
+	});
+});
+
 describe("pairer", () => {
 	const entries = (...e: GameEvent[]): ServerMsg => ({ type: "entries", entries: e });
 	const state = (turn: number): ServerMsg => ({ type: "state", view: view(turn), legal: [] });

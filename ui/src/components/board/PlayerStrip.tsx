@@ -149,7 +149,8 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 function HandCount({ count }: { count: number }) {
 	const shown = Math.min(count, 5);
 	return (
-		<HStack gap="2" flexShrink={0}>
+		// Anchor for the opponent's draw flying into its hand.
+		<HStack data-hand-count gap="2" flexShrink={0}>
 			<Flex aria-hidden>
 				{Array.from({ length: shown }, (_, index) => (
 					<Box

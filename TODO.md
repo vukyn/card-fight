@@ -53,7 +53,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
 | `WEB-008` | done | Game log highlights card names, players and damage |
-| `WEB-009` | open | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
+| `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
 | `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
 | `COL-002` | open | Deck builder |
@@ -86,6 +86,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `WEB-007` **The agent panel now shows a persistent model badge and has a basic / advanced view toggle.**
       Raised 2026-11-20 by the owner; closed 2026-11-20. The header badge shows the latest `init` item's model; the `role="switch"` toggle (default basic, remembered under `cardfight.agentView`) shows only the agent's `text` plus each `play` call's `reason` (bold) with its raw `action_id`, hiding `thinking`, `tool_result`, `init`, `result` and other tool calls. `WEB-004` stays open because advanced still shows `tool_result`.
+
+- [x] `WEB-009` **The board now animates hits, destroys and draws, and the player's own attacks get the replay arrow too.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. `boardEffects(step, you)` (`ui/src/utils/boardEffects.ts`) reads a step's `attack` / `damage` / `destroy` / `draw` entries and its `before` view (slots by card id, a duplicate id takes the first slot not used yet) into effects; `ReplayState.lastApplied` is the step just put on screen by any path (a flush animates only its last step; a snapshot animates nothing). `EffectsLayer` plays them over `DuelTable` for 350 ms (`EFFECT_MS`) with theme keyframes `boardShake` / `boardRise` / `boardFly`: a hit shakes the slot or HP box and HP damage rises as "-N" (a monster slot shakes without a number: monsters take no HP damage), a destroyed card flies to its owner's graveyard, a drawn card flies from the deck to the hand (face down for Claude). The player's arrow reuses `ReplayArrow` and leaves after 1.5 s (`ARROW_MS`) like Claude's, whose arrow keeps the `replayMarks` path. The layer is `pointer-events: none`, takes no focus and never delays a key; `prefers-reduced-motion` keeps only the arrows. Stories `Duel/EffectsLayer` (`Hit`, `Destroy`, `Draw`, `PlayerAttackArrow`, `ReducedMotion`) assert each keyframe really runs, then the element leaves; `DuelPage/Interactive` sends `end_turn` while the player's arrow is still up; `OnlyLastAppliedStepAnimates` checks a skipped draw never plays.
 
 ## Not done
 
@@ -178,11 +181,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - Cost: every extra agent message spends the owner's subscription quota; a rate cap per turn is likely needed.
       - Persistence in `log.jsonl` and hidden information (a chat line must never carry `View` data the other seat cannot see).
       → `internal/mcpserver/tools.go`, `internal/match/match.go`, `internal/agent/claude.md.tmpl`, a new UI chat panel.
-
-- [ ] `WEB-009` **Board changes snap instead of animating, and only the agent's attacks get an arrow, so a turn is hard to follow.**
-      Raised 2026-11-20 by the owner. Wanted: the replay arrow also for the player's own attacks; a hit effect on a unit or HP box that takes damage; a destroyed unit visibly moving to its graveyard instead of vanishing; a drawn card travelling from the deck to the hand; field → graveyard moves animated. Today the board jumps to each new `view` (`DuelTable`), and `ReplayArrow` is fed only from the agent replay queue (`replayMarks`).
-      ⚠️ Animations must not delay input: the player's keys stay live while an animation runs (same rule as the replay fast-forward).
-      → `ui/src/components/duel/DuelTable.tsx`, `ui/src/utils/replayMarks.ts`, `ui/src/components/board/`.
 
 - [ ] `COL-001` **A card has only `id/name/atk/def`; it has no series, rarity, per-series number or printing.**
       Raised 2026-11-20 by the owner. Wanted: each card belongs to a pack series and carries an id within that series, a rarity (which cards get which rarity is per card), and one or more **printings** — its own visual skin per printing, e.g. full-art, shimmering foil, normal, colorless, manga-style, more later.

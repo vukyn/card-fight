@@ -55,6 +55,12 @@ const afterSummon: PlayerView = {
 	...main1.view,
 	me: { ...main1.view.me, hand: [card("goblin_scout"), card("long_name_hero")], hand_count: 2, field: [...main1.view.me.field, unit("knight", 3)] },
 };
+// Your Wolf Pup hit the defending Shield Bearer and bounced off it.
+const afterAttack: PlayerView = {
+	...afterSummon,
+	phase: "battle",
+	me: { ...afterSummon.me, hp: 27, field: afterSummon.me.field.map((entry, index) => (index === 0 ? { ...entry, attacked: true } : entry)) },
+};
 const claudeTurn: PlayerView = { ...afterSummon, turn: 4, current: 1 };
 const claudeSummoned: PlayerView = {
 	...claudeTurn,
@@ -137,11 +143,24 @@ export const Interactive: Story = {
 		await waitFor(() => expect(canvasElement.querySelector('[data-region="myField"] [data-zone="2"]')).toHaveTextContent("Knight"));
 		await expect(canvas.getByRole("log", { name: "Log ván" })).toHaveTextContent("Bạn summon Knight");
 
-		// T ends the turn while `end_turn` is legal...
+		// Your attack comes back from the server: your arrow points from the attacker to its
+		// target. The keyboard never waits for the effects: T ends the turn while `end_turn` is
+		// legal, at once, with the arrow still on the table...
+		step(
+			[
+				ev(6, { type: "to_battle" }),
+				ev(7, { type: "attack", card: card("wolf_pup"), target: card("shield_bearer") }),
+				ev(8, { type: "damage", amount: 3 }),
+			],
+			afterAttack,
+		);
+		const myArrow = () => document.querySelector('[data-effects-layer] [data-testid="replay-arrow"]');
+		await waitFor(() => expect(myArrow()).not.toBeNull());
 		await userEvent.keyboard("t");
 		await expect(plays().at(-1)).toBe("end_turn");
+		await expect(myArrow()).not.toBeNull();
 		step(
-			[ev(6, { type: "end_turn" }), ev(7, { turn: 4, player: 1, type: "turn_start" }), ev(8, { turn: 4, player: 1, type: "draw" })],
+			[ev(9, { type: "end_turn" }), ev(10, { turn: 4, player: 1, type: "turn_start" }), ev(11, { turn: 4, player: 1, type: "draw" })],
 			claudeTurn,
 			[],
 		);
@@ -152,11 +171,11 @@ export const Interactive: Story = {
 		await expect(transport.sent).toHaveLength(count);
 
 		// Claude plays two moves; they are replayed one per 700 ms, with their reason.
-		step([ev(9, { turn: 4, player: 1, type: "summon", card: card("archer"), reason: "Đặt cung thủ phía sau." })], claudeSummoned, []);
+		step([ev(12, { turn: 4, player: 1, type: "summon", card: card("archer"), reason: "Đặt cung thủ phía sau." })], claudeSummoned, []);
 		step(
 			[
-				ev(10, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup"), reason: "Hạ sói con." }),
-				ev(11, { turn: 4, player: 0, type: "destroy", card: card("wolf_pup") }),
+				ev(13, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup"), reason: "Hạ sói con." }),
+				ev(14, { turn: 4, player: 0, type: "destroy", card: card("wolf_pup") }),
 			],
 			claudeAttacked,
 			[],
@@ -188,7 +207,7 @@ export const Interactive: Story = {
 
 		// Back to you, end phase with six cards: the cursor lands in the hand and a discard
 		// still goes through a one-row menu.
-		step([ev(12, { turn: 4, player: 1, type: "end_turn" })], SCENARIOS.myEndDiscard.view, SCENARIOS.myEndDiscard.legal);
+		step([ev(15, { turn: 4, player: 1, type: "end_turn" })], SCENARIOS.myEndDiscard.view, SCENARIOS.myEndDiscard.legal);
 		await waitFor(() => expect(canvasElement.querySelector('[data-hint="discard"]')).not.toBeNull());
 		// Walk to the left end first: the cursor kept its old hand slot, wherever that was.
 		await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowRight}{ArrowRight}{Enter}");
@@ -300,5 +319,38 @@ export const NewGameConfirm: Story = {
 		await expect(onLeave).toHaveBeenCalledWith({ force: true });
 		// Every Enter belonged to the dialog: the table neither opened a menu nor played.
 		await expect(transport.sent).toEqual([]);
+	},
+};
+
+/**
+ * Only the last applied step animates: two of Claude's steps are queued (a draw, then an attack
+ * that destroys your Wolf Pup) and Space skips them; the draw never plays, the destroy does.
+ */
+export const OnlyLastAppliedStepAnimates: Story = {
+	play: async () => {
+		await connect(snapshot(claudeSummoned, []));
+		const seen = new Set<string>();
+		const observer = new MutationObserver(() => {
+			document.querySelectorAll("[data-effects-layer] [data-effect]").forEach((element) => seen.add(element.getAttribute("data-effect")!));
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
+		try {
+			step([ev(20, { turn: 4, player: 1, type: "turn_start" }), ev(21, { turn: 4, player: 1, type: "draw" })], claudeSummoned, []);
+			step(
+				[
+					ev(22, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup") }),
+					ev(23, { turn: 4, player: 0, type: "destroy", card: card("wolf_pup") }),
+				],
+				claudeAttacked,
+				[],
+			);
+			await userEvent.keyboard(" ");
+			await waitFor(() => expect(seen.has("destroy")).toBe(true));
+			// Let every effect of the step end before judging what played.
+			await waitFor(() => expect(document.querySelectorAll("[data-effects-layer] [data-effect]")).toHaveLength(0), { timeout: 1000 });
+			await expect([...seen].sort()).toEqual(["destroy", "hit"]);
+		} finally {
+			observer.disconnect();
+		}
 	},
 };

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { ConfirmDialog, DuelTable } from "@/components/duel";
 import { getCards } from "@/apis";
-import { FIELD_SLOTS } from "@/consts";
+import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { useDuelCursor, useDuelKeys, useMatch, useSkin, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo } from "@/types";
-import { replayMarks, toTableProps } from "@/utils";
+import { boardEffects, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
 export interface DuelPageProps {
 	matchId: string;
@@ -20,9 +20,7 @@ export interface DuelPageProps {
 const SHORTCUT_ACTION: Partial<Record<DuelShortcut, Action["type"]>> = { B: "to_battle", E: "end_battle", T: "end_turn" };
 
 const NO_LEGAL: Action[] = [];
-
-/** How long the arrow and ring of Claude's last replayed move stay after it was shown. */
-const ARROW_MS = 1500;
+const NO_EFFECTS: BoardEffect[] = [];
 
 /** True for `ms` after `key` last changed. */
 function useFresh(key: unknown, ms: number): boolean {
@@ -61,6 +59,16 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// native Enter would reopen the dialog.
 	const tableRef = useRef<HTMLDivElement>(null);
 	const arrowFresh = useFresh(replay.current, ARROW_MS);
+	// One effects array per applied step (by reference), so each step plays once. Claude's
+	// attack arrows keep their own path (`replayMarks`, with its ring); yours come from here.
+	const you = view?.you;
+	const effects = useMemo(
+		() =>
+			replay.lastApplied && you !== undefined
+				? boardEffects(replay.lastApplied, you).filter((effect) => effect.kind !== "arrow" || effect.from.row === "myField")
+				: NO_EFFECTS,
+		[replay.lastApplied, you],
+	);
 
 	useDuelKeys(
 		{
@@ -129,6 +137,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				{...toTableProps(cursor)}
 				replay={marks && { ...marks, from: arrowFresh ? marks.from : undefined, to: arrowFresh ? marks.to : undefined }}
 				replaying={replay.replaying}
+				effects={effects}
 				log={log}
 				agent={agent}
 				agentItems={state.agentItems}

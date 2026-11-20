@@ -3,7 +3,9 @@ import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
-import { describeEvent } from "@/utils";
+import { describeEvent, type BoardEffect } from "@/utils";
+import { ANCHOR } from "./anchors";
+import { EffectsLayer } from "./EffectsLayer";
 
 /**
  * One stop of the keyboard cursor: a row of the table and a position in it. `oppHp` is the
@@ -35,6 +37,13 @@ export interface DuelTableProps {
 	 * absent, the bubble falls back to the log), the card it used and where its move points.
 	 */
 	replay?: { event?: GameEvent; usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp" };
+	/**
+	 * Effects of the step just applied (hits, destroys, draws, your attack's arrow); a new array
+	 * plays once over the table. They never hold the keyboard back.
+	 */
+	effects?: BoardEffect[];
+	/** Overrides the OS `prefers-reduced-motion` for the effects (stories). */
+	reducedMotion?: boolean;
 	/**
 	 * Events already shown. While a turn is replayed it must hold only the entries replayed so
 	 * far, never the ones still to come (phase 2 contract).
@@ -72,16 +81,15 @@ const AGENT_LABEL: Record<AgentStatus, { text: string; dot: string }> = {
 
 /** CSS selector of the element a cursor position (or your HP box) stands for. */
 function anchorSelector(pos: CursorPos | "hp"): string {
-	if (pos === "hp") return '[data-who="me"] [data-hp]';
+	if (pos === "hp") return ANCHOR.hp("me");
 	switch (pos.row) {
 		case "hand":
 			return `[data-region="hand"] [data-hand-idx="${pos.idx}"]`;
 		case "myField":
-			return `[data-region="myField"] [data-zone="${pos.idx}"]`;
 		case "oppField":
-			return `[data-region="oppField"] [data-zone="${pos.idx}"]`;
+			return ANCHOR.field(pos.row, pos.idx);
 		case "oppHp":
-			return '[data-who="opponent"] [data-hp]';
+			return ANCHOR.hp("opponent");
 		case "buttons":
 			return `[data-who="me"] button[data-key="${PHASE_BUTTONS[pos.idx]?.key ?? ""}"]`;
 	}
@@ -236,6 +244,8 @@ export function DuelTable({
 	menu,
 	targeting,
 	replay,
+	effects,
+	reducedMotion,
 	log,
 	agent,
 	agentItems,
@@ -430,6 +440,7 @@ export function DuelTable({
 			{rects.hpCursor && <Ring rect={rects.hpCursor} color="cursor.ring" />}
 			{rects.replayFrom && <Ring rect={rects.replayFrom} color="replay.arrow" />}
 			{rects.replayFrom && rects.replayTo && <ReplayArrow from={rects.replayFrom} to={rects.replayTo} />}
+			{effects && <EffectsLayer effects={effects} reducedMotion={reducedMotion} skin={skin} catalog={catalog} />}
 			{menu && rects.cursor && rects.table && (
 				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
 					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} />

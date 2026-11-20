@@ -12,3 +12,4 @@ export * from "./link";
 export * from "./pointer";
 export * from "./replayMarks";
 export * from "./matchHash";
+export * from "./boardEffects";

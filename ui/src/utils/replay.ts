@@ -14,6 +14,8 @@ export interface ReplayState {
 	queue: Step[];
 	/** The step most recently ticked into view; its agent move (`replayMarks`) drives the table's bubble. */
 	current?: Step;
+	/** The step most recently put on screen by any path (at once, tick, flush: its last step); the board animates it. */
+	lastApplied?: Step;
 }
 
 export type ReplayAction =
@@ -36,7 +38,7 @@ function flush(state: ReplayState, steps: Step[], agentSeat: PlayerId): ReplaySt
 	const last = [...steps].reverse().find((step) =>
 		step.entries.some((entry) => entry.player === agentSeat && AGENT_MOVES.has(entry.type)),
 	);
-	return { shown: steps.reduce(apply, state.shown), queue: [], current: last ?? state.current };
+	return { shown: steps.reduce(apply, state.shown), queue: [], current: last ?? state.current, lastApplied: steps.at(-1) };
 }
 
 /** Displays what the server sent, paced; it never derives intermediate state. */
@@ -51,14 +53,14 @@ export function replayReducer(state: ReplayState, action: ReplayAction): ReplayS
 			}
 			const byAgent = step.entries.some((entry) => entry.player === agentSeat);
 			if (!byAgent && state.queue.length === 0) {
-				return { shown: apply(state.shown, step), queue: [] };
+				return { shown: apply(state.shown, step), queue: [], lastApplied: step };
 			}
 			return { ...state, queue: [...state.queue, step] };
 		}
 		case "tick": {
 			const [next, ...rest] = state.queue;
 			if (!next) return state;
-			return { shown: apply(state.shown, next), queue: rest, current: next };
+			return { shown: apply(state.shown, next), queue: rest, current: next, lastApplied: next };
 		}
 		case "skip": {
 			if (state.queue.length === 0) return state;
