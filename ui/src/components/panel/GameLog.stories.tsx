@@ -87,6 +87,10 @@ export const Highlighted: Story = {
 		// A move's reason follows its line, italic.
 		const reason = within(log).getByText(/Slime yếu, đánh nó trước/);
 		await expect(getComputedStyle(reason).fontStyle).toBe("italic");
+		// ...and muted: same colour as the phase separator, unlike plain text.
+		const separatorColor = getComputedStyle(within(log).getByText("— Main 2 —")).color;
+		await expect(getComputedStyle(reason).color).toBe(separatorColor);
+		await expect(getComputedStyle(log.querySelector('[data-kind="plain"]') as Element).color).not.toBe(separatorColor);
 	},
 };
 
