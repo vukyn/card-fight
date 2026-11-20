@@ -55,6 +55,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
+| `WEB-010` | open | Animate a summon: the card flies from the hand to its field slot |
+| `WEB-011` | open | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
 | `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
 | `COL-002` | open | Deck builder |
 | `COL-003` | open | Card shop: gacha packs per series with published odds |
@@ -157,6 +159,12 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-006` **The 20 cards have no art.**
       Raised 2026-11-20 with the React UI (`WEB-001`). The "Ảnh tràn viền" skin and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
+
+- [ ] `WEB-010` **A summoned card appears on the field with no motion; hits, destroys and draws animate (`WEB-009`) but a summon does not.**
+      Raised 2026-11-20 by the owner. Design: `docs/superpowers/specs/2026-11-20-ui-batch2-design.md` (your card's face flies from its hand position; Claude's card back flies from its hand and turns face up; ~350 ms, never locks keys, off under reduced motion, only the last applied step animates).
+
+- [ ] `WEB-011` **On your own turn the cursor stops only on cards that have a legal action, so the keyboard cannot reach the opponent's field or your monsters that cannot act.**
+      Raised 2026-11-20 by the owner ("check được bài đối phương đang chơi"). Decision: a separate `V` view mode, not "every card is always a stop", so play stays as fast as before. The opponent's hand stays out of reach (card backs only, hidden information). Design: `docs/superpowers/specs/2026-11-20-ui-batch2-design.md`.
 
 - [ ] `RUL-003` **Summon always appends the card to the first free spot; the player cannot choose which empty field slot it goes to.**
       Raised 2026-11-20 by the owner: slot position will matter to strategy later (adjacency/column effects, `EFX-002`).
