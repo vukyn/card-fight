@@ -28,21 +28,21 @@ const FIELD_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "myField", oppone
 
 /**
  * The effects of one applied step, from its entries and the view shown before it (a destroyed
- * card is gone from the view after it). Display only: a card not found draws nothing; a step
- * without `before` animates nothing. Cards sharing an id take the first slot not used yet.
+ * card is gone from the view after it). Slots are fixed, so a slot read from `before` is where
+ * the unit still stands; a summon lands in its event's `slot`. Display only: a card not found
+ * draws nothing; a step without `before` animates nothing. Cards sharing an id take the first
+ * slot not used yet.
  */
 export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 	const before = step.before;
 	if (!before) return [];
 	const ownerOf = (player: PlayerId): EffectOwner => (player === you ? "me" : "opponent");
 	const sideOf = (owner: EffectOwner): PlayerView["me"] => (owner === "me" ? before.me : before.opponent);
-	const sideAfter = (owner: EffectOwner): PlayerView["me"] => (owner === "me" ? step.view.me : step.view.opponent);
-	const firstSlot = (field: Unit[], id: string | undefined, skip: ReadonlySet<number> = new Set()) => {
-		const idx = field.findIndex((unit, index) => unit.card.id === id && !skip.has(index));
+	const firstSlot = (field: (Unit | null)[], id: string | undefined, skip: ReadonlySet<number> = new Set()) => {
+		const idx = field.findIndex((unit, index) => unit?.card.id === id && !skip.has(index));
 		return idx >= 0 ? idx : undefined;
 	};
 	const destroyed: Record<EffectOwner, Set<number>> = { me: new Set(), opponent: new Set() };
-	const summoned: Record<EffectOwner, Set<number>> = { me: new Set(), opponent: new Set() };
 	const effects: BoardEffect[] = [];
 
 	for (const entry of step.entries) {
@@ -79,11 +79,9 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				break;
 			case "summon": {
 				const summonedCard = entry.card;
-				if (!summonedCard) break;
-				const idx = landingSlot(sideOf(owner).field, sideAfter(owner).field, summonedCard.id, summoned[owner]);
-				if (idx === undefined) break;
-				summoned[owner].add(idx);
-				const effect: BoardEffect = { kind: "summon", owner, to: { row: FIELD_ROW[owner], idx }, card: summonedCard };
+				// The event names the slot it filled; the views are never diffed for it.
+				if (!summonedCard || entry.slot === undefined) break;
+				const effect: BoardEffect = { kind: "summon", owner, to: { row: FIELD_ROW[owner], idx: entry.slot }, card: summonedCard };
 				if (owner === "me") {
 					const hand = before.me.hand ?? [];
 					const handIdx = leftHand(hand, step.view.me.hand ?? [], summonedCard.id);
@@ -95,19 +93,6 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 		}
 	}
 	return effects;
-}
-
-/**
- * The slot a summoned card landed in: one holding the card now that held something else before
- * (the field compacts, so never assume the end); else the last slot holding it.
- */
-function landingSlot(before: Unit[], after: Unit[], id: string, skip: ReadonlySet<number>): number | undefined {
-	const changed = after.findIndex((unit, index) => unit.card.id === id && before[index]?.card.id !== id && !skip.has(index));
-	if (changed >= 0) return changed;
-	for (let index = after.length - 1; index >= 0; index--) {
-		if (after[index].card.id === id && !skip.has(index)) return index;
-	}
-	return undefined;
 }
 
 /** Where the card left the hand: the first place the two hands differ, if it holds that card. */

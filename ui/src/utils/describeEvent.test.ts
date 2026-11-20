@@ -14,6 +14,8 @@ describe("describeEvent", () => {
 		["summon, mine", ev({ type: "summon", card: slime, detail: "attack" }), 0, "Bạn summon Slime (attack)"],
 		["summon, theirs", ev({ type: "summon", player: 1, card: slime, detail: "defense" }), 0, "Claude summon Slime (defense)"],
 		["summon without detail", ev({ type: "summon", card: slime }), 0, "Bạn summon Slime"],
+		["summon into a slot", ev({ type: "summon", card: slime, detail: "attack", slot: 1 }), 0, "Bạn summon Slime vào ô 2 (attack)"],
+		["summon into slot 0", ev({ type: "summon", player: 1, card: slime, slot: 0 }), 0, "Claude summon Slime vào ô 1"],
 		["draw without card", ev({ type: "draw", player: 1 }), 0, "Claude rút 1 lá"],
 		["draw with card", ev({ type: "draw", card: slime }), 0, "Bạn rút Slime"],
 		["discard", ev({ type: "discard", card: slime }), 0, "Bạn bỏ Slime"],

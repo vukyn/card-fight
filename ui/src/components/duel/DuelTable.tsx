@@ -33,6 +33,11 @@ export interface DuelTableProps {
 	 * a direct attack on the opponent's HP is legal (copied from `legal`, never inferred).
 	 */
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
+	/**
+	 * Picking the slot a summon lands in: your empty slots it may take (slot ids, copied from the
+	 * `field_idx` of the legal summons, never inferred).
+	 */
+	slotPicking?: { slots: number[] };
 	/** View mode: the cursor only inspects cards, so the table says so instead of offering actions. */
 	viewing?: boolean;
 	/**
@@ -246,6 +251,7 @@ export function DuelTable({
 	cursor,
 	menu,
 	targeting,
+	slotPicking,
 	viewing = false,
 	replay,
 	effects,
@@ -290,8 +296,8 @@ export function DuelTable({
 			}),
 		),
 	];
-	const usedMine = me.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
-	const usedTheirs = opponent.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
+	const usedMine = me.field.flatMap((unit, index) => (unit?.attacked ? [index] : []));
+	const usedTheirs = opponent.field.flatMap((unit, index) => (unit?.attacked ? [index] : []));
 	// Slots a summon of this step lands in fade in under the flying copy; presentation only.
 	const arriving = (row: "myField" | "oppField") =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "summon" && effect.to.row === row ? [effect.to.idx] : []));
@@ -389,6 +395,7 @@ export function DuelTable({
 							isMyTurn={isMyTurn}
 							discardOnly={discardOnly}
 							targeting={targeting !== undefined}
+							slotPicking={slotPicking !== undefined}
 							replaying={replaying}
 							agentStatus={agentStatus}
 						/>
@@ -413,6 +420,7 @@ export function DuelTable({
 						usedIdxs={usedMine}
 						actionableIdxs={actionableMine}
 						arrivingIdxs={arriving("myField")}
+						pickableIdxs={slotPicking?.slots}
 					/>
 					<PileZone kind="discard" count={me.discard.length} top={myTop} skin={skin} image={myTop && catalog[myTop.id]?.image} />
 				</Flex>
@@ -523,6 +531,7 @@ function TableHint({
 	isMyTurn,
 	discardOnly,
 	targeting,
+	slotPicking,
 	replaying,
 	agentStatus,
 }: {
@@ -531,6 +540,7 @@ function TableHint({
 	isMyTurn: boolean;
 	discardOnly: boolean;
 	targeting: boolean;
+	slotPicking: boolean;
 	replaying: boolean;
 	agentStatus: AgentStatus;
 }) {
@@ -551,6 +561,12 @@ function TableHint({
 		content = (
 			<>
 				Chọn mục tiêu · <Kbd size="sm">Enter</Kbd> tấn công · <Kbd size="sm">Esc</Kbd> huỷ
+			</>
+		);
+	} else if (slotPicking) {
+		content = (
+			<>
+				Chọn ô trống · <Kbd size="sm">←</Kbd>/<Kbd size="sm">→</Kbd> đổi ô · <Kbd size="sm">Enter</Kbd> summon · <Kbd size="sm">Esc</Kbd> chọn lại thế
 			</>
 		);
 	} else if (replaying) {

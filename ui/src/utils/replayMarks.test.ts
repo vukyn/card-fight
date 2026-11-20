@@ -5,7 +5,7 @@ import { replayMarks } from "./replayMarks";
 import type { Step } from "./replay";
 
 const unit = (id: string): Unit => ({ card: card(id), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false });
-const side = (field: Unit[]) => ({ hp: 30, deck_count: 20, hand_count: 3, field, discard: [] });
+const side = (field: (Unit | null)[]) => ({ hp: 30, deck_count: 20, hand_count: 3, field, discard: [] });
 const view = (mine: string[], theirs: string[]): PlayerView => ({
 	you: 0,
 	turn: 4,
@@ -52,6 +52,16 @@ describe("replayMarks", () => {
 		const step: Step = { entries: [ev(1, { type: "summon", card: card("knight") })], view: view([], ["slime", "knight"]), legal: [], before: view([], ["slime"]) };
 		expect(replayMarks(step)).toMatchObject({ from: { row: "oppField", idx: 1 }, usedCard: card("knight") });
 		expect(replayMarks(step)?.to).toBeUndefined();
+	});
+
+	it("a summon rings its event slot, even beside a twin", () => {
+		const step: Step = {
+			entries: [ev(1, { type: "summon", card: card("knight"), slot: 2 })],
+			view: { ...view([], []), opponent: side([unit("knight"), null, unit("knight")]) },
+			legal: [],
+			before: { ...view([], []), opponent: side([unit("knight"), null, null]) },
+		};
+		expect(replayMarks(step)?.from).toEqual({ row: "oppField", idx: 2 });
 	});
 
 	it("the bubble shows the agent's first action, never the human's own end_turn", () => {

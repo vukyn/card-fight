@@ -82,6 +82,25 @@ export const Full: Story = {
 	},
 };
 
+/**
+ * Fixed slots (`RUL-003`): the middle slot is empty (`null`) and the units keep their own slots,
+ * so slot 3 is still slot 3. With `pickableIdxs` the empty slots a summon may take are lit.
+ */
+export const FieldWithGap: Story = {
+	args: { units: [unit("knight", "attack"), null, unit("stone_golem", "defense")], pickableIdxs: [1], cursorIdx: 1 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
+		await expect(canvas.getByText("Ô 1, Knight, ATK 5 DEF 4, tấn công")).toBeInTheDocument();
+		await expect(canvas.getByText("Ô 2, trống, chọn được để summon")).toBeInTheDocument();
+		await expect(canvas.getByText("Ô 3, Stone Golem, ATK 2 DEF 6, phòng thủ")).toBeInTheDocument();
+		const zones = [...canvasElement.querySelectorAll<HTMLElement>("[data-zone]")];
+		await expect(zones.map((zone) => zone.getAttribute("data-pickable"))).toEqual([null, "true", null]);
+		await expect(zones[1].querySelector("[data-card]")).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /** Your row with a legal list: units without an action are dimmed, as in the hand. */
 export const Actionable: Story = {
 	args: {

@@ -1,7 +1,7 @@
 import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import type { PlayerView, Scenario, Skin } from "@/types";
-import { card, SCENARIOS } from "@/fixtures";
+import { card, SCENARIOS, withSlot } from "@/fixtures";
 import type { BoardEffect } from "@/utils";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 
@@ -72,10 +72,10 @@ export const Hit: Story = {
 	},
 };
 
-// After the destroy: the archer is gone from the opponent's field and tops its graveyard.
+// After the destroy: the archer's slot is empty (nothing shifts) and it tops its graveyard.
 const archerGone: PlayerView = {
 	...battle.view,
-	opponent: { ...battle.view.opponent, field: battle.view.opponent.field.slice(0, 1), discard: [card("archer")] },
+	opponent: { ...battle.view.opponent, field: withSlot(battle.view.opponent.field, 1, null), discard: [card("archer")] },
 };
 
 /** A destroyed card: a copy flies from its slot to its owner's graveyard and fades. */
@@ -122,7 +122,7 @@ const summoned: PlayerView = {
 		...battle.view.me,
 		hand: [card("goblin_scout"), card("long_name_hero")],
 		hand_count: 2,
-		field: [...battle.view.me.field, { card: card("knight"), stance: "attack", summoned_turn: battle.view.turn, attacked: false, stance_changed: false }],
+		field: withSlot(battle.view.me.field, 2, { card: card("knight"), stance: "attack", summoned_turn: battle.view.turn, attacked: false, stance_changed: false }),
 	},
 };
 const SUMMON: BoardEffect = { kind: "summon", owner: "me", to: { row: "myField", idx: 2 }, card: card("knight"), handIdx: 1, handCount: 3 };
@@ -152,7 +152,7 @@ const opponentSummoned: PlayerView = {
 	opponent: {
 		...battle.view.opponent,
 		hand_count: battle.view.opponent.hand_count - 1,
-		field: [...battle.view.opponent.field, { card: card("archer"), stance: "attack", summoned_turn: battle.view.turn, attacked: false, stance_changed: false }],
+		field: withSlot(battle.view.opponent.field, 2, { card: card("archer"), stance: "attack", summoned_turn: battle.view.turn, attacked: false, stance_changed: false }),
 	},
 };
 

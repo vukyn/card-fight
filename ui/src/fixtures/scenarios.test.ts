@@ -13,15 +13,24 @@ describe("duel fixtures", () => {
           expect(a.hand_idx, where).toBeGreaterThanOrEqual(0);
           expect(a.hand_idx, where).toBeLessThan(me.hand?.length ?? 0);
         }
-        if (a.type === "change_stance") {
-          expect(a.field_idx, where).toBeGreaterThanOrEqual(0);
-          expect(a.field_idx, where).toBeLessThan(me.field.length);
+        if (a.type === "summon") {
+          // A summon names an empty slot.
+          expect(a.id, where).toBe(`summon:${a.hand_idx}:${a.field_idx}:${a.stance}`);
+          expect(me.field[a.field_idx], where).toBeNull();
         }
+        if (a.type === "change_stance") expect(me.field[a.field_idx], where).toBeTruthy();
         if (a.type === "attack") {
-          expect(a.attacker_idx, where).toBeLessThan(me.field.length);
-          if (!a.direct) expect(a.target_idx, where).toBeLessThan(opponent.field.length);
+          expect(me.field[a.attacker_idx], where).toBeTruthy();
+          if (!a.direct) expect(opponent.field[a.target_idx], where).toBeTruthy();
         }
       }
+    }
+  });
+
+  it("every field has exactly MAX_FIELD slots", () => {
+    for (const [name, s] of all) {
+      expect(s.view.me.field, name).toHaveLength(MAX_FIELD);
+      expect(s.view.opponent.field, name).toHaveLength(MAX_FIELD);
     }
   });
 
@@ -54,15 +63,18 @@ describe("duel fixtures", () => {
     }
   });
 
-  it("main phase offers both summons for every hand card while a summon is still allowed", () => {
+  it("main phase offers both summons for every hand card and empty slot while a summon is still allowed", () => {
     for (const [name, s] of all) {
       const { view } = s;
       const myMain = !view.over && view.current === view.you && (view.phase === "main1" || view.phase === "main2");
-      if (!myMain || s.summoned || view.me.field.length >= MAX_FIELD) continue;
+      const free = view.me.field.flatMap((u, i) => (u === null ? [i] : []));
+      if (!myMain || s.summoned || free.length === 0) continue;
       (view.me.hand ?? []).forEach((_, h) => {
-        for (const stance of ["attack", "defense"]) {
-          const found = s.legal.some((a) => a.type === "summon" && a.hand_idx === h && a.stance === stance);
-          expect(found, `${name}: summon ${h} ${stance}`).toBe(true);
+        for (const slot of free) {
+          for (const stance of ["attack", "defense"]) {
+            const found = s.legal.some((a) => a.id === `summon:${h}:${slot}:${stance}`);
+            expect(found, `${name}: summon ${h} ${slot} ${stance}`).toBe(true);
+          }
         }
       });
     }
@@ -74,7 +86,7 @@ describe("duel fixtures", () => {
       const myMain = !view.over && view.current === view.you && (view.phase === "main1" || view.phase === "main2");
       if (!myMain) continue;
       view.me.field.forEach((u, i) => {
-        const may = !u.stance_changed && !u.attacked && u.summoned_turn !== view.turn;
+        const may = u !== null && !u.stance_changed && !u.attacked && u.summoned_turn !== view.turn;
         expect(s.legal.some((a) => a.type === "change_stance" && a.field_idx === i), `${name}: stance ${i}`).toBe(may);
       });
     }
@@ -83,7 +95,7 @@ describe("duel fixtures", () => {
   it("a direct attack is offered only against an empty field", () => {
     for (const [name, s] of all) {
       for (const a of s.legal.filter((action) => action.type === "attack")) {
-        expect(a.direct, `${name}/${a.id}`).toBe(s.view.opponent.field.length === 0);
+        expect(a.direct, `${name}/${a.id}`).toBe(s.view.opponent.field.every((u) => u === null));
       }
     }
     expect(SCENARIOS.myBattleDirect.legal.some((a) => a.direct)).toBe(true);

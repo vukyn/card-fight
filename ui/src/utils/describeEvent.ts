@@ -42,7 +42,8 @@ export function describeEvent(e: GameEvent, you: PlayerId): EventLine {
 		case "turn_start":
 			return line(plain(`Lượt ${e.turn} - `), who);
 		case "summon":
-			return line(who, plain(" summon "), name, ...detail(" ("));
+			// Slots are shown 1-based.
+			return line(who, plain(" summon "), name, ...(e.slot !== undefined ? [plain(` vào ô ${e.slot + 1}`)] : []), ...detail(" ("));
 		case "change_stance":
 			return line(who, plain(" đổi "), name, plain(` sang ${e.detail ?? ""}`));
 		case "attack":

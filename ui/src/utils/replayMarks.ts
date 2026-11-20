@@ -16,16 +16,16 @@ export interface ReplayMarks {
 }
 
 /** First slot holding a card with this id; duplicates resolve to the first match (spec 5.4). */
-function slotOf(field: Unit[], id: string | undefined): number | undefined {
+function slotOf(field: (Unit | null)[], id: string | undefined): number | undefined {
 	if (!id) return undefined;
-	const idx = field.findIndex((unit) => unit.card.id === id);
+	const idx = field.findIndex((unit) => unit?.card.id === id);
 	return idx >= 0 ? idx : undefined;
 }
 
 /**
  * Where a replayed step points. An attack is looked up in the view shown BEFORE the step (a
- * destroyed card is gone from the view after it); a summon or stance change in the step's own
- * view, where the card now stands. Display only: a miss just draws no arrow.
+ * destroyed card is gone from the view after it); a summon at its event's `slot`; a stance change
+ * in the step's own view, where the card now stands. Display only: a miss just draws no arrow.
  */
 export function replayMarks(step: Step): ReplayMarks | undefined {
 	if (step.entries.length === 0) return undefined;
@@ -49,7 +49,8 @@ export function replayMarks(step: Step): ReplayMarks | undefined {
 	}
 
 	const used = step.entries.find((entry) => (entry.type === "summon" || entry.type === "change_stance") && byAgent(entry));
-	const usedIdx = slotOf(step.view.opponent.field, used?.card?.id);
+	// A summon names its slot; a stance change is found by card id.
+	const usedIdx = used?.type === "summon" && used.slot !== undefined ? used.slot : slotOf(step.view.opponent.field, used?.card?.id);
 	return {
 		event,
 		usedCard: used?.card,

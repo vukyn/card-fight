@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
-import { CATALOG, card, legalFor, SCENARIOS } from "@/fixtures";
+import { CATALOG, card, legalFor, SCENARIOS, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
 import { DuelPage } from "@/pages";
 
@@ -53,23 +53,24 @@ function step(entries: GameEvent[], view: PlayerView, legal = legalFor(view, tru
 // The match as the fake server plays it.
 const afterSummon: PlayerView = {
 	...main1.view,
-	me: { ...main1.view.me, hand: [card("goblin_scout"), card("long_name_hero")], hand_count: 2, field: [...main1.view.me.field, unit("knight", 3)] },
+	me: { ...main1.view.me, hand: [card("goblin_scout"), card("long_name_hero")], hand_count: 2, field: withSlot(main1.view.me.field, 2, unit("knight", 3)) },
 };
 // Your Wolf Pup hit the defending Shield Bearer and bounced off it.
 const afterAttack: PlayerView = {
 	...afterSummon,
 	phase: "battle",
-	me: { ...afterSummon.me, hp: 27, field: afterSummon.me.field.map((entry, index) => (index === 0 ? { ...entry, attacked: true } : entry)) },
+	me: { ...afterSummon.me, hp: 27, field: afterSummon.me.field.map((entry, index) => (index === 0 && entry ? { ...entry, attacked: true } : entry)) },
 };
 const claudeTurn: PlayerView = { ...afterSummon, turn: 4, current: 1 };
 const claudeSummoned: PlayerView = {
 	...claudeTurn,
-	opponent: { ...claudeTurn.opponent, field: [...claudeTurn.opponent.field, unit("archer", 2)] },
+	opponent: { ...claudeTurn.opponent, field: withSlot(claudeTurn.opponent.field, 1, unit("archer", 2)) },
 };
 const claudeAttacked: PlayerView = {
 	...claudeSummoned,
 	phase: "battle",
-	me: { ...claudeSummoned.me, field: claudeSummoned.me.field.filter((entry) => entry.card.id !== "wolf_pup"), discard: [card("wolf_pup")] },
+	// The Wolf Pup's slot is left empty; nothing shifts.
+	me: { ...claudeSummoned.me, field: withSlot(claudeSummoned.me.field, 0, null), discard: [card("wolf_pup")] },
 };
 
 const table = () => document.querySelector<HTMLElement>('main[aria-label="Bàn đấu"]');
@@ -125,7 +126,7 @@ export const Interactive: Story = {
 		await userEvent.keyboard("{Enter}");
 		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
 		await userEvent.keyboard("{Enter}");
-		await expect(plays()).toEqual(["summon:1:attack"]);
+		await expect(plays()).toEqual(["summon:1:2:attack"]);
 		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
 
 		// A held Enter: the first press plays, the repeats do nothing. The test driver never sets
@@ -136,12 +137,12 @@ export const Interactive: Story = {
 		for (let i = 0; i < 3; i++) {
 			document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true, cancelable: true }));
 		}
-		await expect(plays()).toEqual(["summon:1:attack", "summon:1:attack"]);
+		await expect(plays()).toEqual(["summon:1:2:attack", "summon:1:2:attack"]);
 
 		// The server answers the summon: the knight is on your field and the log has it.
-		step([ev(5, { type: "summon", card: card("knight"), detail: "attack" })], afterSummon);
+		step([ev(5, { type: "summon", card: card("knight"), detail: "attack", slot: 2 })], afterSummon);
 		await waitFor(() => expect(canvasElement.querySelector('[data-region="myField"] [data-zone="2"]')).toHaveTextContent("Knight"));
-		await expect(canvas.getByRole("log", { name: "Log ván" })).toHaveTextContent("Bạn summon Knight");
+		await expect(canvas.getByRole("log", { name: "Log ván" })).toHaveTextContent("Bạn summon Knight vào ô 3");
 
 		// Your attack comes back from the server: your arrow points from the attacker to its
 		// target. The keyboard never waits for the effects: T ends the turn while `end_turn` is
@@ -171,7 +172,7 @@ export const Interactive: Story = {
 		await expect(transport.sent).toHaveLength(count);
 
 		// Claude plays two moves; they are replayed one per 700 ms, with their reason.
-		step([ev(12, { turn: 4, player: 1, type: "summon", card: card("archer"), reason: "Đặt cung thủ phía sau." })], claudeSummoned, []);
+		step([ev(12, { turn: 4, player: 1, type: "summon", card: card("archer"), slot: 1, reason: "Đặt cung thủ phía sau." })], claudeSummoned, []);
 		step(
 			[
 				ev(13, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup"), reason: "Hạ sói con." }),
@@ -223,6 +224,57 @@ export const Interactive: Story = {
 	},
 };
 
+const gap = SCENARIOS.fieldGap;
+
+/**
+ * Summon with two empty slots (`RUL-003`): Enter on a hand card, Enter on "Tấn công", and the
+ * cursor jumps to the first empty slot; `→` skips the Wolf Pup to the other empty slot, Enter
+ * summons there. Esc in the slot step goes back to the stance menu, focused on that stance.
+ */
+export const SummonPicksSlot: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(gap.view, gap.legal));
+		const canvas = within(canvasElement);
+		const cursorZone = () => canvasElement.querySelector('[data-region="myField"] [aria-current="true"]')?.getAttribute("data-zone");
+
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await expect(within(menu).getAllByRole("option")).toHaveLength(2);
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(cursorZone()).toBe("0"));
+		await expect(canvas.queryByRole("listbox")).toBeNull();
+		await expect(plays()).toEqual([]);
+		await expect([...canvasElement.querySelectorAll('[data-region="myField"] [data-pickable]')].map((zone) => zone.getAttribute("data-zone"))).toEqual(["0", "2"]);
+
+		// Esc steps back to the stance menu; Enter picks the stance again.
+		await userEvent.keyboard("{Escape}");
+		await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(cursorZone()).toBe("0"));
+
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(cursorZone()).toBe("2"));
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["summon:0:2:attack"]);
+		await waitFor(() => expect(canvasElement.querySelector('[data-region="myField"] [data-pickable]')).toBeNull());
+	},
+};
+
+/** One empty slot: the stance menu summons at once, with no slot step. */
+export const SummonSingleSlot: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await expect(main1.view.me.field.filter((entry) => entry === null)).toHaveLength(1);
+		await userEvent.keyboard("{Enter}");
+		await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		await expect(plays()).toEqual(["summon:0:2:defense"]);
+		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
+		await expect(canvasElement.querySelector("[data-pickable]")).toBeNull();
+	},
+};
+
 /**
  * `V` puts the cursor in view mode: on your turn, with `legal` full, the arrows still reach
  * Claude's field and the detail panel names the card there. `Enter` plays nothing; `Esc` goes back
@@ -269,7 +321,7 @@ export const AgentSwitchClickKeepsTableKeys: Story = {
 		await userEvent.keyboard("{ArrowRight}{Enter}");
 		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
 		await userEvent.keyboard("{Enter}");
-		await expect(plays()).toEqual(["summon:1:attack"]);
+		await expect(plays()).toEqual(["summon:1:2:attack"]);
 		await expect(agentSwitch).toHaveAttribute("aria-checked", "true");
 	},
 };

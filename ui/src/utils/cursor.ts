@@ -4,11 +4,16 @@ import { FIELD_SLOTS } from "@/consts";
 
 type Row = CursorPos["row"];
 
-/** What the cursor is doing: moving over stops, inside a card's menu, or picking an attack target. */
+/**
+ * What the cursor is doing: moving over stops, inside a card's menu, picking an attack target,
+ * picking the empty slot a summon lands in (`slots` are slot ids, `menuAt` the hand card), or
+ * only viewing cards.
+ */
 export type CursorMode =
 	| { kind: "browse" }
 	| { kind: "menu"; at: CursorPos; actions: Action[]; focusedIdx: number }
 	| { kind: "target"; attackerIdx: number; targets: CursorPos[]; idx: number }
+	| { kind: "slot"; handIdx: number; stance: string; slots: number[]; idx: number; menuAt: CursorPos }
 	| { kind: "view"; back: CursorPos };
 
 export type CursorState = { pos: CursorPos; mode: CursorMode };
@@ -26,6 +31,9 @@ const BUTTON_TYPES: Action["type"][] = ["to_battle", "end_battle", "end_turn"];
 /** Rows tried first when there is no previous position to keep. */
 const START_ROWS: Row[] = ["hand", "myField", "buttons", "oppField"];
 
+/** Slot ids holding a unit; empty slots are never a stop of their own. */
+const filled = (field: PlayerView["me"]["field"]) =>
+	field.slice(0, FIELD_SLOTS).flatMap((unit, index) => (unit ? [index] : []));
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const uniqueSorted = (xs: number[]) => [...new Set(xs)].sort((a, b) => a - b);
 
@@ -37,8 +45,8 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 	if (legal.length === 0) {
 		return {
 			hand: range(view.me.hand?.length ?? 0),
-			myField: range(Math.min(view.me.field.length, FIELD_SLOTS)),
-			oppField: range(Math.min(view.opponent.field.length, FIELD_SLOTS)),
+			myField: filled(view.me.field),
+			oppField: filled(view.opponent.field),
 			oppHp: [],
 			buttons: [],
 		};
@@ -63,12 +71,21 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 
 /**
  * The menu entries of one stop, in `legal` order. All attacks of one attacker collapse into a
- * single entry (its first attack), which opens target picking instead of being sent.
+ * single entry (its first attack), which opens target picking instead of being sent. Likewise
+ * the summons of one hand card collapse into one entry per stance (its first summon), which
+ * opens slot picking when there is more than one empty slot.
  */
 export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 	switch (pos.row) {
-		case "hand":
-			return legal.filter((a) => (a.type === "summon" || a.type === "discard") && a.hand_idx === pos.idx);
+		case "hand": {
+			const stances = new Set<string>();
+			return legal.filter((a) => {
+				if (a.type === "discard") return a.hand_idx === pos.idx;
+				if (a.type !== "summon" || a.hand_idx !== pos.idx || stances.has(a.stance)) return false;
+				stances.add(a.stance);
+				return true;
+			});
+		}
 		case "myField": {
 			let attackSeen = false;
 			return legal.filter((a) => {
@@ -93,6 +110,21 @@ function attackTargets(attackerIdx: number, legal: Action[]): { pos: CursorPos; 
 			pos: a.direct ? { row: "oppHp", idx: 0 } : { row: "oppField", idx: a.target_idx },
 			action: a,
 		}));
+}
+
+/** The summons of one hand card in one stance: one per empty slot, in `legal` order. */
+function summonsOf(handIdx: number, stance: string, legal: Action[]): Action[] {
+	return legal.filter((a) => a.type === "summon" && a.hand_idx === handIdx && a.stance === stance);
+}
+
+/** The hand card's menu again, focused on the entry of `stance` (or the first entry). */
+function menuAtStance(at: CursorPos, stance: string, legal: Action[]): CursorState {
+	const actions = actionsAt(at, legal);
+	const focusedIdx = Math.max(
+		actions.findIndex((a) => a.type === "summon" && a.stance === stance),
+		0,
+	);
+	return { pos: at, mode: { kind: "menu", at, actions, focusedIdx } };
 }
 
 /** Nearest value of `stops` to `idx`; ties go to the lower one. */
@@ -151,12 +183,19 @@ export function cursorReducer(
 	const viewStops = cursorStops(ctx.view, []);
 	if (typeof e === "object") {
 		if (mode.kind === "view") return { state: { pos: anchor(s.pos, viewStops), mode } };
-		return { state: browse(anchor(s.pos, stops)) };
+		// The slot step sits on an empty slot, never a stop: go back to its hand card.
+		return { state: browse(anchor(mode.kind === "slot" ? mode.menuAt : s.pos, stops)) };
 	}
 	if (e === "view") {
 		if (mode.kind === "view") return { state: browse(anchor(mode.back, stops)) };
 		const back: CursorPos =
-			mode.kind === "menu" ? mode.at : mode.kind === "target" ? { row: "myField", idx: mode.attackerIdx } : s.pos;
+			mode.kind === "menu"
+				? mode.at
+				: mode.kind === "target"
+					? { row: "myField", idx: mode.attackerIdx }
+					: mode.kind === "slot"
+						? mode.menuAt
+						: s.pos;
 		return { state: { pos: anchor(s.pos, viewStops), mode: { kind: "view", back } } };
 	}
 	switch (mode.kind) {
@@ -189,7 +228,21 @@ export function cursorReducer(
 			// The menu is a snapshot: if `legal` moved on before `legalChanged` arrived, drop it
 			// rather than send an action that is no longer legal.
 			const stale = { state: browse(anchor(mode.at, stops)) };
-			if (!action || !ctx.legal.some((a) => a.id === action.id)) return stale;
+			if (!action) return stale;
+			if (action.type === "summon") {
+				// The entry stands for every summon of its stance; the empty slots come from `legal`.
+				const summons = summonsOf(action.hand_idx, action.stance, ctx.legal);
+				if (summons.length === 0) return stale;
+				if (summons.length === 1) return { state: browse(mode.at), send: summons[0].id };
+				const slots = summons.map((a) => a.field_idx);
+				return {
+					state: {
+						pos: { row: "myField", idx: slots[0] },
+						mode: { kind: "slot", handIdx: action.hand_idx, stance: action.stance, slots, idx: 0, menuAt: mode.at },
+					},
+				};
+			}
+			if (!ctx.legal.some((a) => a.id === action.id)) return stale;
 			if (action.type !== "attack") return { state: browse(mode.at), send: action.id };
 			const targets = attackTargets(action.attacker_idx, ctx.legal).map((t) => t.pos);
 			if (targets.length === 0) return stale;
@@ -219,17 +272,31 @@ export function cursorReducer(
 			if (!hit) return { state: s };
 			return { state: browse(at), send: hit.action.id };
 		}
+		case "slot": {
+			if (e === "esc") return { state: menuAtStance(mode.menuAt, mode.stance, ctx.legal) };
+			if (e === "left" || e === "right") {
+				const idx = Math.min(Math.max(mode.idx + (e === "right" ? 1 : -1), 0), mode.slots.length - 1);
+				return { state: { pos: { row: "myField", idx: mode.slots[idx] }, mode: { ...mode, idx } } };
+			}
+			if (e !== "enter") return { state: s };
+			// The step is a snapshot of `legal`, like a menu: a summon that left it is dropped.
+			const chosen = summonsOf(mode.handIdx, mode.stance, ctx.legal).find((a) => a.field_idx === mode.slots[mode.idx]);
+			if (!chosen) return { state: browse(anchor(mode.menuAt, stops)) };
+			return { state: browse(mode.menuAt), send: chosen.id };
+		}
 	}
 }
 
-/** The `DuelTable` props (`cursor`, `menu`, `targeting`) for one cursor state. */
+/** The `DuelTable` props (`cursor`, `menu`, `targeting`, `slotPicking`) for one cursor state. */
 export function toTableProps(s: CursorState): {
 	cursor: CursorPos;
 	menu?: { actions: Action[]; focusedIdx: number };
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
+	slotPicking?: { slots: number[] };
 	viewing: boolean;
 } {
 	const { mode } = s;
+	if (mode.kind === "slot") return { cursor: s.pos, slotPicking: { slots: mode.slots }, viewing: false };
 	if (mode.kind === "menu") return { cursor: mode.at, menu: { actions: mode.actions, focusedIdx: mode.focusedIdx }, viewing: false };
 	if (mode.kind === "target") {
 		return {

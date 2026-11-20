@@ -3,6 +3,7 @@ import { expect, fn, waitFor, within } from "storybook/test";
 import type { Action, GameEvent, Scenario, Skin, Stance, Unit } from "@/types";
 import { card, SCENARIOS } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
+import { actionsAt } from "@/utils";
 
 function skinOf(context: Pick<StoryContext, "globals">): Skin {
 	return context.globals.skin === "fullart" ? "fullart" : "parchment";
@@ -24,9 +25,9 @@ function fromScenario(scenario: Scenario): DuelTableProps {
 	};
 }
 
-/** The legal actions of one hand card — what a real cursor would open a menu with. */
+/** The menu of one hand card — what a real cursor opens: one entry per stance (or a discard). */
 function handActions(legal: Action[], handIdx: number): Action[] {
-	return legal.filter((action) => action.hand_idx === handIdx);
+	return actionsAt({ row: "hand", idx: handIdx }, legal);
 }
 
 /** The first logged event of a type by Claude: the event a replay step starts from. */
@@ -345,6 +346,33 @@ export const FieldFullLaptop: Story = {
 	play: async () => {
 		await expectViewport(1280, 720);
 		await expectNoPageScroll();
+	},
+};
+
+const gap = SCENARIOS.fieldGap;
+
+/**
+ * Picking the slot of a summon: your empty slots 1 and 3 (from the legal summons) are lit, the
+ * cursor on slot 1; the Wolf Pup in slot 2 is not a choice. Claude's middle slot stays an empty
+ * gap: slots keep their place.
+ */
+export const SlotPicking: Story = {
+	args: {
+		...fromScenario(gap),
+		cursor: { row: "myField", idx: 0 },
+		slotPicking: { slots: gap.legal.filter((action) => action.type === "summon" && action.hand_idx === 0 && action.stance === "attack").map((action) => action.field_idx) },
+	},
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const pickable = [...canvasElement.querySelectorAll<HTMLElement>('[data-region="myField"] [data-pickable]')].map((zone) => zone.getAttribute("data-zone"));
+		await expect(pickable).toEqual(["0", "2"]);
+		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-pickable]')).toHaveLength(0);
+		await expect(within(canvasElement).getByText("Ô 1, trống, chọn được để summon")).toBeInTheDocument();
+		await expect(myZone(canvasElement, 0).zone).toHaveAttribute("aria-current", "true");
+		await expect(canvasElement).toHaveTextContent("Chọn ô trống");
+		await expect(within(canvasElement).queryByRole("listbox")).toBeNull();
+		await expect(within(canvasElement).getByText("Ô 2, trống")).toBeInTheDocument();
 	},
 };
 

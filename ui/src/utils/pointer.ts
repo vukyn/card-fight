@@ -6,7 +6,8 @@ const same = (a: CursorPos, b: CursorPos) => a.row === b.row && a.idx === b.idx;
 /**
  * A click on the table: move the cursor there, then `Enter` (spec 5.3). Built from the keyboard
  * reducer, so a click can never do what a key could not. A click on a menu row picks that row;
- * on a legal target, attacks it; on the card whose menu is open, closes the menu; on anything
+ * on a legal target, attacks it; on a highlighted empty slot while picking one, summons there; on
+ * the card whose menu is open, closes the menu; on anything
  * that is not a stop, leaves a menu or target pick and otherwise does nothing.
  */
 export function pointerStep(s: CursorState, target: TablePointer, ctx: CursorCtx): { state: CursorState; send?: string } {
@@ -16,6 +17,13 @@ export function pointerStep(s: CursorState, target: TablePointer, ctx: CursorCtx
 	if (mode.kind === "view") {
 		if (target.row !== "menu" && cursorStops(ctx.view, [])[target.row].includes(target.idx)) return { state: { pos: target, mode } };
 		return pointerStep(cursorReducer(s, "view", ctx).state, target, ctx);
+	}
+	// Picking a summon slot: a highlighted empty slot summons there; anything else cancels the
+	// step and is then handled as a normal click.
+	if (mode.kind === "slot") {
+		const idx = target.row === "myField" ? mode.slots.indexOf(target.idx) : -1;
+		if (idx >= 0) return cursorReducer({ pos: { row: "myField", idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);
+		return pointerStep({ pos: mode.menuAt, mode: { kind: "browse" } }, target, ctx);
 	}
 	if (target.row === "menu") {
 		if (mode.kind !== "menu" || target.idx < 0 || target.idx >= mode.actions.length) return { state: s };
