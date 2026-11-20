@@ -168,6 +168,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `RUL-003` **Summon always appends the card to the first free spot; the player cannot choose which empty field slot it goes to.**
       Raised 2026-11-20 by the owner: slot position will matter to strategy later (adjacency/column effects, `EFX-002`).
+      Design (approved 2026-11-20): `docs/superpowers/specs/2026-11-20-summon-slots-design.md` — fixed `MaxField` slots, `null` when empty, `summon:<hand>:<slot>:<stance>`, stance then slot in the UI.
 
       **What is wrong.** The field is a compacted slice (`fields [2][]Unit` in `internal/engine/game.go`); `summon:<hand>:<stance>` (`mainActions` in `internal/engine/actions.go`) appends, and a destroyed unit shifts every unit after it one slot left. There is no notion of a slot index, so a choice cannot even be expressed.
 
