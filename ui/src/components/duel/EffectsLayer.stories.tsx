@@ -115,6 +115,64 @@ export const Draw: Story = {
 	},
 };
 
+// After your summon: the knight left the middle of your hand for your free third slot.
+const summoned: PlayerView = {
+	...battle.view,
+	me: {
+		...battle.view.me,
+		hand: [card("goblin_scout"), card("long_name_hero")],
+		hand_count: 2,
+		field: [...battle.view.me.field, { card: card("knight"), stance: "attack", summoned_turn: battle.view.turn, attacked: false, stance_changed: false }],
+	},
+};
+const SUMMON: BoardEffect = { kind: "summon", owner: "me", to: { row: "myField", idx: 2 }, card: card("knight"), handIdx: 1, handCount: 3 };
+
+/** Your summon: the card flies face up from its place in your hand to its slot, which fades in under it. */
+export const Summon: Story = {
+	args: { ...fromScenario(battle, summoned), effects: [SUMMON] },
+	play: async () => {
+		const flight = '[data-effect="summon"][data-owner="me"]';
+		await waitFor(() => expect(query(`${flight} [data-card="knight"]`)).not.toBeNull());
+		// It rises from the hand row (below the field) to the slot.
+		await expect(parseFloat(query(flight)!.style.getPropertyValue("--fly-y"))).toBeLessThan(0);
+		await expect(runs(query('[data-region="myField"] [data-zone="2"] [data-arriving]'), "boardLand")).toBe(true);
+		await expectPlaysOnce(flight, "boardSummon");
+	},
+};
+
+// After Claude's summon: an archer in its free third slot, one card fewer in its hand.
+const opponentSummoned: PlayerView = {
+	...battle.view,
+	opponent: {
+		...battle.view.opponent,
+		hand_count: battle.view.opponent.hand_count - 1,
+		field: [...battle.view.opponent.field, { card: card("archer"), stance: "attack", summoned_turn: battle.view.turn, attacked: false, stance_changed: false }],
+	},
+};
+
+/** Claude's summon: face down while it flies from Claude's hand, face up only once it lands. */
+export const OpponentSummon: Story = {
+	args: { ...fromScenario(battle, opponentSummoned), effects: [{ kind: "summon", owner: "opponent", to: { row: "oppField", idx: 2 }, card: card("archer") }] },
+	play: async () => {
+		const flight = '[data-effect="summon"][data-owner="opponent"]';
+		await waitFor(() => expect(query(`${flight} [data-testid="card-back"]`)).not.toBeNull());
+		await expect(query(`${flight} [data-card]`)).toBeNull();
+		await waitFor(() => expect(query(`${flight} [data-card="archer"]`)).not.toBeNull(), { timeout: 400 });
+		await expect(query(`${flight} [data-testid="card-back"]`)).toBeNull();
+		await waitFor(() => expect(query(flight)).toBeNull(), { timeout: 400 });
+	},
+};
+
+/** Reduced motion: a summon flies nothing and its slot does not fade; the card is just there. */
+export const ReducedMotionSummon: Story = {
+	args: { ...fromScenario(battle, summoned), reducedMotion: true, effects: [SUMMON, { kind: "arrow", from: { row: "myField", idx: 0 }, to: "hp-opp" }] },
+	play: async () => {
+		await expectNoMotion();
+		await expect(query("[data-arriving]")).toBeNull();
+		await expect(query('[data-region="myField"] [data-zone="2"] [data-card="knight"]')).not.toBeNull();
+	},
+};
+
 const ATTACK: BoardEffect[] = [
 	{ kind: "arrow", from: { row: "myField", idx: 0 }, to: { row: "oppField", idx: 1 } },
 	{ kind: "hit", at: { row: "oppField", idx: 1 }, amount: 0 },

@@ -55,7 +55,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
-| `WEB-010` | open | Animate a summon: the card flies from the hand to its field slot |
+| `WEB-010` | done | Animate a summon: the card flies from the hand to its field slot |
 | `WEB-011` | done | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
 | `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
 | `COL-002` | open | Deck builder |
@@ -94,6 +94,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `WEB-011` **`V` is a keyboard view mode: the cursor can inspect every visible card (your hand, your field, Claude's field) on any turn.**
       Raised 2026-11-20 by the owner; closed 2026-11-20. `CursorMode` gains `{ kind: "view"; back }`; its stops are `cursorStops(view, [])`, arrows move as in browse, `Enter` does nothing (no `send`), `Esc` or `V` return to `back` (the browse position, the menu's card, or the attacker of a target pick), and `legalChanged` keeps the mode. `toTableProps` returns `viewing`, which makes `DuelTable` show "Đang xem bài · V/Esc để quay lại" (otherwise a small "V: xem bài" reminder); the detail panel already follows the card under the cursor. A click in view mode only moves the cursor. The opponent's hand is never a stop, so nothing hidden is revealed. Stories `DuelPage/ViewModeInspectsOpponent` and `Duel/DuelTable/Viewing`.
+
+- [x] `WEB-010` **A summon now animates: the card flies from the hand to its field slot.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. `boardEffects` turns a `summon` entry into `{ kind: "summon", owner, to, card, handIdx?, handCount? }`: `to` is the slot of the owner's new view that holds the card and held something else before (the field compacts, so never the end by assumption), else the last slot holding it; none found, no effect. `handIdx` / `handCount` (your summon only) place it in your hand before the summon. `EffectsLayer` flies your card face up from that point of the hand row, Claude's face down from its hand counter, turning face up only for the second half as it lands (the card is public once on the field), with theme keyframes `boardSummon`; the destination slot fades in under it (`boardLand`, `FieldZone` `arriving`, driven by the same `effects`). 350 ms, never locks keys; `prefers-reduced-motion` flies nothing and fades nothing. Stories `Duel/EffectsLayer` `Summon`, `OpponentSummon`, `ReducedMotionSummon`.
 
 ## Not done
 
@@ -162,9 +165,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-006` **The 20 cards have no art.**
       Raised 2026-11-20 with the React UI (`WEB-001`). The "Ảnh tràn viền" skin and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
-
-- [ ] `WEB-010` **A summoned card appears on the field with no motion; hits, destroys and draws animate (`WEB-009`) but a summon does not.**
-      Raised 2026-11-20 by the owner. Design: `docs/superpowers/specs/2026-11-20-ui-batch2-design.md` (your card's face flies from its hand position; Claude's card back flies from its hand and turns face up; ~350 ms, never locks keys, off under reduced motion, only the last applied step animates).
 
 - [ ] `RUL-003` **Summon always appends the card to the first free spot; the player cannot choose which empty field slot it goes to.**
       Raised 2026-11-20 by the owner: slot position will matter to strategy later (adjacency/column effects, `EFX-002`).

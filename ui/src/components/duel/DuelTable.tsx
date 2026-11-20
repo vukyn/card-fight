@@ -3,6 +3,7 @@ import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
+import { useReducedMotion } from "@/hooks";
 import { describeEvent, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
@@ -40,8 +41,8 @@ export interface DuelTableProps {
 	 */
 	replay?: { event?: GameEvent; usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp" };
 	/**
-	 * Effects of the step just applied (hits, destroys, draws, your attack's arrow); a new array
-	 * plays once over the table. They never hold the keyboard back.
+	 * Effects of the step just applied (hits, destroys, draws, summons, your attack's arrow); a
+	 * new array plays once over the table. They never hold the keyboard back.
 	 */
 	effects?: BoardEffect[];
 	/** Overrides the OS `prefers-reduced-motion` for the effects (stories). */
@@ -261,6 +262,8 @@ export function DuelTable({
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const [hovered, setHovered] = useHovered();
+	const { reducedMotion: prefersReduced } = useReducedMotion();
+	const reduced = reducedMotion ?? prefersReduced;
 	const { me, opponent } = view;
 	const agentStatus = agent.state;
 	// Display only (turn labels); what can be done always comes from `legal` alone.
@@ -289,6 +292,9 @@ export function DuelTable({
 	];
 	const usedMine = me.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
 	const usedTheirs = opponent.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
+	// Slots a summon of this step lands in fade in under the flying copy; presentation only.
+	const arriving = (row: "myField" | "oppField") =>
+		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "summon" && effect.to.row === row ? [effect.to.idx] : []));
 
 	const buttons: PhaseButton[] = PHASE_BUTTONS.map((button, index) => ({
 		key: button.key,
@@ -359,6 +365,7 @@ export function DuelTable({
 						cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 						targetIdxs={targeting?.targetIdxs}
 						usedIdxs={usedTheirs}
+						arrivingIdxs={arriving("oppField")}
 					/>
 					<PileZone kind="deck" count={opponent.deck_count} />
 				</Flex>
@@ -405,6 +412,7 @@ export function DuelTable({
 						cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 						usedIdxs={usedMine}
 						actionableIdxs={actionableMine}
+						arrivingIdxs={arriving("myField")}
 					/>
 					<PileZone kind="discard" count={me.discard.length} top={myTop} skin={skin} image={myTop && catalog[myTop.id]?.image} />
 				</Flex>

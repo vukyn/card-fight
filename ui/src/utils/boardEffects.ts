@@ -17,7 +17,12 @@ export type BoardEffect =
 	| { kind: "hit"; at: CursorPos | HpAnchor; amount: number }
 	| { kind: "destroy"; from: CursorPos; owner: EffectOwner; card: Card }
 	/** `card` is set only for your own draw; the opponent's stays face down. */
-	| { kind: "draw"; owner: EffectOwner; card?: Card };
+	| { kind: "draw"; owner: EffectOwner; card?: Card }
+	/**
+	 * A card summoned from its owner's hand into the field slot `to`. `handIdx` / `handCount`
+	 * (its place in your hand before the summon) are set only for your own summon.
+	 */
+	| { kind: "summon"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number };
 
 const FIELD_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "myField", opponent: "oppField" };
 
@@ -31,11 +36,13 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 	if (!before) return [];
 	const ownerOf = (player: PlayerId): EffectOwner => (player === you ? "me" : "opponent");
 	const sideOf = (owner: EffectOwner): PlayerView["me"] => (owner === "me" ? before.me : before.opponent);
+	const sideAfter = (owner: EffectOwner): PlayerView["me"] => (owner === "me" ? step.view.me : step.view.opponent);
 	const firstSlot = (field: Unit[], id: string | undefined, skip: ReadonlySet<number> = new Set()) => {
 		const idx = field.findIndex((unit, index) => unit.card.id === id && !skip.has(index));
 		return idx >= 0 ? idx : undefined;
 	};
 	const destroyed: Record<EffectOwner, Set<number>> = { me: new Set(), opponent: new Set() };
+	const summoned: Record<EffectOwner, Set<number>> = { me: new Set(), opponent: new Set() };
 	const effects: BoardEffect[] = [];
 
 	for (const entry of step.entries) {
@@ -70,7 +77,43 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 			case "draw":
 				effects.push({ kind: "draw", owner, card: owner === "me" ? entry.card : undefined });
 				break;
+			case "summon": {
+				const summonedCard = entry.card;
+				if (!summonedCard) break;
+				const idx = landingSlot(sideOf(owner).field, sideAfter(owner).field, summonedCard.id, summoned[owner]);
+				if (idx === undefined) break;
+				summoned[owner].add(idx);
+				const effect: BoardEffect = { kind: "summon", owner, to: { row: FIELD_ROW[owner], idx }, card: summonedCard };
+				if (owner === "me") {
+					const hand = before.me.hand ?? [];
+					const handIdx = leftHand(hand, step.view.me.hand ?? [], summonedCard.id);
+					if (handIdx !== undefined) Object.assign(effect, { handIdx, handCount: hand.length });
+				}
+				effects.push(effect);
+				break;
+			}
 		}
 	}
 	return effects;
+}
+
+/**
+ * The slot a summoned card landed in: one holding the card now that held something else before
+ * (the field compacts, so never assume the end); else the last slot holding it.
+ */
+function landingSlot(before: Unit[], after: Unit[], id: string, skip: ReadonlySet<number>): number | undefined {
+	const changed = after.findIndex((unit, index) => unit.card.id === id && before[index]?.card.id !== id && !skip.has(index));
+	if (changed >= 0) return changed;
+	for (let index = after.length - 1; index >= 0; index--) {
+		if (after[index].card.id === id && !skip.has(index)) return index;
+	}
+	return undefined;
+}
+
+/** Where the card left the hand: the first place the two hands differ, if it holds that card. */
+function leftHand(before: Card[], after: Card[], id: string): number | undefined {
+	const diverged = before.findIndex((handCard, index) => after[index]?.id !== handCard.id);
+	if (diverged >= 0 && before[diverged].id === id) return diverged;
+	const first = before.findIndex((handCard) => handCard.id === id);
+	return first >= 0 ? first : undefined;
 }
