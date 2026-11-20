@@ -136,6 +136,12 @@ export const Summon: Story = {
 		// It rises from the hand row (below the field) to the slot.
 		await expect(parseFloat(query(flight)!.style.getPropertyValue("--fly-y"))).toBeLessThan(0);
 		await expect(runs(query('[data-region="myField"] [data-zone="2"] [data-arriving]'), "boardLand")).toBe(true);
+		// The slot stays hidden until the copy lands (80 % of the flight), so no card shows under a copy in flight.
+		const landing = query('[data-region="myField"] [data-zone="2"] [data-arriving]')!
+			.getAnimations()
+			.find((animation) => animation instanceof CSSAnimation && animation.animationName === "boardLand");
+		const hiddenUntil = Math.max(...(landing!.effect as KeyframeEffect).getKeyframes().filter((frame) => frame.opacity === "0").map((frame) => Number(frame.offset)));
+		await expect(hiddenUntil).toBeGreaterThanOrEqual(0.8);
 		await expectPlaysOnce(flight, "boardSummon");
 	},
 };

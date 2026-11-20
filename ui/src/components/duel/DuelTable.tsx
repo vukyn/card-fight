@@ -121,7 +121,7 @@ function pointerTarget(target: EventTarget | null, menu?: { actions: Action[] })
 }
 
 /** Keys the duel keyboard acts on; pressing one hands the detail panel back to the cursor. */
-const TABLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Escape", " ", "b", "e", "t", "k", "l"]);
+const TABLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Escape", " ", "b", "e", "t", "k", "l", "v"]);
 
 /**
  * The card under the mouse, for the detail panel. The most recent input wins: a table key

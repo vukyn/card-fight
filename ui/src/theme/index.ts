@@ -44,7 +44,7 @@ const config = defineConfig({
 			},
 			// The summoned card in its slot, showing as the copy lands on it.
 			boardLand: {
-				"0%, 60%": { opacity: "0" },
+				"0%, 80%": { opacity: "0" },
 				to: { opacity: "1" },
 			},
 		},
