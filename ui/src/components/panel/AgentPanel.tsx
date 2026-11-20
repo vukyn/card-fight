@@ -42,7 +42,14 @@ function toolText(item: AgentItem): string {
 }
 
 function isPlayCall(item: AgentItem): boolean {
-	return item.kind === "tool_use" && (item.tool ?? "").endsWith("play");
+	if (item.kind !== "tool_use") return false;
+	const tool = item.tool ?? "";
+	return tool === "play" || tool.endsWith("__play");
+}
+
+function hasPlayDetail(item: AgentItem): boolean {
+	const input = item.input ?? {};
+	return (typeof input.reason === "string" && input.reason !== "") || input.action_id !== undefined;
 }
 
 /** Basic view: only the agent's text and each move's reason (bold) with its raw action id. */
@@ -52,7 +59,7 @@ function BasicLine({ item }: { item: AgentItem }) {
 	const reason = typeof input.reason === "string" ? input.reason : "";
 	const actionId = input.action_id !== undefined ? String(input.action_id) : "";
 	return (
-		<Box>
+		<Box data-testid="play-line">
 			{reason && (
 				<Text fontSize="sm" fontWeight="700">
 					{reason}
@@ -125,7 +132,7 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGa
 
 	const { view, toggle } = useAgentView();
 	const model = agentModel(items);
-	const visible = view === "basic" ? items.filter((item) => item.kind === "text" || isPlayCall(item)) : items;
+	const visible = view === "basic" ? items.filter((item) => item.kind === "text" || (isPlayCall(item) && hasPlayDetail(item))) : items;
 
 	let statusText = `Agent: ${STATE_LABEL[status]}`;
 	if (typeof exitCode === "number" && status !== "running") statusText += ` (exit ${exitCode})`;
