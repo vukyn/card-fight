@@ -203,7 +203,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `COL-003` **There is no card shop: no packs, no collection, nothing to open.**
       Raised 2026-11-20 by the owner. Wanted: a shop selling **packs per series**, opened gacha-style; each pack has a published odds table (rarity → chance) and the list of cards it can contain.
-      **Open design questions** (unmeasured, nothing built): what the player pays with and how it is earned; where the collection is stored (no DB today); whether opening is seeded/reproducible; pity/duplicate rules; whether the agent has a collection. ⚠️ Odds shown to the player must be the odds the server actually rolls with — derive both from one table, and test the roll distribution against it.
+      **Owner decision (2026-11-20).** Packs are bought with an in-game currency. In the first phase every pack costs 0.
+      **Proposed (controller's call, not yet approved):** the collection, currency balance and saved decks live server-side in one JSON file outside the repo data (e.g. `state/collection.json`, gitignored), written atomically like `agent/lessons.md` — the repo stays DB-free.
+      **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether opening is seeded/reproducible; pity/duplicate rules; whether the agent has a collection. ⚠️ Odds shown to the player must be the odds the server actually rolls with — derive both from one table, and test the roll distribution against it.
       → new `internal/shop` (or similar), `data/packs/*.yaml`, a new UI page.
 
 ## Decided against — do not re-raise
