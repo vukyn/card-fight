@@ -1,6 +1,7 @@
 Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bài học"):
 
 - **Giữ field đầy.** Summon mỗi lượt nếu field còn chỗ (tối đa 3). Field trống thì đối thủ đánh thẳng vào HP.
+- **Chọn ô khi summon**: vị trí ô sẽ có ý nghĩa với hiệu ứng sau này; hiện tại ô trống nào cũng như nhau.
 - **Lá vừa summon ở thế Tấn công được tấn công ngay từ lượt 2** (lượt 1 không có Battle); chọn stance theo việc nó cần sống sót qua lượt đối thủ.
 - **Defense cho lá DEF cao** khi đối thủ có lá ATK mạnh hơn ATK của lá đó: đang Defense, attacker có ATK < DEF sẽ tự mất HP và lá của bạn sống.
   Nhưng lá Defense vẫn bị phá nếu ATK đối thủ > DEF của nó.

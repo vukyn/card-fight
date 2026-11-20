@@ -10,7 +10,7 @@ func setup(t *testing.T) *Game {
 	return g
 }
 
-// forceState resets table state: current player, turn, empty hands/fields/discard, full HP, no flags, main1.
+// forceState resets table state: current player, turn, empty hands/discard, every field slot empty, full HP, no flags, main1.
 func (g *Game) forceState(cur PlayerID, turn int) {
 	g.current = cur
 	g.turn = turn
@@ -19,7 +19,7 @@ func (g *Game) forceState(cur PlayerID, turn int) {
 	g.over = false
 	for p := 0; p < 2; p++ {
 		g.hands[p] = nil
-		g.fields[p] = nil
+		g.fields[p] = make([]*Unit, g.rules.MaxField)
 		g.discard[p] = nil
 		g.hp[p] = g.rules.StartHP
 	}
@@ -37,6 +37,23 @@ func hasPrefixID(g *Game, p PlayerID, prefix string) bool {
 	return false
 }
 
-func unit(atk, def int, st Stance, summonedTurn int) Unit {
-	return Unit{Card: Card{ID: "u", Name: "U", ATK: atk, DEF: def}, Stance: st, SummonedTurn: summonedTurn}
+func unit(atk, def int, st Stance, summonedTurn int) *Unit {
+	return &Unit{Card: Card{ID: "u", Name: "U", ATK: atk, DEF: def}, Stance: st, SummonedTurn: summonedTurn}
+}
+
+// setField empties every slot of p's field, then places units in slots 0, 1, ... in order.
+func (g *Game) setField(p PlayerID, units ...*Unit) {
+	g.fields[p] = make([]*Unit, g.rules.MaxField)
+	copy(g.fields[p], units)
+}
+
+// occupied counts the non-empty slots of p's field.
+func occupied(g *Game, p PlayerID) int {
+	n := 0
+	for _, u := range g.fields[p] {
+		if u != nil {
+			n++
+		}
+	}
+	return n
 }

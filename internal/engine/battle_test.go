@@ -7,8 +7,8 @@ func duel(t *testing.T, atk int, defAtk, defDef int, st Stance) *Game {
 	t.Helper()
 	g := setup(t)
 	g.forcePhase(PhaseBattle)
-	g.fields[0] = []Unit{unit(atk, 0, StanceAttack, 1)}
-	g.fields[1] = []Unit{unit(defAtk, defDef, st, 1)}
+	g.setField(0, unit(atk, 0, StanceAttack, 1))
+	g.setField(1, unit(defAtk, defDef, st, 1))
 	return g
 }
 
@@ -22,7 +22,7 @@ func TestDirectAttackOnlyWhenFieldEmpty(t *testing.T) {
 func TestDirectAttackDamage(t *testing.T) {
 	g := setup(t)
 	g.forcePhase(PhaseBattle)
-	g.fields[0] = []Unit{unit(7, 0, StanceAttack, 1)}
+	g.setField(0, unit(7, 0, StanceAttack, 1))
 	mustApply(t, g, 0, "attack:0:direct")
 	if g.hp[1] != 23 || !g.fields[0][0].Attacked {
 		t.Fatalf("hp=%d", g.hp[1])
@@ -35,15 +35,15 @@ func TestDirectAttackDamage(t *testing.T) {
 func TestAttackVsAttackWin(t *testing.T) {
 	g := duel(t, 7, 5, 0, StanceAttack)
 	mustApply(t, g, 0, "attack:0:0")
-	if g.hp[1] != 28 || len(g.fields[1]) != 0 || len(g.discard[1]) != 1 || len(g.fields[0]) != 1 {
-		t.Fatalf("hp=%d f=%d d=%d", g.hp[1], len(g.fields[1]), len(g.discard[1]))
+	if g.hp[1] != 28 || occupied(g, 1) != 0 || len(g.discard[1]) != 1 || occupied(g, 0) != 1 {
+		t.Fatalf("hp=%d f=%d d=%d", g.hp[1], occupied(g, 1), len(g.discard[1]))
 	}
 }
 
 func TestAttackVsAttackMutual(t *testing.T) {
 	g := duel(t, 5, 5, 0, StanceAttack)
 	mustApply(t, g, 0, "attack:0:0")
-	if g.hp[0] != 30 || g.hp[1] != 30 || len(g.fields[0])+len(g.fields[1]) != 0 || len(g.discard[0]) != 1 || len(g.discard[1]) != 1 {
+	if g.hp[0] != 30 || g.hp[1] != 30 || occupied(g, 0)+occupied(g, 1) != 0 || len(g.discard[0]) != 1 || len(g.discard[1]) != 1 {
 		t.Fatal("mutual failed")
 	}
 }
@@ -51,7 +51,7 @@ func TestAttackVsAttackMutual(t *testing.T) {
 func TestAttackVsAttackLose(t *testing.T) {
 	g := duel(t, 3, 6, 0, StanceAttack)
 	mustApply(t, g, 0, "attack:0:0")
-	if g.hp[0] != 27 || len(g.fields[0]) != 0 || len(g.discard[0]) != 1 || len(g.fields[1]) != 1 {
+	if g.hp[0] != 27 || occupied(g, 0) != 0 || len(g.discard[0]) != 1 || occupied(g, 1) != 1 {
 		t.Fatalf("hp=%d", g.hp[0])
 	}
 }
@@ -59,7 +59,7 @@ func TestAttackVsAttackLose(t *testing.T) {
 func TestAttackVsDefenseLose(t *testing.T) {
 	g := duel(t, 3, 0, 6, StanceDefense)
 	mustApply(t, g, 0, "attack:0:0")
-	if g.hp[0] != 27 || len(g.fields[0]) != 1 || !g.fields[0][0].Attacked || len(g.fields[1]) != 1 {
+	if g.hp[0] != 27 || occupied(g, 0) != 1 || !g.fields[0][0].Attacked || occupied(g, 1) != 1 {
 		t.Fatalf("hp=%d", g.hp[0])
 	}
 }
@@ -67,7 +67,7 @@ func TestAttackVsDefenseLose(t *testing.T) {
 func TestAttackVsDefenseWinPierces(t *testing.T) {
 	g := duel(t, 7, 0, 4, StanceDefense)
 	mustApply(t, g, 0, "attack:0:0")
-	if g.hp[1] != 27 || len(g.fields[1]) != 0 || len(g.discard[1]) != 1 {
+	if g.hp[1] != 27 || occupied(g, 1) != 0 || len(g.discard[1]) != 1 {
 		t.Fatalf("hp=%d", g.hp[1])
 	}
 }
@@ -75,19 +75,49 @@ func TestAttackVsDefenseWinPierces(t *testing.T) {
 func TestAttackVsDefenseEqual(t *testing.T) {
 	g := duel(t, 5, 0, 5, StanceDefense)
 	mustApply(t, g, 0, "attack:0:0")
-	if g.hp[0] != 30 || g.hp[1] != 30 || len(g.fields[0]) != 1 || len(g.fields[1]) != 1 {
+	if g.hp[0] != 30 || g.hp[1] != 30 || occupied(g, 0) != 1 || occupied(g, 1) != 1 {
 		t.Fatal("state changed")
 	}
 }
 
-func TestFieldCompactsAfterDestroy(t *testing.T) {
+func TestDestroyLeavesSlotEmpty(t *testing.T) {
 	g := setup(t)
 	g.forcePhase(PhaseBattle)
-	g.fields[0] = []Unit{unit(9, 0, StanceAttack, 1)}
-	g.fields[1] = []Unit{unit(1, 0, StanceAttack, 1), unit(2, 0, StanceAttack, 1), unit(3, 0, StanceAttack, 1)}
+	g.setField(0, unit(9, 0, StanceAttack, 1))
+	g.setField(1, unit(1, 0, StanceAttack, 1), unit(2, 0, StanceAttack, 1), unit(3, 0, StanceAttack, 1))
 	mustApply(t, g, 0, "attack:0:0")
-	if len(g.fields[1]) != 2 || g.fields[1][0].Card.ATK != 2 {
-		t.Fatal("not compacted")
+	if len(g.fields[1]) != g.rules.MaxField {
+		t.Fatalf("field length %d, want %d", len(g.fields[1]), g.rules.MaxField)
+	}
+	if g.fields[1][0] != nil {
+		t.Fatalf("slot 0 = %+v, want empty", g.fields[1][0])
+	}
+	if g.fields[1][1] == nil || g.fields[1][1].Card.ATK != 2 || g.fields[1][2] == nil || g.fields[1][2].Card.ATK != 3 {
+		t.Fatal("surviving units moved")
+	}
+}
+
+func TestAttackTargetsSlotIds(t *testing.T) {
+	g := setup(t)
+	g.forcePhase(PhaseBattle)
+	g.fields[0][2] = unit(9, 0, StanceAttack, 1)
+	g.fields[1][1] = unit(1, 0, StanceAttack, 1)
+	g.fields[1][2] = unit(2, 0, StanceAttack, 1)
+	var attacks []string
+	for _, id := range legalIDs(g, 0) {
+		if len(id) > 7 && id[:7] == "attack:" {
+			attacks = append(attacks, id)
+		}
+	}
+	if want := []string{"attack:2:1", "attack:2:2"}; !equalStrings(attacks, want) {
+		t.Fatalf("attacks %v, want %v", attacks, want)
+	}
+	mustApply(t, g, 0, "attack:2:2")
+	if g.fields[1][2] != nil || g.fields[1][1] == nil || g.fields[1][1].Card.ATK != 1 || g.fields[0][2] == nil {
+		t.Fatal("attack hit the wrong slot")
+	}
+	if g.hp[1] != 23 {
+		t.Fatalf("hp=%d", g.hp[1])
 	}
 }
 
@@ -95,7 +125,7 @@ func TestHPZeroEndsGame(t *testing.T) {
 	g := setup(t)
 	g.forcePhase(PhaseBattle)
 	g.hp[1] = 5
-	g.fields[0] = []Unit{unit(7, 0, StanceAttack, 1)}
+	g.setField(0, unit(7, 0, StanceAttack, 1))
 	mustApply(t, g, 0, "attack:0:direct")
 	w, over := g.Winner()
 	ev := g.Log()

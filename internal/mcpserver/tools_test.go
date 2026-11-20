@@ -99,7 +99,7 @@ func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
 
 // toGameOver: agent (first) summons, both end turn, agent enters battle and attacks direct for lethal.
 func toGameOver(t *testing.T, m *match.Match) {
-	mustPlay(t, m, 1, "summon:0:attack")
+	mustPlay(t, m, 1, "summon:0:0:attack")
 	mustPlay(t, m, 1, "end_turn")
 	mustPlay(t, m, 0, "end_turn")
 	mustPlay(t, m, 1, "to_battle")
@@ -163,7 +163,7 @@ func TestPlayAfterGameOver(t *testing.T) {
 
 func TestPlayValid(t *testing.T) {
 	_, cs, _ := setup(t, true)
-	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "summon:0:attack", "reason": "build board"})
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "summon:0:2:attack", "reason": "build board"})
 	if isErr {
 		t.Fatal(txt)
 	}
@@ -175,6 +175,13 @@ func TestPlayValid(t *testing.T) {
 	}
 	if len(out.NewEvents) == 0 || out.NewEvents[0].Reason != "build board" {
 		t.Fatalf("%s", txt)
+	}
+	if e := out.NewEvents[0]; e.Type != engine.EvSummon || e.Slot == nil || *e.Slot != 2 {
+		t.Fatalf("summon event %+v", e)
+	}
+	state, _ := call(t, cs, "get_state", nil)
+	if !strings.Contains(state, `"field":[null,null,{`) {
+		t.Fatalf("agent field is not slot-indexed: %s", state)
 	}
 }
 

@@ -76,7 +76,7 @@ func TestTurn1HasNoToBattle(t *testing.T) {
 func TestPhaseFlowFullTurn(t *testing.T) {
 	g := setup(t)
 	g.hands[0] = []Card{{ID: "a"}}
-	if got, want := legalIDs(g, 0), []string{"summon:0:attack", "summon:0:defense", "to_battle", "end_turn"}; !equalStrings(got, want) {
+	if got, want := legalIDs(g, 0), []string{"summon:0:0:attack", "summon:0:0:defense", "summon:0:1:attack", "summon:0:1:defense", "summon:0:2:attack", "summon:0:2:defense", "to_battle", "end_turn"}; !equalStrings(got, want) {
 		t.Fatalf("main1 %v", got)
 	}
 	mustApply(t, g, 0, "to_battle")
@@ -138,7 +138,7 @@ func TestEndTurnFromMain1SkipsBattle(t *testing.T) {
 
 func TestAttackRejectedAfterEndBattle(t *testing.T) {
 	g := setup(t)
-	g.fields[0] = []Unit{unit(10, 10, StanceAttack, 1)}
+	g.setField(0, unit(10, 10, StanceAttack, 1))
 	mustApply(t, g, 0, "to_battle")
 	mustApply(t, g, 0, "end_battle")
 	if _, err := g.Apply(0, "attack:0:direct"); !errors.Is(err, ErrIllegalAction) {

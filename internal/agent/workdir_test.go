@@ -62,7 +62,7 @@ func TestPrepareWorkdirFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{"STRAT-MARK", "LESSON-MARK", "## Chiến thuật", "## Bài học từ các ván trước",
-		"wait_for_my_turn", "summon:<hand>:<attack|defense>", "attack:<a>:direct", "end_turn", "người chơi 1"} {
+		"wait_for_my_turn", "summon:<hand>:<slot>:<attack|defense>", "attack:<a>:direct", "end_turn", "người chơi 1"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}

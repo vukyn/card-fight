@@ -61,7 +61,7 @@ func matchID(r *http.Request) string {
 type noInput struct{}
 
 type playInput struct {
-	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:attack or end_turn"`
+	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:1:attack (hand card 0 into empty field slot 1) or end_turn"`
 	Reason   string `json:"reason" jsonschema:"one sentence explaining why you chose this action"`
 }
 
@@ -136,7 +136,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "get_state",
-		Description: "Your current view of the game and your legal actions.",
+		Description: "Your current view of the game and your legal actions. Each field always has one entry per slot; an empty slot is null and the entry index is the slot id.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
 		v, legal := m.View(me)
 		return textResult(stateOut{View: v, Legal: nonNil(legal)}), nil, nil
@@ -152,7 +152,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "play",
-		Description: "Play one legal action by id. A non-empty one-sentence reason is required. Returns the resulting events.",
+		Description: "Play one legal action by id. A summon names its empty field slot: summon:<hand>:<slot>:<attack|defense>. A non-empty one-sentence reason is required. Returns the resulting events.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in playInput) (*mcp.CallToolResult, any, error) {
 		if strings.TrimSpace(in.Reason) == "" {
 			_, legal := m.View(me)

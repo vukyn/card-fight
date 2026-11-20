@@ -27,6 +27,7 @@ browser <--WS-- server <--updates (entries/state/agent/agent_status)-- match <--
 - HTTP: `POST /api/matches` `{human_deck, agent_deck}` returns `{id}`; `GET /ws/matches/{id}` is the WebSocket.
 - WS server to client: `snapshot` (on connect: state, entries, agent stream, status), `entries`, `state`, `agent`, `agent_status`, `error`. Client to server: `{"type":"play","action_id"}`, `{"type":"restart_agent"}`.
 - Every action goes through `engine.Apply`, which rejects anything not in `LegalActions`; UI and MCP never evaluate rules.
+- Field slots are fixed: each side's `field` is always `MaxField` (3) entries long, the entry index is the slot id and an empty slot is `null` in JSON. A destroyed unit leaves its slot empty; nothing shifts. Action ids that name a field position use slot ids: `summon:<hand>:<slot>:<attack|defense>` (listed only for empty slots), `stance:<slot>`, `attack:<slot>:<slot>`, `attack:<slot>:direct` (only when the opponent has no unit at all). A `summon` event carries `slot`.
 - Per match: `runs/<id>/log.jsonl` (events + agent `reason`), `agent-stream.jsonl` (raw CLI stream), `agent/` (generated `CLAUDE.md` with rules, strategy and lessons merged, plus `.mcp.json`).
 - After game over the launcher runs `claude --resume <session>` with a review prompt; the agent calls `submit_lessons`, which rewrites `agent/lessons.md` (old copy goes to `agent/lessons.history/<id>.md`).
 
