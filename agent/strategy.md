@@ -1,6 +1,6 @@
 Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bài học"):
 
-- **Giữ field đầy.** Summon mỗi lượt nếu field còn chỗ (tối đa 3). Field trống thì đối thủ đánh thẳng vào HP.
+- **Giữ field đầy.** Summon mỗi lượt nếu field còn chỗ (tối đa 3). Không còn lá nào trên field thì đối thủ đánh thẳng vào HP.
 - **Chọn ô khi summon**: vị trí ô sẽ có ý nghĩa với hiệu ứng sau này; hiện tại ô trống nào cũng như nhau.
 - **Lá vừa summon ở thế Tấn công được tấn công ngay từ lượt 2** (lượt 1 không có Battle); chọn stance theo việc nó cần sống sót qua lượt đối thủ.
 - **Defense cho lá DEF cao** khi đối thủ có lá ATK mạnh hơn ATK của lá đó: đang Defense, attacker có ATK < DEF sẽ tự mất HP và lá của bạn sống.
@@ -10,7 +10,7 @@ Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bà
   - `diff < 0`: bạn mất `−diff` HP; nếu mục tiêu đang Attack thì lá của bạn còn bị phá — **đừng tấn công khi thua chỉ số**.
   - Cả 2 Attack và ATK bằng nhau: cả 2 bị phá — chỉ đáng khi lá đối thủ quý hơn lá của bạn.
   - `diff = 0` khi mục tiêu Defense: phí lượt tấn công nhưng không mất gì.
-- **Đánh thẳng khi field đối thủ trống**: mất đúng ATK HP — ưu tiên lá ATK cao nhất.
+- **Đánh thẳng khi đối thủ không còn lá nào trên field**: mất đúng ATK HP — ưu tiên lá ATK cao nhất.
 - **Thứ tự trong lượt**: Main 1 (summon; đổi stance cho lá có sẵn sẽ tấn công; lá vừa summon không đổi stance được nhưng tấn công được ngay) → `to_battle` (không có ở lượt 1) → tấn công, phá các lá đe dọa → `end_battle` → Main 2 (summon, và chỉ đổi stance lá chưa tấn công). Lá đã tấn công không đổi stance được nữa; muốn đổi thì đổi ở Main 1 trước khi vào battle.
 - **Đổi stance** lá đang Attack yếu sang Defense nếu đối thủ sắp đánh được nó; đổi lá Defense sang Attack khi bạn thắng chỉ số và muốn tấn công lượt này (đổi stance trước rồi tấn công).
 - **Đếm deck**: theo dõi `deck_count` của 2 bên. Ai rút khi deck rỗng sẽ thua; khi deck đối thủ ít hơn của bạn, chơi phòng thủ kéo dài có thể thắng bằng deck-out.
