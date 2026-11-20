@@ -25,7 +25,7 @@ export interface EffectsLayerProps {
 type Placed =
 	| { kind: "arrow"; from: DOMRect; to: DOMRect }
 	| { kind: "hit"; at: string; rect: DOMRect; amount: number }
-	| { kind: "destroy" | "draw"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card };
+	| { kind: "destroy" | "draw" | "summon"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card };
 
 const CARD = CARD_BOX.board;
 
@@ -71,6 +71,18 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 				if (from && to) placed.push({ kind: "draw", owner: effect.owner, from, to, card: effect.card });
 				break;
 			}
+			case "summon": {
+				const hand = rect(ANCHOR.hand(effect.owner));
+				const to = rect(targetSelector(effect.to));
+				if (!hand || !to) break;
+				// Your card leaves from its own place in the hand row; Claude's from its hand counter.
+				const from =
+					effect.handIdx !== undefined && effect.handCount
+						? new DOMRect(hand.left + ((effect.handIdx + 0.5) * hand.width) / effect.handCount, hand.top, 0, hand.height)
+						: hand;
+				placed.push({ kind: "summon", owner: effect.owner, from, to, card: effect.card });
+				break;
+			}
 		}
 	}
 	return placed;
@@ -78,10 +90,22 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 
 const centre = (box: DOMRect) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
 
-/** A card copy flying from one box's centre to another's, fading at the end. */
-function Flight({ item, skin, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" }>; skin: Skin; catalog?: Record<string, CardInfo> }) {
+/**
+ * A card copy flying from one box's centre to another's, fading at the end. Claude's summon
+ * flies face down and turns face up only for the second half, as it lands: the card is public
+ * once it is on the field, never before.
+ */
+function Flight({ item, skin, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" }>; skin: Skin; catalog?: Record<string, CardInfo> }) {
+	const hiddenUntilLanding = item.kind === "summon" && item.owner === "opponent";
+	const [landed, setLanded] = useState(!hiddenUntilLanding);
+	useEffect(() => {
+		if (!hiddenUntilLanding) return;
+		const flip = setTimeout(() => setLanded(true), EFFECT_MS / 2);
+		return () => clearTimeout(flip);
+	}, [hiddenUntilLanding]);
 	const from = centre(item.from);
 	const to = centre(item.to);
+	const shown = landed ? item.card : undefined;
 	const vector = { "--fly-x": `${to.x - from.x}px`, "--fly-y": `${to.y - from.y}px` } as CSSProperties;
 	return (
 		<Box
@@ -91,13 +115,13 @@ function Flight({ item, skin, catalog }: { item: Extract<Placed, { kind: "destro
 			left={`${from.x - CARD.w / 2}px`}
 			top={`${from.y - CARD.h / 2}px`}
 			style={vector}
-			animationName="boardFly"
+			animationName={item.kind === "summon" ? "boardSummon" : "boardFly"}
 			animationDuration={`${EFFECT_MS}ms`}
 			animationTimingFunction="ease-in-out"
 			animationFillMode="forwards"
 			filter="drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6))"
 		>
-			{item.card ? <CardFace card={item.card} image={catalog?.[item.card.id]?.image} skin={skin} size="board" /> : <CardBack size="board" />}
+			{shown ? <CardFace card={shown} image={catalog?.[shown.id]?.image} skin={skin} size="board" /> : <CardBack size="board" />}
 		</Box>
 	);
 }
@@ -148,15 +172,16 @@ function Hit({ item }: { item: Extract<Placed, { kind: "hit" }> }) {
 
 /**
  * Presentational overlay for one applied step: hits shake, destroyed cards fly to their owner's
- * graveyard, drawn cards fly from the deck to the hand, an attack draws its arrow. It measures
- * the table it sits in, never takes pointer or focus, and never holds the keyboard back: the
- * board under it is already in its new state. Motion lasts `EFFECT_MS`, an arrow `ARROW_MS`.
+ * graveyard, drawn cards fly from the deck to the hand, a summoned card flies from the hand to
+ * its slot, an attack draws its arrow. It measures the table it sits in, never takes pointer or
+ * focus, and never holds the keyboard back: the board under it is already in its new state. Motion lasts `EFFECT_MS`, an arrow `ARROW_MS`.
  */
 export function EffectsLayer({ effects, reducedMotion, skin = "parchment", catalog }: EffectsLayerProps) {
 	const layerRef = useRef<HTMLDivElement>(null);
 	const { reducedMotion: prefersReduced } = useReducedMotion();
 	const reduced = reducedMotion ?? prefersReduced;
-	const [placed, setPlaced] = useState<{ effects: BoardEffect[]; items: Placed[] }>();
+	// `generation` keys the items, so a new step never reuses an old flight's state.
+	const [placed, setPlaced] = useState<{ effects: BoardEffect[]; items: Placed[]; generation: number }>();
 	// Each holds the effects array whose motion / arrow already ended.
 	const [motionDone, setMotionDone] = useState<BoardEffect[]>();
 	const [arrowDone, setArrowDone] = useState<BoardEffect[]>();
@@ -164,7 +189,7 @@ export function EffectsLayer({ effects, reducedMotion, skin = "parchment", catal
 	useLayoutEffect(() => {
 		const root = layerRef.current?.parentElement;
 		if (!root || effects.length === 0) return;
-		const frame = requestAnimationFrame(() => setPlaced({ effects, items: place(effects, root) }));
+		const frame = requestAnimationFrame(() => setPlaced((previous) => ({ effects, items: place(effects, root), generation: (previous?.generation ?? 0) + 1 })));
 		return () => cancelAnimationFrame(frame);
 	}, [effects]);
 
@@ -185,10 +210,11 @@ export function EffectsLayer({ effects, reducedMotion, skin = "parchment", catal
 	return (
 		<Box ref={layerRef} aria-hidden data-effects-layer position="fixed" inset="0" pointerEvents="none" zIndex="overlay">
 			{items.map((item, index) => {
-				if (item.kind === "arrow") return arrowOn ? <ReplayArrow key={index} from={item.from} to={item.to} /> : null;
+				const key = `${placed?.generation}-${index}`;
+				if (item.kind === "arrow") return arrowOn ? <ReplayArrow key={key} from={item.from} to={item.to} /> : null;
 				if (!motionOn) return null;
-				if (item.kind === "hit") return <Hit key={index} item={item} />;
-				return <Flight key={index} item={item} skin={skin} catalog={catalog} />;
+				if (item.kind === "hit") return <Hit key={key} item={item} />;
+				return <Flight key={key} item={item} skin={skin} catalog={catalog} />;
 			})}
 		</Box>
 	);

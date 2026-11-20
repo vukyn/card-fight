@@ -3,6 +3,7 @@ import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
+import { useReducedMotion } from "@/hooks";
 import { describeEvent, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
@@ -32,14 +33,16 @@ export interface DuelTableProps {
 	 * a direct attack on the opponent's HP is legal (copied from `legal`, never inferred).
 	 */
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
+	/** View mode: the cursor only inspects cards, so the table says so instead of offering actions. */
+	viewing?: boolean;
 	/**
 	 * One step of Claude's replayed turn: its agent move (the bubble shows it and its reason;
 	 * absent, the bubble falls back to the log), the card it used and where its move points.
 	 */
 	replay?: { event?: GameEvent; usedCard?: Card; from?: CursorPos; to?: CursorPos | "hp" };
 	/**
-	 * Effects of the step just applied (hits, destroys, draws, your attack's arrow); a new array
-	 * plays once over the table. They never hold the keyboard back.
+	 * Effects of the step just applied (hits, destroys, draws, summons, your attack's arrow); a
+	 * new array plays once over the table. They never hold the keyboard back.
 	 */
 	effects?: BoardEffect[];
 	/** Overrides the OS `prefers-reduced-motion` for the effects (stories). */
@@ -118,7 +121,7 @@ function pointerTarget(target: EventTarget | null, menu?: { actions: Action[] })
 }
 
 /** Keys the duel keyboard acts on; pressing one hands the detail panel back to the cursor. */
-const TABLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Escape", " ", "b", "e", "t", "k", "l"]);
+const TABLE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Escape", " ", "b", "e", "t", "k", "l", "v"]);
 
 /**
  * The card under the mouse, for the detail panel. The most recent input wins: a table key
@@ -243,6 +246,7 @@ export function DuelTable({
 	cursor,
 	menu,
 	targeting,
+	viewing = false,
 	replay,
 	effects,
 	reducedMotion,
@@ -258,6 +262,8 @@ export function DuelTable({
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const [hovered, setHovered] = useHovered();
+	const { reducedMotion: prefersReduced } = useReducedMotion();
+	const reduced = reducedMotion ?? prefersReduced;
 	const { me, opponent } = view;
 	const agentStatus = agent.state;
 	// Display only (turn labels); what can be done always comes from `legal` alone.
@@ -286,6 +292,9 @@ export function DuelTable({
 	];
 	const usedMine = me.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
 	const usedTheirs = opponent.field.flatMap((unit, index) => (unit.attacked ? [index] : []));
+	// Slots a summon of this step lands in fade in under the flying copy; presentation only.
+	const arriving = (row: "myField" | "oppField") =>
+		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "summon" && effect.to.row === row ? [effect.to.idx] : []));
 
 	const buttons: PhaseButton[] = PHASE_BUTTONS.map((button, index) => ({
 		key: button.key,
@@ -356,6 +365,7 @@ export function DuelTable({
 						cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 						targetIdxs={targeting?.targetIdxs}
 						usedIdxs={usedTheirs}
+						arrivingIdxs={arriving("oppField")}
 					/>
 					<PileZone kind="deck" count={opponent.deck_count} />
 				</Flex>
@@ -372,8 +382,9 @@ export function DuelTable({
 							{view.over ? "Hết ván" : isMyTurn ? "Lượt của bạn" : "Lượt của Claude"}
 						</Text>
 					</Flex>
-					<Flex justify="center" minH="7" mt="1.5">
+					<Flex justify="center" align="center" gap="3" minH="7" mt="1.5">
 						<TableHint
+							viewing={viewing}
 							view={view}
 							isMyTurn={isMyTurn}
 							discardOnly={discardOnly}
@@ -381,6 +392,11 @@ export function DuelTable({
 							replaying={replaying}
 							agentStatus={agentStatus}
 						/>
+						{!viewing && !view.over && (
+							<Text data-hint="view-key" fontSize="xs" color="panel.muted">
+								<Kbd size="sm">V</Kbd>: xem bài
+							</Text>
+						)}
 					</Flex>
 					{view.over && <GameOverBanner won={view.winner === view.you} />}
 				</Box>
@@ -396,6 +412,7 @@ export function DuelTable({
 						cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 						usedIdxs={usedMine}
 						actionableIdxs={actionableMine}
+						arrivingIdxs={arriving("myField")}
 					/>
 					<PileZone kind="discard" count={me.discard.length} top={myTop} skin={skin} image={myTop && catalog[myTop.id]?.image} />
 				</Flex>
@@ -501,6 +518,7 @@ function AgentChip({ status }: { status: AgentStatus }) {
 
 /** One line under the phase bar telling you what the table is waiting for. */
 function TableHint({
+	viewing,
 	view,
 	isMyTurn,
 	discardOnly,
@@ -508,6 +526,7 @@ function TableHint({
 	replaying,
 	agentStatus,
 }: {
+	viewing: boolean;
 	view: PlayerView;
 	isMyTurn: boolean;
 	discardOnly: boolean;
@@ -518,7 +537,14 @@ function TableHint({
 	if (view.over) return null;
 	let content: ReactNode = null;
 	let strong = false;
-	if (discardOnly) {
+	if (viewing) {
+		strong = true;
+		content = (
+			<>
+				Đang xem bài · <Kbd size="sm">V</Kbd>/<Kbd size="sm">Esc</Kbd> để quay lại
+			</>
+		);
+	} else if (discardOnly) {
 		strong = true;
 		content = "Tay quá giới hạn: chọn 1 lá trên tay để bỏ";
 	} else if (targeting) {

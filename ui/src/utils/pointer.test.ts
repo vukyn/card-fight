@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "@/fixtures";
-import { cursorReducer, initialCursor, type CursorState } from "./cursor";
+import { cursorReducer, cursorStops, initialCursor, type CursorState } from "./cursor";
 import { pointerStep } from "./pointer";
 
 const main1 = SCENARIOS.myMain1;
@@ -55,5 +55,27 @@ describe("pointerStep", () => {
 		const claude = SCENARIOS.claudeTurnAttack;
 		const r = pointerStep(initialCursor(claude.view, claude.legal), { row: "oppField", idx: 0 }, ctxOf(claude));
 		expect(r).toEqual({ state: { pos: { row: "oppField", idx: 0 }, mode: { kind: "browse" } } });
+	});
+
+	describe("view mode", () => {
+		const ctx = ctxOf(main1);
+		const viewing = cursorReducer(initialCursor(main1.view, main1.legal), "view", ctx).state;
+
+		it("a click on a card stop only moves the cursor and stays in view", () => {
+			const r = pointerStep(viewing, { row: "hand", idx: 2 }, ctx);
+			expect(r.send).toBeUndefined();
+			expect(r.state.pos).toEqual({ row: "hand", idx: 2 });
+			expect(r.state.mode.kind).toBe("view");
+		});
+
+		it("a click on a phase button leaves view and acts as in play mode", () => {
+			const idx = cursorStops(main1.view, main1.legal).buttons[0];
+			const target = { row: "buttons", idx } as const;
+			const playMode = pointerStep(initialCursor(main1.view, main1.legal), target, ctx);
+			expect(playMode.send ?? playMode.state.mode.kind).not.toBe("browse");
+			const r = pointerStep(viewing, target, ctx);
+			expect(r).toEqual(playMode);
+			expect(r.state.mode.kind).not.toBe("view");
+		});
 	});
 });

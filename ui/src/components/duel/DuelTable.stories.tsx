@@ -134,6 +134,22 @@ export const MyMain1: Story = {
 	},
 };
 
+/** View mode: the cursor rests on Claude's field on your turn and the table says it only inspects. */
+export const Viewing: Story = {
+	args: {
+		...fromScenario(main1),
+		cursor: { row: "oppField", idx: 0 },
+		viewing: true,
+	},
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(canvasElement).toHaveTextContent("Đang xem bài");
+		await expect(canvasElement.querySelector('[data-hint="view-key"]')).toBeNull();
+		await expect(within(canvasElement).queryByRole("listbox")).toBeNull();
+	},
+};
+
 /** Same as MyMain1 at 1280×720: the smallest desktop the table must fit without scrolling. */
 export const MyMain1Laptop: Story = {
 	...MyMain1,

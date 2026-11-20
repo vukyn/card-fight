@@ -14,6 +14,8 @@ export interface FieldRowProps {
 	usedIdxs?: number[];
 	/** Units that have a legal action; when given, every other unit is dimmed (as in the hand). */
 	actionableIdxs?: number[];
+	/** Slots whose unit was just summoned and fades in. */
+	arrivingIdxs?: number[];
 }
 
 const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
@@ -25,7 +27,7 @@ const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
  * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
  * never dropped); empty ones draw a dashed outline.
  */
-export function FieldRow({ units, slots, owner, skin, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs }: FieldRowProps) {
+export function FieldRow({ units, slots, owner, skin, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [] }: FieldRowProps) {
 	return (
 		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
 			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
@@ -41,6 +43,7 @@ export function FieldRow({ units, slots, owner, skin, catalog, cursorIdx, target
 						target={targetIdxs.includes(index)}
 						used={usedIdxs.includes(index)}
 						dimmed={actionableIdxs !== undefined && !actionableIdxs.includes(index)}
+						arriving={arrivingIdxs.includes(index)}
 					/>
 				);
 			})}

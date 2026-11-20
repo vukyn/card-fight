@@ -36,6 +36,17 @@ const config = defineConfig({
 				"70%": { opacity: "1" },
 				to: { transform: "translate(var(--fly-x), var(--fly-y)) scale(0.85)", opacity: "0" },
 			},
+			// A summoned card's copy: reaches its slot at 80 %, then fades into the card there.
+			boardSummon: {
+				from: { transform: "translate(0, 0)", opacity: "1" },
+				"80%": { transform: "translate(var(--fly-x), var(--fly-y))", opacity: "1" },
+				to: { transform: "translate(var(--fly-x), var(--fly-y))", opacity: "0" },
+			},
+			// The summoned card in its slot, showing as the copy lands on it.
+			boardLand: {
+				"0%, 80%": { opacity: "0" },
+				to: { opacity: "1" },
+			},
 		},
 		tokens: {
 			fonts: {

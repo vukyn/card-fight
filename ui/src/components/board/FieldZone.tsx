@@ -1,6 +1,7 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Skin, Unit } from "@/types";
 import { CardFace } from "@/components/card";
+import { EFFECT_MS } from "@/consts";
 import { cardLabel } from "@/utils";
 import { ZONE_SIZE } from "./zone";
 
@@ -15,13 +16,15 @@ export interface FieldZoneProps {
 	used?: boolean;
 	/** The unit has no legal action; drawn dimmed unless it is the cursor, a target or used. */
 	dimmed?: boolean;
+	/** The unit was just summoned: it fades in as its flying copy lands (`EffectsLayer`). */
+	arriving?: boolean;
 }
 
 /**
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, skin, image, cursor = false, target = false, used = false, dimmed = false }: FieldZoneProps) {
+export function FieldZone({ index, unit, skin, image, cursor = false, target = false, used = false, dimmed = false, arriving = false }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance) : "trống"];
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
@@ -52,7 +55,11 @@ export function FieldZone({ index, unit, skin, image, cursor = false, target = f
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
 			{unit ? (
-				<Box aria-hidden>
+				<Box
+					aria-hidden
+					data-arriving={arriving || undefined}
+					{...(arriving && { animationName: "boardLand", animationDuration: `${EFFECT_MS}ms`, animationTimingFunction: "ease-out" })}
+				>
 					<CardFace
 						card={unit.card}
 						image={image}

@@ -210,4 +210,70 @@ describe("cursor", () => {
 		expect(toTableProps(opened.state).menu?.actions.map((a) => a.id)).toEqual(["end_turn"]);
 		expect(cursorReducer(opened.state, "enter", ctx).send).toBe("end_turn");
 	});
+
+	describe("view mode", () => {
+		const own = SCENARIOS.myMain1;
+		const ctx = { view: own.view, legal: own.legal };
+		const browseAt = (row: "hand" | "myField" | "oppField" | "buttons", idx: number): CursorState => ({
+			pos: { row, idx },
+			mode: { kind: "browse" },
+		});
+
+		it("view mode reaches the opponent field on your turn", () => {
+			expect(own.view.opponent.field.length).toBeGreaterThan(0);
+			expect(cursorStops(own.view, own.legal).oppField).toEqual([]);
+			const viewing = cursorReducer(browseAt("myField", 0), "view", ctx).state;
+			expect(viewing.mode.kind).toBe("view");
+			expect(cursorReducer(viewing, "up", ctx).state.pos.row).toBe("oppField");
+			expect(toTableProps(viewing).viewing).toBe(true);
+		});
+
+		it("enter does nothing in view mode", () => {
+			for (const legal of [own.legal, []]) {
+				const c = { view: own.view, legal };
+				const viewing = cursorReducer(browseAt("hand", 0), "view", c).state;
+				const out = cursorReducer(viewing, "enter", c);
+				expect(out.send).toBeUndefined();
+				expect(out.state).toEqual(viewing);
+			}
+		});
+
+		it("esc returns to the play position", () => {
+			const start = browseAt("hand", 1);
+			let state = cursorReducer(start, "view", ctx).state;
+			state = cursorReducer(state, "up", ctx).state;
+			expect(cursorReducer(state, "esc", ctx).state).toEqual(start);
+			expect(cursorReducer(state, "view", ctx).state).toEqual(start);
+		});
+
+		it("v from menu cancels the menu and remembers its card", () => {
+			const menu = cursorReducer(browseAt("hand", 2), "enter", ctx).state;
+			expect(menu.mode.kind).toBe("menu");
+			const viewing = cursorReducer(menu, "view", ctx).state;
+			expect(viewing.mode).toEqual({ kind: "view", back: { row: "hand", idx: 2 } });
+			expect(cursorReducer(viewing, "esc", ctx).state).toEqual(browseAt("hand", 2));
+		});
+
+		it("legal change keeps view mode", () => {
+			const viewing = cursorReducer(browseAt("hand", 2), "view", ctx).state;
+			const legal = own.legal.filter((a) => a.hand_idx !== 2);
+			const out = cursorReducer(viewing, { legalChanged: true }, { view: own.view, legal }).state;
+			expect(out.mode).toEqual(viewing.mode);
+			expect(out.pos).toEqual(viewing.pos);
+		});
+
+		it("view stops never include the opponent hand", () => {
+			const stops = cursorStops(own.view, []);
+			expect(stops.oppHp).toEqual([]);
+			expect(stops.buttons).toEqual([]);
+			expect(Object.keys(stops).sort()).toEqual(["buttons", "hand", "myField", "oppField", "oppHp"]);
+			let state = cursorReducer(browseAt("hand", 0), "view", ctx).state;
+			const rows = new Set<string>();
+			for (const e of ["up", "up", "down", "down", "left", "right"] as const) {
+				state = cursorReducer(state, e, ctx).state;
+				rows.add(state.pos.row);
+			}
+			expect([...rows].every((r) => ["hand", "myField", "oppField"].includes(r))).toBe(true);
+		});
+	});
 });

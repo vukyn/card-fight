@@ -1,0 +1,17 @@
+import { describe, expect, it, vi } from "vitest";
+import { duelKeyDown, type DuelKeyHandlers } from "./useDuelKeys";
+
+const press = (key: string, extra: Partial<KeyboardEvent> = {}) =>
+	({ key, repeat: false, defaultPrevented: false, ctrlKey: false, metaKey: false, altKey: false, target: null, preventDefault() {}, ...extra }) as unknown as KeyboardEvent;
+
+describe("useDuelKeys", () => {
+	it("V fires the view cursor event once while held", () => {
+		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
+		duelKeyDown(press("v"), handlers);
+		duelKeyDown(press("V", { repeat: true }), handlers);
+		duelKeyDown(press("V", { ctrlKey: true }), handlers);
+		expect(handlers.onCursor).toHaveBeenCalledTimes(1);
+		expect(handlers.onCursor).toHaveBeenCalledWith("view");
+		expect(handlers.onShortcut).not.toHaveBeenCalled();
+	});
+});
