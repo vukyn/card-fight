@@ -91,6 +91,7 @@ const MIXED: AgentItem[] = [
 	{ kind: "tool_use", tool: "mcp__cardfight__play", input: { action_id: "end_turn", reason: "Chưa có đòn lợi." } },
 	{ kind: "tool_use", tool: "mcp__cardfight__replay", input: { action_id: "x", reason: "không phải play" } },
 	{ kind: "tool_use", tool: "mcp__cardfight__play", input: {} },
+	{ kind: "tool_use", tool: "mcp__cardfight__play", input: { action_id: "" } },
 ];
 
 export const Basic: Story = {

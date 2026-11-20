@@ -49,7 +49,8 @@ function isPlayCall(item: AgentItem): boolean {
 
 function hasPlayDetail(item: AgentItem): boolean {
 	const input = item.input ?? {};
-	return (typeof input.reason === "string" && input.reason !== "") || input.action_id !== undefined;
+	const reason = typeof input.reason === "string" ? input.reason : "";
+	return reason !== "" || String(input.action_id ?? "") !== "";
 }
 
 /** Basic view: only the agent's text and each move's reason (bold) with its raw action id. */
@@ -57,7 +58,7 @@ function BasicLine({ item }: { item: AgentItem }) {
 	if (item.kind === "text") return <Text fontSize="sm">{item.text ?? ""}</Text>;
 	const input = item.input ?? {};
 	const reason = typeof input.reason === "string" ? input.reason : "";
-	const actionId = input.action_id !== undefined ? String(input.action_id) : "";
+	const actionId = String(input.action_id ?? "");
 	return (
 		<Box data-testid="play-line">
 			{reason && (
