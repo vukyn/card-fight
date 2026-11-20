@@ -1,52 +1,74 @@
 import type { GameEvent, PlayerId } from "@/types";
 import { PHASE_LABEL } from "@/consts";
 
+export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage";
+
+/** A run of log text the UI may style by `kind`. */
+export interface Segment {
+	text: string;
+	kind: SegmentKind;
+}
+
 export interface EventLine {
 	text: string;
+	/** Same characters as `text`, split into styled runs: `segments.map(s => s.text).join("") === text`. */
+	segments: Segment[];
 	/** `phase` is a separator, `hidden` is not shown at all. */
 	kind: "line" | "phase" | "hidden";
 }
 
+const plain = (text: string): Segment => ({ text, kind: "plain" });
+const card = (text: string): Segment => ({ text, kind: "card" });
+const damage = (text: string): Segment => ({ text, kind: "damage" });
+
 /** Vietnamese log text for one event, seen from seat `you`. Pure display; no rules. */
 export function describeEvent(e: GameEvent, you: PlayerId): EventLine {
-	const who = e.player === you ? "Bạn" : "Claude";
-	const name = e.card?.name ?? "?";
-	const line = (text: string): EventLine => ({ text, kind: "line" });
+	const mine = e.player === you;
+	const who: Segment = { text: mine ? "Bạn" : "Claude", kind: mine ? "me" : "opponent" };
+	const name = card(e.card?.name ?? "?");
+	const detail = (open: string) => (e.detail ? [plain(`${open}${e.detail})`)] : []);
+	const line = (...segments: Segment[]): EventLine => ({
+		text: segments.map((segment) => segment.text).join(""),
+		segments,
+		kind: "line",
+	});
 	switch (e.type) {
 		case "game_start":
-			return line("Bắt đầu ván");
+			return line(plain("Bắt đầu ván"));
 		case "first_player":
-			return line(`${who} đi trước`);
+			return line(who, plain(" đi trước"));
 		case "draw":
-			return line(`${who} rút ${e.card ? e.card.name : "1 lá"}`);
+			return line(who, plain(" rút "), e.card ? card(e.card.name) : plain("1 lá"));
 		case "turn_start":
-			return line(`Lượt ${e.turn} - ${who}`);
+			return line(plain(`Lượt ${e.turn} - `), who);
 		case "summon":
-			return line(`${who} summon ${name}${e.detail ? ` (${e.detail})` : ""}`);
+			return line(who, plain(" summon "), name, ...detail(" ("));
 		case "change_stance":
-			return line(`${who} đổi ${name} sang ${e.detail ?? ""}`);
+			return line(who, plain(" đổi "), name, plain(` sang ${e.detail ?? ""}`));
 		case "attack":
-			return line(`${who}: ${name} tấn công ${e.target ? e.target.name : "trực tiếp"}`);
+			return line(who, plain(": "), name, plain(" tấn công "), e.target ? card(e.target.name) : plain("trực tiếp"));
 		case "damage":
 			// e.player is the victim.
-			return line(`${who} nhận ${e.amount ?? 0} sát thương${e.detail ? ` (${e.detail})` : ""}`);
+			return line(who, plain(" nhận "), damage(`${e.amount ?? 0} sát thương`), ...detail(" ("));
 		case "destroy":
-			return line(`${name} bị tiêu diệt`);
+			return line(name, plain(" bị tiêu diệt"));
 		case "to_battle":
-			return line(`${who} vào battle`);
+			return line(who, plain(" vào battle"));
 		case "discard":
-			return line(`${who} bỏ ${e.card ? e.card.name : "1 lá"}`);
-		case "phase_start":
-			return { text: `— ${PHASE_LABEL[e.detail ?? ""] ?? e.detail ?? ""} —`, kind: "phase" };
+			return line(who, plain(" bỏ "), e.card ? card(e.card.name) : plain("1 lá"));
+		case "phase_start": {
+			const text = `— ${PHASE_LABEL[e.detail ?? ""] ?? e.detail ?? ""} —`;
+			return { text, segments: [plain(text)], kind: "phase" };
+		}
 		case "phase_end":
-			return { text: "", kind: "hidden" };
+			return { text: "", segments: [], kind: "hidden" };
 		case "end_battle":
-			return line(`${who} kết thúc battle`);
+			return line(who, plain(" kết thúc battle"));
 		case "end_turn":
-			return line(`${who} kết thúc lượt`);
+			return line(who, plain(" kết thúc lượt"));
 		case "game_over":
-			return line("Hết ván" + (e.detail ? `: ${e.detail}` : ""));
+			return line(plain("Hết ván" + (e.detail ? `: ${e.detail}` : "")));
 		default:
-			return line(e.type + (e.detail ? ` ${e.detail}` : ""));
+			return line(plain(e.type + (e.detail ? ` ${e.detail}` : "")));
 	}
 }

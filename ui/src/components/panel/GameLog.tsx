@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Box, Stack, Text } from "@chakra-ui/react";
 import type { GameEvent, PlayerId } from "@/types";
-import { describeEvent } from "@/utils";
+import { describeEvent, type SegmentKind } from "@/utils";
 
 export interface GameLogProps {
 	events: GameEvent[];
@@ -9,6 +9,13 @@ export interface GameLogProps {
 	/** The keyboard is in the log: it takes DOM focus (arrows scroll it natively) and draws the focus ring. */
 	focused: boolean;
 }
+
+const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
+	card: "log.card",
+	me: "log.me",
+	opponent: "log.opponent",
+	damage: "log.damage",
+};
 
 /** Scrolling match log; phase changes are separators, a move's reason follows it in italics. */
 export function GameLog({ events, you, focused }: GameLogProps) {
@@ -55,7 +62,17 @@ export function GameLog({ events, you, focused }: GameLogProps) {
 					}
 					return (
 						<Text key={event.seq} fontSize="sm">
-							{line.text}
+							{line.segments.map((segment, index) => (
+								<Text
+									as="span"
+									key={index}
+									data-kind={segment.kind}
+									color={SEGMENT_COLOR[segment.kind]}
+									fontWeight={segment.kind === "plain" ? undefined : "700"}
+								>
+									{segment.text}
+								</Text>
+							))}
 							{event.reason && (
 								<Text as="span" fontStyle="italic" color="panel.muted">
 									{" "}

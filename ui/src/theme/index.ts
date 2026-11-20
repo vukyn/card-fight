@@ -77,6 +77,13 @@ const config = defineConfig({
 					// Secondary text (key hints, captions); clears 4.5:1 on felt and panel.bg.
 					muted: { value: "#a9bdb3" },
 				},
+				// Game-log highlights; each clears 4.5:1 on panel.bg.
+				log: {
+					card: { value: "#ffd23f" },
+					me: { value: "#6ee7b7" },
+					opponent: { value: "#c4b5fd" },
+					damage: { value: "#ff8a8a" },
+				},
 			},
 		},
 	},

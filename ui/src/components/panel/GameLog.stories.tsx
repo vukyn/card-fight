@@ -23,7 +23,7 @@ export const Short: Story = {
 	play: async ({ canvasElement }) => {
 		const log = within(canvasElement).getByRole("log");
 		await expect(log).toHaveAttribute("aria-live", "polite");
-		await expect(within(log).getByText("Bạn summon Wolf Pup")).toBeInTheDocument();
+		await expect(log).toHaveTextContent("Bạn summon Wolf Pup");
 	},
 };
 
@@ -43,7 +43,7 @@ export const PhasesAndReasons: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("— Main 2 —")).toBeInTheDocument();
-		await expect(canvas.getByText("Claude rút 1 lá")).toBeInTheDocument();
+		await expect(canvas.getByRole("log")).toHaveTextContent("Claude rút 1 lá");
 		await expect(canvas.getByText(/Slime yếu, đánh nó trước/)).toBeInTheDocument();
 	},
 };
@@ -62,6 +62,22 @@ export const LongMatch: Story = {
 		await expect(log.scrollHeight).toBeGreaterThan(log.clientHeight);
 		// Newest line stays in view.
 		await expect(log.scrollTop + log.clientHeight).toBeGreaterThanOrEqual(log.scrollHeight - 1);
+	},
+};
+
+export const Highlighted: Story = {
+	args: { events: detailed },
+	play: async ({ canvasElement }) => {
+		const log = within(canvasElement).getByRole("log");
+		const cards = Array.from(log.querySelectorAll('[data-kind="card"]'));
+		await expect(cards.length).toBeGreaterThan(0);
+		for (const node of cards) {
+			await expect(Number(getComputedStyle(node).fontWeight)).toBeGreaterThanOrEqual(600);
+		}
+		await expect(cards.some((node) => node.textContent === "Slime")).toBe(true);
+		await expect(log.querySelector('[data-kind="me"]')).toHaveTextContent("Bạn");
+		await expect(log.querySelector('[data-kind="opponent"]')).toHaveTextContent("Claude");
+		await expect(log.querySelector('[data-kind="damage"]')).toHaveTextContent("2 sát thương");
 	},
 };
 

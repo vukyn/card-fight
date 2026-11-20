@@ -36,7 +36,27 @@ describe("describeEvent", () => {
 		["unknown type", ev({ type: "foo", detail: "x" }), 0, "foo x"],
 		["unknown type no detail", ev({ type: "foo" }), 0, "foo"],
 	])("%s", (_, event, you, want) => {
-		expect(describeEvent(event, you)).toEqual({ text: want, kind: "line" });
+		const got = describeEvent(event, you);
+		expect(got).toMatchObject({ text: want, kind: "line" });
+		expect(got.segments.map((segment) => segment.text).join("")).toBe(want);
+	});
+
+	it("summon highlights the seat and the card", () => {
+		const { segments } = describeEvent(ev({ type: "summon", card: slime, detail: "attack" }), 0);
+		expect(segments).toContainEqual({ kind: "me", text: "Bạn" });
+		expect(segments).toContainEqual({ kind: "card", text: "Slime" });
+		expect(describeEvent(ev({ type: "summon", player: 1, card: slime }), 0).segments[0]).toEqual({ kind: "opponent", text: "Claude" });
+	});
+
+	it("damage has a damage segment holding the number", () => {
+		const { segments } = describeEvent(ev({ type: "damage", amount: 3 }), 0);
+		const hit = segments.find((segment) => segment.kind === "damage");
+		expect(hit?.text).toContain("3");
+	});
+
+	it("a hidden draw of Claude has no card segment", () => {
+		const { segments } = describeEvent(ev({ type: "draw", player: 1 }), 0);
+		expect(segments.some((segment) => segment.kind === "card")).toBe(false);
 	});
 
 	it("names the viewer by seat, not by player 0", () => {
@@ -45,7 +65,7 @@ describe("describeEvent", () => {
 	});
 
 	it("phase_start is a phase separator with the PhaseBar label", () => {
-		expect(describeEvent(ev({ type: "phase_start", detail: "main2" }), 0)).toEqual({ text: "— Main 2 —", kind: "phase" });
+		expect(describeEvent(ev({ type: "phase_start", detail: "main2" }), 0)).toMatchObject({ text: "— Main 2 —", kind: "phase" });
 	});
 
 	it("phase_start with an unknown phase falls back to the raw detail", () => {

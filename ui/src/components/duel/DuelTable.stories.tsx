@@ -235,7 +235,7 @@ export const ClaudeTurnReplayAttack: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getAllByText("Claude: Archer tấn công Wolf Pup").length).toBeGreaterThan(0);
 		await expect(canvas.getByText("“Archer mạnh hơn Wolf Pup.”")).toBeInTheDocument();
-		await expect(canvas.getByText("Claude rút 1 lá")).toBeInTheDocument();
+		await expect(canvas.getByRole("log")).toHaveTextContent("Claude rút 1 lá");
 	},
 };
 

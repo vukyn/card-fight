@@ -52,7 +52,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-003` | open | Player cannot choose which empty field slot a summon goes to |
 | `WEB-007` | open | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
-| `WEB-008` | open | Game log is plain text; highlight cards, moves, damage |
+| `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | open | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
 | `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
@@ -80,6 +80,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `RUL-004` **A monster summoned this turn may now attack the same turn (turn 1 still has no battle).**
       Raised 2026-11-20 by the owner; closed 2026-11-20 by flipping the `Ruleset.SummonedCanAttack` default to `true` in `internal/engine/types.go`. Tests: `TestSummonedCanAttackSameTurnByDefault`, `TestTurn1StillNoBattle`, `TestRulesetCanDisableSameTurnAttack`; the UI fixtures' `legalFor` mirrors it, and `claude.md.tmpl`, `agent/strategy.md` and `docs/HowToPlay.md` state the new rule. The stance rule is unchanged: a just-summoned unit still cannot change stance.
+
+- [x] `WEB-008` **The game log now highlights card names, the two players and damage.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. `describeEvent` returns `segments` (`plain` / `card` / `me` / `opponent` / `damage`) beside the unchanged `text`, and `GameLog` renders each as a bold span with `data-kind`, coloured by the `log.*` tokens (all clear 4.5:1 on `panel.bg`). Move verbs are left plain. Tests: segments join back to `text` for every event; story `Highlighted` checks card spans are weight >= 600.
 
 ## Not done
 
@@ -180,10 +183,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - Cost: every extra agent message spends the owner's subscription quota; a rate cap per turn is likely needed.
       - Persistence in `log.jsonl` and hidden information (a chat line must never carry `View` data the other seat cannot see).
       → `internal/mcpserver/tools.go`, `internal/match/match.go`, `internal/agent/claude.md.tmpl`, a new UI chat panel.
-
-- [ ] `WEB-008` **The game log is a wall of plain text; card names, moves and damage do not stand out, so it is hard to follow.**
-      Raised 2026-11-20 by the owner. Wanted: card names bold/coloured, move verbs and damage numbers emphasised, the two players distinguishable at a glance. `describeEvent` returns plain strings today, so it needs to return segments (text + kind) the log can style; the strings themselves stay as they are.
-      → `ui/src/utils/describeEvent.ts`, `ui/src/components/panel/GameLog.tsx`.
 
 - [ ] `WEB-009` **Board changes snap instead of animating, and only the agent's attacks get an arrow, so a turn is hard to follow.**
       Raised 2026-11-20 by the owner. Wanted: the replay arrow also for the player's own attacks; a hit effect on a unit or HP box that takes damage; a destroyed unit visibly moving to its graveyard instead of vanishing; a drawn card travelling from the deck to the hand; field → graveyard moves animated. Today the board jumps to each new `view` (`DuelTable`), and `ReplayArrow` is fed only from the agent replay queue (`replayMarks`).
