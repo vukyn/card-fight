@@ -292,11 +292,11 @@ export function toTableProps(s: CursorState): {
 	cursor: CursorPos;
 	menu?: { actions: Action[]; focusedIdx: number };
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
-	slotPicking?: { slots: number[] };
+	slotPicking?: { slots: number[]; handIdx: number; stance: string };
 	viewing: boolean;
 } {
 	const { mode } = s;
-	if (mode.kind === "slot") return { cursor: s.pos, slotPicking: { slots: mode.slots }, viewing: false };
+	if (mode.kind === "slot") return { cursor: s.pos, slotPicking: { slots: mode.slots, handIdx: mode.handIdx, stance: mode.stance }, viewing: false };
 	if (mode.kind === "menu") return { cursor: mode.at, menu: { actions: mode.actions, focusedIdx: mode.focusedIdx }, viewing: false };
 	if (mode.kind === "target") {
 		return {

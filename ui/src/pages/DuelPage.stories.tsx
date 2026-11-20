@@ -244,6 +244,9 @@ export const SummonPicksSlot: Story = {
 		await waitFor(() => expect(cursorZone()).toBe("0"));
 		await expect(canvas.queryByRole("listbox")).toBeNull();
 		await expect(plays()).toEqual([]);
+		// The cursor is on an empty slot; the detail panel shows the card being summoned.
+		const note = canvas.getByText(/Chọn ô để summon \(Tấn công\)/);
+		await expect(within(note.parentElement as HTMLElement).getByText("Goblin Scout")).toBeInTheDocument();
 		await expect([...canvasElement.querySelectorAll('[data-region="myField"] [data-pickable]')].map((zone) => zone.getAttribute("data-zone"))).toEqual(["0", "2"]);
 
 		// Esc steps back to the stance menu; Enter picks the stance again.

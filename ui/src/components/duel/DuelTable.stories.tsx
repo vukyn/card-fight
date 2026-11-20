@@ -360,7 +360,7 @@ export const SlotPicking: Story = {
 	args: {
 		...fromScenario(gap),
 		cursor: { row: "myField", idx: 0 },
-		slotPicking: { slots: gap.legal.filter((action) => action.type === "summon" && action.hand_idx === 0 && action.stance === "attack").map((action) => action.field_idx) },
+		slotPicking: { handIdx: 0, stance: "attack", slots: gap.legal.filter((action) => action.type === "summon" && action.hand_idx === 0 && action.stance === "attack").map((action) => action.field_idx) },
 	},
 	globals: DESKTOP,
 	play: async ({ canvasElement }) => {

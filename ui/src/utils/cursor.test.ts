@@ -251,7 +251,7 @@ describe("cursor", () => {
 			let state = out.state;
 			expect(state.mode).toEqual({ kind: "slot", handIdx: 0, stance: "attack", slots: [0, 2], idx: 0, menuAt: { row: "hand", idx: 0 } });
 			expect(state.pos).toEqual({ row: "myField", idx: 0 });
-			expect(toTableProps(state)).toEqual({ cursor: { row: "myField", idx: 0 }, slotPicking: { slots: [0, 2] }, viewing: false });
+			expect(toTableProps(state)).toEqual({ cursor: { row: "myField", idx: 0 }, slotPicking: { slots: [0, 2], handIdx: 0, stance: "attack" }, viewing: false });
 			// The middle slot holds the Wolf Pup, so `right` jumps over it.
 			state = cursorReducer(state, "right", gapCtx).state;
 			expect(state.pos).toEqual({ row: "myField", idx: 2 });

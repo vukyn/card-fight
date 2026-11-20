@@ -37,7 +37,7 @@ export interface DuelTableProps {
 	 * Picking the slot a summon lands in: your empty slots it may take (slot ids, copied from the
 	 * `field_idx` of the legal summons, never inferred).
 	 */
-	slotPicking?: { slots: number[] };
+	slotPicking?: { slots: number[]; handIdx: number; stance: string };
 	/** View mode: the cursor only inspects cards, so the table says so instead of offering actions. */
 	viewing?: boolean;
 	/**
@@ -309,7 +309,13 @@ export function DuelTable({
 		focused: cursor?.row === "buttons" && cursor.idx === index,
 	}));
 
-	const pointed = cardAt(view, cursor);
+	// While picking a summon slot the cursor sits on an empty slot, so the panel shows the hand card being summoned.
+	const pointed = slotPicking
+		? {
+				card: view.me.hand?.[slotPicking.handIdx],
+				note: `Chọn ô để summon (${slotPicking.stance === "attack" ? "Tấn công" : "Phòng thủ"})`,
+			}
+		: cardAt(view, cursor);
 	const hover = cardAt(view, hovered);
 	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
 	const detailNote = detail ? undefined : hover.card ? hover.note : pointed.note;
