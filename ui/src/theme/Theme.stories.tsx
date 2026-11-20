@@ -31,6 +31,10 @@ const SWATCHES = [
 	{ token: "panel.bg", hex: "#1b1f2a" },
 	{ token: "panel.fg", hex: "#e8eaf0" },
 	{ token: "panel.muted", hex: "#a9bdb3" },
+	{ token: "log.card", hex: "#ffd23f" },
+	{ token: "log.me", hex: "#6ee7b7" },
+	{ token: "log.opponent", hex: "#c4b5fd" },
+	{ token: "log.damage", hex: "#ff8a8a" },
 ] as const;
 
 function Swatch({ token, hex }: { token: string; hex: string }) {

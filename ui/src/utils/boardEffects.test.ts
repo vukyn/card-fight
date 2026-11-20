@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import type { GameEvent, PlayerView, SideView, Unit } from "@/types";
+import { card } from "@/fixtures";
+import { boardEffects } from "./boardEffects";
+import type { Step } from "./replay";
+
+const unit = (id: string): Unit => ({ card: card(id), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false });
+const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 3, field: [], discard: [], ...over });
+const view = (me: Partial<SideView>, opponent: Partial<SideView>): PlayerView => ({
+	you: 0,
+	turn: 3,
+	current: 0,
+	phase: "battle",
+	over: false,
+	me: side(me),
+	opponent: side(opponent),
+});
+const ev = (seq: number, over: Partial<GameEvent>): GameEvent => ({ seq, turn: 3, player: 0, type: "attack", ...over });
+
+describe("boardEffects", () => {
+	it("a direct attack arrows to the opponent's HP and hits it by the damage amount", () => {
+		const before = view({ field: [unit("wolf_pup"), unit("knight")] }, {});
+		const step: Step = {
+			entries: [ev(1, { card: card("knight"), detail: "direct" }), ev(2, { type: "damage", player: 1, amount: 5 })],
+			view: view({ field: [unit("wolf_pup"), unit("knight")] }, { hp: 25 }),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "arrow", from: { row: "myField", idx: 1 }, to: "hp-opp" },
+			{ kind: "hit", at: "hp-opp", amount: 5 },
+		]);
+	});
+
+	it("an attack on a monster arrows to its slot and hits that slot", () => {
+		const before = view({ field: [unit("knight")] }, { field: [unit("wolf_pup"), unit("archer")] });
+		const step: Step = {
+			entries: [ev(1, { card: card("knight"), target: card("archer") })],
+			view: before,
+			legal: [],
+			before,
+		};
+		const effects = boardEffects(step, 0);
+		expect(effects).toContainEqual({ kind: "arrow", from: { row: "myField", idx: 0 }, to: { row: "oppField", idx: 1 } });
+		expect(effects).toContainEqual(expect.objectContaining({ kind: "hit", at: { row: "oppField", idx: 1 } }));
+	});
+
+	it("Claude's attack on your monster points from its field to yours", () => {
+		const before = view({ field: [unit("wolf_pup")] }, { field: [unit("shield_bearer"), unit("archer")] });
+		const step: Step = {
+			entries: [ev(1, { player: 1, card: card("archer"), target: card("wolf_pup") })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)[0]).toEqual({ kind: "arrow", from: { row: "oppField", idx: 1 }, to: { row: "myField", idx: 0 } });
+	});
+
+	it("mutual destroy resolves both slots from before", () => {
+		const before = view({ field: [unit("wolf_pup"), unit("knight")] }, { field: [unit("archer"), unit("wolf_pup")] });
+		const step: Step = {
+			entries: [
+				ev(1, { card: card("wolf_pup"), target: card("wolf_pup") }),
+				ev(2, { type: "destroy", player: 1, card: card("wolf_pup") }),
+				ev(3, { type: "destroy", player: 0, card: card("wolf_pup") }),
+			],
+			view: view({ field: [unit("knight")], discard: [card("wolf_pup")] }, { field: [unit("archer")], discard: [card("wolf_pup")] }),
+			legal: [],
+			before,
+		};
+		const destroys = boardEffects(step, 0).filter((effect) => effect.kind === "destroy");
+		expect(destroys).toEqual([
+			{ kind: "destroy", from: { row: "oppField", idx: 1 }, owner: "opponent", card: card("wolf_pup") },
+			{ kind: "destroy", from: { row: "myField", idx: 0 }, owner: "me", card: card("wolf_pup") },
+		]);
+	});
+
+	it("two destroyed cards with one id take two different slots", () => {
+		const before = view({}, { field: [unit("wolf_pup"), unit("wolf_pup")] });
+		const step: Step = {
+			entries: [
+				ev(1, { type: "destroy", player: 1, card: card("wolf_pup") }),
+				ev(2, { type: "destroy", player: 1, card: card("wolf_pup") }),
+			],
+			view: view({}, { discard: [card("wolf_pup"), card("wolf_pup")] }),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0).map((effect) => (effect.kind === "destroy" ? effect.from.idx : -1))).toEqual([0, 1]);
+	});
+
+	it("opponent draw has no card face", () => {
+		const before = view({}, {});
+		// Even if a card leaked into the entry, the opponent's draw stays face down.
+		const step: Step = { entries: [ev(1, { type: "draw", player: 1, card: card("archer") })], view: before, legal: [], before };
+		expect(boardEffects(step, 0)).toEqual([{ kind: "draw", owner: "opponent", card: undefined }]);
+	});
+
+	it("your draw carries the drawn card", () => {
+		const before = view({}, {});
+		const step: Step = { entries: [ev(1, { type: "draw", player: 0, card: card("knight") })], view: before, legal: [], before };
+		expect(boardEffects(step, 0)).toEqual([{ kind: "draw", owner: "me", card: card("knight") }]);
+	});
+
+	it("reads seats from `you`: seat 1 sees seat 0's draw as the opponent's", () => {
+		const before = { ...view({}, {}), you: 1 as const };
+		const step: Step = { entries: [ev(1, { type: "draw", player: 0 })], view: before, legal: [], before };
+		expect(boardEffects(step, 1)).toEqual([{ kind: "draw", owner: "opponent", card: undefined }]);
+	});
+
+	it("a step without `before` animates nothing", () => {
+		const step: Step = { entries: [ev(1, { type: "draw", player: 0, card: card("knight") })], view: view({}, {}), legal: [] };
+		expect(boardEffects(step, 0)).toEqual([]);
+	});
+
+	it("a card missing from the previous view draws no arrow, hit or flight", () => {
+		const before = view({}, {});
+		const step: Step = {
+			entries: [ev(1, { card: card("knight"), target: card("archer") }), ev(2, { type: "destroy", player: 1, card: card("archer") })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([]);
+	});
+});

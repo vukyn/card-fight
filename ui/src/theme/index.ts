@@ -14,6 +14,29 @@ const config = defineConfig({
 		body: { fontFamily: "body" },
 	},
 	theme: {
+		/*
+		 * Board effects (EffectsLayer). ⚠️ Keyframes written inline in a style prop are dropped
+		 * silently; they must live here. `boardFly` moves by `--fly-x` / `--fly-y`, set on the
+		 * element. EffectsLayer.stories asserts each one really runs.
+		 */
+		keyframes: {
+			boardShake: {
+				"0%, 100%": { transform: "translateX(0)" },
+				"20%": { transform: "translateX(-6px)" },
+				"40%": { transform: "translateX(6px)" },
+				"60%": { transform: "translateX(-4px)" },
+				"80%": { transform: "translateX(4px)" },
+			},
+			boardRise: {
+				from: { transform: "translate(-50%, 0)", opacity: "1" },
+				to: { transform: "translate(-50%, -32px)", opacity: "0" },
+			},
+			boardFly: {
+				from: { transform: "translate(0, 0) scale(1)", opacity: "1" },
+				"70%": { opacity: "1" },
+				to: { transform: "translate(var(--fly-x), var(--fly-y)) scale(0.85)", opacity: "0" },
+			},
+		},
 		tokens: {
 			fonts: {
 				heading: { value: "'Be Vietnam Pro', system-ui, sans-serif" },
@@ -76,6 +99,13 @@ const config = defineConfig({
 					fg: { value: "#e8eaf0" },
 					// Secondary text (key hints, captions); clears 4.5:1 on felt and panel.bg.
 					muted: { value: "#a9bdb3" },
+				},
+				// Game-log highlights; each clears 4.5:1 on panel.bg.
+				log: {
+					card: { value: "#ffd23f" },
+					me: { value: "#6ee7b7" },
+					opponent: { value: "#c4b5fd" },
+					damage: { value: "#ff8a8a" },
 				},
 			},
 		},

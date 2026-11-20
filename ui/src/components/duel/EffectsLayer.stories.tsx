@@ -1,0 +1,143 @@
+import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import { expect, fn, waitFor } from "storybook/test";
+import type { PlayerView, Scenario, Skin } from "@/types";
+import { card, SCENARIOS } from "@/fixtures";
+import type { BoardEffect } from "@/utils";
+import { DuelTable, type DuelTableProps } from "@/components/duel";
+
+function skinOf(context: Pick<StoryContext, "globals">): Skin {
+	return context.globals.skin === "fullart" ? "fullart" : "parchment";
+}
+
+function fromScenario(scenario: Scenario, view: PlayerView = scenario.view): DuelTableProps {
+	return {
+		view,
+		legal: [],
+		catalog: scenario.catalog,
+		skin: "parchment",
+		fieldSlots: 3,
+		log: scenario.log,
+		agent: scenario.agent,
+		agentItems: scenario.agentItems,
+		onRestart: fn(),
+		onNewGame: fn(),
+	};
+}
+
+const query = (selector: string) => document.querySelector<HTMLElement>(selector);
+
+/** True while the element runs the named theme keyframes: an inline keyframe would be dropped silently. */
+function runs(element: Element | null, keyframes: string): boolean {
+	return !!element?.getAnimations().some((animation) => animation instanceof CSSAnimation && animation.animationName === keyframes);
+}
+
+/** The effect shows with its keyframes running, then goes away on its own (~350 ms). */
+async function expectPlaysOnce(selector: string, keyframes: string) {
+	await waitFor(() => expect(runs(query(selector), keyframes)).toBe(true));
+	await waitFor(() => expect(query(selector)).toBeNull(), { timeout: 1000 });
+}
+
+/** Asserts no shaking or flying element appears while the arrow (static) is on screen. */
+async function expectNoMotion() {
+	await waitFor(() => expect(query('[data-effects-layer] [data-testid="replay-arrow"]')).not.toBeNull());
+	await expect(document.querySelectorAll("[data-effects-layer] [data-effect]")).toHaveLength(0);
+}
+
+const battle = SCENARIOS.myBattle;
+
+const meta = {
+	title: "Duel/EffectsLayer",
+	component: DuelTable,
+	args: fromScenario(battle),
+	render: (args, context) => <DuelTable {...args} skin={skinOf(context)} />,
+} satisfies Meta<typeof DuelTable>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const HIT: BoardEffect[] = [
+	{ kind: "hit", at: { row: "oppField", idx: 1 }, amount: 0 },
+	{ kind: "hit", at: "hp-opp", amount: 3 },
+];
+
+/** A hit: the slot and the opponent's HP box shake; the HP box shows "-3" rising and fading. */
+export const Hit: Story = {
+	args: { effects: HIT },
+	play: async () => {
+		await waitFor(() => expect(query('[data-effect="hit"][data-at="oppField-1"]')).not.toBeNull());
+		await expect(query('[data-effect="hit-amount"]')).toHaveTextContent("-3");
+		await expect(runs(query('[data-effect="hit-amount"]'), "boardRise")).toBe(true);
+		await expectPlaysOnce('[data-effect="hit"][data-at="hp-opp"]', "boardShake");
+		await expect(query('[data-effect="hit-amount"]')).toBeNull();
+	},
+};
+
+// After the destroy: the archer is gone from the opponent's field and tops its graveyard.
+const archerGone: PlayerView = {
+	...battle.view,
+	opponent: { ...battle.view.opponent, field: battle.view.opponent.field.slice(0, 1), discard: [card("archer")] },
+};
+
+/** A destroyed card: a copy flies from its slot to its owner's graveyard and fades. */
+export const Destroy: Story = {
+	args: { ...fromScenario(battle, archerGone), effects: [{ kind: "destroy", from: { row: "oppField", idx: 1 }, owner: "opponent", card: card("archer") }] },
+	play: async () => {
+		const flight = '[data-effect="destroy"][data-owner="opponent"]';
+		await waitFor(() => expect(query(flight)).not.toBeNull());
+		await expect(query(`${flight} [data-card="archer"]`)).not.toBeNull();
+		// It heads for the opponent's graveyard, left of its field.
+		await expect(parseFloat(query(flight)!.style.getPropertyValue("--fly-x"))).toBeLessThan(0);
+		await expectPlaysOnce(flight, "boardFly");
+	},
+};
+
+const drew: PlayerView = {
+	...battle.view,
+	me: { ...battle.view.me, hand: [...(battle.view.me.hand ?? []), card("archer")], hand_count: 4, deck_count: 23 },
+	opponent: { ...battle.view.opponent, hand_count: 4, deck_count: 23 },
+};
+
+/** Draws: your card flies face up from your deck to your hand, Claude's face down to its hand. */
+export const Draw: Story = {
+	args: {
+		...fromScenario(battle, drew),
+		effects: [
+			{ kind: "draw", owner: "me", card: card("archer") },
+			{ kind: "draw", owner: "opponent" },
+		],
+	},
+	play: async () => {
+		await waitFor(() => expect(query('[data-effect="draw"][data-owner="me"] [data-card="archer"]')).not.toBeNull());
+		await expect(query('[data-effect="draw"][data-owner="opponent"] [data-testid="card-back"]')).not.toBeNull();
+		await expect(query('[data-effect="draw"][data-owner="opponent"] [data-card]')).toBeNull();
+		await expectPlaysOnce('[data-effect="draw"][data-owner="me"]', "boardFly");
+		await expect(query('[data-effect="draw"]')).toBeNull();
+	},
+};
+
+const ATTACK: BoardEffect[] = [
+	{ kind: "arrow", from: { row: "myField", idx: 0 }, to: { row: "oppField", idx: 1 } },
+	{ kind: "hit", at: { row: "oppField", idx: 1 }, amount: 0 },
+];
+
+/** Your own attack draws the same arrow as Claude's; it goes away after 1.5 s, like Claude's. */
+export const PlayerAttackArrow: Story = {
+	args: { effects: ATTACK },
+	play: async () => {
+		await waitFor(() => expect(query('[data-effects-layer] [data-testid="replay-arrow"] path[d^="M"]')).not.toBeNull());
+		await expectPlaysOnce('[data-effect="hit"]', "boardShake");
+		// The arrow outlives the shake, then leaves too.
+		await expect(query('[data-effects-layer] [data-testid="replay-arrow"]')).not.toBeNull();
+		await waitFor(() => expect(query('[data-effects-layer] [data-testid="replay-arrow"]')).toBeNull(), { timeout: 3000 });
+	},
+};
+
+/** Reduced motion: the arrow still points, but nothing shakes or flies; the board just changes. */
+export const ReducedMotion: Story = {
+	args: {
+		...fromScenario(battle, drew),
+		reducedMotion: true,
+		effects: [...ATTACK, ...HIT, { kind: "destroy", from: { row: "oppField", idx: 0 }, owner: "opponent", card: card("shield_bearer") }, { kind: "draw", owner: "me", card: card("archer") }],
+	},
+	play: expectNoMotion,
+};

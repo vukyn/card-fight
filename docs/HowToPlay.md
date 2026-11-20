@@ -30,7 +30,7 @@ Giới hạn (tính chung Main 1 + Main 2):
 
 Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.
-- Lá **vừa summon** không được tấn công trong lượt đó; phải chờ lượt sau của chủ.
+- Lá **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
 - Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field trống thì đánh thẳng, trừ HP bằng ATK.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 

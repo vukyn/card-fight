@@ -17,6 +17,7 @@ The index of open work for card-fight v2 (a browser card game where a human play
 | `RPL` | **repl**ay | replaying a match from its log |
 | `AGT` | **ag**en**t** | the Claude agent: prompt template, launcher, review |
 | `SRV` | **s**e**rv**er | HTTP/WS/MCP server, match lifecycle, localhost security |
+| `COL` | **col**lection | series, rarity, printings, the player's collection, deck builder, card shop/packs |
 
 Codes are permanent and never reused. Take the next free number from the index below, never by counting entries.
 
@@ -48,6 +49,15 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | open | The 20 cards have no art |
+| `RUL-003` | open | Player cannot choose which empty field slot a summon goes to |
+| `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
+| `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
+| `WEB-008` | done | Game log highlights card names, players and damage |
+| `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
+| `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
+| `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
+| `COL-002` | open | Deck builder |
+| `COL-003` | open | Card shop: gacha packs per series with published odds |
 
 ## Done
 
@@ -67,6 +77,18 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `AGT-001` **The agent tried `mcp__cardfight__end_turn`, which is not a tool; `internal/agent/claude.md.tmpl` now says outright that `end_turn` / `end_battle` / `summon:…` / `stance:…` / `attack:…` are `action_id`s, not tools, and to always call `play(action_id="end_turn", reason="…")`.**
       Raised 2026-11-19 from E2E 1 (`docs/notes/claude-cli-spike.md`): 5 such calls in one 8-turn match, each answered with an error before the agent fell back to `play(action_id="end_turn")`. Fixed 2026-11-19 by template wording only; the opponent is also now named "đối thủ (người chơi N)". ⚠️ Unmeasured: no real match has been run since the change, so the 5-call count is not yet re-measured.
+
+- [x] `RUL-004` **A monster summoned this turn may now attack the same turn (turn 1 still has no battle).**
+      Raised 2026-11-20 by the owner; closed 2026-11-20 by flipping the `Ruleset.SummonedCanAttack` default to `true` in `internal/engine/types.go`. Tests: `TestSummonedCanAttackSameTurnByDefault`, `TestTurn1StillNoBattle`, `TestRulesetCanDisableSameTurnAttack`; the UI fixtures' `legalFor` mirrors it, and `claude.md.tmpl`, `agent/strategy.md` and `docs/HowToPlay.md` state the new rule. The stance rule is unchanged: a just-summoned unit still cannot change stance.
+
+- [x] `WEB-008` **The game log now highlights card names, the two players and damage.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. `describeEvent` returns `segments` (`plain` / `card` / `me` / `opponent` / `damage`) beside the unchanged `text`, and `GameLog` renders each as a bold span with `data-kind`, coloured by the `log.*` tokens (all clear 4.5:1 on `panel.bg`). Move verbs are left plain. Tests: segments join back to `text` for every event; story `Highlighted` checks card spans are weight >= 600.
+
+- [x] `WEB-007` **The agent panel now shows a persistent model badge and has a basic / advanced view toggle.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. The header badge shows the latest `init` item's model; the `role="switch"` toggle (default basic, remembered under `cardfight.agentView`) shows only the agent's `text` plus each `play` call's `reason` (bold) with its raw `action_id`, hiding `thinking`, `tool_result`, `init`, `result` and other tool calls. `WEB-004` stays open because advanced still shows `tool_result`.
+
+- [x] `WEB-009` **The board now animates hits, destroys and draws, and the player's own attacks get the replay arrow too.**
+      Raised 2026-11-20 by the owner; closed 2026-11-20. `boardEffects(step, you)` (`ui/src/utils/boardEffects.ts`) reads a step's `attack` / `damage` / `destroy` / `draw` entries and its `before` view (slots by card id, a duplicate id takes the first slot not used yet) into effects; `ReplayState.lastApplied` is the step just put on screen by any path (a flush animates only its last step; a snapshot animates nothing). `EffectsLayer` plays them over `DuelTable` for 350 ms (`EFFECT_MS`) with theme keyframes `boardShake` / `boardRise` / `boardFly`: a hit shakes the slot or HP box and HP damage rises as "-N" (a monster slot shakes without a number: monsters take no HP damage), a destroyed card flies to its owner's graveyard, a drawn card flies from the deck to the hand (face down for Claude). The player's arrow reuses `ReplayArrow` and leaves after 1.5 s (`ARROW_MS`) like Claude's, whose arrow keeps the `replayMarks` path. The layer is `pointer-events: none`, takes no focus and never delays a key; `prefers-reduced-motion` keeps only the arrows. Stories `Duel/EffectsLayer` (`Hit`, `Destroy`, `Draw`, `PlayerAttackArrow`, `ReducedMotion`) assert each keyframe really runs, then the element leaves; `DuelPage/Interactive` sends `end_turn` while the player's arrow is still up; `OnlyLastAppliedStepAnimates` checks a skipped draw never plays.
 
 ## Not done
 
@@ -135,6 +157,47 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-006` **The 20 cards have no art.**
       Raised 2026-11-20 with the React UI (`WEB-001`). The "Ảnh tràn viền" skin and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
+
+- [ ] `RUL-003` **Summon always appends the card to the first free spot; the player cannot choose which empty field slot it goes to.**
+      Raised 2026-11-20 by the owner: slot position will matter to strategy later (adjacency/column effects, `EFX-002`).
+
+      **What is wrong.** The field is a compacted slice (`fields [2][]Unit` in `internal/engine/game.go`); `summon:<hand>:<stance>` (`mainActions` in `internal/engine/actions.go`) appends, and a destroyed unit shifts every unit after it one slot left. There is no notion of a slot index, so a choice cannot even be expressed.
+
+      ⚠️ **This is a sweep, not a step.** A positional field (fixed `MaxField` slots, empty = hole, no compaction on destroy) changes the action id format, `attack:<a>:<t>` / `stance:<i>` indices (they become slot indices), `View` JSON, the MCP tool descriptions and `claude.md.tmpl` (the agent must learn the new ids — `AGT-002`-style measurement needed), the UI cursor model (empty slots become summon targets: hand card → Enter → pick slot) and every engine/fixture test that assumes compaction. Do not quote it as a UI-only change.
+
+      **Owner decision (2026-11-20).** Every field slot has its own fixed id; a summon names its target slot, and a destroyed unit leaves its slot empty — nothing shifts.
+
+      Unmeasured: no design or prototype yet.
+      → `internal/engine/{game,actions,battle,view}.go`, `internal/agent/claude.md.tmpl`, `ui/src/utils/cursor.ts`.
+
+- [ ] `AGT-008` **There is no banter channel: the agent and the player cannot chat (compliments on a good move, trash talk, taunts, "this is going badly").**
+      Raised 2026-11-20 by the owner. Wanted: a separate chat box where both sides can write freely — flavour that shows each side's mood, **with no effect on the agent's strategy or moves**.
+
+      **Owner decisions (2026-11-20).** The agent DOES read the player's messages; they must not influence its thinking or moves. Noise or attempts to steer it are ignored; friendly banter gets a reply. Messages pass a gate **before** they reach the agent (option A, 2026-11-20): the server filters out noise and steering attempts so they never enter the agent's context; how the gate decides (rules vs a model call, quota cost) is still open.
+
+      **Open design questions** (unmeasured, nothing built):
+      - How the agent posts: a new MCP tool (e.g. `say(text)`) callable any time, kept separate from `play`'s `reason`.
+      - What the gate is and how player text reaches the agent without becoming strategy input. ⚠️ Player text entering the agent's context is a prompt-injection channel ("play X", "reveal your hand"); it needs framing as untrusted chat, a length cap and probably no delivery on the agent's own turn.
+      - Cost: every extra agent message spends the owner's subscription quota; a rate cap per turn is likely needed.
+      - Persistence in `log.jsonl` and hidden information (a chat line must never carry `View` data the other seat cannot see).
+      → `internal/mcpserver/tools.go`, `internal/match/match.go`, `internal/agent/claude.md.tmpl`, a new UI chat panel.
+
+- [ ] `COL-001` **A card has only `id/name/atk/def`; it has no series, rarity, per-series number or printing.**
+      Raised 2026-11-20 by the owner. Wanted: each card belongs to a pack series and carries an id within that series, a rarity (which cards get which rarity is per card), and one or more **printings** — its own visual skin per printing, e.g. full-art, shimmering foil, normal, colorless, manga-style, more later.
+      ⚠️ A per-card printing is not the same thing as today's global skin toggle (`K`, `ui/src/consts/skins.ts`: parchment / full-art applied to every card). Whether the global toggle stays, becomes a default printing, or goes away is undecided.
+      ⚠️ Rules identity vs collectible identity: the engine plays a card by its rules id (`engine.Card`); two printings of the same card must play identically. Keep printing/rarity out of `engine.Card` and the agent's view unless a rule needs it.
+      → `data/cards/*.yaml`, `internal/cards/cards.go`, `ui/src/components/card/`.
+
+- [ ] `COL-002` **There is no deck builder; decks are two hand-written YAML files (`data/decks/aggro.yaml`, `balanced.yaml`).**
+      Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-003`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the server has no database today — YAML files under `data/` vs a new store), and whether the agent's deck can be built too.
+      → `internal/cards/cards.go` (`LoadDecks`), `internal/server/server.go` (`/api/decks`), a new UI page.
+
+- [ ] `COL-003` **There is no card shop: no packs, no collection, nothing to open.**
+      Raised 2026-11-20 by the owner. Wanted: a shop selling **packs per series**, opened gacha-style; each pack has a published odds table (rarity → chance) and the list of cards it can contain.
+      **Owner decision (2026-11-20).** Packs are bought with an in-game currency. In the first phase every pack costs 0.
+      **Proposed (controller's call, not yet approved):** the collection, currency balance and saved decks live server-side in one JSON file outside the repo data (e.g. `state/collection.json`, gitignored), written atomically like `agent/lessons.md` — the repo stays DB-free.
+      **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether opening is seeded/reproducible; pity/duplicate rules; whether the agent has a collection. ⚠️ Odds shown to the player must be the odds the server actually rolls with — derive both from one table, and test the roll distribution against it.
+      → new `internal/shop` (or similar), `data/packs/*.yaml`, a new UI page.
 
 ## Decided against — do not re-raise
 
