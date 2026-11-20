@@ -54,7 +54,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
 | `WEB-008` | open | Game log is plain text; highlight cards, moves, damage |
 | `WEB-009` | open | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
-| `RUL-004` | open | Summoned monsters may attack the same turn (from turn 2); flip `Ruleset.SummonedCanAttack` default |
+| `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
 | `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
 | `COL-002` | open | Deck builder |
 | `COL-003` | open | Card shop: gacha packs per series with published odds |
@@ -77,6 +77,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `AGT-001` **The agent tried `mcp__cardfight__end_turn`, which is not a tool; `internal/agent/claude.md.tmpl` now says outright that `end_turn` / `end_battle` / `summon:…` / `stance:…` / `attack:…` are `action_id`s, not tools, and to always call `play(action_id="end_turn", reason="…")`.**
       Raised 2026-11-19 from E2E 1 (`docs/notes/claude-cli-spike.md`): 5 such calls in one 8-turn match, each answered with an error before the agent fell back to `play(action_id="end_turn")`. Fixed 2026-11-19 by template wording only; the opponent is also now named "đối thủ (người chơi N)". ⚠️ Unmeasured: no real match has been run since the change, so the 5-call count is not yet re-measured.
+
+- [x] `RUL-004` **A monster summoned this turn may now attack the same turn (turn 1 still has no battle).**
+      Raised 2026-11-20 by the owner; closed 2026-11-20 by flipping the `Ruleset.SummonedCanAttack` default to `true` in `internal/engine/types.go`. Tests: `TestSummonedCanAttackSameTurnByDefault`, `TestTurn1StillNoBattle`, `TestRulesetCanDisableSameTurnAttack`; the UI fixtures' `legalFor` mirrors it, and `claude.md.tmpl`, `agent/strategy.md` and `docs/HowToPlay.md` state the new rule. The stance rule is unchanged: a just-summoned unit still cannot change stance.
 
 ## Not done
 
@@ -186,10 +189,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-20 by the owner. Wanted: the replay arrow also for the player's own attacks; a hit effect on a unit or HP box that takes damage; a destroyed unit visibly moving to its graveyard instead of vanishing; a drawn card travelling from the deck to the hand; field → graveyard moves animated. Today the board jumps to each new `view` (`DuelTable`), and `ReplayArrow` is fed only from the agent replay queue (`replayMarks`).
       ⚠️ Animations must not delay input: the player's keys stay live while an animation runs (same rule as the replay fast-forward).
       → `ui/src/components/duel/DuelTable.tsx`, `ui/src/utils/replayMarks.ts`, `ui/src/components/board/`.
-
-- [ ] `RUL-004` **A monster summoned this turn cannot attack until its owner's next turn; the owner wants it able to attack in the same turn (turn 1 still has no battle at all).**
-      Raised 2026-11-20 by the owner. The engine already has the switch: `Ruleset.SummonedCanAttack` (`internal/engine/types.go`), default `false`, checked in the battle-action filter in `internal/engine/actions.go`. The change is the default plus every place that states the old rule: `internal/agent/claude.md.tmpl`, `agent/strategy.md`, `docs/HowToPlay.md`, the engine tests that assume the old default (`TestSummonedCanAttackTwoTurnsLater` and friends), and the UI fixtures' `legalFor` mirror.
-      ⚠️ Turn 1 keeps no battle phase at all (`to_battle` is not offered on turn 1) — that rule is separate and stays.
 
 - [ ] `COL-001` **A card has only `id/name/atk/def`; it has no series, rarity, per-series number or printing.**
       Raised 2026-11-20 by the owner. Wanted: each card belongs to a pack series and carries an id within that series, a rarity (which cards get which rarity is per card), and one or more **printings** — its own visual skin per printing, e.g. full-art, shimmering foil, normal, colorless, manga-style, more later.

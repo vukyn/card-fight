@@ -15,7 +15,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **Main 1**: `summon:*`, `stance:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
-    **Lá vừa summon lượt này không được tấn công** (phải chờ tới lượt sau của bạn).
+    **Lá vừa summon ở thế Tấn công được tấn công ngay** (lượt 1 không có Battle).
   - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu. Field đối thủ trống → đánh thẳng, trừ HP đối thủ bằng ATK.
   - `diff = attacker.ATK − (defender đang Defense ? defender.DEF : defender.ATK)`
     - Cả 2 đang Attack và ATK bằng nhau → cả 2 bị phá, không ai mất HP.

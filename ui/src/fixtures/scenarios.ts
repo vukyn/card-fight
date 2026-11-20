@@ -97,8 +97,8 @@ export function legalFor(v: PlayerView, summoned = false): Action[] {
       break;
     case "battle":
       me.field.forEach((u, i) => {
-        // Default ruleset: a unit summoned this turn cannot attack.
-        if (u.stance !== "attack" || u.attacked || u.summoned_turn >= v.turn) return;
+        // Default ruleset: a unit summoned this turn may attack (turn 1 has no battle).
+        if (u.stance !== "attack" || u.attacked) return;
         if (opponent.field.length === 0) {
           acts.push(act(`attack:${i}:direct`, "attack", { attacker_idx: i, direct: true }));
           return;

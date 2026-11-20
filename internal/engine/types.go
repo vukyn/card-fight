@@ -29,7 +29,7 @@ type Ruleset struct {
 }
 
 func DefaultRuleset() Ruleset {
-	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30, MaxHand: 5}
+	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30, MaxHand: 5, SummonedCanAttack: true}
 }
 
 type Unit struct {

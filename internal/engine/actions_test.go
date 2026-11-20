@@ -43,22 +43,43 @@ func TestSummonBlockedWhenFieldFull(t *testing.T) {
 	}
 }
 
-func TestSummonedCannotAttackSameTurn(t *testing.T) {
+func TestSummonedCanAttackSameTurnByDefault(t *testing.T) {
 	g := setup(t)
+	g.forceState(0, 3)
+	g.hands[0] = []Card{{ID: "a", ATK: 5}}
+	g.fields[1] = nil
+	mustApply(t, g, 0, "summon:0:attack")
+	mustApply(t, g, 0, "to_battle")
+	if !hasPrefixID(g, 0, "attack:0:direct") {
+		t.Fatal("new attack-stance unit should attack the turn it is summoned")
+	}
+}
+
+func TestTurn1StillNoBattle(t *testing.T) {
+	g := setup(t)
+	g.forceState(0, 1)
+	g.hands[0] = []Card{{ID: "a", ATK: 5}}
+	mustApply(t, g, 0, "summon:0:attack")
+	if hasPrefixID(g, 0, "to_battle") {
+		t.Fatal("battle offered on turn 1")
+	}
+}
+
+func TestRulesetCanDisableSameTurnAttack(t *testing.T) {
+	g := setup(t)
+	g.forceState(0, 3)
+	g.rules.SummonedCanAttack = false
 	g.hands[0] = []Card{{ID: "a", ATK: 5}}
 	mustApply(t, g, 0, "summon:0:attack")
 	mustApply(t, g, 0, "to_battle")
-	if hasPrefixID(g, 0, "attack:0:") {
-		t.Fatal("new unit can attack")
-	}
-	g.rules.SummonedCanAttack = true
-	if !hasPrefixID(g, 0, "attack:0:") {
-		t.Fatal("ruleset SummonedCanAttack ignored")
+	if hasPrefixID(g, 0, "attack:") {
+		t.Fatal("new unit attacks although the ruleset forbids it")
 	}
 }
 
 func TestSummonedCanAttackTwoTurnsLater(t *testing.T) {
 	g := setup(t)
+	g.rules.SummonedCanAttack = false
 	g.hands[0] = []Card{{ID: "a", ATK: 5}}
 	mustApply(t, g, 0, "summon:0:attack")
 	mustApply(t, g, 0, "end_turn")
@@ -69,7 +90,7 @@ func TestSummonedCanAttackTwoTurnsLater(t *testing.T) {
 	}
 }
 
-func TestSummonedCannotChangeStance(t *testing.T) {
+func TestSummonedStillCannotChangeStance(t *testing.T) {
 	g := setup(t)
 	g.hands[0] = []Card{{ID: "a"}}
 	mustApply(t, g, 0, "summon:0:defense")
