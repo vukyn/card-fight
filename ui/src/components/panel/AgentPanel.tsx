@@ -158,7 +158,18 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGa
 				) : (
 					<span />
 				)}
-				<Button size="xs" variant="outline" colorPalette="gray" role="switch" aria-checked={view === "advanced"} onClick={toggle}>
+				<Button
+					size="xs"
+					variant="outline"
+					colorPalette="gray"
+					role="switch"
+					aria-label="Chế độ nâng cao"
+					aria-checked={view === "advanced"}
+					// A pointer click must not move focus into the side panel (it would hand Enter/Space to
+					// this button); Tab still focuses it for keyboard users.
+					onMouseDown={(event) => event.preventDefault()}
+					onClick={toggle}
+				>
 					{view === "basic" ? "Cơ bản" : "Nâng cao"}
 				</Button>
 			</Flex>

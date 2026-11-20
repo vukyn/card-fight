@@ -223,6 +223,28 @@ export const Interactive: Story = {
 	},
 };
 
+/**
+ * Clicking the Cơ bản/Nâng cao switch with the mouse leaves focus on the table: the next Enter
+ * plays the highlighted action instead of toggling the view again.
+ */
+export const AgentSwitchClickKeepsTableKeys: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		const agentSwitch = canvas.getByRole("switch", { name: "Chế độ nâng cao" });
+		await expect(agentSwitch).toHaveAttribute("aria-checked", "false");
+		await userEvent.click(agentSwitch);
+		await expect(agentSwitch).toHaveAttribute("aria-checked", "true");
+		await expect(agentSwitch).not.toHaveFocus();
+
+		await userEvent.keyboard("{ArrowRight}{Enter}");
+		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["summon:1:attack"]);
+		await expect(agentSwitch).toHaveAttribute("aria-checked", "true");
+	},
+};
+
 /** A dropped socket shows the reconnect banner until the next snapshot. */
 export const Reconnecting: Story = {
 	play: async ({ canvasElement }) => {
