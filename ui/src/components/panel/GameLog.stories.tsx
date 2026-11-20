@@ -78,6 +78,15 @@ export const Highlighted: Story = {
 		await expect(log.querySelector('[data-kind="me"]')).toHaveTextContent("Bạn");
 		await expect(log.querySelector('[data-kind="opponent"]')).toHaveTextContent("Claude");
 		await expect(log.querySelector('[data-kind="damage"]')).toHaveTextContent("2 sát thương");
+		const damageNode = log.querySelector('[data-kind="damage"]') as Element;
+		await expect(Number(getComputedStyle(damageNode).fontWeight)).toBeGreaterThanOrEqual(600);
+		// Each seat has its own colour.
+		const meColor = getComputedStyle(log.querySelector('[data-kind="me"]') as Element).color;
+		const opponentColor = getComputedStyle(log.querySelector('[data-kind="opponent"]') as Element).color;
+		await expect(meColor).not.toBe(opponentColor);
+		// A move's reason follows its line, italic.
+		const reason = within(log).getByText(/Slime yếu, đánh nó trước/);
+		await expect(getComputedStyle(reason).fontStyle).toBe("italic");
 	},
 };
 
