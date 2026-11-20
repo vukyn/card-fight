@@ -60,7 +60,7 @@ func mustPlay(t *testing.T, m *Match, p engine.PlayerID, id string) []Entry {
 // driveToLethal plays real actions: first player summons, both end turn, first player enters battle and attacks direct (HP 1).
 func driveToLethal(t *testing.T, m *Match, first engine.PlayerID) {
 	t.Helper()
-	mustPlay(t, m, first, "summon:0:attack")
+	mustPlay(t, m, first, "summon:0:0:attack")
 	mustPlay(t, m, first, "end_turn")
 	mustPlay(t, m, 1-first, "end_turn")
 	mustPlay(t, m, first, "to_battle")
@@ -164,7 +164,7 @@ func TestWaitForTurnCtxCancel(t *testing.T) {
 func TestWaitForTurnGameOver(t *testing.T) {
 	m := newTestMatch(t, false) // agent moves first; human is waiting seat
 	first := m.Agent
-	mustPlay(t, m, first, "summon:0:attack")
+	mustPlay(t, m, first, "summon:0:0:attack")
 	mustPlay(t, m, first, "end_turn")
 	done := make(chan TurnInfo, 1)
 	// human has turn now; make agent wait while human ends turn, then agent kills... agent's turn returns your_turn,
@@ -248,7 +248,7 @@ func TestConcurrentPlayOnlyOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if _, err := m.Play(m.Human, "summon:0:attack", "x"); err == nil {
+			if _, err := m.Play(m.Human, "summon:0:0:attack", "x"); err == nil {
 				mu.Lock()
 				ok++
 				mu.Unlock()
@@ -263,7 +263,7 @@ func TestConcurrentPlayOnlyOnce(t *testing.T) {
 
 func TestSubscribeBacklog(t *testing.T) {
 	m := newTestMatch(t, true)
-	mustPlay(t, m, m.Human, "summon:0:attack")
+	mustPlay(t, m, m.Human, "summon:0:0:attack")
 	mustPlay(t, m, m.Human, "end_turn")
 	ch, cancel, bl := m.Subscribe()
 	defer cancel()

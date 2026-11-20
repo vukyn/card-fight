@@ -36,7 +36,7 @@ func TestViewHidesOpponentHand(t *testing.T) {
 
 func TestViewIsDeepCopy(t *testing.T) {
 	g := newDefault(t, 1)
-	g.fields[0] = []Unit{unit(1, 1, StanceAttack, 1)}
+	g.setField(0, unit(1, 1, StanceAttack, 1))
 	v := g.View(0)
 	v.Me.Hand[0].Name = "X"
 	v.Me.Field[0].Card.Name = "X"
@@ -115,7 +115,7 @@ func TestViewNoLeakJSON(t *testing.T) {
 	}
 	check("after New", g.hands[0])
 	g.current, g.summoned = 0, false
-	mustApply(t, g, 0, "summon:0:attack")
+	mustApply(t, g, 0, "summon:0:0:attack")
 	check("after summon", g.hands[0])
 }
 
@@ -148,5 +148,29 @@ func TestViewEventsDiscardPublic(t *testing.T) {
 	}
 	if discards != 1 || draws == 0 {
 		t.Fatalf("discards=%d draws=%d", discards, draws)
+	}
+}
+
+func TestViewFieldHasFixedLength(t *testing.T) {
+	g := setup(t)
+	g.fields[0][1] = unit(4, 4, StanceDefense, 1)
+	v := g.View(0)
+	if len(v.Me.Field) != g.rules.MaxField || len(v.Opponent.Field) != g.rules.MaxField {
+		t.Fatalf("field lengths me=%d opp=%d, want %d", len(v.Me.Field), len(v.Opponent.Field), g.rules.MaxField)
+	}
+	if v.Me.Field[0] != nil || v.Me.Field[1] == nil || v.Me.Field[2] != nil {
+		t.Fatalf("me field %+v", v.Me.Field)
+	}
+	v.Me.Field[1].Card.Name = "X"
+	if g.fields[0][1].Card.Name == "X" {
+		t.Fatal("view shares the unit")
+	}
+	b, err := json.Marshal(g.View(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	js := string(b)
+	if !strings.Contains(js, `"field":[null,{`) || !strings.Contains(js, `"field":[null,null,null]`) {
+		t.Fatalf("json %s", js)
 	}
 }

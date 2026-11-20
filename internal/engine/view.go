@@ -3,12 +3,12 @@ package engine
 // SideView is one player's side of the table as seen by a viewer.
 // Hand is only populated for the viewer's own side.
 type SideView struct {
-	HP        int    `json:"hp"`
-	DeckCount int    `json:"deck_count"`
-	HandCount int    `json:"hand_count"`
-	Field     []Unit `json:"field"`
-	Discard   []Card `json:"discard"`
-	Hand      []Card `json:"hand,omitempty"`
+	HP        int     `json:"hp"`
+	DeckCount int     `json:"deck_count"`
+	HandCount int     `json:"hand_count"`
+	Field     []*Unit `json:"field"` // one entry per slot, always MaxField long; null = empty slot
+	Discard   []Card  `json:"discard"`
+	Hand      []Card  `json:"hand,omitempty"`
 }
 
 // PlayerView is everything a player is allowed to know about the game.
@@ -28,8 +28,14 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 		HP:        g.hp[p],
 		DeckCount: len(g.decks[p]),
 		HandCount: len(g.hands[p]),
-		Field:     append([]Unit{}, g.fields[p]...),
+		Field:     make([]*Unit, len(g.fields[p])),
 		Discard:   append([]Card{}, g.discard[p]...),
+	}
+	for i, u := range g.fields[p] {
+		if u != nil {
+			c := *u
+			s.Field[i] = &c
+		}
 	}
 	if withHand {
 		s.Hand = append([]Card{}, g.hands[p]...)
@@ -63,6 +69,10 @@ func cloneEvent(e Event) Event {
 	if e.Target != nil {
 		c := *e.Target
 		e.Target = &c
+	}
+	if e.Slot != nil {
+		s := *e.Slot
+		e.Slot = &s
 	}
 	return e
 }

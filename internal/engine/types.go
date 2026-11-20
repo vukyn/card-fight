@@ -68,6 +68,7 @@ type Event struct {
 	Type   EventType `json:"type"`
 	Card   *Card     `json:"card,omitempty"`
 	Target *Card     `json:"target,omitempty"`
+	Slot   *int      `json:"slot,omitempty"` // field slot a summon went into; a pointer so slot 0 still serialises
 	Amount int       `json:"amount,omitempty"`
 	Detail string    `json:"detail,omitempty"`
 }

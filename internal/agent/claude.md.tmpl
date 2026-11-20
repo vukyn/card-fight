@@ -16,7 +16,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
     **Lá vừa summon ở thế Tấn công được tấn công ngay** (lượt 1 không có Battle).
-  - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu. Field đối thủ trống → đánh thẳng, trừ HP đối thủ bằng ATK.
+  - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu. Đối thủ không còn lá nào trên field → đánh thẳng, trừ HP đối thủ bằng ATK.
   - `diff = attacker.ATK − (defender đang Defense ? defender.DEF : defender.ATK)`
     - Cả 2 đang Attack và ATK bằng nhau → cả 2 bị phá, không ai mất HP.
     - `diff > 0` → đối thủ mất `diff` HP; defender bị phá (kể cả khi defender đang Defense).
@@ -26,18 +26,26 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **End**: engine tự chạy. Nếu tay > **5** lá, bạn phải `discard:<hand>` (không có `end_turn`), lặp tới khi tay còn 5;
   lá bỏ vào mộ. Xong thì lượt tự chuyển cho đối thủ.
 - Giới hạn trong lượt (tính chung Main 1 + Main 2):
-  - Summon: tối đa 1 lần/lượt; field tối đa **3** lá; chọn stance Attack hoặc Defense.
+  - Summon: tối đa 1 lần/lượt; field có đúng **3** ô cố định (id ô 0, 1, 2), cần ít nhất 1 ô trống;
+    chọn ô trống và stance Attack hoặc Defense.
   - Đổi stance: mỗi lá 1 lần/lượt. Lá vừa summon lượt này, lá đã đổi stance, và lá **đã tấn công** lượt này thì không đổi được.
     Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 - **Thắng**: HP đối thủ ≤ 0, hoặc đối thủ deck-out.
-- Bài bị phá → mộ (discard) của chủ. Tay tối đa 5 lá khi kết thúc lượt (xem End).
+- Bài bị phá → mộ (discard) của chủ; ô của nó thành trống, các lá khác **không** dồn chỗ.
+- Tay tối đa 5 lá khi kết thúc lượt (xem End).
+
+## Field trong `view`
+`view.me.field` và `view.opponent.field` luôn có đúng 3 phần tử; chỉ số phần tử là **id ô** (0, 1, 2).
+Ô trống là `null`, ví dụ `[null, {"card": {...}, "stance": "attack", ...}, null]` (lá ở ô 1).
+Sự kiện `summon` có `slot` = id ô vừa summon vào.
 
 ## Định dạng Action ID
-Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt đầu từ 0.
-- `summon:<hand>:<attack|defense>` — summon lá thứ `<hand>` trên tay với stance đã chọn, ví dụ `summon:0:attack`.
-- `stance:<field>` — đổi stance lá thứ `<field>` trên field của bạn.
-- `attack:<a>:<t>` — lá `<a>` trên field của bạn tấn công lá `<t>` trên field đối thủ.
-- `attack:<a>:direct` — lá `<a>` đánh thẳng vào HP đối thủ (chỉ khi field đối thủ trống).
+Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt đầu từ 0. Mọi chỉ số field là **id ô**.
+- `summon:<hand>:<slot>:<attack|defense>` — summon lá thứ `<hand>` trên tay vào ô trống `<slot>` với stance đã chọn,
+  ví dụ `summon:0:1:attack` (lá 0 vào ô 1, thế Tấn công). `legal` chỉ liệt kê ô đang trống.
+- `stance:<field>` — đổi stance lá ở ô `<field>` trên field của bạn.
+- `attack:<a>:<t>` — lá ở ô `<a>` của bạn tấn công lá ở ô `<t>` của đối thủ.
+- `attack:<a>:direct` — lá ở ô `<a>` đánh thẳng vào HP đối thủ (chỉ khi field đối thủ không còn lá nào).
 - `to_battle` — từ Main 1 sang Battle (không có ở lượt 1 của ván).
 - `end_battle` — kết thúc Battle, sang Main 2 (vẫn summon/đổi stance được).
 - `end_turn` — kết thúc lượt (từ Main 1 / Battle / Main 2), sang End.

@@ -9,8 +9,8 @@ import (
 type Game struct {
 	rules   Ruleset
 	hands   [2][]Card
-	decks   [2][]Card // index 0 is the top of the deck
-	fields  [2][]Unit
+	decks   [2][]Card  // index 0 is the top of the deck
+	fields  [2][]*Unit // one entry per slot, always rules.MaxField long; nil = empty slot
 	discard [2][]Card
 	hp      [2]int
 
@@ -48,6 +48,7 @@ func New(r Ruleset, decks [2][]Card, seed int64) (*Game, error) {
 			g.decks[p][i], g.decks[p][j] = g.decks[p][j], g.decks[p][i]
 		})
 		g.hp[p] = r.StartHP
+		g.fields[p] = make([]*Unit, r.MaxField)
 	}
 	g.current = PlayerID(g.rng.IntN(2))
 	g.emit(Event{Player: g.current, Type: EvGameStart})
@@ -77,6 +78,27 @@ func (g *Game) draw(p PlayerID) bool {
 	g.decks[p] = g.decks[p][1:]
 	g.hands[p] = append(g.hands[p], c)
 	g.emit(Event{Player: p, Type: EvDraw, Card: &c})
+	return true
+}
+
+// freeSlots lists p's empty field slots in ascending order.
+func (g *Game) freeSlots(p PlayerID) []int {
+	var free []int
+	for s, u := range g.fields[p] {
+		if u == nil {
+			free = append(free, s)
+		}
+	}
+	return free
+}
+
+// fieldEmpty reports whether p has no unit in any slot.
+func (g *Game) fieldEmpty(p PlayerID) bool {
+	for _, u := range g.fields[p] {
+		if u != nil {
+			return false
+		}
+	}
 	return true
 }
 

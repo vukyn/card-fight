@@ -36,7 +36,7 @@ function unit(id: string, stance: Stance, over: Partial<Unit> = {}): Unit {
 }
 
 function side(over: Partial<SideView> = {}): SideView {
-  return { hp: 30, deck_count: 24, hand_count: 3, field: [], discard: [], ...over };
+  return { hp: 30, deck_count: 24, hand_count: 3, discard: [], ...over, field: slots(...(over.field ?? [])) };
 }
 
 function view(over: Partial<PlayerView> & { me: SideView; opponent: SideView }): PlayerView {
@@ -66,6 +66,19 @@ const baseLog: GameEvent[] = [
 
 /** Monster slots per side in the default ruleset (engine `Ruleset.MaxField`). */
 export const MAX_FIELD = 3;
+
+/**
+ * A side's fixed field as the server sends it: exactly `MAX_FIELD` slots, the index is the slot
+ * id and `null` is an empty slot. Units fill slots from 0; pass `null` to leave a gap.
+ */
+export function slots(...units: (Unit | null)[]): (Unit | null)[] {
+  return Array.from({ length: Math.max(MAX_FIELD, units.length) }, (_, index) => units[index] ?? null);
+}
+
+/** A copy of `field` with `slot` set to `unit` (`null` empties it); nothing else moves. */
+export function withSlot(field: (Unit | null)[], slot: number, unit: Unit | null): (Unit | null)[] {
+  return field.map((current, index) => (index === slot ? unit : current));
+}
 /** Hand limit checked in the end phase (engine `Ruleset.MaxHand`). */
 const MAX_HAND = 5;
 
@@ -81,34 +94,42 @@ export function legalFor(v: PlayerView, summoned = false): Action[] {
   const acts: Action[] = [];
   switch (v.phase) {
     case "main1":
-    case "main2":
-      if (!summoned && me.field.length < MAX_FIELD) {
+    case "main2": {
+      // Summons: one per hand card, empty slot and stance, in that order (engine `mainActions`).
+      const free = me.field.flatMap((u, i) => (u === null ? [i] : []));
+      if (!summoned) {
         hand.forEach((_, h) => {
-          for (const stance of ["attack", "defense"] as const) {
-            acts.push(act(`summon:${h}:${stance}`, "summon", { hand_idx: h, stance }));
+          for (const slot of free) {
+            for (const stance of ["attack", "defense"] as const) {
+              acts.push(act(`summon:${h}:${slot}:${stance}`, "summon", { hand_idx: h, field_idx: slot, stance }));
+            }
           }
         });
       }
       me.field.forEach((u, i) => {
-        if (u.stance_changed || u.attacked || u.summoned_turn === v.turn) return;
+        if (!u || u.stance_changed || u.attacked || u.summoned_turn === v.turn) return;
         acts.push(act(`stance:${i}`, "change_stance", { field_idx: i }));
       });
       if (v.phase === "main1" && v.turn > 1) acts.push(act("to_battle", "to_battle"));
       break;
-    case "battle":
+    }
+    case "battle": {
+      const direct = opponent.field.every((u) => u === null);
       me.field.forEach((u, i) => {
         // Default ruleset: a unit summoned this turn may attack (turn 1 has no battle).
-        if (u.stance !== "attack" || u.attacked) return;
-        if (opponent.field.length === 0) {
+        if (!u || u.stance !== "attack" || u.attacked) return;
+        if (direct) {
           acts.push(act(`attack:${i}:direct`, "attack", { attacker_idx: i, direct: true }));
           return;
         }
-        opponent.field.forEach((_, j) => {
+        opponent.field.forEach((target, j) => {
+          if (!target) return;
           acts.push(act(`attack:${i}:${j}`, "attack", { attacker_idx: i, target_idx: j }));
         });
       });
       acts.push(act("end_battle", "end_battle"));
       break;
+    }
     case "end":
       // The end phase only waits on you while the hand is over the limit.
       if (hand.length <= MAX_HAND) return [];
@@ -160,7 +181,8 @@ export const SCENARIOS: Record<
   | "gameOverLose"
   | "agentStopped"
   | "fieldFull"
-  | "fieldEmpty",
+  | "fieldEmpty"
+  | "fieldGap",
   Scenario
 > = {
   myMain1: make(
@@ -300,5 +322,13 @@ export const SCENARIOS: Record<
       opponent: side({ hand_count: 3 }),
     }),
     { log: [ev(1, { type: "game_start" }), ev(2, { type: "first_player", player: 0 })] },
+  ),
+  // Slots keep their place: a destroyed unit leaves a gap and nothing shifts.
+  fieldGap: make(
+    "Sân có ô trống xen giữa",
+    view({
+      me: side({ hand: hand3, field: [null, unit("wolf_pup", "attack"), null] }),
+      opponent: side({ field: [unit("shield_bearer", "defense"), null, unit("archer", "attack")] }),
+    }),
   ),
 };

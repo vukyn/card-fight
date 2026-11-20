@@ -56,20 +56,23 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 	return acts
 }
 
-// mainActions lists summons and stance changes.
+// mainActions lists summons (one per hand card, empty slot and stance) and stance changes.
 func (g *Game) mainActions(p PlayerID) []Action {
 	var acts []Action
-	if !g.summoned && len(g.fields[p]) < g.rules.MaxField {
+	if !g.summoned {
+		free := g.freeSlots(p)
 		for h := range g.hands[p] {
-			for _, st := range []Stance{StanceAttack, StanceDefense} {
-				a := newAction(fmt.Sprintf("summon:%d:%s", h, st), ActSummon)
-				a.HandIdx, a.Stance = h, st
-				acts = append(acts, a)
+			for _, s := range free {
+				for _, st := range []Stance{StanceAttack, StanceDefense} {
+					a := newAction(fmt.Sprintf("summon:%d:%d:%s", h, s, st), ActSummon)
+					a.HandIdx, a.FieldIdx, a.Stance = h, s, st
+					acts = append(acts, a)
+				}
 			}
 		}
 	}
 	for i, u := range g.fields[p] {
-		if u.StanceChanged || u.Attacked || u.SummonedTurn == g.turn {
+		if u == nil || u.StanceChanged || u.Attacked || u.SummonedTurn == g.turn {
 			continue
 		}
 		a := newAction(fmt.Sprintf("stance:%d", i), ActChangeStance)
@@ -97,17 +100,21 @@ func (g *Game) discardActions(p PlayerID) []Action {
 func (g *Game) attackActions(p PlayerID) []Action {
 	var acts []Action
 	opp := g.fields[other(p)]
+	direct := g.fieldEmpty(other(p))
 	for i, u := range g.fields[p] {
-		if u.Stance != StanceAttack || u.Attacked || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) {
+		if u == nil || u.Stance != StanceAttack || u.Attacked || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) {
 			continue
 		}
-		if len(opp) == 0 {
+		if direct {
 			a := newAction(fmt.Sprintf("attack:%d:direct", i), ActAttack)
 			a.AttackerIdx, a.Direct = i, true
 			acts = append(acts, a)
 			continue
 		}
-		for j := range opp {
+		for j, target := range opp {
+			if target == nil {
+				continue
+			}
 			a := newAction(fmt.Sprintf("attack:%d:%d", i, j), ActAttack)
 			a.AttackerIdx, a.TargetIdx = i, j
 			acts = append(acts, a)
@@ -116,7 +123,8 @@ func (g *Game) attackActions(p PlayerID) []Action {
 	return acts
 }
 
-// Apply executes the action with the given ID if currently legal. State and log are untouched on error.
+// Apply executes the action with the given ID if currently legal and returns deep copies of the
+// events it caused. State and log are untouched on error.
 func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	if g.over {
 		return nil, ErrGameOver
@@ -140,11 +148,12 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	case ActSummon:
 		c := g.hands[p][act.HandIdx]
 		g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
-		g.fields[p] = append(g.fields[p], Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn})
+		g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
 		g.summoned = true
-		g.emit(Event{Player: p, Type: EvSummon, Card: &c, Detail: string(act.Stance)})
+		slot := act.FieldIdx
+		g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance)})
 	case ActChangeStance:
-		u := &g.fields[p][act.FieldIdx]
+		u := g.fields[p][act.FieldIdx]
 		if u.Stance == StanceAttack {
 			u.Stance = StanceDefense
 		} else {
@@ -171,7 +180,11 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.emit(Event{Player: p, Type: EvDiscard, Card: &c})
 		g.endPhase()
 	}
-	return append([]Event(nil), g.log[start:]...), nil
+	out := make([]Event, 0, len(g.log)-start)
+	for _, e := range g.log[start:] {
+		out = append(out, cloneEvent(e))
+	}
+	return out, nil
 }
 
 func (g *Game) gameOver(winner PlayerID, detail string) {

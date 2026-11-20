@@ -177,8 +177,9 @@ describe("cursor", () => {
 		const ctx = { view: s.view, legal: s.legal };
 		const stops = cursorStops(s.view, s.legal);
 		expect(stops.hand).toEqual(s.view.me.hand!.map((_, i) => i));
-		expect(stops.myField).toEqual(s.view.me.field.map((_, i) => i));
-		expect(stops.oppField).toEqual(s.view.opponent.field.map((_, i) => i));
+		const filled = (field: typeof s.view.me.field) => field.flatMap((u, i) => (u ? [i] : []));
+		expect(stops.myField).toEqual(filled(s.view.me.field));
+		expect(stops.oppField).toEqual(filled(s.view.opponent.field));
 		expect(stops.buttons).toEqual([]);
 		expect(stops.oppHp).toEqual([]);
 		const { sent, states } = explore(initialCursor(s.view, s.legal), ctx);
@@ -196,7 +197,7 @@ describe("cursor", () => {
 	it("no stop on inactive units", () => {
 		const s = SCENARIOS.myMain1;
 		// The golem (slot 1) already changed stance and has no attack in main1.
-		expect(s.view.me.field[1].stance_changed).toBe(true);
+		expect(s.view.me.field[1]?.stance_changed).toBe(true);
 		expect(cursorStops(s.view, s.legal).myField).toEqual([0]);
 		expect(actionsAt({ row: "myField", idx: 1 }, s.legal)).toEqual([]);
 	});
@@ -209,6 +210,103 @@ describe("cursor", () => {
 		expect(opened.send).toBeUndefined();
 		expect(toTableProps(opened.state).menu?.actions.map((a) => a.id)).toEqual(["end_turn"]);
 		expect(cursorReducer(opened.state, "enter", ctx).send).toBe("end_turn");
+	});
+
+	describe("summon slot", () => {
+		const gap = SCENARIOS.fieldGap;
+		const gapCtx = { view: gap.view, legal: gap.legal };
+		const hand0: CursorState = { pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } };
+		/** Hand card 0's menu, then the stance at `focusedIdx`. */
+		const pickStance = (focusedIdx: number, ctx = gapCtx) => {
+			let state = cursorReducer(hand0, "enter", ctx).state;
+			for (let i = 0; i < focusedIdx; i++) state = cursorReducer(state, "down", ctx).state;
+			return cursorReducer(state, "enter", ctx);
+		};
+
+		it("stance menu has one entry per stance", () => {
+			const empty = SCENARIOS.fieldEmpty;
+			// Three empty slots, so six summons of card 0, but only two menu entries.
+			expect(empty.legal.filter((a) => a.type === "summon" && a.hand_idx === 0)).toHaveLength(6);
+			expect(actionsAt({ row: "hand", idx: 0 }, empty.legal).map((a) => a.stance)).toEqual(["attack", "defense"]);
+			const opened = cursorReducer(hand0, "enter", { view: empty.view, legal: empty.legal }).state;
+			expect(opened.mode.kind === "menu" && opened.mode.actions.map((a) => a.stance)).toEqual(["attack", "defense"]);
+			// Discard (end phase) keeps one entry per card.
+			const end = SCENARIOS.myEndDiscard;
+			expect(actionsAt({ row: "hand", idx: 1 }, end.legal).map((a) => a.id)).toEqual(["discard:1"]);
+		});
+
+		it("single empty slot summons at once", () => {
+			const s = SCENARIOS.myMain1;
+			const ctx = { view: s.view, legal: s.legal };
+			let state = cursorReducer({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } }, "enter", ctx).state;
+			state = cursorReducer(state, "down", ctx).state;
+			const out = cursorReducer(state, "enter", ctx);
+			expect(out.send).toBe("summon:1:2:defense");
+			expect(out.state).toEqual({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } });
+		});
+
+		it("slot picking walks only empty slots", () => {
+			const out = pickStance(0);
+			expect(out.send).toBeUndefined();
+			let state = out.state;
+			expect(state.mode).toEqual({ kind: "slot", handIdx: 0, stance: "attack", slots: [0, 2], idx: 0, menuAt: { row: "hand", idx: 0 } });
+			expect(state.pos).toEqual({ row: "myField", idx: 0 });
+			expect(toTableProps(state)).toEqual({ cursor: { row: "myField", idx: 0 }, slotPicking: { slots: [0, 2], handIdx: 0, stance: "attack" }, viewing: false });
+			// The middle slot holds the Wolf Pup, so `right` jumps over it.
+			state = cursorReducer(state, "right", gapCtx).state;
+			expect(state.pos).toEqual({ row: "myField", idx: 2 });
+			expect(cursorReducer(state, "right", gapCtx).state).toEqual(state);
+			for (const e of ["up", "down"] as const) expect(cursorReducer(state, e, gapCtx).state).toEqual(state);
+			expect(cursorReducer(state, "left", gapCtx).state.pos).toEqual({ row: "myField", idx: 0 });
+		});
+
+		it("enter in slot picking sends that slot's summon", () => {
+			let state = pickStance(0).state;
+			expect(cursorReducer(state, "enter", gapCtx).send).toBe("summon:0:0:attack");
+			state = cursorReducer(state, "right", gapCtx).state;
+			const out = cursorReducer(state, "enter", gapCtx);
+			expect(out.send).toBe("summon:0:2:attack");
+			expect(out.state).toEqual(hand0);
+			expect(cursorReducer(cursorReducer(pickStance(1).state, "right", gapCtx).state, "enter", gapCtx).send).toBe("summon:0:2:defense");
+		});
+
+		it("esc in slot picking returns to the stance menu", () => {
+			const picking = pickStance(1).state;
+			const back = cursorReducer(picking, "esc", gapCtx).state;
+			expect(back.pos).toEqual({ row: "hand", idx: 0 });
+			expect(back.mode.kind).toBe("menu");
+			if (back.mode.kind !== "menu") return;
+			expect(back.mode.actions[back.mode.focusedIdx].stance).toBe("defense");
+			expect(cursorReducer(back, "esc", gapCtx).state).toEqual(hand0);
+			// V from the slot step remembers the hand card.
+			const viewing = cursorReducer(picking, "view", gapCtx).state;
+			expect(cursorReducer(viewing, "esc", gapCtx).state).toEqual(hand0);
+		});
+
+		it("stale slot action is dropped", () => {
+			const picking = cursorReducer(pickStance(0).state, "right", gapCtx).state;
+			const legal = gap.legal.filter((a) => a.id !== "summon:0:2:attack");
+			const out = cursorReducer(picking, "enter", { view: gap.view, legal });
+			expect(out.send).toBeUndefined();
+			expect(out.state.mode.kind).toBe("browse");
+			expect(cursorStops(gap.view, legal)[out.state.pos.row]).toContain(out.state.pos.idx);
+			// A legal change while picking also closes the step.
+			const changed = cursorReducer(picking, { legalChanged: true }, gapCtx);
+			expect(changed.state).toEqual(hand0);
+		});
+
+		it("view stops skip empty slots", () => {
+			const stops = cursorStops(gap.view, []);
+			expect(stops.myField).toEqual([1]);
+			expect(stops.oppField).toEqual([0, 2]);
+			// With a legal list the empty slots are no stop either: a summon stops on the hand.
+			expect(cursorStops(gap.view, gap.legal).myField).toEqual([1]);
+			let state = cursorReducer({ pos: { row: "myField", idx: 1 }, mode: { kind: "browse" } }, "view", gapCtx).state;
+			state = cursorReducer(state, "up", gapCtx).state;
+			expect(state.pos.row).toBe("oppField");
+			state = cursorReducer({ ...state, pos: { row: "oppField", idx: 0 } }, "right", gapCtx).state;
+			expect(state.pos).toEqual({ row: "oppField", idx: 2 });
+		});
 	});
 
 	describe("view mode", () => {

@@ -49,7 +49,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | open | The 20 cards have no art |
-| `RUL-003` | open | Player cannot choose which empty field slot a summon goes to |
+| `RUL-003` | done | Player cannot choose which empty field slot a summon goes to |
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
 | `WEB-008` | done | Game log highlights card names, players and damage |
@@ -96,7 +96,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-20 by the owner; closed 2026-11-20. `CursorMode` gains `{ kind: "view"; back }`; its stops are `cursorStops(view, [])`, arrows move as in browse, `Enter` does nothing (no `send`), `Esc` or `V` return to `back` (the browse position, the menu's card, or the attacker of a target pick), and `legalChanged` keeps the mode. `toTableProps` returns `viewing`, which makes `DuelTable` show "Đang xem bài · V/Esc để quay lại" (otherwise a small "V: xem bài" reminder); the detail panel already follows the card under the cursor. A click in view mode only moves the cursor. The opponent's hand is never a stop, so nothing hidden is revealed. Stories `DuelPage/ViewModeInspectsOpponent` and `Duel/DuelTable/Viewing`.
 
 - [x] `WEB-010` **A summon now animates: the card flies from the hand to its field slot.**
+      ⚠️ Superseded in part by `RUL-003`: the field no longer compacts and the summon event carries `slot`, so `to` now comes from `entry.slot`; the view-diffing below is history.
       Raised 2026-11-20 by the owner; closed 2026-11-20. `boardEffects` turns a `summon` entry into `{ kind: "summon", owner, to, card, handIdx?, handCount? }`: `to` is the slot of the owner's new view that holds the card and held something else before (the field compacts, so never the end by assumption), else the last slot holding it; none found, no effect. `handIdx` / `handCount` (your summon only) place it in your hand before the summon. `EffectsLayer` flies your card face up from that point of the hand row, Claude's face down from its hand counter, turning face up only for the second half as it lands (the card is public once on the field), with theme keyframes `boardSummon`; the destination slot fades in under it (`boardLand`, `FieldZone` `arriving`, driven by the same `effects`). 350 ms, never locks keys; `prefers-reduced-motion` flies nothing and fades nothing. Stories `Duel/EffectsLayer` `Summon`, `OpponentSummon`, `ReducedMotionSummon`.
+
+- [x] `RUL-003` **Each field slot has a fixed id and the player picks the empty slot a summon goes to.**
+      Raised 2026-11-20 by the owner (slot position will matter for `EFX-002`); closed 2026-11-20. Spec `docs/superpowers/specs/2026-11-20-summon-slots-design.md`. Engine: a side's field is always `MaxField` slots, the index is the slot id, an empty slot is `null` in the view JSON and a destroyed unit leaves its slot empty (nothing shifts); summons are `summon:<hand>:<slot>:<stance>` (`hand_idx` + `field_idx`), listed only for empty slots, and the `summon` event carries `slot`. Agent prompt, `play` tool description, `strategy.md` and the docs name the new ids. UI ("stance, then slot"): the hand card's menu has one entry per stance (plus `discard`); with one empty slot the stance sends at once, with more the cursor enters `CursorMode` `slot` on the first empty slot, `←`/`→` walk only the empty slots (`field_idx` of that card's legal summons, never inferred), `Enter` summons there, `Esc` goes back to the stance menu; the mouse clicks a lit empty slot. Every cursor stop skips empty slots, view mode included. `boardEffects` / `replayMarks` take a summon's slot from the event (this replaces `WEB-010`'s view diffing); the log says "vào ô N" (1-based). Stories `Pages/DuelPage` `SummonPicksSlot`, `SummonSingleSlot`, `Duel/DuelTable/SlotPicking`, `Board/FieldRow/FieldWithGap`. Not yet measured with the real agent in a match (`AGT-002`-style).
 
 ## Not done
 
@@ -165,18 +169,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-006` **The 20 cards have no art.**
       Raised 2026-11-20 with the React UI (`WEB-001`). The "Ảnh tràn viền" skin and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
-
-- [ ] `RUL-003` **Summon always appends the card to the first free spot; the player cannot choose which empty field slot it goes to.**
-      Raised 2026-11-20 by the owner: slot position will matter to strategy later (adjacency/column effects, `EFX-002`).
-
-      **What is wrong.** The field is a compacted slice (`fields [2][]Unit` in `internal/engine/game.go`); `summon:<hand>:<stance>` (`mainActions` in `internal/engine/actions.go`) appends, and a destroyed unit shifts every unit after it one slot left. There is no notion of a slot index, so a choice cannot even be expressed.
-
-      ⚠️ **This is a sweep, not a step.** A positional field (fixed `MaxField` slots, empty = hole, no compaction on destroy) changes the action id format, `attack:<a>:<t>` / `stance:<i>` indices (they become slot indices), `View` JSON, the MCP tool descriptions and `claude.md.tmpl` (the agent must learn the new ids — `AGT-002`-style measurement needed), the UI cursor model (empty slots become summon targets: hand card → Enter → pick slot) and every engine/fixture test that assumes compaction. Do not quote it as a UI-only change.
-
-      **Owner decision (2026-11-20).** Every field slot has its own fixed id; a summon names its target slot, and a destroyed unit leaves its slot empty — nothing shifts.
-
-      Unmeasured: no design or prototype yet.
-      → `internal/engine/{game,actions,battle,view}.go`, `internal/agent/claude.md.tmpl`, `ui/src/utils/cursor.ts`.
 
 - [ ] `AGT-008` **There is no banter channel: the agent and the player cannot chat (compliments on a good move, trash talk, taunts, "this is going badly").**
       Raised 2026-11-20 by the owner. Wanted: a separate chat box where both sides can write freely — flavour that shows each side's mood, **with no effect on the agent's strategy or moves**.

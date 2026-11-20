@@ -114,10 +114,10 @@ describe("boardEffects", () => {
 	});
 
 	it("your summon flies from its hand position", () => {
-		const before = view({ hand: [card("archer"), card("knight"), card("wolf_pup")], field: [unit("shield_bearer")] }, {});
+		const before = view({ hand: [card("archer"), card("knight"), card("wolf_pup")], field: [unit("shield_bearer"), null, null] }, {});
 		const step: Step = {
-			entries: [ev(1, { type: "summon", card: card("knight"), detail: "attack" })],
-			view: view({ hand: [card("archer"), card("wolf_pup")], field: [unit("shield_bearer"), unit("knight")] }, {}),
+			entries: [ev(1, { type: "summon", card: card("knight"), detail: "attack", slot: 1 })],
+			view: view({ hand: [card("archer"), card("wolf_pup")], field: [unit("shield_bearer"), unit("knight"), null] }, {}),
 			legal: [],
 			before,
 		};
@@ -127,48 +127,64 @@ describe("boardEffects", () => {
 	});
 
 	it("claude summon starts face down from its hand", () => {
-		const before = view({}, { hand_count: 4 });
+		const before = view({}, { hand_count: 4, field: [null, null, null] });
 		const step: Step = {
-			entries: [ev(1, { type: "summon", player: 1, card: card("archer"), detail: "defense" })],
-			view: view({}, { hand_count: 3, field: [unit("archer")] }),
+			entries: [ev(1, { type: "summon", player: 1, card: card("archer"), detail: "defense", slot: 0 })],
+			view: view({}, { hand_count: 3, field: [unit("archer"), null, null] }),
 			legal: [],
 			before,
 		};
 		expect(boardEffects(step, 0)).toEqual([{ kind: "summon", owner: "opponent", to: { row: "oppField", idx: 0 }, card: card("archer") }]);
 	});
 
-	it("summon lands in the slot that changed", () => {
-		// A compacted field: the new unit fills the first free spot, not the end.
-		const before = view({}, { field: [unit("wolf_pup"), unit("knight")] });
+	it("summon lands in the event slot", () => {
+		// The event names the slot; the views are never diffed for it. Here the after view does not
+		// even hold the card (a later state), and an empty slot left of it is skipped.
+		const before = view({}, { field: [null, unit("wolf_pup"), null] });
 		const step: Step = {
-			entries: [ev(1, { type: "summon", player: 1, card: card("archer") })],
-			view: view({}, { field: [unit("wolf_pup"), unit("archer"), unit("knight")] }),
+			entries: [ev(1, { type: "summon", player: 1, card: card("wolf_pup"), slot: 2 })],
+			view: before,
 			legal: [],
 			before,
 		};
-		expect(boardEffects(step, 0)).toEqual([expect.objectContaining({ kind: "summon", to: { row: "oppField", idx: 1 } })]);
+		expect(boardEffects(step, 0)).toEqual([{ kind: "summon", owner: "opponent", to: { row: "oppField", idx: 2 }, card: card("wolf_pup") }]);
 	});
 
-	it("duplicate ids land in the new slot", () => {
-		const before = view({ hand: [card("wolf_pup")], field: [unit("wolf_pup")] }, {});
+	it("duplicate ids keep their hand position", () => {
+		const before = view({ hand: [card("wolf_pup")], field: [unit("wolf_pup"), null, null] }, {});
 		const step: Step = {
-			entries: [ev(1, { type: "summon", card: card("wolf_pup") })],
-			view: view({ hand: [], field: [unit("wolf_pup"), unit("wolf_pup")] }, {}),
+			entries: [ev(1, { type: "summon", card: card("wolf_pup"), slot: 2 })],
+			view: view({ hand: [], field: [unit("wolf_pup"), null, unit("wolf_pup")] }, {}),
 			legal: [],
 			before,
 		};
-		expect(boardEffects(step, 0)).toEqual([expect.objectContaining({ kind: "summon", to: { row: "myField", idx: 1 }, handIdx: 0, handCount: 1 })]);
+		expect(boardEffects(step, 0)).toEqual([expect.objectContaining({ kind: "summon", to: { row: "myField", idx: 2 }, handIdx: 0, handCount: 1 })]);
 	});
 
 	it("a summon without `before` animates nothing", () => {
-		const step: Step = { entries: [ev(1, { type: "summon", card: card("knight") })], view: view({ field: [unit("knight")] }, {}), legal: [] };
+		const step: Step = { entries: [ev(1, { type: "summon", card: card("knight"), slot: 0 })], view: view({ field: [unit("knight")] }, {}), legal: [] };
 		expect(boardEffects(step, 0)).toEqual([]);
 	});
 
-	it("a summoned card missing from the new view flies nowhere", () => {
+	it("a summon without a slot flies nowhere", () => {
 		const before = view({ hand: [card("knight")] }, {});
-		const step: Step = { entries: [ev(1, { type: "summon", card: card("knight") })], view: before, legal: [], before };
+		const step: Step = { entries: [ev(1, { type: "summon", card: card("knight") })], view: view({ field: [unit("knight")] }, {}), legal: [], before };
 		expect(boardEffects(step, 0)).toEqual([]);
+	});
+
+	it("attack and destroy find units across empty slots", () => {
+		const before = view({ field: [null, unit("knight"), null] }, { field: [null, null, unit("archer")] });
+		const step: Step = {
+			entries: [ev(1, { card: card("knight"), target: card("archer") }), ev(2, { type: "destroy", player: 1, card: card("archer") })],
+			view: view({ field: [null, unit("knight"), null] }, { field: [null, null, null], discard: [card("archer")] }),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "arrow", from: { row: "myField", idx: 1 }, to: { row: "oppField", idx: 2 } },
+			{ kind: "hit", at: { row: "oppField", idx: 2 }, amount: 0 },
+			{ kind: "destroy", from: { row: "oppField", idx: 2 }, owner: "opponent", card: card("archer") },
+		]);
 	});
 
 	it("a card missing from the previous view draws no arrow, hit or flight", () => {

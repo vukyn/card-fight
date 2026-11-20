@@ -29,7 +29,8 @@ export interface SideView {
   hp: number;
   deck_count: number;
   hand_count: number;
-  field: Unit[];
+  /** Fixed slots (engine `Ruleset.MaxField` long); the index is the slot id, `null` an empty slot. */
+  field: (Unit | null)[];
   discard: Card[];
   /** Only present on the viewer's own side. */
   hand?: Card[];
@@ -77,6 +78,8 @@ export interface GameEvent {
   target?: Card;
   amount?: number;
   detail?: string;
+  /** Field slot a summon went into (0-based slot id). */
+  slot?: number;
   reason?: string;
 }
 

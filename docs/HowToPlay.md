@@ -25,13 +25,13 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 | **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối thủ |
 
 Giới hạn (tính chung Main 1 + Main 2):
-- **Summon**: tối đa 1 lần/lượt, field tối đa **3** lá, chọn stance Attack hoặc Defense.
+- **Summon**: tối đa 1 lần/lượt, chọn stance Attack hoặc Defense và một **ô trống** trên field. Field có **3** ô cố định (giao diện đánh số 1–3); hết ô trống thì không summon được.
 - **Đổi stance**: mỗi lá 1 lần/lượt. Lá **vừa summon**, lá **đã đổi stance** và lá **đã tấn công** trong lượt thì không đổi được. Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 
 Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.
 - Lá **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
-- Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field trống thì đánh thẳng, trừ HP bằng ATK.
+- Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field không còn lá nào thì đánh thẳng, trừ HP bằng ATK.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle
@@ -46,7 +46,7 @@ Battle:
 | `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
 | `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
-Bài bị phá vào mộ của chủ. Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
+Bài bị phá vào mộ của chủ; ô của nó thành trống, các lá khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Chơi trong giao diện
 
