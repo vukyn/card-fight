@@ -42,6 +42,17 @@ type AgentLauncher interface {
 	Busy(m *match.Match) bool
 }
 
+// ChatService is the banter chat (internal/chat.Service). It is separate from the
+// AgentLauncher on purpose: chat never reaches the playing agent.
+type ChatService interface {
+	// Attach starts chat for a new match; Detach stops it.
+	Attach(m *match.Match)
+	Detach(m *match.Match)
+	// Say records a player line and starts a reply, or refuses it (off, busy, capped,
+	// empty or too long) without recording anything.
+	Say(m *match.Match, text string) (match.ChatLine, error)
+}
+
 type Config struct {
 	RunsDir string
 	// ImagesDir holds card art, served by /cards/img/{file}; empty disables the route's files.
@@ -54,6 +65,8 @@ type Config struct {
 	Seed func() int64
 	// Ruleset is used for new matches; the zero value means engine.DefaultRuleset().
 	Ruleset engine.Ruleset
+	// Chat is the banter chat; nil switches chat off for every match.
+	Chat ChatService
 }
 
 type Server struct {
@@ -198,6 +211,9 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "stop agent: " + err.Error()})
 				return
 			}
+			if s.cfg.Chat != nil {
+				s.cfg.Chat.Detach(old)
+			}
 			old.Close()
 			s.current = nil
 		}
@@ -222,6 +238,11 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "start agent: " + err.Error()})
 		return
 	}
+	if s.cfg.Chat != nil {
+		s.cfg.Chat.Attach(m)
+	} else {
+		m.SetChatEnabled(false)
+	}
 	s.matches[id] = m
 	s.current = m
 	writeJSON(w, http.StatusOK, map[string]string{"id": id})
@@ -229,11 +250,14 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 
 var errNoMatch = errors.New("no such match")
 
-// Close closes every match's log file.
+// Close stops chat and closes every match's log files.
 func (s *Server) Close() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, m := range s.matches {
+		if s.cfg.Chat != nil {
+			s.cfg.Chat.Detach(m)
+		}
 		m.Close()
 	}
 }

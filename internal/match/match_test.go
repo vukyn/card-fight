@@ -333,3 +333,100 @@ func TestPlayReasonOnlyOnActionEntry(t *testing.T) {
 		t.Fatalf("log.jsonl has %d reason fields, want 1:\n%s", n, raw)
 	}
 }
+
+func TestChatLogFilePerms(t *testing.T) {
+	m := newTestMatch(t, true)
+	line, err := m.AddChat("me", "gg nhé")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if line.From != "me" || line.Text != "gg nhé" || line.Seq != 1 || line.Turn != m.Turn() {
+		t.Fatalf("line = %+v", line)
+	}
+	if _, err := m.AddChat("claude", "còn lâu"); err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(m.RunDir, "chat.jsonl")
+	info, err := os.Stat(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := info.Mode().Perm(); perm != 0o600 {
+		t.Fatalf("chat.jsonl perm = %o, want 600", perm)
+	}
+	b, _ := os.ReadFile(p)
+	lines := strings.Split(strings.TrimSpace(string(b)), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("chat.jsonl lines = %d: %s", len(lines), b)
+	}
+	var got ChatLine
+	if err := json.Unmarshal([]byte(lines[1]), &got); err != nil || got.From != "claude" || got.Seq != 2 {
+		t.Fatalf("second line = %+v (%v)", got, err)
+	}
+	if hist := m.Chat(); len(hist) != 2 || hist[0].Text != "gg nhé" {
+		t.Fatalf("Chat() = %+v", hist)
+	}
+	// Chat stays out of the game log and the per-seat history.
+	logBytes, _ := os.ReadFile(filepath.Join(m.RunDir, "log.jsonl"))
+	if strings.Contains(string(logBytes), "gg nhé") {
+		t.Fatal("chat text leaked into log.jsonl")
+	}
+	for _, p := range []engine.PlayerID{m.Human, m.Agent} {
+		b, _ := json.Marshal(m.History(p, 0))
+		if strings.Contains(string(b), "gg nhé") {
+			t.Fatalf("chat text in History(%d)", p)
+		}
+	}
+}
+
+func TestChatUpdatesBroadcast(t *testing.T) {
+	m := newTestMatch(t, true)
+	ch, cancel, _ := m.Subscribe()
+	defer cancel()
+	if !m.ChatEnabled() {
+		t.Fatal("chat should be enabled by default")
+	}
+	m.AddChat("me", "hi")
+	m.SetChatEnabled(false)
+	u := <-ch
+	if u.Kind != "chat" || u.Chat == nil || u.Chat.Text != "hi" {
+		t.Fatalf("update = %+v", u)
+	}
+	u = <-ch
+	if u.Kind != "chat_status" || u.Status == nil || u.Status.On {
+		t.Fatalf("update = %+v", u)
+	}
+	if m.ChatEnabled() {
+		t.Fatal("chat still enabled")
+	}
+	m.SetChatActivity(true, 2)
+	m.SetChatActivity(true, 2) // unchanged: no broadcast
+	m.SetChatActivity(false, 2)
+	u = <-ch
+	if u.Status == nil || *u.Status != (ChatStatus{On: false, Busy: true, Left: 2}) {
+		t.Fatalf("update = %+v", u.Status)
+	}
+	u = <-ch
+	if u.Status == nil || *u.Status != (ChatStatus{Busy: false, Left: 2}) {
+		t.Fatalf("update = %+v", u.Status)
+	}
+	select {
+	case u := <-ch:
+		t.Fatalf("extra update %+v", u)
+	default:
+	}
+}
+
+func TestOnEntriesFiresAfterPlay(t *testing.T) {
+	m := newTestMatch(t, true)
+	var got []Entry
+	m.OnEntries(func(es []Entry) { got = append(got, es...) })
+	mustPlay(t, m, m.Human, "end_turn")
+	found := false
+	for _, e := range got {
+		found = found || e.Type == engine.EvEndTurn
+	}
+	if !found {
+		t.Fatalf("got = %+v", got)
+	}
+}

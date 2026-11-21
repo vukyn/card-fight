@@ -15,6 +15,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/agent"
 	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/chat"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
 	"github.com/vukyn/card-fight/internal/web"
@@ -46,6 +47,8 @@ func main() {
 	claudeBin := flag.String("claude", "claude", "claude CLI binary")
 	model := flag.String("model", "sonnet", "agent model")
 	effort := flag.String("effort", "high", "agent effort")
+	chatOn := flag.Bool("chat", true, "banter chat with a separate, sandboxed chat Claude (one haiku call per reply)")
+	chatModel := flag.String("chat-model", "haiku", "chat Claude model")
 	flag.Parse()
 
 	url, err := loopbackURL(*addr)
@@ -70,12 +73,18 @@ func main() {
 		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
 		AgentDir: *agentDir, ServerURL: url,
 	})
-	srv := server.New(server.Config{
+	cfg := server.Config{
 		RunsDir:   *runs,
 		ImagesDir: filepath.Join(*data, "cards", "images"),
 		Images:    images,
 		UI:        web.FS(),
-	}, pool, decks, launcher)
+	}
+	var chatService *chat.Service
+	if *chatOn {
+		chatService = chat.NewService(chat.Options{Runner: chat.CLIRunner{Bin: *claudeBin, Model: *chatModel}})
+		cfg.Chat = chatService
+	}
+	srv := server.New(cfg, pool, decks, launcher)
 	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
 	hs := &http.Server{Addr: *addr, Handler: srv.Handler()}
 
@@ -90,6 +99,9 @@ func main() {
 	log.Printf("listening on http://%s", *addr)
 	err = hs.ListenAndServe()
 	launcher.Close() // kill agent processes before closing match logs
+	if chatService != nil {
+		chatService.Close() // cancel chat calls before closing chat logs
+	}
 	srv.Close()
 	if err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
