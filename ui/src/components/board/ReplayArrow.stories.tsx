@@ -1,21 +1,17 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Flex, Stack } from "@chakra-ui/react";
 import { expect, waitFor } from "storybook/test";
-import type { Skin, Stance, Unit } from "@/types";
+import type { Stance, Unit } from "@/types";
 import { card, CATALOG } from "@/fixtures";
 import { FieldRow, ReplayArrow } from "@/components/board";
-
-function skinOf(context: Pick<StoryContext, "globals">): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
 
 function unit(id: string, stance: Stance): Unit {
 	return { card: card(id), stance, summoned_turn: 1, attacked: false, stance_changed: false };
 }
 
 /** Claude's Archer (top row, slot 2) attacks your Wolf Pup (bottom row, slot 1). */
-function Demo({ skin }: { skin: Skin }) {
+function Demo() {
 	const root = useRef<HTMLDivElement>(null);
 	const [rects, setRects] = useState<{ from: DOMRect; to: DOMRect }>();
 
@@ -27,8 +23,8 @@ function Demo({ skin }: { skin: Skin }) {
 
 	return (
 		<Stack ref={root} p="8" gap="16" align="center">
-			<FieldRow owner="opponent" slots={3} skin={skin} catalog={CATALOG} units={[unit("shield_bearer", "defense"), unit("archer", "attack")]} usedIdxs={[1]} />
-			<FieldRow owner="me" slots={3} skin={skin} catalog={CATALOG} units={[unit("wolf_pup", "attack"), unit("stone_golem", "defense")]} />
+			<FieldRow owner="opponent" slots={3} catalog={CATALOG} units={[unit("shield_bearer", "defense"), unit("archer", "attack")]} usedIdxs={[1]} />
+			<FieldRow owner="me" slots={3} catalog={CATALOG} units={[unit("wolf_pup", "attack"), unit("stone_golem", "defense")]} />
 			{rects && <ReplayArrow from={rects.from} to={rects.to} />}
 		</Stack>
 	);
@@ -46,7 +42,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const OnTable: Story = {
-	render: (_args, context) => <Demo skin={skinOf(context)} />,
+	render: () => <Demo />,
 	play: async ({ canvasElement }) => {
 		await waitFor(() => expect(canvasElement.querySelector('[data-testid="replay-arrow"] path[d^="M"]')).not.toBeNull());
 	},

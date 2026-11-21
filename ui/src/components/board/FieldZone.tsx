@@ -1,16 +1,16 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
-import type { Skin, Unit } from "@/types";
+import type { Unit } from "@/types";
 import { CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
-import { cardLabel } from "@/utils";
+import { cardLabel, type CardArtResult } from "@/utils";
 import { ZONE_SIZE } from "./zone";
 
 export interface FieldZoneProps {
 	/** 0-based slot index; shown 1-based in the accessible name. */
 	index: number;
 	unit?: Unit;
-	skin: Skin;
-	image?: string;
+	/** Printing, art and rarity of the unit's card, from `cardArt`. */
+	art?: CardArtResult;
 	cursor?: boolean;
 	target?: boolean;
 	used?: boolean;
@@ -26,7 +26,7 @@ export interface FieldZoneProps {
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, skin, image, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false }: FieldZoneProps) {
+export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance) : "trống"];
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
@@ -67,8 +67,9 @@ export function FieldZone({ index, unit, skin, image, cursor = false, target = f
 				>
 					<CardFace
 						card={unit.card}
-						image={image}
-						skin={skin}
+						image={art?.image}
+						style={art?.style ?? "normal"}
+						rarity={art?.info?.rarity}
 						size="board"
 						stance={unit.stance}
 						state={cursor ? "cursor" : used ? "used" : inactive ? "dimmed" : "idle"}

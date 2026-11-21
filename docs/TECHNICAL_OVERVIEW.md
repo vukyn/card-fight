@@ -8,7 +8,7 @@ Browser card game: a human plays a Claude CLI agent. The agent is a `claude -p` 
 |---|---|
 | `cmd/arena` | wires everything, flags, HTTP server, graceful shutdown |
 | `internal/engine` | pure rules: `New`, `LegalActions`, `Apply`, `View(player)`, `Log`; no I/O; all constants in `Ruleset` |
-| `internal/cards` | loads and validates YAML cards and decks |
+| `internal/cards` | loads and validates YAML cards (series, rarity, printings) and decks |
 | `internal/match` | one live match: engine + two seats (human 0, agent 1), event/reason log (`log.jsonl`), update fan-out, wake-ups for the waiting agent |
 | `internal/server` | HTTP + WebSocket for the UI, card list + images, SPA fallback, loopback Host/Origin checks |
 | `internal/mcpserver` | MCP (HTTP, `/mcp/{id}`) adapter for the agent seat |
@@ -24,7 +24,8 @@ browser --WS--> server --Apply(seat 0)--> match(engine) <--Apply(seat 1)-- mcpse
 browser <--WS-- server <--updates (entries/state/agent/agent_status)-- match <-- agent launcher <-- claude stdout (stream-json)
 ```
 
-- UI: the React app is served from the embedded FS; any path that is not a file and not under `/api/`, `/ws/`, `/mcp/`, `/cards/` returns `index.html`. `GET /api/cards` lists the card pool (`id`, `name`, `atk`, `def`, optional `image` URL); `GET /cards/img/{file}` serves `data/cards/images/<file>` (bare file name, `.png/.jpg/.jpeg/.webp`).
+- UI: the React app is served from the embedded FS; any path that is not a file and not under `/api/`, `/ws/`, `/mcp/`, `/cards/` returns `index.html`. `GET /api/cards` lists the card pool (`id`, `name`, `atk`, `def`, `series {code,name}`, `no`, `rarity`, `printings [{style, image?}]` where `image` is a ready URL); `GET /cards/img/{file}` serves `data/cards/images/<file>` (bare file name, `.png/.jpg/.jpeg/.webp`).
+- Card data: `data/cards/*.yaml` is one series per file (`series: {code, name}` + `cards:`); each card has `id`, `no` (unique within the series), `name`, `atk`, `def`, `rarity` (`common|rare|epic|legendary`) and `printings` (non-empty, each `style` from `normal|fullart|foil|colorless|manga` at most once, optional `image`; the first is the default). The old list format fails to load. A deck line is `{id, count, printing?}`; lines expand in order and the 30-card count sums them. `engine.Card.Printing` is display-only: no rule reads it, the human seat sees it, and every view, event and history that reaches the agent goes through `engine.StripPrinting`/`StripPrintingEvents`.
 - HTTP: `POST /api/matches` `{human_deck, agent_deck}` returns `{id}`; `GET /ws/matches/{id}` is the WebSocket.
 - WS server to client: `snapshot` (on connect: state, entries, agent stream, status, `chat` lines, `chat_status` object), `entries`, `state`, `agent`, `agent_status`, `chat` (`{"type":"chat","line":{"from":"me"|"claude","text","turn","seq"}}`), `chat_status` (`{"type":"chat_status","on","busy","left"}`), `error`. Client to server: `{"type":"play","action_id"}`, `{"type":"restart_agent"}`, `{"type":"chat","text"}`, `{"type":"chat_enabled","on"}`.
 - Every action goes through `engine.Apply`, which rejects anything not in `LegalActions`; UI and MCP never evaluate rules.

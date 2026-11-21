@@ -57,8 +57,8 @@ type Config struct {
 	RunsDir string
 	// ImagesDir holds card art, served by /cards/img/{file}; empty disables the route's files.
 	ImagesDir string
-	// Images maps card id -> image file name inside ImagesDir.
-	Images map[string]string
+	// Meta is the series, rarity and printings of each card id; /api/cards lists it.
+	Meta map[string]cards.CardMeta
 	// UI is the built React app (internal/web.FS() in production); nil serves no UI.
 	UI fs.FS
 	// Seed returns the shuffle seed for a new match; nil means time.Now().UnixNano().

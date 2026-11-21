@@ -66,12 +66,9 @@ Bài bị phá vào mộ của chủ; ô của nó thành trống, các lá khá
 | `B` | vào battle |
 | `E` | kết thúc battle |
 | `T` | kết thúc lượt |
-| `K` | đổi skin |
 | `L` | mở / đóng log |
 | `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng |
 | `Space` | bỏ qua phát lại nước đi của Claude |
-
-**Skin**: "Giấy cổ" (mặc định) và "Ảnh tràn viền"; bấm `K` hoặc nút trên thanh công cụ để đổi.
 
 **Chat**: khung chat ở panel phải để tán gẫu với một Claude riêng (không phải Claude đánh bài, nó không đọc chat). Tin tối đa 200 ký tự; Claude trả lời tối đa 3 câu mỗi lượt. Ô chat bị khoá khi Claude đang gõ, khi hết câu của lượt, hoặc khi chat tắt (công tắc Bật/Tắt).
 

@@ -1,13 +1,10 @@
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex, Stack, Text } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import type { Skin, Stance, Unit } from "@/types";
+import type { Stance, Unit } from "@/types";
 import { card, CATALOG } from "@/fixtures";
 import { FieldRow, PileZone } from "@/components/board";
-
-function skinOf(context: Pick<StoryContext, "globals">): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
+import { cardArt } from "@/utils";
 
 function unit(id: string, stance: Stance): Unit {
 	return { card: card(id), stance, summoned_turn: 1, attacked: false, stance_changed: false };
@@ -38,10 +35,10 @@ async function expectNoOverlap(root: HTMLElement) {
 const meta = {
 	title: "Board/FieldRow",
 	component: FieldRow,
-	args: { units: [], slots: 3, owner: "me", skin: "parchment", catalog: CATALOG },
-	render: (args, context) => (
+	args: { units: [], slots: 3, owner: "me", catalog: CATALOG },
+	render: (args) => (
 		<Flex p="8" justify="center">
-			<FieldRow {...args} skin={skinOf(context)} />
+			<FieldRow {...args} />
 		</Flex>
 	),
 } satisfies Meta<typeof FieldRow>;
@@ -122,7 +119,7 @@ const defenders = ["shield_bearer", "stone_golem", "knight", "dragon_whelp", "sl
 
 /** Review focus: a row full of sideways defense cards, at 1, 3 and 5 slots, must never overlap. */
 export const FieldSlots: Story = {
-	render: (args, context) => (
+	render: (args) => (
 		<Stack p="8" gap="8" align="center">
 			{[1, 3, 5].map((slots) => (
 				<Stack key={slots} gap="2" align="center">
@@ -134,7 +131,6 @@ export const FieldSlots: Story = {
 						slots={slots}
 						units={defenders.slice(0, slots).map((id) => unit(id, "defense"))}
 						cursorIdx={slots - 1}
-						skin={skinOf(context)}
 					/>
 				</Stack>
 			))}
@@ -165,10 +161,10 @@ export const Targeting: Story = {
 /** Opponent row as the table lays it out: Mộ · slots · Deck. */
 export const WithPiles: Story = {
 	args: { owner: "opponent", units: [unit("slime", "attack"), unit("stone_golem", "defense")] },
-	render: (args, context) => (
+	render: (args) => (
 		<Flex p="8" gap="5" justify="center" align="center">
-			<PileZone kind="discard" count={3} top={card("goblin_scout")} image={CATALOG.goblin_scout.image} skin={skinOf(context)} />
-			<FieldRow {...args} skin={skinOf(context)} />
+			<PileZone kind="discard" count={3} top={card("goblin_scout")} art={cardArt(CATALOG, card("goblin_scout"))} />
+			<FieldRow {...args} />
 			<PileZone kind="deck" count={22} />
 		</Flex>
 	),

@@ -1,21 +1,16 @@
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
-import type { Action, GameEvent, Scenario, Skin, Stance, Unit } from "@/types";
-import { card, SCENARIOS } from "@/fixtures";
+import type { Action, GameEvent, Scenario, Stance, Unit } from "@/types";
+import { card, restyleView, SCENARIOS } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 import { actionsAt } from "@/utils";
 
-function skinOf(context: Pick<StoryContext, "globals">): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
-
-/** A scenario's data as DuelTable props; the skin comes from the toolbar at render time. */
+/** A scenario's data as DuelTable props. */
 function fromScenario(scenario: Scenario): DuelTableProps {
 	return {
 		view: scenario.view,
 		legal: scenario.legal,
 		catalog: scenario.catalog,
-		skin: "parchment",
 		fieldSlots: 3,
 		log: scenario.log,
 		agent: scenario.agent,
@@ -38,7 +33,6 @@ function firstOf(scenario: Scenario, type: string): GameEvent {
 }
 
 const DESKTOP = { viewport: { value: "desktop", isRotated: false } };
-const FULLART = { skin: "fullart" };
 const LAPTOP = { viewport: { value: "laptop", isRotated: false } };
 const TABLET = { viewport: { value: "tablet_landscape", isRotated: false } };
 
@@ -92,7 +86,6 @@ const meta = {
 	title: "Duel/DuelTable",
 	component: DuelTable,
 	args: fromScenario(SCENARIOS.myMain1),
-	render: (args, context) => <DuelTable {...args} skin={skinOf(context)} />,
 	play: async () => {
 		await expectNoPageScroll();
 	},
@@ -201,8 +194,11 @@ export const MyBattleTargeting: Story = {
 	},
 };
 
-/** MyBattleTargeting in the fullart skin. */
-export const MyBattleTargetingFullArt: Story = { ...MyBattleTargeting, globals: FULLART };
+/** MyBattleTargeting with every card printed full-art. */
+export const MyBattleTargetingFullArt: Story = {
+	...MyBattleTargeting,
+	args: { ...MyBattleTargeting.args, view: restyleView(MyBattleTargeting.args!.view!, "fullart") },
+};
 
 const direct = SCENARIOS.myBattleDirect;
 
@@ -276,8 +272,11 @@ export const ClaudeTurnReplayDirect: Story = {
 	},
 };
 
-/** ClaudeTurnReplayDirect in the fullart skin. */
-export const ClaudeTurnReplayDirectFullArt: Story = { ...ClaudeTurnReplayDirect, globals: FULLART };
+/** ClaudeTurnReplayDirect with every card printed full-art. */
+export const ClaudeTurnReplayDirectFullArt: Story = {
+	...ClaudeTurnReplayDirect,
+	args: { ...ClaudeTurnReplayDirect.args, view: restyleView(ClaudeTurnReplayDirect.args!.view!, "fullart") },
+};
 
 export const GameOverWin: Story = {
 	args: fromScenario(SCENARIOS.gameOverWin),
@@ -336,8 +335,11 @@ export const FieldFull: Story = {
 	},
 };
 
-/** FieldFull in the fullart skin. */
-export const FieldFullFullArt: Story = { ...FieldFull, globals: { ...DESKTOP, ...FULLART } };
+/** FieldFull with every card printed full-art. */
+export const FieldFullFullArt: Story = {
+	...FieldFull,
+	args: { ...FieldFull.args, view: restyleView(FieldFull.args!.view!, "fullart") },
+};
 
 /** FieldFull at 1280×720. */
 export const FieldFullLaptop: Story = {

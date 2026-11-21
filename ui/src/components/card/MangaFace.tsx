@@ -1,0 +1,77 @@
+import { Box, Flex, Text } from "@chakra-ui/react";
+import { CardArt } from "./CardArt";
+import { RarityMark } from "./RarityMark";
+import { StatValue } from "./StatValue";
+import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
+
+const SPEC: Record<CardSize, {
+	border: string;
+	pad: string;
+	gap: string;
+	name: string;
+	stat: string;
+	statX: string;
+	artBorder: string;
+	effect?: string;
+}> = {
+	board: { border: "3px", pad: "3px", gap: "3px", name: "10px", stat: "11px", statX: "5px", artBorder: "2px" },
+	hand: { border: "3px", pad: "4px", gap: "4px", name: "11px", stat: "12px", statX: "6px", artBorder: "2px" },
+	detail: {
+		border: "clamp(3px, 3cqw, 6px)",
+		pad: "4cqw",
+		gap: "4cqw",
+		name: "clamp(12px, 8cqw, 22px)",
+		stat: "clamp(11px, 7cqw, 19px)",
+		statX: "5cqw",
+		artBorder: "clamp(2px, 2cqw, 4px)",
+		effect: "clamp(10px, 6cqw, 16px)",
+	},
+};
+
+/** "Manga": white paper, a thick ink border, screentone dots behind the art, heavy type. */
+export function MangaFace({ card, image, rarity, size, effectText }: FaceProps) {
+	const spec = SPEC[size];
+	const effect = visibleEffect(size, effectText);
+
+	return (
+		<Flex
+			direction="column"
+			gap={spec.gap}
+			w="100%"
+			h="100%"
+			p={spec.pad}
+			overflow="hidden"
+			rounded={CARD_RADIUS[size]}
+			bg="manga.paper"
+			color="manga.ink"
+			borderWidth={spec.border}
+			borderStyle="solid"
+			borderColor="manga.ink"
+			fontFamily="body"
+			lineHeight="1.25"
+		>
+			<Flex flexShrink={0} align="center" gap="1" borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={spec.name} fontWeight="900" textTransform="uppercase">
+					{card.name}
+				</Text>
+				{rarity && <RarityMark rarity={rarity} size={size} />}
+			</Flex>
+			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="manga.ink" overflow="hidden">
+				<CardArt src={image} alt="" fit="tone" />
+			</Box>
+			{effect && (
+				<Text flexShrink={0} lineClamp={4} fontSize={spec.effect} fontWeight="700">
+					{effect}
+				</Text>
+			)}
+			<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">
+				<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
+					<StatValue label="ATK" value={card.atk} size={size} />
+				</Box>
+				<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
+					<StatValue label="DEF" value={card.def} size={size} />
+				</Box>
+			</Flex>
+		</Flex>
+	);
+}

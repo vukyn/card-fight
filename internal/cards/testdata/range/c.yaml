@@ -1,1 +1,3 @@
-- {id: big, name: Big, atk: 100, def: 1}
+series: { code: TST, name: Test }
+cards:
+  - { id: big, no: 1, name: Big, atk: 100, def: 1, rarity: common, printings: [{ style: normal }] }

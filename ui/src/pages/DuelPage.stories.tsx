@@ -76,7 +76,6 @@ const claudeAttacked: PlayerView = {
 };
 
 const table = () => document.querySelector<HTMLElement>('main[aria-label="Bàn đấu"]');
-const skinNow = () => document.querySelector("[data-skin]")?.getAttribute("data-skin");
 
 const meta = {
 	title: "Pages/DuelPage",
@@ -102,7 +101,7 @@ async function connect(message: ServerMsg) {
 /**
  * A whole exchange driven by the keyboard against a fake server: summon (menu, then confirm),
  * a held Enter, `T` only while `end_turn` is legal, Claude's replayed turn with `Space`, the
- * skin key, the log, a click, and an end-phase discard.
+ * the log, a click, and an end-phase discard.
  */
 export const Interactive: Story = {
 	play: async ({ canvasElement }) => {
@@ -194,13 +193,6 @@ export const Interactive: Story = {
 		await expect(canvasElement.querySelector('[data-owner="me"]')).not.toHaveTextContent("Wolf Pup");
 		await expect(canvasElement).not.toHaveTextContent("Đang phát lại nước của Claude");
 		await waitFor(() => expect(document.querySelector('[data-testid="replay-arrow"]')).not.toBeNull());
-
-		// K changes the skin of every card; K again puts it back.
-		const before = skinNow();
-		await userEvent.keyboard("k");
-		await waitFor(() => expect(skinNow()).not.toBe(before));
-		await userEvent.keyboard("k");
-		await waitFor(() => expect(skinNow()).toBe(before));
 
 		// L puts the keyboard in the log; Esc gives it back to the table.
 		await userEvent.keyboard("l");
@@ -331,6 +323,32 @@ export const AgentSwitchClickKeepsTableKeys: Story = {
 	},
 };
 
+/**
+ * A card's face follows its own printing; nothing on the page picks a skin any more. No button
+ * is named after one, and `K` (the old toggle) leaves the whole table exactly as it was.
+ */
+export const NoSkinToggle: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const named = /skin|Giấy cổ|Ảnh tràn viền/i;
+		await expect(within(document.body).queryAllByRole("button", { name: named })).toHaveLength(0);
+		const before = table()!.innerHTML;
+		const printings = () => [...canvasElement.querySelectorAll("[data-printing]")].map((face) => face.getAttribute("data-printing"));
+		const faces = printings();
+		await expect(faces.length).toBeGreaterThan(0);
+		await userEvent.keyboard("k");
+		await userEvent.keyboard("K");
+		// Give a (wrongly) wired handler a moment to re-render before comparing.
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		await expect(table()!.innerHTML).toBe(before);
+		await expect(printings()).toEqual(faces);
+		// Positive control: the table does receive keys here, so the check above is not vacuous.
+		await userEvent.keyboard("v");
+		await waitFor(() => expect(table()!.innerHTML).not.toBe(before));
+		await userEvent.keyboard("{Escape}");
+	},
+};
+
 const chatInput = () => within(document.body).getByRole("textbox", { name: "Tin nhắn chat" });
 
 /**
@@ -342,7 +360,6 @@ export const ChatTypingKeepsTableKeysOff: Story = {
 	play: async ({ canvasElement }) => {
 		await connect(snapshot(main1.view));
 		const canvas = within(canvasElement);
-		const skin = skinNow();
 		// Typing is not a table key, so it never takes the detail panel off the hovered card.
 		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
 		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
@@ -357,7 +374,6 @@ export const ChatTypingKeepsTableKeysOff: Story = {
 		await expect(chatInput()).toHaveValue("b e t v k l");
 		await expect(plays()).toEqual([]);
 		await expect(transport.sent).toEqual([]);
-		await expect(skinNow()).toBe(skin);
 		await expect(canvas.queryByRole("listbox")).toBeNull();
 		await expect(canvas.getByRole("log", { name: "Log ván" })).not.toHaveFocus();
 		await expect(canvasElement).not.toHaveTextContent("Đang xem bài");

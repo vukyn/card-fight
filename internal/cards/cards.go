@@ -2,7 +2,10 @@
 package cards
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -22,20 +25,61 @@ type Deck struct {
 	Cards []engine.Card
 }
 
-type cardYAML struct {
-	ID   string `yaml:"id"`
-	Name string `yaml:"name"`
-	ATK  int    `yaml:"atk"`
-	DEF  int    `yaml:"def"`
-	// Image is a bare file name inside <dir>/images; optional.
+// Series is the set a card belongs to; Code is unique across the pool.
+type Series struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+// Printing is one look of a card. Image is a bare file name inside <dir>/images
+// and may be empty.
+type Printing struct {
+	Style string `json:"style"`
+	Image string `json:"image,omitempty"`
+}
+
+// CardMeta is what the collection needs to know about a card; the rules never
+// read it. Printings[0] is the card's default printing.
+type CardMeta struct {
+	Series    Series
+	No        int
+	Rarity    string
+	Printings []Printing
+}
+
+var (
+	rarities = map[string]bool{"common": true, "rare": true, "epic": true, "legendary": true}
+	styles   = map[string]bool{"normal": true, "fullart": true, "foil": true, "colorless": true, "manga": true}
+)
+
+func validRarity(r string) bool { return rarities[r] }
+
+type printingYAML struct {
+	Style string `yaml:"style"`
 	Image string `yaml:"image"`
+}
+
+type cardYAML struct {
+	ID        string         `yaml:"id"`
+	No        int            `yaml:"no"`
+	Name      string         `yaml:"name"`
+	ATK       int            `yaml:"atk"`
+	DEF       int            `yaml:"def"`
+	Rarity    string         `yaml:"rarity"`
+	Printings []printingYAML `yaml:"printings"`
+}
+
+type cardFileYAML struct {
+	Series Series     `yaml:"series"`
+	Cards  []cardYAML `yaml:"cards"`
 }
 
 type deckYAML struct {
 	Name  string `yaml:"name"`
 	Cards []struct {
-		ID    string `yaml:"id"`
-		Count int    `yaml:"count"`
+		ID       string `yaml:"id"`
+		Count    int    `yaml:"count"`
+		Printing string `yaml:"printing"`
 	} `yaml:"cards"`
 }
 
@@ -48,40 +92,109 @@ func yamlFiles(dir string) ([]string, error) {
 	return files, nil
 }
 
-// LoadPool reads every *.yaml in dir and returns cards keyed by id.
-func LoadPool(dir string) (map[string]engine.Card, error) {
+// decodeStrict decodes YAML and rejects keys the target struct does not know,
+// so a misplaced or misspelled key is a load error instead of silently ignored.
+func decodeStrict(b []byte, out any) error {
+	dec := yaml.NewDecoder(bytes.NewReader(b))
+	dec.KnownFields(true)
+	if err := dec.Decode(out); err != nil && !errors.Is(err, io.EOF) { // io.EOF: empty file
+		return err
+	}
+	return nil
+}
+
+// LoadPool reads every *.yaml in dir and returns cards and their metadata keyed
+// by id. A card in the pool carries its default printing. The pre-series list
+// format is refused.
+func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, error) {
 	files, err := yamlFiles(dir)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	pool := map[string]engine.Card{}
+	meta := map[string]CardMeta{}
+	seriesFile := map[string]string{}        // series code -> file that declared it
+	seriesNos := map[string]map[int]string{} // series code -> no -> card id
 	for _, f := range files {
 		b, err := os.ReadFile(f)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		var list []cardYAML
-		if err := yaml.Unmarshal(b, &list); err != nil {
-			return nil, fmt.Errorf("%s: %w", f, err)
+		var node yaml.Node
+		if err := yaml.Unmarshal(b, &node); err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", f, err)
 		}
-		for _, c := range list {
+		if len(node.Content) > 0 && node.Content[0].Kind == yaml.SequenceNode {
+			return nil, nil, fmt.Errorf("%s: old list format; move to `series:` + `cards:` (see data/cards/basic.yaml)", f)
+		}
+		var file cardFileYAML
+		if err := decodeStrict(b, &file); err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", f, err)
+		}
+		series := file.Series
+		if series.Code == "" || series.Name == "" {
+			return nil, nil, fmt.Errorf("%s: missing series (need series.code and series.name)", f)
+		}
+		if prev, dup := seriesFile[series.Code]; dup {
+			return nil, nil, fmt.Errorf("%s: series code %q already declared in %s", f, series.Code, prev)
+		}
+		seriesFile[series.Code] = f
+		seriesNos[series.Code] = map[int]string{}
+		for _, c := range file.Cards {
 			if c.ID == "" {
-				return nil, fmt.Errorf("%s: card %q has empty id", f, c.Name)
+				return nil, nil, fmt.Errorf("%s: card %q has empty id", f, c.Name)
 			}
 			if _, dup := pool[c.ID]; dup {
-				return nil, fmt.Errorf("%s: duplicate card id %q", f, c.ID)
+				return nil, nil, fmt.Errorf("%s: duplicate card id %q", f, c.ID)
 			}
 			if c.ATK < 0 || c.ATK > maxStat || c.DEF < 0 || c.DEF > maxStat {
-				return nil, fmt.Errorf("%s: card %q stats out of range 0-%d (atk=%d def=%d)", f, c.ID, maxStat, c.ATK, c.DEF)
+				return nil, nil, fmt.Errorf("%s: card %q stats out of range 0-%d (atk=%d def=%d)", f, c.ID, maxStat, c.ATK, c.DEF)
 			}
-			pool[c.ID] = engine.Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF}
+			if c.No < 1 {
+				return nil, nil, fmt.Errorf("%s: card %q has invalid no %d (want a positive integer)", f, c.ID, c.No)
+			}
+			if other, dup := seriesNos[series.Code][c.No]; dup {
+				return nil, nil, fmt.Errorf("%s: duplicate no %d in series %s (cards %q and %q)", f, c.No, series.Code, other, c.ID)
+			}
+			seriesNos[series.Code][c.No] = c.ID
+			if !validRarity(c.Rarity) {
+				return nil, nil, fmt.Errorf("%s: card %q has unknown rarity %q (want common|rare|epic|legendary)", f, c.ID, c.Rarity)
+			}
+			if len(c.Printings) == 0 {
+				return nil, nil, fmt.Errorf("%s: card %q needs at least one printing", f, c.ID)
+			}
+			printings := make([]Printing, 0, len(c.Printings))
+			seenStyle := map[string]bool{}
+			for _, p := range c.Printings {
+				if !styles[p.Style] {
+					return nil, nil, fmt.Errorf("%s: card %q has unknown printing style %q (want normal|fullart|foil|colorless|manga)", f, c.ID, p.Style)
+				}
+				if seenStyle[p.Style] {
+					return nil, nil, fmt.Errorf("%s: card %q has duplicate printing style %q", f, c.ID, p.Style)
+				}
+				seenStyle[p.Style] = true
+				image := p.Image
+				if image != "" {
+					if !ValidImageName(image) {
+						log.Printf("cards: card %q printing %q declares invalid image name %q (want a bare .png/.jpg/.jpeg/.webp file name); ignored", c.ID, p.Style, image)
+						image = ""
+					} else if _, err := os.Stat(filepath.Join(dir, "images", image)); err != nil {
+						log.Printf("cards: card %q printing %q declares image %q but %v", c.ID, p.Style, image, err)
+					}
+				}
+				printings = append(printings, Printing{Style: p.Style, Image: image})
+			}
+			pool[c.ID] = engine.Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: printings[0].Style}
+			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings}
 		}
 	}
-	return pool, nil
+	return pool, meta, nil
 }
 
 // LoadDecks reads every *.yaml in dir; the map key is the file name without extension.
-func LoadDecks(dir string, pool map[string]engine.Card) (map[string]Deck, error) {
+// A line is {id, count, printing?}: it expands in line order, then count, and a
+// missing printing means the card's default one.
+func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta) (map[string]Deck, error) {
 	files, err := yamlFiles(dir)
 	if err != nil {
 		return nil, err
@@ -94,7 +207,7 @@ func LoadDecks(dir string, pool map[string]engine.Card) (map[string]Deck, error)
 			return nil, err
 		}
 		var dy deckYAML
-		if err := yaml.Unmarshal(b, &dy); err != nil {
+		if err := decodeStrict(b, &dy); err != nil {
 			return nil, fmt.Errorf("%s: %w", f, err)
 		}
 		d := Deck{Name: dy.Name}
@@ -105,6 +218,19 @@ func LoadDecks(dir string, pool map[string]engine.Card) (map[string]Deck, error)
 			}
 			if e.Count < 1 {
 				return nil, fmt.Errorf("%s: card %q has invalid count %d", f, e.ID, e.Count)
+			}
+			if e.Printing != "" {
+				has := false
+				for _, p := range meta[e.ID].Printings {
+					if p.Style == e.Printing {
+						has = true
+						break
+					}
+				}
+				if !has {
+					return nil, fmt.Errorf("%s: card %q has no printing %q", f, e.ID, e.Printing)
+				}
+				c.Printing = e.Printing
 			}
 			for i := 0; i < e.Count; i++ {
 				d.Cards = append(d.Cards, c)
@@ -121,7 +247,7 @@ func LoadDecks(dir string, pool map[string]engine.Card) (map[string]Deck, error)
 
 // ValidImageName accepts a bare file name (no path separator, no "..", no NUL)
 // with an allowed image extension and a non-empty stem. The image route and
-// LoadImages share it, so a name the loader keeps is one the route serves.
+// LoadPool share it, so a name the loader keeps is one the route serves.
 func ValidImageName(name string) bool {
 	if name == "" || name == "." || name == ".." ||
 		strings.ContainsAny(name, `/\`) || strings.Contains(name, "..") || strings.ContainsRune(name, 0) {
@@ -132,41 +258,4 @@ func ValidImageName(name string) bool {
 		return len(name) > len(filepath.Ext(name))
 	}
 	return false
-}
-
-// LoadImages returns card id -> image file name, as declared by `image:` in the
-// YAML files of dir (cards without one are absent). A name that fails
-// ValidImageName logs a warning and is skipped. A declared file that is missing
-// from <dir>/images only logs a warning and stays in the map, so the UI can fall
-// back to a placeholder.
-func LoadImages(dir string) (map[string]string, error) {
-	files, err := yamlFiles(dir)
-	if err != nil {
-		return nil, err
-	}
-	images := map[string]string{}
-	for _, f := range files {
-		b, err := os.ReadFile(f)
-		if err != nil {
-			return nil, err
-		}
-		var list []cardYAML
-		if err := yaml.Unmarshal(b, &list); err != nil {
-			return nil, fmt.Errorf("%s: %w", f, err)
-		}
-		for _, c := range list {
-			if c.Image == "" {
-				continue
-			}
-			if !ValidImageName(c.Image) {
-				log.Printf("cards: card %q declares invalid image name %q (want a bare .png/.jpg/.jpeg/.webp file name); ignored", c.ID, c.Image)
-				continue
-			}
-			images[c.ID] = c.Image
-			if _, err := os.Stat(filepath.Join(dir, "images", c.Image)); err != nil {
-				log.Printf("cards: card %q declares image %q but %v", c.ID, c.Image, err)
-			}
-		}
-	}
-	return images, nil
 }

@@ -4,18 +4,27 @@ export type PlayerId = 0 | 1;
 export type Stance = "attack" | "defense";
 export type Phase = "draw" | "main1" | "battle" | "main2" | "end";
 
+export type PrintingStyle = "normal" | "fullart" | "foil" | "colorless" | "manga";
+export type Rarity = "common" | "rare" | "epic" | "legendary";
+
 export interface Card {
   id: string;
   name: string;
   atk: number;
   def: number;
+  /** Which printing this copy is; absent on old data, which reads as `normal`. */
+  printing?: PrintingStyle;
 }
 
 /** Catalog entry from GET /api/cards. */
-export interface CardInfo extends Card {
-  /** Ready-to-use image URL (e.g. `/cards/img/<file>`), used as-is; absent when the card has no art. */
-  image?: string;
-}
+export type CardInfo = Card & {
+  series: { code: string; name: string };
+  /** Number within the series; with the series code it makes the collector's code. */
+  no: number;
+  rarity: Rarity;
+  /** Every printing of the card; `image` is a ready-to-use URL (`/cards/img/<file>`), absent when it has no art. */
+  printings: { style: PrintingStyle; image?: string }[];
+};
 
 export interface Unit {
   card: Card;
@@ -109,8 +118,6 @@ export interface AgentItem {
   input?: Record<string, unknown>;
   session_id?: string;
 }
-
-export type Skin = "parchment" | "fullart";
 
 export interface Scenario {
   name: string;

@@ -1,21 +1,16 @@
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import type { Skin } from "@/types";
 import { card, CATALOG } from "@/fixtures";
 import { CardDetail } from "@/components/panel";
-
-function skinOf(context: Pick<StoryContext, "globals">): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
+import { cardArt } from "@/utils";
 
 const meta = {
 	title: "Panel/CardDetail",
 	component: CardDetail,
-	args: { skin: "parchment" },
-	render: (args, context) => (
+	render: (args) => (
 		<Box w="72" p="3" bg="blackAlpha.500">
-			<CardDetail {...args} skin={skinOf(context)} />
+			<CardDetail {...args} />
 		</Box>
 	),
 } satisfies Meta<typeof CardDetail>;
@@ -24,9 +19,27 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const WithImage: Story = {
-	args: { card: card("knight"), image: CATALOG.knight.image, note: "Thế tấn công" },
+	args: { card: card("knight"), art: cardArt(CATALOG, card("knight")), note: "Thế tấn công" },
 	play: async ({ canvasElement }) => {
 		await expect(within(canvasElement).getByText("Thế tấn công")).toBeInTheDocument();
+	},
+};
+
+/** The collector's line: series code and number, rarity, printing name. */
+export const CollectorLine: Story = {
+	args: { card: card("goblin_scout", "foil"), art: cardArt(CATALOG, card("goblin_scout", "foil")) },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("BAS-001 · Thường · Foil")).toBeInTheDocument();
+	},
+};
+
+/** The rarest gem and a printing with no art of its own: the collector's line still reads. */
+export const LegendaryManga: Story = {
+	args: { card: card("legendary_dragon", "manga"), art: cardArt(CATALOG, card("legendary_dragon", "manga")) },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("BAS-012 · Huyền thoại · Manga")).toBeInTheDocument();
+		await expect(canvas.getByRole("img", { name: "Độ hiếm: Huyền thoại" })).toBeInTheDocument();
 	},
 };
 

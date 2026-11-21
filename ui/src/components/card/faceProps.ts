@@ -1,12 +1,14 @@
-import type { Card } from "@/types";
+import type { Card, Rarity } from "@/types";
 
 export type CardSize = "board" | "hand" | "detail";
 export type CardState = "idle" | "cursor" | "selected" | "dimmed" | "used";
 
-/** What every skin's face component receives; CardFace owns size box, stance and state. */
+/** What every printing's face component receives; CardFace owns size box, stance and state. */
 export interface FaceProps {
 	card: Card;
 	image?: string;
+	/** Drawn as a small mark in the face's corner; absent when the catalogue has no entry for the card. */
+	rarity?: Rarity;
 	size: CardSize;
 	effectText?: string;
 }

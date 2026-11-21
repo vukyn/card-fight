@@ -1,24 +1,19 @@
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import type { Skin } from "@/types";
 import { card, CATALOG } from "@/fixtures";
 import { Hand } from "@/components/board";
 
-function skinOf(context: Pick<StoryContext, "globals">): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
-
-const three = ["goblin_scout", "knight", "long_name_hero"].map(card);
-const six = ["goblin_scout", "slime", "knight", "dragon_whelp", "legendary_dragon", "long_name_hero"].map(card);
+const three = ["goblin_scout", "knight", "long_name_hero"].map((id) => card(id));
+const six = ["goblin_scout", "slime", "knight", "dragon_whelp", "legendary_dragon", "long_name_hero"].map((id) => card(id));
 
 const meta = {
 	title: "Board/Hand",
 	component: Hand,
-	args: { cards: three, skin: "parchment", catalog: CATALOG },
-	render: (args, context) => (
+	args: { cards: three, catalog: CATALOG },
+	render: (args) => (
 		<Flex p="8" justify="center">
-			<Hand {...args} skin={skinOf(context)} />
+			<Hand {...args} />
 		</Flex>
 	),
 } satisfies Meta<typeof Hand>;
@@ -52,4 +47,15 @@ export const Cursor: Story = {
 
 export const Empty: Story = {
 	args: { cards: [] },
+};
+
+const printed = (["normal", "fullart", "foil", "colorless", "manga"] as const).map((style) => card("knight", style));
+
+/** One Knight in each printing: the hand shows every card in its own face. */
+export const EveryPrinting: Story = {
+	args: { cards: printed },
+	play: async ({ canvasElement }) => {
+		const styles = [...canvasElement.querySelectorAll("[data-printing]")].map((face) => face.getAttribute("data-printing"));
+		await expect(styles).toEqual(["normal", "fullart", "foil", "colorless", "manga"]);
+	},
 };

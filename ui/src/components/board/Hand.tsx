@@ -1,11 +1,10 @@
 import { Box, Flex, VisuallyHidden } from "@chakra-ui/react";
-import type { Card, CardInfo, Skin } from "@/types";
+import type { Card, CardInfo } from "@/types";
 import { CardFace, type CardState } from "@/components/card";
-import { cardLabel } from "@/utils";
+import { cardArt, cardLabel } from "@/utils";
 
 export interface HandProps {
 	cards: Card[];
-	skin: Skin;
 	catalog: Record<string, CardInfo>;
 	cursorIdx?: number;
 	/** Cards that have a legal action; when given, every other card is dimmed. */
@@ -13,12 +12,13 @@ export interface HandProps {
 }
 
 /** The player's hand: cards fanned with a slight overlap, the card under the cursor lifted. */
-export function Hand({ cards, skin, catalog, cursorIdx, actionableIdxs }: HandProps) {
+export function Hand({ cards, catalog, cursorIdx, actionableIdxs }: HandProps) {
 	return (
 		<Flex role="list" aria-label="Tay bài" justify="center" align="flex-end" pt="5" minH="150px">
 			{cards.map((card, index) => {
 				const isCursor = cursorIdx === index;
 				const actionable = actionableIdxs === undefined || actionableIdxs.includes(index);
+				const art = cardArt(catalog, card);
 				const state: CardState = isCursor ? "cursor" : actionable ? "idle" : "dimmed";
 				return (
 					<Box
@@ -37,7 +37,7 @@ export function Hand({ cards, skin, catalog, cursorIdx, actionableIdxs }: HandPr
 					>
 						<VisuallyHidden>{cardLabel(card)}</VisuallyHidden>
 						<Box aria-hidden boxShadow="-4px 0 10px rgba(0, 0, 0, 0.35)" rounded="7px">
-							<CardFace card={card} image={catalog[card.id]?.image} skin={skin} size="hand" state={state} />
+							<CardFace card={card} image={art.image} style={art.style} rarity={art.info?.rarity} size="hand" state={state} />
 						</Box>
 					</Box>
 				);

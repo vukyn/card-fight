@@ -131,7 +131,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		if err != nil {
 			return errResult("wait cancelled: " + err.Error()), nil, nil
 		}
-		return textResult(turnOut{Status: ti.Status, View: ti.View, Legal: nonNil(ti.Legal), NewEvents: nonNil(ti.NewEvents)}), nil, nil
+		return textResult(turnOut{Status: ti.Status, View: engine.StripPrinting(ti.View), Legal: nonNil(ti.Legal), NewEvents: nonNil(match.StripPrintingEntries(ti.NewEvents))}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -139,7 +139,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		Description: "Your current view of the game and your legal actions. Each field always has one entry per slot; an empty slot is null and the entry index is the slot id.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
 		v, legal := m.View(me)
-		return textResult(stateOut{View: v, Legal: nonNil(legal)}), nil, nil
+		return textResult(stateOut{View: engine.StripPrinting(v), Legal: nonNil(legal)}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -173,7 +173,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		Name:        "get_history",
 		Description: "Events (with reasons) from turn since_turn onward, as you may see them.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in historyInput) (*mcp.CallToolResult, any, error) {
-		return textResult(nonNil(m.History(me, in.SinceTurn))), nil, nil
+		return textResult(nonNil(match.StripPrintingEntries(m.History(me, in.SinceTurn)))), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -201,8 +201,8 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 	return s
 }
 
-// viewEntries hides what the agent may not see (such as the human's drawn card) in
-// entries returned by Play, which are unfiltered.
+// viewEntries hides what the agent may not see (such as the human's drawn card and
+// every printing) in entries returned by Play, which are unfiltered.
 func viewEntries(m *match.Match, es []match.Entry) []match.Entry {
 	evts := make([]engine.Event, len(es))
 	for i, e := range es {
@@ -213,5 +213,5 @@ func viewEntries(m *match.Match, es []match.Entry) []match.Entry {
 	for i := range es {
 		out[i] = match.Entry{Event: vs[i], Reason: es[i].Reason}
 	}
-	return out
+	return match.StripPrintingEntries(out)
 }

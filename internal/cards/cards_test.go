@@ -5,10 +5,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
+
+	"github.com/vukyn/card-fight/internal/engine"
 )
 
 func TestLoadPoolOK(t *testing.T) {
-	p, err := LoadPool("testdata/ok")
+	p, _, err := LoadPool("testdata/ok")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,14 +22,14 @@ func TestLoadPoolOK(t *testing.T) {
 }
 
 func TestLoadPoolDuplicateID(t *testing.T) {
-	_, err := LoadPool("testdata/dup")
+	_, _, err := LoadPool("testdata/dup")
 	if err == nil || !strings.Contains(err.Error(), "duplicate") {
 		t.Fatalf("err=%v", err)
 	}
 }
 
 func TestLoadPoolStatOutOfRange(t *testing.T) {
-	_, err := LoadPool("testdata/range")
+	_, _, err := LoadPool("testdata/range")
 	if err == nil || !strings.Contains(err.Error(), "big") {
 		t.Fatalf("err=%v", err)
 	}
@@ -33,7 +37,7 @@ func TestLoadPoolStatOutOfRange(t *testing.T) {
 
 func decksFrom(t *testing.T, file string) error {
 	t.Helper()
-	pool, err := LoadPool("testdata/ok")
+	pool, meta, err := LoadPool("testdata/ok")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +49,7 @@ func decksFrom(t *testing.T, file string) error {
 	if err := os.WriteFile(filepath.Join(dir, file), b, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	_, err = LoadDecks(dir, pool)
+	_, err = LoadDecks(dir, pool, meta)
 	return err
 }
 
@@ -64,14 +68,14 @@ func TestLoadDeckWrongSize(t *testing.T) {
 }
 
 func TestShippedDataLoads(t *testing.T) {
-	pool, err := LoadPool("../../data/cards")
+	pool, meta, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(pool) != 20 {
 		t.Fatalf("pool=%d", len(pool))
 	}
-	decks, err := LoadDecks("../../data/decks", pool)
+	decks, err := LoadDecks("../../data/decks", pool, meta)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,47 +83,6 @@ func TestShippedDataLoads(t *testing.T) {
 		d, ok := decks[k]
 		if !ok || len(d.Cards) != 30 {
 			t.Fatalf("deck %s: %v", k, d)
-		}
-	}
-}
-
-func TestLoadImages(t *testing.T) {
-	dir := t.TempDir()
-	yml := "- {id: wolf, name: Wolf, atk: 3, def: 2, image: wolf.webp}\n- {id: grunt, name: Grunt, atk: 1, def: 1}\n"
-	if err := os.WriteFile(filepath.Join(dir, "a.yaml"), []byte(yml), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	imgs, err := LoadImages(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(imgs) != 1 || imgs["wolf"] != "wolf.webp" {
-		t.Fatalf("imgs = %v", imgs)
-	}
-}
-
-func TestLoadImagesSkipsInvalidNames(t *testing.T) {
-	dir := t.TempDir()
-	yml := "- {id: wolf, name: Wolf, atk: 3, def: 2, image: wolf.webp}\n" +
-		"- {id: up, name: Up, atk: 1, def: 1, image: ../secret.png}\n" +
-		"- {id: sub, name: Sub, atk: 1, def: 1, image: a/b.png}\n" +
-		"- {id: svg, name: Svg, atk: 1, def: 1, image: x.svg}\n" +
-		"- {id: stem, name: Stem, atk: 1, def: 1, image: .png}\n" +
-		"- {id: spaced, name: Spaced, atk: 1, def: 1, image: big wolf.png}\n"
-	if err := os.WriteFile(filepath.Join(dir, "a.yaml"), []byte(yml), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	imgs, err := LoadImages(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := map[string]string{"wolf": "wolf.webp", "spaced": "big wolf.png"}
-	if len(imgs) != len(want) {
-		t.Fatalf("imgs = %v, want %v", imgs, want)
-	}
-	for id, f := range want {
-		if imgs[id] != f {
-			t.Fatalf("imgs = %v, want %v", imgs, want)
 		}
 	}
 }
@@ -133,5 +96,263 @@ func TestValidImageName(t *testing.T) {
 		if got := ValidImageName(name); got != want {
 			t.Errorf("ValidImageName(%q) = %v, want %v", name, got, want)
 		}
+	}
+}
+
+// poolFrom writes yml as the only card file and loads it.
+func poolFrom(t *testing.T, yml string) (map[string]engine.Card, map[string]CardMeta, error) {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.yaml"), []byte(yml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return LoadPool(dir)
+}
+
+func wantErr(t *testing.T, err error, parts ...string) {
+	t.Helper()
+	if err == nil {
+		t.Fatal("want an error, got nil")
+	}
+	for _, p := range parts {
+		if !strings.Contains(err.Error(), p) {
+			t.Fatalf("err %q lacks %q", err, p)
+		}
+	}
+}
+
+const slimeYAML = `series: { code: BAS, name: Cơ bản }
+cards:
+  - id: slime
+    no: 1
+    name: Slime
+    atk: 1
+    def: 2
+    rarity: common
+    printings:
+      - style: normal
+`
+
+func TestLoadSeriesFormat(t *testing.T) {
+	pool, meta, err := poolFrom(t, slimeYAML)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := meta["slime"]
+	if m.Series != (Series{Code: "BAS", Name: "Cơ bản"}) || m.No != 1 || m.Rarity != "common" ||
+		len(m.Printings) != 1 || m.Printings[0] != (Printing{Style: "normal"}) {
+		t.Fatalf("meta %+v", m)
+	}
+	if c := pool["slime"]; c.Name != "Slime" || c.ATK != 1 || c.DEF != 2 || c.Printing != "normal" {
+		t.Fatalf("pool card %+v", c)
+	}
+}
+
+func TestOldListFormatRejected(t *testing.T) {
+	_, _, err := poolFrom(t, "- {id: a, name: A, atk: 1, def: 1}\n")
+	wantErr(t, err, "a.yaml", "old list format")
+}
+
+func TestMissingSeriesRejected(t *testing.T) {
+	body := slimeYAML[strings.Index(slimeYAML, "cards:"):]
+	for name, head := range map[string]string{
+		"absent":     "",
+		"empty code": "series: { code: '', name: X }\n",
+		"empty name": "series: { code: BAS, name: '' }\n",
+	} {
+		_, _, err := poolFrom(t, head+body)
+		if err == nil || !strings.Contains(err.Error(), "series") {
+			t.Fatalf("%s: err=%v", name, err)
+		}
+	}
+}
+
+func TestDuplicateNoInSeriesRejected(t *testing.T) {
+	yml := slimeYAML + "  - { id: other, no: 1, name: O, atk: 1, def: 1, rarity: rare, printings: [{style: normal}] }\n"
+	_, _, err := poolFrom(t, yml)
+	wantErr(t, err, "duplicate", "no")
+}
+
+func TestDuplicateStyleRejected(t *testing.T) {
+	yml := strings.Replace(slimeYAML, "      - style: normal\n", "      - style: normal\n      - style: normal\n", 1)
+	_, _, err := poolFrom(t, yml)
+	wantErr(t, err, "slime", "duplicate", "normal")
+}
+
+func TestUnknownStyleRejected(t *testing.T) {
+	_, _, err := poolFrom(t, strings.Replace(slimeYAML, "style: normal", "style: shiny", 1))
+	wantErr(t, err, "slime", "shiny")
+}
+
+func TestUnknownRarityRejected(t *testing.T) {
+	_, _, err := poolFrom(t, strings.Replace(slimeYAML, "rarity: common", "rarity: mythic", 1))
+	wantErr(t, err, "slime", "mythic")
+}
+
+func TestEmptyPrintingsRejected(t *testing.T) {
+	yml := strings.Replace(slimeYAML, "    printings:\n      - style: normal\n", "    printings: []\n", 1)
+	_, _, err := poolFrom(t, yml)
+	wantErr(t, err, "slime", "printing")
+}
+
+func TestPrintingImageKept(t *testing.T) {
+	yml := strings.Replace(slimeYAML, "- style: normal", "- { style: normal, image: slime.webp }", 1)
+	_, meta, err := poolFrom(t, yml)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := meta["slime"].Printings[0].Image; got != "slime.webp" {
+		t.Fatalf("image %q", got)
+	}
+	bad := strings.Replace(slimeYAML, "- style: normal", "- { style: normal, image: ../x.png }", 1)
+	_, meta, err = poolFrom(t, bad)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := meta["slime"].Printings[0].Image; got != "" {
+		t.Fatalf("invalid image name kept: %q", got)
+	}
+}
+
+// deckFixture is a pool with slime (normal, foil) plus the 30-card deck text.
+func deckFixture(t *testing.T, deckYAML string) (map[string]Deck, error) {
+	t.Helper()
+	yml := strings.Replace(slimeYAML, "      - style: normal\n", "      - style: normal\n      - style: foil\n", 1)
+	pool, meta, err := poolFrom(t, yml)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "d.yaml"), []byte(deckYAML), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return LoadDecks(dir, pool, meta)
+}
+
+func TestDeckPrintingUnknownRejected(t *testing.T) {
+	_, err := deckFixture(t, "name: D\ncards:\n  - { id: slime, count: 30, printing: manga }\n")
+	wantErr(t, err, "slime", "manga")
+}
+
+func TestDeckSameCardTwoPrintings(t *testing.T) {
+	decks, err := deckFixture(t, "name: D\ncards:\n  - { id: slime, count: 20, printing: normal }\n  - { id: slime, count: 10, printing: foil }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := decks["d"]
+	if len(d.Cards) != 30 {
+		t.Fatalf("len %d", len(d.Cards))
+	}
+	for i, c := range d.Cards {
+		want := "normal"
+		if i >= 20 {
+			want = "foil"
+		}
+		if c.Printing != want {
+			t.Fatalf("card %d printing %q, want %q", i, c.Printing, want)
+		}
+	}
+}
+
+func TestDeckDefaultPrinting(t *testing.T) {
+	decks, err := deckFixture(t, "name: D\ncards:\n  - { id: slime, count: 30 }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := decks["d"].Cards[0].Printing; got != "normal" {
+		t.Fatalf("default printing %q", got)
+	}
+}
+
+// Expanded id order of the shipped decks as loaded at fedea46, before printings.
+const (
+	aggroOrder    = "goblin_scout,goblin_scout,wolf_pup,wolf_pup,bat_swarm,bat_swarm,archer,archer,shadow_assassin,shadow_assassin,shadow_assassin,knight,knight,berserker,berserker,berserker,elite_swordsman,elite_swordsman,elite_swordsman,dragon_whelp,dragon_whelp,dragon_whelp,dark_knight,dark_knight,dark_knight,phoenix_warrior,phoenix_warrior,phoenix_warrior,legendary_dragon,legendary_dragon"
+	balancedOrder = "goblin_scout,slime,wolf_pup,bat_swarm,goblin_warrior,goblin_warrior,shield_bearer,shield_bearer,archer,archer,shadow_assassin,shadow_assassin,stone_golem,stone_golem,forest_guardian,forest_guardian,knight,knight,berserker,berserker,battle_mage,battle_mage,iron_fortress,iron_fortress,elite_swordsman,elite_swordsman,dragon_whelp,dark_knight,phoenix_warrior,legendary_dragon"
+)
+
+func TestDeckExpansionOrderUnchanged(t *testing.T) {
+	pool, meta, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	decks, err := LoadDecks("../../data/decks", pool, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for key, want := range map[string]string{"aggro": aggroOrder, "balanced": balancedOrder} {
+		ids := make([]string, len(decks[key].Cards))
+		for i, c := range decks[key].Cards {
+			ids[i] = c.ID
+		}
+		if got := strings.Join(ids, ","); got != want {
+			t.Errorf("%s order changed:\n got %s\nwant %s", key, got, want)
+		}
+	}
+}
+
+func TestBasicPoolHasTwentyNormalCards(t *testing.T) {
+	pool, meta, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pool) != 20 || len(meta) != 20 {
+		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
+	}
+	raw, err := os.ReadFile("../../data/cards/basic.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file cardFileYAML
+	if err := yaml.Unmarshal(raw, &file); err != nil {
+		t.Fatal(err)
+	}
+	for i, c := range file.Cards {
+		if c.No != i+1 || meta[c.ID].No != i+1 {
+			t.Errorf("file card %d (%s): no=%d meta no=%d, want %d", i, c.ID, c.No, meta[c.ID].No, i+1)
+		}
+	}
+	for id, c := range pool {
+		if c.Printing != "normal" {
+			t.Errorf("%s pool printing %q, want normal", id, c.Printing)
+		}
+	}
+	for id, m := range meta {
+		if len(m.Printings) != 1 || m.Printings[0].Style != "normal" {
+			t.Errorf("%s printings %+v", id, m.Printings)
+		}
+		if !validRarity(m.Rarity) {
+			t.Errorf("%s rarity %q", id, m.Rarity)
+		}
+		if m.Series.Code != "BAS" {
+			t.Errorf("%s series %+v", id, m.Series)
+		}
+	}
+}
+
+func TestCardLevelImageRejected(t *testing.T) {
+	dir := t.TempDir()
+	body := "series: { code: TST, name: Test }\ncards:\n  - { id: a, no: 1, name: A, atk: 1, def: 1, rarity: common, image: a.png, printings: [{ style: normal }] }\n"
+	if err := os.WriteFile(filepath.Join(dir, "bad.yaml"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := LoadPool(dir)
+	if err == nil || !strings.Contains(err.Error(), "bad.yaml") {
+		t.Fatalf("err=%v, want load error naming bad.yaml", err)
+	}
+}
+
+func TestDeckUnknownKeyRejected(t *testing.T) {
+	pool, meta, err := LoadPool("testdata/ok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	body := "name: X\ncards:\n  - { id: a, count: 30, printng: foil }\n"
+	if err := os.WriteFile(filepath.Join(dir, "typo.yaml"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err = LoadDecks(dir, pool, meta)
+	if err == nil || !strings.Contains(err.Error(), "typo.yaml") {
+		t.Fatalf("err=%v, want load error naming typo.yaml", err)
 	}
 }

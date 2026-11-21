@@ -1,12 +1,8 @@
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
-import type { Skin } from "@/types";
 import { card, CATALOG, SCENARIOS } from "@/fixtures";
+import { cardArt } from "@/utils";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
-
-function skinOf(context: Pick<StoryContext, "globals">): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
 
 const scenario = SCENARIOS.claudeTurnAttack;
 
@@ -15,11 +11,11 @@ const meta = {
 	component: SidePanel,
 	parameters: { layout: "fullscreen" },
 	args: { detail: null, bubble: null, agent: null, log: null },
-	render: (args, context) => (
+	render: (args) => (
 		<Flex justify="flex-end" minH="100vh" bg="table.felt">
 			<SidePanel
 				{...args}
-				detail={<CardDetail card={card("knight")} image={CATALOG.knight.image} skin={skinOf(context)} note="Thế tấn công" />}
+				detail={<CardDetail card={card("knight")} art={cardArt(CATALOG, card("knight"))} note="Thế tấn công" />}
 				bubble={<ReasonBubble actionText="Claude summon Shield Bearer (defense)" reason="Phòng thủ chắc trước đã." />}
 				agent={<AgentPanel status={scenario.agent.state} items={scenario.agentItems} onNewGame={() => {}} />}
 				log={<GameLog events={scenario.log} you={0} focused={false} />}
@@ -37,7 +33,7 @@ export const NothingUnderCursor: Story = {
 	render: () => (
 		<Flex justify="flex-end" minH="100vh" bg="table.felt">
 			<SidePanel
-				detail={<CardDetail skin="parchment" />}
+				detail={<CardDetail />}
 				bubble={null}
 				agent={<AgentPanel status="done" exitCode={0} items={[]} />}
 				log={<GameLog events={[]} you={0} focused />}

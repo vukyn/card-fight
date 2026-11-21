@@ -39,7 +39,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 
 ## File nằm ở đâu
 
-- `data/cards/images/` — ảnh lá bài; khai báo bằng `image: <tên-file>` trong YAML (chỉ tên file, đuôi `.png/.jpg/.jpeg/.webp`). Ảnh phải do bạn tự vẽ hoặc có giấy phép tự do (CC); không dùng artwork của game có sẵn.
+- `data/cards/images/` — ảnh lá bài; khai báo bằng `image: <tên-file>` dưới một printing trong `printings:` của lá bài (chỉ tên file, đuôi `.png/.jpg/.jpeg/.webp`). Ảnh phải do bạn tự vẽ hoặc có giấy phép tự do (CC); không dùng artwork của game có sẵn.
 - `data/cards/*.yaml` — định nghĩa bài. `data/decks/*.yaml` — deck (30 lá).
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
 - `agent/lessons.md` — bài học agent tự ghi sau mỗi ván (được git theo dõi). Bản cũ nằm ở `agent/lessons.history/<match-id>.md` (gitignore).

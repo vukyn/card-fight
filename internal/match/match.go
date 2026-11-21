@@ -21,6 +21,21 @@ type Entry struct {
 	Reason string `json:"reason,omitempty"`
 }
 
+// StripPrintingEntries returns copies of es with every card's Printing cleared;
+// everything that reaches the agent goes through it.
+func StripPrintingEntries(es []Entry) []Entry {
+	evts := make([]engine.Event, len(es))
+	for i, e := range es {
+		evts[i] = e.Event
+	}
+	stripped := engine.StripPrintingEvents(evts)
+	out := make([]Entry, len(es))
+	for i := range es {
+		out[i] = Entry{Event: stripped[i], Reason: es[i].Reason}
+	}
+	return out
+}
+
 // TurnInfo is what a seat gets back from WaitForTurn.
 type TurnInfo struct {
 	View      engine.PlayerView
