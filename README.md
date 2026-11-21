@@ -34,6 +34,8 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 | `-claude` | `claude` | đường dẫn/tên binary `claude` |
 | `-model` | `sonnet` | model của agent |
 | `-effort` | `high` | effort của agent (cần `high` để có khối thinking) |
+| `-chat` | `true` | khung chat vui với một "chat Claude" riêng (không tool, không đọc được bài, không bao giờ nói chuyện với Claude đánh bài); `-chat=false` để tắt hẳn |
+| `-chat-model` | `haiku` | model của chat Claude |
 
 ## File nằm ở đâu
 
@@ -41,11 +43,12 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 - `data/cards/*.yaml` — định nghĩa bài. `data/decks/*.yaml` — deck (30 lá).
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
 - `agent/lessons.md` — bài học agent tự ghi sau mỗi ván (được git theo dõi). Bản cũ nằm ở `agent/lessons.history/<match-id>.md` (gitignore).
-- `runs/<match-id>/` (gitignore): `log.jsonl` (event log đầy đủ, kèm `reason` của agent), `agent-stream.jsonl` (stream thô từ claude), `agent/` (thư mục làm việc của agent: `CLAUDE.md` sinh ra + `.mcp.json`).
+- `runs/<match-id>/` (gitignore): `log.jsonl` (event log đầy đủ, kèm `reason` của agent), `agent-stream.jsonl` (stream thô từ claude), `agent/` (thư mục làm việc của agent: `CLAUDE.md` sinh ra + `.mcp.json`), `chat.jsonl` (lịch sử chat), `chat/` (thư mục làm việc của chat Claude).
 
 ## Lưu ý
 
 - **Quota**: mỗi ván dùng quota subscription Claude của bạn (một phiên chơi + một phiên review). Mặc định dùng Sonnet cho đỡ tốn.
+- **Quota chat**: mỗi câu trả lời của chat Claude là một lần gọi haiku riêng (tối đa 3 lần mỗi lượt); tắt bằng công tắc trong UI hoặc `-chat=false`.
 - **Giới hạn đã biết**: CLI trả khối `thinking` ở dạng bị ẩn (redacted/rỗng), nên panel chỉ hiện phần text agent nói ra và `reason` của mỗi nước đi.
 - Mỗi lần chỉ chơi 1 ván. Nếu process `claude` chết giữa ván, UI báo `stopped` và có nút "Khởi động lại agent" (resume session). Sau khi ván kết thúc, restart bị từ chối (cố ý).
 - Việc còn mở: xem `TODO.md`.

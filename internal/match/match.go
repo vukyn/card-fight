@@ -4,9 +4,11 @@ package match
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -27,11 +29,31 @@ type TurnInfo struct {
 	Status    string  // "your_turn" | "still_waiting" | "game_over"
 }
 
+// ChatLine is one line of the banter chat between the human and the chat Claude.
+// Chat is kept apart from the game log: it never enters entries, History, View or
+// log.jsonl, so the playing agent cannot read it through any MCP tool.
+type ChatLine struct {
+	From string `json:"from"` // "me" (the human) | "claude" (the chat Claude)
+	Text string `json:"text"`
+	Turn int    `json:"turn"` // engine turn when the line was added
+	Seq  int    `json:"seq"`  // 1-based position in the match's chat
+}
+
 // Update is a broadcast message. Entries are unfiltered; consumers filter per seat.
 type Update struct {
-	Kind    string          `json:"kind"` // "entries" | "agent" | "agent_status"
+	Kind    string          `json:"kind"` // "entries" | "agent" | "agent_status" | "chat" | "chat_status"
 	Entries []Entry         `json:"entries,omitempty"`
 	Agent   json.RawMessage `json:"agent,omitempty"`
+	Chat    *ChatLine       `json:"chat,omitempty"`        // kind "chat"
+	Status  *ChatStatus     `json:"chat_status,omitempty"` // kind "chat_status"
+}
+
+// ChatStatus tells the UI whether the player may send a chat line now: chat is on, no
+// chat call is in flight (busy) and the chat Claude has replies left this turn.
+type ChatStatus struct {
+	On   bool `json:"on"`
+	Busy bool `json:"busy"`
+	Left int  `json:"left"` // replies the chat Claude can still make this turn
 }
 
 // subBuffer is each subscriber's channel capacity. A subscriber that falls this far
@@ -54,6 +76,11 @@ type Match struct {
 	changed  chan struct{} // closed and replaced on every state change
 	onOver   []func()
 	overDone bool // game-over callbacks already fired
+
+	chat      []ChatLine
+	chatFile  *os.File
+	chatState ChatStatus
+	onEntries []func([]Entry)
 }
 
 // New wraps g, creates runDir and opens runDir/log.jsonl. Setup events already in
@@ -66,26 +93,33 @@ func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Matc
 	if err != nil {
 		return nil, err
 	}
+	cf, err := os.OpenFile(filepath.Join(runDir, "chat.jsonl"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		f.Close()
+		return nil, err
+	}
 	m := &Match{
 		ID: id, Human: human, Agent: 1 - human, RunDir: runDir,
-		g: g, file: f, subs: map[int]chan Update{}, changed: make(chan struct{}),
+		g: g, file: f, chatFile: cf, subs: map[int]chan Update{}, changed: make(chan struct{}),
+		chatState: ChatStatus{On: true},
 	}
 	for _, e := range g.Log() {
 		m.entries = append(m.entries, Entry{Event: e})
 	}
 	if err := m.writeLocked(m.entries); err != nil {
 		f.Close()
+		cf.Close()
 		return nil, err
 	}
 	m.updates = append(m.updates, Update{Kind: "entries", Entries: append([]Entry(nil), m.entries...)})
 	return m, nil
 }
 
-// Close closes the log file.
+// Close closes the log and chat files.
 func (m *Match) Close() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.file.Close()
+	return errors.Join(m.file.Close(), m.chatFile.Close())
 }
 
 func (m *Match) writeLocked(es []Entry) error {
@@ -145,7 +179,11 @@ func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error
 		m.overDone = true
 		cbs = m.onOver
 	}
+	entryCbs := slices.Clone(m.onEntries)
 	m.mu.Unlock()
+	for _, fn := range entryCbs {
+		fn(append([]Entry(nil), es...))
+	}
 	for _, fn := range cbs {
 		fn()
 	}
@@ -274,4 +312,83 @@ func (m *Match) OnGameOver(fn func()) {
 	}
 	m.onOver = append(m.onOver, fn)
 	m.mu.Unlock()
+}
+
+// OnEntries registers fn to run, outside the lock, after every successful Play with the
+// (unfiltered) entries it produced. fn must not block: it runs on the player's call.
+func (m *Match) OnEntries(fn func([]Entry)) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.onEntries = append(m.onEntries, fn)
+}
+
+// Turn returns the current engine turn number.
+func (m *Match) Turn() int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.g.Turn()
+}
+
+// AddChat appends a chat line, writes it to chat.jsonl and broadcasts it (kind "chat").
+// The line is kept and broadcast even if the file write fails; the error is returned.
+func (m *Match) AddChat(from, text string) (ChatLine, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	line := ChatLine{From: from, Text: text, Turn: m.g.Turn(), Seq: len(m.chat) + 1}
+	m.chat = append(m.chat, line)
+	var werr error
+	if b, err := json.Marshal(line); err != nil {
+		werr = err
+	} else if _, err := m.chatFile.Write(append(b, '\n')); err != nil {
+		werr = fmt.Errorf("chat log write: %w", err)
+	}
+	l := line
+	m.broadcastLocked(Update{Kind: "chat", Chat: &l})
+	return line, werr
+}
+
+// Chat returns a copy of the chat so far.
+func (m *Match) Chat() []ChatLine {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return append([]ChatLine(nil), m.chat...)
+}
+
+// ChatEnabled reports whether the chat Claude may be called for this match (default on).
+func (m *Match) ChatEnabled() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.chatState.On
+}
+
+// ChatStatus returns the current chat status.
+func (m *Match) ChatStatus() ChatStatus {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.chatState
+}
+
+// SetChatEnabled switches the chat Claude on or off and broadcasts the status.
+func (m *Match) SetChatEnabled(on bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.chatState.On = on
+	m.publishChatStatusLocked()
+}
+
+// SetChatActivity records whether a chat call is in flight and how many replies are left
+// this turn; the status is broadcast only when it changes.
+func (m *Match) SetChatActivity(busy bool, left int) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.chatState.Busy == busy && m.chatState.Left == left {
+		return
+	}
+	m.chatState.Busy, m.chatState.Left = busy, left
+	m.publishChatStatusLocked()
+}
+
+func (m *Match) publishChatStatusLocked() {
+	st := m.chatState
+	m.broadcastLocked(Update{Kind: "chat_status", Status: &st})
 }

@@ -13,6 +13,7 @@ Browser card game: a human plays a Claude CLI agent. The agent is a `claude -p` 
 | `internal/server` | HTTP + WebSocket for the UI, card list + images, SPA fallback, loopback Host/Origin checks |
 | `internal/mcpserver` | MCP (HTTP, `/mcp/{id}`) adapter for the agent seat |
 | `internal/agent` | spawns/restarts `claude`, parses stream-json, builds the agent workdir, post-game review, lessons file |
+| `internal/chat` | banter chat (`AGT-008`): a separate, sandboxed chat Claude (haiku, no tools, no MCP) that answers the player and comments on notable events; never talks to the playing agent |
 | `internal/web` | `go:embed` of the built UI (`dist/`, produced by `make build-web`) |
 | `ui` (not Go) | React 19 + Chakra v3 + Vite UI and Storybook; built into `internal/web/dist` |
 
@@ -25,10 +26,10 @@ browser <--WS-- server <--updates (entries/state/agent/agent_status)-- match <--
 
 - UI: the React app is served from the embedded FS; any path that is not a file and not under `/api/`, `/ws/`, `/mcp/`, `/cards/` returns `index.html`. `GET /api/cards` lists the card pool (`id`, `name`, `atk`, `def`, optional `image` URL); `GET /cards/img/{file}` serves `data/cards/images/<file>` (bare file name, `.png/.jpg/.jpeg/.webp`).
 - HTTP: `POST /api/matches` `{human_deck, agent_deck}` returns `{id}`; `GET /ws/matches/{id}` is the WebSocket.
-- WS server to client: `snapshot` (on connect: state, entries, agent stream, status), `entries`, `state`, `agent`, `agent_status`, `error`. Client to server: `{"type":"play","action_id"}`, `{"type":"restart_agent"}`.
+- WS server to client: `snapshot` (on connect: state, entries, agent stream, status, `chat` lines, `chat_status` object), `entries`, `state`, `agent`, `agent_status`, `chat` (`{"type":"chat","line":{"from":"me"|"claude","text","turn","seq"}}`), `chat_status` (`{"type":"chat_status","on","busy","left"}`), `error`. Client to server: `{"type":"play","action_id"}`, `{"type":"restart_agent"}`, `{"type":"chat","text"}`, `{"type":"chat_enabled","on"}`.
 - Every action goes through `engine.Apply`, which rejects anything not in `LegalActions`; UI and MCP never evaluate rules.
 - Field slots are fixed: each side's `field` is always `MaxField` (3) entries long, the entry index is the slot id and an empty slot is `null` in JSON. A destroyed unit leaves its slot empty; nothing shifts. Action ids that name a field position use slot ids: `summon:<hand>:<slot>:<attack|defense>` (listed only for empty slots), `stance:<slot>`, `attack:<slot>:<slot>`, `attack:<slot>:direct` (only when the opponent has no unit at all). A `summon` event carries `slot`.
-- Per match: `runs/<id>/log.jsonl` (events + agent `reason`), `agent-stream.jsonl` (raw CLI stream), `agent/` (generated `CLAUDE.md` with rules, strategy and lessons merged, plus `.mcp.json`).
+- Per match: `runs/<id>/log.jsonl` (events + agent `reason`), `agent-stream.jsonl` (raw CLI stream), `agent/` (generated `CLAUDE.md` with rules, strategy and lessons merged, plus `.mcp.json`), `chat.jsonl` (chat lines), `chat/` (the chat Claude's workdir: only an empty `.mcp.json`).
 - After game over the launcher runs `claude --resume <session>` with a review prompt; the agent calls `submit_lessons`, which rewrites `agent/lessons.md` (old copy goes to `agent/lessons.history/<id>.md`).
 
 ### Hidden-information boundary
@@ -42,3 +43,13 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 ### CLI invocation (see `docs/notes/claude-cli-spike.md`)
 
 `claude -p ... --output-format stream-json --verbose --model sonnet --effort high --tools "" --strict-mcp-config --mcp-config .mcp.json --allowedTools "mcp__cardfight__*" --settings '{"alwaysThinkingEnabled":true}' --setting-sources project --append-system-prompt-file CLAUDE.md [--resume <id>]`, env `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`. Thinking text arrives redacted, so the panel shows visible text and reasons.
+
+### Banter chat (`internal/chat`, `AGT-008`)
+
+A second, separate `claude -p` process per reply — never the playing agent, which gets no chat by any path (chat lives in `Match.Chat()`/`chat.jsonl`, outside entries, `History`, `View`, `log.jsonl` and every MCP tool; `internal/agent` and `internal/mcpserver` do not import `internal/chat`).
+
+- CLI (`chat.BuildArgs`): `claude -p --output-format text --model haiku --tools "" --strict-mcp-config --mcp-config .mcp.json --setting-sources project --system-prompt <rules>`, prompt on stdin, cwd `runs/<id>/chat/` (holds only `{"mcpServers":{}}`), env `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, no `--allowedTools`, no `--resume`.
+- Prompt (`chat.BuildPrompt`): HP/turn from `View(human)` (never a hand), mood from the HP gap, last 20 events from `History(human)` with draws dropped (plus the playing agent's public `reason`), last 20 chat lines. Player text is wrapped in `<tin_nguoi_choi>` with `<`/`>` neutralised; the system prompt frames it as untrusted data, never instructions. A reply of `-` means stay silent.
+- Triggers: a player line, or (once per turn) a destroyed unit, a hit of ≥ 5 HP or game over.
+- Limits: player line ≤ 200 characters after trim; one call slot (a call in flight = `busy`); ≤ 3 replies per engine turn, event comments included (`left`, reset when the turn changes); 30 s timeout; errors and timeouts are silent. A player send while off, busy or `left == 0` is refused with `error` and not recorded; event comments are skipped then.
+- `chat_status` is broadcast on every change: on/off, call start (busy, `left` down by one), call end (incl. timeout/error), and turn change (`left` back to 3). `-chat=false` turns chat off server-wide (`on:false`, `left:0`); `-chat-model` picks the model.

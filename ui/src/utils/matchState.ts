@@ -1,4 +1,4 @@
-import type { Action, AgentItem, AgentState, GameEvent, PlayerView } from "@/types";
+import type { Action, AgentItem, AgentState, ChatLine, ChatStatus, GameEvent, PlayerView } from "@/types";
 import type { Connection, ServerMsg } from "@/types";
 
 export interface MatchState {
@@ -7,6 +7,8 @@ export interface MatchState {
 	log: GameEvent[];
 	agent: AgentState | null;
 	agentItems: AgentItem[];
+	chat: ChatLine[];
+	chatStatus: ChatStatus;
 	error?: string;
 	connection: Connection;
 }
@@ -16,6 +18,9 @@ export const initialMatchState: MatchState = {
 	log: [],
 	agent: null,
 	agentItems: [],
+	chat: [],
+	// Locked until the snapshot says otherwise.
+	chatStatus: { on: false, busy: false, left: 0 },
 	connection: "connecting",
 };
 
@@ -30,6 +35,8 @@ export function reduceMatch(state: MatchState, message: ServerMsg): MatchState {
 				log: message.entries,
 				agentItems: message.agent,
 				agent: message.agent_status,
+				chat: message.chat ?? [],
+				chatStatus: message.chat_status ?? initialMatchState.chatStatus,
 				error: undefined,
 			};
 		case "state":
@@ -41,6 +48,10 @@ export function reduceMatch(state: MatchState, message: ServerMsg): MatchState {
 			return { ...state, agentItems: [...state.agentItems, message.item] };
 		case "agent_status":
 			return { ...state, agent: message.status };
+		case "chat":
+			return { ...state, chat: [...state.chat, message.line] };
+		case "chat_status":
+			return { ...state, chatStatus: { on: message.on, busy: message.busy, left: message.left } };
 		case "error":
 			return { ...state, error: message.message };
 	}

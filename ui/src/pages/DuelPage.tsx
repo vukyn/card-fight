@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { ConfirmDialog, DuelTable } from "@/components/duel";
+import { ChatPanel } from "@/components/panel";
 import { getCards } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { useDuelCursor, useDuelKeys, useMatch, useSkin, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo } from "@/types";
-import { boardEffects, replayMarks, toTableProps, type BoardEffect } from "@/utils";
+import { boardEffects, chatInputLock, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
 export interface DuelPageProps {
 	matchId: string;
@@ -46,7 +47,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 		};
 	}, [loadCards]);
 
-	const { state, play, restart, link, gone, replay } = useMatch(matchId, deps);
+	const { state, play, restart, sendChat, setChatEnabled, link, gone, replay } = useMatch(matchId, deps);
 	const { view, log } = replay.shown;
 	// While Claude's moves are still being shown, the server's latest `legal` is already empty
 	// (it is Claude's turn); the shown one is stale, so nothing on the table may act on it.
@@ -58,6 +59,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// Focus target after the "Ván mới" dialog closes: the table, not the panel button, whose
 	// native Enter would reopen the dialog.
 	const tableRef = useRef<HTMLDivElement>(null);
+	// `C` focuses it; Esc there gives the keyboard back to the table.
+	const chatInputRef = useRef<HTMLInputElement>(null);
 	const arrowFresh = useFresh(replay.current, ARROW_MS);
 	// One effects array per applied step (by reference), so each step plays once. Claude's
 	// attack arrows keep their own path (`replayMarks`, with its ring); yours come from here.
@@ -79,6 +82,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			onShortcut(key) {
 				if (key === "K") return cycleSkin();
 				if (key === "L") return setLogMode(true);
+				// A locked input stays focusable (so typing into it never falls through to the table),
+				// so `C` must not move the keyboard there while it is locked.
+				if (key === "C") return chatInputLock(state.chatStatus) === undefined ? chatInputRef.current?.focus() : undefined;
 				if (key === "Space") return replay.skip();
 				const type = SHORTCUT_ACTION[key];
 				const action = legal.find((entry) => entry.type === type);
@@ -92,6 +98,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	useEffect(() => {
 		if (!logMode) return;
 		const onKeyDown = (event: KeyboardEvent) => {
+			// A click into the chat input leaves log mode on; its typing is not a log key.
+			if (event.target === chatInputRef.current) return;
 			if (event.key === "Escape" || event.key.toUpperCase() === "L") {
 				event.preventDefault();
 				setLogMode(false);
@@ -141,6 +149,16 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				log={log}
 				agent={agent}
 				agentItems={state.agentItems}
+				chat={
+					<ChatPanel
+						lines={state.chat}
+						status={state.chatStatus}
+						onSend={sendChat}
+						onToggle={setChatEnabled}
+						inputRef={chatInputRef}
+						onEscape={() => tableRef.current?.focus()}
+					/>
+				}
 				logFocused={logMode}
 				onPointer={(target) => {
 					setLogMode(false);

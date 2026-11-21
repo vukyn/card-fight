@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { CursorEvent } from "@/utils";
 
-export type DuelShortcut = "B" | "E" | "T" | "K" | "L" | "Space";
+export type DuelShortcut = "B" | "E" | "T" | "K" | "L" | "C" | "Space";
 
 export interface DuelKeyHandlers {
 	onCursor(e: CursorEvent): void;
@@ -17,7 +17,10 @@ const CURSOR_KEYS: Record<string, CursorEvent> = {
 	Escape: "esc",
 };
 
-const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "K", "L"]);
+const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "K", "L", "C"]);
+
+/** The letter that moves focus into the chat input. */
+const CHAT_KEY = "C";
 
 /** The letter that toggles view mode: a cursor event, not a shortcut. */
 const VIEW_KEY = "V";
@@ -62,6 +65,9 @@ export function duelKeyDown(e: KeyboardEvent, handlers: DuelKeyHandlers): void {
 		return;
 	}
 	const letter = e.key.toUpperCase() as DuelShortcut;
+	// Focus moves into the chat input on this keydown; without preventDefault the same press would
+	// also type its "c" there.
+	if (e.key.length === 1 && letter === CHAT_KEY) e.preventDefault();
 	if (e.key.length === 1 && LETTERS.has(letter) && !e.repeat) handlers.onShortcut(letter);
 }
 

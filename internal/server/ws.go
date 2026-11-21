@@ -56,6 +56,8 @@ func stateMsg(m *match.Match) map[string]any {
 func snapshotMsg(m *match.Match, backlog []match.Update) map[string]any {
 	entries := []match.Entry{}
 	agent := []json.RawMessage{}
+	chat := []match.ChatLine{}
+	chatStatus := m.ChatStatus() // only used if the backlog has no chat_status yet
 	var status json.RawMessage
 	for _, u := range backlog {
 		switch u.Kind {
@@ -65,12 +67,18 @@ func snapshotMsg(m *match.Match, backlog []match.Update) map[string]any {
 			agent = append(agent, u.Agent)
 		case "agent_status":
 			status = u.Agent
+		case "chat":
+			chat = append(chat, *u.Chat)
+		case "chat_status":
+			chatStatus = *u.Status
 		}
 	}
 	msg := stateMsg(m)
 	msg["type"] = "snapshot"
 	msg["entries"] = filterEntries(entries)
 	msg["agent"] = agent
+	msg["chat"] = chat
+	msg["chat_status"] = chatStatus
 	if status == nil {
 		msg["agent_status"] = nil
 	} else {
@@ -104,6 +112,8 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 			var in struct {
 				Type     string `json:"type"`
 				ActionID string `json:"action_id"`
+				Text     string `json:"text"` // chat
+				On       bool   `json:"on"`   // chat_enabled
 			}
 			if json.Unmarshal(b, &in) != nil {
 				continue
@@ -117,6 +127,19 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 			case "restart_agent":
 				if err := s.launcher.Restart(m); err != nil {
 					conn.send(map[string]any{"type": "error", "message": "restart agent: " + err.Error()})
+				}
+			case "chat":
+				// Goes to the chat service only, never to the playing agent.
+				if s.cfg.Chat == nil {
+					conn.send(map[string]any{"type": "error", "message": "chat is off on this server"})
+				} else if _, err := s.cfg.Chat.Say(m, in.Text); err != nil {
+					conn.send(map[string]any{"type": "error", "message": err.Error()})
+				}
+			case "chat_enabled":
+				if in.On && s.cfg.Chat == nil {
+					conn.send(map[string]any{"type": "error", "message": "chat is off on this server"})
+				} else {
+					m.SetChatEnabled(in.On)
 				}
 			}
 		}
@@ -158,10 +181,19 @@ func pump(ctx context.Context, conn *wsConn, m *match.Match, ch <-chan match.Upd
 				err = conn.send(map[string]any{"type": "agent", "item": u.Agent})
 			case "agent_status":
 				err = conn.send(map[string]any{"type": "agent_status", "status": u.Agent})
+			case "chat":
+				err = conn.send(map[string]any{"type": "chat", "line": u.Chat})
+			case "chat_status":
+				err = conn.send(chatStatusMsg(*u.Status))
 			}
 			if err != nil {
 				return false
 			}
 		}
 	}
+}
+
+// chatStatusMsg is the flat {"type":"chat_status","on","busy","left"} message.
+func chatStatusMsg(st match.ChatStatus) map[string]any {
+	return map[string]any{"type": "chat_status", "on": st.On, "busy": st.Busy, "left": st.Left}
 }
