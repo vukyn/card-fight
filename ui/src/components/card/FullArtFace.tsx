@@ -1,5 +1,6 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
+import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
 
@@ -30,8 +31,8 @@ const SPEC: Record<CardSize, {
 
 const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
 
-/** Skin "Ảnh tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips. */
-export function FullArtFace({ card, image, size, effectText }: FaceProps) {
+/** Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips. */
+export function FullArtFace({ card, image, rarity, size, effectText }: FaceProps) {
 	const spec = SPEC[size];
 	const effect = visibleEffect(size, effectText);
 
@@ -65,9 +66,12 @@ export function FullArtFace({ card, image, size, effectText }: FaceProps) {
 				gradientFrom="blackAlpha.800"
 				gradientTo="transparent"
 			>
-				<Text truncate title={card.name} fontSize={spec.name} fontWeight="700" textShadow={TEXT_SHADOW}>
-					{card.name}
-				</Text>
+				<Flex align="center" gap="1">
+					<Text flex="1" minW="0" truncate title={card.name} fontSize={spec.name} fontWeight="700" textShadow={TEXT_SHADOW}>
+						{card.name}
+					</Text>
+					{rarity && <RarityMark rarity={rarity} size={size} />}
+				</Flex>
 			</Box>
 			<Flex
 				direction="column"

@@ -1,5 +1,6 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
+import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
 
@@ -36,8 +37,8 @@ const SPEC: Record<CardSize, {
 	},
 };
 
-/** Skin "Giấy cổ": cream card, bronze border, name band, framed art, round stat pills. */
-export function ParchmentFace({ card, image, size, effectText }: FaceProps) {
+/** Printing "Thường": cream card, bronze border, name band, framed art, round stat pills. */
+export function ParchmentFace({ card, image, rarity, size, effectText }: FaceProps) {
 	const spec = SPEC[size];
 	const effect = visibleEffect(size, effectText);
 
@@ -59,19 +60,12 @@ export function ParchmentFace({ card, image, size, effectText }: FaceProps) {
 			fontFamily="parchment"
 			lineHeight="1.25"
 		>
-			<Text
-				flexShrink={0}
-				truncate
-				title={card.name}
-				fontSize={spec.name}
-				fontWeight="700"
-				px={spec.nameX}
-				py={spec.nameY}
-				rounded="3px"
-				bg="parchment.band"
-			>
-				{card.name}
-			</Text>
+			<Flex flexShrink={0} align="center" gap="1" px={spec.nameX} py={spec.nameY} rounded="3px" bg="parchment.band">
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={spec.name} fontWeight="700">
+					{card.name}
+				</Text>
+				{rarity && <RarityMark rarity={rarity} size={size} />}
+			</Flex>
 			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="parchment.edge" rounded="3px" overflow="hidden">
 				<CardArt src={image} alt="" fit="frame" />
 			</Box>

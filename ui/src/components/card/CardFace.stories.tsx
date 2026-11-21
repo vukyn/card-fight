@@ -1,23 +1,14 @@
 import type { ReactNode } from "react";
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { expect, waitFor, within } from "storybook/test";
-import type { Skin } from "@/types";
-import { SKINS } from "@/consts";
-import { card, CATALOG } from "@/fixtures";
+import type { PrintingStyle, Rarity } from "@/types";
+import { card, CATALOG, STYLES } from "@/fixtures";
+import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
 import { CardBack, CardFace, type CardState } from "@/components/card";
 
-// The toolbar's `skin` global picks the skin under review; every story also
-// renders both skins side by side underneath, so a change to one skin is
-// always seen next to the other.
-
-function skinOf(context: StoryContext): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
-
-function labelOf(skin: Skin): string {
-	return SKINS.find((entry) => entry.id === skin)?.label ?? skin;
-}
+// Every story renders all five printings side by side, so a change to one face is always
+// seen next to the others. A face follows the card's own printing; there is no global skin.
 
 function Caption({ children }: { children: ReactNode }) {
 	return (
@@ -36,48 +27,44 @@ function Labeled({ caption, children }: { caption: string; children: ReactNode }
 	);
 }
 
-function Showcase({ skin, render }: { skin: Skin; render: (skin: Skin) => ReactNode }) {
+/** One block per printing, so the five faces can be compared. */
+function Showcase({ render }: { render: (style: PrintingStyle) => ReactNode }) {
 	return (
 		<Stack p="6" gap="8">
-			<Stack gap="3">
-				<Heading as="h2" size="md">
-					Skin: {labelOf(skin)}
-				</Heading>
-				{render(skin)}
-			</Stack>
-			<Stack gap="3">
-				<Heading as="h2" size="md">
-					So sánh hai skin
-				</Heading>
-				<Flex gap="10" wrap="wrap" align="flex-start">
-					{SKINS.map((entry) => (
-						<Stack key={entry.id} gap="2">
-							<Text fontSize="sm" fontWeight="600">
-								{entry.label}
-							</Text>
-							{render(entry.id)}
-						</Stack>
-					))}
-				</Flex>
-			</Stack>
+			<Flex gap="10" wrap="wrap" align="flex-start">
+				{STYLES.map((style) => (
+					<Stack key={style} gap="2" data-printing-block={style}>
+						<Heading as="h2" size="sm">
+							{PRINTING_LABEL[style]}
+						</Heading>
+						{render(style)}
+					</Stack>
+				))}
+			</Flex>
 		</Stack>
 	);
 }
 
+/** The fixture art of one printing of a card, if it has any. */
+function artOf(id: string, style: PrintingStyle): string | undefined {
+	return CATALOG[id].printings.find((printing) => printing.style === style)?.image;
+}
+
 /** One card at every size, in a row. */
-function AllSizes({ id, skin, effectText }: { id: string; skin: Skin; effectText?: string }) {
-	const image = CATALOG[id].image;
+function AllSizes({ id, style, effectText, withArt = true }: { id: string; style: PrintingStyle; effectText?: string; withArt?: boolean }) {
+	const image = withArt ? artOf(id, style) : undefined;
+	const rarity = CATALOG[id].rarity;
 	return (
 		<Flex gap="5" align="flex-end" wrap="wrap">
 			<Labeled caption="board">
-				<CardFace card={card(id)} image={image} skin={skin} size="board" effectText={effectText} />
+				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="board" effectText={effectText} />
 			</Labeled>
 			<Labeled caption="hand">
-				<CardFace card={card(id)} image={image} skin={skin} size="hand" effectText={effectText} />
+				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="hand" effectText={effectText} />
 			</Labeled>
 			<Labeled caption="detail (240px)">
 				<Box w="240px">
-					<CardFace card={card(id)} image={image} skin={skin} size="detail" effectText={effectText} />
+					<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="detail" effectText={effectText} />
 				</Box>
 			</Labeled>
 		</Flex>
@@ -87,14 +74,14 @@ function AllSizes({ id, skin, effectText }: { id: string; skin: Skin; effectText
 const meta = {
 	title: "Card/CardFace",
 	component: CardFace,
-	args: { card: card("knight"), skin: "parchment", size: "hand" },
+	args: { card: card("knight"), style: "normal", size: "hand" },
 } satisfies Meta<typeof CardFace>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const WithImage: Story = {
-	render: (_args, context) => <Showcase skin={skinOf(context)} render={(skin) => <AllSizes id="knight" skin={skin} />} />,
+	render: () => <Showcase render={(style) => <AllSizes id="knight" style={style} />} />,
 	play: async ({ canvasElement }) => {
 		// The fixture art must actually load: a broken static path would silently show the pattern.
 		await waitFor(() => {
@@ -106,7 +93,7 @@ export const WithImage: Story = {
 };
 
 export const NoImage: Story = {
-	render: (_args, context) => <Showcase skin={skinOf(context)} render={(skin) => <AllSizes id="bat_swarm" skin={skin} />} />,
+	render: () => <Showcase render={(style) => <AllSizes id="bat_swarm" style={style} />} />,
 	play: async ({ canvasElement }) => {
 		await expect(canvasElement.querySelectorAll("img")).toHaveLength(0);
 		await expect(canvasElement.querySelectorAll('[data-art="pattern"]').length).toBeGreaterThan(0);
@@ -114,7 +101,7 @@ export const NoImage: Story = {
 };
 
 export const BrokenImage: Story = {
-	render: (_args, context) => <Showcase skin={skinOf(context)} render={(skin) => <AllSizes id="slime" skin={skin} />} />,
+	render: () => <Showcase render={(style) => <AllSizes id="slime" style={style} />} />,
 	play: async ({ canvasElement }) => {
 		// The missing file errors out and every art window falls back to the pattern.
 		await waitFor(() => expect(canvasElement.querySelectorAll('[data-art="image"]')).toHaveLength(0));
@@ -122,7 +109,7 @@ export const BrokenImage: Story = {
 };
 
 export const LongName: Story = {
-	render: (_args, context) => <Showcase skin={skinOf(context)} render={(skin) => <AllSizes id="long_name_hero" skin={skin} />} />,
+	render: () => <Showcase render={(style) => <AllSizes id="long_name_hero" style={style} />} />,
 	play: async ({ canvasElement }) => {
 		const name = CATALOG.long_name_hero.name;
 		const labels = [...canvasElement.querySelectorAll<HTMLElement>(`[title="${name}"]`)];
@@ -138,45 +125,44 @@ export const LongName: Story = {
 const EFFECT = "Khi triệu hồi: gây 1 sát thương lên mọi quái thú đối phương.";
 
 export const WithEffect: Story = {
-	render: (_args, context) => (
+	render: () => (
 		<Showcase
-			skin={skinOf(context)}
-			render={(skin) => (
-				<AllSizes id="dragon_whelp" skin={skin} effectText={EFFECT} />
+			render={(style) => (
+				<AllSizes id="dragon_whelp" style={style} effectText={EFFECT} />
 			)}
 		/>
 	),
 	play: async ({ canvasElement }) => {
-		// Only the detail cards (one per rendered skin row) print the effect; it is unreadable on the table.
+		// Only the detail cards (one per rendered printing) print the effect; it is unreadable on the table.
 		const details = canvasElement.querySelectorAll('[data-size="detail"]');
 		await expect(within(canvasElement).getAllByText(EFFECT)).toHaveLength(details.length);
 	},
 };
 
-function DefenseRow({ skin }: { skin: Skin }) {
-	const golem = CATALOG.stone_golem.image;
-	const wolf = CATALOG.wolf_pup.image;
+function DefenseRow({ style }: { style: PrintingStyle }) {
+	const golem = artOf("stone_golem", style);
+	const wolf = artOf("wolf_pup", style);
 	return (
 		<Stack gap="4">
 			<Flex gap="2" align="center" p="2" borderWidth="1px" borderStyle="dashed" borderColor="table.zoneLine" w="fit-content">
-				<CardFace card={card("wolf_pup")} image={wolf} skin={skin} size="board" />
-				<CardFace card={card("stone_golem")} image={golem} skin={skin} size="board" stance="defense" />
-				<CardFace card={card("knight")} image={CATALOG.knight.image} skin={skin} size="board" />
-				<CardFace card={card("shield_bearer")} skin={skin} size="board" stance="defense" state="cursor" />
+				<CardFace card={card("wolf_pup")} image={wolf} style={style} size="board" />
+				<CardFace card={card("stone_golem")} image={golem} style={style} size="board" stance="defense" />
+				<CardFace card={card("knight")} image={artOf("knight", style)} style={style} size="board" />
+				<CardFace card={card("shield_bearer")} style={style} size="board" stance="defense" state="cursor" />
 			</Flex>
 			<Flex gap="2" align="center" p="2" borderWidth="1px" borderStyle="dashed" borderColor="table.zoneLine" w="fit-content">
-				<CardFace card={card("wolf_pup")} image={wolf} skin={skin} size="hand" />
-				<CardFace card={card("stone_golem")} image={golem} skin={skin} size="hand" stance="defense" />
+				<CardFace card={card("wolf_pup")} image={wolf} style={style} size="hand" />
+				<CardFace card={card("stone_golem")} image={golem} style={style} size="hand" stance="defense" />
 			</Flex>
 			<Box w="280px">
-				<CardFace card={card("stone_golem")} image={golem} skin={skin} size="detail" stance="defense" />
+				<CardFace card={card("stone_golem")} image={golem} style={style} size="detail" stance="defense" />
 			</Box>
 		</Stack>
 	);
 }
 
 export const Defense: Story = {
-	render: (_args, context) => <Showcase skin={skinOf(context)} render={(skin) => <DefenseRow skin={skin} />} />,
+	render: () => <Showcase render={(style) => <DefenseRow style={style} />} />,
 	play: async ({ canvasElement }) => {
 		// Every defense slot is wider than tall, so it reserves the sideways card's real footprint.
 		const slots = [...canvasElement.querySelectorAll<HTMLElement>('[data-stance="defense"]')];
@@ -197,14 +183,13 @@ const STATES: { state: CardState; caption: string }[] = [
 ];
 
 export const States: Story = {
-	render: (_args, context) => (
+	render: () => (
 		<Showcase
-			skin={skinOf(context)}
-			render={(skin) => (
+			render={(style) => (
 				<Flex gap="5" pt="3" align="flex-end" wrap="wrap">
 					{STATES.map(({ state, caption }) => (
 						<Labeled key={state} caption={caption}>
-							<CardFace card={card("dragon_whelp")} image={CATALOG.dragon_whelp.image} skin={skin} size="board" state={state} />
+							<CardFace card={card("dragon_whelp")} image={artOf("dragon_whelp", style)} style={style} size="board" state={state} />
 						</Labeled>
 					))}
 				</Flex>
@@ -214,7 +199,7 @@ export const States: Story = {
 };
 
 export const Sizes: Story = {
-	render: (_args, context) => <Showcase skin={skinOf(context)} render={(skin) => <AllSizes id="goblin_scout" skin={skin} />} />,
+	render: () => <Showcase render={(style) => <AllSizes id="goblin_scout" style={style} />} />,
 	play: async ({ canvasElement }) => {
 		const heightOf = (size: string) =>
 			canvasElement.querySelector<HTMLElement>(`[data-size="${size}"]`)!.getBoundingClientRect().height;
@@ -227,10 +212,9 @@ export const Sizes: Story = {
 };
 
 export const Back: Story = {
-	render: (_args, context) => (
+	render: () => (
 		<Showcase
-			skin={skinOf(context)}
-			render={(skin) => (
+			render={(style) => (
 				<Flex gap="5" align="flex-end" wrap="wrap">
 					<Labeled caption="board">
 						<CardBack size="board" />
@@ -245,10 +229,154 @@ export const Back: Story = {
 						<CardBack size="hand" count={5} />
 					</Labeled>
 					<Labeled caption="mặt lá">
-						<CardFace card={card("goblin_scout")} image={CATALOG.goblin_scout.image} skin={skin} size="hand" />
+						<CardFace card={card("goblin_scout")} image={artOf("goblin_scout", style)} style={style} size="hand" />
 					</Labeled>
 				</Flex>
 			)}
 		/>
 	),
+};
+
+/** One printing, with its art and without, at every size. */
+function PrintingSheet({ style }: { style: PrintingStyle }) {
+	return (
+		<Stack p="6" gap="8">
+			<Stack gap="3">
+				<Heading as="h2" size="md">
+					{PRINTING_LABEL[style]} · có art
+				</Heading>
+				<AllSizes id="knight" style={style} effectText={EFFECT} />
+			</Stack>
+			<Stack gap="3">
+				<Heading as="h2" size="md">
+					{PRINTING_LABEL[style]} · không art
+				</Heading>
+				<AllSizes id="berserker" style={style} effectText={EFFECT} withArt={false} />
+			</Stack>
+		</Stack>
+	);
+}
+
+/** Every face of one printing carries it on `data-printing`, and the art window matches the art given. */
+async function expectPrinting(canvasElement: HTMLElement, style: PrintingStyle) {
+	const faces = [...canvasElement.querySelectorAll<HTMLElement>("[data-card]")];
+	await expect(faces).toHaveLength(6);
+	for (const face of faces) await expect(face).toHaveAttribute("data-printing", style);
+	await waitFor(() => expect(canvasElement.querySelectorAll('[data-art="image"]')).toHaveLength(3));
+	await expect(canvasElement.querySelectorAll('[data-art="pattern"]')).toHaveLength(3);
+}
+
+export const Normal: Story = {
+	render: () => <PrintingSheet style="normal" />,
+	play: async ({ canvasElement }) => expectPrinting(canvasElement, "normal"),
+};
+
+export const FullArt: Story = {
+	render: () => <PrintingSheet style="fullart" />,
+	play: async ({ canvasElement }) => expectPrinting(canvasElement, "fullart"),
+};
+
+export const Foil: Story = {
+	render: () => <PrintingSheet style="foil" />,
+	play: async ({ canvasElement }) => {
+		await expectPrinting(canvasElement, "foil");
+		// One sheen per card, laid over the normal face.
+		await expect(canvasElement.querySelectorAll("[data-sheen]")).toHaveLength(6);
+	},
+};
+
+export const Colorless: Story = {
+	render: () => <PrintingSheet style="colorless" />,
+	play: async ({ canvasElement }) => {
+		await expectPrinting(canvasElement, "colorless");
+		const grey = [...canvasElement.querySelectorAll<HTMLElement>('[data-printing="colorless"] > div > div')][0];
+		await expect(getComputedStyle(grey).filter).toContain("grayscale");
+	},
+};
+
+export const Manga: Story = {
+	render: () => <PrintingSheet style="manga" />,
+	play: async ({ canvasElement }) => expectPrinting(canvasElement, "manga"),
+};
+
+const RARITIES: Rarity[] = ["common", "rare", "epic", "legendary"];
+const RARITY_CARD: Record<Rarity, string> = { common: "slime", rare: "archer", epic: "knight", legendary: "legendary_dragon" };
+
+/** The four gems, in every printing and size; each is labelled with its Vietnamese rarity name. */
+export const RarityMarks: Story = {
+	render: () => (
+		<Showcase
+			render={(style) => (
+				<Stack gap="4">
+					{RARITIES.map((rarity) => (
+						<Flex key={rarity} gap="4" align="flex-end">
+							<CardFace card={card(RARITY_CARD[rarity])} style={style} rarity={rarity} size="board" />
+							<CardFace card={card(RARITY_CARD[rarity])} style={style} rarity={rarity} size="hand" />
+							<Box w="140px">
+								<CardFace card={card(RARITY_CARD[rarity])} style={style} rarity={rarity} size="detail" />
+							</Box>
+						</Flex>
+					))}
+				</Stack>
+			)}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const rarity of RARITIES) {
+			// 5 printings x 3 sizes per rarity.
+			await expect(canvas.getAllByRole("img", { name: `Độ hiếm: ${RARITY_LABEL[rarity]}` })).toHaveLength(15);
+		}
+	},
+};
+
+/** The mark is absent when the catalogue has no entry for the card (no rarity given). */
+export const NoRarity: Story = {
+	render: () => <Showcase render={(style) => <CardFace card={card("slime")} style={style} size="hand" />} />,
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelectorAll("[data-rarity]")).toHaveLength(0);
+	},
+};
+
+/**
+ * Foil under `prefers-reduced-motion: reduce`: the sheen stays but must not move. The headless
+ * browser does not reduce motion, so this checks both halves: the sheen runs its keyframes now,
+ * and the stylesheet holds a reduced-motion rule that switches the animation off for that element.
+ */
+export const ReducedMotionFoil: Story = {
+	render: () => (
+		<Flex p="6" gap="6" align="flex-end">
+			<CardFace card={card("knight")} image={artOf("knight", "foil")} style="foil" rarity="epic" size="hand" />
+			<Box w="240px">
+				<CardFace card={card("knight")} image={artOf("knight", "foil")} style="foil" rarity="epic" size="detail" />
+			</Box>
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		const sheens = [...canvasElement.querySelectorAll<HTMLElement>("[data-sheen]")];
+		await expect(sheens).toHaveLength(2);
+		if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			await waitFor(() =>
+				expect(sheens[0].getAnimations().some((animation) => animation instanceof CSSAnimation && animation.animationName === "foilSheen")).toBe(true),
+			);
+		}
+		// Walk every stylesheet for a reduced-motion rule that stops this very element's animation.
+		const stops = (rules: CSSRuleList): boolean =>
+			[...rules].some((rule) => {
+				if (rule instanceof CSSMediaRule && rule.conditionText.includes("prefers-reduced-motion: reduce")) {
+					return [...rule.cssRules].some(
+						(inner) => inner instanceof CSSStyleRule && sheens[0].matches(inner.selectorText) && inner.style.animationName === "none",
+					);
+				}
+				return "cssRules" in rule && stops((rule as CSSGroupingRule).cssRules);
+			});
+		const found = [...document.styleSheets].some((sheet) => {
+			try {
+				return stops(sheet.cssRules);
+			} catch {
+				return false;
+			}
+		});
+		await expect(found).toBe(true);
+	},
 };

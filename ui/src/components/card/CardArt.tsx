@@ -6,8 +6,8 @@ import { Box, Image } from "@chakra-ui/react";
 export interface CardArtProps {
 	src?: string;
 	alt: string;
-	/** `frame`: art sits in the parchment window. `bleed`: art covers the whole card. */
-	fit: "frame" | "bleed";
+	/** `frame`: art sits in the parchment window. `bleed`: art covers the whole card. `tone`: manga window on screentone dots. */
+	fit: "frame" | "bleed" | "tone";
 }
 
 // Sunken stripes shown under the image while it loads, and alone when the card
@@ -15,6 +15,7 @@ export interface CardArtProps {
 const PATTERN: Record<CardArtProps["fit"], string> = {
 	frame: "repeating-linear-gradient(45deg, {colors.parchment.pattern} 0 6px, {colors.parchment.patternAlt} 6px 12px)",
 	bleed: "repeating-linear-gradient(45deg, {colors.fullart.pattern} 0 6px, {colors.fullart.patternAlt} 6px 12px)",
+	tone: "radial-gradient({colors.manga.tone} 1.2px, transparent 1.6px)",
 };
 
 export function CardArt({ src, alt, fit }: CardArtProps) {
@@ -23,7 +24,7 @@ export function CardArt({ src, alt, fit }: CardArtProps) {
 	const showImage = Boolean(src) && src !== failedSrc;
 
 	return (
-		<Box position="relative" w="100%" h="100%" overflow="hidden" bgImage={PATTERN[fit]} data-art={showImage ? "image" : "pattern"}>
+		<Box position="relative" w="100%" h="100%" overflow="hidden" bgImage={PATTERN[fit]} bgSize={fit === "tone" ? "6px 6px" : undefined} data-art={showImage ? "image" : "pattern"}>
 			{showImage && (
 				<Image
 					src={src}

@@ -57,7 +57,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
 | `WEB-010` | done | Animate a summon: the card flies from the hand to its field slot |
 | `WEB-011` | done | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
-| `COL-001` | open | Card series, per-series id, rarity and per-card printings (skins) |
+| `COL-001` | done | Card series, per-series id, rarity and per-card printings (skins) |
 | `COL-002` | open | Deck builder |
 | `COL-003` | open | Card shop: gacha packs per series with published odds |
 
@@ -104,6 +104,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `AGT-008` **The player can banter with Claude in a chat box beside the table, and the chat never reaches the agent that plays.**
       Raised 2026-11-20 by the owner; closed 2026-11-21. Spec `docs/superpowers/specs/2026-11-21-banter-chat-design.md`, plan `docs/superpowers/plans/2026-11-21-banter-chat.md`. A separate "chat Claude" replies (`internal/chat`): one `claude -p` per reply with `--model haiku --tools "" --strict-mcp-config` and an empty MCP config, `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, cwd `runs/<id>/chat/`, no `--resume`; its prompt holds only the human seat's `History`, the agent's public `reason`s and the chat (player text framed as untrusted), never the agent's `View` or hand. It replies to the player and comments at most once per turn on a notable event, with 3 replies per turn, one call at a time, a 30 s timeout and silence on error. The playing agent's args, prompt and MCP tools are unchanged and it never receives chat (`TestChatNeverReachesPlayingAgent`). WS: `{type:"chat",text}` (≤ 200 characters) and `{type:"chat_enabled",on}` in; `chat` lines and `chat_status {on,busy,left}` out, both in the snapshot; `runs/<id>/chat.jsonl` (0o600). UI: `ChatPanel` in the side panel under the agent (your lines and Claude's in different colours, plain text only, a `role="switch"` on/off that a click never focuses); `C` focuses the input, Enter sends, Esc returns to the table, and no duel key acts while typing. The input and send button are disabled with a reason ("Claude đang gõ…", "Hết lượt chat, chờ lượt sau", "Chat đang tắt") while the chat is busy, capped or off, and the server refuses sends then. Flags `-chat` (default on) and `-chat-model` (default `haiku`). Stories `Panel/ChatPanel` (`Empty`, `Conversation`, `Disabled`, `Busy`, `Capped`, `LongMessage`) and `Pages/DuelPage` `ChatTypingKeepsTableKeysOff`, `ChatSend`. ⚠️ The real `claude` CLI has not yet produced a chat reply: `--system-prompt`, the prompt on stdin with `--output-format text` and `--setting-sources project` are unverified, and a wrong flag only means silence; the owner should play one match and send one line.
+
+- [x] `COL-001` **Cards have a series, a collector number, a rarity and per-card printings; the global `K` skin toggle is gone.**
+      Raised 2026-11-20 by the owner; closed 2026-11-21 (spec `docs/superpowers/specs/2026-11-21-card-printings-design.md`). A card file names its series, `no`, `rarity` and `printings` (`normal`, `fullart`, `foil`, `colorless`, `manga`, each with an optional image); a deck line may name a printing. The engine carries `printing` on each card for the human seat only: the agent never sees it. The UI draws each card in its own printing's face and takes art only from that exact printing; the detail panel shows `BAS-001`, the rarity and the printing. The 20 cards still have only `normal` and no art (`WEB-006`); the shop and the collection are `COL-003`, the deck builder `COL-002`.
 
 ## Not done
 
@@ -171,13 +174,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
 
 - [ ] `WEB-006` **The 20 cards have no art.**
-      Raised 2026-11-20 with the React UI (`WEB-001`). The "Ảnh tràn viền" skin and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
-
-- [ ] `COL-001` **A card has only `id/name/atk/def`; it has no series, rarity, per-series number or printing.**
-      Raised 2026-11-20 by the owner. Wanted: each card belongs to a pack series and carries an id within that series, a rarity (which cards get which rarity is per card), and one or more **printings** — its own visual skin per printing, e.g. full-art, shimmering foil, normal, colorless, manga-style, more later.
-      ⚠️ A per-card printing is not the same thing as today's global skin toggle (`K`, `ui/src/consts/skins.ts`: parchment / full-art applied to every card). Whether the global toggle stays, becomes a default printing, or goes away is undecided.
-      ⚠️ Rules identity vs collectible identity: the engine plays a card by its rules id (`engine.Card`); two printings of the same card must play identically. Keep printing/rarity out of `engine.Card` and the agent's view unless a rule needs it.
-      → `data/cards/*.yaml`, `internal/cards/cards.go`, `ui/src/components/card/`.
+      Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
 
 - [ ] `COL-002` **There is no deck builder; decks are two hand-written YAML files (`data/decks/aggro.yaml`, `balanced.yaml`).**
       Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-003`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the server has no database today — YAML files under `data/` vs a new store), and whether the agent's deck can be built too.

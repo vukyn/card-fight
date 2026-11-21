@@ -47,7 +47,7 @@ function ev(seq: number, over: Partial<GameEvent>): GameEvent {
   return { seq, turn: 1, player: 0, type: "turn_start", ...over };
 }
 
-const hand3 = ["goblin_scout", "knight", "long_name_hero"].map(card);
+const hand3 = ["goblin_scout", "knight", "long_name_hero"].map((id) => card(id));
 const hand6 = [
   "goblin_scout",
   "slime",
@@ -55,7 +55,7 @@ const hand6 = [
   "dragon_whelp",
   "legendary_dragon",
   "long_name_hero",
-].map(card);
+].map((id) => card(id));
 
 const baseLog: GameEvent[] = [
   ev(1, { type: "game_start" }),

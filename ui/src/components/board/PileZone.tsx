@@ -1,7 +1,7 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
-import type { Card, Skin } from "@/types";
+import type { Card } from "@/types";
 import { CardBack, CardFace } from "@/components/card";
-import { cardLabel } from "@/utils";
+import { cardLabel, type CardArtResult } from "@/utils";
 import { ZONE_SIZE } from "./zone";
 
 export interface PileZoneProps {
@@ -9,9 +9,8 @@ export interface PileZoneProps {
 	count: number;
 	/** Top of the discard pile; the deck is always face down. */
 	top?: Card;
-	/** Skin and art of `top`; default parchment / no art. */
-	skin?: Skin;
-	image?: string;
+	/** Printing, art and rarity of `top`, from `cardArt`; default the normal face with no art. */
+	art?: CardArtResult;
 }
 
 const PILE_NAME: Record<PileZoneProps["kind"], string> = {
@@ -20,7 +19,7 @@ const PILE_NAME: Record<PileZoneProps["kind"], string> = {
 };
 
 /** Deck or discard pile beside the field: a face-down stack, or the top discarded card. */
-export function PileZone({ kind, count, top, skin = "parchment", image }: PileZoneProps) {
+export function PileZone({ kind, count, top, art }: PileZoneProps) {
 	const name = PILE_NAME[kind];
 	const empty = count <= 0;
 	const showTop = kind === "discard" && !empty && top;
@@ -56,7 +55,7 @@ export function PileZone({ kind, count, top, skin = "parchment", image }: PileZo
 				) : (
 					<Box position="relative">
 						{showTop ? (
-							<CardFace card={top} image={image} skin={skin} size="board" />
+							<CardFace card={top} image={art?.image} style={art?.style ?? "normal"} rarity={art?.info?.rarity} size="board" />
 						) : (
 							<CardBack size="board" />
 						)}

@@ -153,7 +153,7 @@ directories and `0o600` for files.
   `field_idx` of that card's legal summons), Enter summons there, Esc returns to the stance menu
   (the mouse clicks a lit empty slot). `V` view mode (the cursor reaches
   every visible card, yours and Claude's, on any turn; Enter does nothing, Esc/V go back), `B` enter battle,
-  `E` end battle, `T` end turn, `K` cycle skin, `L` open/close the log, Space skips the replay of
+  `E` end battle, `T` end turn, `L` open/close the log, Space skips the replay of
   Claude's moves, `C` focuses the chat input (without typing a "c"; nothing while the chat is
   locked), where Enter sends and Esc returns focus to the table (`data-duel-root`). `useDuelKeys`
   ignores typing in form fields, so no duel key acts while you type in the chat, and is disabled

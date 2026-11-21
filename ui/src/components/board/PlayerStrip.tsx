@@ -29,7 +29,6 @@ const KEY_HINTS: { keys: string; text: string }[] = [
 	{ keys: "←↑→↓", text: "di chuyển" },
 	{ keys: "Enter", text: "chọn" },
 	{ keys: "Esc", text: "huỷ" },
-	{ keys: "K", text: "đổi skin" },
 	{ keys: "L", text: "log" },
 ];
 

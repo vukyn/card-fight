@@ -1,24 +1,32 @@
 import type { ComponentType } from "react";
 import { Box, type BoxProps } from "@chakra-ui/react";
-import type { Card, Skin, Stance } from "@/types";
+import type { Card, PrintingStyle, Rarity, Stance } from "@/types";
+import { ColorlessFace } from "./ColorlessFace";
+import { FoilFace } from "./FoilFace";
 import { FullArtFace } from "./FullArtFace";
+import { MangaFace } from "./MangaFace";
 import { ParchmentFace } from "./ParchmentFace";
 import { CARD_BOX, CARD_RADIUS, type CardSize, type CardState, type FaceProps } from "./faceProps";
 
 export interface CardFaceProps {
 	card: Card;
 	image?: string;
-	skin: Skin;
+	style: PrintingStyle;
+	rarity?: Rarity;
 	size: CardSize;
 	stance?: Stance;
 	state?: CardState;
 	effectText?: string;
 }
 
-// A new skin = one more face component here plus its story; nothing else changes.
-const FACES: Record<Skin, ComponentType<FaceProps>> = {
-	parchment: ParchmentFace,
+// A new printing = one more face component here plus its story; nothing else changes.
+// An unknown style (data newer than this build) reads as `normal`.
+const FACES: Record<PrintingStyle, ComponentType<FaceProps>> = {
+	normal: ParchmentFace,
 	fullart: FullArtFace,
+	foil: FoilFace,
+	colorless: ColorlessFace,
+	manga: MangaFace,
 };
 
 // Applied to the outermost box, so a defense card's ring and lift follow the
@@ -44,9 +52,9 @@ const STATE_STYLE: Record<CardState, BoxProps> = {
 	used: { filter: "grayscale(1) brightness(0.85)" },
 };
 
-/** One card face in the chosen skin; `defense` lies it sideways inside a horizontal slot. */
-export function CardFace({ card, image, skin, size, stance = "attack", state = "idle", effectText }: CardFaceProps) {
-	const Face = FACES[skin];
+/** One card face in the card's printing; `defense` lies it sideways inside a horizontal slot. */
+export function CardFace({ card, image, style, rarity, size, stance = "attack", state = "idle", effectText }: CardFaceProps) {
+	const Face = FACES[style] ?? ParchmentFace;
 	const defense = stance === "defense";
 	const box = size === "detail" ? undefined : CARD_BOX[size];
 
@@ -64,14 +72,14 @@ export function CardFace({ card, image, skin, size, stance = "attack", state = "
 				transform: "translate(-50%, -50%) rotate(90deg)",
 			})}
 		>
-			<Face card={card} image={image} size={size} effectText={effectText} />
+			<Face card={card} image={image} rarity={rarity} size={size} effectText={effectText} />
 		</Box>
 	);
 
 	return (
 		<Box
 			data-card={card.id}
-			data-skin={skin}
+			data-printing={style}
 			data-size={size}
 			data-stance={stance}
 			data-state={state}

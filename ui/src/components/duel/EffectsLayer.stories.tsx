@@ -1,20 +1,15 @@
-import type { Meta, StoryContext, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
-import type { PlayerView, Scenario, Skin } from "@/types";
+import type { PlayerView, Scenario } from "@/types";
 import { card, SCENARIOS, withSlot } from "@/fixtures";
 import type { BoardEffect } from "@/utils";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
-
-function skinOf(context: Pick<StoryContext, "globals">): Skin {
-	return context.globals.skin === "fullart" ? "fullart" : "parchment";
-}
 
 function fromScenario(scenario: Scenario, view: PlayerView = scenario.view): DuelTableProps {
 	return {
 		view,
 		legal: [],
 		catalog: scenario.catalog,
-		skin: "parchment",
 		fieldSlots: 3,
 		log: scenario.log,
 		agent: scenario.agent,
@@ -49,7 +44,6 @@ const meta = {
 	title: "Duel/EffectsLayer",
 	component: DuelTable,
 	args: fromScenario(battle),
-	render: (args, context) => <DuelTable {...args} skin={skinOf(context)} />,
 } satisfies Meta<typeof DuelTable>;
 
 export default meta;

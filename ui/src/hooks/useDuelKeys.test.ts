@@ -27,4 +27,12 @@ describe("useDuelKeys", () => {
 		expect(preventDefault).toHaveBeenCalledTimes(2);
 		expect(handlers.onCursor).not.toHaveBeenCalled();
 	});
+
+	it("K is not a shortcut", () => {
+		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
+		duelKeyDown(press("k"), handlers);
+		duelKeyDown(press("K"), handlers);
+		expect(handlers.onShortcut).not.toHaveBeenCalled();
+		expect(handlers.onCursor).not.toHaveBeenCalled();
+	});
 });

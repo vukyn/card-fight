@@ -2,7 +2,7 @@ import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
 
 /*
  * card-fight theme — a dark-only duel table: green felt, a gold cursor ring,
- * red ATK / blue DEF stat colours, and two card skins (parchment is the
+ * red ATK / blue DEF stat colours, and five card printings (normal is the
  * default; its serif face is system Georgia).
  *
  * ⚠️ Chakra v3 drops an unknown token SILENTLY — `bg="table.feltt"` is an
@@ -20,6 +20,11 @@ const config = defineConfig({
 		 * element. EffectsLayer.stories asserts each one really runs.
 		 */
 		keyframes: {
+			// Foil card sheen: slides a wide rainbow band across the card. Reduced motion parks it (FoilFace).
+			foilSheen: {
+				from: { backgroundPosition: "0% 50%" },
+				to: { backgroundPosition: "100% 50%" },
+			},
 			boardShake: {
 				"0%, 100%": { transform: "translateX(0)" },
 				"20%": { transform: "translateX(-6px)" },
@@ -52,7 +57,7 @@ const config = defineConfig({
 			fonts: {
 				heading: { value: "'Be Vietnam Pro', system-ui, sans-serif" },
 				body: { value: "'Be Vietnam Pro', system-ui, sans-serif" },
-				// Card text on the parchment skin.
+				// Card text on the normal (parchment) printing.
 				parchment: { value: "Georgia, 'Times New Roman', serif" },
 			},
 		},
@@ -98,6 +103,19 @@ const config = defineConfig({
 					def: { value: "#1f6fbf" },
 					pattern: { value: "#3b4a5e" },
 					patternAlt: { value: "#334155" },
+				},
+				// Manga printing: ink on white paper, screentone dots behind the art.
+				manga: {
+					paper: { value: "#fbfbf8" },
+					ink: { value: "#111111" },
+					tone: { value: "#9a9a9a" },
+				},
+				// Gem colours of the rarity mark (decorative; the mark's label carries the name).
+				rarity: {
+					common: { value: "#7b8494" },
+					rare: { value: "#2f7fd6" },
+					epic: { value: "#9b5de5" },
+					legendary: { value: "#f2b705" },
 				},
 				cardBack: {
 					bg: { value: "#241a33" },

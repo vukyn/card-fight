@@ -2,12 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Box, Text } from "@chakra-ui/react";
-import type { Card, CardInfo, Skin } from "@/types";
+import type { Card, CardInfo } from "@/types";
 import { ReplayArrow } from "@/components/board";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
 import { ARROW_MS, EFFECT_MS } from "@/consts";
 import { useReducedMotion } from "@/hooks";
-import type { BoardEffect, EffectOwner, HpAnchor } from "@/utils";
+import { cardArt, type BoardEffect, type EffectOwner, type HpAnchor } from "@/utils";
 import { ANCHOR } from "./anchors";
 import type { CursorPos } from "./DuelTable";
 
@@ -16,8 +16,7 @@ export interface EffectsLayerProps {
 	effects: BoardEffect[];
 	/** Arrows only, no shaking or flying; defaults to the OS `prefers-reduced-motion`. */
 	reducedMotion?: boolean;
-	/** Skin and art of a destroyed or drawn card's copy; default parchment / no art. */
-	skin?: Skin;
+	/** Where a destroyed, drawn or summoned card's copy gets its printing and art; without it, the normal face and no art. */
 	catalog?: Record<string, CardInfo>;
 }
 
@@ -95,7 +94,7 @@ const centre = (box: DOMRect) => ({ x: box.left + box.width / 2, y: box.top + bo
  * flies face down and turns face up only for the second half, as it lands: the card is public
  * once it is on the field, never before.
  */
-function Flight({ item, skin, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" }>; skin: Skin; catalog?: Record<string, CardInfo> }) {
+function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" }>; catalog?: Record<string, CardInfo> }) {
 	const hiddenUntilLanding = item.kind === "summon" && item.owner === "opponent";
 	const [landed, setLanded] = useState(!hiddenUntilLanding);
 	useEffect(() => {
@@ -106,6 +105,7 @@ function Flight({ item, skin, catalog }: { item: Extract<Placed, { kind: "destro
 	const from = centre(item.from);
 	const to = centre(item.to);
 	const shown = landed ? item.card : undefined;
+	const art = shown ? cardArt(catalog ?? {}, shown) : undefined;
 	const vector = { "--fly-x": `${to.x - from.x}px`, "--fly-y": `${to.y - from.y}px` } as CSSProperties;
 	return (
 		<Box
@@ -121,7 +121,7 @@ function Flight({ item, skin, catalog }: { item: Extract<Placed, { kind: "destro
 			animationFillMode="forwards"
 			filter="drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6))"
 		>
-			{shown ? <CardFace card={shown} image={catalog?.[shown.id]?.image} skin={skin} size="board" /> : <CardBack size="board" />}
+			{shown && art ? <CardFace card={shown} image={art.image} style={art.style} rarity={art.info?.rarity} size="board" /> : <CardBack size="board" />}
 		</Box>
 	);
 }
@@ -176,7 +176,7 @@ function Hit({ item }: { item: Extract<Placed, { kind: "hit" }> }) {
  * its slot, an attack draws its arrow. It measures the table it sits in, never takes pointer or
  * focus, and never holds the keyboard back: the board under it is already in its new state. Motion lasts `EFFECT_MS`, an arrow `ARROW_MS`.
  */
-export function EffectsLayer({ effects, reducedMotion, skin = "parchment", catalog }: EffectsLayerProps) {
+export function EffectsLayer({ effects, reducedMotion, catalog }: EffectsLayerProps) {
 	const layerRef = useRef<HTMLDivElement>(null);
 	const { reducedMotion: prefersReduced } = useReducedMotion();
 	const reduced = reducedMotion ?? prefersReduced;
@@ -214,7 +214,7 @@ export function EffectsLayer({ effects, reducedMotion, skin = "parchment", catal
 				if (item.kind === "arrow") return arrowOn ? <ReplayArrow key={key} from={item.from} to={item.to} /> : null;
 				if (!motionOn) return null;
 				if (item.kind === "hit") return <Hit key={key} item={item} />;
-				return <Flight key={key} item={item} skin={skin} catalog={catalog} />;
+				return <Flight key={key} item={item} catalog={catalog} />;
 			})}
 		</Box>
 	);

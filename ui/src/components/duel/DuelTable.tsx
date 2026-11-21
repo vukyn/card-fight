@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
-import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView, Skin } from "@/types";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { useReducedMotion } from "@/hooks";
-import { describeEvent, type BoardEffect } from "@/utils";
+import { cardArt, describeEvent, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -22,7 +22,6 @@ export interface DuelTableProps {
 	/** The only source of what can be done; the table never derives a move itself. */
 	legal: Action[];
 	catalog: Record<string, CardInfo>;
-	skin: Skin;
 	/** Monster slots per side; comes from the ruleset, default 3. */
 	fieldSlots?: number;
 	cursor?: CursorPos;
@@ -250,7 +249,6 @@ export function DuelTable({
 	view,
 	legal,
 	catalog,
-	skin,
 	fieldSlots = 3,
 	cursor,
 	menu,
@@ -372,12 +370,11 @@ export function DuelTable({
 				/>
 
 				<Flex data-region="oppField" justify="center" align="center" gap="8">
-					<PileZone kind="discard" count={opponent.discard.length} top={opponentTop} skin={skin} image={opponentTop && catalog[opponentTop.id]?.image} />
+					<PileZone kind="discard" count={opponent.discard.length} top={opponentTop} art={opponentTop && cardArt(catalog, opponentTop)} />
 					<FieldRow
 						owner="opponent"
 						units={opponent.field}
 						slots={fieldSlots}
-						skin={skin}
 						catalog={catalog}
 						cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 						targetIdxs={targeting?.targetIdxs}
@@ -425,7 +422,6 @@ export function DuelTable({
 						owner="me"
 						units={me.field}
 						slots={fieldSlots}
-						skin={skin}
 						catalog={catalog}
 						cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 						usedIdxs={usedMine}
@@ -433,13 +429,12 @@ export function DuelTable({
 						arrivingIdxs={arriving("myField")}
 						pickableIdxs={slotPicking?.slots}
 					/>
-					<PileZone kind="discard" count={me.discard.length} top={myTop} skin={skin} image={myTop && catalog[myTop.id]?.image} />
+					<PileZone kind="discard" count={me.discard.length} top={myTop} art={myTop && cardArt(catalog, myTop)} />
 				</Flex>
 
 				<Box data-region="hand">
 					<Hand
 						cards={me.hand ?? []}
-						skin={skin}
 						catalog={catalog}
 						cursorIdx={cursor?.row === "hand" ? cursor.idx : undefined}
 						actionableIdxs={actionableHand}
@@ -451,7 +446,7 @@ export function DuelTable({
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
-					detail={<CardDetail card={detailCard} image={detailCard && catalog[detailCard.id]?.image} skin={skin} note={detailNote} />}
+					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}
@@ -477,7 +472,7 @@ export function DuelTable({
 			{rects.hpCursor && <Ring rect={rects.hpCursor} color="cursor.ring" />}
 			{rects.replayFrom && <Ring rect={rects.replayFrom} color="replay.arrow" />}
 			{rects.replayFrom && rects.replayTo && <ReplayArrow from={rects.replayFrom} to={rects.replayTo} />}
-			{effects && <EffectsLayer effects={effects} reducedMotion={reducedMotion} skin={skin} catalog={catalog} />}
+			{effects && <EffectsLayer effects={effects} reducedMotion={reducedMotion} catalog={catalog} />}
 			{menu && rects.cursor && rects.table && (
 				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
 					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} />

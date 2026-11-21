@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import type { AgentView } from "@/utils";
 import { readAgentView, writeAgentView } from "@/utils";
 
-// One shared value for the page, persisted in localStorage (same shape as useSkin).
+// One shared value for the page, persisted in localStorage (a shared external store).
 let current: AgentView | undefined;
 const listeners = new Set<() => void>();
 

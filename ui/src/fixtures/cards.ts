@@ -1,37 +1,65 @@
-import type { Card, CardInfo } from "@/types";
+import type { Card, CardInfo, PlayerView, PrintingStyle, Rarity, SideView } from "@/types";
 
 /*
- * `image` is a ready-to-use URL, as phase 2's GET /api/cards will send it (`/cards/img/<file>`).
+ * Printings carry a ready-to-use image URL, as GET /api/cards sends it (`/cards/img/<file>`).
  * These SVG fixtures are served by Storybook only (.storybook/public); the real image route
- * accepts png/jpg/jpeg/webp.
+ * accepts png/jpg/jpeg/webp. Today's real catalogue has no art at all; a fixture row with an image
+ * gives it to every printing (so a story can show each face with art), a row without one has no art.
  */
-const raw: CardInfo[] = [
-  { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, image: "/fixtures/goblin.svg" },
-  { id: "slime", name: "Slime", atk: 1, def: 2, image: "/fixtures/missing-image.svg" },
-  { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2, image: "/fixtures/wolf.svg" },
-  { id: "bat_swarm", name: "Bat Swarm", atk: 3, def: 1 },
-  { id: "goblin_warrior", name: "Goblin Warrior", atk: 3, def: 3 },
-  { id: "shield_bearer", name: "Shield Bearer", atk: 2, def: 5 },
-  { id: "archer", name: "Archer", atk: 4, def: 2 },
-  { id: "stone_golem", name: "Stone Golem", atk: 2, def: 6, image: "/fixtures/golem.svg" },
-  { id: "knight", name: "Knight", atk: 5, def: 4, image: "/fixtures/knight.svg" },
-  { id: "berserker", name: "Berserker", atk: 6, def: 3 },
-  { id: "dragon_whelp", name: "Dragon Whelp", atk: 7, def: 5, image: "/fixtures/dragon.svg" },
-  { id: "legendary_dragon", name: "Legendary Dragon", atk: 9, def: 7 },
-  {
-    id: "long_name_hero",
-    name: "Hiệp Sĩ Rồng Lửa Bất Khuất Của Vùng Núi Phương Bắc",
-    atk: 8,
-    def: 6,
-  },
+export const STYLES: PrintingStyle[] = ["normal", "fullart", "foil", "colorless", "manga"];
+
+type Row = [id: string, name: string, atk: number, def: number, rarity: Rarity, image?: string];
+
+const rows: Row[] = [
+  ["goblin_scout", "Goblin Scout", 2, 1, "common", "/fixtures/goblin.svg"],
+  ["slime", "Slime", 1, 2, "common", "/fixtures/missing-image.svg"],
+  ["wolf_pup", "Wolf Pup", 2, 2, "common", "/fixtures/wolf.svg"],
+  ["bat_swarm", "Bat Swarm", 3, 1, "common"],
+  ["goblin_warrior", "Goblin Warrior", 3, 3, "rare"],
+  ["shield_bearer", "Shield Bearer", 2, 5, "rare"],
+  ["archer", "Archer", 4, 2, "rare"],
+  ["stone_golem", "Stone Golem", 2, 6, "rare", "/fixtures/golem.svg"],
+  ["knight", "Knight", 5, 4, "epic", "/fixtures/knight.svg"],
+  ["berserker", "Berserker", 6, 3, "epic"],
+  ["dragon_whelp", "Dragon Whelp", 7, 5, "epic", "/fixtures/dragon.svg"],
+  ["legendary_dragon", "Legendary Dragon", 9, 7, "legendary"],
+  ["long_name_hero", "Hiệp Sĩ Rồng Lửa Bất Khuất Của Vùng Núi Phương Bắc", 8, 6, "legendary"],
 ];
+
+const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) => ({
+  id,
+  name,
+  atk,
+  def,
+  series: { code: "BAS", name: "Basic" },
+  no: index + 1,
+  rarity,
+  // Every style is listed; only the images differ, so any printing a story picks resolves.
+  printings: STYLES.map((style) => ({ style, image })),
+}));
 
 export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
   raw.map((c) => [c.id, c]),
 );
 
-export function card(id: string): Card {
+/** A fixture card as it appears in a view; `printing` picks which printing this copy is. */
+export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  return { id: c.id, name: c.name, atk: c.atk, def: c.def };
+  return printing ? { id: c.id, name: c.name, atk: c.atk, def: c.def, printing } : { id: c.id, name: c.name, atk: c.atk, def: c.def };
+}
+
+function restyleSide(side: SideView, printing: PrintingStyle): SideView {
+  const dress = (c: Card): Card => ({ ...c, printing });
+  return {
+    ...side,
+    field: side.field.map((unit) => (unit ? { ...unit, card: dress(unit.card) } : unit)),
+    discard: side.discard.map(dress),
+    hand: side.hand?.map(dress),
+  };
+}
+
+/** The same view with every card (hand, field, discard) printed in one style. */
+export function restyleView(view: PlayerView, printing: PrintingStyle): PlayerView {
+  return { ...view, me: restyleSide(view.me, printing), opponent: restyleSide(view.opponent, printing) };
 }

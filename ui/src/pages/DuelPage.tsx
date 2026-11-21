@@ -6,7 +6,7 @@ import { ConfirmDialog, DuelTable } from "@/components/duel";
 import { ChatPanel } from "@/components/panel";
 import { getCards } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
-import { useDuelCursor, useDuelKeys, useMatch, useSkin, type DuelShortcut, type UseMatchDeps } from "@/hooks";
+import { useDuelCursor, useDuelKeys, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo } from "@/types";
 import { boardEffects, chatInputLock, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
@@ -53,7 +53,6 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// (it is Claude's turn); the shown one is stale, so nothing on the table may act on it.
 	const legal = replay.replaying ? NO_LEGAL : replay.shown.legal;
 	const { cursor, step, point } = useDuelCursor(view, legal);
-	const { skin, cycleSkin } = useSkin();
 	const [logMode, setLogMode] = useState(false);
 	const [confirmNew, setConfirmNew] = useState(false);
 	// Focus target after the "Ván mới" dialog closes: the table, not the panel button, whose
@@ -80,7 +79,6 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (send) play(send);
 			},
 			onShortcut(key) {
-				if (key === "K") return cycleSkin();
 				if (key === "L") return setLogMode(true);
 				// A locked input stays focusable (so typing into it never falls through to the table),
 				// so `C` must not move the keyboard there while it is locked.
@@ -140,7 +138,6 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				view={view}
 				legal={legal}
 				catalog={catalog}
-				skin={skin}
 				fieldSlots={FIELD_SLOTS}
 				{...toTableProps(cursor)}
 				replay={marks && { ...marks, from: arrowFresh ? marks.from : undefined, to: arrowFresh ? marks.to : undefined }}
