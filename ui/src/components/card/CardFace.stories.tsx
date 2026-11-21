@@ -391,7 +391,7 @@ export const GoblinScoutArt: Story = {
 				<Labeled key={style} caption={PRINTING_LABEL[style]}>
 					{/* `detail` fills its container's width, as in the side panel. */}
 					<Box w="280px">
-						<CardFace card={card("goblin_scout")} image="/cards/img/goblin_scout.webp" style={style} rarity="common" size="detail" />
+						<CardFace card={card("goblin_scout")} image={style === "manga" ? "/cards/img/goblin_scout_manga.webp" : "/cards/img/goblin_scout.webp"} style={style} rarity="common" size="detail" />
 					</Box>
 				</Labeled>
 			))}

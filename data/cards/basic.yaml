@@ -16,7 +16,7 @@ cards:
       - style: colorless
         image: goblin_scout.webp
       - style: manga
-        image: goblin_scout.webp
+        image: goblin_scout_manga.webp
   - id: slime
     no: 2
     name: Slime
