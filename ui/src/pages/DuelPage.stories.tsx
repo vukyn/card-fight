@@ -342,6 +342,10 @@ export const NoSkinToggle: Story = {
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		await expect(table()!.innerHTML).toBe(before);
 		await expect(printings()).toEqual(faces);
+		// Positive control: the table does receive keys here, so the check above is not vacuous.
+		await userEvent.keyboard("v");
+		await waitFor(() => expect(table()!.innerHTML).not.toBe(before));
+		await userEvent.keyboard("{Escape}");
 	},
 };
 
