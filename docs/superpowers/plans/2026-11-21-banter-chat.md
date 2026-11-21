@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Khung chat giữa người chơi và một "chat Claude" riêng (haiku, không tool), không chạm tới Claude đánh bài; panel phải thu gọn được.
+**Goal:** Khung chat giữa người chơi và một "chat Claude" riêng (haiku, không tool), không chạm tới Claude đánh bài; ô chat bị khoá khi chat Claude bận, hết câu của lượt, hoặc chat tắt.
 
-**Architecture:** Task 1 (Go): gói mới `internal/chat` dựng prompt từ lịch sử chat + event theo ghế người chơi, chạy `claude -p` sandbox qua một runner thay được (test dùng `fakeclaude`), giới hạn/hàng đợi; `match` giữ lịch sử chat + phát `Update` loại `chat`; `server/ws.go` nhận `{type:"chat"}` và phát chat; `cmd/arena` nối dây + cờ bật/tắt. Task 2 (UI): khung chat, phím `C`, công tắc, các phần panel phải thu gọn được.
+**Architecture:** Task 1 (Go): gói mới `internal/chat` dựng prompt từ lịch sử chat + event theo ghế người chơi, chạy `claude -p` sandbox qua một runner thay được (test dùng `fakeclaude`), giới hạn/hàng đợi; `match` giữ lịch sử chat + phát `Update` loại `chat`; `server/ws.go` nhận `{type:"chat"}` và phát chat; `cmd/arena` nối dây + cờ bật/tắt. Task 2 (UI): khung chat, phím `C`, công tắc, khoá ô nhập theo `chat_status`.
 
 **Tech Stack:** Go 1.27 stdlib + coder/websocket; React 19 + Chakra v3; Storybook 10; Vitest.
 
@@ -41,7 +41,7 @@
 - Produces:
   - WS client → server: `{"type":"chat","text":string}` (≤ 200 ký tự sau trim; rỗng/quá dài → `{"type":"error"}`).
   - WS server → client: `{"type":"chat","line":{"from":"me"|"claude","text":string,"turn":number,"seq":number}}`; `snapshot` có thêm `"chat": ChatLine[]`.
-  - WS client → server: `{"type":"chat_enabled","on":boolean}`; server phát `{"type":"chat_status","on":boolean}` (và có trong snapshot).
+  - WS client → server: `{"type":"chat_enabled","on":boolean}`; server phát `{"type":"chat_status","on":boolean,"busy":boolean,"left":number}` mỗi khi đổi (bật/tắt, bắt đầu/kết thúc lần gọi kể cả timeout/lỗi, dùng một câu, sang lượt mới); snapshot có `chat_status`. Tin người chơi lúc tắt / `busy` / `left == 0` → `{"type":"error"}`, không xếp hàng, không lưu.
   - `chat.BuildArgs(model string) []string` (sandbox ở Global Constraints) — có test khẳng định từng tham số.
 
 - [ ] **Step 1: Test fail**: `TestChatArgsSandboxed`, `TestChatPromptHasNoAgentHand`, `TestChatPromptFramesPlayerTextAsUntrusted`, `TestChatNeverReachesPlayingAgent`, `TestChatRateCapPerTurn`, `TestChatOneCallAtATime`, `TestChatTimeoutIsSilent`, `TestChatDisabledMakesNoCalls`, `TestWSChatRoundTrip` (gửi chat → nhận lại dòng `me` rồi dòng `claude` từ fakeclaude), `TestWSChatTooLongRejected`, `TestChatLogFilePerms`.
@@ -49,21 +49,20 @@
 - [ ] **Step 3:** Docs; gate xanh (UI chưa đổi).
 - [ ] **Step 4: Commit** `feat(chat): separate sandboxed chat Claude over the match WebSocket (AGT-008)`.
 
-### Task 2: UI — khung chat, panel thu gọn
+### Task 2: UI — khung chat
 
 **Files:**
-- Create: `ui/src/components/panel/ChatPanel.tsx` (+ stories), storage key thu gọn (theo mẫu `agentViewStorage.ts`).
-- Modify: `ui/src/types/*` (ChatLine, WS messages), lớp WS/hook nhận chat (theo chỗ hiện nhận `agent`), `ui/src/components/panel/SidePanel.tsx` (các phần thu gọn được), `ui/src/hooks/useDuelKeys.ts` (`C` → focus ô chat), `ui/src/pages/DuelPage.tsx` (+ stories), `card-fight/CLAUDE.md` (Keyboard model), `TODO.md` (đóng `AGT-008`).
+- Create: `ui/src/components/panel/ChatPanel.tsx` (+ stories).
+- Modify: `ui/src/types/*` (ChatLine, WS messages), lớp WS/hook nhận chat (theo chỗ hiện nhận `agent`), `ui/src/components/panel/SidePanel.tsx` (thêm khung chat), `ui/src/hooks/useDuelKeys.ts` (`C` → focus ô chat), `ui/src/pages/DuelPage.tsx` (+ stories), `card-fight/CLAUDE.md` (Keyboard model), `TODO.md` (đóng `AGT-008`).
 
 **Interfaces:**
 - Consumes: Task 1 WS messages.
 - Produces:
-  - `ChatPanel({ lines, enabled, onSend, onToggle, collapsed, unread })`: danh sách tin (của bạn / của Claude khác màu), ô nhập `maxLength=200`, nút gửi, công tắc bật/tắt (`role="switch"`, `aria-label` cố định, bấm chuột không giữ focus — như công tắc agent ở `WEB-007`).
+  - `ChatPanel({ lines, status, onSend, onToggle })` — `status = {on, busy, left}`: ô nhập + nút gửi bị khoá khi `!on || busy || left === 0`, kèm dòng giải thích ("Claude đang gõ…" / "Hết lượt chat, chờ lượt sau" / "Chat đang tắt"): danh sách tin (của bạn / của Claude khác màu), ô nhập `maxLength=200`, nút gửi, công tắc bật/tắt (`role="switch"`, `aria-label` cố định, bấm chuột không giữ focus — như công tắc agent ở `WEB-007`).
   - Phím `C` (không lặp khi giữ) focus ô chat; `Enter` gửi; `Esc` rời ô chat về bàn đấu.
-  - Các phần chat / luồng agent / log trong panel phải có nút thu gọn/mở; trạng thái lưu `localStorage` khoá `cardfight.panelCollapsed` (mọi truy cập bọc try/catch); chat thu gọn hiện huy hiệu số tin Claude chưa đọc.
 
-- [ ] **Step 1: Test fail**: storage thu gọn (đọc/ghi/lỗi → mặc định mở); reducer/hàm đếm chưa đọc; `useDuelKeys` `C fires chat focus once while held`.
+- [ ] **Step 1: Test fail**: hàm `chatInputLock(status)` trả lý do khoá (`off` | `busy` | `capped` | none); `useDuelKeys` `C fires chat focus once while held`.
 - [ ] **Step 2:** `npm test` → FAIL (ghi lại); cài; → PASS.
-- [ ] **Step 3:** Stories: `ChatPanel` `Empty`, `Conversation`, `Disabled`, `CollapsedWithUnread`, `LongMessage`; `DuelPage` `ChatTypingKeepsTableKeysOff` (nhấn `C`, gõ "b e t", `plays()` rỗng, `Esc`, Enter mở menu như cũ) và `ChatSend` (Enter gửi `{type:"chat"}`).
+- [ ] **Step 3:** Stories: `ChatPanel` `Empty`, `Conversation`, `Disabled`, `Busy` (ô nhập disabled + "Claude đang gõ…"), `Capped` (disabled + "Hết lượt chat"), `LongMessage`; `DuelPage` `ChatTypingKeepsTableKeysOff` (nhấn `C`, gõ "b e t", `plays()` rỗng, `Esc`, Enter mở menu như cũ) và `ChatSend` (Enter gửi `{type:"chat"}`).
 - [ ] **Step 4:** Cập nhật Keyboard model trong `CLAUDE.md`. Gate xanh; đóng `AGT-008`.
-- [ ] **Step 5: Commit** `feat(ui): banter chat panel and collapsible side panel (AGT-008)`.
+- [ ] **Step 5: Commit** `feat(ui): banter chat panel, locked while Claude replies or the turn cap is hit (AGT-008)`.

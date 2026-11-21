@@ -29,13 +29,14 @@ Một khung chat để hai bên nói chuyện vui (khen nước hay, khiêu khí
 **Giới hạn**
 - Tin người chơi ≤ 200 ký tự (server cắt/từ chối). Tối đa 3 câu trả lời của chat Claude mỗi lượt (cộng cả lên tiếng tự động). Một lần gọi tại một thời điểm; hàng đợi nhỏ, tràn thì bỏ. Timeout 30 s. Lỗi → im lặng; ván đấu không bị ảnh hưởng.
 - Công tắc bật/tắt chat (mặc định bật). Tắt → không gọi chat Claude nữa.
+- **Khoá ô chat (chủ dự án bổ sung 2026-11-21):** khi chat Claude đang trả lời (tới timeout 30 s), khi hết số câu của lượt, hoặc khi chat tắt, UI khoá ô nhập và nút gửi (kèm dòng giải thích ngắn: "Claude đang gõ…", "Hết lượt chat, chờ lượt sau"); server cũng từ chối tin gửi lúc đó (không xếp hàng, không lưu). Server phát `chat_status {on, busy, left}` mỗi khi đổi.
 
 **Truyền và lưu**
 - WS hiện có: client gửi `{type:"chat", text}`; server phát `{type:"chat", from:"me"|"claude", text, turn}` cho trình duyệt. Snapshot khi kết nối lại có lịch sử chat. Lưu `runs/<match>/chat.jsonl` (0o600).
 
 **UI**
 - Khung chat ở panel phải: danh sách tin + ô nhập. Phím `C` vào ô chat, `Enter` gửi, `Esc` về bàn đấu; phím đấu bài không bắt khi đang gõ.
-- **Ẩn bớt để tránh rối/spam (chủ dự án bổ sung):** các phần của panel phải (chat, luồng agent, log) thu gọn/mở được, trình duyệt nhớ trạng thái; chat thu gọn thì chỉ hiện huy hiệu số tin chưa đọc.
+- **Tránh spam (chủ dự án bổ sung):** ô nhập và nút gửi bị khoá khi chat Claude đang trả lời, khi hết số câu của lượt, hoặc khi chat tắt (xem "Giới hạn").
 
 ## Ràng buộc
 
