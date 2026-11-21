@@ -8,6 +8,15 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: goblin_scout.webp
+      - style: foil
+        image: goblin_scout.webp
+      - style: fullart
+        image: goblin_scout.webp
+      - style: colorless
+        image: goblin_scout.webp
+      - style: manga
+        image: goblin_scout.webp
   - id: slime
     no: 2
     name: Slime
