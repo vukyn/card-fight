@@ -10,7 +10,8 @@ const config: StorybookConfig = {
 	framework: { name: "@storybook/react-vite", options: {} },
 	// Fixture card art (`/fixtures/*.svg`) lives here; nothing serves it otherwise
 	// and every story would silently fall back to the no-art pattern.
-	staticDirs: ["./public"],
+	// Real card art from data/cards/images, at the same URL the Go server serves it.
+	staticDirs: ["./public", { from: "../../data/cards/images", to: "/cards/img" }],
 	// @chakra-ui/react declares a `storybook` field that would be auto-composed
 	// cross-origin and fail with a CORS "Failed to fetch". Compose nothing.
 	refs: () => ({}),

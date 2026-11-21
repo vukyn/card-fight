@@ -1,6 +1,7 @@
 name: Aggro
 cards:
-  - { id: goblin_scout, count: 2 }
+  - { id: goblin_scout, count: 1, printing: foil }
+  - { id: goblin_scout, count: 1, printing: fullart }
   - { id: wolf_pup, count: 2 }
   - { id: bat_swarm, count: 2 }
   - { id: archer, count: 2 }

@@ -4,7 +4,7 @@ import { CARD_RADIUS, type FaceProps } from "./faceProps";
 
 // A wide rainbow band, translucent so the card stays readable under it.
 const SHEEN =
-	"linear-gradient(115deg, transparent 0%, rgba(255, 90, 90, 0.28) 20%, rgba(255, 220, 90, 0.28) 35%, rgba(90, 255, 160, 0.28) 50%, rgba(90, 170, 255, 0.28) 65%, rgba(190, 110, 255, 0.28) 80%, transparent 100%)";
+	"linear-gradient(115deg, transparent 0%, rgba(255, 90, 90, 0.14) 20%, rgba(255, 220, 90, 0.14) 35%, rgba(90, 255, 160, 0.14) 50%, rgba(90, 170, 255, 0.14) 65%, rgba(190, 110, 255, 0.14) 80%, transparent 100%)";
 
 /**
  * "Foil": the normal face under a slow rainbow sheen (`foilSheen` keyframes live in the theme).

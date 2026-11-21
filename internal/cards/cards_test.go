@@ -290,7 +290,7 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasTwentyNormalCards(t *testing.T) {
+func TestBasicPoolHasTwentyCardsNormalFirst(t *testing.T) {
 	pool, meta, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
@@ -317,8 +317,10 @@ func TestBasicPoolHasTwentyNormalCards(t *testing.T) {
 		}
 	}
 	for id, m := range meta {
-		if len(m.Printings) != 1 || m.Printings[0].Style != "normal" {
-			t.Errorf("%s printings %+v", id, m.Printings)
+		// Every card has a normal printing, listed first so it is the default; special
+		// cards may add more styles after it.
+		if len(m.Printings) == 0 || m.Printings[0].Style != "normal" {
+			t.Errorf("%s printings %+v, want normal first", id, m.Printings)
 		}
 		if !validRarity(m.Rarity) {
 			t.Errorf("%s rarity %q", id, m.Rarity)

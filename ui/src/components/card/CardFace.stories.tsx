@@ -380,3 +380,28 @@ export const ReducedMotionFoil: Story = {
 		await expect(found).toBe(true);
 	},
 };
+
+const OWNER_STYLES: PrintingStyle[] = ["normal", "foil", "fullart", "colorless", "manga"];
+
+/** The owner's real art for Goblin Scout (`data/cards/images`), in each printing it has. */
+export const GoblinScoutArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{OWNER_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					{/* `detail` fills its container's width, as in the side panel. */}
+					<Box w="280px">
+						<CardFace card={card("goblin_scout")} image={style === "manga" ? "/cards/img/goblin_scout_manga.webp" : "/cards/img/goblin_scout.webp"} style={style} rarity="common" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(OWNER_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
