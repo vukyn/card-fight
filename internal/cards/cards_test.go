@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"gopkg.in/yaml.v3"
+
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
@@ -296,6 +298,24 @@ func TestBasicPoolHasTwentyNormalCards(t *testing.T) {
 	if len(pool) != 20 || len(meta) != 20 {
 		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
 	}
+	raw, err := os.ReadFile("../../data/cards/basic.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file cardFileYAML
+	if err := yaml.Unmarshal(raw, &file); err != nil {
+		t.Fatal(err)
+	}
+	for i, c := range file.Cards {
+		if c.No != i+1 || meta[c.ID].No != i+1 {
+			t.Errorf("file card %d (%s): no=%d meta no=%d, want %d", i, c.ID, c.No, meta[c.ID].No, i+1)
+		}
+	}
+	for id, c := range pool {
+		if c.Printing != "normal" {
+			t.Errorf("%s pool printing %q, want normal", id, c.Printing)
+		}
+	}
 	for id, m := range meta {
 		if len(m.Printings) != 1 || m.Printings[0].Style != "normal" {
 			t.Errorf("%s printings %+v", id, m.Printings)
@@ -306,5 +326,33 @@ func TestBasicPoolHasTwentyNormalCards(t *testing.T) {
 		if m.Series.Code != "BAS" {
 			t.Errorf("%s series %+v", id, m.Series)
 		}
+	}
+}
+
+func TestCardLevelImageRejected(t *testing.T) {
+	dir := t.TempDir()
+	body := "series: { code: TST, name: Test }\ncards:\n  - { id: a, no: 1, name: A, atk: 1, def: 1, rarity: common, image: a.png, printings: [{ style: normal }] }\n"
+	if err := os.WriteFile(filepath.Join(dir, "bad.yaml"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := LoadPool(dir)
+	if err == nil || !strings.Contains(err.Error(), "bad.yaml") {
+		t.Fatalf("err=%v, want load error naming bad.yaml", err)
+	}
+}
+
+func TestDeckUnknownKeyRejected(t *testing.T) {
+	pool, meta, err := LoadPool("testdata/ok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	body := "name: X\ncards:\n  - { id: a, count: 30, printng: foil }\n"
+	if err := os.WriteFile(filepath.Join(dir, "typo.yaml"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err = LoadDecks(dir, pool, meta)
+	if err == nil || !strings.Contains(err.Error(), "typo.yaml") {
+		t.Fatalf("err=%v, want load error naming typo.yaml", err)
 	}
 }

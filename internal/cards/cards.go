@@ -2,7 +2,10 @@
 package cards
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -89,6 +92,17 @@ func yamlFiles(dir string) ([]string, error) {
 	return files, nil
 }
 
+// decodeStrict decodes YAML and rejects keys the target struct does not know,
+// so a misplaced or misspelled key is a load error instead of silently ignored.
+func decodeStrict(b []byte, out any) error {
+	dec := yaml.NewDecoder(bytes.NewReader(b))
+	dec.KnownFields(true)
+	if err := dec.Decode(out); err != nil && !errors.Is(err, io.EOF) { // io.EOF: empty file
+		return err
+	}
+	return nil
+}
+
 // LoadPool reads every *.yaml in dir and returns cards and their metadata keyed
 // by id. A card in the pool carries its default printing. The pre-series list
 // format is refused.
@@ -114,7 +128,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, error) {
 			return nil, nil, fmt.Errorf("%s: old list format; move to `series:` + `cards:` (see data/cards/basic.yaml)", f)
 		}
 		var file cardFileYAML
-		if err := yaml.Unmarshal(b, &file); err != nil {
+		if err := decodeStrict(b, &file); err != nil {
 			return nil, nil, fmt.Errorf("%s: %w", f, err)
 		}
 		series := file.Series
@@ -193,7 +207,7 @@ func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta
 			return nil, err
 		}
 		var dy deckYAML
-		if err := yaml.Unmarshal(b, &dy); err != nil {
+		if err := decodeStrict(b, &dy); err != nil {
 			return nil, fmt.Errorf("%s: %w", f, err)
 		}
 		d := Deck{Name: dy.Name}

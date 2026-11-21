@@ -11,7 +11,7 @@ export interface CardBackProps {
 const LATTICE =
 	"repeating-linear-gradient(45deg, {colors.cardBack.pattern} 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, {colors.cardBack.pattern} 0 2px, transparent 2px 9px)";
 
-/** The face-down side of a card (deck, opponent's hand). Same back in every skin. */
+/** The face-down side of a card (deck, opponent's hand). Same back for every printing. */
 export function CardBack({ size, count }: CardBackProps) {
 	const box = CARD_BOX[size];
 	const medallion = size === "board" ? 34 : 40;

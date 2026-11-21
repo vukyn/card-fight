@@ -57,7 +57,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
 | `WEB-010` | done | Animate a summon: the card flies from the hand to its field slot |
 | `WEB-011` | done | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
-| `COL-001` | done | Card series, per-series id, rarity and per-card printings (skins) |
+| `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | open | Deck builder |
 | `COL-003` | open | Card shop: gacha packs per series with published odds |
 
@@ -174,7 +174,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
 
 - [ ] `WEB-006` **The 20 cards have no art.**
-      Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
+      Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games.
 
 - [ ] `COL-002` **There is no deck builder; decks are two hand-written YAML files (`data/decks/aggro.yaml`, `balanced.yaml`).**
       Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-003`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the server has no database today — YAML files under `data/` vs a new store), and whether the agent's deck can be built too.

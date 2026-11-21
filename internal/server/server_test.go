@@ -340,6 +340,60 @@ func TestWSSnapshotOnConnect(t *testing.T) {
 	}
 }
 
+// A deck line naming a printing reaches the human seat's hand as that printing.
+func TestWSHumanSeesPrinting(t *testing.T) {
+	cardsDir := t.TempDir()
+	decksDir := t.TempDir()
+	cardYAML := "series: { code: TST, name: Test }\ncards:\n  - { id: grunt, no: 1, name: Grunt, atk: 3, def: 2, rarity: common, printings: [{ style: normal }, { style: foil }] }\n"
+	if err := os.WriteFile(filepath.Join(cardsDir, "t.yaml"), []byte(cardYAML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for name, line := range map[string]string{"foildeck": "printing: foil", "plain": "printing: normal"} {
+		deckYAML := "name: " + name + "\ncards:\n  - { id: grunt, count: 30, " + line + " }\n"
+		if err := os.WriteFile(filepath.Join(decksDir, name+".yaml"), []byte(deckYAML), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pool, meta, err := cards.LoadPool(cardsDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decks, err := cards.LoadDecks(decksDir, pool, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seed := humanFirstSeed(t)
+	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI()}, pool, decks, &fakeLauncher{})
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	t.Cleanup(s.Close)
+	code, id, _ := postMatch(t, ts, `{"human_deck":"foildeck","agent_deck":"plain"}`)
+	if code != 200 {
+		t.Fatalf("code = %d", code)
+	}
+	c, ctx := dial(t, ts, id)
+	m := readMsg(t, ctx, c)
+	if msgType(m) != "snapshot" {
+		t.Fatalf("type = %s", msgType(m))
+	}
+	var raw struct {
+		Me struct {
+			Hand []map[string]any `json:"hand"`
+		} `json:"me"`
+	}
+	if err := json.Unmarshal(m["view"], &raw); err != nil {
+		t.Fatal(err)
+	}
+	if len(raw.Me.Hand) == 0 {
+		t.Fatal("empty hand")
+	}
+	for _, card := range raw.Me.Hand {
+		if card["printing"] != "foil" {
+			t.Fatalf("card %v: printing = %v, want foil", card["id"], card["printing"])
+		}
+	}
+}
+
 func TestWSPlayUpdatesState(t *testing.T) {
 	_, ts, _ := newTestServer(t)
 	_, id := createMatch(t, ts)
