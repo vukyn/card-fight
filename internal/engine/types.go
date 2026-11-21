@@ -16,6 +16,9 @@ type Card struct {
 	Name string `json:"name"`
 	ATK  int    `json:"atk"`
 	DEF  int    `json:"def"`
+	// Printing is the card's look (display only). No rule reads it, and the agent
+	// never sees it: see StripPrinting.
+	Printing string `json:"printing,omitempty"`
 }
 
 type Ruleset struct {

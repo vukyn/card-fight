@@ -7,27 +7,35 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-func cardsServer(t *testing.T, imagesDir string, images map[string]string) *httptest.Server {
+func cardsServer(t *testing.T, imagesDir string, meta map[string]cards.CardMeta) *httptest.Server {
 	t.Helper()
 	pool := map[string]engine.Card{
 		"wolf":  {ID: "wolf", Name: "Wolf", ATK: 3, DEF: 2},
 		"alpha": {ID: "alpha", Name: "Alpha", ATK: 1, DEF: 1},
 	}
-	s := New(Config{RunsDir: t.TempDir(), ImagesDir: imagesDir, Images: images}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	s := New(Config{RunsDir: t.TempDir(), ImagesDir: imagesDir, Meta: meta}, pool, map[string]cards.Deck{}, &fakeLauncher{})
 	ts := httptest.NewServer(s.Handler())
 	t.Cleanup(ts.Close)
 	t.Cleanup(s.Close)
 	return ts
 }
 
-func TestCardsEndpoint(t *testing.T) {
-	ts := cardsServer(t, t.TempDir(), map[string]string{"wolf": "wolf.webp"})
+func bas(no int, rarity string, printings ...cards.Printing) cards.CardMeta {
+	return cards.CardMeta{Series: cards.Series{Code: "BAS", Name: "Cơ bản"}, No: no, Rarity: rarity, Printings: printings}
+}
+
+func TestAPICardsShape(t *testing.T) {
+	ts := cardsServer(t, t.TempDir(), map[string]cards.CardMeta{
+		"wolf":  bas(2, "rare", cards.Printing{Style: "normal", Image: "wolf.webp"}, cards.Printing{Style: "foil"}),
+		"alpha": bas(1, "common", cards.Printing{Style: "normal"}),
+	})
 	resp, err := http.Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
@@ -40,11 +48,28 @@ func TestCardsEndpoint(t *testing.T) {
 	if resp.StatusCode != 200 || len(out) != 2 || out[0]["id"] != "alpha" || out[1]["id"] != "wolf" {
 		t.Fatalf("status=%d out=%v", resp.StatusCode, out)
 	}
-	if _, has := out[0]["image"]; has {
-		t.Fatalf("alpha must have no image key: %v", out[0])
+	for _, c := range out {
+		if _, has := c["image"]; has {
+			t.Fatalf("per-card image field must be gone: %v", c)
+		}
 	}
-	if out[1]["image"] != "/cards/img/wolf.webp" || out[1]["atk"] != float64(3) || out[1]["def"] != float64(2) || out[1]["name"] != "Wolf" {
-		t.Fatalf("wolf = %v", out[1])
+	wolf := out[1]
+	if wolf["atk"] != float64(3) || wolf["def"] != float64(2) || wolf["name"] != "Wolf" ||
+		wolf["no"] != float64(2) || wolf["rarity"] != "rare" {
+		t.Fatalf("wolf = %v", wolf)
+	}
+	if got, want := wolf["series"], map[string]any{"code": "BAS", "name": "Cơ bản"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("series = %v", got)
+	}
+	want := []any{
+		map[string]any{"style": "normal", "image": "/cards/img/wolf.webp"},
+		map[string]any{"style": "foil"},
+	}
+	if !reflect.DeepEqual(wolf["printings"], want) {
+		t.Fatalf("printings = %v", wolf["printings"])
+	}
+	if p := out[0]["printings"].([]any); len(p) != 1 || !reflect.DeepEqual(p[0], map[string]any{"style": "normal"}) {
+		t.Fatalf("alpha printings = %v", out[0]["printings"])
 	}
 }
 
@@ -128,7 +153,7 @@ func TestCardImageNameWithSpace(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(imagesDir, "big wolf.webp"), art, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	ts := cardsServer(t, imagesDir, map[string]string{"wolf": "big wolf.webp"})
+	ts := cardsServer(t, imagesDir, map[string]cards.CardMeta{"wolf": bas(1, "common", cards.Printing{Style: "normal", Image: "big wolf.webp"})})
 	resp, err := http.Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
@@ -139,7 +164,7 @@ func TestCardImageNameWithSpace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	img, _ := out[1]["image"].(string)
+	img, _ := out[1]["printings"].([]any)[0].(map[string]any)["image"].(string)
 	if img != "/cards/img/big%20wolf.webp" {
 		t.Fatalf("image = %q", img)
 	}

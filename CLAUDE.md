@@ -138,8 +138,8 @@ directories and `0o600` for files.
   is served; any other path except `/api/`, `/ws/`, `/mcp/`, `/cards/` gets `index.html`. Those four
   prefixes answer a JSON 404 when unmatched, never the app shell. The whole thing sits inside
   `hostAllowList`. Server tests inject a fake UI through `Config.UI` (`fstest.MapFS`).
-- **Card images**: `GET /api/cards` lists the pool with `image` URLs; `GET /cards/img/{file}` serves
-  from `data/cards/images/`. A YAML card's `image:` must be a **bare file name** (no `/`, `\`, `..`)
+- **Card images**: `GET /api/cards` lists each card with `printings[{style, image?}]` (`image` is a URL);
+  `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to

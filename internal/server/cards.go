@@ -15,21 +15,33 @@ import (
 // imageURLPrefix is where handleCardImage is mounted.
 const imageURLPrefix = "/cards/img/"
 
-// handleCards lists the card catalog, sorted by id. Card art is optional:
-// `image` is a ready URL and is omitted when the card has none.
+// handleCards lists the card catalog, sorted by id. A printing's art is optional:
+// `image` is a ready URL and is omitted when the printing has none.
 func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
-	type item struct {
-		ID    string `json:"id"`
-		Name  string `json:"name"`
-		ATK   int    `json:"atk"`
-		DEF   int    `json:"def"`
+	type printing struct {
+		Style string `json:"style"`
 		Image string `json:"image,omitempty"`
+	}
+	type item struct {
+		ID        string       `json:"id"`
+		Name      string       `json:"name"`
+		ATK       int          `json:"atk"`
+		DEF       int          `json:"def"`
+		Series    cards.Series `json:"series"`
+		No        int          `json:"no"`
+		Rarity    string       `json:"rarity"`
+		Printings []printing   `json:"printings"`
 	}
 	out := make([]item, 0, len(s.pool))
 	for id, c := range s.pool {
-		it := item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF}
-		if f := s.cfg.Images[id]; f != "" {
-			it.Image = imageURLPrefix + url.PathEscape(f)
+		m := s.cfg.Meta[id]
+		it := item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: m.Series, No: m.No, Rarity: m.Rarity, Printings: []printing{}}
+		for _, p := range m.Printings {
+			pr := printing{Style: p.Style}
+			if p.Image != "" {
+				pr.Image = imageURLPrefix + url.PathEscape(p.Image)
+			}
+			it.Printings = append(it.Printings, pr)
 		}
 		out = append(out, it)
 	}

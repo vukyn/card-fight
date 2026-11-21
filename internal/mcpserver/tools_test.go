@@ -27,7 +27,7 @@ func (f *fakeLessons) Write(id, t string) error {
 func namedDeck(n int, format, idp string) []engine.Card {
 	d := make([]engine.Card, n)
 	for i := range d {
-		d[i] = engine.Card{ID: fmt.Sprintf("%s%d", idp, i), Name: fmt.Sprintf(format, i), ATK: 5, DEF: 1}
+		d[i] = engine.Card{ID: fmt.Sprintf("%s%d", idp, i), Name: fmt.Sprintf(format, i), ATK: 5, DEF: 1, Printing: "foil"}
 	}
 	return d
 }
@@ -217,6 +217,39 @@ func TestNoLeakAcrossTools(t *testing.T) {
 	check("history", txt)
 	if !strings.Contains(txt, "draw") {
 		t.Fatalf("history unexpectedly lacks draw events: %s", txt)
+	}
+}
+
+// TestAgentNeverSeesPrinting: every deck card carries a printing; no tool result
+// may mention one, while the human seat's view still does.
+func TestAgentNeverSeesPrinting(t *testing.T) {
+	m, cs, _ := setup(t, true)
+	if v, _ := m.View(0); len(v.Me.Hand) == 0 || v.Me.Hand[0].Printing != "foil" {
+		t.Fatalf("human view lost printing; test vacuous: %+v", v.Me.Hand)
+	}
+	check := func(label, txt string) {
+		t.Helper()
+		if strings.Contains(txt, "printing") || strings.Contains(txt, "foil") {
+			t.Errorf("%s leaks printing: %s", label, txt)
+		}
+	}
+	txt, _ := call(t, cs, "wait_for_my_turn", nil)
+	check("wait", txt)
+	txt, _ = call(t, cs, "get_state", nil)
+	check("get_state", txt)
+	txt, _ = call(t, cs, "legal_actions", nil)
+	check("legal", txt)
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "summon:0:0:attack", "reason": "go"})
+	if isErr {
+		t.Fatal(txt)
+	}
+	check("play summon", txt)
+	txt, _ = call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "pass"})
+	check("play end_turn", txt)
+	txt, _ = call(t, cs, "get_history", map[string]any{"since_turn": 0})
+	check("history", txt)
+	if !strings.Contains(txt, "summon") {
+		t.Fatalf("history lacks the summon; test vacuous: %s", txt)
 	}
 }
 

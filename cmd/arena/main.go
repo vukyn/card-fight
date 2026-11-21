@@ -57,15 +57,11 @@ func main() {
 		os.Exit(2)
 	}
 
-	pool, err := cards.LoadPool(filepath.Join(*data, "cards"))
+	pool, meta, err := cards.LoadPool(filepath.Join(*data, "cards"))
 	if err != nil {
 		log.Fatal(err)
 	}
-	images, err := cards.LoadImages(filepath.Join(*data, "cards"))
-	if err != nil {
-		log.Fatal(err)
-	}
-	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool)
+	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool, meta)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -76,7 +72,7 @@ func main() {
 	cfg := server.Config{
 		RunsDir:   *runs,
 		ImagesDir: filepath.Join(*data, "cards", "images"),
-		Images:    images,
+		Meta:      meta,
 		UI:        web.FS(),
 	}
 	var chatService *chat.Service

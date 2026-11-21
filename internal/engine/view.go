@@ -89,3 +89,57 @@ func ViewEvents(evts []Event, viewer PlayerID) []Event {
 	}
 	return out
 }
+
+// StripPrinting returns a deep copy of v with every card's Printing cleared. The
+// agent must not learn how a card looks, so every view it receives goes through it.
+func StripPrinting(v PlayerView) PlayerView {
+	v.Me = stripSide(v.Me)
+	v.Opponent = stripSide(v.Opponent)
+	if v.Winner != nil {
+		w := *v.Winner
+		v.Winner = &w
+	}
+	return v
+}
+
+func stripSide(s SideView) SideView {
+	s.Field = append([]*Unit(nil), s.Field...)
+	for i, u := range s.Field {
+		if u != nil {
+			c := *u
+			c.Card.Printing = ""
+			s.Field[i] = &c
+		}
+	}
+	s.Discard = stripCards(s.Discard)
+	s.Hand = stripCards(s.Hand)
+	return s
+}
+
+func stripCards(cs []Card) []Card {
+	if cs == nil {
+		return nil
+	}
+	out := make([]Card, len(cs))
+	for i, c := range cs {
+		c.Printing = ""
+		out[i] = c
+	}
+	return out
+}
+
+// StripPrintingEvents returns deep copies of evts with every card's Printing cleared.
+func StripPrintingEvents(evts []Event) []Event {
+	out := make([]Event, len(evts))
+	for i, e := range evts {
+		e = cloneEvent(e)
+		if e.Card != nil {
+			e.Card.Printing = ""
+		}
+		if e.Target != nil {
+			e.Target.Printing = ""
+		}
+		out[i] = e
+	}
+	return out
+}

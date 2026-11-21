@@ -309,13 +309,14 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader,
 
 // reviewPrompt builds the post-game review prompt from the final view.
 func (l *Launcher) reviewPrompt(m *match.Match) string {
-	v, _ := m.View(m.Agent)
+	pv, _ := m.View(m.Agent)
+	v := engine.StripPrinting(pv)
 	outcome := "thua"
 	if v.Winner != nil && *v.Winner == m.Agent {
 		outcome = "thắng"
 	}
 	reason := "không rõ"
-	for _, e := range m.History(m.Agent, 0) {
+	for _, e := range match.StripPrintingEntries(m.History(m.Agent, 0)) {
 		if e.Type == engine.EvGameOver && e.Detail != "" {
 			reason = e.Detail
 		}
