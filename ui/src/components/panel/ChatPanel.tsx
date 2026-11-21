@@ -56,7 +56,16 @@ export function ChatPanel({ lines, status, onSend, onToggle, inputRef, onEscape 
 		setText("");
 	};
 
+	// A key already held when focus arrived (the `C` that focused the input) repeats into it;
+	// those repeats are not typing until the player presses a key here.
+	const heldFromOutside = useRef(false);
+
 	const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+		if (event.repeat && heldFromOutside.current) {
+			event.preventDefault();
+			return;
+		}
+		heldFromOutside.current = false;
 		if (event.key !== "Escape") return;
 		event.preventDefault();
 		if (onEscape) onEscape();
@@ -113,8 +122,14 @@ export function ChatPanel({ lines, status, onSend, onToggle, inputRef, onEscape 
 					color="panel.fg"
 					_placeholder={{ color: "panel.muted" }}
 					value={text}
-					disabled={lock !== undefined}
+					// Locked, the input stays focusable: a disabled field that has focus drops it to the
+					// page, and the table would then play the next letters typed for the chat.
+					readOnly={lock !== undefined}
+					aria-disabled={lock !== undefined ? "true" : undefined}
 					onChange={(event) => setText(event.target.value)}
+					onFocus={() => {
+						heldFromOutside.current = true;
+					}}
 					onKeyDown={onKeyDown}
 				/>
 				<Button type="submit" size="sm" bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} disabled={lock !== undefined || trimmed === ""}>

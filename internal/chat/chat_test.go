@@ -189,6 +189,7 @@ func readArgsLog(t *testing.T, p string) []argsRun {
 func TestChatArgsSandboxed(t *testing.T) {
 	want := []string{
 		"-p",
+		"--no-session-persistence",
 		"--output-format", "text",
 		"--model", "haiku",
 		"--tools", "",
@@ -219,13 +220,19 @@ func TestChatArgsSandboxed(t *testing.T) {
 		t.Fatalf("dir = %s", dir)
 	}
 	info, err := os.Stat(dir)
-	if err != nil || info.Mode().Perm() != 0o750 {
-		t.Fatalf("chat dir perm = %v (%v)", info.Mode().Perm(), err)
+	if err != nil {
+		t.Fatalf("stat chat dir: %v", err)
+	}
+	if info.Mode().Perm() != 0o750 {
+		t.Fatalf("chat dir perm = %v", info.Mode().Perm())
 	}
 	cfgPath := filepath.Join(dir, mcpConfigFile)
 	info, err = os.Stat(cfgPath)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf(".mcp.json perm = %v (%v)", info.Mode().Perm(), err)
+	if err != nil {
+		t.Fatalf("stat .mcp.json: %v", err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Fatalf(".mcp.json perm = %v", info.Mode().Perm())
 	}
 	var cfg map[string]map[string]any
 	b, _ := os.ReadFile(cfgPath)
@@ -407,6 +414,33 @@ func TestChatRateCapPerTurn(t *testing.T) {
 	}
 	if n := len(m.Chat()); n != 6 {
 		t.Fatalf("chat lines = %d, want 6 (rejected sends are not recorded)", n)
+	}
+}
+
+// If runs/<match>/chat cannot be prepared, the chat Claude is never run (it would run in the
+// process cwd); the player line is still kept and the slot is freed.
+func TestChatSkipsCallWithoutPreparedDir(t *testing.T) {
+	m := defaultMatch(t)
+	// A file where the chat dir should be makes PrepareDir fail.
+	if err := os.MkdirAll(m.RunDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(m.RunDir, "chat"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := &fakeRunner{reply: "haha"}
+	s := newService(t, r, Options{})
+	s.Attach(m)
+	say(t, s, m, "chào")
+	waitIdle(t, s, m)
+	if calls, _, _ := r.stats(); calls != 0 {
+		t.Fatalf("runner calls = %d, want 0 without a prepared dir", calls)
+	}
+	if n := len(claudeLines(m)); n != 0 {
+		t.Fatalf("claude lines = %d, want 0", n)
+	}
+	if st := m.ChatStatus(); st.Busy {
+		t.Fatalf("status = %+v, want idle", st)
 	}
 }
 

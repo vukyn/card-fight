@@ -375,7 +375,8 @@ export const ChatTypingKeepsTableKeysOff: Story = {
 
 /**
  * Enter in the chat sends `{type:"chat"}` once. While the chat Claude replies the input is locked
- * and says so; `C` cannot reach it, so the table keeps the keyboard. The reply unlocks it.
+ * and says so; focus stays in it until Esc, then `C` cannot reach it, so the table keeps the
+ * keyboard. The reply unlocks it.
  */
 export const ChatSend: Story = {
 	play: async ({ canvasElement }) => {
@@ -389,8 +390,12 @@ export const ChatSend: Story = {
 
 		transport.emit({ type: "chat", line: { from: "me", text: "gg wp", turn: 3, seq: 1 } });
 		transport.emit({ type: "chat_status", on: true, busy: true, left: 2 });
-		await waitFor(() => expect(chatInput()).toBeDisabled());
+		await waitFor(() => expect(chatInput()).toHaveAttribute("aria-disabled", "true"));
 		await expect(canvas.getByText("Claude đang gõ…")).toBeInTheDocument();
+		// The lock keeps focus in the input; Esc hands the keyboard back, and `C` cannot return it.
+		await expect(chatInput()).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(chatInput()).not.toHaveFocus());
 		await userEvent.keyboard("c");
 		await expect(chatInput()).not.toHaveFocus();
 		await userEvent.keyboard("{ArrowRight}{Enter}");
@@ -399,9 +404,56 @@ export const ChatSend: Story = {
 
 		transport.emit({ type: "chat", line: { from: "claude", text: "Ván này còn dài!", turn: 3, seq: 2 } });
 		transport.emit({ type: "chat_status", on: true, busy: false, left: 2 });
-		await waitFor(() => expect(chatInput()).toBeEnabled());
+		await waitFor(() => expect(chatInput()).not.toHaveAttribute("aria-disabled"));
 		await expect(canvas.getByRole("log", { name: "Tin chat" })).toHaveTextContent("Claude: Ván này còn dài!");
 		await expect(chats()).toEqual(["gg wp"]);
+	},
+};
+
+/**
+ * The chat locks while the player is typing in it (Claude starts a comment on a game event).
+ * Focus stays in the input, so the next letters and Enter are ignored typing, never table keys:
+ * nothing is played and nothing is sent.
+ */
+export const ChatLockWhileTypingPlaysNothing: Story = {
+	play: async () => {
+		await connect(snapshot(main1.view));
+		await userEvent.keyboard("c");
+		await waitFor(() => expect(chatInput()).toHaveFocus());
+		await userEvent.keyboard("hay");
+		await expect(chatInput()).toHaveValue("hay");
+
+		transport.emit({ type: "chat_status", on: true, busy: true, left: 3 });
+		await waitFor(() => expect(chatInput()).toHaveAttribute("aria-disabled", "true"));
+		await userEvent.keyboard("tb{Enter}");
+		await expect(plays()).toEqual([]);
+		await expect(transport.sent).toEqual([]);
+		await expect(chatInput()).toHaveFocus();
+		await expect(chatInput()).toHaveValue("hay");
+	},
+};
+
+/** An auto-repeat keydown, as a held key sends it (user-event never sets `repeat`). */
+const repeatKey = (target: HTMLElement, key: string) =>
+	target.dispatchEvent(new KeyboardEvent("keydown", { key, code: `Key${key.toUpperCase()}`, repeat: true, bubbles: true, cancelable: true }));
+
+/**
+ * Holding `C` focuses the chat once; its repeats are cancelled, so they do not type "ccc". Once
+ * the player presses a key in the input, a held key repeats as usual.
+ */
+export const ChatHeldKeyTypesNothing: Story = {
+	play: async () => {
+		await connect(snapshot(main1.view));
+		await userEvent.keyboard("c");
+		await waitFor(() => expect(chatInput()).toHaveFocus());
+		// dispatchEvent returns false when the default (typing the letter) was prevented.
+		await expect(repeatKey(chatInput(), "c")).toBe(false);
+		await expect(repeatKey(chatInput(), "c")).toBe(false);
+		await expect(chatInput()).toHaveValue("");
+		await userEvent.keyboard("o");
+		await expect(repeatKey(chatInput(), "o")).toBe(true);
+		await expect(chatInput()).toHaveValue("o");
+		await expect(plays()).toEqual([]);
 	},
 };
 

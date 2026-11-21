@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -278,6 +279,24 @@ func TestCreateMatchAfterGameOver(t *testing.T) {
 	}
 	if len(l.stopped()) != 0 {
 		t.Fatal("Stop called for a finished, idle match")
+	}
+}
+
+// Replacing a finished match without force still detaches its chat: a tab left on the old
+// match cannot spend chat replies (or subscription quota) on it.
+func TestCreateMatchDetachesOldChat(t *testing.T) {
+	s, ts, _ := newChatServer(t)
+	_, old := createMatch(t, ts)
+	m := s.Match(old)
+	finish(t, m)
+	if code, _ := createMatch(t, ts); code != 200 {
+		t.Fatalf("code = %d", code)
+	}
+	if _, err := s.cfg.Chat.Say(m, "còn đó không?"); !errors.Is(err, chat.ErrNotAttached) {
+		t.Fatalf("Say on the replaced match: err = %v, want ErrNotAttached", err)
+	}
+	if n := len(m.Chat()); n != 0 {
+		t.Fatalf("old match chat lines = %d, want 0", n)
 	}
 }
 

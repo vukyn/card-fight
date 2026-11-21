@@ -38,13 +38,14 @@ Luật:
 
 // BuildArgs returns the chat Claude's CLI arguments. The prompt is written to stdin.
 // The sandbox is at least as strict as the playing agent's: no built-in tools, only the
-// empty MCP config, no --allowedTools, no session resume, project settings only.
+// empty MCP config, no --allowedTools, no session resume or session files, project settings only.
 func BuildArgs(model string) []string {
 	if model == "" {
 		model = "haiku"
 	}
 	return []string{
 		"-p",
+		"--no-session-persistence",
 		"--output-format", "text",
 		"--model", model,
 		"--tools", "",
@@ -114,4 +115,7 @@ func (r CLIRunner) Reply(ctx context.Context, dir, prompt string) (string, error
 	return out.String(), nil
 }
 
-var errNoRunner = errors.New("chat: no runner")
+var (
+	errNoRunner = errors.New("chat: no runner")
+	errNoDir    = errors.New("chat: chat dir was not prepared")
+)

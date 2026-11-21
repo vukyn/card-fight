@@ -95,10 +95,12 @@ match spends subscription quota: one play session plus one review session.
 Never widen any of these. A test asserts the empty `--tools` argument survives the command line.
 
 - **The banter chat runs a second, separate Claude** (`AGT-008`), built by `BuildArgs` in
-  `internal/chat/runner.go`: `-p --output-format text --model haiku --tools ""
-  --strict-mcp-config --mcp-config .mcp.json --setting-sources project --system-prompt <fixed>`,
-  prompt on stdin, env `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, cwd `runs/<id>/chat/` holding only an
-  empty `{"mcpServers":{}}`. No tools, no MCP server, no `--allowedTools`, no `--resume`; 30 s
+  `internal/chat/runner.go`: `-p --no-session-persistence --output-format text --model haiku
+  --tools "" --strict-mcp-config --mcp-config .mcp.json --setting-sources project
+  --system-prompt <fixed>`, prompt on stdin, env `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, cwd
+  `runs/<id>/chat/` holding only an empty `{"mcpServers":{}}` (if that dir cannot be prepared,
+  calls are skipped, never run in the process cwd). No tools, no MCP server, no `--allowedTools`,
+  no `--resume`, no session files; the chat is detached whenever its match is replaced; 30 s
   timeout, one call at a time, at most 3 replies per turn. Its prompt is built from the human
   seat's `History` + the chat (player text framed as untrusted), never the agent's `View` or hand.
   **The playing agent never receives chat**: chat is not in entries, `History`, `View`, MCP results
@@ -155,8 +157,11 @@ directories and `0o600` for files.
   Claude's moves, `C` focuses the chat input (without typing a "c"; nothing while the chat is
   locked), where Enter sends and Esc returns focus to the table (`data-duel-root`). `useDuelKeys`
   ignores typing in form fields, so no duel key acts while you type in the chat, and is disabled
-  during dialogs and in the log, so those keep Enter/Space. The chat input and send button are
-  disabled while the server's `chat_status` says off, busy (Claude typing) or no replies left. The UI never evaluates rules: it only offers `legal` actions.
+  during dialogs and in the log, so those keep Enter/Space. While the server's `chat_status` says
+  off, busy (Claude typing) or no replies left, the send button is disabled and the chat input is
+  `readOnly` + `aria-disabled`, never `disabled`: a disabled input drops its focus to `body`,
+  and the table would then play the letters typed for the chat. The UI never evaluates rules: it
+  only offers `legal` actions.
 
 ## Gotchas
 

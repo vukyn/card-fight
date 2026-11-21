@@ -33,6 +33,13 @@ const input = (canvasElement: HTMLElement) => within(canvasElement).getByRole("t
 const sendButton = (canvasElement: HTMLElement) => within(canvasElement).getByRole("button", { name: "Gửi" });
 const reason = (canvasElement: HTMLElement) => within(canvasElement).getByRole("status");
 
+/** Locked, the input stays focusable (read-only, `aria-disabled`); only the send button is disabled. */
+async function expectLocked(canvasElement: HTMLElement) {
+	await expect(input(canvasElement)).toHaveAttribute("aria-disabled", "true");
+	await expect(input(canvasElement)).toHaveAttribute("readonly");
+	await expect(sendButton(canvasElement)).toBeDisabled();
+}
+
 /** No line yet: a hint names the key, the input is open and no lock reason shows. */
 export const Empty: Story = {
 	args: { lines: [] },
@@ -40,6 +47,8 @@ export const Empty: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Chưa có tin nào. Nhấn C để chat.")).toBeInTheDocument();
 		await expect(input(canvasElement)).toBeEnabled();
+		await expect(input(canvasElement)).not.toHaveAttribute("aria-disabled");
+		await expect(input(canvasElement)).not.toHaveAttribute("readonly");
 		await expect(reason(canvasElement)).toHaveTextContent("");
 	},
 };
@@ -77,8 +86,7 @@ export const Conversation: Story = {
 export const Disabled: Story = {
 	args: { status: { on: false, busy: false, left: 3 } },
 	play: async ({ canvasElement, args }) => {
-		await expect(input(canvasElement)).toBeDisabled();
-		await expect(sendButton(canvasElement)).toBeDisabled();
+		await expectLocked(canvasElement);
 		await expect(reason(canvasElement)).toHaveTextContent("Chat đang tắt");
 		const chatSwitch = within(canvasElement).getByRole("switch", { name: "Bật chat" });
 		await expect(chatSwitch).toHaveAttribute("aria-checked", "false");
@@ -87,12 +95,11 @@ export const Disabled: Story = {
 	},
 };
 
-/** Claude is replying: nothing can be typed or sent until it is done. */
+/** Claude is replying: nothing can be typed or sent until it is done, Enter included. */
 export const Busy: Story = {
 	args: { status: { on: true, busy: true, left: 2 } },
 	play: async ({ canvasElement, args }) => {
-		await expect(input(canvasElement)).toBeDisabled();
-		await expect(sendButton(canvasElement)).toBeDisabled();
+		await expectLocked(canvasElement);
 		await expect(reason(canvasElement)).toHaveTextContent("Claude đang gõ…");
 		await userEvent.type(input(canvasElement), "nhanh lên{Enter}");
 		await expect(input(canvasElement)).toHaveValue("");
@@ -104,8 +111,7 @@ export const Busy: Story = {
 export const Capped: Story = {
 	args: { status: { on: true, busy: false, left: 0 } },
 	play: async ({ canvasElement, args }) => {
-		await expect(input(canvasElement)).toBeDisabled();
-		await expect(sendButton(canvasElement)).toBeDisabled();
+		await expectLocked(canvasElement);
 		await expect(reason(canvasElement)).toHaveTextContent("Hết lượt chat, chờ lượt sau");
 		await userEvent.type(input(canvasElement), "còn không?{Enter}");
 		await expect(args.onSend).not.toHaveBeenCalled();

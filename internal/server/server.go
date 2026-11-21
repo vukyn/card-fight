@@ -216,6 +216,12 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			}
 			old.Close()
 			s.current = nil
+		default:
+			// Over and idle: the old match stays viewable, but its chat stops like on the forced
+			// path, so a tab left on it cannot spend chat replies.
+			if s.cfg.Chat != nil {
+				s.cfg.Chat.Detach(old)
+			}
 		}
 	}
 	g, err := engine.New(s.cfg.Ruleset, [2][]engine.Card{hd.Cards, ad.Cards}, s.cfg.Seed())

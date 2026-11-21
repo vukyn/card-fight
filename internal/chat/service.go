@@ -85,7 +85,7 @@ func NewService(o Options) *Service {
 func (s *Service) Attach(m *match.Match) {
 	dir, err := PrepareDir(m)
 	if err != nil {
-		log.Printf("chat %s: prepare dir: %v", m.ID, err) // calls then fail silently
+		log.Printf("chat %s: prepare dir: %v", m.ID, err) // calls are then skipped silently
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	s.mu.Lock()
@@ -244,6 +244,10 @@ func (s *Service) run(m *match.Match, st *state, t Trigger) {
 func (s *Service) call(m *match.Match, st *state, t Trigger) (string, error) {
 	if s.opts.Runner == nil {
 		return "", errNoRunner
+	}
+	// Without its prepared dir the call would run in the process cwd; skip it instead.
+	if st.dir == "" {
+		return "", errNoDir
 	}
 	prompt := BuildPrompt(m, t)
 	ctx, cancel := context.WithTimeout(st.ctx, s.opts.Timeout)

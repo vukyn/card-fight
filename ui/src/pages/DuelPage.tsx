@@ -8,7 +8,7 @@ import { getCards } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { useDuelCursor, useDuelKeys, useMatch, useSkin, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo } from "@/types";
-import { boardEffects, replayMarks, toTableProps, type BoardEffect } from "@/utils";
+import { boardEffects, chatInputLock, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
 export interface DuelPageProps {
 	matchId: string;
@@ -82,8 +82,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			onShortcut(key) {
 				if (key === "K") return cycleSkin();
 				if (key === "L") return setLogMode(true);
-				// A locked (disabled) input takes no focus: the keyboard stays on the table.
-				if (key === "C") return chatInputRef.current?.focus();
+				// A locked input stays focusable (so typing into it never falls through to the table),
+				// so `C` must not move the keyboard there while it is locked.
+				if (key === "C") return chatInputLock(state.chatStatus) === undefined ? chatInputRef.current?.focus() : undefined;
 				if (key === "Space") return replay.skip();
 				const type = SHORTCUT_ACTION[key];
 				const action = legal.find((entry) => entry.type === type);
