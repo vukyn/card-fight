@@ -14,4 +14,17 @@ describe("useDuelKeys", () => {
 		expect(handlers.onCursor).toHaveBeenCalledWith("view");
 		expect(handlers.onShortcut).not.toHaveBeenCalled();
 	});
+
+	it("C fires chat focus once while held", () => {
+		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
+		const preventDefault = vi.fn();
+		duelKeyDown(press("c", { preventDefault }), handlers);
+		duelKeyDown(press("C", { repeat: true, preventDefault }), handlers);
+		duelKeyDown(press("c", { metaKey: true }), handlers);
+		expect(handlers.onShortcut).toHaveBeenCalledTimes(1);
+		expect(handlers.onShortcut).toHaveBeenCalledWith("C");
+		// The press that moves focus into the chat input must not also type a "c" into it.
+		expect(preventDefault).toHaveBeenCalledTimes(2);
+		expect(handlers.onCursor).not.toHaveBeenCalled();
+	});
 });

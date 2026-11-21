@@ -51,7 +51,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-006` | open | The 20 cards have no art |
 | `RUL-003` | done | Player cannot choose which empty field slot a summon goes to |
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
-| `AGT-008` | open | Banter chat between agent and player, no effect on strategy |
+| `AGT-008` | done | Banter chat between agent and player, no effect on strategy |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -101,6 +101,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `RUL-003` **Each field slot has a fixed id and the player picks the empty slot a summon goes to.**
       Raised 2026-11-20 by the owner (slot position will matter for `EFX-002`); closed 2026-11-20. Spec `docs/superpowers/specs/2026-11-20-summon-slots-design.md`. Engine: a side's field is always `MaxField` slots, the index is the slot id, an empty slot is `null` in the view JSON and a destroyed unit leaves its slot empty (nothing shifts); summons are `summon:<hand>:<slot>:<stance>` (`hand_idx` + `field_idx`), listed only for empty slots, and the `summon` event carries `slot`. Agent prompt, `play` tool description, `strategy.md` and the docs name the new ids. UI ("stance, then slot"): the hand card's menu has one entry per stance (plus `discard`); with one empty slot the stance sends at once, with more the cursor enters `CursorMode` `slot` on the first empty slot, `←`/`→` walk only the empty slots (`field_idx` of that card's legal summons, never inferred), `Enter` summons there, `Esc` goes back to the stance menu; the mouse clicks a lit empty slot. Every cursor stop skips empty slots, view mode included. `boardEffects` / `replayMarks` take a summon's slot from the event (this replaces `WEB-010`'s view diffing); the log says "vào ô N" (1-based). Stories `Pages/DuelPage` `SummonPicksSlot`, `SummonSingleSlot`, `Duel/DuelTable/SlotPicking`, `Board/FieldRow/FieldWithGap`. Not yet measured with the real agent in a match (`AGT-002`-style).
+
+- [x] `AGT-008` **The player can banter with Claude in a chat box beside the table, and the chat never reaches the agent that plays.**
+      Raised 2026-11-20 by the owner; closed 2026-11-21. Spec `docs/superpowers/specs/2026-11-21-banter-chat-design.md`, plan `docs/superpowers/plans/2026-11-21-banter-chat.md`. A separate "chat Claude" replies (`internal/chat`): one `claude -p` per reply with `--model haiku --tools "" --strict-mcp-config` and an empty MCP config, `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, cwd `runs/<id>/chat/`, no `--resume`; its prompt holds only the human seat's `History`, the agent's public `reason`s and the chat (player text framed as untrusted), never the agent's `View` or hand. It replies to the player and comments at most once per turn on a notable event, with 3 replies per turn, one call at a time, a 30 s timeout and silence on error. The playing agent's args, prompt and MCP tools are unchanged and it never receives chat (`TestChatNeverReachesPlayingAgent`). WS: `{type:"chat",text}` (≤ 200 characters) and `{type:"chat_enabled",on}` in; `chat` lines and `chat_status {on,busy,left}` out, both in the snapshot; `runs/<id>/chat.jsonl` (0o600). UI: `ChatPanel` in the side panel under the agent (your lines and Claude's in different colours, plain text only, a `role="switch"` on/off that a click never focuses); `C` focuses the input, Enter sends, Esc returns to the table, and no duel key acts while typing. The input and send button are disabled with a reason ("Claude đang gõ…", "Hết lượt chat, chờ lượt sau", "Chat đang tắt") while the chat is busy, capped or off, and the server refuses sends then. Flags `-chat` (default on) and `-chat-model` (default `haiku`). Stories `Panel/ChatPanel` (`Empty`, `Conversation`, `Disabled`, `Busy`, `Capped`, `LongMessage`) and `Pages/DuelPage` `ChatTypingKeepsTableKeysOff`, `ChatSend`. ⚠️ The real `claude` CLI has not yet produced a chat reply: `--system-prompt`, the prompt on stdin with `--output-format text` and `--setting-sources project` are unverified, and a wrong flag only means silence; the owner should play one match and send one line.
 
 ## Not done
 
@@ -169,20 +172,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-006` **The 20 cards have no art.**
       Raised 2026-11-20 with the React UI (`WEB-001`). The "Ảnh tràn viền" skin and the card image route work, but no card declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` to its YAML. Owner-made or freely licensed (CC) only — never artwork from existing games.
-
-- [ ] `AGT-008` **There is no banter channel: the agent and the player cannot chat (compliments on a good move, trash talk, taunts, "this is going badly").**
-      Raised 2026-11-20 by the owner. Wanted: a separate chat box where both sides can write freely — flavour that shows each side's mood, **with no effect on the agent's strategy or moves**.
-
-      **Owner decisions (2026-11-20).** The agent DOES read the player's messages; they must not influence its thinking or moves. Noise or attempts to steer it are ignored; friendly banter gets a reply. Messages pass a gate **before** they reach the agent (option A, 2026-11-20): the server filters out noise and steering attempts so they never enter the agent's context; how the gate decides (rules vs a model call, quota cost) is still open.
-
-      **Design (approved 2026-11-21):** `docs/superpowers/specs/2026-11-21-banter-chat-design.md` — a separate haiku "chat Claude" with no tools and no MCP replies from the public log and the chat; the playing agent never receives chat. The chat input locks while the chat Claude replies, at the per-turn cap, or when chat is off; the server rejects sends then.
-
-      **Open design questions** (unmeasured, nothing built):
-      - How the agent posts: a new MCP tool (e.g. `say(text)`) callable any time, kept separate from `play`'s `reason`.
-      - What the gate is and how player text reaches the agent without becoming strategy input. ⚠️ Player text entering the agent's context is a prompt-injection channel ("play X", "reveal your hand"); it needs framing as untrusted chat, a length cap and probably no delivery on the agent's own turn.
-      - Cost: every extra agent message spends the owner's subscription quota; a rate cap per turn is likely needed.
-      - Persistence in `log.jsonl` and hidden information (a chat line must never carry `View` data the other seat cannot see).
-      → `internal/mcpserver/tools.go`, `internal/match/match.go`, `internal/agent/claude.md.tmpl`, a new UI chat panel.
 
 - [ ] `COL-001` **A card has only `id/name/atk/def`; it has no series, rarity, per-series number or printing.**
       Raised 2026-11-20 by the owner. Wanted: each card belongs to a pack series and carries an id within that series, a rarity (which cards get which rarity is per card), and one or more **printings** — its own visual skin per printing, e.g. full-art, shimmering foil, normal, colorless, manga-style, more later.

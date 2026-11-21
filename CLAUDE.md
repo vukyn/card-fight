@@ -94,6 +94,18 @@ match spends subscription quota: one play session plus one review session.
 
 Never widen any of these. A test asserts the empty `--tools` argument survives the command line.
 
+- **The banter chat runs a second, separate Claude** (`AGT-008`), built by `BuildArgs` in
+  `internal/chat/runner.go`: `-p --output-format text --model haiku --tools ""
+  --strict-mcp-config --mcp-config .mcp.json --setting-sources project --system-prompt <fixed>`,
+  prompt on stdin, env `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, cwd `runs/<id>/chat/` holding only an
+  empty `{"mcpServers":{}}`. No tools, no MCP server, no `--allowedTools`, no `--resume`; 30 s
+  timeout, one call at a time, at most 3 replies per turn. Its prompt is built from the human
+  seat's `History` + the chat (player text framed as untrusted), never the agent's `View` or hand.
+  **The playing agent never receives chat**: chat is not in entries, `History`, `View`, MCP results
+  or `log.jsonl` (it goes to `runs/<id>/chat.jsonl`), and `agent`/`mcpserver` do not import
+  `internal/chat` (`TestChatNeverReachesPlayingAgent`). Keep the chat sandbox at least as strict
+  as the agent's.
+
 **Hidden information.** Every action goes through `engine.Apply`, which rejects anything not in
 `LegalActions`; the UI and MCP never evaluate rules. MCP results are filtered through
 `View`/`ViewEvents` for the agent's seat, and WS messages through the human's seat, so neither
@@ -140,8 +152,11 @@ directories and `0o600` for files.
   (the mouse clicks a lit empty slot). `V` view mode (the cursor reaches
   every visible card, yours and Claude's, on any turn; Enter does nothing, Esc/V go back), `B` enter battle,
   `E` end battle, `T` end turn, `K` cycle skin, `L` open/close the log, Space skips the replay of
-  Claude's moves. `useDuelKeys` ignores typing in form fields and is disabled during dialogs and in
-  the log, so those keep Enter/Space. The UI never evaluates rules: it only offers `legal` actions.
+  Claude's moves, `C` focuses the chat input (without typing a "c"; nothing while the chat is
+  locked), where Enter sends and Esc returns focus to the table (`data-duel-root`). `useDuelKeys`
+  ignores typing in form fields, so no duel key acts while you type in the chat, and is disabled
+  during dialogs and in the log, so those keep Enter/Space. The chat input and send button are
+  disabled while the server's `chat_status` says off, busy (Claude typing) or no replies left. The UI never evaluates rules: it only offers `legal` actions.
 
 ## Gotchas
 

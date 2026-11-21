@@ -55,8 +55,11 @@ export function useMatch(id: string, deps: UseMatchDeps = {}) {
 
 	const play = useCallback((actionId: string) => socketRef.current?.send({ type: "play", action_id: actionId }), []);
 	const restart = useCallback(() => socketRef.current?.send({ type: "restart_agent" }), []);
+	// Banter chat goes to the chat Claude only; the server refuses a line while the chat is locked.
+	const sendChat = useCallback((text: string) => socketRef.current?.send({ type: "chat", text }), []);
+	const setChatEnabled = useCallback((on: boolean) => socketRef.current?.send({ type: "chat_enabled", on }), []);
 
 	const connection = link.status === "open" ? "open" : link.status === "connecting" ? "connecting" : "lost";
 	const state: MatchState = { ...match, connection };
-	return { state, play, restart, link: link.status, gone: link.status === "gone", replay };
+	return { state, play, restart, sendChat, setChatEnabled, link: link.status, gone: link.status === "gone", replay };
 }

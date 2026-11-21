@@ -59,6 +59,8 @@ export interface DuelTableProps {
 	log: GameEvent[];
 	agent: AgentState;
 	agentItems: AgentItem[];
+	/** The banter chat panel, placed in the side panel under the agent. */
+	chat?: ReactNode;
 	/** Card shown in the detail panel; defaults to the hovered card, then the card under the cursor. */
 	detail?: Card;
 	/** Whether Claude's moves are still being replayed; defaults to `replay !== undefined`. */
@@ -139,6 +141,8 @@ function useHovered(): [CursorPos | undefined, (next: CursorPos | undefined) => 
 		setHovered((previous) => (previous?.row === next?.row && previous?.idx === next?.idx ? previous : next));
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
+			// Typing in a form field (the chat input) is not a table key.
+			if (event.target instanceof HTMLElement && ["INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
 			if (TABLE_KEYS.has(event.key.length === 1 ? event.key.toLowerCase() : event.key)) setHovered(undefined);
 		};
 		window.addEventListener("keydown", onKeyDown);
@@ -259,6 +263,7 @@ export function DuelTable({
 	log,
 	agent,
 	agentItems,
+	chat,
 	detail,
 	replaying = replay !== undefined,
 	logFocused = false,
@@ -463,6 +468,7 @@ export function DuelTable({
 							onNewGame={onNewGame}
 						/>
 					}
+					chat={chat}
 					log={<GameLog events={log} you={view.you} focused={logFocused} />}
 				/>
 			</Box>

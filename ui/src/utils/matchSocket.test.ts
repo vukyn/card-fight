@@ -131,7 +131,7 @@ describe("createMatchSocket", () => {
 		createMatchSocket("m1", (m) => (state = reduceMatch(state, m)), () => {}, { WebSocket: FakeWS, retryMs: 10 });
 		const first = FakeSocket.instances[0];
 		first.open();
-		first.receive({ type: "snapshot", view, legal: [], entries: [event(0), event(1)], agent: [], agent_status: null });
+		first.receive({ type: "snapshot", view, legal: [], entries: [event(0), event(1)], agent: [], agent_status: null, chat: [], chat_status: { on: true, busy: false, left: 3 } });
 		first.receive({ type: "entries", entries: [event(2)] });
 		expect(state.log).toHaveLength(3);
 
@@ -139,7 +139,7 @@ describe("createMatchSocket", () => {
 		vi.advanceTimersByTime(10);
 		const second = FakeSocket.instances[1];
 		second.open();
-		second.receive({ type: "snapshot", view, legal: [], entries: [event(0), event(1), event(2)], agent: [], agent_status: null });
+		second.receive({ type: "snapshot", view, legal: [], entries: [event(0), event(1), event(2)], agent: [], agent_status: null, chat: [], chat_status: { on: true, busy: false, left: 3 } });
 		expect(state.log).toHaveLength(3); // replaced, not 6
 	});
 });

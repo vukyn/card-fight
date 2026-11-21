@@ -33,12 +33,14 @@ const onLeave = fn();
 const getCards = () => Promise.resolve(CATALOG);
 
 const plays = () => transport.sent.flatMap((command) => (command.type === "play" ? [command.action_id] : []));
+const chats = () => transport.sent.flatMap((command) => (command.type === "chat" ? [command.text] : []));
 
 const main1 = SCENARIOS.myMain1;
 const agentRunning = { state: "running" as const, exit_code: 0 };
+const chatIdle = { on: true, busy: false, left: 3 };
 
 function snapshot(view: PlayerView, legal = legalFor(view)): ServerMsg {
-	return { type: "snapshot", view, legal, entries: main1.log, agent: main1.agentItems, agent_status: agentRunning };
+	return { type: "snapshot", view, legal, entries: main1.log, agent: main1.agentItems, agent_status: agentRunning, chat: [], chat_status: chatIdle };
 }
 
 const unit = (id: string, summonedTurn: number): Unit => ({ card: card(id), stance: "attack", summoned_turn: summonedTurn, attacked: false, stance_changed: false });
@@ -326,6 +328,80 @@ export const AgentSwitchClickKeepsTableKeys: Story = {
 		await userEvent.keyboard("{Enter}");
 		await expect(plays()).toEqual(["summon:1:2:attack"]);
 		await expect(agentSwitch).toHaveAttribute("aria-checked", "true");
+	},
+};
+
+const chatInput = () => within(document.body).getByRole("textbox", { name: "Tin nhắn chat" });
+
+/**
+ * While the player types in the chat, the table keys do nothing: `C` moves focus into the chat
+ * without typing a "c", and letters, Space and arrows go to the text. Esc hands the keyboard back
+ * to the table, where Enter opens a card's menu as before.
+ */
+export const ChatTypingKeepsTableKeysOff: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		const skin = skinNow();
+		// Typing is not a table key, so it never takes the detail panel off the hovered card.
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
+		await userEvent.hover(foe);
+		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
+
+		await userEvent.keyboard("c");
+		await waitFor(() => expect(chatInput()).toHaveFocus());
+		await expect(chatInput()).toHaveValue("");
+
+		await userEvent.keyboard("b e t v k l{ArrowRight}{ArrowDown}");
+		await expect(chatInput()).toHaveValue("b e t v k l");
+		await expect(plays()).toEqual([]);
+		await expect(transport.sent).toEqual([]);
+		await expect(skinNow()).toBe(skin);
+		await expect(canvas.queryByRole("listbox")).toBeNull();
+		await expect(canvas.getByRole("log", { name: "Log ván" })).not.toHaveFocus();
+		await expect(canvasElement).not.toHaveTextContent("Đang xem bài");
+		await expect(detailPanel()).toHaveTextContent("Shield Bearer");
+		await userEvent.unhover(foe);
+
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(chatInput()).not.toHaveFocus());
+		await expect(document.activeElement).toBe(canvasElement.querySelector("[data-duel-root]"));
+		await userEvent.keyboard("{ArrowRight}{Enter}");
+		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
+		await expect(chats()).toEqual([]);
+	},
+};
+
+/**
+ * Enter in the chat sends `{type:"chat"}` once. While the chat Claude replies the input is locked
+ * and says so; `C` cannot reach it, so the table keeps the keyboard. The reply unlocks it.
+ */
+export const ChatSend: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("c");
+		await waitFor(() => expect(chatInput()).toHaveFocus());
+		await userEvent.keyboard("gg wp{Enter}");
+		await expect(transport.sent).toEqual([{ type: "chat", text: "gg wp" }]);
+		await expect(chatInput()).toHaveValue("");
+
+		transport.emit({ type: "chat", line: { from: "me", text: "gg wp", turn: 3, seq: 1 } });
+		transport.emit({ type: "chat_status", on: true, busy: true, left: 2 });
+		await waitFor(() => expect(chatInput()).toBeDisabled());
+		await expect(canvas.getByText("Claude đang gõ…")).toBeInTheDocument();
+		await userEvent.keyboard("c");
+		await expect(chatInput()).not.toHaveFocus();
+		await userEvent.keyboard("{ArrowRight}{Enter}");
+		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
+		await userEvent.keyboard("{Escape}");
+
+		transport.emit({ type: "chat", line: { from: "claude", text: "Ván này còn dài!", turn: 3, seq: 2 } });
+		transport.emit({ type: "chat_status", on: true, busy: false, left: 2 });
+		await waitFor(() => expect(chatInput()).toBeEnabled());
+		await expect(canvas.getByRole("log", { name: "Tin chat" })).toHaveTextContent("Claude: Ván này còn dài!");
+		await expect(chats()).toEqual(["gg wp"]);
 	},
 };
 
