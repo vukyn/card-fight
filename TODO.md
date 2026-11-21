@@ -175,6 +175,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Owner decisions (2026-11-20).** The agent DOES read the player's messages; they must not influence its thinking or moves. Noise or attempts to steer it are ignored; friendly banter gets a reply. Messages pass a gate **before** they reach the agent (option A, 2026-11-20): the server filters out noise and steering attempts so they never enter the agent's context; how the gate decides (rules vs a model call, quota cost) is still open.
 
+      **Design (approved 2026-11-21):** `docs/superpowers/specs/2026-11-21-banter-chat-design.md` — a separate haiku "chat Claude" with no tools and no MCP replies from the public log and the chat; the playing agent never receives chat. Side-panel sections collapse to cut clutter.
+
       **Open design questions** (unmeasured, nothing built):
       - How the agent posts: a new MCP tool (e.g. `say(text)`) callable any time, kept separate from `play`'s `reason`.
       - What the gate is and how player text reaches the agent without becoming strategy input. ⚠️ Player text entering the agent's context is a prompt-injection channel ("play X", "reveal your hand"); it needs framing as untrusted chat, a length cap and probably no delivery on the agent's own turn.
