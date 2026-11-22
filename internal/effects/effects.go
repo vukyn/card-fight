@@ -109,7 +109,34 @@ func compile(root *os.Root, name string) (*lua.FunctionProto, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Before anything runs: a script with `..` must not even run its top level.
+	if err := rejectConcat(proto); err != nil {
+		return nil, err
+	}
 	return proto, checkHooks(proto)
+}
+
+// rejectConcat refuses any OP_CONCAT (the `..` operator) in proto or a nested function.
+// `..` is a VM instruction that no cap can reach: a doubling loop allocated 1-2 GiB
+// before the deadline stopped it. Without it, every string a script builds goes
+// through a capped builder (string.rep, string.format, table.concat).
+func rejectConcat(proto *lua.FunctionProto) error {
+	for pc, inst := range proto.Code {
+		// The opcode is the top 6 bits (gopher-lua v1.1.2 opcode.go, opGetOpCode).
+		if int(inst>>26) == lua.OP_CONCAT {
+			line := 0
+			if pc < len(proto.DbgSourcePositions) {
+				line = proto.DbgSourcePositions[pc]
+			}
+			return fmt.Errorf("line %d: the `..` operator is not allowed (use string.format)", line)
+		}
+	}
+	for _, nested := range proto.FunctionPrototypes {
+		if err := rejectConcat(nested); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // checkHooks runs the script's top level and inspects the global functions it defined.

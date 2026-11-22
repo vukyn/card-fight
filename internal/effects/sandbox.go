@@ -87,7 +87,8 @@ func restrictString(L *lua.LState, strLib *lua.LTable) {
 // maxBuildBytes caps the result of every string-building library call (string.rep,
 // string.format, table.concat). Each is one Go allocation that the call deadline cannot
 // interrupt, so an uncapped one could exhaust the server's memory. The `..` operator is
-// a VM instruction and cannot be capped here; only the deadline bounds it.
+// a VM instruction no cap can reach, so a script using it is rejected at load
+// (rejectConcat in effects.go).
 const maxBuildBytes = 64 << 10
 
 // cappedRep is string.rep(s, n) with a result of at most maxBuildBytes; above it, a script error.

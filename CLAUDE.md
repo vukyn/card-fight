@@ -152,16 +152,17 @@ written by the owner; nothing at runtime (not MCP, not the UI) can write one. `i
 - **Time:** every call (and the top-level run at load) has a 50 ms context deadline
   (`callTimeout`). gopher-lua checks it **between VM instructions only**, so it cuts Lua loops
   (even inside `pcall`) but not a single long library call; that is why the pattern functions are
-  gone and the builders below are capped. A script error or the deadline stops that effect only:
+  gone and the builders are capped. A script error or the deadline stops that effect only:
   actions it already took stand, the error is logged with the card id, the match goes on.
-- **Memory, capped:** `string.rep`, `string.format` and `table.concat` refuse a result over 64 KiB
-  (`maxBuildBytes`) before allocating it (`format` uses a conservative bound: at most 2-digit width
-  and precision, no `*` or `[n]`). Call stack and registry keep gopher-lua's fixed default sizes
-  (no growth), so deep recursion and huge `unpack` are ordinary errors.
-- **Memory, NOT capped:** the `..` operator is a VM instruction and cannot be hooked without
-  forking gopher-lua. A doubling loop is stopped only by the deadline, after the copy in flight:
-  measured up to ~1 GiB for the last string and 2 GiB allocated in total
-  (`TestConcatOperatorBoundedByDeadline` fails above 3 GiB). Transient, then garbage-collected.
+- **Memory:** a script can build a string only through a capped builder: `string.rep`,
+  `string.format` and `table.concat` refuse a result over 64 KiB (`maxBuildBytes`) before
+  allocating it (`format` uses a conservative bound: at most 2-digit width and precision, no `*`
+  or `[n]`). **The `..` operator is rejected at load**: `rejectConcat` scans every compiled proto,
+  nested functions included, for `OP_CONCAT` before the top level runs (`..` is a VM instruction no
+  cap can reach; a doubling loop allocated 1-2 GiB before the deadline). Use `string.format`.
+  Call stack and registry keep gopher-lua's fixed default sizes (no growth), so deep recursion and
+  huge `unpack` are ordinary errors. Tables are not capped, but filling them is a Lua loop the
+  deadline cuts.
 - **The host API is narrow:** hook `on_destroyed(ctx)`; `ctx.owner` (0/1), `ctx.card` (a fresh copy
   of `{id, name, atk, def}`, never read back) and `ctx.draw(player, n)` (player 0/1, integer
   `1 <= n <= 5`, anything else is a script error; returns the number drawn; an empty deck draws
@@ -169,15 +170,15 @@ written by the owner; nothing at runtime (not MCP, not the UI) can write one. `i
 - **Only cards with an effect fire.** `destroy` emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script); any other card leaves the log exactly
   as it would be without a runner. A nil `*Runner` handles nothing.
-- **Load errors stop startup**, naming the file: a script that is missing, does not compile or
-  fails at its top level, defines no known hook, or defines an unknown `on_*` function. Scripts
+- **Load errors stop startup**, naming the file: a script that is missing, does not compile,
+  uses `..`, fails at its top level, defines no known hook, or defines an unknown `on_*` function. Scripts
   are opened through `os.Root` with bare `.lua` names only (`cards.ValidScriptName`).
 
 Widening any of this (a library, a string function, a global, a trigger, an API function, a cap,
 the deadline) needs an owner decision, like the agent sandbox. Guards: `TestSandboxNoOS`,
 `TestSandboxGlobalsRemoved`, `TestPatternFunctionsAbsent`, `TestPatternBacktrackingCannotHang`,
 `TestStringRepCapped`, `TestStringFormatCapped`, `TestTableConcatCapped`,
-`TestConcatOperatorBoundedByDeadline`, `TestInfiniteLoopCutByDeadline`.
+`TestConcatOperatorRejectedAtLoad`, `TestInfiniteLoopCutByDeadline`.
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
 directories and `0o600` for files.

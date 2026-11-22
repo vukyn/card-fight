@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -613,8 +612,6 @@ func TestStringFormatCapped(t *testing.T) {
 	checkCapped(t, "string.format", map[string]string{
 		"two 40 KiB args": `  local s = string.rep("x", 40000)
   string.format("%s%s", s, s)`,
-		"long subject (built with ..)": `  local s = string.rep("x", 65536)
-  string.format("%s!", s .. s)`,
 		"wide width":     `  string.format("%100d", 1)`,
 		"huge width":     `  string.format("%99999999d", 1)`,
 		"star width":     `  string.format("%*d", 5, 1)`,
@@ -640,42 +637,31 @@ func TestTableConcatCapped(t *testing.T) {
   assert(#table.concat({s, s}) == 65536)`)
 }
 
-// concatHeapCeiling bounds what the `..` doubling loop below may allocate in total.
-// `..` is a VM instruction, not a library call, so it cannot be capped: only the
-// deadline bounds it. The loop doubles a 64 KiB string until the 50 ms deadline cuts
-// it, and the copy in flight at the deadline still completes. Measured (Apple M-series,
-// 8 runs): 61-236 ms, 512-2048 MiB allocated in total (the last string 256 MiB-1 GiB);
-// under -race 128-256 MiB. Totals are powers of two, so the next step up is 4 GiB; the
-// ceiling sits between at 3 GiB. Reaching 4 GiB would mean copying 2 GiB within the
-// deadline, which this machine cannot; an unbounded loop (no deadline) fails at once.
-const concatHeapCeiling = 3 << 30
-
-// TestConcatOperatorBoundedByDeadline documents the one builder not capped: the `..`
-// operator. Its transient memory is bounded only by the deadline.
-func TestConcatOperatorBoundedByDeadline(t *testing.T) {
-	r, l := load(t, writeScript(t, "s.lua", `function on_destroyed(ctx)
-  local s = string.rep("x", 65536)
-  while true do s = s .. s end
-end
-`), "s.lua")
-	var before, after runtime.MemStats
-	runtime.GC()
-	runtime.ReadMemStats(&before)
-	start := time.Now()
-	within(t, 2*time.Second, func() { r.OnDestroyed(&recAPI{}, 0, probe) })
-	elapsed := time.Since(start)
-	runtime.ReadMemStats(&after)
-	alloc := after.TotalAlloc - before.TotalAlloc
-	t.Logf("elapsed %v, allocated %d MiB", elapsed, alloc>>20)
-	if elapsed > 500*time.Millisecond {
-		t.Errorf("took %v, want the deadline to end it within 500ms", elapsed)
+// TestConcatOperatorRejectedAtLoad: `..` is a VM instruction that no cap can reach (a
+// doubling loop allocated 1-2 GiB before the deadline), so a script using it anywhere
+// fails to load; string building goes through the capped string.format instead.
+func TestConcatOperatorRejectedAtLoad(t *testing.T) {
+	scripts := map[string]string{
+		"top level":       "local s = \"a\" .. \"b\"\nfunction on_destroyed(ctx) end\n",
+		"in the hook":     "function on_destroyed(ctx)\n  local s = ctx.card.name .. \"!\"\nend\n",
+		"nested function": "local function helper()\n  return function(x) return x .. x end\nend\nfunction on_destroyed(ctx) helper() end\n",
+		// The scan runs before the top level does: this one would otherwise hit the deadline.
+		"before running": "local s = \"a\" .. \"b\"\nwhile true do end\nfunction on_destroyed(ctx) end\n",
+		"doubling loop":  "function on_destroyed(ctx)\n  local s = string.rep(\"x\", 65536)\n  while true do s = s .. s end\nend\n",
 	}
-	if !strings.Contains(l.text(), "deadline") {
-		t.Errorf("log %q, want a deadline error", l.text())
+	for name, src := range scripts {
+		_, err := Load(writeScript(t, "s.lua", src), probeMeta("s.lua"))
+		if err == nil || !strings.Contains(err.Error(), "s.lua") || !strings.Contains(err.Error(), "`..`") {
+			t.Errorf("%s: err %v, want a load error naming s.lua and `..`", name, err)
+		}
 	}
-	if alloc > concatHeapCeiling {
-		t.Errorf("allocated %d MiB, ceiling %d MiB", alloc>>20, concatHeapCeiling>>20)
+	// Scripts without `..` still load, including the shipped one.
+	if _, err := Load("../../data/cards/effects", map[string]cards.CardMeta{
+		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: goblinText}},
+	}); err != nil {
+		t.Fatal(err)
 	}
+	load(t, writeScript(t, "s.lua", "-- a .. in a comment and \"..\" in a string are fine\nfunction on_destroyed(ctx) local s = string.format(\"%s..%s\", \"a\", \"b\") end\n"), "s.lua")
 }
 
 // TestNilRunnerSafe: a nil *Runner (a typed nil inside engine.Effects) handles nothing
