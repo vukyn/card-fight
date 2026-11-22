@@ -58,7 +58,8 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 2. Chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
 3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Chỉ hành động nằm trong danh sách hợp lệ do engine gửi mới chơi được; giao diện không tự tính luật.
 4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái. Nước đi của Claude được phát lại lần lượt; Space để bỏ qua.
-5. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.
+5. Luật kèm hình minh hoạ có ngay trong game: nút "Cách chơi" ở màn hình chính, nút "Cách chơi" ở panel agent hoặc phím `H` trong trận.
+6. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.
 
 **Bàn phím**
 
@@ -71,6 +72,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 | `E` | kết thúc battle |
 | `T` | kết thúc lượt |
 | `L` | mở / đóng log |
+| `H` | mở hướng dẫn "Cách chơi" |
 | `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng |
 | `Space` | bỏ qua phát lại nước đi của Claude |
 
