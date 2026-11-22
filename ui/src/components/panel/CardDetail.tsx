@@ -11,7 +11,10 @@ export interface CardDetailProps {
 	note?: string;
 }
 
-/** The card under the cursor at reading size, with its collector's code; a hint when there is none. */
+/**
+ * The card under the cursor at reading size, with its collector's code (a token says `Token` instead);
+ * a hint when there is none.
+ */
 export function CardDetail({ card, art, note }: CardDetailProps) {
 	if (!card) {
 		return (
@@ -29,10 +32,17 @@ export function CardDetail({ card, art, note }: CardDetailProps) {
 			<Box w="full" maxW="56">
 				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" effectText={card.text} />
 			</Box>
-			{info && (
+			{/* A token has no collector's code and no rarity: its line just says what it is. */}
+			{info?.token || card.token ? (
 				<Text data-collector fontSize="sm" color="panel.fg" fontWeight="600" textAlign="center">
-					{`${collectorCode(info)} · ${RARITY_LABEL[info.rarity]} · ${PRINTING_LABEL[style]}`}
+					{`Token · ${PRINTING_LABEL[style]}`}
 				</Text>
+			) : (
+				info && (
+					<Text data-collector fontSize="sm" color="panel.fg" fontWeight="600" textAlign="center">
+						{`${collectorCode(info)} · ${RARITY_LABEL[info.rarity]} · ${PRINTING_LABEL[style]}`}
+					</Text>
+				)
 			)}
 			{note && (
 				<Text fontSize="sm" color="panel.muted" textAlign="center">

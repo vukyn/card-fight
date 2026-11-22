@@ -2,6 +2,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
+import { TokenBand } from "./TokenBand";
 import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
@@ -31,21 +32,26 @@ const SPEC: Record<CardSize, {
 
 const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
 
-/** Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips. */
+/**
+ * Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips.
+ * A token gets a silver dashed frame and the `TOKEN` tab under the name instead of the rarity gem.
+ */
 export function FullArtFace({ card, image, rarity, size, effectText }: FaceProps) {
 	const spec = SPEC[size];
 	const effect = visibleEffect(size, effectText);
+	const token = card.token === true;
 
 	return (
 		<Box
+			data-token-frame={token || undefined}
 			position="relative"
 			w="100%"
 			h="100%"
 			overflow="hidden"
 			rounded={CARD_RADIUS[size]}
 			borderWidth={spec.border}
-			borderStyle="solid"
-			borderColor="fullart.frame"
+			borderStyle={token ? "dashed" : "solid"}
+			borderColor={token ? "token.edge" : "fullart.frame"}
 			bg="fullart.pattern"
 			color="white"
 			fontFamily="body"
@@ -66,11 +72,13 @@ export function FullArtFace({ card, image, rarity, size, effectText }: FaceProps
 				gradientFrom="blackAlpha.800"
 				gradientTo="transparent"
 			>
-				<Flex align="center" gap="1">
+				<Flex align="center" gap="1" position="relative">
 					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700" textShadow={TEXT_SHADOW}>
 						{card.name}
 					</Text>
-					{rarity && <RarityMark rarity={rarity} size={size} />}
+					{!token && rarity && <RarityMark rarity={rarity} size={size} />}
+					{/* Hangs just under the name, in the corner the rarity gem takes on a real card. */}
+					{token && <TokenBand size={size} placement="hang" />}
 				</Flex>
 			</Box>
 			<Flex

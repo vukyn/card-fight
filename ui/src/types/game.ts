@@ -16,19 +16,27 @@ export interface Card {
   text?: string;
   /** Which printing this copy is; absent on old data, which reads as `normal`. */
   printing?: PrintingStyle;
-  /** A token an effect created (e.g. `Slime con`): not in the catalogue, vanishes when destroyed. */
+  /** A token an effect created (e.g. `Slime con`): never in a deck or pack, vanishes when destroyed; drawn with the token frame. */
   token?: boolean;
 }
 
-/** Catalog entry from GET /api/cards. */
+/**
+ * Catalog entry from GET /api/cards. A real card has a series, number and rarity; a token
+ * (`token: true`) has none of them and is never in a deck or a pack.
+ */
 export type CardInfo = Card & {
-  series: { code: string; name: string };
-  /** Number within the series; with the series code it makes the collector's code. */
-  no: number;
-  rarity: Rarity;
   /** Every printing of the card; `image` is a ready-to-use URL (`/cards/img/<file>`), absent when it has no art. */
   printings: { style: PrintingStyle; image?: string }[];
-};
+} & (
+    | {
+        token?: false;
+        series: { code: string; name: string };
+        /** Number within the series; with the series code it makes the collector's code. */
+        no: number;
+        rarity: Rarity;
+      }
+    | { token: true; series?: undefined; no?: undefined; rarity?: undefined }
+  );
 
 export interface Unit {
   card: Card;

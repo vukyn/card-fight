@@ -51,6 +51,18 @@ export const LegendaryManga: Story = {
 	},
 };
 
+/** A token has no collector's code and no rarity: the line under it reads `Token`. */
+export const Token: Story = {
+	args: { card: card("slime_token", "manga"), art: cardArt(CATALOG, card("slime_token", "manga")), note: "Thế tấn công" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Token · Manga")).toBeInTheDocument();
+		await expect(canvasElement).not.toHaveTextContent(/BAS-/);
+		await expect(canvas.queryByRole("img", { name: /Độ hiếm/ })).toBeNull();
+		await expect(canvas.getByRole("img", { name: "Token" })).toBeInTheDocument();
+	},
+};
+
 export const NoImage: Story = { args: { card: card("berserker") } };
 
 export const LongName: Story = { args: { card: card("long_name_hero") } };

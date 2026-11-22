@@ -7,8 +7,9 @@ export interface CardArtResult {
 }
 
 /**
- * Which face and art a card shows. The face is the card's own printing when the catalogue has it,
- * else `normal`; the image comes only from that exact printing, never from another one.
+ * Which face and art a card shows; tokens are looked up by id like any card. The face is the
+ * card's own printing when the catalogue has it, else `normal`; the image comes only from that
+ * exact printing, never from another one.
  */
 export function cardArt(catalog: Record<string, CardInfo>, card: Card): CardArtResult {
 	const info = catalog[card.id];
@@ -18,6 +19,6 @@ export function cardArt(catalog: Record<string, CardInfo>, card: Card): CardArtR
 }
 
 /** `BAS-001`: the series code and the card's number, padded to 3 digits. */
-export function collectorCode(info: Pick<CardInfo, "series" | "no">): string {
+export function collectorCode(info: { series: { code: string }; no: number }): string {
 	return `${info.series.code}-${String(info.no).padStart(3, "0")}`;
 }

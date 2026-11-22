@@ -12,4 +12,9 @@ describe("cardLabel", () => {
 		expect(cardLabel(wolf, "defense")).toBe("Wolf, ATK 5 DEF 2, phòng thủ");
 		expect(cardLabel(wolf, "attack")).toBe("Wolf, ATK 5 DEF 2, tấn công");
 	});
+
+	it("says a token is a token, so it is never heard as a real card", () => {
+		const token = { id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true };
+		expect(cardLabel(token, "attack")).toBe("Slime con (token), ATK 1 DEF 1, tấn công");
+	});
 });

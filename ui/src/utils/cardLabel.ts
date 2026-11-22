@@ -5,8 +5,11 @@ const STANCE_LABEL: Record<Stance, string> = {
 	defense: "phòng thủ",
 };
 
-/** Accessible name of a card on the table, e.g. "Wolf, ATK 5 DEF 2, phòng thủ". */
+/**
+ * Accessible name of a card on the table, e.g. "Wolf, ATK 5 DEF 2, phòng thủ". A token says so
+ * ("Slime con (token), …"), as its frame does for the eye.
+ */
 export function cardLabel(card: Card, stance?: Stance): string {
-	const base = `${card.name}, ATK ${card.atk} DEF ${card.def}`;
+	const base = `${card.name}${card.token ? " (token)" : ""}, ATK ${card.atk} DEF ${card.def}`;
 	return stance ? `${base}, ${STANCE_LABEL[stance]}` : base;
 }
