@@ -31,7 +31,9 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 /** A pulled card as a table card: catalogue name and stats, the pulled printing. */
 function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 	const info = catalog[pull.id];
-	return { id: pull.id, name: info?.name ?? pull.id, atk: info?.atk ?? 0, def: info?.def ?? 0, printing: pull.printing };
+	const card: Card = { id: pull.id, name: info?.name ?? pull.id, atk: info?.atk ?? 0, def: info?.def ?? 0, printing: pull.printing };
+	if (info?.text) card.text = info.text;
+	return card;
 }
 
 const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {

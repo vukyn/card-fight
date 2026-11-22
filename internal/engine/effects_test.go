@@ -78,9 +78,22 @@ func TestEffectTieBothDraw(t *testing.T) {
 }
 
 func TestEffectEmptyDeckDrawsNothingNoLoss(t *testing.T) {
-	g := effectDuel(t, &fakeEffects{}, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
+	f := &fakeEffects{}
+	g := effectDuel(t, f, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
 	g.decks[1] = nil
 	mustApply(t, g, 0, "attack:0:0")
+	if f.calls != 1 {
+		t.Fatalf("hook calls %d, want 1", f.calls)
+	}
+	fired := false
+	for _, e := range g.Log() {
+		if e.Type == EvEffect {
+			fired = true
+		}
+	}
+	if !fired {
+		t.Fatal("no effect event")
+	}
 	if len(g.hands[1]) != 0 {
 		t.Fatal("drew from empty deck")
 	}
@@ -127,7 +140,7 @@ func TestNoEffectsWithoutOption(t *testing.T) {
 	if err != nil || g.effects != nil {
 		t.Fatalf("err=%v effects=%v", err, g.effects)
 	}
-	// With the option the log gains only effect+draw events.
+	// With the option installed, the opening log (before any destroy) is identical to the no-option one.
 	g2, err := New(DefaultRuleset(), [2][]Card{deckOf(30, 10, 10), deckOf(30, 10, 10)}, 1, WithEffects(&fakeEffects{}))
 	if err != nil || !reflect.DeepEqual(g.Log(), g2.Log()) {
 		t.Fatal("option changed the opening log")

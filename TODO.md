@@ -46,6 +46,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
 | `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
 | `SRV-004` | open | `wait_for_my_turn` can return `still_waiting` on the agent's own turn |
+| `SRV-005` | open | `TestNoLeakAcrossTools` is vacuous for card names (escaped markers never match) |
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | open | The 20 cards have no art |
@@ -170,6 +171,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `SRV-004` **When the 45s timer and a state change fire together, `WaitForTurn` may return `still_waiting` although it is the agent's turn.**
       Raised 2026-11-19 in the Task 7 review. Harmless (the agent calls again). Fix: re-check over/current in the timer branch.
       → `internal/match/match.go`.
+
+- [ ] `SRV-005` **`TestNoLeakAcrossTools` can never fail on a leaked card name: `json.Marshal` escapes the `<SECRET-…>` markers, so its name search never matches. CLAUDE.md cites it as the MCP hidden-information guard.**
+      Raised 2026-11-22 in the EFX-001 final review. Fix: use plain secret names and assert the victim's own name does appear in its own view (as the effect leak tests do), so the search is proven able to match.
+      → `internal/mcpserver`.
 
 - [ ] `WEB-004` **The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.**
       Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
