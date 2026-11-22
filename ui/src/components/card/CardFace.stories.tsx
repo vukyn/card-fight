@@ -409,22 +409,23 @@ export const GoblinScoutArt: Story = {
 };
 
 /**
- * The owner's Legendary Dragon art (`data/cards/images/legendary_dragon.webp`) on its normal printing,
- * at every size, to check how each art window crops it (the Gemini mark sits bottom right).
+ * The owner's Legendary Dragon art on its normal printing at every size, plus its manga printing,
+ * to check how each art window crops it and that the long name fits at detail size.
  */
 const DRAGON_SIZES = [
-	{ size: "detail" as const, label: "Chi tiết", width: "280px" },
-	{ size: "hand" as const, label: "Trên tay" },
-	{ size: "board" as const, label: "Trên bàn" },
+	{ size: "detail" as const, style: "normal" as const, label: "Chi tiết", width: "280px" },
+	{ size: "hand" as const, style: "normal" as const, label: "Trên tay" },
+	{ size: "board" as const, style: "normal" as const, label: "Trên bàn" },
+	{ size: "detail" as const, style: "manga" as const, label: "Manga, chi tiết", width: "280px" },
 ];
 
 export const LegendaryDragonArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
-			{DRAGON_SIZES.map(({ size, label, width }) => (
-				<Labeled key={size} caption={label}>
+			{DRAGON_SIZES.map(({ size, style, label, width }) => (
+				<Labeled key={label} caption={label}>
 					<Box w={width}>
-						<CardFace card={card("legendary_dragon")} image="/cards/img/legendary_dragon.webp" style="normal" rarity="legendary" size={size} />
+						<CardFace card={card("legendary_dragon")} image={style === "manga" ? "/cards/img/legendary_dragon_manga.webp" : "/cards/img/legendary_dragon.webp"} style={style} rarity="legendary" size={size} />
 					</Box>
 				</Labeled>
 			))}
@@ -439,6 +440,8 @@ export const LegendaryDragonArt: Story = {
 		// At detail size the long name shrinks to fit its band instead of ending in "…".
 		const names = [...canvasElement.querySelectorAll<HTMLElement>('[title="Legendary Dragon"]')];
 		await expect(names).toHaveLength(DRAGON_SIZES.length);
-		await expect(names[0].scrollWidth).toBeLessThanOrEqual(names[0].clientWidth);
+		for (const [index, { size }] of DRAGON_SIZES.entries()) {
+			if (size === "detail") await expect(names[index].scrollWidth).toBeLessThanOrEqual(names[index].clientWidth);
+		}
 	},
 };

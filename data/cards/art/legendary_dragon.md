@@ -24,6 +24,22 @@ Fantasy trading card illustration of a legendary ancient dragon: a colossal drag
 - Khung `detail` cắt nhẹ hai đầu cánh; đầu, thân, đuôi và mỏm đá đều hiện đủ.
 - Xem trước: story `Card / CardFace / Legendary Dragon Art`.
 
+## `legendary_dragon_manga.webp`
+
+- **Bản in dùng ảnh này:** `manga`
+- **Công cụ:** Gemini
+- **Ngày vẽ:** 2026-11-22
+- **Ảnh tham chiếu:** `legendary_dragon.webp` (bản gốc chưa cắt, 768×1024), đính kèm khi tạo để giữ dáng và chi tiết
+- **Chuyển đổi:** `cwebp -q 88` (325 KB, 768×1024, không cần cắt)
+
+```
+Redraw the attached dragon as a black-and-white manga illustration. Keep the same character design and pose: colossal ancient dragon standing on a jagged mountain peak above the clouds, wings spread wide, head turned toward the viewer, cracked horns, armored scales, long spiked tail curling around the rock, embers drifting from its jaws. Style: classic Japanese manga ink art, bold clean line work with varied line weight, dense screentone dot shading on the scales and wing membranes, heavy crosshatching in the shadows, dramatic speed lines radiating from behind the dragon for impact, high contrast pure black and white, no color, no gray gradients except screentone. Clouds and distant peaks drawn with light ink strokes so the dragon stands out. Full body, centered, clear silhouette, leave some empty space below the rock. No text, no speech bubbles, no sound effects lettering, no panel borders, no card frame, no watermark. Portrait orientation, 3:4 aspect ratio.
+```
+
+**Ghi chú:**
+- Lần này Gemini không đặt dấu ✦. Câu "leave some empty space below the rock" được thêm để có chỗ cắt nếu dấu xuất hiện.
+- Prompt cố ý không nêu tên mangaka hay bộ truyện nào.
+
 ## Đã thay
 
 Chưa có.
