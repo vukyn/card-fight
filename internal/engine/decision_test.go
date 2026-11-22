@@ -133,8 +133,8 @@ func TestDecisionBlocksTurnPlayer(t *testing.T) {
 		t.Fatalf("turn player has %d legal actions during a decision: %v", len(acts), legalIDs(g, agent))
 	}
 	for _, id := range []string{"end_turn", "end_battle", "choose:skip"} {
-		if _, err := g.Apply(agent, id); err == nil {
-			t.Fatalf("Apply(turn player, %q) succeeded during a decision", id)
+		if _, err := g.Apply(agent, id); !errors.Is(err, ErrNotYourTurn) {
+			t.Fatalf("Apply(turn player, %q) during a decision: err %v, want ErrNotYourTurn", id, err)
 		}
 	}
 }

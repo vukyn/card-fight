@@ -116,6 +116,9 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
 `LegalActions`; the UI and MCP never evaluate rules. MCP results are filtered through
 `View`/`ViewEvents` for the agent's seat, and WS messages through the human's seat, so neither
 side sees the other's draws. `TestNoLeakAcrossTools` guards the MCP side.
+**Decisions are public** (`EFX-002`): the open decision (`view.decision`: decider, source card,
+options) and the `decision` events reach both seats in full, and carry only public data;
+`TestDecisionNoHandLeak` checks that no MCP result names a human hand card while one is open.
 
 **`agent/lessons.md` is written at runtime and read back into the next prompt.** After game over
 the launcher resumes the session with a review prompt; the agent calls `submit_lessons`, which
@@ -151,20 +154,40 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
 - **Deadline:** 50 ms per call and for the top-level run at load (`callTimeout`). gopher-lua checks
   it **between VM instructions only**: it cuts a runaway Lua loop (even inside `pcall`), not one
   long builtin call. A script error or the deadline stops that effect only: actions it already
-  took stand, the error is logged with the card id, the match goes on.
-- **Narrow API:** hook `on_destroyed(ctx)`; `ctx.owner` (0/1), `ctx.card` (a fresh copy of
-  `{id, name, atk, def}`, never read back) and `ctx.draw(player, n)` (player 0/1, integer
-  `1 <= n <= 5`, anything else is a script error; returns the number drawn; an empty deck draws
-  nothing and never loses). Scripts get no engine state, hands, deck order or RNG.
+  took stand, the error is logged with the card id, the match goes on. In `choice_options` it
+  drops the offer; in `on_choice` the decision closes with no further effect.
+- **Narrow API (v2):**
+  - Hooks: `on_destroyed(ctx)` (the only trigger); `choice_options(ctx)` and
+    `on_choice(ctx, id)`, which answer a decision the card offered and must come as a pair.
+  - `ctx.owner` (0/1) and `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back).
+  - `ctx.draw(player, n)`: player 0/1, integer `1 <= n <= 5`, anything else is a script error;
+    returns the number drawn; an empty deck draws nothing and never loses.
+  - `ctx.offer()`: only in `on_destroyed` (a script error elsewhere); queues one pending decision
+    for `ctx.owner` about this card. **Calling it twice in one `on_destroyed` queues two
+    decisions.** The engine opens it after the action resolves and asks `choice_options`.
+  - `choice_options(ctx)` returns an array of `{id, label}`: unique ids of `[a-z0-9_:-]`, 1-32
+    characters, labels 1-60 characters, at most 16 options (`engine.ValidateOptions`). An empty
+    array drops the offer silently; an invalid list is a script error logged with the card id.
+    It is read-only: `draw`, `offer` and `summon_token` raise there.
+  - `on_choice(ctx, id)` gets one of the ids just returned (the decider played `choose:<id>`).
+  - `ctx.free_slots(player)`: a Lua array of the empty 0-based slot numbers, ascending.
+  - `ctx.summon_token(player, slot, stance, {id, name, atk, def})`: an empty slot, stance
+    `attack`/`defense`, integer stats 0-99, `id` ending in `_token`, name 1-30 characters; any
+    other argument, or an engine refusal, is a script error. It does not use the turn's summon,
+    and the token cannot attack or change stance in the turn it appears. A token has no effect
+    and vanishes when destroyed (no discard).
+  - Scripts get no engine state, hands, deck order or RNG.
 - **Only cards with an effect fire:** `destroy` emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script). A nil `*Runner` handles nothing.
 - **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
-  fails at its top level, defines no known hook, or defines an unknown `on_*` function. Scripts are
-  opened through `os.Root` with bare `.lua` names only (`cards.ValidScriptName`).
+  fails at its top level, defines no known hook, defines an unknown `on_*` function, or defines
+  only one of `choice_options` / `on_choice`. Scripts are opened through `os.Root` with bare
+  `.lua` names only (`cards.ValidScriptName`).
 
 Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner decision. Guards:
 `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
-`TestDrawArgsValidated`, `TestFreshStatePerCall`.
+`TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`,
+`TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`.
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
 directories and `0o600` for files.

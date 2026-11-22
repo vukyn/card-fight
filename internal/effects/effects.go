@@ -27,10 +27,21 @@ const callTimeout = 50 * time.Millisecond
 // maxScriptBytes caps a script file.
 const maxScriptBytes = 64 << 10
 
-// hookDestroyed is the only trigger in v1. Each new trigger is a deliberate addition.
-const hookDestroyed = "on_destroyed"
+// maxReadOptions stops reading a huge option list early; engine.ValidateOptions holds
+// the real limit.
+const maxReadOptions = 64
 
-var knownHooks = []string{hookDestroyed}
+// Hooks a script may define. on_destroyed is the only trigger; choice_options and
+// on_choice answer a decision the script offered, and come as a pair. Each new hook is a
+// deliberate addition.
+const (
+	hookDestroyed = "on_destroyed"
+	hookOptions   = "choice_options"
+	hookChoice    = "on_choice"
+)
+
+// knownHooks are the on_* names a script may define; any other on_* is a typo.
+var knownHooks = []string{hookDestroyed, hookChoice}
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
 // Lua state: each call gets a fresh one, so nothing leaks between calls or matches,
@@ -46,8 +57,8 @@ type script struct {
 }
 
 // Load compiles the script of every card in meta that has an effect. A script that is
-// missing, does not compile, fails to run, defines no known hook or defines an unknown
-// on_* function is an error naming the file.
+// missing, does not compile, fails to run, defines no known hook, defines an unknown
+// on_* function or only one of choice_options / on_choice is an error naming the file.
 func Load(dir string, meta map[string]cards.CardMeta) (*Runner, error) {
 	r := &Runner{scripts: map[string]script{}, logf: log.Printf}
 	ids := make([]string, 0, len(meta))
@@ -139,7 +150,15 @@ func checkHooks(proto *lua.FunctionProto) error {
 	if err == nil && !found {
 		err = fmt.Errorf("defines no hook (known: %s)", strings.Join(knownHooks, ", "))
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	_, hasOptions := L.GetGlobal(hookOptions).(*lua.LFunction)
+	_, hasChoice := L.GetGlobal(hookChoice).(*lua.LFunction)
+	if hasOptions != hasChoice {
+		return fmt.Errorf("%s and %s must both be functions, or neither defined", hookOptions, hookChoice)
+	}
+	return nil
 }
 
 // start returns a fresh sandbox under the call deadline with proto pushed, ready for
@@ -166,33 +185,83 @@ func (r *Runner) Handles(cardID string) bool {
 }
 
 // OnDestroyed runs the destroyed card's on_destroyed hook, if it has one. A script error
-// or the deadline stops the effect; draws it made stand, the error is logged with the
-// card id, and the match goes on.
+// or the deadline stops the effect; draws, summons and offers it made stand, the error is
+// logged with the card id, and the match goes on.
 func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
-	if r == nil {
-		return
-	}
-	s, ok := r.scripts[card.ID]
+	s, ok := r.script(card.ID)
 	if !ok {
 		return
 	}
-	if err := r.call(s, hookDestroyed, func(L *lua.LState) lua.LValue { return newCtx(L, api, owner, card) }); err != nil {
-		r.logf("effects: card %q (%s) %s: %v", card.ID, s.name, hookDestroyed, err)
+	r.logErr(card, s, hookDestroyed, r.call(s, hookDestroyed, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, hookDestroyed, api, owner, card)}
+	}, nil))
+}
+
+// ChoiceOptions runs choice_options when the card's offered decision opens. A script
+// error, the deadline, a missing hook or an invalid option list is logged with the card
+// id and returns no options, so the engine drops the offer. An empty list drops it
+// silently: nothing to choose from is a normal outcome (say, no empty slot).
+func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) []engine.ChoiceOption {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return nil
+	}
+	var opts []engine.ChoiceOption
+	err := r.call(s, hookOptions, 1, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, hookOptions, api, owner, card)}
+	}, func(L *lua.LState) error {
+		var err error
+		opts, err = readOptions(L.Get(-1))
+		return err
+	})
+	if errors.Is(err, errNoHook) {
+		err = fmt.Errorf("offered a decision but defines no %s", hookOptions)
+	}
+	if err == nil && len(opts) > 0 {
+		err = engine.ValidateOptions(opts)
+	}
+	if err != nil {
+		r.logErr(card, s, hookOptions, err)
+		return nil
+	}
+	return opts
+}
+
+// OnChoice runs on_choice with the chosen id. A script error or the deadline stops it;
+// actions it already took stand, the error is logged with the card id, and the engine
+// closes the decision either way.
+func (r *Runner) OnChoice(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, id string) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookChoice, r.call(s, hookChoice, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, hookChoice, api, owner, card), lua.LString(id)}
+	}, nil))
+}
+
+// script returns cardID's script. A nil Runner has none.
+func (r *Runner) script(cardID string) (script, bool) {
+	if r == nil {
+		return script{}, false
+	}
+	s, ok := r.scripts[cardID]
+	return s, ok
+}
+
+func (r *Runner) logErr(card engine.Card, s script, hook string, err error) {
+	if err != nil && !errors.Is(err, errNoHook) {
+		r.logf("effects: card %q (%s) %s: %v", card.ID, s.name, hook, err)
 	}
 }
 
-// ChoiceOptions lists a decision's answers. Scripts cannot offer decisions yet, so it
-// returns none and the engine drops the offer.
-func (r *Runner) ChoiceOptions(engine.EffectAPI, engine.PlayerID, engine.Card) []engine.ChoiceOption {
-	return nil
-}
+// errNoHook is returned by call when the script does not define the hook.
+var errNoHook = errors.New("hook not defined")
 
-// OnChoice applies a decision's answer. Scripts cannot offer decisions yet, so it does nothing.
-func (r *Runner) OnChoice(engine.EffectAPI, engine.PlayerID, engine.Card, string) {}
-
-// call runs s's top level, then its hook with the ctx from mkCtx, in one fresh state
-// under one deadline. A script without the hook does nothing.
-func (r *Runner) call(s script, hook string, mkCtx func(*lua.LState) lua.LValue) (err error) {
+// call runs s's top level, then its hook with the arguments from mkArgs, in one fresh
+// state under one deadline. read, if set, reads the hook's nret results before the state
+// closes. A script without the hook returns errNoHook.
+func (r *Runner) call(s script, hook string, nret int, mkArgs func(*lua.LState) []lua.LValue, read func(*lua.LState) error) (err error) {
 	defer func() {
 		if rec := recover(); rec != nil { // never let a script take the server down
 			err = fmt.Errorf("panic: %v", rec)
@@ -205,9 +274,45 @@ func (r *Runner) call(s script, hook string, mkCtx func(*lua.LState) lua.LValue)
 	}
 	fn, ok := L.GetGlobal(hook).(*lua.LFunction)
 	if !ok {
-		return nil
+		return errNoHook
 	}
 	L.Push(fn)
-	L.Push(mkCtx(L))
-	return L.PCall(1, 0, nil)
+	args := mkArgs(L)
+	for _, a := range args {
+		L.Push(a)
+	}
+	if err := L.PCall(len(args), nret, nil); err != nil {
+		return err
+	}
+	if read != nil {
+		return read(L)
+	}
+	return nil
+}
+
+// readOptions converts choice_options' result, an array of {id = string, label = string},
+// into options. The engine's rules on ids and labels are checked by the caller.
+func readOptions(v lua.LValue) ([]engine.ChoiceOption, error) {
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return nil, fmt.Errorf("must return an array of {id, label}, got %s", v.Type().String())
+	}
+	n := t.Len()
+	if n > maxReadOptions {
+		return nil, fmt.Errorf("%d options, at most %d", n, maxReadOptions)
+	}
+	opts := make([]engine.ChoiceOption, 0, n)
+	for i := 1; i <= n; i++ {
+		e, ok := t.RawGetInt(i).(*lua.LTable)
+		if !ok {
+			return nil, fmt.Errorf("option %d must be a table {id, label}, got %s", i, t.RawGetInt(i).Type().String())
+		}
+		id, okID := e.RawGetString("id").(lua.LString)
+		label, okLabel := e.RawGetString("label").(lua.LString)
+		if !okID || !okLabel {
+			return nil, fmt.Errorf("option %d: id and label must be strings", i)
+		}
+		opts = append(opts, engine.ChoiceOption{ID: string(id), Label: string(label)})
+	}
+	return opts, nil
 }

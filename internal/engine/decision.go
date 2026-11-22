@@ -15,7 +15,8 @@ const (
 	maxOptionLabel = 60
 )
 
-var errBadOptions = errors.New("bad decision options")
+// ErrBadOptions is wrapped by every error ValidateOptions returns.
+var ErrBadOptions = errors.New("bad decision options")
 
 // offer is a decision an effect queued for the owner of the card that offered it.
 type offer struct {
@@ -34,7 +35,7 @@ func (g *Game) openNextDecision() {
 		o := g.offers[0]
 		g.offers = g.offers[1:]
 		opts := g.effects.ChoiceOptions(effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card}, o.owner, o.card)
-		if len(opts) == 0 || validateOptions(opts) != nil {
+		if len(opts) == 0 || ValidateOptions(opts) != nil {
 			continue
 		}
 		g.decision = &Decision{Decider: o.owner, Card: o.card, Options: slices.Clone(opts)}
@@ -46,23 +47,23 @@ func (g *Game) openNextDecision() {
 	}
 }
 
-// validateOptions checks an option list: at most maxOptions, unique ids made of
+// ValidateOptions checks an option list: at most maxOptions, unique ids made of
 // [a-z0-9_:-] and 1-maxOptionID long, labels 1-maxOptionLabel characters.
-func validateOptions(opts []ChoiceOption) error {
+func ValidateOptions(opts []ChoiceOption) error {
 	if len(opts) > maxOptions {
-		return fmt.Errorf("%w: %d options, at most %d", errBadOptions, len(opts), maxOptions)
+		return fmt.Errorf("%w: %d options, at most %d", ErrBadOptions, len(opts), maxOptions)
 	}
 	seen := make(map[string]bool, len(opts))
 	for _, o := range opts {
 		if !validOptionID(o.ID) {
-			return fmt.Errorf("%w: id %q", errBadOptions, o.ID)
+			return fmt.Errorf("%w: id %q", ErrBadOptions, o.ID)
 		}
 		if seen[o.ID] {
-			return fmt.Errorf("%w: duplicate id %q", errBadOptions, o.ID)
+			return fmt.Errorf("%w: duplicate id %q", ErrBadOptions, o.ID)
 		}
 		seen[o.ID] = true
 		if n := utf8.RuneCountInString(o.Label); n == 0 || n > maxOptionLabel || !utf8.ValidString(o.Label) {
-			return fmt.Errorf("%w: label of %q", errBadOptions, o.ID)
+			return fmt.Errorf("%w: label of %q", ErrBadOptions, o.ID)
 		}
 	}
 	return nil

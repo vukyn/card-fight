@@ -73,17 +73,25 @@ type lessonsInput struct {
 	Text string `json:"text" jsonschema:"your lessons, at most 1500 words"`
 }
 
-// Output shapes (all returned as JSON text content).
+// Output shapes (all returned as JSON text content). Decision is the open decision when
+// the agent must answer it; view.decision shows any open decision, since they are public.
 type turnOut struct {
 	Status    string            `json:"status"`
 	View      engine.PlayerView `json:"view"`
 	Legal     []engine.Action   `json:"legal"`
+	Decision  *engine.Decision  `json:"decision,omitempty"`
 	NewEvents []match.Entry     `json:"new_events"`
 }
 
 type stateOut struct {
-	View  engine.PlayerView `json:"view"`
-	Legal []engine.Action   `json:"legal"`
+	View     engine.PlayerView `json:"view"`
+	Legal    []engine.Action   `json:"legal"`
+	Decision *engine.Decision  `json:"decision,omitempty"`
+}
+
+type legalOut struct {
+	Legal    []engine.Action  `json:"legal"`
+	Decision *engine.Decision `json:"decision,omitempty"`
 }
 
 type playOut struct {
@@ -112,6 +120,15 @@ func ids(as []engine.Action) string {
 	return strings.Join(s, ",")
 }
 
+// myDecision returns the open decision in v when seat me decides it, else nil. v must
+// already be stripped of printings.
+func myDecision(v engine.PlayerView, me engine.PlayerID) *engine.Decision {
+	if v.Decision != nil && v.Decision.Decider == me {
+		return v.Decision
+	}
+	return nil
+}
+
 func nonNil[T any](s []T) []T {
 	if s == nil {
 		return []T{}
@@ -125,13 +142,14 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "wait_for_my_turn",
-		Description: "Block (up to 45s) until it is your turn or the game ends. Returns status (your_turn | still_waiting | game_over), your view, legal actions and new events. If still_waiting, call it again.",
+		Description: "Block (up to 45s) until you must act (your turn, or a decision you must answer, even on the opponent's turn) or the game ends. Returns status (your_turn | still_waiting | game_over), your view, legal actions, the decision you must answer if any, and new events. If still_waiting, call it again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
 		ti, err := m.WaitForTurn(ctx, me, maxWait)
 		if err != nil {
 			return errResult("wait cancelled: " + err.Error()), nil, nil
 		}
-		return textResult(turnOut{Status: ti.Status, View: engine.StripPrinting(ti.View), Legal: nonNil(ti.Legal), NewEvents: nonNil(match.StripPrintingEntries(ti.NewEvents))}), nil, nil
+		v := engine.StripPrinting(ti.View)
+		return textResult(turnOut{Status: ti.Status, View: v, Legal: nonNil(ti.Legal), Decision: myDecision(v, me), NewEvents: nonNil(match.StripPrintingEntries(ti.NewEvents))}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -139,20 +157,21 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		Description: "Your current view of the game and your legal actions. Each field always has one entry per slot; an empty slot is null and the entry index is the slot id.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
 		v, legal := m.View(me)
-		return textResult(stateOut{View: engine.StripPrinting(v), Legal: nonNil(legal)}), nil, nil
+		v = engine.StripPrinting(v)
+		return textResult(stateOut{View: v, Legal: nonNil(legal), Decision: myDecision(v, me)}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "legal_actions",
-		Description: "List your legal actions (empty when it is not your turn or the game is over).",
+		Description: "Your legal actions (empty when you need not act or the game is over), plus the decision you must answer, if any.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
-		_, legal := m.View(me)
-		return textResult(nonNil(legal)), nil, nil
+		v, legal := m.View(me)
+		return textResult(legalOut{Legal: nonNil(legal), Decision: myDecision(engine.StripPrinting(v), me)}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "play",
-		Description: "Play one legal action by id. A summon names its empty field slot: summon:<hand>:<slot>:<attack|defense>. A non-empty one-sentence reason is required. Returns the resulting events.",
+		Description: "Play one legal action by id. A summon names its empty field slot: summon:<hand>:<slot>:<attack|defense>. A decision is answered with choose:<option id>. A non-empty one-sentence reason is required. Returns the resulting events.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in playInput) (*mcp.CallToolResult, any, error) {
 		if strings.TrimSpace(in.Reason) == "" {
 			_, legal := m.View(me)

@@ -1,0 +1,386 @@
+package effects
+
+import (
+	"fmt"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/vukyn/card-fight/internal/engine"
+)
+
+const slimeText = "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
+
+var ogre = engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
+
+// slimeToken is the token the shipped script summons.
+var slimeToken = engine.Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1, Token: true}
+
+// choiceScript is a probe script: on_destroyed offers, choice_options returns opts (a Lua
+// expression) and on_choice runs body.
+func choiceScript(opts, body string) string {
+	return "function on_destroyed(ctx)\n  ctx.offer()\nend\n" +
+		"function choice_options(ctx)\n  return " + opts + "\nend\n" +
+		"function on_choice(ctx, id)\n  " + body + "\nend\n"
+}
+
+const goOption = `{ { id = "go", label = "Go" } }`
+
+func actionIDs(acts []engine.Action) []string {
+	ids := make([]string, len(acts))
+	for i, a := range acts {
+		ids[i] = a.ID
+	}
+	return ids
+}
+
+// realSlimeGame: seat 0 summons the real Slime, seat 1 destroys it with an Ogre. It
+// returns the game, the runner's logs and the attack's events.
+func realSlimeGame(t *testing.T) (*engine.Game, *logs, []engine.Event) {
+	t.Helper()
+	pool, r := loadReal(t)
+	l := &logs{}
+	r.logf = l.logf
+	g := newGame(t, r, deckOf(pool["slime"]), deckOf(ogre))
+	return g, l, duel(t, g)
+}
+
+// slimeOptionIDs are the shipped script's options when every slot is empty.
+var slimeOptionIDs = []string{
+	"choose:attack:0", "choose:defense:0", "choose:attack:1", "choose:defense:1",
+	"choose:attack:2", "choose:defense:2", "choose:skip",
+}
+
+func TestSlimeOffersAndSummons(t *testing.T) {
+	for _, tc := range []struct {
+		choice string
+		slot   int
+		stance engine.Stance
+	}{
+		{"attack:1", 1, engine.StanceAttack},
+		{"defense:2", 2, engine.StanceDefense},
+	} {
+		t.Run(string(tc.stance), func(t *testing.T) {
+			g, l, evts := realSlimeGame(t)
+			// The attack resolved fully (damage dealt) before the decision opened.
+			if v := g.View(0); v.Me.HP != engine.DefaultRuleset().StartHP-(ogre.ATK-1) {
+				t.Fatalf("owner HP %d: the attack did not resolve first", v.Me.HP)
+			}
+			last := evts[len(evts)-1]
+			if last.Type != engine.EvDecision || last.Detail != "open" || last.Player != 0 {
+				t.Fatalf("last event %+v, want the open decision for seat 0", last)
+			}
+			if acts := g.LegalActions(1); len(acts) != 0 {
+				t.Fatalf("turn player legal %v during the decision", actionIDs(acts))
+			}
+			if got := actionIDs(g.LegalActions(0)); !reflect.DeepEqual(got, slimeOptionIDs) {
+				t.Fatalf("owner legal %v, want %v", got, slimeOptionIDs)
+			}
+			d := g.View(1).Decision
+			if d == nil || d.Decider != 0 || d.Card.ID != "slime" || d.Options[0].Label != "Tấn công, ô 1" || d.Options[6].Label != "Bỏ qua" {
+				t.Fatalf("decision %+v", d)
+			}
+			mustApply(t, g, 0, "choose:"+tc.choice)
+			u := g.View(0).Me.Field[tc.slot]
+			if u == nil || u.Card != slimeToken || u.Stance != tc.stance || !u.Attacked || !u.StanceChanged {
+				t.Fatalf("slot %d = %+v, want the token in %s that cannot act", tc.slot, u, tc.stance)
+			}
+			if g.View(0).Decision != nil {
+				t.Fatal("decision still open")
+			}
+			if acts := g.LegalActions(1); len(acts) == 0 {
+				t.Fatal("turn player has no legal actions after the answer")
+			}
+			if l.text() != "" {
+				t.Fatalf("log %q", l.text())
+			}
+		})
+	}
+}
+
+func TestSlimeSkip(t *testing.T) {
+	g, l, _ := realSlimeGame(t)
+	mustApply(t, g, 0, "choose:skip")
+	for i, u := range g.View(0).Me.Field {
+		if u != nil {
+			t.Fatalf("slot %d = %+v after skip", i, u)
+		}
+	}
+	if g.View(0).Decision != nil || len(g.LegalActions(1)) == 0 {
+		t.Fatal("play did not resume after skip")
+	}
+	if l.text() != "" {
+		t.Fatalf("log %q", l.text())
+	}
+}
+
+// TestSlimeNoSlotNoDecision: with no empty slot the shipped script lists no option, so
+// the engine opens no decision.
+func TestSlimeNoSlotNoDecision(t *testing.T) {
+	_, r := loadReal(t)
+	l := &logs{}
+	r.logf = l.logf
+	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2}
+	if opts := r.ChoiceOptions(&recAPI{}, 0, slime); len(opts) != 0 {
+		t.Fatalf("options %+v with no empty slot", opts)
+	}
+	if opts := r.ChoiceOptions(&recAPI{free: []int{2}}, 0, slime); len(opts) != 3 {
+		t.Fatalf("options %+v with slot 2 empty; the check above would be vacuous", opts)
+	}
+	if l.text() != "" {
+		t.Fatalf("log %q", l.text())
+	}
+}
+
+func TestOfferOutsideOnDestroyedErrors(t *testing.T) {
+	scripts := map[string]string{
+		"choice_options": choiceScript("(function() ctx.offer() return "+goOption+" end)()", ""),
+		"on_choice":      choiceScript(goOption, "ctx.offer()"),
+	}
+	for hook, src := range scripts {
+		t.Run(hook, func(t *testing.T) {
+			r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
+			api := &recAPI{}
+			opts := r.ChoiceOptions(api, 0, probe)
+			r.OnChoice(api, 0, probe, "go")
+			if api.offers != 0 {
+				t.Fatalf("offer went through %d times outside on_destroyed", api.offers)
+			}
+			if hook == "choice_options" && opts != nil {
+				t.Fatalf("options %+v after a script error", opts)
+			}
+			if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "offer") || !strings.Contains(got, hook) {
+				t.Fatalf("log %q, want the card id, offer and %s", got, hook)
+			}
+		})
+	}
+	t.Run("on_destroyed", func(t *testing.T) {
+		r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, "")), "s.lua")
+		api := &recAPI{}
+		r.OnDestroyed(api, 0, probe)
+		if api.offers != 1 || l.text() != "" {
+			t.Fatalf("offers %d, log %q", api.offers, l.text())
+		}
+	})
+}
+
+func TestChoiceHooksMustPair(t *testing.T) {
+	for name, src := range map[string]string{
+		"options_only.lua": "function on_destroyed(ctx) ctx.offer() end\nfunction choice_options(ctx) return {} end\n",
+		"choice_only.lua":  "function on_destroyed(ctx) ctx.offer() end\nfunction on_choice(ctx, id) end\n",
+		"not_fn.lua":       "function on_destroyed(ctx) ctx.offer() end\nchoice_options = 1\nfunction on_choice(ctx, id) end\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			loadErr(t, writeScript(t, name, src), name, "choice_options")
+		})
+	}
+	// The pair together loads.
+	if _, err := Load(writeScript(t, "s.lua", choiceScript(goOption, "")), probeMeta("s.lua")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// probeChoiceGame: seat 0's probe is destroyed by seat 1's Ogre with the given script loaded.
+func probeChoiceGame(t *testing.T, src string) (*engine.Game, *logs) {
+	t.Helper()
+	r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
+	g := newGame(t, r, deckOf(probe), deckOf(ogre))
+	duel(t, g)
+	return g, l
+}
+
+func TestChoiceOptionsErrorDropsOffer(t *testing.T) {
+	for name, opts := range map[string]string{
+		"runtime error": `error("boom")`,
+		"deadline":      "(function() while true do end end)()",
+		"not a table":   `"go"`,
+		"bad element":   `{ "go" }`,
+		"bad id":        `{ { id = "Go Now", label = "Go" } }`,
+		"duplicate id":  `{ { id = "go", label = "A" }, { id = "go", label = "B" } }`,
+		"empty label":   `{ { id = "go", label = "" } }`,
+		"label number":  `{ { id = "go", label = 1 } }`,
+		"draws":         "(function() ctx.draw(ctx.owner, 1) return " + goOption + " end)()",
+		"summons":       "(function() ctx.summon_token(ctx.owner, 1, 'attack', { id = 'probe_token', name = 'T', atk = 1, def = 1 }) return " + goOption + " end)()",
+		"too many":      "(function() local t = {} for i = 1, 17 do t[i] = { id = 'o' .. i, label = 'L' } end return t end)()",
+	} {
+		t.Run(name, func(t *testing.T) {
+			g, l := probeChoiceGame(t, choiceScript(opts, ""))
+			if d := g.View(0).Decision; d != nil {
+				t.Fatalf("decision opened: %+v", d)
+			}
+			if len(g.LegalActions(1)) == 0 {
+				t.Fatal("turn player has no legal actions: the match is stuck")
+			}
+			if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "choice_options") {
+				t.Fatalf("log %q, want the card id and the hook", got)
+			}
+		})
+	}
+	t.Run("empty list is silent", func(t *testing.T) {
+		g, l := probeChoiceGame(t, choiceScript("{}", ""))
+		if g.View(0).Decision != nil || l.text() != "" {
+			t.Fatalf("decision %+v, log %q", g.View(0).Decision, l.text())
+		}
+	})
+}
+
+func TestOnChoiceErrorClosesDecision(t *testing.T) {
+	for name, body := range map[string]string{
+		"runtime error": `error("boom")`,
+		"deadline":      "while true do end",
+	} {
+		t.Run(name, func(t *testing.T) {
+			g, l := probeChoiceGame(t, choiceScript(goOption, body))
+			if g.View(0).Decision == nil {
+				t.Fatal("no decision opened; test vacuous")
+			}
+			mustApply(t, g, 0, "choose:go")
+			if g.View(0).Decision != nil {
+				t.Fatal("decision still open")
+			}
+			if len(g.LegalActions(1)) == 0 {
+				t.Fatal("turn player has no legal actions after the answer")
+			}
+			if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "on_choice") {
+				t.Fatalf("log %q, want the card id and the hook", got)
+			}
+		})
+	}
+}
+
+func TestSummonTokenArgsValidated(t *testing.T) {
+	const tok = `{ id = "probe_token", name = "Tok", atk = 1, def = 1 }`
+	bad := map[string]string{
+		"bad player":     `ctx.summon_token(2, 1, "attack", ` + tok + `)`,
+		"frac slot":      `ctx.summon_token(0, 1.5, "attack", ` + tok + `)`,
+		"slot range":     `ctx.summon_token(0, 3, "attack", ` + tok + `)`,
+		"bad stance":     `ctx.summon_token(0, 1, "sideways", ` + tok + `)`,
+		"stance number":  `ctx.summon_token(0, 1, 1, ` + tok + `)`,
+		"card not table": `ctx.summon_token(0, 1, "attack", "probe_token")`,
+		"missing card":   `ctx.summon_token(0, 1, "attack")`,
+		"extra arg":      `ctx.summon_token(0, 1, "attack", ` + tok + `, 1)`,
+		"atk 100":        `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "Tok", atk = 100, def = 1 })`,
+		"atk frac":       `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "Tok", atk = 1.5, def = 1 })`,
+		"def missing":    `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "Tok", atk = 1 })`,
+		"id suffix":      `ctx.summon_token(0, 1, "attack", { id = "probe", name = "Tok", atk = 1, def = 1 })`,
+		"empty name":     `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "", atk = 1, def = 1 })`,
+		"long name":      `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = string.rep("x", 31), atk = 1, def = 1 })`,
+		"occupied slot":  `ctx.summon_token(1, 0, "attack", ` + tok + `)`,
+	}
+	for name, call := range bad {
+		t.Run(name, func(t *testing.T) {
+			// The draw after the call proves the call stopped the hook.
+			g, l := probeChoiceGame(t, choiceScript(goOption, call+"\n  ctx.draw(ctx.owner, 1)"))
+			hand := len(g.View(0).Me.Hand)
+			mustApply(t, g, 0, "choose:go")
+			for p := range 2 {
+				for i, u := range g.View(engine.PlayerID(p)).Me.Field {
+					if u != nil && u.Card.Token {
+						t.Fatalf("seat %d slot %d holds a token: %+v", p, i, u)
+					}
+				}
+			}
+			if got := len(g.View(0).Me.Hand); got != hand {
+				t.Fatalf("hand %d -> %d: the hook went on after the bad call", hand, got)
+			}
+			if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "summon_token") {
+				t.Fatalf("log %q, want the card id and summon_token", got)
+			}
+		})
+	}
+	t.Run("valid", func(t *testing.T) {
+		g, l := probeChoiceGame(t, choiceScript(goOption, `ctx.summon_token(0, 1, "defense", `+tok+`)`))
+		mustApply(t, g, 0, "choose:go")
+		u := g.View(0).Me.Field[1]
+		want := engine.Card{ID: "probe_token", Name: "Tok", ATK: 1, DEF: 1, Token: true}
+		if u == nil || u.Card != want || u.Stance != engine.StanceDefense || l.text() != "" {
+			t.Fatalf("slot 1 = %+v, log %q", u, l.text())
+		}
+	})
+	t.Run("free_slots", func(t *testing.T) {
+		src := choiceScript(goOption, `local s = ctx.free_slots(1)
+  assert(#s == 2 and s[1] == 1 and s[2] == 2, "free_slots(1)")
+  local mine = ctx.free_slots(ctx.owner)
+  assert(#mine == 3 and mine[1] == 0, "free_slots(owner)")
+  ctx.draw(ctx.owner, 1)`)
+		g, l := probeChoiceGame(t, src)
+		hand := len(g.View(0).Me.Hand)
+		mustApply(t, g, 0, "choose:go")
+		if got := len(g.View(0).Me.Hand); got != hand+1 || l.text() != "" {
+			t.Fatalf("hand %d -> %d, log %q", hand, got, l.text())
+		}
+	})
+	t.Run("free_slots bad player", func(t *testing.T) {
+		g, l := probeChoiceGame(t, choiceScript(goOption, "ctx.free_slots(2)"))
+		mustApply(t, g, 0, "choose:go")
+		if !strings.Contains(l.text(), "free_slots") {
+			t.Fatalf("log %q", l.text())
+		}
+	})
+}
+
+// TestSlimeTextMatchesBehaviour is the anti-drift guard: the shipped text says "when
+// destroyed, its owner may summon 1 Slime con (ATK 1 / DEF 1) into an empty slot, in a
+// stance of their choice", and the shipped script must do exactly that.
+func TestSlimeTextMatchesBehaviour(t *testing.T) {
+	pool, r := loadReal(t)
+	slime := pool["slime"]
+	if slime.Text != slimeText {
+		t.Fatalf("slime text = %q, want %q", slime.Text, slimeText)
+	}
+	if r.Handles(slimeToken.ID) {
+		t.Fatal("the token has an effect: it could trigger itself")
+	}
+	g, l, _ := realSlimeGame(t)
+	// "có thể": a skip option; "vào ô trống": exactly the empty slots; "tư thế tùy chọn":
+	// both stances for each.
+	if got := actionIDs(g.LegalActions(0)); !reflect.DeepEqual(got, slimeOptionIDs) {
+		t.Fatalf("options %v, want %v", got, slimeOptionIDs)
+	}
+	// "1 Slime con (ATK 1 / DEF 1)": exactly one token with those stats.
+	mustApply(t, g, 0, "choose:attack:0")
+	tokens := 0
+	for _, u := range g.View(0).Me.Field {
+		if u != nil {
+			tokens++
+			if u.Card != slimeToken {
+				t.Fatalf("token %+v, want %+v", u.Card, slimeToken)
+			}
+		}
+	}
+	if tokens != 1 || l.text() != "" {
+		t.Fatalf("%d tokens, log %q", tokens, l.text())
+	}
+}
+
+// TestSlimeReplayDeterministic: the same seed and actions, choices included, give the
+// same log through one runner shared by both games.
+func TestSlimeReplayDeterministic(t *testing.T) {
+	pool, r := loadReal(t)
+	play := func() []engine.Event {
+		g := newGame(t, r, deckOf(pool["slime"]), deckOf(ogre))
+		duel(t, g)
+		mustApply(t, g, 0, "choose:defense:1")
+		mustApply(t, g, 1, "end_turn")
+		v := g.View(0)
+		if v.Me.Field[1] == nil || !v.Me.Field[1].Card.Token {
+			t.Fatalf("no token in slot 1: %+v", v.Me.Field)
+		}
+		mustApply(t, g, 0, fmt.Sprintf("summon:%d:0:attack", 0))
+		mustApply(t, g, 0, "end_turn")
+		return g.Log()
+	}
+	first, second := play(), play()
+	if !reflect.DeepEqual(first, second) {
+		t.Fatalf("logs differ:\n%+v\n%+v", first, second)
+	}
+	decisions := 0
+	for _, e := range first {
+		if e.Type == engine.EvDecision {
+			decisions++
+		}
+	}
+	if decisions != 2 {
+		t.Fatalf("%d decision events, want open + answer", decisions)
+	}
+}
