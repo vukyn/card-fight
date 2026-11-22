@@ -43,7 +43,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 - `data/cards/art/` — kho prompt: mỗi lá có ảnh có một file `<card_id>.md` ghi prompt, công cụ, ngày vẽ và ghi chú để vẽ lại sau này (luật chung trong `data/cards/art/README.md`; chỉ giữ prompt, không giữ ảnh cũ).
 - `data/cards/effects/` — script hiệu ứng (`.lua`) của lá bài; một lá trỏ tới script bằng `effect: {script: <tên>.lua, text: "..."}` trong file YAML. Script chạy trong sandbox, API v2: hook `on_destroyed(ctx)`, và cặp `choice_options(ctx)` / `on_choice(ctx, id)` cho hiệu ứng hỏi người sở hữu; `ctx.owner`, `ctx.card`, `ctx.draw(player, n)`, `ctx.offer()`, `ctx.free_slots(player)`, `ctx.summon_token(player, slot, stance, {id, name, atk, def})`; chi tiết trong `CLAUDE.md`.
 - `data/cards/*.yaml` — định nghĩa bài. `data/decks/*.yaml` — deck (30 lá).
-- `data/packs/*.yaml` — gói bài của cửa hàng, mỗi file một gói (`series`, `size`, bảng tỉ lệ theo slot, `printing.special`); server nạp và kiểm tra khi khởi động.
+- `data/packs/*.yaml` — gói bài của cửa hàng, mỗi file một gói (`series`, `size`, bảng tỉ lệ theo slot, `printing` = tỉ lệ từng bản in, tổng 100); server nạp và kiểm tra khi khởi động.
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
 - `agent/lessons.md` — bài học agent tự ghi sau mỗi ván (được git theo dõi). Bản cũ nằm ở `agent/lessons.history/<match-id>.md` (gitignore).
 - `runs/<match-id>/` (gitignore): `log.jsonl` (event log đầy đủ, kèm `reason` của agent), `agent-stream.jsonl` (stream thô từ claude), `agent/` (thư mục làm việc của agent: `CLAUDE.md` sinh ra + `.mcp.json`), `chat.jsonl` (lịch sử chat), `chat/` (thư mục làm việc của chat Claude).
