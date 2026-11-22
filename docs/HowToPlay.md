@@ -85,7 +85,7 @@ Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: `Khi 
 
 ### Cửa hàng
 
-Từ màn hình chính bấm "Cửa hàng" (hoặc mở `#shop`). Mỗi series có một gói; chọn gói để xem bảng tỉ lệ độ hiếm, tỉ lệ bản in ("Mỗi bản in đặc biệt 5%, còn lại là bản thường") và danh sách lá có thể ra. Tỉ lệ hiển thị chính là tỉ lệ máy chủ dùng để rút. Mở gói miễn phí và **không lưu gì**: chưa có bộ sưu tập, chưa có tiền.
+Từ màn hình chính bấm "Cửa hàng" (hoặc mở `#shop`). Mỗi series có một gói; chọn gói để xem bảng tỉ lệ độ hiếm, tỉ lệ từng bản in (gói Cơ bản: Thường 55%, Foil 33%, Tràn viền 11%, Manga 1%; lá thiếu bản in nào thì phần đó chia đều cho các bản in đặc biệt lá có, bản thường vẫn 55%) và danh sách lá có thể ra. Tỉ lệ hiển thị chính là tỉ lệ máy chủ dùng để rút. Mở gói miễn phí và **không lưu gì**: chưa có bộ sưu tập, chưa có tiền.
 
 Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra úp mặt và phát sáng theo màu độ hiếm, rồi lật từng lá. Lá huyền thoại rung và loé sáng trước khi lật; lá bản in đặc biệt loé một lần khi ngửa. Lật xong, các lá xếp thành lưới 3 lá mỗi hàng; khung bên cạnh luôn hiện chi tiết lá đang trỏ (mã sưu tầm, độ hiếm, bản in), không cần bấm gì. "Mở tiếp" mở gói mới, "Về shop" quay lại cửa hàng. Nếu mở lỗi, bấm "Thử lại" hoặc "Về shop". Khi hệ điều hành bật giảm chuyển động, mọi hiệu ứng chỉ còn mờ dần.
 

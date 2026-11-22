@@ -13,10 +13,6 @@ cards:
         image: goblin_scout.webp
       - style: fullart
         image: goblin_scout.webp
-      - style: colorless
-        image: goblin_scout.webp
-      - style: manga
-        image: goblin_scout_manga.webp
     effect:
       script: goblin_scout.lua
       text: "Khi bị phá: rút 1 lá."
@@ -29,8 +25,10 @@ cards:
     printings:
       - style: normal
         image: slime.webp
-      - style: manga
-        image: slime_manga.webp
+      - style: foil
+        image: slime.webp
+      - style: fullart
+        image: slime.webp
     effect:
       script: slime.lua
       text: "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
@@ -178,6 +176,10 @@ cards:
     rarity: legendary
     printings:
       - style: normal
+        image: legendary_dragon.webp
+      - style: foil
+        image: legendary_dragon.webp
+      - style: fullart
         image: legendary_dragon.webp
       - style: manga
         image: legendary_dragon_manga.webp

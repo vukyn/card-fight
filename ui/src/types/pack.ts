@@ -21,8 +21,11 @@ export interface PackInfo {
 	/** URL of the pack art; the tile draws its own when absent. */
 	image?: string;
 	slots: PackSlot[];
-	/** Percent chance per non-normal printing a card has. */
-	special: number;
+	/**
+	 * Percent chance of each printing (sums to 100). A card without one of the special printings
+	 * has that share split evenly over the special printings it has; the normal share never moves.
+	 */
+	printing: Partial<Record<PrintingStyle, number>>;
 	cards: Partial<Record<Rarity, PackCardInfo[]>>;
 }
 

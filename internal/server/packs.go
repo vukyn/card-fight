@@ -16,20 +16,20 @@ import (
 // player reads are the odds rolled.
 func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 	type item struct {
-		ID      string                       `json:"id"`
-		Name    string                       `json:"name"`
-		Series  cards.Series                 `json:"series"`
-		Size    int                          `json:"size"`
-		Image   string                       `json:"image,omitempty"`
-		Slots   []shop.Slot                  `json:"slots"`
-		Special int                          `json:"special"`
-		Cards   map[string][]shop.CardChoice `json:"cards"`
+		ID       string                       `json:"id"`
+		Name     string                       `json:"name"`
+		Series   cards.Series                 `json:"series"`
+		Size     int                          `json:"size"`
+		Image    string                       `json:"image,omitempty"`
+		Slots    []shop.Slot                  `json:"slots"`
+		Printing map[string]int               `json:"printing"`
+		Cards    map[string][]shop.CardChoice `json:"cards"`
 	}
 	out := []item{}
 	if s.cfg.Packs != nil {
 		for _, p := range s.cfg.Packs.Packs() {
 			it := item{ID: p.ID, Name: p.Name, Series: cards.Series{Code: p.Series, Name: p.SeriesName},
-				Size: p.Size, Slots: p.Slots, Special: p.Special, Cards: s.cfg.Packs.Cards(p.ID)}
+				Size: p.Size, Slots: p.Slots, Printing: p.Printing, Cards: s.cfg.Packs.Cards(p.ID)}
 			if p.Image != "" {
 				it.Image = imageURLPrefix + url.PathEscape(p.Image)
 			}

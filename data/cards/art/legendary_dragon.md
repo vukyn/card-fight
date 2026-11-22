@@ -7,7 +7,7 @@ Rồng cổ đại, lá hiếm nhất series `BAS` (Huyền thoại). Khi vẽ l
 
 ## `legendary_dragon.webp`
 
-- **Bản in dùng ảnh này:** `normal`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-22
 - **Ảnh tham chiếu:** không có

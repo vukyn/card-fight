@@ -10,7 +10,7 @@ export const PACK_BASE: PackInfo = {
 		{ count: 4, rarity: { common: 61, rare: 29, epic: 8, legendary: 2 } },
 		{ count: 1, rarity: { rare: 70, epic: 25, legendary: 5 } },
 	],
-	special: 5,
+	printing: { normal: 54, foil: 34, fullart: 11, manga: 1 },
 	cards: {
 		common: [
 			{ id: "bas-001", printings: ["normal"] },
@@ -29,6 +29,6 @@ export const PACK_SECOND: PackInfo = {
 	size: 3,
 	image: "/cards/img/ember-pack.png",
 	slots: [{ count: 3, rarity: { common: 80, rare: 20 } }],
-	special: 5,
+	printing: { normal: 90, colorless: 10 },
 	cards: { common: [{ id: "emb-001", printings: ["normal"] }], rare: [{ id: "emb-002", printings: ["normal", "colorless"] }] },
 };

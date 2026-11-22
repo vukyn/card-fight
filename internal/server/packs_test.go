@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -25,8 +26,7 @@ slots:
     rarity: { common: 60, rare: 28, epic: 10, legendary: 2 }
   - count: 1
     rarity: { rare: 75, epic: 20, legendary: 5 }
-printing:
-  special: 5
+printing: { normal: 55, foil: 33, fullart: 11, manga: 1 }
 image: fix.webp
 `
 
@@ -98,8 +98,8 @@ func TestAPIPacksShape(t *testing.T) {
 			Count  int            `json:"count"`
 			Rarity map[string]int `json:"rarity"`
 		} `json:"slots"`
-		Special int `json:"special"`
-		Cards   map[string][]struct {
+		Printing map[string]int `json:"printing"`
+		Cards    map[string][]struct {
 			ID        string   `json:"id"`
 			Printings []string `json:"printings"`
 		} `json:"cards"`
@@ -112,7 +112,8 @@ func TestAPIPacksShape(t *testing.T) {
 	}
 	p := got[0]
 	if p.ID != "fix" || p.Name != "Fixture" || p.Series.Code != "FIX" || p.Series.Name != "Fixture" ||
-		p.Size != 5 || p.Image != "/cards/img/fix.webp" || p.Special != 5 {
+		p.Size != 5 || p.Image != "/cards/img/fix.webp" ||
+		!reflect.DeepEqual(p.Printing, map[string]int{"normal": 55, "foil": 33, "fullart": 11, "manga": 1}) {
 		t.Fatalf("pack = %+v", p)
 	}
 	if len(p.Slots) != 2 || p.Slots[0].Count != 4 || p.Slots[0].Rarity["common"] != 60 || p.Slots[1].Rarity["legendary"] != 5 {

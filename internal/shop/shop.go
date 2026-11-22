@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -20,6 +21,9 @@ import (
 var ErrUnknownPack = errors.New("shop: unknown pack")
 
 const normalStyle = "normal"
+
+// printingOrder fixes the order the printing table is walked in, so a seed gives one result.
+var printingOrder = []string{normalStyle, "foil", "fullart", "colorless", "manga"}
 
 // rarityOrder is the rank, lowest first.
 var rarityOrder = []string{"common", "rare", "epic", "legendary"}
@@ -39,8 +43,10 @@ type Slot struct {
 	Rarity map[string]int `yaml:"rarity" json:"rarity"`
 }
 
-// Pack is one booster definition. Special is the percent chance of each
-// non-normal printing a picked card has.
+// Pack is one booster definition. Printing is the percent chance of each printing
+// style (summing to 100). A picked card without one of the special printings has
+// that share split evenly over the special printings it does have; the normal share
+// never changes, and a card with only a normal printing is always normal.
 type Pack struct {
 	ID         string
 	Name       string
@@ -49,7 +55,7 @@ type Pack struct {
 	Image      string // bare file name, may be empty
 	Size       int
 	Slots      []Slot
-	Special    int
+	Printing   map[string]int
 }
 
 // Pull is one rolled card.
@@ -66,15 +72,13 @@ type CardChoice struct {
 }
 
 type packYAML struct {
-	ID       string `yaml:"id"`
-	Name     string `yaml:"name"`
-	Series   string `yaml:"series"`
-	Image    string `yaml:"image"`
-	Size     int    `yaml:"size"`
-	Slots    []Slot `yaml:"slots"`
-	Printing struct {
-		Special int `yaml:"special"`
-	} `yaml:"printing"`
+	ID       string         `yaml:"id"`
+	Name     string         `yaml:"name"`
+	Series   string         `yaml:"series"`
+	Image    string         `yaml:"image"`
+	Size     int            `yaml:"size"`
+	Slots    []Slot         `yaml:"slots"`
+	Printing map[string]int `yaml:"printing"`
 }
 
 // Catalog holds the validated packs and the cards each can contain.
@@ -185,29 +189,52 @@ func (c *Catalog) loadFile(f string, seriesName map[string]string) (Pack, error)
 	if total != y.Size {
 		return Pack{}, fmt.Errorf("size %d does not equal the slot counts (%d)", y.Size, total)
 	}
-	if y.Printing.Special < 0 {
-		return Pack{}, fmt.Errorf("negative printing.special %d", y.Printing.Special)
+	if err := checkPrinting(y.Printing); err != nil {
+		return Pack{}, err
 	}
 	for _, byRarity := range c.cards[y.Series] {
 		for _, ch := range byRarity {
-			specials, hasNormal := 0, false
+			hasNormal := false
 			for _, st := range ch.Printings {
 				if st == normalStyle {
 					hasNormal = true
-				} else {
-					specials++
+				} else if y.Printing[st] == 0 {
+					// It could never be pulled: a printing the shop cannot give is a data mistake.
+					return Pack{}, fmt.Errorf("card %q has printing %q, which has no weight in printing", ch.ID, st)
 				}
 			}
 			if !hasNormal {
 				return Pack{}, fmt.Errorf("card %q has no normal printing", ch.ID)
 			}
-			if specials*y.Printing.Special > 100 {
-				return Pack{}, fmt.Errorf("card %q: %d special printings at %d%% each exceed 100%%", ch.ID, specials, y.Printing.Special)
-			}
 		}
 	}
 	return Pack{ID: y.ID, Name: y.Name, Series: y.Series, SeriesName: name, Image: y.Image,
-		Size: y.Size, Slots: y.Slots, Special: y.Printing.Special}, nil
+		Size: y.Size, Slots: y.Slots, Printing: y.Printing}, nil
+}
+
+// checkPrinting validates the printing table: known styles, no negative weight, a
+// normal entry, and weights summing to 100.
+func checkPrinting(weights map[string]int) error {
+	if len(weights) == 0 {
+		return errors.New("pack needs a printing table")
+	}
+	sum := 0
+	for st, w := range weights {
+		if !slices.Contains(printingOrder, st) {
+			return fmt.Errorf("printing: unknown style %q (want %s)", st, strings.Join(printingOrder, "|"))
+		}
+		if w < 0 {
+			return fmt.Errorf("printing: negative weight for %q", st)
+		}
+		sum += w
+	}
+	if _, ok := weights[normalStyle]; !ok {
+		return errors.New("printing: needs a normal weight")
+	}
+	if sum != 100 {
+		return fmt.Errorf("printing: weights sum to %d, want 100", sum)
+	}
+	return nil
 }
 
 // Packs returns the packs sorted by id.
@@ -237,7 +264,7 @@ func (c *Catalog) Open(packID string, rng *rand.Rand) ([]Pull, error) {
 			rarity := rollRarity(slot.Rarity, rng)
 			pool := c.cards[p.Series][rarity]
 			card := pool[rng.IntN(len(pool))]
-			pulls = append(pulls, Pull{ID: card.ID, Printing: rollPrinting(card, p.Special, rng), Rarity: rarity})
+			pulls = append(pulls, Pull{ID: card.ID, Printing: rollPrinting(card, p.Printing, rng), Rarity: rarity})
 		}
 	}
 	return pulls, nil
@@ -261,17 +288,33 @@ func rollRarity(weights map[string]int, rng *rand.Rand) string {
 	return last
 }
 
-// rollPrinting gives each non-normal printing `special` percent; the rest is normal.
-func rollPrinting(card CardChoice, special int, rng *rand.Rand) string {
-	r := rng.IntN(100)
-	for _, st := range card.Printings {
+// rollPrinting picks a printing: the normal share stays as in the table, and the
+// shares of special styles the card lacks are split evenly over the special styles
+// it has. The roll is over 100 x (owned specials) so the even split stays exact in
+// integers; owned styles are walked in printingOrder so a seed gives one result.
+func rollPrinting(card CardChoice, weights map[string]int, rng *rand.Rand) string {
+	owned, missing := []string{}, 0
+	for _, st := range printingOrder {
 		if st == normalStyle {
 			continue
 		}
-		if r < special {
+		if slices.Contains(card.Printings, st) {
+			owned = append(owned, st)
+		} else {
+			missing += weights[st]
+		}
+	}
+	if len(owned) == 0 {
+		return normalStyle
+	}
+	n := len(owned)
+	r := rng.IntN(100 * n)
+	for _, st := range owned {
+		share := weights[st]*n + missing
+		if r < share {
 			return st
 		}
-		r -= special
+		r -= share
 	}
 	return normalStyle
 }
