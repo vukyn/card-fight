@@ -207,8 +207,9 @@ directories and `0o600` for files.
   `Mở gói`, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
   Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật
   hết`) flips the rest; in the overview (a grid of `OVERVIEW_COLUMNS` = 3) the detail panel always shows
-  the highlighted card, `←`/`→` step through the cards, `↑`/`↓` change row (`moveRow`; down onto a
-  shorter row lands on the last card), a click moves the cursor, Enter is `Mở tiếp` (ignored until the grid has settled, so Enter
+  the highlighted card (hidden until the grid has settled and the last flip's reveal, legendary beat
+  included, has played: `revealMs` in `motion.ts`, `LegendaryFlip`), `←`/`→` step through the cards, `↑`/`↓` change row (`moveRow`; down onto a
+  shorter row lands on the last card), a click moves the cursor, Enter is `Mở tiếp` (ignored until that same moment, so Enter
   mashed through the last flips never skips the overview; `NextPackByEnter`), and Esc returns to the shop (Esc also leaves from the unopened pack and the error). The steps are a pure reducer
   (`utils/packOpening.ts`): an event that does not fit the step changes nothing, so a held Enter
   posts `POST /api/packs/{id}/open` once. Buttons sit in a `data-native-keys` bar and keep their

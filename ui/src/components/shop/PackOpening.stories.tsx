@@ -147,7 +147,10 @@ export const Revealing: Story = {
 	},
 };
 
-/** A legendary gets its own beat: it shakes, then flashes, then turns. */
+/**
+ * A legendary gets its own beat: it shakes, then flashes, then turns. The overview's detail stays
+ * hidden until that beat has played, so it never shows the card before the reveal does.
+ */
 export const LegendaryFlip: Story = {
 	args: { initialState: state("revealing", [true, true, true, true, false], 4) },
 	play: async ({ canvasElement }) => {
@@ -157,6 +160,16 @@ export const LegendaryFlip: Story = {
 		await expect(runs(part(cardAt(canvasElement, 4), "burst"), "flashBurst")).toBe(true);
 		await expect(runs(part(cardAt(canvasElement, 4), "flip"), "cardFlip")).toBe(true);
 		await waitFor(() => expect(step(canvasElement)).toBe("overview"));
+		const detail = canvasElement.querySelector<HTMLElement>('[data-part="detail"]')!;
+		await expect(detail).not.toBeVisible();
+		await expect(runs(beat, "legendaryShake")).toBe(true);
+		await waitFor(() => expect(detail).toBeVisible(), { timeout: 4000 });
+		// By the time the detail shows, the card has finished turning.
+		const flip = part(cardAt(canvasElement, 4), "flip")!
+			.getAnimations()
+			.find((animation) => animation instanceof CSSAnimation && animation.animationName === "cardFlip");
+		await expect(flip?.playState).toBe("finished");
+		await expect(detail.querySelector("[data-collector]")).toHaveTextContent("Huyền thoại");
 	},
 };
 
@@ -248,8 +261,8 @@ export const NextPackByEnter: Story = {
 		await waitFor(() => expect(step(canvasElement)).toBe("overview"), { timeout: 4000 });
 		await userEvent.keyboard("{Enter}");
 		await expect(step(canvasElement)).toBe("overview");
-		// Once the grid has settled, Enter opens the next pack.
-		await new Promise((resolve) => setTimeout(resolve, 800));
+		// Once the reveal has played and the grid has settled (the detail shows), Enter opens the next pack.
+		await waitFor(() => expect(canvasElement.querySelector('[data-part="detail"]')).toBeVisible(), { timeout: 4000 });
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(step(canvasElement)).toBe("ready"));
 	},
