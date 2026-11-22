@@ -3,11 +3,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { OddsTable, PackCardList, PackTile } from "@/components/shop";
-import { getPacks } from "@/apis";
-import type { PackInfo } from "@/types";
+import { getCards, getPacks } from "@/apis";
+import type { CardInfo, PackInfo } from "@/types";
 
 export interface ShopPageApi {
 	getPacks: () => Promise<PackInfo[]>;
+	/** The card catalogue, for names; when absent or failing, cards show their ids. */
+	getCards?: () => Promise<Record<string, CardInfo>>;
 }
 
 export interface ShopPageProps {
@@ -22,7 +24,7 @@ export interface ShopPageProps {
 	api?: ShopPageApi;
 }
 
-const REAL_API: ShopPageApi = { getPacks };
+const REAL_API: ShopPageApi = { getPacks, getCards };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -34,6 +36,18 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const [attempt, setAttempt] = useState(0);
 	const [selectedId, setSelectedId] = useState<string>();
 	const [opening, setOpening] = useState(false);
+	const [names, setNames] = useState<Record<string, string>>({});
+
+	useEffect(() => {
+		let alive = true;
+		api.getCards?.().then(
+			(catalogue) => alive && setNames(Object.fromEntries(Object.values(catalogue).map((card) => [card.id, card.name]))),
+			() => undefined,
+		);
+		return () => {
+			alive = false;
+		};
+	}, [api]);
 
 	useEffect(() => {
 		let alive = true;
@@ -125,7 +139,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 									<OddsTable pack={selected} />
 								</Box>
 								<Box flex="1" minW="56">
-									<PackCardList cards={selected.cards} />
+									<PackCardList cards={selected.cards} names={names} />
 								</Box>
 							</Flex>
 							<Button alignSelf="start" size="lg" bg="cursor.ring" color="cursor.ink" fontWeight="700" _hover={{ bg: "cursor.ring" }} onClick={() => setOpening(true)}>

@@ -52,6 +52,9 @@ export function App() {
 	return (
 		<StartPage
 			force={force}
+			onShop={() => {
+				location.hash = "shop";
+			}}
 			onStarted={(id) => {
 				setForce(false);
 				location.hash = encodeURIComponent(id);

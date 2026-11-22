@@ -35,7 +35,7 @@ export function OddsTable({ pack }: OddsTableProps) {
 				</Box>
 			))}
 			<Text fontSize="sm" color="panel.muted">
-				Bản in: mỗi bản in đặc biệt {pack.special}%, còn lại là bản thường.
+				Mỗi bản in đặc biệt {pack.special}%, còn lại là bản thường
 			</Text>
 		</Stack>
 	);

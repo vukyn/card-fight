@@ -6,10 +6,12 @@ const RANK: Rarity[] = ["common", "rare", "epic", "legendary"];
 
 export interface PackCardListProps {
 	cards: PackInfo["cards"];
+	/** Card names by id; a card missing here shows its id. */
+	names?: Record<string, string>;
 }
 
 /** Every card the pack can hold, grouped by rarity, each with its printings. */
-export function PackCardList({ cards }: PackCardListProps) {
+export function PackCardList({ cards, names = {} }: PackCardListProps) {
 	return (
 		<Stack gap="3" aria-label="Các lá có thể ra">
 			{RANK.filter((rarity) => cards[rarity]?.length).map((rarity) => (
@@ -21,7 +23,7 @@ export function PackCardList({ cards }: PackCardListProps) {
 						{cards[rarity]!.map((card) => (
 							<HStack as="li" key={card.id} justify="space-between" fontSize="sm" gap="3">
 								<Text as="span" color="panel.fg">
-									{card.id}
+									{names[card.id] ?? card.id}
 								</Text>
 								<Text as="span" color="panel.muted">
 									{card.printings.map((style) => PRINTING_LABEL[style]).join(" · ")}

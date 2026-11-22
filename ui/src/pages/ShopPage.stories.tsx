@@ -1,14 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { CardInfo } from "@/types";
 import { PACK_BASE, PACK_SECOND } from "@/fixtures/packs";
 import { ShopPage } from "@/pages";
 
 const onBack = fn();
+const CATALOGUE = Object.fromEntries(
+	[["bas-030", "Rồng Lửa"], ["bas-001", "Chuột Đồng"]].map(([id, name]) => [id, { id, name }]),
+) as unknown as Record<string, CardInfo>;
 
 const meta = {
 	title: "Pages/ShopPage",
 	component: ShopPage,
-	args: { onBack, api: { getPacks: () => Promise.resolve([PACK_BASE]) } },
+	args: { onBack, api: { getPacks: () => Promise.resolve([PACK_BASE]), getCards: () => Promise.resolve(CATALOGUE) } },
 	beforeEach: () => onBack.mockClear(),
 } satisfies Meta<typeof ShopPage>;
 
@@ -21,8 +25,11 @@ export const OnePack: Story = {
 		const canvas = within(canvasElement);
 		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
 		await expect(canvas.getByRole("button", { name: "Mở gói" })).toBeVisible();
-		await expect(canvas.getByText(/mỗi bản in đặc biệt 5%/)).toBeVisible();
-		await expect(canvas.getByText("bas-030")).toBeVisible();
+		await expect(canvas.getByText("Mỗi bản in đặc biệt 5%, còn lại là bản thường")).toBeVisible();
+		// Names come from the catalogue; a card it lacks (bas-002) falls back to its id.
+		await expect(await canvas.findByText("Rồng Lửa")).toBeVisible();
+		await expect(canvas.queryByText("bas-030")).toBeNull();
+		await expect(canvas.getByText("bas-002")).toBeVisible();
 		await userEvent.keyboard("{Escape}");
 		await expect(onBack).toHaveBeenCalledTimes(1);
 	},
