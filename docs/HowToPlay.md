@@ -73,3 +73,19 @@ Bài bị phá vào mộ của chủ; ô của nó thành trống, các lá khá
 **Chat**: khung chat ở panel phải để tán gẫu với một Claude riêng (không phải Claude đánh bài, nó không đọc chat). Tin tối đa 200 ký tự; Claude trả lời tối đa 3 câu mỗi lượt. Ô chat bị khoá khi Claude đang gõ, khi hết câu của lượt, hoặc khi chat tắt (công tắc Bật/Tắt).
 
 **Chuột**: bấm vào lá bài hoặc nút để chọn/chơi giống Enter; hover để xem chi tiết lá.
+
+### Cửa hàng
+
+Từ màn hình chính bấm "Cửa hàng" (hoặc mở `#shop`). Mỗi series có một gói; chọn gói để xem bảng tỉ lệ độ hiếm, tỉ lệ bản in ("Mỗi bản in đặc biệt 5%, còn lại là bản thường") và danh sách lá có thể ra. Tỉ lệ hiển thị chính là tỉ lệ máy chủ dùng để rút. Mở gói miễn phí và **không lưu gì**: chưa có bộ sưu tập, chưa có tiền.
+
+Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra úp mặt và phát sáng theo màu độ hiếm, rồi lật từng lá. Lá huyền thoại rung và loé sáng trước khi lật; lá bản in đặc biệt loé một lần khi ngửa. Lật xong, các lá xếp thành lưới; chọn một lá để xem chi tiết (mã sưu tầm, độ hiếm, bản in). "Mở tiếp" mở gói mới, "Về shop" quay lại cửa hàng. Nếu mở lỗi, bấm "Thử lại" hoặc "Về shop". Khi hệ điều hành bật giảm chuyển động, mọi hiệu ứng chỉ còn mờ dần.
+
+| phím | tác dụng |
+|---|---|
+| `Enter` | xé gói; lật lá đang trỏ; xem chi tiết lá đang trỏ (ở lưới) |
+| `Space` | lật lá úp tiếp theo |
+| `←` `→` | di chuyển con trỏ giữa các lá |
+| `A` | lật hết (như nút "Lật hết") |
+| `Esc` | đóng chi tiết lá; về shop (trước khi xé, ở lưới, khi lỗi); ở cửa hàng: về màn hình chính |
+
+**Chuột**: bấm hoặc kéo ngang qua gói để xé; bấm vào lá để lật, hoặc để xem chi tiết khi đã ngửa.

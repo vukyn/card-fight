@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
-import { OddsTable, PackCardList, PackTile } from "@/components/shop";
-import { getCards, getPacks } from "@/apis";
-import type { CardInfo, PackInfo } from "@/types";
+import { OddsTable, PackCardList, PackOpening, PackTile } from "@/components/shop";
+import { getCards, getPacks, openPack } from "@/apis";
+import type { CardInfo, PackInfo, PackPull } from "@/types";
 
 export interface ShopPageApi {
 	getPacks: () => Promise<PackInfo[]>;
-	/** The card catalogue, for names; when absent or failing, cards show their ids. */
+	/** The card catalogue, for names and art; when absent or failing, cards show their ids. */
 	getCards?: () => Promise<Record<string, CardInfo>>;
+	/** Opens a pack on the server; absent: the real `openPack`. */
+	openPack?: (id: string) => Promise<PackPull[]>;
 }
 
 export interface ShopPageProps {
@@ -17,14 +19,14 @@ export interface ShopPageProps {
 	onBack: () => void;
 	/**
 	 * The opening of the selected pack, shown after `Mở gói`; `back` returns to the shop.
-	 * Absent: a placeholder is shown instead.
+	 * Absent: `PackOpening`.
 	 */
 	renderOpening?: (pack: PackInfo, back: () => void) => ReactNode;
-	/** Swapped for a fake in stories. */
+	/** Swapped for a fake in stories. Read once per load, so an inline object does not refetch. */
 	api?: ShopPageApi;
 }
 
-const REAL_API: ShopPageApi = { getPacks, getCards };
+const REAL_API: ShopPageApi = { getPacks, getCards, openPack };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -36,29 +38,44 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const [attempt, setAttempt] = useState(0);
 	const [selectedId, setSelectedId] = useState<string>();
 	const [opening, setOpening] = useState(false);
-	const [names, setNames] = useState<Record<string, string>>({});
+	const [catalog, setCatalog] = useState<Record<string, CardInfo>>({});
+	const names = useMemo(() => Object.fromEntries(Object.values(catalog).map((card) => [card.id, card.name])), [catalog]);
+	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
+	const apiRef = useRef(api);
+	useEffect(() => {
+		apiRef.current = api;
+	});
 
 	useEffect(() => {
 		let alive = true;
-		api.getCards?.().then(
-			(catalogue) => alive && setNames(Object.fromEntries(Object.values(catalogue).map((card) => [card.id, card.name]))),
-			() => undefined,
-		);
+		// The catalogue is optional: a missing, throwing or malformed one leaves ids as names and no art.
+		Promise.resolve()
+			.then(() => apiRef.current.getCards?.())
+			.then(
+				(catalogue) => {
+					if (!alive || typeof catalogue !== "object" || catalogue === null) return;
+					const cards = Object.values(catalogue).filter((card): card is CardInfo => !!card && typeof card.id === "string");
+					setCatalog(Object.fromEntries(cards.map((card) => [card.id, card])));
+				},
+				() => undefined,
+			);
 		return () => {
 			alive = false;
 		};
-	}, [api]);
+	}, []);
 
 	useEffect(() => {
 		let alive = true;
-		api.getPacks().then(
-			(packs) => alive && setLoad({ state: "ready", packs }),
-			(failure) => alive && setLoad({ state: "error", message: message(failure) }),
-		);
+		Promise.resolve()
+			.then(() => apiRef.current.getPacks())
+			.then(
+				(packs) => alive && setLoad({ state: "ready", packs }),
+				(failure) => alive && setLoad({ state: "error", message: message(failure) }),
+			);
 		return () => {
 			alive = false;
 		};
-	}, [api, attempt]);
+	}, [attempt]);
 
 	const packs = load.state === "ready" ? load.packs : [];
 	const selected = packs.find((pack) => pack.id === selectedId) ?? packs[0];
@@ -76,12 +93,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	if (opening && selected) {
 		const back = () => setOpening(false);
 		if (renderOpening) return <>{renderOpening(selected, back)}</>;
-		return (
-			<Flex as="main" aria-label="Mở gói" minH="100dvh" direction="column" align="center" justify="center" gap="4" color="panel.fg">
-				<Text>Đang mở {selected.name}…</Text>
-				<Button onClick={back}>Quay lại gói</Button>
-			</Flex>
-		);
+		return <PackOpening pack={selected} catalog={catalog} onBack={back} open={api.openPack} />;
 	}
 
 	return (

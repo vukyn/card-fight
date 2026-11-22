@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { CardInfo } from "@/types";
+import { CATALOG } from "@/fixtures/cards";
 import { PACK_BASE, PACK_SECOND } from "@/fixtures/packs";
 import { ShopPage } from "@/pages";
 
@@ -72,7 +73,7 @@ export const LoadError: Story = {
 	},
 };
 
-/** Tab reaches `Mở gói` and Enter opens (here: the placeholder). */
+/** Tab reaches `Mở gói` and Enter opens the pack (the opening, waiting for its tear). */
 export const KeyboardOnly: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -94,5 +95,32 @@ export const CustomOpening: Story = {
 		await userEvent.click(await canvas.findByRole("button", { name: "Mở gói" }));
 		await userEvent.click(await canvas.findByRole("button", { name: "opening base" }));
 		await canvas.findByRole("button", { name: "Mở gói" });
+	},
+};
+
+/** The whole loop from the shop with the keyboard: open, tear, flip all, back to the shop. Art comes from the catalogue. */
+export const OpenAndReturn: Story = {
+	args: {
+		api: {
+			getPacks: () => Promise.resolve([PACK_BASE]),
+			getCards: () => Promise.resolve(CATALOG),
+			openPack: () =>
+				Promise.resolve([
+					{ id: "goblin_scout", printing: "normal" as const, rarity: "common" as const },
+					{ id: "knight", printing: "manga" as const, rarity: "epic" as const },
+				]),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Mở gói" }));
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(canvasElement.querySelector("main")).toHaveAttribute("data-step", "revealing"), { timeout: 3000 });
+		await userEvent.keyboard("a");
+		await expect(canvas.getByRole("button", { name: /Goblin Scout/ })).toBeVisible();
+		await expect(canvasElement.querySelector('img[src="/fixtures/goblin.svg"]')).not.toBeNull();
+		await userEvent.click(canvas.getByRole("button", { name: "Về shop" }));
+		await canvas.findByRole("main", { name: "Cửa hàng" });
+		await expect(onBack).not.toHaveBeenCalled();
 	},
 };

@@ -59,7 +59,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-011` | done | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | open | Deck builder |
-| `COL-003` | open | Card shop: gacha packs per series with published odds |
+| `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
+| `COL-004` | open | Collection, currency, pity and duplicate rules on top of the shop |
 
 ## Done
 
@@ -107,6 +108,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `COL-001` **Cards have a series, a collector number, a rarity and per-card printings; the global `K` skin toggle is gone.**
       Raised 2026-11-20 by the owner; closed 2026-11-21 (spec `docs/superpowers/specs/2026-11-21-card-printings-design.md`). A card file names its series, `no`, `rarity` and `printings` (`normal`, `fullart`, `foil`, `colorless`, `manga`, each with an optional image); a deck line may name a printing. The engine carries `printing` on each card for the human seat only: the agent never sees it. The UI draws each card in its own printing's face and takes art only from that exact printing; the detail panel shows `BAS-001`, the rarity and the printing. The 20 cards still have only `normal` and no art (`WEB-006`); the shop and the collection are `COL-003`, the deck builder `COL-002`.
+
+- [x] `COL-003` **There is a card shop: one free pack per series, with published odds, opened with a keyboard-playable animation; nothing is kept.**
+      Raised 2026-11-20 by the owner; narrowed and closed 2026-11-22 (spec `docs/superpowers/specs/2026-11-22-pack-opening-design.md`, plan `docs/superpowers/plans/2026-11-22-pack-opening.md`). `data/packs/*.yaml` + `internal/shop` roll on the server from the same table the shop shows (a 20,000-pack distribution test holds it to the published weights); `GET /api/packs`, `POST /api/packs/{id}/open` (reveal order: rarity low to high). The UI at `#shop` zooms, tears (Enter, click or a drag), deals, flips one by one or all at once (`A` / `Lật hết`), gives legendaries and special printings their own beat, and settles into an overview with the card detail; every animation is a theme keyframe and becomes a fade under reduced motion. No collection, currency, pity or duplicate rule: that is `COL-004`.
 
 ## Not done
 
@@ -177,15 +181,14 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games.
 
 - [ ] `COL-002` **There is no deck builder; decks are two hand-written YAML files (`data/decks/aggro.yaml`, `balanced.yaml`).**
-      Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-003`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the server has no database today — YAML files under `data/` vs a new store), and whether the agent's deck can be built too.
+      Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-004`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the server has no database today — YAML files under `data/` vs a new store), and whether the agent's deck can be built too.
       → `internal/cards/cards.go` (`LoadDecks`), `internal/server/server.go` (`/api/decks`), a new UI page.
 
-- [ ] `COL-003` **There is no card shop: no packs, no collection, nothing to open.**
-      Raised 2026-11-20 by the owner. Wanted: a shop selling **packs per series**, opened gacha-style; each pack has a published odds table (rarity → chance) and the list of cards it can contain.
-      **Owner decision (2026-11-20).** Packs are bought with an in-game currency. In the first phase every pack costs 0.
+- [ ] `COL-004` **Opened cards are not kept: there is no collection, no currency, no pity counter and no duplicate rule.**
+      Split from `COL-003` on 2026-11-22, when the owner narrowed that item to the free shop (done). **Owner decision (2026-11-20).** Packs are bought with an in-game currency; in the first phase every pack costs 0.
       **Proposed (controller's call, not yet approved):** the collection, currency balance and saved decks live server-side in one JSON file outside the repo data (e.g. `state/collection.json`, gitignored), written atomically like `agent/lessons.md` — the repo stays DB-free.
-      **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether opening is seeded/reproducible; pity/duplicate rules; whether the agent has a collection. ⚠️ Odds shown to the player must be the odds the server actually rolls with — derive both from one table, and test the roll distribution against it.
-      → new `internal/shop` (or similar), `data/packs/*.yaml`, a new UI page.
+      **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. The deck builder (`COL-002`) builds from this collection.
+      → `internal/shop` (`Open` is the roll to persist), `internal/server/packs.go`, `ui/src/components/shop/PackOpening.tsx`.
 
 ## Decided against — do not re-raise
 

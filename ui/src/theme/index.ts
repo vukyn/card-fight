@@ -30,6 +30,67 @@ const config = defineConfig({
 				"0%, 100%": { transform: "translateY(0)" },
 				"50%": { transform: "translateY(-6px)" },
 			},
+			/*
+			 * Pack opening (PackOpening, RevealCard, TornPack). PackOpening.stories asserts each one runs
+			 * in its step, and that under reduced motion every one of them is swapped for `fadeIn`.
+			 * `cardDeal` starts at `--deal-x`, `packTear` drifts by `--tear-dir` (-1 left half, 1 right),
+			 * `rarityGlow` pulses in `--glow` (the rarity's colour).
+			 */
+			fadeIn: {
+				from: { opacity: "0" },
+				to: { opacity: "1" },
+			},
+			packZoom: {
+				from: { transform: "translateY(48px) scale(0.55)", opacity: "0" },
+				"70%": { transform: "translateY(-4px) scale(1.04)", opacity: "1" },
+				to: { transform: "translateY(0) scale(1)", opacity: "1" },
+			},
+			packTear: {
+				from: { transform: "translate(0, 0) rotate(0deg)", opacity: "1" },
+				"30%": { transform: "translate(calc(var(--tear-dir) * 6px), -4px) rotate(calc(var(--tear-dir) * 3deg))", opacity: "1" },
+				to: { transform: "translate(calc(var(--tear-dir) * 90px), 36px) rotate(calc(var(--tear-dir) * 18deg))", opacity: "0" },
+			},
+			cardDeal: {
+				from: { transform: "translate(var(--deal-x), -160px) scale(0.5) rotate(-10deg)", opacity: "0" },
+				"20%": { opacity: "1" },
+				to: { transform: "translate(0, 0) scale(1) rotate(0deg)", opacity: "1" },
+			},
+			rarityGlow: {
+				"0%, 100%": { boxShadow: "0 0 6px 1px var(--glow)" },
+				"50%": { boxShadow: "0 0 22px 7px var(--glow)" },
+			},
+			cardFlip: {
+				from: { transform: "rotateY(180deg)" },
+				to: { transform: "rotateY(0deg)" },
+			},
+			legendaryShake: {
+				"0%, 100%": { transform: "translate(0, 0) rotate(0deg)" },
+				"15%": { transform: "translate(-3px, 1px) rotate(-2deg)" },
+				"30%": { transform: "translate(3px, -1px) rotate(2deg)" },
+				"45%": { transform: "translate(-4px, 0) rotate(-3deg)" },
+				"60%": { transform: "translate(4px, 1px) rotate(3deg)" },
+				"75%": { transform: "translate(-2px, -1px) rotate(-1deg)" },
+				"90%": { transform: "translate(2px, 0) rotate(1deg)" },
+			},
+			flashBurst: {
+				from: { transform: "scale(0.4)", opacity: "0" },
+				"35%": { transform: "scale(1.1)", opacity: "1" },
+				to: { transform: "scale(1.8)", opacity: "0" },
+			},
+			printingFlash: {
+				from: { backgroundPosition: "130% 0", opacity: "0" },
+				"30%": { opacity: "0.9" },
+				to: { backgroundPosition: "-30% 0", opacity: "0" },
+			},
+			overviewSettle: {
+				from: { transform: "translateY(-18px) scale(0.9)", opacity: "0.6" },
+				to: { transform: "translateY(0) scale(1)", opacity: "1" },
+			},
+			packFlyIn: {
+				from: { transform: "translate(-70vw, -20vh) rotate(-28deg) scale(0.6)", opacity: "0" },
+				"60%": { opacity: "1" },
+				to: { transform: "translate(0, 0) rotate(0deg) scale(1)", opacity: "1" },
+			},
 			boardShake: {
 				"0%, 100%": { transform: "translateX(0)" },
 				"20%": { transform: "translateX(-6px)" },
