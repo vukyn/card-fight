@@ -210,7 +210,7 @@ function SideSketch({ who }: { who: "claude" | "you" }) {
 	);
 	const strip = (
 		<Text fontSize="xs" fontWeight="700" textAlign="center">
-			{who === "claude" ? "Claude · HP 30 · số lá trên tay" : "Bạn · HP 30 · nút Battle / Kết thúc lượt"}
+			{who === "claude" ? "Đối phương · HP 30 · số lá trên tay" : "Bạn · HP 30 · nút Battle / Kết thúc lượt"}
 		</Text>
 	);
 	if (who === "claude") {
@@ -240,7 +240,7 @@ function BasicsSection({ catalog }: CatalogProps) {
 			<Stack gap="2">
 				<SectionTitle>Mục tiêu</SectionTitle>
 				<Text>
-					Bạn đấu 1 chọi 1 với Claude. Thắng khi <b>HP của Claude về 0</b> (hoặc thấp hơn), hoặc khi Claude phải rút bài mà deck đã hết
+					Bạn đấu 1 chọi 1 với đối phương. Thắng khi <b>HP của đối phương về 0</b> (hoặc thấp hơn), hoặc khi đối phương phải rút bài mà deck đã hết
 					(<i>deck-out</i>).
 				</Text>
 			</Stack>
@@ -261,7 +261,7 @@ function BasicsSection({ catalog }: CatalogProps) {
 				/>
 			</Stack>
 			<Grid templateColumns={{ base: "1fr", md: "1.6fr 1fr" }} gap="4">
-				<Figure caption="Bàn đấu: Claude ở trên, bạn ở dưới, thanh phase ở giữa. Panel bên phải hiện chi tiết lá, suy nghĩ của Claude, chat và nhật ký.">
+				<Figure caption="Bàn đấu: đối phương ở trên, bạn ở dưới, thanh phase ở giữa. Panel bên phải hiện chi tiết lá, suy nghĩ của đối phương và chat.">
 					<Stack gap="3" w="full" p="3" rounded="md" bgImage="radial-gradient(ellipse at center, {colors.table.felt} 0%, {colors.table.feltEdge} 100%)">
 						<SideSketch who="claude" />
 						<PhaseBar phase="main1" over={false} />
@@ -308,7 +308,7 @@ const PHASE_ROWS: { phase: string; what: ReactNode; you: ReactNode }[] = [
 		what: "Tấn công",
 		you: (
 			<>
-				Cho lá tấn công, kết thúc Battle (<Kbd size="sm">E</Kbd>) để sang Main 2, hoặc kết thúc lượt
+				Cho quái tấn công, kết thúc Battle (<Kbd size="sm">E</Kbd>) để sang Main 2, hoặc kết thúc lượt
 			</>
 		),
 	},
@@ -320,7 +320,7 @@ const PHASE_ROWS: { phase: string; what: ReactNode; you: ReactNode }[] = [
 				Tay hơn <b>5 lá</b> thì phải bỏ bớt cho còn 5; lá bỏ vào mộ
 			</>
 		),
-		you: "Chọn lá để bỏ (chỉ khi tay quá 5). Xong thì tới lượt Claude.",
+		you: "Chọn lá để bỏ (chỉ khi tay quá 5). Xong thì tới lượt đối phương.",
 	},
 ];
 
@@ -331,7 +331,7 @@ function TurnSection() {
 				<PhaseBar phase="battle" over={false} />
 			</Figure>
 			<Text>
-				Mỗi lượt đi qua 5 phase theo thứ tự rồi chuyển cho đối thủ. Bạn chỉ chơi được hành động đang hợp lệ: lá và nút chơi được sẽ
+				Mỗi lượt đi qua 5 phase theo thứ tự rồi chuyển cho đối phương. Bạn chỉ chơi được hành động đang hợp lệ: lá và nút chơi được sẽ
 				sáng lên.
 			</Text>
 			<Table.Root size="sm" variant="outline" bg="transparent">
@@ -379,14 +379,14 @@ function SummonSection({ catalog }: CatalogProps) {
 							Tối đa <b>1 lần mỗi lượt</b> (tính chung Main 1 và Main 2).
 						</>,
 						"Chọn một lá trên tay, chọn thế Tấn công hoặc Phòng thủ, rồi chọn một ô trống trên field.",
-						"Field đủ 3 lá thì không summon được nữa.",
+						"Field đủ 3 quái thì không summon được nữa.",
 						<>
-							Lá vừa summon ở thế Tấn công <b>đánh được ngay</b> trong lượt đó.
+							Quái vừa summon ở thế Tấn công <b>đánh được ngay</b> trong lượt đó.
 						</>,
 					]}
 				/>
 			</Stack>
-			<Figure caption="Lá bị phá để lại ô trống; các lá khác giữ nguyên ô, không bị dồn.">
+			<Figure caption="Quái bị phá để lại ô trống; các quái khác giữ nguyên ô, không bị dồn.">
 				<HStack gap="3" align="center" justify="center" flexWrap="wrap">
 					<ExampleCard card={EXAMPLE_CARDS.knight} catalog={catalog} />
 					<Flex w="80px" h="112px" align="center" justify="center" rounded="md" borderWidth="2px" borderStyle="dashed" borderColor="cursor.ring" fontSize="xs" color="cursor.ring" fontWeight="700">
@@ -402,10 +402,10 @@ function SummonSection({ catalog }: CatalogProps) {
 				<Bullets
 					items={[
 						<>
-							Mỗi lá đổi thế <b>1 lần mỗi lượt</b>, trong Main 1 hoặc Main 2.
+							Mỗi quái đổi thế <b>1 lần mỗi lượt</b>, trong Main 1 hoặc Main 2.
 						</>,
-						"Không đổi được lá vừa summon, lá đã đổi thế, hay lá đã tấn công trong lượt này.",
-						"Lá bị tấn công mà sống sót vẫn đổi thế bình thường ở lượt của chủ nó.",
+						"Không đổi được quái vừa summon, quái đã đổi thế, hay quái đã tấn công trong lượt này.",
+						"Quái bị tấn công mà sống sót vẫn đổi thế bình thường ở lượt của người sở hữu nó.",
 					]}
 				/>
 			</Stack>
@@ -415,7 +415,7 @@ function SummonSection({ catalog }: CatalogProps) {
 
 const LOSER_TEXT: Record<BattleExample["loser"], { text: string; color: string }> = {
 	you: { text: "Bạn mất HP", color: "stat.atk" },
-	claude: { text: "Claude mất HP", color: "cursor.ring" },
+	claude: { text: "Đối phương mất HP", color: "cursor.ring" },
 	none: { text: "Không ai mất HP", color: "panel.muted" },
 };
 
@@ -446,7 +446,7 @@ function BattleRow({ example, catalog }: CatalogProps & { example: BattleExample
 				</Text>
 				<Stack gap="1" align="center">
 					<Text fontSize="2xs" color="panel.muted">
-						{example.defender ? `Claude · ${example.defender.stance === "attack" ? "Tấn công" : "Phòng thủ"}` : "Claude"}
+						{example.defender ? `Đối phương · ${example.defender.stance === "attack" ? "Tấn công" : "Phòng thủ"}` : "Đối phương"}
 					</Text>
 					{example.defender ? (
 						<Flex h="112px" align="center">
@@ -480,19 +480,19 @@ function BattleSection({ catalog }: CatalogProps) {
 				<SectionTitle>Ai được tấn công</SectionTitle>
 				<Bullets
 					items={[
-						"Lá trên field, đang thế Tấn công, chưa tấn công trong lượt. Mỗi lá đánh tối đa 1 lần mỗi lượt.",
-						"Field đối thủ còn lá thì phải chọn 1 lá làm mục tiêu. Field trống thì đánh thẳng vào HP.",
-						"Lá bị phá vào mộ của chủ nó.",
+						"Quái trên field, đang thế Tấn công, chưa tấn công trong lượt. Mỗi quái đánh tối đa 1 lần mỗi lượt.",
+						"Field đối phương còn quái thì phải chọn 1 quái làm mục tiêu. Field trống thì đánh thẳng vào HP.",
+						"Quái bị phá vào mộ của người sở hữu nó.",
 					]}
 				/>
 			</Stack>
 			<Box p="3" rounded="lg" borderWidth="1px" borderColor="cursor.ring" bg="blackAlpha.400">
 				<Text fontWeight="700">Cách tính</Text>
 				<Text fontFamily="mono" fontSize="sm">
-					chênh lệch = ATK lá tấn công − (DEF nếu mục tiêu đang Phòng thủ, ngược lại ATK)
+					chênh lệch = ATK quái tấn công − (DEF nếu mục tiêu đang Phòng thủ, ngược lại ATK)
 				</Text>
 				<Text fontSize="sm" color="panel.muted">
-					Dương: bên bị đánh mất HP bằng chênh lệch. Âm: bên tấn công mất HP. Lá đang Phòng thủ không bao giờ phá được lá tấn công.
+					Dương: bên bị đánh mất HP bằng chênh lệch. Âm: bên tấn công mất HP. Quái đang Phòng thủ không bao giờ phá được quái tấn công.
 				</Text>
 			</Box>
 			<Stack as="ol" gap="3" listStyleType="none" aria-label="Ví dụ battle">
@@ -518,12 +518,11 @@ function EffectsSection({ catalog }: CatalogProps) {
 				<Stack gap="3">
 					<SectionTitle>Hiệu ứng "Khi bị phá"</SectionTitle>
 					<Text>
-						Một số lá có hiệu ứng. Hiện có một loại: <b>Khi bị phá</b> — lá bị phá trong battle thì hiệu ứng chạy ngay sau đó. Ví dụ
+						Một số lá có hiệu ứng. Hiện có một loại: <b>Khi bị phá</b> — quái bị phá trong battle thì hiệu ứng kích hoạt ngay sau đó. Ví dụ
 						Goblin Scout: <i>Khi bị phá: rút 1 lá.</i>
 					</Text>
 					<Bullets
 						items={[
-							"Nhật ký ghi dòng “Hiệu ứng <tên lá>: …” ngay trước phần hiệu ứng làm.",
 							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
 							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
 						]}
@@ -538,20 +537,20 @@ const KEY_ROWS: { keys: string[]; what: string }[] = [
 	{ keys: ["←", "↑", "→", "↓"], what: "Di chuyển con trỏ trên tay, field, ô HP" },
 	{ keys: ["Enter"], what: "Chọn / chơi hành động đang trỏ (chỉ khi hợp lệ)" },
 	{ keys: ["Esc"], what: "Huỷ lựa chọn" },
-	{ keys: ["V"], what: "Xem bài: con trỏ tới được mọi lá đang thấy, của bạn và của Claude" },
+	{ keys: ["V"], what: "Xem bài: con trỏ tới được mọi lá đang thấy, của bạn và của đối phương" },
 	{ keys: ["B"], what: "Vào Battle" },
 	{ keys: ["E"], what: "Kết thúc Battle" },
 	{ keys: ["T"], what: "Kết thúc lượt" },
 	{ keys: ["L"], what: "Mở / đóng nhật ký" },
 	{ keys: ["C"], what: "Vào ô chat (Enter gửi, Esc về bàn đấu)" },
-	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của Claude" },
+	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của đối phương" },
 	{ keys: ["H"], what: "Mở hướng dẫn này" },
 ];
 
 function KeysSection() {
 	return (
 		<Section>
-			<Text>Cả trận chơi được bằng bàn phím. Chuột cũng được: bấm vào lá hoặc nút giống Enter, hover để xem chi tiết lá.</Text>
+			<Text>Chơi được bằng bàn phím hoặc chuột. Chọn từng lá bài để xem chi tiết.</Text>
 			<Table.Root size="sm" variant="outline" bg="transparent">
 				<Table.Header>
 					<Table.Row bg="blackAlpha.400">
