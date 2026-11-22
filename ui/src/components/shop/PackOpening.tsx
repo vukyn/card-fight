@@ -4,7 +4,7 @@ import { openPack } from "@/apis";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
 import type { Card, CardInfo, PackInfo, PackPull } from "@/types";
-import { cardArt, INITIAL_OPENING, openingReducer, type OpeningEvent, type OpeningState } from "@/utils";
+import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS } from "./motion";
 import { RevealCard } from "./RevealCard";
 import { TornPack } from "./TornPack";
@@ -20,6 +20,9 @@ export interface PackOpeningProps {
 	/** Starts the flow at this state; stories freeze a step with it. */
 	initialState?: OpeningState;
 }
+
+/** An open that has not answered by then fails, so the tear always ends. */
+const OPEN_TIMEOUT_MS = 10_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -66,11 +69,22 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 	const [round, setRound] = useState(0);
 	const [flipDelays, setFlipDelays] = useState<Record<number, number>>({});
 	const [detail, setDetail] = useState<number>();
+	const retryRef = useRef<HTMLButtonElement>(null);
+
+	// A failed open puts the focus on `Thử lại`, so Enter retries at once.
+	useEffect(() => {
+		if (state.step === "error") retryRef.current?.focus();
+	}, [state.step]);
 
 	const startOpen = () => {
 		const token = ++request.current;
 		const minimum = wait(reducedMotion ? REDUCED_TEAR_MS : MOTION_MS.tear);
-		const call = (async () => open(pack.id))();
+		// The answer is checked and bounded in time: a malformed or hung open becomes a retryable error,
+		// never a throw in the reducer or a tear that never ends.
+		const call = Promise.race([
+			(async () => parsePulls(await open(pack.id)))(),
+			wait(OPEN_TIMEOUT_MS).then(() => Promise.reject(new Error("Máy chủ không trả lời, hãy thử lại"))),
+		]);
 		// allSettled: a fast failure still waits for the tear, like a fast success.
 		Promise.allSettled([call, minimum]).then(([result]) => {
 			if (token !== request.current) return;
@@ -142,7 +156,7 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 				send({ type: "flipAll" });
 			}
 		} else if (step === "revealing") {
-			if (key === "enter") send({ type: "flip", index: stateRef.current.cursor });
+			if (key === "enter") send(enterFlip(stateRef.current));
 			if (key === "space") send({ type: "flip" });
 			if (key === "left" || key === "right") send({ type: "move", delta: key === "left" ? -1 : 1 });
 			if (key === "flipAll") send({ type: "flipAll" });
@@ -259,7 +273,11 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 						Mở tiếp
 					</Button>
 				)}
-				{step === "error" && <Button onClick={() => send({ type: "retry" })}>Thử lại</Button>}
+				{step === "error" && (
+					<Button ref={retryRef} onClick={() => send({ type: "retry" })}>
+						Thử lại
+					</Button>
+				)}
 				{(step === "ready" || step === "overview" || step === "error") && (
 					<Button variant="outline" onClick={onBack}>
 						Về shop

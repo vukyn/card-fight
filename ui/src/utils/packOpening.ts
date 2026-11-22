@@ -30,6 +30,36 @@ export const INITIAL_OPENING: OpeningState = { step: "ready", pulls: [], flipped
 /** The empty-pack message: the server never sends one, but an empty reveal would have nothing to flip. */
 const EMPTY_PACK = "Gói không có lá nào";
 
+/** The message of an answer that is not a list of pulls. */
+const MALFORMED = "Máy chủ trả về dữ liệu không hợp lệ";
+
+const RARITIES = new Set(["common", "rare", "epic", "legendary"]);
+
+/** The pulls of an open answer, checked; throws Error(MALFORMED) when the body is not a list of pulls. */
+export function parsePulls(body: unknown): PackPull[] {
+	const valid =
+		Array.isArray(body) &&
+		body.every(
+			(pull) =>
+				typeof pull === "object" &&
+				pull !== null &&
+				typeof pull.id === "string" &&
+				typeof pull.printing === "string" &&
+				typeof pull.rarity === "string" &&
+				RARITIES.has(pull.rarity),
+		);
+	if (!valid) throw new Error(MALFORMED);
+	return body as PackPull[];
+}
+
+/**
+ * What Enter does while revealing: flip the highlighted card, or, once that one is face up, the
+ * next face-down card, so Enter pressed again and again flips the whole pack in order.
+ */
+export function enterFlip(state: OpeningState): OpeningEvent {
+	return state.flipped[state.cursor] ? { type: "flip" } : { type: "flip", index: state.cursor };
+}
+
 /**
  * The opening flow as a pure state machine. An event that does not apply to the current step
  * returns the same state object, so a repeated key (a held Enter during the tear) changes nothing.
@@ -40,6 +70,7 @@ export function openingReducer(state: OpeningState, event: OpeningEvent): Openin
 			return state.step === "ready" ? { ...state, step: "tearing" } : state;
 		case "opened":
 			if (state.step !== "tearing") return state;
+			if (!Array.isArray(event.pulls)) return { ...state, step: "error", error: MALFORMED };
 			if (event.pulls.length === 0) return { ...state, step: "error", error: EMPTY_PACK };
 			return { step: "dealing", pulls: event.pulls, flipped: event.pulls.map(() => false), cursor: 0 };
 		case "failed":

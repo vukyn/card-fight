@@ -84,7 +84,8 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	useEffect(() => {
 		if (opening) return;
 		const onKey = (event: KeyboardEvent) => {
-			if (event.key === "Escape") onBack();
+			// A held Esc from the opening's `Về shop` must not also leave the shop.
+			if (event.key === "Escape" && !event.repeat) onBack();
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);

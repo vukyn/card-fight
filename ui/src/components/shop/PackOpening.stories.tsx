@@ -109,7 +109,7 @@ export const Dealing: Story = {
 	},
 };
 
-/** Steps 4–5: backs glow in their rarity's colour; Space flips the next card, arrows + Enter the highlighted one. */
+/** Steps 4–5: backs glow in their rarity's colour; Space or Enter flips the next card, arrows + Enter the highlighted one. */
 export const Revealing: Story = {
 	args: { initialState: state("revealing") },
 	play: async ({ canvasElement }) => {
@@ -124,15 +124,22 @@ export const Revealing: Story = {
 		await waitFor(() => expect(runs(part(cardAt(canvasElement, 0), "flip"), "cardFlip")).toBe(true));
 		await expect(cardAt(canvasElement, 0)).toHaveAccessibleName(/Goblin Scout/);
 
-		await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+		// Enter again flips the next card: the cursor card (card 0) is already face up.
+		await userEvent.keyboard("{Enter}");
+		await expect(cardAt(canvasElement, 1)).toHaveAttribute("data-flipped", "true");
+		await expect(cardAt(canvasElement, 2)).toHaveAttribute("data-flipped", "false");
+
+		await userEvent.keyboard("{ArrowRight}");
 		await expect(cardAt(canvasElement, 2)).toHaveAttribute("data-cursor", "true");
 		await userEvent.keyboard("{Enter}");
 		await expect(cardAt(canvasElement, 2)).toHaveAttribute("data-flipped", "true");
-		await expect(cardAt(canvasElement, 1)).toHaveAttribute("data-flipped", "false");
+		await expect(cardAt(canvasElement, 3)).toHaveAttribute("data-flipped", "false");
 
-		// A click flips that card too; flipping a face-up card again changes nothing.
-		await userEvent.click(cardAt(canvasElement, 1)!);
-		await expect(cardAt(canvasElement, 1)).toHaveAttribute("data-flipped", "true");
+		// A click flips that card too; clicking a face-up card again changes nothing.
+		await userEvent.click(cardAt(canvasElement, 3)!);
+		await expect(cardAt(canvasElement, 3)).toHaveAttribute("data-flipped", "true");
+		await userEvent.click(cardAt(canvasElement, 3)!);
+		await expect(cardAt(canvasElement, 4)).toHaveAttribute("data-flipped", "false");
 		await expect(step(canvasElement)).toBe("revealing");
 		// Esc does not leave mid-reveal.
 		await userEvent.keyboard("{Escape}");
@@ -227,7 +234,8 @@ export const TearOnce: Story = {
 		window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
 		window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
 		await userEvent.keyboard("{Enter}");
-		await waitFor(() => expect(step(canvasElement)).toBe("dealing"));
+		// The tear plays 700 ms before the deal: wait well past it.
+		await waitFor(() => expect(step(canvasElement)).toBe("dealing"), { timeout: 3000 });
 		await expect(args.open).toHaveBeenCalledTimes(1);
 	},
 };
@@ -241,11 +249,12 @@ export const OpenFails: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await userEvent.keyboard("{Enter}");
-		await expect(await canvas.findByRole("alert")).toHaveTextContent("Máy chủ bận");
+		await expect(await canvas.findByRole("alert", undefined, { timeout: 3000 })).toHaveTextContent("Máy chủ bận");
+		await waitFor(() => expect(canvas.getByRole("button", { name: "Thử lại" })).toHaveFocus());
 		await expect(canvas.getByRole("button", { name: "Về shop" })).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: "Thử lại" }));
 		await expect(step(canvasElement)).toBe("tearing");
-		await canvas.findByRole("alert");
+		await canvas.findByRole("alert", undefined, { timeout: 3000 });
 		await expect(args.open).toHaveBeenCalledTimes(2);
 		await userEvent.keyboard("{Escape}");
 		await expect(onBack).toHaveBeenCalledTimes(1);
@@ -303,5 +312,22 @@ export const ReducedMotion: Story = {
 		await expect(onlyFades()).toBe(true);
 		await userEvent.click(canvas.getByRole("button", { name: "Mở tiếp" }));
 		await expect(onlyFades()).toBe(true);
+	},
+};
+
+/** Review Focus 5: an answer without cards (a malformed body) is an error with `Thử lại`, never a stuck tear. */
+export const MalformedOpen: Story = {
+	args: {
+		initialState: state("ready"),
+		open: fn((id: string) => {
+			void id;
+			return Promise.resolve(undefined as unknown as PackPull[]);
+		}),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("{Enter}");
+		await expect(await canvas.findByRole("alert", undefined, { timeout: 3000 })).toHaveTextContent("dữ liệu không hợp lệ");
+		await expect(canvas.getByRole("button", { name: "Thử lại" })).toBeVisible();
 	},
 };

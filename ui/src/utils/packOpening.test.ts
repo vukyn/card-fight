@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PackPull } from "@/types";
-import { INITIAL_OPENING, openingReducer, type OpeningState } from "./packOpening";
+import { enterFlip, INITIAL_OPENING, openingReducer, parsePulls, type OpeningState } from "./packOpening";
 
 const PULLS: PackPull[] = [
 	{ id: "a", printing: "normal", rarity: "common" },
@@ -93,5 +93,34 @@ describe("openingReducer", () => {
 		// Mid-reveal there is no next: the pack must be finished first.
 		const mid = revealing();
 		expect(openingReducer(mid, { type: "next" })).toBe(mid);
+	});
+
+	it("two consecutive Enters flip two cards", () => {
+		let state = revealing();
+		state = openingReducer(state, enterFlip(state));
+		state = openingReducer(state, enterFlip(state));
+		expect(state.flipped).toEqual([true, true, false]);
+		// With the cursor moved onto a face-down card, Enter flips that one instead.
+		state = openingReducer(revealing([true, false, false], 2), enterFlip(revealing([true, false, false], 2)));
+		expect(state.flipped).toEqual([true, false, true]);
+	});
+
+	it("opened with a malformed body fails instead of throwing", () => {
+		const tearing = openingReducer(INITIAL_OPENING, { type: "tear" });
+		const broken = openingReducer(tearing, { type: "opened", pulls: undefined as unknown as never });
+		expect(broken.step).toBe("error");
+		expect(broken.error).toBeTruthy();
+	});
+});
+
+describe("parsePulls", () => {
+	it("accepts a well-formed list", () => {
+		expect(parsePulls(PULLS)).toEqual(PULLS);
+	});
+
+	it("rejects a malformed body", () => {
+		for (const body of [undefined, null, {}, "x", [{ id: "a" }], [{ id: 1, printing: "normal", rarity: "common" }]]) {
+			expect(() => parsePulls(body)).toThrow();
+		}
 	});
 });
