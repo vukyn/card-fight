@@ -8,7 +8,7 @@ Goblin trinh sát nhỏ con, lanh lợi, hơi hài hước. Khi vẽ lại, gi�
 
 ## `goblin_scout.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`, `colorless`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-21
 - **Ảnh tham chiếu:** không có
@@ -19,15 +19,14 @@ Fantasy trading card illustration of a goblin scout: a small, wiry green goblin 
 ```
 
 **Ghi chú:**
-- Một ảnh dùng chung cho 4 bản in. Hiệu ứng của từng bản là do game tự vẽ:
+- Một ảnh dùng chung cho 3 bản in. Hiệu ứng của từng bản là do game tự vẽ:
   - `foil`: ánh cầu vồng chỉ trong khung ảnh;
-  - `fullart`: ảnh phủ cả lá;
-  - `colorless`: chuyển ảnh sang thang xám.
+  - `fullart`: ảnh phủ cả lá.
 - Bản `fullart` cắt ảnh để phủ cả lá. Nếu vẽ lại, chừa khoảng trống phía trên và phía dưới nhân vật cho băng tên và ô chỉ số.
 
 ## `goblin_scout_manga.webp`
 
-- **Bản in dùng ảnh này:** `manga`
+- **Bản in dùng ảnh này:** chưa có. Bản `manga` của lá này đã gỡ khỏi `basic.yaml` ngày 2026-11-22 (bảng tỉ lệ bản in mới của gói `BAS`); ảnh vẫn ở `images/` để dùng lại.
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-21
 - **Ảnh tham chiếu:** `goblin_scout.webp`, đính kèm khi tạo để giữ dáng, trang phục và đạo cụ

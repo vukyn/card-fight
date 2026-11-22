@@ -7,7 +7,7 @@ Một cục slime nhỏ, tròn, trong suốt màu xanh lá, dễ thương nhưng
 
 ## `slime.webp`
 
-- **Bản in dùng ảnh này:** `normal`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-22
 - **Ảnh tham chiếu:** không có
@@ -22,7 +22,7 @@ Fantasy trading card illustration of a slime monster: a small, round, translucen
 
 ## `slime_manga.webp`
 
-- **Bản in dùng ảnh này:** `manga`
+- **Bản in dùng ảnh này:** chưa có. Bản `manga` của lá này đã gỡ khỏi `basic.yaml` ngày 2026-11-22 (bảng tỉ lệ bản in mới của gói `BAS`); ảnh vẫn ở `images/` để dùng lại.
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-22
 - **Ảnh tham chiếu:** `slime.webp` (bản gốc chưa cắt, 768×1024), đính kèm khi tạo để giữ dáng và chi tiết
