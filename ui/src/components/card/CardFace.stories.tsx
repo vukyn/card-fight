@@ -445,3 +445,30 @@ export const LegendaryDragonArt: Story = {
 		}
 	},
 };
+
+/** The owner's Slime art: normal and manga printings at detail size. */
+const SLIME_ART = [
+	{ style: "normal" as const, image: "/cards/img/slime.webp", label: "Thường" },
+	{ style: "manga" as const, image: "/cards/img/slime_manga.webp", label: "Manga" },
+];
+
+export const SlimeArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{SLIME_ART.map(({ style, image, label }) => (
+				<Labeled key={style} caption={label}>
+					<Box w="280px">
+						<CardFace card={card("slime")} image={image} style={style} rarity="common" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(SLIME_ART.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};

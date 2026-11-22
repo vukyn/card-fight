@@ -28,6 +28,9 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: slime.webp
+      - style: manga
+        image: slime_manga.webp
   - id: wolf_pup
     no: 3
     name: Wolf Pup
