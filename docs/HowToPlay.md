@@ -84,14 +84,15 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 
 Từ màn hình chính bấm "Cửa hàng" (hoặc mở `#shop`). Mỗi series có một gói; chọn gói để xem bảng tỉ lệ độ hiếm, tỉ lệ bản in ("Mỗi bản in đặc biệt 5%, còn lại là bản thường") và danh sách lá có thể ra. Tỉ lệ hiển thị chính là tỉ lệ máy chủ dùng để rút. Mở gói miễn phí và **không lưu gì**: chưa có bộ sưu tập, chưa có tiền.
 
-Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra úp mặt và phát sáng theo màu độ hiếm, rồi lật từng lá. Lá huyền thoại rung và loé sáng trước khi lật; lá bản in đặc biệt loé một lần khi ngửa. Lật xong, các lá xếp thành lưới; chọn một lá để xem chi tiết (mã sưu tầm, độ hiếm, bản in). "Mở tiếp" mở gói mới, "Về shop" quay lại cửa hàng. Nếu mở lỗi, bấm "Thử lại" hoặc "Về shop". Khi hệ điều hành bật giảm chuyển động, mọi hiệu ứng chỉ còn mờ dần.
+Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra úp mặt và phát sáng theo màu độ hiếm, rồi lật từng lá. Lá huyền thoại rung và loé sáng trước khi lật; lá bản in đặc biệt loé một lần khi ngửa. Lật xong, các lá xếp thành lưới 3 lá mỗi hàng; khung bên cạnh luôn hiện chi tiết lá đang trỏ (mã sưu tầm, độ hiếm, bản in), không cần bấm gì. "Mở tiếp" mở gói mới, "Về shop" quay lại cửa hàng. Nếu mở lỗi, bấm "Thử lại" hoặc "Về shop". Khi hệ điều hành bật giảm chuyển động, mọi hiệu ứng chỉ còn mờ dần.
 
 | phím | tác dụng |
 |---|---|
-| `Enter` | xé gói; lật lá đang trỏ (hoặc lá úp tiếp theo nếu lá đó đã lật); xem chi tiết lá đang trỏ (ở lưới) |
+| `Enter` | xé gói; lật lá đang trỏ (hoặc lá úp tiếp theo nếu lá đó đã lật); ở lưới: mở tiếp (sau khi các lá xếp xong) |
 | `Space` | lật lá úp tiếp theo |
 | `←` `→` | di chuyển con trỏ giữa các lá |
+| `↑` `↓` | ở lưới: lên / xuống một hàng (hàng dưới ngắn hơn thì tới lá cuối) |
 | `A` | lật hết (như nút "Lật hết") |
-| `Esc` | đóng chi tiết lá; về shop (trước khi xé, ở lưới, khi lỗi); ở cửa hàng: về màn hình chính |
+| `Esc` | về shop (trước khi xé, ở lưới, khi lỗi); ở cửa hàng: về màn hình chính |
 
-**Chuột**: bấm hoặc kéo ngang qua gói để xé; bấm vào lá để lật, hoặc để xem chi tiết khi đã ngửa.
+**Chuột**: bấm hoặc kéo ngang qua gói để xé; bấm vào lá để lật, hoặc ở lưới để trỏ tới lá đó.
