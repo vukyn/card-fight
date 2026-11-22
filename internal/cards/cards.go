@@ -230,7 +230,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if printings[0].Style != "normal" {
 				return nil, nil, nil, fmt.Errorf("%s: token %q first printing must be normal, got %q", f, t.ID, printings[0].Style)
 			}
-			tokens[t.ID] = Token{ID: t.ID, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Printings: printings}
+			tokens[t.ID] = Token{ID: t.ID, Name: strings.TrimSpace(t.Name), ATK: t.ATK, DEF: t.DEF, Printings: printings}
 		}
 	}
 	for id := range tokens {

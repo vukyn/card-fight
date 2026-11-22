@@ -1,6 +1,6 @@
 # Slime con (`slime_token`, token, không có mã)
 
-Con của Slime: một token, do hiệu ứng của Slime (`slime.lua`) triệu hồi khi Slime bị phá. Không có trong bộ bài hay gói, nên không có mã sưu tập và độ hiếm; game vẽ nó bằng khung token (viền bạc nét đứt, nhãn `TOKEN`). Khi vẽ lại, giữ các đặc điểm:
+Con của Slime: một token, do hiệu ứng của Slime (`slime.lua`) triệu hồi khi Slime bị phá. Không có trong bộ bài hay gói, nên không có mã sưu tập và độ hiếm; game vẽ nó bằng khung token (viền nét đứt (bạc; mực trên manga) và dấu T tròn ở hàng tên thay cho viên độ hiếm). Khi vẽ lại, giữ các đặc điểm:
 - cùng kiểu slime với `slime.webp`: thân thạch xanh lá trong suốt, bóng, phát sáng nhẹ bên trong, hai mắt chấm và nụ cười nhỏ;
 - nhỏ hơn, tròn và mũm mĩm hơn, ít bọt khí, **không có chiếc lá** bên trong;
 - một giọt slime bắn ra bên hông, như vừa tách khỏi một con slime lớn;

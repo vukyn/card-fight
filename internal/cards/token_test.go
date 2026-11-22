@@ -107,3 +107,13 @@ func TestShippedTokens(t *testing.T) {
 		}
 	}
 }
+
+func TestTokenNameIsTrimmed(t *testing.T) {
+	_, _, tokens, err := LoadPool(tokenDir(t, slimeYAML+strings.Replace(slimeTokenYAML, "name: Slime con", `name: "  Slime con  "`, 1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := tokens["slime_token"].Name; got != "Slime con" {
+		t.Fatalf("name = %q", got)
+	}
+}

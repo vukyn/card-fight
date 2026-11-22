@@ -27,22 +27,20 @@ export function CardDetail({ card, art, note }: CardDetailProps) {
 	}
 	const style = art?.style ?? "normal";
 	const info = art?.info;
+	const collectorLine =
+		info?.token || card.token
+			? `Token · ${PRINTING_LABEL[style]}`
+			: info && `${collectorCode(info)} · ${RARITY_LABEL[info.rarity]} · ${PRINTING_LABEL[style]}`;
 	return (
 		<Stack gap="2" align="center">
 			<Box w="full" maxW="56">
 				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" effectText={card.text} />
 			</Box>
 			{/* A token has no collector's code and no rarity: its line just says what it is. */}
-			{info?.token || card.token ? (
+			{collectorLine && (
 				<Text data-collector fontSize="sm" color="panel.fg" fontWeight="600" textAlign="center">
-					{`Token · ${PRINTING_LABEL[style]}`}
+					{collectorLine}
 				</Text>
-			) : (
-				info && (
-					<Text data-collector fontSize="sm" color="panel.fg" fontWeight="600" textAlign="center">
-						{`${collectorCode(info)} · ${RARITY_LABEL[info.rarity]} · ${PRINTING_LABEL[style]}`}
-					</Text>
-				)
 			)}
 			{note && (
 				<Text fontSize="sm" color="panel.muted" textAlign="center">
