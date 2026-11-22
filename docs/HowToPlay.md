@@ -22,16 +22,16 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 | **Main 1** | Chơi bài trước battle | Summon, đổi stance, "Vào battle" (`to_battle`), kết thúc lượt. **Lượt 1 của cả ván không có "Vào battle".** |
 | **Battle** | Tấn công | Attack, "End battle" (sang Main 2), kết thúc lượt |
 | **Main 2** | Chơi bài sau battle | Summon, đổi stance, kết thúc lượt |
-| **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối thủ |
+| **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối phương |
 
 Giới hạn (tính chung Main 1 + Main 2):
 - **Summon**: tối đa 1 lần/lượt, chọn stance Attack hoặc Defense và một **ô trống** trên field. Field có **3** ô cố định (giao diện đánh số 1–3); hết ô trống thì không summon được.
-- **Đổi stance**: mỗi lá 1 lần/lượt. Lá **vừa summon**, lá **đã đổi stance** và lá **đã tấn công** trong lượt thì không đổi được. Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
+- **Đổi stance**: mỗi quái 1 lần/lượt. Quái **vừa summon**, quái **đã đổi stance** và quái **đã tấn công** trong lượt thì không đổi được. Quái bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của người sở hữu nó.
 
 Battle:
-- Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.
-- Lá **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
-- Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field không còn lá nào thì đánh thẳng, trừ HP bằng ATK.
+- Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
+- Quái **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
+- Field đối phương có quái thì phải chọn 1 quái làm mục tiêu. Field không còn quái nào thì đánh thẳng, trừ HP bằng ATK.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle
@@ -41,16 +41,16 @@ Battle:
 | tình huống | kết quả |
 |---|---|
 | cả 2 Attack và ATK bằng nhau | cả 2 bị phá, không ai mất HP |
-| `diff > 0` | đối thủ mất `diff` HP; defender bị phá (kể cả khi đang Defense) |
+| `diff > 0` | đối phương mất `diff` HP; defender bị phá (kể cả khi đang Defense) |
 | `diff < 0`, defender đang Attack | attacker mất `-diff` HP và bị phá |
 | `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
 | `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
-Bài bị phá vào mộ của chủ; ô của nó thành trống, các lá khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
+Quái bị phá vào mộ của người sở hữu; ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc lá này bị phá (trong battle) thì hiệu ứng chạy ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Nhật ký ghi một dòng `Hiệu ứng <tên lá>: <chữ hiệu ứng>` ngay trước phần hiệu ứng làm. Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc quái này bị phá (trong battle) thì hiệu ứng kích hoạt ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
 
 ### Chơi trong giao diện
 
