@@ -26,11 +26,15 @@ const rows: Row[] = [
   ["long_name_hero", "Hiệp Sĩ Rồng Lửa Bất Khuất Của Vùng Núi Phương Bắc", 8, 6, "legendary"],
 ];
 
+/** Effect text per fixture card, as the server sends it on a card with an effect. */
+const TEXTS: Record<string, string> = { goblin_scout: "Khi bị phá: rút 1 lá." };
+
 const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) => ({
   id,
   name,
   atk,
   def,
+  ...(TEXTS[id] && { text: TEXTS[id] }),
   series: { code: "BAS", name: "Basic" },
   no: index + 1,
   rarity,
@@ -46,7 +50,8 @@ export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  return printing ? { id: c.id, name: c.name, atk: c.atk, def: c.def, printing } : { id: c.id, name: c.name, atk: c.atk, def: c.def };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text }) };
+  return printing ? { ...base, printing } : base;
 }
 
 function restyleSide(side: SideView, printing: PrintingStyle): SideView {

@@ -201,6 +201,8 @@ export const Overview: Story = {
 
 		await userEvent.keyboard("{Enter}");
 		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("BAS-001 · Thường · Thường");
+		// The pulled Goblin Scout carries its effect text into the detail.
+		await expect(canvas.getAllByText("Khi bị phá: rút 1 lá.").length).toBeGreaterThan(0);
 		await userEvent.keyboard("{ArrowRight}");
 		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("BAS-003");
 		await userEvent.click(cardAt(canvasElement, 3)!);

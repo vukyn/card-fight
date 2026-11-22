@@ -39,6 +39,10 @@ func (g *Game) destroy(owner PlayerID, idx int) {
 	g.fields[owner][idx] = nil
 	g.discard[owner] = append(g.discard[owner], c)
 	g.emit(Event{Player: owner, Type: EvDestroy, Card: &c})
+	if g.effects != nil && !g.over && g.effects.Handles(c.ID) {
+		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "destroyed"})
+		g.effects.OnDestroyed(effectAPI{g}, owner, c)
+	}
 }
 
 func (g *Game) damage(victim PlayerID, amt int) {

@@ -27,7 +27,7 @@ export function CardDetail({ card, art, note }: CardDetailProps) {
 	return (
 		<Stack gap="2" align="center">
 			<Box w="full" maxW="56">
-				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" />
+				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" effectText={card.text} />
 			</Box>
 			{info && (
 				<Text data-collector fontSize="sm" color="panel.fg" fontWeight="600" textAlign="center">

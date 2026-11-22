@@ -33,6 +33,14 @@ export const CollectorLine: Story = {
 	},
 };
 
+/** A card with an effect shows its text at detail size. */
+export const WithEffectText: Story = {
+	args: { card: card("goblin_scout"), art: cardArt(CATALOG, card("goblin_scout")) },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("Khi bị phá: rút 1 lá.")).toBeInTheDocument();
+	},
+};
+
 /** The rarest gem and a printing with no art of its own: the collector's line still reads. */
 export const LegendaryManga: Story = {
 	args: { card: card("legendary_dragon", "manga"), art: cardArt(CATALOG, card("legendary_dragon", "manga")) },

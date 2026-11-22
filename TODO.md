@@ -25,8 +25,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 
 | code | status | what it is |
 |---|---|---|
-| `EFX-001` | open | Choose the effect scripting language |
-| `EFX-002` | open | Implement card effects and Spell/Trap cards |
+| `EFX-001` | done | Choose the effect scripting language (Lua) and ship the first card effect |
+| `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -46,6 +46,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
 | `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
 | `SRV-004` | open | `wait_for_my_turn` can return `still_waiting` on the agent's own turn |
+| `SRV-005` | open | `TestNoLeakAcrossTools` is vacuous for card names (escaped markers never match) |
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | open | The 20 cards have no art |
@@ -112,19 +113,16 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `COL-003` **There is a card shop: one free pack per series, with published odds, opened with a keyboard-playable animation; nothing is kept.**
       Raised 2026-11-20 by the owner; narrowed and closed 2026-11-22 (spec `docs/superpowers/specs/2026-11-22-pack-opening-design.md`, plan `docs/superpowers/plans/2026-11-22-pack-opening.md`). `data/packs/*.yaml` + `internal/shop` roll on the server from the same table the shop shows (a 20,000-pack distribution test holds it to the published weights); `GET /api/packs`, `POST /api/packs/{id}/open` (reveal order: rarity low to high). The UI at `#shop` zooms, tears (Enter, click or a drag), deals, flips one by one or all at once (`A` / `Lật hết`), gives legendaries and special printings their own beat, and settles into an overview with the card detail; every animation is a theme keyframe and becomes a fade under reduced motion. No collection, currency, pity or duplicate rule: that is `COL-004`.
 
+- [x] `EFX-001` **Effects are Lua (gopher-lua) scripts; the first effect, Goblin Scout's "Khi bị phá: rút 1 lá.", is live.**
+      Raised 2026-11-19 out of spec section 10; closed 2026-11-22 (spec `docs/superpowers/specs/2026-11-22-first-card-effect-design.md`). Lua won over YAML and Starlark because it can express any later effect without a new schema. `internal/effects` runs a script per hook in a fresh sandboxed state behind `engine.Effects`; a card names `effect.script` and `effect.text`, the view and `/api/cards` carry `text`, an `effect` event (`detail: "destroyed"`) precedes the actions, and the UI shows the text at detail size plus a log line. Owner decision: the sandbox guards against accidents, not a malicious script author (scripts are owner-written repo files), so long-running builtins are not capped; see `CLAUDE.md`. Still open here: `EFX-002`.
+
 ## Not done
 
-- [ ] `EFX-001` **The effect script language is not chosen.**
-      Raised 2026-11-19 out of spec section 10 (open questions).
-      Attach point for phase effects: `enterPhase` in `internal/engine/phase.go` (the single phase-transition point; it emits `phase_start` / `phase_end` and passes the turn on End → Draw).
-      ⚠️ A game over mid-phase (e.g. deck-out in Draw) emits `game_over` with no closing `phase_end`, so effect code must not assume every `phase_start` has a matching `phase_end`.
+- [ ] `EFX-002` **Only one card has an effect, and Spell/Trap card types do not exist.**
+      Raised 2026-11-19 out of spec section 10. `EFX-001` shipped the first effect: Goblin Scout's "when destroyed: draw 1" (`on_destroyed`, `ctx.draw`). Remaining: Spell/Trap card types, more triggers (summon, phase start/end, attack), effects with choices or targets, and a wider script API.
 
-      **Options.** Declarative YAML, Lua via `gopher-lua`, or Starlark. Current lean: YAML first, with Lua kept as the escape hatch when YAML cannot express an effect. Unmeasured: no effect has been written in any option yet, so there is no expressiveness or cost number.
-
-      → spec section 10.
-
-- [ ] `EFX-002` **Cards have no effects, and Spell/Trap card types do not exist.**
-      Raised 2026-11-19 out of spec section 10. Blocked on `EFX-001`.
+      **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
+      **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
@@ -173,6 +171,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `SRV-004` **When the 45s timer and a state change fire together, `WaitForTurn` may return `still_waiting` although it is the agent's turn.**
       Raised 2026-11-19 in the Task 7 review. Harmless (the agent calls again). Fix: re-check over/current in the timer branch.
       → `internal/match/match.go`.
+
+- [ ] `SRV-005` **`TestNoLeakAcrossTools` can never fail on a leaked card name: `json.Marshal` escapes the `<SECRET-…>` markers, so its name search never matches. CLAUDE.md cites it as the MCP hidden-information guard.**
+      Raised 2026-11-22 in the EFX-001 final review. Fix: use plain secret names and assert the victim's own name does appear in its own view (as the effect leak tests do), so the search is proven able to match.
+      → `internal/mcpserver`.
 
 - [ ] `WEB-004` **The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.**
       Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.

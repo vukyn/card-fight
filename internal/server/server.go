@@ -74,6 +74,8 @@ type Config struct {
 	// PackSource feeds the pack roll; nil means a PCG seeded from time.Now().UnixNano().
 	// It is separate from Seed on purpose: opening never touches the match shuffle.
 	PackSource rand.Source
+	// Effects runs card effects in every new match; nil means no card has an effect.
+	Effects engine.Effects
 }
 
 type Server struct {
@@ -239,7 +241,11 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	g, err := engine.New(s.cfg.Ruleset, [2][]engine.Card{hd.Cards, ad.Cards}, s.cfg.Seed())
+	var opts []engine.Option
+	if s.cfg.Effects != nil {
+		opts = append(opts, engine.WithEffects(s.cfg.Effects))
+	}
+	g, err := engine.New(s.cfg.Ruleset, [2][]engine.Card{hd.Cards, ad.Cards}, s.cfg.Seed(), opts...)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return

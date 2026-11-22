@@ -28,6 +28,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 cmd/arena/            flags, loopback check, wiring, graceful shutdown
 internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset; phase state machine in phase.go (`enterPhase` is the single phase-transition point)
 internal/cards/       loads and validates YAML cards and decks
+internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behind engine.Effects
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
 internal/shop/        pack loading + roll (packs from data/packs)
@@ -37,6 +38,7 @@ internal/agent/       spawns/restarts `claude`, parses stream-json, builds the a
                       post-game review, FileLessons (agent/lessons.md)
 ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
 data/cards, data/decks  card and deck YAML (decks are 30 cards)
+data/cards/effects    card effect scripts (.lua), named by a card's `effect.script`
 data/packs            pack YAML (shop packs and their roll tables)
 agent/strategy.md     hand-written strategy, merged into the agent prompt
 agent/lessons.md      lessons the agent writes itself (see invariants)
@@ -130,6 +132,39 @@ the launcher resumes the session with a review prompt; the agent calls `submit_l
 **Deterministic shuffle.** `internal/engine/game.go` seeds `math/rand/v2` PCG from the match
 seed on purpose: a seed reproduces a match, and tests pick seeds for a known first player. It is
 not a security token, so do not switch it to `crypto/rand` (the line carries a `#nosec G404`).
+
+**Card effects run in a Lua sandbox** (`EFX-001`). A card's `effect.script` (gopher-lua) runs
+inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox.go`, `effects.go`):
+
+- **Threat model.** The sandbox guards against accidents, and keeps matches deterministic and
+  hidden information safe. It does **not** defend against a deliberately malicious script: a
+  script can still hang a match or exhaust memory through long-running builtins (pattern
+  functions, `table.sort`) or huge strings (`string.rep`, `..`). Scripts are repo files under
+  `data/cards/effects/` that only the owner writes; the agent, MCP and the UI cannot add or
+  change them.
+- **Fresh state per call:** a new `*lua.LState` (`SkipOpenLibs: true`) per hook call; scripts are
+  compiled once at load to `*lua.FunctionProto`, so no state survives between calls or matches.
+- **Opened:** `base`, `table`, `string`, `math` (full libraries). **Never opened:** `os`, `io`,
+  `package`, `debug`, `channel`, `coroutine`. **Removed:** `dofile`, `loadfile`, `load`,
+  `loadstring`, `require`, `module`, `collectgarbage`, `getfenv`, `setfenv`, `newproxy`, `print`,
+  `_printregs`, `math.random`, `math.randomseed` (no randomness or clock, so a seed replays a match).
+- **Deadline:** 50 ms per call and for the top-level run at load (`callTimeout`). gopher-lua checks
+  it **between VM instructions only**: it cuts a runaway Lua loop (even inside `pcall`), not one
+  long builtin call. A script error or the deadline stops that effect only: actions it already
+  took stand, the error is logged with the card id, the match goes on.
+- **Narrow API:** hook `on_destroyed(ctx)`; `ctx.owner` (0/1), `ctx.card` (a fresh copy of
+  `{id, name, atk, def}`, never read back) and `ctx.draw(player, n)` (player 0/1, integer
+  `1 <= n <= 5`, anything else is a script error; returns the number drawn; an empty deck draws
+  nothing and never loses). Scripts get no engine state, hands, deck order or RNG.
+- **Only cards with an effect fire:** `destroy` emits the `effect` event and calls the hook only
+  when `Effects.Handles(card.ID)` is true (a loaded script). A nil `*Runner` handles nothing.
+- **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
+  fails at its top level, defines no known hook, or defines an unknown `on_*` function. Scripts are
+  opened through `os.Root` with bare `.lua` names only (`cards.ValidScriptName`).
+
+Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner decision. Guards:
+`TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
+`TestDrawArgsValidated`, `TestFreshStatePerCall`.
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
 directories and `0o600` for files.
