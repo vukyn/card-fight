@@ -1,7 +1,23 @@
 package engine
 
+import (
+	"errors"
+	"fmt"
+	"strings"
+	"unicode/utf8"
+)
+
 // maxEffectDraw caps one Draw call so a script cannot loop the deck.
 const maxEffectDraw = 5
+
+// tokenIDSuffix is how every token id ends, so a token can never share an id with a real card.
+const tokenIDSuffix = "_token"
+
+// maxTokenName caps a token's name, counted in characters.
+const maxTokenName = 30
+
+// ErrBadToken is returned by SummonToken for a summon the rules do not allow.
+var ErrBadToken = errors.New("bad token summon")
 
 // EffectAPI is what an effect may do to the game. Every call goes through the
 // engine, so an effect cannot bypass the rules or touch hidden state.
@@ -9,6 +25,14 @@ type EffectAPI interface {
 	// Draw draws up to n cards for p, stops on an empty deck, never loses the
 	// game, and returns how many were drawn.
 	Draw(p PlayerID, n int) int
+	// Offer queues a decision for the destroyed card's owner. It works only inside
+	// OnDestroyed; anywhere else it does nothing.
+	Offer()
+	// FreeSlots lists p's empty field slots in ascending order.
+	FreeSlots(p PlayerID) []int
+	// SummonToken places a token for p in an empty slot. It does not use up the turn's
+	// summon, and the token cannot attack or change stance in the turn it appears.
+	SummonToken(p PlayerID, slot int, stance Stance, c Card) error
 }
 
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
@@ -17,6 +41,11 @@ type Effects interface {
 	// Handles reports whether the card with this id has an effect.
 	Handles(cardID string) bool
 	OnDestroyed(api EffectAPI, owner PlayerID, card Card)
+	// ChoiceOptions returns the answers to a decision the card offered, when it opens.
+	// No options drops the offer.
+	ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption
+	// OnChoice applies the answer; id is always one of the options just returned.
+	OnChoice(api EffectAPI, owner PlayerID, card Card, id string)
 }
 
 // Option configures a Game at New.
@@ -25,10 +54,27 @@ type Option func(*Game)
 // WithEffects turns on card effects; without it no card has any.
 func WithEffects(e Effects) Option { return func(g *Game) { g.effects = e } }
 
-type effectAPI struct{ g *Game }
+// hookKind is the hook an effectAPI was handed to; it limits what the hook may do.
+type hookKind int
+
+const (
+	hookDestroyed hookKind = iota // may draw, summon tokens and offer
+	hookOptions                   // read-only: may only look at free slots
+	hookChoice                    // may draw and summon tokens
+)
+
+// effectAPI is the EffectAPI handed to one hook call, with the card that runs it.
+type effectAPI struct {
+	g     *Game
+	hook  hookKind
+	owner PlayerID
+	card  Card
+}
+
+func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if p < 0 || p > 1 {
+	if !validPlayer(p) || a.hook == hookOptions {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -39,4 +85,45 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 		}
 	}
 	return drawn
+}
+
+func (a effectAPI) Offer() {
+	if a.hook != hookDestroyed {
+		return
+	}
+	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card})
+}
+
+func (a effectAPI) FreeSlots(p PlayerID) []int {
+	if !validPlayer(p) {
+		return nil
+	}
+	return a.g.freeSlots(p)
+}
+
+func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) error {
+	switch {
+	case a.hook == hookOptions:
+		return fmt.Errorf("%w: not allowed while listing options", ErrBadToken)
+	case a.g.over:
+		return fmt.Errorf("%w: game over", ErrBadToken)
+	case !validPlayer(p):
+		return fmt.Errorf("%w: player %d", ErrBadToken, p)
+	case slot < 0 || slot >= len(a.g.fields[p]) || a.g.fields[p][slot] != nil:
+		return fmt.Errorf("%w: slot %d is not empty or out of range", ErrBadToken, slot)
+	case stance != StanceAttack && stance != StanceDefense:
+		return fmt.Errorf("%w: stance %q", ErrBadToken, stance)
+	case c.ATK < 0 || c.ATK > 99 || c.DEF < 0 || c.DEF > 99:
+		return fmt.Errorf("%w: stats out of range 0-99", ErrBadToken)
+	case len(c.ID) <= len(tokenIDSuffix) || !strings.HasSuffix(c.ID, tokenIDSuffix):
+		return fmt.Errorf("%w: id %q must end in %q", ErrBadToken, c.ID, tokenIDSuffix)
+	case c.Name == "" || utf8.RuneCountInString(c.Name) > maxTokenName:
+		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
+	}
+	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Token: true}
+	g := a.g
+	g.fields[p][slot] = &Unit{Card: tok, Stance: stance, SummonedTurn: g.turn, Attacked: true, StanceChanged: true}
+	s := slot
+	g.emit(Event{Player: p, Type: EvSummon, Card: &tok, Slot: &s, Detail: string(stance)})
+	return nil
 }

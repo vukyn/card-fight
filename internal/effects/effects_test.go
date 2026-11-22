@@ -24,6 +24,12 @@ func (a *recAPI) Draw(p engine.PlayerID, n int) int {
 	return n
 }
 
+func (a *recAPI) Offer() {}
+
+func (a *recAPI) FreeSlots(engine.PlayerID) []int { return nil }
+
+func (a *recAPI) SummonToken(engine.PlayerID, int, engine.Stance, engine.Card) error { return nil }
+
 // logs collects the runner's log lines.
 type logs struct {
 	mu    sync.Mutex

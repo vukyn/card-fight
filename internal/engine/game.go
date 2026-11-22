@@ -21,7 +21,9 @@ type Game struct {
 	over     bool
 	winner   PlayerID
 
-	effects Effects // nil = no card effects
+	effects  Effects   // nil = no card effects
+	offers   []offer   // decisions effects asked for, FIFO, not yet open
+	decision *Decision // the open decision; while set only its decider may act
 
 	rng *rand.Rand
 	log []Event
@@ -108,7 +110,16 @@ func (g *Game) fieldEmpty(p PlayerID) bool {
 }
 
 func (g *Game) Current() PlayerID { return g.current }
-func (g *Game) Turn() int         { return g.turn }
+
+// Actor is the player who must act now: the decider while a decision is open, otherwise
+// the current player.
+func (g *Game) Actor() PlayerID {
+	if g.decision != nil {
+		return g.decision.Decider
+	}
+	return g.current
+}
+func (g *Game) Turn() int { return g.turn }
 
 func (g *Game) Winner() (PlayerID, bool) { return g.winner, g.over }
 

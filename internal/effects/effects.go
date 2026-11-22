@@ -181,6 +181,15 @@ func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card e
 	}
 }
 
+// ChoiceOptions lists a decision's answers. Scripts cannot offer decisions yet, so it
+// returns none and the engine drops the offer.
+func (r *Runner) ChoiceOptions(engine.EffectAPI, engine.PlayerID, engine.Card) []engine.ChoiceOption {
+	return nil
+}
+
+// OnChoice applies a decision's answer. Scripts cannot offer decisions yet, so it does nothing.
+func (r *Runner) OnChoice(engine.EffectAPI, engine.PlayerID, engine.Card, string) {}
+
 // call runs s's top level, then its hook with the ctx from mkCtx, in one fresh state
 // under one deadline. A script without the hook does nothing.
 func (r *Runner) call(s script, hook string, mkCtx func(*lua.LState) lua.LValue) (err error) {

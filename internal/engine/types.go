@@ -21,6 +21,9 @@ type Card struct {
 	Printing string `json:"printing,omitempty"`
 	// Text is the card's effect text (display and agent rules text). No rule reads it.
 	Text string `json:"text,omitempty"`
+	// Token marks a card an effect created. A destroyed token vanishes instead of going to
+	// the discard, and it never triggers an effect.
+	Token bool `json:"token,omitempty"`
 }
 
 type Ruleset struct {
@@ -64,8 +67,22 @@ const (
 	EvEndTurn      EventType = "end_turn"
 	EvDiscard      EventType = "discard"
 	EvEffect       EventType = "effect"
+	EvDecision     EventType = "decision" // Detail "open" when a decision opens, else the chosen option id
 	EvGameOver     EventType = "game_over"
 )
+
+// ChoiceOption is one answer to a pending decision.
+type ChoiceOption struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// Decision is an open choice an effect asked a player to make. It is public: both seats see it.
+type Decision struct {
+	Decider PlayerID       `json:"decider"`
+	Card    Card           `json:"card"`
+	Options []ChoiceOption `json:"options"`
+}
 
 type Event struct {
 	Seq    int       `json:"seq"`
