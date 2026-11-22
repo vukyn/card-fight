@@ -15,7 +15,7 @@ export interface ShopPageApi {
 }
 
 export interface ShopPageProps {
-	/** Back to the start screen (`Về shop`, or `Esc`). */
+	/** Back to the start screen (`Về màn hình chính`, or `Esc`). */
 	onBack: () => void;
 	/**
 	 * The opening of the selected pack, shown after `Mở gói`; `back` returns to the shop.
@@ -105,7 +105,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 						Cửa hàng
 					</Heading>
 					<Button variant="outline" onClick={onBack}>
-						Về shop
+						Về màn hình chính
 					</Button>
 				</HStack>
 

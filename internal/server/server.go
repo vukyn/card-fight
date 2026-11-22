@@ -99,7 +99,7 @@ func New(cfg Config, pool map[string]engine.Card, decks map[string]cards.Deck, l
 		cfg.Ruleset = engine.DefaultRuleset()
 	}
 	if cfg.PackSource == nil {
-		cfg.PackSource = rand.NewPCG(uint64(time.Now().UnixNano()), 0x9e3779b97f4a7c15)
+		cfg.PackSource = rand.NewPCG(uint64(time.Now().UnixNano()), 0x9e3779b97f4a7c15) // #nosec G404 -- simulated pack roll, not a security token
 	}
 	return &Server{cfg: cfg, pool: pool, decks: decks, launcher: launcher, packRng: rand.New(cfg.PackSource), matches: map[string]*match.Match{}}
 }

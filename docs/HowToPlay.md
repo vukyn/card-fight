@@ -82,7 +82,7 @@ Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra ú
 
 | phím | tác dụng |
 |---|---|
-| `Enter` | xé gói; lật lá đang trỏ; xem chi tiết lá đang trỏ (ở lưới) |
+| `Enter` | xé gói; lật lá đang trỏ (hoặc lá úp tiếp theo nếu lá đó đã lật); xem chi tiết lá đang trỏ (ở lưới) |
 | `Space` | lật lá úp tiếp theo |
 | `←` `→` | di chuyển con trỏ giữa các lá |
 | `A` | lật hết (như nút "Lật hết") |
