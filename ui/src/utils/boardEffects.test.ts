@@ -10,6 +10,7 @@ const view = (me: Partial<SideView>, opponent: Partial<SideView>): PlayerView =>
 	you: 0,
 	turn: 3,
 	current: 0,
+	actor: 0,
 	phase: "battle",
 	over: false,
 	me: side(me),

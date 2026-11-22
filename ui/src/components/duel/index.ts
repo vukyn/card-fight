@@ -2,3 +2,4 @@ export * from "./DuelTable";
 export * from "./StartScreen";
 export * from "./ConfirmDialog";
 export * from "./EffectsLayer";
+export * from "./DecisionDialog";

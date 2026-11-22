@@ -219,8 +219,13 @@ directories and `0o600` for files.
   Claude's moves, `C` focuses the chat input (without typing a "c"; nothing while the chat is
   locked), where Enter sends and Esc returns focus to the table (`data-duel-root`). `useDuelKeys`
   ignores typing in form fields, so no duel key acts while you type in the chat, and is disabled
-  during dialogs and in the log, so those keep Enter/Space. While the server's `chat_status` says
-  off, busy (Claude typing) or no replies left, the send button is disabled and the chat input is
+  during dialogs and in the log, so those keep Enter/Space. **Decision dialog** (`EFX-002`,
+  `DecisionDialog`): opens when `view.decision.decider` is you **and** the replay is idle (so
+  Claude's move that destroyed your card shows first); arrows move between its option buttons,
+  Enter picks (sends that option's legal `choose:<id>`, once), Esc and a click outside do nothing
+  (declining is the explicit `Bỏ qua` option); `duelKeysEnabled` keeps the duel keys off while it
+  is open. When Claude decides, the table hint reads `Claude đang quyết định hiệu ứng <tên lá>…`.
+  While the server's `chat_status` says off, busy (Claude typing) or no replies left, the send button is disabled and the chat input is
   `readOnly` + `aria-disabled`, never `disabled`: a disabled input drops its focus to `body`,
   and the table would then play the letters typed for the chat. The UI never evaluates rules: it
   only offers `legal` actions.

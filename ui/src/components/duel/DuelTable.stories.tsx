@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
 import type { Action, GameEvent, Scenario, Stance, Unit } from "@/types";
-import { card, restyleView, SCENARIOS } from "@/fixtures";
+import { card, restyleView, SCENARIOS, SLIME_TOKEN, withSlot } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 import { actionsAt } from "@/utils";
 
@@ -441,5 +441,47 @@ export const FiveSlotsLaptop: Story = {
 		await expectViewport(1280, 720);
 		await expectNoPageScroll();
 		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-zone]')).toHaveLength(5);
+	},
+};
+
+const tokenScene = SCENARIOS.myMain1;
+const tokenLog: GameEvent[] = [
+	...tokenScene.log,
+	{ seq: 10, turn: 3, player: 0, type: "destroy", card: card("slime") },
+	{ seq: 11, turn: 3, player: 0, type: "decision", card: card("slime"), detail: "open" },
+	{ seq: 12, turn: 3, player: 0, type: "decision", card: card("slime"), detail: "attack:2" },
+	{ seq: 13, turn: 3, player: 0, type: "summon", card: SLIME_TOKEN, slot: 2, detail: "attack" },
+];
+
+/**
+ * Slime's token on your field: not in the catalogue, so it shows the art-less normal face named
+ * `Slime con`. It appeared this turn, so it has already "attacked" and offers no action.
+ */
+export const TokenOnBoard: Story = {
+	args: {
+		...fromScenario(tokenScene),
+		view: {
+			...tokenScene.view,
+			me: {
+				...tokenScene.view.me,
+				field: withSlot(tokenScene.view.me.field, 2, { card: SLIME_TOKEN, stance: "attack", summoned_turn: 3, attacked: true, stance_changed: true }),
+				discard: [card("slime")],
+			},
+		},
+		log: tokenLog,
+		cursor: { row: "myField", idx: 2 },
+	},
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const { face } = myZone(canvasElement, 2);
+		await expect(face).toHaveAttribute("data-card", "slime_token");
+		await expect(face).toHaveAttribute("data-printing", "normal");
+		await expect(face!.querySelector("[data-art]")).toHaveAttribute("data-art", "pattern");
+		await expect(face).toHaveTextContent("Slime con");
+		const log = within(canvasElement).getByRole("log", { name: "Log ván" });
+		await expect(log).toHaveTextContent("Hiệu ứng Slime: chờ Bạn quyết định");
+		// The decision closed before this view, so its label is unknown here: the raw id stands in.
+		await expect(log).toHaveTextContent("Bạn chọn: attack:2");
 	},
 };

@@ -3,7 +3,7 @@ import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
-import { useReducedMotion } from "@/hooks";
+import { useOptionLabels, useReducedMotion } from "@/hooks";
 import { cardArt, describeEvent, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
@@ -277,6 +277,9 @@ export function DuelTable({
 	const agentStatus = agent.state;
 	// Display only (turn labels); what can be done always comes from `legal` alone.
 	const isMyTurn = view.current === view.you && !view.over;
+	// Who may act now; differs from the turn while an effect's decision is open.
+	const myMove = view.actor === view.you && !view.over;
+	const labels = useOptionLabels(view.decision);
 	const discardOnly = legal.length > 0 && legal.every((action) => action.type === "discard");
 
 	const rects = useAnchorRects(rootRef, {
@@ -400,7 +403,7 @@ export function DuelTable({
 						<TableHint
 							viewing={viewing}
 							view={view}
-							isMyTurn={isMyTurn}
+							myMove={myMove}
 							discardOnly={discardOnly}
 							targeting={targeting !== undefined}
 							slotPicking={slotPicking !== undefined}
@@ -450,7 +453,7 @@ export function DuelTable({
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}
-							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you).text : undefined}
+							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you, labels).text : undefined}
 						/>
 					}
 					agent={
@@ -464,7 +467,7 @@ export function DuelTable({
 						/>
 					}
 					chat={chat}
-					log={<GameLog events={log} you={view.you} focused={logFocused} />}
+					log={<GameLog events={log} you={view.you} focused={logFocused} labels={labels} />}
 				/>
 			</Box>
 
@@ -535,7 +538,7 @@ function AgentChip({ status }: { status: AgentStatus }) {
 function TableHint({
 	viewing,
 	view,
-	isMyTurn,
+	myMove,
 	discardOnly,
 	targeting,
 	slotPicking,
@@ -544,7 +547,8 @@ function TableHint({
 }: {
 	viewing: boolean;
 	view: PlayerView;
-	isMyTurn: boolean;
+	/** `view.actor` is you: the hint follows who may act, not whose turn it is. */
+	myMove: boolean;
 	discardOnly: boolean;
 	targeting: boolean;
 	slotPicking: boolean;
@@ -554,6 +558,8 @@ function TableHint({
 	if (view.over) return null;
 	let content: ReactNode = null;
 	let strong = false;
+	let hint: string | undefined;
+	const decision = view.decision;
 	if (viewing) {
 		strong = true;
 		content = (
@@ -582,10 +588,17 @@ function TableHint({
 				Đang phát lại nước của Claude · <Kbd size="sm">Space</Kbd> bỏ qua phát lại
 			</>
 		);
-	} else if (!isMyTurn && agentStatus === "stopped") {
+	} else if (!myMove && agentStatus === "stopped") {
 		strong = true;
 		content = "Agent đã dừng — khởi động lại ở panel bên phải";
-	} else if (!isMyTurn) {
+	} else if (decision && decision.decider !== view.you) {
+		hint = "deciding";
+		content = `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
+	} else if (decision) {
+		hint = "decide";
+		strong = true;
+		content = `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
+	} else if (!myMove) {
 		content = "Claude đang suy nghĩ…";
 	} else {
 		content = (
@@ -597,7 +610,7 @@ function TableHint({
 	return (
 		<Text
 			role="status"
-			data-hint={discardOnly ? "discard" : undefined}
+			data-hint={discardOnly ? "discard" : hint}
 			fontSize="sm"
 			px="3"
 			py="0.5"

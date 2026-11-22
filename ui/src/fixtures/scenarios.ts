@@ -40,7 +40,8 @@ function side(over: Partial<SideView> = {}): SideView {
 }
 
 function view(over: Partial<PlayerView> & { me: SideView; opponent: SideView }): PlayerView {
-  return { you: 0, turn: 3, current: 0, phase: "main1", over: false, ...over };
+  // Without a decision, the actor is whoever's turn it is.
+  return { you: 0, turn: 3, current: 0, phase: "main1", over: false, ...over, actor: over.actor ?? over.current ?? 0 };
 }
 
 function ev(seq: number, over: Partial<GameEvent>): GameEvent {
@@ -84,11 +85,13 @@ const MAX_HAND = 5;
 
 /**
  * The complete legal list for the seat to act, mirroring internal/engine/actions.go
- * (`LegalActions`, `mainActions`, `attackActions`, `discardActions`), so no fixture shows a
- * partial `legal`. Empty when the game is over or it is not this seat's turn.
+ * (`LegalActions`, `mainActions`, `attackActions`, `discardActions`, `choiceActions`), so no
+ * fixture shows a partial `legal`. Empty when the game is over or this seat is not the actor;
+ * only the decision's `choose` actions while one is open.
  */
 export function legalFor(v: PlayerView, summoned = false): Action[] {
-  if (v.over || v.current !== v.you) return [];
+  if (v.over || v.actor !== v.you) return [];
+  if (v.decision) return v.decision.options.map((option) => act(`choose:${option.id}`, "choose"));
   const { me, opponent } = v;
   const hand = me.hand ?? [];
   const acts: Action[] = [];

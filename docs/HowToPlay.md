@@ -52,6 +52,8 @@ Bài bị phá vào mộ của chủ; ô của nó thành trống, các lá khá
 
 Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc lá này bị phá (trong battle) thì hiệu ứng chạy ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Nhật ký ghi một dòng `Hiệu ứng <tên lá>: <chữ hiệu ứng>` ngay trước phần hiệu ứng làm. Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
 
+Có hiệu ứng cho chủ của lá **chọn**. Ví dụ Slime: `Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.` Khi Slime bị phá, chủ của nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con không tấn công hay đổi thế được trong lượt nó xuất hiện, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ).
+
 ### Chơi trong giao diện
 
 1. `make build-web && make run`, mở http://127.0.0.1:8080.
@@ -73,6 +75,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 | `L` | mở / đóng log |
 | `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng |
 | `Space` | bỏ qua phát lại nước đi của Claude |
+| hộp thoại hiệu ứng | `←` `↑` `→` `↓` đổi lựa chọn, `Enter` chọn; `Esc` không làm gì (chọn `Bỏ qua` để từ chối); phím đấu bài tắt khi hộp thoại mở |
 
 **Chat**: khung chat ở panel phải để tán gẫu với một Claude riêng (không phải Claude đánh bài, nó không đọc chat). Tin tối đa 200 ký tự; Claude trả lời tối đa 3 câu mỗi lượt. Ô chat bị khoá khi Claude đang gõ, khi hết câu của lượt, hoặc khi chat tắt (công tắc Bật/Tắt).
 

@@ -63,6 +63,20 @@ describe("replayReducer", () => {
 		expect(s.shown.log.map((e) => e.seq)).toEqual([1, 2, 3]);
 	});
 
+	it("queues the agent's step that opens my decision, so the dialog waits for the replay", () => {
+		const choose = { id: "choose:skip", type: "choose" } as unknown as Action;
+		let s = initialReplayState;
+		s = push(s, agentStep(1));
+		// Claude's attack destroyed my Slime: my legal is only the decision's choices.
+		s = push(s, { entries: [event(2, 1)], view: view(2), legal: [choose] });
+		expect(s.queue).toHaveLength(2);
+		expect(s.shown.legal).toEqual([]);
+		s = replayReducer(s, { type: "tick" });
+		s = replayReducer(s, { type: "tick" });
+		expect(s.queue).toEqual([]);
+		expect(s.shown.legal).toEqual([choose]);
+	});
+
 	it("skip applies the whole queue", () => {
 		let s = initialReplayState;
 		s = push(s, agentStep(1));
