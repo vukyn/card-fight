@@ -16,8 +16,8 @@ describe("usePackKeys", () => {
 
 	it("maps the other keys", () => {
 		const onKey = vi.fn();
-		for (const key of ["Enter", " ", "ArrowLeft", "ArrowRight", "Escape"]) packKeyDown(press(key), onKey);
-		expect(onKey.mock.calls.map(([key]) => key)).toEqual(["enter", "space", "left", "right", "back"]);
+		for (const key of ["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape"]) packKeyDown(press(key), onKey);
+		expect(onKey.mock.calls.map(([key]) => key)).toEqual(["enter", "space", "left", "right", "up", "down", "back"]);
 	});
 
 	it("a held Enter tears once", () => {
@@ -25,7 +25,8 @@ describe("usePackKeys", () => {
 		packKeyDown(press("Enter"), onKey);
 		packKeyDown(press("Enter", { repeat: true }), onKey);
 		packKeyDown(press("ArrowRight", { repeat: true }), onKey);
-		expect(onKey.mock.calls.map(([key]) => key)).toEqual(["enter", "right"]);
+		packKeyDown(press("ArrowDown", { repeat: true }), onKey);
+		expect(onKey.mock.calls.map(([key]) => key)).toEqual(["enter", "right", "down"]);
 	});
 
 	it("typing in an input does nothing", () => {
