@@ -5,7 +5,7 @@ import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
 import type { Card, CardInfo, PackInfo, PackPull } from "@/types";
 import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
-import { MOTION_MS, REDUCED_TEAR_MS } from "./motion";
+import { MOTION_MS, REDUCED_TEAR_MS, revealMs } from "./motion";
 import { RevealCard } from "./RevealCard";
 import { TornPack } from "./TornPack";
 
@@ -71,9 +71,13 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 	const [round, setRound] = useState(0);
 	const [flipDelays, setFlipDelays] = useState<Record<number, number>>({});
 	const retryRef = useRef<HTMLButtonElement>(null);
-	// When the overview began (performance.now()); Enter opens the next pack only once the grid has
-	// settled, so Enter pressed again and again to flip the last cards never skips the overview.
+	// When the overview began and when the last flipped card ends its reveal (performance.now()).
+	// The overview is "ready" once both the grid has settled and every reveal has played: only then
+	// does the detail show (a legendary still shaking must not be spoiled by it) and Enter open the
+	// next pack (so Enter mashed through the last flips never skips the overview).
 	const overviewSince = useRef(initialState.step === "overview" ? -Infinity : 0);
+	const revealEnd = useRef(0);
+	const [overviewReady, setOverviewReady] = useState(initialState.step === "overview");
 
 	// A failed open puts the focus on `Thử lại`, so Enter retries at once.
 	useEffect(() => {
@@ -111,10 +115,16 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 				if (!face) delays[index] = order++ * MOTION_MS.flipAllStagger;
 			});
 			setFlipDelays(delays);
+			const now = performance.now();
+			for (const [index, delay] of Object.entries(delays)) {
+				revealEnd.current = Math.max(revealEnd.current, now + delay + revealMs(before.pulls[Number(index)], reducedMotion));
+			}
 		}
+		if (event.type === "flip") revealEnd.current = Math.max(revealEnd.current, performance.now() + revealMs(next.pulls[next.cursor], reducedMotion));
 		if (event.type === "next") {
 			setRound((count) => count + 1);
 			setFlipDelays({});
+			setOverviewReady(false);
 		}
 		if (next.step === "overview" && before.step !== "overview") overviewSince.current = performance.now();
 		if (next.step === "tearing") startOpen();
@@ -148,6 +158,16 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- `send` reads the ref
 	}, [state.step, count, reducedMotion]);
 
+	// The overview turns ready when the grid has settled and the last reveal has played.
+	useEffect(() => {
+		if (state.step !== "overview" || overviewReady) return;
+		const settle = reducedMotion ? MOTION_MS.fade : MOTION_MS.settle + (count - 1) * MOTION_MS.settleStagger;
+		// +50 ms: the animations start at the next commit, a little after the flip was sent.
+		const at = Math.max(overviewSince.current + settle, revealEnd.current) + 50;
+		const timer = setTimeout(() => setOverviewReady(true), Math.max(0, at - performance.now()));
+		return () => clearTimeout(timer);
+	}, [state.step, overviewReady, count, reducedMotion]);
+
 	const onKey = (key: PackKey) => {
 		const step = stateRef.current.step;
 		if (step === "ready") {
@@ -165,10 +185,7 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 			if (key === "left" || key === "right") send({ type: "move", delta: key === "left" ? -1 : 1 });
 			if (key === "flipAll") send({ type: "flipAll" });
 		} else if (step === "overview") {
-			if (key === "enter") {
-				const settle = reducedMotion ? MOTION_MS.fade : MOTION_MS.settle + (count - 1) * MOTION_MS.settleStagger;
-				if (performance.now() - overviewSince.current >= settle) send({ type: "next" });
-			}
+			if (key === "enter" && overviewReady) send({ type: "next" });
 			if (key === "left" || key === "right") send({ type: "move", delta: key === "left" ? -1 : 1 });
 			if (key === "up" || key === "down") send({ type: "moveRow", delta: key === "up" ? -1 : 1 });
 			if (key === "back") onBack();
@@ -256,7 +273,18 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 						))}
 					</Box>
 					{step === "overview" && (
-						<Box w="64" p="4" rounded="xl" bg="panel.bg" borderWidth="1px" borderColor="table.zoneLine" data-part="detail">
+						<Box
+							w="64"
+							p="4"
+							rounded="xl"
+							bg="panel.bg"
+							borderWidth="1px"
+							borderColor="table.zoneLine"
+							data-part="detail"
+							data-ready={overviewReady || undefined}
+							// Hidden, not removed, until the reveal ends: the layout does not jump when it appears.
+							visibility={overviewReady ? "visible" : "hidden"}
+						>
 							<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} />
 						</Box>
 					)}

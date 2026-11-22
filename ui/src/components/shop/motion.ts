@@ -1,4 +1,5 @@
 import type { BoxProps } from "@chakra-ui/react";
+import type { PackPull } from "@/types";
 
 /** Timings of the pack opening, in milliseconds. */
 export const MOTION_MS = {
@@ -20,6 +21,18 @@ export const MOTION_MS = {
 	/** Every animation's length under reduced motion. */
 	fade: 200,
 } as const;
+
+/** A face-up card's legendary beat before it turns: the shake, then the flash. */
+export const beatMs = (legendary: boolean) => (legendary ? MOTION_MS.shake : 0);
+
+/**
+ * How long one card's reveal plays once it is flipped, before any `Lật hết` stagger: the legendary
+ * beat, the turn, then a special printing's flash. Under reduced motion it is one fade.
+ */
+export function revealMs(pull: PackPull, reducedMotion: boolean): number {
+	if (reducedMotion) return MOTION_MS.fade;
+	return beatMs(pull.rarity === "legendary") + MOTION_MS.flip + (pull.printing !== "normal" ? MOTION_MS.printingFlash : 0);
+}
 
 /** A pointer drag across the pack of at least this many pixels tears it. */
 export const TEAR_DRAG_PX = 40;

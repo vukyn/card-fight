@@ -2,7 +2,7 @@ import { Box, chakra, VisuallyHidden } from "@chakra-ui/react";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
 import type { Card, PackPull } from "@/types";
 import { PRINTING_LABEL, RARITY_LABEL, type CardArtResult } from "@/utils";
-import { motion, MOTION_MS, rarityColorVar } from "./motion";
+import { beatMs, motion, MOTION_MS, rarityColorVar } from "./motion";
 
 const BOX = CARD_BOX.hand;
 
@@ -23,9 +23,6 @@ export interface RevealCardProps {
 	reducedMotion: boolean;
 	onClick: () => void;
 }
-
-/** A face-up card's legendary beat before it turns: the shake, then the flash. */
-const beatMs = (legendary: boolean) => (legendary ? MOTION_MS.shake : 0);
 
 /**
  * One pulled card. Face down it glows in its rarity's colour; flipping mounts the face, which turns
