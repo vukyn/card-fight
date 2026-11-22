@@ -9,7 +9,7 @@ Browser card game: a human plays a Claude CLI agent. The agent is a `claude -p` 
 | `cmd/arena` | wires everything, flags, HTTP server, graceful shutdown |
 | `internal/engine` | pure rules: `New`, `LegalActions`, `Apply`, `View(player)`, `Log`; no I/O; all constants in `Ruleset` |
 | `internal/cards` | loads and validates YAML cards (series, rarity, printings) and decks |
-| `internal/effects` | card effects (`EFX-001`): Lua scripts (gopher-lua) from `data/cards/effects/`, compiled once at load and run in a fresh sandboxed state per hook call (50 ms deadline, no `os`/`io`/loaders/randomness, narrow `ctx` API: `owner`, `card`, `draw`); implements `engine.Effects`, so the engine stays pure. The sandbox guards against accidents, not a malicious script author; see `CLAUDE.md` "Card effects run in a Lua sandbox" |
+| `internal/effects` | card effects (`EFX-001`): Lua scripts (gopher-lua) from `data/cards/effects/`, compiled once at load and run in a fresh sandboxed state per hook call (50 ms deadline, no `os`/`io`/loaders/randomness, narrow v2 `ctx` API: hooks `on_destroyed`, `choice_options`, `on_choice`; `owner`, `card`, `draw`, `offer`, `free_slots`, `summon_token`); implements `engine.Effects`, so the engine stays pure. The sandbox guards against accidents, not a malicious script author; see `CLAUDE.md` "Card effects run in a Lua sandbox" |
 | `internal/shop` | loads and validates `data/packs/*.yaml` and rolls a pack (slot tables, printing roll); pure, the random source is injected |
 | `internal/match` | one live match: engine + two seats (human 0, agent 1), event/reason log (`log.jsonl`), update fan-out, wake-ups for the waiting agent |
 | `internal/server` | HTTP + WebSocket for the UI, card list + images, SPA fallback, loopback Host/Origin checks |

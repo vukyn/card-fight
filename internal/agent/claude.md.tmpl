@@ -90,6 +90,7 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
 4. Nếu `status` = `game_over` (hoặc `play` trả `over: true`) → nói ngắn gọn kết quả và dừng.
 - Cần nhớ lại chuyện đã xảy ra (đối thủ đã summon gì, mất lá nào) → gọi `get_history`.
 - Nếu `play` báo lỗi, đọc danh sách `Legal` trong lỗi và chọn lại.
+- Nếu `legal` rỗng mà ván chưa kết thúc (ví dụ đối thủ đang quyết định hiệu ứng) → gọi `wait_for_my_turn`.
 - Không bao giờ kết thúc phiên khi ván chưa xong.
 
 ## Chiến thuật

@@ -67,6 +67,13 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// Your decision on a card effect opens only once the replay has shown the move that caused it.
 	const decision = view?.decision;
 	const myDecision = decision && !replay.replaying && !view.over && decision.decider === view.you ? decision : undefined;
+	// The dialog takes the keyboard, so an open log would leave it dead once the dialog closes.
+	const decisionOpen = myDecision !== undefined;
+	const [decisionWasOpen, setDecisionWasOpen] = useState(false);
+	if (decisionOpen !== decisionWasOpen) {
+		setDecisionWasOpen(decisionOpen);
+		if (decisionOpen) setLogMode(false);
+	}
 	// One effects array per applied step (by reference), so each step plays once. Claude's
 	// attack arrows keep their own path (`replayMarks`, with its ring); yours come from here.
 	const you = view?.you;

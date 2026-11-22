@@ -207,3 +207,25 @@ func TestDecisionNoHandLeak(t *testing.T) {
 		})
 	}
 }
+
+// TestPlayCarriesOpponentDecision: when the agent's own play makes the human decide, the
+// result carries the public decision and tells the agent to wait; a play refused during
+// that decision says the same.
+func TestPlayCarriesOpponentDecision(t *testing.T) {
+	_, cs, txt := humanDecides(t)
+	var out struct {
+		Legal    []engine.Action  `json:"legal"`
+		Hint     string           `json:"hint"`
+		Decision *engine.Decision `json:"decision"`
+	}
+	if err := json.Unmarshal([]byte(txt), &out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Legal) != 0 || out.Decision == nil || out.Decision.Decider != 0 || !strings.Contains(out.Hint, "wait_for_my_turn") {
+		t.Fatalf("play result: %s", txt)
+	}
+	refused, isErr := call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "r"})
+	if !isErr || !strings.Contains(refused, "wait_for_my_turn") {
+		t.Fatalf("refused play: %v %s", isErr, refused)
+	}
+}

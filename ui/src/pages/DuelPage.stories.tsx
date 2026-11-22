@@ -754,6 +754,34 @@ export const OpponentDeciding: Story = {
 	},
 };
 
+/** The log is open when your decision arrives: the dialog takes the keyboard and, once answered, the duel keys work again. */
+export const DecisionClosesLog: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(slimeHome, []));
+		await userEvent.keyboard("l");
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveFocus());
+		step(
+			[
+				ev(31, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("slime") }),
+				ev(32, { turn: 4, player: 0, type: "destroy", card: card("slime") }),
+				ev(33, { turn: 4, player: 0, type: "decision", card: card("slime"), detail: "open" }),
+			],
+			slimeDeciding,
+		);
+		const open = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" }, { timeout: 4000 });
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Tấn công, ô 1" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["choose:attack:0"]);
+		step([ev(34, { turn: 4, player: 0, type: "decision", card: card("slime"), detail: "attack:0" })], main1.view);
+		await waitFor(() => expect(dialog()).toBeNull());
+		// Not stuck in log mode: the table's own key (T) plays.
+		await waitFor(() => expect(table()).not.toBeNull());
+		await userEvent.keyboard("t");
+		await waitFor(() => expect(plays()).toEqual(["choose:attack:0", "end_turn"]));
+	},
+};
+
 /** A reload while your decision is open: the snapshot's view alone reopens the dialog (no log needed). */
 export const DecisionRestoredFromView: Story = {
 	play: async () => {

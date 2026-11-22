@@ -44,9 +44,27 @@ export const Battle: Story = {
 	},
 };
 
-export const Effects: Story = { args: { defaultTab: "effects" } };
+/** Both effect kinds: Goblin Scout's automatic one and Slime's choice. */
+export const Effects: Story = {
+	args: { defaultTab: "effects" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByText("Hiệu ứng cần chọn")).toBeVisible());
+		const slime = within(dialog).getByTestId("slime-effect");
+		await expect(slime.textContent).toContain("Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.");
+		await expect(slime.textContent).toContain("không vào mộ");
+		await expect(dialog.textContent).toContain("Khi bị phá: rút 1 lá.");
+	},
+};
 
-export const Keys: Story = { args: { defaultTab: "keys" } };
+export const Keys: Story = {
+	args: { defaultTab: "keys" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByText(/Hộp thoại hiệu ứng/)).toBeVisible());
+		await expect(within(dialog).getByText(/muốn từ chối thì chọn Bỏ qua/)).toBeInTheDocument();
+	},
+};
 
 /** No catalogue (it failed to load, or the start page has not fetched it): the cards are art-less. */
 export const NoArt: Story = { args: { defaultTab: "battle", catalog: undefined } };

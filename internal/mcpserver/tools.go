@@ -98,6 +98,9 @@ type playOut struct {
 	NewEvents []match.Entry   `json:"new_events"`
 	Over      bool            `json:"over"`
 	Legal     []engine.Action `json:"legal"`
+	// Decision and Hint are set only while the opponent is answering a decision.
+	Decision *engine.Decision `json:"decision,omitempty"`
+	Hint     string           `json:"hint,omitempty"`
 }
 
 func textResult(v any) *mcp.CallToolResult {
@@ -179,13 +182,22 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		}
 		es, err := m.Play(me, in.ActionID, in.Reason)
 		v, legal := m.View(me)
+		opponentDeciding := v.Decision != nil && v.Decision.Decider != me && !v.Over
 		if err != nil && es == nil {
+			if opponentDeciding {
+				return errResult(err.Error() + ". Your opponent is answering a decision; call wait_for_my_turn"), nil, nil
+			}
 			return errResult(err.Error() + ". Legal: " + ids(legal)), nil, nil
 		}
 		if err != nil { // action applied but log write failed; still report it
 			return errResult(err.Error()), nil, nil
 		}
-		return textResult(playOut{NewEvents: nonNil(viewEntries(m, es)), Over: v.Over, Legal: nonNil(legal)}), nil, nil
+		out := playOut{NewEvents: nonNil(viewEntries(m, es)), Over: v.Over, Legal: nonNil(legal)}
+		if opponentDeciding {
+			out.Decision = engine.StripPrinting(v).Decision
+			out.Hint = "Your opponent is answering a decision; call wait_for_my_turn."
+		}
+		return textResult(out), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{

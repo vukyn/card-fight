@@ -216,6 +216,7 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"`view.decision`",
 		"`decision`",
 		"không phải người quyết định",
+		"`legal` rỗng mà ván chưa kết thúc",
 		"gọi `wait_for_my_turn`",
 		"**không** `end_turn`",
 		"Slime con",

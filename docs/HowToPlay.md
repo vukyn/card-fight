@@ -46,13 +46,13 @@ Battle:
 | `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
 | `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
-Quái bị phá vào mộ của người sở hữu; ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
+Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến mất); ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Hiệu ứng
 
 Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc quái này bị phá (trong battle) thì hiệu ứng kích hoạt ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
 
-Có hiệu ứng cho chủ của lá **chọn**. Ví dụ Slime: `Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.` Khi Slime bị phá, chủ của nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con không tấn công hay đổi thế được trong lượt nó xuất hiện, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ).
+Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: `Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.` Khi Slime bị phá, người sở hữu nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con không tấn công hay đổi thế được trong lượt nó xuất hiện, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ).
 
 ### Chơi trong giao diện
 
