@@ -55,8 +55,26 @@ func newState() *lua.LState {
 	}
 	restrictString(L, L.GetGlobal(lua.StringLibName).(*lua.LTable))
 	tableLib := L.GetGlobal(lua.TabLibName).(*lua.LTable)
+	keepOnly(tableLib, tableWhitelist)
 	tableLib.RawSetString("concat", L.NewFunction(cappedConcat(tableLib.RawGetString("concat").(*lua.LFunction).GFunction)))
 	return L
+}
+
+// tableWhitelist is all of the table library a script gets (gopher-lua v1.1.2 registers
+// these plus sort). sort is left out: it sorts in Go without checking the deadline.
+var tableWhitelist = map[string]bool{"insert": true, "remove": true, "concat": true, "getn": true, "maxn": true}
+
+// keepOnly deletes every key of lib not in keep.
+func keepOnly(lib *lua.LTable, keep map[string]bool) {
+	var drop []lua.LValue
+	lib.ForEach(func(k, _ lua.LValue) {
+		if name, ok := k.(lua.LString); !ok || !keep[string(name)] {
+			drop = append(drop, k)
+		}
+	})
+	for _, k := range drop {
+		lib.RawSet(k, lua.LNil)
+	}
 }
 
 // stringWhitelist is all of the string library a script gets. find, match, gmatch,
@@ -68,20 +86,17 @@ var stringWhitelist = map[string]bool{
 }
 
 // restrictString cuts the string table down to stringWhitelist and caps rep and format.
-// The same table is the strings' metatable __index, so ("x"):find is gone too.
+// gopher-lua makes the string table its own __index, a visible string.__index key; that
+// key is dropped and the strings' metatable becomes a separate {__index = string}, so
+// ("x"):find is gone too and the string table holds nothing but the whitelist.
 func restrictString(L *lua.LState, strLib *lua.LTable) {
-	var drop []lua.LValue
-	strLib.ForEach(func(k, _ lua.LValue) {
-		if name, ok := k.(lua.LString); !ok || !stringWhitelist[string(name)] {
-			drop = append(drop, k)
-		}
-	})
-	for _, k := range drop {
-		strLib.RawSet(k, lua.LNil)
-	}
-	strLib.RawSetString("__index", strLib)
+	format := strLib.RawGetString("format")
+	keepOnly(strLib, stringWhitelist)
 	strLib.RawSetString("rep", L.NewFunction(cappedRep))
-	strLib.RawSetString("format", L.NewFunction(cappedFormat(L.GetGlobal(lua.StringLibName).(*lua.LTable).RawGetString("format"))))
+	strLib.RawSetString("format", L.NewFunction(cappedFormat(format)))
+	mt := L.NewTable()
+	mt.RawSetString("__index", strLib)
+	L.SetMetatable(lua.LString(""), mt)
 }
 
 // maxBuildBytes caps the result of every string-building library call (string.rep,
@@ -141,14 +156,47 @@ func intArg(L *lua.LState, i int, name string, lo, hi int) int {
 	return int(f)
 }
 
-// cappedFormat wraps string.format. Before formatting it bounds the result from the
-// format string and the arguments, so the allocation never exceeds maxBuildBytes:
-// width and precision have at most 2 digits (as in Lua 5.1), and `*` and explicit
-// argument indexes (`[n]`) are refused.
+// formatVerbs are the Lua 5.1 conversions string.format accepts. Every other verb Go's
+// fmt knows (%v, %#v, %b, %t, %p, ...) is refused: gopher-lua hands the raw Lua values
+// to fmt.Sprintf, and those verbs could print by reflection.
+const formatVerbs = "diucxXoeEfgGqs"
+
+// formatFlags are the flags string.format accepts. `#` and space are refused, so the
+// per-byte growth used below is a true upper bound.
+const formatFlags = "-+0"
+
+// maxNumberText bounds one number's text under any accepted verb, width and precision
+// excluded: %f of the largest float64 is 309 digits plus the 99-digit precision.
+const maxNumberText = 512
+
+// cappedFormat wraps string.format. Arguments must be strings or numbers. Before
+// formatting it computes an upper bound of the result and refuses one over
+// maxBuildBytes, so the allocation never exceeds the cap. The bound is the format's
+// length plus, per conversion, its width (at most 2 digits) and its argument's text:
+// a number's at most maxNumberText bytes; a string's length times its verb's worst
+// growth (%q escapes a byte as at most 4 bytes, %x/%X write 2), plus room for Go's
+// %!verb(type=...) wrapper. An argument no conversion uses is printed by Go as
+// %!(EXTRA ...), and is counted at the worst growth.
 func cappedFormat(orig lua.LValue) lua.LGFunction {
 	format := orig.(*lua.LFunction).GFunction
 	return func(L *lua.LState) int {
 		f := L.CheckString(1)
+		top := L.GetTop()
+		for a := 2; a <= top; a++ {
+			switch L.Get(a).(type) {
+			case lua.LString, lua.LNumber:
+			default:
+				L.RaiseError("string.format: argument %d is a %s; only strings and numbers are allowed", a-1, L.Get(a).Type().String())
+			}
+		}
+		argText := func(a int, grow int) int {
+			switch v := L.Get(a).(type) {
+			case lua.LString:
+				return grow*len(v) + 64
+			default:
+				return maxNumberText
+			}
+		}
 		bound := len(f)
 		arg := 2
 		for i := 0; i < len(f); i++ {
@@ -156,10 +204,7 @@ func cappedFormat(orig lua.LValue) lua.LGFunction {
 				continue
 			}
 			i++
-			if i < len(f) && f[i] == '%' {
-				continue
-			}
-			for i < len(f) && strings.IndexByte("-+ #0", f[i]) >= 0 {
+			for i < len(f) && strings.IndexByte(formatFlags, f[i]) >= 0 {
 				i++
 			}
 			digits := 0
@@ -174,14 +219,19 @@ func cappedFormat(orig lua.LValue) lua.LGFunction {
 				}
 				digits = max(digits, prec)
 			}
-			if digits > 2 || (i < len(f) && (f[i] == '*' || f[i] == '[')) {
-				L.RaiseError("string.format: width or precision too long, or not a plain specifier")
+			if digits > 2 {
+				L.RaiseError("string.format: width or precision longer than 2 digits")
 			}
 			if i >= len(f) {
-				break
+				break // Go prints %!(NOVERB)
 			}
-			// Per specifier: the widest padding, room for Go's %!verb(type=...) wrappers,
-			// and the argument's text times its worst expansion (%x doubles, %q escapes).
+			if f[i] == '%' {
+				bound += 99 // a literal %, possibly padded; uses no argument
+				continue
+			}
+			if strings.IndexByte(formatVerbs, f[i]) < 0 {
+				L.RaiseError("string.format: invalid conversion %q (use one of %%%s, flags %s)", f[i:i+1], formatVerbs, formatFlags)
+			}
 			grow := 1
 			switch f[i] {
 			case 'x', 'X':
@@ -189,14 +239,14 @@ func cappedFormat(orig lua.LValue) lua.LGFunction {
 			case 'q':
 				grow = 4
 			}
-			bound += 99 + 64
-			if arg <= L.GetTop() {
-				bound += grow * len(L.Get(arg).String())
+			bound += 99
+			if arg <= top {
+				bound += argText(arg, grow)
 			}
 			arg++
-			if bound > maxBuildBytes {
-				break
-			}
+		}
+		for ; arg <= top; arg++ {
+			bound += argText(arg, 4) + 64 // unused: printed as %!(EXTRA ...)
 		}
 		if bound > maxBuildBytes {
 			L.RaiseError("string.format: result may exceed %d bytes", maxBuildBytes)

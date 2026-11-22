@@ -673,3 +673,78 @@ func TestNilRunnerSafe(t *testing.T) {
 	}
 	r.OnDestroyed(&recAPI{}, 0, probe)
 }
+
+// errsWith runs each body and requires a script error mentioning want, with no draw.
+func errsWith(t *testing.T, want string, bodies map[string]string) {
+	t.Helper()
+	for name, body := range bodies {
+		calls, log := runProbe(t, body)
+		if len(calls) != 0 || !strings.Contains(log, want) {
+			t.Errorf("%s: draws %v, log %q; want a %s error", name, calls, log, want)
+		}
+	}
+}
+
+// TestStringFormatArgsRestricted: gopher-lua hands raw Lua values to Go's fmt.Sprintf,
+// which prints a table by reflection with every string inside it. So format takes only
+// strings and numbers, and only Lua 5.1 conversions, without the `#` and space flags.
+func TestStringFormatArgsRestricted(t *testing.T) {
+	bodies := map[string]string{}
+	for _, verb := range []string{"%d", "%s", "%#v", "%f", "%x"} {
+		for arg, expr := range map[string]string{"table": "{string.rep(\"x\", 100)}", "boolean": "true", "function": "pairs", "nil": "nil"} {
+			bodies[verb+" "+arg] = fmt.Sprintf("  string.format(%q, %s)", verb, expr)
+		}
+	}
+	bodies["unused table arg"] = `  string.format("%d", 1, {})`
+	errsWith(t, "string.format", bodies)
+
+	verbs := map[string]string{}
+	for _, v := range []string{"%v", "%b", "%t", "%p", "%T", "%U", "%F", "%w"} {
+		verbs[v] = fmt.Sprintf("  string.format(%q, 1)", v)
+	}
+	errsWith(t, "string.format", verbs)
+
+	errsWith(t, "string.format", map[string]string{
+		"# flag":     `  string.format("%#x", 255)`,
+		"space flag": `  string.format("% d", 1)`,
+		"# space x":  `  string.format("% #x", string.rep("x", 100))`,
+	})
+
+	calls, log := runProbe(t, `  assert(string.format("%s %d", "a", 3) == "a 3")
+  assert(string.format("%o|%e|%g|%q|%X|%-3s|%+d|%05.1f|%%", 8, 1, 0.5, "a", 255, "b", 4, 2.25)
+    == '10|1.000000e+00|0.5|"a"|FF|b  |+4|002.2|%')
+  string.format("%i %u %c %E %G", 1, 2, 65, 1, 1)`)
+	if len(calls) != 1 || log != "" {
+		t.Fatalf("plain formats broken: draws %v, log %q", calls, log)
+	}
+}
+
+// TestTableSortAbsent: table.sort sorts in Go without checking the deadline, so the
+// table library is whitelisted to insert, remove, concat, getn and maxn.
+func TestTableSortAbsent(t *testing.T) {
+	calls, log := runProbe(t, `  if table.sort ~= nil then return end
+  local keep = {insert = true, remove = true, concat = true, getn = true, maxn = true}
+  for k in pairs(table) do
+    if not keep[k] then error(string.format("unexpected table.%s", k)) end
+  end
+  local t = {}
+  table.insert(t, "a")
+  table.insert(t, "b")
+  assert(table.remove(t) == "b" and table.getn(t) == 1 and table.maxn(t) == 1 and table.concat(t) == "a")`)
+	if len(calls) != 1 || log != "" {
+		t.Fatalf("draws %v, log %q", calls, log)
+	}
+}
+
+// TestStringMetatableAddsNoKey: method calls on strings reach the whitelist through a
+// separate metatable, so the string table has no visible __index key.
+func TestStringMetatableAddsNoKey(t *testing.T) {
+	calls, log := runProbe(t, `  assert(rawget(string, "__index") == nil, "string.__index is visible")
+  assert(getmetatable("").__index == string and ("ab"):upper() == "AB")
+  for k in pairs(string) do
+    if k:sub(1, 2) == "__" then error(string.format("string.%s is visible", k)) end
+  end`)
+	if len(calls) != 1 || log != "" {
+		t.Fatalf("draws %v, log %q", calls, log)
+	}
+}
