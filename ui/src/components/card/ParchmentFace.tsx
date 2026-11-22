@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
@@ -38,7 +39,10 @@ const SPEC: Record<CardSize, {
 };
 
 /** Printing "Thường": cream card, bronze border, name band, framed art, round stat pills. */
-export function ParchmentFace({ card, image, rarity, size, effectText }: FaceProps) {
+export function ParchmentFace({ card, image, rarity, size, effectText, artOverlay }: FaceProps & {
+	/** Laid over the art and clipped to its frame (the foil sheen). */
+	artOverlay?: ReactNode;
+}) {
 	const spec = SPEC[size];
 	const effect = visibleEffect(size, effectText);
 
@@ -66,8 +70,9 @@ export function ParchmentFace({ card, image, rarity, size, effectText }: FacePro
 				</Text>
 				{rarity && <RarityMark rarity={rarity} size={size} />}
 			</Flex>
-			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="parchment.edge" rounded="3px" overflow="hidden">
+			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="parchment.edge" rounded="3px" overflow="hidden" position="relative">
 				<CardArt src={image} alt="" fit="frame" />
+				{artOverlay}
 			</Box>
 			{effect && (
 				<Text

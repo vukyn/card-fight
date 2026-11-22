@@ -20,7 +20,7 @@ const config = defineConfig({
 		 * element. EffectsLayer.stories asserts each one really runs.
 		 */
 		keyframes: {
-			// Foil card sheen: slides a wide rainbow band across the card. Reduced motion parks it (FoilFace).
+			// Foil card sheen: slides a wide rainbow band across the art window. Reduced motion parks it (FoilFace).
 			foilSheen: {
 				from: { backgroundPosition: "0% 50%" },
 				to: { backgroundPosition: "100% 50%" },
