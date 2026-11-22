@@ -34,14 +34,17 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 }
 
 // destroy moves a field card into its owner's discard; its slot becomes empty and no other unit moves.
+// A token vanishes instead: it never reaches the discard and never triggers an effect.
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
 	g.fields[owner][idx] = nil
-	g.discard[owner] = append(g.discard[owner], c)
+	if !c.Token {
+		g.discard[owner] = append(g.discard[owner], c)
+	}
 	g.emit(Event{Player: owner, Type: EvDestroy, Card: &c})
-	if g.effects != nil && !g.over && g.effects.Handles(c.ID) {
+	if g.effects != nil && !g.over && !c.Token && g.effects.Handles(c.ID) {
 		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "destroyed"})
-		g.effects.OnDestroyed(effectAPI{g}, owner, c)
+		g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c}, owner, c)
 	}
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card, GameEvent } from "@/types";
-import { describeEvent } from "@/utils/describeEvent";
+import { describeEvent, mergeOptionLabels } from "@/utils/describeEvent";
 
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
 const wolf: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
@@ -74,6 +74,39 @@ describe("describeEvent", () => {
 
 	it("phase_start with an unknown phase falls back to the raw detail", () => {
 		expect(describeEvent(ev({ type: "phase_start", detail: "weird" }), 0).text).toBe("— weird —");
+	});
+
+	it("a decision opening names the card and who decides", () => {
+		const open = ev({ type: "decision", player: 1, card: slime, detail: "open" });
+		expect(describeEvent(open, 0).text).toBe("Hiệu ứng Slime: chờ Claude quyết định");
+		expect(describeEvent(open, 1).text).toBe("Hiệu ứng Slime: chờ Bạn quyết định");
+		expect(describeEvent(open, 0).segments).toContainEqual({ kind: "card", text: "Slime" });
+	});
+
+	it("a decision answer reads the option label", () => {
+		const labels = mergeOptionLabels({}, { decider: 0, card: slime, options: [{ id: "defense:1", label: "Phòng thủ, ô 2" }, { id: "skip", label: "Bỏ qua" }] });
+		const answer = ev({ type: "decision", player: 0, card: slime, detail: "defense:1" });
+		expect(describeEvent(answer, 0, labels).text).toBe("Bạn chọn: Phòng thủ, ô 2");
+		expect(describeEvent({ ...answer, player: 1, detail: "skip" }, 0, labels).text).toBe("Claude chọn: Bỏ qua");
+	});
+
+	it("a decision answer with an unknown option shows the raw id", () => {
+		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0).text).toBe("Bạn chọn: attack:0");
+		// Labels are kept per source card: another card's option of the same id is not reused.
+		const labels = mergeOptionLabels({}, { decider: 0, card: wolf, options: [{ id: "attack:0", label: "Khác" }] });
+		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0, labels).text).toBe("Bạn chọn: attack:0");
+	});
+
+	it("a destroyed token vanishes", () => {
+		const token: Card = { id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true };
+		expect(describeEvent(ev({ type: "destroy", card: token }), 0).text).toBe("Slime con biến mất");
+	});
+
+	it("mergeOptionLabels keeps the same object when nothing is new", () => {
+		const decision = { decider: 0 as const, card: slime, options: [{ id: "skip", label: "Bỏ qua" }] };
+		const labels = mergeOptionLabels({}, decision);
+		expect(mergeOptionLabels(labels, decision)).toBe(labels);
+		expect(mergeOptionLabels(labels, undefined)).toBe(labels);
 	});
 
 	it("phase_end is hidden", () => {

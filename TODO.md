@@ -26,7 +26,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | code | status | what it is |
 |---|---|---|
 | `EFX-001` | done | Choose the effect scripting language (Lua) and ship the first card effect |
-| `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`) |
+| `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`; choices shipped with Slime) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -123,7 +123,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 ## Not done
 
 - [ ] `EFX-002` **Only one card has an effect, and Spell/Trap card types do not exist.**
-      Raised 2026-11-19 out of spec section 10. `EFX-001` shipped the first effect: Goblin Scout's "when destroyed: draw 1" (`on_destroyed`, `ctx.draw`). Remaining: Spell/Trap card types, more triggers (summon, phase start/end, attack), effects with choices or targets, and a wider script API.
+      Raised 2026-11-19 out of spec section 10. `EFX-001` shipped the first effect: Goblin Scout's "when destroyed: draw 1" (`on_destroyed`, `ctx.draw`).
+      **Choices shipped 2026-11-22** (spec `docs/superpowers/specs/2026-11-22-slime-choice-effect-design.md`, plan `docs/superpowers/plans/2026-11-22-slime-choice-effect.md`): Slime's "when destroyed: may summon a Slime con token" runs through engine-owned pending decisions (`ctx.offer`, `choice_options`, `on_choice`, `ctx.free_slots`, `ctx.summon_token`; Lua API v2). While one is open only its decider acts (`choose:<id>`, `view.actor`), on either seat's turn; decisions are public. The human answers in a dialog that waits for the replay, the agent through `play`. Tokens vanish when destroyed.
+      Remaining: Spell/Trap card types, chains and response windows, costs, effects that target (the opponent's cards or a picked card), more triggers (summon, phase start/end, attack), and decision timeouts.
 
       **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.

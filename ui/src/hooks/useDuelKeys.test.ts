@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { duelKeyDown, type DuelKeyHandlers } from "./useDuelKeys";
+import { duelKeyDown, duelKeysEnabled, type DuelKeyHandlers } from "./useDuelKeys";
 
 const press = (key: string, extra: Partial<KeyboardEvent> = {}) =>
 	({ key, repeat: false, defaultPrevented: false, ctrlKey: false, metaKey: false, altKey: false, target: null, preventDefault() {}, ...extra }) as unknown as KeyboardEvent;
@@ -44,5 +44,16 @@ describe("useDuelKeys", () => {
 		duelKeyDown(press("K"), handlers);
 		expect(handlers.onShortcut).not.toHaveBeenCalled();
 		expect(handlers.onCursor).not.toHaveBeenCalled();
+	});
+
+	it("disabled while a decision dialog is open", () => {
+		const idle = { ready: true, gone: false, confirmOpen: false, logMode: false, decisionOpen: false };
+		expect(duelKeysEnabled(idle)).toBe(true);
+		// The dialog owns arrows and Enter; Esc must not reach the table either.
+		expect(duelKeysEnabled({ ...idle, decisionOpen: true })).toBe(false);
+		expect(duelKeysEnabled({ ...idle, confirmOpen: true })).toBe(false);
+		expect(duelKeysEnabled({ ...idle, logMode: true })).toBe(false);
+		expect(duelKeysEnabled({ ...idle, ready: false })).toBe(false);
+		expect(duelKeysEnabled({ ...idle, gone: true })).toBe(false);
 	});
 });

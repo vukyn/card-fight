@@ -47,8 +47,10 @@ export function replayReducer(state: ReplayState, action: ReplayAction): ReplayS
 		case "step": {
 			const { agentSeat } = action;
 			const step: Step = { ...action.step, before: state.queue.at(-1)?.view ?? state.shown.view };
-			// The server sends `legal` only for the human seat: my turn, stop replaying.
-			if (step.legal.length > 0) {
+			// The server sends `legal` only for the human seat: my turn, stop replaying. A legal of
+			// only `choose` actions is my decision on an effect Claude's move triggered: it waits in the
+			// queue, so the replay shows that move before the dialog opens.
+			if (step.legal.some((entry) => entry.type !== "choose")) {
 				return flush(state, [...state.queue, step], agentSeat);
 			}
 			const byAgent = step.entries.some((entry) => entry.player === agentSeat);

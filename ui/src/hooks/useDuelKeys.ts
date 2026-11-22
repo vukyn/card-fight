@@ -71,6 +71,11 @@ export function duelKeyDown(e: KeyboardEvent, handlers: DuelKeyHandlers): void {
 	if (e.key.length === 1 && LETTERS.has(letter) && !e.repeat) handlers.onShortcut(letter);
 }
 
+/** Whether the duel keys listen: a duel is on screen and no dialog or the log owns the keyboard. */
+export function duelKeysEnabled(state: { ready: boolean; gone: boolean; confirmOpen: boolean; logMode: boolean; decisionOpen: boolean }): boolean {
+	return state.ready && !state.gone && !state.confirmOpen && !state.logMode && !state.decisionOpen;
+}
+
 /**
  * Duel-table keyboard: arrows/Enter/Esc/V drive the cursor, letters and Space fire shortcuts.
  * Listens on `window` only while `enabled` (the duel screen), so other screens keep their keys.

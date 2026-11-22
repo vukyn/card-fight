@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
-import { CATALOG, card, legalFor, SCENARIOS, withSlot } from "@/fixtures";
+import { CATALOG, card, legalFor, SCENARIOS, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
 import { DuelPage } from "@/pages";
 
@@ -63,7 +63,7 @@ const afterAttack: PlayerView = {
 	phase: "battle",
 	me: { ...afterSummon.me, hp: 27, field: afterSummon.me.field.map((entry, index) => (index === 0 && entry ? { ...entry, attacked: true } : entry)) },
 };
-const claudeTurn: PlayerView = { ...afterSummon, turn: 4, current: 1 };
+const claudeTurn: PlayerView = { ...afterSummon, turn: 4, current: 1, actor: 1 };
 const claudeSummoned: PlayerView = {
 	...claudeTurn,
 	opponent: { ...claudeTurn.opponent, field: withSlot(claudeTurn.opponent.field, 1, unit("archer", 2)) },
@@ -624,5 +624,171 @@ export const OnlyLastAppliedStepAnimates: Story = {
 		} finally {
 			observer.disconnect();
 		}
+	},
+};
+
+// Slime decisions (EFX-002). Your Slime alone on your field, Claude to move.
+const slimeHome: PlayerView = { ...claudeTurn, me: { ...claudeTurn.me, field: slots(unit("slime", 1)), discard: [] } };
+const slimeFoeSummoned: PlayerView = { ...slimeHome, opponent: { ...slimeHome.opponent, field: withSlot(slimeHome.opponent.field, 1, unit("archer", 2)) } };
+// Claude's Archer destroyed your Slime: its decision is yours, during Claude's turn.
+const slimeDeciding: PlayerView = {
+	...slimeFoeSummoned,
+	phase: "battle",
+	actor: 0,
+	decision: slimeDecision(0, [0, 1, 2]),
+	me: { ...slimeFoeSummoned.me, field: slots(), discard: [card("slime")] },
+};
+const slimeAnswered: PlayerView = {
+	...slimeDeciding,
+	actor: 1,
+	decision: undefined,
+	me: { ...slimeDeciding.me, field: slots({ card: SLIME_TOKEN, stance: "defense", summoned_turn: 4, attacked: true, stance_changed: true }) },
+};
+
+const dialog = () => within(document.body).queryByRole("dialog", { name: "Hiệu ứng Slime" });
+const hint = (canvasElement: HTMLElement) => canvasElement.querySelector('[role="status"][data-hint]');
+
+/**
+ * Claude's attack destroys your Slime. The dialog waits until the replay has shown the attack and
+ * the destroy, then arrows + Enter answer it; the log names the label you picked.
+ */
+export const DecisionWaitsForReplay: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(slimeHome, []));
+		step([ev(30, { turn: 4, player: 1, type: "summon", card: card("archer"), slot: 1, reason: "Cung thủ vào sân." })], slimeFoeSummoned, []);
+		step(
+			[
+				ev(31, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("slime"), reason: "Diệt Slime." }),
+				ev(32, { turn: 4, player: 0, type: "destroy", card: card("slime") }),
+				ev(33, { turn: 4, player: 0, type: "decision", card: card("slime"), detail: "open" }),
+			],
+			slimeDeciding,
+		);
+		// The steps are queued: the dialog stays shut while the replay runs.
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Đang phát lại nước của Claude"));
+		await expect(dialog()).toBeNull();
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Cung thủ vào sân."), { timeout: 4000 });
+		await expect(dialog()).toBeNull();
+
+		const open = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" }, { timeout: 4000 });
+		// The modal hides the table from the accessibility tree, so the log is found by its role attribute.
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await expect(log).toHaveTextContent("Slime bị tiêu diệt");
+		await expect(log).toHaveTextContent("Hiệu ứng Slime: chờ Bạn quyết định");
+		await expect(within(open).getAllByRole("button")).toHaveLength(7);
+
+		// The table keys are off: T plays nothing; arrows and Enter belong to the dialog.
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Tấn công, ô 1" })).toHaveFocus());
+		await userEvent.keyboard("t{ArrowDown}{Enter}");
+		await expect(plays()).toEqual(["choose:defense:0"]);
+
+		step(
+			[
+				ev(34, { turn: 4, player: 0, type: "decision", card: card("slime"), detail: "defense:0" }),
+				ev(35, { turn: 4, player: 0, type: "summon", card: SLIME_TOKEN, slot: 0, detail: "defense" }),
+			],
+			slimeAnswered,
+			[],
+		);
+		await waitFor(() => expect(dialog()).toBeNull());
+		await waitFor(() => expect(log).toHaveTextContent("Bạn chọn: Phòng thủ, ô 1"));
+		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="0"] [data-card]')).toHaveAttribute("data-card", "slime_token");
+	},
+};
+
+// Your Wolf Pup destroyed Claude's Slime on your turn: Claude decides, you wait.
+const foeSlime: PlayerView = {
+	...main1.view,
+	phase: "battle",
+	me: { ...main1.view.me, field: slots(unit("wolf_pup", 1)) },
+	opponent: { ...main1.view.opponent, field: slots(unit("slime", 2)) },
+};
+const foeDeciding: PlayerView = {
+	...foeSlime,
+	actor: 1,
+	decision: slimeDecision(1, [0, 1, 2]),
+	me: { ...foeSlime.me, field: slots({ ...unit("wolf_pup", 1), attacked: true }) },
+	opponent: { ...foeSlime.opponent, field: slots(), discard: [card("slime")] },
+};
+const foeAnswered: PlayerView = {
+	...foeDeciding,
+	actor: 0,
+	decision: undefined,
+	opponent: { ...foeDeciding.opponent, field: slots({ card: SLIME_TOKEN, stance: "attack", summoned_turn: 3, attacked: true, stance_changed: true }) },
+};
+
+/** Claude decides on its Slime during your turn: a status line, no dialog, no table actions. */
+export const OpponentDeciding: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(foeSlime));
+		step(
+			[
+				ev(30, { type: "attack", card: card("wolf_pup"), target: card("slime") }),
+				ev(31, { player: 1, type: "destroy", card: card("slime") }),
+				ev(32, { player: 1, type: "decision", card: card("slime"), detail: "open" }),
+			],
+			foeDeciding,
+			[],
+		);
+		await waitFor(() => expect(hint(canvasElement)).toHaveTextContent("Claude đang quyết định hiệu ứng Slime…"));
+		await expect(hint(canvasElement)).toHaveAttribute("data-hint", "deciding");
+		await expect(dialog()).toBeNull();
+		await expect(within(canvasElement).getByRole("log", { name: "Log ván" })).toHaveTextContent("Hiệu ứng Slime: chờ Claude quyết định");
+		// Still your turn, but nothing is yours to do: T and E send nothing.
+		const count = transport.sent.length;
+		await userEvent.keyboard("te");
+		await expect(transport.sent).toHaveLength(count);
+
+		// Claude answers; its step replays, then the log names its label.
+		step(
+			[
+				ev(33, { player: 1, type: "decision", card: card("slime"), detail: "attack:0", reason: "Giữ sân." }),
+				ev(34, { player: 1, type: "summon", card: SLIME_TOKEN, slot: 0, detail: "attack" }),
+			],
+			foeAnswered,
+			legalFor(foeAnswered),
+		);
+		await waitFor(() => expect(within(canvasElement).getByRole("log", { name: "Log ván" })).toHaveTextContent("Claude chọn: Tấn công, ô 1"));
+		await expect(dialog()).toBeNull();
+		await expect(canvasElement.querySelector('[data-hint="deciding"]')).toBeNull();
+	},
+};
+
+/** The log is open when your decision arrives: the dialog takes the keyboard and, once answered, the duel keys work again. */
+export const DecisionClosesLog: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(slimeHome, []));
+		await userEvent.keyboard("l");
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveFocus());
+		step(
+			[
+				ev(31, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("slime") }),
+				ev(32, { turn: 4, player: 0, type: "destroy", card: card("slime") }),
+				ev(33, { turn: 4, player: 0, type: "decision", card: card("slime"), detail: "open" }),
+			],
+			slimeDeciding,
+		);
+		const open = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" }, { timeout: 4000 });
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Tấn công, ô 1" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["choose:attack:0"]);
+		step([ev(34, { turn: 4, player: 0, type: "decision", card: card("slime"), detail: "attack:0" })], main1.view);
+		await waitFor(() => expect(dialog()).toBeNull());
+		// Not stuck in log mode: the table's own key (T) plays.
+		await waitFor(() => expect(table()).not.toBeNull());
+		await userEvent.keyboard("t");
+		await waitFor(() => expect(plays()).toEqual(["choose:attack:0", "end_turn"]));
+	},
+};
+
+/** A reload while your decision is open: the snapshot's view alone reopens the dialog (no log needed). */
+export const DecisionRestoredFromView: Story = {
+	play: async () => {
+		await connect(snapshot(slimeDeciding));
+		const open = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" });
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Tấn công, ô 1" })).toHaveFocus());
+		await userEvent.keyboard("{ArrowUp}{Enter}");
+		await expect(plays()).toEqual(["choose:skip"]);
 	},
 };

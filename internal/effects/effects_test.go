@@ -16,13 +16,24 @@ import (
 
 const goblinText = "Khi bị phá: rút 1 lá."
 
-// recAPI records every Draw call and draws nothing.
-type recAPI struct{ calls [][2]int }
+// recAPI records every Draw call and draws nothing, counts offers and reports free as
+// every player's empty slots.
+type recAPI struct {
+	calls  [][2]int
+	offers int
+	free   []int
+}
 
 func (a *recAPI) Draw(p engine.PlayerID, n int) int {
 	a.calls = append(a.calls, [2]int{int(p), n})
 	return n
 }
+
+func (a *recAPI) Offer() { a.offers++ }
+
+func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
+
+func (a *recAPI) SummonToken(engine.PlayerID, int, engine.Stance, engine.Card) error { return nil }
 
 // logs collects the runner's log lines.
 type logs struct {
@@ -481,17 +492,17 @@ func TestRunnerHandles(t *testing.T) {
 	}
 }
 
-// TestCardWithoutEffectEmitsNothing: with the real runner, a destroyed Slime (no effect)
+// TestCardWithoutEffectEmitsNothing: with the real runner, a destroyed Wolf Pup (no effect)
 // leaves the same log as a game without a runner; a destroyed Goblin Scout still fires.
 func TestCardWithoutEffectEmitsNothing(t *testing.T) {
 	pool, r := loadReal(t)
-	slime, killer := pool["slime"], engine.Card{ID: "ogre", Name: "Ogre", ATK: 9, DEF: 9}
-	if slime.ID == "" || slime.Text != "" {
-		t.Fatalf("slime = %+v, want a card without an effect", slime)
+	plainCard, killer := pool["wolf_pup"], engine.Card{ID: "ogre", Name: "Ogre", ATK: 9, DEF: 9}
+	if plainCard.ID == "" || plainCard.Text != "" || r.Handles(plainCard.ID) {
+		t.Fatalf("wolf_pup = %+v, want a card without an effect", plainCard)
 	}
-	withRunner := newGame(t, r, deckOf(slime), deckOf(killer))
+	withRunner := newGame(t, r, deckOf(plainCard), deckOf(killer))
 	duel(t, withRunner)
-	plain := newGame(t, nil, deckOf(slime), deckOf(killer))
+	plain := newGame(t, nil, deckOf(plainCard), deckOf(killer))
 	duel(t, plain)
 	if !reflect.DeepEqual(withRunner.Log(), plain.Log()) {
 		t.Fatalf("a card without an effect changed the log:\n%+v\n%+v", withRunner.Log(), plain.Log())

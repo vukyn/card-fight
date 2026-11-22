@@ -1,4 +1,4 @@
-import type { Card, CardInfo, PlayerView, PrintingStyle, Rarity, SideView } from "@/types";
+import type { Card, CardInfo, Decision, PlayerId, PlayerView, PrintingStyle, Rarity, SideView } from "@/types";
 
 /*
  * Printings carry a ready-to-use image URL, as GET /api/cards sends it (`/cards/img/<file>`).
@@ -27,7 +27,10 @@ const rows: Row[] = [
 ];
 
 /** Effect text per fixture card, as the server sends it on a card with an effect. */
-const TEXTS: Record<string, string> = { goblin_scout: "Khi bị phá: rút 1 lá." };
+const TEXTS: Record<string, string> = {
+  goblin_scout: "Khi bị phá: rút 1 lá.",
+  slime: "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.",
+};
 
 const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) => ({
   id,
@@ -52,6 +55,27 @@ export function card(id: string, printing?: PrintingStyle): Card {
   if (!c) throw new Error(`unknown fixture card ${id}`);
   const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text }) };
   return printing ? { ...base, printing } : base;
+}
+
+/** Slime's token as `slime.lua` summons it: not in the catalogue, so it has no art. */
+export const SLIME_TOKEN: Card = { id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true };
+
+/**
+ * Slime's open decision as the engine builds it from `slime.lua`: per free slot an attack and a
+ * defense option, then skip.
+ */
+export function slimeDecision(decider: PlayerId, freeSlots: number[]): Decision {
+  return {
+    decider,
+    card: card("slime"),
+    options: [
+      ...freeSlots.flatMap((slot) => [
+        { id: `attack:${slot}`, label: `Tấn công, ô ${slot + 1}` },
+        { id: `defense:${slot}`, label: `Phòng thủ, ô ${slot + 1}` },
+      ]),
+      { id: "skip", label: "Bỏ qua" },
+    ],
+  };
 }
 
 function restyleSide(side: SideView, printing: PrintingStyle): SideView {

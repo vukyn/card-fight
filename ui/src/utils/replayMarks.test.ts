@@ -10,6 +10,7 @@ const view = (mine: string[], theirs: string[]): PlayerView => ({
 	you: 0,
 	turn: 4,
 	current: 1,
+	actor: 1,
 	phase: "battle",
 	over: false,
 	me: side(mine.map(unit)),

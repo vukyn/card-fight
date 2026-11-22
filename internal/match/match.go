@@ -42,6 +42,9 @@ type TurnInfo struct {
 	Legal     []engine.Action
 	NewEvents []Entry // filtered for the seat, since that seat's previous WaitForTurn
 	Status    string  // "your_turn" | "still_waiting" | "game_over"
+	// Decision is the open decision when this seat is its decider, else nil. The view
+	// carries every open decision, since decisions are public.
+	Decision *engine.Decision
 }
 
 // ChatLine is one line of the banter chat between the human and the chat Claude.
@@ -228,11 +231,15 @@ func (m *Match) infoLocked(p engine.PlayerID, status string) TurnInfo {
 		NewEvents: m.filterLocked(m.entries[m.cursor[p]:], p),
 		Status:    status,
 	}
+	if d := ti.View.Decision; d != nil && d.Decider == p {
+		ti.Decision = d
+	}
 	m.cursor[p] = len(m.entries)
 	return ti
 }
 
-// WaitForTurn blocks until it is p's turn, the game ends, maxWait elapses or ctx is done.
+// WaitForTurn blocks until p must act (its turn, or a decision it must answer), the game
+// ends, maxWait elapses or ctx is done.
 func (m *Match) WaitForTurn(ctx context.Context, p engine.PlayerID, maxWait time.Duration) (TurnInfo, error) {
 	timer := time.NewTimer(maxWait)
 	defer timer.Stop()
@@ -243,7 +250,9 @@ func (m *Match) WaitForTurn(ctx context.Context, p engine.PlayerID, maxWait time
 			m.mu.Unlock()
 			return ti, nil
 		}
-		if m.g.Current() == p {
+		// Actor, not Current: a seat that must answer a decision acts during the
+		// opponent's turn, and the turn player waits until it does.
+		if m.g.Actor() == p {
 			ti := m.infoLocked(p, "your_turn")
 			m.mu.Unlock()
 			return ti, nil

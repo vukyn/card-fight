@@ -193,3 +193,37 @@ func TestPromptExplainsCardText(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptExplainsDecisions: the agent learns that an effect can ask it to decide, even
+// on the opponent's turn, how to answer, to wait while the opponent decides, and that
+// the Slime token cannot attack in the turn it appears.
+func TestPromptExplainsDecisions(t *testing.T) {
+	m := newTestMatch(t, "m-decision")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompt := string(md)
+	for _, s := range []string{
+		"`choose:<id>`",
+		"`your_turn`",
+		"lượt của đối thủ",
+		"`play(action_id=\"choose:",
+		"`view.decision`",
+		"`decision`",
+		"không phải người quyết định",
+		"`legal` rỗng mà ván chưa kết thúc",
+		"gọi `wait_for_my_turn`",
+		"**không** `end_turn`",
+		"Slime con",
+		"không tấn công được trong lượt nó xuất hiện",
+	} {
+		if !strings.Contains(prompt, s) {
+			t.Errorf("prompt missing %q", s)
+		}
+	}
+}

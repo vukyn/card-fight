@@ -12,6 +12,7 @@ const (
 	ActEndBattle    ActionType = "end_battle"
 	ActEndTurn      ActionType = "end_turn"
 	ActDiscard      ActionType = "discard"
+	ActChoose       ActionType = "choose" // answers the open decision; id "choose:<option id>"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -32,10 +33,14 @@ func newAction(id string, t ActionType) Action {
 
 func other(p PlayerID) PlayerID { return 1 - p }
 
-// LegalActions lists every legal action for p in stable order; nil if not p's turn or game over.
+// LegalActions lists every legal action for p in stable order; nil if p is not the actor or
+// the game is over. While a decision is open only its decider acts, and only to answer it.
 func (g *Game) LegalActions(p PlayerID) []Action {
-	if g.over || p != g.current {
+	if g.over || p != g.Actor() {
 		return nil
+	}
+	if g.decision != nil {
+		return g.choiceActions()
 	}
 	var acts []Action
 	switch g.phase {
@@ -123,13 +128,14 @@ func (g *Game) attackActions(p PlayerID) []Action {
 	return acts
 }
 
-// Apply executes the action with the given ID if currently legal and returns deep copies of the
+// Apply executes the action with the given ID if currently legal for p (the actor), opens the
+// next queued decision once it has resolved, and returns deep copies of the
 // events it caused. State and log are untouched on error.
 func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	if g.over {
 		return nil, ErrGameOver
 	}
-	if p != g.current {
+	if p != g.Actor() {
 		return nil, ErrNotYourTurn
 	}
 	var act *Action
@@ -179,7 +185,11 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.discard[p] = append(g.discard[p], c)
 		g.emit(Event{Player: p, Type: EvDiscard, Card: &c})
 		g.endPhase()
+	case ActChoose:
+		g.answer(act.ID)
 	}
+	// The action has fully resolved (damage and game over included): open what effects offered.
+	g.openNextDecision()
 	out := make([]Event, 0, len(g.log)-start)
 	for _, e := range g.log[start:] {
 		out = append(out, cloneEvent(e))
@@ -190,5 +200,7 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.over = true
 	g.winner = winner
+	g.offers = nil
+	g.decision = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

@@ -1,5 +1,7 @@
 package engine
 
+import "slices"
+
 // SideView is one player's side of the table as seen by a viewer.
 // Hand is only populated for the viewer's own side.
 type SideView struct {
@@ -16,11 +18,14 @@ type PlayerView struct {
 	You      PlayerID  `json:"you"`
 	Turn     int       `json:"turn"`
 	Current  PlayerID  `json:"current"`
+	Actor    PlayerID  `json:"actor"` // who must act now: the decider while a decision is open
 	Phase    Phase     `json:"phase"`
 	Me       SideView  `json:"me"`
 	Opponent SideView  `json:"opponent"`
 	Over     bool      `json:"over"`
 	Winner   *PlayerID `json:"winner,omitempty"`
+	// Decision is the open decision, if any. It is public, so both seats see the same one.
+	Decision *Decision `json:"decision,omitempty"`
 }
 
 func (g *Game) side(p PlayerID, withHand bool) SideView {
@@ -49,10 +54,12 @@ func (g *Game) View(p PlayerID) PlayerView {
 		You:      p,
 		Turn:     g.turn,
 		Current:  g.current,
+		Actor:    g.Actor(),
 		Phase:    g.phase,
 		Me:       g.side(p, true),
 		Opponent: g.side(other(p), false),
 		Over:     g.over,
+		Decision: g.viewDecision(),
 	}
 	if g.over {
 		w := g.winner
@@ -90,7 +97,7 @@ func ViewEvents(evts []Event, viewer PlayerID) []Event {
 	return out
 }
 
-// StripPrinting returns a deep copy of v with every card's Printing cleared. The
+// StripPrinting returns a deep copy of v with every card's Printing cleared (the decision's card too). The
 // agent must not learn how a card looks, so every view it receives goes through it.
 func StripPrinting(v PlayerView) PlayerView {
 	v.Me = stripSide(v.Me)
@@ -98,6 +105,12 @@ func StripPrinting(v PlayerView) PlayerView {
 	if v.Winner != nil {
 		w := *v.Winner
 		v.Winner = &w
+	}
+	if v.Decision != nil {
+		d := *v.Decision
+		d.Card.Printing = ""
+		d.Options = slices.Clone(d.Options)
+		v.Decision = &d
 	}
 	return v
 }

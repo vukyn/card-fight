@@ -16,6 +16,8 @@ export interface Card {
   text?: string;
   /** Which printing this copy is; absent on old data, which reads as `normal`. */
   printing?: PrintingStyle;
+  /** A token an effect created (e.g. `Slime con`): not in the catalogue, vanishes when destroyed. */
+  token?: boolean;
 }
 
 /** Catalog entry from GET /api/cards. */
@@ -47,10 +49,29 @@ export interface SideView {
   hand?: Card[];
 }
 
+/** One answer to an open decision; `choose:<id>` is its legal action. */
+export interface ChoiceOption {
+  id: string;
+  label: string;
+}
+
+/** A choice a card effect asked a player to make. Public: both seats see the same one. */
+export interface Decision {
+  decider: PlayerId;
+  /** The card whose effect asks. */
+  card: Card;
+  options: ChoiceOption[];
+}
+
 export interface PlayerView {
   you: PlayerId;
   turn: number;
+  /** Whose turn it is (turn labels only). */
   current: PlayerId;
+  /** Who must act now: the decider while a decision is open, else `current`. */
+  actor: PlayerId;
+  /** The open decision, if any. */
+  decision?: Decision;
   phase: Phase;
   me: SideView;
   opponent: SideView;
@@ -65,7 +86,8 @@ export type ActionType =
   | "attack"
   | "end_battle"
   | "end_turn"
-  | "discard";
+  | "discard"
+  | "choose";
 
 /** One legal move; unused index fields are -1 (never omitted). */
 export interface Action {

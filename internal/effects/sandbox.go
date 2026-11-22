@@ -37,6 +37,12 @@ var removedMath = []string{"random", "randomseed"}
 // maxDraw caps ctx.draw's n; the engine caps it too.
 const maxDraw = 5
 
+// maxTokenStat caps a token's atk and def; the engine checks it too.
+const maxTokenStat = 99
+
+// maxSlot bounds the slot an integer check accepts; the engine checks the real range.
+const maxSlot = 99
+
 // newState returns a fresh state with only the sandbox libraries.
 func newState() *lua.LState {
 	L := lua.NewState(lua.Options{SkipOpenLibs: true})
@@ -55,9 +61,10 @@ func newState() *lua.LState {
 	return L
 }
 
-// newCtx builds the hook's ctx: the owner seat, a fresh copy of the card (writing to it
-// changes nothing, since nothing reads it back) and draw, the only action.
-func newCtx(L *lua.LState, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
+// newCtx builds the ctx handed to hook: the owner seat, a fresh copy of the card (writing
+// to it changes nothing, since nothing reads it back) and the actions. Every action goes
+// through api; the ones a hook may not use raise a script error.
+func newCtx(L *lua.LState, hook string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
 	c := L.NewTable()
 	c.RawSetString("id", lua.LString(card.ID))
 	c.RawSetString("name", lua.LString(card.Name))
@@ -68,24 +75,87 @@ func newCtx(L *lua.LState, api engine.EffectAPI, owner engine.PlayerID, card eng
 	ctx.RawSetString("owner", lua.LNumber(owner))
 	ctx.RawSetString("card", c)
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
-		if L.GetTop() != 2 {
-			L.RaiseError("draw(player, n) takes exactly 2 arguments, got %d", L.GetTop())
+		argCount(L, "draw(player, n)", 2)
+		if hook == hookOptions {
+			L.RaiseError("draw is not allowed in %s", hookOptions)
 		}
-		p := intArg(L, 1, "player", 0, 1)
-		n := intArg(L, 2, "n", 1, maxDraw)
+		p := intArg(L, "draw", 1, "player", 0, 1)
+		n := intArg(L, "draw", 2, "n", 1, maxDraw)
 		L.Push(lua.LNumber(api.Draw(engine.PlayerID(p), n)))
 		return 1
+	}))
+	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "offer()", 0)
+		if hook != hookDestroyed {
+			L.RaiseError("offer is only allowed in %s, not in %s", hookDestroyed, hook)
+		}
+		api.Offer()
+		return 0
+	}))
+	ctx.RawSetString("free_slots", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "free_slots(player)", 1)
+		p := intArg(L, "free_slots", 1, "player", 0, 1)
+		slots := L.NewTable()
+		for _, s := range api.FreeSlots(engine.PlayerID(p)) {
+			slots.Append(lua.LNumber(s))
+		}
+		L.Push(slots)
+		return 1
+	}))
+	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "summon_token(player, slot, stance, card)", 4)
+		p := intArg(L, "summon_token", 1, "player", 0, 1)
+		slot := intArg(L, "summon_token", 2, "slot", 0, maxSlot)
+		stance, ok := L.Get(3).(lua.LString)
+		if !ok {
+			L.RaiseError("summon_token: stance must be \"attack\" or \"defense\", got %s", L.Get(3).String())
+		}
+		t, ok := L.Get(4).(*lua.LTable)
+		if !ok {
+			L.RaiseError("summon_token: card must be a table {id, name, atk, def}, got %s", L.Get(4).Type().String())
+		}
+		tok := engine.Card{
+			ID:   stringField(L, "summon_token", t, "id"),
+			Name: stringField(L, "summon_token", t, "name"),
+			ATK:  intValue(L, "summon_token", t.RawGetString("atk"), "card.atk", 0, maxTokenStat),
+			DEF:  intValue(L, "summon_token", t.RawGetString("def"), "card.def", 0, maxTokenStat),
+		}
+		if err := api.SummonToken(engine.PlayerID(p), slot, engine.Stance(stance), tok); err != nil {
+			L.RaiseError("summon_token: %v", err)
+		}
+		return 0
 	}))
 	return ctx
 }
 
-// intArg returns argument i as an integer in [lo, hi], or raises a script error.
-func intArg(L *lua.LState, i int, name string, lo, hi int) int {
-	v, ok := L.Get(i).(lua.LNumber)
-	f := float64(v)
+// argCount raises a script error unless the call got exactly n arguments.
+func argCount(L *lua.LState, sig string, n int) {
+	if L.GetTop() != n {
+		L.RaiseError("%s takes exactly %d arguments, got %d", sig, n, L.GetTop())
+	}
+}
+
+// intArg returns argument i of fn as an integer in [lo, hi], or raises a script error.
+func intArg(L *lua.LState, fn string, i int, name string, lo, hi int) int {
+	return intValue(L, fn, L.Get(i), name, lo, hi)
+}
+
+// intValue returns v as an integer in [lo, hi], or raises a script error.
+func intValue(L *lua.LState, fn string, v lua.LValue, name string, lo, hi int) int {
+	n, ok := v.(lua.LNumber)
+	f := float64(n)
 	// Compare as floats: converting a huge or NaN float to int is not defined.
 	if !ok || f != math.Trunc(f) || f < float64(lo) || f > float64(hi) {
-		L.RaiseError("draw: %s must be an integer from %d to %d, got %s", name, lo, hi, L.Get(i).String())
+		L.RaiseError("%s: %s must be an integer from %d to %d, got %s", fn, name, lo, hi, v.String())
 	}
 	return int(f)
+}
+
+// stringField returns t[key] as a string, or raises a script error.
+func stringField(L *lua.LState, fn string, t *lua.LTable, key string) string {
+	v, ok := t.RawGetString(key).(lua.LString)
+	if !ok {
+		L.RaiseError("%s: card.%s must be a string, got %s", fn, key, t.RawGetString(key).String())
+	}
+	return string(v)
 }

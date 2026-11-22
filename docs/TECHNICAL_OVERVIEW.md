@@ -9,7 +9,7 @@ Browser card game: a human plays a Claude CLI agent. The agent is a `claude -p` 
 | `cmd/arena` | wires everything, flags, HTTP server, graceful shutdown |
 | `internal/engine` | pure rules: `New`, `LegalActions`, `Apply`, `View(player)`, `Log`; no I/O; all constants in `Ruleset` |
 | `internal/cards` | loads and validates YAML cards (series, rarity, printings) and decks |
-| `internal/effects` | card effects (`EFX-001`): Lua scripts (gopher-lua) from `data/cards/effects/`, compiled once at load and run in a fresh sandboxed state per hook call (50 ms deadline, no `os`/`io`/loaders/randomness, narrow `ctx` API: `owner`, `card`, `draw`); implements `engine.Effects`, so the engine stays pure. The sandbox guards against accidents, not a malicious script author; see `CLAUDE.md` "Card effects run in a Lua sandbox" |
+| `internal/effects` | card effects (`EFX-001`): Lua scripts (gopher-lua) from `data/cards/effects/`, compiled once at load and run in a fresh sandboxed state per hook call (50 ms deadline, no `os`/`io`/loaders/randomness, narrow v2 `ctx` API: hooks `on_destroyed`, `choice_options`, `on_choice`; `owner`, `card`, `draw`, `offer`, `free_slots`, `summon_token`); implements `engine.Effects`, so the engine stays pure. The sandbox guards against accidents, not a malicious script author; see `CLAUDE.md` "Card effects run in a Lua sandbox" |
 | `internal/shop` | loads and validates `data/packs/*.yaml` and rolls a pack (slot tables, printing roll); pure, the random source is injected |
 | `internal/match` | one live match: engine + two seats (human 0, agent 1), event/reason log (`log.jsonl`), update fan-out, wake-ups for the waiting agent |
 | `internal/server` | HTTP + WebSocket for the UI, card list + images, SPA fallback, loopback Host/Origin checks |
@@ -42,7 +42,14 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 ### MCP tools (server `cardfight`)
 
-`wait_for_my_turn` (blocks up to ~45 s; returns status, view, legal, new events), `get_state`, `legal_actions`, `play(action_id, reason)`, `get_history(since_turn?)` (filtered to the agent's view), `submit_lessons(text)` (review step only).
+`wait_for_my_turn` (blocks up to ~45 s; returns `{status, view, legal, decision?, new_events}`), `get_state` (`{view, legal, decision?}`), `legal_actions` (`{legal, decision?}`, an object, no longer a bare array), `play(action_id, reason)`, `get_history(since_turn?)` (filtered to the agent's view), `submit_lessons(text)` (review step only). `decision` is present only when the agent must answer it; `view.decision` shows any open decision, since decisions are public.
+
+### Pending decisions (`EFX-002`)
+
+- An effect may ask its owner to choose (Slime: summon a `Slime con` token into a free slot, in a stance, or skip). A hook queues the offer with `ctx.offer()`; after the action that triggered it has fully resolved, the engine pops it, asks the script's `choice_options`, and opens the decision (event `decision`, `detail` = `open`). An offer with no options, or one queued when the game ends, is dropped.
+- While a decision is open only its decider has legal actions, `choose:<option id>`; everyone else, the turn player included, has none, and phases do not advance. `engine.Game.Actor()` is the player who must act now (the decider, else the current player); the view carries it as `actor` and the open decision as `decision`, identical for both seats. `match.WaitForTurn`, the UI and the agent's status use `actor`, not `current`, so the agent is woken for its own decision during the human's turn.
+- Answering (`Apply(decider, "choose:<id>")`) emits `decision` with the id as `detail`, runs `on_choice`, closes the decision and opens the next queued offer. A destroyed token emits `destroy` with `card.token = true` and never reaches the discard.
+- UI: the human's decision opens a dialog (`DecisionDialog`) once the replay is idle (a step whose legal is only `choose` actions is replayed, not flushed, so the move that caused it shows first); the agent's decision shows the status line `Claude đang quyết định hiệu ứng <tên lá>…`. The log keeps the option labels the views showed, so an answer reads `<tên> chọn: <label>` (the raw id after a reload).
 
 ### CLI invocation (see `docs/notes/claude-cli-spike.md`)
 

@@ -1,4 +1,4 @@
-import type { GameEvent, PlayerId } from "@/types";
+import type { Decision, GameEvent, PlayerId } from "@/types";
 import { PHASE_LABEL } from "@/consts";
 
 export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage";
@@ -17,12 +17,31 @@ export interface EventLine {
 	kind: "line" | "phase" | "hidden";
 }
 
+/**
+ * Labels of decision options seen so far, keyed by source card id and option id. A decision is
+ * closed by the time its answer is logged, so the log keeps the labels the views showed.
+ */
+export type OptionLabels = Readonly<Record<string, string>>;
+
+const labelKey = (cardId: string, optionId: string) => `${cardId}|${optionId}`;
+
+/** Adds the options of `decision` to `labels`; returns `labels` itself when nothing is new. */
+export function mergeOptionLabels(labels: OptionLabels, decision: Decision | undefined): OptionLabels {
+	if (!decision) return labels;
+	const fresh = decision.options.filter((option) => labels[labelKey(decision.card.id, option.id)] !== option.label);
+	if (fresh.length === 0) return labels;
+	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, option.id), option.label])) };
+}
+
 const plain = (text: string): Segment => ({ text, kind: "plain" });
 const card = (text: string): Segment => ({ text, kind: "card" });
 const damage = (text: string): Segment => ({ text, kind: "damage" });
 
-/** Vietnamese log text for one event, seen from seat `you`. Pure display; no rules. */
-export function describeEvent(e: GameEvent, you: PlayerId): EventLine {
+/**
+ * Vietnamese log text for one event, seen from seat `you`. Pure display; no rules. `labels` names
+ * the options of decision answers; an unknown option shows its raw id.
+ */
+export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels = {}): EventLine {
 	const mine = e.player === you;
 	const who: Segment = { text: mine ? "Bạn" : "Claude", kind: mine ? "me" : "opponent" };
 	const name = card(e.card?.name ?? "?");
@@ -52,7 +71,14 @@ export function describeEvent(e: GameEvent, you: PlayerId): EventLine {
 			// e.player is the victim.
 			return line(who, plain(" nhận "), damage(`${e.amount ?? 0} sát thương`), ...detail(" ("));
 		case "destroy":
-			return line(name, plain(" bị tiêu diệt"));
+			// A token leaves no card behind.
+			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
+		case "decision": {
+			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
+			const id = e.detail ?? "";
+			const label = (e.card && labels[labelKey(e.card.id, id)]) || id;
+			return line(who, plain(` chọn: ${label}`));
+		}
 		case "effect":
 			return line(plain("Hiệu ứng "), name, ...(e.card?.text ? [plain(`: ${e.card.text}`)] : []));
 		case "to_battle":

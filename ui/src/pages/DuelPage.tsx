@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
-import { ConfirmDialog, DuelTable } from "@/components/duel";
+import { ConfirmDialog, DecisionDialog, DuelTable } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
 import { getCards } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
-import { useDuelCursor, useDuelKeys, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
+import { duelKeysEnabled, useDuelCursor, useDuelKeys, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo } from "@/types";
 import { boardEffects, chatInputLock, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
@@ -64,6 +64,16 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// `C` focuses it; Esc there gives the keyboard back to the table.
 	const chatInputRef = useRef<HTMLInputElement>(null);
 	const arrowFresh = useFresh(replay.current, ARROW_MS);
+	// Your decision on a card effect opens only once the replay has shown the move that caused it.
+	const decision = view?.decision;
+	const myDecision = decision && !replay.replaying && !view.over && decision.decider === view.you ? decision : undefined;
+	// The dialog takes the keyboard, so an open log would leave it dead once the dialog closes.
+	const decisionOpen = myDecision !== undefined;
+	const [decisionWasOpen, setDecisionWasOpen] = useState(false);
+	if (decisionOpen !== decisionWasOpen) {
+		setDecisionWasOpen(decisionOpen);
+		if (decisionOpen) setLogMode(false);
+	}
 	// One effects array per applied step (by reference), so each step plays once. Claude's
 	// attack arrows keep their own path (`replayMarks`, with its ring); yours come from here.
 	const you = view?.you;
@@ -93,7 +103,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (action) play(action.id);
 			},
 		},
-		view !== undefined && !gone && !confirmNew && !help && !logMode,
+		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined }) && !help,
 	);
 
 	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
@@ -180,6 +190,16 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					)}
 				</Stack>
 			)}
+			<DecisionDialog
+				decision={myDecision}
+				catalog={catalog}
+				onChoose={(id) => {
+					// Only what the server offers is sent; an option without its legal action does nothing.
+					const action = legal.find((entry) => entry.id === `choose:${id}`);
+					if (action) play(action.id);
+				}}
+				finalFocusEl={() => tableRef.current}
+			/>
 			<ConfirmDialog
 				open={confirmNew}
 				title="Ván này chưa xong"

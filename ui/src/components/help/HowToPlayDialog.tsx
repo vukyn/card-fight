@@ -482,7 +482,7 @@ function BattleSection({ catalog }: CatalogProps) {
 					items={[
 						"Quái trên field, đang thế Tấn công, chưa tấn công trong lượt. Mỗi quái đánh tối đa 1 lần mỗi lượt.",
 						"Field đối phương còn quái thì phải chọn 1 quái làm mục tiêu. Field trống thì đánh thẳng vào HP.",
-						"Quái bị phá vào mộ của người sở hữu nó.",
+						"Quái bị phá vào mộ của người sở hữu nó (trừ Slime con: nó biến mất).",
 					]}
 				/>
 			</Stack>
@@ -507,6 +507,8 @@ function BattleSection({ catalog }: CatalogProps) {
 function EffectsSection({ catalog }: CatalogProps) {
 	const scout = EXAMPLE_CARDS.goblinScout;
 	const art = cardArt(catalog, scout);
+	const slime = EXAMPLE_CARDS.slimeEffect;
+	const slimeArt = cardArt(catalog, slime);
 	return (
 		<Section>
 			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start">
@@ -518,13 +520,33 @@ function EffectsSection({ catalog }: CatalogProps) {
 				<Stack gap="3">
 					<SectionTitle>Hiệu ứng "Khi bị phá"</SectionTitle>
 					<Text>
-						Một số lá có hiệu ứng. Hiện có một loại: <b>Khi bị phá</b> — quái bị phá trong battle thì hiệu ứng kích hoạt ngay sau đó. Ví dụ
-						Goblin Scout: <i>Khi bị phá: rút 1 lá.</i>
+						Một số lá có hiệu ứng <b>Khi bị phá</b> — quái bị phá trong battle thì hiệu ứng kích hoạt ngay sau đó. Có hai kiểu. Tự động:
+						Goblin Scout, <i>Khi bị phá: rút 1 lá.</i> Hỏi người sở hữu chọn: Slime, <i>Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)
+						vào ô trống, tư thế tùy chọn.</i>
 					</Text>
 					<Bullets
 						items={[
 							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
 							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
+						]}
+					/>
+				</Stack>
+			</Grid>
+			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start" data-testid="slime-effect">
+				<Figure caption="Slime: hiệu ứng hỏi người sở hữu chọn.">
+					<Box w="48">
+						<CardFace card={slime} image={slimeArt.image} style={slimeArt.style} rarity={slimeArt.info?.rarity} size="detail" effectText={slime.text} />
+					</Box>
+				</Figure>
+				<Stack gap="3">
+					<SectionTitle>Hiệu ứng cần chọn</SectionTitle>
+					<Bullets
+						items={[
+							"Lựa chọn đến sau khi đòn đánh xong. Khi Slime bị phá, người sở hữu chọn ô và tư thế cho Slime con, hoặc chọn Bỏ qua.",
+							"Trong lúc ai đó đang chọn, không ai khác làm được gì, kể cả người đang có lượt.",
+							"Lựa chọn là công khai: cả hai bên thấy ai đang chọn và đã chọn gì. Claude chọn thì bàn hiện Claude đang quyết định hiệu ứng.",
+							"Bỏ qua là từ chối, không có gì xảy ra. Không còn ô trống thì không có gì để chọn.",
+							"Slime con không có hiệu ứng, không tấn công hay đổi thế được trong lượt nó xuất hiện, và khi bị phá thì biến mất (không vào mộ).",
 						]}
 					/>
 				</Stack>
@@ -543,6 +565,7 @@ const KEY_ROWS: { keys: string[]; what: string }[] = [
 	{ keys: ["T"], what: "Kết thúc lượt" },
 	{ keys: ["L"], what: "Mở / đóng nhật ký" },
 	{ keys: ["C"], what: "Vào ô chat (Enter gửi, Esc về bàn đấu)" },
+	{ keys: ["←", "↑", "→", "↓", "Enter"], what: "Hộp thoại hiệu ứng: mũi tên đổi lựa chọn, Enter chọn. Esc không làm gì; muốn từ chối thì chọn Bỏ qua" },
 	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của đối phương" },
 	{ keys: ["H"], what: "Mở hướng dẫn này" },
 ];

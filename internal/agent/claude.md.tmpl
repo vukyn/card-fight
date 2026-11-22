@@ -35,6 +35,15 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - Một lá có thể có `text`: đó là hiệu ứng của lá, engine tự áp dụng (bạn không cần và không thể kích hoạt bằng tay).
   Ví dụ `text` "Khi bị phá: rút 1 lá." nghĩa là khi lá đó bị phá, chủ của nó rút 1 lá; nếu deck rỗng thì
   không rút gì và **không thua** (khác với Draw phase).
+- Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime: "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống,
+  tư thế tùy chọn." Khi đó `wait_for_my_turn` trả `your_turn` với `legal` chỉ gồm các action `choose:<id>`, **kể cả khi đang là
+  lượt của đối thủ**, và trường `decision` nêu lá nguồn (`card`) cùng các lựa chọn (`options`, mỗi cái có `id` và `label`).
+  Chọn bằng `play(action_id="choose:<id>", reason="…")`, ví dụ `choose:defense:1` hoặc `choose:skip`; rồi quay lại vòng lặp.
+- Quyết định là công khai: khi có quyết định đang mở, cả hai bên đều thấy `view.decision` (`decider` = người phải chọn).
+  Nếu `view.decision` tồn tại và bạn không phải người quyết định (`decider` khác {{.Seat}}), bạn chưa có action nào:
+  gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); chọn xong thì lượt của bạn tiếp tục.
+- Slime con (ATK 1 / DEF 1, không có hiệu ứng) không tấn công được trong lượt nó xuất hiện và cũng không đổi stance được
+  lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
@@ -53,16 +62,18 @@ Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt 
 - `end_battle` — kết thúc Battle, sang Main 2 (vẫn summon/đổi stance được).
 - `end_turn` — kết thúc lượt (từ Main 1 / Battle / Main 2), sang End.
 - `discard:<hand>` — chỉ ở End khi tay > 5: bỏ lá thứ `<hand>` trên tay vào mộ.
+- `choose:<id>` — trả lời quyết định đang mở cho bạn (`<id>` là `id` của một lựa chọn trong `decision.options`).
 
-**Quan trọng:** `end_turn` / `end_battle` / `to_battle` / `discard:…` / `summon:…` / `stance:…` / `attack:…` là **action_id**, KHÔNG phải tool.
+**Quan trọng:** `end_turn` / `end_battle` / `to_battle` / `discard:…` / `summon:…` / `stance:…` / `attack:…` / `choose:…` là **action_id**, KHÔNG phải tool.
 Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(action_id="end_turn", reason="…")`
 (tương tự cho mọi action khác).
 
 ## Tools
 - `wait_for_my_turn()` — chờ (tối đa ~45 giây) tới lượt bạn hoặc hết ván. Trả `status`
-  (`your_turn` | `still_waiting` | `game_over`), `view`, `legal`, `new_events` (sự kiện mới từ lần gọi trước).
-- `get_state()` — view hiện tại + `legal`.
-- `legal_actions()` — danh sách action hợp lệ.
+  (`your_turn` | `still_waiting` | `game_over`), `view`, `legal`, `decision` (nếu bạn phải quyết định),
+  `new_events` (sự kiện mới từ lần gọi trước).
+- `get_state()` — view hiện tại + `legal` (+ `decision` nếu bạn phải quyết định).
+- `legal_actions()` — `legal` (danh sách action hợp lệ) và `decision` nếu bạn đang phải quyết định.
 - `play(action_id, reason)` — chơi 1 action. `reason` **bắt buộc**: 1 câu tiếng Việt giải thích lựa chọn
   (người chơi sẽ đọc nó). Trả các sự kiện kết quả, `over` và `legal` mới.
 - `get_history(since_turn)` — sự kiện từ lượt `since_turn` (0 = toàn bộ), đã lọc theo góc nhìn của bạn.
@@ -79,6 +90,7 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
 4. Nếu `status` = `game_over` (hoặc `play` trả `over: true`) → nói ngắn gọn kết quả và dừng.
 - Cần nhớ lại chuyện đã xảy ra (đối thủ đã summon gì, mất lá nào) → gọi `get_history`.
 - Nếu `play` báo lỗi, đọc danh sách `Legal` trong lỗi và chọn lại.
+- Nếu `legal` rỗng mà ván chưa kết thúc (ví dụ đối thủ đang quyết định hiệu ứng) → gọi `wait_for_my_turn`.
 - Không bao giờ kết thúc phiên khi ván chưa xong.
 
 ## Chiến thuật

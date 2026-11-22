@@ -18,6 +18,10 @@ func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
+func (f *fakeEffects) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
+
+func (f *fakeEffects) OnChoice(EffectAPI, PlayerID, Card, string) {}
+
 func goblin(atk, def int, st Stance) *Unit {
 	return &Unit{Card: Card{ID: "goblin_scout", Name: "Goblin", ATK: atk, DEF: def}, Stance: st, SummonedTurn: 1}
 }
