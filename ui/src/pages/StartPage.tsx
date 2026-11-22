@@ -2,11 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { ConfirmDialog, StartScreen, type DeckOption, type DeckSeat, type StartFocus } from "@/components/duel";
-import { createMatch, getDecks, type CreateMatchRequest } from "@/apis";
+import { HowToPlayDialog } from "@/components/help";
+import { createMatch, getCards, getDecks, type CreateMatchRequest } from "@/apis";
+import type { CardInfo } from "@/types";
 
 export interface StartPageApi {
 	getDecks: () => Promise<DeckOption[]>;
 	createMatch: (request: CreateMatchRequest) => Promise<{ id: string } | { conflict: string }>;
+	/** Lends the rules guide's example cards their art; without it they render art-less. */
+	getCards?: () => Promise<Record<string, CardInfo>>;
 }
 
 export interface StartPageProps {
@@ -20,7 +24,7 @@ export interface StartPageProps {
 	api?: StartPageApi;
 }
 
-const REAL_API: StartPageApi = { getDecks, createMatch };
+const REAL_API: StartPageApi = { getDecks, createMatch, getCards };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -32,6 +36,8 @@ export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: 
 	const [error, setError] = useState<string>();
 	const [busy, setBusy] = useState(false);
 	const [conflict, setConflict] = useState<string>();
+	const [help, setHelp] = useState(false);
+	const [catalog, setCatalog] = useState<Record<string, CardInfo>>();
 
 	useEffect(() => {
 		let alive = true;
@@ -48,6 +54,17 @@ export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: 
 			alive = false;
 		};
 	}, [api]);
+
+	// The catalogue only lends art to the guide, so it is fetched the first time the guide opens
+	// and a failure leaves the cards art-less.
+	useEffect(() => {
+		if (!help || catalog || !api.getCards) return;
+		let alive = true;
+		api.getCards().then((cards) => alive && setCatalog(cards), () => undefined);
+		return () => {
+			alive = false;
+		};
+	}, [help, catalog, api]);
 
 	const start = async (withForce: boolean) => {
 		if (busy || !picked.human || !picked.agent) return;
@@ -77,7 +94,9 @@ export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: 
 				onFocusChange={setFocused}
 				onStart={() => void start(force)}
 				onShop={onShop}
+				onHelp={() => setHelp(true)}
 			/>
+			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} />
 			<ConfirmDialog
 				open={conflict !== undefined}
 				title="Ván trước chưa xong"

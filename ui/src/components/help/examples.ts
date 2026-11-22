@@ -1,0 +1,109 @@
+import type { Card, Stance } from "@/types";
+
+/**
+ * Example cards for the rules guide. Their numbers are fixed here (not read from the catalogue)
+ * so each worked example keeps the arithmetic it was written for; the catalogue only lends art.
+ */
+export const EXAMPLE_CARDS = {
+	knight: { id: "knight", name: "Knight", atk: 5, def: 4 },
+	archer: { id: "archer", name: "Archer", atk: 4, def: 2 },
+	goblinWarrior: { id: "goblin_warrior", name: "Goblin Warrior", atk: 3, def: 3 },
+	wolfPup: { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 },
+	shieldBearer: { id: "shield_bearer", name: "Shield Bearer", atk: 2, def: 5 },
+	slime: { id: "slime", name: "Slime", atk: 1, def: 2 },
+	goblinScout: { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, text: "Khi bị phá: rút 1 lá." },
+} satisfies Record<string, Card>;
+
+/** Who a battle example's outcome hurts. */
+export type Loser = "you" | "claude" | "none";
+
+export interface BattleExample {
+	key: string;
+	title: string;
+	attacker: Card;
+	/** Absent for a direct attack on an empty field. */
+	defender?: { card: Card; stance: Stance };
+	/** The comparison, written out: `5 − ATK 2 = 3`. */
+	math: string;
+	/** What happens, in one line. */
+	result: string;
+	/** Which cards are destroyed: drawn crossed out. */
+	destroyed: ("attacker" | "defender")[];
+	loser: Loser;
+}
+
+/**
+ * One example per row of the battle table (engine `resolveAttack`, docs/HowToPlay.md), always
+ * with your card attacking Claude's. Written out by hand: the UI never evaluates rules.
+ */
+export const BATTLE_EXAMPLES: BattleExample[] = [
+	{
+		key: "win-attack",
+		title: "Mạnh hơn lá đang Tấn công",
+		attacker: EXAMPLE_CARDS.knight,
+		defender: { card: EXAMPLE_CARDS.goblinScout, stance: "attack" },
+		math: "ATK 5 − ATK 2 = 3",
+		result: "Goblin Scout bị phá, Claude mất 3 HP.",
+		destroyed: ["defender"],
+		loser: "claude",
+	},
+	{
+		key: "win-defense",
+		title: "Mạnh hơn lá đang Phòng thủ",
+		attacker: EXAMPLE_CARDS.archer,
+		defender: { card: EXAMPLE_CARDS.slime, stance: "defense" },
+		math: "ATK 4 − DEF 2 = 2",
+		result: "Slime bị phá, Claude vẫn mất 2 HP (Phòng thủ không chặn sát thương dư).",
+		destroyed: ["defender"],
+		loser: "claude",
+	},
+	{
+		key: "lose-attack",
+		title: "Yếu hơn lá đang Tấn công",
+		attacker: EXAMPLE_CARDS.wolfPup,
+		defender: { card: EXAMPLE_CARDS.archer, stance: "attack" },
+		math: "ATK 2 − ATK 4 = −2",
+		result: "Wolf Pup của bạn bị phá, bạn mất 2 HP.",
+		destroyed: ["attacker"],
+		loser: "you",
+	},
+	{
+		key: "lose-defense",
+		title: "Yếu hơn lá đang Phòng thủ",
+		attacker: EXAMPLE_CARDS.wolfPup,
+		defender: { card: EXAMPLE_CARDS.shieldBearer, stance: "defense" },
+		math: "ATK 2 − DEF 5 = −3",
+		result: "Bạn mất 3 HP, nhưng không lá nào bị phá.",
+		destroyed: [],
+		loser: "you",
+	},
+	{
+		key: "tie-attack",
+		title: "Bằng nhau, cả hai Tấn công",
+		attacker: EXAMPLE_CARDS.goblinWarrior,
+		defender: { card: EXAMPLE_CARDS.goblinWarrior, stance: "attack" },
+		math: "ATK 3 − ATK 3 = 0",
+		result: "Cả hai lá bị phá, không ai mất HP.",
+		destroyed: ["attacker", "defender"],
+		loser: "none",
+	},
+	{
+		key: "tie-defense",
+		title: "Bằng nhau, lá kia Phòng thủ",
+		attacker: EXAMPLE_CARDS.wolfPup,
+		defender: { card: EXAMPLE_CARDS.slime, stance: "defense" },
+		math: "ATK 2 − DEF 2 = 0",
+		result: "Không có gì xảy ra.",
+		destroyed: [],
+		loser: "none",
+	},
+	{
+		key: "direct",
+		title: "Field đối thủ trống: đánh thẳng",
+		attacker: EXAMPLE_CARDS.knight,
+		math: "ATK 5",
+		result: "Claude mất 5 HP.",
+		destroyed: [],
+		loser: "claude",
+	},
+];

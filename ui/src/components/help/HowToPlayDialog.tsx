@@ -1,0 +1,581 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Badge, Box, Button, CloseButton, Dialog, Flex, Grid, HStack, Kbd, List, Portal, Stack, Table, Tabs, Text } from "@chakra-ui/react";
+import type { Card, CardInfo, Stance } from "@/types";
+import { CardFace } from "@/components/card";
+import { PhaseBar } from "@/components/board";
+import { cardArt } from "@/utils";
+import { BATTLE_EXAMPLES, EXAMPLE_CARDS, type BattleExample } from "./examples";
+
+export type HowToPlayTab = "basics" | "turn" | "summon" | "battle" | "effects" | "keys";
+
+export interface HowToPlayDialogProps {
+	open: boolean;
+	onClose(): void;
+	/** Lends the example cards their art; without it they render art-less. */
+	catalog?: Record<string, CardInfo>;
+	/** The tab shown when the dialog opens. */
+	defaultTab?: HowToPlayTab;
+	/** Where focus goes on close; defaults to the element that opened the dialog. */
+	finalFocusEl?: () => HTMLElement | null;
+}
+
+const TABS: { value: HowToPlayTab; label: string }[] = [
+	{ value: "basics", label: "Cơ bản" },
+	{ value: "turn", label: "Một lượt" },
+	{ value: "summon", label: "Summon & thế" },
+	{ value: "battle", label: "Battle" },
+	{ value: "effects", label: "Hiệu ứng" },
+	{ value: "keys", label: "Phím tắt" },
+];
+
+/**
+ * The rules guide, with the real card faces and phase bar as illustrations. It only explains:
+ * every number in it is written out by hand and nothing here decides what is legal in a match.
+ * The duel keys must be off while it is open (as with `ConfirmDialog`); Esc closes it and the
+ * arrow keys move between tabs.
+ */
+export function HowToPlayDialog({ open, onClose, catalog = {}, defaultTab = "basics", finalFocusEl }: HowToPlayDialogProps) {
+	return (
+		<Dialog.Root
+			open={open}
+			placement="center"
+			scrollBehavior="inside"
+			size="xl"
+			finalFocusEl={finalFocusEl}
+			onOpenChange={(details) => {
+				if (!details.open) onClose();
+			}}
+		>
+			<Portal>
+				<Dialog.Backdrop />
+				<Dialog.Positioner>
+					<Dialog.Content data-how-to-play maxW="4xl" bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine">
+						<Dialog.Header>
+							<Dialog.Title fontSize="xl" fontWeight="800">
+								Cách chơi
+							</Dialog.Title>
+						</Dialog.Header>
+						<Dialog.CloseTrigger asChild>
+							<CloseButton size="sm" color="panel.fg" aria-label="Đóng" />
+						</Dialog.CloseTrigger>
+						<Dialog.Body>
+							<Tabs.Root defaultValue={defaultTab} variant="enclosed" lazyMount fitted>
+								<Tabs.List bg="blackAlpha.400" flexWrap="wrap">
+									{TABS.map((tab) => (
+										<Tabs.Trigger
+											key={tab.value}
+											value={tab.value}
+											color="panel.muted"
+											fontWeight="600"
+											_selected={{ bg: "cursor.ring", color: "cursor.ink" }}
+										>
+											{tab.label}
+										</Tabs.Trigger>
+									))}
+								</Tabs.List>
+								<Tabs.Content value="basics">
+									<BasicsSection catalog={catalog} />
+								</Tabs.Content>
+								<Tabs.Content value="turn">
+									<TurnSection />
+								</Tabs.Content>
+								<Tabs.Content value="summon">
+									<SummonSection catalog={catalog} />
+								</Tabs.Content>
+								<Tabs.Content value="battle">
+									<BattleSection catalog={catalog} />
+								</Tabs.Content>
+								<Tabs.Content value="effects">
+									<EffectsSection catalog={catalog} />
+								</Tabs.Content>
+								<Tabs.Content value="keys">
+									<KeysSection />
+								</Tabs.Content>
+							</Tabs.Root>
+						</Dialog.Body>
+						<Dialog.Footer>
+							<Button bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} onClick={onClose}>
+								Đã hiểu
+							</Button>
+						</Dialog.Footer>
+					</Dialog.Content>
+				</Dialog.Positioner>
+			</Portal>
+		</Dialog.Root>
+	);
+}
+
+type CatalogProps = { catalog: Record<string, CardInfo> };
+
+/** An example card in its catalogue art (if any); a destroyed one is greyed out and marked. */
+function ExampleCard({ card, catalog, stance = "attack", size = "board", destroyed = false }: CatalogProps & { card: Card; stance?: Stance; size?: "board" | "hand"; destroyed?: boolean }) {
+	const art = cardArt(catalog, card);
+	return (
+		<Box position="relative" flexShrink={0}>
+			<CardFace card={card} image={art.image} style={art.style} rarity={art.info?.rarity} size={size} stance={stance} state={destroyed ? "used" : "idle"} />
+			{destroyed && (
+				<Text
+					data-destroyed
+					position="absolute"
+					top="50%"
+					left="50%"
+					transform="translate(-50%, -50%) rotate(-12deg)"
+					px="2"
+					py="0.5"
+					rounded="sm"
+					bg="panel.bg"
+					color="stat.atk"
+					borderWidth="2px"
+					borderColor="stat.atk"
+					fontSize="xs"
+					fontWeight="800"
+					whiteSpace="nowrap"
+				>
+					Bị phá
+				</Text>
+			)}
+		</Box>
+	);
+}
+
+function Section({ children }: { children: ReactNode }) {
+	return (
+		<Stack gap="5" pt="4" fontSize="sm" lineHeight="1.6">
+			{children}
+		</Stack>
+	);
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+	return (
+		<Text as="h3" fontSize="md" fontWeight="700" color="cursor.ring">
+			{children}
+		</Text>
+	);
+}
+
+function Bullets({ items }: { items: ReactNode[] }) {
+	return (
+		<List.Root ps="5" gap="1">
+			{items.map((item, index) => (
+				<List.Item key={index}>{item}</List.Item>
+			))}
+		</List.Root>
+	);
+}
+
+function Figure({ caption, children }: { caption: string; children: ReactNode }) {
+	return (
+		<Stack as="figure" gap="2" align="center" p="4" rounded="lg" bg="blackAlpha.400" borderWidth="1px" borderColor="table.zoneLine">
+			{children}
+			<Text as="figcaption" fontSize="xs" color="panel.muted" textAlign="center">
+				{caption}
+			</Text>
+		</Stack>
+	);
+}
+
+/** A labelled box standing for one zone of the table in the layout sketch. */
+function Zone({ label, w = "14", h = "10", highlight = false }: { label: string; w?: string; h?: string; highlight?: boolean }) {
+	return (
+		<Flex
+			align="center"
+			justify="center"
+			w={w}
+			h={h}
+			rounded="md"
+			borderWidth="1px"
+			borderStyle={highlight ? "solid" : "dashed"}
+			borderColor={highlight ? "cursor.ring" : "table.zoneLine"}
+			fontSize="2xs"
+			textAlign="center"
+			color="panel.fg"
+		>
+			{label}
+		</Flex>
+	);
+}
+
+function SideSketch({ who }: { who: "claude" | "you" }) {
+	const field = (
+		<HStack gap="2" justify="center">
+			<Zone label="Deck" />
+			<Zone label="Ô 1" h="14" highlight />
+			<Zone label="Ô 2" h="14" highlight />
+			<Zone label="Ô 3" h="14" highlight />
+			<Zone label="Mộ" />
+		</HStack>
+	);
+	const strip = (
+		<Text fontSize="xs" fontWeight="700" textAlign="center">
+			{who === "claude" ? "Claude · HP 30 · số lá trên tay" : "Bạn · HP 30 · nút Battle / Kết thúc lượt"}
+		</Text>
+	);
+	if (who === "claude") {
+		return (
+			<Stack gap="2">
+				{strip}
+				{field}
+			</Stack>
+		);
+	}
+	return (
+		<Stack gap="2">
+			{field}
+			<HStack gap="1" justify="center">
+				{[1, 2, 3, 4, 5].map((n) => (
+					<Zone key={n} label="Tay" w="9" h="12" />
+				))}
+			</HStack>
+			{strip}
+		</Stack>
+	);
+}
+
+function BasicsSection({ catalog }: CatalogProps) {
+	return (
+		<Section>
+			<Stack gap="2">
+				<SectionTitle>Mục tiêu</SectionTitle>
+				<Text>
+					Bạn đấu 1 chọi 1 với Claude. Thắng khi <b>HP của Claude về 0</b> (hoặc thấp hơn), hoặc khi Claude phải rút bài mà deck đã hết
+					(<i>deck-out</i>).
+				</Text>
+			</Stack>
+			<Stack gap="2">
+				<SectionTitle>Thiết lập</SectionTitle>
+				<Bullets
+					items={[
+						<>
+							Mỗi người bắt đầu với <b>30 HP</b> và deck <b>30 lá</b> đã xáo.
+						</>,
+						<>
+							Đầu ván mỗi người rút <b>3 lá</b>; tung đồng xu chọn người đi trước.
+						</>,
+						<>
+							Field có <b>3 ô</b> cố định; tay giữ tối đa <b>5 lá</b> lúc kết thúc lượt.
+						</>,
+					]}
+				/>
+			</Stack>
+			<Grid templateColumns={{ base: "1fr", md: "1.6fr 1fr" }} gap="4">
+				<Figure caption="Bàn đấu: Claude ở trên, bạn ở dưới, thanh phase ở giữa. Panel bên phải hiện chi tiết lá, suy nghĩ của Claude, chat và nhật ký.">
+					<Stack gap="3" w="full" p="3" rounded="md" bgImage="radial-gradient(ellipse at center, {colors.table.felt} 0%, {colors.table.feltEdge} 100%)">
+						<SideSketch who="claude" />
+						<PhaseBar phase="main1" over={false} />
+						<SideSketch who="you" />
+					</Stack>
+				</Figure>
+				<Figure caption="Mỗi lá có tên, ATK (sức tấn công, đỏ) và DEF (sức phòng thủ, xanh), từ 0 đến 99.">
+					<ExampleCard card={EXAMPLE_CARDS.knight} catalog={catalog} size="hand" />
+					<HStack gap="2" flexWrap="wrap" justify="center">
+						<Badge bg="stat.atk" color="cursor.ink">
+							ATK 5
+						</Badge>
+						<Badge bg="stat.def" color="cursor.ink">
+							DEF 4
+						</Badge>
+					</HStack>
+				</Figure>
+			</Grid>
+		</Section>
+	);
+}
+
+const PHASE_ROWS: { phase: string; what: ReactNode; you: ReactNode }[] = [
+	{
+		phase: "Draw",
+		what: (
+			<>
+				Tự rút 1 lá. Deck rỗng khi phải rút thì <b>thua ngay</b>. Người đi trước không rút ở lượt 1.
+			</>
+		),
+		you: "Không cần làm gì",
+	},
+	{
+		phase: "Main 1",
+		what: "Chuẩn bị trước khi đánh",
+		you: (
+			<>
+				Summon, đổi thế, vào Battle (<Kbd size="sm">B</Kbd>), kết thúc lượt (<Kbd size="sm">T</Kbd>). Lượt 1 của cả ván không có Battle.
+			</>
+		),
+	},
+	{
+		phase: "Battle",
+		what: "Tấn công",
+		you: (
+			<>
+				Cho lá tấn công, kết thúc Battle (<Kbd size="sm">E</Kbd>) để sang Main 2, hoặc kết thúc lượt
+			</>
+		),
+	},
+	{ phase: "Main 2", what: "Chơi bài sau khi đánh", you: "Summon, đổi thế (nếu chưa dùng ở Main 1), kết thúc lượt" },
+	{
+		phase: "End",
+		what: (
+			<>
+				Tay hơn <b>5 lá</b> thì phải bỏ bớt cho còn 5; lá bỏ vào mộ
+			</>
+		),
+		you: "Chọn lá để bỏ (chỉ khi tay quá 5). Xong thì tới lượt Claude.",
+	},
+];
+
+function TurnSection() {
+	return (
+		<Section>
+			<Figure caption="Thanh phase trên bàn đấu: phase đang chạy sáng màu vàng.">
+				<PhaseBar phase="battle" over={false} />
+			</Figure>
+			<Text>
+				Mỗi lượt đi qua 5 phase theo thứ tự rồi chuyển cho đối thủ. Bạn chỉ chơi được hành động đang hợp lệ: lá và nút chơi được sẽ
+				sáng lên.
+			</Text>
+			<Table.Root size="sm" variant="outline" bg="transparent">
+				<Table.Header>
+					<Table.Row bg="blackAlpha.400">
+						<Table.ColumnHeader color="panel.fg">Phase</Table.ColumnHeader>
+						<Table.ColumnHeader color="panel.fg">Diễn biến</Table.ColumnHeader>
+						<Table.ColumnHeader color="panel.fg">Bạn làm được</Table.ColumnHeader>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{PHASE_ROWS.map((row) => (
+						<Table.Row key={row.phase} bg="transparent">
+							<Table.Cell fontWeight="700" whiteSpace="nowrap" color="panel.fg">
+								{row.phase}
+							</Table.Cell>
+							<Table.Cell color="panel.fg">{row.what}</Table.Cell>
+							<Table.Cell color="panel.fg">{row.you}</Table.Cell>
+						</Table.Row>
+					))}
+				</Table.Body>
+			</Table.Root>
+		</Section>
+	);
+}
+
+function SummonSection({ catalog }: CatalogProps) {
+	return (
+		<Section>
+			<Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="4">
+				<Figure caption="Thế Tấn công (đứng): được tấn công, khi bị đánh thì so bằng ATK.">
+					<ExampleCard card={EXAMPLE_CARDS.archer} catalog={catalog} size="hand" />
+				</Figure>
+				<Figure caption="Thế Phòng thủ (nằm ngang): không tấn công, khi bị đánh thì so bằng DEF.">
+					<Flex h="128px" align="center">
+						<ExampleCard card={EXAMPLE_CARDS.shieldBearer} catalog={catalog} size="hand" stance="defense" />
+					</Flex>
+				</Figure>
+			</Grid>
+			<Stack gap="2">
+				<SectionTitle>Summon</SectionTitle>
+				<Bullets
+					items={[
+						<>
+							Tối đa <b>1 lần mỗi lượt</b> (tính chung Main 1 và Main 2).
+						</>,
+						"Chọn một lá trên tay, chọn thế Tấn công hoặc Phòng thủ, rồi chọn một ô trống trên field.",
+						"Field đủ 3 lá thì không summon được nữa.",
+						<>
+							Lá vừa summon ở thế Tấn công <b>đánh được ngay</b> trong lượt đó.
+						</>,
+					]}
+				/>
+			</Stack>
+			<Figure caption="Lá bị phá để lại ô trống; các lá khác giữ nguyên ô, không bị dồn.">
+				<HStack gap="3" align="center" justify="center" flexWrap="wrap">
+					<ExampleCard card={EXAMPLE_CARDS.knight} catalog={catalog} />
+					<Flex w="80px" h="112px" align="center" justify="center" rounded="md" borderWidth="2px" borderStyle="dashed" borderColor="cursor.ring" fontSize="xs" color="cursor.ring" fontWeight="700">
+						Ô trống
+					</Flex>
+					<Flex h="112px" align="center">
+						<ExampleCard card={EXAMPLE_CARDS.slime} catalog={catalog} stance="defense" />
+					</Flex>
+				</HStack>
+			</Figure>
+			<Stack gap="2">
+				<SectionTitle>Đổi thế</SectionTitle>
+				<Bullets
+					items={[
+						<>
+							Mỗi lá đổi thế <b>1 lần mỗi lượt</b>, trong Main 1 hoặc Main 2.
+						</>,
+						"Không đổi được lá vừa summon, lá đã đổi thế, hay lá đã tấn công trong lượt này.",
+						"Lá bị tấn công mà sống sót vẫn đổi thế bình thường ở lượt của chủ nó.",
+					]}
+				/>
+			</Stack>
+		</Section>
+	);
+}
+
+const LOSER_TEXT: Record<BattleExample["loser"], { text: string; color: string }> = {
+	you: { text: "Bạn mất HP", color: "stat.atk" },
+	claude: { text: "Claude mất HP", color: "cursor.ring" },
+	none: { text: "Không ai mất HP", color: "panel.muted" },
+};
+
+function BattleRow({ example, catalog }: CatalogProps & { example: BattleExample }) {
+	const loser = LOSER_TEXT[example.loser];
+	return (
+		<Grid
+			as="li"
+			data-example={example.key}
+			templateColumns={{ base: "1fr", md: "auto 1fr" }}
+			gap="4"
+			alignItems="center"
+			p="3"
+			rounded="lg"
+			bg="blackAlpha.400"
+			borderWidth="1px"
+			borderColor="table.zoneLine"
+		>
+			<HStack gap="2" align="center" justify="center" minW="64">
+				<Stack gap="1" align="center">
+					<Text fontSize="2xs" color="panel.muted">
+						Bạn · Tấn công
+					</Text>
+					<ExampleCard card={example.attacker} catalog={catalog} destroyed={example.destroyed.includes("attacker")} />
+				</Stack>
+				<Text aria-hidden fontSize="2xl" color="replay.arrow" fontWeight="800">
+					→
+				</Text>
+				<Stack gap="1" align="center">
+					<Text fontSize="2xs" color="panel.muted">
+						{example.defender ? `Claude · ${example.defender.stance === "attack" ? "Tấn công" : "Phòng thủ"}` : "Claude"}
+					</Text>
+					{example.defender ? (
+						<Flex h="112px" align="center">
+							<ExampleCard card={example.defender.card} catalog={catalog} stance={example.defender.stance} destroyed={example.destroyed.includes("defender")} />
+						</Flex>
+					) : (
+						<Flex w="80px" h="112px" align="center" justify="center" rounded="md" borderWidth="2px" borderStyle="dashed" borderColor="table.zoneLine" fontSize="xs" color="panel.muted" textAlign="center">
+							Field trống
+						</Flex>
+					)}
+				</Stack>
+			</HStack>
+			<Stack gap="1">
+				<Text fontWeight="700">{example.title}</Text>
+				<Text fontFamily="mono" fontSize="sm" color="panel.fg">
+					{example.math}
+				</Text>
+				<Text>{example.result}</Text>
+				<Text fontSize="xs" fontWeight="700" color={loser.color}>
+					{loser.text}
+				</Text>
+			</Stack>
+		</Grid>
+	);
+}
+
+function BattleSection({ catalog }: CatalogProps) {
+	return (
+		<Section>
+			<Stack gap="2">
+				<SectionTitle>Ai được tấn công</SectionTitle>
+				<Bullets
+					items={[
+						"Lá trên field, đang thế Tấn công, chưa tấn công trong lượt. Mỗi lá đánh tối đa 1 lần mỗi lượt.",
+						"Field đối thủ còn lá thì phải chọn 1 lá làm mục tiêu. Field trống thì đánh thẳng vào HP.",
+						"Lá bị phá vào mộ của chủ nó.",
+					]}
+				/>
+			</Stack>
+			<Box p="3" rounded="lg" borderWidth="1px" borderColor="cursor.ring" bg="blackAlpha.400">
+				<Text fontWeight="700">Cách tính</Text>
+				<Text fontFamily="mono" fontSize="sm">
+					chênh lệch = ATK lá tấn công − (DEF nếu mục tiêu đang Phòng thủ, ngược lại ATK)
+				</Text>
+				<Text fontSize="sm" color="panel.muted">
+					Dương: bên bị đánh mất HP bằng chênh lệch. Âm: bên tấn công mất HP. Lá đang Phòng thủ không bao giờ phá được lá tấn công.
+				</Text>
+			</Box>
+			<Stack as="ol" gap="3" listStyleType="none" aria-label="Ví dụ battle">
+				{BATTLE_EXAMPLES.map((example) => (
+					<BattleRow key={example.key} example={example} catalog={catalog} />
+				))}
+			</Stack>
+		</Section>
+	);
+}
+
+function EffectsSection({ catalog }: CatalogProps) {
+	const scout = EXAMPLE_CARDS.goblinScout;
+	const art = cardArt(catalog, scout);
+	return (
+		<Section>
+			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start">
+				<Figure caption="Chữ hiệu ứng chỉ hiện ở khung chi tiết, khi con trỏ nằm trên lá.">
+					<Box w="48">
+						<CardFace card={scout} image={art.image} style={art.style} rarity={art.info?.rarity} size="detail" effectText={scout.text} />
+					</Box>
+				</Figure>
+				<Stack gap="3">
+					<SectionTitle>Hiệu ứng "Khi bị phá"</SectionTitle>
+					<Text>
+						Một số lá có hiệu ứng. Hiện có một loại: <b>Khi bị phá</b> — lá bị phá trong battle thì hiệu ứng chạy ngay sau đó. Ví dụ
+						Goblin Scout: <i>Khi bị phá: rút 1 lá.</i>
+					</Text>
+					<Bullets
+						items={[
+							"Nhật ký ghi dòng “Hiệu ứng <tên lá>: …” ngay trước phần hiệu ứng làm.",
+							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
+							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
+						]}
+					/>
+				</Stack>
+			</Grid>
+		</Section>
+	);
+}
+
+const KEY_ROWS: { keys: string[]; what: string }[] = [
+	{ keys: ["←", "↑", "→", "↓"], what: "Di chuyển con trỏ trên tay, field, ô HP" },
+	{ keys: ["Enter"], what: "Chọn / chơi hành động đang trỏ (chỉ khi hợp lệ)" },
+	{ keys: ["Esc"], what: "Huỷ lựa chọn" },
+	{ keys: ["V"], what: "Xem bài: con trỏ tới được mọi lá đang thấy, của bạn và của Claude" },
+	{ keys: ["B"], what: "Vào Battle" },
+	{ keys: ["E"], what: "Kết thúc Battle" },
+	{ keys: ["T"], what: "Kết thúc lượt" },
+	{ keys: ["L"], what: "Mở / đóng nhật ký" },
+	{ keys: ["C"], what: "Vào ô chat (Enter gửi, Esc về bàn đấu)" },
+	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của Claude" },
+	{ keys: ["H"], what: "Mở hướng dẫn này" },
+];
+
+function KeysSection() {
+	return (
+		<Section>
+			<Text>Cả trận chơi được bằng bàn phím. Chuột cũng được: bấm vào lá hoặc nút giống Enter, hover để xem chi tiết lá.</Text>
+			<Table.Root size="sm" variant="outline" bg="transparent">
+				<Table.Header>
+					<Table.Row bg="blackAlpha.400">
+						<Table.ColumnHeader color="panel.fg">Phím</Table.ColumnHeader>
+						<Table.ColumnHeader color="panel.fg">Tác dụng</Table.ColumnHeader>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{KEY_ROWS.map((row) => (
+						<Table.Row key={row.what} bg="transparent">
+							<Table.Cell whiteSpace="nowrap">
+								<HStack gap="1">
+									{row.keys.map((key) => (
+										<Kbd key={key} size="sm">
+											{key}
+										</Kbd>
+									))}
+								</HStack>
+							</Table.Cell>
+							<Table.Cell color="panel.fg">{row.what}</Table.Cell>
+						</Table.Row>
+					))}
+				</Table.Body>
+			</Table.Root>
+		</Section>
+	);
+}

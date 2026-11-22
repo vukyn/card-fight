@@ -37,10 +37,12 @@ export interface StartScreenProps {
 	onFocusChange?: (focused: StartFocus) => void;
 	/** Open the card shop; the entry is hidden when absent. */
 	onShop?: () => void;
+	/** Open the rules guide; the entry is hidden when absent. */
+	onHelp?: () => void;
 }
 
 /** The deck picker shown before a match: your deck, Claude's deck, then start. */
-export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop }: StartScreenProps) {
+export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onHelp }: StartScreenProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const interactive = onFocusChange !== undefined;
 
@@ -154,11 +156,20 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 					Bắt đầu đấu với Claude
 				</Button>
 
-					{onShop && (
-						<Button variant="outline" onClick={onShop} color="panel.fg">
-							Cửa hàng
-						</Button>
-					)}
+				{(onShop || onHelp) && (
+					<HStack gap="3">
+						{onHelp && (
+							<Button flex="1" variant="outline" onClick={onHelp} color="panel.fg">
+								Cách chơi
+							</Button>
+						)}
+						{onShop && (
+							<Button flex="1" variant="outline" onClick={onShop} color="panel.fg">
+								Cửa hàng
+							</Button>
+						)}
+					</HStack>
+				)}
 
 				{error && (
 					<Box role="alert" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
