@@ -120,7 +120,7 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 	case c.Name == "" || utf8.RuneCountInString(c.Name) > maxTokenName:
 		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
 	}
-	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Token: true}
+	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true} // Printing is display-only
 	g := a.g
 	g.fields[p][slot] = &Unit{Card: tok, Stance: stance, SummonedTurn: g.turn, Attacked: true, StanceChanged: true}
 	s := slot

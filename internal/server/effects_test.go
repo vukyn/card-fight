@@ -34,7 +34,7 @@ func readRaw(t *testing.T, ctx context.Context, c *websocket.Conn) (string, map[
 func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
 		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: "Khi bị phá: rút 1 lá."}},
-	})
+	}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

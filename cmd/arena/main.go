@@ -59,7 +59,7 @@ func main() {
 		os.Exit(2)
 	}
 
-	pool, meta, err := cards.LoadPool(filepath.Join(*data, "cards"))
+	pool, meta, tokens, err := cards.LoadPool(filepath.Join(*data, "cards"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -67,7 +67,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	runner, err := effects.Load(filepath.Join(*data, "cards", "effects"), meta)
+	runner, err := effects.Load(filepath.Join(*data, "cards", "effects"), meta, tokens)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -83,6 +83,7 @@ func main() {
 		RunsDir:   *runs,
 		ImagesDir: filepath.Join(*data, "cards", "images"),
 		Meta:      meta,
+		Tokens:    tokens,
 		Packs:     packs,
 		UI:        web.FS(),
 		Effects:   runner,

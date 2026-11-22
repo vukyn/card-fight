@@ -181,3 +181,17 @@ cards:
         image: legendary_dragon.webp
       - style: manga
         image: legendary_dragon_manga.webp
+tokens:
+  - id: slime_token
+    name: Slime con
+    atk: 1
+    def: 1
+    printings:
+      - style: normal
+        image: slime_token.webp
+      - style: fullart
+        image: slime_token.webp
+      - style: colorless
+        image: slime_token.webp
+      - style: manga
+        image: slime_token_manga.webp

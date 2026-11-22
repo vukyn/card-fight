@@ -5,6 +5,7 @@ import (
 
 	lua "github.com/yuin/gopher-lua"
 
+	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
@@ -37,9 +38,6 @@ var removedMath = []string{"random", "randomseed"}
 // maxDraw caps ctx.draw's n; the engine caps it too.
 const maxDraw = 5
 
-// maxTokenStat caps a token's atk and def; the engine checks it too.
-const maxTokenStat = 99
-
 // maxSlot bounds the slot an integer check accepts; the engine checks the real range.
 const maxSlot = 99
 
@@ -64,7 +62,7 @@ func newState() *lua.LState {
 // newCtx builds the ctx handed to hook: the owner seat, a fresh copy of the card (writing
 // to it changes nothing, since nothing reads it back) and the actions. Every action goes
 // through api; the ones a hook may not use raise a script error.
-func newCtx(L *lua.LState, hook string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
+func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
 	c := L.NewTable()
 	c.RawSetString("id", lua.LString(card.ID))
 	c.RawSetString("name", lua.LString(card.Name))
@@ -103,7 +101,7 @@ func newCtx(L *lua.LState, hook string, api engine.EffectAPI, owner engine.Playe
 		return 1
 	}))
 	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "summon_token(player, slot, stance, card)", 4)
+		argCount(L, "summon_token(player, slot, stance, {id})", 4)
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
 		slot := intArg(L, "summon_token", 2, "slot", 0, maxSlot)
 		stance, ok := L.Get(3).(lua.LString)
@@ -112,14 +110,15 @@ func newCtx(L *lua.LState, hook string, api engine.EffectAPI, owner engine.Playe
 		}
 		t, ok := L.Get(4).(*lua.LTable)
 		if !ok {
-			L.RaiseError("summon_token: card must be a table {id, name, atk, def}, got %s", L.Get(4).Type().String())
+			L.RaiseError("summon_token: card must be a table {id}, got %s", L.Get(4).Type().String())
 		}
-		tok := engine.Card{
-			ID:   stringField(L, "summon_token", t, "id"),
-			Name: stringField(L, "summon_token", t, "name"),
-			ATK:  intValue(L, "summon_token", t.RawGetString("atk"), "card.atk", 0, maxTokenStat),
-			DEF:  intValue(L, "summon_token", t.RawGetString("def"), "card.def", 0, maxTokenStat),
+		// Only id is read: the name, stats and look come from the token data.
+		id := stringField(L, "summon_token", t, "id")
+		def, known := tokens[id]
+		if !known {
+			L.RaiseError("summon_token: unknown token id %q", id)
 		}
+		tok := tokenCard(def, card.Printing)
 		if err := api.SummonToken(engine.PlayerID(p), slot, engine.Stance(stance), tok); err != nil {
 			L.RaiseError("summon_token: %v", err)
 		}

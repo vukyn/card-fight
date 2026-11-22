@@ -38,6 +38,17 @@ type Printing struct {
 	Image string `json:"image,omitempty"`
 }
 
+// Token is a card an effect summons. It is declared in the card data but is never in
+// a deck, a pack or the collection. Printings[0] is always "normal".
+type Token struct {
+	ID, Name  string
+	ATK, DEF  int
+	Printings []Printing
+}
+
+// TokenIDSuffix ends every token id.
+const TokenIDSuffix = "_token"
+
 // CardMeta is what the collection needs to know about a card; the rules never
 // read it. Printings[0] is the card's default printing.
 type CardMeta struct {
@@ -78,9 +89,18 @@ type cardYAML struct {
 	Effect    *Effect        `yaml:"effect"`
 }
 
+type tokenYAML struct {
+	ID        string         `yaml:"id"`
+	Name      string         `yaml:"name"`
+	ATK       int            `yaml:"atk"`
+	DEF       int            `yaml:"def"`
+	Printings []printingYAML `yaml:"printings"`
+}
+
 type cardFileYAML struct {
-	Series Series     `yaml:"series"`
-	Cards  []cardYAML `yaml:"cards"`
+	Series Series      `yaml:"series"`
+	Cards  []cardYAML  `yaml:"cards"`
+	Tokens []tokenYAML `yaml:"tokens"`
 }
 
 type deckYAML struct {
@@ -113,101 +133,142 @@ func decodeStrict(b []byte, out any) error {
 }
 
 // LoadPool reads every *.yaml in dir and returns cards and their metadata keyed
-// by id. A card in the pool carries its default printing. The pre-series list
-// format is refused.
-func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, error) {
+// by id, plus the tokens the files declare (never part of the pool). A card in the
+// pool carries its default printing. The pre-series list format is refused.
+func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[string]Token, error) {
 	files, err := yamlFiles(dir)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	pool := map[string]engine.Card{}
 	meta := map[string]CardMeta{}
+	tokens := map[string]Token{}
 	seriesFile := map[string]string{}        // series code -> file that declared it
 	seriesNos := map[string]map[int]string{} // series code -> no -> card id
 	for _, f := range files {
 		b, err := os.ReadFile(f)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		var node yaml.Node
 		if err := yaml.Unmarshal(b, &node); err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", f, err)
+			return nil, nil, nil, fmt.Errorf("%s: %w", f, err)
 		}
 		if len(node.Content) > 0 && node.Content[0].Kind == yaml.SequenceNode {
-			return nil, nil, fmt.Errorf("%s: old list format; move to `series:` + `cards:` (see data/cards/basic.yaml)", f)
+			return nil, nil, nil, fmt.Errorf("%s: old list format; move to `series:` + `cards:` (see data/cards/basic.yaml)", f)
 		}
 		var file cardFileYAML
 		if err := decodeStrict(b, &file); err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", f, err)
+			return nil, nil, nil, fmt.Errorf("%s: %w", f, err)
 		}
 		series := file.Series
 		if series.Code == "" || series.Name == "" {
-			return nil, nil, fmt.Errorf("%s: missing series (need series.code and series.name)", f)
+			return nil, nil, nil, fmt.Errorf("%s: missing series (need series.code and series.name)", f)
 		}
 		if prev, dup := seriesFile[series.Code]; dup {
-			return nil, nil, fmt.Errorf("%s: series code %q already declared in %s", f, series.Code, prev)
+			return nil, nil, nil, fmt.Errorf("%s: series code %q already declared in %s", f, series.Code, prev)
 		}
 		seriesFile[series.Code] = f
 		seriesNos[series.Code] = map[int]string{}
 		for _, c := range file.Cards {
 			if c.ID == "" {
-				return nil, nil, fmt.Errorf("%s: card %q has empty id", f, c.Name)
+				return nil, nil, nil, fmt.Errorf("%s: card %q has empty id", f, c.Name)
 			}
 			if _, dup := pool[c.ID]; dup {
-				return nil, nil, fmt.Errorf("%s: duplicate card id %q", f, c.ID)
+				return nil, nil, nil, fmt.Errorf("%s: duplicate card id %q", f, c.ID)
 			}
 			if c.ATK < 0 || c.ATK > maxStat || c.DEF < 0 || c.DEF > maxStat {
-				return nil, nil, fmt.Errorf("%s: card %q stats out of range 0-%d (atk=%d def=%d)", f, c.ID, maxStat, c.ATK, c.DEF)
+				return nil, nil, nil, fmt.Errorf("%s: card %q stats out of range 0-%d (atk=%d def=%d)", f, c.ID, maxStat, c.ATK, c.DEF)
 			}
 			if c.No < 1 {
-				return nil, nil, fmt.Errorf("%s: card %q has invalid no %d (want a positive integer)", f, c.ID, c.No)
+				return nil, nil, nil, fmt.Errorf("%s: card %q has invalid no %d (want a positive integer)", f, c.ID, c.No)
 			}
 			if other, dup := seriesNos[series.Code][c.No]; dup {
-				return nil, nil, fmt.Errorf("%s: duplicate no %d in series %s (cards %q and %q)", f, c.No, series.Code, other, c.ID)
+				return nil, nil, nil, fmt.Errorf("%s: duplicate no %d in series %s (cards %q and %q)", f, c.No, series.Code, other, c.ID)
 			}
 			seriesNos[series.Code][c.No] = c.ID
 			if !validRarity(c.Rarity) {
-				return nil, nil, fmt.Errorf("%s: card %q has unknown rarity %q (want common|rare|epic|legendary)", f, c.ID, c.Rarity)
+				return nil, nil, nil, fmt.Errorf("%s: card %q has unknown rarity %q (want common|rare|epic|legendary)", f, c.ID, c.Rarity)
 			}
 			if len(c.Printings) == 0 {
-				return nil, nil, fmt.Errorf("%s: card %q needs at least one printing", f, c.ID)
+				return nil, nil, nil, fmt.Errorf("%s: card %q needs at least one printing", f, c.ID)
 			}
-			printings := make([]Printing, 0, len(c.Printings))
-			seenStyle := map[string]bool{}
-			for _, p := range c.Printings {
-				if !styles[p.Style] {
-					return nil, nil, fmt.Errorf("%s: card %q has unknown printing style %q (want normal|fullart|foil|colorless|manga)", f, c.ID, p.Style)
-				}
-				if seenStyle[p.Style] {
-					return nil, nil, fmt.Errorf("%s: card %q has duplicate printing style %q", f, c.ID, p.Style)
-				}
-				seenStyle[p.Style] = true
-				image := p.Image
-				if image != "" {
-					if !ValidImageName(image) {
-						log.Printf("cards: card %q printing %q declares invalid image name %q (want a bare .png/.jpg/.jpeg/.webp file name); ignored", c.ID, p.Style, image)
-						image = ""
-					} else if _, err := os.Stat(filepath.Join(dir, "images", image)); err != nil {
-						log.Printf("cards: card %q printing %q declares image %q but %v", c.ID, p.Style, image, err)
-					}
-				}
-				printings = append(printings, Printing{Style: p.Style, Image: image})
+			printings, err := parsePrintings(dir, f, "card", c.ID, c.Printings)
+			if err != nil {
+				return nil, nil, nil, err
 			}
 			card := engine.Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: printings[0].Style}
 			if c.Effect != nil {
 				if c.Effect.Script == "" || strings.TrimSpace(c.Effect.Text) == "" {
-					return nil, nil, fmt.Errorf("%s: card %q effect needs both script and text", f, c.ID)
+					return nil, nil, nil, fmt.Errorf("%s: card %q effect needs both script and text", f, c.ID)
 				}
 				if !ValidScriptName(c.Effect.Script) {
-					return nil, nil, fmt.Errorf("%s: card %q effect script %q must be a bare .lua file name", f, c.ID, c.Effect.Script)
+					return nil, nil, nil, fmt.Errorf("%s: card %q effect script %q must be a bare .lua file name", f, c.ID, c.Effect.Script)
 				}
 				card.Text = c.Effect.Text
 			}
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effect: c.Effect}
 		}
+		for _, t := range file.Tokens {
+			if !strings.HasSuffix(t.ID, TokenIDSuffix) || len(t.ID) == len(TokenIDSuffix) {
+				return nil, nil, nil, fmt.Errorf("%s: token id %q must end in %q", f, t.ID, TokenIDSuffix)
+			}
+			if _, dup := tokens[t.ID]; dup {
+				return nil, nil, nil, fmt.Errorf("%s: duplicate token id %q", f, t.ID)
+			}
+			if n := len([]rune(strings.TrimSpace(t.Name))); n < 1 || n > 30 {
+				return nil, nil, nil, fmt.Errorf("%s: token %q name must be 1-30 characters", f, t.ID)
+			}
+			if t.ATK < 0 || t.ATK > maxStat || t.DEF < 0 || t.DEF > maxStat {
+				return nil, nil, nil, fmt.Errorf("%s: token %q stats out of range 0-%d (atk=%d def=%d)", f, t.ID, maxStat, t.ATK, t.DEF)
+			}
+			printings, err := parsePrintings(dir, f, "token", t.ID, t.Printings)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			if printings[0].Style != "normal" {
+				return nil, nil, nil, fmt.Errorf("%s: token %q first printing must be normal, got %q", f, t.ID, printings[0].Style)
+			}
+			tokens[t.ID] = Token{ID: t.ID, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Printings: printings}
+		}
 	}
-	return pool, meta, nil
+	for id := range tokens {
+		if _, dup := pool[id]; dup {
+			return nil, nil, nil, fmt.Errorf("token id %q collides with a card id", id)
+		}
+	}
+	return pool, meta, tokens, nil
+}
+
+// parsePrintings validates one card's or token's printing list. kind ("card" or
+// "token") only words the errors.
+func parsePrintings(dir, f, kind, id string, in []printingYAML) ([]Printing, error) {
+	if len(in) == 0 {
+		return nil, fmt.Errorf("%s: %s %q needs at least one printing", f, kind, id)
+	}
+	printings := make([]Printing, 0, len(in))
+	seenStyle := map[string]bool{}
+	for _, p := range in {
+		if !styles[p.Style] {
+			return nil, fmt.Errorf("%s: %s %q has unknown printing style %q (want normal|fullart|foil|colorless|manga)", f, kind, id, p.Style)
+		}
+		if seenStyle[p.Style] {
+			return nil, fmt.Errorf("%s: %s %q has duplicate printing style %q", f, kind, id, p.Style)
+		}
+		seenStyle[p.Style] = true
+		image := p.Image
+		if image != "" {
+			if !ValidImageName(image) {
+				log.Printf("cards: %s %q printing %q declares invalid image name %q (want a bare .png/.jpg/.jpeg/.webp file name); ignored", kind, id, p.Style, image)
+				image = ""
+			} else if _, err := os.Stat(filepath.Join(dir, "images", image)); err != nil {
+				log.Printf("cards: %s %q printing %q declares image %q but %v", kind, id, p.Style, image, err)
+			}
+		}
+		printings = append(printings, Printing{Style: p.Style, Image: image})
+	}
+	return printings, nil
 }
 
 // LoadDecks reads every *.yaml in dir; the map key is the file name without extension.

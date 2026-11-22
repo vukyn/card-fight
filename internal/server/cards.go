@@ -23,28 +23,36 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Image string `json:"image,omitempty"`
 	}
 	type item struct {
-		ID        string       `json:"id"`
-		Name      string       `json:"name"`
-		ATK       int          `json:"atk"`
-		DEF       int          `json:"def"`
-		Series    cards.Series `json:"series"`
-		No        int          `json:"no"`
-		Rarity    string       `json:"rarity"`
-		Printings []printing   `json:"printings"`
-		Text      string       `json:"text,omitempty"` // effect text; omitted when the card has none
+		ID        string        `json:"id"`
+		Name      string        `json:"name"`
+		ATK       int           `json:"atk"`
+		DEF       int           `json:"def"`
+		Series    *cards.Series `json:"series,omitempty"` // nil for a token
+		No        int           `json:"no,omitempty"`
+		Rarity    string        `json:"rarity,omitempty"`
+		Token     bool          `json:"token,omitempty"`
+		Printings []printing    `json:"printings"`
+		Text      string        `json:"text,omitempty"` // effect text; omitted when the card has none
 	}
-	out := make([]item, 0, len(s.pool))
-	for id, c := range s.pool {
-		m := s.cfg.Meta[id]
-		it := item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: m.Series, No: m.No, Rarity: m.Rarity, Printings: []printing{}, Text: c.Text}
-		for _, p := range m.Printings {
+	toPrintings := func(in []cards.Printing) []printing {
+		out := []printing{}
+		for _, p := range in {
 			pr := printing{Style: p.Style}
 			if p.Image != "" {
 				pr.Image = imageURLPrefix + url.PathEscape(p.Image)
 			}
-			it.Printings = append(it.Printings, pr)
+			out = append(out, pr)
 		}
-		out = append(out, it)
+		return out
+	}
+	out := make([]item, 0, len(s.pool)+len(s.cfg.Tokens))
+	for id, c := range s.pool {
+		m := s.cfg.Meta[id]
+		series := m.Series
+		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Text: c.Text})
+	}
+	for id, t := range s.cfg.Tokens {
+		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Token: true, Printings: toPrintings(t.Printings)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	writeJSON(w, http.StatusOK, out)

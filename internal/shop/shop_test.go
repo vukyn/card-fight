@@ -75,7 +75,7 @@ func wantLoadErr(t *testing.T, body, contains string, meta map[string]cards.Card
 }
 
 func TestLoadBasBooster(t *testing.T) {
-	_, meta, err := cards.LoadPool(filepath.Join("..", "..", "data", "cards"))
+	_, meta, _, err := cards.LoadPool(filepath.Join("..", "..", "data", "cards"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,6 +265,36 @@ func TestOpenDistributionMatchesTable(t *testing.T) {
 		obs := float64(c1Special[st]) / float64(c1Draws)
 		if !within(obs, 0.05, c1Draws) {
 			t.Errorf("c1 %s: observed %.4f, want 0.05", st, obs)
+		}
+	}
+}
+
+// TestPackNeverRollsToken: with the shipped data (which declares tokens) no pack ever
+// yields a token id.
+func TestPackNeverRollsToken(t *testing.T) {
+	_, meta, tokens, err := cards.LoadPool(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) == 0 {
+		t.Fatal("shipped data declares no token; test vacuous")
+	}
+	c, err := LoadPacks(filepath.Join("..", "..", "data", "packs"), meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rng := rand.New(rand.NewPCG(3, 4))
+	for _, p := range c.Packs() {
+		for i := 0; i < 500; i++ {
+			pulls, err := c.Open(p.ID, rng)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, pull := range pulls {
+				if _, isToken := tokens[pull.ID]; isToken {
+					t.Fatalf("pack %s rolled token %s", p.ID, pull.ID)
+				}
+			}
 		}
 	}
 }

@@ -12,7 +12,7 @@ import (
 )
 
 func TestLoadPoolOK(t *testing.T) {
-	p, _, err := LoadPool("testdata/ok")
+	p, _, _, err := LoadPool("testdata/ok")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -22,14 +22,14 @@ func TestLoadPoolOK(t *testing.T) {
 }
 
 func TestLoadPoolDuplicateID(t *testing.T) {
-	_, _, err := LoadPool("testdata/dup")
+	_, _, _, err := LoadPool("testdata/dup")
 	if err == nil || !strings.Contains(err.Error(), "duplicate") {
 		t.Fatalf("err=%v", err)
 	}
 }
 
 func TestLoadPoolStatOutOfRange(t *testing.T) {
-	_, _, err := LoadPool("testdata/range")
+	_, _, _, err := LoadPool("testdata/range")
 	if err == nil || !strings.Contains(err.Error(), "big") {
 		t.Fatalf("err=%v", err)
 	}
@@ -37,7 +37,7 @@ func TestLoadPoolStatOutOfRange(t *testing.T) {
 
 func decksFrom(t *testing.T, file string) error {
 	t.Helper()
-	pool, meta, err := LoadPool("testdata/ok")
+	pool, meta, _, err := LoadPool("testdata/ok")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestLoadDeckWrongSize(t *testing.T) {
 }
 
 func TestShippedDataLoads(t *testing.T) {
-	pool, meta, err := LoadPool("../../data/cards")
+	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +106,8 @@ func poolFrom(t *testing.T, yml string) (map[string]engine.Card, map[string]Card
 	if err := os.WriteFile(filepath.Join(dir, "a.yaml"), []byte(yml), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	return LoadPool(dir)
+	pool, meta, _, err := LoadPool(dir)
+	return pool, meta, err
 }
 
 func wantErr(t *testing.T, err error, parts ...string) {
@@ -271,7 +272,7 @@ const (
 )
 
 func TestDeckExpansionOrderUnchanged(t *testing.T) {
-	pool, meta, err := LoadPool("../../data/cards")
+	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -291,7 +292,7 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 }
 
 func TestBasicPoolHasTwentyCardsNormalFirst(t *testing.T) {
-	pool, meta, err := LoadPool("../../data/cards")
+	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -337,14 +338,14 @@ func TestCardLevelImageRejected(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "bad.yaml"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	_, _, err := LoadPool(dir)
+	_, _, _, err := LoadPool(dir)
 	if err == nil || !strings.Contains(err.Error(), "bad.yaml") {
 		t.Fatalf("err=%v, want load error naming bad.yaml", err)
 	}
 }
 
 func TestDeckUnknownKeyRejected(t *testing.T) {
-	pool, meta, err := LoadPool("testdata/ok")
+	pool, meta, _, err := LoadPool("testdata/ok")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -366,7 +367,8 @@ func poolWithCard(t *testing.T, extra string) (map[string]engine.Card, map[strin
 	if err := os.WriteFile(filepath.Join(dir, "x.yaml"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	return LoadPool(dir)
+	pool, meta, _, err := LoadPool(dir)
+	return pool, meta, err
 }
 
 func TestEffectLoaded(t *testing.T) {

@@ -171,11 +171,14 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     It is read-only: `draw`, `offer` and `summon_token` raise there.
   - `on_choice(ctx, id)` gets one of the ids just returned (the decider played `choose:<id>`).
   - `ctx.free_slots(player)`: a Lua array of the empty 0-based slot numbers, ascending.
-  - `ctx.summon_token(player, slot, stance, {id, name, atk, def})`: an empty slot, stance
-    `attack`/`defense`, integer stats 0-99, `id` ending in `_token`, name 1-30 characters; any
-    other argument, or an engine refusal, is a script error. It does not use the turn's summon,
-    and the token cannot attack or change stance in the turn it appears. A token has no effect
-    and vanishes when destroyed (no discard).
+  - `ctx.summon_token(player, slot, stance, {id})`: an empty slot, stance `attack`/`defense`,
+    and `id` naming a token declared in the card data (`tokens:`); an unknown id, any other
+    argument, or an engine refusal is a script error. Only `id` is read: name and ATK/DEF come
+    from the token data (any `name`/`atk`/`def` passed are ignored), and the token's printing
+    follows the source card's (`manga`->`manga`, `colorless`->`colorless`, `fullart`->`fullart`,
+    `foil`/`normal`->`normal`; `normal` when the token lacks it). It does not use the turn's
+    summon, and the token cannot attack or change stance in the turn it appears. A token has no
+    effect and vanishes when destroyed (no discard).
   - Scripts get no engine state, hands, deck order or RNG.
 - **Only cards with an effect fire:** `destroy` emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script). A nil `*Runner` handles nothing.
@@ -202,6 +205,11 @@ directories and `0o600` for files.
   `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
+  **Tokens** are declared in a card file's top-level `tokens:` list (`id` ending in `_token`, `name`, `atk`,
+  `def`, `printings` with `normal` first; no `no`/`rarity`/`effect`, strict decoding). Token ids are unique
+  across cards and tokens; a token is never in the pool, a deck or a pack (a deck line naming one is a load
+  error). `GET /api/cards` lists tokens too as `{id, name, atk, def, token: true, printings}`, with no
+  `series`, `no` or `rarity`.
   Every art file has its prompt recorded in `data/cards/art/<card_id>.md` (rules in
   `data/cards/art/README.md`): add or update that entry in the same commit as the image.
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
