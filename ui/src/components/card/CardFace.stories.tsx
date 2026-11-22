@@ -280,8 +280,10 @@ export const Foil: Story = {
 	render: () => <PrintingSheet style="foil" />,
 	play: async ({ canvasElement }) => {
 		await expectPrinting(canvasElement, "foil");
-		// One sheen per card, laid over the normal face.
-		await expect(canvasElement.querySelectorAll("[data-sheen]")).toHaveLength(6);
+		// One sheen per card, inside the art frame only: it shares a parent with the art.
+		const sheens = [...canvasElement.querySelectorAll<HTMLElement>("[data-sheen]")];
+		await expect(sheens).toHaveLength(6);
+		for (const sheen of sheens) await expect(sheen.parentElement?.querySelector(":scope > [data-art]")).not.toBeNull();
 	},
 };
 
