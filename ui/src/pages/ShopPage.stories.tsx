@@ -26,7 +26,7 @@ export const OnePack: Story = {
 		const canvas = within(canvasElement);
 		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
 		await expect(canvas.getByRole("button", { name: "Mở gói" })).toBeVisible();
-		await expect(canvas.getByText("Mỗi bản in đặc biệt 5%, còn lại là bản thường")).toBeVisible();
+		await expect(canvas.getByText(/chia đều cho các bản in đặc biệt/)).toBeVisible();
 		// Names come from the catalogue; a card it lacks (bas-002) falls back to its id.
 		await expect(await canvas.findByText("Rồng Lửa")).toBeVisible();
 		await expect(canvas.queryByText("bas-030")).toBeNull();
@@ -43,6 +43,10 @@ export const OddsFromApi: Story = {
 		const table = await canvas.findByRole("table", { name: /4 lá/ });
 		await expect(within(table).getByRole("row", { name: /Thường/ })).toHaveTextContent("61%");
 		await expect(within(table).getByRole("row", { name: /Huyền thoại/ })).toHaveTextContent("2%");
+		// The printing table is the fixture's too (foil 34), in the server's order.
+		const printing = canvas.getByRole("table", { name: "Bản in" });
+		await expect(within(printing).getByRole("row", { name: /Foil/ })).toHaveTextContent("34%");
+		await expect(within(printing).getAllByRole("row").map((row) => row.textContent)).toEqual(["Thường54%", "Foil34%", "Tràn viền11%", "Manga1%"]);
 	},
 };
 
