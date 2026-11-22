@@ -11,8 +11,11 @@ type EffectAPI interface {
 	Draw(p PlayerID, n int) int
 }
 
-// Effects runs card effects. The engine calls it after logging an effect event.
+// Effects runs card effects. The engine logs an effect event and calls a hook only for
+// a card the runner handles, so a card without an effect leaves no trace in the log.
 type Effects interface {
+	// Handles reports whether the card with this id has an effect.
+	Handles(cardID string) bool
 	OnDestroyed(api EffectAPI, owner PlayerID, card Card)
 }
 

@@ -155,6 +155,12 @@ func start(proto *lua.FunctionProto) (*lua.LState, func()) {
 	}
 }
 
+// Handles reports whether cardID has a loaded script; the engine fires effects only then.
+func (r *Runner) Handles(cardID string) bool {
+	_, ok := r.scripts[cardID]
+	return ok
+}
+
 // OnDestroyed runs the destroyed card's on_destroyed hook, if it has one. A script error
 // or the deadline stops the effect; draws it made stand, the error is logged with the
 // card id, and the match goes on.

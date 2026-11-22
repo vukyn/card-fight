@@ -469,3 +469,70 @@ func TestEffectReplayDeterministic(t *testing.T) {
 		t.Fatalf("logs differ:\n%+v\n%+v", first, second)
 	}
 }
+
+func TestRunnerHandles(t *testing.T) {
+	r, _ := load(t, "testdata", "loop.lua")
+	if !r.Handles("probe") || r.Handles("slime") || r.Handles("") {
+		t.Fatal("Handles must be true only for card ids with a loaded script")
+	}
+}
+
+// TestCardWithoutEffectEmitsNothing: with the real runner, a destroyed Slime (no effect)
+// leaves the same log as a game without a runner; a destroyed Goblin Scout still fires.
+func TestCardWithoutEffectEmitsNothing(t *testing.T) {
+	pool, r := loadReal(t)
+	slime, killer := pool["slime"], engine.Card{ID: "ogre", Name: "Ogre", ATK: 9, DEF: 9}
+	if slime.ID == "" || slime.Text != "" {
+		t.Fatalf("slime = %+v, want a card without an effect", slime)
+	}
+	withRunner := newGame(t, r, deckOf(slime), deckOf(killer))
+	duel(t, withRunner)
+	plain := newGame(t, nil, deckOf(slime), deckOf(killer))
+	duel(t, plain)
+	if !reflect.DeepEqual(withRunner.Log(), plain.Log()) {
+		t.Fatalf("a card without an effect changed the log:\n%+v\n%+v", withRunner.Log(), plain.Log())
+	}
+	g := newGame(t, r, deckOf(pool["goblin_scout"]), deckOf(killer))
+	if n := drawsAfterEffect(t, duel(t, g)); n != [2]int{1, 0} {
+		t.Fatalf("goblin draws after effect %v", n)
+	}
+}
+
+// TestStringRepCapped: string.rep cannot allocate past the cap in one call (the deadline
+// cannot interrupt a single Go call); a small rep still works and the match continues.
+func TestStringRepCapped(t *testing.T) {
+	t.Run("huge", func(t *testing.T) {
+		dir := writeScript(t, "s.lua", "function on_destroyed(ctx)\n  local s = string.rep(\"x\", 1e10)\n  ctx.draw(ctx.owner, 1)\nend\n")
+		r, l := load(t, dir, "s.lua")
+		g := newGame(t, r, deckOf(probe), deckOf(engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}))
+		evts := duel(t, g)
+		if n := drawsAfterEffect(t, evts); n != [2]int{0, 0} {
+			t.Fatalf("draws after effect %v; the huge rep must stop the hook", n)
+		}
+		if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "string.rep") {
+			t.Fatalf("log %q, want a string.rep error with the card id", got)
+		}
+		mustApply(t, g, 1, "end_battle")
+	})
+	t.Run("over cap", func(t *testing.T) {
+		dir := writeScript(t, "s.lua", "function on_destroyed(ctx)\n  local s = (\"ab\"):rep(32769)\n  ctx.draw(ctx.owner, 1)\nend\n")
+		r, l := load(t, dir, "s.lua")
+		api := &recAPI{}
+		r.OnDestroyed(api, 0, probe)
+		if len(api.calls) != 0 || !strings.Contains(l.text(), "string.rep") {
+			t.Fatalf("draws %v, log %q", api.calls, l.text())
+		}
+	})
+	t.Run("small", func(t *testing.T) {
+		src := "function on_destroyed(ctx)\n" +
+			"  assert(string.rep(\"ab\", 3) == \"ababab\" and (\"x\"):rep(0) == \"\" and string.rep(\"x\", -1) == \"\")\n" +
+			"  assert(#string.rep(\"x\", 65536) == 65536)\n" +
+			"  ctx.draw(ctx.owner, 1)\nend\n"
+		r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
+		api := &recAPI{}
+		r.OnDestroyed(api, 0, probe)
+		if len(api.calls) != 1 || l.text() != "" {
+			t.Fatalf("draws %v, log %q", api.calls, l.text())
+		}
+	})
+}

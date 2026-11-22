@@ -2,6 +2,7 @@ package effects
 
 import (
 	"math"
+	"strings"
 
 	lua "github.com/yuin/gopher-lua"
 
@@ -52,7 +53,28 @@ func newState() *lua.LState {
 	for _, name := range removedMath {
 		mathLib.RawSetString(name, lua.LNil)
 	}
+	// The string table is also the strings' metatable __index, so ("x"):rep(n) uses it too.
+	L.GetGlobal(lua.StringLibName).(*lua.LTable).RawSetString("rep", L.NewFunction(cappedRep))
 	return L
+}
+
+// maxRepBytes caps string.rep's result. One rep is one Go allocation that the call
+// deadline cannot interrupt, so an uncapped rep could exhaust the server's memory.
+const maxRepBytes = 64 << 10
+
+// cappedRep is string.rep(s, n) with a result of at most maxRepBytes; above it, a script error.
+func cappedRep(L *lua.LState) int {
+	str := L.CheckString(1)
+	n := L.CheckInt(2)
+	if n <= 0 || str == "" {
+		L.Push(lua.LString(""))
+		return 1
+	}
+	if n > maxRepBytes/len(str) {
+		L.RaiseError("string.rep: result longer than %d bytes", maxRepBytes)
+	}
+	L.Push(lua.LString(strings.Repeat(str, n)))
+	return 1
 }
 
 // newCtx builds the hook's ctx: the owner seat, a fresh copy of the card (writing to it

@@ -8,6 +8,9 @@ import (
 // fakeEffects draws one card for the owner of any destroyed goblin_scout.
 type fakeEffects struct{ calls int }
 
+// Handles: only goblin_scout has an effect.
+func (f *fakeEffects) Handles(cardID string) bool { return cardID == "goblin_scout" }
+
 func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	f.calls++
 	if card.ID == "goblin_scout" {
@@ -154,5 +157,21 @@ func TestViewEventsHidesEffectDraw(t *testing.T) {
 				t.Fatalf("opponent sees the effect draw: %+v", evts[i+1])
 			}
 		}
+	}
+}
+
+// TestNoEffectEventForCardWithoutEffect: a destroyed card the runner does not handle
+// gets no effect event and no hook call; the log equals the no-runner log.
+func TestNoEffectEventForCardWithoutEffect(t *testing.T) {
+	f := &fakeEffects{}
+	g := effectDuel(t, f, goblin(7, 0, StanceAttack), unit(0, 3, StanceDefense, 1))
+	mustApply(t, g, 0, "attack:0:0")
+	plain := effectDuel(t, nil, goblin(7, 0, StanceAttack), unit(0, 3, StanceDefense, 1))
+	mustApply(t, plain, 0, "attack:0:0")
+	if f.calls != 0 {
+		t.Fatalf("hook called %d times for a card without an effect", f.calls)
+	}
+	if !reflect.DeepEqual(g.Log(), plain.Log()) {
+		t.Fatalf("log differs from the no-runner log:\n%+v\n%+v", g.Log(), plain.Log())
 	}
 }

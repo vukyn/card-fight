@@ -143,6 +143,8 @@ runs inside the game server, so `internal/effects` (`sandbox.go`, `effects.go`) 
 - **Removed:** `dofile`, `loadfile`, `load`, `loadstring`, `require`, `module`, `collectgarbage`,
   `getfenv`, `setfenv`, `newproxy`, `print`, `_printregs`, `math.random`, `math.randomseed`
   (no randomness or clock, so a seed still replays a match exactly).
+- **`string.rep` is capped** at a 64 KiB result (`maxRepBytes`); above it, a script error. One rep
+  is one Go allocation that the deadline cannot interrupt, so an uncapped one could exhaust memory.
 - **Every call runs under a 50 ms context deadline** (`callTimeout`); a runaway loop is cut, even
   inside `pcall`. A script error or the deadline stops that effect only: actions it already took
   stand, the error is logged with the card id, and the match goes on.
@@ -150,12 +152,15 @@ runs inside the game server, so `internal/effects` (`sandbox.go`, `effects.go`) 
   of `{id, name, atk, def}`, never read back) and `ctx.draw(player, n)` (player 0/1, integer
   `1 <= n <= 5`, anything else is a script error; returns the number drawn; an empty deck draws
   nothing and never loses). Scripts get no engine state, hands, deck order or RNG.
+- **Only cards with an effect fire.** `destroy` emits the `effect` event and calls the hook only
+  when `Effects.Handles(card.ID)` is true (a loaded script); any other card leaves the log exactly
+  as it would be without a runner.
 - **Load errors stop startup**, naming the file: a script that is missing, does not compile or
   fails at its top level, defines no known hook, or defines an unknown `on_*` function. Scripts
   are opened through `os.Root` with bare `.lua` names only (`cards.ValidScriptName`).
 
 Widening any of this (a library, a global, a trigger, an API function, the deadline) needs an
-owner decision, like the agent sandbox. `TestSandboxNoOS`, `TestSandboxGlobalsRemoved` and
+owner decision, like the agent sandbox. `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestStringRepCapped` and
 `TestInfiniteLoopCutByDeadline` guard it.
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
