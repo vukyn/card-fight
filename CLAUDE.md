@@ -144,6 +144,8 @@ directories and `0o600` for files.
   `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
+  Every art file has its prompt recorded in `data/cards/art/<card_id>.md` (rules in
+  `data/cards/art/README.md`): add or update that entry in the same commit as the image.
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
   127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
   `changeOrigin` (the server checks Origin host == Host).

@@ -40,6 +40,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 ## File nằm ở đâu
 
 - `data/cards/images/` — ảnh lá bài; khai báo bằng `image: <tên-file>` dưới một printing trong `printings:` của lá bài (chỉ tên file, đuôi `.png/.jpg/.jpeg/.webp`). Ảnh phải do bạn tự vẽ hoặc có giấy phép tự do (CC); không dùng artwork của game có sẵn.
+- `data/cards/art/` — kho prompt: mỗi lá có ảnh có một file `<card_id>.md` ghi prompt, công cụ, ngày vẽ và ghi chú để vẽ lại sau này (luật chung trong `data/cards/art/README.md`; chỉ giữ prompt, không giữ ảnh cũ).
 - `data/cards/*.yaml` — định nghĩa bài. `data/decks/*.yaml` — deck (30 lá).
 - `data/packs/*.yaml` — gói bài của cửa hàng, mỗi file một gói (`series`, `size`, bảng tỉ lệ theo slot, `printing.special`); server nạp và kiểm tra khi khởi động.
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
