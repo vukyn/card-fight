@@ -18,6 +18,7 @@ import (
 	"github.com/vukyn/card-fight/internal/chat"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
+	"github.com/vukyn/card-fight/internal/shop"
 	"github.com/vukyn/card-fight/internal/web"
 )
 
@@ -41,7 +42,7 @@ func loopbackURL(addr string) (string, error) {
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
-	data := flag.String("data", "data", "data directory (cards/, decks/)")
+	data := flag.String("data", "data", "data directory (cards/, decks/, packs/)")
 	agentDir := flag.String("agent-dir", "agent", "directory with strategy.md and lessons.md")
 	runs := flag.String("runs", "runs", "directory for match logs")
 	claudeBin := flag.String("claude", "claude", "claude CLI binary")
@@ -65,6 +66,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	packs, err := shop.LoadPacks(filepath.Join(*data, "packs"), meta)
+	if err != nil {
+		log.Fatal(err)
+	}
 	launcher := agent.NewLauncher(agent.Config{
 		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
 		AgentDir: *agentDir, ServerURL: url,
@@ -73,6 +78,7 @@ func main() {
 		RunsDir:   *runs,
 		ImagesDir: filepath.Join(*data, "cards", "images"),
 		Meta:      meta,
+		Packs:     packs,
 		UI:        web.FS(),
 	}
 	var chatService *chat.Service

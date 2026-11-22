@@ -41,6 +41,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 
 - `data/cards/images/` — ảnh lá bài; khai báo bằng `image: <tên-file>` dưới một printing trong `printings:` của lá bài (chỉ tên file, đuôi `.png/.jpg/.jpeg/.webp`). Ảnh phải do bạn tự vẽ hoặc có giấy phép tự do (CC); không dùng artwork của game có sẵn.
 - `data/cards/*.yaml` — định nghĩa bài. `data/decks/*.yaml` — deck (30 lá).
+- `data/packs/*.yaml` — gói bài của cửa hàng, mỗi file một gói (`series`, `size`, bảng tỉ lệ theo slot, `printing.special`); server nạp và kiểm tra khi khởi động.
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
 - `agent/lessons.md` — bài học agent tự ghi sau mỗi ván (được git theo dõi). Bản cũ nằm ở `agent/lessons.history/<match-id>.md` (gitignore).
 - `runs/<match-id>/` (gitignore): `log.jsonl` (event log đầy đủ, kèm `reason` của agent), `agent-stream.jsonl` (stream thô từ claude), `agent/` (thư mục làm việc của agent: `CLAUDE.md` sinh ra + `.mcp.json`), `chat.jsonl` (lịch sử chat), `chat/` (thư mục làm việc của chat Claude).

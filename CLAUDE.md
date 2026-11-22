@@ -30,12 +30,14 @@ internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; 
 internal/cards/       loads and validates YAML cards and decks
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
+internal/shop/        pack loading + roll (packs from data/packs)
 internal/web/         go:embed of the built UI (dist/ is gitignored except .gitkeep)
 internal/mcpserver/   MCP streamable-HTTP adapter at /mcp/{matchID} (server name `cardfight`)
 internal/agent/       spawns/restarts `claude`, parses stream-json, builds the agent workdir,
                       post-game review, FileLessons (agent/lessons.md)
 ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
 data/cards, data/decks  card and deck YAML (decks are 30 cards)
+data/packs            pack YAML (shop packs and their roll tables)
 agent/strategy.md     hand-written strategy, merged into the agent prompt
 agent/lessons.md      lessons the agent writes itself (see invariants)
 runs/<match-id>/      per-match logs + the agent workdir (gitignored)
@@ -162,6 +164,14 @@ directories and `0o600` for files.
   `readOnly` + `aria-disabled`, never `disabled`: a disabled input drops its focus to `body`,
   and the table would then play the letters typed for the chat. The UI never evaluates rules: it
   only offers `legal` actions.
+- **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab/Enter pick a pack and press
+  `Mở gói`, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
+  Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật
+  hết`) flips the rest; in the overview Enter opens the card detail, Esc closes it, then returns to
+  the shop (Esc also leaves from the unopened pack and the error). The steps are a pure reducer
+  (`utils/packOpening.ts`): an event that does not fit the step changes nothing, so a held Enter
+  posts `POST /api/packs/{id}/open` once. Buttons sit in a `data-native-keys` bar and keep their
+  own Enter/Space. Every animation is a theme keyframe; under reduced motion each becomes `fadeIn`.
 
 ## Gotchas
 

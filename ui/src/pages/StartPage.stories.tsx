@@ -95,3 +95,13 @@ export const Forced: Story = {
 		await expect(createMatch).toHaveBeenCalledTimes(1);
 	},
 };
+
+/** The shop entry asks the app to move to `#shop`. */
+export const ShopEntry: Story = {
+	args: { onShop: fn() },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Cửa hàng" }));
+		await expect(args.onShop).toHaveBeenCalledTimes(1);
+	},
+};

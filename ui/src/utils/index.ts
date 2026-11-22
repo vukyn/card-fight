@@ -15,3 +15,4 @@ export * from "./replayMarks";
 export * from "./matchHash";
 export * from "./boardEffects";
 export * from "./chatLock";
+export * from "./packOpening";

@@ -14,6 +14,8 @@ export interface StartPageProps {
 	force?: boolean;
 	/** A match was created; the app moves to it (`location.hash = id`). */
 	onStarted: (id: string) => void;
+	/** The `Cửa hàng` entry was chosen; the app moves to the shop (`location.hash = "shop"`). */
+	onShop?: () => void;
 	/** Swapped for fakes in stories. */
 	api?: StartPageApi;
 }
@@ -23,7 +25,7 @@ const REAL_API: StartPageApi = { getDecks, createMatch };
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Deck choice and match creation; a 409 asks before stopping the unfinished match. */
-export function StartPage({ force = false, onStarted, api = REAL_API }: StartPageProps) {
+export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: StartPageProps) {
 	const [decks, setDecks] = useState<DeckOption[]>([]);
 	const [picked, setPicked] = useState<Record<DeckSeat, string>>({ human: "", agent: "" });
 	const [focused, setFocused] = useState<StartFocus>("human");
@@ -74,6 +76,7 @@ export function StartPage({ force = false, onStarted, api = REAL_API }: StartPag
 				onPick={(seat, key) => setPicked((previous) => ({ ...previous, [seat]: key }))}
 				onFocusChange={setFocused}
 				onStart={() => void start(force)}
+				onShop={onShop}
 			/>
 			<ConfirmDialog
 				open={conflict !== undefined}
