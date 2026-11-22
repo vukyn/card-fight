@@ -1,0 +1,11 @@
+id: fix
+name: Fixture
+series: FIX
+size: 5
+slots:
+  - count: 4
+    rarity: { common: 60, rare: 28, epic: 10, legendary: 2 }
+  - count: 1
+    rarity: { rare: 75, epic: 20, legendary: 5 }
+printing:
+  special: 5

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"math/rand/v2"
 	"mime"
 	"net"
 	"net/http"
@@ -20,6 +21,7 @@ import (
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/shop"
 )
 
 // Seats: the human always sits at seat 0, the agent at seat 1.
@@ -67,6 +69,11 @@ type Config struct {
 	Ruleset engine.Ruleset
 	// Chat is the banter chat; nil switches chat off for every match.
 	Chat ChatService
+	// Packs is the pack catalog; nil means no packs (the list is empty, opening is 404).
+	Packs *shop.Catalog
+	// PackSource feeds the pack roll; nil means a PCG seeded from time.Now().UnixNano().
+	// It is separate from Seed on purpose: opening never touches the match shuffle.
+	PackSource rand.Source
 }
 
 type Server struct {
@@ -74,6 +81,9 @@ type Server struct {
 	pool     map[string]engine.Card
 	decks    map[string]cards.Deck
 	launcher AgentLauncher
+
+	packMu  sync.Mutex // guards packRng
+	packRng *rand.Rand
 
 	mu      sync.Mutex
 	matches map[string]*match.Match
@@ -88,7 +98,10 @@ func New(cfg Config, pool map[string]engine.Card, decks map[string]cards.Deck, l
 	if cfg.Ruleset == (engine.Ruleset{}) {
 		cfg.Ruleset = engine.DefaultRuleset()
 	}
-	return &Server{cfg: cfg, pool: pool, decks: decks, launcher: launcher, matches: map[string]*match.Match{}}
+	if cfg.PackSource == nil {
+		cfg.PackSource = rand.NewPCG(uint64(time.Now().UnixNano()), 0x9e3779b97f4a7c15)
+	}
+	return &Server{cfg: cfg, pool: pool, decks: decks, launcher: launcher, packRng: rand.New(cfg.PackSource), matches: map[string]*match.Match{}}
 }
 
 // SetMCPHandler mounts h under /mcp/. Call before Handler().
@@ -110,6 +123,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/cards", s.handleCards)
 	mux.HandleFunc("GET /cards/img/{file}", s.handleCardImage)
 	mux.HandleFunc("POST /api/matches", s.handleCreate)
+	mux.HandleFunc("GET /api/packs", s.handlePacks)
+	mux.HandleFunc("POST /api/packs/{id}/open", s.handleOpenPack)
 	mux.HandleFunc("GET /ws/matches/{id}", s.handleWS)
 	s.mu.Lock()
 	if s.mcp != nil {
