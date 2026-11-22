@@ -19,6 +19,8 @@ type Card struct {
 	// Printing is the card's look (display only). No rule reads it, and the agent
 	// never sees it: see StripPrinting.
 	Printing string `json:"printing,omitempty"`
+	// Text is the card's effect text (display and agent rules text). No rule reads it.
+	Text string `json:"text,omitempty"`
 }
 
 type Ruleset struct {
@@ -61,6 +63,7 @@ const (
 	EvEndBattle    EventType = "end_battle"
 	EvEndTurn      EventType = "end_turn"
 	EvDiscard      EventType = "discard"
+	EvEffect       EventType = "effect"
 	EvGameOver     EventType = "game_over"
 )
 

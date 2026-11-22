@@ -21,12 +21,14 @@ type Game struct {
 	over     bool
 	winner   PlayerID
 
+	effects Effects // nil = no card effects
+
 	rng *rand.Rand
 	log []Event
 }
 
 // New validates decks, shuffles them, tosses a coin for first player and deals opening hands.
-func New(r Ruleset, decks [2][]Card, seed int64) (*Game, error) {
+func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) {
 	for p, d := range decks {
 		if len(d) != r.DeckSize {
 			return nil, fmt.Errorf("%w: player %d deck has %d cards, want %d", ErrBadDeck, p, len(d), r.DeckSize)
@@ -41,6 +43,9 @@ func New(r Ruleset, decks [2][]Card, seed int64) (*Game, error) {
 		rules: r,
 		rng:   rand.New(rand.NewPCG(uint64(seed), uint64(seed)^0x9e3779b97f4a7c15)), // #nosec G404 -- deterministic seeded shuffle, not a security token
 		turn:  1,
+	}
+	for _, opt := range opts {
+		opt(g)
 	}
 	for p := range decks {
 		g.decks[p] = slices.Clone(decks[p])

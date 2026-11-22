@@ -1,0 +1,158 @@
+package engine
+
+import (
+	"reflect"
+	"testing"
+)
+
+// fakeEffects draws one card for the owner of any destroyed goblin_scout.
+type fakeEffects struct{ calls int }
+
+func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
+	f.calls++
+	if card.ID == "goblin_scout" {
+		api.Draw(owner, 1)
+	}
+}
+
+func goblin(atk, def int, st Stance) *Unit {
+	return &Unit{Card: Card{ID: "goblin_scout", Name: "Goblin", ATK: atk, DEF: def}, Stance: st, SummonedTurn: 1}
+}
+
+// effectDuel: p0 attacks p1's slot 0; both sides have decks; effects installed when e != nil.
+func effectDuel(t *testing.T, e Effects, atker, defender *Unit) *Game {
+	t.Helper()
+	g := setup(t)
+	if e != nil {
+		g.effects = e
+	}
+	g.forcePhase(PhaseBattle)
+	g.setField(0, atker)
+	g.setField(1, defender)
+	return g
+}
+
+func TestEffectDrawsOnDestroyDefense(t *testing.T) {
+	g := effectDuel(t, &fakeEffects{}, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
+	mustApply(t, g, 0, "attack:0:0")
+	if len(g.hands[1]) != 1 || len(g.hands[0]) != 0 {
+		t.Fatalf("hands %d %d", len(g.hands[0]), len(g.hands[1]))
+	}
+}
+
+func TestEffectDrawsOnDestroyAttack(t *testing.T) {
+	g := effectDuel(t, &fakeEffects{}, unit(7, 0, StanceAttack, 1), goblin(2, 0, StanceAttack))
+	mustApply(t, g, 0, "attack:0:0")
+	if len(g.hands[1]) != 1 {
+		t.Fatalf("hand %d", len(g.hands[1]))
+	}
+}
+
+func TestEffectDrawsWhenAttackerDies(t *testing.T) {
+	g := effectDuel(t, &fakeEffects{}, goblin(2, 0, StanceAttack), unit(6, 0, StanceAttack, 1))
+	mustApply(t, g, 0, "attack:0:0")
+	if len(g.hands[0]) != 1 || len(g.hands[1]) != 0 {
+		t.Fatalf("hands %d %d", len(g.hands[0]), len(g.hands[1]))
+	}
+}
+
+func TestEffectTieBothDraw(t *testing.T) {
+	g := effectDuel(t, &fakeEffects{}, goblin(4, 0, StanceAttack), goblin(4, 0, StanceAttack))
+	mustApply(t, g, 0, "attack:0:0")
+	if len(g.hands[0]) != 1 || len(g.hands[1]) != 1 {
+		t.Fatalf("hands %d %d", len(g.hands[0]), len(g.hands[1]))
+	}
+	var drawers []PlayerID
+	for _, e := range g.Log() {
+		if e.Type == EvDraw && e.Seq > 0 {
+			drawers = append(drawers, e.Player)
+		}
+	}
+	n := len(drawers)
+	if n < 2 || drawers[n-2] != 1 || drawers[n-1] != 0 {
+		t.Fatalf("draw order %v, want defender (1) then attacker (0)", drawers)
+	}
+}
+
+func TestEffectEmptyDeckDrawsNothingNoLoss(t *testing.T) {
+	g := effectDuel(t, &fakeEffects{}, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
+	g.decks[1] = nil
+	mustApply(t, g, 0, "attack:0:0")
+	if len(g.hands[1]) != 0 {
+		t.Fatal("drew from empty deck")
+	}
+	if _, over := g.Winner(); over {
+		t.Fatal("game ended by empty-deck effect draw")
+	}
+}
+
+func TestEffectEventBeforeDraw(t *testing.T) {
+	g := effectDuel(t, &fakeEffects{}, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
+	mustApply(t, g, 0, "attack:0:0")
+	log := g.Log()
+	found := false
+	for i, e := range log {
+		if e.Type != EvEffect {
+			continue
+		}
+		found = true
+		if e.Player != 1 || e.Card == nil || e.Card.ID != "goblin_scout" || e.Detail != "destroyed" {
+			t.Fatalf("effect event %+v", e)
+		}
+		if i+1 >= len(log) || log[i+1].Type != EvDraw || log[i+1].Player != 1 {
+			t.Fatalf("event after effect: %+v", log[i+1:])
+		}
+	}
+	if !found {
+		t.Fatal("no effect event")
+	}
+}
+
+func TestNoEffectsWithoutOption(t *testing.T) {
+	plain := effectDuel(t, nil, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
+	mustApply(t, plain, 0, "attack:0:0")
+	for _, e := range plain.Log() {
+		if e.Type == EvEffect {
+			t.Fatal("effect event without Effects")
+		}
+	}
+	if len(plain.hands[1]) != 0 {
+		t.Fatal("drew without Effects")
+	}
+	// New with no option leaves the hook off.
+	g, err := New(DefaultRuleset(), [2][]Card{deckOf(30, 10, 10), deckOf(30, 10, 10)}, 1)
+	if err != nil || g.effects != nil {
+		t.Fatalf("err=%v effects=%v", err, g.effects)
+	}
+	// With the option the log gains only effect+draw events.
+	g2, err := New(DefaultRuleset(), [2][]Card{deckOf(30, 10, 10), deckOf(30, 10, 10)}, 1, WithEffects(&fakeEffects{}))
+	if err != nil || !reflect.DeepEqual(g.Log(), g2.Log()) {
+		t.Fatal("option changed the opening log")
+	}
+}
+
+func TestStripPrintingKeepsText(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = []Card{{ID: "a", Text: "hello", Printing: "foil"}}
+	g.setField(0, &Unit{Card: Card{ID: "b", Text: "field", Printing: "foil"}, Stance: StanceAttack})
+	v := StripPrinting(g.View(0))
+	if v.Me.Hand[0].Text != "hello" || v.Me.Hand[0].Printing != "" || v.Me.Field[0].Card.Text != "field" {
+		t.Fatalf("%+v", v.Me)
+	}
+}
+
+func TestViewEventsHidesEffectDraw(t *testing.T) {
+	g := effectDuel(t, &fakeEffects{}, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
+	mustApply(t, g, 0, "attack:0:0")
+	evts := ViewEvents(g.Log(), 0) // viewer is the attacker; the draw is the defender's
+	for i, e := range evts {
+		if e.Type == EvEffect {
+			if e.Card == nil {
+				t.Fatal("effect card should be public")
+			}
+			if evts[i+1].Type != EvDraw || evts[i+1].Card != nil {
+				t.Fatalf("opponent sees the effect draw: %+v", evts[i+1])
+			}
+		}
+	}
+}

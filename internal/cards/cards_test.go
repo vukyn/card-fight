@@ -358,3 +358,59 @@ func TestDeckUnknownKeyRejected(t *testing.T) {
 		t.Fatalf("err=%v, want load error naming typo.yaml", err)
 	}
 }
+
+func poolWithCard(t *testing.T, extra string) (map[string]engine.Card, map[string]CardMeta, error) {
+	t.Helper()
+	dir := t.TempDir()
+	body := "series: { code: TST, name: Test }\ncards:\n  - id: x\n    no: 1\n    name: X\n    atk: 1\n    def: 1\n    rarity: common\n    printings: [{ style: normal }]\n" + extra
+	if err := os.WriteFile(filepath.Join(dir, "x.yaml"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return LoadPool(dir)
+}
+
+func TestEffectLoaded(t *testing.T) {
+	pool, meta, err := poolWithCard(t, "    effect: { script: draw.lua, text: Draw a card. }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pool["x"].Text != "Draw a card." {
+		t.Fatalf("text %q", pool["x"].Text)
+	}
+	if e := meta["x"].Effect; e == nil || e.Script != "draw.lua" || e.Text != "Draw a card." {
+		t.Fatalf("effect %+v", e)
+	}
+}
+
+func TestEffectAbsentIsNil(t *testing.T) {
+	_, meta, err := poolWithCard(t, "")
+	if err != nil || meta["x"].Effect != nil {
+		t.Fatalf("err=%v effect=%+v", err, meta["x"].Effect)
+	}
+}
+
+func TestEffectTextWithoutScriptRejected(t *testing.T) {
+	if _, _, err := poolWithCard(t, "    effect: { text: Draw a card. }\n"); err == nil {
+		t.Fatal("want error")
+	}
+}
+
+func TestEffectScriptWithoutTextRejected(t *testing.T) {
+	if _, _, err := poolWithCard(t, "    effect: { script: draw.lua }\n"); err == nil {
+		t.Fatal("want error")
+	}
+}
+
+func TestEffectScriptBadNameRejected(t *testing.T) {
+	for _, name := range []string{"a/b.lua", "../x.lua", "x.txt"} {
+		if _, _, err := poolWithCard(t, "    effect: { script: "+name+", text: T }\n"); err == nil {
+			t.Errorf("%q accepted", name)
+		}
+	}
+}
+
+func TestEffectUnknownKeyRejected(t *testing.T) {
+	if _, _, err := poolWithCard(t, "    effect: { script: draw.lua, text: T, extra: 1 }\n"); err == nil {
+		t.Fatal("want error")
+	}
+}

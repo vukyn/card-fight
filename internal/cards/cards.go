@@ -45,6 +45,7 @@ type CardMeta struct {
 	No        int
 	Rarity    string
 	Printings []Printing
+	Effect    *Effect // nil when the card has none
 }
 
 var (
@@ -53,6 +54,13 @@ var (
 )
 
 func validRarity(r string) bool { return rarities[r] }
+
+// Effect is a card's scripted effect: Script is a bare .lua file name, Text the
+// rules text shown to players.
+type Effect struct {
+	Script string `yaml:"script"`
+	Text   string `yaml:"text"`
+}
 
 type printingYAML struct {
 	Style string `yaml:"style"`
@@ -67,6 +75,7 @@ type cardYAML struct {
 	DEF       int            `yaml:"def"`
 	Rarity    string         `yaml:"rarity"`
 	Printings []printingYAML `yaml:"printings"`
+	Effect    *Effect        `yaml:"effect"`
 }
 
 type cardFileYAML struct {
@@ -184,8 +193,18 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, error) {
 				}
 				printings = append(printings, Printing{Style: p.Style, Image: image})
 			}
-			pool[c.ID] = engine.Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: printings[0].Style}
-			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings}
+			card := engine.Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: printings[0].Style}
+			if c.Effect != nil {
+				if c.Effect.Script == "" || strings.TrimSpace(c.Effect.Text) == "" {
+					return nil, nil, fmt.Errorf("%s: card %q effect needs both script and text", f, c.ID)
+				}
+				if !ValidScriptName(c.Effect.Script) {
+					return nil, nil, fmt.Errorf("%s: card %q effect script %q must be a bare .lua file name", f, c.ID, c.Effect.Script)
+				}
+				card.Text = c.Effect.Text
+			}
+			pool[c.ID] = card
+			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effect: c.Effect}
 		}
 	}
 	return pool, meta, nil
@@ -258,4 +277,13 @@ func ValidImageName(name string) bool {
 		return len(name) > len(filepath.Ext(name))
 	}
 	return false
+}
+
+// ValidScriptName accepts a bare file name (no path separator, no "..", no NUL)
+// ending in .lua with a non-empty stem.
+func ValidScriptName(name string) bool {
+	if strings.ContainsAny(name, `/\`) || strings.Contains(name, "..") || strings.ContainsRune(name, 0) {
+		return false
+	}
+	return strings.HasSuffix(name, ".lua") && len(name) > len(".lua")
 }
