@@ -31,11 +31,12 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		No        int          `json:"no"`
 		Rarity    string       `json:"rarity"`
 		Printings []printing   `json:"printings"`
+		Text      string       `json:"text,omitempty"` // effect text; omitted when the card has none
 	}
 	out := make([]item, 0, len(s.pool))
 	for id, c := range s.pool {
 		m := s.cfg.Meta[id]
-		it := item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: m.Series, No: m.No, Rarity: m.Rarity, Printings: []printing{}}
+		it := item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: m.Series, No: m.No, Rarity: m.Rarity, Printings: []printing{}, Text: c.Text}
 		for _, p := range m.Printings {
 			pr := printing{Style: p.Style}
 			if p.Image != "" {

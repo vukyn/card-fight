@@ -16,6 +16,7 @@ import (
 	"github.com/vukyn/card-fight/internal/agent"
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/chat"
+	"github.com/vukyn/card-fight/internal/effects"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
 	"github.com/vukyn/card-fight/internal/shop"
@@ -66,6 +67,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	runner, err := effects.Load(filepath.Join(*data, "cards", "effects"), meta)
+	if err != nil {
+		log.Fatal(err)
+	}
 	packs, err := shop.LoadPacks(filepath.Join(*data, "packs"), meta)
 	if err != nil {
 		log.Fatal(err)
@@ -80,6 +85,7 @@ func main() {
 		Meta:      meta,
 		Packs:     packs,
 		UI:        web.FS(),
+		Effects:   runner,
 	}
 	var chatService *chat.Service
 	if *chatOn {

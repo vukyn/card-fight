@@ -17,6 +17,9 @@ cards:
         image: goblin_scout.webp
       - style: manga
         image: goblin_scout_manga.webp
+    effect:
+      script: goblin_scout.lua
+      text: "Khi bị phá: rút 1 lá."
   - id: slime
     no: 2
     name: Slime

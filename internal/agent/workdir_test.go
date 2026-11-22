@@ -168,3 +168,28 @@ func TestPrepareWorkdirEmptyLessonsTitleOnly(t *testing.T) {
 		t.Errorf("title-only lessons should render as (chưa có):\n%s", md)
 	}
 }
+
+// TestPromptExplainsCardText: the agent learns what a card's `text` means, with the
+// Goblin Scout example and the empty-deck rule.
+func TestPromptExplainsCardText(t *testing.T) {
+	m := newTestMatch(t, "m-text")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := string(md)
+	if i, j := strings.Index(rules, "## Luật chơi"), strings.Index(rules, "## Field trong `view`"); i < 0 || j < i {
+		t.Fatal("rules section not found")
+	} else {
+		rules = rules[i:j]
+	}
+	for _, s := range []string{"`text`", "Khi bị phá: rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
+		if !strings.Contains(rules, s) {
+			t.Errorf("rules section missing %q", s)
+		}
+	}
+}

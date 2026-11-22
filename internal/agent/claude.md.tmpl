@@ -32,6 +32,9 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 - **Thắng**: HP đối thủ ≤ 0, hoặc đối thủ deck-out.
 - Bài bị phá → mộ (discard) của chủ; ô của nó thành trống, các lá khác **không** dồn chỗ.
+- Một lá có thể có `text`: đó là hiệu ứng của lá, engine tự áp dụng (bạn không cần và không thể kích hoạt bằng tay).
+  Ví dụ `text` "Khi bị phá: rút 1 lá." nghĩa là khi lá đó bị phá, chủ của nó rút 1 lá; nếu deck rỗng thì
+  không rút gì và **không thua** (khác với Draw phase).
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`

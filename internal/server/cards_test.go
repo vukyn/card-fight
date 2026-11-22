@@ -178,3 +178,33 @@ func TestCardImageNameWithSpace(t *testing.T) {
 		t.Fatalf("status = %d body = %q", resp.StatusCode, body)
 	}
 }
+
+// TestAPICardsText: a card's effect text is listed, and omitted when it has none.
+func TestAPICardsText(t *testing.T) {
+	pool := map[string]engine.Card{
+		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 1, Text: "Khi bị phá: rút 1 lá."},
+		"slime":        {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
+	}
+	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
+		"goblin_scout": bas(1, "common", cards.Printing{Style: "normal"}),
+		"slime":        bas(2, "common", cards.Printing{Style: "normal"}),
+	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	t.Cleanup(s.Close)
+	resp, err := http.Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out) != 2 || out[0]["text"] != "Khi bị phá: rút 1 lá." {
+		t.Fatalf("out = %v", out)
+	}
+	if _, has := out[1]["text"]; has {
+		t.Fatalf("slime has no effect, text must be omitted: %v", out[1])
+	}
+}

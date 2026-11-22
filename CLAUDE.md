@@ -28,6 +28,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 cmd/arena/            flags, loopback check, wiring, graceful shutdown
 internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset; phase state machine in phase.go (`enterPhase` is the single phase-transition point)
 internal/cards/       loads and validates YAML cards and decks
+internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behind engine.Effects
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
 internal/shop/        pack loading + roll (packs from data/packs)
@@ -37,6 +38,7 @@ internal/agent/       spawns/restarts `claude`, parses stream-json, builds the a
                       post-game review, FileLessons (agent/lessons.md)
 ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
 data/cards, data/decks  card and deck YAML (decks are 30 cards)
+data/cards/effects    card effect scripts (.lua), named by a card's `effect.script`
 data/packs            pack YAML (shop packs and their roll tables)
 agent/strategy.md     hand-written strategy, merged into the agent prompt
 agent/lessons.md      lessons the agent writes itself (see invariants)
@@ -130,6 +132,31 @@ the launcher resumes the session with a review prompt; the agent calls `submit_l
 **Deterministic shuffle.** `internal/engine/game.go` seeds `math/rand/v2` PCG from the match
 seed on purpose: a seed reproduces a match, and tests pick seeds for a known first player. It is
 not a security token, so do not switch it to `crypto/rand` (the line carries a `#nosec G404`).
+
+**Card effects run in a Lua sandbox** (`EFX-001`). A card's `effect.script` is data, but it
+runs inside the game server, so `internal/effects` (`sandbox.go`, `effects.go`) keeps it boxed:
+
+- **A fresh `*lua.LState` per hook call**, created with `SkipOpenLibs: true`; scripts are compiled
+  once at load to `*lua.FunctionProto`, so no state survives between calls or matches.
+- **Only `base`, `table`, `string` and `math` are opened.** `os`, `io`, `package`, `debug`,
+  `channel` and `coroutine` are never opened.
+- **Removed:** `dofile`, `loadfile`, `load`, `loadstring`, `require`, `module`, `collectgarbage`,
+  `getfenv`, `setfenv`, `newproxy`, `print`, `_printregs`, `math.random`, `math.randomseed`
+  (no randomness or clock, so a seed still replays a match exactly).
+- **Every call runs under a 50 ms context deadline** (`callTimeout`); a runaway loop is cut, even
+  inside `pcall`. A script error or the deadline stops that effect only: actions it already took
+  stand, the error is logged with the card id, and the match goes on.
+- **The host API is narrow:** hook `on_destroyed(ctx)`; `ctx.owner` (0/1), `ctx.card` (a fresh copy
+  of `{id, name, atk, def}`, never read back) and `ctx.draw(player, n)` (player 0/1, integer
+  `1 <= n <= 5`, anything else is a script error; returns the number drawn; an empty deck draws
+  nothing and never loses). Scripts get no engine state, hands, deck order or RNG.
+- **Load errors stop startup**, naming the file: a script that is missing, does not compile or
+  fails at its top level, defines no known hook, or defines an unknown `on_*` function. Scripts
+  are opened through `os.Root` with bare `.lua` names only (`cards.ValidScriptName`).
+
+Widening any of this (a library, a global, a trigger, an API function, the deadline) needs an
+owner decision, like the agent sandbox. `TestSandboxNoOS`, `TestSandboxGlobalsRemoved` and
+`TestInfiniteLoopCutByDeadline` guard it.
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
 directories and `0o600` for files.

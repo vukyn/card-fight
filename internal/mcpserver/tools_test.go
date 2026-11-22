@@ -41,9 +41,15 @@ func setup(t *testing.T, agentFirst bool) (*match.Match, *mcp.ClientSession, *fa
 // setupRules is setup with a caller-chosen ruleset; decks hold rs.DeckSize cards.
 func setupRules(t *testing.T, rs engine.Ruleset, agentFirst bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
+	return setupGame(t, rs, [2][]engine.Card{namedDeck(rs.DeckSize, "<SECRET-%03d>", "s"), namedDeck(rs.DeckSize, "<AGENT-%03d>", "a")}, agentFirst)
+}
+
+// setupGame is setupRules with caller-chosen decks and engine options.
+func setupGame(t *testing.T, rs engine.Ruleset, decks [2][]engine.Card, agentFirst bool, opts ...engine.Option) (*match.Match, *mcp.ClientSession, *fakeLessons) {
+	t.Helper()
 	var g *engine.Game
 	for seed := int64(1); seed < 100 && g == nil; seed++ {
-		gg, err := engine.New(rs, [2][]engine.Card{namedDeck(rs.DeckSize, "<SECRET-%03d>", "s"), namedDeck(rs.DeckSize, "<AGENT-%03d>", "a")}, seed)
+		gg, err := engine.New(rs, decks, seed, opts...)
 		if err != nil {
 			t.Fatal(err)
 		}
