@@ -190,8 +190,8 @@ const config = defineConfig({
 					epic: { value: "#9b5de5" },
 					legendary: { value: "#f2b705" },
 				},
-				// Token frame (a card an effect created): silver dashed border and the `TOKEN` tab.
-				// The edge is dark enough to read on both parchment and the felt; tab ink on tab fill clears 4.5:1.
+				// Token frame (a card an effect created): silver dashed border and a circled "T" mark.
+				// The edge is dark enough to read on both parchment and the felt; mark ink on its fill clears 4.5:1.
 				token: {
 					edge: { value: "#9aa4b4" },
 					tab: { value: "#e3e7ee" },

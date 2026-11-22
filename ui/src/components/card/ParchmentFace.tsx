@@ -3,7 +3,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
-import { TokenBand } from "./TokenBand";
+import { TokenMark } from "./TokenMark";
 import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 // Detail size scales with the panel through container units (CardFace makes
@@ -41,7 +41,7 @@ const SPEC: Record<CardSize, {
 
 /**
  * Printing "Thường": cream card, bronze border, name band, framed art, round stat pills.
- * A token swaps the bronze border for a silver dashed one and the rarity gem for the `TOKEN` tab.
+ * A token swaps the bronze border for a silver dashed one and the rarity gem for a circled "T".
  */
 export function ParchmentFace({ card, image, rarity, size, effectText, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
@@ -74,12 +74,11 @@ export function ParchmentFace({ card, image, rarity, size, effectText, artOverla
 				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700">
 					{card.name}
 				</Text>
-				{!token && rarity && <RarityMark rarity={rarity} size={size} />}
+				{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}
 			</Flex>
 			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="parchment.edge" rounded="3px" overflow="hidden" position="relative">
 				<CardArt src={image} alt="" fit="frame" />
 				{artOverlay}
-				{token && <TokenBand size={size} />}
 			</Box>
 			{effect && (
 				<Text

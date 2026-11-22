@@ -478,8 +478,8 @@ const TOKEN_SIZES = ["board", "hand", "detail"] as const;
 /**
  * Slime con, the token Slime summons, in every printing a token has, at every size, with the
  * owner's art. A token wears a silver dashed border (ink on manga, which stays black and white)
- * and a `TOKEN` tab where a real card has its rarity gem. The real Slime sits beside it at the
- * end, for comparison.
+ * and a circled "T" in the name row, where a real card has its rarity gem. The real Slime sits
+ * beside it at the end, for comparison.
  */
 export const TokenFrames: Story = {
 	render: () => (
@@ -533,17 +533,23 @@ export const TokenFrames: Story = {
 				const frame = face!.querySelector<HTMLElement>("[data-token-frame]");
 				await expect(frame, `${style} ${size} frame`).not.toBeNull();
 				await expect(getComputedStyle(frame!).borderTopStyle).toBe("dashed");
-				const band = within(face!).getByRole("img", { name: "Token" });
-				await expect(band).toHaveTextContent("TOKEN");
-				await expect(within(face!).queryByRole("img", { name: /Độ hiếm/ })).toBeNull();
-				// The tab sits wholly inside the card, so the frame never clips it.
-				const outer = face!.getBoundingClientRect();
-				const tab = band.getBoundingClientRect();
-				await expect(tab.width).toBeGreaterThan(0);
-				await expect(tab.left >= outer.left && tab.right <= outer.right && tab.top >= outer.top && tab.bottom <= outer.bottom).toBe(true);
-				// The name keeps its full width: the tab never pushes it into "…".
+				const mark = within(face!).getByRole("img", { name: "Token" });
+				await expect(mark).toHaveAttribute("data-token-mark");
+				await expect(mark).toHaveTextContent(/^T$/);
+				await expect(getComputedStyle(mark).borderTopLeftRadius).not.toBe("0px");
+				// In the name row, after the name: the place a real card keeps for its rarity gem.
 				const name = within(face!).getByTitle("Slime con");
-				await expect(name.scrollWidth, `${style} ${size} name`).toBeLessThanOrEqual(name.clientWidth);
+				await expect(mark.parentElement, `${style} ${size} row`).toBe(name.parentElement);
+				await expect(name.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+				const box = mark.getBoundingClientRect();
+				await expect(box.width).toBeGreaterThan(0);
+				await expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+				// Nothing is laid over the art any more, and no rarity gem shows.
+				await expect(face!.querySelector("[data-token-band]")).toBeNull();
+				await expect(face!).not.toHaveTextContent("TOKEN");
+				await expect(within(face!).queryByRole("img", { name: /Độ hiếm/ })).toBeNull();
+				// At detail size the name still shrinks to fit beside the mark.
+				if (size === "detail") await expect(name.scrollWidth, `${style} name`).toBeLessThanOrEqual(name.clientWidth);
 			}
 		}
 		// The real Slime beside it keeps its gem and its solid frame.

@@ -2,7 +2,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
-import { TokenBand } from "./TokenBand";
+import { TokenMark } from "./TokenMark";
 import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
@@ -35,7 +35,7 @@ const SPEC: Record<CardSize, {
 /**
  * "Manga": white paper, a thick ink border, screentone dots behind the art, heavy type.
  * A token keeps the ink (the face stays black and white) but dashes the border, and wears the
- * `TOKEN` tab in place of the rarity gem.
+ * circled "T" (ink on paper) in place of the rarity gem.
  */
 export function MangaFace({ card, image, rarity, size, effectText }: FaceProps) {
 	const spec = SPEC[size];
@@ -64,11 +64,10 @@ export function MangaFace({ card, image, rarity, size, effectText }: FaceProps) 
 				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88)} fontWeight="900" textTransform="uppercase">
 					{card.name}
 				</Text>
-				{!token && rarity && <RarityMark rarity={rarity} size={size} />}
+				{token ? <TokenMark size={size} tone="ink" /> : rarity && <RarityMark rarity={rarity} size={size} />}
 			</Flex>
-			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="manga.ink" overflow="hidden" position="relative">
+			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="manga.ink" overflow="hidden">
 				<CardArt src={image} alt="" fit="tone" />
-				{token && <TokenBand size={size} />}
 			</Box>
 			{effect && (
 				<Text flexShrink={0} lineClamp={4} fontSize={spec.effect} fontWeight="700">
