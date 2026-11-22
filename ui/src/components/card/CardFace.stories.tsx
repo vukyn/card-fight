@@ -407,3 +407,38 @@ export const GoblinScoutArt: Story = {
 		});
 	},
 };
+
+/**
+ * The owner's Legendary Dragon art (`data/cards/images/legendary_dragon.webp`) on its normal printing,
+ * at every size, to check how each art window crops it (the Gemini mark sits bottom right).
+ */
+const DRAGON_SIZES = [
+	{ size: "detail" as const, label: "Chi tiết", width: "280px" },
+	{ size: "hand" as const, label: "Trên tay" },
+	{ size: "board" as const, label: "Trên bàn" },
+];
+
+export const LegendaryDragonArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{DRAGON_SIZES.map(({ size, label, width }) => (
+				<Labeled key={size} caption={label}>
+					<Box w={width}>
+						<CardFace card={card("legendary_dragon")} image="/cards/img/legendary_dragon.webp" style="normal" rarity="legendary" size={size} />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(DRAGON_SIZES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+		// At detail size the long name shrinks to fit its band instead of ending in "…".
+		const names = [...canvasElement.querySelectorAll<HTMLElement>('[title="Legendary Dragon"]')];
+		await expect(names).toHaveLength(DRAGON_SIZES.length);
+		await expect(names[0].scrollWidth).toBeLessThanOrEqual(names[0].clientWidth);
+	},
+};

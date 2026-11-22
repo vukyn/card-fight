@@ -2,7 +2,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
-import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
+import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -51,7 +51,7 @@ export function MangaFace({ card, image, rarity, size, effectText }: FaceProps) 
 			lineHeight="1.25"
 		>
 			<Flex flexShrink={0} align="center" gap="1" borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
-				<Text flex="1" minW="0" truncate title={card.name} fontSize={spec.name} fontWeight="900" textTransform="uppercase">
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88)} fontWeight="900" textTransform="uppercase">
 					{card.name}
 				</Text>
 				{rarity && <RarityMark rarity={rarity} size={size} />}
