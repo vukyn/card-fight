@@ -53,16 +53,44 @@ func newState() *lua.LState {
 	for _, name := range removedMath {
 		mathLib.RawSetString(name, lua.LNil)
 	}
-	// The string table is also the strings' metatable __index, so ("x"):rep(n) uses it too.
-	L.GetGlobal(lua.StringLibName).(*lua.LTable).RawSetString("rep", L.NewFunction(cappedRep))
+	restrictString(L, L.GetGlobal(lua.StringLibName).(*lua.LTable))
+	tableLib := L.GetGlobal(lua.TabLibName).(*lua.LTable)
+	tableLib.RawSetString("concat", L.NewFunction(cappedConcat(tableLib.RawGetString("concat").(*lua.LFunction).GFunction)))
 	return L
 }
 
-// maxRepBytes caps string.rep's result. One rep is one Go allocation that the call
-// deadline cannot interrupt, so an uncapped rep could exhaust the server's memory.
-const maxRepBytes = 64 << 10
+// stringWhitelist is all of the string library a script gets. find, match, gmatch,
+// gsub (and gfind) are left out: gopher-lua's pattern matcher backtracks in Go without
+// checking the call deadline, so one call can run for minutes. dump always errors.
+var stringWhitelist = map[string]bool{
+	"byte": true, "char": true, "len": true, "lower": true, "upper": true,
+	"sub": true, "reverse": true, "rep": true, "format": true,
+}
 
-// cappedRep is string.rep(s, n) with a result of at most maxRepBytes; above it, a script error.
+// restrictString cuts the string table down to stringWhitelist and caps rep and format.
+// The same table is the strings' metatable __index, so ("x"):find is gone too.
+func restrictString(L *lua.LState, strLib *lua.LTable) {
+	var drop []lua.LValue
+	strLib.ForEach(func(k, _ lua.LValue) {
+		if name, ok := k.(lua.LString); !ok || !stringWhitelist[string(name)] {
+			drop = append(drop, k)
+		}
+	})
+	for _, k := range drop {
+		strLib.RawSet(k, lua.LNil)
+	}
+	strLib.RawSetString("__index", strLib)
+	strLib.RawSetString("rep", L.NewFunction(cappedRep))
+	strLib.RawSetString("format", L.NewFunction(cappedFormat(L.GetGlobal(lua.StringLibName).(*lua.LTable).RawGetString("format"))))
+}
+
+// maxBuildBytes caps the result of every string-building library call (string.rep,
+// string.format, table.concat). Each is one Go allocation that the call deadline cannot
+// interrupt, so an uncapped one could exhaust the server's memory. The `..` operator is
+// a VM instruction and cannot be capped here; only the deadline bounds it.
+const maxBuildBytes = 64 << 10
+
+// cappedRep is string.rep(s, n) with a result of at most maxBuildBytes; above it, a script error.
 func cappedRep(L *lua.LState) int {
 	str := L.CheckString(1)
 	n := L.CheckInt(2)
@@ -70,8 +98,8 @@ func cappedRep(L *lua.LState) int {
 		L.Push(lua.LString(""))
 		return 1
 	}
-	if n > maxRepBytes/len(str) {
-		L.RaiseError("string.rep: result longer than %d bytes", maxRepBytes)
+	if n > maxBuildBytes/len(str) {
+		L.RaiseError("string.rep: result longer than %d bytes", maxBuildBytes)
 	}
 	L.Push(lua.LString(strings.Repeat(str, n)))
 	return 1
@@ -110,4 +138,97 @@ func intArg(L *lua.LState, i int, name string, lo, hi int) int {
 		L.RaiseError("draw: %s must be an integer from %d to %d, got %s", name, lo, hi, L.Get(i).String())
 	}
 	return int(f)
+}
+
+// cappedFormat wraps string.format. Before formatting it bounds the result from the
+// format string and the arguments, so the allocation never exceeds maxBuildBytes:
+// width and precision have at most 2 digits (as in Lua 5.1), and `*` and explicit
+// argument indexes (`[n]`) are refused.
+func cappedFormat(orig lua.LValue) lua.LGFunction {
+	format := orig.(*lua.LFunction).GFunction
+	return func(L *lua.LState) int {
+		f := L.CheckString(1)
+		bound := len(f)
+		arg := 2
+		for i := 0; i < len(f); i++ {
+			if f[i] != '%' {
+				continue
+			}
+			i++
+			if i < len(f) && f[i] == '%' {
+				continue
+			}
+			for i < len(f) && strings.IndexByte("-+ #0", f[i]) >= 0 {
+				i++
+			}
+			digits := 0
+			for i < len(f) && f[i] >= '0' && f[i] <= '9' {
+				i, digits = i+1, digits+1
+			}
+			if i < len(f) && f[i] == '.' {
+				i++
+				prec := 0
+				for i < len(f) && f[i] >= '0' && f[i] <= '9' {
+					i, prec = i+1, prec+1
+				}
+				digits = max(digits, prec)
+			}
+			if digits > 2 || (i < len(f) && (f[i] == '*' || f[i] == '[')) {
+				L.RaiseError("string.format: width or precision too long, or not a plain specifier")
+			}
+			if i >= len(f) {
+				break
+			}
+			// Per specifier: the widest padding, room for Go's %!verb(type=...) wrappers,
+			// and the argument's text times its worst expansion (%x doubles, %q escapes).
+			grow := 1
+			switch f[i] {
+			case 'x', 'X':
+				grow = 2
+			case 'q':
+				grow = 4
+			}
+			bound += 99 + 64
+			if arg <= L.GetTop() {
+				bound += grow * len(L.Get(arg).String())
+			}
+			arg++
+			if bound > maxBuildBytes {
+				break
+			}
+		}
+		if bound > maxBuildBytes {
+			L.RaiseError("string.format: result may exceed %d bytes", maxBuildBytes)
+		}
+		return format(L)
+	}
+}
+
+// cappedConcat wraps table.concat: it sums the parts it would join (same range rules)
+// and refuses a result longer than maxBuildBytes before anything is allocated.
+func cappedConcat(concat lua.LGFunction) lua.LGFunction {
+	return func(L *lua.LState) int {
+		tbl := L.CheckTable(1)
+		sep := L.OptString(2, "")
+		i := max(L.OptInt(3, 1), 1)
+		j := min(L.OptInt(4, tbl.Len()), tbl.Len())
+		total := 0
+		for k := i; k <= j; k++ {
+			switch v := tbl.RawGetInt(k).(type) {
+			case lua.LString:
+				total += len(v)
+			case lua.LNumber:
+				total += len(v.String())
+			default:
+				return concat(L) // raises the usual "invalid value" error
+			}
+			if k > i {
+				total += len(sep)
+			}
+			if total > maxBuildBytes {
+				L.RaiseError("table.concat: result longer than %d bytes", maxBuildBytes)
+			}
+		}
+		return concat(L)
+	}
 }

@@ -156,7 +156,11 @@ func start(proto *lua.FunctionProto) (*lua.LState, func()) {
 }
 
 // Handles reports whether cardID has a loaded script; the engine fires effects only then.
+// A nil Runner handles nothing, so a typed nil in engine.Effects cannot panic.
 func (r *Runner) Handles(cardID string) bool {
+	if r == nil {
+		return false
+	}
 	_, ok := r.scripts[cardID]
 	return ok
 }
@@ -165,6 +169,9 @@ func (r *Runner) Handles(cardID string) bool {
 // or the deadline stops the effect; draws it made stand, the error is logged with the
 // card id, and the match goes on.
 func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	if r == nil {
+		return
+	}
 	s, ok := r.scripts[card.ID]
 	if !ok {
 		return

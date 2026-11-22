@@ -133,35 +133,51 @@ the launcher resumes the session with a review prompt; the agent calls `submit_l
 seed on purpose: a seed reproduces a match, and tests pick seeds for a known first player. It is
 not a security token, so do not switch it to `crypto/rand` (the line carries a `#nosec G404`).
 
-**Card effects run in a Lua sandbox** (`EFX-001`). A card's `effect.script` is data, but it
-runs inside the game server, so `internal/effects` (`sandbox.go`, `effects.go`) keeps it boxed:
+**Card effects run in a Lua sandbox** (`EFX-001`). A card's `effect.script` runs inside the game
+server, inside `match.Play`'s lock. Threat model: scripts are repo files under `data/cards/effects/`
+written by the owner; nothing at runtime (not MCP, not the UI) can write one. `internal/effects`
+(`sandbox.go`, `effects.go`) bounds what a buggy or hostile script can do:
 
 - **A fresh `*lua.LState` per hook call**, created with `SkipOpenLibs: true`; scripts are compiled
   once at load to `*lua.FunctionProto`, so no state survives between calls or matches.
-- **Only `base`, `table`, `string` and `math` are opened.** `os`, `io`, `package`, `debug`,
-  `channel` and `coroutine` are never opened.
+- **Libraries:** only `base`, `table`, `math` and a **whitelisted `string`**: `byte`, `char`, `len`,
+  `lower`, `upper`, `sub`, `reverse`, `rep`, `format`. `find`, `match`, `gmatch`, `gsub`, `gfind`
+  and `dump` are absent, also as `("x"):find` (the string metatable's `__index` is the whitelisted
+  table): gopher-lua's pattern matcher backtracks in Go without checking the deadline, so one call
+  ran 20 s+. `os`, `io`, `package`, `debug`, `channel` and `coroutine` are never opened.
 - **Removed:** `dofile`, `loadfile`, `load`, `loadstring`, `require`, `module`, `collectgarbage`,
   `getfenv`, `setfenv`, `newproxy`, `print`, `_printregs`, `math.random`, `math.randomseed`
-  (no randomness or clock, so a seed still replays a match exactly).
-- **`string.rep` is capped** at a 64 KiB result (`maxRepBytes`); above it, a script error. One rep
-  is one Go allocation that the deadline cannot interrupt, so an uncapped one could exhaust memory.
-- **Every call runs under a 50 ms context deadline** (`callTimeout`); a runaway loop is cut, even
-  inside `pcall`. A script error or the deadline stops that effect only: actions it already took
-  stand, the error is logged with the card id, and the match goes on.
+  (no randomness or clock, so a seed replays a match exactly; `tostring` of a table still shows
+  an address, parked because scripts are owner-written).
+- **Time:** every call (and the top-level run at load) has a 50 ms context deadline
+  (`callTimeout`). gopher-lua checks it **between VM instructions only**, so it cuts Lua loops
+  (even inside `pcall`) but not a single long library call; that is why the pattern functions are
+  gone and the builders below are capped. A script error or the deadline stops that effect only:
+  actions it already took stand, the error is logged with the card id, the match goes on.
+- **Memory, capped:** `string.rep`, `string.format` and `table.concat` refuse a result over 64 KiB
+  (`maxBuildBytes`) before allocating it (`format` uses a conservative bound: at most 2-digit width
+  and precision, no `*` or `[n]`). Call stack and registry keep gopher-lua's fixed default sizes
+  (no growth), so deep recursion and huge `unpack` are ordinary errors.
+- **Memory, NOT capped:** the `..` operator is a VM instruction and cannot be hooked without
+  forking gopher-lua. A doubling loop is stopped only by the deadline, after the copy in flight:
+  measured up to ~1 GiB for the last string and 2 GiB allocated in total
+  (`TestConcatOperatorBoundedByDeadline` fails above 3 GiB). Transient, then garbage-collected.
 - **The host API is narrow:** hook `on_destroyed(ctx)`; `ctx.owner` (0/1), `ctx.card` (a fresh copy
   of `{id, name, atk, def}`, never read back) and `ctx.draw(player, n)` (player 0/1, integer
   `1 <= n <= 5`, anything else is a script error; returns the number drawn; an empty deck draws
   nothing and never loses). Scripts get no engine state, hands, deck order or RNG.
 - **Only cards with an effect fire.** `destroy` emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script); any other card leaves the log exactly
-  as it would be without a runner.
+  as it would be without a runner. A nil `*Runner` handles nothing.
 - **Load errors stop startup**, naming the file: a script that is missing, does not compile or
   fails at its top level, defines no known hook, or defines an unknown `on_*` function. Scripts
   are opened through `os.Root` with bare `.lua` names only (`cards.ValidScriptName`).
 
-Widening any of this (a library, a global, a trigger, an API function, the deadline) needs an
-owner decision, like the agent sandbox. `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestStringRepCapped` and
-`TestInfiniteLoopCutByDeadline` guard it.
+Widening any of this (a library, a string function, a global, a trigger, an API function, a cap,
+the deadline) needs an owner decision, like the agent sandbox. Guards: `TestSandboxNoOS`,
+`TestSandboxGlobalsRemoved`, `TestPatternFunctionsAbsent`, `TestPatternBacktrackingCannotHang`,
+`TestStringRepCapped`, `TestStringFormatCapped`, `TestTableConcatCapped`,
+`TestConcatOperatorBoundedByDeadline`, `TestInfiniteLoopCutByDeadline`.
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
 directories and `0o600` for files.

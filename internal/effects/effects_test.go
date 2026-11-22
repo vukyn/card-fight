@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -535,4 +536,154 @@ func TestStringRepCapped(t *testing.T) {
 			t.Fatalf("draws %v, log %q", api.calls, l.text())
 		}
 	})
+}
+
+// within runs fn and fails the test if it has not returned after d. A hung fn is left
+// running (it cannot be stopped), but the test fails fast instead of hanging.
+func within(t *testing.T, d time.Duration, fn func()) {
+	t.Helper()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		fn()
+	}()
+	select {
+	case <-done:
+	case <-time.After(d):
+		t.Fatalf("still running after %v", d)
+	}
+}
+
+// runProbe loads a hook body for the card "probe", runs it once (failing if it takes
+// over 2 s) and returns the draws and the log.
+func runProbe(t *testing.T, body string) ([][2]int, string) {
+	t.Helper()
+	r, l := load(t, writeScript(t, "s.lua", "function on_destroyed(ctx)\n"+body+"\n  ctx.draw(ctx.owner, 1)\nend\n"), "s.lua")
+	api := &recAPI{}
+	within(t, 2*time.Second, func() { r.OnDestroyed(api, 0, probe) })
+	return api.calls, l.text()
+}
+
+// TestPatternFunctionsAbsent: gopher-lua's pattern matcher backtracks in Go without
+// checking the deadline, so find, match, gmatch, gsub (and gfind, dump) are not in the
+// sandbox, neither as string.x nor as ("s"):x.
+func TestPatternFunctionsAbsent(t *testing.T) {
+	for _, name := range []string{"find", "match", "gmatch", "gsub", "gfind", "dump"} {
+		for _, form := range []string{"string." + name, `("x").` + name} {
+			calls, log := runProbe(t, "  if "+form+" ~= nil then return end")
+			if len(calls) != 1 || log != "" {
+				t.Errorf("%s is present (draws %v, log %q)", form, calls, log)
+			}
+		}
+	}
+	// The whitelist still works, in both forms.
+	calls, log := runProbe(t, `  assert(string.len("abc") == 3 and ("abc"):upper() == "ABC" and ("abc"):sub(2) == "bc"
+    and string.lower("A") == "a" and string.byte("A") == 65 and string.char(65) == "A"
+    and ("ab"):reverse() == "ba" and ("x"):rep(2) == "xx" and string.format("%d-%s", 1, "a") == "1-a")`)
+	if len(calls) != 1 || log != "" {
+		t.Fatalf("whitelisted functions broken: draws %v, log %q", calls, log)
+	}
+}
+
+// TestPatternBacktrackingCannotHang: the reviewer's script, which ran 20 s+ past the
+// deadline with string.find, now fails at once.
+func TestPatternBacktrackingCannotHang(t *testing.T) {
+	calls, log := runProbe(t, `  local s = string.rep("a", 3000)
+  string.find(s, ".-.-.-b")`)
+	if len(calls) != 0 || !strings.Contains(log, "probe") {
+		t.Fatalf("draws %v, log %q", calls, log)
+	}
+}
+
+// capCases: each body must fail with a cap error (no draw); each ok body must still work.
+func checkCapped(t *testing.T, fn string, over map[string]string, ok string) {
+	t.Helper()
+	for name, body := range over {
+		calls, log := runProbe(t, body)
+		if len(calls) != 0 || !strings.Contains(log, fn) {
+			t.Errorf("%s: draws %v, log %q; want a %s error", name, calls, log, fn)
+		}
+	}
+	if calls, log := runProbe(t, ok); len(calls) != 1 || log != "" {
+		t.Errorf("within the cap: draws %v, log %q", calls, log)
+	}
+}
+
+func TestStringFormatCapped(t *testing.T) {
+	checkCapped(t, "string.format", map[string]string{
+		"two 40 KiB args": `  local s = string.rep("x", 40000)
+  string.format("%s%s", s, s)`,
+		"long subject (built with ..)": `  local s = string.rep("x", 65536)
+  string.format("%s!", s .. s)`,
+		"wide width":     `  string.format("%100d", 1)`,
+		"huge width":     `  string.format("%99999999d", 1)`,
+		"star width":     `  string.format("%*d", 5, 1)`,
+		"wide precision": `  string.format("%.100f", 1)`,
+	}, `  assert(string.format("%5d|%-3s|%.2f|%x|%%", 42, "a", 1.5, 255) == "   42|a  |1.50|ff|%")
+  -- The bound is conservative (padding and wrapper room per specifier), so a near-cap
+  -- string still formats, just not one at the exact cap.
+  assert(#string.format("%s", string.rep("x", 65000)) == 65000)`)
+}
+
+func TestTableConcatCapped(t *testing.T) {
+	checkCapped(t, "table.concat", map[string]string{
+		"three 32 KiB parts": `  local s = string.rep("x", 32768)
+  table.concat({s, s, s})`,
+		"separator": `  local t = {}
+  for i = 1, 2000 do t[i] = "x" end
+  table.concat(t, string.rep("-", 40))`,
+		"range": `  local s = string.rep("x", 32768)
+  table.concat({s, s, s, s}, "", 2, 4)`,
+	}, `  assert(table.concat({1, "a", 2.5}, ",") == "1,a,2.5")
+  assert(table.concat({"a", "b", "c"}, "", 2, 3) == "bc" and table.concat({}) == "")
+  local s = string.rep("x", 32768)
+  assert(#table.concat({s, s}) == 65536)`)
+}
+
+// concatHeapCeiling bounds what the `..` doubling loop below may allocate in total.
+// `..` is a VM instruction, not a library call, so it cannot be capped: only the
+// deadline bounds it. The loop doubles a 64 KiB string until the 50 ms deadline cuts
+// it, and the copy in flight at the deadline still completes. Measured (Apple M-series,
+// 8 runs): 61-236 ms, 512-2048 MiB allocated in total (the last string 256 MiB-1 GiB);
+// under -race 128-256 MiB. Totals are powers of two, so the next step up is 4 GiB; the
+// ceiling sits between at 3 GiB. Reaching 4 GiB would mean copying 2 GiB within the
+// deadline, which this machine cannot; an unbounded loop (no deadline) fails at once.
+const concatHeapCeiling = 3 << 30
+
+// TestConcatOperatorBoundedByDeadline documents the one builder not capped: the `..`
+// operator. Its transient memory is bounded only by the deadline.
+func TestConcatOperatorBoundedByDeadline(t *testing.T) {
+	r, l := load(t, writeScript(t, "s.lua", `function on_destroyed(ctx)
+  local s = string.rep("x", 65536)
+  while true do s = s .. s end
+end
+`), "s.lua")
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	start := time.Now()
+	within(t, 2*time.Second, func() { r.OnDestroyed(&recAPI{}, 0, probe) })
+	elapsed := time.Since(start)
+	runtime.ReadMemStats(&after)
+	alloc := after.TotalAlloc - before.TotalAlloc
+	t.Logf("elapsed %v, allocated %d MiB", elapsed, alloc>>20)
+	if elapsed > 500*time.Millisecond {
+		t.Errorf("took %v, want the deadline to end it within 500ms", elapsed)
+	}
+	if !strings.Contains(l.text(), "deadline") {
+		t.Errorf("log %q, want a deadline error", l.text())
+	}
+	if alloc > concatHeapCeiling {
+		t.Errorf("allocated %d MiB, ceiling %d MiB", alloc>>20, concatHeapCeiling>>20)
+	}
+}
+
+// TestNilRunnerSafe: a nil *Runner (a typed nil inside engine.Effects) handles nothing
+// and does nothing, instead of panicking.
+func TestNilRunnerSafe(t *testing.T) {
+	var r *Runner
+	if r.Handles("goblin_scout") {
+		t.Fatal("nil runner handles a card")
+	}
+	r.OnDestroyed(&recAPI{}, 0, probe)
 }

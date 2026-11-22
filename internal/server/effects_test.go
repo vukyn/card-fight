@@ -126,3 +126,31 @@ func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 		}
 	}
 }
+
+// TestTypedNilEffects: a nil *effects.Runner in Config.Effects (non-nil as an interface)
+// must not panic when a card is destroyed; it acts as "no effects".
+func TestTypedNilEffects(t *testing.T) {
+	pool, decks := testDecks()
+	seed := humanFirstSeed(t)
+	var runner *effects.Runner
+	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI(), Effects: runner}, pool, decks, &fakeLauncher{})
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	t.Cleanup(s.Close)
+	_, id := createMatch(t, ts)
+	m := s.Match(id)
+	// Two equal Grunts in Attack: the attack destroys both.
+	for _, step := range []struct {
+		p  engine.PlayerID
+		id string
+	}{{0, "summon:0:0:attack"}, {0, "end_turn"}, {1, "summon:0:0:attack"}, {1, "to_battle"}, {1, "attack:0:0"}} {
+		if _, err := m.Play(step.p, step.id, ""); err != nil {
+			t.Fatalf("play %d %s: %v", step.p, step.id, err)
+		}
+	}
+	for _, e := range m.History(0, 0) {
+		if e.Type == engine.EvEffect {
+			t.Fatalf("effect event with a nil runner: %+v", e)
+		}
+	}
+}
