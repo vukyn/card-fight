@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMatchHash } from "./matchHash";
+import { isShopHash, parseMatchHash } from "./matchHash";
 
 describe("parseMatchHash", () => {
 	it("decodes the match id", () => {
@@ -13,5 +13,19 @@ describe("parseMatchHash", () => {
 	it("treats a malformed hash as no match instead of throwing", () => {
 		expect(parseMatchHash("#%")).toBeUndefined();
 		expect(parseMatchHash("#%E0%A4%A")).toBeUndefined();
+	});
+});
+
+describe("shop hash", () => {
+	it("#shop is not a match id", () => {
+		expect(parseMatchHash("#shop")).toBeUndefined();
+	});
+	it("isShopHash is true only for #shop", () => {
+		expect(isShopHash("#shop")).toBe(true);
+		expect(isShopHash("#shop2")).toBe(false);
+		expect(isShopHash("#Shop")).toBe(false);
+		expect(isShopHash("shop")).toBe(false);
+		expect(isShopHash("#m-1")).toBe(false);
+		expect(isShopHash("")).toBe(false);
 	});
 });

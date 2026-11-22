@@ -25,6 +25,11 @@ const config = defineConfig({
 				from: { backgroundPosition: "0% 50%" },
 				to: { backgroundPosition: "100% 50%" },
 			},
+			// Shop pack tile: a gentle bob while hovered or focused (PackTile). Reduced motion drops it.
+			packBob: {
+				"0%, 100%": { transform: "translateY(0)" },
+				"50%": { transform: "translateY(-6px)" },
+			},
 			boardShake: {
 				"0%, 100%": { transform: "translateX(0)" },
 				"20%": { transform: "translateX(-6px)" },

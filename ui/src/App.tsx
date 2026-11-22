@@ -1,26 +1,40 @@
 import { useEffect, useState } from "react";
-import { DuelPage, StartPage } from "@/pages";
-import { parseMatchHash } from "@/utils";
+import { DuelPage, ShopPage, StartPage } from "@/pages";
+import { isShopHash, parseMatchHash } from "@/utils";
 
 /** The match id in the hash; a malformed hash is cleared and shows the start screen. */
 const hashId = () => {
 	const id = parseMatchHash(location.hash);
-	if (!id && location.hash) history.replaceState(null, "", location.pathname + location.search);
+	if (!id && location.hash && !isShopHash(location.hash)) history.replaceState(null, "", location.pathname + location.search);
 	return id;
 };
 
-/** `#<matchId>` shows that match (a reload resumes it), no hash shows the start screen. */
+/** `#shop` shows the card shop, `#<matchId>` that match (a reload resumes it), no hash the start screen. */
 export function App() {
 	const [matchId, setMatchId] = useState(hashId);
+	const [shop, setShop] = useState(() => isShopHash(location.hash));
 	// Set by "Ván mới" after the player agreed to drop an unfinished match.
 	const [force, setForce] = useState(false);
 
 	useEffect(() => {
-		const onHash = () => setMatchId(hashId());
+		const onHash = () => {
+			setShop(isShopHash(location.hash));
+			setMatchId(hashId());
+		};
 		window.addEventListener("hashchange", onHash);
 		return () => window.removeEventListener("hashchange", onHash);
 	}, []);
 
+	if (shop) {
+		return (
+			<ShopPage
+				onBack={() => {
+					history.replaceState(null, "", location.pathname + location.search);
+					setShop(false);
+				}}
+			/>
+		);
+	}
 	if (matchId) {
 		return (
 			<DuelPage
