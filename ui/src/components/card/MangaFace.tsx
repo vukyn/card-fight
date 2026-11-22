@@ -2,25 +2,28 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
-import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
+import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
 	pad: string;
 	gap: string;
 	name: string;
+	/** Space between the name and its rule, so the rotated rarity gem never touches the rule. */
+	nameGap: string;
 	stat: string;
 	statX: string;
 	artBorder: string;
 	effect?: string;
 }> = {
-	board: { border: "3px", pad: "3px", gap: "3px", name: "10px", stat: "11px", statX: "5px", artBorder: "2px" },
-	hand: { border: "3px", pad: "4px", gap: "4px", name: "11px", stat: "12px", statX: "6px", artBorder: "2px" },
+	board: { border: "3px", pad: "3px", gap: "3px", name: "10px", nameGap: "2px", stat: "11px", statX: "5px", artBorder: "2px" },
+	hand: { border: "3px", pad: "4px", gap: "4px", name: "11px", nameGap: "2px", stat: "12px", statX: "6px", artBorder: "2px" },
 	detail: {
 		border: "clamp(3px, 3cqw, 6px)",
 		pad: "4cqw",
 		gap: "4cqw",
 		name: "clamp(12px, 8cqw, 22px)",
+		nameGap: "clamp(3px, 2.5cqw, 7px)",
 		stat: "clamp(11px, 7cqw, 19px)",
 		statX: "5cqw",
 		artBorder: "clamp(2px, 2cqw, 4px)",
@@ -50,8 +53,8 @@ export function MangaFace({ card, image, rarity, size, effectText }: FaceProps) 
 			fontFamily="body"
 			lineHeight="1.25"
 		>
-			<Flex flexShrink={0} align="center" gap="1" borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
-				<Text flex="1" minW="0" truncate title={card.name} fontSize={spec.name} fontWeight="900" textTransform="uppercase">
+			<Flex flexShrink={0} align="center" gap="1" pb={spec.nameGap} borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88)} fontWeight="900" textTransform="uppercase">
 					{card.name}
 				</Text>
 				{rarity && <RarityMark rarity={rarity} size={size} />}

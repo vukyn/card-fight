@@ -30,3 +30,15 @@ export function visibleEffect(size: CardSize, effectText?: string): string | und
 	const text = effectText?.trim();
 	return text && size === "detail" ? text : undefined;
 }
+
+/**
+ * Name font size. On the table the size is fixed and a long name ends in "…" (the detail panel
+ * shows it whole). At detail size the font shrinks with the name's length so it fits the band:
+ * `charsPerBand` is roughly how many characters of the face's font fill the band at 1cqw each,
+ * lower for wider lettering (bold uppercase).
+ */
+export function nameFontSize(size: CardSize, name: string, tableSize: string, charsPerBand = 110): string {
+	if (size !== "detail") return tableSize;
+	const perChar = charsPerBand / Math.max(name.length, 1);
+	return `clamp(11px, min(8cqw, ${perChar.toFixed(2)}cqw), 22px)`;
+}

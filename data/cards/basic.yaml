@@ -169,3 +169,6 @@ cards:
     rarity: legendary
     printings:
       - style: normal
+        image: legendary_dragon.webp
+      - style: manga
+        image: legendary_dragon_manga.webp

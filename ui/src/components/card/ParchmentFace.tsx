@@ -3,7 +3,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
-import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
+import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 // Detail size scales with the panel through container units (CardFace makes
 // the card box an inline-size container); the table sizes are fixed pixels.
@@ -65,7 +65,7 @@ export function ParchmentFace({ card, image, rarity, size, effectText, artOverla
 			lineHeight="1.25"
 		>
 			<Flex flexShrink={0} align="center" gap="1" px={spec.nameX} py={spec.nameY} rounded="3px" bg="parchment.band">
-				<Text flex="1" minW="0" truncate title={card.name} fontSize={spec.name} fontWeight="700">
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700">
 					{card.name}
 				</Text>
 				{rarity && <RarityMark rarity={rarity} size={size} />}

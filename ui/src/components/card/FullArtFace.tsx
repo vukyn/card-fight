@@ -2,7 +2,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
-import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect } from "./faceProps";
+import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -67,7 +67,7 @@ export function FullArtFace({ card, image, rarity, size, effectText }: FaceProps
 				gradientTo="transparent"
 			>
 				<Flex align="center" gap="1">
-					<Text flex="1" minW="0" truncate title={card.name} fontSize={spec.name} fontWeight="700" textShadow={TEXT_SHADOW}>
+					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700" textShadow={TEXT_SHADOW}>
 						{card.name}
 					</Text>
 					{rarity && <RarityMark rarity={rarity} size={size} />}
