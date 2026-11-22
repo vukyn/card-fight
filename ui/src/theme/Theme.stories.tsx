@@ -8,6 +8,8 @@ const SWATCHES = [
 	{ token: "table.zoneLine", hex: "#4f7a5f" },
 	{ token: "cursor.ring", hex: "#ffd23f" },
 	{ token: "cursor.ink", hex: "#1f1a0a" },
+	{ token: "token.paper", hex: "#dce3ea" },
+	{ token: "token.band", hex: "#c6cfd9" },
 	{ token: "replay.arrow", hex: "#ff6b4a" },
 	{ token: "agent.running", hex: "#4ade80" },
 	{ token: "stat.atk", hex: "#ff7a7a" },
