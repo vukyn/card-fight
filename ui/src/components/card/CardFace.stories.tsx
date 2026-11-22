@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { expect, waitFor, within } from "storybook/test";
 import type { PrintingStyle, Rarity } from "@/types";
-import { card, CATALOG, STYLES } from "@/fixtures";
+import { card, CATALOG, STYLES, TOKEN_STYLES } from "@/fixtures";
 import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
 import { CardBack, CardFace, type CardState } from "@/components/card";
 
@@ -468,6 +468,97 @@ export const SlimeArt: Story = {
 		await waitFor(() => {
 			const images = [...canvasElement.querySelectorAll("img")];
 			expect(images).toHaveLength(SLIME_ART.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
+
+const TOKEN_SIZES = ["board", "hand", "detail"] as const;
+
+/**
+ * Slime con, the token Slime summons, in every printing a token has, at every size, with the
+ * owner's art. A token wears a silver dashed border (ink on manga, which stays black and white)
+ * and a circled "T" in the name row, where a real card has its rarity gem. The real Slime sits
+ * beside it at the end, for comparison.
+ */
+export const TokenFrames: Story = {
+	render: () => (
+		<Stack p="6" gap="8">
+			<Flex gap="10" wrap="wrap" align="flex-start">
+				{TOKEN_STYLES.map((style) => (
+					<Stack key={style} gap="2" data-printing-block={style}>
+						<Heading as="h2" size="sm">
+							{PRINTING_LABEL[style]}
+						</Heading>
+						<Flex gap="5" align="flex-end" wrap="wrap">
+							{TOKEN_SIZES.map((size) => {
+								// A rarity is passed on purpose: the token frame must drop the gem by itself.
+								const face = (
+									<CardFace card={card("slime_token", style)} image={artOf("slime_token", style)} style={style} rarity="common" size={size} />
+								);
+								return (
+									<Labeled key={size} caption={size === "detail" ? "detail (240px)" : size}>
+										{size === "detail" ? <Box w="240px">{face}</Box> : face}
+									</Labeled>
+								);
+							})}
+						</Flex>
+					</Stack>
+				))}
+			</Flex>
+			<Stack gap="2" data-compare>
+				<Heading as="h2" size="sm">
+					Slime và Slime con trên bàn
+				</Heading>
+				<Flex gap="5" align="flex-end">
+					<Labeled caption="Slime">
+						<CardFace card={card("slime", "normal")} image="/cards/img/slime.webp" style="normal" rarity="common" size="board" />
+					</Labeled>
+					<Labeled caption="Slime con">
+						<CardFace card={card("slime_token", "normal")} image={artOf("slime_token", "normal")} style="normal" size="board" />
+					</Labeled>
+					<Labeled caption="Slime con, phòng thủ">
+						<CardFace card={card("slime_token", "normal")} image={artOf("slime_token", "normal")} style="normal" size="board" stance="defense" />
+					</Labeled>
+				</Flex>
+			</Stack>
+		</Stack>
+	),
+	play: async ({ canvasElement }) => {
+		for (const style of TOKEN_STYLES) {
+			const block = canvasElement.querySelector<HTMLElement>(`[data-printing-block="${style}"]`)!;
+			for (const size of TOKEN_SIZES) {
+				const face = block.querySelector<HTMLElement>(`[data-card="slime_token"][data-size="${size}"]`);
+				await expect(face, `${style} ${size}`).not.toBeNull();
+				const frame = face!.querySelector<HTMLElement>("[data-token-frame]");
+				await expect(frame, `${style} ${size} frame`).not.toBeNull();
+				await expect(getComputedStyle(frame!).borderTopStyle).toBe("dashed");
+				const mark = within(face!).getByRole("img", { name: "Token" });
+				await expect(mark).toHaveAttribute("data-token-mark");
+				await expect(mark).toHaveTextContent(/^T$/);
+				await expect(getComputedStyle(mark).borderTopLeftRadius).not.toBe("0px");
+				// In the name row, after the name: the place a real card keeps for its rarity gem.
+				const name = within(face!).getByTitle("Slime con");
+				await expect(mark.parentElement, `${style} ${size} row`).toBe(name.parentElement);
+				await expect(name.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+				const box = mark.getBoundingClientRect();
+				await expect(box.width).toBeGreaterThan(0);
+				await expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+				// Nothing is laid over the art any more, and no rarity gem shows.
+				await expect(face!.querySelector("[data-token-band]")).toBeNull();
+				await expect(face!).not.toHaveTextContent("TOKEN");
+				await expect(within(face!).queryByRole("img", { name: /Độ hiếm/ })).toBeNull();
+				// At detail size the name still shrinks to fit beside the mark.
+				if (size === "detail") await expect(name.scrollWidth, `${style} name`).toBeLessThanOrEqual(name.clientWidth);
+			}
+		}
+		// The real Slime beside it keeps its gem and its solid frame.
+		const slime = canvasElement.querySelector<HTMLElement>('[data-compare] [data-card="slime"]')!;
+		await expect(slime.querySelector("[data-token-frame]")).toBeNull();
+		await expect(within(slime).getByRole("img", { name: "Độ hiếm: Thường" })).toBeInTheDocument();
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(TOKEN_STYLES.length * TOKEN_SIZES.length + 3);
 			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
 		});
 	},

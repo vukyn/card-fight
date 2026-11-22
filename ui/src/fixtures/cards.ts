@@ -45,20 +45,41 @@ const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) =>
   printings: STYLES.map((style) => ({ style, image })),
 }));
 
+/**
+ * Slime's token as GET /api/cards lists it: no series, number or rarity, and the owner's real art
+ * (served by Storybook from data/cards/images at /cards/img). Same printings as the real data.
+ */
+const SLIME_TOKEN_INFO: CardInfo = {
+  id: "slime_token",
+  name: "Slime con",
+  atk: 1,
+  def: 1,
+  token: true,
+  printings: [
+    { style: "normal", image: "/cards/img/slime_token.webp" },
+    { style: "fullart", image: "/cards/img/slime_token.webp" },
+    { style: "colorless", image: "/cards/img/slime_token.webp" },
+    { style: "manga", image: "/cards/img/slime_token_manga.webp" },
+  ],
+};
+
+/** The printings a token has (no foil: a foil source makes a normal token). */
+export const TOKEN_STYLES: PrintingStyle[] = SLIME_TOKEN_INFO.printings.map((printing) => printing.style);
+
 export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
-  raw.map((c) => [c.id, c]),
+  [...raw, SLIME_TOKEN_INFO].map((c) => [c.id, c]),
 );
 
 /** A fixture card as it appears in a view; `printing` picks which printing this copy is. */
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text }) };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text }), ...(c.token && { token: true }) };
   return printing ? { ...base, printing } : base;
 }
 
-/** Slime's token as `slime.lua` summons it: not in the catalogue, so it has no art. */
-export const SLIME_TOKEN: Card = { id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true };
+/** Slime's token as `slime.lua` summons it from a normal Slime; `card("slime_token", style)` gives other printings. */
+export const SLIME_TOKEN: Card = card("slime_token", "normal");
 
 /**
  * Slime's open decision as the engine builds it from `slime.lua`: per free slot an attack and a

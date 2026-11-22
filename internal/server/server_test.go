@@ -354,7 +354,7 @@ func TestWSHumanSeesPrinting(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	pool, meta, err := cards.LoadPool(cardsDir)
+	pool, meta, _, err := cards.LoadPool(cardsDir)
 	if err != nil {
 		t.Fatal(err)
 	}

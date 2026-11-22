@@ -18,7 +18,7 @@ func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
 	const text = "Khi bị phá: rút 1 lá."
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
 		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: text}},
-	})
+	}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

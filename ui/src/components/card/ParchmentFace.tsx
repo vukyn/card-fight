@@ -3,6 +3,7 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
+import { TokenMark } from "./TokenMark";
 import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
 
 // Detail size scales with the panel through container units (CardFace makes
@@ -38,16 +39,22 @@ const SPEC: Record<CardSize, {
 	},
 };
 
-/** Printing "Thường": cream card, bronze border, name band, framed art, round stat pills. */
+/**
+ * Printing "Thường": cream card, bronze border, name band, framed art, round stat pills.
+ * A token swaps the cream paper for cool silver paper, the bronze border for a silver dashed one and
+ * the rarity gem for a circled "T".
+ */
 export function ParchmentFace({ card, image, rarity, size, effectText, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
 	artOverlay?: ReactNode;
 }) {
 	const spec = SPEC[size];
 	const effect = visibleEffect(size, effectText);
+	const token = card.token === true;
 
 	return (
 		<Flex
+			data-token-frame={token || undefined}
 			direction="column"
 			gap={spec.gap}
 			w="100%"
@@ -55,22 +62,22 @@ export function ParchmentFace({ card, image, rarity, size, effectText, artOverla
 			p={spec.pad}
 			overflow="hidden"
 			rounded={CARD_RADIUS[size]}
-			bg="parchment.bg"
+			bg={token ? "token.paper" : "parchment.bg"}
 			color="parchment.ink"
 			borderWidth={spec.border}
-			borderStyle="solid"
-			borderColor="parchment.edge"
-			boxShadow={`inset 0 0 0 ${spec.rim} {colors.parchment.rim}`}
+			borderStyle={token ? "dashed" : "solid"}
+			borderColor={token ? "token.edge" : "parchment.edge"}
+			boxShadow={`inset 0 0 0 ${spec.rim} {colors.${token ? "token.band" : "parchment.rim"}}`}
 			fontFamily="parchment"
 			lineHeight="1.25"
 		>
-			<Flex flexShrink={0} align="center" gap="1" px={spec.nameX} py={spec.nameY} rounded="3px" bg="parchment.band">
+			<Flex flexShrink={0} align="center" gap="1" px={spec.nameX} py={spec.nameY} rounded="3px" bg={token ? "token.band" : "parchment.band"}>
 				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700">
 					{card.name}
 				</Text>
-				{rarity && <RarityMark rarity={rarity} size={size} />}
+				{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}
 			</Flex>
-			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="parchment.edge" rounded="3px" overflow="hidden" position="relative">
+			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor={token ? "token.edge" : "parchment.edge"} rounded="3px" overflow="hidden" position="relative">
 				<CardArt src={image} alt="" fit="frame" />
 				{artOverlay}
 			</Box>
@@ -83,17 +90,17 @@ export function ParchmentFace({ card, image, rarity, size, effectText, artOverla
 					px={spec.nameX}
 					py={spec.nameY}
 					rounded="3px"
-					bg="parchment.band"
+					bg={token ? "token.band" : "parchment.band"}
 				>
 					{effect}
 				</Text>
 			)}
 			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}
 			<Flex flexShrink={0} justify="space-between" fontFamily="body" fontSize={spec.stat} fontWeight="700" lineHeight="1.35">
-				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color="parchment.bg">
+				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
 					<StatValue label="ATK" value={card.atk} size={size} />
 				</Box>
-				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color="parchment.bg">
+				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
 					<StatValue label="DEF" value={card.def} size={size} />
 				</Box>
 			</Flex>

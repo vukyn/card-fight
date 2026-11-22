@@ -58,10 +58,18 @@ func probeMeta(script string) map[string]cards.CardMeta {
 	return map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: script, Text: "t"}}}
 }
 
+// probeTokens is the token data the probe scripts summon from: a token with every
+// printing, and one with only the normal one.
+var probeTokens = map[string]cards.Token{
+	"probe_token": {ID: "probe_token", Name: "Tok", ATK: 1, DEF: 1, Printings: []cards.Printing{
+		{Style: "normal"}, {Style: "fullart"}, {Style: "colorless"}, {Style: "manga"}}},
+	"plain_token": {ID: "plain_token", Name: "Plain", ATK: 2, DEF: 3, Printings: []cards.Printing{{Style: "normal"}}},
+}
+
 // load loads one script for the card "probe" and captures the runner's logs.
 func load(t *testing.T, dir, script string) (*Runner, *logs) {
 	t.Helper()
-	r, err := Load(dir, probeMeta(script))
+	r, err := Load(dir, probeMeta(script), probeTokens)
 	if err != nil {
 		t.Fatalf("load %s: %v", script, err)
 	}
@@ -152,7 +160,7 @@ func drawsAfterEffect(t *testing.T, evts []engine.Event) [2]int {
 func TestLoadGoblinScout(t *testing.T) {
 	r, err := Load("../../data/cards/effects", map[string]cards.CardMeta{
 		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: goblinText}},
-	})
+	}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +184,7 @@ func TestLoadGoblinScout(t *testing.T) {
 // loadErr asserts that loading script fails with an error naming it.
 func loadErr(t *testing.T, dir, script string, want ...string) {
 	t.Helper()
-	_, err := Load(dir, probeMeta(script))
+	_, err := Load(dir, probeMeta(script), nil)
 	if err == nil {
 		t.Fatalf("load %s: want an error", script)
 	}
@@ -206,7 +214,7 @@ func TestMissingScriptRejected(t *testing.T) {
 // TestScriptNameRevalidated: Load does not trust that the card loader checked the name.
 func TestScriptNameRevalidated(t *testing.T) {
 	for _, name := range []string{"../testdata/loop.lua", "sub/loop.lua", `sub\loop.lua`, "loop.txt", ".lua"} {
-		if _, err := Load("testdata", probeMeta(name)); err == nil {
+		if _, err := Load("testdata", probeMeta(name), nil); err == nil {
 			t.Errorf("script name %q: want an error", name)
 		}
 	}
@@ -251,7 +259,7 @@ func TestSandboxNoOS(t *testing.T) {
 		})
 		t.Run(name+"/load", func(t *testing.T) {
 			dir := writeScript(t, "s.lua", call+"\nfunction on_destroyed(ctx) end\n")
-			_, err := Load(dir, probeMeta("s.lua"))
+			_, err := Load(dir, probeMeta("s.lua"), nil)
 			if err == nil || !strings.Contains(err.Error(), "s.lua") || !mentionsMissing(err.Error()) {
 				t.Fatalf("%s at load: err %v, want a missing-name error naming s.lua", call, err)
 			}
@@ -401,11 +409,11 @@ func TestFreshStatePerCall(t *testing.T) {
 // loadReal loads the real card data and its effect scripts.
 func loadReal(t *testing.T) (map[string]engine.Card, *Runner) {
 	t.Helper()
-	pool, meta, err := cards.LoadPool("../../data/cards")
+	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := Load("../../data/cards/effects", meta)
+	r, err := Load("../../data/cards/effects", meta, tokens)
 	if err != nil {
 		t.Fatal(err)
 	}

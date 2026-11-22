@@ -48,6 +48,7 @@ var knownHooks = []string{hookDestroyed, hookChoice}
 // and one Runner serves every match.
 type Runner struct {
 	scripts map[string]script // card id -> its script
+	tokens  map[string]cards.Token
 	logf    func(format string, args ...any)
 }
 
@@ -59,8 +60,9 @@ type script struct {
 // Load compiles the script of every card in meta that has an effect. A script that is
 // missing, does not compile, fails to run, defines no known hook, defines an unknown
 // on_* function or only one of choice_options / on_choice is an error naming the file.
-func Load(dir string, meta map[string]cards.CardMeta) (*Runner, error) {
-	r := &Runner{scripts: map[string]script{}, logf: log.Printf}
+// tokens are the cards summon_token may place, by id; nil means none.
+func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.Token) (*Runner, error) {
+	r := &Runner{scripts: map[string]script{}, tokens: tokens, logf: log.Printf}
 	ids := make([]string, 0, len(meta))
 	for id, m := range meta {
 		if m.Effect != nil {
@@ -193,7 +195,7 @@ func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookDestroyed, r.call(s, hookDestroyed, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, hookDestroyed, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, api, owner, card)}
 	}, nil))
 }
 
@@ -208,7 +210,7 @@ func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card
 	}
 	var opts []engine.ChoiceOption
 	err := r.call(s, hookOptions, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, hookOptions, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookOptions, api, owner, card)}
 	}, func(L *lua.LState) error {
 		var err error
 		opts, err = readOptions(L.Get(-1))
@@ -236,7 +238,7 @@ func (r *Runner) OnChoice(api engine.EffectAPI, owner engine.PlayerID, card engi
 		return
 	}
 	r.logErr(card, s, hookChoice, r.call(s, hookChoice, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, hookChoice, api, owner, card), lua.LString(id)}
+		return []lua.LValue{newCtx(L, r.tokens, hookChoice, api, owner, card), lua.LString(id)}
 	}, nil))
 }
 
@@ -315,4 +317,27 @@ func readOptions(v lua.LValue) ([]engine.ChoiceOption, error) {
 		opts = append(opts, engine.ChoiceOption{ID: string(id), Label: string(label)})
 	}
 	return opts, nil
+}
+
+// tokenPrintings maps a source card's printing to the look its token takes. A printing
+// not listed (an unknown one) falls back to normal, like a token without the mapped look.
+var tokenPrintings = map[string]string{
+	"manga":     "manga",
+	"colorless": "colorless",
+	"fullart":   "fullart",
+	"foil":      "normal",
+	"normal":    "normal",
+}
+
+// tokenCard builds the card summon_token places: name and stats from the token data, and
+// the printing that follows the source card's, or normal when the token lacks it.
+func tokenCard(t cards.Token, sourcePrinting string) engine.Card {
+	want, ok := tokenPrintings[sourcePrinting]
+	if !ok {
+		want = "normal"
+	}
+	if !slices.ContainsFunc(t.Printings, func(p cards.Printing) bool { return p.Style == want }) {
+		want = "normal"
+	}
+	return engine.Card{ID: t.ID, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Printing: want}
 }

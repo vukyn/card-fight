@@ -208,3 +208,53 @@ func TestAPICardsText(t *testing.T) {
 		t.Fatalf("slime has no effect, text must be omitted: %v", out[1])
 	}
 }
+
+// TestAPICardsListsTokens: a token is listed with token:true and its printings, and with
+// no series, number or rarity; cards are never flagged.
+func TestAPICardsListsTokens(t *testing.T) {
+	pool := map[string]engine.Card{"wolf": {ID: "wolf", Name: "Wolf", ATK: 3, DEF: 2}}
+	s := New(Config{
+		RunsDir: t.TempDir(),
+		Meta:    map[string]cards.CardMeta{"wolf": bas(1, "common", cards.Printing{Style: "normal"})},
+		Tokens: map[string]cards.Token{"pup_token": {ID: "pup_token", Name: "Pup", ATK: 1, DEF: 1, Printings: []cards.Printing{
+			{Style: "normal", Image: "pup.webp"}, {Style: "manga", Image: "pup m.webp"}}}},
+	}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	t.Cleanup(s.Close)
+	resp, err := http.Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out) != 2 || out[0]["id"] != "pup_token" || out[1]["id"] != "wolf" {
+		t.Fatalf("out = %v", out)
+	}
+	pup := out[0]
+	if pup["token"] != true || pup["name"] != "Pup" || pup["atk"] != float64(1) || pup["def"] != float64(1) {
+		t.Fatalf("pup = %v", pup)
+	}
+	for _, k := range []string{"series", "no", "rarity"} {
+		if _, has := pup[k]; has {
+			t.Fatalf("token has %q: %v", k, pup)
+		}
+	}
+	want := []any{
+		map[string]any{"style": "normal", "image": "/cards/img/pup.webp"},
+		map[string]any{"style": "manga", "image": "/cards/img/pup%20m.webp"},
+	}
+	if !reflect.DeepEqual(pup["printings"], want) {
+		t.Fatalf("printings = %v", pup["printings"])
+	}
+	wolf := out[1]
+	if _, has := wolf["token"]; has {
+		t.Fatalf("card flagged token: %v", wolf)
+	}
+	if wolf["series"] == nil || wolf["no"] != float64(1) || wolf["rarity"] != "common" {
+		t.Fatalf("wolf = %v", wolf)
+	}
+}

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { Card, CardInfo } from "@/types";
 import { cardArt, collectorCode } from "./cardArt";
 
-function info(extra: Partial<CardInfo> = {}): CardInfo {
+// A real (non-token) catalogue entry, so the collector's code is always defined.
+type RealCardInfo = Exclude<CardInfo, { token: true }>;
+
+function info(extra: Partial<RealCardInfo> = {}): RealCardInfo {
 	return {
 		id: "knight",
 		name: "Knight",
@@ -51,6 +54,43 @@ describe("cardArt", () => {
 	it("a card missing from the catalogue is normal, no art, no info", () => {
 		const art = cardArt({}, withPrinting("foil"));
 		expect(art).toEqual({ style: "normal", image: undefined, info: undefined });
+	});
+});
+
+// A token as GET /api/cards lists it: no series, number or rarity.
+const slimeToken: CardInfo = {
+	id: "slime_token",
+	name: "Slime con",
+	atk: 1,
+	def: 1,
+	token: true,
+	printings: [
+		{ style: "normal", image: "/cards/img/slime_token.webp" },
+		{ style: "fullart", image: "/cards/img/slime_token.webp" },
+		{ style: "colorless" },
+		{ style: "manga", image: "/cards/img/slime_token_manga.webp" },
+	],
+};
+const tokenCatalog = { ...catalog, slime_token: slimeToken };
+const token = (printing?: Card["printing"]): Card => ({ id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true, printing });
+
+describe("cardArt for tokens", () => {
+	it("token uses its own printing's art only", () => {
+		const manga = cardArt(tokenCatalog, token("manga"));
+		expect(manga).toEqual({ style: "manga", image: "/cards/img/slime_token_manga.webp", info: slimeToken });
+		// A printing listed without art stays art-less: it never borrows the normal image.
+		const colorless = cardArt(tokenCatalog, token("colorless"));
+		expect(colorless.style).toBe("colorless");
+		expect(colorless.image).toBeUndefined();
+		// A printing the token does not have reads as normal, never borrowing that printing's art.
+		const foil = cardArt(tokenCatalog, token("foil"));
+		expect(foil.style).toBe("normal");
+		expect(foil.image).toBeUndefined();
+	});
+
+	it("token missing printing falls back to normal art", () => {
+		const art = cardArt(tokenCatalog, token(undefined));
+		expect(art).toEqual({ style: "normal", image: "/cards/img/slime_token.webp", info: slimeToken });
 	});
 });
 

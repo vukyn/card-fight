@@ -190,6 +190,16 @@ const config = defineConfig({
 					epic: { value: "#9b5de5" },
 					legendary: { value: "#f2b705" },
 				},
+				// Token frame (a card an effect created): silver dashed border and a circled "T" mark.
+				// The edge is dark enough to read on both parchment and the felt; mark ink on its fill clears 4.5:1.
+				token: {
+					// Cool silver paper for a token's parchment face, so it never reads as a real (cream) card.
+					paper: { value: "#dce3ea" },
+					band: { value: "#c6cfd9" },
+					edge: { value: "#9aa4b4" },
+					tab: { value: "#e3e7ee" },
+					ink: { value: "#1b2230" },
+				},
 				cardBack: {
 					bg: { value: "#241a33" },
 					pattern: { value: "#33264a" },

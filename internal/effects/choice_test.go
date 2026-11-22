@@ -14,7 +14,7 @@ const slimeText = "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / D
 var ogre = engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 
 // slimeToken is the token the shipped script summons.
-var slimeToken = engine.Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1, Token: true}
+var slimeToken = engine.Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1, Token: true, Printing: "normal"}
 
 // choiceScript is a probe script: on_destroyed offers, choice_options returns opts (a Lua
 // expression) and on_choice runs body.
@@ -175,7 +175,7 @@ func TestChoiceHooksMustPair(t *testing.T) {
 		})
 	}
 	// The pair together loads.
-	if _, err := Load(writeScript(t, "s.lua", choiceScript(goOption, "")), probeMeta("s.lua")); err != nil {
+	if _, err := Load(writeScript(t, "s.lua", choiceScript(goOption, "")), probeMeta("s.lua"), nil); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -249,7 +249,7 @@ func TestOnChoiceErrorClosesDecision(t *testing.T) {
 }
 
 func TestSummonTokenArgsValidated(t *testing.T) {
-	const tok = `{ id = "probe_token", name = "Tok", atk = 1, def = 1 }`
+	const tok = `{ id = "probe_token" }`
 	bad := map[string]string{
 		"bad player":     `ctx.summon_token(2, 1, "attack", ` + tok + `)`,
 		"frac slot":      `ctx.summon_token(0, 1.5, "attack", ` + tok + `)`,
@@ -259,12 +259,8 @@ func TestSummonTokenArgsValidated(t *testing.T) {
 		"card not table": `ctx.summon_token(0, 1, "attack", "probe_token")`,
 		"missing card":   `ctx.summon_token(0, 1, "attack")`,
 		"extra arg":      `ctx.summon_token(0, 1, "attack", ` + tok + `, 1)`,
-		"atk 100":        `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "Tok", atk = 100, def = 1 })`,
-		"atk frac":       `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "Tok", atk = 1.5, def = 1 })`,
-		"def missing":    `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "Tok", atk = 1 })`,
-		"id suffix":      `ctx.summon_token(0, 1, "attack", { id = "probe", name = "Tok", atk = 1, def = 1 })`,
-		"empty name":     `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = "", atk = 1, def = 1 })`,
-		"long name":      `ctx.summon_token(0, 1, "attack", { id = "probe_token", name = string.rep("x", 31), atk = 1, def = 1 })`,
+		"id not string":  `ctx.summon_token(0, 1, "attack", { id = 1 })`,
+		"id missing":     `ctx.summon_token(0, 1, "attack", {})`,
 		"occupied slot":  `ctx.summon_token(1, 0, "attack", ` + tok + `)`,
 	}
 	for name, call := range bad {
@@ -292,7 +288,7 @@ func TestSummonTokenArgsValidated(t *testing.T) {
 		g, l := probeChoiceGame(t, choiceScript(goOption, `ctx.summon_token(0, 1, "defense", `+tok+`)`))
 		mustApply(t, g, 0, "choose:go")
 		u := g.View(0).Me.Field[1]
-		want := engine.Card{ID: "probe_token", Name: "Tok", ATK: 1, DEF: 1, Token: true}
+		want := engine.Card{ID: "probe_token", Name: "Tok", ATK: 1, DEF: 1, Token: true, Printing: "normal"}
 		if u == nil || u.Card != want || u.Stance != engine.StanceDefense || l.text() != "" {
 			t.Fatalf("slot 1 = %+v, log %q", u, l.text())
 		}
@@ -382,5 +378,87 @@ func TestSlimeReplayDeterministic(t *testing.T) {
 	}
 	if decisions != 2 {
 		t.Fatalf("%d decision events, want open + answer", decisions)
+	}
+}
+
+// TestSummonTokenUnknownIDErrors: an id that is not in the token data is a script error,
+// logged with the card id, and stops the hook.
+func TestSummonTokenUnknownIDErrors(t *testing.T) {
+	g, l := probeChoiceGame(t, choiceScript(goOption, `ctx.summon_token(0, 1, "attack", { id = "ghost_token" })
+  ctx.draw(ctx.owner, 1)`))
+	hand := len(g.View(0).Me.Hand)
+	mustApply(t, g, 0, "choose:go")
+	if u := g.View(0).Me.Field[1]; u != nil {
+		t.Fatalf("slot 1 = %+v, want empty", u)
+	}
+	if got := len(g.View(0).Me.Hand); got != hand {
+		t.Fatalf("hand %d -> %d: the hook went on", hand, got)
+	}
+	if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "ghost_token") {
+		t.Fatalf("log %q, want the card id and the unknown id", got)
+	}
+}
+
+// TestTokenStatsFromData: name, ATK and DEF come from the token data; the fields a script
+// passes are ignored.
+func TestTokenStatsFromData(t *testing.T) {
+	g, l := probeChoiceGame(t, choiceScript(goOption,
+		`ctx.summon_token(0, 1, "attack", { id = "plain_token", name = "Fake", atk = 99, def = 99 })`))
+	mustApply(t, g, 0, "choose:go")
+	u := g.View(0).Me.Field[1]
+	want := engine.Card{ID: "plain_token", Name: "Plain", ATK: 2, DEF: 3, Token: true, Printing: "normal"}
+	if u == nil || u.Card != want || l.text() != "" {
+		t.Fatalf("slot 1 = %+v, log %q", u, l.text())
+	}
+}
+
+// TestTokenPrintingFollowsSource: the token's printing follows the source card's printing
+// by the map (foil -> normal, others the same), and falls back to normal when the token
+// lacks that printing.
+func TestTokenPrintingFollowsSource(t *testing.T) {
+	for _, tc := range []struct{ source, token, want string }{
+		{"manga", "probe_token", "manga"},
+		{"colorless", "probe_token", "colorless"},
+		{"fullart", "probe_token", "fullart"},
+		{"foil", "probe_token", "normal"},
+		{"normal", "probe_token", "normal"},
+		{"", "probe_token", "normal"},
+		{"manga", "plain_token", "normal"}, // token lacks manga
+		{"fullart", "plain_token", "normal"},
+	} {
+		t.Run(tc.source+"/"+tc.token, func(t *testing.T) {
+			src := choiceScript(goOption, `ctx.summon_token(0, 1, "attack", { id = "`+tc.token+`" })`)
+			r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
+			g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Printing: tc.source}), deckOf(ogre))
+			duel(t, g)
+			mustApply(t, g, 0, "choose:go")
+			u := g.View(0).Me.Field[1]
+			if u == nil || u.Card.Printing != tc.want || l.text() != "" {
+				t.Fatalf("slot 1 = %+v, want printing %q, log %q", u, tc.want, l.text())
+			}
+		})
+	}
+}
+
+// TestTokenPrintingStrippedForAgent: the token carries a printing, and StripPrinting still
+// clears it from the agent's view.
+func TestTokenPrintingStrippedForAgent(t *testing.T) {
+	src := choiceScript(goOption, `ctx.summon_token(0, 1, "attack", { id = "probe_token" })`)
+	r, _ := load(t, writeScript(t, "s.lua", src), "s.lua")
+	g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Printing: "manga"}), deckOf(ogre))
+	duel(t, g)
+	mustApply(t, g, 0, "choose:go")
+	v := g.View(1)
+	if u := v.Opponent.Field[1]; u == nil || u.Card.Printing != "manga" {
+		t.Fatalf("opponent slot 1 = %+v, want a manga token before stripping", u)
+	}
+	s := engine.StripPrinting(v)
+	if u := s.Opponent.Field[1]; u == nil || !u.Card.Token || u.Card.Printing != "" {
+		t.Fatalf("stripped slot 1 = %+v, want a token with no printing", u)
+	}
+	for _, e := range engine.StripPrintingEvents(g.Log()) {
+		if (e.Card != nil && e.Card.Printing != "") || (e.Target != nil && e.Target.Printing != "") {
+			t.Fatalf("event keeps a printing: %+v", e)
+		}
 	}
 }

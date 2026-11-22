@@ -24,7 +24,7 @@ func slimeDecks(t *testing.T, slimeSeat engine.PlayerID, agentFirst bool) (*matc
 	t.Helper()
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
 		"slime": {Effect: &cards.Effect{Script: "slime.lua", Text: slimeText}},
-	})
+	}, realTokens(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -228,4 +228,14 @@ func TestPlayCarriesOpponentDecision(t *testing.T) {
 	if !isErr || !strings.Contains(refused, "wait_for_my_turn") {
 		t.Fatalf("refused play: %v %s", isErr, refused)
 	}
+}
+
+// realTokens are the shipped tokens, so the real slime script can summon.
+func realTokens(t *testing.T) map[string]cards.Token {
+	t.Helper()
+	_, _, tokens, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tokens
 }

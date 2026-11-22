@@ -15,6 +15,5 @@ end
 function on_choice(ctx, id)
   if id == "skip" then return end
   local stance, slot = id:match("^(%a+):(%d+)$")
-  ctx.summon_token(ctx.owner, tonumber(slot), stance,
-    { id = "slime_token", name = "Slime con", atk = 1, def = 1 })
+  ctx.summon_token(ctx.owner, tonumber(slot), stance, { id = "slime_token" })
 end

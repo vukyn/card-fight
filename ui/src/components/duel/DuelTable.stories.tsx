@@ -454,8 +454,9 @@ const tokenLog: GameEvent[] = [
 ];
 
 /**
- * Slime's token on your field: not in the catalogue, so it shows the art-less normal face named
- * `Slime con`. It appeared this turn, so it has already "attacked" and offers no action.
+ * Slime's token on your field, at board size: the normal face with the owner's Slime con art, the
+ * silver dashed token frame and a circled "T" in place of the rarity gem. It appeared this turn, so it has
+ * already "attacked" and offers no action.
  */
 export const TokenOnBoard: Story = {
 	args: {
@@ -477,7 +478,18 @@ export const TokenOnBoard: Story = {
 		const { face } = myZone(canvasElement, 2);
 		await expect(face).toHaveAttribute("data-card", "slime_token");
 		await expect(face).toHaveAttribute("data-printing", "normal");
-		await expect(face!.querySelector("[data-art]")).toHaveAttribute("data-art", "pattern");
+		await expect(face!.querySelector("[data-token-frame]")).not.toBeNull();
+		// The table face is aria-hidden (the zone's label speaks for it), so look past that.
+		await expect(within(face!).getByRole("img", { name: "Token", hidden: true })).toHaveAttribute("data-token-mark");
+		await expect(within(face!).queryByRole("img", { name: /Độ hiếm/, hidden: true })).toBeNull();
+		// What a screen reader hears for the slot says it is a token too.
+		await expect(myZone(canvasElement, 2).zone).toHaveTextContent("Ô 3, Slime con (token), ATK 1 DEF 1, tấn công");
+		// The real art must load, not fall back to the pattern.
+		await waitFor(() => {
+			const image = face!.querySelector<HTMLImageElement>('[data-art="image"] img');
+			expect(image).not.toBeNull();
+			expect(image!.naturalWidth).toBeGreaterThan(0);
+		});
 		await expect(face).toHaveTextContent("Slime con");
 		const log = within(canvasElement).getByRole("log", { name: "Log ván" });
 		await expect(log).toHaveTextContent("Hiệu ứng Slime: chờ Bạn quyết định");
