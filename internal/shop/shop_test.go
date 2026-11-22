@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -50,8 +51,7 @@ slots:
     rarity: { common: 60, rare: 28, epic: 10, legendary: 2 }
   - count: 1
     rarity: { rare: 75, epic: 20, legendary: 5 }
-printing:
-  special: 5
+printing: { normal: 55, foil: 33, fullart: 11, manga: 1 }
 `
 
 func mustLoad(t *testing.T) *Catalog {
@@ -89,7 +89,8 @@ func TestLoadBasBooster(t *testing.T) {
 	}
 	p := packs[0]
 	if p.ID != "bas_booster" || p.Name != "Gói Cơ bản" || p.Series != "BAS" || p.SeriesName != "Cơ bản" ||
-		p.Size != 5 || p.Special != 5 || p.Image != "" {
+		p.Size != 5 || p.Image != "" ||
+		!reflect.DeepEqual(p.Printing, map[string]int{"normal": 55, "foil": 33, "fullart": 11, "manga": 1}) {
 		t.Fatalf("pack = %+v", p)
 	}
 	if len(p.Slots) != 2 || p.Slots[0].Count != 4 || p.Slots[1].Count != 1 {
@@ -145,9 +146,73 @@ func TestUnknownKeyRejected(t *testing.T) {
 	wantLoadErr(t, validBody+"extra: 1\n", "extra", fixtureMeta())
 }
 
-func TestSpecialOver100Rejected(t *testing.T) {
-	// c1 has 2 special printings: 2 x 51 > 100.
-	wantLoadErr(t, strings.Replace(validBody, "special: 5", "special: 51", 1), "exceed 100", fixtureMeta())
+func TestPrintingWeightsMustSumTo100(t *testing.T) {
+	wantLoadErr(t, strings.Replace(validBody, "normal: 55", "normal: 56", 1), "printing: weights sum to 101", fixtureMeta())
+}
+
+func TestPrintingUnknownStyleRejected(t *testing.T) {
+	wantLoadErr(t, strings.Replace(validBody, "manga: 1", "holo: 1", 1), "unknown style", fixtureMeta())
+}
+
+func TestPrintingNeedsNormal(t *testing.T) {
+	wantLoadErr(t, strings.Replace(validBody, "normal: 55, foil: 33", "foil: 88", 1), "needs a normal", fixtureMeta())
+}
+
+func TestPrintingTableRequired(t *testing.T) {
+	wantLoadErr(t, strings.Replace(validBody, "printing: { normal: 55, foil: 33, fullart: 11, manga: 1 }\n", "", 1), "printing table", fixtureMeta())
+}
+
+func TestCardPrintingWithoutWeightRejected(t *testing.T) {
+	// A colorless printing the table gives no weight could never be pulled.
+	meta := fixtureMeta()
+	m := meta["r2"]
+	m.Printings = append(m.Printings, cards.Printing{Style: "colorless"})
+	meta["r2"] = m
+	wantLoadErr(t, validBody, `card "r2" has printing "colorless"`, meta)
+}
+
+// A card without one of the table's special printings has that share split evenly
+// over the special printings it has; the normal share does not move.
+func TestMissingPrintingShareSplitOverOwned(t *testing.T) {
+	weights := map[string]int{"normal": 55, "foil": 33, "fullart": 11, "manga": 1}
+	rng := rand.New(rand.NewPCG(5, 6))
+	const n = 40000
+	cases := []struct {
+		name      string
+		weights   map[string]int // nil: the BAS table above
+		printings []string
+		want      map[string]float64
+	}{
+		{"no manga", nil, []string{"normal", "foil", "fullart"}, map[string]float64{"normal": 0.55, "foil": 0.335, "fullart": 0.115}},
+		{"all four", nil, []string{"normal", "foil", "fullart", "manga"}, map[string]float64{"normal": 0.55, "foil": 0.33, "fullart": 0.11, "manga": 0.01}},
+		{"manga only", nil, []string{"normal", "manga"}, map[string]float64{"normal": 0.55, "manga": 0.45}},
+		{"normal only", nil, []string{"normal"}, map[string]float64{"normal": 1}},
+		// Evenly, not in proportion: the missing 50 gives 25 to each (in proportion it would be 12.5 / 37.5).
+		{"even split", map[string]int{"normal": 10, "foil": 10, "fullart": 30, "manga": 50}, []string{"normal", "foil", "fullart"},
+			map[string]float64{"normal": 0.10, "foil": 0.35, "fullart": 0.55}},
+	}
+	for _, tc := range cases {
+		card := CardChoice{ID: "x", Printings: tc.printings}
+		table := weights
+		if tc.weights != nil {
+			table = tc.weights
+		}
+		got := map[string]int{}
+		for i := 0; i < n; i++ {
+			got[rollPrinting(card, table, rng)]++
+		}
+		for st, count := range got {
+			if _, ok := tc.want[st]; !ok {
+				t.Errorf("%s: pulled %q %d times, which the card does not have", tc.name, st, count)
+			}
+		}
+		for st, want := range tc.want {
+			obs := float64(got[st]) / n
+			if want == 1 && got[st] != n || want < 1 && !within(obs, want, n) {
+				t.Errorf("%s %s: observed %.4f, want %.3f", tc.name, st, obs, want)
+			}
+		}
+	}
 }
 
 func TestImageMustBeBareName(t *testing.T) {
@@ -261,10 +326,11 @@ func TestOpenDistributionMatchesTable(t *testing.T) {
 	if c1Draws == 0 {
 		t.Fatal("c1 never drawn")
 	}
-	for _, st := range []string{"foil", "fullart"} {
+	// c1 has normal, foil and fullart: the manga share (1%) is split over foil and fullart.
+	for st, want := range map[string]float64{"normal": 0.55, "foil": 0.335, "fullart": 0.115} {
 		obs := float64(c1Special[st]) / float64(c1Draws)
-		if !within(obs, 0.05, c1Draws) {
-			t.Errorf("c1 %s: observed %.4f, want 0.05", st, obs)
+		if !within(obs, want, c1Draws) {
+			t.Errorf("c1 %s: observed %.4f, want %.3f", st, obs, want)
 		}
 	}
 }
