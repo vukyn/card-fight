@@ -22,8 +22,12 @@ export type OpeningEvent =
 	| { type: "flip"; index?: number }
 	| { type: "flipAll" }
 	| { type: "move"; delta: -1 | 1 }
+	| { type: "moveRow"; delta: -1 | 1 }
 	| { type: "retry" }
 	| { type: "next" };
+
+/** Cards per row of the overview grid; `moveRow` steps by this many. */
+export const OVERVIEW_COLUMNS = 3;
 
 export const INITIAL_OPENING: OpeningState = { step: "ready", pulls: [], flipped: [], cursor: 0 };
 
@@ -90,6 +94,17 @@ export function openingReducer(state: OpeningState, event: OpeningEvent): Openin
 		case "move": {
 			if (state.step !== "revealing" && state.step !== "overview") return state;
 			const cursor = Math.min(Math.max(state.cursor + event.delta, 0), state.pulls.length - 1);
+			return cursor === state.cursor ? state : { ...state, cursor };
+		}
+		case "moveRow": {
+			// Overview only (the reveal is a single row). Up needs a row above; down goes to the card
+			// below, or to the last card when the row below is shorter; no row below changes nothing.
+			if (state.step !== "overview") return state;
+			const last = state.pulls.length - 1;
+			const row = Math.floor(state.cursor / OVERVIEW_COLUMNS);
+			let cursor = state.cursor;
+			if (event.delta < 0 && row > 0) cursor -= OVERVIEW_COLUMNS;
+			if (event.delta > 0 && row < Math.floor(last / OVERVIEW_COLUMNS)) cursor = Math.min(cursor + OVERVIEW_COLUMNS, last);
 			return cursor === state.cursor ? state : { ...state, cursor };
 		}
 		case "retry":

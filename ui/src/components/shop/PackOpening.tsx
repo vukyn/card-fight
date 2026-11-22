@@ -4,7 +4,7 @@ import { openPack } from "@/apis";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
 import type { Card, CardInfo, PackInfo, PackPull } from "@/types";
-import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
+import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS } from "./motion";
 import { RevealCard } from "./RevealCard";
 import { TornPack } from "./TornPack";
@@ -49,8 +49,8 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
 		["A", "lật hết"],
 	],
 	overview: [
-		["←/→", "chọn lá"],
-		["Enter", "xem chi tiết"],
+		["←/→/↑/↓", "chọn lá"],
+		["Enter", "mở tiếp"],
 		["Esc", "về shop"],
 	],
 	error: [["Esc", "về shop"]],
@@ -58,7 +58,7 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
 
 /**
  * One pack opening: zoom, tear (Enter, click or a drag), deal face down, flip one by one or all at
- * once, then the overview grid with the card detail. The server rolls; this only shows the pulls,
+ * once, then the overview grid, whose detail panel always shows the highlighted card. The server rolls; this only shows the pulls,
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
 export function PackOpening({ pack, catalog, onBack, open = openPack, initialState = INITIAL_OPENING }: PackOpeningProps) {
@@ -70,8 +70,10 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 	const request = useRef(0);
 	const [round, setRound] = useState(0);
 	const [flipDelays, setFlipDelays] = useState<Record<number, number>>({});
-	const [detail, setDetail] = useState<number>();
 	const retryRef = useRef<HTMLButtonElement>(null);
+	// When the overview began (performance.now()); Enter opens the next pack only once the grid has
+	// settled, so Enter pressed again and again to flip the last cards never skips the overview.
+	const overviewSince = useRef(initialState.step === "overview" ? -Infinity : 0);
 
 	// A failed open puts the focus on `Thử lại`, so Enter retries at once.
 	useEffect(() => {
@@ -113,8 +115,8 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 		if (event.type === "next") {
 			setRound((count) => count + 1);
 			setFlipDelays({});
-			setDetail(undefined);
 		}
+		if (next.step === "overview" && before.step !== "overview") overviewSince.current = performance.now();
 		if (next.step === "tearing") startOpen();
 		return next;
 	}
@@ -163,15 +165,13 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 			if (key === "left" || key === "right") send({ type: "move", delta: key === "left" ? -1 : 1 });
 			if (key === "flipAll") send({ type: "flipAll" });
 		} else if (step === "overview") {
-			if (key === "enter") setDetail(stateRef.current.cursor);
-			if (key === "left" || key === "right") {
-				const next = send({ type: "move", delta: key === "left" ? -1 : 1 });
-				if (detail !== undefined) setDetail(next.cursor);
+			if (key === "enter") {
+				const settle = reducedMotion ? MOTION_MS.fade : MOTION_MS.settle + (count - 1) * MOTION_MS.settleStagger;
+				if (performance.now() - overviewSince.current >= settle) send({ type: "next" });
 			}
-			if (key === "back") {
-				if (detail !== undefined) setDetail(undefined);
-				else onBack();
-			}
+			if (key === "left" || key === "right") send({ type: "move", delta: key === "left" ? -1 : 1 });
+			if (key === "up" || key === "down") send({ type: "moveRow", delta: key === "up" ? -1 : 1 });
+			if (key === "back") onBack();
 		} else if (step === "error") {
 			if (key === "back") onBack();
 		}
@@ -182,15 +182,14 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 		const current = stateRef.current;
 		if (current.step === "revealing") send({ type: "flip", index });
 		else if (current.step === "overview") {
-			// The cursor follows the click, so the arrows carry on from the card in the detail.
+			// The cursor (and so the detail) follows the click; the arrows carry on from there.
 			while (stateRef.current.cursor !== index) send({ type: "move", delta: stateRef.current.cursor < index ? 1 : -1 });
-			setDetail(index);
 		}
 	};
 
 	const { step, pulls, flipped, cursor } = state;
 	const showsCards = step === "dealing" || step === "revealing" || step === "overview";
-	const detailPull = detail === undefined ? undefined : pulls[detail];
+	const detailPull = step === "overview" ? pulls[cursor] : undefined;
 	const detailCard = detailPull && pullCard(catalog, detailPull);
 
 	return (
@@ -233,7 +232,7 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 						aria-label="Các lá trong gói"
 						data-layout={step === "overview" ? "grid" : "row"}
 						display={step === "overview" ? "grid" : "flex"}
-						gridTemplateColumns={`repeat(${Math.min(count, 3)}, auto)`}
+						gridTemplateColumns={`repeat(${Math.min(count, OVERVIEW_COLUMNS)}, auto)`}
 						justifyContent="center"
 						gap={step === "overview" ? "4" : "5"}
 						flexWrap="wrap"

@@ -70,6 +70,24 @@ describe("openingReducer", () => {
 		expect(state.cursor).toBe(2);
 	});
 
+	it("moveRow walks the overview grid by rows", () => {
+		// Five cards in rows of 3: [0 1 2] / [3 4].
+		const five = Array.from({ length: 5 }, (_, at) => PULLS[at % PULLS.length]);
+		const overview = (cursor: number): OpeningState => ({ step: "overview", pulls: five, flipped: five.map(() => true), cursor });
+		expect(openingReducer(overview(1), { type: "moveRow", delta: 1 }).cursor).toBe(4);
+		// The row below is shorter: down from the last column lands on the last card.
+		expect(openingReducer(overview(2), { type: "moveRow", delta: 1 }).cursor).toBe(4);
+		expect(openingReducer(overview(4), { type: "moveRow", delta: -1 }).cursor).toBe(1);
+		// No row above or below: the same state object.
+		const top = overview(0);
+		expect(openingReducer(top, { type: "moveRow", delta: -1 })).toBe(top);
+		const bottom = overview(3);
+		expect(openingReducer(bottom, { type: "moveRow", delta: 1 })).toBe(bottom);
+		// The reveal is one row: up/down change nothing there.
+		const reveal = revealing();
+		expect(openingReducer(reveal, { type: "moveRow", delta: 1 })).toBe(reveal);
+	});
+
 	it("failed moves to error with retry", () => {
 		const tearing = openingReducer(INITIAL_OPENING, { type: "tear" });
 		const error = openingReducer(tearing, { type: "failed", error: "Mất kết nối" });

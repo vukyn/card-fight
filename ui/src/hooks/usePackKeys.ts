@@ -1,17 +1,22 @@
 import { useEffect, useRef } from "react";
 
 /** What a key means during a pack opening; the opening decides what each does in its step. */
-export type PackKey = "enter" | "space" | "left" | "right" | "flipAll" | "back";
+export type PackKey = "enter" | "space" | "left" | "right" | "up" | "down" | "flipAll" | "back";
 
 const KEYS: Record<string, PackKey> = {
 	Enter: "enter",
 	" ": "space",
 	ArrowLeft: "left",
 	ArrowRight: "right",
+	ArrowUp: "up",
+	ArrowDown: "down",
 	Escape: "back",
 	a: "flipAll",
 	A: "flipAll",
 };
+
+/** Movement keys: the only ones that repeat while held. */
+const MOVES = new Set<PackKey>(["left", "right", "up", "down"]);
 
 /** True when the key belongs to a form field the user is typing in. */
 function isTyping(target: EventTarget | null): boolean {
@@ -33,7 +38,7 @@ export function packKeyDown(e: KeyboardEvent, onKey: (key: PackKey) => void): vo
 	// Enter and Space would also click a focused button (or scroll the page): one keystroke, one action.
 	if (key !== "back") e.preventDefault();
 	// Holding a key repeats only movement; a held Enter must not tear or flip twice.
-	if (e.repeat && key !== "left" && key !== "right") return;
+	if (e.repeat && !MOVES.has(key)) return;
 	onKey(key);
 }
 
