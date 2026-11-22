@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, HStack, Stack, Text } from "@chakra-ui/react";
 import type { AgentItem, AgentStatus } from "@/types";
 import { useAgentView } from "@/hooks";
 import { agentModel } from "@/utils";
@@ -14,6 +14,8 @@ export interface AgentPanelProps {
 	/** Offered only for a stopped agent; the caller omits it once the match is over. */
 	onRestart?: () => void;
 	onNewGame?: () => void;
+	/** Opens the rules guide; the button is hidden when absent. */
+	onHelp?: () => void;
 }
 
 const STATE_LABEL: Record<AgentStatus, string> = {
@@ -124,7 +126,7 @@ function AgentLine({ item }: { item: AgentItem }) {
 }
 
 /** The Claude agent's live stream, its process status and the restart / new-game controls. */
-export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGame }: AgentPanelProps) {
+export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGame, onHelp }: AgentPanelProps) {
 	const streamRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		const node = streamRef.current;
@@ -144,11 +146,18 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGa
 				<Text role="status" aria-live="polite" fontSize="sm" fontWeight="600">
 					{statusText}
 				</Text>
-				{onNewGame && (
-					<Button size="xs" variant="outline" colorPalette="gray" onClick={onNewGame}>
-						Ván mới
-					</Button>
-				)}
+				<HStack gap="1">
+					{onHelp && (
+						<Button size="xs" variant="outline" colorPalette="gray" onClick={onHelp}>
+							Cách chơi
+						</Button>
+					)}
+					{onNewGame && (
+						<Button size="xs" variant="outline" colorPalette="gray" onClick={onNewGame}>
+							Ván mới
+						</Button>
+					)}
+				</HStack>
 			</Flex>
 			<Flex justify="space-between" align="center" gap="2">
 				{model ? (

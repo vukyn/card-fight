@@ -73,6 +73,8 @@ export interface DuelTableProps {
 	onPointer?: (target: TablePointer) => void;
 	onRestart?: () => void;
 	onNewGame?: () => void;
+	/** Opens the rules guide (the agent panel's `Cách chơi`). */
+	onHelp?: () => void;
 }
 
 /** Phase buttons in display order; `type` is matched against `legal`, never inferred. */
@@ -268,6 +270,7 @@ export function DuelTable({
 	onPointer,
 	onRestart,
 	onNewGame,
+	onHelp,
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const [hovered, setHovered] = useHovered();
@@ -409,7 +412,7 @@ export function DuelTable({
 						/>
 						{!viewing && !view.over && (
 							<Text data-hint="view-key" fontSize="xs" color="panel.muted">
-								<Kbd size="sm">V</Kbd>: xem bài
+								<Kbd size="sm">V</Kbd>: xem bài · <Kbd size="sm">H</Kbd>: cách chơi
 							</Text>
 						)}
 					</Flex>
@@ -461,6 +464,7 @@ export function DuelTable({
 							exitCode={agent.exit_code}
 							onRestart={view.over ? undefined : onRestart}
 							onNewGame={onNewGame}
+							onHelp={onHelp}
 						/>
 					}
 					chat={chat}

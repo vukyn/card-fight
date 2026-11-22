@@ -1,0 +1,68 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import { HowToPlayDialog } from "@/components/help";
+import { CATALOG } from "@/fixtures";
+
+const onClose = fn();
+
+const meta = {
+	title: "Help/HowToPlayDialog",
+	component: HowToPlayDialog,
+	args: { open: true, onClose, catalog: CATALOG },
+	beforeEach: () => {
+		onClose.mockClear();
+	},
+} satisfies Meta<typeof HowToPlayDialog>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Opens on the basics: goal, setup, the table sketch and a card's stats. */
+export const Basics: Story = {
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await expect(within(dialog).getByRole("tab", { name: "Cơ bản", selected: true })).toBeInTheDocument();
+		// The dialog fades in, so visibility settles after the first frame.
+		await waitFor(() => expect(within(dialog).getByText("Mục tiêu")).toBeVisible());
+	},
+};
+
+export const Turn: Story = { args: { defaultTab: "turn" } };
+
+export const Summon: Story = { args: { defaultTab: "summon" } };
+
+/** Every row of the battle table, with your card attacking Claude's. */
+export const Battle: Story = {
+	args: { defaultTab: "battle" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		const examples = within(dialog).getByRole("list", { name: "Ví dụ battle" });
+		await expect(within(examples).getAllByRole("listitem")).toHaveLength(7);
+		// The tie between two attackers destroys both cards.
+		const tie = examples.querySelector('[data-example="tie-attack"]') as HTMLElement;
+		await expect(tie.querySelectorAll("[data-destroyed]")).toHaveLength(2);
+	},
+};
+
+export const Effects: Story = { args: { defaultTab: "effects" } };
+
+export const Keys: Story = { args: { defaultTab: "keys" } };
+
+/** No catalogue (it failed to load, or the start page has not fetched it): the cards are art-less. */
+export const NoArt: Story = { args: { defaultTab: "battle", catalog: undefined } };
+
+/** The arrow keys walk the tabs; Esc closes the guide. */
+export const Keyboard: Story = {
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		// The dialog moves focus inside itself once it has opened; take it only after that.
+		await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+		const first = within(dialog).getByRole("tab", { name: "Cơ bản" });
+		first.focus();
+		await waitFor(() => expect(first).toHaveFocus());
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(within(dialog).getByRole("tab", { name: "Một lượt", selected: true })).toHaveFocus());
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(onClose).toHaveBeenCalled());
+	},
+};
