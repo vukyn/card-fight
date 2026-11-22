@@ -147,7 +147,10 @@ export const Revealing: Story = {
 	},
 };
 
-/** A legendary gets its own beat: it shakes, then flashes, then turns. */
+/**
+ * A legendary gets its own beat: it shakes, then flashes, then turns. The overview's detail stays
+ * hidden until that beat has played, so it never shows the card before the reveal does.
+ */
 export const LegendaryFlip: Story = {
 	args: { initialState: state("revealing", [true, true, true, true, false], 4) },
 	play: async ({ canvasElement }) => {
@@ -157,6 +160,16 @@ export const LegendaryFlip: Story = {
 		await expect(runs(part(cardAt(canvasElement, 4), "burst"), "flashBurst")).toBe(true);
 		await expect(runs(part(cardAt(canvasElement, 4), "flip"), "cardFlip")).toBe(true);
 		await waitFor(() => expect(step(canvasElement)).toBe("overview"));
+		const detail = canvasElement.querySelector<HTMLElement>('[data-part="detail"]')!;
+		await expect(detail).not.toBeVisible();
+		await expect(runs(beat, "legendaryShake")).toBe(true);
+		await waitFor(() => expect(detail).toBeVisible(), { timeout: 4000 });
+		// By the time the detail shows, the card has finished turning.
+		const flip = part(cardAt(canvasElement, 4), "flip")!
+			.getAnimations()
+			.find((animation) => animation instanceof CSSAnimation && animation.animationName === "cardFlip");
+		await expect(flip?.playState).toBe("finished");
+		await expect(detail.querySelector("[data-collector]")).toHaveTextContent("Huyền thoại");
 	},
 };
 
@@ -190,16 +203,17 @@ export const FlipAllButton: Story = {
 	},
 };
 
-/** Step 7: the cards settle into a grid; Enter or a click shows the card detail; Esc closes it, then leaves. */
+/**
+ * Step 7: the cards settle into a grid of 3 per row and the detail always shows the highlighted
+ * card, with no key to press. ←/→ step through the cards, ↑/↓ change row, a click moves the
+ * cursor too; Esc leaves.
+ */
 export const Overview: Story = {
 	args: { initialState: state("overview", PULLS.map(() => true)) },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("group", { name: "Các lá trong gói" })).toHaveAttribute("data-layout", "grid");
 		await waitFor(() => expect(runs(cardAt(canvasElement, 0), "overviewSettle")).toBe(true));
-		await expect(canvas.getByText("Di chuyển con trỏ tới một lá để xem")).toBeVisible();
-
-		await userEvent.keyboard("{Enter}");
 		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("BAS-001 · Thường · Thường");
 		// The pulled Goblin Scout carries its effect text into the detail.
 		await expect(canvas.getAllByText("Khi bị phá: rút 1 lá.").length).toBeGreaterThan(0);
@@ -209,9 +223,17 @@ export const Overview: Story = {
 		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("Sử thi · Manga");
 		await expect(cardAt(canvasElement, 3)).toHaveAttribute("data-cursor", "true");
 
-		await userEvent.keyboard("{Escape}");
-		await expect(canvasElement.querySelector("[data-collector]")).toBeNull();
-		await expect(onBack).not.toHaveBeenCalled();
+		// ↑ from the second row's first card goes to the card above it; ↓ comes back.
+		await userEvent.keyboard("{ArrowUp}");
+		await expect(cardAt(canvasElement, 0)).toHaveAttribute("data-cursor", "true");
+		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("BAS-001");
+		await userEvent.keyboard("{ArrowUp}");
+		await expect(cardAt(canvasElement, 0)).toHaveAttribute("data-cursor", "true");
+		await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowDown}");
+		// Below the third column there is no card: the cursor lands on the last one.
+		await expect(cardAt(canvasElement, 4)).toHaveAttribute("data-cursor", "true");
+		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("Huyền thoại");
+
 		await userEvent.keyboard("{Escape}");
 		await expect(onBack).toHaveBeenCalledTimes(1);
 	},
@@ -226,6 +248,23 @@ export const NextPack: Story = {
 		const pack = canvas.getByRole("button", { name: /^Xé gói: .*Gói Khởi Đầu$/ });
 		await waitFor(() => expect(runs(pack, "packFlyIn")).toBe(true));
 		await expect(step(canvasElement)).toBe("ready");
+	},
+};
+
+/** Enter is `Mở tiếp` in the overview, but not while the grid is still settling. */
+export const NextPackByEnter: Story = {
+	args: { initialState: state("revealing", [true, true, true, true, false], 4) },
+	play: async ({ canvasElement }) => {
+		// Enter flips the last card (the legendary beat), then a second Enter right as the overview
+		// arrives must not skip it.
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(step(canvasElement)).toBe("overview"), { timeout: 4000 });
+		await userEvent.keyboard("{Enter}");
+		await expect(step(canvasElement)).toBe("overview");
+		// Once the reveal has played and the grid has settled (the detail shows), Enter opens the next pack.
+		await waitFor(() => expect(canvasElement.querySelector('[data-part="detail"]')).toBeVisible(), { timeout: 4000 });
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(step(canvasElement)).toBe("ready"));
 	},
 };
 

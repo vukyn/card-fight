@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { ConfirmDialog, DecisionDialog, DuelTable } from "@/components/duel";
+import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
 import { getCards } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
@@ -55,6 +56,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const { cursor, step, point } = useDuelCursor(view, legal);
 	const [logMode, setLogMode] = useState(false);
 	const [confirmNew, setConfirmNew] = useState(false);
+	// The rules guide (`H`, or `Cách chơi` in the agent panel); the duel keys are off while it is open.
+	const [help, setHelp] = useState(false);
 	// Focus target after the "Ván mới" dialog closes: the table, not the panel button, whose
 	// native Enter would reopen the dialog.
 	const tableRef = useRef<HTMLDivElement>(null);
@@ -83,6 +86,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			},
 			onShortcut(key) {
 				if (key === "L") return setLogMode(true);
+				if (key === "H") return setHelp(true);
 				// A locked input stays focusable (so typing into it never falls through to the table),
 				// so `C` must not move the keyboard there while it is locked.
 				if (key === "C") return chatInputLock(state.chatStatus) === undefined ? chatInputRef.current?.focus() : undefined;
@@ -92,7 +96,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (action) play(action.id);
 			},
 		},
-		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined }),
+		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined }) && !help,
 	);
 
 	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
@@ -167,6 +171,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				}}
 				onRestart={agent.state === "stopped" ? restart : undefined}
 				onNewGame={() => (view.over ? onLeave({ force: false }) : setConfirmNew(true))}
+				onHelp={() => setHelp(true)}
 			/>
 			{(link === "reconnecting" || state.error) && (
 				<Stack position="fixed" top="3" left="50%" transform="translateX(-50%)" zIndex="toast" gap="2" align="center">
@@ -200,6 +205,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				onCancel={() => setConfirmNew(false)}
 				finalFocusEl={() => tableRef.current}
 			/>
+			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} finalFocusEl={() => tableRef.current} />
 		</Box>
 	);
 }

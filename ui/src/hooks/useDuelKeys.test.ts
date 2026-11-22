@@ -28,6 +28,16 @@ describe("useDuelKeys", () => {
 		expect(handlers.onCursor).not.toHaveBeenCalled();
 	});
 
+	it("H opens the rules guide once while held", () => {
+		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
+		duelKeyDown(press("h"), handlers);
+		duelKeyDown(press("H", { repeat: true }), handlers);
+		duelKeyDown(press("h", { ctrlKey: true }), handlers);
+		expect(handlers.onShortcut).toHaveBeenCalledTimes(1);
+		expect(handlers.onShortcut).toHaveBeenCalledWith("H");
+		expect(handlers.onCursor).not.toHaveBeenCalled();
+	});
+
 	it("K is not a shortcut", () => {
 		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
 		duelKeyDown(press("k"), handlers);

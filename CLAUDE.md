@@ -215,7 +215,9 @@ directories and `0o600` for files.
   `field_idx` of that card's legal summons), Enter summons there, Esc returns to the stance menu
   (the mouse clicks a lit empty slot). `V` view mode (the cursor reaches
   every visible card, yours and Claude's, on any turn; Enter does nothing, Esc/V go back), `B` enter battle,
-  `E` end battle, `T` end turn, `L` open/close the log, Space skips the replay of
+  `E` end battle, `T` end turn, `L` open/close the log, `H` the rules guide (`HowToPlayDialog`,
+  also `Cách chơi` on the start screen and in the agent panel; it repeats `docs/HowToPlay.md`, so a rule
+  change edits both), Space skips the replay of
   Claude's moves, `C` focuses the chat input (without typing a "c"; nothing while the chat is
   locked), where Enter sends and Esc returns focus to the table (`data-duel-root`). `useDuelKeys`
   ignores typing in form fields, so no duel key acts while you type in the chat, and is disabled
@@ -232,8 +234,11 @@ directories and `0o600` for files.
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab/Enter pick a pack and press
   `Mở gói`, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
   Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật
-  hết`) flips the rest; in the overview Enter opens the card detail, Esc closes it, then returns to
-  the shop (Esc also leaves from the unopened pack and the error). The steps are a pure reducer
+  hết`) flips the rest; in the overview (a grid of `OVERVIEW_COLUMNS` = 3) the detail panel always shows
+  the highlighted card (hidden until the grid has settled and the last flip's reveal, legendary beat
+  included, has played: `revealMs` in `motion.ts`, `LegendaryFlip`), `←`/`→` step through the cards, `↑`/`↓` change row (`moveRow`; down onto a
+  shorter row lands on the last card), a click moves the cursor, Enter is `Mở tiếp` (ignored until that same moment, so Enter
+  mashed through the last flips never skips the overview; `NextPackByEnter`), and Esc returns to the shop (Esc also leaves from the unopened pack and the error). The steps are a pure reducer
   (`utils/packOpening.ts`): an event that does not fit the step changes nothing, so a held Enter
   posts `POST /api/packs/{id}/open` once. Buttons sit in a `data-native-keys` bar and keep their
   own Enter/Space. Every animation is a theme keyframe; under reduced motion each becomes `fadeIn`.

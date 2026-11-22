@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { DeckOption } from "@/components/duel";
 import type { CreateMatchRequest } from "@/apis";
 import { StartPage } from "@/pages";
+import { CATALOG } from "@/fixtures";
 
 const DECKS: DeckOption[] = [
 	{ key: "aggro", name: "Aggro" },
@@ -103,5 +104,18 @@ export const ShopEntry: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(await canvas.findByRole("button", { name: "Cửa hàng" }));
 		await expect(args.onShop).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** `Cách chơi` opens the rules guide; its example cards borrow art from the catalogue. */
+export const HowToPlay: Story = {
+	args: { api: { ...api, getCards: () => Promise.resolve(CATALOG) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Cách chơi" }));
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(dialog.querySelector('[data-card="knight"] img')).not.toBeNull());
+		await userEvent.click(within(dialog).getByRole("button", { name: "Đã hiểu" }));
+		await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cách chơi" })).toBeNull());
 	},
 };

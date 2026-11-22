@@ -22,16 +22,16 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 | **Main 1** | Chơi bài trước battle | Summon, đổi stance, "Vào battle" (`to_battle`), kết thúc lượt. **Lượt 1 của cả ván không có "Vào battle".** |
 | **Battle** | Tấn công | Attack, "End battle" (sang Main 2), kết thúc lượt |
 | **Main 2** | Chơi bài sau battle | Summon, đổi stance, kết thúc lượt |
-| **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối thủ |
+| **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối phương |
 
 Giới hạn (tính chung Main 1 + Main 2):
 - **Summon**: tối đa 1 lần/lượt, chọn stance Attack hoặc Defense và một **ô trống** trên field. Field có **3** ô cố định (giao diện đánh số 1–3); hết ô trống thì không summon được.
-- **Đổi stance**: mỗi lá 1 lần/lượt. Lá **vừa summon**, lá **đã đổi stance** và lá **đã tấn công** trong lượt thì không đổi được. Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
+- **Đổi stance**: mỗi quái 1 lần/lượt. Quái **vừa summon**, quái **đã đổi stance** và quái **đã tấn công** trong lượt thì không đổi được. Quái bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của người sở hữu nó.
 
 Battle:
-- Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi lá tấn công tối đa 1 lần.
-- Lá **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
-- Field đối thủ có lá thì phải chọn 1 lá làm mục tiêu. Field không còn lá nào thì đánh thẳng, trừ HP bằng ATK.
+- Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
+- Quái **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
+- Field đối phương có quái thì phải chọn 1 quái làm mục tiêu. Field không còn quái nào thì đánh thẳng, trừ HP bằng ATK.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle
@@ -41,16 +41,16 @@ Battle:
 | tình huống | kết quả |
 |---|---|
 | cả 2 Attack và ATK bằng nhau | cả 2 bị phá, không ai mất HP |
-| `diff > 0` | đối thủ mất `diff` HP; defender bị phá (kể cả khi đang Defense) |
+| `diff > 0` | đối phương mất `diff` HP; defender bị phá (kể cả khi đang Defense) |
 | `diff < 0`, defender đang Attack | attacker mất `-diff` HP và bị phá |
 | `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
 | `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
-Bài bị phá vào mộ của chủ; ô của nó thành trống, các lá khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
+Quái bị phá vào mộ của người sở hữu; ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc lá này bị phá (trong battle) thì hiệu ứng chạy ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Nhật ký ghi một dòng `Hiệu ứng <tên lá>: <chữ hiệu ứng>` ngay trước phần hiệu ứng làm. Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc quái này bị phá (trong battle) thì hiệu ứng kích hoạt ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
 
 Có hiệu ứng cho chủ của lá **chọn**. Ví dụ Slime: `Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.` Khi Slime bị phá, chủ của nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con không tấn công hay đổi thế được trong lượt nó xuất hiện, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ).
 
@@ -60,7 +60,8 @@ Có hiệu ứng cho chủ của lá **chọn**. Ví dụ Slime: `Khi bị phá:
 2. Chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
 3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Chỉ hành động nằm trong danh sách hợp lệ do engine gửi mới chơi được; giao diện không tự tính luật.
 4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái. Nước đi của Claude được phát lại lần lượt; Space để bỏ qua.
-5. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.
+5. Luật kèm hình minh hoạ có ngay trong game: nút "Cách chơi" ở màn hình chính, nút "Cách chơi" ở panel agent hoặc phím `H` trong trận.
+6. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.
 
 **Bàn phím**
 
@@ -73,6 +74,7 @@ Có hiệu ứng cho chủ của lá **chọn**. Ví dụ Slime: `Khi bị phá:
 | `E` | kết thúc battle |
 | `T` | kết thúc lượt |
 | `L` | mở / đóng log |
+| `H` | mở hướng dẫn "Cách chơi" |
 | `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng |
 | `Space` | bỏ qua phát lại nước đi của Claude |
 | hộp thoại hiệu ứng | `←` `↑` `→` `↓` đổi lựa chọn, `Enter` chọn; `Esc` không làm gì (chọn `Bỏ qua` để từ chối); phím đấu bài tắt khi hộp thoại mở |
@@ -85,14 +87,15 @@ Có hiệu ứng cho chủ của lá **chọn**. Ví dụ Slime: `Khi bị phá:
 
 Từ màn hình chính bấm "Cửa hàng" (hoặc mở `#shop`). Mỗi series có một gói; chọn gói để xem bảng tỉ lệ độ hiếm, tỉ lệ bản in ("Mỗi bản in đặc biệt 5%, còn lại là bản thường") và danh sách lá có thể ra. Tỉ lệ hiển thị chính là tỉ lệ máy chủ dùng để rút. Mở gói miễn phí và **không lưu gì**: chưa có bộ sưu tập, chưa có tiền.
 
-Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra úp mặt và phát sáng theo màu độ hiếm, rồi lật từng lá. Lá huyền thoại rung và loé sáng trước khi lật; lá bản in đặc biệt loé một lần khi ngửa. Lật xong, các lá xếp thành lưới; chọn một lá để xem chi tiết (mã sưu tầm, độ hiếm, bản in). "Mở tiếp" mở gói mới, "Về shop" quay lại cửa hàng. Nếu mở lỗi, bấm "Thử lại" hoặc "Về shop". Khi hệ điều hành bật giảm chuyển động, mọi hiệu ứng chỉ còn mờ dần.
+Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra úp mặt và phát sáng theo màu độ hiếm, rồi lật từng lá. Lá huyền thoại rung và loé sáng trước khi lật; lá bản in đặc biệt loé một lần khi ngửa. Lật xong, các lá xếp thành lưới 3 lá mỗi hàng; khung bên cạnh luôn hiện chi tiết lá đang trỏ (mã sưu tầm, độ hiếm, bản in), không cần bấm gì. "Mở tiếp" mở gói mới, "Về shop" quay lại cửa hàng. Nếu mở lỗi, bấm "Thử lại" hoặc "Về shop". Khi hệ điều hành bật giảm chuyển động, mọi hiệu ứng chỉ còn mờ dần.
 
 | phím | tác dụng |
 |---|---|
-| `Enter` | xé gói; lật lá đang trỏ (hoặc lá úp tiếp theo nếu lá đó đã lật); xem chi tiết lá đang trỏ (ở lưới) |
+| `Enter` | xé gói; lật lá đang trỏ (hoặc lá úp tiếp theo nếu lá đó đã lật); ở lưới: mở tiếp (sau khi các lá xếp xong) |
 | `Space` | lật lá úp tiếp theo |
 | `←` `→` | di chuyển con trỏ giữa các lá |
+| `↑` `↓` | ở lưới: lên / xuống một hàng (hàng dưới ngắn hơn thì tới lá cuối) |
 | `A` | lật hết (như nút "Lật hết") |
-| `Esc` | đóng chi tiết lá; về shop (trước khi xé, ở lưới, khi lỗi); ở cửa hàng: về màn hình chính |
+| `Esc` | về shop (trước khi xé, ở lưới, khi lỗi); ở cửa hàng: về màn hình chính |
 
-**Chuột**: bấm hoặc kéo ngang qua gói để xé; bấm vào lá để lật, hoặc để xem chi tiết khi đã ngửa.
+**Chuột**: bấm hoặc kéo ngang qua gói để xé; bấm vào lá để lật, hoặc ở lưới để trỏ tới lá đó.

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
 import { CATALOG, card, legalFor, SCENARIOS, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
@@ -215,6 +215,28 @@ export const Interactive: Story = {
 		await expect(await canvas.findByRole("listbox", { name: /Hành động/ })).toBeInTheDocument();
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
+	},
+};
+
+/**
+ * `H` (or `Cách chơi` in the agent panel) opens the rules guide. While it is open the duel keys
+ * are off, so `T` ends no turn; Esc closes it and the table has the keyboard again.
+ */
+export const HowToPlay: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("h");
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await userEvent.keyboard("t");
+		await expect(plays()).toEqual([]);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cách chơi" })).toBeNull());
+		await waitFor(() => expect(document.activeElement).toBe(canvasElement.querySelector("[data-duel-root]")));
+		await expect(dialog).not.toBeInTheDocument();
+
+		await userEvent.click(canvas.getByRole("button", { name: "Cách chơi" }));
+		await screen.findByRole("dialog", { name: "Cách chơi" });
 	},
 };
 
