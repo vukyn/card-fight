@@ -48,6 +48,10 @@ Battle:
 
 Bài bị phá vào mộ của chủ; ô của nó thành trống, các lá khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
+### Hiệu ứng
+
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc lá này bị phá (trong battle) thì hiệu ứng chạy ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Nhật ký ghi một dòng `Hiệu ứng <tên lá>: <chữ hiệu ứng>` ngay trước phần hiệu ứng làm. Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
+
 ### Chơi trong giao diện
 
 1. `make build-web && make run`, mở http://127.0.0.1:8080.

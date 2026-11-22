@@ -53,6 +53,8 @@ export function describeEvent(e: GameEvent, you: PlayerId): EventLine {
 			return line(who, plain(" nhận "), damage(`${e.amount ?? 0} sát thương`), ...detail(" ("));
 		case "destroy":
 			return line(name, plain(" bị tiêu diệt"));
+		case "effect":
+			return line(plain("Hiệu ứng "), name, ...(e.card?.text ? [plain(`: ${e.card.text}`)] : []));
 		case "to_battle":
 			return line(who, plain(" vào battle"));
 		case "discard":

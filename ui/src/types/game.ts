@@ -12,6 +12,8 @@ export interface Card {
   name: string;
   atk: number;
   def: number;
+  /** Effect text shown at detail size; absent for a card with no effect. */
+  text?: string;
   /** Which printing this copy is; absent on old data, which reads as `normal`. */
   printing?: PrintingStyle;
 }

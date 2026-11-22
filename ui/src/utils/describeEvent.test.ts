@@ -30,6 +30,8 @@ describe("describeEvent", () => {
 		["damage with detail", ev({ type: "damage", amount: 3, detail: "direct" }), 0, "Bạn nhận 3 sát thương (direct)"],
 		["destroy", ev({ type: "destroy", card: slime }), 0, "Slime bị tiêu diệt"],
 		["destroy unknown", ev({ type: "destroy" }), 0, "? bị tiêu diệt"],
+		["effect line names the card and its text", ev({ type: "effect", detail: "destroyed", card: { ...slime, text: "Khi bị phá: rút 1 lá." } }), 0, "Hiệu ứng Slime: Khi bị phá: rút 1 lá."],
+		["effect without text", ev({ type: "effect", detail: "destroyed", card: slime }), 0, "Hiệu ứng Slime"],
 		["to_battle", ev({ type: "to_battle" }), 0, "Bạn vào battle"],
 		["end_battle", ev({ type: "end_battle", player: 1 }), 0, "Claude kết thúc battle"],
 		["end_turn", ev({ type: "end_turn" }), 0, "Bạn kết thúc lượt"],
