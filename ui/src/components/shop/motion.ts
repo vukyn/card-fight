@@ -10,7 +10,7 @@ export const MOTION_MS = {
 	dealStagger: 110,
 	flip: 450,
 	/** The legendary beat: shake, then the flash, then the flip. */
-	shake: 600,
+	shake: 1200,
 	flash: 500,
 	printingFlash: 650,
 	/** Between two cards flipped by `Lật hết`. */
