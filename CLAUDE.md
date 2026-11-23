@@ -202,14 +202,15 @@ Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner 
 
 **Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
 (no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
-in `internal/cards/keywords.go`, each with a `live` flag; all five are live since `RUL-005` (`destroyed` = "Bị phá",
-`graveyard` = "Xuống mộ", `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ"). The
+in `internal/cards/keywords.go`, each with a `live` flag; all six are live since `RUL-005` and `RUL-006` (`destroyed` = "Bị phá",
+`graveyard` = "Xuống mộ", `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích"). The
 `self_destruct` keyword also carries `conditions` (`[{id,label}]`: sau khi đánh, cuối lượt của mình, cuối lượt
 đối phương, khi hết bài trên tay, khi bị nhắm đến), served by `GET /api/keywords` and listed by the rules guide.
 `GET /api/keywords` returns the live
 list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it down (`EffectText`, the
 log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
 a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `trigger` beside `text`.
+**Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. No shipped card has it yet.
 **Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
 Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
 own_turn_end | opponent_turn_end | hand_empty | targeted]` (distinct, non-empty). No shipped card has a price yet

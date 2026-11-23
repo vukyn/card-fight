@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct"}
+	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct"}
+	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -35,6 +35,11 @@ func TestKeywordsAllLive(t *testing.T) {
 		{"opponent_turn_end", "cuối lượt đối phương"},
 		{"hand_empty", "khi hết bài trên tay"},
 		{"targeted", "khi bị nhắm đến"},
+	}
+	tk := live[5]
+	if tk.Label != "Khiêu khích" || tk.Color != "keyword.taunt" || len(tk.Conditions) != 0 ||
+		tk.Explain != "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công." {
+		t.Errorf("taunt = %+v", tk)
 	}
 	got := live[4].Conditions
 	if len(got) != len(wantConds) {

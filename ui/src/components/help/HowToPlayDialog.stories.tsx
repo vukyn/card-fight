@@ -57,6 +57,8 @@ export const Battle: Story = {
 		// The tie between two attackers destroys both cards.
 		const tie = examples.querySelector('[data-example="tie-attack"]') as HTMLElement;
 		await expect(tie.querySelectorAll("[data-destroyed]")).toHaveLength(2);
+		// The Khiêu khích targeting rule is stated.
+		await expect(dialog.textContent).toContain("bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công");
 	},
 };
 
@@ -81,7 +83,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ"]);
+		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ", "Khiêu khích"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

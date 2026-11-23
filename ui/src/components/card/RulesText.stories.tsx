@@ -44,6 +44,25 @@ export const SelfDestructOnly: Story = {
 	},
 };
 
+export const Taunt: Story = {
+	args: { card: { ...base, taunt: true, cost: { sacrifice: 1 } } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.hover(canvas.getByText("Khiêu khích"));
+		await waitFor(() => expect(screen.getByText(explain("taunt"))).toBeVisible());
+	},
+};
+
+export const TauntOnDarkPanel: Story = {
+	...Taunt,
+	render: (args) => (
+		<Box p="10" bg="panel.bg" color="panel.fg" w="64">
+			<RulesText {...args} />
+		</Box>
+	),
+	play: undefined,
+};
+
 export const AllThree: Story = {
 	args: {
 		card: {

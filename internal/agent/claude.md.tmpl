@@ -45,8 +45,8 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); sau khi đối thủ chọn, gọi lại `wait_for_my_turn` và làm theo kết quả nó trả (lượt có thể vẫn của bạn, hoặc đã sang đối thủ nếu quyết định xảy ra ở phase End).
 - Slime con (ATK 1 / DEF 1, không có hiệu ứng) không tấn công được trong lượt nó xuất hiện và cũng không đổi stance được
   lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
-- Từ khóa hiệu ứng (mỗi lá có `trigger` chỉ từ khóa của nó):
-{{range .Keywords}}  - **{{.Label}}** (trigger "{{.ID}}"): {{.Explain}}
+- Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của lá có hiệu ứng, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):
+{{range .Keywords}}  - **{{.Label}}** (id "{{.ID}}"): {{.Explain}}
 {{end}}- **Chi phí summon**: một lá có thể có `cost` trong view: `{"sacrifice": X, "hp": Y}` (Hiến tế X, Trả máu Y).
   - **Trả máu**: summon mất Y HP, và chỉ hợp lệ khi HP của bạn **còn lớn hơn** Y (không bao giờ tự giết mình bằng chi phí).
   - **Hiến tế**: phải đưa X quái của bạn trên field (kể cả quái con/token) vào mộ. Lá mới được vào chính ô vừa hiến tế.
@@ -64,6 +64,8 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     Ngoại lệ: quái cùng nằm trong một lần kiểm tra (cùng snapshot) thì cùng đi, kể cả khi lá rút được do chính chúng. Mỗi lần kiểm tra chụp field một lần, duyệt theo thứ tự ô, người đang tới lượt trước, và chỉ khi ván chưa kết thúc.
   - `targeted` (khi bị nhắm đến): khi đối thủ chọn nó làm mục tiêu tấn công, nó tự huỷ **trước** trận: không có battle, không ai mất HP,
     nhưng lá tấn công vẫn tính là đã tấn công lượt này.
+- **Khiêu khích**: một quái có trường `taunt` trong view. Khi đối thủ còn ít nhất một quái Khiêu khích trên field (Attack hay Defense), đòn tấn công của bạn
+  chỉ được chọn quái có Khiêu khích làm mục tiêu: `legal` chỉ liệt kê những mục tiêu đó (có nhiều quái Khiêu khích thì chọn được bất kỳ quái nào trong số đó). Đánh thẳng không đổi.
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`

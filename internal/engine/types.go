@@ -30,6 +30,8 @@ type Card struct {
 	Cost Cost `json:"cost,omitzero"`
 	// SelfDestruct lists the conditions that destroy the card on the field, in data order.
 	SelfDestruct []string `json:"self_destruct,omitempty"`
+	// Taunt makes the card the only legal attack target while its owner has one on the field.
+	Taunt bool `json:"taunt,omitempty"`
 }
 
 // Cost is the price of summoning a card: field monsters to sacrifice, life points to pay.

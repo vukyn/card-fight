@@ -523,3 +523,21 @@ func TestShippedCardsHaveNoCost(t *testing.T) {
 		}
 	}
 }
+
+func TestTauntParsed(t *testing.T) {
+	pool, _, err := poolWithCard(t, "    taunt: true\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !pool["x"].Taunt {
+		t.Fatal("Taunt not set")
+	}
+	pool, _, err = poolWithCard(t, "")
+	if err != nil || pool["x"].Taunt {
+		t.Fatalf("err=%v taunt=%v", err, pool["x"].Taunt)
+	}
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    taunt: true\n    printings: [{style: normal}]\n"
+	if _, _, err := poolWithCard(t, tok); err == nil {
+		t.Fatal("token with taunt must be a load error")
+	}
+}

@@ -113,6 +113,7 @@ type cardYAML struct {
 	Effect       *Effect        `yaml:"effect"`
 	Cost         *costYAML      `yaml:"cost"`
 	SelfDestruct []string       `yaml:"self_destruct"`
+	Taunt        bool           `yaml:"taunt"`
 }
 
 // costYAML keeps the keys as pointers so an explicit 0 is told from an absent key.
@@ -285,6 +286,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 				card.SelfDestruct = slices.Clone(c.SelfDestruct)
 			}
+			card.Taunt = c.Taunt
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effect: c.Effect}
 		}

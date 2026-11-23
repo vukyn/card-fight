@@ -20,6 +20,15 @@ describe("rulesLines", () => {
 			"Xuống mộ: rút 1 lá.",
 		]);
 	});
+	it("puts the taunt line first", () => {
+		expect(rulesLines({ ...full, taunt: true }, KEYWORDS)).toEqual([
+			"Khiêu khích",
+			"Hiến tế (2) · Trả máu (3)",
+			"Tự huỷ: sau khi đánh, khi bị nhắm đến",
+			"Xuống mộ: rút 1 lá.",
+		]);
+		expect(rulesLines({ ...vanilla, taunt: true }, undefined)).toEqual(["Khiêu khích"]);
+	});
 	it("gives nothing for a vanilla card", () => {
 		expect(rulesLines(vanilla, KEYWORDS)).toEqual([]);
 		expect(rulesLines(vanilla, undefined)).toEqual([]);
