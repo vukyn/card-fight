@@ -689,3 +689,27 @@ export const EliteSwordsmanArt: Story = {
 		});
 	},
 };
+
+/** The owner's Wolf Pup art in its three printings (normal, foil, fullart) at detail size. */
+const WOLF_PUP_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const WolfPupArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{WOLF_PUP_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("wolf_pup")} image="/cards/img/wolf_pup.webp" style={style} rarity="common" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(WOLF_PUP_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
