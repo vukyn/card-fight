@@ -19,6 +19,12 @@ const maxTokenName = 30
 // ErrBadToken is returned by SummonToken for a summon the rules do not allow.
 var ErrBadToken = errors.New("bad token summon")
 
+// maxATKGain caps one AddATK call.
+const maxATKGain = 9
+
+// ErrBadBuff is returned by AddATK for a gain the rules do not allow.
+var ErrBadBuff = errors.New("bad atk gain")
+
 // EffectAPI is what an effect may do to the game. Every call goes through the
 // engine, so an effect cannot bypass the rules or touch hidden state.
 type EffectAPI interface {
@@ -33,6 +39,10 @@ type EffectAPI interface {
 	// SummonToken places a token for p in an empty slot. It does not use up the turn's
 	// summon, and the token cannot attack or change stance in the turn it appears.
 	SummonToken(p PlayerID, slot int, stance Stance, c Card) error
+	// AddATK raises the ATK bonus of the unit that runs the effect by n (1-9), keeping its
+	// effective ATK at most MaxATK. It works only inside OnKill. A unit that left the field
+	// gains nothing, without an error.
+	AddATK(n int) error
 }
 
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
@@ -43,6 +53,9 @@ type Effects interface {
 	OnDestroyed(api EffectAPI, owner PlayerID, card Card)
 	// OnGraveyard runs when a card with trigger graveyard reaches its owner's graveyard.
 	OnGraveyard(api EffectAPI, owner PlayerID, card Card)
+	// OnKill runs when a card with trigger kill attacks, destroys the defender in battle
+	// and survives.
+	OnKill(api EffectAPI, owner PlayerID, card Card)
 	// ChoiceOptions returns the answers to a decision the card offered, when it opens.
 	// No options drops the offer.
 	ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption
@@ -64,14 +77,18 @@ const (
 	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots
 	hookChoice                    // may draw and summon tokens
+	hookKill                      // may draw, summon tokens and raise its own unit's ATK
 )
 
-// effectAPI is the EffectAPI handed to one hook call, with the card that runs it.
+// effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
+// kill hook, slot and unit name the field unit that runs it.
 type effectAPI struct {
 	g     *Game
 	hook  hookKind
 	owner PlayerID
 	card  Card
+	slot  int
+	unit  *Unit
 }
 
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
@@ -128,5 +145,28 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 	g.fields[p][slot] = &Unit{Card: tok, Stance: stance, SummonedTurn: g.turn, Attacked: true, StanceChanged: true}
 	s := slot
 	g.emit(Event{Player: p, Type: EvSummon, Card: &tok, Slot: &s, Detail: string(stance)})
+	return nil
+}
+
+func (a effectAPI) AddATK(n int) error {
+	switch {
+	case a.hook != hookKill:
+		return fmt.Errorf("%w: only allowed in a kill effect", ErrBadBuff)
+	case n < 1 || n > maxATKGain:
+		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadBuff, maxATKGain, n)
+	}
+	g := a.g
+	if g.over || a.unit == nil || a.slot < 0 || a.slot >= len(g.fields[a.owner]) || g.fields[a.owner][a.slot] != a.unit {
+		return nil // the unit left the field
+	}
+	u := a.unit
+	before := u.EffectiveATK()
+	u.ATKBonus = max(min(u.ATKBonus+n, MaxATK-u.Card.ATK), u.ATKBonus)
+	gained := u.EffectiveATK() - before
+	if gained <= 0 {
+		return nil
+	}
+	c, s := u.Card, a.slot
+	g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "atk"})
 	return nil
 }

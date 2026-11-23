@@ -38,6 +38,9 @@ var removedMath = []string{"random", "randomseed"}
 // maxDraw caps ctx.draw's n; the engine caps it too.
 const maxDraw = 5
 
+// maxATKGain caps one add_atk call.
+const maxATKGain = 9
+
 // maxSlot bounds the slot an integer check accepts; the engine checks the real range.
 const maxSlot = 99
 
@@ -121,6 +124,17 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 		tok := tokenCard(def, card.Printing)
 		if err := api.SummonToken(engine.PlayerID(p), slot, engine.Stance(stance), tok); err != nil {
 			L.RaiseError("summon_token: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "add_atk(n)", 1)
+		if hook != hookKill {
+			L.RaiseError("add_atk is only allowed in %s, not in %s", hookKill, hook)
+		}
+		n := intArg(L, "add_atk", 1, "n", 1, maxATKGain)
+		if err := api.AddATK(n); err != nil {
+			L.RaiseError("add_atk: %v", err)
 		}
 		return 0
 	}))

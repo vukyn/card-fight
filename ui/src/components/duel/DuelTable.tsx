@@ -229,7 +229,7 @@ function Ring({ rect, color, dashed = false }: { rect: DOMRect; color: string; d
 }
 
 /** The card a cursor position points at, read straight from the view. */
-function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string } {
+function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string; atkBonus?: number } {
 	if (!cursor) return {};
 	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
 	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
@@ -237,7 +237,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
 	if (unit.attacked) parts.push("đã tấn công lượt này");
-	return { card: unit.card, note: parts.join(" · ") };
+	return { card: unit.card, note: parts.join(" · "), atkBonus: unit.atk_bonus };
 }
 
 /** The latest event of the other seat that carries a reason. */
@@ -329,7 +329,7 @@ export function DuelTable({
 
 	// While picking a summon slot the cursor sits on an empty slot, so the panel shows the hand card being summoned.
 	const placing = slotPicking ?? sacrificing;
-	const pointed = placing
+	const pointed: { card?: Card; note?: string; atkBonus?: number } = placing
 		? {
 				card: view.me.hand?.[placing.handIdx],
 				note: `Chọn ô để summon (${placing.stance === "attack" ? "Tấn công" : "Phòng thủ"})`,
@@ -337,6 +337,7 @@ export function DuelTable({
 		: cardAt(view, cursor);
 	const hover = cardAt(view, hovered);
 	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
+	const detailBonus = detail ? undefined : hover.card ? hover.atkBonus : pointed.atkBonus;
 	const detailNote = detail ? undefined : hover.card ? hover.note : pointed.note;
 	// A replayed step speaks for itself; otherwise the latest reasoned move of Claude.
 	const bubbleEvent = replay?.event ?? lastAgentReason(log, view.you);
@@ -470,7 +471,7 @@ export function DuelTable({
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
-					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} keywords={keywords} />}
+					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} keywords={keywords} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}

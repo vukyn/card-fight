@@ -7,9 +7,10 @@ const STANCE_LABEL: Record<Stance, string> = {
 
 /**
  * Accessible name of a card on the table, e.g. "Wolf, ATK 5 DEF 2, phòng thủ". A token says so
- * ("Slime con (token), …"), as its frame does for the eye.
+ * ("Slime con (token), …"), as its frame does for the eye. `atkBonus` (display only) reads as "ATK 7, cộng 2 ATK".
  */
-export function cardLabel(card: Card, stance?: Stance): string {
-	const base = `${card.name}${card.token ? " (token)" : ""}, ATK ${card.atk} DEF ${card.def}`;
+export function cardLabel(card: Card, stance?: Stance, atkBonus = 0): string {
+	const atk = atkBonus > 0 ? `${card.atk + atkBonus}, cộng ${atkBonus} ATK` : `${card.atk}`;
+	const base = `${card.name}${card.token ? " (token)" : ""}, ATK ${atk} DEF ${card.def}`;
 	return stance ? `${base}, ${STANCE_LABEL[stance]}` : base;
 }

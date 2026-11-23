@@ -22,6 +22,7 @@ type recAPI struct {
 	calls  [][2]int
 	offers int
 	free   []int
+	atk    []int
 }
 
 func (a *recAPI) Draw(p engine.PlayerID, n int) int {
@@ -34,6 +35,11 @@ func (a *recAPI) Offer() { a.offers++ }
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 
 func (a *recAPI) SummonToken(engine.PlayerID, int, engine.Stance, engine.Card) error { return nil }
+
+func (a *recAPI) AddATK(n int) error {
+	a.atk = append(a.atk, n)
+	return nil
+}
 
 // logs collects the runner's log lines.
 type logs struct {
@@ -594,5 +600,113 @@ func TestOfferAllowedInGraveyard(t *testing.T) {
 	r.OnGraveyard(api, 0, probe)
 	if api.offers != 1 || l.text() != "" {
 		t.Fatalf("offers %d log %q", api.offers, l.text())
+	}
+}
+
+func TestKillHookAddsATK(t *testing.T) {
+	dir := writeScript(t, "k.lua", "function on_kill(ctx)\n  ctx.add_atk(1)\nend\n")
+	r, err := Load(dir, triggerMeta("k.lua", cards.TriggerKill), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := &logs{}
+	r.logf = l.logf
+	api := &recAPI{}
+	r.OnKill(api, 0, probe)
+	if !reflect.DeepEqual(api.atk, []int{1}) || l.text() != "" {
+		t.Fatalf("add_atk calls %v log %q", api.atk, l.text())
+	}
+	r.OnGraveyard(api, 0, probe) // the script has no on_graveyard: nothing more
+	if len(api.atk) != 1 {
+		t.Fatalf("add_atk calls %v", api.atk)
+	}
+}
+
+func TestAddATKOutsideOnKillErrors(t *testing.T) {
+	for _, tc := range []struct{ hook, trigger string }{
+		{"on_destroyed", cards.TriggerDestroyed},
+		{"on_graveyard", cards.TriggerGraveyard},
+	} {
+		t.Run(tc.hook, func(t *testing.T) {
+			dir := writeScript(t, "a.lua", "function "+tc.hook+"(ctx)\n  ctx.add_atk(1)\nend\n")
+			r, err := Load(dir, triggerMeta("a.lua", tc.trigger), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			l := &logs{}
+			r.logf = l.logf
+			api := &recAPI{}
+			r.OnDestroyed(api, 0, probe)
+			r.OnGraveyard(api, 0, probe)
+			if len(api.atk) != 0 {
+				t.Fatalf("add_atk went through: %v", api.atk)
+			}
+			if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "add_atk") || !strings.Contains(got, tc.hook) {
+				t.Fatalf("log %q", got)
+			}
+		})
+	}
+	t.Run("on_choice", func(t *testing.T) {
+		src := "function on_kill(ctx)\nend\nfunction choice_options(ctx)\n  return {{id = \"go\", label = \"Go\"}}\nend\n" +
+			"function on_choice(ctx, id)\n  ctx.add_atk(1)\nend\n"
+		r, err := Load(writeScript(t, "c.lua", src), triggerMeta("c.lua", cards.TriggerKill), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l := &logs{}
+		r.logf = l.logf
+		api := &recAPI{}
+		r.OnChoice(api, 0, probe, "go")
+		if len(api.atk) != 0 || !strings.Contains(l.text(), "add_atk") {
+			t.Fatalf("add_atk %v log %q", api.atk, l.text())
+		}
+	})
+}
+
+func TestAddATKArgsValidated(t *testing.T) {
+	for _, arg := range []string{"0", "10", "1.5", "-1", "'1'", "nil", "1, 2", ""} {
+		t.Run(arg, func(t *testing.T) {
+			dir := writeScript(t, "k.lua", "function on_kill(ctx)\n  ctx.add_atk("+arg+")\nend\n")
+			r, err := Load(dir, triggerMeta("k.lua", cards.TriggerKill), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			l := &logs{}
+			r.logf = l.logf
+			api := &recAPI{}
+			r.OnKill(api, 0, probe)
+			if len(api.atk) != 0 || !strings.Contains(l.text(), "add_atk") {
+				t.Fatalf("add_atk(%s): calls %v log %q", arg, api.atk, l.text())
+			}
+		})
+	}
+}
+
+func TestKillTriggerNeedsOnKill(t *testing.T) {
+	dir := writeScript(t, "m.lua", "function on_destroyed(ctx)\nend\n")
+	_, err := Load(dir, triggerMeta("m.lua", cards.TriggerKill), nil)
+	if err == nil || !strings.Contains(err.Error(), "m.lua") || !strings.Contains(err.Error(), "on_kill") {
+		t.Fatalf("err %v, want a load error naming m.lua and on_kill", err)
+	}
+	dir = writeScript(t, "k.lua", "function on_kill(ctx)\nend\n")
+	if _, err := Load(dir, triggerMeta("k.lua", cards.TriggerDestroyed), nil); err == nil || !strings.Contains(err.Error(), "on_kill") {
+		t.Fatalf("on_kill under trigger destroyed: err %v", err)
+	}
+	dir = writeScript(t, "b.lua", "function on_kill(ctx)\nend\nfunction on_graveyard(ctx)\nend\n")
+	if _, err := Load(dir, triggerMeta("b.lua", cards.TriggerKill), nil); err == nil || !strings.Contains(err.Error(), "b.lua") {
+		t.Fatalf("two trigger hooks: err %v", err)
+	}
+}
+
+// TestShippedLegendaryDragonScript: the shipped script loads under trigger kill and adds 1 ATK.
+func TestShippedLegendaryDragonScript(t *testing.T) {
+	r, err := Load("../../data/cards/effects", triggerMeta("legendary_dragon.lua", cards.TriggerKill), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	api := &recAPI{}
+	r.OnKill(api, 0, probe)
+	if !reflect.DeepEqual(api.atk, []int{1}) {
+		t.Fatalf("add_atk calls %v", api.atk)
 	}
 }

@@ -16,6 +16,7 @@ export interface CardFaceProps {
 	size: CardSize;
 	stance?: Stance;
 	state?: CardState;
+	atkBonus?: number;
 	keywords?: Keyword[];
 }
 
@@ -53,7 +54,7 @@ const STATE_STYLE: Record<CardState, BoxProps> = {
 };
 
 /** One card face in the card's printing; `defense` lies it sideways inside a horizontal slot. */
-export function CardFace({ card, image, style, rarity, size, stance = "attack", state = "idle", keywords }: CardFaceProps) {
+export function CardFace({ card, image, style, rarity, size, stance = "attack", state = "idle", atkBonus, keywords }: CardFaceProps) {
 	const Face = FACES[style] ?? ParchmentFace;
 	const defense = stance === "defense";
 	const box = size === "detail" ? undefined : CARD_BOX[size];
@@ -72,7 +73,7 @@ export function CardFace({ card, image, style, rarity, size, stance = "attack", 
 				transform: "translate(-50%, -50%) rotate(90deg)",
 			})}
 		>
-			<Face card={card} image={image} rarity={rarity} size={size} keywords={keywords} />
+			<Face card={card} image={image} rarity={rarity} size={size} atkBonus={atkBonus} keywords={keywords} />
 		</Box>
 	);
 

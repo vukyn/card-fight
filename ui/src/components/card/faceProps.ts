@@ -10,6 +10,8 @@ export interface FaceProps {
 	/** Drawn as a small mark in the face's corner; absent when the catalogue has no entry for the card. */
 	rarity?: Rarity;
 	size: CardSize;
+	/** ATK a unit gained from effects (display only): the table face adds it, the detail face shows it beside the base. */
+	atkBonus?: number;
 	/** Keyword catalogue the card's cost, self-destruct and trigger are looked up in; without it the rules show plain labels. */
 	keywords?: Keyword[];
 }

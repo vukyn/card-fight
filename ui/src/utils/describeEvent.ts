@@ -75,6 +75,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "destroy":
 			// A token leaves no card behind.
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
+		case "buff":
+			return line(name, plain(` được +${e.amount ?? 0} ATK`));
 		case "cost":
 			return line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`));
 		case "sacrifice":

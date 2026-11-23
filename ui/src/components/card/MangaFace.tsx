@@ -39,7 +39,7 @@ const SPEC: Record<CardSize, {
  * A token keeps the ink (the face stays black and white) but dashes the border, and wears the
  * circled "T" (ink on paper) in place of the rarity gem.
  */
-export function MangaFace({ card, image, rarity, size, keywords }: FaceProps) {
+export function MangaFace({ card, image, rarity, size, atkBonus, keywords }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -78,7 +78,7 @@ export function MangaFace({ card, image, rarity, size, keywords }: FaceProps) {
 			)}
 			<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">
 				<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
-					<StatValue label="ATK" value={card.atk} size={size} />
+					<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
 				</Box>
 				<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
 					<StatValue label="DEF" value={card.def} size={size} />

@@ -28,10 +28,11 @@ func selfDestructs(evs []Event) []string {
 	return out
 }
 
-// hookFake handles every card; onDestroyed and onGraveyard, when set, run inside the hooks.
+// hookFake handles every card; onDestroyed, onGraveyard and onKill, when set, run inside the hooks.
 type hookFake struct {
 	onDestroyed func(api EffectAPI, owner PlayerID, c Card)
 	onGraveyard func(api EffectAPI, owner PlayerID, c Card)
+	onKill      func(api EffectAPI, owner PlayerID, c Card)
 }
 
 func (f *hookFake) Handles(string) bool { return true }
@@ -43,6 +44,11 @@ func (f *hookFake) OnDestroyed(api EffectAPI, owner PlayerID, c Card) {
 func (f *hookFake) OnGraveyard(api EffectAPI, owner PlayerID, c Card) {
 	if f.onGraveyard != nil {
 		f.onGraveyard(api, owner, c)
+	}
+}
+func (f *hookFake) OnKill(api EffectAPI, owner PlayerID, c Card) {
+	if f.onKill != nil {
+		f.onKill(api, owner, c)
 	}
 }
 func (f *hookFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }

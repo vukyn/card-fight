@@ -79,6 +79,7 @@ type Effect struct {
 const (
 	TriggerDestroyed = "destroyed"
 	TriggerGraveyard = "graveyard"
+	TriggerKill      = "kill"
 )
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
@@ -244,8 +245,8 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				if c.Effect.Trigger == "" {
 					return nil, nil, nil, fmt.Errorf("%s: card %q effect needs a trigger", f, c.ID)
 				}
-				if c.Effect.Trigger != TriggerDestroyed && c.Effect.Trigger != TriggerGraveyard {
-					return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be %q or %q", f, c.ID, c.Effect.Trigger, TriggerDestroyed, TriggerGraveyard)
+				if c.Effect.Trigger != TriggerDestroyed && c.Effect.Trigger != TriggerGraveyard && c.Effect.Trigger != TriggerKill {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be %q, %q or %q", f, c.ID, c.Effect.Trigger, TriggerDestroyed, TriggerGraveyard, TriggerKill)
 				}
 				if bodyRepeatsKeyword(c.Effect.Text) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q effect text must not start with a keyword label; set trigger instead", f, c.ID)

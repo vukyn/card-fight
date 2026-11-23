@@ -157,13 +157,18 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
 - **Narrow API (v2):**
-  - Hooks: `on_destroyed(ctx)` and `on_graveyard(ctx)` are the two triggers; a script defines exactly the
-    one its card's `effect.trigger` names (`destroyed` or `graveyard`). `choice_options(ctx)` and
+  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)` and `on_kill(ctx)` are the three triggers; a script defines exactly the
+    one its card's `effect.trigger` names (`destroyed`, `graveyard` or `kill`). `choice_options(ctx)` and
     `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
   - `ctx.owner` (0/1) and `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back).
   - `ctx.draw(player, n)`: player 0/1, integer `1 <= n <= 5`, anything else is a script error;
     returns the number drawn; an empty deck draws nothing and never loses.
-  - `ctx.offer()`: only in a trigger hook, `on_destroyed` or `on_graveyard` (a script error elsewhere);
+  - `ctx.add_atk(n)`: only in `on_kill` (a script error elsewhere); integer `1 <= n <= 9`; adds `n` to this unit's
+    `Unit.ATKBonus` (shown as `atk_bonus` in the views, omitted when 0; the card's own `atk` stays the base). Effective
+    ATK is `card.atk + ATKBonus`, capped at 99, and is what battle uses. The bonus belongs to the unit and goes when it leaves the field.
+    Each gain emits a `buff` event (player = owner, card, slot, `amount` = ATK gained, `detail` = `atk`).
+    `on_kill` may also `draw` and `summon_token`, but **not** `offer`.
+  - `ctx.offer()`: only in `on_destroyed` or `on_graveyard` (a script error elsewhere, `on_kill` included);
     queues one pending decision for `ctx.owner` about this card. **Calling it twice in one trigger
     hook queues two decisions.** The engine opens it after the action resolves and asks `choice_options`.
   - `choice_options(ctx)` returns an array of `{id, label}`: unique ids of `[a-z0-9_:-]`, 1-32
@@ -183,14 +188,14 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   - Scripts get no engine state, hands, deck order or RNG.
 - **Only cards with an effect fire:** the engine emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script) and the card's trigger matches. `Detail`
-  of the `effect` event is the trigger: `destroyed` when a field monster with that trigger is destroyed
+  of the `effect` event is the trigger: `kill` when the attacking monster destroys a defender and survives (see **Tiêu diệt**); `destroyed` when a field monster with that trigger is destroyed
   (before the card reaches the graveyard); `graveyard` once the card is in the graveyard, by any route
   that is not a token (`toGraveyard`): destroyed on the field, or discarded from the hand in the End
   phase. A card has one trigger, so one effect runs. Goblin Scout is `graveyard` (it draws when
   destroyed *and* when discarded); Slime is `destroyed`. A nil `*Runner` handles nothing.
 - **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
-  fails at its top level, defines no known hook, defines an unknown `on_*` function, defines both
-  `on_destroyed` and `on_graveyard`, defines a trigger hook that does not match the card's
+  fails at its top level, defines no known hook, defines an unknown `on_*` function, defines more
+  than one trigger hook, defines a trigger hook that does not match the card's
   `effect.trigger` (`card trigger "graveyard" needs hook on_graveyard but the script defines
   on_destroyed`), or defines only one of `choice_options` / `on_choice`. Scripts are opened through `os.Root` with bare
   `.lua` names only (`cards.ValidScriptName`).
@@ -198,12 +203,12 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
 Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner decision. Guards:
 `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
 `TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`, `TestOfferAllowedInGraveyard`,
-`TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`.
+`TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`, and for `add_atk` the tests in `internal/effects/effects_test.go` and `internal/engine/kill_test.go`.
 
 **Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
 (no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
-in `internal/cards/keywords.go`, each with a `live` flag; all six are live since `RUL-005` and `RUL-006` (`destroyed` = "Bị phá",
-`graveyard` = "Xuống mộ", `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích"). The
+in `internal/cards/keywords.go`, each with a `live` flag; all seven are live since `RUL-005`, `RUL-006` and `EFX-004` (`destroyed` = "Bị phá",
+`graveyard` = "Xuống mộ", `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt"). The
 `self_destruct` keyword also carries `conditions` (`[{id,label}]`: sau khi đánh, cuối lượt của mình, cuối lượt
 đối phương, khi hết bài trên tay, khi bị nhắm đến), served by `GET /api/keywords` and listed by the rules guide.
 `GET /api/keywords` returns the live
@@ -211,6 +216,7 @@ list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it
 log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
 a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `trigger` beside `text`.
 **Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. No shipped card has it yet.
+**Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with `effect.trigger: kill` runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus` (display only): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
 **Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
 Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
 own_turn_end | opponent_turn_end | hand_empty | targeted]` (distinct, non-empty). No shipped card has a price yet

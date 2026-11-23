@@ -18,6 +18,8 @@ func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
+func (f *fakeEffects) OnKill(EffectAPI, PlayerID, Card) {}
+
 func (f *fakeEffects) OnGraveyard(EffectAPI, PlayerID, Card) {}
 
 func (f *fakeEffects) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
@@ -203,6 +205,8 @@ func (f *trigFake) Handles(string) bool { return true }
 func (f *trigFake) OnDestroyed(_ EffectAPI, _ PlayerID, c Card) {
 	f.destroyed = append(f.destroyed, c.ID)
 }
+
+func (f *trigFake) OnKill(EffectAPI, PlayerID, Card) {}
 
 func (f *trigFake) OnGraveyard(_ EffectAPI, _ PlayerID, c Card) {
 	f.graveyard = append(f.graveyard, c.ID)

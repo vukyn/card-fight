@@ -37,6 +37,8 @@ describe("describeEvent", () => {
 		["cost, theirs", ev({ type: "cost", player: 1, amount: 2, detail: "hp" }), 0, "Claude trả 2 máu"],
 		["sacrifice", ev({ type: "sacrifice", card: slime, slot: 1 }), 0, "Bạn hiến tế Slime"],
 		["sacrifice, theirs", ev({ type: "sacrifice", player: 1, card: slime, slot: 1 }), 0, "Claude hiến tế Slime"],
+		["buff", ev({ type: "buff", card: slime, amount: 1, detail: "atk" }), 0, "Slime được +1 ATK"],
+		["buff, theirs", ev({ type: "buff", player: 1, card: slime, amount: 2, detail: "atk" }), 0, "Slime được +2 ATK"],
 		["to_battle", ev({ type: "to_battle" }), 0, "Bạn vào battle"],
 		["end_battle", ev({ type: "end_battle", player: 1 }), 0, "Claude kết thúc battle"],
 		["end_turn", ev({ type: "end_turn" }), 0, "Bạn kết thúc lượt"],

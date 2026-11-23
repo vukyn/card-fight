@@ -29,7 +29,7 @@ export interface FieldZoneProps {
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
 export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false, sacrifice }: FieldZoneProps) {
-	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance) : "trống"];
+	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unit.atk_bonus) : "trống"];
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
 	const open = pickable && !unit;
@@ -82,6 +82,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 						style={art?.style ?? "normal"}
 						rarity={art?.info?.rarity}
 						size="board"
+						atkBonus={unit.atk_bonus}
 						stance={unit.stance}
 						state={cursor ? "cursor" : used ? "used" : inactive ? "dimmed" : "idle"}
 					/>

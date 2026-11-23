@@ -167,6 +167,7 @@ const config = defineConfig({
 					blood: { bg: { value: "#c0392b" }, fg: { value: "#ffffff" } },
 					self_destruct: { bg: { value: "#5f6673" }, fg: { value: "#ffffff" } },
 					taunt: { bg: { value: "#2f5fb3" }, fg: { value: "#ffffff" } },
+					kill: { bg: { value: "#c2185b" }, fg: { value: "#ffffff" } },
 				},
 				parchment: {
 					bg: { value: "#f1e4c3" },

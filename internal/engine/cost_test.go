@@ -229,6 +229,8 @@ func (f *slotGrabber) Handles(string) bool                                    { 
 func (f *slotGrabber) OnDestroyed(EffectAPI, PlayerID, Card)                  {}
 func (f *slotGrabber) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
 func (f *slotGrabber) OnChoice(EffectAPI, PlayerID, Card, string)             {}
+func (f *slotGrabber) OnKill(EffectAPI, PlayerID, Card)                       {}
+
 func (f *slotGrabber) OnGraveyard(api EffectAPI, owner PlayerID, _ Card) {
 	f.err = api.SummonToken(owner, f.slot, StanceAttack, Card{ID: "imp_token", Name: "Imp", ATK: 1, DEF: 1})
 }

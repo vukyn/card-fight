@@ -9,6 +9,8 @@ export interface CardDetailProps {
 	art?: CardArtResult;
 	/** Free caption under the card, e.g. its stance or a hint about why it is there. */
 	note?: string;
+	/** ATK the unit gained from effects, when the card is a field unit (display only). */
+	atkBonus?: number;
 	/** Keyword catalogue for the effect chip; without it only the effect body shows. */
 	keywords?: Keyword[];
 }
@@ -17,7 +19,7 @@ export interface CardDetailProps {
  * The card under the cursor at reading size, with its collector's code (a token says `Token` instead);
  * a hint when there is none.
  */
-export function CardDetail({ card, art, note, keywords }: CardDetailProps) {
+export function CardDetail({ card, art, note, atkBonus, keywords }: CardDetailProps) {
 	if (!card) {
 		return (
 			<Flex align="center" justify="center" minH="40" px="4" textAlign="center">
@@ -36,7 +38,7 @@ export function CardDetail({ card, art, note, keywords }: CardDetailProps) {
 	return (
 		<Stack gap="2" align="center">
 			<Box w="full" maxW="56">
-				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" keywords={keywords} />
+				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} keywords={keywords} />
 			</Box>
 			{/* A token has no collector's code and no rarity: its line just says what it is. */}
 			{collectorLine && (

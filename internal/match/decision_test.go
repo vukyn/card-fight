@@ -20,6 +20,8 @@ func (offerFx) Handles(id string) bool { return id == "slime" }
 
 func (offerFx) OnDestroyed(api engine.EffectAPI, _ engine.PlayerID, _ engine.Card) { api.Offer() }
 
+func (offerFx) OnKill(engine.EffectAPI, engine.PlayerID, engine.Card) {}
+
 func (offerFx) OnGraveyard(engine.EffectAPI, engine.PlayerID, engine.Card) {}
 
 func (offerFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card) []engine.ChoiceOption {

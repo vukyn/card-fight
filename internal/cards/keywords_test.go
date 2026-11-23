@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt"}
+	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt"}
+	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -40,6 +40,11 @@ func TestKeywordsAllLive(t *testing.T) {
 	if tk.Label != "Khiêu khích" || tk.Color != "keyword.taunt" || len(tk.Conditions) != 0 ||
 		tk.Explain != "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công." {
 		t.Errorf("taunt = %+v", tk)
+	}
+	kk := live[6]
+	if kk.Label != "Tiêu diệt" || kk.Color != "keyword.kill" || len(kk.Conditions) != 0 ||
+		kk.Explain != "Kích hoạt khi quái này tấn công và phá được một quái của đối phương." {
+		t.Errorf("kill = %+v", kk)
 	}
 	got := live[4].Conditions
 	if len(got) != len(wantConds) {

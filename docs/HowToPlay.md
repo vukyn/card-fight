@@ -52,11 +52,13 @@ Battle:
 | `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
 | `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
+Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.
+
 Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến mất); ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có sáu từ khoá:
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có bảy từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
@@ -64,13 +66,17 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.
 - **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).
 - **Khiêu khích**: khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.
+- **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
 
-| tình huống | Bị phá | Xuống mộ |
-|---|---|---|
-| quái thua trận đánh (bị phá) | kích hoạt | kích hoạt |
-| lá bị bỏ từ tay ở phase End | - | kích hoạt |
-| quái bị hiến tế | - | kích hoạt |
-| quái tự huỷ | kích hoạt | kích hoạt |
+| tình huống | Bị phá | Xuống mộ | Tiêu diệt |
+|---|---|---|---|
+| quái thua trận đánh (bị phá) | kích hoạt | kích hoạt | - |
+| lá bị bỏ từ tay ở phase End | - | kích hoạt | - |
+| quái bị hiến tế | - | kích hoạt | - |
+| quái tự huỷ | kích hoạt | kích hoạt | - |
+| quái tấn công phá được quái của đối phương | kích hoạt | kích hoạt | kích hoạt |
+
+**Tiêu diệt** chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh, rồi **Bị phá** và **Xuống mộ** của quái bị phá, rồi **Tiêu diệt** của quái tấn công, cuối cùng **Tự huỷ** sau khi đánh.
 
 **Điều kiện Tự huỷ.** Lá có Tự huỷ ghi một hoặc nhiều điều kiện; chỉ cần một điều kiện xảy ra là quái bị phá (Bị phá rồi Xuống mộ, không mất HP). Mỗi lần kiểm tra chụp lại field một lần, rồi xét lần lượt từng ô, người đang có lượt trước. Chỉ kiểm tra khi ván chưa kết thúc.
 - **sau khi đánh**: ngay sau khi quái này tấn công xong, kể cả khi mục tiêu của nó cũng tự huỷ vì bị nhắm đến.
