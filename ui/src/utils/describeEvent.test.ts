@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card, GameEvent } from "@/types";
 import { describeEvent, mergeOptionLabels } from "@/utils/describeEvent";
+import { KEYWORDS } from "@/fixtures/keywords";
 
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
 const wolf: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
@@ -30,7 +31,7 @@ describe("describeEvent", () => {
 		["damage with detail", ev({ type: "damage", amount: 3, detail: "direct" }), 0, "Bạn nhận 3 sát thương (direct)"],
 		["destroy", ev({ type: "destroy", card: slime }), 0, "Slime bị tiêu diệt"],
 		["destroy unknown", ev({ type: "destroy" }), 0, "? bị tiêu diệt"],
-		["effect line names the card and its text", ev({ type: "effect", detail: "destroyed", card: { ...slime, text: "Khi bị phá: rút 1 lá." } }), 0, "Hiệu ứng Slime: Khi bị phá: rút 1 lá."],
+		["effect line names the card and its text", ev({ type: "effect", detail: "destroyed", card: { ...slime, text: "rút 1 lá." } }), 0, "Hiệu ứng Slime: rút 1 lá."],
 		["effect without text", ev({ type: "effect", detail: "destroyed", card: slime }), 0, "Hiệu ứng Slime"],
 		["to_battle", ev({ type: "to_battle" }), 0, "Bạn vào battle"],
 		["end_battle", ev({ type: "end_battle", player: 1 }), 0, "Claude kết thúc battle"],
@@ -43,6 +44,15 @@ describe("describeEvent", () => {
 		const got = describeEvent(event, you);
 		expect(got).toMatchObject({ text: want, kind: "line" });
 		expect(got.segments.map((segment) => segment.text).join("")).toBe(want);
+	});
+
+	it("effect line leads with the trigger keyword when the catalogue has it", () => {
+		const scout: Card = { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, trigger: "graveyard", text: "rút 1 lá." };
+		const event = ev({ type: "effect", detail: "graveyard", card: scout });
+		expect(describeEvent(event, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: Xuống mộ: rút 1 lá.");
+		// Without the catalogue, or for an unknown trigger, only the body shows.
+		expect(describeEvent(event, 0).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
+		expect(describeEvent({ ...event, card: { ...scout, trigger: "nope" } }, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
 	});
 
 	it("summon highlights the seat and the card", () => {

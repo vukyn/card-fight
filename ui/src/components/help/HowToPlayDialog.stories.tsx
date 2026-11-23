@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { HowToPlayDialog } from "@/components/help";
-import { CATALOG } from "@/fixtures";
+import { CATALOG, KEYWORDS } from "@/fixtures";
 
 const onClose = fn();
 
 const meta = {
 	title: "Help/HowToPlayDialog",
 	component: HowToPlayDialog,
-	args: { open: true, onClose, catalog: CATALOG },
+	args: { open: true, onClose, catalog: CATALOG, keywords: KEYWORDS },
 	beforeEach: () => {
 		onClose.mockClear();
 	},
@@ -51,9 +51,21 @@ export const Effects: Story = {
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
 		await waitFor(() => expect(within(dialog).getByText("Hiệu ứng cần chọn")).toBeVisible());
 		const slime = within(dialog).getByTestId("slime-effect");
-		await expect(slime.textContent).toContain("Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.");
+		await expect(slime.textContent).toContain("có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.");
 		await expect(slime.textContent).toContain("không vào mộ");
-		await expect(dialog.textContent).toContain("Khi bị phá: rút 1 lá.");
+		await expect(dialog.textContent).toContain("rút 1 lá.");
+	},
+};
+
+/** The keywords tab lists exactly the live keywords, each as its chip with the same words the cards use. */
+export const Keywords: Story = {
+	args: { defaultTab: "keywords" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
+		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
+		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
+		await expect(chips).toEqual(["Bị phá", "Xuống mộ"]);
 	},
 };
 

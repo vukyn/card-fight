@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import { ConfirmDialog, StartScreen, type DeckOption, type DeckSeat, type StartFocus } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
-import { createMatch, getCards, getDecks, type CreateMatchRequest } from "@/apis";
-import type { CardInfo } from "@/types";
+import { createMatch, getCards, getDecks, getKeywords, type CreateMatchRequest } from "@/apis";
+import type { CardInfo, Keyword } from "@/types";
 
 export interface StartPageApi {
 	getDecks: () => Promise<DeckOption[]>;
 	createMatch: (request: CreateMatchRequest) => Promise<{ id: string } | { conflict: string }>;
 	/** Lends the rules guide's example cards their art; without it they render art-less. */
 	getCards?: () => Promise<Record<string, CardInfo>>;
+	/** Names the keywords in the guide's effect examples; without it the effects show their body only. */
+	getKeywords?: () => Promise<Keyword[]>;
 }
 
 export interface StartPageProps {
@@ -24,7 +26,7 @@ export interface StartPageProps {
 	api?: StartPageApi;
 }
 
-const REAL_API: StartPageApi = { getDecks, createMatch, getCards };
+const REAL_API: StartPageApi = { getDecks, createMatch, getCards, getKeywords };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -38,6 +40,7 @@ export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: 
 	const [conflict, setConflict] = useState<string>();
 	const [help, setHelp] = useState(false);
 	const [catalog, setCatalog] = useState<Record<string, CardInfo>>();
+	const [keywords, setKeywords] = useState<Keyword[]>();
 
 	useEffect(() => {
 		let alive = true;
@@ -65,6 +68,15 @@ export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: 
 			alive = false;
 		};
 	}, [help, catalog, api]);
+
+	useEffect(() => {
+		if (!help || keywords || !api.getKeywords) return;
+		let alive = true;
+		api.getKeywords().then((list) => alive && setKeywords(list), () => undefined);
+		return () => {
+			alive = false;
+		};
+	}, [help, keywords, api]);
 
 	const start = async (withForce: boolean) => {
 		if (busy || !picked.human || !picked.agent) return;
@@ -96,7 +108,7 @@ export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: 
 				onShop={onShop}
 				onHelp={() => setHelp(true)}
 			/>
-			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} />
+			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} keywords={keywords} />
 			<ConfirmDialog
 				open={conflict !== undefined}
 				title="Ván trước chưa xong"

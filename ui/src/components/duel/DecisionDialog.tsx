@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Button, Dialog, Flex, Portal, Stack } from "@chakra-ui/react";
-import type { CardInfo, Decision } from "@/types";
+import type { CardInfo, Decision, Keyword } from "@/types";
 import { CardDetail } from "@/components/panel";
 import { cardArt } from "@/utils";
 
@@ -10,6 +10,7 @@ export interface DecisionDialogProps {
 	/** The open decision when it is yours to answer and the replay is idle; absent, the dialog is closed. */
 	decision?: Decision;
 	catalog: Record<string, CardInfo>;
+	keywords?: Keyword[];
 	/** Called once per decision with the picked option id; the caller sends its `choose:<id>` legal action. */
 	onChoose(id: string): void;
 	/** Where focus goes when the dialog closes (the table root). */
@@ -28,7 +29,7 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * button per option. Arrows move between the buttons and Enter picks; Esc and a click outside do
  * nothing, because declining is an option of its own. The duel keys must be off while it is open.
  */
-export function DecisionDialog({ decision, catalog, onChoose, finalFocusEl }: DecisionDialogProps) {
+export function DecisionDialog({ decision, catalog, keywords, onChoose, finalFocusEl }: DecisionDialogProps) {
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
 	const answered = useRef<Decision | undefined>(undefined);
@@ -74,7 +75,7 @@ export function DecisionDialog({ decision, catalog, onChoose, finalFocusEl }: De
 						<Dialog.Body>
 							{shown && (
 								<Flex gap="5" align="center" direction={{ base: "column", sm: "row" }}>
-									<CardDetail card={shown.card} art={cardArt(catalog, shown.card)} />
+									<CardDetail card={shown.card} art={cardArt(catalog, shown.card)} keywords={keywords} />
 									<Stack ref={groupRef} role="group" aria-label="Lựa chọn" gap="2" flex="1" w="full">
 										{shown.options.map((option) => (
 											<Button

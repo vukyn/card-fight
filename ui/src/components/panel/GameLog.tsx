@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Box, Stack, Text } from "@chakra-ui/react";
-import type { GameEvent, PlayerId } from "@/types";
+import type { GameEvent, Keyword, PlayerId } from "@/types";
 import { describeEvent, type OptionLabels, type SegmentKind } from "@/utils";
 
 export interface GameLogProps {
@@ -10,6 +10,8 @@ export interface GameLogProps {
 	focused: boolean;
 	/** Labels of decision options seen so far, for the answer lines (`useOptionLabels`). */
 	labels?: OptionLabels;
+	/** Keyword catalogue for effect lines. */
+	keywords?: Keyword[];
 }
 
 const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
@@ -20,7 +22,7 @@ const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
 };
 
 /** Scrolling match log; phase changes are separators, a move's reason follows it in italics. */
-export function GameLog({ events, you, focused, labels }: GameLogProps) {
+export function GameLog({ events, you, focused, labels, keywords }: GameLogProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		const node = ref.current;
@@ -53,7 +55,7 @@ export function GameLog({ events, you, focused, labels }: GameLogProps) {
 				outlineOffset="2px"
 			>
 				{events.map((event) => {
-					const line = describeEvent(event, you, labels);
+					const line = describeEvent(event, you, labels, keywords);
 					if (line.kind === "hidden") return null;
 					if (line.kind === "phase") {
 						return (

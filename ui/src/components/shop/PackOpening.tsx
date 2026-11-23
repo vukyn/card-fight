@@ -3,7 +3,7 @@ import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui
 import { openPack } from "@/apis";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
-import type { Card, CardInfo, PackInfo, PackPull } from "@/types";
+import type { Card, CardInfo, Keyword, PackInfo, PackPull } from "@/types";
 import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS, revealMs } from "./motion";
 import { RevealCard } from "./RevealCard";
@@ -13,6 +13,8 @@ export interface PackOpeningProps {
 	pack: PackInfo;
 	/** The card catalogue: names, stats and the art of each printing. */
 	catalog: Record<string, CardInfo>;
+	/** Effect keywords for the detail panel. */
+	keywords?: Keyword[];
 	/** Back to the shop (`Về shop`, or Esc from ready, overview and error). */
 	onBack(): void;
 	/** Opens the pack on the server; defaults to `openPack`. Stories pass a fake. */
@@ -32,7 +34,10 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 	const info = catalog[pull.id];
 	const card: Card = { id: pull.id, name: info?.name ?? pull.id, atk: info?.atk ?? 0, def: info?.def ?? 0, printing: pull.printing };
-	if (info?.text) card.text = info.text;
+	if (info?.text) {
+		card.text = info.text;
+		if (info.trigger) card.trigger = info.trigger;
+	}
 	return card;
 }
 
@@ -61,7 +66,7 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
  * once, then the overview grid, whose detail panel always shows the highlighted card. The server rolls; this only shows the pulls,
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
-export function PackOpening({ pack, catalog, onBack, open = openPack, initialState = INITIAL_OPENING }: PackOpeningProps) {
+export function PackOpening({ pack, catalog, keywords, onBack, open = openPack, initialState = INITIAL_OPENING }: PackOpeningProps) {
 	const { reducedMotion } = useReducedMotion();
 	const [state, setState] = useState(initialState);
 	// The source of truth for event handlers: a second key press in the same frame must see the
@@ -285,7 +290,7 @@ export function PackOpening({ pack, catalog, onBack, open = openPack, initialSta
 							// Hidden, not removed, until the reveal ends: the layout does not jump when it appears.
 							visibility={overviewReady ? "visible" : "hidden"}
 						>
-							<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} />
+							<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} keywords={keywords} />
 						</Box>
 					)}
 				</Flex>

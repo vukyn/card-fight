@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import { card, CATALOG } from "@/fixtures";
+import { card, CATALOG, KEYWORDS } from "@/fixtures";
 import { CardDetail } from "@/components/panel";
 import { cardArt } from "@/utils";
 
 const meta = {
 	title: "Panel/CardDetail",
 	component: CardDetail,
+	args: { keywords: KEYWORDS },
 	render: (args) => (
 		<Box w="72" p="3" bg="blackAlpha.500">
 			<CardDetail {...args} />
@@ -37,7 +38,8 @@ export const CollectorLine: Story = {
 export const WithEffectText: Story = {
 	args: { card: card("goblin_scout"), art: cardArt(CATALOG, card("goblin_scout")) },
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByText("Khi bị phá: rút 1 lá.")).toBeInTheDocument();
+		await expect(within(canvasElement).getByText("Xuống mộ")).toBeInTheDocument();
+		await expect(within(canvasElement).getByText("rút 1 lá.")).toBeInTheDocument();
 	},
 };
 

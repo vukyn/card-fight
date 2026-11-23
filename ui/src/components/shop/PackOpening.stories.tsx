@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { CATALOG } from "@/fixtures/cards";
+import { KEYWORDS } from "@/fixtures/keywords";
 import { PACK_BASE } from "@/fixtures/packs";
 import type { PackPull } from "@/types";
 import type { OpeningState } from "@/utils";
@@ -38,7 +39,7 @@ const pending = () =>
 const meta = {
 	title: "Shop/PackOpening",
 	component: PackOpening,
-	args: { pack: PACK_BASE, catalog: CATALOG, onBack, open },
+	args: { pack: PACK_BASE, catalog: CATALOG, keywords: KEYWORDS, onBack, open },
 	beforeEach: () => {
 		onBack.mockClear();
 		open.mockClear();
@@ -216,7 +217,7 @@ export const Overview: Story = {
 		await waitFor(() => expect(runs(cardAt(canvasElement, 0), "overviewSettle")).toBe(true));
 		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("BAS-001 · Thường · Thường");
 		// The pulled Goblin Scout carries its effect text into the detail.
-		await expect(canvas.getAllByText("Khi bị phá: rút 1 lá.").length).toBeGreaterThan(0);
+		await expect(canvas.getAllByText("rút 1 lá.").length).toBeGreaterThan(0);
 		await userEvent.keyboard("{ArrowRight}");
 		await expect(canvasElement.querySelector("[data-collector]")).toHaveTextContent("BAS-003");
 		await userEvent.click(cardAt(canvasElement, 3)!);
@@ -236,6 +237,20 @@ export const Overview: Story = {
 
 		await userEvent.keyboard("{Escape}");
 		await expect(onBack).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** The overview detail of a pulled Goblin Scout names its trigger: a Xuống mộ chip before the body. */
+export const OverviewKeyword: Story = {
+	args: { initialState: state("overview", PULLS.map(() => true)) },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(runs(cardAt(canvasElement, 0), "overviewSettle")).toBe(true));
+		const chip = await waitFor(() => {
+			const found = canvasElement.querySelector('[data-keyword="graveyard"]');
+			expect(found).not.toBeNull();
+			return found as HTMLElement;
+		});
+		await expect(chip).toHaveTextContent("Xuống mộ");
 	},
 };
 

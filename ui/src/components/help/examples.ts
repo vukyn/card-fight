@@ -11,8 +11,8 @@ export const EXAMPLE_CARDS = {
 	wolfPup: { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 },
 	shieldBearer: { id: "shield_bearer", name: "Shield Bearer", atk: 2, def: 5 },
 	slime: { id: "slime", name: "Slime", atk: 1, def: 2 },
-	slimeEffect: { id: "slime", name: "Slime", atk: 1, def: 2, text: "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." },
-	goblinScout: { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, text: "Khi bị phá: rút 1 lá." },
+	slimeEffect: { id: "slime", name: "Slime", atk: 1, def: 2, trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." },
+	goblinScout: { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, trigger: "graveyard", text: "rút 1 lá." },
 } satisfies Record<string, Card>;
 
 /** Who a battle example's outcome hurts. */

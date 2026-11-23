@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
-import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, PlayerView } from "@/types";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, Keyword, PlayerView } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { useOptionLabels, useReducedMotion } from "@/hooks";
@@ -22,6 +22,8 @@ export interface DuelTableProps {
 	/** The only source of what can be done; the table never derives a move itself. */
 	legal: Action[];
 	catalog: Record<string, CardInfo>;
+	/** Effect keywords for the detail panel and the log; without them effects show their body only. */
+	keywords?: Keyword[];
 	/** Monster slots per side; comes from the ruleset, default 3. */
 	fieldSlots?: number;
 	cursor?: CursorPos;
@@ -251,6 +253,7 @@ export function DuelTable({
 	view,
 	legal,
 	catalog,
+	keywords,
 	fieldSlots = 3,
 	cursor,
 	menu,
@@ -452,11 +455,11 @@ export function DuelTable({
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
-					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} />}
+					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} keywords={keywords} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}
-							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you, labels).text : undefined}
+							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you, labels, keywords).text : undefined}
 						/>
 					}
 					agent={
@@ -471,7 +474,7 @@ export function DuelTable({
 						/>
 					}
 					chat={chat}
-					log={<GameLog events={log} you={view.you} focused={logFocused} labels={labels} />}
+					log={<GameLog events={log} you={view.you} focused={logFocused} labels={labels} keywords={keywords} />}
 				/>
 			</Box>
 
