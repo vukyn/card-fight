@@ -15,6 +15,19 @@ const GO_WS = `ws://127.0.0.1:${PORT}`;
 export default defineConfig({
 	plugins: [react()],
 	resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+	build: {
+		rollupOptions: {
+			output: {
+				// Libraries in their own long-cached chunks, so a UI change does not re-download them.
+				manualChunks(id) {
+					if (!id.includes("node_modules")) return undefined;
+					if (/node_modules\/(@chakra-ui|@ark-ui|@zag-js|@emotion|@pandacss)\//.test(id)) return "chakra";
+					if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+					return "vendor";
+				},
+			},
+		},
+	},
 	server: {
 		host: "127.0.0.1",
 		proxy: {

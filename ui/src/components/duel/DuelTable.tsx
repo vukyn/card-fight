@@ -580,7 +580,7 @@ function TableHint({
 	agentStatus: AgentStatus;
 }) {
 	if (view.over) return null;
-	let content: ReactNode = null;
+	let content: ReactNode;
 	let strong = false;
 	let hint: string | undefined;
 	const decision = view.decision;

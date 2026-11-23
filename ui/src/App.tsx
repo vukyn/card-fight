@@ -1,6 +1,11 @@
-import { useEffect, useState } from "react";
-import { CardsPage, DuelPage, ShopPage, StartPage } from "@/pages";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { StartPage } from "@/pages/StartPage";
 import { isCardsHash, isShopHash, parseMatchHash } from "@/utils";
+
+// The start screen ships in the entry chunk; every other page is its own chunk, fetched when first shown.
+const DuelPage = lazy(() => import("@/pages/DuelPage").then((module) => ({ default: module.DuelPage })));
+const ShopPage = lazy(() => import("@/pages/ShopPage").then((module) => ({ default: module.ShopPage })));
+const CardsPage = lazy(() => import("@/pages/CardsPage").then((module) => ({ default: module.CardsPage })));
 
 /** The match id in the hash; a malformed hash is cleared and shows the start screen. */
 const hashId = () => {
@@ -11,6 +16,14 @@ const hashId = () => {
 
 /** `#shop` shows the card shop, `#cards` the card catalogue, `#<matchId>` that match (a reload resumes it), no hash the start screen. */
 export function App() {
+	return (
+		<Suspense fallback={null}>
+			<Route />
+		</Suspense>
+	);
+}
+
+function Route(): ReactNode {
 	const [matchId, setMatchId] = useState(hashId);
 	const [shop, setShop] = useState(() => isShopHash(location.hash));
 	const [cards, setCards] = useState(() => isCardsHash(location.hash));
