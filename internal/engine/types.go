@@ -86,6 +86,7 @@ const (
 	EvAttack       EventType = "attack"
 	EvDamage       EventType = "damage"
 	EvDestroy      EventType = "destroy"
+	EvSelfDestruct EventType = "self_destruct" // a monster destroys itself; Detail is the condition, a destroy follows
 	EvPhaseStart   EventType = "phase_start"
 	EvPhaseEnd     EventType = "phase_end"
 	EvToBattle     EventType = "to_battle"

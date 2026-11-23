@@ -29,6 +29,11 @@ func (g *Game) enterPhase(next Phase) {
 	case PhaseDraw:
 		g.drawPhase()
 	case PhaseEnd:
+		// End-of-turn self-destructs come first: the turn player's own_turn_end monsters,
+		// then the opponent's opponent_turn_end ones. endPhase then waits for any decision
+		// their effects offered before the discard and the turn pass.
+		g.selfDestructAll(SDOwnTurnEnd, g.current)
+		g.selfDestructAll(SDOpponentTurnEnd, other(g.current))
 		g.endPhase()
 	}
 }
@@ -52,9 +57,9 @@ func (g *Game) drawPhase() {
 }
 
 // endPhase pauses while a decision is open or queued, then waits for discards while the
-// hand is over the limit, then finishes the turn.
+// hand is over the limit, then finishes the turn. Game over stops it.
 func (g *Game) endPhase() {
-	if g.decision != nil || len(g.offers) > 0 || g.mustDiscard() {
+	if g.over || g.decision != nil || len(g.offers) > 0 || g.mustDiscard() {
 		return
 	}
 	g.enterPhase(PhaseDraw)

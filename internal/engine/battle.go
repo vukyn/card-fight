@@ -1,6 +1,9 @@
 package engine
 
 // resolveAttack applies spec section 5 battle table. Indices were validated by LegalActions.
+// A targeted defender destroys itself before the battle: no battle, no HP lost, and the
+// attack still counts as made and resolved. An after_attack attacker still on the field
+// destroys itself once the attack has resolved.
 func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	opp := other(p)
 	atkUnit := g.fields[p][ai]
@@ -9,10 +12,16 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	if direct {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct"})
 		g.damage(opp, atk.ATK)
+		g.afterAttack(p, ai, atkUnit)
 		return
 	}
 	def := *g.fields[opp][ti]
 	g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card})
+	if g.hasSD(g.fields[opp][ti], SDTargeted) {
+		g.selfDestruct(opp, ti, SDTargeted)
+		g.afterAttack(p, ai, atkUnit)
+		return
+	}
 	defVal, defDefending := def.Card.ATK, def.Stance == StanceDefense
 	if defDefending {
 		defVal = def.Card.DEF
@@ -31,6 +40,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		}
 		g.damage(p, -diff)
 	}
+	g.afterAttack(p, ai, atkUnit)
 }
 
 // destroy empties a field slot (no other unit moves) and fires the card's Bị phá effect when

@@ -202,9 +202,10 @@ func (g *Game) attackActions(p PlayerID) []Action {
 	return acts
 }
 
-// Apply executes the action with the given ID if currently legal for p (the actor), opens the
-// next queued decision once it has resolved, resumes a paused End phase once no decision is
-// left, and returns deep copies of the events it caused. State and log are untouched on error.
+// Apply executes the action with the given ID if currently legal for p (the actor), runs the
+// hand_empty self-destruct check once it has resolved, opens the next queued decision,
+// resumes a paused End phase once no decision is left, and returns deep copies of the events
+// it caused. State and log are untouched on error.
 func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	if g.over {
 		return nil, ErrGameOver
@@ -257,7 +258,10 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	case ActChoose:
 		g.answer(act.ID)
 	}
-	// The action has fully resolved (damage and game over included): open what effects offered.
+	// The action has fully resolved (a sacrifice's effects included): run the hand_empty check
+	// once, before decisions open.
+	g.checkHandEmpty()
+	// Then open what effects offered.
 	g.openNextDecision()
 	// A paused End phase goes on once the last decision has closed.
 	g.resumeEnd()
