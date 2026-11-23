@@ -166,6 +166,13 @@ cards:
     rarity: epic
     printings:
       - style: normal
+        image: dragon_whelp.webp
+      - style: foil
+        image: dragon_whelp.webp
+      - style: fullart
+        image: dragon_whelp.webp
+      - style: manga
+        image: dragon_whelp_manga.webp
   - id: dark_knight
     no: 17
     name: Dark Knight
