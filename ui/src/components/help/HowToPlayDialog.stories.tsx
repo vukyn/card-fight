@@ -31,7 +31,7 @@ export const Turn: Story = { args: { defaultTab: "turn" } };
 
 export const Summon: Story = { args: { defaultTab: "summon" } };
 
-/** The summon tab explains both costs, each with an example card whose cost line comes from RulesText. */
+/** The summon tab explains the three costs, each with an example card whose cost line comes from RulesText. */
 export const SummonCosts: Story = {
 	args: { defaultTab: "summon" },
 	play: async () => {
@@ -39,6 +39,9 @@ export const SummonCosts: Story = {
 		await waitFor(() => expect(within(dialog).getByText("Chi phí summon")).toBeVisible());
 		await expect(within(dialog).getAllByText("Hiến tế").length).toBeGreaterThan(0);
 		await expect(within(dialog).getAllByText("Trả máu").length).toBeGreaterThan(0);
+		const presence = within(dialog).getByTestId("presence-example");
+		await expect(presence.textContent).toContain('Hiện diện ("Goblin Queen")');
+		await expect(dialog.textContent).toContain("Không có quái khớp tên để Hiện diện");
 		const sacrifice = within(dialog).getByTestId("sacrifice-example");
 		await expect(sacrifice.textContent).toContain("Hiến tế");
 		const blood = within(dialog).getByTestId("blood-example");
@@ -97,7 +100,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:"]);
+		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

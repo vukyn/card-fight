@@ -413,9 +413,14 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 			<Stack gap="3">
 				<SectionTitle>Chi phí summon</SectionTitle>
 				<Text>
-					Một số lá có giá, ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; lá không có giá thì summon như bình thường. Vẫn chỉ summon <b>1 lần mỗi lượt</b>.
+					Một số lá có giá (Hiện diện, Hiến tế, Trả máu), ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; lá không có giá thì summon như bình thường. Vẫn chỉ summon <b>1 lần mỗi lượt</b>.
 				</Text>
 				<Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="4">
+					<Figure caption='Hiện diện ("Goblin Queen"): chỉ summon được khi trên field của bạn đã có quái tên Goblin Queen.'>
+						<Box data-testid="presence-example">
+							<ExampleCard card={EXAMPLE_CARDS.presenceKing} catalog={catalog} size="detail" keywords={keywords} />
+						</Box>
+					</Figure>
 					<Figure caption="Hiến tế 2: bỏ 2 quái của bạn khỏi field để summon lá này.">
 						<Box data-testid="sacrifice-example">
 							<ExampleCard card={EXAMPLE_CARDS.sacrificeDragon} catalog={catalog} size="detail" keywords={keywords} />
@@ -430,12 +435,15 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 				<Bullets
 					items={[
 						<>
+							<b>Hiện diện (&quot;XXX&quot;)</b> hoặc <b>Hiện diện (tên có &quot;XXX&quot;)</b>: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái hoặc token, ở stance nào cũng được, mang đúng tên XXX (hoặc tên có chứa XXX). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
+						</>,
+						<>
 							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>.
 						</>,
 						<>
 							<b>Trả máu</b>: HP phải lớn hơn số máu phải trả, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
 						</>,
-						"Không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.",
+						"Không có quái khớp tên để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.",
 					]}
 				/>
 			</Stack>

@@ -164,6 +164,7 @@ const config = defineConfig({
 					keyword: {
 						destroyed: { text: { value: "#783a00" }, textOnDark: { value: "#ffa94d" } },
 						graveyard: { text: { value: "#52239a" }, textOnDark: { value: "#c9adff" } },
+						presence: { text: { value: "#166534" }, textOnDark: { value: "#86efac" } },
 						sacrifice: { text: { value: "#634c00" }, textOnDark: { value: "#f2c94c" } },
 						blood: { text: { value: "#951f14" }, textOnDark: { value: "#ff8f80" } },
 						self_destruct: { text: { value: "#3f4653" }, textOnDark: { value: "#c4cad4" } },

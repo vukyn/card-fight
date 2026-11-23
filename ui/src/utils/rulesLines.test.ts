@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "@/types";
-import { KEYWORDS } from "@/fixtures";
-import { rulesLines } from "./rulesLines";
+import { card, KEYWORDS } from "@/fixtures";
+import { costParts, rulesLines } from "./rulesLines";
 
 const vanilla: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
 const full: Card = {
@@ -43,6 +43,14 @@ describe("rulesLines", () => {
 			"Tự huỷ: sau khi đánh, khi bị nhắm đến",
 			"rút 1 lá.",
 		]);
+	});
+	it("prints Hiện diện first, with the name or the name part", () => {
+		expect(rulesLines(card("goblin_king"), KEYWORDS)).toContain('Hiện diện ("Goblin Queen")');
+		expect(rulesLines({ ...vanilla, cost: { presence: { contains: "Goblin" }, sacrifice: 1 } }, KEYWORDS)).toEqual([
+			'Hiện diện (tên có "Goblin") · Hiến tế (1)',
+		]);
+		expect(rulesLines({ ...vanilla, cost: { presence: { name: "Goblin Queen" } } }, undefined)).toEqual(['Hiện diện ("Goblin Queen")']);
+		expect(costParts({ ...vanilla, cost: { hp: 2, presence: { name: "X" } } })[0]).toEqual({ id: "presence", text: '("X")' });
 	});
 	it("shows an unknown condition id as it is", () => {
 		expect(rulesLines({ ...vanilla, self_destruct: ["mystery"] }, KEYWORDS)).toEqual(["Tự huỷ: mystery"]);
