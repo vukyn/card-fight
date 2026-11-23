@@ -26,8 +26,8 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **End**: engine tự chạy. Nếu tay > **5** lá, bạn phải `discard:<hand>` (không có `end_turn`), lặp tới khi tay còn 5;
   lá bỏ vào mộ. Xong thì lượt tự chuyển cho đối thủ.
 - Giới hạn trong lượt (tính chung Main 1 + Main 2):
-  - Summon: tối đa 1 lần/lượt; field có đúng **3** ô cố định (id ô 0, 1, 2), cần ít nhất 1 ô trống;
-    chọn ô trống và stance Attack hoặc Defense.
+  - Summon: tối đa 1 lần/lượt; field có đúng **3** ô cố định (id ô 0, 1, 2), cần một ô trống, hoặc với Hiến tế
+    một ô vừa trống sau khi hiến tế (field đầy vẫn summon được lá có Hiến tế); chọn ô đó và stance Attack hoặc Defense.
   - Đổi stance: mỗi lá 1 lần/lượt. Lá vừa summon lượt này, lá đã đổi stance, và lá **đã tấn công** lượt này thì không đổi được.
     Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 - **Thắng**: HP đối thủ ≤ 0, hoặc đối thủ deck-out.
@@ -61,6 +61,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   - `opponent_turn_end` (cuối lượt đối phương): khi phase End của đối thủ bắt đầu, tức là nó trụ qua đúng một lượt đối thủ rồi đi.
   - `hand_empty` (khi hết bài trên tay): bất cứ khi nào tay chủ nó rỗng, kiểm tra sau mỗi action. **Summon nó bằng lá cuối cùng trên tay thì nó bị phá ngay**
     (cố ý). Nếu cùng action đó rút được bài (ví dụ Goblin Scout bị hiến tế rút 1 lá) thì tay không rỗng và nó ở lại.
+    Ngoại lệ: quái cùng nằm trong một lần kiểm tra (cùng snapshot) thì cùng đi, kể cả khi lá rút được do chính chúng. Mỗi lần kiểm tra chụp field một lần, duyệt theo thứ tự ô, người đang tới lượt trước, và chỉ khi ván chưa kết thúc.
   - `targeted` (khi bị nhắm đến): khi đối thủ chọn nó làm mục tiêu tấn công, nó tự huỷ **trước** trận: không có battle, không ai mất HP,
     nhưng lá tấn công vẫn tính là đã tấn công lượt này.
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
@@ -72,8 +73,8 @@ Sự kiện `summon` có `slot` = id ô vừa summon vào.
 
 ## Định dạng Action ID
 Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt đầu từ 0. Mọi chỉ số field là **id ô**.
-- `summon:<hand>:<slot>:<attack|defense>` — summon lá thứ `<hand>` trên tay vào ô trống `<slot>` với stance đã chọn,
-  ví dụ `summon:0:1:attack` (lá 0 vào ô 1, thế Tấn công). `legal` chỉ liệt kê ô đang trống.
+- `summon:<hand>:<slot>:<attack|defense>` — summon lá thứ `<hand>` trên tay vào ô `<slot>` với stance đã chọn,
+  ví dụ `summon:0:1:attack` (lá 0 vào ô 1, thế Tấn công). `legal` chỉ liệt kê ô trống sau khi đã hiến tế (với lá có Hiến tế, đó có thể là ô đang có quái bị hiến tế).
 - `stance:<field>` — đổi stance lá ở ô `<field>` trên field của bạn.
 - `attack:<a>:<t>` — lá ở ô `<a>` của bạn tấn công lá ở ô `<t>` của đối thủ.
 - `attack:<a>:direct` — lá ở ô `<a>` đánh thẳng vào HP đối thủ (chỉ khi field đối thủ không còn lá nào).

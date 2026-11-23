@@ -391,8 +391,8 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 						<>
 							Tối đa <b>1 lần mỗi lượt</b> (tính chung Main 1 và Main 2).
 						</>,
-						"Chọn một lá trên tay, chọn thế Tấn công hoặc Phòng thủ, rồi chọn một ô trống trên field.",
-						"Field đủ 3 quái thì không summon được nữa.",
+						"Chọn một lá trên tay, chọn thế Tấn công hoặc Phòng thủ, rồi chọn một ô trống trên field, hoặc một ô vừa trống sau khi hiến tế.",
+						"Field đủ 3 quái thì không summon được nữa, trừ lá có Hiến tế (hiến tế xong thì có ô trống).",
 						<>
 							Quái vừa summon ở thế Tấn công <b>đánh được ngay</b> trong lượt đó.
 						</>,

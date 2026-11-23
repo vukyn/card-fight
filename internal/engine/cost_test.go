@@ -141,6 +141,15 @@ func TestSacrificeOnFullField(t *testing.T) {
 	if acts != 6 {
 		t.Fatalf("want 6 summons (3 slots x 2 stances), got %v", summonIDs(g, 0))
 	}
+	// Listing order is hand, sacrifice set, slot, stance.
+	wantIDs := []string{
+		"summon:0:0:attack:0", "summon:0:0:defense:0",
+		"summon:0:1:attack:1", "summon:0:1:defense:1",
+		"summon:0:2:attack:2", "summon:0:2:defense:2",
+	}
+	if got := summonIDs(g, 0); !reflect.DeepEqual(got, wantIDs) {
+		t.Fatalf("summon order %v, want %v", got, wantIDs)
+	}
 }
 
 func TestSacrificeApplyOrder(t *testing.T) {

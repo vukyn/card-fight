@@ -25,7 +25,7 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 | **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối phương |
 
 Giới hạn (tính chung Main 1 + Main 2):
-- **Summon**: tối đa 1 lần/lượt, chọn stance Attack hoặc Defense và một **ô trống** trên field. Field có **3** ô cố định (giao diện đánh số 1–3); hết ô trống thì không summon được.
+- **Summon**: tối đa 1 lần/lượt, chọn stance Attack hoặc Defense và một **ô trống** trên field, hoặc một ô vừa trống sau khi hiến tế. Field có **3** ô cố định (giao diện đánh số 1–3); hết ô trống thì không summon được, trừ lá có Hiến tế (hiến tế xong thì có ô trống).
 - **Đổi stance**: mỗi quái 1 lần/lượt. Quái **vừa summon**, quái **đã đổi stance** và quái **đã tấn công** trong lượt thì không đổi được. Quái bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của người sở hữu nó.
 
 Chi phí summon: một số lá có giá, ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; vẫn chỉ summon 1 lần mỗi lượt.
