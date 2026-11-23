@@ -265,3 +265,201 @@ func TestLongGameReachesDeckOut(t *testing.T) {
 		t.Fatalf("last=%+v", last)
 	}
 }
+
+// graveFake: an "omen" card offers its owner a skip-only decision when it reaches the
+// graveyard (offers per card, default 1); onChoice, when set, runs on every answer.
+type graveFake struct {
+	offers   int
+	onChoice func()
+	choices  []string
+}
+
+func (f *graveFake) Handles(cardID string) bool            { return cardID == "omen" }
+func (f *graveFake) OnDestroyed(EffectAPI, PlayerID, Card) {}
+func (f *graveFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption {
+	return []ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
+}
+
+func (f *graveFake) OnGraveyard(api EffectAPI, _ PlayerID, card Card) {
+	if card.ID != "omen" {
+		return
+	}
+	for range max(f.offers, 1) {
+		api.Offer()
+	}
+}
+
+func (f *graveFake) OnChoice(_ EffectAPI, _ PlayerID, _ Card, id string) {
+	f.choices = append(f.choices, id)
+	if f.onChoice != nil {
+		f.onChoice()
+	}
+}
+
+func omenCard() Card { return Card{ID: "omen", Name: "Omen", ATK: 1, DEF: 1, Trigger: "graveyard"} }
+
+// endWithOmen: player 0 in the End phase of turn 3 holding the omen first, then filler cards
+// up to hand cards in all.
+func endWithOmen(t *testing.T, f *graveFake, hand int) *Game {
+	t.Helper()
+	g := setup(t)
+	g.effects = f
+	g.hands[0] = append([]Card{omenCard()}, deckOf(hand-1, 1, 1)...)
+	mustApply(t, g, 0, "end_turn")
+	if g.Phase() != PhaseEnd {
+		t.Fatalf("phase=%s, want end", g.Phase())
+	}
+	return g
+}
+
+func hasEvent(evts []Event, typ EventType) bool {
+	for _, e := range evts {
+		if e.Type == typ {
+			return true
+		}
+	}
+	return false
+}
+
+func TestEndPhaseWaitsForDiscardDecision(t *testing.T) {
+	f := &graveFake{}
+	g := endWithOmen(t, f, 6)
+	mustApply(t, g, 0, "discard:0")
+	if g.Phase() != PhaseEnd || g.Turn() != 3 || g.Current() != 0 {
+		t.Fatalf("phase=%s turn=%d current=%d, want end 3 0", g.Phase(), g.Turn(), g.Current())
+	}
+	if g.Actor() != 0 {
+		t.Fatalf("actor=%d, want the discarder 0", g.Actor())
+	}
+	if got := legalIDs(g, 0); !equalStrings(got, []string{"choose:skip"}) {
+		t.Fatalf("legal=%v", got)
+	}
+	mustApply(t, g, 0, "choose:skip")
+	if g.Turn() != 4 || g.Current() != 1 || g.Phase() != PhaseMain1 {
+		t.Fatalf("turn=%d current=%d phase=%s, want 4 1 main1", g.Turn(), g.Current(), g.Phase())
+	}
+	if !equalStrings(f.choices, []string{"skip"}) {
+		t.Fatalf("choices=%v", f.choices)
+	}
+}
+
+func TestEndPhaseWaitsEvenWithoutDiscard(t *testing.T) {
+	g := endWithOmen(t, &graveFake{}, 6)
+	ev := mustApply(t, g, 0, "discard:0")
+	if len(g.hands[0]) != g.rules.MaxHand {
+		t.Fatalf("hand=%d, want the limit %d", len(g.hands[0]), g.rules.MaxHand)
+	}
+	if hasEvent(ev, EvTurnStart) || g.Turn() != 3 || g.Phase() != PhaseEnd {
+		t.Fatalf("turn passed before the choice: turn=%d phase=%s events=%v", g.Turn(), g.Phase(), phaseSeq(ev))
+	}
+	ev = mustApply(t, g, 0, "choose:skip")
+	if !hasEvent(ev, EvTurnStart) || g.Turn() != 4 {
+		t.Fatalf("turn did not pass after the choice: turn=%d events=%v", g.Turn(), phaseSeq(ev))
+	}
+}
+
+// After the choice the hand-limit check runs again: still over it, the player discards again.
+func TestEndPhaseResumesIntoDiscard(t *testing.T) {
+	g := endWithOmen(t, &graveFake{}, 7)
+	mustApply(t, g, 0, "discard:0")
+	mustApply(t, g, 0, "choose:skip")
+	if g.Phase() != PhaseEnd || g.Turn() != 3 {
+		t.Fatalf("phase=%s turn=%d, want end 3", g.Phase(), g.Turn())
+	}
+	if got := legalIDs(g, 0); !equalStrings(got, discardIDs(6)) {
+		t.Fatalf("legal=%v", got)
+	}
+	mustApply(t, g, 0, "discard:0")
+	if g.Turn() != 4 || g.Current() != 1 {
+		t.Fatalf("turn=%d current=%d, want 4 1", g.Turn(), g.Current())
+	}
+}
+
+func TestEndPhaseOpponentDecider(t *testing.T) {
+	f := &graveFake{}
+	g := setup(t)
+	g.effects = f
+	g.QueueOfferForTest(1, omenCard())
+	ev := mustApply(t, g, 0, "end_turn")
+	if hasEvent(ev, EvTurnStart) || g.Turn() != 3 || g.Phase() != PhaseEnd || g.Current() != 0 {
+		t.Fatalf("turn passed before the choice: turn=%d phase=%s current=%d", g.Turn(), g.Phase(), g.Current())
+	}
+	if g.Actor() != 1 {
+		t.Fatalf("actor=%d, want opponent 1", g.Actor())
+	}
+	if got := legalIDs(g, 1); !equalStrings(got, []string{"choose:skip"}) {
+		t.Fatalf("legal=%v", got)
+	}
+	if got := legalIDs(g, 0); got != nil {
+		t.Fatalf("current player legal=%v, want none", got)
+	}
+	mustApply(t, g, 1, "choose:skip")
+	if g.Turn() != 4 || g.Current() != 1 || g.Phase() != PhaseMain1 {
+		t.Fatalf("turn=%d current=%d phase=%s, want 4 1 main1", g.Turn(), g.Current(), g.Phase())
+	}
+}
+
+func TestEndPhaseSeveralDecisions(t *testing.T) {
+	f := &graveFake{}
+	g := setup(t)
+	g.effects = f
+	g.QueueOfferForTest(0, omenCard())
+	g.QueueOfferForTest(1, omenCard())
+	mustApply(t, g, 0, "end_turn")
+	if g.Actor() != 0 || g.Turn() != 3 {
+		t.Fatalf("actor=%d turn=%d, want 0 3", g.Actor(), g.Turn())
+	}
+	mustApply(t, g, 0, "choose:skip")
+	if g.Actor() != 1 || g.Turn() != 3 || g.Phase() != PhaseEnd {
+		t.Fatalf("after 1st: actor=%d turn=%d phase=%s, want 1 3 end", g.Actor(), g.Turn(), g.Phase())
+	}
+	mustApply(t, g, 1, "choose:skip")
+	if g.Turn() != 4 || g.Current() != 1 || g.Phase() != PhaseMain1 {
+		t.Fatalf("turn=%d current=%d phase=%s, want 4 1 main1", g.Turn(), g.Current(), g.Phase())
+	}
+	if len(f.choices) != 2 {
+		t.Fatalf("choices=%v", f.choices)
+	}
+}
+
+func TestEndPhaseGameOverStops(t *testing.T) {
+	f := &graveFake{offers: 2}
+	g := endWithOmen(t, f, 6)
+	f.onChoice = func() { g.gameOver(1, "test") }
+	mustApply(t, g, 0, "discard:0")
+	mustApply(t, g, 0, "choose:skip")
+	if _, over := g.Winner(); !over {
+		t.Fatal("game not over")
+	}
+	if g.Turn() != 3 || g.Current() != 0 || g.Phase() != PhaseEnd {
+		t.Fatalf("turn=%d current=%d phase=%s, want 3 0 end", g.Turn(), g.Current(), g.Phase())
+	}
+	if hasPrefixID(g, 0, "choose:") || hasPrefixID(g, 1, "choose:") {
+		t.Fatal("choose actions after game over")
+	}
+	if _, err := g.Apply(0, "choose:skip"); !errors.Is(err, ErrGameOver) {
+		t.Fatalf("err=%v, want ErrGameOver", err)
+	}
+	if len(f.choices) != 1 {
+		t.Fatalf("choices=%v, the queued second decision must be dropped", f.choices)
+	}
+}
+
+// A decision offered from on_graveyard opens and closes like one from on_destroyed: a
+// graveyard-trigger card destroyed in battle asks its owner, then play returns to the attacker.
+func TestGraveyardOfferOpensLikeDestroyed(t *testing.T) {
+	f := &graveFake{}
+	omen := omenCard()
+	g := effectDuel(t, f, unit(7, 0, StanceAttack, 1), &Unit{Card: omen, Stance: StanceDefense, SummonedTurn: 1})
+	mustApply(t, g, 0, "attack:0:0")
+	if g.Actor() != 1 || g.viewDecision() == nil || g.viewDecision().Decider != 1 {
+		t.Fatalf("actor=%d decision=%+v, want owner 1 deciding", g.Actor(), g.viewDecision())
+	}
+	if got := legalIDs(g, 1); !equalStrings(got, []string{"choose:skip"}) {
+		t.Fatalf("legal=%v", got)
+	}
+	mustApply(t, g, 1, "choose:skip")
+	if g.Actor() != 0 || g.Phase() != PhaseBattle || g.viewDecision() != nil {
+		t.Fatalf("actor=%d phase=%s decision=%+v", g.Actor(), g.Phase(), g.viewDecision())
+	}
+}
