@@ -13,6 +13,9 @@ export const EXAMPLE_CARDS = {
 	slime: { id: "slime", name: "Slime", atk: 1, def: 2 },
 	slimeEffect: { id: "slime", name: "Slime", atk: 1, def: 2, trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." },
 	goblinScout: { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, trigger: "graveyard", text: "rút 1 lá." },
+	/** Costly examples for the summon tab: a price in monsters, a price in HP. */
+	sacrificeKnight: { id: "knight", name: "Knight", atk: 7, def: 5, cost: { sacrifice: 2 } },
+	bloodArcher: { id: "archer", name: "Archer", atk: 6, def: 3, cost: { hp: 5 } },
 } satisfies Record<string, Card>;
 
 /** Who a battle example's outcome hurts. */

@@ -85,7 +85,7 @@ export function HowToPlayDialog({ open, onClose, catalog = {}, keywords, default
 									<TurnSection />
 								</Tabs.Content>
 								<Tabs.Content value="summon">
-									<SummonSection catalog={catalog} />
+									<SummonSection catalog={catalog} keywords={keywords} />
 								</Tabs.Content>
 								<Tabs.Content value="battle">
 									<BattleSection catalog={catalog} />
@@ -116,11 +116,18 @@ export function HowToPlayDialog({ open, onClose, catalog = {}, keywords, default
 type CatalogProps = { catalog: Record<string, CardInfo> };
 
 /** An example card in its catalogue art (if any); a destroyed one is greyed out and marked. */
-function ExampleCard({ card, catalog, stance = "attack", size = "board", destroyed = false }: CatalogProps & { card: Card; stance?: Stance; size?: "board" | "hand"; destroyed?: boolean }) {
+function ExampleCard({
+	card,
+	catalog,
+	stance = "attack",
+	size = "board",
+	destroyed = false,
+	keywords,
+}: CatalogProps & { card: Card; stance?: Stance; size?: "board" | "hand" | "detail"; destroyed?: boolean; keywords?: Keyword[] }) {
 	const art = cardArt(catalog, card);
 	return (
 		<Box position="relative" flexShrink={0}>
-			<CardFace card={card} image={art.image} style={art.style} rarity={art.info?.rarity} size={size} stance={stance} state={destroyed ? "used" : "idle"} />
+			<CardFace card={card} image={art.image} style={art.style} rarity={art.info?.rarity} size={size} stance={stance} state={destroyed ? "used" : "idle"} keywords={keywords} />
 			{destroyed && (
 				<Text
 					data-destroyed
@@ -364,7 +371,7 @@ function TurnSection() {
 	);
 }
 
-function SummonSection({ catalog }: CatalogProps) {
+function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keyword[] }) {
 	return (
 		<Section>
 			<Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="4">
@@ -403,6 +410,35 @@ function SummonSection({ catalog }: CatalogProps) {
 					</Flex>
 				</HStack>
 			</Figure>
+			<Stack gap="3">
+				<SectionTitle>Chi phí summon</SectionTitle>
+				<Text>
+					Một số lá có giá, ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; lá không có giá thì summon như bình thường. Vẫn chỉ summon <b>1 lần mỗi lượt</b>.
+				</Text>
+				<Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="4">
+					<Figure caption="Hiến tế 2: bỏ 2 quái của bạn khỏi field để summon lá này.">
+						<Box data-testid="sacrifice-example">
+							<ExampleCard card={EXAMPLE_CARDS.sacrificeKnight} catalog={catalog} size="detail" keywords={keywords} />
+						</Box>
+					</Figure>
+					<Figure caption="Trả máu 5: trả 5 HP để summon lá này.">
+						<Box data-testid="blood-example">
+							<ExampleCard card={EXAMPLE_CARDS.bloodArcher} catalog={catalog} size="detail" keywords={keywords} />
+						</Box>
+					</Figure>
+				</Grid>
+				<Bullets
+					items={[
+						<>
+							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>.
+						</>,
+						<>
+							<b>Trả máu</b>: HP phải lớn hơn số máu phải trả, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
+						</>,
+						"Không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.",
+					]}
+				/>
+			</Stack>
 			<Stack gap="2">
 				<SectionTitle>Đổi thế</SectionTitle>
 				<Bullets
@@ -565,7 +601,40 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 const TRIGGER_ROWS: { when: string; destroyed: boolean; graveyard: boolean }[] = [
 	{ when: "Quái thua trận đánh (bị phá)", destroyed: true, graveyard: true },
 	{ when: "Lá bị bỏ từ tay ở phase End", destroyed: false, graveyard: true },
+	{ when: "Quái bị hiến tế", destroyed: false, graveyard: true },
+	{ when: "Quái tự huỷ (Tự huỷ)", destroyed: true, graveyard: true },
 ];
+
+/** When each Tự huỷ condition is checked, keyed by condition id; the labels come from the keyword. */
+const SELF_DESTRUCT_TIMING: Record<string, string> = {
+	after_attack: "Ngay sau khi quái này tấn công xong, kể cả khi mục tiêu của nó cũng tự huỷ vì bị nhắm đến.",
+	own_turn_end: "Khi phase End của người sở hữu bắt đầu, trước khi bỏ bài.",
+	opponent_turn_end: "Khi phase End của đối phương bắt đầu, trước khi họ bỏ bài.",
+	hand_empty: "Ngay khi người sở hữu hết bài trên tay, kể cả khi vừa summon lá cuối cùng. Chỉ kiểm tra một lần sau mỗi hành động.",
+	targeted: "Khi bị chọn làm mục tiêu tấn công: quái bị phá trước khi trận đánh diễn ra, kẻ tấn công vẫn tính là đã tấn công và không ai mất HP.",
+};
+
+function SelfDestructConditions({ keywords }: { keywords?: Keyword[] }) {
+	const conditions = keywords?.find((keyword) => keyword.id === "self_destruct")?.conditions;
+	if (!conditions?.length) return null;
+	return (
+		<Stack gap="2">
+			<SectionTitle>Điều kiện Tự huỷ</SectionTitle>
+			<Text>
+				Lá có Tự huỷ ghi một hoặc nhiều điều kiện; chỉ cần một điều kiện xảy ra là quái bị phá (Bị phá rồi Xuống mộ, không mất HP). Mỗi lần kiểm tra chụp lại field một lần, rồi xét lần lượt từng ô, người đang có lượt trước. Chỉ kiểm tra khi ván chưa kết thúc.
+			</Text>
+			<List.Root as="ul" aria-label="Điều kiện Tự huỷ" listStyleType="none" ps="0" gap="2">
+				{conditions.map((condition) => (
+					<List.Item key={condition.id} data-condition={condition.id}>
+						<Text>
+							<b>{condition.label}</b>: {SELF_DESTRUCT_TIMING[condition.id] ?? ""}
+						</Text>
+					</List.Item>
+				))}
+			</List.Root>
+		</Stack>
+	);
+}
 
 function KeywordsSection({ keywords }: { keywords?: Keyword[] }) {
 	return (
@@ -578,6 +647,7 @@ function KeywordsSection({ keywords }: { keywords?: Keyword[] }) {
 					</List.Item>
 				))}
 			</List.Root>
+			<SelfDestructConditions keywords={keywords} />
 			<SectionTitle>Khi nào kích hoạt</SectionTitle>
 			<Table.Root size="sm" variant="outline" bg="transparent">
 				<Table.Header>
@@ -612,6 +682,7 @@ const KEY_ROWS: { keys: string[]; what: string }[] = [
 	{ keys: ["L"], what: "Mở / đóng nhật ký" },
 	{ keys: ["C"], what: "Vào ô chat (Enter gửi, Esc về bàn đấu)" },
 	{ keys: ["←", "↑", "→", "↓", "Enter"], what: "Hộp thoại hiệu ứng: mũi tên đổi lựa chọn, Enter chọn. Esc không làm gì; muốn từ chối thì chọn Bỏ qua" },
+	{ keys: ["←", "→", "Enter"], what: "Bước hiến tế (lá có giá Hiến tế, sau khi chọn thế): ← → trỏ quái, Enter bật/tắt chọn, rồi chọn ô. Esc lùi một bước" },
 	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của đối phương" },
 	{ keys: ["H"], what: "Mở hướng dẫn này" },
 ];
