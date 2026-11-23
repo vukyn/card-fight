@@ -59,6 +59,8 @@ type Config struct {
 	RunsDir string
 	// ImagesDir holds card art, served by /cards/img/{file}; empty disables the route's files.
 	ImagesDir string
+	// ArtDir holds the <card_id>.md art prompt records; /api/cards flags which exist. Empty disables.
+	ArtDir string
 	// Meta is the series, rarity and printings of each card id; /api/cards lists it.
 	Meta map[string]cards.CardMeta
 	// Tokens are the cards effects summon; /api/cards lists them, flagged token.

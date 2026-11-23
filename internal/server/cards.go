@@ -32,8 +32,10 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Rarity    string        `json:"rarity,omitempty"`
 		Token     bool          `json:"token,omitempty"`
 		Printings []printing    `json:"printings"`
-		Text      string        `json:"text,omitempty"`    // effect text; omitted when the card has none
-		Trigger   string        `json:"trigger,omitempty"` // effect keyword id; omitted when the card has no effect
+		Text      string        `json:"text,omitempty"`       // effect text; omitted when the card has none
+		Trigger   string        `json:"trigger,omitempty"`    // effect keyword id; omitted when the card has no effect
+		Script    string        `json:"script,omitempty"`     // effect script file name; omitted when the card has none
+		ArtRecord bool          `json:"art_record,omitempty"` // true when ArtDir holds <id>.md
 	}
 	toPrintings := func(in []cards.Printing) []printing {
 		out := []printing{}
@@ -46,14 +48,29 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		}
 		return out
 	}
+	// One os.Root per request: a symlink in ArtDir cannot point the check outside it.
+	hasArtRecord := func(string) bool { return false }
+	if s.cfg.ArtDir != "" {
+		if root, err := os.OpenRoot(s.cfg.ArtDir); err == nil {
+			defer root.Close()
+			hasArtRecord = func(id string) bool {
+				st, err := root.Stat(id + ".md")
+				return err == nil && st.Mode().IsRegular()
+			}
+		}
+	}
 	out := make([]item, 0, len(s.pool)+len(s.cfg.Tokens))
 	for id, c := range s.pool {
 		m := s.cfg.Meta[id]
 		series := m.Series
-		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Text: c.Text, Trigger: c.Trigger})
+		script := ""
+		if m.Effect != nil {
+			script = m.Effect.Script
+		}
+		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Text: c.Text, Trigger: c.Trigger, Script: script, ArtRecord: hasArtRecord(id)})
 	}
 	for id, t := range s.cfg.Tokens {
-		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Token: true, Printings: toPrintings(t.Printings)})
+		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	writeJSON(w, http.StatusOK, out)

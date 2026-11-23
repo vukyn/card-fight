@@ -258,3 +258,74 @@ func TestAPICardsListsTokens(t *testing.T) {
 		t.Fatalf("wolf = %v", wolf)
 	}
 }
+
+func listCardsWithArt(t *testing.T, artDir string) map[string]map[string]any {
+	t.Helper()
+	pool := map[string]engine.Card{
+		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout"},
+		"slime":        {ID: "slime", Name: "Slime"},
+		"plain":        {ID: "plain", Name: "Plain"},
+	}
+	meta := map[string]cards.CardMeta{
+		"goblin_scout": func() cards.CardMeta {
+			m := bas(1, "common", cards.Printing{Style: "normal"})
+			m.Effect = &cards.Effect{Trigger: "graveyard", Script: "goblin_scout.lua"}
+			return m
+		}(),
+		"slime": bas(2, "common", cards.Printing{Style: "normal"}),
+		"plain": bas(3, "common", cards.Printing{Style: "normal"}),
+	}
+	tokens := map[string]cards.Token{"pup_token": {ID: "pup_token", Name: "Pup"}}
+	s := New(Config{RunsDir: t.TempDir(), ArtDir: artDir, Meta: meta, Tokens: tokens}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	t.Cleanup(s.Close)
+	resp, err := http.Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]map[string]any{}
+	for _, c := range out {
+		byID[c["id"].(string)] = c
+	}
+	return byID
+}
+
+func TestCardsListScriptAndArtRecord(t *testing.T) {
+	artDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(artDir, "goblin_scout.md"), []byte("prompt"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(artDir, "pup_token.md"), []byte("prompt"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(artDir, "slime.md"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got := listCardsWithArt(t, artDir)
+	if got["goblin_scout"]["script"] != "goblin_scout.lua" || got["goblin_scout"]["art_record"] != true {
+		t.Fatalf("goblin_scout = %v", got["goblin_scout"])
+	}
+	if _, has := got["slime"]["art_record"]; has {
+		t.Fatalf("a directory is not an art record: %v", got["slime"])
+	}
+	if _, has := got["plain"]["script"]; has {
+		t.Fatalf("no effect must mean no script key: %v", got["plain"])
+	}
+	if got["pup_token"]["art_record"] != true {
+		t.Fatalf("token art_record = %v", got["pup_token"])
+	}
+}
+
+func TestCardsArtRecordDisabled(t *testing.T) {
+	for id, c := range listCardsWithArt(t, "") {
+		if _, has := c["art_record"]; has {
+			t.Fatalf("%s has art_record with ArtDir empty: %v", id, c)
+		}
+	}
+}
