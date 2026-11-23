@@ -1,20 +1,22 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { chakra, Portal, Tooltip } from "@chakra-ui/react";
 import type { Keyword } from "@/types";
+import { KeywordToneContext } from "./keywordTone";
 
 export interface KeywordChipProps {
 	keyword: Keyword;
-	/** The chip's text; the keyword's own label when absent. */
+	/** The keyword's text; its own label when absent. */
 	children?: ReactNode;
 }
 
 /**
- * A coloured keyword chip; hover shows what the keyword means. The tooltip is hover-only: the chip
- * is not focusable, any keydown closes it (without being handled, so duel keys still work), and it
- * never takes focus.
+ * A keyword drawn as coloured bold text (no fill); hover shows what it means. The tooltip is
+ * hover-only: the keyword is not focusable, any keydown closes it (without being handled, so duel
+ * keys still work), and it never takes focus.
  */
 export function KeywordChip({ keyword, children }: KeywordChipProps) {
 	const [open, setOpen] = useState(false);
+	const tone = useContext(KeywordToneContext);
 
 	useEffect(() => {
 		if (!open) return;
@@ -35,19 +37,14 @@ export function KeywordChip({ keyword, children }: KeywordChipProps) {
 			<Tooltip.Trigger asChild>
 				<chakra.span
 					data-keyword={keyword.id}
-					px="1.5"
-					py="0.5"
-					rounded="full"
 					fontStyle="normal"
-					// The full-art face shadows its rules text for the art behind it; on the chip's own fill
-					// that inherited shadow muddies the ink below 4.5:1.
+					// The full-art face shadows its rules text for the art behind it; the keyword's own colour reads without it.
 					textShadow="none"
 					fontWeight="700"
-					fontSize="0.85em"
+					// A keyword reads as one word: the line breaks around it, never inside it.
 					whiteSpace="nowrap"
 					cursor="help"
-					bg={`${keyword.color}.bg`}
-					color={`${keyword.color}.fg`}
+					color={`${keyword.color}.${tone === "light" ? "text" : "textOnDark"}`}
 				>
 					{children ?? keyword.label}
 				</chakra.span>

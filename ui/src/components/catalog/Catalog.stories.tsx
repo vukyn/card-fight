@@ -116,7 +116,7 @@ export const DetailWithScript: Story = {
 			expect(canvas.getByText("Có ghi chép prompt")).toBeInTheDocument();
 			// The keyword chip is on every printing's face and on the rules line below them.
 			const printings = POOL.find((c) => c.id === "goblin_scout")!.printings.length;
-			expect(canvas.getAllByText("Xuống mộ").length).toBe(printings + 1);
+			expect(canvas.getAllByText("Xuống mộ:").length).toBe(printings + 1);
 		});
 	},
 };

@@ -93,7 +93,7 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, a
 					rounded="3px"
 					bg={token ? "token.band" : "parchment.band"}
 				>
-					<RulesText card={card} keywords={keywords} />
+					<RulesText card={card} keywords={keywords} tone="light" />
 				</Text>
 			)}
 			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}

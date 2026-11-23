@@ -73,7 +73,7 @@ export function MangaFace({ card, image, rarity, size, atkBonus, keywords }: Fac
 			</Box>
 			{showRules && (
 				<Text flexShrink={0} fontSize={spec.effect} fontWeight="700">
-					<RulesText card={card} keywords={keywords} />
+					<RulesText card={card} keywords={keywords} tone="light" />
 				</Text>
 			)}
 			<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">

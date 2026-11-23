@@ -89,7 +89,7 @@ export const ActivatedEffects: Story = {
 	},
 };
 
-/** The keywords tab lists exactly the live keywords, each as its chip with the same words the cards use. */
+/** The keywords tab lists exactly the live keywords, each as coloured text with the same words the cards use. */
 export const Keywords: Story = {
 	args: { defaultTab: "keywords" },
 	play: async () => {
@@ -97,7 +97,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ", "Khiêu khích", "Tiêu diệt", "Mỗi lượt", "Dưới mộ"]);
+		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([
