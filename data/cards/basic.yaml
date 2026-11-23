@@ -172,6 +172,11 @@ cards:
     rarity: epic
     printings:
       - style: normal
+        image: ancient_guardian.webp
+      - style: foil
+        image: ancient_guardian.webp
+      - style: fullart
+        image: ancient_guardian.webp
   - id: phoenix_warrior
     no: 19
     name: Phoenix Warrior
