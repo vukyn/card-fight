@@ -77,7 +77,10 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 
 	const changeFilter = (next: CatalogFilter) => {
 		setFilter(next);
-		setCursor((current) => clampCursor(current, filterCatalog(all, next).length));
+		const length = filterCatalog(all, next).length;
+		setCursor((current) => clampCursor(current, length));
+		// An empty result closes the detail for good: clearing the search must not reopen it.
+		if (length === 0) setDetailOpen(false);
 	};
 
 	useCatalogKeys({

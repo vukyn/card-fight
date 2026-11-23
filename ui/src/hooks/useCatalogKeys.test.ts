@@ -34,6 +34,13 @@ class FakeField {
 	}
 }
 
+/** A stand-in button: `closest` finds the native-keys selector. */
+class FakeButton {
+	closest() {
+		return this;
+	}
+}
+
 describe("catalogKeyDown", () => {
 	it("/ outside an input focuses search and prevents default", () => {
 		const opts = options();
@@ -134,5 +141,18 @@ describe("catalogKeyDown", () => {
 		catalogKeyDown(press("ArrowRight", { metaKey: true }).event, opts);
 		expect(opts.onBack).not.toHaveBeenCalled();
 		expect(opts.setCursor).not.toHaveBeenCalled();
+	});
+
+	it("Enter on a native button is left alone", () => {
+		vi.stubGlobal("Element", FakeButton);
+		try {
+			const opts = options();
+			const { event, preventDefault } = press("Enter", { target: new FakeButton() as unknown as EventTarget });
+			catalogKeyDown(event, opts);
+			expect(preventDefault).not.toHaveBeenCalled();
+			expect(opts.openDetail).not.toHaveBeenCalled();
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 });

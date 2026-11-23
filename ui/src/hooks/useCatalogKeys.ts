@@ -21,9 +21,9 @@ function isTyping(target: EventTarget | null): target is HTMLElement {
 	return target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName);
 }
 
-/** True inside a `data-native-keys` region (the header buttons): they keep their own Enter. */
+/** True on or inside a button, a link or a `data-native-keys` region: they keep their own Enter. */
 function keepsNativeKeys(target: EventTarget | null): boolean {
-	return typeof Element !== "undefined" && target instanceof Element && target.closest("[data-native-keys]") !== null;
+	return typeof Element !== "undefined" && target instanceof Element && target.closest("button, a, [data-native-keys]") !== null;
 }
 
 /** One key press, decided; exported so the key map is testable without a DOM. */

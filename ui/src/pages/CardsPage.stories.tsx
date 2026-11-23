@@ -63,6 +63,22 @@ export const EmptyResult: Story = {
 	},
 };
 
+/** An open detail closes when the result goes empty and stays closed after the search is cleared. */
+export const DetailStaysClosed: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.keyboard("{Enter}");
+		await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
+		const search = canvas.getByLabelText("Tìm lá bài");
+		await userEvent.type(search, "zzzz-không-có");
+		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(0));
+		await userEvent.clear(search);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await expect(canvas.queryByRole("complementary")).toBeNull();
+	},
+};
+
 /** Enter opens the detail of the highlighted card; Esc closes it first, then leaves. */
 export const DetailOpen: Story = {
 	play: async ({ canvasElement }) => {
