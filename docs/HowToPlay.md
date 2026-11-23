@@ -59,7 +59,7 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có chín từ khoá:
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
