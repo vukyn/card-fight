@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { Box, Button, chakra, Dialog, Flex, Portal, Text } from "@chakra-ui/react";
 import type { Action, Card, Keyword } from "@/types";
 import { RulesText } from "@/components/card";
@@ -33,7 +33,6 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, onActivat
 	const contentRef = useRef<HTMLDivElement>(null);
 	// The `legal` an activation was already sent for: a held Enter or a double click must not send twice.
 	const sentFor = useRef<Action[] | undefined>(undefined);
-	const [, setTick] = useState(0);
 
 	const mine = owner === "me";
 	const idOf = (index: number) => `activate:grave:${index}`;
@@ -44,7 +43,6 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, onActivat
 		if (!lit(index) || sentFor.current === legal) return;
 		sentFor.current = legal;
 		onActivate(idOf(index));
-		setTick((tick) => tick + 1);
 	};
 
 	const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {

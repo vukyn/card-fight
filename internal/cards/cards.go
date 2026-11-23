@@ -82,8 +82,8 @@ const (
 	TriggerKill      = "kill"
 	// TriggerPerTurn: the owner may activate the effect once per turn while the monster is on
 	// the field. TriggerFromGraveyard: once per turn while the card lies in the graveyard.
-	TriggerPerTurn       = "per_turn"
-	TriggerFromGraveyard = "from_graveyard"
+	TriggerPerTurn       = engine.TriggerPerTurn
+	TriggerFromGraveyard = engine.TriggerFromGraveyard
 )
 
 // Triggers lists every valid effect trigger.

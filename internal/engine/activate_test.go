@@ -349,3 +349,44 @@ func TestActivateAddATK(t *testing.T) {
 		t.Fatalf("from_graveyard: err %v events %v", errs[1], typesOf(evs))
 	}
 }
+
+// An activation is an action like any other: with an empty hand it runs the hand_empty check.
+func TestActivateRunsHandEmptyCheck(t *testing.T) {
+	var calls []string
+	g := activateDuel(t, activations(&calls))
+	card := perTurnCard("lonely")
+	card.SelfDestruct = []string{SDHandEmpty}
+	g.hands[0] = nil
+	g.setField(0, &Unit{Card: card, Stance: StanceAttack, SummonedTurn: 1})
+	evs := mustApply(t, g, 0, "activate:field:0")
+	if g.fields[0][0] != nil {
+		t.Fatalf("unit survived the hand_empty check: %+v", g.fields[0][0])
+	}
+	if !reflect.DeepEqual(selfDestructs(evs), []string{"0:lonely(hand_empty)"}) {
+		t.Fatalf("self-destructs %v in %v", selfDestructs(evs), eventTypes(evs))
+	}
+	if !reflect.DeepEqual(calls, []string{"0:lonely"}) {
+		t.Fatalf("calls %v", calls)
+	}
+}
+
+// A from_graveyard card sacrificed earlier in the turn lands at a fresh graveyard index and
+// may be activated in that same Main phase (current behaviour, pinned).
+func TestSacrificedGraveCardActivatesSameTurn(t *testing.T) {
+	var calls []string
+	g := activateDuel(t, activations(&calls))
+	g.hands[0] = []Card{costCard("tribute1", 1, 0)}
+	g.discard[0] = []Card{graveCard("old")}
+	g.setField(0, &Unit{Card: graveCard("ghost"), Stance: StanceAttack, SummonedTurn: 1})
+	mustApply(t, g, 0, "summon:0:1:attack:0")
+	if len(g.discard[0]) != 2 || g.discard[0][1].ID != "ghost" {
+		t.Fatalf("discard %+v", g.discard[0])
+	}
+	if _, ok := legalByID(g, 0, "activate:grave:1"); !ok {
+		t.Fatalf("fresh index not listed: %v", activateIDs(g, 0))
+	}
+	mustApply(t, g, 0, "activate:grave:1")
+	if !reflect.DeepEqual(calls, []string{"0:ghost"}) {
+		t.Fatalf("calls %v", calls)
+	}
+}

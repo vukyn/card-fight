@@ -71,6 +71,12 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const [help, setHelp] = useState(false);
 	// Whose graveyard is open (`G` opens yours, a click on a pile either); the duel keys are off while it is.
 	const [graveyard, setGraveyard] = useState<"me" | "opponent">();
+	// The last owner shown, so the title does not flip while the dialog animates closed.
+	const [lastGraveyardOwner, setLastGraveyardOwner] = useState<"me" | "opponent">("me");
+	const openGraveyard = (owner: "me" | "opponent") => {
+		setLastGraveyardOwner(owner);
+		setGraveyard(owner);
+	};
 	// Focus target after the "Ván mới" dialog closes: the table, not the panel button, whose
 	// native Enter would reopen the dialog.
 	const tableRef = useRef<HTMLDivElement>(null);
@@ -114,7 +120,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (key === "H") return setHelp(true);
 				if (key === "G") {
 					setLogMode(false);
-					return setGraveyard("me");
+					return openGraveyard("me");
 				}
 				// A locked input stays focusable (so typing into it never falls through to the table),
 				// so `C` must not move the keyboard there while it is locked.
@@ -204,7 +210,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				onHelp={() => setHelp(true)}
 				onOpenGraveyard={(owner) => {
 					setLogMode(false);
-					setGraveyard(owner);
+					openGraveyard(owner);
 				}}
 			/>
 			{(link === "reconnecting" || state.error) && (
@@ -230,8 +236,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			/>
 			<GraveyardDialog
 				open={graveyardOpen}
-				owner={graveyard ?? "me"}
-				cards={(graveyard === "opponent" ? view.opponent : view.me).discard}
+				owner={graveyard ?? lastGraveyardOwner}
+				cards={(graveyard ?? lastGraveyardOwner) === "opponent" ? view.opponent.discard : view.me.discard}
 				legal={legal}
 				keywords={keywords}
 				onActivate={(id) => {
