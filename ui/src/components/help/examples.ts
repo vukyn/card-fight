@@ -5,17 +5,20 @@ import type { Card, Stance } from "@/types";
  * so each worked example keeps the arithmetic it was written for; the catalogue only lends art.
  */
 export const EXAMPLE_CARDS = {
-	knight: { id: "knight", name: "Knight", atk: 5, def: 4 },
-	archer: { id: "archer", name: "Archer", atk: 4, def: 2 },
+	eliteSwordsman: { id: "elite_swordsman", name: "Elite Swordsman", atk: 6, def: 4 },
+	squire: { id: "squire", name: "Squire", atk: 3, def: 2 },
 	goblinWarrior: { id: "goblin_warrior", name: "Goblin Warrior", atk: 3, def: 3 },
 	wolfPup: { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 },
 	shieldBearer: { id: "shield_bearer", name: "Shield Bearer", atk: 2, def: 5 },
 	slime: { id: "slime", name: "Slime", atk: 1, def: 2 },
 	slimeEffect: { id: "slime", name: "Slime", atk: 1, def: 2, trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." },
 	goblinScout: { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, trigger: "graveyard", text: "rút 1 lá." },
-	/** Costly examples for the summon tab: a price in monsters, a price in HP. */
-	sacrificeKnight: { id: "knight", name: "Knight", atk: 7, def: 5, cost: { sacrifice: 2 } },
-	bloodArcher: { id: "archer", name: "Archer", atk: 6, def: 3, cost: { hp: 5 } },
+	/**
+	 * Costly examples for the summon tab: a price in monsters (Legendary Dragon's real price and effect),
+	 * and a price in HP (an example only: the real Goblin Queen is free).
+	 */
+	sacrificeDragon: { id: "legendary_dragon", name: "Legendary Dragon", atk: 9, def: 7, cost: { sacrifice: 2 }, trigger: "kill", text: "+1 ATK." },
+	bloodQueen: { id: "goblin_queen", name: "Goblin Queen", atk: 6, def: 5, cost: { hp: 5 } },
 } satisfies Record<string, Card>;
 
 /** Who a battle example's outcome hurts. */
@@ -44,20 +47,20 @@ export const BATTLE_EXAMPLES: BattleExample[] = [
 	{
 		key: "win-attack",
 		title: "Mạnh hơn quái đang Tấn công",
-		attacker: EXAMPLE_CARDS.knight,
+		attacker: EXAMPLE_CARDS.eliteSwordsman,
 		defender: { card: EXAMPLE_CARDS.goblinScout, stance: "attack" },
-		math: "ATK 5 − ATK 2 = 3",
-		result: "Goblin Scout bị phá, đối phương mất 3 HP.",
+		math: "ATK 6 − ATK 2 = 4",
+		result: "Goblin Scout bị phá, đối phương mất 4 HP.",
 		destroyed: ["defender"],
 		loser: "claude",
 	},
 	{
 		key: "win-defense",
 		title: "Mạnh hơn quái đang Phòng thủ",
-		attacker: EXAMPLE_CARDS.archer,
+		attacker: EXAMPLE_CARDS.squire,
 		defender: { card: EXAMPLE_CARDS.slime, stance: "defense" },
-		math: "ATK 4 − DEF 2 = 2",
-		result: "Slime bị phá, đối phương vẫn mất 2 HP (Phòng thủ không chặn sát thương dư).",
+		math: "ATK 3 − DEF 2 = 1",
+		result: "Slime bị phá, đối phương vẫn mất 1 HP (Phòng thủ không chặn sát thương dư).",
 		destroyed: ["defender"],
 		loser: "claude",
 	},
@@ -65,9 +68,9 @@ export const BATTLE_EXAMPLES: BattleExample[] = [
 		key: "lose-attack",
 		title: "Yếu hơn quái đang Tấn công",
 		attacker: EXAMPLE_CARDS.wolfPup,
-		defender: { card: EXAMPLE_CARDS.archer, stance: "attack" },
-		math: "ATK 2 − ATK 4 = −2",
-		result: "Wolf Pup của bạn bị phá, bạn mất 2 HP.",
+		defender: { card: EXAMPLE_CARDS.squire, stance: "attack" },
+		math: "ATK 2 − ATK 3 = −1",
+		result: "Wolf Pup của bạn bị phá, bạn mất 1 HP.",
 		destroyed: ["attacker"],
 		loser: "you",
 	},
@@ -104,9 +107,9 @@ export const BATTLE_EXAMPLES: BattleExample[] = [
 	{
 		key: "direct",
 		title: "Field đối phương trống: đánh thẳng",
-		attacker: EXAMPLE_CARDS.knight,
-		math: "ATK 5",
-		result: "Đối phương mất 5 HP.",
+		attacker: EXAMPLE_CARDS.eliteSwordsman,
+		math: "ATK 6",
+		result: "Đối phương mất 6 HP.",
 		destroyed: [],
 		loser: "claude",
 	},

@@ -282,10 +282,10 @@ function BasicsSection({ catalog }: CatalogProps) {
 					</Stack>
 				</Figure>
 				<Figure caption="Mỗi lá có tên, ATK (sức tấn công, đỏ) và DEF (sức phòng thủ, xanh), từ 0 đến 99.">
-					<ExampleCard card={EXAMPLE_CARDS.knight} catalog={catalog} size="hand" />
+					<ExampleCard card={EXAMPLE_CARDS.eliteSwordsman} catalog={catalog} size="hand" />
 					<HStack gap="2" flexWrap="wrap" justify="center">
 						<Badge bg="stat.atk" color="cursor.ink">
-							ATK 5
+							ATK 6
 						</Badge>
 						<Badge bg="stat.def" color="cursor.ink">
 							DEF 4
@@ -376,7 +376,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 		<Section>
 			<Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="4">
 				<Figure caption="Thế Tấn công (đứng): được tấn công, khi bị đánh thì so bằng ATK.">
-					<ExampleCard card={EXAMPLE_CARDS.archer} catalog={catalog} size="hand" />
+					<ExampleCard card={EXAMPLE_CARDS.squire} catalog={catalog} size="hand" />
 				</Figure>
 				<Figure caption="Thế Phòng thủ (nằm ngang): không tấn công, khi bị đánh thì so bằng DEF.">
 					<Flex h="128px" align="center">
@@ -401,7 +401,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 			</Stack>
 			<Figure caption="Quái bị phá để lại ô trống; các quái khác giữ nguyên ô, không bị dồn.">
 				<HStack gap="3" align="center" justify="center" flexWrap="wrap">
-					<ExampleCard card={EXAMPLE_CARDS.knight} catalog={catalog} />
+					<ExampleCard card={EXAMPLE_CARDS.eliteSwordsman} catalog={catalog} />
 					<Flex w="80px" h="112px" align="center" justify="center" rounded="md" borderWidth="2px" borderStyle="dashed" borderColor="cursor.ring" fontSize="xs" color="cursor.ring" fontWeight="700">
 						Ô trống
 					</Flex>
@@ -418,12 +418,12 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 				<Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="4">
 					<Figure caption="Hiến tế 2: bỏ 2 quái của bạn khỏi field để summon lá này.">
 						<Box data-testid="sacrifice-example">
-							<ExampleCard card={EXAMPLE_CARDS.sacrificeKnight} catalog={catalog} size="detail" keywords={keywords} />
+							<ExampleCard card={EXAMPLE_CARDS.sacrificeDragon} catalog={catalog} size="detail" keywords={keywords} />
 						</Box>
 					</Figure>
 					<Figure caption="Trả máu 5: trả 5 HP để summon lá này.">
 						<Box data-testid="blood-example">
-							<ExampleCard card={EXAMPLE_CARDS.bloodArcher} catalog={catalog} size="detail" keywords={keywords} />
+							<ExampleCard card={EXAMPLE_CARDS.bloodQueen} catalog={catalog} size="detail" keywords={keywords} />
 						</Box>
 					</Figure>
 				</Grid>
