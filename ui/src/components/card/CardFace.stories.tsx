@@ -722,3 +722,32 @@ export const WolfPupArt: Story = {
 		});
 	},
 };
+
+/** The owner's Dragon Whelp art in four printings (normal, foil, fullart, manga) at detail size. */
+const DRAGON_WHELP_ART = [
+	{ style: "normal" as const, image: "/cards/img/dragon_whelp.webp" },
+	{ style: "foil" as const, image: "/cards/img/dragon_whelp.webp" },
+	{ style: "fullart" as const, image: "/cards/img/dragon_whelp.webp" },
+	{ style: "manga" as const, image: "/cards/img/dragon_whelp_manga.webp" },
+];
+
+export const DragonWhelpArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{DRAGON_WHELP_ART.map(({ style, image }) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("dragon_whelp")} image={image} style={style} rarity="epic" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(DRAGON_WHELP_ART.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
