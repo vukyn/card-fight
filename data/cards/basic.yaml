@@ -97,6 +97,11 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: shadow_assassin.webp
+      - style: foil
+        image: shadow_assassin.webp
+      - style: fullart
+        image: shadow_assassin.webp
   - id: stone_golem
     no: 9
     name: Stone Golem
