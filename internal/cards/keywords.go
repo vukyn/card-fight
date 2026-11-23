@@ -30,6 +30,7 @@ var keywords = []Keyword{
 		{ID: "hand_empty", Label: "khi hết bài trên tay"},
 		{ID: "targeted", Label: "khi bị nhắm đến"},
 	}},
+	{ID: "taunt", Label: "Khiêu khích", Color: "keyword.taunt", Explain: "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

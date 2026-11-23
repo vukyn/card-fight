@@ -21,3 +21,4 @@ Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bà
 - **Khi phải bỏ bài** (tay > 5 ở End): giữ các lá ATK/DEF cao nhất, bỏ lá yếu nhất.
 - Luôn gọi `end_turn` khi không còn action có lợi (đừng `end_turn` ở Main 1 nếu còn đòn đáng đánh: hãy `to_battle` trước).
 - **Goblin Scout** bị bỏ ở phase End (tay > 5) vẫn rút 1 lá nhờ Xuống mộ: ưu tiên bỏ nó.
+- **Khiêu khích** (`taunt`) bảo vệ cả field: còn quái Khiêu khích thì chỉ đánh được chúng, nên phá chúng trước, và giữ quái Khiêu khích của bạn sống để che các lá quý.

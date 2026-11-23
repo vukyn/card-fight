@@ -64,6 +64,8 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     Ngoại lệ: quái cùng nằm trong một lần kiểm tra (cùng snapshot) thì cùng đi, kể cả khi lá rút được do chính chúng. Mỗi lần kiểm tra chụp field một lần, duyệt theo thứ tự ô, người đang tới lượt trước, và chỉ khi ván chưa kết thúc.
   - `targeted` (khi bị nhắm đến): khi đối thủ chọn nó làm mục tiêu tấn công, nó tự huỷ **trước** trận: không có battle, không ai mất HP,
     nhưng lá tấn công vẫn tính là đã tấn công lượt này.
+- **Khiêu khích**: một quái có trường `taunt` trong view. Khi đối thủ còn ít nhất một quái Khiêu khích trên field (Attack hay Defense), đòn tấn công của bạn
+  chỉ được chọn quái có Khiêu khích làm mục tiêu: `legal` chỉ liệt kê những mục tiêu đó (có nhiều quái Khiêu khích thì chọn được bất kỳ quái nào trong số đó). Đánh thẳng không đổi.
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
