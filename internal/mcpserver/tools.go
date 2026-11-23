@@ -174,7 +174,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "play",
-		Description: "Play one legal action by id. A summon names its field slot (empty, or freed by its sacrifices): summon:<hand>:<slot>:<attack|defense>; a card with a sacrifice cost adds the slots to sacrifice (action.sacrifice): summon:<hand>:<slot>:<stance>:<s1>,<s2>. A decision is answered with choose:<option id>. Each card's trigger names its effect keyword; a card with a taunt field is a taunt monster (while the opponent has one on the field, only taunt monsters can be attacked, and legal lists only those targets). A non-empty one-sentence reason is required. Returns the resulting events.",
+		Description: "Play one legal action by id. A summon names its field slot (empty, or freed by its sacrifices): summon:<hand>:<slot>:<attack|defense>; a card with a sacrifice cost adds the slots to sacrifice (action.sacrifice): summon:<hand>:<slot>:<stance>:<s1>,<s2>. A decision is answered with choose:<option id>. Each card's trigger names its effect keyword; a card with a taunt field is a taunt monster (while the opponent has one on the field, only taunt monsters can be attacked, and legal lists only those targets); a monster's effective ATK is card.atk + atk_bonus (a kill-trigger monster grows by destroying defenders). A non-empty one-sentence reason is required. Returns the resulting events.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in playInput) (*mcp.CallToolResult, any, error) {
 		if strings.TrimSpace(in.Reason) == "" {
 			_, legal := m.View(me)

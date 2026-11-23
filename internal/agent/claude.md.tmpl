@@ -66,6 +66,11 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     nhưng lá tấn công vẫn tính là đã tấn công lượt này.
 - **Khiêu khích**: một quái có trường `taunt` trong view. Khi đối thủ còn ít nhất một quái Khiêu khích trên field (Attack hay Defense), đòn tấn công của bạn
   chỉ được chọn quái có Khiêu khích làm mục tiêu: `legal` chỉ liệt kê những mục tiêu đó (có nhiều quái Khiêu khích thì chọn được bất kỳ quái nào trong số đó). Đánh thẳng không đổi.
+- **Tiêu diệt**: một lá có `trigger` là `kill`. Chỉ kích hoạt khi chính quái đó tấn công, đòn đánh phá được quái của đối phương và nó còn sống
+  (không kích hoạt khi đánh thẳng, khi hai bên cùng chết, hay khi nó đang phòng thủ; quái con bị phá cũng tính). Thứ tự: trận đấu, rồi Bị phá / Xuống mộ của quái bị phá,
+  rồi Tiêu diệt (sự kiện `effect` với `detail` `kill`), rồi Tự huỷ `after_attack`.
+  - Hiệu ứng cộng ATK: quái có `atk_bonus` trong view (chỉ khi lớn hơn 0); ATK thực tế = `card.atk` + `atk_bonus`, tối đa 99, dùng trong mọi trận đấu kể cả đánh thẳng.
+    `atk_bonus` mất khi quái rời field. Sự kiện `buff` (`amount` = ATK nhận được, `detail` `atk`) báo mỗi lần cộng; không có sự kiện khi đã chạm trần 99.
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
