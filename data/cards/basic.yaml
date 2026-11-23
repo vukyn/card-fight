@@ -103,6 +103,11 @@ cards:
     rarity: rare
     printings:
       - style: normal
+        image: forest_guardian.webp
+      - style: foil
+        image: forest_guardian.webp
+      - style: fullart
+        image: forest_guardian.webp
   - id: knight
     no: 11
     name: Knight
