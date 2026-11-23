@@ -32,8 +32,8 @@ func (g *Game) enterPhase(next Phase) {
 		// End-of-turn self-destructs come first: the turn player's own_turn_end monsters,
 		// then the opponent's opponent_turn_end ones. endPhase then waits for any decision
 		// their effects offered before the discard and the turn pass. Two snapshots are equivalent
-			// only while effects cannot add a self-destructing monster (summon_token only, tokens carry
-			// no conditions); a Lua destroy or a real-card summon must revisit this.
+		// only while effects cannot add a self-destructing monster (summon_token only, tokens carry
+		// no conditions); a Lua destroy or a real-card summon must revisit this.
 		g.selfDestructAll(SDOwnTurnEnd, g.current)
 		g.selfDestructAll(SDOpponentTurnEnd, other(g.current))
 		g.endPhase()
