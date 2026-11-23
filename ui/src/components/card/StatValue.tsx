@@ -3,29 +3,48 @@ import type { CardSize } from "./faceProps";
 
 /**
  * "ATK 5" at detail size; the bare number on the table, with the label kept for screen readers.
- * An ATK `bonus` (display only, from the unit) shows as a "+N" mark: the table adds it to the
- * number, the detail keeps the base and the bonus apart ("ATK 9+2").
+ * An ATK `bonus` (display only, from the unit) always leaves the number as the EFFECTIVE ATK:
+ * the table shows it with a separate "+N" pill (never a sum), the detail as "ATK 11 (9+2)".
+ * Screen readers get the total and the bonus ("11, cộng 2 ATK").
  */
 export function StatValue({ label, value, size, bonus = 0 }: { label: "ATK" | "DEF"; value: number; size: CardSize; bonus?: number }) {
-	const mark = bonus > 0 && (
-		<Box as="span" data-atk-bonus ml="1px" fontSize="0.8em">
-			<span aria-hidden>{`+${bonus}`}</span>
-			<VisuallyHidden>{` cộng ${bonus} ATK`}</VisuallyHidden>
-		</Box>
-	);
+	const total = value + bonus;
+	const spoken = bonus > 0 && <VisuallyHidden>{`, cộng ${bonus} ATK`}</VisuallyHidden>;
 	if (size === "detail") {
 		return (
 			<span data-atk-value={label === "ATK" ? "" : undefined}>
-				{`${label} ${value}`}
-				{mark}
+				{`${label} ${total}`}
+				{bonus > 0 && (
+					<Box as="span" data-atk-bonus ml="1" aria-hidden>
+						{`(${value}+${bonus})`}
+					</Box>
+				)}
+				{spoken}
 			</span>
 		);
 	}
 	return (
 		<span data-atk-value={label === "ATK" ? "" : undefined}>
 			<VisuallyHidden>{`${label} `}</VisuallyHidden>
-			{value + bonus}
-			{mark}
+			{total}
+			{bonus > 0 && (
+				<Box
+					as="span"
+					data-atk-bonus
+					aria-hidden
+					ml="1px"
+					px="1"
+					borderRadius="full"
+					bg="currentColor"
+					fontSize="0.65em"
+					fontWeight="bold"
+					lineHeight="1.3"
+					verticalAlign="middle"
+				>
+					<Box as="span" color="bg" mixBlendMode="normal">{`+${bonus}`}</Box>
+				</Box>
+			)}
+			{spoken}
 		</span>
 	);
 }

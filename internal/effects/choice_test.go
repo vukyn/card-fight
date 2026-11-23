@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
@@ -154,6 +155,24 @@ func TestOfferOutsideOnDestroyedErrors(t *testing.T) {
 			}
 		})
 	}
+	t.Run("on_kill", func(t *testing.T) {
+		src := "function on_kill(ctx) ctx.offer() end\n"
+		dir := writeScript(t, "k.lua", src)
+		r, err := Load(dir, triggerMeta("k.lua", cards.TriggerKill), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l := &logs{}
+		r.logf = l.logf
+		api := &recAPI{}
+		r.OnKill(api, 0, probe)
+		if api.offers != 0 {
+			t.Fatalf("offer went through %d times in on_kill", api.offers)
+		}
+		if got := l.text(); !strings.Contains(got, "offer") || !strings.Contains(got, "on_kill") {
+			t.Fatalf("log %q, want offer and on_kill", got)
+		}
+	})
 	t.Run("on_destroyed", func(t *testing.T) {
 		r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, "")), "s.lua")
 		api := &recAPI{}

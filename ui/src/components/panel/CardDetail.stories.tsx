@@ -26,13 +26,14 @@ export const WithImage: Story = {
 	},
 };
 
-/** A unit with a bonus reads the base ATK and the bonus apart at detail size. */
+/** A unit with a bonus reads the effective ATK, then base+bonus in parentheses, at detail size. */
 export const WithAtkBonus: Story = {
 	args: { card: { ...card("knight"), atk: 9 }, art: cardArt(CATALOG, card("knight")), atkBonus: 2 },
 	play: async ({ canvasElement }) => {
 		const value = canvasElement.querySelector("[data-atk-value]");
-		await expect(value?.textContent).toContain("ATK 9+2");
-		await expect(within(canvasElement).getByText("+2")).toBeInTheDocument();
+		await expect(value?.textContent).toContain("ATK 11(9+2)");
+		await expect(within(canvasElement).getByText("(9+2)")).toBeInTheDocument();
+		await expect(value?.textContent).toContain("cộng 2 ATK");
 	},
 };
 

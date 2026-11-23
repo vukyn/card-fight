@@ -194,8 +194,8 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   phase. A card has one trigger, so one effect runs. Goblin Scout is `graveyard` (it draws when
   destroyed *and* when discarded); Slime is `destroyed`. A nil `*Runner` handles nothing.
 - **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
-  fails at its top level, defines no known hook, defines an unknown `on_*` function, defines both
-  `on_destroyed` and `on_graveyard`, defines a trigger hook that does not match the card's
+  fails at its top level, defines no known hook, defines an unknown `on_*` function, defines more
+  than one trigger hook, defines a trigger hook that does not match the card's
   `effect.trigger` (`card trigger "graveyard" needs hook on_graveyard but the script defines
   on_destroyed`), or defines only one of `choice_options` / `on_choice`. Scripts are opened through `os.Root` with bare
   `.lua` names only (`cards.ValidScriptName`).
@@ -216,7 +216,7 @@ list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it
 log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
 a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `trigger` beside `text`.
 **Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. No shipped card has it yet.
-**Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with `effect.trigger: kill` runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus` (display only): the sum with a "+N" mark on the table, "9+2" in the detail.
+**Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with `effect.trigger: kill` runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus` (display only): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
 **Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
 Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
 own_turn_end | opponent_turn_end | hand_empty | targeted]` (distinct, non-empty). No shipped card has a price yet

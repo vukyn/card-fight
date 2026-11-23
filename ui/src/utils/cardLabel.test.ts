@@ -14,7 +14,7 @@ describe("cardLabel", () => {
 	});
 
 	it("reads the effective ATK and the bonus", () => {
-		expect(cardLabel(wolf, "attack", 2)).toBe("Wolf, ATK 7 (+2) DEF 2, tấn công");
+		expect(cardLabel(wolf, "attack", 2)).toBe("Wolf, ATK 7, cộng 2 ATK DEF 2, tấn công");
 		expect(cardLabel(wolf, undefined, 0)).toBe("Wolf, ATK 5 DEF 2");
 	});
 
