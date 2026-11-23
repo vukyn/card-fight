@@ -84,6 +84,11 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: squire.webp
+      - style: foil
+        image: squire.webp
+      - style: fullart
+        image: squire.webp
   - id: shadow_assassin
     no: 8
     name: Shadow Assassin
