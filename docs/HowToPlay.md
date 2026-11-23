@@ -50,9 +50,19 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Hiện có một loại: **Khi bị phá** — lúc quái này bị phá (trong battle) thì hiệu ứng kích hoạt ngay sau đó. Ví dụ Goblin Scout: `Khi bị phá: rút 1 lá.` Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua.
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có hai từ khoá:
 
-Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: `Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.` Khi Slime bị phá, người sở hữu nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con không tấn công hay đổi thế được trong lượt nó xuất hiện, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.
+- **Bị phá**: kích hoạt khi quái này bị phá trên field.
+- **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
+
+| tình huống | Bị phá | Xuống mộ |
+|---|---|---|
+| quái thua trận đánh (bị phá) | kích hoạt | kích hoạt |
+| lá bị bỏ từ tay ở phase End | - | kích hoạt |
+
+Ví dụ Goblin Scout: **Xuống mộ**, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ ở phase End). Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua. Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.
+
+Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **Bị phá**, có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn. Khi Slime bị phá, người sở hữu nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con không tấn công hay đổi thế được trong lượt nó xuất hiện, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.
 
 ### Chơi trong giao diện
 
