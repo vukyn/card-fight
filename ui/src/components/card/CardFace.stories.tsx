@@ -665,3 +665,27 @@ export const AncientGuardianArt: Story = {
 		});
 	},
 };
+
+/** The owner's Elite Swordsman art in its three printings (normal, foil, fullart) at detail size. */
+const ELITE_SWORDSMAN_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const EliteSwordsmanArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{ELITE_SWORDSMAN_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("elite_swordsman")} image="/cards/img/elite_swordsman.webp" style={style} rarity="epic" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(ELITE_SWORDSMAN_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
