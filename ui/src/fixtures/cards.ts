@@ -25,6 +25,7 @@ const rows: Row[] = [
   ["legendary_dragon", "Legendary Dragon", 9, 7, "legendary"],
   ["long_name_hero", "Hiệp Sĩ Rồng Lửa Bất Khuất Của Vùng Núi Phương Bắc", 8, 6, "legendary"],
   ["phoenix_warrior", "Phoenix Warrior", 7, 6, "legendary"],
+  ["forest_guardian", "Forest Guardian", 3, 4, "rare"],
 ];
 
 /** Effect text per fixture card, as the server sends it on a card with an effect. */
