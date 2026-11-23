@@ -41,6 +41,7 @@ type Effects interface {
 	// Handles reports whether the card with this id has an effect.
 	Handles(cardID string) bool
 	OnDestroyed(api EffectAPI, owner PlayerID, card Card)
+	OnGraveyard(api EffectAPI, owner PlayerID, card Card)
 	// ChoiceOptions returns the answers to a decision the card offered, when it opens.
 	// No options drops the offer.
 	ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption
@@ -59,6 +60,7 @@ type hookKind int
 
 const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
+	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots
 	hookChoice                    // may draw and summon tokens
 )
@@ -88,7 +90,7 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 }
 
 func (a effectAPI) Offer() {
-	if a.hook != hookDestroyed {
+	if a.hook != hookDestroyed && a.hook != hookGraveyard {
 		return
 	}
 	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card})

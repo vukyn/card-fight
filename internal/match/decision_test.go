@@ -20,6 +20,8 @@ func (offerFx) Handles(id string) bool { return id == "slime" }
 
 func (offerFx) OnDestroyed(api engine.EffectAPI, _ engine.PlayerID, _ engine.Card) { api.Offer() }
 
+func (offerFx) OnGraveyard(engine.EffectAPI, engine.PlayerID, engine.Card) {}
+
 func (offerFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card) []engine.ChoiceOption {
 	free := api.FreeSlots(owner)
 	if len(free) == 0 {
@@ -48,7 +50,7 @@ func deckOfN(c engine.Card, n int) []engine.Card {
 func slimeMatch(t *testing.T, slimeSeat, humanSeat engine.PlayerID) *Match {
 	t.Helper()
 	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6, MaxHand: 5, SummonedCanAttack: true}
-	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2}
+	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Trigger: "destroyed"}
 	ogre := engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 	var decks [2][]engine.Card
 	decks[slimeSeat], decks[1-slimeSeat] = deckOfN(slime, rs.DeckSize), deckOfN(ogre, rs.DeckSize)

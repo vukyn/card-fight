@@ -33,18 +33,30 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	}
 }
 
-// destroy moves a field card into its owner's discard; its slot becomes empty and no other unit moves.
-// A token vanishes instead: it never reaches the discard and never triggers an effect.
+// destroy empties a field slot (no other unit moves) and fires the card's Bị phá effect when
+// its trigger is "destroyed"; the card then reaches the graveyard. A token vanishes
+// instead: it never reaches the discard and never triggers an effect.
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
 	g.fields[owner][idx] = nil
-	if !c.Token {
-		g.discard[owner] = append(g.discard[owner], c)
-	}
 	g.emit(Event{Player: owner, Type: EvDestroy, Card: &c})
-	if g.effects != nil && !g.over && !c.Token && g.effects.Handles(c.ID) {
+	if c.Token {
+		return
+	}
+	if g.effects != nil && !g.over && c.Trigger == "destroyed" && g.effects.Handles(c.ID) {
 		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "destroyed"})
 		g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c}, owner, c)
+	}
+	g.toGraveyard(owner, c)
+}
+
+// toGraveyard puts a card into its owner's discard and fires its Xuống mộ effect when
+// its trigger is "graveyard". Every route to the graveyard goes through here.
+func (g *Game) toGraveyard(owner PlayerID, c Card) {
+	g.discard[owner] = append(g.discard[owner], c)
+	if g.effects != nil && !g.over && !c.Token && c.Trigger == "graveyard" && g.effects.Handles(c.ID) {
+		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "graveyard"})
+		g.effects.OnGraveyard(effectAPI{g: g, hook: hookGraveyard, owner: owner, card: c}, owner, c)
 	}
 }
 

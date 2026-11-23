@@ -182,8 +182,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	case ActDiscard:
 		c := g.hands[p][act.HandIdx]
 		g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
-		g.discard[p] = append(g.discard[p], c)
 		g.emit(Event{Player: p, Type: EvDiscard, Card: &c})
+		g.toGraveyard(p, c)
 		g.endPhase()
 	case ActChoose:
 		g.answer(act.ID)
