@@ -18,6 +18,7 @@ function act(id: string, type: ActionType, over: Partial<Action> = {}): Action {
     field_idx: -1,
     attacker_idx: -1,
     target_idx: -1,
+    grave_idx: -1,
     direct: false,
     stance: "",
     ...over,

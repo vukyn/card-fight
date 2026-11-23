@@ -16,6 +16,7 @@ func (g *Game) forceState(cur PlayerID, turn int) {
 	g.turn = turn
 	g.phase = PhaseMain1
 	g.summoned = false
+	g.graveUsed = [2]map[int]bool{}
 	g.over = false
 	g.offers = nil
 	g.decision = nil

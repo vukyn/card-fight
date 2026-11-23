@@ -38,6 +38,16 @@ describe("useDuelKeys", () => {
 		expect(handlers.onCursor).not.toHaveBeenCalled();
 	});
 
+	it("G opens the graveyard once while held", () => {
+		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
+		duelKeyDown(press("g"), handlers);
+		duelKeyDown(press("G", { repeat: true }), handlers);
+		duelKeyDown(press("g", { ctrlKey: true }), handlers);
+		expect(handlers.onShortcut).toHaveBeenCalledTimes(1);
+		expect(handlers.onShortcut).toHaveBeenCalledWith("G");
+		expect(handlers.onCursor).not.toHaveBeenCalled();
+	});
+
 	it("K is not a shortcut", () => {
 		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
 		duelKeyDown(press("k"), handlers);
@@ -51,6 +61,7 @@ describe("useDuelKeys", () => {
 		expect(duelKeysEnabled(idle)).toBe(true);
 		// The dialog owns arrows and Enter; Esc must not reach the table either.
 		expect(duelKeysEnabled({ ...idle, decisionOpen: true })).toBe(false);
+		expect(duelKeysEnabled({ ...idle, graveyardOpen: true })).toBe(false);
 		expect(duelKeysEnabled({ ...idle, confirmOpen: true })).toBe(false);
 		expect(duelKeysEnabled({ ...idle, logMode: true })).toBe(false);
 		expect(duelKeysEnabled({ ...idle, ready: false })).toBe(false);

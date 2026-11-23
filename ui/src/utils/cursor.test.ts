@@ -48,7 +48,27 @@ function startStates(view: PlayerView, legal: Action[]): CursorState[] {
 
 const playable = (Object.entries(SCENARIOS) as [string, Scenario][]).filter(([, s]) => s.legal.length > 0);
 
+const activateField = (slot: number): Action => ({
+	id: `activate:field:${slot}`,
+	type: "activate",
+	hand_idx: -1,
+	field_idx: slot,
+	attacker_idx: -1,
+	target_idx: -1,
+	grave_idx: -1,
+	direct: false,
+	stance: "",
+});
+
 describe("cursor", () => {
+	it("a field unit whose only action is activate is a stop and its menu offers it", () => {
+		const view = SCENARIOS.myMain1.view;
+		const slot = view.me.field.findIndex((unit) => unit !== null);
+		const legal = [activateField(slot)];
+		expect(cursorStops(view, legal).myField).toEqual([slot]);
+		expect(actionsAt({ row: "myField", idx: slot }, legal).map((a) => a.id)).toEqual([`activate:field:${slot}`]);
+	});
+
 	it("has playable scenarios to walk", () => {
 		expect(playable.length).toBeGreaterThan(3);
 	});
@@ -318,6 +338,7 @@ describe("cursor", () => {
 			field_idx: slot,
 			attacker_idx: -1,
 			target_idx: -1,
+			grave_idx: -1,
 			direct: false,
 			stance: "attack",
 			sacrifice,

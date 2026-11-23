@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { card, CATALOG } from "@/fixtures";
 import { PileZone } from "@/components/board";
 import { cardArt } from "@/utils";
@@ -42,4 +42,12 @@ export const AllStates: Story = {
 			<PileZone kind="discard" count={12} top={card("dragon_whelp", "foil")} art={cardArt(CATALOG, card("dragon_whelp", "foil"))} />
 		</Flex>
 	),
+};
+
+export const Openable: Story = {
+	args: { kind: "discard", count: 2, top: card("knight"), art: cardArt(CATALOG, card("knight")), onOpen: fn() },
+	play: async ({ canvasElement, args }) => {
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "Mở mộ" }));
+		await expect(args.onOpen).toHaveBeenCalledOnce();
+	},
 };

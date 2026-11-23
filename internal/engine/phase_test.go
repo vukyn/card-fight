@@ -280,7 +280,8 @@ func (f *graveFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption {
 	return []ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
 }
 
-func (f *graveFake) OnKill(EffectAPI, PlayerID, Card) {}
+func (f *graveFake) OnKill(EffectAPI, PlayerID, Card)     {}
+func (f *graveFake) OnActivate(EffectAPI, PlayerID, Card) {}
 
 func (f *graveFake) OnGraveyard(api EffectAPI, _ PlayerID, card Card) {
 	if card.ID != "omen" {

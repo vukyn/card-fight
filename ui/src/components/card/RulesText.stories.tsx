@@ -91,6 +91,34 @@ export const OnDarkPanel: Story = {
 	play: undefined,
 };
 
+export const PerTurn: Story = {
+	args: { card: { ...base, trigger: "per_turn", text: "+1 ATK." } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.hover(canvas.getByText("Mỗi lượt"));
+		await waitFor(() => expect(screen.getByText(explain("per_turn"))).toBeVisible());
+	},
+};
+
+export const FromGraveyard: Story = {
+	args: { card: { ...base, trigger: "from_graveyard", text: "rút 1 lá." } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.hover(canvas.getByText("Dưới mộ"));
+		await waitFor(() => expect(screen.getByText(explain("from_graveyard"))).toBeVisible());
+	},
+};
+
+const onDarkPanel: Story["render"] = (args) => (
+	<Box p="10" bg="panel.bg" color="panel.fg" w="64">
+		<RulesText {...args} />
+	</Box>
+);
+
+export const PerTurnOnDarkPanel: Story = { ...PerTurn, render: onDarkPanel, play: undefined };
+
+export const FromGraveyardOnDarkPanel: Story = { ...FromGraveyard, render: onDarkPanel, play: undefined };
+
 export const NoKeywords: Story = {
 	args: { ...AllThree.args, keywords: undefined },
 	play: async ({ canvasElement }) => {

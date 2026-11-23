@@ -75,6 +75,20 @@ export const Effects: Story = {
 	},
 };
 
+/** The activated-effects rules: when, once per turn, the graveyard card stays, and how to open the graveyard. */
+export const ActivatedEffects: Story = {
+	args: { defaultTab: "effects" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByText("Hiệu ứng chủ động")).toBeVisible());
+		const text = within(dialog).getByTestId("activated-effects").textContent ?? "";
+		await expect(text).toContain("Main 1 hoặc Main 2 của lượt bạn");
+		await expect(text).toContain("một lần mỗi lượt");
+		await expect(text).toContain("vẫn nằm trong mộ");
+		await expect(text).toContain("phím G");
+	},
+};
+
 /** The keywords tab lists exactly the live keywords, each as its chip with the same words the cards use. */
 export const Keywords: Story = {
 	args: { defaultTab: "keywords" },
@@ -83,7 +97,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ", "Khiêu khích", "Tiêu diệt"]);
+		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ", "Khiêu khích", "Tiêu diệt", "Mỗi lượt", "Dưới mộ"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

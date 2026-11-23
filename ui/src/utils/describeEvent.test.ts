@@ -21,6 +21,8 @@ describe("describeEvent", () => {
 		["draw with card", ev({ type: "draw", card: slime }), 0, "Bạn rút Slime"],
 		["discard", ev({ type: "discard", card: slime }), 0, "Bạn bỏ Slime"],
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
+		["activate from the field", ev({ type: "activate", card: slime, slot: 1 }), 0, "Bạn kích hoạt Slime"],
+		["activate from the graveyard", ev({ type: "activate", player: 1, card: slime, detail: "grave:0" }), 0, "Claude kích hoạt Slime từ mộ"],
 		["game_start", ev({ type: "game_start" }), 0, "Bắt đầu ván"],
 		["first_player", ev({ type: "first_player", player: 1 }), 0, "Claude đi trước"],
 		["turn_start", ev({ type: "turn_start", turn: 3 }), 0, "Lượt 3 - Bạn"],

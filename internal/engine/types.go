@@ -21,7 +21,7 @@ type Card struct {
 	Printing string `json:"printing,omitempty"`
 	// Text is the card's effect text (display and agent rules text). No rule reads it.
 	Text string `json:"text,omitempty"`
-	// Trigger is when the effect fires ("destroyed", "graveyard", "kill"); empty with no effect.
+	// Trigger is when the effect fires ("destroyed", "graveyard", "kill", "per_turn", "from_graveyard"); empty with no effect.
 	Trigger string `json:"trigger,omitempty"`
 	// Token marks a card an effect created. A destroyed token vanishes instead of going to
 	// the discard, and it never triggers an effect.
@@ -47,6 +47,12 @@ const (
 	SDOpponentTurnEnd = "opponent_turn_end"
 	SDHandEmpty       = "hand_empty"
 	SDTargeted        = "targeted"
+)
+
+// Triggers of the effects a player activates.
+const (
+	TriggerPerTurn       = "per_turn"       // Mỗi lượt: a field monster, once per turn
+	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -75,6 +81,9 @@ type Unit struct {
 	// ATKBonus is ATK the unit gained on the field. It belongs to the unit, not the card,
 	// so it is lost when the unit leaves the field.
 	ATKBonus int `json:"atk_bonus,omitempty"`
+	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
+	// owner's turn start.
+	Activated bool `json:"activated,omitempty"`
 }
 
 // MaxATK caps a monster's effective ATK.
@@ -108,6 +117,7 @@ const (
 	EvEndTurn      EventType = "end_turn"
 	EvDiscard      EventType = "discard"
 	EvEffect       EventType = "effect"
+	EvActivate     EventType = "activate" // a player activated an effect; Slot for a field monster, Detail "grave:<idx>" for a graveyard card
 	EvBuff         EventType = "buff"     // a field monster gained ATK; Amount is the ATK gained, Detail "atk", Slot its slot
 	EvDecision     EventType = "decision" // Detail "open" when a decision opens, else the chosen option id
 	EvGameOver     EventType = "game_over"

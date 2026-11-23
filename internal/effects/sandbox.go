@@ -87,8 +87,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	}))
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "offer()", 0)
-		if hook != hookDestroyed && hook != hookGraveyard {
-			L.RaiseError("offer is only allowed in %s or %s, not in %s", hookDestroyed, hookGraveyard, hook)
+		if hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate {
+			L.RaiseError("offer is only allowed in %s, %s or %s, not in %s", hookDestroyed, hookGraveyard, hookActivate, hook)
 		}
 		api.Offer()
 		return 0
@@ -129,8 +129,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	}))
 	ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "add_atk(n)", 1)
-		if hook != hookKill {
-			L.RaiseError("add_atk is only allowed in %s, not in %s", hookKill, hook)
+		if hook != hookKill && hook != hookActivate {
+			L.RaiseError("add_atk is only allowed in %s or %s, not in %s", hookKill, hookActivate, hook)
 		}
 		n := intArg(L, "add_atk", 1, "n", 1, maxATKGain)
 		if err := api.AddATK(n); err != nil {

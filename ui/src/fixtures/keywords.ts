@@ -36,4 +36,6 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.kill",
     explain: "Kích hoạt khi quái này tấn công và phá được một quái của đối phương.",
   },
+  { id: "per_turn", label: "Mỗi lượt", color: "keyword.per_turn", explain: "Chủ động kích hoạt một lần mỗi lượt khi quái này đang trên field." },
+  { id: "from_graveyard", label: "Dưới mộ", color: "keyword.from_graveyard", explain: "Chủ động kích hoạt từ mộ khi đủ điều kiện." },
 ];

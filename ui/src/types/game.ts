@@ -55,6 +55,8 @@ export interface Unit {
   stance: Stance;
   summoned_turn: number;
   attacked: boolean;
+  /** True once this unit used its "Mỗi lượt" effect this turn (display only; `legal` decides). */
+  activated?: boolean;
   stance_changed: boolean;
   /** ATK gained by effects (Tiêu diệt); effective ATK is `card.atk` + this. Absent when 0. */
   atk_bonus?: number;
@@ -109,7 +111,8 @@ export type ActionType =
   | "end_battle"
   | "end_turn"
   | "discard"
-  | "choose";
+  | "choose"
+  | "activate";
 
 /** One legal move; unused index fields are -1 (never omitted). */
 export interface Action {
@@ -119,6 +122,8 @@ export interface Action {
   field_idx: number;
   attacker_idx: number;
   target_idx: number;
+  /** Graveyard slot of an `activate:grave` action; -1 otherwise. */
+  grave_idx: number;
   direct: boolean;
   stance: Stance | "";
   /** Hand-free field slots the summon gives up as its sacrifice; present only on a summon that costs monsters. */

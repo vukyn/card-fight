@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
-import { ConfirmDialog, DecisionDialog, DuelTable } from "@/components/duel";
+import { ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
 import { getCards, getKeywords } from "@/apis";
@@ -69,6 +69,14 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const [confirmNew, setConfirmNew] = useState(false);
 	// The rules guide (`H`, or `Cách chơi` in the agent panel); the duel keys are off while it is open.
 	const [help, setHelp] = useState(false);
+	// Whose graveyard is open (`G` opens yours, a click on a pile either); the duel keys are off while it is.
+	const [graveyard, setGraveyard] = useState<"me" | "opponent">();
+	// The last owner shown, so the title does not flip while the dialog animates closed.
+	const [lastGraveyardOwner, setLastGraveyardOwner] = useState<"me" | "opponent">("me");
+	const openGraveyard = (owner: "me" | "opponent") => {
+		setLastGraveyardOwner(owner);
+		setGraveyard(owner);
+	};
 	// Focus target after the "Ván mới" dialog closes: the table, not the panel button, whose
 	// native Enter would reopen the dialog.
 	const tableRef = useRef<HTMLDivElement>(null);
@@ -80,10 +88,15 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const myDecision = decision && !replay.replaying && !view.over && decision.decider === view.you ? decision : undefined;
 	// The dialog takes the keyboard, so an open log would leave it dead once the dialog closes.
 	const decisionOpen = myDecision !== undefined;
+	// A decision takes the keyboard, so it wins over a graveyard left open.
+	const graveyardOpen = graveyard !== undefined && !decisionOpen;
 	const [decisionWasOpen, setDecisionWasOpen] = useState(false);
 	if (decisionOpen !== decisionWasOpen) {
 		setDecisionWasOpen(decisionOpen);
-		if (decisionOpen) setLogMode(false);
+		if (decisionOpen) {
+			setLogMode(false);
+			setGraveyard(undefined);
+		}
 	}
 	// One effects array per applied step (by reference), so each step plays once. Claude's
 	// attack arrows keep their own path (`replayMarks`, with its ring); yours come from here.
@@ -105,6 +118,10 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			onShortcut(key) {
 				if (key === "L") return setLogMode(true);
 				if (key === "H") return setHelp(true);
+				if (key === "G") {
+					setLogMode(false);
+					return openGraveyard("me");
+				}
 				// A locked input stays focusable (so typing into it never falls through to the table),
 				// so `C` must not move the keyboard there while it is locked.
 				if (key === "C") return chatInputLock(state.chatStatus) === undefined ? chatInputRef.current?.focus() : undefined;
@@ -114,7 +131,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (action) play(action.id);
 			},
 		},
-		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined }) && !help,
+		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined, graveyardOpen }) && !help,
 	);
 
 	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
@@ -191,6 +208,10 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				onRestart={agent.state === "stopped" ? restart : undefined}
 				onNewGame={() => (view.over ? onLeave({ force: false }) : setConfirmNew(true))}
 				onHelp={() => setHelp(true)}
+				onOpenGraveyard={(owner) => {
+					setLogMode(false);
+					openGraveyard(owner);
+				}}
 			/>
 			{(link === "reconnecting" || state.error) && (
 				<Stack position="fixed" top="3" left="50%" transform="translateX(-50%)" zIndex="toast" gap="2" align="center">
@@ -211,6 +232,19 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					const action = legal.find((entry) => entry.id === `choose:${id}`);
 					if (action) play(action.id);
 				}}
+				finalFocusEl={() => tableRef.current}
+			/>
+			<GraveyardDialog
+				open={graveyardOpen}
+				owner={graveyard ?? lastGraveyardOwner}
+				cards={(graveyard ?? lastGraveyardOwner) === "opponent" ? view.opponent.discard : view.me.discard}
+				legal={legal}
+				keywords={keywords}
+				onActivate={(id) => {
+					// Only what the server offers is sent.
+					if (legal.some((entry) => entry.id === id)) play(id);
+				}}
+				onClose={() => setGraveyard(undefined)}
 				finalFocusEl={() => tableRef.current}
 			/>
 			<ConfirmDialog

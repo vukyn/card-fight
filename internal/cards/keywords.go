@@ -32,6 +32,8 @@ var keywords = []Keyword{
 	}},
 	{ID: "taunt", Label: "Khiêu khích", Color: "keyword.taunt", Explain: "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.", Live: true},
 	{ID: "kill", Label: "Tiêu diệt", Color: "keyword.kill", Explain: "Kích hoạt khi quái này tấn công và phá được một quái của đối phương.", Live: true},
+	{ID: "per_turn", Label: "Mỗi lượt", Color: "keyword.per_turn", Explain: "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2.", Live: true},
+	{ID: "from_graveyard", Label: "Dưới mộ", Color: "keyword.from_graveyard", Explain: "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

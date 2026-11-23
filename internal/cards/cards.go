@@ -80,7 +80,14 @@ const (
 	TriggerDestroyed = "destroyed"
 	TriggerGraveyard = "graveyard"
 	TriggerKill      = "kill"
+	// TriggerPerTurn: the owner may activate the effect once per turn while the monster is on
+	// the field. TriggerFromGraveyard: once per turn while the card lies in the graveyard.
+	TriggerPerTurn       = engine.TriggerPerTurn
+	TriggerFromGraveyard = engine.TriggerFromGraveyard
 )
+
+// Triggers lists every valid effect trigger.
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -245,8 +252,8 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				if c.Effect.Trigger == "" {
 					return nil, nil, nil, fmt.Errorf("%s: card %q effect needs a trigger", f, c.ID)
 				}
-				if c.Effect.Trigger != TriggerDestroyed && c.Effect.Trigger != TriggerGraveyard && c.Effect.Trigger != TriggerKill {
-					return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be %q, %q or %q", f, c.ID, c.Effect.Trigger, TriggerDestroyed, TriggerGraveyard, TriggerKill)
+				if !slices.Contains(Triggers, c.Effect.Trigger) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, c.Effect.Trigger, strings.Join(Triggers, ", "))
 				}
 				if bodyRepeatsKeyword(c.Effect.Text) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q effect text must not start with a keyword label; set trigger instead", f, c.ID)
