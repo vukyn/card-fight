@@ -250,6 +250,24 @@ func TestWorkdirKeywords(t *testing.T) {
 	}
 }
 
+func TestWorkdirActivated(t *testing.T) {
+	m := newTestMatch(t, "m-act")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{"Mỗi lượt", "Dưới mộ", "activate:field:<slot>", "activate:grave:<idx>", "Main 1", "Main 2", "một lần mỗi lượt", "vẫn nằm lại trong mộ", "`activated`"} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 func TestWorkdirCosts(t *testing.T) {
 	m := newTestMatch(t, "m-costs")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)

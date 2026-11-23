@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill"}
+	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill"}
+	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -45,6 +45,15 @@ func TestKeywordsAllLive(t *testing.T) {
 	if kk.Label != "Tiêu diệt" || kk.Color != "keyword.kill" || len(kk.Conditions) != 0 ||
 		kk.Explain != "Kích hoạt khi quái này tấn công và phá được một quái của đối phương." {
 		t.Errorf("kill = %+v", kk)
+	}
+	pt, fg := live[7], live[8]
+	if pt.Label != "Mỗi lượt" || pt.Color != "keyword.per_turn" || len(pt.Conditions) != 0 ||
+		pt.Explain != "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2." {
+		t.Errorf("per_turn = %+v", pt)
+	}
+	if fg.Label != "Dưới mộ" || fg.Color != "keyword.from_graveyard" || len(fg.Conditions) != 0 ||
+		fg.Explain != "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ." {
+		t.Errorf("from_graveyard = %+v", fg)
 	}
 	got := live[4].Conditions
 	if len(got) != len(wantConds) {

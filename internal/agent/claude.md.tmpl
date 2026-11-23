@@ -12,7 +12,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - Một lượt có 5 phase theo thứ tự: `draw → main1 → battle → main2 → end`. Phase hiện tại nằm ở `view.phase`.
 - **Draw** (engine tự chạy): rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
   **Người đi trước không rút ở lượt 1.** Tự sang Main 1.
-- **Main 1**: `summon:*`, `stance:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
+- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
     **Lá vừa summon ở thế Tấn công được tấn công ngay** (lượt 1 không có Battle).
@@ -22,7 +22,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     - `diff > 0` → đối thủ mất `diff` HP; defender bị phá (kể cả khi defender đang Defense).
     - `diff < 0` → người tấn công mất `−diff` HP; nếu defender đang Attack thì attacker bị phá, đang Defense thì attacker sống.
     - `diff = 0` (trường hợp còn lại) → không gì xảy ra.
-- **Main 2**: `summon:*`, `stance:*`, `end_turn`. Summon và đổi stance ở Main 2 dùng chung giới hạn với Main 1.
+- **Main 2**: `summon:*`, `stance:*`, `activate:*`, `end_turn`. Summon và đổi stance ở Main 2 dùng chung giới hạn với Main 1.
 - **End**: engine tự chạy. Nếu tay > **5** lá, bạn phải `discard:<hand>` (không có `end_turn`), lặp tới khi tay còn 5;
   lá bỏ vào mộ. Xong thì lượt tự chuyển cho đối thủ.
 - Giới hạn trong lượt (tính chung Main 1 + Main 2):
@@ -71,6 +71,12 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   rồi Tiêu diệt (sự kiện `effect` với `detail` `kill`), rồi Tự huỷ `after_attack`.
   - Hiệu ứng cộng ATK: quái có `atk_bonus` trong view (chỉ khi lớn hơn 0); ATK thực tế = `card.atk` + `atk_bonus`, tối đa 99, dùng trong mọi trận đấu kể cả đánh thẳng.
     `atk_bonus` mất khi quái rời field. Sự kiện `buff` (`amount` = ATK nhận được, `detail` `atk`) báo mỗi lần cộng; không có sự kiện khi đã chạm trần 99.
+- **Mỗi lượt** / **Dưới mộ**: hiệu ứng kích hoạt chủ động, `trigger` là `per_turn` hoặc `from_graveyard`. Không tự chạy: bạn phải chọn action `activate`.
+  - `activate:field:<slot>` (Mỗi lượt): quái của bạn ở ô `<slot>` trên field. Mỗi quái một lần mỗi lượt; trong view quái đã dùng có `activated`.
+  - `activate:grave:<idx>` (Dưới mộ): lá ở vị trí `<idx>` trong mộ của bạn (`action.grave_idx`; các action khác để -1). Lá **vẫn nằm lại trong mộ**; mỗi vị trí mộ một lần mỗi lượt.
+  - Chỉ liệt kê ở Main 1 hoặc Main 2 của lượt bạn, khi không có quyết định nào đang mở hay chờ; có thể dùng trước hoặc sau summon và đổi stance.
+  - Không tốn summon, không tốn chi phí. Token không kích hoạt được. Sự kiện `activate` (`slot` với quái trên field, `detail` `grave:<idx>` với mộ), rồi `effect` (`detail` `per_turn` hoặc `from_graveyard`).
+  - Hiệu ứng có thể rút bài, tạo token hoặc mở quyết định; `add_atk` chỉ có ở Mỗi lượt.
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
