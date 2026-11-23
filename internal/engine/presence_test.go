@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -102,5 +103,51 @@ func TestPresenceOtherCardsUnaffected(t *testing.T) {
 		if !strings.HasPrefix(id, "summon:1:") {
 			t.Fatalf("gated card listed: %s", id)
 		}
+	}
+}
+
+func TestPresenceFullFieldSacrifice(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = []Card{presenceCard(1, Presence{Name: "Goblin Queen"})}
+	g.setField(0, namedUnit("Goblin Queen"), namedUnit("Other"), namedUnit("Another"))
+	var sets [][]int
+	for _, a := range g.LegalActions(0) {
+		if a.Type != ActSummon {
+			continue
+		}
+		for _, s := range a.Sacrifice {
+			if s == 0 {
+				t.Fatalf("%s sacrifices the match", a.ID)
+			}
+		}
+		if a.FieldIdx != a.Sacrifice[0] {
+			t.Fatalf("%s: new card not on the freed slot", a.ID)
+		}
+		sets = append(sets, a.Sacrifice)
+	}
+	want := map[string]bool{"[1]": true, "[2]": true}
+	if len(sets) == 0 {
+		t.Fatal("no summons listed")
+	}
+	for _, s := range sets {
+		delete(want, fmt.Sprint(s))
+		if fmt.Sprint(s) != "[1]" && fmt.Sprint(s) != "[2]" {
+			t.Fatalf("unexpected set %v", s)
+		}
+	}
+	if len(want) != 0 {
+		t.Fatalf("missing sets %v", want)
+	}
+}
+
+func TestApplyRejectsUnmetPresence(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = []Card{presenceCard(0, Presence{Name: "Goblin Queen"})}
+	g.setField(0, namedUnit("Other"))
+	if _, err := g.Apply(0, "summon:0:1:attack"); err == nil {
+		t.Fatal("summon without the required monster was accepted")
+	}
+	if len(g.hands[0]) != 1 {
+		t.Fatal("card left the hand")
 	}
 }
