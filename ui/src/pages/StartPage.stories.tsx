@@ -107,6 +107,16 @@ export const ShopEntry: Story = {
 	},
 };
 
+/** The catalogue entry asks the app to move to `#cards`. */
+export const CardsEntry: Story = {
+	args: { onCards: fn() },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Tra cứu bài" }));
+		await expect(args.onCards).toHaveBeenCalledTimes(1);
+	},
+};
+
 /** `Cách chơi` opens the rules guide; its example cards borrow art from the catalogue. */
 export const HowToPlay: Story = {
 	args: { api: { ...api, getCards: () => Promise.resolve(CATALOG) } },

@@ -264,6 +264,13 @@ directories and `0o600` for files.
   `readOnly` + `aria-disabled`, never `disabled`: a disabled input drops its focus to `body`,
   and the table would then play the letters typed for the chat. The UI never evaluates rules: it
   only offers `legal` actions.
+- **Card catalog keyboard** (`#cards`, `CardsPage` + `useCatalogKeys`): `Tra cứu bài` on the start
+  screen. `/` focuses the search (nothing when focus is already in a form field), `←`/`→` move the
+  cursor over the grid (`CATALOG_COLUMNS` = 6), `↑`/`↓` move by a row (clamped to the last card),
+  Enter opens the detail of the highlighted card (a click does both), and Esc steps back one level:
+  in a form field it blurs, else an open detail closes, else it leaves to the start screen. A filter
+  change re-clamps the cursor and the detail follows it (closed when nothing matches). The grid is
+  `sortCatalog(filterCatalog(...))`; the count is shown over all cards, tokens included.
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab/Enter pick a pack and press
   `Mở gói`, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
   Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật

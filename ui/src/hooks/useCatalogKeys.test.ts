@@ -1,0 +1,138 @@
+import { describe, expect, it, vi } from "vitest";
+import { catalogKeyDown, type CatalogKeysOptions } from "./useCatalogKeys";
+
+const press = (key: string, extra: Partial<KeyboardEvent> = {}) => {
+	const preventDefault = vi.fn();
+	const event = { key, repeat: false, defaultPrevented: false, ctrlKey: false, metaKey: false, altKey: false, target: null, preventDefault, ...extra } as unknown as KeyboardEvent;
+	return { event, preventDefault };
+};
+
+const options = (patch: Partial<CatalogKeysOptions> = {}) => {
+	const searchRef = { current: { focus: vi.fn(), blur: vi.fn() } as unknown as HTMLInputElement };
+	const opts: CatalogKeysOptions = {
+		count: 10,
+		columns: 6,
+		cursor: 0,
+		setCursor: vi.fn(),
+		detailOpen: false,
+		openDetail: vi.fn(),
+		closeDetail: vi.fn(),
+		searchRef,
+		onBack: vi.fn(),
+		...patch,
+	};
+	return opts;
+};
+
+/** A stand-in form field: Node has no DOM, so the target is faked as an HTMLElement-like. */
+class FakeField {
+	tagName = "INPUT";
+	isContentEditable = false;
+	blur = vi.fn();
+	closest() {
+		return null;
+	}
+}
+
+describe("catalogKeyDown", () => {
+	it("/ outside an input focuses search and prevents default", () => {
+		const opts = options();
+		const { event, preventDefault } = press("/");
+		catalogKeyDown(event, opts);
+		expect(opts.searchRef.current!.focus).toHaveBeenCalledTimes(1);
+		expect(preventDefault).toHaveBeenCalled();
+	});
+
+	it("/ inside the input is untouched", () => {
+		vi.stubGlobal("HTMLElement", FakeField);
+		try {
+			const opts = options();
+			const { event, preventDefault } = press("/", { target: new FakeField() as unknown as EventTarget });
+			catalogKeyDown(event, opts);
+			expect(opts.searchRef.current!.focus).not.toHaveBeenCalled();
+			expect(preventDefault).not.toHaveBeenCalled();
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("ArrowRight at the last index stays", () => {
+		const opts = options({ cursor: 9 });
+		catalogKeyDown(press("ArrowRight").event, opts);
+		expect(opts.setCursor).toHaveBeenCalledWith(9);
+	});
+
+	it("ArrowLeft at 0 stays and moves by one otherwise", () => {
+		const first = options({ cursor: 0 });
+		catalogKeyDown(press("ArrowLeft").event, first);
+		expect(first.setCursor).toHaveBeenCalledWith(0);
+		const mid = options({ cursor: 4 });
+		catalogKeyDown(press("ArrowLeft").event, mid);
+		expect(mid.setCursor).toHaveBeenCalledWith(3);
+	});
+
+	it("ArrowDown moves by columns, clamped to the last card", () => {
+		const opts = options({ cursor: 2 });
+		catalogKeyDown(press("ArrowDown").event, opts);
+		expect(opts.setCursor).toHaveBeenLastCalledWith(8);
+		const last = options({ cursor: 8 });
+		catalogKeyDown(press("ArrowDown").event, last);
+		expect(last.setCursor).toHaveBeenLastCalledWith(9);
+	});
+
+	it("ArrowUp moves by columns, clamped to 0", () => {
+		const opts = options({ cursor: 8 });
+		catalogKeyDown(press("ArrowUp").event, opts);
+		expect(opts.setCursor).toHaveBeenLastCalledWith(2);
+		const first = options({ cursor: 3 });
+		catalogKeyDown(press("ArrowUp").event, first);
+		expect(first.setCursor).toHaveBeenLastCalledWith(0);
+	});
+
+	it("arrows do nothing on an empty grid", () => {
+		const opts = options({ count: 0, cursor: -1 });
+		catalogKeyDown(press("ArrowDown").event, opts);
+		catalogKeyDown(press("Enter").event, opts);
+		expect(opts.setCursor).not.toHaveBeenCalled();
+		expect(opts.openDetail).not.toHaveBeenCalled();
+	});
+
+	it("Enter opens the detail", () => {
+		const opts = options({ cursor: 3 });
+		catalogKeyDown(press("Enter").event, opts);
+		expect(opts.openDetail).toHaveBeenCalledTimes(1);
+	});
+
+	it("Esc in the input blurs it and does nothing else", () => {
+		vi.stubGlobal("HTMLElement", FakeField);
+		try {
+			const opts = options({ detailOpen: true });
+			const field = new FakeField();
+			catalogKeyDown(press("Escape", { target: field as unknown as EventTarget }).event, opts);
+			expect(field.blur).toHaveBeenCalledTimes(1);
+			expect(opts.closeDetail).not.toHaveBeenCalled();
+			expect(opts.onBack).not.toHaveBeenCalled();
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("Esc closes an open detail, else leaves the page", () => {
+		const open = options({ detailOpen: true });
+		catalogKeyDown(press("Escape").event, open);
+		expect(open.closeDetail).toHaveBeenCalledTimes(1);
+		expect(open.onBack).not.toHaveBeenCalled();
+		const closed = options();
+		catalogKeyDown(press("Escape").event, closed);
+		expect(closed.onBack).toHaveBeenCalledTimes(1);
+		expect(closed.closeDetail).not.toHaveBeenCalled();
+	});
+
+	it("a held Esc leaves once at most and modifiers are ignored", () => {
+		const opts = options();
+		catalogKeyDown(press("Escape", { repeat: true }).event, opts);
+		catalogKeyDown(press("ArrowRight", { metaKey: true }).event, opts);
+		expect(opts.onBack).not.toHaveBeenCalled();
+		expect(opts.setCursor).not.toHaveBeenCalled();
+	});
+});
