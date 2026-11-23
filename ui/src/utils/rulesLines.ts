@@ -6,6 +6,7 @@ const FALLBACK_LABEL: Record<string, string> = {
 	sacrifice: "Hiến tế",
 	blood: "Trả máu",
 	self_destruct: "Tự huỷ",
+	taunt: "Khiêu khích",
 };
 const FALLBACK_CONDITION: Record<string, string> = {
 	after_attack: "sau khi đánh",
@@ -32,9 +33,10 @@ export function costParts(card: Card): { id: "sacrifice" | "blood"; amount: numb
 	return parts;
 }
 
-/** Plain-text rules of a card, one entry per line RulesText draws: cost, self-destruct, effect. */
+/** Plain-text rules of a card, one entry per line RulesText draws: taunt, cost, self-destruct, effect. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[] {
 	const lines: string[] = [];
+	if (card.taunt) lines.push(keywordLabel("taunt", keywords));
 	const parts = costParts(card);
 	if (parts.length > 0) {
 		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} (${part.amount})`).join(" · "));
@@ -48,7 +50,7 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[
 	return lines;
 }
 
-/** Whether a card has anything to print: a cost, a self-destruct condition or an effect body. */
+/** Whether a card has anything to print: a taunt, a cost, a self-destruct condition or an effect body. */
 export function hasRules(card: Card): boolean {
-	return costParts(card).length > 0 || !!card.self_destruct?.length || !!card.text?.trim();
+	return !!card.taunt || costParts(card).length > 0 || !!card.self_destruct?.length || !!card.text?.trim();
 }

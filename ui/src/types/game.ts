@@ -18,6 +18,8 @@ export interface Card {
   trigger?: string;
   /** Summon cost; absent for a free card. `sacrifice` own monsters to give up, `hp` to pay. */
   cost?: { sacrifice?: number; hp?: number };
+  /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
+  taunt?: boolean;
   /** Self-destruct condition ids (see the `self_destruct` keyword's `conditions`); absent when the card never self-destructs. */
   self_destruct?: string[];
   /** Which printing this copy is; absent on old data, which reads as `normal`. */

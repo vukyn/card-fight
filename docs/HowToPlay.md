@@ -37,6 +37,7 @@ Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
 - Quái **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
 - Field đối phương có quái thì phải chọn 1 quái làm mục tiêu. Field không còn quái nào thì đánh thẳng, trừ HP bằng ATK.
+- Nếu field đối phương có quái Khiêu khích (thế Tấn công hay Phòng thủ), người sở hữu chỉ được chọn quái có Khiêu khích làm mục tiêu; có nhiều quái Khiêu khích thì chọn quái nào cũng được. Đánh thẳng vào HP không đổi.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle

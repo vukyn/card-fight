@@ -24,4 +24,10 @@ export const KEYWORDS: Keyword[] = [
       { id: "targeted", label: "khi bị nhắm đến" },
     ],
   },
+  {
+    id: "taunt",
+    label: "Khiêu khích",
+    color: "keyword.taunt",
+    explain: "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.",
+  },
 ];

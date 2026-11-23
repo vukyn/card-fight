@@ -11,7 +11,7 @@ export interface RulesTextProps {
 }
 
 /**
- * A card's rules, up to three lines in order: summon cost, self-destruct conditions, effect.
+ * A card's rules, up to four lines in order: taunt, summon cost, self-destruct conditions, effect.
  * Each keyword is a chip with its tooltip; without the keyword catalogue the same labels are plain
  * text, and the effect body is always drawn.
  */
@@ -22,6 +22,11 @@ export function RulesText({ card, keywords }: RulesTextProps) {
 
 	return (
 		<chakra.span display="block" data-rules>
+			{card.taunt && (
+				<chakra.span display="block" data-rules-line="taunt">
+					{find("taunt") ? <KeywordChip keyword={find("taunt")!}>{keywordLabel("taunt", keywords)}</KeywordChip> : keywordLabel("taunt", keywords)}
+				</chakra.span>
+			)}
 			{parts.length > 0 && (
 				<chakra.span display="block" data-rules-line="cost">
 					{parts.map((part, index) => {
