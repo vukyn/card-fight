@@ -7,7 +7,7 @@ export interface JsonResponse<T> {
 /** Fetches JSON and returns status + parsed body without throwing on non-2xx. */
 export async function requestJson<T = unknown>(url: string, init?: RequestInit): Promise<JsonResponse<T>> {
 	const response = await fetch(url, init);
-	let data: unknown = null;
+	let data: unknown;
 	try {
 		data = await response.json();
 	} catch {
