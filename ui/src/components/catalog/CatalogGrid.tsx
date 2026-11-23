@@ -16,7 +16,7 @@ export interface CatalogGridProps {
 
 function Chip({ children }: { children: string }) {
 	return (
-		<Text as="span" fontSize="2xs" px="1.5" py="0.5" borderRadius="sm" bg="whiteAlpha.200" color="panel.fg" borderWidth="1px" borderColor="panel.muted">
+		<Text as="span" fontSize="2xs" px="1" py="0.5" whiteSpace="nowrap" borderRadius="sm" bg="whiteAlpha.200" color="panel.fg" borderWidth="1px" borderColor="panel.muted">
 			{children}
 		</Text>
 	);

@@ -47,7 +47,12 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 		Promise.resolve()
 			.then(() => apiRef.current.getCards())
 			.then(
-				(catalogue) => alive && setLoad({ state: "ready", cards: Object.values(catalogue ?? {}).filter((card) => !!card && typeof card.id === "string") }),
+				(catalogue) =>
+					alive &&
+					setLoad({
+						state: "ready",
+						cards: Object.values(catalogue ?? {}).filter((card) => !!card && typeof card.id === "string"),
+					}),
 				(failure) => alive && setLoad({ state: "error", message: message(failure) }),
 			);
 		return () => {
@@ -105,7 +110,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 
 	return (
 		<Flex as="main" aria-label="Tra cứu bài" minH="100dvh" justify="center" px="4" py="8" color="panel.fg">
-			<Stack gap="5" w="full" maxW="7xl">
+			<Stack gap="5" w="full" maxW="8xl">
 				<HStack justify="space-between" data-native-keys>
 					<Heading as="h1" size="2xl" fontWeight="800">
 						Tra cứu bài
@@ -141,26 +146,35 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 				)}
 
 				{load.state === "ready" && (
-					<>
-						<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} />
-						<Flex gap="6" align="start">
-							<Box flex="1" minW="0">
-								<CatalogGrid
-									cards={visible}
-									cursor={index}
-									onPick={(picked) => {
-										setCursor(picked);
-										setDetailOpen(true);
-									}}
-								/>
-							</Box>
-							{selected && (
-								<Box as="aside" aria-label="Chi tiết lá bài" w="96" flexShrink={0} position="sticky" top="4">
+					// Three columns: search and filters, the grid, the detail of the highlighted card.
+					<Flex gap="6" align="start">
+						<Box as="section" aria-label="Tìm và lọc" w="56" flexShrink={0} position="sticky" top="4">
+							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} />
+						</Box>
+						<Box flex="1" minW="0">
+							<CatalogGrid
+								cards={visible}
+								cursor={index}
+								onPick={(picked) => {
+									setCursor(picked);
+									setDetailOpen(true);
+								}}
+							/>
+						</Box>
+						<Box w="96" flexShrink={0} position="sticky" top="4">
+							{selected ? (
+								<Box as="aside" aria-label="Chi tiết lá bài">
 									<CatalogDetail card={selected} keywords={keywords} />
 								</Box>
+							) : (
+								<Flex align="center" justify="center" minH="40" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="whiteAlpha.300" rounded="md">
+									<Text fontSize="sm" color="panel.muted">
+										Chọn một lá (Enter hoặc click) để xem chi tiết
+									</Text>
+								</Flex>
 							)}
-						</Flex>
-					</>
+						</Box>
+					</Flex>
 				)}
 
 				<Text fontSize="xs" color="panel.muted">
