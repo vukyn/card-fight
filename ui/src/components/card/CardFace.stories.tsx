@@ -910,3 +910,27 @@ export const DarkKnightArt: Story = {
 		});
 	},
 };
+
+/** The owner's Battle Mage art in its three printings (normal, foil, fullart) at detail size. */
+const BATTLE_MAGE_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const BattleMageArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{BATTLE_MAGE_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("battle_mage")} image="/cards/img/battle_mage.webp" style={style} rarity="rare" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(BATTLE_MAGE_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
