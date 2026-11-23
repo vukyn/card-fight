@@ -37,12 +37,14 @@ export interface StartScreenProps {
 	onFocusChange?: (focused: StartFocus) => void;
 	/** Open the card shop; the entry is hidden when absent. */
 	onShop?: () => void;
+	/** Opens the card catalogue (`Tra cứu bài`). */
+	onCards?: () => void;
 	/** Open the rules guide; the entry is hidden when absent. */
 	onHelp?: () => void;
 }
 
 /** The deck picker shown before a match: your deck, Claude's deck, then start. */
-export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onHelp }: StartScreenProps) {
+export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onHelp }: StartScreenProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const interactive = onFocusChange !== undefined;
 
@@ -156,7 +158,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 					Bắt đầu đấu với Claude
 				</Button>
 
-				{(onShop || onHelp) && (
+				{(onShop || onCards || onHelp) && (
 					<HStack gap="3">
 						{onHelp && (
 							<Button flex="1" variant="outline" onClick={onHelp} color="panel.fg">
@@ -166,6 +168,11 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 						{onShop && (
 							<Button flex="1" variant="outline" onClick={onShop} color="panel.fg">
 								Cửa hàng
+							</Button>
+						)}
+						{onCards && (
+							<Button flex="1" variant="outline" onClick={onCards} color="panel.fg">
+								Tra cứu bài
 							</Button>
 						)}
 					</HStack>

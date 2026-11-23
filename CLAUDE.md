@@ -249,6 +249,7 @@ directories and `0o600` for files.
   `series`, `no` or `rarity`.
   Every art file has its prompt recorded in `data/cards/art/<card_id>.md` (rules in
   `data/cards/art/README.md`): add or update that entry in the same commit as the image.
+  `GET /api/cards` also carries `script` (the card's `effect.script` file name, only a card with an effect) and `art_record` (true when `data/cards/art/<id>.md` is a regular file, tokens included; `Config.ArtDir`).
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
   127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
   `changeOrigin` (the server checks Origin host == Host).
@@ -281,6 +282,13 @@ directories and `0o600` for files.
   `readOnly` + `aria-disabled`, never `disabled`: a disabled input drops its focus to `body`,
   and the table would then play the letters typed for the chat. The UI never evaluates rules: it
   only offers `legal` actions.
+- **Card catalog keyboard** (`#cards`, `CardsPage` + `useCatalogKeys`): `Tra cứu bài` on the start
+  screen. `/` focuses the search (nothing when focus is already in a form field), `←`/`→` move the
+  cursor over the grid (`CATALOG_COLUMNS` = 6), `↑`/`↓` move by a row (clamped to the last card),
+  Enter opens the detail of the highlighted card (a click does both), and Esc steps back one level:
+  in a form field it blurs, else an open detail closes, else it leaves to the start screen. A filter
+  change re-clamps the cursor and the detail follows it (closed when nothing matches). The grid is
+  `sortCatalog(filterCatalog(...))`; the count is shown over all cards, tokens included.
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab/Enter pick a pack and press
   `Mở gói`, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
   Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật

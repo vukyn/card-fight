@@ -6,3 +6,4 @@ export * from "./useAgentView";
 export * from "./useReducedMotion";
 export * from "./usePackKeys";
 export * from "./useOptionLabels";
+export * from "./useCatalogKeys";

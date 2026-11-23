@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isShopHash, parseMatchHash } from "./matchHash";
+import { isCardsHash, isShopHash, parseMatchHash } from "./matchHash";
 
 describe("parseMatchHash", () => {
 	it("decodes the match id", () => {
@@ -27,5 +27,16 @@ describe("shop hash", () => {
 		expect(isShopHash("shop")).toBe(false);
 		expect(isShopHash("#m-1")).toBe(false);
 		expect(isShopHash("")).toBe(false);
+	});
+});
+
+describe("cards hash", () => {
+	it("#cards is not a match id", () => {
+		expect(parseMatchHash("#cards")).toBeUndefined();
+	});
+	it("isCardsHash is true only for #cards", () => {
+		expect(isCardsHash("#cards")).toBe(true);
+		expect(isCardsHash("#Cards")).toBe(false);
+		expect(isCardsHash("cards")).toBe(false);
 	});
 });

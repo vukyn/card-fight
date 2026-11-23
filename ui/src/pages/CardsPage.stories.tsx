@@ -1,0 +1,162 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { CardInfo } from "@/types";
+import { CATALOG } from "@/fixtures/cards";
+import { KEYWORDS } from "@/fixtures/keywords";
+import { CardsPage } from "@/pages";
+
+const onBack = fn();
+
+// Story-local catalogue: existing fixtures with the catalog fields (`script`, `art_record`) laid on.
+const WITH_FIELDS: Record<string, CardInfo> = {
+	...CATALOG,
+	goblin_scout: { ...CATALOG.goblin_scout, script: "goblin_scout.lua", art_record: true },
+	slime: { ...CATALOG.slime, script: "slime.lua" },
+};
+
+const meta = {
+	title: "Pages/CardsPage",
+	component: CardsPage,
+	args: { onBack, api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS) } },
+	beforeEach: () => onBack.mockClear(),
+} satisfies Meta<typeof CardsPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const tiles = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-catalog-tile]"));
+
+/** Every card as a tile with the count over all cards; Esc leaves the page. */
+export const Loaded: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await expect(canvas.getByText(new RegExp(`${tiles(canvasElement).length} / ${Object.keys(WITH_FIELDS).length} lá`))).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await expect(onBack).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** Art = Thiếu art: every tile left carries the `thiếu art` chip. */
+export const FilteredMissingArt: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.selectOptions(canvas.getByLabelText("Art"), "no");
+		await waitFor(() => {
+			const visible = tiles(canvasElement);
+			expect(visible.length).toBeGreaterThan(0);
+			expect(visible.length).toBeLessThan(Object.keys(WITH_FIELDS).length);
+			for (const tile of visible) expect(within(tile).getByText("thiếu art")).toBeInTheDocument();
+		});
+	},
+};
+
+/** A search with no match shows the empty message and no detail. */
+export const EmptyResult: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.type(await canvas.findByLabelText("Tìm lá bài"), "zzzz-không-có");
+		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(0));
+		await expect(canvas.getByText(/0 \/ \d+ lá/)).toBeVisible();
+		await expect(canvas.queryByRole("complementary")).toBeNull();
+	},
+};
+
+/** An open detail closes when the result goes empty and stays closed after the search is cleared. */
+export const DetailStaysClosed: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.keyboard("{Enter}");
+		await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
+		const search = canvas.getByLabelText("Tìm lá bài");
+		await userEvent.type(search, "zzzz-không-có");
+		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(0));
+		await userEvent.clear(search);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await expect(canvas.queryByRole("complementary")).toBeNull();
+	},
+};
+
+/** Enter opens the detail of the highlighted card; Esc closes it first, then leaves. */
+export const DetailOpen: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.keyboard("{ArrowRight}{Enter}");
+		await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(canvas.queryByRole("complementary")).toBeNull());
+		await expect(onBack).not.toHaveBeenCalled();
+		await userEvent.keyboard("{Escape}");
+		await expect(onBack).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** After a click the tile keeps focus, but Enter still opens the highlighted card, not the clicked one. */
+export const EnterFollowsCursor: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		const [first, second] = tiles(canvasElement);
+		await userEvent.click(first);
+		await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
+		await userEvent.keyboard("{ArrowRight}{Enter}");
+		const detail = canvas.getByRole("complementary", { name: "Chi tiết lá bài" });
+		const secondName = WITH_FIELDS[second.getAttribute("data-catalog-tile")!].name;
+		await waitFor(() => expect(second).toHaveAttribute("aria-current", "true"));
+		await expect(detail).toHaveTextContent(secondName);
+	},
+};
+
+/** `/` focuses search without typing a slash; Esc blurs it without leaving. */
+export const SearchKeys: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const search = await canvas.findByLabelText("Tìm lá bài");
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.keyboard("/");
+		await expect(search).toHaveFocus();
+		await expect(search).toHaveValue("");
+		await userEvent.keyboard("{Escape}");
+		await expect(search).not.toHaveFocus();
+		await expect(onBack).not.toHaveBeenCalled();
+	},
+};
+
+export const Loading: Story = {
+	args: { api: { getCards: () => new Promise(() => {}) } },
+	play: async ({ canvasElement }) => {
+		await expect(await within(canvasElement).findByRole("status")).toHaveTextContent("Đang tải");
+	},
+};
+
+const getCards = fn(() => Promise.reject(new Error("boom")));
+
+/** The load failed: the message and `Thử lại`, which fetches again. */
+export const LoadError: Story = {
+	args: { api: { getCards } },
+	beforeEach: () => {
+		getCards.mockClear();
+		getCards.mockImplementationOnce(() => Promise.reject(new Error("boom")));
+		getCards.mockImplementation(() => Promise.resolve(WITH_FIELDS) as never);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("alert")).toHaveTextContent("boom");
+		await userEvent.click(canvas.getByRole("button", { name: "Thử lại" }));
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await expect(getCards).toHaveBeenCalledTimes(2);
+	},
+};
+
+/** Keywords failing alone: cards still render, effects show their body only. */
+export const KeywordsFail: Story = {
+	args: { api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.reject(new Error("no keywords")) } },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.keyboard("{Enter}");
+		await within(canvasElement).findByRole("complementary", { name: "Chi tiết lá bài" });
+	},
+};

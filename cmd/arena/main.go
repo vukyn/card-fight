@@ -82,6 +82,7 @@ func main() {
 	cfg := server.Config{
 		RunsDir:   *runs,
 		ImagesDir: filepath.Join(*data, "cards", "images"),
+		ArtDir:    filepath.Join(*data, "cards", "art"),
 		Meta:      meta,
 		Tokens:    tokens,
 		Packs:     packs,

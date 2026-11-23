@@ -22,6 +22,8 @@ export interface StartPageProps {
 	onStarted: (id: string) => void;
 	/** The `Cửa hàng` entry was chosen; the app moves to the shop (`location.hash = "shop"`). */
 	onShop?: () => void;
+	/** The `Tra cứu bài` entry was chosen; the app moves to the catalogue (`location.hash = "cards"`). */
+	onCards?: () => void;
 	/** Swapped for fakes in stories. */
 	api?: StartPageApi;
 }
@@ -31,7 +33,7 @@ const REAL_API: StartPageApi = { getDecks, createMatch, getCards, getKeywords };
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Deck choice and match creation; a 409 asks before stopping the unfinished match. */
-export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: StartPageProps) {
+export function StartPage({ force = false, onStarted, onShop, onCards, api = REAL_API }: StartPageProps) {
 	const [decks, setDecks] = useState<DeckOption[]>([]);
 	const [picked, setPicked] = useState<Record<DeckSeat, string>>({ human: "", agent: "" });
 	const [focused, setFocused] = useState<StartFocus>("human");
@@ -106,6 +108,7 @@ export function StartPage({ force = false, onStarted, onShop, api = REAL_API }: 
 				onFocusChange={setFocused}
 				onStart={() => void start(force)}
 				onShop={onShop}
+				onCards={onCards}
 				onHelp={() => setHelp(true)}
 			/>
 			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} keywords={keywords} />
