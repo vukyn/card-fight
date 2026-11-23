@@ -42,6 +42,11 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: wolf_pup.webp
+      - style: foil
+        image: wolf_pup.webp
+      - style: fullart
+        image: wolf_pup.webp
   - id: bat_swarm
     no: 4
     name: Bat Swarm
