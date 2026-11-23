@@ -1,6 +1,10 @@
 package engine
 
-import "fmt"
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
 
 type ActionType string
 
@@ -63,21 +67,9 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 	return acts
 }
 
-// mainActions lists summons (one per hand card, empty slot and stance) and stance changes.
+// mainActions lists the summons (see summonActions) and the stance changes.
 func (g *Game) mainActions(p PlayerID) []Action {
-	var acts []Action
-	if !g.summoned {
-		free := g.freeSlots(p)
-		for h := range g.hands[p] {
-			for _, s := range free {
-				for _, st := range []Stance{StanceAttack, StanceDefense} {
-					a := newAction(fmt.Sprintf("summon:%d:%d:%s", h, s, st), ActSummon)
-					a.HandIdx, a.FieldIdx, a.Stance = h, s, st
-					acts = append(acts, a)
-				}
-			}
-		}
-	}
+	acts := g.summonActions(p)
 	for i, u := range g.fields[p] {
 		if u == nil || u.StanceChanged || u.Attacked || u.SummonedTurn == g.turn {
 			continue
@@ -87,6 +79,86 @@ func (g *Game) mainActions(p PlayerID) []Action {
 		acts = append(acts, a)
 	}
 	return acts
+}
+
+// summonActions lists every summon p may make this turn: nil once the turn's summon is used.
+// A card's HP cost needs more HP than it costs; its sacrifice cost needs that many of p's
+// monsters (tokens count), and the card may then take any slot empty once they are gone.
+// Order: hand index, sacrifice set (lexicographic over ascending slots), slot, stance, so a
+// free card lists exactly as before costs existed.
+func (g *Game) summonActions(p PlayerID) []Action {
+	if g.summoned {
+		return nil
+	}
+	free := g.freeSlots(p)
+	var occupied []int
+	for s, u := range g.fields[p] {
+		if u != nil {
+			occupied = append(occupied, s)
+		}
+	}
+	var acts []Action
+	for h, c := range g.hands[p] {
+		if c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP {
+			continue
+		}
+		for _, set := range combinations(occupied, c.Cost.Sacrifice) {
+			for _, s := range mergeSlots(free, set) {
+				for _, st := range []Stance{StanceAttack, StanceDefense} {
+					id := fmt.Sprintf("summon:%d:%d:%s", h, s, st)
+					if len(set) > 0 {
+						id += ":" + joinSlots(set)
+					}
+					a := newAction(id, ActSummon)
+					a.HandIdx, a.FieldIdx, a.Stance = h, s, st
+					if len(set) > 0 {
+						a.Sacrifice = append([]int(nil), set...) // own copy per action
+					}
+					acts = append(acts, a)
+				}
+			}
+		}
+	}
+	return acts
+}
+
+// combinations lists every k-element subset of the ascending slots, each ascending, in
+// lexicographic order; k == 0 gives one empty set, k > len(slots) gives none.
+func combinations(slots []int, k int) [][]int {
+	if k <= 0 {
+		return [][]int{nil}
+	}
+	var out [][]int
+	for i := 0; i+k <= len(slots); i++ {
+		for _, rest := range combinations(slots[i+1:], k-1) {
+			out = append(out, append([]int{slots[i]}, rest...))
+		}
+	}
+	return out
+}
+
+// mergeSlots merges two ascending, disjoint slot lists into one ascending list.
+func mergeSlots(a, b []int) []int {
+	out := make([]int, 0, len(a)+len(b))
+	i, j := 0, 0
+	for i < len(a) || j < len(b) {
+		if j == len(b) || (i < len(a) && a[i] < b[j]) {
+			out = append(out, a[i])
+			i++
+		} else {
+			out = append(out, b[j])
+			j++
+		}
+	}
+	return out
+}
+
+func joinSlots(slots []int) string {
+	parts := make([]string, len(slots))
+	for i, s := range slots {
+		parts[i] = strconv.Itoa(s)
+	}
+	return strings.Join(parts, ",")
 }
 
 // discardActions lists one discard per hand card while the hand is over the limit; nil otherwise.
@@ -154,12 +226,7 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	start := len(g.log)
 	switch act.Type {
 	case ActSummon:
-		c := g.hands[p][act.HandIdx]
-		g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
-		g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
-		g.summoned = true
-		slot := act.FieldIdx
-		g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance)})
+		g.summon(p, act)
 	case ActChangeStance:
 		u := g.fields[p][act.FieldIdx]
 		if u.Stance == StanceAttack {
@@ -199,6 +266,38 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		out = append(out, cloneEvent(e))
 	}
 	return out, nil
+}
+
+// summon plays a hand card to the field and pays its cost, in this order: the card leaves the
+// hand, the HP cost is paid (never damage, never game over: legality kept HP above it), the
+// sacrificed monsters leave the field (no destroy event, no Bị phá), the card takes its slot,
+// and only then do the sacrificed cards reach the graveyard (Xuống mộ fires there; a token
+// vanishes). So no effect a sacrifice fires can take the chosen slot.
+func (g *Game) summon(p PlayerID, act *Action) {
+	c := g.hands[p][act.HandIdx]
+	g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
+	if c.Cost.HP > 0 {
+		g.hp[p] -= c.Cost.HP
+		g.emit(Event{Player: p, Type: EvCost, Amount: c.Cost.HP, Detail: "hp"})
+	}
+	sacrificed := make([]Card, 0, len(act.Sacrifice))
+	for _, s := range act.Sacrifice {
+		sc := g.fields[p][s].Card
+		g.fields[p][s] = nil
+		slot := s
+		g.emit(Event{Player: p, Type: EvSacrifice, Card: &sc, Slot: &slot})
+		sacrificed = append(sacrificed, sc)
+	}
+	g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
+	g.summoned = true
+	slot := act.FieldIdx
+	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance)})
+	for _, sc := range sacrificed {
+		if sc.Token {
+			continue
+		}
+		g.toGraveyard(p, sc)
+	}
 }
 
 func (g *Game) gameOver(winner PlayerID, detail string) {

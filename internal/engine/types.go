@@ -80,6 +80,8 @@ const (
 	EvDraw         EventType = "draw"
 	EvTurnStart    EventType = "turn_start"
 	EvSummon       EventType = "summon"
+	EvCost         EventType = "cost"      // a summon's HP cost was paid; Amount is the HP, Detail "hp"
+	EvSacrifice    EventType = "sacrifice" // a monster left the field to pay a summon; Slot is its slot
 	EvChangeStance EventType = "change_stance"
 	EvAttack       EventType = "attack"
 	EvDamage       EventType = "damage"
