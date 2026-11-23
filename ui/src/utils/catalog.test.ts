@@ -59,6 +59,15 @@ describe("sortCatalog", () => {
 	});
 });
 
+describe("sortCatalog token flag", () => {
+	it("treats token undefined and false alike", () => {
+		const plainA: CardInfo = { ...goblin, id: "a", series, no: 1, token: false };
+		const plainB: CardInfo = { ...goblin, id: "b", series, no: 2 };
+		expect(sortCatalog([plainB, plainA]).map((c) => c.id)).toEqual(["a", "b"]);
+		expect(sortCatalog([plainA, plainB]).map((c) => c.id)).toEqual(["a", "b"]);
+	});
+});
+
 describe("filterCatalog", () => {
 	const all = [goblin, knight, slime, another, other];
 	it("default keeps everything", () => {

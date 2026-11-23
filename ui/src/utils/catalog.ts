@@ -34,7 +34,7 @@ export function missingEffect(card: CardInfo): boolean {
 /** Series by code then number, tokens after every series (by id). Returns a new array. */
 export function sortCatalog(cards: CardInfo[]): CardInfo[] {
 	return [...cards].sort((a, b) => {
-		if (a.token !== b.token) return a.token ? 1 : -1;
+		if (!!a.token !== !!b.token) return a.token ? 1 : -1;
 		if (a.token || b.token) return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 		const aCode = a.series?.code ?? "";
 		const bCode = b.series?.code ?? "";
