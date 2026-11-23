@@ -15,7 +15,7 @@ import (
 	"github.com/vukyn/card-fight/internal/match"
 )
 
-const slimeText = "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
+const slimeText = "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
 
 // slimeDecks returns a match with the real Slime script: slimeSeat's deck is Slimes, the
 // other seat's is Ogres. Every card has its own plain name (JSON escapes "<" and ">",

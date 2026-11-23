@@ -188,7 +188,7 @@ func TestPromptExplainsCardText(t *testing.T) {
 	} else {
 		rules = rules[i:j]
 	}
-	for _, s := range []string{"`text`", "Khi bị phá: rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
+	for _, s := range []string{"`text`", "`trigger`", "rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
 		if !strings.Contains(rules, s) {
 			t.Errorf("rules section missing %q", s)
 		}
@@ -244,6 +244,9 @@ func TestWorkdirKeywords(t *testing.T) {
 		if !strings.Contains(md, k.Label) || !strings.Contains(md, k.Explain) {
 			t.Errorf("CLAUDE.md missing keyword %q", k.ID)
 		}
+	}
+	if strings.Contains(md, "Khi bị phá") {
+		t.Error("CLAUDE.md must not quote the old \"Khi bị phá:\" effect prefix")
 	}
 	if strings.Contains(md, "Hiến tế") {
 		t.Error("CLAUDE.md must not name a keyword that is not live")

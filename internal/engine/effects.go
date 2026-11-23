@@ -41,6 +41,7 @@ type Effects interface {
 	// Handles reports whether the card with this id has an effect.
 	Handles(cardID string) bool
 	OnDestroyed(api EffectAPI, owner PlayerID, card Card)
+	// OnGraveyard runs when a card with trigger graveyard reaches its owner's graveyard.
 	OnGraveyard(api EffectAPI, owner PlayerID, card Card)
 	// ChoiceOptions returns the answers to a decision the card offered, when it opens.
 	// No options drops the offer.
