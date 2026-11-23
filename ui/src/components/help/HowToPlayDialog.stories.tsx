@@ -57,6 +57,8 @@ export const Battle: Story = {
 		// The tie between two attackers destroys both cards.
 		const tie = examples.querySelector('[data-example="tie-attack"]') as HTMLElement;
 		await expect(tie.querySelectorAll("[data-destroyed]")).toHaveLength(2);
+		// The Khiêu khích targeting rule is stated.
+		await expect(dialog.textContent).toContain("bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công");
 	},
 };
 

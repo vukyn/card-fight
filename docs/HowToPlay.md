@@ -37,7 +37,7 @@ Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
 - Quái **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
 - Field đối phương có quái thì phải chọn 1 quái làm mục tiêu. Field không còn quái nào thì đánh thẳng, trừ HP bằng ATK.
-- Nếu field đối phương có quái Khiêu khích (thế Tấn công hay Phòng thủ), người sở hữu chỉ được chọn quái có Khiêu khích làm mục tiêu; có nhiều quái Khiêu khích thì chọn quái nào cũng được. Đánh thẳng vào HP không đổi.
+- Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle
@@ -56,13 +56,14 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có năm từ khoá:
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có sáu từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
 - **Hiến tế**: muốn summon lá này, phải hiến tế số quái của bạn trên field.
 - **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.
 - **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).
+- **Khiêu khích**: khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.
 
 | tình huống | Bị phá | Xuống mộ |
 |---|---|---|

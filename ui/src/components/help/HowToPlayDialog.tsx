@@ -524,7 +524,7 @@ function BattleSection({ catalog }: CatalogProps) {
 					items={[
 						"Quái trên field, đang thế Tấn công, chưa tấn công trong lượt. Mỗi quái đánh tối đa 1 lần mỗi lượt.",
 						"Field đối phương còn quái thì phải chọn 1 quái làm mục tiêu. Field trống thì đánh thẳng vào HP.",
-						"Nếu field đối phương có quái Khiêu khích (thế Tấn công hay Phòng thủ), người sở hữu chỉ được chọn quái có Khiêu khích làm mục tiêu; có nhiều quái Khiêu khích thì chọn quái nào cũng được. Đánh thẳng vào HP không đổi.",
+						"Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.",
 						"Quái bị phá vào mộ của người sở hữu nó (trừ Slime con: nó biến mất).",
 					]}
 				/>
