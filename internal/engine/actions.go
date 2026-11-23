@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -180,6 +181,8 @@ func (g *Game) attackActions(p PlayerID) []Action {
 	var acts []Action
 	opp := g.fields[other(p)]
 	direct := g.fieldEmpty(other(p))
+	// While the defender has a taunt monster (either stance), only taunt monsters can be attacked.
+	taunted := slices.ContainsFunc(opp, func(target *Unit) bool { return target != nil && target.Card.Taunt })
 	for i, u := range g.fields[p] {
 		if u == nil || u.Stance != StanceAttack || u.Attacked || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) {
 			continue
@@ -191,7 +194,7 @@ func (g *Game) attackActions(p PlayerID) []Action {
 			continue
 		}
 		for j, target := range opp {
-			if target == nil {
+			if target == nil || (taunted && !target.Card.Taunt) {
 				continue
 			}
 			a := newAction(fmt.Sprintf("attack:%d:%d", i, j), ActAttack)
