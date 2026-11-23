@@ -587,3 +587,32 @@ export const GoblinWarriorArt: Story = {
 		});
 	},
 };
+
+/** The owner's Phoenix Warrior art in its four printings, like Legendary Dragon, at detail size. */
+const PHOENIX_ART = [
+	{ style: "normal" as const, image: "/cards/img/phoenix_warrior.webp" },
+	{ style: "foil" as const, image: "/cards/img/phoenix_warrior.webp" },
+	{ style: "fullart" as const, image: "/cards/img/phoenix_warrior.webp" },
+	{ style: "manga" as const, image: "/cards/img/phoenix_warrior_manga.webp" },
+];
+
+export const PhoenixWarriorArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{PHOENIX_ART.map(({ style, image }) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("phoenix_warrior")} image={image} style={style} rarity="legendary" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(PHOENIX_ART.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};

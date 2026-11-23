@@ -173,6 +173,13 @@ cards:
     rarity: legendary
     printings:
       - style: normal
+        image: phoenix_warrior.webp
+      - style: foil
+        image: phoenix_warrior.webp
+      - style: fullart
+        image: phoenix_warrior.webp
+      - style: manga
+        image: phoenix_warrior_manga.webp
   - id: legendary_dragon
     no: 20
     name: Legendary Dragon
