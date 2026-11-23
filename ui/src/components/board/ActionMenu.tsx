@@ -1,12 +1,14 @@
 import { useId } from "react";
 import { Box, Flex, Kbd, Stack, Text } from "@chakra-ui/react";
-import type { Action } from "@/types";
+import type { Action, Card } from "@/types";
 import { actionLabel } from "@/utils";
 
 export interface ActionMenuProps {
 	/** Legal actions for the card under the cursor, already filtered from `legal`. */
 	actions: Action[];
 	focusedIdx: number;
+	/** The hand card the menu is for, when it is one; a summon shows its HP cost from it. */
+	card?: Card;
 	/** Usually the card's name. */
 	title: string;
 }
@@ -16,7 +18,7 @@ export interface ActionMenuProps {
  * A listbox driven by `aria-activedescendant`: the table keeps DOM focus and moves a virtual cursor,
  * so the listbox is not a tab stop of its own (`tabIndex={-1}`).
  */
-export function ActionMenu({ actions, focusedIdx, title }: ActionMenuProps) {
+export function ActionMenu({ actions, focusedIdx, title, card }: ActionMenuProps) {
 	const baseId = useId();
 	const optionId = (index: number) => `${baseId}-option-${index}`;
 	const focusedAction = actions[focusedIdx];
@@ -70,7 +72,7 @@ export function ActionMenu({ actions, focusedIdx, title }: ActionMenuProps) {
 							<Box as="span" aria-hidden w="3" textAlign="center">
 								{focused ? "▸" : ""}
 							</Box>
-							{actionLabel(action)}
+							{actionLabel(action, card)}
 						</Flex>
 					);
 				})}

@@ -38,7 +38,12 @@ export interface DuelTableProps {
 	 * Picking the slot a summon lands in: your empty slots it may take (slot ids, copied from the
 	 * `field_idx` of the legal summons, never inferred).
 	 */
-	slotPicking?: { slots: number[]; handIdx: number; stance: string };
+	slotPicking?: { slots: number[]; handIdx: number; stance: string; chosen?: number[] };
+	/**
+	 * Choosing the monsters a summon sacrifices: how many (`need`), which ones may be picked and
+	 * which already are (slot ids from the legal summons, never inferred).
+	 */
+	sacrificing?: { need: number; candidates: number[]; chosen: number[]; handIdx: number; stance: string };
 	/** View mode: the cursor only inspects cards, so the table says so instead of offering actions. */
 	viewing?: boolean;
 	/**
@@ -259,6 +264,7 @@ export function DuelTable({
 	menu,
 	targeting,
 	slotPicking,
+	sacrificing,
 	viewing = false,
 	replay,
 	effects,
@@ -322,10 +328,11 @@ export function DuelTable({
 	}));
 
 	// While picking a summon slot the cursor sits on an empty slot, so the panel shows the hand card being summoned.
-	const pointed = slotPicking
+	const placing = slotPicking ?? sacrificing;
+	const pointed = placing
 		? {
-				card: view.me.hand?.[slotPicking.handIdx],
-				note: `Chọn ô để summon (${slotPicking.stance === "attack" ? "Tấn công" : "Phòng thủ"})`,
+				card: view.me.hand?.[placing.handIdx],
+				note: `Chọn ô để summon (${placing.stance === "attack" ? "Tấn công" : "Phòng thủ"})`,
 			}
 		: cardAt(view, cursor);
 	const hover = cardAt(view, hovered);
@@ -413,6 +420,7 @@ export function DuelTable({
 							discardOnly={discardOnly}
 							targeting={targeting !== undefined}
 							slotPicking={slotPicking !== undefined}
+							sacrificing={sacrificing}
 							replaying={replaying}
 							agentStatus={agentStatus}
 						/>
@@ -437,6 +445,13 @@ export function DuelTable({
 						actionableIdxs={actionableMine}
 						arrivingIdxs={arriving("myField")}
 						pickableIdxs={slotPicking?.slots}
+						sacrifice={
+							sacrificing
+								? { offered: sacrificing.candidates, chosen: sacrificing.chosen }
+								: slotPicking?.chosen
+									? { offered: [], chosen: slotPicking.chosen }
+									: undefined
+						}
 					/>
 					<PileZone kind="discard" count={me.discard.length} top={myTop} art={myTop && cardArt(catalog, myTop)} />
 				</Flex>
@@ -485,7 +500,7 @@ export function DuelTable({
 			{effects && <EffectsLayer effects={effects} reducedMotion={reducedMotion} catalog={catalog} />}
 			{menu && rects.cursor && rects.table && (
 				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
-					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} />
+					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} card={pointed.card} />
 				</MenuAnchor>
 			)}
 		</Grid>
@@ -549,6 +564,7 @@ function TableHint({
 	discardOnly,
 	targeting,
 	slotPicking,
+	sacrificing,
 	replaying,
 	agentStatus,
 }: {
@@ -559,6 +575,7 @@ function TableHint({
 	discardOnly: boolean;
 	targeting: boolean;
 	slotPicking: boolean;
+	sacrificing?: { need: number };
 	replaying: boolean;
 	agentStatus: AgentStatus;
 }) {
@@ -581,6 +598,12 @@ function TableHint({
 		content = (
 			<>
 				Chọn mục tiêu · <Kbd size="sm">Enter</Kbd> tấn công · <Kbd size="sm">Esc</Kbd> huỷ
+			</>
+		);
+	} else if (sacrificing) {
+		content = (
+			<>
+				Chọn {sacrificing.need} quái để hiến tế · <Kbd size="sm">Enter</Kbd> chọn/bỏ · <Kbd size="sm">Esc</Kbd> huỷ
 			</>
 		);
 	} else if (slotPicking) {

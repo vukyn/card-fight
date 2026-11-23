@@ -20,18 +20,22 @@ export interface FieldZoneProps {
 	arriving?: boolean;
 	/** An empty slot the summon being placed may land in (the slot step of the keyboard). */
 	pickable?: boolean;
+	/** The summon being placed gives this unit up: `offered` may be toggled, `chosen` is picked. */
+	sacrifice?: "offered" | "chosen";
 }
 
 /**
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false }: FieldZoneProps) {
+export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false, sacrifice }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance) : "trống"];
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
 	const open = pickable && !unit;
 	if (open) parts.push("chọn được để summon");
+	if (sacrifice === "chosen") parts.push("đã chọn để hiến tế");
+	else if (sacrifice === "offered") parts.push("chọn được để hiến tế");
 	const inactive = unit !== undefined && dimmed && !cursor && !target && !used;
 
 	return (
@@ -42,6 +46,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 			data-zone={index}
 			data-target={target || undefined}
 			data-pickable={open || undefined}
+			data-sacrifice={sacrifice}
 			position="relative"
 			flexShrink={0}
 			align="center"
@@ -52,8 +57,14 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 			bg={open ? "whiteAlpha.100" : "blackAlpha.300"}
 			borderWidth="1.5px"
 			borderStyle="dashed"
-			borderColor={target ? "stat.atk" : open ? "cursor.ring" : unit ? "transparent" : "table.zoneLine"}
-			boxShadow={target ? "0 0 0 2px {colors.stat.atk}, 0 0 16px {colors.stat.atk}" : open ? "0 0 12px {colors.cursor.ring}" : undefined}
+			borderColor={target || sacrifice === "chosen" ? "stat.atk" : open || sacrifice === "offered" ? "cursor.ring" : unit ? "transparent" : "table.zoneLine"}
+			boxShadow={
+				target || sacrifice === "chosen"
+					? "0 0 0 2px {colors.stat.atk}, 0 0 16px {colors.stat.atk}"
+					: open || sacrifice === "offered"
+						? "0 0 12px {colors.cursor.ring}"
+						: undefined
+			}
 			// Empty slot under the cursor (the summon slot step) still shows the ring.
 			{...(cursor &&
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
