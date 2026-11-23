@@ -9,7 +9,7 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 ### Thiết lập
 
 - HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed.
-- Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
+- Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
 - Đầu ván mỗi người rút **3** lá. Tung đồng xu chọn người đi trước. Lượt đếm từ 1.
 
 ### Một lượt
@@ -29,9 +29,10 @@ Giới hạn (tính chung Main 1 + Main 2):
 - **Đổi stance**: mỗi quái 1 lần/lượt. Quái **vừa summon**, quái **đã đổi stance** và quái **đã tấn công** trong lượt thì không đổi được. Quái bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của người sở hữu nó.
 
 Chi phí summon: một số lá có giá, ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; vẫn chỉ summon 1 lần mỗi lượt.
+- **Hiện diện ("XXX")** hoặc **Hiện diện (tên có "XXX")**: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái hoặc token, ở stance nào cũng được, mang đúng tên XXX (hoặc tên có chứa XXX). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
 - **Hiến tế N**: chọn đúng N quái của bạn trên field, kể cả token. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt **Xuống mộ**, không kích hoạt **Bị phá**.
 - **Trả máu N**: HP phải lớn hơn N, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
-- Không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.
+- Không có quái khớp tên để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.
 
 Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
@@ -62,6 +63,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
+- **Hiện diện**: chỉ summon được lá này khi trên field của bạn có quái mang tên đã ghi (quái hoặc token). Quái đó không bị tiêu hao.
 - **Hiến tế**: muốn summon lá này, phải hiến tế số quái của bạn trên field.
 - **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.
 - **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).

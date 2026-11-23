@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -36,17 +36,22 @@ func TestKeywordsAllLive(t *testing.T) {
 		{"hand_empty", "khi hết bài trên tay"},
 		{"targeted", "khi bị nhắm đến"},
 	}
-	tk := live[5]
+	pr := live[2]
+	if pr.Label != "Hiện diện" || pr.Color != "keyword.presence" || len(pr.Conditions) != 0 ||
+		pr.Explain != "Chỉ summon được lá này khi trên field của bạn có quái mang tên đã ghi (quái hoặc token). Quái đó không bị tiêu hao." {
+		t.Errorf("presence = %+v", pr)
+	}
+	tk := live[6]
 	if tk.Label != "Khiêu khích" || tk.Color != "keyword.taunt" || len(tk.Conditions) != 0 ||
 		tk.Explain != "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công." {
 		t.Errorf("taunt = %+v", tk)
 	}
-	kk := live[6]
+	kk := live[7]
 	if kk.Label != "Tiêu diệt" || kk.Color != "keyword.kill" || len(kk.Conditions) != 0 ||
 		kk.Explain != "Kích hoạt khi quái này tấn công và phá được một quái của đối phương." {
 		t.Errorf("kill = %+v", kk)
 	}
-	pt, fg := live[7], live[8]
+	pt, fg := live[8], live[9]
 	if pt.Label != "Mỗi lượt" || pt.Color != "keyword.per_turn" || len(pt.Conditions) != 0 ||
 		pt.Explain != "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2." {
 		t.Errorf("per_turn = %+v", pt)
@@ -55,7 +60,7 @@ func TestKeywordsAllLive(t *testing.T) {
 		fg.Explain != "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ." {
 		t.Errorf("from_graveyard = %+v", fg)
 	}
-	got := live[4].Conditions
+	got := live[5].Conditions
 	if len(got) != len(wantConds) {
 		t.Fatalf("conditions = %v", got)
 	}
