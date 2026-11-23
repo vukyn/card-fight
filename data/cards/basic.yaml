@@ -141,6 +141,13 @@ cards:
     rarity: epic
     printings:
       - style: normal
+        image: goblin_queen.webp
+      - style: foil
+        image: goblin_queen.webp
+      - style: fullart
+        image: goblin_queen.webp
+      - style: manga
+        image: goblin_queen_manga.webp
   - id: battle_mage
     no: 13
     name: Battle Mage
