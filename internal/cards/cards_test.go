@@ -568,3 +568,15 @@ func TestKillTriggerParsed(t *testing.T) {
 		t.Fatalf("trigger %q", pool["x"].Trigger)
 	}
 }
+
+func TestActivatedTriggersParsed(t *testing.T) {
+	for _, trigger := range []string{TriggerPerTurn, TriggerFromGraveyard} {
+		pool, _, err := poolWithCard(t, "    effect: { trigger: "+trigger+", script: a.lua, text: rút 1 lá. }\n")
+		if err != nil {
+			t.Fatalf("%s: %v", trigger, err)
+		}
+		if pool["x"].Trigger != trigger {
+			t.Fatalf("trigger %q, want %q", pool["x"].Trigger, trigger)
+		}
+	}
+}

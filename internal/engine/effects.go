@@ -31,8 +31,8 @@ type EffectAPI interface {
 	// Draw draws up to n cards for p, stops on an empty deck, never loses the
 	// game, and returns how many were drawn.
 	Draw(p PlayerID, n int) int
-	// Offer queues a decision for the destroyed card's owner. It works only inside
-	// OnDestroyed; anywhere else it does nothing.
+	// Offer queues a decision for the card's owner. It works only inside OnDestroyed,
+	// OnGraveyard and OnActivate; anywhere else it does nothing.
 	Offer()
 	// FreeSlots lists p's empty field slots in ascending order.
 	FreeSlots(p PlayerID) []int
@@ -40,8 +40,9 @@ type EffectAPI interface {
 	// summon, and the token cannot attack or change stance in the turn it appears.
 	SummonToken(p PlayerID, slot int, stance Stance, c Card) error
 	// AddATK raises the ATK bonus of the unit that runs the effect by n (1-9), keeping its
-	// effective ATK at most MaxATK. It works only inside OnKill. A unit that left the field
-	// gains nothing, without an error.
+	// effective ATK at most MaxATK. It works only inside OnKill and inside OnActivate for a
+	// field monster (per_turn); a graveyard activation gets an error. A unit that left the
+	// field gains nothing, without an error.
 	AddATK(n int) error
 }
 
@@ -56,6 +57,9 @@ type Effects interface {
 	// OnKill runs when a card with trigger kill attacks, destroys the defender in battle
 	// and survives.
 	OnKill(api EffectAPI, owner PlayerID, card Card)
+	// OnActivate runs when the owner activates a card with trigger per_turn (a field monster)
+	// or from_graveyard (a graveyard card).
+	OnActivate(api EffectAPI, owner PlayerID, card Card)
 	// ChoiceOptions returns the answers to a decision the card offered, when it opens.
 	// No options drops the offer.
 	ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption
@@ -78,10 +82,12 @@ const (
 	hookOptions                   // read-only: may only look at free slots
 	hookChoice                    // may draw and summon tokens
 	hookKill                      // may draw, summon tokens and raise its own unit's ATK
+	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
-// kill hook, slot and unit name the field unit that runs it.
+// kill hook or a field activation, slot and unit name the field unit that runs it; a
+// graveyard activation has slot -1 and no unit.
 type effectAPI struct {
 	g     *Game
 	hook  hookKind
@@ -108,7 +114,7 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 }
 
 func (a effectAPI) Offer() {
-	if a.hook != hookDestroyed && a.hook != hookGraveyard {
+	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate {
 		return
 	}
 	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card})
@@ -150,8 +156,10 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 
 func (a effectAPI) AddATK(n int) error {
 	switch {
-	case a.hook != hookKill:
-		return fmt.Errorf("%w: only allowed in a kill effect", ErrBadBuff)
+	case a.hook != hookKill && a.hook != hookActivate:
+		return fmt.Errorf("%w: only allowed in a kill effect or a field activation", ErrBadBuff)
+	case a.hook == hookActivate && (a.unit == nil || a.slot < 0):
+		return fmt.Errorf("%w: a graveyard activation has no unit to raise", ErrBadBuff)
 	case n < 1 || n > maxATKGain:
 		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadBuff, maxATKGain, n)
 	}

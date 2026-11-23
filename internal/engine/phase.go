@@ -43,10 +43,12 @@ func (g *Game) enterPhase(next Phase) {
 // drawPhase resets per-turn flags, draws one card and moves to main1; an empty deck loses.
 func (g *Game) drawPhase() {
 	g.summoned = false
+	g.graveUsed[g.current] = nil
 	for _, u := range g.fields[g.current] {
 		if u != nil {
 			u.Attacked = false
 			u.StanceChanged = false
+			u.Activated = false
 		}
 	}
 	if g.turn != 1 || g.rules.FirstPlayerDrawsTurn1 {

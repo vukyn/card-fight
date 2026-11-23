@@ -28,11 +28,15 @@ func selfDestructs(evs []Event) []string {
 	return out
 }
 
-// hookFake handles every card; onDestroyed, onGraveyard and onKill, when set, run inside the hooks.
+// hookFake handles every card; onDestroyed, onGraveyard, onKill, onActivate and onChoice, when
+// set, run inside the hooks; options answers ChoiceOptions.
 type hookFake struct {
 	onDestroyed func(api EffectAPI, owner PlayerID, c Card)
 	onGraveyard func(api EffectAPI, owner PlayerID, c Card)
 	onKill      func(api EffectAPI, owner PlayerID, c Card)
+	onActivate  func(api EffectAPI, owner PlayerID, c Card)
+	onChoice    func(api EffectAPI, owner PlayerID, c Card, id string)
+	options     []ChoiceOption
 }
 
 func (f *hookFake) Handles(string) bool { return true }
@@ -51,8 +55,17 @@ func (f *hookFake) OnKill(api EffectAPI, owner PlayerID, c Card) {
 		f.onKill(api, owner, c)
 	}
 }
-func (f *hookFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
-func (f *hookFake) OnChoice(EffectAPI, PlayerID, Card, string)             {}
+func (f *hookFake) OnActivate(api EffectAPI, owner PlayerID, c Card) {
+	if f.onActivate != nil {
+		f.onActivate(api, owner, c)
+	}
+}
+func (f *hookFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return f.options }
+func (f *hookFake) OnChoice(api EffectAPI, owner PlayerID, c Card, id string) {
+	if f.onChoice != nil {
+		f.onChoice(api, owner, c, id)
+	}
+}
 
 func TestAfterAttackSelfDestructs(t *testing.T) {
 	// A surviving attacker goes after the battle: self_destruct, then destroy.

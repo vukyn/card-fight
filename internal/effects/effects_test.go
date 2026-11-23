@@ -710,3 +710,73 @@ func TestShippedLegendaryDragonScript(t *testing.T) {
 		t.Fatalf("add_atk calls %v", api.atk)
 	}
 }
+
+func TestActivateHookPerTurn(t *testing.T) {
+	src := "function on_activate(ctx)\n  ctx.add_atk(2)\n  ctx.draw(ctx.owner, 1)\n  ctx.offer()\nend\n" +
+		"function choice_options(ctx)\n  return {}\nend\nfunction on_choice(ctx, id)\nend\n"
+	r, err := Load(writeScript(t, "a.lua", src), triggerMeta("a.lua", cards.TriggerPerTurn), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := &logs{}
+	r.logf = l.logf
+	api := &recAPI{}
+	r.OnActivate(api, 1, probe)
+	if !reflect.DeepEqual(api.atk, []int{2}) || !reflect.DeepEqual(api.calls, [][2]int{{1, 1}}) || api.offers != 1 || l.text() != "" {
+		t.Fatalf("atk %v draws %v offers %d log %q", api.atk, api.calls, api.offers, l.text())
+	}
+}
+
+func TestActivateHookFromGraveyardNoAddATK(t *testing.T) {
+	src := "function on_activate(ctx)\n  ctx.draw(ctx.owner, 1)\n  ctx.add_atk(1)\n  ctx.draw(ctx.owner, 2)\nend\n"
+	r, err := Load(writeScript(t, "g.lua", src), triggerMeta("g.lua", cards.TriggerFromGraveyard), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := &logs{}
+	r.logf = l.logf
+	api := &recAPI{}
+	r.OnActivate(api, 0, probe)
+	if len(api.atk) != 0 || !reflect.DeepEqual(api.calls, [][2]int{{0, 1}}) {
+		t.Fatalf("atk %v draws %v", api.atk, api.calls)
+	}
+	if got := l.text(); !strings.Contains(got, "probe") || !strings.Contains(got, "add_atk") || !strings.Contains(got, "on_activate") {
+		t.Fatalf("log %q", got)
+	}
+}
+
+func TestActivateTriggersNeedOnActivate(t *testing.T) {
+	for _, trigger := range []string{cards.TriggerPerTurn, cards.TriggerFromGraveyard} {
+		t.Run(trigger, func(t *testing.T) {
+			dir := writeScript(t, "m.lua", "function on_destroyed(ctx)\nend\n")
+			_, err := Load(dir, triggerMeta("m.lua", trigger), nil)
+			if err == nil || !strings.Contains(err.Error(), "m.lua") || !strings.Contains(err.Error(), "on_activate") {
+				t.Fatalf("err %v, want a load error naming m.lua and on_activate", err)
+			}
+		})
+	}
+	dir := writeScript(t, "a.lua", "function on_activate(ctx)\nend\n")
+	if _, err := Load(dir, triggerMeta("a.lua", cards.TriggerKill), nil); err == nil || !strings.Contains(err.Error(), "on_activate") {
+		t.Fatalf("on_activate under trigger kill: err %v", err)
+	}
+	dir = writeScript(t, "b.lua", "function on_activate(ctx)\nend\nfunction on_kill(ctx)\nend\n")
+	if _, err := Load(dir, triggerMeta("b.lua", cards.TriggerPerTurn), nil); err == nil || !strings.Contains(err.Error(), "b.lua") {
+		t.Fatalf("two trigger hooks: err %v", err)
+	}
+}
+
+func TestOfferStillForbiddenInOnKill(t *testing.T) {
+	// Opening offer to on_activate leaves on_kill as it was.
+	dir := writeScript(t, "k.lua", "function on_kill(ctx)\n  ctx.offer()\nend\n")
+	r, err := Load(dir, triggerMeta("k.lua", cards.TriggerKill), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := &logs{}
+	r.logf = l.logf
+	api := &recAPI{}
+	r.OnKill(api, 0, probe)
+	if api.offers != 0 || !strings.Contains(l.text(), "offer") {
+		t.Fatalf("offers %d log %q", api.offers, l.text())
+	}
+}

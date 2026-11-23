@@ -31,29 +31,34 @@ const maxScriptBytes = 64 << 10
 // the real limit.
 const maxReadOptions = 64
 
-// Hooks a script may define. on_destroyed, on_graveyard and on_kill are the triggers (a
-// script defines exactly the one its card's trigger names); choice_options and on_choice
+// Hooks a script may define. on_destroyed, on_graveyard, on_kill and on_activate are the
+// triggers (a script defines exactly the one its card's trigger names; per_turn and
+// from_graveyard both name on_activate); choice_options and on_choice
 // answer a decision the script offered, and come as a pair. Each new hook is a deliberate
 // addition.
 const (
 	hookDestroyed = "on_destroyed"
 	hookGraveyard = "on_graveyard"
 	hookKill      = "on_kill"
+	hookActivate  = "on_activate"
 	hookOptions   = "choice_options"
 	hookChoice    = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
 	cards.TriggerDestroyed: hookDestroyed,
 	cards.TriggerGraveyard: hookGraveyard,
 	cards.TriggerKill:      hookKill,
+	// Both activated triggers run the same hook; the trigger decides what it may do.
+	cards.TriggerPerTurn:       hookActivate,
+	cards.TriggerFromGraveyard: hookActivate,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -66,8 +71,9 @@ type Runner struct {
 }
 
 type script struct {
-	name  string
-	proto *lua.FunctionProto
+	name    string
+	proto   *lua.FunctionProto
+	trigger string // the card's effect.trigger
 }
 
 // Load compiles the script of every card in meta that has an effect. A script that is
@@ -104,7 +110,7 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 		if err := matchTrigger(proto, meta[id].Effect.Trigger); err != nil {
 			return nil, fmt.Errorf("effects: card %q: %s: %w", id, name, err)
 		}
-		r.scripts[id] = script{name: name, proto: proto}
+		r.scripts[id] = script{name: name, proto: proto, trigger: meta[id].Effect.Trigger}
 	}
 	return r, nil
 }
@@ -284,6 +290,25 @@ func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine
 	}
 	r.logErr(card, s, hookKill, r.call(s, hookKill, 0, func(L *lua.LState) []lua.LValue {
 		return []lua.LValue{newCtx(L, r.tokens, hookKill, api, owner, card)}
+	}, nil))
+}
+
+// OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. add_atk
+// is allowed only when the card's trigger is per_turn (the source is on the field).
+func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookActivate, r.call(s, hookActivate, 0, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.tokens, hookActivate, api, owner, card)
+		if s.trigger != cards.TriggerPerTurn {
+			ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
+				L.RaiseError("add_atk is not allowed in %s for trigger %s", hookActivate, s.trigger)
+				return 0
+			}))
+		}
+		return []lua.LValue{ctx}
 	}, nil))
 }
 

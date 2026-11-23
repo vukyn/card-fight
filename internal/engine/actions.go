@@ -18,6 +18,8 @@ const (
 	ActEndTurn      ActionType = "end_turn"
 	ActDiscard      ActionType = "discard"
 	ActChoose       ActionType = "choose" // answers the open decision; id "choose:<option id>"
+	// ActActivate activates a Mỗi lượt or Dưới mộ effect: "activate:field:<slot>" or "activate:grave:<idx>".
+	ActActivate ActionType = "activate"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -32,10 +34,12 @@ type Action struct {
 	Stance      Stance     `json:"stance"`
 	// Sacrifice is the field slots a summon gives up to pay its cost.
 	Sacrifice []int `json:"sacrifice,omitempty"`
+	// GraveIdx is the graveyard index a Dưới mộ activation uses.
+	GraveIdx int `json:"grave_idx"`
 }
 
 func newAction(id string, t ActionType) Action {
-	return Action{ID: id, Type: t, HandIdx: -1, FieldIdx: -1, AttackerIdx: -1, TargetIdx: -1}
+	return Action{ID: id, Type: t, HandIdx: -1, FieldIdx: -1, AttackerIdx: -1, TargetIdx: -1, GraveIdx: -1}
 }
 
 func other(p PlayerID) PlayerID { return 1 - p }
@@ -68,7 +72,8 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 	return acts
 }
 
-// mainActions lists the summons (see summonActions) and the stance changes.
+// mainActions lists the summons (see summonActions), the stance changes and the activations
+// (see activateActions).
 func (g *Game) mainActions(p PlayerID) []Action {
 	acts := g.summonActions(p)
 	for i, u := range g.fields[p] {
@@ -79,7 +84,62 @@ func (g *Game) mainActions(p PlayerID) []Action {
 		a.FieldIdx = i
 		acts = append(acts, a)
 	}
+	return append(acts, g.activateActions(p)...)
+}
+
+// activateActions lists the effects p may activate: field monsters with trigger per_turn not
+// yet activated, in slot order, then graveyard cards with trigger from_graveyard whose index
+// was not used this turn, in index order. Only with effects on and no decision open or
+// queued; tokens never activate. No summon is used and nothing is paid.
+func (g *Game) activateActions(p PlayerID) []Action {
+	if g.effects == nil || len(g.offers) > 0 || g.decision != nil {
+		return nil
+	}
+	var acts []Action
+	for i, u := range g.fields[p] {
+		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) {
+			continue
+		}
+		a := newAction(fmt.Sprintf("activate:field:%d", i), ActActivate)
+		a.FieldIdx = i
+		acts = append(acts, a)
+	}
+	for i, c := range g.discard[p] {
+		if g.graveUsed[p][i] || !g.activatable(c, TriggerFromGraveyard) {
+			continue
+		}
+		a := newAction(fmt.Sprintf("activate:grave:%d", i), ActActivate)
+		a.GraveIdx = i
+		acts = append(acts, a)
+	}
 	return acts
+}
+
+// activatable reports whether c is a real card with this trigger and a loaded effect.
+func (g *Game) activatable(c Card, trigger string) bool {
+	return !c.Token && c.Trigger == trigger && g.effects.Handles(c.ID)
+}
+
+// activate runs an activation: it marks the unit or the graveyard index used, emits activate
+// then effect, and calls OnActivate. A graveyard card stays where it is.
+func (g *Game) activate(p PlayerID, act *Action) {
+	if act.FieldIdx >= 0 {
+		u := g.fields[p][act.FieldIdx]
+		u.Activated = true
+		c, s := u.Card, act.FieldIdx
+		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Slot: &s})
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
+		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u}, p, c)
+		return
+	}
+	if g.graveUsed[p] == nil {
+		g.graveUsed[p] = map[int]bool{}
+	}
+	g.graveUsed[p][act.GraveIdx] = true
+	c := g.discard[p][act.GraveIdx]
+	g.emit(Event{Player: p, Type: EvActivate, Card: &c, Detail: fmt.Sprintf("grave:%d", act.GraveIdx)})
+	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
+	g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1}, p, c)
 }
 
 // summonActions lists every summon p may make this turn: nil once the turn's summon is used.
@@ -260,6 +320,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.endPhase()
 	case ActChoose:
 		g.answer(act.ID)
+	case ActActivate:
+		g.activate(p, act)
 	}
 	// The action has fully resolved (a sacrifice's effects included): run the hand_empty check
 	// once, before decisions open.
