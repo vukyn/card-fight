@@ -1,10 +1,14 @@
-import type { Action } from "@/types";
+import type { Action, Card } from "@/types";
 
-/** Vietnamese menu label for one legal action, read from its structured fields (never from `id`). */
-export function actionLabel(a: Action): string {
+/**
+ * Vietnamese menu label for one legal action, read from its structured fields (never from `id`).
+ * A summon also shows its cost: the sacrifice count from the action, the HP from `card` (the hand
+ * card; display only, `legal` still decides what can be played).
+ */
+export function actionLabel(a: Action, card?: Card): string {
 	switch (a.type) {
 		case "summon":
-			return a.stance === "defense" ? "Summon (phòng thủ)" : "Summon (tấn công)";
+			return `${a.stance === "defense" ? "Summon (phòng thủ)" : "Summon (tấn công)"}${costSuffix(a, card)}`;
 		case "change_stance":
 			return "Đổi thế";
 		case "attack":
@@ -21,4 +25,12 @@ export function actionLabel(a: Action): string {
 			// Answered in the decision dialog, never from a card's menu.
 			return "Chọn";
 	}
+}
+
+
+function costSuffix(a: Action, card?: Card): string {
+	const parts: string[] = [];
+	if (a.sacrifice && a.sacrifice.length > 0) parts.push(`Hiến tế ${a.sacrifice.length}`);
+	if (card?.cost?.hp) parts.push(`Trả máu ${card.cost.hp}`);
+	return parts.length > 0 ? ` (${parts.join(" · ")})` : "";
 }

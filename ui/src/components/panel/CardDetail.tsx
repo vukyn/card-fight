@@ -36,7 +36,7 @@ export function CardDetail({ card, art, note, keywords }: CardDetailProps) {
 	return (
 		<Stack gap="2" align="center">
 			<Box w="full" maxW="56">
-				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" effect={card.text ? { trigger: card.trigger, text: card.text } : undefined} keywords={keywords} />
+				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" keywords={keywords} />
 			</Box>
 			{/* A token has no collector's code and no rarity: its line just says what it is. */}
 			{collectorLine && (

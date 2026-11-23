@@ -1,10 +1,11 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { EffectText } from "./EffectText";
+import { hasRules } from "@/utils";
+import { RulesText } from "./RulesText";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -37,9 +38,9 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
  * Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips.
  * A token gets a silver dashed frame and a circled "T" instead of the rarity gem.
  */
-export function FullArtFace({ card, image, rarity, size, effect: effectProp, keywords }: FaceProps) {
+export function FullArtFace({ card, image, rarity, size, keywords }: FaceProps) {
 	const spec = SPEC[size];
-	const effect = visibleEffect(size, effectProp);
+	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
 
 	return (
@@ -94,9 +95,9 @@ export function FullArtFace({ card, image, rarity, size, effect: effectProp, key
 				gradientFrom="blackAlpha.900"
 				gradientTo="transparent"
 			>
-				{effect && (
-					<Text lineClamp={4} fontSize={spec.effect} fontStyle="italic" textShadow={TEXT_SHADOW}>
-						<EffectText trigger={effect.trigger} text={effect.text} keywords={keywords} />
+				{showRules && (
+					<Text fontSize={spec.effect} fontStyle="italic" textShadow={TEXT_SHADOW}>
+						<RulesText card={card} keywords={keywords} />
 					</Text>
 				)}
 				<Flex justify="space-between" fontSize={spec.stat} fontWeight="800" lineHeight="1.35">

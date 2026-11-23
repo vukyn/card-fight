@@ -19,6 +19,8 @@ export interface FieldRowProps {
 	arrivingIdxs?: number[];
 	/** Empty slots the summon being placed may land in; copied from `legal`, never inferred. */
 	pickableIdxs?: number[];
+	/** Own monsters a summon may sacrifice, and the ones already picked; copied from `legal`. */
+	sacrifice?: { offered: number[]; chosen: number[] };
 }
 
 const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
@@ -30,7 +32,7 @@ const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
  * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
  * never dropped); empty ones (`null`) draw a dashed outline in their own place.
  */
-export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], pickableIdxs = [] }: FieldRowProps) {
+export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], pickableIdxs = [], sacrifice }: FieldRowProps) {
 	return (
 		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
 			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
@@ -47,6 +49,7 @@ export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs =
 						dimmed={actionableIdxs !== undefined && !actionableIdxs.includes(index)}
 						arriving={arrivingIdxs.includes(index)}
 						pickable={pickableIdxs.includes(index)}
+						sacrifice={sacrifice?.chosen.includes(index) ? "chosen" : sacrifice?.offered.includes(index) ? "offered" : undefined}
 					/>
 				);
 			})}

@@ -60,6 +60,9 @@ func occupied(g *Game, p PlayerID) int {
 	return n
 }
 
+// ForceGameOverForTest ends the game with winner, as a real game over would.
+func (g *Game) ForceGameOverForTest(winner PlayerID) { g.gameOver(winner, "test") }
+
 // QueueOfferForTest queues a decision for owner about c, as an effect's Offer would.
 func (g *Game) QueueOfferForTest(owner PlayerID, c Card) {
 	g.offers = append(g.offers, offer{owner: owner, card: c})

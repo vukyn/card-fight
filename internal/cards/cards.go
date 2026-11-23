@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -102,15 +103,26 @@ type printingYAML struct {
 }
 
 type cardYAML struct {
-	ID        string         `yaml:"id"`
-	No        int            `yaml:"no"`
-	Name      string         `yaml:"name"`
-	ATK       int            `yaml:"atk"`
-	DEF       int            `yaml:"def"`
-	Rarity    string         `yaml:"rarity"`
-	Printings []printingYAML `yaml:"printings"`
-	Effect    *Effect        `yaml:"effect"`
+	ID           string         `yaml:"id"`
+	No           int            `yaml:"no"`
+	Name         string         `yaml:"name"`
+	ATK          int            `yaml:"atk"`
+	DEF          int            `yaml:"def"`
+	Rarity       string         `yaml:"rarity"`
+	Printings    []printingYAML `yaml:"printings"`
+	Effect       *Effect        `yaml:"effect"`
+	Cost         *costYAML      `yaml:"cost"`
+	SelfDestruct []string       `yaml:"self_destruct"`
 }
+
+// costYAML keeps the keys as pointers so an explicit 0 is told from an absent key.
+type costYAML struct {
+	Sacrifice *int `yaml:"sacrifice"`
+	HP        *int `yaml:"hp"`
+}
+
+// Cost ranges: sacrifice 1-maxCostSacrifice, hp 1-maxStat.
+const maxCostSacrifice = 3
 
 type tokenYAML struct {
 	ID        string         `yaml:"id"`
@@ -239,6 +251,39 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 				card.Text = c.Effect.Text
 				card.Trigger = c.Effect.Trigger
+			}
+			if c.Cost != nil {
+				if c.Cost.Sacrifice == nil && c.Cost.HP == nil {
+					return nil, nil, nil, fmt.Errorf("%s: card %q cost needs sacrifice or hp", f, c.ID)
+				}
+				if v := c.Cost.Sacrifice; v != nil {
+					if *v < 1 || *v > maxCostSacrifice {
+						return nil, nil, nil, fmt.Errorf("%s: card %q cost.sacrifice %d out of range 1-%d", f, c.ID, *v, maxCostSacrifice)
+					}
+					card.Cost.Sacrifice = *v
+				}
+				if v := c.Cost.HP; v != nil {
+					if *v < 1 || *v > maxStat {
+						return nil, nil, nil, fmt.Errorf("%s: card %q cost.hp %d out of range 1-%d", f, c.ID, *v, maxStat)
+					}
+					card.Cost.HP = *v
+				}
+			}
+			if c.SelfDestruct != nil {
+				if len(c.SelfDestruct) == 0 {
+					return nil, nil, nil, fmt.Errorf("%s: card %q self_destruct must not be empty", f, c.ID)
+				}
+				seen := map[string]bool{}
+				for _, condition := range c.SelfDestruct {
+					if !slices.Contains(engine.SelfDestructConditions, condition) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q self_destruct %q must be one of %s", f, c.ID, condition, strings.Join(engine.SelfDestructConditions, "|"))
+					}
+					if seen[condition] {
+						return nil, nil, nil, fmt.Errorf("%s: card %q self_destruct %q listed twice", f, c.ID, condition)
+					}
+					seen[condition] = true
+				}
+				card.SelfDestruct = slices.Clone(c.SelfDestruct)
 			}
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effect: c.Effect}

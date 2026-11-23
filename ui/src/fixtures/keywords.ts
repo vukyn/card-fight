@@ -9,4 +9,19 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.graveyard",
     explain: "Kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.",
   },
+  { id: "sacrifice", label: "Hiến tế", color: "keyword.sacrifice", explain: "Muốn triệu hồi lá này, phải hiến tế số quái của mình trên field." },
+  { id: "blood", label: "Trả máu", color: "keyword.blood", explain: "Muốn triệu hồi lá này, phải trả số HP ghi trên lá." },
+  {
+    id: "self_destruct",
+    label: "Tự huỷ",
+    color: "keyword.self_destruct",
+    explain: "Lá này tự bị phá khi một trong các điều kiện sau xảy ra.",
+    conditions: [
+      { id: "after_attack", label: "sau khi đánh" },
+      { id: "own_turn_end", label: "cuối lượt của mình" },
+      { id: "opponent_turn_end", label: "cuối lượt đối phương" },
+      { id: "hand_empty", label: "khi hết bài trên tay" },
+      { id: "targeted", label: "khi bị nhắm đến" },
+    ],
+  },
 ];

@@ -34,4 +34,12 @@ describe("actionLabel", () => {
 	it("labels from the structured fields, never the id", () => {
 		expect(actionLabel(act("summon", { id: "attack:0:0", stance: "defense" }))).toBe("Summon (phòng thủ)");
 	});
+
+	it("a summon shows its cost: sacrifice count from the action, HP from the hand card", () => {
+		const summon = act("summon", { hand_idx: 0, stance: "attack", sacrifice: [0, 2] });
+		const card = { id: "dragon", name: "Dragon", atk: 5, def: 5, cost: { sacrifice: 2, hp: 3 } };
+		expect(actionLabel(summon, card)).toBe("Summon (tấn công) (Hiến tế 2 · Trả máu 3)");
+		expect(actionLabel(summon)).toBe("Summon (tấn công) (Hiến tế 2)");
+		expect(actionLabel(act("summon", { stance: "defense" }), { ...card, cost: { hp: 4 } })).toBe("Summon (phòng thủ) (Trả máu 4)");
+	});
 });

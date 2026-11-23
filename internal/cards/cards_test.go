@@ -453,3 +453,73 @@ func TestShippedEffectTriggers(t *testing.T) {
 		t.Fatalf("slime %q %q", c.Trigger, c.Text)
 	}
 }
+
+func slimeWith(extra string) string { return slimeYAML + extra }
+
+func TestCostParsed(t *testing.T) {
+	pool, _, err := poolFrom(t, slimeWith("    cost: { sacrifice: 2, hp: 3 }\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["slime"].Cost; got != (engine.Cost{Sacrifice: 2, HP: 3}) {
+		t.Fatalf("cost=%+v", got)
+	}
+}
+
+func TestCostRanges(t *testing.T) {
+	for _, c := range []struct{ name, yml, key string }{
+		{"sacrifice0", "    cost: { sacrifice: 0 }\n", "cost.sacrifice"},
+		{"sacrifice4", "    cost: { sacrifice: 4 }\n", "cost.sacrifice"},
+		{"hp0", "    cost: { hp: 0 }\n", "cost.hp"},
+		{"hp100", "    cost: { hp: 100 }\n", "cost.hp"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			_, _, err := poolFrom(t, slimeWith(c.yml))
+			wantErr(t, err, "a.yaml", "slime", c.key)
+		})
+	}
+}
+
+func TestSelfDestructParsed(t *testing.T) {
+	pool, _, err := poolFrom(t, slimeWith("    self_destruct: [after_attack, targeted]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := pool["slime"].SelfDestruct
+	if len(got) != 2 || got[0] != engine.SDAfterAttack || got[1] != engine.SDTargeted {
+		t.Fatalf("self_destruct=%v", got)
+	}
+}
+
+func TestSelfDestructInvalid(t *testing.T) {
+	for _, c := range []struct{ name, yml string }{
+		{"empty", "    self_destruct: []\n"},
+		{"unknown", "    self_destruct: [explode]\n"},
+		{"duplicate", "    self_destruct: [hand_empty, hand_empty]\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			_, _, err := poolFrom(t, slimeWith(c.yml))
+			wantErr(t, err, "a.yaml", "slime", "self_destruct")
+		})
+	}
+}
+
+func TestTokenRejectsCostAndSelfDestruct(t *testing.T) {
+	tok := "tokens:\n  - id: x_token\n    name: X\n    atk: 1\n    def: 1\n    printings: [{style: normal}]\n"
+	_, _, err := poolFrom(t, slimeYAML+tok+"    cost: { hp: 1 }\n")
+	wantErr(t, err, "cost")
+	_, _, err = poolFrom(t, slimeYAML+tok+"    self_destruct: [hand_empty]\n")
+	wantErr(t, err, "self_destruct")
+}
+
+func TestShippedCardsHaveNoCost(t *testing.T) {
+	pool, _, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, card := range pool {
+		if card.Cost != (engine.Cost{}) || len(card.SelfDestruct) != 0 {
+			t.Errorf("card %q has cost %+v or self_destruct %v; prices are the owner's", id, card.Cost, card.SelfDestruct)
+		}
+	}
+}

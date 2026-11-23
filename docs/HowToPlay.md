@@ -9,7 +9,7 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 ### Thiết lập
 
 - HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed.
-- Bài có `Name`, `ATK`, `DEF` (0–99).
+- Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
 - Đầu ván mỗi người rút **3** lá. Tung đồng xu chọn người đi trước. Lượt đếm từ 1.
 
 ### Một lượt
@@ -25,8 +25,13 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 | **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối phương |
 
 Giới hạn (tính chung Main 1 + Main 2):
-- **Summon**: tối đa 1 lần/lượt, chọn stance Attack hoặc Defense và một **ô trống** trên field. Field có **3** ô cố định (giao diện đánh số 1–3); hết ô trống thì không summon được.
+- **Summon**: tối đa 1 lần/lượt, chọn stance Attack hoặc Defense và một **ô trống** trên field, hoặc một ô vừa trống sau khi hiến tế. Field có **3** ô cố định (giao diện đánh số 1–3); hết ô trống thì không summon được, trừ lá có Hiến tế (hiến tế xong thì có ô trống).
 - **Đổi stance**: mỗi quái 1 lần/lượt. Quái **vừa summon**, quái **đã đổi stance** và quái **đã tấn công** trong lượt thì không đổi được. Quái bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của người sở hữu nó.
+
+Chi phí summon: một số lá có giá, ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; vẫn chỉ summon 1 lần mỗi lượt.
+- **Hiến tế N**: chọn đúng N quái của bạn trên field, kể cả token. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt **Xuống mộ**, không kích hoạt **Bị phá**.
+- **Trả máu N**: HP phải lớn hơn N, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
+- Không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.
 
 Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
@@ -50,15 +55,28 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có hai từ khoá:
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có năm từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
+- **Hiến tế**: muốn summon lá này, phải hiến tế số quái của bạn trên field.
+- **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.
+- **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).
 
 | tình huống | Bị phá | Xuống mộ |
 |---|---|---|
 | quái thua trận đánh (bị phá) | kích hoạt | kích hoạt |
 | lá bị bỏ từ tay ở phase End | - | kích hoạt |
+| quái bị hiến tế | - | kích hoạt |
+| quái tự huỷ | kích hoạt | kích hoạt |
+
+**Điều kiện Tự huỷ.** Lá có Tự huỷ ghi một hoặc nhiều điều kiện; chỉ cần một điều kiện xảy ra là quái bị phá (Bị phá rồi Xuống mộ, không mất HP). Mỗi lần kiểm tra chụp lại field một lần, rồi xét lần lượt từng ô, người đang có lượt trước. Chỉ kiểm tra khi ván chưa kết thúc.
+- **sau khi đánh**: ngay sau khi quái này tấn công xong, kể cả khi mục tiêu của nó cũng tự huỷ vì bị nhắm đến.
+- **cuối lượt của mình**: khi phase End của người sở hữu bắt đầu, trước khi bỏ bài.
+- **cuối lượt đối phương**: khi phase End của đối phương bắt đầu, trước khi họ bỏ bài.
+- **khi hết bài trên tay**: ngay khi người sở hữu hết bài trên tay, kể cả khi vừa summon lá cuối cùng. Chỉ kiểm tra một lần sau mỗi hành động.
+- **khi bị nhắm đến**: khi bị chọn làm mục tiêu tấn công: quái bị phá trước khi trận đánh diễn ra, kẻ tấn công vẫn tính là đã tấn công và không ai mất HP.
+Phase End chờ các lựa chọn hiệu ứng được trả lời.
 
 Ví dụ Goblin Scout: **Xuống mộ**, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ ở phase End). Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua. Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.
 
@@ -87,6 +105,7 @@ Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **B�
 | `H` | mở hướng dẫn "Cách chơi" |
 | `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng |
 | `Space` | bỏ qua phát lại nước đi của Claude |
+| bước hiến tế (khi summon lá có giá hiến tế) | chọn thế, rồi `←` `→` trỏ quái và `Enter` bật/tắt chọn, rồi chọn ô; `Esc` lùi một bước (về bước chọn quái với lựa chọn được giữ; ở bước chọn quái thì về menu thế) |
 | hộp thoại hiệu ứng | `←` `↑` `→` `↓` đổi lựa chọn, `Enter` chọn; `Esc` không làm gì (chọn `Bỏ qua` để từ chối); phím đấu bài tắt khi hộp thoại mở |
 
 **Chat**: khung chat ở panel phải để tán gẫu với một Claude riêng (không phải Claude đánh bài, nó không đọc chat). Tin tối đa 200 ký tự; Claude trả lời tối đa 3 câu mỗi lượt. Ô chat bị khoá khi Claude đang gõ, khi hết câu của lượt, hoặc khi chat tắt (công tắc Bật/Tắt).

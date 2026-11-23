@@ -20,6 +20,12 @@ export function pointerStep(s: CursorState, target: TablePointer, ctx: CursorCtx
 	}
 	// Picking a summon slot: a highlighted empty slot summons there; anything else cancels the
 	// step and is then handled as a normal click.
+	if (mode.kind === "sacrifice") {
+		// Choosing sacrifices: an offered monster toggles; anything else cancels and is handled as a normal click.
+		const idx = target.row === "myField" ? mode.candidates.indexOf(target.idx) : -1;
+		if (idx >= 0) return cursorReducer({ pos: { row: "myField", idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);
+		return pointerStep({ pos: mode.menuAt, mode: { kind: "browse" } }, target, ctx);
+	}
 	if (mode.kind === "slot") {
 		const idx = target.row === "myField" ? mode.slots.indexOf(target.idx) : -1;
 		if (idx >= 0) return cursorReducer({ pos: { row: "myField", idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);

@@ -248,7 +248,28 @@ func TestWorkdirKeywords(t *testing.T) {
 	if strings.Contains(md, "Khi bị phá") {
 		t.Error("CLAUDE.md must not quote the old \"Khi bị phá:\" effect prefix")
 	}
-	if strings.Contains(md, "Hiến tế") {
-		t.Error("CLAUDE.md must not name a keyword that is not live")
+}
+
+func TestWorkdirCosts(t *testing.T) {
+	m := newTestMatch(t, "m-costs")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	wants := []string{"Hiến tế", "Trả máu", "Tự huỷ", "summon:<hand>:<slot>:<stance>:<s1>,<s2>", "vừa trống sau khi hiến tế"}
+	for _, c := range cards.LiveKeywords() {
+		for _, cond := range c.Conditions {
+			wants = append(wants, cond.Label)
+		}
+	}
+	for _, w := range wants {
+		if !strings.Contains(md, w) {
+			t.Errorf("CLAUDE.md missing %q", w)
+		}
 	}
 }

@@ -74,6 +74,14 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				effects.push({ kind: "destroy", from: { row: FIELD_ROW[owner], idx }, owner, card: entry.card });
 				break;
 			}
+			case "sacrifice": {
+				// No `destroy` follows a sacrifice, so the card flies to the graveyard from here.
+				const idx = entry.slot ?? firstSlot(sideOf(owner).field, entry.card?.id, destroyed[owner]);
+				if (idx === undefined || !entry.card) break;
+				destroyed[owner].add(idx);
+				effects.push({ kind: "destroy", from: { row: FIELD_ROW[owner], idx }, owner, card: entry.card });
+				break;
+			}
 			case "draw":
 				effects.push({ kind: "draw", owner, card: owner === "me" ? entry.card : undefined });
 				break;

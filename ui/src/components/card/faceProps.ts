@@ -10,15 +10,8 @@ export interface FaceProps {
 	/** Drawn as a small mark in the face's corner; absent when the catalogue has no entry for the card. */
 	rarity?: Rarity;
 	size: CardSize;
-	/** A card's effect: the trigger keyword id and the body. Shown at detail size only. */
-	effect?: CardEffect;
-	/** Keyword catalogue the trigger is looked up in; without it only the body is drawn. */
+	/** Keyword catalogue the card's cost, self-destruct and trigger are looked up in; without it the rules show plain labels. */
 	keywords?: Keyword[];
-}
-
-export interface CardEffect {
-	trigger?: string;
-	text: string;
 }
 
 /** Fixed boxes for the table sizes, 63:88. `detail` fills its panel's width instead. */
@@ -32,12 +25,6 @@ export const CARD_RADIUS: Record<CardSize, string> = {
 	hand: "7px",
 	detail: "10px",
 };
-
-/** Effect text is unreadable on the table (board and hand); only the detail panel shows it. */
-export function visibleEffect(size: CardSize, effect?: CardEffect): CardEffect | undefined {
-	const text = effect?.text.trim();
-	return text && size === "detail" ? { trigger: effect?.trigger, text } : undefined;
-}
 
 /**
  * Name font size. On the table the size is fixed and a long name ends in "…" (the detail panel
