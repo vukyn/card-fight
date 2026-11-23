@@ -775,3 +775,32 @@ export const SquireArt: Story = {
 		});
 	},
 };
+
+/** The owner's Dragon Egg art in four printings (normal, foil, fullart, manga) at detail size. */
+const DRAGON_EGG_ART = [
+	{ style: "normal" as const, image: "/cards/img/dragon_egg.webp" },
+	{ style: "foil" as const, image: "/cards/img/dragon_egg.webp" },
+	{ style: "fullart" as const, image: "/cards/img/dragon_egg.webp" },
+	{ style: "manga" as const, image: "/cards/img/dragon_egg_manga.webp" },
+];
+
+export const DragonEggArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{DRAGON_EGG_ART.map(({ style, image }) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("dragon_egg")} image={image} style={style} rarity="rare" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(DRAGON_EGG_ART.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};

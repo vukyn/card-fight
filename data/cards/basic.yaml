@@ -126,6 +126,13 @@ cards:
     rarity: rare
     printings:
       - style: normal
+        image: dragon_egg.webp
+      - style: foil
+        image: dragon_egg.webp
+      - style: fullart
+        image: dragon_egg.webp
+      - style: manga
+        image: dragon_egg_manga.webp
   - id: goblin_queen
     no: 12
     name: Goblin Queen
