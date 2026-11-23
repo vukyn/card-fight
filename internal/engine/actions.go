@@ -25,6 +25,8 @@ type Action struct {
 	TargetIdx   int        `json:"target_idx"`
 	Direct      bool       `json:"direct"`
 	Stance      Stance     `json:"stance"`
+	// Sacrifice is the field slots a summon gives up to pay its cost.
+	Sacrifice []int `json:"sacrifice,omitempty"`
 }
 
 func newAction(id string, t ActionType) Action {
