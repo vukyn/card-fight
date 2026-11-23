@@ -521,6 +521,12 @@ func TestShippedCardsHaveNoCost(t *testing.T) {
 		if id == "legendary_dragon" { // the owner priced it (EFX-004): TestLegendaryDragonData pins it
 			continue
 		}
+		if id == "goblin_king" { // presence only (RUL-007): TestShippedGoblinKingPresence pins it
+			if c := card.Cost; c.Sacrifice != 0 || c.HP != 0 || len(card.SelfDestruct) != 0 {
+				t.Errorf("goblin_king has a price: cost %+v self_destruct %v", c, card.SelfDestruct)
+			}
+			continue
+		}
 		if card.Cost != (engine.Cost{}) || len(card.SelfDestruct) != 0 {
 			t.Errorf("card %q has cost %+v or self_destruct %v; prices are the owner's", id, card.Cost, card.SelfDestruct)
 		}
@@ -578,5 +584,65 @@ func TestActivatedTriggersParsed(t *testing.T) {
 		if pool["x"].Trigger != trigger {
 			t.Fatalf("trigger %q, want %q", pool["x"].Trigger, trigger)
 		}
+	}
+}
+
+func TestPresenceParsed(t *testing.T) {
+	for _, c := range []struct {
+		name, yml string
+		want      engine.Presence
+	}{
+		{"name", "    cost: { presence: { name: \"Goblin Queen\" } }\n", engine.Presence{Name: "Goblin Queen"}},
+		{"contains trimmed", "    cost: { presence: { contains: \" Goblin \" } }\n", engine.Presence{Contains: "Goblin"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			pool, _, err := poolFrom(t, slimeWith(c.yml))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := pool["slime"].Cost.Presence
+			if got == nil || *got != c.want {
+				t.Fatalf("presence=%+v, want %+v", got, c.want)
+			}
+		})
+	}
+	pool, _, err := poolFrom(t, slimeWith("    cost: { sacrifice: 1, hp: 2, presence: { name: Queen } }\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := pool["slime"].Cost; c.Sacrifice != 1 || c.HP != 2 || c.Presence == nil {
+		t.Fatalf("cost=%+v", c)
+	}
+}
+
+func TestPresenceInvalid(t *testing.T) {
+	for _, c := range []struct{ name, yml string }{
+		{"both", "    cost: { presence: { name: A, contains: B } }\n"},
+		{"neither", "    cost: { presence: {} }\n"},
+		{"empty", "    cost: { presence: { name: \"\" } }\n"},
+		{"blank", "    cost: { presence: { contains: \"   \" } }\n"},
+		{"too long", "    cost: { presence: { name: \"" + strings.Repeat("x", 41) + "\" } }\n"},
+		{"unknown key", "    cost: { presence: { nam: x } }\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			_, _, err := poolFrom(t, slimeWith(c.yml))
+			if c.name == "unknown key" {
+				// strict YAML decoding rejects it for the whole file, before any card id is known
+				wantErr(t, err, "a.yaml", "nam")
+				return
+			}
+			wantErr(t, err, "slime")
+		})
+	}
+}
+
+func TestShippedGoblinKingPresence(t *testing.T) {
+	pool, _, _, err := LoadPool(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := pool["goblin_king"].Cost.Presence
+	if p == nil || p.Name != "Goblin Queen" {
+		t.Fatalf("goblin_king presence=%+v", p)
 	}
 }

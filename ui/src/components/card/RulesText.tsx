@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
 import type { Card, Keyword } from "@/types";
-import { conditionLabel, costParts, keywordLabel } from "@/utils";
+import { conditionLabel, costParts, costSuffix, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
 import { KeywordToneContext, type KeywordTone } from "./keywordTone";
@@ -31,7 +31,16 @@ export function RulesText({ card, keywords, tone = "dark" }: RulesTextProps) {
 	}
 	for (const part of parts) {
 		const keyword = find(part.id);
-		const label = `${keywordLabel(part.id, keywords)} (${part.amount})`;
+		if (part.id === "presence") {
+			const label = keywordLabel(part.id, keywords);
+			items.push(
+				<>
+					{keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label} {costSuffix(part)}
+				</>,
+			);
+			continue;
+		}
+		const label = `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`;
 		items.push(keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label);
 	}
 	if (card.self_destruct?.length) {

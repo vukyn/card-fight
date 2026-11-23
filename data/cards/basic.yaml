@@ -270,6 +270,8 @@ cards:
     atk: 8
     def: 6
     rarity: legendary
+    cost:
+      presence: { name: "Goblin Queen" }
     printings:
       - style: normal
         image: goblin_king.webp

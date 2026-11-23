@@ -18,6 +18,7 @@ export const EXAMPLE_CARDS = {
 	 * and a price in HP (an example only: the real Goblin Queen is free).
 	 */
 	sacrificeDragon: { id: "legendary_dragon", name: "Legendary Dragon", atk: 9, def: 7, cost: { sacrifice: 2 }, trigger: "kill", text: "+1 ATK." },
+	presenceKing: { id: "goblin_king", name: "Goblin King", atk: 8, def: 6, cost: { presence: { name: "Goblin Queen" } } },
 	bloodQueen: { id: "goblin_queen", name: "Goblin Queen", atk: 6, def: 5, cost: { hp: 5 } },
 } satisfies Record<string, Card>;
 

@@ -3,6 +3,7 @@ import { effectLine } from "./effectLine";
 
 /** Labels used when the keyword catalogue is not loaded; the server's catalogue wins when present. */
 const FALLBACK_LABEL: Record<string, string> = {
+	presence: "Hiện diện",
 	sacrifice: "Hiến tế",
 	blood: "Trả máu",
 	self_destruct: "Tự huỷ",
@@ -25,12 +26,23 @@ export function conditionLabel(id: string, keywords: Keyword[] | undefined): str
 	return known?.label ?? FALLBACK_CONDITION[id] ?? id;
 }
 
-/** The cost parts of a card, in display order: `{ id: keyword id, amount }`. */
-export function costParts(card: Card): { id: "sacrifice" | "blood"; amount: number }[] {
-	const parts: { id: "sacrifice" | "blood"; amount: number }[] = [];
+/** One cost part: `presence` carries its already formatted condition text, the others an amount. */
+export type CostPart = { id: "presence"; text: string } | { id: "sacrifice" | "blood"; amount: number };
+
+/** The cost parts of a card, in display order: presence first, then sacrifice, then blood. */
+export function costParts(card: Card): CostPart[] {
+	const parts: CostPart[] = [];
+	const presence = card.cost?.presence;
+	if (presence?.name) parts.push({ id: "presence", text: `("${presence.name}")` });
+	else if (presence?.contains) parts.push({ id: "presence", text: `(tên có "${presence.contains}")` });
 	if (card.cost?.sacrifice) parts.push({ id: "sacrifice", amount: card.cost.sacrifice });
 	if (card.cost?.hp) parts.push({ id: "blood", amount: card.cost.hp });
 	return parts;
+}
+
+/** The text after a cost keyword: `(2)` for an amount, the condition for presence. */
+export function costSuffix(part: CostPart): string {
+	return "text" in part ? part.text : `(${part.amount})`;
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): taunt, cost, self-destruct, effect. */
@@ -39,7 +51,7 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[
 	if (card.taunt) lines.push(keywordLabel("taunt", keywords));
 	const parts = costParts(card);
 	if (parts.length > 0) {
-		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} (${part.amount})`).join(" · "));
+		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`).join(" · "));
 	}
 	if (card.self_destruct && card.self_destruct.length > 0) {
 		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");

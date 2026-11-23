@@ -12,6 +12,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/vukyn/card-fight/internal/engine"
 
@@ -126,9 +127,18 @@ type cardYAML struct {
 
 // costYAML keeps the keys as pointers so an explicit 0 is told from an absent key.
 type costYAML struct {
-	Sacrifice *int `yaml:"sacrifice"`
-	HP        *int `yaml:"hp"`
+	Sacrifice *int          `yaml:"sacrifice"`
+	HP        *int          `yaml:"hp"`
+	Presence  *presenceYAML `yaml:"presence"`
 }
+
+// presenceYAML: exactly one of name / contains, 1-maxPresenceText characters after trimming.
+type presenceYAML struct {
+	Name     *string `yaml:"name"`
+	Contains *string `yaml:"contains"`
+}
+
+const maxPresenceText = 40
 
 // Cost ranges: sacrifice 1-maxCostSacrifice, hp 1-maxStat.
 const maxCostSacrifice = 3
@@ -262,8 +272,28 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				card.Trigger = c.Effect.Trigger
 			}
 			if c.Cost != nil {
-				if c.Cost.Sacrifice == nil && c.Cost.HP == nil {
-					return nil, nil, nil, fmt.Errorf("%s: card %q cost needs sacrifice or hp", f, c.ID)
+				if c.Cost.Sacrifice == nil && c.Cost.HP == nil && c.Cost.Presence == nil {
+					return nil, nil, nil, fmt.Errorf("%s: card %q cost needs sacrifice, hp or presence", f, c.ID)
+				}
+				if pr := c.Cost.Presence; pr != nil {
+					if (pr.Name == nil) == (pr.Contains == nil) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q cost.presence needs exactly one of name or contains", f, c.ID)
+					}
+					text, key := "", "name"
+					if pr.Name != nil {
+						text = *pr.Name
+					} else {
+						text, key = *pr.Contains, "contains"
+					}
+					text = strings.TrimSpace(text)
+					if n := utf8.RuneCountInString(text); n < 1 || n > maxPresenceText {
+						return nil, nil, nil, fmt.Errorf("%s: card %q cost.presence.%s must be 1-%d characters", f, c.ID, key, maxPresenceText)
+					}
+					if key == "name" {
+						card.Cost.Presence = &engine.Presence{Name: text}
+					} else {
+						card.Cost.Presence = &engine.Presence{Contains: text}
+					}
 				}
 				if v := c.Cost.Sacrifice; v != nil {
 					if *v < 1 || *v > maxCostSacrifice {

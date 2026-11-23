@@ -163,7 +163,22 @@ func (g *Game) summonActions(p PlayerID) []Action {
 		if c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP {
 			continue
 		}
+		var matching []int // own slots holding a monster that satisfies the presence condition
+		if pr := c.Cost.Presence; pr != nil {
+			for _, s := range occupied {
+				if pr.Matches(g.fields[p][s].Card.Name) {
+					matching = append(matching, s)
+				}
+			}
+			if len(matching) == 0 {
+				continue
+			}
+		}
 		for _, set := range combinations(occupied, c.Cost.Sacrifice) {
+			// A sacrifice set must leave a matching monster on the field.
+			if len(matching) > 0 && !slices.ContainsFunc(matching, func(s int) bool { return !slices.Contains(set, s) }) {
+				continue
+			}
 			for _, s := range mergeSlots(free, set) {
 				for _, st := range []Stance{StanceAttack, StanceDefense} {
 					id := fmt.Sprintf("summon:%d:%d:%s", h, s, st)

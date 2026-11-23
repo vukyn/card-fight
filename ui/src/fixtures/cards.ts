@@ -43,12 +43,18 @@ const EFFECTS: Record<string, { trigger: string; text: string }> = {
   slime: { trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." },
 };
 
+/** Summon cost per fixture card, as the server sends it. */
+const COSTS: Record<string, NonNullable<Card["cost"]>> = {
+  goblin_king: { presence: { name: "Goblin Queen" } },
+};
+
 const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) => ({
   id,
   name,
   atk,
   def,
   ...EFFECTS[id],
+  ...(COSTS[id] && { cost: COSTS[id] }),
   series: { code: "BAS", name: "Basic" },
   no: index + 1,
   rarity,

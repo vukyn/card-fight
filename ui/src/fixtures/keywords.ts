@@ -9,6 +9,7 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.graveyard",
     explain: "Kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.",
   },
+  { id: "presence", label: "Hiện diện", color: "keyword.presence", explain: "Chỉ summon được lá này khi trên field của bạn có quái mang tên đã ghi (quái hoặc token). Quái đó không bị tiêu hao." },
   { id: "sacrifice", label: "Hiến tế", color: "keyword.sacrifice", explain: "Muốn triệu hồi lá này, phải hiến tế số quái của mình trên field." },
   { id: "blood", label: "Trả máu", color: "keyword.blood", explain: "Muốn triệu hồi lá này, phải trả số HP ghi trên lá." },
   {

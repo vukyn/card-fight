@@ -103,6 +103,20 @@ export const DetailNoEffect: Story = {
 	},
 };
 
+/** A presence-only cost is rules text: the detail prints it instead of "Chưa có hiệu ứng". */
+export const DetailPresenceOnly: Story = {
+	render: () => (
+		<Box p="6" bg="panel.bg" w="2xl">
+			<CatalogDetail card={base("goblin_king")} keywords={KEYWORDS} />
+		</Box>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByText("Chưa có hiệu ứng")).toBeNull();
+		await expect(canvasElement.querySelector("[data-rules]")?.textContent).toBe('Hiện diện ("Goblin Queen")');
+	},
+};
+
 export const DetailWithScript: Story = {
 	render: () => (
 		<Box p="4" maxW="720px">

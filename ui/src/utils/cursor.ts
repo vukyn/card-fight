@@ -137,10 +137,13 @@ const sameSlots = (a: number[] | undefined, b: number[]) => a !== undefined && a
 function sacrificeStep(handIdx: number, stance: string, menuAt: CursorPos, chosen: number[], legal: Action[]): CursorState | undefined {
 	const summons = summonsOf(handIdx, stance, legal).filter((a) => a.sacrifice !== undefined && a.sacrifice.length > 0);
 	if (summons.length === 0) return undefined;
-	const candidates = uniqueSorted(summons.flatMap((a) => a.sacrifice ?? []));
+	// Only slots that keep the choice so far extendable to a legal set: a full choice is then always legal.
+	const extendable = summons.filter((a) => chosen.every((slot) => a.sacrifice?.includes(slot)));
+	if (extendable.length === 0) return undefined;
+	const candidates = uniqueSorted(extendable.flatMap((a) => a.sacrifice ?? []));
 	return {
 		pos: { row: "myField", idx: candidates[0] },
-		mode: { kind: "sacrifice", handIdx, stance, need: summons[0].sacrifice?.length ?? 0, candidates, chosen, idx: 0, menuAt },
+		mode: { kind: "sacrifice", handIdx, stance, need: extendable[0].sacrifice?.length ?? 0, candidates, chosen, idx: 0, menuAt },
 	};
 }
 
@@ -315,8 +318,12 @@ export function cursorReducer(
 			const has = mode.chosen.includes(slot);
 			if (!has && mode.chosen.length >= step.mode.need) return { state: s };
 			const chosen = has ? mode.chosen.filter((x) => x !== slot) : uniqueSorted([...mode.chosen, slot]);
-			const next: CursorState = { pos: s.pos, mode: { ...step.mode, idx: Math.min(mode.idx, step.mode.candidates.length - 1), chosen } };
-			if (chosen.length !== step.mode.need) return { state: next };
+			const grown = sacrificeStep(mode.handIdx, mode.stance, mode.menuAt, chosen, ctx.legal);
+			// No legal set holds this choice: ignore the pick rather than stall on a full selection.
+			if (!grown || grown.mode.kind !== "sacrifice") return { state: has ? browse(anchor(mode.menuAt, stops)) : s };
+			const at = Math.max(grown.mode.candidates.indexOf(slot), 0);
+			const next: CursorState = { pos: { row: "myField", idx: grown.mode.candidates[at] }, mode: { ...grown.mode, idx: at, chosen } };
+			if (chosen.length !== grown.mode.need) return { state: next };
 			const matching = summonsOf(mode.handIdx, mode.stance, ctx.legal).filter((a) => sameSlots(a.sacrifice, chosen));
 			if (matching.length === 0) return { state: next };
 			if (matching.length === 1) return { state: browse(mode.menuAt), send: matching[0].id };

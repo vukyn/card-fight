@@ -399,15 +399,25 @@ describe("cursor", () => {
 			expect(out.state.mode.kind === "sacrifice" && out.state.mode.chosen).toEqual([0, 2]);
 		});
 
-		it("a full choice that matches no legal summon stays put, and more picks are ignored", () => {
-			// {0,1,2} subsets are all legal here, so drop {1,2} to make it illegal.
+		it("only offers candidates that keep the choice extendable to a legal set", () => {
+			// Presence at slot 0: every legal set contains slot 0, so {1,2} is never a legal pick.
 			const narrow = { view: base.view, legal: legal.filter((a) => a.sacrifice?.join() !== "1,2") };
-			const out = ["right", "enter", "right", "enter", "left", "left", "enter"].reduce(
-				(acc, e) => cursorReducer(acc.state, e as CursorEvent, narrow),
-				{ state: cursorReducer(cursorReducer(hand0, "enter", narrow).state, "enter", narrow).state } as { state: CursorState; send?: string },
-			);
-			expect(out.send).toBeUndefined();
-			expect(out.state.mode.kind === "sacrifice" && out.state.mode.chosen).toEqual([1, 2]);
+			const run = (...events: CursorEvent[]) =>
+				events.reduce(
+					(acc, e) => cursorReducer(acc.state, e, narrow),
+					{ state: cursorReducer(cursorReducer(hand0, "enter", narrow).state, "enter", narrow).state } as { state: CursorState; send?: string },
+				);
+			// Picking 1 first leaves only 0 (and 1 itself) to go on with; 2 is no longer offered.
+			const afterOne = run("right", "enter");
+			const mode = afterOne.state.mode;
+			expect(mode.kind === "sacrifice" && mode.candidates).toEqual([0, 1]);
+			expect(mode.kind === "sacrifice" && mode.chosen).toEqual([1]);
+			// A full choice is therefore always a legal set.
+			const legalPick = run("right", "enter", "left", "enter");
+			expect(legalPick.state.mode.kind).toBe("slot");
+			// Unpicking widens the offer again.
+			const back = run("right", "enter", "enter");
+			expect(back.state.mode.kind === "sacrifice" && back.state.mode.candidates).toEqual([0, 1, 2]);
 		});
 
 		it("a summon with no sacrifice keeps the old flow", () => {

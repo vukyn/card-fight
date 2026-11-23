@@ -155,3 +155,31 @@ export const Vanilla: Story = {
 		await expect(canvasElement.querySelector("[data-rules]")?.textContent).toBe("");
 	},
 };
+
+const goblinQueenCost = { presence: { name: "Goblin Queen" } };
+
+export const PresenceOnly: Story = {
+	args: { card: { ...base, cost: goblinQueenCost } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelector("[data-rules]")?.textContent).toBe('Hiện diện ("Goblin Queen")');
+		await userEvent.hover(canvas.getByText("Hiện diện"));
+		await waitFor(() => expect(screen.getByText(explain("presence"))).toBeVisible());
+	},
+};
+
+export const PresenceWithSacrifice: Story = {
+	args: { card: { ...base, cost: { ...goblinQueenCost, sacrifice: 1 } } },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-rules]")?.textContent).toBe('Hiện diện ("Goblin Queen") · Hiến tế (1)');
+	},
+};
+
+export const PresenceContains: Story = {
+	args: { card: { ...base, cost: { presence: { contains: "Goblin" } } } },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-rules]")?.textContent).toBe('Hiện diện (tên có "Goblin")');
+	},
+};
+
+export const PresenceOnDarkPanel: Story = { ...PresenceWithSacrifice, render: onDarkPanel, play: undefined };

@@ -16,8 +16,8 @@ export interface Card {
   text?: string;
   /** Keyword id of the effect's trigger (`destroyed`, `graveyard`); absent for a card with no effect. */
   trigger?: string;
-  /** Summon cost; absent for a free card. `sacrifice` own monsters to give up, `hp` to pay. */
-  cost?: { sacrifice?: number; hp?: number };
+  /** Summon cost; absent for a free card. `sacrifice` own monsters to give up, `hp` to pay, `presence` a monster (by `name` or a `contains` part) that must already be on your field. */
+  cost?: { sacrifice?: number; hp?: number; presence?: { name?: string; contains?: string } };
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
   taunt?: boolean;
   /** Self-destruct condition ids (see the `self_destruct` keyword's `conditions`); absent when the card never self-destructs. */
