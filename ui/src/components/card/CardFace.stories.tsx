@@ -6,6 +6,7 @@ import type { PrintingStyle, Rarity } from "@/types";
 import { card, CATALOG, STYLES, TOKEN_STYLES } from "@/fixtures";
 import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
 import { CardBack, CardFace, type CardState } from "@/components/card";
+import type { CardEffect } from "@/components/card/faceProps";
 
 // Every story renders all five printings side by side, so a change to one face is always
 // seen next to the others. A face follows the card's own printing; there is no global skin.
@@ -51,20 +52,20 @@ function artOf(id: string, style: PrintingStyle): string | undefined {
 }
 
 /** One card at every size, in a row. */
-function AllSizes({ id, style, effectText, withArt = true }: { id: string; style: PrintingStyle; effectText?: string; withArt?: boolean }) {
+function AllSizes({ id, style, effect, withArt = true }: { id: string; style: PrintingStyle; effect?: CardEffect; withArt?: boolean }) {
 	const image = withArt ? artOf(id, style) : undefined;
 	const rarity = CATALOG[id].rarity;
 	return (
 		<Flex gap="5" align="flex-end" wrap="wrap">
 			<Labeled caption="board">
-				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="board" effectText={effectText} />
+				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="board" effect={effect} />
 			</Labeled>
 			<Labeled caption="hand">
-				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="hand" effectText={effectText} />
+				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="hand" effect={effect} />
 			</Labeled>
 			<Labeled caption="detail (240px)">
 				<Box w="240px">
-					<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="detail" effectText={effectText} />
+					<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="detail" effect={effect} />
 				</Box>
 			</Labeled>
 		</Flex>
@@ -128,7 +129,7 @@ export const WithEffect: Story = {
 	render: () => (
 		<Showcase
 			render={(style) => (
-				<AllSizes id="dragon_whelp" style={style} effectText={EFFECT} />
+				<AllSizes id="dragon_whelp" style={style} effect={{ text: EFFECT }} />
 			)}
 		/>
 	),
@@ -245,13 +246,13 @@ function PrintingSheet({ style }: { style: PrintingStyle }) {
 				<Heading as="h2" size="md">
 					{PRINTING_LABEL[style]} · có art
 				</Heading>
-				<AllSizes id="knight" style={style} effectText={EFFECT} />
+				<AllSizes id="knight" style={style} effect={{ text: EFFECT }} />
 			</Stack>
 			<Stack gap="3">
 				<Heading as="h2" size="md">
 					{PRINTING_LABEL[style]} · không art
 				</Heading>
-				<AllSizes id="berserker" style={style} effectText={EFFECT} withArt={false} />
+				<AllSizes id="berserker" style={style} effect={{ text: EFFECT }} withArt={false} />
 			</Stack>
 		</Stack>
 	);

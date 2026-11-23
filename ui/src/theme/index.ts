@@ -158,6 +158,15 @@ const config = defineConfig({
 					atk: { value: "#ff7a7a" },
 					def: { value: "#7ab8ff" },
 				},
+				// Effect keyword chips: each carries its own fill and ink, so it reads on parchment and on
+				// the dark panel alike (every pair clears 4.5:1). Yellow and red are the owner's choice.
+				keyword: {
+					destroyed: { bg: { value: "#f08a24" }, fg: { value: "#2a1500" } },
+					graveyard: { bg: { value: "#6d3fb8" }, fg: { value: "#ffffff" } },
+					sacrifice: { bg: { value: "#f2c94c" }, fg: { value: "#2b2100" } },
+					blood: { bg: { value: "#c0392b" }, fg: { value: "#ffffff" } },
+					self_destruct: { bg: { value: "#5f6673" }, fg: { value: "#ffffff" } },
+				},
 				parchment: {
 					bg: { value: "#f1e4c3" },
 					edge: { value: "#8a6d3b" },

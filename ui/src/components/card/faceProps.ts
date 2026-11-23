@@ -1,4 +1,4 @@
-import type { Card, Rarity } from "@/types";
+import type { Card, Keyword, Rarity } from "@/types";
 
 export type CardSize = "board" | "hand" | "detail";
 export type CardState = "idle" | "cursor" | "selected" | "dimmed" | "used";
@@ -10,7 +10,15 @@ export interface FaceProps {
 	/** Drawn as a small mark in the face's corner; absent when the catalogue has no entry for the card. */
 	rarity?: Rarity;
 	size: CardSize;
-	effectText?: string;
+	/** A card's effect: the trigger keyword id and the body. Shown at detail size only. */
+	effect?: CardEffect;
+	/** Keyword catalogue the trigger is looked up in; without it only the body is drawn. */
+	keywords?: Keyword[];
+}
+
+export interface CardEffect {
+	trigger?: string;
+	text: string;
 }
 
 /** Fixed boxes for the table sizes, 63:88. `detail` fills its panel's width instead. */
@@ -26,9 +34,9 @@ export const CARD_RADIUS: Record<CardSize, string> = {
 };
 
 /** Effect text is unreadable on the table (board and hand); only the detail panel shows it. */
-export function visibleEffect(size: CardSize, effectText?: string): string | undefined {
-	const text = effectText?.trim();
-	return text && size === "detail" ? text : undefined;
+export function visibleEffect(size: CardSize, effect?: CardEffect): CardEffect | undefined {
+	const text = effect?.text.trim();
+	return text && size === "detail" ? { trigger: effect?.trigger, text } : undefined;
 }
 
 /**

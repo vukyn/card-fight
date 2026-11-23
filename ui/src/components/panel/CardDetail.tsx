@@ -1,5 +1,5 @@
 import { Box, Flex, Stack, Text } from "@chakra-ui/react";
-import type { Card } from "@/types";
+import type { Card, Keyword } from "@/types";
 import { CardFace } from "@/components/card";
 import { collectorCode, PRINTING_LABEL, RARITY_LABEL, type CardArtResult } from "@/utils";
 
@@ -9,13 +9,15 @@ export interface CardDetailProps {
 	art?: CardArtResult;
 	/** Free caption under the card, e.g. its stance or a hint about why it is there. */
 	note?: string;
+	/** Keyword catalogue for the effect chip; without it only the effect body shows. */
+	keywords?: Keyword[];
 }
 
 /**
  * The card under the cursor at reading size, with its collector's code (a token says `Token` instead);
  * a hint when there is none.
  */
-export function CardDetail({ card, art, note }: CardDetailProps) {
+export function CardDetail({ card, art, note, keywords }: CardDetailProps) {
 	if (!card) {
 		return (
 			<Flex align="center" justify="center" minH="40" px="4" textAlign="center">
@@ -34,7 +36,7 @@ export function CardDetail({ card, art, note }: CardDetailProps) {
 	return (
 		<Stack gap="2" align="center">
 			<Box w="full" maxW="56">
-				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" effectText={card.text} />
+				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" effect={card.text ? { trigger: card.trigger, text: card.text } : undefined} keywords={keywords} />
 			</Box>
 			{/* A token has no collector's code and no rarity: its line just says what it is. */}
 			{collectorLine && (

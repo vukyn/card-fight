@@ -514,7 +514,7 @@ function EffectsSection({ catalog }: CatalogProps) {
 			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start">
 				<Figure caption="Chữ hiệu ứng chỉ hiện ở khung chi tiết, khi con trỏ nằm trên lá.">
 					<Box w="48">
-						<CardFace card={scout} image={art.image} style={art.style} rarity={art.info?.rarity} size="detail" effectText={scout.text} />
+						<CardFace card={scout} image={art.image} style={art.style} rarity={art.info?.rarity} size="detail" effect={scout.text ? { text: scout.text } : undefined} />
 					</Box>
 				</Figure>
 				<Stack gap="3">
@@ -535,7 +535,7 @@ function EffectsSection({ catalog }: CatalogProps) {
 			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start" data-testid="slime-effect">
 				<Figure caption="Slime: hiệu ứng hỏi người sở hữu chọn.">
 					<Box w="48">
-						<CardFace card={slime} image={slimeArt.image} style={slimeArt.style} rarity={slimeArt.info?.rarity} size="detail" effectText={slime.text} />
+						<CardFace card={slime} image={slimeArt.image} style={slimeArt.style} rarity={slimeArt.info?.rarity} size="detail" effect={slime.text ? { text: slime.text } : undefined} />
 					</Box>
 				</Figure>
 				<Stack gap="3">
