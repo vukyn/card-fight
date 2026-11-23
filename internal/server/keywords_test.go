@@ -21,12 +21,34 @@ func TestKeywordsEndpoint(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		t.Fatal(err)
 	}
-	if resp.StatusCode != 200 || len(out) != 2 || out[0]["label"] != "Bị phá" || out[1]["label"] != "Xuống mộ" {
+	if resp.StatusCode != 200 || len(out) != 5 || out[0]["label"] != "Bị phá" || out[1]["label"] != "Xuống mộ" {
 		t.Fatalf("status=%d out=%v", resp.StatusCode, out)
 	}
 	for _, k := range out {
 		if _, has := k["live"]; has {
 			t.Fatalf("live must not be serialised: %v", k)
+		}
+	}
+}
+
+func TestKeywordsEndpointConditions(t *testing.T) {
+	ts := cardsServer(t, t.TempDir(), nil)
+	resp, err := http.Get(ts.URL + "/api/keywords")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range out {
+		conds, has := k["conditions"]
+		if (k["id"] == "self_destruct") != has {
+			t.Fatalf("%v: conditions = %v", k["id"], conds)
+		}
+		if has && len(conds.([]any)) != 5 {
+			t.Fatalf("conditions = %v", conds)
 		}
 	}
 }

@@ -57,6 +57,9 @@ var eventVerbs = map[engine.EventType]string{
 	engine.EvDamage:       "mất HP",
 	engine.EvDestroy:      "bị phá quái",
 	engine.EvDiscard:      "bỏ bài",
+	engine.EvCost:         "trả máu để triệu hồi",
+	engine.EvSacrifice:    "hiến tế quái",
+	engine.EvSelfDestruct: "quái tự huỷ",
 	engine.EvEndTurn:      "kết thúc lượt",
 	engine.EvGameOver:     "ván kết thúc",
 }

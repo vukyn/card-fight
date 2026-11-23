@@ -47,7 +47,23 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
 - Từ khóa hiệu ứng (mỗi lá có `trigger` chỉ từ khóa của nó):
 {{range .Keywords}}  - **{{.Label}}** (trigger "{{.ID}}"): {{.Explain}}
-{{end}}- Tay tối đa 5 lá khi kết thúc lượt (xem End).
+{{end}}- **Chi phí summon**: một lá có thể có `cost` trong view: `{"sacrifice": X, "hp": Y}` (Hiến tế X, Trả máu Y).
+  - **Trả máu**: summon mất Y HP, và chỉ hợp lệ khi HP của bạn **còn lớn hơn** Y (không bao giờ tự giết mình bằng chi phí).
+  - **Hiến tế**: phải đưa X quái của bạn trên field (kể cả quái con/token) vào mộ. Lá mới được vào chính ô vừa hiến tế.
+    Hiến tế chỉ kích hoạt **Xuống mộ** của quái bị hiến tế, **không** kích hoạt Bị phá.
+  - Action id có kèm ô bị hiến tế: `summon:<hand>:<slot>:<stance>:<s1>,<s2>` (action còn có trường `sacrifice` liệt kê các ô đó).
+    Lá không tốn hiến tế hay chỉ tốn HP thì dùng id ngắn `summon:<hand>:<slot>:<stance>`. Chỉ chọn id có trong `legal`.
+  - Sự kiện `cost` (HP đã trả) và `sacrifice` (quái rời field để trả chi phí) xuất hiện khi summon.
+- **Tự huỷ**: một lá có thể có `self_destruct` trong view, là danh sách điều kiện; điều kiện nào xảy ra trước thì quái tự vào mộ
+  (tính là bị phá: kích hoạt Bị phá rồi Xuống mộ, chủ không mất HP; sự kiện `self_destruct` ghi điều kiện, rồi `destroy`).
+  - `after_attack` (sau khi đánh): ngay sau khi đòn tấn công của nó được giải quyết mà nó còn trên field (kể cả khi mục tiêu tự huỷ vì `targeted`, hoặc đánh thẳng).
+  - `own_turn_end` (cuối lượt của mình): khi phase End của chủ nó bắt đầu, trước khi bỏ bài; lá summon trong lượt nào thì đi ngay cuối lượt đó.
+  - `opponent_turn_end` (cuối lượt đối phương): khi phase End của đối thủ bắt đầu, tức là nó trụ qua đúng một lượt đối thủ rồi đi.
+  - `hand_empty` (khi hết bài trên tay): bất cứ khi nào tay chủ nó rỗng, kiểm tra sau mỗi action. **Summon nó bằng lá cuối cùng trên tay thì nó bị phá ngay**
+    (cố ý). Nếu cùng action đó rút được bài (ví dụ Goblin Scout bị hiến tế rút 1 lá) thì tay không rỗng và nó ở lại.
+  - `targeted` (khi bị nhắm đến): khi đối thủ chọn nó làm mục tiêu tấn công, nó tự huỷ **trước** trận: không có battle, không ai mất HP,
+    nhưng lá tấn công vẫn tính là đã tấn công lượt này.
+- Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
 `view.me.field` và `view.opponent.field` luôn có đúng 3 phần tử; chỉ số phần tử là **id ô** (0, 1, 2).

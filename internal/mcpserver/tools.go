@@ -174,7 +174,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "play",
-		Description: "Play one legal action by id. A summon names its empty field slot: summon:<hand>:<slot>:<attack|defense>. A decision is answered with choose:<option id>. Each card's trigger names its effect keyword. A non-empty one-sentence reason is required. Returns the resulting events.",
+		Description: "Play one legal action by id. A summon names its empty field slot: summon:<hand>:<slot>:<attack|defense>; a card with a sacrifice cost adds the slots to sacrifice (action.sacrifice): summon:<hand>:<slot>:<stance>:<s1>,<s2>. A decision is answered with choose:<option id>. Each card's trigger names its effect keyword. A non-empty one-sentence reason is required. Returns the resulting events.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in playInput) (*mcp.CallToolResult, any, error) {
 		if strings.TrimSpace(in.Reason) == "" {
 			_, legal := m.View(me)
