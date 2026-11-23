@@ -161,6 +161,11 @@ cards:
     rarity: rare
     printings:
       - style: normal
+        image: battle_mage.webp
+      - style: foil
+        image: battle_mage.webp
+      - style: fullart
+        image: battle_mage.webp
   - id: iron_fortress
     no: 14
     name: Iron Fortress
