@@ -1,0 +1,64 @@
+package server
+
+import (
+	"encoding/json"
+	"net/http"
+	"testing"
+
+	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/engine"
+	"net/http/httptest"
+)
+
+func TestKeywordsEndpoint(t *testing.T) {
+	ts := cardsServer(t, t.TempDir(), nil)
+	resp, err := http.Get(ts.URL + "/api/keywords")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != 200 || len(out) != 2 || out[0]["label"] != "Bị phá" || out[1]["label"] != "Xuống mộ" {
+		t.Fatalf("status=%d out=%v", resp.StatusCode, out)
+	}
+	for _, k := range out {
+		if _, has := k["live"]; has {
+			t.Fatalf("live must not be serialised: %v", k)
+		}
+	}
+}
+
+func TestCardsEndpointTrigger(t *testing.T) {
+	pool := map[string]engine.Card{
+		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 1, DEF: 1, Trigger: "graveyard"},
+		"plain":        {ID: "plain", Name: "Plain", ATK: 1, DEF: 1},
+	}
+	s := New(Config{RunsDir: t.TempDir()}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	t.Cleanup(s.Close)
+	resp, err := http.Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range out {
+		switch c["id"] {
+		case "goblin_scout":
+			if c["trigger"] != "graveyard" {
+				t.Fatalf("goblin_scout = %v", c)
+			}
+		case "plain":
+			if _, has := c["trigger"]; has {
+				t.Fatalf("plain has trigger: %v", c)
+			}
+		}
+	}
+}

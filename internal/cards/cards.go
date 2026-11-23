@@ -80,10 +80,6 @@ const (
 	TriggerGraveyard = "graveyard"
 )
 
-// keywordLabels are the display labels an effect body must not repeat: the UI
-// prints the label from the trigger. Task 5 replaces this with cards.Keywords().
-var keywordLabels = []string{"Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ"}
-
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
 func bodyRepeatsKeyword(text string) bool {
@@ -91,8 +87,8 @@ func bodyRepeatsKeyword(text string) bool {
 	if strings.HasPrefix(lower, "khi bị phá") {
 		return true
 	}
-	for _, label := range keywordLabels {
-		rest, ok := strings.CutPrefix(lower, strings.ToLower(label))
+	for _, keyword := range keywords {
+		rest, ok := strings.CutPrefix(lower, strings.ToLower(keyword.Label))
 		if ok && strings.HasPrefix(strings.TrimSpace(rest), ":") {
 			return true
 		}

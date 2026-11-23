@@ -125,6 +125,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/decks", s.handleDecks)
 	mux.HandleFunc("GET /api/cards", s.handleCards)
+	mux.HandleFunc("GET /api/keywords", s.handleKeywords)
 	mux.HandleFunc("GET /cards/img/{file}", s.handleCardImage)
 	mux.HandleFunc("POST /api/matches", s.handleCreate)
 	mux.HandleFunc("GET /api/packs", s.handlePacks)

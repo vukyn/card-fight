@@ -19,3 +19,4 @@ Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bà
 - **Lá không tấn công** lượt này (đã tấn công thì không đổi stance được): nếu đang Attack mà yếu, cân nhắc đổi sang Defense ở Main 2.
 - **Khi phải bỏ bài** (tay > 5 ở End): giữ các lá ATK/DEF cao nhất, bỏ lá yếu nhất.
 - Luôn gọi `end_turn` khi không còn action có lợi (đừng `end_turn` ở Main 1 nếu còn đòn đáng đánh: hãy `to_battle` trước).
+- **Goblin Scout** bị bỏ ở phase End (tay > 5) vẫn rút 1 lá nhờ Xuống mộ: ưu tiên bỏ nó.

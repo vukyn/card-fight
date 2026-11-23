@@ -32,7 +32,8 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Rarity    string        `json:"rarity,omitempty"`
 		Token     bool          `json:"token,omitempty"`
 		Printings []printing    `json:"printings"`
-		Text      string        `json:"text,omitempty"` // effect text; omitted when the card has none
+		Text      string        `json:"text,omitempty"`    // effect text; omitted when the card has none
+		Trigger   string        `json:"trigger,omitempty"` // effect keyword id; omitted when the card has no effect
 	}
 	toPrintings := func(in []cards.Printing) []printing {
 		out := []printing{}
@@ -49,7 +50,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 	for id, c := range s.pool {
 		m := s.cfg.Meta[id]
 		series := m.Series
-		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Text: c.Text})
+		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Text: c.Text, Trigger: c.Trigger})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Token: true, Printings: toPrintings(t.Printings)})
