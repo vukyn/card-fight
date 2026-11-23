@@ -606,6 +606,51 @@ export const ActivateFromField: Story = {
 	},
 };
 
+// A graveyard with a "Dưới mộ" card at index 1 (`EFX-005`); the opponent's holds one too.
+const graveCard = { ...card("goblin_scout"), trigger: "from_graveyard", text: "rút 1 lá." };
+const graveView: PlayerView = {
+	...main1.view,
+	me: { ...main1.view.me, discard: [card("wolf_pup"), graveCard] },
+	opponent: { ...main1.view.opponent, discard: [card("knight")] },
+};
+const activateGraveOne: Action = { ...activateFieldOne, id: "activate:grave:1", field_idx: -1, grave_idx: 1 };
+
+/** `G` opens your graveyard, Enter activates the lit card once (even held), Esc gives the keyboard back to the table. */
+export const ActivateFromGraveyard: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(graveView, [activateGraveOne]));
+		await userEvent.keyboard("g");
+		const dialog = await within(document.body).findByRole("dialog", { name: /Mộ của bạn/ });
+		await expect(within(dialog).getByRole("button", { name: "Kích hoạt" })).toBeInTheDocument();
+		await waitFor(() => expect(dialog.querySelector("li[data-grave='1']")).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		repeatKey((document.activeElement as HTMLElement | null) ?? document.body, "Enter");
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["activate:grave:1"]);
+		// The duel keys are off while it is open: T plays nothing.
+		await userEvent.keyboard("t");
+		await expect(plays()).toEqual(["activate:grave:1"]);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(within(document.body).queryByRole("dialog", { name: /Mộ của bạn/ })).toBeNull());
+		await waitFor(() => expect(canvasElement.querySelector("[data-duel-root]")).toHaveFocus());
+		// The keyboard is back on the table: the cursor keys act again.
+		await userEvent.keyboard("g");
+		await within(document.body).findByRole("dialog", { name: /Mộ của bạn/ });
+	},
+};
+
+/** A click on Claude's graveyard opens it read-only: no button, Enter plays nothing. */
+export const GraveyardClickOpponent: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(graveView, [activateGraveOne]));
+		await userEvent.click(within(canvasElement).getAllByRole("button", { name: "Mở mộ" })[0]!);
+		const dialog = await within(document.body).findByRole("dialog", { name: /Mộ của Claude/ });
+		await expect(within(dialog).queryByRole("button", { name: "Kích hoạt" })).toBeNull();
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual([]);
+	},
+};
+
 /** A dropped socket shows the reconnect banner until the next snapshot. */
 export const Reconnecting: Story = {
 	play: async ({ canvasElement }) => {

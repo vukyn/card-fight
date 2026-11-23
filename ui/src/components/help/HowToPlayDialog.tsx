@@ -596,6 +596,20 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					/>
 				</Stack>
 			</Grid>
+			<Stack gap="3" data-testid="activated-effects">
+				<SectionTitle>Hiệu ứng chủ động</SectionTitle>
+				<Text>
+					Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. <b>Mỗi lượt</b> dành cho quái đang trên field, <b>Dưới mộ</b> dành cho lá đang nằm trong mộ.
+				</Text>
+				<Bullets
+					items={[
+						"Chỉ kích hoạt được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.",
+						"Mỗi lá chỉ kích hoạt một lần mỗi lượt.",
+						"Lá Dưới mộ kích hoạt xong vẫn nằm trong mộ.",
+						"Quái trên field: chọn quái rồi chọn Kích hoạt trong menu. Lá Dưới mộ: nhấn phím G hoặc bấm vào mộ để mở danh sách, rồi chọn Kích hoạt. Mộ của đối phương chỉ để xem.",
+					]}
+				/>
+			</Stack>
 		</Section>
 	);
 }
@@ -692,6 +706,7 @@ const KEY_ROWS: { keys: string[]; what: string }[] = [
 	{ keys: ["←", "↑", "→", "↓", "Enter"], what: "Hộp thoại hiệu ứng: mũi tên đổi lựa chọn, Enter chọn. Esc không làm gì; muốn từ chối thì chọn Bỏ qua" },
 	{ keys: ["←", "→", "Enter"], what: "Bước hiến tế (lá có giá Hiến tế, sau khi chọn thế): ← → trỏ quái, Enter bật/tắt chọn, rồi chọn ô. Esc lùi một bước" },
 	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của đối phương" },
+	{ keys: ["G"], what: "Mở mộ của bạn: ↑ ↓ chọn lá, Enter kích hoạt lá Dưới mộ, Esc đóng" },
 	{ keys: ["H"], what: "Mở hướng dẫn này" },
 ];
 

@@ -1,4 +1,4 @@
-import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
+import { Box, chakra, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Card } from "@/types";
 import { CardBack, CardFace } from "@/components/card";
 import { cardLabel, type CardArtResult } from "@/utils";
@@ -11,6 +11,8 @@ export interface PileZoneProps {
 	top?: Card;
 	/** Printing, art and rarity of `top`, from `cardArt`; default the normal face with no art. */
 	art?: CardArtResult;
+	/** Makes the discard pile a button that opens the graveyard viewer. */
+	onOpen?: () => void;
 }
 
 const PILE_NAME: Record<PileZoneProps["kind"], string> = {
@@ -19,15 +21,34 @@ const PILE_NAME: Record<PileZoneProps["kind"], string> = {
 };
 
 /** Deck or discard pile beside the field: a face-down stack, or the top discarded card. */
-export function PileZone({ kind, count, top, art }: PileZoneProps) {
+export function PileZone({ kind, count, top, art, onOpen }: PileZoneProps) {
 	const name = PILE_NAME[kind];
 	const empty = count <= 0;
 	const showTop = kind === "discard" && !empty && top;
 	const spoken = `${name}: ${count} lá${showTop ? `, trên cùng ${cardLabel(top)}` : ""}`;
 
+	const open = kind === "discard" && onOpen !== undefined;
+
 	return (
-		<Flex data-pile={kind} direction="column" align="center" gap="1" flexShrink={0}>
+		<Flex data-pile={kind} position="relative" direction="column" align="center" gap="1" flexShrink={0}>
 			<VisuallyHidden>{spoken}</VisuallyHidden>
+			{open && (
+				// A text-free overlay over the pile: the pile's own visible text stays out of the button's name.
+				<chakra.button
+					type="button"
+					aria-label="Mở mộ"
+					onClick={onOpen}
+					position="absolute"
+					top="0"
+					left="0"
+					w={`${ZONE_SIZE - 24}px`}
+					h={`${ZONE_SIZE}px`}
+					rounded="lg"
+					cursor="pointer"
+					zIndex="1"
+					_focusVisible={{ outline: "2px solid", outlineColor: "cursor.ring" }}
+				/>
+			)}
 			<Flex
 				aria-hidden
 				position="relative"

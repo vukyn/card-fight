@@ -82,6 +82,8 @@ export interface DuelTableProps {
 	onNewGame?: () => void;
 	/** Opens the rules guide (the agent panel's `Cách chơi`). */
 	onHelp?: () => void;
+	/** A click on a graveyard pile: opens that player's graveyard viewer. */
+	onOpenGraveyard?: (owner: "me" | "opponent") => void;
 }
 
 /** Phase buttons in display order; `type` is matched against `legal`, never inferred. */
@@ -280,6 +282,7 @@ export function DuelTable({
 	onRestart,
 	onNewGame,
 	onHelp,
+	onOpenGraveyard,
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const [hovered, setHovered] = useHovered();
@@ -387,7 +390,7 @@ export function DuelTable({
 				/>
 
 				<Flex data-region="oppField" justify="center" align="center" gap="8">
-					<PileZone kind="discard" count={opponent.discard.length} top={opponentTop} art={opponentTop && cardArt(catalog, opponentTop)} />
+					<PileZone kind="discard" count={opponent.discard.length} top={opponentTop} art={opponentTop && cardArt(catalog, opponentTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("opponent"))} />
 					<FieldRow
 						owner="opponent"
 						units={opponent.field}
@@ -454,7 +457,7 @@ export function DuelTable({
 									: undefined
 						}
 					/>
-					<PileZone kind="discard" count={me.discard.length} top={myTop} art={myTop && cardArt(catalog, myTop)} />
+					<PileZone kind="discard" count={me.discard.length} top={myTop} art={myTop && cardArt(catalog, myTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("me"))} />
 				</Flex>
 
 				<Box data-region="hand">

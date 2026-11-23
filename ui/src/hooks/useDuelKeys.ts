@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { CursorEvent } from "@/utils";
 
-export type DuelShortcut = "B" | "E" | "T" | "L" | "C" | "H" | "Space";
+export type DuelShortcut = "B" | "E" | "T" | "L" | "C" | "H" | "G" | "Space";
 
 export interface DuelKeyHandlers {
 	onCursor(e: CursorEvent): void;
@@ -17,7 +17,7 @@ const CURSOR_KEYS: Record<string, CursorEvent> = {
 	Escape: "esc",
 };
 
-const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "L", "C", "H"]);
+const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "L", "C", "H", "G"]);
 
 /** The letter that moves focus into the chat input. */
 const CHAT_KEY = "C";
@@ -72,8 +72,8 @@ export function duelKeyDown(e: KeyboardEvent, handlers: DuelKeyHandlers): void {
 }
 
 /** Whether the duel keys listen: a duel is on screen and no dialog or the log owns the keyboard. */
-export function duelKeysEnabled(state: { ready: boolean; gone: boolean; confirmOpen: boolean; logMode: boolean; decisionOpen: boolean }): boolean {
-	return state.ready && !state.gone && !state.confirmOpen && !state.logMode && !state.decisionOpen;
+export function duelKeysEnabled(state: { ready: boolean; gone: boolean; confirmOpen: boolean; logMode: boolean; decisionOpen: boolean; graveyardOpen?: boolean }): boolean {
+	return state.ready && !state.gone && !state.confirmOpen && !state.logMode && !state.decisionOpen && !state.graveyardOpen;
 }
 
 /**

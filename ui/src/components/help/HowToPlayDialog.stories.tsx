@@ -75,6 +75,20 @@ export const Effects: Story = {
 	},
 };
 
+/** The activated-effects rules: when, once per turn, the graveyard card stays, and how to open the graveyard. */
+export const ActivatedEffects: Story = {
+	args: { defaultTab: "effects" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByText("Hiệu ứng chủ động")).toBeVisible());
+		const text = within(dialog).getByTestId("activated-effects").textContent ?? "";
+		await expect(text).toContain("Main 1 hoặc Main 2 của lượt bạn");
+		await expect(text).toContain("một lần mỗi lượt");
+		await expect(text).toContain("vẫn nằm trong mộ");
+		await expect(text).toContain("phím G");
+	},
+};
+
 /** The keywords tab lists exactly the live keywords, each as its chip with the same words the cards use. */
 export const Keywords: Story = {
 	args: { defaultTab: "keywords" },

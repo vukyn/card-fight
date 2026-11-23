@@ -58,7 +58,7 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có bảy từ khoá:
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có chín từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
@@ -67,6 +67,8 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).
 - **Khiêu khích**: khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.
 - **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
+- **Mỗi lượt**: hiệu ứng chủ động của quái đang trên field, kích hoạt một lần mỗi lượt.
+- **Dưới mộ**: hiệu ứng chủ động của lá đang nằm trong mộ, kích hoạt một lần mỗi lượt.
 
 | tình huống | Bị phá | Xuống mộ | Tiêu diệt |
 |---|---|---|---|
@@ -90,6 +92,12 @@ Ví dụ Goblin Scout: **Xuống mộ**, rút 1 lá (nó rút cả khi bị phá
 
 Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **Bị phá**, có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn. Khi Slime bị phá, người sở hữu nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con không tấn công hay đổi thế được trong lượt nó xuất hiện, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.
 
+**Hiệu ứng chủ động.** Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. **Mỗi lượt** dành cho quái đang trên field, **Dưới mộ** dành cho lá đang nằm trong mộ.
+- Chỉ kích hoạt được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.
+- Mỗi lá chỉ kích hoạt một lần mỗi lượt.
+- Lá Dưới mộ kích hoạt xong vẫn nằm trong mộ.
+- Quái trên field: chọn quái rồi chọn Kích hoạt trong menu. Lá Dưới mộ: nhấn phím `G` hoặc bấm vào mộ để mở danh sách, rồi chọn Kích hoạt. Mộ của đối phương chỉ để xem.
+
 ### Chơi trong giao diện
 
 1. `make build-web && make run`, mở http://127.0.0.1:8080.
@@ -111,6 +119,7 @@ Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **B�
 | `T` | kết thúc lượt |
 | `L` | mở / đóng log |
 | `H` | mở hướng dẫn "Cách chơi" |
+| `G` | mở mộ của bạn: `↑` `↓` chọn lá, `Enter` kích hoạt lá Dưới mộ, `Esc` đóng; phím đấu bài tắt khi mộ mở |
 | `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng |
 | `Space` | bỏ qua phát lại nước đi của Claude |
 | bước hiến tế (khi summon lá có giá hiến tế) | chọn thế, rồi `←` `→` trỏ quái và `Enter` bật/tắt chọn, rồi chọn ô; `Esc` lùi một bước (về bước chọn quái với lựa chọn được giữ; ở bước chọn quái thì về menu thế) |
