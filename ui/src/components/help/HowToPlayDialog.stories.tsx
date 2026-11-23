@@ -69,7 +69,7 @@ export const Effects: Story = {
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
 		await waitFor(() => expect(within(dialog).getByText("Hiệu ứng cần chọn")).toBeVisible());
 		const slime = within(dialog).getByTestId("slime-effect");
-		await expect(slime.textContent).toContain("có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.");
+		await expect(slime.textContent).toContain("có thể triệu hồi 1 Slime con (ATK 1 / DEF 1).");
 		await expect(slime.textContent).toContain("không vào mộ");
 		await expect(dialog.textContent).toContain("rút 1 lá.");
 	},

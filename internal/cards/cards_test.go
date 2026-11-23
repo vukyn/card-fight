@@ -449,7 +449,7 @@ func TestShippedEffectTriggers(t *testing.T) {
 	if c := pool["goblin_scout"]; c.Trigger != "graveyard" || c.Text != "rút 1 lá." {
 		t.Fatalf("goblin %q %q", c.Trigger, c.Text)
 	}
-	if c := pool["slime"]; c.Trigger != "destroyed" || c.Text != "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." {
+	if c := pool["slime"]; c.Trigger != "destroyed" || c.Text != "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." {
 		t.Fatalf("slime %q %q", c.Trigger, c.Text)
 	}
 }

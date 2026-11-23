@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const slimeText = "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
+const slimeText = "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)."
 
 var ogre = engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 
@@ -335,8 +335,9 @@ func TestSummonTokenArgsValidated(t *testing.T) {
 }
 
 // TestSlimeTextMatchesBehaviour is the anti-drift guard: the shipped text says "when
-// destroyed, its owner may summon 1 Slime con (ATK 1 / DEF 1) into an empty slot, in a
-// stance of their choice", and the shipped script must do exactly that.
+// destroyed, its owner may summon 1 Slime con (ATK 1 / DEF 1)"; by the rules' convention a
+// summoning effect needs an empty slot and, with no stance named, the owner picks it. The
+// shipped script must do exactly that.
 func TestSlimeTextMatchesBehaviour(t *testing.T) {
 	pool, r := loadReal(t)
 	slime := pool["slime"]
@@ -347,8 +348,7 @@ func TestSlimeTextMatchesBehaviour(t *testing.T) {
 		t.Fatal("the token has an effect: it could trigger itself")
 	}
 	g, l, _ := realSlimeGame(t)
-	// "có thể": a skip option; "vào ô trống": exactly the empty slots; "tư thế tùy chọn":
-	// both stances for each.
+	// "có thể": a skip option; the convention: exactly the empty slots, both stances for each.
 	if got := actionIDs(g.LegalActions(0)); !reflect.DeepEqual(got, slimeOptionIDs) {
 		t.Fatalf("options %v, want %v", got, slimeOptionIDs)
 	}
