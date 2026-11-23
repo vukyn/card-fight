@@ -37,7 +37,7 @@ const rows: Row[] = [
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */
 const EFFECTS: Record<string, { trigger: string; text: string }> = {
   goblin_scout: { trigger: "graveyard", text: "rút 1 lá." },
-  slime: { trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." },
+  slime: { trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." },
 };
 
 const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) => ({
