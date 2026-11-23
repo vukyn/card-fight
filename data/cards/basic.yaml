@@ -76,10 +76,10 @@ cards:
     rarity: common
     printings:
       - style: normal
-  - id: archer
+  - id: squire
     no: 7
-    name: Archer
-    atk: 4
+    name: Squire
+    atk: 3
     def: 2
     rarity: common
     printings:
@@ -113,20 +113,20 @@ cards:
         image: forest_guardian.webp
       - style: fullart
         image: forest_guardian.webp
-  - id: knight
+  - id: dragon_egg
     no: 11
-    name: Knight
-    atk: 5
-    def: 4
+    name: Dragon Egg
+    atk: 0
+    def: 6
     rarity: rare
     printings:
       - style: normal
-  - id: berserker
+  - id: goblin_queen
     no: 12
-    name: Berserker
+    name: Goblin Queen
     atk: 6
-    def: 3
-    rarity: rare
+    def: 5
+    rarity: epic
     printings:
       - style: normal
   - id: battle_mage
