@@ -50,7 +50,7 @@ export function CatalogDetail({ card, keywords }: CatalogDetailProps) {
 				</Text>
 			)}
 			<Text fontSize="xs" color="panel.muted">
-				{card.art_record ? `Có ghi chú art: data/cards/art/${card.id}.md` : "Chưa có ghi chú art"}
+				{card.art_record ? "Có ghi chép prompt" : "Chưa có ghi chép prompt"}
 			</Text>
 		</Stack>
 	);

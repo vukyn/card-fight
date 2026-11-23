@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { createRef } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { CardInfo } from "@/types";
 import { CATALOG } from "@/fixtures";
 import { KEYWORDS } from "@/fixtures/keywords";
@@ -44,9 +44,13 @@ export const Grid: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await waitFor(() => expect(canvasElement.querySelectorAll("[data-catalog-tile]")).toHaveLength(POOL.length));
-		// Slime has an image-less printing and no effect shown missing art; Bat Swarm lacks both.
-		expect(canvas.getAllByText("thiếu art").length).toBeGreaterThan(0);
-		expect(canvas.getAllByText("thiếu eff").length).toBeGreaterThan(0);
+		// Bat Swarm has no image and no effect; Goblin Scout has both.
+		const bat = canvasElement.querySelector<HTMLElement>("[data-catalog-tile='bat_swarm']")!;
+		expect(within(bat).getByText("thiếu art")).toBeInTheDocument();
+		expect(within(bat).getByText("thiếu eff")).toBeInTheDocument();
+		const goblin = canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!;
+		expect(within(goblin).queryByText("thiếu art")).toBeNull();
+		expect(within(goblin).queryByText("thiếu eff")).toBeNull();
 		expect(canvas.getByText("Token")).toBeInTheDocument();
 		expect(canvasElement.querySelectorAll("[aria-current='true']")).toHaveLength(1);
 	},
@@ -59,16 +63,17 @@ export const GridEmpty: Story = {
 	},
 };
 
-export const GridPick: Story = {
-	render: () => (
+export const GridPick: StoryObj<{ onPick(index: number): void }> = {
+	args: { onPick: fn() },
+	render: (args) => (
 		<Box p="4" maxW="960px">
-			<CatalogGrid cards={POOL} cursor={0} onPick={(index: number) => { (window as unknown as { __picked?: number }).__picked = index; }} />
+			<CatalogGrid cards={POOL} cursor={0} onPick={args.onPick} />
 		</Box>
 	),
-	play: async ({ canvasElement }) => {
+	play: async ({ canvasElement, args }) => {
 		const tiles = canvasElement.querySelectorAll<HTMLElement>("[data-catalog-tile]");
 		await userEvent.click(tiles[2]);
-		await waitFor(() => expect((window as unknown as { __picked?: number }).__picked).toBe(2));
+		await waitFor(() => expect(args.onPick).toHaveBeenCalledWith(2));
 	},
 };
 
@@ -91,7 +96,10 @@ export const DetailNoEffect: Story = {
 		</Box>
 	),
 	play: async ({ canvasElement }) => {
-		await waitFor(() => expect(within(canvasElement).getByText("Chưa có hiệu ứng")).toBeInTheDocument());
+		await waitFor(() => {
+			expect(within(canvasElement).getByText("Chưa có hiệu ứng")).toBeInTheDocument();
+			expect(within(canvasElement).getByText("Chưa có ghi chép prompt")).toBeInTheDocument();
+		});
 	},
 };
 
@@ -103,29 +111,30 @@ export const DetailWithScript: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await waitFor(() => expect(canvas.getByText("goblin_scout.lua")).toBeInTheDocument());
+		await waitFor(() => {
+			expect(canvas.getByText("goblin_scout.lua")).toBeInTheDocument();
+			expect(canvas.getByText("Có ghi chép prompt")).toBeInTheDocument();
+		});
 	},
 };
 
-export const Filters: Story = {
-	render: () => {
-		const Host = () => {
-			const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER);
-			const ref = useRef<HTMLInputElement | null>(null);
-			(window as unknown as { __filter?: CatalogFilter }).__filter = filter;
-			return (
-				<Box p="4" maxW="960px">
-					<CatalogFilters filter={filter} onChange={setFilter} total={POOL.length} shown={POOL.length} searchRef={ref} />
-				</Box>
-			);
-		};
-		return <Host />;
-	},
-	play: async ({ canvasElement }) => {
+export const Filters: StoryObj<{ onChange(filter: CatalogFilter): void }> = {
+	args: { onChange: fn() },
+	render: (args) => (
+		<Box p="4" maxW="960px">
+			<CatalogFilters
+				filter={DEFAULT_FILTER}
+				onChange={args.onChange}
+				total={POOL.length}
+				shown={POOL.length}
+				searchRef={createRef<HTMLInputElement>()}
+			/>
+		</Box>
+	),
+	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
-		const search = canvas.getByRole("searchbox");
-		await userEvent.type(search, "gob");
-		await waitFor(() => expect((window as unknown as { __filter: CatalogFilter }).__filter.query).toBe("gob"));
+		await userEvent.type(canvas.getByRole("searchbox"), "g");
+		await waitFor(() => expect(args.onChange).toHaveBeenCalledWith({ ...DEFAULT_FILTER, query: "g" }));
 		expect(canvas.getByText(`${POOL.length} / ${POOL.length} lá`)).toBeInTheDocument();
 	},
 };
