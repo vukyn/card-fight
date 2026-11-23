@@ -70,7 +70,7 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 	const buttons: number[] = [];
 	for (const a of legal) {
 		if (a.type === "summon" || a.type === "discard") hand.push(a.hand_idx);
-		else if (a.type === "change_stance") myField.push(a.field_idx);
+		else if (a.type === "change_stance" || (a.type === "activate" && a.field_idx >= 0)) myField.push(a.field_idx);
 		else if (a.type === "attack") myField.push(a.attacker_idx);
 		else buttons.push(BUTTON_TYPES.indexOf(a.type));
 	}
@@ -103,7 +103,7 @@ export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 		case "myField": {
 			let attackSeen = false;
 			return legal.filter((a) => {
-				if (a.type === "change_stance") return a.field_idx === pos.idx;
+				if (a.type === "change_stance" || (a.type === "activate" && a.field_idx >= 0)) return a.field_idx === pos.idx;
 				if (a.type !== "attack" || a.attacker_idx !== pos.idx || attackSeen) return false;
 				attackSeen = true;
 				return true;

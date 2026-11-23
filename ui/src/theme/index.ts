@@ -168,6 +168,8 @@ const config = defineConfig({
 					self_destruct: { bg: { value: "#5f6673" }, fg: { value: "#ffffff" } },
 					taunt: { bg: { value: "#2f5fb3" }, fg: { value: "#ffffff" } },
 					kill: { bg: { value: "#c2185b" }, fg: { value: "#ffffff" } },
+					per_turn: { bg: { value: "#0f766e" }, fg: { value: "#ffffff" } },
+					from_graveyard: { bg: { value: "#4338ca" }, fg: { value: "#ffffff" } },
 				},
 				parchment: {
 					bg: { value: "#f1e4c3" },

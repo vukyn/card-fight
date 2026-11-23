@@ -92,6 +92,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			const label = (e.card && labels[labelKey(e.card.id, id)]) || id;
 			return line(who, plain(` chọn: ${label}`));
 		}
+		case "activate":
+			// Field activations carry the slot; graveyard ones `grave:<idx>`.
+			return line(who, plain(" kích hoạt "), name, ...(e.detail?.startsWith("grave:") ? [plain(" từ mộ")] : []));
 		case "effect":
 			return line(plain("Hiệu ứng "), name, ...(e.card?.text ? [plain(`: ${effectLine(e.card.trigger, e.card.text, keywords)}`)] : []));
 		case "to_battle":

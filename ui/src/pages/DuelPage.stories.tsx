@@ -305,6 +305,7 @@ const costlySummon = (slot: number, sacrifice: number[]): Action => ({
 	field_idx: slot,
 	attacker_idx: -1,
 	target_idx: -1,
+	grave_idx: -1,
 	direct: false,
 	stance: "attack",
 	sacrifice,
@@ -570,6 +571,38 @@ export const ChatHeldKeyTypesNothing: Story = {
 		await expect(repeatKey(chatInput(), "o")).toBe(true);
 		await expect(chatInput()).toHaveValue("o");
 		await expect(plays()).toEqual([]);
+	},
+};
+
+// A field monster with a "Mỗi lượt" effect (`EFX-005`): its only legal action is the activation.
+const activateView: PlayerView = { ...main1.view, me: { ...main1.view.me, field: withSlot(main1.view.me.field, 1, unit("wolf_pup", 1)) } };
+const activateFieldOne: Action = {
+	id: "activate:field:1",
+	type: "activate",
+	hand_idx: -1,
+	field_idx: 1,
+	attacker_idx: -1,
+	target_idx: -1,
+	grave_idx: -1,
+	direct: false,
+	stance: "",
+};
+
+/**
+ * A field unit with a legal `activate:field:<slot>` is a cursor stop even with no other action; its
+ * menu reads "Kích hoạt", Enter sends it once, and a held Enter sends nothing extra.
+ */
+export const ActivateFromField: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(activateView, [activateFieldOne]));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Hành động: Wolf Pup/ });
+		await expect(within(menu).getByText("Kích hoạt")).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		repeatKey(document.body, "Enter");
+		repeatKey(document.body, "Enter");
+		await expect(plays()).toEqual(["activate:field:1"]);
 	},
 };
 
