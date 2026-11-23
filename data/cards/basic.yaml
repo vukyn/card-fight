@@ -148,6 +148,11 @@ cards:
     rarity: epic
     printings:
       - style: normal
+        image: elite_swordsman.webp
+      - style: foil
+        image: elite_swordsman.webp
+      - style: fullart
+        image: elite_swordsman.webp
   - id: dragon_whelp
     no: 16
     name: Dragon Whelp
