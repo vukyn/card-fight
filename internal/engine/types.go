@@ -1,6 +1,9 @@
 package engine
 
-import "errors"
+import (
+	"errors"
+	"strings"
+)
 
 type PlayerID int
 
@@ -38,6 +41,24 @@ type Card struct {
 type Cost struct {
 	Sacrifice int `json:"sacrifice,omitempty"`
 	HP        int `json:"hp,omitempty"`
+	// Presence is a summon condition, not a price: a monster it matches must stand on the
+	// summoner's own field. Nothing is paid and the matched monster stays.
+	Presence *Presence `json:"presence,omitempty"`
+}
+
+// Presence names the monster a card needs on its owner's field: exactly one of Name (the
+// whole display name) or Contains (a substring). Matching is case-sensitive.
+type Presence struct {
+	Name     string `json:"name,omitempty"`
+	Contains string `json:"contains,omitempty"`
+}
+
+// Matches reports whether a monster with this display name satisfies the condition.
+func (pr Presence) Matches(name string) bool {
+	if pr.Name != "" {
+		return name == pr.Name
+	}
+	return pr.Contains != "" && strings.Contains(name, pr.Contains)
 }
 
 // Self-destruct conditions a card may declare.
