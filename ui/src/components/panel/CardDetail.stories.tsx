@@ -31,7 +31,7 @@ export const WithAtkBonus: Story = {
 	args: { card: { ...card("knight"), atk: 9 }, art: cardArt(CATALOG, card("knight")), atkBonus: 2 },
 	play: async ({ canvasElement }) => {
 		const value = canvasElement.querySelector("[data-atk-value]");
-		await expect(value?.textContent).toBe("ATK 9+2");
+		await expect(value?.textContent).toContain("ATK 9+2");
 		await expect(within(canvasElement).getByText("+2")).toBeInTheDocument();
 	},
 };

@@ -9,7 +9,8 @@ import type { CardSize } from "./faceProps";
 export function StatValue({ label, value, size, bonus = 0 }: { label: "ATK" | "DEF"; value: number; size: CardSize; bonus?: number }) {
 	const mark = bonus > 0 && (
 		<Box as="span" data-atk-bonus ml="1px" fontSize="0.8em">
-			{`+${bonus}`}
+			<span aria-hidden>{`+${bonus}`}</span>
+			<VisuallyHidden>{` cộng ${bonus} ATK`}</VisuallyHidden>
 		</Box>
 	);
 	if (size === "detail") {
