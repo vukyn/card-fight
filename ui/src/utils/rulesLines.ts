@@ -1,0 +1,54 @@
+import type { Card, Keyword } from "@/types";
+import { effectLine } from "./effectLine";
+
+/** Labels used when the keyword catalogue is not loaded; the server's catalogue wins when present. */
+const FALLBACK_LABEL: Record<string, string> = {
+	sacrifice: "Hiến tế",
+	blood: "Trả máu",
+	self_destruct: "Tự huỷ",
+};
+const FALLBACK_CONDITION: Record<string, string> = {
+	after_attack: "sau khi đánh",
+	own_turn_end: "cuối lượt của mình",
+	opponent_turn_end: "cuối lượt đối phương",
+	hand_empty: "khi hết bài trên tay",
+	targeted: "khi bị nhắm đến",
+};
+
+export function keywordLabel(id: string, keywords: Keyword[] | undefined): string {
+	return keywords?.find((keyword) => keyword.id === id)?.label ?? FALLBACK_LABEL[id] ?? id;
+}
+
+export function conditionLabel(id: string, keywords: Keyword[] | undefined): string {
+	const known = keywords?.find((keyword) => keyword.id === "self_destruct")?.conditions?.find((condition) => condition.id === id);
+	return known?.label ?? FALLBACK_CONDITION[id] ?? id;
+}
+
+/** The cost parts of a card, in display order: `{ id: keyword id, amount }`. */
+export function costParts(card: Card): { id: "sacrifice" | "blood"; amount: number }[] {
+	const parts: { id: "sacrifice" | "blood"; amount: number }[] = [];
+	if (card.cost?.sacrifice) parts.push({ id: "sacrifice", amount: card.cost.sacrifice });
+	if (card.cost?.hp) parts.push({ id: "blood", amount: card.cost.hp });
+	return parts;
+}
+
+/** Plain-text rules of a card, one entry per line RulesText draws: cost, self-destruct, effect. */
+export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[] {
+	const lines: string[] = [];
+	const parts = costParts(card);
+	if (parts.length > 0) {
+		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} (${part.amount})`).join(" · "));
+	}
+	if (card.self_destruct && card.self_destruct.length > 0) {
+		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");
+		lines.push(`${keywordLabel("self_destruct", keywords)}: ${conditions}`);
+	}
+	const body = card.text?.trim();
+	if (body) lines.push(effectLine(card.trigger, body, keywords));
+	return lines;
+}
+
+/** Whether a card has anything to print: a cost, a self-destruct condition or an effect body. */
+export function hasRules(card: Card): boolean {
+	return costParts(card).length > 0 || !!card.self_destruct?.length || !!card.text?.trim();
+}

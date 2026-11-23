@@ -65,7 +65,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá", "Xuống mộ"]);
+		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ"]);
 	},
 };
 

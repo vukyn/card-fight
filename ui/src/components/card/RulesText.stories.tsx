@@ -1,0 +1,90 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Box } from "@chakra-ui/react";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import type { Card } from "@/types";
+import { KEYWORDS } from "@/fixtures";
+import { RulesText } from "./RulesText";
+
+const base: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
+const explain = (id: string) => KEYWORDS.find((keyword) => keyword.id === id)!.explain;
+
+const meta = {
+	title: "Card/RulesText",
+	component: RulesText,
+	args: { card: base, keywords: KEYWORDS },
+	render: (args) => (
+		<Box p="10" bg="parchment.bg" color="parchment.ink" w="64" fontFamily="parchment">
+			<RulesText {...args} />
+		</Box>
+	),
+} satisfies Meta<typeof RulesText>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const CostOnly: Story = {
+	args: { card: { ...base, cost: { sacrifice: 2, hp: 3 } } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.hover(canvas.getByText("Hiến tế (2)"));
+		await waitFor(() => expect(screen.getByText(explain("sacrifice"))).toBeVisible());
+		await userEvent.unhover(canvas.getByText("Hiến tế (2)"));
+		await userEvent.hover(canvas.getByText("Trả máu (3)"));
+		await waitFor(() => expect(screen.getByText(explain("blood"))).toBeVisible());
+	},
+};
+
+export const SelfDestructOnly: Story = {
+	args: { card: { ...base, self_destruct: ["after_attack", "targeted"] } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/sau khi đánh, khi bị nhắm đến/)).toBeInTheDocument();
+		await userEvent.hover(canvas.getByText("Tự huỷ:"));
+		await waitFor(() => expect(screen.getByText(explain("self_destruct"))).toBeVisible());
+	},
+};
+
+export const AllThree: Story = {
+	args: {
+		card: {
+			...base,
+			cost: { sacrifice: 2, hp: 3 },
+			self_destruct: ["after_attack", "targeted"],
+			trigger: "graveyard",
+			text: "rút 1 lá.",
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
+		await userEvent.hover(canvas.getByText("Xuống mộ"));
+		await waitFor(() => expect(screen.getByText(explain("graveyard"))).toBeVisible());
+	},
+};
+
+export const OnDarkPanel: Story = {
+	...AllThree,
+	render: (args) => (
+		<Box p="10" bg="panel.bg" color="panel.fg" w="64">
+			<RulesText {...args} />
+		</Box>
+	),
+	play: undefined,
+};
+
+export const NoKeywords: Story = {
+	args: { ...AllThree.args, keywords: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/Hiến tế \(2\)/)).toBeInTheDocument();
+		await expect(canvas.getByText(/Tự huỷ:/)).toBeInTheDocument();
+		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
+	},
+};
+
+export const Vanilla: Story = {
+	args: { card: base },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-rules]")?.textContent).toBe("");
+	},
+};

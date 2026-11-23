@@ -16,6 +16,10 @@ export interface Card {
   text?: string;
   /** Keyword id of the effect's trigger (`destroyed`, `graveyard`); absent for a card with no effect. */
   trigger?: string;
+  /** Summon cost; absent for a free card. `sacrifice` own monsters to give up, `hp` to pay. */
+  cost?: { sacrifice?: number; hp?: number };
+  /** Self-destruct condition ids (see the `self_destruct` keyword's `conditions`); absent when the card never self-destructs. */
+  self_destruct?: string[];
   /** Which printing this copy is; absent on old data, which reads as `normal`. */
   printing?: PrintingStyle;
   /** A token an effect created (e.g. `Slime con`): never in a deck or pack, vanishes when destroyed; drawn with the token frame. */
@@ -109,6 +113,8 @@ export interface Action {
   target_idx: number;
   direct: boolean;
   stance: Stance | "";
+  /** Hand-free field slots the summon gives up as its sacrifice; present only on a summon that costs monsters. */
+  sacrifice?: number[];
 }
 
 /** match.Entry: engine event with the acting seat's optional reason. */

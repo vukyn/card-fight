@@ -78,7 +78,7 @@ export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text, trigger: c.trigger }), ...(c.token && { token: true }) };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text, trigger: c.trigger }), ...(c.cost && { cost: c.cost }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }) };
   return printing ? { ...base, printing } : base;
 }
 

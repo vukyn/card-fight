@@ -2,11 +2,10 @@ import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { expect, waitFor, within } from "storybook/test";
-import type { PrintingStyle, Rarity } from "@/types";
-import { card, CATALOG, STYLES, TOKEN_STYLES } from "@/fixtures";
+import type { Card, PrintingStyle, Rarity } from "@/types";
+import { card, CATALOG, KEYWORDS, STYLES, TOKEN_STYLES } from "@/fixtures";
 import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
 import { CardBack, CardFace, type CardState } from "@/components/card";
-import type { CardEffect } from "@/components/card/faceProps";
 
 // Every story renders all five printings side by side, so a change to one face is always
 // seen next to the others. A face follows the card's own printing; there is no global skin.
@@ -52,20 +51,21 @@ function artOf(id: string, style: PrintingStyle): string | undefined {
 }
 
 /** One card at every size, in a row. */
-function AllSizes({ id, style, effect, withArt = true }: { id: string; style: PrintingStyle; effect?: CardEffect; withArt?: boolean }) {
+function AllSizes({ id, style, withArt = true, rules }: { id: string; style: PrintingStyle; withArt?: boolean; rules?: Partial<Card> }) {
 	const image = withArt ? artOf(id, style) : undefined;
 	const rarity = CATALOG[id].rarity;
+	const face = { ...card(id, style), ...rules };
 	return (
 		<Flex gap="5" align="flex-end" wrap="wrap">
 			<Labeled caption="board">
-				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="board" effect={effect} />
+				<CardFace card={face} image={image} style={style} rarity={rarity} size="board" keywords={KEYWORDS} />
 			</Labeled>
 			<Labeled caption="hand">
-				<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="hand" effect={effect} />
+				<CardFace card={face} image={image} style={style} rarity={rarity} size="hand" keywords={KEYWORDS} />
 			</Labeled>
 			<Labeled caption="detail (240px)">
 				<Box w="240px">
-					<CardFace card={card(id)} image={image} style={style} rarity={rarity} size="detail" effect={effect} />
+					<CardFace card={face} image={image} style={style} rarity={rarity} size="detail" keywords={KEYWORDS} />
 				</Box>
 			</Labeled>
 		</Flex>
@@ -123,20 +123,29 @@ export const LongName: Story = {
 	},
 };
 
-const EFFECT = "Khi triệu hồi: gây 1 sát thương lên mọi quái thú đối phương.";
+const EFFECT = "gây 1 sát thương lên mọi quái thú đối phương.";
+const RULES: Partial<Card> = {
+	cost: { sacrifice: 2, hp: 3 },
+	self_destruct: ["after_attack", "targeted"],
+	trigger: "destroyed",
+	text: EFFECT,
+};
 
 export const WithEffect: Story = {
 	render: () => (
 		<Showcase
 			render={(style) => (
-				<AllSizes id="dragon_whelp" style={style} effect={{ text: EFFECT }} />
+				<AllSizes id="dragon_whelp" style={style} rules={RULES} />
 			)}
 		/>
 	),
 	play: async ({ canvasElement }) => {
 		// Only the detail cards (one per rendered printing) print the effect; it is unreadable on the table.
 		const details = canvasElement.querySelectorAll('[data-size="detail"]');
-		await expect(within(canvasElement).getAllByText(EFFECT)).toHaveLength(details.length);
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText(EFFECT)).toHaveLength(details.length);
+		await expect(canvas.getAllByText("Hiến tế (2)")).toHaveLength(details.length);
+		await expect(canvas.getAllByText("Tự huỷ:")).toHaveLength(details.length);
 	},
 };
 
@@ -246,13 +255,13 @@ function PrintingSheet({ style }: { style: PrintingStyle }) {
 				<Heading as="h2" size="md">
 					{PRINTING_LABEL[style]} · có art
 				</Heading>
-				<AllSizes id="knight" style={style} effect={{ text: EFFECT }} />
+				<AllSizes id="knight" style={style} />
 			</Stack>
 			<Stack gap="3">
 				<Heading as="h2" size="md">
 					{PRINTING_LABEL[style]} · không art
 				</Heading>
-				<AllSizes id="berserker" style={style} effect={{ text: EFFECT }} withArt={false} />
+				<AllSizes id="berserker" style={style} withArt={false} />
 			</Stack>
 		</Stack>
 	);

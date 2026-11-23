@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { EffectText } from "./EffectText";
+import { hasRules } from "@/utils";
+import { RulesText } from "./RulesText";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 // Detail size scales with the panel through container units (CardFace makes
 // the card box an inline-size container); the table sizes are fixed pixels.
@@ -45,12 +46,12 @@ const SPEC: Record<CardSize, {
  * A token swaps the cream paper for cool silver paper, the bronze border for a silver dashed one and
  * the rarity gem for a circled "T".
  */
-export function ParchmentFace({ card, image, rarity, size, effect: effectProp, keywords, artOverlay }: FaceProps & {
+export function ParchmentFace({ card, image, rarity, size, keywords, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
 	artOverlay?: ReactNode;
 }) {
 	const spec = SPEC[size];
-	const effect = visibleEffect(size, effectProp);
+	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
 
 	return (
@@ -82,10 +83,9 @@ export function ParchmentFace({ card, image, rarity, size, effect: effectProp, k
 				<CardArt src={image} alt="" fit="frame" />
 				{artOverlay}
 			</Box>
-			{effect && (
+			{showRules && (
 				<Text
 					flexShrink={0}
-					lineClamp={4}
 					fontSize={spec.effect}
 					fontStyle="italic"
 					px={spec.nameX}
@@ -93,7 +93,7 @@ export function ParchmentFace({ card, image, rarity, size, effect: effectProp, k
 					rounded="3px"
 					bg={token ? "token.band" : "parchment.band"}
 				>
-					<EffectText trigger={effect.trigger} text={effect.text} keywords={keywords} />
+					<RulesText card={card} keywords={keywords} />
 				</Text>
 			)}
 			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}
