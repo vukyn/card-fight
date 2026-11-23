@@ -94,6 +94,22 @@ export const DetailOpen: Story = {
 	},
 };
 
+/** After a click the tile keeps focus, but Enter still opens the highlighted card, not the clicked one. */
+export const EnterFollowsCursor: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		const [first, second] = tiles(canvasElement);
+		await userEvent.click(first);
+		await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
+		await userEvent.keyboard("{ArrowRight}{Enter}");
+		const detail = canvas.getByRole("complementary", { name: "Chi tiết lá bài" });
+		const secondName = WITH_FIELDS[second.getAttribute("data-catalog-tile")!].name;
+		await waitFor(() => expect(second).toHaveAttribute("aria-current", "true"));
+		await expect(detail).toHaveTextContent(secondName);
+	},
+};
+
 /** `/` focuses search without typing a slash; Esc blurs it without leaving. */
 export const SearchKeys: Story = {
 	play: async ({ canvasElement }) => {

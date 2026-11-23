@@ -42,7 +42,7 @@ export function CatalogDetail({ card, keywords }: CatalogDetailProps) {
 				))}
 			</Flex>
 			<Box fontSize="sm" color="panel.fg">
-				{card.text ? <EffectText trigger={card.trigger} text={card.text} keywords={keywords} /> : <Text color="panel.muted">Chưa có hiệu ứng</Text>}
+				{card.text ? <EffectText trigger={card.trigger} text={card.text} keywords={keywords} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
 			</Box>
 			{card.script && (
 				<Text fontFamily="mono" fontSize="xs" color="panel.fg">

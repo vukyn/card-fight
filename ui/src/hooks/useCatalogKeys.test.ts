@@ -36,8 +36,12 @@ class FakeField {
 
 /** A stand-in button: `closest` finds the native-keys selector. */
 class FakeButton {
-	closest() {
-		return this;
+	isTile: boolean;
+	constructor(isTile = false) {
+		this.isTile = isTile;
+	}
+	closest(selector: string) {
+		return selector === "[data-catalog-tile]" && !this.isTile ? null : this;
 	}
 }
 
@@ -115,8 +119,10 @@ describe("catalogKeyDown", () => {
 		try {
 			const opts = options({ detailOpen: true });
 			const field = new FakeField();
-			catalogKeyDown(press("Escape", { target: field as unknown as EventTarget }).event, opts);
+			const { event, preventDefault } = press("Escape", { target: field as unknown as EventTarget });
+			catalogKeyDown(event, opts);
 			expect(field.blur).toHaveBeenCalledTimes(1);
+			expect(preventDefault).toHaveBeenCalled();
 			expect(opts.closeDetail).not.toHaveBeenCalled();
 			expect(opts.onBack).not.toHaveBeenCalled();
 		} finally {
@@ -141,6 +147,21 @@ describe("catalogKeyDown", () => {
 		catalogKeyDown(press("ArrowRight", { metaKey: true }).event, opts);
 		expect(opts.onBack).not.toHaveBeenCalled();
 		expect(opts.setCursor).not.toHaveBeenCalled();
+	});
+
+	it("Enter inside a grid tile opens the cursor's detail, prevented", () => {
+		vi.stubGlobal("Element", FakeButton);
+		try {
+			const opts = options();
+			// The tile is a button, but `closest` finds the tile marker: the page decides, not the native click.
+			const tile = new FakeButton(true);
+			const { event, preventDefault } = press("Enter", { target: tile as unknown as EventTarget });
+			catalogKeyDown(event, opts);
+			expect(preventDefault).toHaveBeenCalled();
+			expect(opts.openDetail).toHaveBeenCalledTimes(1);
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it("Enter on a native button is left alone", () => {

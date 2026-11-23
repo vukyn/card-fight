@@ -21,9 +21,9 @@ function isTyping(target: EventTarget | null): target is HTMLElement {
 	return target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName);
 }
 
-/** True on or inside a button, a link or a `data-native-keys` region: they keep their own Enter. */
+/** True on or inside a button, a link or a `data-native-keys` region: they keep their own Enter. A grid tile is not one: it keeps DOM focus after a click, so Enter must act on the cursor, not the clicked tile. */
 function keepsNativeKeys(target: EventTarget | null): boolean {
-	return typeof Element !== "undefined" && target instanceof Element && target.closest("button, a, [data-native-keys]") !== null;
+	return typeof Element !== "undefined" && target instanceof Element && target.closest("[data-catalog-tile]") === null && target.closest("button, a, [data-native-keys]") !== null;
 }
 
 /** One key press, decided; exported so the key map is testable without a DOM. */
@@ -31,7 +31,11 @@ export function catalogKeyDown(e: KeyboardEvent, o: CatalogKeysOptions): void {
 	if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
 	if (isTyping(e.target)) {
 		// In a field only Esc acts: it hands focus back to the page.
-		if (e.key === "Escape") e.target.blur();
+		if (e.key === "Escape") {
+			// Chrome clears a search input on Esc by itself: keep the query, only hand focus back.
+			e.preventDefault();
+			e.target.blur();
+		}
 		return;
 	}
 	const last = o.count - 1;
