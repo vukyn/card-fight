@@ -66,6 +66,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `COL-004` | open | Collection, currency, pity and duplicate rules on top of the shop |
 | `COL-005` | done | Card catalog page (`#cards`): every card and token in a filterable grid, with the missing-art and missing-effect gaps flagged |
 | `RUL-005` | done | Summon costs (Hiến tế, Trả máu) and self-destruct |
+| `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 
 ## Done
 
@@ -125,6 +126,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `EFX-001` **Effects are Lua (gopher-lua) scripts; the first effect, Goblin Scout's "Khi bị phá: rút 1 lá.", is live.**
       Raised 2026-11-19 out of spec section 10; closed 2026-11-22 (spec `docs/superpowers/specs/2026-11-22-first-card-effect-design.md`). Lua won over YAML and Starlark because it can express any later effect without a new schema. `internal/effects` runs a script per hook in a fresh sandboxed state behind `engine.Effects`; a card names `effect.script` and `effect.text`, the view and `/api/cards` carry `text`, an `effect` event (`detail: "destroyed"`) precedes the actions, and the UI shows the text at detail size plus a log line. Owner decision: the sandbox guards against accidents, not a malicious script author (scripts are owner-written repo files), so long-running builtins are not capped; see `CLAUDE.md`. Still open here: `EFX-002`.
+
+- [x] `RUL-006` **Khiêu khích (taunt) is built and live: while a defender has a taunt monster on the field, only taunt monsters can be attack targets.**
+      Closed 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-taunt-design.md`, plan `docs/superpowers/plans/2026-11-23-taunt.md`). Card YAML `taunt: true` (cards only, never tokens); either stance counts, several taunt monsters leave any of them targetable, direct attacks are unchanged. `GET /api/keywords` serves a sixth keyword `taunt`; the UI draws a blue chip on the first rules line and the rules guide states the rule. No card has Khiêu khích yet (the owner sets them).
 
 - [x] `RUL-005` **Summon costs (Hiến tế, Trả máu) and self-destruct (Tự huỷ) are built and live.**
       Raised 2026-11-22 (spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`); closed 2026-11-23 (plan `docs/superpowers/plans/2026-11-23-summon-costs.md`). A card (never a token) may carry `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack | own_turn_end | opponent_turn_end | hand_empty | targeted]`. HP is paid only when HP is above the cost (it never ends the game and is not damage); sacrifice takes any own monsters, tokens included, and the new card may use a slot freed by them. Summon ids gain a sacrifice set: `summon:<hand>:<slot>:<stance>:<s1>,<s2>`. Events `cost`, `sacrifice` (sacrificed monsters trigger Xuống mộ only) and `self_destruct` (then `destroy`). All five keywords are live and `self_destruct` carries `conditions` labels in `GET /api/keywords`. UI: cost / self-destruct lines on the card face, a sacrifice step in the summon flow, log lines, and the rules guide. **No shipped card has a price yet** (the owner sets them), so nothing in a real match uses this until a card does.
