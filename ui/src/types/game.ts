@@ -14,6 +14,8 @@ export interface Card {
   def: number;
   /** Effect text shown at detail size; absent for a card with no effect. */
   text?: string;
+  /** Keyword id of the effect's trigger (`destroyed`, `graveyard`); absent for a card with no effect. */
+  trigger?: string;
   /** Which printing this copy is; absent on old data, which reads as `normal`. */
   printing?: PrintingStyle;
   /** A token an effect created (e.g. `Slime con`): never in a deck or pack, vanishes when destroyed; drawn with the token frame. */

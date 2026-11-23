@@ -32,19 +32,22 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 - **Thắng**: HP đối thủ ≤ 0, hoặc đối thủ deck-out.
 - Bài bị phá → mộ (discard) của chủ; ô của nó thành trống, các lá khác **không** dồn chỗ.
-- Một lá có thể có `text`: đó là hiệu ứng của lá, engine tự áp dụng (bạn không cần và không thể kích hoạt bằng tay).
-  Ví dụ `text` "Khi bị phá: rút 1 lá." nghĩa là khi lá đó bị phá, chủ của nó rút 1 lá; nếu deck rỗng thì
+- Một lá có thể có `text` (nội dung hiệu ứng) và `trigger` (từ khóa cho biết khi nào hiệu ứng kích hoạt); engine tự áp dụng
+  (bạn không cần và không thể kích hoạt bằng tay). Ví dụ Goblin Scout có `trigger` "graveyard" (Xuống mộ) và `text` "rút 1 lá.":
+  khi lá đó xuống mộ (bị phá trong trận, hoặc bị bỏ từ tay ở phase End), chủ của nó rút 1 lá; nếu deck rỗng thì
   không rút gì và **không thua** (khác với Draw phase).
-- Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime: "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống,
-  tư thế tùy chọn." Khi đó `wait_for_my_turn` trả `your_turn` với `legal` chỉ gồm các action `choose:<id>`, **kể cả khi đang là
+- Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime có `trigger` "destroyed" (Bị phá) và `text` "có thể triệu hồi 1 Slime con
+  (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." Khi đó `wait_for_my_turn` trả `your_turn` với `legal` chỉ gồm các action `choose:<id>`, **kể cả khi đang là
   lượt của đối thủ**, và trường `decision` nêu lá nguồn (`card`) cùng các lựa chọn (`options`, mỗi cái có `id` và `label`).
   Chọn bằng `play(action_id="choose:<id>", reason="…")`, ví dụ `choose:defense:1` hoặc `choose:skip`; rồi quay lại vòng lặp.
 - Quyết định là công khai: khi có quyết định đang mở, cả hai bên đều thấy `view.decision` (`decider` = người phải chọn).
   Nếu `view.decision` tồn tại và bạn không phải người quyết định (`decider` khác {{.Seat}}), bạn chưa có action nào:
-  gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); chọn xong thì lượt của bạn tiếp tục.
+  gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); sau khi đối thủ chọn, gọi lại `wait_for_my_turn` và làm theo kết quả nó trả (lượt có thể vẫn của bạn, hoặc đã sang đối thủ nếu quyết định xảy ra ở phase End).
 - Slime con (ATK 1 / DEF 1, không có hiệu ứng) không tấn công được trong lượt nó xuất hiện và cũng không đổi stance được
   lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
-- Tay tối đa 5 lá khi kết thúc lượt (xem End).
+- Từ khóa hiệu ứng (mỗi lá có `trigger` chỉ từ khóa của nó):
+{{range .Keywords}}  - **{{.Label}}** (trigger "{{.ID}}"): {{.Explain}}
+{{end}}- Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
 `view.me.field` và `view.opponent.field` luôn có đúng 3 phần tử; chỉ số phần tử là **id ô** (0, 1, 2).

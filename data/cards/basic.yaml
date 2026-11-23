@@ -14,8 +14,9 @@ cards:
       - style: fullart
         image: goblin_scout.webp
     effect:
+      trigger: graveyard
       script: goblin_scout.lua
-      text: "Khi bị phá: rút 1 lá."
+      text: "rút 1 lá."
   - id: slime
     no: 2
     name: Slime
@@ -30,8 +31,9 @@ cards:
       - style: fullart
         image: slime.webp
     effect:
+      trigger: destroyed
       script: slime.lua
-      text: "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
+      text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
   - id: wolf_pup
     no: 3
     name: Wolf Pup

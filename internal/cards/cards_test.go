@@ -372,15 +372,18 @@ func poolWithCard(t *testing.T, extra string) (map[string]engine.Card, map[strin
 }
 
 func TestEffectLoaded(t *testing.T) {
-	pool, meta, err := poolWithCard(t, "    effect: { script: draw.lua, text: Draw a card. }\n")
+	pool, meta, err := poolWithCard(t, "    effect: { trigger: destroyed, script: draw.lua, text: Draw a card. }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if pool["x"].Text != "Draw a card." {
 		t.Fatalf("text %q", pool["x"].Text)
 	}
-	if e := meta["x"].Effect; e == nil || e.Script != "draw.lua" || e.Text != "Draw a card." {
+	if e := meta["x"].Effect; e == nil || e.Script != "draw.lua" || e.Text != "Draw a card." || e.Trigger != TriggerDestroyed {
 		t.Fatalf("effect %+v", e)
+	}
+	if pool["x"].Trigger != TriggerDestroyed {
+		t.Fatalf("trigger %q", pool["x"].Trigger)
 	}
 }
 
@@ -392,27 +395,61 @@ func TestEffectAbsentIsNil(t *testing.T) {
 }
 
 func TestEffectTextWithoutScriptRejected(t *testing.T) {
-	if _, _, err := poolWithCard(t, "    effect: { text: Draw a card. }\n"); err == nil {
+	if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, text: Draw a card. }\n"); err == nil {
 		t.Fatal("want error")
 	}
 }
 
 func TestEffectScriptWithoutTextRejected(t *testing.T) {
-	if _, _, err := poolWithCard(t, "    effect: { script: draw.lua }\n"); err == nil {
+	if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, script: draw.lua }\n"); err == nil {
 		t.Fatal("want error")
 	}
 }
 
 func TestEffectScriptBadNameRejected(t *testing.T) {
 	for _, name := range []string{"a/b.lua", "../x.lua", "x.txt"} {
-		if _, _, err := poolWithCard(t, "    effect: { script: "+name+", text: T }\n"); err == nil {
+		if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, script: "+name+", text: T }\n"); err == nil {
 			t.Errorf("%q accepted", name)
 		}
 	}
 }
 
 func TestEffectUnknownKeyRejected(t *testing.T) {
-	if _, _, err := poolWithCard(t, "    effect: { script: draw.lua, text: T, extra: 1 }\n"); err == nil {
+	if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, script: draw.lua, text: T, extra: 1 }\n"); err == nil {
 		t.Fatal("want error")
+	}
+}
+
+func TestEffectTriggerRequired(t *testing.T) {
+	_, _, err := poolWithCard(t, "    effect: { script: draw.lua, text: Draw a card. }\n")
+	if err == nil || !strings.Contains(err.Error(), "x.yaml") || !strings.Contains(err.Error(), `"x"`) || !strings.Contains(err.Error(), "trigger") {
+		t.Fatalf("err %v", err)
+	}
+}
+
+func TestEffectTriggerUnknown(t *testing.T) {
+	if _, _, err := poolWithCard(t, "    effect: { trigger: summoned, script: draw.lua, text: T }\n"); err == nil {
+		t.Fatal("want error")
+	}
+}
+
+func TestEffectBodyStartsWithKeyword(t *testing.T) {
+	for _, text := range []string{"Xuống mộ: rút 1 lá.", "bị phá: rút 1 lá.", "Khi bị phá rút 1 lá.", "Hiến tế : x"} {
+		if _, _, err := poolWithCard(t, "    effect: { trigger: graveyard, script: draw.lua, text: \""+text+"\" }\n"); err == nil {
+			t.Errorf("%q accepted", text)
+		}
+	}
+}
+
+func TestShippedEffectTriggers(t *testing.T) {
+	pool, _, _, err := LoadPool(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := pool["goblin_scout"]; c.Trigger != "graveyard" || c.Text != "rút 1 lá." {
+		t.Fatalf("goblin %q %q", c.Trigger, c.Text)
+	}
+	if c := pool["slime"]; c.Trigger != "destroyed" || c.Text != "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." {
+		t.Fatalf("slime %q %q", c.Trigger, c.Text)
 	}
 }

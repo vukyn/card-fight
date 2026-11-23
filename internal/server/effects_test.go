@@ -33,7 +33,7 @@ func readRaw(t *testing.T, ctx context.Context, c *websocket.Conn) (string, map[
 // the human's WS stream shows the effect and that the agent drew, never which card.
 func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
-		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: "Khi bị phá: rút 1 lá."}},
+		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: "rút 1 lá.", Trigger: cards.TriggerGraveyard}},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -42,7 +42,7 @@ func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 	agentDeck := make([]engine.Card, 30)
 	humanDeck := make([]engine.Card, 30)
 	for i := range agentDeck {
-		agentDeck[i] = engine.Card{ID: "goblin_scout", Name: fmt.Sprintf("AgentSecret%02d", i), ATK: 2, DEF: 1, Text: "Khi bị phá: rút 1 lá."}
+		agentDeck[i] = engine.Card{ID: "goblin_scout", Name: fmt.Sprintf("AgentSecret%02d", i), ATK: 2, DEF: 1, Text: "rút 1 lá.", Trigger: "graveyard"}
 		humanDeck[i] = engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 	}
 	var seed int64

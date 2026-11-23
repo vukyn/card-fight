@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
 )
@@ -187,7 +188,7 @@ func TestPromptExplainsCardText(t *testing.T) {
 	} else {
 		rules = rules[i:j]
 	}
-	for _, s := range []string{"`text`", "Khi bị phá: rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
+	for _, s := range []string{"`text`", "`trigger`", "rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
 		if !strings.Contains(rules, s) {
 			t.Errorf("rules section missing %q", s)
 		}
@@ -225,5 +226,29 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
+	}
+}
+
+func TestWorkdirKeywords(t *testing.T) {
+	m := newTestMatch(t, "m-kw")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, k := range cards.LiveKeywords() {
+		if !strings.Contains(md, k.Label) || !strings.Contains(md, k.Explain) {
+			t.Errorf("CLAUDE.md missing keyword %q", k.ID)
+		}
+	}
+	if strings.Contains(md, "Khi bị phá") {
+		t.Error("CLAUDE.md must not quote the old \"Khi bị phá:\" effect prefix")
+	}
+	if strings.Contains(md, "Hiến tế") {
+		t.Error("CLAUDE.md must not name a keyword that is not live")
 	}
 }

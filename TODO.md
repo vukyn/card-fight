@@ -26,6 +26,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | code | status | what it is |
 |---|---|---|
 | `EFX-001` | done | Choose the effect scripting language (Lua) and ship the first card effect |
+| `EFX-003` | done | Effect keywords (Bị phá, Xuống mộ): a trigger on each effect, chips and tooltips in the UI, `on_graveyard` |
 | `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`; choices shipped with Slime) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
@@ -63,6 +64,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `COL-002` | open | Deck builder |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
 | `COL-004` | open | Collection, currency, pity and duplicate rules on top of the shop |
+| `RUL-005` | open | Summon costs (Hiến tế, Trả máu) and self-destruct |
 
 ## Done
 
@@ -120,6 +122,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `EFX-001` **Effects are Lua (gopher-lua) scripts; the first effect, Goblin Scout's "Khi bị phá: rút 1 lá.", is live.**
       Raised 2026-11-19 out of spec section 10; closed 2026-11-22 (spec `docs/superpowers/specs/2026-11-22-first-card-effect-design.md`). Lua won over YAML and Starlark because it can express any later effect without a new schema. `internal/effects` runs a script per hook in a fresh sandboxed state behind `engine.Effects`; a card names `effect.script` and `effect.text`, the view and `/api/cards` carry `text`, an `effect` event (`detail: "destroyed"`) precedes the actions, and the UI shows the text at detail size plus a log line. Owner decision: the sandbox guards against accidents, not a malicious script author (scripts are owner-written repo files), so long-running builtins are not capped; see `CLAUDE.md`. Still open here: `EFX-002`.
 
+- [x] `EFX-003` **Effects carry a keyword trigger: Bị phá (`destroyed`) and Xuống mộ (`graveyard`), shown as chips with a hover explanation.**
+      Raised 2026-11-23 by the owner; closed 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-effect-keywords-design.md`, plan `docs/superpowers/plans/2026-11-23-effect-keywords.md`). A card's `effect.trigger` names the keyword and `effect.text` is the body only; the new Lua hook `on_graveyard` fires when a non-token card reaches the graveyard, by destruction or by an End-phase discard. Goblin Scout is now Xuống mộ (it also draws when discarded); Slime stays Bị phá. Keyword definitions live in Go (`internal/cards/keywords.go`, a `live` flag keeps Hiến tế, Trả máu and Tự huỷ out of sight until `RUL-005`); `GET /api/keywords` feeds the UI and the agent prompt. The End phase now pauses until every open decision is answered. UI: `EffectText` chip + tooltip in the detail panel, the log line `Hiệu ứng <tên>: <Từ khoá>: <nội dung>`, a "Từ khoá" tab and trigger table in the rules guide.
+
 ## Not done
 
 - [ ] `EFX-002` **Only one card has an effect, and Spell/Trap card types do not exist.**
@@ -130,6 +135,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
+
+- [ ] `RUL-005` **Summon costs (Hiến tế, Trả máu) and self-destruct are designed but not built.**
+      Raised 2026-11-22 (spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`). The keywords are already defined in `internal/cards/keywords.go` but not live (`EFX-003`), so nothing shows them until this lands.
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.

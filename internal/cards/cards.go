@@ -69,8 +69,31 @@ func validRarity(r string) bool { return rarities[r] }
 // Effect is a card's scripted effect: Script is a bare .lua file name, Text the
 // rules text shown to players.
 type Effect struct {
-	Script string `yaml:"script"`
-	Text   string `yaml:"text"`
+	Trigger string `yaml:"trigger"`
+	Script  string `yaml:"script"`
+	Text    string `yaml:"text"`
+}
+
+// Effect triggers a card may declare.
+const (
+	TriggerDestroyed = "destroyed"
+	TriggerGraveyard = "graveyard"
+)
+
+// bodyRepeatsKeyword reports whether text starts with a keyword label followed
+// by ":" (case-insensitive), or with "Khi bị phá".
+func bodyRepeatsKeyword(text string) bool {
+	lower := strings.ToLower(strings.TrimSpace(text))
+	if strings.HasPrefix(lower, "khi bị phá") {
+		return true
+	}
+	for _, keyword := range keywords {
+		rest, ok := strings.CutPrefix(lower, strings.ToLower(keyword.Label))
+		if ok && strings.HasPrefix(strings.TrimSpace(rest), ":") {
+			return true
+		}
+	}
+	return false
 }
 
 type printingYAML struct {
@@ -205,7 +228,17 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				if !ValidScriptName(c.Effect.Script) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q effect script %q must be a bare .lua file name", f, c.ID, c.Effect.Script)
 				}
+				if c.Effect.Trigger == "" {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effect needs a trigger", f, c.ID)
+				}
+				if c.Effect.Trigger != TriggerDestroyed && c.Effect.Trigger != TriggerGraveyard {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be %q or %q", f, c.ID, c.Effect.Trigger, TriggerDestroyed, TriggerGraveyard)
+				}
+				if bodyRepeatsKeyword(c.Effect.Text) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effect text must not start with a keyword label; set trigger instead", f, c.ID)
+				}
 				card.Text = c.Effect.Text
+				card.Trigger = c.Effect.Trigger
 			}
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effect: c.Effect}

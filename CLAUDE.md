@@ -157,14 +157,15 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
 - **Narrow API (v2):**
-  - Hooks: `on_destroyed(ctx)` (the only trigger); `choice_options(ctx)` and
-    `on_choice(ctx, id)`, which answer a decision the card offered and must come as a pair.
+  - Hooks: `on_destroyed(ctx)` and `on_graveyard(ctx)` are the two triggers; a script defines exactly the
+    one its card's `effect.trigger` names (`destroyed` or `graveyard`). `choice_options(ctx)` and
+    `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
   - `ctx.owner` (0/1) and `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back).
   - `ctx.draw(player, n)`: player 0/1, integer `1 <= n <= 5`, anything else is a script error;
     returns the number drawn; an empty deck draws nothing and never loses.
-  - `ctx.offer()`: only in `on_destroyed` (a script error elsewhere); queues one pending decision
-    for `ctx.owner` about this card. **Calling it twice in one `on_destroyed` queues two
-    decisions.** The engine opens it after the action resolves and asks `choice_options`.
+  - `ctx.offer()`: only in a trigger hook, `on_destroyed` or `on_graveyard` (a script error elsewhere);
+    queues one pending decision for `ctx.owner` about this card. **Calling it twice in one trigger
+    hook queues two decisions.** The engine opens it after the action resolves and asks `choice_options`.
   - `choice_options(ctx)` returns an array of `{id, label}`: unique ids of `[a-z0-9_:-]`, 1-32
     characters, labels 1-60 characters, at most 16 options (`engine.ValidateOptions`). An empty
     array drops the offer silently; an invalid list is a script error logged with the card id.
@@ -180,17 +181,37 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     summon, and the token cannot attack or change stance in the turn it appears. A token has no
     effect and vanishes when destroyed (no discard).
   - Scripts get no engine state, hands, deck order or RNG.
-- **Only cards with an effect fire:** `destroy` emits the `effect` event and calls the hook only
-  when `Effects.Handles(card.ID)` is true (a loaded script). A nil `*Runner` handles nothing.
+- **Only cards with an effect fire:** the engine emits the `effect` event and calls the hook only
+  when `Effects.Handles(card.ID)` is true (a loaded script) and the card's trigger matches. `Detail`
+  of the `effect` event is the trigger: `destroyed` when a field monster with that trigger is destroyed
+  (before the card reaches the graveyard); `graveyard` once the card is in the graveyard, by any route
+  that is not a token (`toGraveyard`): destroyed on the field, or discarded from the hand in the End
+  phase. A card has one trigger, so one effect runs. Goblin Scout is `graveyard` (it draws when
+  destroyed *and* when discarded); Slime is `destroyed`. A nil `*Runner` handles nothing.
 - **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
-  fails at its top level, defines no known hook, defines an unknown `on_*` function, or defines
-  only one of `choice_options` / `on_choice`. Scripts are opened through `os.Root` with bare
+  fails at its top level, defines no known hook, defines an unknown `on_*` function, defines both
+  `on_destroyed` and `on_graveyard`, defines a trigger hook that does not match the card's
+  `effect.trigger` (`card trigger "graveyard" needs hook on_graveyard but the script defines
+  on_destroyed`), or defines only one of `choice_options` / `on_choice`. Scripts are opened through `os.Root` with bare
   `.lua` names only (`cards.ValidScriptName`).
 
 Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner decision. Guards:
 `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
-`TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`,
+`TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`, `TestOfferAllowedInGraveyard`,
 `TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`.
+
+**Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
+(no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
+in `internal/cards/keywords.go`, each with a `live` flag: only live ones (`destroyed` = "Bị phá",
+`graveyard` = "Xuống mộ") are published; `sacrifice`, `blood` and `self_destruct` are defined for the
+summon-costs work (`RUL-005`) but not live, so nothing shows them yet. `GET /api/keywords` returns the live
+list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it down (`EffectText`, the
+log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
+a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `trigger` beside `text`.
+**End phase pause:** the End phase stops while any decision is open or queued, then waits for discards,
+and only then passes the turn; `end_turn` therefore does not always end in the opponent's `turn_start`
+within one apply: the `turn_start` arrives with the answer to the decision. The UI replay is driven by
+entry/state pairs, not by `end_turn`, so it needs no special case (story `Pages/DuelPage` `EndPhaseDecision`).
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
 directories and `0o600` for files.
@@ -201,7 +222,7 @@ directories and `0o600` for files.
   is served; any other path except `/api/`, `/ws/`, `/mcp/`, `/cards/` gets `index.html`. Those four
   prefixes answer a JSON 404 when unmatched, never the app shell. The whole thing sits inside
   `hostAllowList`. Server tests inject a fake UI through `Config.UI` (`fstest.MapFS`).
-- **Card images**: `GET /api/cards` lists each card with `printings[{style, image?}]` (`image` is a URL);
+- **Card images**: `GET /api/cards` lists each card with `trigger` (the keyword id; only a card with an effect) and `printings[{style, image?}]` (`image` is a URL);
   `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
@@ -235,6 +256,9 @@ directories and `0o600` for files.
   Enter picks (sends that option's legal `choose:<id>`, once), Esc and a click outside do nothing
   (declining is the explicit `Bỏ qua` option); `duelKeysEnabled` keeps the duel keys off while it
   is open. When Claude decides, the table hint reads `Claude đang quyết định hiệu ứng <tên lá>…`.
+  **Keyword tooltip** (`EFX-003`, `EffectText`): the chip before an effect (`Bị phá`, `Xuống mộ`)
+  explains itself on hover only; it is never focusable and takes no focus, and any keydown closes it
+  without handling the key, so `T`, `B`, `E` and the arrows still act while it is open.
   While the server's `chat_status` says off, busy (Claude typing) or no replies left, the send button is disabled and the chat input is
   `readOnly` + `aria-disabled`, never `disabled`: a disabled input drops its focus to `body`,
   and the table would then play the letters typed for the chat. The UI never evaluates rules: it

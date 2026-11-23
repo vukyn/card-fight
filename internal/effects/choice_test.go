@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const slimeText = "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
+const slimeText = "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn."
 
 var ogre = engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 
@@ -120,7 +120,7 @@ func TestSlimeNoSlotNoDecision(t *testing.T) {
 	_, r := loadReal(t)
 	l := &logs{}
 	r.logf = l.logf
-	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2}
+	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Trigger: "destroyed"}
 	if opts := r.ChoiceOptions(&recAPI{}, 0, slime); len(opts) != 0 {
 		t.Fatalf("options %+v with no empty slot", opts)
 	}
@@ -429,7 +429,7 @@ func TestTokenPrintingFollowsSource(t *testing.T) {
 		t.Run(tc.source+"/"+tc.token, func(t *testing.T) {
 			src := choiceScript(goOption, `ctx.summon_token(0, 1, "attack", { id = "`+tc.token+`" })`)
 			r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
-			g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Printing: tc.source}), deckOf(ogre))
+			g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Trigger: "destroyed", Printing: tc.source}), deckOf(ogre))
 			duel(t, g)
 			mustApply(t, g, 0, "choose:go")
 			u := g.View(0).Me.Field[1]
@@ -445,7 +445,7 @@ func TestTokenPrintingFollowsSource(t *testing.T) {
 func TestTokenPrintingStrippedForAgent(t *testing.T) {
 	src := choiceScript(goOption, `ctx.summon_token(0, 1, "attack", { id = "probe_token" })`)
 	r, _ := load(t, writeScript(t, "s.lua", src), "s.lua")
-	g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Printing: "manga"}), deckOf(ogre))
+	g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Trigger: "destroyed", Printing: "manga"}), deckOf(ogre))
 	duel(t, g)
 	mustApply(t, g, 0, "choose:go")
 	v := g.View(1)

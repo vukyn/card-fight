@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
-import { CATALOG, card, legalFor, SCENARIOS, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
+import { CATALOG, card, KEYWORDS, legalFor, SCENARIOS, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
 import { DuelPage } from "@/pages";
 
@@ -31,6 +31,7 @@ function fakeTransport() {
 let transport = fakeTransport();
 const onLeave = fn();
 const getCards = () => Promise.resolve(CATALOG);
+const getKeywords = () => Promise.resolve(KEYWORDS);
 
 const plays = () => transport.sent.flatMap((command) => (command.type === "play" ? [command.action_id] : []));
 const chats = () => transport.sent.flatMap((command) => (command.type === "chat" ? [command.text] : []));
@@ -85,7 +86,7 @@ const meta = {
 		transport = fakeTransport();
 		onLeave.mockClear();
 	},
-	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, stepMs: 700 }} />,
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, stepMs: 700 }} />,
 } satisfies Meta<typeof DuelPage>;
 
 export default meta;
@@ -790,5 +791,73 @@ export const DecisionRestoredFromView: Story = {
 		await waitFor(() => expect(within(open).getByRole("button", { name: "Tấn công, ô 1" })).toHaveFocus());
 		await userEvent.keyboard("{ArrowUp}{Enter}");
 		await expect(plays()).toEqual(["choose:skip"]);
+	},
+};
+
+/**
+ * The detail panel names an effect's trigger with a chip; hovering it explains the keyword. A
+ * duel key pressed while the tooltip is open still acts: `T` sends `end_turn` and closes it.
+ */
+export const KeywordTooltip: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		await userEvent.hover(canvasElement.querySelector<HTMLElement>('[data-region="hand"] [data-card="goblin_scout"]')!);
+		const chip = await waitFor(() => {
+			const found = document.querySelector<HTMLElement>('aside [data-keyword="graveyard"]');
+			expect(found).not.toBeNull();
+			return found!;
+		});
+		await expect(chip).toHaveTextContent("Xuống mộ");
+		await userEvent.hover(chip);
+		const tip = await within(document.body).findByText("Kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.");
+		await waitFor(() => expect(tip).toBeVisible());
+		await expect(legalFor(main1.view).some((action) => action.type === "end_turn")).toBe(true);
+		await userEvent.keyboard("t");
+		await waitFor(() => expect(plays()).toEqual(["end_turn"]));
+		await waitFor(() => expect(within(document.body).queryByText("Kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.")).toBeNull());
+	},
+};
+
+// The End phase pauses on an open decision: the turn has not passed yet when the entries arrive,
+// so the opponent's `turn_start` comes only after the answer.
+const endDeciding: PlayerView = { ...main1.view, phase: "end", actor: 0, decision: slimeDecision(0, [0, 1, 2]) };
+const endAnswered: PlayerView = { ...main1.view, phase: "draw", turn: 4, current: 1, actor: 1 };
+
+/**
+ * `end_turn` whose End phase is stopped by an open decision. The table shows the decision (phase
+ * End, your turn still) and the log the graveyard effect with its keyword; answering lets the
+ * turn pass, and the opponent's `turn_start` arrives in a later step.
+ */
+export const EndPhaseDecision: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		step(
+			[
+				ev(40, { type: "end_turn" }),
+				ev(41, { type: "phase_start", detail: "end" }),
+				ev(42, { type: "discard", card: card("goblin_scout") }),
+				ev(43, { type: "effect", card: card("goblin_scout"), detail: "graveyard" }),
+				ev(44, { type: "decision", card: card("slime"), detail: "open" }),
+			],
+			endDeciding,
+		);
+		const open = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" });
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await expect(log).toHaveTextContent("Hiệu ứng Goblin Scout: Xuống mộ: rút 1 lá.");
+		await expect(log).not.toHaveTextContent("Lượt 4");
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Tấn công, ô 1" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["choose:attack:0"]);
+
+		step(
+			[
+				ev(45, { type: "decision", card: card("slime"), detail: "attack:0" }),
+				ev(46, { turn: 4, player: 1, type: "turn_start" }),
+			],
+			endAnswered,
+			[],
+		);
+		await waitFor(() => expect(within(document.body).queryByRole("dialog", { name: "Hiệu ứng Slime" })).toBeNull());
+		await waitFor(() => expect(log).toHaveTextContent("Lượt 4 - Claude"));
 	},
 };

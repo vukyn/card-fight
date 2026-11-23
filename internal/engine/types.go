@@ -21,6 +21,8 @@ type Card struct {
 	Printing string `json:"printing,omitempty"`
 	// Text is the card's effect text (display and agent rules text). No rule reads it.
 	Text string `json:"text,omitempty"`
+	// Trigger is when the effect fires ("destroyed", "graveyard"); empty with no effect.
+	Trigger string `json:"trigger,omitempty"`
 	// Token marks a card an effect created. A destroyed token vanishes instead of going to
 	// the discard, and it never triggers an effect.
 	Token bool `json:"token,omitempty"`

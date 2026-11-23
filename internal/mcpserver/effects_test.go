@@ -15,9 +15,9 @@ import (
 // TestEffectDrawHiddenFromOpponentMCP: the agent destroys the human's Goblin Scout with
 // the real runner; the agent learns that the human drew, never which card.
 func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
-	const text = "Khi bị phá: rút 1 lá."
+	const text = "rút 1 lá."
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
-		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: text}},
+		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: text, Trigger: cards.TriggerGraveyard}},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -26,7 +26,7 @@ func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
 	// Plain names: JSON escapes "<" and ">", which would hide a leak from strings.Contains.
 	human := make([]engine.Card, rs.DeckSize)
 	for i := range human {
-		human[i] = engine.Card{ID: "goblin_scout", Name: fmt.Sprintf("HumanSecret%02d", i), ATK: 2, DEF: 1, Text: text}
+		human[i] = engine.Card{ID: "goblin_scout", Name: fmt.Sprintf("HumanSecret%02d", i), ATK: 2, DEF: 1, Text: text, Trigger: "graveyard"}
 	}
 	agentDeck := namedDeck(rs.DeckSize, "Agent%02d", "a")
 	m, cs, _ := setupGame(t, rs, [2][]engine.Card{human, agentDeck}, true, engine.WithEffects(runner))

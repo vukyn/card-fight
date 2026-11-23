@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { CATALOG, slimeDecision } from "@/fixtures";
+import { CATALOG, KEYWORDS, slimeDecision } from "@/fixtures";
 import { DecisionDialog } from "@/components/duel";
 
 const meta = {
@@ -10,6 +10,7 @@ const meta = {
 		// Slots 1 and 3 are free: two slots × two stances, plus skip.
 		decision: slimeDecision(0, [0, 2]),
 		catalog: CATALOG,
+		keywords: KEYWORDS,
 		onChoose: fn(),
 	},
 } satisfies Meta<typeof DecisionDialog>;
@@ -31,7 +32,7 @@ export const SlimeOptions: Story = {
 			"Bỏ qua",
 		]);
 		await expect(dialog.querySelector('[data-card="slime"]')).toHaveAttribute("data-size", "detail");
-		await expect(dialog).toHaveTextContent("Khi bị phá: có thể triệu hồi 1 Slime con");
+		await expect(dialog).toHaveTextContent("Bị phá có thể triệu hồi 1 Slime con");
 		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
 		// Arrows walk the buttons and wrap at both ends.
 		await userEvent.keyboard("{ArrowDown}");

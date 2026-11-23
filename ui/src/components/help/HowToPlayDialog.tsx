@@ -2,19 +2,21 @@
 
 import type { ReactNode } from "react";
 import { Badge, Box, Button, CloseButton, Dialog, Flex, Grid, HStack, Kbd, List, Portal, Stack, Table, Tabs, Text } from "@chakra-ui/react";
-import type { Card, CardInfo, Stance } from "@/types";
-import { CardFace } from "@/components/card";
+import type { Card, CardInfo, Keyword, Stance } from "@/types";
+import { CardFace, EffectText } from "@/components/card";
 import { PhaseBar } from "@/components/board";
 import { cardArt } from "@/utils";
 import { BATTLE_EXAMPLES, EXAMPLE_CARDS, type BattleExample } from "./examples";
 
-export type HowToPlayTab = "basics" | "turn" | "summon" | "battle" | "effects" | "keys";
+export type HowToPlayTab = "basics" | "turn" | "summon" | "battle" | "effects" | "keywords" | "keys";
 
 export interface HowToPlayDialogProps {
 	open: boolean;
 	onClose(): void;
 	/** Lends the example cards their art; without it they render art-less. */
 	catalog?: Record<string, CardInfo>;
+	/** The live effect keywords: the "Từ khoá" tab lists them and the examples show them as chips. */
+	keywords?: Keyword[];
 	/** The tab shown when the dialog opens. */
 	defaultTab?: HowToPlayTab;
 	/** Where focus goes on close; defaults to the element that opened the dialog. */
@@ -27,6 +29,7 @@ const TABS: { value: HowToPlayTab; label: string }[] = [
 	{ value: "summon", label: "Summon & thế" },
 	{ value: "battle", label: "Battle" },
 	{ value: "effects", label: "Hiệu ứng" },
+	{ value: "keywords", label: "Từ khoá" },
 	{ value: "keys", label: "Phím tắt" },
 ];
 
@@ -36,7 +39,7 @@ const TABS: { value: HowToPlayTab; label: string }[] = [
  * The duel keys must be off while it is open (as with `ConfirmDialog`); Esc closes it and the
  * arrow keys move between tabs.
  */
-export function HowToPlayDialog({ open, onClose, catalog = {}, defaultTab = "basics", finalFocusEl }: HowToPlayDialogProps) {
+export function HowToPlayDialog({ open, onClose, catalog = {}, keywords, defaultTab = "basics", finalFocusEl }: HowToPlayDialogProps) {
 	return (
 		<Dialog.Root
 			open={open}
@@ -88,7 +91,10 @@ export function HowToPlayDialog({ open, onClose, catalog = {}, defaultTab = "bas
 									<BattleSection catalog={catalog} />
 								</Tabs.Content>
 								<Tabs.Content value="effects">
-									<EffectsSection catalog={catalog} />
+									<EffectsSection catalog={catalog} keywords={keywords} />
+								</Tabs.Content>
+								<Tabs.Content value="keywords">
+									<KeywordsSection keywords={keywords} />
 								</Tabs.Content>
 								<Tabs.Content value="keys">
 									<KeysSection />
@@ -504,7 +510,7 @@ function BattleSection({ catalog }: CatalogProps) {
 	);
 }
 
-function EffectsSection({ catalog }: CatalogProps) {
+function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keyword[] }) {
 	const scout = EXAMPLE_CARDS.goblinScout;
 	const art = cardArt(catalog, scout);
 	const slime = EXAMPLE_CARDS.slimeEffect;
@@ -514,20 +520,21 @@ function EffectsSection({ catalog }: CatalogProps) {
 			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start">
 				<Figure caption="Chữ hiệu ứng chỉ hiện ở khung chi tiết, khi con trỏ nằm trên lá.">
 					<Box w="48">
-						<CardFace card={scout} image={art.image} style={art.style} rarity={art.info?.rarity} size="detail" effectText={scout.text} />
+						<CardFace card={scout} image={art.image} style={art.style} rarity={art.info?.rarity} size="detail" effect={scout.text ? { trigger: scout.trigger, text: scout.text } : undefined} keywords={keywords} />
 					</Box>
 				</Figure>
 				<Stack gap="3">
-					<SectionTitle>Hiệu ứng "Khi bị phá"</SectionTitle>
+					<SectionTitle>Hiệu ứng tự động</SectionTitle>
 					<Text>
-						Một số lá có hiệu ứng <b>Khi bị phá</b> — quái bị phá trong battle thì hiệu ứng kích hoạt ngay sau đó. Có hai kiểu. Tự động:
-						Goblin Scout, <i>Khi bị phá: rút 1 lá.</i> Hỏi người sở hữu chọn: Slime, <i>Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)
-						vào ô trống, tư thế tùy chọn.</i>
+						Một số lá có hiệu ứng. Mỗi hiệu ứng mở đầu bằng một <b>từ khoá</b> cho biết khi nào nó kích hoạt (xem thẻ Từ khoá). Goblin Scout là hiệu ứng
+						tự động: <b>Xuống mộ</b>, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ từ tay ở phase End). Slime hỏi người sở hữu chọn: <b>Bị phá</b>, có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống,
+						tư thế tùy chọn.
 					</Text>
 					<Bullets
 						items={[
 							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
 							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
+							"Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.",
 						]}
 					/>
 				</Stack>
@@ -535,7 +542,7 @@ function EffectsSection({ catalog }: CatalogProps) {
 			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start" data-testid="slime-effect">
 				<Figure caption="Slime: hiệu ứng hỏi người sở hữu chọn.">
 					<Box w="48">
-						<CardFace card={slime} image={slimeArt.image} style={slimeArt.style} rarity={slimeArt.info?.rarity} size="detail" effectText={slime.text} />
+						<CardFace card={slime} image={slimeArt.image} style={slimeArt.style} rarity={slimeArt.info?.rarity} size="detail" effect={slime.text ? { trigger: slime.trigger, text: slime.text } : undefined} keywords={keywords} />
 					</Box>
 				</Figure>
 				<Stack gap="3">
@@ -551,6 +558,45 @@ function EffectsSection({ catalog }: CatalogProps) {
 					/>
 				</Stack>
 			</Grid>
+		</Section>
+	);
+}
+
+const TRIGGER_ROWS: { when: string; destroyed: boolean; graveyard: boolean }[] = [
+	{ when: "Quái thua trận đánh (bị phá)", destroyed: true, graveyard: true },
+	{ when: "Lá bị bỏ từ tay ở phase End", destroyed: false, graveyard: true },
+];
+
+function KeywordsSection({ keywords }: { keywords?: Keyword[] }) {
+	return (
+		<Section>
+			<Text>Từ khoá cho biết khi nào hiệu ứng của một lá kích hoạt. Rê chuột lên từ khoá trên lá để đọc lại giải thích.</Text>
+			<List.Root as="ul" aria-label="Từ khoá" listStyleType="none" ps="0" gap="2">
+				{(keywords ?? []).map((keyword) => (
+					<List.Item key={keyword.id}>
+						<EffectText trigger={keyword.id} text={keyword.explain} keywords={keywords} />
+					</List.Item>
+				))}
+			</List.Root>
+			<SectionTitle>Khi nào kích hoạt</SectionTitle>
+			<Table.Root size="sm" variant="outline" bg="transparent">
+				<Table.Header>
+					<Table.Row bg="blackAlpha.400">
+						<Table.ColumnHeader color="panel.fg">Tình huống</Table.ColumnHeader>
+						<Table.ColumnHeader color="panel.fg">Bị phá</Table.ColumnHeader>
+						<Table.ColumnHeader color="panel.fg">Xuống mộ</Table.ColumnHeader>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{TRIGGER_ROWS.map((row) => (
+						<Table.Row key={row.when} bg="transparent">
+							<Table.Cell color="panel.fg">{row.when}</Table.Cell>
+							<Table.Cell color="panel.fg">{row.destroyed ? "Kích hoạt" : "-"}</Table.Cell>
+							<Table.Cell color="panel.fg">{row.graveyard ? "Kích hoạt" : "-"}</Table.Cell>
+						</Table.Row>
+					))}
+				</Table.Body>
+			</Table.Root>
 		</Section>
 	);
 }

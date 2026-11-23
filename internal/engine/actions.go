@@ -129,8 +129,8 @@ func (g *Game) attackActions(p PlayerID) []Action {
 }
 
 // Apply executes the action with the given ID if currently legal for p (the actor), opens the
-// next queued decision once it has resolved, and returns deep copies of the
-// events it caused. State and log are untouched on error.
+// next queued decision once it has resolved, resumes a paused End phase once no decision is
+// left, and returns deep copies of the events it caused. State and log are untouched on error.
 func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	if g.over {
 		return nil, ErrGameOver
@@ -182,14 +182,16 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	case ActDiscard:
 		c := g.hands[p][act.HandIdx]
 		g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
-		g.discard[p] = append(g.discard[p], c)
 		g.emit(Event{Player: p, Type: EvDiscard, Card: &c})
+		g.toGraveyard(p, c)
 		g.endPhase()
 	case ActChoose:
 		g.answer(act.ID)
 	}
 	// The action has fully resolved (damage and game over included): open what effects offered.
 	g.openNextDecision()
+	// A paused End phase goes on once the last decision has closed.
+	g.resumeEnd()
 	out := make([]Event, 0, len(g.log)-start)
 	for _, e := range g.log[start:] {
 		out = append(out, cloneEvent(e))

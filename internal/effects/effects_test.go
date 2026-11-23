@@ -14,7 +14,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const goblinText = "Khi bị phá: rút 1 lá."
+const goblinText = "rút 1 lá."
 
 // recAPI records every Draw call and draws nothing, counts offers and reports free as
 // every player's empty slots.
@@ -55,7 +55,7 @@ func (l *logs) text() string {
 
 // probeMeta gives the card "probe" an effect running script.
 func probeMeta(script string) map[string]cards.CardMeta {
-	return map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: script, Text: "t"}}}
+	return map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: script, Text: "t", Trigger: cards.TriggerDestroyed}}}
 }
 
 // probeTokens is the token data the probe scripts summon from: a token with every
@@ -88,7 +88,7 @@ func writeScript(t *testing.T, name, src string) string {
 	return dir
 }
 
-var probe = engine.Card{ID: "probe", Name: "Probe", ATK: 2, DEF: 1}
+var probe = engine.Card{ID: "probe", Name: "Probe", ATK: 2, DEF: 1, Trigger: cards.TriggerDestroyed}
 
 func deckOf(c engine.Card) []engine.Card {
 	d := make([]engine.Card, engine.DefaultRuleset().DeckSize)
@@ -159,7 +159,7 @@ func drawsAfterEffect(t *testing.T, evts []engine.Event) [2]int {
 
 func TestLoadGoblinScout(t *testing.T) {
 	r, err := Load("../../data/cards/effects", map[string]cards.CardMeta{
-		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: goblinText}},
+		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: goblinText, Trigger: cards.TriggerGraveyard}},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -167,7 +167,7 @@ func TestLoadGoblinScout(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	api := &recAPI{}
-	r.OnDestroyed(api, 1, engine.Card{ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 1})
+	r.OnGraveyard(api, 1, engine.Card{ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 1})
 	if !reflect.DeepEqual(api.calls, [][2]int{{1, 1}}) {
 		t.Fatalf("draw calls = %v, want [[1 1]]", api.calls)
 	}
@@ -529,4 +529,70 @@ func TestNilRunnerSafe(t *testing.T) {
 		t.Fatal("nil runner handles a card")
 	}
 	r.OnDestroyed(&recAPI{}, 0, probe)
+}
+
+// triggerMeta gives the card "probe" an effect with the given trigger.
+func triggerMeta(script, trigger string) map[string]cards.CardMeta {
+	return map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: script, Text: "t", Trigger: trigger}}}
+}
+
+func TestGraveyardHookRuns(t *testing.T) {
+	dir := writeScript(t, "g.lua", "function on_graveyard(ctx)\n  ctx.draw(ctx.owner, 2)\nend\n")
+	r, err := Load(dir, triggerMeta("g.lua", cards.TriggerGraveyard), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	api := &recAPI{}
+	r.OnGraveyard(api, 1, probe)
+	if !reflect.DeepEqual(api.calls, [][2]int{{1, 2}}) {
+		t.Fatalf("draw calls %v", api.calls)
+	}
+	r.OnDestroyed(api, 1, probe) // the script has no on_destroyed: nothing more
+	if len(api.calls) != 1 {
+		t.Fatalf("draw calls %v", api.calls)
+	}
+}
+
+func TestTriggerHookMismatchRejected(t *testing.T) {
+	for _, tc := range []struct{ hook, trigger string }{
+		{"on_destroyed", cards.TriggerGraveyard},
+		{"on_graveyard", cards.TriggerDestroyed},
+	} {
+		dir := writeScript(t, "m.lua", "function "+tc.hook+"(ctx)\nend\n")
+		_, err := Load(dir, triggerMeta("m.lua", tc.trigger), nil)
+		if err == nil {
+			t.Fatalf("%s with trigger %s: want a load error", tc.hook, tc.trigger)
+		}
+		for _, w := range []string{`"probe"`, "m.lua", "on_destroyed", "on_graveyard"} {
+			if !strings.Contains(err.Error(), w) {
+				t.Errorf("error %q does not mention %q", err, w)
+			}
+		}
+	}
+}
+
+func TestBothTriggerHooksRejected(t *testing.T) {
+	dir := writeScript(t, "b.lua", "function on_destroyed(ctx)\nend\nfunction on_graveyard(ctx)\nend\n")
+	for _, trigger := range []string{cards.TriggerDestroyed, cards.TriggerGraveyard} {
+		_, err := Load(dir, triggerMeta("b.lua", trigger), nil)
+		if err == nil || !strings.Contains(err.Error(), "b.lua") {
+			t.Fatalf("trigger %s: err %v", trigger, err)
+		}
+	}
+}
+
+func TestOfferAllowedInGraveyard(t *testing.T) {
+	dir := writeScript(t, "o.lua", "function on_graveyard(ctx)\n  ctx.offer()\nend\n"+
+		"function choice_options(ctx)\n  return {}\nend\nfunction on_choice(ctx, id)\nend\n")
+	r, err := Load(dir, triggerMeta("o.lua", cards.TriggerGraveyard), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := &logs{}
+	r.logf = l.logf
+	api := &recAPI{}
+	r.OnGraveyard(api, 0, probe)
+	if api.offers != 1 || l.text() != "" {
+		t.Fatalf("offers %d log %q", api.offers, l.text())
+	}
 }

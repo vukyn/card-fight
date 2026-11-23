@@ -5,10 +5,10 @@ import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { ConfirmDialog, DecisionDialog, DuelTable } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
-import { getCards } from "@/apis";
+import { getCards, getKeywords } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { duelKeysEnabled, useDuelCursor, useDuelKeys, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
-import type { Action, CardInfo } from "@/types";
+import type { Action, CardInfo, Keyword } from "@/types";
 import { boardEffects, chatInputLock, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
 export interface DuelPageProps {
@@ -16,7 +16,7 @@ export interface DuelPageProps {
 	/** Back to the start screen; `force` when the player agreed to drop an unfinished match. */
 	onLeave: (options: { force: boolean }) => void;
 	/** Fakes for stories: the socket factory, the card catalogue and the replay pace. */
-	deps?: UseMatchDeps & { getCards?: () => Promise<Record<string, CardInfo>> };
+	deps?: UseMatchDeps & { getCards?: () => Promise<Record<string, CardInfo>>; getKeywords?: () => Promise<Keyword[]> };
 }
 
 const SHORTCUT_ACTION: Partial<Record<DuelShortcut, Action["type"]>> = { B: "to_battle", E: "end_battle", T: "end_turn" };
@@ -47,6 +47,17 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			alive = false;
 		};
 	}, [loadCards]);
+
+	const loadKeywords = deps?.getKeywords ?? getKeywords;
+	const [keywords, setKeywords] = useState<Keyword[]>();
+	useEffect(() => {
+		let alive = true;
+		// Without the keywords effects show their body only.
+		loadKeywords().then((list) => alive && setKeywords(list), () => undefined);
+		return () => {
+			alive = false;
+		};
+	}, [loadKeywords]);
 
 	const { state, play, restart, sendChat, setChatEnabled, link, gone, replay } = useMatch(matchId, deps);
 	const { view, log } = replay.shown;
@@ -152,6 +163,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				view={view}
 				legal={legal}
 				catalog={catalog}
+				keywords={keywords}
 				fieldSlots={FIELD_SLOTS}
 				{...toTableProps(cursor)}
 				replay={marks && { ...marks, from: arrowFresh ? marks.from : undefined, to: arrowFresh ? marks.to : undefined }}
@@ -193,6 +205,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			<DecisionDialog
 				decision={myDecision}
 				catalog={catalog}
+				keywords={keywords}
 				onChoose={(id) => {
 					// Only what the server offers is sent; an option without its legal action does nothing.
 					const action = legal.find((entry) => entry.id === `choose:${id}`);
@@ -212,7 +225,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				onCancel={() => setConfirmNew(false)}
 				finalFocusEl={() => tableRef.current}
 			/>
-			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} finalFocusEl={() => tableRef.current} />
+			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} keywords={keywords} finalFocusEl={() => tableRef.current} />
 		</Box>
 	);
 }

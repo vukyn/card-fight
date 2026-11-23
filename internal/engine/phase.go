@@ -51,12 +51,27 @@ func (g *Game) drawPhase() {
 	g.enterPhase(PhaseMain1)
 }
 
-// endPhase waits for discards while the hand is over the limit, then finishes the turn.
+// endPhase pauses while a decision is open or queued, then waits for discards while the
+// hand is over the limit, then finishes the turn.
 func (g *Game) endPhase() {
-	if g.mustDiscard() {
+	if g.decision != nil || len(g.offers) > 0 || g.mustDiscard() {
 		return
 	}
 	g.enterPhase(PhaseDraw)
+}
+
+// resumeEnd continues a paused End phase once no decision is open or queued: it reruns
+// endPhase and opens whatever that offered, until the phase moves on or waits again.
+// Game over stops it.
+func (g *Game) resumeEnd() {
+	for g.phase == PhaseEnd && g.decision == nil && len(g.offers) == 0 && !g.over {
+		turn := g.turn
+		g.endPhase()
+		g.openNextDecision()
+		if g.turn == turn && g.decision == nil && len(g.offers) == 0 {
+			return // still in End, waiting for a discard
+		}
+	}
 }
 
 // mustDiscard reports whether the current player holds more cards than the hand limit; 0 means no limit.

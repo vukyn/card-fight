@@ -84,8 +84,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	}))
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "offer()", 0)
-		if hook != hookDestroyed {
-			L.RaiseError("offer is only allowed in %s, not in %s", hookDestroyed, hook)
+		if hook != hookDestroyed && hook != hookGraveyard {
+			L.RaiseError("offer is only allowed in %s or %s, not in %s", hookDestroyed, hookGraveyard, hook)
 		}
 		api.Offer()
 		return 0

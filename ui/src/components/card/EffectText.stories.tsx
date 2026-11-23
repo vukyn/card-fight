@@ -1,0 +1,70 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Box } from "@chakra-ui/react";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { KEYWORDS } from "@/fixtures";
+import { EffectText } from "./EffectText";
+
+const meta = {
+	title: "Card/EffectText",
+	component: EffectText,
+	args: { trigger: "destroyed", text: "rút 1 lá.", keywords: KEYWORDS },
+	render: (args) => (
+		<Box p="10" bg="parchment.bg" color="parchment.ink" w="64" fontFamily="parchment">
+			<EffectText {...args} />
+		</Box>
+	),
+} satisfies Meta<typeof EffectText>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Destroyed: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const chip = canvas.getByText("Bị phá");
+		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
+		await userEvent.hover(chip);
+		await waitFor(() => expect(screen.getByText(KEYWORDS[0].explain)).toBeVisible());
+	},
+};
+
+export const Graveyard: Story = {
+	args: { trigger: "graveyard" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Xuống mộ")).toBeInTheDocument();
+		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
+		await userEvent.hover(canvas.getByText("Xuống mộ"));
+		await waitFor(() => expect(screen.getByText(KEYWORDS[1].explain)).toBeVisible());
+	},
+};
+
+export const OnDarkPanel: Story = {
+	render: (args) => (
+		<Box p="10" bg="panel.bg" color="panel.fg" w="64">
+			<EffectText {...args} />
+		</Box>
+	),
+};
+
+export const NoKeywords: Story = {
+	args: { keywords: undefined },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
+		await expect(canvas.queryByText("Bị phá")).toBeNull();
+	},
+};
+
+export const KeyClosesTooltip: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const chip = canvas.getByText("Bị phá");
+		await userEvent.hover(chip);
+		await waitFor(() => expect(screen.getByText(KEYWORDS[0].explain)).toBeVisible());
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(screen.queryByText(KEYWORDS[0].explain)).toBeNull());
+		await expect(chip).not.toHaveFocus();
+		await expect(document.activeElement === chip || chip.contains(document.activeElement)).toBe(false);
+	},
+};

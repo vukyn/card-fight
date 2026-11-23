@@ -1,5 +1,6 @@
-import type { Decision, GameEvent, PlayerId } from "@/types";
+import type { Decision, GameEvent, Keyword, PlayerId } from "@/types";
 import { PHASE_LABEL } from "@/consts";
+import { effectLine } from "./effectLine";
 
 export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage";
 
@@ -39,9 +40,10 @@ const damage = (text: string): Segment => ({ text, kind: "damage" });
 
 /**
  * Vietnamese log text for one event, seen from seat `you`. Pure display; no rules. `labels` names
- * the options of decision answers; an unknown option shows its raw id.
+ * the options of decision answers; an unknown option shows its raw id. `keywords` names an
+ * effect line's trigger; without it the line shows the body alone.
  */
-export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels = {}): EventLine {
+export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels = {}, keywords?: Keyword[]): EventLine {
 	const mine = e.player === you;
 	const who: Segment = { text: mine ? "Bạn" : "Claude", kind: mine ? "me" : "opponent" };
 	const name = card(e.card?.name ?? "?");
@@ -80,7 +82,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(` chọn: ${label}`));
 		}
 		case "effect":
-			return line(plain("Hiệu ứng "), name, ...(e.card?.text ? [plain(`: ${e.card.text}`)] : []));
+			return line(plain("Hiệu ứng "), name, ...(e.card?.text ? [plain(`: ${effectLine(e.card.trigger, e.card.text, keywords)}`)] : []));
 		case "to_battle":
 			return line(who, plain(" vào battle"));
 		case "discard":

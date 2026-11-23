@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
+import { EffectText } from "./EffectText";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
@@ -44,12 +45,12 @@ const SPEC: Record<CardSize, {
  * A token swaps the cream paper for cool silver paper, the bronze border for a silver dashed one and
  * the rarity gem for a circled "T".
  */
-export function ParchmentFace({ card, image, rarity, size, effectText, artOverlay }: FaceProps & {
+export function ParchmentFace({ card, image, rarity, size, effect: effectProp, keywords, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
 	artOverlay?: ReactNode;
 }) {
 	const spec = SPEC[size];
-	const effect = visibleEffect(size, effectText);
+	const effect = visibleEffect(size, effectProp);
 	const token = card.token === true;
 
 	return (
@@ -92,7 +93,7 @@ export function ParchmentFace({ card, image, rarity, size, effectText, artOverla
 					rounded="3px"
 					bg={token ? "token.band" : "parchment.band"}
 				>
-					{effect}
+					<EffectText trigger={effect.trigger} text={effect.text} keywords={keywords} />
 				</Text>
 			)}
 			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}

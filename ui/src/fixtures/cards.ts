@@ -27,10 +27,10 @@ const rows: Row[] = [
   ["phoenix_warrior", "Phoenix Warrior", 7, 6, "legendary"],
 ];
 
-/** Effect text per fixture card, as the server sends it on a card with an effect. */
-const TEXTS: Record<string, string> = {
-  goblin_scout: "Khi bị phá: rút 1 lá.",
-  slime: "Khi bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn.",
+/** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */
+const EFFECTS: Record<string, { trigger: string; text: string }> = {
+  goblin_scout: { trigger: "graveyard", text: "rút 1 lá." },
+  slime: { trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1) vào ô trống, tư thế tùy chọn." },
 };
 
 const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) => ({
@@ -38,7 +38,7 @@ const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) =>
   name,
   atk,
   def,
-  ...(TEXTS[id] && { text: TEXTS[id] }),
+  ...EFFECTS[id],
   series: { code: "BAS", name: "Basic" },
   no: index + 1,
   rarity,
@@ -75,7 +75,7 @@ export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text }), ...(c.token && { token: true }) };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text, trigger: c.trigger }), ...(c.token && { token: true }) };
   return printing ? { ...base, printing } : base;
 }
 

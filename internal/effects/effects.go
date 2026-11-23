@@ -31,17 +31,24 @@ const maxScriptBytes = 64 << 10
 // the real limit.
 const maxReadOptions = 64
 
-// Hooks a script may define. on_destroyed is the only trigger; choice_options and
-// on_choice answer a decision the script offered, and come as a pair. Each new hook is a
-// deliberate addition.
+// Hooks a script may define. on_destroyed and on_graveyard are the triggers (a script
+// defines exactly the one its card's trigger names); choice_options and on_choice answer
+// a decision the script offered, and come as a pair. Each new hook is a deliberate addition.
 const (
 	hookDestroyed = "on_destroyed"
+	hookGraveyard = "on_graveyard"
 	hookOptions   = "choice_options"
 	hookChoice    = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookChoice}
+
+// triggerHooks maps a card trigger to the hook that implements it.
+var triggerHooks = map[string]string{
+	cards.TriggerDestroyed: hookDestroyed,
+	cards.TriggerGraveyard: hookGraveyard,
+}
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
 // Lua state: each call gets a fresh one, so nothing leaks between calls or matches,
@@ -88,6 +95,9 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 			}
 			compiled[name] = proto
 		}
+		if err := matchTrigger(proto, meta[id].Effect.Trigger); err != nil {
+			return nil, fmt.Errorf("effects: card %q: %s: %w", id, name, err)
+		}
 		r.scripts[id] = script{name: name, proto: proto}
 	}
 	return r, nil
@@ -125,6 +135,42 @@ func compile(root *os.Root, name string) (*lua.FunctionProto, error) {
 	return proto, checkHooks(proto)
 }
 
+// matchTrigger checks that the script's trigger hook is the one the card's trigger names.
+func matchTrigger(proto *lua.FunctionProto, trigger string) error {
+	want, ok := triggerHooks[trigger]
+	if !ok {
+		return fmt.Errorf("unknown trigger %q", trigger)
+	}
+	have, err := triggerHook(proto)
+	if err != nil {
+		return err
+	}
+	if have != want {
+		return fmt.Errorf("card trigger %q needs hook %s but the script defines %s", trigger, want, have)
+	}
+	return nil
+}
+
+// triggerHook returns the one trigger hook the script defines.
+func triggerHook(proto *lua.FunctionProto) (string, error) {
+	L, cancel := start(proto)
+	defer cancel()
+	if err := L.PCall(0, 0, nil); err != nil {
+		return "", err
+	}
+	_, d := L.GetGlobal(hookDestroyed).(*lua.LFunction)
+	_, g := L.GetGlobal(hookGraveyard).(*lua.LFunction)
+	switch {
+	case d && g:
+		return "", fmt.Errorf("defines both %s and %s; a card has one trigger", hookDestroyed, hookGraveyard)
+	case d:
+		return hookDestroyed, nil
+	case g:
+		return hookGraveyard, nil
+	}
+	return "", fmt.Errorf("defines no trigger hook (%s or %s)", hookDestroyed, hookGraveyard)
+}
+
 // checkHooks runs the script's top level and inspects the global functions it defined.
 func checkHooks(proto *lua.FunctionProto) error {
 	L, cancel := start(proto)
@@ -154,6 +200,11 @@ func checkHooks(proto *lua.FunctionProto) error {
 	}
 	if err != nil {
 		return err
+	}
+	_, hasD := L.GetGlobal(hookDestroyed).(*lua.LFunction)
+	_, hasG := L.GetGlobal(hookGraveyard).(*lua.LFunction)
+	if hasD && hasG {
+		return fmt.Errorf("defines both %s and %s; a card has one trigger", hookDestroyed, hookGraveyard)
 	}
 	_, hasOptions := L.GetGlobal(hookOptions).(*lua.LFunction)
 	_, hasChoice := L.GetGlobal(hookChoice).(*lua.LFunction)
@@ -196,6 +247,17 @@ func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card e
 	}
 	r.logErr(card, s, hookDestroyed, r.call(s, hookDestroyed, 0, func(L *lua.LState) []lua.LValue {
 		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, api, owner, card)}
+	}, nil))
+}
+
+// OnGraveyard runs the card's on_graveyard hook, with the same rules as OnDestroyed.
+func (r *Runner) OnGraveyard(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookGraveyard, r.call(s, hookGraveyard, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookGraveyard, api, owner, card)}
 	}, nil))
 }
 

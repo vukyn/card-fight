@@ -18,12 +18,14 @@ func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
+func (f *fakeEffects) OnGraveyard(EffectAPI, PlayerID, Card) {}
+
 func (f *fakeEffects) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
 
 func (f *fakeEffects) OnChoice(EffectAPI, PlayerID, Card, string) {}
 
 func goblin(atk, def int, st Stance) *Unit {
-	return &Unit{Card: Card{ID: "goblin_scout", Name: "Goblin", ATK: atk, DEF: def}, Stance: st, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: "goblin_scout", Name: "Goblin", ATK: atk, DEF: def, Trigger: "destroyed"}, Stance: st, SummonedTurn: 1}
 }
 
 // effectDuel: p0 attacks p1's slot 0; both sides have decks; effects installed when e != nil.
@@ -190,5 +192,94 @@ func TestNoEffectEventForCardWithoutEffect(t *testing.T) {
 	}
 	if !reflect.DeepEqual(g.Log(), plain.Log()) {
 		t.Fatalf("log differs from the no-runner log:\n%+v\n%+v", g.Log(), plain.Log())
+	}
+}
+
+// trigFake records which hook ran for which card id; every id is handled.
+type trigFake struct{ destroyed, graveyard []string }
+
+func (f *trigFake) Handles(string) bool { return true }
+
+func (f *trigFake) OnDestroyed(_ EffectAPI, _ PlayerID, c Card) {
+	f.destroyed = append(f.destroyed, c.ID)
+}
+
+func (f *trigFake) OnGraveyard(_ EffectAPI, _ PlayerID, c Card) {
+	f.graveyard = append(f.graveyard, c.ID)
+}
+
+func (f *trigFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
+
+func (f *trigFake) OnChoice(EffectAPI, PlayerID, Card, string) {}
+
+func trigUnit(id, trigger string, atk, def int) *Unit {
+	return &Unit{Card: Card{ID: id, Name: id, ATK: atk, DEF: def, Trigger: trigger}, Stance: StanceAttack, SummonedTurn: 1}
+}
+
+func TestBattleLossFiresDestroyedThenGraveyard(t *testing.T) {
+	f := &trigFake{}
+	g := effectDuel(t, f, trigUnit("a_destroyed", "destroyed", 4, 0), trigUnit("b_graveyard", "graveyard", 4, 0))
+	mustApply(t, g, 0, "attack:0:0")
+	if !reflect.DeepEqual(f.destroyed, []string{"a_destroyed"}) || !reflect.DeepEqual(f.graveyard, []string{"b_graveyard"}) {
+		t.Fatalf("destroyed %v graveyard %v", f.destroyed, f.graveyard)
+	}
+	var seq []string
+	for _, e := range g.Log() {
+		switch e.Type {
+		case EvDestroy:
+			seq = append(seq, "destroy "+e.Card.ID)
+		case EvEffect:
+			seq = append(seq, e.Detail+" "+e.Card.ID)
+		}
+	}
+	want := []string{"destroy b_graveyard", "graveyard b_graveyard", "destroy a_destroyed", "destroyed a_destroyed"}
+	if !reflect.DeepEqual(seq, want) {
+		t.Fatalf("log %v, want %v", seq, want)
+	}
+	if len(g.discard[0]) != 1 || len(g.discard[1]) != 1 {
+		t.Fatalf("discards %d %d", len(g.discard[0]), len(g.discard[1]))
+	}
+}
+
+func TestDiscardFiresGraveyard(t *testing.T) {
+	for _, tc := range []struct {
+		trigger string
+		want    []string
+	}{{"graveyard", []string{"x"}}, {"destroyed", nil}} {
+		f := &trigFake{}
+		g := setup(t)
+		g.effects = f
+		hand := make([]Card, 7)
+		for i := range hand {
+			hand[i] = Card{ID: "filler", Name: "F"}
+		}
+		hand[0] = Card{ID: "x", Name: "X", Trigger: tc.trigger}
+		g.hands[0] = hand
+		mustApply(t, g, 0, "end_turn")
+		evts := mustApply(t, g, 0, "discard:0")
+		if !reflect.DeepEqual(f.graveyard, tc.want) || len(f.destroyed) != 0 {
+			t.Fatalf("trigger %s: graveyard %v destroyed %v", tc.trigger, f.graveyard, f.destroyed)
+		}
+		if tc.want != nil && (evts[0].Type != EvDiscard || evts[1].Type != EvEffect || evts[1].Detail != "graveyard") {
+			t.Fatalf("events %+v", evts)
+		}
+	}
+}
+
+func TestTokenFiresNothing(t *testing.T) {
+	f := &trigFake{}
+	tok := trigUnit("t_token", "destroyed", 0, 0)
+	tok.Card.Token = true
+	g := effectDuel(t, f, unit(7, 0, StanceAttack, 1), tok)
+	mustApply(t, g, 0, "attack:0:0")
+	if len(f.destroyed)+len(f.graveyard) != 0 {
+		t.Fatalf("hooks ran: %v %v", f.destroyed, f.graveyard)
+	}
+	tok2 := trigUnit("t_token", "graveyard", 0, 0)
+	tok2.Card.Token = true
+	g = effectDuel(t, f, unit(7, 0, StanceAttack, 1), tok2)
+	mustApply(t, g, 0, "attack:0:0")
+	if len(f.destroyed)+len(f.graveyard) != 0 {
+		t.Fatalf("hooks ran: %v %v", f.destroyed, f.graveyard)
 	}
 }
