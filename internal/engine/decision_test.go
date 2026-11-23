@@ -39,6 +39,8 @@ func (f *slimeFake) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
+func (f *slimeFake) OnKill(EffectAPI, PlayerID, Card) {}
+
 func (f *slimeFake) OnGraveyard(EffectAPI, PlayerID, Card) {}
 
 func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption {

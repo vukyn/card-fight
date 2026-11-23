@@ -31,23 +31,29 @@ const maxScriptBytes = 64 << 10
 // the real limit.
 const maxReadOptions = 64
 
-// Hooks a script may define. on_destroyed and on_graveyard are the triggers (a script
-// defines exactly the one its card's trigger names); choice_options and on_choice answer
-// a decision the script offered, and come as a pair. Each new hook is a deliberate addition.
+// Hooks a script may define. on_destroyed, on_graveyard and on_kill are the triggers (a
+// script defines exactly the one its card's trigger names); choice_options and on_choice
+// answer a decision the script offered, and come as a pair. Each new hook is a deliberate
+// addition.
 const (
 	hookDestroyed = "on_destroyed"
 	hookGraveyard = "on_graveyard"
+	hookKill      = "on_kill"
 	hookOptions   = "choice_options"
 	hookChoice    = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookChoice}
+
+// triggerHookNames are the trigger hooks, in a fixed order for error messages.
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
 	cards.TriggerDestroyed: hookDestroyed,
 	cards.TriggerGraveyard: hookGraveyard,
+	cards.TriggerKill:      hookKill,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -158,17 +164,28 @@ func triggerHook(proto *lua.FunctionProto) (string, error) {
 	if err := L.PCall(0, 0, nil); err != nil {
 		return "", err
 	}
-	_, d := L.GetGlobal(hookDestroyed).(*lua.LFunction)
-	_, g := L.GetGlobal(hookGraveyard).(*lua.LFunction)
-	switch {
-	case d && g:
-		return "", fmt.Errorf("defines both %s and %s; a card has one trigger", hookDestroyed, hookGraveyard)
-	case d:
-		return hookDestroyed, nil
-	case g:
-		return hookGraveyard, nil
+	defined, err := definedTriggerHooks(L)
+	if err != nil {
+		return "", err
 	}
-	return "", fmt.Errorf("defines no trigger hook (%s or %s)", hookDestroyed, hookGraveyard)
+	if len(defined) == 0 {
+		return "", fmt.Errorf("defines no trigger hook (%s)", strings.Join(triggerHookNames, ", "))
+	}
+	return defined[0], nil
+}
+
+// definedTriggerHooks lists the trigger hooks the script defines; more than one is an error.
+func definedTriggerHooks(L *lua.LState) ([]string, error) {
+	var defined []string
+	for _, name := range triggerHookNames {
+		if _, ok := L.GetGlobal(name).(*lua.LFunction); ok {
+			defined = append(defined, name)
+		}
+	}
+	if len(defined) > 1 {
+		return nil, fmt.Errorf("defines %s; a card has one trigger", strings.Join(defined, " and "))
+	}
+	return defined, nil
 }
 
 // checkHooks runs the script's top level and inspects the global functions it defined.
@@ -201,10 +218,8 @@ func checkHooks(proto *lua.FunctionProto) error {
 	if err != nil {
 		return err
 	}
-	_, hasD := L.GetGlobal(hookDestroyed).(*lua.LFunction)
-	_, hasG := L.GetGlobal(hookGraveyard).(*lua.LFunction)
-	if hasD && hasG {
-		return fmt.Errorf("defines both %s and %s; a card has one trigger", hookDestroyed, hookGraveyard)
+	if _, err := definedTriggerHooks(L); err != nil {
+		return err
 	}
 	_, hasOptions := L.GetGlobal(hookOptions).(*lua.LFunction)
 	_, hasChoice := L.GetGlobal(hookChoice).(*lua.LFunction)
@@ -258,6 +273,17 @@ func (r *Runner) OnGraveyard(api engine.EffectAPI, owner engine.PlayerID, card e
 	}
 	r.logErr(card, s, hookGraveyard, r.call(s, hookGraveyard, 0, func(L *lua.LState) []lua.LValue {
 		return []lua.LValue{newCtx(L, r.tokens, hookGraveyard, api, owner, card)}
+	}, nil))
+}
+
+// OnKill runs the card's on_kill hook, with the same rules as OnDestroyed.
+func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookKill, r.call(s, hookKill, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookKill, api, owner, card)}
 	}, nil))
 }
 

@@ -518,6 +518,9 @@ func TestShippedCardsHaveNoCost(t *testing.T) {
 		t.Fatal(err)
 	}
 	for id, card := range pool {
+		if id == "legendary_dragon" { // the owner priced it (EFX-004): TestLegendaryDragonData pins it
+			continue
+		}
 		if card.Cost != (engine.Cost{}) || len(card.SelfDestruct) != 0 {
 			t.Errorf("card %q has cost %+v or self_destruct %v; prices are the owner's", id, card.Cost, card.SelfDestruct)
 		}
@@ -539,5 +542,29 @@ func TestTauntParsed(t *testing.T) {
 	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    taunt: true\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with taunt must be a load error")
+	}
+}
+
+func TestLegendaryDragonData(t *testing.T) {
+	pool, meta, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := pool["legendary_dragon"]
+	if d.Cost != (engine.Cost{Sacrifice: 2}) || len(d.SelfDestruct) != 0 || d.Trigger != TriggerKill || d.Text != "+1 ATK." {
+		t.Fatalf("legendary_dragon %+v", d)
+	}
+	if e := meta["legendary_dragon"].Effect; e == nil || e.Script != "legendary_dragon.lua" || e.Trigger != TriggerKill {
+		t.Fatalf("effect %+v", e)
+	}
+}
+
+func TestKillTriggerParsed(t *testing.T) {
+	pool, _, err := poolWithCard(t, "    effect: { trigger: kill, script: k.lua, text: +1 ATK. }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pool["x"].Trigger != TriggerKill {
+		t.Fatalf("trigger %q", pool["x"].Trigger)
 	}
 }

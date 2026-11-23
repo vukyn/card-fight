@@ -3,7 +3,9 @@ package engine
 // resolveAttack applies spec section 5 battle table. Indices were validated by LegalActions.
 // A targeted defender destroys itself before the battle: no battle, no HP lost, and the
 // attack still counts as made and resolved. An after_attack attacker still on the field
-// destroys itself once the attack has resolved.
+// destroys itself once the attack has resolved. Battles use effective ATK. An attacker
+// that destroys the defender in battle and survives fires its Tiêu diệt effect after the
+// defender's own effects and before the after_attack check.
 func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	opp := other(p)
 	atkUnit := g.fields[p][ai]
@@ -11,7 +13,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	atk := atkUnit.Card
 	if direct {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct"})
-		g.damage(opp, atk.ATK)
+		g.damage(opp, atkUnit.EffectiveATK())
 		g.afterAttack(p, ai, atkUnit)
 		return
 	}
@@ -22,11 +24,11 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		g.afterAttack(p, ai, atkUnit)
 		return
 	}
-	defVal, defDefending := def.Card.ATK, def.Stance == StanceDefense
+	defVal, defDefending := def.EffectiveATK(), def.Stance == StanceDefense
 	if defDefending {
 		defVal = def.Card.DEF
 	}
-	diff := atk.ATK - defVal
+	diff := atkUnit.EffectiveATK() - defVal
 	switch {
 	case !defDefending && diff == 0:
 		g.destroy(opp, ti)
@@ -34,6 +36,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	case diff > 0:
 		g.destroy(opp, ti)
 		g.damage(opp, diff)
+		g.kill(p, ai, atkUnit)
 	case diff < 0:
 		if !defDefending {
 			g.destroy(p, ai)
@@ -58,6 +61,17 @@ func (g *Game) destroy(owner PlayerID, idx int) {
 		g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c}, owner, c)
 	}
 	g.toGraveyard(owner, c)
+}
+
+// kill fires the attacker's Tiêu diệt effect when its trigger is "kill", if that same unit
+// is still in its slot and the game is not over.
+func (g *Game) kill(p PlayerID, ai int, atkUnit *Unit) {
+	c := atkUnit.Card
+	if g.effects == nil || g.over || g.fields[p][ai] != atkUnit || c.Trigger != "kill" || !g.effects.Handles(c.ID) {
+		return
+	}
+	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: "kill"})
+	g.effects.OnKill(effectAPI{g: g, hook: hookKill, owner: p, card: c, slot: ai, unit: atkUnit}, p, c)
 }
 
 // toGraveyard puts a card into its owner's discard and fires its Xuống mộ effect when

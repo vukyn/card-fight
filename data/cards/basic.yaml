@@ -217,6 +217,12 @@ cards:
         image: legendary_dragon.webp
       - style: manga
         image: legendary_dragon_manga.webp
+    cost:
+      sacrifice: 2
+    effect:
+      trigger: kill
+      script: legendary_dragon.lua
+      text: "+1 ATK."
 tokens:
   - id: slime_token
     name: Slime con

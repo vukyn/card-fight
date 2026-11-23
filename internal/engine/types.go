@@ -21,7 +21,7 @@ type Card struct {
 	Printing string `json:"printing,omitempty"`
 	// Text is the card's effect text (display and agent rules text). No rule reads it.
 	Text string `json:"text,omitempty"`
-	// Trigger is when the effect fires ("destroyed", "graveyard"); empty with no effect.
+	// Trigger is when the effect fires ("destroyed", "graveyard", "kill"); empty with no effect.
 	Trigger string `json:"trigger,omitempty"`
 	// Token marks a card an effect created. A destroyed token vanishes instead of going to
 	// the discard, and it never triggers an effect.
@@ -72,6 +72,18 @@ type Unit struct {
 	SummonedTurn  int    `json:"summoned_turn"`
 	Attacked      bool   `json:"attacked"`
 	StanceChanged bool   `json:"stance_changed"`
+	// ATKBonus is ATK the unit gained on the field. It belongs to the unit, not the card,
+	// so it is lost when the unit leaves the field.
+	ATKBonus int `json:"atk_bonus,omitempty"`
+}
+
+// MaxATK caps a monster's effective ATK.
+const MaxATK = 99
+
+// EffectiveATK is the ATK every battle uses: the card's ATK plus the unit's bonus, capped
+// at MaxATK.
+func (u *Unit) EffectiveATK() int {
+	return min(u.Card.ATK+u.ATKBonus, MaxATK)
 }
 
 type EventType string
@@ -96,6 +108,7 @@ const (
 	EvEndTurn      EventType = "end_turn"
 	EvDiscard      EventType = "discard"
 	EvEffect       EventType = "effect"
+	EvBuff         EventType = "buff"     // a field monster gained ATK; Amount is the ATK gained, Detail "atk", Slot its slot
 	EvDecision     EventType = "decision" // Detail "open" when a decision opens, else the chosen option id
 	EvGameOver     EventType = "game_over"
 )
