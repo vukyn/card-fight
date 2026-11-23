@@ -254,6 +254,24 @@ export const OverviewKeyword: Story = {
 	},
 };
 
+/** A pulled card that taunts and costs something carries both from the catalogue into the detail. */
+export const OverviewTaunt: Story = {
+	args: {
+		catalog: { ...CATALOG, goblin_scout: { ...CATALOG.goblin_scout, taunt: true, cost: { sacrifice: 1 }, self_destruct: ["after_attack"] } },
+		initialState: state("overview", PULLS.map(() => true)),
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(runs(cardAt(canvasElement, 0), "overviewSettle")).toBe(true));
+		const line = await waitFor(() => {
+			const found = canvasElement.querySelector('[data-rules-line="taunt"]');
+			expect(found).not.toBeNull();
+			return found as HTMLElement;
+		});
+		await expect(line).toHaveTextContent("Khiêu khích");
+		await expect(canvasElement.querySelector('[data-rules-line="cost"]')).not.toBeNull();
+	},
+};
+
 /** Step 8: `Mở tiếp` brings a new pack flying in, ready to tear. */
 export const NextPack: Story = {
 	args: { initialState: state("overview", PULLS.map(() => true)) },

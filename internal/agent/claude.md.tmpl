@@ -45,8 +45,8 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); sau khi đối thủ chọn, gọi lại `wait_for_my_turn` và làm theo kết quả nó trả (lượt có thể vẫn của bạn, hoặc đã sang đối thủ nếu quyết định xảy ra ở phase End).
 - Slime con (ATK 1 / DEF 1, không có hiệu ứng) không tấn công được trong lượt nó xuất hiện và cũng không đổi stance được
   lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
-- Từ khóa hiệu ứng (mỗi lá có `trigger` chỉ từ khóa của nó):
-{{range .Keywords}}  - **{{.Label}}** (trigger "{{.ID}}"): {{.Explain}}
+- Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của lá có hiệu ứng, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):
+{{range .Keywords}}  - **{{.Label}}** (id "{{.ID}}"): {{.Explain}}
 {{end}}- **Chi phí summon**: một lá có thể có `cost` trong view: `{"sacrifice": X, "hp": Y}` (Hiến tế X, Trả máu Y).
   - **Trả máu**: summon mất Y HP, và chỉ hợp lệ khi HP của bạn **còn lớn hơn** Y (không bao giờ tự giết mình bằng chi phí).
   - **Hiến tế**: phải đưa X quái của bạn trên field (kể cả quái con/token) vào mộ. Lá mới được vào chính ô vừa hiến tế.

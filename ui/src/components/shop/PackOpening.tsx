@@ -38,6 +38,9 @@ function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 		card.text = info.text;
 		if (info.trigger) card.trigger = info.trigger;
 	}
+	if (info?.cost) card.cost = info.cost;
+	if (info?.self_destruct) card.self_destruct = info.self_destruct;
+	if (info?.taunt) card.taunt = true;
 	return card;
 }
 

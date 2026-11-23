@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/engine"
 )
 
 // imageURLPrefix is where handleCardImage is mounted.
@@ -23,19 +24,22 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Image string `json:"image,omitempty"`
 	}
 	type item struct {
-		ID        string        `json:"id"`
-		Name      string        `json:"name"`
-		ATK       int           `json:"atk"`
-		DEF       int           `json:"def"`
-		Series    *cards.Series `json:"series,omitempty"` // nil for a token
-		No        int           `json:"no,omitempty"`
-		Rarity    string        `json:"rarity,omitempty"`
-		Token     bool          `json:"token,omitempty"`
-		Printings []printing    `json:"printings"`
-		Text      string        `json:"text,omitempty"`       // effect text; omitted when the card has none
-		Trigger   string        `json:"trigger,omitempty"`    // effect keyword id; omitted when the card has no effect
-		Script    string        `json:"script,omitempty"`     // effect script file name; omitted when the card has none
-		ArtRecord bool          `json:"art_record,omitempty"` // true when ArtDir holds <id>.md
+		ID           string        `json:"id"`
+		Name         string        `json:"name"`
+		ATK          int           `json:"atk"`
+		DEF          int           `json:"def"`
+		Series       *cards.Series `json:"series,omitempty"` // nil for a token
+		No           int           `json:"no,omitempty"`
+		Rarity       string        `json:"rarity,omitempty"`
+		Token        bool          `json:"token,omitempty"`
+		Printings    []printing    `json:"printings"`
+		Text         string        `json:"text,omitempty"`          // effect text; omitted when the card has none
+		Trigger      string        `json:"trigger,omitempty"`       // effect keyword id; omitted when the card has no effect
+		Cost         engine.Cost   `json:"cost,omitzero"`           // summon price; omitted when free
+		SelfDestruct []string      `json:"self_destruct,omitempty"` // self-destruct condition ids; omitted when none
+		Taunt        bool          `json:"taunt,omitempty"`         // only legal attack target while on the field; omitted when false
+		Script       string        `json:"script,omitempty"`        // effect script file name; omitted when the card has none
+		ArtRecord    bool          `json:"art_record,omitempty"`    // true when ArtDir holds <id>.md
 	}
 	toPrintings := func(in []cards.Printing) []printing {
 		out := []printing{}
@@ -67,7 +71,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if m.Effect != nil {
 			script = m.Effect.Script
 		}
-		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Text: c.Text, Trigger: c.Trigger, Script: script, ArtRecord: hasArtRecord(id)})
+		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Text: c.Text, Trigger: c.Trigger, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Script: script, ArtRecord: hasArtRecord(id)})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})

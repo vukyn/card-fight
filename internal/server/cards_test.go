@@ -329,3 +329,47 @@ func TestCardsArtRecordDisabled(t *testing.T) {
 		}
 	}
 }
+
+// TestAPICardsRulesFields: taunt, cost and self_destruct are served for a card that has them
+// and omitted for one that does not.
+func TestAPICardsRulesFields(t *testing.T) {
+	pool := map[string]engine.Card{
+		"wall":  {ID: "wall", Name: "Wall", ATK: 1, DEF: 4, Taunt: true, Cost: engine.Cost{Sacrifice: 1, HP: 3}, SelfDestruct: []string{engine.SDAfterAttack}},
+		"slime": {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
+	}
+	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
+		"wall":  bas(1, "common", cards.Printing{Style: "normal"}),
+		"slime": bas(2, "common", cards.Printing{Style: "normal"}),
+	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	t.Cleanup(s.Close)
+	resp, err := http.Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out) != 2 {
+		t.Fatalf("out = %v", out)
+	}
+	slime, wall := out[0], out[1]
+	if wall["taunt"] != true {
+		t.Fatalf("wall taunt = %v", wall["taunt"])
+	}
+	cost, _ := wall["cost"].(map[string]any)
+	if cost["sacrifice"] != float64(1) || cost["hp"] != float64(3) {
+		t.Fatalf("wall cost = %v", wall["cost"])
+	}
+	if sd, _ := wall["self_destruct"].([]any); len(sd) != 1 || sd[0] != "after_attack" {
+		t.Fatalf("wall self_destruct = %v", wall["self_destruct"])
+	}
+	for _, key := range []string{"taunt", "cost", "self_destruct"} {
+		if _, has := slime[key]; has {
+			t.Fatalf("slime has no %s, must be omitted: %v", key, slime)
+		}
+	}
+}

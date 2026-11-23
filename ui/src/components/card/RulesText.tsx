@@ -19,12 +19,13 @@ export function RulesText({ card, keywords }: RulesTextProps) {
 	const find = (id: string) => keywords?.find((keyword) => keyword.id === id);
 	const parts = costParts(card);
 	const body = card.text?.trim();
+	const taunt = find("taunt");
 
 	return (
 		<chakra.span display="block" data-rules>
 			{card.taunt && (
 				<chakra.span display="block" data-rules-line="taunt">
-					{find("taunt") ? <KeywordChip keyword={find("taunt")!}>{keywordLabel("taunt", keywords)}</KeywordChip> : keywordLabel("taunt", keywords)}
+					{taunt ? <KeywordChip keyword={taunt}>{keywordLabel("taunt", keywords)}</KeywordChip> : keywordLabel("taunt", keywords)}
 				</chakra.span>
 			)}
 			{parts.length > 0 && (
