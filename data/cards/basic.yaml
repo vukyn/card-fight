@@ -76,14 +76,19 @@ cards:
     rarity: common
     printings:
       - style: normal
-  - id: archer
+  - id: squire
     no: 7
-    name: Archer
-    atk: 4
+    name: Squire
+    atk: 3
     def: 2
     rarity: common
     printings:
       - style: normal
+        image: squire.webp
+      - style: foil
+        image: squire.webp
+      - style: fullart
+        image: squire.webp
   - id: shadow_assassin
     no: 8
     name: Shadow Assassin
@@ -113,22 +118,36 @@ cards:
         image: forest_guardian.webp
       - style: fullart
         image: forest_guardian.webp
-  - id: knight
+  - id: dragon_egg
     no: 11
-    name: Knight
-    atk: 5
-    def: 4
+    name: Dragon Egg
+    atk: 0
+    def: 6
     rarity: rare
     printings:
       - style: normal
-  - id: berserker
+        image: dragon_egg.webp
+      - style: foil
+        image: dragon_egg.webp
+      - style: fullart
+        image: dragon_egg.webp
+      - style: manga
+        image: dragon_egg_manga.webp
+  - id: goblin_queen
     no: 12
-    name: Berserker
+    name: Goblin Queen
     atk: 6
-    def: 3
-    rarity: rare
+    def: 5
+    rarity: epic
     printings:
       - style: normal
+        image: goblin_queen.webp
+      - style: foil
+        image: goblin_queen.webp
+      - style: fullart
+        image: goblin_queen.webp
+      - style: manga
+        image: goblin_queen_manga.webp
   - id: battle_mage
     no: 13
     name: Battle Mage

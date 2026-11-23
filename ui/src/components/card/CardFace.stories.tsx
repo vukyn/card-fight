@@ -751,3 +751,85 @@ export const DragonWhelpArt: Story = {
 		});
 	},
 };
+
+/** The owner's Squire art in its three printings (normal, foil, fullart) at detail size. */
+const SQUIRE_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const SquireArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{SQUIRE_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("squire")} image="/cards/img/squire.webp" style={style} rarity="common" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(SQUIRE_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
+
+/** The owner's Dragon Egg art in four printings (normal, foil, fullart, manga) at detail size. */
+const DRAGON_EGG_ART = [
+	{ style: "normal" as const, image: "/cards/img/dragon_egg.webp" },
+	{ style: "foil" as const, image: "/cards/img/dragon_egg.webp" },
+	{ style: "fullart" as const, image: "/cards/img/dragon_egg.webp" },
+	{ style: "manga" as const, image: "/cards/img/dragon_egg_manga.webp" },
+];
+
+export const DragonEggArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{DRAGON_EGG_ART.map(({ style, image }) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("dragon_egg")} image={image} style={style} rarity="rare" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(DRAGON_EGG_ART.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
+
+/** The owner's Goblin Queen art in four printings (normal, foil, fullart, manga) at detail size. */
+const GOBLIN_QUEEN_ART = [
+	{ style: "normal" as const, image: "/cards/img/goblin_queen.webp" },
+	{ style: "foil" as const, image: "/cards/img/goblin_queen.webp" },
+	{ style: "fullart" as const, image: "/cards/img/goblin_queen.webp" },
+	{ style: "manga" as const, image: "/cards/img/goblin_queen_manga.webp" },
+];
+
+export const GoblinQueenArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{GOBLIN_QUEEN_ART.map(({ style, image }) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("goblin_queen")} image={image} style={style} rarity="epic" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(GOBLIN_QUEEN_ART.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
