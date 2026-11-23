@@ -254,6 +254,14 @@ cards:
       trigger: kill
       script: legendary_dragon.lua
       text: "+1 ATK."
+  - id: goblin_king
+    no: 21
+    name: Goblin King
+    atk: 8
+    def: 6
+    rarity: legendary
+    printings:
+      - style: normal
 tokens:
   - id: slime_token
     name: Slime con
