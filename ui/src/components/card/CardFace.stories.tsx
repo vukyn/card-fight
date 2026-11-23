@@ -563,3 +563,27 @@ export const TokenFrames: Story = {
 		});
 	},
 };
+
+/** The owner's Goblin Warrior art in its three printings (normal, foil, fullart) at detail size. */
+const GOBLIN_WARRIOR_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const GoblinWarriorArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{GOBLIN_WARRIOR_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("goblin_warrior")} image="/cards/img/goblin_warrior.webp" style={style} rarity="common" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(GOBLIN_WARRIOR_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
