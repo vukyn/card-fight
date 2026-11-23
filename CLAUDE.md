@@ -157,18 +157,18 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
 - **Narrow API (v2):**
-  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)` and `on_kill(ctx)` are the three triggers; a script defines exactly the
-    one its card's `effect.trigger` names (`destroyed`, `graveyard` or `kill`). `choice_options(ctx)` and
+  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)` and `on_activate(ctx)` are the four triggers; a script defines exactly the
+    one its card's `effect.trigger` names (`destroyed`, `graveyard`, `kill`, or `per_turn` / `from_graveyard`, which both name `on_activate`). `choice_options(ctx)` and
     `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
   - `ctx.owner` (0/1) and `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back).
   - `ctx.draw(player, n)`: player 0/1, integer `1 <= n <= 5`, anything else is a script error;
     returns the number drawn; an empty deck draws nothing and never loses.
-  - `ctx.add_atk(n)`: only in `on_kill` (a script error elsewhere); integer `1 <= n <= 9`; adds `n` to this unit's
+  - `ctx.add_atk(n)`: only in `on_kill`, or `on_activate` of a `per_turn` card (a script error elsewhere); integer `1 <= n <= 9`; adds `n` to this unit's
     `Unit.ATKBonus` (shown as `atk_bonus` in the views, omitted when 0; the card's own `atk` stays the base). Effective
     ATK is `card.atk + ATKBonus`, capped at 99, and is what battle uses. The bonus belongs to the unit and goes when it leaves the field.
     Each gain emits a `buff` event (player = owner, card, slot, `amount` = ATK gained, `detail` = `atk`).
-    `on_kill` may also `draw` and `summon_token`, but **not** `offer`.
-  - `ctx.offer()`: only in `on_destroyed` or `on_graveyard` (a script error elsewhere, `on_kill` included);
+    `on_kill` may also `draw` and `summon_token`, but **not** `offer`. `add_atk` is also allowed in `on_activate`, but only for a `per_turn` card (the source is on the field); for `from_graveyard` it is a script error.
+  - `ctx.offer()`: only in `on_destroyed`, `on_graveyard` or `on_activate` (a script error elsewhere, `on_kill` included);
     queues one pending decision for `ctx.owner` about this card. **Calling it twice in one trigger
     hook queues two decisions.** The engine opens it after the action resolves and asks `choice_options`.
   - `choice_options(ctx)` returns an array of `{id, label}`: unique ids of `[a-z0-9_:-]`, 1-32
@@ -207,8 +207,8 @@ Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner 
 
 **Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
 (no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
-in `internal/cards/keywords.go`, each with a `live` flag; all seven are live since `RUL-005`, `RUL-006` and `EFX-004` (`destroyed` = "Bị phá",
-`graveyard` = "Xuống mộ", `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt"). The
+in `internal/cards/keywords.go`, each with a `live` flag; all nine are live since `RUL-005`, `RUL-006`, `EFX-004` and `EFX-005` (`destroyed` = "Bị phá",
+`graveyard` = "Xuống mộ", `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt", `per_turn` = "Mỗi lượt" (teal), `from_graveyard` = "Dưới mộ" (indigo)). The
 `self_destruct` keyword also carries `conditions` (`[{id,label}]`: sau khi đánh, cuối lượt của mình, cuối lượt
 đối phương, khi hết bài trên tay, khi bị nhắm đến), served by `GET /api/keywords` and listed by the rules guide.
 `GET /api/keywords` returns the live
@@ -216,6 +216,7 @@ list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it
 log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
 a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `trigger` beside `text`.
 **Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. No shipped card has it yet.
+**Activated effects** (`EFX-005`, spec `docs/superpowers/specs/2026-11-23-activated-effects-design.md`, plan `docs/superpowers/plans/2026-11-23-activated-effects.md`). A card with `effect.trigger: per_turn` (a field monster) or `from_graveyard` (a card in its owner's graveyard) runs `on_activate` only when its owner picks the legal action `activate:field:<slot>` or `activate:grave:<idx>` (type `activate`; `grave_idx` is the index into that player's `discard`, oldest first). Legal only in the owner's own Main 1 / Main 2 while no decision is open or queued; tokens never activate; no summon is used and nothing is paid. **Once per turn:** `Unit.Activated` (`activated` in the views, omitted when false) for a field monster, a per-player graveyard set (`graveUsed`, by index) for the graveyard; both reset at the owner's turn start. A graveyard card stays in the graveyard. Events: `activate` (`slot` for a field monster, `detail` `grave:<idx>` for a graveyard card) then `effect` (`detail` = the trigger). `add_atk` only for `per_turn`; `offer` is allowed in `on_activate`. No shipped card uses it yet. The UI: the field menu lists "Kích hoạt" for `activate:field`; the graveyard viewer (`GraveyardDialog`, `G` or a click on a pile) lights a card whose `activate:grave:<idx>` is in `legal` and the opponent's graveyard is read-only.
 **Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with `effect.trigger: kill` runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus` (display only): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
 **Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
 Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
@@ -270,7 +271,7 @@ directories and `0o600` for files.
   slot: choose N monsters with `←`/`→` + Enter to toggle (a click toggles a candidate); Esc there goes back to the
   stance menu, Esc in the slot step goes back to the sacrifice step with the choice kept; one legal slot sends at once. `V` view mode (the cursor reaches
   every visible card, yours and Claude's, on any turn; Enter does nothing, Esc/V go back), `B` enter battle,
-  `E` end battle, `T` end turn, `L` open/close the log, `H` the rules guide (`HowToPlayDialog`,
+  `E` end battle, `T` end turn, `L` open/close the log, `G` the graveyard viewer (yours; a click on either pile opens that one, the opponent's read-only): arrows move, Enter activates a lit `Dưới mộ` card (once per `legal`, a held Enter never repeats), Esc closes and returns the keyboard to the table; `duelKeysEnabled` keeps the duel keys off while it is open, `H` the rules guide (`HowToPlayDialog`,
   also `Cách chơi` on the start screen and in the agent panel; it repeats `docs/HowToPlay.md`, so a rule
   change edits both), Space skips the replay of
   Claude's moves, `C` focuses the chat input (without typing a "c"; nothing while the chat is
