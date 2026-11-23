@@ -205,6 +205,11 @@ cards:
     rarity: epic
     printings:
       - style: normal
+        image: dark_knight.webp
+      - style: foil
+        image: dark_knight.webp
+      - style: fullart
+        image: dark_knight.webp
   - id: ancient_guardian
     no: 18
     name: Ancient Guardian
