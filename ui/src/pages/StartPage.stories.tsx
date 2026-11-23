@@ -124,7 +124,7 @@ export const HowToPlay: Story = {
 		const canvas = within(canvasElement);
 		await userEvent.click(await canvas.findByRole("button", { name: "Cách chơi" }));
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
-		await waitFor(() => expect(dialog.querySelector('[data-card="knight"] img')).not.toBeNull());
+		await waitFor(() => expect(dialog.querySelector('[data-card="elite_swordsman"] img')).not.toBeNull());
 		await userEvent.click(within(dialog).getByRole("button", { name: "Đã hiểu" }));
 		await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cách chơi" })).toBeNull());
 	},

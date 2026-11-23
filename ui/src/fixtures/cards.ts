@@ -27,7 +27,7 @@ const rows: Row[] = [
   ["phoenix_warrior", "Phoenix Warrior", 7, 6, "legendary"],
   ["forest_guardian", "Forest Guardian", 3, 4, "rare"],
   ["ancient_guardian", "Ancient Guardian", 5, 8, "epic"],
-  ["elite_swordsman", "Elite Swordsman", 6, 4, "epic"],
+  ["elite_swordsman", "Elite Swordsman", 6, 4, "epic", "/fixtures/knight.svg"],
   ["squire", "Squire", 3, 2, "common"],
   ["dragon_egg", "Dragon Egg", 0, 6, "rare"],
   ["goblin_queen", "Goblin Queen", 6, 5, "epic"],
