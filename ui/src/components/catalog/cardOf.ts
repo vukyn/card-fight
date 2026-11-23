@@ -2,5 +2,16 @@ import type { Card, CardInfo } from "@/types";
 
 /** The in-play card shape the faces draw, from a catalogue entry. */
 export function cardOf(info: CardInfo): Card {
-	return { id: info.id, name: info.name, atk: info.atk, def: info.def, ...(info.text && { text: info.text, trigger: info.trigger }), ...(info.token && { token: true }) };
+	// Only the rule fields a face draws; absent ones stay absent, as in a live view.
+	return {
+		id: info.id,
+		name: info.name,
+		atk: info.atk,
+		def: info.def,
+		...(info.text && { text: info.text, trigger: info.trigger }),
+		...(info.cost && { cost: info.cost }),
+		...(info.taunt && { taunt: true }),
+		...(info.self_destruct && info.self_destruct.length > 0 && { self_destruct: info.self_destruct }),
+		...(info.token && { token: true }),
+	};
 }

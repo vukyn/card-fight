@@ -39,6 +39,9 @@ export function KeywordChip({ keyword, children }: KeywordChipProps) {
 					py="0.5"
 					rounded="full"
 					fontStyle="normal"
+					// The full-art face shadows its rules text for the art behind it; on the chip's own fill
+					// that inherited shadow muddies the ink below 4.5:1.
+					textShadow="none"
 					fontWeight="700"
 					fontSize="0.85em"
 					whiteSpace="nowrap"
