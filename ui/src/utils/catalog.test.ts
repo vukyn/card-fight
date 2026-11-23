@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import type { CardInfo } from "../types/game";
+import {
+	clampCursor,
+	DEFAULT_FILTER,
+	filterCatalog,
+	foldText,
+	missingArt,
+	missingEffect,
+	sortCatalog,
+} from "./catalog";
+
+const series = { code: "BAS", name: "Base" };
+const art = (style: "normal" | "manga" = "normal") => ({ style, image: `/cards/img/${style}.png` });
+
+const goblin: CardInfo = {
+	id: "goblin_scout", name: "Goblin Scout", atk: 1, def: 1, text: "Rút 1 lá", trigger: "graveyard",
+	series, no: 2, rarity: "common", printings: [art()],
+};
+const knight: CardInfo = {
+	id: "knight", name: "Hiệp sĩ", atk: 3, def: 3,
+	series, no: 1, rarity: "rare", printings: [art(), { style: "manga" }],
+};
+const slime: CardInfo = {
+	id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true, printings: [art()],
+};
+const another: CardInfo = {
+	id: "a_token", name: "A token", atk: 1, def: 1, token: true, text: "x", printings: [art()],
+};
+const other: CardInfo = {
+	id: "zed", name: "Zed", atk: 1, def: 1, series: { code: "EXP", name: "Exp" }, no: 1, rarity: "epic", printings: [],
+};
+
+describe("foldText", () => {
+	it("lowercases and strips marks", () => {
+		expect(foldText("Đá Cổ")).toBe("da co");
+	});
+});
+
+describe("missingArt / missingEffect", () => {
+	it("flags a printing without image", () => {
+		expect(missingArt(knight)).toBe(true);
+		expect(missingArt(goblin)).toBe(false);
+		expect(missingArt({ ...goblin, printings: [{ style: "normal" }] })).toBe(true);
+	});
+	it("a token without text is not missing an effect", () => {
+		expect(missingEffect(slime)).toBe(false);
+		expect(missingEffect(knight)).toBe(true);
+		expect(missingEffect(goblin)).toBe(false);
+	});
+});
+
+describe("sortCatalog", () => {
+	it("orders series by code then no, tokens last by id", () => {
+		const input = [slime, other, goblin, another, knight];
+		const sorted = sortCatalog(input);
+		expect(sorted.map((c) => c.id)).toEqual(["knight", "goblin_scout", "zed", "a_token", "slime_token"]);
+		expect(input[0]).toBe(slime);
+	});
+});
+
+describe("filterCatalog", () => {
+	const all = [goblin, knight, slime, another, other];
+	it("default keeps everything", () => {
+		expect(filterCatalog(all, DEFAULT_FILTER)).toHaveLength(5);
+	});
+	it("searches name and id, folded", () => {
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "goblin" })).toEqual([goblin]);
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "GOBLIN_S" })).toEqual([goblin]);
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "slime con" })).toEqual([slime]);
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "hiep si" })).toEqual([knight]);
+	});
+	it("rarity excludes tokens", () => {
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, rarity: "common" })).toEqual([goblin]);
+	});
+	it("art yes/no", () => {
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, art: "no" }).map((c) => c.id)).toEqual(["knight", "zed"]);
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, art: "yes" }).map((c) => c.id)).toEqual(["goblin_scout", "slime_token", "a_token"]);
+	});
+	it("effect no + token hide gives real cards without text", () => {
+		const r = filterCatalog(all, { ...DEFAULT_FILTER, effect: "no", token: "hide" });
+		expect(r.map((c) => c.id)).toEqual(["knight", "zed"]);
+	});
+	it("effect yes includes a token only with text", () => {
+		const r = filterCatalog(all, { ...DEFAULT_FILTER, effect: "yes" });
+		expect(r.map((c) => c.id)).toEqual(["goblin_scout", "a_token"]);
+	});
+	it("token only", () => {
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, token: "only" }).map((c) => c.id)).toEqual(["slime_token", "a_token"]);
+	});
+});
+
+describe("clampCursor", () => {
+	it("clamps", () => {
+		expect(clampCursor(5, 3)).toBe(2);
+		expect(clampCursor(0, 0)).toBe(-1);
+		expect(clampCursor(-1, 4)).toBe(0);
+	});
+});

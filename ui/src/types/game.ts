@@ -29,6 +29,10 @@ export interface Card {
 export type CardInfo = Card & {
   /** Every printing of the card; `image` is a ready-to-use URL (`/cards/img/<file>`), absent when it has no art. */
   printings: { style: PrintingStyle; image?: string }[];
+  /** Bare `.lua` file name of the card's effect script; absent when the card has no effect. */
+  script?: string;
+  /** True when the card's art prompt is recorded; omitted when it is not. */
+  art_record?: boolean;
 } & (
     | {
         token?: false;

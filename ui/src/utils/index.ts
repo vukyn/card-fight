@@ -17,3 +17,4 @@ export * from "./boardEffects";
 export * from "./chatLock";
 export * from "./packOpening";
 export * from "./effectLine";
+export * from "./catalog";
