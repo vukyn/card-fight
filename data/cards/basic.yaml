@@ -262,6 +262,13 @@ cards:
     rarity: legendary
     printings:
       - style: normal
+        image: goblin_king.webp
+      - style: foil
+        image: goblin_king.webp
+      - style: fullart
+        image: goblin_king.webp
+      - style: manga
+        image: goblin_king_manga.webp
 tokens:
   - id: slime_token
     name: Slime con
