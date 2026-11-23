@@ -41,6 +41,8 @@ export function KeywordChip({ keyword, children }: KeywordChipProps) {
 					// The full-art face shadows its rules text for the art behind it; the keyword's own colour reads without it.
 					textShadow="none"
 					fontWeight="700"
+					// A keyword reads as one word: the line breaks around it, never inside it.
+					whiteSpace="nowrap"
 					cursor="help"
 					color={`${keyword.color}.${tone === "light" ? "text" : "textOnDark"}`}
 				>
