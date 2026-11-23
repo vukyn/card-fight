@@ -35,7 +35,7 @@ export const Mine: Story = {
 	play: async ({ args }) => {
 		const root = await dialog();
 		await expect(within(root).getAllByRole("button", { name: "Kích hoạt" })).toHaveLength(1);
-		await expect(within(root).getByText("Dưới mộ")).toBeInTheDocument();
+		await expect(within(root).getByText("Dưới mộ:")).toBeInTheDocument();
 		const rows = [...root.querySelectorAll<HTMLElement>("li[data-grave]")];
 		await expect(rows.map((row) => row.dataset.lit)).toEqual([undefined, "true", undefined]);
 		// Focus starts on the lit card; arrows walk the list and clamp at both ends.

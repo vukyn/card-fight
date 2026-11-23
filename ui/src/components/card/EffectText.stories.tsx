@@ -10,7 +10,7 @@ const meta = {
 	args: { trigger: "destroyed", text: "rút 1 lá.", keywords: KEYWORDS },
 	render: (args) => (
 		<Box p="10" bg="parchment.bg" color="parchment.ink" w="64" fontFamily="parchment">
-			<EffectText {...args} />
+			<EffectText tone="light" {...args} />
 		</Box>
 	),
 } satisfies Meta<typeof EffectText>;
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 export const Destroyed: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const chip = canvas.getByText("Bị phá");
+		const chip = canvas.getByText("Bị phá:");
 		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
 		await userEvent.hover(chip);
 		await waitFor(() => expect(screen.getByText(KEYWORDS[0].explain)).toBeVisible());
@@ -32,19 +32,19 @@ export const Graveyard: Story = {
 	args: { trigger: "graveyard" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("Xuống mộ")).toBeInTheDocument();
+		await expect(canvas.getByText("Xuống mộ:")).toBeInTheDocument();
 		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
-		await userEvent.hover(canvas.getByText("Xuống mộ"));
+		await userEvent.hover(canvas.getByText("Xuống mộ:"));
 		await waitFor(() => expect(screen.getByText(KEYWORDS[1].explain)).toBeVisible());
 	},
 };
 
-/** Tiêu diệt chip on parchment and (below) on the dark panel; axe checks its contrast. */
+/** Tiêu diệt text on parchment and (below) on the dark panel; axe checks its contrast. */
 export const Kill: Story = {
 	args: { trigger: "kill", text: "+1 ATK." },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.hover(canvas.getByText("Tiêu diệt"));
+		await userEvent.hover(canvas.getByText("Tiêu diệt:"));
 		await waitFor(() => expect(screen.getByText(KEYWORDS.find((keyword) => keyword.id === "kill")!.explain)).toBeVisible());
 	},
 };
@@ -71,14 +71,14 @@ export const NoKeywords: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
-		await expect(canvas.queryByText("Bị phá")).toBeNull();
+		await expect(canvas.queryByText(/Bị phá/)).toBeNull();
 	},
 };
 
 export const KeyClosesTooltip: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const chip = canvas.getByText("Bị phá");
+		const chip = canvas.getByText("Bị phá:");
 		await userEvent.hover(chip);
 		await waitFor(() => expect(screen.getByText(KEYWORDS[0].explain)).toBeVisible());
 		await userEvent.keyboard("{ArrowRight}");

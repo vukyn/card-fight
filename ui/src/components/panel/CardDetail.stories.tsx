@@ -49,7 +49,7 @@ export const CollectorLine: Story = {
 export const WithEffectText: Story = {
 	args: { card: card("goblin_scout"), art: cardArt(CATALOG, card("goblin_scout")) },
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByText("Xuống mộ")).toBeInTheDocument();
+		await expect(within(canvasElement).getByText("Xuống mộ:")).toBeInTheDocument();
 		await expect(within(canvasElement).getByText("rút 1 lá.")).toBeInTheDocument();
 	},
 };

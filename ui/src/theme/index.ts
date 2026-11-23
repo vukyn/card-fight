@@ -158,20 +158,21 @@ const config = defineConfig({
 					atk: { value: "#ff7a7a" },
 					def: { value: "#7ab8ff" },
 				},
-				// Effect keyword chips: each carries its own fill and ink, so it reads on parchment and on
-				// the dark panel alike (every pair clears 4.5:1). Yellow and red are the owner's choice.
-				keyword: {
-					destroyed: { bg: { value: "#f08a24" }, fg: { value: "#2a1500" } },
-					graveyard: { bg: { value: "#6d3fb8" }, fg: { value: "#ffffff" } },
-					sacrifice: { bg: { value: "#f2c94c" }, fg: { value: "#2b2100" } },
-					blood: { bg: { value: "#c0392b" }, fg: { value: "#ffffff" } },
-					self_destruct: { bg: { value: "#5f6673" }, fg: { value: "#ffffff" } },
-					taunt: { bg: { value: "#2f5fb3" }, fg: { value: "#ffffff" } },
-					kill: { bg: { value: "#c2185b" }, fg: { value: "#ffffff" } },
-					per_turn: { bg: { value: "#0f766e" }, fg: { value: "#ffffff" } },
-					from_graveyard: { bg: { value: "#4338ca" }, fg: { value: "#ffffff" } },
-				},
-				parchment: {
+					// Effect keyword text colours (no fill): `text` is for light faces (parchment, manga, colorless,
+					// foil, token), `textOnDark` for the dark panel and the full-art scrim. Each keeps its hue and
+					// clears 4.5:1 on every surface of its kind. Yellow and red are the owner's choice.
+					keyword: {
+						destroyed: { text: { value: "#783a00" }, textOnDark: { value: "#ffa94d" } },
+						graveyard: { text: { value: "#52239a" }, textOnDark: { value: "#c9adff" } },
+						sacrifice: { text: { value: "#634c00" }, textOnDark: { value: "#f2c94c" } },
+						blood: { text: { value: "#951f14" }, textOnDark: { value: "#ff8f80" } },
+						self_destruct: { text: { value: "#3f4653" }, textOnDark: { value: "#c4cad4" } },
+						taunt: { text: { value: "#1a4490" }, textOnDark: { value: "#8fb8ff" } },
+						kill: { text: { value: "#8f0f3f" }, textOnDark: { value: "#ff80b0" } },
+						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
+						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
+					},
+					parchment: {
 					bg: { value: "#f1e4c3" },
 					edge: { value: "#8a6d3b" },
 					ink: { value: "#2b2012" },

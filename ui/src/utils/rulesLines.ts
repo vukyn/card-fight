@@ -33,7 +33,7 @@ export function costParts(card: Card): { id: "sacrifice" | "blood"; amount: numb
 	return parts;
 }
 
-/** Plain-text rules of a card, one entry per line RulesText draws: taunt, cost, self-destruct, effect. */
+/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): taunt, cost, self-destruct, effect. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[] {
 	const lines: string[] = [];
 	if (card.taunt) lines.push(keywordLabel("taunt", keywords));

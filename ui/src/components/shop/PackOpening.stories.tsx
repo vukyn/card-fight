@@ -240,7 +240,7 @@ export const Overview: Story = {
 	},
 };
 
-/** The overview detail of a pulled Goblin Scout names its trigger: a Xuống mộ chip before the body. */
+/** The overview detail of a pulled Goblin Scout names its trigger: a Xuống mộ keyword before the body. */
 export const OverviewKeyword: Story = {
 	args: { initialState: state("overview", PULLS.map(() => true)) },
 	play: async ({ canvasElement }) => {
@@ -250,7 +250,7 @@ export const OverviewKeyword: Story = {
 			expect(found).not.toBeNull();
 			return found as HTMLElement;
 		});
-		await expect(chip).toHaveTextContent("Xuống mộ");
+		await expect(chip).toHaveTextContent("Xuống mộ:");
 	},
 };
 
@@ -262,13 +262,12 @@ export const OverviewTaunt: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		await waitFor(() => expect(runs(cardAt(canvasElement, 0), "overviewSettle")).toBe(true));
-		const line = await waitFor(() => {
-			const found = canvasElement.querySelector('[data-rules-line="taunt"]');
+		const rules = await waitFor(() => {
+			const found = canvasElement.querySelector("[data-rules]");
 			expect(found).not.toBeNull();
 			return found as HTMLElement;
 		});
-		await expect(line).toHaveTextContent("Khiêu khích");
-		await expect(canvasElement.querySelector('[data-rules-line="cost"]')).not.toBeNull();
+		await expect(rules).toHaveTextContent(/^Khiêu khích · Hiến tế \(1\) · Tự huỷ: sau khi đánh/);
 	},
 };
 

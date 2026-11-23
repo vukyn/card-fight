@@ -14,7 +14,7 @@ const meta = {
 	args: { card: base, keywords: KEYWORDS },
 	render: (args) => (
 		<Box p="10" bg="parchment.bg" color="parchment.ink" w="64" fontFamily="parchment">
-			<RulesText {...args} />
+			<RulesText tone="light" {...args} />
 		</Box>
 	),
 } satisfies Meta<typeof RulesText>;
@@ -63,6 +63,26 @@ export const TauntOnDarkPanel: Story = {
 	play: undefined,
 };
 
+/** Legendary Dragon: cost and effect flow as one paragraph, "Hiến tế (2) · Tiêu diệt: +1 ATK." */
+export const InlineCostAndEffect: Story = {
+	args: { card: { ...base, cost: { sacrifice: 2 }, trigger: "kill", text: "+1 ATK." } },
+	play: async ({ canvasElement }) => {
+		const rules = canvasElement.querySelector("[data-rules]");
+		await expect(rules?.textContent).toBe("Hiến tế (2) · Tiêu diệt: +1 ATK.");
+		await expect(canvasElement.querySelectorAll("[data-rules-line]").length).toBe(0);
+	},
+};
+
+export const InlineCostAndEffectOnDarkPanel: Story = {
+	...InlineCostAndEffect,
+	render: (args) => (
+		<Box p="10" bg="panel.bg" color="panel.fg" w="64">
+			<RulesText {...args} />
+		</Box>
+	),
+	play: undefined,
+};
+
 export const AllThree: Story = {
 	args: {
 		card: {
@@ -76,7 +96,7 @@ export const AllThree: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("rút 1 lá.")).toBeInTheDocument();
-		await userEvent.hover(canvas.getByText("Xuống mộ"));
+		await userEvent.hover(canvas.getByText("Xuống mộ:"));
 		await waitFor(() => expect(screen.getByText(explain("graveyard"))).toBeVisible());
 	},
 };
@@ -95,7 +115,7 @@ export const PerTurn: Story = {
 	args: { card: { ...base, trigger: "per_turn", text: "+1 ATK." } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.hover(canvas.getByText("Mỗi lượt"));
+		await userEvent.hover(canvas.getByText("Mỗi lượt:"));
 		await waitFor(() => expect(screen.getByText(explain("per_turn"))).toBeVisible());
 	},
 };
@@ -104,7 +124,7 @@ export const FromGraveyard: Story = {
 	args: { card: { ...base, trigger: "from_graveyard", text: "rút 1 lá." } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.hover(canvas.getByText("Dưới mộ"));
+		await userEvent.hover(canvas.getByText("Dưới mộ:"));
 		await waitFor(() => expect(screen.getByText(explain("from_graveyard"))).toBeVisible());
 	},
 };

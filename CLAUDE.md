@@ -283,7 +283,7 @@ directories and `0o600` for files.
   Enter picks (sends that option's legal `choose:<id>`, once), Esc and a click outside do nothing
   (declining is the explicit `Bỏ qua` option); `duelKeysEnabled` keeps the duel keys off while it
   is open. When Claude decides, the table hint reads `Claude đang quyết định hiệu ứng <tên lá>…`.
-  **Keyword tooltip** (`EFX-003`, `EffectText`): the chip before an effect (`Bị phá`, `Xuống mộ`)
+  **Keyword tooltip** (`EFX-003`, `EffectText`): a keyword (`Bị phá:`, `Xuống mộ:`; coloured bold text, no fill, flowing inline in one " · "-separated `RulesText` paragraph; text tokens `keyword.<id>.text` on light faces, `.textOnDark` on dark)
   explains itself on hover only; it is never focusable and takes no focus, and any keydown closes it
   without handling the key, so `T`, `B`, `E` and the arrows still act while it is open.
   While the server's `chat_status` says off, busy (Claude typing) or no replies left, the send button is disabled and the chat input is
