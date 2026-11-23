@@ -64,6 +64,22 @@ export const Mixed: Story = {
 	},
 };
 
+/** A unit with an ATK bonus draws the effective ATK and a "+N" mark; its name says both. */
+export const AtkBonus: Story = {
+	args: {
+		units: [{ ...unit("knight", "attack"), card: { ...card("knight"), atk: 9 }, atk_bonus: 2 }, unit("wolf_pup", "attack")],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const bonused = canvasElement.querySelector<HTMLElement>('[data-zone="0"]')!;
+		await expect(bonused.querySelector("[data-atk-value]")?.textContent).toContain("11");
+		await expect(within(bonused).getByText("+2")).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 1, Knight, ATK 11 \(\+2\)/)).toBeInTheDocument();
+		// A unit without a bonus carries no mark.
+		await expect(canvasElement.querySelector('[data-zone="1"] [data-atk-bonus]')).toBeNull();
+	},
+};
+
 export const Full: Story = {
 	args: {
 		units: [unit("knight", "attack"), unit("shield_bearer", "defense"), unit("long_name_hero", "attack")],

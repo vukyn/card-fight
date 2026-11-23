@@ -26,6 +26,16 @@ export const WithImage: Story = {
 	},
 };
 
+/** A unit with a bonus reads the base ATK and the bonus apart at detail size. */
+export const WithAtkBonus: Story = {
+	args: { card: { ...card("knight"), atk: 9 }, art: cardArt(CATALOG, card("knight")), atkBonus: 2 },
+	play: async ({ canvasElement }) => {
+		const value = canvasElement.querySelector("[data-atk-value]");
+		await expect(value?.textContent).toBe("ATK 9+2");
+		await expect(within(canvasElement).getByText("+2")).toBeInTheDocument();
+	},
+};
+
 /** The collector's line: series code and number, rarity, printing name. */
 export const CollectorLine: Story = {
 	args: { card: card("goblin_scout", "foil"), art: cardArt(CATALOG, card("goblin_scout", "foil")) },

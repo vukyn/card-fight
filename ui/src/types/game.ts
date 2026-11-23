@@ -56,6 +56,8 @@ export interface Unit {
   summoned_turn: number;
   attacked: boolean;
   stance_changed: boolean;
+  /** ATK gained by effects (Tiêu diệt); effective ATK is `card.atk` + this. Absent when 0. */
+  atk_bonus?: number;
 }
 
 export interface SideView {

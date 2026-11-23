@@ -83,7 +83,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ", "Khiêu khích"]);
+		await expect(chips).toEqual(["Bị phá", "Xuống mộ", "Hiến tế", "Trả máu", "Tự huỷ", "Khiêu khích", "Tiêu diệt"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([
@@ -94,6 +94,18 @@ export const Keywords: Story = {
 			"targeted",
 		]);
 		await expect(conditions.textContent).toContain("khi hết bài trên tay");
+	},
+};
+
+/** The trigger table has a Tiêu diệt column and the row of the attack that fires it. */
+export const KillTrigger: Story = {
+	args: { defaultTab: "keywords" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByRole("columnheader", { name: "Tiêu diệt" })).toBeVisible());
+		const row = within(dialog).getByRole("row", { name: /Quái tấn công phá được quái của đối phương/ });
+		await expect(within(row).getAllByText("Kích hoạt")).toHaveLength(3);
+		await expect(dialog.textContent).toContain("Tiêu diệt chỉ kích hoạt khi quái đó đang tấn công");
 	},
 };
 

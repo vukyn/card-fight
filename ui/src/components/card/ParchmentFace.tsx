@@ -46,7 +46,7 @@ const SPEC: Record<CardSize, {
  * A token swaps the cream paper for cool silver paper, the bronze border for a silver dashed one and
  * the rarity gem for a circled "T".
  */
-export function ParchmentFace({ card, image, rarity, size, keywords, artOverlay }: FaceProps & {
+export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
 	artOverlay?: ReactNode;
 }) {
@@ -99,7 +99,7 @@ export function ParchmentFace({ card, image, rarity, size, keywords, artOverlay 
 			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}
 			<Flex flexShrink={0} justify="space-between" fontFamily="body" fontSize={spec.stat} fontWeight="700" lineHeight="1.35">
 				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
-					<StatValue label="ATK" value={card.atk} size={size} />
+					<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
 				</Box>
 				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
 					<StatValue label="DEF" value={card.def} size={size} />

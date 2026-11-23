@@ -526,6 +526,7 @@ function BattleSection({ catalog }: CatalogProps) {
 						"Field đối phương còn quái thì phải chọn 1 quái làm mục tiêu. Field trống thì đánh thẳng vào HP.",
 						"Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.",
 						"Quái bị phá vào mộ của người sở hữu nó (trừ Slime con: nó biến mất).",
+						"Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.",
 					]}
 				/>
 			</Stack>
@@ -599,11 +600,12 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 	);
 }
 
-const TRIGGER_ROWS: { when: string; destroyed: boolean; graveyard: boolean }[] = [
-	{ when: "Quái thua trận đánh (bị phá)", destroyed: true, graveyard: true },
-	{ when: "Lá bị bỏ từ tay ở phase End", destroyed: false, graveyard: true },
-	{ when: "Quái bị hiến tế", destroyed: false, graveyard: true },
-	{ when: "Quái tự huỷ (Tự huỷ)", destroyed: true, graveyard: true },
+const TRIGGER_ROWS: { when: string; destroyed: boolean; graveyard: boolean; kill: boolean }[] = [
+	{ when: "Quái thua trận đánh (bị phá)", destroyed: true, graveyard: true, kill: false },
+	{ when: "Lá bị bỏ từ tay ở phase End", destroyed: false, graveyard: true, kill: false },
+	{ when: "Quái bị hiến tế", destroyed: false, graveyard: true, kill: false },
+	{ when: "Quái tự huỷ (Tự huỷ)", destroyed: true, graveyard: true, kill: false },
+	{ when: "Quái tấn công phá được quái của đối phương", destroyed: true, graveyard: true, kill: true },
 ];
 
 /** When each Tự huỷ condition is checked, keyed by condition id; the labels come from the keyword. */
@@ -656,6 +658,7 @@ function KeywordsSection({ keywords }: { keywords?: Keyword[] }) {
 						<Table.ColumnHeader color="panel.fg">Tình huống</Table.ColumnHeader>
 						<Table.ColumnHeader color="panel.fg">Bị phá</Table.ColumnHeader>
 						<Table.ColumnHeader color="panel.fg">Xuống mộ</Table.ColumnHeader>
+						<Table.ColumnHeader color="panel.fg">Tiêu diệt</Table.ColumnHeader>
 					</Table.Row>
 				</Table.Header>
 				<Table.Body>
@@ -664,10 +667,14 @@ function KeywordsSection({ keywords }: { keywords?: Keyword[] }) {
 							<Table.Cell color="panel.fg">{row.when}</Table.Cell>
 							<Table.Cell color="panel.fg">{row.destroyed ? "Kích hoạt" : "-"}</Table.Cell>
 							<Table.Cell color="panel.fg">{row.graveyard ? "Kích hoạt" : "-"}</Table.Cell>
+							<Table.Cell color="panel.fg">{row.kill ? "Kích hoạt" : "-"}</Table.Cell>
 						</Table.Row>
 					))}
 				</Table.Body>
 			</Table.Root>
+			<Text>
+				<b>Tiêu diệt</b> chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh, rồi <b>Bị phá</b> và <b>Xuống mộ</b> của quái bị phá, rồi <b>Tiêu diệt</b> của quái tấn công, cuối cùng <b>Tự huỷ</b> sau khi đánh.
+			</Text>
 		</Section>
 	);
 }

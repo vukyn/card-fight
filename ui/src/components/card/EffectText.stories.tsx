@@ -39,6 +39,25 @@ export const Graveyard: Story = {
 	},
 };
 
+/** Tiêu diệt chip on parchment and (below) on the dark panel; axe checks its contrast. */
+export const Kill: Story = {
+	args: { trigger: "kill", text: "+1 ATK." },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.hover(canvas.getByText("Tiêu diệt"));
+		await waitFor(() => expect(screen.getByText(KEYWORDS.find((keyword) => keyword.id === "kill")!.explain)).toBeVisible());
+	},
+};
+
+export const KillOnDarkPanel: Story = {
+	...Kill,
+	render: (args) => (
+		<Box p="10" bg="panel.bg" color="panel.fg" w="64">
+			<EffectText {...args} />
+		</Box>
+	),
+};
+
 export const OnDarkPanel: Story = {
 	render: (args) => (
 		<Box p="10" bg="panel.bg" color="panel.fg" w="64">
