@@ -4,4 +4,6 @@ export interface Keyword {
   label: string;
   color: string;
   explain: string;
+  /** Only `self_destruct`: the conditions a card can name, in display order. */
+  conditions?: { id: string; label: string }[];
 }

@@ -198,4 +198,22 @@ describe("boardEffects", () => {
 		};
 		expect(boardEffects(step, 0)).toEqual([]);
 	});
+
+	it("a sacrifice flies the card to the graveyard from its slot, and a self-destruct adds nothing of its own", () => {
+		const before = view({ field: [unit("wolf_pup"), unit("knight")] }, { field: [unit("archer")] });
+		const step: Step = {
+			entries: [
+				ev(1, { type: "sacrifice", player: 0, card: card("knight"), slot: 1 }),
+				ev(2, { type: "self_destruct", player: 1, card: card("archer"), detail: "after_attack" }),
+				ev(3, { type: "destroy", player: 1, card: card("archer") }),
+			],
+			view: view({ field: [unit("wolf_pup"), null] }, { field: [null] }),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "destroy", from: { row: "myField", idx: 1 }, owner: "me", card: card("knight") },
+			{ kind: "destroy", from: { row: "oppField", idx: 0 }, owner: "opponent", card: card("archer") },
+		]);
+	});
 });

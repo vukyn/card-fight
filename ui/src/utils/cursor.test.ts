@@ -309,6 +309,93 @@ describe("cursor", () => {
 		});
 	});
 
+	describe("summon with a sacrifice", () => {
+		const base = SCENARIOS.fieldGap;
+		const summon = (slot: number, sacrifice: number[]): Action => ({
+			id: `summon:0:${slot}:attack:${sacrifice.join(",")}`,
+			type: "summon",
+			hand_idx: 0,
+			field_idx: slot,
+			attacker_idx: -1,
+			target_idx: -1,
+			direct: false,
+			stance: "attack",
+			sacrifice,
+		});
+		// Sacrifice two of three monsters: {0,1} and {0,2} may land in either freed slot, {1,2} only in slot 1.
+		const legal = [summon(0, [0, 1]), summon(1, [0, 1]), summon(0, [0, 2]), summon(2, [0, 2]), summon(1, [1, 2])];
+		const ctx = { view: base.view, legal };
+		const hand0: CursorState = { pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } };
+		const inSacrifice = () => cursorReducer(cursorReducer(hand0, "enter", ctx).state, "enter", ctx);
+		const press = (state: CursorState, ...events: CursorEvent[]) => events.reduce((acc, e) => cursorReducer(acc.state, e, ctx), { state } as { state: CursorState; send?: string });
+
+		it("a stance whose summons carry a sacrifice opens the sacrifice step", () => {
+			const out = inSacrifice();
+			expect(out.send).toBeUndefined();
+			expect(out.state.mode).toEqual({
+				kind: "sacrifice",
+				handIdx: 0,
+				stance: "attack",
+				need: 2,
+				candidates: [0, 1, 2],
+				chosen: [],
+				idx: 0,
+				menuAt: { row: "hand", idx: 0 },
+			});
+			expect(toTableProps(out.state).sacrificing).toEqual({ need: 2, candidates: [0, 1, 2], chosen: [], handIdx: 0, stance: "attack" });
+		});
+
+		it("toggling 0 then 2 enters the slot step with the slots of the matching summons", () => {
+			const out = press(inSacrifice().state, "enter", "right", "right", "enter");
+			expect(out.send).toBeUndefined();
+			expect(out.state.mode).toEqual({ kind: "slot", handIdx: 0, stance: "attack", slots: [0, 2], idx: 0, menuAt: { row: "hand", idx: 0 }, chosen: [0, 2] });
+			expect(toTableProps(out.state).slotPicking).toEqual({ slots: [0, 2], handIdx: 0, stance: "attack", chosen: [0, 2] });
+			// Enter in the slot step sends the summon of that slot and that sacrifice.
+			expect(press(out.state, "right", "enter").send).toBe("summon:0:2:attack:0,2");
+		});
+
+		it("a single matching slot sends at once", () => {
+			const out = press(inSacrifice().state, "right", "enter", "right", "enter");
+			expect(out.send).toBe("summon:0:1:attack:1,2");
+			expect(out.state).toEqual(hand0);
+		});
+
+		it("toggling a chosen candidate removes it", () => {
+			const out = press(inSacrifice().state, "enter", "enter");
+			expect(out.state.mode.kind === "sacrifice" && out.state.mode.chosen).toEqual([]);
+		});
+
+		it("Esc in the sacrifice step returns to the stance menu and sends nothing", () => {
+			const out = press(inSacrifice().state, "enter", "esc");
+			expect(out.send).toBeUndefined();
+			expect(out.state.mode.kind).toBe("menu");
+		});
+
+		it("Esc in the slot step returns to the sacrifice step with the choice kept", () => {
+			const slotStep = press(inSacrifice().state, "enter", "right", "right", "enter").state;
+			const out = press(slotStep, "esc");
+			expect(out.send).toBeUndefined();
+			expect(out.state.mode.kind === "sacrifice" && out.state.mode.chosen).toEqual([0, 2]);
+		});
+
+		it("a full choice that matches no legal summon stays put, and more picks are ignored", () => {
+			// {0,1,2} subsets are all legal here, so drop {1,2} to make it illegal.
+			const narrow = { view: base.view, legal: legal.filter((a) => a.sacrifice?.join() !== "1,2") };
+			const out = ["right", "enter", "right", "enter", "left", "left", "enter"].reduce(
+				(acc, e) => cursorReducer(acc.state, e as CursorEvent, narrow),
+				{ state: cursorReducer(cursorReducer(hand0, "enter", narrow).state, "enter", narrow).state } as { state: CursorState; send?: string },
+			);
+			expect(out.send).toBeUndefined();
+			expect(out.state.mode.kind === "sacrifice" && out.state.mode.chosen).toEqual([1, 2]);
+		});
+
+		it("a summon with no sacrifice keeps the old flow", () => {
+			const plainCtx = { view: base.view, legal: base.legal };
+			const out = cursorReducer(cursorReducer(hand0, "enter", plainCtx).state, "enter", plainCtx);
+			expect(out.state.mode.kind).toBe("slot");
+		});
+	});
+
 	describe("view mode", () => {
 		const own = SCENARIOS.myMain1;
 		const ctx = { view: own.view, legal: own.legal };

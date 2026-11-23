@@ -1,10 +1,11 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { EffectText } from "./EffectText";
+import { hasRules } from "@/utils";
+import { RulesText } from "./RulesText";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, type CardSize, type FaceProps, visibleEffect, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -38,9 +39,9 @@ const SPEC: Record<CardSize, {
  * A token keeps the ink (the face stays black and white) but dashes the border, and wears the
  * circled "T" (ink on paper) in place of the rarity gem.
  */
-export function MangaFace({ card, image, rarity, size, effect: effectProp, keywords }: FaceProps) {
+export function MangaFace({ card, image, rarity, size, keywords }: FaceProps) {
 	const spec = SPEC[size];
-	const effect = visibleEffect(size, effectProp);
+	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
 
 	return (
@@ -70,9 +71,9 @@ export function MangaFace({ card, image, rarity, size, effect: effectProp, keywo
 			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="manga.ink" overflow="hidden">
 				<CardArt src={image} alt="" fit="tone" />
 			</Box>
-			{effect && (
-				<Text flexShrink={0} lineClamp={4} fontSize={spec.effect} fontWeight="700">
-					<EffectText trigger={effect.trigger} text={effect.text} keywords={keywords} />
+			{showRules && (
+				<Text flexShrink={0} fontSize={spec.effect} fontWeight="700">
+					<RulesText card={card} keywords={keywords} />
 				</Text>
 			)}
 			<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">

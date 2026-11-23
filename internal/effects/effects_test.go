@@ -385,12 +385,12 @@ func TestCardCopyIsolated(t *testing.T) {
 		t.Fatalf("draws after effect %v, log %q", n, l.text())
 	}
 	for _, e := range g.Log() {
-		if e.Card != nil && e.Card.ID != "ogre" && *e.Card != probe {
+		if e.Card != nil && e.Card.ID != "ogre" && !reflect.DeepEqual(*e.Card, probe) {
 			t.Fatalf("event %s card %+v changed", e.Type, *e.Card)
 		}
 	}
 	v := g.View(0)
-	if len(v.Me.Discard) != 1 || v.Me.Discard[0] != probe {
+	if len(v.Me.Discard) != 1 || !reflect.DeepEqual(v.Me.Discard[0], probe) {
 		t.Fatalf("discard %+v", v.Me.Discard)
 	}
 }

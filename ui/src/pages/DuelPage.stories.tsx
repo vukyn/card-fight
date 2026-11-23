@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
-import type { ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
+import type { Action, ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
 import { CATALOG, card, KEYWORDS, legalFor, SCENARIOS, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
 import { DuelPage } from "@/pages";
@@ -292,6 +292,83 @@ export const SummonSingleSlot: Story = {
 		await expect(plays()).toEqual(["summon:0:2:defense"]);
 		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
 		await expect(canvasElement.querySelector("[data-pickable]")).toBeNull();
+	},
+};
+
+// A full field and a summon that costs two of its three monsters (`RUL-005`): sacrificing {0,1}
+// or {0,2} may land in either freed slot, {1,2} only in slot 1.
+const costly: PlayerView = { ...main1.view, me: { ...main1.view.me, field: [unit("wolf_pup", 1), unit("knight", 1), unit("archer", 1)] } };
+const costlySummon = (slot: number, sacrifice: number[]): Action => ({
+	id: `summon:0:${slot}:attack:${sacrifice.join(",")}`,
+	type: "summon",
+	hand_idx: 0,
+	field_idx: slot,
+	attacker_idx: -1,
+	target_idx: -1,
+	direct: false,
+	stance: "attack",
+	sacrifice,
+});
+const costlyLegal = [costlySummon(0, [0, 1]), costlySummon(1, [0, 1]), costlySummon(0, [0, 2]), costlySummon(2, [0, 2]), costlySummon(1, [1, 2])];
+const chosenZones = (canvasElement: HTMLElement) =>
+	[...canvasElement.querySelectorAll('[data-region="myField"] [data-sacrifice="chosen"]')].map((zone) => zone.getAttribute("data-zone"));
+
+/**
+ * A summon that costs monsters: stance menu (the entry names the cost), the sacrifice step
+ * (`←`/`→` walk the monsters, Enter toggles), then the slot step; exactly one summon is sent, and a
+ * held Enter (repeats) neither toggles nor sends again.
+ */
+export const SacrificeSummon: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(costly, costlyLegal));
+		const canvas = within(canvasElement);
+		const cursorZone = () => canvasElement.querySelector('[data-region="myField"] [aria-current="true"]')?.getAttribute("data-zone");
+
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await expect(within(menu).getByText(/Hiến tế 2/)).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		await canvas.findByText(/Chọn 2 quái để hiến tế/);
+		await waitFor(() => expect(cursorZone()).toBe("0"));
+		await expect(plays()).toEqual([]);
+
+		// The first toggle, then a held Enter: its repeats do not untoggle it.
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(chosenZones(canvasElement)).toEqual(["0"]));
+		repeatKey(document.body, "Enter");
+		repeatKey(document.body, "Enter");
+		await expect(chosenZones(canvasElement)).toEqual(["0"]);
+
+		await userEvent.keyboard("{ArrowRight}{ArrowRight}{Enter}");
+		await waitFor(() => expect(canvas.getByText(/Chọn ô trống/)).toBeInTheDocument());
+		await expect(chosenZones(canvasElement)).toEqual(["0", "2"]);
+		await expect([...canvasElement.querySelectorAll('[data-region="myField"] [data-pickable]')]).toHaveLength(0);
+		await expect(plays()).toEqual([]);
+
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(cursorZone()).toBe("2"));
+		await userEvent.keyboard("{Enter}");
+		repeatKey(document.body, "Enter");
+		repeatKey(document.body, "Enter");
+		await expect(plays()).toEqual(["summon:0:2:attack:0,2"]);
+	},
+};
+
+/** Esc in the sacrifice step sends nothing and shows the stance menu again. */
+export const SacrificeEscape: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(costly, costlyLegal));
+		const canvas = within(canvasElement);
+
+		await userEvent.keyboard("{Enter}{Enter}");
+		await canvas.findByText(/Chọn 2 quái để hiến tế/);
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(chosenZones(canvasElement)).toEqual(["0"]));
+		await userEvent.keyboard("{Escape}");
+		await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await expect(plays()).toEqual([]);
+		await expect(canvas.queryByText(/Chọn 2 quái để hiến tế/)).toBeNull();
+		await expect(chosenZones(canvasElement)).toEqual([]);
 	},
 };
 

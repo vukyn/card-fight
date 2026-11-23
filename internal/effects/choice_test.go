@@ -82,7 +82,7 @@ func TestSlimeOffersAndSummons(t *testing.T) {
 			}
 			mustApply(t, g, 0, "choose:"+tc.choice)
 			u := g.View(0).Me.Field[tc.slot]
-			if u == nil || u.Card != slimeToken || u.Stance != tc.stance || !u.Attacked || !u.StanceChanged {
+			if u == nil || !reflect.DeepEqual(u.Card, slimeToken) || u.Stance != tc.stance || !u.Attacked || !u.StanceChanged {
 				t.Fatalf("slot %d = %+v, want the token in %s that cannot act", tc.slot, u, tc.stance)
 			}
 			if g.View(0).Decision != nil {
@@ -289,7 +289,7 @@ func TestSummonTokenArgsValidated(t *testing.T) {
 		mustApply(t, g, 0, "choose:go")
 		u := g.View(0).Me.Field[1]
 		want := engine.Card{ID: "probe_token", Name: "Tok", ATK: 1, DEF: 1, Token: true, Printing: "normal"}
-		if u == nil || u.Card != want || u.Stance != engine.StanceDefense || l.text() != "" {
+		if u == nil || !reflect.DeepEqual(u.Card, want) || u.Stance != engine.StanceDefense || l.text() != "" {
 			t.Fatalf("slot 1 = %+v, log %q", u, l.text())
 		}
 	})
@@ -339,7 +339,7 @@ func TestSlimeTextMatchesBehaviour(t *testing.T) {
 	for _, u := range g.View(0).Me.Field {
 		if u != nil {
 			tokens++
-			if u.Card != slimeToken {
+			if !reflect.DeepEqual(u.Card, slimeToken) {
 				t.Fatalf("token %+v, want %+v", u.Card, slimeToken)
 			}
 		}
@@ -407,7 +407,7 @@ func TestTokenStatsFromData(t *testing.T) {
 	mustApply(t, g, 0, "choose:go")
 	u := g.View(0).Me.Field[1]
 	want := engine.Card{ID: "plain_token", Name: "Plain", ATK: 2, DEF: 3, Token: true, Printing: "normal"}
-	if u == nil || u.Card != want || l.text() != "" {
+	if u == nil || !reflect.DeepEqual(u.Card, want) || l.text() != "" {
 		t.Fatalf("slot 1 = %+v, log %q", u, l.text())
 	}
 }

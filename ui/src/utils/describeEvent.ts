@@ -75,6 +75,15 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "destroy":
 			// A token leaves no card behind.
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
+		case "cost":
+			return line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`));
+		case "sacrifice":
+			return line(who, plain(" hiến tế "), name);
+		case "self_destruct": {
+			const id = e.detail ?? "";
+			const label = keywords?.find((keyword) => keyword.id === "self_destruct")?.conditions?.find((condition) => condition.id === id)?.label;
+			return line(name, plain(` tự huỷ (${label ?? id})`));
+		}
 		case "decision": {
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";

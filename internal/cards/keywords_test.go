@@ -12,12 +12,37 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 		if k.ID != want[i] {
 			t.Errorf("keyword %d = %q, want %q", i, k.ID, want[i])
 		}
-		if k.Live != (i < 2) {
-			t.Errorf("%s live = %v", k.ID, k.Live)
+	}
+}
+
+func TestKeywordsAllLive(t *testing.T) {
+	want := []string{"destroyed", "graveyard", "sacrifice", "blood", "self_destruct"}
+	live := LiveKeywords()
+	if len(live) != len(want) {
+		t.Fatalf("live = %v", live)
+	}
+	for i, k := range live {
+		if k.ID != want[i] {
+			t.Errorf("live %d = %q, want %q", i, k.ID, want[i])
+		}
+		if (k.ID == "self_destruct") != (len(k.Conditions) > 0) {
+			t.Errorf("%s conditions = %v", k.ID, k.Conditions)
 		}
 	}
-	live := LiveKeywords()
-	if len(live) != 2 || live[0].ID != "destroyed" || live[1].ID != "graveyard" {
-		t.Fatalf("live = %v", live)
+	wantConds := []Condition{
+		{"after_attack", "sau khi đánh"},
+		{"own_turn_end", "cuối lượt của mình"},
+		{"opponent_turn_end", "cuối lượt đối phương"},
+		{"hand_empty", "khi hết bài trên tay"},
+		{"targeted", "khi bị nhắm đến"},
+	}
+	got := live[4].Conditions
+	if len(got) != len(wantConds) {
+		t.Fatalf("conditions = %v", got)
+	}
+	for i, c := range got {
+		if c != wantConds[i] {
+			t.Errorf("condition %d = %v, want %v", i, c, wantConds[i])
+		}
 	}
 }

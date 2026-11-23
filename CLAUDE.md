@@ -202,12 +202,28 @@ Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner 
 
 **Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
 (no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
-in `internal/cards/keywords.go`, each with a `live` flag: only live ones (`destroyed` = "Bị phá",
-`graveyard` = "Xuống mộ") are published; `sacrifice`, `blood` and `self_destruct` are defined for the
-summon-costs work (`RUL-005`) but not live, so nothing shows them yet. `GET /api/keywords` returns the live
+in `internal/cards/keywords.go`, each with a `live` flag; all five are live since `RUL-005` (`destroyed` = "Bị phá",
+`graveyard` = "Xuống mộ", `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ"). The
+`self_destruct` keyword also carries `conditions` (`[{id,label}]`: sau khi đánh, cuối lượt của mình, cuối lượt
+đối phương, khi hết bài trên tay, khi bị nhắm đến), served by `GET /api/keywords` and listed by the rules guide.
+`GET /api/keywords` returns the live
 list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it down (`EffectText`, the
 log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
 a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `trigger` beside `text`.
+**Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
+Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
+own_turn_end | opponent_turn_end | hand_empty | targeted]` (distinct, non-empty). No shipped card has a price yet
+(the owner sets them). HP cost is legal only when HP > cost (never ends the game, not damage); sacrifice takes any
+own monsters, tokens included; the new card may take a slot that is empty after the sacrifices; still one summon per
+turn. Action ids: `summon:<hand>:<slot>:<stance>` or `summon:<hand>:<slot>:<stance>:<s1>,<s2>` (`Action.sacrifice`);
+listing order is hand, sacrifice set, slot, stance. **Apply order:** hand -> HP paid (`cost` event) -> sacrificed
+leave the field (`sacrifice` events, no `destroy`) -> new card placed (`summon`) -> sacrificed go to the graveyard,
+firing Xuống mộ only. Self-destruct emits `self_destruct` (`Detail` = condition) then `destroy` (Bị phá then Xuống
+mộ, no HP loss). Timing: `after_attack` after the attack, also when the target self-destructed on `targeted`;
+`own_turn_end` / `opponent_turn_end` at End phase start, before the discard (the End phase waits for their
+decisions); `hand_empty` once after each action, summoning the last card included; `targeted` destroys before the
+battle, the attacker counts as attacked, no HP change. **Snapshot rule:** one snapshot of the field per check, walked
+in field order, current player first; checked only while the game is not over.
 **End phase pause:** the End phase stops while any decision is open or queued, then waits for discards,
 and only then passes the turn; `end_turn` therefore does not always end in the opponent's `turn_start`
 within one apply: the `turn_start` arrives with the answer to the decision. The UI replay is driven by
@@ -243,7 +259,9 @@ directories and `0o600` for files.
   hand card's menu has one entry per stance; with one empty slot the stance summons at once, with
   more the cursor jumps to the first empty slot, `←`/`→` walk only the empty slots (the
   `field_idx` of that card's legal summons), Enter summons there, Esc returns to the stance menu
-  (the mouse clicks a lit empty slot). `V` view mode (the cursor reaches
+  (the mouse clicks a lit empty slot). A card with a sacrifice cost adds a **sacrifice step** between stance and
+  slot: choose N monsters with `←`/`→` + Enter to toggle (a click toggles a candidate); Esc there goes back to the
+  stance menu, Esc in the slot step goes back to the sacrifice step with the choice kept; one legal slot sends at once. `V` view mode (the cursor reaches
   every visible card, yours and Claude's, on any turn; Enter does nothing, Esc/V go back), `B` enter battle,
   `E` end battle, `T` end turn, `L` open/close the log, `H` the rules guide (`HowToPlayDialog`,
   also `Cách chơi` on the start screen and in the agent panel; it repeats `docs/HowToPlay.md`, so a rule

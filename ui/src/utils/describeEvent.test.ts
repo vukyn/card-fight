@@ -33,6 +33,10 @@ describe("describeEvent", () => {
 		["destroy unknown", ev({ type: "destroy" }), 0, "? bị tiêu diệt"],
 		["effect line names the card and its text", ev({ type: "effect", detail: "destroyed", card: { ...slime, text: "rút 1 lá." } }), 0, "Hiệu ứng Slime: rút 1 lá."],
 		["effect without text", ev({ type: "effect", detail: "destroyed", card: slime }), 0, "Hiệu ứng Slime"],
+		["cost", ev({ type: "cost", amount: 3, detail: "hp" }), 0, "Bạn trả 3 máu"],
+		["cost, theirs", ev({ type: "cost", player: 1, amount: 2, detail: "hp" }), 0, "Claude trả 2 máu"],
+		["sacrifice", ev({ type: "sacrifice", card: slime, slot: 1 }), 0, "Bạn hiến tế Slime"],
+		["sacrifice, theirs", ev({ type: "sacrifice", player: 1, card: slime, slot: 1 }), 0, "Claude hiến tế Slime"],
 		["to_battle", ev({ type: "to_battle" }), 0, "Bạn vào battle"],
 		["end_battle", ev({ type: "end_battle", player: 1 }), 0, "Claude kết thúc battle"],
 		["end_turn", ev({ type: "end_turn" }), 0, "Bạn kết thúc lượt"],
@@ -121,5 +125,11 @@ describe("describeEvent", () => {
 
 	it("phase_end is hidden", () => {
 		expect(describeEvent(ev({ type: "phase_end", detail: "main2" }), 0).kind).toBe("hidden");
+	});
+
+	it("a self-destruct names its condition from the keyword, or the raw id without keywords", () => {
+		const event = ev({ type: "self_destruct", card: slime, detail: "own_turn_end" });
+		expect(describeEvent(event, 0, {}, KEYWORDS).text).toBe("Slime tự huỷ (cuối lượt của mình)");
+		expect(describeEvent(event, 0).text).toBe("Slime tự huỷ (own_turn_end)");
 	});
 });

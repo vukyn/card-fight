@@ -26,7 +26,29 @@ type Card struct {
 	// Token marks a card an effect created. A destroyed token vanishes instead of going to
 	// the discard, and it never triggers an effect.
 	Token bool `json:"token,omitempty"`
+	// Cost is what summoning the card costs besides the summon itself (zero: free).
+	Cost Cost `json:"cost,omitzero"`
+	// SelfDestruct lists the conditions that destroy the card on the field, in data order.
+	SelfDestruct []string `json:"self_destruct,omitempty"`
 }
+
+// Cost is the price of summoning a card: field monsters to sacrifice, life points to pay.
+type Cost struct {
+	Sacrifice int `json:"sacrifice,omitempty"`
+	HP        int `json:"hp,omitempty"`
+}
+
+// Self-destruct conditions a card may declare.
+const (
+	SDAfterAttack     = "after_attack"
+	SDOwnTurnEnd      = "own_turn_end"
+	SDOpponentTurnEnd = "opponent_turn_end"
+	SDHandEmpty       = "hand_empty"
+	SDTargeted        = "targeted"
+)
+
+// SelfDestructConditions lists every valid condition.
+var SelfDestructConditions = []string{SDAfterAttack, SDOwnTurnEnd, SDOpponentTurnEnd, SDHandEmpty, SDTargeted}
 
 type Ruleset struct {
 	StartHP               int  `json:"start_hp"`
@@ -58,10 +80,13 @@ const (
 	EvDraw         EventType = "draw"
 	EvTurnStart    EventType = "turn_start"
 	EvSummon       EventType = "summon"
+	EvCost         EventType = "cost"      // a summon's HP cost was paid; Amount is the HP, Detail "hp"
+	EvSacrifice    EventType = "sacrifice" // a monster left the field to pay a summon; Slot is its slot
 	EvChangeStance EventType = "change_stance"
 	EvAttack       EventType = "attack"
 	EvDamage       EventType = "damage"
 	EvDestroy      EventType = "destroy"
+	EvSelfDestruct EventType = "self_destruct" // a monster destroys itself; Detail is the condition, a destroy follows
 	EvPhaseStart   EventType = "phase_start"
 	EvPhaseEnd     EventType = "phase_end"
 	EvToBattle     EventType = "to_battle"
