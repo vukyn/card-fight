@@ -14,7 +14,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const goblinText = "Khi bị phá: rút 1 lá."
+const goblinText = "rút 1 lá."
 
 // recAPI records every Draw call and draws nothing, counts offers and reports free as
 // every player's empty slots.
