@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 	"github.com/vukyn/card-fight/internal/match"
 )
 
@@ -102,6 +103,7 @@ func newMatch(t *testing.T, humanDeck, agentDeck []engine.Card) *match.Match {
 		if err != nil {
 			t.Fatal(err)
 		}
+		enginetest.Start(t, g)
 		if g.Current() != 0 {
 			continue
 		}
@@ -714,5 +716,22 @@ func TestChatSpeaksOnNotableEventOncePerTurn(t *testing.T) {
 	}
 	if st := m.ChatStatus(); st.Left != 2 {
 		t.Fatalf("an event comment must use the turn's allowance: left = %d", st.Left)
+	}
+}
+
+func TestDescribeSetupEvents(t *testing.T) {
+	m := defaultMatch(t)
+	for _, c := range []struct {
+		e    match.Entry
+		want string
+	}{
+		{match.Entry{Event: engine.Event{Type: engine.EvCoinToss, Player: m.Agent}}, "lượt 0 · Claude thắng tung đồng xu"},
+		{match.Entry{Event: engine.Event{Type: engine.EvOrder, Player: m.Human, Detail: "second"}}, "lượt 0 · người chơi chọn thứ tự [second]"},
+		{match.Entry{Event: engine.Event{Type: engine.EvShuffle, Player: m.Human, Turn: 3}}, "lượt 3 · người chơi xào bài"},
+	} {
+		got, ok := describeEvent(m, c.e)
+		if !ok || got != c.want {
+			t.Errorf("%s: got %q ok=%v, want %q", c.e.Type, got, ok, c.want)
+		}
 	}
 }

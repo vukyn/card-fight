@@ -11,6 +11,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 	"github.com/vukyn/card-fight/internal/match"
 )
 
@@ -28,6 +29,7 @@ func newTestMatch(t *testing.T, id string) *match.Match {
 	if err != nil {
 		t.Fatal(err)
 	}
+	enginetest.Start(t, g)
 	m, err := match.New(id, g, 0, filepath.Join(t.TempDir(), "runs", id))
 	if err != nil {
 		t.Fatal(err)

@@ -7,12 +7,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 	"github.com/vukyn/card-fight/internal/match"
 )
 
@@ -53,6 +55,7 @@ func setupGame(t *testing.T, rs engine.Ruleset, decks [2][]engine.Card, agentFir
 		if err != nil {
 			t.Fatal(err)
 		}
+		enginetest.Start(t, gg)
 		if (gg.Current() == 1) == agentFirst {
 			g = gg
 		}
@@ -60,6 +63,31 @@ func setupGame(t *testing.T, rs engine.Ruleset, decks [2][]engine.Card, agentFir
 	if g == nil {
 		t.Fatal("no seed")
 	}
+	return connect(t, g)
+}
+
+// setupToss is setup left in the setup phase: the seed makes the agent (seat 1) the coin-toss
+// winner when agentWins, else the human.
+func setupToss(t *testing.T, agentWins bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
+	t.Helper()
+	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
+	decks := [2][]engine.Card{namedDeck(rs.DeckSize, "<SECRET-%03d>", "s"), namedDeck(rs.DeckSize, "<AGENT-%03d>", "a")}
+	for seed := int64(1); seed < 100; seed++ {
+		g, err := engine.New(rs, decks, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (g.Actor() == 1) == agentWins {
+			return connect(t, g)
+		}
+	}
+	t.Fatal("no seed")
+	return nil, nil, nil
+}
+
+// connect wraps g in a match (human seat 0) and an MCP client session for the agent seat.
+func connect(t *testing.T, g *engine.Game) (*match.Match, *mcp.ClientSession, *fakeLessons) {
+	t.Helper()
 	m, err := match.New("m1", g, 0, filepath.Join(t.TempDir(), "run"))
 	if err != nil {
 		t.Fatal(err)
@@ -223,6 +251,53 @@ func TestNoLeakAcrossTools(t *testing.T) {
 	check("history", txt)
 	if !strings.Contains(txt, "draw") {
 		t.Fatalf("history unexpectedly lacks draw events: %s", txt)
+	}
+}
+
+func TestAgentChoosesOrder(t *testing.T) {
+	m, cs, _ := setupToss(t, true)
+	txt, _ := call(t, cs, "wait_for_my_turn", nil)
+	var ti struct {
+		Status string `json:"status"`
+		Legal  []struct {
+			ID string `json:"id"`
+		} `json:"legal"`
+	}
+	if err := json.Unmarshal([]byte(txt), &ti); err != nil {
+		t.Fatalf("%v: %s", err, txt)
+	}
+	var ids []string
+	for _, a := range ti.Legal {
+		ids = append(ids, a.ID)
+	}
+	if ti.Status != "your_turn" || !slices.Equal(ids, []string{"order:first", "order:second"}) {
+		t.Fatalf("status=%s legal=%v", ti.Status, ids)
+	}
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "order:second", "reason": "draw first"})
+	if isErr {
+		t.Fatal(txt)
+	}
+	if !strings.Contains(txt, `"order"`) || !strings.Contains(txt, `"first_player"`) {
+		t.Fatalf("play result lacks order/first_player: %s", txt)
+	}
+	if v, _ := m.View(0); v.Current != 0 || v.Turn != 1 {
+		t.Fatalf("after order:second current=%d turn=%d", v.Current, v.Turn)
+	}
+}
+
+func TestNoLeakDuringSetup(t *testing.T) {
+	for _, agentWins := range []bool{true, false} {
+		_, cs, _ := setupToss(t, agentWins)
+		for _, tool := range []string{"get_state", "legal_actions", "get_history"} {
+			args := map[string]any{}
+			if tool == "get_history" {
+				args["since_turn"] = 0
+			}
+			txt, _ := call(t, cs, tool, args)
+			if strings.Contains(txt, "SECRET") {
+				t.Errorf("agentWins=%v %s leaks the human deck: %s", agentWins, tool, txt)
+			}
+		}
 	}
 }
 
