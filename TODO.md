@@ -31,6 +31,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-005` | done | Activated effects: "Dưới mộ" (activate from the graveyard) and "Mỗi lượt" (once per turn, only while on the field); `on_activate`, `activate:field/grave` actions, the graveyard viewer |
 | `EFX-006` | done | Dragon Egg: summon a card from hand or deck (`ctx.has_card` / `ctx.summon_card`); effect-summoned units may attack the turn they appear |
 | `EFX-007` | done | "Trên sân" continuous effects (`on_field`, `ctx.count_own_field`, `atk_aura`); Goblin King +1 ATK per other Goblin on your field |
+| `EFX-008` | open | Goblin Queen: "Mỗi lượt: triệu hồi 1 Goblin từ tay" (card, slot, stance in three steps; the card step private to the decider) |
+| `EFX-009` | open | "Triệu hồi đặc biệt" keyword for effect summons, coloured mid-sentence; Slime and Dragon Egg texts reworded |
 | `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`; choices shipped with Slime) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
@@ -72,6 +74,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-005` | done | Summon costs (Hiến tế, Trả máu) and self-destruct |
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
+| `RUL-009` | open | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
 
 ## Done
@@ -168,6 +171,45 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
+
+- [ ] `EFX-008` **Goblin Queen has no effect; the owner wants "Mỗi lượt: triệu hồi 1 Goblin từ tay", a summon that does not use the turn's normal summon.**
+      Raised 2026-11-25 by the owner, together with its cost `RUL-009` and the keyword question `EFX-009`. Nothing built; every point below is read from the code at `9ba4df8`, not measured.
+
+      **What exists.** `per_turn` (`EFX-005`) runs `on_activate` once per turn in Main 1/2. `ctx.summon_card(zone, id, slot, stance)` (`EFX-006`) already summons from the hand without using the turn's summon, ignores costs, and the unit may attack but not change stance that turn. `ctx.offer()` is allowed in `on_activate`. So the shape is: `on_activate` offers, `choice_options` lists the choices, `on_choice` calls `summon_card("hand", …)`.
+
+      ⚠️ **The option list does not fit the 16-option limit as Slime/Dragon Egg build it.** One option per (Goblin card id in hand) × free slot × stance, plus skip. Goblin ids today: `goblin_scout`, `goblin_warrior`, `goblin_queen`, `goblin_king`. With 3 distinct Goblins in hand and 3 free slots that is 3 × 3 × 2 + 1 = **19**; with 4 it is 25. `engine.ValidateOptions` drops the whole offer above 16 (`TestDragonEggOptionsFitTheLimit` guards the same limit for the Egg).
+      **Owner decision (2026-11-25): three steps, one after the other: pick the card, then the slot, then the stance** (each step its own decision; skip offered at the first step). Each list stays small: at most 5 hand cards + skip, 3 slots, 2 stances. How a later step learns the earlier answers (the decision carries no state today, and scripts are stateless, `EFX-001`) is a design point: e.g. encode the answers so far in the next offer, or let the engine hold a pending multi-step choice.
+
+      ⚠️ **Hidden information.** Decisions are public today (`EFX-002`): both seats see the options. Listing the Goblins in hand would show the opponent every Goblin the owner holds.
+      **Owner decision (2026-11-25): the opponent may learn only the Goblin that is summoned, never the other Goblins in hand.** So the card-picking step's **options must be private to the decider**: the opponent's view (WS and MCP) shows that a decision is open and whose it is, but not its options; the answer then reveals only the chosen card, which the summon reveals anyway. This is a deliberate exception to "decisions are public": write it in CLAUDE.md's **Hidden information** and guard it with a test like `TestDecisionNoHandLeak` (no MCP result names a human hand card other than the one summoned). The slot and stance steps can stay public. ⚠️ Dragon Egg's options still reveal "Whelp in hand: yes/no" publicly (`EFX-006`); whether to move it to the private form too is a separate call.
+
+      **Owner decision (2026-11-25): "Goblin" = the card's name contains "Goblin"** (case-sensitive substring, Hiện diện's `contains`). `has_card`/`summon_card` work by card id, so hard-coding the four ids is out (it would silently miss a new Goblin card); a new read-only call is needed, e.g. `ctx.hand_ids({contains = "Goblin"})`, listing the distinct matching ids in the owner's own hand. It reads the hand, so its result may only reach the decider (see above).
+
+      **Interactions to settle.** The Queen may summon a Goblin King from hand: effect summons ignore Hiện diện, and the Queen is on the field anyway, so it is consistent. A second Goblin Queen in hand counts as a Goblin (summoning it ignores its own Hiến tế cost). Once per turn is per Queen unit (`Unit.Activated`), so two Queens give two summons.
+
+      → `internal/effects/sandbox.go` (`summon_card`, `has_card`), `internal/engine/decision.go` (`ValidateOptions`), `data/cards/effects/dragon_egg.lua` (the nearest pattern), spec `docs/superpowers/specs/2026-11-24-dragon-egg-hatch-design.md`.
+
+- [ ] `RUL-009` **Hiến tế takes any own monsters; Goblin Queen's cost "Hiến tế (1 "Goblin")" needs it to take only monsters whose name matches.**
+      Raised 2026-11-25 with `EFX-008`. Nothing built; read from the code, not measured.
+
+      **What exists.** `cost.sacrifice: 1-3` (`RUL-005`) is a bare count; the sacrifice sets are enumerated in `internal/engine/actions.go` and any own monster or token qualifies. Hiện diện (`RUL-007`) already has the name matcher (`Presence.Matches`, `name` = equality, `contains` = substring, case-sensitive).
+
+      **Shape to decide.** For example `cost: { sacrifice: 1, sacrifice_match: { contains: "Goblin" } }`, reusing Hiện diện's YAML and matcher, and shown as `Hiến tế (1 "Goblin")`. Every legal sacrifice set then holds only matching monsters; `legal` lists only those, so the UI's sacrifice step and the agent need no new rule code. The rules text, the keyword explain, the agent prompt and HowToPlay change with it.
+
+      ⚠️ **Not the same as Hiện diện.** Hiện diện requires a matching monster to *stay*; this one *spends* it. With both on one card (none today), the sacrificed Goblin must not be the one that meets the presence: the existing "at least one matching monster stays outside the set" rule covers it, but needs a test.
+
+      → `internal/cards/cards.go` (`Cost`), `internal/engine/actions.go` (sacrifice sets), `internal/engine/types.go` (`Presence`), spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`.
+
+- [ ] `EFX-009` **Summons made by an effect follow their own rules but have no name; the owner asked whether they should be a keyword.**
+      Raised 2026-11-25 with `EFX-008`. **Owner decision (2026-11-25): yes, a keyword of its own, coloured where it appears mid-sentence, and the existing card texts reworded to use it.**
+
+      **What exists.** Slime (token), Dragon Egg (`summon_card`) and, next, Goblin Queen summon by effect. All three follow the same rules (`placeEffectUnit`): no turn summon used, no cost paid, may attack the turn it appears, may not change stance that turn. Today each card's text and HowToPlay repeat those rules in their own words.
+
+      **Proposal (accepted in principle; id and wording settle in the design).** A keyword "Triệu hồi đặc biệt" (id e.g. `special_summon`) in `internal/cards/keywords.go`, not a trigger: a term used inside effect text, like a cost keyword, with one explain carrying the four rules above. Card text becomes e.g. "Mỗi lượt: Triệu hồi đặc biệt 1 "Goblin" từ tay." The UI colours it through `/api/keywords`; the agent prompt and HowToPlay explain it once instead of per card. Slime's and Dragon Egg's texts would be reworded to use it.
+
+      ⚠️ **The keyword list today holds triggers and summon conditions only.** A term that appears in the *body* of an effect is new: `EffectText` colours only the leading trigger keyword (checked at `9ba4df8`), so the body needs a way to mark the term (e.g. matching the keyword's label in the text, or a marker in the YAML text) and the tooltip must work there too. Rewording Slime and Dragon Egg changes their text guards (`TestSlimeTextMatchesBehaviour`, `TestDragonEggTextMatchesBehaviour`), HowToPlay and the rules dialog.
+
+      → `internal/cards/keywords.go`, `ui/src/components/card/EffectText.tsx`, `internal/engine/effects.go` (`placeEffectUnit`).
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
