@@ -2,7 +2,7 @@ import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Unit } from "@/types";
 import { CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
-import { cardLabel, type CardArtResult } from "@/utils";
+import { cardLabel, unitBonus, type CardArtResult } from "@/utils";
 import { ZONE_SIZE } from "./zone";
 
 export interface FieldZoneProps {
@@ -29,7 +29,7 @@ export interface FieldZoneProps {
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
 export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false, sacrifice }: FieldZoneProps) {
-	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unit.atk_bonus) : "trống"];
+	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit)) : "trống"];
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
 	const open = pickable && !unit;
@@ -82,7 +82,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 						style={art?.style ?? "normal"}
 						rarity={art?.info?.rarity}
 						size="board"
-						atkBonus={unit.atk_bonus}
+						atkBonus={unitBonus(unit)}
 						stance={unit.stance}
 						state={cursor ? "cursor" : used ? "used" : inactive ? "dimmed" : "idle"}
 					/>

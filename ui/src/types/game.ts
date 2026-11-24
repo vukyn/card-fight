@@ -58,8 +58,11 @@ export interface Unit {
   /** True once this unit used its "Mỗi lượt" effect this turn (display only; `legal` decides). */
   activated?: boolean;
   stance_changed: boolean;
-  /** ATK gained by effects (Tiêu diệt); effective ATK is `card.atk` + this. Absent when 0. */
+  /** ATK gained by effects (Tiêu diệt); kept while the unit stays on the field. Absent when 0. */
   atk_bonus?: number;
+  /** Trên sân ATK bonus, computed by the server from the field for this view. Absent when 0.
+   * Effective ATK = `card.atk` + `atk_bonus` + `atk_aura`, max 99 (see `unitBonus`). */
+  atk_aura?: number;
 }
 
 export interface SideView {

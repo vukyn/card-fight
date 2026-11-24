@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"os"
 	"slices"
 	"strings"
@@ -41,15 +42,16 @@ const (
 	hookGraveyard = "on_graveyard"
 	hookKill      = "on_kill"
 	hookActivate  = "on_activate"
+	hookField     = "on_field" // continuous Trên sân: returns the unit's ATK bonus; read-only
 	hookOptions   = "choice_options"
 	hookChoice    = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -59,6 +61,7 @@ var triggerHooks = map[string]string{
 	// Both activated triggers run the same hook; the trigger decides what it may do.
 	cards.TriggerPerTurn:       hookActivate,
 	cards.TriggerFromGraveyard: hookActivate,
+	cards.TriggerOnField:       hookField,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -310,6 +313,35 @@ func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card en
 		}
 		return []lua.LValue{ctx}
 	}, nil))
+}
+
+// OnField runs the card's on_field hook and returns the unit's Trên sân ATK bonus. The hook
+// must return an integer from 0 to engine.MaxATK; any other result, a script error or the
+// deadline is logged with the card id and counts as 0. It is read-only: draw, offer,
+// summon_token, summon_card and add_atk raise there.
+func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) int {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return 0
+	}
+	bonus := 0
+	err := r.call(s, hookField, 1, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookField, api, owner, card)}
+	}, func(L *lua.LState) error {
+		v := L.Get(-1)
+		n, ok := v.(lua.LNumber)
+		f := float64(n)
+		if !ok || f != math.Trunc(f) || f < 0 || f > engine.MaxATK {
+			return fmt.Errorf("must return an integer from 0 to %d, got %s", engine.MaxATK, v.String())
+		}
+		bonus = int(f)
+		return nil
+	})
+	if err != nil {
+		r.logErr(card, s, hookField, err)
+		return 0
+	}
+	return bonus
 }
 
 // ChoiceOptions runs choice_options when the card's offered decision opens. A script

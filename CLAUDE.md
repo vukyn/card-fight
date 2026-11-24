@@ -171,9 +171,9 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   long builtin call. A script error or the deadline stops that effect only: actions it already
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
-- **Narrow API (v3):**
-  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)` and `on_activate(ctx)` are the four triggers; a script defines exactly the
-    one its card's `effect.trigger` names (`destroyed`, `graveyard`, `kill`, or `per_turn` / `from_graveyard`, which both name `on_activate`). `choice_options(ctx)` and
+- **Narrow API (v4):**
+  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)`, `on_activate(ctx)` and `on_field(ctx)` are the five trigger hooks; a script defines exactly the
+    one its card's `effect.trigger` names (`destroyed`, `graveyard`, `kill`, `per_turn` / `from_graveyard`, which both name `on_activate`, or `on_field`). `choice_options(ctx)` and
     `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
   - `ctx.owner` (0/1) and `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back).
   - `ctx.draw(player, n)`: player 0/1, integer `1 <= n <= 5`, anything else is a script error;
@@ -201,7 +201,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     summon, and the token may attack but cannot change stance in the turn it appears. A token has no
     effect and vanishes when destroyed (no discard).
   - `ctx.has_card(zone, id)` (`EFX-006`): `zone` `"hand"` or `"deck"`, the **owner's own** only;
-    true when at least one card with that id is there (no order, no count). Allowed in every hook.
+    true when at least one card with that id is there (no order, no count). Allowed in every hook except `on_field`.
   - `ctx.summon_card(zone, id, slot, stance)` (`EFX-006`): only in `on_choice` (a script error
     elsewhere). Takes the **first** card with that id from the owner's own hand (lowest index) or
     deck (nearest the top) into the owner's empty slot; a deck take reshuffles that deck with the
@@ -213,6 +213,21 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     flies the card from the deck pile, and a `shuffle` event (player = owner, no card) follows the
     `summon`; the UI plays the shuffle on that deck pile. Dragon Egg's option count (13 at
     `MaxField` 3) is guarded by `TestDragonEggOptionsFitTheLimit` against the 16-option limit.
+  - `on_field(ctx)` (`EFX-007`, trigger `on_field` = "Trên sân", spec
+    `docs/superpowers/specs/2026-11-24-on-field-keyword-design.md`): a **continuous** effect. It
+    returns the unit's ATK bonus, an integer 0-99; anything else, a script error or the deadline is
+    logged with the card id and counts as 0. The engine calls it (through the optional
+    `engine.FieldEffects`) **whenever it reads that unit's ATK**: battle and every view. It is
+    read-only: `draw`, `offer`, `summon_token`, `summon_card`, `add_atk` and `has_card` raise there
+    (`has_card` because the aura is public on every view: it must never depend on a hidden hand or
+    deck; `effectAPI.HasCard` also answers false there). Tokens never
+    have an aura. Views carry it as `atk_aura` (omitted when 0); no event when it changes.
+  - `ctx.count_own_field({name|contains, exclude_self})` (`EFX-007`): only in `on_field`. Exactly one
+    of `name` (equality) or `contains` (substring), 1-40 characters, case-sensitive (Hiện diện's
+    matching); counts monsters and tokens on the **owner's own** field, either stance. Optional
+    boolean `exclude_self`, default **false**. **Owner convention:** an effect that counts cards
+    counts the card itself unless its text says "ngoại trừ bản thân". Goblin King:
+    `count_own_field({ contains = "Goblin", exclude_self = true })`.
   - Scripts get no engine state, hand list, deck order or RNG.
 - **Only cards with an effect fire:** the engine emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script) and the card's trigger matches. `Detail`
@@ -221,6 +236,8 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   that is not a token (`toGraveyard`): destroyed on the field, or discarded from the hand in the End
   phase. A card has one trigger, so one effect runs. Goblin Scout is `graveyard` (it draws when
   destroyed *and* when discarded); Slime is `destroyed`. A nil `*Runner` handles nothing.
+  `on_field` is the exception: it is continuous, never fires, and emits no `effect` (or any) event;
+  the engine only reads it for ATK.
 - **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
   fails at its top level, defines no known hook, defines an unknown `on_*` function, defines more
   than one trigger hook, defines a trigger hook that does not match the card's
@@ -232,12 +249,13 @@ Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner 
 `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
 `TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`, `TestOfferAllowedInGraveyard`,
 `TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`, `TestSummonCardArgsValidated`, `TestHasCardArgsValidated`,
-`TestSummonCardErrors`, `TestHasCardOwnerOnly`, and for `add_atk` the tests in `internal/effects/effects_test.go` and `internal/engine/kill_test.go`.
+`TestSummonCardErrors`, `TestHasCardOwnerOnly`, `TestOnFieldReadOnly`, `TestOnFieldErrorCountsZero`,
+`TestCountOwnFieldArgsValidated`, `TestFieldHookReadOnly`, and for `add_atk` the tests in `internal/effects/effects_test.go` and `internal/engine/kill_test.go`.
 
 **Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
 (no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
-in `internal/cards/keywords.go`, each with a `live` flag; all ten are live since `RUL-005`, `RUL-006`, `RUL-007`, `EFX-004` and `EFX-005` (`destroyed` = "Bị phá",
-`graveyard` = "Xuống mộ", `presence` = "Hiện diện" (emerald), `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt", `per_turn` = "Mỗi lượt" (teal), `from_graveyard` = "Dưới mộ" (indigo)). The
+in `internal/cards/keywords.go`, each with a `live` flag; all eleven are live since `RUL-005`, `RUL-006`, `RUL-007`, `EFX-004`, `EFX-005` and `EFX-007` (`destroyed` = "Bị phá",
+`graveyard` = "Xuống mộ", `presence` = "Hiện diện" (emerald), `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt", `per_turn` = "Mỗi lượt" (teal), `from_graveyard` = "Dưới mộ" (indigo), `on_field` = "Trên sân" (amber)). The
 `self_destruct` keyword also carries `conditions` (`[{id,label}]`: sau khi đánh, cuối lượt của mình, cuối lượt
 đối phương, khi hết bài trên tay, khi bị nhắm đến), served by `GET /api/keywords` and listed by the rules guide.
 `GET /api/keywords` returns the live
@@ -247,7 +265,7 @@ a keyword by adding it here, never in the UI. `GET /api/cards` and the views car
 **Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. No shipped card has it yet.
 **Hiện diện** (`RUL-007`, spec `docs/superpowers/specs/2026-11-23-presence-design.md`). Card YAML (cards only): `cost: { presence: { name: "<text>" } }` or `{ contains: "<text>" }` (exactly one, 1-40 chars trimmed; a `cost:` needs sacrifice, hp or presence). A summon is legal only while a monster whose `Card.Name` matches (case-sensitive; `name` = equality, `contains` = substring) is on the summoner's own field: monsters and tokens, either stance. Nothing is paid and no event fires. With Hiến tế, a sacrifice set is legal only if at least one matching monster stays outside it. Shown as the first cost part: `Hiện diện ("Goblin Queen")` / `Hiện diện (tên có "Goblin")`. Colour token `keyword.presence` (emerald). Goblin King needs "Goblin Queen". The UI and MCP never evaluate it (they read `legal`).
 **Activated effects** (`EFX-005`, spec `docs/superpowers/specs/2026-11-23-activated-effects-design.md`, plan `docs/superpowers/plans/2026-11-23-activated-effects.md`). A card with `effect.trigger: per_turn` (a field monster) or `from_graveyard` (a card in its owner's graveyard) runs `on_activate` only when its owner picks the legal action `activate:field:<slot>` or `activate:grave:<idx>` (type `activate`; `grave_idx` is the index into that player's `discard`, oldest first). Legal only in the owner's own Main 1 / Main 2 while no decision is open or queued; tokens never activate; no summon is used and nothing is paid. **Once per turn:** `Unit.Activated` (`activated` in the views, omitted when false) for a field monster, a per-player graveyard set (`graveUsed`, by index) for the graveyard; both reset at the owner's turn start. A graveyard card stays in the graveyard. Events: `activate` (`slot` for a field monster, `detail` `grave:<idx>` for a graveyard card) then `effect` (`detail` = the trigger). `add_atk` only for `per_turn`; `offer` is allowed in `on_activate`. No shipped card uses it yet. The UI: the field menu lists "Kích hoạt" for `activate:field`; the graveyard viewer (`GraveyardDialog`, `G` or a click on a pile) lights a card whose `activate:grave:<idx>` is in `legal` and the opponent's graveyard is read-only.
-**Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with `effect.trigger: kill` runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus` (display only): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
+**Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with `effect.trigger: kill` runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus + atk_aura` (`unitBonus`; display only; `atk_aura` is the Trên sân bonus, `EFX-007`): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
 **Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
 Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
 own_turn_end | opponent_turn_end | hand_empty | targeted]` (distinct, non-empty). No shipped card has a price yet

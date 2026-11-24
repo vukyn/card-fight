@@ -85,10 +85,12 @@ const (
 	// the field. TriggerFromGraveyard: once per turn while the card lies in the graveyard.
 	TriggerPerTurn       = engine.TriggerPerTurn
 	TriggerFromGraveyard = engine.TriggerFromGraveyard
+	// TriggerOnField: a continuous effect, live while the monster is on its owner's field.
+	TriggerOnField = engine.TriggerOnField
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".

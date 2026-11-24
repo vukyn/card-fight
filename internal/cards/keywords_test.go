@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -59,6 +59,14 @@ func TestKeywordsAllLive(t *testing.T) {
 	if fg.Label != "Dưới mộ" || fg.Color != "keyword.from_graveyard" || len(fg.Conditions) != 0 ||
 		fg.Explain != "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ." {
 		t.Errorf("from_graveyard = %+v", fg)
+	}
+	of := live[10]
+	if of.Label != "Trên sân" || of.Color != "keyword.on_field" || len(of.Conditions) != 0 ||
+		of.Explain != `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "ngoại trừ bản thân".` {
+		t.Errorf("on_field = %+v", of)
+	}
+	if TriggerOnField != "on_field" || Triggers[len(Triggers)-1] != TriggerOnField {
+		t.Errorf("trigger %q, triggers %v", TriggerOnField, Triggers)
 	}
 	got := live[5].Conditions
 	if len(got) != len(wantConds) {

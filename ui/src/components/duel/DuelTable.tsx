@@ -4,7 +4,7 @@ import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEv
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, describeEvent, type BoardEffect } from "@/utils";
+import { cardArt, describeEvent, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -239,7 +239,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
 	if (unit.attacked) parts.push("đã tấn công lượt này");
-	return { card: unit.card, note: parts.join(" · "), atkBonus: unit.atk_bonus };
+	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit) };
 }
 
 /** The latest event of the other seat that carries a reason. */

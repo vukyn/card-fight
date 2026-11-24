@@ -74,6 +74,7 @@ const (
 const (
 	TriggerPerTurn       = "per_turn"       // Mỗi lượt: a field monster, once per turn
 	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
+	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -102,6 +103,9 @@ type Unit struct {
 	// ATKBonus is ATK the unit gained on the field. It belongs to the unit, not the card,
 	// so it is lost when the unit leaves the field.
 	ATKBonus int `json:"atk_bonus,omitempty"`
+	// ATKAura is the unit's Trên sân ATK bonus, set only on view copies (Game.side): the
+	// engine computes it live from the field and never stores it on the game's own units.
+	ATKAura int `json:"atk_aura,omitempty"`
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
@@ -110,8 +114,8 @@ type Unit struct {
 // MaxATK caps a monster's effective ATK.
 const MaxATK = 99
 
-// EffectiveATK is the ATK every battle uses: the card's ATK plus the unit's bonus, capped
-// at MaxATK.
+// EffectiveATK is the card's ATK plus the unit's stored bonus, capped at MaxATK. Battle uses
+// Game.effectiveATK, which adds the Trên sân aura on top.
 func (u *Unit) EffectiveATK() int {
 	return min(u.Card.ATK+u.ATKBonus, MaxATK)
 }
