@@ -32,7 +32,8 @@ type Game struct {
 	log []Event
 }
 
-// New validates decks, shuffles them, tosses a coin for first player and deals opening hands.
+// New validates decks, shuffles them and tosses a coin. The game starts in PhaseSetup (turn 0,
+// no hands): the toss winner is the current player and chooses the order (chooseOrder).
 func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) {
 	for p, d := range decks {
 		if len(d) != r.DeckSize {
@@ -47,7 +48,6 @@ func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) 
 	g := &Game{
 		rules: r,
 		rng:   rand.New(rand.NewPCG(uint64(seed), uint64(seed)^0x9e3779b97f4a7c15)), // #nosec G404 -- deterministic seeded shuffle, not a security token
-		turn:  1,
 	}
 	for _, opt := range opts {
 		opt(g)
@@ -60,17 +60,38 @@ func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) 
 		g.hp[p] = r.StartHP
 		g.fields[p] = make([]*Unit, r.MaxField)
 	}
+	// The same RNG draw that used to pick the first player picks the toss winner, so a seed's
+	// old first player is its toss winner.
 	g.current = PlayerID(g.rng.IntN(2))
 	g.emit(Event{Player: g.current, Type: EvGameStart})
-	g.emit(Event{Player: g.current, Type: EvFirstPlayer})
 	for p := PlayerID(0); p < 2; p++ {
-		for i := 0; i < r.StartHand; i++ {
-			g.draw(p)
-		}
+		g.emit(Event{Player: p, Type: EvShuffle})
+	}
+	g.emit(Event{Player: g.current, Type: EvCoinToss})
+	g.phase = PhaseSetup
+	g.emit(Event{Player: g.current, Type: EvPhaseStart, Detail: string(PhaseSetup)})
+	return g, nil
+}
+
+// chooseOrder applies the toss winner's choice: it sets the first player, starts turn 1,
+// deals the opening hands one card at a time (alternating, first player first) and enters
+// the first Draw phase.
+func (g *Game) chooseOrder(winner PlayerID, first bool) {
+	detail := "second"
+	g.current = other(winner)
+	if first {
+		detail = "first"
+		g.current = winner
+	}
+	g.emit(Event{Player: winner, Type: EvOrder, Detail: detail})
+	g.turn = 1
+	g.emit(Event{Player: g.current, Type: EvFirstPlayer})
+	for i := 0; i < g.rules.StartHand; i++ {
+		g.draw(g.current)
+		g.draw(other(g.current))
 	}
 	g.emit(Event{Player: g.current, Type: EvTurnStart})
 	g.enterPhase(PhaseDraw)
-	return g, nil
 }
 
 func (g *Game) emit(e Event) {
