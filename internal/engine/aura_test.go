@@ -116,6 +116,17 @@ func TestAuraCapped(t *testing.T) {
 	if got := g.effectiveATK(human, 0); got != MaxATK {
 		t.Fatalf("effective ATK %d, want %d", got, MaxATK)
 	}
+	// The view sends only the part of the aura that fits under the cap, so card.atk +
+	// atk_bonus + atk_aura in the view is the ATK battle uses.
+	u := g.View(human).Me.Field[0]
+	if sum := u.Card.ATK + u.ATKBonus + u.ATKAura; u.ATKAura != 1 || sum != MaxATK {
+		t.Fatalf("view aura %d, sum %d, want aura 1 and sum %d", u.ATKAura, sum, MaxATK)
+	}
+	// Already at the cap without the aura: the view shows none.
+	k.ATKBonus = 4
+	if u := g.View(human).Me.Field[0]; u.ATKAura != 0 {
+		t.Fatalf("view aura %d at the cap, want 0", u.ATKAura)
+	}
 }
 
 func TestFieldHookReadOnly(t *testing.T) {
