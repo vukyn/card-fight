@@ -251,5 +251,9 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 		g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
 	}
 	g.placeEffectUnit(a.owner, slot, stance, c)
+	if zone == ZoneDeck {
+		// Logged after the summon, so the UI shows the card leave the deck, then the shuffle.
+		g.emit(Event{Player: a.owner, Type: EvShuffle})
+	}
 	return nil
 }

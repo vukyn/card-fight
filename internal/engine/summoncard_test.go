@@ -160,6 +160,42 @@ func TestSummonCardFromDeckShuffles(t *testing.T) {
 	t.Fatal("the deck kept its order after a deck take for every seed")
 }
 
+// lastTypes returns the types of the last n events of g's log.
+func lastTypes(g *Game, n int) []EventType {
+	log := g.Log()
+	var out []EventType
+	for _, e := range log[max(0, len(log)-n):] {
+		out = append(out, e.Type)
+	}
+	return out
+}
+
+func TestSummonCardFromDeckEmitsShuffle(t *testing.T) {
+	g := setup(t)
+	g.decks[human] = []Card{{ID: "a", Name: "A"}, whelp}
+	if err := choiceAPI(g, human).SummonCard(ZoneDeck, "whelp", 0, StanceAttack); err != nil {
+		t.Fatal(err)
+	}
+	if got := lastTypes(g, 2); !slices.Equal(got, []EventType{EvSummon, EvShuffle}) {
+		t.Fatalf("last events %v, want summon then shuffle", got)
+	}
+	last := g.Log()[len(g.Log())-1]
+	if last.Player != human || last.Card != nil {
+		t.Fatalf("shuffle event %+v", last)
+	}
+}
+
+func TestSummonCardFromHandNoShuffle(t *testing.T) {
+	g := setup(t)
+	g.hands[human] = []Card{whelp}
+	if err := choiceAPI(g, human).SummonCard(ZoneHand, "whelp", 0, StanceAttack); err != nil {
+		t.Fatal(err)
+	}
+	if got := lastTypes(g, 1); !slices.Equal(got, []EventType{EvSummon}) {
+		t.Fatalf("last event %v, want summon", got)
+	}
+}
+
 func TestSummonCardIgnoresCost(t *testing.T) {
 	g := setup(t)
 	costly := whelp
