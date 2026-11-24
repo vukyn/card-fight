@@ -74,6 +74,7 @@ const (
 const (
 	TriggerPerTurn       = "per_turn"       // Mỗi lượt: a field monster, once per turn
 	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
+	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
 )
 
 // SelfDestructConditions lists every valid condition.
