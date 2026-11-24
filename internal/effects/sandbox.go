@@ -2,6 +2,7 @@ package effects
 
 import (
 	"math"
+	"unicode/utf8"
 
 	lua "github.com/yuin/gopher-lua"
 
@@ -77,8 +78,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	ctx.RawSetString("card", c)
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions {
-			L.RaiseError("draw is not allowed in %s", hookOptions)
+		if hook == hookOptions || hook == hookField {
+			L.RaiseError("draw is not allowed in %s", hook)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
 		n := intArg(L, "draw", 2, "n", 1, maxDraw)
@@ -126,6 +127,31 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 			L.RaiseError("summon_token: %v", err)
 		}
 		return 0
+	}))
+	ctx.RawSetString("count_own_field", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "count_own_field({name|contains, exclude_self})", 1)
+		if hook != hookField {
+			L.RaiseError("count_own_field is only allowed in %s, not in %s", hookField, hook)
+		}
+		t, ok := L.Get(1).(*lua.LTable)
+		if !ok {
+			L.RaiseError("count_own_field: filter must be a table, got %s", L.Get(1).Type().String())
+		}
+		name := optionalText(L, t, "name")
+		contains := optionalText(L, t, "contains")
+		if (name == "") == (contains == "") {
+			L.RaiseError("count_own_field: give exactly one of name or contains")
+		}
+		exclude := false
+		switch v := t.RawGetString("exclude_self").(type) {
+		case *lua.LNilType:
+		case lua.LBool:
+			exclude = bool(v)
+		default:
+			L.RaiseError("count_own_field: exclude_self must be a boolean, got %s", v.String())
+		}
+		L.Push(lua.LNumber(api.CountOwnField(name, contains, exclude)))
+		return 1
 	}))
 	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "has_card(zone, id)", 2)
@@ -186,6 +212,26 @@ func intValue(L *lua.LState, fn string, v lua.LValue, name string, lo, hi int) i
 		L.RaiseError("%s: %s must be an integer from %d to %d, got %s", fn, name, lo, hi, v.String())
 	}
 	return int(f)
+}
+
+// maxFilterText caps count_own_field's name/contains, like Hiện diện's text.
+const maxFilterText = 40
+
+// optionalText returns t[key] as text of 1-maxFilterText characters, "" when it is absent, or
+// raises a script error for any other value.
+func optionalText(L *lua.LState, t *lua.LTable, key string) string {
+	switch v := t.RawGetString(key).(type) {
+	case *lua.LNilType:
+		return ""
+	case lua.LString:
+		if n := utf8.RuneCountInString(string(v)); n < 1 || n > maxFilterText {
+			L.RaiseError("count_own_field: %s must be 1-%d characters, got %d", key, maxFilterText, n)
+		}
+		return string(v)
+	default:
+		L.RaiseError("count_own_field: %s must be a string, got %s", key, v.String())
+	}
+	return ""
 }
 
 // stringArg returns argument i as a string, or raises a script error.
