@@ -23,6 +23,10 @@ type recAPI struct {
 	offers int
 	free   []int
 	atk    []int
+
+	has       map[string]bool // "<zone>:<id>" -> HasCard
+	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
+	summonErr error
 }
 
 func (a *recAPI) Draw(p engine.PlayerID, n int) int {
@@ -35,6 +39,13 @@ func (a *recAPI) Offer() { a.offers++ }
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 
 func (a *recAPI) SummonToken(engine.PlayerID, int, engine.Stance, engine.Card) error { return nil }
+
+func (a *recAPI) HasCard(zone engine.Zone, id string) bool { return a.has[string(zone)+":"+id] }
+
+func (a *recAPI) SummonCard(zone engine.Zone, id string, slot int, stance engine.Stance) error {
+	a.summons = append(a.summons, fmt.Sprintf("%s:%s:%d:%s", zone, id, slot, stance))
+	return a.summonErr
+}
 
 func (a *recAPI) AddATK(n int) error {
 	a.atk = append(a.atk, n)

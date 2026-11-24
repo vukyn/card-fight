@@ -129,6 +129,10 @@ cards:
     atk: 0
     def: 6
     rarity: rare
+    effect:
+      trigger: destroyed
+      script: dragon_egg.lua
+      text: "Triệu hồi Dragon Whelp từ tay hoặc deck."
     printings:
       - style: normal
         image: dragon_egg.webp

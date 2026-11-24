@@ -599,7 +599,9 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Trong lúc ai đó đang chọn, không ai khác làm được gì, kể cả người đang có lượt.",
 							"Lựa chọn là công khai: cả hai bên thấy ai đang chọn và đã chọn gì. Claude chọn thì bàn hiện Claude đang quyết định hiệu ứng.",
 							"Bỏ qua là từ chối, không có gì xảy ra. Không còn ô trống thì không có gì để chọn.",
-							"Slime con không có hiệu ứng, không tấn công hay đổi thế được trong lượt nó xuất hiện, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
+							"Slime con không có hiệu ứng, tấn công được ngay trong lượt nó xuất hiện nhưng không đổi thế được trong lượt đó, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
+							"Dragon Egg bị phá trên field: người sở hữu chọn triệu hồi Dragon Whelp Từ tay hoặc Từ deck (chỉ hiện nguồn đang có), ô và thế, hoặc Bỏ qua. Có Từ tay thì đối thủ biết bạn đang cầm Dragon Whelp; lấy từ deck thì deck được xáo lại.",
+							"Lá triệu hồi bằng hiệu ứng không trả giá và không tính là lượt summon; nó tấn công được ngay trong lượt xuất hiện nhưng không đổi thế được trong lượt đó.",
 						]}
 					/>
 				</Stack>
