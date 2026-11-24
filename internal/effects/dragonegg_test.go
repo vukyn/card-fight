@@ -53,6 +53,25 @@ func TestDragonEggOptions(t *testing.T) {
 	}
 }
 
+// TestDragonEggOptionsFitTheLimit is a tripwire: with a Whelp in hand and deck and every slot
+// of a MaxField field free, the Egg's options (2 zones x slots x 2 stances + skip) must still
+// pass engine.ValidateOptions. A larger MaxField would push them past 16 and silently drop the
+// decision; the script then needs fewer options (say, the source and slot as two decisions).
+func TestDragonEggOptionsFitTheLimit(t *testing.T) {
+	pool, r := loadReal(t)
+	l := &logs{}
+	r.logf = l.logf
+	free := make([]int, engine.DefaultRuleset().MaxField)
+	for i := range free {
+		free[i] = i
+	}
+	api := &recAPI{free: free, has: map[string]bool{"hand:dragon_whelp": true, "deck:dragon_whelp": true}}
+	opts := r.ChoiceOptions(api, 0, pool["dragon_egg"])
+	if want := 2*len(free)*2 + 1; len(opts) != want || l.text() != "" {
+		t.Fatalf("%d options (want %d) with MaxField %d, log %q", len(opts), want, len(free), l.text())
+	}
+}
+
 // eggDeck is 28 Dragon Eggs and 2 Dragon Whelps.
 func eggDeck(pool map[string]engine.Card) []engine.Card {
 	d := deckOf(pool["dragon_egg"])
