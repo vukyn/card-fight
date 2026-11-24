@@ -95,8 +95,12 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const opening = view ? openingFrom(view, log) : undefined;
 	const [openingState, setOpeningState] = useState<"unknown" | "live" | "done">("unknown");
 	if (view && openingState === "unknown") setOpeningState(opening && !opening.order ? "live" : "done");
-	const openingOpen = openingState === "live" && opening !== undefined;
 	const canChooseOrder = view?.phase === "setup" && legal.some((entry) => entry.type === "order");
+	// The `legal` your choice was sent against. A new legal still offering `order:*` (a fresh
+	// snapshot after the socket dropped the choice) opens the choice again.
+	const [orderSentWith, setOrderSentWith] = useState<Action[]>();
+	const choiceLost = openingState === "done" && canChooseOrder && legal !== orderSentWith;
+	const openingOpen = opening !== undefined && (openingState === "live" || choiceLost);
 	const [decisionWasOpen, setDecisionWasOpen] = useState(false);
 	if (decisionOpen !== decisionWasOpen) {
 		setDecisionWasOpen(decisionOpen);
@@ -234,11 +238,13 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				<CoinToss
 					opening={opening}
 					canChoose={canChooseOrder}
-					skipFlip={false}
+					skipFlip={choiceLost}
 					onChoose={(order) => {
 						// Only what the server offers is sent.
 						const action = legal.find((entry) => entry.id === `order:${order}`);
-						if (action) play(action.id);
+						if (!action) return;
+						setOrderSentWith(legal);
+						play(action.id);
 					}}
 					onDone={() => {
 						setOpeningState("done");

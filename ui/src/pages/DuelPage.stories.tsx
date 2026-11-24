@@ -1053,6 +1053,24 @@ export const OpeningHumanWins: Story = {
 	},
 };
 
+/**
+ * Your choice was lost (the socket dropped it while reconnecting): the fresh snapshot is still in
+ * setup with your `order:*` legal, so the choice opens again, without a second flip.
+ */
+export const OpeningReopensAfterLostChoice: Story = {
+	play: async () => {
+		const setup = setupMatch(0);
+		await connect(setupSnapshot(setup.view, setup.log));
+		const first = await within(document.body).findByRole("button", { name: "Đi trước" }, { timeout: 4000 });
+		await waitFor(() => expect(first).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(coinToss()).toBeNull());
+		transport.emit(setupSnapshot(setup.view, setup.log));
+		await expect(await within(document.body).findByRole("button", { name: "Đi sau" })).toBeInTheDocument();
+		await expect(document.querySelector("[data-coin]")!.getAnimations()).toHaveLength(0);
+	},
+};
+
 /** Claude wins: it is choosing (no buttons); its `order` replays, shows for a beat, then the overlay closes. */
 export const OpeningClaudeWins: Story = {
 	play: async () => {
