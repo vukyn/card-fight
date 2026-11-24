@@ -209,8 +209,10 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     diện) and does not use the turn's summon; the unit may attack but cannot change stance in the
     turn it appears (same as a token). A bad argument, a token id, a missing card, a full or
     out-of-range slot or an engine refusal is a script error and moves nothing. Dragon Egg uses it.
-    A deck take logs `shuffle` (player = owner, no card) right after the `summon`; the UI plays
-    the shuffle on that deck pile.
+    A deck take's `summon` event carries `from: "deck"` (`Event.From`, omitted otherwise), so the UI
+    flies the card from the deck pile, and a `shuffle` event (player = owner, no card) follows the
+    `summon`; the UI plays the shuffle on that deck pile. Dragon Egg's option count (13 at
+    `MaxField` 3) is guarded by `TestDragonEggOptionsFitTheLimit` against the 16-option limit.
   - Scripts get no engine state, hand list, deck order or RNG.
 - **Only cards with an effect fire:** the engine emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script) and the card's trigger matches. `Detail`

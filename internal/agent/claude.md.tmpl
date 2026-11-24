@@ -49,6 +49,12 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - Quy ước cho hiệu ứng triệu hồi: chỉ kích hoạt khi field còn ô trống; không ghi tư thế thì người sở hữu được chọn Tấn công hoặc Phòng thủ. Vì vậy Slime chỉ hỏi khi field của chủ nó còn ô trống, và các lựa chọn gồm từng ô trống × hai tư thế, cộng `skip`.
 - Slime con (ATK 1 / DEF 1, không có hiệu ứng) tấn công được ngay trong lượt nó xuất hiện nhưng không đổi stance được trong
   lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
+- Dragon Egg ("Bị phá: Triệu hồi Dragon Whelp từ tay hoặc deck."): khi Egg bị phá trên field, chủ nó chọn
+  `hand:<stance>:<ô>` (nhãn `Từ tay`) hoặc `deck:<stance>:<ô>` (nhãn `Từ deck`), hoặc `skip`; chỉ có nguồn đang chứa
+  Dragon Whelp. Lấy từ deck thì deck được xáo lại. Lá được triệu hồi bằng hiệu ứng không trả giá (Hiến tế, HP, Hiện
+  diện), không tính là lượt summon, tấn công được ngay trong lượt xuất hiện nhưng không đổi stance được trong lượt đó.
+  Lựa chọn là công khai: từ các lựa chọn có hay không có `Từ tay` / `Từ deck`, đối thủ biết tay và deck của chủ Egg có
+  Dragon Whelp hay không (và bạn cũng biết điều đó về đối thủ).
 - Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của lá có hiệu ứng, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):
 {{range .Keywords}}  - **{{.Label}}** (id "{{.ID}}"): {{.Explain}}
 {{end}}- **Chi phí summon**: một lá có thể có `cost` trong view: `{"sacrifice": X, "hp": Y, "presence": {"name": "..."}}` (Hiến tế X, Trả máu Y, Hiện diện); `presence` cũng có thể là `{"contains": "..."}`.

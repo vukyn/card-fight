@@ -158,6 +158,25 @@ describe("boardEffects", () => {
 		]);
 	});
 
+	it("an effect summon from the deck flies from the deck, even with the same card in hand", () => {
+		const before = view({ hand: [card("archer"), card("knight")], field: [null, null, null] }, {});
+		const step: Step = {
+			entries: [ev(1, { type: "summon", card: card("knight"), detail: "attack", slot: 0, from: "deck" })],
+			view: view({ hand: [card("archer"), card("knight")], field: [unit("knight"), null, null] }, {}),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "summon", owner: "me", to: { row: "myField", idx: 0 }, card: card("knight"), from: "deck" },
+		]);
+	});
+
+	it("claude's effect summon from the deck flies from its deck", () => {
+		const before = view({}, {});
+		const step: Step = { entries: [ev(1, { type: "summon", player: 1, card: card("archer"), slot: 1, from: "deck" })], view: before, legal: [], before };
+		expect(boardEffects(step, 0)).toEqual([{ kind: "summon", owner: "opponent", to: { row: "oppField", idx: 1 }, card: card("archer"), from: "deck" }]);
+	});
+
 	it("claude summon starts face down from its hand", () => {
 		const before = view({}, { hand_count: 4, field: [null, null, null] });
 		const step: Step = {

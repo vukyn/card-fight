@@ -14,6 +14,7 @@ var whelp = Card{ID: "whelp", Name: "Whelp", ATK: 7, DEF: 5}
 // eggFake mirrors dragon_egg.lua with id "egg": a destroyed egg offers its owner a whelp
 // from each zone that holds one, in attack stance in any free slot, or a skip.
 type eggFake struct {
+	summonID  string // the id on_choice summons; empty means whelp
 	summonErr error
 }
 
@@ -49,7 +50,68 @@ func (f *eggFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, id string) {
 	}
 	var slot int
 	fmt.Sscan(parts[2], &slot)
-	f.summonErr = api.SummonCard(Zone(parts[0]), whelp.ID, slot, Stance(parts[1]))
+	id = whelp.ID
+	if f.summonID != "" {
+		id = f.summonID
+	}
+	f.summonErr = api.SummonCard(Zone(parts[0]), id, slot, Stance(parts[1]))
+}
+
+func newEgg() *Unit {
+	return &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Trigger: "destroyed"}, Stance: StanceAttack, SummonedTurn: 1}
+}
+
+// TestSummonedCardAttacksInItsOwnersBattle: the agent's egg dies attacking in the agent's own
+// Battle; the whelp it hatches may attack in that same Battle but gets no stance change in Main 2.
+func TestSummonedCardAttacksInItsOwnersBattle(t *testing.T) {
+	f := &eggFake{}
+	g := slimeDuel(t, f, []*Unit{newEgg()}, []*Unit{unit(6, 0, StanceAttack, 1)})
+	g.hands[agent] = []Card{whelp}
+	mustApply(t, g, agent, "attack:0:0")
+	mustApply(t, g, agent, "choose:hand:attack:0")
+	if f.summonErr != nil || g.fields[agent][0] == nil || g.fields[agent][0].Card.ID != "whelp" {
+		t.Fatalf("err %v, slot 0 %+v", f.summonErr, g.fields[agent][0])
+	}
+	if !hasPrefixID(g, agent, "attack:0:") {
+		t.Fatalf("whelp cannot attack in its owner's Battle: %v", legalIDs(g, agent))
+	}
+	mustApply(t, g, agent, "attack:0:0")
+	mustApply(t, g, agent, "end_battle")
+	if hasPrefixID(g, agent, "stance:0") {
+		t.Fatalf("whelp can change stance the turn it appears: %v", legalIDs(g, agent))
+	}
+}
+
+// TestEggOptionsOnlyItsOwnSlot: with the rest of the field full, the only free slot is the one
+// the destroyed egg left, and the options name only that slot.
+func TestEggOptionsOnlyItsOwnSlot(t *testing.T) {
+	f := &eggFake{}
+	g := slimeDuel(t, f, []*Unit{unit(7, 0, StanceAttack, 1)}, []*Unit{newEgg(), unit(1, 1, StanceDefense, 1), unit(1, 1, StanceDefense, 1)})
+	g.hands[human] = []Card{whelp}
+	mustApply(t, g, agent, "attack:0:0")
+	if got := legalIDs(g, human); !reflect.DeepEqual(got, []string{"choose:hand:attack:0", "choose:skip"}) {
+		t.Fatalf("human legal %v", got)
+	}
+}
+
+// TestFailedSummonCardClosesDecision: when on_choice's summon is refused, nothing moves, the
+// decision closes and play resumes.
+func TestFailedSummonCardClosesDecision(t *testing.T) {
+	f := &eggFake{summonID: "slime_token"}
+	g := eggKilled(t, f, []Card{whelp}, []Card{whelp})
+	mustApply(t, g, human, "choose:hand:attack:0")
+	if !errors.Is(f.summonErr, ErrBadSummon) {
+		t.Fatalf("err %v, want ErrBadSummon", f.summonErr)
+	}
+	if g.decision != nil || len(g.offers) != 0 {
+		t.Fatalf("decision %+v offers %v after a refused summon", g.decision, g.offers)
+	}
+	if ids(g.hands[human])[0] != "whelp" || len(g.decks[human]) != 1 || occupied(g, human) != 0 {
+		t.Fatalf("a refused summon moved a card: hand %v deck %d field %d", ids(g.hands[human]), len(g.decks[human]), occupied(g, human))
+	}
+	if len(g.LegalActions(agent)) == 0 {
+		t.Fatal("play did not resume after a refused summon")
+	}
 }
 
 // eggKilled: the agent's 7/0 attacker destroys the human's attacking 0/6 egg in slot 0 on
@@ -269,5 +331,34 @@ func TestHasCardOwnerOnly(t *testing.T) {
 	g = eggKilled(t, f, nil, []Card{{ID: "a", Name: "A"}})
 	if g.decision != nil {
 		t.Fatalf("decision %+v with no whelp of the owner's", g.decision)
+	}
+}
+
+// TestSummonCardEventNamesDeck: a deck take marks its summon event from "deck" so the UI flies
+// the card from the deck pile; a hand take and a token leave it empty. A deck take's summon is
+// followed by the deck's shuffle event.
+func TestSummonCardEventNamesDeck(t *testing.T) {
+	for _, tc := range []struct {
+		zone   Zone
+		want   string
+		events int
+	}{{ZoneDeck, "deck", 2}, {ZoneHand, "", 1}} {
+		g := setup(t)
+		g.hands[human] = []Card{whelp}
+		g.decks[human] = []Card{whelp}
+		before := len(g.log)
+		if err := choiceAPI(g, human).SummonCard(tc.zone, "whelp", 0, StanceAttack); err != nil {
+			t.Fatal(err)
+		}
+		if e := g.log[before]; len(g.log) != before+tc.events || e.Type != EvSummon || e.From != tc.want {
+			t.Fatalf("%s: event %+v (%d new), want summon from %q", tc.zone, e, len(g.log)-before, tc.want)
+		}
+	}
+	g := setup(t)
+	if err := choiceAPI(g, human).SummonToken(human, 0, StanceAttack, Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if e := g.log[len(g.log)-1]; e.From != "" {
+		t.Fatalf("token summon from %q", e.From)
 	}
 }

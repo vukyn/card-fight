@@ -22,7 +22,7 @@ export type BoardEffect =
 	 * A card summoned from its owner's hand into the field slot `to`. `handIdx` / `handCount`
 	 * (its place in your hand before the summon) are set only for your own summon.
 	 */
-	| { kind: "summon"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number }
+	| { kind: "summon"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number; from?: "deck" }
 	/** The owner's deck was shuffled (match start, or a card taken from the deck by an effect). */
 	| { kind: "shuffle"; owner: EffectOwner };
 
@@ -95,7 +95,10 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				// The event names the slot it filled; the views are never diffed for it.
 				if (!summonedCard || entry.slot === undefined) break;
 				const effect: BoardEffect = { kind: "summon", owner, to: { row: FIELD_ROW[owner], idx: entry.slot }, card: summonedCard };
-				if (owner === "me") {
+				if (entry.from === "deck") {
+					// An effect took it from the deck: the hand did not change.
+					effect.from = "deck";
+				} else if (owner === "me") {
 					const hand = before.me.hand ?? [];
 					const handIdx = leftHand(hand, step.view.me.hand ?? [], summonedCard.id);
 					if (handIdx !== undefined) Object.assign(effect, { handIdx, handCount: hand.length });

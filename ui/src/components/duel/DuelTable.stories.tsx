@@ -465,7 +465,7 @@ export const TokenOnBoard: Story = {
 			...tokenScene.view,
 			me: {
 				...tokenScene.view.me,
-				field: withSlot(tokenScene.view.me.field, 2, { card: SLIME_TOKEN, stance: "attack", summoned_turn: 3, attacked: true, stance_changed: true }),
+				field: withSlot(tokenScene.view.me.field, 2, { card: SLIME_TOKEN, stance: "attack", summoned_turn: 3, attacked: false, stance_changed: true }),
 				discard: [card("slime")],
 			},
 		},

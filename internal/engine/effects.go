@@ -101,8 +101,8 @@ type hookKind int
 const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
 	hookGraveyard                 // may draw, summon tokens and offer
-	hookOptions                   // read-only: may only look at free slots
-	hookChoice                    // may draw and summon tokens
+	hookOptions                   // read-only: may only look at free slots and the owner's own hand/deck (HasCard)
+	hookChoice                    // may draw, summon tokens and summon a card from the owner's hand/deck (SummonCard)
 	hookKill                      // may draw, summon tokens and raise its own unit's ATK
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
 )
@@ -169,17 +169,17 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
 	}
 	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true} // Printing is display-only
-	a.g.placeEffectUnit(p, slot, stance, tok)
+	a.g.placeEffectUnit(p, slot, stance, tok, "")
 	return nil
 }
 
 // placeEffectUnit puts a unit an effect summoned in p's empty slot and logs the summon.
 // It does not use the turn's summon. The unit may attack in the turn it appears but
-// cannot change stance in it.
-func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card) {
+// cannot change stance in it. from is the summon event's From.
+func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from string) {
 	g.fields[p][slot] = &Unit{Card: c, Stance: stance, SummonedTurn: g.turn, StanceChanged: true}
 	s := slot
-	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &s, Detail: string(stance)})
+	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &s, Detail: string(stance), From: from})
 }
 
 func (a effectAPI) AddATK(n int) error {
@@ -246,11 +246,13 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 	}
 	c := (*pile)[i]
 	*pile = slices.Delete(*pile, i, i+1)
+	from := ""
 	if zone == ZoneDeck {
 		d := *pile
 		g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
+		from = string(ZoneDeck)
 	}
-	g.placeEffectUnit(a.owner, slot, stance, c)
+	g.placeEffectUnit(a.owner, slot, stance, c, from)
 	if zone == ZoneDeck {
 		// Logged after the summon, so the UI shows the card leave the deck, then the shuffle.
 		g.emit(Event{Player: a.owner, Type: EvShuffle})

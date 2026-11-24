@@ -199,7 +199,8 @@ func TestPromptExplainsCardText(t *testing.T) {
 
 // TestPromptExplainsDecisions: the agent learns that an effect can ask it to decide, even
 // on the opponent's turn, how to answer, to wait while the opponent decides, and that
-// the Slime token may attack, but not change stance, in the turn it appears.
+// the Slime token may attack, but not change stance, in the turn it appears; and what a card an
+// effect summons from hand or deck costs and reveals (EFX-006).
 func TestPromptExplainsDecisions(t *testing.T) {
 	m := newTestMatch(t, "m-decision")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -224,6 +225,11 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"**không** `end_turn`",
 		"Slime con",
 		"tấn công được ngay trong lượt nó xuất hiện",
+		"Dragon Egg",
+		"không trả giá",
+		"không tính là lượt summon",
+		"`Từ tay`",
+		"đối thủ biết",
 	} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)

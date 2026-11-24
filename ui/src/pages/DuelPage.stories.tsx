@@ -798,7 +798,7 @@ const slimeAnswered: PlayerView = {
 	...slimeDeciding,
 	actor: 1,
 	decision: undefined,
-	me: { ...slimeDeciding.me, field: slots({ card: SLIME_TOKEN, stance: "defense", summoned_turn: 4, attacked: true, stance_changed: true }) },
+	me: { ...slimeDeciding.me, field: slots({ card: SLIME_TOKEN, stance: "defense", summoned_turn: 4, attacked: false, stance_changed: true }) },
 };
 
 const dialog = () => within(document.body).queryByRole("dialog", { name: "Hiệu ứng Slime" });
@@ -870,7 +870,7 @@ const foeAnswered: PlayerView = {
 	...foeDeciding,
 	actor: 0,
 	decision: undefined,
-	opponent: { ...foeDeciding.opponent, field: slots({ card: SLIME_TOKEN, stance: "attack", summoned_turn: 3, attacked: true, stance_changed: true }) },
+	opponent: { ...foeDeciding.opponent, field: slots({ card: SLIME_TOKEN, stance: "attack", summoned_turn: 3, attacked: false, stance_changed: true }) },
 };
 
 /** Claude decides on its Slime during your turn: a status line, no dialog, no table actions. */
