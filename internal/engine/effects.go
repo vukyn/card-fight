@@ -3,6 +3,7 @@ package engine
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -25,6 +26,17 @@ const maxATKGain = 9
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
+// ErrBadSummon is returned by SummonCard for a summon the rules do not allow.
+var ErrBadSummon = errors.New("bad card summon")
+
+// Zone names one of the owner's own card piles an effect may look into or take from.
+type Zone string
+
+const (
+	ZoneHand Zone = "hand"
+	ZoneDeck Zone = "deck"
+)
+
 // EffectAPI is what an effect may do to the game. Every call goes through the
 // engine, so an effect cannot bypass the rules or touch hidden state.
 type EffectAPI interface {
@@ -44,6 +56,16 @@ type EffectAPI interface {
 	// field monster (per_turn); a graveyard activation gets an error. A unit that left the
 	// field gains nothing, without an error.
 	AddATK(n int) error
+	// HasCard reports whether the owner's own hand or deck holds a card with this id. It
+	// never looks at the opponent's cards and tells nothing about order or count; an unknown
+	// zone is false.
+	HasCard(zone Zone, id string) bool
+	// SummonCard takes the first card with this id from the owner's own hand (lowest index)
+	// or deck (nearest the top) and places it in the owner's empty slot. It works only inside
+	// OnChoice. A deck take reshuffles the deck with the match RNG. It ignores the card's
+	// cost, does not use up the turn's summon, and the unit may attack but cannot change
+	// stance in the turn it appears. A refused summon moves nothing.
+	SummonCard(zone Zone, id string, slot int, stance Stance) error
 }
 
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
@@ -182,5 +204,52 @@ func (a effectAPI) AddATK(n int) error {
 	}
 	c, s := u.Card, a.slot
 	g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "atk"})
+	return nil
+}
+
+// pile returns the owner's own hand or deck for zone, or nil for an unknown zone.
+func (a effectAPI) pile(zone Zone) *[]Card {
+	switch zone {
+	case ZoneHand:
+		return &a.g.hands[a.owner]
+	case ZoneDeck:
+		return &a.g.decks[a.owner]
+	}
+	return nil
+}
+
+func (a effectAPI) HasCard(zone Zone, id string) bool {
+	pile := a.pile(zone)
+	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id })
+}
+
+func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) error {
+	g := a.g
+	pile := a.pile(zone)
+	switch {
+	case a.hook != hookChoice:
+		return fmt.Errorf("%w: only allowed in on_choice", ErrBadSummon)
+	case g.over:
+		return fmt.Errorf("%w: game over", ErrBadSummon)
+	case pile == nil:
+		return fmt.Errorf("%w: zone %q", ErrBadSummon, zone)
+	case slot < 0 || slot >= len(g.fields[a.owner]) || g.fields[a.owner][slot] != nil:
+		return fmt.Errorf("%w: slot %d is not empty or out of range", ErrBadSummon, slot)
+	case stance != StanceAttack && stance != StanceDefense:
+		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
+	case strings.HasSuffix(id, tokenIDSuffix):
+		return fmt.Errorf("%w: %q is a token", ErrBadSummon, id)
+	}
+	i := slices.IndexFunc(*pile, func(c Card) bool { return c.ID == id && !c.Token })
+	if i < 0 {
+		return fmt.Errorf("%w: no %q in the %s", ErrBadSummon, id, zone)
+	}
+	c := (*pile)[i]
+	*pile = slices.Delete(*pile, i, i+1)
+	if zone == ZoneDeck {
+		d := *pile
+		g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
+	}
+	g.placeEffectUnit(a.owner, slot, stance, c)
 	return nil
 }
