@@ -276,6 +276,10 @@ cards:
     rarity: legendary
     cost:
       presence: { name: "Goblin Queen" }
+    effect:
+      trigger: on_field
+      script: goblin_king.lua
+      text: '+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).'
     printings:
       - style: normal
         image: goblin_king.webp

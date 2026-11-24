@@ -59,7 +59,7 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười từ khoá:
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Mỗi hiệu ứng mở đầu bằng một **từ khoá** cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười một từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
@@ -71,6 +71,9 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
 - **Mỗi lượt**: hiệu ứng chủ động của quái đang trên field, kích hoạt một lần mỗi lượt.
 - **Dưới mộ**: hiệu ứng chủ động của lá đang nằm trong mộ, kích hoạt một lần mỗi lượt.
+- **Trên sân**: hiệu ứng liên tục, chỉ có tác dụng khi quái này ở trên field của bạn.
+
+**Quy ước đếm lá.** Hiệu ứng đếm lá thì tính cả chính lá có hiệu ứng, trừ khi ghi "ngoại trừ bản thân".
 
 | tình huống | Bị phá | Xuống mộ | Tiêu diệt |
 |---|---|---|---|
@@ -95,6 +98,8 @@ Ví dụ Goblin Scout: **Xuống mộ**, rút 1 lá (nó rút cả khi bị phá
 Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **Bị phá**, có thể triệu hồi 1 Slime con (ATK 1 / DEF 1). Quy ước cho hiệu ứng triệu hồi: chỉ kích hoạt khi field còn ô trống; không ghi tư thế thì người sở hữu được chọn Tấn công hoặc Phòng thủ. Khi Slime bị phá, người sở hữu nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn là công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Slime con tấn công được ngay trong lượt nó xuất hiện nhưng không đổi thế được trong lượt đó, không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.
 
 Dragon Egg: **Bị phá**, triệu hồi Dragon Whelp từ tay hoặc deck. Khi Egg bị phá trên field (bị bỏ hay bị hiến tế thì không), người sở hữu chọn nguồn (`Từ tay` hoặc `Từ deck`, chỉ hiện nguồn đang có Dragon Whelp), ô và thế, hoặc `Bỏ qua`. Lựa chọn công khai, nên đối thủ biết tay và deck của bạn có Dragon Whelp hay không (có hay không có `Từ tay` / `Từ deck`). Lấy từ deck thì deck được xáo lại. Lá được triệu hồi bằng hiệu ứng không trả giá (Hiến tế, HP, Hiện diện) và không tính là lượt summon; nó tấn công được ngay trong lượt xuất hiện nhưng không đổi thế được trong lượt đó.
+
+**Trên sân.** Hiệu ứng liên tục, không cần kích hoạt và không có sự kiện: nó luôn đúng theo field lúc này. Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân); chỉ tính field của bạn, tên có chữ "Goblin" (quái hoặc token). Một Goblin vào hay rời field thì ATK của King đổi ngay, kể cả giữa lượt. ATK thực tế = ATK của lá + phần cộng từ Tiêu diệt + phần cộng Trên sân, tối đa 99; ô "+N" trên bàn là tổng hai phần cộng.
 
 **Hiệu ứng chủ động.** Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. **Mỗi lượt** dành cho quái đang trên field, **Dưới mộ** dành cho lá đang nằm trong mộ.
 - Chỉ kích hoạt được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.

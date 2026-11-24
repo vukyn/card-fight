@@ -285,7 +285,7 @@ func TestWorkdirCosts(t *testing.T) {
 		t.Fatal(err)
 	}
 	md := string(b)
-	wants := []string{"Hiến tế", "Trả máu", "Hiện diện", "`presence`", "ít nhất một quái khớp tên", "Tự huỷ", "Khiêu khích", "chỉ được chọn quái có Khiêu khích", "trường `taunt`", "Tiêu diệt", "atk_bonus", "`card.atk` + `atk_bonus`", "summon:<hand>:<slot>:<stance>:<s1>,<s2>", "vừa trống sau khi hiến tế"}
+	wants := []string{"Hiến tế", "Trả máu", "Hiện diện", "`presence`", "ít nhất một quái khớp tên", "Tự huỷ", "Khiêu khích", "chỉ được chọn quái có Khiêu khích", "trường `taunt`", "Tiêu diệt", "atk_bonus", "`card.atk` + `atk_bonus` + `atk_aura`", "Trên sân", "ngoại trừ bản thân", "summon:<hand>:<slot>:<stance>:<s1>,<s2>", "vừa trống sau khi hiến tế"}
 	for _, c := range cards.LiveKeywords() {
 		for _, cond := range c.Conditions {
 			wants = append(wants, cond.Label)

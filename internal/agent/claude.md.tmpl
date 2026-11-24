@@ -77,8 +77,11 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **Tiêu diệt**: một lá có `trigger` là `kill`. Chỉ kích hoạt khi chính quái đó tấn công, đòn đánh phá được quái của đối phương và nó còn sống
   (không kích hoạt khi đánh thẳng, khi hai bên cùng chết, hay khi nó đang phòng thủ; quái con bị phá cũng tính). Thứ tự: trận đấu, rồi Bị phá / Xuống mộ của quái bị phá,
   rồi Tiêu diệt (sự kiện `effect` với `detail` `kill`), rồi Tự huỷ `after_attack`.
-  - Hiệu ứng cộng ATK: quái có `atk_bonus` trong view (chỉ khi lớn hơn 0); ATK thực tế = `card.atk` + `atk_bonus`, tối đa 99, dùng trong mọi trận đấu kể cả đánh thẳng.
+  - Hiệu ứng cộng ATK: quái có `atk_bonus` và/hoặc `atk_aura` trong view (mỗi trường chỉ có khi lớn hơn 0); ATK thực tế = `card.atk` + `atk_bonus` + `atk_aura`, tối đa 99, dùng trong mọi trận đấu kể cả đánh thẳng.
     `atk_bonus` mất khi quái rời field. Sự kiện `buff` (`amount` = ATK nhận được, `detail` `atk`) báo mỗi lần cộng; không có sự kiện khi đã chạm trần 99.
+    `atk_aura` là phần cộng của hiệu ứng **Trên sân** (`trigger` `on_field`): server tính lại từ field mỗi lần, nên nó đổi ngay khi quái khác vào hay rời field, và không có sự kiện nào.
+    Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" khác trên field của chủ nó; phá Goblin của đối thủ là cách giảm ATK của King.
+    Quy ước: hiệu ứng đếm lá thì tính cả chính lá đó, trừ khi ghi "ngoại trừ bản thân".
 - **Mỗi lượt** / **Dưới mộ**: hiệu ứng kích hoạt chủ động, `trigger` là `per_turn` hoặc `from_graveyard`. Không tự chạy: bạn phải chọn action `activate`.
   - `activate:field:<slot>` (Mỗi lượt): quái của bạn ở ô `<slot>` trên field. Mỗi quái một lần mỗi lượt; trong view quái đã dùng có `activated`.
   - `activate:grave:<idx>` (Dưới mộ): lá ở vị trí `<idx>` trong mộ của bạn (`action.grave_idx`; các action khác để -1). Lá **vẫn nằm lại trong mộ**; mỗi vị trí mộ một lần mỗi lượt.

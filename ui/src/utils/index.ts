@@ -1,5 +1,6 @@
 export * from "./actionLabel";
 export * from "./cardLabel";
+export * from "./unitBonus";
 export * from "./cardArt";
 export * from "./cardLabels";
 export * from "./agentViewStorage";
