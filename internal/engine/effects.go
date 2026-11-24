@@ -101,8 +101,8 @@ type hookKind int
 const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
 	hookGraveyard                 // may draw, summon tokens and offer
-	hookOptions                   // read-only: may only look at free slots
-	hookChoice                    // may draw and summon tokens
+	hookOptions                   // read-only: may only look at free slots and the owner's own hand/deck (HasCard)
+	hookChoice                    // may draw, summon tokens and summon a card from the owner's hand/deck (SummonCard)
 	hookKill                      // may draw, summon tokens and raise its own unit's ATK
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
 )
