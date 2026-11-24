@@ -13,7 +13,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	atk := atkUnit.Card
 	if direct {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct"})
-		g.damage(opp, atkUnit.EffectiveATK())
+		g.damage(opp, g.effectiveATK(p, ai))
 		g.afterAttack(p, ai, atkUnit)
 		return
 	}
@@ -24,11 +24,13 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		g.afterAttack(p, ai, atkUnit)
 		return
 	}
-	defVal, defDefending := def.EffectiveATK(), def.Stance == StanceDefense
+	// Both values are read before anything is destroyed, so each aura sees the field as it
+	// stands at the battle.
+	defVal, defDefending := g.effectiveATK(opp, ti), def.Stance == StanceDefense
 	if defDefending {
 		defVal = def.Card.DEF
 	}
-	diff := atkUnit.EffectiveATK() - defVal
+	diff := g.effectiveATK(p, ai) - defVal
 	switch {
 	case !defDefending && diff == 0:
 		g.destroy(opp, ti)

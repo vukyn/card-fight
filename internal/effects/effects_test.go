@@ -27,6 +27,14 @@ type recAPI struct {
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
 	summonErr error
+
+	count     int      // CountOwnField's answer
+	countArgs []string // "<name>|<contains>|<excludeSelf>" per CountOwnField call
+}
+
+func (a *recAPI) CountOwnField(name, contains string, excludeSelf bool) int {
+	a.countArgs = append(a.countArgs, fmt.Sprintf("%s|%s|%v", name, contains, excludeSelf))
+	return a.count
 }
 
 func (a *recAPI) Draw(p engine.PlayerID, n int) int {

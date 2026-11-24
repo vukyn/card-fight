@@ -66,6 +66,18 @@ type EffectAPI interface {
 	// cost, does not use up the turn's summon, and the unit may attack but cannot change
 	// stance in the turn it appears. A refused summon moves nothing.
 	SummonCard(zone Zone, id string, slot int, stance Stance) error
+	// CountOwnField counts the monsters and tokens on the owner's own field, either stance,
+	// whose name matches Presence{Name: name, Contains: contains}; excludeSelf leaves out the
+	// unit running the hook. It works only inside OnField; elsewhere it returns 0.
+	CountOwnField(name, contains string, excludeSelf bool) int
+}
+
+// FieldEffects is implemented by an Effects that runs continuous Trên sân (on_field)
+// effects. The engine type-asserts it; an Effects without it gives every unit an aura of 0.
+type FieldEffects interface {
+	// OnField returns the ATK bonus of a field unit with trigger on_field, read whenever the
+	// engine needs that unit's ATK. It must not change the game.
+	OnField(api EffectAPI, owner PlayerID, card Card) int
 }
 
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
@@ -105,6 +117,7 @@ const (
 	hookChoice                    // may draw, summon tokens and summon a card from the owner's hand/deck (SummonCard)
 	hookKill                      // may draw, summon tokens and raise its own unit's ATK
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
+	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -122,7 +135,7 @@ type effectAPI struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -153,6 +166,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 	switch {
 	case a.hook == hookOptions:
 		return fmt.Errorf("%w: not allowed while listing options", ErrBadToken)
+	case a.hook == hookField:
+		return fmt.Errorf("%w: not allowed in on_field", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
@@ -216,6 +231,43 @@ func (a effectAPI) pile(zone Zone) *[]Card {
 		return &a.g.decks[a.owner]
 	}
 	return nil
+}
+
+func (a effectAPI) CountOwnField(name, contains string, excludeSelf bool) int {
+	if a.hook != hookField || !validPlayer(a.owner) {
+		return 0
+	}
+	match := Presence{Name: name, Contains: contains}
+	n := 0
+	for s, u := range a.g.fields[a.owner] {
+		if u == nil || (excludeSelf && s == a.slot) || !match.Matches(u.Card.Name) {
+			continue
+		}
+		n++
+	}
+	return n
+}
+
+// atkAura is the Trên sân ATK bonus of p's unit in slot: what its on_field effect returns,
+// clamped to 0..MaxATK; 0 for an empty slot, a token, a card without an on_field effect, or
+// an Effects that runs no continuous effects.
+func (g *Game) atkAura(p PlayerID, slot int) int {
+	u := g.fields[p][slot]
+	if u == nil || u.Card.Token || u.Card.Trigger != TriggerOnField || g.effects == nil || !g.effects.Handles(u.Card.ID) {
+		return 0
+	}
+	fe, ok := g.effects.(FieldEffects)
+	if !ok {
+		return 0
+	}
+	api := effectAPI{g: g, hook: hookField, owner: p, card: u.Card, slot: slot, unit: u}
+	return min(max(fe.OnField(api, p, u.Card), 0), MaxATK)
+}
+
+// effectiveATK is the ATK p's unit in slot fights with: the card's ATK, its ATKBonus and its
+// Trên sân aura, capped at MaxATK. It is read live, so the aura always follows the field.
+func (g *Game) effectiveATK(p PlayerID, slot int) int {
+	return min(g.fields[p][slot].EffectiveATK()+g.atkAura(p, slot), MaxATK)
 }
 
 func (a effectAPI) HasCard(zone Zone, id string) bool {

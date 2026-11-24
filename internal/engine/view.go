@@ -39,6 +39,7 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 	for i, u := range g.fields[p] {
 		if u != nil {
 			c := *u
+			c.ATKAura = g.atkAura(p, i)
 			s.Field[i] = &c
 		}
 	}
