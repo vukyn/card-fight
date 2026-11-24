@@ -32,3 +32,7 @@ ui/src/**/__screenshots__/
 # Embedded UI build output — produced by `make build-web`
 internal/web/dist/*
 !internal/web/dist/.gitkeep
+
+# Claude Code: per-session worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json
