@@ -71,6 +71,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-005` | done | Summon costs (Hiến tế, Trả máu) and self-destruct |
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
+| `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
 
 ## Done
 
@@ -138,6 +139,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `EFX-004` **Tiêu diệt (`kill`) is built and live: an attacking monster that destroys a defender and survives fires its effect; Legendary Dragon gains +1 ATK.**
       Closed 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`, plan `docs/superpowers/plans/2026-11-23-kill-trigger.md`). Hook `on_kill`, `ctx.add_atk(1-9)` (only in `on_kill`), `Unit.ATKBonus` / `atk_bonus` in the views (effective ATK = `card.atk` + bonus, capped at 99), event `buff`. Order: battle, the defender's Bị phá then Xuống mộ, the attacker's Tiêu diệt, `after_attack` self-destruct. The UI shows the effective ATK with a "+N" mark, a `buff` log line, the keyword chip (`keyword.kill`) and the rules guide.
+
+- [x] `RUL-008` **Match opening is a real choice: a coin toss picks a winner who plays `order:first` or `order:second`; the opening hands are then dealt card by card, and every deck shuffle is animated.**
+      Closed 2026-11-24 (spec `docs/superpowers/specs/2026-11-24-coin-toss-setup-design.md`, plan `docs/superpowers/plans/2026-11-24-coin-toss-setup.md`). `engine.New` stops in `PhaseSetup` (turn 0, no hands) after `game_start`, `shuffle` ×2, `coin_toss`; the toss winner (a seed's old first player) is the only actor, with exactly `order:first` / `order:second` (type `order`); the answer logs `order` and `first_player`, deals alternately from the first player, then turn 1. `summon_card` from the deck logs `shuffle` after `summon`. Claude chooses through `play` (no new tool). UI: `CoinToss` overlay (flip, then `Đi trước` / `Đi sau` or `Claude đang chọn…`), a `shuffle` board effect on the deck pile, draws staggered by `DRAW_STAGGER_MS`. Tests start games with `enginetest.Start`.
 
 - [x] `RUL-007` **Hiện diện (presence) is built and live: a card whose cost has presence can be summoned only while a monster with the named text is on its owner's own field.**
       Closed 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-presence-design.md`, plan `docs/superpowers/plans/2026-11-23-presence.md`). Card YAML `cost: { presence: { name | contains: "<text>" } }` (cards only); monsters and tokens in either stance count, nothing is consumed, and with Hiến tế at least one matching monster must stay outside the sacrifice set. `GET /api/keywords` serves a tenth keyword `presence` (emerald); the cost line shows `Hiện diện ("Goblin Queen")` or `Hiện diện (tên có "Goblin")` first, and the rules guide states the rule. Goblin King needs "Goblin Queen".

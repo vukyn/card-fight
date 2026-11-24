@@ -53,6 +53,14 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 - `kill` ("Tiêu diệt") fires only when a monster attacks, the battle destroys the defender and the attacker survives (never direct, a tie or defending; a token victim counts). Order: battle, the defender's Bị phá then Xuống mộ, the attacker's Tiêu diệt (`effect` event, `detail` = `kill`), then the `after_attack` self-destruct. `on_kill` calls `ctx.add_atk(n)`; each gain is a `buff` event (`amount`, `detail` = `atk`).
 
+### Match opening (`RUL-008`)
+
+- `engine.New` shuffles both decks, tosses the coin (`g.rng.IntN(2)`, the same draw that used to pick the first player, so a seed's old first player is its toss winner) and stops in phase `setup`, turn 0, no hands. Events: `game_start`, `shuffle` (seat 0), `shuffle` (seat 1), `coin_toss` (player = winner), `phase_start setup`. None carries a card.
+- In `setup` only the winner (`Actor()`) acts: exactly `order:first` and `order:second` (type `order`). `Apply` logs `order` (`detail` `first` / `second`) and `first_player`, sets turn 1, deals `StartHand` cards alternately from the first player (`draw` events, filtered per seat as always), then `turn_start` and the first Draw phase.
+- `summon_card` from the deck reshuffles that deck and logs `shuffle` (player = owner) after the `summon`.
+- MCP: Claude sees the two `order:*` actions in `legal` from `wait_for_my_turn` when it won the toss; the `play` description names them. UI: `CoinToss` overlay over the table, `shuffle` as a board effect on the deck pile, the draws of one step staggered by `DRAW_STAGGER_MS`.
+- Tests outside the engine start a fresh game with `enginetest.Start(t, g)` (plays `order:first` for the winner).
+
 ### Pending decisions (`EFX-002`)
 
 - An effect may ask its owner to choose (Slime: summon a `Slime con` token into a free slot, in a stance, or skip). A hook queues the offer with `ctx.offer()`; after the action that triggered it has fully resolved, the engine pops it, asks the script's `choice_options`, and opens the decision (event `decision`, `detail` = `open`). An offer with no options, or one queued when the game ends, is dropped.

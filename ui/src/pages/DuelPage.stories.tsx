@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Action, ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
-import { CATALOG, card, KEYWORDS, legalFor, SCENARIOS, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
+import { CATALOG, card, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
 import { DuelPage } from "@/pages";
 
@@ -1014,5 +1014,100 @@ export const EndPhaseDecision: Story = {
 		);
 		await waitFor(() => expect(within(document.body).queryByRole("dialog", { name: "Hiệu ứng Slime" })).toBeNull());
 		await waitFor(() => expect(log).toHaveTextContent("Lượt 4 - Claude"));
+	},
+};
+
+function setupSnapshot(view: PlayerView, entries: GameEvent[], legal = legalFor(view)): ServerMsg {
+	return { type: "snapshot", view, legal, entries, agent: [], agent_status: agentRunning, chat: [], chat_status: chatIdle };
+}
+
+const coinToss = () => within(document.body).queryByRole("dialog", { name: "Tung đồng xu" });
+
+/**
+ * You win the toss: the coin flips, then `Đi trước` / `Đi sau` take the keyboard (the table keys
+ * stay off: `T` sends nothing). Enter sends `order:first` once; the deal arrives and the overlay
+ * is gone, the table playable.
+ */
+export const OpeningHumanWins: Story = {
+	play: async ({ canvasElement }) => {
+		const setup = setupMatch(0);
+		await connect(setupSnapshot(setup.view, setup.log));
+		const dialog = await waitFor(() => {
+			const found = coinToss();
+			expect(found).not.toBeNull();
+			return found!;
+		});
+		const first = await within(dialog).findByRole("button", { name: "Đi trước" }, { timeout: 4000 });
+		await waitFor(() => expect(first).toHaveFocus());
+		await userEvent.keyboard("t");
+		await expect(plays()).toEqual([]);
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["order:first"]);
+		await waitFor(() => expect(coinToss()).toBeNull());
+
+		const dealt = orderStep(0, "first");
+		step(dealt.entries, dealt.view, legalFor(dealt.view));
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Bạn chọn đi trước"));
+		await waitFor(() => expect(canvasElement.querySelectorAll('[data-region="hand"] [data-card]')).toHaveLength(3));
+	},
+};
+
+/**
+ * Your choice was lost (the socket dropped it while reconnecting): the fresh snapshot is still in
+ * setup with your `order:*` legal, so the choice opens again, without a second flip.
+ */
+export const OpeningReopensAfterLostChoice: Story = {
+	play: async () => {
+		const setup = setupMatch(0);
+		await connect(setupSnapshot(setup.view, setup.log));
+		const first = await within(document.body).findByRole("button", { name: "Đi trước" }, { timeout: 4000 });
+		await waitFor(() => expect(first).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(coinToss()).toBeNull());
+		transport.emit(setupSnapshot(setup.view, setup.log));
+		await expect(await within(document.body).findByRole("button", { name: "Đi sau" })).toBeInTheDocument();
+		await expect(document.querySelector("[data-coin]")!.getAnimations()).toHaveLength(0);
+	},
+};
+
+/** Claude wins: it is choosing (no buttons); its `order` replays, shows for a beat, then the overlay closes. */
+export const OpeningClaudeWins: Story = {
+	play: async () => {
+		const setup = setupMatch(1);
+		await connect(setupSnapshot(setup.view, setup.log));
+		await expect(await within(document.body).findByText("Claude đang chọn…", undefined, { timeout: 4000 })).toBeInTheDocument();
+		await expect(within(coinToss()!).queryByRole("button")).toBeNull();
+		const dealt = orderStep(1, "first");
+		step(dealt.entries, dealt.view, []);
+		await expect(await within(document.body).findByText("Claude chọn đi trước", undefined, { timeout: 3000 })).toBeInTheDocument();
+		await waitFor(() => expect(coinToss()).toBeNull(), { timeout: 4000 });
+	},
+};
+
+/** Claude chose before the page loaded: the snapshot already holds the order, so no overlay opens. */
+export const OpeningOrderInSnapshot: Story = {
+	play: async () => {
+		const setup = setupMatch(1);
+		const dealt = orderStep(1, "second");
+		await connect(setupSnapshot(dealt.view, [...setup.log, ...dealt.entries]));
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await expect(coinToss()).toBeNull();
+	},
+};
+
+/** Claude's Dragon Egg hatches a Whelp from its deck: the summon flies, then Claude's deck shuffles. */
+export const DragonEggFromDeck: Story = {
+	play: async () => {
+		await connect(snapshot(claudeTurn, []));
+		step(
+			[
+				ev(50, { turn: 4, player: 1, type: "summon", card: card("dragon_whelp"), slot: 1, detail: "attack" }),
+				ev(51, { turn: 4, player: 1, type: "shuffle" }),
+			],
+			{ ...claudeTurn, opponent: { ...claudeTurn.opponent, deck_count: claudeTurn.opponent.deck_count - 1, field: withSlot(claudeTurn.opponent.field, 1, unit("dragon_whelp", 4)) } },
+			[],
+		);
+		await waitFor(() => expect(document.querySelector('[data-effect="shuffle"][data-owner="opponent"]')).not.toBeNull(), { timeout: 3000 });
 	},
 };

@@ -9,4 +9,5 @@ export const PHASES: { id: Phase; label: string }[] = [
 	{ id: "end", label: "End" },
 ];
 
-export const PHASE_LABEL: Record<string, string> = Object.fromEntries(PHASES.map((p) => [p.id, p.label]));
+/** Log labels: the turn's phases plus the pre-game `setup` (not shown on the PhaseBar). */
+export const PHASE_LABEL: Record<string, string> = { setup: "Chuẩn bị", ...Object.fromEntries(PHASES.map((p) => [p.id, p.label])) };

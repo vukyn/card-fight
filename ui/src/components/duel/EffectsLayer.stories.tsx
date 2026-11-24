@@ -109,6 +109,56 @@ export const Draw: Story = {
 	},
 };
 
+/** Opening deal: six draws, alternating seats, leave the decks one after another, not together. */
+export const OpeningDeal: Story = {
+	args: {
+		...fromScenario(battle, drew),
+		effects: [
+			{ kind: "draw", owner: "me", card: card("archer") },
+			{ kind: "draw", owner: "opponent" },
+			{ kind: "draw", owner: "me", card: card("archer") },
+			{ kind: "draw", owner: "opponent" },
+			{ kind: "draw", owner: "me", card: card("archer") },
+			{ kind: "draw", owner: "opponent" },
+		],
+	},
+	play: async () => {
+		await waitFor(() => expect(document.querySelectorAll('[data-effect="draw"]')).toHaveLength(6));
+		const delays = [...document.querySelectorAll<HTMLElement>('[data-effect="draw"]')].map((element) => parseFloat(getComputedStyle(element).animationDelay));
+		await expect(delays).toEqual([...delays].sort((a, b) => a - b));
+		await expect(new Set(delays).size).toBe(6);
+		await waitFor(() => expect(runs(query('[data-effect="draw"]'), "boardFly")).toBe(true));
+		await waitFor(() => expect(query('[data-effect="draw"]')).toBeNull(), { timeout: 3000 });
+	},
+};
+
+/** A deck summon then its shuffle: the card flies to its slot, then the deck shuffles. */
+export const DeckShuffle: Story = {
+	args: {
+		...fromScenario(battle),
+		effects: [
+			{ kind: "summon", owner: "opponent", to: { row: "oppField", idx: 2 }, card: card("knight") },
+			{ kind: "shuffle", owner: "opponent" },
+		],
+	},
+	play: async () => {
+		await waitFor(() => expect(runs(query('[data-effect="shuffle"][data-owner="opponent"] [data-shuffle-half]'), "deckShuffle")).toBe(true));
+		const delay = parseFloat(getComputedStyle(query("[data-shuffle-half]")!).animationDelay);
+		await expect(delay).toBeGreaterThan(0);
+		await waitFor(() => expect(query('[data-effect="shuffle"]')).toBeNull(), { timeout: 3000 });
+	},
+};
+
+/** Reduced motion: the shuffle only fades a highlight in over the deck; nothing moves. */
+export const ReducedMotionShuffle: Story = {
+	args: { ...fromScenario(battle), reducedMotion: true, effects: [{ kind: "shuffle", owner: "me" }] },
+	play: async () => {
+		await waitFor(() => expect(runs(query('[data-effect="shuffle"][data-owner="me"]'), "fadeIn")).toBe(true));
+		await expect(runs(query('[data-effect="shuffle"]'), "deckShuffle")).toBe(false);
+		await waitFor(() => expect(query('[data-effect="shuffle"]')).toBeNull(), { timeout: 3000 });
+	},
+};
+
 // After your summon: the knight left the middle of your hand for your free third slot.
 const summoned: PlayerView = {
 	...battle.view,

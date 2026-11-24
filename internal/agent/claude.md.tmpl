@@ -8,7 +8,10 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 ## Luật chơi
 - 2 người chơi. HP khởi đầu **30**.
 - Deck: 30 lá, xáo ngẫu nhiên. Bài có `name`, `atk`, `def` (0–99).
-- Đầu ván: mỗi người rút **3** lá. Tung đồng xu chọn người đi trước. Lượt đếm từ 1.
+- Đầu ván: hai deck được xào rồi tung đồng xu; ván mở ở phase `setup` (lượt 0, chưa ai có bài).
+  Người thắng xu là người duy nhất được đi, chọn `order:first` (đi trước) hoặc `order:second` (đi sau);
+  nếu bạn thắng xu, `wait_for_my_turn` trả hai action đó trong `legal`. Sau khi chọn, mỗi người rút **3** lá
+  (xen kẽ, người đi trước rút trước) và lượt 1 bắt đầu. Lượt đếm từ 1.
 - Một lượt có 5 phase theo thứ tự: `draw → main1 → battle → main2 → end`. Phase hiện tại nằm ở `view.phase`.
 - **Draw** (engine tự chạy): rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
   **Người đi trước không rút ở lượt 1.** Tự sang Main 1.
@@ -103,6 +106,7 @@ Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt 
 - `end_battle` — kết thúc Battle, sang Main 2 (vẫn summon/đổi stance được).
 - `end_turn` — kết thúc lượt (từ Main 1 / Battle / Main 2), sang End.
 - `discard:<hand>` — chỉ ở End khi tay > 5: bỏ lá thứ `<hand>` trên tay vào mộ.
+- `order:first` / `order:second` — chỉ ở phase `setup`, khi bạn thắng xu: chọn đi trước hoặc đi sau.
 - `choose:<id>` — trả lời quyết định đang mở cho bạn (`<id>` là `id` của một lựa chọn trong `decision.options`).
 
 **Quan trọng:** `end_turn` / `end_battle` / `to_battle` / `discard:…` / `summon:…` / `stance:…` / `attack:…` / `choose:…` là **action_id**, KHÔNG phải tool.

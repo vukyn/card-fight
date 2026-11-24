@@ -20,6 +20,8 @@ const (
 	ActChoose       ActionType = "choose" // answers the open decision; id "choose:<option id>"
 	// ActActivate activates a Mỗi lượt or Dưới mộ effect: "activate:field:<slot>" or "activate:grave:<idx>".
 	ActActivate ActionType = "activate"
+	// ActOrder is the coin-toss winner's choice in the setup phase: "order:first" or "order:second".
+	ActOrder ActionType = "order"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -55,6 +57,8 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	switch g.phase {
+	case PhaseSetup:
+		return []Action{newAction("order:first", ActOrder), newAction("order:second", ActOrder)}
 	case PhaseMain1, PhaseMain2:
 		acts = append(acts, g.mainActions(p)...)
 		if g.phase == PhaseMain1 && g.turn > 1 {
@@ -304,6 +308,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	}
 	start := len(g.log)
 	switch act.Type {
+	case ActOrder:
+		g.chooseOrder(p, act.ID == "order:first")
 	case ActSummon:
 		g.summon(p, act)
 	case ActChangeStance:

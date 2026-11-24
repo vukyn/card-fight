@@ -11,6 +11,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 	"github.com/vukyn/card-fight/internal/match"
 )
 
@@ -28,6 +29,7 @@ func newTestMatch(t *testing.T, id string) *match.Match {
 	if err != nil {
 		t.Fatal(err)
 	}
+	enginetest.Start(t, g)
 	m, err := match.New(id, g, 0, filepath.Join(t.TempDir(), "runs", id))
 	if err != nil {
 		t.Fatal(err)
@@ -253,6 +255,27 @@ func TestWorkdirKeywords(t *testing.T) {
 	}
 	if strings.Contains(md, "Khi bị phá") {
 		t.Error("CLAUDE.md must not quote the old \"Khi bị phá:\" effect prefix")
+	}
+}
+
+func TestWorkdirSetupPhase(t *testing.T) {
+	m := newTestMatch(t, "m-setup")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{"`setup`", "order:first", "order:second", "thắng xu"} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	if strings.Contains(md, "Tung đồng xu chọn người đi trước") {
+		t.Error("CLAUDE.md still states the old automatic first player")
 	}
 }
 

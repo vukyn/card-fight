@@ -6,3 +6,9 @@ export const ARROW_MS = 1500;
 
 /** Length of one board effect (hit, destroy, draw); the effect is removed when it ends. */
 export const EFFECT_MS = 350;
+
+/** Gap between the starts of two draws in one step (the opening deal), so cards leave one by one. */
+export const DRAW_STAGGER_MS = 160;
+
+/** Length of the deck-shuffle effect on a deck pile. */
+export const SHUFFLE_MS = 700;

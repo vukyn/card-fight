@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
 // offerFx is a fake effect for "slime": destroyed, it offers its owner a token in the first
@@ -62,6 +63,7 @@ func slimeMatch(t *testing.T, slimeSeat, humanSeat engine.PlayerID) *Match {
 		if err != nil {
 			t.Fatal(err)
 		}
+		enginetest.Start(t, g)
 		if g.Current() != 0 {
 			continue
 		}

@@ -10,7 +10,7 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 
 - HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed.
 - Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
-- Đầu ván mỗi người rút **3** lá. Tung đồng xu chọn người đi trước. Lượt đếm từ 1.
+- Đầu ván xào deck rồi tung đồng xu; người thắng chọn **đi trước** hoặc **đi sau**, rồi mỗi người rút **3** lá. Lượt đếm từ 1.
 
 ### Một lượt
 

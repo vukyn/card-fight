@@ -28,6 +28,8 @@ describe("actionLabel", () => {
 		["end_battle", act("end_battle"), "Kết thúc battle"],
 		["end_turn", act("end_turn"), "Kết thúc lượt"],
 		["discard", act("discard", { hand_idx: 2 }), "Bỏ lá này"],
+		["order first", act("order", { id: "order:first" }), "Đi trước"],
+		["order second", act("order", { id: "order:second" }), "Đi sau"],
 	])("%s", (_, action, want) => {
 		expect(actionLabel(action)).toBe(want);
 	});

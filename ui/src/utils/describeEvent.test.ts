@@ -25,6 +25,11 @@ describe("describeEvent", () => {
 		["activate from the graveyard", ev({ type: "activate", player: 1, card: slime, detail: "grave:0" }), 0, "Claude kích hoạt Slime từ mộ"],
 		["game_start", ev({ type: "game_start" }), 0, "Bắt đầu ván"],
 		["first_player", ev({ type: "first_player", player: 1 }), 0, "Claude đi trước"],
+		["shuffle, mine", ev({ type: "shuffle" }), 0, "Bạn xào bài"],
+		["shuffle, theirs", ev({ type: "shuffle", player: 1 }), 0, "Claude xào bài"],
+		["coin_toss", ev({ type: "coin_toss", player: 1 }), 0, "Claude thắng tung đồng xu"],
+		["order first", ev({ type: "order", detail: "first" }), 0, "Bạn chọn đi trước"],
+		["order second", ev({ type: "order", player: 1, detail: "second" }), 0, "Claude chọn đi sau"],
 		["turn_start", ev({ type: "turn_start", turn: 3 }), 0, "Lượt 3 - Bạn"],
 		["change_stance", ev({ type: "change_stance", card: slime, detail: "defense" }), 0, "Bạn đổi Slime sang defense"],
 		["attack unit", ev({ type: "attack", card: slime, target: wolf }), 0, "Bạn: Slime tấn công Wolf Pup"],
@@ -88,6 +93,10 @@ describe("describeEvent", () => {
 
 	it("phase_start is a phase separator with the PhaseBar label", () => {
 		expect(describeEvent(ev({ type: "phase_start", detail: "main2" }), 0)).toMatchObject({ text: "— Main 2 —", kind: "phase" });
+	});
+
+	it("phase_start setup reads Chuẩn bị", () => {
+		expect(describeEvent(ev({ type: "phase_start", detail: "setup" }), 0).text).toBe("— Chuẩn bị —");
 	});
 
 	it("phase_start with an unknown phase falls back to the raw detail", () => {

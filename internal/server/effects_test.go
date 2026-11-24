@@ -67,6 +67,7 @@ func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 		t.Fatalf("create: %d %s", code, msg)
 	}
 	m := s.Match(id)
+	startMatch(t, m)
 	for _, step := range []struct {
 		p  engine.PlayerID
 		id string
@@ -139,6 +140,7 @@ func TestTypedNilEffects(t *testing.T) {
 	t.Cleanup(s.Close)
 	_, id := createMatch(t, ts)
 	m := s.Match(id)
+	startMatch(t, m)
 	// Two equal Grunts in Attack: the attack destroys both.
 	for _, step := range []struct {
 		p  engine.PlayerID

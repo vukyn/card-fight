@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
 func smallRules() engine.Ruleset {
@@ -35,6 +36,7 @@ func newTestMatch(t *testing.T, humanFirst bool) *Match {
 	if err != nil {
 		t.Fatal(err)
 	}
+	enginetest.Start(t, g)
 	first := g.Current()
 	human := first
 	if !humanFirst {

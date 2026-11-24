@@ -2,6 +2,7 @@ import type {
   Action,
   ActionType,
   GameEvent,
+  PlayerId,
   PlayerView,
   Scenario,
   SideView,
@@ -97,6 +98,9 @@ export function legalFor(v: PlayerView, summoned = false): Action[] {
   const hand = me.hand ?? [];
   const acts: Action[] = [];
   switch (v.phase) {
+    case "setup":
+      // Only the coin-toss winner (the actor) chooses the order (engine `LegalActions` in setup).
+      return [act("order:first", "order"), act("order:second", "order")];
     case "main1":
     case "main2": {
       // Summons: one per hand card, empty slot and stance, in that order (engine `mainActions`).
@@ -336,3 +340,49 @@ export const SCENARIOS: Record<
     }),
   ),
 };
+
+/**
+ * A match fresh from `engine.New`, still in the setup phase: decks shuffled, the coin tossed for
+ * `winner`, no hand dealt. `log` is what the snapshot carries.
+ */
+export function setupMatch(winner: PlayerId): { view: PlayerView; log: GameEvent[] } {
+  return {
+    view: view({
+      turn: 0,
+      phase: "setup",
+      current: winner,
+      me: side({ deck_count: 30, hand_count: 0, hand: [] }),
+      opponent: side({ deck_count: 30, hand_count: 0 }),
+    }),
+    log: [
+      ev(1, { turn: 0, type: "game_start", player: winner }),
+      ev(2, { turn: 0, type: "shuffle", player: 0 }),
+      ev(3, { turn: 0, type: "shuffle", player: 1 }),
+      ev(4, { turn: 0, type: "coin_toss", player: winner }),
+      ev(5, { turn: 0, type: "phase_start", player: winner, detail: "setup" }),
+    ],
+  };
+}
+
+/** The step the server sends once `chooser` played `order:<order>`: the deal, then turn 1 for the first player. */
+export function orderStep(chooser: PlayerId, order: "first" | "second"): { entries: GameEvent[]; view: PlayerView } {
+  const first = (order === "first" ? chooser : 1 - chooser) as PlayerId;
+  const second = (1 - first) as PlayerId;
+  const myCards = [...hand3];
+  const entries: GameEvent[] = [
+    ev(6, { type: "order", player: chooser, detail: order }),
+    ev(7, { type: "first_player", player: first }),
+    ...[first, second, first, second, first, second].map((player, index) =>
+      ev(8 + index, { type: "draw", player, card: player === 0 ? myCards.shift() : undefined }),
+    ),
+    ev(14, { type: "turn_start", player: first }),
+    ev(15, { type: "phase_end", player: first, detail: "setup" }),
+    ev(16, { type: "phase_start", player: first, detail: "draw" }),
+    ev(17, { type: "phase_end", player: first, detail: "draw" }),
+    ev(18, { type: "phase_start", player: first, detail: "main1" }),
+  ];
+  return {
+    entries,
+    view: view({ turn: 1, phase: "main1", current: first, me: side({ deck_count: 27, hand: hand3 }), opponent: side({ deck_count: 27, hand_count: 3 }) }),
+  };
+}
