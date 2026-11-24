@@ -39,7 +39,8 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 	for i, u := range g.fields[p] {
 		if u != nil {
 			c := *u
-			c.ATKAura = g.atkAura(p, i)
+			// Only the part of the aura that fits under MaxATK, so the view's sum is what battle uses.
+			c.ATKAura = min(g.atkAura(p, i), max(MaxATK-u.EffectiveATK(), 0))
 			s.Field[i] = &c
 		}
 	}

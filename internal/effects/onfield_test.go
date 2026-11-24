@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
@@ -125,4 +126,38 @@ func TestOnFieldLoadRules(t *testing.T) {
 		t.Fatalf("destroyed card with on_field: err %v", err)
 	}
 	var _ engine.FieldEffects = (*Runner)(nil)
+}
+
+// TestOnFieldErrorLogRateLimited: on_field runs on every ATK read (every view, every
+// battle), so a broken script logs at most once per card per fieldLogEvery, not per call.
+func TestOnFieldErrorLogRateLimited(t *testing.T) {
+	r, l := loadField(t, fieldScript(`error("broken")`))
+	now := time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC)
+	r.now = func() time.Time { return now }
+	for range 5 {
+		if got := r.OnField(&recAPI{}, 0, fieldCard); got != 0 {
+			t.Fatalf("OnField = %d", got)
+		}
+	}
+	if n := strings.Count(l.text(), "broken"); n != 1 {
+		t.Fatalf("%d log lines for 5 failing calls, want 1:\n%s", n, l.text())
+	}
+	now = now.Add(fieldLogEvery - time.Second)
+	r.OnField(&recAPI{}, 0, fieldCard)
+	if n := strings.Count(l.text(), "broken"); n != 1 {
+		t.Fatalf("%d log lines inside the window, want 1", n)
+	}
+	now = now.Add(2 * time.Second)
+	r.OnField(&recAPI{}, 0, fieldCard)
+	if n := strings.Count(l.text(), "broken"); n != 2 {
+		t.Fatalf("%d log lines after the window, want 2", n)
+	}
+	// Another card has its own window.
+	other := fieldCard
+	other.ID = "probe2"
+	r.scripts["probe2"] = r.scripts["probe"]
+	r.OnField(&recAPI{}, 0, other)
+	if n := strings.Count(l.text(), "broken"); n != 3 {
+		t.Fatalf("%d log lines after another card failed, want 3", n)
+	}
 }

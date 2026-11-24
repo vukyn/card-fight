@@ -13,6 +13,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	lua "github.com/yuin/gopher-lua"
@@ -71,6 +72,34 @@ type Runner struct {
 	scripts map[string]script // card id -> its script
 	tokens  map[string]cards.Token
 	logf    func(format string, args ...any)
+
+	// on_field runs on every ATK read, so its errors are rate-limited per card: now is the
+	// clock (time.Now; tests replace it) and fieldLogged the last time each card logged one.
+	now         func() time.Time
+	fieldMu     sync.Mutex
+	fieldLogged map[string]time.Time
+}
+
+// fieldLogEvery is how often one card's failing on_field hook may log: it is called on every
+// view and battle, so logging each failure would flood the console.
+const fieldLogEvery = time.Minute
+
+// logFieldErr logs an on_field error unless the same card logged one less than
+// fieldLogEvery ago.
+func (r *Runner) logFieldErr(card engine.Card, s script, err error) {
+	r.fieldMu.Lock()
+	now := r.now()
+	last, seen := r.fieldLogged[card.ID]
+	if seen && now.Sub(last) < fieldLogEvery {
+		r.fieldMu.Unlock()
+		return
+	}
+	if r.fieldLogged == nil {
+		r.fieldLogged = map[string]time.Time{}
+	}
+	r.fieldLogged[card.ID] = now
+	r.fieldMu.Unlock()
+	r.logErr(card, s, hookField, err)
 }
 
 type script struct {
@@ -84,7 +113,7 @@ type script struct {
 // on_* function or only one of choice_options / on_choice is an error naming the file.
 // tokens are the cards summon_token may place, by id; nil means none.
 func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.Token) (*Runner, error) {
-	r := &Runner{scripts: map[string]script{}, tokens: tokens, logf: log.Printf}
+	r := &Runner{scripts: map[string]script{}, tokens: tokens, logf: log.Printf, now: time.Now}
 	ids := make([]string, 0, len(meta))
 	for id, m := range meta {
 		if m.Effect != nil {
@@ -338,7 +367,7 @@ func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engin
 		return nil
 	})
 	if err != nil {
-		r.logErr(card, s, hookField, err)
+		r.logFieldErr(card, s, err)
 		return 0
 	}
 	return bonus
