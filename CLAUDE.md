@@ -119,8 +119,10 @@ side sees the other's draws. `TestNoLeakAcrossTools` guards the MCP side.
 **Decisions are public** (`EFX-002`): the open decision (`view.decision`: decider, source card,
 options) and the `decision` events reach both seats in full, and carry only public data;
 `TestDecisionNoHandLeak` checks that no MCP result names a human hand card while one is open.
-One owner-accepted exception (`EFX-006`): Dragon Egg's option `Từ tay, …` tells both seats that
-its owner holds a Dragon Whelp (the source shows anyway once the Whelp arrives).
+One owner-accepted exception (`EFX-006`): Dragon Egg's option list tells both seats whether its
+owner's hand and deck each hold a Dragon Whelp (`Từ tay, …` / `Từ deck, …` present or absent; no
+decision at all while a slot is free means neither holds one). The source shows anyway once the
+Whelp arrives.
 
 **`agent/lessons.md` is written at runtime and read back into the next prompt.** After game over
 the launcher resumes the session with a review prompt; the agent calls `submit_lessons`, which
