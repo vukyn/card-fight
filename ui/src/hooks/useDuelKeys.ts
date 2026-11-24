@@ -72,8 +72,17 @@ export function duelKeyDown(e: KeyboardEvent, handlers: DuelKeyHandlers): void {
 }
 
 /** Whether the duel keys listen: a duel is on screen and no dialog or the log owns the keyboard. */
-export function duelKeysEnabled(state: { ready: boolean; gone: boolean; confirmOpen: boolean; logMode: boolean; decisionOpen: boolean; graveyardOpen?: boolean }): boolean {
-	return state.ready && !state.gone && !state.confirmOpen && !state.logMode && !state.decisionOpen && !state.graveyardOpen;
+export function duelKeysEnabled(state: {
+	ready: boolean;
+	gone: boolean;
+	confirmOpen: boolean;
+	logMode: boolean;
+	decisionOpen: boolean;
+	graveyardOpen?: boolean;
+	/** The coin toss / first-second choice is on screen (CoinToss). */
+	openingOpen?: boolean;
+}): boolean {
+	return state.ready && !state.gone && !state.confirmOpen && !state.logMode && !state.decisionOpen && !state.graveyardOpen && !state.openingOpen;
 }
 
 /**
