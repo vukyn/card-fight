@@ -145,6 +145,15 @@ func createMatch(t *testing.T, ts *httptest.Server) (int, string) {
 	return code, id
 }
 
+// startMatch plays order:first for the coin-toss winner of a match still in setup.
+func startMatch(t *testing.T, m *match.Match) {
+	t.Helper()
+	v, _ := m.View(humanSeat)
+	if _, err := m.Play(v.Actor, "order:first", "go first"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func postMatch(t *testing.T, ts *httptest.Server, body string) (int, string, string) {
 	t.Helper()
 	resp, err := http.Post(ts.URL+"/api/matches", "application/json", bytes.NewBufferString(body))
@@ -171,7 +180,7 @@ func finish(t *testing.T, m *match.Match) {
 		id := "end_turn"
 		_, legal := m.View(v.Current)
 		for _, a := range legal {
-			if a.ID == "discard:0" {
+			if a.ID == "discard:0" || a.ID == "order:first" {
 				id = a.ID
 			}
 		}
@@ -321,8 +330,9 @@ func TestCreateMatchWhileReviewRuns(t *testing.T) {
 }
 
 func TestWSSnapshotOnConnect(t *testing.T) {
-	_, ts, _ := newTestServer(t)
+	s, ts, _ := newTestServer(t)
 	_, id := createMatch(t, ts)
+	startMatch(t, s.Match(id))
 	c, ctx := dial(t, ts, id)
 	m := readMsg(t, ctx, c)
 	if msgType(m) != "snapshot" {
@@ -371,6 +381,7 @@ func TestWSHumanSeesPrinting(t *testing.T) {
 	if code != 200 {
 		t.Fatalf("code = %d", code)
 	}
+	startMatch(t, s.Match(id))
 	c, ctx := dial(t, ts, id)
 	m := readMsg(t, ctx, c)
 	if msgType(m) != "snapshot" {
@@ -395,8 +406,9 @@ func TestWSHumanSeesPrinting(t *testing.T) {
 }
 
 func TestWSPlayUpdatesState(t *testing.T) {
-	_, ts, _ := newTestServer(t)
+	s, ts, _ := newTestServer(t)
 	_, id := createMatch(t, ts)
+	startMatch(t, s.Match(id))
 	c, ctx := dial(t, ts, id)
 	readMsg(t, ctx, c)
 	c.Write(ctx, websocket.MessageText, []byte(`{"type":"play","action_id":"end_turn"}`))
@@ -616,6 +628,7 @@ func readChat(t *testing.T, ctx context.Context, c *websocket.Conn) chatLineMsg 
 func TestWSChatRoundTrip(t *testing.T) {
 	s, ts, l := newChatServer(t)
 	_, id := createMatch(t, ts)
+	startMatch(t, s.Match(id))
 	c, ctx := dial(t, ts, id)
 	snap := readMsg(t, ctx, c)
 	var st wsChatStatus

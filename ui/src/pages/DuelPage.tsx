@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
-import { ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog } from "@/components/duel";
+import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
 import { getCards, getKeywords } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { duelKeysEnabled, useDuelCursor, useDuelKeys, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo, Keyword } from "@/types";
-import { boardEffects, chatInputLock, replayMarks, toTableProps, type BoardEffect } from "@/utils";
+import { boardEffects, chatInputLock, openingFrom, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
 export interface DuelPageProps {
 	matchId: string;
@@ -90,6 +90,17 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const decisionOpen = myDecision !== undefined;
 	// A decision takes the keyboard, so it wins over a graveyard left open.
 	const graveyardOpen = graveyard !== undefined && !decisionOpen;
+	// The coin toss: shown from a snapshot without an `order` until it is done (after your choice,
+	// or once Claude's has shown). A first snapshot that already holds the order never opens it.
+	const opening = view ? openingFrom(view, log) : undefined;
+	const [openingState, setOpeningState] = useState<"unknown" | "live" | "done">("unknown");
+	if (view && openingState === "unknown") setOpeningState(opening && !opening.order ? "live" : "done");
+	const canChooseOrder = view?.phase === "setup" && legal.some((entry) => entry.type === "order");
+	// The `legal` your choice was sent against. A new legal still offering `order:*` (a fresh
+	// snapshot after the socket dropped the choice) opens the choice again.
+	const [orderSentWith, setOrderSentWith] = useState<Action[]>();
+	const choiceLost = openingState === "done" && canChooseOrder && legal !== orderSentWith;
+	const openingOpen = opening !== undefined && (openingState === "live" || choiceLost);
 	const [decisionWasOpen, setDecisionWasOpen] = useState(false);
 	if (decisionOpen !== decisionWasOpen) {
 		setDecisionWasOpen(decisionOpen);
@@ -131,7 +142,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (action) play(action.id);
 			},
 		},
-		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined, graveyardOpen }) && !help,
+		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined, graveyardOpen, openingOpen }) && !help,
 	);
 
 	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
@@ -222,6 +233,24 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 						</Text>
 					)}
 				</Stack>
+			)}
+			{openingOpen && (
+				<CoinToss
+					opening={opening}
+					canChoose={canChooseOrder}
+					skipFlip={choiceLost}
+					onChoose={(order) => {
+						// Only what the server offers is sent.
+						const action = legal.find((entry) => entry.id === `order:${order}`);
+						if (!action) return;
+						setOrderSentWith(legal);
+						play(action.id);
+					}}
+					onDone={() => {
+						setOpeningState("done");
+						tableRef.current?.focus();
+					}}
+				/>
 			)}
 			<DecisionDialog
 				decision={myDecision}

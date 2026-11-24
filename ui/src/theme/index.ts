@@ -125,6 +125,19 @@ const config = defineConfig({
 				"0%, 80%": { opacity: "0" },
 				to: { opacity: "1" },
 			},
+			// Deck shuffle (EffectsLayer): one card-back half slides out by `--side` (-1 left, 1
+			// right) and back over the pile, twice. Reduced motion swaps it for `fadeIn`.
+			deckShuffle: {
+				"0%, 50%, 100%": { transform: "translateX(0) rotate(0deg)" },
+				"25%, 75%": { transform: "translateX(calc(var(--side) * 55%)) rotate(calc(var(--side) * 6deg))" },
+			},
+			// Coin toss (CoinToss): spins on its vertical axis and lands on `--land` (0deg = "Bạn"
+			// face, 180deg = "Claude" face). Reduced motion swaps it for `fadeIn`.
+			coinFlip: {
+				from: { transform: "rotateY(0deg) translateY(0)" },
+				"50%": { transform: "rotateY(calc(900deg + var(--land) / 2)) translateY(-40px)" },
+				to: { transform: "rotateY(calc(1800deg + var(--land))) translateY(0)" },
+			},
 		},
 		tokens: {
 			fonts: {

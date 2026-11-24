@@ -26,6 +26,9 @@ export function actionLabel(a: Action, card?: Card): string {
 		case "choose":
 			// Answered in the decision dialog, never from a card's menu.
 			return "Chọn";
+		case "order":
+			// The setup choice carries no structured field; its two ids are fixed by the engine.
+			return a.id === "order:second" ? "Đi sau" : "Đi trước";
 	}
 }
 

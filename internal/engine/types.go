@@ -146,6 +146,9 @@ const (
 	EvBuff         EventType = "buff"     // a field monster gained ATK; Amount is the ATK gained, Detail "atk", Slot its slot
 	EvDecision     EventType = "decision" // Detail "open" when a decision opens, else the chosen option id
 	EvGameOver     EventType = "game_over"
+	EvShuffle      EventType = "shuffle"   // a player's deck was shuffled; no card
+	EvCoinToss     EventType = "coin_toss" // player = the toss winner, who chooses the order
+	EvOrder        EventType = "order"     // the toss winner chose; Detail "first" or "second"
 )
 
 // ChoiceOption is one answer to a pending decision.

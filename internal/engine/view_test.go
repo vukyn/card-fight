@@ -17,7 +17,7 @@ func secretGame(t *testing.T, seed int64) *Game {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return g
+	return started(t, g)
 }
 
 func TestViewHidesOpponentHand(t *testing.T) {

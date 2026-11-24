@@ -116,6 +116,22 @@ describe("replayReducer", () => {
 		expect(s.shown.view?.turn).toBe(4);
 		expect(s.shown.log).toEqual([]);
 	});
+
+	it("order second step is replayed: the deal with Claude's draws ends on screen", () => {
+		// You chose to go second: your order, Claude goes first, the alternating deal, Claude's turn.
+		const entries: GameEvent[] = [
+			{ seq: 6, turn: 1, player: 0, type: "order", detail: "second" },
+			{ seq: 7, turn: 1, player: 1, type: "first_player" },
+			...[1, 0, 1, 0, 1, 0].map((player, index) => ({ seq: 8 + index, turn: 1, player: player as 0 | 1, type: "draw" })),
+			{ seq: 14, turn: 1, player: 1, type: "turn_start" },
+		];
+		let s = push(initialReplayState, { entries, view: view(1), legal: [] });
+		for (let i = 0; i < 3 && s.queue.length > 0; i++) s = replayReducer(s, { type: "tick" });
+		expect(s.queue).toEqual([]);
+		expect(s.shown.view?.turn).toBe(1);
+		expect(s.shown.log.map((e) => e.seq)).toEqual(entries.map((e) => e.seq));
+		expect(s.lastApplied?.entries).toBe(entries);
+	});
 });
 
 const typed = (n: number, type: string, legal: Action[] = []): Step => ({

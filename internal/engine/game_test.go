@@ -12,10 +12,10 @@ func newDefault(t *testing.T, seed int64) *Game {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return g
+	return started(t, g)
 }
 
-func TestNewDealsStartingHands(t *testing.T) {
+func TestOrderDealsStartingHands(t *testing.T) {
 	g := newDefault(t, 1)
 	for p := 0; p < 2; p++ {
 		if len(g.hands[p]) != 3 || len(g.decks[p]) != 27 || g.hp[p] != 30 {
@@ -54,6 +54,7 @@ func TestNewHonorsRuleset(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	started(t, g)
 	if g.hp[0] != 1 || len(g.hands[1]) != 2 || len(g.decks[0]) != 3 {
 		t.Fatal("ruleset ignored")
 	}

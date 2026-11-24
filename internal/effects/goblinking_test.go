@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
 const goblinKingText = `+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).`
@@ -48,6 +49,7 @@ func TestGoblinKingInGame(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		enginetest.Start(t, g) // the toss winner goes first; hands are dealt
 		hand := g.View(0).Me.Hand
 		if g.Current() != 0 || idx(hand, "goblin_queen") < 0 || idx(hand, "goblin_king") < 0 {
 			continue

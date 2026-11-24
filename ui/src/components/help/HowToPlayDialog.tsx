@@ -265,7 +265,7 @@ function BasicsSection({ catalog }: CatalogProps) {
 							Mỗi người bắt đầu với <b>30 HP</b> và deck <b>30 lá</b> đã xáo.
 						</>,
 						<>
-							Đầu ván mỗi người rút <b>3 lá</b>; tung đồng xu chọn người đi trước.
+							Đầu ván xào deck rồi tung đồng xu; người thắng chọn <b>đi trước</b> hoặc <b>đi sau</b>, rồi mỗi người rút <b>3 lá</b>.
 						</>,
 						<>
 							Field có <b>3 ô</b> cố định; tay giữ tối đa <b>5 lá</b> lúc kết thúc lượt.

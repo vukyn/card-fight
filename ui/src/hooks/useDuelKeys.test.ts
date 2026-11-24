@@ -67,4 +67,10 @@ describe("useDuelKeys", () => {
 		expect(duelKeysEnabled({ ...idle, ready: false })).toBe(false);
 		expect(duelKeysEnabled({ ...idle, gone: true })).toBe(false);
 	});
+
+	it("disabled while the coin toss is open", () => {
+		const idle = { ready: true, gone: false, confirmOpen: false, logMode: false, decisionOpen: false };
+		expect(duelKeysEnabled({ ...idle, openingOpen: true })).toBe(false);
+		expect(duelKeysEnabled({ ...idle, openingOpen: false })).toBe(true);
+	});
 });

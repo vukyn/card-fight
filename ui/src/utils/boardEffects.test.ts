@@ -109,6 +109,37 @@ describe("boardEffects", () => {
 		expect(boardEffects(step, 1)).toEqual([{ kind: "draw", owner: "opponent", card: undefined }]);
 	});
 
+	it("a shuffle shakes that seat's deck", () => {
+		const before = view({}, {});
+		const step: Step = { entries: [ev(1, { type: "shuffle", player: 1 })], view: before, legal: [], before };
+		expect(boardEffects(step, 0)).toEqual([{ kind: "shuffle", owner: "opponent" }]);
+	});
+
+	it("a deck summon then its shuffle keep the log order", () => {
+		const before = view({}, {});
+		const step: Step = {
+			entries: [ev(1, { type: "summon", card: card("knight"), detail: "attack", slot: 0 }), ev(2, { type: "shuffle", player: 0 })],
+			view: view({ field: [unit("knight"), null, null] }, {}),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0).map((effect) => effect.kind)).toEqual(["summon", "shuffle"]);
+	});
+
+	it("an opening deal keeps one draw per card, in order", () => {
+		const before = view({}, {});
+		const entries = [0, 1, 0, 1, 0, 1].map((player, index) => ev(index + 1, { type: "draw", player: player as 0 | 1 }));
+		const step: Step = { entries, view: before, legal: [], before };
+		expect(boardEffects(step, 0).map((effect) => (effect.kind === "draw" ? effect.owner : effect.kind))).toEqual([
+			"me",
+			"opponent",
+			"me",
+			"opponent",
+			"me",
+			"opponent",
+		]);
+	});
+
 	it("a step without `before` animates nothing", () => {
 		const step: Step = { entries: [ev(1, { type: "draw", player: 0, card: card("knight") })], view: view({}, {}), legal: [] };
 		expect(boardEffects(step, 0)).toEqual([]);

@@ -222,6 +222,42 @@ func TestSummonCardFromDeckShuffles(t *testing.T) {
 	t.Fatal("the deck kept its order after a deck take for every seed")
 }
 
+// lastTypes returns the types of the last n events of g's log.
+func lastTypes(g *Game, n int) []EventType {
+	log := g.Log()
+	var out []EventType
+	for _, e := range log[max(0, len(log)-n):] {
+		out = append(out, e.Type)
+	}
+	return out
+}
+
+func TestSummonCardFromDeckEmitsShuffle(t *testing.T) {
+	g := setup(t)
+	g.decks[human] = []Card{{ID: "a", Name: "A"}, whelp}
+	if err := choiceAPI(g, human).SummonCard(ZoneDeck, "whelp", 0, StanceAttack); err != nil {
+		t.Fatal(err)
+	}
+	if got := lastTypes(g, 2); !slices.Equal(got, []EventType{EvSummon, EvShuffle}) {
+		t.Fatalf("last events %v, want summon then shuffle", got)
+	}
+	last := g.Log()[len(g.Log())-1]
+	if last.Player != human || last.Card != nil {
+		t.Fatalf("shuffle event %+v", last)
+	}
+}
+
+func TestSummonCardFromHandNoShuffle(t *testing.T) {
+	g := setup(t)
+	g.hands[human] = []Card{whelp}
+	if err := choiceAPI(g, human).SummonCard(ZoneHand, "whelp", 0, StanceAttack); err != nil {
+		t.Fatal(err)
+	}
+	if got := lastTypes(g, 1); !slices.Equal(got, []EventType{EvSummon}) {
+		t.Fatalf("last event %v, want summon", got)
+	}
+}
+
 func TestSummonCardIgnoresCost(t *testing.T) {
 	g := setup(t)
 	costly := whelp
@@ -299,12 +335,14 @@ func TestHasCardOwnerOnly(t *testing.T) {
 }
 
 // TestSummonCardEventNamesDeck: a deck take marks its summon event from "deck" so the UI flies
-// the card from the deck pile; a hand take and a token leave it empty.
+// the card from the deck pile; a hand take and a token leave it empty. A deck take's summon is
+// followed by the deck's shuffle event.
 func TestSummonCardEventNamesDeck(t *testing.T) {
 	for _, tc := range []struct {
-		zone Zone
-		want string
-	}{{ZoneDeck, "deck"}, {ZoneHand, ""}} {
+		zone   Zone
+		want   string
+		events int
+	}{{ZoneDeck, "deck", 2}, {ZoneHand, "", 1}} {
 		g := setup(t)
 		g.hands[human] = []Card{whelp}
 		g.decks[human] = []Card{whelp}
@@ -312,8 +350,8 @@ func TestSummonCardEventNamesDeck(t *testing.T) {
 		if err := choiceAPI(g, human).SummonCard(tc.zone, "whelp", 0, StanceAttack); err != nil {
 			t.Fatal(err)
 		}
-		if e := g.log[len(g.log)-1]; len(g.log) != before+1 || e.Type != EvSummon || e.From != tc.want {
-			t.Fatalf("%s: event %+v, want summon from %q", tc.zone, e, tc.want)
+		if e := g.log[before]; len(g.log) != before+tc.events || e.Type != EvSummon || e.From != tc.want {
+			t.Fatalf("%s: event %+v (%d new), want summon from %q", tc.zone, e, len(g.log)-before, tc.want)
 		}
 	}
 	g := setup(t)

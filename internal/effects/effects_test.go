@@ -12,6 +12,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
 const goblinText = "rút 1 lá."
@@ -135,6 +136,7 @@ func newGame(t *testing.T, e engine.Effects, d0, d1 []engine.Card) *engine.Game 
 		if err != nil {
 			t.Fatal(err)
 		}
+		enginetest.Start(t, g)
 		if g.Current() == 0 {
 			return g
 		}

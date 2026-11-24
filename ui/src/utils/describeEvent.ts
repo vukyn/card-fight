@@ -58,6 +58,12 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(plain("Bắt đầu ván"));
 		case "first_player":
 			return line(who, plain(" đi trước"));
+		case "shuffle":
+			return line(who, plain(" xào bài"));
+		case "coin_toss":
+			return line(who, plain(" thắng tung đồng xu"));
+		case "order":
+			return line(who, plain(e.detail === "second" ? " chọn đi sau" : " chọn đi trước"));
 		case "draw":
 			return line(who, plain(" rút "), e.card ? card(e.card.name) : plain("1 lá"));
 		case "turn_start":

@@ -26,7 +26,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 
 ```
 cmd/arena/            flags, loopback check, wiring, graceful shutdown
-internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset; phase state machine in phase.go (`enterPhase` is the single phase-transition point)
+internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset; phase state machine in phase.go (`enterPhase` is the single phase-transition point; the game starts in `setup`, see Match opening)
 internal/cards/       loads and validates YAML cards and decks
 internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behind engine.Effects
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
@@ -140,6 +140,17 @@ the launcher resumes the session with a review prompt; the agent calls `submit_l
 seed on purpose: a seed reproduces a match, and tests pick seeds for a known first player. It is
 not a security token, so do not switch it to `crypto/rand` (the line carries a `#nosec G404`).
 
+**Match opening** (`RUL-008`, spec `docs/superpowers/specs/2026-11-24-coin-toss-setup-design.md`).
+`engine.New` stops in `PhaseSetup` (`setup`, turn 0, no hands dealt) after `game_start`, `shuffle`
+(seat 0, then 1) and `coin_toss`. The toss winner is the `g.rng.IntN(2)` draw that used to pick the
+first player, so a seed's old first player is its toss winner and RNG order is unchanged. Only the
+winner acts, with exactly `order:first` / `order:second` (type `order`); the answer logs `order` and
+`first_player`, deals alternately from the first player and enters turn 1. The choice goes through
+`Apply` like every action, so seed + log still replays a match. Claude chooses through `play`. Tests
+outside the engine start a fresh game with `enginetest.Start(t, g)` (`order:first` for the winner).
+The UI (`CoinToss`) reads `coin_toss` / `order` and `legal`; it never computes either. A first
+snapshot that already holds `order` opens no overlay.
+
 **Card effects run in a Lua sandbox** (`EFX-001`). A card's `effect.script` (gopher-lua) runs
 inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox.go`, `effects.go`):
 
@@ -199,8 +210,9 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     turn it appears (same as a token). A bad argument, a token id, a missing card, a full or
     out-of-range slot or an engine refusal is a script error and moves nothing. Dragon Egg uses it.
     A deck take's `summon` event carries `from: "deck"` (`Event.From`, omitted otherwise), so the UI
-    flies the card from the deck pile. Dragon Egg's option count (13 at `MaxField` 3) is guarded
-    by `TestDragonEggOptionsFitTheLimit` against the 16-option limit.
+    flies the card from the deck pile, and a `shuffle` event (player = owner, no card) follows the
+    `summon`; the UI plays the shuffle on that deck pile. Dragon Egg's option count (13 at
+    `MaxField` 3) is guarded by `TestDragonEggOptionsFitTheLimit` against the 16-option limit.
   - `on_field(ctx)` (`EFX-007`, trigger `on_field` = "Trên sân", spec
     `docs/superpowers/specs/2026-11-24-on-field-keyword-design.md`): a **continuous** effect. It
     returns the unit's ATK bonus, an integer 0-99; anything else, a script error or the deadline is

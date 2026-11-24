@@ -2,7 +2,7 @@
 
 export type PlayerId = 0 | 1;
 export type Stance = "attack" | "defense";
-export type Phase = "draw" | "main1" | "battle" | "main2" | "end";
+export type Phase = "setup" | "draw" | "main1" | "battle" | "main2" | "end";
 
 export type PrintingStyle = "normal" | "fullart" | "foil" | "colorless" | "manga";
 export type Rarity = "common" | "rare" | "epic" | "legendary";
@@ -115,7 +115,9 @@ export type ActionType =
   | "end_turn"
   | "discard"
   | "choose"
-  | "activate";
+  | "activate"
+  /** The coin-toss winner's choice in the setup phase: `order:first` / `order:second`. */
+  | "order";
 
 /** One legal move; unused index fields are -1 (never omitted). */
 export interface Action {
