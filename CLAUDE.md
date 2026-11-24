@@ -119,6 +119,8 @@ side sees the other's draws. `TestNoLeakAcrossTools` guards the MCP side.
 **Decisions are public** (`EFX-002`): the open decision (`view.decision`: decider, source card,
 options) and the `decision` events reach both seats in full, and carry only public data;
 `TestDecisionNoHandLeak` checks that no MCP result names a human hand card while one is open.
+One owner-accepted exception (`EFX-006`): Dragon Egg's option `Từ tay, …` tells both seats that
+its owner holds a Dragon Whelp (the source shows anyway once the Whelp arrives).
 
 **`agent/lessons.md` is written at runtime and read back into the next prompt.** After game over
 the launcher resumes the session with a review prompt; the agent calls `submit_lessons`, which
@@ -156,7 +158,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   long builtin call. A script error or the deadline stops that effect only: actions it already
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
-- **Narrow API (v2):**
+- **Narrow API (v3):**
   - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)` and `on_activate(ctx)` are the four triggers; a script defines exactly the
     one its card's `effect.trigger` names (`destroyed`, `graveyard`, `kill`, or `per_turn` / `from_graveyard`, which both name `on_activate`). `choice_options(ctx)` and
     `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
@@ -185,7 +187,16 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     `foil`/`normal`->`normal`; `normal` when the token lacks it). It does not use the turn's
     summon, and the token may attack but cannot change stance in the turn it appears. A token has no
     effect and vanishes when destroyed (no discard).
-  - Scripts get no engine state, hands, deck order or RNG.
+  - `ctx.has_card(zone, id)` (`EFX-006`): `zone` `"hand"` or `"deck"`, the **owner's own** only;
+    true when at least one card with that id is there (no order, no count). Allowed in every hook.
+  - `ctx.summon_card(zone, id, slot, stance)` (`EFX-006`): only in `on_choice` (a script error
+    elsewhere). Takes the **first** card with that id from the owner's own hand (lowest index) or
+    deck (nearest the top) into the owner's empty slot; a deck take reshuffles that deck with the
+    match RNG (`g.rng`), so a seed still replays. It ignores the card's cost (Hiến tế, HP, Hiện
+    diện) and does not use the turn's summon; the unit may attack but cannot change stance in the
+    turn it appears (same as a token). A bad argument, a token id, a missing card, a full or
+    out-of-range slot or an engine refusal is a script error and moves nothing. Dragon Egg uses it.
+  - Scripts get no engine state, hand list, deck order or RNG.
 - **Only cards with an effect fire:** the engine emits the `effect` event and calls the hook only
   when `Effects.Handles(card.ID)` is true (a loaded script) and the card's trigger matches. `Detail`
   of the `effect` event is the trigger: `kill` when the attacking monster destroys a defender and survives (see **Tiêu diệt**); `destroyed` when a field monster with that trigger is destroyed
@@ -203,7 +214,8 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
 Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner decision. Guards:
 `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
 `TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`, `TestOfferAllowedInGraveyard`,
-`TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`, and for `add_atk` the tests in `internal/effects/effects_test.go` and `internal/engine/kill_test.go`.
+`TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`, `TestSummonCardArgsValidated`, `TestHasCardArgsValidated`,
+`TestSummonCardErrors`, `TestHasCardOwnerOnly`, and for `add_atk` the tests in `internal/effects/effects_test.go` and `internal/engine/kill_test.go`.
 
 **Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
 (no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
