@@ -21,14 +21,14 @@ and the match plays out from that decision.
 - UI: shuffle animation on both deck piles, coin-flip animation that lands on the engine's
   result, a choice dialog for the human, Claude's choice shown when it decides, then the opening
   hands drawn one card at a time.
+- Every shuffle shows: Dragon Egg's mid-match deck reshuffle (`summon_card` from the deck)
+  emits the same `shuffle` event and plays the same animation on that deck pile.
 
 ## Non-goals
 
 - No mulligan, no redraw, no "call heads or tails" bet (the toss is 50/50 from the seed).
 - No change to the turn rules after the choice (first player still skips the turn-1 draw and
   has no battle on turn 1).
-- No shuffle animation for Dragon Egg's mid-match deck reshuffle (`summon_card`); it emits no
-  event today and stays that way.
 
 ## Anti-goals
 
@@ -87,7 +87,14 @@ The owner picked A.
 - `EvCoinToss = "coin_toss"`: player = the toss winner. Public.
 - `EvOrder = "order"`: player = winner, detail `first` | `second`. Public.
 
-`ViewEvents` passes them to both seats unchanged. The opening `draw` events keep today's
+`ViewEvents` passes them to both seats unchanged.
+
+### Mid-match reshuffle
+
+`summon_card` with zone `deck` (`internal/engine/effects.go`, the `g.rng.Shuffle` after the
+take) emits `shuffle` (player = owner) right after the summoned unit is placed, so the log reads
+`summon` then `shuffle`. RNG use is unchanged, so seeds still replay. A hand take emits nothing.
+Any future engine reshuffle emits `shuffle` the same way. The opening `draw` events keep today's
 filtering (the opponent sees a draw without the card).
 
 ### View
@@ -124,6 +131,10 @@ the winner is the `current` seat during setup, and both seats see it.
      `Claude chọn đi trước` / `đi sau` for a beat;
   4. the overlay closes and the opening `draw` events play as flights from each deck pile into
      the hands, one card at a time, alternating seats, first player first.
+- **Shuffle on the table:** every `shuffle` event, at setup or mid-match, is a board effect
+  (`boardEffects.ts`, new kind `shuffle`, owner me/them) that plays the shuffle animation on that
+  seat's deck pile (`PileZone`) in `EffectsLayer`. Mid-match it plays after the step's summon
+  flight; during Claude's replay it plays with Claude's step like any other effect.
 - **Draw pacing:** the deal arrives in one step; `EffectsLayer` staggers the `draw` flights of a
   step (fixed delay per card, constant in `consts`) instead of starting them together. Applies
   to any step with several draws.
@@ -143,21 +154,23 @@ the winner is the `current` seat during setup, and both seats see it.
 - Engine: setup state after `New` (phase, turn 0, empty hands, events in order); only the winner
   has legal actions, exactly the two `order:*`; `order:first` and `order:second` set `current`,
   deal 3 each and enter turn 1; same seed gives the same winner as the old first player; the
-  other seat gets `ErrNotYourTurn`; views during setup leak nothing.
+  other seat gets `ErrNotYourTurn`; views during setup leak nothing. `summon_card` from the deck
+  emits `shuffle` after `summon`; from the hand it does not; a seed still replays the same deck.
 - Existing tests: about 35 `engine.New` call sites in 17 test files expect a dealt game. Each
   package gets a small test helper that plays `order:first` for the toss winner, which yields
   exactly the old game (same first player, same hands). Seed pickers (`humanFirstSeed`,
   `newDefault`, `secretGame`) keep working through it. Tests asserting log sequence numbers are
   updated to the new event list.
 - MCP: the agent wins the toss and plays `order:second`; the leak check during setup.
-- UI: vitest for the overlay states and `describeEvent`; `make build-storybook` renders the new
+- UI: vitest for the overlay states, `describeEvent` and the `shuffle` board effect; a
+  `Pages/DuelPage` story for Dragon Egg hatching from the deck (summon, then shuffle); `make build-storybook` renders the new
   stories.
 
 ## Docs
 
 `docs/HowToPlay.md` and `HowToPlayDialog` (Thiết lập: tung xu, người thắng chọn đi trước hoặc đi
 sau, rồi mỗi người rút 3 lá), `docs/TECHNICAL_OVERVIEW.md` (phase list, events),
-`CLAUDE.md` (phase state machine note), `TODO.md` entry `RUL-008`.
+`CLAUDE.md` (phase state machine note; the `summon_card` bullet says a deck take emits `shuffle`), `TODO.md` entry `RUL-008`.
 
 ## Calls made by Claude (owner can override)
 
