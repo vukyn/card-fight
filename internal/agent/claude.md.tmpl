@@ -44,7 +44,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   Nếu `view.decision` tồn tại và bạn không phải người quyết định (`decider` khác {{.Seat}}), bạn chưa có action nào:
   gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); sau khi đối thủ chọn, gọi lại `wait_for_my_turn` và làm theo kết quả nó trả (lượt có thể vẫn của bạn, hoặc đã sang đối thủ nếu quyết định xảy ra ở phase End).
 - Quy ước cho hiệu ứng triệu hồi: chỉ kích hoạt khi field còn ô trống; không ghi tư thế thì người sở hữu được chọn Tấn công hoặc Phòng thủ. Vì vậy Slime chỉ hỏi khi field của chủ nó còn ô trống, và các lựa chọn gồm từng ô trống × hai tư thế, cộng `skip`.
-- Slime con (ATK 1 / DEF 1, không có hiệu ứng) không tấn công được trong lượt nó xuất hiện và cũng không đổi stance được
+- Slime con (ATK 1 / DEF 1, không có hiệu ứng) tấn công được ngay trong lượt nó xuất hiện nhưng không đổi stance được trong
   lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
 - Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của lá có hiệu ứng, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):
 {{range .Keywords}}  - **{{.Label}}** (id "{{.ID}}"): {{.Explain}}

@@ -83,8 +83,8 @@ func TestSlimeOffersAndSummons(t *testing.T) {
 			}
 			mustApply(t, g, 0, "choose:"+tc.choice)
 			u := g.View(0).Me.Field[tc.slot]
-			if u == nil || !reflect.DeepEqual(u.Card, slimeToken) || u.Stance != tc.stance || !u.Attacked || !u.StanceChanged {
-				t.Fatalf("slot %d = %+v, want the token in %s that cannot act", tc.slot, u, tc.stance)
+			if u == nil || !reflect.DeepEqual(u.Card, slimeToken) || u.Stance != tc.stance || u.Attacked || !u.StanceChanged {
+				t.Fatalf("slot %d = %+v, want the token in %s that may attack but keeps its stance", tc.slot, u, tc.stance)
 			}
 			if g.View(0).Decision != nil {
 				t.Fatal("decision still open")

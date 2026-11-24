@@ -323,7 +323,9 @@ func TestTokenNeverHandled(t *testing.T) {
 	}
 }
 
-func TestTokenCannotActTheTurnItAppears(t *testing.T) {
+// TestTokenAttacksButKeepsStanceTheTurnItAppears: an effect-summoned token may attack in
+// the turn it appears but may not change stance in it (EFX-006).
+func TestTokenAttacksButKeepsStanceTheTurnItAppears(t *testing.T) {
 	t.Run("summoned on the opponent's turn", func(t *testing.T) {
 		g, _ := humanSlimeKilled(t, &slimeFake{})
 		mustApply(t, g, human, "choose:attack:0")
@@ -345,8 +347,8 @@ func TestTokenCannotActTheTurnItAppears(t *testing.T) {
 		g := slimeDuel(t, &slimeFake{}, []*Unit{slimeUnit(2, 2, StanceAttack)}, []*Unit{unit(6, 0, StanceAttack, 1)})
 		mustApply(t, g, agent, "attack:0:0")
 		mustApply(t, g, agent, "choose:attack:0")
-		if hasPrefixID(g, agent, "attack:0:") {
-			t.Fatalf("token can attack the turn it appears: %v", legalIDs(g, agent))
+		if !hasPrefixID(g, agent, "attack:0:") {
+			t.Fatalf("token cannot attack the turn it appears: %v", legalIDs(g, agent))
 		}
 		mustApply(t, g, agent, "end_battle")
 		if hasPrefixID(g, agent, "stance:0") {

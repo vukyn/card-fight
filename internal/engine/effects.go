@@ -37,7 +37,7 @@ type EffectAPI interface {
 	// FreeSlots lists p's empty field slots in ascending order.
 	FreeSlots(p PlayerID) []int
 	// SummonToken places a token for p in an empty slot. It does not use up the turn's
-	// summon, and the token cannot attack or change stance in the turn it appears.
+	// summon, and the token may attack but cannot change stance in the turn it appears.
 	SummonToken(p PlayerID, slot int, stance Stance, c Card) error
 	// AddATK raises the ATK bonus of the unit that runs the effect by n (1-9), keeping its
 	// effective ATK at most MaxATK. It works only inside OnKill and inside OnActivate for a
@@ -147,11 +147,17 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
 	}
 	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true} // Printing is display-only
-	g := a.g
-	g.fields[p][slot] = &Unit{Card: tok, Stance: stance, SummonedTurn: g.turn, Attacked: true, StanceChanged: true}
-	s := slot
-	g.emit(Event{Player: p, Type: EvSummon, Card: &tok, Slot: &s, Detail: string(stance)})
+	a.g.placeEffectUnit(p, slot, stance, tok)
 	return nil
+}
+
+// placeEffectUnit puts a unit an effect summoned in p's empty slot and logs the summon.
+// It does not use the turn's summon. The unit may attack in the turn it appears but
+// cannot change stance in it.
+func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card) {
+	g.fields[p][slot] = &Unit{Card: c, Stance: stance, SummonedTurn: g.turn, StanceChanged: true}
+	s := slot
+	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &s, Detail: string(stance)})
 }
 
 func (a effectAPI) AddATK(n int) error {

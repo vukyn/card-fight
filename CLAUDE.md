@@ -183,7 +183,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     from the token data (any `name`/`atk`/`def` passed are ignored), and the token's printing
     follows the source card's (`manga`->`manga`, `colorless`->`colorless`, `fullart`->`fullart`,
     `foil`/`normal`->`normal`; `normal` when the token lacks it). It does not use the turn's
-    summon, and the token cannot attack or change stance in the turn it appears. A token has no
+    summon, and the token may attack but cannot change stance in the turn it appears. A token has no
     effect and vanishes when destroyed (no discard).
   - Scripts get no engine state, hands, deck order or RNG.
 - **Only cards with an effect fire:** the engine emits the `effect` event and calls the hook only
