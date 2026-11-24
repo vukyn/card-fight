@@ -5,7 +5,7 @@ import { Box, Text } from "@chakra-ui/react";
 import type { Card, CardInfo } from "@/types";
 import { ReplayArrow } from "@/components/board";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
-import { ARROW_MS, EFFECT_MS } from "@/consts";
+import { ARROW_MS, DRAW_STAGGER_MS, EFFECT_MS, SHUFFLE_MS } from "@/consts";
 import { useReducedMotion } from "@/hooks";
 import { cardArt, type BoardEffect, type EffectOwner, type HpAnchor } from "@/utils";
 import { ANCHOR } from "./anchors";
@@ -21,10 +21,18 @@ export interface EffectsLayerProps {
 }
 
 /** An effect with the viewport boxes it moves between. */
-type Placed =
+type Placed = (
 	| { kind: "arrow"; from: DOMRect; to: DOMRect }
 	| { kind: "hit"; at: string; rect: DOMRect; amount: number }
-	| { kind: "destroy" | "draw" | "summon"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card };
+	| { kind: "destroy" | "draw" | "summon"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card }
+	| { kind: "shuffle"; owner: EffectOwner; rect: DOMRect }
+) & {
+	/** When the item starts, in ms after the step: the i-th draw waits i × DRAW_STAGGER_MS, a shuffle waits for the flights before it. */
+	delay: number;
+};
+
+/** How long an item moves once it starts. */
+const lengthOf = (item: Placed) => (item.kind === "shuffle" ? SHUFFLE_MS : EFFECT_MS);
 
 const CARD = CARD_BOX.board;
 
@@ -40,34 +48,45 @@ function targetName(target: CursorPos | HpAnchor): string {
 	return typeof target === "string" ? target : `${target.row}-${target.idx}`;
 }
 
-/** Measures every effect against the table under `root`; an effect whose anchor is missing is dropped. */
+/**
+ * Measures every effect against the table under `root`; an effect whose anchor is missing is
+ * dropped. Draws are staggered (`DRAW_STAGGER_MS` apart) so a deal leaves the decks card by
+ * card; a shuffle starts once every flight placed before it has landed.
+ */
 function place(effects: BoardEffect[], root: Element): Placed[] {
 	const rect = (selector: string | undefined) => (selector ? root.querySelector(selector)?.getBoundingClientRect() : undefined);
 	const placed: Placed[] = [];
+	let draws = 0;
+	const flightsEnd = () => placed.reduce((end, item) => (item.kind === "arrow" || item.kind === "shuffle" ? end : Math.max(end, item.delay + EFFECT_MS)), 0);
 	for (const effect of effects) {
 		switch (effect.kind) {
 			case "arrow": {
 				const from = rect(targetSelector(effect.from));
 				const to = rect(targetSelector(effect.to));
-				if (from && to) placed.push({ kind: "arrow", from, to });
+				if (from && to) placed.push({ kind: "arrow", from, to, delay: 0 });
 				break;
 			}
 			case "hit": {
 				const at = rect(targetSelector(effect.at));
-				if (at) placed.push({ kind: "hit", at: targetName(effect.at), rect: at, amount: effect.amount });
+				if (at) placed.push({ kind: "hit", at: targetName(effect.at), rect: at, amount: effect.amount, delay: 0 });
 				break;
 			}
 			case "destroy": {
 				const from = rect(targetSelector(effect.from));
 				const to = rect(ANCHOR.pile(effect.owner, "discard"));
-				if (from && to) placed.push({ kind: "destroy", owner: effect.owner, from, to, card: effect.card });
+				if (from && to) placed.push({ kind: "destroy", owner: effect.owner, from, to, card: effect.card, delay: 0 });
 				break;
 			}
 			case "draw": {
 				const from = rect(ANCHOR.pile(effect.owner, "deck"));
 				const cards = effect.card ? root.querySelectorAll(ANCHOR.handCard(effect.card.id)) : undefined;
 				const to = cards?.[cards.length - 1]?.getBoundingClientRect() ?? rect(ANCHOR.hand(effect.owner));
-				if (from && to) placed.push({ kind: "draw", owner: effect.owner, from, to, card: effect.card });
+				if (from && to) placed.push({ kind: "draw", owner: effect.owner, from, to, card: effect.card, delay: draws++ * DRAW_STAGGER_MS });
+				break;
+			}
+			case "shuffle": {
+				const deck = rect(ANCHOR.pile(effect.owner, "deck"));
+				if (deck) placed.push({ kind: "shuffle", owner: effect.owner, rect: deck, delay: flightsEnd() });
 				break;
 			}
 			case "summon": {
@@ -79,7 +98,7 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 					effect.handIdx !== undefined && effect.handCount
 						? new DOMRect(hand.left + ((effect.handIdx + 0.5) * hand.width) / effect.handCount, hand.top, 0, hand.height)
 						: hand;
-				placed.push({ kind: "summon", owner: effect.owner, from, to, card: effect.card });
+				placed.push({ kind: "summon", owner: effect.owner, from, to, card: effect.card, delay: 0 });
 				break;
 			}
 		}
@@ -117,11 +136,58 @@ function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "
 			style={vector}
 			animationName={item.kind === "summon" ? "boardSummon" : "boardFly"}
 			animationDuration={`${EFFECT_MS}ms`}
+			animationDelay={`${item.delay}ms`}
 			animationTimingFunction="ease-in-out"
-			animationFillMode="forwards"
+			animationFillMode="both"
 			filter="drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6))"
 		>
 			{shown && art ? <CardFace card={shown} image={art.image} style={art.style} rarity={art.info?.rarity} size="board" /> : <CardBack size="board" />}
+		</Box>
+	);
+}
+
+/**
+ * A deck shuffle over the owner's deck pile: two card-back halves slide apart and back, twice.
+ * Under reduced motion only a highlight fades in over the pile.
+ */
+function Shuffle({ item, reduced }: { item: Extract<Placed, { kind: "shuffle" }>; reduced: boolean }) {
+	const { rect } = item;
+	const box = { position: "fixed" as const, left: `${rect.left}px`, top: `${rect.top}px`, w: `${rect.width}px`, h: `${rect.height}px` };
+	if (reduced) {
+		return (
+			<Box
+				data-effect="shuffle"
+				data-owner={item.owner}
+				{...box}
+				rounded="lg"
+				borderWidth="2px"
+				borderColor="cursor.ring"
+				animationName="fadeIn"
+				animationDuration={`${SHUFFLE_MS}ms`}
+				animationDelay={`${item.delay}ms`}
+				animationFillMode="both"
+			/>
+		);
+	}
+	return (
+		<Box data-effect="shuffle" data-owner={item.owner} {...box} display="grid" placeItems="center">
+			{[1, -1].map((side) => (
+				<Box
+					key={side}
+					data-shuffle-half
+					gridArea="1 / 1"
+					style={{ "--side": side } as CSSProperties}
+					animationName="deckShuffle"
+					animationDuration={`${SHUFFLE_MS / 2}ms`}
+					animationIterationCount="2"
+					animationDelay={`${item.delay}ms`}
+					animationTimingFunction="ease-in-out"
+					animationFillMode="both"
+					filter="drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5))"
+				>
+					<CardBack size="board" />
+				</Box>
+			))}
 		</Box>
 	);
 }
@@ -195,16 +261,21 @@ export function EffectsLayer({ effects, reducedMotion, catalog }: EffectsLayerPr
 
 	useEffect(() => {
 		if (effects.length === 0) return;
-		const motion = setTimeout(() => setMotionDone(effects), EFFECT_MS);
 		const arrow = setTimeout(() => setArrowDone(effects), ARROW_MS);
-		return () => {
-			clearTimeout(motion);
-			clearTimeout(arrow);
-		};
+		return () => clearTimeout(arrow);
 	}, [effects]);
 
+	// Motion ends once the last item (a staggered draw or a delayed shuffle) has finished.
+	useEffect(() => {
+		if (effects.length === 0 || placed?.effects !== effects) return;
+		const end = placed.items.reduce((last, item) => (item.kind === "arrow" ? last : Math.max(last, item.delay + lengthOf(item))), EFFECT_MS);
+		const motion = setTimeout(() => setMotionDone(effects), end);
+		return () => clearTimeout(motion);
+	}, [effects, placed]);
+
 	const items = placed?.effects === effects ? placed.items : [];
-	const motionOn = !reduced && motionDone !== effects;
+	const moving = motionDone !== effects;
+	const motionOn = !reduced && moving;
 	const arrowOn = arrowDone !== effects;
 
 	return (
@@ -212,6 +283,8 @@ export function EffectsLayer({ effects, reducedMotion, catalog }: EffectsLayerPr
 			{items.map((item, index) => {
 				const key = `${placed?.generation}-${index}`;
 				if (item.kind === "arrow") return arrowOn ? <ReplayArrow key={key} from={item.from} to={item.to} /> : null;
+				// A shuffle still shows under reduced motion, as a highlight fading in.
+				if (item.kind === "shuffle") return moving ? <Shuffle key={key} item={item} reduced={reduced} /> : null;
 				if (!motionOn) return null;
 				if (item.kind === "hit") return <Hit key={key} item={item} />;
 				return <Flight key={key} item={item} catalog={catalog} />;
