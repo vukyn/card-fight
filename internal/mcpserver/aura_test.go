@@ -2,6 +2,8 @@ package mcpserver
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -10,8 +12,8 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// TestMCPViewCarriesAura: the human fields two Goblin Kings; each counts the other, so the
-// agent's get_state shows atk_aura 1 on the opponent's units.
+// TestMCPViewCarriesAura: both seats field two Goblin Kings; each counts the other, so the
+// agent's get_state shows atk_aura 1 on its own units and on the opponent's.
 func TestMCPViewCarriesAura(t *testing.T) {
 	const text = `+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).`
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
@@ -21,20 +23,45 @@ func TestMCPViewCarriesAura(t *testing.T) {
 		t.Fatal(err)
 	}
 	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6}
-	human := make([]engine.Card, rs.DeckSize)
-	for i := range human {
-		human[i] = engine.Card{ID: "goblin_king", Name: "Goblin King", ATK: 8, DEF: 6, Text: text, Trigger: cards.TriggerOnField}
+	kings := make([]engine.Card, rs.DeckSize)
+	for i := range kings {
+		kings[i] = engine.Card{ID: "goblin_king", Name: "Goblin King", ATK: 8, DEF: 6, Text: text, Trigger: cards.TriggerOnField}
 	}
-	m, cs, _ := setupGame(t, rs, [2][]engine.Card{human, namedDeck(rs.DeckSize, "Agent%02d", "a")}, false, engine.WithEffects(runner))
-	mustPlay(t, m, 0, "summon:0:0:attack")
-	mustPlay(t, m, 0, "end_turn")
-	if txt, isErr := call(t, cs, "play", map[string]any{"action_id": "end_turn", "reason": "r"}); isErr {
-		t.Fatalf("agent end_turn: %s", txt)
+	m, cs, _ := setupGame(t, rs, [2][]engine.Card{kings, kings}, false, engine.WithEffects(runner))
+	agentPlay := func(id string) {
+		t.Helper()
+		if txt, isErr := call(t, cs, "play", map[string]any{"action_id": id, "reason": "r"}); isErr {
+			t.Fatalf("agent %s: %s", id, txt)
+		}
 	}
-	mustPlay(t, m, 0, "summon:0:1:attack")
+	for slot := range 2 {
+		mustPlay(t, m, 0, fmt.Sprintf("summon:0:%d:attack", slot))
+		mustPlay(t, m, 0, "end_turn")
+		agentPlay(fmt.Sprintf("summon:0:%d:attack", slot))
+		agentPlay("end_turn")
+	}
 	state, isErr := call(t, cs, "get_state", nil)
-	if isErr || strings.Count(state, `"atk_aura":1`) != 2 {
-		t.Fatalf("get_state (err %v) = %s", isErr, state)
+	if isErr {
+		t.Fatalf("get_state: %s", state)
+	}
+	var out struct {
+		View struct {
+			Me, Opponent struct {
+				Field []*struct {
+					ATKAura int `json:"atk_aura"`
+				} `json:"field"`
+			}
+		} `json:"view"`
+	}
+	if err := json.Unmarshal([]byte(state), &out); err != nil {
+		t.Fatal(err)
+	}
+	for side, field := range map[string][]*struct {
+		ATKAura int `json:"atk_aura"`
+	}{"me": out.View.Me.Field, "opponent": out.View.Opponent.Field} {
+		if len(field) < 2 || field[0] == nil || field[1] == nil || field[0].ATKAura != 1 || field[1].ATKAura != 1 {
+			t.Fatalf("%s field auras wrong: %s", side, state)
+		}
 	}
 }
 

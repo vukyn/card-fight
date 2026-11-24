@@ -221,7 +221,10 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     read-only: `draw`, `offer`, `summon_token`, `summon_card`, `add_atk` and `has_card` raise there
     (`has_card` because the aura is public on every view: it must never depend on a hidden hand or
     deck; `effectAPI.HasCard` also answers false there). Tokens never
-    have an aura. Views carry it as `atk_aura` (omitted when 0); no event when it changes.
+    have an aura. Views carry it as `atk_aura` (omitted when 0), capped to what fits under 99 so
+    `card.atk + atk_bonus + atk_aura` in a view is always the ATK battle uses; no event when it
+    changes. Its errors log at most once per card per minute (`fieldLogEvery`), since it runs on
+    every view and battle.
   - `ctx.count_own_field({name|contains, exclude_self})` (`EFX-007`): only in `on_field`. Exactly one
     of `name` (equality) or `contains` (substring), 1-40 characters, case-sensitive (Hiện diện's
     matching); counts monsters and tokens on the **owner's own** field, either stance. Optional
