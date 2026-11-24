@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"context"
 	"strings"
 	"testing"
 
@@ -35,4 +36,23 @@ func TestMCPViewCarriesAura(t *testing.T) {
 	if isErr || strings.Count(state, `"atk_aura":1`) != 2 {
 		t.Fatalf("get_state (err %v) = %s", isErr, state)
 	}
+}
+
+// TestPlayDescriptionGivesFullATK: the play tool tells the agent the same effective-ATK
+// formula as its prompt, aura included.
+func TestPlayDescriptionGivesFullATK(t *testing.T) {
+	_, cs, _ := setup(t, true)
+	res, err := cs.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range res.Tools {
+		if tool.Name == "play" {
+			if !strings.Contains(tool.Description, "card.atk + atk_bonus + atk_aura") {
+				t.Fatalf("play description: %s", tool.Description)
+			}
+			return
+		}
+	}
+	t.Fatal("no play tool")
 }

@@ -155,6 +155,10 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	}))
 	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "has_card(zone, id)", 2)
+		if hook == hookField {
+			// on_field's result is public on every view: it must not depend on hidden cards.
+			L.RaiseError("has_card is not allowed in %s", hookField)
+		}
 		zone := zoneArg(L, "has_card", 1)
 		id := stringArg(L, "has_card", 2, "id")
 		L.Push(lua.LBool(api.HasCard(zone, id)))

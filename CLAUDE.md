@@ -161,8 +161,8 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
 - **Narrow API (v4):**
-  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)` and `on_activate(ctx)` are the four triggers; a script defines exactly the
-    one its card's `effect.trigger` names (`destroyed`, `graveyard`, `kill`, or `per_turn` / `from_graveyard`, which both name `on_activate`). `choice_options(ctx)` and
+  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)`, `on_activate(ctx)` and `on_field(ctx)` are the five trigger hooks; a script defines exactly the
+    one its card's `effect.trigger` names (`destroyed`, `graveyard`, `kill`, `per_turn` / `from_graveyard`, which both name `on_activate`, or `on_field`). `choice_options(ctx)` and
     `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
   - `ctx.owner` (0/1) and `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back).
   - `ctx.draw(player, n)`: player 0/1, integer `1 <= n <= 5`, anything else is a script error;
@@ -190,7 +190,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     summon, and the token may attack but cannot change stance in the turn it appears. A token has no
     effect and vanishes when destroyed (no discard).
   - `ctx.has_card(zone, id)` (`EFX-006`): `zone` `"hand"` or `"deck"`, the **owner's own** only;
-    true when at least one card with that id is there (no order, no count). Allowed in every hook.
+    true when at least one card with that id is there (no order, no count). Allowed in every hook except `on_field`.
   - `ctx.summon_card(zone, id, slot, stance)` (`EFX-006`): only in `on_choice` (a script error
     elsewhere). Takes the **first** card with that id from the owner's own hand (lowest index) or
     deck (nearest the top) into the owner's empty slot; a deck take reshuffles that deck with the
@@ -206,7 +206,9 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     returns the unit's ATK bonus, an integer 0-99; anything else, a script error or the deadline is
     logged with the card id and counts as 0. The engine calls it (through the optional
     `engine.FieldEffects`) **whenever it reads that unit's ATK**: battle and every view. It is
-    read-only: `draw`, `offer`, `summon_token`, `summon_card` and `add_atk` raise there. Tokens never
+    read-only: `draw`, `offer`, `summon_token`, `summon_card`, `add_atk` and `has_card` raise there
+    (`has_card` because the aura is public on every view: it must never depend on a hidden hand or
+    deck; `effectAPI.HasCard` also answers false there). Tokens never
     have an aura. Views carry it as `atk_aura` (omitted when 0); no event when it changes.
   - `ctx.count_own_field({name|contains, exclude_self})` (`EFX-007`): only in `on_field`. Exactly one
     of `name` (equality) or `contains` (substring), 1-40 characters, case-sensitive (Hiện diện's
@@ -222,6 +224,8 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   that is not a token (`toGraveyard`): destroyed on the field, or discarded from the hand in the End
   phase. A card has one trigger, so one effect runs. Goblin Scout is `graveyard` (it draws when
   destroyed *and* when discarded); Slime is `destroyed`. A nil `*Runner` handles nothing.
+  `on_field` is the exception: it is continuous, never fires, and emits no `effect` (or any) event;
+  the engine only reads it for ATK.
 - **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
   fails at its top level, defines no known hook, defines an unknown `on_*` function, defines more
   than one trigger hook, defines a trigger hook that does not match the card's

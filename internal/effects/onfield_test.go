@@ -72,6 +72,7 @@ func TestOnFieldReadOnly(t *testing.T) {
 		"summon_token": `ctx.summon_token(0, 1, "attack", { id = "probe_token" })`,
 		"add_atk":      `ctx.add_atk(1)`,
 		"summon_card":  `ctx.summon_card("hand", "x", 1, "attack")`,
+		"has_card":     `if ctx.has_card("hand", "x") then return 7 end`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			r, l := loadField(t, fieldScript(call+"\n  return 5"))

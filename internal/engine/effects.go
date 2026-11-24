@@ -271,6 +271,9 @@ func (g *Game) effectiveATK(p PlayerID, slot int) int {
 }
 
 func (a effectAPI) HasCard(zone Zone, id string) bool {
+	if a.hook == hookField {
+		return false // the aura is shown to both seats, so on_field must not see hidden cards
+	}
 	pile := a.pile(zone)
 	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id })
 }

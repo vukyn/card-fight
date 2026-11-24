@@ -132,6 +132,11 @@ func TestFieldHookReadOnly(t *testing.T) {
 	if got := api.CountOwnField("Goblin Scout", "", true); got != 1 {
 		t.Fatalf("count by name %d", got)
 	}
+	// The aura is public on every view, so on_field must not see hidden cards.
+	g.hands[human] = []Card{{ID: "secret", Name: "Secret"}}
+	if api.HasCard(ZoneHand, "secret") || api.HasCard(ZoneDeck, "a") {
+		t.Fatal("HasCard answered inside on_field")
+	}
 	choice := effectAPI{g: g, hook: hookChoice, owner: human, slot: -1}
 	if got := choice.CountOwnField("", "Goblin", false); got != 0 {
 		t.Fatalf("CountOwnField outside on_field = %d", got)
