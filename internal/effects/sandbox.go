@@ -127,6 +127,30 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 		}
 		return 0
 	}))
+	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "has_card(zone, id)", 2)
+		zone := zoneArg(L, "has_card", 1)
+		id := stringArg(L, "has_card", 2, "id")
+		L.Push(lua.LBool(api.HasCard(zone, id)))
+		return 1
+	}))
+	ctx.RawSetString("summon_card", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "summon_card(zone, id, slot, stance)", 4)
+		if hook != hookChoice {
+			L.RaiseError("summon_card is only allowed in %s, not in %s", hookChoice, hook)
+		}
+		zone := zoneArg(L, "summon_card", 1)
+		id := stringArg(L, "summon_card", 2, "id")
+		slot := intArg(L, "summon_card", 3, "slot", 0, maxSlot)
+		stance := stringArg(L, "summon_card", 4, "stance")
+		if stance != string(engine.StanceAttack) && stance != string(engine.StanceDefense) {
+			L.RaiseError("summon_card: stance must be \"attack\" or \"defense\", got %q", stance)
+		}
+		if err := api.SummonCard(zone, id, slot, engine.Stance(stance)); err != nil {
+			L.RaiseError("summon_card: %v", err)
+		}
+		return 0
+	}))
 	ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "add_atk(n)", 1)
 		if hook != hookKill && hook != hookActivate {
@@ -162,6 +186,24 @@ func intValue(L *lua.LState, fn string, v lua.LValue, name string, lo, hi int) i
 		L.RaiseError("%s: %s must be an integer from %d to %d, got %s", fn, name, lo, hi, v.String())
 	}
 	return int(f)
+}
+
+// stringArg returns argument i as a string, or raises a script error.
+func stringArg(L *lua.LState, fn string, i int, name string) string {
+	v, ok := L.Get(i).(lua.LString)
+	if !ok {
+		L.RaiseError("%s: %s must be a string, got %s", fn, name, L.Get(i).String())
+	}
+	return string(v)
+}
+
+// zoneArg returns argument i as a zone ("hand" or "deck"), or raises a script error.
+func zoneArg(L *lua.LState, fn string, i int) engine.Zone {
+	z := engine.Zone(stringArg(L, fn, i, "zone"))
+	if z != engine.ZoneHand && z != engine.ZoneDeck {
+		L.RaiseError("%s: zone must be \"hand\" or \"deck\", got %q", fn, string(z))
+	}
+	return z
 }
 
 // stringField returns t[key] as a string, or raises a script error.
