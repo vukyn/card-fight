@@ -142,6 +142,8 @@ export interface GameEvent {
   detail?: string;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;
+  /** Where an effect summon took the card from; only "deck" is sent (EFX-006). */
+  from?: "deck";
   reason?: string;
 }
 

@@ -167,6 +167,9 @@ type Event struct {
 	Slot   *int      `json:"slot,omitempty"` // field slot a summon went into; a pointer so slot 0 still serialises
 	Amount int       `json:"amount,omitempty"`
 	Detail string    `json:"detail,omitempty"`
+	// From is "deck" on the summon event of a card an effect took from the deck (EFX-006),
+	// so the UI flies it from the deck pile; empty everywhere else.
+	From string `json:"from,omitempty"`
 }
 
 var (

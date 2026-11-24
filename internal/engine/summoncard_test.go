@@ -235,3 +235,30 @@ func TestHasCardOwnerOnly(t *testing.T) {
 		t.Fatalf("decision %+v with no whelp of the owner's", g.decision)
 	}
 }
+
+// TestSummonCardEventNamesDeck: a deck take marks its summon event from "deck" so the UI flies
+// the card from the deck pile; a hand take and a token leave it empty.
+func TestSummonCardEventNamesDeck(t *testing.T) {
+	for _, tc := range []struct {
+		zone Zone
+		want string
+	}{{ZoneDeck, "deck"}, {ZoneHand, ""}} {
+		g := setup(t)
+		g.hands[human] = []Card{whelp}
+		g.decks[human] = []Card{whelp}
+		before := len(g.log)
+		if err := choiceAPI(g, human).SummonCard(tc.zone, "whelp", 0, StanceAttack); err != nil {
+			t.Fatal(err)
+		}
+		if e := g.log[len(g.log)-1]; len(g.log) != before+1 || e.Type != EvSummon || e.From != tc.want {
+			t.Fatalf("%s: event %+v, want summon from %q", tc.zone, e, tc.want)
+		}
+	}
+	g := setup(t)
+	if err := choiceAPI(g, human).SummonToken(human, 0, StanceAttack, Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if e := g.log[len(g.log)-1]; e.From != "" {
+		t.Fatalf("token summon from %q", e.From)
+	}
+}
