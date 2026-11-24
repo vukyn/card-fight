@@ -33,6 +33,16 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-007` | done | "Trên sân" continuous effects (`on_field`, `ctx.count_own_field`, `atk_aura`); Goblin King +1 ATK per other Goblin on your field |
 | `EFX-008` | open | Goblin Queen: "Mỗi lượt: triệu hồi 1 Goblin từ tay" (card, slot, stance in three steps; the card step private to the decider) |
 | `EFX-009` | open | "Triệu hồi đặc biệt" keyword for effect summons, coloured mid-sentence; Slime and Dragon Egg texts reworded |
+| `EFX-010` | open | Dragon Egg's hand/deck choice becomes private to the decider (no "Whelp in hand: yes/no" for the opponent) |
+| `EFX-011` | open | Dragon Whelp: Tiêu diệt adds a counter (max 2); sacrifice it with 2 counters to special-summon Legendary Dragon from hand or deck |
+| `EFX-012` | open | Phoenix Warrior: Hiến tế 2; survives being destroyed in battle once per turn (reset at every turn end) |
+| `EFX-013` | open | Goblin Warrior gets Khiêu khích (data only) |
+| `EFX-014` | open | Shadow Assassin: after a battle or direct attack resolves and it survives, it must return to its owner's hand (not after a `targeted` self-destruct) |
+| `EFX-015` | open | Elite Swordsman and Dark Knight cost Hiến tế 1 (data only) |
+| `EFX-016` | open | Squire evolves: Thiện counters (turn ended without attacking) and Ác counters (Tiêu diệt) coexist; sacrifice with 2 of one kind to special-summon Elite Swordsman or Dark Knight |
+| `EFX-017` | open | More than one effect per card (prerequisite of `EFX-011`, `EFX-016`, `EFX-018`, `EFX-019`) |
+| `EFX-018` | open | Elite Swordsman: Bị phá: special-summon a Squire from hand, graveyard or deck; Trên sân: +1 ATK to your other monsters |
+| `EFX-019` | open | Dark Knight: the monster it attacks fights at −2 ATK / −2 DEF (that battle only); Mỗi lượt: pay 2 HP first to attack once more |
 | `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`; choices shipped with Slime) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
@@ -49,6 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
 | `CRD-002` | open | YAML loader accepts unknown fields and empty names |
+| `CRD-003` | open | Remove Bat Swarm, Shield Bearer and Iron Fortress; replace them with forest-themed monsters (Elf, Dark Elf, …) |
 | `SRV-001` | open | A force-replaced match stays in the server map and still accepts plays |
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
 | `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
@@ -189,6 +200,88 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       → `internal/effects/sandbox.go` (`summon_card`, `has_card`), `internal/engine/decision.go` (`ValidateOptions`), `data/cards/effects/dragon_egg.lua` (the nearest pattern), spec `docs/superpowers/specs/2026-11-24-dragon-egg-hatch-design.md`.
 
+- [ ] `EFX-010` **Dragon Egg's options tell the opponent whether the owner's hand and deck hold a Dragon Whelp; the owner wants that choice private.**
+      Raised 2026-11-25 by the owner. Today this is the documented exception in CLAUDE.md's **Hidden information** (`EFX-006`): `Từ tay` / `Từ deck` present or absent, and "no decision while a slot is free" means neither holds one.
+      **Wanted:** the opponent learns only the Whelp that is summoned and where it came from (the `summon` event's `from: "deck"` and the hand/deck counts already show the source). Reuse the private-decision mechanism `EFX-008` needs (options visible to the decider only, in WS and MCP), so build `EFX-008`'s first. **Owner decision (2026-11-25): with no Whelp in hand or deck, the Egg still opens a (private) decision whose only option is `Bỏ qua`**, so "no decision" never tells the opponent the Whelp is missing. **Owner decision (2026-11-25): a full field also shows the lone `Bỏ qua`, and the decision opens only after the Egg has left the field**, so its slot counts as free for the Whelp. That order already holds today: the Egg is removed when destroyed and the offer opens after the action resolves (`openNextDecision`), so `free_slots` sees the Egg's slot empty. The field can then be full only if an earlier queued decision filled that slot; keep a test that pins "Egg's slot is offered". ⚠️ Today an empty option list drops the offer, so the lone-`Bỏ qua` case needs the script (or the engine) to return it explicitly. Remove the exception from CLAUDE.md when done; `TestDecisionNoHandLeak`-style test.
+      → `data/cards/effects/dragon_egg.lua`, `internal/engine/decision.go`, `internal/engine/view.go` (`viewDecision`), CLAUDE.md § Hidden information.
+
+- [ ] `EFX-011` **Dragon Whelp (7/5, epic) has no effect; the owner wants it to grow toward a Legendary Dragon.**
+      Raised 2026-11-25 by the owner: "Mỗi lần tiêu diệt quái được cộng dồn 1 token (max 2). Hy sinh lá này với 2 token có thể triệu hồi Legendary Dragon từ tay hoặc deck." Nothing built; read from the code at `c34a640`, not measured.
+
+      **Owner decision (2026-11-25): it is a counter ("counter" in the card text), not a token monster** ("token" in the request was a slip; tokens are summoned monsters like Slime con). **The counter gain is passive** (Tiêu diệt), **the sacrifice is the activated effect** (the owner chooses it).
+
+      **What is missing.**
+      - **Counters do not exist.** A unit needs a public counter (`Unit.Counters`, in the views, lost when it leaves the field), a Lua call to add one with a cap (`ctx.add_counter(1)`, max 2), and a way to read it.
+      - ⚠️ **A card has one trigger** (CLAUDE.md, load rules). This card needs two: Tiêu diệt (gain a counter) and an activation (sacrifice itself). Either allow a second effect on one card (a load-rule and keyword change: owner decision) or express both in one hook.
+      - **"Hy sinh lá này" as an activation cost.** Activation today (`per_turn`, `EFX-005`) pays nothing. Here the Whelp leaves the field to the graveyard as the price (a sacrifice: no Bị phá, Xuống mộ only, as in `RUL-005`), legal only with 2 counters, in Main 1/2, while a Legendary Dragon is in hand or deck.
+      - **The summon** is a Triệu hồi đặc biệt (`EFX-009`) of `legendary_dragon` from hand or deck: it ignores the Dragon's Hiến tế 2 and does not use the turn's summon; a deck take reshuffles. The source choice should be private like `EFX-010`. The Dragon can take the Whelp's freed slot.
+      - Tiêu diệt fires only when the Whelp attacks and survives (`EFX-004`), so the counter needs two winning attacks.
+      → `internal/engine/battle.go` (`kill`), `internal/engine/actions.go` (activate), `internal/effects/sandbox.go`, `internal/cards/cards.go` (one trigger per card), `data/cards/effects/legendary_dragon.lua`.
+
+- [ ] `EFX-012` **Phoenix Warrior (7/6, legendary) has no cost and no effect; the owner wants "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**
+      Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured.
+
+      **The cost is data only:** **owner decision (2026-11-25): Hiến tế 2**, i.e. `cost: { sacrifice: 2 }`, which already works (`RUL-005`); the original request said 1.
+
+      ⚠️ **"Mỗi lượt" already names an activated effect** (`per_turn`, `EFX-005`: the owner presses Kích hoạt). This one is passive: it saves the Phoenix automatically. Using the same keyword for both would mislead players and the agent; it needs its own keyword (e.g. "Bất tử 1 lần mỗi lượt") or different wording. Owner decision.
+
+      **Owner decisions (2026-11-25):**
+      - **It stops only destruction in battle** (attacking or attacked). Self-destruct (`RUL-005`), future destroy effects and sacrifice are never stopped.
+      - **The use resets at the end of every turn** (whoever's turn), so it can save the Phoenix once in the opponent's turn and once in its owner's.
+      - In a battle it survives: the battle damage to HP still applies as the table says (only the destruction is cancelled), the attacker's Tiêu diệt does not fire (the defender was not destroyed), and Bị phá / Xuống mộ do not fire. An event is needed (e.g. `protect`) so the UI and the log show why it stayed.
+      - It needs per-unit state "used this turn", like `Unit.Activated`, shown in the views.
+      → `internal/engine/battle.go` (`destroy`), `internal/engine/selfdestruct.go`, `internal/engine/phase.go` (turn-start resets), `internal/cards/keywords.go`.
+
+- [ ] `EFX-013` **Goblin Warrior (3/3, common) has no effect; the owner chose Khiêu khích for it.**
+      Raised 2026-11-25 by the owner, out of three proposals (Bị phá: special-summon a Goblin Scout from deck; Khiêu khích; Trên sân: +1 DEF per other Goblin). **Data only:** `taunt: true` in `data/cards/basic.yaml` (`RUL-006`, shipped, no card had it yet). It shields Goblin King and Queen. Check the keyword chip on its rules line and the agent seeing `taunt` (`TestPromptExplainsDecisions`-style); no engine change.
+
+- [ ] `EFX-014` **Shadow Assassin (5/2, common) has no effect; the owner wants "sau khi tấn công, thu hồi lên tay".**
+      Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured.
+      **What is new:** returning a field unit to its owner's hand. The timing exists: `after_attack` (`RUL-005` self-destruct) runs after the attack has resolved; this is the same moment with "to hand" instead of "destroyed".
+      **Owner decisions (2026-11-25):** **compulsory** (no decision). **The rule: once a battle or a direct attack has actually resolved (damage applied) and the Assassin is still on the field, it returns to its owner's hand.** The battle's outcome does not matter.
+
+      | case | returns? |
+      | --- | --- |
+      | direct attack, the opponent takes damage | yes |
+      | destroys its target and survives | yes |
+      | target in defense with higher DEF survives, the Assassin's owner takes the difference, the Assassin survives | yes |
+      | tie, both destroyed | no (it is gone) |
+      | it loses and is destroyed | no |
+      | its target self-destructs on `targeted` | **no**: no battle took place, so no damage was computed |
+
+      ⚠️ This differs from `after_attack`, which also fires after a `targeted` self-destruct: do not reuse that check as-is. An earlier reading ("only after a kill") was replaced by this rule on 2026-11-25. Returning is not a destruction and not a sacrifice: no Bị phá, no Xuống mộ, and `ATKBonus` / `atk_aura` / counters are lost. The card in hand counts toward the 5-card limit (End-phase discard). It frees the slot and can be summoned again only with a normal summon. An event is needed (e.g. `return`), and the hand card is public at that moment (it came from the field). Keyword: likely a new one (e.g. "Thu hồi") with its own condition, or a new `self_destruct`-like condition list; decide in the design.
+      → `internal/engine/selfdestruct.go` (`afterAttack`), `internal/engine/battle.go`, `internal/cards/keywords.go`.
+
+- [ ] `EFX-015` **Elite Swordsman (6/4, epic) and Dark Knight (8/4, epic) cost nothing extra; the owner wants Hiến tế 1 on both.**
+      Raised 2026-11-25 by the owner. **Data only:** `cost: { sacrifice: 1 }` on both cards (`RUL-005`, shipped). A Squire evolution path to them (Thiện → Elite Swordsman, Ác → Dark Knight) is `EFX-016`.
+
+- [ ] `EFX-016` **Squire (3/2, common) has no effect; the owner chose an evolution path: Thiện → Elite Swordsman, Ác → Dark Knight.**
+      Raised 2026-11-25; the owner picked "evolve by how you play" (option A) over "evolve by a price" (option B: sacrifice, or sacrifice + 3 HP for the Ác path). Nothing built; read from the code, not measured.
+      **The effect (wording settles in the design):**
+      - *Thiện:* at the end of its owner's turn, if the Squire did not attack this turn, it gains 1 Thiện counter (passive).
+      - *Ác:* when it destroys a monster in battle and survives (Tiêu diệt, `EFX-004`), it gains 1 Ác counter (passive).
+      - *Activated (Mỗi lượt, `EFX-005`):* sacrifice the Squire with 2 counters of one kind to Triệu hồi đặc biệt (`EFX-009`) Elite Swordsman (2 Thiện) or Dark Knight (2 Ác) from hand or deck; the choice private like `EFX-010`. It ignores their Hiến tế 1 (`EFX-015`) and does not use the turn's summon: that is why the path beats sacrificing the Squire for a normal summon.
+      **Shares its machinery with Dragon Whelp (`EFX-011`)**: counters on a unit, more than one effect on one card, a self-sacrifice activation, a private hand/deck summon. Build `EFX-011` first. ⚠️ New here: **two counter kinds** on one unit, and a **new trigger** "own turn end, if it did not attack" (`Unit.Attacked` is reset at turn start, so read it at End phase start, next to `own_turn_end` self-destruct). **Owner decision (2026-11-25): the two kinds coexist** (a Squire can hold Thiện and Ác counters at once; each kind capped at 2 is the natural reading, confirm in the design). With 2 of each, the owner picks which evolution in the private choice.
+      → `internal/engine/phase.go` (End phase start), `internal/engine/battle.go` (`kill`), `EFX-011`, `EFX-017`.
+
+- [ ] `EFX-017` **A card can carry only one effect (one trigger); Dragon Whelp, Squire, Elite Swordsman and Dark Knight each need two.**
+      Raised 2026-11-25 as the shared prerequisite of `EFX-011`, `EFX-016`, `EFX-018` and `EFX-019`. Read from the code, not measured.
+      **What exists.** Card YAML has one `effect: {trigger, script, text}`; `effects.Load` rejects a script that defines more than one trigger hook (`definedTriggerHooks`, "a card has one trigger"); the views carry one `trigger` + `text`; `EffectText` renders one keyword + body; the agent prompt and the keyword chips assume one.
+      **Needed:** a list of effects per card (e.g. `effects: [{trigger, text}, …]` with one script defining one hook per trigger), each shown as its own " · "-separated line in `RulesText`, each keyword coloured, and the load rules rewritten (each listed trigger needs its hook; no hook for an unlisted trigger). ⚠️ This is a sweep: `cards.go` validation, `effects.Load`/`matchTrigger`, `engine.Card.Trigger`/`Text` (used by `Handles` gates in battle, activation and `atkAura`), `/api/cards`, the views, `EffectText`, `cardLabel`, the agent prompt, HowToPlay and every text guard test. Owner decision on the YAML shape before building; build it before the four cards above.
+      → `internal/cards/cards.go`, `internal/effects/effects.go`, `internal/engine/types.go` (`Card`), `ui/src/components/card/EffectText.tsx`.
+
+- [ ] `EFX-018` **Elite Swordsman (6/4, epic, Thiện) has no effect; the owner chose two, to make up for its lower ATK than Dark Knight's.**
+      Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured. Needs `EFX-017` (two effects), `EFX-009` (keyword) and the private choice of `EFX-008`/`EFX-010`.
+      - **Bị phá: Triệu hồi đặc biệt 1 Squire from hand, graveyard or deck.** Like Dragon Egg, plus a **new zone: the owner's graveyard** (`summon_card` takes `hand`/`deck` only today; the graveyard is public, so that source needs no privacy, but hand vs deck does). Several Squires: the first match per zone, as `summon_card` does. A deck take reshuffles.
+      - **Trên sân: +1 ATK to the owner's other monsters** (own field only, the Elite itself excluded, tokens included: confirmed by the owner 2026-11-25). ⚠️ `on_field` (`EFX-007`) can raise only the unit's own ATK; an aura **given to other units** is new: the engine must sum, for each unit, the bonuses granted by every aura source on its field (two Elites give +2), and the views must show it (`atk_aura` today means "this unit's own aura"). Decide whether one `atk_aura` field carries the sum from all sources.
+      → `internal/engine/effects.go` (`atkAura`, `SummonCard` zones), `data/cards/effects/dragon_egg.lua` (pattern).
+
+- [ ] `EFX-019` **Dark Knight (8/4, epic, Ác) has no effect; the owner chose two.**
+      Raised 2026-11-25 by the owner: "khi đánh quái đối phương -2 ATK/-2 DEF; mỗi lượt, tiêu 2 máu để đánh thêm 1 lần nữa". Nothing built; read from the code, not measured. Needs `EFX-017` (two effects).
+      - **When it attacks a monster, that monster gets −2 ATK / −2 DEF for that battle only.** **Owner decision (2026-11-25):** the reduction applies only while the ATK/DEF difference of the battle is computed, then the target is back to its printed stats. Example: a 6/4 target attacked by the Knight fights as 4/2; after the damage is computed it is 6/4 again (if it survives). Stats floor at 0. Not on a direct attack; if the target self-destructs on `targeted`, there is no battle and nothing changes. It is a battle-time modifier, not a stored debuff: no new `Unit` field, no event needed beyond the battle (the log line should say the target fought at −2/−2). ⚠️ It must combine with the target's own `ATKBonus` / `atk_aura` (subtract from the effective value) and with the Knight's own aura if any.
+      - **Mỗi lượt: pay 2 HP to attack one more time.** **Owner decision (2026-11-25): the HP is paid first**, as an activation in Main 1 (or Main 2, where it is useless) before the attack it buys; it grants this Knight one extra attack in this turn's Battle (an "extra attacks left" count on the unit, cleared at turn end; `Unit.Attacked` alone cannot express two attacks). The payment follows Trả máu: legal only while HP > 2, never ends the game, emits a `cost` event. Once per turn (`Unit.Activated`).
+      → `internal/engine/battle.go`, `internal/engine/actions.go` (attack legality, activation phases), `internal/engine/types.go` (`Unit`).
+
 - [ ] `RUL-009` **Hiến tế takes any own monsters; Goblin Queen's cost "Hiến tế (1 "Goblin")" needs it to take only monsters whose name matches.**
       Raised 2026-11-25 with `EFX-008`. Nothing built; read from the code, not measured.
 
@@ -213,6 +306,17 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
+
+- [ ] `CRD-003` **Bat Swarm, Shield Bearer and Iron Fortress do not fit the set; the owner wants them replaced by forest-themed monsters (Elf, Dark Elf, …).**
+      Raised 2026-11-25 by the owner. The new cards (names, stats, rarity, effects, art) are not designed yet: owner decision. Read from the repo at `c34a640`, not measured.
+
+      | card | no | stats | rarity | used by |
+      | --- | ---: | --- | --- | --- |
+      | `bat_swarm` | 4 | 3/1 | common | decks `aggro`, `balanced` |
+      | `shield_bearer` | 6 | 2/5 | common | deck `balanced` |
+      | `iron_fortress` | 14 | 3/7 | rare | deck `balanced` |
+
+      None is in `data/packs/bas_booster.yaml` or has an art file. ⚠️ **Removing them touches more than the YAML:** both decks (a deck line naming a missing card is a load error, and the decks are 30 cards; the owner rebuilds them anyway, `EFX-006`), `internal/cards/cards_test.go`, and UI fixtures and stories that use them by id (`ui/src/fixtures/cards.ts`, `fixtures/scenarios.ts`, `help/examples.ts`, `utils/boardEffects.test.ts`, the `FieldRow`, `CardFace`, `Catalog`, `DuelTable`, `EffectsLayer`, `ReplayArrow` and `DuelPage` stories). The fixtures are standalone data, so they may keep the old ids or switch to the new cards. **Owner decision (2026-11-25): the new cards take the freed collection numbers 4, 6 and 14.** Every new card needs its art prompt in `data/cards/art/<id>.md` when art lands.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.
