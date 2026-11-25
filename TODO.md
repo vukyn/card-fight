@@ -44,6 +44,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-017` | done | More than one effect per card: `effects: {script, list: [{trigger, text}]}`, one hook per listed trigger, `ctx.trigger` |
 | `EFX-018` | done | Elite Swordsman: Bị phá: special-summon a Squire from hand, graveyard or deck; Trên sân: +1 ATK to your other monsters |
 | `EFX-019` | done | Dark Knight: the monster it attacks fights at −2 ATK / −2 DEF (that battle only); Mỗi lượt: pay 2 HP first to attack once more |
+| `EFX-020` | open | Bất tử / Thu hồi orderings that are right in code but pinned by no test |
+| `EFX-021` | open | A card Thu hồi returned sits at a known hand index, so the opponent can track it afterwards (owner decision) |
 | `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`; choices shipped with Slime) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
@@ -61,6 +63,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
 | `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
+| `CRD-004` | open | The `undying` load error says "out of range 1-9" for a negative value, though 0 is valid |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -82,6 +85,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-014` | done | Catalog detail: read a card's Lua script and art prompt record in a viewer dialog with copy buttons (`S` / `P`) |
 | `WEB-015` | done | Shop: Enter on a pack tile picks the pack and opens it at once |
 | `WEB-016` | done | Detail card faces: the rules text box is capped and shrinks its font, so long rules no longer shrink the art |
+| `WEB-017` | open | Draw and Thu hồi flights aim at the newest hand copy by card id; `drawDelays`' comment states a false invariant |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -337,6 +341,35 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
 
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
+
+- [ ] `EFX-020` **Three Bất tử / Thu hồi orderings are right in the code today but no test pins them.**
+      Raised 2026-11-26 in the final review of `EFX-012`/`EFX-014`. Unmeasured beyond reading `internal/engine/battle.go`.
+      - **A saved defender:** the attacker's `after_attack` self-destruct still runs.
+      - **A recaller that self-destructs `after_attack`:** it does not return. `recall` checks the same `*Unit` is still in its slot.
+      - **A battle (not a direct attack) that ends the game:** the recaller stays, because of the `g.over` guard. Only the direct-attack case is tested (`TestRecallNotAfterGameOver`).
+
+      The Bất tử reset test calls `drawPhase()` directly instead of passing a real `end_turn`. That was a ruling: same code path.
+      → `internal/engine/undying_test.go`, `internal/engine/recall_test.go`.
+
+- [ ] `EFX-021` **A card Thu hồi returned goes to the end of its owner's hand, so the opponent knows its hand index and can follow it.**
+      Raised 2026-11-26 in the final review of `EFX-014`. Read from the code, not measured.
+
+      The card's identity is public anyway: it was on the field and the `return` event names it. After that it should be hidden like any hand card. Knowing its index lets the opponent tell whether a later summon or discard is that card. The spec only says "hidden like any hand card"; the owner has not decided whether a known index matters.
+
+      If it does, the fix is to put the returned card at a random hand position with `g.rng` (deterministic, so a seed still replays) and change the UI's hidden-until-it-lands logic, which assumes the card is last.
+      → `internal/engine/battle.go` (`recall`), `ui/src/utils/boardEffects.ts` (`drawDelays`, `handArrivals`).
+
+- [ ] `CRD-004` **`undying: -1` fails to load with "undying -1 out of range 1-9", but 0 is valid (it means no Bất tử).**
+      Raised 2026-11-26 in the final review of `EFX-012`. Cosmetic: the value is refused correctly; only the message is misleading.
+      Wanted: "out of range 0-9 (0 = none)", or "must be 1-9 when set".
+      → `internal/cards/cards.go` (the `maxUndying` check), `TestUndyingParsed`.
+
+- [ ] `WEB-017` **Draw and Thu hồi flights land on the newest hand copy of the card id, so two copies of one card arriving in the same step land on the same card.**
+      Raised 2026-11-26 in the final review of `EFX-014`. Read from the code, not reproduced.
+      Example: an `on_kill` draw brings a second Shadow Assassin, then the Assassin returns in the same step. Both flights land on the last copy, and the drawn card's own place gets no flight. Display only, and rare.
+      Wanted: aim each flight at its hand index from `handArrivals` instead of searching by id.
+      ⚠️ **The `drawDelays` comment is false.** It says draws and returns never share a step. They can: a kill draw, or a defender's Bị phá / Xuống mộ draw, comes before the `return` in the same `attack` step. The code is still right, because those draws always come before the return, matching the order cards are appended to the hand. Fix the comment with this item, and add a test where a kill draw and your own return share a step.
+      → `ui/src/components/duel/EffectsLayer.tsx` (`place`), `ui/src/utils/boardEffects.ts` (`drawDelays`).
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.
