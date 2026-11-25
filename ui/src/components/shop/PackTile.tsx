@@ -6,10 +6,12 @@ export interface PackTileProps {
 	pack: Pick<PackInfo, "name" | "series" | "image">;
 	selected?: boolean;
 	onSelect?: () => void;
+	/** Enter on the tile: picks the pack and opens it at once (a click only picks it). */
+	onOpen?: () => void;
 }
 
 /** A pack drawn from tokens (series name + code), or its art when it has one. Bobs under hover and focus. */
-export function PackTile({ pack, selected = false, onSelect }: PackTileProps) {
+export function PackTile({ pack, selected = false, onSelect, onOpen }: PackTileProps) {
 	const { reducedMotion } = useReducedMotion();
 	const bob = reducedMotion
 		? undefined
@@ -18,6 +20,14 @@ export function PackTile({ pack, selected = false, onSelect }: PackTileProps) {
 		<chakra.button
 			type="button"
 			onClick={onSelect}
+			onKeyDown={(event) => {
+				// Enter opens; preventDefault keeps it from also firing the click. A held Enter never repeats the open.
+				if (event.key !== "Enter" || !onOpen) return;
+				event.preventDefault();
+				if (event.repeat) return;
+				onSelect?.();
+				onOpen();
+			}}
 			aria-pressed={selected}
 			data-bob={reducedMotion ? "off" : "on"}
 			position="relative"

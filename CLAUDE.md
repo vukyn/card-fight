@@ -376,8 +376,9 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   in a form field it blurs, else an open detail closes, else it leaves to the start screen. While `SourceDialog` is open, Esc closes only it and every catalog key stands down (`sourceOpen`). A filter
   change re-clamps the cursor and the detail follows it (closed when nothing matches). The grid is
   `sortCatalog(filterCatalog(...))`; the count is shown over all cards, tokens included.
-- **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab/Enter pick a pack and press
-  `Mở gói`, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
+- **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab moves between the pack tiles and `Mở gói`;
+  Enter on a tile picks that pack and opens it at once (`PackTile` `onOpen`, a held Enter never repeats; a click only
+  picks it, `WEB-015`), Enter on `Mở gói` opens the picked one, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
   Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật
   hết`) flips the rest; in the overview (a grid of `OVERVIEW_COLUMNS` = 3) the detail panel always shows
   the highlighted card (hidden until the grid has settled and the last flip's reveal, legendary beat
