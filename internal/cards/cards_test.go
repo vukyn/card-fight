@@ -63,7 +63,7 @@ func TestLoadDeckUnknownCard(t *testing.T) {
 
 func TestLoadDeckWrongSize(t *testing.T) {
 	err := decksFrom(t, "size.yaml")
-	if err == nil || !strings.Contains(err.Error(), "30") {
+	if err == nil || !strings.Contains(err.Error(), "Deck cần đúng 30 lá") {
 		t.Fatalf("err=%v", err)
 	}
 }
@@ -233,7 +233,7 @@ func deckFixture(t *testing.T, deckYAML string) (map[string]Deck, error) {
 
 func TestDeckPrintingUnknownRejected(t *testing.T) {
 	_, err := deckFixture(t, "name: D\ncards:\n  - { id: slime, count: 30, printing: manga }\n")
-	wantErr(t, err, "slime", "manga")
+	wantErr(t, err, "d.yaml", "Slime không có bản in Manga")
 }
 
 func TestDeckSameCardTwoPrintings(t *testing.T) {

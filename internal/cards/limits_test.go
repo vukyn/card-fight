@@ -62,7 +62,7 @@ func TestDeckFourthCopyRejectedAcrossPrintings(t *testing.T) {
 	}
 	lines = append(lines, "{ id: c9, count: 2 }")
 	err := loadDeckText(t, deckText(lines...), nil)
-	wantErr(t, err, `"c0"`, "4 copies", "at most 3")
+	wantErr(t, err, "d.yaml", "c0: tối đa 3 bản")
 }
 
 func TestDeckLimitListLowersTheCap(t *testing.T) {
@@ -75,12 +75,12 @@ func TestDeckLimitListLowersTheCap(t *testing.T) {
 	if err := loadDeckText(t, deckText(limited...), Limits{"c0": 2}); err == nil {
 		t.Fatal("c0 x3 accepted with limit 2")
 	} else {
-		wantErr(t, err, `"c0"`, "3 copies", "at most 2")
+		wantErr(t, err, "d.yaml", "c0: tối đa 2 bản")
 	}
 	if err := loadDeckText(t, deckText(limited...), Limits{"c0": 0}); err == nil {
 		t.Fatal("banned c0 accepted")
 	} else {
-		wantErr(t, err, `"c0"`, "banned")
+		wantErr(t, err, "d.yaml", "c0 bị cấm")
 	}
 	if err := loadDeckText(t, deckText(limited...), Limits{"c5": 0, "c0": 3}); err == nil {
 		t.Fatal("banned c5 accepted")
