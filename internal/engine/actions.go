@@ -101,7 +101,7 @@ func (g *Game) activateActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for i, u := range g.fields[p] {
-		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) {
+		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) || !g.gateOpen(p, i, u) {
 			continue
 		}
 		a := newAction(fmt.Sprintf("activate:field:%d", i), ActActivate)
@@ -117,6 +117,16 @@ func (g *Game) activateActions(p PlayerID) []Action {
 		acts = append(acts, a)
 	}
 	return acts
+}
+
+// gateOpen asks the Effects' ActivationGate, if any, whether p's unit in slot may activate its
+// per_turn effect now. The gate's api answers only Counter.
+func (g *Game) gateOpen(p PlayerID, slot int, u *Unit) bool {
+	gate, ok := g.effects.(ActivationGate)
+	if !ok {
+		return true
+	}
+	return gate.CanActivate(effectAPI{g: g, hook: hookGate, owner: p, card: u.Card, slot: slot, unit: u, trigger: TriggerPerTurn}, p, u.Card)
 }
 
 // activatable reports whether c is a real card with this trigger and a loaded effect.
@@ -404,5 +414,6 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.winner = winner
 	g.offers = nil
 	g.decision = nil
+	g.decisionSrc = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

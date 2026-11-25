@@ -29,8 +29,10 @@ type recAPI struct {
 	free    []int
 	atk     []int
 
-	counters map[string]int // Counter's answers; AddCounter adds one
-	attacked bool           // Attacked's answer
+	counters   map[string]int // Counter's answers; AddCounter adds one
+	attacked   bool           // Attacked's answer
+	selfSlot   int            // SelfSlot's answer
+	sacrificed int            // SacrificeSelf calls
 
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
@@ -80,6 +82,13 @@ func (a *recAPI) SummonCard(zone engine.Zone, id string, slot int, stance engine
 func (a *recAPI) Counter(kind string) int { return a.counters[kind] }
 
 func (a *recAPI) Attacked() bool { return a.attacked }
+
+func (a *recAPI) SelfSlot() int { return a.selfSlot }
+
+func (a *recAPI) SacrificeSelf() error {
+	a.sacrificed++
+	return nil
+}
 
 func (a *recAPI) AddCounter(kind string) error {
 	if a.counters == nil {

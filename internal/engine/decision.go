@@ -27,6 +27,8 @@ type offer struct {
 	step string
 	// private hides the options from the seat that does not decide.
 	private bool
+	// src is the field unit whose activation offered it, nil when none (see EffectAPI.SelfSlot).
+	src *selfSource
 }
 
 // openNextDecision opens the next queued offer when no decision is open. An offer whose
@@ -39,12 +41,13 @@ func (g *Game) openNextDecision() {
 		}
 		o := g.offers[0]
 		g.offers = g.offers[1:]
-		api := effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger, step: o.step, private: o.private}
+		api := effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger, step: o.step, private: o.private, src: o.src}
 		opts := g.effects.ChoiceOptions(api, o.owner, o.card, o.trigger)
 		if len(opts) == 0 || ValidateOptions(opts) != nil {
 			continue
 		}
 		g.decision = &Decision{Decider: o.owner, Card: o.card, Trigger: o.trigger, Options: slices.Clone(opts), Private: o.private, Step: o.step}
+		g.decisionSrc = o.src
 		c := o.card
 		g.emit(Event{Player: o.owner, Type: EvDecision, Card: &c, Detail: "open", Trigger: o.trigger})
 	}
@@ -111,10 +114,11 @@ func (g *Game) answer(actionID string) {
 	if g.effects != nil {
 		queued := g.offers
 		g.offers = nil
-		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger, step: d.Step, private: d.Private}, d.Decider, d.Card, d.Trigger, id)
+		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger, step: d.Step, private: d.Private, src: g.decisionSrc}, d.Decider, d.Card, d.Trigger, id)
 		g.offers = append(g.offers, queued...)
 	}
 	g.decision = nil
+	g.decisionSrc = nil
 }
 
 // viewDecision returns a deep copy of the open decision as seat sees it, or nil. A private
