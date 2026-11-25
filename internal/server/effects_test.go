@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -59,8 +58,7 @@ func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 		map[string]engine.Card{"ogre": humanDeck[0], "goblin_scout": agentDeck[0]},
 		map[string]cards.Deck{"human": {Name: "Human", Cards: humanDeck}, "agent": {Name: "Agent", Cards: agentDeck}},
 		&fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	code, id, msg := postMatch(t, ts, `{"human_deck":"human","agent_deck":"agent"}`)
 	if code != 200 {
@@ -135,8 +133,7 @@ func TestTypedNilEffects(t *testing.T) {
 	seed := humanFirstSeed(t)
 	var runner *effects.Runner
 	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI(), Effects: runner}, pool, decks, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	_, id := createMatch(t, ts)
 	m := s.Match(id)

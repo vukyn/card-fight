@@ -16,9 +16,9 @@ func fakeUI() fstest.MapFS {
 	}
 }
 
-func get(t *testing.T, url string) (int, string, http.Header) {
+func get(t *testing.T, c *http.Client, url string) (int, string, http.Header) {
 	t.Helper()
-	resp, err := http.Get(url)
+	resp, err := c.Get(url)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,20 +31,20 @@ func TestSPAFallback(t *testing.T) {
 	_, ts, _ := newTestServer(t)
 
 	for _, p := range []string{"/", "/some/path"} {
-		code, body, _ := get(t, ts.URL+p)
+		code, body, _ := get(t, ts.Client(), ts.URL+p)
 		if code != 200 || !strings.Contains(body, "SPA-INDEX") {
 			t.Errorf("%s: code=%d body=%q, want index.html", p, code, body)
 		}
 	}
 
-	code, body, _ := get(t, ts.URL+"/assets/x.js")
+	code, body, _ := get(t, ts.Client(), ts.URL+"/assets/x.js")
 	if code != 200 || !strings.Contains(body, "console.log") {
 		t.Errorf("/assets/x.js: code=%d body=%q", code, body)
 	}
 
 	// Unknown API-ish paths must never fall back to index.html.
 	for _, p := range []string{"/api/nope", "/ws/nope", "/mcp/nope", "/cards/nope"} {
-		code, body, hdr := get(t, ts.URL+p)
+		code, body, hdr := get(t, ts.Client(), ts.URL+p)
 		if code != 404 || strings.Contains(body, "SPA-INDEX") {
 			t.Errorf("%s: code=%d body=%q, want 404 without index", p, code, body)
 		}
@@ -59,7 +59,7 @@ func TestSPAFallbackHostAllowList(t *testing.T) {
 	for _, p := range []string{"/", "/some/path", "/assets/x.js"} {
 		req, _ := http.NewRequest("GET", ts.URL+p, nil)
 		req.Host = "evil.com"
-		resp, err := http.DefaultClient.Do(req)
+		resp, err := ts.Client().Do(req)
 		if err != nil {
 			t.Fatal(err)
 		}

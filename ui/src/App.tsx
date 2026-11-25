@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { getMe, logout, setUnauthorizedHandler, type AuthUser } from "@/apis";
+import { LoginPage } from "@/pages/LoginPage";
 import { StartPage } from "@/pages/StartPage";
 import { isCardsHash, isShopHash, parseMatchHash } from "@/utils";
 
@@ -16,14 +18,41 @@ const hashId = () => {
 
 /** `#shop` shows the card shop, `#cards` the card catalogue, `#<matchId>` that match (a reload resumes it), no hash the start screen. */
 export function App() {
+	// undefined = still asking the server, null = no session.
+	const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
+
+	useEffect(() => {
+		let alive = true;
+		getMe().then(
+			(me) => alive && setUser(me),
+			() => alive && setUser(null),
+		);
+		// Any API answering 401 later means the session is gone: back to the login screen.
+		setUnauthorizedHandler(() => setUser(null));
+		return () => {
+			alive = false;
+			setUnauthorizedHandler(null);
+		};
+	}, []);
+
+	if (user === undefined) return null;
+	if (user === null) return <LoginPage onDone={setUser} />;
 	return (
 		<Suspense fallback={null}>
-			<Route />
+			<Route
+				username={user.username}
+				onLogout={() => {
+					// Logout always ends on the login screen on purpose, even when the call fails.
+					void logout()
+						.catch(() => undefined)
+						.finally(() => setUser(null));
+				}}
+			/>
 		</Suspense>
 	);
 }
 
-function Route(): ReactNode {
+function Route({ username, onLogout }: { username: string; onLogout: () => void }): ReactNode {
 	const [matchId, setMatchId] = useState(hashId);
 	const [shop, setShop] = useState(() => isShopHash(location.hash));
 	const [cards, setCards] = useState(() => isCardsHash(location.hash));
@@ -77,6 +106,8 @@ function Route(): ReactNode {
 	return (
 		<StartPage
 			force={force}
+			username={username}
+			onLogout={onLogout}
 			onShop={() => {
 				location.hash = "shop";
 			}}

@@ -21,8 +21,7 @@ func cardsServer(t *testing.T, imagesDir string, meta map[string]cards.CardMeta)
 		"alpha": {ID: "alpha", Name: "Alpha", ATK: 1, DEF: 1},
 	}
 	s := New(Config{RunsDir: t.TempDir(), ImagesDir: imagesDir, Meta: meta}, pool, map[string]cards.Deck{}, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	return ts
 }
@@ -36,7 +35,7 @@ func TestAPICardsShape(t *testing.T) {
 		"wolf":  bas(2, "rare", cards.Printing{Style: "normal", Image: "wolf.webp"}, cards.Printing{Style: "foil"}),
 		"alpha": bas(1, "common", cards.Printing{Style: "normal"}),
 	})
-	resp, err := http.Get(ts.URL + "/api/cards")
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +109,7 @@ func TestCardImageRoute(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			resp, err := http.Get(ts.URL + "/cards/img/" + c.path)
+			resp, err := ts.Client().Get(ts.URL + "/cards/img/" + c.path)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -135,7 +134,7 @@ func TestCardImageRoute(t *testing.T) {
 
 	req, _ := http.NewRequest("GET", ts.URL+"/cards/img/wolf.webp", nil)
 	req.Host = "evil.com"
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := ts.Client().Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +153,7 @@ func TestCardImageNameWithSpace(t *testing.T) {
 		t.Fatal(err)
 	}
 	ts := cardsServer(t, imagesDir, map[string]cards.CardMeta{"wolf": bas(1, "common", cards.Printing{Style: "normal", Image: "big wolf.webp"})})
-	resp, err := http.Get(ts.URL + "/api/cards")
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +167,7 @@ func TestCardImageNameWithSpace(t *testing.T) {
 	if img != "/cards/img/big%20wolf.webp" {
 		t.Fatalf("image = %q", img)
 	}
-	resp, err = http.Get(ts.URL + img)
+	resp, err = ts.Client().Get(ts.URL + img)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,10 +188,9 @@ func TestAPICardsText(t *testing.T) {
 		"goblin_scout": bas(1, "common", cards.Printing{Style: "normal"}),
 		"slime":        bas(2, "common", cards.Printing{Style: "normal"}),
 	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
-	resp, err := http.Get(ts.URL + "/api/cards")
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,10 +223,9 @@ func TestAPICardsListsTokens(t *testing.T) {
 		Tokens: map[string]cards.Token{"pup_token": {ID: "pup_token", Name: "Pup", ATK: 1, DEF: 1, Printings: []cards.Printing{
 			{Style: "normal", Image: "pup.webp"}, {Style: "manga", Image: "pup m.webp"}}}},
 	}, pool, map[string]cards.Deck{}, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
-	resp, err := http.Get(ts.URL + "/api/cards")
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -283,10 +280,9 @@ func listCardsWithArt(t *testing.T, artDir string) map[string]map[string]any {
 	}
 	tokens := map[string]cards.Token{"pup_token": {ID: "pup_token", Name: "Pup"}}
 	s := New(Config{RunsDir: t.TempDir(), ArtDir: artDir, Meta: meta, Tokens: tokens}, pool, map[string]cards.Deck{}, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
-	resp, err := http.Get(ts.URL + "/api/cards")
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -347,10 +343,9 @@ func TestAPICardsRulesFields(t *testing.T) {
 		"wall":  bas(1, "common", cards.Printing{Style: "normal"}),
 		"slime": bas(2, "common", cards.Printing{Style: "normal"}),
 	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
-	resp, err := http.Get(ts.URL + "/api/cards")
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
 	}

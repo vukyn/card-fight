@@ -6,11 +6,13 @@ import { App } from "./App";
 const meta = { title: "App/Routing", component: App } satisfies Meta<typeof App>;
 
 /** Fakes the server and starts at `hash`; restores both after the story. */
-const serve = (hash: string) => {
+const serve = (hash: string, signedIn = true) => {
 	const originalFetch = window.fetch;
 	const originalHash = location.hash;
 	window.fetch = (async (input: RequestInfo | URL) => {
-		const body = String(input).includes("/api/packs") ? [PACK_BASE] : [];
+		const url = String(input);
+		if (url.includes("/api/auth/me") && !signedIn) return new Response(JSON.stringify({ error: "Chưa đăng nhập" }), { status: 401, headers: { "Content-Type": "application/json" } });
+		const body = url.includes("/api/auth/me") ? { username: "vu" } : url.includes("/api/packs") ? [PACK_BASE] : [];
 		return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
 	}) as typeof fetch;
 	history.replaceState(null, "", hash || location.pathname + location.search);
@@ -44,5 +46,16 @@ export const StartToShop: Story = {
 		await userEvent.click(await canvas.findByRole("button", { name: "Cửa hàng" }));
 		await expect(await canvas.findByRole("main", { name: "Cửa hàng" })).toBeVisible();
 		await waitFor(() => expect(location.hash).toBe("#shop"));
+	},
+};
+
+/** No session: the login screen, not the start screen. */
+export const LoggedOut: Story = {
+	beforeEach: () => serve("", false),
+	render: () => <App key="loggedout" />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("main", { name: "Đăng nhập" })).toBeVisible();
+		await expect(canvas.queryByRole("button", { name: "Cửa hàng" })).toBeNull();
 	},
 };

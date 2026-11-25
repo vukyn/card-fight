@@ -41,10 +41,14 @@ export interface StartScreenProps {
 	onCards?: () => void;
 	/** Open the rules guide; the entry is hidden when absent. */
 	onHelp?: () => void;
+	/** The signed-in name, shown under the title. */
+	username?: string;
+	/** Log out; the `Đăng xuất` button is hidden when absent. */
+	onLogout?: () => void;
 }
 
 /** The deck picker shown before a match: your deck, Claude's deck, then start. */
-export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onHelp }: StartScreenProps) {
+export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onHelp, username, onLogout }: StartScreenProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const interactive = onFocusChange !== undefined;
 
@@ -108,6 +112,21 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 						Đấu bài 1 chọi 1 với Claude
 					</Text>
 				</Stack>
+
+				{(username || onLogout) && (
+					<HStack justify="center" gap="3">
+						{username && (
+							<Text fontSize="sm" color="panel.fg" fontWeight="600">
+								{username}
+							</Text>
+						)}
+						{onLogout && (
+							<Button size="xs" variant="outline" color="panel.fg" onClick={onLogout}>
+								Đăng xuất
+							</Button>
+						)}
+					</HStack>
+				)}
 
 				<DeckPicker
 					seat="human"

@@ -2,18 +2,16 @@ package server
 
 import (
 	"encoding/json"
-	"net/http"
 	"reflect"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
-	"net/http/httptest"
 )
 
 func TestKeywordsEndpoint(t *testing.T) {
 	ts := cardsServer(t, t.TempDir(), nil)
-	resp, err := http.Get(ts.URL + "/api/keywords")
+	resp, err := ts.Client().Get(ts.URL + "/api/keywords")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +32,7 @@ func TestKeywordsEndpoint(t *testing.T) {
 
 func TestKeywordsEndpointConditions(t *testing.T) {
 	ts := cardsServer(t, t.TempDir(), nil)
-	resp, err := http.Get(ts.URL + "/api/keywords")
+	resp, err := ts.Client().Get(ts.URL + "/api/keywords")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,10 +58,9 @@ func TestCardsEndpointTrigger(t *testing.T) {
 		"plain":        {ID: "plain", Name: "Plain", ATK: 1, DEF: 1},
 	}
 	s := New(Config{RunsDir: t.TempDir()}, pool, map[string]cards.Deck{}, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
-	resp, err := http.Get(ts.URL + "/api/cards")
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
 	if err != nil {
 		t.Fatal(err)
 	}

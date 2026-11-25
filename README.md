@@ -19,7 +19,7 @@ make build-web && make run
 
 Dev UI: chạy `make run` ở một terminal và `make web` ở terminal khác (Vite trên http://127.0.0.1:5173, proxy `/api`, `/ws`, `/cards` sang server Go; không proxy `/mcp`). Hoặc dùng `mprocs` (proc `ui` không tự chạy).
 
-Mở http://127.0.0.1:8080, chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
+Mở http://127.0.0.1:8080, đăng ký một tài khoản (tên đăng nhập + mật khẩu) hoặc đăng nhập, rồi chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
 
 Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng Host.
 
@@ -32,6 +32,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 | `-agent-dir` | `agent` | thư mục chứa `strategy.md`, `lessons.md` |
 | `-runs` | `runs` | thư mục log mỗi ván |
 | `-claude` | `claude` | đường dẫn/tên binary `claude` |
+| `-state` | `state` | thư mục chứa `cardfight.db` (SQLite: tài khoản và phiên đăng nhập); gitignore |
 | `-model` | `sonnet` | model của agent |
 | `-effort` | `high` | effort của agent (cần `high` để có khối thinking) |
 | `-chat` | `true` | khung chat vui với một "chat Claude" riêng (không tool, không đọc được bài, không bao giờ nói chuyện với Claude đánh bài); `-chat=false` để tắt hẳn |
@@ -44,6 +45,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 - `data/cards/effects/` — script hiệu ứng (`.lua`) của lá bài; một lá trỏ tới script bằng `effects: {script: <tên>.lua, list: [{trigger: <từ khoá>, text: "..."}, ...]}` trong file YAML (một lá có thể có nhiều hiệu ứng, script định nghĩa một hook cho mỗi từ khoá; `ctx.trigger` cho biết hook đang chạy cho hiệu ứng nào). Script chạy trong sandbox, API v2: hook `on_destroyed(ctx)`, và cặp `choice_options(ctx)` / `on_choice(ctx, id)` cho hiệu ứng hỏi người sở hữu; `ctx.owner`, `ctx.card`, `ctx.draw(player, n)`, `ctx.offer()`, `ctx.free_slots(player)`, `ctx.summon_token(player, slot, stance, {id})` (`id` names a token declared under `tokens:`; name/ATK/DEF come from the data, and the printing follows the source card); chi tiết trong `CLAUDE.md`.
 - `data/cards/*.yaml` — định nghĩa bài. `data/decks/*.yaml` — deck (30 lá, mỗi lá tối đa 3 bản). `data/limits.yaml` — danh sách giới hạn: lá chỉ được 2, 1 bản hoặc bị cấm (`ban`).
 - `data/packs/*.yaml` — gói bài của cửa hàng, mỗi file một gói (`series`, `size`, bảng tỉ lệ theo slot, `printing` = tỉ lệ từng bản in, tổng 100); server nạp và kiểm tra khi khởi động.
+- `state/cardfight.db` (gitignore, flag `-state`) — tài khoản và phiên đăng nhập. Mật khẩu lưu bằng argon2id, phiên là cookie `cf_session` (HttpOnly, 30 ngày; chỉ lưu SHA-256 của token). Chưa đăng nhập thì mọi `/api/` (trừ `/api/auth/`) và `/ws/` trả 401; `/mcp/` không cần đăng nhập (agent không có tài khoản, chỉ loopback bảo vệ nó).
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
 - `agent/lessons.md` — bài học agent tự ghi sau mỗi ván (được git theo dõi). Bản cũ nằm ở `agent/lessons.history/<match-id>.md` (gitignore).
 - `runs/<match-id>/` (gitignore): `log.jsonl` (event log đầy đủ, kèm `reason` của agent), `agent-stream.jsonl` (stream thô từ claude), `agent/` (thư mục làm việc của agent: `CLAUDE.md` sinh ra + `.mcp.json`), `chat.jsonl` (lịch sử chat), `chat/` (thư mục làm việc của chat Claude).

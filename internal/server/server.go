@@ -18,6 +18,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
@@ -80,6 +81,9 @@ type Config struct {
 	PackSource rand.Source
 	// Effects runs card effects in every new match; nil means no card has an effect.
 	Effects engine.Effects
+	// Auth owns accounts and sessions; it mounts /api/auth/* and gates every other
+	// /api/ route and /ws/. nil disables both (tests only: cmd/arena always sets it).
+	Auth *auth.Service
 }
 
 type Server struct {
@@ -133,13 +137,20 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/packs", s.handlePacks)
 	mux.HandleFunc("POST /api/packs/{id}/open", s.handleOpenPack)
 	mux.HandleFunc("GET /ws/matches/{id}", s.handleWS)
+	if s.cfg.Auth != nil {
+		mux.HandleFunc("POST /api/auth/register", s.handleRegister)
+		mux.HandleFunc("POST /api/auth/login", s.handleLogin)
+		mux.HandleFunc("POST /api/auth/logout", s.handleLogout)
+		mux.HandleFunc("GET /api/auth/me", s.handleMe)
+	}
 	s.mu.Lock()
 	if s.mcp != nil {
 		mux.Handle("/mcp/", s.mcp)
 	}
 	s.mu.Unlock()
 	mux.Handle("/", s.spaHandler())
-	return hostAllowList(mux)
+	// Host check first, then the session gate, then the routes.
+	return hostAllowList(s.requireSession(mux))
 }
 
 // spaHandler serves UI files, falling back to index.html for any other path.
