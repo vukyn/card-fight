@@ -75,7 +75,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Dưới mộ**: hiệu ứng chủ động của lá đang nằm trong mộ, kích hoạt một lần mỗi lượt.
 - **Trên sân**: hiệu ứng liên tục, chỉ có tác dụng khi quái này ở trên field của bạn.
 
-**Quy ước đếm lá.** Hiệu ứng đếm lá thì tính cả chính lá có hiệu ứng, trừ khi ghi "ngoại trừ bản thân".
+**Quy ước đếm lá.** Hiệu ứng đếm lá thì tính cả chính lá có hiệu ứng, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").
 
 | tình huống | Bị phá | Xuống mộ | Tiêu diệt |
 |---|---|---|---|
@@ -101,7 +101,7 @@ Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **B�
 
 Dragon Egg: **Bị phá**, triệu hồi Dragon Whelp từ tay hoặc deck. Khi Egg bị phá trên field (bị bỏ hay bị hiến tế thì không), người sở hữu chọn nguồn (`Từ tay` hoặc `Từ deck`, chỉ hiện nguồn đang có Dragon Whelp), ô và thế, hoặc `Bỏ qua`. Lựa chọn công khai, nên đối thủ biết tay và deck của bạn có Dragon Whelp hay không (có hay không có `Từ tay` / `Từ deck`). Lấy từ deck thì deck được xáo lại. Lá được triệu hồi bằng hiệu ứng không trả giá (Hiến tế, HP, Hiện diện) và không tính là lượt summon; nó tấn công được ngay trong lượt xuất hiện nhưng không đổi thế được trong lượt đó.
 
-**Trên sân.** Hiệu ứng liên tục, không cần kích hoạt và không có sự kiện: nó luôn đúng theo field lúc này. Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân); chỉ tính field của bạn, tên có chữ "Goblin" (quái hoặc token). Một Goblin vào hay rời field thì ATK của King đổi ngay, kể cả giữa lượt. ATK thực tế = ATK của lá + phần cộng từ Tiêu diệt + phần cộng Trên sân, tối đa 99; ô "+N" trên bàn là tổng hai phần cộng.
+**Trên sân.** Hiệu ứng liên tục, không cần kích hoạt và không có sự kiện: nó luôn đúng theo field lúc này. Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" khác trên sân của bạn; tên có chữ "Goblin" (quái hoặc token). Một Goblin vào hay rời field thì ATK của King đổi ngay, kể cả giữa lượt. ATK thực tế = ATK của lá + phần cộng từ Tiêu diệt + phần cộng Trên sân, tối đa 99; ô "+N" trên bàn là tổng hai phần cộng.
 
 **Hiệu ứng chủ động.** Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. **Mỗi lượt** dành cho quái đang trên field, **Dưới mộ** dành cho lá đang nằm trong mộ.
 - Chỉ kích hoạt được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.

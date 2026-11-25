@@ -15,7 +15,7 @@ import (
 // TestMCPViewCarriesAura: both seats field two Goblin Kings; each counts the other, so the
 // agent's get_state shows atk_aura 1 on its own units and on the opponent's.
 func TestMCPViewCarriesAura(t *testing.T) {
-	const text = `+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).`
+	const text = `+1 ATK cho mỗi "Goblin" khác trên sân của bạn.`
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
 		"goblin_king": {Effects: &cards.EffectsMeta{Script: "goblin_king.lua", Triggers: []string{cards.TriggerOnField}}},
 	}, nil)
