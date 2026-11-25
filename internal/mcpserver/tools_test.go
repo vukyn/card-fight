@@ -43,7 +43,7 @@ func setup(t *testing.T, agentFirst bool) (*match.Match, *mcp.ClientSession, *fa
 // setupRules is setup with a caller-chosen ruleset; decks hold rs.DeckSize cards.
 func setupRules(t *testing.T, rs engine.Ruleset, agentFirst bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
-	return setupGame(t, rs, [2][]engine.Card{namedDeck(rs.DeckSize, "<SECRET-%03d>", "s"), namedDeck(rs.DeckSize, "<AGENT-%03d>", "a")}, agentFirst)
+	return setupGame(t, rs, [2][]engine.Card{namedDeck(rs.DeckSize, "SECRETx%03d", "s"), namedDeck(rs.DeckSize, "AGENTx%03d", "a")}, agentFirst)
 }
 
 // setupGame is setupRules with caller-chosen decks and engine options.
@@ -71,7 +71,7 @@ func setupGame(t *testing.T, rs engine.Ruleset, decks [2][]engine.Card, agentFir
 func setupToss(t *testing.T, agentWins bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
 	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
-	decks := [2][]engine.Card{namedDeck(rs.DeckSize, "<SECRET-%03d>", "s"), namedDeck(rs.DeckSize, "<AGENT-%03d>", "a")}
+	decks := [2][]engine.Card{namedDeck(rs.DeckSize, "SECRETx%03d", "s"), namedDeck(rs.DeckSize, "AGENTx%03d", "a")}
 	for seed := int64(1); seed < 100; seed++ {
 		g, err := engine.New(rs, decks, seed)
 		if err != nil {
@@ -237,6 +237,17 @@ func TestNoLeakAcrossTools(t *testing.T) {
 	check("wait", txt)
 	txt, _ = call(t, cs, "get_state", nil)
 	check("get_state", txt)
+	// Control: the agent's own hand names do show up, so the name search can match at
+	// all (names with < or > would come back JSON-escaped and never match, SRV-005).
+	av, _ := m.View(1)
+	if len(av.Me.Hand) == 0 {
+		t.Fatal("agent hand empty; control vacuous")
+	}
+	for _, c := range av.Me.Hand {
+		if !strings.Contains(txt, c.Name) {
+			t.Fatalf("get_state lacks the agent's own card %s; the leak search cannot match: %s", c.Name, txt)
+		}
+	}
 	txt, _ = call(t, cs, "legal_actions", nil)
 	check("legal", txt)
 	// ending the agent's turn makes the human draw; play output must hide that card.
