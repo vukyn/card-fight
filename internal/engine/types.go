@@ -22,10 +22,9 @@ type Card struct {
 	// Printing is the card's look (display only). No rule reads it, and the agent
 	// never sees it: see StripPrinting.
 	Printing string `json:"printing,omitempty"`
-	// Text is the card's effect text (display and agent rules text). No rule reads it.
-	Text string `json:"text,omitempty"`
-	// Trigger is when the effect fires ("destroyed", "graveyard", "kill", "per_turn", "from_graveyard"); empty with no effect.
-	Trigger string `json:"trigger,omitempty"`
+	// Effects lists the card's effects in data order; the text is display and agent rules
+	// text (no rule reads it), the trigger says when the effect fires.
+	Effects []Effect `json:"effects,omitempty"`
 	// Token marks a card an effect created. A destroyed token vanishes instead of going to
 	// the discard, and it never triggers an effect.
 	Token bool `json:"token,omitempty"`
@@ -35,6 +34,23 @@ type Card struct {
 	SelfDestruct []string `json:"self_destruct,omitempty"`
 	// Taunt makes the card the only legal attack target while its owner has one on the field.
 	Taunt bool `json:"taunt,omitempty"`
+}
+
+// Effect is one effect of a card: Trigger is when it fires ("destroyed", "graveyard",
+// "kill", "per_turn", "from_graveyard", "on_field"), Text its rules text (body only).
+type Effect struct {
+	Trigger string `json:"trigger"`
+	Text    string `json:"text"`
+}
+
+// HasTrigger reports whether the card has an effect with this trigger.
+func (c Card) HasTrigger(trigger string) bool {
+	for _, e := range c.Effects {
+		if e.Trigger == trigger {
+			return true
+		}
+	}
+	return false
 }
 
 // Cost is the price of summoning a card: field monsters to sacrifice, life points to pay.

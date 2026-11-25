@@ -3,6 +3,7 @@ package cards
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -372,70 +373,71 @@ func poolWithCard(t *testing.T, extra string) (map[string]engine.Card, map[strin
 }
 
 func TestEffectLoaded(t *testing.T) {
-	pool, meta, err := poolWithCard(t, "    effect: { trigger: destroyed, script: draw.lua, text: Draw a card. }\n")
+	pool, meta, err := poolWithCard(t, "    effects: { script: draw.lua, list: [{ trigger: destroyed, text: Draw a card. }] }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pool["x"].Text != "Draw a card." {
-		t.Fatalf("text %q", pool["x"].Text)
+	if got := pool["x"].Effects; len(got) != 1 || got[0] != (engine.Effect{Trigger: TriggerDestroyed, Text: "Draw a card."}) {
+		t.Fatalf("effects %+v", got)
 	}
-	if e := meta["x"].Effect; e == nil || e.Script != "draw.lua" || e.Text != "Draw a card." || e.Trigger != TriggerDestroyed {
-		t.Fatalf("effect %+v", e)
+	if e := meta["x"].Effects; e == nil || e.Script != "draw.lua" || !slices.Equal(e.Triggers, []string{TriggerDestroyed}) {
+		t.Fatalf("meta effects %+v", e)
 	}
-	if pool["x"].Trigger != TriggerDestroyed {
-		t.Fatalf("trigger %q", pool["x"].Trigger)
+}
+
+func TestEffectsListParsed(t *testing.T) {
+	pool, meta, err := poolWithCard(t, "    effects:\n      script: multi.lua\n      list:\n        - { trigger: destroyed, text: A. }\n        - { trigger: graveyard, text: B. }\n        - { trigger: kill, text: C. }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []engine.Effect{{Trigger: "destroyed", Text: "A."}, {Trigger: "graveyard", Text: "B."}, {Trigger: "kill", Text: "C."}}
+	if !slices.Equal(pool["x"].Effects, want) {
+		t.Fatalf("effects %+v, want %+v", pool["x"].Effects, want)
+	}
+	if e := meta["x"].Effects; e == nil || e.Script != "multi.lua" || !slices.Equal(e.Triggers, []string{"destroyed", "graveyard", "kill"}) {
+		t.Fatalf("meta effects %+v", e)
 	}
 }
 
 func TestEffectAbsentIsNil(t *testing.T) {
-	_, meta, err := poolWithCard(t, "")
-	if err != nil || meta["x"].Effect != nil {
-		t.Fatalf("err=%v effect=%+v", err, meta["x"].Effect)
+	pool, meta, err := poolWithCard(t, "")
+	if err != nil || meta["x"].Effects != nil || len(pool["x"].Effects) != 0 {
+		t.Fatalf("err=%v effects=%+v", err, meta["x"].Effects)
 	}
 }
 
-func TestEffectTextWithoutScriptRejected(t *testing.T) {
-	if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, text: Draw a card. }\n"); err == nil {
-		t.Fatal("want error")
-	}
-}
-
-func TestEffectScriptWithoutTextRejected(t *testing.T) {
-	if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, script: draw.lua }\n"); err == nil {
-		t.Fatal("want error")
-	}
-}
-
-func TestEffectScriptBadNameRejected(t *testing.T) {
-	for _, name := range []string{"a/b.lua", "../x.lua", "x.txt"} {
-		if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, script: "+name+", text: T }\n"); err == nil {
-			t.Errorf("%q accepted", name)
+func TestEffectsInvalid(t *testing.T) {
+	for _, c := range []struct {
+		name, yml string
+		want      []string
+	}{
+		{"duplicate trigger", "    effects: { script: a.lua, list: [{ trigger: kill, text: A. }, { trigger: kill, text: B. }] }\n", []string{`"x"`, "kill"}},
+		{"unknown trigger", "    effects: { script: a.lua, list: [{ trigger: summoned, text: A. }] }\n", []string{`"x"`, "summoned"}},
+		{"missing trigger", "    effects: { script: a.lua, list: [{ text: A. }] }\n", []string{`"x"`, "trigger"}},
+		{"empty list", "    effects: { script: a.lua, list: [] }\n", []string{`"x"`, "list"}},
+		{"no list", "    effects: { script: a.lua }\n", []string{`"x"`, "list"}},
+		{"missing script", "    effects: { list: [{ trigger: kill, text: A. }] }\n", []string{`"x"`, "script"}},
+		{"bad script name", "    effects: { script: ../a.lua, list: [{ trigger: kill, text: A. }] }\n", []string{`"x"`, "script"}},
+		{"empty text", "    effects: { script: a.lua, list: [{ trigger: kill, text: \"  \" }] }\n", []string{`"x"`, "text"}},
+		{"old effect key", "    effect: { trigger: kill, script: a.lua, text: A. }\n", []string{"x.yaml", "effect"}},
+		{"unknown key in entry", "    effects: { script: a.lua, list: [{ trigger: kill, text: A., extra: 1 }] }\n", []string{"x.yaml"}},
+	} {
+		_, _, err := poolWithCard(t, c.yml)
+		if err == nil {
+			t.Errorf("%s: accepted", c.name)
+			continue
 		}
-	}
-}
-
-func TestEffectUnknownKeyRejected(t *testing.T) {
-	if _, _, err := poolWithCard(t, "    effect: { trigger: destroyed, script: draw.lua, text: T, extra: 1 }\n"); err == nil {
-		t.Fatal("want error")
-	}
-}
-
-func TestEffectTriggerRequired(t *testing.T) {
-	_, _, err := poolWithCard(t, "    effect: { script: draw.lua, text: Draw a card. }\n")
-	if err == nil || !strings.Contains(err.Error(), "x.yaml") || !strings.Contains(err.Error(), `"x"`) || !strings.Contains(err.Error(), "trigger") {
-		t.Fatalf("err %v", err)
-	}
-}
-
-func TestEffectTriggerUnknown(t *testing.T) {
-	if _, _, err := poolWithCard(t, "    effect: { trigger: summoned, script: draw.lua, text: T }\n"); err == nil {
-		t.Fatal("want error")
+		for _, w := range c.want {
+			if !strings.Contains(err.Error(), w) {
+				t.Errorf("%s: error %q lacks %q", c.name, err, w)
+			}
+		}
 	}
 }
 
 func TestEffectBodyStartsWithKeyword(t *testing.T) {
 	for _, text := range []string{"Xuống mộ: rút 1 lá.", "bị phá: rút 1 lá.", "Khi bị phá rút 1 lá.", "Hiến tế : x"} {
-		if _, _, err := poolWithCard(t, "    effect: { trigger: graveyard, script: draw.lua, text: \""+text+"\" }\n"); err == nil {
+		if _, _, err := poolWithCard(t, "    effects: { script: draw.lua, list: [{ trigger: graveyard, text: \""+text+"\" }] }\n"); err == nil {
 			t.Errorf("%q accepted", text)
 		}
 	}
@@ -446,11 +448,11 @@ func TestShippedEffectTriggers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c := pool["goblin_scout"]; c.Trigger != "graveyard" || c.Text != "rút 1 lá." {
-		t.Fatalf("goblin %q %q", c.Trigger, c.Text)
+	if c := pool["goblin_scout"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "graveyard", Text: "rút 1 lá."}}) {
+		t.Fatalf("goblin %+v", c.Effects)
 	}
-	if c := pool["slime"]; c.Trigger != "destroyed" || c.Text != "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." {
-		t.Fatalf("slime %q %q", c.Trigger, c.Text)
+	if c := pool["slime"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "destroyed", Text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)."}}) {
+		t.Fatalf("slime %+v", c.Effects)
 	}
 }
 
@@ -578,32 +580,32 @@ func TestLegendaryDragonData(t *testing.T) {
 		t.Fatal(err)
 	}
 	d := pool["legendary_dragon"]
-	if d.Cost != (engine.Cost{Sacrifice: 2}) || len(d.SelfDestruct) != 0 || d.Trigger != TriggerKill || d.Text != "+1 ATK." {
+	if d.Cost != (engine.Cost{Sacrifice: 2}) || len(d.SelfDestruct) != 0 || !slices.Equal(d.Effects, []engine.Effect{{Trigger: TriggerKill, Text: "+1 ATK."}}) {
 		t.Fatalf("legendary_dragon %+v", d)
 	}
-	if e := meta["legendary_dragon"].Effect; e == nil || e.Script != "legendary_dragon.lua" || e.Trigger != TriggerKill {
+	if e := meta["legendary_dragon"].Effects; e == nil || e.Script != "legendary_dragon.lua" || !slices.Equal(e.Triggers, []string{TriggerKill}) {
 		t.Fatalf("effect %+v", e)
 	}
 }
 
 func TestKillTriggerParsed(t *testing.T) {
-	pool, _, err := poolWithCard(t, "    effect: { trigger: kill, script: k.lua, text: +1 ATK. }\n")
+	pool, _, err := poolWithCard(t, "    effects: { script: k.lua, list: [{ trigger: kill, text: +1 ATK. }] }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pool["x"].Trigger != TriggerKill {
-		t.Fatalf("trigger %q", pool["x"].Trigger)
+	if !pool["x"].HasTrigger(TriggerKill) {
+		t.Fatalf("effects %+v", pool["x"].Effects)
 	}
 }
 
 func TestActivatedTriggersParsed(t *testing.T) {
 	for _, trigger := range []string{TriggerPerTurn, TriggerFromGraveyard} {
-		pool, _, err := poolWithCard(t, "    effect: { trigger: "+trigger+", script: a.lua, text: rút 1 lá. }\n")
+		pool, _, err := poolWithCard(t, "    effects: { script: a.lua, list: [{ trigger: "+trigger+", text: rút 1 lá. }] }\n")
 		if err != nil {
 			t.Fatalf("%s: %v", trigger, err)
 		}
-		if pool["x"].Trigger != trigger {
-			t.Fatalf("trigger %q, want %q", pool["x"].Trigger, trigger)
+		if !pool["x"].HasTrigger(trigger) {
+			t.Fatalf("effects %+v, want trigger %q", pool["x"].Effects, trigger)
 		}
 	}
 }

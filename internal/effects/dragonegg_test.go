@@ -16,8 +16,8 @@ const eggText = "Triệu hồi Dragon Whelp từ tay hoặc deck."
 func TestDragonEggTextMatchesBehaviour(t *testing.T) {
 	pool, r := loadReal(t)
 	egg := pool["dragon_egg"]
-	if egg.Text != eggText || egg.Trigger != "destroyed" || !r.Handles("dragon_egg") {
-		t.Fatalf("dragon_egg text %q trigger %q handled %v", egg.Text, egg.Trigger, r.Handles("dragon_egg"))
+	if !slices.Equal(egg.Effects, []engine.Effect{{Trigger: "destroyed", Text: eggText}}) || !r.Handles("dragon_egg") {
+		t.Fatalf("dragon_egg effects %+v handled %v", egg.Effects, r.Handles("dragon_egg"))
 	}
 }
 

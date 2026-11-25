@@ -58,7 +58,7 @@ func (f *eggFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, id string) {
 }
 
 func newEgg() *Unit {
-	return &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Trigger: "destroyed"}, Stance: StanceAttack, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Effects: []Effect{{Trigger: "destroyed"}}}, Stance: StanceAttack, SummonedTurn: 1}
 }
 
 // TestSummonedCardAttacksInItsOwnersBattle: the agent's egg dies attacking in the agent's own
@@ -118,7 +118,7 @@ func TestFailedSummonCardClosesDecision(t *testing.T) {
 // turn 3. The human holds hand and deck before the attack.
 func eggKilled(t *testing.T, f *eggFake, hand, deck []Card) *Game {
 	t.Helper()
-	egg := &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Trigger: "destroyed"}, Stance: StanceAttack, SummonedTurn: 1}
+	egg := &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Effects: []Effect{{Trigger: "destroyed"}}}, Stance: StanceAttack, SummonedTurn: 1}
 	g := slimeDuel(t, f, []*Unit{unit(7, 0, StanceAttack, 1)}, []*Unit{egg})
 	g.hands[human] = slices.Clone(hand)
 	g.decks[human] = slices.Clone(deck)

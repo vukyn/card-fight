@@ -74,7 +74,7 @@ func (f *slimeFake) OnChoice(api EffectAPI, owner PlayerID, card Card, id string
 }
 
 func slimeUnit(atk, def int, st Stance) *Unit {
-	return &Unit{Card: Card{ID: "slime", Name: "Slime", Trigger: "destroyed", ATK: atk, DEF: def, Printing: "manga", Text: "slime text"}, Stance: st, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: "slime", Name: "Slime", Effects: []Effect{{Trigger: "destroyed", Text: "slime text"}}, ATK: atk, DEF: def, Printing: "manga"}, Stance: st, SummonedTurn: 1}
 }
 
 // slimeDuel: the agent seat is the turn player in its Battle phase on turn 3; fields as given.

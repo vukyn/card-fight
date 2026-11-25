@@ -253,7 +253,7 @@ func (a effectAPI) CountOwnField(name, contains string, excludeSelf bool) int {
 // an Effects that runs no continuous effects.
 func (g *Game) atkAura(p PlayerID, slot int) int {
 	u := g.fields[p][slot]
-	if u == nil || u.Card.Token || u.Card.Trigger != TriggerOnField || g.effects == nil || !g.effects.Handles(u.Card.ID) {
+	if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerOnField) || g.effects == nil || !g.effects.Handles(u.Card.ID) {
 		return 0
 	}
 	fe, ok := g.effects.(FieldEffects)

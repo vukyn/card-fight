@@ -23,7 +23,7 @@ const slimeText = "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)."
 func slimeDecks(t *testing.T, slimeSeat engine.PlayerID, agentFirst bool) (*match.Match, *mcp.ClientSession) {
 	t.Helper()
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
-		"slime": {Effect: &cards.Effect{Script: "slime.lua", Text: slimeText, Trigger: cards.TriggerDestroyed}},
+		"slime": {Effects: &cards.EffectsMeta{Script: "slime.lua", Triggers: []string{cards.TriggerDestroyed}}},
 	}, realTokens(t))
 	if err != nil {
 		t.Fatal(err)
@@ -36,7 +36,7 @@ func slimeDecks(t *testing.T, slimeSeat engine.PlayerID, agentFirst bool) (*matc
 		for i := range decks[p] {
 			c := engine.Card{ID: "ogre", Name: fmt.Sprintf("%s%02d", prefix, i), ATK: 5, DEF: 5, Printing: "foil"}
 			if engine.PlayerID(p) == slimeSeat {
-				c = engine.Card{ID: "slime", Name: fmt.Sprintf("%s%02d", prefix, i), ATK: 1, DEF: 2, Text: slimeText, Trigger: "destroyed", Printing: "foil"}
+				c = engine.Card{ID: "slime", Name: fmt.Sprintf("%s%02d", prefix, i), ATK: 1, DEF: 2, Effects: []engine.Effect{{Trigger: "destroyed", Text: slimeText}}, Printing: "foil"}
 			}
 			decks[p][i] = c
 		}

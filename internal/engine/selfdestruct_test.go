@@ -280,7 +280,7 @@ func TestSelfDestructStopsOnGameOver(t *testing.T) {
 		}
 	}}
 	doom := sdUnit("doom", 1, 1, StanceAttack, SDOwnTurnEnd)
-	doom.Card.Trigger = "destroyed"
+	doom.Card.Effects = []Effect{{Trigger: "destroyed"}}
 	g.setField(0, doom, sdUnit("next", 1, 1, StanceAttack, SDOwnTurnEnd))
 	g.setField(1, sdUnit("guest", 1, 1, StanceAttack, SDOpponentTurnEnd))
 	evs := mustApply(t, g, 0, "end_turn")

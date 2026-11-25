@@ -121,7 +121,7 @@ func TestSlimeNoSlotNoDecision(t *testing.T) {
 	_, r := loadReal(t)
 	l := &logs{}
 	r.logf = l.logf
-	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Trigger: "destroyed"}
+	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Effects: []engine.Effect{{Trigger: "destroyed"}}}
 	if opts := r.ChoiceOptions(&recAPI{}, 0, slime); len(opts) != 0 {
 		t.Fatalf("options %+v with no empty slot", opts)
 	}
@@ -341,8 +341,8 @@ func TestSummonTokenArgsValidated(t *testing.T) {
 func TestSlimeTextMatchesBehaviour(t *testing.T) {
 	pool, r := loadReal(t)
 	slime := pool["slime"]
-	if slime.Text != slimeText {
-		t.Fatalf("slime text = %q, want %q", slime.Text, slimeText)
+	if len(slime.Effects) != 1 || slime.Effects[0].Text != slimeText {
+		t.Fatalf("slime effects = %+v, want text %q", slime.Effects, slimeText)
 	}
 	if r.Handles(slimeToken.ID) {
 		t.Fatal("the token has an effect: it could trigger itself")
@@ -448,7 +448,7 @@ func TestTokenPrintingFollowsSource(t *testing.T) {
 		t.Run(tc.source+"/"+tc.token, func(t *testing.T) {
 			src := choiceScript(goOption, `ctx.summon_token(0, 1, "attack", { id = "`+tc.token+`" })`)
 			r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
-			g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Trigger: "destroyed", Printing: tc.source}), deckOf(ogre))
+			g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Effects: []engine.Effect{{Trigger: "destroyed"}}, Printing: tc.source}), deckOf(ogre))
 			duel(t, g)
 			mustApply(t, g, 0, "choose:go")
 			u := g.View(0).Me.Field[1]
@@ -464,7 +464,7 @@ func TestTokenPrintingFollowsSource(t *testing.T) {
 func TestTokenPrintingStrippedForAgent(t *testing.T) {
 	src := choiceScript(goOption, `ctx.summon_token(0, 1, "attack", { id = "probe_token" })`)
 	r, _ := load(t, writeScript(t, "s.lua", src), "s.lua")
-	g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Trigger: "destroyed", Printing: "manga"}), deckOf(ogre))
+	g := newGame(t, r, deckOf(engine.Card{ID: "probe", Name: "Probe", ATK: 1, DEF: 1, Effects: []engine.Effect{{Trigger: "destroyed"}}, Printing: "manga"}), deckOf(ogre))
 	duel(t, g)
 	mustApply(t, g, 0, "choose:go")
 	v := g.View(1)

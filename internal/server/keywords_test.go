@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"reflect"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
@@ -55,7 +56,7 @@ func TestKeywordsEndpointConditions(t *testing.T) {
 
 func TestCardsEndpointTrigger(t *testing.T) {
 	pool := map[string]engine.Card{
-		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 1, DEF: 1, Trigger: "graveyard"},
+		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 1, DEF: 1, Effects: []engine.Effect{{Trigger: "graveyard"}}},
 		"plain":        {ID: "plain", Name: "Plain", ATK: 1, DEF: 1},
 	}
 	s := New(Config{RunsDir: t.TempDir()}, pool, map[string]cards.Deck{}, &fakeLauncher{})
@@ -74,11 +75,11 @@ func TestCardsEndpointTrigger(t *testing.T) {
 	for _, c := range out {
 		switch c["id"] {
 		case "goblin_scout":
-			if c["trigger"] != "graveyard" {
+			if !reflect.DeepEqual(c["effects"], []any{map[string]any{"trigger": "graveyard", "text": ""}}) {
 				t.Fatalf("goblin_scout = %v", c)
 			}
 		case "plain":
-			if _, has := c["trigger"]; has {
+			if _, has := c["effects"]; has {
 				t.Fatalf("plain has trigger: %v", c)
 			}
 		}

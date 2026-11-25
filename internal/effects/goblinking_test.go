@@ -18,8 +18,8 @@ func TestGoblinKingTextMatchesBehaviour(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	k := pool["goblin_king"]
-	if k.Text != goblinKingText || k.Trigger != "on_field" || !r.Handles("goblin_king") {
-		t.Fatalf("goblin_king text %q trigger %q handled %v", k.Text, k.Trigger, r.Handles("goblin_king"))
+	if !slices.Equal(k.Effects, []engine.Effect{{Trigger: "on_field", Text: goblinKingText}}) || !r.Handles("goblin_king") {
+		t.Fatalf("goblin_king effects %+v handled %v", k.Effects, r.Handles("goblin_king"))
 	}
 	api := &recAPI{count: 3}
 	if got := r.OnField(api, 0, k); got != 3 || l.text() != "" {

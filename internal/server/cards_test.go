@@ -182,7 +182,7 @@ func TestCardImageNameWithSpace(t *testing.T) {
 // TestAPICardsText: a card's effect text is listed, and omitted when it has none.
 func TestAPICardsText(t *testing.T) {
 	pool := map[string]engine.Card{
-		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 1, Text: "Khi bị phá: rút 1 lá."},
+		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: "destroyed", Text: "rút 1 lá."}}},
 		"slime":        {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
 	}
 	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
@@ -201,11 +201,17 @@ func TestAPICardsText(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		t.Fatal(err)
 	}
-	if len(out) != 2 || out[0]["text"] != "Khi bị phá: rút 1 lá." {
+	want := []any{map[string]any{"trigger": "destroyed", "text": "rút 1 lá."}}
+	if len(out) != 2 || !reflect.DeepEqual(out[0]["effects"], want) {
 		t.Fatalf("out = %v", out)
 	}
-	if _, has := out[1]["text"]; has {
-		t.Fatalf("slime has no effect, text must be omitted: %v", out[1])
+	for _, key := range []string{"effects", "text", "trigger"} {
+		if _, has := out[1][key]; has {
+			t.Fatalf("slime has no effect, %s must be omitted: %v", key, out[1])
+		}
+	}
+	if _, has := out[0]["text"]; has {
+		t.Fatalf("old text key still listed: %v", out[0])
 	}
 }
 
@@ -269,7 +275,7 @@ func listCardsWithArt(t *testing.T, artDir string) map[string]map[string]any {
 	meta := map[string]cards.CardMeta{
 		"goblin_scout": func() cards.CardMeta {
 			m := bas(1, "common", cards.Printing{Style: "normal"})
-			m.Effect = &cards.Effect{Trigger: "graveyard", Script: "goblin_scout.lua"}
+			m.Effects = &cards.EffectsMeta{Script: "goblin_scout.lua", Triggers: []string{"graveyard"}}
 			return m
 		}(),
 		"slime": bas(2, "common", cards.Printing{Style: "normal"}),

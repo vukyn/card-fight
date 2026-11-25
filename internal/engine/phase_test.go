@@ -299,7 +299,9 @@ func (f *graveFake) OnChoice(_ EffectAPI, _ PlayerID, _ Card, id string) {
 	}
 }
 
-func omenCard() Card { return Card{ID: "omen", Name: "Omen", ATK: 1, DEF: 1, Trigger: "graveyard"} }
+func omenCard() Card {
+	return Card{ID: "omen", Name: "Omen", ATK: 1, DEF: 1, Effects: []Effect{{Trigger: "graveyard"}}}
+}
 
 // endWithOmen: player 0 in the End phase of turn 3 holding the omen first, then filler cards
 // up to hand cards in all.

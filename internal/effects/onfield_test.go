@@ -11,12 +11,12 @@ import (
 )
 
 // fieldCard is the card the on_field probe scripts run as.
-var fieldCard = engine.Card{ID: "probe", Name: "Probe King", ATK: 8, DEF: 6, Trigger: cards.TriggerOnField}
+var fieldCard = engine.Card{ID: "probe", Name: "Probe King", ATK: 8, DEF: 6, Effects: []engine.Effect{{Trigger: cards.TriggerOnField}}}
 
 // loadField loads src as the on_field script of the card "probe".
 func loadField(t *testing.T, src string) (*Runner, *logs) {
 	t.Helper()
-	meta := map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: "s.lua", Text: "t", Trigger: cards.TriggerOnField}}}
+	meta := map[string]cards.CardMeta{"probe": {Effects: &cards.EffectsMeta{Script: "s.lua", Triggers: []string{cards.TriggerOnField}}}}
 	r, err := Load(writeScript(t, "s.lua", src), meta, nil)
 	if err != nil {
 		t.Fatalf("load: %v", err)
@@ -117,7 +117,7 @@ func TestCountOwnFieldArgsValidated(t *testing.T) {
 
 func TestOnFieldLoadRules(t *testing.T) {
 	meta := func(trigger string) map[string]cards.CardMeta {
-		return map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: "s.lua", Text: "t", Trigger: trigger}}}
+		return map[string]cards.CardMeta{"probe": {Effects: &cards.EffectsMeta{Script: "s.lua", Triggers: []string{trigger}}}}
 	}
 	if _, err := Load(writeScript(t, "s.lua", "function on_destroyed(ctx) end\n"), meta(cards.TriggerOnField), nil); err == nil || !strings.Contains(err.Error(), "on_field") {
 		t.Fatalf("on_field card with on_destroyed: err %v", err)

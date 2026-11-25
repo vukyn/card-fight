@@ -13,10 +13,11 @@ cards:
         image: goblin_scout.webp
       - style: fullart
         image: goblin_scout.webp
-    effect:
-      trigger: graveyard
+    effects:
       script: goblin_scout.lua
-      text: "rút 1 lá."
+      list:
+        - trigger: graveyard
+          text: "rút 1 lá."
   - id: slime
     no: 2
     name: Slime
@@ -30,10 +31,11 @@ cards:
         image: slime.webp
       - style: fullart
         image: slime.webp
-    effect:
-      trigger: destroyed
+    effects:
       script: slime.lua
-      text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)."
+      list:
+        - trigger: destroyed
+          text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)."
   - id: wolf_pup
     no: 3
     name: Wolf Pup
@@ -140,10 +142,11 @@ cards:
     atk: 0
     def: 6
     rarity: rare
-    effect:
-      trigger: destroyed
+    effects:
       script: dragon_egg.lua
-      text: "Triệu hồi Dragon Whelp từ tay hoặc deck."
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi Dragon Whelp từ tay hoặc deck."
     printings:
       - style: normal
         image: dragon_egg.webp
@@ -282,10 +285,11 @@ cards:
         image: legendary_dragon_manga.webp
     cost:
       sacrifice: 2
-    effect:
-      trigger: kill
+    effects:
       script: legendary_dragon.lua
-      text: "+1 ATK."
+      list:
+        - trigger: kill
+          text: "+1 ATK."
   - id: goblin_king
     no: 21
     name: Goblin King
@@ -294,10 +298,11 @@ cards:
     rarity: legendary
     cost:
       presence: { name: "Goblin Queen" }
-    effect:
-      trigger: on_field
+    effects:
       script: goblin_king.lua
-      text: '+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).'
+      list:
+        - trigger: on_field
+          text: '+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).'
     printings:
       - style: normal
         image: goblin_king.webp

@@ -17,7 +17,7 @@ import (
 func TestMCPViewCarriesAura(t *testing.T) {
 	const text = `+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).`
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
-		"goblin_king": {Effect: &cards.Effect{Script: "goblin_king.lua", Text: text, Trigger: cards.TriggerOnField}},
+		"goblin_king": {Effects: &cards.EffectsMeta{Script: "goblin_king.lua", Triggers: []string{cards.TriggerOnField}}},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -25,7 +25,7 @@ func TestMCPViewCarriesAura(t *testing.T) {
 	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6}
 	kings := make([]engine.Card, rs.DeckSize)
 	for i := range kings {
-		kings[i] = engine.Card{ID: "goblin_king", Name: "Goblin King", ATK: 8, DEF: 6, Text: text, Trigger: cards.TriggerOnField}
+		kings[i] = engine.Card{ID: "goblin_king", Name: "Goblin King", ATK: 8, DEF: 6, Effects: []engine.Effect{{Trigger: cards.TriggerOnField, Text: text}}}
 	}
 	m, cs, _ := setupGame(t, rs, [2][]engine.Card{kings, kings}, false, engine.WithEffects(runner))
 	agentPlay := func(id string) {

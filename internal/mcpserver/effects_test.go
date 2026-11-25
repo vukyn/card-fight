@@ -17,7 +17,7 @@ import (
 func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
 	const text = "rút 1 lá."
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
-		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: text, Trigger: cards.TriggerGraveyard}},
+		"goblin_scout": {Effects: &cards.EffectsMeta{Script: "goblin_scout.lua", Triggers: []string{cards.TriggerGraveyard}}},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -26,7 +26,7 @@ func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
 	// Plain names: JSON escapes "<" and ">", which would hide a leak from strings.Contains.
 	human := make([]engine.Card, rs.DeckSize)
 	for i := range human {
-		human[i] = engine.Card{ID: "goblin_scout", Name: fmt.Sprintf("HumanSecret%02d", i), ATK: 2, DEF: 1, Text: text, Trigger: "graveyard"}
+		human[i] = engine.Card{ID: "goblin_scout", Name: fmt.Sprintf("HumanSecret%02d", i), ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: "graveyard", Text: text}}}
 	}
 	agentDeck := namedDeck(rs.DeckSize, "Agent%02d", "a")
 	m, cs, _ := setupGame(t, rs, [2][]engine.Card{human, agentDeck}, true, engine.WithEffects(runner))
@@ -60,7 +60,7 @@ func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
 		switch {
 		case e.Type == engine.EvEffect && e.Player == 0:
 			effect = true
-			if e.Card == nil || e.Card.Text != text {
+			if e.Card == nil || len(e.Card.Effects) != 1 || e.Card.Effects[0].Text != text {
 				t.Errorf("effect event card %+v, want the Goblin with its text", e.Card)
 			}
 		case effect && e.Type == engine.EvDraw && e.Player == 0:

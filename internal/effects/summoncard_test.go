@@ -9,7 +9,7 @@ import (
 )
 
 // probeCard is the card the probe scripts run as.
-var probeCard = engine.Card{ID: "probe", Name: "Probe", ATK: 2, DEF: 1, Trigger: "destroyed"}
+var probeCard = engine.Card{ID: "probe", Name: "Probe", ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: "destroyed"}}}
 
 func TestHasCardBinding(t *testing.T) {
 	src := choiceScript(`(function()

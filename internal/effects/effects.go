@@ -103,9 +103,9 @@ func (r *Runner) logFieldErr(card engine.Card, s script, err error) {
 }
 
 type script struct {
-	name    string
-	proto   *lua.FunctionProto
-	trigger string // the card's effect.trigger
+	name     string
+	proto    *lua.FunctionProto
+	triggers []string // the triggers the card lists, in data order
 }
 
 // Load compiles the script of every card in meta that has an effect. A script that is
@@ -116,7 +116,7 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 	r := &Runner{scripts: map[string]script{}, tokens: tokens, logf: log.Printf, now: time.Now}
 	ids := make([]string, 0, len(meta))
 	for id, m := range meta {
-		if m.Effect != nil {
+		if m.Effects != nil {
 			ids = append(ids, id)
 		}
 	}
@@ -131,7 +131,7 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 	defer root.Close()
 	compiled := map[string]*lua.FunctionProto{}
 	for _, id := range ids {
-		name := meta[id].Effect.Script
+		name := meta[id].Effects.Script
 		proto, ok := compiled[name]
 		if !ok {
 			if proto, err = compile(root, name); err != nil {
@@ -139,10 +139,10 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 			}
 			compiled[name] = proto
 		}
-		if err := matchTrigger(proto, meta[id].Effect.Trigger); err != nil {
+		if err := matchTriggers(proto, meta[id].Effects.Triggers); err != nil {
 			return nil, fmt.Errorf("effects: card %q: %s: %w", id, name, err)
 		}
-		r.scripts[id] = script{name: name, proto: proto, trigger: meta[id].Effect.Trigger}
+		r.scripts[id] = script{name: name, proto: proto, triggers: meta[id].Effects.Triggers}
 	}
 	return r, nil
 }
@@ -179,51 +179,55 @@ func compile(root *os.Root, name string) (*lua.FunctionProto, error) {
 	return proto, checkHooks(proto)
 }
 
-// matchTrigger checks that the script's trigger hook is the one the card's trigger names.
-func matchTrigger(proto *lua.FunctionProto, trigger string) error {
-	want, ok := triggerHooks[trigger]
-	if !ok {
-		return fmt.Errorf("unknown trigger %q", trigger)
+// matchTriggers checks that the script defines the hook of every listed trigger and no
+// other trigger hook.
+func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
+	want := map[string]string{} // hook -> first trigger naming it
+	for _, trigger := range triggers {
+		hook, ok := triggerHooks[trigger]
+		if !ok {
+			return fmt.Errorf("unknown trigger %q", trigger)
+		}
+		if _, dup := want[hook]; !dup {
+			want[hook] = trigger
+		}
 	}
-	have, err := triggerHook(proto)
+	have, err := triggerHooksDefined(proto)
 	if err != nil {
 		return err
 	}
-	if have != want {
-		return fmt.Errorf("card trigger %q needs hook %s but the script defines %s", trigger, want, have)
+	for _, trigger := range triggers {
+		if hook := triggerHooks[trigger]; !slices.Contains(have, hook) {
+			return fmt.Errorf("card trigger %q needs hook %s but the script defines %s", trigger, hook, strings.Join(have, ", "))
+		}
+	}
+	for _, hook := range have {
+		if _, listed := want[hook]; !listed {
+			return fmt.Errorf("script defines %s but the card lists no trigger for it", hook)
+		}
 	}
 	return nil
 }
 
-// triggerHook returns the one trigger hook the script defines.
-func triggerHook(proto *lua.FunctionProto) (string, error) {
+// triggerHooksDefined returns the trigger hooks the script defines.
+func triggerHooksDefined(proto *lua.FunctionProto) ([]string, error) {
 	L, cancel := start(proto)
 	defer cancel()
 	if err := L.PCall(0, 0, nil); err != nil {
-		return "", err
+		return nil, err
 	}
-	defined, err := definedTriggerHooks(L)
-	if err != nil {
-		return "", err
-	}
-	if len(defined) == 0 {
-		return "", fmt.Errorf("defines no trigger hook (%s)", strings.Join(triggerHookNames, ", "))
-	}
-	return defined[0], nil
+	return definedTriggerHooks(L), nil
 }
 
-// definedTriggerHooks lists the trigger hooks the script defines; more than one is an error.
-func definedTriggerHooks(L *lua.LState) ([]string, error) {
+// definedTriggerHooks lists the trigger hooks the script defines.
+func definedTriggerHooks(L *lua.LState) []string {
 	var defined []string
 	for _, name := range triggerHookNames {
 		if _, ok := L.GetGlobal(name).(*lua.LFunction); ok {
 			defined = append(defined, name)
 		}
 	}
-	if len(defined) > 1 {
-		return nil, fmt.Errorf("defines %s; a card has one trigger", strings.Join(defined, " and "))
-	}
-	return defined, nil
+	return defined
 }
 
 // checkHooks runs the script's top level and inspects the global functions it defined.
@@ -254,9 +258,6 @@ func checkHooks(proto *lua.FunctionProto) error {
 		err = fmt.Errorf("defines no hook (known: %s)", strings.Join(knownHooks, ", "))
 	}
 	if err != nil {
-		return err
-	}
-	if _, err := definedTriggerHooks(L); err != nil {
 		return err
 	}
 	_, hasOptions := L.GetGlobal(hookOptions).(*lua.LFunction)
@@ -326,7 +327,7 @@ func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine
 }
 
 // OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. add_atk
-// is allowed only when the card's trigger is per_turn (the source is on the field).
+// is allowed only when the card lists a per_turn effect (the source is on the field).
 func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
 	s, ok := r.script(card.ID)
 	if !ok {
@@ -334,9 +335,10 @@ func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card en
 	}
 	r.logErr(card, s, hookActivate, r.call(s, hookActivate, 0, func(L *lua.LState) []lua.LValue {
 		ctx := newCtx(L, r.tokens, hookActivate, api, owner, card)
-		if s.trigger != cards.TriggerPerTurn {
+		// Until the call carries its trigger, add_atk needs a per_turn effect on the card.
+		if !slices.Contains(s.triggers, cards.TriggerPerTurn) {
 			ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
-				L.RaiseError("add_atk is not allowed in %s for trigger %s", hookActivate, s.trigger)
+				L.RaiseError("add_atk is not allowed in %s without a %s effect", hookActivate, cards.TriggerPerTurn)
 				return 0
 			}))
 		}

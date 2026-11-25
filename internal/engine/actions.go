@@ -121,7 +121,7 @@ func (g *Game) activateActions(p PlayerID) []Action {
 
 // activatable reports whether c is a real card with this trigger and a loaded effect.
 func (g *Game) activatable(c Card, trigger string) bool {
-	return !c.Token && c.Trigger == trigger && g.effects.Handles(c.ID)
+	return !c.Token && c.HasTrigger(trigger) && g.effects.Handles(c.ID)
 }
 
 // activate runs an activation: it marks the unit or the graveyard index used, emits activate
