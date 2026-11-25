@@ -55,6 +55,11 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: elf_archer.webp
+      - style: foil
+        image: elf_archer.webp
+      - style: fullart
+        image: elf_archer.webp
   - id: goblin_warrior
     no: 5
     name: Goblin Warrior

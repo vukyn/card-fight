@@ -15,6 +15,7 @@ const rows: Row[] = [
   ["slime", "Slime", 1, 2, "common", "/fixtures/missing-image.svg"],
   ["wolf_pup", "Wolf Pup", 2, 2, "common", "/fixtures/wolf.svg"],
   ["bat_swarm", "Bat Swarm", 3, 1, "common"],
+  ["elf_archer", "Elf Archer", 3, 1, "common"],
   ["goblin_warrior", "Goblin Warrior", 3, 3, "rare"],
   ["shield_bearer", "Shield Bearer", 2, 5, "rare"],
   ["archer", "Archer", 4, 2, "rare"],
