@@ -174,9 +174,10 @@ export const LongRules: Story = {
 				expect(scale).toBeGreaterThanOrEqual(0.7);
 				// The text is never cut: everything it holds is shown.
 				expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
-				// Above the floor the box keeps its cap, about a third of the card (45cqw of a 63:88 card).
-				if (scale > 0.7) expect(box.offsetHeight).toBeLessThanOrEqual(face!.offsetHeight * 0.34);
-				else expect(box.style.maxHeight).toBe("none");
+				// The box keeps its cap, about a third of the card (45cqw of a 63:88 card), unless the
+				// text still overflowed at the floor and lifted it.
+				if (box.style.maxHeight === "none") expect(scale).toBe(0.7);
+				else expect(box.offsetHeight).toBeLessThanOrEqual(face!.offsetHeight * 0.34);
 			}
 		});
 	},

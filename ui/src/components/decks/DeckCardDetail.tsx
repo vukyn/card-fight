@@ -31,7 +31,7 @@ export function DeckCardDetail({ card, keywords, owned, printing, onChoose, bloc
 				</Text>
 			</Box>
 			<Flex justify="center">
-				<Box w="44">
+				<Box w="52">
 					<CardFace card={cardOf(card)} image={face?.image} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} />
 				</Box>
 			</Flex>

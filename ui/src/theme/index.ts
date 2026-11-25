@@ -143,8 +143,9 @@ const config = defineConfig({
 			fonts: {
 				heading: { value: "'Be Vietnam Pro', system-ui, sans-serif" },
 				body: { value: "'Be Vietnam Pro', system-ui, sans-serif" },
-				// Card text on the normal (parchment) printing.
-				parchment: { value: "Georgia, 'Times New Roman', serif" },
+				// Card text on the normal (parchment) printing. Bundled Noto Serif first: Windows' Georgia
+				// has no precomposed Vietnamese letters with two marks and splits them apart.
+				parchment: { value: "'Noto Serif', Georgia, 'Times New Roman', serif" },
 			},
 		},
 		semanticTokens: {

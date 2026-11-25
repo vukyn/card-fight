@@ -5,6 +5,12 @@ import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
+// Parchment card text: a serif with full Vietnamese coverage. Windows' Georgia lacks the letters
+// with two marks (ế, ấ, ở ...), so the browser drew them as a base letter plus a detached mark.
+import "@fontsource/noto-serif/400.css";
+import "@fontsource/noto-serif/400-italic.css";
+import "@fontsource/noto-serif/700.css";
+import "@fontsource/noto-serif/700-italic.css";
 import { system } from "@/theme";
 
 export type ColorMode = "light" | "dark";
