@@ -32,6 +32,7 @@ internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behin
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
 internal/shop/        pack loading + roll (packs from data/packs)
+internal/collection/  per-account owned printings + wallet; Buy = one transaction (balance check, charge, add pulls)
 internal/store/       SQLite (kuery bun/db) + migrations: `store.Open(dir)` -> `<dir>/cardfight.db`
 internal/auth/        accounts and sessions: argon2id passwords, session tokens stored as SHA-256 only, 30 days
 state/                SQLite database dir, flag `-state` (gitignored)

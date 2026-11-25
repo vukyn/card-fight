@@ -14,7 +14,7 @@ export interface CardsPageApi {
 	getKeywords?: () => Promise<Keyword[]>;
 	/** The account's owned printings; when absent or failing, counts are hidden and the `Sở hữu` filter is off. */
 	getCollection?: () => Promise<Collection>;
-	}
+}
 
 export interface CardsPageProps {
 	/** Back to the start screen (`Về màn hình chính`, or `Esc`). */
@@ -78,6 +78,12 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 		};
 	}, []);
 
+	// A failed collection also drops the `Sở hữu` choice, so the disabled select never shows a stale value.
+	const failCollection = () => {
+		setCollectionFailed(true);
+		setFilter((current) => ({ ...current, owned: "all" }));
+	};
+
 	useEffect(() => {
 		let alive = true;
 		Promise.resolve()
@@ -85,10 +91,10 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 			.then(
 				(collection) => {
 					if (!alive || !collection) return;
-					if (!Array.isArray(collection.cards)) return setCollectionFailed(true);
+					if (!Array.isArray(collection.cards)) return failCollection();
 					setOwned(ownedCounts(collection.cards));
 				},
-				() => alive && setCollectionFailed(true),
+				() => alive && failCollection(),
 			);
 		return () => {
 			alive = false;

@@ -34,7 +34,7 @@ export function CatalogDetail({ card, keywords, owned }: CatalogDetailProps) {
 						<Text fontSize="xs" color="panel.fg">
 							{PRINTING_LABEL[printing.style]}
 						</Text>
-						{owned && (
+						{owned && !card.token && (
 							<Text fontSize="xs" color="panel.fg" fontWeight="600">
 								{(owned[card.id]?.[printing.style] ?? 0) > 0 ? `Đang có: ${owned[card.id]?.[printing.style]}` : "Chưa có"}
 							</Text>

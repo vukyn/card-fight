@@ -390,7 +390,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-004`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the account database, `internal/store` SQLite, vs YAML under `data/`), and whether the agent's deck can be built too.
       → `internal/cards/cards.go` (`LoadDecks`), `internal/server/server.go` (`/api/decks`), a new UI page.
 
-- [ ] `COL-006` **Part B of the collection: currency is never earned, packs have no price, and there is no pity or duplicate rule.**
+- [ ] `COL-006` **Part B of the collection: currency is never earned, every pack costs 0, and there is no pity or duplicate rule.**
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. Needs the per-account collection of `COL-004` first.
       → `internal/shop`, `internal/server/packs.go`.
 

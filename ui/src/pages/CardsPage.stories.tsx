@@ -202,6 +202,7 @@ export const CollectionFails: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Không tải được bộ sưu tập")).toBeVisible();
 		await expect(canvas.getByLabelText("Sở hữu")).toBeDisabled();
+		await expect(canvas.getByLabelText("Sở hữu")).toHaveValue("all");
 		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
 		await expect(canvasElement.textContent).not.toMatch(/×\d/);
 	},
