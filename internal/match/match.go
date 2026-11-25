@@ -43,7 +43,8 @@ type TurnInfo struct {
 	NewEvents []Entry // filtered for the seat, since that seat's previous WaitForTurn
 	Status    string  // "your_turn" | "still_waiting" | "game_over"
 	// Decision is the open decision when this seat is its decider, else nil. The view
-	// carries every open decision, since decisions are public.
+	// carries every open decision, since a decision is public unless Private: then the
+	// non-decider sees no options.
 	Decision *engine.Decision
 }
 

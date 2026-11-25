@@ -168,7 +168,7 @@ and the opponent learn only what the answer reveals, e.g. the Goblin summoned, n
 hand). A private step always opens while a slot is free, even with nothing to pick (the choice
 list then holds only `Bỏ qua`), so opening it tells the opponent nothing about hand or deck.
 `TestPrivateDecisionNoHandLeak` (`internal/mcpserver`), `TestPrivateDecisionHiddenFromOpponent`,
-`TestAnswerEventCarriesLabel` and `TestHandReadsOnlyInPrivateChoice` (`internal/engine`) guard it.
+`TestAnswerEventCarriesLabel`, `TestHandReadsOnlyInPrivateChoice`, `TestHandCardsDedupKeepsFirstOrder`, `TestEndPhaseMultiStepDecision` and `TestPrivateOfferDropsWhenFieldFilledMeanwhile` (`internal/engine`; the last runs the shipped scripts: the first step re-checks `free_slots`, so an offer whose field filled while queued drops) guard it. `TestGoblinQueenSoldierIDsFitStepCap` (`internal/effects`) guards the 23-char soldier id limit.
 
 **`agent/lessons.md` is written at runtime and read back into the next prompt.** After game over
 the launcher resumes the session with a review prompt; the agent calls `submit_lessons`, which

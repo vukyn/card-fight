@@ -13,6 +13,9 @@ end
 function choice_options(ctx)
   local opts = {}
   if ctx.step == "card" then
+    -- Another offer may have filled the last slot since this one was queued. Free slots are
+    -- public, so dropping the offer here tells the opponent nothing.
+    if #ctx.free_slots(ctx.owner) == 0 then return {} end
     for _, c in ipairs(ctx.hand_cards(soldiers)) do
       table.insert(opts, { id = "card:" .. c.id, label = c.name })
     end

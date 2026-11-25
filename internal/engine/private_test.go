@@ -188,3 +188,40 @@ func TestHasCardOnlyInPrivateChoice(t *testing.T) {
 		}
 	}
 }
+
+// TestHandCardsDedupKeepsFirstOrder: two copies of one soldier give one entry, at the place of
+// its first appearance.
+func TestHandCardsDedupKeepsFirstOrder(t *testing.T) {
+	g := setup(t)
+	scout := Card{ID: "goblin_scout", Name: "Goblin Scout"}
+	warrior := Card{ID: "goblin_warrior", Name: "Goblin Warrior"}
+	g.hands[agent] = []Card{scout, warrior, scout}
+	api := effectAPI{g: g, hook: hookOptions, owner: agent, slot: -1, private: true}
+	if got, want := api.HandCards(Presence{Contains: "Goblin"}, nil), []Card{scout, warrior}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("HandCards %+v, want %+v", got, want)
+	}
+}
+
+// TestEndPhaseMultiStepDecision: a decision opened in the End phase that has a follow-up step
+// holds the turn until the last step is answered.
+func TestEndPhaseMultiStepDecision(t *testing.T) {
+	f := &stepFake{opts: map[string][]ChoiceOption{
+		"":     {{ID: "go", Label: "Đi"}},
+		"next": {{ID: "done", Label: "Xong"}},
+	}}
+	g := setup(t)
+	g.effects = f
+	g.QueueOfferForTest(0, Card{ID: "a", Name: "A"})
+	mustApply(t, g, 0, "end_turn")
+	if g.Turn() != 3 || g.Phase() != PhaseEnd || g.decision == nil {
+		t.Fatalf("turn=%d phase=%s decision=%+v, want the first step open in end", g.Turn(), g.Phase(), g.decision)
+	}
+	mustApply(t, g, 0, "choose:go")
+	if g.Turn() != 3 || g.Phase() != PhaseEnd || g.decision == nil || g.decision.Step != "next" {
+		t.Fatalf("turn=%d phase=%s decision=%+v, want step next open in end", g.Turn(), g.Phase(), g.decision)
+	}
+	mustApply(t, g, 0, "choose:done")
+	if g.Turn() != 4 || g.Current() != 1 || g.Phase() != PhaseMain1 {
+		t.Fatalf("turn=%d current=%d phase=%s, want 4 1 main1", g.Turn(), g.Current(), g.Phase())
+	}
+}

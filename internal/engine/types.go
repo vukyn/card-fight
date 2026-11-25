@@ -176,7 +176,7 @@ type ChoiceOption struct {
 	Label string `json:"label"`
 }
 
-// Decision is an open choice an effect asked a player to make. It is public: both seats see it.
+// Decision is an open choice an effect asked a player to make. It is public unless Private: then the seat that does not decide sees no options.
 type Decision struct {
 	Decider PlayerID `json:"decider"`
 	Card    Card     `json:"card"`

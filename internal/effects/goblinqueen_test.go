@@ -199,3 +199,38 @@ func TestGoblinQueenOncePerTurn(t *testing.T) {
 		t.Fatalf("activate not legal on the owner's next turn: %v", legal)
 	}
 }
+
+// TestGoblinQueenSoldierIDsFitStepCap: stance:<id>:<n> must fit the 32-char step cap, so every
+// soldier id in the shipped pool is at most 23 characters.
+func TestGoblinQueenSoldierIDsFitStepCap(t *testing.T) {
+	pool, _ := loadReal(t)
+	n := 0
+	for id, c := range pool {
+		if !strings.Contains(c.Name, "Goblin") || c.Name == "Goblin King" || c.Name == "Goblin Queen" {
+			continue
+		}
+		n++
+		if len(id) > 23 {
+			t.Errorf("soldier id %q is %d chars, want at most 23", id, len(id))
+		}
+	}
+	if n == 0 {
+		t.Fatal("no soldier in the pool")
+	}
+}
+
+// TestGoblinQueenDuplicateSoldiersOneOption: two Goblin Scouts in hand give one card option.
+func TestGoblinQueenDuplicateSoldiersOneOption(t *testing.T) {
+	pool, r := loadReal(t)
+	g := queenOnField(t, r, pool, "goblin_scout", "goblin_scout", "slime")
+	mustApply(t, g, 0, "activate:field:0")
+	count := 0
+	for _, o := range options(g, 0) {
+		if o.ID == "card:goblin_scout" {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Fatalf("card:goblin_scout options %d in %+v, want 1", count, options(g, 0))
+	}
+}
