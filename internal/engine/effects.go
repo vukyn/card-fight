@@ -89,8 +89,9 @@ type EffectAPI interface {
 	// whose name matches Presence{Name: name, Contains: contains}; excludeSelf leaves out the
 	// unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(name, contains string, excludeSelf bool) int
-	// Counter is how many counters of kind the unit running the effect carries; 0 for an
-	// unknown kind or when no field unit runs it.
+	// Counter is how many counters of kind the unit running the effect carries; in
+	// ChoiceOptions / OnChoice, the unit whose activation offered the decision (see SelfSlot),
+	// while it is still in its slot. 0 for an unknown kind or when there is no such unit.
 	Counter(kind string) int
 	// AddCounter gives the unit running the effect one counter of kind (one of CounterKinds),
 	// up to MaxCounters; a gain at the cap changes nothing. It works only inside OnKill and
@@ -333,10 +334,13 @@ func (a effectAPI) onField() bool {
 }
 
 func (a effectAPI) Counter(kind string) int {
-	if !a.onField() {
-		return 0
+	if a.onField() {
+		return a.unit.Counters[kind]
 	}
-	return a.unit.Counters[kind]
+	if (a.hook == hookOptions || a.hook == hookChoice) && a.srcOnField() {
+		return a.src.unit.Counters[kind]
+	}
+	return 0
 }
 
 func (a effectAPI) Attacked() bool {

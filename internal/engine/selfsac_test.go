@@ -232,3 +232,30 @@ func TestSacrificeSelfOutsideChoice(t *testing.T) {
 		t.Fatalf("errs %v sacrifices %v", errs, typesOf(evs, EvSacrifice))
 	}
 }
+
+// TestCounterInChoiceHooksReadsSource: in the choice hooks of a decision a field activation
+// offered, Counter reads that unit's counters while it is still in its slot.
+func TestCounterInChoiceHooksReadsSource(t *testing.T) {
+	var seen []int
+	f := &gateFake{hookFake: &hookFake{}}
+	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
+	f.optsFor = func(api EffectAPI) []ChoiceOption {
+		seen = append(seen, api.Counter("good"))
+		return []ChoiceOption{{ID: "go", Label: "Go"}}
+	}
+	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
+		seen = append(seen, api.Counter("good"))
+		_ = api.SacrificeSelf()
+		seen = append(seen, api.Counter("good"))
+	}
+	g := setup(t)
+	g.effects = f
+	u := perTurnUnit()
+	u.Counters = map[string]int{"good": 2}
+	g.setField(0, u)
+	mustApply(t, g, 0, "activate:field:0")
+	mustApply(t, g, 0, "choose:go")
+	if want := []int{2, 2, 0}; !reflect.DeepEqual(seen, want) {
+		t.Fatalf("counters %v, want %v", seen, want)
+	}
+}
