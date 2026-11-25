@@ -227,7 +227,8 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 								}}
 							/>
 						</Box>
-						<Box w="96" flexShrink={0} position="sticky" top="4">
+						{/* 28rem: room for two detail cards (w 52) side by side. */}
+						<Box w="28rem" flexShrink={0} position="sticky" top="4">
 							{selected ? (
 								<Box as="aside" aria-label="Chi tiết lá bài">
 									<CatalogDetail card={selected} keywords={keywords} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />

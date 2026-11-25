@@ -30,14 +30,15 @@ const SPEC: Record<CardSize, {
 	detail: {
 		border: "clamp(2px, 2cqw, 4px)",
 		rim: "clamp(1px, 1.3cqw, 3px)",
-		pad: "4cqw",
-		gap: "4cqw",
-		name: "clamp(12px, 8cqw, 22px)",
-		nameX: "4cqw",
-		nameY: "1.5cqw",
-		stat: "clamp(11px, 7cqw, 19px)",
+		// Tight frame: every cqw of padding comes out of the art window's height.
+		pad: "3cqw",
+		gap: "2.5cqw",
+		name: "clamp(12px, 7.5cqw, 22px)",
+		nameX: "3.5cqw",
+		nameY: "1cqw",
+		stat: "clamp(11px, 6.5cqw, 19px)",
 		statX: "5cqw",
-		effect: "clamp(9px, 5.2cqw, 14px)",
+		effect: "clamp(9px, 4.6cqw, 13px)",
 		artBorder: "clamp(1px, 1.3cqw, 3px)",
 	},
 };
