@@ -92,15 +92,16 @@ func main() {
 		AgentDir: *agentDir, ServerURL: url,
 	})
 	cfg := server.Config{
-		RunsDir:   *runs,
-		ImagesDir: filepath.Join(*data, "cards", "images"),
-		ArtDir:    filepath.Join(*data, "cards", "art"),
-		Meta:      meta,
-		Tokens:    tokens,
-		Packs:     packs,
-		UI:        web.FS(),
-		Effects:   runner,
-		Auth:      auth.New(db),
+		RunsDir:    *runs,
+		ImagesDir:  filepath.Join(*data, "cards", "images"),
+		ArtDir:     filepath.Join(*data, "cards", "art"),
+		EffectsDir: filepath.Join(*data, "cards", "effects"),
+		Meta:       meta,
+		Tokens:     tokens,
+		Packs:      packs,
+		UI:         web.FS(),
+		Effects:    runner,
+		Auth:       auth.New(db),
 	}
 	var chatService *chat.Service
 	if *chatOn {

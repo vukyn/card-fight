@@ -62,6 +62,8 @@ type Config struct {
 	ImagesDir string
 	// ArtDir holds the <card_id>.md art prompt records; /api/cards flags which exist. Empty disables.
 	ArtDir string
+	// EffectsDir holds the card effect scripts (.lua); GET /api/cards/{id}/script serves them. Empty disables.
+	EffectsDir string
 	// Meta is the series, rarity and printings of each card id; /api/cards lists it.
 	Meta map[string]cards.CardMeta
 	// Tokens are the cards effects summon; /api/cards lists them, flagged token.
@@ -132,6 +134,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/decks", s.handleDecks)
 	mux.HandleFunc("GET /api/cards", s.handleCards)
 	mux.HandleFunc("GET /api/keywords", s.handleKeywords)
+	mux.HandleFunc("GET /api/cards/{id}/script", s.handleCardScript)
+	mux.HandleFunc("GET /api/cards/{id}/art", s.handleCardArt)
 	mux.HandleFunc("GET /cards/img/{file}", s.handleCardImage)
 	mux.HandleFunc("POST /api/matches", s.handleCreate)
 	mux.HandleFunc("GET /api/packs", s.handlePacks)
