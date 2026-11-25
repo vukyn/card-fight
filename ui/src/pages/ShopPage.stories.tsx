@@ -91,6 +91,21 @@ export const KeyboardOnly: Story = {
 	},
 };
 
+/** Enter on a pack tile picks that pack and opens it at once; a click on a tile only picks it. */
+export const EnterOnTileOpens: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const group = await canvas.findByRole("group", { name: "Các gói bài" });
+		const tile = within(group).getAllByRole("button")[0];
+		await userEvent.click(tile);
+		await expect(canvas.getByRole("main", { name: "Cửa hàng" })).toBeVisible();
+		await expect(tile).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(canvas.getByRole("main", { name: "Mở gói" })).toHaveTextContent("Gói Khởi Đầu"));
+		await expect(onBack).not.toHaveBeenCalled();
+	},
+};
+
 /** `renderOpening` takes over the page once a pack is opened. */
 export const CustomOpening: Story = {
 	args: { renderOpening: (pack, back) => <button onClick={back}>opening {pack.id}</button> },

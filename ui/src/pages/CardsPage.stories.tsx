@@ -207,3 +207,85 @@ export const CollectionFails: Story = {
 		await expect(canvasElement.textContent).not.toMatch(/×\d/);
 	},
 };
+
+const SCRIPT = "function on_graveyard(ctx)\n  ctx.draw(ctx.owner, 1)\nend";
+const SOURCE_API = {
+	getCards: () => Promise.resolve(WITH_FIELDS),
+	getKeywords: () => Promise.resolve(KEYWORDS),
+	getCardScript: () => Promise.resolve(SCRIPT),
+	getCardArt: () => Promise.resolve("```text\nprompt\n```"),
+	clipboard: null,
+};
+
+/** Clicking the script name opens the viewer (file name in the title); Esc closes only the dialog, the detail stays. */
+export const SourceViewer: Story = {
+	args: { api: SOURCE_API },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.click(canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!);
+		await userEvent.click(await canvas.findByRole("button", { name: "goblin_scout.lua" }));
+		const dialog = await within(document.body).findByRole("dialog");
+		await expect(within(dialog).getByText(/Goblin Scout · goblin_scout\.lua/)).toBeInTheDocument();
+		await waitFor(() => expect(dialog.querySelectorAll("[data-source-code]")).toHaveLength(1));
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(document.querySelector("[role='dialog']")).toBeNull());
+		await expect(canvas.getByRole("complementary", { name: "Chi tiết lá bài" })).toBeVisible();
+		await expect(onBack).not.toHaveBeenCalled();
+	},
+};
+
+/** `P` opens the art prompt record of the highlighted card. */
+export const PromptKey: Story = {
+	args: { api: SOURCE_API },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.click(canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!);
+		await userEvent.keyboard("p");
+		const dialog = await within(document.body).findByRole("dialog");
+		await expect(within(dialog).getByText(/Goblin Scout · goblin_scout\.md/)).toBeInTheDocument();
+	},
+};
+
+const cachedScript = fn(() => Promise.resolve(SCRIPT));
+let artAttempts = 0;
+const cachedArt = fn(() => (artAttempts++ === 0 ? Promise.reject(new globalThis.Error("boom")) : Promise.resolve("```text\nprompt\n```")));
+
+/** The same source opened twice is fetched once; a failed fetch is retried on the next open; closing never fetches or shows the error. */
+export const SourceCacheAndClose: Story = {
+	args: { api: { ...SOURCE_API, getCardScript: cachedScript, getCardArt: cachedArt } },
+	beforeEach: () => {
+		cachedScript.mockClear();
+		cachedArt.mockClear();
+		artAttempts = 0;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const page = within(document.body);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.click(canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!);
+
+		await userEvent.keyboard("s");
+		await waitFor(() => expect(document.querySelectorAll("[data-source-code]")).toHaveLength(1));
+		await userEvent.keyboard("{Escape}");
+		// Closing: no error text at any point, no extra fetch.
+		expect(page.queryByText("Không tải được tệp")).toBeNull();
+		await waitFor(() => expect(document.querySelector("[role='dialog']")).toBeNull());
+		expect(page.queryByText("Không tải được tệp")).toBeNull();
+		await userEvent.click(await canvas.findByRole("button", { name: "goblin_scout.lua" }));
+		await waitFor(() => expect(document.querySelectorAll("[data-source-code]")).toHaveLength(1));
+		await expect(cachedScript).toHaveBeenCalledTimes(1);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(document.querySelector("[role='dialog']")).toBeNull());
+
+		// Failed art fetch: error shown, next open refetches.
+		await userEvent.keyboard("p");
+		await expect(await page.findByText("Không tải được tệp")).toBeInTheDocument();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(document.querySelector("[role='dialog']")).toBeNull());
+		await userEvent.keyboard("p");
+		await waitFor(() => expect(document.querySelectorAll("[data-source-code]")).toHaveLength(1));
+		await expect(cachedArt).toHaveBeenCalledTimes(2);
+		await expect(cachedScript).toHaveBeenCalledTimes(1);
+	},
+};

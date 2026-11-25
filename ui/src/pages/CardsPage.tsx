@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
-import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid } from "@/components/catalog";
-import { getCards, getCollection, getKeywords } from "@/apis";
+import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
+import { fetchCardArt, fetchCardScript, getCards, getCollection, getKeywords } from "@/apis";
 import { useCatalogKeys } from "@/hooks";
 import { clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Keyword } from "@/types";
@@ -14,6 +14,11 @@ export interface CardsPageApi {
 	getKeywords?: () => Promise<Keyword[]>;
 	/** The account's owned printings; when absent or failing, counts are hidden and the `Sở hữu` filter is off. */
 	getCollection?: () => Promise<Collection>;
+	/** A card's Lua script / art prompt record as text; rejects when missing. */
+	getCardScript?: (id: string) => Promise<string>;
+	getCardArt?: (id: string) => Promise<string>;
+	/** Stories only: `null` = no clipboard API. */
+	clipboard?: ClipboardLike | null;
 }
 
 export interface CardsPageProps {
@@ -23,7 +28,7 @@ export interface CardsPageProps {
 	api?: CardsPageApi;
 }
 
-const REAL_API: CardsPageApi = { getCards, getKeywords, getCollection };
+const REAL_API: CardsPageApi = { getCards, getKeywords, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -39,6 +44,11 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER);
 	const [cursor, setCursor] = useState(0);
 	const [detailOpen, setDetailOpen] = useState(false);
+	// The last source asked for stays put while the dialog animates out, so closing never changes what it shows or fetches.
+	const [source, setSource] = useState<{ kind: "script" | "record"; id: string } | null>(null);
+	const [sourceShown, setSourceShown] = useState(false);
+	// Page-lifetime cache of source fetches, keyed `script:<id>` / `art:<id>`; a rejection drops its entry so the next open retries.
+	const sourceCache = useRef(new Map<string, Promise<string>>());
 	const searchRef = useRef<HTMLInputElement | null>(null);
 	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
 	const apiRef = useRef(api);
@@ -115,6 +125,31 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 		if (length === 0) setDetailOpen(false);
 	};
 
+	// Script and prompt exist only for a card that lists them; a key on a card without one does nothing.
+	const showSource = (next: { kind: "script" | "record"; id: string }) => {
+		setSource(next);
+		setSourceShown(true);
+	};
+	const openScript = () => selected?.script && showSource({ kind: "script", id: selected.id });
+	const openPrompt = () => selected?.art_record && showSource({ kind: "record", id: selected.id });
+	const sourceCard = source ? all.find((card) => card.id === source.id) : undefined;
+	const sourceId = source?.id;
+	const sourceKind = source?.kind;
+	const loadSource = useCallback(() => {
+		const key = `${sourceKind === "script" ? "script" : "art"}:${sourceId ?? ""}`;
+		const cached = sourceCache.current.get(key);
+		if (cached) return cached;
+		const fetcher = sourceKind === "script" ? (apiRef.current.getCardScript ?? fetchCardScript) : (apiRef.current.getCardArt ?? fetchCardArt);
+		const pending = Promise.resolve()
+			.then(() => fetcher(sourceId ?? ""))
+			.catch((failure) => {
+				sourceCache.current.delete(key);
+				throw failure;
+			});
+		sourceCache.current.set(key, pending);
+		return pending;
+	}, [sourceKind, sourceId]);
+
 	useCatalogKeys({
 		count: visible.length,
 		columns: CATALOG_COLUMNS,
@@ -123,6 +158,9 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 		detailOpen: selected !== undefined,
 		openDetail: () => setDetailOpen(true),
 		closeDetail: () => setDetailOpen(false),
+		openScript,
+		openPrompt,
+		sourceOpen: sourceShown,
 		searchRef,
 		onBack,
 	});
@@ -192,7 +230,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 						<Box w="96" flexShrink={0} position="sticky" top="4">
 							{selected ? (
 								<Box as="aside" aria-label="Chi tiết lá bài">
-									<CatalogDetail card={selected} keywords={keywords} owned={owned} />
+									<CatalogDetail card={selected} keywords={keywords} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />
 								</Box>
 							) : (
 								<Flex align="center" justify="center" minH="40" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="whiteAlpha.300" rounded="md">
@@ -205,8 +243,18 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 					</Flex>
 				)}
 
+				<SourceDialog
+					open={sourceShown && sourceCard !== undefined}
+					kind={source?.kind ?? "script"}
+					title={sourceCard ? `${sourceCard.name} · ${source?.kind === "script" ? (sourceCard.script ?? "") : `${sourceCard.id}.md`}` : ""}
+					load={loadSource}
+					onClose={() => setSourceShown(false)}
+					finalFocusEl={() => document.querySelector<HTMLElement>(`[data-source='${source?.kind === "script" ? "script" : "prompt"}']`)}
+					clipboard={api.clipboard}
+				/>
+
 				<Text fontSize="xs" color="panel.muted">
-					<Kbd size="sm">/</Kbd> tìm · <Kbd size="sm">←↑↓→</Kbd> di chuyển · <Kbd size="sm">Enter</Kbd> chi tiết · <Kbd size="sm">Esc</Kbd> quay lại
+					<Kbd size="sm">/</Kbd> tìm · <Kbd size="sm">←↑↓→</Kbd> di chuyển · <Kbd size="sm">Enter</Kbd> chi tiết · <Kbd size="sm">S</Kbd> script · <Kbd size="sm">P</Kbd> prompt · <Kbd size="sm">Esc</Kbd> quay lại
 				</Text>
 			</Stack>
 		</Flex>

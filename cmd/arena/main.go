@@ -96,6 +96,7 @@ func main() {
 		RunsDir:    *runs,
 		ImagesDir:  filepath.Join(*data, "cards", "images"),
 		ArtDir:     filepath.Join(*data, "cards", "art"),
+		EffectsDir: filepath.Join(*data, "cards", "effects"),
 		Meta:       meta,
 		Tokens:     tokens,
 		Packs:      packs,

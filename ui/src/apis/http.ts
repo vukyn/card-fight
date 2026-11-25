@@ -36,3 +36,20 @@ export async function getJson<T>(url: string): Promise<T> {
 	if (!response.ok) throw new Error(errorMessage(response));
 	return response.data;
 }
+
+/** GET returning the body as text; throws Error(message) on non-2xx (the server's JSON `{error}` when it has one). */
+export async function getText(url: string): Promise<string> {
+	const response = await fetch(url);
+	if (response.status === 401 && !url.startsWith("/api/auth/")) onUnauthorized?.();
+	if (!response.ok) {
+		let message = `Error ${response.status}`;
+		try {
+			const body = (await response.json()) as { error?: unknown };
+			if (typeof body?.error === "string" && body.error) message = body.error;
+		} catch {
+			// Not JSON: keep the status.
+		}
+		throw new Error(message);
+	}
+	return response.text();
+}
