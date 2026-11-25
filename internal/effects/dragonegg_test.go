@@ -27,7 +27,7 @@ func TestDragonEggOptions(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	both := &recAPI{free: []int{0, 1, 2}, has: map[string]bool{"hand:dragon_whelp": true, "deck:dragon_whelp": true}}
-	opts := r.ChoiceOptions(both, 0, egg)
+	opts := r.ChoiceOptions(both, 0, egg, "destroyed")
 	if len(opts) != 13 || opts[0] != (engine.ChoiceOption{ID: "hand:attack:0", Label: "Từ tay, Tấn công, ô 1"}) ||
 		opts[7] != (engine.ChoiceOption{ID: "deck:defense:0", Label: "Từ deck, Phòng thủ, ô 1"}) ||
 		opts[12] != (engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}) {
@@ -39,13 +39,13 @@ func TestDragonEggOptions(t *testing.T) {
 		{ID: "deck:defense:2", Label: "Từ deck, Phòng thủ, ô 3"},
 		{ID: "skip", Label: "Bỏ qua"},
 	}
-	if got := r.ChoiceOptions(deckOnly, 0, egg); !reflect.DeepEqual(got, want) {
+	if got := r.ChoiceOptions(deckOnly, 0, egg, "destroyed"); !reflect.DeepEqual(got, want) {
 		t.Fatalf("deck only: %+v", got)
 	}
-	if got := r.ChoiceOptions(&recAPI{free: []int{0, 1, 2}}, 0, egg); len(got) != 0 {
+	if got := r.ChoiceOptions(&recAPI{free: []int{0, 1, 2}}, 0, egg, "destroyed"); len(got) != 0 {
 		t.Fatalf("no whelp: %+v", got)
 	}
-	if got := r.ChoiceOptions(&recAPI{has: both.has}, 0, egg); len(got) != 0 {
+	if got := r.ChoiceOptions(&recAPI{has: both.has}, 0, egg, "destroyed"); len(got) != 0 {
 		t.Fatalf("no free slot: %+v", got)
 	}
 	if l.text() != "" {
@@ -66,7 +66,7 @@ func TestDragonEggOptionsFitTheLimit(t *testing.T) {
 		free[i] = i
 	}
 	api := &recAPI{free: free, has: map[string]bool{"hand:dragon_whelp": true, "deck:dragon_whelp": true}}
-	opts := r.ChoiceOptions(api, 0, pool["dragon_egg"])
+	opts := r.ChoiceOptions(api, 0, pool["dragon_egg"], "destroyed")
 	if want := 2*len(free)*2 + 1; len(opts) != want || l.text() != "" {
 		t.Fatalf("%d options (want %d) with MaxField %d, log %q", len(opts), want, len(free), l.text())
 	}

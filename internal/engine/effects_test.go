@@ -18,14 +18,14 @@ func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
-func (f *fakeEffects) OnKill(EffectAPI, PlayerID, Card)     {}
-func (f *fakeEffects) OnActivate(EffectAPI, PlayerID, Card) {}
+func (f *fakeEffects) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *fakeEffects) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *fakeEffects) OnGraveyard(EffectAPI, PlayerID, Card) {}
 
-func (f *fakeEffects) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
+func (f *fakeEffects) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
 
-func (f *fakeEffects) OnChoice(EffectAPI, PlayerID, Card, string) {}
+func (f *fakeEffects) OnChoice(EffectAPI, PlayerID, Card, string, string) {}
 
 func goblin(atk, def int, st Stance) *Unit {
 	return &Unit{Card: Card{ID: "goblin_scout", Name: "Goblin", ATK: atk, DEF: def, Effects: []Effect{{Trigger: "destroyed"}}}, Stance: st, SummonedTurn: 1}
@@ -207,16 +207,16 @@ func (f *trigFake) OnDestroyed(_ EffectAPI, _ PlayerID, c Card) {
 	f.destroyed = append(f.destroyed, c.ID)
 }
 
-func (f *trigFake) OnKill(EffectAPI, PlayerID, Card)     {}
-func (f *trigFake) OnActivate(EffectAPI, PlayerID, Card) {}
+func (f *trigFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *trigFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *trigFake) OnGraveyard(_ EffectAPI, _ PlayerID, c Card) {
 	f.graveyard = append(f.graveyard, c.ID)
 }
 
-func (f *trigFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
+func (f *trigFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
 
-func (f *trigFake) OnChoice(EffectAPI, PlayerID, Card, string) {}
+func (f *trigFake) OnChoice(EffectAPI, PlayerID, Card, string, string) {}
 
 func trigUnit(id, trigger string, atk, def int) *Unit {
 	return &Unit{Card: Card{ID: id, Name: id, ATK: atk, DEF: def, Effects: []Effect{{Trigger: trigger}}}, Stance: StanceAttack, SummonedTurn: 1}

@@ -108,7 +108,7 @@ func TestCountOwnFieldArgsValidated(t *testing.T) {
 	t.Run("outside on_field", func(t *testing.T) {
 		r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, `ctx.count_own_field({ contains = "G" })`)), "s.lua")
 		api := &recAPI{}
-		r.OnChoice(api, 0, probe, "go")
+		r.OnChoice(api, 0, probe, "destroyed", "go")
 		if len(api.countArgs) != 0 || !strings.Contains(l.text(), "count_own_field") {
 			t.Fatalf("args %v, log %q", api.countArgs, l.text())
 		}

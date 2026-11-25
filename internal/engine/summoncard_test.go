@@ -22,11 +22,11 @@ func (f *eggFake) Handles(cardID string) bool { return cardID == "egg" }
 
 func (f *eggFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) { api.Offer() }
 
-func (f *eggFake) OnGraveyard(EffectAPI, PlayerID, Card) {}
-func (f *eggFake) OnKill(EffectAPI, PlayerID, Card)      {}
-func (f *eggFake) OnActivate(EffectAPI, PlayerID, Card)  {}
+func (f *eggFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
+func (f *eggFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *eggFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
-func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card) []ChoiceOption {
+func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card, _ string) []ChoiceOption {
 	var opts []ChoiceOption
 	for _, z := range []Zone{ZoneHand, ZoneDeck} {
 		if !api.HasCard(z, whelp.ID) {
@@ -43,7 +43,7 @@ func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card) []ChoiceO
 	return opts
 }
 
-func (f *eggFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, id string) {
+func (f *eggFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, _ string, id string) {
 	parts := strings.Split(id, ":")
 	if len(parts) != 3 {
 		return

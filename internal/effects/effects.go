@@ -300,7 +300,7 @@ func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookDestroyed, r.call(s, hookDestroyed, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, cards.TriggerDestroyed, api, owner, card)}
 	}, nil))
 }
 
@@ -311,7 +311,7 @@ func (r *Runner) OnGraveyard(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookGraveyard, r.call(s, hookGraveyard, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookGraveyard, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookGraveyard, cards.TriggerGraveyard, api, owner, card)}
 	}, nil))
 }
 
@@ -322,27 +322,19 @@ func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine
 		return
 	}
 	r.logErr(card, s, hookKill, r.call(s, hookKill, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookKill, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookKill, cards.TriggerKill, api, owner, card)}
 	}, nil))
 }
 
-// OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. add_atk
-// is allowed only when the card lists a per_turn effect (the source is on the field).
-func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+// OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is
+// per_turn or from_graveyard; add_atk is allowed only for per_turn (the source is on the field).
+func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger string) {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return
 	}
 	r.logErr(card, s, hookActivate, r.call(s, hookActivate, 0, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookActivate, api, owner, card)
-		// Until the call carries its trigger, add_atk needs a per_turn effect on the card.
-		if !slices.Contains(s.triggers, cards.TriggerPerTurn) {
-			ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
-				L.RaiseError("add_atk is not allowed in %s without a %s effect", hookActivate, cards.TriggerPerTurn)
-				return 0
-			}))
-		}
-		return []lua.LValue{ctx}
+		return []lua.LValue{newCtx(L, r.tokens, hookActivate, trigger, api, owner, card)}
 	}, nil))
 }
 
@@ -357,7 +349,7 @@ func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engin
 	}
 	bonus := 0
 	err := r.call(s, hookField, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookField, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookField, cards.TriggerOnField, api, owner, card)}
 	}, func(L *lua.LState) error {
 		v := L.Get(-1)
 		n, ok := v.(lua.LNumber)
@@ -379,14 +371,14 @@ func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engin
 // error, the deadline, a missing hook or an invalid option list is logged with the card
 // id and returns no options, so the engine drops the offer. An empty list drops it
 // silently: nothing to choose from is a normal outcome (say, no empty slot).
-func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) []engine.ChoiceOption {
+func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger string) []engine.ChoiceOption {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return nil
 	}
 	var opts []engine.ChoiceOption
 	err := r.call(s, hookOptions, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookOptions, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookOptions, trigger, api, owner, card)}
 	}, func(L *lua.LState) error {
 		var err error
 		opts, err = readOptions(L.Get(-1))
@@ -408,13 +400,13 @@ func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card
 // OnChoice runs on_choice with the chosen id. A script error or the deadline stops it;
 // actions it already took stand, the error is logged with the card id, and the engine
 // closes the decision either way.
-func (r *Runner) OnChoice(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, id string) {
+func (r *Runner) OnChoice(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger, id string) {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return
 	}
 	r.logErr(card, s, hookChoice, r.call(s, hookChoice, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookChoice, api, owner, card), lua.LString(id)}
+		return []lua.LValue{newCtx(L, r.tokens, hookChoice, trigger, api, owner, card), lua.LString(id)}
 	}, nil))
 }
 

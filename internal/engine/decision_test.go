@@ -39,12 +39,12 @@ func (f *slimeFake) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
-func (f *slimeFake) OnKill(EffectAPI, PlayerID, Card)     {}
-func (f *slimeFake) OnActivate(EffectAPI, PlayerID, Card) {}
+func (f *slimeFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *slimeFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *slimeFake) OnGraveyard(EffectAPI, PlayerID, Card) {}
 
-func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption {
+func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card, _ string) []ChoiceOption {
 	if f.options != nil {
 		return f.options
 	}
@@ -60,7 +60,7 @@ func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []Ch
 	return opts
 }
 
-func (f *slimeFake) OnChoice(api EffectAPI, owner PlayerID, card Card, id string) {
+func (f *slimeFake) OnChoice(api EffectAPI, owner PlayerID, card Card, _ string, id string) {
 	f.choices = append(f.choices, id)
 	if id == "skip" {
 		return

@@ -10,13 +10,13 @@ type kingFake struct {
 	includeSelf bool
 }
 
-func (f *kingFake) Handles(cardID string) bool                             { return cardID == "king" }
-func (f *kingFake) OnDestroyed(EffectAPI, PlayerID, Card)                  {}
-func (f *kingFake) OnGraveyard(EffectAPI, PlayerID, Card)                  {}
-func (f *kingFake) OnKill(EffectAPI, PlayerID, Card)                       {}
-func (f *kingFake) OnActivate(EffectAPI, PlayerID, Card)                   {}
-func (f *kingFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
-func (f *kingFake) OnChoice(EffectAPI, PlayerID, Card, string)             {}
+func (f *kingFake) Handles(cardID string) bool                                     { return cardID == "king" }
+func (f *kingFake) OnDestroyed(EffectAPI, PlayerID, Card)                          {}
+func (f *kingFake) OnGraveyard(EffectAPI, PlayerID, Card)                          {}
+func (f *kingFake) OnKill(EffectAPI, PlayerID, Card)                               {}
+func (f *kingFake) OnActivate(EffectAPI, PlayerID, Card, string)                   {}
+func (f *kingFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
+func (f *kingFake) OnChoice(EffectAPI, PlayerID, Card, string, string)             {}
 
 func (f *kingFake) OnField(api EffectAPI, _ PlayerID, _ Card) int {
 	return api.CountOwnField("", "Goblin", !f.includeSelf)

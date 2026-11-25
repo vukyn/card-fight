@@ -133,7 +133,7 @@ func (g *Game) activate(p PlayerID, act *Action) {
 		c, s := u.Card, act.FieldIdx
 		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Slot: &s})
 		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
-		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u}, p, c)
+		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
 		return
 	}
 	if g.graveUsed[p] == nil {
@@ -143,7 +143,7 @@ func (g *Game) activate(p PlayerID, act *Action) {
 	c := g.discard[p][act.GraveIdx]
 	g.emit(Event{Player: p, Type: EvActivate, Card: &c, Detail: fmt.Sprintf("grave:%d", act.GraveIdx)})
 	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
-	g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1}, p, c)
+	g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard}, p, c, TriggerFromGraveyard)
 }
 
 // summonActions lists every summon p may make this turn: nil once the turn's summon is used.

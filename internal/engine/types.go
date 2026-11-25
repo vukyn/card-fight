@@ -175,8 +175,10 @@ type ChoiceOption struct {
 
 // Decision is an open choice an effect asked a player to make. It is public: both seats see it.
 type Decision struct {
-	Decider PlayerID       `json:"decider"`
-	Card    Card           `json:"card"`
+	Decider PlayerID `json:"decider"`
+	Card    Card     `json:"card"`
+	// Trigger is the effect that offered the decision, so two decisions of one card differ.
+	Trigger string         `json:"trigger,omitempty"`
 	Options []ChoiceOption `json:"options"`
 }
 

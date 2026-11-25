@@ -20,8 +20,9 @@ var ErrBadOptions = errors.New("bad decision options")
 
 // offer is a decision an effect queued for the owner of the card that offered it.
 type offer struct {
-	owner PlayerID
-	card  Card
+	owner   PlayerID
+	card    Card
+	trigger string // the effect that offered
 }
 
 // openNextDecision opens the next queued offer when no decision is open. An offer whose
@@ -34,11 +35,11 @@ func (g *Game) openNextDecision() {
 		}
 		o := g.offers[0]
 		g.offers = g.offers[1:]
-		opts := g.effects.ChoiceOptions(effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card}, o.owner, o.card)
+		opts := g.effects.ChoiceOptions(effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger}, o.owner, o.card, o.trigger)
 		if len(opts) == 0 || ValidateOptions(opts) != nil {
 			continue
 		}
-		g.decision = &Decision{Decider: o.owner, Card: o.card, Options: slices.Clone(opts)}
+		g.decision = &Decision{Decider: o.owner, Card: o.card, Trigger: o.trigger, Options: slices.Clone(opts)}
 		c := o.card
 		g.emit(Event{Player: o.owner, Type: EvDecision, Card: &c, Detail: "open"})
 	}
@@ -97,7 +98,7 @@ func (g *Game) answer(actionID string) {
 	c := d.Card
 	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id})
 	if g.effects != nil {
-		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card}, d.Decider, d.Card, id)
+		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger}, d.Decider, d.Card, d.Trigger, id)
 	}
 	g.decision = nil
 }

@@ -122,10 +122,10 @@ func TestSlimeNoSlotNoDecision(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Effects: []engine.Effect{{Trigger: "destroyed"}}}
-	if opts := r.ChoiceOptions(&recAPI{}, 0, slime); len(opts) != 0 {
+	if opts := r.ChoiceOptions(&recAPI{}, 0, slime, "destroyed"); len(opts) != 0 {
 		t.Fatalf("options %+v with no empty slot", opts)
 	}
-	if opts := r.ChoiceOptions(&recAPI{free: []int{2}}, 0, slime); len(opts) != 3 {
+	if opts := r.ChoiceOptions(&recAPI{free: []int{2}}, 0, slime, "destroyed"); len(opts) != 3 {
 		t.Fatalf("options %+v with slot 2 empty; the check above would be vacuous", opts)
 	}
 	if l.text() != "" {
@@ -142,8 +142,8 @@ func TestOfferOutsideOnDestroyedErrors(t *testing.T) {
 		t.Run(hook, func(t *testing.T) {
 			r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
 			api := &recAPI{}
-			opts := r.ChoiceOptions(api, 0, probe)
-			r.OnChoice(api, 0, probe, "go")
+			opts := r.ChoiceOptions(api, 0, probe, "destroyed")
+			r.OnChoice(api, 0, probe, "destroyed", "go")
 			if api.offers != 0 {
 				t.Fatalf("offer went through %d times outside on_destroyed", api.offers)
 			}

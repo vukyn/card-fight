@@ -276,12 +276,12 @@ type graveFake struct {
 
 func (f *graveFake) Handles(cardID string) bool            { return cardID == "omen" }
 func (f *graveFake) OnDestroyed(EffectAPI, PlayerID, Card) {}
-func (f *graveFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption {
+func (f *graveFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption {
 	return []ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
 }
 
-func (f *graveFake) OnKill(EffectAPI, PlayerID, Card)     {}
-func (f *graveFake) OnActivate(EffectAPI, PlayerID, Card) {}
+func (f *graveFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *graveFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *graveFake) OnGraveyard(api EffectAPI, _ PlayerID, card Card) {
 	if card.ID != "omen" {
@@ -292,7 +292,7 @@ func (f *graveFake) OnGraveyard(api EffectAPI, _ PlayerID, card Card) {
 	}
 }
 
-func (f *graveFake) OnChoice(_ EffectAPI, _ PlayerID, _ Card, id string) {
+func (f *graveFake) OnChoice(_ EffectAPI, _ PlayerID, _ Card, _ string, id string) {
 	f.choices = append(f.choices, id)
 	if f.onChoice != nil {
 		f.onChoice()

@@ -677,7 +677,7 @@ func TestAddATKOutsideOnKillErrors(t *testing.T) {
 		l := &logs{}
 		r.logf = l.logf
 		api := &recAPI{}
-		r.OnChoice(api, 0, probe, "go")
+		r.OnChoice(api, 0, probe, "destroyed", "go")
 		if len(api.atk) != 0 || !strings.Contains(l.text(), "add_atk") {
 			t.Fatalf("add_atk %v log %q", api.atk, l.text())
 		}
@@ -742,7 +742,7 @@ func TestActivateHookPerTurn(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	api := &recAPI{}
-	r.OnActivate(api, 1, probe)
+	r.OnActivate(api, 1, probe, cards.TriggerPerTurn)
 	if !reflect.DeepEqual(api.atk, []int{2}) || !reflect.DeepEqual(api.calls, [][2]int{{1, 1}}) || api.offers != 1 || l.text() != "" {
 		t.Fatalf("atk %v draws %v offers %d log %q", api.atk, api.calls, api.offers, l.text())
 	}
@@ -757,7 +757,7 @@ func TestActivateHookFromGraveyardNoAddATK(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	api := &recAPI{}
-	r.OnActivate(api, 0, probe)
+	r.OnActivate(api, 0, probe, cards.TriggerFromGraveyard)
 	if len(api.atk) != 0 || !reflect.DeepEqual(api.calls, [][2]int{{0, 1}}) {
 		t.Fatalf("atk %v draws %v", api.atk, api.calls)
 	}

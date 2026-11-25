@@ -20,11 +20,11 @@ func TestHasCardBinding(t *testing.T) {
   end)()`, "")
 	r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
 	api := &recAPI{has: map[string]bool{"hand:dragon_whelp": true}}
-	if opts := r.ChoiceOptions(api, 0, probeCard); len(opts) != 1 || l.text() != "" {
+	if opts := r.ChoiceOptions(api, 0, probeCard, "destroyed"); len(opts) != 1 || l.text() != "" {
 		t.Fatalf("options %+v, log %q", opts, l.text())
 	}
 	api.has["deck:dragon_whelp"] = true
-	if opts := r.ChoiceOptions(api, 0, probeCard); len(opts) != 0 {
+	if opts := r.ChoiceOptions(api, 0, probeCard, "destroyed"); len(opts) != 0 {
 		t.Fatalf("options %+v with a whelp in the deck too", opts)
 	}
 }
@@ -32,7 +32,7 @@ func TestHasCardBinding(t *testing.T) {
 func TestSummonCardBinding(t *testing.T) {
 	r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, `ctx.summon_card("deck", "dragon_whelp", 1, "defense")`)), "s.lua")
 	api := &recAPI{}
-	r.OnChoice(api, 0, probeCard, "go")
+	r.OnChoice(api, 0, probeCard, "destroyed", "go")
 	if want := []string{"deck:dragon_whelp:1:defense"}; !reflect.DeepEqual(api.summons, want) || l.text() != "" {
 		t.Fatalf("summons %v, log %q", api.summons, l.text())
 	}
@@ -52,7 +52,7 @@ func TestSummonCardArgsValidated(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, call)), "s.lua")
 			api := &recAPI{}
-			r.OnChoice(api, 0, probeCard, "go")
+			r.OnChoice(api, 0, probeCard, "destroyed", "go")
 			if len(api.summons) != 0 || !strings.Contains(l.text(), "probe") || !strings.Contains(l.text(), "summon_card") {
 				t.Fatalf("summons %v, log %q", api.summons, l.text())
 			}
@@ -71,7 +71,7 @@ func TestSummonCardArgsValidated(t *testing.T) {
 		src := choiceScript(`(function() ctx.summon_card("deck", "dragon_whelp", 1, "attack") return `+goOption+` end)()`, "")
 		r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
 		api := &recAPI{}
-		if opts := r.ChoiceOptions(api, 0, probeCard); len(opts) != 0 || len(api.summons) != 0 || !strings.Contains(l.text(), "summon_card") {
+		if opts := r.ChoiceOptions(api, 0, probeCard, "destroyed"); len(opts) != 0 || len(api.summons) != 0 || !strings.Contains(l.text(), "summon_card") {
 			t.Fatalf("options %+v, summons %v, log %q", opts, api.summons, l.text())
 		}
 	})
@@ -85,7 +85,7 @@ func TestHasCardArgsValidated(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, call)), "s.lua")
-			r.OnChoice(&recAPI{}, 0, probeCard, "go")
+			r.OnChoice(&recAPI{}, 0, probeCard, "destroyed", "go")
 			if !strings.Contains(l.text(), "has_card") {
 				t.Fatalf("log %q", l.text())
 			}
@@ -95,7 +95,7 @@ func TestHasCardArgsValidated(t *testing.T) {
 
 func TestSummonCardEngineErrorRaises(t *testing.T) {
 	r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, `ctx.summon_card("hand", "dragon_whelp", 0, "attack")`)), "s.lua")
-	r.OnChoice(&recAPI{summonErr: engine.ErrBadSummon}, 0, probeCard, "go")
+	r.OnChoice(&recAPI{summonErr: engine.ErrBadSummon}, 0, probeCard, "destroyed", "go")
 	if got := l.text(); !strings.Contains(got, "summon_card: ") || !strings.Contains(got, engine.ErrBadSummon.Error()) {
 		t.Fatalf("log %q", got)
 	}

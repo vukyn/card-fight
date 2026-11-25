@@ -55,13 +55,13 @@ func (f *hookFake) OnKill(api EffectAPI, owner PlayerID, c Card) {
 		f.onKill(api, owner, c)
 	}
 }
-func (f *hookFake) OnActivate(api EffectAPI, owner PlayerID, c Card) {
+func (f *hookFake) OnActivate(api EffectAPI, owner PlayerID, c Card, _ string) {
 	if f.onActivate != nil {
 		f.onActivate(api, owner, c)
 	}
 }
-func (f *hookFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return f.options }
-func (f *hookFake) OnChoice(api EffectAPI, owner PlayerID, c Card, id string) {
+func (f *hookFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return f.options }
+func (f *hookFake) OnChoice(api EffectAPI, owner PlayerID, c Card, _ string, id string) {
 	if f.onChoice != nil {
 		f.onChoice(api, owner, c, id)
 	}
