@@ -79,6 +79,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-011` | done | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
 | `WEB-013` | open | A WebSocket refused with 401 mid-match (logged out elsewhere, session expired) shows the duel's socket error, not the login screen |
 | `WEB-012` | done | In-app "Cách chơi" rules guide with illustrations, from the start screen and during a match (`H`) |
+| `WEB-014` | done | Catalog detail: read a card's Lua script and art prompt record in a viewer dialog with copy buttons (`S` / `P`) |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | open | Deck builder |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -204,6 +205,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `EFX-017` **A card can carry several effects: `effects: {script, list: [{trigger, text}, ...]}`, one script defining one hook per listed trigger.**
       Raised 2026-11-25 as the shared prerequisite of `EFX-011`, `EFX-016`, `EFX-018` and `EFX-019`; closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-multi-effects-design.md`, plan `docs/superpowers/plans/2026-11-25-multi-effects.md`). Card YAML `effects:` replaces `effect:` (the old key fails at load); `engine.Card.Effects` + `HasTrigger`, JSON `effects: [{trigger, text}]` on `/api/cards` and in the views. Every hook gets `ctx.trigger`; API permissions key on the trigger (`add_atk` only for `kill` / `per_turn`, so a shared `on_activate` for `per_turn` + `from_graveyard` can branch); `view.decision.trigger` says which effect offered. Load rules: every listed trigger's hook defined, no hook of an unlisted trigger, a trigger at most once per card. The UI shows each effect as its own " · " part. Guards: `internal/effects/multi_test.go`, `internal/cards/cards_test.go`.
+
+- [x] `WEB-014` **The catalog detail panel opens a card's Lua script and art prompt record in a viewer dialog with copy buttons.**
+      Raised 2026-11-25 by the owner; closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-catalog-source-viewer-design.md`, plan `docs/superpowers/plans/2026-11-25-catalog-source-viewer.md`). Server: read-only `GET /api/cards/{id}/script` and `GET /api/cards/{id}/art` (`text/plain; charset=utf-8`, file name from loaded card data, opened through `os.Root`, 256 KiB cap, JSON 404 on any miss, behind the session gate; a token has an art record but no script; `Config.EffectsDir`). UI: the script name and `Có ghi chép prompt` in the detail are buttons, and `S` / `P` open the same `SourceDialog` (`ui/src/components/catalog/`), which fetches on open, shows a script as one code box and a record as prose plus one code box per fenced block (`splitFences`, an unclosed fence stays text), each with `Sao chép` / `Đã chép`; no copy button where `navigator.clipboard` is missing (plain HTTP). Esc closes only the dialog and the catalog keys stand down while it is open. Stories `Components/Catalog/SourceDialog/*`, `Pages/CardsPage/SourceViewer`, `PromptKey`.
 
 ## Not done
 

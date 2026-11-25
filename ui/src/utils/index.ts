@@ -21,3 +21,4 @@ export * from "./effectLine";
 export * from "./catalog";
 export * from "./rulesLines";
 export * from "./opening";
+export * from "./fences";

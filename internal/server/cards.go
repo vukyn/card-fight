@@ -1,6 +1,8 @@
 package server
 
 import (
+	"io"
+	"log"
 	"mime"
 	"net/http"
 	"net/url"
@@ -111,4 +113,74 @@ func (s *Server) handleCardImage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	http.ServeContent(w, r, name, st.ModTime(), f)
+}
+
+// maxSourceBytes caps a served script or art record; larger files answer 404.
+const maxSourceBytes = 256 << 10
+
+// handleCardScript serves the Lua file named by the card's loaded metadata.
+func (s *Server) handleCardScript(w http.ResponseWriter, r *http.Request) {
+	m, ok := s.cfg.Meta[r.PathValue("id")]
+	if _, inPool := s.pool[r.PathValue("id")]; !ok || !inPool || m.Effects == nil {
+		sourceNotFound(w)
+		return
+	}
+	serveDataText(w, s.cfg.EffectsDir, m.Effects.Script)
+}
+
+// handleCardArt serves <id>.md from ArtDir for a known card or token id.
+func (s *Server) handleCardArt(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	_, isCard := s.pool[id]
+	_, isToken := s.cfg.Tokens[id]
+	if !isCard && !isToken {
+		sourceNotFound(w)
+		return
+	}
+	serveDataText(w, s.cfg.ArtDir, id+".md")
+}
+
+func sourceNotFound(w http.ResponseWriter) {
+	writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+}
+
+// serveDataText writes one regular file of at most maxSourceBytes from dir as
+// plain text. name comes from loaded data, never from the request; the file is
+// opened through os.Root so nothing can leave dir. Any failure is a JSON 404.
+func serveDataText(w http.ResponseWriter, dir, name string) {
+	if dir == "" || name == "" {
+		sourceNotFound(w)
+		return
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		sourceNotFound(w)
+		return
+	}
+	defer root.Close()
+	f, err := root.Open(name)
+	if err != nil {
+		sourceNotFound(w)
+		return
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil || !st.Mode().IsRegular() {
+		sourceNotFound(w)
+		return
+	}
+	if st.Size() > maxSourceBytes {
+		log.Printf("server: %s is %d bytes, over the %d byte source cap", name, st.Size(), maxSourceBytes)
+		sourceNotFound(w)
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(f, maxSourceBytes+1))
+	if err != nil || len(body) > maxSourceBytes {
+		sourceNotFound(w)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Write(body)
 }

@@ -1,4 +1,4 @@
-import { Box, Flex, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Keyword } from "@/types";
 import { CardFace, RulesText } from "@/components/card";
 import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL } from "@/utils";
@@ -7,10 +7,13 @@ import { cardOf } from "./cardOf";
 export interface CatalogDetailProps {
 	card: CardInfo;
 	keywords?: Keyword[];
+	/** Open the script / art record viewer; without them the names are plain text. */
+	onOpenScript?: () => void;
+	onOpenPrompt?: () => void;
 }
 
 /** One card in full: every printing side by side, then effect, script file and art record. */
-export function CatalogDetail({ card, keywords }: CatalogDetailProps) {
+export function CatalogDetail({ card, keywords, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
 	const heading =
 		card.token || !card.series || card.no === undefined
 			? "Token"
@@ -43,14 +46,25 @@ export function CatalogDetail({ card, keywords }: CatalogDetailProps) {
 			<Box fontSize="sm" color="panel.fg">
 				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
 			</Box>
-			{card.script && (
-				<Text fontFamily="mono" fontSize="xs" color="panel.fg">
-					{card.script}
+			{card.script &&
+				(onOpenScript ? (
+					<Button data-source="script" variant="plain" size="xs" alignSelf="flex-start" px="0" h="auto" fontFamily="mono" color="panel.fg" textDecoration="underline" onClick={onOpenScript} title="Xem script (S)">
+						{card.script}
+					</Button>
+				) : (
+					<Text fontFamily="mono" fontSize="xs" color="panel.fg">
+						{card.script}
+					</Text>
+				))}
+			{card.art_record && onOpenPrompt ? (
+				<Button data-source="prompt" variant="plain" size="xs" alignSelf="flex-start" px="0" h="auto" color="panel.muted" textDecoration="underline" onClick={onOpenPrompt} title="Xem ghi chép prompt (P)">
+					Có ghi chép prompt
+				</Button>
+			) : (
+				<Text fontSize="xs" color="panel.muted">
+					{card.art_record ? "Có ghi chép prompt" : "Chưa có ghi chép prompt"}
 				</Text>
 			)}
-			<Text fontSize="xs" color="panel.muted">
-				{card.art_record ? "Có ghi chép prompt" : "Chưa có ghi chép prompt"}
-			</Text>
 		</Stack>
 	);
 }
