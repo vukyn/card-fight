@@ -45,6 +45,23 @@ export const Cursor: Story = {
 	},
 };
 
+/**
+ * The last two cards were just drawn: they stay hidden while their copies fly from the deck
+ * (the second one staggered), then fade in as each lands. The first card is already in hand.
+ */
+export const Arriving: Story = {
+	args: { arriving: [{ idx: 1, delay: 0 }, { idx: 2, delay: 160 }] },
+	play: async ({ canvasElement }) => {
+		const items = within(canvasElement).getAllByRole("listitem");
+		await expect(items[0]).not.toHaveAttribute("data-arriving");
+		await expect(items[1]).toHaveAttribute("data-arriving", "true");
+		await expect(items[2]).toHaveAttribute("data-arriving", "true");
+		// Not on screen before its copy lands.
+		await expect(getComputedStyle(items[2]).opacity).toBe("0");
+		await expect(getComputedStyle(items[0]).opacity).toBe("1");
+	},
+};
+
 export const Empty: Story = {
 	args: { cards: [] },
 };
