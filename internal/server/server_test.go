@@ -272,12 +272,20 @@ func TestCreateMatchForceReplacesUnfinished(t *testing.T) {
 	if len(l.stopped()) != 0 {
 		t.Fatal("Stop called without force")
 	}
+	oldMatch := s.Match(old)
 	code, id, _ = postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro","force":true}`)
 	if code != 200 || id == "" || id == old {
 		t.Fatalf("with force: code=%d id=%q old=%q", code, id, old)
 	}
-	if st := l.stopped(); len(st) != 1 || st[0] != s.Match(old) {
+	if st := l.stopped(); len(st) != 1 || st[0] != oldMatch {
 		t.Fatalf("stops = %v", st)
+	}
+	// The replaced match is gone from the server and refuses plays from a stale tab.
+	if s.Match(old) != nil {
+		t.Fatal("forced-out match still in the server map")
+	}
+	if _, err := oldMatch.Play(oldMatch.Human, "end_turn", ""); !errors.Is(err, match.ErrClosed) {
+		t.Fatalf("Play on forced-out match err = %v, want match.ErrClosed", err)
 	}
 	if n, _ := l.counts(); n != 2 {
 		t.Fatalf("starts = %d", n)

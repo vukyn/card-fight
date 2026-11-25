@@ -95,6 +95,7 @@ type Match struct {
 	changed  chan struct{} // closed and replaced on every state change
 	onOver   []func()
 	overDone bool // game-over callbacks already fired
+	closed   bool // Close ran: plays and chat are refused
 
 	chat      []ChatLine
 	chatFile  *os.File
@@ -134,10 +135,18 @@ func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Matc
 	return m, nil
 }
 
-// Close closes the log and chat files.
+// ErrClosed is returned by Play and AddChat once the match is closed.
+var ErrClosed = errors.New("match: closed")
+
+// Close closes the log and chat files and refuses further plays and chat.
+// Closing twice is a no-op.
 func (m *Match) Close() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.closed {
+		return nil
+	}
+	m.closed = true
 	return errors.Join(m.file.Close(), m.chatFile.Close())
 }
 
@@ -177,6 +186,10 @@ func (m *Match) notifyLocked() {
 // of the same apply such as the next player's turn_start/draw. If the log write fails the action is still applied; entries and the error are both returned.
 func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error) {
 	m.mu.Lock()
+	if m.closed {
+		m.mu.Unlock()
+		return nil, ErrClosed
+	}
 	evts, err := m.g.Apply(p, actionID)
 	if err != nil {
 		m.mu.Unlock()
@@ -359,6 +372,9 @@ func (m *Match) Turn() int {
 func (m *Match) AddChat(from, text string) (ChatLine, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.closed {
+		return ChatLine{}, ErrClosed
+	}
 	line := ChatLine{From: from, Text: text, Turn: m.g.Turn(), Seq: len(m.chat) + 1}
 	m.chat = append(m.chat, line)
 	var werr error

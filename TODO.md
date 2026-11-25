@@ -61,7 +61,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
 | `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
-| `SRV-001` | open | A force-replaced match stays in the server map and still accepts plays |
+| `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
 | `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
 | `SRV-004` | open | `wait_for_my_turn` can return `still_waiting` on the agent's own turn |
@@ -112,6 +112,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `CRD-002` **The YAML loader is strict: an unknown field (typo `atck: 5`) is a load error, and a card name must be 1-30 characters after trimming.**
       Raised 2026-11-19 in the Task 6 review, as "an unknown field silently loads as ATK 0, and an empty `name` is accepted". ⚠️ The first half was already fixed and the entry was never updated: `decodeStrict` (`KnownFields(true)`) came with the card printings change (`6efb354`, `COL-001`) and covers card, deck and `limits.yaml` files. The second half was still true on 2026-11-25: tokens checked 1-30 characters, cards checked nothing. Closed 2026-11-25: cards now trim the name and require 1-30 characters, the same rule as tokens (longest shipped name: 16). Tests: `TestCardNameRequired` (empty, blank, 31 characters), `TestCardNameTrimmedAndThirtyAccepted`, `TestUnknownCardFieldRejected` (pins the `atck` case).
       → `internal/cards/cards.go`.
+
+- [x] `SRV-001` **A match replaced by a forced "Ván mới" now leaves the server map, and a closed match refuses plays and chat.**
+      Raised 2026-11-19 in the final fix wave: the old match stayed in `s.matches` with its log closed, so a stale tab could still apply human plays (the engine changed, then the log write failed) and the match was never freed. Closed 2026-11-25: `Match.Close` sets `closed` (a second `Close` is a no-op), `Play` and `AddChat` then return `match.ErrClosed` before touching the game or the chat, and `handleCreate`'s forced path deletes the old match from `s.matches`. ⚠️ Removing it exposed a second defect the map had been hiding: match ids are the creation second (`20060102-150405`) de-duplicated only against the map, so a forced replacement in the same second reused the old id and its `runs/<id>/` directory. The id loop now also skips any id whose run dir exists. Tests: `TestClosedMatchRejectsPlayAndChat` (no entry or chat line added, double `Close` returns nil), `TestCreateMatchForceReplacesUnfinished` (old match gone from the map, a new id, `Play` on the old one is `ErrClosed`). Mutation: dropping the `Play` guard fails the first; dropping the run-dir check fails the second with the same id. A finished, idle match replaced without force still stays in the map on purpose (viewable).
+      → `internal/match/match.go`, `internal/server/server.go` (`handleCreate`, `runDirExists`).
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -373,9 +377,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
-
-- [ ] `SRV-001` **After a forced "Ván mới", the old match stays in the server map with its log closed; a stale tab can still apply human plays (log write then fails) and the match is never freed.**
-      Raised 2026-11-19 in the final fix wave. No integrity or security impact: the old agent is killed and cannot be restarted. Fix: remove the old match from the map and reject plays on closed matches.
 
 - [ ] `SRV-002` **`handleCreate` holds `s.mu` across `launcher.Stop`, which waits up to 10s; every match lookup (WS, MCP) blocks meanwhile. If `Stop` times out the server returns 500 and the old match stays current but unrestartable.**
       Raised 2026-11-19 in the final re-review. No deadlock.
