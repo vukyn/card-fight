@@ -192,6 +192,10 @@ const config = defineConfig({
 						self_destruct: { text: { value: "#3f4653" }, textOnDark: { value: "#c4cad4" } },
 						taunt: { text: { value: "#1a4490" }, textOnDark: { value: "#8fb8ff" } },
 						kill: { text: { value: "#8f0f3f" }, textOnDark: { value: "#ff80b0" } },
+						// Bất tử: phoenix flame orange; it also tints the field shield.
+						undying: { text: { value: "#9a3412" }, textOnDark: { value: "#fb923c" } },
+						// Thu hồi: tan, the colour of a card going back into the hand.
+						recall: { text: { value: "#713f12" }, textOnDark: { value: "#e7b98a" } },
 						attack: { text: { value: "#155e75" }, textOnDark: { value: "#67e8f9" } },
 						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },

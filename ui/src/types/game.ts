@@ -24,6 +24,10 @@ export interface Card {
   cost?: { sacrifice?: number; sacrifice_match?: { name?: string; contains?: string }; hp?: number; presence?: { name?: string; contains?: string } };
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
   taunt?: boolean;
+  /** Bất tử: how many times per turn the unit survives being destroyed in battle. Absent when 0. */
+  undying?: number;
+  /** Thu hồi: the unit returns to its owner's hand once its attack has resolved. Absent when false. */
+  recall?: boolean;
   /** Self-destruct condition ids (see the `self_destruct` keyword's `conditions`); absent when the card never self-destructs. */
   self_destruct?: string[];
   /** Which printing this copy is; absent on old data, which reads as `normal`. */
@@ -68,6 +72,8 @@ export interface Unit {
   attacked: boolean;
   /** True once this unit used its "Mỗi lượt" effect this turn (display only; `legal` decides). */
   activated?: boolean;
+  /** Bất tử saves used this turn (display only); the shield shows while it is below `card.undying`. Absent when 0. */
+  undying_used?: number;
   stance_changed: boolean;
   /** ATK gained by effects (Tiêu diệt); kept while the unit stays on the field. Absent when 0. */
   atk_bonus?: number;

@@ -239,6 +239,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
+	if (unit.card.undying && (unit.undying_used ?? 0) >= unit.card.undying) parts.push("hết Bất tử lượt này");
 	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
 }
 

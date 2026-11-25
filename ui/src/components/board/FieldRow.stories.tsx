@@ -242,3 +242,25 @@ export const WithPiles: Story = {
 		</Flex>
 	),
 };
+
+const phoenix = (used?: number): Unit => ({ ...unit("knight", "attack"), card: { ...card("knight"), undying: 1 }, ...(used !== undefined && { undying_used: used }) });
+
+/** A Bất tử unit with a save left wears its shield: it cannot be destroyed in battle yet. */
+export const Shielded: Story = {
+	args: { units: [phoenix(), unit("slime", "attack")] },
+	play: async ({ canvasElement }) => {
+		const zones = canvasElement.querySelectorAll("[data-zone]");
+		await expect(zones[0].querySelector("[data-shield]")).not.toBeNull();
+		await expect(zones[1].querySelector("[data-shield]")).toBeNull();
+		await expect(within(canvasElement).getByText(/Ô 1, Knight.*còn Bất tử/)).toBeInTheDocument();
+	},
+};
+
+/** The save used this turn: the shield is gone, so the unit can be destroyed now. */
+export const ShieldSpent: Story = {
+	args: { units: [phoenix(1), unit("slime", "defense")] },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-shield]")).toBeNull();
+		await expect(within(canvasElement).queryByText(/còn Bất tử/)).toBeNull();
+	},
+};
