@@ -497,3 +497,28 @@ export const TokenOnBoard: Story = {
 		await expect(log).toHaveTextContent("Bạn chọn: attack:2");
 	},
 };
+
+/**
+ * A Dark Knight that attacked but still has an extra attack: it is not spent, so its zone must not
+ * read "đã dùng" and the face is not drawn used (greyscale).
+ */
+export const AttackedWithExtraAttack: Story = {
+	args: {
+		...fromScenario(tokenScene),
+		view: {
+			...tokenScene.view,
+			me: {
+				...tokenScene.view.me,
+				field: withSlot(tokenScene.view.me.field, 2, { ...unit("knight", "attack", true), extra_attacks: 1 }),
+			},
+		},
+		cursor: { row: "myField", idx: 2 },
+	},
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		const { zone, face } = myZone(canvasElement, 2);
+		await expect(zone).toHaveTextContent("+1 lượt đánh");
+		await expect(zone).not.toHaveTextContent("đã dùng");
+		await expect(face).not.toHaveAttribute("data-state", "used");
+	},
+};

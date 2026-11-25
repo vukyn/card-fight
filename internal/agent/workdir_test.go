@@ -366,7 +366,7 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Khi tấn công", "extra_attacks", "Elite Swordsman", "Dark Knight", "Từ mộ", "mọi quái khác"} {
+	for _, s := range []string{"Khi tấn công", "extra_attacks", "Elite Swordsman", "Dark Knight", "Từ mộ", "mọi quái khác", "phí mất 2 HP"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}

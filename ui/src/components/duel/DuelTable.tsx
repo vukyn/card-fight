@@ -238,7 +238,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	const unit = (cursor.row === "myField" ? view.me : view.opponent).field[cursor.idx];
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
-	if (unit.attacked) parts.push("đã tấn công lượt này");
+	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
 	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
 }
 
@@ -317,8 +317,8 @@ export function DuelTable({
 			}),
 		),
 	];
-	const usedMine = me.field.flatMap((unit, index) => (unit?.attacked ? [index] : []));
-	const usedTheirs = opponent.field.flatMap((unit, index) => (unit?.attacked ? [index] : []));
+	const usedMine = me.field.flatMap((unit, index) => (unit?.attacked && !unit.extra_attacks ? [index] : []));
+	const usedTheirs = opponent.field.flatMap((unit, index) => (unit?.attacked && !unit.extra_attacks ? [index] : []));
 	// Slots a summon of this step lands in fade in under the flying copy; presentation only.
 	const arriving = (row: "myField" | "oppField") =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "summon" && effect.to.row === row ? [effect.to.idx] : []));
