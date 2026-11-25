@@ -60,6 +60,9 @@ type Cost struct {
 	// Presence is a summon condition, not a price: a monster it matches must stand on the
 	// summoner's own field. Nothing is paid and the matched monster stays.
 	Presence *Presence `json:"presence,omitempty"`
+	// SacrificeMatch limits the sacrifice to own monsters whose name it matches; only
+	// meaningful with Sacrifice > 0.
+	SacrificeMatch *Presence `json:"sacrifice_match,omitempty"`
 }
 
 // Presence names the monster a card needs on its owner's field: exactly one of Name (the

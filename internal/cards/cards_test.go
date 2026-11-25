@@ -669,3 +669,36 @@ func TestShippedGoblinKingPresence(t *testing.T) {
 		t.Fatalf("goblin_king presence=%+v", p)
 	}
 }
+
+func TestSacrificeMatchParsed(t *testing.T) {
+	pool, _, err := poolFrom(t, slimeWith("    cost: { sacrifice: 1, sacrifice_match: { contains: \" Goblin \" } }\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := pool["slime"].Cost.SacrificeMatch
+	if got == nil || *got != (engine.Presence{Contains: "Goblin"}) {
+		t.Fatalf("sacrifice_match=%+v", got)
+	}
+	pool, _, err = poolFrom(t, slimeWith("    cost: { sacrifice: 1, sacrifice_match: { name: Slime } }\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["slime"].Cost.SacrificeMatch; got == nil || got.Name != "Slime" {
+		t.Fatalf("sacrifice_match=%+v", got)
+	}
+}
+
+func TestSacrificeMatchInvalid(t *testing.T) {
+	for _, c := range []struct{ name, yml string }{
+		{"without sacrifice", "    cost: { hp: 2, sacrifice_match: { name: A } }\n"},
+		{"match only", "    cost: { sacrifice_match: { name: A } }\n"},
+		{"both", "    cost: { sacrifice: 1, sacrifice_match: { name: A, contains: B } }\n"},
+		{"neither", "    cost: { sacrifice: 1, sacrifice_match: {} }\n"},
+		{"too long", "    cost: { sacrifice: 1, sacrifice_match: { name: \"" + strings.Repeat("x", 41) + "\" } }\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			_, _, err := poolFrom(t, slimeWith(c.yml))
+			wantErr(t, err, "slime")
+		})
+	}
+}
