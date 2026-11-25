@@ -41,6 +41,9 @@ func TestMain(m *testing.M) {
 	}
 	code := m.Run()
 	os.RemoveAll(dir)
+	if sharedAuthDB != nil {
+		sharedAuthDB.Close()
+	}
 	if sharedAuthDir != "" {
 		os.RemoveAll(sharedAuthDir)
 	}
@@ -529,13 +532,21 @@ func TestWSRejectsForeignOrigin(t *testing.T) {
 	_, id := createMatch(t, ts)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	c, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/matches/"+id, &websocket.DialOptions{
+	c, resp, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/matches/"+id, &websocket.DialOptions{
 		HTTPClient: ts.Client(), // logged in, so only the Origin check can refuse it
 		HTTPHeader: http.Header{"Origin": {"http://evil.example"}},
 	})
 	if err == nil {
 		c.CloseNow()
 		t.Fatal("foreign origin accepted")
+	}
+	// 403 is coder/websocket's Origin refusal; a missing session would be 401.
+	if resp == nil || resp.StatusCode != http.StatusForbidden {
+		code := 0
+		if resp != nil {
+			code = resp.StatusCode
+		}
+		t.Fatalf("foreign origin: code %d want 403 (%v)", code, err)
 	}
 }
 
@@ -562,6 +573,17 @@ func TestHostAllowList(t *testing.T) {
 		if resp.StatusCode != want {
 			t.Errorf("Host %q: code %d want %d", host, resp.StatusCode, want)
 		}
+	}
+	// The Host check runs before the session gate: a foreign Host without a cookie is 403, not 401.
+	req, _ := http.NewRequest("GET", ts.URL+"/api/decks", nil)
+	req.Host = "evil.example"
+	noCookie, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	noCookie.Body.Close()
+	if noCookie.StatusCode != http.StatusForbidden {
+		t.Errorf("foreign Host without cookie: code %d want 403", noCookie.StatusCode)
 	}
 	// httptest's own 127.0.0.1 host passes
 	resp, err := ts.Client().Get(ts.URL + "/api/decks")

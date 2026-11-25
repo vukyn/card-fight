@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/uptrace/bun"
 
 	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/store"
@@ -29,6 +30,7 @@ var (
 	sharedAuth      *auth.Service
 	sharedAuthToken string
 	sharedAuthDir   string
+	sharedAuthDB    *bun.DB
 	sharedAuthErr   error
 )
 
@@ -44,6 +46,7 @@ func testAuth(t *testing.T) (*auth.Service, string) {
 			sharedAuthErr = err
 			return
 		}
+		sharedAuthDB = db
 		sharedAuth = auth.New(db)
 		_, sharedAuthToken, sharedAuthErr = sharedAuth.Register(context.Background(), "tester", "tester-password")
 	})
@@ -381,5 +384,22 @@ func TestAuthGatedPaths(t *testing.T) {
 		if got := gated(p); got != want {
 			t.Errorf("gated(%q) = %v, want %v", p, got, want)
 		}
+	}
+}
+
+// A session past auth.SessionTTL no longer opens the gate.
+func TestAuthExpiredSessionIsRefused(t *testing.T) {
+	s, ts, c := authServer(t)
+	if resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":"bob","password":"password1"}`); resp.StatusCode != http.StatusCreated {
+		t.Fatalf("register: %d %v", resp.StatusCode, out)
+	}
+	if r, _ := authGet(t, c, ts.URL+"/api/decks"); r.StatusCode != http.StatusOK {
+		t.Fatalf("decks before expiry: %d", r.StatusCode)
+	}
+	later := time.Now().Add(auth.SessionTTL + time.Minute)
+	s.cfg.Auth.Now = func() time.Time { return later }
+	r, out := authGet(t, c, ts.URL+"/api/decks")
+	if r.StatusCode != http.StatusUnauthorized || out["error"] != "Chưa đăng nhập" {
+		t.Fatalf("decks after expiry: %d %v", r.StatusCode, out)
 	}
 }
