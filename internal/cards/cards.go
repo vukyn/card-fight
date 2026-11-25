@@ -391,10 +391,66 @@ func parsePrintings(dir, f, kind, id string, in []printingYAML) ([]Printing, err
 	return printings, nil
 }
 
+// MaxCopies is how many copies of one card a deck may hold, all printings counted together,
+// unless the limit list lowers it.
+const MaxCopies = 3
+
+// Limits sets the copy limit for some card ids; 0 bans the card. The limit list file only
+// lowers it (1, 2 or ban); tests may raise it to build one-card decks. A nil Limits leaves
+// every card at MaxCopies.
+type Limits map[string]int
+
+// Max is the number of copies of id a deck may hold.
+func (l Limits) Max(id string) int {
+	if n, ok := l[id]; ok {
+		return n
+	}
+	return MaxCopies
+}
+
+type limitsYAML struct {
+	Limits map[string]string `yaml:"limits"`
+}
+
+// LoadLimits reads the limit list: `limits: {<card id>: 1 | 2 | ban}`. A missing file
+// means no limits. An id that is not in the pool (a token, a typo) or any other value
+// is a load error.
+func LoadLimits(path string, pool map[string]engine.Card) (Limits, error) {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return Limits{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var ly limitsYAML
+	if err := decodeStrict(b, &ly); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	out := Limits{}
+	for id, v := range ly.Limits {
+		if _, ok := pool[id]; !ok {
+			return nil, fmt.Errorf("%s: unknown card id %q", path, id)
+		}
+		switch v {
+		case "1":
+			out[id] = 1
+		case "2":
+			out[id] = 2
+		case "ban":
+			out[id] = 0
+		default:
+			return nil, fmt.Errorf("%s: card %q limit %q, want 1, 2 or ban", path, id, v)
+		}
+	}
+	return out, nil
+}
+
 // LoadDecks reads every *.yaml in dir; the map key is the file name without extension.
 // A line is {id, count, printing?}: it expands in line order, then count, and a
-// missing printing means the card's default one.
-func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta) (map[string]Deck, error) {
+// missing printing means the card's default one. A deck may hold at most
+// limits.Max(id) copies of a card, its lines added together.
+func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta, limits Limits) (map[string]Deck, error) {
 	files, err := yamlFiles(dir)
 	if err != nil {
 		return nil, err
@@ -411,6 +467,7 @@ func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta
 			return nil, fmt.Errorf("%s: %w", f, err)
 		}
 		d := Deck{Name: dy.Name}
+		copies := map[string]int{}
 		for _, e := range dy.Cards {
 			c, ok := pool[e.ID]
 			if !ok {
@@ -435,9 +492,19 @@ func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta
 			for i := 0; i < e.Count; i++ {
 				d.Cards = append(d.Cards, c)
 			}
+			copies[e.ID] += e.Count
 		}
 		if len(d.Cards) != want {
 			return nil, fmt.Errorf("%s: deck has %d cards, want %d", f, len(d.Cards), want)
+		}
+		for _, e := range dy.Cards {
+			max := limits.Max(e.ID)
+			if max == 0 {
+				return nil, fmt.Errorf("%s: card %q is banned", f, e.ID)
+			}
+			if copies[e.ID] > max {
+				return nil, fmt.Errorf("%s: card %q has %d copies, at most %d allowed", f, e.ID, copies[e.ID], max)
+			}
 		}
 		key := strings.TrimSuffix(filepath.Base(f), filepath.Ext(f))
 		decks[key] = d

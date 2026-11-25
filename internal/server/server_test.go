@@ -368,7 +368,7 @@ func TestWSHumanSeesPrinting(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decks, err := cards.LoadDecks(decksDir, pool, meta)
+	decks, err := cards.LoadDecks(decksDir, pool, meta, cards.Limits{"grunt": 30})
 	if err != nil {
 		t.Fatal(err)
 	}

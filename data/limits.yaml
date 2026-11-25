@@ -1,0 +1,9 @@
+# Giới hạn số bản của một lá trong deck.
+# Mặc định mỗi lá tối đa 3 bản (mọi bản in cộng chung). Lá ghi ở đây bị giới hạn thấp hơn:
+#   1 hoặc 2 = tối đa bấy nhiêu bản; ban = không được có trong deck.
+# Ví dụ:
+#   limits:
+#     legendary_dragon: 1
+#     goblin_king: 2
+#     dragon_egg: ban
+limits: {}

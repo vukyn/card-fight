@@ -9,6 +9,7 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 ### Thiết lập
 
 - HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed.
+- Mỗi lá tối đa **3** bản trong một deck (các bản in cộng chung). Danh sách giới hạn (`data/limits.yaml`) có thể hạ một lá xuống **2**, **1** bản, hoặc **cấm** hẳn.
 - Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
 - Đầu ván xào deck rồi tung đồng xu; người thắng chọn **đi trước** hoặc **đi sau**, rồi mỗi người rút **3** lá. Lượt đếm từ 1.
 
