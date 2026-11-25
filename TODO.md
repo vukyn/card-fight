@@ -54,7 +54,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-002` | done | `reason` was stamped on every event of an apply (log.jsonl, WS, get_history), not only over WS — DONE: only the action's own event carries it |
 | `WEB-003` | done | UI checked end to end in a real browser by the owner (2026-11-25) |
 | `AGT-002` | open | `AGT-001` fix not yet measured in a real match |
-| `AGT-003` | open | Launcher depends on `--append-system-prompt-file`, absent from `claude --help` |
+| `AGT-003` | refused | No startup check or fallback for `--append-system-prompt-file`; reopen as a new item if a CLI upgrade drops it |
 | `AGT-004` | open | Killing the agent does not reach grandchild processes |
 | `AGT-005` | open | A crashed post-game review cannot be restarted |
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
@@ -364,10 +364,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `AGT-002` **The `AGT-001` template fix is unmeasured.**
       Raised 2026-11-19. Baseline: 5 calls to the non-existent `mcp__cardfight__end_turn` in E2E 1 (8 turns). Re-run one real match and count; target 0.
 
-- [ ] `AGT-003` **The launcher passes the prompt with `--append-system-prompt-file`, which `claude --help` (2.1.327) does not list.**
-      Raised 2026-11-19 in Task 10. It works (Task 10 smoke run and E2E 1 in `docs/notes/claude-cli-spike.md`), but a CLI upgrade could drop it silently. ⚠️ Fallback `--append-system-prompt <content>` hits the ~32K Windows command-line limit once lessons grow. Add a startup check or a fallback.
-      → `internal/agent/workdir.go` (`BuildArgs`).
-
 - [ ] `AGT-004` **`Process.Kill` on Windows ends only `claude.exe`; a grandchild that inherits stdout keeps the pipe open and `Close` falls back to its 10s timeout.**
       Raised 2026-11-19 in the Task 10 review. Unmeasured: on this machine `claude` resolves to `claude.exe` and no grandchild was seen. A `.cmd`/node install would orphan node. Fix: Job Object or `cmd.WaitDelay`.
 
@@ -393,4 +389,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 ## Decided against — do not re-raise
 
-Nothing has been refused yet.
+- `AGT-003` **No startup check or fallback for `--append-system-prompt-file`. Refused 2026-11-25 by the owner.**
+      Raised 2026-11-19 in Task 10. It works (Task 10 smoke run and E2E 1 in `docs/notes/claude-cli-spike.md`, and every match since), but a CLI upgrade could drop it. ~~silently~~ — corrected 2026-11-25: a dropped flag would most likely make the CLI refuse to start (`unknown option`), which the UI shows as `stopped` with the stderr, so the failure would be loud, not silent (inferred, not tried with a fake flag).
+      **Re-checked 2026-11-25 on `claude` 2.1.332:** still no option line of its own, but the `--bare` description now names `--system-prompt[-file]` and `--append-system-prompt[-file]` among the ways to give context, so the `-file` form is acknowledged by the CLI's own help. Risk lowered; after a CLI upgrade, `claude --help | grep -n "append-system-prompt"` is the check. ⚠️ Fallback `--append-system-prompt <content>` hits the ~32K Windows command-line limit once lessons grow (lessons alone may reach 16 KiB). No startup check added (owner decision 2026-11-25, see below).
+      → `internal/agent/workdir.go` (`BuildArgs`).
+      **Why refused:** the flag works in every match so far, `claude` 2.1.332's own help names it (`--append-system-prompt[-file]` under `--bare`), and losing it would fail loudly (agent `stopped` with stderr), so a check or a fallback buys little; the fallback would also hit the ~32K Windows command-line limit.
+      **Reopen as a new item (a new code, not this one) when:** a CLI upgrade makes the agent fail to start with an unknown-option error, or `claude --help | grep -n "append-system-prompt"` no longer finds the `[-file]` form.
