@@ -14,13 +14,13 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 
 - **Is**: a standalone Go binary — stdlib `net/http`, `github.com/coder/websocket` for the UI,
   `github.com/modelcontextprotocol/go-sdk` for the agent seat, `gopkg.in/yaml.v3` for cards and
-  decks. The UI is `ui/` (React 19 + Chakra v3 + Vite + Storybook, dark-only duel table;
+  decks, `github.com/vukyn/kuery` + Bun over SQLite (modernc, pure Go) for accounts. The UI is `ui/` (React 19 + Chakra v3 + Vite + Storybook, dark-only duel table;
   conventions in `docs/frontend-structure.md` + `docs/chakra-v3.md`), built into the binary with
   `go:embed` via `internal/web`. **`make build-web` must run before `go build`** (or use
   `make build`); a fresh checkout has only `internal/web/dist/.gitkeep`, which still compiles
   and tests (the server then has no UI to serve).
-- **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no DB, no kuery, no
-  fly.toml. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
+- **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no fly.toml. The only
+  DB is a small SQLite file (`state/cardfight.db`, accounts and sessions) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
 
 ## Layout
 
@@ -32,6 +32,9 @@ internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behin
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
 internal/shop/        pack loading + roll (packs from data/packs)
+internal/store/       SQLite (kuery bun/db) + migrations: `store.Open(dir)` -> `<dir>/cardfight.db`
+internal/auth/        accounts and sessions: argon2id passwords, session tokens stored as SHA-256 only, 30 days
+state/                SQLite database dir, flag `-state` (gitignored)
 internal/web/         go:embed of the built UI (dist/ is gitignored except .gitkeep)
 internal/mcpserver/   MCP streamable-HTTP adapter at /mcp/{matchID} (server name `cardfight`)
 internal/agent/       spawns/restarts `claude`, parses stream-json, builds the agent workdir,
@@ -86,6 +89,27 @@ match spends subscription quota: one play session plus one review session.
   its only protection. ⚠️ Any change that binds off loopback (multiplayer, LAN play, a deploy)
   must add real auth to `/mcp/` first — anyone who can reach it can play the agent's seat and
   overwrite `agent/lessons.md`.
+
+**Accounts** (`ACC-001`, spec `docs/superpowers/specs/2026-11-25-accounts-design.md`). `requireSession`
+in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host check first) and the mux.
+
+- **Gated:** every `/api/` route except `/api/auth/`, and `/ws/`. Without a valid `cf_session` they answer
+  401 `{"error":"Chưa đăng nhập"}`; a WebSocket is refused before `websocket.Accept`. The path is
+  cleaned before the check (`gated`). A valid session puts the user in the request context (`userFrom`).
+- **Public:** `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me` (the last two
+  read the cookie themselves), the UI files and SPA fallback, `/cards/img/`, and **`/mcp/`, deliberately
+  not gated**: the agent never logs in, and loopback + the Host allowlist stay its only protection
+  (see above).
+- **Cookie** `cf_session`: `HttpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age=2592000` (30 days,
+  `auth.SessionTTL`), never `Secure` (plain-HTTP loopback). Logout always clears it (`Max-Age=0` on the
+  wire) and answers 204, cookie or not.
+- **Stored hashed:** passwords as argon2id (`cryp.HashArgon2id`), session tokens only as their SHA-256;
+  neither a plaintext password nor a raw token is ever stored or logged. Unknown-user logins verify
+  against a dummy hash built in `auth.New`, so they cost the same as a wrong password.
+- The auth POSTs keep the JSON content-type guard (415) and the `maxCreateBody` cap (413).
+- A nil `Config.Auth` disables the gate and the routes: tests only. `cmd/arena` always sets
+  `Auth: auth.New(db)`. Server tests log in through `serve(t, s)` (`internal/server/auth_test.go`),
+  which wires a real `auth.Service` and gives `ts.Client()` a session cookie.
 
 **The agent child stays sandboxed.** The CLI args are built by `BuildArgs` in
 `internal/agent/workdir.go`:
@@ -290,7 +314,8 @@ within one apply: the `turn_start` arrives with the answer to the decision. The 
 entry/state pairs, not by `end_turn`, so it needs no special case (story `Pages/DuelPage` `EndPhaseDecision`).
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
-directories and `0o600` for files.
+directories and `0o600` for files, `state/cardfight.db` included (chmod after open in `store.Open`; its
+`-wal`/`-shm` side files are the driver's, inside the 0750 dir).
 
 ## UI serving and dev
 

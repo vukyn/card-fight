@@ -17,6 +17,7 @@ The index of open work for card-fight v2 (a browser card game where a human play
 | `RPL` | **repl**ay | replaying a match from its log |
 | `AGT` | **ag**en**t** | the Claude agent: prompt template, launcher, review |
 | `SRV` | **s**e**rv**er | HTTP/WS/MCP server, match lifecycle, localhost security |
+| `ACC` | **acc**ounts | users, login, sessions |
 | `COL` | **col**lection | series, rarity, printings, the player's collection, deck builder, card shop/packs |
 
 Codes are permanent and never reused. Take the next free number from the index below, never by counting entries.
@@ -76,11 +77,14 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
 | `WEB-010` | done | Animate a summon: the card flies from the hand to its field slot |
 | `WEB-011` | done | Keyboard view mode (`V`): the cursor can inspect every visible card, including the opponent's field |
+| `WEB-013` | open | A WebSocket refused with 401 mid-match (logged out elsewhere, session expired) shows the duel's socket error, not the login screen |
 | `WEB-012` | done | In-app "Cách chơi" rules guide with illustrations, from the start screen and during a match (`H`) |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | open | Deck builder |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
-| `COL-004` | open | Collection, currency, pity and duplicate rules on top of the shop |
+| `COL-004` | open | Part A of the collection: kept per account, a collection screen, a balance with 0-cost packs |
+| `COL-006` | open | Part B of the collection: earning currency, pack prices, pity and duplicate rules |
+| `ACC-001` | done | Accounts: register / login, SQLite via kuery, a session gate on every API and WebSocket |
 | `COL-005` | done | Card catalog page (`#cards`): every card and token in a filterable grid, with the missing-art and missing-effect gaps flagged |
 | `RUL-005` | done | Summon costs (Hiến tế, Trả máu) and self-destruct |
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
@@ -157,6 +161,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `EFX-004` **Tiêu diệt (`kill`) is built and live: an attacking monster that destroys a defender and survives fires its effect; Legendary Dragon gains +1 ATK.**
       Closed 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`, plan `docs/superpowers/plans/2026-11-23-kill-trigger.md`). Hook `on_kill`, `ctx.add_atk(1-9)` (only in `on_kill`), `Unit.ATKBonus` / `atk_bonus` in the views (effective ATK = `card.atk` + bonus, capped at 99), event `buff`. Order: battle, the defender's Bị phá then Xuống mộ, the attacker's Tiêu diệt, `after_attack` self-destruct. The UI shows the effective ATK with a "+N" mark, a `buff` log line, the keyword chip (`keyword.kill`) and the rules guide.
+
+- [x] `ACC-001` **There are accounts: register and log in, with every API and WebSocket gated by a session.**
+      Closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-accounts-design.md`, plan `docs/superpowers/plans/2026-11-25-accounts.md`). Users and sessions live in SQLite (`state/cardfight.db`, flag `-state`, opened through kuery `bun/db`); passwords are argon2id and session tokens are stored only as their SHA-256. Login sets the cookie `cf_session` (`HttpOnly`, `SameSite=Strict`, 30 days, never `Secure` on loopback). `requireSession` answers 401 `{"error":"Chưa đăng nhập"}` on every `/api/` route except `/api/auth/*`, and refuses a `/ws/` upgrade; `/mcp/` stays ungated on purpose (loopback + Host allowlist). UI: `LoginPage` (Đăng nhập / Đăng ký), the app loads `GET /api/auth/me` once and shows the login screen without a session, any later 401 drops back to it, and the start screen shows the name with `Đăng xuất`. Nothing is owned per account yet: that is `COL-004`.
 
 - [x] `EFX-013` **Goblin Warrior (3/3, common) has Khiêu khích.**
       Raised 2026-11-25 by the owner, out of three proposals (Bị phá: special-summon a Goblin Scout from deck; Khiêu khích; Trên sân: +1 DEF per other Goblin). **Data only:** `taunt: true` in `data/cards/basic.yaml` (`RUL-006`, shipped, no card had it yet). It shields Goblin King and Queen. Check the keyword chip on its rules line and the agent seeing `taunt` (`TestPromptExplainsDecisions`-style); no engine change.
@@ -380,14 +387,21 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games.
 
 - [ ] `COL-002` **There is no deck builder; decks are two hand-written YAML files (`data/decks/aggro.yaml`, `balanced.yaml`).**
-      Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-004`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the server has no database today — YAML files under `data/` vs a new store), and whether the agent's deck can be built too.
+      Raised 2026-11-20 by the owner. Wanted: build and save decks in the UI from the cards the player owns (`COL-004`), under the 30-card deck rule (`Ruleset.DeckSize`). Undecided: copy limit per card, where saved decks live (the account database, `internal/store` SQLite, vs YAML under `data/`), and whether the agent's deck can be built too.
       → `internal/cards/cards.go` (`LoadDecks`), `internal/server/server.go` (`/api/decks`), a new UI page.
 
-- [ ] `COL-004` **Opened cards are not kept: there is no collection, no currency, no pity counter and no duplicate rule.**
-      Split from `COL-003` on 2026-11-22, when the owner narrowed that item to the free shop (done). **Owner decision (2026-11-20).** Packs are bought with an in-game currency; in the first phase every pack costs 0.
-      **Proposed (controller's call, not yet approved):** the collection, currency balance and saved decks live server-side in one JSON file outside the repo data (e.g. `state/collection.json`, gitignored), written atomically like `agent/lessons.md` — the repo stays DB-free.
-      **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. The deck builder (`COL-002`) builds from this collection.
-      → `internal/shop` (`Open` is the roll to persist), `internal/server/packs.go`, `ui/src/components/shop/PackOpening.tsx`.
+- [ ] `COL-004` **Opened cards are not kept: no collection is stored per account (part A).**
+      Split from `COL-003` on 2026-11-22, when the owner narrowed that item to the free shop (done); narrowed again on 2026-11-25 to part A, now that accounts exist (`ACC-001`). **Owner decision (2026-11-20).** Packs are bought with an in-game currency; in the first phase every pack costs 0.
+      **Part A wanted:** the collection kept per account (in the account database, no longer a JSON file), a collection screen, and a balance shown beside 0-cost packs. Earning and pricing are `COL-006`. The deck builder (`COL-002`) builds from this collection.
+      → `internal/shop` (`Open` is the roll to persist), `internal/server/packs.go`, `internal/store`, `ui/src/components/shop/PackOpening.tsx`.
+
+- [ ] `COL-006` **Part B of the collection: currency is never earned, packs have no price, and there is no pity or duplicate rule.**
+      Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. Needs the per-account collection of `COL-004` first.
+      → `internal/shop`, `internal/server/packs.go`.
+
+- [ ] `WEB-013` **A WebSocket refused with 401 mid-match shows the duel's socket error instead of the login screen.**
+      Raised 2026-11-25 in the final review of `ACC-001`. The browser cannot read a refused upgrade's status, so `DuelPage` just sees the socket fail (logged out in another tab, or the 30-day session expired). Wanted: on a WS failure call `getMe()` and, on `null` (401), drop to the login screen (the same path as the REST 401 handler in `ui/src/apis/http.ts`).
+      → `ui/src/pages/DuelPage.tsx`, `ui/src/App.tsx`, `ui/src/apis/auth.ts`.
 
 ## Decided against — do not re-raise
 

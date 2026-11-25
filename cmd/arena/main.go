@@ -14,12 +14,14 @@ import (
 	"time"
 
 	"github.com/vukyn/card-fight/internal/agent"
+	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/chat"
 	"github.com/vukyn/card-fight/internal/effects"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
 	"github.com/vukyn/card-fight/internal/shop"
+	"github.com/vukyn/card-fight/internal/store"
 	"github.com/vukyn/card-fight/internal/web"
 )
 
@@ -51,6 +53,7 @@ func main() {
 	effort := flag.String("effort", "high", "agent effort")
 	chatOn := flag.Bool("chat", true, "banter chat with a separate, sandboxed chat Claude (one haiku call per reply)")
 	chatModel := flag.String("chat-model", "haiku", "chat Claude model")
+	state := flag.String("state", "state", "directory for the SQLite database (accounts and sessions)")
 	flag.Parse()
 
 	url, err := loopbackURL(*addr)
@@ -79,6 +82,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	db, err := store.Open(*state)
+	if err != nil {
+		log.Fatalf("state: %v", err)
+	}
+	defer db.Close()
 	launcher := agent.NewLauncher(agent.Config{
 		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
 		AgentDir: *agentDir, ServerURL: url,
@@ -92,6 +100,7 @@ func main() {
 		Packs:     packs,
 		UI:        web.FS(),
 		Effects:   runner,
+		Auth:      auth.New(db),
 	}
 	var chatService *chat.Service
 	if *chatOn {

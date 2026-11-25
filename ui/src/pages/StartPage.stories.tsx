@@ -129,3 +129,14 @@ export const HowToPlay: Story = {
 		await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cách chơi" })).toBeNull());
 	},
 };
+
+/** The signed-in name shows with `Đăng xuất`, which asks the app to log out. */
+export const Account: Story = {
+	args: { username: "vu", onLogout: fn() },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("vu")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Đăng xuất" }));
+		await expect(args.onLogout).toHaveBeenCalledTimes(1);
+	},
+};
