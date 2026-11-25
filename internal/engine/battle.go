@@ -20,6 +20,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct"})
 		g.damage(opp, g.effectiveATK(p, ai))
 		g.afterAttack(p, ai, atkUnit)
+		g.recall(p, ai, atkUnit)
 		return
 	}
 	def := *g.fields[opp][ti]
@@ -64,6 +65,21 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		g.damage(p, -diff)
 	}
 	g.afterAttack(p, ai, atkUnit)
+	g.recall(p, ai, atkUnit)
+}
+
+// recall returns a Thu hồi attacker to the end of its owner's hand once its battle or direct
+// attack has resolved, if that same unit is still in its slot and the game is not over. It is
+// not a destroy: no Bị phá, no Xuống mộ; what the unit gained on the field is lost. A targeted
+// self-destruct is no battle, so that branch never calls it.
+func (g *Game) recall(p PlayerID, ai int, atkUnit *Unit) {
+	if g.over || g.fields[p][ai] != atkUnit || !atkUnit.Card.Recall {
+		return
+	}
+	c, slot := atkUnit.Card, ai
+	g.fields[p][ai] = nil
+	g.hands[p] = append(g.hands[p], c)
+	g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot})
 }
 
 // attackMod runs the attacker's Khi tấn công hook when its card has an attack effect and the
