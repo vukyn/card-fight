@@ -62,7 +62,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
-| `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
+| `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
 | `SRV-004` | open | `wait_for_my_turn` can return `still_waiting` on the agent's own turn |
 | `SRV-005` | open | `TestNoLeakAcrossTools` is vacuous for card names (escaped markers never match) |
@@ -116,6 +116,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `SRV-001` **A match replaced by a forced "Ván mới" now leaves the server map, and a closed match refuses plays and chat.**
       Raised 2026-11-19 in the final fix wave: the old match stayed in `s.matches` with its log closed, so a stale tab could still apply human plays (the engine changed, then the log write failed) and the match was never freed. Closed 2026-11-25: `Match.Close` sets `closed` (a second `Close` is a no-op), `Play` and `AddChat` then return `match.ErrClosed` before touching the game or the chat, and `handleCreate`'s forced path deletes the old match from `s.matches`. ⚠️ Removing it exposed a second defect the map had been hiding: match ids are the creation second (`20060102-150405`) de-duplicated only against the map, so a forced replacement in the same second reused the old id and its `runs/<id>/` directory. The id loop now also skips any id whose run dir exists. Tests: `TestClosedMatchRejectsPlayAndChat` (no entry or chat line added, double `Close` returns nil), `TestCreateMatchForceReplacesUnfinished` (old match gone from the map, a new id, `Play` on the old one is `ErrClosed`). Mutation: dropping the `Play` guard fails the first; dropping the run-dir check fails the second with the same id. A finished, idle match replaced without force still stays in the map on purpose (viewable).
       → `internal/match/match.go`, `internal/server/server.go` (`handleCreate`, `runDirExists`).
+
+- [x] `SRV-002` **A forced "Ván mới" stops the old agent outside the server lock, and a stop that times out no longer blocks the new match.**
+      Raised 2026-11-19 in the final re-review: `handleCreate` held `s.mu` across `launcher.Stop`, which kills the agent and waits up to 10 s for it to exit, so every match lookup (`s.Match`, used by WS and MCP) waited too; when `Stop` timed out the server answered 500 and the old match stayed current but unrestartable. Closed 2026-11-25: `takeForced` decides under `s.mu` (409s, or takes the old match out of the map and `current`, detaching its chat), then `handleCreate` calls `Stop` and `Close` without `s.mu`. A new `createMu`, taken before `s.mu`, serialises creates, so a second POST during the stop waits and then gets 409 for the new match instead of starting a third. A `Stop` error is only logged: the old match is already closed and out of the map (`SRV-001`), so a stuck agent can no longer play it. Tests: `TestForceStopDoesNotBlockLookups` (a `Stop` held open; `s.Match` answers within 1 s; a second create stays pending, then 409; 2 starts), `TestForceStopErrorStillCreates` (200, old match gone and `ErrClosed`). Both failed before the change: the lookup blocked, and the error case answered 500.
+      → `internal/server/server.go` (`handleCreate`, `takeForced`).
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -363,9 +367,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
-
-- [ ] `SRV-002` **`handleCreate` holds `s.mu` across `launcher.Stop`, which waits up to 10s; every match lookup (WS, MCP) blocks meanwhile. If `Stop` times out the server returns 500 and the old match stays current but unrestartable.**
-      Raised 2026-11-19 in the final re-review. No deadlock.
 
 - [ ] `SRV-003` **`/mcp/{id}` has no token; the spec §7 `.mcp.json` token was never built.**
       Raised 2026-11-19 in the final review. Exposure is limited by the loopback-only listen address and Host allow-list, so only local processes can reach it; the match id is a predictable timestamp.

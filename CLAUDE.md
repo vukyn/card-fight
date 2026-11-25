@@ -438,7 +438,9 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
 
 - One match at a time. A second `POST /api/matches` gets 409 unless `force` is set, which stops
   the running agent (or a running review), closes the old match and drops it from the server map
-  (`SRV-001`): a closed match answers `match.ErrClosed` to plays and chat. Match ids are the
+  (`SRV-001`): a closed match answers `match.ErrClosed` to plays and chat. The old agent is
+  stopped **outside** `s.mu` (`SRV-002`, `takeForced`; `createMu` serialises creates, taken before
+  `s.mu`), and a stop error is only logged. Match ids are the
   creation second, de-duplicated against the map and existing `runs/<id>/` dirs.
 - If the `claude` process dies mid-match the UI shows `stopped` with a restart button (resumes
   the session). Restart is refused once the match is over, on purpose.
