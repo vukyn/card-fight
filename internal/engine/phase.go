@@ -84,6 +84,15 @@ func (g *Game) drawPhase() {
 			u.ExtraAttacks = 0
 		}
 	}
+	// Bất tử saves reset at every turn start for both seats: a unit gets its saves back in each
+	// player's turn.
+	for _, f := range g.fields {
+		for _, u := range f {
+			if u != nil {
+				u.UndyingUsed = 0
+			}
+		}
+	}
 	if g.turn != 1 || g.rules.FirstPlayerDrawsTurn1 {
 		if !g.draw(g.current) {
 			g.gameOver(other(g.current), "deck_out")

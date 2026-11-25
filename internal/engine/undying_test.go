@@ -1,0 +1,126 @@
+package engine
+
+import (
+	"reflect"
+	"testing"
+)
+
+// undyingUnit is a field unit with Bất tử n, summoned on turn 1.
+func undyingUnit(atk, def int, st Stance, n int) *Unit {
+	u := unit(atk, def, st, 1)
+	u.Card.ID, u.Card.Name, u.Card.Undying = "phoenix", "Phoenix", n
+	return u
+}
+
+func TestUndyingSavedAsDefender(t *testing.T) {
+	g := effectDuel(t, nil, unit(7, 0, StanceAttack, 1), undyingUnit(2, 0, StanceAttack, 1))
+	hp := g.hp[1]
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if u := g.fields[1][0]; u == nil || u.UndyingUsed != 1 {
+		t.Fatalf("defender %+v", u)
+	}
+	if g.hp[1] != hp-5 {
+		t.Fatalf("hp %d, want %d", g.hp[1], hp-5)
+	}
+	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got, []string{"protect"}) {
+		t.Fatalf("events %v", got)
+	}
+	for _, e := range evs {
+		if e.Type == EvProtect && (e.Player != 1 || e.Slot == nil || *e.Slot != 0 || e.Card == nil || e.Card.ID != "phoenix") {
+			t.Fatalf("protect event %+v", e)
+		}
+	}
+	if len(g.discard[1]) != 0 {
+		t.Fatalf("discard %v", g.discard[1])
+	}
+}
+
+func TestUndyingSavedAsAttacker(t *testing.T) {
+	g := effectDuel(t, nil, undyingUnit(2, 0, StanceAttack, 1), unit(7, 0, StanceAttack, 1))
+	hp := g.hp[0]
+	mustApply(t, g, 0, "attack:0:0")
+	if u := g.fields[0][0]; u == nil || u.UndyingUsed != 1 {
+		t.Fatalf("attacker %+v", u)
+	}
+	if g.hp[0] != hp-5 {
+		t.Fatalf("hp %d, want %d", g.hp[0], hp-5)
+	}
+}
+
+func TestUndyingTieBothSaved(t *testing.T) {
+	g := effectDuel(t, nil, undyingUnit(5, 0, StanceAttack, 1), undyingUnit(5, 0, StanceAttack, 1))
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if a, d := g.fields[0][0], g.fields[1][0]; a == nil || d == nil || a.UndyingUsed != 1 || d.UndyingUsed != 1 {
+		t.Fatalf("attacker %+v defender %+v", a, d)
+	}
+	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got, []string{"protect", "protect"}) {
+		t.Fatalf("events %v", got)
+	}
+}
+
+func TestUndyingTieOtherDestroyed(t *testing.T) {
+	g := effectDuel(t, nil, undyingUnit(5, 0, StanceAttack, 1), unit(5, 0, StanceAttack, 1))
+	mustApply(t, g, 0, "attack:0:0")
+	if g.fields[0][0] == nil || g.fields[1][0] != nil {
+		t.Fatalf("fields %+v / %+v", g.fields[0][0], g.fields[1][0])
+	}
+}
+
+func TestUndyingNoKillOnSave(t *testing.T) {
+	var kills []Card
+	g := effectDuel(t, killCounter(1, &kills), killUnit("dragon", 9, 7, StanceAttack), undyingUnit(3, 3, StanceAttack, 1))
+	mustApply(t, g, 0, "attack:0:0")
+	if len(kills) != 0 {
+		t.Fatalf("kills %+v", kills)
+	}
+}
+
+func TestUndyingSecondBattleDestroys(t *testing.T) {
+	atk := unit(7, 0, StanceAttack, 1)
+	atk.ExtraAttacks = 1
+	g := effectDuel(t, nil, atk, undyingUnit(2, 0, StanceAttack, 1))
+	mustApply(t, g, 0, "attack:0:0")
+	if g.fields[1][0] == nil {
+		t.Fatal("first battle destroyed the Bất tử unit")
+	}
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got, []string{"destroy"}) {
+		t.Fatalf("events %v", got)
+	}
+	if g.fields[1][0] != nil || len(g.discard[1]) != 1 {
+		t.Fatalf("field %+v discard %v", g.fields[1][0], g.discard[1])
+	}
+}
+
+func TestUndyingResetsEveryTurnStart(t *testing.T) {
+	g := effectDuel(t, nil, undyingUnit(2, 2, StanceAttack, 1), undyingUnit(2, 2, StanceAttack, 1))
+	g.fields[0][0].UndyingUsed, g.fields[1][0].UndyingUsed = 1, 1
+	g.drawPhase()
+	if g.fields[0][0].UndyingUsed != 0 || g.fields[1][0].UndyingUsed != 0 {
+		t.Fatalf("used %d / %d", g.fields[0][0].UndyingUsed, g.fields[1][0].UndyingUsed)
+	}
+}
+
+func TestViewCarriesUndyingUsed(t *testing.T) {
+	g := effectDuel(t, nil, unit(7, 0, StanceAttack, 1), undyingUnit(2, 0, StanceAttack, 1))
+	mustApply(t, g, 0, "attack:0:0")
+	if u := g.View(1).Me.Field[0]; u == nil || u.UndyingUsed != 1 || u.Card.Undying != 1 {
+		t.Fatalf("owner view %+v", u)
+	}
+	if u := g.View(0).Opponent.Field[0]; u == nil || u.UndyingUsed != 1 {
+		t.Fatalf("opponent view %+v", u)
+	}
+}
+
+func TestUndyingNotAgainstSelfDestruct(t *testing.T) {
+	target := sdUnit("bomb", 1, 1, StanceAttack, SDTargeted)
+	target.Card.Undying = 1
+	g := effectDuel(t, nil, unit(7, 0, StanceAttack, 1), target)
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got, []string{"destroy"}) {
+		t.Fatalf("events %v", got)
+	}
+	if g.fields[1][0] != nil {
+		t.Fatal("self-destruct was stopped")
+	}
+}
