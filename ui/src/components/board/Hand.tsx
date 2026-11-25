@@ -1,6 +1,7 @@
 import { Box, Flex, VisuallyHidden } from "@chakra-ui/react";
 import type { Card, CardInfo } from "@/types";
 import { CardFace, type CardState } from "@/components/card";
+import { EFFECT_MS } from "@/consts";
 import { cardArt, cardLabel } from "@/utils";
 
 export interface HandProps {
@@ -9,10 +10,15 @@ export interface HandProps {
 	cursorIdx?: number;
 	/** Cards that have a legal action; when given, every other card is dimmed. */
 	actionableIdxs?: number[];
+	/**
+	 * Cards just drawn whose copy is still flying from the deck (`handArrivals`): each stays
+	 * hidden for its flight's `delay` and fades in as the copy lands. Empty under reduced motion.
+	 */
+	arriving?: { idx: number; delay: number }[];
 }
 
 /** The player's hand: cards fanned with a slight overlap, the card under the cursor lifted. */
-export function Hand({ cards, catalog, cursorIdx, actionableIdxs }: HandProps) {
+export function Hand({ cards, catalog, cursorIdx, actionableIdxs, arriving = [] }: HandProps) {
 	return (
 		<Flex role="list" aria-label="Tay bài" justify="center" align="flex-end" pt="5" minH="150px">
 			{cards.map((card, index) => {
@@ -20,6 +26,7 @@ export function Hand({ cards, catalog, cursorIdx, actionableIdxs }: HandProps) {
 				const actionable = actionableIdxs === undefined || actionableIdxs.includes(index);
 				const art = cardArt(catalog, card);
 				const state: CardState = isCursor ? "cursor" : actionable ? "idle" : "dimmed";
+				const landing = arriving.find((item) => item.idx === index);
 				return (
 					<Box
 						// Same card id can appear twice in a hand, so the key carries the index.
@@ -28,6 +35,15 @@ export function Hand({ cards, catalog, cursorIdx, actionableIdxs }: HandProps) {
 						aria-current={isCursor ? "true" : undefined}
 						aria-disabled={actionable ? undefined : "true"}
 						data-hand-idx={index}
+						data-arriving={landing ? "true" : undefined}
+						// `backwards` holds the keyframe's opening opacity 0 through the delay.
+						{...(landing && {
+							animationName: "boardLand",
+							animationDuration: `${EFFECT_MS}ms`,
+							animationDelay: `${landing.delay}ms`,
+							animationTimingFunction: "ease-out",
+							animationFillMode: "backwards",
+						})}
 						position="relative"
 						// A slight overlap that still leaves the covered card's corner stat chips readable.
 						ms={index === 0 ? "0" : "-6px"}

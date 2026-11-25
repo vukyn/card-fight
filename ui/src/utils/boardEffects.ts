@@ -1,4 +1,5 @@
 import type { CursorPos } from "@/components/duel";
+import { DRAW_STAGGER_MS } from "@/consts";
 import type { Card, PlayerId, PlayerView, Unit } from "@/types";
 import type { Step } from "./replay";
 
@@ -117,4 +118,21 @@ function leftHand(before: Card[], after: Card[], id: string): number | undefined
 	if (diverged >= 0 && before[diverged].id === id) return diverged;
 	const first = before.findIndex((handCard) => handCard.id === id);
 	return first >= 0 ? first : undefined;
+}
+
+/** When each of `owner`'s draws in this step leaves the deck: the i-th draw, either seat, waits i × DRAW_STAGGER_MS. */
+export function drawDelays(effects: BoardEffect[], owner: EffectOwner): number[] {
+	return effects.filter((effect) => effect.kind === "draw").flatMap((draw, index) => (draw.owner === owner ? [index * DRAW_STAGGER_MS] : []));
+}
+
+/**
+ * The cards of your hand still in flight from the deck in this step: a draw appends, so your
+ * draws are the last cards of the hand, in order. `delay` is when that card's flight starts
+ * (the i-th draw of the step, either seat, waits i × DRAW_STAGGER_MS, as in `EffectsLayer`).
+ * The hand keeps those cards hidden until their copy lands. Display only.
+ */
+export function handArrivals(effects: BoardEffect[], handLength: number): { idx: number; delay: number }[] {
+	const delays = drawDelays(effects, "me");
+	const first = handLength - delays.length;
+	return delays.flatMap((delay, index) => (first + index >= 0 ? [{ idx: first + index, delay }] : []));
 }

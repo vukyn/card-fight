@@ -101,6 +101,17 @@ export const Draw: Story = {
 		],
 	},
 	play: async () => {
+		// The drawn card sits hidden in your hand until its copy lands; the cards already there show.
+		const hand = document.querySelectorAll<HTMLElement>('[data-region="hand"] [data-hand-idx]');
+		const drawn = hand[hand.length - 1];
+		await expect(drawn).toHaveAttribute("data-arriving", "true");
+		await expect(getComputedStyle(drawn).opacity).toBe("0");
+		await expect(runs(drawn, "boardLand")).toBe(true);
+		await expect(hand[0]).not.toHaveAttribute("data-arriving");
+		// Claude's counter counts its card only once that card has landed.
+		const counter = () => query('[data-who="opponent"] [data-hand-count]')?.textContent;
+		await expect(counter()).toContain("Tay: 3 lá");
+		await waitFor(() => expect(counter()).toContain("Tay: 4 lá"), { timeout: 1500 });
 		await waitFor(() => expect(query('[data-effect="draw"][data-owner="me"] [data-card="archer"]')).not.toBeNull());
 		await expect(query('[data-effect="draw"][data-owner="opponent"] [data-testid="card-back"]')).not.toBeNull();
 		await expect(query('[data-effect="draw"][data-owner="opponent"] [data-card]')).toBeNull();

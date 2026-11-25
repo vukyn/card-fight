@@ -3,8 +3,8 @@ import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, GameEvent, Keyword, PlayerView } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
-import { useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, describeEvent, unitBonus, type BoardEffect } from "@/utils";
+import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
+import { cardArt, describeEvent, handArrivals, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -288,6 +288,8 @@ export function DuelTable({
 	const [hovered, setHovered] = useHovered();
 	const { reducedMotion: prefersReduced } = useReducedMotion();
 	const reduced = reducedMotion ?? prefersReduced;
+	// Claude's counter counts a drawn card only once its face-down copy has landed.
+	const opponentInFlight = useDrawsInFlight(effects, "opponent", reduced);
 	const { me, opponent } = view;
 	const agentStatus = agent.state;
 	// Display only (turn labels); what can be done always comes from `legal` alone.
@@ -384,7 +386,7 @@ export function DuelTable({
 					who="opponent"
 					label="Claude"
 					hp={opponent.hp}
-					handCount={opponent.hand_count}
+					handCount={Math.max(0, opponent.hand_count - opponentInFlight)}
 					isTurn={!view.over && view.current !== view.you}
 					status={<AgentChip status={agentStatus} />}
 					hpTarget={targeting?.direct === true}
@@ -468,6 +470,7 @@ export function DuelTable({
 						catalog={catalog}
 						cursorIdx={cursor?.row === "hand" ? cursor.idx : undefined}
 						actionableIdxs={actionableHand}
+						arriving={reduced ? [] : handArrivals(effects ?? [], me.hand?.length ?? 0)}
 					/>
 				</Box>
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { GameEvent, PlayerView, SideView, Unit } from "@/types";
 import { card } from "@/fixtures";
-import { boardEffects } from "./boardEffects";
+import { DRAW_STAGGER_MS } from "@/consts";
+import { boardEffects, handArrivals, type BoardEffect } from "./boardEffects";
 import type { Step } from "./replay";
 
 const unit = (id: string): Unit => ({ card: card(id), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false });
@@ -276,5 +277,29 @@ describe("boardEffects", () => {
 			{ kind: "destroy", from: { row: "myField", idx: 1 }, owner: "me", card: card("knight") },
 			{ kind: "destroy", from: { row: "oppField", idx: 0 }, owner: "opponent", card: card("archer") },
 		]);
+	});
+});
+
+describe("handArrivals", () => {
+	it("maps your draws onto the last cards of your hand, staggered by every draw before them", () => {
+		// Opening deal: you, Claude, you, Claude; your hand ends with those 2 cards.
+		const effects: BoardEffect[] = [
+			{ kind: "draw", owner: "me", card: card("knight") },
+			{ kind: "draw", owner: "opponent" },
+			{ kind: "draw", owner: "me", card: card("slime") },
+			{ kind: "draw", owner: "opponent" },
+		];
+		expect(handArrivals(effects, 2)).toEqual([
+			{ idx: 0, delay: 0 },
+			{ idx: 1, delay: 2 * DRAW_STAGGER_MS },
+		]);
+	});
+
+	it("leaves the cards already in your hand alone", () => {
+		expect(handArrivals([{ kind: "draw", owner: "me", card: card("knight") }], 4)).toEqual([{ idx: 3, delay: 0 }]);
+	});
+
+	it("is empty without a draw of yours", () => {
+		expect(handArrivals([{ kind: "draw", owner: "opponent" }, { kind: "shuffle", owner: "me" }], 3)).toEqual([]);
 	});
 });
