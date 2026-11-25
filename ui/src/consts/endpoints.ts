@@ -1,5 +1,7 @@
 export const ENDPOINTS = {
 	decks: "/api/decks",
+	myDecks: "/api/my-decks",
+	myDeck: (id: number) => `/api/my-decks/${id}`,
 	packs: "/api/packs",
 	cards: "/api/cards",
 	collection: "/api/collection",

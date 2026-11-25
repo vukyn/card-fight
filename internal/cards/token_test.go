@@ -86,7 +86,7 @@ func TestDeckNamingTokenRejected(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = LoadDecks(dir, pool, meta, nil)
-	wantErr(t, err, "d.yaml", "unknown card id", "slime_token")
+	wantErr(t, err, "d.yaml", "Lá không tồn tại: slime_token")
 }
 
 func TestShippedTokens(t *testing.T) {

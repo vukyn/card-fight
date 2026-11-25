@@ -1,0 +1,117 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import type { DecksPageApi } from "@/pages";
+import { DecksPage } from "@/pages";
+import { CATALOG } from "@/fixtures/cards";
+import { KEYWORDS } from "@/fixtures/keywords";
+import type { MyDeckSummary } from "@/types";
+
+const DECKS: MyDeckSummary[] = [
+	{ id: 1, name: "Bầy Goblin", updated_at: "2026-11-25T08:00:00Z", size: 30 },
+	{ id: 2, name: "Rồng lửa", updated_at: "2026-11-24T08:00:00Z", size: 30 },
+];
+
+/** An in-memory draft store, so the story can see what the page left behind. */
+function memoryStorage(seed: Record<string, string> = {}): Storage {
+	const items = new Map(Object.entries(seed));
+	return {
+		get length() {
+			return items.size;
+		},
+		clear: () => items.clear(),
+		getItem: (key) => items.get(key) ?? null,
+		key: (index) => [...items.keys()][index] ?? null,
+		removeItem: (key) => void items.delete(key),
+		setItem: (key, value) => void items.set(key, value),
+	};
+}
+
+const onBack = fn();
+const deleteMyDeck = fn(async () => undefined);
+
+const api = (decks: MyDeckSummary[]): DecksPageApi => ({
+	getCards: () => Promise.resolve(CATALOG),
+	getKeywords: () => Promise.resolve(KEYWORDS),
+	getCollection: () => Promise.resolve({ balance: 5, cards: [{ card_id: "archer", printing: "normal", count: 3 }] }),
+	getMyDecks: () => Promise.resolve(decks),
+	getMyDeck: (id) => Promise.resolve({ id, name: decks.find((deck) => deck.id === id)?.name ?? "", cards: [{ card_id: "archer", printing: "normal", count: 3 }] }),
+	createMyDeck: () => Promise.resolve({ id: 9 }),
+	updateMyDeck: (id) => Promise.resolve({ id }),
+	deleteMyDeck,
+});
+
+const meta = {
+	title: "Pages/DecksPage",
+	component: DecksPage,
+	args: { onBack, api: api(DECKS) },
+	beforeEach: () => {
+		onBack.mockClear();
+		deleteMyDeck.mockClear();
+	},
+} satisfies Meta<typeof DecksPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The account's decks with their size; `Sửa` opens one in the editor, Esc on the list leaves the page. */
+export const List: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const list = await canvas.findByRole("list", { name: "Deck của tôi" });
+		await expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+		await expect(within(list).getByText("Bầy Goblin")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Sửa Rồng lửa" }));
+		await expect(await canvas.findByRole("heading", { name: "Sửa deck: Rồng lửa" })).toBeVisible();
+		await expect(canvas.getByText("3 / 30")).toBeVisible();
+		// The editor is clean: Esc goes straight back to the list, and a second Esc leaves the page.
+		await userEvent.keyboard("{Escape}");
+		await canvas.findByRole("list", { name: "Deck của tôi" });
+		await expect(onBack).not.toHaveBeenCalled();
+		await userEvent.keyboard("{Escape}");
+		await expect(onBack).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** No deck yet: a hint and `Tạo deck`, which opens an empty editor. */
+export const Empty: Story = {
+	args: { api: api([]) },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText(/Bạn chưa có deck nào/)).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Tạo deck" }));
+		await expect(await canvas.findByRole("heading", { name: "Tạo deck" })).toBeVisible();
+		await expect(canvas.getByText("0 / 30")).toBeVisible();
+	},
+};
+
+const DELETE_DRAFTS = memoryStorage({ "cf:deck-draft:vu:1": JSON.stringify({ name: "Bầy Goblin", cards: [] }), "cf:deck-draft:vu:2": "{}" });
+
+/** `Xoá` asks `Xoá deck "<tên>"?`; Huỷ keeps the deck, Xoá deletes it and drops that deck's draft only. */
+export const DeleteConfirm: Story = {
+	args: { username: "vu", draftStorage: DELETE_DRAFTS },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Xoá Bầy Goblin" }));
+		const dialog = await screen.findByRole("alertdialog", { name: 'Xoá deck "Bầy Goblin"?' });
+		await userEvent.click(within(dialog).getByRole("button", { name: "Huỷ" }));
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+		await expect(deleteMyDeck).not.toHaveBeenCalled();
+		await userEvent.click(canvas.getByRole("button", { name: "Xoá Bầy Goblin" }));
+		const again = await screen.findByRole("alertdialog", { name: 'Xoá deck "Bầy Goblin"?' });
+		await userEvent.click(within(again).getByRole("button", { name: "Xoá" }));
+		await waitFor(() => expect(deleteMyDeck).toHaveBeenCalledWith(1));
+		await waitFor(() => expect(DELETE_DRAFTS.getItem("cf:deck-draft:vu:1")).toBeNull());
+		await expect(DELETE_DRAFTS.getItem("cf:deck-draft:vu:2")).not.toBeNull();
+	},
+};
+
+/** The page cannot load (collection down): the error and `Thử lại`. */
+export const LoadError: Story = {
+	args: { api: { ...api(DECKS), getCollection: () => Promise.reject(new Error("Error 500")) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const alert = await canvas.findByRole("alert");
+		await expect(alert).toHaveTextContent("Không tải được bộ deck");
+		await expect(within(alert).getByRole("button", { name: "Thử lại" })).toBeVisible();
+	},
+};

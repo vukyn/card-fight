@@ -20,7 +20,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
   `make build`); a fresh checkout has only `internal/web/dist/.gitkeep`, which still compiles
   and tests (the server then has no UI to serve).
 - **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no fly.toml. The only
-  DB is a small SQLite file (`state/cardfight.db`: accounts, sessions, collections, wallets) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
+  DB is a small SQLite file (`state/cardfight.db`: accounts, sessions, collections, wallets, decks) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
 
 ## Layout
 
@@ -33,6 +33,7 @@ internal/match/       one live match: engine + seats (human 0, agent 1), log.jso
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
 internal/shop/        pack loading + roll (packs from data/packs)
 internal/collection/  per-account owned printings + wallet; Buy = one transaction (balance check, charge, add pulls)
+internal/decks/       per-account named decks; rules via cards.BuildDeck, ownership checked on save and at match start (Resolve)
 internal/store/       SQLite (kuery bun/db) + migrations: `store.Open(dir)` -> `<dir>/cardfight.db`
 internal/auth/        accounts and sessions: argon2id passwords, session tokens stored as SHA-256 only, 30 days
 state/                SQLite database dir, flag `-state` (gitignored)
@@ -116,6 +117,15 @@ in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host
 account's owned printings and wallet. Opening a pack is one transaction (`Buy`): balance >= price else 402
 `Không đủ tiền để mở gói` with nothing saved (the roll is discarded), then the price is charged and every pull adds 1.
 `GET /api/collection` is gated like the rest of `/api/`. A nil `Config.Collection` saves nothing (tests only; `cmd/arena` sets it).
+
+**Decks** (`COL-002`, spec `docs/superpowers/specs/2026-11-25-deck-builder-design.md`). `internal/decks` keeps each account's named decks
+(`/api/my-decks*`, `internal/server/decks.go`). The deck rules are one implementation shared with the YAML decks, `cards.BuildDeck`.
+Ownership (per card and printing, deck count <= owned count) is checked **on save and again on match start** (`Resolve`), so a deck
+that stopped being owned is refused at start with the ownership message. An account deck is `my:<id>` in `GET /api/decks` and is
+accepted for the **human seat only**; `agent_deck: "my:<id>"` is 400 `unknown deck`. Another account's id is 404 on the routes and
+`unknown deck` at match start. The decks sentinels are English (`decks: not found`, ...); only the server maps them to Vietnamese.
+POST/PUT/DELETE keep the JSON content-type guard (415) and the `maxCreateBody` cap (413). A nil `Config.Decks` means shipped decks
+only (tests only; `cmd/arena` sets it).
 
 **The agent child stays sandboxed.** The CLI args are built by `BuildArgs` in
 `internal/agent/workdir.go`:
@@ -395,6 +405,21 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   (`utils/packOpening.ts`): an event that does not fit the step changes nothing, so a held Enter
   posts `POST /api/packs/{id}/open` once. Buttons sit in a `data-native-keys` bar and keep their
   own Enter/Space. Every animation is a theme keyframe; under reduced motion each becomes `fadeIn`.
+- **Deck builder keyboard** (`#decks`, `DecksPage` + `DeckEditor` + `useDeckEditorKeys`): `Bộ deck` on the start screen. The
+  list keeps native Tab/Enter on `Tạo deck` / `Sửa` / `Xoá` (confirm `Xoá deck "<tên>"?`); Esc leaves to the start screen. In the
+  editor the keys act on one of two zones, the grid (`EDITOR_COLUMNS` = 4) or the deck column; **Tab / Shift+Tab switch zones**
+  only on the page itself, a grid tile or a deck line; on a button, a link, a form field or a `data-native-keys` region (`keepsNativeKeys`)
+  Tab moves focus natively, so every button stays reachable (`/` and `N` are ways into the tab order). Grid: arrows move, Enter (or a click
+  on a tile) adds one copy of the highlighted card in the printing chosen in the detail, `[` / `]` change that printing (default:
+  the first owned printing, else the card's first). Deck column: `↑`/`↓` select a line, Enter adds one copy of it,
+  `Backspace`/`Delete` remove one. Anywhere: `/` search, `N` the name field, `Ctrl+S` / `⌘S` save (also from inside a field;
+  the browser's save dialog never opens), Esc blurs a field, else leaves (`Bỏ thay đổi chưa lưu?` when dirty). A held key never
+  repeats an add/remove. `+` and Enter are disabled at the copy limit or the owned count (`ui/src/utils/deckRules.ts`, which
+  mirrors the server's rule order only for that and for the live message: **it uses 3 for every card**, since the server does
+  not expose `data/limits.yaml`; the server stays the authority and its 400 shows on save). `Lưu` is enabled only when the
+  deck is legal and the name is 1–40 characters. Unsaved changes live in `localStorage` under
+  `cf:deck-draft:<username>:<id|new>` (every access in try/catch), restored on open with a notice and `Bỏ bản nháp`, and
+  cleared on save, on a confirmed leave, and when that deck is deleted.
 
 ## Gotchas
 

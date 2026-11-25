@@ -73,4 +73,38 @@ var Migrations = []migrate.Migration{
 			return nil
 		},
 	},
+	{
+		Name: "0003_decks",
+		Up: func(db bun.IDB) error {
+			for _, stmt := range []string{
+				`CREATE TABLE decks (
+					id INTEGER PRIMARY KEY AUTOINCREMENT,
+					user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+					name TEXT NOT NULL,
+					updated_at TIMESTAMP NOT NULL,
+					UNIQUE (user_id, name)
+				)`,
+				`CREATE TABLE deck_cards (
+					deck_id INTEGER NOT NULL REFERENCES decks(id) ON DELETE CASCADE,
+					card_id TEXT NOT NULL,
+					printing TEXT NOT NULL,
+					count INTEGER NOT NULL,
+					PRIMARY KEY (deck_id, card_id, printing)
+				)`,
+			} {
+				if _, err := db.ExecContext(context.Background(), stmt); err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+		Down: func(db bun.IDB) error {
+			for _, stmt := range []string{`DROP TABLE deck_cards`, `DROP TABLE decks`} {
+				if _, err := db.ExecContext(context.Background(), stmt); err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	},
 }

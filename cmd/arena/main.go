@@ -18,6 +18,7 @@ import (
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/chat"
 	"github.com/vukyn/card-fight/internal/collection"
+	"github.com/vukyn/card-fight/internal/decks"
 	"github.com/vukyn/card-fight/internal/effects"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
@@ -71,7 +72,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("limits: %v", err)
 	}
-	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool, meta, limits)
+	shipped, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool, meta, limits)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -92,6 +93,7 @@ func main() {
 		ClaudeBin: *claudeBin, Model: *model, Effort: *effort,
 		AgentDir: *agentDir, ServerURL: url,
 	})
+	col := collection.New(db)
 	cfg := server.Config{
 		RunsDir:    *runs,
 		ImagesDir:  filepath.Join(*data, "cards", "images"),
@@ -103,14 +105,15 @@ func main() {
 		UI:         web.FS(),
 		Effects:    runner,
 		Auth:       auth.New(db),
-		Collection: collection.New(db),
+		Collection: col,
+		Decks:      decks.New(db, pool, meta, limits, col),
 	}
 	var chatService *chat.Service
 	if *chatOn {
 		chatService = chat.NewService(chat.Options{Runner: chat.CLIRunner{Bin: *claudeBin, Model: *chatModel}})
 		cfg.Chat = chatService
 	}
-	srv := server.New(cfg, pool, decks, launcher)
+	srv := server.New(cfg, pool, shipped, launcher)
 	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
 	hs := &http.Server{Addr: *addr, Handler: srv.Handler()}
 

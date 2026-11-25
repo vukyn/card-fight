@@ -2,21 +2,22 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { getMe, logout, setUnauthorizedHandler, type AuthUser } from "@/apis";
 import { LoginPage } from "@/pages/LoginPage";
 import { StartPage } from "@/pages/StartPage";
-import { isCardsHash, isShopHash, parseMatchHash } from "@/utils";
+import { isCardsHash, isDecksHash, isShopHash, parseMatchHash } from "@/utils";
 
 // The start screen ships in the entry chunk; every other page is its own chunk, fetched when first shown.
 const DuelPage = lazy(() => import("@/pages/DuelPage").then((module) => ({ default: module.DuelPage })));
 const ShopPage = lazy(() => import("@/pages/ShopPage").then((module) => ({ default: module.ShopPage })));
 const CardsPage = lazy(() => import("@/pages/CardsPage").then((module) => ({ default: module.CardsPage })));
+const DecksPage = lazy(() => import("@/pages/DecksPage").then((module) => ({ default: module.DecksPage })));
 
 /** The match id in the hash; a malformed hash is cleared and shows the start screen. */
 const hashId = () => {
 	const id = parseMatchHash(location.hash);
-	if (!id && location.hash && !isShopHash(location.hash) && !isCardsHash(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+	if (!id && location.hash && !isShopHash(location.hash) && !isCardsHash(location.hash) && !isDecksHash(location.hash)) history.replaceState(null, "", location.pathname + location.search);
 	return id;
 };
 
-/** `#shop` shows the card shop, `#cards` the card catalogue, `#<matchId>` that match (a reload resumes it), no hash the start screen. */
+/** `#shop` shows the card shop, `#cards` the card catalogue, `#decks` the deck builder, `#<matchId>` that match (a reload resumes it), no hash the start screen. */
 export function App() {
 	// undefined = still asking the server, null = no session.
 	const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
@@ -56,6 +57,7 @@ function Route({ username, onLogout }: { username: string; onLogout: () => void 
 	const [matchId, setMatchId] = useState(hashId);
 	const [shop, setShop] = useState(() => isShopHash(location.hash));
 	const [cards, setCards] = useState(() => isCardsHash(location.hash));
+	const [decks, setDecks] = useState(() => isDecksHash(location.hash));
 	// Set by "Ván mới" after the player agreed to drop an unfinished match.
 	const [force, setForce] = useState(false);
 
@@ -63,6 +65,7 @@ function Route({ username, onLogout }: { username: string; onLogout: () => void 
 		const onHash = () => {
 			setShop(isShopHash(location.hash));
 			setCards(isCardsHash(location.hash));
+			setDecks(isDecksHash(location.hash));
 			setMatchId(hashId());
 		};
 		window.addEventListener("hashchange", onHash);
@@ -85,6 +88,17 @@ function Route({ username, onLogout }: { username: string; onLogout: () => void 
 				onBack={() => {
 					history.replaceState(null, "", location.pathname + location.search);
 					setCards(false);
+				}}
+			/>
+		);
+	}
+	if (decks) {
+		return (
+			<DecksPage
+				username={username}
+				onBack={() => {
+					history.replaceState(null, "", location.pathname + location.search);
+					setDecks(false);
 				}}
 			/>
 		);
@@ -113,6 +127,9 @@ function Route({ username, onLogout }: { username: string; onLogout: () => void 
 			}}
 			onCards={() => {
 				location.hash = "cards";
+			}}
+			onDecks={() => {
+				location.hash = "decks";
 			}}
 			onStarted={(id) => {
 				setForce(false);

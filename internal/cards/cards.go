@@ -479,7 +479,6 @@ func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta
 	if err != nil {
 		return nil, err
 	}
-	want := engine.DefaultRuleset().DeckSize
 	decks := map[string]Deck{}
 	for _, f := range files {
 		b, err := os.ReadFile(f)
@@ -490,45 +489,13 @@ func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta
 		if err := decodeStrict(b, &dy); err != nil {
 			return nil, fmt.Errorf("%s: %w", f, err)
 		}
-		d := Deck{Name: dy.Name}
-		copies := map[string]int{}
+		lines := make([]DeckLine, 0, len(dy.Cards))
 		for _, e := range dy.Cards {
-			c, ok := pool[e.ID]
-			if !ok {
-				return nil, fmt.Errorf("%s: unknown card id %q", f, e.ID)
-			}
-			if e.Count < 1 {
-				return nil, fmt.Errorf("%s: card %q has invalid count %d", f, e.ID, e.Count)
-			}
-			if e.Printing != "" {
-				has := false
-				for _, p := range meta[e.ID].Printings {
-					if p.Style == e.Printing {
-						has = true
-						break
-					}
-				}
-				if !has {
-					return nil, fmt.Errorf("%s: card %q has no printing %q", f, e.ID, e.Printing)
-				}
-				c.Printing = e.Printing
-			}
-			for i := 0; i < e.Count; i++ {
-				d.Cards = append(d.Cards, c)
-			}
-			copies[e.ID] += e.Count
+			lines = append(lines, DeckLine{ID: e.ID, Count: e.Count, Printing: e.Printing})
 		}
-		if len(d.Cards) != want {
-			return nil, fmt.Errorf("%s: deck has %d cards, want %d", f, len(d.Cards), want)
-		}
-		for _, e := range dy.Cards {
-			max := limits.Max(e.ID)
-			if max == 0 {
-				return nil, fmt.Errorf("%s: card %q is banned", f, e.ID)
-			}
-			if copies[e.ID] > max {
-				return nil, fmt.Errorf("%s: card %q has %d copies, at most %d allowed", f, e.ID, copies[e.ID], max)
-			}
+		d, err := BuildDeck(dy.Name, lines, pool, meta, limits)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", f, err)
 		}
 		key := strings.TrimSuffix(filepath.Base(f), filepath.Ext(f))
 		decks[key] = d

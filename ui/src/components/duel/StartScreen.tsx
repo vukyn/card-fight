@@ -7,6 +7,8 @@ import { Box, Button, chakra, Flex, Heading, HStack, Kbd, Stack, Text } from "@c
 export interface DeckOption {
 	key: string;
 	name: string;
+	/** The account's own deck (`my:<id>`): offered for your seat only, marked in the picker. */
+	mine?: boolean;
 }
 
 export type StartFocus = "human" | "agent" | "start";
@@ -39,6 +41,8 @@ export interface StartScreenProps {
 	onShop?: () => void;
 	/** Opens the card catalogue (`Tra cứu bài`). */
 	onCards?: () => void;
+	/** Opens the deck builder (`Bộ deck`); the entry is hidden when absent. */
+	onDecks?: () => void;
 	/** Open the rules guide; the entry is hidden when absent. */
 	onHelp?: () => void;
 	/** The signed-in name, shown under the title. */
@@ -47,8 +51,10 @@ export interface StartScreenProps {
 	onLogout?: () => void;
 }
 
-/** The deck picker shown before a match: your deck, Claude's deck, then start. */
-export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onHelp, username, onLogout }: StartScreenProps) {
+/** The deck picker shown before a match: your deck (shipped, then your own), Claude's deck (shipped only), then start. */
+export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onDecks, onHelp, username, onLogout }: StartScreenProps) {
+	// Claude plays shipped decks only: an account deck is offered for your seat alone.
+	const seatDecks: Record<DeckSeat, DeckOption[]> = { human: decks, agent: decks.filter((deck) => !deck.mine) };
 	const rootRef = useRef<HTMLDivElement>(null);
 	const interactive = onFocusChange !== undefined;
 
@@ -69,8 +75,9 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 	const deckKeys = (seat: DeckSeat, value: string) => (event: KeyboardEvent) => {
 		if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
 			event.preventDefault();
-			const at = decks.findIndex((deck) => deck.key === value);
-			const next = decks[at + (event.key === "ArrowRight" ? 1 : -1)];
+			const list = seatDecks[seat];
+			const at = list.findIndex((deck) => deck.key === value);
+			const next = list[at + (event.key === "ArrowRight" ? 1 : -1)];
 			if (next) onPick?.(seat, next.key);
 		} else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
 			event.preventDefault();
@@ -131,7 +138,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 				<DeckPicker
 					seat="human"
 					label="Deck của bạn"
-					decks={decks}
+					decks={seatDecks.human}
 					value={humanDeck}
 					focused={focused === "human"}
 					onPick={onPick}
@@ -141,7 +148,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 				<DeckPicker
 					seat="agent"
 					label="Deck của Claude"
-					decks={decks}
+					decks={seatDecks.agent}
 					value={agentDeck}
 					focused={focused === "agent"}
 					onPick={onPick}
@@ -177,7 +184,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 					Bắt đầu đấu với Claude
 				</Button>
 
-				{(onShop || onCards || onHelp) && (
+				{(onShop || onCards || onDecks || onHelp) && (
 					<HStack gap="3">
 						{onHelp && (
 							<Button flex="1" variant="outline" onClick={onHelp} color="panel.fg">
@@ -187,6 +194,11 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 						{onShop && (
 							<Button flex="1" variant="outline" onClick={onShop} color="panel.fg">
 								Cửa hàng
+							</Button>
+						)}
+						{onDecks && (
+							<Button flex="1" variant="outline" onClick={onDecks} color="panel.fg">
+								Bộ deck
 							</Button>
 						)}
 						{onCards && (
@@ -282,6 +294,11 @@ function DeckPicker({ seat, label, decks, value, focused, onPick, onKeyDown, onF
 								</Box>
 							)}
 							{deck.name}
+							{deck.mine && (
+								<Box as="span" data-mine ms="1.5" px="1" fontSize="2xs" fontWeight="600" rounded="sm" borderWidth="1px" borderColor="currentColor" opacity={0.85}>
+									của tôi
+								</Box>
+							)}
 						</chakra.button>
 					);
 				})}

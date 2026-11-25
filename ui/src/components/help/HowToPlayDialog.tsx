@@ -268,6 +268,9 @@ function BasicsSection({ catalog }: CatalogProps) {
 							Mỗi lá tối đa <b>3 bản</b> trong một deck (các bản in cộng chung). Danh sách giới hạn có thể hạ một lá xuống <b>2</b>, <b>1</b> bản, hoặc <b>cấm</b> hẳn.
 						</>,
 						<>
+							Deck của bạn (<b>Bộ deck</b>) chỉ dùng <b>lá bạn đang có</b>: mỗi bản in không quá số bản trong bộ sưu tập. Claude luôn dùng các deck có sẵn.
+						</>,
+						<>
 							Đầu ván xào deck rồi tung đồng xu; người thắng chọn <b>đi trước</b> hoặc <b>đi sau</b>, rồi mỗi người rút <b>3 lá</b>.
 						</>,
 						<>

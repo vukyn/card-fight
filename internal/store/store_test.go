@@ -125,3 +125,53 @@ func TestCollectionTablesCascade(t *testing.T) {
 		}
 	}
 }
+
+func TestDeckTablesCascade(t *testing.T) {
+	db, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+
+	var users []int64
+	for _, name := range []string{"bob", "ann"} {
+		res, err := db.ExecContext(ctx, `INSERT INTO users (username, password_hash) VALUES (?, 'hash')`, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		id, _ := res.LastInsertId()
+		users = append(users, id)
+	}
+	const insertDeck = `INSERT INTO decks (user_id, name, updated_at) VALUES (?, 'Goblin', CURRENT_TIMESTAMP)`
+	res, err := db.ExecContext(ctx, insertDeck, users[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	deckID, _ := res.LastInsertId()
+	if _, err := db.ExecContext(ctx, insertDeck, users[0]); err == nil {
+		t.Fatal("duplicate (user, name) deck accepted")
+	}
+	if _, err := db.ExecContext(ctx, insertDeck, users[1]); err != nil {
+		t.Fatalf("two accounts cannot share a deck name: %v", err)
+	}
+	const insertLine = `INSERT INTO deck_cards (deck_id, card_id, printing, count) VALUES (?, 'goblin_scout', 'normal', 3)`
+	if _, err := db.ExecContext(ctx, insertLine, deckID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, insertLine, deckID); err == nil {
+		t.Fatal("duplicate (deck, card, printing) line accepted")
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, users[0]); err != nil {
+		t.Fatal(err)
+	}
+	for table, want := range map[string]int{"decks": 1, "deck_cards": 0} {
+		var n int
+		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+table).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if n != want {
+			t.Fatalf("%s rows after user delete = %d, want %d", table, n, want)
+		}
+	}
+}

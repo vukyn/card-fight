@@ -21,13 +21,13 @@ export interface CatalogKeysOptions {
 }
 
 /** True when the key belongs to a form field the user is typing in. */
-function isTyping(target: EventTarget | null): target is HTMLElement {
+export function isTyping(target: EventTarget | null): target is HTMLElement {
 	if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) return false;
 	return target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName);
 }
 
 /** True on or inside a button, a link or a `data-native-keys` region: they keep their own Enter. A grid tile is not one: it keeps DOM focus after a click, so Enter must act on the cursor, not the clicked tile. */
-function keepsNativeKeys(target: EventTarget | null): boolean {
+export function keepsNativeKeys(target: EventTarget | null): boolean {
 	return typeof Element !== "undefined" && target instanceof Element && target.closest("[data-catalog-tile]") === null && target.closest("button, a, [data-native-keys]") !== null;
 }
 
