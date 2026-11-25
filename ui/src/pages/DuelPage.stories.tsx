@@ -607,7 +607,7 @@ export const ActivateFromField: Story = {
 };
 
 // A graveyard with a "Dưới mộ" card at index 1 (`EFX-005`); the opponent's holds one too.
-const graveCard = { ...card("goblin_scout"), trigger: "from_graveyard", text: "rút 1 lá." };
+const graveCard = { ...card("goblin_scout"), effects: [{ trigger: "from_graveyard", text: "rút 1 lá." }] };
 const graveView: PlayerView = {
 	...main1.view,
 	me: { ...main1.view.me, discard: [card("wolf_pup"), graveCard] },

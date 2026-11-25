@@ -10,20 +10,20 @@ type kingFake struct {
 	includeSelf bool
 }
 
-func (f *kingFake) Handles(cardID string) bool                             { return cardID == "king" }
-func (f *kingFake) OnDestroyed(EffectAPI, PlayerID, Card)                  {}
-func (f *kingFake) OnGraveyard(EffectAPI, PlayerID, Card)                  {}
-func (f *kingFake) OnKill(EffectAPI, PlayerID, Card)                       {}
-func (f *kingFake) OnActivate(EffectAPI, PlayerID, Card)                   {}
-func (f *kingFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
-func (f *kingFake) OnChoice(EffectAPI, PlayerID, Card, string)             {}
+func (f *kingFake) Handles(cardID string) bool                                     { return cardID == "king" }
+func (f *kingFake) OnDestroyed(EffectAPI, PlayerID, Card)                          {}
+func (f *kingFake) OnGraveyard(EffectAPI, PlayerID, Card)                          {}
+func (f *kingFake) OnKill(EffectAPI, PlayerID, Card)                               {}
+func (f *kingFake) OnActivate(EffectAPI, PlayerID, Card, string)                   {}
+func (f *kingFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
+func (f *kingFake) OnChoice(EffectAPI, PlayerID, Card, string, string)             {}
 
 func (f *kingFake) OnField(api EffectAPI, _ PlayerID, _ Card) int {
 	return api.CountOwnField("", "Goblin", !f.includeSelf)
 }
 
 func king(atk int, st Stance) *Unit {
-	return &Unit{Card: Card{ID: "king", Name: "Goblin King", ATK: atk, DEF: 6, Trigger: TriggerOnField}, Stance: st, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: "king", Name: "Goblin King", ATK: atk, DEF: 6, Effects: []Effect{{Trigger: TriggerOnField}}}, Stance: st, SummonedTurn: 1}
 }
 
 func goblinUnit(st Stance) *Unit {
@@ -63,7 +63,7 @@ func TestAuraZeroForTokenAndOtherTrigger(t *testing.T) {
 	tok := king(8, StanceAttack)
 	tok.Card.Token = true
 	other := king(8, StanceAttack)
-	other.Card.Trigger = "kill"
+	other.Card.Effects = []Effect{{Trigger: "kill"}}
 	g := auraGame(t, &kingFake{}, nil, []*Unit{tok, other, goblinUnit(StanceAttack)})
 	if a, b := g.atkAura(human, 0), g.atkAura(human, 1); a != 0 || b != 0 {
 		t.Fatalf("auras %d %d, want 0 0", a, b)

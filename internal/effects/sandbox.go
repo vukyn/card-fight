@@ -42,6 +42,12 @@ const maxDraw = 5
 // maxATKGain caps one add_atk call.
 const maxATKGain = 9
 
+// offerTriggers are the effects that may offer a decision.
+var offerTriggers = map[string]bool{
+	cards.TriggerDestroyed: true, cards.TriggerGraveyard: true,
+	cards.TriggerPerTurn: true, cards.TriggerFromGraveyard: true,
+}
+
 // maxSlot bounds the slot an integer check accepts; the engine checks the real range.
 const maxSlot = 99
 
@@ -65,8 +71,10 @@ func newState() *lua.LState {
 
 // newCtx builds the ctx handed to hook: the owner seat, a fresh copy of the card (writing
 // to it changes nothing, since nothing reads it back) and the actions. Every action goes
-// through api; the ones a hook may not use raise a script error.
-func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
+// through api; the ones a hook may not use raise a script error. trigger is the effect the
+// call runs for (for a choice hook, the effect that offered): it sets ctx.trigger and keys the
+// permissions that depend on the effect rather than the hook.
+func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
 	c := L.NewTable()
 	c.RawSetString("id", lua.LString(card.ID))
 	c.RawSetString("name", lua.LString(card.Name))
@@ -76,6 +84,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	ctx := L.NewTable()
 	ctx.RawSetString("owner", lua.LNumber(owner))
 	ctx.RawSetString("card", c)
+	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
 		if hook == hookOptions || hook == hookField {
@@ -88,8 +97,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	}))
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "offer()", 0)
-		if hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate {
-			L.RaiseError("offer is only allowed in %s, %s or %s, not in %s", hookDestroyed, hookGraveyard, hookActivate, hook)
+		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate) || !offerTriggers[trigger] {
+			L.RaiseError("offer is only allowed in %s, %s or %s of a destroyed, graveyard, per_turn or from_graveyard effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hook, trigger)
 		}
 		api.Offer()
 		return 0
@@ -183,8 +192,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook string, api engin
 	}))
 	ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "add_atk(n)", 1)
-		if hook != hookKill && hook != hookActivate {
-			L.RaiseError("add_atk is only allowed in %s or %s, not in %s", hookKill, hookActivate, hook)
+		if (hook != hookKill && hook != hookActivate) || (trigger != cards.TriggerKill && trigger != cards.TriggerPerTurn) {
+			L.RaiseError("add_atk is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerPerTurn, hook, trigger)
 		}
 		n := intArg(L, "add_atk", 1, "n", 1, maxATKGain)
 		if err := api.AddATK(n); err != nil {

@@ -127,8 +127,7 @@ const EFFECT = "gây 1 sát thương lên mọi quái thú đối phương.";
 const RULES: Partial<Card> = {
 	cost: { sacrifice: 2, hp: 3 },
 	self_destruct: ["after_attack", "targeted"],
-	trigger: "destroyed",
-	text: EFFECT,
+	effects: [{ trigger: "destroyed", text: EFFECT }],
 };
 
 export const WithEffect: Story = {

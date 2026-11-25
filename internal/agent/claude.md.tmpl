@@ -35,13 +35,13 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 - **Thắng**: HP đối thủ ≤ 0, hoặc đối thủ deck-out.
 - Bài bị phá → mộ (discard) của chủ; ô của nó thành trống, các lá khác **không** dồn chỗ.
-- Một lá có thể có `text` (nội dung hiệu ứng) và `trigger` (từ khóa cho biết khi nào hiệu ứng kích hoạt); engine tự áp dụng
-  (bạn không cần và không thể kích hoạt bằng tay). Ví dụ Goblin Scout có `trigger` "graveyard" (Xuống mộ) và `text` "rút 1 lá.":
+- Một lá có thể có `effects`: danh sách `[{trigger, text}]`, **một lá có thể có nhiều hiệu ứng**; mỗi hiệu ứng có `trigger` (từ khóa cho biết khi nào nó kích hoạt) và `text` (nội dung); các hiệu ứng kích hoạt theo sự kiện (`destroyed`, `graveyard`, `kill`, `on_field`) engine tự áp dụng
+  (bạn không cần và không thể kích hoạt bằng tay), còn `per_turn` và `from_graveyard` do chủ lá kích hoạt (xem phần kích hoạt bên dưới); mỗi hiệu ứng chạy độc lập theo từ khóa của nó. Ví dụ Goblin Scout có một hiệu ứng `trigger` "graveyard" (Xuống mộ) và `text` "rút 1 lá.":
   khi lá đó xuống mộ (bị phá trong trận, hoặc bị bỏ từ tay ở phase End), chủ của nó rút 1 lá; nếu deck rỗng thì
   không rút gì và **không thua** (khác với Draw phase).
-- Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime có `trigger` "destroyed" (Bị phá) và `text` "có thể triệu hồi 1 Slime con
+- Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime có hiệu ứng `trigger` "destroyed" (Bị phá) và `text` "có thể triệu hồi 1 Slime con
   (ATK 1 / DEF 1)." Khi đó `wait_for_my_turn` trả `your_turn` với `legal` chỉ gồm các action `choose:<id>`, **kể cả khi đang là
-  lượt của đối thủ**, và trường `decision` nêu lá nguồn (`card`) cùng các lựa chọn (`options`, mỗi cái có `id` và `label`).
+  lượt của đối thủ**, và trường `decision` nêu lá nguồn (`card`), hiệu ứng đã hỏi (`trigger`, vì một lá có thể hỏi bằng nhiều hiệu ứng) cùng các lựa chọn (`options`, mỗi cái có `id` và `label`).
   Chọn bằng `play(action_id="choose:<id>", reason="…")`, ví dụ `choose:defense:1` hoặc `choose:skip`; rồi quay lại vòng lặp.
 - Quyết định là công khai: khi có quyết định đang mở, cả hai bên đều thấy `view.decision` (`decider` = người phải chọn).
   Nếu `view.decision` tồn tại và bạn không phải người quyết định (`decider` khác {{.Seat}}), bạn chưa có action nào:
@@ -55,7 +55,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   diện), không tính là lượt summon, tấn công được ngay trong lượt xuất hiện nhưng không đổi stance được trong lượt đó.
   Lựa chọn là công khai: từ các lựa chọn có hay không có `Từ tay` / `Từ deck`, đối thủ biết tay và deck của chủ Egg có
   Dragon Whelp hay không (và bạn cũng biết điều đó về đối thủ).
-- Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của lá có hiệu ứng, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):
+- Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của từng hiệu ứng trong `effects`, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):
 {{range .Keywords}}  - **{{.Label}}** (id "{{.ID}}"): {{.Explain}}
 {{end}}- **Chi phí summon**: một lá có thể có `cost` trong view: `{"sacrifice": X, "hp": Y, "presence": {"name": "..."}}` (Hiến tế X, Trả máu Y, Hiện diện); `presence` cũng có thể là `{"contains": "..."}`.
   - **Hiện diện** (`presence`): summon chỉ hợp lệ khi field của bạn có quái (hoặc token) tên đúng (`name`) hoặc có chứa chữ đó (`contains`), thế nào cũng được. Quái đó không bị tiêu hao. Với Hiến tế, phải giữ lại ít nhất một quái khớp tên không bị hiến tế. Chỉ chọn action có trong `legal`.
@@ -77,15 +77,15 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     nhưng lá tấn công vẫn tính là đã tấn công lượt này.
 - **Khiêu khích**: một quái có trường `taunt` trong view. Khi đối thủ còn ít nhất một quái Khiêu khích trên field (Attack hay Defense), đòn tấn công của bạn
   chỉ được chọn quái có Khiêu khích làm mục tiêu: `legal` chỉ liệt kê những mục tiêu đó (có nhiều quái Khiêu khích thì chọn được bất kỳ quái nào trong số đó). Đánh thẳng không đổi.
-- **Tiêu diệt**: một lá có `trigger` là `kill`. Chỉ kích hoạt khi chính quái đó tấn công, đòn đánh phá được quái của đối phương và nó còn sống
+- **Tiêu diệt**: một lá có hiệu ứng `trigger` là `kill`. Chỉ kích hoạt khi chính quái đó tấn công, đòn đánh phá được quái của đối phương và nó còn sống
   (không kích hoạt khi đánh thẳng, khi hai bên cùng chết, hay khi nó đang phòng thủ; quái con bị phá cũng tính). Thứ tự: trận đấu, rồi Bị phá / Xuống mộ của quái bị phá,
   rồi Tiêu diệt (sự kiện `effect` với `detail` `kill`), rồi Tự huỷ `after_attack`.
   - Hiệu ứng cộng ATK: quái có `atk_bonus` và/hoặc `atk_aura` trong view (mỗi trường chỉ có khi lớn hơn 0); ATK thực tế = `card.atk` + `atk_bonus` + `atk_aura`, tối đa 99, dùng trong mọi trận đấu kể cả đánh thẳng.
     `atk_bonus` mất khi quái rời field. Sự kiện `buff` (`amount` = ATK nhận được, `detail` `atk`) báo mỗi lần cộng; không có sự kiện khi đã chạm trần 99.
-    `atk_aura` là phần cộng của hiệu ứng **Trên sân** (`trigger` `on_field`): server tính lại từ field mỗi lần, nên nó đổi ngay khi quái khác vào hay rời field, và không có sự kiện nào.
+    `atk_aura` là phần cộng của hiệu ứng **Trên sân** (hiệu ứng `trigger` `on_field`): server tính lại từ field mỗi lần, nên nó đổi ngay khi quái khác vào hay rời field, và không có sự kiện nào.
     Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" khác trên field của chủ nó; phá Goblin của đối thủ là cách giảm ATK của King.
     Quy ước: hiệu ứng đếm lá thì tính cả chính lá đó, trừ khi ghi "ngoại trừ bản thân".
-- **Mỗi lượt** / **Dưới mộ**: hiệu ứng kích hoạt chủ động, `trigger` là `per_turn` hoặc `from_graveyard`. Không tự chạy: bạn phải chọn action `activate`.
+- **Mỗi lượt** / **Dưới mộ**: hiệu ứng kích hoạt chủ động, `trigger` của hiệu ứng là `per_turn` hoặc `from_graveyard`. Không tự chạy: bạn phải chọn action `activate`.
   - `activate:field:<slot>` (Mỗi lượt): quái của bạn ở ô `<slot>` trên field. Mỗi quái một lần mỗi lượt; trong view quái đã dùng có `activated`.
   - `activate:grave:<idx>` (Dưới mộ): lá ở vị trí `<idx>` trong mộ của bạn (`action.grave_idx`; các action khác để -1). Lá **vẫn nằm lại trong mộ**; mỗi vị trí mộ một lần mỗi lượt.
   - Chỉ liệt kê ở Main 1 hoặc Main 2 của lượt bạn, khi không có quyết định nào đang mở hay chờ; có thể dùng trước hoặc sau summon và đổi stance.

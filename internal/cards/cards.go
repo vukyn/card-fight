@@ -58,7 +58,7 @@ type CardMeta struct {
 	No        int
 	Rarity    string
 	Printings []Printing
-	Effect    *Effect // nil when the card has none
+	Effects   *EffectsMeta // nil when the card has none
 }
 
 var (
@@ -68,11 +68,22 @@ var (
 
 func validRarity(r string) bool { return rarities[r] }
 
-// Effect is a card's scripted effect: Script is a bare .lua file name, Text the
-// rules text shown to players.
-type Effect struct {
+// EffectsMeta is what the effect runner needs of a card's effects: the one script that
+// implements all of them and the triggers listed, in data order.
+type EffectsMeta struct {
+	Script   string
+	Triggers []string
+}
+
+// effectsYAML is a card's `effects:` block: Script is a bare .lua file name, List the
+// effects (each a trigger and the rules text shown to players).
+type effectsYAML struct {
+	Script string       `yaml:"script"`
+	List   []effectYAML `yaml:"list"`
+}
+
+type effectYAML struct {
 	Trigger string `yaml:"trigger"`
-	Script  string `yaml:"script"`
 	Text    string `yaml:"text"`
 }
 
@@ -121,7 +132,7 @@ type cardYAML struct {
 	DEF          int            `yaml:"def"`
 	Rarity       string         `yaml:"rarity"`
 	Printings    []printingYAML `yaml:"printings"`
-	Effect       *Effect        `yaml:"effect"`
+	Effects      *effectsYAML   `yaml:"effects"`
 	Cost         *costYAML      `yaml:"cost"`
 	SelfDestruct []string       `yaml:"self_destruct"`
 	Taunt        bool           `yaml:"taunt"`
@@ -254,24 +265,37 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, err
 			}
 			card := engine.Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: printings[0].Style}
-			if c.Effect != nil {
-				if c.Effect.Script == "" || strings.TrimSpace(c.Effect.Text) == "" {
-					return nil, nil, nil, fmt.Errorf("%s: card %q effect needs both script and text", f, c.ID)
+			var effectsMeta *EffectsMeta
+			if c.Effects != nil {
+				if c.Effects.Script == "" {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effects needs a script", f, c.ID)
 				}
-				if !ValidScriptName(c.Effect.Script) {
-					return nil, nil, nil, fmt.Errorf("%s: card %q effect script %q must be a bare .lua file name", f, c.ID, c.Effect.Script)
+				if !ValidScriptName(c.Effects.Script) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effects script %q must be a bare .lua file name", f, c.ID, c.Effects.Script)
 				}
-				if c.Effect.Trigger == "" {
-					return nil, nil, nil, fmt.Errorf("%s: card %q effect needs a trigger", f, c.ID)
+				if len(c.Effects.List) == 0 {
+					return nil, nil, nil, fmt.Errorf("%s: card %q effects needs a non-empty list", f, c.ID)
 				}
-				if !slices.Contains(Triggers, c.Effect.Trigger) {
-					return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, c.Effect.Trigger, strings.Join(Triggers, ", "))
+				effectsMeta = &EffectsMeta{Script: c.Effects.Script}
+				for _, e := range c.Effects.List {
+					if e.Trigger == "" {
+						return nil, nil, nil, fmt.Errorf("%s: card %q effect needs a trigger", f, c.ID)
+					}
+					if !slices.Contains(Triggers, e.Trigger) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, e.Trigger, strings.Join(Triggers, ", "))
+					}
+					if slices.Contains(effectsMeta.Triggers, e.Trigger) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q lists effect trigger %q twice", f, c.ID, e.Trigger)
+					}
+					if strings.TrimSpace(e.Text) == "" {
+						return nil, nil, nil, fmt.Errorf("%s: card %q effect %q needs text", f, c.ID, e.Trigger)
+					}
+					if bodyRepeatsKeyword(e.Text) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q effect text must not start with a keyword label; set trigger instead", f, c.ID)
+					}
+					effectsMeta.Triggers = append(effectsMeta.Triggers, e.Trigger)
+					card.Effects = append(card.Effects, engine.Effect{Trigger: e.Trigger, Text: e.Text})
 				}
-				if bodyRepeatsKeyword(c.Effect.Text) {
-					return nil, nil, nil, fmt.Errorf("%s: card %q effect text must not start with a keyword label; set trigger instead", f, c.ID)
-				}
-				card.Text = c.Effect.Text
-				card.Trigger = c.Effect.Trigger
 			}
 			if c.Cost != nil {
 				if c.Cost.Sacrifice == nil && c.Cost.HP == nil && c.Cost.Presence == nil {
@@ -328,7 +352,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			card.Taunt = c.Taunt
 			pool[c.ID] = card
-			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effect: c.Effect}
+			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}
 		}
 		for _, t := range file.Tokens {
 			if !strings.HasSuffix(t.ID, TokenIDSuffix) || len(t.ID) == len(TokenIDSuffix) {

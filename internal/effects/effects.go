@@ -103,9 +103,9 @@ func (r *Runner) logFieldErr(card engine.Card, s script, err error) {
 }
 
 type script struct {
-	name    string
-	proto   *lua.FunctionProto
-	trigger string // the card's effect.trigger
+	name     string
+	proto    *lua.FunctionProto
+	triggers []string // the triggers the card lists, in data order
 }
 
 // Load compiles the script of every card in meta that has an effect. A script that is
@@ -116,7 +116,7 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 	r := &Runner{scripts: map[string]script{}, tokens: tokens, logf: log.Printf, now: time.Now}
 	ids := make([]string, 0, len(meta))
 	for id, m := range meta {
-		if m.Effect != nil {
+		if m.Effects != nil {
 			ids = append(ids, id)
 		}
 	}
@@ -131,7 +131,7 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 	defer root.Close()
 	compiled := map[string]*lua.FunctionProto{}
 	for _, id := range ids {
-		name := meta[id].Effect.Script
+		name := meta[id].Effects.Script
 		proto, ok := compiled[name]
 		if !ok {
 			if proto, err = compile(root, name); err != nil {
@@ -139,10 +139,10 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 			}
 			compiled[name] = proto
 		}
-		if err := matchTrigger(proto, meta[id].Effect.Trigger); err != nil {
+		if err := matchTriggers(proto, meta[id].Effects.Triggers); err != nil {
 			return nil, fmt.Errorf("effects: card %q: %s: %w", id, name, err)
 		}
-		r.scripts[id] = script{name: name, proto: proto, trigger: meta[id].Effect.Trigger}
+		r.scripts[id] = script{name: name, proto: proto, triggers: meta[id].Effects.Triggers}
 	}
 	return r, nil
 }
@@ -179,51 +179,59 @@ func compile(root *os.Root, name string) (*lua.FunctionProto, error) {
 	return proto, checkHooks(proto)
 }
 
-// matchTrigger checks that the script's trigger hook is the one the card's trigger names.
-func matchTrigger(proto *lua.FunctionProto, trigger string) error {
-	want, ok := triggerHooks[trigger]
-	if !ok {
-		return fmt.Errorf("unknown trigger %q", trigger)
+// matchTriggers checks that the script defines the hook of every listed trigger and no
+// other trigger hook.
+func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
+	want := map[string]string{} // hook -> first trigger naming it
+	for _, trigger := range triggers {
+		hook, ok := triggerHooks[trigger]
+		if !ok {
+			return fmt.Errorf("unknown trigger %q", trigger)
+		}
+		if _, dup := want[hook]; !dup {
+			want[hook] = trigger
+		}
 	}
-	have, err := triggerHook(proto)
+	have, err := triggerHooksDefined(proto)
 	if err != nil {
 		return err
 	}
-	if have != want {
-		return fmt.Errorf("card trigger %q needs hook %s but the script defines %s", trigger, want, have)
+	defined := "no trigger hook"
+	if len(have) > 0 {
+		defined = strings.Join(have, ", ")
+	}
+	for _, trigger := range triggers {
+		if hook := triggerHooks[trigger]; !slices.Contains(have, hook) {
+			return fmt.Errorf("card trigger %q needs hook %s but the script defines %s", trigger, hook, defined)
+		}
+	}
+	for _, hook := range have {
+		if _, listed := want[hook]; !listed {
+			return fmt.Errorf("script defines %s but the card lists no trigger for it", hook)
+		}
 	}
 	return nil
 }
 
-// triggerHook returns the one trigger hook the script defines.
-func triggerHook(proto *lua.FunctionProto) (string, error) {
+// triggerHooksDefined returns the trigger hooks the script defines.
+func triggerHooksDefined(proto *lua.FunctionProto) ([]string, error) {
 	L, cancel := start(proto)
 	defer cancel()
 	if err := L.PCall(0, 0, nil); err != nil {
-		return "", err
+		return nil, err
 	}
-	defined, err := definedTriggerHooks(L)
-	if err != nil {
-		return "", err
-	}
-	if len(defined) == 0 {
-		return "", fmt.Errorf("defines no trigger hook (%s)", strings.Join(triggerHookNames, ", "))
-	}
-	return defined[0], nil
+	return definedTriggerHooks(L), nil
 }
 
-// definedTriggerHooks lists the trigger hooks the script defines; more than one is an error.
-func definedTriggerHooks(L *lua.LState) ([]string, error) {
+// definedTriggerHooks lists the trigger hooks the script defines.
+func definedTriggerHooks(L *lua.LState) []string {
 	var defined []string
 	for _, name := range triggerHookNames {
 		if _, ok := L.GetGlobal(name).(*lua.LFunction); ok {
 			defined = append(defined, name)
 		}
 	}
-	if len(defined) > 1 {
-		return nil, fmt.Errorf("defines %s; a card has one trigger", strings.Join(defined, " and "))
-	}
-	return defined, nil
+	return defined
 }
 
 // checkHooks runs the script's top level and inspects the global functions it defined.
@@ -254,9 +262,6 @@ func checkHooks(proto *lua.FunctionProto) error {
 		err = fmt.Errorf("defines no hook (known: %s)", strings.Join(knownHooks, ", "))
 	}
 	if err != nil {
-		return err
-	}
-	if _, err := definedTriggerHooks(L); err != nil {
 		return err
 	}
 	_, hasOptions := L.GetGlobal(hookOptions).(*lua.LFunction)
@@ -299,7 +304,7 @@ func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookDestroyed, r.call(s, hookDestroyed, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, cards.TriggerDestroyed, api, owner, card)}
 	}, nil))
 }
 
@@ -310,7 +315,7 @@ func (r *Runner) OnGraveyard(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookGraveyard, r.call(s, hookGraveyard, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookGraveyard, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookGraveyard, cards.TriggerGraveyard, api, owner, card)}
 	}, nil))
 }
 
@@ -321,26 +326,19 @@ func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine
 		return
 	}
 	r.logErr(card, s, hookKill, r.call(s, hookKill, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookKill, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookKill, cards.TriggerKill, api, owner, card)}
 	}, nil))
 }
 
-// OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. add_atk
-// is allowed only when the card's trigger is per_turn (the source is on the field).
-func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+// OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is
+// per_turn or from_graveyard; add_atk is allowed only for per_turn (the source is on the field).
+func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger string) {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return
 	}
 	r.logErr(card, s, hookActivate, r.call(s, hookActivate, 0, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookActivate, api, owner, card)
-		if s.trigger != cards.TriggerPerTurn {
-			ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
-				L.RaiseError("add_atk is not allowed in %s for trigger %s", hookActivate, s.trigger)
-				return 0
-			}))
-		}
-		return []lua.LValue{ctx}
+		return []lua.LValue{newCtx(L, r.tokens, hookActivate, trigger, api, owner, card)}
 	}, nil))
 }
 
@@ -355,7 +353,7 @@ func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engin
 	}
 	bonus := 0
 	err := r.call(s, hookField, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookField, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookField, cards.TriggerOnField, api, owner, card)}
 	}, func(L *lua.LState) error {
 		v := L.Get(-1)
 		n, ok := v.(lua.LNumber)
@@ -377,14 +375,14 @@ func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engin
 // error, the deadline, a missing hook or an invalid option list is logged with the card
 // id and returns no options, so the engine drops the offer. An empty list drops it
 // silently: nothing to choose from is a normal outcome (say, no empty slot).
-func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) []engine.ChoiceOption {
+func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger string) []engine.ChoiceOption {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return nil
 	}
 	var opts []engine.ChoiceOption
 	err := r.call(s, hookOptions, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookOptions, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.tokens, hookOptions, trigger, api, owner, card)}
 	}, func(L *lua.LState) error {
 		var err error
 		opts, err = readOptions(L.Get(-1))
@@ -406,13 +404,13 @@ func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card
 // OnChoice runs on_choice with the chosen id. A script error or the deadline stops it;
 // actions it already took stand, the error is logged with the card id, and the engine
 // closes the decision either way.
-func (r *Runner) OnChoice(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, id string) {
+func (r *Runner) OnChoice(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger, id string) {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return
 	}
 	r.logErr(card, s, hookChoice, r.call(s, hookChoice, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookChoice, api, owner, card), lua.LString(id)}
+		return []lua.LValue{newCtx(L, r.tokens, hookChoice, trigger, api, owner, card), lua.LString(id)}
 	}, nil))
 }
 

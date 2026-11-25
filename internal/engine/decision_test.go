@@ -39,12 +39,12 @@ func (f *slimeFake) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
-func (f *slimeFake) OnKill(EffectAPI, PlayerID, Card)     {}
-func (f *slimeFake) OnActivate(EffectAPI, PlayerID, Card) {}
+func (f *slimeFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *slimeFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *slimeFake) OnGraveyard(EffectAPI, PlayerID, Card) {}
 
-func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption {
+func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card, _ string) []ChoiceOption {
 	if f.options != nil {
 		return f.options
 	}
@@ -60,7 +60,7 @@ func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []Ch
 	return opts
 }
 
-func (f *slimeFake) OnChoice(api EffectAPI, owner PlayerID, card Card, id string) {
+func (f *slimeFake) OnChoice(api EffectAPI, owner PlayerID, card Card, _ string, id string) {
 	f.choices = append(f.choices, id)
 	if id == "skip" {
 		return
@@ -74,7 +74,7 @@ func (f *slimeFake) OnChoice(api EffectAPI, owner PlayerID, card Card, id string
 }
 
 func slimeUnit(atk, def int, st Stance) *Unit {
-	return &Unit{Card: Card{ID: "slime", Name: "Slime", Trigger: "destroyed", ATK: atk, DEF: def, Printing: "manga", Text: "slime text"}, Stance: st, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: "slime", Name: "Slime", Effects: []Effect{{Trigger: "destroyed", Text: "slime text"}}, ATK: atk, DEF: def, Printing: "manga"}, Stance: st, SummonedTurn: 1}
 }
 
 // slimeDuel: the agent seat is the turn player in its Battle phase on turn 3; fields as given.
@@ -127,8 +127,8 @@ func TestDecisionOpensAfterAttackResolves(t *testing.T) {
 		t.Fatalf("events %v, want %v", got, want)
 	}
 	last := evts[len(evts)-1]
-	if last.Type != EvDecision || last.Player != human || last.Card == nil || last.Card.ID != "slime" {
-		t.Fatalf("last event %+v, want the open decision", last)
+	if last.Type != EvDecision || last.Player != human || last.Card == nil || last.Card.ID != "slime" || last.Trigger != "destroyed" {
+		t.Fatalf("last event %+v, want the open decision carrying its trigger", last)
 	}
 }
 

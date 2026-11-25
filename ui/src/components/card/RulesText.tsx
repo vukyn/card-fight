@@ -15,13 +15,12 @@ export interface RulesTextProps {
 
 /**
  * A card's rules as one flowing paragraph, items separated by " · " in order: taunt, summon cost,
- * self-destruct conditions, effect. Each keyword is coloured bold text with its tooltip; without the
+ * self-destruct conditions, then one item per effect. Each keyword is coloured bold text with its tooltip; without the
  * keyword catalogue the same labels are plain text, and the effect body is always drawn.
  */
 export function RulesText({ card, keywords, tone = "dark" }: RulesTextProps) {
 	const find = (id: string) => keywords?.find((keyword) => keyword.id === id);
 	const parts = costParts(card);
-	const body = card.text?.trim();
 	const taunt = find("taunt");
 	const selfDestruct = find("self_destruct");
 	const items: ReactNode[] = [];
@@ -52,7 +51,10 @@ export function RulesText({ card, keywords, tone = "dark" }: RulesTextProps) {
 			</>,
 		);
 	}
-	if (body) items.push(<EffectText trigger={card.trigger} text={body} keywords={keywords} />);
+	for (const effect of card.effects ?? []) {
+		const body = effect.text.trim();
+		if (body) items.push(<EffectText trigger={effect.trigger} text={body} keywords={keywords} />);
+	}
 
 	return (
 		<KeywordToneContext.Provider value={tone}>

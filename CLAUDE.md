@@ -42,7 +42,7 @@ internal/agent/       spawns/restarts `claude`, parses stream-json, builds the a
 ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
 data/cards, data/decks  card and deck YAML (decks are 30 cards, at most `cards.MaxCopies` = 3 copies of a card, printings counted together)
 data/limits.yaml      limit list: `limits: {<card id>: 1 | 2 | ban}` lowers a card below 3 (missing file = none); `LoadDecks` refuses a deck over it, startup stops (`RUL-010`)
-data/cards/effects    card effect scripts (.lua), named by a card's `effect.script`
+data/cards/effects    card effect scripts (.lua), named by a card's `effects.script`
 data/packs            pack YAML (shop packs and their roll tables)
 agent/strategy.md     hand-written strategy, merged into the agent prompt
 agent/lessons.md      lessons the agent writes itself (see invariants)
@@ -176,7 +176,7 @@ outside the engine start a fresh game with `enginetest.Start(t, g)` (`order:firs
 The UI (`CoinToss`) reads `coin_toss` / `order` and `legal`; it never computes either. A first
 snapshot that already holds `order` opens no overlay.
 
-**Card effects run in a Lua sandbox** (`EFX-001`). A card's `effect.script` (gopher-lua) runs
+**Card effects run in a Lua sandbox** (`EFX-001`). A card's `effects.script` (gopher-lua) runs
 inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox.go`, `effects.go`):
 
 - **Threat model.** The sandbox guards against accidents, and keeps matches deterministic and
@@ -197,18 +197,20 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
 - **Narrow API (v4):**
-  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)`, `on_activate(ctx)` and `on_field(ctx)` are the five trigger hooks; a script defines exactly the
-    one its card's `effect.trigger` names (`destroyed`, `graveyard`, `kill`, `per_turn` / `from_graveyard`, which both name `on_activate`, or `on_field`). `choice_options(ctx)` and
+  - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)`, `on_activate(ctx)` and `on_field(ctx)` are the five trigger hooks; a card lists any number of effects (`EFX-017`, one per trigger) and its one script
+    defines one hook per listed trigger (`destroyed`, `graveyard`, `kill`, `per_turn` / `from_graveyard`, which both name `on_activate`, or `on_field`). `choice_options(ctx)` and
     `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
-  - `ctx.owner` (0/1) and `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back).
+  - `ctx.owner` (0/1), `ctx.card` (a fresh copy of `{id, name, atk, def}`, never read back) and `ctx.trigger`
+    (string: the trigger this call runs for, in every hook including `on_field` and, for a choice hook, the trigger that offered).
+    A shared `on_activate` branches on it (`per_turn` vs `from_graveyard`). **API permissions key on the trigger**, not the hook name.
   - `ctx.draw(player, n)`: player 0/1, integer `1 <= n <= 5`, anything else is a script error;
     returns the number drawn; an empty deck draws nothing and never loses.
-  - `ctx.add_atk(n)`: only in `on_kill`, or `on_activate` of a `per_turn` card (a script error elsewhere); integer `1 <= n <= 9`; adds `n` to this unit's
+  - `ctx.add_atk(n)`: only for the `kill` or `per_turn` trigger (a script error elsewhere); integer `1 <= n <= 9`; adds `n` to this unit's
     `Unit.ATKBonus` (shown as `atk_bonus` in the views, omitted when 0; the card's own `atk` stays the base). Effective
     ATK is `card.atk + ATKBonus`, capped at 99, and is what battle uses. The bonus belongs to the unit and goes when it leaves the field.
     Each gain emits a `buff` event (player = owner, card, slot, `amount` = ATK gained, `detail` = `atk`).
-    `on_kill` may also `draw` and `summon_token`, but **not** `offer`. `add_atk` is also allowed in `on_activate`, but only for a `per_turn` card (the source is on the field); for `from_graveyard` it is a script error.
-  - `ctx.offer()`: only in `on_destroyed`, `on_graveyard` or `on_activate` (a script error elsewhere, `on_kill` included);
+    `on_kill` may also `draw` and `summon_token`, but **not** `offer`. `add_atk` is also allowed in `on_activate` when it runs as `per_turn` (the source is on the field); as `from_graveyard` it is a script error.
+  - `ctx.offer()`: only for the `destroyed`, `graveyard`, `per_turn` or `from_graveyard` trigger (a script error for `kill` and `on_field`);
     queues one pending decision for `ctx.owner` about this card. **Calling it twice in one trigger
     hook queues two decisions.** The engine opens it after the action resolves and asks `choice_options`.
   - `choice_options(ctx)` returns an array of `{id, label}`: unique ids of `[a-z0-9_:-]`, 1-32
@@ -262,15 +264,14 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   of the `effect` event is the trigger: `kill` when the attacking monster destroys a defender and survives (see **Tiêu diệt**); `destroyed` when a field monster with that trigger is destroyed
   (before the card reaches the graveyard); `graveyard` once the card is in the graveyard, by any route
   that is not a token (`toGraveyard`): destroyed on the field, or discarded from the hand in the End
-  phase. A card has one trigger, so one effect runs. Goblin Scout is `graveyard` (it draws when
+  phase. A card with several effects fires each listed trigger on its own event (two on one event: Bị phá, then Xuống mộ; the attacker's Tiêu diệt after the defender's), each with its own `effect` event; two offering effects open two decisions in that order, and `view.decision.trigger` carries the one that offered. The gate is `Card.HasTrigger(t)` plus `Handles`. Goblin Scout is `graveyard` (it draws when
   destroyed *and* when discarded); Slime is `destroyed`. A nil `*Runner` handles nothing.
   `on_field` is the exception: it is continuous, never fires, and emits no `effect` (or any) event;
   the engine only reads it for ATK.
 - **Load errors stop startup**, naming the file: missing, too large (64 KiB), does not compile,
-  fails at its top level, defines no known hook, defines an unknown `on_*` function, defines more
-  than one trigger hook, defines a trigger hook that does not match the card's
-  `effect.trigger` (`card trigger "graveyard" needs hook on_graveyard but the script defines
-  on_destroyed`), or defines only one of `choice_options` / `on_choice`. Scripts are opened through `os.Root` with bare
+  fails at its top level, defines no known hook, defines an unknown `on_*` function, lacks the hook
+  of a listed trigger (`card trigger "graveyard" needs hook on_graveyard but the script defines
+  on_destroyed`), defines a hook whose trigger the card does not list, or defines only one of `choice_options` / `on_choice`. Scripts are opened through `os.Root` with bare
   `.lua` names only (`cards.ValidScriptName`).
 
 Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner decision. Guards:
@@ -280,8 +281,8 @@ Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner 
 `TestSummonCardErrors`, `TestHasCardOwnerOnly`, `TestOnFieldReadOnly`, `TestOnFieldErrorCountsZero`,
 `TestCountOwnFieldArgsValidated`, `TestFieldHookReadOnly`, and for `add_atk` the tests in `internal/effects/effects_test.go` and `internal/engine/kill_test.go`.
 
-**Effect keywords** (`EFX-003`). A card's `effect.trigger` is a keyword id; `effect.text` is the body only
-(no "Khi bị phá:" prefix). Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
+**Effect keywords** (`EFX-003`). A card's `effects.list` is `[{trigger, text}, ...]` (`EFX-017`, any number, a trigger at most once; `effects.script` is required and the old `effect:` key is rejected at load): each `trigger` is a keyword id and each `text` the body only
+(no "Khi bị phá:" prefix); the UI shows one " · "-separated part per effect. Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
 in `internal/cards/keywords.go`, each with a `live` flag; all eleven are live since `RUL-005`, `RUL-006`, `RUL-007`, `EFX-004`, `EFX-005` and `EFX-007` (`destroyed` = "Bị phá",
 `graveyard` = "Xuống mộ", `presence` = "Hiện diện" (emerald), `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt", `per_turn` = "Mỗi lượt" (teal), `from_graveyard` = "Dưới mộ" (indigo), `on_field` = "Trên sân" (amber)). The
 `self_destruct` keyword also carries `conditions` (`[{id,label}]`: sau khi đánh, cuối lượt của mình, cuối lượt
@@ -289,11 +290,11 @@ in `internal/cards/keywords.go`, each with a `live` flag; all eleven are live si
 `GET /api/keywords` returns the live
 list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it down (`EffectText`, the
 log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
-a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `trigger` beside `text`.
+a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `effects: [{trigger, text}]` (no top-level `trigger`/`text`).
 **Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. Goblin Warrior has it (`EFX-013`).
 **Hiện diện** (`RUL-007`, spec `docs/superpowers/specs/2026-11-23-presence-design.md`). Card YAML (cards only): `cost: { presence: { name: "<text>" } }` or `{ contains: "<text>" }` (exactly one, 1-40 chars trimmed; a `cost:` needs sacrifice, hp or presence). A summon is legal only while a monster whose `Card.Name` matches (case-sensitive; `name` = equality, `contains` = substring) is on the summoner's own field: monsters and tokens, either stance. Nothing is paid and no event fires. With Hiến tế, a sacrifice set is legal only if at least one matching monster stays outside it. Shown as the first cost part: `Hiện diện ("Goblin Queen")` / `Hiện diện (tên có "Goblin")`. Colour token `keyword.presence` (emerald). Goblin King needs "Goblin Queen". The UI and MCP never evaluate it (they read `legal`).
-**Activated effects** (`EFX-005`, spec `docs/superpowers/specs/2026-11-23-activated-effects-design.md`, plan `docs/superpowers/plans/2026-11-23-activated-effects.md`). A card with `effect.trigger: per_turn` (a field monster) or `from_graveyard` (a card in its owner's graveyard) runs `on_activate` only when its owner picks the legal action `activate:field:<slot>` or `activate:grave:<idx>` (type `activate`; `grave_idx` is the index into that player's `discard`, oldest first). Legal only in the owner's own Main 1 / Main 2 while no decision is open or queued; tokens never activate; no summon is used and nothing is paid. **Once per turn:** `Unit.Activated` (`activated` in the views, omitted when false) for a field monster, a per-player graveyard set (`graveUsed`, by index) for the graveyard; both reset at the owner's turn start. A graveyard card stays in the graveyard. Events: `activate` (`slot` for a field monster, `detail` `grave:<idx>` for a graveyard card) then `effect` (`detail` = the trigger). `add_atk` only for `per_turn`; `offer` is allowed in `on_activate`. No shipped card uses it yet. The UI: the field menu lists "Kích hoạt" for `activate:field`; the graveyard viewer (`GraveyardDialog`, `G` or a click on a pile) lights a card whose `activate:grave:<idx>` is in `legal` and the opponent's graveyard is read-only.
-**Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with `effect.trigger: kill` runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus + atk_aura` (`unitBonus`; display only; `atk_aura` is the Trên sân bonus, `EFX-007`): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
+**Activated effects** (`EFX-005`, spec `docs/superpowers/specs/2026-11-23-activated-effects-design.md`, plan `docs/superpowers/plans/2026-11-23-activated-effects.md`). A card whose effects list `per_turn` (a field monster) or `from_graveyard` (a card in its owner's graveyard) runs `on_activate` only when its owner picks the legal action `activate:field:<slot>` or `activate:grave:<idx>` (type `activate`; `grave_idx` is the index into that player's `discard`, oldest first). Legal only in the owner's own Main 1 / Main 2 while no decision is open or queued; tokens never activate; no summon is used and nothing is paid. **Once per turn:** `Unit.Activated` (`activated` in the views, omitted when false) for a field monster, a per-player graveyard set (`graveUsed`, by index) for the graveyard; both reset at the owner's turn start. A graveyard card stays in the graveyard. Events: `activate` (`slot` for a field monster, `detail` `grave:<idx>` for a graveyard card) then `effect` (`detail` = the trigger). `add_atk` only when `ctx.trigger` is `per_turn`; `offer` is allowed in `on_activate`. No shipped card uses it yet. The UI: the field menu lists "Kích hoạt" for `activate:field`; the graveyard viewer (`GraveyardDialog`, `G` or a click on a pile) lights a card whose `activate:grave:<idx>` is in `legal` and the opponent's graveyard is read-only.
+**Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with a `kill` effect runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus + atk_aura` (`unitBonus`; display only; `atk_aura` is the Trên sân bonus, `EFX-007`): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
 **Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
 Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
 own_turn_end | opponent_turn_end | hand_empty | targeted]` (distinct, non-empty). Shipped prices (the owner sets them): Legendary Dragon Hiến tế 2,
@@ -323,7 +324,7 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   is served; any other path except `/api/`, `/ws/`, `/mcp/`, `/cards/` gets `index.html`. Those four
   prefixes answer a JSON 404 when unmatched, never the app shell. The whole thing sits inside
   `hostAllowList`. Server tests inject a fake UI through `Config.UI` (`fstest.MapFS`).
-- **Card images**: `GET /api/cards` lists each card with `trigger` (the keyword id; only a card with an effect) and `printings[{style, image?}]` (`image` is a URL);
+- **Card images**: `GET /api/cards` lists each card with `effects` (`[{trigger, text}]`; only a card with an effect) and `printings[{style, image?}]` (`image` is a URL);
   `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
@@ -334,7 +335,7 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   `series`, `no` or `rarity`.
   Every art file has its prompt recorded in `data/cards/art/<card_id>.md` (rules in
   `data/cards/art/README.md`): add or update that entry in the same commit as the image.
-  `GET /api/cards` also carries `script` (the card's `effect.script` file name, only a card with an effect) and `art_record` (true when `data/cards/art/<id>.md` is a regular file, tokens included; `Config.ArtDir`).
+  `GET /api/cards` also carries `script` (the card's `effects.script` file name, only a card with an effect) and `art_record` (true when `data/cards/art/<id>.md` is a regular file, tokens included; `Config.ArtDir`).
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
   127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
   `changeOrigin` (the server checks Origin host == Host).

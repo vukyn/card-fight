@@ -38,7 +38,7 @@ describe("describeEvent", () => {
 		["damage with detail", ev({ type: "damage", amount: 3, detail: "direct" }), 0, "Bạn nhận 3 sát thương (direct)"],
 		["destroy", ev({ type: "destroy", card: slime }), 0, "Slime bị tiêu diệt"],
 		["destroy unknown", ev({ type: "destroy" }), 0, "? bị tiêu diệt"],
-		["effect line names the card and its text", ev({ type: "effect", detail: "destroyed", card: { ...slime, text: "rút 1 lá." } }), 0, "Hiệu ứng Slime: rút 1 lá."],
+		["effect line names the card and its text", ev({ type: "effect", detail: "destroyed", card: { ...slime, effects: [{ trigger: "destroyed", text: "rút 1 lá." }] } }), 0, "Hiệu ứng Slime: rút 1 lá."],
 		["effect without text", ev({ type: "effect", detail: "destroyed", card: slime }), 0, "Hiệu ứng Slime"],
 		["cost", ev({ type: "cost", amount: 3, detail: "hp" }), 0, "Bạn trả 3 máu"],
 		["cost, theirs", ev({ type: "cost", player: 1, amount: 2, detail: "hp" }), 0, "Claude trả 2 máu"],
@@ -59,13 +59,28 @@ describe("describeEvent", () => {
 		expect(got.segments.map((segment) => segment.text).join("")).toBe(want);
 	});
 
+	it("effect line names the effect that fired when the card has several", () => {
+		const twin: Card = {
+			id: "twin",
+			name: "Twin",
+			atk: 1,
+			def: 1,
+			effects: [
+				{ trigger: "destroyed", text: "rút 1 lá." },
+				{ trigger: "graveyard", text: "x." },
+			],
+		};
+		expect(describeEvent(ev({ type: "effect", detail: "graveyard", card: twin }), 0, {}, KEYWORDS).text).toBe("Hiệu ứng Twin: Xuống mộ: x.");
+		expect(describeEvent(ev({ type: "effect", detail: "destroyed", card: twin }), 0, {}, KEYWORDS).text).toBe("Hiệu ứng Twin: Bị phá: rút 1 lá.");
+	});
+
 	it("effect line leads with the trigger keyword when the catalogue has it", () => {
-		const scout: Card = { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, trigger: "graveyard", text: "rút 1 lá." };
+		const scout: Card = { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, effects: [{ trigger: "graveyard", text: "rút 1 lá." }] };
 		const event = ev({ type: "effect", detail: "graveyard", card: scout });
 		expect(describeEvent(event, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: Xuống mộ: rút 1 lá.");
 		// Without the catalogue, or for an unknown trigger, only the body shows.
 		expect(describeEvent(event, 0).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
-		expect(describeEvent({ ...event, card: { ...scout, trigger: "nope" } }, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
+		expect(describeEvent({ ...event, card: { ...scout, effects: [{ trigger: "nope", text: "rút 1 lá." }] } }, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
 	});
 
 	it("summon highlights the seat and the card", () => {
@@ -122,6 +137,15 @@ describe("describeEvent", () => {
 		// Labels are kept per source card: another card's option of the same id is not reused.
 		const labels = mergeOptionLabels({}, { decider: 0, card: wolf, options: [{ id: "attack:0", label: "Khác" }] });
 		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0, labels).text).toBe("Bạn chọn: attack:0");
+	});
+
+	it("one card with two decisions keeps each decision's own label for the same option id", () => {
+		let labels = mergeOptionLabels({}, { decider: 0, card: slime, trigger: "destroyed", options: [{ id: "yes", label: "A" }] });
+		labels = mergeOptionLabels(labels, { decider: 0, card: slime, trigger: "graveyard", options: [{ id: "yes", label: "B" }] });
+		const first = ev({ type: "decision", card: slime, detail: "yes", trigger: "destroyed" });
+		const second = ev({ type: "decision", card: slime, detail: "yes", trigger: "graveyard" });
+		expect(describeEvent(first, 0, labels).text).toBe("Bạn chọn: A");
+		expect(describeEvent(second, 0, labels).text).toBe("Bạn chọn: B");
 	});
 
 	it("a destroyed token vanishes", () => {

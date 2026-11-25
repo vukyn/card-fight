@@ -21,12 +21,12 @@ func (offerFx) Handles(id string) bool { return id == "slime" }
 
 func (offerFx) OnDestroyed(api engine.EffectAPI, _ engine.PlayerID, _ engine.Card) { api.Offer() }
 
-func (offerFx) OnKill(engine.EffectAPI, engine.PlayerID, engine.Card)     {}
-func (offerFx) OnActivate(engine.EffectAPI, engine.PlayerID, engine.Card) {}
+func (offerFx) OnKill(engine.EffectAPI, engine.PlayerID, engine.Card)             {}
+func (offerFx) OnActivate(engine.EffectAPI, engine.PlayerID, engine.Card, string) {}
 
 func (offerFx) OnGraveyard(engine.EffectAPI, engine.PlayerID, engine.Card) {}
 
-func (offerFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card) []engine.ChoiceOption {
+func (offerFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card, _ string) []engine.ChoiceOption {
 	free := api.FreeSlots(owner)
 	if len(free) == 0 {
 		return nil
@@ -34,7 +34,7 @@ func (offerFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engi
 	return []engine.ChoiceOption{{ID: "attack:" + strconv.Itoa(free[0]), Label: "Token"}, {ID: "skip", Label: "Skip"}}
 }
 
-func (offerFx) OnChoice(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card, id string) {
+func (offerFx) OnChoice(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card, _ string, id string) {
 	if slot, ok := strings.CutPrefix(id, "attack:"); ok {
 		n, _ := strconv.Atoi(slot)
 		_ = api.SummonToken(owner, n, engine.StanceAttack, engine.Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1})
@@ -54,7 +54,7 @@ func deckOfN(c engine.Card, n int) []engine.Card {
 func slimeMatch(t *testing.T, slimeSeat, humanSeat engine.PlayerID) *Match {
 	t.Helper()
 	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6, MaxHand: 5, SummonedCanAttack: true}
-	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Trigger: "destroyed"}
+	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Effects: []engine.Effect{{Trigger: "destroyed"}}}
 	ogre := engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 	var decks [2][]engine.Card
 	decks[slimeSeat], decks[1-slimeSeat] = deckOfN(slime, rs.DeckSize), deckOfN(ogre, rs.DeckSize)

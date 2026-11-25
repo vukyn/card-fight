@@ -14,7 +14,7 @@ const series = { code: "BAS", name: "Base" };
 const art = (style: "normal" | "manga" = "normal") => ({ style, image: `/cards/img/${style}.png` });
 
 const goblin: CardInfo = {
-	id: "goblin_scout", name: "Goblin Scout", atk: 1, def: 1, text: "Rút 1 lá", trigger: "graveyard",
+	id: "goblin_scout", name: "Goblin Scout", atk: 1, def: 1, effects: [{ trigger: "graveyard", text: "Rút 1 lá" }],
 	series, no: 2, rarity: "common", printings: [art()],
 };
 const knight: CardInfo = {
@@ -25,7 +25,7 @@ const slime: CardInfo = {
 	id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true, printings: [art()],
 };
 const another: CardInfo = {
-	id: "a_token", name: "A token", atk: 1, def: 1, token: true, text: "x", printings: [art()],
+	id: "a_token", name: "A token", atk: 1, def: 1, token: true, effects: [{ trigger: "kill", text: "x" }], printings: [art()],
 };
 const other: CardInfo = {
 	id: "zed", name: "Zed", atk: 1, def: 1, series: { code: "EXP", name: "Exp" }, no: 1, rarity: "epic", printings: [],

@@ -65,7 +65,7 @@ export const TauntOnDarkPanel: Story = {
 
 /** Legendary Dragon: cost and effect flow as one paragraph, "Hiến tế (2) · Tiêu diệt: +1 ATK." */
 export const InlineCostAndEffect: Story = {
-	args: { card: { ...base, cost: { sacrifice: 2 }, trigger: "kill", text: "+1 ATK." } },
+	args: { card: { ...base, cost: { sacrifice: 2 }, effects: [{ trigger: "kill", text: "+1 ATK." }] } },
 	play: async ({ canvasElement }) => {
 		const rules = canvasElement.querySelector("[data-rules]");
 		await expect(rules?.textContent).toBe("Hiến tế (2) · Tiêu diệt: +1 ATK.");
@@ -89,8 +89,7 @@ export const AllThree: Story = {
 			...base,
 			cost: { sacrifice: 2, hp: 3 },
 			self_destruct: ["after_attack", "targeted"],
-			trigger: "graveyard",
-			text: "rút 1 lá.",
+			effects: [{ trigger: "graveyard", text: "rút 1 lá." }],
 		},
 	},
 	play: async ({ canvasElement }) => {
@@ -112,7 +111,7 @@ export const OnDarkPanel: Story = {
 };
 
 export const PerTurn: Story = {
-	args: { card: { ...base, trigger: "per_turn", text: "+1 ATK." } },
+	args: { card: { ...base, effects: [{ trigger: "per_turn", text: "+1 ATK." }] } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.hover(canvas.getByText("Mỗi lượt:"));
@@ -121,7 +120,7 @@ export const PerTurn: Story = {
 };
 
 export const FromGraveyard: Story = {
-	args: { card: { ...base, trigger: "from_graveyard", text: "rút 1 lá." } },
+	args: { card: { ...base, effects: [{ trigger: "from_graveyard", text: "rút 1 lá." }] } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.hover(canvas.getByText("Dưới mộ:"));
@@ -183,3 +182,22 @@ export const PresenceContains: Story = {
 };
 
 export const PresenceOnDarkPanel: Story = { ...PresenceWithSacrifice, render: onDarkPanel, play: undefined };
+
+/** A card with three effects: each is its own " · " part with its own keyword, in list order. */
+export const ThreeEffects: Story = {
+	args: {
+		card: {
+			...base,
+			effects: [
+				{ trigger: "destroyed", text: "rút 1 lá." },
+				{ trigger: "graveyard", text: "x." },
+				{ trigger: "kill", text: "+1 ATK." },
+			],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const rules = canvasElement.querySelector("[data-rules]");
+		await expect(rules?.textContent).toBe("Bị phá: rút 1 lá. · Xuống mộ: x. · Tiêu diệt: +1 ATK.");
+		await expect(canvasElement.querySelectorAll("[data-keyword]").length).toBe(3);
+	},
+};

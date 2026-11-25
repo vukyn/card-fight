@@ -7,15 +7,19 @@ export type Phase = "setup" | "draw" | "main1" | "battle" | "main2" | "end";
 export type PrintingStyle = "normal" | "fullart" | "foil" | "colorless" | "manga";
 export type Rarity = "common" | "rare" | "epic" | "legendary";
 
+/** One effect of a card. */
+export interface CardEffect {
+  trigger: string;
+  text: string;
+}
+
 export interface Card {
   id: string;
   name: string;
   atk: number;
   def: number;
-  /** Effect text shown at detail size; absent for a card with no effect. */
-  text?: string;
-  /** Keyword id of the effect's trigger (`destroyed`, `graveyard`); absent for a card with no effect. */
-  trigger?: string;
+  /** The card's effects in display order: `trigger` is a keyword id (`destroyed`, `graveyard`), `text` the body alone; absent for a card with no effect. */
+  effects?: CardEffect[];
   /** Summon cost; absent for a free card. `sacrifice` own monsters to give up, `hp` to pay, `presence` a monster (by `name` or a `contains` part) that must already be on your field. */
   cost?: { sacrifice?: number; hp?: number; presence?: { name?: string; contains?: string } };
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
@@ -87,6 +91,8 @@ export interface Decision {
   decider: PlayerId;
   /** The card whose effect asks. */
   card: Card;
+  /** Keyword id of the effect that asks; absent when the server did not say. */
+  trigger?: string;
   options: ChoiceOption[];
 }
 
@@ -145,6 +151,8 @@ export interface GameEvent {
   target?: Card;
   amount?: number;
   detail?: string;
+  /** Decision events: keyword id of the effect that asked (absent from older servers). */
+  trigger?: string;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;
   /** Where an effect summon took the card from; only "deck" is sent (EFX-006). */
