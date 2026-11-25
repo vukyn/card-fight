@@ -46,6 +46,16 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-019` | done | Dark Knight: the monster it attacks fights at −2 ATK / −2 DEF (that battle only); Mỗi lượt: pay 2 HP first to attack once more |
 | `EFX-020` | open | Bất tử / Thu hồi orderings that are right in code but pinned by no test |
 | `EFX-021` | open | A card Thu hồi returned sits at a known hand index, so the opponent can track it afterwards (owner decision) |
+| `EFX-022` | open | Elf Archer: Khi tấn công, the attacked monster −3 DEF for that battle (owner chose A; not built) |
+| `EFX-023` | open | Dark Elf: Dưới mộ, pay 3 HP to special-summon itself in defense (owner chose A; repeated revivals by paying HP allowed on purpose) |
+| `EFX-024` | open | Healing does not exist: a new `ctx.heal(n)` and a `heal` event, HP capped at `Ruleset.StartHP` (30) |
+| `EFX-025` | open | Forest Guardian: Mỗi lượt, sacrifice itself to heal 4 HP (owner chose A; needs `EFX-024`) |
+| `EFX-026` | open | Treant: Mỗi lượt, sacrifice another own monster to heal HP equal to its DEF (owner chose A; needs `EFX-024` and a new `ctx.sacrifice(slot)`) |
+| `EFX-027` | open | Ancient Guardian: Hiến tế 1, Khiêu khích, Bất tử (1) (owner chose A; data only) |
+| `EFX-028` | open | Battle Mage: Mỗi lượt, 2 damage to the opponent and it cannot attack that turn (owner chose A; needs `ctx.damage` and a way to mark it attacked) |
+| `EFX-029` | open | Phoenix Warrior goes to Bất tử (2), so the legendary stays above Ancient Guardian (data only) |
+| `EFX-030` | open | Wolf Pup: Bị phá, special-summon another Wolf Pup from the deck (owner chose B; Lua only) |
+| `EFX-031` | open | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (owner chose A; Lua + token data) |
 | `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`; choices shipped with Slime) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
@@ -358,6 +368,168 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       If it does, the fix is to put the returned card at a random hand position with `g.rng` (deterministic, so a seed still replays) and change the UI's hidden-until-it-lands logic, which assumes the card is last.
       → `internal/engine/battle.go` (`recall`), `ui/src/utils/boardEffects.ts` (`drawDelays`, `handArrivals`).
+
+- [ ] `EFX-022` **Elf Archer (3/1, common) has no effect.** **Owner chose A (2026-11-26):** "Khi tấn công: quái bị tấn công −3 DEF trong trận này."
+      Raised 2026-11-26 by the owner, who asked for proposals and no code. The card came in with `CRD-003` with no effect. Nothing built; feasibility is read from the code, not measured. The card is fragile: DEF 1 dies to almost anything, so the effect should reward attacking.
+
+      | option | text on the card | built with | cost |
+      | --- | --- | --- | --- |
+      | **A (proposed)** | Khi tấn công: quái bị tấn công −3 DEF trong trận này. | `on_attack` returns `{ target_def = -3 }`, the same as Dark Knight | Lua only. The value fits `MinAttackMod` (−9) |
+      | B | Trên sân: +1 ATK cho mỗi quái "Elf" khác của bạn. | `on_field` + `count_own_field({ contains = "Elf", exclude_self = true })` | Lua only |
+      | C | Tầm xa: khi quái này tấn công, nó không bị phá trong trận đó. | A new card-data rule, like `undying` | Engine + keyword. An owner decision |
+
+      **Why A:**
+      - It breaks defense walls like Dark Elf 2/5 and Stone Golem. Against Dark Elf in defense: 3 vs 5−3 = 2, so the Archer wins.
+      - It stays weak against an attack-stance monster: −DEF does not help there, and DEF 1 still dies.
+      - It costs one small Lua file.
+
+      **B** fits only if the owner wants an "Elf" package with `EFX-023` option C.
+      **C** is the strongest and needs engine work (the battle table, the UI). Too much for a common card.
+      → `data/cards/effects/dark_knight.lua` (pattern for A), `data/cards/effects/goblin_king.lua` (pattern for B).
+
+- [ ] `EFX-023` **Dark Elf (2/5, common) has no effect.** **Owner chose A (2026-11-26):** "Dưới mộ: trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ." Reviving it again by paying HP is allowed (owner, 2026-11-26).
+
+      ⚠️ **Today "Dưới mộ, once per turn" is per graveyard *index*, not per card.**
+      - `graveUsed[p][idx]` is set by `activate:grave:<idx>`; `dropGraveMark` drops the mark when that card leaves the graveyard.
+      - The owner asked whether the 3 HP payment really limits it to once per turn. It does not.
+        - **Spam 1: copies.** Every Dark Elf in the graveyard activates once: 3 copies = 3 times a turn, 9 HP.
+        - **Spam 2: the sacrifice loop.** Revive it in Main 1, use it as the Hiến tế for the turn's normal summon (it returns to the graveyard at a new, unmarked index), then revive it again in Main 2. One extra loop per turn, because there is only one summon per turn.
+      - The revived Dark Elf is in defense and cannot change stance that turn, so it cannot attack.
+      - `pay_hp` refuses when HP ≤ the cost, so the payments can never kill the owner.
+      - Lua keeps no state between calls (`EFX-001`), so a real limit needs the engine.
+
+      **Owner decision (2026-11-26): allow paying HP repeatedly to revive it ("cho đốt máu để kéo lên").** The engine keeps today's per-index rule, so both spams are legal by design. HP is the only limit: each revival costs 3 HP and is refused at HP ≤ 3.
+
+      Rejected alternatives, kept so they are not raised again:
+      - Once per turn per card name (an engine change).
+      - No sacrificing a revived Dark Elf.
+
+      ⚠️ **Do not "fix" the copies spam or the sacrifice loop when building this:** the owner chose it. Pin it with a test (two revivals in one turn through a Hiến tế, two copies each revived once) so a later change to `graveUsed` does not remove it silently.
+      Raised 2026-11-26 by the owner, who asked for proposals and no code. The card came in with `CRD-003` with no effect. Nothing built; feasibility is read from the code, not measured. It is a defensive body (DEF 5), so the effect should fit a wall with a dark theme.
+
+      | option | text on the card | built with | cost |
+      | --- | --- | --- | --- |
+      | **A (proposed)** | Dưới mộ: trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ. | `from_graveyard` + `on_activate` (`ctx.pay_hp(3)`, `ctx.offer()`) + `on_choice` (`ctx.summon_card("grave", "dark_elf", slot, "defense")`) | Lua only. ⚠️ Verify the activated card itself can leave the graveyard through `summon_card` (`dropGraveMark`, `EFX-018`) |
+      | B | Bị phá: đối phương mất 2 HP. | Needs a new `ctx.damage(player, n)` | Widens the Lua API: an owner decision under `EFX-001` |
+      | C | Trên sân: các quái "Elf" khác của bạn +1 ATK. | `on_field` returning `{ others = 1 }`, filtered to Elf | ⚠️ Today `others` gives every other own unit the bonus, not only those named "Elf". A name filter needs a small engine or API change |
+
+      **Why A:**
+      - The wall comes back: you pay HP and get the 5-DEF body again, once per turn, in Main 1 or Main 2.
+      - It gives graveyard play a dark-themed card, and it uses only APIs that already exist.
+      - **Balance:** 3 HP for a 2/5 is a fair price. The cost caps how often it can repeat (HP 30).
+
+      **B** is the simplest to read, but it widens the sandbox.
+      **C** pairs with `EFX-022` option B for an "Elf" package.
+      → `data/cards/effects/dark_knight.lua` (`pay_hp`), `data/cards/effects/elite_swordsman.lua` (`summon_card` from `"grave"`).
+
+- [ ] `EFX-024` **No effect can restore HP: the Lua API has `pay_hp` but nothing that heals.**
+      Raised 2026-11-26 by the owner, who wanted effects that heal at a cost (`EFX-025`, `EFX-026`). Read from the code: `internal/effects/sandbox.go` exposes no heal; the engine has `damage` and `PayHP` only.
+
+      **Owner decision (2026-11-26):**
+      - **HP is capped at 30.** That is `Ruleset.StartHP`; read the value from the Ruleset, never hard-code it.
+      - Healing never goes above the cap, so it cannot drag a match on forever.
+
+      **Wanted:**
+      - `ctx.heal(n)`: heals the owner only; `n` is an integer 1-99. It returns the HP actually gained (0 at 30).
+      - Event `heal`: player = owner, `amount` = HP gained, the card. The UI log line and a "+N" rise on the HP box, mirroring `damage`.
+      - Which hooks may call it: at least `on_activate` and `on_choice`. It is a widening of the sandbox API: add it to the narrow-API list in `CLAUDE.md` with its guard tests.
+
+      ⚠️ **It is not a damage that is negative.** Bất tử, `hp_zero` and game over must not see it.
+      → `internal/effects/sandbox.go`, `internal/engine/effects.go` (`effectAPI`), `ui/src/utils/describeEvent.ts`, `ui/src/utils/boardEffects.ts`.
+
+- [ ] `EFX-025` **Forest Guardian (3/4, rare) has no effect.** **Owner chose A (2026-11-26):** "Mỗi lượt: hiến tế lá này, hồi 4 HP."
+      Raised 2026-11-26 by the owner, who asked for effects that heal at a cost. Nothing built.
+
+      **How:**
+      - The card is a `per_turn` monster. `on_activate` calls `ctx.sacrifice_self()` (it exists; Dragon Whelp uses it), then `ctx.heal(4)` from `EFX-024`.
+      - The sacrifice sends the card to the graveyard like Hiến tế: a `sacrifice` event and Xuống mộ, no Bị phá.
+      - It does not use the turn's summon. It is legal only in its owner's Main 1 / Main 2.
+
+      **My proposal, not yet the owner's:** `can_activate` refuses at full HP (30), so the card is never thrown away for 0 HP. That needs the cap visible to the script, for example `ctx.max_hp()` beside `ctx.owner_hp()`.
+      ⚠️ Check that `sacrifice_self` is allowed in `on_activate`. Dragon Whelp calls it from its own hook; read the guard in `internal/effects/sandbox.go`.
+      → `data/cards/effects/dragon_whelp.lua` (pattern), `data/cards/effects/dark_knight.lua` (`can_activate`).
+
+- [ ] `EFX-026` **Treant (3/7, rare) has no effect.** **Owner chose A (2026-11-26):** "Mỗi lượt: hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+      Raised 2026-11-26 by the owner, who asked for effects that heal at a cost. Nothing built.
+
+      **How:**
+      - The card is a `per_turn` monster. `on_activate` offers a decision: one option per other own monster (a token included, either stance), plus `Bỏ qua`.
+      - `on_choice` sacrifices the chosen one, then calls `ctx.heal(<its DEF>)` from `EFX-024`.
+      - `can_activate` is true only while at least one other own monster is on the field.
+
+      **What is new:** `ctx.sacrifice(slot)`. It sacrifices one of the owner's **own** units, never the source itself and never an opponent's unit. It behaves exactly like a Hiến tế: a `sacrifice` event; the card goes to the graveyard and fires Xuống mộ; a token vanishes.
+      - Its DEF is the printed `card.def`; no DEF bonus exists.
+      - It is a widening of the sandbox API, which needs guard tests.
+
+      ⚠️ **Bất tử does not stop it**, because it is a sacrifice (`EFX-012`): sacrificing a Phoenix Warrior heals 6.
+      **Examples:** Treant sacrificing Stone Golem (DEF 6) heals 6; sacrificing a Slime con token heals that token's DEF.
+      → `internal/effects/sandbox.go`, `internal/engine/effects.go`, `data/cards/effects/dragon_egg.lua` (decision pattern).
+
+- [ ] `EFX-027` **Ancient Guardian (5/8, epic) has no cost and no effect.** **Owner chose A (2026-11-26):** Hiến tế 1, Khiêu khích, Bất tử (1).
+      Raised 2026-11-26 by the owner. Nothing built.
+
+      **Data only:** `cost: { sacrifice: 1 }`, `taunt: true`, `undying: 1` in `data/cards/basic.yaml`. Every rule already ships (`RUL-005`, `RUL-006`, `EFX-012`).
+      ⚠️ **Shipped-card tests pin today's values and must move with the data:**
+      - `TestShippedTaunt`: only `goblin_warrior` today.
+      - `TestShippedUndyingRecall`: only `phoenix_warrior` today.
+      - `TestShippedCardPrices`: Ancient Guardian is free today.
+
+      **Balance note (owner, 2026-11-26):**
+      - As written it out-defends the legendary Phoenix Warrior: one sacrifice cheaper, DEF 8 against 6, the same Bất tử, plus Khiêu khích.
+      - The owner fixed this on Phoenix's side (`EFX-029`), not here.
+      - Ship both together.
+
+- [ ] `EFX-028` **Battle Mage (4/5, rare) has no effect.** **Owner chose A (2026-11-26):** "Mỗi lượt: gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
+      Raised 2026-11-26 by the owner. Nothing built.
+
+      **Design intent:** a choice each turn.
+      - A normal 4-ATK attack, which walls and Khiêu khích can stop.
+      - Or a "spell": 2 damage that always reaches HP.
+
+      **What is new (a widening of the sandbox API: guard tests and the narrow-API list in `CLAUDE.md`):**
+      - **`ctx.damage(n)`:** damages the **opponent** only, `n` an integer 1-9. It goes through `g.damage`, so `damage` / `hp_zero` / game over work as in battle. It can win the game. Build it beside `ctx.heal` (`EFX-024`).
+      - **A way to mark the source as having attacked this turn,** for example `ctx.end_attacks()` setting `Unit.Attacked`.
+        - Activation is legal only while the Mage has **not** attacked this turn (`can_activate` reads `ctx.attacked()`, which exists).
+        - Once it has activated, `legal` offers no attack for it.
+        - ⚠️ Mind `ExtraAttacks` (`EFX-019`): marking it attacked must not leave extra attacks usable.
+
+      → `data/cards/effects/dark_knight.lua` (`per_turn` pattern), `internal/effects/sandbox.go`, `internal/engine/effects.go`.
+
+- [ ] `EFX-029` **Phoenix Warrior goes from Bất tử (1) to Bất tử (2).** Owner decision, 2026-11-26.
+      Raised 2026-11-26 by the owner, as the balance answer to `EFX-027`.
+      - Ancient Guardian (epic, Hiến tế 1) with Khiêu khích + Bất tử (1) would out-defend the legendary Phoenix (Hiến tế 2, Bất tử (1)).
+      - With two saves per turn, Phoenix becomes the hardest card in the game to kill, and Guardian stays the cheap wall.
+
+      **Data only:** `undying: 2`. Update `TestShippedUndyingRecall`, which pins 1, and the `EFX-012` description in `CLAUDE.md` ("Phoenix Warrior: Hiến tế 2 + `undying: 1`").
+      Ship with `EFX-027`.
+
+- [ ] `EFX-030` **Wolf Pup (2/2, common) has no effect.** **Owner chose B, as Bị phá (2026-11-26):** "Bị phá: Triệu hồi ĐB 1 Wolf Pup khác từ deck."
+      Raised 2026-11-26 by the owner. Nothing built.
+
+      **How (existing API only):**
+      - Trigger `destroyed`. `on_destroyed` calls `ctx.offer()` when `ctx.has_card("deck", "wolf_pup")` and a slot is free; the dead pup's slot counts as free.
+      - `choice_options` lists stance × free slot, plus `Bỏ qua`.
+      - `on_choice` calls `ctx.summon_card("deck", "wolf_pup", slot, stance)`.
+      - The pattern is `data/cards/effects/dragon_egg.lua`. A deck take reshuffles the deck and logs `shuffle`.
+
+      **The owner first chose "Xuống mộ", then switched to Bị phá (2026-11-26).** Xuống mộ also fires on an End-phase discard and on a Hiến tế sacrifice, which would have made the pup a self-replacing free sacrifice. Bị phá fires only when it is destroyed on the field: in battle, by self-destruct or by an effect. Sacrifice and discard do not trigger it.
+      Chains are bounded: a deck holds at most 3 copies (`cards.MaxCopies`).
+      ⚠️ **Option leak:** like Dragon Egg (`EFX-006`), whether the decision opens tells the opponent if a Wolf Pup is still in the deck. Accept it, or make the decision private as `EFX-010` did.
+
+- [ ] `EFX-031` **Stone Golem (2/6, rare) has no effect.** **Owner chose A (2026-11-26):** "Bị phá: Triệu hồi ĐB 2 token "Đá vụn" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+      Raised 2026-11-26 by the owner. Nothing built.
+
+      **How:**
+      - Trigger `destroyed`. `on_destroyed` calls `ctx.summon_token(ctx.owner, slot, "defense", { id = "rubble_token" })` for up to 2 of `ctx.free_slots(ctx.owner)`, lowest first.
+      - It is **compulsory, with no decision**, because the text names the stance.
+      - The Golem's own slot is already empty when Bị phá runs, so it counts as free.
+      - **Token data:** `rubble_token`, name "Đá vụn", 0/2, `printings` with `normal` first, declared in the card file's `tokens:` list. The art needs its prompt record in `data/cards/art/rubble_token.md`.
+
+      ⚠️ **Check that `summon_token` is allowed in `on_destroyed` itself;** Slime calls it from `on_choice`. If it is not, use offer → choice with a single "summon" option.
+      **Notes:**
+      - The tokens are free Hiến tế fodder (Treant `EFX-026` heals 2 per Đá vụn).
+      - Tokens vanish when destroyed and never fire effects.
+      → `data/cards/effects/slime.lua` (token pattern), `data/cards/basic.yaml` (`tokens:`).
 
 - [ ] `CRD-004` **`undying: -1` fails to load with "undying -1 out of range 1-9", but 0 is valid (it means no Bất tử).**
       Raised 2026-11-26 in the final review of `EFX-012`. Cosmetic: the value is refused correctly; only the message is misleading.
