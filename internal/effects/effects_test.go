@@ -34,6 +34,9 @@ type recAPI struct {
 	selfSlot   int            // SelfSlot's answer
 	sacrificed int            // SacrificeSelf calls
 
+	addCounterErr error // AddCounter's error, when set
+	sacrificeErr  error // SacrificeSelf's error, when set
+
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
 	summonErr error
@@ -86,11 +89,17 @@ func (a *recAPI) Attacked() bool { return a.attacked }
 func (a *recAPI) SelfSlot() int { return a.selfSlot }
 
 func (a *recAPI) SacrificeSelf() error {
+	if a.sacrificeErr != nil {
+		return a.sacrificeErr
+	}
 	a.sacrificed++
 	return nil
 }
 
 func (a *recAPI) AddCounter(kind string) error {
+	if a.addCounterErr != nil {
+		return a.addCounterErr
+	}
 	if a.counters == nil {
 		a.counters = map[string]int{}
 	}

@@ -45,8 +45,11 @@ const (
 	hookActivate  = "on_activate"
 	hookField     = "on_field" // continuous Trên sân: returns the unit's ATK bonus; read-only
 	hookTurnEnd   = "on_turn_end"
-	hookOptions   = "choice_options"
-	hookChoice    = "on_choice"
+	// hookGate is the optional activation gate of a per_turn effect: it returns whether the
+	// unit may activate now. It is read-only: only counter works there.
+	hookGate    = "can_activate"
+	hookOptions = "choice_options"
+	hookChoice  = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
@@ -86,12 +89,13 @@ type Runner struct {
 // view and battle, so logging each failure would flood the console.
 const fieldLogEvery = time.Minute
 
-// logFieldErr logs an on_field error unless the same card logged one less than
-// fieldLogEvery ago.
-func (r *Runner) logFieldErr(card engine.Card, s script, err error) {
+// logLimitedErr logs an error of a hook the engine calls on every read (on_field,
+// can_activate) unless the same card logged one from that hook less than fieldLogEvery ago.
+func (r *Runner) logLimitedErr(card engine.Card, s script, hook string, err error) {
+	key := card.ID + "|" + hook
 	r.fieldMu.Lock()
 	now := r.now()
-	last, seen := r.fieldLogged[card.ID]
+	last, seen := r.fieldLogged[key]
 	if seen && now.Sub(last) < fieldLogEvery {
 		r.fieldMu.Unlock()
 		return
@@ -99,9 +103,9 @@ func (r *Runner) logFieldErr(card engine.Card, s script, err error) {
 	if r.fieldLogged == nil {
 		r.fieldLogged = map[string]time.Time{}
 	}
-	r.fieldLogged[card.ID] = now
+	r.fieldLogged[key] = now
 	r.fieldMu.Unlock()
-	r.logErr(card, s, hookField, err)
+	r.logErr(card, s, hook, err)
 }
 
 type script struct {
@@ -194,9 +198,12 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 			want[hook] = trigger
 		}
 	}
-	have, err := triggerHooksDefined(proto)
+	have, gate, err := triggerHooksDefined(proto)
 	if err != nil {
 		return err
+	}
+	if gate && !slices.Contains(triggers, cards.TriggerPerTurn) {
+		return fmt.Errorf("script defines %s but the card lists no %s effect", hookGate, cards.TriggerPerTurn)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -215,14 +222,16 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	return nil
 }
 
-// triggerHooksDefined returns the trigger hooks the script defines.
-func triggerHooksDefined(proto *lua.FunctionProto) ([]string, error) {
+// triggerHooksDefined returns the trigger hooks the script defines, and whether it defines
+// the activation gate.
+func triggerHooksDefined(proto *lua.FunctionProto) ([]string, bool, error) {
 	L, cancel := start(proto)
 	defer cancel()
 	if err := L.PCall(0, 0, nil); err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	return definedTriggerHooks(L), nil
+	_, gate := L.GetGlobal(hookGate).(*lua.LFunction)
+	return definedTriggerHooks(L), gate, nil
 }
 
 // definedTriggerHooks lists the trigger hooks the script defines.
@@ -265,6 +274,11 @@ func checkHooks(proto *lua.FunctionProto) error {
 	}
 	if err != nil {
 		return err
+	}
+	if v := L.GetGlobal(hookGate); v != lua.LNil {
+		if _, isFn := v.(*lua.LFunction); !isFn {
+			return fmt.Errorf("%s must be a function", hookGate)
+		}
 	}
 	_, hasOptions := L.GetGlobal(hookOptions).(*lua.LFunction)
 	_, hasChoice := L.GetGlobal(hookChoice).(*lua.LFunction)
@@ -378,10 +392,41 @@ func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engin
 		return nil
 	})
 	if err != nil {
-		r.logFieldErr(card, s, err)
+		r.logLimitedErr(card, s, hookField, err)
 		return 0
 	}
 	return bonus
+}
+
+// CanActivate runs the card's can_activate hook, the gate of its per_turn activation; a card
+// without one may always activate. The hook must return a boolean; any other result, a script
+// error or the deadline is logged with the card id (rate-limited like on_field, since the
+// engine asks on every list of legal actions) and counts as false. It is read-only: only
+// counter works there.
+func (r *Runner) CanActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) bool {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return true
+	}
+	open := false
+	err := r.call(s, hookGate, 1, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookGate, cards.TriggerPerTurn, api, owner, card)}
+	}, func(L *lua.LState) error {
+		v, ok := L.Get(-1).(lua.LBool)
+		if !ok {
+			return fmt.Errorf("must return a boolean, got %s", L.Get(-1).String())
+		}
+		open = bool(v)
+		return nil
+	})
+	if errors.Is(err, errNoHook) {
+		return true
+	}
+	if err != nil {
+		r.logLimitedErr(card, s, hookGate, err)
+		return false
+	}
+	return open
 }
 
 // ChoiceOptions runs choice_options when the card's offered decision opens. A script
