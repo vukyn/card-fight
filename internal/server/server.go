@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log"
 	"math/rand/v2"
 	"mime"
 	"net"
@@ -109,10 +110,13 @@ type Server struct {
 	packMu  sync.Mutex // guards packRng
 	packRng *rand.Rand
 
-	mu      sync.Mutex
-	matches map[string]*match.Match
-	current *match.Match
-	mcp     http.Handler
+	// createMu serialises match creation; it is taken before mu and held while an old
+	// agent stops, so mu (every match lookup) is never held across that wait.
+	createMu sync.Mutex
+	mu       sync.Mutex
+	matches  map[string]*match.Match
+	current  *match.Match
+	mcp      http.Handler
 }
 
 func New(cfg Config, pool map[string]engine.Card, decks map[string]cards.Deck, launcher AgentLauncher) *Server {
@@ -271,37 +275,21 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, code, map[string]string{"error": msg})
 		return
 	}
+	s.createMu.Lock()
+	defer s.createMu.Unlock()
+	if old := s.takeForced(w, req.Force); old == nil {
+		return
+	} else if old != noOld {
+		// Outside mu: Stop may wait up to 10 s for the old agent, and match lookups (WS,
+		// MCP) must not wait with it. The old match is already out of the map and closed
+		// below, so a stop error only leaves a process the launcher could not reap.
+		if err := s.launcher.Stop(old); err != nil {
+			log.Printf("server: stop agent of replaced match %s: %v", old.ID, err)
+		}
+		old.Close()
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if old := s.current; old != nil {
-		v, _ := old.View(humanSeat)
-		busy := s.launcher.Busy(old)
-		switch {
-		case !v.Over && !req.Force:
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "a match is already running"})
-			return
-		case v.Over && busy && !req.Force:
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "review đang chạy"})
-			return
-		case !v.Over || busy: // forced
-			if err := s.launcher.Stop(old); err != nil {
-				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "stop agent: " + err.Error()})
-				return
-			}
-			if s.cfg.Chat != nil {
-				s.cfg.Chat.Detach(old)
-			}
-			old.Close()
-			delete(s.matches, old.ID)
-			s.current = nil
-		default:
-			// Over and idle: the old match stays viewable, but its chat stops like on the forced
-			// path, so a tab left on it cannot spend chat replies.
-			if s.cfg.Chat != nil {
-				s.cfg.Chat.Detach(old)
-			}
-		}
-	}
 	var opts []engine.Option
 	if s.cfg.Effects != nil {
 		opts = append(opts, engine.WithEffects(s.cfg.Effects))
@@ -339,6 +327,45 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 var errNoMatch = errors.New("no such match")
+
+// noOld is takeForced's "nothing to stop" answer (nil means the response was written).
+var noOld = new(match.Match)
+
+// takeForced decides, under mu, what happens to the current match before a create.
+// It writes a 409 and returns nil when the create must not go on; it returns the
+// current match when force replaces it (already out of the map and no longer current,
+// its chat detached), for the caller to stop and close without holding mu; otherwise noOld.
+func (s *Server) takeForced(w http.ResponseWriter, force bool) *match.Match {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	old := s.current
+	if old == nil {
+		return noOld
+	}
+	v, _ := old.View(humanSeat)
+	busy := s.launcher.Busy(old)
+	switch {
+	case !v.Over && !force:
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "a match is already running"})
+		return nil
+	case v.Over && busy && !force:
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "review đang chạy"})
+		return nil
+	case !v.Over || busy: // forced
+		if s.cfg.Chat != nil {
+			s.cfg.Chat.Detach(old)
+		}
+		delete(s.matches, old.ID)
+		s.current = nil
+		return old
+	}
+	// Over and idle: the old match stays viewable, but its chat stops like on the forced
+	// path, so a tab left on it cannot spend chat replies.
+	if s.cfg.Chat != nil {
+		s.cfg.Chat.Detach(old)
+	}
+	return noOld
+}
 
 func runDirExists(dir string) bool {
 	_, err := os.Stat(dir)

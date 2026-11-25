@@ -56,13 +56,19 @@ type fakeLauncher struct {
 	restarts []*match.Match
 	stops    []*match.Match
 	busy     map[*match.Match]bool
+	// onStop, when set, runs after Stop is recorded (outside f.mu) and is Stop's result.
+	onStop func(*match.Match) error
 }
 
 func (f *fakeLauncher) Stop(m *match.Match) error {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.stops = append(f.stops, m)
 	delete(f.busy, m)
+	hook := f.onStop
+	f.mu.Unlock()
+	if hook != nil {
+		return hook(m)
+	}
 	return nil
 }
 
@@ -787,5 +793,90 @@ func TestWSChatWithoutChatService(t *testing.T) {
 	}
 	if s.Match(id).ChatEnabled() {
 		t.Fatal("chat switched on without a chat service")
+	}
+}
+
+// A slow agent stop (up to 10 s in the real launcher) must not hold the server lock:
+// match lookups (WS, MCP) answer while it runs, and a second create waits, then sees
+// the new match instead of starting a third one.
+func TestForceStopDoesNotBlockLookups(t *testing.T) {
+	s, ts, l := newTestServer(t)
+	_, old := createMatch(t, ts)
+	entered, release := make(chan struct{}), make(chan struct{})
+	var releaseOnce sync.Once
+	unblock := func() { releaseOnce.Do(func() { close(release) }) }
+	t.Cleanup(unblock) // runs before the test server closes, so a failure never hangs
+	l.mu.Lock()
+	l.onStop = func(*match.Match) error {
+		close(entered)
+		<-release
+		return nil
+	}
+	l.mu.Unlock()
+
+	type result struct {
+		code int
+		id   string
+	}
+	forced := make(chan result, 1)
+	go func() {
+		code, id, _ := postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro","force":true}`)
+		forced <- result{code, id}
+	}()
+	<-entered
+
+	looked := make(chan *match.Match, 1)
+	go func() { looked <- s.Match(old) }()
+	select {
+	case m := <-looked:
+		if m != nil {
+			t.Fatal("forced-out match still found while its agent stops")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("s.Match blocked while the old agent was stopping")
+	}
+
+	second := make(chan int, 1)
+	go func() {
+		code, _, _ := postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro"}`)
+		second <- code
+	}()
+	select {
+	case code := <-second:
+		t.Fatalf("second create finished (code %d) while the first was still stopping", code)
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	unblock()
+	r := <-forced
+	if r.code != 200 || r.id == "" || r.id == old {
+		t.Fatalf("forced create: code=%d id=%q", r.code, r.id)
+	}
+	if code := <-second; code != http.StatusConflict {
+		t.Fatalf("second create code = %d, want 409 (the new match is running)", code)
+	}
+	if n, _ := l.counts(); n != 2 {
+		t.Fatalf("starts = %d, want 2", n)
+	}
+}
+
+// An agent that will not exit no longer blocks a new match: the old match is closed
+// and dropped anyway, and the error is only logged.
+func TestForceStopErrorStillCreates(t *testing.T) {
+	s, ts, l := newTestServer(t)
+	_, old := createMatch(t, ts)
+	oldMatch := s.Match(old)
+	l.mu.Lock()
+	l.onStop = func(*match.Match) error { return errors.New("agent process did not exit after kill") }
+	l.mu.Unlock()
+	code, id, _ := postMatch(t, ts, `{"human_deck":"balanced","agent_deck":"aggro","force":true}`)
+	if code != 200 || id == "" || id == old {
+		t.Fatalf("code=%d id=%q old=%q", code, id, old)
+	}
+	if s.Match(old) != nil {
+		t.Fatal("old match still in the map after a failed stop")
+	}
+	if _, err := oldMatch.Play(oldMatch.Human, "end_turn", ""); !errors.Is(err, match.ErrClosed) {
+		t.Fatalf("old match Play err = %v, want match.ErrClosed", err)
 	}
 }
