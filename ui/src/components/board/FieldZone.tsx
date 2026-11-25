@@ -32,6 +32,7 @@ export interface FieldZoneProps {
 export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false, sacrifice }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit)) : "trống"];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
+	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
 	const open = pickable && !unit;
@@ -72,7 +73,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
-			{unit?.counters?.length ? (
+			{unit?.counters?.length || unit?.extra_attacks ? (
 				// Never over the stats row: an attack card (112 tall) takes the zone, so the pills sit over the top of its art;
 				// a defense card is turned sideways and leaves a band under it. The name above already says them: sight only.
 				<Box
@@ -85,7 +86,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 					zIndex="1"
 					pointerEvents="none"
 				>
-					<CounterPills counters={unit.counters} compact />
+					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} compact />
 				</Box>
 			) : null}
 			{unit ? (

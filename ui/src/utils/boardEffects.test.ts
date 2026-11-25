@@ -171,6 +171,17 @@ describe("boardEffects", () => {
 		]);
 	});
 
+	it("an effect summon from the graveyard flies from the graveyard", () => {
+		const before = view({ hand: [card("archer")], field: [null, null, null] }, {});
+		const step: Step = {
+			entries: [ev(1, { type: "summon", card: card("knight"), detail: "attack", slot: 0, from: "grave" })],
+			view: view({ hand: [card("archer")], field: [unit("knight"), null, null] }, {}),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([{ kind: "summon", owner: "me", to: { row: "myField", idx: 0 }, card: card("knight"), from: "grave" }]);
+	});
+
 	it("claude's effect summon from the deck flies from its deck", () => {
 		const before = view({}, {});
 		const step: Step = { entries: [ev(1, { type: "summon", player: 1, card: card("archer"), slot: 1, from: "deck" })], view: before, legal: [], before };

@@ -23,6 +23,9 @@ var ErrBadToken = errors.New("bad token summon")
 // maxATKGain caps one AddATK call.
 const maxATKGain = 9
 
+// maxHPPayment is the most HP one PayHP call may pay.
+const maxHPPayment = 99
+
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
@@ -35,12 +38,20 @@ var ErrBadSacrifice = errors.New("bad self-sacrifice")
 // ErrBadSummon is returned by SummonCard for a summon the rules do not allow.
 var ErrBadSummon = errors.New("bad card summon")
 
+// ErrBadPayment is returned when an effect's HP payment is refused; nothing is paid.
+var ErrBadPayment = errors.New("bad hp payment")
+
+// ErrBadExtraAttack is returned when an effect may not grant an extra attack.
+var ErrBadExtraAttack = errors.New("bad extra attack")
+
 // Zone names one of the owner's own card piles an effect may look into or take from.
 type Zone string
 
 const (
 	ZoneHand Zone = "hand"
 	ZoneDeck Zone = "deck"
+	// ZoneGrave is the owner's own graveyard (discard), oldest first.
+	ZoneGrave Zone = "grave"
 )
 
 // EffectAPI is what an effect may do to the game. Every call goes through the
@@ -75,13 +86,14 @@ type EffectAPI interface {
 	// field monster (per_turn); a graveyard activation gets an error. A unit that left the
 	// field gains nothing, without an error.
 	AddATK(n int) error
-	// HasCard reports whether the owner's own hand or deck holds a card with this id. It
+	// HasCard reports whether the owner's own hand, deck or graveyard holds a card with this id. It
 	// never looks at the opponent's cards and tells nothing about order or count; an unknown
 	// zone is false. Like HandCards it answers only while Private() is true; elsewhere false.
 	HasCard(zone Zone, id string) bool
-	// SummonCard takes the first card with this id from the owner's own hand (lowest index)
-	// or deck (nearest the top) and places it in the owner's empty slot. It works only inside
-	// OnChoice. A deck take reshuffles the deck with the match RNG. It ignores the card's
+	// SummonCard takes the first card with this id from the owner's own hand (lowest index),
+	// deck (nearest the top) or graveyard (oldest) and places it in the owner's empty slot. It
+	// works only inside OnChoice. A deck take reshuffles the deck with the match RNG; a
+	// graveyard take shuffles nothing. It ignores the card's
 	// cost, does not use up the turn's summon, and the unit may attack but cannot change
 	// stance in the turn it appears. A refused summon moves nothing.
 	SummonCard(zone Zone, id string, slot int, stance Stance) error
@@ -112,6 +124,16 @@ type EffectAPI interface {
 	// sacrifice event, no destroy and no Bị phá; Xuống mộ fires. It works only inside OnChoice,
 	// once, while that same unit is still in its slot; anything else is an error and moves nothing.
 	SacrificeSelf() error
+	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
+	// máu. It works only inside OnActivate and only while the owner's HP is above n, so it never
+	// ends the game; anything else is an error and pays nothing.
+	PayHP(n int) error
+	// GrantExtraAttack gives the field unit running a per_turn activation one more attack this
+	// turn (Unit.ExtraAttacks). Anywhere else, or once the unit has left the field, it is an
+	// error.
+	GrantExtraAttack() error
+	// OwnerHP is the owner's HP. It is public, so every hook may read it, can_activate included.
+	OwnerHP() int
 }
 
 // ActivationGate is implemented by an Effects that can keep a Mỗi lượt (per_turn) activation
@@ -122,12 +144,18 @@ type ActivationGate interface {
 	CanActivate(api EffectAPI, owner PlayerID, card Card) bool
 }
 
+// FieldBonus is what a Trên sân (on_field) effect gives: Self to its own unit, Others to every
+// other unit on its owner's field, tokens included.
+type FieldBonus struct {
+	Self, Others int
+}
+
 // FieldEffects is implemented by an Effects that runs continuous Trên sân (on_field)
 // effects. The engine type-asserts it; an Effects without it gives every unit an aura of 0.
 type FieldEffects interface {
-	// OnField returns the ATK bonus of a field unit with trigger on_field, read whenever the
-	// engine needs that unit's ATK. It must not change the game.
-	OnField(api EffectAPI, owner PlayerID, card Card) int
+	// OnField returns the ATK bonuses of a field unit with trigger on_field, read whenever the
+	// engine needs the ATK of a unit on that field. It must not change the game.
+	OnField(api EffectAPI, owner PlayerID, card Card) FieldBonus
 }
 
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
@@ -154,7 +182,20 @@ type Effects interface {
 	// OnTurnEnd runs at the start of the owner's End phase for each of the owner's field
 	// monsters with trigger turn_end, after the own_turn_end self-destructs, in slot order.
 	OnTurnEnd(api EffectAPI, owner PlayerID, card Card)
+	// OnAttack runs when a monster with trigger attack attacks a monster and a battle follows
+	// (not on a direct attack, not when the target destroyed itself on targeted). It returns
+	// what the attacked monster fights at in that battle only. It must not change the game.
+	OnAttack(api EffectAPI, owner PlayerID, card Card) AttackMod
 }
+
+// AttackMod is a Khi tấn công modifier: added to the attacked monster's effective ATK and DEF
+// for one battle, each result floored at 0. Each value is MinAttackMod..0.
+type AttackMod struct {
+	TargetATK, TargetDEF int
+}
+
+// MinAttackMod is the lowest value of an AttackMod field.
+const MinAttackMod = -9
 
 // Option configures a Game at New.
 type Option func(*Game)
@@ -175,6 +216,7 @@ const (
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
 	hookGate                      // read-only: may only read its own unit's counters (Counter)
+	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -209,7 +251,7 @@ type selfSource struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -273,6 +315,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed in on_field", ErrBadToken)
 	case a.hook == hookGate:
 		return fmt.Errorf("%w: not allowed in can_activate", ErrBadToken)
+	case a.hook == hookAttack:
+		return fmt.Errorf("%w: not allowed in on_attack", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
@@ -408,13 +452,15 @@ func (a effectAPI) AddCounter(kind string) error {
 	return nil
 }
 
-// pile returns the owner's own hand or deck for zone, or nil for an unknown zone.
+// pile returns the owner's own hand, deck or graveyard for zone, or nil for an unknown zone.
 func (a effectAPI) pile(zone Zone) *[]Card {
 	switch zone {
 	case ZoneHand:
 		return &a.g.hands[a.owner]
 	case ZoneDeck:
 		return &a.g.decks[a.owner]
+	case ZoneGrave:
+		return &a.g.discard[a.owner]
 	}
 	return nil
 }
@@ -434,20 +480,43 @@ func (a effectAPI) CountOwnField(name, contains string, excludeSelf bool) int {
 	return n
 }
 
-// atkAura is the Trên sân ATK bonus of p's unit in slot: what its on_field effect returns,
-// clamped to 0..MaxATK; 0 for an empty slot, a token, a card without an on_field effect, or
-// an Effects that runs no continuous effects.
+// atkAura is the Trên sân ATK bonus of p's unit in slot: its own on_field Self plus the Others
+// of every other unit on p's field with an on_field effect, clamped to 0..MaxATK. A token
+// receives others' aura but never gives one; an empty slot or an Effects that runs no
+// continuous effects gets 0.
 func (g *Game) atkAura(p PlayerID, slot int) int {
+	if g.fields[p][slot] == nil {
+		return 0
+	}
+	total := 0
+	for s := range g.fields[p] {
+		b, ok := g.fieldBonus(p, s)
+		if !ok {
+			continue
+		}
+		if s == slot {
+			total += max(b.Self, 0)
+		} else {
+			total += max(b.Others, 0)
+		}
+		total = min(total, MaxATK)
+	}
+	return total
+}
+
+// fieldBonus runs the on_field effect of p's unit in slot; false for an empty slot, a token, a
+// card without an on_field effect, or an Effects that runs no continuous effects.
+func (g *Game) fieldBonus(p PlayerID, slot int) (FieldBonus, bool) {
 	u := g.fields[p][slot]
 	if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerOnField) || g.effects == nil || !g.effects.Handles(u.Card.ID) {
-		return 0
+		return FieldBonus{}, false
 	}
 	fe, ok := g.effects.(FieldEffects)
 	if !ok {
-		return 0
+		return FieldBonus{}, false
 	}
 	api := effectAPI{g: g, hook: hookField, owner: p, card: u.Card, slot: slot, unit: u}
-	return min(max(fe.OnField(api, p, u.Card), 0), MaxATK)
+	return fe.OnField(api, p, u.Card), true
 }
 
 // effectiveATK is the ATK p's unit in slot fights with: the card's ATK, its ATKBonus and its
@@ -488,10 +557,14 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 	c := (*pile)[i]
 	*pile = slices.Delete(*pile, i, i+1)
 	from := ""
-	if zone == ZoneDeck {
+	switch zone {
+	case ZoneDeck:
 		d := *pile
 		g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
 		from = string(ZoneDeck)
+	case ZoneGrave:
+		from = string(ZoneGrave) // the graveyard keeps its order: no shuffle
+		g.dropGraveMark(a.owner, i)
 	}
 	g.placeEffectUnit(a.owner, slot, stance, c, from)
 	if zone == ZoneDeck {
@@ -499,4 +572,60 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 		g.emit(Event{Player: a.owner, Type: EvShuffle})
 	}
 	return nil
+}
+
+// dropGraveMark keeps p's Dưới mộ marks on their cards after the graveyard card at index i left:
+// i's mark goes and every later mark moves down by one.
+func (g *Game) dropGraveMark(p PlayerID, i int) {
+	if g.graveUsed[p] == nil {
+		return
+	}
+	marks := map[int]bool{}
+	for idx, used := range g.graveUsed[p] {
+		switch {
+		case !used || idx == i:
+		case idx > i:
+			marks[idx-1] = true
+		default:
+			marks[idx] = true
+		}
+	}
+	g.graveUsed[p] = marks
+}
+
+func (a effectAPI) PayHP(n int) error {
+	g := a.g
+	switch {
+	case a.hook != hookActivate:
+		return fmt.Errorf("%w: only allowed in on_activate", ErrBadPayment)
+	case n < 1 || n > maxHPPayment:
+		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadPayment, maxHPPayment, n)
+	case g.over || !validPlayer(a.owner):
+		return fmt.Errorf("%w: game over", ErrBadPayment)
+	case g.hp[a.owner] <= n:
+		return fmt.Errorf("%w: HP %d is not above %d", ErrBadPayment, g.hp[a.owner], n)
+	}
+	g.hp[a.owner] -= n
+	g.emit(Event{Player: a.owner, Type: EvCost, Amount: n, Detail: "hp"})
+	return nil
+}
+
+func (a effectAPI) GrantExtraAttack() error {
+	switch {
+	case a.hook != hookActivate || a.trigger != TriggerPerTurn:
+		return fmt.Errorf("%w: only allowed in a per_turn activation", ErrBadExtraAttack)
+	case a.g.over:
+		return fmt.Errorf("%w: game over", ErrBadExtraAttack)
+	case !a.onField():
+		return fmt.Errorf("%w: the unit left the field", ErrBadExtraAttack)
+	}
+	a.unit.ExtraAttacks++
+	return nil
+}
+
+func (a effectAPI) OwnerHP() int {
+	if !validPlayer(a.owner) {
+		return 0
+	}
+	return a.g.hp[a.owner]
 }

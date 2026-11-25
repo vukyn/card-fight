@@ -355,3 +355,20 @@ func TestPromptCountersAndEvolutions(t *testing.T) {
 		t.Error("CLAUDE.md claims a unit holds at most 2 kinds of counter")
 	}
 }
+
+func TestPromptEliteAndDarkKnight(t *testing.T) {
+	m := newTestMatch(t, "m-elite")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Khi tấn công", "extra_attacks", "Elite Swordsman", "Dark Knight", "Từ mộ", "mọi quái khác", "phí mất 2 HP"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

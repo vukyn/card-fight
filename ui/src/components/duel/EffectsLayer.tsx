@@ -91,13 +91,13 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 			}
 			case "summon": {
 				const hand = rect(ANCHOR.hand(effect.owner));
-				const deck = rect(ANCHOR.pile(effect.owner, "deck"));
+				const pile = effect.from ? rect(ANCHOR.pile(effect.owner, effect.from === "grave" ? "discard" : "deck")) : undefined;
 				const to = rect(targetSelector(effect.to));
-				// A card an effect took from the deck leaves from the deck pile; your card from its
+				// A card an effect took from the deck or graveyard leaves from that pile; your card from its
 				// own place in the hand row; Claude's from its hand counter.
 				const from =
-					effect.from === "deck"
-						? deck
+					effect.from
+						? pile
 						: hand && effect.handIdx !== undefined && effect.handCount
 							? new DOMRect(hand.left + ((effect.handIdx + 0.5) * hand.width) / effect.handCount, hand.top, 0, hand.height)
 							: hand;

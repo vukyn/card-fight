@@ -100,10 +100,12 @@ const (
 	TriggerOnField = engine.TriggerOnField
 	// TriggerTurnEnd: runs at the start of the owner's End phase while the monster is on the field.
 	TriggerTurnEnd = engine.TriggerTurnEnd
+	// TriggerAttack: runs when the monster attacks a monster, before the battle.
+	TriggerAttack = engine.TriggerAttack
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".

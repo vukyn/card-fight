@@ -48,4 +48,5 @@ export const KEYWORDS: Keyword[] = [
     in_text: true,
   },
   { id: "turn_end", label: "Cuối lượt", color: "keyword.turn_end", explain: "Kích hoạt tự động ở cuối lượt của chủ lá, khi quái này đang trên field." },
+  { id: "attack", label: "Khi tấn công", color: "keyword.attack", explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." },
 ];

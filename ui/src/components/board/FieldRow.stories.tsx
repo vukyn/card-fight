@@ -92,6 +92,33 @@ export const Counters: Story = {
 	},
 };
 
+/** Extra attacks draw as a "+N lượt đánh" pill in the counter row, clear of ATK/DEF, in either stance; with counters it stays one row. */
+export const ExtraAttacks: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), extra_attacks: 1 },
+			{ ...unit("wolf_pup", "defense"), extra_attacks: 2, counters: [{ kind: "evil", label: "Ác", count: 1 }] },
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("+1 lượt đánh")).toBeInTheDocument();
+		await expect(canvas.getByText("+2 lượt đánh")).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 1, Knight.*\+1 lượt đánh/)).toBeInTheDocument();
+		await expectNoOverlap(canvasElement);
+		for (const index of [0, 1]) {
+			const zone = canvasElement.querySelector<HTMLElement>(`[data-zone="${index}"]`)!;
+			const pillBox = zone.querySelector<HTMLElement>("[data-counters]")!.getBoundingClientRect();
+			const stats = zone.querySelector<HTMLElement>("[data-atk-value]")!.parentElement!.parentElement!.getBoundingClientRect();
+			await expect(overlaps(pillBox, stats)).toBe(false);
+		}
+		// Counters and the extra-attack pill share one row.
+		const tops = [...canvasElement.querySelectorAll<HTMLElement>('[data-zone="1"] [data-counter], [data-zone="1"] [data-extra-attacks]')].map((pill) => Math.round(pill.getBoundingClientRect().top));
+		await expect(tops).toHaveLength(2);
+		await expect(new Set(tops).size).toBe(1);
+	},
+};
+
 /** A unit with an ATK bonus draws the effective ATK and a separate "+N" pill; its name says both. */
 export const AtkBonus: Story = {
 	args: {

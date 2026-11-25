@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -43,6 +44,9 @@ const maxDraw = 5
 
 // maxATKGain caps one add_atk call.
 const maxATKGain = 9
+
+// maxHPPayment caps one pay_hp call; the engine refuses anything not below the owner's HP.
+const maxHPPayment = 99
 
 // offerTriggers are the effects that may offer a decision.
 var offerTriggers = map[string]bool{
@@ -89,7 +93,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions || hook == hookField || hook == hookGate {
+		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack {
 			L.RaiseError("draw is not allowed in %s", hook)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
@@ -173,7 +177,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
-		if hook == hookGate {
+		if hook == hookGate || hook == hookAttack {
 			L.RaiseError("summon_token is not allowed in %s", hook)
 		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
@@ -276,6 +280,32 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			L.RaiseError("add_counter: %v", err)
 		}
 		return 0
+	}))
+	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "pay_hp(n)", 1)
+		if hook != hookActivate {
+			L.RaiseError("pay_hp is only allowed in %s, not in %s", hookActivate, hook)
+		}
+		n := intArg(L, "pay_hp", 1, "n", 1, maxHPPayment)
+		if err := api.PayHP(n); err != nil {
+			L.RaiseError("pay_hp: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("grant_extra_attack", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "grant_extra_attack()", 0)
+		if hook != hookActivate || trigger != cards.TriggerPerTurn {
+			L.RaiseError("grant_extra_attack is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, hook, trigger)
+		}
+		if err := api.GrantExtraAttack(); err != nil {
+			L.RaiseError("grant_extra_attack: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("owner_hp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "owner_hp()", 0)
+		L.Push(lua.LNumber(api.OwnerHP()))
+		return 1
 	}))
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)
@@ -406,11 +436,11 @@ func stringArg(L *lua.LState, fn string, i int, name string) string {
 	return string(v)
 }
 
-// zoneArg returns argument i as a zone ("hand" or "deck"), or raises a script error.
+// zoneArg returns argument i as a zone ("hand", "deck" or "grave"), or raises a script error.
 func zoneArg(L *lua.LState, fn string, i int) engine.Zone {
 	z := engine.Zone(stringArg(L, fn, i, "zone"))
-	if z != engine.ZoneHand && z != engine.ZoneDeck {
-		L.RaiseError("%s: zone must be \"hand\" or \"deck\", got %q", fn, string(z))
+	if z != engine.ZoneHand && z != engine.ZoneDeck && z != engine.ZoneGrave {
+		L.RaiseError("%s: zone must be \"hand\", \"deck\" or \"grave\", got %q", fn, string(z))
 	}
 	return z
 }
@@ -422,4 +452,67 @@ func stringField(L *lua.LState, fn string, t *lua.LTable, key string) string {
 		L.RaiseError("%s: card.%s must be a string, got %s", fn, key, t.RawGetString(key).String())
 	}
 	return string(v)
+}
+
+// fieldResult reads what on_field returned: an integer from 0 to engine.MaxATK (the unit's own
+// bonus) or a table holding exactly the keys self and others, each such an integer.
+func fieldResult(v lua.LValue) (engine.FieldBonus, error) {
+	if n, ok := fieldInt(v); ok {
+		return engine.FieldBonus{Self: n}, nil
+	}
+	bad := fmt.Errorf("must return an integer from 0 to %d or { self = n, others = m }, got %s", engine.MaxATK, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.FieldBonus{}, bad
+	}
+	keys := 0
+	t.ForEach(func(lua.LValue, lua.LValue) { keys++ })
+	self, okSelf := fieldInt(t.RawGetString("self"))
+	others, okOthers := fieldInt(t.RawGetString("others"))
+	if keys != 2 || !okSelf || !okOthers {
+		return engine.FieldBonus{}, bad
+	}
+	return engine.FieldBonus{Self: self, Others: others}, nil
+}
+
+// fieldInt reports whether v is an integer from 0 to engine.MaxATK, and returns it.
+func fieldInt(v lua.LValue) (int, bool) {
+	n, ok := v.(lua.LNumber)
+	f := float64(n)
+	if !ok || f != math.Trunc(f) || f < 0 || f > engine.MaxATK {
+		return 0, false
+	}
+	return int(f), true
+}
+
+// attackResult reads what on_attack returned: a table whose only keys are target_atk and
+// target_def, each an integer from engine.MinAttackMod to 0; a missing key is 0.
+func attackResult(v lua.LValue) (engine.AttackMod, error) {
+	bad := fmt.Errorf("must return { target_atk = a, target_def = d } with integers from %d to 0, got %s", engine.MinAttackMod, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.AttackMod{}, bad
+	}
+	var mod engine.AttackMod
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		n, isNum := val.(lua.LNumber)
+		f := float64(n)
+		if !isNum || f != math.Trunc(f) || f < engine.MinAttackMod || f > 0 {
+			valid = false
+			return
+		}
+		switch k {
+		case lua.LString("target_atk"):
+			mod.TargetATK = int(f)
+		case lua.LString("target_def"):
+			mod.TargetDEF = int(f)
+		default:
+			valid = false
+		}
+	})
+	if !valid {
+		return engine.AttackMod{}, bad
+	}
+	return mod, nil
 }

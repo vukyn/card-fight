@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"math"
 	"os"
 	"slices"
 	"strings"
@@ -45,6 +44,7 @@ const (
 	hookActivate  = "on_activate"
 	hookField     = "on_field" // continuous Trên sân: returns the unit's ATK bonus; read-only
 	hookTurnEnd   = "on_turn_end"
+	hookAttack    = "on_attack" // Khi tấn công: returns the attacked monster's battle modifier; read-only
 	// hookGate is the optional activation gate of a per_turn effect: it returns whether the
 	// unit may activate now. It is read-only: only counter works there.
 	hookGate    = "can_activate"
@@ -53,10 +53,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -68,6 +68,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerFromGraveyard: hookActivate,
 	cards.TriggerOnField:       hookField,
 	cards.TriggerTurnEnd:       hookTurnEnd,
+	cards.TriggerAttack:        hookAttack,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -357,6 +358,31 @@ func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card eng
 	}, nil))
 }
 
+// OnAttack runs the card's on_attack hook and returns the modifier the attacked monster fights
+// at in this battle. The hook returns { target_atk = a, target_def = d }, each an integer from
+// engine.MinAttackMod to 0 (a missing key is 0); any other result, a script error or the
+// deadline is logged with the card id (rate-limited like on_field) and gives no modifier. It
+// is read-only: only counter and free_slots work there.
+func (r *Runner) OnAttack(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) engine.AttackMod {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return engine.AttackMod{}
+	}
+	var mod engine.AttackMod
+	err := r.call(s, hookAttack, 1, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookAttack, cards.TriggerAttack, api, owner, card)}
+	}, func(L *lua.LState) error {
+		m, err := attackResult(L.Get(-1))
+		mod = m
+		return err
+	})
+	if err != nil {
+		r.logLimitedErr(card, s, hookAttack, err)
+		return engine.AttackMod{}
+	}
+	return mod
+}
+
 // OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is
 // per_turn or from_graveyard; add_atk is allowed only for per_turn (the source is on the field).
 func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger string) {
@@ -369,31 +395,27 @@ func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card en
 	}, nil))
 }
 
-// OnField runs the card's on_field hook and returns the unit's Trên sân ATK bonus. The hook
-// must return an integer from 0 to engine.MaxATK; any other result, a script error or the
-// deadline is logged with the card id and counts as 0. It is read-only: draw, offer,
-// summon_token, summon_card and add_atk raise there.
-func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) int {
+// OnField runs the card's on_field hook and returns the unit's Trên sân ATK bonuses. The hook
+// returns an integer from 0 to engine.MaxATK (its own bonus) or a table { self = n, others = m }
+// with both integers in that range (others go to every other unit on the owner's field); any
+// other result, a script error or the deadline is logged with the card id and counts as 0. It
+// is read-only: draw, offer, summon_token, summon_card and add_atk raise there.
+func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) engine.FieldBonus {
 	s, ok := r.script(card.ID)
 	if !ok {
-		return 0
+		return engine.FieldBonus{}
 	}
-	bonus := 0
+	var bonus engine.FieldBonus
 	err := r.call(s, hookField, 1, func(L *lua.LState) []lua.LValue {
 		return []lua.LValue{newCtx(L, r.tokens, hookField, cards.TriggerOnField, api, owner, card)}
 	}, func(L *lua.LState) error {
-		v := L.Get(-1)
-		n, ok := v.(lua.LNumber)
-		f := float64(n)
-		if !ok || f != math.Trunc(f) || f < 0 || f > engine.MaxATK {
-			return fmt.Errorf("must return an integer from 0 to %d, got %s", engine.MaxATK, v.String())
-		}
-		bonus = int(f)
-		return nil
+		b, err := fieldResult(L.Get(-1))
+		bonus = b
+		return err
 	})
 	if err != nil {
 		r.logLimitedErr(card, s, hookField, err)
-		return 0
+		return engine.FieldBonus{}
 	}
 	return bonus
 }

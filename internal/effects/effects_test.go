@@ -43,7 +43,31 @@ type recAPI struct {
 
 	count     int      // CountOwnField's answer
 	countArgs []string // "<name>|<contains>|<excludeSelf>" per CountOwnField call
+
+	paid     []int // n per PayHP call
+	payErr   error // PayHP's error, when set
+	extra    int   // GrantExtraAttack calls
+	extraErr error // GrantExtraAttack's error, when set
+	hp       int   // OwnerHP's answer
 }
+
+func (a *recAPI) PayHP(n int) error {
+	if a.payErr != nil {
+		return a.payErr
+	}
+	a.paid = append(a.paid, n)
+	return nil
+}
+
+func (a *recAPI) GrantExtraAttack() error {
+	if a.extraErr != nil {
+		return a.extraErr
+	}
+	a.extra++
+	return nil
+}
+
+func (a *recAPI) OwnerHP() int { return a.hp }
 
 func (a *recAPI) CountOwnField(name, contains string, excludeSelf bool) int {
 	a.countArgs = append(a.countArgs, fmt.Sprintf("%s|%s|%v", name, contains, excludeSelf))

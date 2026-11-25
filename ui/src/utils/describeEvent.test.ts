@@ -17,6 +17,8 @@ describe("describeEvent", () => {
 		["summon without detail", ev({ type: "summon", card: slime }), 0, "Bạn summon Slime"],
 		["summon into a slot", ev({ type: "summon", card: slime, detail: "attack", slot: 1 }), 0, "Bạn summon Slime vào ô 2 (attack)"],
 		["summon into slot 0", ev({ type: "summon", player: 1, card: slime, slot: 0 }), 0, "Claude summon Slime vào ô 1"],
+		["summon from the graveyard", ev({ type: "summon", card: slime, detail: "attack", slot: 1, from: "grave" }), 0, "Bạn summon Slime từ mộ vào ô 2 (attack)"],
+		["attack with a modifier", ev({ type: "attack", card: slime, target: wolf, mod: "-2/-2" }), 0, "Bạn: Slime tấn công Wolf Pup (với −2/−2)"],
 		["draw without card", ev({ type: "draw", player: 1 }), 0, "Claude rút 1 lá"],
 		["draw with card", ev({ type: "draw", card: slime }), 0, "Bạn rút Slime"],
 		["discard", ev({ type: "discard", card: slime }), 0, "Bạn bỏ Slime"],

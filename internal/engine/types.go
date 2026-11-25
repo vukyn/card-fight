@@ -95,6 +95,7 @@ const (
 	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
 	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
 	TriggerTurnEnd       = "turn_end"       // Cuối lượt: a field monster, at the start of its owner's End phase
+	TriggerAttack        = "attack"         // Khi tấn công: a monster attacks a monster, before the battle
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -129,6 +130,10 @@ type Unit struct {
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
+	// ExtraAttacks is how many more attacks the unit may make this turn after its first one,
+	// granted by an effect; each attack after the first uses one. Reset at its owner's turn
+	// start.
+	ExtraAttacks int `json:"extra_attacks,omitempty"`
 	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like
 	// ATKBonus they belong to the unit and are lost when it leaves the field.
 	Counters map[string]int `json:"-"`
@@ -253,9 +258,14 @@ type Event struct {
 	// Label is the chosen option's label, on a decision answer event only, so both seats can
 	// name the choice even when the options were private.
 	Label string `json:"label,omitempty"`
-	// From is "deck" on the summon event of a card an effect took from the deck (EFX-006),
-	// so the UI flies it from the deck pile; empty everywhere else.
+	// From is "deck" or "grave" on the summon event of a card an effect took from the deck
+	// (EFX-006) or the graveyard (EFX-018), so the UI flies it from that pile; empty everywhere
+	// else.
 	From string `json:"from,omitempty"`
+	// Mod is the Khi tấn công modifier the attacked monster fights at, "<atk>/<def>" (e.g.
+	// "-2/-2"), on the attack event of a battle whose attacker's on_attack changed it; empty
+	// everywhere else.
+	Mod string `json:"mod,omitempty"`
 }
 
 var (

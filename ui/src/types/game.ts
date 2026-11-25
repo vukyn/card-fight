@@ -76,6 +76,8 @@ export interface Unit {
   atk_aura?: number;
   /** Counters on this unit; absent when it has none. */
   counters?: Counter[];
+  /** Extra attacks the unit may make this turn; absent when 0. */
+  extra_attacks?: number;
 }
 
 export interface SideView {
@@ -168,8 +170,10 @@ export interface GameEvent {
   label?: string;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;
-  /** Where an effect summon took the card from; only "deck" is sent (EFX-006). */
-  from?: "deck";
+  /** Where an effect summon took the card from; "deck" or "grave" (EFX-006); absent for a hand summon. */
+  from?: "deck" | "grave";
+  /** Attack events: ATK/DEF change the target takes for this battle, e.g. "-2/-2" (Dark Knight). */
+  mod?: string;
   reason?: string;
 }
 

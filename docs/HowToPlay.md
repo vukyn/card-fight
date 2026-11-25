@@ -115,6 +115,14 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 "Goblin" (trừ King, Q
 - Dragon Whelp: Tiêu diệt thì +1 counter Trưởng thành. Có 2 counter Trưởng thành thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Legendary Dragon từ tay hoặc deck.
 - Squire: Cuối lượt, nếu lượt này không tấn công thì +1 counter Thiện; Tiêu diệt thì +1 counter Ác. Có 2 counter Thiện hoặc Ác thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck.
 
+**Elite Swordsman, Dark Knight và đánh thêm.**
+- Elite Swordsman (Hiến tế 1): Trên sân, mọi quái khác của bạn, token cũng vậy, được +1 ATK; Bị phá thì Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck. Lấy từ mộ thì lá bay ra từ mộ của bạn và nhật ký ghi từ mộ.
+- Dark Knight (Hiến tế 1): Khi tấn công, quái bị tấn công mất 2 ATK và 2 DEF trong trận đó. Mỗi lượt, trả 2 HP để được tấn công thêm 1 lần; chỉ khi HP của bạn lớn hơn 2. Kích hoạt Dark Knight ở Main 2, hoặc khi sau đó nó không thể tấn công (đang Phòng thủ và bạn không đổi thế, hoặc đã bị chặn), là phí mất 2 HP.
+- ATK và DEF của quái bị tấn công không bao giờ xuống dưới 0 vì phần trừ này.
+- Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến ("khi bị nhắm đến").
+- Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.
+- Lượt đánh thêm hiện thành nhãn +N lượt đánh trên lá ở bàn (không che ATK và DEF) và trong chi tiết lá; hết lượt thì mất.
+
 **Hiệu ứng chủ động.** Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. **Mỗi lượt** dành cho quái đang trên field, **Dưới mộ** dành cho lá đang nằm trong mộ.
 - Chỉ kích hoạt được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.
 - Mỗi lá chỉ kích hoạt một lần mỗi lượt.
