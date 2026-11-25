@@ -32,7 +32,7 @@ export function CatalogDetail({ card, keywords, owned, onOpenScript, onOpenPromp
 			</Box>
 			<Flex gap="4" wrap="wrap" align="flex-start">
 				{card.printings.map((printing) => (
-					<Flex key={printing.style} direction="column" align="center" gap="1" w="40">
+					<Flex key={printing.style} direction="column" align="center" gap="1" w="44">
 						<CardFace card={cardOf(card)} image={printing.image} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} />
 						<Text fontSize="xs" color="panel.fg">
 							{PRINTING_LABEL[printing.style]}
