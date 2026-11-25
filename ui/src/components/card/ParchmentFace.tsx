@@ -38,7 +38,7 @@ const SPEC: Record<CardSize, {
 		nameY: "1cqw",
 		stat: "clamp(11px, 6.5cqw, 19px)",
 		statX: "5cqw",
-		effect: "clamp(9px, 4.6cqw, 13px)",
+		effect: "clamp(8px, 4cqw, 12px)",
 		artBorder: "clamp(1px, 1.3cqw, 3px)",
 	},
 };
