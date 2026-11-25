@@ -49,6 +49,13 @@ describe("missingArt / missingEffect", () => {
 		expect(missingEffect(knight)).toBe(true);
 		expect(missingEffect(goblin)).toBe(false);
 	});
+	it("a keyword alone counts as an effect", () => {
+		expect(missingEffect({ ...knight, taunt: true })).toBe(false);
+		expect(missingEffect({ ...knight, undying: 1 })).toBe(false);
+		expect(missingEffect({ ...knight, recall: true })).toBe(false);
+		expect(missingEffect({ ...knight, cost: { sacrifice: 1 } })).toBe(false);
+		expect(missingEffect({ ...knight, self_destruct: ["after_attack"] })).toBe(false);
+	});
 });
 
 describe("sortCatalog", () => {
@@ -94,6 +101,11 @@ describe("filterCatalog", () => {
 	it("effect yes includes a token only with text", () => {
 		const r = filterCatalog(all, { ...DEFAULT_FILTER, effect: "yes" });
 		expect(r.map((c) => c.id)).toEqual(["goblin_scout", "a_token"]);
+	});
+	it("effect yes/no counts a keyword-only card as having an effect", () => {
+		const recaller: CardInfo = { ...knight, id: "recaller", recall: true };
+		expect(filterCatalog([recaller], { ...DEFAULT_FILTER, effect: "yes" })).toEqual([recaller]);
+		expect(filterCatalog([recaller], { ...DEFAULT_FILTER, effect: "no" })).toEqual([]);
 	});
 	it("token only", () => {
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, token: "only" }).map((c) => c.id)).toEqual(["slime_token", "a_token"]);

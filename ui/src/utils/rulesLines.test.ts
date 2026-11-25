@@ -19,21 +19,21 @@ describe("rulesLines", () => {
 			"Xuống mộ: rút 1 lá.",
 		]);
 	});
-	it("puts the taunt line first", () => {
+	it("puts the cost first, then the taunt line", () => {
 		expect(rulesLines({ ...full, taunt: true }, KEYWORDS)).toEqual([
-			"Khiêu khích",
 			"Hiến tế (2) · Trả máu (3)",
+			"Khiêu khích",
 			"Tự huỷ: sau khi đánh, khi bị nhắm đến",
 			"Xuống mộ: rút 1 lá.",
 		]);
 		expect(rulesLines({ ...vanilla, taunt: true }, undefined)).toEqual(["Khiêu khích"]);
 	});
-	it("puts Bất tử (N) and Thu hồi right after taunt", () => {
+	it("puts Bất tử (N) and Thu hồi right after taunt, all after the cost", () => {
 		expect(rulesLines({ ...full, taunt: true, undying: 1, recall: true }, KEYWORDS)).toEqual([
+			"Hiến tế (2) · Trả máu (3)",
 			"Khiêu khích",
 			"Bất tử (1)",
 			"Thu hồi",
-			"Hiến tế (2) · Trả máu (3)",
 			"Tự huỷ: sau khi đánh, khi bị nhắm đến",
 			"Xuống mộ: rút 1 lá.",
 		]);

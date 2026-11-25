@@ -1,5 +1,6 @@
 import type { CardInfo, PrintingStyle, Rarity } from "../types/game";
 import type { CollectionEntry } from "../types/pack";
+import { hasRules } from "./rulesLines";
 
 export type Tri = "all" | "yes" | "no";
 
@@ -31,9 +32,12 @@ export function missingArt(card: CardInfo): boolean {
 	return card.printings.length === 0 || card.printings.some((printing) => !printing.image);
 }
 
-/** True for a real card without effect text; a token is never missing an effect. */
+/**
+ * True for a real card with no rules at all: no effect and no keyword (Khiêu khích, Bất tử, Thu hồi,
+ * a cost, Tự huỷ). A keyword alone counts as an effect. A token is never missing an effect.
+ */
 export function missingEffect(card: CardInfo): boolean {
-	return !card.token && !card.effects?.length;
+	return !card.token && !hasRules(card);
 }
 
 /** Series by code then number, tokens after every series (by id). Returns a new array. */
@@ -69,7 +73,7 @@ export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: Owned
 		if (f.rarity !== "all" && card.rarity !== f.rarity) return false;
 		if (f.art === "yes" && missingArt(card)) return false;
 		if (f.art === "no" && !missingArt(card)) return false;
-		if (f.effect === "yes" && !card.effects?.length) return false;
+		if (f.effect === "yes" && !hasRules(card)) return false;
 		if (f.effect === "no" && !missingEffect(card)) return false;
 		if (owned && f.owned === "yes" && ownedTotal(owned[card.id]) < 1) return false;
 		if (owned && f.owned === "no" && ownedTotal(owned[card.id]) >= 1) return false;

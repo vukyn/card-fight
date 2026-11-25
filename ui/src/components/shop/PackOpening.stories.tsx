@@ -267,7 +267,7 @@ export const OverviewTaunt: Story = {
 			expect(found).not.toBeNull();
 			return found as HTMLElement;
 		});
-		await expect(rules).toHaveTextContent(/^Khiêu khích · Hiến tế \(1\) · Tự huỷ: sau khi đánh/);
+		await expect(rules).toHaveTextContent(/^Hiến tế \(1\) · Khiêu khích · Tự huỷ: sau khi đánh/);
 	},
 };
 
