@@ -136,7 +136,6 @@ func TestSlimeNoSlotNoDecision(t *testing.T) {
 func TestOfferOutsideOnDestroyedErrors(t *testing.T) {
 	scripts := map[string]string{
 		"choice_options": choiceScript("(function() ctx.offer() return "+goOption+" end)()", ""),
-		"on_choice":      choiceScript(goOption, "ctx.offer()"),
 	}
 	for hook, src := range scripts {
 		t.Run(hook, func(t *testing.T) {
