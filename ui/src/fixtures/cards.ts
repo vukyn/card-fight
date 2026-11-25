@@ -15,7 +15,6 @@ const rows: Row[] = [
   ["slime", "Slime", 1, 2, "common", "/fixtures/missing-image.svg"],
   ["wolf_pup", "Wolf Pup", 2, 2, "common", "/fixtures/wolf.svg"],
   ["bat_swarm", "Bat Swarm", 3, 1, "common"],
-  ["elf_archer", "Elf Archer", 3, 1, "common"],
   ["goblin_warrior", "Goblin Warrior", 3, 3, "rare"],
   ["shield_bearer", "Shield Bearer", 2, 5, "rare"],
   ["archer", "Archer", 4, 2, "rare"],
@@ -36,6 +35,9 @@ const rows: Row[] = [
   ["goblin_king", "Goblin King", 8, 6, "legendary"],
   ["dark_knight", "Dark Knight", 8, 4, "epic"],
   ["battle_mage", "Battle Mage", 4, 5, "rare"],
+  ["elf_archer", "Elf Archer", 3, 1, "common"],
+  ["dark_elf", "Dark Elf", 2, 5, "common"],
+  ["treant", "Treant", 3, 7, "rare"],
 ];
 
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */

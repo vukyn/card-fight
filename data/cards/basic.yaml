@@ -82,6 +82,11 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: dark_elf.webp
+      - style: foil
+        image: dark_elf.webp
+      - style: fullart
+        image: dark_elf.webp
   - id: squire
     no: 7
     name: Squire
@@ -184,6 +189,11 @@ cards:
     rarity: rare
     printings:
       - style: normal
+        image: treant.webp
+      - style: foil
+        image: treant.webp
+      - style: fullart
+        image: treant.webp
   - id: elite_swordsman
     no: 15
     name: Elite Swordsman
