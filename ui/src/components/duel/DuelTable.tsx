@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
-import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, GameEvent, Keyword, PlayerView } from "@/types";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, GameEvent, Keyword, PlayerView } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { useOptionLabels, useReducedMotion } from "@/hooks";
@@ -231,7 +231,7 @@ function Ring({ rect, color, dashed = false }: { rect: DOMRect; color: string; d
 }
 
 /** The card a cursor position points at, read straight from the view. */
-function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string; atkBonus?: number } {
+function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string; atkBonus?: number; counters?: Counter[] } {
 	if (!cursor) return {};
 	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
 	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
@@ -239,7 +239,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
 	if (unit.attacked) parts.push("đã tấn công lượt này");
-	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit) };
+	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters };
 }
 
 /** The latest event of the other seat that carries a reason. */
@@ -332,7 +332,7 @@ export function DuelTable({
 
 	// While picking a summon slot the cursor sits on an empty slot, so the panel shows the hand card being summoned.
 	const placing = slotPicking ?? sacrificing;
-	const pointed: { card?: Card; note?: string; atkBonus?: number } = placing
+	const pointed: { card?: Card; note?: string; atkBonus?: number; counters?: Counter[] } = placing
 		? {
 				card: view.me.hand?.[placing.handIdx],
 				note: `Chọn ô để summon (${placing.stance === "attack" ? "Tấn công" : "Phòng thủ"})`,
@@ -341,6 +341,7 @@ export function DuelTable({
 	const hover = cardAt(view, hovered);
 	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
 	const detailBonus = detail ? undefined : hover.card ? hover.atkBonus : pointed.atkBonus;
+	const detailCounters = detail ? undefined : hover.card ? hover.counters : pointed.counters;
 	const detailNote = detail ? undefined : hover.card ? hover.note : pointed.note;
 	// A replayed step speaks for itself; otherwise the latest reasoned move of Claude.
 	const bubbleEvent = replay?.event ?? lastAgentReason(log, view.you);
@@ -474,7 +475,7 @@ export function DuelTable({
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
-					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} keywords={keywords} />}
+					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} counters={detailCounters} keywords={keywords} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}

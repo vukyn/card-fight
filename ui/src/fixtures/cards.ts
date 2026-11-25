@@ -44,6 +44,15 @@ const rows: Row[] = [
 const EFFECTS: Record<string, CardEffect[]> = {
   goblin_scout: [{ trigger: "graveyard", text: "rút 1 lá." }],
   goblin_queen: [{ trigger: "per_turn", text: 'Triệu hồi ĐB 1 "Goblin" (trừ King, Queen) từ tay.' }],
+  dragon_whelp: [
+    { trigger: "kill", text: "+1 counter Trưởng thành (tối đa 2)." },
+    { trigger: "per_turn", text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck." },
+  ],
+  squire: [
+    { trigger: "turn_end", text: "Nếu lượt này không tấn công: +1 counter Thiện (tối đa 2)." },
+    { trigger: "kill", text: "+1 counter Ác (tối đa 2)." },
+    { trigger: "per_turn", text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck." },
+  ],
   slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
 };
 

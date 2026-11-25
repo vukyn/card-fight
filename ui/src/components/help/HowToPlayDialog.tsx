@@ -624,6 +624,18 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					]}
 				/>
 			</Stack>
+			<Stack gap="3" data-testid="counters">
+				<SectionTitle>Counter và Cuối lượt</SectionTitle>
+				<Bullets
+					items={[
+						"Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành viên nhỏ dưới lá trên bàn, và trong chi tiết lá.",
+						"Counter mất khi quái rời field.",
+						"Cuối lượt: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.",
+						"Dragon Whelp: Tiêu diệt thì +1 counter Trưởng thành. Có 2 counter Trưởng thành thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Legendary Dragon từ tay hoặc deck.",
+						"Squire: Cuối lượt, nếu lượt này không tấn công thì +1 counter Thiện; Tiêu diệt thì +1 counter Ác. Có 2 counter Thiện hoặc Ác thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck.",
+					]}
+				/>
+			</Stack>
 			<Stack gap="3" data-testid="activated-effects">
 				<SectionTitle>Hiệu ứng chủ động</SectionTitle>
 				<Text>

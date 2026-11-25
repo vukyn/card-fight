@@ -64,6 +64,27 @@ export const Mixed: Story = {
 	},
 };
 
+/** Counters draw as small pills over the card's lower edge, on one row, and the slot's name lists them. */
+export const Counters: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), counters: [{ kind: "good", label: "Thiện", count: 1 }, { kind: "evil", label: "Ác", count: 2 }] },
+			{ ...unit("wolf_pup", "defense"), counters: [{ kind: "growth", label: "Trưởng thành", count: 2 }] },
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const first = canvasElement.querySelector<HTMLElement>('[data-zone="0"]')!;
+		await expect(within(first).getByText("Thiện 1")).toBeInTheDocument();
+		await expect(within(first).getByText("Ác 2")).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 1, Knight.*Thiện 1, Ác 2/)).toBeInTheDocument();
+		const pills = [...first.querySelectorAll<HTMLElement>("[data-counter]")].map((pill) => Math.round(pill.getBoundingClientRect().top));
+		await expect(new Set(pills).size).toBe(1);
+		await expect(canvasElement.querySelector('[data-zone="2"] [data-counters]')).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /** A unit with an ATK bonus draws the effective ATK and a separate "+N" pill; its name says both. */
 export const AtkBonus: Story = {
 	args: {

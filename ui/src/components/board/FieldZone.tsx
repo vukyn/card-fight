@@ -3,6 +3,7 @@ import type { Unit } from "@/types";
 import { CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
 import { cardLabel, unitBonus, type CardArtResult } from "@/utils";
+import { CounterPills } from "./CounterPills";
 import { ZONE_SIZE } from "./zone";
 
 export interface FieldZoneProps {
@@ -30,6 +31,7 @@ export interface FieldZoneProps {
  */
 export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, pickable = false, sacrifice }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit)) : "trống"];
+	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit && used) parts.push("đã dùng");
 	if (target) parts.push("mục tiêu hợp lệ");
 	const open = pickable && !unit;
@@ -70,6 +72,12 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
+			{unit?.counters && (
+				// Over the card's lower edge; the name above already says them, so the pills are for sight only.
+				<Box aria-hidden position="absolute" bottom="1" left="0" right="0" px="1" zIndex="1" pointerEvents="none">
+					<CounterPills counters={unit.counters} compact />
+				</Box>
+			)}
 			{unit ? (
 				<Box
 					aria-hidden

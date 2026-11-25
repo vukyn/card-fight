@@ -1,4 +1,5 @@
 export * from "./ActionMenu";
+export * from "./CounterPills";
 export * from "./FieldRow";
 export * from "./FieldZone";
 export * from "./Hand";
