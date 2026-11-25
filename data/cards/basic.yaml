@@ -117,6 +117,7 @@ cards:
     atk: 5
     def: 2
     rarity: common
+    recall: true
     printings:
       - style: normal
         image: shadow_assassin.webp
@@ -300,6 +301,8 @@ cards:
     atk: 7
     def: 6
     rarity: legendary
+    cost: { sacrifice: 2 }
+    undying: 1
     printings:
       - style: normal
         image: phoenix_warrior.webp

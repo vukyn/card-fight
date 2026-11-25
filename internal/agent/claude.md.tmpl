@@ -87,6 +87,12 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     nhưng lá tấn công vẫn tính là đã tấn công lượt này.
 - **Khiêu khích**: một quái có trường `taunt` trong view. Khi đối thủ còn ít nhất một quái Khiêu khích trên field (Attack hay Defense), đòn tấn công của bạn
   chỉ được chọn quái có Khiêu khích làm mục tiêu: `legal` chỉ liệt kê những mục tiêu đó (có nhiều quái Khiêu khích thì chọn được bất kỳ quái nào trong số đó). Đánh thẳng không đổi.
+- **Bất tử**: một quái có trường `undying` (N) trong view. Mỗi lượt, N lần đầu nó bị phá trong battle (tấn công hay bị tấn công) thì nó ở lại field
+  (event `protect`); sát thương vào HP vẫn tính, quái đánh nó không được Tiêu diệt. `undying_used` là số lần đã dùng trong lượt này; dùng hết thì
+  battle tiếp theo phá được nó. Lượt dùng hồi lại ở đầu mỗi lượt (của cả hai bên). Tự huỷ, Hiến tế và hiệu ứng phá không bị cản.
+- **Thu hồi**: một quái có trường `recall` trong view. Sau khi nó đánh xong (đánh thẳng hay battle đã tính sát thương) mà vẫn còn trên field, nó trở về
+  tay người sở hữu (event `return`, không tính là bị phá, mất ATK cộng thêm và counter). Muốn dùng lại phải summon thường. Mục tiêu tự huỷ vì
+  bị nhắm đến thì không có battle, nên nó không về tay.
 - **Tiêu diệt**: một lá có hiệu ứng `trigger` là `kill`. Chỉ kích hoạt khi chính quái đó tấn công, đòn đánh phá được quái của đối phương và nó còn sống
   (không kích hoạt khi đánh thẳng, khi hai bên cùng chết, hay khi nó đang phòng thủ; quái con bị phá cũng tính). Thứ tự: trận đấu, rồi Bị phá / Xuống mộ của quái bị phá,
   rồi Tiêu diệt (sự kiện `effect` với `detail` `kill`), rồi Tự huỷ `after_attack`.

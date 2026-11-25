@@ -143,6 +143,33 @@ export const OpeningDeal: Story = {
 	},
 };
 
+/** Thu hồi: your card flies face up from its slot back to your hand. */
+export const Return: Story = {
+	args: { effects: [{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") }] },
+	play: async () => {
+		await waitFor(() => expect(query('[data-effect="return"][data-owner="me"] [data-card="knight"]')).not.toBeNull());
+		await expectPlaysOnce('[data-effect="return"]', "boardFly");
+	},
+};
+
+/** Bất tử: Claude's unit used its last save in this step, so its slot's shield breaks and fades. */
+export const Protect: Story = {
+	args: {
+		...fromScenario(battle, {
+			...battle.view,
+			opponent: {
+				...battle.view.opponent,
+				field: battle.view.opponent.field.map((unit, index) => (index === 0 && unit ? { ...unit, card: { ...unit.card, undying: 1 }, undying_used: 1 } : unit)),
+			},
+		}),
+		effects: [{ kind: "protect", at: { row: "oppField", idx: 0 } }],
+	},
+	play: async () => {
+		await waitFor(() => expect(runs(query('[data-region="oppField"] [data-zone="0"] [data-shield-breaking]'), "shieldBreak")).toBe(true));
+		await expect(query('[data-region="oppField"] [data-zone="0"] [data-shield]')).toBeNull();
+	},
+};
+
 /** A deck summon then its shuffle: the card flies to its slot, then the deck shuffles. */
 export const DeckShuffle: Story = {
 	args: {

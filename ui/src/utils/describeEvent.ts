@@ -99,6 +99,10 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`));
 		case "sacrifice":
 			return line(who, plain(" hiến tế "), name);
+		case "protect":
+			return line(name, plain(" Bất tử: không bị phá"));
+		case "return":
+			return line(name, plain(" trở về tay"));
 		case "self_destruct": {
 			const id = e.detail ?? "";
 			const label = keywords?.find((keyword) => keyword.id === "self_destruct")?.conditions?.find((condition) => condition.id === id)?.label;

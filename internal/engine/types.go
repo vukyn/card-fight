@@ -34,6 +34,10 @@ type Card struct {
 	SelfDestruct []string `json:"self_destruct,omitempty"`
 	// Taunt makes the card the only legal attack target while its owner has one on the field.
 	Taunt bool `json:"taunt,omitempty"`
+	// Undying (Bất tử) is how many times per turn the unit survives being destroyed in battle; 0 = none.
+	Undying int `json:"undying,omitempty"`
+	// Recall (Thu hồi) returns the unit to its owner's hand once its attack has resolved.
+	Recall bool `json:"recall,omitempty"`
 }
 
 // Effect is one effect of a card: Trigger is when it fires ("destroyed", "graveyard",
@@ -130,6 +134,9 @@ type Unit struct {
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
+	// UndyingUsed counts the Bất tử saves made this turn (at most Card.Undying); reset for
+	// both players' units at every turn start.
+	UndyingUsed int `json:"undying_used,omitempty"`
 	// ExtraAttacks is how many more attacks the unit may make this turn after its first one,
 	// granted by an effect; each attack after the first uses one. Reset at its owner's turn
 	// start.
@@ -219,6 +226,8 @@ const (
 	EvDecision     EventType = "decision" // Detail "open" when a decision opens, else the chosen option id
 	EvGameOver     EventType = "game_over"
 	EvShuffle      EventType = "shuffle"   // a player's deck was shuffled; no card
+	EvProtect      EventType = "protect"   // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
+	EvReturn       EventType = "return"    // Thu hồi returned a unit to its owner's hand; Slot the slot it left
 	EvCoinToss     EventType = "coin_toss" // player = the toss winner, who chooses the order
 	EvOrder        EventType = "order"     // the toss winner chose; Detail "first" or "second"
 )

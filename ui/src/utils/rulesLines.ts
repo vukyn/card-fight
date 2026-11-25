@@ -8,6 +8,8 @@ const FALLBACK_LABEL: Record<string, string> = {
 	blood: "Trả máu",
 	self_destruct: "Tự huỷ",
 	taunt: "Khiêu khích",
+	undying: "Bất tử",
+	recall: "Thu hồi",
 };
 const FALLBACK_CONDITION: Record<string, string> = {
 	after_attack: "sau khi đánh",
@@ -50,10 +52,18 @@ export function costSuffix(part: CostPart): string {
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
 
-/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): taunt, cost, self-destruct, then one per effect. */
+/** The engine-rule keywords a card carries as data, in display order: Khiêu khích, Bất tử (N), Thu hồi. */
+export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: string; text: string }[] {
+	const out: { id: string; text: string }[] = [];
+	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
+	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
+	if (card.recall) out.push({ id: "recall", text: keywordLabel("recall", keywords) });
+	return out;
+}
+
+/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): taunt, Bất tử, Thu hồi, cost, self-destruct, then one per effect. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[] {
-	const lines: string[] = [];
-	if (card.taunt) lines.push(keywordLabel("taunt", keywords));
+	const lines: string[] = flagLines(card, keywords).map((flag) => flag.text);
 	const parts = costParts(card);
 	if (parts.length > 0) {
 		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`).join(" · "));

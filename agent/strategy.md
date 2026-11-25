@@ -25,4 +25,6 @@ Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bà
 - Hiệu ứng Mỗi lượt / Dưới mộ miễn phí và không tốn summon: nếu có `activate:*` trong `legal`, thường nên dùng mỗi lượt (một lần mỗi quái / mỗi lá trong mộ) trước khi kết thúc lượt, nhớ kiểm tra trước khi `end_turn`.
 - Legendary Dragon (Tiêu diệt: +1 ATK) cộng `atk_bonus` mỗi khi nó phá được một quái bằng đòn tấn công, nên cho nó đánh những mục tiêu nó thắng chắc để lớn dần; ATK thực tế là `card.atk` + `atk_bonus`, và mất khi nó rời field.
 - **Khiêu khích** (`taunt`) bảo vệ cả field: còn quái Khiêu khích thì chỉ đánh được chúng, nên phá chúng trước, và giữ quái Khiêu khích của bạn sống để che các lá quý.
+- **Bất tử** (`undying`): còn lượt (`undying_used` < `undying`) thì đánh nó chỉ gây sát thương, không phá được; muốn phá thì đánh nó nhiều lần trong cùng lượt, hoặc đánh quái khác trước.
+- **Thu hồi** (`recall`): quái của bạn về tay sau khi đánh, nên lượt sau phải summon lại (tốn lượt summon); dùng nó để đánh rồi rút về an toàn.
 - **Hiện diện** (`presence`): lá có Hiện diện chỉ summon được khi field của bạn có quái đúng tên (hoặc tên có chứa chữ) ghi trên lá, nên giữ quái XXX đó trên field trước khi định summon lá này; phá quái XXX của đối phương để chặn lá Hiện diện của họ.

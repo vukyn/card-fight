@@ -272,6 +272,24 @@ func TestWorkdirKeywords(t *testing.T) {
 	}
 }
 
+// TestWorkdirUndyingRecall: the rules name Bất tử and Thu hồi with their view fields (EFX-012, EFX-014).
+func TestWorkdirUndyingRecall(t *testing.T) {
+	m := newTestMatch(t, "m-undying")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"**Bất tử**", "`undying`", "`undying_used`", "**Thu hồi**", "`recall`"} {
+		if !strings.Contains(string(b), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 func TestWorkdirSetupPhase(t *testing.T) {
 	m := newTestMatch(t, "m-setup")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)

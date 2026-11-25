@@ -719,6 +719,23 @@ func TestChatSpeaksOnNotableEventOncePerTurn(t *testing.T) {
 	}
 }
 
+func TestDescribeProtectReturn(t *testing.T) {
+	m := defaultMatch(t)
+	phoenix, assassin := engine.Card{Name: "Phoenix Warrior"}, engine.Card{Name: "Shadow Assassin"}
+	for _, c := range []struct {
+		e    match.Entry
+		want string
+	}{
+		{match.Entry{Event: engine.Event{Type: engine.EvProtect, Player: m.Agent, Turn: 4, Card: &phoenix}}, "lượt 4 · Claude được Bất tử cứu quái Phoenix Warrior"},
+		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Human, Turn: 5, Card: &assassin}}, "lượt 5 · người chơi thu hồi về tay Shadow Assassin"},
+	} {
+		got, ok := describeEvent(m, c.e)
+		if !ok || got != c.want {
+			t.Errorf("%s: got %q ok=%v, want %q", c.e.Type, got, ok, c.want)
+		}
+	}
+}
+
 func TestDescribeSetupEvents(t *testing.T) {
 	m := defaultMatch(t)
 	for _, c := range []struct {

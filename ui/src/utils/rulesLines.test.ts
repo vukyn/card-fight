@@ -28,6 +28,18 @@ describe("rulesLines", () => {
 		]);
 		expect(rulesLines({ ...vanilla, taunt: true }, undefined)).toEqual(["Khiêu khích"]);
 	});
+	it("puts Bất tử (N) and Thu hồi right after taunt", () => {
+		expect(rulesLines({ ...full, taunt: true, undying: 1, recall: true }, KEYWORDS)).toEqual([
+			"Khiêu khích",
+			"Bất tử (1)",
+			"Thu hồi",
+			"Hiến tế (2) · Trả máu (3)",
+			"Tự huỷ: sau khi đánh, khi bị nhắm đến",
+			"Xuống mộ: rút 1 lá.",
+		]);
+		expect(rulesLines({ ...vanilla, undying: 2 }, undefined)).toEqual(["Bất tử (2)"]);
+		expect(rulesLines({ ...vanilla, recall: true }, undefined)).toEqual(["Thu hồi"]);
+	});
 	it("gives nothing for a vanilla card", () => {
 		expect(rulesLines(vanilla, KEYWORDS)).toEqual([]);
 		expect(rulesLines(vanilla, undefined)).toEqual([]);

@@ -125,6 +125,17 @@ const config = defineConfig({
 				"0%, 80%": { opacity: "0" },
 				to: { opacity: "1" },
 			},
+			// Bất tử save with a save left: the shield flares once and settles (FieldZone).
+			shieldFlash: {
+				"0%, 100%": { transform: "scale(1)", opacity: "0.85" },
+				"40%": { transform: "scale(1.08)", opacity: "1" },
+			},
+			// Bất tử's last save spent: the shield flares, then swells and fades away (FieldZone).
+			shieldBreak: {
+				"0%": { transform: "scale(1)", opacity: "0.85" },
+				"30%": { transform: "scale(1.08)", opacity: "1" },
+				to: { transform: "scale(1.3)", opacity: "0" },
+			},
 			// Deck shuffle (EffectsLayer): one card-back half slides out by `--side` (-1 left, 1
 			// right) and back over the pile, twice. Reduced motion swaps it for `fadeIn`.
 			deckShuffle: {
@@ -192,6 +203,10 @@ const config = defineConfig({
 						self_destruct: { text: { value: "#3f4653" }, textOnDark: { value: "#c4cad4" } },
 						taunt: { text: { value: "#1a4490" }, textOnDark: { value: "#8fb8ff" } },
 						kill: { text: { value: "#8f0f3f" }, textOnDark: { value: "#ff80b0" } },
+						// Bất tử: phoenix flame orange; it also tints the field shield.
+						undying: { text: { value: "#9a3412" }, textOnDark: { value: "#fb923c" } },
+						// Thu hồi: tan, the colour of a card going back into the hand.
+						recall: { text: { value: "#713f12" }, textOnDark: { value: "#e7b98a" } },
 						attack: { text: { value: "#155e75" }, textOnDark: { value: "#67e8f9" } },
 						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },

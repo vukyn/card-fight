@@ -49,4 +49,16 @@ export const KEYWORDS: Keyword[] = [
   },
   { id: "turn_end", label: "Cuối lượt", color: "keyword.turn_end", explain: "Kích hoạt tự động ở cuối lượt của chủ lá, khi quái này đang trên field." },
   { id: "attack", label: "Khi tấn công", color: "keyword.attack", explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." },
+  {
+    id: "undying",
+    label: "Bất tử",
+    color: "keyword.undying",
+    explain: "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá.",
+  },
+  {
+    id: "recall",
+    label: "Thu hồi",
+    color: "keyword.recall",
+    explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.",
+  },
 ];

@@ -239,6 +239,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
+	if (unit.card.undying && (unit.undying_used ?? 0) >= unit.card.undying) parts.push("hết Bất tử lượt này");
 	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
 }
 
@@ -322,6 +323,9 @@ export function DuelTable({
 	const usedMine = me.field.flatMap((unit, index) => (unit?.attacked && !unit.extra_attacks ? [index] : []));
 	const usedTheirs = opponent.field.flatMap((unit, index) => (unit?.attacked && !unit.extra_attacks ? [index] : []));
 	// Slots a summon of this step lands in fade in under the flying copy; presentation only.
+	// Slots Bất tử saved in this step: their shield flashes or breaks; nothing under reduced motion.
+	const protecting = (row: "myField" | "oppField") =>
+		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "protect" && effect.at.row === row ? [effect.at.idx] : []));
 	const arriving = (row: "myField" | "oppField") =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "summon" && effect.to.row === row ? [effect.to.idx] : []));
 
@@ -404,6 +408,7 @@ export function DuelTable({
 						targetIdxs={targeting?.targetIdxs}
 						usedIdxs={usedTheirs}
 						arrivingIdxs={arriving("oppField")}
+						protectingIdxs={protecting("oppField")}
 					/>
 					<PileZone kind="deck" count={opponent.deck_count} />
 				</Flex>
@@ -452,6 +457,7 @@ export function DuelTable({
 						usedIdxs={usedMine}
 						actionableIdxs={actionableMine}
 						arrivingIdxs={arriving("myField")}
+						protectingIdxs={protecting("myField")}
 						pickableIdxs={slotPicking?.slots}
 						sacrifice={
 							sacrificing

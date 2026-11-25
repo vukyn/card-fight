@@ -242,3 +242,50 @@ export const WithPiles: Story = {
 		</Flex>
 	),
 };
+
+const phoenix = (used?: number): Unit => ({ ...unit("knight", "attack"), card: { ...card("knight"), undying: 1 }, ...(used !== undefined && { undying_used: used }) });
+
+/** A Bất tử unit with a save left wears its shield: it cannot be destroyed in battle yet. */
+export const Shielded: Story = {
+	args: { units: [phoenix(), unit("slime", "attack")] },
+	play: async ({ canvasElement }) => {
+		const zones = canvasElement.querySelectorAll("[data-zone]");
+		await expect(zones[0].querySelector("[data-shield]")).not.toBeNull();
+		await expect(zones[1].querySelector("[data-shield]")).toBeNull();
+		await expect(within(canvasElement).getByText(/Ô 1, Knight.*còn Bất tử/)).toBeInTheDocument();
+	},
+};
+
+/** True while the element runs the named theme keyframes. */
+const runs = (element: Element | null, keyframes: string) =>
+	!!element?.getAnimations().some((animation) => animation instanceof CSSAnimation && animation.animationName === keyframes);
+
+/** Saved with a save still left (Bất tử 2, one used): the shield flashes and stays. */
+export const ShieldHit: Story = {
+	args: { units: [{ ...phoenix(1), card: { ...card("knight"), undying: 2 } }], protectingIdxs: [0] },
+	play: async ({ canvasElement }) => {
+		const shield = canvasElement.querySelector("[data-shield]");
+		await expect(shield).not.toBeNull();
+		await expect(runs(shield, "shieldFlash")).toBe(true);
+	},
+};
+
+/** The last save just spent: the shield breaks and fades out instead of vanishing at once. */
+export const ShieldBreaks: Story = {
+	args: { units: [phoenix(1)], protectingIdxs: [0] },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-shield]")).toBeNull();
+		const breaking = canvasElement.querySelector("[data-shield-breaking]");
+		await expect(breaking).not.toBeNull();
+		await expect(runs(breaking, "shieldBreak")).toBe(true);
+	},
+};
+
+/** The save used this turn: the shield is gone, so the unit can be destroyed now. */
+export const ShieldSpent: Story = {
+	args: { units: [phoenix(1), unit("slime", "defense")] },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-shield]")).toBeNull();
+		await expect(within(canvasElement).queryByText(/còn Bất tử/)).toBeNull();
+	},
+};

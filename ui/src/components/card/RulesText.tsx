@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
 import type { Card, Keyword } from "@/types";
-import { conditionLabel, costParts, costSuffix, keywordLabel } from "@/utils";
+import { conditionLabel, costParts, costSuffix, flagLines, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
 import { KeywordToneContext, type KeywordTone } from "./keywordTone";
@@ -14,19 +14,19 @@ export interface RulesTextProps {
 }
 
 /**
- * A card's rules as one flowing paragraph, items separated by " · " in order: taunt, summon cost,
+ * A card's rules as one flowing paragraph, items separated by " · " in order: taunt, Bất tử, Thu hồi, summon cost,
  * self-destruct conditions, then one item per effect. Each keyword is coloured bold text with its tooltip; without the
  * keyword catalogue the same labels are plain text, and the effect body is always drawn.
  */
 export function RulesText({ card, keywords, tone = "dark" }: RulesTextProps) {
 	const find = (id: string) => keywords?.find((keyword) => keyword.id === id);
 	const parts = costParts(card);
-	const taunt = find("taunt");
 	const selfDestruct = find("self_destruct");
 	const items: ReactNode[] = [];
 
-	if (card.taunt) {
-		items.push(taunt ? <KeywordChip keyword={taunt}>{keywordLabel("taunt", keywords)}</KeywordChip> : keywordLabel("taunt", keywords));
+	for (const flag of flagLines(card, keywords)) {
+		const keyword = find(flag.id);
+		items.push(keyword ? <KeywordChip keyword={keyword}>{flag.text}</KeywordChip> : flag.text);
 	}
 	for (const part of parts) {
 		const keyword = find(part.id);

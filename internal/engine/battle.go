@@ -20,6 +20,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct"})
 		g.damage(opp, g.effectiveATK(p, ai))
 		g.afterAttack(p, ai, atkUnit)
+		g.recall(p, ai, atkUnit)
 		return
 	}
 	def := *g.fields[opp][ti]
@@ -49,19 +50,36 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	diff := g.effectiveATK(p, ai) - defVal
 	switch {
 	case !defDefending && diff == 0:
-		g.destroy(opp, ti)
-		g.destroy(p, ai)
+		g.battleDestroy(opp, ti)
+		g.battleDestroy(p, ai)
 	case diff > 0:
-		g.destroy(opp, ti)
+		saved := g.battleDestroy(opp, ti)
 		g.damage(opp, diff)
-		g.kill(p, ai, atkUnit)
+		if !saved { // Tiêu diệt needs the defender really destroyed
+			g.kill(p, ai, atkUnit)
+		}
 	case diff < 0:
 		if !defDefending {
-			g.destroy(p, ai)
+			g.battleDestroy(p, ai)
 		}
 		g.damage(p, -diff)
 	}
 	g.afterAttack(p, ai, atkUnit)
+	g.recall(p, ai, atkUnit)
+}
+
+// recall returns a Thu hồi attacker to the end of its owner's hand once its battle or direct
+// attack has resolved, if that same unit is still in its slot and the game is not over. It is
+// not a destroy: no Bị phá, no Xuống mộ; what the unit gained on the field is lost. A targeted
+// self-destruct is no battle, so that branch never calls it.
+func (g *Game) recall(p PlayerID, ai int, atkUnit *Unit) {
+	if g.over || g.fields[p][ai] != atkUnit || !atkUnit.Card.Recall {
+		return
+	}
+	c, slot := atkUnit.Card, ai
+	g.fields[p][ai] = nil
+	g.hands[p] = append(g.hands[p], c)
+	g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot})
 }
 
 // attackMod runs the attacker's Khi tấn công hook when its card has an attack effect and the
@@ -81,6 +99,21 @@ func (g *Game) attackMod(p PlayerID, ai int, atkUnit *Unit) (mod AttackMod, fire
 		return n
 	}
 	return AttackMod{TargetATK: clamp(mod.TargetATK), TargetDEF: clamp(mod.TargetDEF)}, true
+}
+
+// battleDestroy destroys a unit the battle table destroys, unless its Bất tử still has a save
+// this turn: then the unit stays, the save is counted and `protect` is emitted (no destroy,
+// no Bị phá, no Xuống mộ). Only battle goes through here; every other destroy cannot be stopped.
+func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
+	u := g.fields[owner][idx]
+	if u.Card.Undying > u.UndyingUsed {
+		u.UndyingUsed++
+		c, slot := u.Card, idx
+		g.emit(Event{Player: owner, Type: EvProtect, Card: &c, Slot: &slot})
+		return true
+	}
+	g.destroy(owner, idx)
+	return false
 }
 
 // destroy empties a field slot (no other unit moves) and fires the card's Bị phá effect when

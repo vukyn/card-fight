@@ -11,6 +11,8 @@ export function cardOf(info: CardInfo): Card {
 		...(info.effects && info.effects.length > 0 && { effects: info.effects }),
 		...(info.cost && { cost: info.cost }),
 		...(info.taunt && { taunt: true }),
+		...(info.undying && { undying: info.undying }),
+		...(info.recall && { recall: true }),
 		...(info.self_destruct && info.self_destruct.length > 0 && { self_destruct: info.self_destruct }),
 		...(info.token && { token: true }),
 	};

@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -93,6 +93,15 @@ func TestKeywordsAllLive(t *testing.T) {
 	}
 	if TriggerAttack != "attack" || Triggers[len(Triggers)-1] != TriggerAttack {
 		t.Errorf("trigger %q, triggers %v", TriggerAttack, Triggers)
+	}
+	ud, rc := live[14], live[15]
+	if ud.ID != "undying" || ud.Label != "Bất tử" || ud.Color != "keyword.undying" || ud.InText || !ud.Live ||
+		ud.Explain != "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá." {
+		t.Errorf("undying = %+v", ud)
+	}
+	if rc.ID != "recall" || rc.Label != "Thu hồi" || rc.Color != "keyword.recall" || rc.InText || !rc.Live ||
+		rc.Explain != "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá." {
+		t.Errorf("recall = %+v", rc)
 	}
 	got := live[5].Conditions
 	if len(got) != len(wantConds) {

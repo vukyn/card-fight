@@ -144,6 +144,31 @@ export const Viewing: Story = {
 	},
 };
 
+/** main1 with Claude's first unit given Bất tử 1 and `used` saves spent this turn. */
+function undyingView(used: number) {
+	const first = main1.view.opponent.field[0] as Unit;
+	const phoenix: Unit = { ...first, card: { ...first.card, undying: 1 }, ...(used > 0 && { undying_used: used }) };
+	return { ...main1.view, opponent: { ...main1.view.opponent, field: withSlot(main1.view.opponent.field, 0, phoenix) } };
+}
+
+/** Claude's first unit holds Bất tử 1, used this turn: the detail note says it has no save left. */
+export const UndyingSpent: Story = {
+	args: { ...fromScenario(main1), view: undyingView(1), cursor: { row: "oppField", idx: 0 }, viewing: true },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).toHaveTextContent("hết Bất tử lượt này");
+		await expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="0"] [data-shield]')).toBeNull();
+	},
+};
+
+/** The same unit with its save unused: no note, the field shows the shield instead. */
+export const UndyingFresh: Story = {
+	args: { ...fromScenario(main1), view: undyingView(0), cursor: { row: "oppField", idx: 0 }, viewing: true },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).not.toHaveTextContent("hết Bất tử lượt này");
+		await expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="0"] [data-shield]')).not.toBeNull();
+	},
+};
+
 /** Same as MyMain1 at 1280×720: the smallest desktop the table must fit without scrolling. */
 export const MyMain1Laptop: Story = {
 	...MyMain1,
