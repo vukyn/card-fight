@@ -45,6 +45,9 @@ const maxDraw = 5
 // maxATKGain caps one add_atk call.
 const maxATKGain = 9
 
+// maxHPPayment caps one pay_hp call; the engine refuses anything not below the owner's HP.
+const maxHPPayment = 99
+
 // offerTriggers are the effects that may offer a decision.
 var offerTriggers = map[string]bool{
 	cards.TriggerDestroyed: true, cards.TriggerGraveyard: true,
@@ -277,6 +280,32 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			L.RaiseError("add_counter: %v", err)
 		}
 		return 0
+	}))
+	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "pay_hp(n)", 1)
+		if hook != hookActivate {
+			L.RaiseError("pay_hp is only allowed in %s, not in %s", hookActivate, hook)
+		}
+		n := intArg(L, "pay_hp", 1, "n", 1, maxHPPayment)
+		if err := api.PayHP(n); err != nil {
+			L.RaiseError("pay_hp: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("grant_extra_attack", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "grant_extra_attack()", 0)
+		if hook != hookActivate || trigger != cards.TriggerPerTurn {
+			L.RaiseError("grant_extra_attack is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, hook, trigger)
+		}
+		if err := api.GrantExtraAttack(); err != nil {
+			L.RaiseError("grant_extra_attack: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("owner_hp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "owner_hp()", 0)
+		L.Push(lua.LNumber(api.OwnerHP()))
+		return 1
 	}))
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)

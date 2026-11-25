@@ -282,7 +282,7 @@ func (g *Game) attackActions(p PlayerID) []Action {
 	// While the defender has a taunt monster (either stance), only taunt monsters can be attacked.
 	taunted := slices.ContainsFunc(opp, func(target *Unit) bool { return target != nil && target.Card.Taunt })
 	for i, u := range g.fields[p] {
-		if u == nil || u.Stance != StanceAttack || u.Attacked || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) {
+		if u == nil || u.Stance != StanceAttack || (u.Attacked && u.ExtraAttacks == 0) || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) {
 			continue
 		}
 		if direct {

@@ -11,6 +11,9 @@ import "fmt"
 func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	opp := other(p)
 	atkUnit := g.fields[p][ai]
+	if atkUnit.Attacked {
+		atkUnit.ExtraAttacks-- // an attack after the first uses an extra one; legality checked it
+	}
 	atkUnit.Attacked = true
 	atk := atkUnit.Card
 	if direct {
@@ -69,6 +72,8 @@ func (g *Game) attackMod(p PlayerID, ai int, atkUnit *Unit) (mod AttackMod, fire
 		return AttackMod{}, false
 	}
 	mod = g.effects.OnAttack(effectAPI{g: g, hook: hookAttack, owner: p, card: c, slot: ai, unit: atkUnit, trigger: TriggerAttack}, p, c)
+	// Each field is clamped on its own here, a second guard behind the Lua side, which rejects
+	// the whole result when any value is out of range.
 	clamp := func(n int) int {
 		if n < MinAttackMod || n > 0 {
 			return 0

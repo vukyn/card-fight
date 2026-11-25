@@ -130,6 +130,10 @@ type Unit struct {
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
+	// ExtraAttacks is how many more attacks the unit may make this turn after its first one,
+	// granted by an effect; each attack after the first uses one. Reset at its owner's turn
+	// start.
+	ExtraAttacks int `json:"extra_attacks,omitempty"`
 	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like
 	// ATKBonus they belong to the unit and are lost when it leaves the field.
 	Counters map[string]int `json:"-"`

@@ -81,6 +81,7 @@ func (g *Game) drawPhase() {
 			u.Attacked = false
 			u.StanceChanged = false
 			u.Activated = false
+			u.ExtraAttacks = 0
 		}
 	}
 	if g.turn != 1 || g.rules.FirstPlayerDrawsTurn1 {

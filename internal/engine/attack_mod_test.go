@@ -11,6 +11,7 @@ type knightFake struct {
 	kingFake
 	mod   AttackMod
 	calls int
+	kills int
 }
 
 func (f *knightFake) Handles(cardID string) bool { return cardID == "knight" || cardID == "aura" }
@@ -21,6 +22,8 @@ func (f *knightFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod {
 }
 
 func (f *knightFake) OnField(EffectAPI, PlayerID, Card) FieldBonus { return FieldBonus{Self: 1} }
+
+func (f *knightFake) OnKill(EffectAPI, PlayerID, Card) { f.kills++ }
 
 func knight() *Unit {
 	return &Unit{Card: Card{ID: "knight", Name: "Dark Knight", ATK: 8, DEF: 7, Effects: []Effect{{Trigger: TriggerAttack}}}, Stance: StanceAttack, SummonedTurn: 1}
@@ -191,5 +194,38 @@ func TestAttackHookReadOnly(t *testing.T) {
 	}
 	if len(g.log) != before || len(g.offers) != 0 || occupied(g, agent) != 1 {
 		t.Fatalf("on_attack changed the game: %d events, offers %v", len(g.log)-before, g.offers)
+	}
+}
+
+// TestAttackModTie: the modifier brings an attack-stance target's ATK level with the
+// attacker's: both are destroyed and Tiêu diệt does not fire.
+func TestAttackModTie(t *testing.T) {
+	g, f := knightDuel(t, AttackMod{TargetATK: -2, TargetDEF: -2}, unit(10, 4, StanceAttack, 1))
+	g.fields[agent][0].Card.Effects = []Effect{{Trigger: TriggerAttack}, {Trigger: "kill"}}
+	hp := g.hp[human]
+	mustApply(t, g, agent, "attack:0:0")
+	if g.fields[human][0] != nil || g.fields[agent][0] != nil || g.hp[human] != hp || f.kills != 0 {
+		t.Fatalf("target %+v, knight %+v, hp %d -> %d, kills %d", g.fields[human][0], g.fields[agent][0], hp, g.hp[human], f.kills)
+	}
+}
+
+// TestAttackModTurnsLossIntoKill: 8 against 9 loses, but at -2 the target fights at 7: the
+// knight destroys it, survives and its Tiêu diệt fires.
+func TestAttackModTurnsLossIntoKill(t *testing.T) {
+	g, f := knightDuel(t, AttackMod{TargetATK: -2, TargetDEF: -2}, unit(9, 4, StanceAttack, 1))
+	g.fields[agent][0].Card.Effects = []Effect{{Trigger: TriggerAttack}, {Trigger: "kill"}}
+	before := len(g.log)
+	mustApply(t, g, agent, "attack:0:0")
+	if g.fields[human][0] != nil || g.fields[agent][0] == nil || f.kills != 1 {
+		t.Fatalf("target %+v, knight %+v, kills %d", g.fields[human][0], g.fields[agent][0], f.kills)
+	}
+	var details []string
+	for _, e := range g.log[before:] {
+		if e.Type == EvEffect {
+			details = append(details, e.Detail)
+		}
+	}
+	if !slices.Equal(details, []string{TriggerAttack, "kill"}) {
+		t.Fatalf("effect events %v, want [attack kill]", details)
 	}
 }

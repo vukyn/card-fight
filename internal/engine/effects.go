@@ -23,6 +23,9 @@ var ErrBadToken = errors.New("bad token summon")
 // maxATKGain caps one AddATK call.
 const maxATKGain = 9
 
+// maxHPPayment is the most HP one PayHP call may pay.
+const maxHPPayment = 99
+
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
@@ -34,6 +37,12 @@ var ErrBadSacrifice = errors.New("bad self-sacrifice")
 
 // ErrBadSummon is returned by SummonCard for a summon the rules do not allow.
 var ErrBadSummon = errors.New("bad card summon")
+
+// ErrBadPayment is returned when an effect's HP payment is refused; nothing is paid.
+var ErrBadPayment = errors.New("bad hp payment")
+
+// ErrBadExtraAttack is returned when an effect may not grant an extra attack.
+var ErrBadExtraAttack = errors.New("bad extra attack")
 
 // Zone names one of the owner's own card piles an effect may look into or take from.
 type Zone string
@@ -115,6 +124,16 @@ type EffectAPI interface {
 	// sacrifice event, no destroy and no Bị phá; Xuống mộ fires. It works only inside OnChoice,
 	// once, while that same unit is still in its slot; anything else is an error and moves nothing.
 	SacrificeSelf() error
+	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
+	// máu. It works only inside OnActivate and only while the owner's HP is above n, so it never
+	// ends the game; anything else is an error and pays nothing.
+	PayHP(n int) error
+	// GrantExtraAttack gives the field unit running a per_turn activation one more attack this
+	// turn (Unit.ExtraAttacks). Anywhere else, or once the unit has left the field, it is an
+	// error.
+	GrantExtraAttack() error
+	// OwnerHP is the owner's HP. It is public, so every hook may read it, can_activate included.
+	OwnerHP() int
 }
 
 // ActivationGate is implemented by an Effects that can keep a Mỗi lượt (per_turn) activation
@@ -572,4 +591,41 @@ func (g *Game) dropGraveMark(p PlayerID, i int) {
 		}
 	}
 	g.graveUsed[p] = marks
+}
+
+func (a effectAPI) PayHP(n int) error {
+	g := a.g
+	switch {
+	case a.hook != hookActivate:
+		return fmt.Errorf("%w: only allowed in on_activate", ErrBadPayment)
+	case n < 1 || n > maxHPPayment:
+		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadPayment, maxHPPayment, n)
+	case g.over || !validPlayer(a.owner):
+		return fmt.Errorf("%w: game over", ErrBadPayment)
+	case g.hp[a.owner] <= n:
+		return fmt.Errorf("%w: HP %d is not above %d", ErrBadPayment, g.hp[a.owner], n)
+	}
+	g.hp[a.owner] -= n
+	g.emit(Event{Player: a.owner, Type: EvCost, Amount: n, Detail: "hp"})
+	return nil
+}
+
+func (a effectAPI) GrantExtraAttack() error {
+	switch {
+	case a.hook != hookActivate || a.trigger != TriggerPerTurn:
+		return fmt.Errorf("%w: only allowed in a per_turn activation", ErrBadExtraAttack)
+	case a.g.over:
+		return fmt.Errorf("%w: game over", ErrBadExtraAttack)
+	case !a.onField():
+		return fmt.Errorf("%w: the unit left the field", ErrBadExtraAttack)
+	}
+	a.unit.ExtraAttacks++
+	return nil
+}
+
+func (a effectAPI) OwnerHP() int {
+	if !validPlayer(a.owner) {
+		return 0
+	}
+	return a.g.hp[a.owner]
 }
