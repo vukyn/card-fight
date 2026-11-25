@@ -132,6 +132,12 @@ describe("describeEvent", () => {
 		expect(describeEvent({ ...answer, player: 1, detail: "skip" }, 0, labels).text).toBe("Claude chọn: Bỏ qua");
 	});
 
+	it("a decision answer prefers the label the server sends", () => {
+		const answer = ev({ type: "decision", card: slime, detail: "card:goblin_warrior", label: "Goblin Warrior" });
+		expect(describeEvent(answer, 0).text).toBe("Bạn chọn: Goblin Warrior");
+		expect(describeEvent({ ...answer, label: undefined }, 0).text).toBe("Bạn chọn: card:goblin_warrior");
+	});
+
 	it("a decision answer with an unknown option shows the raw id", () => {
 		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0).text).toBe("Bạn chọn: attack:0");
 		// Labels are kept per source card: another card's option of the same id is not reused.

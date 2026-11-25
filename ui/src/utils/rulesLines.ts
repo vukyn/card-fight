@@ -27,7 +27,7 @@ export function conditionLabel(id: string, keywords: Keyword[] | undefined): str
 }
 
 /** One cost part: `presence` carries its already formatted condition text, the others an amount. */
-export type CostPart = { id: "presence"; text: string } | { id: "sacrifice" | "blood"; amount: number };
+export type CostPart = { id: "presence"; text: string } | { id: "sacrifice"; amount: number; match?: string } | { id: "blood"; amount: number };
 
 /** The cost parts of a card, in display order: presence first, then sacrifice, then blood. */
 export function costParts(card: Card): CostPart[] {
@@ -35,14 +35,19 @@ export function costParts(card: Card): CostPart[] {
 	const presence = card.cost?.presence;
 	if (presence?.name) parts.push({ id: "presence", text: `("${presence.name}")` });
 	else if (presence?.contains) parts.push({ id: "presence", text: `(tên có "${presence.contains}")` });
-	if (card.cost?.sacrifice) parts.push({ id: "sacrifice", amount: card.cost.sacrifice });
+	if (card.cost?.sacrifice) {
+		const match = card.cost.sacrifice_match;
+		const text = match?.name ? `đúng tên "${match.name}"` : match?.contains ? `"${match.contains}"` : undefined;
+		parts.push({ id: "sacrifice", amount: card.cost.sacrifice, ...(text && { match: text }) });
+	}
 	if (card.cost?.hp) parts.push({ id: "blood", amount: card.cost.hp });
 	return parts;
 }
 
-/** The text after a cost keyword: `(2)` for an amount, the condition for presence. */
+/** The text after a cost keyword: `(2)` for an amount (`(1 "Goblin")` when sacrifice names its victims), the condition for presence. */
 export function costSuffix(part: CostPart): string {
-	return "text" in part ? part.text : `(${part.amount})`;
+	if (part.id === "presence") return part.text;
+	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): taunt, cost, self-destruct, then one per effect. */
