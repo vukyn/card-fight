@@ -19,8 +19,8 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
   `go:embed` via `internal/web`. **`make build-web` must run before `go build`** (or use
   `make build`); a fresh checkout has only `internal/web/dist/.gitkeep`, which still compiles
   and tests (the server then has no UI to serve).
-- **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no DB, no kuery, no
-  fly.toml. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
+- **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no fly.toml. The only
+  DB is a small SQLite file (`state/cardfight.db`, accounts and sessions) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
 
 ## Layout
 
@@ -32,6 +32,9 @@ internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behin
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
 internal/shop/        pack loading + roll (packs from data/packs)
+internal/store/       SQLite (kuery bun/db) + migrations: `store.Open(dir)` -> `<dir>/cardfight.db`
+internal/auth/        accounts and sessions (added by a later task)
+state/                SQLite database dir, flag `-state` (gitignored)
 internal/web/         go:embed of the built UI (dist/ is gitignored except .gitkeep)
 internal/mcpserver/   MCP streamable-HTTP adapter at /mcp/{matchID} (server name `cardfight`)
 internal/agent/       spawns/restarts `claude`, parses stream-json, builds the agent workdir,

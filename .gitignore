@@ -13,6 +13,7 @@ venv/
 
 # Arena runs and agent lesson history
 runs/
+state/
 agent/lessons.history/
 *.exe
 
