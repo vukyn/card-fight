@@ -59,7 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
 | `CRD-002` | open | YAML loader accepts unknown fields and empty names |
-| `CRD-003` | open | Remove Bat Swarm, Shield Bearer and Iron Fortress; replace them with forest-themed monsters (Elf, Dark Elf, …) |
+| `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `SRV-001` | open | A force-replaced match stays in the server map and still accepts plays |
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
 | `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
@@ -165,6 +165,18 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `EFX-015` **Elite Swordsman (6/4, epic) and Dark Knight (8/4, epic) cost Hiến tế 1.**
       Raised 2026-11-25 by the owner. **Data only:** `cost: { sacrifice: 1 }` on both cards (`RUL-005`, shipped). A Squire evolution path to them (Thiện → Elite Swordsman, Ác → Dark Knight) is `EFX-016`.
       Closed 2026-11-25: `cost: { sacrifice: 1 }` on both; `TestShippedCardPrices` (was `TestShippedCardsHaveNoCost`) pins every shipped price.
+
+- [x] `CRD-003` **Bat Swarm, Shield Bearer and Iron Fortress are replaced by forest-themed monsters: Elf Archer, Dark Elf and Treant.**
+      Raised 2026-11-25 by the owner. The new cards (names, stats, rarity, effects, art) are not designed yet: owner decision. Read from the repo at `c34a640`, not measured.
+
+      | card | no | stats | rarity | used by |
+      | --- | ---: | --- | --- | --- |
+      | `bat_swarm` | 4 | 3/1 | common | decks `aggro`, `balanced` |
+      | `shield_bearer` | 6 | 2/5 | common | deck `balanced` |
+      | `iron_fortress` | 14 | 3/7 | rare | deck `balanced` |
+
+      None is in `data/packs/bas_booster.yaml` or has an art file. ⚠️ **Removing them touches more than the YAML:** both decks (a deck line naming a missing card is a load error, and the decks are 30 cards; the owner rebuilds them anyway, `EFX-006`), `internal/cards/cards_test.go`, and UI fixtures and stories that use them by id (`ui/src/fixtures/cards.ts`, `fixtures/scenarios.ts`, `help/examples.ts`, `utils/boardEffects.test.ts`, the `FieldRow`, `CardFace`, `Catalog`, `DuelTable`, `EffectsLayer`, `ReplayArrow` and `DuelPage` stories). The fixtures are standalone data, so they may keep the old ids or switch to the new cards. **Owner decision (2026-11-25): the new cards take the freed collection numbers 4, 6 and 14.** Every new card needs its art prompt in `data/cards/art/<id>.md` when art lands.
+      Closed 2026-11-25. Owner chose the proposal: each new card keeps the old one's number, stats and rarity, with no effect yet: `elf_archer` (#4, 3/1, common), `dark_elf` (#6, 2/5, common), `treant` (#14, 3/7, rare). Decks `aggro` and `balanced` swap the ids one for one (still 30 cards). UI fixtures and stories keep the old ids (standalone data). No art yet; each card gets `data/cards/art/<id>.md` when its image lands.
 
 - [x] `RUL-010` **A deck holds at most 3 copies of a card, and a limit list can lower a card to 2, 1 or ban it.**
       Raised 2026-11-25 by the owner; closed 2026-11-25. `cards.MaxCopies` = 3, counted per card id across a deck's lines (a foil line and a normal line of the same card add up). `data/limits.yaml` (`limits: {<id>: 1 | 2 | ban}`, strict, unknown ids and other values refused, missing file = no limits) is read by `LoadLimits` and passed to `LoadDecks`, which refuses a deck over the cap or holding a banned card, so startup stops with the deck file named. The shipped list is empty; both shipped decks already hold at most 3. Not shown in the UI yet: the deck builder (`COL-002`) will need it. Tests `internal/cards/limits_test.go`.
@@ -311,17 +323,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
-
-- [ ] `CRD-003` **Bat Swarm, Shield Bearer and Iron Fortress do not fit the set; the owner wants them replaced by forest-themed monsters (Elf, Dark Elf, …).**
-      Raised 2026-11-25 by the owner. The new cards (names, stats, rarity, effects, art) are not designed yet: owner decision. Read from the repo at `c34a640`, not measured.
-
-      | card | no | stats | rarity | used by |
-      | --- | ---: | --- | --- | --- |
-      | `bat_swarm` | 4 | 3/1 | common | decks `aggro`, `balanced` |
-      | `shield_bearer` | 6 | 2/5 | common | deck `balanced` |
-      | `iron_fortress` | 14 | 3/7 | rare | deck `balanced` |
-
-      None is in `data/packs/bas_booster.yaml` or has an art file. ⚠️ **Removing them touches more than the YAML:** both decks (a deck line naming a missing card is a load error, and the decks are 30 cards; the owner rebuilds them anyway, `EFX-006`), `internal/cards/cards_test.go`, and UI fixtures and stories that use them by id (`ui/src/fixtures/cards.ts`, `fixtures/scenarios.ts`, `help/examples.ts`, `utils/boardEffects.test.ts`, the `FieldRow`, `CardFace`, `Catalog`, `DuelTable`, `EffectsLayer`, `ReplayArrow` and `DuelPage` stories). The fixtures are standalone data, so they may keep the old ids or switch to the new cards. **Owner decision (2026-11-25): the new cards take the freed collection numbers 4, 6 and 14.** Every new card needs its art prompt in `data/cards/art/<id>.md` when art lands.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.

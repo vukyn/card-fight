@@ -267,8 +267,8 @@ func TestDeckDefaultPrinting(t *testing.T) {
 
 // Expanded id order of the shipped decks as loaded at fedea46, before printings.
 const (
-	aggroOrder    = "goblin_scout,goblin_scout,wolf_pup,wolf_pup,bat_swarm,bat_swarm,squire,squire,shadow_assassin,shadow_assassin,shadow_assassin,goblin_warrior,goblin_warrior,goblin_queen,goblin_queen,goblin_queen,elite_swordsman,elite_swordsman,elite_swordsman,dragon_whelp,dragon_whelp,dragon_whelp,dark_knight,dark_knight,dark_knight,phoenix_warrior,phoenix_warrior,phoenix_warrior,legendary_dragon,legendary_dragon"
-	balancedOrder = "goblin_scout,slime,wolf_pup,bat_swarm,goblin_warrior,goblin_warrior,goblin_warrior,shield_bearer,shield_bearer,squire,squire,shadow_assassin,shadow_assassin,stone_golem,stone_golem,forest_guardian,forest_guardian,dragon_egg,dragon_egg,goblin_queen,battle_mage,battle_mage,iron_fortress,iron_fortress,elite_swordsman,elite_swordsman,dragon_whelp,dark_knight,phoenix_warrior,legendary_dragon"
+	aggroOrder    = "goblin_scout,goblin_scout,wolf_pup,wolf_pup,elf_archer,elf_archer,squire,squire,shadow_assassin,shadow_assassin,shadow_assassin,goblin_warrior,goblin_warrior,goblin_queen,goblin_queen,goblin_queen,elite_swordsman,elite_swordsman,elite_swordsman,dragon_whelp,dragon_whelp,dragon_whelp,dark_knight,dark_knight,dark_knight,phoenix_warrior,phoenix_warrior,phoenix_warrior,legendary_dragon,legendary_dragon"
+	balancedOrder = "goblin_scout,slime,wolf_pup,elf_archer,goblin_warrior,goblin_warrior,goblin_warrior,dark_elf,dark_elf,squire,squire,shadow_assassin,shadow_assassin,stone_golem,stone_golem,forest_guardian,forest_guardian,dragon_egg,dragon_egg,goblin_queen,battle_mage,battle_mage,treant,treant,elite_swordsman,elite_swordsman,dragon_whelp,dark_knight,phoenix_warrior,legendary_dragon"
 )
 
 func TestDeckExpansionOrderUnchanged(t *testing.T) {

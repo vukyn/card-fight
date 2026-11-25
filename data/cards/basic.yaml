@@ -47,9 +47,9 @@ cards:
         image: wolf_pup.webp
       - style: fullart
         image: wolf_pup.webp
-  - id: bat_swarm
+  - id: elf_archer
     no: 4
-    name: Bat Swarm
+    name: Elf Archer
     atk: 3
     def: 1
     rarity: common
@@ -69,9 +69,9 @@ cards:
         image: goblin_warrior.webp
       - style: fullart
         image: goblin_warrior.webp
-  - id: shield_bearer
+  - id: dark_elf
     no: 6
-    name: Shield Bearer
+    name: Dark Elf
     atk: 2
     def: 5
     rarity: common
@@ -171,9 +171,9 @@ cards:
         image: battle_mage.webp
       - style: fullart
         image: battle_mage.webp
-  - id: iron_fortress
+  - id: treant
     no: 14
-    name: Iron Fortress
+    name: Treant
     atk: 3
     def: 7
     rarity: rare
