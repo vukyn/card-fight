@@ -116,7 +116,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 "Goblin" (trừ King, Q
 - Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành các viên nhỏ trên lá ở bàn, không che ATK và DEF, và trong chi tiết lá.
 - Counter mất khi quái rời field.
 - Cuối lượt: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.
-- Dragon Whelp: Tiêu diệt thì +1 counter Trưởng thành. Có 2 counter Trưởng thành thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Legendary Dragon từ tay hoặc deck.
+- Dragon Whelp (Hiến tế 1): Tiêu diệt thì +1 counter Trưởng thành. Có 2 counter Trưởng thành thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Legendary Dragon từ tay hoặc deck.
 - Squire: Cuối lượt, nếu lượt này không tấn công thì +1 counter Thiện; Tiêu diệt thì +1 counter Ác. Có 2 counter Thiện hoặc Ác thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck.
 
 **Elite Swordsman, Dark Knight và đánh thêm.**

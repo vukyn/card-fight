@@ -554,7 +554,7 @@ func TestShippedCardPrices(t *testing.T) {
 		"goblin_king":      true, // RUL-007: TestShippedGoblinKingPresence pins it
 		"goblin_queen":     true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
 	}
-	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true} // EFX-015
+	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26
 	for id, card := range pool {
 		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
 			continue

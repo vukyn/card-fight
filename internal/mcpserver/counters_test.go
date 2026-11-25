@@ -33,7 +33,10 @@ func whelpGame(t *testing.T) (*match.Match, *mcp.ClientSession) {
 	rs.MaxHand = 10
 	ogre := engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5, Printing: "foil"}
 	victim := engine.Card{ID: "victim", Name: "Victim", ATK: 1, DEF: 1}
-	deck := []engine.Card{pool["dragon_whelp"], pool["legendary_dragon"]}
+	// The Whelp's Hiến tế 1 is not under test here: drop it so it summons on an empty field.
+	whelp := pool["dragon_whelp"]
+	whelp.Cost = engine.Cost{}
+	deck := []engine.Card{whelp, pool["legendary_dragon"]}
 	for len(deck) < 9 {
 		deck = append(deck, ogre)
 	}

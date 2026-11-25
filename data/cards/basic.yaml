@@ -245,6 +245,7 @@ cards:
     atk: 7
     def: 5
     rarity: epic
+    cost: { sacrifice: 1 }
     printings:
       - style: normal
         image: dragon_whelp.webp

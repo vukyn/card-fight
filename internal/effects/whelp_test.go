@@ -90,9 +90,17 @@ func legalHas(g *engine.Game, id string) bool {
 	return slices.Contains(actionIDs(g.LegalActions(0)), id)
 }
 
-// whelpDeck is seat 0's deck: a Whelp, dragons Legendary Dragons, and Ogres to fill 9 cards.
+// freeWhelp is the shipped Whelp without its summon cost (Hiến tế 1), so the counter games can
+// summon it on an empty field; the cost is pinned by TestWhelpTexts and TestShippedCardPrices.
+func freeWhelp(pool map[string]engine.Card) engine.Card {
+	w := pool["dragon_whelp"]
+	w.Cost = engine.Cost{}
+	return w
+}
+
+// whelpDeck is seat 0's deck: a Whelp (free, see freeWhelp), dragons Legendary Dragons, and Ogres to fill 9 cards.
 func whelpDeck(pool map[string]engine.Card, dragons int) []engine.Card {
-	d := []engine.Card{pool["dragon_whelp"]}
+	d := []engine.Card{freeWhelp(pool)}
 	for range dragons {
 		d = append(d, pool["legendary_dragon"])
 	}
@@ -135,8 +143,8 @@ func TestWhelpTexts(t *testing.T) {
 	if !slices.Equal(w.Effects, want) || !r.Handles("dragon_whelp") {
 		t.Fatalf("dragon_whelp effects %+v handled %v", w.Effects, r.Handles("dragon_whelp"))
 	}
-	if w.Cost.Sacrifice != 0 || w.Cost.HP != 0 {
-		t.Fatalf("dragon_whelp cost %+v", w.Cost)
+	if w.Cost != (engine.Cost{Sacrifice: 1}) {
+		t.Fatalf("dragon_whelp cost %+v, want Hiến tế 1", w.Cost)
 	}
 }
 
