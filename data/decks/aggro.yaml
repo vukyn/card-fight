@@ -3,7 +3,7 @@ cards:
   - { id: goblin_scout, count: 1, printing: foil }
   - { id: goblin_scout, count: 1, printing: fullart }
   - { id: wolf_pup, count: 2 }
-  - { id: bat_swarm, count: 2 }
+  - { id: elf_archer, count: 2 }
   - { id: squire, count: 2 }
   - { id: shadow_assassin, count: 3 }
   - { id: goblin_warrior, count: 2 }

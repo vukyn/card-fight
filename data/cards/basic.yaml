@@ -47,20 +47,26 @@ cards:
         image: wolf_pup.webp
       - style: fullart
         image: wolf_pup.webp
-  - id: bat_swarm
+  - id: elf_archer
     no: 4
-    name: Bat Swarm
+    name: Elf Archer
     atk: 3
     def: 1
     rarity: common
     printings:
       - style: normal
+        image: elf_archer.webp
+      - style: foil
+        image: elf_archer.webp
+      - style: fullart
+        image: elf_archer.webp
   - id: goblin_warrior
     no: 5
     name: Goblin Warrior
     atk: 3
     def: 3
     rarity: common
+    taunt: true
     printings:
       - style: normal
         image: goblin_warrior.webp
@@ -68,14 +74,19 @@ cards:
         image: goblin_warrior.webp
       - style: fullart
         image: goblin_warrior.webp
-  - id: shield_bearer
+  - id: dark_elf
     no: 6
-    name: Shield Bearer
+    name: Dark Elf
     atk: 2
     def: 5
     rarity: common
     printings:
       - style: normal
+        image: dark_elf.webp
+      - style: foil
+        image: dark_elf.webp
+      - style: fullart
+        image: dark_elf.webp
   - id: squire
     no: 7
     name: Squire
@@ -170,20 +181,26 @@ cards:
         image: battle_mage.webp
       - style: fullart
         image: battle_mage.webp
-  - id: iron_fortress
+  - id: treant
     no: 14
-    name: Iron Fortress
+    name: Treant
     atk: 3
     def: 7
     rarity: rare
     printings:
       - style: normal
+        image: treant.webp
+      - style: foil
+        image: treant.webp
+      - style: fullart
+        image: treant.webp
   - id: elite_swordsman
     no: 15
     name: Elite Swordsman
     atk: 6
     def: 4
     rarity: epic
+    cost: { sacrifice: 1 }
     printings:
       - style: normal
         image: elite_swordsman.webp
@@ -212,6 +229,7 @@ cards:
     atk: 8
     def: 4
     rarity: epic
+    cost: { sacrifice: 1 }
     printings:
       - style: normal
         image: dark_knight.webp
