@@ -41,6 +41,8 @@ internal/web/         go:embed of the built UI (dist/ is gitignored except .gitk
 internal/mcpserver/   MCP streamable-HTTP adapter at /mcp/{matchID} (server name `cardfight`)
 internal/agent/       spawns/restarts `claude`, parses stream-json, builds the agent workdir,
                       post-game review, FileLessons (agent/lessons.md)
+internal/proctree/    starts a child so killing it ends its whole process tree (unix: own process group;
+                      windows: Job Object); the agent launcher and the chat runner start `claude` through it
 ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
 data/cards, data/decks  card and deck YAML (decks are 30 cards, at most `cards.MaxCopies` = 3 copies of a card, printings counted together)
 data/limits.yaml      limit list: `limits: {<card id>: 1 | 2 | ban}` lowers a card below 3 (missing file = none); `LoadDecks` refuses a deck over it, startup stops (`RUL-010`)
@@ -451,4 +453,8 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   the session). Restart is refused once the match is over, on purpose.
 - The CLI returns `thinking` blocks redacted, so the agent panel shows only visible text and the
   `reason` sent with each move.
-- `internal/agent/testdata/fakeclaude` is a stand-in `claude` binary used by the launcher tests.
+- Killing `claude` kills its whole process tree (`AGT-004`, `internal/proctree`), and `WaitDelay` (2 s)
+  stops `Wait` hanging on a stdout a survivor still holds. A wrapper install (`claude.cmd` -> node, a shell
+  script) would otherwise orphan the real process and make `Stop` wait its full 10 s.
+- `internal/agent/testdata/fakeclaude` is a stand-in `claude` binary used by the launcher tests. `FAKECLAUDE_GRANDCHILD=<file>`
+  makes it start a `sleep 30` sharing its stdout (`TestStopKillsGrandchildHoldingStdout`).

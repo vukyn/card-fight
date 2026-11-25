@@ -2,7 +2,9 @@
 // one JSON line {args, cwd, disable_mds} per run to $FAKECLAUDE_ARGS, prints canned
 // stream-json lines (session id from $FAKECLAUDE_SESSION) and exits with
 // $FAKECLAUDE_EXIT (default 0). FAKECLAUDE_SESSION=none suppresses the init line;
-// $FAKECLAUDE_SLEEP_MS delays the exit.
+// $FAKECLAUDE_SLEEP_MS delays the exit. $FAKECLAUDE_GRANDCHILD=<file> first starts
+// `sleep 30` sharing this process's stdout and writes its pid to <file>, like a CLI
+// wrapper whose child keeps the pipe open (AGT-004).
 //
 // With `--output-format text` (the chat Claude) it reads the prompt from stdin, records
 // it as "stdin" in the args line, sleeps $FAKECLAUDE_SLEEP_MS, then prints
@@ -14,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"strconv"
 	"time"
 )
@@ -60,6 +63,13 @@ func main() {
 		}
 		fmt.Println(reply)
 		os.Exit(code)
+	}
+	if p := os.Getenv("FAKECLAUDE_GRANDCHILD"); p != "" {
+		gc := exec.Command("sleep", "30")
+		gc.Stdout = os.Stdout // inherits the pipe the launcher reads
+		if err := gc.Start(); err == nil {
+			os.WriteFile(p, []byte(strconv.Itoa(gc.Process.Pid)), 0o600)
+		}
 	}
 	sid := os.Getenv("FAKECLAUDE_SESSION")
 	if sid == "" {
