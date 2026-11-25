@@ -151,6 +151,8 @@ export interface GameEvent {
   target?: Card;
   amount?: number;
   detail?: string;
+  /** Decision events: keyword id of the effect that asked (absent from older servers). */
+  trigger?: string;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;
   /** Where an effect summon took the card from; only "deck" is sent (EFX-006). */

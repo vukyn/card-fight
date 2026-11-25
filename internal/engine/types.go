@@ -192,6 +192,9 @@ type Event struct {
 	Slot   *int      `json:"slot,omitempty"` // field slot a summon went into; a pointer so slot 0 still serialises
 	Amount int       `json:"amount,omitempty"`
 	Detail string    `json:"detail,omitempty"`
+	// Trigger is the keyword id of the effect that asked, on decision events only, so an
+	// answer is matched to the decision it closed when one card opens several.
+	Trigger string `json:"trigger,omitempty"`
 	// From is "deck" on the summon event of a card an effect took from the deck (EFX-006),
 	// so the UI flies it from the deck pile; empty everywhere else.
 	From string `json:"from,omitempty"`

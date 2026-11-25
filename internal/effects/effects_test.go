@@ -598,6 +598,14 @@ func TestTriggerHookMismatchRejected(t *testing.T) {
 	}
 }
 
+func TestTriggerWithNoTriggerHookNamesIt(t *testing.T) {
+	dir := writeScript(t, "n.lua", "function choice_options(ctx)\n  return {}\nend\nfunction on_choice(ctx, id)\nend\n")
+	_, err := Load(dir, triggerMeta("n.lua", cards.TriggerDestroyed), nil)
+	if err == nil || !strings.HasSuffix(err.Error(), "the script defines no trigger hook") {
+		t.Fatalf("err %v", err)
+	}
+}
+
 func TestBothTriggerHooksRejected(t *testing.T) {
 	dir := writeScript(t, "b.lua", "function on_destroyed(ctx)\nend\nfunction on_graveyard(ctx)\nend\n")
 	for _, trigger := range []string{cards.TriggerDestroyed, cards.TriggerGraveyard} {

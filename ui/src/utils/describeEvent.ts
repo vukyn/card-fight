@@ -19,19 +19,19 @@ export interface EventLine {
 }
 
 /**
- * Labels of decision options seen so far, keyed by source card id and option id. A decision is
+ * Labels of decision options seen so far, keyed by source card, asking trigger and option id. A decision is
  * closed by the time its answer is logged, so the log keeps the labels the views showed.
  */
 export type OptionLabels = Readonly<Record<string, string>>;
 
-const labelKey = (cardId: string, optionId: string) => `${cardId}|${optionId}`;
+const labelKey = (cardId: string, trigger: string | undefined, optionId: string) => `${cardId}|${trigger ?? ""}|${optionId}`;
 
 /** Adds the options of `decision` to `labels`; returns `labels` itself when nothing is new. */
 export function mergeOptionLabels(labels: OptionLabels, decision: Decision | undefined): OptionLabels {
 	if (!decision) return labels;
-	const fresh = decision.options.filter((option) => labels[labelKey(decision.card.id, option.id)] !== option.label);
+	const fresh = decision.options.filter((option) => labels[labelKey(decision.card.id, decision.trigger, option.id)] !== option.label);
 	if (fresh.length === 0) return labels;
-	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, option.id), option.label])) };
+	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, decision.trigger, option.id), option.label])) };
 }
 
 const plain = (text: string): Segment => ({ text, kind: "plain" });
@@ -104,7 +104,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "decision": {
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
-			const label = (e.card && labels[labelKey(e.card.id, id)]) || id;
+			const label = (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
 			return line(who, plain(` chọn: ${label}`));
 		}
 		case "activate":

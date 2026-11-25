@@ -35,8 +35,8 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
 - **Thắng**: HP đối thủ ≤ 0, hoặc đối thủ deck-out.
 - Bài bị phá → mộ (discard) của chủ; ô của nó thành trống, các lá khác **không** dồn chỗ.
-- Một lá có thể có `effects`: danh sách `[{trigger, text}]`, **một lá có thể có nhiều hiệu ứng**; mỗi hiệu ứng có `trigger` (từ khóa cho biết khi nào nó kích hoạt) và `text` (nội dung); engine tự áp dụng
-  (bạn không cần và không thể kích hoạt bằng tay); mỗi hiệu ứng chạy độc lập theo từ khóa của nó. Ví dụ Goblin Scout có một hiệu ứng `trigger` "graveyard" (Xuống mộ) và `text` "rút 1 lá.":
+- Một lá có thể có `effects`: danh sách `[{trigger, text}]`, **một lá có thể có nhiều hiệu ứng**; mỗi hiệu ứng có `trigger` (từ khóa cho biết khi nào nó kích hoạt) và `text` (nội dung); các hiệu ứng kích hoạt theo sự kiện (`destroyed`, `graveyard`, `kill`, `on_field`) engine tự áp dụng
+  (bạn không cần và không thể kích hoạt bằng tay), còn `per_turn` và `from_graveyard` do chủ lá kích hoạt (xem phần kích hoạt bên dưới); mỗi hiệu ứng chạy độc lập theo từ khóa của nó. Ví dụ Goblin Scout có một hiệu ứng `trigger` "graveyard" (Xuống mộ) và `text` "rút 1 lá.":
   khi lá đó xuống mộ (bị phá trong trận, hoặc bị bỏ từ tay ở phase End), chủ của nó rút 1 lá; nếu deck rỗng thì
   không rút gì và **không thua** (khác với Draw phase).
 - Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime có hiệu ứng `trigger` "destroyed" (Bị phá) và `text` "có thể triệu hồi 1 Slime con

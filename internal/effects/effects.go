@@ -196,9 +196,13 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if err != nil {
 		return err
 	}
+	defined := "no trigger hook"
+	if len(have) > 0 {
+		defined = strings.Join(have, ", ")
+	}
 	for _, trigger := range triggers {
 		if hook := triggerHooks[trigger]; !slices.Contains(have, hook) {
-			return fmt.Errorf("card trigger %q needs hook %s but the script defines %s", trigger, hook, strings.Join(have, ", "))
+			return fmt.Errorf("card trigger %q needs hook %s but the script defines %s", trigger, hook, defined)
 		}
 	}
 	for _, hook := range have {

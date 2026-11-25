@@ -127,8 +127,8 @@ func TestDecisionOpensAfterAttackResolves(t *testing.T) {
 		t.Fatalf("events %v, want %v", got, want)
 	}
 	last := evts[len(evts)-1]
-	if last.Type != EvDecision || last.Player != human || last.Card == nil || last.Card.ID != "slime" {
-		t.Fatalf("last event %+v, want the open decision", last)
+	if last.Type != EvDecision || last.Player != human || last.Card == nil || last.Card.ID != "slime" || last.Trigger != "destroyed" {
+		t.Fatalf("last event %+v, want the open decision carrying its trigger", last)
 	}
 }
 

@@ -41,7 +41,7 @@ func (g *Game) openNextDecision() {
 		}
 		g.decision = &Decision{Decider: o.owner, Card: o.card, Trigger: o.trigger, Options: slices.Clone(opts)}
 		c := o.card
-		g.emit(Event{Player: o.owner, Type: EvDecision, Card: &c, Detail: "open"})
+		g.emit(Event{Player: o.owner, Type: EvDecision, Card: &c, Detail: "open", Trigger: o.trigger})
 	}
 	if len(g.offers) == 0 {
 		g.offers = nil
@@ -96,7 +96,7 @@ func (g *Game) answer(actionID string) {
 	d := g.decision
 	id := strings.TrimPrefix(actionID, "choose:")
 	c := d.Card
-	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id})
+	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger})
 	if g.effects != nil {
 		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger}, d.Decider, d.Card, d.Trigger, id)
 	}

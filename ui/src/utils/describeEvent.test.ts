@@ -139,6 +139,15 @@ describe("describeEvent", () => {
 		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0, labels).text).toBe("Bạn chọn: attack:0");
 	});
 
+	it("one card with two decisions keeps each decision's own label for the same option id", () => {
+		let labels = mergeOptionLabels({}, { decider: 0, card: slime, trigger: "destroyed", options: [{ id: "yes", label: "A" }] });
+		labels = mergeOptionLabels(labels, { decider: 0, card: slime, trigger: "graveyard", options: [{ id: "yes", label: "B" }] });
+		const first = ev({ type: "decision", card: slime, detail: "yes", trigger: "destroyed" });
+		const second = ev({ type: "decision", card: slime, detail: "yes", trigger: "graveyard" });
+		expect(describeEvent(first, 0, labels).text).toBe("Bạn chọn: A");
+		expect(describeEvent(second, 0, labels).text).toBe("Bạn chọn: B");
+	});
+
 	it("a destroyed token vanishes", () => {
 		const token: Card = { id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true };
 		expect(describeEvent(ev({ type: "destroy", card: token }), 0).text).toBe("Slime con biến mất");
