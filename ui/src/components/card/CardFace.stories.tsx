@@ -156,6 +156,7 @@ const LONG_RULES: Partial<Card> = {
 		{ trigger: "destroyed", text: "triệu hồi 1 Squire từ tay hoặc deck vào ô trống bất kỳ trên field của bạn, rồi xáo deck." },
 		{ trigger: "on_field", text: '+1 ATK cho mỗi quái khác trên field của bạn có tên chứa "Goblin" hoặc "Knight" (ngoại trừ bản thân).' },
 		{ trigger: "graveyard", text: "rút 2 lá, rồi bỏ 1 lá trên tay xuống mộ." },
+		{ trigger: "kill", text: "+1 ATK và +1 counter Trưởng thành (tối đa 2); ở 2 counter, rút 1 lá rồi hồi 2 HP." },
 	],
 };
 

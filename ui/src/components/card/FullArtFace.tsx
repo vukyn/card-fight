@@ -29,7 +29,7 @@ const SPEC: Record<CardSize, {
 		stat: "clamp(12px, 8cqw, 20px)",
 		chipX: "4.5cqw",
 		chipRadius: "clamp(4px, 4cqw, 8px)",
-		effect: "clamp(9px, 5.2cqw, 14px)",
+		effect: "clamp(8px, 4cqw, 12px)",
 	},
 };
 
