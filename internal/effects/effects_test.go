@@ -29,6 +29,14 @@ type recAPI struct {
 	free    []int
 	atk     []int
 
+	counters   map[string]int // Counter's answers; AddCounter adds one
+	attacked   bool           // Attacked's answer
+	selfSlot   int            // SelfSlot's answer
+	sacrificed int            // SacrificeSelf calls
+
+	addCounterErr error // AddCounter's error, when set
+	sacrificeErr  error // SacrificeSelf's error, when set
+
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
 	summonErr error
@@ -72,6 +80,31 @@ func (a *recAPI) HasCard(zone engine.Zone, id string) bool { return a.has[string
 func (a *recAPI) SummonCard(zone engine.Zone, id string, slot int, stance engine.Stance) error {
 	a.summons = append(a.summons, fmt.Sprintf("%s:%s:%d:%s", zone, id, slot, stance))
 	return a.summonErr
+}
+
+func (a *recAPI) Counter(kind string) int { return a.counters[kind] }
+
+func (a *recAPI) Attacked() bool { return a.attacked }
+
+func (a *recAPI) SelfSlot() int { return a.selfSlot }
+
+func (a *recAPI) SacrificeSelf() error {
+	if a.sacrificeErr != nil {
+		return a.sacrificeErr
+	}
+	a.sacrificed++
+	return nil
+}
+
+func (a *recAPI) AddCounter(kind string) error {
+	if a.addCounterErr != nil {
+		return a.addCounterErr
+	}
+	if a.counters == nil {
+		a.counters = map[string]int{}
+	}
+	a.counters[kind]++
+	return nil
 }
 
 func (a *recAPI) AddATK(n int) error {

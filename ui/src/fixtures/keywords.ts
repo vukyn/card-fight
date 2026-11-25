@@ -47,4 +47,5 @@ export const KEYWORDS: Keyword[] = [
     explain: "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, không dùng lượt summon, không trả giá.",
     in_text: true,
   },
+  { id: "turn_end", label: "Cuối lượt", color: "keyword.turn_end", explain: "Kích hoạt tự động ở cuối lượt của chủ lá, khi quái này đang trên field." },
 ];

@@ -54,6 +54,13 @@ export type CardInfo = Card & {
     | { token: true; series?: undefined; no?: undefined; rarity?: undefined }
   );
 
+/** A counter pile on a unit (Trưởng thành, Thiện, Ác); the server sends the kinds in catalogue order and omits empty ones. */
+export interface Counter {
+  kind: string;
+  label: string;
+  count: number;
+}
+
 export interface Unit {
   card: Card;
   stance: Stance;
@@ -67,6 +74,8 @@ export interface Unit {
   /** Trên sân ATK bonus, computed by the server from the field for this view. Absent when 0.
    * Effective ATK = `card.atk` + `atk_bonus` + `atk_aura`, max 99 (see `unitBonus`). */
   atk_aura?: number;
+  /** Counters on this unit; absent when it has none. */
+  counters?: Counter[];
 }
 
 export interface SideView {

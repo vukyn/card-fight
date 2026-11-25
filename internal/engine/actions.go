@@ -101,7 +101,7 @@ func (g *Game) activateActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for i, u := range g.fields[p] {
-		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) {
+		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) || !g.gateOpen(p, i, u) {
 			continue
 		}
 		a := newAction(fmt.Sprintf("activate:field:%d", i), ActActivate)
@@ -117,6 +117,16 @@ func (g *Game) activateActions(p PlayerID) []Action {
 		acts = append(acts, a)
 	}
 	return acts
+}
+
+// gateOpen asks the Effects' ActivationGate, if any, whether p's unit in slot may activate its
+// per_turn effect now. The gate's api answers only Counter.
+func (g *Game) gateOpen(p PlayerID, slot int, u *Unit) bool {
+	gate, ok := g.effects.(ActivationGate)
+	if !ok {
+		return true
+	}
+	return gate.CanActivate(effectAPI{g: g, hook: hookGate, owner: p, card: u.Card, slot: slot, unit: u, trigger: TriggerPerTurn}, p, u.Card)
 }
 
 // activatable reports whether c is a real card with this trigger and a loaded effect.
@@ -367,6 +377,17 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	return out, nil
 }
 
+// sacrificeUnit takes p's unit in slot off the field as a sacrifice: it empties the slot and
+// emits the sacrifice event (no destroy, no Bị phá). The caller sends the returned card to the
+// graveyard when its rules say so (a token vanishes).
+func (g *Game) sacrificeUnit(p PlayerID, slot int) Card {
+	c := g.fields[p][slot].Card
+	g.fields[p][slot] = nil
+	s := slot
+	g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s})
+	return c
+}
+
 // summon plays a hand card to the field and pays its cost, in this order: the card leaves the
 // hand, the HP cost is paid (never damage, never game over: legality kept HP above it), the
 // sacrificed monsters leave the field (no destroy event, no Bị phá), the card takes its slot,
@@ -381,11 +402,7 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	}
 	sacrificed := make([]Card, 0, len(act.Sacrifice))
 	for _, s := range act.Sacrifice {
-		sc := g.fields[p][s].Card
-		g.fields[p][s] = nil
-		slot := s
-		g.emit(Event{Player: p, Type: EvSacrifice, Card: &sc, Slot: &slot})
-		sacrificed = append(sacrificed, sc)
+		sacrificed = append(sacrificed, g.sacrificeUnit(p, s))
 	}
 	g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
 	g.summoned = true
@@ -404,5 +421,6 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.winner = winner
 	g.offers = nil
 	g.decision = nil
+	g.decisionSrc = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

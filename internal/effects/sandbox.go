@@ -2,6 +2,8 @@ package effects
 
 import (
 	"math"
+	"slices"
+	"strings"
 	"unicode/utf8"
 
 	lua "github.com/yuin/gopher-lua"
@@ -87,7 +89,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions || hook == hookField {
+		if hook == hookOptions || hook == hookField || hook == hookGate {
 			L.RaiseError("draw is not allowed in %s", hook)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
@@ -97,6 +99,12 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	if hook == hookOptions || hook == hookChoice {
 		ctx.RawSetString("step", lua.LString(api.Step()))
+		if s := api.SelfSlot(); s >= 0 {
+			ctx.RawSetString("self_slot", lua.LNumber(s))
+		}
+	}
+	if hook == hookTurnEnd {
+		ctx.RawSetString("attacked", lua.LBool(api.Attacked()))
 	}
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
 		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate && hook != hookChoice) || !offerTriggers[trigger] {
@@ -152,6 +160,9 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("free_slots", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "free_slots(player)", 1)
+		if hook == hookGate {
+			L.RaiseError("free_slots is not allowed in %s", hook)
+		}
 		p := intArg(L, "free_slots", 1, "player", 0, 1)
 		slots := L.NewTable()
 		for _, s := range api.FreeSlots(engine.PlayerID(p)) {
@@ -162,6 +173,9 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
+		if hook == hookGate {
+			L.RaiseError("summon_token is not allowed in %s", hook)
+		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
 		slot := intArg(L, "summon_token", 2, "slot", 0, maxSlot)
 		stance, ok := L.Get(3).(lua.LString)
@@ -248,7 +262,46 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		}
 		return 0
 	}))
+	ctx.RawSetString("counter", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "counter(kind)", 1)
+		L.Push(lua.LNumber(api.Counter(counterKindArg(L, "counter"))))
+		return 1
+	}))
+	ctx.RawSetString("add_counter", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "add_counter(kind)", 1)
+		if (hook != hookKill && hook != hookTurnEnd) || (trigger != cards.TriggerKill && trigger != cards.TriggerTurnEnd) {
+			L.RaiseError("add_counter is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, hook, trigger)
+		}
+		if err := api.AddCounter(counterKindArg(L, "add_counter")); err != nil {
+			L.RaiseError("add_counter: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "sacrifice_self()", 0)
+		if hook != hookChoice {
+			L.RaiseError("sacrifice_self is only allowed in %s, not in %s", hookChoice, hook)
+		}
+		if err := api.SacrificeSelf(); err != nil {
+			L.RaiseError("sacrifice_self: %v", err)
+		}
+		return 0
+	}))
 	return ctx
+}
+
+// counterKindArg returns argument 1 of fn as a counter kind id (engine.CounterKinds), or
+// raises a script error.
+func counterKindArg(L *lua.LState, fn string) string {
+	s, ok := L.Get(1).(lua.LString)
+	if !ok || !slices.ContainsFunc(engine.CounterKinds, func(k engine.CounterKind) bool { return k.ID == string(s) }) {
+		ids := make([]string, len(engine.CounterKinds))
+		for i, k := range engine.CounterKinds {
+			ids[i] = k.ID
+		}
+		L.RaiseError("%s: kind must be one of %s, got %s", fn, strings.Join(ids, ", "), L.Get(1).String())
+	}
+	return string(s)
 }
 
 // argCount raises a script error unless the call got exactly n arguments.

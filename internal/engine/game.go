@@ -27,6 +27,8 @@ type Game struct {
 	effects  Effects   // nil = no card effects
 	offers   []offer   // decisions effects asked for, FIFO, not yet open
 	decision *Decision // the open decision; while set only its decider may act
+	// decisionSrc is the field unit whose activation offered the open decision, or nil.
+	decisionSrc *selfSource
 
 	rng *rand.Rand
 	log []Event

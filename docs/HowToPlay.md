@@ -61,7 +61,7 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Hiệu ứng
 
-Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng **từ khoá** của nó, cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười một từ khoá:
+Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng **từ khoá** của nó, cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười hai từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
@@ -71,6 +71,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).
 - **Khiêu khích**: khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.
 - **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
+- **Cuối lượt**: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.
 - **Mỗi lượt**: hiệu ứng chủ động của quái đang trên field, kích hoạt một lần mỗi lượt.
 - **Dưới mộ**: hiệu ứng chủ động của lá đang nằm trong mộ, kích hoạt một lần mỗi lượt.
 - **Trên sân**: hiệu ứng liên tục, chỉ có tác dụng khi quái này ở trên field của bạn.
@@ -106,6 +107,13 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 "Goblin" (trừ King, Q
 **Triệu hồi ĐB** (Triệu hồi đặc biệt) là thuật ngữ trong chữ hiệu ứng, không phải từ khoá kích hoạt: hiệu ứng đưa quái lên field, chỉ khi còn ô trống. Quái đó không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện), tấn công được ngay trong lượt xuất hiện nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn Tấn công hoặc Phòng thủ. Trên lá, chữ này có màu riêng; rê chuột lên để đọc giải thích.
 
 **Trên sân.** Hiệu ứng liên tục, không cần kích hoạt và không có sự kiện: nó luôn đúng theo field lúc này. Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" khác trên sân của bạn; tên có chữ "Goblin" (quái hoặc token). Một Goblin vào hay rời field thì ATK của King đổi ngay, kể cả giữa lượt. ATK thực tế = ATK của lá + phần cộng từ Tiêu diệt + phần cộng Trên sân, tối đa 99; ô "+N" trên bàn là tổng hai phần cộng.
+
+**Counter và Cuối lượt.**
+- Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành các viên nhỏ trên lá ở bàn, không che ATK và DEF, và trong chi tiết lá.
+- Counter mất khi quái rời field.
+- Cuối lượt: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.
+- Dragon Whelp: Tiêu diệt thì +1 counter Trưởng thành. Có 2 counter Trưởng thành thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Legendary Dragon từ tay hoặc deck.
+- Squire: Cuối lượt, nếu lượt này không tấn công thì +1 counter Thiện; Tiêu diệt thì +1 counter Ác. Có 2 counter Thiện hoặc Ác thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck.
 
 **Hiệu ứng chủ động.** Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. **Mỗi lượt** dành cho quái đang trên field, **Dưới mộ** dành cho lá đang nằm trong mộ.
 - Chỉ kích hoạt được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.
