@@ -190,7 +190,7 @@ func TestPromptExplainsCardText(t *testing.T) {
 	} else {
 		rules = rules[i:j]
 	}
-	for _, s := range []string{"`text`", "`trigger`", "rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
+	for _, s := range []string{"`effects`", "`trigger`", "`text`", "nhiều hiệu ứng", "rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
 		if !strings.Contains(rules, s) {
 			t.Errorf("rules section missing %q", s)
 		}
