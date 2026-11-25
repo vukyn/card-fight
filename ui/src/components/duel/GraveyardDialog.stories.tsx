@@ -17,7 +17,7 @@ const grave = (id: string): Action => ({
 });
 
 // Oldest first: only index 1 has a Dưới mộ effect.
-const CARDS: Card[] = [card("wolf_pup"), { ...card("goblin_scout"), trigger: "from_graveyard", text: "rút 1 lá." }, card("knight")];
+const CARDS: Card[] = [card("wolf_pup"), { ...card("goblin_scout"), effects: [{ trigger: "from_graveyard", text: "rút 1 lá." }] }, card("knight")];
 
 const meta = {
 	title: "Duel/GraveyardDialog",

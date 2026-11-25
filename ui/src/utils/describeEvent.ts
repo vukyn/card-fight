@@ -36,6 +36,15 @@ export function mergeOptionLabels(labels: OptionLabels, decision: Decision | und
 
 const plain = (text: string): Segment => ({ text, kind: "plain" });
 const card = (text: string): Segment => ({ text, kind: "card" });
+
+/** The log text of an `effect` event: the effect that fired (`detail` is its trigger), or every effect when none matches. */
+function effectParts(e: GameEvent, keywords: Keyword[] | undefined): Segment[] {
+	const effects = e.card?.effects ?? [];
+	const fired = effects.filter((effect) => effect.trigger === e.detail);
+	const shown = (fired.length > 0 ? fired : effects).filter((effect) => effect.text);
+	if (shown.length === 0) return [];
+	return [plain(`: ${shown.map((effect) => effectLine(effect.trigger, effect.text, keywords)).join(" · ")}`)];
+}
 const damage = (text: string): Segment => ({ text, kind: "damage" });
 
 /**
@@ -102,7 +111,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// Field activations carry the slot; graveyard ones `grave:<idx>`.
 			return line(who, plain(" kích hoạt "), name, ...(e.detail?.startsWith("grave:") ? [plain(" từ mộ")] : []));
 		case "effect":
-			return line(plain("Hiệu ứng "), name, ...(e.card?.text ? [plain(`: ${effectLine(e.card.trigger, e.card.text, keywords)}`)] : []));
+			return line(plain("Hiệu ứng "), name, ...effectParts(e, keywords));
 		case "to_battle":
 			return line(who, plain(" vào battle"));
 		case "discard":

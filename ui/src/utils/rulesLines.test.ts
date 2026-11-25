@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "@/types";
 import { card, KEYWORDS } from "@/fixtures";
-import { costParts, rulesLines } from "./rulesLines";
+import { costParts, hasRules, rulesLines } from "./rulesLines";
 
 const vanilla: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
 const full: Card = {
 	...vanilla,
 	cost: { sacrifice: 2, hp: 3 },
 	self_destruct: ["after_attack", "targeted"],
-	trigger: "graveyard",
-	text: "rút 1 lá.",
+	effects: [{ trigger: "graveyard", text: "rút 1 lá." }],
 };
 
 describe("rulesLines", () => {
@@ -54,5 +53,24 @@ describe("rulesLines", () => {
 	});
 	it("shows an unknown condition id as it is", () => {
 		expect(rulesLines({ ...vanilla, self_destruct: ["mystery"] }, KEYWORDS)).toEqual(["Tự huỷ: mystery"]);
+	});
+});
+
+describe("rulesLines with several effects", () => {
+	const three: Card = {
+		...vanilla,
+		cost: { sacrifice: 1 },
+		effects: [
+			{ trigger: "destroyed", text: "rút 1 lá." },
+			{ trigger: "graveyard", text: "x." },
+			{ trigger: "kill", text: "+1 ATK." },
+		],
+	};
+	it("gives one line per effect, in list order, after the cost", () => {
+		expect(rulesLines(three, KEYWORDS)).toEqual(["Hiến tế (1)", "Bị phá: rút 1 lá.", "Xuống mộ: x.", "Tiêu diệt: +1 ATK."]);
+	});
+	it("counts an effects-only card as having rules", () => {
+		expect(hasRules({ ...vanilla, effects: [{ trigger: "kill", text: "+1 ATK." }] })).toBe(true);
+		expect(hasRules(vanilla)).toBe(false);
 	});
 });

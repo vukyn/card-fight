@@ -47,6 +47,15 @@ export const SlimeOptions: Story = {
 	},
 };
 
+/** A decision that names its trigger puts that effect's keyword label in the title. */
+export const TitleShowsTheKeyword: Story = {
+	args: { decision: { ...slimeDecision(0, [0]), trigger: "destroyed" } },
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime · Bị phá" });
+		await waitFor(() => expect(dialog).toBeVisible());
+	},
+};
+
 /** Enter picks the highlighted option, once, even when held. */
 export const EnterPicks: Story = {
 	play: async ({ args }) => {

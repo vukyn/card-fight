@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Button, Dialog, Flex, Portal, Stack } from "@chakra-ui/react";
 import type { CardInfo, Decision, Keyword } from "@/types";
 import { CardDetail } from "@/components/panel";
-import { cardArt } from "@/utils";
+import { cardArt, keywordLabel } from "@/utils";
 
 export interface DecisionDialogProps {
 	/** The open decision when it is yours to answer and the replay is idle; absent, the dialog is closed. */
@@ -25,7 +25,7 @@ const keepFocus = (event: MouseEvent) => {
 const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
 /**
- * A card effect asks you to choose: the source card at detail size with its effect text, and one
+ * A card effect asks you to choose (the title adds the keyword of the effect that asks): the source card at detail size with its effect text, and one
  * button per option. Arrows move between the buttons and Enter picks; Esc and a click outside do
  * nothing, because declining is an option of its own. The duel keys must be off while it is open.
  */
@@ -70,7 +70,7 @@ export function DecisionDialog({ decision, catalog, keywords, onChoose, finalFoc
 				<Dialog.Positioner onMouseDown={keepFocus}>
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
-							<Dialog.Title>{shown && `Hiệu ứng ${shown.card.name}`}</Dialog.Title>
+							<Dialog.Title>{shown && `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`}</Dialog.Title>
 						</Dialog.Header>
 						<Dialog.Body>
 							{shown && (

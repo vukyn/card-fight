@@ -11,13 +11,13 @@ export const EXAMPLE_CARDS = {
 	wolfPup: { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 },
 	shieldBearer: { id: "shield_bearer", name: "Shield Bearer", atk: 2, def: 5 },
 	slime: { id: "slime", name: "Slime", atk: 1, def: 2 },
-	slimeEffect: { id: "slime", name: "Slime", atk: 1, def: 2, trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." },
-	goblinScout: { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, trigger: "graveyard", text: "rút 1 lá." },
+	slimeEffect: { id: "slime", name: "Slime", atk: 1, def: 2, effects: [{ trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." }] },
+	goblinScout: { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, effects: [{ trigger: "graveyard", text: "rút 1 lá." }] },
 	/**
 	 * Costly examples for the summon tab: a price in monsters (Legendary Dragon's real price and effect),
 	 * and a price in HP (an example only: the real Goblin Queen is free).
 	 */
-	sacrificeDragon: { id: "legendary_dragon", name: "Legendary Dragon", atk: 9, def: 7, cost: { sacrifice: 2 }, trigger: "kill", text: "+1 ATK." },
+	sacrificeDragon: { id: "legendary_dragon", name: "Legendary Dragon", atk: 9, def: 7, cost: { sacrifice: 2 }, effects: [{ trigger: "kill", text: "+1 ATK." }] },
 	presenceKing: { id: "goblin_king", name: "Goblin King", atk: 8, def: 6, cost: { presence: { name: "Goblin Queen" } } },
 	bloodQueen: { id: "goblin_queen", name: "Goblin Queen", atk: 6, def: 5, cost: { hp: 5 } },
 } satisfies Record<string, Card>;
