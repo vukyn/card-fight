@@ -434,3 +434,41 @@ func TestOwnershipThroughBuy(t *testing.T) {
 		t.Fatalf("deck from bought cards refused: %v", err)
 	}
 }
+
+func TestSentinelsEnglish(t *testing.T) {
+	for err, want := range map[error]string{
+		ErrNotFound:  "decks: not found",
+		ErrNameTaken: "decks: name taken",
+		ErrBadName:   "decks: bad name",
+	} {
+		if err.Error() != want {
+			t.Errorf("sentinel = %q, want %q", err.Error(), want)
+		}
+	}
+}
+
+// TestNameErrMatchesOnlyTheNameConstraint pins the text SQLite emits for the
+// (user_id, name) UNIQUE violation and checks other UNIQUE failures pass through.
+func TestNameErrMatchesOnlyTheNameConstraint(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	alice := f.user(t, "alice")
+	insert := `INSERT INTO decks (user_id, name, updated_at) VALUES (?, 'Same', ?)`
+	if _, err := f.db.ExecContext(ctx, insert, alice, time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	_, err := f.db.ExecContext(ctx, insert, alice, time.Now().UTC())
+	if err == nil || !strings.Contains(err.Error(), nameConstraint) {
+		t.Fatalf("duplicate insert err = %v, want it to contain %q", err, nameConstraint)
+	}
+	if !errors.Is(nameErr(err), ErrNameTaken) {
+		t.Fatalf("nameErr(%v) is not ErrNameTaken", err)
+	}
+	_, err = f.db.ExecContext(ctx, `INSERT INTO users (username, password_hash) VALUES ('alice', 'hash')`)
+	if err == nil || !strings.Contains(err.Error(), "UNIQUE constraint failed") {
+		t.Fatalf("duplicate user err = %v, want a UNIQUE failure", err)
+	}
+	if errors.Is(nameErr(err), ErrNameTaken) {
+		t.Fatalf("nameErr maps another UNIQUE failure (%v) to ErrNameTaken", err)
+	}
+}

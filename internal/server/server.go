@@ -14,6 +14,7 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -21,6 +22,7 @@ import (
 	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/collection"
+	"github.com/vukyn/card-fight/internal/decks"
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
 	"github.com/vukyn/card-fight/internal/shop"
@@ -91,6 +93,10 @@ type Config struct {
 	// and GET /api/collection reads it. nil means opening saves nothing and the
 	// route is absent (tests only: cmd/arena always sets it).
 	Collection *collection.Service
+	// Decks keeps each account's own decks: it mounts /api/my-decks*, lists them
+	// in GET /api/decks as my:<id> and lets the human seat start with one. nil
+	// means shipped decks only (tests only: cmd/arena always sets it).
+	Decks *decks.Service
 }
 
 type Server struct {
@@ -149,6 +155,13 @@ func (s *Server) Handler() http.Handler {
 	if s.cfg.Collection != nil {
 		mux.HandleFunc("GET /api/collection", s.handleCollection)
 	}
+	if s.cfg.Decks != nil {
+		mux.HandleFunc("GET /api/my-decks", s.handleMyDecks)
+		mux.HandleFunc("POST /api/my-decks", s.handleCreateDeck)
+		mux.HandleFunc("GET /api/my-decks/{id}", s.handleMyDeck)
+		mux.HandleFunc("PUT /api/my-decks/{id}", s.handleUpdateDeck)
+		mux.HandleFunc("DELETE /api/my-decks/{id}", s.handleDeleteDeck)
+	}
 	if s.cfg.Auth != nil {
 		mux.HandleFunc("POST /api/auth/register", s.handleRegister)
 		mux.HandleFunc("POST /api/auth/login", s.handleLogin)
@@ -198,16 +211,29 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	json.NewEncoder(w).Encode(v)
 }
 
+// handleDecks lists the shipped decks sorted by key, then the session user's
+// own decks (sorted by name) as my:<id>, flagged mine.
 func (s *Server) handleDecks(w http.ResponseWriter, r *http.Request) {
 	type item struct {
 		Key  string `json:"key"`
 		Name string `json:"name"`
+		Mine bool   `json:"mine,omitempty"`
 	}
 	out := []item{}
 	for k, d := range s.decks {
-		out = append(out, item{k, d.Name})
+		out = append(out, item{Key: k, Name: d.Name})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	if user, ok := userFrom(r.Context()); ok && s.cfg.Decks != nil {
+		mine, err := s.cfg.Decks.List(r.Context(), user.ID)
+		if err != nil {
+			writeDeckError(w, err)
+			return
+		}
+		for _, d := range mine {
+			out = append(out, item{Key: myDeckPrefix + strconv.FormatInt(d.ID, 10), Name: d.Name, Mine: true})
+		}
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -233,10 +259,15 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
 		return
 	}
-	hd, ok1 := s.decks[req.HumanDeck]
-	ad, ok2 := s.decks[req.AgentDeck]
-	if !ok1 || !ok2 {
+	// The agent seat plays shipped decks only: an account deck key is unknown there.
+	ad, ok := s.decks[req.AgentDeck]
+	if !ok || strings.HasPrefix(req.AgentDeck, myDeckPrefix) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown deck"})
+		return
+	}
+	hd, code, msg := s.resolveHumanDeck(r.Context(), req.HumanDeck)
+	if code != 0 {
+		writeJSON(w, code, map[string]string{"error": msg})
 		return
 	}
 	s.mu.Lock()

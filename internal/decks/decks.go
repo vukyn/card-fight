@@ -25,11 +25,11 @@ const MaxNameLen = 40
 
 var (
 	// ErrNotFound means the deck does not exist or belongs to another account.
-	ErrNotFound = errors.New("Không tìm thấy deck")
+	ErrNotFound = errors.New("decks: not found")
 	// ErrNameTaken means the account already has a deck with that name.
-	ErrNameTaken = errors.New("Tên deck đã có")
+	ErrNameTaken = errors.New("decks: name taken")
 	// ErrBadName means the trimmed name is empty or longer than MaxNameLen.
-	ErrBadName = errors.New("Tên deck 1–40 ký tự")
+	ErrBadName = errors.New("decks: bad name")
 )
 
 // Summary is one deck in an account's list.
@@ -313,10 +313,14 @@ func insertLines(ctx context.Context, tx bun.Tx, deckID int64, lines []Line) err
 	return nil
 }
 
+// nameConstraint is the text SQLite emits when the decks (user_id, name)
+// UNIQUE constraint fails; any other failure must not read as a taken name.
+const nameConstraint = "UNIQUE constraint failed: decks.user_id, decks.name"
+
 // nameErr maps the (user_id, name) UNIQUE violation to ErrNameTaken. The
 // constraint decides, so a concurrent duplicate is caught too.
 func nameErr(err error) error {
-	if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+	if strings.Contains(err.Error(), nameConstraint) {
 		return ErrNameTaken
 	}
 	return err
