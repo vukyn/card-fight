@@ -34,6 +34,13 @@ var (
 	sharedAuthErr   error
 )
 
+// Test values, not credentials (named so secret scanners and readers see that).
+const (
+	fixturePassword      = "fixture-value-not-a-credential"
+	fixtureOtherPassword = "fixture-value-not-a-credential-other"
+	fixtureWrongPassword = "fixture-value-not-a-credential-wrong"
+)
+
 func testAuth(t *testing.T) (*auth.Service, string) {
 	t.Helper()
 	sharedAuthOnce.Do(func() {
@@ -48,7 +55,7 @@ func testAuth(t *testing.T) (*auth.Service, string) {
 		}
 		sharedAuthDB = db
 		sharedAuth = auth.New(db)
-		_, sharedAuthToken, sharedAuthErr = sharedAuth.Register(context.Background(), "tester", "tester-password")
+		_, sharedAuthToken, sharedAuthErr = sharedAuth.Register(context.Background(), "tester", fixturePassword)
 	})
 	if sharedAuthErr != nil {
 		t.Fatal(sharedAuthErr)
@@ -139,7 +146,7 @@ func sessionSetCookie(t *testing.T, resp *http.Response) string {
 
 func TestAuthRegisterSetsCookieAndMe(t *testing.T) {
 	_, ts, c := authServer(t)
-	resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":" Bob ","password":"password1"}`)
+	resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":" Bob ","password":"`+fixturePassword+`"}`)
 	if resp.StatusCode != http.StatusCreated || out["username"] != "bob" {
 		t.Fatalf("register: %d %v", resp.StatusCode, out)
 	}
@@ -160,26 +167,26 @@ func TestAuthRegisterSetsCookieAndMe(t *testing.T) {
 
 func TestAuthLoginErrors(t *testing.T) {
 	_, ts, c := authServer(t)
-	if resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":"bob","password":"password1"}`); resp.StatusCode != http.StatusCreated {
+	if resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":"bob","password":"`+fixturePassword+`"}`); resp.StatusCode != http.StatusCreated {
 		t.Fatalf("register: %d %v", resp.StatusCode, out)
 	}
 	anon := &http.Client{}
-	resp, out := authPost(t, anon, ts.URL+"/api/auth/login", "application/json", `{"username":"bob","password":"wrong-pass"}`)
+	resp, out := authPost(t, anon, ts.URL+"/api/auth/login", "application/json", `{"username":"bob","password":"`+fixtureWrongPassword+`"}`)
 	if resp.StatusCode != http.StatusUnauthorized || out["error"] != "Sai tên đăng nhập hoặc mật khẩu" {
 		t.Fatalf("wrong password: %d %v", resp.StatusCode, out)
 	}
 	if lines := resp.Header.Values("Set-Cookie"); len(lines) != 0 {
 		t.Fatalf("failed login set a cookie: %v", lines)
 	}
-	resp, out = authPost(t, anon, ts.URL+"/api/auth/login", "application/json", `{"username":"nobody","password":"password1"}`)
+	resp, out = authPost(t, anon, ts.URL+"/api/auth/login", "application/json", `{"username":"nobody","password":"`+fixturePassword+`"}`)
 	if resp.StatusCode != http.StatusUnauthorized || out["error"] != "Sai tên đăng nhập hoặc mật khẩu" {
 		t.Fatalf("unknown user: %d %v", resp.StatusCode, out)
 	}
-	resp, out = authPost(t, anon, ts.URL+"/api/auth/register", "application/json", `{"username":"BOB","password":"password2"}`)
+	resp, out = authPost(t, anon, ts.URL+"/api/auth/register", "application/json", `{"username":"BOB","password":"`+fixtureOtherPassword+`"}`)
 	if resp.StatusCode != http.StatusConflict || out["error"] != "Tên đăng nhập đã có người dùng" {
 		t.Fatalf("duplicate: %d %v", resp.StatusCode, out)
 	}
-	resp, out = authPost(t, anon, ts.URL+"/api/auth/login", "application/json", `{"username":"Bob ","password":"password1"}`)
+	resp, out = authPost(t, anon, ts.URL+"/api/auth/login", "application/json", `{"username":"Bob ","password":"`+fixturePassword+`"}`)
 	if resp.StatusCode != http.StatusOK || out["username"] != "bob" {
 		t.Fatalf("login: %d %v", resp.StatusCode, out)
 	}
@@ -189,8 +196,8 @@ func TestAuthLoginErrors(t *testing.T) {
 func TestAuthRegisterValidation(t *testing.T) {
 	_, ts, c := authServer(t)
 	for _, tc := range []struct{ body, want string }{
-		{`{"username":"ab","password":"password1"}`, "Tên đăng nhập 3–20 ký tự: chữ thường, số, _"},
-		{`{"username":"bob!","password":"password1"}`, "Tên đăng nhập 3–20 ký tự: chữ thường, số, _"},
+		{`{"username":"ab","password":"` + fixturePassword + `"}`, "Tên đăng nhập 3–20 ký tự: chữ thường, số, _"},
+		{`{"username":"bob!","password":"` + fixturePassword + `"}`, "Tên đăng nhập 3–20 ký tự: chữ thường, số, _"},
 		{`{"username":"bob","password":"short"}`, "Mật khẩu 8–72 ký tự"},
 	} {
 		resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", tc.body)
@@ -203,12 +210,12 @@ func TestAuthRegisterValidation(t *testing.T) {
 func TestAuthRoutesGuardContentTypeAndSize(t *testing.T) {
 	_, ts, c := authServer(t)
 	for _, route := range []string{"register", "login", "logout"} {
-		resp, _ := authPost(t, c, ts.URL+"/api/auth/"+route, "text/plain", `{"username":"bob","password":"password1"}`)
+		resp, _ := authPost(t, c, ts.URL+"/api/auth/"+route, "text/plain", `{"username":"bob","password":"`+fixturePassword+`"}`)
 		if resp.StatusCode != http.StatusUnsupportedMediaType {
 			t.Errorf("%s text/plain: %d", route, resp.StatusCode)
 		}
 	}
-	big := `{"username":"bob","password":"password1","pad":"` + strings.Repeat("x", maxCreateBody) + `"}`
+	big := `{"username":"bob","password":"` + fixturePassword + `","pad":"` + strings.Repeat("x", maxCreateBody) + `"}`
 	for _, route := range []string{"register", "login"} {
 		resp, _ := authPost(t, c, ts.URL+"/api/auth/"+route, "application/json", big)
 		if resp.StatusCode != http.StatusRequestEntityTooLarge {
@@ -275,7 +282,7 @@ func TestAuthGateRefusesWSBeforeUpgrade(t *testing.T) {
 
 func TestAuthCookieOpensGateAndLogoutCloses(t *testing.T) {
 	_, ts, c := authServer(t)
-	resp, _ := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":"bob","password":"password1"}`)
+	resp, _ := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":"bob","password":"`+fixturePassword+`"}`)
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("register: %d", resp.StatusCode)
 	}
@@ -390,7 +397,7 @@ func TestAuthGatedPaths(t *testing.T) {
 // A session past auth.SessionTTL no longer opens the gate.
 func TestAuthExpiredSessionIsRefused(t *testing.T) {
 	s, ts, c := authServer(t)
-	if resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":"bob","password":"password1"}`); resp.StatusCode != http.StatusCreated {
+	if resp, out := authPost(t, c, ts.URL+"/api/auth/register", "application/json", `{"username":"bob","password":"`+fixturePassword+`"}`); resp.StatusCode != http.StatusCreated {
 		t.Fatalf("register: %d %v", resp.StatusCode, out)
 	}
 	if r, _ := authGet(t, c, ts.URL+"/api/decks"); r.StatusCode != http.StatusOK {

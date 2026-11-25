@@ -16,7 +16,8 @@ import (
 	"github.com/vukyn/card-fight/internal/store"
 )
 
-const testPassword = "matkhau12"
+// fixturePassword is a test value, not a credential.
+const fixturePassword = "fixture-value-not-a-credential"
 
 func newService(t *testing.T) (*Service, *bun.DB) {
 	t.Helper()
@@ -32,7 +33,7 @@ func TestRegisterStoresHashesOnly(t *testing.T) {
 	s, db := newService(t)
 	ctx := context.Background()
 
-	user, token, err := s.Register(ctx, "Bob", testPassword)
+	user, token, err := s.Register(ctx, "Bob", fixturePassword)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,12 +68,12 @@ func TestRegisterStoresHashesOnly(t *testing.T) {
 func TestLogin(t *testing.T) {
 	s, _ := newService(t)
 	ctx := context.Background()
-	registered, _, err := s.Register(ctx, "Bob", testPassword)
+	registered, _, err := s.Register(ctx, "Bob", fixturePassword)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	user, token, err := s.Login(ctx, " BOB ", testPassword)
+	user, token, err := s.Login(ctx, " BOB ", fixturePassword)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +87,7 @@ func TestLogin(t *testing.T) {
 	if _, _, err := s.Login(ctx, "bob", "wrongpass1"); !errors.Is(err, ErrBadCredentials) {
 		t.Fatalf("wrong password err = %v, want ErrBadCredentials", err)
 	}
-	if _, _, err := s.Login(ctx, "nobody", testPassword); !errors.Is(err, ErrBadCredentials) {
+	if _, _, err := s.Login(ctx, "nobody", fixturePassword); !errors.Is(err, ErrBadCredentials) {
 		t.Fatalf("unknown user err = %v, want ErrBadCredentials", err)
 	}
 }
@@ -94,10 +95,10 @@ func TestLogin(t *testing.T) {
 func TestRegisterTaken(t *testing.T) {
 	s, _ := newService(t)
 	ctx := context.Background()
-	if _, _, err := s.Register(ctx, "bob", testPassword); err != nil {
+	if _, _, err := s.Register(ctx, "bob", fixturePassword); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := s.Register(ctx, "BOB", testPassword); !errors.Is(err, ErrTaken) {
+	if _, _, err := s.Register(ctx, "BOB", fixturePassword); !errors.Is(err, ErrTaken) {
 		t.Fatalf("duplicate err = %v, want ErrTaken", err)
 	}
 }
@@ -111,7 +112,7 @@ func TestRegisterConcurrentTaken(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, _, errs[i] = s.Register(ctx, "carol", testPassword)
+			_, _, errs[i] = s.Register(ctx, "carol", fixturePassword)
 		}()
 	}
 	wg.Wait()
@@ -135,7 +136,7 @@ func TestValidation(t *testing.T) {
 	s, _ := newService(t)
 	ctx := context.Background()
 	for _, name := range []string{"ab", "a b", "Bô", strings.Repeat("a", 21), ""} {
-		if _, _, err := s.Register(ctx, name, testPassword); !errors.Is(err, ErrInvalidUsername) {
+		if _, _, err := s.Register(ctx, name, fixturePassword); !errors.Is(err, ErrInvalidUsername) {
 			t.Errorf("username %q err = %v, want ErrInvalidUsername", name, err)
 		}
 	}
@@ -150,7 +151,7 @@ func TestValidation(t *testing.T) {
 			t.Errorf("password of %d bytes err = %v, want nil", len(password), err)
 		}
 	}
-	if _, _, err := s.Register(ctx, "abc_123_xyz_456_7890", testPassword); err != nil {
+	if _, _, err := s.Register(ctx, "abc_123_xyz_456_7890", fixturePassword); err != nil {
 		t.Errorf("20-char username err = %v, want nil", err)
 	}
 }
@@ -158,7 +159,7 @@ func TestValidation(t *testing.T) {
 func TestSessionLifecycle(t *testing.T) {
 	s, db := newService(t)
 	ctx := context.Background()
-	registered, token, err := s.Register(ctx, "bob", testPassword)
+	registered, token, err := s.Register(ctx, "bob", fixturePassword)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,7 +179,7 @@ func TestSessionLifecycle(t *testing.T) {
 		t.Fatalf("after logout err = %v, want ErrNoSession", err)
 	}
 
-	_, token, err = s.Login(ctx, "bob", testPassword)
+	_, token, err = s.Login(ctx, "bob", fixturePassword)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,10 +201,10 @@ func TestLoginRehashesLegacyHash(t *testing.T) {
 	s, db := newService(t)
 	ctx := context.Background()
 	if _, err := db.ExecContext(ctx, `INSERT INTO users (username, password_hash) VALUES ('legacy', ?)`,
-		cryp.HashBcrypt(testPassword, 4)); err != nil {
+		cryp.HashBcrypt(fixturePassword, 4)); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := s.Login(ctx, "legacy", testPassword); err != nil {
+	if _, _, err := s.Login(ctx, "legacy", fixturePassword); err != nil {
 		t.Fatal(err)
 	}
 	var passwordHash string
