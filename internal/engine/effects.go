@@ -103,7 +103,9 @@ type EffectAPI interface {
 	// SelfSlot is the field slot of the unit whose activation offered the decision being asked
 	// (ChoiceOptions) or answered (OnChoice); follow-up steps keep it. It is -1 anywhere else,
 	// for a decision a field unit's activation did not offer, and once that unit has left its
-	// slot, unless SacrificeSelf took it out in this same answer.
+	// slot by any other route than SacrificeSelf. After SacrificeSelf it keeps naming the slot,
+	// in the rest of that answer and in every later step of the same decision, so a follow-up
+	// step can still summon into it (it may hold another unit by then).
 	SelfSlot() int
 	// SacrificeSelf sends the unit SelfSlot names to its owner's graveyard as a sacrifice: a
 	// sacrifice event, no destroy and no Bị phá; Xuống mộ fires. It works only inside OnChoice,
@@ -371,11 +373,8 @@ func (a effectAPI) SacrificeSelf() error {
 	case !a.srcOnField():
 		return fmt.Errorf("%w: the unit left slot %d", ErrBadSacrifice, a.src.slot)
 	}
-	s := a.src.slot
-	c := g.fields[a.owner][s].Card
-	g.fields[a.owner][s] = nil
 	a.src.sacrificed = true
-	g.emit(Event{Player: a.owner, Type: EvSacrifice, Card: &c, Slot: &s})
+	c := g.sacrificeUnit(a.owner, a.src.slot)
 	if !c.Token {
 		g.toGraveyard(a.owner, c)
 	}

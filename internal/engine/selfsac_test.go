@@ -118,6 +118,9 @@ func TestSelfSlotThroughSteps(t *testing.T) {
 	g.setField(1, goblin(1, 1, StanceAttack))
 	mustApply(t, g, 0, "attack:0:0")
 	mustApply(t, g, 1, "choose:go")
+	if len(seen) < 2 {
+		t.Fatalf("self slots %v, want at least 2", seen)
+	}
 	if want := []int{-1, -1}; !reflect.DeepEqual(seen[:2], want) {
 		t.Fatalf("self slots %v, want %v", seen, want)
 	}

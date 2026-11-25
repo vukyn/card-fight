@@ -377,6 +377,17 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	return out, nil
 }
 
+// sacrificeUnit takes p's unit in slot off the field as a sacrifice: it empties the slot and
+// emits the sacrifice event (no destroy, no Bị phá). The caller sends the returned card to the
+// graveyard when its rules say so (a token vanishes).
+func (g *Game) sacrificeUnit(p PlayerID, slot int) Card {
+	c := g.fields[p][slot].Card
+	g.fields[p][slot] = nil
+	s := slot
+	g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s})
+	return c
+}
+
 // summon plays a hand card to the field and pays its cost, in this order: the card leaves the
 // hand, the HP cost is paid (never damage, never game over: legality kept HP above it), the
 // sacrificed monsters leave the field (no destroy event, no Bị phá), the card takes its slot,
@@ -391,11 +402,7 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	}
 	sacrificed := make([]Card, 0, len(act.Sacrifice))
 	for _, s := range act.Sacrifice {
-		sc := g.fields[p][s].Card
-		g.fields[p][s] = nil
-		slot := s
-		g.emit(Event{Player: p, Type: EvSacrifice, Card: &sc, Slot: &slot})
-		sacrificed = append(sacrificed, sc)
+		sacrificed = append(sacrificed, g.sacrificeUnit(p, s))
 	}
 	g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
 	g.summoned = true
