@@ -628,7 +628,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 				<SectionTitle>Counter và Cuối lượt</SectionTitle>
 				<Bullets
 					items={[
-						"Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành viên nhỏ dưới lá trên bàn, và trong chi tiết lá.",
+						"Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành các viên nhỏ dưới lá trên bàn, và trong chi tiết lá.",
 						"Counter mất khi quái rời field.",
 						"Cuối lượt: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.",
 						"Dragon Whelp: Tiêu diệt thì +1 counter Trưởng thành. Có 2 counter Trưởng thành thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Legendary Dragon từ tay hoặc deck.",
