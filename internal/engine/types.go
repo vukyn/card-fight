@@ -22,8 +22,8 @@ type Card struct {
 	// Printing is the card's look (display only). No rule reads it, and the agent
 	// never sees it: see StripPrinting.
 	Printing string `json:"printing,omitempty"`
-	// Effects lists the card's effects in data order; the text is display and agent rules
-	// text (no rule reads it), the trigger says when the effect fires.
+	// Effects lists the card's effects in data order, at most one per trigger. Each text is
+	// display and agent rules text (no rule reads it); each trigger says when that effect fires.
 	Effects []Effect `json:"effects,omitempty"`
 	// Token marks a card an effect created. A destroyed token vanishes instead of going to
 	// the discard, and it never triggers an effect.

@@ -242,7 +242,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **"Hy sinh lá này" as an activation cost.** Activation today (`per_turn`, `EFX-005`) pays nothing. Here the Whelp leaves the field to the graveyard as the price (a sacrifice: no Bị phá, Xuống mộ only, as in `RUL-005`), legal only with 2 counters, in Main 1/2, while a Legendary Dragon is in hand or deck.
       - **The summon** is a Triệu hồi đặc biệt (`EFX-009`) of `legendary_dragon` from hand or deck: it ignores the Dragon's Hiến tế 2 and does not use the turn's summon; a deck take reshuffles. The source choice should be private like `EFX-010`. The Dragon can take the Whelp's freed slot.
       - Tiêu diệt fires only when the Whelp attacks and survives (`EFX-004`), so the counter needs two winning attacks.
-      → `internal/engine/battle.go` (`kill`), `internal/engine/actions.go` (activate), `internal/effects/sandbox.go`, `internal/cards/cards.go` (one trigger per card), `data/cards/effects/legendary_dragon.lua`.
+      → `internal/engine/battle.go` (`kill`), `internal/engine/actions.go` (activate), `internal/effects/sandbox.go`, `internal/cards/cards.go` (effects list, `EFX-017`), `data/cards/effects/legendary_dragon.lua`.
 
 - [ ] `EFX-012` **Phoenix Warrior (7/6, legendary) has no cost and no effect; the owner wants "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**
       Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured.
