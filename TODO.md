@@ -56,6 +56,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-029` | open | Phoenix Warrior goes to Bất tử (2), so the legendary stays above Ancient Guardian (data only) |
 | `EFX-030` | open | Wolf Pup: Bị phá, special-summon another Wolf Pup from the deck (owner chose B; Lua only) |
 | `EFX-031` | open | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (owner chose A; Lua + token data) |
+| `EFX-032` | open | Phe Rồng: grow the dragon line (Egg → Whelp → Legendary) with spells and cards |
+| `EFX-033` | open | Phe Goblin: grow the swarm (Scout, Warrior, Queen, King) with spells and cards |
+| `EFX-034` | open | Phe Rừng: grow the forest line (Elf, Treant, Guardian, Golem; sacrifice to heal) with spells and cards |
+| `EFX-035` | open | Phe Hiệp sĩ: grow the knight line (Squire → Elite Swordsman / Dark Knight) with spells and cards |
 | `EFX-002` | open | More card effects and Spell/Trap cards (the first effect shipped with `EFX-001`; choices shipped with Slime) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | open | Grow the rule set incrementally |
@@ -74,6 +78,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `CRD-004` | open | The `undying` load error says "out of range 1-9" for a negative value, though 0 is valid |
+| `CRD-005` | open | Cards carry one faction (Phe) (Rồng, Goblin, Rừng, Hiệp sĩ; none = Đánh thuê) that effects and deck building can read; membership and the name "Phe" approved; series renamed "Thế giới Huyền ảo" |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -107,6 +112,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
 | `RUL-010` | done | A deck holds at most 3 copies of a card (printings counted together); `data/limits.yaml` lowers a card to 2, 1 or bans it |
+| `RUL-011` | open | Spell cards (phase 1): cast from the hand in Main 1 / Main 2, resolve at once, go to the graveyard |
+| `RUL-012` | open | Trap cards (phase 2): set face down, fire on an event through a response window |
 | `RUL-009` | done | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
 
@@ -346,6 +353,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Choices shipped 2026-11-22** (spec `docs/superpowers/specs/2026-11-22-slime-choice-effect-design.md`, plan `docs/superpowers/plans/2026-11-22-slime-choice-effect.md`): Slime's "when destroyed: may summon a Slime con token" runs through engine-owned pending decisions (`ctx.offer`, `choice_options`, `on_choice`, `ctx.free_slots`, `ctx.summon_token`; Lua API v2). While one is open only its decider acts (`choose:<id>`, `view.actor`), on either seat's turn; decisions are public. The human answers in a dialog that waits for the replay, the agent through `play`. Tokens vanish when destroyed.
       Token cards (data, art, frame) shipped 2026-11-22.
       Remaining: Spell/Trap card types, chains and response windows, costs, effects that target (the opponent's cards or a picked card), more triggers (summon, phase start/end, attack), and decision timeouts.
+      **Split 2026-11-26 (owner):** Spell is now `RUL-011` (phase 1) and Trap is `RUL-012` (phase 2, with the response window). The faction (Phe) tag is `CRD-005`. The per-faction plans are `EFX-032` (Rồng), `EFX-033` (Goblin), `EFX-034` (Rừng) and `EFX-035` (Hiệp sĩ). This entry keeps only the leftovers: effects that target an opponent's card, more triggers, and decision timeouts.
 
       **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
@@ -530,6 +538,108 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - The tokens are free Hiến tế fodder (Treant `EFX-026` heals 2 per Đá vụn).
       - Tokens vanish when destroyed and never fire effects.
       → `data/cards/effects/slime.lua` (token pattern), `data/cards/basic.yaml` (`tokens:`).
+
+- [ ] `CRD-005` **Cards have no faction (Phe), so a deck theme exists only through name matching ("Goblin" in the name).**
+      Raised 2026-11-26 by the owner, after counting how many distinct decks the pool allows. The owner first called a deck theme an **archetype** (the Yu-Gi-Oh! term), then named it **Phe** (see below).
+      **Series theme (owner, 2026-11-26):** the first series, `BAS` (the owner's "bas1"; `series: { code: BAS, name: Cơ bản }` in `data/cards/basic.yaml`), is set in a **Fantasy World**. Every faction, new card and spell in it must fit that world.
+      Every card in the pool is classic high fantasy (goblins, dragons, elves, treants, knights, slime, golem, phoenix), so the theme fits as it stands.
+      **Series name (owner, 2026-11-26):** the series' display name changes from "Cơ bản" to **"Thế giới Huyền ảo"**. Code `BAS` stays.
+      - It is data only (`series.name` in `data/cards/basic.yaml`).
+      - Check tests and UI copy that quote "Cơ bản" (catalog filter, card face, server cards tests).
+
+      **Naming (owner, 2026-11-26): the concept is "Phe" (faction).** It is `faction` in code and data, never "archetype".
+      - "Tộc" fits races only (Hiệp sĩ is a calling, not a race). "Phe" fits all four.
+      - A card with no faction is **Đánh thuê** (mercenary).
+      - It keeps the game's wording clear of Yu-Gi-Oh!'s.
+      ⚠️ Only the idea of a deck theme was borrowed from Yu-Gi-Oh!; never copy that game's card names, texts or art (same rule as the YGOPro note in `EFX-002`).
+      **Measured:**
+      - The pool has 21 cards, not counting tokens.
+      - A deck holds 30 cards with at most 3 copies of each, so it needs at least 10 distinct cards.
+      - Each theme's core is 3-4 cards (9-12 copies), so the 4 themed decks would share about half their cards.
+
+      **Wanted:**
+      - A card-data field `faction` with ids `dragon`, `goblin`, `forest` and `knight`. Labels: Rồng, Goblin, Rừng, Hiệp sĩ.
+      - It is served in `GET /api/cards` and the views, and shown on the card face and in the catalog filter.
+      - Effects read it instead of name substrings: an `faction` key in `count_own_field`, `has_card` and `sacrifice_match` / presence. Today Rừng cannot be matched by name at all: Elf Archer, Dark Elf, Treant.
+
+      **Membership (owner approved, 2026-11-26):**
+      - Rồng: Dragon Egg, Dragon Whelp, Legendary Dragon.
+      - Goblin: Goblin Scout, Goblin Warrior, Goblin Queen, Goblin King.
+      - Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup.
+      - Hiệp sĩ: Squire, Elite Swordsman, Dark Knight.
+      - **No faction = mercenaries (Đánh thuê):** Slime, Shadow Assassin, Battle Mage, Ancient Guardian, Phoenix Warrior. They fit any deck.
+        - The field is omitted for them. The UI may show "Đánh thuê".
+        - A later faction may take some of them in (Slime was named as a possible future group).
+      - **One faction per card (owner, 2026-11-26):** the field is a single value, never a list.
+      → `internal/cards/cards.go`, `internal/effects/sandbox.go`, `ui/src/components/catalog`.
+
+- [ ] `RUL-011` **There are no Spell cards (phase 1 of `EFX-002`'s Spell/Trap).**
+      Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters. Nothing built.
+
+      **Shape (my proposal):**
+      - A card-data `type: spell`, which has no ATK/DEF and never takes a field slot.
+      - A legal action `cast:<hand>`, only in its owner's Main 1 / Main 2 while no decision is open. It uses no summon.
+      - The script's hook runs at once (`on_cast`, which may `offer`). The card then goes to the graveyard, which fires nothing because it is a spell.
+      - It may have a cost through the existing `cost:` keys (`hp`, `sacrifice`).
+      - The views, MCP and UI show it as a hand card with a spell frame. The agent prompt explains it.
+
+      **Why first:** no response window and no hidden zone, so it reuses today's hook, decision and hidden-hand machinery.
+      **To decide in its design:**
+      - The frame and colours.
+      - Whether a spell can be cast in the opponent's turn (proposed: no; that is a trap's job).
+      - Whether the hand limit counts spells (proposed: yes).
+      → `internal/engine/actions.go`, `internal/cards/cards.go`, `internal/effects/sandbox.go`, `ui/src/components/card`.
+
+- [ ] `RUL-012` **There are no Trap cards (phase 2 of `EFX-002`'s Spell/Trap).**
+      Raised 2026-11-26 by the owner. Nothing built. **Build after `RUL-011`.**
+
+      **What is new and hard:**
+      - **A set zone:** traps are set face down, from the hand in your Main phases. The opponent sees only that a card is set. A new view field, with hidden information guarded like the hand.
+      - **A response window:** when an event the trap names happens (an attack declared on you, a summon, a spell cast), the engine pauses and asks the trap's owner whether to fire it. This happens **in the opponent's turn**, so both the agent and the human must answer mid-turn.
+        - The agent sits in `wait_for_my_turn`, so it needs a wake-up for the question.
+        - The UI needs a prompt over the opponent's replay.
+      - **A timeout** (the leftover from `EFX-002`), so a slow seat cannot freeze the match.
+
+      Builds on the decision machinery (`EFX-002`, `view.actor`).
+      ⚠️ **Chains (a response to a response) are out of scope for the first cut:** one trap per event, no counter-traps.
+      → `internal/engine/decision.go`, `internal/mcpserver/tools.go` (`wait_for_my_turn`), `ui/src/pages/DuelPage.tsx`.
+
+- [ ] `EFX-032` **Phe Rồng is thin: Dragon Egg → Dragon Whelp → Legendary Dragon, 3 cards (9 copies).**
+      Raised 2026-11-26 by the owner, first among the four factions to grow (Rồng, Goblin, Rừng, Hiệp sĩ). Nothing built.
+      **Its identity:** slow ramp. Hatch the Egg, grow the Whelp's counters, sacrifice it into Legendary Dragon.
+      **Proposed spells (`RUL-011`):**
+      - **Lửa ấp:** search a Dragon Egg from the deck to the hand.
+      - **Hơi thở rồng:** +1 counter on a Dragon Whelp.
+      - **Tổ rồng:** special-summon a Rồng monster from the graveyard; the HP cost is to be decided.
+      **Gaps:** an early defensive body, and a second payoff besides Legendary Dragon.
+      Needs `CRD-005` for "a Rồng monster".
+
+- [ ] `EFX-033` **Phe Goblin: Scout, Warrior, Queen, King, 4 cards (12 copies).**
+      Raised 2026-11-26 by the owner. Nothing built.
+      **Its identity:** a wide board. Queen sacrifices Goblins, King's aura grows with the swarm, Warrior's Khiêu khích shields.
+      **Proposed spells:**
+      - **Hiệu triệu Goblin:** special-summon a Goblin from the deck.
+      - **Tiệc Goblin:** every Goblin gets +1 ATK this turn.
+      **Gaps:** a cheap 1-drop that makes 2 bodies, to feed Queen and King's aura.
+      Needs `CRD-005`; today it works through "Goblin" in the name.
+
+- [ ] `EFX-034` **Phe Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup (from `EFX-022`..`EFX-031`).**
+      Raised 2026-11-26 by the owner. Nothing built.
+      **Its identity:** sacrifice to heal and outlast. Tokens (Slime con, Đá vụn) and Wolf Pup feed Treant / Forest Guardian; Dark Elf revives itself.
+      **Proposed spells:**
+      - **Mưa rừng:** heal 4 HP.
+      - **Rễ cây:** a Rừng monster gets +2 DEF until your next turn. A DEF bonus does not exist yet.
+      **Gaps:** a finisher; today the faction heals but closes slowly.
+      Needs `CRD-005` (Rừng cannot be matched by name) and `EFX-024` (heal).
+
+- [ ] `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
+      Raised 2026-11-26 by the owner. Nothing built.
+      **Its identity:** grow a Squire's Thiện/Ác counters and evolve it.
+      **Proposed spells:**
+      - **Lời thề:** +1 Thiện or Ác counter on a Squire.
+      - **Hiệp sĩ đoàn:** search a Squire from the deck.
+      **Gaps:** more Squire-like starters, and a reason to mix Thiện and Ác.
+      Needs `CRD-005`.
 
 - [ ] `CRD-004` **`undying: -1` fails to load with "undying -1 out of range 1-9", but 0 is valid (it means no Bất tử).**
       Raised 2026-11-26 in the final review of `EFX-012`. Cosmetic: the value is refused correctly; only the message is misleading.
