@@ -9,17 +9,19 @@ export interface CatalogFiltersProps {
 	total: number;
 	shown: number;
 	searchRef: RefObject<HTMLInputElement | null>;
+	/** True when the collection did not load: the `Sở hữu` filter is disabled and a note says why. */
+	collectionFailed?: boolean;
 }
 
 const RARITIES = Object.keys(RARITY_LABEL) as Rarity[];
 
-function Pick({ label, value, options, onPick }: { label: string; value: string; options: [string, string][]; onPick(value: string): void }) {
+function Pick({ label, value, options, onPick, disabled }: { label: string; value: string; options: [string, string][]; onPick(value: string): void; disabled?: boolean }) {
 	return (
 		<Stack gap="1">
 			<Text as="span" fontSize="xs" fontWeight="600" color="panel.muted">
 				{label}
 			</Text>
-			<NativeSelect.Root size="sm" w="full">
+			<NativeSelect.Root size="sm" w="full" disabled={disabled}>
 				<NativeSelect.Field aria-label={label} value={value} onChange={(event) => onPick(event.target.value)}>
 					{options.map(([optionValue, text]) => (
 						<option key={optionValue} value={optionValue}>
@@ -40,7 +42,7 @@ const TRI = (yes: string, no: string): [string, string][] => [
 ];
 
 /** Search plus rarity / art / effect / token filters and the `N / M lá` count, stacked in one column. */
-export function CatalogFilters({ filter, onChange, total, shown, searchRef }: CatalogFiltersProps) {
+export function CatalogFilters({ filter, onChange, total, shown, searchRef, collectionFailed = false }: CatalogFiltersProps) {
 	const set = (patch: Partial<CatalogFilter>) => onChange({ ...filter, ...patch });
 	return (
 		<Stack gap="4">
@@ -71,6 +73,12 @@ export function CatalogFilters({ filter, onChange, total, shown, searchRef }: Ca
 				]}
 				onPick={(value) => set({ token: value as CatalogFilter["token"] })}
 			/>
+			<Pick label="Sở hữu" value={filter.owned} options={TRI("Đã có", "Chưa có")} disabled={collectionFailed} onPick={(value) => set({ owned: value as Tri })} />
+			{collectionFailed && (
+				<Text role="status" fontSize="xs" color="stat.atk">
+					Không tải được bộ sưu tập
+				</Text>
+			)}
 			<Text fontSize="sm" color="panel.muted">
 				{shown} / {total} lá
 			</Text>

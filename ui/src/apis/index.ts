@@ -1,4 +1,5 @@
 export * from "./cards";
+export * from "./collection";
 export * from "./decks";
 export * from "./matches";
 export * from "./packs";

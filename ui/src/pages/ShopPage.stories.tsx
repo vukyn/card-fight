@@ -128,3 +128,30 @@ export const OpenAndReturn: Story = {
 		await expect(onBack).not.toHaveBeenCalled();
 	},
 };
+
+/** The pack shows its price and the account's balance; an open's answer carries the new balance. */
+export const PriceAndBalance: Story = {
+	args: {
+		api: {
+			getPacks: () => Promise.resolve([PACK_BASE]),
+			getCards: () => Promise.resolve(CATALOG),
+			getCollection: () => Promise.resolve({ balance: 0, cards: [] }),
+			openPack: () =>
+				Promise.resolve({
+					cards: [{ id: "goblin_scout", printing: "normal" as const, rarity: "common" as const }],
+					balance: 5,
+				}),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Giá: 0")).toBeVisible();
+		await expect(await canvas.findByText("Số dư: 0")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Mở gói" }));
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(canvasElement.querySelector("main")).toHaveAttribute("data-step", "revealing"), { timeout: 3000 });
+		await userEvent.keyboard("a");
+		await userEvent.click(canvas.getByRole("button", { name: "Về shop" }));
+		await expect(await canvas.findByText("Số dư: 5")).toBeVisible();
+	},
+};

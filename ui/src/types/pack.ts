@@ -18,6 +18,8 @@ export interface PackInfo {
 	name: string;
 	series: { code: string; name: string };
 	size: number;
+	/** Coins one opening costs. */
+	price: number;
 	/** URL of the pack art; the tile draws its own when absent. */
 	image?: string;
 	slots: PackSlot[];
@@ -34,4 +36,23 @@ export interface PackPull {
 	id: string;
 	printing: PrintingStyle;
 	rarity: Rarity;
+}
+
+/** The answer of POST /api/packs/{id}/open: the pulls in reveal order and the balance left. */
+export interface PackOpenResult {
+	cards: PackPull[];
+	balance: number;
+}
+
+/** One owned printing of GET /api/collection. */
+export interface CollectionEntry {
+	card_id: string;
+	printing: PrintingStyle;
+	count: number;
+}
+
+/** GET /api/collection. */
+export interface Collection {
+	balance: number;
+	cards: CollectionEntry[];
 }
