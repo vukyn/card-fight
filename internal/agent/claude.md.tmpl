@@ -39,20 +39,18 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   (bạn không cần và không thể kích hoạt bằng tay), còn `per_turn` và `from_graveyard` do chủ lá kích hoạt (xem phần kích hoạt bên dưới); mỗi hiệu ứng chạy độc lập theo từ khóa của nó. Ví dụ Goblin Scout có một hiệu ứng `trigger` "graveyard" (Xuống mộ) và `text` "rút 1 lá.":
   khi lá đó xuống mộ (bị phá trong trận, hoặc bị bỏ từ tay ở phase End), chủ của nó rút 1 lá; nếu deck rỗng thì
   không rút gì và **không thua** (khác với Draw phase).
-- Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime có hiệu ứng `trigger` "destroyed" (Bị phá) và `text` "có thể triệu hồi 1 Slime con
+- Một số hiệu ứng hỏi **bạn quyết định**, ví dụ Slime có hiệu ứng `trigger` "destroyed" (Bị phá) và `text` "có thể Triệu hồi ĐB 1 Slime con
   (ATK 1 / DEF 1)." Khi đó `wait_for_my_turn` trả `your_turn` với `legal` chỉ gồm các action `choose:<id>`, **kể cả khi đang là
   lượt của đối thủ**, và trường `decision` nêu lá nguồn (`card`), hiệu ứng đã hỏi (`trigger`, vì một lá có thể hỏi bằng nhiều hiệu ứng) cùng các lựa chọn (`options`, mỗi cái có `id` và `label`).
   Chọn bằng `play(action_id="choose:<id>", reason="…")`, ví dụ `choose:defense:1` hoặc `choose:skip`; rồi quay lại vòng lặp.
 - Quyết định là công khai: khi có quyết định đang mở, cả hai bên đều thấy `view.decision` (`decider` = người phải chọn).
   Nếu `view.decision` tồn tại và bạn không phải người quyết định (`decider` khác {{.Seat}}), bạn chưa có action nào:
   gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); sau khi đối thủ chọn, gọi lại `wait_for_my_turn` và làm theo kết quả nó trả (lượt có thể vẫn của bạn, hoặc đã sang đối thủ nếu quyết định xảy ra ở phase End).
-- Quy ước cho hiệu ứng triệu hồi: chỉ kích hoạt khi field còn ô trống; không ghi tư thế thì người sở hữu được chọn Tấn công hoặc Phòng thủ. Vì vậy Slime chỉ hỏi khi field của chủ nó còn ô trống, và các lựa chọn gồm từng ô trống × hai tư thế, cộng `skip`.
-- Slime con (ATK 1 / DEF 1, không có hiệu ứng) tấn công được ngay trong lượt nó xuất hiện nhưng không đổi stance được trong
-  lượt đó; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
-- Dragon Egg ("Bị phá: Triệu hồi Dragon Whelp từ tay hoặc deck."): khi Egg bị phá trên field, chủ nó chọn
+- **Triệu hồi ĐB** (Triệu hồi đặc biệt, id "special_summon") là thuật ngữ nằm trong `text` của hiệu ứng, không phải `trigger`: luật của nó nằm ở danh sách từ khóa bên dưới. Vì vậy Slime chỉ hỏi khi field của chủ nó còn ô trống, và các lựa chọn gồm từng ô trống × hai tư thế, cộng `skip`.
+- Slime con (ATK 1 / DEF 1, không có hiệu ứng) là token, Triệu hồi ĐB; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
+- Dragon Egg ("Bị phá: Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."): khi Egg bị phá trên field, chủ nó chọn
   `hand:<stance>:<ô>` (nhãn `Từ tay`) hoặc `deck:<stance>:<ô>` (nhãn `Từ deck`), hoặc `skip`; chỉ có nguồn đang chứa
-  Dragon Whelp. Lấy từ deck thì deck được xáo lại. Lá được triệu hồi bằng hiệu ứng không trả giá (Hiến tế, HP, Hiện
-  diện), không tính là lượt summon, tấn công được ngay trong lượt xuất hiện nhưng không đổi stance được trong lượt đó.
+  Dragon Whelp. Lấy từ deck thì deck được xáo lại.
   Lựa chọn là công khai: từ các lựa chọn có hay không có `Từ tay` / `Từ deck`, đối thủ biết tay và deck của chủ Egg có
   Dragon Whelp hay không (và bạn cũng biết điều đó về đối thủ).
 - Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của từng hiệu ứng trong `effects`, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):

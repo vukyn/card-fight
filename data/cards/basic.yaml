@@ -35,7 +35,7 @@ cards:
       script: slime.lua
       list:
         - trigger: destroyed
-          text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)."
+          text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)."
   - id: wolf_pup
     no: 3
     name: Wolf Pup
@@ -146,7 +146,7 @@ cards:
       script: dragon_egg.lua
       list:
         - trigger: destroyed
-          text: "Triệu hồi Dragon Whelp từ tay hoặc deck."
+          text: "Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."
     printings:
       - style: normal
         image: dragon_egg.webp
