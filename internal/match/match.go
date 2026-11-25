@@ -155,6 +155,9 @@ func (m *Match) CheckMCPToken(got string) bool {
 	return subtle.ConstantTimeCompare([]byte(got), []byte(m.mcpToken)) == 1
 }
 
+// beforeWaitSelect is a test hook run between WaitForTurn's state check and its select.
+var beforeWaitSelect func()
+
 // ErrClosed is returned by Play and AddChat once the match is closed.
 var ErrClosed = errors.New("match: closed")
 
@@ -277,6 +280,7 @@ func (m *Match) infoLocked(p engine.PlayerID, status string) TurnInfo {
 func (m *Match) WaitForTurn(ctx context.Context, p engine.PlayerID, maxWait time.Duration) (TurnInfo, error) {
 	timer := time.NewTimer(maxWait)
 	defer timer.Stop()
+	timedOut := false
 	m.mu.Lock()
 	for {
 		if _, over := m.g.Winner(); over {
@@ -291,16 +295,24 @@ func (m *Match) WaitForTurn(ctx context.Context, p engine.PlayerID, maxWait time
 			m.mu.Unlock()
 			return ti, nil
 		}
+		// Checked after the state: when a change and the timeout land together, select may
+		// take the timer, and the loop above must still see the change first.
+		if timedOut {
+			ti := m.infoLocked(p, "still_waiting")
+			m.mu.Unlock()
+			return ti, nil
+		}
 		ch := m.changed
 		m.mu.Unlock()
+		if beforeWaitSelect != nil {
+			beforeWaitSelect()
+		}
 		select {
 		case <-ch:
 			m.mu.Lock()
 		case <-timer.C:
+			timedOut = true
 			m.mu.Lock()
-			ti := m.infoLocked(p, "still_waiting")
-			m.mu.Unlock()
-			return ti, nil
 		case <-ctx.Done():
 			return TurnInfo{}, ctx.Err()
 		}
