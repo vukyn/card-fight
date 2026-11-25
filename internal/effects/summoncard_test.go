@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
@@ -19,7 +20,7 @@ func TestHasCardBinding(t *testing.T) {
     return {}
   end)()`, "")
 	r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
-	api := &recAPI{has: map[string]bool{"hand:dragon_whelp": true}}
+	api := &recAPI{private: true, has: map[string]bool{"hand:dragon_whelp": true}}
 	if opts := r.ChoiceOptions(api, 0, probeCard, "destroyed"); len(opts) != 1 || l.text() != "" {
 		t.Fatalf("options %+v, log %q", opts, l.text())
 	}
@@ -85,12 +86,52 @@ func TestHasCardArgsValidated(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, call)), "s.lua")
-			r.OnChoice(&recAPI{}, 0, probeCard, "destroyed", "go")
+			r.OnChoice(&recAPI{private: true}, 0, probeCard, "destroyed", "go")
 			if !strings.Contains(l.text(), "has_card") {
 				t.Fatalf("log %q", l.text())
 			}
 		})
 	}
+}
+
+// TestHasCardRaisesOutsidePrivateChoice: has_card reads hidden cards, so it answers only in the
+// choice hooks of a private decision, whose options the opponent never sees.
+func TestHasCardRaisesOutsidePrivateChoice(t *testing.T) {
+	const call = `ctx.has_card("hand", "dragon_whelp")`
+	has := map[string]bool{"hand:dragon_whelp": true}
+	for _, hook := range []string{"on_destroyed", "choice_options", "on_choice"} {
+		t.Run(hook+" public", func(t *testing.T) {
+			if log := runHook(t, hook, call, &recAPI{has: has}); !strings.Contains(log, "has_card") {
+				t.Fatalf("log %q, want a has_card error", log)
+			}
+		})
+	}
+	for _, hook := range []string{"choice_options", "on_choice"} {
+		t.Run(hook+" private", func(t *testing.T) {
+			if log := runHook(t, hook, call, &recAPI{private: true, has: has}); log != "" {
+				t.Fatalf("log %q", log)
+			}
+		})
+	}
+	t.Run("on_activate", func(t *testing.T) {
+		dir := writeScript(t, "a.lua", "function on_activate(ctx) "+call+" end\n")
+		r, err := Load(dir, triggerMeta("a.lua", cards.TriggerPerTurn), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l := &logs{}
+		r.logf = l.logf
+		r.OnActivate(&recAPI{private: true, has: has}, 0, engine.Card{ID: "probe", Name: "Probe", Effects: []engine.Effect{{Trigger: cards.TriggerPerTurn}}}, cards.TriggerPerTurn)
+		if !strings.Contains(l.text(), "has_card") {
+			t.Fatalf("log %q, want a has_card error", l.text())
+		}
+	})
+	t.Run("on_field", func(t *testing.T) {
+		r, l := loadField(t, fieldScript(`if `+call+` then return 7 end`))
+		if got := r.OnField(&recAPI{private: true, has: has}, 0, fieldCard); got != 0 || !strings.Contains(l.text(), "has_card") {
+			t.Fatalf("OnField = %d, log %q", got, l.text())
+		}
+	})
 }
 
 func TestSummonCardEngineErrorRaises(t *testing.T) {

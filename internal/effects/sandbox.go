@@ -208,9 +208,9 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "has_card(zone, id)", 2)
-		if hook == hookField {
-			// on_field's result is public on every view: it must not depend on hidden cards.
-			L.RaiseError("has_card is not allowed in %s", hookField)
+		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
+			// It reads hidden cards: only a private decision keeps its options from the opponent.
+			L.RaiseError("has_card is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
 		}
 		zone := zoneArg(L, "has_card", 1)
 		id := stringArg(L, "has_card", 2, "id")

@@ -30,44 +30,48 @@ func TestGoblinKingTextMatchesBehaviour(t *testing.T) {
 	}
 }
 
-// TestGoblinKingInGame: seat 0 summons a Goblin Queen, then the King (Hiện diện met); the
-// King's view carries atk_aura 1 and it fights at 9.
+// TestGoblinKingInGame: seat 0 summons a Goblin Warrior, then a Goblin Queen sacrificing it
+// (Hiến tế 1 "Goblin"), then the King (Hiện diện met); the King's view carries atk_aura 1 and
+// it fights at 9.
 func TestGoblinKingInGame(t *testing.T) {
 	pool, r := loadReal(t)
 	deck := make([]engine.Card, engine.DefaultRuleset().DeckSize)
 	for i := range deck {
-		deck[i] = pool["goblin_queen"]
-		if i%2 == 1 {
-			deck[i] = pool["goblin_king"]
-		}
+		deck[i] = []engine.Card{pool["goblin_queen"], pool["goblin_king"], pool["goblin_warrior"]}[i%3]
 	}
 	idx := func(hand []engine.Card, id string) int {
 		return slices.IndexFunc(hand, func(c engine.Card) bool { return c.ID == id })
 	}
-	for seed := int64(1); seed < 200; seed++ {
+	for seed := int64(1); seed < 500; seed++ {
 		g, err := engine.New(engine.DefaultRuleset(), [2][]engine.Card{deck, deckOf(ogre)}, seed, engine.WithEffects(r))
 		if err != nil {
 			t.Fatal(err)
 		}
 		enginetest.Start(t, g) // the toss winner goes first; hands are dealt
 		hand := g.View(0).Me.Hand
-		if g.Current() != 0 || idx(hand, "goblin_queen") < 0 || idx(hand, "goblin_king") < 0 {
+		if g.Current() != 0 || idx(hand, "goblin_warrior") < 0 || idx(hand, "goblin_queen") < 0 {
 			continue
 		}
-		mustApply(t, g, 0, "summon:"+itoa(idx(hand, "goblin_queen"))+":0:attack")
+		mustApply(t, g, 0, "summon:"+itoa(idx(hand, "goblin_warrior"))+":0:attack")
 		mustApply(t, g, 0, "end_turn")
 		mustApply(t, g, 1, "end_turn")
+		mustApply(t, g, 0, "summon:"+itoa(idx(g.View(0).Me.Hand, "goblin_queen"))+":0:attack:0")
+		mustApply(t, g, 0, "end_turn")
+		mustApply(t, g, 1, "end_turn")
+		if idx(g.View(0).Me.Hand, "goblin_king") < 0 {
+			continue
+		}
 		mustApply(t, g, 0, "summon:"+itoa(idx(g.View(0).Me.Hand, "goblin_king"))+":1:attack")
 		u := g.View(0).Me.Field[1]
 		if u == nil || u.Card.ID != "goblin_king" || u.ATKAura != 1 || u.ATKBonus != 0 {
 			t.Fatalf("king %+v", u)
 		}
-		if q := g.View(1).Opponent.Field[0]; q.ATKAura != 0 {
-			t.Fatalf("queen has an aura: %+v", q)
+		if q := g.View(1).Opponent.Field[0]; q.Card.ID != "goblin_queen" || q.ATKAura != 0 {
+			t.Fatalf("queen %+v", q)
 		}
 		return
 	}
-	t.Fatal("no seed with seat 0 first holding a queen and a king")
+	t.Fatal("no seed with seat 0 first holding a warrior and a queen, then a king")
 }
 
 func itoa(i int) string { return string(rune('0' + i)) }

@@ -524,6 +524,7 @@ func TestShippedCardPrices(t *testing.T) {
 	priced := map[string]bool{
 		"legendary_dragon": true, // EFX-004: TestLegendaryDragonData pins it
 		"goblin_king":      true, // RUL-007: TestShippedGoblinKingPresence pins it
+		"goblin_queen":     true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
 	}
 	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true} // EFX-015
 	for id, card := range pool {

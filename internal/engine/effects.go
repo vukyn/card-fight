@@ -71,7 +71,7 @@ type EffectAPI interface {
 	AddATK(n int) error
 	// HasCard reports whether the owner's own hand or deck holds a card with this id. It
 	// never looks at the opponent's cards and tells nothing about order or count; an unknown
-	// zone is false.
+	// zone is false. Like HandIDs it answers only while Private() is true; elsewhere false.
 	HasCard(zone Zone, id string) bool
 	// SummonCard takes the first card with this id from the owner's own hand (lowest index)
 	// or deck (nearest the top) and places it in the owner's empty slot. It works only inside
@@ -128,7 +128,7 @@ type hookKind int
 const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
 	hookGraveyard                 // may draw, summon tokens and offer
-	hookOptions                   // read-only: may only look at free slots and the owner's own hand/deck (HasCard)
+	hookOptions                   // read-only: may only look at free slots and, when private, the owner's own hand/deck
 	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard) and offer the next step
 	hookKill                      // may draw, summon tokens and raise its own unit's ATK
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
@@ -316,8 +316,8 @@ func (g *Game) effectiveATK(p PlayerID, slot int) int {
 }
 
 func (a effectAPI) HasCard(zone Zone, id string) bool {
-	if a.hook == hookField {
-		return false // the aura is shown to both seats, so on_field must not see hidden cards
+	if !a.Private() {
+		return false // only a private decision's options are hidden from the opponent
 	}
 	pile := a.pile(zone)
 	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id })

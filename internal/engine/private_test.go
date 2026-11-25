@@ -162,3 +162,29 @@ func TestHandReadsOnlyInPrivateChoice(t *testing.T) {
 		t.Fatalf("OnActivate HandIDs %v, want nil", f.activate[0])
 	}
 }
+
+// TestHasCardOnlyInPrivateChoice: HasCard reads hidden cards, so it answers only while a
+// private decision is asked or answered.
+func TestHasCardOnlyInPrivateChoice(t *testing.T) {
+	g := setup(t)
+	g.hands[human] = []Card{whelp}
+	for _, c := range []struct {
+		name    string
+		hook    hookKind
+		private bool
+		want    bool
+	}{
+		{"private options", hookOptions, true, true},
+		{"private choice", hookChoice, true, true},
+		{"public options", hookOptions, false, false},
+		{"public choice", hookChoice, false, false},
+		{"activate", hookActivate, true, false},
+		{"destroyed", hookDestroyed, true, false},
+		{"field", hookField, true, false},
+	} {
+		api := effectAPI{g: g, hook: c.hook, owner: human, slot: -1, private: c.private}
+		if got := api.HasCard(ZoneHand, whelp.ID); got != c.want {
+			t.Errorf("%s: HasCard = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
