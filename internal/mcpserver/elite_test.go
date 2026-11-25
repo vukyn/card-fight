@@ -115,9 +115,8 @@ func TestElitePrivateStepNoLeak(t *testing.T) {
 			args = map[string]any{"since_turn": 0}
 		}
 		txt, _ := call(t, cs, tool, args)
-		// strip the public effect text and the public graveyard entries
+		// strip only the Elite's public effect text; no Squire is in any graveyard here
 		txt = strings.ReplaceAll(txt, "Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck.", "")
-		txt = strings.ReplaceAll(txt, `"id":"squire","name":"Squire"`, "")
 		for _, s := range []string{publicText, "squire"} {
 			if strings.Contains(txt, s) {
 				t.Errorf("%s names %q during the private step: %s", tool, s, txt)
