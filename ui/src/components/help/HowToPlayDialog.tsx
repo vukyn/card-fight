@@ -607,7 +607,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Lựa chọn riêng tư: khi đối thủ chọn nguồn là lá trên tay, bạn chỉ thấy họ đang quyết định, không thấy các lựa chọn. Khi họ chọn xong, bạn thấy nhãn đã chọn.",
 							"Bỏ qua là từ chối, không có gì xảy ra. Không còn ô trống thì không có gì để chọn.",
 							"Slime con không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
-							"Dragon Egg bị phá trên field: người sở hữu chọn từng bước. Bước 1 là nguồn: Từ tay, Từ deck (chỉ hiện nguồn đang có) hoặc Bỏ qua; bước 2 là ô; bước 3 là thế Tấn công hoặc Phòng thủ. Bước chọn nguồn là riêng tư. Lấy từ deck thì deck được xáo lại.",
+							"Dragon Egg bị phá trên field: người sở hữu chọn từng bước. Bước 1 là nguồn: Từ tay, Từ deck (chỉ hiện nguồn đang có) hoặc Bỏ qua; bước 2 là ô; bước 3 là thế Tấn công hoặc Phòng thủ. Bước chọn nguồn là riêng tư và luôn mở khi còn ô trống, kể cả khi không có Dragon Whelp. Lấy từ deck thì deck được xáo lại.",
 							'Goblin Queen (Mỗi lượt): chủ động kích hoạt một lần mỗi lượt, người sở hữu chọn từng bước. Bước 1 là lá Goblin trên tay (không phải King, Queen) hoặc Bỏ qua, bước riêng tư; bước 2 là ô; bước 3 là thế. Goblin Queen cần Hiến tế (1 "Goblin"): hiến tế một quái có tên chứa Goblin.',
 						]}
 					/>
