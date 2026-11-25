@@ -10,6 +10,11 @@ export interface CatalogKeysOptions {
 	detailOpen: boolean;
 	openDetail(): void;
 	closeDetail(): void;
+	/** Open the highlighted card's script / art prompt in the source dialog (the page ignores a card without one). */
+	openScript(): void;
+	openPrompt(): void;
+	/** The source dialog is open: it owns the keyboard, the catalog keys stand down. */
+	sourceOpen: boolean;
 	searchRef: RefObject<HTMLInputElement | null>;
 	/** Leave the page. */
 	onBack(): void;
@@ -29,6 +34,8 @@ function keepsNativeKeys(target: EventTarget | null): boolean {
 /** One key press, decided; exported so the key map is testable without a DOM. */
 export function catalogKeyDown(e: KeyboardEvent, o: CatalogKeysOptions): void {
 	if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+	// The dialog's own Esc closes it: the catalog must not also close the detail or leave the page.
+	if (o.sourceOpen) return;
 	if (isTyping(e.target)) {
 		// In a field only Esc acts: it hands focus back to the page.
 		if (e.key === "Escape") {
@@ -60,6 +67,16 @@ export function catalogKeyDown(e: KeyboardEvent, o: CatalogKeysOptions): void {
 			// A held Enter opens once.
 			if (o.count > 0 && !e.repeat) o.openDetail();
 			return;
+		case "s":
+		case "S":
+		case "p":
+		case "P":
+			if (!o.detailOpen) return;
+			e.preventDefault();
+			if (e.repeat) return;
+			if (e.key.toLowerCase() === "s") o.openScript();
+			else o.openPrompt();
+			return;
 		case "Escape":
 			// A held Esc must not close the detail and then also leave the page.
 			if (e.repeat) return;
@@ -69,7 +86,7 @@ export function catalogKeyDown(e: KeyboardEvent, o: CatalogKeysOptions): void {
 	}
 }
 
-/** Card-catalog keyboard on `window`: `/` search, arrows move, Enter opens the detail, Esc steps back. */
+/** Card-catalog keyboard on `window`: `/` search, arrows move, Enter opens the detail, `S`/`P` open a card's script / art prompt, Esc steps back. */
 export function useCatalogKeys(options: CatalogKeysOptions): void {
 	const ref = useRef(options);
 	useEffect(() => {

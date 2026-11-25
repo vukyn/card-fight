@@ -160,3 +160,42 @@ export const KeywordsFail: Story = {
 		await within(canvasElement).findByRole("complementary", { name: "Chi tiết lá bài" });
 	},
 };
+
+const SCRIPT = "function on_graveyard(ctx)\n  ctx.draw(ctx.owner, 1)\nend";
+const SOURCE_API = {
+	getCards: () => Promise.resolve(WITH_FIELDS),
+	getKeywords: () => Promise.resolve(KEYWORDS),
+	getCardScript: () => Promise.resolve(SCRIPT),
+	getCardArt: () => Promise.resolve("```text\nprompt\n```"),
+	clipboard: null,
+};
+
+/** Clicking the script name opens the viewer (file name in the title); Esc closes only the dialog, the detail stays. */
+export const SourceViewer: Story = {
+	args: { api: SOURCE_API },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.click(canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!);
+		await userEvent.click(await canvas.findByRole("button", { name: "goblin_scout.lua" }));
+		const dialog = await within(document.body).findByRole("dialog");
+		await expect(within(dialog).getByText(/Goblin Scout · goblin_scout\.lua/)).toBeInTheDocument();
+		await waitFor(() => expect(dialog.querySelectorAll("[data-source-code]")).toHaveLength(1));
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(document.querySelector("[role='dialog']")).toBeNull());
+		await expect(canvas.getByRole("complementary", { name: "Chi tiết lá bài" })).toBeVisible();
+		await expect(onBack).not.toHaveBeenCalled();
+	},
+};
+
+/** `P` opens the art prompt record of the highlighted card. */
+export const PromptKey: Story = {
+	args: { api: SOURCE_API },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.click(canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!);
+		await userEvent.keyboard("p");
+		const dialog = await within(document.body).findByRole("dialog");
+		await expect(within(dialog).getByText(/Goblin Scout · goblin_scout\.md/)).toBeInTheDocument();
+	},
+};

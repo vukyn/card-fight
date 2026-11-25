@@ -17,6 +17,9 @@ const options = (patch: Partial<CatalogKeysOptions> = {}) => {
 		detailOpen: false,
 		openDetail: vi.fn(),
 		closeDetail: vi.fn(),
+		openScript: vi.fn(),
+		openPrompt: vi.fn(),
+		sourceOpen: false,
 		searchRef,
 		onBack: vi.fn(),
 		...patch,
@@ -175,5 +178,53 @@ describe("catalogKeyDown", () => {
 		} finally {
 			vi.unstubAllGlobals();
 		}
+	});
+
+	it("S and P with a detail open call the source handlers, prevented", () => {
+		const opts = options({ detailOpen: true });
+		const s = press("s");
+		catalogKeyDown(s.event, opts);
+		const p = press("P");
+		catalogKeyDown(p.event, opts);
+		expect(opts.openScript).toHaveBeenCalledTimes(1);
+		expect(opts.openPrompt).toHaveBeenCalledTimes(1);
+		expect(s.preventDefault).toHaveBeenCalled();
+	});
+
+	it("S and P do nothing with no detail open", () => {
+		const opts = options();
+		catalogKeyDown(press("s").event, opts);
+		catalogKeyDown(press("p").event, opts);
+		expect(opts.openScript).not.toHaveBeenCalled();
+		expect(opts.openPrompt).not.toHaveBeenCalled();
+	});
+
+	it("typing S or P in a form field opens nothing", () => {
+		vi.stubGlobal("HTMLElement", FakeField);
+		try {
+			const opts = options({ detailOpen: true });
+			const target = new FakeField() as unknown as EventTarget;
+			const { event, preventDefault } = press("s", { target });
+			catalogKeyDown(event, opts);
+			catalogKeyDown(press("P", { target }).event, opts);
+			expect(opts.openScript).not.toHaveBeenCalled();
+			expect(opts.openPrompt).not.toHaveBeenCalled();
+			expect(preventDefault).not.toHaveBeenCalled();
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("while the source dialog is open the catalog ignores Esc, S and P", () => {
+		const opts = options({ detailOpen: true, sourceOpen: true });
+		catalogKeyDown(press("Escape").event, opts);
+		catalogKeyDown(press("s").event, opts);
+		catalogKeyDown(press("p").event, opts);
+		catalogKeyDown(press("ArrowRight").event, opts);
+		expect(opts.closeDetail).not.toHaveBeenCalled();
+		expect(opts.onBack).not.toHaveBeenCalled();
+		expect(opts.openScript).not.toHaveBeenCalled();
+		expect(opts.openPrompt).not.toHaveBeenCalled();
+		expect(opts.setCursor).not.toHaveBeenCalled();
 	});
 });
