@@ -274,6 +274,13 @@ cards:
         image: dark_knight.webp
       - style: fullart
         image: dark_knight.webp
+    effects:
+      script: dark_knight.lua
+      list:
+        - trigger: attack
+          text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+        - trigger: per_turn
+          text: "trả 2 HP: được tấn công thêm 1 lần."
   - id: ancient_guardian
     no: 18
     name: Ancient Guardian
