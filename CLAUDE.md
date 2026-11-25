@@ -37,7 +37,8 @@ internal/mcpserver/   MCP streamable-HTTP adapter at /mcp/{matchID} (server name
 internal/agent/       spawns/restarts `claude`, parses stream-json, builds the agent workdir,
                       post-game review, FileLessons (agent/lessons.md)
 ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
-data/cards, data/decks  card and deck YAML (decks are 30 cards)
+data/cards, data/decks  card and deck YAML (decks are 30 cards, at most `cards.MaxCopies` = 3 copies of a card, printings counted together)
+data/limits.yaml      limit list: `limits: {<card id>: 1 | 2 | ban}` lowers a card below 3 (missing file = none); `LoadDecks` refuses a deck over it, startup stops (`RUL-010`)
 data/cards/effects    card effect scripts (.lua), named by a card's `effect.script`
 data/packs            pack YAML (shop packs and their roll tables)
 agent/strategy.md     hand-written strategy, merged into the agent prompt

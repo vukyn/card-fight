@@ -63,7 +63,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool, meta)
+	limits, err := cards.LoadLimits(filepath.Join(*data, "limits.yaml"), pool)
+	if err != nil {
+		log.Fatalf("limits: %v", err)
+	}
+	decks, err := cards.LoadDecks(filepath.Join(*data, "decks"), pool, meta, limits)
 	if err != nil {
 		log.Fatal(err)
 	}

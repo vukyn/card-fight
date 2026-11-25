@@ -49,7 +49,7 @@ func decksFrom(t *testing.T, file string) error {
 	if err := os.WriteFile(filepath.Join(dir, file), b, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	_, err = LoadDecks(dir, pool, meta)
+	_, err = LoadDecks(dir, pool, meta, nil)
 	return err
 }
 
@@ -75,7 +75,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if len(pool) != 21 {
 		t.Fatalf("pool=%d", len(pool))
 	}
-	decks, err := LoadDecks("../../data/decks", pool, meta)
+	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -227,7 +227,7 @@ func deckFixture(t *testing.T, deckYAML string) (map[string]Deck, error) {
 	if err := os.WriteFile(filepath.Join(dir, "d.yaml"), []byte(deckYAML), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	return LoadDecks(dir, pool, meta)
+	return LoadDecks(dir, pool, meta, Limits{"slime": 30})
 }
 
 func TestDeckPrintingUnknownRejected(t *testing.T) {
@@ -276,7 +276,7 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decks, err := LoadDecks("../../data/decks", pool, meta)
+	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -354,7 +354,7 @@ func TestDeckUnknownKeyRejected(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "typo.yaml"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	_, err = LoadDecks(dir, pool, meta)
+	_, err = LoadDecks(dir, pool, meta, nil)
 	if err == nil || !strings.Contains(err.Error(), "typo.yaml") {
 		t.Fatalf("err=%v, want load error naming typo.yaml", err)
 	}
