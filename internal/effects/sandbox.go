@@ -406,11 +406,11 @@ func stringArg(L *lua.LState, fn string, i int, name string) string {
 	return string(v)
 }
 
-// zoneArg returns argument i as a zone ("hand" or "deck"), or raises a script error.
+// zoneArg returns argument i as a zone ("hand", "deck" or "grave"), or raises a script error.
 func zoneArg(L *lua.LState, fn string, i int) engine.Zone {
 	z := engine.Zone(stringArg(L, fn, i, "zone"))
-	if z != engine.ZoneHand && z != engine.ZoneDeck {
-		L.RaiseError("%s: zone must be \"hand\" or \"deck\", got %q", fn, string(z))
+	if z != engine.ZoneHand && z != engine.ZoneDeck && z != engine.ZoneGrave {
+		L.RaiseError("%s: zone must be \"hand\", \"deck\" or \"grave\", got %q", fn, string(z))
 	}
 	return z
 }

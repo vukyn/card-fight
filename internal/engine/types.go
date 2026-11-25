@@ -253,8 +253,9 @@ type Event struct {
 	// Label is the chosen option's label, on a decision answer event only, so both seats can
 	// name the choice even when the options were private.
 	Label string `json:"label,omitempty"`
-	// From is "deck" on the summon event of a card an effect took from the deck (EFX-006),
-	// so the UI flies it from the deck pile; empty everywhere else.
+	// From is "deck" or "grave" on the summon event of a card an effect took from the deck
+	// (EFX-006) or the graveyard (EFX-018), so the UI flies it from that pile; empty everywhere
+	// else.
 	From string `json:"from,omitempty"`
 }
 

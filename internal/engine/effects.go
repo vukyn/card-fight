@@ -41,6 +41,8 @@ type Zone string
 const (
 	ZoneHand Zone = "hand"
 	ZoneDeck Zone = "deck"
+	// ZoneGrave is the owner's own graveyard (discard), oldest first.
+	ZoneGrave Zone = "grave"
 )
 
 // EffectAPI is what an effect may do to the game. Every call goes through the
@@ -75,13 +77,14 @@ type EffectAPI interface {
 	// field monster (per_turn); a graveyard activation gets an error. A unit that left the
 	// field gains nothing, without an error.
 	AddATK(n int) error
-	// HasCard reports whether the owner's own hand or deck holds a card with this id. It
+	// HasCard reports whether the owner's own hand, deck or graveyard holds a card with this id. It
 	// never looks at the opponent's cards and tells nothing about order or count; an unknown
 	// zone is false. Like HandCards it answers only while Private() is true; elsewhere false.
 	HasCard(zone Zone, id string) bool
-	// SummonCard takes the first card with this id from the owner's own hand (lowest index)
-	// or deck (nearest the top) and places it in the owner's empty slot. It works only inside
-	// OnChoice. A deck take reshuffles the deck with the match RNG. It ignores the card's
+	// SummonCard takes the first card with this id from the owner's own hand (lowest index),
+	// deck (nearest the top) or graveyard (oldest) and places it in the owner's empty slot. It
+	// works only inside OnChoice. A deck take reshuffles the deck with the match RNG; a
+	// graveyard take shuffles nothing. It ignores the card's
 	// cost, does not use up the turn's summon, and the unit may attack but cannot change
 	// stance in the turn it appears. A refused summon moves nothing.
 	SummonCard(zone Zone, id string, slot int, stance Stance) error
@@ -408,13 +411,15 @@ func (a effectAPI) AddCounter(kind string) error {
 	return nil
 }
 
-// pile returns the owner's own hand or deck for zone, or nil for an unknown zone.
+// pile returns the owner's own hand, deck or graveyard for zone, or nil for an unknown zone.
 func (a effectAPI) pile(zone Zone) *[]Card {
 	switch zone {
 	case ZoneHand:
 		return &a.g.hands[a.owner]
 	case ZoneDeck:
 		return &a.g.decks[a.owner]
+	case ZoneGrave:
+		return &a.g.discard[a.owner]
 	}
 	return nil
 }
@@ -488,10 +493,14 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 	c := (*pile)[i]
 	*pile = slices.Delete(*pile, i, i+1)
 	from := ""
-	if zone == ZoneDeck {
+	switch zone {
+	case ZoneDeck:
 		d := *pile
 		g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
 		from = string(ZoneDeck)
+	case ZoneGrave:
+		from = string(ZoneGrave) // the graveyard keeps its order: no shuffle
+		g.dropGraveMark(a.owner, i)
 	}
 	g.placeEffectUnit(a.owner, slot, stance, c, from)
 	if zone == ZoneDeck {
@@ -499,4 +508,23 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 		g.emit(Event{Player: a.owner, Type: EvShuffle})
 	}
 	return nil
+}
+
+// dropGraveMark keeps p's Dưới mộ marks on their cards after the graveyard card at index i left:
+// i's mark goes and every later mark moves down by one.
+func (g *Game) dropGraveMark(p PlayerID, i int) {
+	if g.graveUsed[p] == nil {
+		return
+	}
+	marks := map[int]bool{}
+	for idx, used := range g.graveUsed[p] {
+		switch {
+		case !used || idx == i:
+		case idx > i:
+			marks[idx-1] = true
+		default:
+			marks[idx] = true
+		}
+	}
+	g.graveUsed[p] = marks
 }

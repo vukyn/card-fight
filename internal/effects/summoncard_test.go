@@ -39,10 +39,29 @@ func TestSummonCardBinding(t *testing.T) {
 	}
 }
 
+// TestGraveZoneBinding: has_card and summon_card accept the owner's graveyard as zone "grave".
+func TestGraveZoneBinding(t *testing.T) {
+	src := choiceScript(`(function()
+    if ctx.has_card("grave", "squire") then
+      return `+goOption+`
+    end
+    return {}
+  end)()`, `ctx.summon_card("grave", "squire", 2, "attack")`)
+	r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
+	api := &recAPI{private: true, has: map[string]bool{"grave:squire": true}}
+	if opts := r.ChoiceOptions(api, 0, probeCard, "destroyed"); len(opts) != 1 || l.text() != "" {
+		t.Fatalf("options %+v, log %q", opts, l.text())
+	}
+	r.OnChoice(api, 0, probeCard, "destroyed", "go")
+	if want := []string{"grave:squire:2:attack"}; !reflect.DeepEqual(api.summons, want) || l.text() != "" {
+		t.Fatalf("summons %v, log %q", api.summons, l.text())
+	}
+}
+
 func TestSummonCardArgsValidated(t *testing.T) {
 	for name, call := range map[string]string{
 		"three args":   `ctx.summon_card("deck", "dragon_whelp", 1)`,
-		"bad zone":     `ctx.summon_card("grave", "dragon_whelp", 1, "attack")`,
+		"bad zone":     `ctx.summon_card("field", "dragon_whelp", 1, "attack")`,
 		"zone number":  `ctx.summon_card(5, "dragon_whelp", 1, "attack")`,
 		"id number":    `ctx.summon_card("deck", 7, 1, "attack")`,
 		"slot -1":      `ctx.summon_card("deck", "dragon_whelp", -1, "attack")`,
@@ -81,7 +100,7 @@ func TestSummonCardArgsValidated(t *testing.T) {
 func TestHasCardArgsValidated(t *testing.T) {
 	for name, call := range map[string]string{
 		"one arg":   `ctx.has_card("hand")`,
-		"bad zone":  `ctx.has_card("grave", "dragon_whelp")`,
+		"bad zone":  `ctx.has_card("field", "dragon_whelp")`,
 		"id number": `ctx.has_card("hand", 7)`,
 	} {
 		t.Run(name, func(t *testing.T) {
