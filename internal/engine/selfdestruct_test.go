@@ -28,7 +28,7 @@ func selfDestructs(evs []Event) []string {
 	return out
 }
 
-// hookFake handles every card; onDestroyed, onGraveyard, onKill, onActivate and onChoice, when
+// hookFake handles every card; onDestroyed, onGraveyard, onKill, onActivate, onChoice and onTurnEnd, when
 // set, run inside the hooks; options answers ChoiceOptions.
 type hookFake struct {
 	onDestroyed func(api EffectAPI, owner PlayerID, c Card)
@@ -36,7 +36,14 @@ type hookFake struct {
 	onKill      func(api EffectAPI, owner PlayerID, c Card)
 	onActivate  func(api EffectAPI, owner PlayerID, c Card)
 	onChoice    func(api EffectAPI, owner PlayerID, c Card, id string)
+	onTurnEnd   func(api EffectAPI, owner PlayerID, c Card)
 	options     []ChoiceOption
+}
+
+func (f *hookFake) OnTurnEnd(api EffectAPI, owner PlayerID, c Card) {
+	if f.onTurnEnd != nil {
+		f.onTurnEnd(api, owner, c)
+	}
 }
 
 func (f *hookFake) Handles(string) bool { return true }

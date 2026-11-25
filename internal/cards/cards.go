@@ -98,10 +98,12 @@ const (
 	TriggerFromGraveyard = engine.TriggerFromGraveyard
 	// TriggerOnField: a continuous effect, live while the monster is on its owner's field.
 	TriggerOnField = engine.TriggerOnField
+	// TriggerTurnEnd: runs at the start of the owner's End phase while the monster is on the field.
+	TriggerTurnEnd = engine.TriggerTurnEnd
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".

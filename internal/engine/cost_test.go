@@ -230,6 +230,7 @@ func (f *slotGrabber) OnDestroyed(EffectAPI, PlayerID, Card)                    
 func (f *slotGrabber) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
 func (f *slotGrabber) OnChoice(EffectAPI, PlayerID, Card, string, string)             {}
 func (f *slotGrabber) OnKill(EffectAPI, PlayerID, Card)                               {}
+func (f *slotGrabber) OnTurnEnd(EffectAPI, PlayerID, Card)                            {}
 func (f *slotGrabber) OnActivate(EffectAPI, PlayerID, Card, string)                   {}
 
 func (f *slotGrabber) OnGraveyard(api EffectAPI, owner PlayerID, _ Card) {

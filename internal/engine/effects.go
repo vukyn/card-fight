@@ -90,10 +90,13 @@ type EffectAPI interface {
 	// unknown kind or when no field unit runs it.
 	Counter(kind string) int
 	// AddCounter gives the unit running the effect one counter of kind (one of CounterKinds),
-	// up to MaxCounters; a gain at the cap changes nothing. It works only inside OnKill; an
-	// unknown kind or any other hook gets an error. A unit that left the field gains nothing,
+	// up to MaxCounters; a gain at the cap changes nothing. It works only inside OnKill and
+	// OnTurnEnd; an unknown kind or any other hook gets an error. A unit that left the field gains nothing,
 	// without an error.
 	AddCounter(kind string) error
+	// Attacked reports whether the field unit running the effect attacked this turn; false
+	// when no field unit runs it.
+	Attacked() bool
 }
 
 // FieldEffects is implemented by an Effects that runs continuous Trên sân (on_field)
@@ -125,6 +128,9 @@ type Effects interface {
 	ChoiceOptions(api EffectAPI, owner PlayerID, card Card, trigger string) []ChoiceOption
 	// OnChoice applies the answer; id is always one of the options just returned.
 	OnChoice(api EffectAPI, owner PlayerID, card Card, trigger, id string)
+	// OnTurnEnd runs at the start of the owner's End phase for each of the owner's field
+	// monsters with trigger turn_end, after the own_turn_end self-destructs, in slot order.
+	OnTurnEnd(api EffectAPI, owner PlayerID, card Card)
 }
 
 // Option configures a Game at New.
@@ -144,6 +150,7 @@ const (
 	hookKill                      // may draw, summon tokens, raise its own unit's ATK and add counters to it
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
+	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -291,10 +298,14 @@ func (a effectAPI) Counter(kind string) int {
 	return a.unit.Counters[kind]
 }
 
+func (a effectAPI) Attacked() bool {
+	return a.onField() && a.unit.Attacked
+}
+
 func (a effectAPI) AddCounter(kind string) error {
 	switch {
-	case a.hook != hookKill:
-		return fmt.Errorf("%w: only allowed in a kill effect", ErrBadCounter)
+	case a.hook != hookKill && a.hook != hookTurnEnd:
+		return fmt.Errorf("%w: only allowed in a kill or turn_end effect", ErrBadCounter)
 	case !validCounterKind(kind):
 		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
 	}

@@ -24,6 +24,7 @@ func (f *eggFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) { api.Offer("",
 
 func (f *eggFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
 func (f *eggFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *eggFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *eggFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card, _ string) []ChoiceOption {

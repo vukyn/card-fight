@@ -24,6 +24,7 @@ func (offerFx) OnDestroyed(api engine.EffectAPI, _ engine.PlayerID, _ engine.Car
 }
 
 func (offerFx) OnKill(engine.EffectAPI, engine.PlayerID, engine.Card)             {}
+func (offerFx) OnTurnEnd(engine.EffectAPI, engine.PlayerID, engine.Card)          {}
 func (offerFx) OnActivate(engine.EffectAPI, engine.PlayerID, engine.Card, string) {}
 
 func (offerFx) OnGraveyard(engine.EffectAPI, engine.PlayerID, engine.Card) {}

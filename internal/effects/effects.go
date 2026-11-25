@@ -33,7 +33,7 @@ const maxScriptBytes = 64 << 10
 // the real limit.
 const maxReadOptions = 64
 
-// Hooks a script may define. on_destroyed, on_graveyard, on_kill and on_activate are the
+// Hooks a script may define. on_destroyed, on_graveyard, on_kill, on_activate and on_turn_end are the
 // triggers (a script defines exactly the one its card's trigger names; per_turn and
 // from_graveyard both name on_activate); choice_options and on_choice
 // answer a decision the script offered, and come as a pair. Each new hook is a deliberate
@@ -44,15 +44,16 @@ const (
 	hookKill      = "on_kill"
 	hookActivate  = "on_activate"
 	hookField     = "on_field" // continuous Trên sân: returns the unit's ATK bonus; read-only
+	hookTurnEnd   = "on_turn_end"
 	hookOptions   = "choice_options"
 	hookChoice    = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -63,6 +64,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerPerTurn:       hookActivate,
 	cards.TriggerFromGraveyard: hookActivate,
 	cards.TriggerOnField:       hookField,
+	cards.TriggerTurnEnd:       hookTurnEnd,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -327,6 +329,17 @@ func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine
 	}
 	r.logErr(card, s, hookKill, r.call(s, hookKill, 0, func(L *lua.LState) []lua.LValue {
 		return []lua.LValue{newCtx(L, r.tokens, hookKill, cards.TriggerKill, api, owner, card)}
+	}, nil))
+}
+
+// OnTurnEnd runs the card's on_turn_end hook, with the same rules as OnDestroyed.
+func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookTurnEnd, r.call(s, hookTurnEnd, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookTurnEnd, cards.TriggerTurnEnd, api, owner, card)}
 	}, nil))
 }
 
