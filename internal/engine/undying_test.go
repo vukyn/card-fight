@@ -112,6 +112,20 @@ func TestViewCarriesUndyingUsed(t *testing.T) {
 	}
 }
 
+// TestUndyingNotAgainstSacrifice: Hiến tế takes a Bất tử unit like any other; no save.
+func TestUndyingNotAgainstSacrifice(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = []Card{costCard("tribute1", 1, 0)}
+	g.setField(0, undyingUnit(1, 1, StanceAttack, 1), nil, nil)
+	evs := mustApply(t, g, 0, "summon:0:0:attack:0")
+	if got := typesOf(evs, EvProtect, EvSacrifice); !reflect.DeepEqual(got, []string{"sacrifice"}) {
+		t.Fatalf("events %v", got)
+	}
+	if len(g.discard[0]) != 1 || g.discard[0][0].ID != "phoenix" {
+		t.Fatalf("discard %+v", g.discard[0])
+	}
+}
+
 func TestUndyingNotAgainstSelfDestruct(t *testing.T) {
 	target := sdUnit("bomb", 1, 1, StanceAttack, SDTargeted)
 	target.Card.Undying = 1

@@ -58,7 +58,7 @@ describe("boardEffects", () => {
 		expect(boardEffects(step, 0)[0]).toEqual({ kind: "arrow", from: { row: "oppField", idx: 1 }, to: { row: "myField", idx: 0 } });
 	});
 
-	it("a Bất tử save shakes the saved slot; a Thu hồi return flies the card from its slot", () => {
+	it("a Bất tử save marks the saved slot; a Thu hồi return flies the card from its slot", () => {
 		const before = view({ field: [unit("knight")] }, { field: [null, null, unit("archer")] });
 		const step: Step = {
 			entries: [
@@ -70,7 +70,7 @@ describe("boardEffects", () => {
 			before,
 		};
 		expect(boardEffects(step, 0)).toEqual([
-			{ kind: "hit", at: { row: "oppField", idx: 2 }, amount: 0 },
+			{ kind: "protect", at: { row: "oppField", idx: 2 } },
 			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") },
 		]);
 	});

@@ -87,7 +87,7 @@ The builder may polish the wording. It must keep these facts.
 - **Chips:** `RulesText` / `rulesLines` show the chips first, after Khiêu khích, in that order: **Bất tử (N)** and **Thu hồi**. The explain tooltip comes from `/api/keywords`. The same goes for `cardOf.ts`, `PackOpening` and the keyword fixtures, everywhere `taunt` is listed today.
 - **Log:** `describeEvent` gains `protect` ("<lá> Bất tử: không bị phá") and `return` ("<lá> trở về tay").
 - **Board effects:**
-  - `protect` plays a hit shake with no number on the saved slot.
+  - `protect` plays on the saved slot's shield: it flashes when a save is left, and breaks and fades out on the last save. The attack's own shake still plays. This was changed after the final review, because a second shake looked the same as a bounce.
   - `return` plays a flight from the slot to the owner's hand anchor. It reuses `Flight`, face up because the card is public.
 - **Shield (owner, 2026-11-26):** a field unit with a save left (`card.undying > (undying_used ?? 0)`) shows a shield effect on its slot, on either seat. The shield goes once the last save is used, so a player reads "no shield" as "this one can be destroyed now". A save plays the hit shake and the shield fades out when the last save is spent. It is drawn from the view only and evaluates no rule. It comes back at the next turn start, when the view resets `undying_used`.
 - **Field marker:** a unit whose `undying_used` has reached `undying` shows that it has no save left this turn. Use the card detail note, as with `activated`. Unused uses show nothing.

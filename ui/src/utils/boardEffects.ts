@@ -26,6 +26,8 @@ export type BoardEffect =
 	| { kind: "summon"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number; from?: "deck" | "grave" }
 	/** The owner's deck was shuffled (match start, or a card taken from the deck by an effect). */
 	| { kind: "shuffle"; owner: EffectOwner }
+	/** Bất tử kept the unit in slot `at`: its shield flashes, or breaks when that was the last save (FieldZone, not EffectsLayer). */
+	| { kind: "protect"; at: CursorPos }
 	/** Thu hồi: a unit went back from the field slot `from` to its owner's hand; public, so face up. */
 	| { kind: "return"; owner: EffectOwner; from: CursorPos; card: Card };
 
@@ -94,8 +96,8 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				effects.push({ kind: "shuffle", owner });
 				break;
 			case "protect":
-				// Bất tử kept the unit: its slot shakes, no number (the damage event carries the HP).
-				if (entry.slot !== undefined) effects.push({ kind: "hit", at: { row: FIELD_ROW[owner], idx: entry.slot }, amount: 0 });
+				// Bất tử kept the unit: the slot's own shield plays it (the attack already shakes the target).
+				if (entry.slot !== undefined) effects.push({ kind: "protect", at: { row: FIELD_ROW[owner], idx: entry.slot } });
 				break;
 			case "return":
 				if (entry.slot !== undefined && entry.card) effects.push({ kind: "return", owner, from: { row: FIELD_ROW[owner], idx: entry.slot }, card: entry.card });

@@ -152,12 +152,21 @@ export const Return: Story = {
 	},
 };
 
-/** Bất tử: the saved slot shakes with no number; the unit stays. */
+/** Bất tử: Claude's unit used its last save in this step, so its slot's shield breaks and fades. */
 export const Protect: Story = {
-	args: { effects: [{ kind: "hit", at: { row: "oppField", idx: 0 }, amount: 0 }] },
+	args: {
+		...fromScenario(battle, {
+			...battle.view,
+			opponent: {
+				...battle.view.opponent,
+				field: battle.view.opponent.field.map((unit, index) => (index === 0 && unit ? { ...unit, card: { ...unit.card, undying: 1 }, undying_used: 1 } : unit)),
+			},
+		}),
+		effects: [{ kind: "protect", at: { row: "oppField", idx: 0 } }],
+	},
 	play: async () => {
-		await expectPlaysOnce('[data-effect="hit"][data-at="oppField-0"]', "boardShake");
-		await expect(query('[data-effect="hit-amount"]')).toBeNull();
+		await waitFor(() => expect(runs(query('[data-region="oppField"] [data-zone="0"] [data-shield-breaking]'), "shieldBreak")).toBe(true));
+		await expect(query('[data-region="oppField"] [data-zone="0"] [data-shield]')).toBeNull();
 	},
 };
 

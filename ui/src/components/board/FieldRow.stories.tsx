@@ -256,6 +256,31 @@ export const Shielded: Story = {
 	},
 };
 
+/** True while the element runs the named theme keyframes. */
+const runs = (element: Element | null, keyframes: string) =>
+	!!element?.getAnimations().some((animation) => animation instanceof CSSAnimation && animation.animationName === keyframes);
+
+/** Saved with a save still left (Bất tử 2, one used): the shield flashes and stays. */
+export const ShieldHit: Story = {
+	args: { units: [{ ...phoenix(1), card: { ...card("knight"), undying: 2 } }], protectingIdxs: [0] },
+	play: async ({ canvasElement }) => {
+		const shield = canvasElement.querySelector("[data-shield]");
+		await expect(shield).not.toBeNull();
+		await expect(runs(shield, "shieldFlash")).toBe(true);
+	},
+};
+
+/** The last save just spent: the shield breaks and fades out instead of vanishing at once. */
+export const ShieldBreaks: Story = {
+	args: { units: [phoenix(1)], protectingIdxs: [0] },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-shield]")).toBeNull();
+		const breaking = canvasElement.querySelector("[data-shield-breaking]");
+		await expect(breaking).not.toBeNull();
+		await expect(runs(breaking, "shieldBreak")).toBe(true);
+	},
+};
+
 /** The save used this turn: the shield is gone, so the unit can be destroyed now. */
 export const ShieldSpent: Story = {
 	args: { units: [phoenix(1), unit("slime", "defense")] },

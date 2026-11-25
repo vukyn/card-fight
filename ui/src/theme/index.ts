@@ -125,6 +125,17 @@ const config = defineConfig({
 				"0%, 80%": { opacity: "0" },
 				to: { opacity: "1" },
 			},
+			// Bất tử save with a save left: the shield flares once and settles (FieldZone).
+			shieldFlash: {
+				"0%, 100%": { transform: "scale(1)", opacity: "0.85" },
+				"40%": { transform: "scale(1.08)", opacity: "1" },
+			},
+			// Bất tử's last save spent: the shield flares, then swells and fades away (FieldZone).
+			shieldBreak: {
+				"0%": { transform: "scale(1)", opacity: "0.85" },
+				"30%": { transform: "scale(1.08)", opacity: "1" },
+				to: { transform: "scale(1.3)", opacity: "0" },
+			},
 			// Deck shuffle (EffectsLayer): one card-back half slides out by `--side` (-1 left, 1
 			// right) and back over the pile, twice. Reduced motion swaps it for `fadeIn`.
 			deckShuffle: {

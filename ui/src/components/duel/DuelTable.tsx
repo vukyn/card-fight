@@ -323,6 +323,9 @@ export function DuelTable({
 	const usedMine = me.field.flatMap((unit, index) => (unit?.attacked && !unit.extra_attacks ? [index] : []));
 	const usedTheirs = opponent.field.flatMap((unit, index) => (unit?.attacked && !unit.extra_attacks ? [index] : []));
 	// Slots a summon of this step lands in fade in under the flying copy; presentation only.
+	// Slots Bất tử saved in this step: their shield flashes or breaks; nothing under reduced motion.
+	const protecting = (row: "myField" | "oppField") =>
+		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "protect" && effect.at.row === row ? [effect.at.idx] : []));
 	const arriving = (row: "myField" | "oppField") =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "summon" && effect.to.row === row ? [effect.to.idx] : []));
 
@@ -405,6 +408,7 @@ export function DuelTable({
 						targetIdxs={targeting?.targetIdxs}
 						usedIdxs={usedTheirs}
 						arrivingIdxs={arriving("oppField")}
+						protectingIdxs={protecting("oppField")}
 					/>
 					<PileZone kind="deck" count={opponent.deck_count} />
 				</Flex>
@@ -453,6 +457,7 @@ export function DuelTable({
 						usedIdxs={usedMine}
 						actionableIdxs={actionableMine}
 						arrivingIdxs={arriving("myField")}
+						protectingIdxs={protecting("myField")}
 						pickableIdxs={slotPicking?.slots}
 						sacrifice={
 							sacrificing
