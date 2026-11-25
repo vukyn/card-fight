@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -430,5 +431,30 @@ func TestOnEntriesFiresAfterPlay(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("got = %+v", got)
+	}
+}
+
+// A closed match (replaced by a forced new match) refuses plays and chat instead of
+// changing the game and then failing to write its closed log.
+func TestClosedMatchRejectsPlayAndChat(t *testing.T) {
+	m := newTestMatch(t, true)
+	if err := m.Close(); err != nil {
+		t.Fatal(err)
+	}
+	before := len(m.History(m.Human, 0))
+	if _, err := m.Play(m.Human, "end_turn", ""); !errors.Is(err, ErrClosed) {
+		t.Fatalf("Play err = %v, want ErrClosed", err)
+	}
+	if got := len(m.History(m.Human, 0)); got != before {
+		t.Fatalf("entries %d -> %d after a refused play", before, got)
+	}
+	if _, err := m.AddChat("human", "hi"); !errors.Is(err, ErrClosed) {
+		t.Fatalf("AddChat err = %v, want ErrClosed", err)
+	}
+	if len(m.Chat()) != 0 {
+		t.Fatal("chat line stored on a closed match")
+	}
+	if err := m.Close(); err != nil {
+		t.Fatalf("second Close = %v, want nil", err)
 	}
 }

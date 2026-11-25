@@ -11,6 +11,7 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"os"
 	"path"
 	"path/filepath"
 	"sort"
@@ -291,6 +292,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 				s.cfg.Chat.Detach(old)
 			}
 			old.Close()
+			delete(s.matches, old.ID)
 			s.current = nil
 		default:
 			// Over and idle: the old match stays viewable, but its chat stops like on the forced
@@ -311,7 +313,9 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	base := time.Now().Format("20060102-150405")
 	id := base
-	for n := 2; s.matches[id] != nil; n++ {
+	// A match replaced by force leaves the map, so also skip ids whose run dir exists:
+	// a new match must never reuse an old match's log.
+	for n := 2; s.matches[id] != nil || runDirExists(filepath.Join(s.cfg.RunsDir, id)); n++ {
 		id = fmt.Sprintf("%s-%d", base, n)
 	}
 	m, err := match.New(id, g, humanSeat, filepath.Join(s.cfg.RunsDir, id))
@@ -335,6 +339,11 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 var errNoMatch = errors.New("no such match")
+
+func runDirExists(dir string) bool {
+	_, err := os.Stat(dir)
+	return err == nil
+}
 
 // Close stops chat and closes every match's log files.
 func (s *Server) Close() {
