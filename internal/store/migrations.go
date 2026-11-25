@@ -42,4 +42,35 @@ var Migrations = []migrate.Migration{
 			return nil
 		},
 	},
+	{
+		Name: "0002_collection",
+		Up: func(db bun.IDB) error {
+			for _, stmt := range []string{
+				`CREATE TABLE collection (
+					user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+					card_id TEXT NOT NULL,
+					printing TEXT NOT NULL,
+					count INTEGER NOT NULL,
+					PRIMARY KEY (user_id, card_id, printing)
+				)`,
+				`CREATE TABLE wallets (
+					user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+					balance INTEGER NOT NULL DEFAULT 0
+				)`,
+			} {
+				if _, err := db.ExecContext(context.Background(), stmt); err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+		Down: func(db bun.IDB) error {
+			for _, stmt := range []string{`DROP TABLE wallets`, `DROP TABLE collection`} {
+				if _, err := db.ExecContext(context.Background(), stmt); err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	},
 }

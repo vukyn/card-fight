@@ -56,6 +56,7 @@ type Pack struct {
 	Size       int
 	Slots      []Slot
 	Printing   map[string]int
+	Price      int // cost to open, 0 when the YAML has no price
 }
 
 // Pull is one rolled card.
@@ -79,6 +80,7 @@ type packYAML struct {
 	Size     int            `yaml:"size"`
 	Slots    []Slot         `yaml:"slots"`
 	Printing map[string]int `yaml:"printing"`
+	Price    int            `yaml:"price"`
 }
 
 // Catalog holds the validated packs and the cards each can contain.
@@ -160,6 +162,9 @@ func (c *Catalog) loadFile(f string, seriesName map[string]string) (Pack, error)
 	if y.Image != "" && !cards.ValidImageName(y.Image) {
 		return Pack{}, fmt.Errorf("image %q must be a bare .png/.jpg/.jpeg/.webp file name", y.Image)
 	}
+	if y.Price < 0 {
+		return Pack{}, fmt.Errorf("price %d must not be negative", y.Price)
+	}
 	if len(y.Slots) == 0 {
 		return Pack{}, errors.New("pack needs at least one slot table")
 	}
@@ -209,7 +214,7 @@ func (c *Catalog) loadFile(f string, seriesName map[string]string) (Pack, error)
 		}
 	}
 	return Pack{ID: y.ID, Name: y.Name, Series: y.Series, SeriesName: name, Image: y.Image,
-		Size: y.Size, Slots: y.Slots, Printing: y.Printing}, nil
+		Size: y.Size, Slots: y.Slots, Printing: y.Printing, Price: y.Price}, nil
 }
 
 // checkPrinting validates the printing table: known styles, no negative weight, a
