@@ -19,8 +19,8 @@ func (f *kingFake) OnActivate(EffectAPI, PlayerID, Card, string)                
 func (f *kingFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
 func (f *kingFake) OnChoice(EffectAPI, PlayerID, Card, string, string)             {}
 
-func (f *kingFake) OnField(api EffectAPI, _ PlayerID, _ Card) int {
-	return api.CountOwnField("", "Goblin", !f.includeSelf)
+func (f *kingFake) OnField(api EffectAPI, _ PlayerID, _ Card) FieldBonus {
+	return FieldBonus{Self: api.CountOwnField("", "Goblin", !f.includeSelf)}
 }
 
 func king(atk int, st Stance) *Unit {
@@ -152,5 +152,88 @@ func TestFieldHookReadOnly(t *testing.T) {
 	choice := effectAPI{g: g, hook: hookChoice, owner: human, slot: -1}
 	if got := choice.CountOwnField("", "Goblin", false); got != 0 {
 		t.Fatalf("CountOwnField outside on_field = %d", got)
+	}
+}
+
+// eliteFake mirrors the Elite Swordsman's Trên sân with id "elite": +others to every other
+// unit on its owner's field, nothing to itself.
+type eliteFake struct {
+	kingFake
+	others int
+}
+
+func (f *eliteFake) Handles(cardID string) bool { return cardID == "elite" || cardID == "king" }
+
+func (f *eliteFake) OnField(api EffectAPI, owner PlayerID, card Card) FieldBonus {
+	if card.ID == "king" {
+		return f.kingFake.OnField(api, owner, card)
+	}
+	return FieldBonus{Others: f.others}
+}
+
+func elite(atk int) *Unit {
+	return &Unit{Card: Card{ID: "elite", Name: "Elite Swordsman", ATK: atk, DEF: 5, Effects: []Effect{{Trigger: TriggerOnField}}}, Stance: StanceAttack, SummonedTurn: 1}
+}
+
+// TestAuraOthersTwoSources: two Elites each get +1 from the other and none from themselves; a
+// plain unit beside them gets +2; the opponent's field gets nothing.
+func TestAuraOthersTwoSources(t *testing.T) {
+	g := auraGame(t, &eliteFake{others: 1}, []*Unit{unit(3, 3, StanceAttack, 1)}, []*Unit{elite(6), elite(6), unit(2, 2, StanceAttack, 1)})
+	for slot, want := range []int{1, 1, 2} {
+		if got := g.atkAura(human, slot); got != want {
+			t.Errorf("slot %d aura %d, want %d", slot, got, want)
+		}
+	}
+	if got := g.atkAura(agent, 0); got != 0 {
+		t.Errorf("opponent aura %d, want 0", got)
+	}
+	if u := g.View(agent).Opponent.Field[2]; u.ATKAura != 2 {
+		t.Errorf("opponent view aura %d, want 2", u.ATKAura)
+	}
+	if got := g.effectiveATK(human, 2); got != 4 {
+		t.Errorf("effective ATK %d, want 4", got)
+	}
+}
+
+// TestAuraOthersExcludesSelf: a lone Elite gets nothing from its own others bonus.
+func TestAuraOthersExcludesSelf(t *testing.T) {
+	g := auraGame(t, &eliteFake{others: 1}, nil, []*Unit{elite(6)})
+	if got := g.atkAura(human, 0); got != 0 {
+		t.Fatalf("aura %d, want 0", got)
+	}
+}
+
+// TestAuraOthersReachesTokens: a token receives others' aura but never gives one, even when its
+// card has an on_field effect; the Goblin King's own aura is unchanged beside an Elite.
+func TestAuraOthersReachesTokens(t *testing.T) {
+	tok := elite(1)
+	tok.Card.Token = true
+	g := auraGame(t, &eliteFake{others: 1}, nil, []*Unit{elite(6), tok, king(8, StanceAttack)})
+	if got := g.atkAura(human, 1); got != 1 {
+		t.Fatalf("token aura %d, want 1", got)
+	}
+	if got := g.atkAura(human, 0); got != 0 {
+		t.Fatalf("elite aura %d, want 0 (the king gives no others; the elite token gives none)", got)
+	}
+	// King: self 0 Goblins besides itself (exclude self) + 1 from the Elite.
+	if got := g.atkAura(human, 2); got != 1 {
+		t.Fatalf("king aura %d, want 1", got)
+	}
+}
+
+// TestAuraOthersCap: the summed aura keeps effective ATK at most MaxATK, and the view shows
+// only the part that fits, so card.atk + atk_bonus + atk_aura is what battle uses.
+func TestAuraOthersCap(t *testing.T) {
+	big := unit(97, 1, StanceAttack, 1)
+	g := auraGame(t, &eliteFake{others: 99}, nil, []*Unit{elite(6), elite(6), big})
+	if got := g.atkAura(human, 2); got != MaxATK {
+		t.Fatalf("aura %d, want capped at %d", got, MaxATK)
+	}
+	if got := g.effectiveATK(human, 2); got != MaxATK {
+		t.Fatalf("effective ATK %d, want %d", got, MaxATK)
+	}
+	u := g.View(human).Me.Field[2]
+	if sum := u.Card.ATK + u.ATKBonus + u.ATKAura; u.ATKAura != 2 || sum != MaxATK {
+		t.Fatalf("view aura %d, sum %d, want aura 2 and sum %d", u.ATKAura, sum, MaxATK)
 	}
 }

@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -422,4 +423,35 @@ func stringField(L *lua.LState, fn string, t *lua.LTable, key string) string {
 		L.RaiseError("%s: card.%s must be a string, got %s", fn, key, t.RawGetString(key).String())
 	}
 	return string(v)
+}
+
+// fieldResult reads what on_field returned: an integer from 0 to engine.MaxATK (the unit's own
+// bonus) or a table holding exactly the keys self and others, each such an integer.
+func fieldResult(v lua.LValue) (engine.FieldBonus, error) {
+	if n, ok := fieldInt(v); ok {
+		return engine.FieldBonus{Self: n}, nil
+	}
+	bad := fmt.Errorf("must return an integer from 0 to %d or { self = n, others = m }, got %s", engine.MaxATK, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.FieldBonus{}, bad
+	}
+	keys := 0
+	t.ForEach(func(lua.LValue, lua.LValue) { keys++ })
+	self, okSelf := fieldInt(t.RawGetString("self"))
+	others, okOthers := fieldInt(t.RawGetString("others"))
+	if keys != 2 || !okSelf || !okOthers {
+		return engine.FieldBonus{}, bad
+	}
+	return engine.FieldBonus{Self: self, Others: others}, nil
+}
+
+// fieldInt reports whether v is an integer from 0 to engine.MaxATK, and returns it.
+func fieldInt(v lua.LValue) (int, bool) {
+	n, ok := v.(lua.LNumber)
+	f := float64(n)
+	if !ok || f != math.Trunc(f) || f < 0 || f > engine.MaxATK {
+		return 0, false
+	}
+	return int(f), true
 }

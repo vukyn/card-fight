@@ -125,12 +125,18 @@ type ActivationGate interface {
 	CanActivate(api EffectAPI, owner PlayerID, card Card) bool
 }
 
+// FieldBonus is what a Trên sân (on_field) effect gives: Self to its own unit, Others to every
+// other unit on its owner's field, tokens included.
+type FieldBonus struct {
+	Self, Others int
+}
+
 // FieldEffects is implemented by an Effects that runs continuous Trên sân (on_field)
 // effects. The engine type-asserts it; an Effects without it gives every unit an aura of 0.
 type FieldEffects interface {
-	// OnField returns the ATK bonus of a field unit with trigger on_field, read whenever the
-	// engine needs that unit's ATK. It must not change the game.
-	OnField(api EffectAPI, owner PlayerID, card Card) int
+	// OnField returns the ATK bonuses of a field unit with trigger on_field, read whenever the
+	// engine needs the ATK of a unit on that field. It must not change the game.
+	OnField(api EffectAPI, owner PlayerID, card Card) FieldBonus
 }
 
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
@@ -439,20 +445,43 @@ func (a effectAPI) CountOwnField(name, contains string, excludeSelf bool) int {
 	return n
 }
 
-// atkAura is the Trên sân ATK bonus of p's unit in slot: what its on_field effect returns,
-// clamped to 0..MaxATK; 0 for an empty slot, a token, a card without an on_field effect, or
-// an Effects that runs no continuous effects.
+// atkAura is the Trên sân ATK bonus of p's unit in slot: its own on_field Self plus the Others
+// of every other unit on p's field with an on_field effect, clamped to 0..MaxATK. A token
+// receives others' aura but never gives one; an empty slot or an Effects that runs no
+// continuous effects gets 0.
 func (g *Game) atkAura(p PlayerID, slot int) int {
+	if g.fields[p][slot] == nil {
+		return 0
+	}
+	total := 0
+	for s := range g.fields[p] {
+		b, ok := g.fieldBonus(p, s)
+		if !ok {
+			continue
+		}
+		if s == slot {
+			total += max(b.Self, 0)
+		} else {
+			total += max(b.Others, 0)
+		}
+		total = min(total, MaxATK)
+	}
+	return total
+}
+
+// fieldBonus runs the on_field effect of p's unit in slot; false for an empty slot, a token, a
+// card without an on_field effect, or an Effects that runs no continuous effects.
+func (g *Game) fieldBonus(p PlayerID, slot int) (FieldBonus, bool) {
 	u := g.fields[p][slot]
 	if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerOnField) || g.effects == nil || !g.effects.Handles(u.Card.ID) {
-		return 0
+		return FieldBonus{}, false
 	}
 	fe, ok := g.effects.(FieldEffects)
 	if !ok {
-		return 0
+		return FieldBonus{}, false
 	}
 	api := effectAPI{g: g, hook: hookField, owner: p, card: u.Card, slot: slot, unit: u}
-	return min(max(fe.OnField(api, p, u.Card), 0), MaxATK)
+	return fe.OnField(api, p, u.Card), true
 }
 
 // effectiveATK is the ATK p's unit in slot fights with: the card's ATK, its ATKBonus and its
