@@ -60,15 +60,14 @@ func packServer(t *testing.T, seed func() int64) (*Server, *httptest.Server) {
 	pool, decks := testDecks()
 	cfg := Config{RunsDir: t.TempDir(), UI: fakeUI(), Packs: catalog, PackSource: rand.NewPCG(5, 6), Seed: seed}
 	s := New(cfg, pool, decks, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	return s, ts
 }
 
 func postOpen(t *testing.T, ts *httptest.Server, id, contentType, body string) (*http.Response, []byte) {
 	t.Helper()
-	resp, err := http.Post(ts.URL+"/api/packs/"+id+"/open", contentType, bytes.NewBufferString(body))
+	resp, err := ts.Client().Post(ts.URL+"/api/packs/"+id+"/open", contentType, bytes.NewBufferString(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +79,7 @@ func postOpen(t *testing.T, ts *httptest.Server, id, contentType, body string) (
 
 func TestAPIPacksShape(t *testing.T) {
 	_, ts := packServer(t, nil)
-	resp, err := http.Get(ts.URL + "/api/packs")
+	resp, err := ts.Client().Get(ts.URL + "/api/packs")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +125,7 @@ func TestAPIPacksShape(t *testing.T) {
 
 func TestAPIPacksNilCatalogIsEmpty(t *testing.T) {
 	_, ts, _ := newTestServer(t)
-	resp, err := http.Get(ts.URL + "/api/packs")
+	resp, err := ts.Client().Get(ts.URL + "/api/packs")
 	if err != nil {
 		t.Fatal(err)
 	}

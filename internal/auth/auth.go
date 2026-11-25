@@ -71,8 +71,11 @@ type Service struct {
 	Now func() time.Time
 }
 
-// New returns a Service over a database opened by store.Open.
+// New returns a Service over a database opened by store.Open. It builds the
+// unknown-user dummy hash up front, so the first login for a missing account is
+// not slower than every later one.
 func New(db *bun.DB) *Service {
+	dummyPasswordHash()
 	return &Service{db: db, Now: time.Now}
 }
 

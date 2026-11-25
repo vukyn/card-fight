@@ -214,3 +214,14 @@ func TestLoginRehashesLegacyHash(t *testing.T) {
 		t.Fatalf("password_hash = %q, want rehashed to argon2id", passwordHash)
 	}
 }
+
+// New builds the unknown-user dummy hash, so the first missing-account login is
+// not an extra-slow timing outlier.
+func TestNewBuildsDummyHashEagerly(t *testing.T) {
+	dummyHashOnce = sync.Once{}
+	dummyHash = ""
+	New(nil)
+	if dummyHash == "" {
+		t.Fatal("dummy hash not built by New")
+	}
+}

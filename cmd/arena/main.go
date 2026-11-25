@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/vukyn/card-fight/internal/agent"
+	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/chat"
 	"github.com/vukyn/card-fight/internal/effects"
@@ -99,6 +100,7 @@ func main() {
 		Packs:     packs,
 		UI:        web.FS(),
 		Effects:   runner,
+		Auth:      auth.New(db),
 	}
 	var chatService *chat.Service
 	if *chatOn {

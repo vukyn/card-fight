@@ -41,6 +41,9 @@ func TestMain(m *testing.M) {
 	}
 	code := m.Run()
 	os.RemoveAll(dir)
+	if sharedAuthDir != "" {
+		os.RemoveAll(sharedAuthDir)
+	}
 	os.Exit(code)
 }
 
@@ -134,8 +137,7 @@ func newTestServer(t *testing.T) (*Server, *httptest.Server, *fakeLauncher) {
 	l := &fakeLauncher{}
 	seed := humanFirstSeed(t)
 	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI()}, pool, decks, l)
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	return s, ts, l
 }
@@ -156,7 +158,7 @@ func startMatch(t *testing.T, m *match.Match) {
 
 func postMatch(t *testing.T, ts *httptest.Server, body string) (int, string, string) {
 	t.Helper()
-	resp, err := http.Post(ts.URL+"/api/matches", "application/json", bytes.NewBufferString(body))
+	resp, err := ts.Client().Post(ts.URL+"/api/matches", "application/json", bytes.NewBufferString(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +196,7 @@ func finish(t *testing.T, m *match.Match) {
 func dial(t *testing.T, ts *httptest.Server, id string) (*websocket.Conn, context.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	t.Cleanup(cancel)
-	c, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/matches/"+id, nil)
+	c, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/matches/"+id, &websocket.DialOptions{HTTPClient: ts.Client()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +224,7 @@ func msgType(m map[string]json.RawMessage) string {
 
 func TestDecksEndpoint(t *testing.T) {
 	_, ts, _ := newTestServer(t)
-	resp, err := http.Get(ts.URL + "/api/decks")
+	resp, err := ts.Client().Get(ts.URL + "/api/decks")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -374,8 +376,7 @@ func TestWSHumanSeesPrinting(t *testing.T) {
 	}
 	seed := humanFirstSeed(t)
 	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI()}, pool, decks, &fakeLauncher{})
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	code, id, _ := postMatch(t, ts, `{"human_deck":"foildeck","agent_deck":"plain"}`)
 	if code != 200 {
@@ -484,8 +485,7 @@ func TestMCPMount(t *testing.T) {
 	s, ts, _ := newTestServer(t)
 	_ = ts
 	s.SetMCPHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }))
-	ts2 := httptest.NewServer(s.Handler())
-	defer ts2.Close()
+	ts2 := serve(t, s)
 	resp, err := http.Get(ts2.URL + "/mcp/x")
 	if err != nil {
 		t.Fatal(err)
@@ -498,7 +498,7 @@ func TestMCPMount(t *testing.T) {
 
 func TestCreateMatchRejectsNonJSON(t *testing.T) {
 	_, ts, l := newTestServer(t)
-	resp, err := http.Post(ts.URL+"/api/matches", "text/plain", bytes.NewBufferString(`{"human_deck":"balanced","agent_deck":"aggro"}`))
+	resp, err := ts.Client().Post(ts.URL+"/api/matches", "text/plain", bytes.NewBufferString(`{"human_deck":"balanced","agent_deck":"aggro"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -530,6 +530,7 @@ func TestWSRejectsForeignOrigin(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	c, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/matches/"+id, &websocket.DialOptions{
+		HTTPClient: ts.Client(), // logged in, so only the Origin check can refuse it
 		HTTPHeader: http.Header{"Origin": {"http://evil.example"}},
 	})
 	if err == nil {
@@ -540,6 +541,7 @@ func TestWSRejectsForeignOrigin(t *testing.T) {
 
 func TestHostAllowList(t *testing.T) {
 	_, ts, _ := newTestServer(t)
+	_, token := testAuth(t)
 	for host, want := range map[string]int{
 		"evil.example":    403,
 		"evil.example:80": 403,
@@ -550,7 +552,9 @@ func TestHostAllowList(t *testing.T) {
 	} {
 		req, _ := http.NewRequest("GET", ts.URL+"/api/decks", nil)
 		req.Host = host
-		resp, err := http.DefaultClient.Do(req)
+		// The jar keys cookies by Host, so the session goes on by hand.
+		req.AddCookie(&http.Cookie{Name: sessionCookie, Value: token})
+		resp, err := ts.Client().Do(req)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -560,7 +564,7 @@ func TestHostAllowList(t *testing.T) {
 		}
 	}
 	// httptest's own 127.0.0.1 host passes
-	resp, err := http.Get(ts.URL + "/api/decks")
+	resp, err := ts.Client().Get(ts.URL + "/api/decks")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -579,8 +583,7 @@ func newChatServer(t *testing.T) (*Server, *httptest.Server, *fakeLauncher) {
 	svc := chat.NewService(chat.Options{Runner: chat.CLIRunner{Bin: fakeClaude}})
 	t.Cleanup(svc.Close)
 	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI(), Chat: svc}, pool, decks, l)
-	ts := httptest.NewServer(s.Handler())
-	t.Cleanup(ts.Close)
+	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	return s, ts, l
 }
