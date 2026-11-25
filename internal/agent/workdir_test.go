@@ -224,10 +224,12 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"gọi `wait_for_my_turn`",
 		"**không** `end_turn`",
 		"Slime con",
-		"tấn công được ngay trong lượt nó xuất hiện",
 		"Dragon Egg",
+		// Special summon rules are stated once, in the keyword's explain.
+		"Triệu hồi ĐB",
+		"tấn công được ngay trong lượt đó",
 		"không trả giá",
-		"không tính là lượt summon",
+		"Không dùng lượt summon",
 		"`Từ tay`",
 		"đối thủ biết",
 	} {

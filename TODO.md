@@ -33,7 +33,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-006` | done | Dragon Egg: summon a card from hand or deck (`ctx.has_card` / `ctx.summon_card`); effect-summoned units may attack the turn they appear |
 | `EFX-007` | done | "Trên sân" continuous effects (`on_field`, `ctx.count_own_field`, `atk_aura`); Goblin King +1 ATK per other Goblin on your field |
 | `EFX-008` | open | Goblin Queen: "Mỗi lượt: triệu hồi 1 Goblin từ tay" (card, slot, stance in three steps; the card step private to the decider) |
-| `EFX-009` | open | "Triệu hồi đặc biệt" keyword for effect summons, coloured mid-sentence; Slime and Dragon Egg texts reworded |
+| `EFX-009` | done | "Triệu hồi đặc biệt" keyword for effect summons, coloured mid-sentence; Slime and Dragon Egg texts reworded |
 | `EFX-010` | open | Dragon Egg's hand/deck choice becomes private to the decider (no "Whelp in hand: yes/no" for the opponent) |
 | `EFX-011` | open | Dragon Whelp: Tiêu diệt adds a counter (max 2); sacrifice it with 2 counters to special-summon Legendary Dragon from hand or deck |
 | `EFX-012` | open | Phoenix Warrior: Hiến tế 2; survives being destroyed in battle once per turn (reset at every turn end) |
@@ -211,6 +211,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `EFX-017` **A card can carry several effects: `effects: {script, list: [{trigger, text}, ...]}`, one script defining one hook per listed trigger.**
       Raised 2026-11-25 as the shared prerequisite of `EFX-011`, `EFX-016`, `EFX-018` and `EFX-019`; closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-multi-effects-design.md`, plan `docs/superpowers/plans/2026-11-25-multi-effects.md`). Card YAML `effects:` replaces `effect:` (the old key fails at load); `engine.Card.Effects` + `HasTrigger`, JSON `effects: [{trigger, text}]` on `/api/cards` and in the views. Every hook gets `ctx.trigger`; API permissions key on the trigger (`add_atk` only for `kill` / `per_turn`, so a shared `on_activate` for `per_turn` + `from_graveyard` can branch); `view.decision.trigger` says which effect offered. Load rules: every listed trigger's hook defined, no hook of an unlisted trigger, a trigger at most once per card. The UI shows each effect as its own " · " part. Guards: `internal/effects/multi_test.go`, `internal/cards/cards_test.go`.
 
+- [x] `EFX-009` **Summons made by an effect follow their own rules but had no name; now the keyword "Triệu hồi ĐB".**
+      Raised 2026-11-25 with `EFX-008`; closed 2026-11-25. Owner decisions: a keyword of its own, coloured mid-sentence, the label abbreviated to **Triệu hồi ĐB** so effect texts stay short (the explain spells out "Triệu hồi đặc biệt"). `special_summon` in `internal/cards/keywords.go` with `InText` (`in_text` in `/api/keywords`): not a trigger; its explain carries the `placeEffectUnit` rules once (free slot only, no turn summon, no cost, may attack but not change stance that turn, owner picks the stance when none is written). Colour token `keyword.special_summon` (fuchsia). `EffectText` colours every exact occurrence of an in-text label in an effect body with the same tooltip (`effectTerms`). Slime: `có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1).`; Dragon Egg: `Triệu hồi ĐB Dragon Whelp từ tay hoặc deck.` The agent prompt, HowToPlay and the rules dialog state the rules once instead of per card. Engine unchanged. Stories `Card/EffectText/SpecialSummonInText`, `SpecialSummonOnDarkPanel`.
+
 - [x] `WEB-016` **On a detail card face, long rules text squeezed the art (Goblin King: two rules parts, the art visibly smaller).**
       Raised and closed 2026-11-25 by the owner. Two parts: Goblin King's text is shorter (`+1 ATK cho mỗi "Goblin" khác trên sân của bạn.`; "khác" now means "ngoại trừ bản thân" in the counting convention: keyword explain, agent prompt, rules guide), and every detail face (normal, foil, full art, manga) draws its rules in `FitText` (`ui/src/components/card/FitText.tsx`): capped at `RULES_MAX_H` (45cqw, about a third of the card), the font steps down by 5% until the text fits, floor 70%; text still too tall at the floor lifts the cap rather than being cut or scrolled. Refits on resize. Stories `Components/Card/CardFace/LongRules`, `ShortRulesFullSize`.
 
@@ -328,17 +331,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **Not the same as Hiện diện.** Hiện diện requires a matching monster to *stay*; this one *spends* it. With both on one card (none today), the sacrificed Goblin must not be the one that meets the presence: the existing "at least one matching monster stays outside the set" rule covers it, but needs a test.
 
       → `internal/cards/cards.go` (`Cost`), `internal/engine/actions.go` (sacrifice sets), `internal/engine/types.go` (`Presence`), spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`.
-
-- [ ] `EFX-009` **Summons made by an effect follow their own rules but have no name; the owner asked whether they should be a keyword.**
-      Raised 2026-11-25 with `EFX-008`. **Owner decision (2026-11-25): yes, a keyword of its own, coloured where it appears mid-sentence, and the existing card texts reworded to use it.**
-
-      **What exists.** Slime (token), Dragon Egg (`summon_card`) and, next, Goblin Queen summon by effect. All three follow the same rules (`placeEffectUnit`): no turn summon used, no cost paid, may attack the turn it appears, may not change stance that turn. Today each card's text and HowToPlay repeat those rules in their own words.
-
-      **Proposal (accepted in principle; id and wording settle in the design).** A keyword "Triệu hồi đặc biệt" (id e.g. `special_summon`) in `internal/cards/keywords.go`, not a trigger: a term used inside effect text, like a cost keyword, with one explain carrying the four rules above. Card text becomes e.g. "Mỗi lượt: Triệu hồi đặc biệt 1 "Goblin" từ tay." The UI colours it through `/api/keywords`; the agent prompt and HowToPlay explain it once instead of per card. Slime's and Dragon Egg's texts would be reworded to use it.
-
-      ⚠️ **The keyword list today holds triggers and summon conditions only.** A term that appears in the *body* of an effect is new: `EffectText` colours only the leading trigger keyword (checked at `9ba4df8`), so the body needs a way to mark the term (e.g. matching the keyword's label in the text, or a marker in the YAML text) and the tooltip must work there too. Rewording Slime and Dragon Egg changes their text guards (`TestSlimeTextMatchesBehaviour`, `TestDragonEggTextMatchesBehaviour`), HowToPlay and the rules dialog.
-
-      → `internal/cards/keywords.go`, `ui/src/components/card/EffectText.tsx`, `internal/engine/effects.go` (`placeEffectUnit`).
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.

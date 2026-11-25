@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -64,6 +64,16 @@ func TestKeywordsAllLive(t *testing.T) {
 	if of.Label != "Trên sân" || of.Color != "keyword.on_field" || len(of.Conditions) != 0 ||
 		of.Explain != `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").` {
 		t.Errorf("on_field = %+v", of)
+	}
+	ss := live[11]
+	if ss.Label != "Triệu hồi ĐB" || ss.Color != "keyword.special_summon" || !ss.InText || len(ss.Conditions) != 0 ||
+		ss.Explain != "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, chỉ khi còn ô trống. Không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện). Quái tấn công được ngay trong lượt đó nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn." {
+		t.Errorf("special_summon = %+v", ss)
+	}
+	for _, k := range live[:11] {
+		if k.InText {
+			t.Errorf("%s is in_text", k.ID)
+		}
 	}
 	if TriggerOnField != "on_field" || Triggers[len(Triggers)-1] != TriggerOnField {
 		t.Errorf("trigger %q, triggers %v", TriggerOnField, Triggers)

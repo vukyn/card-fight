@@ -289,12 +289,13 @@ Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner 
 
 **Effect keywords** (`EFX-003`). A card's `effects.list` is `[{trigger, text}, ...]` (`EFX-017`, any number, a trigger at most once; `effects.script` is required and the old `effect:` key is rejected at load): each `trigger` is a keyword id and each `text` the body only
 (no "Khi bị phá:" prefix); the UI shows one " · "-separated part per effect. Keyword definitions (`id`, `label`, theme `color` token, `explain`) live in Go,
-in `internal/cards/keywords.go`, each with a `live` flag; all eleven are live since `RUL-005`, `RUL-006`, `RUL-007`, `EFX-004`, `EFX-005` and `EFX-007` (`destroyed` = "Bị phá",
-`graveyard` = "Xuống mộ", `presence` = "Hiện diện" (emerald), `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt", `per_turn` = "Mỗi lượt" (teal), `from_graveyard` = "Dưới mộ" (indigo), `on_field` = "Trên sân" (amber)). The
+in `internal/cards/keywords.go`, each with a `live` flag; all twelve are live since `RUL-005`, `RUL-006`, `RUL-007`, `EFX-004`, `EFX-005` and `EFX-007` (`destroyed` = "Bị phá",
+`graveyard` = "Xuống mộ", `presence` = "Hiện diện" (emerald), `sacrifice` = "Hiến tế", `blood` = "Trả máu", `self_destruct` = "Tự huỷ", `taunt` = "Khiêu khích", `kill` = "Tiêu diệt", `per_turn` = "Mỗi lượt" (teal), `from_graveyard` = "Dưới mộ" (indigo), `on_field` = "Trên sân" (amber), `special_summon` = "Triệu hồi ĐB" (fuchsia, `EFX-009`)). The
 `self_destruct` keyword also carries `conditions` (`[{id,label}]`: sau khi đánh, cuối lượt của mình, cuối lượt
 đối phương, khi hết bài trên tay, khi bị nhắm đến), served by `GET /api/keywords` and listed by the rules guide.
+**In-text terms** (`EFX-009`): a keyword with `InText` (`in_text: true` in JSON) is not a trigger but a term used inside an effect body; `EffectText` colours every exact (case-sensitive) occurrence of its label in the body, with the same tooltip (`effectTerms` in `ui/src/utils`). Only `special_summon` today: "Triệu hồi ĐB" names the `placeEffectUnit` rules (free slot only, no turn summon, no cost, may attack but not change stance that turn), stated once in its explain; Slime and Dragon Egg use it.
 `GET /api/keywords` returns the live
-list `[{id,label,color,explain}]`; the UI fetches it once per page and passes it down (`EffectText`, the
+list `[{id,label,color,explain,in_text?}]`; the UI fetches it once per page and passes it down (`EffectText`, the
 log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is built from the same list. Add
 a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `effects: [{trigger, text}]` (no top-level `trigger`/`text`).
 **Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. Goblin Warrior has it (`EFX-013`).

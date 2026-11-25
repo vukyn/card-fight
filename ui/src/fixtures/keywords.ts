@@ -40,4 +40,11 @@ export const KEYWORDS: Keyword[] = [
   { id: "per_turn", label: "Mỗi lượt", color: "keyword.per_turn", explain: "Chủ động kích hoạt một lần mỗi lượt khi quái này đang trên field." },
   { id: "from_graveyard", label: "Dưới mộ", color: "keyword.from_graveyard", explain: "Chủ động kích hoạt từ mộ khi đủ điều kiện." },
   { id: "on_field", label: "Trên sân", color: "keyword.on_field", explain: "Hiệu ứng liên tục khi quái này ở trên field của bạn." },
+  {
+    id: "special_summon",
+    label: "Triệu hồi ĐB",
+    color: "keyword.special_summon",
+    explain: "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, không dùng lượt summon, không trả giá.",
+    in_text: true,
+  },
 ];
