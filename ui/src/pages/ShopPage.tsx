@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { OddsTable, PackCardList, PackOpening, PackTile } from "@/components/shop";
-import { getCards, getKeywords, getPacks, openPack } from "@/apis";
-import type { CardInfo, Keyword, PackInfo, PackPull } from "@/types";
+import { getCards, getCollection, getKeywords, getPacks, openPack } from "@/apis";
+import type { CardInfo, Collection, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
 
 export interface ShopPageApi {
 	getPacks: () => Promise<PackInfo[]>;
@@ -13,7 +13,9 @@ export interface ShopPageApi {
 	/** Effect keywords for the card detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
 	/** Opens a pack on the server; absent: the real `openPack`. */
-	openPack?: (id: string) => Promise<PackPull[]>;
+	openPack?: (id: string) => Promise<PackOpenResult | PackPull[]>;
+	/** The account's wallet; its balance shows beside the price. When absent or failing, no balance shows. */
+	getCollection?: () => Promise<Collection>;
 }
 
 export interface ShopPageProps {
@@ -28,7 +30,7 @@ export interface ShopPageProps {
 	api?: ShopPageApi;
 }
 
-const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, openPack };
+const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, openPack, getCollection };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -42,6 +44,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const [opening, setOpening] = useState(false);
 	const [catalog, setCatalog] = useState<Record<string, CardInfo>>({});
 	const [keywords, setKeywords] = useState<Keyword[]>();
+	const [balance, setBalance] = useState<number>();
 	const names = useMemo(() => Object.fromEntries(Object.values(catalog).map((card) => [card.id, card.name])), [catalog]);
 	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
 	const apiRef = useRef(api);
@@ -83,6 +86,20 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 
 	useEffect(() => {
 		let alive = true;
+		// Optional: the balance only gates the button; the server still refuses an open it cannot pay.
+		Promise.resolve()
+			.then(() => apiRef.current.getCollection?.())
+			.then(
+				(collection) => alive && typeof collection?.balance === "number" && setBalance((current) => current ?? collection.balance),
+				() => undefined,
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
+	useEffect(() => {
+		let alive = true;
 		Promise.resolve()
 			.then(() => apiRef.current.getPacks())
 			.then(
@@ -111,7 +128,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	if (opening && selected) {
 		const back = () => setOpening(false);
 		if (renderOpening) return <>{renderOpening(selected, back)}</>;
-		return <PackOpening pack={selected} catalog={catalog} keywords={keywords} onBack={back} open={api.openPack} />;
+		return <PackOpening pack={selected} catalog={catalog} keywords={keywords} onBack={back} open={api.openPack} onOpened={setBalance} />;
 	}
 
 	return (
@@ -173,6 +190,10 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 							<Text fontSize="sm" color="panel.muted">
 								{selected.series.name} ({selected.series.code}) · {selected.size} lá mỗi gói
 							</Text>
+							<HStack gap="6" fontWeight="700">
+								<Text>Giá: {selected.price}</Text>
+								{balance !== undefined && <Text>Số dư: {balance}</Text>}
+							</HStack>
 							<Flex gap="8" wrap="wrap">
 								<Box flex="1" minW="56">
 									<OddsTable pack={selected} />
@@ -181,7 +202,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 									<PackCardList cards={selected.cards} names={names} />
 								</Box>
 							</Flex>
-							<Button alignSelf="start" size="lg" bg="cursor.ring" color="cursor.ink" fontWeight="700" _hover={{ bg: "cursor.ring" }} onClick={() => setOpening(true)}>
+							<Button alignSelf="start" size="lg" bg="cursor.ring" color="cursor.ink" fontWeight="700" _hover={{ bg: "cursor.ring" }} disabled={balance !== undefined && balance < selected.price} onClick={() => setOpening(true)}>
 								Mở gói
 							</Button>
 						</Stack>

@@ -1,7 +1,7 @@
 import { chakra, Flex, SimpleGrid, Text } from "@chakra-ui/react";
 import type { CardInfo } from "@/types";
 import { CardFace } from "@/components/card";
-import { collectorCode, missingArt, missingEffect } from "@/utils";
+import { collectorCode, missingArt, missingEffect, ownedTotal, type OwnedCounts } from "@/utils";
 import { cardOf } from "./cardOf";
 
 /** Grid columns; the page's arrow up/down moves by this many. */
@@ -12,6 +12,8 @@ export interface CatalogGridProps {
 	/** Index of the highlighted tile; -1 or out of range highlights none. */
 	cursor: number;
 	onPick(index: number): void;
+	/** Owned copies per card; absent (collection not loaded): no count is shown. */
+	owned?: OwnedCounts;
 }
 
 function Chip({ children }: { children: string }) {
@@ -23,7 +25,7 @@ function Chip({ children }: { children: string }) {
 }
 
 /** Every card as a small face with its collector code and a chip per gap; a click picks it. Keys are the page's job. */
-export function CatalogGrid({ cards, cursor, onPick }: CatalogGridProps) {
+export function CatalogGrid({ cards, cursor, onPick, owned }: CatalogGridProps) {
 	if (cards.length === 0) {
 		return (
 			<Flex align="center" justify="center" minH="40" textAlign="center">
@@ -38,6 +40,7 @@ export function CatalogGrid({ cards, cursor, onPick }: CatalogGridProps) {
 			{cards.map((info, index) => {
 				const first = info.printings[0];
 				const selected = index === cursor;
+				const count = owned ? ownedTotal(owned[info.id]) : 0;
 				return (
 					<chakra.button
 						key={info.id}
@@ -60,6 +63,7 @@ export function CatalogGrid({ cards, cursor, onPick }: CatalogGridProps) {
 							{info.token || !info.series || info.no === undefined ? "Token" : collectorCode({ series: info.series, no: info.no })}
 						</Text>
 						<Flex gap="1" minH="5" wrap="nowrap">
+							{count > 0 && <Chip>{`×${count}`}</Chip>}
 							{missingArt(info) && <Chip>thiếu art</Chip>}
 							{missingEffect(info) && <Chip>thiếu eff</Chip>}
 						</Flex>

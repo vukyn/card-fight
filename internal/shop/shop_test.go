@@ -89,7 +89,7 @@ func TestLoadBasBooster(t *testing.T) {
 	}
 	p := packs[0]
 	if p.ID != "bas_booster" || p.Name != "Gói Cơ bản" || p.Series != "BAS" || p.SeriesName != "Cơ bản" ||
-		p.Size != 5 || p.Image != "" ||
+		p.Size != 5 || p.Image != "" || p.Price != 0 ||
 		!reflect.DeepEqual(p.Printing, map[string]int{"normal": 55, "foil": 33, "fullart": 11, "manga": 1}) {
 		t.Fatalf("pack = %+v", p)
 	}
@@ -362,5 +362,26 @@ func TestPackNeverRollsToken(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestNegativePriceRejected(t *testing.T) {
+	wantLoadErr(t, validBody+"price: -1\n", "price", fixtureMeta())
+}
+
+func TestPriceOptional(t *testing.T) {
+	c, err := LoadPacks(writePack(t, validBody), fixtureMeta())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := c.Packs()[0]; p.Price != 0 {
+		t.Fatalf("price without a price line = %d, want 0", p.Price)
+	}
+	c, err = LoadPacks(writePack(t, validBody+"price: 7\n"), fixtureMeta())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := c.Packs()[0]; p.Price != 7 {
+		t.Fatalf("price = %d, want 7", p.Price)
 	}
 }

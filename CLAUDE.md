@@ -20,7 +20,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
   `make build`); a fresh checkout has only `internal/web/dist/.gitkeep`, which still compiles
   and tests (the server then has no UI to serve).
 - **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no fly.toml. The only
-  DB is a small SQLite file (`state/cardfight.db`, accounts and sessions) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
+  DB is a small SQLite file (`state/cardfight.db`: accounts, sessions, collections, wallets) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
 
 ## Layout
 
@@ -32,6 +32,7 @@ internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behin
 internal/match/       one live match: engine + seats (human 0, agent 1), log.jsonl, update fan-out
 internal/server/      REST + WebSocket for the UI, card list + images, SPA fallback, Host allowlist
 internal/shop/        pack loading + roll (packs from data/packs)
+internal/collection/  per-account owned printings + wallet; Buy = one transaction (balance check, charge, add pulls)
 internal/store/       SQLite (kuery bun/db) + migrations: `store.Open(dir)` -> `<dir>/cardfight.db`
 internal/auth/        accounts and sessions: argon2id passwords, session tokens stored as SHA-256 only, 30 days
 state/                SQLite database dir, flag `-state` (gitignored)
@@ -110,6 +111,11 @@ in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host
 - A nil `Config.Auth` disables the gate and the routes: tests only. `cmd/arena` always sets
   `Auth: auth.New(db)`. Server tests log in through `serve(t, s)` (`internal/server/auth_test.go`),
   which wires a real `auth.Service` and gives `ts.Client()` a session cookie.
+
+**Collection** (`COL-004`, spec `docs/superpowers/specs/2026-11-25-collection-design.md`). `internal/collection` keeps each
+account's owned printings and wallet. Opening a pack is one transaction (`Buy`): balance >= price else 402
+`Không đủ tiền để mở gói` with nothing saved (the roll is discarded), then the price is charged and every pull adds 1.
+`GET /api/collection` is gated like the rest of `/api/`. A nil `Config.Collection` saves nothing (tests only; `cmd/arena` sets it).
 
 **The agent child stays sandboxed.** The CLI args are built by `BuildArgs` in
 `internal/agent/workdir.go`:
@@ -375,7 +381,7 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   Enter opens the detail of the highlighted card (a click does both), `S` / `P` (detail open, not in a form field) open that card's Lua script / art prompt record in `SourceDialog` (the script name and `Có ghi chép prompt` in the detail are the same buttons; `Sao chép` per code box, hidden without `navigator.clipboard`), and Esc steps back one level:
   in a form field it blurs, else an open detail closes, else it leaves to the start screen. While `SourceDialog` is open, Esc closes only it and every catalog key stands down (`sourceOpen`). A filter
   change re-clamps the cursor and the detail follows it (closed when nothing matches). The grid is
-  `sortCatalog(filterCatalog(...))`; the count is shown over all cards, tokens included.
+  `sortCatalog(filterCatalog(...))`; the count is shown over all cards, tokens included. The `Sở hữu` select (`Tất cả` / `Đã có` / `Chưa có`, left column) filters by `GET /api/collection`, tiles show `×N` and the detail `Đang có: N` / `Chưa có` per printing; when the collection fails to load the select is disabled with the note `Không tải được bộ sưu tập` and no counts show.
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab moves between the pack tiles and `Mở gói`;
   Enter on a tile picks that pack and opens it at once (`PackTile` `onOpen`, a held Enter never repeats; a click only
   picks it, `WEB-015`), Enter on `Mở gói` opens the picked one, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),

@@ -17,6 +17,7 @@ import (
 	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/chat"
+	"github.com/vukyn/card-fight/internal/collection"
 	"github.com/vukyn/card-fight/internal/effects"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
@@ -102,6 +103,7 @@ func main() {
 		UI:         web.FS(),
 		Effects:    runner,
 		Auth:       auth.New(db),
+		Collection: collection.New(db),
 	}
 	var chatService *chat.Service
 	if *chatOn {

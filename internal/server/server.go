@@ -20,6 +20,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/collection"
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
 	"github.com/vukyn/card-fight/internal/shop"
@@ -86,6 +87,10 @@ type Config struct {
 	// Auth owns accounts and sessions; it mounts /api/auth/* and gates every other
 	// /api/ route and /ws/. nil disables both (tests only: cmd/arena always sets it).
 	Auth *auth.Service
+	// Collection keeps each account's cards and wallet; opening a pack saves to it
+	// and GET /api/collection reads it. nil means opening saves nothing and the
+	// route is absent (tests only: cmd/arena always sets it).
+	Collection *collection.Service
 }
 
 type Server struct {
@@ -141,6 +146,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/packs", s.handlePacks)
 	mux.HandleFunc("POST /api/packs/{id}/open", s.handleOpenPack)
 	mux.HandleFunc("GET /ws/matches/{id}", s.handleWS)
+	if s.cfg.Collection != nil {
+		mux.HandleFunc("GET /api/collection", s.handleCollection)
+	}
 	if s.cfg.Auth != nil {
 		mux.HandleFunc("POST /api/auth/register", s.handleRegister)
 		mux.HandleFunc("POST /api/auth/login", s.handleLogin)

@@ -178,3 +178,37 @@ export const Filters: StoryObj<{ onChange(filter: CatalogFilter): void }> = {
 		expect(canvas.getByText(`${POOL.length} / ${POOL.length} lá`)).toBeInTheDocument();
 	},
 };
+
+/** `×N` joins the gap chips on one row. */
+export const GridOwned: Story = {
+	render: () => (
+		<Box p="4" maxW="960px">
+			<CatalogGrid cards={POOL} cursor={0} onPick={() => {}} owned={{ bat_swarm: { normal: 3 }, goblin_scout: { normal: 1, foil: 1 } }} />
+		</Box>
+	),
+	play: async ({ canvasElement }) => {
+		const bat = canvasElement.querySelector<HTMLElement>("[data-catalog-tile='bat_swarm']")!;
+		const count = within(bat).getByText("×3");
+		await expect(count.parentElement).toBe(within(bat).getByText("thiếu art").parentElement);
+		await expect(within(canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!).getByText("×2")).toBeInTheDocument();
+		await expect(within(canvasElement.querySelector<HTMLElement>("[data-catalog-tile='knight']")!).queryByText(/×/)).toBeNull();
+	},
+};
+
+/** Per printing: `Đang có: 2` under normal, `Chưa có` under foil. */
+export const DetailOwned: Story = {
+	render: () => (
+		<Box p="4" maxW="720px">
+			<CatalogDetail
+				card={{ ...base("goblin_scout"), printings: [{ style: "normal", image: "/fixtures/goblin.svg" }, { style: "foil", image: "/fixtures/goblin.svg" }] }}
+				keywords={KEYWORDS}
+				owned={{ goblin_scout: { normal: 2 } }}
+			/>
+		</Box>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Đang có: 2")).toBeVisible();
+		await expect(canvas.getByText("Chưa có")).toBeVisible();
+	},
+};

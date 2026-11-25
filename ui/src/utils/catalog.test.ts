@@ -7,6 +7,7 @@ import {
 	foldText,
 	missingArt,
 	missingEffect,
+	ownedCounts,
 	sortCatalog,
 } from "./catalog";
 
@@ -104,5 +105,28 @@ describe("clampCursor", () => {
 		expect(clampCursor(5, 3)).toBe(2);
 		expect(clampCursor(0, 0)).toBe(-1);
 		expect(clampCursor(-1, 4)).toBe(0);
+	});
+});
+
+describe("ownedCounts / owned filter", () => {
+	const entries = [
+		{ card_id: "goblin_scout", printing: "normal" as const, count: 2 },
+		{ card_id: "goblin_scout", printing: "manga" as const, count: 1 },
+		{ card_id: "knight", printing: "normal" as const, count: 0 },
+	];
+	const owned = ownedCounts(entries);
+	const all = [goblin, knight, slime, other];
+
+	it("groups counts per card and printing", () => {
+		expect(owned.goblin_scout).toEqual({ normal: 2, manga: 1 });
+	});
+	it("yes keeps cards with any count of 1 or more and drops tokens", () => {
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, owned: "yes" }, owned)).toEqual([goblin]);
+	});
+	it("no keeps the rest", () => {
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, owned: "no" }, owned)).toEqual([knight, slime, other]);
+	});
+	it("is ignored without an owned map", () => {
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, owned: "yes" })).toEqual(all);
 	});
 });

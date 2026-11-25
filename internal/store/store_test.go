@@ -87,3 +87,41 @@ func TestOpenDatabaseMode(t *testing.T) {
 		t.Fatalf("mode = %o, want 600", mode)
 	}
 }
+
+func TestCollectionTablesCascade(t *testing.T) {
+	db, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+
+	res, err := db.ExecContext(ctx, `INSERT INTO users (username, password_hash) VALUES ('bob', 'hash')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	userID, _ := res.LastInsertId()
+	if _, err := db.ExecContext(ctx,
+		`INSERT INTO collection (user_id, card_id, printing, count) VALUES (?, 'goblin_scout', 'normal', 2)`, userID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, `INSERT INTO wallets (user_id, balance) VALUES (?, 5)`, userID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx,
+		`INSERT INTO collection (user_id, card_id, printing, count) VALUES (?, 'goblin_scout', 'normal', 1)`, userID); err == nil {
+		t.Fatal("duplicate (user, card, printing) row accepted")
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, userID); err != nil {
+		t.Fatal(err)
+	}
+	for _, table := range []string{"collection", "wallets"} {
+		var n int
+		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+table).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if n != 0 {
+			t.Fatalf("%s rows left after user delete = %d, want 0", table, n)
+		}
+	}
+}

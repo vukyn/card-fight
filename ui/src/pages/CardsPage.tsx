@@ -3,15 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
-import { fetchCardArt, fetchCardScript, getCards, getKeywords } from "@/apis";
+import { fetchCardArt, fetchCardScript, getCards, getCollection, getKeywords } from "@/apis";
 import { useCatalogKeys } from "@/hooks";
-import { clampCursor, DEFAULT_FILTER, filterCatalog, sortCatalog, type CatalogFilter } from "@/utils";
-import type { CardInfo, Keyword } from "@/types";
+import { clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
+import type { CardInfo, Collection, Keyword } from "@/types";
 
 export interface CardsPageApi {
 	getCards: () => Promise<Record<string, CardInfo>>;
 	/** Effect keywords for the detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
+	/** The account's owned printings; when absent or failing, counts are hidden and the `Sở hữu` filter is off. */
+	getCollection?: () => Promise<Collection>;
 	/** A card's Lua script / art prompt record as text; rejects when missing. */
 	getCardScript?: (id: string) => Promise<string>;
 	getCardArt?: (id: string) => Promise<string>;
@@ -26,7 +28,7 @@ export interface CardsPageProps {
 	api?: CardsPageApi;
 }
 
-const REAL_API: CardsPageApi = { getCards, getKeywords, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
+const REAL_API: CardsPageApi = { getCards, getKeywords, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -37,6 +39,8 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [keywords, setKeywords] = useState<Keyword[]>();
+	const [owned, setOwned] = useState<OwnedCounts>();
+	const [collectionFailed, setCollectionFailed] = useState(false);
 	const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER);
 	const [cursor, setCursor] = useState(0);
 	const [detailOpen, setDetailOpen] = useState(false);
@@ -84,15 +88,38 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 		};
 	}, []);
 
+	// A failed collection also drops the `Sở hữu` choice, so the disabled select never shows a stale value.
+	const failCollection = () => {
+		setCollectionFailed(true);
+		setFilter((current) => ({ ...current, owned: "all" }));
+	};
+
+	useEffect(() => {
+		let alive = true;
+		Promise.resolve()
+			.then(() => apiRef.current.getCollection?.())
+			.then(
+				(collection) => {
+					if (!alive || !collection) return;
+					if (!Array.isArray(collection.cards)) return failCollection();
+					setOwned(ownedCounts(collection.cards));
+				},
+				() => alive && failCollection(),
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
 	const all = useMemo(() => (load.state === "ready" ? load.cards : []), [load]);
-	const visible = useMemo(() => sortCatalog(filterCatalog(all, filter)), [all, filter]);
+	const visible = useMemo(() => sortCatalog(filterCatalog(all, filter, owned)), [all, filter, owned]);
 	const index = clampCursor(cursor, visible.length);
 	// The detail follows the cursor; an empty result closes it.
 	const selected = detailOpen && index >= 0 ? visible[index] : undefined;
 
 	const changeFilter = (next: CatalogFilter) => {
 		setFilter(next);
-		const length = filterCatalog(all, next).length;
+		const length = filterCatalog(all, next, owned).length;
 		setCursor((current) => clampCursor(current, length));
 		// An empty result closes the detail for good: clearing the search must not reopen it.
 		if (length === 0) setDetailOpen(false);
@@ -187,11 +214,12 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 					// Three columns: search and filters, the grid, the detail of the highlighted card.
 					<Flex gap="6" align="start">
 						<Box as="section" aria-label="Tìm và lọc" w="56" flexShrink={0} position="sticky" top="4">
-							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} />
+							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} collectionFailed={collectionFailed} />
 						</Box>
 						<Box flex="1" minW="0">
 							<CatalogGrid
 								cards={visible}
+								owned={owned}
 								cursor={index}
 								onPick={(picked) => {
 									setCursor(picked);
@@ -202,7 +230,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 						<Box w="96" flexShrink={0} position="sticky" top="4">
 							{selected ? (
 								<Box as="aside" aria-label="Chi tiết lá bài">
-									<CatalogDetail card={selected} keywords={keywords} onOpenScript={openScript} onOpenPrompt={openPrompt} />
+									<CatalogDetail card={selected} keywords={keywords} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />
 								</Box>
 							) : (
 								<Flex align="center" justify="center" minH="40" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="whiteAlpha.300" rounded="md">

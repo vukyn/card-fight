@@ -3,7 +3,7 @@ import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui
 import { openPack } from "@/apis";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
-import type { Card, CardInfo, Keyword, PackInfo, PackPull } from "@/types";
+import type { Card, CardInfo, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
 import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS, revealMs } from "./motion";
 import { RevealCard } from "./RevealCard";
@@ -18,7 +18,9 @@ export interface PackOpeningProps {
 	/** Back to the shop (`Về shop`, or Esc from ready, overview and error). */
 	onBack(): void;
 	/** Opens the pack on the server; defaults to `openPack`. Stories pass a fake. */
-	open?: (id: string) => Promise<PackPull[]>;
+	open?: (id: string) => Promise<PackOpenResult | PackPull[]>;
+	/** Called with the balance left when an open succeeds (a fake that answers a bare list never calls it). */
+	onOpened?: (balance: number) => void;
 	/** Starts the flow at this state; stories freeze a step with it. */
 	initialState?: OpeningState;
 }
@@ -66,7 +68,7 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
  * once, then the overview grid, whose detail panel always shows the highlighted card. The server rolls; this only shows the pulls,
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
-export function PackOpening({ pack, catalog, keywords, onBack, open = openPack, initialState = INITIAL_OPENING }: PackOpeningProps) {
+export function PackOpening({ pack, catalog, keywords, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING }: PackOpeningProps) {
 	const { reducedMotion } = useReducedMotion();
 	const [state, setState] = useState(initialState);
 	// The source of truth for event handlers: a second key press in the same frame must see the
@@ -95,7 +97,13 @@ export function PackOpening({ pack, catalog, keywords, onBack, open = openPack, 
 		// The answer is checked and bounded in time: a malformed or hung open becomes a retryable error,
 		// never a throw in the reducer or a tear that never ends.
 		const call = Promise.race([
-			(async () => parsePulls(await open(pack.id)))(),
+			(async () => {
+				const answer = await open(pack.id);
+				if (Array.isArray(answer)) return parsePulls(answer);
+				const pulls = parsePulls(answer?.cards);
+				if (typeof answer.balance === "number") onOpened?.(answer.balance);
+				return pulls;
+			})(),
 			wait(OPEN_TIMEOUT_MS).then(() => Promise.reject(new Error("Máy chủ không trả lời, hãy thử lại"))),
 		]);
 		// allSettled: a fast failure still waits for the tear, like a fast success.

@@ -6,6 +6,7 @@ export const PACK_BASE: PackInfo = {
 	name: "Gói Khởi Đầu",
 	series: { code: "BAS", name: "Bộ cơ bản" },
 	size: 5,
+	price: 0,
 	slots: [
 		{ count: 4, rarity: { common: 61, rare: 29, epic: 8, legendary: 2 } },
 		{ count: 1, rarity: { rare: 70, epic: 25, legendary: 5 } },
@@ -27,6 +28,7 @@ export const PACK_SECOND: PackInfo = {
 	name: "Gói Tàn Lửa",
 	series: { code: "EMB", name: "Tàn lửa" },
 	size: 3,
+	price: 0,
 	image: "/cards/img/ember-pack.png",
 	slots: [{ count: 3, rarity: { common: 80, rare: 20 } }],
 	printing: { normal: 90, colorless: 10 },

@@ -1,4 +1,5 @@
-import type { CardInfo, Rarity } from "../types/game";
+import type { CardInfo, PrintingStyle, Rarity } from "../types/game";
+import type { CollectionEntry } from "../types/pack";
 
 export type Tri = "all" | "yes" | "no";
 
@@ -8,9 +9,13 @@ export interface CatalogFilter {
 	art: Tri;
 	effect: Tri;
 	token: "hide" | "only" | "all";
+	owned: Tri;
 }
 
-export const DEFAULT_FILTER: CatalogFilter = { query: "", rarity: "all", art: "all", effect: "all", token: "all" };
+/** Owned copies per card id and printing. */
+export type OwnedCounts = Record<string, Partial<Record<PrintingStyle, number>>>;
+
+export const DEFAULT_FILTER: CatalogFilter = { query: "", rarity: "all", art: "all", effect: "all", token: "all", owned: "all" };
 
 /** Lowercase, accent-free text for searching (`đ` has no decomposition, so it is mapped by hand). */
 export function foldText(s: string): string {
@@ -43,7 +48,20 @@ export function sortCatalog(cards: CardInfo[]): CardInfo[] {
 	});
 }
 
-export function filterCatalog(cards: CardInfo[], f: CatalogFilter): CardInfo[] {
+/** Groups collection entries by card id, then printing. */
+export function ownedCounts(entries: CollectionEntry[]): OwnedCounts {
+	const owned: OwnedCounts = {};
+	for (const entry of entries) (owned[entry.card_id] ??= {})[entry.printing] = entry.count;
+	return owned;
+}
+
+/** Total copies of a card over every printing. */
+export function ownedTotal(counts: OwnedCounts[string] | undefined): number {
+	return Object.values(counts ?? {}).reduce((sum, count) => sum + (count ?? 0), 0);
+}
+
+/** `owned` filters only when the owned map is known (the collection loaded). */
+export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: OwnedCounts): CardInfo[] {
 	const query = foldText(f.query.trim());
 	return cards.filter((card) => {
 		if (f.token === "hide" && card.token) return false;
@@ -53,6 +71,8 @@ export function filterCatalog(cards: CardInfo[], f: CatalogFilter): CardInfo[] {
 		if (f.art === "no" && !missingArt(card)) return false;
 		if (f.effect === "yes" && !card.effects?.length) return false;
 		if (f.effect === "no" && !missingEffect(card)) return false;
+		if (owned && f.owned === "yes" && ownedTotal(owned[card.id]) < 1) return false;
+		if (owned && f.owned === "no" && ownedTotal(owned[card.id]) >= 1) return false;
 		if (query && !foldText(card.name).includes(query) && !foldText(card.id).includes(query)) return false;
 		return true;
 	});

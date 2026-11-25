@@ -1,19 +1,21 @@
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Keyword } from "@/types";
 import { CardFace, RulesText } from "@/components/card";
-import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL } from "@/utils";
+import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "./cardOf";
 
 export interface CatalogDetailProps {
 	card: CardInfo;
 	keywords?: Keyword[];
+	/** Owned copies per card and printing; absent (collection not loaded): no ownership line. */
+	owned?: OwnedCounts;
 	/** Open the script / art record viewer; without them the names are plain text. */
 	onOpenScript?: () => void;
 	onOpenPrompt?: () => void;
 }
 
 /** One card in full: every printing side by side, then effect, script file and art record. */
-export function CatalogDetail({ card, keywords, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
+export function CatalogDetail({ card, keywords, owned, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
 	const heading =
 		card.token || !card.series || card.no === undefined
 			? "Token"
@@ -35,6 +37,11 @@ export function CatalogDetail({ card, keywords, onOpenScript, onOpenPrompt }: Ca
 						<Text fontSize="xs" color="panel.fg">
 							{PRINTING_LABEL[printing.style]}
 						</Text>
+						{owned && !card.token && (
+							<Text fontSize="xs" color="panel.fg" fontWeight="600">
+								{(owned[card.id]?.[printing.style] ?? 0) > 0 ? `Đang có: ${owned[card.id]?.[printing.style]}` : "Chưa có"}
+							</Text>
+						)}
 						{!printing.image && (
 							<Text fontSize="xs" color="panel.muted">
 								chưa có ảnh

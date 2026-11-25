@@ -161,6 +161,53 @@ export const KeywordsFail: Story = {
 	},
 };
 
+const OWNED = {
+	balance: 0,
+	cards: [
+		{ card_id: "goblin_scout", printing: "normal" as const, count: 2 },
+		{ card_id: "knight", printing: "normal" as const, count: 1 },
+	],
+};
+
+/** `Sở hữu` = Đã có keeps the owned cards (tokens go), each tile showing its `×N`. */
+export const OwnedFilter: Story = {
+	args: { api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getCollection: () => Promise.resolve(OWNED) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.selectOptions(canvas.getByLabelText("Sở hữu"), "yes");
+		await waitFor(() => expect(tiles(canvasElement).map((tile) => tile.dataset.catalogTile).sort()).toEqual(["goblin_scout", "knight"]));
+		const goblin = canvasElement.querySelector<HTMLElement>("[data-catalog-tile='goblin_scout']")!;
+		await expect(within(goblin).getByText("×2")).toBeVisible();
+		await userEvent.click(goblin);
+		await expect(await canvas.findByText("Đang có: 2")).toBeVisible();
+	},
+};
+
+/** An empty collection: `Đã có` shows the empty state. */
+export const OwnedEmpty: Story = {
+	args: { api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getCollection: () => Promise.resolve({ balance: 0, cards: [] }) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.selectOptions(canvas.getByLabelText("Sở hữu"), "yes");
+		await expect(await canvas.findByText("Không có lá nào khớp")).toBeVisible();
+	},
+};
+
+/** The collection fails to load: no counts, the filter is off and a note says why. */
+export const CollectionFails: Story = {
+	args: { api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getCollection: () => Promise.reject(new Error("401")) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Không tải được bộ sưu tập")).toBeVisible();
+		await expect(canvas.getByLabelText("Sở hữu")).toBeDisabled();
+		await expect(canvas.getByLabelText("Sở hữu")).toHaveValue("all");
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await expect(canvasElement.textContent).not.toMatch(/×\d/);
+	},
+};
+
 const SCRIPT = "function on_graveyard(ctx)\n  ctx.draw(ctx.owner, 1)\nend";
 const SOURCE_API = {
 	getCards: () => Promise.resolve(WITH_FIELDS),
