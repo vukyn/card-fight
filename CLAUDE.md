@@ -157,13 +157,18 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
 `LegalActions`; the UI and MCP never evaluate rules. MCP results are filtered through
 `View`/`ViewEvents` for the agent's seat, and WS messages through the human's seat, so neither
 side sees the other's draws. `TestNoLeakAcrossTools` guards the MCP side.
-**Decisions are public** (`EFX-002`): the open decision (`view.decision`: decider, source card,
+**Decisions are public by default** (`EFX-002`): the open decision (`view.decision`: decider, source card,
 options) and the `decision` events reach both seats in full, and carry only public data;
 `TestDecisionNoHandLeak` checks that no MCP result names a human hand card while one is open.
-One owner-accepted exception (`EFX-006`): Dragon Egg's option list tells both seats whether its
-owner's hand and deck each hold a Dragon Whelp (`Từ tay, …` / `Từ deck, …` present or absent; no
-decision at all while a slot is free means neither holds one). The source shows anyway once the
-Whelp arrives.
+**A private step** (`EFX-008`, `EFX-010`; `ctx.offer{ private = true }`) is the exception: its
+choices name hand or deck cards, so the decider sees the options and the non-decider sees the
+decision (`view.decision.private`, decider, source card) with `options: []`. The Engine never
+serialises `Decision.Step`. The answer's `decision` event carries the chosen `label` (the log
+and the opponent learn only what the answer reveals, e.g. the Goblin summoned, not what stays in
+hand). A private step always opens while a slot is free, even with nothing to pick (the choice
+list then holds only `Bỏ qua`), so opening it tells the opponent nothing about hand or deck.
+`TestPrivateDecisionNoHandLeak` (`internal/mcpserver`), `TestPrivateDecisionHiddenFromOpponent`,
+`TestAnswerEventCarriesLabel`, `TestHandReadsOnlyInPrivateChoice`, `TestHandCardsDedupKeepsFirstOrder`, `TestEndPhaseMultiStepDecision` and `TestPrivateOfferDropsWhenFieldFilledMeanwhile` (`internal/engine`; the last runs the shipped scripts: the first step re-checks `free_slots`, so an offer whose field filled while queued drops) guard it. `TestGoblinQueenSoldierIDsFitStepCap` (`internal/effects`) guards the 23-char soldier id limit.
 
 **`agent/lessons.md` is written at runtime and read back into the next prompt.** After game over
 the launcher resumes the session with a review prompt; the agent calls `submit_lessons`, which
@@ -212,7 +217,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   long builtin call. A script error or the deadline stops that effect only: actions it already
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
-- **Narrow API (v4):**
+- **Narrow API (v5):**
   - Hooks: `on_destroyed(ctx)`, `on_graveyard(ctx)`, `on_kill(ctx)`, `on_activate(ctx)` and `on_field(ctx)` are the five trigger hooks; a card lists any number of effects (`EFX-017`, one per trigger) and its one script
     defines one hook per listed trigger (`destroyed`, `graveyard`, `kill`, `per_turn` / `from_graveyard`, which both name `on_activate`, or `on_field`). `choice_options(ctx)` and
     `on_choice(ctx, id)` answer a decision the card offered and must come as a pair.
@@ -226,9 +231,12 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     ATK is `card.atk + ATKBonus`, capped at 99, and is what battle uses. The bonus belongs to the unit and goes when it leaves the field.
     Each gain emits a `buff` event (player = owner, card, slot, `amount` = ATK gained, `detail` = `atk`).
     `on_kill` may also `draw` and `summon_token`, but **not** `offer`. `add_atk` is also allowed in `on_activate` when it runs as `per_turn` (the source is on the field); as `from_graveyard` it is a script error.
-  - `ctx.offer()`: only for the `destroyed`, `graveyard`, `per_turn` or `from_graveyard` trigger (a script error for `kill` and `on_field`);
-    queues one pending decision for `ctx.owner` about this card. **Calling it twice in one trigger
+  - `ctx.offer()` or `ctx.offer{ step = "<s>", private = <bool> }`: only for the `destroyed`, `graveyard`, `per_turn` or `from_graveyard` trigger (a script error for `kill` and `on_field`), **and in `on_choice`**;
+    queues one pending decision for `ctx.owner` about this card. `step` is 0-32 chars of `[a-z0-9_:-]` (default empty), `private` defaults to false; any other key or type is a script error. **Calling it twice in one trigger
     hook queues two decisions.** The engine opens it after the action resolves and asks `choice_options`.
+    An offer made in `on_choice` is the **next step** of the same effect: it opens before other queued offers.
+    `ctx.step` (string) is the step of the decision, readable in `choice_options` / `on_choice`. Multi-step
+    ids carry state in the id (`stance:<id>:<n>` fits the 32-char cap for card ids up to 23 chars).
   - `choice_options(ctx)` returns an array of `{id, label}`: unique ids of `[a-z0-9_:-]`, 1-32
     characters, labels 1-60 characters, at most 16 options (`engine.ValidateOptions`). An empty
     array drops the offer silently; an invalid list is a script error logged with the card id.
@@ -244,7 +252,8 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     summon, and the token may attack but cannot change stance in the turn it appears. A token has no
     effect and vanishes when destroyed (no discard).
   - `ctx.has_card(zone, id)` (`EFX-006`): `zone` `"hand"` or `"deck"`, the **owner's own** only;
-    true when at least one card with that id is there (no order, no count). Allowed in every hook except `on_field`.
+    true when at least one card with that id is there (no order, no count). **Only in `choice_options` / `on_choice` of a private decision** (a script error elsewhere; the engine itself answers false).
+  - `ctx.hand_cards{ name | contains, except }` (`EFX-008`): the owner's own hand cards whose name equals `name` or contains `contains` (exactly one of the two, 1-40 chars), minus the ids in `except`, as an array of `{id, name}` in hand order. Same restriction as `has_card` (private-decision hooks only; the engine answers nil elsewhere). Engine side: `EffectAPI.HandCards(match Presence, except []string) []Card`.
   - `ctx.summon_card(zone, id, slot, stance)` (`EFX-006`): only in `on_choice` (a script error
     elsewhere). Takes the **first** card with that id from the owner's own hand (lowest index) or
     deck (nearest the top) into the owner's empty slot; a deck take reshuffles that deck with the
@@ -254,8 +263,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     out-of-range slot or an engine refusal is a script error and moves nothing. Dragon Egg uses it.
     A deck take's `summon` event carries `from: "deck"` (`Event.From`, omitted otherwise), so the UI
     flies the card from the deck pile, and a `shuffle` event (player = owner, no card) follows the
-    `summon`; the UI plays the shuffle on that deck pile. Dragon Egg's option count (13 at
-    `MaxField` 3) is guarded by `TestDragonEggOptionsFitTheLimit` against the 16-option limit.
+    `summon`; the UI plays the shuffle on that deck pile. Dragon Egg and Goblin Queen split the choice into steps (card or source, then slot, then stance) so every list fits the 16-option limit; `TestDragonEggStepOptions` guards it.
   - `on_field(ctx)` (`EFX-007`, trigger `on_field` = "Trên sân", spec
     `docs/superpowers/specs/2026-11-24-on-field-keyword-design.md`): a **continuous** effect. It
     returns the unit's ATK bonus, an integer 0-99; anything else, a script error or the deadline is
@@ -294,7 +302,7 @@ Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner 
 `TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
 `TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`, `TestOfferAllowedInGraveyard`,
 `TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`, `TestSummonCardArgsValidated`, `TestHasCardArgsValidated`,
-`TestSummonCardErrors`, `TestHasCardOwnerOnly`, `TestOnFieldReadOnly`, `TestOnFieldErrorCountsZero`,
+`TestSummonCardErrors`, `TestHasCardOwnerOnly`, `TestOfferTableValidated`, `TestOfferAllowedInOnChoice`, `TestStepVisibleInChoiceHooks`, `TestHandCardsArgsValidated`, `TestHandCardsRaiseOutsidePrivateChoice`, `TestFollowUpOfferOpensFirst`, `TestHasCardOnlyInPrivateChoice`, `TestOnFieldReadOnly`, `TestOnFieldErrorCountsZero`,
 `TestCountOwnFieldArgsValidated`, `TestFieldHookReadOnly`, and for `add_atk` the tests in `internal/effects/effects_test.go` and `internal/engine/kill_test.go`.
 
 **Effect keywords** (`EFX-003`). A card's `effects.list` is `[{trigger, text}, ...]` (`EFX-017`, any number, a trigger at most once; `effects.script` is required and the old `effect:` key is rejected at load): each `trigger` is a keyword id and each `text` the body only
@@ -310,13 +318,13 @@ log's `effectLine`, the rules guide's "Từ khoá" tab), and the agent prompt is
 a keyword by adding it here, never in the UI. `GET /api/cards` and the views carry `effects: [{trigger, text}]` (no top-level `trigger`/`text`).
 **Khiêu khích** (`RUL-006`, spec `docs/superpowers/specs/2026-11-23-taunt-design.md`). Card YAML (cards only, never tokens): `taunt: true`; omitted in JSON when false. While the defender has a taunt monster on the field (either stance), only taunt monsters are legal attack targets (several: any of them); direct attacks are unchanged. The UI needs no targeting code (it reads `legal`); the keyword chip is the first rules line. Goblin Warrior has it (`EFX-013`).
 **Hiện diện** (`RUL-007`, spec `docs/superpowers/specs/2026-11-23-presence-design.md`). Card YAML (cards only): `cost: { presence: { name: "<text>" } }` or `{ contains: "<text>" }` (exactly one, 1-40 chars trimmed; a `cost:` needs sacrifice, hp or presence). A summon is legal only while a monster whose `Card.Name` matches (case-sensitive; `name` = equality, `contains` = substring) is on the summoner's own field: monsters and tokens, either stance. Nothing is paid and no event fires. With Hiến tế, a sacrifice set is legal only if at least one matching monster stays outside it. Shown as the first cost part: `Hiện diện ("Goblin Queen")` / `Hiện diện (tên có "Goblin")`. Colour token `keyword.presence` (emerald). Goblin King needs "Goblin Queen". The UI and MCP never evaluate it (they read `legal`).
-**Activated effects** (`EFX-005`, spec `docs/superpowers/specs/2026-11-23-activated-effects-design.md`, plan `docs/superpowers/plans/2026-11-23-activated-effects.md`). A card whose effects list `per_turn` (a field monster) or `from_graveyard` (a card in its owner's graveyard) runs `on_activate` only when its owner picks the legal action `activate:field:<slot>` or `activate:grave:<idx>` (type `activate`; `grave_idx` is the index into that player's `discard`, oldest first). Legal only in the owner's own Main 1 / Main 2 while no decision is open or queued; tokens never activate; no summon is used and nothing is paid. **Once per turn:** `Unit.Activated` (`activated` in the views, omitted when false) for a field monster, a per-player graveyard set (`graveUsed`, by index) for the graveyard; both reset at the owner's turn start. A graveyard card stays in the graveyard. Events: `activate` (`slot` for a field monster, `detail` `grave:<idx>` for a graveyard card) then `effect` (`detail` = the trigger). `add_atk` only when `ctx.trigger` is `per_turn`; `offer` is allowed in `on_activate`. No shipped card uses it yet. The UI: the field menu lists "Kích hoạt" for `activate:field`; the graveyard viewer (`GraveyardDialog`, `G` or a click on a pile) lights a card whose `activate:grave:<idx>` is in `legal` and the opponent's graveyard is read-only.
+**Activated effects** (`EFX-005`, spec `docs/superpowers/specs/2026-11-23-activated-effects-design.md`, plan `docs/superpowers/plans/2026-11-23-activated-effects.md`). A card whose effects list `per_turn` (a field monster) or `from_graveyard` (a card in its owner's graveyard) runs `on_activate` only when its owner picks the legal action `activate:field:<slot>` or `activate:grave:<idx>` (type `activate`; `grave_idx` is the index into that player's `discard`, oldest first). Legal only in the owner's own Main 1 / Main 2 while no decision is open or queued; tokens never activate; no summon is used and nothing is paid. **Once per turn:** `Unit.Activated` (`activated` in the views, omitted when false) for a field monster, a per-player graveyard set (`graveUsed`, by index) for the graveyard; both reset at the owner's turn start. A graveyard card stays in the graveyard. Events: `activate` (`slot` for a field monster, `detail` `grave:<idx>` for a graveyard card) then `effect` (`detail` = the trigger). `add_atk` only when `ctx.trigger` is `per_turn`; `offer` is allowed in `on_activate`. Goblin Queen uses it (`Mỗi lượt`, `EFX-008`). The UI: the field menu lists "Kích hoạt" for `activate:field`; the graveyard viewer (`GraveyardDialog`, `G` or a click on a pile) lights a card whose `activate:grave:<idx>` is in `legal` and the opponent's graveyard is read-only.
 **Tiêu diệt** (`EFX-004`, spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`). A card with a `kill` effect runs `on_kill` only when **the monster attacks and the battle destroys the defender while the attacker survives**: never on a direct attack, a tie (both destroyed), or while defending; a token victim counts. **Order:** battle -> the defender's Bị phá then Xuống mộ -> the attacker's Tiêu diệt (`effect` event with `detail` `kill`, then `buff`) -> `after_attack` self-destruct. Colour token `keyword.kill` (deep pink). Legendary Dragon: Hiến tế (2), "Tiêu diệt: +1 ATK." The UI shows `card.atk + atk_bonus + atk_aura` (`unitBonus`; display only; `atk_aura` is the Trên sân bonus, `EFX-007`): always the effective ATK: on the table with a separate "+N" pill (never read as a sum), in the detail as "ATK 11 (9+2)"; screen readers hear "11, cộng 2 ATK".
 **Summon costs and self-destruct** (`RUL-005`, spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`).
 Card YAML (cards only, never tokens): `cost: {sacrifice: 1-3, hp: 1-99}` and `self_destruct: [after_attack |
 own_turn_end | opponent_turn_end | hand_empty | targeted]` (distinct, non-empty). Shipped prices (the owner sets them): Legendary Dragon Hiến tế 2,
-Elite Swordsman and Dark Knight Hiến tế 1 (`EFX-015`). HP cost is legal only when HP > cost (never ends the game, not damage); sacrifice takes any
-own monsters, tokens included; the new card may take a slot that is empty after the sacrifices; still one summon per
+Elite Swordsman and Dark Knight Hiến tế 1 (`EFX-015`), Goblin Queen Hiến tế (1 "Goblin") (`RUL-009`). HP cost is legal only when HP > cost (never ends the game, not damage); sacrifice takes any
+own monsters, tokens included, unless `cost.sacrifice_match: {name | contains: "<text>"}` (`RUL-009`, spec `docs/superpowers/specs/2026-11-25-goblin-queen-design.md`; exactly one key, 1-40 chars trimmed, needs `sacrifice`, same case-sensitive match as Hiện diện) limits the legal sets to matching monsters (tokens count). Shown `Hiến tế (1 "Goblin")` / `Hiến tế (1 đúng tên "X")`. Guards: `TestSacrificeMatch*` (`internal/engine/sacrifice_match_test.go`, `internal/cards/cards_test.go`); the new card may take a slot that is empty after the sacrifices; still one summon per
 turn. Action ids: `summon:<hand>:<slot>:<stance>` or `summon:<hand>:<slot>:<stance>:<s1>,<s2>` (`Action.sacrifice`);
 listing order is hand, sacrifice set, slot, stance. **Apply order:** hand -> HP paid (`cost` event) -> sacrificed
 leave the field (`sacrifice` events, no `destroy`) -> new card placed (`summon`) -> sacrificed go to the graveyard,

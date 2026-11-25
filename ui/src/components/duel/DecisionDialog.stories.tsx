@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { CATALOG, KEYWORDS, slimeDecision } from "@/fixtures";
+import { CATALOG, KEYWORDS, card, slimeDecision } from "@/fixtures";
 import { DecisionDialog } from "@/components/duel";
 
 const meta = {
@@ -83,5 +83,31 @@ export const DecisionEscDoesNothing: Story = {
 		// The click kept the focus on the option.
 		await expect(options(dialog)[0]).toHaveFocus();
 		await expect(args.onChoose).not.toHaveBeenCalled();
+	},
+};
+
+/** Goblin Queen's first step: pick the Goblin to summon from the hand, or skip. Enter picks the focused one. */
+export const GoblinQueenCardStep: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: card("goblin_queen"),
+			trigger: "per_turn",
+			private: true,
+			options: [
+				{ id: "card:goblin_scout", label: "Goblin Scout" },
+				{ id: "card:goblin_warrior", label: "Goblin Warrior" },
+				{ id: "skip", label: "Bỏ qua" },
+			],
+		},
+	},
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Goblin Queen/ });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Goblin Scout", "Goblin Warrior", "Bỏ qua"]);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{ArrowDown}");
+		await expect(options(dialog)[1]).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("card:goblin_warrior");
 	},
 };

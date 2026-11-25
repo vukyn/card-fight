@@ -288,7 +288,7 @@ func (f *graveFake) OnGraveyard(api EffectAPI, _ PlayerID, card Card) {
 		return
 	}
 	for range max(f.offers, 1) {
-		api.Offer()
+		api.Offer("", false)
 	}
 }
 
@@ -457,14 +457,14 @@ func TestGraveyardOfferOpensLikeDestroyed(t *testing.T) {
 	omen := omenCard()
 	g := effectDuel(t, f, unit(7, 0, StanceAttack, 1), &Unit{Card: omen, Stance: StanceDefense, SummonedTurn: 1})
 	mustApply(t, g, 0, "attack:0:0")
-	if g.Actor() != 1 || g.viewDecision() == nil || g.viewDecision().Decider != 1 {
-		t.Fatalf("actor=%d decision=%+v, want owner 1 deciding", g.Actor(), g.viewDecision())
+	if g.Actor() != 1 || g.viewDecision(1) == nil || g.viewDecision(1).Decider != 1 {
+		t.Fatalf("actor=%d decision=%+v, want owner 1 deciding", g.Actor(), g.viewDecision(1))
 	}
 	if got := legalIDs(g, 1); !equalStrings(got, []string{"choose:skip"}) {
 		t.Fatalf("legal=%v", got)
 	}
 	mustApply(t, g, 1, "choose:skip")
-	if g.Actor() != 0 || g.Phase() != PhaseBattle || g.viewDecision() != nil {
-		t.Fatalf("actor=%d phase=%s decision=%+v", g.Actor(), g.Phase(), g.viewDecision())
+	if g.Actor() != 0 || g.Phase() != PhaseBattle || g.viewDecision(1) != nil {
+		t.Fatalf("actor=%d phase=%s decision=%+v", g.Actor(), g.Phase(), g.viewDecision(1))
 	}
 }

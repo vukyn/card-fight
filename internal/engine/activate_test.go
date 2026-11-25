@@ -287,7 +287,7 @@ func TestActivateEventOrder(t *testing.T) {
 func TestActivateOfferOpensDecision(t *testing.T) {
 	var chosen []string
 	f := &hookFake{
-		onActivate: func(api EffectAPI, _ PlayerID, _ Card) { api.Offer() },
+		onActivate: func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) },
 		options:    []ChoiceOption{{ID: "go", Label: "Đi"}, {ID: "skip", Label: "Bỏ qua"}},
 		onChoice:   func(_ EffectAPI, _ PlayerID, _ Card, id string) { chosen = append(chosen, id) },
 	}

@@ -178,7 +178,16 @@ func (g *Game) summonActions(p PlayerID) []Action {
 				continue
 			}
 		}
-		for _, set := range combinations(occupied, c.Cost.Sacrifice) {
+		candidates := occupied // own slots that may be sacrificed
+		if sm := c.Cost.SacrificeMatch; sm != nil && c.Cost.Sacrifice > 0 {
+			candidates = nil
+			for _, s := range occupied {
+				if sm.Matches(g.fields[p][s].Card.Name) {
+					candidates = append(candidates, s)
+				}
+			}
+		}
+		for _, set := range combinations(candidates, c.Cost.Sacrifice) {
 			// A sacrifice set must leave a matching monster on the field.
 			if len(matching) > 0 && !slices.ContainsFunc(matching, func(s int) bool { return !slices.Contains(set, s) }) {
 				continue

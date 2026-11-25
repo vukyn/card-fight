@@ -43,16 +43,21 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   (ATK 1 / DEF 1)." Khi đó `wait_for_my_turn` trả `your_turn` với `legal` chỉ gồm các action `choose:<id>`, **kể cả khi đang là
   lượt của đối thủ**, và trường `decision` nêu lá nguồn (`card`), hiệu ứng đã hỏi (`trigger`, vì một lá có thể hỏi bằng nhiều hiệu ứng) cùng các lựa chọn (`options`, mỗi cái có `id` và `label`).
   Chọn bằng `play(action_id="choose:<id>", reason="…")`, ví dụ `choose:defense:1` hoặc `choose:skip`; rồi quay lại vòng lặp.
-- Quyết định là công khai: khi có quyết định đang mở, cả hai bên đều thấy `view.decision` (`decider` = người phải chọn).
+- Quyết định mở ra cho cả hai bên: `view.decision` (`decider` = người phải chọn) hiện với cả hai. Một số quyết định đi **từng bước**:
+  mỗi bước là một `decision` mới sau khi bước trước được trả lời (ví dụ chọn lá, rồi ô, rồi tư thế).
+  Trường `private` = true nghĩa là các lựa chọn của bước đó bị ẩn với phía kia: khi đối thủ quyết định riêng, bạn thấy `decision`
+  với `options` rỗng, và khi bạn quyết định riêng, đối thủ cũng không thấy lựa chọn của bạn. Câu trả lời của một bước thì công khai.
   Nếu `view.decision` tồn tại và bạn không phải người quyết định (`decider` khác {{.Seat}}), bạn chưa có action nào:
   gọi `wait_for_my_turn` và chờ đối thủ chọn, **không** `end_turn` (và đừng dừng phiên); sau khi đối thủ chọn, gọi lại `wait_for_my_turn` và làm theo kết quả nó trả (lượt có thể vẫn của bạn, hoặc đã sang đối thủ nếu quyết định xảy ra ở phase End).
 - **Triệu hồi ĐB** (Triệu hồi đặc biệt, id "special_summon") là thuật ngữ nằm trong `text` của hiệu ứng, không phải `trigger`: luật của nó nằm ở danh sách từ khóa bên dưới. Vì vậy Slime chỉ hỏi khi field của chủ nó còn ô trống, và các lựa chọn gồm từng ô trống × hai tư thế, cộng `skip`.
 - Slime con (ATK 1 / DEF 1, không có hiệu ứng) là token, Triệu hồi ĐB; từ lượt sau của chủ nó thì như lá thường. Slime con bị phá thì biến mất, không vào mộ.
-- Dragon Egg ("Bị phá: Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."): khi Egg bị phá trên field, chủ nó chọn
-  `hand:<stance>:<ô>` (nhãn `Từ tay`) hoặc `deck:<stance>:<ô>` (nhãn `Từ deck`), hoặc `skip`; chỉ có nguồn đang chứa
-  Dragon Whelp. Lấy từ deck thì deck được xáo lại.
-  Lựa chọn là công khai: từ các lựa chọn có hay không có `Từ tay` / `Từ deck`, đối thủ biết tay và deck của chủ Egg có
-  Dragon Whelp hay không (và bạn cũng biết điều đó về đối thủ).
+- Dragon Egg ("Bị phá: Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."): khi Egg bị phá trên field và còn ô trống, chủ nó đi từng bước:
+  bước 1 (`private`) chọn nguồn `hand` (nhãn `Từ tay`), `deck` (nhãn `Từ deck`) hoặc `skip`; chỉ có nguồn đang chứa
+  Dragon Whelp; rồi `slot:<ô>`; rồi tư thế `attack` hoặc `defense`. Lấy từ deck thì deck được xáo lại.
+  Bước nguồn luôn mở khi còn ô trống, kể cả khi không có Whelp, và bị ẩn với đối thủ: đối thủ không biết tay và deck của chủ Egg có Whelp hay không (và bạn cũng không biết về đối thủ).
+- Goblin Queen ("Mỗi lượt: Triệu hồi ĐB 1 "Goblin" (trừ King, Queen) từ tay."): kích hoạt bằng `activate:field:<ô>` một lần mỗi lượt ở Main 1 hoặc Main 2,
+  rồi đi ba bước: bước 1 (`private`) chọn lá `card:<id>` (nhãn là tên lá) hoặc `skip`; bước 2 chọn `slot:<ô>`; bước 3 chọn `attack` hoặc `defense`.
+  Chỉ chọn được quái lính: tên có chữ "Goblin" trừ Goblin King và Goblin Queen. Bước đầu mở dù tay không có lính, nên đối thủ không suy ra được gì về tay bạn.
 - Từ khóa hiệu ứng (id từ khóa nằm ở `trigger` của từng hiệu ứng trong `effects`, hoặc ở trường riêng như `taunt`, `cost`, `self_destruct`):
 {{range .Keywords}}  - **{{.Label}}** (id "{{.ID}}"): {{.Explain}}
 {{end}}- **Chi phí summon**: một lá có thể có `cost` trong view: `{"sacrifice": X, "hp": Y, "presence": {"name": "..."}}` (Hiến tế X, Trả máu Y, Hiện diện); `presence` cũng có thể là `{"contains": "..."}`.
@@ -60,6 +65,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   - **Trả máu**: summon mất Y HP, và chỉ hợp lệ khi HP của bạn **còn lớn hơn** Y (không bao giờ tự giết mình bằng chi phí).
   - **Hiến tế**: phải đưa X quái của bạn trên field (kể cả quái con/token) vào mộ. Lá mới được vào chính ô vừa hiến tế.
     Hiến tế chỉ kích hoạt **Xuống mộ** của quái bị hiến tế, **không** kích hoạt Bị phá.
+    Hiến tế có thể kén theo tên: `cost` có `sacrifice_match` (`{"contains": "Goblin"}` hoặc `{"name": "..."}`) và nhãn `Hiến tế (1 "Goblin")` thì chỉ quái có tên khớp mới được đưa vào mộ (Goblin Queen cần hiến tế đúng 1 quái tên có "Goblin").
   - Action id có kèm ô bị hiến tế: `summon:<hand>:<slot>:<stance>:<s1>,<s2>` (action còn có trường `sacrifice` liệt kê các ô đó).
     Lá không tốn hiến tế hay chỉ tốn HP thì dùng id ngắn `summon:<hand>:<slot>:<stance>`. Chỉ chọn id có trong `legal`.
   - Sự kiện `cost` (HP đã trả) và `sacrifice` (quái rời field để trả chi phí) xuất hiện khi summon.

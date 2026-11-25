@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/effects"
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 	"github.com/vukyn/card-fight/internal/match"
 )
 
@@ -238,4 +240,120 @@ func realTokens(t *testing.T) map[string]cards.Token {
 		t.Fatal(err)
 	}
 	return tokens
+}
+
+// queenGame builds a real-data game where the human (seat 0) has a Goblin Queen on the field
+// in Main 1 of turn 5, a Goblin Warrior and a Goblin King in hand, and the agent is idle.
+// The Queen paid its Hiến tế with a Goblin Scout, so the only soldier left is in the hand.
+func queenGame(t *testing.T) (*match.Match, *mcp.ClientSession) {
+	t.Helper()
+	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dealt := []string{"goblin_scout", "goblin_queen", "goblin_warrior", "goblin_king"}
+	rs := engine.DefaultRuleset()
+	rs.StartHand = len(dealt)
+	rs.DeckSize = len(dealt) + 3
+	rs.MaxHand = 10
+	ogre := engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5, Printing: "foil"}
+	var deck, other []engine.Card
+	for _, id := range dealt {
+		deck = append(deck, pool[id])
+	}
+	for len(deck) < rs.DeckSize {
+		deck = append(deck, ogre)
+	}
+	for range rs.DeckSize {
+		other = append(other, ogre)
+	}
+	want := slices.Sorted(slices.Values(dealt))
+	index := func(g *engine.Game, id string) int {
+		return slices.IndexFunc(g.View(0).Me.Hand, func(c engine.Card) bool { return c.ID == id })
+	}
+	apply := func(g *engine.Game, p engine.PlayerID, id string) {
+		t.Helper()
+		if _, err := g.Apply(p, id); err != nil {
+			t.Fatalf("apply %d %s: %v", p, id, err)
+		}
+	}
+	for seed := int64(1); seed < 50000; seed++ {
+		g, err := engine.New(rs, [2][]engine.Card{deck, other}, seed, engine.WithEffects(runner))
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		hand := make([]string, 0, len(dealt))
+		for _, c := range g.View(0).Me.Hand {
+			hand = append(hand, c.ID)
+		}
+		if g.Current() != 0 || !slices.Equal(slices.Sorted(slices.Values(hand)), want) {
+			continue
+		}
+		apply(g, 0, fmt.Sprintf("summon:%d:0:attack", index(g, "goblin_scout")))
+		apply(g, 0, "end_turn")
+		apply(g, 1, "end_turn")
+		apply(g, 0, fmt.Sprintf("summon:%d:0:attack:0", index(g, "goblin_queen")))
+		apply(g, 0, "end_turn")
+		apply(g, 1, "end_turn")
+		m, cs, _ := connect(t, g)
+		return m, cs
+	}
+	t.Fatal("no seed dealing the queen hand to seat 0 first")
+	return nil, nil
+}
+
+// TestPrivateDecisionNoHandLeak: while the human's private Goblin Queen step is open, no MCP
+// result names a soldier in the human's hand and the agent sees no options; once the human
+// has answered every step, the summoned soldier (and only it) is named.
+func TestPrivateDecisionNoHandLeak(t *testing.T) {
+	m, cs := queenGame(t)
+	mustPlay(t, m, 0, "activate:field:0")
+	hv, _ := m.View(0)
+	if hv.Decision == nil || !hv.Decision.Private || hv.Decision.Decider != 0 {
+		t.Fatalf("decision %+v, want the human's private step", hv.Decision)
+	}
+	secrets := []string{"Goblin Scout", "Goblin Warrior", "Goblin King", "goblin_scout", "goblin_warrior", "goblin_king"}
+	results := func() map[string]string {
+		out := map[string]string{}
+		for _, tool := range []string{"get_state", "legal_actions"} {
+			out[tool], _ = call(t, cs, tool, nil)
+		}
+		out["history"], _ = call(t, cs, "get_history", map[string]any{"since_turn": 0})
+		return out
+	}
+	for label, txt := range results() {
+		for _, s := range secrets {
+			// The Scout paid the Queen's Hiến tế, so it is public in the graveyard.
+			if strings.Contains(s, "scout") || strings.Contains(s, "Scout") {
+				continue
+			}
+			if strings.Contains(txt, s) {
+				t.Errorf("%s leaks %q during the private step", label, s)
+			}
+		}
+		if strings.Contains(txt, "card:goblin") {
+			t.Errorf("%s leaks a card option id", label)
+		}
+	}
+	state, _ := call(t, cs, "get_state", nil)
+	if !strings.Contains(state, `"options":[]`) {
+		t.Errorf("get_state has no empty options: %s", state)
+	}
+
+	mustPlay(t, m, 0, "choose:card:goblin_warrior")
+	mustPlay(t, m, 0, "choose:slot:1")
+	mustPlay(t, m, 0, "choose:attack")
+	for label, txt := range results() {
+		if !strings.Contains(txt, "Goblin Warrior") && label == "history" {
+			t.Errorf("history does not name the summoned Goblin Warrior: %s", txt)
+		}
+		if strings.Contains(txt, "Goblin King") || strings.Contains(txt, "goblin_king") {
+			t.Errorf("%s names the Goblin King, still secret in the hand", label)
+		}
+	}
 }

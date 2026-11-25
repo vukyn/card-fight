@@ -68,3 +68,10 @@ func (g *Game) ForceGameOverForTest(winner PlayerID) { g.gameOver(winner, "test"
 func (g *Game) QueueOfferForTest(owner PlayerID, c Card) {
 	g.offers = append(g.offers, offer{owner: owner, card: c})
 }
+
+// QueueStepOfferForTest queues a decision at a given step and trigger, as an effect's Offer
+// would, then opens the next one if none is open.
+func (g *Game) QueueStepOfferForTest(owner PlayerID, c Card, trigger, step string, private bool) {
+	g.offers = append(g.offers, offer{owner: owner, card: c, trigger: trigger, step: step, private: private})
+	g.openNextDecision()
+}

@@ -32,9 +32,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-005` | done | Activated effects: "Dưới mộ" (activate from the graveyard) and "Mỗi lượt" (once per turn, only while on the field); `on_activate`, `activate:field/grave` actions, the graveyard viewer |
 | `EFX-006` | done | Dragon Egg: summon a card from hand or deck (`ctx.has_card` / `ctx.summon_card`); effect-summoned units may attack the turn they appear |
 | `EFX-007` | done | "Trên sân" continuous effects (`on_field`, `ctx.count_own_field`, `atk_aura`); Goblin King +1 ATK per other Goblin on your field |
-| `EFX-008` | open | Goblin Queen: "Mỗi lượt: triệu hồi 1 Goblin từ tay" (card, slot, stance in three steps; the card step private to the decider) |
+| `EFX-008` | done | Goblin Queen: "Mỗi lượt: triệu hồi 1 Goblin từ tay" (card, slot, stance in three steps; the card step private to the decider) |
 | `EFX-009` | done | "Triệu hồi đặc biệt" keyword for effect summons, coloured mid-sentence; Slime and Dragon Egg texts reworded |
-| `EFX-010` | open | Dragon Egg's hand/deck choice becomes private to the decider (no "Whelp in hand: yes/no" for the opponent) |
+| `EFX-010` | done | Dragon Egg's hand/deck choice becomes private to the decider (no "Whelp in hand: yes/no" for the opponent) |
 | `EFX-011` | open | Dragon Whelp: Tiêu diệt adds a counter (max 2); sacrifice it with 2 counters to special-summon Legendary Dragon from hand or deck |
 | `EFX-012` | open | Phoenix Warrior: Hiến tế 2; survives being destroyed in battle once per turn (reset at every turn end) |
 | `EFX-013` | done | Goblin Warrior gets Khiêu khích (data only) |
@@ -93,7 +93,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
 | `RUL-010` | done | A deck holds at most 3 copies of a card (printings counted together); `data/limits.yaml` lowers a card to 2, 1 or bans it |
-| `RUL-009` | open | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
+| `RUL-009` | done | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
 
 ## Done
@@ -240,18 +240,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `WEB-014` **The catalog detail panel opens a card's Lua script and art prompt record in a viewer dialog with copy buttons.**
       Raised 2026-11-25 by the owner; closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-catalog-source-viewer-design.md`, plan `docs/superpowers/plans/2026-11-25-catalog-source-viewer.md`). Server: read-only `GET /api/cards/{id}/script` and `GET /api/cards/{id}/art` (`text/plain; charset=utf-8`, file name from loaded card data, opened through `os.Root`, 256 KiB cap, JSON 404 on any miss, behind the session gate; a token has an art record but no script; `Config.EffectsDir`). UI: the script name and `Có ghi chép prompt` in the detail are buttons, and `S` / `P` open the same `SourceDialog` (`ui/src/components/catalog/`), which fetches on open, shows a script as one code box and a record as prose plus one code box per fenced block (`splitFences`, an unclosed fence stays text), each with `Sao chép` / `Đã chép`; no copy button where `navigator.clipboard` is missing (plain HTTP). Esc closes only the dialog and the catalog keys stand down while it is open. Stories `Components/Catalog/SourceDialog/*`, `Pages/CardsPage/SourceViewer`, `PromptKey`.
 
-## Not done
-
-- [ ] `EFX-002` **Only one card has an effect, and Spell/Trap card types do not exist.**
-      Raised 2026-11-19 out of spec section 10. `EFX-001` shipped the first effect: Goblin Scout's "when destroyed: draw 1" (`on_destroyed`, `ctx.draw`).
-      **Choices shipped 2026-11-22** (spec `docs/superpowers/specs/2026-11-22-slime-choice-effect-design.md`, plan `docs/superpowers/plans/2026-11-22-slime-choice-effect.md`): Slime's "when destroyed: may summon a Slime con token" runs through engine-owned pending decisions (`ctx.offer`, `choice_options`, `on_choice`, `ctx.free_slots`, `ctx.summon_token`; Lua API v2). While one is open only its decider acts (`choose:<id>`, `view.actor`), on either seat's turn; decisions are public. The human answers in a dialog that waits for the replay, the agent through `play`. Tokens vanish when destroyed.
-      Token cards (data, art, frame) shipped 2026-11-22.
-      Remaining: Spell/Trap card types, chains and response windows, costs, effects that target (the opponent's cards or a picked card), more triggers (summon, phase start/end, attack), and decision timeouts.
-
-      **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
-      **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
-
-- [ ] `EFX-008` **Goblin Queen has no effect; the owner wants "Mỗi lượt: triệu hồi 1 Goblin từ tay", a summon that does not use the turn's normal summon.**
+- [x] `EFX-008` **Goblin Queen has no effect; the owner wants "Mỗi lượt: triệu hồi 1 Goblin từ tay", a summon that does not use the turn's normal summon.**
       Raised 2026-11-25 by the owner, together with its cost `RUL-009` and the keyword question `EFX-009`. Nothing built; every point below is read from the code at `9ba4df8`, not measured.
 
       **What exists.** `per_turn` (`EFX-005`) runs `on_activate` once per turn in Main 1/2. `ctx.summon_card(zone, id, slot, stance)` (`EFX-006`) already summons from the hand without using the turn's summon, ignores costs, and the unit may attack but not change stance that turn. `ctx.offer()` is allowed in `on_activate`. So the shape is: `on_activate` offers, `choice_options` lists the choices, `on_choice` calls `summon_card("hand", …)`.
@@ -267,13 +256,37 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Interactions to settle.** The Queen may summon a Goblin King from hand: effect summons ignore Hiện diện, and the Queen is on the field anyway, so it is consistent. A second Goblin Queen in hand counts as a Goblin (summoning it ignores its own Hiến tế cost). Once per turn is per Queen unit (`Unit.Activated`), so two Queens give two summons.
 
       → `internal/effects/sandbox.go` (`summon_card`, `has_card`), `internal/engine/decision.go` (`ValidateOptions`), `data/cards/effects/dragon_egg.lua` (the nearest pattern), spec `docs/superpowers/specs/2026-11-24-dragon-egg-hatch-design.md`.
+      Closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-goblin-queen-design.md`, plan `docs/superpowers/plans/2026-11-25-goblin-queen.md`). Goblin Queen: `Mỗi lượt`, Triệu hồi ĐB 1 "Goblin" (not King, Queen) from hand, cost `Hiến tế (1 "Goblin")`; three steps (private card step + `Bỏ qua`, public slot, public stance). Shipped as Lua API v5: `ctx.offer{ step, private }` (also in `on_choice`, opens before other queued offers), `ctx.step`, `ctx.hand_cards{ name|contains, except }` (returns `{id, name}`, not `hand_ids`); `has_card` / `hand_cards` only in a private decision's hooks. Engine: `Decision.private`, the non-decider sees `options: []`, the answer `decision` event carries `label`. Guards: `TestGoblinQueenFlow`, `TestPrivateDecisionHiddenFromOpponent`, `TestPrivateDecisionNoHandLeak`.
 
-- [ ] `EFX-010` **Dragon Egg's options tell the opponent whether the owner's hand and deck hold a Dragon Whelp; the owner wants that choice private.**
+- [x] `EFX-010` **Dragon Egg's options tell the opponent whether the owner's hand and deck hold a Dragon Whelp; the owner wants that choice private.**
       Raised 2026-11-25 by the owner. Today this is the documented exception in CLAUDE.md's **Hidden information** (`EFX-006`): `Từ tay` / `Từ deck` present or absent, and "no decision while a slot is free" means neither holds one.
       **Wanted:** the opponent learns only the Whelp that is summoned and where it came from (the `summon` event's `from: "deck"` and the hand/deck counts already show the source). Reuse the private-decision mechanism `EFX-008` needs (options visible to the decider only, in WS and MCP), so build `EFX-008`'s first. **Owner decision (2026-11-25): with no Whelp in hand or deck, the Egg still opens a (private) decision whose only option is `Bỏ qua`**, so "no decision" never tells the opponent the Whelp is missing. **Owner decision (2026-11-25): a full field also shows the lone `Bỏ qua`, and the decision opens only after the Egg has left the field**, so its slot counts as free for the Whelp. That order already holds today: the Egg is removed when destroyed and the offer opens after the action resolves (`openNextDecision`), so `free_slots` sees the Egg's slot empty. The field can then be full only if an earlier queued decision filled that slot; keep a test that pins "Egg's slot is offered". ⚠️ Today an empty option list drops the offer, so the lone-`Bỏ qua` case needs the script (or the engine) to return it explicitly. Remove the exception from CLAUDE.md when done; `TestDecisionNoHandLeak`-style test.
       → `data/cards/effects/dragon_egg.lua`, `internal/engine/decision.go`, `internal/engine/view.go` (`viewDecision`), CLAUDE.md § Hidden information.
+      Closed 2026-11-25 with `EFX-008` (spec `docs/superpowers/specs/2026-11-25-goblin-queen-design.md`, plan `docs/superpowers/plans/2026-11-25-goblin-queen.md`). Dragon Egg: Bị phá opens a private source step (`Từ tay` / `Từ deck` only when present, plus `Bỏ qua`) whenever a slot is free, even with no Whelp, then a public slot and stance step; the CLAUDE.md exception is replaced by the private-decision rule. `TestDragonEggOptionsFitTheLimit` is replaced by `TestDragonEggStepOptions`; also `TestDragonEggNoWhelpStillAsks`, `TestDragonEggSkip`.
 
-- [ ] `EFX-011` **Dragon Whelp (7/5, epic) has no effect; the owner wants it to grow toward a Legendary Dragon.**
+- [x] `RUL-009` **Hiến tế takes any own monsters; Goblin Queen's cost "Hiến tế (1 "Goblin")" needs it to take only monsters whose name matches.**
+      Raised 2026-11-25 with `EFX-008`. Nothing built; read from the code, not measured.
+
+      **What exists.** `cost.sacrifice: 1-3` (`RUL-005`) is a bare count; the sacrifice sets are enumerated in `internal/engine/actions.go` and any own monster or token qualifies. Hiện diện (`RUL-007`) already has the name matcher (`Presence.Matches`, `name` = equality, `contains` = substring, case-sensitive).
+
+      **Shape to decide.** For example `cost: { sacrifice: 1, sacrifice_match: { contains: "Goblin" } }`, reusing Hiện diện's YAML and matcher, and shown as `Hiến tế (1 "Goblin")`. Every legal sacrifice set then holds only matching monsters; `legal` lists only those, so the UI's sacrifice step and the agent need no new rule code. The rules text, the keyword explain, the agent prompt and HowToPlay change with it.
+
+      ⚠️ **Not the same as Hiện diện.** Hiện diện requires a matching monster to *stay*; this one *spends* it. With both on one card (none today), the sacrificed Goblin must not be the one that meets the presence: the existing "at least one matching monster stays outside the set" rule covers it, but needs a test.
+
+      → `internal/cards/cards.go` (`Cost`), `internal/engine/actions.go` (sacrifice sets), `internal/engine/types.go` (`Presence`), spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`.
+      Closed 2026-11-25 with `EFX-008` (spec `docs/superpowers/specs/2026-11-25-goblin-queen-design.md`, plan `docs/superpowers/plans/2026-11-25-goblin-queen.md`). `cost.sacrifice_match: {name | contains}` (needs `sacrifice`, same matcher as Hiện diện); legal sacrifice sets hold only matching monsters, tokens count; shown `Hiến tế (1 "Goblin")` / `Hiến tế (1 đúng tên "X")`. Guards: `TestSacrificeMatchOnlyMatchingSets`, `TestSacrificeMatchTokens`, `TestSacrificeMatchWithPresence`.
+
+## Not done
+
+- [ ] `EFX-002` **Only one card has an effect, and Spell/Trap card types do not exist.**
+      Raised 2026-11-19 out of spec section 10. `EFX-001` shipped the first effect: Goblin Scout's "when destroyed: draw 1" (`on_destroyed`, `ctx.draw`).
+      **Choices shipped 2026-11-22** (spec `docs/superpowers/specs/2026-11-22-slime-choice-effect-design.md`, plan `docs/superpowers/plans/2026-11-22-slime-choice-effect.md`): Slime's "when destroyed: may summon a Slime con token" runs through engine-owned pending decisions (`ctx.offer`, `choice_options`, `on_choice`, `ctx.free_slots`, `ctx.summon_token`; Lua API v2). While one is open only its decider acts (`choose:<id>`, `view.actor`), on either seat's turn; decisions are public. The human answers in a dialog that waits for the replay, the agent through `play`. Tokens vanish when destroyed.
+      Token cards (data, art, frame) shipped 2026-11-22.
+      Remaining: Spell/Trap card types, chains and response windows, costs, effects that target (the opponent's cards or a picked card), more triggers (summon, phase start/end, attack), and decision timeouts.
+
+      **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
+      **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
+
       Raised 2026-11-25 by the owner: "Mỗi lần tiêu diệt quái được cộng dồn 1 token (max 2). Hy sinh lá này với 2 token có thể triệu hồi Legendary Dragon từ tay hoặc deck." Nothing built; read from the code at `c34a640`, not measured.
 
       **Owner decision (2026-11-25): it is a counter ("counter" in the card text), not a token monster** ("token" in the request was a slip; tokens are summoned monsters like Slime con). **The counter gain is passive** (Tiêu diệt), **the sacrifice is the activated effect** (the owner chooses it).
@@ -327,7 +340,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/engine/phase.go` (End phase start), `internal/engine/battle.go` (`kill`), `EFX-011`, `EFX-017`.
 
 - [ ] `EFX-018` **Elite Swordsman (6/4, epic, Thiện) has no effect; the owner chose two, to make up for its lower ATK than Dark Knight's.**
-      Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured. Needs `EFX-017` (two effects, built 2026-11-25), `EFX-009` (keyword) and the private choice of `EFX-008`/`EFX-010`.
+      Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured. Needs `EFX-017` (two effects, built 2026-11-25), `EFX-009` (keyword) and the private choice of `EFX-008`/`EFX-010` (both built 2026-11-25).
       - **Bị phá: Triệu hồi đặc biệt 1 Squire from hand, graveyard or deck.** Like Dragon Egg, plus a **new zone: the owner's graveyard** (`summon_card` takes `hand`/`deck` only today; the graveyard is public, so that source needs no privacy, but hand vs deck does). Several Squires: the first match per zone, as `summon_card` does. A deck take reshuffles.
       - **Trên sân: +1 ATK to the owner's other monsters** (own field only, the Elite itself excluded, tokens included: confirmed by the owner 2026-11-25). ⚠️ `on_field` (`EFX-007`) can raise only the unit's own ATK; an aura **given to other units** is new: the engine must sum, for each unit, the bonuses granted by every aura source on its field (two Elites give +2), and the views must show it (`atk_aura` today means "this unit's own aura"). Decide whether one `atk_aura` field carries the sum from all sources.
       → `internal/engine/effects.go` (`atkAura`, `SummonCard` zones), `data/cards/effects/dragon_egg.lua` (pattern).
@@ -338,18 +351,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Mỗi lượt: pay 2 HP to attack one more time.** **Owner decision (2026-11-25): the HP is paid first**, as an activation in Main 1 (or Main 2, where it is useless) before the attack it buys; it grants this Knight one extra attack in this turn's Battle (an "extra attacks left" count on the unit, cleared at turn end; `Unit.Attacked` alone cannot express two attacks). The payment follows Trả máu: legal only while HP > 2, never ends the game, emits a `cost` event. Once per turn (`Unit.Activated`).
       → `internal/engine/battle.go`, `internal/engine/actions.go` (attack legality, activation phases), `internal/engine/types.go` (`Unit`).
 
-- [ ] `RUL-009` **Hiến tế takes any own monsters; Goblin Queen's cost "Hiến tế (1 "Goblin")" needs it to take only monsters whose name matches.**
-      Raised 2026-11-25 with `EFX-008`. Nothing built; read from the code, not measured.
-
-      **What exists.** `cost.sacrifice: 1-3` (`RUL-005`) is a bare count; the sacrifice sets are enumerated in `internal/engine/actions.go` and any own monster or token qualifies. Hiện diện (`RUL-007`) already has the name matcher (`Presence.Matches`, `name` = equality, `contains` = substring, case-sensitive).
-
-      **Shape to decide.** For example `cost: { sacrifice: 1, sacrifice_match: { contains: "Goblin" } }`, reusing Hiện diện's YAML and matcher, and shown as `Hiến tế (1 "Goblin")`. Every legal sacrifice set then holds only matching monsters; `legal` lists only those, so the UI's sacrifice step and the agent need no new rule code. The rules text, the keyword explain, the agent prompt and HowToPlay change with it.
-
-      ⚠️ **Not the same as Hiện diện.** Hiện diện requires a matching monster to *stay*; this one *spends* it. With both on one card (none today), the sacrificed Goblin must not be the one that meets the presence: the existing "at least one matching monster stays outside the set" rule covers it, but needs a test.
-
-      → `internal/cards/cards.go` (`Cost`), `internal/engine/actions.go` (sacrifice sets), `internal/engine/types.go` (`Presence`), spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`.
-
-- [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**

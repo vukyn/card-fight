@@ -61,7 +61,7 @@ func (g *Game) View(p PlayerID) PlayerView {
 		Me:       g.side(p, true),
 		Opponent: g.side(other(p), false),
 		Over:     g.over,
-		Decision: g.viewDecision(),
+		Decision: g.viewDecision(p),
 	}
 	if g.over {
 		w := g.winner
