@@ -64,7 +64,7 @@ export const Mixed: Story = {
 	},
 };
 
-/** Counters draw as small pills over the card's lower edge, on one row, and the slot's name lists them. */
+/** Counters draw as small pills clear of the ATK/DEF stats, on one row, and the slot's name lists them. */
 export const Counters: Story = {
 	args: {
 		units: [
@@ -82,6 +82,13 @@ export const Counters: Story = {
 		await expect(new Set(pills).size).toBe(1);
 		await expect(canvasElement.querySelector('[data-zone="2"] [data-counters]')).toBeNull();
 		await expectNoOverlap(canvasElement);
+		// The pills never cover the ATK/DEF stats, in either stance.
+		for (const index of [0, 1]) {
+			const zone = canvasElement.querySelector<HTMLElement>(`[data-zone="${index}"]`)!;
+			const pillBox = zone.querySelector<HTMLElement>("[data-counters]")!.getBoundingClientRect();
+			const stats = zone.querySelector<HTMLElement>("[data-atk-value]")!.parentElement!.parentElement!.getBoundingClientRect();
+			await expect(overlaps(pillBox, stats)).toBe(false);
+		}
 	},
 };
 

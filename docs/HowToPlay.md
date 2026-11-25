@@ -109,7 +109,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 "Goblin" (trừ King, Q
 **Trên sân.** Hiệu ứng liên tục, không cần kích hoạt và không có sự kiện: nó luôn đúng theo field lúc này. Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" khác trên sân của bạn; tên có chữ "Goblin" (quái hoặc token). Một Goblin vào hay rời field thì ATK của King đổi ngay, kể cả giữa lượt. ATK thực tế = ATK của lá + phần cộng từ Tiêu diệt + phần cộng Trên sân, tối đa 99; ô "+N" trên bàn là tổng hai phần cộng.
 
 **Counter và Cuối lượt.**
-- Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành các viên nhỏ dưới lá trên bàn, và trong chi tiết lá.
+- Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành các viên nhỏ trên lá ở bàn, không che ATK và DEF, và trong chi tiết lá.
 - Counter mất khi quái rời field.
 - Cuối lượt: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.
 - Dragon Whelp: Tiêu diệt thì +1 counter Trưởng thành. Có 2 counter Trưởng thành thì chủ động (Mỗi lượt) hiến tế nó để Triệu hồi ĐB Legendary Dragon từ tay hoặc deck.

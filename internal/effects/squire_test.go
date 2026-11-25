@@ -228,6 +228,59 @@ func TestSquireEvolvesToDarkKnight(t *testing.T) {
 	}
 }
 
+func TestSquireEvolvesToEliteSwordsman(t *testing.T) {
+	pool, r := loadReal(t)
+	l := &logs{}
+	r.logf = l.logf
+	g := counterGame(t, r, squireDeck(pool), 3, squireGood, func(g *engine.Game) bool {
+		return count(g, "elite_swordsman") >= 1
+	})
+	swordsmen := count(g, "elite_swordsman")
+	mustApply(t, g, 0, "activate:field:0")
+	mustApply(t, g, 0, "choose:elite:hand")
+	mustApply(t, g, 0, "choose:slot:1")
+	evs := mustApply(t, g, 0, "choose:defense")
+	v := g.View(0)
+	if u := v.Me.Field[1]; u == nil || u.Card.ID != "elite_swordsman" || u.Stance != engine.StanceDefense || u.CounterView != nil {
+		t.Fatalf("slot 1 = %+v", u)
+	}
+	if v.Me.Field[0] != nil {
+		t.Fatalf("Squire still on the field: %+v", v.Me.Field[0])
+	}
+	if count(g, "elite_swordsman") != swordsmen-1 || !slices.Contains(ids(v.Me.Discard), "squire") {
+		t.Fatalf("hand %v discard %v", ids(v.Me.Hand), ids(v.Me.Discard))
+	}
+	if got := typesOfEvents(evs, engine.EvSacrifice, engine.EvSummon, engine.EvDestroy); !reflect.DeepEqual(got, []string{"sacrifice", "summon"}) {
+		t.Fatalf("events %v", got)
+	}
+	if !hasSummon(actionIDs(g.LegalActions(0))) {
+		t.Fatal("turn summon used by the evolution")
+	}
+	if l.text() != "" {
+		t.Fatalf("log %q", l.text())
+	}
+}
+
+func TestSquireSkipKeepsSquire(t *testing.T) {
+	pool, r := loadReal(t)
+	g := counterGame(t, r, squireDeck(pool), 3, squireGood, always)
+	mustApply(t, g, 0, "activate:field:0")
+	mustApply(t, g, 0, "choose:skip")
+	v := g.View(0)
+	if u := v.Me.Field[0]; u == nil || u.Card.ID != "squire" {
+		t.Fatalf("slot 0 = %+v", u)
+	}
+	if !reflect.DeepEqual(counters(g, 0), []string{"good:2"}) {
+		t.Fatalf("counters %v", counters(g, 0))
+	}
+	if legalHas(g, "activate:field:0") {
+		t.Fatal("activation not spent")
+	}
+	if v.Decision != nil {
+		t.Fatalf("decision still open: %+v", v.Decision)
+	}
+}
+
 // typesOfEvents lists the types of evs that are in keep, in order.
 func typesOfEvents(evs []engine.Event, keep ...engine.EventType) []string {
 	var out []string

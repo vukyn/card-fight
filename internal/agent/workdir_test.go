@@ -345,4 +345,7 @@ func TestPromptCountersAndEvolutions(t *testing.T) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
+	if strings.Contains(string(md), "mỗi quái tối đa 2 loại") {
+		t.Error("CLAUDE.md claims a unit holds at most 2 kinds of counter")
+	}
 }

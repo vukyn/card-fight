@@ -72,12 +72,22 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
-			{unit?.counters && (
-				// Over the card's lower edge; the name above already says them, so the pills are for sight only.
-				<Box aria-hidden position="absolute" bottom="1" left="0" right="0" px="1" zIndex="1" pointerEvents="none">
+			{unit?.counters?.length ? (
+				// Never over the stats row: an attack card (112 tall) takes the zone, so the pills sit over the top of its art;
+				// a defense card is turned sideways and leaves a band under it. The name above already says them: sight only.
+				<Box
+					aria-hidden
+					position="absolute"
+					{...(unit.stance === "defense" ? { bottom: "1" } : { top: "6" })}
+					left="0"
+					right="0"
+					px="1"
+					zIndex="1"
+					pointerEvents="none"
+				>
 					<CounterPills counters={unit.counters} compact />
 				</Box>
-			)}
+			) : null}
 			{unit ? (
 				<Box
 					aria-hidden
