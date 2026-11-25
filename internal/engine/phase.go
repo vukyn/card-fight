@@ -1,5 +1,7 @@
 package engine
 
+import "slices"
+
 type Phase string
 
 const (
@@ -43,7 +45,30 @@ func (g *Game) enterPhase(next Phase) {
 		// must revisit this.
 		g.selfDestructAll(SDOwnTurnEnd, g.current)
 		g.selfDestructAll(SDOpponentTurnEnd, other(g.current))
+		g.turnEnd()
 		g.endPhase()
+	}
+}
+
+// turnEnd fires the Cuối lượt effect of each of the current player's field monsters with
+// trigger turn_end, in slot order, after the End-phase self-destructs. A unit an earlier hook
+// removed is skipped. Game over stops it.
+func (g *Game) turnEnd() {
+	if g.effects == nil {
+		return
+	}
+	p := g.current
+	units := slices.Clone(g.fields[p])
+	for slot, u := range units {
+		if g.over {
+			return
+		}
+		if u == nil || g.fields[p][slot] != u || u.Card.Token || !u.Card.HasTrigger(TriggerTurnEnd) || !g.effects.Handles(u.Card.ID) {
+			continue
+		}
+		c := u.Card
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnEnd})
+		g.effects.OnTurnEnd(effectAPI{g: g, hook: hookTurnEnd, owner: p, card: c, slot: slot, unit: u, trigger: TriggerTurnEnd}, p, c)
 	}
 }
 

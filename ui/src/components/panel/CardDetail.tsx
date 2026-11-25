@@ -1,6 +1,7 @@
 import { Box, Flex, Stack, Text } from "@chakra-ui/react";
-import type { Card, Keyword } from "@/types";
+import type { Card, Counter, Keyword } from "@/types";
 import { CardFace } from "@/components/card";
+import { CounterPills } from "@/components/board";
 import { collectorCode, PRINTING_LABEL, RARITY_LABEL, type CardArtResult } from "@/utils";
 
 export interface CardDetailProps {
@@ -11,6 +12,8 @@ export interface CardDetailProps {
 	note?: string;
 	/** ATK the unit gained from effects, when the card is a field unit (display only). */
 	atkBonus?: number;
+	/** Counters on the unit (display only). */
+	counters?: Counter[];
 	/** Keyword catalogue for the effect chip; without it only the effect body shows. */
 	keywords?: Keyword[];
 }
@@ -19,7 +22,7 @@ export interface CardDetailProps {
  * The card under the cursor at reading size, with its collector's code (a token says `Token` instead);
  * a hint when there is none.
  */
-export function CardDetail({ card, art, note, atkBonus, keywords }: CardDetailProps) {
+export function CardDetail({ card, art, note, atkBonus, counters, keywords }: CardDetailProps) {
 	if (!card) {
 		return (
 			<Flex align="center" justify="center" minH="40" px="4" textAlign="center">
@@ -46,6 +49,7 @@ export function CardDetail({ card, art, note, atkBonus, keywords }: CardDetailPr
 					{collectorLine}
 				</Text>
 			)}
+			<CounterPills counters={counters} />
 			{note && (
 				<Text fontSize="sm" color="panel.muted" textAlign="center">
 					{note}

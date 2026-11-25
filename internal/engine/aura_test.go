@@ -14,6 +14,7 @@ func (f *kingFake) Handles(cardID string) bool                                  
 func (f *kingFake) OnDestroyed(EffectAPI, PlayerID, Card)                          {}
 func (f *kingFake) OnGraveyard(EffectAPI, PlayerID, Card)                          {}
 func (f *kingFake) OnKill(EffectAPI, PlayerID, Card)                               {}
+func (f *kingFake) OnTurnEnd(EffectAPI, PlayerID, Card)                            {}
 func (f *kingFake) OnActivate(EffectAPI, PlayerID, Card, string)                   {}
 func (f *kingFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
 func (f *kingFake) OnChoice(EffectAPI, PlayerID, Card, string, string)             {}

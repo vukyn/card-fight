@@ -281,6 +281,7 @@ func (f *graveFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOpt
 }
 
 func (f *graveFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *graveFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *graveFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *graveFake) OnGraveyard(api EffectAPI, _ PlayerID, card Card) {

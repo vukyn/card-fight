@@ -102,6 +102,15 @@ cards:
         image: squire.webp
       - style: fullart
         image: squire.webp
+    effects:
+      script: squire.lua
+      list:
+        - trigger: turn_end
+          text: "Nếu lượt này không tấn công: +1 counter Thiện (tối đa 2)."
+        - trigger: kill
+          text: "+1 counter Ác (tối đa 2)."
+        - trigger: per_turn
+          text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck."
   - id: shadow_assassin
     no: 8
     name: Shadow Assassin
@@ -237,6 +246,13 @@ cards:
         image: dragon_whelp.webp
       - style: manga
         image: dragon_whelp_manga.webp
+    effects:
+      script: dragon_whelp.lua
+      list:
+        - trigger: kill
+          text: "+1 counter Trưởng thành (tối đa 2)."
+        - trigger: per_turn
+          text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck."
   - id: dark_knight
     no: 17
     name: Dark Knight

@@ -41,6 +41,8 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 			c := *u
 			// Only the part of the aura that fits under MaxATK, so the view's sum is what battle uses.
 			c.ATKAura = min(g.atkAura(p, i), max(MaxATK-u.EffectiveATK(), 0))
+			c.Counters = nil
+			c.CounterView = counterViews(u.Counters)
 			s.Field[i] = &c
 		}
 	}
@@ -123,6 +125,7 @@ func stripSide(s SideView) SideView {
 		if u != nil {
 			c := *u
 			c.Card.Printing = ""
+			c.CounterView = slices.Clone(c.CounterView)
 			s.Field[i] = &c
 		}
 	}

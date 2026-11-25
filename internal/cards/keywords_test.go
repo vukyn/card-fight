@@ -3,7 +3,7 @@ package cards
 import "testing"
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +16,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -75,8 +75,16 @@ func TestKeywordsAllLive(t *testing.T) {
 			t.Errorf("%s is in_text", k.ID)
 		}
 	}
-	if TriggerOnField != "on_field" || Triggers[len(Triggers)-1] != TriggerOnField {
+	if TriggerOnField != "on_field" || Triggers[len(Triggers)-2] != TriggerOnField {
 		t.Errorf("trigger %q, triggers %v", TriggerOnField, Triggers)
+	}
+	te := live[12]
+	if te.ID != "turn_end" || te.Label != "Cuối lượt" || te.Color != "keyword.turn_end" || te.InText || len(te.Conditions) != 0 ||
+		te.Explain != "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field." {
+		t.Errorf("turn_end = %+v", te)
+	}
+	if TriggerTurnEnd != "turn_end" || Triggers[len(Triggers)-1] != TriggerTurnEnd {
+		t.Errorf("trigger %q, triggers %v", TriggerTurnEnd, Triggers)
 	}
 	got := live[5].Conditions
 	if len(got) != len(wantConds) {

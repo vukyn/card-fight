@@ -35,12 +35,12 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-008` | done | Goblin Queen: "Mỗi lượt: triệu hồi 1 Goblin từ tay" (card, slot, stance in three steps; the card step private to the decider) |
 | `EFX-009` | done | "Triệu hồi đặc biệt" keyword for effect summons, coloured mid-sentence; Slime and Dragon Egg texts reworded |
 | `EFX-010` | done | Dragon Egg's hand/deck choice becomes private to the decider (no "Whelp in hand: yes/no" for the opponent) |
-| `EFX-011` | open | Dragon Whelp: Tiêu diệt adds a counter (max 2); sacrifice it with 2 counters to special-summon Legendary Dragon from hand or deck |
+| `EFX-011` | done | Dragon Whelp: Tiêu diệt adds a counter (max 2); sacrifice it with 2 counters to special-summon Legendary Dragon from hand or deck |
 | `EFX-012` | open | Phoenix Warrior: Hiến tế 2; survives being destroyed in battle once per turn (reset at every turn end) |
 | `EFX-013` | done | Goblin Warrior gets Khiêu khích (data only) |
 | `EFX-014` | open | Shadow Assassin: after a battle or direct attack resolves and it survives, it must return to its owner's hand (not after a `targeted` self-destruct) |
 | `EFX-015` | done | Elite Swordsman and Dark Knight cost Hiến tế 1 (data only) |
-| `EFX-016` | open | Squire evolves: Thiện counters (turn ended without attacking) and Ác counters (Tiêu diệt) coexist; sacrifice with 2 of one kind to special-summon Elite Swordsman or Dark Knight |
+| `EFX-016` | done | Squire evolves: Thiện counters (turn ended without attacking) and Ác counters (Tiêu diệt) coexist; sacrifice with 2 of one kind to special-summon Elite Swordsman or Dark Knight |
 | `EFX-017` | done | More than one effect per card: `effects: {script, list: [{trigger, text}]}`, one hook per listed trigger, `ctx.trigger` |
 | `EFX-018` | open | Elite Swordsman: Bị phá: special-summon a Squire from hand, graveyard or deck; Trên sân: +1 ATK to your other monsters |
 | `EFX-019` | open | Dark Knight: the monster it attacks fights at −2 ATK / −2 DEF (that battle only); Mỗi lượt: pay 2 HP first to attack once more |
@@ -284,6 +284,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/cards/cards.go` (`Cost`), `internal/engine/actions.go` (sacrifice sets), `internal/engine/types.go` (`Presence`), spec `docs/superpowers/specs/2026-11-22-summon-costs-design.md`.
       Closed 2026-11-25 with `EFX-008` (spec `docs/superpowers/specs/2026-11-25-goblin-queen-design.md`, plan `docs/superpowers/plans/2026-11-25-goblin-queen.md`). `cost.sacrifice_match: {name | contains}` (needs `sacrifice`, same matcher as Hiện diện); legal sacrifice sets hold only matching monsters, tokens count; shown `Hiến tế (1 "Goblin")` / `Hiến tế (1 đúng tên "X")`. Guards: `TestSacrificeMatchOnlyMatchingSets`, `TestSacrificeMatchTokens`, `TestSacrificeMatchWithPresence`.
 
+- [x] `EFX-016` **Squire (3/2, common) evolves: Thiện → Elite Swordsman, Ác → Dark Knight.**
+      Raised 2026-11-25 by the owner; closed 2026-11-25 with `EFX-011` (spec `docs/superpowers/specs/2026-11-25-counters-design.md`, plan `docs/superpowers/plans/2026-11-25-counters.md`). Squire lists `turn_end` (+1 Thiện counter when it did not attack, `ctx.attacked`), `kill` (+1 Ác counter) and `per_turn` (with 2 of either kind, sacrifice itself and Triệu hồi ĐB Elite Swordsman or Dark Knight from hand or deck; the activation is gated by `can_activate` and the choice is private). The two kinds coexist, each capped at 2. Guards: `TestSquire*` (`internal/effects/squire_test.go`).
+
+- [x] `EFX-011` **Dragon Whelp (7/5, epic) grows toward a Legendary Dragon: Tiêu diệt adds a counter (max 2); with 2, sacrifice it to special-summon one.**
+      Raised 2026-11-25 by the owner: "Mỗi lần tiêu diệt quái được cộng dồn 1 token (max 2). Hy sinh lá này với 2 token có thể triệu hồi Legendary Dragon từ tay hoặc deck." **Owner decision (2026-11-25): a counter** ("token" in the request was a slip; tokens are summoned monsters); the gain is passive (Tiêu diệt), the sacrifice is the activated effect.
+      Closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-counters-design.md`, plan `docs/superpowers/plans/2026-11-25-counters.md`). Shipped: per-unit counters (`Unit.Counters`, `engine.CounterKinds` Trưởng thành / Thiện / Ác, `engine.MaxCounters` 2, `counters` in the views, a `counter` event, lost when the unit leaves the field); the trigger `turn_end` "Cuối lượt" (End phase start, after both self-destruct passes, the current player's field in slot order, tokens skipped); Lua API v6 (`ctx.counter`, `ctx.add_counter`, `ctx.attacked`, `ctx.self_slot`, `ctx.sacrifice_self()`, hooks `on_turn_end` and `can_activate`); self-sacrifice through the shared `sacrificeUnit` path (Xuống mộ, no Bị phá). The Whelp lists `kill` and `per_turn` and Triệu hồi ĐB Legendary Dragon from hand or deck through a private choice. UI: `CounterPills` on the board and in the detail, a log line, keyword colour lime, a "Counter và Cuối lượt" section in the rules dialog and `docs/HowToPlay.md`. Guards: `TestWhelp*`, `internal/engine/{counters,turnend,selfsac}_test.go`, `internal/effects/counters_test.go`, `internal/mcpserver/counters_test.go`, `TestPromptCountersAndEvolutions`.
+
 ## Not done
 
 - [ ] `EFX-002` **Only one card has an effect, and Spell/Trap card types do not exist.**
@@ -294,18 +301,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
-
-      Raised 2026-11-25 by the owner: "Mỗi lần tiêu diệt quái được cộng dồn 1 token (max 2). Hy sinh lá này với 2 token có thể triệu hồi Legendary Dragon từ tay hoặc deck." Nothing built; read from the code at `c34a640`, not measured.
-
-      **Owner decision (2026-11-25): it is a counter ("counter" in the card text), not a token monster** ("token" in the request was a slip; tokens are summoned monsters like Slime con). **The counter gain is passive** (Tiêu diệt), **the sacrifice is the activated effect** (the owner chooses it).
-
-      **What is missing.**
-      - **Counters do not exist.** A unit needs a public counter (`Unit.Counters`, in the views, lost when it leaves the field), a Lua call to add one with a cap (`ctx.add_counter(1)`, max 2), and a way to read it.
-      - **Two effects on one card** (Tiêu diệt gains a counter, an activation sacrifices itself): `EFX-017` is built (2026-11-25), so the card lists both in `effects.list` with one script.
-      - **"Hy sinh lá này" as an activation cost.** Activation today (`per_turn`, `EFX-005`) pays nothing. Here the Whelp leaves the field to the graveyard as the price (a sacrifice: no Bị phá, Xuống mộ only, as in `RUL-005`), legal only with 2 counters, in Main 1/2, while a Legendary Dragon is in hand or deck.
-      - **The summon** is a Triệu hồi đặc biệt (`EFX-009`) of `legendary_dragon` from hand or deck: it ignores the Dragon's Hiến tế 2 and does not use the turn's summon; a deck take reshuffles. The source choice should be private like `EFX-010`. The Dragon can take the Whelp's freed slot.
-      - Tiêu diệt fires only when the Whelp attacks and survives (`EFX-004`), so the counter needs two winning attacks.
-      → `internal/engine/battle.go` (`kill`), `internal/engine/actions.go` (activate), `internal/effects/sandbox.go`, `internal/cards/cards.go` (effects list, `EFX-017`), `data/cards/effects/legendary_dragon.lua`.
 
 - [ ] `EFX-012` **Phoenix Warrior (7/6, legendary) has no cost and no effect; the owner wants "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**
       Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured.
@@ -337,15 +332,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       ⚠️ This differs from `after_attack`, which also fires after a `targeted` self-destruct: do not reuse that check as-is. An earlier reading ("only after a kill") was replaced by this rule on 2026-11-25. Returning is not a destruction and not a sacrifice: no Bị phá, no Xuống mộ, and `ATKBonus` / `atk_aura` / counters are lost. The card in hand counts toward the 5-card limit (End-phase discard). It frees the slot and can be summoned again only with a normal summon. An event is needed (e.g. `return`), and the hand card is public at that moment (it came from the field). Keyword: likely a new one (e.g. "Thu hồi") with its own condition, or a new `self_destruct`-like condition list; decide in the design.
       → `internal/engine/selfdestruct.go` (`afterAttack`), `internal/engine/battle.go`, `internal/cards/keywords.go`.
-
-- [ ] `EFX-016` **Squire (3/2, common) has no effect; the owner chose an evolution path: Thiện → Elite Swordsman, Ác → Dark Knight.**
-      Raised 2026-11-25; the owner picked "evolve by how you play" (option A) over "evolve by a price" (option B: sacrifice, or sacrifice + 3 HP for the Ác path). Nothing built; read from the code, not measured.
-      **The effect (wording settles in the design):**
-      - *Thiện:* at the end of its owner's turn, if the Squire did not attack this turn, it gains 1 Thiện counter (passive).
-      - *Ác:* when it destroys a monster in battle and survives (Tiêu diệt, `EFX-004`), it gains 1 Ác counter (passive).
-      - *Activated (Mỗi lượt, `EFX-005`):* sacrifice the Squire with 2 counters of one kind to Triệu hồi đặc biệt (`EFX-009`) Elite Swordsman (2 Thiện) or Dark Knight (2 Ác) from hand or deck; the choice private like `EFX-010`. It ignores their Hiến tế 1 (`EFX-015`) and does not use the turn's summon: that is why the path beats sacrificing the Squire for a normal summon.
-      **Shares its machinery with Dragon Whelp (`EFX-011`)**: counters on a unit, more than one effect on one card (`EFX-017`, built), a self-sacrifice activation, a private hand/deck summon. Build `EFX-011` first. ⚠️ New here: **two counter kinds** on one unit, and a **new trigger** "own turn end, if it did not attack" (`Unit.Attacked` is reset at turn start, so read it at End phase start, next to `own_turn_end` self-destruct). **Owner decision (2026-11-25): the two kinds coexist** (a Squire can hold Thiện and Ác counters at once; each kind capped at 2 is the natural reading, confirm in the design). With 2 of each, the owner picks which evolution in the private choice.
-      → `internal/engine/phase.go` (End phase start), `internal/engine/battle.go` (`kill`), `EFX-011`, `EFX-017`.
 
 - [ ] `EFX-018` **Elite Swordsman (6/4, epic, Thiện) has no effect; the owner chose two, to make up for its lower ATK than Dark Knight's.**
       Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured. Needs `EFX-017` (two effects, built 2026-11-25), `EFX-009` (keyword) and the private choice of `EFX-008`/`EFX-010` (both built 2026-11-25).

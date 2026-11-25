@@ -167,6 +167,12 @@ const config = defineConfig({
 				agent: {
 					running: { value: "#4ade80" },
 				},
+				// Counter pills on a board unit: white-ish text on a deep fill, one hue per kind.
+				counter: {
+					growth: { bg: { value: "#14532d" }, fg: { value: "#bbf7d0" } },
+					good: { bg: { value: "#854d0e" }, fg: { value: "#fef3c7" } },
+					evil: { bg: { value: "#581c87" }, fg: { value: "#f3e8ff" } },
+				},
 				stat: {
 					atk: { value: "#ff7a7a" },
 					def: { value: "#7ab8ff" },
@@ -183,6 +189,7 @@ const config = defineConfig({
 						self_destruct: { text: { value: "#3f4653" }, textOnDark: { value: "#c4cad4" } },
 						taunt: { text: { value: "#1a4490" }, textOnDark: { value: "#8fb8ff" } },
 						kill: { text: { value: "#8f0f3f" }, textOnDark: { value: "#ff80b0" } },
+						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },

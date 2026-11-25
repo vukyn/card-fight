@@ -1,5 +1,5 @@
 import type { Decision, GameEvent, Keyword, PlayerId } from "@/types";
-import { PHASE_LABEL } from "@/consts";
+import { COUNTER_LABEL, PHASE_LABEL } from "@/consts";
 import { effectLine } from "./effectLine";
 
 export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage";
@@ -92,6 +92,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
 		case "buff":
 			return line(name, plain(` được +${e.amount ?? 0} ATK`));
+		case "counter":
+			// `detail` is the counter kind, `amount` the new count.
+			return line(name, plain(`: +1 counter ${COUNTER_LABEL[e.detail ?? ""] ?? e.detail ?? ""} (${e.amount ?? 0})`));
 		case "cost":
 			return line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`));
 		case "sacrifice":

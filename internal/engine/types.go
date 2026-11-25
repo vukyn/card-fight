@@ -94,6 +94,7 @@ const (
 	TriggerPerTurn       = "per_turn"       // Mỗi lượt: a field monster, once per turn
 	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
 	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
+	TriggerTurnEnd       = "turn_end"       // Cuối lượt: a field monster, at the start of its owner's End phase
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -128,6 +129,52 @@ type Unit struct {
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
+	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like
+	// ATKBonus they belong to the unit and are lost when it leaves the field.
+	Counters map[string]int `json:"-"`
+	// CounterView lists the unit's counters in CounterKinds order, set only on view copies
+	// (Game.side); omitted when the unit has none.
+	CounterView []UnitCounter `json:"counters,omitempty"`
+}
+
+// CounterKind is one kind of counter a unit can carry.
+type CounterKind struct {
+	ID    string
+	Label string
+}
+
+// CounterKinds lists every counter kind, in the order views show them.
+var CounterKinds = []CounterKind{{"growth", "Trưởng thành"}, {"good", "Thiện"}, {"evil", "Ác"}}
+
+// MaxCounters caps how many counters of one kind a unit can carry.
+const MaxCounters = 2
+
+// UnitCounter is one counter kind on a unit, as views show it.
+type UnitCounter struct {
+	Kind  string `json:"kind"`
+	Label string `json:"label"`
+	Count int    `json:"count"`
+}
+
+// counterViews lists counts in CounterKinds order, skipping kinds at 0; nil when none.
+func counterViews(counts map[string]int) []UnitCounter {
+	var out []UnitCounter
+	for _, k := range CounterKinds {
+		if n := counts[k.ID]; n > 0 {
+			out = append(out, UnitCounter{Kind: k.ID, Label: k.Label, Count: n})
+		}
+	}
+	return out
+}
+
+// validCounterKind reports whether kind is one of CounterKinds.
+func validCounterKind(kind string) bool {
+	for _, k := range CounterKinds {
+		if k.ID == kind {
+			return true
+		}
+	}
+	return false
 }
 
 // MaxATK caps a monster's effective ATK.
@@ -163,6 +210,7 @@ const (
 	EvEffect       EventType = "effect"
 	EvActivate     EventType = "activate" // a player activated an effect; Slot for a field monster, Detail "grave:<idx>" for a graveyard card
 	EvBuff         EventType = "buff"     // a field monster gained ATK; Amount is the ATK gained, Detail "atk", Slot its slot
+	EvCounter      EventType = "counter"  // a field monster's counter count changed; Detail is the kind, Amount the new count, Slot its slot
 	EvDecision     EventType = "decision" // Detail "open" when a decision opens, else the chosen option id
 	EvGameOver     EventType = "game_over"
 	EvShuffle      EventType = "shuffle"   // a player's deck was shuffled; no card

@@ -40,6 +40,7 @@ func (f *slimeFake) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 }
 
 func (f *slimeFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *slimeFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *slimeFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *slimeFake) OnGraveyard(EffectAPI, PlayerID, Card) {}

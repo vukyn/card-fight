@@ -26,6 +26,12 @@ const maxATKGain = 9
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
+// ErrBadCounter is returned by AddCounter for a gain the rules do not allow.
+var ErrBadCounter = errors.New("bad counter")
+
+// ErrBadSacrifice is returned by SacrificeSelf when the rules do not allow it.
+var ErrBadSacrifice = errors.New("bad self-sacrifice")
+
 // ErrBadSummon is returned by SummonCard for a summon the rules do not allow.
 var ErrBadSummon = errors.New("bad card summon")
 
@@ -83,6 +89,37 @@ type EffectAPI interface {
 	// whose name matches Presence{Name: name, Contains: contains}; excludeSelf leaves out the
 	// unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(name, contains string, excludeSelf bool) int
+	// Counter is how many counters of kind the unit running the effect carries; in
+	// ChoiceOptions / OnChoice, the unit whose activation offered the decision (see SelfSlot),
+	// while it is still in its slot. 0 for an unknown kind or when there is no such unit.
+	Counter(kind string) int
+	// AddCounter gives the unit running the effect one counter of kind (one of CounterKinds),
+	// up to MaxCounters; a gain at the cap changes nothing. It works only inside OnKill and
+	// OnTurnEnd; an unknown kind or any other hook gets an error. A unit that left the field gains nothing,
+	// without an error.
+	AddCounter(kind string) error
+	// Attacked reports whether the field unit running the effect attacked this turn; false
+	// when no field unit runs it.
+	Attacked() bool
+	// SelfSlot is the field slot of the unit whose activation offered the decision being asked
+	// (ChoiceOptions) or answered (OnChoice); follow-up steps keep it. It is -1 anywhere else,
+	// for a decision a field unit's activation did not offer, and once that unit has left its
+	// slot by any other route than SacrificeSelf. After SacrificeSelf it keeps naming the slot,
+	// in the rest of that answer and in every later step of the same decision, so a follow-up
+	// step can still summon into it (it may hold another unit by then).
+	SelfSlot() int
+	// SacrificeSelf sends the unit SelfSlot names to its owner's graveyard as a sacrifice: a
+	// sacrifice event, no destroy and no Bị phá; Xuống mộ fires. It works only inside OnChoice,
+	// once, while that same unit is still in its slot; anything else is an error and moves nothing.
+	SacrificeSelf() error
+}
+
+// ActivationGate is implemented by an Effects that can keep a Mỗi lượt (per_turn) activation
+// off the legal actions. The engine type-asserts it; without it every such unit may activate.
+type ActivationGate interface {
+	// CanActivate reports whether the owner may activate the field unit's per_turn effect now.
+	// It must not change the game: its api answers only Counter.
+	CanActivate(api EffectAPI, owner PlayerID, card Card) bool
 }
 
 // FieldEffects is implemented by an Effects that runs continuous Trên sân (on_field)
@@ -114,6 +151,9 @@ type Effects interface {
 	ChoiceOptions(api EffectAPI, owner PlayerID, card Card, trigger string) []ChoiceOption
 	// OnChoice applies the answer; id is always one of the options just returned.
 	OnChoice(api EffectAPI, owner PlayerID, card Card, trigger, id string)
+	// OnTurnEnd runs at the start of the owner's End phase for each of the owner's field
+	// monsters with trigger turn_end, after the own_turn_end self-destructs, in slot order.
+	OnTurnEnd(api EffectAPI, owner PlayerID, card Card)
 }
 
 // Option configures a Game at New.
@@ -130,9 +170,11 @@ const (
 	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots and, when private, the owner's own hand/deck
 	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard) and offer the next step
-	hookKill                      // may draw, summon tokens and raise its own unit's ATK
+	hookKill                      // may draw, summon tokens, raise its own unit's ATK and add counters to it
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
+	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
+	hookGate                      // read-only: may only read its own unit's counters (Counter)
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -150,12 +192,24 @@ type effectAPI struct {
 	// step and private describe the decision a choice hook asks or answers; zero elsewhere.
 	step    string
 	private bool
+	// src is the field unit whose activation offered the decision (nil when none): an offer made
+	// in a field activation records it, and follow-up offers made in OnChoice inherit it.
+	src *selfSource
+}
+
+// selfSource is the field unit a decision came from. It is shared by pointer between an
+// answer's api and the offers it makes, so SacrificeSelf is seen by every later call.
+type selfSource struct {
+	unit *Unit
+	slot int
+	// sacrificed is set once SacrificeSelf took the unit out; the slot stays SelfSlot.
+	sacrificed bool
 }
 
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -172,7 +226,11 @@ func (a effectAPI) Offer(step string, private bool) {
 	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate && a.hook != hookChoice {
 		return
 	}
-	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private})
+	src := a.src
+	if a.hook == hookActivate && a.unit != nil && a.slot >= 0 {
+		src = &selfSource{unit: a.unit, slot: a.slot}
+	}
+	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src})
 }
 
 func (a effectAPI) Step() string {
@@ -201,7 +259,7 @@ func (a effectAPI) HandCards(match Presence, except []string) []Card {
 }
 
 func (a effectAPI) FreeSlots(p PlayerID) []int {
-	if !validPlayer(p) {
+	if !validPlayer(p) || a.hook == hookGate {
 		return nil
 	}
 	return a.g.freeSlots(p)
@@ -213,6 +271,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed while listing options", ErrBadToken)
 	case a.hook == hookField:
 		return fmt.Errorf("%w: not allowed in on_field", ErrBadToken)
+	case a.hook == hookGate:
+		return fmt.Errorf("%w: not allowed in can_activate", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
@@ -264,6 +324,87 @@ func (a effectAPI) AddATK(n int) error {
 	}
 	c, s := u.Card, a.slot
 	g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "atk"})
+	return nil
+}
+
+// onField reports whether the unit running the effect is still in its slot.
+func (a effectAPI) onField() bool {
+	g := a.g
+	return a.unit != nil && validPlayer(a.owner) && a.slot >= 0 && a.slot < len(g.fields[a.owner]) && g.fields[a.owner][a.slot] == a.unit
+}
+
+func (a effectAPI) Counter(kind string) int {
+	if a.onField() {
+		return a.unit.Counters[kind]
+	}
+	if (a.hook == hookOptions || a.hook == hookChoice) && a.srcOnField() {
+		return a.src.unit.Counters[kind]
+	}
+	return 0
+}
+
+func (a effectAPI) Attacked() bool {
+	return a.hook != hookGate && a.onField() && a.unit.Attacked
+}
+
+// srcOnField reports whether the decision's source unit is still in its slot.
+func (a effectAPI) srcOnField() bool {
+	s := a.src
+	return s != nil && validPlayer(a.owner) && s.slot >= 0 && s.slot < len(a.g.fields[a.owner]) && a.g.fields[a.owner][s.slot] == s.unit
+}
+
+func (a effectAPI) SelfSlot() int {
+	if (a.hook != hookOptions && a.hook != hookChoice) || a.src == nil {
+		return -1
+	}
+	if a.src.sacrificed || a.srcOnField() {
+		return a.src.slot
+	}
+	return -1
+}
+
+func (a effectAPI) SacrificeSelf() error {
+	g := a.g
+	switch {
+	case a.hook != hookChoice:
+		return fmt.Errorf("%w: only allowed in on_choice", ErrBadSacrifice)
+	case a.src == nil:
+		return fmt.Errorf("%w: the decision did not come from a field unit", ErrBadSacrifice)
+	case a.src.sacrificed:
+		return fmt.Errorf("%w: already sacrificed", ErrBadSacrifice)
+	case g.over:
+		return fmt.Errorf("%w: game over", ErrBadSacrifice)
+	case !a.srcOnField():
+		return fmt.Errorf("%w: the unit left slot %d", ErrBadSacrifice, a.src.slot)
+	}
+	a.src.sacrificed = true
+	c := g.sacrificeUnit(a.owner, a.src.slot)
+	if !c.Token {
+		g.toGraveyard(a.owner, c)
+	}
+	return nil
+}
+
+func (a effectAPI) AddCounter(kind string) error {
+	switch {
+	case a.hook != hookKill && a.hook != hookTurnEnd:
+		return fmt.Errorf("%w: only allowed in a kill or turn_end effect", ErrBadCounter)
+	case !validCounterKind(kind):
+		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	}
+	if a.g.over || !a.onField() {
+		return nil // the unit left the field
+	}
+	u := a.unit
+	if u.Counters[kind] >= MaxCounters {
+		return nil
+	}
+	if u.Counters == nil {
+		u.Counters = map[string]int{}
+	}
+	u.Counters[kind]++
+	c, s := u.Card, a.slot
+	a.g.emit(Event{Player: a.owner, Type: EvCounter, Card: &c, Slot: &s, Amount: u.Counters[kind], Detail: kind})
 	return nil
 }
 
