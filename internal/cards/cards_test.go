@@ -512,23 +512,44 @@ func TestTokenRejectsCostAndSelfDestruct(t *testing.T) {
 	wantErr(t, err, "self_destruct")
 }
 
-func TestShippedCardsHaveNoCost(t *testing.T) {
+// TestShippedCardPrices pins every shipped card's summon price and self-destruct: prices are the
+// owner's, so a card not listed here must have none.
+func TestShippedCardPrices(t *testing.T) {
+	pool, _, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	priced := map[string]bool{
+		"legendary_dragon": true, // EFX-004: TestLegendaryDragonData pins it
+		"goblin_king":      true, // RUL-007: TestShippedGoblinKingPresence pins it
+	}
+	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true} // EFX-015
+	for id, card := range pool {
+		if priced[id] {
+			if id == "goblin_king" && (card.Cost.Sacrifice != 0 || card.Cost.HP != 0 || len(card.SelfDestruct) != 0) {
+				t.Errorf("goblin_king has a price: cost %+v self_destruct %v", card.Cost, card.SelfDestruct)
+			}
+			continue
+		}
+		want := engine.Cost{}
+		if sacrificeOne[id] {
+			want = engine.Cost{Sacrifice: 1}
+		}
+		if card.Cost != want || len(card.SelfDestruct) != 0 {
+			t.Errorf("card %q has cost %+v self_destruct %v, want cost %+v and no self_destruct", id, card.Cost, card.SelfDestruct, want)
+		}
+	}
+}
+
+// TestShippedTaunt pins which shipped cards carry Khiêu khích (EFX-013).
+func TestShippedTaunt(t *testing.T) {
 	pool, _, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for id, card := range pool {
-		if id == "legendary_dragon" { // the owner priced it (EFX-004): TestLegendaryDragonData pins it
-			continue
-		}
-		if id == "goblin_king" { // presence only (RUL-007): TestShippedGoblinKingPresence pins it
-			if c := card.Cost; c.Sacrifice != 0 || c.HP != 0 || len(card.SelfDestruct) != 0 {
-				t.Errorf("goblin_king has a price: cost %+v self_destruct %v", c, card.SelfDestruct)
-			}
-			continue
-		}
-		if card.Cost != (engine.Cost{}) || len(card.SelfDestruct) != 0 {
-			t.Errorf("card %q has cost %+v or self_destruct %v; prices are the owner's", id, card.Cost, card.SelfDestruct)
+		if want := id == "goblin_warrior"; card.Taunt != want {
+			t.Errorf("card %q taunt %v, want %v", id, card.Taunt, want)
 		}
 	}
 }

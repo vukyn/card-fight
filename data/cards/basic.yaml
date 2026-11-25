@@ -61,6 +61,7 @@ cards:
     atk: 3
     def: 3
     rarity: common
+    taunt: true
     printings:
       - style: normal
         image: goblin_warrior.webp
@@ -184,6 +185,7 @@ cards:
     atk: 6
     def: 4
     rarity: epic
+    cost: { sacrifice: 1 }
     printings:
       - style: normal
         image: elite_swordsman.webp
@@ -212,6 +214,7 @@ cards:
     atk: 8
     def: 4
     rarity: epic
+    cost: { sacrifice: 1 }
     printings:
       - style: normal
         image: dark_knight.webp
