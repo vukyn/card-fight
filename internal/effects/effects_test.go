@@ -25,7 +25,7 @@ type recAPI struct {
 	offered []offerRec // every Offer call
 	step    string
 	private bool
-	hand    []string
+	hand    []engine.Card
 	free    []int
 	atk     []int
 
@@ -61,7 +61,7 @@ func (a *recAPI) Step() string { return a.step }
 
 func (a *recAPI) Private() bool { return a.private }
 
-func (a *recAPI) HandIDs(engine.Presence, []string) []string { return a.hand }
+func (a *recAPI) HandCards(engine.Presence, []string) []engine.Card { return a.hand }
 
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 

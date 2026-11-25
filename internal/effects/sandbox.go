@@ -106,19 +106,19 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		api.Offer(step, private)
 		return 0
 	}))
-	ctx.RawSetString("hand_ids", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "hand_ids({name|contains, except})", 1)
+	ctx.RawSetString("hand_cards", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "hand_cards({name|contains, except})", 1)
 		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
-			L.RaiseError("hand_ids is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
+			L.RaiseError("hand_cards is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
 		}
 		t, ok := L.Get(1).(*lua.LTable)
 		if !ok {
-			L.RaiseError("hand_ids: filter must be a table, got %s", L.Get(1).Type().String())
+			L.RaiseError("hand_cards: filter must be a table, got %s", L.Get(1).Type().String())
 		}
-		name := optionalText(L, "hand_ids", t, "name")
-		contains := optionalText(L, "hand_ids", t, "contains")
+		name := optionalText(L, "hand_cards", t, "name")
+		contains := optionalText(L, "hand_cards", t, "contains")
 		if (name == "") == (contains == "") {
-			L.RaiseError("hand_ids: give exactly one of name or contains")
+			L.RaiseError("hand_cards: give exactly one of name or contains")
 		}
 		var except []string
 		switch v := t.RawGetString("except").(type) {
@@ -127,22 +127,25 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			v.ForEach(func(_, e lua.LValue) {
 				s, ok := e.(lua.LString)
 				if !ok {
-					L.RaiseError("hand_ids: except must hold strings, got %s", e.String())
+					L.RaiseError("hand_cards: except must hold strings, got %s", e.String())
 				}
 				if n := utf8.RuneCountInString(string(s)); n < 1 || n > maxFilterText {
-					L.RaiseError("hand_ids: except names must be 1-%d characters, got %d", maxFilterText, n)
+					L.RaiseError("hand_cards: except names must be 1-%d characters, got %d", maxFilterText, n)
 				}
 				except = append(except, string(s))
 			})
 			if len(except) > maxExcept {
-				L.RaiseError("hand_ids: except holds at most %d names, got %d", maxExcept, len(except))
+				L.RaiseError("hand_cards: except holds at most %d names, got %d", maxExcept, len(except))
 			}
 		default:
-			L.RaiseError("hand_ids: except must be a table, got %s", v.String())
+			L.RaiseError("hand_cards: except must be a table, got %s", v.String())
 		}
 		out := L.NewTable()
-		for _, id := range api.HandIDs(engine.Presence{Name: name, Contains: contains}, except) {
-			out.Append(lua.LString(id))
+		for _, c := range api.HandCards(engine.Presence{Name: name, Contains: contains}, except) {
+			card := L.NewTable()
+			card.RawSetString("id", lua.LString(c.ID))
+			card.RawSetString("name", lua.LString(c.Name))
+			out.Append(card)
 		}
 		L.Push(out)
 		return 1
@@ -271,7 +274,7 @@ func intValue(L *lua.LState, fn string, v lua.LValue, name string, lo, hi int) i
 	return int(f)
 }
 
-// maxExcept caps hand_ids' except list.
+// maxExcept caps hand_cards' except list.
 const maxExcept = 8
 
 // maxStep caps an offer's step name.

@@ -15,8 +15,8 @@ type stepFake struct {
 
 	steps    []string // Step() seen by ChoiceOptions, in order
 	privates []bool   // Private() seen by ChoiceOptions, in order
-	hand     [][]string
-	activate [][]string
+	hand     [][]Card
+	activate [][]Card
 }
 
 func (f *stepFake) Handles(string) bool                   { return true }
@@ -24,13 +24,13 @@ func (f *stepFake) OnDestroyed(EffectAPI, PlayerID, Card) {}
 func (f *stepFake) OnGraveyard(EffectAPI, PlayerID, Card) {}
 func (f *stepFake) OnKill(EffectAPI, PlayerID, Card)      {}
 func (f *stepFake) OnActivate(api EffectAPI, _ PlayerID, _ Card, _ string) {
-	f.activate = append(f.activate, api.HandIDs(Presence{Contains: "Goblin"}, nil))
+	f.activate = append(f.activate, api.HandCards(Presence{Contains: "Goblin"}, nil))
 }
 
 func (f *stepFake) ChoiceOptions(api EffectAPI, _ PlayerID, card Card, _ string) []ChoiceOption {
 	f.steps = append(f.steps, card.ID+":"+api.Step())
 	f.privates = append(f.privates, api.Private())
-	f.hand = append(f.hand, api.HandIDs(Presence{Contains: "Goblin"}, []string{"Goblin King"}))
+	f.hand = append(f.hand, api.HandCards(Presence{Contains: "Goblin"}, []string{"Goblin King"}))
 	return f.opts[api.Step()]
 }
 
@@ -147,11 +147,11 @@ func TestHandReadsOnlyInPrivateChoice(t *testing.T) {
 	if len(f.hand) != 2 {
 		t.Fatalf("ChoiceOptions calls %d, want 2", len(f.hand))
 	}
-	if !reflect.DeepEqual(f.hand[0], []string{"goblin_scout"}) {
-		t.Fatalf("private HandIDs %v, want [goblin_scout]", f.hand[0])
+	if want := []Card{{ID: "goblin_scout", Name: "Goblin Scout"}}; !reflect.DeepEqual(f.hand[0], want) {
+		t.Fatalf("private HandCards %+v, want %+v", f.hand[0], want)
 	}
 	if f.hand[1] != nil {
-		t.Fatalf("public HandIDs %v, want nil", f.hand[1])
+		t.Fatalf("public HandCards %v, want nil", f.hand[1])
 	}
 	if !reflect.DeepEqual(f.privates, []bool{true, false}) {
 		t.Fatalf("Private() %v", f.privates)
@@ -159,7 +159,7 @@ func TestHandReadsOnlyInPrivateChoice(t *testing.T) {
 	api := effectAPI{g: g, hook: hookActivate, owner: agent, slot: -1}
 	f.OnActivate(api, agent, Card{}, TriggerFromGraveyard)
 	if f.activate[0] != nil {
-		t.Fatalf("OnActivate HandIDs %v, want nil", f.activate[0])
+		t.Fatalf("OnActivate HandCards %v, want nil", f.activate[0])
 	}
 }
 

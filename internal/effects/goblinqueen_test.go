@@ -94,24 +94,6 @@ func TestGoblinQueenTextAndCost(t *testing.T) {
 	}
 }
 
-// TestGoblinQueenLabelsMatchNames: the script labels a card with its id in title case,
-// since the API gives ids only. Every Goblin it can offer must be named that way.
-func TestGoblinQueenLabelsMatchNames(t *testing.T) {
-	pool, _ := loadReal(t)
-	for id, c := range pool {
-		if !strings.Contains(c.Name, "Goblin") {
-			continue
-		}
-		words := strings.Split(id, "_")
-		for i, w := range words {
-			words[i] = strings.ToUpper(w[:1]) + w[1:]
-		}
-		if got := strings.Join(words, " "); got != c.Name {
-			t.Errorf("card %q is named %q, but the queen would label it %q", id, c.Name, got)
-		}
-	}
-}
-
 func TestGoblinQueenFlow(t *testing.T) {
 	pool, r := loadReal(t)
 	l := &logs{}
@@ -122,12 +104,12 @@ func TestGoblinQueenFlow(t *testing.T) {
 	if d == nil || !d.Private || d.Decider != 0 {
 		t.Fatalf("decision %+v, want a private one for seat 0", d)
 	}
-	// The options follow the hand's first-appearance order.
-	var want []engine.ChoiceOption
-	for _, c := range g.View(0).Me.Hand {
-		if c.ID == "goblin_scout" || c.ID == "goblin_warrior" {
-			want = append(want, engine.ChoiceOption{ID: "card:" + c.ID, Label: c.Name})
-		}
+	// The options follow the hand's first-appearance order, labelled with the card names.
+	scout := engine.ChoiceOption{ID: "card:goblin_scout", Label: "Goblin Scout"}
+	warrior := engine.ChoiceOption{ID: "card:goblin_warrior", Label: "Goblin Warrior"}
+	want := []engine.ChoiceOption{scout, warrior}
+	if handIndex(g, "goblin_warrior") < handIndex(g, "goblin_scout") {
+		want = []engine.ChoiceOption{warrior, scout}
 	}
 	want = append(want, engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"})
 	if !reflect.DeepEqual(d.Options, want) {

@@ -54,11 +54,11 @@ type EffectAPI interface {
 	// Private reports whether the decision being asked or answered is private; false anywhere
 	// else.
 	Private() bool
-	// HandIDs lists the distinct ids of the cards in the owner's own hand whose name matches
-	// and is not in except (exact names), in first-appearance order. It answers only while
-	// Private() is true, since only then are the options it feeds hidden from the opponent;
-	// elsewhere it returns nil.
-	HandIDs(match Presence, except []string) []string
+	// HandCards lists the cards in the owner's own hand whose name matches and is not in
+	// except (exact names): the first card of each distinct id, in first-appearance order. It
+	// answers only while Private() is true, since only then are the options it feeds hidden
+	// from the opponent; elsewhere it returns nil.
+	HandCards(match Presence, except []string) []Card
 	// FreeSlots lists p's empty field slots in ascending order.
 	FreeSlots(p PlayerID) []int
 	// SummonToken places a token for p in an empty slot. It does not use up the turn's
@@ -71,7 +71,7 @@ type EffectAPI interface {
 	AddATK(n int) error
 	// HasCard reports whether the owner's own hand or deck holds a card with this id. It
 	// never looks at the opponent's cards and tells nothing about order or count; an unknown
-	// zone is false. Like HandIDs it answers only while Private() is true; elsewhere false.
+	// zone is false. Like HandCards it answers only while Private() is true; elsewhere false.
 	HasCard(zone Zone, id string) bool
 	// SummonCard takes the first card with this id from the owner's own hand (lowest index)
 	// or deck (nearest the top) and places it in the owner's empty slot. It works only inside
@@ -186,18 +186,18 @@ func (a effectAPI) Private() bool {
 	return (a.hook == hookOptions || a.hook == hookChoice) && a.private
 }
 
-func (a effectAPI) HandIDs(match Presence, except []string) []string {
+func (a effectAPI) HandCards(match Presence, except []string) []Card {
 	if !a.Private() || !validPlayer(a.owner) {
 		return nil
 	}
-	var ids []string
+	var out []Card
 	for _, c := range a.g.hands[a.owner] {
-		if !match.Matches(c.Name) || slices.Contains(except, c.Name) || slices.Contains(ids, c.ID) {
+		if !match.Matches(c.Name) || slices.Contains(except, c.Name) || slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
 			continue
 		}
-		ids = append(ids, c.ID)
+		out = append(out, c)
 	}
-	return ids
+	return out
 }
 
 func (a effectAPI) FreeSlots(p PlayerID) []int {

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/engine"
 )
 
 // runHook runs body inside hook of a probe script (destroyed trigger) against api and
@@ -80,29 +81,30 @@ func TestStepVisibleInChoiceHooks(t *testing.T) {
 	}
 }
 
-func TestHandIDsArgsValidated(t *testing.T) {
+func TestHandCardsArgsValidated(t *testing.T) {
 	nine := `{ "a", "b", "c", "d", "e", "f", "g", "h", "i" }`
 	bad := []string{
-		`ctx.hand_ids{ name = "A", contains = "B" }`,
-		`ctx.hand_ids{}`,
-		`ctx.hand_ids{ name = "" }`,
-		`ctx.hand_ids{ name = string.rep("a", 41) }`,
-		`ctx.hand_ids{ name = "A", except = ` + nine + ` }`,
-		`ctx.hand_ids{ name = "A", except = { 1 } }`,
-		`ctx.hand_ids{ name = "A", except = { "" } }`,
-		`ctx.hand_ids{ name = "A", except = { string.rep("a", 41) } }`,
-		`ctx.hand_ids{ name = "A", except = "x" }`,
-		`ctx.hand_ids("A")`,
+		`ctx.hand_cards{ name = "A", contains = "B" }`,
+		`ctx.hand_cards{}`,
+		`ctx.hand_cards{ name = "" }`,
+		`ctx.hand_cards{ name = string.rep("a", 41) }`,
+		`ctx.hand_cards{ name = "A", except = ` + nine + ` }`,
+		`ctx.hand_cards{ name = "A", except = { 1 } }`,
+		`ctx.hand_cards{ name = "A", except = { "" } }`,
+		`ctx.hand_cards{ name = "A", except = { string.rep("a", 41) } }`,
+		`ctx.hand_cards{ name = "A", except = "x" }`,
+		`ctx.hand_cards("A")`,
 	}
 	for _, body := range bad {
 		t.Run(body, func(t *testing.T) {
-			if log := runHook(t, "choice_options", body, &recAPI{private: true}); !strings.Contains(log, "hand_ids") {
-				t.Fatalf("log %q, want a hand_ids script error", log)
+			if log := runHook(t, "choice_options", body, &recAPI{private: true}); !strings.Contains(log, "hand_cards") {
+				t.Fatalf("log %q, want a hand_cards script error", log)
 			}
 		})
 	}
-	api := &recAPI{private: true, hand: []string{"c1", "c2"}}
-	body := `local ids = ctx.hand_ids{ contains = "Goblin", except = { "x" } } assert(#ids == 2 and ids[1] == "c1")`
+	api := &recAPI{private: true, hand: []engine.Card{{ID: "c1", Name: "Goblin One"}, {ID: "c2", Name: "Goblin Two"}}}
+	body := `local cs = ctx.hand_cards{ contains = "Goblin", except = { "x" } }
+		assert(#cs == 2 and cs[1].id == "c1" and cs[1].name == "Goblin One" and cs[2].id == "c2" and cs[2].name == "Goblin Two")`
 	for _, hook := range []string{"choice_options", "on_choice"} {
 		if log := runHook(t, hook, body, api); log != "" {
 			t.Fatalf("%s: log %q", hook, log)
@@ -110,17 +112,17 @@ func TestHandIDsArgsValidated(t *testing.T) {
 	}
 }
 
-func TestHandIDsRaiseOutsidePrivateChoice(t *testing.T) {
-	body := `ctx.hand_ids{ name = "Goblin" }`
+func TestHandCardsRaiseOutsidePrivateChoice(t *testing.T) {
+	body := `ctx.hand_cards{ name = "Goblin" }`
 	for _, hook := range []string{"on_destroyed", "choice_options", "on_choice"} {
 		t.Run(hook+"/not private", func(t *testing.T) {
-			if log := runHook(t, hook, body, &recAPI{}); !strings.Contains(log, "hand_ids") {
-				t.Fatalf("log %q, want a hand_ids script error", log)
+			if log := runHook(t, hook, body, &recAPI{}); !strings.Contains(log, "hand_cards") {
+				t.Fatalf("log %q, want a hand_cards script error", log)
 			}
 		})
 	}
 	// Private fake, but a hook that is not a choice hook.
-	if log := runHook(t, "on_destroyed", body, &recAPI{private: true}); !strings.Contains(log, "hand_ids") {
+	if log := runHook(t, "on_destroyed", body, &recAPI{private: true}); !strings.Contains(log, "hand_cards") {
 		t.Fatalf("on_destroyed private: log %q", log)
 	}
 	for _, trig := range []string{"per_turn", "on_field"} {
@@ -141,8 +143,8 @@ func TestHandIDsRaiseOutsidePrivateChoice(t *testing.T) {
 			} else {
 				r.OnField(&recAPI{private: true}, 0, probe)
 			}
-			if !strings.Contains(l.text(), "hand_ids") {
-				t.Fatalf("log %q, want a hand_ids script error", l.text())
+			if !strings.Contains(l.text(), "hand_cards") {
+				t.Fatalf("log %q, want a hand_cards script error", l.text())
 			}
 		})
 	}
