@@ -43,7 +43,7 @@ const rows: Row[] = [
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */
 const EFFECTS: Record<string, CardEffect[]> = {
   goblin_scout: [{ trigger: "graveyard", text: "rút 1 lá." }],
-  slime: [{ trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." }],
+  slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
 };
 
 /** Summon cost per fixture card, as the server sends it. */

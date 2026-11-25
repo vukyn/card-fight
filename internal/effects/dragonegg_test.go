@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const eggText = "Triệu hồi Dragon Whelp từ tay hoặc deck."
+const eggText = "Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."
 
 // TestDragonEggTextMatchesBehaviour is the anti-drift guard for the card data: Bị phá,
 // with the shipped text.

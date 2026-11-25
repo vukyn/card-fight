@@ -32,7 +32,7 @@ export const SlimeOptions: Story = {
 			"Bỏ qua",
 		]);
 		await expect(dialog.querySelector('[data-card="slime"]')).toHaveAttribute("data-size", "detail");
-		await expect(dialog).toHaveTextContent("Bị phá: có thể triệu hồi 1 Slime con");
+		await expect(dialog).toHaveTextContent("Bị phá: có thể Triệu hồi ĐB 1 Slime con");
 		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
 		// Arrows walk the buttons and wrap at both ends.
 		await userEvent.keyboard("{ArrowDown}");

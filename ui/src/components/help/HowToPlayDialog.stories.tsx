@@ -72,7 +72,7 @@ export const Effects: Story = {
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
 		await waitFor(() => expect(within(dialog).getByText("Hiệu ứng cần chọn")).toBeVisible());
 		const slime = within(dialog).getByTestId("slime-effect");
-		await expect(slime.textContent).toContain("có thể triệu hồi 1 Slime con (ATK 1 / DEF 1).");
+		await expect(slime.textContent).toContain("có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1).");
 		await expect(slime.textContent).toContain("không vào mộ");
 		await expect(dialog.textContent).toContain("rút 1 lá.");
 	},
@@ -100,7 +100,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:"]);
+		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

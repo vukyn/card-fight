@@ -66,6 +66,29 @@ export const OnDarkPanel: Story = {
 	),
 };
 
+const SPECIAL = KEYWORDS.find((keyword) => keyword.id === "special_summon")!;
+
+/** "Triệu hồi ĐB" inside the body is a keyword too: coloured, with the same tooltip; axe checks its contrast. */
+export const SpecialSummonInText: Story = {
+	args: { trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const term = canvas.getByText("Triệu hồi ĐB");
+		await expect(term.closest("[data-effect]")?.textContent).toBe("Bị phá: có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1).");
+		await userEvent.hover(term);
+		await waitFor(() => expect(screen.getByText(SPECIAL.explain)).toBeVisible());
+	},
+};
+
+export const SpecialSummonOnDarkPanel: Story = {
+	...SpecialSummonInText,
+	render: (args) => (
+		<Box p="10" bg="panel.bg" color="panel.fg" w="64">
+			<EffectText {...args} />
+		</Box>
+	),
+};
+
 export const NoKeywords: Story = {
 	args: { keywords: undefined },
 	play: async ({ canvasElement }) => {

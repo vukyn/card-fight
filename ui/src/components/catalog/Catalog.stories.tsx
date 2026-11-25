@@ -125,7 +125,7 @@ export const DetailTwoEffects: Story = {
 				card={{
 					...base("slime"),
 					effects: [
-						{ trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." },
+						{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." },
 						{ trigger: "graveyard", text: "rút 1 lá." },
 					],
 				}}
@@ -135,7 +135,7 @@ export const DetailTwoEffects: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		const rules = canvasElement.querySelector("[data-rules]");
-		await expect(rules?.textContent).toBe("Bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1). · Xuống mộ: rút 1 lá.");
+		await expect(rules?.textContent).toBe("Bị phá: có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1). · Xuống mộ: rút 1 lá.");
 		await expect(rules?.querySelectorAll("[data-effect]").length).toBe(2);
 	},
 };

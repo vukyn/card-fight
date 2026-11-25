@@ -576,11 +576,11 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					<SectionTitle>Hiệu ứng tự động</SectionTitle>
 					<Text>
 						Một số lá có hiệu ứng. Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng <b>từ khoá</b> của nó, cho biết khi nào nó kích hoạt (xem thẻ Từ khoá). Goblin Scout là hiệu ứng
-						tự động: <b>Xuống mộ</b>, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ từ tay ở phase End). Slime hỏi người sở hữu chọn: <b>Bị phá</b>, có thể triệu hồi 1 Slime con (ATK 1 / DEF 1).
+						tự động: <b>Xuống mộ</b>, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ từ tay ở phase End). Slime hỏi người sở hữu chọn: <b>Bị phá</b>, có thể <b>Triệu hồi ĐB</b> 1 Slime con (ATK 1 / DEF 1).
 					</Text>
 					<Bullets
 						items={[
-							"Quy ước cho hiệu ứng triệu hồi: chỉ kích hoạt khi field còn ô trống; không ghi tư thế thì người sở hữu được chọn Tấn công hoặc Phòng thủ.",
+							"Triệu hồi ĐB (Triệu hồi đặc biệt): hiệu ứng đưa quái lên field, chỉ khi còn ô trống; không dùng lượt summon, không trả giá, tấn công được ngay nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.",
 							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
 							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
 							"Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.",
@@ -602,9 +602,8 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Trong lúc ai đó đang chọn, không ai khác làm được gì, kể cả người đang có lượt.",
 							"Lựa chọn là công khai: cả hai bên thấy ai đang chọn và đã chọn gì. Claude chọn thì bàn hiện Claude đang quyết định hiệu ứng.",
 							"Bỏ qua là từ chối, không có gì xảy ra. Không còn ô trống thì không có gì để chọn.",
-							"Slime con không có hiệu ứng, tấn công được ngay trong lượt nó xuất hiện nhưng không đổi thế được trong lượt đó, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
-							"Dragon Egg bị phá trên field: người sở hữu chọn triệu hồi Dragon Whelp Từ tay hoặc Từ deck (chỉ hiện nguồn đang có), ô và thế, hoặc Bỏ qua. Có Từ tay thì đối thủ biết bạn đang cầm Dragon Whelp; lấy từ deck thì deck được xáo lại.",
-							"Lá triệu hồi bằng hiệu ứng không trả giá và không tính là lượt summon; nó tấn công được ngay trong lượt xuất hiện nhưng không đổi thế được trong lượt đó.",
+							"Slime con không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
+							"Dragon Egg bị phá trên field: người sở hữu chọn Triệu hồi ĐB Dragon Whelp Từ tay hoặc Từ deck (chỉ hiện nguồn đang có), ô và thế, hoặc Bỏ qua. Có Từ tay thì đối thủ biết bạn đang cầm Dragon Whelp; lấy từ deck thì deck được xáo lại.",
 						]}
 					/>
 				</Stack>

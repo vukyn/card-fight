@@ -14,6 +14,9 @@ type Keyword struct {
 	Color   string `json:"color"` // theme token name
 	Explain string `json:"explain"`
 	Live    bool   `json:"-"`
+	// InText marks a term used inside an effect's text rather than as its trigger or a card field;
+	// the UI colours its label wherever it appears in an effect body.
+	InText bool `json:"in_text,omitempty"`
 	// Conditions lists the self-destruct conditions; set only on self_destruct.
 	Conditions []Condition `json:"conditions,omitempty"`
 }
@@ -36,6 +39,7 @@ var keywords = []Keyword{
 	{ID: "per_turn", Label: "Mỗi lượt", Color: "keyword.per_turn", Explain: "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2.", Live: true},
 	{ID: "from_graveyard", Label: "Dưới mộ", Color: "keyword.from_graveyard", Explain: "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ.", Live: true},
 	{ID: "on_field", Label: "Trên sân", Color: "keyword.on_field", Explain: `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").`, Live: true},
+	{ID: "special_summon", Label: "Triệu hồi ĐB", Color: "keyword.special_summon", Explain: "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, chỉ khi còn ô trống. Không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện). Quái tấn công được ngay trong lượt đó nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.", Live: true, InText: true},
 }
 
 // Keywords returns every keyword definition, live or not.

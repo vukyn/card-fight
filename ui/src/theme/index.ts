@@ -186,6 +186,7 @@ const config = defineConfig({
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },
+						special_summon: { text: { value: "#86198f" }, textOnDark: { value: "#f0abfc" } },
 					},
 					parchment: {
 					bg: { value: "#f1e4c3" },
