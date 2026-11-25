@@ -13,9 +13,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/vukyn/card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/proctree"
 )
 
 // mcpConfigFile is the empty MCP config inside the chat workdir; with
@@ -102,10 +104,24 @@ func (r CLIRunner) Reply(ctx context.Context, dir, prompt string) (string, error
 	cmd.Env = append(os.Environ(), "CLAUDE_CODE_DISABLE_CLAUDE_MDS=1") // keep ~/.claude/CLAUDE.md out
 	cmd.Stdin = strings.NewReader(prompt)
 	cmd.WaitDelay = 2 * time.Second // do not hang on pipes a killed child left open
+	// The timeout kills the whole process tree, not only claude (AGT-004). Cancel can
+	// run as soon as Start returns, before tree is stored: then kill the child alone.
+	var tree atomic.Pointer[proctree.Tree]
+	cmd.Cancel = func() error {
+		if t := tree.Load(); t != nil {
+			return t.Kill()
+		}
+		return cmd.Process.Kill()
+	}
 	out := &cappedBuffer{max: maxReplyBytes}
 	stderr := &cappedBuffer{max: 2048}
 	cmd.Stdout, cmd.Stderr = out, stderr
-	err := cmd.Run()
+	t, err := proctree.Start(cmd)
+	if err == nil {
+		tree.Store(t)
+		err = cmd.Wait()
+		t.Close()
+	}
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}

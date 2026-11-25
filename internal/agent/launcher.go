@@ -15,6 +15,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
+	"github.com/vukyn/card-fight/internal/proctree"
 )
 
 // mcpToolTimeoutMS bounds one MCP tool call inside the CLI. wait_for_my_turn blocks at
@@ -44,11 +45,12 @@ func statusState(exitCode int, over bool) string {
 type run struct {
 	workdir   string
 	sessionID string
-	reviewing bool          // game over: review pending or running; blocks Start/Restart
-	reviewEnd bool          // the post-game review has finished (or was skipped)
-	stopped   bool          // Stop was called: no review, no restart
-	cmd       *exec.Cmd     // nil when not running
-	done      chan struct{} // closed when the current process has been reaped
+	reviewing bool           // game over: review pending or running; blocks Start/Restart
+	reviewEnd bool           // the post-game review has finished (or was skipped)
+	stopped   bool           // Stop was called: no review, no restart
+	cmd       *exec.Cmd      // nil when not running
+	tree      *proctree.Tree // kills cmd and its descendants (AGT-004); set and cleared with cmd
+	done      chan struct{}  // closed when the current process has been reaped
 }
 
 // Launcher spawns one claude CLI process per match. It implements server.AgentLauncher.
@@ -124,7 +126,7 @@ func (l *Launcher) Restart(m *match.Match) error {
 		}
 		// Kill the running process and wait for pump to reap it (it takes l.mu).
 		if r.cmd.Process != nil {
-			r.cmd.Process.Kill()
+			r.tree.Kill()
 		}
 		done := r.done
 		l.mu.Unlock()
@@ -170,7 +172,7 @@ func (l *Launcher) Stop(m *match.Match) error {
 	var done chan struct{}
 	if r.cmd != nil {
 		if r.cmd.Process != nil {
-			r.cmd.Process.Kill()
+			r.tree.Kill()
 		}
 		done = r.done
 	}
@@ -212,7 +214,7 @@ func (l *Launcher) Close() {
 	var waits []chan struct{}
 	for _, r := range l.runs {
 		if r.cmd != nil && r.cmd.Process != nil {
-			r.cmd.Process.Kill()
+			r.tree.Kill()
 			waits = append(waits, r.done)
 		}
 	}
@@ -246,20 +248,24 @@ func (l *Launcher) spawnLocked(m *match.Match, r *run, prompt, resume string, re
 	if err != nil {
 		return err
 	}
-	if err := cmd.Start(); err != nil {
+	// After a kill, stop waiting on stdout a surviving grandchild may still hold (AGT-004).
+	cmd.WaitDelay = 2 * time.Second
+	tree, err := proctree.Start(cmd)
+	if err != nil {
 		streamLog.Close()
 		return fmt.Errorf("start %s: %w", l.cfg.ClaudeBin, err)
 	}
 	r.cmd = cmd
+	r.tree = tree
 	r.done = make(chan struct{})
 	m.PublishAgent("agent_status", Status{State: "running"})
-	go l.pump(m, r, cmd, stdout, streamLog, tail, review)
+	go l.pump(m, r, cmd, tree, stdout, streamLog, tail, review)
 	return nil
 }
 
 // pump copies stdout lines to agent-stream.jsonl and the UI, then reaps the process
 // and publishes the final agent_status.
-func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader, streamLog *os.File, tail *tailBuffer, review bool) {
+func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, tree *proctree.Tree, stdout io.Reader, streamLog *os.File, tail *tailBuffer, review bool) {
 	sc := bufio.NewScanner(stdout)
 	sc.Buffer(make([]byte, 64*1024), 16*1024*1024)
 	for sc.Scan() {
@@ -284,6 +290,7 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader,
 		io.Copy(io.Discard, stdout) // keep draining so the child is not blocked on a full pipe
 	}
 	waitErr := cmd.Wait()
+	tree.Close()
 	streamLog.Close()
 	code := 0
 	if waitErr != nil {
@@ -299,6 +306,7 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, stdout io.Reader,
 	defer l.mu.Unlock()
 	v, _ := m.View(m.Agent)
 	r.cmd = nil
+	r.tree = nil
 	if review {
 		r.reviewing = false
 		r.reviewEnd = true
@@ -353,7 +361,7 @@ func (l *Launcher) review(m *match.Match) {
 		case <-time.After(l.reviewWait):
 			l.mu.Lock()
 			if r.cmd != nil && r.cmd.Process != nil {
-				r.cmd.Process.Kill()
+				r.tree.Kill()
 			}
 			l.mu.Unlock()
 			<-done

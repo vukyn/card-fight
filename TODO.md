@@ -55,7 +55,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-003` | done | UI checked end to end in a real browser by the owner (2026-11-25) |
 | `AGT-002` | open | `AGT-001` fix not yet measured in a real match |
 | `AGT-003` | refused | No startup check or fallback for `--append-system-prompt-file`; reopen as a new item if a CLI upgrade drops it |
-| `AGT-004` | open | Killing the agent does not reach grandchild processes |
+| `AGT-004` | done | Stopping `claude` kills its whole process tree (process group / Job Object) and `Wait` no longer hangs on an inherited stdout |
 | `AGT-005` | open | A crashed post-game review cannot be restarted |
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
@@ -132,6 +132,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `SRV-005` **`TestNoLeakAcrossTools` now fails on a leaked hand card; before, it could not.**
       Raised 2026-11-22 in the EFX-001 final review: the fixture decks were named `<SECRET-%03d>` / `<AGENT-%03d>`, and the tool results go through `json.Marshal`, which escapes `<` and `>` to `\u003c` / `\u003e`, so `strings.Contains(txt, "<SECRET-001>")` could never match. Measured 2026-11-25: with `get_state` mutated to return the human seat's view (`m.View(1 - me)`), the old test still passed. Closed 2026-11-25: the fixture names are `SECRETx%03d` / `AGENTx%03d` (nothing to escape), and the test now checks a control: every card in the agent's own hand must appear in its `get_state` result, so the search is proven able to match (with the old `<AGENT-…>` names that control fails at once). With the same mutation the test now fails with `get_state leaks human hand card SECRETx003`. `TestNoLeakDuringSetup` was never affected (it searches the bare substring `SECRET`).
       → `internal/mcpserver/tools_test.go` (`setupRules`, `setupToss`, `TestNoLeakAcrossTools`).
+
+- [x] `AGT-004` **Stopping the agent now kills `claude`'s whole process tree, and `Wait` no longer hangs on a stdout a grandchild still holds.**
+      Raised 2026-11-19 in the Task 10 review: `Process.Kill` ended only the direct child, so a wrapper install (Windows `claude.cmd` -> `node.exe`, or any script wrapper) orphaned the real process, whose inherited stdout kept the pipe open; `cmd.Wait` never returned and `Stop` waited its full 10 s, then failed. Unmeasured at the time (no grandchild seen on the owner's machine). Closed 2026-11-25 with all three layers, owner's choice: (1) `cmd.WaitDelay` = 2 s on the agent (the chat already had it); (2) a new package `internal/proctree`: on unix the child gets its own process group (`Setpgid`) and Kill sends `SIGKILL` to the group; (3) on Windows the started child is assigned to a Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, Kill calls `TerminateJobObject`, and a failed job setup falls back to killing the child alone (logged). The launcher (Stop, Restart, Close, the review timeout) and the chat runner's timeout (`cmd.Cancel`) kill through it. Measured with a new `FAKECLAUDE_GRANDCHILD` mode (fakeclaude starts `sleep 30` sharing its stdout): `TestStopKillsGrandchildHoldingStdout` failed on the old launcher with `agent process did not exit after kill (after 10.0s)` and passes in 0.5 s now, grandchild gone; `TestKillEndsGrandchild` (`internal/proctree`) fails when `Setpgid` is turned off. ⚠️ The Windows path is compiled and vetted (`GOOS=windows go vet`) but never run: no Windows machine, and a grandchild created in the instant between `Start` and the job assignment is not covered.
+      → `internal/proctree/`, `internal/agent/launcher.go`, `internal/chat/runner.go`.
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -363,9 +367,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-002` **The `AGT-001` template fix is unmeasured.**
       Raised 2026-11-19. Baseline: 5 calls to the non-existent `mcp__cardfight__end_turn` in E2E 1 (8 turns). Re-run one real match and count; target 0.
-
-- [ ] `AGT-004` **`Process.Kill` on Windows ends only `claude.exe`; a grandchild that inherits stdout keeps the pipe open and `Close` falls back to its 10s timeout.**
-      Raised 2026-11-19 in the Task 10 review. Unmeasured: on this machine `claude` resolves to `claude.exe` and no grandchild was seen. A `.cmd`/node install would orphan node. Fix: Job Object or `cmd.WaitDelay`.
 
 - [ ] `AGT-005` **After game over `Restart` returns "game is over", so a post-game review that crashed cannot be re-run from the UI; that match's lessons are lost.**
       Raised 2026-11-19 (controller ruling R12, kept by R14 for the post-game case). Next match is unaffected.
