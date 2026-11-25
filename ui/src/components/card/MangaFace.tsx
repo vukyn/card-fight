@@ -2,10 +2,11 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
+import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -72,9 +73,9 @@ export function MangaFace({ card, image, rarity, size, atkBonus, keywords }: Fac
 				<CardArt src={image} alt="" fit="tone" />
 			</Box>
 			{showRules && (
-				<Text flexShrink={0} fontSize={spec.effect} fontWeight="700">
+				<FitText fontSize={spec.effect!} maxH={RULES_MAX_H} fontWeight="700">
 					<RulesText card={card} keywords={keywords} tone="light" />
-				</Text>
+				</FitText>
 			)}
 			<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">
 				<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">

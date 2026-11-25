@@ -3,10 +3,11 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
+import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 // Detail size scales with the panel through container units (CardFace makes
 // the card box an inline-size container); the table sizes are fixed pixels.
@@ -84,9 +85,9 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, a
 				{artOverlay}
 			</Box>
 			{showRules && (
-				<Text
-					flexShrink={0}
-					fontSize={spec.effect}
+				<FitText
+					fontSize={spec.effect!}
+					maxH={RULES_MAX_H}
 					fontStyle="italic"
 					px={spec.nameX}
 					py={spec.nameY}
@@ -94,7 +95,7 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, a
 					bg={token ? "token.band" : "parchment.band"}
 				>
 					<RulesText card={card} keywords={keywords} tone="light" />
-				</Text>
+				</FitText>
 			)}
 			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}
 			<Flex flexShrink={0} justify="space-between" fontFamily="body" fontSize={spec.stat} fontWeight="700" lineHeight="1.35">

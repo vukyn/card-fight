@@ -2,10 +2,11 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
 import { hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
+import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -96,9 +97,9 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords }: F
 				gradientTo="transparent"
 			>
 				{showRules && (
-					<Text fontSize={spec.effect} fontStyle="italic" textShadow={TEXT_SHADOW}>
+					<FitText fontSize={spec.effect!} maxH={RULES_MAX_H} fontStyle="italic" textShadow={TEXT_SHADOW}>
 						<RulesText card={card} keywords={keywords} />
-					</Text>
+					</FitText>
 				)}
 				<Flex justify="space-between" fontSize={spec.stat} fontWeight="800" lineHeight="1.35">
 					<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.atk">

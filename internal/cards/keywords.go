@@ -35,7 +35,7 @@ var keywords = []Keyword{
 	{ID: "kill", Label: "Tiêu diệt", Color: "keyword.kill", Explain: "Kích hoạt khi quái này tấn công và phá được một quái của đối phương.", Live: true},
 	{ID: "per_turn", Label: "Mỗi lượt", Color: "keyword.per_turn", Explain: "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2.", Live: true},
 	{ID: "from_graveyard", Label: "Dưới mộ", Color: "keyword.from_graveyard", Explain: "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ.", Live: true},
-	{ID: "on_field", Label: "Trên sân", Color: "keyword.on_field", Explain: `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "ngoại trừ bản thân".`, Live: true},
+	{ID: "on_field", Label: "Trên sân", Color: "keyword.on_field", Explain: `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").`, Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

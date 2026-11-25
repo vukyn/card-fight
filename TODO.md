@@ -81,6 +81,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-012` | done | In-app "Cách chơi" rules guide with illustrations, from the start screen and during a match (`H`) |
 | `WEB-014` | done | Catalog detail: read a card's Lua script and art prompt record in a viewer dialog with copy buttons (`S` / `P`) |
 | `WEB-015` | done | Shop: Enter on a pack tile picks the pack and opens it at once |
+| `WEB-016` | done | Detail card faces: the rules text box is capped and shrinks its font, so long rules no longer shrink the art |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | open | Deck builder |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -209,6 +210,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `EFX-017` **A card can carry several effects: `effects: {script, list: [{trigger, text}, ...]}`, one script defining one hook per listed trigger.**
       Raised 2026-11-25 as the shared prerequisite of `EFX-011`, `EFX-016`, `EFX-018` and `EFX-019`; closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-multi-effects-design.md`, plan `docs/superpowers/plans/2026-11-25-multi-effects.md`). Card YAML `effects:` replaces `effect:` (the old key fails at load); `engine.Card.Effects` + `HasTrigger`, JSON `effects: [{trigger, text}]` on `/api/cards` and in the views. Every hook gets `ctx.trigger`; API permissions key on the trigger (`add_atk` only for `kill` / `per_turn`, so a shared `on_activate` for `per_turn` + `from_graveyard` can branch); `view.decision.trigger` says which effect offered. Load rules: every listed trigger's hook defined, no hook of an unlisted trigger, a trigger at most once per card. The UI shows each effect as its own " · " part. Guards: `internal/effects/multi_test.go`, `internal/cards/cards_test.go`.
+
+- [x] `WEB-016` **On a detail card face, long rules text squeezed the art (Goblin King: two rules parts, the art visibly smaller).**
+      Raised and closed 2026-11-25 by the owner. Two parts: Goblin King's text is shorter (`+1 ATK cho mỗi "Goblin" khác trên sân của bạn.`; "khác" now means "ngoại trừ bản thân" in the counting convention: keyword explain, agent prompt, rules guide), and every detail face (normal, foil, full art, manga) draws its rules in `FitText` (`ui/src/components/card/FitText.tsx`): capped at `RULES_MAX_H` (45cqw, about a third of the card), the font steps down by 5% until the text fits, floor 70%; text still too tall at the floor lifts the cap rather than being cut or scrolled. Refits on resize. Stories `Components/Card/CardFace/LongRules`, `ShortRulesFullSize`.
 
 - [x] `WEB-015` **In the shop, Enter on a pack tile only picked the pack; opening it needed a Tab to `Mở gói`.**
       Raised and closed 2026-11-25 by the owner. `PackTile` takes `onOpen`: Enter (not a repeat) picks the tile's pack and opens it; a click still only picks it, and `Mở gói` stays. Story `Pages/ShopPage/EnterOnTileOpens`.

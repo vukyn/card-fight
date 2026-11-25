@@ -22,6 +22,12 @@ export const CARD_BOX: Record<Exclude<CardSize, "detail">, { w: number; h: numbe
 	hand: { w: 92, h: 128 },
 };
 
+/**
+ * Tallest the rules text may grow on a detail face, about a third of the 63:88 card (in the
+ * card's container width units), so the art keeps the rest; longer rules shrink their font.
+ */
+export const RULES_MAX_H = "45cqw";
+
 export const CARD_RADIUS: Record<CardSize, string> = {
 	board: "6px",
 	hand: "7px",

@@ -262,7 +262,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
     of `name` (equality) or `contains` (substring), 1-40 characters, case-sensitive (Hiện diện's
     matching); counts monsters and tokens on the **owner's own** field, either stance. Optional
     boolean `exclude_self`, default **false**. **Owner convention:** an effect that counts cards
-    counts the card itself unless its text says "ngoại trừ bản thân". Goblin King:
+    counts the card itself unless its text says "khác" (other) or "ngoại trừ bản thân". Goblin King:
     `count_own_field({ contains = "Goblin", exclude_self = true })`.
   - Scripts get no engine state, hand list, deck order or RNG.
 - **Only cards with an effect fire:** the engine emits the `effect` event and calls the hook only

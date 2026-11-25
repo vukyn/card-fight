@@ -614,8 +614,8 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 				<Bullets
 					items={[
 						"Hiệu ứng liên tục, chỉ có tác dụng khi quái ở trên field của bạn; không cần kích hoạt và không có sự kiện.",
-						'Goblin King: +1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân). Một Goblin vào hay rời field thì ATK của King đổi ngay.',
-						'Quy ước: hiệu ứng đếm lá thì tính cả chính lá đó, trừ khi ghi "ngoại trừ bản thân".',
+						'Goblin King: +1 ATK cho mỗi "Goblin" khác trên sân của bạn. Một Goblin vào hay rời field thì ATK của King đổi ngay.',
+						'Quy ước: hiệu ứng đếm lá thì tính cả chính lá đó, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").',
 						"ATK thực tế = ATK của lá + phần cộng Tiêu diệt + phần cộng Trên sân, tối đa 99; ô +N trên bàn là tổng hai phần cộng.",
 					]}
 				/>
