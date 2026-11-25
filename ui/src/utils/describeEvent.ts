@@ -104,7 +104,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "decision": {
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
-			const label = (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
+			const label = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
 			return line(who, plain(` chọn: ${label}`));
 		}
 		case "activate":

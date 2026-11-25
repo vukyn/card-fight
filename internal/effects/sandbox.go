@@ -95,13 +95,60 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		L.Push(lua.LNumber(api.Draw(engine.PlayerID(p), n)))
 		return 1
 	}))
+	if hook == hookOptions || hook == hookChoice {
+		ctx.RawSetString("step", lua.LString(api.Step()))
+	}
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "offer()", 0)
-		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate) || !offerTriggers[trigger] {
-			L.RaiseError("offer is only allowed in %s, %s or %s of a destroyed, graveyard, per_turn or from_graveyard effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hook, trigger)
+		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate && hook != hookChoice) || !offerTriggers[trigger] {
+			L.RaiseError("offer is only allowed in %s, %s, %s or %s of a destroyed, graveyard, per_turn or from_graveyard effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hook, trigger)
 		}
-		api.Offer()
+		step, private := offerArgs(L)
+		api.Offer(step, private)
 		return 0
+	}))
+	ctx.RawSetString("hand_cards", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "hand_cards({name|contains, except})", 1)
+		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
+			L.RaiseError("hand_cards is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
+		}
+		t, ok := L.Get(1).(*lua.LTable)
+		if !ok {
+			L.RaiseError("hand_cards: filter must be a table, got %s", L.Get(1).Type().String())
+		}
+		name := optionalText(L, "hand_cards", t, "name")
+		contains := optionalText(L, "hand_cards", t, "contains")
+		if (name == "") == (contains == "") {
+			L.RaiseError("hand_cards: give exactly one of name or contains")
+		}
+		var except []string
+		switch v := t.RawGetString("except").(type) {
+		case *lua.LNilType:
+		case *lua.LTable:
+			v.ForEach(func(_, e lua.LValue) {
+				s, ok := e.(lua.LString)
+				if !ok {
+					L.RaiseError("hand_cards: except must hold strings, got %s", e.String())
+				}
+				if n := utf8.RuneCountInString(string(s)); n < 1 || n > maxFilterText {
+					L.RaiseError("hand_cards: except names must be 1-%d characters, got %d", maxFilterText, n)
+				}
+				except = append(except, string(s))
+			})
+			if len(except) > maxExcept {
+				L.RaiseError("hand_cards: except holds at most %d names, got %d", maxExcept, len(except))
+			}
+		default:
+			L.RaiseError("hand_cards: except must be a table, got %s", v.String())
+		}
+		out := L.NewTable()
+		for _, c := range api.HandCards(engine.Presence{Name: name, Contains: contains}, except) {
+			card := L.NewTable()
+			card.RawSetString("id", lua.LString(c.ID))
+			card.RawSetString("name", lua.LString(c.Name))
+			out.Append(card)
+		}
+		L.Push(out)
+		return 1
 	}))
 	ctx.RawSetString("free_slots", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "free_slots(player)", 1)
@@ -146,8 +193,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		if !ok {
 			L.RaiseError("count_own_field: filter must be a table, got %s", L.Get(1).Type().String())
 		}
-		name := optionalText(L, t, "name")
-		contains := optionalText(L, t, "contains")
+		name := optionalText(L, "count_own_field", t, "name")
+		contains := optionalText(L, "count_own_field", t, "contains")
 		if (name == "") == (contains == "") {
 			L.RaiseError("count_own_field: give exactly one of name or contains")
 		}
@@ -164,9 +211,9 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "has_card(zone, id)", 2)
-		if hook == hookField {
-			// on_field's result is public on every view: it must not depend on hidden cards.
-			L.RaiseError("has_card is not allowed in %s", hookField)
+		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
+			// It reads hidden cards: only a private decision keeps its options from the opponent.
+			L.RaiseError("has_card is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
 		}
 		zone := zoneArg(L, "has_card", 1)
 		id := stringArg(L, "has_card", 2, "id")
@@ -227,22 +274,72 @@ func intValue(L *lua.LState, fn string, v lua.LValue, name string, lo, hi int) i
 	return int(f)
 }
 
+// maxExcept caps hand_cards' except list.
+const maxExcept = 8
+
+// maxStep caps an offer's step name.
+const maxStep = 32
+
+// offerArgs reads ctx.offer's optional table {step, private}; any other shape is a script error.
+func offerArgs(L *lua.LState) (string, bool) {
+	switch L.GetTop() {
+	case 0:
+		return "", false
+	case 1:
+	default:
+		L.RaiseError("offer takes no argument or one table {step, private}, got %d arguments", L.GetTop())
+	}
+	t, ok := L.Get(1).(*lua.LTable)
+	if !ok {
+		L.RaiseError("offer: argument must be a table {step, private}, got %s", L.Get(1).Type().String())
+	}
+	t.ForEach(func(k, _ lua.LValue) {
+		if ks, ok := k.(lua.LString); !ok || (ks != "step" && ks != "private") {
+			L.RaiseError("offer: unknown key %s (allowed: step, private)", k.String())
+		}
+	})
+	step, private := "", false
+	switch v := t.RawGetString("step").(type) {
+	case *lua.LNilType:
+	case lua.LString:
+		step = string(v)
+		if len(step) > maxStep {
+			L.RaiseError("offer: step must be at most %d characters, got %d", maxStep, len(step))
+		}
+		for _, c := range step {
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_' || c == ':' || c == '-') {
+				L.RaiseError("offer: step %q may only use a-z, 0-9, _, : and -", step)
+			}
+		}
+	default:
+		L.RaiseError("offer: step must be a string, got %s", v.String())
+	}
+	switch v := t.RawGetString("private").(type) {
+	case *lua.LNilType:
+	case lua.LBool:
+		private = bool(v)
+	default:
+		L.RaiseError("offer: private must be a boolean, got %s", v.String())
+	}
+	return step, private
+}
+
 // maxFilterText caps count_own_field's name/contains, like Hiện diện's text.
 const maxFilterText = 40
 
 // optionalText returns t[key] as text of 1-maxFilterText characters, "" when it is absent, or
 // raises a script error for any other value.
-func optionalText(L *lua.LState, t *lua.LTable, key string) string {
+func optionalText(L *lua.LState, fn string, t *lua.LTable, key string) string {
 	switch v := t.RawGetString(key).(type) {
 	case *lua.LNilType:
 		return ""
 	case lua.LString:
 		if n := utf8.RuneCountInString(string(v)); n < 1 || n > maxFilterText {
-			L.RaiseError("count_own_field: %s must be 1-%d characters, got %d", key, maxFilterText, n)
+			L.RaiseError("%s: %s must be 1-%d characters, got %d", fn, key, maxFilterText, n)
 		}
 		return string(v)
 	default:
-		L.RaiseError("count_own_field: %s must be a string, got %s", key, v.String())
+		L.RaiseError("%s: %s must be a string, got %s", fn, key, v.String())
 	}
 	return ""
 }

@@ -167,6 +167,12 @@ cards:
     atk: 6
     def: 5
     rarity: epic
+    cost: { sacrifice: 1, sacrifice_match: { contains: "Goblin" } }
+    effects:
+      script: goblin_queen.lua
+      list:
+        - trigger: per_turn
+          text: 'Triệu hồi ĐB 1 "Goblin" (trừ King, Queen) từ tay.'
     printings:
       - style: normal
         image: goblin_queen.webp

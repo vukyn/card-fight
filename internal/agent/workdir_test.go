@@ -231,11 +231,17 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"không trả giá",
 		"Không dùng lượt summon",
 		"`Từ tay`",
-		"đối thủ biết",
+		"`private`",
+		"từng bước",
+		"Goblin Queen",
+		`Hiến tế (1 "Goblin")`,
 	} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
+	}
+	if strings.Contains(prompt, "đối thủ biết tay và deck") {
+		t.Error("prompt still says the opponent learns the Whelp from the options")
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
 const eggText = "Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."
@@ -21,54 +22,72 @@ func TestDragonEggTextMatchesBehaviour(t *testing.T) {
 	}
 }
 
-func TestDragonEggOptions(t *testing.T) {
+// TestDragonEggStepOptions walks the three steps against a fake API: the private source step
+// (a zone only when it holds a Whelp, skip always), the public slot and stance steps, and
+// the summon at the end.
+func TestDragonEggStepOptions(t *testing.T) {
 	pool, r := loadReal(t)
 	egg := pool["dragon_egg"]
 	l := &logs{}
 	r.logf = l.logf
-	both := &recAPI{free: []int{0, 1, 2}, has: map[string]bool{"hand:dragon_whelp": true, "deck:dragon_whelp": true}}
-	opts := r.ChoiceOptions(both, 0, egg, "destroyed")
-	if len(opts) != 13 || opts[0] != (engine.ChoiceOption{ID: "hand:attack:0", Label: "Từ tay, Tấn công, ô 1"}) ||
-		opts[7] != (engine.ChoiceOption{ID: "deck:defense:0", Label: "Từ deck, Phòng thủ, ô 1"}) ||
-		opts[12] != (engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}) {
-		t.Fatalf("options %+v", opts)
+
+	api := &recAPI{free: []int{0, 2}}
+	r.OnDestroyed(api, 0, egg)
+	if want := []offerRec{{"source", true}}; !reflect.DeepEqual(api.offered, want) {
+		t.Fatalf("offered %+v, want %+v", api.offered, want)
 	}
-	deckOnly := &recAPI{free: []int{2}, has: map[string]bool{"deck:dragon_whelp": true}}
-	want := []engine.ChoiceOption{
-		{ID: "deck:attack:2", Label: "Từ deck, Tấn công, ô 3"},
-		{ID: "deck:defense:2", Label: "Từ deck, Phòng thủ, ô 3"},
-		{ID: "skip", Label: "Bỏ qua"},
+	full := &recAPI{}
+	if r.OnDestroyed(full, 0, egg); full.offers != 0 {
+		t.Fatalf("offered %+v with no free slot", full.offered)
 	}
-	if got := r.ChoiceOptions(deckOnly, 0, egg, "destroyed"); !reflect.DeepEqual(got, want) {
-		t.Fatalf("deck only: %+v", got)
+
+	skip := engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
+	for _, c := range []struct {
+		has  map[string]bool
+		want []engine.ChoiceOption
+	}{
+		{map[string]bool{"hand:dragon_whelp": true, "deck:dragon_whelp": true},
+			[]engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, skip}},
+		{map[string]bool{"deck:dragon_whelp": true}, []engine.ChoiceOption{{ID: "deck", Label: "Từ deck"}, skip}},
+		{nil, []engine.ChoiceOption{skip}},
+	} {
+		api := &recAPI{step: "source", private: true, free: []int{0, 2}, has: c.has}
+		if got := r.ChoiceOptions(api, 0, egg, "destroyed"); !reflect.DeepEqual(got, c.want) {
+			t.Fatalf("source options %+v, want %+v (has %v)", got, c.want, c.has)
+		}
 	}
-	if got := r.ChoiceOptions(&recAPI{free: []int{0, 1, 2}}, 0, egg, "destroyed"); len(got) != 0 {
-		t.Fatalf("no whelp: %+v", got)
+
+	api = &recAPI{step: "source", private: true}
+	r.OnChoice(api, 0, egg, "destroyed", "deck")
+	if want := []offerRec{{"slot:deck", false}}; !reflect.DeepEqual(api.offered, want) {
+		t.Fatalf("offered %+v, want %+v", api.offered, want)
 	}
-	if got := r.ChoiceOptions(&recAPI{has: both.has}, 0, egg, "destroyed"); len(got) != 0 {
-		t.Fatalf("no free slot: %+v", got)
+	api = &recAPI{step: "source", private: true}
+	if r.OnChoice(api, 0, egg, "destroyed", "skip"); api.offers != 0 || len(api.summons) != 0 {
+		t.Fatalf("skip offered %+v summoned %v", api.offered, api.summons)
+	}
+
+	api = &recAPI{step: "slot:deck", free: []int{0, 2}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:2", Label: "Ô 3"}}
+	if got := r.ChoiceOptions(api, 0, egg, "destroyed"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("slot options %+v", got)
+	}
+	r.OnChoice(api, 0, egg, "destroyed", "slot:2")
+	if want := []offerRec{{"stance:deck:2", false}}; !reflect.DeepEqual(api.offered, want) {
+		t.Fatalf("offered %+v, want %+v", api.offered, want)
+	}
+
+	api = &recAPI{step: "stance:deck:2"}
+	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
+	if got := r.ChoiceOptions(api, 0, egg, "destroyed"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("stance options %+v", got)
+	}
+	r.OnChoice(api, 0, egg, "destroyed", "defense")
+	if want := []string{"deck:dragon_whelp:2:defense"}; !reflect.DeepEqual(api.summons, want) || api.offers != 0 {
+		t.Fatalf("summons %v offers %d", api.summons, api.offers)
 	}
 	if l.text() != "" {
 		t.Fatalf("log %q", l.text())
-	}
-}
-
-// TestDragonEggOptionsFitTheLimit is a tripwire: with a Whelp in hand and deck and every slot
-// of a MaxField field free, the Egg's options (2 zones x slots x 2 stances + skip) must still
-// pass engine.ValidateOptions. A larger MaxField would push them past 16 and silently drop the
-// decision; the script then needs fewer options (say, the source and slot as two decisions).
-func TestDragonEggOptionsFitTheLimit(t *testing.T) {
-	pool, r := loadReal(t)
-	l := &logs{}
-	r.logf = l.logf
-	free := make([]int, engine.DefaultRuleset().MaxField)
-	for i := range free {
-		free[i] = i
-	}
-	api := &recAPI{free: free, has: map[string]bool{"hand:dragon_whelp": true, "deck:dragon_whelp": true}}
-	opts := r.ChoiceOptions(api, 0, pool["dragon_egg"], "destroyed")
-	if want := 2*len(free)*2 + 1; len(opts) != want || l.text() != "" {
-		t.Fatalf("%d options (want %d) with MaxField %d, log %q", len(opts), want, len(free), l.text())
 	}
 }
 
@@ -83,7 +102,12 @@ func eggDeck(pool map[string]engine.Card) []engine.Card {
 // destroys the Egg with it.
 func eggKilled(t *testing.T, r *Runner, pool map[string]engine.Card) *engine.Game {
 	t.Helper()
-	g := newGame(t, r, eggDeck(pool), deckOf(ogre))
+	return eggKilledFrom(t, r, newGame(t, r, eggDeck(pool), deckOf(ogre)))
+}
+
+// eggKilledFrom plays eggKilled's moves on g, a fresh game with seat 0 first.
+func eggKilledFrom(t *testing.T, r *Runner, g *engine.Game) *engine.Game {
+	t.Helper()
 	i := slices.IndexFunc(g.View(0).Me.Hand, func(c engine.Card) bool { return c.ID == "dragon_egg" })
 	if i < 0 {
 		t.Fatal("no egg in the opening hand")
@@ -96,22 +120,58 @@ func eggKilled(t *testing.T, r *Runner, pool map[string]engine.Card) *engine.Gam
 	return g
 }
 
-func TestDragonEggHatchesFromDeck(t *testing.T) {
+// whelpInHandGame is a fresh game, seat 0 first, whose opening hand holds an Egg and one of
+// the two Whelps (so the other is in the deck).
+func whelpInHandGame(t *testing.T, r *Runner, pool map[string]engine.Card) *engine.Game {
+	t.Helper()
+	for seed := int64(1); seed < 2000; seed++ {
+		g, err := engine.New(engine.DefaultRuleset(), [2][]engine.Card{eggDeck(pool), deckOf(ogre)}, seed, engine.WithEffects(r))
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		hand := ids(g.View(0).Me.Hand)
+		if g.Current() == 0 && slices.Contains(hand, "dragon_egg") && slices.Contains(hand, "dragon_whelp") {
+			return g
+		}
+	}
+	t.Fatal("no seed with seat 0 first holding an egg and a whelp")
+	return nil
+}
+
+// TestDragonEggSteps: an Egg destroyed with a Whelp in the hand and the deck opens the private
+// source step, then the public slot and stance steps; the Whelp lands from the deck.
+func TestDragonEggSteps(t *testing.T) {
 	pool, r := loadReal(t)
 	l := &logs{}
 	r.logf = l.logf
-	g := eggKilled(t, r, pool)
+	g := eggKilledFrom(t, r, whelpInHandGame(t, r, pool))
 	v := g.View(0)
 	if v.Me.Field[0] != nil {
 		t.Fatalf("egg still on the field: %+v", v.Me.Field[0])
 	}
-	legal := actionIDs(g.LegalActions(0))
-	inHand := slices.ContainsFunc(v.Me.Hand, func(c engine.Card) bool { return c.ID == "dragon_whelp" })
-	if !slices.Contains(legal, "choose:deck:attack:0") || slices.Contains(legal, "choose:hand:attack:0") != inHand {
-		t.Fatalf("legal %v, whelp in hand %v", legal, inHand)
+	skip := engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, skip}
+	if d := v.Decision; d == nil || !d.Private || d.Decider != 0 || !reflect.DeepEqual(d.Options, want) {
+		t.Fatalf("source decision %+v", d)
+	}
+	if len(options(g, 1)) != 0 {
+		t.Fatalf("opponent sees %+v", options(g, 1))
 	}
 	hand := ids(v.Me.Hand)
-	mustApply(t, g, 0, "choose:deck:attack:1")
+
+	mustApply(t, g, 0, "choose:deck")
+	want = []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
+		t.Fatalf("slot decision %+v", d)
+	}
+	mustApply(t, g, 0, "choose:slot:1")
+	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
+	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
+		t.Fatalf("stance decision %+v", d)
+	}
+	evts := mustApply(t, g, 0, "choose:attack")
+
 	after := g.View(0)
 	u := after.Me.Field[1]
 	if u == nil || u.Card.ID != "dragon_whelp" || u.Stance != engine.StanceAttack {
@@ -120,8 +180,27 @@ func TestDragonEggHatchesFromDeck(t *testing.T) {
 	if after.Me.DeckCount != v.Me.DeckCount-1 || !reflect.DeepEqual(ids(after.Me.Hand), hand) {
 		t.Fatalf("deck %d -> %d, hand %v -> %v", v.Me.DeckCount, after.Me.DeckCount, hand, ids(after.Me.Hand))
 	}
+	si := slices.IndexFunc(evts, func(e engine.Event) bool { return e.Type == engine.EvSummon })
+	if si < 0 || evts[si].From != "deck" || si+1 >= len(evts) || evts[si+1].Type != engine.EvShuffle {
+		t.Fatalf("events %+v, want a summon from the deck then a shuffle", evts)
+	}
 	if after.Decision != nil || l.text() != "" {
 		t.Fatalf("decision %+v, log %q", after.Decision, l.text())
+	}
+}
+
+// TestDragonEggNoWhelpStillAsks: with no Whelp anywhere and a slot free the source step still
+// opens (only Bỏ qua), so whether a decision opens says nothing about the hand or the deck.
+func TestDragonEggNoWhelpStillAsks(t *testing.T) {
+	pool, r := loadReal(t)
+	g := eggKilledFrom(t, r, newGame(t, r, deckOf(pool["dragon_egg"]), deckOf(ogre)))
+	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
+	if d := g.View(0).Decision; d == nil || !d.Private || !reflect.DeepEqual(d.Options, want) {
+		t.Fatalf("decision %+v", d)
+	}
+	mustApply(t, g, 0, "choose:skip")
+	if d := g.View(0).Decision; d != nil {
+		t.Fatalf("decision %+v after skip", d)
 	}
 }
 
@@ -175,7 +254,9 @@ func TestDragonEggReplayDeterministic(t *testing.T) {
 	pool, r := loadReal(t)
 	play := func() []engine.Event {
 		g := eggKilled(t, r, pool)
-		mustApply(t, g, 0, "choose:deck:defense:1")
+		mustApply(t, g, 0, "choose:deck")
+		mustApply(t, g, 0, "choose:slot:1")
+		mustApply(t, g, 0, "choose:defense")
 		mustApply(t, g, 1, "end_turn")
 		return g.Log()
 	}

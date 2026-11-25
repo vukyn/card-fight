@@ -444,7 +444,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 							<b>Hiện diện (&quot;XXX&quot;)</b> hoặc <b>Hiện diện (tên có &quot;XXX&quot;)</b>: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái hoặc token, ở stance nào cũng được, mang đúng tên XXX (hoặc tên có chứa XXX). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
 						</>,
 						<>
-							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>.
+							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. <b>Hiến tế (1 &quot;XXX&quot;)</b> chỉ nhận quái có tên chứa XXX; <b>Hiến tế (1 đúng tên &quot;XXX&quot;)</b> chỉ nhận quái đúng tên XXX. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>.
 						</>,
 						<>
 							<b>Trả máu</b>: HP phải lớn hơn số máu phải trả, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
@@ -603,10 +603,12 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 						items={[
 							"Lựa chọn đến sau khi đòn đánh xong. Khi Slime bị phá, người sở hữu chọn ô và tư thế cho Slime con, hoặc chọn Bỏ qua.",
 							"Trong lúc ai đó đang chọn, không ai khác làm được gì, kể cả người đang có lượt.",
-							"Lựa chọn là công khai: cả hai bên thấy ai đang chọn và đã chọn gì. Claude chọn thì bàn hiện Claude đang quyết định hiệu ứng.",
+							"Lựa chọn thường công khai: cả hai bên thấy ai đang chọn và đã chọn gì. Claude chọn thì bàn hiện Claude đang quyết định hiệu ứng.",
+							"Lựa chọn riêng tư: khi đối thủ chọn nguồn là lá trên tay, bạn chỉ thấy họ đang quyết định, không thấy các lựa chọn. Khi họ chọn xong, bạn thấy nhãn đã chọn.",
 							"Bỏ qua là từ chối, không có gì xảy ra. Không còn ô trống thì không có gì để chọn.",
 							"Slime con không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
-							"Dragon Egg bị phá trên field: người sở hữu chọn Triệu hồi ĐB Dragon Whelp Từ tay hoặc Từ deck (chỉ hiện nguồn đang có), ô và thế, hoặc Bỏ qua. Có Từ tay thì đối thủ biết bạn đang cầm Dragon Whelp; lấy từ deck thì deck được xáo lại.",
+							"Dragon Egg bị phá trên field: người sở hữu chọn từng bước. Bước 1 là nguồn: Từ tay, Từ deck (chỉ hiện nguồn đang có) hoặc Bỏ qua; bước 2 là ô; bước 3 là thế Tấn công hoặc Phòng thủ. Bước chọn nguồn là riêng tư và luôn mở khi còn ô trống, kể cả khi không có Dragon Whelp. Lấy từ deck thì deck được xáo lại.",
+							'Goblin Queen (Mỗi lượt): chủ động kích hoạt một lần mỗi lượt, người sở hữu chọn từng bước. Bước 1 là lá Goblin trên tay (không phải King, Queen) hoặc Bỏ qua, bước riêng tư; bước 2 là ô; bước 3 là thế. Goblin Queen cần Hiến tế (1 "Goblin"): hiến tế một quái có tên chứa Goblin.',
 						]}
 					/>
 				</Stack>

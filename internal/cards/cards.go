@@ -143,6 +143,8 @@ type costYAML struct {
 	Sacrifice *int          `yaml:"sacrifice"`
 	HP        *int          `yaml:"hp"`
 	Presence  *presenceYAML `yaml:"presence"`
+	// SacrificeMatch limits which own monsters may be sacrificed; same shape as presence.
+	SacrificeMatch *presenceYAML `yaml:"sacrifice_match"`
 }
 
 // presenceYAML: exactly one of name / contains, 1-maxPresenceText characters after trimming.
@@ -152,6 +154,31 @@ type presenceYAML struct {
 }
 
 const maxPresenceText = 40
+
+// parsePresence validates a presence-shaped cost key (nil in, nil out): exactly one of
+// name / contains, 1-maxPresenceText characters after trimming.
+func parsePresence(file, id, field string, pr *presenceYAML) (*engine.Presence, error) {
+	if pr == nil {
+		return nil, nil
+	}
+	if (pr.Name == nil) == (pr.Contains == nil) {
+		return nil, fmt.Errorf("%s: card %q cost.%s needs exactly one of name or contains", file, id, field)
+	}
+	text, key := "", "name"
+	if pr.Name != nil {
+		text = *pr.Name
+	} else {
+		text, key = *pr.Contains, "contains"
+	}
+	text = strings.TrimSpace(text)
+	if n := utf8.RuneCountInString(text); n < 1 || n > maxPresenceText {
+		return nil, fmt.Errorf("%s: card %q cost.%s.%s must be 1-%d characters", file, id, field, key, maxPresenceText)
+	}
+	if key == "name" {
+		return &engine.Presence{Name: text}, nil
+	}
+	return &engine.Presence{Contains: text}, nil
+}
 
 // Cost ranges: sacrifice 1-maxCostSacrifice, hp 1-maxStat.
 const maxCostSacrifice = 3
@@ -302,29 +329,22 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 			}
 			if c.Cost != nil {
-				if c.Cost.Sacrifice == nil && c.Cost.HP == nil && c.Cost.Presence == nil {
+				if c.Cost.Sacrifice == nil && c.Cost.HP == nil && c.Cost.Presence == nil && c.Cost.SacrificeMatch == nil {
 					return nil, nil, nil, fmt.Errorf("%s: card %q cost needs sacrifice, hp or presence", f, c.ID)
 				}
-				if pr := c.Cost.Presence; pr != nil {
-					if (pr.Name == nil) == (pr.Contains == nil) {
-						return nil, nil, nil, fmt.Errorf("%s: card %q cost.presence needs exactly one of name or contains", f, c.ID)
-					}
-					text, key := "", "name"
-					if pr.Name != nil {
-						text = *pr.Name
-					} else {
-						text, key = *pr.Contains, "contains"
-					}
-					text = strings.TrimSpace(text)
-					if n := utf8.RuneCountInString(text); n < 1 || n > maxPresenceText {
-						return nil, nil, nil, fmt.Errorf("%s: card %q cost.presence.%s must be 1-%d characters", f, c.ID, key, maxPresenceText)
-					}
-					if key == "name" {
-						card.Cost.Presence = &engine.Presence{Name: text}
-					} else {
-						card.Cost.Presence = &engine.Presence{Contains: text}
-					}
+				pr, err := parsePresence(f, c.ID, "presence", c.Cost.Presence)
+				if err != nil {
+					return nil, nil, nil, err
 				}
+				card.Cost.Presence = pr
+				if c.Cost.SacrificeMatch != nil && c.Cost.Sacrifice == nil {
+					return nil, nil, nil, fmt.Errorf("%s: card %q cost.sacrifice_match needs cost.sacrifice", f, c.ID)
+				}
+				sm, err := parsePresence(f, c.ID, "sacrifice_match", c.Cost.SacrificeMatch)
+				if err != nil {
+					return nil, nil, nil, err
+				}
+				card.Cost.SacrificeMatch = sm
 				if v := c.Cost.Sacrifice; v != nil {
 					if *v < 1 || *v > maxCostSacrifice {
 						return nil, nil, nil, fmt.Errorf("%s: card %q cost.sacrifice %d out of range 1-%d", f, c.ID, *v, maxCostSacrifice)

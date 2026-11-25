@@ -35,7 +35,7 @@ func (f *slimeFake) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 		return
 	}
 	for range max(f.offers, 1) {
-		api.Offer()
+		api.Offer("", false)
 	}
 }
 

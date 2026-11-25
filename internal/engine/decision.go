@@ -23,6 +23,10 @@ type offer struct {
 	owner   PlayerID
 	card    Card
 	trigger string // the effect that offered
+	// step names where a multi-step decision is; "" is its first step. It never leaves the engine.
+	step string
+	// private hides the options from the seat that does not decide.
+	private bool
 }
 
 // openNextDecision opens the next queued offer when no decision is open. An offer whose
@@ -35,11 +39,12 @@ func (g *Game) openNextDecision() {
 		}
 		o := g.offers[0]
 		g.offers = g.offers[1:]
-		opts := g.effects.ChoiceOptions(effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger}, o.owner, o.card, o.trigger)
+		api := effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger, step: o.step, private: o.private}
+		opts := g.effects.ChoiceOptions(api, o.owner, o.card, o.trigger)
 		if len(opts) == 0 || ValidateOptions(opts) != nil {
 			continue
 		}
-		g.decision = &Decision{Decider: o.owner, Card: o.card, Trigger: o.trigger, Options: slices.Clone(opts)}
+		g.decision = &Decision{Decider: o.owner, Card: o.card, Trigger: o.trigger, Options: slices.Clone(opts), Private: o.private, Step: o.step}
 		c := o.card
 		g.emit(Event{Player: o.owner, Type: EvDecision, Card: &c, Detail: "open", Trigger: o.trigger})
 	}
@@ -91,24 +96,38 @@ func (g *Game) choiceActions() []Action {
 	return acts
 }
 
-// answer applies the decider's choice: it logs it, runs the answer hook and closes the decision.
+// answer applies the decider's choice: it logs it with the chosen option's label, runs the
+// answer hook and closes the decision. Offers made by the answer hook are the next steps: they
+// go ahead of every offer already queued, in the order they were made.
 func (g *Game) answer(actionID string) {
 	d := g.decision
 	id := strings.TrimPrefix(actionID, "choose:")
+	label := ""
+	if i := slices.IndexFunc(d.Options, func(o ChoiceOption) bool { return o.ID == id }); i >= 0 {
+		label = d.Options[i].Label
+	}
 	c := d.Card
-	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger})
+	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger, Label: label})
 	if g.effects != nil {
-		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger}, d.Decider, d.Card, d.Trigger, id)
+		queued := g.offers
+		g.offers = nil
+		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger, step: d.Step, private: d.Private}, d.Decider, d.Card, d.Trigger, id)
+		g.offers = append(g.offers, queued...)
 	}
 	g.decision = nil
 }
 
-// viewDecision returns a deep copy of the open decision, or nil.
-func (g *Game) viewDecision() *Decision {
+// viewDecision returns a deep copy of the open decision as seat sees it, or nil. A private
+// decision shows its options to the decider only; the other seat gets an empty list.
+func (g *Game) viewDecision(seat PlayerID) *Decision {
 	if g.decision == nil {
 		return nil
 	}
 	d := *g.decision
-	d.Options = slices.Clone(d.Options)
+	if d.Private && seat != d.Decider {
+		d.Options = []ChoiceOption{}
+	} else {
+		d.Options = slices.Clone(d.Options)
+	}
 	return &d
 }

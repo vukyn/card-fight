@@ -20,10 +20,14 @@ const goblinText = "rút 1 lá."
 // recAPI records every Draw call and draws nothing, counts offers and reports free as
 // every player's empty slots.
 type recAPI struct {
-	calls  [][2]int
-	offers int
-	free   []int
-	atk    []int
+	calls   [][2]int
+	offers  int
+	offered []offerRec // every Offer call
+	step    string
+	private bool
+	hand    []engine.Card
+	free    []int
+	atk     []int
 
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
@@ -43,7 +47,21 @@ func (a *recAPI) Draw(p engine.PlayerID, n int) int {
 	return n
 }
 
-func (a *recAPI) Offer() { a.offers++ }
+type offerRec struct {
+	step    string
+	private bool
+}
+
+func (a *recAPI) Offer(step string, private bool) {
+	a.offers++
+	a.offered = append(a.offered, offerRec{step, private})
+}
+
+func (a *recAPI) Step() string { return a.step }
+
+func (a *recAPI) Private() bool { return a.private }
+
+func (a *recAPI) HandCards(engine.Presence, []string) []engine.Card { return a.hand }
 
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 

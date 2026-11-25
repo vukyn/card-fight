@@ -20,7 +20,7 @@ type eggFake struct {
 
 func (f *eggFake) Handles(cardID string) bool { return cardID == "egg" }
 
-func (f *eggFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) { api.Offer() }
+func (f *eggFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", true) }
 
 func (f *eggFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
 func (f *eggFake) OnKill(EffectAPI, PlayerID, Card)             {}
@@ -320,7 +320,7 @@ func TestHasCardOwnerOnly(t *testing.T) {
 	g.hands[agent] = []Card{whelp}
 	g.decks[agent] = []Card{whelp}
 	g.decks[human] = []Card{{ID: "a", Name: "A"}}
-	api := effectAPI{g: g, hook: hookOptions, owner: human, slot: -1}
+	api := effectAPI{g: g, hook: hookOptions, owner: human, slot: -1, private: true}
 	if api.HasCard(ZoneHand, "whelp") || api.HasCard(ZoneDeck, "whelp") {
 		t.Fatal("HasCard saw the opponent's cards")
 	}
