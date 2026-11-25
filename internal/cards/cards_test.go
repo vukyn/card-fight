@@ -556,6 +556,9 @@ func TestShippedCardPrices(t *testing.T) {
 	}
 	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true} // EFX-015
 	for id, card := range pool {
+		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
+			continue
+		}
 		if priced[id] {
 			if id == "goblin_king" && (card.Cost.Sacrifice != 0 || card.Cost.HP != 0 || len(card.SelfDestruct) != 0) {
 				t.Errorf("goblin_king has a price: cost %+v self_destruct %v", card.Cost, card.SelfDestruct)
@@ -600,6 +603,59 @@ func TestTauntParsed(t *testing.T) {
 	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    taunt: true\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with taunt must be a load error")
+	}
+}
+
+func TestUndyingParsed(t *testing.T) {
+	pool, _, err := poolWithCard(t, "    undying: 2\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pool["x"].Undying != 2 {
+		t.Fatalf("Undying = %d", pool["x"].Undying)
+	}
+	for _, bad := range []string{"    undying: 10\n", "    undying: -1\n"} {
+		if _, _, err := poolWithCard(t, bad); err == nil || !strings.Contains(err.Error(), `card "x" undying`) {
+			t.Fatalf("%q: err = %v", bad, err)
+		}
+	}
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    undying: 1\n    printings: [{style: normal}]\n"
+	if _, _, err := poolWithCard(t, tok); err == nil {
+		t.Fatal("token with undying must be a load error")
+	}
+}
+
+func TestRecallParsed(t *testing.T) {
+	pool, _, err := poolWithCard(t, "    recall: true\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !pool["x"].Recall {
+		t.Fatal("Recall not set")
+	}
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    recall: true\n    printings: [{style: normal}]\n"
+	if _, _, err := poolWithCard(t, tok); err == nil {
+		t.Fatal("token with recall must be a load error")
+	}
+}
+
+// TestShippedUndyingRecall pins Bất tử and Thu hồi on the shipped cards (EFX-012, EFX-014).
+func TestShippedUndyingRecall(t *testing.T) {
+	pool, _, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, card := range pool {
+		wantUndying := 0
+		if id == "phoenix_warrior" {
+			wantUndying = 1
+		}
+		if card.Undying != wantUndying || card.Recall != (id == "shadow_assassin") {
+			t.Errorf("card %q undying %d recall %v", id, card.Undying, card.Recall)
+		}
+	}
+	if c := pool["phoenix_warrior"].Cost; c != (engine.Cost{Sacrifice: 2}) {
+		t.Errorf("phoenix_warrior cost %+v, want Hiến tế 2", c)
 	}
 }
 
