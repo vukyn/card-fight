@@ -10,6 +10,7 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 
 - HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed.
 - Mỗi lá tối đa **3** bản trong một deck (các bản in cộng chung). Danh sách giới hạn (`data/limits.yaml`) có thể hạ một lá xuống **2**, **1** bản, hoặc **cấm** hẳn.
+- Deck của bạn (mục "Bộ deck") chỉ dùng **lá bạn đang có**: mỗi bản in không quá số bản trong bộ sưu tập. Claude luôn dùng các deck có sẵn (Aggro, Balanced).
 - Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
 - Đầu ván xào deck rồi tung đồng xu; người thắng chọn **đi trước** hoặc **đi sau**, rồi mỗi người rút **3** lá. Lượt đếm từ 1.
 
@@ -111,7 +112,7 @@ Dragon Egg: **Bị phá**, triệu hồi Dragon Whelp từ tay hoặc deck. Khi 
 ### Chơi trong giao diện
 
 1. `make build-web && make run`, mở http://127.0.0.1:8080.
-2. Chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude".
+2. Chọn deck của bạn (deck có sẵn, hoặc deck bạn tự xây, ghi "của tôi") và deck của Claude (chỉ deck có sẵn), bấm "Bắt đầu đấu với Claude".
 3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Chỉ hành động nằm trong danh sách hợp lệ do engine gửi mới chơi được; giao diện không tự tính luật.
 4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái. Nước đi của Claude được phát lại lần lượt; Space để bỏ qua.
 5. Luật kèm hình minh hoạ có ngay trong game: nút "Cách chơi" ở màn hình chính, nút "Cách chơi" ở panel agent hoặc phím `H` trong trận.
@@ -138,6 +139,22 @@ Dragon Egg: **Bị phá**, triệu hồi Dragon Whelp từ tay hoặc deck. Khi 
 **Chat**: khung chat ở panel phải để tán gẫu với một Claude riêng (không phải Claude đánh bài, nó không đọc chat). Tin tối đa 200 ký tự; Claude trả lời tối đa 3 câu mỗi lượt. Ô chat bị khoá khi Claude đang gõ, khi hết câu của lượt, hoặc khi chat tắt (công tắc Bật/Tắt).
 
 **Chuột**: bấm vào lá bài hoặc nút để chọn/chơi giống Enter; hover để xem chi tiết lá.
+
+### Bộ deck
+
+Từ màn hình chính bấm "Bộ deck" (hoặc mở `#decks`): danh sách deck của bạn, "Tạo deck", "Sửa", "Xoá" (hỏi lại trước khi xoá). Trong trình sửa, lưới lá bài lọc sẵn "Sở hữu: Đã có"; chọn một lá để xem bản in và số bản đang có, Enter (hoặc click) thêm một bản theo bản in đang chọn. Cột deck bên phải liệt kê các dòng (lá, bản in, số bản, `−` / `+`), bộ đếm `N / 30` và luật đầu tiên đang sai (ví dụ `Deck cần đúng 30 lá (đang có 28)`). "Lưu" chỉ bật khi deck hợp lệ: đúng 30 lá, mỗi lá tối đa 3 bản (các bản in cộng chung) hoặc thấp hơn theo danh sách giới hạn, không lá bị cấm, chỉ lá bạn có. Thay đổi chưa lưu được giữ làm bản nháp trên trình duyệt; rời trình sửa khi chưa lưu sẽ hỏi "Bỏ thay đổi chưa lưu?".
+
+| phím | tác dụng |
+|---|---|
+| `←` `↑` `↓` `→` | di chuyển trên lưới lá bài |
+| `Enter` | thêm một bản của lá đang chọn (ở cột deck: thêm một bản của dòng đang chọn) |
+| `[` / `]` | đổi bản in sẽ thêm |
+| `Tab` | chuyển giữa lưới và cột deck |
+| `↑` `↓` (cột deck) | chọn dòng |
+| `Backspace` / `Delete` | bớt một bản của dòng đang chọn |
+| `/` | ô tìm kiếm; `N`: ô tên deck |
+| `Ctrl+S` / `⌘S` | lưu (khi deck hợp lệ) |
+| `Esc` | rời ô nhập; không thì về danh sách (hỏi lại nếu chưa lưu) |
 
 ### Cửa hàng
 

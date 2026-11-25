@@ -14,6 +14,8 @@ export interface CatalogGridProps {
 	onPick(index: number): void;
 	/** Owned copies per card; absent (collection not loaded): no count is shown. */
 	owned?: OwnedCounts;
+	/** Grid columns; defaults to `CATALOG_COLUMNS` (the deck editor uses fewer). */
+	columns?: number;
 }
 
 function Chip({ children }: { children: string }) {
@@ -25,7 +27,7 @@ function Chip({ children }: { children: string }) {
 }
 
 /** Every card as a small face with its collector code and a chip per gap; a click picks it. Keys are the page's job. */
-export function CatalogGrid({ cards, cursor, onPick, owned }: CatalogGridProps) {
+export function CatalogGrid({ cards, cursor, onPick, owned, columns = CATALOG_COLUMNS }: CatalogGridProps) {
 	if (cards.length === 0) {
 		return (
 			<Flex align="center" justify="center" minH="40" textAlign="center">
@@ -36,7 +38,7 @@ export function CatalogGrid({ cards, cursor, onPick, owned }: CatalogGridProps) 
 		);
 	}
 	return (
-		<SimpleGrid columns={CATALOG_COLUMNS} gap="3" justifyItems="center">
+		<SimpleGrid columns={columns} gap="3" justifyItems="center">
 			{cards.map((info, index) => {
 				const first = info.printings[0];
 				const selected = index === cursor;

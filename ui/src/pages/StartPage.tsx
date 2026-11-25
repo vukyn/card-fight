@@ -24,6 +24,8 @@ export interface StartPageProps {
 	onShop?: () => void;
 	/** The `Tra cứu bài` entry was chosen; the app moves to the catalogue (`location.hash = "cards"`). */
 	onCards?: () => void;
+	/** The `Bộ deck` entry was chosen; the app moves to the deck builder (`location.hash = "decks"`). */
+	onDecks?: () => void;
 	/** The signed-in name, shown on the start screen. */
 	username?: string;
 	/** `Đăng xuất` was chosen; the app ends the session. */
@@ -37,7 +39,7 @@ const REAL_API: StartPageApi = { getDecks, createMatch, getCards, getKeywords };
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Deck choice and match creation; a 409 asks before stopping the unfinished match. */
-export function StartPage({ force = false, onStarted, onShop, onCards, username, onLogout, api = REAL_API }: StartPageProps) {
+export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, username, onLogout, api = REAL_API }: StartPageProps) {
 	const [decks, setDecks] = useState<DeckOption[]>([]);
 	const [picked, setPicked] = useState<Record<DeckSeat, string>>({ human: "", agent: "" });
 	const [focused, setFocused] = useState<StartFocus>("human");
@@ -54,8 +56,9 @@ export function StartPage({ force = false, onStarted, onShop, onCards, username,
 			(list) => {
 				if (!alive) return;
 				setDecks(list);
-				// As the legacy client: your deck is the first, Claude's the last.
-				setPicked({ human: list[0]?.key ?? "", agent: list[list.length - 1]?.key ?? "" });
+				// As the legacy client: your deck is the first, Claude's the last shipped one (Claude never plays an account deck).
+				const shipped = list.filter((deck) => !deck.mine);
+				setPicked({ human: list[0]?.key ?? "", agent: shipped[shipped.length - 1]?.key ?? "" });
 			},
 			(failure) => alive && setError(message(failure)),
 		);
@@ -113,6 +116,7 @@ export function StartPage({ force = false, onStarted, onShop, onCards, username,
 				onStart={() => void start(force)}
 				onShop={onShop}
 				onCards={onCards}
+				onDecks={onDecks}
 				onHelp={() => setHelp(true)}
 				username={username}
 				onLogout={onLogout}

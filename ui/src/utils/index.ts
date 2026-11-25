@@ -22,3 +22,5 @@ export * from "./catalog";
 export * from "./rulesLines";
 export * from "./opening";
 export * from "./fences";
+export * from "./deckRules";
+export * from "./deckDraft";

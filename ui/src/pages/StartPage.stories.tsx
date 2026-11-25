@@ -140,3 +140,32 @@ export const Account: Story = {
 		await expect(args.onLogout).toHaveBeenCalledTimes(1);
 	},
 };
+
+/** Your own decks follow the shipped ones in your picker, marked `của tôi`; Claude's picker lists shipped decks only. */
+export const MyDecks: Story = {
+	args: {
+		onDecks: fn(),
+		api: {
+			...api,
+			createMatch: fn(async () => ({ id: "m3" })),
+			getDecks: () => Promise.resolve([...DECKS, { key: "my:7", name: "Bầy Goblin", mine: true }]),
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		const mine = await canvas.findByRole("radiogroup", { name: "Deck của bạn" });
+		const claude = canvas.getByRole("radiogroup", { name: "Deck của Claude" });
+		await waitFor(() => expect(within(mine).getAllByRole("radio")).toHaveLength(4));
+		const own = within(mine).getByRole("radio", { name: /Bầy Goblin/ });
+		await expect(own.querySelector("[data-mine]")).toHaveTextContent("của tôi");
+		await expect(within(claude).getAllByRole("radio")).toHaveLength(3);
+		await expect(within(claude).queryByRole("radio", { name: /Bầy Goblin/ })).toBeNull();
+		// Claude's default is the last shipped deck, never yours.
+		await expect(within(claude).getByRole("radio", { checked: true })).toHaveTextContent("Control");
+		await userEvent.click(own);
+		await userEvent.click(canvas.getByRole("button", { name: "Bắt đầu đấu với Claude" }));
+		await waitFor(() => expect(args.api?.createMatch).toHaveBeenCalledWith({ human_deck: "my:7", agent_deck: "control", force: false }));
+		await userEvent.click(canvas.getByRole("button", { name: "Bộ deck" }));
+		await expect(args.onDecks).toHaveBeenCalledTimes(1);
+	},
+};

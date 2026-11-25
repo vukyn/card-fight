@@ -404,6 +404,20 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   (`utils/packOpening.ts`): an event that does not fit the step changes nothing, so a held Enter
   posts `POST /api/packs/{id}/open` once. Buttons sit in a `data-native-keys` bar and keep their
   own Enter/Space. Every animation is a theme keyframe; under reduced motion each becomes `fadeIn`.
+- **Deck builder keyboard** (`#decks`, `DecksPage` + `DeckEditor` + `useDeckEditorKeys`): `Bộ deck` on the start screen. The
+  list keeps native Tab/Enter on `Tạo deck` / `Sửa` / `Xoá` (confirm `Xoá deck "<tên>"?`); Esc leaves to the start screen. In the
+  editor the keys act on one of two zones, the grid (`EDITOR_COLUMNS` = 4) or the deck column; **Tab / Shift+Tab switch zones** (the
+  editor takes Tab outside form fields, so its buttons are reached by mouse or by their keys). Grid: arrows move, Enter (or a click
+  on a tile) adds one copy of the highlighted card in the printing chosen in the detail, `[` / `]` change that printing (default:
+  the first owned printing, else the card's first). Deck column: `↑`/`↓` select a line, Enter adds one copy of it,
+  `Backspace`/`Delete` remove one. Anywhere: `/` search, `N` the name field, `Ctrl+S` / `⌘S` save (also from inside a field;
+  the browser's save dialog never opens), Esc blurs a field, else leaves (`Bỏ thay đổi chưa lưu?` when dirty). A held key never
+  repeats an add/remove. `+` and Enter are disabled at the copy limit or the owned count (`ui/src/utils/deckRules.ts`, which
+  mirrors the server's rule order only for that and for the live message: **it uses 3 for every card**, since the server does
+  not expose `data/limits.yaml`; the server stays the authority and its 400 shows on save). `Lưu` is enabled only when the
+  deck is legal and the name is 1–40 characters. Unsaved changes live in `localStorage` under
+  `cf:deck-draft:<username>:<id|new>` (every access in try/catch), restored on open with a notice and `Bỏ bản nháp`, and
+  cleared on save or on a confirmed leave.
 
 ## Gotchas
 

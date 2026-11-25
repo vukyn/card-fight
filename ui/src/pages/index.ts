@@ -3,3 +3,4 @@ export * from "./DuelPage";
 export * from "./ShopPage";
 export * from "./CardsPage";
 export * from "./LoginPage";
+export * from "./DecksPage";
