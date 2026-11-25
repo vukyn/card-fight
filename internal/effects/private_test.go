@@ -89,6 +89,8 @@ func TestHandIDsArgsValidated(t *testing.T) {
 		`ctx.hand_ids{ name = string.rep("a", 41) }`,
 		`ctx.hand_ids{ name = "A", except = ` + nine + ` }`,
 		`ctx.hand_ids{ name = "A", except = { 1 } }`,
+		`ctx.hand_ids{ name = "A", except = { "" } }`,
+		`ctx.hand_ids{ name = "A", except = { string.rep("a", 41) } }`,
 		`ctx.hand_ids{ name = "A", except = "x" }`,
 		`ctx.hand_ids("A")`,
 	}

@@ -129,6 +129,9 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 				if !ok {
 					L.RaiseError("hand_ids: except must hold strings, got %s", e.String())
 				}
+				if n := utf8.RuneCountInString(string(s)); n < 1 || n > maxFilterText {
+					L.RaiseError("hand_ids: except names must be 1-%d characters, got %d", maxFilterText, n)
+				}
 				except = append(except, string(s))
 			})
 			if len(except) > maxExcept {
