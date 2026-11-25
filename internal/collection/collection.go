@@ -14,6 +14,9 @@ import (
 // ErrInsufficientFunds means the wallet balance is below the price.
 var ErrInsufficientFunds = errors.New("insufficient funds")
 
+// ErrNegativePrice means Buy was called with a price below zero.
+var ErrNegativePrice = errors.New("negative price")
+
 // Entry is one owned card printing and how many copies the account holds.
 type Entry struct {
 	CardID   string `json:"card_id"`
@@ -64,8 +67,14 @@ func (s *Service) List(ctx context.Context, userID int64) ([]Entry, error) {
 
 // Buy charges price from the account's wallet and adds each pull to its
 // collection, all in one transaction. A balance below price returns
-// ErrInsufficientFunds and changes nothing. It returns the balance after the charge.
+// ErrInsufficientFunds and changes nothing; a negative price returns
+// ErrNegativePrice. A userID with no account yields a foreign-key error. The
+// wallet row is created even at price 0, so a free purchase still leaves one.
+// It returns the balance after the charge.
 func (s *Service) Buy(ctx context.Context, userID int64, price int, pulls []shop.Pull) (int, error) {
+	if price < 0 {
+		return 0, ErrNegativePrice
+	}
 	var after int
 	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 		// The first statement is a write, so the transaction takes SQLite's write

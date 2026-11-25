@@ -134,6 +134,24 @@ func TestBuyChargesPrice(t *testing.T) {
 	}
 }
 
+func TestBuyNegativePrice(t *testing.T) {
+	db := openDB(t)
+	s := New(db)
+	ctx := context.Background()
+	user := newUser(t, db, "bob")
+	seedBalance(t, db, user, 5)
+
+	if _, err := s.Buy(ctx, user, -1, scoutPulls()[:1]); !errors.Is(err, ErrNegativePrice) {
+		t.Fatalf("Buy err = %v, want ErrNegativePrice", err)
+	}
+	if balance, err := s.Balance(ctx, user); err != nil || balance != 5 {
+		t.Fatalf("Balance = %d, %v; want 5, nil", balance, err)
+	}
+	if entries, err := s.List(ctx, user); err != nil || len(entries) != 0 {
+		t.Fatalf("List = %+v, %v; want empty", entries, err)
+	}
+}
+
 func TestBuyRace(t *testing.T) {
 	db := openDB(t)
 	s := New(db)
@@ -142,7 +160,9 @@ func TestBuyRace(t *testing.T) {
 	seedBalance(t, db, user, 5)
 
 	// Each purchase waits after its balance read until the other one has read
-	// too, or 300ms pass. A transaction that holds the write lock before its
+	// too, or 300ms pass. The timeout is expected to fire in a correct
+	// implementation: the second purchase is blocked on the write lock and
+	// cannot arrive until the first commits. A transaction that holds the write lock before its
 	// read keeps the second purchase blocked, so only the timeout releases it;
 	// one that reads first would let both read 5 and both try to spend it.
 	arrived := make(chan struct{}, 2)

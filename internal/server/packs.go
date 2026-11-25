@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"mime"
 	"net/http"
 	"net/url"
 
 	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/collection"
 	"github.com/vukyn/card-fight/internal/shop"
 )
 
@@ -21,6 +23,7 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 		Series   cards.Series                 `json:"series"`
 		Size     int                          `json:"size"`
 		Image    string                       `json:"image,omitempty"`
+		Price    int                          `json:"price"`
 		Slots    []shop.Slot                  `json:"slots"`
 		Printing map[string]int               `json:"printing"`
 		Cards    map[string][]shop.CardChoice `json:"cards"`
@@ -29,7 +32,7 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.Packs != nil {
 		for _, p := range s.cfg.Packs.Packs() {
 			it := item{ID: p.ID, Name: p.Name, Series: cards.Series{Code: p.Series, Name: p.SeriesName},
-				Size: p.Size, Slots: p.Slots, Printing: p.Printing, Cards: s.cfg.Packs.Cards(p.ID)}
+				Size: p.Size, Price: p.Price, Slots: p.Slots, Printing: p.Printing, Cards: s.cfg.Packs.Cards(p.ID)}
 			if p.Image != "" {
 				it.Image = imageURLPrefix + url.PathEscape(p.Image)
 			}
@@ -39,8 +42,10 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// handleOpenPack rolls one pack and answers in reveal order. It has no other
-// effect: nothing is stored and the match seed is never read. The body is
+// handleOpenPack rolls one pack and answers in reveal order. With a collection
+// wired it also charges the pack price and saves the pulls to the session's
+// account in one transaction (402 when the balance is short, the roll
+// discarded); the match seed is never read. The body is
 // ignored beyond being valid JSON, but the JSON content-type guard and body cap
 // match POST /api/matches.
 func (s *Server) handleOpenPack(w http.ResponseWriter, r *http.Request) {
@@ -76,5 +81,49 @@ func (s *Server) handleOpenPack(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"cards": shop.RevealOrder(pulls)})
+	price := 0
+	for _, p := range s.cfg.Packs.Packs() {
+		if p.ID == r.PathValue("id") {
+			price = p.Price
+		}
+	}
+	answer := map[string]any{"cards": shop.RevealOrder(pulls)}
+	if s.cfg.Collection != nil {
+		user, ok := userFrom(r.Context())
+		if !ok {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+			return
+		}
+		balance, err := s.cfg.Collection.Buy(r.Context(), user.ID, price, pulls)
+		if errors.Is(err, collection.ErrInsufficientFunds) {
+			writeJSON(w, http.StatusPaymentRequired, map[string]string{"error": "Không đủ tiền để mở gói"})
+			return
+		}
+		if err != nil {
+			log.Printf("server: save pack: %v", err)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "không lưu được gói"})
+			return
+		}
+		answer["balance"] = balance
+	}
+	writeJSON(w, http.StatusOK, answer)
+}
+
+// handleCollection answers the session user's wallet balance and owned cards.
+func (s *Server) handleCollection(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFrom(r.Context())
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+		return
+	}
+	balance, err := s.cfg.Collection.Balance(r.Context(), user.ID)
+	if err == nil {
+		var entries []collection.Entry
+		if entries, err = s.cfg.Collection.List(r.Context(), user.ID); err == nil {
+			writeJSON(w, http.StatusOK, map[string]any{"balance": balance, "cards": entries})
+			return
+		}
+	}
+	log.Printf("server: read collection: %v", err)
+	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "không đọc được bộ sưu tập"})
 }

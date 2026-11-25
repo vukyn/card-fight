@@ -20,7 +20,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
   `make build`); a fresh checkout has only `internal/web/dist/.gitkeep`, which still compiles
   and tests (the server then has no UI to serve).
 - **Isn't**: a platform clean-arch service. No `internal/domains`, no DI, no fly.toml. The only
-  DB is a small SQLite file (`state/cardfight.db`, accounts and sessions) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
+  DB is a small SQLite file (`state/cardfight.db`: accounts, sessions, collections, wallets) opened through kuery. React/Chakra live only in `ui/`. The platform service conventions do not apply here.
 
 ## Layout
 
@@ -110,6 +110,11 @@ in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host
 - A nil `Config.Auth` disables the gate and the routes: tests only. `cmd/arena` always sets
   `Auth: auth.New(db)`. Server tests log in through `serve(t, s)` (`internal/server/auth_test.go`),
   which wires a real `auth.Service` and gives `ts.Client()` a session cookie.
+
+**Collection** (`COL-004`, spec `docs/superpowers/specs/2026-11-25-collection-design.md`). `internal/collection` keeps each
+account's owned printings and wallet. Opening a pack is one transaction (`Buy`): balance >= price else 402
+`Không đủ tiền để mở gói` with nothing saved (the roll is discarded), then the price is charged and every pull adds 1.
+`GET /api/collection` is gated like the rest of `/api/`. A nil `Config.Collection` saves nothing (tests only; `cmd/arena` sets it).
 
 **The agent child stays sandboxed.** The CLI args are built by `BuildArgs` in
 `internal/agent/workdir.go`:

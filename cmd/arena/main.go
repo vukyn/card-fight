@@ -17,6 +17,7 @@ import (
 	"github.com/vukyn/card-fight/internal/auth"
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/chat"
+	"github.com/vukyn/card-fight/internal/collection"
 	"github.com/vukyn/card-fight/internal/effects"
 	"github.com/vukyn/card-fight/internal/mcpserver"
 	"github.com/vukyn/card-fight/internal/server"
@@ -92,15 +93,16 @@ func main() {
 		AgentDir: *agentDir, ServerURL: url,
 	})
 	cfg := server.Config{
-		RunsDir:   *runs,
-		ImagesDir: filepath.Join(*data, "cards", "images"),
-		ArtDir:    filepath.Join(*data, "cards", "art"),
-		Meta:      meta,
-		Tokens:    tokens,
-		Packs:     packs,
-		UI:        web.FS(),
-		Effects:   runner,
-		Auth:      auth.New(db),
+		RunsDir:    *runs,
+		ImagesDir:  filepath.Join(*data, "cards", "images"),
+		ArtDir:     filepath.Join(*data, "cards", "art"),
+		Meta:       meta,
+		Tokens:     tokens,
+		Packs:      packs,
+		UI:         web.FS(),
+		Effects:    runner,
+		Auth:       auth.New(db),
+		Collection: collection.New(db),
 	}
 	var chatService *chat.Service
 	if *chatOn {
