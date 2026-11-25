@@ -25,7 +25,9 @@ export type BoardEffect =
 	 */
 	| { kind: "summon"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number; from?: "deck" | "grave" }
 	/** The owner's deck was shuffled (match start, or a card taken from the deck by an effect). */
-	| { kind: "shuffle"; owner: EffectOwner };
+	| { kind: "shuffle"; owner: EffectOwner }
+	/** Thu hồi: a unit went back from the field slot `from` to its owner's hand; public, so face up. */
+	| { kind: "return"; owner: EffectOwner; from: CursorPos; card: Card };
 
 const FIELD_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "myField", opponent: "oppField" };
 
@@ -91,6 +93,13 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 			case "shuffle":
 				effects.push({ kind: "shuffle", owner });
 				break;
+			case "protect":
+				// Bất tử kept the unit: its slot shakes, no number (the damage event carries the HP).
+				if (entry.slot !== undefined) effects.push({ kind: "hit", at: { row: FIELD_ROW[owner], idx: entry.slot }, amount: 0 });
+				break;
+			case "return":
+				if (entry.slot !== undefined && entry.card) effects.push({ kind: "return", owner, from: { row: FIELD_ROW[owner], idx: entry.slot }, card: entry.card });
+				break;
 			case "summon": {
 				const summonedCard = entry.card;
 				// The event names the slot it filled; the views are never diffed for it.
@@ -120,9 +129,15 @@ function leftHand(before: Card[], after: Card[], id: string): number | undefined
 	return first >= 0 ? first : undefined;
 }
 
-/** When each of `owner`'s draws in this step leaves the deck: the i-th draw, either seat, waits i × DRAW_STAGGER_MS. */
+/**
+ * When each card flying into `owner`'s hand in this step starts: the i-th draw, either seat, waits
+ * i × DRAW_STAGGER_MS; a Thu hồi return (it appends too) leaves at once. Draws and returns never
+ * share a step (draw phase vs battle), so the hand's last cards are these, in order.
+ */
 export function drawDelays(effects: BoardEffect[], owner: EffectOwner): number[] {
-	return effects.filter((effect) => effect.kind === "draw").flatMap((draw, index) => (draw.owner === owner ? [index * DRAW_STAGGER_MS] : []));
+	const draws = effects.filter((effect) => effect.kind === "draw").flatMap((draw, index) => (draw.owner === owner ? [index * DRAW_STAGGER_MS] : []));
+	const returns = effects.flatMap((effect) => (effect.kind === "return" && effect.owner === owner ? [0] : []));
+	return [...draws, ...returns];
 }
 
 /**

@@ -143,6 +143,24 @@ export const OpeningDeal: Story = {
 	},
 };
 
+/** Thu hồi: your card flies face up from its slot back to your hand. */
+export const Return: Story = {
+	args: { effects: [{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") }] },
+	play: async () => {
+		await waitFor(() => expect(query('[data-effect="return"][data-owner="me"] [data-card="knight"]')).not.toBeNull());
+		await expectPlaysOnce('[data-effect="return"]', "boardFly");
+	},
+};
+
+/** Bất tử: the saved slot shakes with no number; the unit stays. */
+export const Protect: Story = {
+	args: { effects: [{ kind: "hit", at: { row: "oppField", idx: 0 }, amount: 0 }] },
+	play: async () => {
+		await expectPlaysOnce('[data-effect="hit"][data-at="oppField-0"]', "boardShake");
+		await expect(query('[data-effect="hit-amount"]')).toBeNull();
+	},
+};
+
 /** A deck summon then its shuffle: the card flies to its slot, then the deck shuffles. */
 export const DeckShuffle: Story = {
 	args: {

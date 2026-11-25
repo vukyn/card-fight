@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameEvent, PlayerView, SideView, Unit } from "@/types";
 import { card } from "@/fixtures";
 import { DRAW_STAGGER_MS } from "@/consts";
-import { boardEffects, handArrivals, type BoardEffect } from "./boardEffects";
+import { boardEffects, drawDelays, handArrivals, type BoardEffect } from "./boardEffects";
 import type { Step } from "./replay";
 
 const unit = (id: string): Unit => ({ card: card(id), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false });
@@ -58,6 +58,22 @@ describe("boardEffects", () => {
 		expect(boardEffects(step, 0)[0]).toEqual({ kind: "arrow", from: { row: "oppField", idx: 1 }, to: { row: "myField", idx: 0 } });
 	});
 
+	it("a Bất tử save shakes the saved slot; a Thu hồi return flies the card from its slot", () => {
+		const before = view({ field: [unit("knight")] }, { field: [null, null, unit("archer")] });
+		const step: Step = {
+			entries: [
+				ev(1, { type: "protect", player: 1, card: card("archer"), slot: 2 }),
+				ev(2, { type: "return", player: 0, card: card("knight"), slot: 0 }),
+			],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "hit", at: { row: "oppField", idx: 2 }, amount: 0 },
+			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") },
+		]);
+	});
 	it("mutual destroy resolves both slots from before", () => {
 		const before = view({ field: [unit("wolf_pup"), unit("knight")] }, { field: [unit("archer"), unit("wolf_pup")] });
 		const step: Step = {
@@ -297,6 +313,12 @@ describe("handArrivals", () => {
 
 	it("leaves the cards already in your hand alone", () => {
 		expect(handArrivals([{ kind: "draw", owner: "me", card: card("knight") }], 4)).toEqual([{ idx: 3, delay: 0 }]);
+	});
+
+	it("counts a Thu hồi return as a card arriving in the hand", () => {
+		const back: BoardEffect = { kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") };
+		expect(handArrivals([back], 3)).toEqual([{ idx: 2, delay: 0 }]);
+		expect(drawDelays([{ ...back, owner: "opponent" }], "opponent")).toEqual([0]);
 	});
 
 	it("is empty without a draw of yours", () => {

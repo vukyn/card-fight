@@ -24,7 +24,7 @@ export interface EffectsLayerProps {
 type Placed = (
 	| { kind: "arrow"; from: DOMRect; to: DOMRect }
 	| { kind: "hit"; at: string; rect: DOMRect; amount: number }
-	| { kind: "destroy" | "draw" | "summon"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card }
+	| { kind: "destroy" | "draw" | "summon" | "return"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card }
 	| { kind: "shuffle"; owner: EffectOwner; rect: DOMRect }
 ) & {
 	/** When the item starts, in ms after the step: the i-th draw waits i × DRAW_STAGGER_MS, a shuffle waits for the flights before it. */
@@ -84,6 +84,14 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 				if (from && to) placed.push({ kind: "draw", owner: effect.owner, from, to, card: effect.card, delay: draws++ * DRAW_STAGGER_MS });
 				break;
 			}
+			case "return": {
+				// Thu hồi: from the slot it left to its owner's hand (your newest copy of it, or Claude's counter).
+				const from = rect(targetSelector(effect.from));
+				const cards = effect.owner === "me" ? root.querySelectorAll(ANCHOR.handCard(effect.card.id)) : undefined;
+				const to = cards?.[cards.length - 1]?.getBoundingClientRect() ?? rect(ANCHOR.hand(effect.owner));
+				if (from && to) placed.push({ kind: "return", owner: effect.owner, from, to, card: effect.card, delay: 0 });
+				break;
+			}
 			case "shuffle": {
 				const deck = rect(ANCHOR.pile(effect.owner, "deck"));
 				if (deck) placed.push({ kind: "shuffle", owner: effect.owner, rect: deck, delay: flightsEnd() });
@@ -117,7 +125,7 @@ const centre = (box: DOMRect) => ({ x: box.left + box.width / 2, y: box.top + bo
  * flies face down and turns face up only for the second half, as it lands: the card is public
  * once it is on the field, never before.
  */
-function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" }>; catalog?: Record<string, CardInfo> }) {
+function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" | "return" }>; catalog?: Record<string, CardInfo> }) {
 	const hiddenUntilLanding = item.kind === "summon" && item.owner === "opponent";
 	const [landed, setLanded] = useState(!hiddenUntilLanding);
 	useEffect(() => {
