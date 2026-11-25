@@ -6,7 +6,7 @@ import { DeckEditor, DeckList } from "@/components/decks";
 import { ConfirmDialog } from "@/components/duel";
 import { createMyDeck, deleteMyDeck, getCards, getCollection, getKeywords, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
 import { isTyping } from "@/hooks";
-import { ownedCounts, type OwnedCounts } from "@/utils";
+import { clearDeckDraft, deckDraftKey, ownedCounts, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Keyword, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
 
 export interface DecksPageApi {
@@ -111,6 +111,8 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 		setError(undefined);
 		try {
 			await apiRef.current.deleteMyDeck(deck.id);
+			// A draft of a deleted deck would come back if the id were ever reused; storage failures are ignored inside.
+			if (username !== undefined) clearDeckDraft(deckDraftKey(username, deck.id), draftStorage);
 		} catch (failure) {
 			setError(message(failure));
 		}

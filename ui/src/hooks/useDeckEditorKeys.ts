@@ -53,6 +53,9 @@ export function deckEditorKeyDown(e: KeyboardEvent, o: DeckEditorKeysOptions): v
 	}
 	switch (e.key) {
 		case "Tab":
+			// On a button, a link or a native-keys region Tab moves focus as usual, so every button stays reachable;
+			// on the page itself, a grid tile or a deck line it switches the zone the arrows act on.
+			if (keepsNativeKeys(e.target)) return;
 			e.preventDefault();
 			o.setZone(o.zone === "grid" ? "deck" : "grid");
 			return;

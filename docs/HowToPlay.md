@@ -142,7 +142,7 @@ Dragon Egg: **Bị phá**, triệu hồi Dragon Whelp từ tay hoặc deck. Khi 
 
 ### Bộ deck
 
-Từ màn hình chính bấm "Bộ deck" (hoặc mở `#decks`): danh sách deck của bạn, "Tạo deck", "Sửa", "Xoá" (hỏi lại trước khi xoá). Trong trình sửa, lưới lá bài lọc sẵn "Sở hữu: Đã có"; chọn một lá để xem bản in và số bản đang có, Enter (hoặc click) thêm một bản theo bản in đang chọn. Cột deck bên phải liệt kê các dòng (lá, bản in, số bản, `−` / `+`), bộ đếm `N / 30` và luật đầu tiên đang sai (ví dụ `Deck cần đúng 30 lá (đang có 28)`). "Lưu" chỉ bật khi deck hợp lệ: đúng 30 lá, mỗi lá tối đa 3 bản (các bản in cộng chung) hoặc thấp hơn theo danh sách giới hạn, không lá bị cấm, chỉ lá bạn có. Thay đổi chưa lưu được giữ làm bản nháp trên trình duyệt; rời trình sửa khi chưa lưu sẽ hỏi "Bỏ thay đổi chưa lưu?".
+Từ màn hình chính bấm "Bộ deck" (hoặc mở `#decks`): danh sách deck của bạn, "Tạo deck", "Sửa", "Xoá" (hỏi lại trước khi xoá). Trong trình sửa, lưới lá bài lọc sẵn "Sở hữu: Đã có"; chọn một lá để xem bản in và số bản đang có, Enter (hoặc click) thêm một bản theo bản in đang chọn. Cột deck bên phải liệt kê các dòng (lá, bản in, số bản, `−` / `+`), bộ đếm `N / 30` và luật đầu tiên đang sai (ví dụ `Deck cần đúng 30 lá (đang có 28)`). "Lưu" chỉ bật khi deck đủ đúng 30 lá, mỗi lá tối đa 3 bản (các bản in cộng chung), chỉ lá bạn có. Danh sách giới hạn (lá chỉ được 2, 1 bản hoặc bị cấm) do máy chủ kiểm tra khi lưu: deck vượt giới hạn bị từ chối và lý do hiện ngay dưới nút "Lưu". Thay đổi chưa lưu được giữ làm bản nháp trên trình duyệt; rời trình sửa khi chưa lưu sẽ hỏi "Bỏ thay đổi chưa lưu?".
 
 | phím | tác dụng |
 |---|---|

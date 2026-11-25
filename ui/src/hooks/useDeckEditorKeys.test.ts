@@ -56,6 +56,31 @@ describe("deckEditorKeyDown", () => {
 		deckEditorKeyDown(press("Tab", { shiftKey: true }).event, deck);
 		expect(deck.setZone).toHaveBeenCalledWith("grid");
 	});
+	it("Tab on a button keeps its native focus move; on a grid tile it switches the zone", () => {
+		class FakeButton {
+			isTile: boolean;
+			constructor(isTile = false) {
+				this.isTile = isTile;
+			}
+			closest(selector: string) {
+				return selector === "[data-catalog-tile]" && !this.isTile ? null : this;
+			}
+		}
+		vi.stubGlobal("Element", FakeButton);
+		try {
+			const o = options();
+			const onButton = press("Tab", { target: new FakeButton() as unknown as EventTarget });
+			deckEditorKeyDown(onButton.event, o);
+			expect(onButton.preventDefault).not.toHaveBeenCalled();
+			expect(o.setZone).not.toHaveBeenCalled();
+			const onTile = press("Tab", { target: new FakeButton(true) as unknown as EventTarget });
+			deckEditorKeyDown(onTile.event, o);
+			expect(onTile.preventDefault).toHaveBeenCalled();
+			expect(o.setZone).toHaveBeenCalledWith("deck");
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
 	it("deck: ↑↓ select a line (clamped), Backspace/Delete remove one, Enter adds one", () => {
 		const o = options({ zone: "deck", line: 2 });
 		deckEditorKeyDown(press("ArrowDown").event, o);

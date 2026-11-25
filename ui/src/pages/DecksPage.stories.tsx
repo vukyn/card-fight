@@ -11,6 +11,21 @@ const DECKS: MyDeckSummary[] = [
 	{ id: 2, name: "Rồng lửa", updated_at: "2026-11-24T08:00:00Z", size: 30 },
 ];
 
+/** An in-memory draft store, so the story can see what the page left behind. */
+function memoryStorage(seed: Record<string, string> = {}): Storage {
+	const items = new Map(Object.entries(seed));
+	return {
+		get length() {
+			return items.size;
+		},
+		clear: () => items.clear(),
+		getItem: (key) => items.get(key) ?? null,
+		key: (index) => [...items.keys()][index] ?? null,
+		removeItem: (key) => void items.delete(key),
+		setItem: (key, value) => void items.set(key, value),
+	};
+}
+
 const onBack = fn();
 const deleteMyDeck = fn(async () => undefined);
 
@@ -69,8 +84,11 @@ export const Empty: Story = {
 	},
 };
 
-/** `Xoá` asks `Xoá deck "<tên>"?`; Huỷ keeps the deck, Xoá deletes it. */
+const DELETE_DRAFTS = memoryStorage({ "cf:deck-draft:vu:1": JSON.stringify({ name: "Bầy Goblin", cards: [] }), "cf:deck-draft:vu:2": "{}" });
+
+/** `Xoá` asks `Xoá deck "<tên>"?`; Huỷ keeps the deck, Xoá deletes it and drops that deck's draft only. */
 export const DeleteConfirm: Story = {
+	args: { username: "vu", draftStorage: DELETE_DRAFTS },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(await canvas.findByRole("button", { name: "Xoá Bầy Goblin" }));
@@ -82,6 +100,8 @@ export const DeleteConfirm: Story = {
 		const again = await screen.findByRole("alertdialog", { name: 'Xoá deck "Bầy Goblin"?' });
 		await userEvent.click(within(again).getByRole("button", { name: "Xoá" }));
 		await waitFor(() => expect(deleteMyDeck).toHaveBeenCalledWith(1));
+		await waitFor(() => expect(DELETE_DRAFTS.getItem("cf:deck-draft:vu:1")).toBeNull());
+		await expect(DELETE_DRAFTS.getItem("cf:deck-draft:vu:2")).not.toBeNull();
 	},
 };
 
