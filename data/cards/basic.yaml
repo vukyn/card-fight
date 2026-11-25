@@ -123,6 +123,11 @@ cards:
     rarity: rare
     printings:
       - style: normal
+        image: stone_golem.webp
+      - style: foil
+        image: stone_golem.webp
+      - style: fullart
+        image: stone_golem.webp
   - id: forest_guardian
     no: 10
     name: Forest Guardian

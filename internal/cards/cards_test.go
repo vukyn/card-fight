@@ -169,6 +169,34 @@ func TestMissingSeriesRejected(t *testing.T) {
 	}
 }
 
+func TestCardNameRequired(t *testing.T) {
+	for name, repl := range map[string]string{
+		"empty":    "name: ''",
+		"blank":    "name: '   '",
+		"too long": "name: " + strings.Repeat("x", 31),
+	} {
+		_, _, err := poolFrom(t, strings.Replace(slimeYAML, "name: Slime", repl, 1))
+		if err == nil || !strings.Contains(err.Error(), "slime") || !strings.Contains(err.Error(), "name must be 1-30 characters") {
+			t.Fatalf("%s: err=%v", name, err)
+		}
+	}
+}
+
+func TestCardNameTrimmedAndThirtyAccepted(t *testing.T) {
+	pool, _, err := poolFrom(t, strings.Replace(slimeYAML, "name: Slime", "name: '  "+strings.Repeat("x", 30)+" '", 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["slime"].Name; got != strings.Repeat("x", 30) {
+		t.Fatalf("name = %q, want trimmed 30 x", got)
+	}
+}
+
+func TestUnknownCardFieldRejected(t *testing.T) {
+	_, _, err := poolFrom(t, strings.Replace(slimeYAML, "name: Slime", "name: Slime\n    atck: 5", 1))
+	wantErr(t, err, "atck")
+}
+
 func TestDuplicateNoInSeriesRejected(t *testing.T) {
 	yml := slimeYAML + "  - { id: other, no: 1, name: O, atk: 1, def: 1, rarity: rare, printings: [{style: normal}] }\n"
 	_, _, err := poolFrom(t, yml)

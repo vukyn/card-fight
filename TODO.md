@@ -52,14 +52,14 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RPL-001` | open | Replay a match from `log.jsonl` |
 | `AGT-001` | done | Agent called a non-existent `end_turn` tool — DONE: template now says action ids are not tools (unverified against a real run) |
 | `WEB-002` | done | `reason` was stamped on every event of an apply (log.jsonl, WS, get_history), not only over WS — DONE: only the action's own event carries it |
-| `WEB-003` | open | UI never checked in a real browser |
+| `WEB-003` | done | UI checked end to end in a real browser by the owner (2026-11-25) |
 | `AGT-002` | open | `AGT-001` fix not yet measured in a real match |
 | `AGT-003` | open | Launcher depends on `--append-system-prompt-file`, absent from `claude --help` |
 | `AGT-004` | open | Killing the agent does not reach grandchild processes |
 | `AGT-005` | open | A crashed post-game review cannot be restarted |
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
-| `CRD-002` | open | YAML loader accepts unknown fields and empty names |
+| `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `SRV-001` | open | A force-replaced match stays in the server map and still accepts plays |
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
@@ -68,7 +68,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `SRV-005` | open | `TestNoLeakAcrossTools` is vacuous for card names (escaped markers never match) |
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
-| `WEB-006` | open | The 20 cards have no art |
+| `WEB-006` | done | Every card has art (Stone Golem last, 2026-11-25) |
 | `RUL-003` | done | Player cannot choose which empty field slot a summon goes to |
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | done | Banter chat between agent and player, no effect on strategy |
@@ -101,7 +101,17 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidden views, YAML cards/decks, match coordinator with `log.jsonl`, HTTP/WebSocket server with a plain HTML UI, MCP tools for the agent, a launcher that spawns one `claude` CLI session per match and streams it to the panel, and a post-game review that rewrites `agent/lessons.md`. Verified by `go test ./... -race` and one real match against Claude (E2E 1 in `docs/notes/claude-cli-spike.md`). The capabilities themselves predate the code scheme and carry no codes.
 
 - [x] `WEB-001` **The UI is now React (`ui/`), embedded in the binary via `internal/web`; the vanilla `web/` is gone.**
-      Raised 2026-11-19 out of spec section 10; closed 2026-11-20 with phase 2 of the UI rebuild (spec `docs/superpowers/specs/2026-11-19-ui-rebuild-design.md`). `WEB-003` (never exercised in a real browser) stays open until checked against the new UI.
+      Raised 2026-11-19 out of spec section 10; closed 2026-11-20 with phase 2 of the UI rebuild (spec `docs/superpowers/specs/2026-11-19-ui-rebuild-design.md`). `WEB-003` (never exercised in a real browser) stayed open until checked against the new UI; closed 2026-11-25.
+
+- [x] `WEB-003` **The browser UI has been played end to end in a real browser.**
+      Raised 2026-11-19: E2E 1 ran with a WebSocket driver because nobody could click, so panel rendering, button enabling and reload behaviour were unchecked, and the final-review UI fixes ("Ván mới", WS give-up after 3 failures, agent_status exit code/stderr, error message kept) were checked only with a fake-DOM Node script (15/15). Closed 2026-11-25: the owner played a full match against Claude in Chrome on the React UI at `8de4653` (`make build`, accounts and deck builder included) and reported it working. ⚠️ Owner-reported, not instrumented: no automated browser test exists, and the agent's own attempt that day was blocked by a Chrome extension (`Cannot access a chrome-extension:// URL of different extension`), so nothing here is a recorded per-feature checklist.
+
+- [x] `WEB-006` **Every card now has art: all 21 cards and `slime_token` declare `image:` on every printing.**
+      Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games. Closed 2026-11-25 when Stone Golem, the last card without art, got its image (`stone_golem.webp` for `normal`, `foil`, `fullart`). Each image has its prompt in `data/cards/art/<card_id>.md`; manga images not yet used by a printing are kept there too.
+
+- [x] `CRD-002` **The YAML loader is strict: an unknown field (typo `atck: 5`) is a load error, and a card name must be 1-30 characters after trimming.**
+      Raised 2026-11-19 in the Task 6 review, as "an unknown field silently loads as ATK 0, and an empty `name` is accepted". ⚠️ The first half was already fixed and the entry was never updated: `decodeStrict` (`KnownFields(true)`) came with the card printings change (`6efb354`, `COL-001`) and covers card, deck and `limits.yaml` files. The second half was still true on 2026-11-25: tokens checked 1-30 characters, cards checked nothing. Closed 2026-11-25: cards now trim the name and require 1-30 characters, the same rule as tokens (longest shipped name: 16). Tests: `TestCardNameRequired` (empty, blank, 31 characters), `TestCardNameTrimmedAndThirtyAccepted`, `TestUnknownCardFieldRejected` (pins the `atck` case).
+      → `internal/cards/cards.go`.
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -345,9 +355,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
 
-- [ ] `WEB-003` **The browser UI was not exercised end to end.**
-      Raised 2026-11-19: E2E 1 ran with a WebSocket driver because nobody could click. Panel rendering, button enabling and reload behaviour in a real browser are unchecked. The final-review UI fixes ("Ván mới", WS give-up after 3 failures, agent_status exit code/stderr, error message kept) were checked only with a fake-DOM Node script (15/15).
-
 - [ ] `AGT-002` **The `AGT-001` template fix is unmeasured.**
       Raised 2026-11-19. Baseline: 5 calls to the non-existent `mcp__cardfight__end_turn` in E2E 1 (8 turns). Re-run one real match and count; target 0.
 
@@ -366,10 +373,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
-
-- [ ] `CRD-002` **The YAML loader is not strict: an unknown field (typo `atck: 5`) silently loads as ATK 0, and an empty `name` is accepted.**
-      Raised 2026-11-19 in the Task 6 review. Matters for spec goal 2 (custom cards). Fix: `yaml.Decoder.KnownFields(true)` and a name check.
-      → `internal/cards/cards.go`.
 
 - [ ] `SRV-001` **After a forced "Ván mới", the old match stays in the server map with its log closed; a stale tab can still apply human plays (log write then fails) and the match is never freed.**
       Raised 2026-11-19 in the final fix wave. No integrity or security impact: the old agent is killed and cannot be restarted. Fix: remove the old match from the map and reject plays on closed matches.
@@ -390,9 +393,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-004` **The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.**
       Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
-
-- [ ] `WEB-006` **The 20 cards have no art.**
-      Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games.
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, every pack costs 0, and there is no pity or duplicate rule.**
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. Needs the per-account collection of `COL-004` first.

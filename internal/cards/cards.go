@@ -271,6 +271,10 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if _, dup := pool[c.ID]; dup {
 				return nil, nil, nil, fmt.Errorf("%s: duplicate card id %q", f, c.ID)
 			}
+			c.Name = strings.TrimSpace(c.Name)
+			if n := len([]rune(c.Name)); n < 1 || n > 30 {
+				return nil, nil, nil, fmt.Errorf("%s: card %q name must be 1-30 characters", f, c.ID)
+			}
 			if c.ATK < 0 || c.ATK > maxStat || c.DEF < 0 || c.DEF > maxStat {
 				return nil, nil, nil, fmt.Errorf("%s: card %q stats out of range 0-%d (atk=%d def=%d)", f, c.ID, maxStat, c.ATK, c.DEF)
 			}
