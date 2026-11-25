@@ -148,6 +148,50 @@ export const WithEffect: Story = {
 	},
 };
 
+const LONG_RULES: Partial<Card> = {
+	taunt: true,
+	cost: { sacrifice: 2, hp: 3, presence: { contains: "Goblin" } },
+	self_destruct: ["after_attack", "own_turn_end", "targeted"],
+	effects: [
+		{ trigger: "destroyed", text: "triệu hồi 1 Squire từ tay hoặc deck vào ô trống bất kỳ trên field của bạn, rồi xáo deck." },
+		{ trigger: "on_field", text: '+1 ATK cho mỗi quái khác trên field của bạn có tên chứa "Goblin" hoặc "Knight" (ngoại trừ bản thân).' },
+		{ trigger: "graveyard", text: "rút 2 lá, rồi bỏ 1 lá trên tay xuống mộ." },
+	],
+};
+
+/** Rules far longer than any shipped card: the text box keeps its cap and shrinks its font, so the art keeps its share. */
+export const LongRules: Story = {
+	render: () => <Showcase render={(style) => <AllSizes id="dragon_whelp" style={style} rules={LONG_RULES} />} />,
+	play: async ({ canvasElement }) => {
+		const boxes = [...canvasElement.querySelectorAll<HTMLElement>("[data-fit-text]")];
+		await expect(boxes.length).toBeGreaterThan(0);
+		await waitFor(() => {
+			for (const box of boxes) {
+				const face = box.closest<HTMLElement>('[data-size="detail"]');
+				expect(face).not.toBeNull();
+				const scale = Number(box.dataset.fit);
+				expect(scale).toBeLessThan(1);
+				expect(scale).toBeGreaterThanOrEqual(0.7);
+				// The text is never cut: everything it holds is shown.
+				expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
+				// Above the floor the box keeps its cap, about a third of the card (45cqw of a 63:88 card).
+				if (scale > 0.7) expect(box.offsetHeight).toBeLessThanOrEqual(face!.offsetHeight * 0.34);
+				else expect(box.style.maxHeight).toBe("none");
+			}
+		});
+	},
+};
+
+/** A short effect keeps its full font size. */
+export const ShortRulesFullSize: Story = {
+	render: () => <Showcase render={(style) => <AllSizes id="dragon_whelp" style={style} rules={RULES} />} />,
+	play: async ({ canvasElement }) => {
+		const boxes = [...canvasElement.querySelectorAll<HTMLElement>("[data-fit-text]")];
+		await expect(boxes.length).toBeGreaterThan(0);
+		for (const box of boxes) await expect(box.dataset.fit).toBe("1");
+	},
+};
+
 function DefenseRow({ style }: { style: PrintingStyle }) {
 	const golem = artOf("stone_golem", style);
 	const wolf = artOf("wolf_pup", style);

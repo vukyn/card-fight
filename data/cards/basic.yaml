@@ -302,7 +302,7 @@ cards:
       script: goblin_king.lua
       list:
         - trigger: on_field
-          text: '+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân).'
+          text: '+1 ATK cho mỗi "Goblin" khác trên sân của bạn.'
     printings:
       - style: normal
         image: goblin_king.webp

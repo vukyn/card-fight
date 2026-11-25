@@ -62,7 +62,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	}
 	of := live[10]
 	if of.Label != "Trên sân" || of.Color != "keyword.on_field" || len(of.Conditions) != 0 ||
-		of.Explain != `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "ngoại trừ bản thân".` {
+		of.Explain != `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").` {
 		t.Errorf("on_field = %+v", of)
 	}
 	if TriggerOnField != "on_field" || Triggers[len(Triggers)-1] != TriggerOnField {
