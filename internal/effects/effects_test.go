@@ -29,6 +29,8 @@ type recAPI struct {
 	free    []int
 	atk     []int
 
+	counters map[string]int // Counter's answers; AddCounter adds one
+
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
 	summonErr error
@@ -72,6 +74,16 @@ func (a *recAPI) HasCard(zone engine.Zone, id string) bool { return a.has[string
 func (a *recAPI) SummonCard(zone engine.Zone, id string, slot int, stance engine.Stance) error {
 	a.summons = append(a.summons, fmt.Sprintf("%s:%s:%d:%s", zone, id, slot, stance))
 	return a.summonErr
+}
+
+func (a *recAPI) Counter(kind string) int { return a.counters[kind] }
+
+func (a *recAPI) AddCounter(kind string) error {
+	if a.counters == nil {
+		a.counters = map[string]int{}
+	}
+	a.counters[kind]++
+	return nil
 }
 
 func (a *recAPI) AddATK(n int) error {

@@ -26,6 +26,9 @@ const maxATKGain = 9
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
+// ErrBadCounter is returned by AddCounter for a gain the rules do not allow.
+var ErrBadCounter = errors.New("bad counter")
+
 // ErrBadSummon is returned by SummonCard for a summon the rules do not allow.
 var ErrBadSummon = errors.New("bad card summon")
 
@@ -83,6 +86,14 @@ type EffectAPI interface {
 	// whose name matches Presence{Name: name, Contains: contains}; excludeSelf leaves out the
 	// unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(name, contains string, excludeSelf bool) int
+	// Counter is how many counters of kind the unit running the effect carries; 0 for an
+	// unknown kind or when no field unit runs it.
+	Counter(kind string) int
+	// AddCounter gives the unit running the effect one counter of kind (one of CounterKinds),
+	// up to MaxCounters; a gain at the cap changes nothing. It works only inside OnKill; an
+	// unknown kind or any other hook gets an error. A unit that left the field gains nothing,
+	// without an error.
+	AddCounter(kind string) error
 }
 
 // FieldEffects is implemented by an Effects that runs continuous Trên sân (on_field)
@@ -130,7 +141,7 @@ const (
 	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots and, when private, the owner's own hand/deck
 	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard) and offer the next step
-	hookKill                      // may draw, summon tokens and raise its own unit's ATK
+	hookKill                      // may draw, summon tokens, raise its own unit's ATK and add counters to it
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 )
@@ -264,6 +275,42 @@ func (a effectAPI) AddATK(n int) error {
 	}
 	c, s := u.Card, a.slot
 	g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "atk"})
+	return nil
+}
+
+// onField reports whether the unit running the effect is still in its slot.
+func (a effectAPI) onField() bool {
+	g := a.g
+	return a.unit != nil && validPlayer(a.owner) && a.slot >= 0 && a.slot < len(g.fields[a.owner]) && g.fields[a.owner][a.slot] == a.unit
+}
+
+func (a effectAPI) Counter(kind string) int {
+	if !a.onField() {
+		return 0
+	}
+	return a.unit.Counters[kind]
+}
+
+func (a effectAPI) AddCounter(kind string) error {
+	switch {
+	case a.hook != hookKill:
+		return fmt.Errorf("%w: only allowed in a kill effect", ErrBadCounter)
+	case !validCounterKind(kind):
+		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	}
+	if a.g.over || !a.onField() {
+		return nil // the unit left the field
+	}
+	u := a.unit
+	if u.Counters[kind] >= MaxCounters {
+		return nil
+	}
+	if u.Counters == nil {
+		u.Counters = map[string]int{}
+	}
+	u.Counters[kind]++
+	c, s := u.Card, a.slot
+	a.g.emit(Event{Player: a.owner, Type: EvCounter, Card: &c, Slot: &s, Amount: u.Counters[kind], Detail: kind})
 	return nil
 }
 
