@@ -3,6 +3,7 @@ package cards
 import (
 	"errors"
 	"fmt"
+	"math"
 	"testing"
 )
 
@@ -54,6 +55,8 @@ func TestBuildDeckMessages(t *testing.T) {
 		{"unknown printing", with(func(l []DeckLine) []DeckLine { l[0].Printing = "manga"; return l }), nil, "c0 không có bản in Manga"},
 		{"unknown id", append(legalLines(), DeckLine{ID: "ghost", Count: 1}), nil, "Lá không tồn tại: ghost"},
 		{"token id", append(legalLines(), DeckLine{ID: "slime_token", Count: 1}), nil, "Lá không tồn tại: slime_token"},
+		{"huge count", append(legalLines(), DeckLine{ID: "c0", Count: 1_000_000_000}), nil, "Deck cần đúng 30 lá (đang có 1000000030)"},
+		{"count overflow", append(legalLines(), DeckLine{ID: "c0", Count: math.MaxInt}), nil, fmt.Sprintf("Deck cần đúng 30 lá (đang có %d)", math.MaxInt)},
 		{"count zero", with(func(l []DeckLine) []DeckLine { l[0].Count = 0; return l }), nil, "c0: số lượng phải ≥ 1"},
 	}
 	for _, tc := range cases {

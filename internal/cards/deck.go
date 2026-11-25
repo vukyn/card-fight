@@ -2,6 +2,7 @@ package cards
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/vukyn/card-fight/internal/engine"
 )
@@ -47,7 +48,9 @@ func PrintingLabel(style string) string {
 // at most limits.Max(id) copies.
 func BuildDeck(name string, lines []DeckLine, pool map[string]engine.Card, meta map[string]CardMeta, limits Limits) (Deck, error) {
 	d := Deck{Name: name}
+	want := engine.DefaultRuleset().DeckSize
 	copies := map[string]int{}
+	total := 0
 	for _, l := range lines {
 		c, ok := pool[l.ID]
 		if !ok {
@@ -69,21 +72,27 @@ func BuildDeck(name string, lines []DeckLine, pool map[string]engine.Card, meta 
 			}
 			c.Printing = l.Printing
 		}
-		for i := 0; i < l.Count; i++ {
+		// Count is user input: stop expanding once past the size, never allocate for it.
+		if l.Count > math.MaxInt-total {
+			total = math.MaxInt
+		} else {
+			total += l.Count
+		}
+		for i := 0; i < l.Count && total <= want; i++ {
 			d.Cards = append(d.Cards, c)
 		}
 		copies[l.ID] += l.Count
 	}
-	if want := engine.DefaultRuleset().DeckSize; len(d.Cards) != want {
-		return Deck{}, deckErr("Deck cần đúng %d lá (đang có %d)", want, len(d.Cards))
+	if total != want {
+		return Deck{}, deckErr("Deck cần đúng %d lá (đang có %d)", want, total)
 	}
 	for _, l := range lines {
-		max := limits.Max(l.ID)
-		if max == 0 {
+		limit := limits.Max(l.ID)
+		if limit == 0 {
 			return Deck{}, deckErr("%s bị cấm", pool[l.ID].Name)
 		}
-		if copies[l.ID] > max {
-			return Deck{}, deckErr("%s: tối đa %d bản", pool[l.ID].Name, max)
+		if copies[l.ID] > limit {
+			return Deck{}, deckErr("%s: tối đa %d bản", pool[l.ID].Name, limit)
 		}
 	}
 	return d, nil
