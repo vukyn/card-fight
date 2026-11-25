@@ -154,6 +154,28 @@ func TestWaitForTurnTimeout(t *testing.T) {
 	}
 }
 
+// When the state change and the timeout are both ready, select may take the timer: the
+// answer must still reflect the new state, never still_waiting on the agent's own turn.
+func TestWaitForTurnTimerRechecksState(t *testing.T) {
+	t.Cleanup(func() { beforeWaitSelect = nil })
+	for i := range 40 {
+		m := newTestMatch(t, true)
+		fired := false
+		beforeWaitSelect = func() {
+			if fired {
+				return
+			}
+			fired = true
+			mustPlay(t, m, m.Human, "end_turn") // the agent's turn now
+			time.Sleep(5 * time.Millisecond)    // and the 1 ms timer has fired too
+		}
+		ti, err := m.WaitForTurn(context.Background(), m.Agent, time.Millisecond)
+		if err != nil || ti.Status != "your_turn" {
+			t.Fatalf("run %d: status %q err %v, want your_turn", i, ti.Status, err)
+		}
+	}
+}
+
 func TestWaitForTurnCtxCancel(t *testing.T) {
 	m := newTestMatch(t, true)
 	ctx, cancel := context.WithCancel(context.Background())
