@@ -45,8 +45,17 @@ func Handler(lookup func(matchID string) *match.Match, lessons Lessons) http.Han
 	}, &mcp.StreamableHTTPOptions{Stateless: true})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := matchID(r)
-		if id == "" || lookup(id) == nil {
+		m := lookup(id)
+		if id == "" || m == nil {
 			http.NotFound(w, r)
+			return
+		}
+		// Each match has its own bearer token, written only into its agent's .mcp.json;
+		// loopback and the Host allowlist alone let any local process play the agent seat.
+		tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !ok || !m.CheckMCPToken(tok) {
+			w.Header().Set("WWW-Authenticate", `Bearer realm="cardfight"`)
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
 		inner.ServeHTTP(w, r)

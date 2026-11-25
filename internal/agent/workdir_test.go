@@ -75,7 +75,10 @@ func TestPrepareWorkdirFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	var mc struct {
-		MCPServers map[string]struct{ Type, URL string } `json:"mcpServers"`
+		MCPServers map[string]struct {
+			Type, URL string
+			Headers   map[string]string
+		} `json:"mcpServers"`
 	}
 	if err := json.Unmarshal(raw, &mc); err != nil {
 		t.Fatal(err)
@@ -83,6 +86,9 @@ func TestPrepareWorkdirFiles(t *testing.T) {
 	cf := mc.MCPServers["cardfight"]
 	if cf.Type != "http" || cf.URL != "http://127.0.0.1:9999/mcp/m-1" {
 		t.Errorf("mcp server = %+v", cf)
+	}
+	if got, want := cf.Headers["Authorization"], "Bearer "+m.MCPToken(); got != want || len(cf.Headers) != 1 {
+		t.Errorf("mcp headers = %v, want only Authorization %q", cf.Headers, want)
 	}
 	ents, _ := os.ReadDir(dir)
 	var names []string

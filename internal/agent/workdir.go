@@ -87,9 +87,11 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 		return "", err
 	}
 	mcpCfg := map[string]any{"mcpServers": map[string]any{
-		"cardfight": map[string]string{
+		"cardfight": map[string]any{
 			"type": "http",
 			"url":  strings.TrimRight(cfg.ServerURL, "/") + "/mcp/" + m.ID,
+			// The match's secret: /mcp/{id} answers 401 without it (SRV-003).
+			"headers": map[string]string{"Authorization": "Bearer " + m.MCPToken()},
 		},
 	}}
 	b, err := json.MarshalIndent(mcpCfg, "", "  ")
