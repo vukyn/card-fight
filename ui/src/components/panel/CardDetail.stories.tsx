@@ -37,6 +37,15 @@ export const WithAtkBonus: Story = {
 	},
 };
 
+/** Dark Knight with an extra attack: the pill shows its count, and its Khi tấn công effect reads in the keyword colour. */
+export const WithExtraAttack: Story = {
+	args: { card: card("dark_knight"), art: cardArt(CATALOG, card("dark_knight")), extraAttacks: 2 },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("+2 lượt đánh")).toBeInTheDocument();
+		await expect(within(canvasElement).getAllByText("Khi tấn công:").length).toBeGreaterThan(0);
+	},
+};
+
 /** The collector's line: series code and number, rarity, printing name. */
 export const CollectorLine: Story = {
 	args: { card: card("goblin_scout", "foil"), art: cardArt(CATALOG, card("goblin_scout", "foil")) },

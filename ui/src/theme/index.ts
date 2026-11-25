@@ -172,6 +172,8 @@ const config = defineConfig({
 					growth: { bg: { value: "#14532d" }, fg: { value: "#bbf7d0" } },
 					good: { bg: { value: "#854d0e" }, fg: { value: "#fef3c7" } },
 					evil: { bg: { value: "#581c87" }, fg: { value: "#f3e8ff" } },
+					// "+N lượt đánh": extra attacks this turn, not a counter kind.
+					extra: { bg: { value: "#155e75" }, fg: { value: "#cffafe" } },
 				},
 				stat: {
 					atk: { value: "#ff7a7a" },
@@ -189,6 +191,7 @@ const config = defineConfig({
 						self_destruct: { text: { value: "#3f4653" }, textOnDark: { value: "#c4cad4" } },
 						taunt: { text: { value: "#1a4490" }, textOnDark: { value: "#8fb8ff" } },
 						kill: { text: { value: "#8f0f3f" }, textOnDark: { value: "#ff80b0" } },
+						attack: { text: { value: "#155e75" }, textOnDark: { value: "#67e8f9" } },
 						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },

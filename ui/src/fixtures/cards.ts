@@ -53,6 +53,14 @@ const EFFECTS: Record<string, CardEffect[]> = {
     { trigger: "kill", text: "+1 counter Ác (tối đa 2)." },
     { trigger: "per_turn", text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck." },
   ],
+  elite_swordsman: [
+    { trigger: "destroyed", text: "Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck." },
+    { trigger: "on_field", text: "+1 ATK cho mọi quái khác của bạn." },
+  ],
+  dark_knight: [
+    { trigger: "attack", text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó." },
+    { trigger: "per_turn", text: "trả 2 HP: được tấn công thêm 1 lần." },
+  ],
   slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
 };
 

@@ -14,6 +14,8 @@ export interface CardDetailProps {
 	atkBonus?: number;
 	/** Counters on the unit (display only). */
 	counters?: Counter[];
+	/** Extra attacks the unit has this turn (display only). */
+	extraAttacks?: number;
 	/** Keyword catalogue for the effect chip; without it only the effect body shows. */
 	keywords?: Keyword[];
 }
@@ -22,7 +24,7 @@ export interface CardDetailProps {
  * The card under the cursor at reading size, with its collector's code (a token says `Token` instead);
  * a hint when there is none.
  */
-export function CardDetail({ card, art, note, atkBonus, counters, keywords }: CardDetailProps) {
+export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, keywords }: CardDetailProps) {
 	if (!card) {
 		return (
 			<Flex align="center" justify="center" minH="40" px="4" textAlign="center">
@@ -49,7 +51,7 @@ export function CardDetail({ card, art, note, atkBonus, counters, keywords }: Ca
 					{collectorLine}
 				</Text>
 			)}
-			<CounterPills counters={counters} />
+			<CounterPills counters={counters} extraAttacks={extraAttacks} />
 			{note && (
 				<Text fontSize="sm" color="panel.muted" textAlign="center">
 					{note}

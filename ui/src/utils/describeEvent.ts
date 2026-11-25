@@ -79,11 +79,11 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(plain(`Lượt ${e.turn} - `), who);
 		case "summon":
 			// Slots are shown 1-based.
-			return line(who, plain(" summon "), name, ...(e.slot !== undefined ? [plain(` vào ô ${e.slot + 1}`)] : []), ...detail(" ("));
+			return line(who, plain(" summon "), name, ...(e.from === "grave" ? [plain(" từ mộ")] : []), ...(e.slot !== undefined ? [plain(` vào ô ${e.slot + 1}`)] : []), ...detail(" ("));
 		case "change_stance":
 			return line(who, plain(" đổi "), name, plain(` sang ${e.detail ?? ""}`));
 		case "attack":
-			return line(who, plain(": "), name, plain(" tấn công "), e.target ? card(e.target.name) : plain("trực tiếp"));
+			return line(who, plain(": "), name, plain(" tấn công "), e.target ? card(e.target.name) : plain("trực tiếp"), ...(e.mod ? [plain(` (với ${e.mod.replaceAll("-", "−")})`)] : []));
 		case "damage":
 			// e.player is the victim.
 			return line(who, plain(" nhận "), damage(`${e.amount ?? 0} sát thương`), ...detail(" ("));

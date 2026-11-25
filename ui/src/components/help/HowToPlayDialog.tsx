@@ -636,6 +636,18 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					]}
 				/>
 			</Stack>
+			<Stack gap="3" data-testid="elite-knights">
+				<SectionTitle>Elite Swordsman, Dark Knight và đánh thêm</SectionTitle>
+				<Bullets
+					items={[
+						"Elite Swordsman (Hiến tế 1): Trên sân, mọi quái khác của bạn được +1 ATK; Bị phá thì Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck. Lấy từ mộ thì lá bay ra từ mộ của bạn và nhật ký ghi từ mộ.",
+						"Dark Knight (Hiến tế 1): Khi tấn công, quái bị tấn công mất 2 ATK và 2 DEF trong trận đó. Mỗi lượt, trả 2 HP để được tấn công thêm 1 lần.",
+						"Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt.",
+						"Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.",
+						"Lượt đánh thêm hiện thành viên +N lượt đánh trên lá ở bàn (không che ATK và DEF) và trong chi tiết lá; hết lượt thì mất.",
+					]}
+				/>
+			</Stack>
 			<Stack gap="3" data-testid="activated-effects">
 				<SectionTitle>Hiệu ứng chủ động</SectionTitle>
 				<Text>

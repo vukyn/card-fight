@@ -3,6 +3,8 @@ import type { Counter } from "@/types";
 
 export interface CounterPillsProps {
 	counters?: Counter[];
+	/** Extra attacks left this turn; shown as one more pill in the same row. */
+	extraAttacks?: number;
 	/** Small pills for a board slot; the default reads at detail size. */
 	compact?: boolean;
 }
@@ -16,11 +18,11 @@ const PILL = {
 type Kind = keyof typeof PILL;
 
 /** "label count" pills for the counters on a unit, always one row; draws nothing without counters. */
-export function CounterPills({ counters, compact = false }: CounterPillsProps) {
-	if (!counters || counters.length === 0) return null;
+export function CounterPills({ counters, extraAttacks = 0, compact = false }: CounterPillsProps) {
+	if ((!counters || counters.length === 0) && extraAttacks <= 0) return null;
 	return (
 		<Flex data-counters wrap="nowrap" gap="1" justify="center" maxW="full">
-			{counters.map((counter) => {
+			{(counters ?? []).map((counter) => {
 				const colors = PILL[counter.kind as Kind] ?? PILL.growth;
 				return (
 					<Flex
@@ -41,6 +43,23 @@ export function CounterPills({ counters, compact = false }: CounterPillsProps) {
 					</Flex>
 				);
 			})}
+			{extraAttacks > 0 && (
+				<Flex
+					data-extra-attacks={extraAttacks}
+					align="center"
+					px={compact ? "1" : "2"}
+					rounded="full"
+					bg="counter.extra.bg"
+					color="counter.extra.fg"
+					fontSize={compact ? "2xs" : "xs"}
+					fontWeight="700"
+					lineHeight={compact ? "1.4" : "1.5"}
+					whiteSpace="nowrap"
+					flexShrink={0}
+				>
+					{`+${extraAttacks} lượt đánh`}
+				</Flex>
+			)}
 		</Flex>
 	);
 }
