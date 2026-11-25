@@ -387,8 +387,29 @@ func TestHandlerHTTP(t *testing.T) {
 	if resp.StatusCode != 404 {
 		t.Fatalf("unknown match status %d", resp.StatusCode)
 	}
+	for name, auth := range map[string]string{
+		"none":         "",
+		"wrong token":  "Bearer " + strings.Repeat("0", 64),
+		"no bearer":    m.MCPToken(),
+		"other scheme": "Basic " + m.MCPToken(),
+	} {
+		req, _ := http.NewRequest(http.MethodPost, ts.URL+"/mcp/m1", strings.NewReader("{}"))
+		req.Header.Set("Content-Type", "application/json")
+		if auth != "" {
+			req.Header.Set("Authorization", auth)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("%s: status %d, want 401", name, resp.StatusCode)
+		}
+	}
+	client := &http.Client{Transport: bearer{token: m.MCPToken()}}
 	cs, err := mcp.NewClient(&mcp.Implementation{Name: "t", Version: "1"}, nil).
-		Connect(context.Background(), &mcp.StreamableClientTransport{Endpoint: ts.URL + "/mcp/m1"}, nil)
+		Connect(context.Background(), &mcp.StreamableClientTransport{Endpoint: ts.URL + "/mcp/m1", HTTPClient: client}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -439,4 +460,13 @@ func TestWaitReturnsYourTurnDuringDiscard(t *testing.T) {
 	if len(played.NewEvents) == 0 || played.NewEvents[0].Reason != "hand limit" || played.NewEvents[0].Type != engine.EvDiscard {
 		t.Fatalf("%s", txt)
 	}
+}
+
+// bearer adds the agent's MCP token, the way the CLI sends the .mcp.json headers.
+type bearer struct{ token string }
+
+func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
+	r.Header.Set("Authorization", "Bearer "+b.token)
+	return http.DefaultTransport.RoundTrip(r)
 }

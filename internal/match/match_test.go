@@ -458,3 +458,23 @@ func TestClosedMatchRejectsPlayAndChat(t *testing.T) {
 		t.Fatalf("second Close = %v, want nil", err)
 	}
 }
+
+// Each match gets its own random MCP token; only that exact token passes.
+func TestMCPTokenPerMatch(t *testing.T) {
+	a, b := newTestMatch(t, true), newTestMatch(t, true)
+	ta, tb := a.MCPToken(), b.MCPToken()
+	if len(ta) != 64 || strings.Trim(ta, "0123456789abcdef") != "" {
+		t.Fatalf("token %q, want 64 lowercase hex chars", ta)
+	}
+	if ta == tb {
+		t.Fatal("two matches share a token")
+	}
+	if !a.CheckMCPToken(ta) {
+		t.Fatal("own token rejected")
+	}
+	for _, bad := range []string{"", tb, ta[:63], ta + "0", strings.ToUpper(ta)} {
+		if a.CheckMCPToken(bad) {
+			t.Fatalf("token %q accepted", bad)
+		}
+	}
+}

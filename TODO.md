@@ -63,7 +63,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
-| `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
+| `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
 | `SRV-004` | open | `wait_for_my_turn` can return `still_waiting` on the agent's own turn |
 | `SRV-005` | open | `TestNoLeakAcrossTools` is vacuous for card names (escaped markers never match) |
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
@@ -120,6 +120,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `SRV-002` **A forced "Ván mới" stops the old agent outside the server lock, and a stop that times out no longer blocks the new match.**
       Raised 2026-11-19 in the final re-review: `handleCreate` held `s.mu` across `launcher.Stop`, which kills the agent and waits up to 10 s for it to exit, so every match lookup (`s.Match`, used by WS and MCP) waited too; when `Stop` timed out the server answered 500 and the old match stayed current but unrestartable. Closed 2026-11-25: `takeForced` decides under `s.mu` (409s, or takes the old match out of the map and `current`, detaching its chat), then `handleCreate` calls `Stop` and `Close` without `s.mu`. A new `createMu`, taken before `s.mu`, serialises creates, so a second POST during the stop waits and then gets 409 for the new match instead of starting a third. A `Stop` error is only logged: the old match is already closed and out of the map (`SRV-001`), so a stuck agent can no longer play it. Tests: `TestForceStopDoesNotBlockLookups` (a `Stop` held open; `s.Match` answers within 1 s; a second create stays pending, then 409; 2 starts), `TestForceStopErrorStillCreates` (200, old match gone and `ErrClosed`). Both failed before the change: the lookup blocked, and the error case answered 500.
       → `internal/server/server.go` (`handleCreate`, `takeForced`).
+
+- [x] `SRV-003` **`/mcp/{id}` now requires the match's own bearer token, which only that match's agent `.mcp.json` holds.**
+      Raised 2026-11-19 in the final review: the spec §7 `.mcp.json` token was never built, so any local process that guessed the match id (the creation second) could play the agent's seat and, after game over, rewrite `agent/lessons.md` through `submit_lessons`. Closed 2026-11-25: `match.New` draws 32 bytes from `crypto/rand` (`MCPToken`, 64 hex chars); the workdir writes it into `.mcp.json` (0600) as `"headers": {"Authorization": "Bearer <token>"}`; the handler answers 404 for an unknown id and 401 (`WWW-Authenticate: Bearer`) unless the header is exactly that token (`CheckMCPToken`, `subtle.ConstantTimeCompare`). The token is never logged. The header format was checked against the CLI itself (`claude` 2.1.332): `claude mcp add --scope project --transport http … --header "Authorization: Bearer …"` writes exactly that `headers` object. ⚠️ Not yet seen in a real match: a match against Claude is the first end-to-end proof that the CLI sends it (the agent would fail every tool call with 401 otherwise). Tests: `TestMCPTokenPerMatch` (format, two matches differ, wrong/short/long/upper-case rejected), `TestHandlerHTTP` (no header, wrong token, no `Bearer `, `Basic` all 401; the right token works), the workdir test (exactly the `Authorization` header). Mutation: disabling the check fails `TestHandlerHTTP`. Loopback + the Host allowlist stay the boundary; the token travels in clear over plain HTTP, so going off loopback still needs real auth and TLS.
+      → `internal/match/match.go`, `internal/mcpserver/tools.go`, `internal/agent/workdir.go`.
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -381,9 +385,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
-
-- [ ] `SRV-003` **`/mcp/{id}` has no token; the spec §7 `.mcp.json` token was never built.**
-      Raised 2026-11-19 in the final review. Exposure is limited by the loopback-only listen address and Host allow-list, so only local processes can reach it; the match id is a predictable timestamp.
 
 - [ ] `SRV-004` **When the 45s timer and a state change fire together, `WaitForTurn` may return `still_waiting` although it is the agent's turn.**
       Raised 2026-11-19 in the Task 7 review. Harmless (the agent calls again). Fix: re-check over/current in the timer branch.

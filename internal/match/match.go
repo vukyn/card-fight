@@ -3,6 +3,9 @@ package match
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -97,6 +100,8 @@ type Match struct {
 	overDone bool // game-over callbacks already fired
 	closed   bool // Close ran: plays and chat are refused
 
+	mcpToken string // per-match secret the agent sends on /mcp/{id}; never logged
+
 	chat      []ChatLine
 	chatFile  *os.File
 	chatState ChatStatus
@@ -118,8 +123,14 @@ func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Matc
 		f.Close()
 		return nil, err
 	}
+	var raw [32]byte
+	if _, err := rand.Read(raw[:]); err != nil {
+		f.Close()
+		cf.Close()
+		return nil, err
+	}
 	m := &Match{
-		ID: id, Human: human, Agent: 1 - human, RunDir: runDir,
+		ID: id, Human: human, Agent: 1 - human, RunDir: runDir, mcpToken: hex.EncodeToString(raw[:]),
 		g: g, file: f, chatFile: cf, subs: map[int]chan Update{}, changed: make(chan struct{}),
 		chatState: ChatStatus{On: true},
 	}
@@ -133,6 +144,15 @@ func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Matc
 	}
 	m.updates = append(m.updates, Update{Kind: "entries", Entries: append([]Entry(nil), m.entries...)})
 	return m, nil
+}
+
+// MCPToken is the match's MCP secret (64 hex chars, crypto/rand), written into the
+// agent's .mcp.json as a bearer token. Never log it.
+func (m *Match) MCPToken() string { return m.mcpToken }
+
+// CheckMCPToken reports whether got is exactly this match's MCP token, in constant time.
+func (m *Match) CheckMCPToken(got string) bool {
+	return subtle.ConstantTimeCompare([]byte(got), []byte(m.mcpToken)) == 1
 }
 
 // ErrClosed is returned by Play and AddChat once the match is closed.

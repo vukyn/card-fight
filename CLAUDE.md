@@ -72,7 +72,7 @@ match spends subscription quota: one play session plus one review session.
 
 ## Invariants — do not weaken without an explicit owner decision
 
-**Loopback is the security boundary.** Nothing else authenticates the MCP endpoint.
+**Loopback is the security boundary.** The MCP endpoint adds only a per-match bearer token (`SRV-003`).
 
 - **Loopback-only listener.** `loopbackURL` in `cmd/arena/main.go` refuses any `-addr` host
   other than `127.0.0.1`, `localhost` or `::1` — including `""`, `0.0.0.0` and `::`. The process
@@ -87,10 +87,15 @@ match spends subscription quota: one play session plus one review session.
   `application/json` with 415 (the content-type check in `handleCreate`,
   `internal/server/server.go`), so a cross-site HTML form cannot start a match. Its body is
   capped at 64 KiB (`maxCreateBody`, 413 above it).
-- **`/mcp/` is unauthenticated by design.** The loopback listener plus the Host allowlist are
-  its only protection. ⚠️ Any change that binds off loopback (multiplayer, LAN play, a deploy)
-  must add real auth to `/mcp/` first — anyone who can reach it can play the agent's seat and
-  overwrite `agent/lessons.md`.
+- **`/mcp/{id}` takes a per-match bearer token** (`SRV-003`). `match.New` draws 32 bytes from
+  `crypto/rand` (`MCPToken`, 64 hex chars); the agent's `.mcp.json` (0600) carries it as
+  `"headers": {"Authorization": "Bearer <token>"}`, and the handler (`internal/mcpserver/tools.go`)
+  answers 404 for an unknown id and 401 unless the header is exactly that token
+  (`CheckMCPToken`, constant time). Never log the token. It keeps other local processes off the
+  agent's seat (and off `submit_lessons`, which rewrites `agent/lessons.md`); it is not a login,
+  so loopback + the Host allowlist stay the boundary. ⚠️ Any change that binds off loopback
+  (multiplayer, LAN play, a deploy) still needs real auth and TLS first: the token travels in
+  clear over plain HTTP. `TestHandlerHTTP`, `TestMCPTokenPerMatch` and the workdir test guard it.
 
 **Accounts** (`ACC-001`, spec `docs/superpowers/specs/2026-11-25-accounts-design.md`). `requireSession`
 in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host check first) and the mux.
@@ -100,7 +105,7 @@ in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host
   cleaned before the check (`gated`). A valid session puts the user in the request context (`userFrom`).
 - **Public:** `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me` (the last two
   read the cookie themselves), the UI files and SPA fallback, `/cards/img/`, and **`/mcp/`, deliberately
-  not gated**: the agent never logs in, and loopback + the Host allowlist stay its only protection
+  not session-gated**: the agent never logs in; it sends its match's bearer token instead, and loopback + the Host allowlist stay the boundary
   (see above).
 - **Cookie** `cf_session`: `HttpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age=2592000` (30 days,
   `auth.SessionTTL`), never `Secure` (plain-HTTP loopback). Logout always clears it (`Max-Age=0` on the
@@ -363,7 +368,7 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   `GET /api/cards` also carries `script` (the card's `effects.script` file name, only a card with an effect) and `art_record` (true when `data/cards/art/<id>.md` is a regular file, tokens included; `Config.ArtDir`).
   `GET /api/cards/{id}/script` and `GET /api/cards/{id}/art` (`WEB-014`) return that card's Lua file (`Config.EffectsDir`) and art record as `text/plain; charset=utf-8`: the file name comes from loaded card data, never from the request, opened through `os.Root`, 256 KiB cap, any miss (unknown id, no script, no record, a token's script) a JSON 404. They sit behind the session gate like every `/api/` route.
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
-  127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which is unauthenticated and relies on loopback. `/ws` must not set
+  127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which only the agent's per-match token guards and which relies on loopback. `/ws` must not set
   `changeOrigin` (the server checks Origin host == Host).
 - **Keyboard model**: the duel table is playable without a mouse — arrows move a cursor over the
   hand, fields and HP box, Enter plays the highlighted legal action, Esc cancels. Fields are fixed
