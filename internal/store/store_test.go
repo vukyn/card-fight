@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -67,5 +69,21 @@ func TestUsernameUnique(t *testing.T) {
 	}
 	if _, err := db.Exec(insert); err == nil {
 		t.Fatal("duplicate username accepted")
+	}
+}
+
+func TestOpenDatabaseMode(t *testing.T) {
+	dir := t.TempDir()
+	db, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	info, err := os.Stat(filepath.Join(dir, "cardfight.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mode := info.Mode().Perm(); mode != 0o600 {
+		t.Fatalf("mode = %o, want 600", mode)
 	}
 }

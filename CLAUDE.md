@@ -14,7 +14,7 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 
 - **Is**: a standalone Go binary — stdlib `net/http`, `github.com/coder/websocket` for the UI,
   `github.com/modelcontextprotocol/go-sdk` for the agent seat, `gopkg.in/yaml.v3` for cards and
-  decks. The UI is `ui/` (React 19 + Chakra v3 + Vite + Storybook, dark-only duel table;
+  decks, `github.com/vukyn/kuery` + Bun over SQLite (modernc, pure Go) for accounts. The UI is `ui/` (React 19 + Chakra v3 + Vite + Storybook, dark-only duel table;
   conventions in `docs/frontend-structure.md` + `docs/chakra-v3.md`), built into the binary with
   `go:embed` via `internal/web`. **`make build-web` must run before `go build`** (or use
   `make build`); a fresh checkout has only `internal/web/dist/.gitkeep`, which still compiles
@@ -314,7 +314,8 @@ within one apply: the `turn_start` arrives with the answer to the decision. The 
 entry/state pairs, not by `end_turn`, so it needs no special case (story `Pages/DuelPage` `EndPhaseDecision`).
 
 **File permissions.** Runtime files (`runs/`, lessons, agent workdir) are created `0o750` for
-directories and `0o600` for files.
+directories and `0o600` for files, `state/cardfight.db` included (chmod after open in `store.Open`; its
+`-wal`/`-shm` side files are the driver's, inside the 0750 dir).
 
 ## UI serving and dev
 

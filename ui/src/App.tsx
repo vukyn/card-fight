@@ -42,8 +42,10 @@ export function App() {
 			<Route
 				username={user.username}
 				onLogout={() => {
-					// Whether or not the server call lands, the screen drops to login.
-					void logout().finally(() => setUser(null));
+					// Logout always ends on the login screen on purpose, even when the call fails.
+					void logout()
+						.catch(() => undefined)
+						.finally(() => setUser(null));
 				}}
 			/>
 		</Suspense>

@@ -16,9 +16,10 @@ func Open(dir string) (*bun.DB, error) {
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return nil, fmt.Errorf("state dir: %w", err)
 	}
+	path := filepath.Join(dir, "cardfight.db")
 	db, err := kueryDB.Open(kueryDB.Config{
 		Driver:     kueryDB.DriverSQLite,
-		SQLitePath: filepath.Join(dir, "cardfight.db"),
+		SQLitePath: path,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
@@ -26,6 +27,10 @@ func Open(dir string) (*bun.DB, error) {
 	if _, err := migrate.Run(db, Migrations); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("migrate: %w", err)
+	}
+	if err := os.Chmod(path, 0o600); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("chmod database: %w", err)
 	}
 	return db, nil
 }
