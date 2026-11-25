@@ -8,7 +8,7 @@ export function cardOf(info: CardInfo): Card {
 		name: info.name,
 		atk: info.atk,
 		def: info.def,
-		...(info.text && { text: info.text, trigger: info.trigger }),
+		...(info.effects && info.effects.length > 0 && { effects: info.effects }),
 		...(info.cost && { cost: info.cost }),
 		...(info.taunt && { taunt: true }),
 		...(info.self_destruct && info.self_destruct.length > 0 && { self_destruct: info.self_destruct }),

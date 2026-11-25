@@ -19,23 +19,32 @@ export interface EventLine {
 }
 
 /**
- * Labels of decision options seen so far, keyed by source card id and option id. A decision is
+ * Labels of decision options seen so far, keyed by source card, asking trigger and option id. A decision is
  * closed by the time its answer is logged, so the log keeps the labels the views showed.
  */
 export type OptionLabels = Readonly<Record<string, string>>;
 
-const labelKey = (cardId: string, optionId: string) => `${cardId}|${optionId}`;
+const labelKey = (cardId: string, trigger: string | undefined, optionId: string) => `${cardId}|${trigger ?? ""}|${optionId}`;
 
 /** Adds the options of `decision` to `labels`; returns `labels` itself when nothing is new. */
 export function mergeOptionLabels(labels: OptionLabels, decision: Decision | undefined): OptionLabels {
 	if (!decision) return labels;
-	const fresh = decision.options.filter((option) => labels[labelKey(decision.card.id, option.id)] !== option.label);
+	const fresh = decision.options.filter((option) => labels[labelKey(decision.card.id, decision.trigger, option.id)] !== option.label);
 	if (fresh.length === 0) return labels;
-	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, option.id), option.label])) };
+	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, decision.trigger, option.id), option.label])) };
 }
 
 const plain = (text: string): Segment => ({ text, kind: "plain" });
 const card = (text: string): Segment => ({ text, kind: "card" });
+
+/** The log text of an `effect` event: the effect that fired (`detail` is its trigger), or every effect when none matches. */
+function effectParts(e: GameEvent, keywords: Keyword[] | undefined): Segment[] {
+	const effects = e.card?.effects ?? [];
+	const fired = effects.filter((effect) => effect.trigger === e.detail);
+	const shown = (fired.length > 0 ? fired : effects).filter((effect) => effect.text);
+	if (shown.length === 0) return [];
+	return [plain(`: ${shown.map((effect) => effectLine(effect.trigger, effect.text, keywords)).join(" · ")}`)];
+}
 const damage = (text: string): Segment => ({ text, kind: "damage" });
 
 /**
@@ -95,14 +104,14 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "decision": {
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
-			const label = (e.card && labels[labelKey(e.card.id, id)]) || id;
+			const label = (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
 			return line(who, plain(` chọn: ${label}`));
 		}
 		case "activate":
 			// Field activations carry the slot; graveyard ones `grave:<idx>`.
 			return line(who, plain(" kích hoạt "), name, ...(e.detail?.startsWith("grave:") ? [plain(" từ mộ")] : []));
 		case "effect":
-			return line(plain("Hiệu ứng "), name, ...(e.card?.text ? [plain(`: ${effectLine(e.card.trigger, e.card.text, keywords)}`)] : []));
+			return line(plain("Hiệu ứng "), name, ...effectParts(e, keywords));
 		case "to_battle":
 			return line(who, plain(" vào battle"));
 		case "discard":

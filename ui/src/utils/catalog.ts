@@ -33,7 +33,7 @@ export function missingArt(card: CardInfo): boolean {
 
 /** True for a real card without effect text; a token is never missing an effect. */
 export function missingEffect(card: CardInfo): boolean {
-	return !card.token && !card.text;
+	return !card.token && !card.effects?.length;
 }
 
 /** Series by code then number, tokens after every series (by id). Returns a new array. */
@@ -69,7 +69,7 @@ export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: Owned
 		if (f.rarity !== "all" && card.rarity !== f.rarity) return false;
 		if (f.art === "yes" && missingArt(card)) return false;
 		if (f.art === "no" && !missingArt(card)) return false;
-		if (f.effect === "yes" && !card.text) return false;
+		if (f.effect === "yes" && !card.effects?.length) return false;
 		if (f.effect === "no" && !missingEffect(card)) return false;
 		if (owned && f.owned === "yes" && ownedTotal(owned[card.id]) < 1) return false;
 		if (owned && f.owned === "no" && ownedTotal(owned[card.id]) >= 1) return false;

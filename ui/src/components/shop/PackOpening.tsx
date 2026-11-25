@@ -36,10 +36,7 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 	const info = catalog[pull.id];
 	const card: Card = { id: pull.id, name: info?.name ?? pull.id, atk: info?.atk ?? 0, def: info?.def ?? 0, printing: pull.printing };
-	if (info?.text) {
-		card.text = info.text;
-		if (info.trigger) card.trigger = info.trigger;
-	}
+	if (info?.effects?.length) card.effects = info.effects;
 	if (info?.cost) card.cost = info.cost;
 	if (info?.self_destruct) card.self_destruct = info.self_destruct;
 	if (info?.taunt) card.taunt = true;

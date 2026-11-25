@@ -575,7 +575,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 				<Stack gap="3">
 					<SectionTitle>Hiệu ứng tự động</SectionTitle>
 					<Text>
-						Một số lá có hiệu ứng. Mỗi hiệu ứng mở đầu bằng một <b>từ khoá</b> cho biết khi nào nó kích hoạt (xem thẻ Từ khoá). Goblin Scout là hiệu ứng
+						Một số lá có hiệu ứng. Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng <b>từ khoá</b> của nó, cho biết khi nào nó kích hoạt (xem thẻ Từ khoá). Goblin Scout là hiệu ứng
 						tự động: <b>Xuống mộ</b>, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ từ tay ở phase End). Slime hỏi người sở hữu chọn: <b>Bị phá</b>, có thể triệu hồi 1 Slime con (ATK 1 / DEF 1).
 					</Text>
 					<Bullets

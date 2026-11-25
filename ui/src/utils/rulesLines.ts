@@ -45,7 +45,7 @@ export function costSuffix(part: CostPart): string {
 	return "text" in part ? part.text : `(${part.amount})`;
 }
 
-/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): taunt, cost, self-destruct, effect. */
+/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): taunt, cost, self-destruct, then one per effect. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[] {
 	const lines: string[] = [];
 	if (card.taunt) lines.push(keywordLabel("taunt", keywords));
@@ -57,12 +57,14 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[
 		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");
 		lines.push(`${keywordLabel("self_destruct", keywords)}: ${conditions}`);
 	}
-	const body = card.text?.trim();
-	if (body) lines.push(effectLine(card.trigger, body, keywords));
+	for (const effect of card.effects ?? []) {
+		const body = effect.text.trim();
+		if (body) lines.push(effectLine(effect.trigger, body, keywords));
+	}
 	return lines;
 }
 
 /** Whether a card has anything to print: a taunt, a cost, a self-destruct condition or an effect body. */
 export function hasRules(card: Card): boolean {
-	return !!card.taunt || costParts(card).length > 0 || !!card.self_destruct?.length || !!card.text?.trim();
+	return !!card.taunt || costParts(card).length > 0 || !!card.self_destruct?.length || !!card.effects?.some((effect) => effect.text.trim());
 }

@@ -117,6 +117,29 @@ export const DetailPresenceOnly: Story = {
 	},
 };
 
+/** A two-effect card: the detail prints both effects, not only the first. */
+export const DetailTwoEffects: Story = {
+	render: () => (
+		<Box p="6" bg="panel.bg" w="2xl">
+			<CatalogDetail
+				card={{
+					...base("slime"),
+					effects: [
+						{ trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." },
+						{ trigger: "graveyard", text: "rút 1 lá." },
+					],
+				}}
+				keywords={KEYWORDS}
+			/>
+		</Box>
+	),
+	play: async ({ canvasElement }) => {
+		const rules = canvasElement.querySelector("[data-rules]");
+		await expect(rules?.textContent).toBe("Bị phá: có thể triệu hồi 1 Slime con (ATK 1 / DEF 1). · Xuống mộ: rút 1 lá.");
+		await expect(rules?.querySelectorAll("[data-effect]").length).toBe(2);
+	},
+};
+
 export const DetailWithScript: Story = {
 	render: () => (
 		<Box p="4" maxW="720px">

@@ -18,17 +18,17 @@ func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 	}
 }
 
-func (f *fakeEffects) OnKill(EffectAPI, PlayerID, Card)     {}
-func (f *fakeEffects) OnActivate(EffectAPI, PlayerID, Card) {}
+func (f *fakeEffects) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *fakeEffects) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *fakeEffects) OnGraveyard(EffectAPI, PlayerID, Card) {}
 
-func (f *fakeEffects) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
+func (f *fakeEffects) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
 
-func (f *fakeEffects) OnChoice(EffectAPI, PlayerID, Card, string) {}
+func (f *fakeEffects) OnChoice(EffectAPI, PlayerID, Card, string, string) {}
 
 func goblin(atk, def int, st Stance) *Unit {
-	return &Unit{Card: Card{ID: "goblin_scout", Name: "Goblin", ATK: atk, DEF: def, Trigger: "destroyed"}, Stance: st, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: "goblin_scout", Name: "Goblin", ATK: atk, DEF: def, Effects: []Effect{{Trigger: "destroyed"}}}, Stance: st, SummonedTurn: 1}
 }
 
 // effectDuel: p0 attacks p1's slot 0; both sides have decks; effects installed when e != nil.
@@ -158,10 +158,10 @@ func TestNoEffectsWithoutOption(t *testing.T) {
 
 func TestStripPrintingKeepsText(t *testing.T) {
 	g := setup(t)
-	g.hands[0] = []Card{{ID: "a", Text: "hello", Printing: "foil"}}
-	g.setField(0, &Unit{Card: Card{ID: "b", Text: "field", Printing: "foil"}, Stance: StanceAttack})
+	g.hands[0] = []Card{{ID: "a", Effects: []Effect{{Trigger: "kill", Text: "hello"}}, Printing: "foil"}}
+	g.setField(0, &Unit{Card: Card{ID: "b", Effects: []Effect{{Trigger: "kill", Text: "field"}}, Printing: "foil"}, Stance: StanceAttack})
 	v := StripPrinting(g.View(0))
-	if v.Me.Hand[0].Text != "hello" || v.Me.Hand[0].Printing != "" || v.Me.Field[0].Card.Text != "field" {
+	if v.Me.Hand[0].Effects[0].Text != "hello" || v.Me.Hand[0].Printing != "" || v.Me.Field[0].Card.Effects[0].Text != "field" {
 		t.Fatalf("%+v", v.Me)
 	}
 }
@@ -207,19 +207,19 @@ func (f *trigFake) OnDestroyed(_ EffectAPI, _ PlayerID, c Card) {
 	f.destroyed = append(f.destroyed, c.ID)
 }
 
-func (f *trigFake) OnKill(EffectAPI, PlayerID, Card)     {}
-func (f *trigFake) OnActivate(EffectAPI, PlayerID, Card) {}
+func (f *trigFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *trigFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
 func (f *trigFake) OnGraveyard(_ EffectAPI, _ PlayerID, c Card) {
 	f.graveyard = append(f.graveyard, c.ID)
 }
 
-func (f *trigFake) ChoiceOptions(EffectAPI, PlayerID, Card) []ChoiceOption { return nil }
+func (f *trigFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption { return nil }
 
-func (f *trigFake) OnChoice(EffectAPI, PlayerID, Card, string) {}
+func (f *trigFake) OnChoice(EffectAPI, PlayerID, Card, string, string) {}
 
 func trigUnit(id, trigger string, atk, def int) *Unit {
-	return &Unit{Card: Card{ID: id, Name: id, ATK: atk, DEF: def, Trigger: trigger}, Stance: StanceAttack, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: id, Name: id, ATK: atk, DEF: def, Effects: []Effect{{Trigger: trigger}}}, Stance: StanceAttack, SummonedTurn: 1}
 }
 
 func TestBattleLossFiresDestroyedThenGraveyard(t *testing.T) {
@@ -259,7 +259,7 @@ func TestDiscardFiresGraveyard(t *testing.T) {
 		for i := range hand {
 			hand[i] = Card{ID: "filler", Name: "F"}
 		}
-		hand[0] = Card{ID: "x", Name: "X", Trigger: tc.trigger}
+		hand[0] = Card{ID: "x", Name: "X", Effects: []Effect{{Trigger: tc.trigger}}}
 		g.hands[0] = hand
 		mustApply(t, g, 0, "end_turn")
 		evts := mustApply(t, g, 0, "discard:0")

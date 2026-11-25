@@ -8,7 +8,7 @@ import (
 
 // killUnit is a field unit whose card has the kill trigger, summoned on turn 1.
 func killUnit(id string, atk, def int, st Stance) *Unit {
-	return &Unit{Card: Card{ID: id, Name: id, ATK: atk, DEF: def, Trigger: "kill"}, Stance: st, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: id, Name: id, ATK: atk, DEF: def, Effects: []Effect{{Trigger: "kill"}}}, Stance: st, SummonedTurn: 1}
 }
 
 // killCounter returns a hookFake whose on_kill records the card and adds n ATK (n 0: none).
@@ -23,7 +23,7 @@ func killCounter(n int, kills *[]Card) *hookFake {
 
 func TestKillFiresAfterDefenderDies(t *testing.T) {
 	var kills []Card
-	victim := &Unit{Card: Card{ID: "victim", Name: "Victim", ATK: 3, DEF: 3, Trigger: "graveyard"}, Stance: StanceAttack, SummonedTurn: 1}
+	victim := &Unit{Card: Card{ID: "victim", Name: "Victim", ATK: 3, DEF: 3, Effects: []Effect{{Trigger: "graveyard"}}}, Stance: StanceAttack, SummonedTurn: 1}
 	g := effectDuel(t, killCounter(1, &kills), killUnit("dragon", 9, 7, StanceAttack), victim)
 	evs := mustApply(t, g, 0, "attack:0:0")
 	want := []string{"destroy", "effect(graveyard)", "effect(kill)", "buff(atk)"}
@@ -218,7 +218,7 @@ func TestAddATKRules(t *testing.T) {
 	// Outside a kill hook AddATK is refused.
 	var errs []error
 	f := &hookFake{onGraveyard: func(api EffectAPI, _ PlayerID, _ Card) { errs = append(errs, api.AddATK(1)) }}
-	victim := &Unit{Card: Card{ID: "victim", Name: "Victim", ATK: 1, DEF: 1, Trigger: "graveyard"}, Stance: StanceAttack, SummonedTurn: 1}
+	victim := &Unit{Card: Card{ID: "victim", Name: "Victim", ATK: 1, DEF: 1, Effects: []Effect{{Trigger: "graveyard"}}}, Stance: StanceAttack, SummonedTurn: 1}
 	g := effectDuel(t, f, unit(9, 1, StanceAttack, 1), victim)
 	mustApply(t, g, 0, "attack:0:0")
 	if len(errs) != 1 || !errors.Is(errs[0], ErrBadBuff) {

@@ -93,12 +93,14 @@ type Effects interface {
 	OnKill(api EffectAPI, owner PlayerID, card Card)
 	// OnActivate runs when the owner activates a card with trigger per_turn (a field monster)
 	// or from_graveyard (a graveyard card).
-	OnActivate(api EffectAPI, owner PlayerID, card Card)
+	// trigger is the effect being run, per_turn or from_graveyard.
+	OnActivate(api EffectAPI, owner PlayerID, card Card, trigger string)
 	// ChoiceOptions returns the answers to a decision the card offered, when it opens.
 	// No options drops the offer.
-	ChoiceOptions(api EffectAPI, owner PlayerID, card Card) []ChoiceOption
+	// trigger is the effect that offered the decision.
+	ChoiceOptions(api EffectAPI, owner PlayerID, card Card, trigger string) []ChoiceOption
 	// OnChoice applies the answer; id is always one of the options just returned.
-	OnChoice(api EffectAPI, owner PlayerID, card Card, id string)
+	OnChoice(api EffectAPI, owner PlayerID, card Card, trigger, id string)
 }
 
 // Option configures a Game at New.
@@ -130,6 +132,8 @@ type effectAPI struct {
 	card  Card
 	slot  int
 	unit  *Unit
+	// trigger is the effect this call runs for; a queued offer keeps it.
+	trigger string
 }
 
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
@@ -152,7 +156,7 @@ func (a effectAPI) Offer() {
 	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate {
 		return
 	}
-	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card})
+	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger})
 }
 
 func (a effectAPI) FreeSlots(p PlayerID) []int {
@@ -253,7 +257,7 @@ func (a effectAPI) CountOwnField(name, contains string, excludeSelf bool) int {
 // an Effects that runs no continuous effects.
 func (g *Game) atkAura(p PlayerID, slot int) int {
 	u := g.fields[p][slot]
-	if u == nil || u.Card.Token || u.Card.Trigger != TriggerOnField || g.effects == nil || !g.effects.Handles(u.Card.ID) {
+	if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerOnField) || g.effects == nil || !g.effects.Handles(u.Card.ID) {
 		return 0
 	}
 	fe, ok := g.effects.(FieldEffects)

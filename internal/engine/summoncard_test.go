@@ -22,11 +22,11 @@ func (f *eggFake) Handles(cardID string) bool { return cardID == "egg" }
 
 func (f *eggFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) { api.Offer() }
 
-func (f *eggFake) OnGraveyard(EffectAPI, PlayerID, Card) {}
-func (f *eggFake) OnKill(EffectAPI, PlayerID, Card)      {}
-func (f *eggFake) OnActivate(EffectAPI, PlayerID, Card)  {}
+func (f *eggFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
+func (f *eggFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *eggFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
-func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card) []ChoiceOption {
+func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card, _ string) []ChoiceOption {
 	var opts []ChoiceOption
 	for _, z := range []Zone{ZoneHand, ZoneDeck} {
 		if !api.HasCard(z, whelp.ID) {
@@ -43,7 +43,7 @@ func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card) []ChoiceO
 	return opts
 }
 
-func (f *eggFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, id string) {
+func (f *eggFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, _ string, id string) {
 	parts := strings.Split(id, ":")
 	if len(parts) != 3 {
 		return
@@ -58,7 +58,7 @@ func (f *eggFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, id string) {
 }
 
 func newEgg() *Unit {
-	return &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Trigger: "destroyed"}, Stance: StanceAttack, SummonedTurn: 1}
+	return &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Effects: []Effect{{Trigger: "destroyed"}}}, Stance: StanceAttack, SummonedTurn: 1}
 }
 
 // TestSummonedCardAttacksInItsOwnersBattle: the agent's egg dies attacking in the agent's own
@@ -118,7 +118,7 @@ func TestFailedSummonCardClosesDecision(t *testing.T) {
 // turn 3. The human holds hand and deck before the attack.
 func eggKilled(t *testing.T, f *eggFake, hand, deck []Card) *Game {
 	t.Helper()
-	egg := &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Trigger: "destroyed"}, Stance: StanceAttack, SummonedTurn: 1}
+	egg := &Unit{Card: Card{ID: "egg", Name: "Egg", ATK: 0, DEF: 6, Effects: []Effect{{Trigger: "destroyed"}}}, Stance: StanceAttack, SummonedTurn: 1}
 	g := slimeDuel(t, f, []*Unit{unit(7, 0, StanceAttack, 1)}, []*Unit{egg})
 	g.hands[human] = slices.Clone(hand)
 	g.decks[human] = slices.Clone(deck)

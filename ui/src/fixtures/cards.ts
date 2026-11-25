@@ -1,4 +1,4 @@
-import type { Card, CardInfo, Decision, PlayerId, PlayerView, PrintingStyle, Rarity, SideView } from "@/types";
+import type { Card, CardEffect, CardInfo, Decision, PlayerId, PlayerView, PrintingStyle, Rarity, SideView } from "@/types";
 
 /*
  * Printings carry a ready-to-use image URL, as GET /api/cards sends it (`/cards/img/<file>`).
@@ -41,9 +41,9 @@ const rows: Row[] = [
 ];
 
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */
-const EFFECTS: Record<string, { trigger: string; text: string }> = {
-  goblin_scout: { trigger: "graveyard", text: "rút 1 lá." },
-  slime: { trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." },
+const EFFECTS: Record<string, CardEffect[]> = {
+  goblin_scout: [{ trigger: "graveyard", text: "rút 1 lá." }],
+  slime: [{ trigger: "destroyed", text: "có thể triệu hồi 1 Slime con (ATK 1 / DEF 1)." }],
 };
 
 /** Summon cost per fixture card, as the server sends it. */
@@ -56,7 +56,7 @@ const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) =>
   name,
   atk,
   def,
-  ...EFFECTS[id],
+  ...(EFFECTS[id] && { effects: EFFECTS[id] }),
   ...(COSTS[id] && { cost: COSTS[id] }),
   series: { code: "BAS", name: "Basic" },
   no: index + 1,
@@ -94,7 +94,7 @@ export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.text && { text: c.text, trigger: c.trigger }), ...(c.cost && { cost: c.cost }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }) };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.effects && { effects: c.effects }), ...(c.cost && { cost: c.cost }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }) };
   return printing ? { ...base, printing } : base;
 }
 

@@ -68,7 +68,7 @@ func TestTokenFirstPrintingNormal(t *testing.T) {
 }
 
 func TestTokenUnknownKeyRejected(t *testing.T) {
-	for _, key := range []string{"rarity: common", "no: 3", "effect: { script: x.lua, text: t }"} {
+	for _, key := range []string{"rarity: common", "no: 3", "effects: { script: x.lua, list: [{ trigger: kill, text: t }] }"} {
 		yml := strings.Replace(slimeTokenYAML, "    def: 1\n", "    def: 1\n    "+key+"\n", 1)
 		_, _, _, err := LoadPool(tokenDir(t, slimeYAML+yml))
 		wantErr(t, err, "a.yaml")

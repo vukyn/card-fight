@@ -9,12 +9,12 @@ import (
 
 // perTurnCard is a 3/3 card with the per_turn trigger.
 func perTurnCard(id string) Card {
-	return Card{ID: id, Name: id, ATK: 3, DEF: 3, Trigger: "per_turn"}
+	return Card{ID: id, Name: id, ATK: 3, DEF: 3, Effects: []Effect{{Trigger: "per_turn"}}}
 }
 
 // graveCard is a 2/2 card with the from_graveyard trigger.
 func graveCard(id string) Card {
-	return Card{ID: id, Name: id, ATK: 2, DEF: 2, Trigger: "from_graveyard"}
+	return Card{ID: id, Name: id, ATK: 2, DEF: 2, Effects: []Effect{{Trigger: "from_graveyard"}}}
 }
 
 // activations records every OnActivate call as "<owner>:<card id>".

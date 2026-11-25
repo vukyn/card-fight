@@ -58,9 +58,9 @@ func (g *Game) destroy(owner PlayerID, idx int) {
 	if c.Token {
 		return
 	}
-	if g.effects != nil && !g.over && c.Trigger == "destroyed" && g.effects.Handles(c.ID) {
+	if g.effects != nil && !g.over && c.HasTrigger("destroyed") && g.effects.Handles(c.ID) {
 		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "destroyed"})
-		g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c}, owner, c)
+		g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c, trigger: "destroyed"}, owner, c)
 	}
 	g.toGraveyard(owner, c)
 }
@@ -69,20 +69,20 @@ func (g *Game) destroy(owner PlayerID, idx int) {
 // is still in its slot and the game is not over.
 func (g *Game) kill(p PlayerID, ai int, atkUnit *Unit) {
 	c := atkUnit.Card
-	if g.effects == nil || g.over || g.fields[p][ai] != atkUnit || c.Trigger != "kill" || !g.effects.Handles(c.ID) {
+	if g.effects == nil || g.over || g.fields[p][ai] != atkUnit || !c.HasTrigger("kill") || !g.effects.Handles(c.ID) {
 		return
 	}
 	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: "kill"})
-	g.effects.OnKill(effectAPI{g: g, hook: hookKill, owner: p, card: c, slot: ai, unit: atkUnit}, p, c)
+	g.effects.OnKill(effectAPI{g: g, hook: hookKill, owner: p, card: c, slot: ai, unit: atkUnit, trigger: "kill"}, p, c)
 }
 
 // toGraveyard puts a card into its owner's discard and fires its Xuống mộ effect when
 // its trigger is "graveyard". Every route to the graveyard goes through here.
 func (g *Game) toGraveyard(owner PlayerID, c Card) {
 	g.discard[owner] = append(g.discard[owner], c)
-	if g.effects != nil && !g.over && !c.Token && c.Trigger == "graveyard" && g.effects.Handles(c.ID) {
+	if g.effects != nil && !g.over && !c.Token && c.HasTrigger("graveyard") && g.effects.Handles(c.ID) {
 		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "graveyard"})
-		g.effects.OnGraveyard(effectAPI{g: g, hook: hookGraveyard, owner: owner, card: c}, owner, c)
+		g.effects.OnGraveyard(effectAPI{g: g, hook: hookGraveyard, owner: owner, card: c, trigger: "graveyard"}, owner, c)
 	}
 }
 

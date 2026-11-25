@@ -81,7 +81,7 @@ func (l *logs) text() string {
 
 // probeMeta gives the card "probe" an effect running script.
 func probeMeta(script string) map[string]cards.CardMeta {
-	return map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: script, Text: "t", Trigger: cards.TriggerDestroyed}}}
+	return map[string]cards.CardMeta{"probe": {Effects: &cards.EffectsMeta{Script: script, Triggers: []string{cards.TriggerDestroyed}}}}
 }
 
 // probeTokens is the token data the probe scripts summon from: a token with every
@@ -114,7 +114,7 @@ func writeScript(t *testing.T, name, src string) string {
 	return dir
 }
 
-var probe = engine.Card{ID: "probe", Name: "Probe", ATK: 2, DEF: 1, Trigger: cards.TriggerDestroyed}
+var probe = engine.Card{ID: "probe", Name: "Probe", ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: cards.TriggerDestroyed}}}
 
 func deckOf(c engine.Card) []engine.Card {
 	d := make([]engine.Card, engine.DefaultRuleset().DeckSize)
@@ -186,7 +186,7 @@ func drawsAfterEffect(t *testing.T, evts []engine.Event) [2]int {
 
 func TestLoadGoblinScout(t *testing.T) {
 	r, err := Load("../../data/cards/effects", map[string]cards.CardMeta{
-		"goblin_scout": {Effect: &cards.Effect{Script: "goblin_scout.lua", Text: goblinText, Trigger: cards.TriggerGraveyard}},
+		"goblin_scout": {Effects: &cards.EffectsMeta{Script: "goblin_scout.lua", Triggers: []string{cards.TriggerGraveyard}}},
 	}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -452,14 +452,14 @@ func loadReal(t *testing.T) (map[string]engine.Card, *Runner) {
 func TestGoblinScoutTextMatchesBehaviour(t *testing.T) {
 	pool, r := loadReal(t)
 	goblin := pool["goblin_scout"]
-	if goblin.Text != goblinText {
-		t.Fatalf("goblin text = %q, want %q", goblin.Text, goblinText)
+	if len(goblin.Effects) != 1 || goblin.Effects[0].Text != goblinText {
+		t.Fatalf("goblin effects = %+v, want text %q", goblin.Effects, goblinText)
 	}
 	l := &logs{}
 	r.logf = l.logf
 	var killer engine.Card
 	for _, c := range pool {
-		if c.ATK > goblin.ATK && c.Text == "" && (killer.ID == "" || c.ID < killer.ID) {
+		if c.ATK > goblin.ATK && len(c.Effects) == 0 && (killer.ID == "" || c.ID < killer.ID) {
 			killer = c
 		}
 	}
@@ -532,7 +532,7 @@ func TestRunnerHandles(t *testing.T) {
 func TestCardWithoutEffectEmitsNothing(t *testing.T) {
 	pool, r := loadReal(t)
 	plainCard, killer := pool["wolf_pup"], engine.Card{ID: "ogre", Name: "Ogre", ATK: 9, DEF: 9}
-	if plainCard.ID == "" || plainCard.Text != "" || r.Handles(plainCard.ID) {
+	if plainCard.ID == "" || len(plainCard.Effects) != 0 || r.Handles(plainCard.ID) {
 		t.Fatalf("wolf_pup = %+v, want a card without an effect", plainCard)
 	}
 	withRunner := newGame(t, r, deckOf(plainCard), deckOf(killer))
@@ -560,7 +560,7 @@ func TestNilRunnerSafe(t *testing.T) {
 
 // triggerMeta gives the card "probe" an effect with the given trigger.
 func triggerMeta(script, trigger string) map[string]cards.CardMeta {
-	return map[string]cards.CardMeta{"probe": {Effect: &cards.Effect{Script: script, Text: "t", Trigger: trigger}}}
+	return map[string]cards.CardMeta{"probe": {Effects: &cards.EffectsMeta{Script: script, Triggers: []string{trigger}}}}
 }
 
 func TestGraveyardHookRuns(t *testing.T) {
@@ -595,6 +595,14 @@ func TestTriggerHookMismatchRejected(t *testing.T) {
 				t.Errorf("error %q does not mention %q", err, w)
 			}
 		}
+	}
+}
+
+func TestTriggerWithNoTriggerHookNamesIt(t *testing.T) {
+	dir := writeScript(t, "n.lua", "function choice_options(ctx)\n  return {}\nend\nfunction on_choice(ctx, id)\nend\n")
+	_, err := Load(dir, triggerMeta("n.lua", cards.TriggerDestroyed), nil)
+	if err == nil || !strings.HasSuffix(err.Error(), "the script defines no trigger hook") {
+		t.Fatalf("err %v", err)
 	}
 }
 
@@ -677,7 +685,7 @@ func TestAddATKOutsideOnKillErrors(t *testing.T) {
 		l := &logs{}
 		r.logf = l.logf
 		api := &recAPI{}
-		r.OnChoice(api, 0, probe, "go")
+		r.OnChoice(api, 0, probe, "destroyed", "go")
 		if len(api.atk) != 0 || !strings.Contains(l.text(), "add_atk") {
 			t.Fatalf("add_atk %v log %q", api.atk, l.text())
 		}
@@ -742,7 +750,7 @@ func TestActivateHookPerTurn(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	api := &recAPI{}
-	r.OnActivate(api, 1, probe)
+	r.OnActivate(api, 1, probe, cards.TriggerPerTurn)
 	if !reflect.DeepEqual(api.atk, []int{2}) || !reflect.DeepEqual(api.calls, [][2]int{{1, 1}}) || api.offers != 1 || l.text() != "" {
 		t.Fatalf("atk %v draws %v offers %d log %q", api.atk, api.calls, api.offers, l.text())
 	}
@@ -757,7 +765,7 @@ func TestActivateHookFromGraveyardNoAddATK(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	api := &recAPI{}
-	r.OnActivate(api, 0, probe)
+	r.OnActivate(api, 0, probe, cards.TriggerFromGraveyard)
 	if len(api.atk) != 0 || !reflect.DeepEqual(api.calls, [][2]int{{0, 1}}) {
 		t.Fatalf("atk %v draws %v", api.atk, api.calls)
 	}
