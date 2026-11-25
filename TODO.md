@@ -59,7 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-005` | open | A crashed post-game review cannot be restarted |
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
-| `CRD-002` | open | YAML loader accepts unknown fields and empty names |
+| `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `SRV-001` | open | A force-replaced match stays in the server map and still accepts plays |
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
@@ -108,6 +108,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `WEB-006` **Every card now has art: all 21 cards and `slime_token` declare `image:` on every printing.**
       Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games. Closed 2026-11-25 when Stone Golem, the last card without art, got its image (`stone_golem.webp` for `normal`, `foil`, `fullart`). Each image has its prompt in `data/cards/art/<card_id>.md`; manga images not yet used by a printing are kept there too.
+
+- [x] `CRD-002` **The YAML loader is strict: an unknown field (typo `atck: 5`) is a load error, and a card name must be 1-30 characters after trimming.**
+      Raised 2026-11-19 in the Task 6 review, as "an unknown field silently loads as ATK 0, and an empty `name` is accepted". ⚠️ The first half was already fixed and the entry was never updated: `decodeStrict` (`KnownFields(true)`) came with the card printings change (`6efb354`, `COL-001`) and covers card, deck and `limits.yaml` files. The second half was still true on 2026-11-25: tokens checked 1-30 characters, cards checked nothing. Closed 2026-11-25: cards now trim the name and require 1-30 characters, the same rule as tokens (longest shipped name: 16). Tests: `TestCardNameRequired` (empty, blank, 31 characters), `TestCardNameTrimmedAndThirtyAccepted`, `TestUnknownCardFieldRejected` (pins the `atck` case).
+      → `internal/cards/cards.go`.
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -368,10 +372,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
-
-- [ ] `CRD-002` **The YAML loader is not strict: an unknown field (typo `atck: 5`) silently loads as ATK 0, and an empty `name` is accepted.**
-      Raised 2026-11-19 in the Task 6 review. Matters for spec goal 2 (custom cards). Fix: `yaml.Decoder.KnownFields(true)` and a name check.
-      → `internal/cards/cards.go`.
 
 - [ ] `SRV-001` **After a forced "Ván mới", the old match stays in the server map with its log closed; a stale tab can still apply human plays (log write then fails) and the match is never freed.**
       Raised 2026-11-19 in the final fix wave. No integrity or security impact: the old agent is killed and cannot be restarted. Fix: remove the old match from the map and reject plays on closed matches.
