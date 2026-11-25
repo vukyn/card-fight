@@ -43,7 +43,13 @@ func (a *recAPI) Draw(p engine.PlayerID, n int) int {
 	return n
 }
 
-func (a *recAPI) Offer() { a.offers++ }
+func (a *recAPI) Offer(string, bool) { a.offers++ }
+
+func (a *recAPI) Step() string { return "" }
+
+func (a *recAPI) Private() bool { return false }
+
+func (a *recAPI) HandIDs(engine.Presence, []string) []string { return nil }
 
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 

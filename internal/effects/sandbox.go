@@ -100,7 +100,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate) || !offerTriggers[trigger] {
 			L.RaiseError("offer is only allowed in %s, %s or %s of a destroyed, graveyard, per_turn or from_graveyard effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hook, trigger)
 		}
-		api.Offer()
+		api.Offer("", false)
 		return 0
 	}))
 	ctx.RawSetString("free_slots", L.NewFunction(func(L *lua.LState) int {

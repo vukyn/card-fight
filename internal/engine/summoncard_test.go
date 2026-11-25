@@ -20,7 +20,7 @@ type eggFake struct {
 
 func (f *eggFake) Handles(cardID string) bool { return cardID == "egg" }
 
-func (f *eggFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) { api.Offer() }
+func (f *eggFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 
 func (f *eggFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
 func (f *eggFake) OnKill(EffectAPI, PlayerID, Card)             {}

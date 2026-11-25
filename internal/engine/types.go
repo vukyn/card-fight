@@ -180,6 +180,10 @@ type Decision struct {
 	// Trigger is the effect that offered the decision, so two decisions of one card differ.
 	Trigger string         `json:"trigger,omitempty"`
 	Options []ChoiceOption `json:"options"`
+	// Private hides Options from the seat that does not decide (it sees an empty list).
+	Private bool `json:"private,omitempty"`
+	// Step is where a multi-step decision is; it may name a hidden card, so it is never serialised.
+	Step string `json:"-"`
 }
 
 type Event struct {
@@ -195,6 +199,9 @@ type Event struct {
 	// Trigger is the keyword id of the effect that asked, on decision events only, so an
 	// answer is matched to the decision it closed when one card opens several.
 	Trigger string `json:"trigger,omitempty"`
+	// Label is the chosen option's label, on a decision answer event only, so both seats can
+	// name the choice even when the options were private.
+	Label string `json:"label,omitempty"`
 	// From is "deck" on the summon event of a card an effect took from the deck (EFX-006),
 	// so the UI flies it from the deck pile; empty everywhere else.
 	From string `json:"from,omitempty"`

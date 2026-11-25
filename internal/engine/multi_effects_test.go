@@ -14,10 +14,10 @@ type multiFake struct {
 
 func (f *multiFake) Handles(cardID string) bool { return cardID == "multi" }
 func (f *multiFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) {
-	api.Offer()
+	api.Offer("", false)
 }
 func (f *multiFake) OnGraveyard(api EffectAPI, _ PlayerID, _ Card) {
-	api.Offer()
+	api.Offer("", false)
 }
 func (f *multiFake) OnKill(EffectAPI, PlayerID, Card)             {}
 func (f *multiFake) OnActivate(EffectAPI, PlayerID, Card, string) {}

@@ -43,9 +43,22 @@ type EffectAPI interface {
 	// Draw draws up to n cards for p, stops on an empty deck, never loses the
 	// game, and returns how many were drawn.
 	Draw(p PlayerID, n int) int
-	// Offer queues a decision for the card's owner. It works only inside OnDestroyed,
-	// OnGraveyard and OnActivate; anywhere else it does nothing.
-	Offer()
+	// Offer queues a decision for the card's owner at this step ("" is a first step); a
+	// private decision shows its options to the owner only. It works only inside OnDestroyed,
+	// OnGraveyard, OnActivate and OnChoice; anywhere else it does nothing. An offer made inside
+	// OnChoice is the next step: it opens before every offer already queued.
+	Offer(step string, private bool)
+	// Step is the step of the decision being asked (ChoiceOptions) or answered (OnChoice);
+	// "" anywhere else.
+	Step() string
+	// Private reports whether the decision being asked or answered is private; false anywhere
+	// else.
+	Private() bool
+	// HandIDs lists the distinct ids of the cards in the owner's own hand whose name matches
+	// and is not in except (exact names), in first-appearance order. It answers only while
+	// Private() is true, since only then are the options it feeds hidden from the opponent;
+	// elsewhere it returns nil.
+	HandIDs(match Presence, except []string) []string
 	// FreeSlots lists p's empty field slots in ascending order.
 	FreeSlots(p PlayerID) []int
 	// SummonToken places a token for p in an empty slot. It does not use up the turn's
@@ -116,7 +129,7 @@ const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
 	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots and the owner's own hand/deck (HasCard)
-	hookChoice                    // may draw, summon tokens and summon a card from the owner's hand/deck (SummonCard)
+	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard) and offer the next step
 	hookKill                      // may draw, summon tokens and raise its own unit's ATK
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
@@ -134,6 +147,9 @@ type effectAPI struct {
 	unit  *Unit
 	// trigger is the effect this call runs for; a queued offer keeps it.
 	trigger string
+	// step and private describe the decision a choice hook asks or answers; zero elsewhere.
+	step    string
+	private bool
 }
 
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
@@ -152,11 +168,36 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 	return drawn
 }
 
-func (a effectAPI) Offer() {
-	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate {
+func (a effectAPI) Offer(step string, private bool) {
+	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate && a.hook != hookChoice {
 		return
 	}
-	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger})
+	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private})
+}
+
+func (a effectAPI) Step() string {
+	if a.hook != hookOptions && a.hook != hookChoice {
+		return ""
+	}
+	return a.step
+}
+
+func (a effectAPI) Private() bool {
+	return (a.hook == hookOptions || a.hook == hookChoice) && a.private
+}
+
+func (a effectAPI) HandIDs(match Presence, except []string) []string {
+	if !a.Private() || !validPlayer(a.owner) {
+		return nil
+	}
+	var ids []string
+	for _, c := range a.g.hands[a.owner] {
+		if !match.Matches(c.Name) || slices.Contains(except, c.Name) || slices.Contains(ids, c.ID) {
+			continue
+		}
+		ids = append(ids, c.ID)
+	}
+	return ids
 }
 
 func (a effectAPI) FreeSlots(p PlayerID) []int {
