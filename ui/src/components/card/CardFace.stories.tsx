@@ -1049,3 +1049,27 @@ export const BattleMageArt: Story = {
 		});
 	},
 };
+
+/** The owner's Stone Golem art in its three printings (normal, foil, fullart) at detail size. */
+const STONE_GOLEM_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const StoneGolemArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{STONE_GOLEM_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("stone_golem")} image="/cards/img/stone_golem.webp" style={style} rarity="rare" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(STONE_GOLEM_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};

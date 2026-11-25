@@ -68,7 +68,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `SRV-005` | open | `TestNoLeakAcrossTools` is vacuous for card names (escaped markers never match) |
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
-| `WEB-006` | open | The 20 cards have no art |
+| `WEB-006` | done | Every card has art (Stone Golem last, 2026-11-25) |
 | `RUL-003` | done | Player cannot choose which empty field slot a summon goes to |
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | done | Banter chat between agent and player, no effect on strategy |
@@ -105,6 +105,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [x] `WEB-003` **The browser UI has been played end to end in a real browser.**
       Raised 2026-11-19: E2E 1 ran with a WebSocket driver because nobody could click, so panel rendering, button enabling and reload behaviour were unchecked, and the final-review UI fixes ("Ván mới", WS give-up after 3 failures, agent_status exit code/stderr, error message kept) were checked only with a fake-DOM Node script (15/15). Closed 2026-11-25: the owner played a full match against Claude in Chrome on the React UI at `8de4653` (`make build`, accounts and deck builder included) and reported it working. ⚠️ Owner-reported, not instrumented: no automated browser test exists, and the agent's own attempt that day was blocked by a Chrome extension (`Cannot access a chrome-extension:// URL of different extension`), so nothing here is a recorded per-feature checklist.
+
+- [x] `WEB-006` **Every card now has art: all 21 cards and `slime_token` declare `image:` on every printing.**
+      Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games. Closed 2026-11-25 when Stone Golem, the last card without art, got its image (`stone_golem.webp` for `normal`, `foil`, `fullart`). Each image has its prompt in `data/cards/art/<card_id>.md`; manga images not yet used by a printing are kept there too.
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -389,9 +392,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `WEB-004` **The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.**
       Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
-
-- [ ] `WEB-006` **The 20 cards have no art.**
-      Raised 2026-11-20 with the React UI (`WEB-001`). The full-art printing and the card image route work, but no printing declares `image:`, so every card renders art-less. Draw or pick one image per card into `data/cards/images/` and add `image: <file>` under one of its `printings:` in the card YAML (never at card level: the loader rejects unknown keys). Owner-made or freely licensed (CC) only — never artwork from existing games.
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, every pack costs 0, and there is no pity or duplicate rule.**
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. Needs the per-account collection of `COL-004` first.
