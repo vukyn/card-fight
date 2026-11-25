@@ -65,7 +65,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
 | `SRV-004` | done | `WaitForTurn` re-checks game over / the actor after its timeout fires |
-| `SRV-005` | open | `TestNoLeakAcrossTools` is vacuous for card names (escaped markers never match) |
+| `SRV-005` | done | `TestNoLeakAcrossTools` uses escape-free names and a control, and now catches a real leak |
 | `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | done | Every card has art (Stone Golem last, 2026-11-25) |
@@ -128,6 +128,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `SRV-004` **`WaitForTurn` no longer answers `still_waiting` when the state changed as its timer fired.**
       Raised 2026-11-19 in the Task 7 review: when `m.changed` and the 45 s timer were both ready, `select` could take the timer, which returned `still_waiting` without looking at the game, although it was the agent's turn (or the game was over). Harmless (the agent calls again), one extra tool call. Closed 2026-11-25: the timer branch only sets `timedOut` and goes back through the loop, which checks game over and `Actor()` first and returns `still_waiting` only when neither holds. Test: `TestWaitForTurnTimerRechecksState` uses the test hook `beforeWaitSelect` to make the human end the turn and let a 1 ms timer fire before the `select`, so both channels are ready; over 40 runs it failed on the first run before the fix (`still_waiting`) and passes after. `TestWaitForTurnTimeout` still gets `still_waiting` when nothing changes.
       → `internal/match/match.go` (`WaitForTurn`).
+
+- [x] `SRV-005` **`TestNoLeakAcrossTools` now fails on a leaked hand card; before, it could not.**
+      Raised 2026-11-22 in the EFX-001 final review: the fixture decks were named `<SECRET-%03d>` / `<AGENT-%03d>`, and the tool results go through `json.Marshal`, which escapes `<` and `>` to `\u003c` / `\u003e`, so `strings.Contains(txt, "<SECRET-001>")` could never match. Measured 2026-11-25: with `get_state` mutated to return the human seat's view (`m.View(1 - me)`), the old test still passed. Closed 2026-11-25: the fixture names are `SECRETx%03d` / `AGENTx%03d` (nothing to escape), and the test now checks a control: every card in the agent's own hand must appear in its `get_state` result, so the search is proven able to match (with the old `<AGENT-…>` names that control fails at once). With the same mutation the test now fails with `get_state leaks human hand card SECRETx003`. `TestNoLeakDuringSetup` was never affected (it searches the bare substring `SECRET`).
+      → `internal/mcpserver/tools_test.go` (`setupRules`, `setupToss`, `TestNoLeakAcrossTools`).
 
 - [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
       Raised 2026-11-19; closed 2026-11-20 by the UI rewrite (`app.js` is deleted).
@@ -375,10 +379,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
-
-- [ ] `SRV-005` **`TestNoLeakAcrossTools` can never fail on a leaked card name: `json.Marshal` escapes the `<SECRET-…>` markers, so its name search never matches. CLAUDE.md cites it as the MCP hidden-information guard.**
-      Raised 2026-11-22 in the EFX-001 final review. Fix: use plain secret names and assert the victim's own name does appear in its own view (as the effect leak tests do), so the search is proven able to match.
-      → `internal/mcpserver`.
 
 - [ ] `WEB-004` **The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.**
       Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
