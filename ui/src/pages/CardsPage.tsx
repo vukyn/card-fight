@@ -40,7 +40,11 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER);
 	const [cursor, setCursor] = useState(0);
 	const [detailOpen, setDetailOpen] = useState(false);
+	// The last source asked for stays put while the dialog animates out, so closing never changes what it shows or fetches.
 	const [source, setSource] = useState<{ kind: "script" | "record"; id: string } | null>(null);
+	const [sourceShown, setSourceShown] = useState(false);
+	// Page-lifetime cache of source fetches, keyed `script:<id>` / `art:<id>`; a rejection drops its entry so the next open retries.
+	const sourceCache = useRef(new Map<string, Promise<string>>());
 	const searchRef = useRef<HTMLInputElement | null>(null);
 	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
 	const apiRef = useRef(api);
@@ -95,15 +99,29 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	};
 
 	// Script and prompt exist only for a card that lists them; a key on a card without one does nothing.
-	const openScript = () => selected?.script && setSource({ kind: "script", id: selected.id });
-	const openPrompt = () => selected?.art_record && setSource({ kind: "record", id: selected.id });
+	const showSource = (next: { kind: "script" | "record"; id: string }) => {
+		setSource(next);
+		setSourceShown(true);
+	};
+	const openScript = () => selected?.script && showSource({ kind: "script", id: selected.id });
+	const openPrompt = () => selected?.art_record && showSource({ kind: "record", id: selected.id });
 	const sourceCard = source ? all.find((card) => card.id === source.id) : undefined;
 	const sourceId = source?.id;
 	const sourceKind = source?.kind;
-	const loadSource = useCallback(
-		() => (sourceKind === "script" ? (apiRef.current.getCardScript ?? fetchCardScript)(sourceId ?? "") : (apiRef.current.getCardArt ?? fetchCardArt)(sourceId ?? "")),
-		[sourceKind, sourceId],
-	);
+	const loadSource = useCallback(() => {
+		const key = `${sourceKind === "script" ? "script" : "art"}:${sourceId ?? ""}`;
+		const cached = sourceCache.current.get(key);
+		if (cached) return cached;
+		const fetcher = sourceKind === "script" ? (apiRef.current.getCardScript ?? fetchCardScript) : (apiRef.current.getCardArt ?? fetchCardArt);
+		const pending = Promise.resolve()
+			.then(() => fetcher(sourceId ?? ""))
+			.catch((failure) => {
+				sourceCache.current.delete(key);
+				throw failure;
+			});
+		sourceCache.current.set(key, pending);
+		return pending;
+	}, [sourceKind, sourceId]);
 
 	useCatalogKeys({
 		count: visible.length,
@@ -115,7 +133,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 		closeDetail: () => setDetailOpen(false),
 		openScript,
 		openPrompt,
-		sourceOpen: source !== null,
+		sourceOpen: sourceShown,
 		searchRef,
 		onBack,
 	});
@@ -198,16 +216,17 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 				)}
 
 				<SourceDialog
-					open={source !== null && sourceCard !== undefined}
+					open={sourceShown && sourceCard !== undefined}
 					kind={source?.kind ?? "script"}
 					title={sourceCard ? `${sourceCard.name} · ${source?.kind === "script" ? (sourceCard.script ?? "") : `${sourceCard.id}.md`}` : ""}
 					load={loadSource}
-					onClose={() => setSource(null)}
+					onClose={() => setSourceShown(false)}
+					finalFocusEl={() => document.querySelector<HTMLElement>(`[data-source='${source?.kind === "script" ? "script" : "prompt"}']`)}
 					clipboard={api.clipboard}
 				/>
 
 				<Text fontSize="xs" color="panel.muted">
-					<Kbd size="sm">/</Kbd> tìm · <Kbd size="sm">←↑↓→</Kbd> di chuyển · <Kbd size="sm">Enter</Kbd> chi tiết · <Kbd size="sm">S</Kbd> script · <Kbd size="sm">P</Kbd> prompt · <Kbd size="sm">S</Kbd> script · <Kbd size="sm">P</Kbd> prompt · <Kbd size="sm">Esc</Kbd> quay lại
+					<Kbd size="sm">/</Kbd> tìm · <Kbd size="sm">←↑↓→</Kbd> di chuyển · <Kbd size="sm">Enter</Kbd> chi tiết · <Kbd size="sm">S</Kbd> script · <Kbd size="sm">P</Kbd> prompt · <Kbd size="sm">Esc</Kbd> quay lại
 				</Text>
 			</Stack>
 		</Flex>

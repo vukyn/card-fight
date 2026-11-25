@@ -86,3 +86,15 @@ export const NoClipboard: Story = {
 		expect(body().queryByRole("button", { name: /Sao chép|Đã chép/ })).toBeNull();
 	},
 };
+
+/** A refused clipboard write changes nothing: the button keeps "Sao chép", no crash. */
+export const CopyRejected: Story = {
+	args: { clipboard: { writeText: fn(() => Promise.reject(new globalThis.Error("denied"))) } },
+	play: async ({ args }) => {
+		await userEvent.click(await body().findByRole("button", { name: "Sao chép" }));
+		await waitFor(() => expect(args.clipboard!.writeText).toHaveBeenCalled());
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		await expect(body().getByRole("button", { name: "Sao chép" })).toBeInTheDocument();
+		expect(body().queryByRole("button", { name: "Đã chép" })).toBeNull();
+	},
+};
