@@ -153,7 +153,16 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 					<>
 						<HStack gap="4" wrap="wrap" role="group" aria-label="Các gói bài">
 							{packs.map((pack) => (
-								<PackTile key={pack.id} pack={pack} selected={pack.id === selected.id} onSelect={() => setSelectedId(pack.id)} />
+								<PackTile
+									key={pack.id}
+									pack={pack}
+									selected={pack.id === selected.id}
+									onSelect={() => setSelectedId(pack.id)}
+									onOpen={() => {
+										setSelectedId(pack.id);
+										setOpening(true);
+									}}
+								/>
 							))}
 						</HStack>
 
@@ -180,7 +189,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 				)}
 
 				<Text fontSize="xs" color="panel.muted">
-					<Kbd size="sm">Tab</Kbd> chọn · <Kbd size="sm">Enter</Kbd> xác nhận · <Kbd size="sm">Esc</Kbd> về màn hình chính
+					<Kbd size="sm">Tab</Kbd> chọn gói · <Kbd size="sm">Enter</Kbd> mở gói · <Kbd size="sm">Esc</Kbd> về màn hình chính
 				</Text>
 			</Stack>
 		</Flex>

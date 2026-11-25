@@ -147,7 +147,8 @@ Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra ú
 
 | phím | tác dụng |
 |---|---|
-| `Enter` | xé gói; lật lá đang trỏ (hoặc lá úp tiếp theo nếu lá đó đã lật); ở lưới: mở tiếp (sau khi các lá xếp xong) |
+| `Tab` | ở cửa hàng: chuyển giữa các gói (và nút "Mở gói") |
+| `Enter` | ở cửa hàng: trên một gói thì chọn gói đó và mở luôn; khi mở gói: xé gói; lật lá đang trỏ (hoặc lá úp tiếp theo nếu lá đó đã lật); ở lưới: mở tiếp (sau khi các lá xếp xong) |
 | `Space` | lật lá úp tiếp theo |
 | `←` `→` | di chuyển con trỏ giữa các lá |
 | `↑` `↓` | ở lưới: lên / xuống một hàng (hàng dưới ngắn hơn thì tới lá cuối) |
