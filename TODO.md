@@ -36,9 +36,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-009` | done | "Triệu hồi đặc biệt" keyword for effect summons, coloured mid-sentence; Slime and Dragon Egg texts reworded |
 | `EFX-010` | done | Dragon Egg's hand/deck choice becomes private to the decider (no "Whelp in hand: yes/no" for the opponent) |
 | `EFX-011` | done | Dragon Whelp: Tiêu diệt adds a counter (max 2); sacrifice it with 2 counters to special-summon Legendary Dragon from hand or deck |
-| `EFX-012` | open | Phoenix Warrior: Hiến tế 2; survives being destroyed in battle once per turn (reset at every turn end) |
+| `EFX-012` | done | Phoenix Warrior: Hiến tế 2; Bất tử 1 (survives being destroyed in battle once per turn), with a field shield |
 | `EFX-013` | done | Goblin Warrior gets Khiêu khích (data only) |
-| `EFX-014` | open | Shadow Assassin: after a battle or direct attack resolves and it survives, it must return to its owner's hand (not after a `targeted` self-destruct) |
+| `EFX-014` | done | Shadow Assassin: Thu hồi (after a battle or direct attack resolves and it survives, it returns to its owner's hand; not after a `targeted` self-destruct) |
 | `EFX-015` | done | Elite Swordsman and Dark Knight cost Hiến tế 1 (data only) |
 | `EFX-016` | done | Squire evolves: Thiện counters (turn ended without attacking) and Ác counters (Tiêu diệt) coexist; sacrifice with 2 of one kind to special-summon Elite Swordsman or Dark Knight |
 | `EFX-017` | done | More than one effect per card: `effects: {script, list: [{trigger, text}]}`, one hook per listed trigger, `ctx.trigger` |
@@ -99,6 +99,14 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 ## Done
 
 v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidden views, YAML cards/decks, match coordinator with `log.jsonl`, HTTP/WebSocket server with a plain HTML UI, MCP tools for the agent, a launcher that spawns one `claude` CLI session per match and streams it to the panel, and a post-game review that rewrites `agent/lessons.md`. Verified by `go test ./... -race` and one real match against Claude (E2E 1 in `docs/notes/claude-cli-spike.md`). The capabilities themselves predate the code scheme and carry no codes.
+
+- [x] `EFX-012` **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**
+      Raised 2026-11-25 by the owner. Owner decisions (2026-11-25): Hiến tế 2; only battle destruction is stopped (attacking or attacked; never self-destruct, sacrifice or effects); the use resets at every turn (either seat's); HP damage still applies, the attacker's Tiêu diệt and the Phoenix's Bị phá / Xuống mộ do not fire; an event and per-unit "used" state are needed. "Mỗi lượt" already named an activated effect, so the owner named a new keyword **Bất tử** (2026-11-26).
+      Closed 2026-11-26 with `EFX-014` (spec `docs/superpowers/specs/2026-11-26-undying-recall-design.md`, plan `docs/superpowers/plans/2026-11-26-undying-recall.md`). Shipped: card data `undying: N` (1-9, engine rule, no script), `battleDestroy` + event `protect`, `Unit.UndyingUsed` (`undying_used`, reset for both seats at every turn start), keyword `undying` Bất tử, chip `Bất tử (N)`, and the field shield the owner asked for (shown while a save is left, gone once spent). Phoenix Warrior: `cost: { sacrifice: 2 }`, `undying: 1`.
+
+- [x] `EFX-014` **Shadow Assassin (5/2, common) had no effect; the owner wanted "sau khi tấn công, thu hồi lên tay".**
+      Raised 2026-11-25 by the owner. Owner decisions (2026-11-25): compulsory; it returns once a battle or a direct attack has resolved (damage applied) and it is still on the field, whatever the outcome; not after a `targeted` self-destruct (no battle), not on a tie or a loss (it is gone). Returning is not a destroy; bonuses and counters are lost; the card counts toward the hand limit (it may pass 5; the End-phase discard handles it). Keyword **Thu hồi** named by the owner (2026-11-26).
+      Closed 2026-11-26 with `EFX-012` (same spec and plan). Shipped: card data `recall: true`, `recall` at the end of `resolveAttack` (after Tiêu diệt and `after_attack`), event `return` (public), keyword `recall` Thu hồi; the UI flies the card from its slot to the hand and keeps it hidden there until it lands. Shadow Assassin: `recall: true`.
 
 - [x] `EFX-018` **Elite Swordsman (6/4, epic, Thiện) has no effect; the owner chose two, to make up for its lower ATK than Dark Knight's.**
       Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured. Needs `EFX-017` (two effects, built 2026-11-25), `EFX-009` (keyword) and the private choice of `EFX-008`/`EFX-010` (both built 2026-11-25).
@@ -327,37 +335,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
-
-- [ ] `EFX-012` **Phoenix Warrior (7/6, legendary) has no cost and no effect; the owner wants "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**
-      Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured.
-
-      **The cost is data only:** **owner decision (2026-11-25): Hiến tế 2**, i.e. `cost: { sacrifice: 2 }`, which already works (`RUL-005`); the original request said 1.
-
-      ⚠️ **"Mỗi lượt" already names an activated effect** (`per_turn`, `EFX-005`: the owner presses Kích hoạt). This one is passive: it saves the Phoenix automatically. Using the same keyword for both would mislead players and the agent; it needs its own keyword (e.g. "Bất tử 1 lần mỗi lượt") or different wording. Owner decision.
-
-      **Owner decisions (2026-11-25):**
-      - **It stops only destruction in battle** (attacking or attacked). Self-destruct (`RUL-005`), future destroy effects and sacrifice are never stopped.
-      - **The use resets at the end of every turn** (whoever's turn), so it can save the Phoenix once in the opponent's turn and once in its owner's.
-      - In a battle it survives: the battle damage to HP still applies as the table says (only the destruction is cancelled), the attacker's Tiêu diệt does not fire (the defender was not destroyed), and Bị phá / Xuống mộ do not fire. An event is needed (e.g. `protect`) so the UI and the log show why it stayed.
-      - It needs per-unit state "used this turn", like `Unit.Activated`, shown in the views.
-      → `internal/engine/battle.go` (`destroy`), `internal/engine/selfdestruct.go`, `internal/engine/phase.go` (turn-start resets), `internal/cards/keywords.go`.
-
-- [ ] `EFX-014` **Shadow Assassin (5/2, common) has no effect; the owner wants "sau khi tấn công, thu hồi lên tay".**
-      Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured.
-      **What is new:** returning a field unit to its owner's hand. The timing exists: `after_attack` (`RUL-005` self-destruct) runs after the attack has resolved; this is the same moment with "to hand" instead of "destroyed".
-      **Owner decisions (2026-11-25):** **compulsory** (no decision). **The rule: once a battle or a direct attack has actually resolved (damage applied) and the Assassin is still on the field, it returns to its owner's hand.** The battle's outcome does not matter.
-
-      | case | returns? |
-      | --- | --- |
-      | direct attack, the opponent takes damage | yes |
-      | destroys its target and survives | yes |
-      | target in defense with higher DEF survives, the Assassin's owner takes the difference, the Assassin survives | yes |
-      | tie, both destroyed | no (it is gone) |
-      | it loses and is destroyed | no |
-      | its target self-destructs on `targeted` | **no**: no battle took place, so no damage was computed |
-
-      ⚠️ This differs from `after_attack`, which also fires after a `targeted` self-destruct: do not reuse that check as-is. An earlier reading ("only after a kill") was replaced by this rule on 2026-11-25. Returning is not a destruction and not a sacrifice: no Bị phá, no Xuống mộ, and `ATKBonus` / `atk_aura` / counters are lost. The card in hand counts toward the 5-card limit (End-phase discard). It frees the slot and can be summoned again only with a normal summon. An event is needed (e.g. `return`), and the hand card is public at that moment (it came from the field). Keyword: likely a new one (e.g. "Thu hồi") with its own condition, or a new `self_destruct`-like condition list; decide in the design.
-      → `internal/engine/selfdestruct.go` (`afterAttack`), `internal/engine/battle.go`, `internal/cards/keywords.go`.
 
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
 
