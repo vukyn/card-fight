@@ -35,6 +35,9 @@ const rows: Row[] = [
   ["goblin_king", "Goblin King", 8, 6, "legendary"],
   ["dark_knight", "Dark Knight", 8, 4, "epic"],
   ["battle_mage", "Battle Mage", 4, 5, "rare"],
+  ["elf_archer", "Elf Archer", 3, 1, "common"],
+  ["dark_elf", "Dark Elf", 2, 5, "common"],
+  ["treant", "Treant", 3, 7, "rare"],
 ];
 
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */

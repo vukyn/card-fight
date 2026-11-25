@@ -36,9 +36,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-010` | open | Dragon Egg's hand/deck choice becomes private to the decider (no "Whelp in hand: yes/no" for the opponent) |
 | `EFX-011` | open | Dragon Whelp: Tiêu diệt adds a counter (max 2); sacrifice it with 2 counters to special-summon Legendary Dragon from hand or deck |
 | `EFX-012` | open | Phoenix Warrior: Hiến tế 2; survives being destroyed in battle once per turn (reset at every turn end) |
-| `EFX-013` | open | Goblin Warrior gets Khiêu khích (data only) |
+| `EFX-013` | done | Goblin Warrior gets Khiêu khích (data only) |
 | `EFX-014` | open | Shadow Assassin: after a battle or direct attack resolves and it survives, it must return to its owner's hand (not after a `targeted` self-destruct) |
-| `EFX-015` | open | Elite Swordsman and Dark Knight cost Hiến tế 1 (data only) |
+| `EFX-015` | done | Elite Swordsman and Dark Knight cost Hiến tế 1 (data only) |
 | `EFX-016` | open | Squire evolves: Thiện counters (turn ended without attacking) and Ác counters (Tiêu diệt) coexist; sacrifice with 2 of one kind to special-summon Elite Swordsman or Dark Knight |
 | `EFX-017` | open | More than one effect per card (prerequisite of `EFX-011`, `EFX-016`, `EFX-018`, `EFX-019`) |
 | `EFX-018` | open | Elite Swordsman: Bị phá: special-summon a Squire from hand, graveyard or deck; Trên sân: +1 ATK to your other monsters |
@@ -59,7 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
 | `CRD-002` | open | YAML loader accepts unknown fields and empty names |
-| `CRD-003` | open | Remove Bat Swarm, Shield Bearer and Iron Fortress; replace them with forest-themed monsters (Elf, Dark Elf, …) |
+| `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `SRV-001` | open | A force-replaced match stays in the server map and still accepts plays |
 | `SRV-002` | open | `handleCreate` holds the server lock across `launcher.Stop` (up to 10s) |
 | `SRV-003` | open | MCP endpoint has no token; any local process can act as the agent |
@@ -158,6 +158,26 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [x] `EFX-004` **Tiêu diệt (`kill`) is built and live: an attacking monster that destroys a defender and survives fires its effect; Legendary Dragon gains +1 ATK.**
       Closed 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-kill-trigger-design.md`, plan `docs/superpowers/plans/2026-11-23-kill-trigger.md`). Hook `on_kill`, `ctx.add_atk(1-9)` (only in `on_kill`), `Unit.ATKBonus` / `atk_bonus` in the views (effective ATK = `card.atk` + bonus, capped at 99), event `buff`. Order: battle, the defender's Bị phá then Xuống mộ, the attacker's Tiêu diệt, `after_attack` self-destruct. The UI shows the effective ATK with a "+N" mark, a `buff` log line, the keyword chip (`keyword.kill`) and the rules guide.
 
+- [x] `EFX-013` **Goblin Warrior (3/3, common) has Khiêu khích.**
+      Raised 2026-11-25 by the owner, out of three proposals (Bị phá: special-summon a Goblin Scout from deck; Khiêu khích; Trên sân: +1 DEF per other Goblin). **Data only:** `taunt: true` in `data/cards/basic.yaml` (`RUL-006`, shipped, no card had it yet). It shields Goblin King and Queen. Check the keyword chip on its rules line and the agent seeing `taunt` (`TestPromptExplainsDecisions`-style); no engine change.
+      Closed 2026-11-25: `taunt: true` in `data/cards/basic.yaml`; `TestShippedTaunt` pins that it is the only shipped taunt card. No engine or UI change (the rules line and the agent read `taunt`).
+
+- [x] `EFX-015` **Elite Swordsman (6/4, epic) and Dark Knight (8/4, epic) cost Hiến tế 1.**
+      Raised 2026-11-25 by the owner. **Data only:** `cost: { sacrifice: 1 }` on both cards (`RUL-005`, shipped). A Squire evolution path to them (Thiện → Elite Swordsman, Ác → Dark Knight) is `EFX-016`.
+      Closed 2026-11-25: `cost: { sacrifice: 1 }` on both; `TestShippedCardPrices` (was `TestShippedCardsHaveNoCost`) pins every shipped price.
+
+- [x] `CRD-003` **Bat Swarm, Shield Bearer and Iron Fortress are replaced by forest-themed monsters: Elf Archer, Dark Elf and Treant.**
+      Raised 2026-11-25 by the owner. The new cards (names, stats, rarity, effects, art) are not designed yet: owner decision. Read from the repo at `c34a640`, not measured.
+
+      | card | no | stats | rarity | used by |
+      | --- | ---: | --- | --- | --- |
+      | `bat_swarm` | 4 | 3/1 | common | decks `aggro`, `balanced` |
+      | `shield_bearer` | 6 | 2/5 | common | deck `balanced` |
+      | `iron_fortress` | 14 | 3/7 | rare | deck `balanced` |
+
+      None is in `data/packs/bas_booster.yaml` or has an art file. ⚠️ **Removing them touches more than the YAML:** both decks (a deck line naming a missing card is a load error, and the decks are 30 cards; the owner rebuilds them anyway, `EFX-006`), `internal/cards/cards_test.go`, and UI fixtures and stories that use them by id (`ui/src/fixtures/cards.ts`, `fixtures/scenarios.ts`, `help/examples.ts`, `utils/boardEffects.test.ts`, the `FieldRow`, `CardFace`, `Catalog`, `DuelTable`, `EffectsLayer`, `ReplayArrow` and `DuelPage` stories). The fixtures are standalone data, so they may keep the old ids or switch to the new cards. **Owner decision (2026-11-25): the new cards take the freed collection numbers 4, 6 and 14.** Every new card needs its art prompt in `data/cards/art/<id>.md` when art lands.
+      Closed 2026-11-25. Owner chose the proposal: each new card keeps the old one's number, stats and rarity, with no effect yet: `elf_archer` (#4, 3/1, common), `dark_elf` (#6, 2/5, common), `treant` (#14, 3/7, rare). Decks `aggro` and `balanced` swap the ids one for one (still 30 cards). UI fixtures and stories keep the old ids (standalone data). No art yet; each card gets `data/cards/art/<id>.md` when its image lands.
+
 - [x] `RUL-010` **A deck holds at most 3 copies of a card, and a limit list can lower a card to 2, 1 or ban it.**
       Raised 2026-11-25 by the owner; closed 2026-11-25. `cards.MaxCopies` = 3, counted per card id across a deck's lines (a foil line and a normal line of the same card add up). `data/limits.yaml` (`limits: {<id>: 1 | 2 | ban}`, strict, unknown ids and other values refused, missing file = no limits) is read by `LoadLimits` and passed to `LoadDecks`, which refuses a deck over the cap or holding a banned card, so startup stops with the deck file named. The shipped list is empty; both shipped decks already hold at most 3. Not shown in the UI yet: the deck builder (`COL-002`) will need it. Tests `internal/cards/limits_test.go`.
 - [x] `RUL-008` **Match opening is a real choice: a coin toss picks a winner who plays `order:first` or `order:second`; the opening hands are then dealt card by card, and every deck shuffle is animated.**
@@ -235,9 +255,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - It needs per-unit state "used this turn", like `Unit.Activated`, shown in the views.
       → `internal/engine/battle.go` (`destroy`), `internal/engine/selfdestruct.go`, `internal/engine/phase.go` (turn-start resets), `internal/cards/keywords.go`.
 
-- [ ] `EFX-013` **Goblin Warrior (3/3, common) has no effect; the owner chose Khiêu khích for it.**
-      Raised 2026-11-25 by the owner, out of three proposals (Bị phá: special-summon a Goblin Scout from deck; Khiêu khích; Trên sân: +1 DEF per other Goblin). **Data only:** `taunt: true` in `data/cards/basic.yaml` (`RUL-006`, shipped, no card had it yet). It shields Goblin King and Queen. Check the keyword chip on its rules line and the agent seeing `taunt` (`TestPromptExplainsDecisions`-style); no engine change.
-
 - [ ] `EFX-014` **Shadow Assassin (5/2, common) has no effect; the owner wants "sau khi tấn công, thu hồi lên tay".**
       Raised 2026-11-25 by the owner. Nothing built; read from the code, not measured.
       **What is new:** returning a field unit to its owner's hand. The timing exists: `after_attack` (`RUL-005` self-destruct) runs after the attack has resolved; this is the same moment with "to hand" instead of "destroyed".
@@ -254,9 +271,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       ⚠️ This differs from `after_attack`, which also fires after a `targeted` self-destruct: do not reuse that check as-is. An earlier reading ("only after a kill") was replaced by this rule on 2026-11-25. Returning is not a destruction and not a sacrifice: no Bị phá, no Xuống mộ, and `ATKBonus` / `atk_aura` / counters are lost. The card in hand counts toward the 5-card limit (End-phase discard). It frees the slot and can be summoned again only with a normal summon. An event is needed (e.g. `return`), and the hand card is public at that moment (it came from the field). Keyword: likely a new one (e.g. "Thu hồi") with its own condition, or a new `self_destruct`-like condition list; decide in the design.
       → `internal/engine/selfdestruct.go` (`afterAttack`), `internal/engine/battle.go`, `internal/cards/keywords.go`.
-
-- [ ] `EFX-015` **Elite Swordsman (6/4, epic) and Dark Knight (8/4, epic) cost nothing extra; the owner wants Hiến tế 1 on both.**
-      Raised 2026-11-25 by the owner. **Data only:** `cost: { sacrifice: 1 }` on both cards (`RUL-005`, shipped). A Squire evolution path to them (Thiện → Elite Swordsman, Ác → Dark Knight) is `EFX-016`.
 
 - [ ] `EFX-016` **Squire (3/2, common) has no effect; the owner chose an evolution path: Thiện → Elite Swordsman, Ác → Dark Knight.**
       Raised 2026-11-25; the owner picked "evolve by how you play" (option A) over "evolve by a price" (option B: sacrifice, or sacrifice + 3 HP for the Ác path). Nothing built; read from the code, not measured.
@@ -309,17 +323,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
-
-- [ ] `CRD-003` **Bat Swarm, Shield Bearer and Iron Fortress do not fit the set; the owner wants them replaced by forest-themed monsters (Elf, Dark Elf, …).**
-      Raised 2026-11-25 by the owner. The new cards (names, stats, rarity, effects, art) are not designed yet: owner decision. Read from the repo at `c34a640`, not measured.
-
-      | card | no | stats | rarity | used by |
-      | --- | ---: | --- | --- | --- |
-      | `bat_swarm` | 4 | 3/1 | common | decks `aggro`, `balanced` |
-      | `shield_bearer` | 6 | 2/5 | common | deck `balanced` |
-      | `iron_fortress` | 14 | 3/7 | rare | deck `balanced` |
-
-      None is in `data/packs/bas_booster.yaml` or has an art file. ⚠️ **Removing them touches more than the YAML:** both decks (a deck line naming a missing card is a load error, and the decks are 30 cards; the owner rebuilds them anyway, `EFX-006`), `internal/cards/cards_test.go`, and UI fixtures and stories that use them by id (`ui/src/fixtures/cards.ts`, `fixtures/scenarios.ts`, `help/examples.ts`, `utils/boardEffects.test.ts`, the `FieldRow`, `CardFace`, `Catalog`, `DuelTable`, `EffectsLayer`, `ReplayArrow` and `DuelPage` stories). The fixtures are standalone data, so they may keep the old ids or switch to the new cards. **Owner decision (2026-11-25): the new cards take the freed collection numbers 4, 6 and 14.** Every new card needs its art prompt in `data/cards/art/<id>.md` when art lands.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.

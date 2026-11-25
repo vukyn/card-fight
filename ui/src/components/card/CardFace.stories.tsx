@@ -858,6 +858,78 @@ export const ShadowAssassinArt: Story = {
 	},
 };
 
+/** The owner's Elf Archer art in its three printings (normal, foil, fullart) at detail size. */
+const ELF_ARCHER_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const ElfArcherArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{ELF_ARCHER_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("elf_archer")} image="/cards/img/elf_archer.webp" style={style} rarity="common" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(ELF_ARCHER_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
+
+/** The owner's Dark Elf art in its three printings (normal, foil, fullart) at detail size. */
+const DARK_ELF_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const DarkElfArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{DARK_ELF_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("dark_elf")} image="/cards/img/dark_elf.webp" style={style} rarity="common" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(DARK_ELF_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
+
+/** The owner's Treant art in its three printings (normal, foil, fullart) at detail size. */
+const TREANT_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
+
+export const TreantArt: Story = {
+	render: () => (
+		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
+			{TREANT_STYLES.map((style) => (
+				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+					<Box w="280px">
+						<CardFace card={card("treant")} image="/cards/img/treant.webp" style={style} rarity="rare" size="detail" />
+					</Box>
+				</Labeled>
+			))}
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const images = [...canvasElement.querySelectorAll("img")];
+			expect(images).toHaveLength(TREANT_STYLES.length);
+			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+	},
+};
+
 /** The owner's Goblin King art in four printings (normal, foil, fullart, manga) at detail size. */
 const GOBLIN_KING_ART = [
 	{ style: "normal" as const, image: "/cards/img/goblin_king.webp" },
