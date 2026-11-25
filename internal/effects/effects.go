@@ -44,6 +44,7 @@ const (
 	hookActivate  = "on_activate"
 	hookField     = "on_field" // continuous Trên sân: returns the unit's ATK bonus; read-only
 	hookTurnEnd   = "on_turn_end"
+	hookAttack    = "on_attack" // Khi tấn công: returns the attacked monster's battle modifier; read-only
 	// hookGate is the optional activation gate of a per_turn effect: it returns whether the
 	// unit may activate now. It is read-only: only counter works there.
 	hookGate    = "can_activate"
@@ -52,10 +53,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -67,6 +68,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerFromGraveyard: hookActivate,
 	cards.TriggerOnField:       hookField,
 	cards.TriggerTurnEnd:       hookTurnEnd,
+	cards.TriggerAttack:        hookAttack,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -354,6 +356,31 @@ func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card eng
 	r.logErr(card, s, hookTurnEnd, r.call(s, hookTurnEnd, 0, func(L *lua.LState) []lua.LValue {
 		return []lua.LValue{newCtx(L, r.tokens, hookTurnEnd, cards.TriggerTurnEnd, api, owner, card)}
 	}, nil))
+}
+
+// OnAttack runs the card's on_attack hook and returns the modifier the attacked monster fights
+// at in this battle. The hook returns { target_atk = a, target_def = d }, each an integer from
+// engine.MinAttackMod to 0 (a missing key is 0); any other result, a script error or the
+// deadline is logged with the card id (rate-limited like on_field) and gives no modifier. It
+// is read-only: only counter and free_slots work there.
+func (r *Runner) OnAttack(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) engine.AttackMod {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return engine.AttackMod{}
+	}
+	var mod engine.AttackMod
+	err := r.call(s, hookAttack, 1, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookAttack, cards.TriggerAttack, api, owner, card)}
+	}, func(L *lua.LState) error {
+		m, err := attackResult(L.Get(-1))
+		mod = m
+		return err
+	})
+	if err != nil {
+		r.logLimitedErr(card, s, hookAttack, err)
+		return engine.AttackMod{}
+	}
+	return mod
 }
 
 // OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is

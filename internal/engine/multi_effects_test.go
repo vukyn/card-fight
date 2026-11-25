@@ -20,6 +20,7 @@ func (f *multiFake) OnGraveyard(api EffectAPI, _ PlayerID, _ Card) {
 	api.Offer("", false)
 }
 func (f *multiFake) OnKill(EffectAPI, PlayerID, Card)             {}
+func (f *multiFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
 func (f *multiFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *multiFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 func (f *multiFake) ChoiceOptions(_ EffectAPI, _ PlayerID, _ Card, trigger string) []ChoiceOption {

@@ -41,6 +41,7 @@ var keywords = []Keyword{
 	{ID: "on_field", Label: "Trên sân", Color: "keyword.on_field", Explain: `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").`, Live: true},
 	{ID: "special_summon", Label: "Triệu hồi ĐB", Color: "keyword.special_summon", Explain: "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, chỉ khi còn ô trống. Không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện). Quái tấn công được ngay trong lượt đó nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.", Live: true, InText: true},
 	{ID: "turn_end", Label: "Cuối lượt", Color: "keyword.turn_end", Explain: "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field.", Live: true},
+	{ID: "attack", Label: "Khi tấn công", Color: "keyword.attack", Explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

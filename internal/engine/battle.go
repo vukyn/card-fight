@@ -1,5 +1,7 @@
 package engine
 
+import "fmt"
+
 // resolveAttack applies spec section 5 battle table. Indices were validated by LegalActions.
 // A targeted defender destroys itself before the battle: no battle, no HP lost, and the
 // attack still counts as made and resolved. An after_attack attacker still on the field
@@ -18,17 +20,28 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		return
 	}
 	def := *g.fields[opp][ti]
-	g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card})
 	if g.hasSD(g.fields[opp][ti], SDTargeted) {
+		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card})
 		g.selfDestruct(opp, ti, SDTargeted)
 		g.afterAttack(p, ai, atkUnit)
 		return
 	}
+	// The Khi tấn công hook is read-only, so it runs before the attack event that carries its
+	// modifier; its effect event follows that attack event.
+	mod, fires := g.attackMod(p, ai, atkUnit)
+	e := Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card}
+	if mod != (AttackMod{}) {
+		e.Mod = fmt.Sprintf("%d/%d", mod.TargetATK, mod.TargetDEF)
+	}
+	g.emit(e)
+	if fires {
+		g.emit(Event{Player: p, Type: EvEffect, Card: &atk, Detail: TriggerAttack})
+	}
 	// Both values are read before anything is destroyed, so each aura sees the field as it
-	// stands at the battle.
-	defVal, defDefending := g.effectiveATK(opp, ti), def.Stance == StanceDefense
+	// stands at the battle. The modifier applies to this battle only; nothing is stored.
+	defVal, defDefending := max(g.effectiveATK(opp, ti)+mod.TargetATK, 0), def.Stance == StanceDefense
 	if defDefending {
-		defVal = def.Card.DEF
+		defVal = max(def.Card.DEF+mod.TargetDEF, 0)
 	}
 	diff := g.effectiveATK(p, ai) - defVal
 	switch {
@@ -46,6 +59,23 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		g.damage(p, -diff)
 	}
 	g.afterAttack(p, ai, atkUnit)
+}
+
+// attackMod runs the attacker's Khi tấn công hook when its card has an attack effect and the
+// game is not over; fires reports whether it ran. A value outside MinAttackMod..0 counts as 0.
+func (g *Game) attackMod(p PlayerID, ai int, atkUnit *Unit) (mod AttackMod, fires bool) {
+	c := atkUnit.Card
+	if g.effects == nil || g.over || c.Token || !c.HasTrigger(TriggerAttack) || !g.effects.Handles(c.ID) {
+		return AttackMod{}, false
+	}
+	mod = g.effects.OnAttack(effectAPI{g: g, hook: hookAttack, owner: p, card: c, slot: ai, unit: atkUnit, trigger: TriggerAttack}, p, c)
+	clamp := func(n int) int {
+		if n < MinAttackMod || n > 0 {
+			return 0
+		}
+		return n
+	}
+	return AttackMod{TargetATK: clamp(mod.TargetATK), TargetDEF: clamp(mod.TargetDEF)}, true
 }
 
 // destroy empties a field slot (no other unit moves) and fires the card's Bị phá effect when

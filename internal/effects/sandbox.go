@@ -90,7 +90,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions || hook == hookField || hook == hookGate {
+		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack {
 			L.RaiseError("draw is not allowed in %s", hook)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
@@ -174,7 +174,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
-		if hook == hookGate {
+		if hook == hookGate || hook == hookAttack {
 			L.RaiseError("summon_token is not allowed in %s", hook)
 		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
@@ -454,4 +454,36 @@ func fieldInt(v lua.LValue) (int, bool) {
 		return 0, false
 	}
 	return int(f), true
+}
+
+// attackResult reads what on_attack returned: a table whose only keys are target_atk and
+// target_def, each an integer from engine.MinAttackMod to 0; a missing key is 0.
+func attackResult(v lua.LValue) (engine.AttackMod, error) {
+	bad := fmt.Errorf("must return { target_atk = a, target_def = d } with integers from %d to 0, got %s", engine.MinAttackMod, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.AttackMod{}, bad
+	}
+	var mod engine.AttackMod
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		n, isNum := val.(lua.LNumber)
+		f := float64(n)
+		if !isNum || f != math.Trunc(f) || f < engine.MinAttackMod || f > 0 {
+			valid = false
+			return
+		}
+		switch k {
+		case lua.LString("target_atk"):
+			mod.TargetATK = int(f)
+		case lua.LString("target_def"):
+			mod.TargetDEF = int(f)
+		default:
+			valid = false
+		}
+	})
+	if !valid {
+		return engine.AttackMod{}, bad
+	}
+	return mod, nil
 }

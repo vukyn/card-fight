@@ -95,6 +95,7 @@ const (
 	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
 	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
 	TriggerTurnEnd       = "turn_end"       // Cuối lượt: a field monster, at the start of its owner's End phase
+	TriggerAttack        = "attack"         // Khi tấn công: a monster attacks a monster, before the battle
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -257,6 +258,10 @@ type Event struct {
 	// (EFX-006) or the graveyard (EFX-018), so the UI flies it from that pile; empty everywhere
 	// else.
 	From string `json:"from,omitempty"`
+	// Mod is the Khi tấn công modifier the attacked monster fights at, "<atk>/<def>" (e.g.
+	// "-2/-2"), on the attack event of a battle whose attacker's on_attack changed it; empty
+	// everywhere else.
+	Mod string `json:"mod,omitempty"`
 }
 
 var (

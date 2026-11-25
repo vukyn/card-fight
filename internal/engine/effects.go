@@ -163,7 +163,20 @@ type Effects interface {
 	// OnTurnEnd runs at the start of the owner's End phase for each of the owner's field
 	// monsters with trigger turn_end, after the own_turn_end self-destructs, in slot order.
 	OnTurnEnd(api EffectAPI, owner PlayerID, card Card)
+	// OnAttack runs when a monster with trigger attack attacks a monster and a battle follows
+	// (not on a direct attack, not when the target destroyed itself on targeted). It returns
+	// what the attacked monster fights at in that battle only. It must not change the game.
+	OnAttack(api EffectAPI, owner PlayerID, card Card) AttackMod
 }
+
+// AttackMod is a Khi tấn công modifier: added to the attacked monster's effective ATK and DEF
+// for one battle, each result floored at 0. Each value is MinAttackMod..0.
+type AttackMod struct {
+	TargetATK, TargetDEF int
+}
+
+// MinAttackMod is the lowest value of an AttackMod field.
+const MinAttackMod = -9
 
 // Option configures a Game at New.
 type Option func(*Game)
@@ -184,6 +197,7 @@ const (
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
 	hookGate                      // read-only: may only read its own unit's counters (Counter)
+	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -218,7 +232,7 @@ type selfSource struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -282,6 +296,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed in on_field", ErrBadToken)
 	case a.hook == hookGate:
 		return fmt.Errorf("%w: not allowed in can_activate", ErrBadToken)
+	case a.hook == hookAttack:
+		return fmt.Errorf("%w: not allowed in on_attack", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
