@@ -74,6 +74,12 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 - `ctx.summon_self(slot, stance)` (Lua API v9) moves exactly the activated graveyard card into an empty own slot: allowed in `on_activate` as `from_graveyard` and in `on_choice` of a decision that activation offered, a script error elsewhere. The engine tracks the card across graveyard shifts (`dropGraveMark`) and refuses when it already left. Placement is Triệu hồi ĐB (no cost, no turn summon, no stance change that turn); `summon` event `from: "grave"`, no shuffle.
 - Dark Elf (`from_graveyard`): pay 3 HP (needs HP > 3), then one free slot summons directly in defense, several open a public slot decision with no skip. A full field or HP <= 3 is a legal activation that pays nothing and still uses the once-per-turn mark. Both spams (copies each once; revive, Hiến tế, revive again) are legal by design, pinned by `TestDarkElfTwoCopiesEachOnce` and `TestDarkElfSacrificeLoop`.
 
+### Forest Guardian and Treant (`EFX-025`, `EFX-026`)
+
+- Lua API v10 adds two functions. `ctx.sacrifice(slot)` sacrifices another own unit through the shared `sacrificeUnit` path (Xuống mộ fires, no Bị phá, a token vanishes, Bất tử does not stop it) and returns its printed DEF; allowed only in `on_choice` of a `per_turn` decision, own other slot only, a script error elsewhere. `ctx.own_field()` returns a read-only array of `{slot, id, name, def}` for the owner's units, tokens included; allowed only in `choice_options`, `on_choice` and `can_activate` (it lists the caller too, so "another unit" means more than one).
+- Forest Guardian (`per_turn`): gate `owner_hp() < max_hp()`; public decision `heal` / `skip`; `heal` is `sacrifice_self` then `heal(4)` (partial at the cap).
+- Treant (`per_turn`): gate `#own_field() > 1 and owner_hp() < max_hp()`; public decision `slot:<n>` ("<name> (DEF <def>)") per other own unit plus `skip`; the chosen unit is sacrificed, then `heal(def)` when def >= 1.
+
 ### Bất tử and Thu hồi (`EFX-012`, `EFX-014`)
 
 **Card data, engine rules, no script.** `undying: N` (1-9) and `recall: true` go on `engine.Card` (`Undying`, `Recall`) and are served in `GET /api/cards` and the views.
