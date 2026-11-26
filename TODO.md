@@ -79,7 +79,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-007` | open | Rules in the agent prompt are hard-coded, not generated from `Ruleset` |
 | `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
-| `CRD-004` | open | The `undying` load error says "out of range 1-9" for a negative value, though 0 is valid |
+| `CRD-004` | done | The `undying` load error said "out of range 1-9" for a negative value, though 0 is valid; it now says "out of range 0-9 (0 = none)" |
 | `CRD-005` | done | Cards carry one faction (Phe) (Rồng, Goblin, Rừng, Hiệp sĩ; a card may have none) that effects, the catalog and deck building read; series renamed "Thế giới Huyền ảo" |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
@@ -381,11 +381,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Hiệp sĩ đoàn:** search a Squire from the deck.
       **Gaps:** more Squire-like starters, and a reason to mix Thiện and Ác.
       `CRD-005` shipped: `faction = "knight"` matches a Hiệp sĩ.
-
-- [ ] `CRD-004` **`undying: -1` fails to load with "undying -1 out of range 1-9", but 0 is valid (it means no Bất tử).**
-      Raised 2026-11-26 in the final review of `EFX-012`. Cosmetic: the value is refused correctly; only the message is misleading.
-      Wanted: "out of range 0-9 (0 = none)", or "must be 1-9 when set".
-      → `internal/cards/cards.go` (the `maxUndying` check), `TestUndyingParsed`.
 
 - [ ] `WEB-017` **Draw and Thu hồi flights land on the newest hand copy of the card id, so two copies of one card arriving in the same step land on the same card.**
       Raised 2026-11-26 in the final review of `EFX-014`. Read from the code, not reproduced.
