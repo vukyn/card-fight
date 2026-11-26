@@ -46,6 +46,13 @@ Approved by the owner on 2026-11-26. Both cards heal at a cost, using `ctx.heal`
   - Stone Golem returns 6.
   - A Slime con token returns its token DEF.
 
+### New API: `ctx.own_field()` (Lua API v10 too, owner: yes, 2026-11-26)
+
+Read-only. It returns the owner's own field units as an array of `{slot, id, name, def}` (0-based slot, printed DEF, tokens included, either stance), in slot order.
+- **Where it is allowed:** `choice_options`, `on_choice` and `can_activate`. It is a script error elsewhere.
+- **Why it exists:** Treant needs it for its option labels and its gate. No other read API gives the name or DEF of a unit in a slot.
+- **Hidden information:** none. Only the owner's own field is read, and the field is public.
+
 ## Agent, UI, docs
 
 - **Agent prompt:**
