@@ -390,3 +390,34 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptFactions: the agent learns the faction field, the listed factions, the
+// Đánh thuê default and the faction form of Hiện diện / Hiến tế (CRD-005).
+func TestPromptFactions(t *testing.T) {
+	m := newTestMatch(t, "m-faction")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompt := string(md)
+	for _, s := range []string{
+		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Đánh thuê",
+		`{"faction": "goblin"}`, "quái Phe Goblin",
+	} {
+		if !strings.Contains(prompt, s) {
+			t.Errorf("prompt missing %q", s)
+		}
+	}
+	for _, f := range engine.Factions {
+		if !strings.Contains(prompt, f.Label) || !strings.Contains(prompt, `"`+f.ID+`"`) {
+			t.Errorf("prompt missing faction %s", f.ID)
+		}
+	}
+	if strings.Contains(prompt, `tên có chữ "Goblin"`) {
+		t.Error("prompt still describes Goblin Queen by name")
+	}
+}
