@@ -67,9 +67,9 @@ func TestGateHidesActivation(t *testing.T) {
 	if !hasAction(g, 0, "activate:field:0") {
 		t.Fatal("gate true, activation missing")
 	}
-	// Read-only: only Counter answers.
+	// Read-only: only Counter and Attacked answer (Attacked since the Battle Mage gate).
 	for i := range counters {
-		if counters[i] != 2 || draws[i] != 0 || free[i] != nil || attacked[i] {
+		if counters[i] != 2 || draws[i] != 0 || free[i] != nil || !attacked[i] {
 			t.Fatalf("gate api: counter %v draws %v free %v attacked %v", counters, draws, free, attacked)
 		}
 	}
