@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { hasRules } from "@/utils";
+import { hasRules, spellTypeLine } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
+import { SpellTypeLine } from "./SpellTypeLine";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
 import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
@@ -46,7 +47,8 @@ const SPEC: Record<CardSize, {
 /**
  * Printing "Thường": cream card, bronze border, name band, framed art, round stat pills.
  * A token swaps the cream paper for cool silver paper, the bronze border for a silver dashed one and
- * the rarity gem for a circled "T".
+ * the rarity gem for a circled "T". A spell takes the violet spell tone for its border and rim, and a
+ * type line in place of the stats.
  */
 export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, factions, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
@@ -55,6 +57,8 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, f
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
+	const typeLine = spellTypeLine(card);
+	const edge = token ? "token.edge" : typeLine ? "card.spell" : "parchment.edge";
 
 	return (
 		<Flex
@@ -70,7 +74,7 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, f
 			color="parchment.ink"
 			borderWidth={spec.border}
 			borderStyle={token ? "dashed" : "solid"}
-			borderColor={token ? "token.edge" : "parchment.edge"}
+			borderColor={edge}
 			boxShadow={`inset 0 0 0 ${spec.rim} {colors.${token ? "token.band" : "parchment.rim"}}`}
 			fontFamily="parchment"
 			lineHeight="1.25"
@@ -81,7 +85,7 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, f
 				</Text>
 				{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}
 			</Flex>
-			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor={token ? "token.edge" : "parchment.edge"} rounded="3px" overflow="hidden" position="relative">
+			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor={edge} rounded="3px" overflow="hidden" position="relative">
 				<CardArt src={image} alt="" fit="frame" />
 				{artOverlay}
 			</Box>
@@ -98,15 +102,19 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, f
 					<RulesText card={card} keywords={keywords} factions={factions} tone="light" />
 				</FitText>
 			)}
-			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}
-			<Flex flexShrink={0} justify="space-between" fontFamily="body" fontSize={spec.stat} fontWeight="700" lineHeight="1.35">
-				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
-					<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
-				</Box>
-				<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
-					<StatValue label="DEF" value={card.def} size={size} />
-				</Box>
-			</Flex>
+			{typeLine ? (
+				<SpellTypeLine text={typeLine} fontSize={spec.stat} px={spec.statX} rounded="3px" />
+			) : (
+				/* Stats use the UI sans: Georgia's old-style figures read small at table size. */
+				<Flex flexShrink={0} justify="space-between" fontFamily="body" fontSize={spec.stat} fontWeight="700" lineHeight="1.35">
+					<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
+						<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
+					</Box>
+					<Box as="span" px={spec.statX} rounded="full" bg="parchment.ink" color={token ? "token.paper" : "parchment.bg"}>
+						<StatValue label="DEF" value={card.def} size={size} />
+					</Box>
+				</Flex>
+			)}
 		</Flex>
 	);
 }

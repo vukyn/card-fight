@@ -38,7 +38,13 @@ const rows: Row[] = [
   ["elf_archer", "Elf Archer", 3, 1, "common"],
   ["dark_elf", "Dark Elf", 2, 5, "common"],
   ["treant", "Treant", 3, 7, "rare"],
+  ["lucky_rummage", "Lục túi", 0, 0, "common"],
 ];
+
+/** Spell kind per fixture card, as the server sends it (`type: "spell"`, atk/def 0); every other card is a monster. */
+const SPELL_OF: Record<string, NonNullable<Card["spell"]>> = {
+  lucky_rummage: "instant",
+};
 
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */
 const EFFECTS: Record<string, CardEffect[]> = {
@@ -66,6 +72,7 @@ const EFFECTS: Record<string, CardEffect[]> = {
   forest_guardian: [{ trigger: "per_turn", text: "hiến tế lá này, hồi 4 HP." }],
   treant: [{ trigger: "per_turn", text: "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó." }],
   slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
+  lucky_rummage: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }],
 };
 
 /** Faction per fixture card, as the server sends it (every other card, and every token, has no faction). */
@@ -102,11 +109,13 @@ const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) =>
   ...(EFFECTS[id] && { effects: EFFECTS[id] }),
   ...(COSTS[id] && { cost: COSTS[id] }),
   ...(FACTION_OF[id] && { faction: FACTION_OF[id] }),
+  ...(SPELL_OF[id] && { type: "spell" as const, spell: SPELL_OF[id] }),
   series: { code: "BAS", name: "Basic" },
   no: index + 1,
   rarity,
-  // Every style is listed; only the images differ, so any printing a story picks resolves.
-  printings: STYLES.map((style) => ({ style, image })),
+  // Every style is listed; only the images differ, so any printing a story picks resolves. A spell
+  // has the real data's printings only (normal and foil, no art yet).
+  printings: SPELL_OF[id] ? [{ style: "normal" as const }, { style: "foil" as const }] : STYLES.map((style) => ({ style, image })),
 }));
 
 /**
@@ -138,7 +147,7 @@ export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.effects && { effects: c.effects }), ...(c.cost && { cost: c.cost }), ...(c.faction && { faction: c.faction }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }) };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.effects && { effects: c.effects }), ...(c.cost && { cost: c.cost }), ...(c.faction && { faction: c.faction }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }), ...(c.type === "spell" && { type: "spell" as const, ...(c.spell && { spell: c.spell }) }) };
   return printing ? { ...base, printing } : base;
 }
 

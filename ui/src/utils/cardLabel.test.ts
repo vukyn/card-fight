@@ -22,4 +22,9 @@ describe("cardLabel", () => {
 		const token = { id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true };
 		expect(cardLabel(token, "attack")).toBe("Slime con (token), ATK 1 DEF 1, tấn công");
 	});
+
+	it("reads a spell's type line, never its zero stats", () => {
+		const rummage = { id: "lucky_rummage", name: "Lục túi", atk: 0, def: 0, type: "spell" as const, spell: "instant" as const };
+		expect(cardLabel(rummage)).toBe("Lục túi, PHÉP · Dùng ngay");
+	});
 });

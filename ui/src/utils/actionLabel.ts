@@ -23,6 +23,8 @@ export function actionLabel(a: Action, card?: Card): string {
 			return "Bỏ lá này";
 		case "activate":
 			return "Kích hoạt";
+		case "cast":
+			return "Dùng";
 		case "choose":
 			// Answered in the decision dialog, never from a card's menu.
 			return "Chọn";

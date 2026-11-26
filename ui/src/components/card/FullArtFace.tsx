@@ -1,9 +1,10 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { hasRules } from "@/utils";
+import { hasRules, spellTypeLine } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
+import { SpellTypeLine } from "./SpellTypeLine";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
 import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
@@ -37,12 +38,14 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
 
 /**
  * Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips.
- * A token gets a silver dashed frame and a circled "T" instead of the rarity gem.
+ * A token gets a silver dashed frame and a circled "T" instead of the rarity gem. A spell gets the
+ * violet spell frame and a type line in place of the stat chips.
  */
 export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
+	const typeLine = spellTypeLine(card);
 
 	return (
 		<Box
@@ -54,7 +57,7 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 			rounded={CARD_RADIUS[size]}
 			borderWidth={spec.border}
 			borderStyle={token ? "dashed" : "solid"}
-			borderColor={token ? "token.edge" : "fullart.frame"}
+			borderColor={token ? "token.edge" : typeLine ? "card.spell" : "fullart.frame"}
 			bg="fullart.pattern"
 			color="white"
 			fontFamily="body"
@@ -101,14 +104,18 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 						<RulesText card={card} keywords={keywords} factions={factions} />
 					</FitText>
 				)}
-				<Flex justify="space-between" fontSize={spec.stat} fontWeight="800" lineHeight="1.35">
-					<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.atk">
-						<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
-					</Box>
-					<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.def">
-						<StatValue label="DEF" value={card.def} size={size} />
-					</Box>
-				</Flex>
+				{typeLine ? (
+					<SpellTypeLine text={typeLine} fontSize={spec.stat} px={spec.chipX} rounded={spec.chipRadius} />
+				) : (
+					<Flex justify="space-between" fontSize={spec.stat} fontWeight="800" lineHeight="1.35">
+						<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.atk">
+							<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
+						</Box>
+						<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.def">
+							<StatValue label="DEF" value={card.def} size={size} />
+						</Box>
+					</Flex>
+				)}
 			</Flex>
 		</Box>
 	);

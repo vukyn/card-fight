@@ -1053,6 +1053,76 @@ export const EndPhaseDecision: Story = {
 	},
 };
 
+// Lục túi (`RUL-011`) in hand beside three monsters; casting it opens its private discard choice.
+const rummage = card("lucky_rummage");
+const castView: PlayerView = { ...main1.view, me: { ...main1.view.me, hand: [rummage, ...(main1.view.me.hand ?? [])], hand_count: 4 } };
+const castOne: Action = { ...activateFieldOne, id: "cast:0", type: "cast", hand_idx: 0, field_idx: -1 };
+// The fixture's legalFor knows no spells: drop its summons of the spell and add the cast instead.
+const castLegal = [castOne, ...legalFor(castView).filter((action) => action.hand_idx !== 0)];
+const castDeciding: PlayerView = {
+	...main1.view,
+	actor: 0,
+	decision: {
+		decider: 0,
+		card: rummage,
+		trigger: "cast",
+		private: true,
+		options: (main1.view.me.hand ?? []).map((handCard) => ({ id: handCard.id, label: handCard.name })),
+	},
+};
+const castResolved: PlayerView = {
+	...main1.view,
+	me: { ...main1.view.me, hand: [card("knight"), card("long_name_hero"), card("wolf_pup"), card("slime")], hand_count: 4, discard: [rummage, card("goblin_scout")] },
+};
+
+/**
+ * Casting an instant spell from the hand: its menu has one entry, "Dùng", and Enter sends the
+ * cast once. The log reads the cast and its effect, then the private decision opens (the
+ * existing decision dialog); picking a card sends `choose:<card id>`, and the discard and the
+ * draws follow.
+ */
+export const CastSpell: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(castView, castLegal));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Lục túi/ });
+		await expect(within(menu).getAllByRole("option").map((option) => option.textContent?.replace("▸", ""))).toEqual(["Dùng"]);
+		await userEvent.keyboard("{Enter}");
+		repeatKey(document.body, "Enter");
+		repeatKey(document.body, "Enter");
+		await expect(plays()).toEqual(["cast:0"]);
+
+		step(
+			[
+				ev(50, { type: "cast", card: rummage, detail: "instant" }),
+				ev(51, { type: "effect", card: rummage, detail: "cast" }),
+				ev(52, { type: "decision", card: rummage, detail: "open" }),
+			],
+			castDeciding,
+		);
+		const open = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Lục túi/ });
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await expect(log).toHaveTextContent("Bạn dùng Lục túi");
+		await expect(log).toHaveTextContent("Hiệu ứng Lục túi: Kích hoạt: Bỏ 1 lá trên tay, rồi rút 2 lá.");
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Goblin Scout" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["cast:0", "choose:goblin_scout"]);
+
+		step(
+			[
+				ev(53, { type: "decision", card: rummage, detail: "goblin_scout", label: "Goblin Scout" }),
+				ev(54, { type: "discard", card: card("goblin_scout") }),
+				ev(55, { type: "draw", card: card("wolf_pup") }),
+				ev(56, { type: "draw", card: card("slime") }),
+			],
+			castResolved,
+		);
+		await waitFor(() => expect(within(document.body).queryByRole("dialog", { name: /Hiệu ứng Lục túi/ })).toBeNull());
+		await waitFor(() => expect(log).toHaveTextContent("Bạn bỏ Goblin Scout"));
+	},
+};
+
 function setupSnapshot(view: PlayerView, entries: GameEvent[], legal = legalFor(view)): ServerMsg {
 	return { type: "snapshot", view, legal, entries, agent: [], agent_status: agentRunning, chat: [], chat_status: chatIdle };
 }

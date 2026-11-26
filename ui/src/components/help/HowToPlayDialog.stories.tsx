@@ -98,6 +98,22 @@ export const ActivatedEffects: Story = {
 	},
 };
 
+/** The Lá Phép rules: what a spell is, when it is cast, no summon used, the hand limit, the "trên sân" wording and Lục túi. */
+export const SpellCards: Story = {
+	args: { defaultTab: "effects" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByRole("heading", { name: "Lá Phép" })).toBeVisible());
+		const text = within(dialog).getByTestId("spell-cards").textContent ?? "";
+		await expect(text).toContain("PHÉP · Dùng ngay");
+		await expect(text).toContain("Main 1 hoặc Main 2 của lượt bạn");
+		await expect(text).toContain("không tốn lượt summon");
+		await expect(text).toContain("giới hạn 5 lá");
+		await expect(text).toContain('"trên sân của bạn" là chỉ field của bạn');
+		await expect(text).toContain("Lục túi");
+	},
+};
+
 /** The counters section explains counters, Cuối lượt and both cards that use them. */
 export const Counters: Story = {
 	args: { defaultTab: "effects" },
@@ -119,7 +135,7 @@ export const Keywords: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Cuối lượt:", "Khi tấn công:", "Bất tử:", "Thu hồi:"]);
+		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Cuối lượt:", "Khi tấn công:", "Bất tử:", "Thu hồi:", "Kích hoạt:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

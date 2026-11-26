@@ -1,9 +1,10 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { hasRules } from "@/utils";
+import { hasRules, spellTypeLine } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
+import { SpellTypeLine } from "./SpellTypeLine";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
 import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
@@ -38,12 +39,14 @@ const SPEC: Record<CardSize, {
 /**
  * "Manga": white paper, a thick ink border, screentone dots behind the art, heavy type.
  * A token keeps the ink (the face stays black and white) but dashes the border, and wears the
- * circled "T" (ink on paper) in place of the rarity gem.
+ * circled "T" (ink on paper) in place of the rarity gem. A spell keeps the ink border and shows its
+ * type line, the one spot of colour, in place of the stats.
  */
 export function MangaFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
+	const typeLine = spellTypeLine(card);
 
 	return (
 		<Flex
@@ -77,14 +80,18 @@ export function MangaFace({ card, image, rarity, size, atkBonus, keywords, facti
 					<RulesText card={card} keywords={keywords} factions={factions} tone="light" />
 				</FitText>
 			)}
-			<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">
-				<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
-					<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
-				</Box>
-				<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
-					<StatValue label="DEF" value={card.def} size={size} />
-				</Box>
-			</Flex>
+			{typeLine ? (
+				<SpellTypeLine text={typeLine} fontSize={spec.stat} px={spec.statX} rounded="0" />
+			) : (
+				<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">
+					<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
+						<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
+					</Box>
+					<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">
+						<StatValue label="DEF" value={card.def} size={size} />
+					</Box>
+				</Flex>
+			)}
 		</Flex>
 	);
 }

@@ -215,6 +215,8 @@ const config = defineConfig({
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },
 						special_summon: { text: { value: "#86198f" }, textOnDark: { value: "#f0abfc" } },
+						// Kích hoạt (a spell's cast): violet, the Lá Phép tone (`card.spell`).
+						cast: { text: { value: "#5b21b6" }, textOnDark: { value: "#a78bfa" } },
 					},
 					// Faction (Phe) text colours, same convention as `keyword` (the API names the pair). `textOnDark` is
 					// what `FactionLine` uses on the dark panel; `text` is for light surfaces and is currently unused.
@@ -249,6 +251,12 @@ const config = defineConfig({
 					paper: { value: "#fbfbf8" },
 					ink: { value: "#111111" },
 					tone: { value: "#9a9a9a" },
+				},
+				// Lá Phép frame tone: a spell's border, and the fill of its type line ("PHÉP · Dùng ngay"),
+				// which carries `spellInk`; the pair clears 4.5:1.
+				card: {
+					spell: { value: "#5b34a8" },
+					spellInk: { value: "#f5f0ff" },
 				},
 				// Gem colours of the rarity mark (decorative; the mark's label carries the name).
 				rarity: {
