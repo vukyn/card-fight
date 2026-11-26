@@ -11,7 +11,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `iron_sword.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart` (bản `fullart` thêm ngày 2026-11-26)
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-26
 - **Ảnh tham chiếu:** `elite_swordsman.webp`, đính kèm để cùng nét vẽ

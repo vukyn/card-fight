@@ -443,6 +443,8 @@ cards:
         image: iron_sword.webp
       - style: foil
         image: iron_sword.webp
+      - style: fullart
+        image: iron_sword.webp
   - id: ancient_forest
     no: 24
     name: Rừng cổ thụ
@@ -459,6 +461,8 @@ cards:
         image: ancient_forest.webp
       - style: foil
         image: ancient_forest.webp
+      - style: fullart
+        image: ancient_forest.webp
   - id: gust
     no: 25
     name: Gió lốc
@@ -469,6 +473,8 @@ cards:
       - style: normal
         image: gust.webp
       - style: foil
+        image: gust.webp
+      - style: fullart
         image: gust.webp
     effects:
       script: gust.lua

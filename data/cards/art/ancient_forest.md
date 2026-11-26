@@ -11,7 +11,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `ancient_forest.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart` (bản `fullart` thêm ngày 2026-11-26)
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-26
 - **Ảnh tham chiếu:** `treant.webp` hoặc `forest_guardian.webp`, đính kèm để cùng tông với các lá Phe Rừng
