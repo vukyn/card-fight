@@ -240,7 +240,7 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"`private`",
 		"từng bước",
 		"Goblin Queen",
-		`Hiến tế (1 "Goblin")`,
+		`Hiến tế (1 Phe Goblin)`,
 	} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)

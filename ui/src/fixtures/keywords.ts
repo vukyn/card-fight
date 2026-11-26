@@ -9,8 +9,8 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.graveyard",
     explain: "Kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.",
   },
-  { id: "presence", label: "Hiện diện", color: "keyword.presence", explain: "Chỉ summon được lá này khi trên field của bạn có quái mang tên đã ghi (quái hoặc token). Quái đó không bị tiêu hao." },
-  { id: "sacrifice", label: "Hiến tế", color: "keyword.sacrifice", explain: "Muốn triệu hồi lá này, phải hiến tế số quái của mình trên field." },
+  { id: "presence", label: "Hiện diện", color: "keyword.presence", explain: "Chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi (đúng tên, tên có chữ, hoặc cùng Phe; quái hoặc token, nhưng token không thuộc Phe nào). Quái đó không bị tiêu hao." },
+  { id: "sacrifice", label: "Hiến tế", color: "keyword.sacrifice", explain: "Muốn summon lá này, phải đưa X quái của bạn trên field vào mộ. Có ghi điều kiện thì chỉ quái khớp mới được hiến tế, ví dụ Hiến tế (1 Phe Goblin) hay Hiến tế (1 đúng tên \"X\")." },
   { id: "blood", label: "Trả máu", color: "keyword.blood", explain: "Muốn triệu hồi lá này, phải trả số HP ghi trên lá." },
   {
     id: "self_destruct",

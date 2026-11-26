@@ -38,7 +38,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	}
 	pr := live[2]
 	if pr.Label != "Hiện diện" || pr.Color != "keyword.presence" || len(pr.Conditions) != 0 ||
-		pr.Explain != "Chỉ summon được lá này khi trên field của bạn có quái mang tên đã ghi (quái hoặc token). Quái đó không bị tiêu hao." {
+		pr.Explain != "Chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi (đúng tên, tên có chữ, hoặc cùng Phe; quái hoặc token, nhưng token không thuộc Phe nào). Quái đó không bị tiêu hao." {
 		t.Errorf("presence = %+v", pr)
 	}
 	tk := live[6]
