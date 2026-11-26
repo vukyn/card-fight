@@ -25,6 +25,8 @@ describe("describeEvent", () => {
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
 		["activate from the field", ev({ type: "activate", card: slime, slot: 1 }), 0, "Bạn kích hoạt Slime"],
 		["activate from the graveyard", ev({ type: "activate", player: 1, card: slime, detail: "grave:0" }), 0, "Claude kích hoạt Slime từ mộ"],
+		["heal, mine", ev({ type: "heal", card: slime, amount: 4 }), 0, "Bạn hồi 4 HP (Slime)"],
+		["heal, theirs", ev({ type: "heal", player: 1, card: slime, amount: 2 }), 0, "Claude hồi 2 HP (Slime)"],
 		["protect", ev({ type: "protect", player: 1, card: slime, slot: 0 }), 0, "Slime Bất tử: không bị phá"],
 		["return", ev({ type: "return", card: slime, slot: 1 }), 0, "Slime trở về tay"],
 		["game_start", ev({ type: "game_start" }), 0, "Bắt đầu ván"],
@@ -102,6 +104,13 @@ describe("describeEvent", () => {
 		const { segments } = describeEvent(ev({ type: "damage", amount: 3 }), 0);
 		const hit = segments.find((segment) => segment.kind === "damage");
 		expect(hit?.text).toContain("3");
+	});
+
+	it("heal has a heal segment holding the number, and highlights player and card", () => {
+		const { segments } = describeEvent(ev({ type: "heal", card: slime, amount: 4 }), 0);
+		expect(segments.find((segment) => segment.kind === "heal")?.text).toContain("4");
+		expect(segments).toContainEqual({ kind: "me", text: "Bạn" });
+		expect(segments).toContainEqual({ kind: "card", text: "Slime" });
 	});
 
 	it("a hidden draw of Claude has no card segment", () => {

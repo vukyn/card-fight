@@ -190,6 +190,8 @@ const config = defineConfig({
 				stat: {
 					atk: { value: "#ff7a7a" },
 					def: { value: "#7ab8ff" },
+					// HP gained: a `+N` over the HP box; clears 4.5:1 on felt (#14301f) and panel.bg.
+					heal: { value: "#4ade80" },
 				},
 					// Effect keyword text colours (no fill): `text` is for light faces (parchment, manga, colorless,
 					// foil, token), `textOnDark` for the dark panel and the full-art scrim. Each keeps its hue and
@@ -283,6 +285,7 @@ const config = defineConfig({
 					me: { value: "#6ee7b7" },
 					opponent: { value: "#c4b5fd" },
 					damage: { value: "#ff8a8a" },
+					heal: { value: "#4ade80" },
 				},
 			},
 		},

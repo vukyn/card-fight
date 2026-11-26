@@ -805,6 +805,20 @@ export const OnlyLastAppliedStepAnimates: Story = {
 	},
 };
 
+/** Claude's heal arrives through the real replay: "+3" over its HP box and a log line (EFX-024). */
+export const OpponentHealReplay: Story = {
+	play: async ({ canvasElement }) => {
+		const hurt: PlayerView = { ...claudeSummoned, opponent: { ...claudeSummoned.opponent, hp: 25 } };
+		const healed: PlayerView = { ...hurt, opponent: { ...hurt.opponent, hp: 28 } };
+		await connect(snapshot(hurt, []));
+		step([ev(40, { turn: 4, player: 1, type: "heal", card: card("archer"), amount: 3 })], healed, []);
+		await userEvent.keyboard(" ");
+		await waitFor(() => expect(canvasElement.querySelector('[data-effect="heal-amount"][data-at="hp-opp"]')).toHaveTextContent("+3"));
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("hồi 3 HP"));
+	},
+};
+
 // Slime decisions (EFX-002). Your Slime alone on your field, Claude to move.
 const slimeHome: PlayerView = { ...claudeTurn, me: { ...claudeTurn.me, field: slots(unit("slime", 1)), discard: [] } };
 const slimeFoeSummoned: PlayerView = { ...slimeHome, opponent: { ...slimeHome.opponent, field: withSlot(slimeHome.opponent.field, 1, unit("archer", 2)) } };

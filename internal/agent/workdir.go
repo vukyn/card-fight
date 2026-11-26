@@ -80,7 +80,7 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	var buf bytes.Buffer
 	if err := claudeTmpl.Execute(&buf, map[string]any{
 		"Seat": int(m.Agent), "Opponent": int(m.Human), "Strategy": strategy, "Lessons": lessons,
-		"Keywords": cards.LiveKeywords(), "Factions": engine.Factions,
+		"Keywords": cards.LiveKeywords(), "Factions": engine.Factions, "StartHP": m.MaxHP(),
 	}); err != nil {
 		return "", err
 	}

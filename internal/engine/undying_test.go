@@ -138,3 +138,40 @@ func TestUndyingNotAgainstSelfDestruct(t *testing.T) {
 		t.Fatal("self-destruct was stopped")
 	}
 }
+
+// TestBattleDamageBeforeDestroyEvents: the battle's HP damage is applied first, then the
+// destroy (or the Bất tử protect), for a win and for a loss of the attacker.
+func TestBattleDamageBeforeDestroyEvents(t *testing.T) {
+	cases := []struct {
+		name  string
+		agent *Unit
+		human *Unit
+		want  []string
+	}{
+		{"defender destroyed", unit(7, 0, StanceAttack, 1), unit(2, 0, StanceAttack, 1), []string{"attack", "damage", "destroy"}},
+		{"attacker destroyed", unit(2, 0, StanceAttack, 1), unit(7, 0, StanceAttack, 1), []string{"attack", "damage", "destroy"}},
+		{"defender saved", unit(7, 0, StanceAttack, 1), undyingUnit(2, 0, StanceAttack, 1), []string{"attack", "damage", "protect"}},
+		{"attacker saved", undyingUnit(2, 0, StanceAttack, 1), unit(7, 0, StanceAttack, 1), []string{"attack", "damage", "protect"}},
+	}
+	for _, c := range cases {
+		g := effectDuel(t, nil, c.agent, c.human)
+		evs := mustApply(t, g, 0, "attack:0:0")
+		if got := typesOf(evs, EvAttack, EvDamage, EvDestroy, EvProtect); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: events %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// A lethal battle ends the game before Bất tử is checked, so a saved unit neither spends its
+// save nor emits protect after game_over: it is destroyed like any other unit.
+func TestUndyingNoProtectAfterLethalDamage(t *testing.T) {
+	g := effectDuel(t, nil, unit(7, 0, StanceAttack, 1), undyingUnit(2, 0, StanceAttack, 1))
+	g.hp[1] = 5
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got, want := typesOf(evs, EvDamage, EvGameOver, EvDestroy, EvProtect), []string{"damage", "game_over(hp_zero)", "destroy"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
+	}
+	if g.fields[1][0] != nil || len(g.discard[1]) != 1 {
+		t.Fatalf("field %v, discard %d: the unit should be destroyed", g.fields[1][0], len(g.discard[1]))
+	}
+}

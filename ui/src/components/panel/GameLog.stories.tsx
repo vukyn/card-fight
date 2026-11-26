@@ -94,6 +94,20 @@ export const Highlighted: Story = {
 	},
 };
 
+/** A heal line: the player and card are highlighted like other lines, the amount has its own green. */
+export const Heal: Story = {
+	args: { events: [{ seq: 1, turn: 3, player: 0, type: "heal", amount: 4, card: card("slime") }] },
+	play: async ({ canvasElement }) => {
+		const log = within(canvasElement).getByRole("log");
+		await expect(log).toHaveTextContent("Bạn hồi 4 HP (Slime)");
+		const amount = log.querySelector('[data-kind="heal"]') as Element;
+		await expect(amount).toHaveTextContent("4 HP");
+		await expect(Number(getComputedStyle(amount).fontWeight)).toBeGreaterThanOrEqual(600);
+		await expect(getComputedStyle(amount).color).not.toBe(getComputedStyle(log.querySelector('[data-kind="me"]') as Element).color);
+		await expect(log.querySelector('[data-kind="card"]')).toHaveTextContent("Slime");
+	},
+};
+
 export const Focused: Story = { args: { focused: true } };
 
 export const Empty: Story = { args: { events: [] } };

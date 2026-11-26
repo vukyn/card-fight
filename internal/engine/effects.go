@@ -26,6 +26,9 @@ const maxATKGain = 9
 // maxHPPayment is the most HP one PayHP call may pay.
 const maxHPPayment = 99
 
+// maxHeal is the most HP one Heal call may restore.
+const maxHeal = 99
+
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
@@ -133,6 +136,13 @@ type EffectAPI interface {
 	GrantExtraAttack() error
 	// OwnerHP is the owner's HP. It is public, so every hook may read it, can_activate included.
 	OwnerHP() int
+	// Heal raises the owner's HP by n (1-99), never above Ruleset.StartHP, and returns the HP
+	// actually gained. A gain of 0 emits no event. It works only in OnDestroyed, OnGraveyard,
+	// OnKill, OnTurnEnd, OnActivate and OnChoice; in a read-only hook, once the game is over
+	// or at 0 HP it gains nothing and returns 0 (the Lua layer raises in the read-only hooks).
+	Heal(n int) int
+	// MaxHP is the HP cap, Ruleset.StartHP. It is public, so every hook may read it.
+	MaxHP() int
 }
 
 // ActivationGate is implemented by an Effects that can keep a Mỗi lượt (per_turn) activation
@@ -627,3 +637,25 @@ func (a effectAPI) OwnerHP() int {
 	}
 	return a.g.hp[a.owner]
 }
+
+func (a effectAPI) Heal(n int) int {
+	g := a.g
+	switch a.hook {
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice:
+	default:
+		return 0
+	}
+	if n < 1 || n > maxHeal || g.over || !validPlayer(a.owner) || g.hp[a.owner] <= 0 {
+		return 0
+	}
+	gained := min(n, g.rules.StartHP-g.hp[a.owner])
+	if gained <= 0 {
+		return 0
+	}
+	g.hp[a.owner] += gained
+	c := a.card
+	g.emit(Event{Player: a.owner, Type: EvHeal, Card: &c, Amount: gained})
+	return gained
+}
+
+func (a effectAPI) MaxHP() int { return a.g.rules.StartHP }

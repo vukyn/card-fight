@@ -244,6 +244,7 @@ const (
 	EvChangeStance EventType = "change_stance"
 	EvAttack       EventType = "attack"
 	EvDamage       EventType = "damage"
+	EvHeal         EventType = "heal" // the owner's HP rose from an effect; Amount is the HP gained (never 0), Card the source
 	EvDestroy      EventType = "destroy"
 	EvSelfDestruct EventType = "self_destruct" // a monster destroys itself; Detail is the condition, a destroy follows
 	EvPhaseStart   EventType = "phase_start"
