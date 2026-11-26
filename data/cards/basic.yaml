@@ -65,6 +65,11 @@ cards:
         image: elf_archer.webp
       - style: fullart
         image: elf_archer.webp
+    effects:
+      script: elf_archer.lua
+      list:
+        - trigger: attack
+          text: "quái bị tấn công −3 DEF trong trận này."
   - id: goblin_warrior
     no: 5
     name: Goblin Warrior
@@ -94,6 +99,11 @@ cards:
         image: dark_elf.webp
       - style: fullart
         image: dark_elf.webp
+    effects:
+      script: dark_elf.lua
+      list:
+        - trigger: from_graveyard
+          text: "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ."
   - id: squire
     no: 7
     name: Squire

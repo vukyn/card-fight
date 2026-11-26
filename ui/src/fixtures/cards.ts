@@ -61,6 +61,8 @@ const EFFECTS: Record<string, CardEffect[]> = {
     { trigger: "attack", text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó." },
     { trigger: "per_turn", text: "trả 2 HP: được tấn công thêm 1 lần." },
   ],
+  elf_archer: [{ trigger: "attack", text: "quái bị tấn công −3 DEF trong trận này." }],
+  dark_elf: [{ trigger: "from_graveyard", text: "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ." }],
   slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
 };
 
