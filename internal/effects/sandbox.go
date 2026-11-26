@@ -51,6 +51,9 @@ const maxATKGain = 9
 // maxHPPayment caps one pay_hp call; the engine refuses anything not below the owner's HP.
 const maxHPPayment = 99
 
+// maxHeal caps the n argument of one heal call.
+const maxHeal = 99
+
 // offerTriggers are the effects that may offer a decision.
 var offerTriggers = map[string]bool{
 	cards.TriggerDestroyed: true, cards.TriggerGraveyard: true,
@@ -309,7 +312,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		default:
 			L.RaiseError("heal is not allowed in %s", hook)
 		}
-		n := intArg(L, "heal", 1, "n", 1, maxHPPayment)
+		n := intArg(L, "heal", 1, "n", 1, maxHeal)
 		L.Push(lua.LNumber(api.Heal(n)))
 		return 1
 	}))

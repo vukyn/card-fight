@@ -87,7 +87,9 @@ func (f *healFake) OnKill(api EffectAPI, _ PlayerID, _ Card) {
 func (f *healFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
 func (f *healFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *healFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
-func (f *healFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
+func (f *healFake) OnGraveyard(api EffectAPI, _ PlayerID, _ Card) {
+	f.healed = append(f.healed, api.Heal(f.amount))
+}
 func (f *healFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption {
 	return nil
 }
@@ -152,6 +154,55 @@ func TestHealBeforeBattleDamageAbsorbs(t *testing.T) {
 	g2, _, _ := healBattle(t, 28, 10)
 	if g2.hp[human] != g2.rules.StartHP-5 {
 		t.Fatalf("capped hp %d, want %d", g2.hp[human], g2.rules.StartHP-5)
+	}
+}
+
+// attackerDies: the agent's 2/2 healer attacks the human's 7/0 monster in attack stance, so the
+// attacker is destroyed in battle and its owner takes 5 damage. The healer's effect (trigger)
+// heals its owner, the agent, who starts at hp.
+func attackerDies(t *testing.T, trigger string, hp, heal int) (*Game, *healFake, []Event) {
+	t.Helper()
+	f := &healFake{amount: heal}
+	g := slimeDuel(t, f, []*Unit{healUnit(2, 2, StanceAttack, trigger)}, []*Unit{unit(7, 0, StanceAttack, 1)})
+	g.hp[agent] = hp
+	return g, f, mustApply(t, g, agent, "attack:0:0")
+}
+
+// TestHealAttackerBiPhaBeforeBattleDamage: the attacker's own Bị phá runs before its owner's
+// battle damage (battle.go, diff < 0), so the heal lands first and can absorb a lethal hit.
+func TestHealAttackerBiPhaBeforeBattleDamage(t *testing.T) {
+	g, f, evts := attackerDies(t, "destroyed", 3, 10) // 3+10 = 13, then 5 damage
+	if _, over := g.Winner(); over {
+		t.Fatal("game over, the attacker's Bị phá heal should absorb the hit")
+	}
+	if g.hp[agent] != 8 {
+		t.Fatalf("hp %d, want 8", g.hp[agent])
+	}
+	if len(f.healed) != 1 || f.healed[0] != 10 {
+		t.Fatalf("healed %v", f.healed)
+	}
+	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
+	if h < 0 || d < 0 || h > d {
+		t.Fatalf("heal at %d, damage at %d: heal must come first (%v)", h, d, typesOf(evts))
+	}
+}
+
+// TestHealAttackerXuongMoBeforeBattleDamage: the same holds for Xuống mộ, which also fires
+// inside the destroy, ahead of the battle damage.
+func TestHealAttackerXuongMoBeforeBattleDamage(t *testing.T) {
+	g, f, evts := attackerDies(t, "graveyard", 3, 10)
+	if _, over := g.Winner(); over {
+		t.Fatal("game over, the attacker's Xuống mộ heal should absorb the hit")
+	}
+	if g.hp[agent] != 8 {
+		t.Fatalf("hp %d, want 8", g.hp[agent])
+	}
+	if len(f.healed) != 1 || f.healed[0] != 10 {
+		t.Fatalf("healed %v", f.healed)
+	}
+	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
+	if h < 0 || d < 0 || h > d {
+		t.Fatalf("heal at %d, damage at %d: heal must come first (%v)", h, d, typesOf(evts))
 	}
 }
 

@@ -26,6 +26,9 @@ const maxATKGain = 9
 // maxHPPayment is the most HP one PayHP call may pay.
 const maxHPPayment = 99
 
+// maxHeal is the most HP one Heal call may restore.
+const maxHeal = 99
+
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
@@ -642,7 +645,7 @@ func (a effectAPI) Heal(n int) int {
 	default:
 		return 0
 	}
-	if n < 1 || n > maxHPPayment || g.over || !validPlayer(a.owner) || g.hp[a.owner] <= 0 {
+	if n < 1 || n > maxHeal || g.over || !validPlayer(a.owner) || g.hp[a.owner] <= 0 {
 		return 0
 	}
 	gained := min(n, g.rules.StartHP-g.hp[a.owner])
