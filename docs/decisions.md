@@ -439,3 +439,15 @@ Raised 2026-11-25 by the owner; closed 2026-11-25 with `EFX-011` (spec `docs/sup
 
 Raised 2026-11-25 by the owner: "Mỗi lần tiêu diệt quái được cộng dồn 1 token (max 2). Hy sinh lá này với 2 token có thể triệu hồi Legendary Dragon từ tay hoặc deck." **Owner decision (2026-11-25): a counter** ("token" in the request was a slip; tokens are summoned monsters); the gain is passive (Tiêu diệt), the sacrifice is the activated effect.
 Closed 2026-11-25 (spec `docs/superpowers/specs/2026-11-25-counters-design.md`, plan `docs/superpowers/plans/2026-11-25-counters.md`). Shipped: per-unit counters (`Unit.Counters`, `engine.CounterKinds` Trưởng thành / Thiện / Ác, `engine.MaxCounters` 2, `counters` in the views, a `counter` event, lost when the unit leaves the field); the trigger `turn_end` "Cuối lượt" (End phase start, after both self-destruct passes, the current player's field in slot order, tokens skipped); Lua API v6 (`ctx.counter`, `ctx.add_counter`, `ctx.attacked`, `ctx.self_slot`, `ctx.sacrifice_self()`, hooks `on_turn_end` and `can_activate`); self-sacrifice through the shared `sacrificeUnit` path (Xuống mộ, no Bị phá). The Whelp lists `kill` and `per_turn` and Triệu hồi ĐB Legendary Dragon from hand or deck through a private choice. UI: `CounterPills` on the board and in the detail, a log line, keyword colour lime, a "Counter và Cuối lượt" section in the rules dialog and `docs/HowToPlay.md`. Guards: `TestWhelp*`, `internal/engine/{counters,turnend,selfsac}_test.go`, `internal/effects/counters_test.go`, `internal/mcpserver/counters_test.go`, `TestPromptCountersAndEvolutions`.
+
+## `WEB-018`
+
+**The source viewer highlights Lua, renders prompt records as Markdown, and copies with a small icon.**
+
+Raised 2026-11-26 by the owner (screenshots of Goblin King's script and record): the Lua was plain grey text, the record showed raw Markdown (`#`, `**`, backticks), and each code box spent a whole row on a "Sao chép" text button. Closed 2026-11-26.
+- **Lua:** `highlight.js` core with only the Lua grammar registered (`highlightCode`, `ui/src/utils/highlight.ts`); token colours are Chakra palette tokens on the dark panel (`CODE_COLOURS` in `SourceDialog`). highlight.js escapes the source, so the injected HTML holds only its own `hljs-*` spans (`highlight.test.ts` pins the escaping).
+- **Records:** `react-markdown` + `remark-gfm`; raw HTML is not rendered (story `RawHtmlIgnored`); fenced blocks become the same code boxes, coloured when their language is registered. The hand-written `splitFences` and its tests were removed. ⚠️ An unclosed fence now runs to the end of the record (CommonMark) instead of staying prose; story `UnclosedFence` pins the new behaviour.
+- **Copy:** an `IconButton` (`LuCopy`, `LuCheck` for 1.5 s after a copy) in the code box's top-right corner, `aria-label` `Sao chép` / `Đã chép`, still hidden without `navigator.clipboard`.
+- Dependencies added: `highlight.js` 11.11.1, `react-markdown` 10.1.0, `remark-gfm` 4.0.1.
+Gates: `tsc -b`, eslint, vitest unit 394, storybook 364 (SourceDialog 8), `storybook build`.
+
