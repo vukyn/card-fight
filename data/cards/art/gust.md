@@ -12,7 +12,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `gust.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart` (bản `fullart` thêm ngày 2026-11-26)
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-26
 - **Ảnh tham chiếu:** `lucky_rummage.webp`, đính kèm để cùng phong cách với các Lá Phép khác
