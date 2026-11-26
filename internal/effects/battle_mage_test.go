@@ -64,14 +64,24 @@ func TestBattleMageDeals2AndCannotAttack(t *testing.T) {
 	if hit == nil || hit.Player != 1 || hit.Amount != 2 || hit.Card == nil || hit.Card.ID != "battle_mage" {
 		t.Fatalf("damage event %+v", hit)
 	}
-	if hasAttack(g) {
-		t.Fatalf("attack legal in Main 1 after activation: %v", actionIDs(g.LegalActions(0)))
-	}
 	if _, err := g.Apply(0, "to_battle"); err != nil {
 		t.Fatal(err)
 	}
 	if hasAttack(g) {
 		t.Fatalf("attack legal in battle after activation: %v", actionIDs(g.LegalActions(0)))
+	}
+}
+
+// TestBattleMageAttackLegalWithoutActivation is the control for the test above: the same
+// game, same phase, without the activation does offer an attack.
+func TestBattleMageAttackLegalWithoutActivation(t *testing.T) {
+	pool, r := loadReal(t)
+	g := mageGame(t, r, pool, 30, "attack", false)
+	if _, err := g.Apply(0, "to_battle"); err != nil {
+		t.Fatal(err)
+	}
+	if !hasAttack(g) {
+		t.Fatalf("no attack without activation: %v", actionIDs(g.LegalActions(0)))
 	}
 }
 

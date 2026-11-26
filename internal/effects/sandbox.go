@@ -63,9 +63,6 @@ const maxATKGain = 9
 // maxHPPayment caps one pay_hp call; the engine refuses anything not below the owner's HP.
 const maxHPPayment = 99
 
-// maxDamage caps the n argument of one damage call.
-const maxDamage = 9
-
 // maxHeal caps the n argument of one heal call.
 const maxHeal = 99
 
@@ -353,7 +350,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		default:
 			L.RaiseError("damage is not allowed in %s", hook)
 		}
-		n := intArg(L, "damage", 1, "n", 1, maxDamage)
+		n := intArg(L, "damage", 1, "n", 1, engine.MaxEffectDamage)
 		L.Push(lua.LNumber(api.Damage(n)))
 		return 1
 	}))

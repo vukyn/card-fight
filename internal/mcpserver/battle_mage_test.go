@@ -1,7 +1,7 @@
 package mcpserver
 
 import (
-	"strings"
+	"encoding/json"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
@@ -35,14 +35,36 @@ func TestBattleMageDamageInAgentView(t *testing.T) {
 	if isErr {
 		t.Fatalf("get_history: %s", txt)
 	}
-	i := strings.Index(txt, `"type":"damage"`)
-	if i < 0 {
+	var history any
+	if err := json.Unmarshal([]byte(txt), &history); err != nil {
+		t.Fatalf("history is not JSON: %v\n%s", err, txt)
+	}
+	var damage map[string]any
+	var walk func(v any)
+	walk = func(v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			if x["type"] == "damage" {
+				damage = x
+			}
+			for _, child := range x {
+				walk(child)
+			}
+		case []any:
+			for _, child := range x {
+				walk(child)
+			}
+		}
+	}
+	walk(history)
+	if damage == nil {
 		t.Fatalf("agent history lacks the damage event:\n%s", txt)
 	}
-	window := txt[max(0, i-200):min(len(txt), i+300)]
-	for _, s := range []string{`"player":1`, `"amount":2`, "MageCard"} {
-		if !strings.Contains(window, s) {
-			t.Errorf("damage event lacks %s: %s", s, window)
-		}
+	card, _ := damage["card"].(map[string]any)
+	if card == nil || card["name"] != "MageCard" {
+		t.Errorf("damage event lacks the source card: %v", damage)
+	}
+	if damage["player"] != float64(1) || damage["amount"] != float64(2) {
+		t.Errorf("damage event player/amount: %v", damage)
 	}
 }

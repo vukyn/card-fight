@@ -461,7 +461,7 @@ func TestPromptBattleMage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Battle Mage", "chưa tấn công", "2 sát thương", "kết thúc trận", "không thể tấn công nữa", "đòn đánh thêm", "`damage` có `card`"} {
+	for _, s := range []string{"Battle Mage", "chưa tấn công", "2 sát thương", "kết thúc trận", "không thể tấn công nữa", "đòn đánh thêm", "`damage` có `card`", "`player` vẫn là bên mất HP", "Mỗi lượt: gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}

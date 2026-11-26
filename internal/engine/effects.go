@@ -47,8 +47,8 @@ var ErrBadPayment = errors.New("bad hp payment")
 // ErrBadEndAttacks is returned when an effect may not end its unit's attacks.
 var ErrBadEndAttacks = errors.New("bad end attacks")
 
-// maxEffectDamage caps one Damage call.
-const maxEffectDamage = 9
+// MaxEffectDamage caps one Damage call; the Lua sandbox rejects a larger n with the same bound.
+const MaxEffectDamage = 9
 
 // ErrBadExtraAttack is returned when an effect may not grant an extra attack.
 var ErrBadExtraAttack = errors.New("bad extra attack")
@@ -790,7 +790,7 @@ func (a effectAPI) Damage(n int) int {
 	default:
 		return 0
 	}
-	if n < 1 || n > maxEffectDamage || g.over || !validPlayer(a.owner) {
+	if n < 1 || n > MaxEffectDamage || g.over || !validPlayer(a.owner) {
 		return 0
 	}
 	victim := other(a.owner)
