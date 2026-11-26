@@ -164,6 +164,24 @@ Raised 2026-11-26 by the owner. Closed 2026-11-26 (same spec and plan as `EFX-03
 
 Shipped: `data/cards/effects/stone_golem.lua`, the `rubble_token` entry in `basic.yaml` `tokens:`, the agent prompt (`TestPromptWolfGolem`), the rules guide.
 
+## `EFX-021`
+
+**A card Thu hồi returned went to the end of its owner's hand, so the opponent knew its hand index and could follow it.**
+
+Raised 2026-11-26 in the final review of `EFX-014`. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-recall-random-position-design.md`). Owner decisions:
+- **Option A:** the returned card is inserted at a random position, `g.rng.IntN(len(hand)+1)`, one draw per return. Not a whole-hand shuffle: the other cards keep their order and their known places.
+- **`hand_idx` on `return`:** the event carries the insert index, kept only in the owner's own view (`ViewEvents` clears it for the other seat); `log.jsonl` keeps it. The agent's own `return` carries it, the opponent's does not.
+- **`WEB-017` folded in** (same change, below). **No log line** for the position.
+- **RNG cost:** the extra `g.rng` draw shifts every later draw, so an old `log.jsonl` stops replaying from its first return. There is no replay feature yet (`RPL-001`), so nothing breaks today.
+
+Shipped: `recall` in `internal/engine/battle.go`, `ViewEvents`, the agent prompt (`TestPromptRecallPosition`), `CLAUDE.md`, `docs/TECHNICAL_OVERVIEW.md`, the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`). Guards: `TestRecallInsertsAtHandIdxKeepingOrder`, `TestRecallLandsBeforeTheEndForSomeSeed`, `TestRecallIdxDeterministicPerSeed`, `TestRecallEmptyHandIdxZero`, `TestViewEventsHandIdxOwnerOnly`, `TestRecallHandIdxHiddenFromAgent`.
+
+## `WEB-017`
+
+**Draw and Thu hồi flights landed on the newest hand copy of the card id, so two copies of one card arriving in the same step landed on the same card.**
+
+Raised 2026-11-26 in the final review of `EFX-014`. Closed 2026-11-26 with `EFX-021`, because a random return position makes "the end of the hand" wrong for every return. Each own-hand flight now aims at its arrival index from `handArrivals` (draw = end, return = insert at `hand_idx`, earlier arrivals in the same step shift right; a missing `hand_idx` counts as the end), and `EffectsLayer` takes a `handLength` prop. The false `drawDelays` comment (draws and returns never share a step) was rewritten. Guards: the `handArrivals` vitest cases (`lands a return at hand_idx 0 in a hand of 3`, `shifts an earlier drawn card right when the return goes in before it`, `keeps a drawn card in place when the return goes in after it`, `gives two copies of one id in a step two different indexes`, `treats a missing hand_idx as the end of the hand`, `keeps the draw stagger on the draw and zero on the return`, `walks three arrivals in one step: draw, return at 0, return at 1`) and the story `Duel/EffectsLayer` `KillDrawThenReturn`.
+
 ## `EFX-012`
 
 **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**
