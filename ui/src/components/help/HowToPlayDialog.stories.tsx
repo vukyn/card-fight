@@ -41,7 +41,12 @@ export const SummonCosts: Story = {
 		await expect(within(dialog).getAllByText("Trả máu").length).toBeGreaterThan(0);
 		const presence = within(dialog).getByTestId("presence-example");
 		await expect(presence.textContent).toContain('Hiện diện ("Goblin Queen")');
-		await expect(dialog.textContent).toContain("Không có quái khớp tên để Hiện diện");
+		await expect(dialog.textContent).toContain("Không có quái khớp điều kiện để Hiện diện");
+			const factions = within(dialog).getByTestId("factions");
+			await expect(factions.textContent).toContain("Đánh thuê");
+			await expect(factions.textContent).toContain("Hiệp sĩ");
+			await expect(factions.textContent).toContain("Hiến tế (1 Phe Goblin)");
+			await expect(factions.textContent).toContain("Phe không in ở mặt lá");
 		const sacrifice = within(dialog).getByTestId("sacrifice-example");
 		await expect(sacrifice.textContent).toContain("Hiến tế");
 		const blood = within(dialog).getByTestId("blood-example");

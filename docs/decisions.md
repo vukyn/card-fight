@@ -25,6 +25,19 @@ Remaining: Spell/Trap card types, chains and response windows, costs, effects th
 Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
 **Closed 2026-11-26 (owner: "đóng mã").** The entry held no work of its own; the rules it anticipated shipped or are open under their own codes (`RUL-003`..`RUL-012`). A new rule takes a new `RUL` code.
 
+## `CRD-005`
+
+**Cards had no faction (Phe), so a deck theme existed only through name matching ("Goblin" in the name).**
+
+Raised 2026-11-26 by the owner, after counting how many distinct decks the pool allows (21 cards, a deck needs at least 10 distinct ones, so the four themed decks would share about half their cards). The owner first called a deck theme an archetype (the Yu-Gi-Oh! term), then named it **Phe** (faction): "Tộc" fits races only, Hiệp sĩ is a calling. It is `faction` in code and data, never "archetype". Only the idea of a deck theme was borrowed; never copy that game's card names, texts or art.
+Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-faction-design.md`, plan `docs/superpowers/plans/2026-11-26-faction.md`). Owner decisions:
+- **Membership:** Rồng: Dragon Egg, Dragon Whelp, Legendary Dragon. Goblin: Goblin Scout, Goblin Warrior, Goblin Queen, Goblin King. Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup. Hiệp sĩ: Squire, Elite Swordsman, Dark Knight. **Đánh thuê (no faction):** Slime, Shadow Assassin, Battle Mage, Ancient Guardian, Phoenix Warrior; a later faction may take some in.
+- **One faction per card:** a single value, never a list. Tokens have none.
+- **Series theme:** the first series (`BAS`) is a Fantasy World; its display name is now "Thế giới Huyền ảo" (code `BAS` stays). Every faction, card and spell in it must fit that world.
+- **No tag on the card face, only the detail panels.** Two face placements were built (a tag on the face, then a smaller one under the name) and reverted; the faction shows as a `Phe:` line (`FactionLine`) in every detail panel and as a `Phe` filter in the catalog and the deck builder.
+
+Shipped: the card-data field `faction` (`engine.Factions`, `cards.LiveFactions`, load errors for an unknown id or a token with one); `GET /api/factions`; `faction` in `GET /api/cards`, the views and MCP; a `faction` key in Hiện diện, `sacrifice_match`, `count_own_field` and `hand_cards` (exactly one of name/contains/faction; faction match = same faction, tokens never match); cost labels `Phe X`; Goblin King now counts `faction = "goblin"` and Goblin Queen costs `Hiến tế (1 Phe Goblin)`; the agent prompt lists the factions from `engine.Factions`; the rules guide (`docs/HowToPlay.md` and `HowToPlayDialog`) has a Phe section.
+
 ## `EFX-012`
 
 **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**

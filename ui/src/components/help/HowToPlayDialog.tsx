@@ -441,15 +441,29 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 				<Bullets
 					items={[
 						<>
-							<b>Hiện diện (&quot;XXX&quot;)</b> hoặc <b>Hiện diện (tên có &quot;XXX&quot;)</b>: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái hoặc token, ở stance nào cũng được, mang đúng tên XXX (hoặc tên có chứa XXX). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
+							<b>Hiện diện (&quot;XXX&quot;)</b>, <b>Hiện diện (tên có &quot;XXX&quot;)</b> hoặc <b>Hiện diện (Phe X)</b>: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái, ở stance nào cũng được, mang đúng tên XXX, có tên chứa XXX, hoặc thuộc Phe X (token không thuộc Phe nào). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
 						</>,
 						<>
-							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. <b>Hiến tế (1 &quot;XXX&quot;)</b> chỉ nhận quái có tên chứa XXX; <b>Hiến tế (1 đúng tên &quot;XXX&quot;)</b> chỉ nhận quái đúng tên XXX. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>.
+							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. <b>Hiến tế (1 &quot;XXX&quot;)</b> chỉ nhận quái có tên chứa XXX; <b>Hiến tế (1 đúng tên &quot;XXX&quot;)</b> chỉ nhận quái đúng tên XXX; <b>Hiến tế (1 Phe X)</b> chỉ nhận quái thuộc Phe X (token không tính). Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>.
 						</>,
 						<>
 							<b>Trả máu</b>: HP phải lớn hơn số máu phải trả, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
 						</>,
-						"Không có quái khớp tên để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.",
+						"Không có quái khớp điều kiện để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.",
+					]}
+				/>
+			</Stack>
+			<Stack gap="3" data-testid="factions">
+				<SectionTitle>Phe</SectionTitle>
+				<Bullets
+					items={[
+						<>
+							Mỗi lá thuộc tối đa một <b>Phe</b>: <b>Rồng</b>, <b>Goblin</b>, <b>Rừng</b> hoặc <b>Hiệp sĩ</b>. Lá không thuộc Phe nào là <b>Đánh thuê</b>: hợp với mọi deck. Token (Slime con, Đá vụn...) không thuộc Phe nào.
+						</>,
+						<>
+							&quot;<b>Phe X</b>&quot; trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ <b>Hiến tế (1 Phe Goblin)</b> của Goblin Queen hay &quot;+1 ATK cho mỗi quái Phe Goblin khác&quot; của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.
+						</>,
+						"Phe hiện ở dòng Phe: trong khung chi tiết của mọi lá (Tra cứu bài, Bộ deck, cửa hàng, trận đấu), và là bộ lọc Phe ở Tra cứu bài và Bộ deck. Phe không in ở mặt lá.",
 					]}
 				/>
 			</Stack>
@@ -610,7 +624,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Bỏ qua là từ chối, không có gì xảy ra. Không còn ô trống thì không có gì để chọn.",
 							"Slime con không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
 							"Dragon Egg bị phá trên field: người sở hữu chọn từng bước. Bước 1 là nguồn: Từ tay, Từ deck (chỉ hiện nguồn đang có) hoặc Bỏ qua; bước 2 là ô; bước 3 là thế Tấn công hoặc Phòng thủ. Bước chọn nguồn là riêng tư và luôn mở khi còn ô trống, kể cả khi không có Dragon Whelp. Lấy từ deck thì deck được xáo lại.",
-							'Goblin Queen (Mỗi lượt): chủ động kích hoạt một lần mỗi lượt, người sở hữu chọn từng bước. Bước 1 là lá Goblin trên tay (không phải King, Queen) hoặc Bỏ qua, bước riêng tư; bước 2 là ô; bước 3 là thế. Goblin Queen cần Hiến tế (1 "Goblin"): hiến tế một quái có tên chứa Goblin.',
+							'Goblin Queen (Mỗi lượt): chủ động kích hoạt một lần mỗi lượt, người sở hữu chọn từng bước. Bước 1 là quái Phe Goblin trên tay (không phải King, Queen) hoặc Bỏ qua, bước riêng tư; bước 2 là ô; bước 3 là thế. Goblin Queen cần Hiến tế (1 Phe Goblin): hiến tế một quái thuộc Phe Goblin.',
 						]}
 					/>
 				</Stack>
@@ -620,7 +634,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 				<Bullets
 					items={[
 						"Hiệu ứng liên tục, chỉ có tác dụng khi quái ở trên field của bạn; không cần kích hoạt và không có sự kiện.",
-						'Goblin King: +1 ATK cho mỗi "Goblin" khác trên sân của bạn. Một Goblin vào hay rời field thì ATK của King đổi ngay.',
+						"Goblin King: +1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn (token không tính). Một Goblin vào hay rời field thì ATK của King đổi ngay.",
 						'Quy ước: hiệu ứng đếm lá thì tính cả chính lá đó, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").',
 						"ATK thực tế = ATK của lá + phần cộng Tiêu diệt + phần cộng Trên sân, tối đa 99; ô +N trên bàn là tổng hai phần cộng.",
 					]}

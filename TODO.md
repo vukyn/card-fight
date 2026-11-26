@@ -79,7 +79,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `CRD-004` | open | The `undying` load error says "out of range 1-9" for a negative value, though 0 is valid |
-| `CRD-005` | open | Cards carry one faction (Phe) (Rồng, Goblin, Rừng, Hiệp sĩ; none = Đánh thuê) that effects and deck building can read; membership and the name "Phe" approved; series renamed "Thế giới Huyền ảo" |
+| `CRD-005` | done | Cards carry one faction (Phe) (Rồng, Goblin, Rừng, Hiệp sĩ; none = Đánh thuê) that effects, the catalog and deck building read; series renamed "Thế giới Huyền ảo" |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -126,11 +126,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **The table and its keyboard.** The UI is React + Chakra in `ui/`, embedded in the binary, and a match is fully playable without a mouse; `V` inspects every visible card on any turn (`WEB-001`, `WEB-011`). Fields are fixed slots and the player picks the empty slot a summon goes to (`RUL-003`). Summons, hits, destroys and draws animate, the player's own attacks get the replay arrow, and the game log highlights card names, players and damage (`WEB-008`, `WEB-009`, `WEB-010`). The agent panel shows a model badge and a basic / advanced view (`WEB-007`); a "Cách chơi" rules guide opens from the start screen and in a match (`WEB-012`). A chat box lets the player banter with a separate, sandboxed Claude that never reaches the agent that plays (`AGT-008`). Played end to end in a real browser (`WEB-003`).
 
-**The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster (`RUL-007`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`).
+**The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name or faction, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster or one of a faction (`RUL-007`, `CRD-005`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`).
 
 **Card effects.** Effects are Lua scripts run in a sandbox, fresh state per call, behind a narrow API (`EFX-001`). A card lists any number of effects, each under a keyword trigger shown as a coloured term with a hover explanation (`EFX-003`, `EFX-017`): Bị phá, Xuống mộ, Tiêu diệt (`EFX-004`), Mỗi lượt and Dưới mộ, activated by their owner (`EFX-005`), Trên sân continuous ATK auras (`EFX-007`), Cuối lượt with counters on a unit (`EFX-011`) and Khi tấn công battle modifiers with extra attacks (`EFX-019`). Effects can offer their owner a decision, kept private when its options would reveal a hand or deck (`EFX-010`), and summon by effect under the "Triệu hồi ĐB" rules (`EFX-009`). Bất tử (survive battle destruction N times a turn) and Thu hồi (return to hand after attacking) are card-data rules (`EFX-012`, `EFX-014`).
 
-**The card pool.** Twenty-one cards in one series, each with art for every printing it has (`WEB-006`). Ten carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Three more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (`EFX-012`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant replaced three earlier cards (`CRD-003`).
+**The card pool.** Twenty-one cards in one series, each with art for every printing it has (`WEB-006`). Ten carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Three more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (`EFX-012`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant replaced three earlier cards (`CRD-003`). The series is "Thế giới Huyền ảo"; most cards belong to one faction (Phe: Rồng, Goblin, Rừng, Hiệp sĩ), shown in the detail panels and filterable in the catalog and the deck builder, and effects can match by faction (`CRD-005`).
 
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session (`ACC-001`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance (`COL-004`). The catalog shows every card and token, what the account owns, and each card's Lua script and art prompt (`COL-005`, `WEB-014`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
@@ -321,40 +321,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - Tokens vanish when destroyed and never fire effects.
       → `data/cards/effects/slime.lua` (token pattern), `data/cards/basic.yaml` (`tokens:`).
 
-- [ ] `CRD-005` **Cards have no faction (Phe), so a deck theme exists only through name matching ("Goblin" in the name).**
-      Raised 2026-11-26 by the owner, after counting how many distinct decks the pool allows. The owner first called a deck theme an **archetype** (the Yu-Gi-Oh! term), then named it **Phe** (see below).
-      **Series theme (owner, 2026-11-26):** the first series, `BAS` (the owner's "bas1"; `series: { code: BAS, name: Cơ bản }` in `data/cards/basic.yaml`), is set in a **Fantasy World**. Every faction, new card and spell in it must fit that world.
-      Every card in the pool is classic high fantasy (goblins, dragons, elves, treants, knights, slime, golem, phoenix), so the theme fits as it stands.
-      **Series name (owner, 2026-11-26):** the series' display name changes from "Cơ bản" to **"Thế giới Huyền ảo"**. Code `BAS` stays.
-      - It is data only (`series.name` in `data/cards/basic.yaml`).
-      - Check tests and UI copy that quote "Cơ bản" (catalog filter, card face, server cards tests).
-
-      **Naming (owner, 2026-11-26): the concept is "Phe" (faction).** It is `faction` in code and data, never "archetype".
-      - "Tộc" fits races only (Hiệp sĩ is a calling, not a race). "Phe" fits all four.
-      - A card with no faction is **Đánh thuê** (mercenary).
-      - It keeps the game's wording clear of Yu-Gi-Oh!'s.
-      ⚠️ Only the idea of a deck theme was borrowed from Yu-Gi-Oh!; never copy that game's card names, texts or art (same rule as the YGOPro note in `EFX-002`).
-      **Measured:**
-      - The pool has 21 cards, not counting tokens.
-      - A deck holds 30 cards with at most 3 copies of each, so it needs at least 10 distinct cards.
-      - Each theme's core is 3-4 cards (9-12 copies), so the 4 themed decks would share about half their cards.
-
-      **Wanted:**
-      - A card-data field `faction` with ids `dragon`, `goblin`, `forest` and `knight`. Labels: Rồng, Goblin, Rừng, Hiệp sĩ.
-      - It is served in `GET /api/cards` and the views, and shown on the card face and in the catalog filter.
-      - Effects read it instead of name substrings: an `faction` key in `count_own_field`, `has_card` and `sacrifice_match` / presence. Today Rừng cannot be matched by name at all: Elf Archer, Dark Elf, Treant.
-
-      **Membership (owner approved, 2026-11-26):**
-      - Rồng: Dragon Egg, Dragon Whelp, Legendary Dragon.
-      - Goblin: Goblin Scout, Goblin Warrior, Goblin Queen, Goblin King.
-      - Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup.
-      - Hiệp sĩ: Squire, Elite Swordsman, Dark Knight.
-      - **No faction = mercenaries (Đánh thuê):** Slime, Shadow Assassin, Battle Mage, Ancient Guardian, Phoenix Warrior. They fit any deck.
-        - The field is omitted for them. The UI may show "Đánh thuê".
-        - A later faction may take some of them in (Slime was named as a possible future group).
-      - **One faction per card (owner, 2026-11-26):** the field is a single value, never a list.
-      → `internal/cards/cards.go`, `internal/effects/sandbox.go`, `ui/src/components/catalog`.
-
 - [ ] `RUL-011` **There are no Spell cards (phase 1 of `EFX-002`'s Spell/Trap).**
       Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters. Nothing built.
 
@@ -394,7 +360,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Hơi thở rồng:** +1 counter on a Dragon Whelp.
       - **Tổ rồng:** special-summon a Rồng monster from the graveyard; the HP cost is to be decided.
       **Gaps:** an early defensive body, and a second payoff besides Legendary Dragon.
-      Needs `CRD-005` for "a Rồng monster".
+      `CRD-005` shipped: `faction = "dragon"` matches a Rồng monster.
 
 - [ ] `EFX-033` **Phe Goblin: Scout, Warrior, Queen, King, 4 cards (12 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
@@ -403,7 +369,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Hiệu triệu Goblin:** special-summon a Goblin from the deck.
       - **Tiệc Goblin:** every Goblin gets +1 ATK this turn.
       **Gaps:** a cheap 1-drop that makes 2 bodies, to feed Queen and King's aura.
-      Needs `CRD-005`; today it works through "Goblin" in the name.
+      `CRD-005` shipped: Goblin King and Queen already match `faction = "goblin"`.
 
 - [ ] `EFX-034` **Phe Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup (from `EFX-022`..`EFX-031`).**
       Raised 2026-11-26 by the owner. Nothing built.
@@ -412,7 +378,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Mưa rừng:** heal 4 HP.
       - **Rễ cây:** a Rừng monster gets +2 DEF until your next turn. A DEF bonus does not exist yet.
       **Gaps:** a finisher; today the faction heals but closes slowly.
-      Needs `CRD-005` (Rừng cannot be matched by name) and `EFX-024` (heal).
+      `CRD-005` shipped (`faction = "forest"`). Still needs `EFX-024` (heal).
 
 - [ ] `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
@@ -421,7 +387,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Lời thề:** +1 Thiện or Ác counter on a Squire.
       - **Hiệp sĩ đoàn:** search a Squire from the deck.
       **Gaps:** more Squire-like starters, and a reason to mix Thiện and Ác.
-      Needs `CRD-005`.
+      `CRD-005` shipped: `faction = "knight"` matches a Hiệp sĩ.
 
 - [ ] `CRD-004` **`undying: -1` fails to load with "undying -1 out of range 1-9", but 0 is valid (it means no Bất tử).**
       Raised 2026-11-26 in the final review of `EFX-012`. Cosmetic: the value is refused correctly; only the message is misleading.
