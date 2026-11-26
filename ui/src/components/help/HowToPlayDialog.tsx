@@ -441,7 +441,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 				<Bullets
 					items={[
 						<>
-							<b>Hiện diện (&quot;XXX&quot;)</b>, <b>Hiện diện (tên có &quot;XXX&quot;)</b> hoặc <b>Hiện diện (Phe X)</b>: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái, ở stance nào cũng được, mang đúng tên XXX, có tên chứa XXX, hoặc thuộc Phe X (token không thuộc Phe nào). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
+							<b>Hiện diện (&quot;XXX&quot;)</b>, <b>Hiện diện (tên có &quot;XXX&quot;)</b> hoặc <b>Hiện diện (Phe X)</b>: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái, ở stance nào cũng được, mang đúng tên XXX, có tên chứa XXX, hoặc thuộc Phe X (token không thuộc Phe nào). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp điều kiện không bị hiến tế.
 						</>,
 						<>
 							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. <b>Hiến tế (1 &quot;XXX&quot;)</b> chỉ nhận quái có tên chứa XXX; <b>Hiến tế (1 đúng tên &quot;XXX&quot;)</b> chỉ nhận quái đúng tên XXX; <b>Hiến tế (1 Phe X)</b> chỉ nhận quái thuộc Phe X (token không tính). Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>.
@@ -458,7 +458,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 				<Bullets
 					items={[
 						<>
-							Mỗi lá thuộc tối đa một <b>Phe</b>: <b>Rồng</b>, <b>Goblin</b>, <b>Rừng</b> hoặc <b>Hiệp sĩ</b>. Lá không thuộc Phe nào là <b>Đánh thuê</b>: hợp với mọi deck. Token (Slime con, Đá vụn...) không thuộc Phe nào.
+							Mỗi lá thuộc tối đa một <b>Phe</b>: <b>Rồng</b>, <b>Goblin</b>, <b>Rừng</b> hoặc <b>Hiệp sĩ</b>. Lá không thuộc Phe nào là <b>Đánh thuê</b>. Token (như Slime con) không thuộc Phe nào.
 						</>,
 						<>
 							&quot;<b>Phe X</b>&quot; trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ <b>Hiến tế (1 Phe Goblin)</b> của Goblin Queen hay &quot;+1 ATK cho mỗi quái Phe Goblin khác&quot; của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.

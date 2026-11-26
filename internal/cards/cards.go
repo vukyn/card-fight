@@ -406,11 +406,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			card.Undying = c.Undying
 			card.Recall = c.Recall
-			if c.Faction != "" {
-				if !engine.ValidFaction(c.Faction) {
-					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, c.Faction)
+			if faction := strings.TrimSpace(c.Faction); faction != "" {
+				if !engine.ValidFaction(faction) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, faction)
 				}
-				card.Faction = c.Faction
+				card.Faction = faction
 			}
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}

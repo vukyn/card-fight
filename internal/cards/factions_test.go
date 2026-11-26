@@ -38,7 +38,19 @@ func TestFactionUnknownRejected(t *testing.T) {
 func TestTokenFactionRejected(t *testing.T) {
 	yml := strings.Replace(slimeTokenYAML, "    def: 1\n", "    def: 1\n    faction: goblin\n", 1)
 	_, _, _, err := LoadPool(tokenDir(t, slimeYAML+yml))
-	wantErr(t, err, "a.yaml")
+	wantErr(t, err, "a.yaml", "faction")
+}
+
+// A card-level faction is trimmed like the cost form.
+func TestFactionTrimmed(t *testing.T) {
+	yml := strings.Replace(slimeYAML, "    rarity: common\n", "    rarity: common\n    faction: \" goblin \"\n", 1)
+	pool, _, err := poolFrom(t, yml)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["slime"].Faction; got != "goblin" {
+		t.Fatalf("faction %q", got)
+	}
 }
 
 func TestLiveFactions(t *testing.T) {

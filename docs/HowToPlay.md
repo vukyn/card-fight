@@ -31,7 +31,7 @@ Giới hạn (tính chung Main 1 + Main 2):
 - **Đổi stance**: mỗi quái 1 lần/lượt. Quái **vừa summon**, quái **đã đổi stance** và quái **đã tấn công** trong lượt thì không đổi được. Quái bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của người sở hữu nó.
 
 Chi phí summon: một số lá có giá, ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; vẫn chỉ summon 1 lần mỗi lượt.
-- **Hiện diện ("XXX")**, **Hiện diện (tên có "XXX")** hoặc **Hiện diện (Phe X)**: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái, ở stance nào cũng được, mang đúng tên XXX, có tên chứa XXX, hoặc thuộc Phe X (token không thuộc Phe nào). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
+- **Hiện diện ("XXX")**, **Hiện diện (tên có "XXX")** hoặc **Hiện diện (Phe X)**: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái, ở stance nào cũng được, mang đúng tên XXX, có tên chứa XXX, hoặc thuộc Phe X (token không thuộc Phe nào). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp điều kiện không bị hiến tế.
 - **Hiến tế N**: chọn đúng N quái của bạn trên field, kể cả token. **Hiến tế (1 "XXX")** chỉ nhận quái có tên chứa XXX; **Hiến tế (1 đúng tên "XXX")** chỉ nhận quái đúng tên XXX; **Hiến tế (1 Phe X)** chỉ nhận quái thuộc Phe X (token không tính). Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt **Xuống mộ**, không kích hoạt **Bị phá**.
 - **Trả máu N**: HP phải lớn hơn N, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
 - Không có quái khớp điều kiện để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.
@@ -63,7 +63,7 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Phe
 
-Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** hoặc **Hiệp sĩ**. Lá không thuộc Phe nào là **Đánh thuê**: hợp với mọi deck. Token (Slime con, Đá vụn...) không thuộc Phe nào.
+Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** hoặc **Hiệp sĩ**. Lá không thuộc Phe nào là **Đánh thuê**. Token (như Slime con) không thuộc Phe nào.
 - "**Phe X**" trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ **Hiến tế (1 Phe Goblin)** của Goblin Queen hay "+1 ATK cho mỗi quái Phe Goblin khác" của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.
 - Phe hiện ở dòng `Phe:` trong khung chi tiết của mọi lá (Tra cứu bài, Bộ deck, cửa hàng, trận đấu), và là bộ lọc `Phe` ở Tra cứu bài và Bộ deck. Phe không in ở mặt lá.
 
