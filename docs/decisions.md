@@ -89,6 +89,30 @@ Controller notes: activating with a full field or HP <= 3 is legal and pays noth
 
 Shipped: `ctx.summon_self` (effects sandbox + engine), `data/cards/effects/dark_elf.lua`, the `basic.yaml` text, the agent prompt (`TestPromptElves`), the rules guide, the story `Pages/DuelPage` `DarkElfFromGraveyard` and the MCP view test `TestDarkElfReviveInAgentView`. Guards: `TestSummonSelf*` (effects and engine), `TestDarkElfRevivesOneSlotDirect`, `TestDarkElfRevivesChoosesSlot`.
 
+## `EFX-025`
+
+**Forest Guardian (3/4, rare) had no effect.**
+
+Raised 2026-11-26 by the owner, who asked for effects that heal at a cost; it needed `EFX-024`. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-healers-design.md`, plan `docs/superpowers/plans/2026-11-26-healers.md`). Owner decisions:
+- **Option A:** "Mỗi lượt: hiến tế lá này, hồi 4 HP."
+- **Full-HP gate:** `can_activate` refuses while HP is at the cap (`owner_hp() < max_hp()`), so the once-per-turn use and the card are never spent for 0 HP.
+- A public decision `heal` / `skip`; `heal` is `ctx.sacrifice_self()` then `ctx.heal(4)`, partial at the cap (at 28 HP it heals 2).
+
+Shipped: `data/cards/effects/forest_guardian.lua`, the `basic.yaml` text (`TestHealersTextMatchesData`), the agent prompt (`TestPromptHealers`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`). Guards: `TestForestGuardianHeals4`, `TestForestGuardianPartialHealAt28`, `TestForestGuardianGateFullHP`, `TestForestGuardianSkip`.
+
+## `EFX-026`
+
+**Treant (3/7, rare) had no effect, and no API could sacrifice a unit other than the source or list the owner's field.**
+
+Raised 2026-11-26 by the owner, who asked for effects that heal at a cost; it needed `EFX-024` and a new sacrifice API. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-healers-design.md`, plan `docs/superpowers/plans/2026-11-26-healers.md`). Owner decisions:
+- **Option A:** "Mỗi lượt: hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+- **Full-HP gate:** `can_activate` needs another own unit and HP below the cap, so activating never wastes the use.
+- **`ctx.sacrifice(slot)` was added (Lua API v10):** sacrifices another own unit through the shared `sacrificeUnit` path and returns its printed DEF. Only in `on_choice` of a `per_turn` decision; self, an empty or out-of-range slot are script errors. Xuống mộ fires before the heal, no Bị phá, a token vanishes, and **Bất tử does not stop it** (sacrificing a Phoenix Warrior heals 6).
+- **`ctx.own_field()` was added (Lua API v10):** read-only `{slot, id, name, def}` for the owner's units, tokens included; only in `choice_options`, `on_choice` and `can_activate`. It lets the decision list one option per unit with its DEF, and the gate count units.
+- A public decision `slot:<n>` ("<name> (DEF <def>)") per other own unit plus `skip`; `heal(def)` runs when the DEF is at least 1.
+
+Shipped: `ctx.sacrifice` and `ctx.own_field` (effects sandbox + engine), `data/cards/effects/treant.lua`, the `basic.yaml` text, the agent prompt (`TestPromptHealers`), the rules guide. Guards: `TestSacrificeSlot*` and `TestOwnField*` (effects and engine), `TestTreant*`. Note for `EFX-034`: tokens now feed Treant, so any new Rừng token or Wolf Pup is fodder without new API.
+
 ## `EFX-012`
 
 **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**

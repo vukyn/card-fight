@@ -35,8 +35,8 @@ var ErrBadBuff = errors.New("bad atk gain")
 // ErrBadCounter is returned by AddCounter for a gain the rules do not allow.
 var ErrBadCounter = errors.New("bad counter")
 
-// ErrBadSacrifice is returned by SacrificeSelf when the rules do not allow it.
-var ErrBadSacrifice = errors.New("bad self-sacrifice")
+// ErrBadSacrifice is returned by SacrificeSelf and Sacrifice when the rules do not allow it.
+var ErrBadSacrifice = errors.New("bad sacrifice")
 
 // ErrBadSummon is returned by SummonCard for a summon the rules do not allow.
 var ErrBadSummon = errors.New("bad card summon")
@@ -133,6 +133,16 @@ type EffectAPI interface {
 	// sacrifice event, no destroy and no Bị phá; Xuống mộ fires. It works only inside OnChoice,
 	// once, while that same unit is still in its slot; anything else is an error and moves nothing.
 	SacrificeSelf() error
+	// Sacrifice sends the owner's unit in slot to its owner's graveyard as a sacrifice, like
+	// SacrificeSelf (a sacrifice event, no destroy, no Bị phá, Bất tử does not stop it; Xuống mộ
+	// fires, a token vanishes), and returns that card's printed DEF. It works only inside the
+	// OnChoice of a per_turn decision; the slot must hold a unit and must not be the slot of the
+	// unit whose activation offered the decision. Anything else is an error and moves nothing.
+	Sacrifice(slot int) (def int, err error)
+	// OwnField lists the owner's own field units (tokens included, either stance) in slot
+	// order. It is read-only and answers only inside ChoiceOptions, OnChoice and CanActivate;
+	// elsewhere it returns nil.
+	OwnField() []FieldUnit
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
 	// máu. It works only inside OnActivate and only while the owner's HP is above n, so it never
 	// ends the game; anything else is an error and pays nothing.
@@ -456,6 +466,51 @@ func (a effectAPI) SacrificeSelf() error {
 		g.toGraveyard(a.owner, c)
 	}
 	return nil
+}
+
+func (a effectAPI) Sacrifice(slot int) (int, error) {
+	g := a.g
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerPerTurn:
+		return 0, fmt.Errorf("%w: only allowed in on_choice of a per_turn effect", ErrBadSacrifice)
+	case a.src == nil:
+		return 0, fmt.Errorf("%w: the decision did not come from a field unit", ErrBadSacrifice)
+	case g.over:
+		return 0, fmt.Errorf("%w: game over", ErrBadSacrifice)
+	case !validPlayer(a.owner) || slot < 0 || slot >= len(g.fields[a.owner]):
+		return 0, fmt.Errorf("%w: slot %d is out of range", ErrBadSacrifice, slot)
+	case slot == a.src.slot:
+		return 0, fmt.Errorf("%w: slot %d is the source unit's own", ErrBadSacrifice, slot)
+	case g.fields[a.owner][slot] == nil:
+		return 0, fmt.Errorf("%w: slot %d is empty", ErrBadSacrifice, slot)
+	}
+	c := g.sacrificeUnit(a.owner, slot)
+	if !c.Token {
+		g.toGraveyard(a.owner, c)
+	}
+	return c.DEF, nil
+}
+
+// FieldUnit is one entry of EffectAPI.OwnField: the unit's slot and its card's identity and
+// printed DEF.
+type FieldUnit struct {
+	Slot int
+	ID   string
+	Name string
+	DEF  int
+}
+
+func (a effectAPI) OwnField() []FieldUnit {
+	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate) || !validPlayer(a.owner) {
+		return nil
+	}
+	var out []FieldUnit
+	for slot, u := range a.g.fields[a.owner] {
+		if u != nil {
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF})
+		}
+	}
+	return out
 }
 
 func (a effectAPI) AddCounter(kind string) error {

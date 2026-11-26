@@ -23,6 +23,10 @@ import (
 // Lua API v9: v8 plus ctx.summon_self(slot, stance): a from_graveyard effect moves exactly the
 // activated graveyard card to the field (Triệu hồi ĐB rules), only in on_activate or in on_choice
 // of a decision that activation offered.
+//
+// Lua API v10: v9 plus ctx.sacrifice(slot): sacrifices another own unit and returns its printed
+// DEF, only in on_choice of a per_turn decision; and the read-only ctx.own_field(), only in
+// choice_options, on_choice and can_activate.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -349,6 +353,36 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			L.RaiseError("sacrifice_self: %v", err)
 		}
 		return 0
+	}))
+	ctx.RawSetString("own_field", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "own_field()", 0)
+		if hook != hookOptions && hook != hookChoice && hook != hookGate {
+			L.RaiseError("own_field is only allowed in %s, %s or %s, not in %s", hookOptions, hookChoice, hookGate, hook)
+		}
+		out := L.NewTable()
+		for _, u := range api.OwnField() {
+			e := L.NewTable()
+			e.RawSetString("slot", lua.LNumber(u.Slot))
+			e.RawSetString("id", lua.LString(u.ID))
+			e.RawSetString("name", lua.LString(u.Name))
+			e.RawSetString("def", lua.LNumber(u.DEF))
+			out.Append(e)
+		}
+		L.Push(out)
+		return 1
+	}))
+	ctx.RawSetString("sacrifice", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "sacrifice(slot)", 1)
+		if hook != hookChoice || trigger != cards.TriggerPerTurn {
+			L.RaiseError("sacrifice is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerPerTurn, hook, trigger)
+		}
+		slot := intArg(L, "sacrifice", 1, "slot", 0, maxSlot)
+		def, err := api.Sacrifice(slot)
+		if err != nil {
+			L.RaiseError("sacrifice: %v", err)
+		}
+		L.Push(lua.LNumber(def))
+		return 1
 	}))
 	return ctx
 }
