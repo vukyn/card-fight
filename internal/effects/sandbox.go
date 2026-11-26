@@ -141,6 +141,12 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		if !ok {
 			L.RaiseError("hand_cards: filter must be a table, got %s", L.Get(1).Type().String())
 		}
+		t.ForEach(func(k, _ lua.LValue) {
+			key, isString := k.(lua.LString)
+			if !isString || (key != "name" && key != "contains" && key != "faction" && key != "except") {
+				L.RaiseError("hand_cards: unknown key %s (allowed: name, contains, faction, except)", k.String())
+			}
+		})
 		// A table with none of name / contains / faction (empty, or only except) is no filter:
 		// every card, spells included.
 		noFilter := t.RawGetString("name") == lua.LNil && t.RawGetString("contains") == lua.LNil && t.RawGetString("faction") == lua.LNil

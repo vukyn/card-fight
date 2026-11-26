@@ -9,6 +9,8 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
+var _ engine.CastGate = (*Runner)(nil)
+
 func spellCard() engine.Card {
 	return engine.Card{ID: "probe", Name: "Probe", Type: "spell", Spell: engine.SpellInstant,
 		Effects: []engine.Effect{{Trigger: cards.TriggerCast}}}

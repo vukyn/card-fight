@@ -96,6 +96,9 @@ func TestHandCardsArgsValidated(t *testing.T) {
 		`ctx.hand_cards{ faction = "nope" }`,
 		`ctx.hand_cards{ faction = "goblin", name = "A" }`,
 		`ctx.hand_cards{ faction = "goblin", contains = "A" }`,
+		`ctx.hand_cards{ nmae = "X" }`,
+		`ctx.hand_cards{ name = "A", extra = 1 }`,
+		`ctx.hand_cards{ 1 }`,
 	}
 	for _, body := range bad {
 		t.Run(body, func(t *testing.T) {
@@ -155,5 +158,14 @@ func TestHandCardsRaiseOutsidePrivateChoice(t *testing.T) {
 				t.Fatalf("log %q, want a hand_cards script error", l.text())
 			}
 		})
+	}
+}
+
+func TestHandCardsExceptOnly(t *testing.T) {
+	api := &recAPI{private: true, hand: []engine.Card{{ID: "x", Name: "X"}, {ID: "y", Name: "Y"}, {ID: "z", Name: "Z"}}}
+	body := `local cs = ctx.hand_cards{ except = { "x" } }
+		assert(#cs == 2 and cs[1].id == "y" and cs[2].id == "z")`
+	if log := runHook(t, "choice_options", body, api); log != "" {
+		t.Fatalf("log %q", log)
 	}
 }
