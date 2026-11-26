@@ -23,6 +23,6 @@ export * from "./catalog";
 export * from "./rulesLines";
 export * from "./faction";
 export * from "./opening";
-export * from "./fences";
+export * from "./highlight";
 export * from "./deckRules";
 export * from "./deckDraft";
