@@ -192,7 +192,7 @@ func TestCanActivateNeedsPerTurn(t *testing.T) {
 	}
 }
 
-func TestAttackedOnlyInTurnEnd(t *testing.T) {
+func TestAttackedOnlyInTurnEndAndGate(t *testing.T) {
 	src := `function on_turn_end(ctx)
   if ctx.attacked ~= true then error("attacked " .. tostring(ctx.attacked)) end
 end

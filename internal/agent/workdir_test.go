@@ -449,6 +449,25 @@ func TestPromptHealers(t *testing.T) {
 	}
 }
 
+// TestPromptBattleMage: the agent learns Battle Mage's activation gate, the damage that
+// always reaches HP, the attack ban afterwards and the damage event's card field (EFX-028).
+func TestPromptBattleMage(t *testing.T) {
+	m := newTestMatch(t, "m-battle-mage")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Battle Mage", "chưa tấn công", "2 sát thương", "kết thúc trận", "không thể tấn công nữa", "đòn đánh thêm", "`damage` có `card`", "`player` vẫn là bên mất HP", "Mỗi lượt: gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
 // absence of any label for a card without one, and the faction form of Hiện diện /
 // Hiến tế (CRD-005).

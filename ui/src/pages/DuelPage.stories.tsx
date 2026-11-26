@@ -819,6 +819,30 @@ export const OpponentHealReplay: Story = {
 	},
 };
 
+/**
+ * Claude's Battle Mage damages you through an effect (EFX-028): activate -> effect -> damage with
+ * the source card. The HP box still takes the hit, and the log names the effect's owner.
+ */
+export const BattleMageDamage: Story = {
+	play: async ({ canvasElement }) => {
+		const hurt: PlayerView = { ...claudeSummoned, me: { ...claudeSummoned.me, hp: 28 } };
+		await connect(snapshot(claudeSummoned, []));
+		step(
+			[
+				ev(50, { turn: 4, player: 1, type: "activate", card: card("battle_mage"), slot: 0 }),
+				ev(51, { turn: 4, player: 1, type: "effect", detail: "per_turn", card: card("battle_mage") }),
+				ev(52, { turn: 4, player: 0, type: "damage", card: card("battle_mage"), amount: 2 }),
+			],
+			hurt,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		await waitFor(() => expect(canvasElement.querySelector('[data-effect="hit"][data-at="hp-me"]')).not.toBeNull());
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Claude gây 2 sát thương (Battle Mage)"));
+	},
+};
+
 // Slime decisions (EFX-002). Your Slime alone on your field, Claude to move.
 const slimeHome: PlayerView = { ...claudeTurn, me: { ...claudeTurn.me, field: slots(unit("slime", 1)), discard: [] } };
 const slimeFoeSummoned: PlayerView = { ...slimeHome, opponent: { ...slimeHome.opponent, field: withSlot(slimeHome.opponent.field, 1, unit("archer", 2)) } };

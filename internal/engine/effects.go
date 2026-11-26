@@ -47,6 +47,12 @@ var ErrBadPayment = errors.New("bad hp payment")
 // ErrBadDiscard is returned by Discard when the rules do not allow it; nothing moves.
 var ErrBadDiscard = errors.New("bad discard")
 
+// ErrBadEndAttacks is returned when an effect may not end its unit's attacks.
+var ErrBadEndAttacks = errors.New("bad end attacks")
+
+// MaxEffectDamage caps one Damage call; the Lua sandbox rejects a larger n with the same bound.
+const MaxEffectDamage = 9
+
 // ErrBadExtraAttack is returned when an effect may not grant an extra attack.
 var ErrBadExtraAttack = errors.New("bad extra attack")
 
@@ -174,13 +180,22 @@ type EffectAPI interface {
 	Heal(n int) int
 	// MaxHP is the HP cap, Ruleset.StartHP. It is public, so every hook may read it.
 	MaxHP() int
+	// Damage hurts the owner's opponent by n (1-9) through the same path as battle damage
+	// (damage event with the source card, hp_zero and game over), and returns the damage
+	// dealt. It works only in OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate and
+	// OnChoice; in a read-only hook or once the game is over it deals nothing and returns 0.
+	Damage(n int) int
+	// EndAttacks makes the field unit running a per_turn activation unable to attack for the
+	// rest of the turn (Unit.Attacked set, Unit.ExtraAttacks cleared). Anywhere else it is an
+	// error; after game over or once the unit left the field it does nothing.
+	EndAttacks() error
 }
 
 // ActivationGate is implemented by an Effects that can keep a Mỗi lượt (per_turn) activation
 // off the legal actions. The engine type-asserts it; without it every such unit may activate.
 type ActivationGate interface {
 	// CanActivate reports whether the owner may activate the field unit's per_turn effect now.
-	// It must not change the game: its api answers only Counter.
+	// It must not change the game: its api answers only Counter and Attacked.
 	CanActivate(api EffectAPI, owner PlayerID, card Card) bool
 }
 
@@ -258,7 +273,7 @@ const (
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK, a graveyard source summon itself (SummonSelf)
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
-	hookGate                      // read-only: may only read its own unit's counters (Counter)
+	hookGate                      // read-only: may only read its own unit's counters (Counter) and Attacked
 	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
 	hookCast                      // an instant spell's cast: may draw, summon tokens, heal and offer
 	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP)
@@ -488,7 +503,7 @@ func (a effectAPI) Counter(kind string) int {
 }
 
 func (a effectAPI) Attacked() bool {
-	return a.hook != hookGate && a.onField() && a.unit.Attacked
+	return a.onField() && a.unit.Attacked
 }
 
 // srcOnField reports whether the decision's source unit is still in its slot.
@@ -830,3 +845,32 @@ func (a effectAPI) Heal(n int) int {
 }
 
 func (a effectAPI) MaxHP() int { return a.g.rules.StartHP }
+
+func (a effectAPI) Damage(n int) int {
+	g := a.g
+	switch a.hook {
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice:
+	default:
+		return 0
+	}
+	if n < 1 || n > MaxEffectDamage || g.over || !validPlayer(a.owner) {
+		return 0
+	}
+	victim := other(a.owner)
+	before := g.hp[victim]
+	c := a.card
+	g.damageFrom(victim, n, &c)
+	return before - g.hp[victim]
+}
+
+func (a effectAPI) EndAttacks() error {
+	switch {
+	case a.hook != hookActivate || a.trigger != TriggerPerTurn:
+		return fmt.Errorf("%w: only allowed in a per_turn activation", ErrBadEndAttacks)
+	case a.g.over || !a.onField():
+		return nil
+	}
+	a.unit.Attacked = true
+	a.unit.ExtraAttacks = 0
+	return nil
+}

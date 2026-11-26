@@ -157,11 +157,16 @@ func (g *Game) toGraveyard(owner PlayerID, c Card) {
 }
 
 func (g *Game) damage(victim PlayerID, amt int) {
+	g.damageFrom(victim, amt, nil)
+}
+
+// damageFrom is damage with the card whose effect caused it; battle damage has none.
+func (g *Game) damageFrom(victim PlayerID, amt int, source *Card) {
 	g.hp[victim] -= amt
 	if g.hp[victim] < 0 {
 		g.hp[victim] = 0
 	}
-	g.emit(Event{Player: victim, Type: EvDamage, Amount: amt})
+	g.emit(Event{Player: victim, Type: EvDamage, Amount: amt, Card: source})
 	if g.hp[victim] <= 0 {
 		g.gameOver(other(victim), "hp_zero")
 	}

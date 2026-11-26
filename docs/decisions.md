@@ -113,6 +113,19 @@ Raised 2026-11-26 by the owner, who asked for effects that heal at a cost; it ne
 
 Shipped: `ctx.sacrifice` and `ctx.own_field` (effects sandbox + engine), `data/cards/effects/treant.lua`, the `basic.yaml` text, the agent prompt (`TestPromptHealers`), the rules guide. Guards: `TestSacrificeSlot*` and `TestOwnField*` (effects and engine), `TestTreant*`. Note for `EFX-034`: tokens now feed Treant, so any new Rừng token or Wolf Pup is fodder without new API.
 
+## `EFX-028`
+
+**Battle Mage (4/5, rare) had no effect, and no API could damage the opponent from a script or stop a unit attacking.**
+
+Raised 2026-11-26 by the owner. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-battle-mage-design.md`, plan `docs/superpowers/plans/2026-11-26-battle-mage.md`). Owner decisions:
+- **Option A:** "Mỗi lượt: gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
+- **Either stance, turn 1 allowed:** activation is legal in Attack or Defense and from the first turn; the only gate is `can_activate = not ctx.attacked`.
+- **`ctx.damage(n)` was added (Lua API v11):** damages the opponent only, `n` 1-9, through the engine's damage path (so `damage`, `hp_zero` and game over work as in battle, and it can win the game); the `damage` event carries `card`; returns the HP removed, 0 after game over. Allowed in `on_activate`, `on_choice`, `on_destroyed`, `on_graveyard`, `on_kill` and `on_turn_end`; a script error in the read-only hooks.
+- **`ctx.end_attacks()` was added (Lua API v11):** `per_turn` `on_activate` only; sets `Unit.Attacked` and clears `ExtraAttacks`, so no attack is left that turn.
+- **`ctx.attacked` is now readable in `can_activate`** as well as `on_turn_end`.
+
+Shipped: `ctx.damage` / `ctx.end_attacks` (effects sandbox + engine), `data/cards/effects/battle_mage.lua`, the `basic.yaml` text, the agent prompt (`TestPromptBattleMage`), the rules guide, the log line "<dealer> gây N sát thương (<card>)" and the story `Pages/DuelPage` `BattleMageDamage`. Guards: `internal/effects/{battle_mage,effect_damage}_test.go`, `internal/engine/effect_damage_test.go`, `TestBattleMageDamageInAgentView`.
+
 ## `EFX-012`
 
 **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**

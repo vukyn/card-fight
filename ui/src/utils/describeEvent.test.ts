@@ -46,6 +46,9 @@ describe("describeEvent", () => {
 		["attack direct", ev({ type: "attack", card: slime }), 0, "Bạn: Slime tấn công trực tiếp"],
 		["damage", ev({ type: "damage", amount: 3 }), 0, "Bạn nhận 3 sát thương"],
 		["damage with detail", ev({ type: "damage", amount: 3, detail: "direct" }), 0, "Bạn nhận 3 sát thương (direct)"],
+		// The victim is the event's player; the effect's owner is the other seat.
+		["effect damage on the opponent", ev({ type: "damage", player: 1, amount: 2, card: slime }), 0, "Bạn gây 2 sát thương (Slime)"],
+		["effect damage on you", ev({ type: "damage", player: 0, amount: 2, card: slime }), 0, "Claude gây 2 sát thương (Slime)"],
 		["destroy", ev({ type: "destroy", card: slime }), 0, "Slime bị tiêu diệt"],
 		["destroy unknown", ev({ type: "destroy" }), 0, "? bị tiêu diệt"],
 		["effect line names the card and its text", ev({ type: "effect", detail: "destroyed", card: { ...slime, effects: [{ trigger: "destroyed", text: "rút 1 lá." }] } }), 0, "Hiệu ứng Slime: rút 1 lá."],

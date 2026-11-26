@@ -65,6 +65,8 @@ type recAPI struct {
 
 	discarded  []string // id per Discard call that succeeded
 	discardErr error    // Discard's error, when set
+	damaged    []int    // n per Damage call
+	ended      int      // EndAttacks calls
 }
 
 func (a *recAPI) PayHP(n int) error {
@@ -91,6 +93,16 @@ func (a *recAPI) Heal(n int) int {
 }
 
 func (a *recAPI) MaxHP() int { return a.maxHP }
+
+func (a *recAPI) Damage(n int) int {
+	a.damaged = append(a.damaged, n)
+	return n
+}
+
+func (a *recAPI) EndAttacks() error {
+	a.ended++
+	return nil
+}
 
 func (a *recAPI) CountOwnField(match engine.Presence, excludeSelf bool) int {
 	if match.Faction != "" {

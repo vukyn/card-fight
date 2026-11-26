@@ -27,6 +27,13 @@ import (
 // Lua API v10: v9 plus ctx.sacrifice(slot): sacrifices another own unit and returns its printed
 // DEF, only in on_choice of a per_turn decision; and the read-only ctx.own_field(), only in
 // choice_options, on_choice and can_activate.
+//
+// Lua API v11: v10 plus ctx.damage(n) (the opponent loses n HP, 1-9, acting hooks only),
+// ctx.end_attacks() (per_turn on_activate only: the unit cannot attack this turn) and
+// ctx.attacked also readable in can_activate.
+//
+// Lua API v12: v11 plus spells (RUL-011): the on_cast / can_cast hooks, ctx.hand_cards{} with no
+// filter, ctx.discard(id) (on_choice of a cast decision only) and ctx.hand_count().
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -121,7 +128,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			ctx.RawSetString("self_slot", lua.LNumber(s))
 		}
 	}
-	if hook == hookTurnEnd {
+	if hook == hookTurnEnd || hook == hookGate {
 		ctx.RawSetString("attacked", lua.LBool(api.Attacked()))
 	}
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
@@ -376,6 +383,27 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		n := intArg(L, "heal", 1, "n", 1, maxHeal)
 		L.Push(lua.LNumber(api.Heal(n)))
 		return 1
+	}))
+	ctx.RawSetString("damage", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "damage(n)", 1)
+		switch hook {
+		case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice:
+		default:
+			L.RaiseError("damage is not allowed in %s", hook)
+		}
+		n := intArg(L, "damage", 1, "n", 1, engine.MaxEffectDamage)
+		L.Push(lua.LNumber(api.Damage(n)))
+		return 1
+	}))
+	ctx.RawSetString("end_attacks", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "end_attacks()", 0)
+		if hook != hookActivate || trigger != cards.TriggerPerTurn {
+			L.RaiseError("end_attacks is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, hook, trigger)
+		}
+		if err := api.EndAttacks(); err != nil {
+			L.RaiseError("end_attacks: %v", err)
+		}
+		return 0
 	}))
 	ctx.RawSetString("max_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "max_hp()", 0)
