@@ -232,9 +232,12 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   `package`, `debug`, `channel`, `coroutine`. **Removed:** `dofile`, `loadfile`, `load`,
   `loadstring`, `require`, `module`, `collectgarbage`, `getfenv`, `setfenv`, `newproxy`, `print`,
   `_printregs`, `math.random`, `math.randomseed` (no randomness or clock, so a seed replays a match).
-- **Deadline:** 50 ms per call and for the top-level run at load (`callTimeout`). gopher-lua checks
-  it **between VM instructions only**: it cuts a runaway Lua loop (even inside `pcall`), not one
-  long builtin call. A script error or the deadline stops that effect only: actions it already
+- **Deadline:** 1,000,000 VM instructions per call and for the top-level run at load
+  (`instructionBudget`, `internal/effects/budget.go`: deterministic, the same script stops at the same
+  instruction on any machine), plus a 1 s wall-clock backstop (`callTimeout`). gopher-lua checks
+  its context **between VM instructions only** (`budgetContext` counts the `Done()` call it makes
+  before each one): it cuts a runaway Lua loop (even inside `pcall`), not one
+  long builtin call. A script error or the budget stops that effect only: actions it already
   took stand, the error is logged with the card id, the match goes on. In `choice_options` it
   drops the offer; in `on_choice` the decision closes with no further effect.
 - **Narrow API (v12):**
@@ -331,7 +334,7 @@ inside the game server, inside `match.Play`'s lock. `internal/effects` (`sandbox
   `.lua` names only (`cards.ValidScriptName`).
 
 Widening the API or the triggers, or opening `os`/`io`/a loader, needs an owner decision. Guards:
-`TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`,
+`TestSandboxNoOS`, `TestSandboxGlobalsRemoved`, `TestInfiniteLoopCutByDeadline`, `TestBudgetStopPointDeterministic`, `TestBudgetUnderCompletes`, `TestLoadTopLevelBounded`,
 `TestDrawArgsValidated`, `TestFreshStatePerCall`, `TestOfferOutsideOnDestroyedErrors`, `TestOfferAllowedInGraveyard`,
 `TestSummonTokenArgsValidated`, `TestChoiceHooksMustPair`, `TestSummonCardArgsValidated`, `TestHasCardArgsValidated`,
 `TestSummonCardErrors`, `TestHasCardOwnerOnly`, `TestOfferTableValidated`, `TestOfferAllowedInOnChoice`, `TestStepVisibleInChoiceHooks`, `TestHandCardsArgsValidated`, `TestHandCardsRaiseOutsidePrivateChoice`, `TestFollowUpOfferOpensFirst`, `TestHasCardOnlyInPrivateChoice`, `TestOnFieldReadOnly`, `TestOnFieldErrorCountsZero`, and for counters `TestCounterArgsValidated`, `TestCounterAndAddCounterWork`, `TestAddCounterRaisesOutsideKillAndTurnEnd`, `TestSacrificeSelfOnlyInOnChoice`, `TestCanActivate`, `TestCanActivateNeedsPerTurn`, `TestAttackedOnlyInTurnEndAndGate`, `TestTurnEndCannotOffer`, `TestSelfSlotInChoiceHooks` (`internal/effects/counters_test.go`), `internal/engine/{counters,turnend,selfsac}_test.go`, `TestWhelp*` / `TestSquire*`, `TestCountersInAgentView` / `TestWhelpPrivateStepNoLeak` (`internal/mcpserver`) and `TestPromptCountersAndEvolutions` (`internal/agent`),

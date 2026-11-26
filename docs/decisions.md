@@ -4,6 +4,25 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 ⚠️ Refer to items by CODE (`EFX-001`), never by line number. A closed item's record moves here in the same commit that closes it.
 
+## `EFX-037`
+
+**Lua calls are bounded by a VM instruction budget, not a 50 ms wall-clock deadline.** ~~Effect and engine tests fail under heavy machine load: the 50 ms per-call Lua deadline expires and the effect is dropped.~~
+
+Raised 2026-11-26 while closing `WEB-004` (a change that touched no effect code). Measured on the owner's machine with other sessions running `tsc -b`: `go test ./cmd/... ./internal/... -race` failed 10 tests at load average ~68 (`TestSlimeOffersAndSummons`, `TestDragonEggSteps`, `TestInfiniteLoopCutByDeadline`, `TestDarkKnightExtraAttack`, ...) and 1 test at ~47 (`TestEliteAuraOthers`); each passed when rerun alone. The same deadline runs in a real match, so a starved server dropped an effect.
+Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-lua-instruction-budget-design.md`). gopher-lua's `mainLoopWithContext` polls `L.ctx.Done()` once before every VM instruction, in a `select` with a `default`; nested Lua calls and `pcall` re-enter the same loop through `L.mainLoop`, and nothing in gopher-lua watches the context on another goroutine (only the unopened `channel` library reads `Done()`). So a context whose `Done()` counts calls is an exact instruction counter.
+- `budgetContext` (`internal/effects/budget.go`): `instructionBudget = 1_000_000`, per call and for the top-level run at load (the top level and the hook of one call share it). It returns an open channel until the count exceeds the budget, then a closed one, and `Err()` is `effects: instruction budget exceeded`. It wraps a parent context carrying the wall-clock backstop. The shipped scripts use a few thousand instructions at most. The same script stops at the same instruction on any machine.
+- `callTimeout` goes from 50 ms to **1 s** and is only a backstop. ⚠️ Neither bound cuts one long builtin call (`string.rep`, pattern functions, `table.sort`): unchanged, already in the threat model.
+- Extra `Done()` callers only make the budget stricter, never looser. The counter is atomic.
+- Tests: `TestInfiniteLoopCutByDeadline` (both loops stop by the budget error, well under the backstop), `TestBudgetStopPointDeterministic` (same stop point on three runs), `TestBudgetUnderCompletes` (200,000 iterations finish; 5,000,000 and a loop inside `pcall` are cut), `TestBudgetContextCounts`, `TestLoadTopLevelBounded`.
+- Mutation: setting `instructionBudget` to `1 << 60` fails all four budget tests and both loop cases (they only stop at the 1 s backstop); reverted by editing back.
+
+## `EFX-036`
+
+**Closed 2026-11-26 as an umbrella: the effect-API gaps it tracked are split into `EFX-038`, `EFX-039` and `EFX-040`.** ~~Effects cannot target a picked or opposing card, cannot trigger on a summon or at a phase start, and a pending decision never times out.~~
+
+Raised 2026-11-26 when `EFX-002` was closed as an umbrella: these were the parts of its "Remaining" list that no other code covers (chains and the response window are `RUL-012`). Nothing was built or measured.
+**Split 2026-11-26 (owner: split first, build each part only when taken on):** targeting a picked or opposing card is `EFX-038`; summon and phase-start triggers are `EFX-039`; the decision timeout is `EFX-040`, with its shape decided: 45 s, auto `Bỏ qua`, human seat only (the agent has its own per-turn timeout). Open question kept in `EFX-040`: a decision with no `Bỏ qua` option (Dark Elf's slot step, the stance steps) takes its first option, or never times out.
+
 ## `EFX-002`
 
 **Closed 2026-11-26 as an umbrella: the effect work it tracked is split into its own codes.** ~~Only one card has an effect, and Spell/Trap card types do not exist.~~ By the close, ten cards carried a script.
