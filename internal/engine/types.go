@@ -328,6 +328,10 @@ type Event struct {
 	// "-2/-2"), on the attack event of a battle whose attacker's on_attack changed it; empty
 	// everywhere else.
 	Mod string `json:"mod,omitempty"`
+	// HandIdx is the hand position a Thu hồi card went back to, on the `return` event only; a
+	// pointer so index 0 still serialises. Only the owner's seat keeps it (ViewEvents), so the
+	// opponent cannot track the card in the hand.
+	HandIdx *int `json:"hand_idx,omitempty"`
 }
 
 var (

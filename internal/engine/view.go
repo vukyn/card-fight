@@ -85,16 +85,23 @@ func cloneEvent(e Event) Event {
 		s := *e.Slot
 		e.Slot = &s
 	}
+	if e.HandIdx != nil {
+		h := *e.HandIdx
+		e.HandIdx = &h
+	}
 	return e
 }
 
-// ViewEvents returns deep copies of evts with the other player's drawn card hidden.
+// ViewEvents returns deep copies of evts with the other player's drawn card and returned hand index hidden.
 func ViewEvents(evts []Event, viewer PlayerID) []Event {
 	out := make([]Event, len(evts))
 	for i, e := range evts {
 		e = cloneEvent(e)
 		if e.Type == EvDraw && e.Player != viewer {
 			e.Card = nil
+		}
+		if e.Type == EvReturn && e.Player != viewer {
+			e.HandIdx = nil
 		}
 		out[i] = e
 	}
