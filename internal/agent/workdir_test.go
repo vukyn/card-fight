@@ -468,6 +468,25 @@ func TestPromptBattleMage(t *testing.T) {
 	}
 }
 
+// TestPromptWolfGolem: the agent learns Wolf Pup's private one-step decision and Stone
+// Golem's compulsory Đá vụn tokens.
+func TestPromptWolfGolem(t *testing.T) {
+	m := newTestMatch(t, "m-wolf-golem")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Wolf Pup", "choose:attack:<ô>", "choose:defense:<ô>", "choose:skip", "Bỏ qua", "Stone Golem", "Đá vụn", "0/2", "Phòng thủ"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
 // absence of any label for a card without one, and the faction form of Hiện diện /
 // Hiến tế (CRD-005).

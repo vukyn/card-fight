@@ -139,6 +139,31 @@ Raised 2026-11-26 by the owner. Closed 2026-11-26 (spec `docs/superpowers/specs/
 
 Shipped: `ctx.damage` / `ctx.end_attacks` (effects sandbox + engine), `data/cards/effects/battle_mage.lua`, the `basic.yaml` text, the agent prompt (`TestPromptBattleMage`), the rules guide, the log line "<dealer> gây N sát thương (<card>)" and the story `Pages/DuelPage` `BattleMageDamage`. Guards: `internal/effects/{battle_mage,effect_damage}_test.go`, `internal/engine/effect_damage_test.go`, `TestBattleMageDamageInAgentView`.
 
+## `EFX-030`
+
+**Wolf Pup (2/2, common) had no effect.**
+
+Raised 2026-11-26 by the owner. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-wolf-golem-design.md`, plan `docs/superpowers/plans/2026-11-26-wolf-golem.md`). Owner decisions:
+- **Option B, as Bị phá:** "Bị phá: Triệu hồi ĐB 1 Wolf Pup khác từ deck." The owner first chose Xuống mộ, then switched: Xuống mộ also fires on an End-phase discard and on a Hiến tế sacrifice, which would have made the pup a self-replacing free sacrifice. Bị phá fires only when it is destroyed on the field; sacrifice and discard do not trigger it. Chains are bounded by the 3-copy deck limit.
+- **Private, one step (2026-11-26):** the decision is `private` and holds slot and stance together (`attack:<slot>`, `defense:<slot>`) plus `skip` (`Bỏ qua`). It opens whenever a slot is free, even with no Wolf Pup left in the deck (then only `Bỏ qua`), so the opponent learns nothing about the deck. This closed the option leak the old TODO accepted as a possibility (a public decision, as Slime and the first Dragon Egg, would reveal whether a pup is still in the deck). The dead pup's own slot is already empty, so it counts as free.
+
+⚠️ **The old TODO advice was wrong:** it said `on_destroyed` should call `ctx.offer()` only when `ctx.has_card("deck", "wolf_pup")`. `has_card` works only in the choice hooks of a private decision (a script error elsewhere), so the check lives in `choice_options`, and `on_destroyed` gates on free slots only.
+
+Shipped: `data/cards/effects/wolf_pup.lua`, the `basic.yaml` text, the agent prompt (`TestPromptWolfGolem`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`). Existing API only; a deck take reshuffles the deck and logs `shuffle`.
+
+## `EFX-031`
+
+**Stone Golem (2/6, rare) had no effect.**
+
+Raised 2026-11-26 by the owner. Closed 2026-11-26 (same spec and plan as `EFX-030`). Owner decisions:
+- **Option A:** "Bị phá: Triệu hồi ĐB 2 token "Đá vụn" 0/2 ở thế Phòng thủ (nếu còn ô trống)." Compulsory, no decision, because the text names the stance. `on_destroyed` summons `rubble_token` into up to 2 of `ctx.free_slots(ctx.owner)`, lowest first; the Golem's own slot is already empty, so it counts. One free slot gives one token, none gives nothing. `summon_token` is allowed in `on_destroyed` itself.
+- **Token printings: all four** (`normal`, `fullart`, `colorless`, `manga`), so the token follows any printing of the Golem.
+- **No art for now (2026-11-26):** `rubble_token` has no image and no `data/cards/art/rubble_token.md` record yet; the art-less card face is used until the owner supplies art.
+
+Đá vụn vanishes when destroyed (no discard), never fires effects and is free Hiến tế fodder (Treant heals 2 per token).
+
+Shipped: `data/cards/effects/stone_golem.lua`, the `rubble_token` entry in `basic.yaml` `tokens:`, the agent prompt (`TestPromptWolfGolem`), the rules guide.
+
 ## `EFX-012`
 
 **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**

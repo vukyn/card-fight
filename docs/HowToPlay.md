@@ -59,7 +59,7 @@ Battle:
 
 Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.
 
-Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến mất); ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
+Quái bị phá vào mộ của người sở hữu (trừ token như Slime con và Đá vụn: chúng biến mất); ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Phe
 
@@ -134,6 +134,8 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Forest Guardian: Mỗi lượt, hiến tế chính nó để hồi 4 HP; chỉ kích hoạt được khi HP của bạn chưa đầy, và bạn có thể bỏ qua. Hồi không vượt HP tối đa (chỉ nhận phần còn thiếu).
 - Treant: Mỗi lượt, hiến tế 1 quái khác của bạn rồi hồi HP bằng DEF in trên lá đó; chỉ kích hoạt được khi bạn có quái khác và HP chưa đầy. Chọn quái cần hiến tế hoặc bỏ qua. Hiến tế được cả token và quái Bất tử (Bất tử không cản hiến tế); token biến mất, quái thường vào mộ và Xuống mộ của nó chạy trước khi hồi.
 - Battle Mage: Mỗi lượt, gây 2 sát thương cho đối thủ, luôn trừ thẳng vào HP và có thể kết thúc trận; sau đó nó không thể tấn công nữa trong lượt đó (kể cả đòn đánh thêm). Chỉ dùng được khi nó chưa tấn công lượt đó, ở thế Tấn công hay Phòng thủ, kể cả lượt đầu.
+- Wolf Pup: Bị phá, bạn có thể Triệu hồi ĐB 1 Wolf Pup khác từ deck (chọn ô và thế, hoặc `Bỏ qua`). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Wolf Pup, nên đối thủ không biết deck của bạn có hay không. Lấy từ deck thì deck được xáo lại. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.
+- Stone Golem: Bị phá, Triệu hồi ĐB 2 token "Đá vụn" (ATK 0 / DEF 2) ở thế Phòng thủ vào các ô trống thấp nhất (ô của Golem tính là trống). Bắt buộc, không có lựa chọn; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Đá vụn biến mất khi bị phá, như Slime con.
 - Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến ("khi bị nhắm đến").
 - Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.
 - Lượt đánh thêm hiện thành nhãn +N lượt đánh trên lá ở bàn (không che ATK và DEF) và trong chi tiết lá; hết lượt thì mất.
