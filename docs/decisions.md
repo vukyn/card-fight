@@ -113,6 +113,19 @@ Raised 2026-11-26 by the owner, who asked for effects that heal at a cost; it ne
 
 Shipped: `ctx.sacrifice` and `ctx.own_field` (effects sandbox + engine), `data/cards/effects/treant.lua`, the `basic.yaml` text, the agent prompt (`TestPromptHealers`), the rules guide. Guards: `TestSacrificeSlot*` and `TestOwnField*` (effects and engine), `TestTreant*`. Note for `EFX-034`: tokens now feed Treant, so any new Rừng token or Wolf Pup is fodder without new API.
 
+## `EFX-027`
+
+**Ancient Guardian (5/8, epic) had no cost and no effect.**
+
+Raised 2026-11-26 by the owner. Closed 2026-11-26. Owner chose option A: Hiến tế 1, Khiêu khích, Bất tử (1). Data only (`cost: { sacrifice: 1 }`, `taunt: true`, `undying: 1` in `data/cards/basic.yaml`); every rule already shipped (`RUL-005`, `RUL-006`, `EFX-012`). Shipped with `EFX-029`, the owner's balance answer: as written it would out-defend the legendary Phoenix Warrior.
+Shipped-card pins moved with the data: `TestShippedTaunt` (Goblin Warrior and Ancient Guardian), `TestShippedUndyingRecall`, `TestShippedCardPrices` (Ancient Guardian costs Hiến tế 1). `TestGoblinScoutTextMatchesBehaviour` now picks its killer among free, plain cards, since Ancient Guardian was the one it used to pick.
+
+## `EFX-029`
+
+**Phoenix Warrior went from Bất tử (1) to Bất tử (2).**
+
+Raised 2026-11-26 by the owner as the balance answer to `EFX-027`: with two battle saves per turn the legendary Phoenix (Hiến tế 2) stays the hardest card to kill, and Ancient Guardian stays the cheap wall. Closed 2026-11-26. Data only: `undying: 2`. `TestShippedUndyingRecall` and the Treant test that sacrifices a Phoenix pin the new value; `CLAUDE.md` describes it.
+
 ## `EFX-028`
 
 **Battle Mage (4/5, rare) had no effect, and no API could damage the opponent from a script or stop a unit attacking.**

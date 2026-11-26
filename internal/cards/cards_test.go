@@ -554,7 +554,7 @@ func TestShippedCardPrices(t *testing.T) {
 		"goblin_king":      true, // RUL-007: TestShippedGoblinKingPresence pins it
 		"goblin_queen":     true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
 	}
-	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26
+	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027
 	for id, card := range pool {
 		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
 			continue
@@ -582,7 +582,7 @@ func TestShippedTaunt(t *testing.T) {
 		t.Fatal(err)
 	}
 	for id, card := range pool {
-		if want := id == "goblin_warrior"; card.Taunt != want {
+		if want := id == "goblin_warrior" || id == "ancient_guardian"; card.Taunt != want { // EFX-013, EFX-027
 			t.Errorf("card %q taunt %v, want %v", id, card.Taunt, want)
 		}
 	}
@@ -647,8 +647,11 @@ func TestShippedUndyingRecall(t *testing.T) {
 	}
 	for id, card := range pool {
 		wantUndying := 0
-		if id == "phoenix_warrior" {
-			wantUndying = 1
+		switch id {
+		case "phoenix_warrior":
+			wantUndying = 2 // EFX-029
+		case "ancient_guardian":
+			wantUndying = 1 // EFX-027
 		}
 		if card.Undying != wantUndying || card.Recall != (id == "shadow_assassin") {
 			t.Errorf("card %q undying %d recall %v", id, card.Undying, card.Recall)

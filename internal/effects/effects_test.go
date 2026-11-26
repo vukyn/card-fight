@@ -594,7 +594,7 @@ func TestGoblinScoutTextMatchesBehaviour(t *testing.T) {
 	r.logf = l.logf
 	var killer engine.Card
 	for _, c := range pool {
-		if c.ATK > goblin.ATK && len(c.Effects) == 0 && (killer.ID == "" || c.ID < killer.ID) {
+		if c.ATK > goblin.ATK && len(c.Effects) == 0 && c.Cost == (engine.Cost{}) && c.Undying == 0 && (killer.ID == "" || c.ID < killer.ID) { // a free summon the duel helper can play
 			killer = c
 		}
 	}
