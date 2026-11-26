@@ -299,6 +299,22 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		L.Push(lua.LNumber(api.OwnerHP()))
 		return 1
 	}))
+	ctx.RawSetString("heal", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "heal(n)", 1)
+		switch hook {
+		case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice:
+		default:
+			L.RaiseError("heal is not allowed in %s", hook)
+		}
+		n := intArg(L, "heal", 1, "n", 1, maxHPPayment)
+		L.Push(lua.LNumber(api.Heal(n)))
+		return 1
+	}))
+	ctx.RawSetString("max_hp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "max_hp()", 0)
+		L.Push(lua.LNumber(api.MaxHP()))
+		return 1
+	}))
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)
 		if hook != hookChoice {
