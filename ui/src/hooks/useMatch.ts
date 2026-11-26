@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { checkSession as defaultCheckSession } from "@/apis";
 import type { ServerMsg } from "@/types";
 import { createMatchSocket, initialLink, initialMatchState, pairer, reduceMatch, trackLink, type LinkState, type MatchState } from "@/utils";
 import { useReplay } from "./useReplay";
@@ -10,6 +11,12 @@ export interface UseMatchDeps {
 	socket?: typeof createMatchSocket;
 	/** Replay pace per step. */
 	stepMs?: number;
+	/**
+	 * Run on every dropped connection (WEB-013): a WebSocket refused with 401 (logged out in
+	 * another tab, the session expired) only looks like a failed socket, so the session is asked
+	 * for directly; when it is gone the app drops to the login screen. Swapped in stories.
+	 */
+	checkSession?: () => Promise<unknown>;
 }
 
 /**
@@ -18,12 +25,17 @@ export interface UseMatchDeps {
  * replay; entries are paired with the state that follows them, never across a reconnect.
  */
 export function useMatch(id: string, deps: UseMatchDeps = {}) {
-	const { socket: factory = createMatchSocket, stepMs } = deps;
+	const { socket: factory = createMatchSocket, stepMs, checkSession = defaultCheckSession } = deps;
 	const [match, dispatch] = useReducer(reduceMatch, initialMatchState);
 	const [link, setLink] = useState<LinkState>(initialLink);
 	const replay = useReplay(stepMs);
 	const { push, reset } = replay;
 	const socketRef = useRef<ReturnType<typeof createMatchSocket> | null>(null);
+	// A ref, not an effect dependency: a new function per render must not reconnect the socket.
+	const checkSessionRef = useRef(checkSession);
+	useEffect(() => {
+		checkSessionRef.current = checkSession;
+	}, [checkSession]);
 
 	useEffect(() => {
 		let pair = pairer();
@@ -41,6 +53,7 @@ export function useMatch(id: string, deps: UseMatchDeps = {}) {
 		const socket = factory(id, onMessage, (connection) => {
 			// Entries buffered before a drop belong to a state that will never arrive.
 			if (connection !== "open") pair = pairer();
+			if (connection === "lost") void checkSessionRef.current();
 			linkState = trackLink(linkState, connection);
 			setLink(linkState);
 			if (linkState.status === "gone") socketRef.current?.close();

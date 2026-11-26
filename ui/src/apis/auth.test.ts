@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getMe, login, logout, register } from "./auth";
+import { checkSession, getMe, login, logout, register } from "./auth";
 import { setUnauthorizedHandler } from "./http";
 
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -65,3 +65,33 @@ describe("unauthorized handler", () => {
 		expect(handler).toHaveBeenCalledTimes(1);
 	});
 });
+
+// WEB-013: a dropped match socket asks whether the session still holds.
+describe("checkSession", () => {
+	it("drops to the login screen when the session is gone (401)", async () => {
+		const handler = vi.fn();
+		setUnauthorizedHandler(handler);
+		await expect(checkSession(async () => null)).resolves.toBe(false);
+		expect(handler).toHaveBeenCalledTimes(1);
+	});
+	it("does nothing while the session is still valid", async () => {
+		const handler = vi.fn();
+		setUnauthorizedHandler(handler);
+		await expect(checkSession(async () => ({ username: "a" }))).resolves.toBe(true);
+		expect(handler).not.toHaveBeenCalled();
+	});
+	it("does not log out when the check itself fails (server down, network)", async () => {
+		const handler = vi.fn();
+		setUnauthorizedHandler(handler);
+		await expect(checkSession(async () => Promise.reject(new Error("offline")))).resolves.toBeNull();
+		expect(handler).not.toHaveBeenCalled();
+	});
+	it("uses GET /api/auth/me by default, whose own 401 never fires the handler twice", async () => {
+		const handler = vi.fn();
+		setUnauthorizedHandler(handler);
+		vi.stubGlobal("fetch", vi.fn(async () => reply(401, { error: "Chưa đăng nhập" })));
+		await expect(checkSession()).resolves.toBe(false);
+		expect(handler).toHaveBeenCalledTimes(1);
+	});
+});
+
