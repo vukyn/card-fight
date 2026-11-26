@@ -25,6 +25,7 @@ This builds the healing mechanism only. No card uses it yet.
   - fields: player = owner, `amount` = HP gained, `card` = the source card;
   - **no event when the gain is 0**.
 - `EffectAPI.MaxHP() int` returns the cap. It is public, like `OwnerHP`.
+- **Battle order (owner decision 2026-11-26; supersedes the first draft, where Bị phá / Xuống mộ effects ran before the damage):** in a battle the HP damage is applied first, then the destroyed monsters' Bị phá / Xuống mộ run. If the damage ends the game those effects do not run, so a heal from them never saves a player from a lethal battle; if the player survives, the heal lands after the damage (capped at the maximum).
 - **Healing is not negative damage.** It never touches `damage`, `hp_zero`, Bất tử or game over. The game-over check is unchanged.
 
 ### Lua (API v8)

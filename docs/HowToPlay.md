@@ -96,7 +96,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 | quái tự huỷ | kích hoạt | kích hoạt | - |
 | quái tấn công phá được quái của đối phương | kích hoạt | kích hoạt | kích hoạt |
 
-**Tiêu diệt** chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh, rồi **Bị phá** và **Xuống mộ** của quái bị phá, rồi **Tiêu diệt** của quái tấn công, cuối cùng **Tự huỷ** sau khi đánh.
+**Tiêu diệt** chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh (sát thương vào HP được tính trước), rồi **Bị phá** và **Xuống mộ** của quái bị phá, rồi **Tiêu diệt** của quái tấn công, cuối cùng **Tự huỷ** sau khi đánh. Sát thương của trận được tính trước, rồi mới tới hiệu ứng Bị phá / Xuống mộ. Nếu sát thương đã kết thúc ván thì các hiệu ứng đó không chạy; hồi máu từ chúng không bao giờ cứu bạn khỏi một đòn chí mạng.
 
 **Điều kiện Tự huỷ.** Lá có Tự huỷ ghi một hoặc nhiều điều kiện; chỉ cần một điều kiện xảy ra là quái bị phá (Bị phá rồi Xuống mộ, không mất HP). Mỗi lần kiểm tra chụp lại field một lần, rồi xét lần lượt từng ô, người đang có lượt trước. Chỉ kiểm tra khi ván chưa kết thúc.
 - **sau khi đánh**: ngay sau khi quái này tấn công xong, kể cả khi mục tiêu của nó cũng tự huỷ vì bị nhắm đến.

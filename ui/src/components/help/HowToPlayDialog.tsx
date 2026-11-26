@@ -756,7 +756,7 @@ function KeywordsSection({ keywords }: { keywords?: Keyword[] }) {
 				</Table.Body>
 			</Table.Root>
 			<Text>
-				<b>Tiêu diệt</b> chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh, rồi <b>Bị phá</b> và <b>Xuống mộ</b> của quái bị phá, rồi <b>Tiêu diệt</b> của quái tấn công, cuối cùng <b>Tự huỷ</b> sau khi đánh.
+				<b>Tiêu diệt</b> chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh (sát thương vào HP được tính trước), rồi <b>Bị phá</b> và <b>Xuống mộ</b> của quái bị phá, rồi <b>Tiêu diệt</b> của quái tấn công, cuối cùng <b>Tự huỷ</b> sau khi đánh. Sát thương của trận được tính trước, rồi mới tới hiệu ứng Bị phá / Xuống mộ. Nếu sát thương đã kết thúc ván thì các hiệu ứng đó không chạy; hồi máu từ chúng không bao giờ cứu bạn khỏi một đòn chí mạng.
 			</Text>
 		</Section>
 	);
