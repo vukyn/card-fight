@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -32,6 +33,9 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	fakeClaude = filepath.Join(dir, "fakeclaude")
+	if runtime.GOOS == "windows" {
+		fakeClaude += ".exe"
+	}
 	out, err := exec.Command("go", "build", "-o", fakeClaude, "../agent/testdata/fakeclaude").CombinedOutput()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "build fakeclaude: %v\n%s", err, out)
@@ -225,7 +229,8 @@ func TestChatArgsSandboxed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("stat chat dir: %v", err)
 	}
-	if info.Mode().Perm() != 0o750 {
+	// Windows has no Unix permission bits (Go reports 0777/0666), so the modes are checked on Unix only.
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o750 {
 		t.Fatalf("chat dir perm = %v", info.Mode().Perm())
 	}
 	cfgPath := filepath.Join(dir, mcpConfigFile)
@@ -233,7 +238,7 @@ func TestChatArgsSandboxed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("stat .mcp.json: %v", err)
 	}
-	if info.Mode().Perm() != 0o600 {
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf(".mcp.json perm = %v", info.Mode().Perm())
 	}
 	var cfg map[string]map[string]any

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -33,6 +34,9 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	fakeClaude = filepath.Join(dir, "fakeclaude")
+	if runtime.GOOS == "windows" {
+		fakeClaude += ".exe" // exec finds no extension-less binary on Windows
+	}
 	out, err := exec.Command("go", "build", "-o", fakeClaude, "../agent/testdata/fakeclaude").CombinedOutput()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "build fakeclaude: %v\n%s", err, out)
