@@ -154,6 +154,9 @@ func (g *Game) Current() PlayerID { return g.current }
 // MaxHP is the HP cap of this game, Ruleset.StartHP.
 func (g *Game) MaxHP() int { return g.rules.StartHP }
 
+// Rules returns the game's Ruleset (a copy; SpellSlots already defaulted by New).
+func (g *Game) Rules() Ruleset { return g.rules }
+
 // Actor is the player who must act now: the decider while a decision is open, otherwise
 // the current player.
 func (g *Game) Actor() PlayerID {

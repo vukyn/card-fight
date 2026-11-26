@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"text/template"
 
@@ -77,10 +78,17 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	if lessons == "" {
 		lessons = "(chưa có)"
 	}
+	// The rule numbers come from the match's Ruleset, never fixed text (AGT-007).
+	rules := m.Rules()
+	slotIDs := make([]string, rules.MaxField)
+	for i := range slotIDs {
+		slotIDs[i] = strconv.Itoa(i)
+	}
 	var buf bytes.Buffer
 	if err := claudeTmpl.Execute(&buf, map[string]any{
 		"Seat": int(m.Agent), "Opponent": int(m.Human), "Strategy": strategy, "Lessons": lessons,
 		"Keywords": cards.LiveKeywords(), "Factions": engine.Factions, "StartHP": m.MaxHP(),
+		"Rules": rules, "SlotIDs": strings.Join(slotIDs, ", "),
 	}); err != nil {
 		return "", err
 	}

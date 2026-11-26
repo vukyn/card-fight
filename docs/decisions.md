@@ -680,3 +680,13 @@ Raised 2026-11-26 in the final review of `EFX-012` / `EFX-014`, closed the same 
 - **A battle that ends the game leaves the recaller on the field:** `TestRecallNotAfterGameOverInBattle`, the battle twin of `TestRecallNotAfterGameOver` (direct attack).
 - **The reset through real turns:** `TestUndyingResetsAcrossRealTurns` passes real `end_turn` actions through `Apply` and checks `undying_used` is back at 0 at the opponent's turn start and again at the owner's next turn. `TestUndyingResetsEveryTurnStart` (the direct `drawPhase()` call) is kept.
 - **Mutations (each reverted by editing back; `git diff` of `battle.go` and `phase.go` empty after):** skip `afterAttack` when the defender was saved fails the first test; dropping the same-`*Unit` check in `recall` fails `TestRecallNotAfterSelfDestruct`; dropping the `g.over` guard in `recall` fails `TestRecallNotAfterGameOverInBattle`; removing the `UndyingUsed = 0` reset in `drawPhase` fails `TestUndyingResetsAcrossRealTurns`.
+
+## `AGT-007`
+
+**The agent prompt's rule numbers now come from the match's `engine.Ruleset`; `claude.md.tmpl` no longer states them as fixed text.**
+
+Raised 2026-11-19 in the final review, closed 2026-11-26. It was correct only while every match used `DefaultRuleset`.
+- **Templated:** deck size (`DeckSize`), opening hand (`StartHand`), the hand limit at End (`MaxHand`, twice), field slots and their ids (`MaxField`, ids `0..MaxField-1`), Phép/Bẫy slots (`SpellSlots`, twice), whether the first player draws on turn 1 (`FirstPlayerDrawsTurn1`) and whether a monster may attack the turn it is summoned (`SummonedCanAttack`). HP already came from `MaxHP()`.
+- **Plumbing:** `engine.Game.Rules()` and `match.Match.Rules()` return the Ruleset (`SpellSlots` already defaulted by `engine.New`); `PrepareWorkdir` passes it as `Rules` plus `SlotIDs`.
+- **Both conditional sentences match the engine:** `FirstPlayerDrawsTurn1` gates the turn-1 draw in `phase.go`, `SummonedCanAttack` gates the attack in `actions.go`.
+- Test: `TestWorkdirRulesFromRuleset` renders a non-default Ruleset (HP 25, hand 4, field 4, deck 20, hand limit 6, 2 spell slots, first player draws, no attack on summon) and checks every number and both sentences, and that no default number or sentence remains. The default render is unchanged.

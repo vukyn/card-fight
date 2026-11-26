@@ -311,6 +311,47 @@ func TestPromptRecallPosition(t *testing.T) {
 	}
 }
 
+// TestWorkdirRulesFromRuleset: the prompt's rule numbers come from the match's Ruleset, not
+// fixed text (AGT-007).
+func TestWorkdirRulesFromRuleset(t *testing.T) {
+	rules := engine.Ruleset{StartHP: 25, StartHand: 4, MaxField: 4, DeckSize: 20, MaxHand: 6, SpellSlots: 2,
+		FirstPlayerDrawsTurn1: true, SummonedCanAttack: false}
+	deck := testDeck()[:20]
+	g, err := engine.New(rules, [2][]engine.Card{deck, deck}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	enginetest.Start(t, g)
+	m, err := match.New("m-rules", g, 0, filepath.Join(t.TempDir(), "runs", "m-rules"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { m.Close() })
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{
+		"HP khởi đầu **25**", "Deck: 20 lá", "mỗi người rút **4** lá", "tay > **6** lá", "tay còn 6",
+		"đúng **4** ô cố định (id ô 0, 1, 2, 3)", "**2 ô Phép/Bẫy**", "Tay tối đa 6 lá",
+		"**Người đi trước cũng rút ở lượt 1.**", "**Lá vừa summon không tấn công được trong lượt đó**",
+	} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	for _, s := range []string{"Deck: 30 lá", "đúng **3** ô", "**3 ô Phép/Bẫy**", "tay > **5**", "Người đi trước không rút ở lượt 1", "được tấn công ngay"} {
+		if strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md still states the fixed rule %q", s)
+		}
+	}
+}
+
 func TestWorkdirSetupPhase(t *testing.T) {
 	m := newTestMatch(t, "m-setup")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
