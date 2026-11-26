@@ -137,6 +137,9 @@ func (g *Game) fieldEmpty(p PlayerID) bool {
 
 func (g *Game) Current() PlayerID { return g.current }
 
+// MaxHP is the HP cap of this game, Ruleset.StartHP.
+func (g *Game) MaxHP() int { return g.rules.StartHP }
+
 // Actor is the player who must act now: the decider while a decision is open, otherwise
 // the current player.
 func (g *Game) Actor() PlayerID {

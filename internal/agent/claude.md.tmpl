@@ -6,7 +6,7 @@ Mục tiêu: thắng ván. Bạn chỉ tương tác với ván qua các tool MCP
 không đọc/ghi file). Mọi thông tin bạn được biết đều nằm trong kết quả tool.
 
 ## Luật chơi
-- 2 người chơi. HP khởi đầu **30**.
+- 2 người chơi. HP khởi đầu **{{.StartHP}}**.
 - Deck: 30 lá, xáo ngẫu nhiên. Bài có `name`, `atk`, `def` (0–99).
 - Đầu ván: hai deck được xào rồi tung đồng xu; ván mở ở phase `setup` (lượt 0, chưa ai có bài).
   Người thắng xu là người duy nhất được đi, chọn `order:first` (đi trước) hoặc `order:second` (đi sau);
@@ -99,6 +99,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **Tiêu diệt**: một lá có hiệu ứng `trigger` là `kill`. Chỉ kích hoạt khi chính quái đó tấn công, đòn đánh phá được quái của đối phương và nó còn sống
   (không kích hoạt khi đánh thẳng, khi hai bên cùng chết, hay khi nó đang phòng thủ; quái con bị phá cũng tính). Thứ tự: trận đấu, rồi Bị phá / Xuống mộ của quái bị phá,
   rồi Tiêu diệt (sự kiện `effect` với `detail` `kill`), rồi Tự huỷ `after_attack`.
+  - Hiệu ứng hồi máu: sự kiện công khai `heal` (`player` = người được hồi, `amount` = số HP thực nhận, `card` = lá gây ra hiệu ứng). HP **không bao giờ vượt** mức tối đa **{{.StartHP}}** (bằng HP khởi đầu): hồi quá mức thì chỉ nhận phần còn thiếu, và khi đã đầy HP thì không có sự kiện nào. Hồi máu từ hiệu ứng Bị phá của bên phòng thủ được tính trước sát thương HP của trận đó.
   - Hiệu ứng cộng ATK: quái có `atk_bonus` và/hoặc `atk_aura` trong view (mỗi trường chỉ có khi lớn hơn 0); ATK thực tế = `card.atk` + `atk_bonus` + `atk_aura`, tối đa 99, dùng trong mọi trận đấu kể cả đánh thẳng.
     `atk_bonus` mất khi quái rời field. Sự kiện `buff` (`amount` = ATK nhận được, `detail` `atk`) báo mỗi lần cộng; không có sự kiện khi đã chạm trần 99.
     `atk_aura` là phần cộng của hiệu ứng **Trên sân** (hiệu ứng `trigger` `on_field`): server tính lại từ field mỗi lần, nên nó đổi ngay khi quái khác vào hay rời field, và không có sự kiện nào.
