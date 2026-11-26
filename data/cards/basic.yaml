@@ -393,6 +393,20 @@ cards:
         image: goblin_king.webp
       - style: manga
         image: goblin_king_manga.webp
+  - id: lucky_rummage
+    no: 22
+    name: Lục túi
+    type: spell
+    spell: instant
+    rarity: common
+    printings:
+      - style: normal
+      - style: foil
+    effects:
+      script: lucky_rummage.lua
+      list:
+        - trigger: cast
+          text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
 tokens:
   - id: slime_token
     name: Slime con
