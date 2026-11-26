@@ -451,3 +451,15 @@ Raised 2026-11-26 by the owner (screenshots of Goblin King's script and record):
 - Dependencies added: `highlight.js` 11.11.1, `react-markdown` 10.1.0, `remark-gfm` 4.0.1.
 Gates: `tsc -b`, eslint, vitest unit 394, storybook 364 (SourceDialog 8), `storybook build`.
 
+## `WEB-004`
+
+**The agent panel no longer shows the payload of the agent's tool results, and the prompt asks the agent not to name unplayed cards.** ~~The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.~~
+
+Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
+
+Closed 2026-11-26, owner chose option A of three (A: never forward a result's payload; B: forward it with the hand and private options deleted; C: keep it as a debugging view and refuse). B was rejected because every new secret field in a view would have to be added to a delete list, and a forgotten one leaks silently; A cannot leak a field it never sends.
+- **Server:** `ParseLine` (`internal/agent/stream.go`) forwards a successful `tool_result` with empty text. A tool error keeps its message before ". Legal:" (the legal ids can name hand or deck cards, e.g. a private step's `choose:pick:<card id>`), with every `choose:` id masked as `choose:…`, at most 200 runes (`errorSummary`). `runs/<id>/agent-stream.jsonl` still holds the full stream.
+- **UI:** `AgentPanel` shows "kết quả (ẩn: có thể chứa bài trên tay)" for a result and the error text for an error; basic view still hides both.
+- **Prompt:** `claude.md.tmpl` tells the agent the opponent reads every word it writes and every `reason`, and never to name, count or place an unplayed hand or deck card, private options included. ⚠️ This is a request to the model, not a filter: the agent's free text is not checked. Measure it in a real match before relying on it.
+- Tests: `TestParseLineToolResultHidesPayload` (a hand, a private choose id and a Legal list in success and error results; nothing of them in the forwarded JSON), `TestParseLineFixture` (the recorded `pong` result arrives empty), the workdir prompt test (the two new prompt sentences), stories `Panel/AgentPanel` `Advanced` / `Basic` / `Toggle`.
+

@@ -17,7 +17,7 @@ function ForceView({ view, children }: { view: AgentView; children: React.ReactN
 
 const STREAM = [
 	...SCENARIOS.myMain1.agentItems,
-	{ kind: "tool_result" as const, text: '{"status":"ok","phase":"draw"}' },
+	{ kind: "tool_result" as const }, // the server never forwards a result's payload (WEB-004)
 ];
 
 const meta = {
@@ -64,7 +64,7 @@ export const Done: Story = {
 	args: {
 		status: "done",
 		exitCode: 0,
-		items: [...SCENARIOS.myMain1.agentItems, { kind: "tool_result", text: "ok: turn ended\nphase=draw" }, { kind: "result" }],
+		items: [...SCENARIOS.myMain1.agentItems, { kind: "tool_result" }, { kind: "result" }],
 	},
 	play: async ({ canvasElement }) => {
 		await expect(within(canvasElement).getByRole("status")).toHaveTextContent("Agent: xong (exit 0)");
@@ -86,7 +86,8 @@ const MIXED: AgentItem[] = [
 	{ kind: "init", text: "claude-sonnet-5-5" },
 	{ kind: "thinking" },
 	{ kind: "tool_use", tool: "mcp__cardfight__get_state", input: {} },
-	{ kind: "tool_result", text: "RESULT-PAYLOAD-xyz" },
+	{ kind: "tool_result" },
+	{ kind: "tool_result", text: '[lỗi] illegal action "choose:…".' },
 	{ kind: "text", text: "Mình giữ thế phòng thủ." },
 	{ kind: "tool_use", tool: "mcp__cardfight__play", input: { action_id: "end_turn", reason: "Chưa có đòn lợi." } },
 	{ kind: "tool_use", tool: "mcp__cardfight__replay", input: { action_id: "x", reason: "không phải play" } },
@@ -107,7 +108,7 @@ export const Basic: Story = {
 		await expect(canvas.getAllByTestId("play-line")).toHaveLength(1);
 		await expect(canvas.queryByText(/đang suy nghĩ/)).toBeNull();
 		await expect(canvas.queryByText(/get_state/)).toBeNull();
-		await expect(canvas.queryByText(/RESULT-PAYLOAD/)).toBeNull();
+		await expect(canvas.queryByText(/\[lỗi\]/)).toBeNull();
 		await expect(canvas.queryByText(/kết quả/)).toBeNull();
 		await expect(canvas.queryByText(/Agent khởi động/)).toBeNull();
 		await expect(canvas.queryByText(/không phải play/)).toBeNull();
@@ -121,7 +122,8 @@ export const Advanced: Story = {
 	args: { items: MIXED },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText(/kết quả: RESULT-PAYLOAD/)).toBeInTheDocument();
+		await expect(await canvas.findByText("kết quả (ẩn: có thể chứa bài trên tay)")).toBeInTheDocument();
+		await expect(canvas.getByText('[lỗi] illegal action "choose:…".')).toBeInTheDocument();
 		await expect(canvas.getByText(/đang suy nghĩ/)).toBeInTheDocument();
 		await expect(canvas.getByText(/get_state/)).toBeInTheDocument();
 		await expect(canvas.getByText(/Agent khởi động/)).toBeInTheDocument();
@@ -138,9 +140,9 @@ export const Toggle: Story = {
 		const toggle = await canvas.findByRole("switch");
 		await expect(toggle).toHaveAttribute("aria-checked", "false");
 		await expect(canvas.getByText("claude-sonnet-5-5")).toBeInTheDocument();
-		await expect(canvas.queryByText(/kết quả:/)).toBeNull();
+		await expect(canvas.queryByText(/kết quả/)).toBeNull();
 		await userEvent.click(toggle);
-		await expect(await canvas.findByText(/kết quả:/)).toBeInTheDocument();
+		await expect(await canvas.findByText(/kết quả/)).toBeInTheDocument();
 		await expect(toggle).toHaveAttribute("aria-checked", "true");
 		try {
 			await expect(window.localStorage.getItem("cardfight.agentView")).toBe("advanced");
@@ -149,7 +151,7 @@ export const Toggle: Story = {
 			throw error;
 		}
 		await userEvent.click(toggle);
-		await expect(canvas.queryByText(/kết quả:/)).toBeNull();
+		await expect(canvas.queryByText(/kết quả/)).toBeNull();
 	},
 };
 

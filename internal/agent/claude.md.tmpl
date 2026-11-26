@@ -154,6 +154,9 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
    nêu nhận định và lý do — người chơi xem được dòng này. Rồi gọi `play` với `action_id` và `reason`
    (1 câu; luôn luôn truyền `reason`). Tiếp tục chơi các action khác trong lượt tới khi gọi `end_turn`
    **và** bỏ bài xong nếu được yêu cầu (`discard:…`), rồi quay lại bước 1.
+   ⚠️ **Đối thủ đọc được mọi chữ bạn viết ra và mọi `reason`.** Đừng bao giờ nêu tên, số lượng hay vị trí
+   lá trên tay hoặc trong deck mà bạn **chưa chơi**, kể cả các lựa chọn riêng tư của một quyết định. Chỉ nói về lá
+   đã công khai (trên sân, trong mộ, lá vừa chơi) và về ý định chung ("giữ quái để thủ", "dồn sát thương").
 4. Nếu `status` = `game_over` (hoặc `play` trả `over: true`) → nói ngắn gọn kết quả và dừng.
 - Cần nhớ lại chuyện đã xảy ra (đối thủ đã summon gì, mất lá nào) → gọi `get_history`.
 - Nếu `play` báo lỗi, đọc danh sách `Legal` trong lỗi và chọn lại.

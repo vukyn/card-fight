@@ -3,6 +3,7 @@ package agent
 import (
 	"bytes"
 	"encoding/json"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 )
@@ -19,8 +20,25 @@ type StreamItem struct {
 	SessionID string          `json:"session_id,omitempty"`
 }
 
-// maxResultRunes caps tool_result text sent to the UI.
+// maxResultRunes caps the final result text sent to the UI.
 const maxResultRunes = 500
+
+// maxErrorRunes caps a tool error's message sent to the UI.
+const maxErrorRunes = 200
+
+// chooseID matches a decision answer id, which may name a hand or deck card.
+var chooseID = regexp.MustCompile(`choose:[A-Za-z0-9_:-]+`)
+
+// errorSummary is what the panel may show of a tool error: the message before its
+// ". Legal:" list (the legal ids can name the agent's hand or deck cards), with every
+// choose id masked, capped at maxErrorRunes.
+func errorSummary(msg string) string {
+	if i := strings.Index(msg, " Legal:"); i >= 0 {
+		msg = msg[:i]
+	}
+	msg = chooseID.ReplaceAllString(msg, "choose:…")
+	return truncate(strings.TrimSpace(msg), maxErrorRunes)
+}
 
 type streamLine struct {
 	Type      string `json:"type"`
@@ -80,9 +98,12 @@ func ParseLine(line []byte) ([]StreamItem, error) {
 			if b.Type != "tool_result" {
 				continue
 			}
-			txt := truncate(contentText(b.Content), maxResultRunes)
+			// WEB-004: the human reads this panel, and a result can hold the agent's hand
+			// and its private decision options, so a result's payload is never forwarded.
+			// An error keeps its message only (see errorSummary).
+			txt := ""
 			if b.IsError {
-				txt = "[lỗi] " + txt
+				txt = "[lỗi] " + errorSummary(contentText(b.Content))
 			}
 			out = append(out, StreamItem{Kind: "tool_result", Text: txt})
 		}

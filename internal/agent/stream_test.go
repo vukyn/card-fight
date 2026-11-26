@@ -44,8 +44,8 @@ func TestParseLineFixture(t *testing.T) {
 				ping++
 			}
 		case "tool_result":
-			if !strings.Contains(it.Text, "pong") {
-				t.Errorf("tool_result text = %q", it.Text)
+			if it.Text != "" { // WEB-004: a result's payload never reaches the UI
+				t.Errorf("tool_result text = %q, want empty", it.Text)
 			}
 			toolRes++
 		case "text":
@@ -84,21 +84,41 @@ func TestParseLineIgnoresNoise(t *testing.T) {
 	}
 }
 
-func TestParseLineToolResultTruncatedAndArray(t *testing.T) {
-	long := strings.Repeat("é", 2000)
+// WEB-004: a tool result can hold the agent's hand (view.me.hand) and its private
+// decision options, so its payload never reaches the panel; an error keeps only the
+// message before its Legal list, with choose ids masked.
+func TestParseLineToolResultHidesPayload(t *testing.T) {
+	hand := `{"view":{"me":{"hand":[{"id":"dragon_whelp","name":"SECRETxWhelp"}]}},"legal":[{"id":"choose:pick:goblin_warrior"}]}`
 	line, _ := json.Marshal(map[string]any{"type": "user", "message": map[string]any{"content": []any{
-		map[string]any{"type": "tool_result", "content": long},
+		map[string]any{"type": "tool_result", "content": hand},
+		map[string]any{"type": "tool_result", "content": []any{map[string]any{"type": "text", "text": hand}}},
+		map[string]any{"type": "tool_result", "is_error": true, "content": `illegal action "choose:pick:dragon_whelp". Legal: choose:pick:goblin_warrior, end_turn`},
 		map[string]any{"type": "tool_result", "is_error": true, "content": []any{map[string]any{"type": "text", "text": "boom"}}},
+		map[string]any{"type": "tool_result", "is_error": true, "content": strings.Repeat("é", 2000)},
 	}}})
 	items, err := ParseLine(line)
-	if err != nil || len(items) != 2 {
+	if err != nil || len(items) != 5 {
 		t.Fatalf("%v %v", items, err)
 	}
-	if n := utf8.RuneCountInString(items[0].Text); n > 501 || !utf8.ValidString(items[0].Text) {
-		t.Errorf("not truncated to ~500 runes: %d", n)
+	for i, it := range items {
+		b, _ := json.Marshal(it)
+		for _, secret := range []string{"SECRETx", "dragon_whelp", "goblin_warrior", "hand", "Legal"} {
+			if strings.Contains(string(b), secret) {
+				t.Errorf("item %d leaks %q: %s", i, secret, b)
+			}
+		}
 	}
-	if !strings.Contains(items[1].Text, "boom") {
-		t.Errorf("array content: %q", items[1].Text)
+	if items[0].Text != "" || items[1].Text != "" {
+		t.Errorf("success payloads = %q, %q; want empty", items[0].Text, items[1].Text)
+	}
+	if want := `[lỗi] illegal action "choose:…".`; items[2].Text != want {
+		t.Errorf("error = %q, want %q", items[2].Text, want)
+	}
+	if items[3].Text != "[lỗi] boom" {
+		t.Errorf("array error = %q", items[3].Text)
+	}
+	if n := utf8.RuneCountInString(items[4].Text); n > 210 || !utf8.ValidString(items[4].Text) {
+		t.Errorf("long error not truncated: %d runes", n)
 	}
 }
 
