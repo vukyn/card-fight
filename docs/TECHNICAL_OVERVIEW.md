@@ -50,6 +50,13 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 `wait_for_my_turn` (blocks up to ~45 s; returns `{status, view, legal, decision?, new_events}`), `get_state` (`{view, legal, decision?}`), `legal_actions` (`{legal, decision?}`, an object, no longer a bare array), `play(action_id, reason)`, `get_history(since_turn?)` (filtered to the agent's view), `submit_lessons(text)` (review step only). `decision` is present only when the agent must answer it; `view.decision` shows any open decision, since decisions are public.
 
+### Spell cards (`RUL-011`)
+
+- Card data `type: spell` + `spell: instant`. Action `cast:<hand>` (type `cast`, `engine.ActCast`) in Main 1 / Main 2 only, with no decision open or queued; no summon used, no per-turn limit. `engine.CastGate` (Lua `can_cast`) gates it.
+- Events `cast` then `effect` (`detail` `cast`); the hook is `on_cast(ctx)`; the spell then goes to the graveyard with no `discard` / `destroy` event.
+- Lua API v11: `ctx.hand_cards{}` (no filter), `ctx.discard(id)` (only `on_choice` with trigger `cast`), `ctx.hand_count()`. Spells are skipped on every monster path (`summonActions`, `Presence.Matches`, `HasCard`, `SummonCard`, `SummonSelf`).
+- Keyword `cast` ("Kích hoạt") is the 17th keyword. The MCP `play` description and the agent prompt mention `cast:<hand>`.
+
 ### Activated effects (`EFX-005`)
 
 - Action ids `activate:field:<slot>` (a `per_turn` monster) and `activate:grave:<idx>` (a `from_graveyard` card; `idx` indexes that player's `discard`, oldest first), type `activate`, `grave_idx` set on the latter. Legal only in the owner's Main 1 / Main 2 with no decision open or queued; tokens never activate; once per turn per monster / per graveyard index (`Unit.Activated`, `graveUsed`), reset at the owner's turn start. A graveyard card stays in the graveyard.

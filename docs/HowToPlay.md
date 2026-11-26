@@ -142,6 +142,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Mỗi lá chỉ kích hoạt một lần mỗi lượt.
 - Lá Dưới mộ kích hoạt xong vẫn nằm trong mộ.
 - Quái trên field: chọn quái rồi chọn Kích hoạt trong menu. Lá Dưới mộ: nhấn phím `G` hoặc bấm vào mộ để mở danh sách, rồi chọn Kích hoạt. Mộ của đối phương chỉ để xem.
+
 **Lá Phép.** Lá Phép không phải quái: không có ATK/DEF và không bao giờ lên field. Khung lá màu tím; chỗ ATK/DEF là dòng loại lá, ví dụ "PHÉP · Dùng ngay". Lá Phép Dùng ngay chạy hiệu ứng **Kích hoạt** của nó ngay khi bạn dùng, rồi vào mộ.
 - Chỉ dùng từ tay, trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.
 - Dùng Lá Phép không tốn lượt summon, và mỗi lượt dùng bao nhiêu lá cũng được.

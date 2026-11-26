@@ -116,7 +116,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
 | `RUL-010` | done | A deck holds at most 3 copies of a card (printings counted together); `data/limits.yaml` lowers a card to 2, 1 or bans it |
-| `RUL-011` | open | Spell cards (phase 1): cast from the hand in Main 1 / Main 2, resolve at once, go to the graveyard |
+| `RUL-011` | open | Spell cards (phase 1): 1a shipped (instant spells, Lục túi); 1b left: Phép/Bẫy row, environment zone, equip, environment, Gió lốc, Kiếm sắt, Rừng cổ thụ |
 | `RUL-012` | open | Trap cards (phase 2): set face down, fire on an event through a response window |
 | `RUL-009` | done | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
@@ -235,7 +235,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `data/cards/effects/slime.lua` (token pattern), `data/cards/basic.yaml` (`tokens:`).
 
 - [ ] `RUL-011` **There are no Spell cards (phase 1 of `EFX-002`'s Spell/Trap).**
-      Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters. Nothing built.
+      Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters.
+      **1a shipped (instant spells, Lục túi); 1b left: Phép/Bẫy row, environment zone, equip, environment, Gió lốc, Kiếm sắt, Rừng cổ thụ.**
+      Spec `docs/superpowers/specs/2026-11-26-spell-cards-design.md`, plan `docs/superpowers/plans/2026-11-26-spells-1a.md`.
 
       **Shape (my proposal):**
       - A card-data `type: spell`, which has no ATK/DEF and never takes a field slot.
