@@ -1,0 +1,99 @@
+package effects
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/engine"
+)
+
+func TestOwnFieldOnlyInChoiceAndGate(t *testing.T) {
+	// Allowed in all three hooks; the table has slot, id, name, def.
+	src := `function on_activate(ctx) end
+function can_activate(ctx)
+  local f = ctx.own_field()
+  return #f == 1 and f[1].slot == 3 and f[1].id == "x" and f[1].name == "X" and f[1].def == 4
+end
+function choice_options(ctx)
+  local f = ctx.own_field()
+  if #f ~= 1 or f[1].slot ~= 3 or f[1].def ~= 4 then error("options") end
+  return {}
+end
+function on_choice(ctx, id)
+  if #ctx.own_field() ~= 1 then error("choice") end
+end
+`
+	r, l := loadTriggers(t, src, cards.TriggerPerTurn)
+	api := &recAPI{ownField: []engine.FieldUnit{{Slot: 3, ID: "x", Name: "X", DEF: 4}}}
+	if !r.CanActivate(api, 0, probeAs(cards.TriggerPerTurn)) {
+		t.Fatalf("gate false, log %q", l.text())
+	}
+	r.ChoiceOptions(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn)
+	r.OnChoice(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")
+	if l.text() != "" || api.ownFieldCalls != 3 {
+		t.Fatalf("log %q calls %d", l.text(), api.ownFieldCalls)
+	}
+
+	call := "ctx.own_field()"
+	card := func(trs ...string) engine.Card { return probeAs(trs...) }
+	cases := map[string]struct {
+		src      string
+		triggers []string
+		run      func(r *Runner, api *recAPI)
+	}{
+		"on_activate": {"function on_activate(ctx) " + call + " end\n", []string{cards.TriggerPerTurn},
+			func(r *Runner, api *recAPI) {
+				r.OnActivate(api, 0, card(cards.TriggerPerTurn), cards.TriggerPerTurn)
+			}},
+		"on_destroyed": {"function on_destroyed(ctx) " + call + " end\n", []string{cards.TriggerDestroyed},
+			func(r *Runner, api *recAPI) { r.OnDestroyed(api, 0, card(cards.TriggerDestroyed)) }},
+		"on_graveyard": {"function on_graveyard(ctx) " + call + " end\n", []string{cards.TriggerGraveyard},
+			func(r *Runner, api *recAPI) { r.OnGraveyard(api, 0, card(cards.TriggerGraveyard)) }},
+		"on_kill": {"function on_kill(ctx) " + call + " end\n", []string{cards.TriggerKill},
+			func(r *Runner, api *recAPI) { r.OnKill(api, 0, card(cards.TriggerKill)) }},
+		"on_turn_end": {"function on_turn_end(ctx) " + call + " end\n", []string{cards.TriggerTurnEnd},
+			func(r *Runner, api *recAPI) { r.OnTurnEnd(api, 0, card(cards.TriggerTurnEnd)) }},
+		"on_field": {"function on_field(ctx) " + call + " return 0 end\n", []string{cards.TriggerOnField},
+			func(r *Runner, api *recAPI) { r.OnField(api, 0, card(cards.TriggerOnField)) }},
+		"on_attack": {"function on_attack(ctx) " + call + " return {} end\n", []string{cards.TriggerAttack},
+			func(r *Runner, api *recAPI) { r.OnAttack(api, 0, card(cards.TriggerAttack)) }},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			r, l := loadTriggers(t, tc.src, tc.triggers...)
+			api := &recAPI{}
+			tc.run(r, api)
+			if !strings.Contains(l.text(), "own_field is only allowed") || api.ownFieldCalls != 0 {
+				t.Fatalf("log %q calls %d", l.text(), api.ownFieldCalls)
+			}
+		})
+	}
+}
+
+func TestOwnFieldArgsAndReadOnly(t *testing.T) {
+	r, l := loadTriggers(t, "function on_activate(ctx) end\nfunction choice_options(ctx) ctx.own_field(1) return {} end\nfunction on_choice(ctx, id) end\n", cards.TriggerPerTurn)
+	r.ChoiceOptions(&recAPI{}, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn)
+	if !strings.Contains(l.text(), "own_field") {
+		t.Fatalf("log %q", l.text())
+	}
+}
+
+// TestOwnFieldReadOnly: the call moves nothing and the result is a copy.
+func TestOwnFieldReadOnly(t *testing.T) {
+	src := `function on_activate(ctx) end
+function choice_options(ctx)
+  local f = ctx.own_field()
+  f[1].def = 99
+  table.remove(f, 1)
+  return {}
+end
+function on_choice(ctx, id) end
+`
+	r, l := loadTriggers(t, src, cards.TriggerPerTurn)
+	api := &recAPI{ownField: []engine.FieldUnit{{Slot: 1, ID: "x", Name: "X", DEF: 4}}}
+	r.ChoiceOptions(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn)
+	if l.text() != "" || api.ownField[0].DEF != 4 || len(api.slotSacrificed) != 0 || api.sacrificed != 0 || len(api.calls) != 0 {
+		t.Fatalf("log %q api %+v", l.text(), api)
+	}
+}

@@ -139,6 +139,10 @@ type EffectAPI interface {
 	// OnChoice of a per_turn decision; the slot must hold a unit and must not be the slot of the
 	// unit whose activation offered the decision. Anything else is an error and moves nothing.
 	Sacrifice(slot int) (def int, err error)
+	// OwnField lists the owner's own field units (tokens included, either stance) in slot
+	// order. It is read-only and answers only inside ChoiceOptions, OnChoice and CanActivate;
+	// elsewhere it returns nil.
+	OwnField() []FieldUnit
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
 	// máu. It works only inside OnActivate and only while the owner's HP is above n, so it never
 	// ends the game; anything else is an error and pays nothing.
@@ -485,6 +489,28 @@ func (a effectAPI) Sacrifice(slot int) (int, error) {
 		g.toGraveyard(a.owner, c)
 	}
 	return c.DEF, nil
+}
+
+// FieldUnit is one entry of EffectAPI.OwnField: the unit's slot and its card's identity and
+// printed DEF.
+type FieldUnit struct {
+	Slot int
+	ID   string
+	Name string
+	DEF  int
+}
+
+func (a effectAPI) OwnField() []FieldUnit {
+	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate) || !validPlayer(a.owner) {
+		return nil
+	}
+	var out []FieldUnit
+	for slot, u := range a.g.fields[a.owner] {
+		if u != nil {
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF})
+		}
+	}
+	return out
 }
 
 func (a effectAPI) AddCounter(kind string) error {

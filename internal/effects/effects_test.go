@@ -41,6 +41,9 @@ type recAPI struct {
 	sacrificeDEF     int   // Sacrifice's answer
 	sacrificeSlotErr error // Sacrifice's error, when set
 
+	ownField      []engine.FieldUnit // OwnField's answer
+	ownFieldCalls int
+
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
 	summonErr error
@@ -158,6 +161,11 @@ func (a *recAPI) Sacrifice(slot int) (int, error) {
 	}
 	a.slotSacrificed = append(a.slotSacrificed, slot)
 	return a.sacrificeDEF, nil
+}
+
+func (a *recAPI) OwnField() []engine.FieldUnit {
+	a.ownFieldCalls++
+	return a.ownField
 }
 
 func (a *recAPI) AddCounter(kind string) error {

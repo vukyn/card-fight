@@ -353,6 +353,23 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		}
 		return 0
 	}))
+	ctx.RawSetString("own_field", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "own_field()", 0)
+		if hook != hookOptions && hook != hookChoice && hook != hookGate {
+			L.RaiseError("own_field is only allowed in %s, %s or %s, not in %s", hookOptions, hookChoice, hookGate, hook)
+		}
+		out := L.NewTable()
+		for _, u := range api.OwnField() {
+			e := L.NewTable()
+			e.RawSetString("slot", lua.LNumber(u.Slot))
+			e.RawSetString("id", lua.LString(u.ID))
+			e.RawSetString("name", lua.LString(u.Name))
+			e.RawSetString("def", lua.LNumber(u.DEF))
+			out.Append(e)
+		}
+		L.Push(out)
+		return 1
+	}))
 	ctx.RawSetString("sacrifice", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice(slot)", 1)
 		if hook != hookChoice || trigger != cards.TriggerPerTurn {
