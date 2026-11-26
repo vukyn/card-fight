@@ -172,6 +172,43 @@ export const Return: Story = {
 	},
 };
 
+const killDrawAndReturn: PlayerView = {
+	...battle.view,
+	// Hand after the step: [slime, Shadow Assassin (returned at 1), wolf pup, archer (kill draw)].
+	me: { ...battle.view.me, hand: [card("slime"), card("shadow_assassin"), card("wolf_pup"), card("archer")], hand_count: 4 },
+};
+
+/**
+ * One attack step: a kill draw (archer), then your Shadow Assassin returns at hand index 1, before the
+ * drawn card. The draw shifts to index 3; each flight lands on its own card, both hidden until then.
+ */
+export const KillDrawThenReturn: Story = {
+	args: {
+		...fromScenario(battle, killDrawAndReturn),
+		effects: [
+			{ kind: "draw", owner: "me", card: card("archer") },
+			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("shadow_assassin"), handIdx: 1 },
+		],
+	},
+	play: async () => {
+		const at = (idx: number) => query(`[data-region="hand"] [data-hand-idx="${idx}"]`);
+		await expect(at(3)).toHaveAttribute("data-arriving", "true");
+		await expect(at(1)).toHaveAttribute("data-arriving", "true");
+		await expect(at(0)).not.toHaveAttribute("data-arriving");
+		await expect(at(2)).not.toHaveAttribute("data-arriving");
+		await expect(getComputedStyle(at(1)!).opacity).toBe("0");
+		await expect(getComputedStyle(at(3)!).opacity).toBe("0");
+		// Each flight is on screen, and the two arriving cards sit in hand order (return before draw).
+		await waitFor(() => expect(query('[data-effect="return"]')).not.toBeNull());
+		await waitFor(() => expect(query('[data-effect="draw"]')).not.toBeNull());
+		const left = (element: Element) => element.getBoundingClientRect().left;
+		await expect(left(at(1)!)).toBeLessThan(left(at(3)!));
+		// Both flying copies are gone once the flights land.
+		await waitFor(() => expect(query('[data-effect="return"]')).toBeNull(), { timeout: 3000 });
+		await waitFor(() => expect(query('[data-effect="draw"]')).toBeNull(), { timeout: 3000 });
+	},
+};
+
 /** Bất tử: Claude's unit used its last save in this step, so its slot's shield breaks and fades. */
 export const Protect: Story = {
 	args: {

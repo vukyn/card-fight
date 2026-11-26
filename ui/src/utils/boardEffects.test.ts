@@ -395,4 +395,14 @@ describe("handArrivals with a Thu hồi at a hand index", () => {
 			{ idx: 0, delay: 0 },
 		]);
 	});
+
+	it("walks three arrivals in one step: draw, return at 0, return at 1", () => {
+		const effects = [draw("slime"), back(0), back(1)];
+		// Hand of 5 after the step (2 old cards): draw -> 2; return@0 shifts it to 3; return@1 shifts draw to 4, return@0 stays.
+		expect(handArrivals(effects, 5)).toEqual([
+			{ idx: 4, delay: 0 },
+			{ idx: 0, delay: 0 },
+			{ idx: 1, delay: 0 },
+		]);
+	});
 });
