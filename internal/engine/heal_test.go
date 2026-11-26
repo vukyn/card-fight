@@ -68,19 +68,125 @@ func TestHealUsesRuleset(t *testing.T) {
 	}
 }
 
-func TestHealDoesNotUndoGameOver(t *testing.T) {
-	g := slimeDuel(t, nil, nil, nil)
-	g.hp[agent] = 0
-	g.over = true
-	if got := healAPI(g, agent).Heal(5); got != 0 || g.hp[agent] != 0 || !g.over {
-		t.Fatalf("heal after game over: got %d hp %d over %v", got, g.hp[agent], g.over)
+// healFake heals its owner on a destroyed "heal_unit" (Bị phá) and on a kill, and records
+// what each Heal returned and how often OnKill ran.
+type healFake struct {
+	amount  int
+	healed  []int
+	killRan int
+}
+
+func (f *healFake) Handles(id string) bool { return id == "heal_unit" }
+func (f *healFake) OnDestroyed(api EffectAPI, _ PlayerID, _ Card) {
+	f.healed = append(f.healed, api.Heal(f.amount))
+}
+func (f *healFake) OnKill(api EffectAPI, _ PlayerID, _ Card) {
+	f.killRan++
+	f.healed = append(f.healed, api.Heal(f.amount))
+}
+func (f *healFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
+func (f *healFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
+func (f *healFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
+func (f *healFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
+func (f *healFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption {
+	return nil
+}
+func (f *healFake) OnChoice(EffectAPI, PlayerID, Card, string, string) {}
+
+func healUnit(atk, def int, st Stance, trigger string) *Unit {
+	return &Unit{Card: Card{ID: "heal_unit", Name: "Healer", ATK: atk, DEF: def, Effects: []Effect{{Trigger: trigger, Text: "x"}}}, Stance: st, SummonedTurn: 1}
+}
+
+// healBattle: the agent's 7/0 attacker hits the human's 2/2 healer in attack stance (5 damage
+// to the human). The human has hp, the healer's Bị phá heals heal.
+func healBattle(t *testing.T, hp, heal int) (*Game, *healFake, []Event) {
+	t.Helper()
+	f := &healFake{amount: heal}
+	g := slimeDuel(t, f, []*Unit{unit(7, 0, StanceAttack, 1)}, []*Unit{healUnit(2, 2, StanceAttack, "destroyed")})
+	g.hp[human] = hp
+	return g, f, mustApply(t, g, agent, "attack:0:0")
+}
+
+func indexOfType(evts []Event, ty EventType) int {
+	for i, e := range evts {
+		if e.Type == ty {
+			return i
+		}
 	}
-	g.over = false // 0 HP alone also blocks a revive
-	if got := healAPI(g, agent).Heal(5); got != 0 || g.hp[agent] != 0 {
-		t.Fatalf("heal at 0 HP: got %d hp %d", got, g.hp[agent])
+	return -1
+}
+
+func TestHealBeforeBattleDamageLethal(t *testing.T) {
+	g, f, evts := healBattle(t, 3, 1) // 3+1 = 4 < 5 damage
+	if w, over := g.Winner(); !over || w != agent {
+		t.Fatalf("winner %d over %v, want the agent", w, over)
 	}
-	if len(healEvents(g)) != 0 {
-		t.Fatal("heal event emitted")
+	if g.hp[human] != 0 {
+		t.Fatalf("loser hp %d", g.hp[human])
+	}
+	if len(f.healed) != 1 || f.healed[0] != 1 {
+		t.Fatalf("healed %v", f.healed)
+	}
+	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
+	if h < 0 || d < 0 || h > d {
+		t.Fatalf("heal at %d, damage at %d: heal must come first (%v)", h, d, typesOf(evts))
+	}
+}
+
+func TestHealBeforeBattleDamageAbsorbs(t *testing.T) {
+	g, f, evts := healBattle(t, 3, 10) // 3+10 = 13 (cap 30), 5 damage
+	if _, over := g.Winner(); over {
+		t.Fatal("game over, the heal should absorb the hit")
+	}
+	if g.hp[human] != 8 {
+		t.Fatalf("hp %d, want 8", g.hp[human])
+	}
+	if len(f.healed) != 1 || f.healed[0] != 10 {
+		t.Fatalf("healed %v", f.healed)
+	}
+	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
+	if h < 0 || d < 0 || h > d {
+		t.Fatalf("heal at %d, damage at %d (%v)", h, d, typesOf(evts))
+	}
+	// The cap still binds: from 28 a heal of 10 gains 2, then 5 damage leaves 25.
+	g2, _, _ := healBattle(t, 28, 10)
+	if g2.hp[human] != g2.rules.StartHP-5 {
+		t.Fatalf("capped hp %d, want %d", g2.hp[human], g2.rules.StartHP-5)
+	}
+}
+
+// TestHealAfterGameOverReturnsZero: the engine never runs a hook once a lethal battle ended
+// the game (on_kill is skipped), and a heal through an api held across game over gains nothing.
+func TestHealAfterGameOverReturnsZero(t *testing.T) {
+	f := &healFake{amount: 5}
+	g := slimeDuel(t, f, []*Unit{healUnit(7, 0, StanceAttack, "kill")}, []*Unit{unit(2, 2, StanceAttack, 1)})
+	g.hp[human] = 3
+	evts := mustApply(t, g, agent, "attack:0:0")
+	if w, over := g.Winner(); !over || w != agent {
+		t.Fatalf("winner %d over %v", w, over)
+	}
+	if f.killRan != 0 || len(f.healed) != 0 || indexOfType(evts, EvHeal) >= 0 {
+		t.Fatalf("a hook ran after game over: kill %d healed %v", f.killRan, f.healed)
+	}
+	api := effectAPI{g: g, hook: hookKill, owner: agent, slot: 0, unit: g.fields[agent][0], trigger: "kill"}
+	g.hp[agent] = 10
+	if got := api.Heal(5); got != 0 || g.hp[agent] != 10 || len(healEvents(g)) != 0 {
+		t.Fatalf("heal after game over: got %d hp %d", got, g.hp[agent])
+	}
+}
+
+func TestHealEventInBothViews(t *testing.T) {
+	_, _, evts := healBattle(t, 3, 10)
+	for _, viewer := range []PlayerID{human, agent} {
+		var got *Event
+		for _, e := range ViewEvents(evts, viewer) {
+			if e.Type == EvHeal {
+				got = &e
+			}
+		}
+		if got == nil || got.Player != human || got.Amount != 10 || got.Card == nil || got.Card.ID != "heal_unit" {
+			t.Fatalf("viewer %d sees heal event %+v", viewer, got)
+		}
 	}
 }
 

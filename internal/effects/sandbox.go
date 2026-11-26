@@ -16,6 +16,9 @@ import (
 // The sandbox guards against accidents, not a malicious script author: see "Card effects
 // run in a Lua sandbox" in CLAUDE.md. Widening it (a library, a global, the host API)
 // needs an owner decision.
+//
+// Lua API v8: v7 plus ctx.heal(n) (acting hooks only, capped at the Ruleset's StartHP) and the
+// read-only ctx.max_hp().
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.

@@ -72,7 +72,7 @@ func TestHealRaisesInReadOnlyHooks(t *testing.T) {
 			r, l := loadTriggers(t, tc.src, tc.trigger)
 			api := &recAPI{}
 			tc.run(r, api)
-			if len(api.healed) != 0 || !strings.Contains(l.text(), "heal") {
+			if len(api.healed) != 0 || !strings.Contains(l.text(), "heal is not allowed in "+name) {
 				t.Fatalf("healed %v, log %q", api.healed, l.text())
 			}
 		})
@@ -83,27 +83,29 @@ func TestHealRaisesInReadOnlyHooks(t *testing.T) {
 		r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
 		api := &recAPI{}
 		r.ChoiceOptions(api, 0, probe, "destroyed")
-		if len(api.healed) != 0 || !strings.Contains(l.text(), "heal") {
+		if len(api.healed) != 0 || !strings.Contains(l.text(), "heal is not allowed in choice_options") {
 			t.Fatalf("healed %v, log %q", api.healed, l.text())
 		}
 	})
 }
 
 func TestHealArgsValidated(t *testing.T) {
-	for name, call := range map[string]string{
-		"zero":     `ctx.heal(0)`,
-		"too big":  `ctx.heal(100)`,
-		"fraction": `ctx.heal(1.5)`,
-		"string":   `ctx.heal("2")`,
-		"missing":  `ctx.heal()`,
-		"two args": `ctx.heal(1, 2)`,
+	const badValue = "heal: n must be an integer from 1 to 99"
+	const badCount = "heal(n) takes exactly 1 arguments"
+	for name, tc := range map[string]struct{ call, want string }{
+		"zero":     {`ctx.heal(0)`, badValue},
+		"too big":  {`ctx.heal(100)`, badValue},
+		"fraction": {`ctx.heal(1.5)`, badValue},
+		"string":   {`ctx.heal("2")`, badValue},
+		"missing":  {`ctx.heal()`, badCount},
+		"two args": {`ctx.heal(1, 2)`, badCount},
 	} {
 		t.Run(name, func(t *testing.T) {
-			r, l := loadTriggers(t, "function on_destroyed(ctx) "+call+" end\n", cards.TriggerDestroyed)
+			r, l := loadTriggers(t, "function on_destroyed(ctx) "+tc.call+" end\n", cards.TriggerDestroyed)
 			api := &recAPI{}
 			r.OnDestroyed(api, 0, probeAs(cards.TriggerDestroyed))
-			if len(api.healed) != 0 || !strings.Contains(l.text(), "heal") {
-				t.Fatalf("healed %v, log %q", api.healed, l.text())
+			if len(api.healed) != 0 || !strings.Contains(l.text(), tc.want) {
+				t.Fatalf("healed %v, log %q, want %q", api.healed, l.text(), tc.want)
 			}
 		})
 	}
