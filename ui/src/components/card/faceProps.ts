@@ -40,10 +40,14 @@ export const CARD_RADIUS: Record<CardSize, string> = {
  * Name font size. On the table the size is fixed and a long name ends in "…" (the detail panel
  * shows it whole). At detail size the font shrinks with the name's length so it fits the band:
  * `charsPerBand` is roughly how many characters of the face's font fill the band at 1cqw each,
- * lower for wider lettering (bold uppercase).
+ * lower for wider lettering (bold uppercase). `emblem` is true when a type emblem (spell, trap)
+ * leads the band: the name then has only `EMBLEM_BAND_SHARE` of it.
  */
-export function nameFontSize(size: CardSize, name: string, tableSize: string, charsPerBand = 110): string {
+export function nameFontSize(size: CardSize, name: string, tableSize: string, charsPerBand = 110, emblem = false): string {
 	if (size !== "detail") return tableSize;
-	const perChar = charsPerBand / Math.max(name.length, 1);
+	const perChar = (charsPerBand * (emblem ? EMBLEM_BAND_SHARE : 1)) / Math.max(name.length, 1);
 	return `clamp(11px, min(8cqw, ${perChar.toFixed(2)}cqw), 22px)`;
 }
+
+/** Share of the name band left to the name beside a type emblem (the emblem and its gap take the rest). */
+export const EMBLEM_BAND_SHARE = 0.75;

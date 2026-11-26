@@ -304,6 +304,36 @@ export const LongName: Story = {
 	play: async ({ canvasElement }) => expectTypeFrames(canvasElement),
 };
 
+/**
+ * The shipped spells' names at detail size, in the catalog's 208px column and the narrower 180px one: the
+ * name shrinks to fit beside the type emblem instead of ending in "…" ("Lucky Rummage" used to).
+ */
+export const SpellNamesFitDetail: Story = {
+	render: () => (
+		<Stack p="6" gap="4">
+			{(["208px", DETAIL_W] as const).map((w) => (
+				<Flex key={w} gap="4" wrap="wrap">
+					{(["normal", "fullart", "manga"] as PrintingStyle[]).flatMap((style) =>
+						[ENTRIES.rummage, ENTRIES.environment, ENTRIES.equip, ENTRIES.instant].map((e) => (
+							<Box key={`${style}-${e.card.id}`} w={w}>
+								<CardFace card={e.card} style={style} rarity={e.rarity} size="detail" keywords={KEYWORDS} />
+							</Box>
+						)),
+					)}
+				</Flex>
+			))}
+		</Stack>
+	),
+	play: async ({ canvasElement }) => {
+		await document.fonts.ready;
+		const names = [...canvasElement.querySelectorAll<HTMLElement>("[data-size='detail'] [title]")].filter((el) =>
+			["Lucky Rummage", "Ancient Forest", "Iron Sword", "Gust"].includes(el.title),
+		);
+		await expect(names.length).toBe(2 * 3 * 4);
+		for (const name of names) await expect(name.scrollWidth, `${name.title} is cut`).toBeLessThanOrEqual(name.clientWidth);
+	},
+};
+
 /** No art: the window shapes still read on the pattern (spells have no art in the real data yet). */
 export const NoArt: Story = {
 	render: () => (

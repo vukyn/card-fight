@@ -93,7 +93,7 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, f
 		>
 			<Flex flexShrink={0} align="center" gap="1" px={spec.nameX} py={spec.nameY} rounded="3px" bg={band}>
 				{type && <TypeEmblem card={card} type={type} size={size} />}
-				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700">
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, undefined, !!type)} fontWeight="700">
 					{card.name}
 				</Text>
 				{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}

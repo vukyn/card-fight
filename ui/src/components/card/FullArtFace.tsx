@@ -102,7 +102,7 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 			>
 				<Flex align="center" gap="1">
 					{type && <TypeEmblem card={card} type={type} size={size} />}
-					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700" textShadow={TEXT_SHADOW}>
+					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, undefined, !!type)} fontWeight="700" textShadow={TEXT_SHADOW}>
 						{card.name}
 					</Text>
 					{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}

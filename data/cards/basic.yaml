@@ -3,7 +3,7 @@ cards:
   - id: goblin_scout
     no: 1
     name: Goblin Scout
-    name_vi: Goblin Trinh sát
+    name_vi: Goblin Trinh Sát
     atk: 2
     def: 1
     rarity: common
@@ -42,7 +42,7 @@ cards:
   - id: wolf_pup
     no: 3
     name: Wolf Pup
-    name_vi: Sói con
+    name_vi: Sói Con
     atk: 2
     def: 2
     rarity: common
@@ -62,7 +62,7 @@ cards:
   - id: elf_archer
     no: 4
     name: Elf Archer
-    name_vi: Cung thủ Tiên
+    name_vi: Tiên Cung Thủ
     atk: 3
     def: 1
     rarity: common
@@ -82,7 +82,7 @@ cards:
   - id: goblin_warrior
     no: 5
     name: Goblin Warrior
-    name_vi: Chiến binh Goblin
+    name_vi: Goblin Chiến Binh
     atk: 3
     def: 3
     rarity: common
@@ -98,7 +98,7 @@ cards:
   - id: dark_elf
     no: 6
     name: Dark Elf
-    name_vi: Tiên Hắc ám
+    name_vi: Tiên Hắc Ám
     atk: 2
     def: 5
     rarity: common
@@ -118,7 +118,7 @@ cards:
   - id: squire
     no: 7
     name: Squire
-    name_vi: Hiệp sĩ Tập sự
+    name_vi: Hiệp Sĩ Tập Sự
     atk: 3
     def: 2
     rarity: common
@@ -142,7 +142,7 @@ cards:
   - id: shadow_assassin
     no: 8
     name: Shadow Assassin
-    name_vi: Sát thủ Bóng đêm
+    name_vi: Sát Thủ Bóng Đêm
     atk: 5
     def: 2
     rarity: common
@@ -177,7 +177,7 @@ cards:
   - id: forest_guardian
     no: 10
     name: Forest Guardian
-    name_vi: Vệ binh Rừng
+    name_vi: Vệ Binh Rừng
     atk: 3
     def: 4
     rarity: rare
@@ -219,7 +219,7 @@ cards:
   - id: goblin_queen
     no: 12
     name: Goblin Queen
-    name_vi: Nữ hoàng Goblin
+    name_vi: Goblin Nữ Hoàng
     atk: 6
     def: 5
     rarity: epic
@@ -242,7 +242,7 @@ cards:
   - id: battle_mage
     no: 13
     name: Battle Mage
-    name_vi: Pháp sư Chiến trận
+    name_vi: Pháp Sư Chiến Trận
     atk: 4
     def: 5
     rarity: rare
@@ -281,7 +281,7 @@ cards:
   - id: elite_swordsman
     no: 15
     name: Elite Swordsman
-    name_vi: Kiếm sĩ Tinh nhuệ
+    name_vi: Kiếm Sĩ Tinh Nhuệ
     atk: 6
     def: 4
     rarity: epic
@@ -304,7 +304,7 @@ cards:
   - id: dragon_whelp
     no: 16
     name: Dragon Whelp
-    name_vi: Rồng Non
+    name_vi: Rồng Con
     atk: 7
     def: 5
     rarity: epic
@@ -329,7 +329,7 @@ cards:
   - id: dark_knight
     no: 17
     name: Dark Knight
-    name_vi: Hiệp sĩ Bóng tối
+    name_vi: Hiệp Sĩ Bóng Tối
     atk: 8
     def: 4
     rarity: epic
@@ -352,7 +352,7 @@ cards:
   - id: ancient_guardian
     no: 18
     name: Ancient Guardian
-    name_vi: Vệ binh Cổ đại
+    name_vi: Vệ Binh Cổ Đại
     atk: 5
     def: 8
     rarity: epic
@@ -369,7 +369,7 @@ cards:
   - id: phoenix_warrior
     no: 19
     name: Phoenix Warrior
-    name_vi: Chiến binh Phượng hoàng
+    name_vi: Chiến Binh Phượng Hoàng
     atk: 7
     def: 6
     rarity: legendary
@@ -387,7 +387,7 @@ cards:
   - id: legendary_dragon
     no: 20
     name: Legendary Dragon
-    name_vi: Rồng Huyền thoại
+    name_vi: Rồng Huyền Thoại
     atk: 9
     def: 7
     rarity: legendary
@@ -411,7 +411,7 @@ cards:
   - id: goblin_king
     no: 21
     name: Goblin King
-    name_vi: Vua Goblin
+    name_vi: Goblin Vương
     atk: 8
     def: 6
     rarity: legendary
@@ -435,7 +435,7 @@ cards:
   - id: lucky_rummage
     no: 22
     name: Lucky Rummage
-    name_vi: Lục túi
+    name_vi: Lục Túi
     type: spell
     spell: instant
     rarity: common
@@ -454,7 +454,7 @@ cards:
   - id: iron_sword
     no: 23
     name: Iron Sword
-    name_vi: Kiếm sắt
+    name_vi: Kiếm Sắt
     type: spell
     spell: equip
     rarity: common
@@ -471,7 +471,7 @@ cards:
   - id: ancient_forest
     no: 24
     name: Ancient Forest
-    name_vi: Rừng cổ thụ
+    name_vi: Rừng Cổ Thụ
     type: spell
     spell: environment
     rarity: rare
@@ -490,7 +490,7 @@ cards:
   - id: gust
     no: 25
     name: Gust
-    name_vi: Gió lốc
+    name_vi: Gió Lốc
     type: spell
     spell: instant
     rarity: rare
@@ -509,7 +509,7 @@ cards:
 tokens:
   - id: slime_token
     name: Baby Slime
-    name_vi: Slime con
+    name_vi: Slime Con
     atk: 1
     def: 1
     printings:
@@ -523,7 +523,7 @@ tokens:
         image: slime_token_manga.webp
   - id: rubble_token
     name: Rubble
-    name_vi: Đá vụn
+    name_vi: Đá Vụn
     atk: 0
     def: 2
     printings:
