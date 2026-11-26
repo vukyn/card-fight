@@ -36,10 +36,16 @@ export interface Card {
   printing?: PrintingStyle;
   /** A token an effect created (e.g. `Slime con`): never in a deck or pack, vanishes when destroyed; drawn with the token frame. */
   token?: boolean;
-  /** `spell` for a Lá Phép (no ATK/DEF shown; atk/def are 0). `/api/cards` sends `monster` for a monster or token; duel views omit it for a monster. */
-  type?: "monster" | "spell";
-  /** The spell's kind; present only when `type` is `spell`. `instant` resolves at once when cast. */
-  spell?: "instant";
+  /**
+   * `spell` for a Lá Phép, `trap` for a Lá Bẫy (neither shows ATK/DEF; atk/def are 0). `/api/cards` sends `monster` for a
+   * monster or token; duel views omit it for a monster. No card is a `trap` yet (RUL-012); the faces already draw one.
+   */
+  type?: "monster" | "spell" | "trap";
+  /**
+   * The spell's kind; present only when `type` is `spell`. `instant` resolves at once when cast, `equip` stays on a
+   * monster, `environment` stays on the field.
+   */
+  spell?: "instant" | "equip" | "environment";
 }
 
 /**

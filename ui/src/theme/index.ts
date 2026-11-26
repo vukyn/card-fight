@@ -215,8 +215,9 @@ const config = defineConfig({
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },
 						special_summon: { text: { value: "#86198f" }, textOnDark: { value: "#f0abfc" } },
-						// Kích hoạt (a spell's cast): violet, the Lá Phép tone (`card.spell`).
-						cast: { text: { value: "#5b21b6" }, textOnDark: { value: "#a78bfa" } },
+						// Kích hoạt (a spell's cast): azure, the Lá Phép tone (`card.spell`), well away from the
+						// violet `graveyard` it used to sit beside.
+						cast: { text: { value: "#075985" }, textOnDark: { value: "#5fb6f2" } },
 					},
 					// Faction (Phe) text colours, same convention as `keyword` (the API names the pair). `textOnDark` is
 					// what `FactionLine` uses on the dark panel; `text` is for light surfaces and is currently unused.
@@ -252,11 +253,20 @@ const config = defineConfig({
 					ink: { value: "#111111" },
 					tone: { value: "#9a9a9a" },
 				},
-				// Lá Phép frame tone: a spell's border, and the fill of its type line ("PHÉP · Dùng ngay"),
-				// which carries `spellInk`; the pair clears 4.5:1.
+				// Frame tones per card type; a monster keeps its printing's own colours. The type reads by
+				// colour (Lá Phép azure, Lá Bẫy magenta-rose) on the border, the art window's edge, the
+				// footer strip and the type emblem, whose fill carries the `*Ink` (6.8:1 spell, 7.3:1 trap).
+				// `*Rim` is the parchment inner rim, `*Band` its name and rules bands (keyword text on a
+				// band clears 5.9:1).
 				card: {
-					spell: { value: "#5b34a8" },
-					spellInk: { value: "#f5f0ff" },
+					spell: { value: "#0a5c8c" },
+					spellInk: { value: "#eef7ff" },
+					spellRim: { value: "#b9d3e4" },
+					spellBand: { value: "#d9e7ef" },
+					trap: { value: "#9a1660" },
+					trapInk: { value: "#fff0f6" },
+					trapRim: { value: "#e7bfd0" },
+					trapBand: { value: "#f1dbe5" },
 				},
 				// Gem colours of the rarity mark (decorative; the mark's label carries the name).
 				rarity: {

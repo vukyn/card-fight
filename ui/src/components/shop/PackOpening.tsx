@@ -50,6 +50,7 @@ function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 		card.type = "spell";
 		if (info.spell) card.spell = info.spell;
 	}
+	if (info?.type === "trap") card.type = "trap";
 	if (info?.taunt) card.taunt = true;
 	if (info?.undying) card.undying = info.undying;
 	if (info?.recall) card.recall = true;

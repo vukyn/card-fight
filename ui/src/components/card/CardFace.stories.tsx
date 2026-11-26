@@ -623,8 +623,9 @@ export const TokenFrames: Story = {
 const SPELL_STYLES: PrintingStyle[] = ["normal", "foil", "fullart", "manga"];
 
 /**
- * Lục túi, an instant spell, at every size: the violet spell tone and the type line
- * "PHÉP · Dùng ngay" in place of ATK/DEF. No art yet, as in the real data.
+ * Lục túi, an instant spell, at every size: the azure spell frame, the sparkle emblem before its
+ * name, the arched art window and a thin, empty strip in place of ATK/DEF; no type word anywhere.
+ * No art yet, as in the real data. Every spell kind and the trap: `Card/CardTypeFrames`.
  */
 export const SpellInstant: Story = {
 	render: () => (
@@ -647,14 +648,16 @@ export const SpellInstant: Story = {
 			const faces = [...block.querySelectorAll<HTMLElement>('[data-card="lucky_rummage"]')];
 			await expect(faces, style).toHaveLength(3);
 			for (const face of faces) {
-				const line = face.querySelector<HTMLElement>("[data-spell-type]");
-				await expect(line, `${style} type line`).not.toBeNull();
-				await expect(line!).toHaveTextContent(/^PHÉP · Dùng ngay$/);
+				// The emblem names the type for screen readers; the face itself says no type word.
+				await expect(within(face).getByRole("img", { name: "Lá Phép" })).toHaveAttribute("data-icon", "sparkles");
+				await expect(face).not.toHaveTextContent(/PHÉP|Dùng ngay/);
+				const line = face.querySelector<HTMLElement>("[data-type-line]");
+				await expect(line, `${style} type strip`).not.toBeNull();
+				await expect(line!.textContent).toBe("");
 				// The spell tone, not a missing token (transparent).
-				await expect(getComputedStyle(line!).backgroundColor).toBe("rgb(91, 52, 168)");
-				// The whole line shows: nothing clipped, and it stays inside the card.
-				await expect(line!.scrollWidth, `${style} type line width`).toBeLessThanOrEqual(line!.clientWidth);
-				await expect(line!.getBoundingClientRect().bottom, `${style} type line inside`).toBeLessThanOrEqual(face.getBoundingClientRect().bottom + 0.5);
+				await expect(getComputedStyle(line!).backgroundColor).toBe("rgb(10, 92, 140)");
+				await expect(line!.getBoundingClientRect().bottom, `${style} type strip inside`).toBeLessThanOrEqual(face.getBoundingClientRect().bottom + 0.5);
+				await expect(face.querySelector('[data-window="spell"]'), `${style} arched window`).not.toBeNull();
 				// No stats at all: neither the numbers nor their spoken labels.
 				await expect(face.querySelector("[data-atk-value]")).toBeNull();
 				await expect(face).not.toHaveTextContent(/ATK|DEF/);

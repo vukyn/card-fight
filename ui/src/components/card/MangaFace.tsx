@@ -1,12 +1,14 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { hasRules, spellTypeLine } from "@/utils";
+import { frameType, hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
-import { SpellTypeLine } from "./SpellTypeLine";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
+import { TypeEmblem } from "./TypeEmblem";
+import { TypeFooter } from "./TypeFooter";
+import { TypeWindow } from "./TypeWindow";
 import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
@@ -39,14 +41,15 @@ const SPEC: Record<CardSize, {
 /**
  * "Manga": white paper, a thick ink border, screentone dots behind the art, heavy type.
  * A token keeps the ink (the face stays black and white) but dashes the border, and wears the
- * circled "T" (ink on paper) in place of the rarity gem. A spell keeps the ink border and shows its
- * type line, the one spot of colour, in place of the stats.
+ * circled "T" (ink on paper) in place of the rarity gem. A spell or trap keeps the ink border, leads
+ * its name with an ink type emblem, shapes its art window (arched / cut corners) and shows a thin
+ * strip of its type's tone, the one spot of colour, in place of the stats.
  */
 export function MangaFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
-	const typeLine = spellTypeLine(card);
+	const type = frameType(card);
 
 	return (
 		<Flex
@@ -67,21 +70,28 @@ export function MangaFace({ card, image, rarity, size, atkBonus, keywords, facti
 			lineHeight="1.25"
 		>
 			<Flex flexShrink={0} align="center" gap="1" pb={spec.nameGap} borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
+				{type && <TypeEmblem card={card} type={type} size={size} ink />}
 				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88)} fontWeight="900" textTransform="uppercase">
 					{card.name}
 				</Text>
 				{token ? <TokenMark size={size} tone="ink" /> : rarity && <RarityMark rarity={rarity} size={size} />}
 			</Flex>
-			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="manga.ink" overflow="hidden">
-				<CardArt src={image} alt="" fit="tone" />
-			</Box>
+			{type ? (
+				<TypeWindow type={type} size={size} border={spec.artBorder} edge="manga.ink" square>
+					<CardArt src={image} alt="" fit="tone" />
+				</TypeWindow>
+			) : (
+				<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="manga.ink" overflow="hidden">
+					<CardArt src={image} alt="" fit="tone" />
+				</Box>
+			)}
 			{showRules && (
 				<FitText fontSize={spec.effect!} maxH={RULES_MAX_H} fontWeight="700">
 					<RulesText card={card} keywords={keywords} factions={factions} tone="light" />
 				</FitText>
 			)}
-			{typeLine ? (
-				<SpellTypeLine text={typeLine} fontSize={spec.stat} px={spec.statX} rounded="0" />
+			{type ? (
+				<TypeFooter type={type} size={size} rounded="0" />
 			) : (
 				<Flex flexShrink={0} justify="space-between" fontSize={spec.stat} fontWeight="900" lineHeight="1.35">
 					<Box as="span" px={spec.statX} bg="manga.ink" color="manga.paper">

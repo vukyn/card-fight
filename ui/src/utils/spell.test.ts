@@ -1,18 +1,46 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "@/types";
-import { isSpell, spellTypeLine } from "@/utils/spell";
+import { cardTypeLine, frameType, isSpell, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
 
 const rummage: Card = { id: "lucky_rummage", name: "Lục túi", atk: 0, def: 0, type: "spell", spell: "instant" };
+const sword: Card = { id: "iron_sword", name: "Kiếm sắt", atk: 0, def: 0, type: "spell", spell: "equip" };
+const forest: Card = { id: "ancient_forest", name: "Rừng cổ thụ", atk: 0, def: 0, type: "spell", spell: "environment" };
+const bareSpell: Card = { id: "bare", name: "Bare", atk: 0, def: 0, type: "spell" };
+const net: Card = { id: "thorn_net", name: "Lưới gai", atk: 0, def: 0, type: "trap" };
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
+const knight: Card = { id: "knight", name: "Knight", atk: 4, def: 4, type: "monster" };
 
 describe("spell", () => {
-	it("an instant spell reads PHÉP · Dùng ngay", () => {
-		expect(isSpell(rummage)).toBe(true);
-		expect(spellTypeLine(rummage)).toBe("PHÉP · Dùng ngay");
+	it("names every spell kind", () => {
+		expect(SPELL_KIND_LABEL).toEqual({ instant: "Dùng ngay", equip: "Trang bị", environment: "Môi trường" });
 	});
 
-	it("a monster is no spell and has no type line", () => {
+	it("frames a spell and a trap by type, a monster not at all", () => {
+		expect(frameType(rummage)).toBe("spell");
+		expect(frameType(sword)).toBe("spell");
+		expect(frameType(net)).toBe("trap");
+		expect(frameType(slime)).toBeUndefined();
+		expect(frameType(knight)).toBeUndefined();
+		expect(isSpell(rummage)).toBe(true);
+		expect(isSpell(net)).toBe(false);
 		expect(isSpell(slime)).toBe(false);
-		expect(spellTypeLine(slime)).toBeUndefined();
+	});
+
+	it("type name: the type, plus the kind for a non-default spell", () => {
+		expect(typeName(rummage)).toBe("Lá Phép");
+		expect(typeName(bareSpell)).toBe("Lá Phép");
+		expect(typeName(sword)).toBe("Lá Phép Trang bị");
+		expect(typeName(forest)).toBe("Lá Phép Môi trường");
+		expect(typeName(net)).toBe("Lá Bẫy");
+		expect(typeName(slime)).toBeUndefined();
+	});
+
+	it("type line, for text lists (never a face): type and kind", () => {
+		expect(cardTypeLine(rummage)).toBe("PHÉP · Dùng ngay");
+		expect(cardTypeLine(sword)).toBe("PHÉP · Trang bị");
+		expect(cardTypeLine(forest)).toBe("PHÉP · Môi trường");
+		expect(cardTypeLine(bareSpell)).toBe("PHÉP");
+		expect(cardTypeLine(net)).toBe("BẪY");
+		expect(cardTypeLine(slime)).toBeUndefined();
 	});
 });

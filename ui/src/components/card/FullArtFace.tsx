@@ -1,16 +1,21 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { CardArt } from "./CardArt";
-import { hasRules, spellTypeLine } from "@/utils";
+import { frameType, hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
 import { RarityMark } from "./RarityMark";
-import { SpellTypeLine } from "./SpellTypeLine";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
+import { TypeEmblem } from "./TypeEmblem";
+import { TypeFooter } from "./TypeFooter";
+import { CHAMFER, chamfer } from "./typeShape";
+import { typeTone } from "./typeTone";
 import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
+	/** A spell's or trap's border: one step thicker, so its tone reads on the felt. */
+	typeBorder: string;
 	padX: string;
 	padY: string;
 	name: string;
@@ -20,10 +25,11 @@ const SPEC: Record<CardSize, {
 	/** Detail only: effect text never shows on the table. */
 	effect?: string;
 }> = {
-	board: { border: "2px", padX: "4px", padY: "3px", name: "10px", stat: "11px", chipX: "5px", chipRadius: "4px" },
-	hand: { border: "2px", padX: "5px", padY: "4px", name: "11px", stat: "12px", chipX: "6px", chipRadius: "5px" },
+	board: { border: "2px", typeBorder: "3px", padX: "4px", padY: "3px", name: "10px", stat: "11px", chipX: "5px", chipRadius: "4px" },
+	hand: { border: "2px", typeBorder: "3px", padX: "5px", padY: "4px", name: "11px", stat: "12px", chipX: "6px", chipRadius: "5px" },
 	detail: {
 		border: "clamp(2px, 1.5cqw, 3px)",
+		typeBorder: "clamp(3px, 2cqw, 4px)",
 		padX: "5cqw",
 		padY: "4cqw",
 		name: "clamp(12px, 8cqw, 22px)",
@@ -38,14 +44,17 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
 
 /**
  * Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips.
- * A token gets a silver dashed frame and a circled "T" instead of the rarity gem. A spell gets the
- * violet spell frame and a type line in place of the stat chips.
+ * A token gets a silver dashed frame and a circled "T" instead of the rarity gem. A spell or trap gets
+ * a thicker frame in its type's tone, the type emblem before its name, an art layer in its type's
+ * shape (arched top / cut corners, the tone showing around it) and a thin tone strip in place of the
+ * stat chips.
  */
 export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
-	const typeLine = spellTypeLine(card);
+	const type = frameType(card);
+	const edge = token ? "token.edge" : type ? typeTone(type, "edge") : "fullart.frame";
 
 	return (
 		<Box
@@ -55,17 +64,30 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 			h="100%"
 			overflow="hidden"
 			rounded={CARD_RADIUS[size]}
-			borderWidth={spec.border}
+			borderWidth={type ? spec.typeBorder : spec.border}
 			borderStyle={token ? "dashed" : "solid"}
-			borderColor={token ? "token.edge" : typeLine ? "card.spell" : "fullart.frame"}
-			bg="fullart.pattern"
+			borderColor={edge}
+			bg={type ? edge : "fullart.pattern"}
 			color="white"
 			fontFamily="body"
 			lineHeight="1.25"
 		>
-			<Box position="absolute" inset="0">
-				<CardArt src={image} alt="" fit="bleed" />
-			</Box>
+			{type ? (
+				<Box
+					data-window={type}
+					position="absolute"
+					inset="0"
+					overflow="hidden"
+					bg="fullart.pattern"
+					css={type === "spell" ? { borderRadius: "50% 50% 0 0 / 16% 16% 0 0" } : { clipPath: chamfer(`calc(${CHAMFER[size]} * 1.4)`) }}
+				>
+					<CardArt src={image} alt="" fit="bleed" />
+				</Box>
+			) : (
+				<Box position="absolute" inset="0">
+					<CardArt src={image} alt="" fit="bleed" />
+				</Box>
+			)}
 			<Box
 				position="absolute"
 				top="0"
@@ -79,6 +101,7 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 				gradientTo="transparent"
 			>
 				<Flex align="center" gap="1">
+					{type && <TypeEmblem card={card} type={type} size={size} />}
 					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700" textShadow={TEXT_SHADOW}>
 						{card.name}
 					</Text>
@@ -104,8 +127,8 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 						<RulesText card={card} keywords={keywords} factions={factions} />
 					</FitText>
 				)}
-				{typeLine ? (
-					<SpellTypeLine text={typeLine} fontSize={spec.stat} px={spec.chipX} rounded={spec.chipRadius} />
+				{type ? (
+					<TypeFooter type={type} size={size} rounded="2px" />
 				) : (
 					<Flex justify="space-between" fontSize={spec.stat} fontWeight="800" lineHeight="1.35">
 						<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.atk">

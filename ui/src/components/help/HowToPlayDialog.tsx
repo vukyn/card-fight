@@ -687,7 +687,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 			<Stack gap="3" data-testid="spell-cards">
 				<SectionTitle>Lá Phép</SectionTitle>
 				<Text>
-					Lá Phép không phải quái: không có ATK/DEF và không bao giờ lên field. Khung lá màu tím; chỗ ATK/DEF là dòng loại lá, ví dụ &quot;PHÉP · Dùng ngay&quot;. Lá Phép Dùng ngay chạy
+					Lá Phép không phải quái: không có ATK/DEF và không bao giờ lên field. Khung lá màu xanh lam, khung ảnh có đỉnh vòm, và đầu dòng tên có huy hiệu tròn mang biểu tượng loại phép (tia sáng là Dùng ngay); chỗ ATK/DEF chỉ còn một dải màu mỏng. Lá Phép Dùng ngay chạy
 					hiệu ứng <b>Kích hoạt</b> của nó ngay khi bạn dùng, rồi vào mộ.
 				</Text>
 				<Bullets

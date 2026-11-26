@@ -1,9 +1,12 @@
 export * from "./CardArt";
 export * from "./CardBack";
 export * from "./CardFace";
+export * from "./CardTypeText";
 export { CARD_BOX } from "./faceProps";
 export type { CardSize, CardState } from "./faceProps";
 export * from "./RarityMark";
+export * from "./TypeEmblem";
+export * from "./TypeFooter";
 export * from "./EffectText";
 export * from "./FactionLine";
 export * from "./KeywordChip";

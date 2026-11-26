@@ -1,6 +1,6 @@
 import { Box, Button, chakra, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword, PrintingStyle } from "@/types";
-import { CardFace, FactionLine, RulesText } from "@/components/card";
+import { CardFace, CardTypeText, FactionLine, RulesText } from "@/components/card";
 import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "@/components/catalog/cardOf";
 
@@ -30,6 +30,7 @@ export function DeckCardDetail({ card, keywords, factions, owned, printing, onCh
 				<Text fontSize="sm" color="panel.muted">
 					{heading}
 				</Text>
+				<CardTypeText card={cardOf(card)} />
 			</Box>
 			<FactionLine faction={card.faction} factions={factions} />
 			<Flex justify="center">

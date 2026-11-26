@@ -23,8 +23,14 @@ describe("cardLabel", () => {
 		expect(cardLabel(token, "attack")).toBe("Slime con (token), ATK 1 DEF 1, tấn công");
 	});
 
-	it("reads a spell's type line, never its zero stats", () => {
+	it("reads a spell's or trap's type name, never its zero stats", () => {
 		const rummage = { id: "lucky_rummage", name: "Lục túi", atk: 0, def: 0, type: "spell" as const, spell: "instant" as const };
-		expect(cardLabel(rummage)).toBe("Lục túi, PHÉP · Dùng ngay");
+		expect(cardLabel(rummage)).toBe("Lục túi, Lá Phép");
+		const sword = { id: "iron_sword", name: "Kiếm sắt", atk: 0, def: 0, type: "spell" as const, spell: "equip" as const };
+		expect(cardLabel(sword, "attack")).toBe("Kiếm sắt, Lá Phép Trang bị");
+		const forest = { id: "ancient_forest", name: "Rừng cổ thụ", atk: 0, def: 0, type: "spell" as const, spell: "environment" as const };
+		expect(cardLabel(forest)).toBe("Rừng cổ thụ, Lá Phép Môi trường");
+		const net = { id: "thorn_net", name: "Lưới gai", atk: 0, def: 0, type: "trap" as const };
+		expect(cardLabel(net)).toBe("Lưới gai, Lá Bẫy");
 	});
 });

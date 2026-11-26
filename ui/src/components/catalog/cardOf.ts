@@ -16,5 +16,6 @@ export function cardOf(info: CardInfo): Card {
 		...(info.self_destruct && info.self_destruct.length > 0 && { self_destruct: info.self_destruct }),
 		...(info.token && { token: true }),
 		...(info.type === "spell" && { type: "spell" as const, ...(info.spell && { spell: info.spell }) }),
+		...(info.type === "trap" && { type: "trap" as const }),
 	};
 }

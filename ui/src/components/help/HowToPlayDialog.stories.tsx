@@ -105,7 +105,8 @@ export const SpellCards: Story = {
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
 		await waitFor(() => expect(within(dialog).getByRole("heading", { name: "Lá Phép" })).toBeVisible());
 		const text = within(dialog).getByTestId("spell-cards").textContent ?? "";
-		await expect(text).toContain("PHÉP · Dùng ngay");
+		await expect(text).toContain("khung ảnh có đỉnh vòm");
+		await expect(text).toContain("tia sáng là Dùng ngay");
 		await expect(text).toContain("Main 1 hoặc Main 2 của lượt bạn");
 		await expect(text).toContain("không tốn lượt summon");
 		await expect(text).toContain("giới hạn 5 lá");
