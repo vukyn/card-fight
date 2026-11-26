@@ -25,6 +25,21 @@ Remaining: Spell/Trap card types, chains and response windows, costs, effects th
 Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
 **Closed 2026-11-26 (owner: "đóng mã").** The entry held no work of its own; the rules it anticipated shipped or are open under their own codes (`RUL-003`..`RUL-012`). A new rule takes a new `RUL` code.
 
+## `EFX-024`
+
+**No effect could restore HP: the Lua API had `pay_hp` but nothing that heals.**
+
+Raised 2026-11-26 by the owner, who wanted effects that heal at a cost (`EFX-025`, `EFX-026`). Read from the code: the sandbox exposed no heal; the engine had `damage` and `PayHP` only.
+Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-heal-design.md`, plan `docs/superpowers/plans/2026-11-26-heal.md`). Owner decisions:
+- **HP is capped at `Ruleset.StartHP` (30)**, read from the Ruleset, never hard-coded; healing never goes above it, so it cannot drag a match on forever.
+- **Heal is allowed in every acting hook** (`on_destroyed`, `on_graveyard`, `on_kill`, `on_turn_end`, `on_activate`, `on_choice`), not only `on_activate` / `on_choice` as the first draft said; the read-only hooks (`choice_options`, `can_activate`, `on_field`, `on_attack`) raise.
+- **`ctx.max_hp()` was added** (read-only, every hook) so a script can see the cap, for example a `can_activate` that refuses at full HP (the `EFX-025` proposal).
+- Heal restores the card owner's HP only, never the opponent's.
+
+**Controller ruling on battle order (unchanged order, now pinned):** any Bị phá effect, from either side, in a battle resolves before that battle's HP damage. A Bị phá heal can therefore absorb the damage, even a lethal hit. `TestHealBeforeBattleDamageLethal` and `TestHealBeforeBattleDamageAbsorbs` pin it; the engine order was not touched.
+
+Shipped: Lua API v8 (`ctx.heal(n)`, `n` 1-99, returns the HP gained; `ctx.max_hp()`); `effectAPI.Heal` / `MaxHP` and `Game.MaxHP`; event `heal` (player = owner, card, `amount` = HP gained), emitted only when the gain is above 0 and public in every view; it is not negative damage, so `damage`, `hp_zero`, Bất tử and game over never see it. The agent prompt explains the event, the owner-only rule, the battle order and the cap (`{{.StartHP}}`, `TestPromptHeal`). UI: a log line (`log.heal`), a "+N" rising from the HP box (`stat.heal`, also under reduced motion), the rules guide text, and the story `OpponentHealReplay`. Still open: the cards that use it, `EFX-025` and `EFX-026`.
+
 ## `CRD-005`
 
 **Cards had no faction (Phe), so a deck theme existed only through name matching ("Goblin" in the name).**

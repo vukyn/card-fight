@@ -61,6 +61,13 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 - `attack` ("Khi tấn công") runs `on_attack` when a monster attacks a monster (not direct, not when the target self-destructs on `targeted`). Order: the `attack` event (carries `mod`, the target's ATK/DEF change, `-9..0`), the `effect` event (`detail` = `attack`), then the battle, which uses the target's effective ATK/DEF plus `mod`, floored at 0, for that battle only. An extra attack (`Unit.ExtraAttacks`) lets a unit attack again after its normal one, and resets at the turn start. `on_kill` calls `ctx.add_atk(n)`; each gain is a `buff` event (`amount`, `detail` = `atk`).
 - `turn_end` ("Cuối lượt") runs `on_turn_end` for the current player's field units (slot order, tokens skipped) at End phase start, after both self-destruct passes. Counters are per unit and leave with it; a change emits a `counter` event (`detail` = kind, `amount` = new count, nothing at the cap). A `per_turn` card may sacrifice itself in `on_choice` (`ctx.sacrifice_self()`: Xuống mộ fires, no Bị phá) and gate its `activate:field` action with `can_activate` (Dragon Whelp, Squire).
 
+### Healing (`EFX-024`)
+
+- `ctx.heal(n)` raises the owner's HP by `n` (1-99), never above `Ruleset.StartHP` (`effectAPI.Heal`), and returns the HP gained. Public event `heal` (`player` = the healed owner, `card` = the source, `amount` = HP gained); nothing is emitted when the gain is 0 (already at the cap, game over, 0 HP). It is not negative damage: `damage`, `hp_zero`, Bất tử and game over never see it. `ctx.max_hp()` (read-only, every hook) returns the cap.
+- Allowed in `on_destroyed`, `on_graveyard`, `on_kill`, `on_turn_end`, `on_activate` and `on_choice`; a script error in `choice_options`, `can_activate`, `on_field` and `on_attack`.
+- Order: any Bị phá effect (either side) in a battle resolves before that battle's HP damage, so a Bị phá heal can absorb it.
+- The event reaches both seats' views and MCP results unchanged (it is public). The agent prompt (`claude.md.tmpl`) states the event and the cap, the cap injected from `Ruleset.StartHP` as `{{.StartHP}}`. UI: a log line (`describeEvent`) and a "+N" rising from the HP box (`boardEffects` -> `EffectsLayer`, token `stat.heal`).
+
 ### Bất tử and Thu hồi (`EFX-012`, `EFX-014`)
 
 **Card data, engine rules, no script.** `undying: N` (1-9) and `recall: true` go on `engine.Card` (`Undying`, `Recall`) and are served in `GET /api/cards` and the views.
