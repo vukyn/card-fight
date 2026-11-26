@@ -630,3 +630,13 @@ Raised and closed 2026-11-26 by the owner, as the first piece split off `COL-006
 - **UI:** the shop reads `Giá: 100 vàng` / `Số dư: 1000 vàng`. `PackOpening` takes `canOpenAgain` (`ShopPage` passes `balance >= price`, true while the balance is unknown): "Mở tiếp" is disabled with "Không đủ vàng để mở tiếp" and Enter in the overview does nothing. This closes the minor left by `COL-004` ("Mở tiếp skips the balance check"); the server still answers 402 to anything that slips through.
 - Tests: `TestGrantStarter` (1000 once, existing wallet kept), `TestRegisterRunsOnRegister` (hook gets the new id inside the tx), `TestRegisterHookErrorRollsBack` (no user left, name free), `TestLoadBasBooster`, story `Shop/PackOpening` `NextPackUnaffordable` (mutation: removing the Enter guard fails it), `Pages/ShopPage` balance story with the `vàng` unit. `docs/HowToPlay.md` states the price and the starter gift.
 
+## `EFX-020`
+
+**Three Bất tử / Thu hồi orderings that were right in `internal/engine/battle.go` are now pinned by tests; no engine code changed.**
+
+Raised 2026-11-26 in the final review of `EFX-012` / `EFX-014`, closed the same day. Every ordering already held: the tests passed on first run, so this is test debt, not a bug.
+- **A saved defender, attacker's `after_attack` still runs:** `TestUndyingSavedDefenderAttackerStillSelfDestructs` (`undying_test.go`): `protect`, then `self_destruct(after_attack)`, then `destroy`; the defender stays with `UndyingUsed` 1, the attacker is in the graveyard.
+- **A recaller that self-destructs `after_attack` does not return:** `TestRecallNotAfterSelfDestruct` (`recall_test.go`): no `return` event, card in the graveyard, hand size unchanged.
+- **A battle that ends the game leaves the recaller on the field:** `TestRecallNotAfterGameOverInBattle`, the battle twin of `TestRecallNotAfterGameOver` (direct attack).
+- **The reset through real turns:** `TestUndyingResetsAcrossRealTurns` passes real `end_turn` actions through `Apply` and checks `undying_used` is back at 0 at the opponent's turn start and again at the owner's next turn. `TestUndyingResetsEveryTurnStart` (the direct `drawPhase()` call) is kept.
+- **Mutations (each reverted by editing back; `git diff` of `battle.go` and `phase.go` empty after):** skip `afterAttack` when the defender was saved fails the first test; dropping the same-`*Unit` check in `recall` fails `TestRecallNotAfterSelfDestruct`; dropping the `g.over` guard in `recall` fails `TestRecallNotAfterGameOverInBattle`; removing the `UndyingUsed = 0` reset in `drawPhase` fails `TestUndyingResetsAcrossRealTurns`.

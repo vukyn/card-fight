@@ -234,3 +234,37 @@ func TestViewEventsHandIdxOwnerOnly(t *testing.T) {
 		}
 	}
 }
+
+// A recaller that also self-destructs after_attack is gone before recall runs: no return event,
+// the card is in the graveyard and the hand is unchanged.
+func TestRecallNotAfterSelfDestruct(t *testing.T) {
+	recaller := sdUnit("assassin", 5, 2, StanceAttack, SDAfterAttack)
+	recaller.Card.Recall = true
+	g := effectDuel(t, nil, recaller, unit(2, 2, StanceAttack, 1))
+	h := len(g.hands[0])
+	evs := mustApply(t, g, 0, "attack:0:0")
+	expectStayed(t, g, evs)
+	if got := selfDestructs(evs); !reflect.DeepEqual(got, []string{"0:assassin(after_attack)"}) {
+		t.Fatalf("self destructs %v", got)
+	}
+	if g.fields[0][0] != nil || len(g.hands[0]) != h {
+		t.Fatalf("field %+v hand %d, want %d", g.fields[0][0], len(g.hands[0]), h)
+	}
+	if len(g.discard[0]) != 1 || g.discard[0][0].ID != "assassin" {
+		t.Fatalf("discard %v", g.discard[0])
+	}
+}
+
+// A battle (not a direct attack) whose HP damage ends the game leaves the recaller on the field.
+func TestRecallNotAfterGameOverInBattle(t *testing.T) {
+	g := effectDuel(t, nil, recallUnit(9, 2, StanceAttack), unit(2, 2, StanceAttack, 1))
+	g.hp[1] = 5
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if !g.over {
+		t.Fatal("game not over")
+	}
+	expectStayed(t, g, evs)
+	if g.fields[0][0] == nil {
+		t.Fatal("assassin left the field")
+	}
+}
