@@ -358,6 +358,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Design note for Spell/Trap.** Reference: YGOPro's model (ocgcore embeds Lua; each card script registers Effect objects in `initial_effect` with type, trigger code such as `EVENT_DESTROYED`, condition, cost, target and operation, and the core runs a chain with forced/optional triggers and response windows). Today's model is simpler: one hook function per trigger (`on_destroyed(ctx)`), called directly, no chain. Moving to registered effect objects plus an engine-side chain queue is the expected path once effects need choices, responses or costs. Learn from the structure only; never copy YGOPro scripts or code.
       **Owner decision (2026-11-22): keep a fresh Lua state per effect call**, not one per match (YGOPro's way). Scripts stay stateless; any effect state that must last across calls (once-per-turn flags, counters) is stored by the engine and exposed through the host API. This keeps calls isolated (nothing leaks between them), replay from the seed exact and hidden information out of script memory.
 
+- [ ] `RUL-002` **The rule set starts minimal and is to be extended gradually.**
       Raised 2026-11-19 out of spec section 10. Each added rule gets its own code when it is taken on.
 
 - [ ] `EFX-020` **Three Bất tử / Thu hồi orderings are right in the code today but no test pins them.**
