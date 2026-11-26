@@ -30,8 +30,11 @@ export type BoardEffect =
 	| { kind: "shuffle"; owner: EffectOwner }
 	/** Bất tử kept the unit in slot `at`: its shield flashes, or breaks when that was the last save (FieldZone, not EffectsLayer). */
 	| { kind: "protect"; at: CursorPos }
-	/** Thu hồi: a unit went back from the field slot `from` to its owner's hand; public, so face up. */
-	| { kind: "return"; owner: EffectOwner; from: CursorPos; card: Card };
+	/**
+	 * Thu hồi: a unit went back from the field slot `from` to its owner's hand; public, so face up.
+	 * `handIdx` is where it was inserted in the hand, sent only to the card's owner (absent: the end).
+	 */
+	| { kind: "return"; owner: EffectOwner; from: CursorPos; card: Card; handIdx?: number };
 
 const FIELD_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "myField", opponent: "oppField" };
 
@@ -106,7 +109,7 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				if (entry.slot !== undefined) effects.push({ kind: "protect", at: { row: FIELD_ROW[owner], idx: entry.slot } });
 				break;
 			case "return":
-				if (entry.slot !== undefined && entry.card) effects.push({ kind: "return", owner, from: { row: FIELD_ROW[owner], idx: entry.slot }, card: entry.card });
+				if (entry.slot !== undefined && entry.card) effects.push({ kind: "return", owner, from: { row: FIELD_ROW[owner], idx: entry.slot }, card: entry.card, handIdx: entry.hand_idx });
 				break;
 			case "summon": {
 				const summonedCard = entry.card;
@@ -137,25 +140,60 @@ function leftHand(before: Card[], after: Card[], id: string): number | undefined
 	return first >= 0 ? first : undefined;
 }
 
-/**
- * When each card flying into `owner`'s hand in this step starts: the i-th draw, either seat, waits
- * i × DRAW_STAGGER_MS; a Thu hồi return (it appends too) leaves at once. Draws and returns never
- * share a step (draw phase vs battle), so the hand's last cards are these, in order.
- */
-export function drawDelays(effects: BoardEffect[], owner: EffectOwner): number[] {
-	const draws = effects.filter((effect) => effect.kind === "draw").flatMap((draw, index) => (draw.owner === owner ? [index * DRAW_STAGGER_MS] : []));
-	const returns = effects.flatMap((effect) => (effect.kind === "return" && effect.owner === owner ? [0] : []));
-	return [...draws, ...returns];
+/** One card of your hand arriving in this step: its place in the hand once the step has landed, and when its flight starts. */
+interface Arrival {
+	effect: BoardEffect;
+	idx: number;
+	delay: number;
 }
 
 /**
- * The cards of your hand still in flight from the deck in this step: a draw appends, so your
- * draws are the last cards of the hand, in order. `delay` is when that card's flight starts
- * (the i-th draw of the step, either seat, waits i × DRAW_STAGGER_MS, as in `EffectsLayer`).
- * The hand keeps those cards hidden until their copy lands. Display only.
+ * The arrivals of `owner`'s hand in effect order. A draw takes the end of the hand; a Thu hồi
+ * return goes to its `handIdx` (the end when unknown) and pushes every earlier arrival at or
+ * after that place one to the right. The hand starts as `handLength - arrivals` cards. The i-th
+ * draw of the step, either seat, waits i × DRAW_STAGGER_MS; a return leaves at once.
+ */
+function arrivalsOf(effects: BoardEffect[], owner: EffectOwner, handLength: number): Arrival[] {
+	const arrivals: Arrival[] = [];
+	let draws = 0;
+	for (const effect of effects) {
+		if (effect.kind === "draw") {
+			if (effect.owner === owner) arrivals.push({ effect, idx: -1, delay: draws * DRAW_STAGGER_MS });
+			draws++;
+		} else if (effect.kind === "return" && effect.owner === owner) {
+			arrivals.push({ effect, idx: -1, delay: 0 });
+		}
+	}
+	const start = handLength - arrivals.length;
+	arrivals.forEach((arrival, order) => {
+		const end = start + order;
+		const at = arrival.effect.kind === "return" && arrival.effect.handIdx !== undefined ? Math.min(Math.max(arrival.effect.handIdx, 0), end) : end;
+		for (let earlier = 0; earlier < order; earlier++) if (arrivals[earlier].idx >= at) arrivals[earlier].idx++;
+		arrival.idx = at;
+	});
+	return arrivals;
+}
+
+/**
+ * When each card flying into `owner`'s hand in this step starts: the i-th draw, either seat, waits
+ * i × DRAW_STAGGER_MS; a Thu hồi return leaves at once. Draws and a return can share a step (an
+ * attack: a kill draw, the defender's Bị phá / Xuống mộ draw, then the return), so a return is not
+ * always the last card of the hand: see `handArrivals` for where each one lands.
+ */
+export function drawDelays(effects: BoardEffect[], owner: EffectOwner): number[] {
+	return arrivalsOf(effects, owner, 0).map((arrival) => arrival.delay);
+}
+
+/**
+ * The cards of your hand still in flight in this step, by their index in the hand once it has
+ * landed (`arrivalsOf`). `delay` is when that card's flight starts. The hand keeps those cards
+ * hidden until their copy lands. Display only.
  */
 export function handArrivals(effects: BoardEffect[], handLength: number): { idx: number; delay: number }[] {
-	const delays = drawDelays(effects, "me");
-	const first = handLength - delays.length;
-	return delays.flatMap((delay, index) => (first + index >= 0 ? [{ idx: first + index, delay }] : []));
+	return arrivalsOf(effects, "me", handLength).flatMap(({ idx, delay }) => (idx >= 0 ? [{ idx, delay }] : []));
+}
+
+/** The index in your hand each of your draw / return effects lands on (`handArrivals`' view, keyed by effect). */
+export function arrivalIndexes(effects: BoardEffect[], handLength: number): Map<BoardEffect, number> {
+	return new Map(arrivalsOf(effects, "me", handLength).flatMap(({ effect, idx }) => (idx >= 0 ? [[effect, idx] as const] : [])));
 }

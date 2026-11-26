@@ -7,7 +7,7 @@ import { ReplayArrow } from "@/components/board";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
 import { ARROW_MS, DRAW_STAGGER_MS, EFFECT_MS, SHUFFLE_MS } from "@/consts";
 import { useReducedMotion } from "@/hooks";
-import { cardArt, type BoardEffect, type EffectOwner, type HpAnchor } from "@/utils";
+import { arrivalIndexes, cardArt, type BoardEffect, type EffectOwner, type HpAnchor } from "@/utils";
 import { ANCHOR } from "./anchors";
 import type { CursorPos } from "./DuelTable";
 
@@ -58,6 +58,13 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 	const rect = (selector: string | undefined) => (selector ? root.querySelector(selector)?.getBoundingClientRect() : undefined);
 	const placed: Placed[] = [];
 	let draws = 0;
+	// Your arrivals aim at their own index in the hand row, not at the newest copy of their id.
+	const handLength = root.querySelectorAll('[data-region="hand"] [data-hand-idx]').length;
+	const arrivalIdx = arrivalIndexes(effects, handLength);
+	const handTarget = (effect: BoardEffect) => {
+		const idx = arrivalIdx.get(effect);
+		return idx === undefined ? undefined : rect(ANCHOR.handAt(idx));
+	};
 	const flightsEnd = () => placed.reduce((end, item) => (item.kind === "arrow" || item.kind === "shuffle" ? end : Math.max(end, item.delay + EFFECT_MS)), 0);
 	for (const effect of effects) {
 		switch (effect.kind) {
@@ -85,16 +92,14 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 			}
 			case "draw": {
 				const from = rect(ANCHOR.pile(effect.owner, "deck"));
-				const cards = effect.card ? root.querySelectorAll(ANCHOR.handCard(effect.card.id)) : undefined;
-				const to = cards?.[cards.length - 1]?.getBoundingClientRect() ?? rect(ANCHOR.hand(effect.owner));
+				const to = (effect.card ? handTarget(effect) : undefined) ?? rect(ANCHOR.hand(effect.owner));
 				if (from && to) placed.push({ kind: "draw", owner: effect.owner, from, to, card: effect.card, delay: draws++ * DRAW_STAGGER_MS });
 				break;
 			}
 			case "return": {
-				// Thu hồi: from the slot it left to its owner's hand (your newest copy of it, or Claude's counter).
+				// Thu hồi: from the slot it left to its owner's hand (its index in your hand, or Claude's counter).
 				const from = rect(targetSelector(effect.from));
-				const cards = effect.owner === "me" ? root.querySelectorAll(ANCHOR.handCard(effect.card.id)) : undefined;
-				const to = cards?.[cards.length - 1]?.getBoundingClientRect() ?? rect(ANCHOR.hand(effect.owner));
+				const to = (effect.owner === "me" ? handTarget(effect) : undefined) ?? rect(ANCHOR.hand(effect.owner));
 				if (from && to) placed.push({ kind: "return", owner: effect.owner, from, to, card: effect.card, delay: 0 });
 				break;
 			}

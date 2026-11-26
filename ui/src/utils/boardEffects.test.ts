@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameEvent, PlayerView, SideView, Unit } from "@/types";
 import { card } from "@/fixtures";
 import { DRAW_STAGGER_MS } from "@/consts";
-import { boardEffects, drawDelays, handArrivals, type BoardEffect } from "./boardEffects";
+import { arrivalIndexes, boardEffects, drawDelays, handArrivals, type BoardEffect } from "./boardEffects";
 import type { Step } from "./replay";
 
 const unit = (id: string): Unit => ({ card: card(id), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false });
@@ -87,6 +87,17 @@ describe("boardEffects", () => {
 			{ kind: "protect", at: { row: "oppField", idx: 2 } },
 			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") },
 		]);
+	});
+	it("a return carries the hand index its owner was told; without it the field is absent", () => {
+		const before = view({ field: [unit("knight")] }, { field: [] });
+		const make = (extra: Partial<GameEvent>): Step => ({
+			entries: [ev(1, { type: "return", player: 0, card: card("knight"), slot: 0, ...extra })],
+			view: before,
+			legal: [],
+			before,
+		});
+		expect(boardEffects(make({ hand_idx: 0 }), 0)).toEqual([{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight"), handIdx: 0 }]);
+		expect(boardEffects(make({}), 0)[0]).toMatchObject({ kind: "return", handIdx: undefined });
 	});
 	it("mutual destroy resolves both slots from before", () => {
 		const before = view({ field: [unit("wolf_pup"), unit("knight")] }, { field: [unit("archer"), unit("wolf_pup")] });
@@ -337,5 +348,51 @@ describe("handArrivals", () => {
 
 	it("is empty without a draw of yours", () => {
 		expect(handArrivals([{ kind: "draw", owner: "opponent" }, { kind: "shuffle", owner: "me" }], 3)).toEqual([]);
+	});
+});
+
+describe("handArrivals with a Thu hồi at a hand index", () => {
+	const back = (handIdx?: number): BoardEffect => ({ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight"), handIdx });
+	const draw = (id: string): BoardEffect => ({ kind: "draw", owner: "me", card: card(id) });
+
+	it("lands a return at hand_idx 0 in a hand of 3", () => {
+		expect(handArrivals([back(0)], 3)).toEqual([{ idx: 0, delay: 0 }]);
+	});
+
+	it("shifts an earlier drawn card right when the return goes in before it", () => {
+		const effects = [draw("slime"), back(1)];
+		// Hand of 4 after the step: 2 old cards, then the draw at 2, the return inserted at 1 pushes it to 3.
+		expect(handArrivals(effects, 4)).toEqual([
+			{ idx: 3, delay: 0 },
+			{ idx: 1, delay: 0 },
+		]);
+		const indexes = arrivalIndexes(effects, 4);
+		expect(indexes.get(effects[0])).toBe(3);
+		expect(indexes.get(effects[1])).toBe(1);
+	});
+
+	it("keeps a drawn card in place when the return goes in after it", () => {
+		const effects = [draw("slime"), back(3)];
+		expect(handArrivals(effects, 4).map((arrival) => arrival.idx)).toEqual([2, 3]);
+	});
+
+	it("gives two copies of one id in a step two different indexes", () => {
+		const effects = [back(0), back(0)];
+		const indexes = arrivalIndexes(effects, 3);
+		expect(new Set(indexes.values()).size).toBe(2);
+		expect([...indexes.values()].sort()).toEqual([0, 1]);
+	});
+
+	it("treats a missing hand_idx as the end of the hand", () => {
+		expect(handArrivals([draw("slime"), back()], 4).map((arrival) => arrival.idx)).toEqual([2, 3]);
+	});
+
+	it("keeps the draw stagger on the draw and zero on the return", () => {
+		const effects: BoardEffect[] = [{ kind: "draw", owner: "opponent" }, draw("slime"), back(0)];
+		expect(drawDelays(effects, "me")).toEqual([DRAW_STAGGER_MS, 0]);
+		expect(handArrivals(effects, 3)).toEqual([
+			{ idx: 2, delay: DRAW_STAGGER_MS },
+			{ idx: 0, delay: 0 },
+		]);
 	});
 });

@@ -190,6 +190,8 @@ export interface GameEvent {
   label?: string;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;
+  /** `return` events: where the card went in its owner's hand; sent only to that owner (EFX-021). */
+  hand_idx?: number;
   /** Where an effect summon took the card from; "deck" or "grave" (EFX-006); absent for a hand summon. */
   from?: "deck" | "grave";
   /** Attack events: ATK/DEF change the target takes for this battle, e.g. "-2/-2" (Dark Knight). */

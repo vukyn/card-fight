@@ -10,6 +10,6 @@ export const ANCHOR = {
 	pile: (owner: AnchorOwner, kind: "deck" | "discard") => `[data-region="${owner === "me" ? "myField" : "oppField"}"] [data-pile="${kind}"]`,
 	/** Your hand row, or the opponent's hand counter (its hand is never drawn). */
 	hand: (owner: AnchorOwner) => (owner === "me" ? '[data-region="hand"]' : '[data-who="opponent"] [data-hand-count]'),
-	/** A card of your hand by id; the last match is the newest card. */
-	handCard: (id: string) => `[data-region="hand"] [data-card="${CSS.escape(id)}"]`,
+	/** The card at index `idx` of your hand row. */
+	handAt: (idx: number) => `[data-region="hand"] [data-hand-idx="${idx}"]`,
 };
