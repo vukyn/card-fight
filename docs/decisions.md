@@ -40,6 +40,13 @@ Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-heal-design.md`, plan
 
 Shipped: Lua API v8 (`ctx.heal(n)`, `n` 1-99, returns the HP gained; `ctx.max_hp()`); `effectAPI.Heal` / `MaxHP` and `Game.MaxHP`; event `heal` (player = owner, card, `amount` = HP gained), emitted only when the gain is above 0 and public in every view; it is not negative damage, so `damage`, `hp_zero`, Bất tử and game over never see it. The agent prompt explains the event, the owner-only rule, the battle order and the cap (`{{.StartHP}}`, `TestPromptHeal`). UI: a log line (`log.heal`), a "+N" rising from the HP box (`stat.heal`, also under reduced motion), the rules guide text, and the story `OpponentHealReplay`. Still open: the cards that use it, `EFX-025` and `EFX-026`.
 
+## `CRD-004`
+
+**`undying: -1` failed to load with "undying -1 out of range 1-9", but 0 is valid (it means no Bất tử).**
+
+Raised 2026-11-26 in the final review of `EFX-012`. Cosmetic: the value was refused correctly; only the message was misleading.
+Closed 2026-11-26: the load error now reads `undying -1 out of range 0-9 (0 = none)`, matching the accepted range. `TestUndyingParsed` asserts the new wording for both `-1` and `10`.
+
 ## `CRD-005`
 
 **Cards had no faction (Phe), so a deck theme existed only through name matching ("Goblin" in the name).**

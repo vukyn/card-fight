@@ -615,7 +615,7 @@ func TestUndyingParsed(t *testing.T) {
 		t.Fatalf("Undying = %d", pool["x"].Undying)
 	}
 	for _, bad := range []string{"    undying: 10\n", "    undying: -1\n"} {
-		if _, _, err := poolWithCard(t, bad); err == nil || !strings.Contains(err.Error(), `card "x" undying`) {
+		if _, _, err := poolWithCard(t, bad); err == nil || !strings.Contains(err.Error(), `card "x" undying`) || !strings.Contains(err.Error(), "out of range 0-9 (0 = none)") {
 			t.Fatalf("%q: err = %v", bad, err)
 		}
 	}

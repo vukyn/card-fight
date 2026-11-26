@@ -402,7 +402,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			card.Taunt = c.Taunt
 			if c.Undying < 0 || c.Undying > maxUndying {
-				return nil, nil, nil, fmt.Errorf("%s: card %q undying %d out of range 1-%d", f, c.ID, c.Undying, maxUndying)
+				return nil, nil, nil, fmt.Errorf("%s: card %q undying %d out of range 0-%d (0 = none)", f, c.ID, c.Undying, maxUndying)
 			}
 			card.Undying = c.Undying
 			card.Recall = c.Recall
