@@ -370,7 +370,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Mưa rừng:** heal 4 HP.
       - **Rễ cây:** a Rừng monster gets +2 DEF until your next turn. A DEF bonus does not exist yet.
       **Gaps:** a finisher; today the faction heals but closes slowly.
-      `CRD-005` shipped (`faction = "forest"`). Still needs `EFX-024` (heal).
+      `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`).
 
 - [ ] `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
