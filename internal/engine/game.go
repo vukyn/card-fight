@@ -29,6 +29,12 @@ type Game struct {
 	decision *Decision // the open decision; while set only its decider may act
 	// decisionSrc is the field unit whose activation offered the open decision, or nil.
 	decisionSrc *selfSource
+	// decisionGrave is the graveyard card whose Dưới mộ activation offered the open decision, or nil.
+	decisionGrave *graveSource
+	// graveSrcs are the Dưới mộ sources dropGraveMark keeps aligned: the latest graveyard
+	// activation's. An activation is legal only with no decision open or queued, so every older
+	// source is spent by then and is dropped.
+	graveSrcs []*graveSource
 
 	rng *rand.Rand
 	log []Event

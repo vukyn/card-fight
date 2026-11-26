@@ -151,9 +151,13 @@ func (g *Game) activate(p PlayerID, act *Action) {
 	}
 	g.graveUsed[p][act.GraveIdx] = true
 	c := g.discard[p][act.GraveIdx]
+	// The activated card is remembered by index, kept aligned by dropGraveMark, so SummonSelf
+	// takes exactly this copy. No decision is open or queued here, so older sources are spent.
+	gs := &graveSource{owner: p, idx: act.GraveIdx, card: c}
+	g.graveSrcs = []*graveSource{gs}
 	g.emit(Event{Player: p, Type: EvActivate, Card: &c, Detail: fmt.Sprintf("grave:%d", act.GraveIdx)})
 	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
-	g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard}, p, c, TriggerFromGraveyard)
+	g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard, grave: gs}, p, c, TriggerFromGraveyard)
 }
 
 // summonActions lists every summon p may make this turn: nil once the turn's summon is used.
@@ -422,5 +426,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.offers = nil
 	g.decision = nil
 	g.decisionSrc = nil
+	g.decisionGrave = nil
+	g.graveSrcs = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

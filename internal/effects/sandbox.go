@@ -19,6 +19,10 @@ import (
 //
 // Lua API v8: v7 plus ctx.heal(n) (acting hooks only, capped at the Ruleset's StartHP) and the
 // read-only ctx.max_hp().
+//
+// Lua API v9: v8 plus ctx.summon_self(slot, stance): a from_graveyard effect moves exactly the
+// activated graveyard card to the field (Triệu hồi ĐB rules), only in on_activate or in on_choice
+// of a decision that activation offered.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -250,6 +254,21 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		}
 		if err := api.SummonCard(zone, id, slot, engine.Stance(stance)); err != nil {
 			L.RaiseError("summon_card: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("summon_self", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "summon_self(slot, stance)", 2)
+		if (hook != hookActivate && hook != hookChoice) || trigger != cards.TriggerFromGraveyard {
+			L.RaiseError("summon_self is only allowed in %s or %s of a %s effect, not in %s (trigger %s)", hookActivate, hookChoice, cards.TriggerFromGraveyard, hook, trigger)
+		}
+		slot := intArg(L, "summon_self", 1, "slot", 0, maxSlot)
+		stance := stringArg(L, "summon_self", 2, "stance")
+		if stance != string(engine.StanceAttack) && stance != string(engine.StanceDefense) {
+			L.RaiseError("summon_self: stance must be \"attack\" or \"defense\", got %q", stance)
+		}
+		if err := api.SummonSelf(slot, engine.Stance(stance)); err != nil {
+			L.RaiseError("summon_self: %v", err)
 		}
 		return 0
 	}))

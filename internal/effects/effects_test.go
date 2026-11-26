@@ -41,6 +41,9 @@ type recAPI struct {
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
 	summonErr error
 
+	selfSummons   []string // "<slot>:<stance>" per SummonSelf call that succeeded
+	selfSummonErr error    // SummonSelf's error, when set
+
 	handMatches []engine.Presence // filter per HandCards call
 	count       int               // CountOwnField's answer
 	countArgs   []string          // "<name>|<contains>|<excludeSelf>" ("faction=<id>|<excludeSelf>" for a faction filter) per CountOwnField call
@@ -121,6 +124,14 @@ func (a *recAPI) HasCard(zone engine.Zone, id string) bool { return a.has[string
 func (a *recAPI) SummonCard(zone engine.Zone, id string, slot int, stance engine.Stance) error {
 	a.summons = append(a.summons, fmt.Sprintf("%s:%s:%d:%s", zone, id, slot, stance))
 	return a.summonErr
+}
+
+func (a *recAPI) SummonSelf(slot int, stance engine.Stance) error {
+	if a.selfSummonErr != nil {
+		return a.selfSummonErr
+	}
+	a.selfSummons = append(a.selfSummons, fmt.Sprintf("%d:%s", slot, stance))
+	return nil
 }
 
 func (a *recAPI) Counter(kind string) int { return a.counters[kind] }
