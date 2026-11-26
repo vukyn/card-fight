@@ -42,7 +42,7 @@ Battle:
 - Field đối phương có quái thì phải chọn 1 quái làm mục tiêu. Field không còn quái nào thì đánh thẳng, trừ HP bằng ATK.
 - Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.
 - Quái có **Bất tử (N)** còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính, và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.
-- Quái có **Thu hồi** sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về.
+- Quái có **Thu hồi** sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle
@@ -79,7 +79,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).
 - **Khiêu khích**: khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.
 - **Bất tử (N)**: mỗi lượt, N lần đầu quái này bị phá trong battle thì nó ở lại trên field (khiên trên ô cho biết còn lượt). Sát thương vẫn tính.
-- **Thu hồi**: sau khi quái này đánh xong mà vẫn còn trên field, nó trở về tay người sở hữu.
+- **Thu hồi**: sau khi quái này đánh xong mà vẫn còn trên field, nó trở về một vị trí ngẫu nhiên trên tay người sở hữu.
 - **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
 - **Cuối lượt**: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.
 - **Mỗi lượt**: hiệu ứng chủ động của quái đang trên field, kích hoạt một lần mỗi lượt.

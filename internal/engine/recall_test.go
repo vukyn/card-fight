@@ -1,7 +1,11 @@
 package engine
 
 import (
+	"encoding/json"
+	"math/rand/v2"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -12,7 +16,7 @@ func recallUnit(atk, def int, st Stance) *Unit {
 	return u
 }
 
-// expectReturned checks the recaller left slot 0 for the end of seat 0's hand, through one
+// expectReturned checks the recaller left slot 0 for a random position of seat 0's hand, through one
 // `return` event and no destroy of its own.
 func expectReturned(t *testing.T, g *Game, evs []Event, handBefore, discardBefore int) {
 	t.Helper()
@@ -20,8 +24,14 @@ func expectReturned(t *testing.T, g *Game, evs []Event, handBefore, discardBefor
 		t.Fatalf("still on the field: %+v", g.fields[0][0])
 	}
 	hand := g.hands[0]
-	if len(hand) != handBefore+1 || hand[len(hand)-1].ID != "assassin" {
-		t.Fatalf("hand %v", hand)
+	idx := -1
+	for _, e := range evs {
+		if e.Type == EvReturn && e.HandIdx != nil {
+			idx = *e.HandIdx
+		}
+	}
+	if len(hand) != handBefore+1 || idx < 0 || idx >= len(hand) || hand[idx].ID != "assassin" {
+		t.Fatalf("hand %v idx %d", hand, idx)
 	}
 	if len(g.discard[0]) != discardBefore {
 		t.Fatalf("discard %v", g.discard[0])
@@ -139,5 +149,88 @@ func TestRecallIntoFullHand(t *testing.T) {
 	expectReturned(t, g, evs, 5, len(g.discard[0]))
 	if len(g.hands[0]) != 6 {
 		t.Fatalf("hand %d", len(g.hands[0]))
+	}
+}
+
+// returnIdx runs a Thu hồi attack for seat 0 on a game seeded with seed and a hand of n cards.
+func returnIdx(t *testing.T, seed uint64, n int) (idx int, hand []Card, before []Card, evs []Event) {
+	t.Helper()
+	g := effectDuel(t, nil, recallUnit(5, 2, StanceAttack), nil)
+	g.setField(1)
+	g.rng = rand.New(rand.NewPCG(seed, seed))
+	g.hands[0] = deckOf(n, 1, 1)
+	before = slices.Clone(g.hands[0])
+	evs = mustApply(t, g, 0, "attack:0:direct")
+	for _, e := range evs {
+		if e.Type == EvReturn {
+			if e.HandIdx == nil {
+				t.Fatal("return without hand_idx")
+			}
+			idx = *e.HandIdx
+		}
+	}
+	return idx, g.hands[0], before, evs
+}
+
+func TestRecallInsertsAtHandIdxKeepingOrder(t *testing.T) {
+	for seed := uint64(1); seed <= 20; seed++ {
+		idx, hand, before, _ := returnIdx(t, seed, 4)
+		if hand[idx].ID != "assassin" {
+			t.Fatalf("seed %d: hand %v idx %d", seed, hand, idx)
+		}
+		rest := slices.Delete(slices.Clone(hand), idx, idx+1)
+		if !reflect.DeepEqual(rest, before) {
+			t.Fatalf("seed %d: order changed %v vs %v", seed, rest, before)
+		}
+	}
+}
+
+func TestRecallLandsBeforeTheEndForSomeSeed(t *testing.T) {
+	for seed := uint64(1); seed <= 40; seed++ {
+		if idx, _, before, _ := returnIdx(t, seed, 4); idx < len(before) {
+			return
+		}
+	}
+	t.Fatal("every return landed at the end")
+}
+
+func TestRecallIdxDeterministicPerSeed(t *testing.T) {
+	a, _, _, _ := returnIdx(t, 7, 4)
+	b, _, _, _ := returnIdx(t, 7, 4)
+	if a != b {
+		t.Fatalf("%d != %d", a, b)
+	}
+}
+
+func TestRecallEmptyHandIdxZero(t *testing.T) {
+	idx, hand, _, _ := returnIdx(t, 3, 0)
+	if idx != 0 || len(hand) != 1 {
+		t.Fatalf("idx %d hand %v", idx, hand)
+	}
+}
+
+func TestViewEventsHandIdxOwnerOnly(t *testing.T) {
+	_, _, _, evs := returnIdx(t, 5, 3)
+	owner, other := ViewEvents(evs, 0), ViewEvents(evs, 1)
+	for i, e := range evs {
+		if e.Type != EvReturn {
+			continue
+		}
+		if owner[i].HandIdx == nil || *owner[i].HandIdx != *e.HandIdx {
+			t.Fatalf("owner lost hand_idx: %+v", owner[i])
+		}
+		if owner[i].HandIdx == e.HandIdx {
+			t.Fatal("owner copy shares the pointer")
+		}
+		if other[i].HandIdx != nil {
+			t.Fatalf("other kept hand_idx: %+v", other[i])
+		}
+		raw, _ := json.Marshal(other[i])
+		if strings.Contains(string(raw), "hand_idx") {
+			t.Fatalf("json leaks: %s", raw)
+		}
+		if other[i].Card == nil || other[i].Slot == nil {
+			t.Fatal("return stays public otherwise")
+		}
 	}
 }

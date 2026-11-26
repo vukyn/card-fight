@@ -131,3 +131,68 @@ func TestWolfPupAgentSeesOwnPrivateStep(t *testing.T) {
 		t.Errorf("agent legal_actions lack its choices: %s", legal)
 	}
 }
+
+// TestRecallHandIdxHiddenFromAgent: the human's Thu hồi card returns to a random hand position;
+// no MCP result for the agent seat carries that index, though the return itself stays public.
+func TestRecallHandIdxHiddenFromAgent(t *testing.T) {
+	recaller := engine.Card{ID: "assassin", Name: "Assassin", ATK: 5, DEF: 2, Recall: true}
+	size := engine.DefaultRuleset().DeckSize
+	decks := [2][]engine.Card{slices.Repeat([]engine.Card{recaller}, size), slices.Repeat([]engine.Card{recaller}, size)}
+	for seed := int64(1); seed < 200; seed++ {
+		g, err := engine.New(engine.DefaultRuleset(), decks, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		if g.Current() != 0 {
+			continue
+		}
+		do := func(seat engine.PlayerID, id string) {
+			t.Helper()
+			if _, err := g.Apply(seat, id); err != nil {
+				t.Fatalf("apply %d %s: %v", seat, id, err)
+			}
+		}
+		pass := func(seat engine.PlayerID) {
+			t.Helper()
+			do(seat, "end_turn")
+			for _, a := range g.LegalActions(seat) {
+				if a.ID == "discard:0" {
+					do(seat, "discard:0")
+					break
+				}
+			}
+		}
+		do(0, "summon:0:0:attack")
+		pass(0)
+		pass(1)
+		do(0, "to_battle")
+		do(0, "attack:0:direct")
+		m, cs, _ := connect(t, g)
+		hv, _ := m.View(0)
+		returned := false
+		for _, e := range g.Log() {
+			if e.Type == engine.EvReturn && e.HandIdx != nil {
+				returned = true
+			}
+		}
+		if !returned || hv.Me.Hand == nil {
+			t.Fatal("setup: no return event with hand_idx in the engine log")
+		}
+		for _, tool := range []string{"get_state", "get_history"} {
+			var args map[string]any
+			if tool == "get_history" {
+				args = map[string]any{"since_turn": 0}
+			}
+			txt, _ := call(t, cs, tool, args)
+			if strings.Contains(txt, "hand_idx") {
+				t.Errorf("%s leaks hand_idx: %s", tool, txt)
+			}
+			if tool == "get_history" && !strings.Contains(txt, `"return"`) {
+				t.Errorf("get_history lost the public return event: %s", txt)
+			}
+		}
+		return
+	}
+	t.Fatal("no seed with seat 0 first")
+}

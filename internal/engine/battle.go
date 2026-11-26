@@ -1,6 +1,9 @@
 package engine
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // resolveAttack applies spec section 5 battle table. Indices were validated by LegalActions.
 // A targeted defender destroys itself before the battle: no battle, no HP lost, and the
@@ -69,7 +72,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	g.recall(p, ai, atkUnit)
 }
 
-// recall returns a Thu hồi attacker to the end of its owner's hand once its battle or direct
+// recall returns a Thu hồi attacker to a random position of its owner's hand once its battle or direct
 // attack has resolved, if that same unit is still in its slot and the game is not over. It is
 // not a destroy: no Bị phá, no Xuống mộ; what the unit gained on the field is lost. A targeted
 // self-destruct is no battle, so that branch never calls it.
@@ -79,8 +82,11 @@ func (g *Game) recall(p PlayerID, ai int, atkUnit *Unit) {
 	}
 	c, slot := atkUnit.Card, ai
 	g.fields[p][ai] = nil
-	g.hands[p] = append(g.hands[p], c)
-	g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot})
+	// The index is drawn after the slot empties and before the insert; the rest of the hand
+	// keeps its order. Only the owner learns it (ViewEvents).
+	handIdx := g.rng.IntN(len(g.hands[p]) + 1)
+	g.hands[p] = slices.Insert(g.hands[p], handIdx, c)
+	g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, HandIdx: &handIdx})
 }
 
 // attackMod runs the attacker's Khi tấn công hook when its card has an attack effect and the

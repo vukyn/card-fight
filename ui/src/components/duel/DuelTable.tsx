@@ -515,7 +515,7 @@ export function DuelTable({
 			{rects.hpCursor && <Ring rect={rects.hpCursor} color="cursor.ring" />}
 			{rects.replayFrom && <Ring rect={rects.replayFrom} color="replay.arrow" />}
 			{rects.replayFrom && rects.replayTo && <ReplayArrow from={rects.replayFrom} to={rects.replayTo} />}
-			{effects && <EffectsLayer effects={effects} reducedMotion={reducedMotion} catalog={catalog} />}
+			{effects && <EffectsLayer effects={effects} handLength={me.hand?.length ?? 0} reducedMotion={reducedMotion} catalog={catalog} />}
 			{menu && rects.cursor && rects.table && (
 				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
 					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} card={pointed.card} />

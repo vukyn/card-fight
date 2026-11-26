@@ -100,12 +100,12 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Thu hồi:**
 - `recall` runs last in `resolveAttack`, after a direct attack or a resolved battle: after Tiêu diệt and `after_attack`, never in the `targeted` branch, never after game over.
-- If the same `*Unit` is still in its slot, the card goes to the end of its owner's hand and the engine logs `return` (player = owner, card, slot). The event is public.
+- If the same `*Unit` is still in its slot, the card is inserted at a random position of its owner's hand (`g.rng.IntN(len(hand)+1)`, one draw per return) and the engine logs `return` (player = owner, card, slot, `hand_idx`). The event is public, but `hand_idx` stays only in the owner's own view (`ViewEvents` clears it for the other seat; `log.jsonl` keeps it).
 
 **UI:**
 - Chips `Bất tử (N)` / `Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.
-- `return` flies the card to the hand, and the hand hides it until it lands (`drawDelays`).
+- `return` flies the card to the hand. Each own-hand flight aims at its arrival index from `handArrivals` (draw = end, return = insert at `hand_idx`), and the hand hides the card until it lands (`EFX-021`, `WEB-017`).
 
 ### Match opening (`RUL-008`)
 
