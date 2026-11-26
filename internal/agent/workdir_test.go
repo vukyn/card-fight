@@ -483,3 +483,23 @@ func TestPromptFactions(t *testing.T) {
 		t.Error("prompt still describes Goblin Queen by name")
 	}
 }
+
+// TestPromptSpells: the agent learns spell cards, the cast action, when it is legal,
+// that it uses no summon, the graveyard rule, Lục túi's private choice and the
+// "trên sân" wording.
+func TestPromptSpells(t *testing.T) {
+	m := newTestMatch(t, "m-spells")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"cast:<hand>", "Lá Phép", "Main 1", "không dùng lượt triệu hồi", "xuống mộ", "Lục túi", "trên sân của bạn"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

@@ -83,3 +83,21 @@ func TestPlayDescriptionGivesFullATK(t *testing.T) {
 	}
 	t.Fatal("no play tool")
 }
+
+// TestPlayDescriptionMentionsCast: the play tool lists the cast action id.
+func TestPlayDescriptionMentionsCast(t *testing.T) {
+	_, cs, _ := setup(t, true)
+	res, err := cs.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range res.Tools {
+		if tool.Name == "play" {
+			if !strings.Contains(tool.Description, "cast:<hand>") {
+				t.Fatalf("play description: %s", tool.Description)
+			}
+			return
+		}
+	}
+	t.Fatal("no play tool")
+}
