@@ -198,14 +198,26 @@ export const KillDrawThenReturn: Story = {
 		await expect(at(2)).not.toHaveAttribute("data-arriving");
 		await expect(getComputedStyle(at(1)!).opacity).toBe("0");
 		await expect(getComputedStyle(at(3)!).opacity).toBe("0");
-		// Each flight is on screen, and the two arriving cards sit in hand order (return before draw).
-		await waitFor(() => expect(query('[data-effect="return"]')).not.toBeNull());
-		await waitFor(() => expect(query('[data-effect="draw"]')).not.toBeNull());
-		const left = (element: Element) => element.getBoundingClientRect().left;
-		await expect(left(at(1)!)).toBeLessThan(left(at(3)!));
-		// Both flying copies are gone once the flights land.
-		await waitFor(() => expect(query('[data-effect="return"]')).toBeNull(), { timeout: 3000 });
-		await waitFor(() => expect(query('[data-effect="draw"]')).toBeNull(), { timeout: 3000 });
+		// Each flight, frozen at the end of its run, sits over the hand card it arrives at.
+		const centre = (element: Element) => {
+			const box = element.getBoundingClientRect();
+			return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+		};
+		const flightEnd = async (kind: "return" | "draw") => {
+			await waitFor(() => expect(query(`[data-effect="${kind}"]`)).not.toBeNull());
+			const flight = query(`[data-effect="${kind}"]`)!;
+			const animation = flight.getAnimations({ subtree: true }).find((candidate) => candidate instanceof CSSAnimation && candidate.animationName === "boardFly")!;
+			animation.pause();
+			animation.currentTime = Number(animation.effect!.getComputedTiming().endTime) - 1;
+			return centre(flight);
+		};
+		const near = (flight: { x: number; y: number }, idx: number) => {
+			const target = centre(at(idx)!);
+			expect(Math.abs(flight.x - target.x)).toBeLessThan(20);
+			expect(Math.abs(flight.y - target.y)).toBeLessThan(20);
+		};
+		near(await flightEnd("return"), 1);
+		near(await flightEnd("draw"), 3);
 	},
 };
 

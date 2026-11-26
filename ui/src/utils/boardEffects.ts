@@ -164,8 +164,8 @@ function arrivalsOf(effects: BoardEffect[], owner: EffectOwner, handLength: numb
 			arrivals.push({ effect, idx: -1, delay: 0 });
 		}
 	}
-	// The hand only grows within a step (an attack step never removes a hand card), so the cards
-	// that were there before are the first `start` of the final hand.
+	// Any card leaving the hand in a step (a summon, a discard) comes before that step's arrivals
+	// (a Xuống mộ draw can follow it), so the cards already there are the first `start` of the final hand.
 	const start = handLength - arrivals.length;
 	arrivals.forEach((arrival, order) => {
 		const end = start + order;
