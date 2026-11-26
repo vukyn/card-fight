@@ -65,8 +65,11 @@ export interface SpellSlot {
  * (`token: true`) has none of them and is never in a deck or a pack.
  */
 export type CardInfo = Card & {
-  /** Every printing of the card; `image` is a ready-to-use URL (`/cards/img/<file>`), absent when it has no art. */
-  printings: { style: PrintingStyle; image?: string }[];
+  /**
+   * Every printing of the card; `image` is a ready-to-use URL (`/cards/img/<file>`), absent when it has no art.
+   * `focus_y` (0-100, % from the top) is where the art's subject sits; absent = the face's default (`CardArt`).
+   */
+  printings: { style: PrintingStyle; image?: string; focus_y?: number }[];
   /** Bare `.lua` file name of the card's effect script; absent when the card has no effect. */
   script?: string;
   /** True when the card's art prompt is recorded; omitted when it is not. */

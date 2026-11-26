@@ -34,10 +34,13 @@ type Series struct {
 }
 
 // Printing is one look of a card. Image is a bare file name inside <dir>/images
-// and may be empty.
+// and may be empty. FocusY (`focus_y`, 0-100) is where the art's subject sits
+// vertically, in percent from the top: the UI crops a window of the art around it
+// (CSS object-position). nil = the UI's default for that face.
 type Printing struct {
-	Style string `json:"style"`
-	Image string `json:"image,omitempty"`
+	Style  string `json:"style"`
+	Image  string `json:"image,omitempty"`
+	FocusY *int   `json:"focus_y,omitempty"`
 }
 
 // Token is a card an effect summons. It is declared in the card data but is never in
@@ -128,8 +131,9 @@ func bodyRepeatsKeyword(text string) bool {
 }
 
 type printingYAML struct {
-	Style string `yaml:"style"`
-	Image string `yaml:"image"`
+	Style  string `yaml:"style"`
+	Image  string `yaml:"image"`
+	FocusY *int   `yaml:"focus_y"` // pointer: an absent key (UI default) is told from 0 (top)
 }
 
 type cardYAML struct {
@@ -634,7 +638,10 @@ func parsePrintings(dir, f, kind, id string, in []printingYAML) ([]Printing, err
 				log.Printf("cards: %s %q printing %q declares image %q but %v", kind, id, p.Style, image, err)
 			}
 		}
-		printings = append(printings, Printing{Style: p.Style, Image: image})
+		if p.FocusY != nil && (*p.FocusY < 0 || *p.FocusY > 100) {
+			return nil, fmt.Errorf("%s: %s %q printing %q focus_y must be 0-100", f, kind, id, p.Style)
+		}
+		printings = append(printings, Printing{Style: p.Style, Image: image, FocusY: p.FocusY})
 	}
 	return printings, nil
 }

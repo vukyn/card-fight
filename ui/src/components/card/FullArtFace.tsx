@@ -49,7 +49,7 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
  * shape (arched top / cut corners, the tone showing around it) and a thin tone strip in place of the
  * stat chips.
  */
-export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
+export function FullArtFace({ card, image, focusY, rarity, size, atkBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -81,11 +81,11 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 					bg="fullart.pattern"
 					css={type === "spell" ? { borderRadius: "50% 50% 0 0 / 16% 16% 0 0" } : { clipPath: chamfer(`calc(${CHAMFER[size]} * 1.4)`) }}
 				>
-					<CardArt src={image} alt="" fit="bleed" />
+					<CardArt src={image} alt="" fit="bleed" focusY={focusY} />
 				</Box>
 			) : (
 				<Box position="absolute" inset="0">
-					<CardArt src={image} alt="" fit="bleed" />
+					<CardArt src={image} alt="" fit="bleed" focusY={focusY} />
 				</Box>
 			)}
 			<Box

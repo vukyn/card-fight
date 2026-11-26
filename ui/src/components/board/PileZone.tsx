@@ -78,7 +78,7 @@ export function PileZone({ kind, count, top, art, onOpen, labelPlacement = "bott
 				) : (
 					<Box position="relative">
 						{showTop ? (
-							<CardFace card={top} image={art?.image} style={art?.style ?? "normal"} rarity={art?.info?.rarity} size="board" />
+							<CardFace card={top} image={art?.image} focusY={art?.focusY} style={art?.style ?? "normal"} rarity={art?.info?.rarity} size="board" />
 						) : (
 							<CardBack size="board" />
 						)}

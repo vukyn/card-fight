@@ -184,7 +184,7 @@ function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "
 			animationFillMode="both"
 			filter="drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6))"
 		>
-			{shown && art ? <CardFace card={shown} image={art.image} style={art.style} rarity={art.info?.rarity} size="board" /> : <CardBack size="board" />}
+			{shown && art ? <CardFace card={shown} image={art.image} focusY={art.focusY} style={art.style} rarity={art.info?.rarity} size="board" /> : <CardBack size="board" />}
 		</Box>
 	);
 }

@@ -7,6 +7,8 @@ export type CardState = "idle" | "cursor" | "selected" | "dimmed" | "used";
 export interface FaceProps {
 	card: Card;
 	image?: string;
+	/** Vertical art focus, 0-100 % from the top (`focus_y`); absent = `CardArt`'s default for the face. */
+	focusY?: number;
 	/** Drawn as a small mark in the face's corner; absent when the catalogue has no entry for the card. */
 	rarity?: Rarity;
 	size: CardSize;

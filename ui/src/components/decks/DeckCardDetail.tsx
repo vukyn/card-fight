@@ -35,7 +35,7 @@ export function DeckCardDetail({ card, keywords, factions, owned, printing, onCh
 			<FactionLine faction={card.faction} factions={factions} />
 			<Flex justify="center">
 				<Box w="56">
-					<CardFace card={cardOf(card)} image={face?.image} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
+					<CardFace card={cardOf(card)} image={face?.image} focusY={face?.focus_y} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
 				</Box>
 			</Flex>
 			<Stack gap="1">

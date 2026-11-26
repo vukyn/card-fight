@@ -88,6 +88,15 @@ describe("cardArt for tokens", () => {
 		expect(foil.image).toBeUndefined();
 	});
 
+	it("carries the printing's own focus_y, 0 included; absent stays absent", () => {
+		const focused: CardInfo = { ...slimeToken, printings: [{ style: "normal", image: "/n.webp", focus_y: 0 }, { style: "manga", image: "/m.webp" }] };
+		const cat = { ...catalog, slime_token: focused };
+		expect(cardArt(cat, token("normal")).focusY).toBe(0);
+		expect("focusY" in cardArt(cat, token("manga"))).toBe(false);
+		// The fallback to normal never borrows another printing's focus.
+		expect("focusY" in cardArt(cat, token("foil"))).toBe(false);
+	});
+
 	it("token missing printing falls back to normal art", () => {
 		const art = cardArt(tokenCatalog, token(undefined));
 		expect(art).toEqual({ style: "normal", image: "/cards/img/slime_token.webp", info: slimeToken });

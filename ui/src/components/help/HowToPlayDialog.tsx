@@ -127,7 +127,7 @@ function ExampleCard({
 	const art = cardArt(catalog, card);
 	return (
 		<Box position="relative" flexShrink={0}>
-			<CardFace card={card} image={art.image} style={art.style} rarity={art.info?.rarity} size={size} stance={stance} state={destroyed ? "used" : "idle"} keywords={keywords} />
+			<CardFace card={card} image={art.image} focusY={art.focusY} style={art.style} rarity={art.info?.rarity} size={size} stance={stance} state={destroyed ? "used" : "idle"} keywords={keywords} />
 			{destroyed && (
 				<Text
 					data-destroyed
@@ -588,7 +588,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start">
 				<Figure caption="Chữ hiệu ứng chỉ hiện ở khung chi tiết, khi con trỏ nằm trên lá.">
 					<Box w="48">
-						<CardFace card={scout} image={art.image} style={art.style} rarity={art.info?.rarity} size="detail" keywords={keywords} />
+						<CardFace card={scout} image={art.image} focusY={art.focusY} style={art.style} rarity={art.info?.rarity} size="detail" keywords={keywords} />
 					</Box>
 				</Figure>
 				<Stack gap="3">
@@ -610,7 +610,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 			<Grid templateColumns={{ base: "1fr", md: "auto 1fr" }} gap="5" alignItems="start" data-testid="slime-effect">
 				<Figure caption="Slime: hiệu ứng hỏi người sở hữu chọn.">
 					<Box w="48">
-						<CardFace card={slime} image={slimeArt.image} style={slimeArt.style} rarity={slimeArt.info?.rarity} size="detail" keywords={keywords} />
+						<CardFace card={slime} image={slimeArt.image} focusY={slimeArt.focusY} style={slimeArt.style} rarity={slimeArt.info?.rarity} size="detail" keywords={keywords} />
 					</Box>
 				</Figure>
 				<Stack gap="3">

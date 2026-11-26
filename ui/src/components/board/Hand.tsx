@@ -53,7 +53,7 @@ export function Hand({ cards, catalog, cursorIdx, actionableIdxs, arriving = [] 
 					>
 						<VisuallyHidden>{cardLabel(card)}</VisuallyHidden>
 						<Box aria-hidden boxShadow="-4px 0 10px rgba(0, 0, 0, 0.35)" rounded="7px">
-							<CardFace card={card} image={art.image} style={art.style} rarity={art.info?.rarity} size="hand" state={state} />
+							<CardFace card={card} image={art.image} focusY={art.focusY} style={art.style} rarity={art.info?.rarity} size="hand" state={state} />
 						</Box>
 					</Box>
 				);

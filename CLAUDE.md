@@ -398,6 +398,13 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
+  **Art focus:** a printing may set `focus_y: 0-100` (vertical %, from the top; out of range stops the load;
+  `cards.Printing.FocusY`, `*int` so 0 is kept), served as `printings[].focus_y` (omitted when unset). `CardArt`
+  crops with `object-fit: cover` at `object-position: 50% <focus_y>%`; unset = `DEFAULT_FOCUS_Y`: 20 for the framed
+  windows (normal, foil, colorless, manga), which are wider than the portrait art, so a figure's head stays in;
+  50 for full art. Set it only for an art the default still cuts (Squire: 10 on normal + foil). `cardArt()` and the
+  catalog / deck builder pass it to `CardFace` as `focusY`. Guards: `TestPrintingFocusY`, `TestAPICardsShape`,
+  `cardArt.test.ts`, story `Card/CardFace` `ArtFocus`.
   **Tokens** are declared in a card file's top-level `tokens:` list (`id` ending in `_token`, `name`, `atk`,
   `def`, `printings` with `normal` first; no `no`/`rarity`/`effect`, strict decoding). Token ids are unique
   across cards and tokens; a token is never in the pool, a deck or a pack (a deck line naming one is a load

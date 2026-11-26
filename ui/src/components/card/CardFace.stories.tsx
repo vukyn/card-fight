@@ -1126,3 +1126,43 @@ export const StoneGolemArt: Story = {
 		});
 	},
 };
+
+/**
+ * Art focus (`focus_y`): the framed windows (normal, foil, manga) crop a portrait art top and bottom, so they
+ * default to 20% from the top to keep a figure's head; full art stays centred (50%). A printing's `focus_y`
+ * overrides both: the owner's Squire uses 10 on normal and foil.
+ */
+const FOCUS_STYLES: PrintingStyle[] = ["normal", "manga", "fullart"];
+
+export const ArtFocus: Story = {
+	render: () => (
+		<Stack p="6" gap="4">
+			{[undefined, 10].map((focusY) => (
+				<Flex key={String(focusY)} gap="6" wrap="wrap" align="flex-start" data-focus-row={focusY ?? "default"}>
+					{FOCUS_STYLES.map((style) => (
+						<Labeled key={style} caption={`${PRINTING_LABEL[style]}, focus_y ${focusY ?? "mặc định"}`}>
+							<Box w="208px">
+								<CardFace card={card("squire")} image="/cards/img/squire.webp" focusY={focusY} style={style} rarity="common" size="detail" />
+							</Box>
+						</Labeled>
+					))}
+				</Flex>
+			))}
+		</Stack>
+	),
+	play: async ({ canvasElement }) => {
+		const focus = (row: string) =>
+			[...canvasElement.querySelectorAll<HTMLImageElement>(`[data-focus-row="${row}"] img`)].map((img) => [img.dataset.focusY, getComputedStyle(img).objectPosition]);
+		await waitFor(() => expect(focus("default")).toHaveLength(FOCUS_STYLES.length));
+		await expect(focus("default")).toEqual([
+			["20", "50% 20%"],
+			["20", "50% 20%"],
+			["50", "50% 50%"],
+		]);
+		await expect(focus("10")).toEqual([
+			["10", "50% 10%"],
+			["10", "50% 10%"],
+			["10", "50% 10%"],
+		]);
+	},
+};
