@@ -120,3 +120,20 @@ export const FactionNoneOnToken: Story = {
 		await expect(canvasElement.querySelector("[data-faction]")).toBeNull();
 	},
 };
+
+/** The cost on the face names the faction by its label, not its id. */
+export const FactionLabelInCost: Story = {
+	args: { card: card("goblin_queen"), art: cardArt(CATALOG, card("goblin_queen")) },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).toHaveTextContent("Phe Goblin");
+		await expect(canvasElement).not.toHaveTextContent("Phe goblin");
+	},
+};
+
+/** No catalogue entry (the cards list failed to load): the card's own faction still shows. */
+export const FactionWithoutCatalogue: Story = {
+	args: { card: card("goblin_scout") },
+	play: async ({ canvasElement }) => {
+		await expect(pheLine(canvasElement)).toBe("Phe: Goblin");
+	},
+};

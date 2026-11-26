@@ -45,7 +45,7 @@ export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, 
 	return (
 		<Stack gap="2" align="center">
 			<Box w="full" maxW="56">
-				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} keywords={keywords} />
+				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} keywords={keywords} factions={factions} />
 			</Box>
 			{/* A token has no collector's code and no rarity: its line just says what it is. */}
 			{collectorLine && (
@@ -53,8 +53,8 @@ export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, 
 					{collectorLine}
 				</Text>
 			)}
-			{/* No catalogue entry, or a token: no faction line. */}
-			{info && !info.token && !card.token && <FactionLine faction={info.faction} factions={factions} />}
+			{/* A token has no faction line; the view's own faction wins, so the line survives a failed cards list. */}
+			{!info?.token && !card.token && <FactionLine faction={card.faction ?? info?.faction} factions={factions} />}
 			<CounterPills counters={counters} extraAttacks={extraAttacks} />
 			{note && (
 				<Text fontSize="sm" color="panel.muted" textAlign="center">

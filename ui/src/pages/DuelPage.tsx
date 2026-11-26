@@ -282,6 +282,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				cards={(graveyard ?? lastGraveyardOwner) === "opponent" ? view.opponent.discard : view.me.discard}
 				legal={legal}
 				keywords={keywords}
+				factions={factions}
 				onActivate={(id) => {
 					// Only what the server offers is sent.
 					if (legal.some((entry) => entry.id === id)) play(id);
