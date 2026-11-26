@@ -36,8 +36,8 @@ export interface Card {
   printing?: PrintingStyle;
   /** A token an effect created (e.g. `Slime con`): never in a deck or pack, vanishes when destroyed; drawn with the token frame. */
   token?: boolean;
-  /** `spell` for a Lá Phép (no ATK/DEF shown; atk/def are 0); absent for a monster. */
-  type?: "spell";
+  /** `spell` for a Lá Phép (no ATK/DEF shown; atk/def are 0). `/api/cards` sends `monster` for a monster or token; duel views omit it for a monster. */
+  type?: "monster" | "spell";
   /** The spell's kind; present only when `type` is `spell`. `instant` resolves at once when cast. */
   spell?: "instant";
 }

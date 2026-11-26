@@ -409,7 +409,10 @@ func TestAPICardsSpellFields(t *testing.T) {
 	if spell["type"] != "spell" || spell["spell"] != "instant" {
 		t.Fatalf("spell type/spell = %v / %v", spell["type"], spell["spell"])
 	}
-	for _, key := range []string{"type", "spell"} {
+	if byID["slime"]["type"] != "monster" {
+		t.Fatalf("monster type = %v, want monster", byID["slime"]["type"])
+	}
+	for _, key := range []string{"spell"} {
 		if _, has := byID["slime"][key]; has {
 			t.Fatalf("monster has %s, must be omitted: %v", key, byID["slime"])
 		}

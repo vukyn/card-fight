@@ -389,14 +389,14 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   is served; any other path except `/api/`, `/ws/`, `/mcp/`, `/cards/` gets `index.html`. Those four
   prefixes answer a JSON 404 when unmatched, never the app shell. The whole thing sits inside
   `hostAllowList`. Server tests inject a fake UI through `Config.UI` (`fstest.MapFS`).
-- **Card images**: `GET /api/cards` lists each card with `effects` (`[{trigger, text}]`; only a card with an effect) and `printings[{style, image?}]` (`image` is a URL);
+- **Card images**: `GET /api/cards` lists each card with `type` (always: `monster` for a monster or token, `spell` for a Lá Phép, with `spell` = its kind), `effects` (`[{trigger, text}]`; only a card with an effect) and `printings[{style, image?}]` (`image` is a URL);
   `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.
   **Tokens** are declared in a card file's top-level `tokens:` list (`id` ending in `_token`, `name`, `atk`,
   `def`, `printings` with `normal` first; no `no`/`rarity`/`effect`, strict decoding). Token ids are unique
   across cards and tokens; a token is never in the pool, a deck or a pack (a deck line naming one is a load
-  error). `GET /api/cards` lists tokens too as `{id, name, atk, def, token: true, printings}`, with no
+  error). `GET /api/cards` lists tokens too as `{id, name, atk, def, type: "monster", token: true, printings}`, with no
   `series`, `no` or `rarity`.
   Every art file has its prompt recorded in `data/cards/art/<card_id>.md` (rules in
   `data/cards/art/README.md`): add or update that entry in the same commit as the image.
