@@ -58,7 +58,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
 | `EFX-032` | open | Phe Rồng: 8 cards approved (Rồng mẹ, Thiên long nhân, Hoả long nhân; Giáp vảy rồng, Tim rồng, Thánh địa loài rồng, Long mộ; trap Lời thề cổ xưa) |
 | `EFX-033` | open | Phe Goblin: 6 cards approved (Baby Goblin, Goblin già làng; Làng goblin, Rìu Goblin, Hiệu triệu khẩn cấp; trap Bẫy goblin) |
-| `EFX-034` | open | Phe Rừng: grow the forest line (Elf, Treant, Guardian, Golem; sacrifice to heal) with spells and cards |
+| `EFX-034` | open | Phe Rừng: 8 cards approved (Thần rừng, Tu sĩ rừng, Bụi gai; Mưa rừng, Rễ quấn, Mê cung rừng rậm, Hạt giống sự sống; trap Bẫy dây leo) |
 | `EFX-035` | open | Phe Hiệp sĩ: grow the knight line (Squire → Elite Swordsman / Dark Knight) with spells and cards |
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (nothing needs it yet) |
 | `EFX-039` | open | More effect triggers: on summon and at phase start (nothing needs them yet) |
@@ -67,6 +67,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-042` | open | A spell's cast may `pay_hp` and `add_counter` (Long mộ, Tim rồng) |
 | `EFX-043` | open | In-text term "Triệu hồi thường" (normal summon), the counterpart of "Triệu hồi ĐB" |
 | `EFX-044` | open | An environment spell can carry a once-per-turn activated ability (`activate:env`) (Làng goblin) |
+| `EFX-045` | open | A trigger on healing: a card reacts when its owner heals (Thần rừng) |
+| `EFX-046` | open | A "cannot attack" lock on monsters, per unit or for a whole side (Rễ quấn, Mê cung rừng rậm) |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
@@ -127,6 +129,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-012` | open | Trap cards (phase 2): set face down, fire on an event through a response window |
 | `RUL-013` | open | Keyword Bay: the monster may attack the opponent's HP directly even while they have monsters (not past Khiêu khích) |
 | `RUL-014` | open | A field effect can make a monster count as 2 sacrifices (Dragon Egg under Thánh địa loài rồng) |
+| `RUL-015` | open | Continuous spells (Liên tục): stay on the field for a set number of turns, with a lasting effect and an upkeep (Mê cung rừng rậm) |
 | `RUL-009` | done | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
 
@@ -333,11 +336,87 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-034` **Phe Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup (from `EFX-022`..`EFX-031`).**
       Raised 2026-11-26 by the owner. Nothing built.
       **Its identity:** sacrifice to heal and outlast. Tokens (Slime con, Đá vụn) and Wolf Pup feed Treant; Dark Elf revives itself.
-      **Proposed spells:**
-      - **Mưa rừng:** heal 4 HP.
-      - **Rễ cây:** a Rừng monster gets +2 DEF until your next turn. A DEF bonus does not exist yet.
-      **Gaps:** a finisher; today the faction heals but closes slowly.
+      **The gap was a finisher:** the faction healed but closed slowly. Thần rừng below turns healing into damage.
+
+      **The card list (owner, 2026-11-27).**
+      - I proposed five cards and two reserves; the owner kept all seven and added Mê cung rừng rậm.
+      - Stats and rarities are my proposal. All are `faction: forest`.
+      - With today's 7 Rừng cards (Rừng cổ thụ included) the faction reaches 15.
+      - This replaces the earlier spell ideas (Mưa rừng as written there, Rễ cây).
+
+      | card | type | stats / rarity | text | engine |
+      | --- | --- | --- | --- | --- |
+      | **Thần rừng** | monster | 7/7, legendary, Hiến tế 2 | Trên sân: mỗi khi bạn hồi máu, đối thủ mất số HP bằng số HP bạn vừa hồi. | needs `EFX-045` (a trigger on heal) |
+      | **Tu sĩ rừng** | monster | 2/3, common | Mỗi lượt: hồi 2 HP. | ready: `per_turn` + `ctx.heal` |
+      | **Bụi gai** | monster | 0/5, common | Bị phá: đối thủ mất 2 HP. | ready: `ctx.damage` is allowed in `on_destroyed` |
+      | **Mưa rừng** | spell, Tức thì | common | Hồi 4 HP. | ready: `ctx.heal` is allowed when cast |
+      | **Rễ quấn** | spell, Tức thì | rare | Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ. | needs `EFX-038` (target an opponent's card) and `EFX-046` (cannot attack) |
+      | **Mê cung rừng rậm** | spell, **Liên tục** | epic | Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP. **Giới hạn 1 bản mỗi deck.** | needs `RUL-015` (continuous spells) and `EFX-046`; the limit is `data/limits.yaml` |
+      | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | needs `EFX-041` (faction limit) plus a trigger on an equip |
+      | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | needs `RUL-012`, and changing an opponent's stance |
+
+      **Owner decisions (2026-11-27):**
+      - **Thần rừng deals damage equal to the HP healed, with no cap.**
+        - Treant sacrificing Stone Golem (DEF 6) is then a 6-HP hit.
+        - The owner accepts it and will nerf later if needed (a cap of 3 per heal was proposed and not taken).
+        - A heal at full HP heals 0, so it deals 0: no loop.
+      - **Mê cung rừng rậm is the stronger form of Rễ quấn:** a lock on every enemy attack.
+        - **"3 lượt" counts the owner's own turns, the turn it is cast included.** Cast in turn T, it pays and ticks at the End of T, T+2 and T+4, then leaves. It locks the opponent's turns T+1 and T+3: two enemy turns.
+        - **Upkeep 3 HP per own End phase** (9 HP over its life). **When it cannot be paid (HP ≤ 3), the card is destroyed** instead.
+        - **At most 1 copy per deck** (`data/limits.yaml`: `<its id>: 1`).
+        - Why: at 2 HP and not counting the cast turn it locked 3 enemy turns for 6 HP, which healing (Mưa rừng, Tu sĩ rừng) refunds almost at once while Thần rừng turns the heals into damage. The owner chose 3 HP and the copy limit together.
+        - Only Gió lốc and Làng goblin's destroy branch can remove it early.
+
+      **Build order:**
+      1. Tu sĩ rừng, Bụi gai, Mưa rừng (ready).
+      2. `EFX-045` (Thần rừng).
+      3. `EFX-046` + `EFX-038` (Rễ quấn).
+      4. `RUL-015` (Mê cung rừng rậm).
+      5. `EFX-041` (Hạt giống sự sống).
+      6. Bẫy dây leo comes with `RUL-012`.
+
+      Each new card needs art and its prompt record.
       `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
+
+- [ ] `EFX-045` **No card can react to healing: `ctx.heal` emits a `heal` event, but no trigger fires on it.**
+      Raised 2026-11-27 for Thần rừng (`EFX-034`): "Trên sân: mỗi khi bạn hồi máu, đối thủ mất số HP bằng số HP bạn vừa hồi."
+
+      **Wanted:**
+      - A trigger (for example `heal`, label "Khi hồi máu") whose hook `on_heal(ctx, amount)` runs for each **own** field unit that lists it, after every heal of its owner with `amount > 0`.
+      - It may call `ctx.damage` (the opponent).
+      - A heal of 0 (full HP) fires nothing, so the effect never loops.
+
+      **Owner decision (2026-11-27):** damage equal to the HP healed, no cap; nerf later if it proves too strong.
+      ⚠️ Two Thần rừng add up, and the damage can end the game in the middle of a cast or activation: check the game-over guards.
+      → `internal/engine/effects.go` (`Heal`), `internal/effects/sandbox.go`, `internal/cards/keywords.go`.
+
+- [ ] `EFX-046` **Nothing can stop a monster from attacking: attack legality reads only stance, `Attacked` and `ExtraAttacks`.**
+      Raised 2026-11-27 for Rễ quấn and Mê cung rừng rậm (`EFX-034`).
+
+      **Wanted:**
+      - **Per unit (Rễ quấn):** a mark "cannot attack until the end of its owner's next turn". It is set on an opponent's unit (needs `EFX-038` to pick it) and shown in the views. It leaves with the unit.
+      - **Per side (Mê cung rừng rậm):** while a continuous spell (`RUL-015`) says so, no unit of the other side has an `attack:*` action.
+      - Both work only through `LegalActions`: the UI and MCP read `legal` as always. The agent prompt explains the mark.
+      → `internal/engine/actions.go` (attack listing), `internal/engine/types.go` (`Unit`), `internal/engine/view.go`.
+
+- [ ] `RUL-015` **There are no continuous spells: a spell is instant, equip or environment.**
+      Raised 2026-11-27 by the owner, who borrows Yu-Gi-Oh!'s "continuous" kind of spell (concept only; never copy its cards or texts). First card: **Mê cung rừng rậm** (`EFX-034`): "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
+
+      **Wanted:**
+      - A spell kind `continuous`, label **Liên tục**, that sits in a Phép/Bẫy slot like an equip but is attached to no unit.
+      - **A lasting effect** read by the engine while it is on the field (here: the side lock of `EFX-046`).
+      - **A lifetime in turns.** `continuous: { turns: 3 }` with a countdown shown in the views. It is removed (to the graveyard) when it reaches 0.
+      - **An upkeep:** `continuous: { upkeep_hp: 3 }`, paid at the owner's End phase start.
+
+      **Owner decisions (2026-11-27):**
+      - **The owner's own turns count, the turn it is cast included.** At each own End phase: pay the upkeep, then tick down. At 0 it goes to the graveyard. Cast in turn T with `turns: 3`, it ends at the End of T+4.
+      - **When the upkeep cannot be paid (HP ≤ cost), the card is destroyed** (to the graveyard), with no HP lost.
+      - Upkeep 3 HP and a 1-copy limit for Mê cung (see `EFX-034`).
+
+      **Still to decide in the design:** the frame, the countdown pill, and the agent prompt's description.
+
+      Destroyable like any Phép/Bẫy (Gió lốc, Làng goblin's destroy branch).
+      → `internal/engine/field_spells.go`, `internal/engine/phase.go` (End phase), `internal/cards/cards.go`, `ui/src/components/card`.
 
 - [ ] `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
