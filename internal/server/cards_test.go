@@ -417,10 +417,12 @@ func TestAPICardsRulesFields(t *testing.T) {
 func TestAPICardsSpellFields(t *testing.T) {
 	pool := map[string]engine.Card{
 		"lucky_rummage": {ID: "lucky_rummage", Name: "Lucky Rummage", Type: engine.CardTypeSpell, Spell: engine.SpellInstant},
+		"iron_sword":    {ID: "iron_sword", Name: "Iron Sword", Type: engine.CardTypeSpell, Spell: engine.SpellEquip, Equip: engine.EquipStats{ATK: 2}, Text: "Quái được trang bị +2 ATK."},
 		"slime":         {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
 	}
 	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
 		"lucky_rummage": bas(22, "common", cards.Printing{Style: "normal"}),
+		"iron_sword":    bas(23, "common", cards.Printing{Style: "normal"}),
 		"slime":         bas(2, "common", cards.Printing{Style: "normal"}),
 	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
 	ts := serve(t, s)
@@ -445,9 +447,16 @@ func TestAPICardsSpellFields(t *testing.T) {
 	if byID["slime"]["type"] != "monster" {
 		t.Fatalf("monster type = %v, want monster", byID["slime"]["type"])
 	}
-	for _, key := range []string{"spell"} {
+	for _, key := range []string{"spell", "text"} {
 		if _, has := byID["slime"][key]; has {
 			t.Fatalf("monster has %s, must be omitted: %v", key, byID["slime"])
 		}
+	}
+	// An equip or environment spell has no effects: its `text` is its only rules, so the catalog needs it.
+	if got := byID["iron_sword"]["text"]; got != "Quái được trang bị +2 ATK." {
+		t.Fatalf("iron_sword text = %v", got)
+	}
+	if _, has := byID["lucky_rummage"]["text"]; has {
+		t.Fatalf("instant spell without text carries one: %v", byID["lucky_rummage"])
 	}
 }

@@ -5,12 +5,15 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode"
+	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
 )
 
 // TestShippedNamesEnglishWithVietnamese: every shipped card and token is named in English (ASCII
-// only) and declares its Vietnamese name in name_vi, which the loader keeps out of every view.
+// only) and declares its Vietnamese name in name_vi, every word capitalised ("Hiệp Sĩ Bóng Tối",
+// owner rule 2026-11-27); name_vi never reaches a match view.
 func TestShippedNamesEnglishWithVietnamese(t *testing.T) {
 	files, err := filepath.Glob("../../data/cards/*.yaml")
 	if err != nil || len(files) == 0 {
@@ -25,6 +28,11 @@ func TestShippedNamesEnglishWithVietnamese(t *testing.T) {
 		}
 		if strings.TrimSpace(nameVI) == "" {
 			t.Errorf("%s: %q has no name_vi", f, id)
+		}
+		for _, word := range strings.Fields(nameVI) {
+			if first, _ := utf8.DecodeRuneInString(word); !unicode.IsUpper(first) {
+				t.Errorf("%s: %q name_vi %q: word %q must start with a capital letter", f, id, nameVI, word)
+			}
 		}
 	}
 	for _, f := range files {

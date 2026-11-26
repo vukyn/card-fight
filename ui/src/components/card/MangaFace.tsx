@@ -71,7 +71,7 @@ export function MangaFace({ card, image, rarity, size, atkBonus, keywords, facti
 		>
 			<Flex flexShrink={0} align="center" gap="1" pb={spec.nameGap} borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
 				{type && <TypeEmblem card={card} type={type} size={size} ink />}
-				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88)} fontWeight="900" textTransform="uppercase">
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88, !!type)} fontWeight="900" textTransform="uppercase">
 					{card.name}
 				</Text>
 				{token ? <TokenMark size={size} tone="ink" /> : rarity && <RarityMark rarity={rarity} size={size} />}
