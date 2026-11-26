@@ -102,10 +102,12 @@ const (
 	TriggerTurnEnd = engine.TriggerTurnEnd
 	// TriggerAttack: runs when the monster attacks a monster, before the battle.
 	TriggerAttack = engine.TriggerAttack
+	// TriggerCast: the effect of an instant spell, run when it is cast. Spells only.
+	TriggerCast = "cast"
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -132,8 +134,10 @@ type cardYAML struct {
 	ID           string         `yaml:"id"`
 	No           int            `yaml:"no"`
 	Name         string         `yaml:"name"`
-	ATK          int            `yaml:"atk"`
-	DEF          int            `yaml:"def"`
+	Type         string         `yaml:"type"`  // "" = monster, "spell"
+	Spell        string         `yaml:"spell"` // spell kind; spells only
+	ATK          *int           `yaml:"atk"`   // pointers: a spell must not carry the keys, even as 0
+	DEF          *int           `yaml:"def"`
 	Rarity       string         `yaml:"rarity"`
 	Printings    []printingYAML `yaml:"printings"`
 	Effects      *effectsYAML   `yaml:"effects"`
@@ -301,8 +305,19 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if n := len([]rune(c.Name)); n < 1 || n > 30 {
 				return nil, nil, nil, fmt.Errorf("%s: card %q name must be 1-30 characters", f, c.ID)
 			}
-			if c.ATK < 0 || c.ATK > maxStat || c.DEF < 0 || c.DEF > maxStat {
-				return nil, nil, nil, fmt.Errorf("%s: card %q stats out of range 0-%d (atk=%d def=%d)", f, c.ID, maxStat, c.ATK, c.DEF)
+			spell, err := checkCardKind(f, c)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			atk, def := 0, 0 // a monster may omit either (0)
+			if c.ATK != nil {
+				atk = *c.ATK
+			}
+			if c.DEF != nil {
+				def = *c.DEF
+			}
+			if atk < 0 || atk > maxStat || def < 0 || def > maxStat {
+				return nil, nil, nil, fmt.Errorf("%s: card %q stats out of range 0-%d (atk=%d def=%d)", f, c.ID, maxStat, atk, def)
 			}
 			if c.No < 1 {
 				return nil, nil, nil, fmt.Errorf("%s: card %q has invalid no %d (want a positive integer)", f, c.ID, c.No)
@@ -321,7 +336,10 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if err != nil {
 				return nil, nil, nil, err
 			}
-			card := engine.Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: printings[0].Style}
+			card := engine.Card{ID: c.ID, Name: c.Name, ATK: atk, DEF: def, Printing: printings[0].Style}
+			if spell {
+				card.Type, card.Spell = engine.CardTypeSpell, c.Spell
+			}
 			var effectsMeta *EffectsMeta
 			if c.Effects != nil {
 				if c.Effects.Script == "" {
@@ -340,6 +358,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					}
 					if !slices.Contains(Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, e.Trigger, strings.Join(Triggers, ", "))
+					}
+					if (e.Trigger == TriggerCast) != spell {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for spells only, and a spell lists only it", f, c.ID, e.Trigger)
 					}
 					if slices.Contains(effectsMeta.Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q lists effect trigger %q twice", f, c.ID, e.Trigger)
@@ -400,6 +421,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 				card.SelfDestruct = slices.Clone(c.SelfDestruct)
 			}
+			if spell && c.Effects == nil {
+				return nil, nil, nil, fmt.Errorf("%s: card %q is a spell and needs effects", f, c.ID)
+			}
 			card.Taunt = c.Taunt
 			if c.Undying < 0 || c.Undying > maxUndying {
 				return nil, nil, nil, fmt.Errorf("%s: card %q undying %d out of range 0-%d (0 = none)", f, c.ID, c.Undying, maxUndying)
@@ -444,6 +468,51 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 		}
 	}
 	return pool, meta, tokens, nil
+}
+
+// checkCardKind validates a card's type and spell kind and, for a spell, refuses every
+// monster-only key. It reports whether the card is a spell.
+func checkCardKind(f string, c cardYAML) (bool, error) {
+	switch c.Type {
+	case "":
+		if c.Spell != "" {
+			return false, fmt.Errorf("%s: card %q has spell %q but is not a spell", f, c.ID, c.Spell)
+		}
+		return false, nil
+	case engine.CardTypeSpell:
+	default:
+		return false, fmt.Errorf("%s: card %q type %q must be spell (or omitted for a monster)", f, c.ID, c.Type)
+	}
+	switch c.Spell {
+	case engine.SpellInstant:
+	case "":
+		return false, fmt.Errorf("%s: card %q is a spell and needs spell: instant", f, c.ID)
+	case "equip", "environment":
+		return false, fmt.Errorf("%s: card %q spell %q is not supported yet", f, c.ID, c.Spell)
+	default:
+		return false, fmt.Errorf("%s: card %q spell %q must be instant", f, c.ID, c.Spell)
+	}
+	var bad string
+	switch {
+	case c.ATK != nil:
+		bad = "atk"
+	case c.DEF != nil:
+		bad = "def"
+	case c.Cost != nil:
+		bad = "cost"
+	case c.SelfDestruct != nil:
+		bad = "self_destruct"
+	case c.Taunt:
+		bad = "taunt"
+	case c.Undying != 0:
+		bad = "undying"
+	case c.Recall:
+		bad = "recall"
+	}
+	if bad != "" {
+		return false, fmt.Errorf("%s: card %q is a spell and cannot have %s", f, c.ID, bad)
+	}
+	return true, nil
 }
 
 // parsePrintings validates one card's or token's printing list. kind ("card" or

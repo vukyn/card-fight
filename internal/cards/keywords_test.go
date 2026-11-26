@@ -1,9 +1,12 @@
 package cards
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall", "cast"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -16,7 +19,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall", "cast"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -75,7 +78,7 @@ func TestKeywordsAllLive(t *testing.T) {
 			t.Errorf("%s is in_text", k.ID)
 		}
 	}
-	if TriggerOnField != "on_field" || Triggers[len(Triggers)-3] != TriggerOnField {
+	if TriggerOnField != "on_field" || !slices.Contains(Triggers, TriggerOnField) {
 		t.Errorf("trigger %q, triggers %v", TriggerOnField, Triggers)
 	}
 	te := live[12]
@@ -83,7 +86,7 @@ func TestKeywordsAllLive(t *testing.T) {
 		te.Explain != "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field." {
 		t.Errorf("turn_end = %+v", te)
 	}
-	if TriggerTurnEnd != "turn_end" || Triggers[len(Triggers)-2] != TriggerTurnEnd {
+	if TriggerTurnEnd != "turn_end" || !slices.Contains(Triggers, TriggerTurnEnd) {
 		t.Errorf("trigger %q, triggers %v", TriggerTurnEnd, Triggers)
 	}
 	at := live[13]
@@ -91,7 +94,7 @@ func TestKeywordsAllLive(t *testing.T) {
 		at.Explain != "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." || !at.Live {
 		t.Errorf("attack = %+v", at)
 	}
-	if TriggerAttack != "attack" || Triggers[len(Triggers)-1] != TriggerAttack {
+	if TriggerAttack != "attack" || !slices.Contains(Triggers, TriggerAttack) {
 		t.Errorf("trigger %q, triggers %v", TriggerAttack, Triggers)
 	}
 	ud, rc := live[14], live[15]

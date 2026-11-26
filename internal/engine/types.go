@@ -19,6 +19,11 @@ type Card struct {
 	Name string `json:"name"`
 	ATK  int    `json:"atk"`
 	DEF  int    `json:"def"`
+	// Type is "" for a monster or CardTypeSpell for a spell (Phép). A spell has no ATK/DEF
+	// and is never summoned.
+	Type string `json:"type,omitempty"`
+	// Spell is the kind of a spell card (SpellInstant); "" on a monster.
+	Spell string `json:"spell,omitempty"`
 	// Printing is the card's look (display only). No rule reads it, and the agent
 	// never sees it: see StripPrinting.
 	Printing string `json:"printing,omitempty"`
@@ -41,6 +46,15 @@ type Card struct {
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
 }
+
+// Card types and spell kinds.
+const (
+	CardTypeSpell = "spell"
+	SpellInstant  = "instant"
+)
+
+// IsSpell reports whether the card is a spell (Phép).
+func (c Card) IsSpell() bool { return c.Type == CardTypeSpell }
 
 // Faction is one faction with its Vietnamese label.
 type Faction struct {

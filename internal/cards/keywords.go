@@ -46,6 +46,8 @@ var keywords = []Keyword{
 	// `recall: true`), like Khiêu khích; no script.
 	{ID: "undying", Label: "Bất tử", Color: "keyword.undying", Explain: "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá.", Live: true},
 	{ID: "recall", Label: "Thu hồi", Color: "keyword.recall", Explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.", Live: true},
+	// Kích hoạt (RUL-011) is the trigger of an instant spell; only spells carry it.
+	{ID: "cast", Label: "Kích hoạt", Color: "keyword.cast", Explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.
