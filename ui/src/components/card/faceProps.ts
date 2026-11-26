@@ -1,4 +1,5 @@
 import type { Card, Faction, Keyword, Rarity } from "@/types";
+import { factionLabel } from "@/utils";
 
 export type CardSize = "board" | "hand" | "detail";
 export type CardState = "idle" | "cursor" | "selected" | "dimmed" | "used";
@@ -16,7 +17,11 @@ export interface FaceProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the faction names in the cost; without it the id shows. */
 	factions?: Faction[];
+	/** TEMPORARY (owner picks one, then this prop goes): faction tag beside the rarity gem, or on its own line under the name. */
+	factionPlacement?: FactionPlacement;
 }
+
+export type FactionPlacement = "rarity" | "under-name";
 
 /** Fixed boxes for the table sizes, 63:88. `detail` fills its panel's width instead. */
 export const CARD_BOX: Record<Exclude<CardSize, "detail">, { w: number; h: number }> = {
@@ -46,4 +51,13 @@ export function nameFontSize(size: CardSize, name: string, tableSize: string, ch
 	if (size !== "detail") return tableSize;
 	const perChar = charsPerBand / Math.max(name.length, 1);
 	return `clamp(11px, min(8cqw, ${perChar.toFixed(2)}cqw), 22px)`;
+}
+
+/**
+ * Share of the name band an inline tag takes (0 when none): detail faces shrink the name font by
+ * the remainder so the whole name still fits beside the tag.
+ */
+export function inlineTagShare(card: Card, factions: Faction[] | undefined, placement: FactionPlacement): number {
+	if (placement !== "rarity" || !card.faction || card.token) return 0;
+	return Math.min(0.5, 0.05 + 0.03 * factionLabel(card.faction, factions).length);
 }

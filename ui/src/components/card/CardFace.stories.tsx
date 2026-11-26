@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { expect, waitFor, within } from "storybook/test";
 import type { Card, PrintingStyle, Rarity } from "@/types";
-import { card, CATALOG, KEYWORDS, STYLES, TOKEN_STYLES } from "@/fixtures";
+import { card, CATALOG, FACTIONS, KEYWORDS, STYLES, TOKEN_STYLES } from "@/fixtures";
 import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
 import { CardBack, CardFace, type CardState } from "@/components/card";
 
@@ -1073,5 +1073,56 @@ export const StoneGolemArt: Story = {
 			expect(images).toHaveLength(STONE_GOLEM_STYLES.length);
 			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
 		});
+	},
+};
+
+const FACTION_CARDS = ["dragon_whelp", "goblin_king", "treant", "squire", "slime"];
+const PLACEMENTS = ["rarity", "under-name"] as const;
+
+/**
+ * TEMPORARY (CRD-005): the faction tag in two placements, on every skin, at the board and detail
+ * sizes. Slime is Đánh thuê and shows no tag. The owner picks one, the other goes.
+ */
+export const FactionPlacements: Story = {
+	render: () => (
+		<Stack p="6" gap="8">
+			{PLACEMENTS.map((placement) => (
+				<Stack key={placement} gap="3" data-placement={placement}>
+					<Heading as="h2" size="sm">
+						{placement === "rarity" ? "Cạnh viên ngọc độ hiếm" : "Dòng riêng dưới tên"}
+					</Heading>
+					<Flex gap="8" wrap="wrap" align="flex-start">
+						{STYLES.map((style) => (
+							<Stack key={style} gap="2" data-printing-block={style}>
+								<Text fontSize="xs" color="panel.fg">
+									{PRINTING_LABEL[style]}
+								</Text>
+								<Flex gap="2" align="flex-end" wrap="wrap">
+									{FACTION_CARDS.map((id) => (
+										<CardFace key={id} card={card(id, style)} style={style} rarity={CATALOG[id].rarity} size="board" factions={FACTIONS} keywords={KEYWORDS} factionPlacement={placement} />
+									))}
+								</Flex>
+								<Flex gap="3" align="flex-start" wrap="wrap">
+									{FACTION_CARDS.map((id) => (
+										<Box key={id} w="150px">
+											<CardFace card={card(id, style)} style={style} rarity={CATALOG[id].rarity} size="detail" factions={FACTIONS} keywords={KEYWORDS} factionPlacement={placement} />
+										</Box>
+									))}
+								</Flex>
+							</Stack>
+						))}
+					</Flex>
+				</Stack>
+			))}
+		</Stack>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText("Goblin").length).toBeGreaterThan(0);
+		const slimes = canvasElement.querySelectorAll('[data-card="slime"]');
+		await expect(slimes.length).toBeGreaterThan(0);
+		for (const slime of slimes) await expect(slime.querySelector("[data-faction-tag]")).toBeNull();
+		const tagged = canvasElement.querySelectorAll('[data-card="goblin_king"] [data-faction-tag]');
+		await expect(tagged.length).toBeGreaterThan(0);
 	},
 };

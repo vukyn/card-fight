@@ -3,10 +3,11 @@ import { CardArt } from "./CardArt";
 import { hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
+import { FactionTag } from "./FactionTag";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, inlineTagShare, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -40,7 +41,7 @@ const SPEC: Record<CardSize, {
  * A token keeps the ink (the face stays black and white) but dashes the border, and wears the
  * circled "T" (ink on paper) in place of the rarity gem.
  */
-export function MangaFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
+export function MangaFace({ card, image, rarity, size, atkBonus, keywords, factions, factionPlacement = "rarity" }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -63,11 +64,15 @@ export function MangaFace({ card, image, rarity, size, atkBonus, keywords, facti
 			fontFamily="body"
 			lineHeight="1.25"
 		>
-			<Flex flexShrink={0} align="center" gap="1" pb={spec.nameGap} borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
-				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88)} fontWeight="900" textTransform="uppercase">
-					{card.name}
-				</Text>
-				{token ? <TokenMark size={size} tone="ink" /> : rarity && <RarityMark rarity={rarity} size={size} />}
+			<Flex direction="column" flexShrink={0} pb={spec.nameGap} borderBottomWidth={spec.artBorder} borderBottomStyle="solid" borderColor="manga.ink">
+				<Flex align="center" gap="1">
+					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 88 * (1 - inlineTagShare(card, factions, factionPlacement)))} fontWeight="900" textTransform="uppercase">
+						{card.name}
+					</Text>
+					{factionPlacement === "rarity" && <FactionTag card={card} factions={factions} size={size} tone="light" layout="inline" />}
+					{token ? <TokenMark size={size} tone="ink" /> : rarity && <RarityMark rarity={rarity} size={size} />}
+				</Flex>
+				{factionPlacement === "under-name" && <FactionTag card={card} factions={factions} size={size} tone="light" layout="line" />}
 			</Flex>
 			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor="manga.ink" overflow="hidden">
 				<CardArt src={image} alt="" fit="tone" />
