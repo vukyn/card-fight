@@ -31,7 +31,7 @@ function apply(shown: ReplayState["shown"], step: Step): ReplayState["shown"] {
 }
 
 /** Event types that are a real move of the agent (ending the turn is not one). */
-export const AGENT_MOVES: ReadonlySet<string> = new Set(["summon", "change_stance", "attack", "to_battle", "end_battle", "discard"]);
+export const AGENT_MOVES: ReadonlySet<string> = new Set(["summon", "change_stance", "attack", "to_battle", "end_battle", "discard", "cast"]);
 
 /** Applies every step at once; `current` becomes the last flushed step holding a real agent move. */
 function flush(state: ReplayState, steps: Step[], agentSeat: PlayerId): ReplayState {

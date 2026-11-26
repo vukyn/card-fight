@@ -34,6 +34,19 @@ export function mergeOptionLabels(labels: OptionLabels, decision: Decision | und
 	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, decision.trigger, option.id), option.label])) };
 }
 
+const OWN_SUFFIX = "(của bạn)";
+const OTHER_SUFFIX = "(đối thủ)";
+
+/**
+ * Option labels are written once, from the deciding seat's view ("(của bạn)" = the decider's own). Swaps those
+ * two suffixes so the other seat reads them from its own side; a label without them is unchanged.
+ */
+export function swapSides(label: string): string {
+	if (label.endsWith(OWN_SUFFIX)) return label.slice(0, -OWN_SUFFIX.length) + OTHER_SUFFIX;
+	if (label.endsWith(OTHER_SUFFIX)) return label.slice(0, -OTHER_SUFFIX.length) + OWN_SUFFIX;
+	return label;
+}
+
 const plain = (text: string): Segment => ({ text, kind: "plain" });
 const card = (text: string): Segment => ({ text, kind: "card" });
 
@@ -97,7 +110,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(" hồi "), heal(`${e.amount ?? 0} HP`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "destroy":
 			// A spell leaving its zone carries the zone; a token leaves no card behind.
-			if (e.zone) return line(name, plain(" bị phá"));
+			if (e.zone) return line(name, plain(` ${mine ? "của bạn" : "của Claude"} bị phá`));
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
 		case "buff":
 			return line(name, plain(` được +${e.amount ?? 0} ATK`));
@@ -120,7 +133,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "decision": {
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
-			const label = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
+			const written = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
+			// Labels are written from the decider's view; the other seat reads them flipped.
+			const label = mine ? written : swapSides(written);
 			return line(who, plain(` chọn: ${label}`));
 		}
 		case "activate":

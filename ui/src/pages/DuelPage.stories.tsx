@@ -1422,7 +1422,7 @@ export const GustDestroysEquip: Story = {
 			await waitFor(() => expect(seen.has("destroy")).toBe(true));
 		});
 		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
-		await waitFor(() => expect(log).toHaveTextContent("Kiếm sắt bị phá"));
+		await waitFor(() => expect(log).toHaveTextContent("Kiếm sắt của Claude bị phá"));
 		await expect(canvasElement.querySelector('[data-region="oppSpells"] [data-spell-zone="1"]')).not.toHaveAttribute("data-filled");
 		await expect(canvasElement.querySelector("[data-equip-mark]")).toBeNull();
 	},

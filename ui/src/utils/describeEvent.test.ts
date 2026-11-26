@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card, GameEvent } from "@/types";
-import { describeEvent, mergeOptionLabels } from "@/utils/describeEvent";
+import { describeEvent, mergeOptionLabels, swapSides } from "@/utils/describeEvent";
 import { KEYWORDS } from "@/fixtures/keywords";
 
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
@@ -31,8 +31,8 @@ describe("describeEvent", () => {
 		["cast an equip", ev({ type: "cast", card: sword, target: wolf, detail: "equip", zone: "0", slot: 1 }), 0, "Bạn trang bị Kiếm sắt cho Wolf Pup"],
 		["cast an equip, theirs", ev({ type: "cast", player: 1, card: sword, target: slime, detail: "equip", zone: "2", slot: 0 }), 0, "Claude trang bị Kiếm sắt cho Slime"],
 		["cast an environment", ev({ type: "cast", player: 1, card: forest, detail: "environment", zone: "env" }), 0, "Claude đặt môi trường Rừng cổ thụ"],
-		["a spell destroyed from its zone", ev({ type: "destroy", card: sword, zone: "1" }), 0, "Kiếm sắt bị phá"],
-		["an environment destroyed", ev({ type: "destroy", player: 1, card: forest, zone: "env" }), 0, "Rừng cổ thụ bị phá"],
+		["a spell destroyed from its zone", ev({ type: "destroy", card: sword, zone: "1" }), 0, "Kiếm sắt của bạn bị phá"],
+		["an environment destroyed", ev({ type: "destroy", player: 1, card: forest, zone: "env" }), 0, "Rừng cổ thụ của Claude bị phá"],
 		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lục túi: Bỏ 1 lá trên tay, rồi rút 2 lá."],
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
 		["activate from the field", ev({ type: "activate", card: slime, slot: 1 }), 0, "Bạn kích hoạt Slime"],
@@ -206,5 +206,27 @@ describe("describeEvent", () => {
 		const event = ev({ type: "self_destruct", card: slime, detail: "own_turn_end" });
 		expect(describeEvent(event, 0, {}, KEYWORDS).text).toBe("Slime tự huỷ (cuối lượt của mình)");
 		expect(describeEvent(event, 0).text).toBe("Slime tự huỷ (own_turn_end)");
+	});
+
+	describe("a decision label written from the decider's view", () => {
+		const gust: Card = { id: "gust", name: "Gió lốc", atk: 0, def: 0 };
+		const labels = { "gust|cast|p0:env": "Rừng cổ thụ (của bạn)", "gust|cast|p1:env": "Rừng cổ thụ (đối thủ)" };
+		it("swaps the suffixes", () => {
+			expect(swapSides("Rừng cổ thụ (của bạn)")).toBe("Rừng cổ thụ (đối thủ)");
+			expect(swapSides("Kiếm sắt (đối thủ)")).toBe("Kiếm sắt (của bạn)");
+			expect(swapSides("Goblin Warrior")).toBe("Goblin Warrior");
+		});
+		it("reads as is for the decider", () => {
+			const answer = ev({ type: "decision", player: 0, card: gust, trigger: "cast", detail: "p0:env", label: "Rừng cổ thụ (của bạn)" });
+			expect(describeEvent(answer, 0, labels).text).toBe("Bạn chọn: Rừng cổ thụ (của bạn)");
+		});
+		it("is flipped when the other seat decided", () => {
+			const answer = ev({ type: "decision", player: 1, card: gust, trigger: "cast", detail: "p1:env", label: "Rừng cổ thụ (của bạn)" });
+			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Rừng cổ thụ (đối thủ)");
+		});
+		it("flips a label found through the option map too", () => {
+			const answer = ev({ type: "decision", player: 1, card: gust, trigger: "cast", detail: "p0:env" });
+			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Rừng cổ thụ (đối thủ)");
+		});
 	});
 });

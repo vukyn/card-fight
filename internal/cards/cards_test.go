@@ -320,7 +320,7 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasTwentyTwoCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasTwentyFiveCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)

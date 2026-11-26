@@ -249,4 +249,11 @@ describe("pairer", () => {
 		const next = pairer();
 		expect(next({ type: "error", message: "x" })).toBeUndefined();
 	});
+
+	it("a cast is a real agent move", () => {
+		let s = push(initialReplayState, typed(1, "cast"));
+		s = push(s, typed(2, "end_turn"));
+		s = replayReducer(s, { type: "skip" });
+		expect(s.current?.entries[0].type).toBe("cast");
+	});
 });

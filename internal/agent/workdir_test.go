@@ -576,6 +576,7 @@ func TestPromptFieldSpells(t *testing.T) {
 	for _, s := range []string{
 		"cast:<hand>:<ô>", "Trang bị", "Môi trường", "ô Phép/Bẫy", "`spells`", "`env`", "`equip_to`",
 		"Gió lốc", "Kiếm sắt", "Rừng cổ thụ", "trên sân", "`atk_aura`",
+		"góc nhìn của người quyết định", "chỉ lá Phép Trang bị / Môi trường mới có `zone`",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

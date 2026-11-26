@@ -697,7 +697,7 @@ function TableHint({
 	} else if (equipping) {
 		content = (
 			<>
-				Chọn quái để trang bị · <Kbd size="sm">←</Kbd>/<Kbd size="sm">→</Kbd> đổi quái · <Kbd size="sm">Enter</Kbd> trang bị · <Kbd size="sm">Esc</Kbd> huỷ
+				Chọn quái để trang bị · <Kbd size="sm">←</Kbd>/<Kbd size="sm">→</Kbd> đổi quái · <Kbd size="sm">Enter</Kbd> trang bị · <Kbd size="sm">Esc</Kbd> chọn lại
 			</>
 		);
 	} else if (sacrificing) {
