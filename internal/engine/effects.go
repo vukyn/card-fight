@@ -98,8 +98,7 @@ type EffectAPI interface {
 	// stance in the turn it appears. A refused summon moves nothing.
 	SummonCard(zone Zone, id string, slot int, stance Stance) error
 	// CountOwnField counts the monsters and tokens on the owner's own field, either stance,
-	// that match; excludeSelf leaves out the
-	// unit running the hook. It works only inside OnField; elsewhere it returns 0.
+	// that match; excludeSelf leaves out the unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(match Presence, excludeSelf bool) int
 	// Counter is how many counters of kind the unit running the effect carries; in
 	// ChoiceOptions / OnChoice, the unit whose activation offered the decision (see SelfSlot),

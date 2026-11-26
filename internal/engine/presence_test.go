@@ -176,7 +176,7 @@ func factionUnit(name, faction string, token bool) *Unit {
 func TestSacrificeMatchFaction(t *testing.T) {
 	g := setup(t)
 	g.hands[0] = []Card{matchCard(nil, Presence{Faction: "goblin"})}
-	g.setField(0, factionUnit("Goblin Scout", "goblin", false), factionUnit("Slime", "forest", false), factionUnit("Goblin con", "", true))
+	g.setField(0, factionUnit("Goblin Scout", "goblin", false), factionUnit("Slime", "forest", false), factionUnit("Goblin con", "goblin", true))
 	want := [][]int{{0}}
 	if got := sacrificeSets(g, 0); !reflect.DeepEqual(got, want) {
 		t.Fatalf("sets %v, want %v", got, want)
@@ -186,18 +186,16 @@ func TestSacrificeMatchFaction(t *testing.T) {
 // TestCountOwnFieldFaction: the field count by faction skips other factions and tokens, and
 // honours excludeSelf.
 func TestCountOwnFieldFaction(t *testing.T) {
-	g := auraGame(t, &kingFake{}, nil, []*Unit{
-		factionUnit("King", "goblin", false), factionUnit("Goblin Scout", "goblin", false),
-		factionUnit("Goblin Warrior", "goblin", false),
-	})
-	g.setField(human, factionUnit("King", "goblin", false), factionUnit("Goblin Scout", "goblin", false),
-		factionUnit("Warrior", "goblin", false), factionUnit("Slime", "forest", false))
+	g := auraGame(t, &kingFake{}, nil, nil)
+	// setField truncates to MaxField, so build a longer field by hand: the token must be on it.
+	g.fields[human] = append([]*Unit(nil), factionUnit("King", "goblin", false), factionUnit("Slime", "forest", false),
+		factionUnit("Warrior", "goblin", false), factionUnit("Goblin con", "goblin", true))
 	api := effectAPI{g: g, hook: hookField, owner: human, slot: 0}
-	if got := api.CountOwnField(Presence{Faction: "goblin"}, true); got != 2 {
-		t.Fatalf("count excluding self %d, want 2", got)
+	if got := api.CountOwnField(Presence{Faction: "goblin"}, true); got != 1 {
+		t.Fatalf("count excluding self %d, want 1", got)
 	}
-	if got := api.CountOwnField(Presence{Faction: "goblin"}, false); got != 3 {
-		t.Fatalf("count including self %d, want 3", got)
+	if got := api.CountOwnField(Presence{Faction: "goblin"}, false); got != 2 {
+		t.Fatalf("count including self %d, want 2", got)
 	}
 }
 

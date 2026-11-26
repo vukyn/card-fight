@@ -743,6 +743,10 @@ func TestPresenceInvalid(t *testing.T) {
 				wantErr(t, err, "a.yaml", "nam")
 				return
 			}
+			if c.name == "unknown faction" {
+				wantErr(t, err, "slime", "faction", "nope")
+				return
+			}
 			wantErr(t, err, "slime")
 		})
 	}

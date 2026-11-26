@@ -105,6 +105,12 @@ func TestHandCardsArgsValidated(t *testing.T) {
 			}
 		})
 	}
+	if log := runHook(t, "choice_options", `ctx.hand_cards{ faction = "nope" }`, &recAPI{private: true}); !strings.Contains(log, `unknown faction "nope"`) {
+		t.Fatalf("log %q, want the unknown faction named", log)
+	}
+	if log := runHook(t, "choice_options", `ctx.hand_cards{ faction = "goblin" }`, &recAPI{private: true}); log != "" {
+		t.Fatalf("faction alone: log %q", log)
+	}
 	api := &recAPI{private: true, hand: []engine.Card{{ID: "c1", Name: "Goblin One"}, {ID: "c2", Name: "Goblin Two"}}}
 	body := `local cs = ctx.hand_cards{ contains = "Goblin", except = { "x" } }
 		assert(#cs == 2 and cs[1].id == "c1" and cs[1].name == "Goblin One" and cs[2].id == "c2" and cs[2].name == "Goblin Two")`
