@@ -292,6 +292,25 @@ func TestWorkdirUndyingRecall(t *testing.T) {
 	}
 }
 
+// TestPromptRecallPosition: the rules say a Thu hồi card returns to a random hand position and that
+// only the owner's own `return` event carries `hand_idx` (EFX-021).
+func TestPromptRecallPosition(t *testing.T) {
+	m := newTestMatch(t, "m-recall-pos")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"vị trí ngẫu nhiên trên tay", "`hand_idx`"} {
+		if !strings.Contains(string(b), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 func TestWorkdirSetupPhase(t *testing.T) {
 	m := newTestMatch(t, "m-setup")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)

@@ -7,7 +7,7 @@ import { ReplayArrow } from "@/components/board";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
 import { ARROW_MS, DRAW_STAGGER_MS, EFFECT_MS, SHUFFLE_MS } from "@/consts";
 import { useReducedMotion } from "@/hooks";
-import { cardArt, type BoardEffect, type EffectOwner, type HpAnchor } from "@/utils";
+import { arrivalIndexes, cardArt, type BoardEffect, type EffectOwner, type HpAnchor } from "@/utils";
 import { ANCHOR } from "./anchors";
 import type { CursorPos } from "./DuelTable";
 
@@ -18,6 +18,8 @@ export interface EffectsLayerProps {
 	reducedMotion?: boolean;
 	/** Where a destroyed, drawn or summoned card's copy gets its printing and art; without it, the normal face and no art. */
 	catalog?: Record<string, CardInfo>;
+	/** Cards in your hand after the step (the value `handArrivals` gets): places each arriving card in the hand row. */
+	handLength: number;
 }
 
 /** An effect with the viewport boxes it moves between. */
@@ -54,10 +56,16 @@ function targetName(target: CursorPos | HpAnchor): string {
  * dropped. Draws are staggered (`DRAW_STAGGER_MS` apart) so a deal leaves the decks card by
  * card; a shuffle starts once every flight placed before it has landed.
  */
-function place(effects: BoardEffect[], root: Element): Placed[] {
+function place(effects: BoardEffect[], root: Element, handLength: number): Placed[] {
 	const rect = (selector: string | undefined) => (selector ? root.querySelector(selector)?.getBoundingClientRect() : undefined);
 	const placed: Placed[] = [];
 	let draws = 0;
+	// Your arrivals aim at their own index in the hand row, not at the newest copy of their id.
+	const arrivalIdx = arrivalIndexes(effects, handLength);
+	const handTarget = (effect: BoardEffect) => {
+		const idx = arrivalIdx.get(effect);
+		return idx === undefined ? undefined : rect(ANCHOR.handAt(idx));
+	};
 	const flightsEnd = () => placed.reduce((end, item) => (item.kind === "arrow" || item.kind === "shuffle" ? end : Math.max(end, item.delay + EFFECT_MS)), 0);
 	for (const effect of effects) {
 		switch (effect.kind) {
@@ -85,16 +93,14 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 			}
 			case "draw": {
 				const from = rect(ANCHOR.pile(effect.owner, "deck"));
-				const cards = effect.card ? root.querySelectorAll(ANCHOR.handCard(effect.card.id)) : undefined;
-				const to = cards?.[cards.length - 1]?.getBoundingClientRect() ?? rect(ANCHOR.hand(effect.owner));
+				const to = (effect.card ? handTarget(effect) : undefined) ?? rect(ANCHOR.hand(effect.owner));
 				if (from && to) placed.push({ kind: "draw", owner: effect.owner, from, to, card: effect.card, delay: draws++ * DRAW_STAGGER_MS });
 				break;
 			}
 			case "return": {
-				// Thu hồi: from the slot it left to its owner's hand (your newest copy of it, or Claude's counter).
+				// Thu hồi: from the slot it left to its owner's hand (its index in your hand, or Claude's counter).
 				const from = rect(targetSelector(effect.from));
-				const cards = effect.owner === "me" ? root.querySelectorAll(ANCHOR.handCard(effect.card.id)) : undefined;
-				const to = cards?.[cards.length - 1]?.getBoundingClientRect() ?? rect(ANCHOR.hand(effect.owner));
+				const to = (effect.owner === "me" ? handTarget(effect) : undefined) ?? rect(ANCHOR.hand(effect.owner));
 				if (from && to) placed.push({ kind: "return", owner: effect.owner, from, to, card: effect.card, delay: 0 });
 				break;
 			}
@@ -285,7 +291,7 @@ function Hit({ item }: { item: Extract<Placed, { kind: "hit" }> }) {
  * its slot, an attack draws its arrow. It measures the table it sits in, never takes pointer or
  * focus, and never holds the keyboard back: the board under it is already in its new state. Motion lasts `EFFECT_MS`, an arrow `ARROW_MS`.
  */
-export function EffectsLayer({ effects, reducedMotion, catalog }: EffectsLayerProps) {
+export function EffectsLayer({ effects, reducedMotion, catalog, handLength }: EffectsLayerProps) {
 	const layerRef = useRef<HTMLDivElement>(null);
 	const { reducedMotion: prefersReduced } = useReducedMotion();
 	const reduced = reducedMotion ?? prefersReduced;
@@ -294,11 +300,16 @@ export function EffectsLayer({ effects, reducedMotion, catalog }: EffectsLayerPr
 	// Each holds the effects array whose motion / arrow already ended.
 	const [motionDone, setMotionDone] = useState<BoardEffect[]>();
 	const [arrowDone, setArrowDone] = useState<BoardEffect[]>();
+	// Read when a new step is placed; a hand length changing alone must not replay the step.
+	const handLengthRef = useRef(handLength);
+	useLayoutEffect(() => {
+		handLengthRef.current = handLength;
+	}, [handLength]);
 
 	useLayoutEffect(() => {
 		const root = layerRef.current?.parentElement;
 		if (!root || effects.length === 0) return;
-		const frame = requestAnimationFrame(() => setPlaced((previous) => ({ effects, items: place(effects, root), generation: (previous?.generation ?? 0) + 1 })));
+		const frame = requestAnimationFrame(() => setPlaced((previous) => ({ effects, items: place(effects, root, handLengthRef.current), generation: (previous?.generation ?? 0) + 1 })));
 		return () => cancelAnimationFrame(frame);
 	}, [effects]);
 
