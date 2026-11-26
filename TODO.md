@@ -120,69 +120,19 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 
 ## Done
 
+What exists today, one paragraph per capability. The full record of every finished code (measurements, traps, rulings, the misreadings on the way) is in [`docs/decisions.md`](docs/decisions.md) under that code. A bug fix or a settled measurement gets no paragraph here: its index row is the summary and `docs/decisions.md` the record.
+
 v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidden views, YAML cards/decks, match coordinator with `log.jsonl`, HTTP/WebSocket server with a plain HTML UI, MCP tools for the agent, a launcher that spawns one `claude` CLI session per match and streams it to the panel, and a post-game review that rewrites `agent/lessons.md`. Verified by `go test ./... -race` and one real match against Claude (E2E 1 in `docs/notes/claude-cli-spike.md`). The capabilities themselves predate the code scheme and carry no codes.
 
-Every finished item keeps one line here; its full record (measurements, traps, rulings, the misreadings on the way) is in [`docs/decisions.md`](docs/decisions.md) under the same code.
+**The table and its keyboard.** The UI is React + Chakra in `ui/`, embedded in the binary, and a match is fully playable without a mouse; `V` inspects every visible card on any turn (`WEB-001`, `WEB-011`). Fields are fixed slots and the player picks the empty slot a summon goes to (`RUL-003`). Summons, hits, destroys and draws animate, the player's own attacks get the replay arrow, and the game log highlights card names, players and damage (`WEB-008`, `WEB-009`, `WEB-010`). The agent panel shows a model badge and a basic / advanced view (`WEB-007`); a "Cách chơi" rules guide opens from the start screen and in a match (`WEB-012`). A chat box lets the player banter with a separate, sandboxed Claude that never reaches the agent that plays (`AGT-008`). Played end to end in a real browser (`WEB-003`).
 
-- [x] `EFX-002` **Closed 2026-11-26 as an umbrella: the effect work it tracked is split into its own codes.** ~~Only one card has an effect, and Spell/Trap card types do not exist.~~ By the close, ten cards carried a script.
-- [x] `RUL-002` **Closed 2026-11-26 as an umbrella: each rule got its own code when taken on.** ~~The rule set starts minimal and is to be extended gradually.~~
-- [x] `EFX-012` **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**
-- [x] `EFX-014` **Shadow Assassin (5/2, common) had no effect; the owner wanted "sau khi tấn công, thu hồi lên tay".**
-- [x] `EFX-018` **Elite Swordsman (6/4, epic, Thiện) has no effect; the owner chose two, to make up for its lower ATK than Dark Knight's.**
-- [x] `EFX-019` **Dark Knight (8/4, epic, Ác) has no effect; the owner chose two.**
-- [x] `WEB-001` **The UI is now React (`ui/`), embedded in the binary via `internal/web`; the vanilla `web/` is gone.**
-- [x] `WEB-003` **The browser UI has been played end to end in a real browser.**
-- [x] `WEB-006` **Every card now has art: all 21 cards and `slime_token` declare `image:` on every printing.**
-- [x] `CRD-002` **The YAML loader is strict: an unknown field (typo `atck: 5`) is a load error, and a card name must be 1-30 characters after trimming.**
-- [x] `SRV-001` **A match replaced by a forced "Ván mới" now leaves the server map, and a closed match refuses plays and chat.**
-- [x] `SRV-002` **A forced "Ván mới" stops the old agent outside the server lock, and a stop that times out no longer blocks the new match.**
-- [x] `SRV-003` **`/mcp/{id}` now requires the match's own bearer token, which only that match's agent `.mcp.json` holds.**
-- [x] `SRV-004` **`WaitForTurn` no longer answers `still_waiting` when the state changed as its timer fired.**
-- [x] `SRV-005` **`TestNoLeakAcrossTools` now fails on a leaked hand card; before, it could not.**
-- [x] `AGT-004` **Stopping the agent now kills `claude`'s whole process tree, and `Wait` no longer hangs on a stdout a grandchild still holds.**
-- [x] `WEB-005` **The match id from `location.hash` reached the WS URL unescaped in the old `app.js`; the React UI builds it with `encodeURIComponent` (`ui/src/consts/endpoints.ts`).**
-- [x] `RUL-001` **The 5-card hand limit is now enforced: in the End phase a hand above `Ruleset.MaxHand` (5) must `discard:<hand>` down to 5 before the turn passes.**
-- [x] `WEB-002` **`match.Play` stamped the acting seat's `reason` on every event of one apply; it now stamps only the first (the action's own event).**
-- [x] `AGT-001` **The agent tried `mcp__cardfight__end_turn`, which is not a tool; `internal/agent/claude.md.tmpl` now says outright that `end_turn` / `end_battle` / `summon:…` / `stance:…` / `attack:…` are `action_id`s, not tools, and to always call `play(action_id="end_turn", reason="…")`.**
-- [x] `RUL-004` **A monster summoned this turn may now attack the same turn (turn 1 still has no battle).**
-- [x] `WEB-008` **The game log now highlights card names, the two players and damage.**
-- [x] `WEB-007` **The agent panel now shows a persistent model badge and has a basic / advanced view toggle.**
-- [x] `WEB-009` **The board now animates hits, destroys and draws, and the player's own attacks get the replay arrow too.**
-- [x] `WEB-012` **The UI now has a "Cách chơi" rules guide with illustrations, opened from the start screen and during a match.**
-- [x] `WEB-011` **`V` is a keyboard view mode: the cursor can inspect every visible card (your hand, your field, Claude's field) on any turn.**
-- [x] `WEB-010` **A summon now animates: the card flies from the hand to its field slot.**
-- [x] `RUL-003` **Each field slot has a fixed id and the player picks the empty slot a summon goes to.**
-- [x] `AGT-008` **The player can banter with Claude in a chat box beside the table, and the chat never reaches the agent that plays.**
-- [x] `COL-001` **Cards have a series, a collector number, a rarity and per-card printings; the global `K` skin toggle is gone.**
-- [x] `COL-003` **There is a card shop: one free pack per series, with published odds, opened with a keyboard-playable animation; nothing is kept.**
-- [x] `COL-005` **There is a card catalog page: every card and token in one filterable grid, with the gaps (no art, no effect) flagged.**
-- [x] `EFX-001` **Effects are Lua (gopher-lua) scripts; the first effect, Goblin Scout's "Khi bị phá: rút 1 lá.", is live.**
-- [x] `EFX-007` **"Trên sân" (`on_field`) continuous effects; Goblin King: "+1 ATK cho mỗi "Goblin" trên field của bạn (ngoại trừ bản thân)."**
-- [x] `EFX-006` **Dragon Egg hatches: "Bị phá: Triệu hồi Dragon Whelp từ tay hoặc deck."**
-- [x] `EFX-005` **Activated effects are built: "Mỗi lượt" (a field monster) and "Dưới mộ" (a card in the graveyard) run when their owner chooses to activate them.**
-- [x] `EFX-004` **Tiêu diệt (`kill`) is built and live: an attacking monster that destroys a defender and survives fires its effect; Legendary Dragon gains +1 ATK.**
-- [x] `ACC-001` **There are accounts: register and log in, with every API and WebSocket gated by a session.**
-- [x] `COL-004` **Opened cards are kept per account, packs have a price and the account a balance, and the catalog shows what you own (part A).**
-- [x] `COL-002` **Each account builds named decks from the cards it owns and plays them; before, decks were two hand-written YAML files (`data/decks/aggro.yaml`, `balanced.yaml`).**
-- [x] `EFX-013` **Goblin Warrior (3/3, common) has Khiêu khích.**
-- [x] `EFX-015` **Elite Swordsman (6/4, epic) and Dark Knight (8/4, epic) cost Hiến tế 1.**
-- [x] `CRD-003` **Bat Swarm, Shield Bearer and Iron Fortress are replaced by forest-themed monsters: Elf Archer, Dark Elf and Treant.**
-- [x] `RUL-010` **A deck holds at most 3 copies of a card, and a limit list can lower a card to 2, 1 or ban it.**
-- [x] `RUL-008` **Match opening is a real choice: a coin toss picks a winner who plays `order:first` or `order:second`; the opening hands are then dealt card by card, and every deck shuffle is animated.**
-- [x] `RUL-007` **Hiện diện (presence) is built and live: a card whose cost has presence can be summoned only while a monster with the named text is on its owner's own field.**
-- [x] `RUL-006` **Khiêu khích (taunt) is built and live: while a defender has a taunt monster on the field, only taunt monsters can be attack targets.**
-- [x] `RUL-005` **Summon costs (Hiến tế, Trả máu) and self-destruct (Tự huỷ) are built and live.**
-- [x] `EFX-003` **Effects carry a keyword trigger: Bị phá (`destroyed`) and Xuống mộ (`graveyard`), shown as chips with a hover explanation.**
-- [x] `EFX-017` **A card can carry several effects: `effects: {script, list: [{trigger, text}, ...]}`, one script defining one hook per listed trigger.**
-- [x] `EFX-009` **Summons made by an effect follow their own rules but had no name; now the keyword "Triệu hồi ĐB".**
-- [x] `WEB-016` **On a detail card face, long rules text squeezed the art (Goblin King: two rules parts, the art visibly smaller).**
-- [x] `WEB-015` **In the shop, Enter on a pack tile only picked the pack; opening it needed a Tab to `Mở gói`.**
-- [x] `WEB-014` **The catalog detail panel opens a card's Lua script and art prompt record in a viewer dialog with copy buttons.**
-- [x] `EFX-008` **Goblin Queen has no effect; the owner wants "Mỗi lượt: triệu hồi 1 Goblin từ tay", a summon that does not use the turn's normal summon.**
-- [x] `EFX-010` **Dragon Egg's options tell the opponent whether the owner's hand and deck hold a Dragon Whelp; the owner wants that choice private.**
-- [x] `RUL-009` **Hiến tế takes any own monsters; Goblin Queen's cost "Hiến tế (1 "Goblin")" needs it to take only monsters whose name matches.**
-- [x] `EFX-016` **Squire (3/2, common) evolves: Thiện → Elite Swordsman, Ác → Dark Knight.**
-- [x] `EFX-011` **Dragon Whelp (7/5, epic) grows toward a Legendary Dragon: Tiêu diệt adds a counter (max 2); with 2, sacrifice it to special-summon one.**
+**The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster (`RUL-007`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`).
+
+**Card effects.** Effects are Lua scripts run in a sandbox, fresh state per call, behind a narrow API (`EFX-001`). A card lists any number of effects, each under a keyword trigger shown as a coloured term with a hover explanation (`EFX-003`, `EFX-017`): Bị phá, Xuống mộ, Tiêu diệt (`EFX-004`), Mỗi lượt and Dưới mộ, activated by their owner (`EFX-005`), Trên sân continuous ATK auras (`EFX-007`), Cuối lượt with counters on a unit (`EFX-011`) and Khi tấn công battle modifiers with extra attacks (`EFX-019`). Effects can offer their owner a decision, kept private when its options would reveal a hand or deck (`EFX-010`), and summon by effect under the "Triệu hồi ĐB" rules (`EFX-009`). Bất tử (survive battle destruction N times a turn) and Thu hồi (return to hand after attacking) are card-data rules (`EFX-012`, `EFX-014`).
+
+**The card pool.** Twenty-one cards in one series, each with art for every printing it has (`WEB-006`). Ten carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Three more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (`EFX-012`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant replaced three earlier cards (`CRD-003`).
+
+**Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session (`ACC-001`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance (`COL-004`). The catalog shows every card and token, what the account owns, and each card's Lua script and art prompt (`COL-005`, `WEB-014`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
 
