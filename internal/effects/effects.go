@@ -22,8 +22,9 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// callTimeout bounds every run of a script, at load and per hook call.
-const callTimeout = 50 * time.Millisecond
+// callTimeout is the wall-clock backstop of every script run, at load and per hook call.
+// The real bound is instructionBudget; this only catches a stall the budget cannot count.
+const callTimeout = time.Second
 
 // maxScriptBytes caps a script file.
 const maxScriptBytes = 64 << 10
@@ -298,12 +299,12 @@ func checkHooks(proto *lua.FunctionProto) error {
 	return nil
 }
 
-// start returns a fresh sandbox under the call deadline with proto pushed, ready for
+// start returns a fresh sandbox under the instruction budget (and the wall-clock backstop) with proto pushed, ready for
 // PCall(0, 0). cancel releases both.
 func start(proto *lua.FunctionProto) (*lua.LState, func()) {
 	ctx, cancelCtx := context.WithTimeout(context.Background(), callTimeout)
 	L := newState()
-	L.SetContext(ctx)
+	L.SetContext(newBudgetContext(ctx, instructionBudget))
 	L.Push(L.NewFunctionFromProto(proto))
 	return L, func() {
 		L.Close()

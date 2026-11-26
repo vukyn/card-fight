@@ -60,9 +60,12 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-033` | open | Phe Goblin: grow the swarm (Scout, Warrior, Queen, King) with spells and cards |
 | `EFX-034` | open | Phe Rừng: grow the forest line (Elf, Treant, Guardian, Golem; sacrifice to heal) with spells and cards |
 | `EFX-035` | open | Phe Hiệp sĩ: grow the knight line (Squire → Elite Swordsman / Dark Knight) with spells and cards |
-| `EFX-036` | open | Effect-API gaps left from `EFX-002`: targeting a picked or opposing card, summon / phase-start triggers, decision timeouts |
-| `EFX-037` | open | Effect and engine tests fail under heavy machine load: the 50 ms Lua call deadline expires |
+| `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (nothing needs it yet) |
+| `EFX-039` | open | More effect triggers: on summon and at phase start (nothing needs them yet) |
+| `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua`; open question for decisions with no skip |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
+| `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
+| `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -139,17 +142,20 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 ## Not done
 
-- [ ] `EFX-037` **Effect and engine tests fail when the machine is heavily loaded: the 50 ms per-call Lua deadline (`callTimeout`) expires and the effect is dropped.**
-      Raised 2026-11-26 while closing `WEB-004` (a change that touched no effect code). Measured on the owner's machine with other sessions running `tsc -b`: `go test ./cmd/... ./internal/... -race` failed 10 tests at load average ~68 (`TestSlimeOffersAndSummons`, `TestDragonEggSteps`, `TestInfiniteLoopCutByDeadline`, `TestDarkKnightExtraAttack`, …) and 1 test at ~47 (`TestEliteAuraOthers`); each passed when rerun alone (`TestEliteAuraOthers` in 0.01 s). Two runs, not a rate.
-      ⚠️ It is not only a test problem: the same deadline runs in a real match, so a starved server drops an effect (logged with the card id). Options to weigh: a deadline measured in VM instructions instead of wall time (deterministic, the sandbox's real goal), a larger deadline for tests only, or both.
-      → `internal/effects/sandbox.go` (`callTimeout`), `TestInfiniteLoopCutByDeadline`.
+- [ ] `EFX-038` **Effects cannot target a picked or opposing card.**
+      Split from `EFX-036` on 2026-11-26 (owner: split first, build each part only when taken on). Nothing built, nothing measured, and no card needs it yet.
+      Today an effect acts on its owner's side or its own unit (`free_slots`, `summon_card`, `sacrifice_self`); nothing lets the decider pick an opponent's card.
+      → `internal/effects/effects.go`, `internal/engine/effects.go`; the design note in `EFX-002` (`docs/decisions.md`).
 
-- [ ] `EFX-036` **Effects cannot target a picked or opposing card, cannot trigger on a summon or at a phase start, and a pending decision never times out.**
-      Raised 2026-11-26 when `EFX-002` was closed as an umbrella: these were the parts of its "Remaining" list that no other code covers (chains and the response window are `RUL-012`). Nothing built, nothing measured; each part gets its own code when it is taken on.
-      - **Targeting:** today an effect acts on its owner's side or its own unit (`free_slots`, `summon_card`, `sacrifice_self`); nothing lets the decider pick an opponent's card.
-      - **Triggers:** summon and phase start (`turn_end` and `attack` exist).
-      - **Decision timeouts:** an open decision waits for its decider forever.
-      → `internal/effects/sandbox.go`, `internal/engine/effects.go`; the design note in `EFX-002` (`docs/decisions.md`).
+- [ ] `EFX-039` **Effects cannot trigger on a summon or at a phase start.**
+      Split from `EFX-036` on 2026-11-26. Nothing built, and no card needs it yet. `turn_end` and `attack` exist; summon and phase start do not.
+      → `internal/effects/effects.go`, `internal/engine/effects.go`.
+
+- [ ] `EFX-040` **A pending decision never times out.**
+      Split from `EFX-036` on 2026-11-26. An open decision waits for its decider forever.
+      **Owner decisions (2026-11-26):** after **45 s** an open decision auto-answers **`Bỏ qua`** (`skip`); it applies to the **human** seat only, since the agent has its own per-turn timeout (`AGT-006`).
+      **Open question:** a decision with no `Bỏ qua` option (Dark Elf's slot step, the stance steps). Pick its first option, or never time it out? Needs an owner answer before it is built.
+      → `internal/engine/effects.go`, `internal/match`, `ui/src/components/DecisionDialog`.
 
 - [ ] `RUL-011` **Spell cards: instant spells shipped (1a); the Phép/Bẫy row, equip and environment spells (1b) are left.**
       Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters.

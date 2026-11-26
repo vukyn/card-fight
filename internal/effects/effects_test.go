@@ -486,6 +486,8 @@ func TestSandboxGlobalsRemoved(t *testing.T) {
 	}
 }
 
+// TestInfiniteLoopCutByDeadline: a runaway loop is cut by the instruction budget, long
+// before the wall-clock backstop, and the log names the card and the budget.
 func TestInfiniteLoopCutByDeadline(t *testing.T) {
 	for _, script := range []string{"loop.lua", "pcall_loop.lua"} {
 		t.Run(script, func(t *testing.T) {
@@ -493,11 +495,14 @@ func TestInfiniteLoopCutByDeadline(t *testing.T) {
 			g := newGame(t, r, deckOf(probe), deckOf(engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}))
 			start := time.Now()
 			duel(t, g)
-			if d := time.Since(start); d > time.Second {
-				t.Fatalf("attack took %v", d)
+			if d := time.Since(start); d > callTimeout/2 {
+				t.Fatalf("attack took %v, want the budget to cut it well under the %v backstop", d, callTimeout)
 			}
 			if !strings.Contains(l.text(), "probe") {
 				t.Fatalf("log %q lacks the card id", l.text())
+			}
+			if !strings.Contains(l.text(), errBudgetExceeded.Error()) {
+				t.Fatalf("log %q lacks the budget error", l.text())
 			}
 			mustApply(t, g, 1, "end_battle")
 		})
