@@ -9,6 +9,8 @@ export function cardOf(info: CardInfo): Card {
 		atk: info.atk,
 		def: info.def,
 		...(info.effects && info.effects.length > 0 && { effects: info.effects }),
+		// An equip or environment spell has no effects: its rules are this plain text.
+		...(info.text?.trim() && { text: info.text }),
 		...(info.cost && { cost: info.cost }),
 		...(info.taunt && { taunt: true }),
 		...(info.undying && { undying: info.undying }),

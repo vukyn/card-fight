@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardInfo } from "@/types";
+import { hasRules } from "@/utils";
 import { cardOf } from "./cardOf";
 
 const base = { atk: 0, def: 0, printings: [{ style: "normal" as const }], series: { code: "BAS", name: "Basic" }, no: 1, rarity: "common" as const };
@@ -8,6 +9,13 @@ describe("cardOf", () => {
 	it("keeps a spell's type and kind, so the face draws its frame", () => {
 		const sword: CardInfo = { ...base, id: "iron_sword", name: "Kiếm sắt", type: "spell", spell: "equip" };
 		expect(cardOf(sword)).toMatchObject({ type: "spell", spell: "equip" });
+	});
+
+	it("keeps a field spell's text, its only rules", () => {
+		const forest: CardInfo = { ...base, id: "ancient_forest", name: "Rừng cổ thụ", type: "spell", spell: "environment", text: "Mọi quái Phe Rừng trên sân +1 ATK." };
+		expect(cardOf(forest).text).toBe("Mọi quái Phe Rừng trên sân +1 ATK.");
+		expect(hasRules(cardOf(forest))).toBe(true);
+		expect(cardOf({ ...base, id: "knight", name: "Knight" }).text).toBeUndefined();
 	});
 
 	it("keeps a trap's type", () => {
