@@ -124,3 +124,62 @@ func TestElitePrivateStepNoLeak(t *testing.T) {
 		}
 	}
 }
+
+// TestDarkElfReviveInAgentView: the human's Dark Elf comes back from the graveyard; the agent's
+// history shows the `summon` with from "grave" (a public move, the graveyard is public).
+func TestDarkElfReviveInAgentView(t *testing.T) {
+	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rs := engine.DefaultRuleset()
+	rs.StartHand = 3
+	rs.MaxHand = 1
+	deck := slices.Repeat([]engine.Card{pool["dark_elf"]}, 10)
+	rs.DeckSize = len(deck)
+	agentDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(deck))
+	for seed := int64(1); seed < 20000; seed++ {
+		g, err := engine.New(rs, [2][]engine.Card{deck, agentDeck}, seed, engine.WithEffects(runner))
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		if g.Current() != 0 {
+			continue
+		}
+		var failed error
+		do := func(seat engine.PlayerID, id string) {
+			if failed == nil {
+				_, failed = g.Apply(seat, id)
+			}
+		}
+		do(0, "end_turn")
+		for failed == nil && len(g.View(0).Me.Hand) > rs.MaxHand {
+			do(0, "discard:0")
+		}
+		do(1, "end_turn")
+		for failed == nil && len(g.View(1).Me.Hand) > rs.MaxHand {
+			do(1, "discard:0")
+		}
+		do(0, "activate:grave:0")
+		do(0, "choose:slot:0") // several free slots: the public slot decision
+		if failed != nil {
+			continue
+		}
+		_, cs, _ := connect(t, g)
+		hist, _ := call(t, cs, "get_history", map[string]any{"since_turn": 0})
+		if !strings.Contains(hist, `"from":"grave"`) || !strings.Contains(hist, `"summon"`) {
+			t.Fatalf("history lacks the grave summon:\n%s", hist)
+		}
+		state, _ := call(t, cs, "get_state", nil)
+		if !strings.Contains(state, "Dark Elf") {
+			t.Fatalf("state lacks Dark Elf on the human field:\n%s", state)
+		}
+		return
+	}
+	t.Fatal("no seed plays the scenario")
+}

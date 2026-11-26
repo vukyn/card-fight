@@ -128,6 +128,8 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 **Elite Swordsman, Dark Knight và đánh thêm.**
 - Elite Swordsman (Hiến tế 1): Trên sân, mọi quái khác của bạn, token cũng vậy, được +1 ATK; Bị phá thì Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck. Lấy từ mộ thì lá bay ra từ mộ của bạn và nhật ký ghi từ mộ.
 - Dark Knight (Hiến tế 1): Khi tấn công, quái bị tấn công mất 2 ATK và 2 DEF trong trận đó. Mỗi lượt, trả 2 HP để được tấn công thêm 1 lần; chỉ khi HP của bạn lớn hơn 2. Kích hoạt Dark Knight ở Main 2, hoặc khi sau đó nó không thể tấn công (đang Phòng thủ và bạn không đổi thế, hoặc đã bị chặn), là phí mất 2 HP.
+- Elf Archer: Khi tấn công, quái bị tấn công mất 3 DEF trong trận đó; có ích nhất khi đánh quái đang Phòng thủ.
+- Dark Elf: Dưới mộ, trả 3 HP (chỉ khi HP của bạn lớn hơn 3) để Triệu hồi ĐB chính lá này từ mộ ở thế Phòng thủ. Còn đúng 1 ô trống thì lên ngay, nhiều ô thì bạn chọn ô. Kích hoạt khi hết ô trống hoặc HP không đủ thì không trả gì nhưng vẫn tính là đã dùng lượt này.
 - ATK và DEF của quái bị tấn công không bao giờ xuống dưới 0 vì phần trừ này.
 - Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến ("khi bị nhắm đến").
 - Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.

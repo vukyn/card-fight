@@ -61,6 +61,34 @@ Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-faction-design.md`, p
 
 Shipped: the card-data field `faction` (`engine.Factions`, `cards.LiveFactions`, load errors for an unknown id or a token with one); `GET /api/factions`; `faction` in `GET /api/cards`, the views and MCP; a `faction` key in Hiện diện, `sacrifice_match`, `count_own_field` and `hand_cards` (exactly one of name/contains/faction; faction match = same faction, tokens never match); cost labels `Phe X`; Goblin King now counts `faction = "goblin"` and Goblin Queen costs `Hiến tế (1 Phe Goblin)`; the agent prompt lists the factions from `engine.Factions`; the rules guide (`docs/HowToPlay.md` and `HowToPlayDialog`) has a Phe section.
 
+## `EFX-022`
+
+**Elf Archer (3/1, common) had no effect.** Its DEF 1 dies to almost anything, so the effect had to reward attacking.
+
+Raised 2026-11-26 by the owner, who asked for proposals and no code; the card came in with `CRD-003`. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-elves-design.md`, plan `docs/superpowers/plans/2026-11-26-elves.md`). Owner decisions:
+- **Option A:** "Khi tấn công: quái bị tấn công -3 DEF trong trận này." Rejected, so they are not raised again: B (Trên sân +1 ATK per other "Elf") and C (a Tầm xa rule, engine + keyword work, too much for a common card).
+- Built with Lua only: `on_attack` returns `{ target_def = -3 }`, the Dark Knight pattern (`data/cards/effects/elf_archer.lua`).
+
+Controller notes, so they are not misread as bugs:
+- It matters only against a monster in defense; an attack-stance target fights on ATK alone and a DEF 1 Archer still dies.
+- A win over a defense-stance monster still deals ATK-DEF to its owner, with DEF already reduced by the 3.
+
+Shipped: the script, the `basic.yaml` effect text (`TestElfArcherTextMatchesData`), the agent prompt (`TestPromptElves`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`). Guards: `TestElfArcherBreaksDefenseWall`, `TestElfArcherNoEffectOnAttackStance`.
+
+## `EFX-023`
+
+**Dark Elf (2/5, common) had no effect, and no API could bring back the very graveyard card that was activated.** `ctx.summon_card("grave", id, ...)` takes the oldest copy with that id, so with several copies in the graveyard it would move another one than the one the player activated.
+
+Raised 2026-11-26 by the owner, who asked for proposals and no code; the card came in with `CRD-003`. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-elves-design.md`, plan `docs/superpowers/plans/2026-11-26-elves.md`). Owner decisions:
+- **Option A:** "Dưới mộ: trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ." Rejected: B (Bị phá, the opponent loses 2 HP; needs a new damage API) and C (Trên sân +1 ATK for other Elves; `others` has no name filter).
+- **`ctx.summon_self(slot, stance)` was added (Lua API v9)** instead of reusing `summon_card`, so exactly the activated card moves. Allowed in `on_activate` as `from_graveyard` and in `on_choice` of a decision that activation offered; a script error elsewhere. The engine tracks the card across graveyard shifts (`dropGraveMark`) and refuses when it already left. Placement is Triệu hồi ĐB; the `summon` event carries `from: "grave"`, no shuffle.
+- **One free slot summons directly**, with no decision; several free slots open a public slot decision with no skip, since the cost is already paid (the free slots are public, so dropping the offer when the field filled reveals nothing).
+- **Both spams are legal by design and pinned by tests** ("cho đốt máu để kéo lên"): every Dark Elf in the graveyard activates once (copies), and a revived one used as Hiến tế returns to the graveyard at a new unmarked index and can be revived again (the sacrifice loop). HP is the only limit: each revival costs 3 HP and `pay_hp` refuses at HP <= 3. Rejected: once per turn per card name, and no sacrificing a revived Dark Elf. ⚠️ Do not "fix" either spam; a change to `graveUsed` must fail `TestDarkElfTwoCopiesEachOnce` or `TestDarkElfSacrificeLoop`.
+
+Controller notes: activating with a full field or HP <= 3 is legal and pays nothing, but it still burns the once-per-turn mark (the spec allowed it). `TestDarkElfHP3Refused` pins the mark on the real engine; `TestDarkElfNoSlotNoPay` pins only the script (nothing paid, nothing summoned, no offer). The revived Dark Elf is in defense and cannot change stance that turn.
+
+Shipped: `ctx.summon_self` (effects sandbox + engine), `data/cards/effects/dark_elf.lua`, the `basic.yaml` text, the agent prompt (`TestPromptElves`), the rules guide, the story `Pages/DuelPage` `DarkElfFromGraveyard` and the MCP view test `TestDarkElfReviveInAgentView`. Guards: `TestSummonSelf*` (effects and engine), `TestDarkElfRevivesOneSlotDirect`, `TestDarkElfRevivesChoosesSlot`.
+
 ## `EFX-012`
 
 **Phoenix Warrior (7/6, legendary) had no cost and no effect; the owner wanted "Hiến tế 1. Mỗi lượt, không thể bị phá huỷ 1 lần."**

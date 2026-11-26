@@ -100,6 +100,13 @@ type EffectAPI interface {
 	// cost, does not use up the turn's summon, and the unit may attack but cannot change
 	// stance in the turn it appears. A refused summon moves nothing.
 	SummonCard(zone Zone, id string, slot int, stance Stance) error
+	// SummonSelf takes exactly the graveyard card whose Dưới mộ (from_graveyard) activation runs
+	// and places it in the owner's empty slot, by the same rules as SummonCard from the graveyard
+	// (no cost, no turn summon, may attack, no stance change that turn, no shuffle). It works
+	// only inside that activation's OnActivate and the OnChoice of a decision it offered. A card
+	// that is no longer in the graveyard, a full or out-of-range slot or a bad stance is an
+	// error and moves nothing; another copy is never taken instead.
+	SummonSelf(slot int, stance Stance) error
 	// CountOwnField counts the monsters and tokens on the owner's own field, either stance,
 	// that match; excludeSelf leaves out the unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(match Presence, excludeSelf bool) int
@@ -219,9 +226,9 @@ const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
 	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots and, when private, the owner's own hand/deck
-	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard) and offer the next step
+	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard), summon a Dưới mộ source (SummonSelf) and offer the next step
 	hookKill                      // may draw, summon tokens, raise its own unit's ATK and add counters to it
-	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK
+	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK, a graveyard source summon itself (SummonSelf)
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
 	hookGate                      // read-only: may only read its own unit's counters (Counter)
@@ -246,6 +253,19 @@ type effectAPI struct {
 	// src is the field unit whose activation offered the decision (nil when none): an offer made
 	// in a field activation records it, and follow-up offers made in OnChoice inherit it.
 	src *selfSource
+	// grave is the graveyard card whose Dưới mộ activation runs this call or offered the
+	// decision (nil when none): set by a from_graveyard activation, inherited by its offers.
+	grave *graveSource
+}
+
+// graveSource is the graveyard card a Dưới mộ activation runs for: its index in its owner's
+// discard and the card. It is shared by pointer between the activation's api, the offers it
+// makes and the decisions they open. dropGraveMark keeps idx on the card when an earlier card
+// leaves the graveyard and sets it to -1 when the card itself leaves; appends never shift it.
+type graveSource struct {
+	owner PlayerID
+	idx   int
+	card  Card
 }
 
 // selfSource is the field unit a decision came from. It is shared by pointer between an
@@ -281,7 +301,7 @@ func (a effectAPI) Offer(step string, private bool) {
 	if a.hook == hookActivate && a.unit != nil && a.slot >= 0 {
 		src = &selfSource{unit: a.unit, slot: a.slot}
 	}
-	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src})
+	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src, grave: a.grave})
 }
 
 func (a effectAPI) Step() string {
@@ -582,9 +602,42 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 	return nil
 }
 
+func (a effectAPI) SummonSelf(slot int, stance Stance) error {
+	g := a.g
+	gs := a.grave
+	switch {
+	case (a.hook != hookActivate && a.hook != hookChoice) || a.trigger != TriggerFromGraveyard || gs == nil:
+		return fmt.Errorf("%w: only allowed in on_activate or on_choice of a from_graveyard effect", ErrBadSummon)
+	case g.over:
+		return fmt.Errorf("%w: game over", ErrBadSummon)
+	case slot < 0 || slot >= len(g.fields[a.owner]) || g.fields[a.owner][slot] != nil:
+		return fmt.Errorf("%w: slot %d is not empty or out of range", ErrBadSummon, slot)
+	case stance != StanceAttack && stance != StanceDefense:
+		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
+	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
+		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
+	}
+	i := gs.idx
+	c := g.discard[a.owner][i]
+	g.discard[a.owner] = slices.Delete(g.discard[a.owner], i, i+1)
+	g.dropGraveMark(a.owner, i) // also sets gs.idx to -1: the card has left
+	g.placeEffectUnit(a.owner, slot, stance, c, string(ZoneGrave))
+	return nil
+}
+
 // dropGraveMark keeps p's Dưới mộ marks on their cards after the graveyard card at index i left:
-// i's mark goes and every later mark moves down by one.
+// i's mark goes and every later mark moves down by one. The live Dưới mộ sources (graveSrcs)
+// follow their cards the same way; one whose own card left gets index -1.
 func (g *Game) dropGraveMark(p PlayerID, i int) {
+	for _, gs := range g.graveSrcs {
+		switch {
+		case gs.owner != p || gs.idx < i:
+		case gs.idx == i:
+			gs.idx = -1
+		default:
+			gs.idx--
+		}
+	}
 	if g.graveUsed[p] == nil {
 		return
 	}

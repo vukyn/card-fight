@@ -393,6 +393,24 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 	}
 }
 
+// TestPromptElves: the agent learns Elf Archer's DEF cut and Dark Elf's graveyard revival.
+func TestPromptElves(t *testing.T) {
+	m := newTestMatch(t, "m-elves")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Elf Archer", "-3 DEF", "Phòng thủ", "Dark Elf", "activate:grave:<idx>", "3 HP", "HP lớn hơn 3", "mỗi lượt", "lãng phí"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptHeal: the agent learns the heal event and the HP cap, the cap taken from the Ruleset.
 func TestPromptHeal(t *testing.T) {
 	m := newTestMatch(t, "m-heal")
