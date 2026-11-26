@@ -113,6 +113,19 @@ Raised 2026-11-26 by the owner, who asked for effects that heal at a cost; it ne
 
 Shipped: `ctx.sacrifice` and `ctx.own_field` (effects sandbox + engine), `data/cards/effects/treant.lua`, the `basic.yaml` text, the agent prompt (`TestPromptHealers`), the rules guide. Guards: `TestSacrificeSlot*` and `TestOwnField*` (effects and engine), `TestTreant*`. Note for `EFX-034`: tokens now feed Treant, so any new Rừng token or Wolf Pup is fodder without new API.
 
+## `EFX-027`
+
+**Ancient Guardian (5/8, epic) had no cost and no effect.**
+
+Raised 2026-11-26 by the owner. Closed 2026-11-26. Owner chose option A: Hiến tế 1, Khiêu khích, Bất tử (1). Data only (`cost: { sacrifice: 1 }`, `taunt: true`, `undying: 1` in `data/cards/basic.yaml`); every rule already shipped (`RUL-005`, `RUL-006`, `EFX-012`). Shipped with `EFX-029`, the owner's balance answer: as written it would out-defend the legendary Phoenix Warrior.
+Shipped-card pins moved with the data: `TestShippedTaunt` (Goblin Warrior and Ancient Guardian), `TestShippedUndyingRecall`, `TestShippedCardPrices` (Ancient Guardian costs Hiến tế 1). `TestGoblinScoutTextMatchesBehaviour` now picks its killer among free, plain cards, since Ancient Guardian was the one it used to pick.
+
+## `EFX-029`
+
+**Phoenix Warrior went from Bất tử (1) to Bất tử (2).**
+
+Raised 2026-11-26 by the owner as the balance answer to `EFX-027`: with two battle saves per turn the legendary Phoenix (Hiến tế 2) stays the hardest card to kill, and Ancient Guardian stays the cheap wall. Closed 2026-11-26. Data only: `undying: 2`. `TestShippedUndyingRecall` and the Treant test that sacrifices a Phoenix pin the new value; `CLAUDE.md` describes it.
+
 ## `EFX-028`
 
 **Battle Mage (4/5, rare) had no effect, and no API could damage the opponent from a script or stop a unit attacking.**
@@ -125,6 +138,31 @@ Raised 2026-11-26 by the owner. Closed 2026-11-26 (spec `docs/superpowers/specs/
 - **`ctx.attacked` is now readable in `can_activate`** as well as `on_turn_end`.
 
 Shipped: `ctx.damage` / `ctx.end_attacks` (effects sandbox + engine), `data/cards/effects/battle_mage.lua`, the `basic.yaml` text, the agent prompt (`TestPromptBattleMage`), the rules guide, the log line "<dealer> gây N sát thương (<card>)" and the story `Pages/DuelPage` `BattleMageDamage`. Guards: `internal/effects/{battle_mage,effect_damage}_test.go`, `internal/engine/effect_damage_test.go`, `TestBattleMageDamageInAgentView`.
+
+## `EFX-030`
+
+**Wolf Pup (2/2, common) had no effect.**
+
+Raised 2026-11-26 by the owner. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-wolf-golem-design.md`, plan `docs/superpowers/plans/2026-11-26-wolf-golem.md`). Owner decisions:
+- **Option B, as Bị phá:** "Bị phá: Triệu hồi ĐB 1 Wolf Pup khác từ deck." The owner first chose Xuống mộ, then switched: Xuống mộ also fires on an End-phase discard and on a Hiến tế sacrifice, which would have made the pup a self-replacing free sacrifice. Bị phá fires only when it is destroyed on the field; sacrifice and discard do not trigger it. Chains are bounded by the 3-copy deck limit.
+- **Private, one step (2026-11-26):** the decision is `private` and holds slot and stance together (`attack:<slot>`, `defense:<slot>`) plus `skip` (`Bỏ qua`). It opens whenever a slot is free, even with no Wolf Pup left in the deck (then only `Bỏ qua`), so the opponent learns nothing about the deck. This closed the option leak the old TODO accepted as a possibility (a public decision, as Slime and the first Dragon Egg, would reveal whether a pup is still in the deck). The dead pup's own slot is already empty, so it counts as free.
+
+⚠️ **The old TODO advice was wrong:** it said `on_destroyed` should call `ctx.offer()` only when `ctx.has_card("deck", "wolf_pup")`. `has_card` works only in the choice hooks of a private decision (a script error elsewhere), so the check lives in `choice_options`, and `on_destroyed` gates on free slots only.
+
+Shipped: `data/cards/effects/wolf_pup.lua`, the `basic.yaml` text, the agent prompt (`TestPromptWolfGolem`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`). Existing API only; a deck take reshuffles the deck and logs `shuffle`.
+
+## `EFX-031`
+
+**Stone Golem (2/6, rare) had no effect.**
+
+Raised 2026-11-26 by the owner. Closed 2026-11-26 (same spec and plan as `EFX-030`). Owner decisions:
+- **Option A:** "Bị phá: Triệu hồi ĐB 2 token "Đá vụn" 0/2 ở thế Phòng thủ (nếu còn ô trống)." Compulsory, no decision, because the text names the stance. `on_destroyed` summons `rubble_token` into up to 2 of `ctx.free_slots(ctx.owner)`, lowest first; the Golem's own slot is already empty, so it counts. One free slot gives one token, none gives nothing. `summon_token` is allowed in `on_destroyed` itself.
+- **Token printings: all four** (`normal`, `fullart`, `colorless`, `manga`), so the token follows any printing of the Golem.
+- **No art for now (2026-11-26):** `rubble_token` has no image and no `data/cards/art/rubble_token.md` record yet; the art-less card face is used until the owner supplies art.
+
+Đá vụn vanishes when destroyed (no discard), never fires effects and is free Hiến tế fodder (Treant heals 2 per token).
+
+Shipped: `data/cards/effects/stone_golem.lua`, the `rubble_token` entry in `basic.yaml` `tokens:`, the agent prompt (`TestPromptWolfGolem`), the rules guide.
 
 ## `EFX-012`
 

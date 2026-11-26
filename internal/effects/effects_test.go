@@ -609,7 +609,7 @@ func TestGoblinScoutTextMatchesBehaviour(t *testing.T) {
 	r.logf = l.logf
 	var killer engine.Card
 	for _, c := range pool {
-		if c.ATK > goblin.ATK && len(c.Effects) == 0 && (killer.ID == "" || c.ID < killer.ID) {
+		if c.ATK > goblin.ATK && len(c.Effects) == 0 && c.Cost == (engine.Cost{}) && c.Undying == 0 && (killer.ID == "" || c.ID < killer.ID) { // a free summon the duel helper can play
 			killer = c
 		}
 	}
@@ -677,13 +677,13 @@ func TestRunnerHandles(t *testing.T) {
 	}
 }
 
-// TestCardWithoutEffectEmitsNothing: with the real runner, a destroyed Wolf Pup (no effect)
+// TestCardWithoutEffectEmitsNothing: with the real runner, a destroyed Goblin Warrior (no effect)
 // leaves the same log as a game without a runner; a destroyed Goblin Scout still fires.
 func TestCardWithoutEffectEmitsNothing(t *testing.T) {
 	pool, r := loadReal(t)
-	plainCard, killer := pool["wolf_pup"], engine.Card{ID: "ogre", Name: "Ogre", ATK: 9, DEF: 9}
+	plainCard, killer := pool["goblin_warrior"], engine.Card{ID: "ogre", Name: "Ogre", ATK: 9, DEF: 9}
 	if plainCard.ID == "" || len(plainCard.Effects) != 0 || r.Handles(plainCard.ID) {
-		t.Fatalf("wolf_pup = %+v, want a card without an effect", plainCard)
+		t.Fatalf("goblin_warrior = %+v, want a card without an effect", plainCard)
 	}
 	withRunner := newGame(t, r, deckOf(plainCard), deckOf(killer))
 	duel(t, withRunner)

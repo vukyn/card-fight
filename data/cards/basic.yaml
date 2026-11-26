@@ -51,6 +51,11 @@ cards:
         image: wolf_pup.webp
       - style: fullart
         image: wolf_pup.webp
+    effects:
+      script: wolf_pup.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
   - id: elf_archer
     no: 4
     name: Elf Archer
@@ -155,6 +160,11 @@ cards:
         image: stone_golem.webp
       - style: fullart
         image: stone_golem.webp
+    effects:
+      script: stone_golem.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB 2 token \"Đá vụn\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
   - id: forest_guardian
     no: 10
     name: Forest Guardian
@@ -328,6 +338,9 @@ cards:
     atk: 5
     def: 8
     rarity: epic
+    cost: { sacrifice: 1 }
+    taunt: true
+    undying: 1
     printings:
       - style: normal
         image: ancient_guardian.webp
@@ -342,7 +355,7 @@ cards:
     def: 6
     rarity: legendary
     cost: { sacrifice: 2 }
-    undying: 1
+    undying: 2
     printings:
       - style: normal
         image: phoenix_warrior.webp
@@ -426,3 +439,12 @@ tokens:
         image: slime_token.webp
       - style: manga
         image: slime_token_manga.webp
+  - id: rubble_token
+    name: Đá vụn
+    atk: 0
+    def: 2
+    printings:
+      - style: normal
+      - style: fullart
+      - style: colorless
+      - style: manga
