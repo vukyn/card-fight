@@ -72,7 +72,7 @@ Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** ho
 Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng **từ khoá** của nó, cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười hai từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
-- **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
+- **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lục túi).
 - **Hiện diện**: chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi: một tên, một phần của tên, hoặc một Phe (quái hoặc token; token không thuộc Phe nào). Quái đó không bị tiêu hao.
 - **Hiến tế**: muốn summon lá này, phải hiến tế số quái của bạn trên field.
 - **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.

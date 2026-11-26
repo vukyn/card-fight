@@ -162,9 +162,9 @@ func TestHandCardsRaiseOutsidePrivateChoice(t *testing.T) {
 }
 
 func TestHandCardsExceptOnly(t *testing.T) {
-	api := &recAPI{private: true, hand: []engine.Card{{ID: "x", Name: "X"}, {ID: "y", Name: "Y"}, {ID: "z", Name: "Z"}}}
-	body := `local cs = ctx.hand_cards{ except = { "x" } }
-		assert(#cs == 2 and cs[1].id == "y" and cs[2].id == "z")`
+	api := &recAPI{private: true, hand: []engine.Card{{ID: "x_id", Name: "X"}, {ID: "y_id", Name: "Y"}, {ID: "z_id", Name: "Z"}}}
+	body := `local cs = ctx.hand_cards{ except = { "X" } }
+		assert(#cs == 2 and cs[1].id == "y_id" and cs[2].id == "z_id")`
 	if log := runHook(t, "choice_options", body, api); log != "" {
 		t.Fatalf("log %q", log)
 	}

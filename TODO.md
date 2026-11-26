@@ -234,23 +234,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - Tokens vanish when destroyed and never fire effects.
       → `data/cards/effects/slime.lua` (token pattern), `data/cards/basic.yaml` (`tokens:`).
 
-- [ ] `RUL-011` **There are no Spell cards (phase 1 of `EFX-002`'s Spell/Trap).**
+- [ ] `RUL-011` **Spell cards: instant spells shipped (1a); the Phép/Bẫy row, equip and environment spells (1b) are left.**
       Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters.
-      **1a shipped (instant spells, Lục túi); 1b left: Phép/Bẫy row, environment zone, equip, environment, Gió lốc, Kiếm sắt, Rừng cổ thụ.**
+      **Shipped (1a):** `type: spell` + `spell: instant`, the `cast:<hand>` action, `on_cast` / `can_cast`, and Lục túi (no 22), with the UI, MCP and agent prompt to match. Rules are in the spec; they are not repeated here.
+      **Left for 1b:** the Phép/Bẫy row, the environment zone, equip and environment spells, and the cards that need them (Gió lốc, Kiếm sắt, Rừng cổ thụ).
       Spec `docs/superpowers/specs/2026-11-26-spell-cards-design.md`, plan `docs/superpowers/plans/2026-11-26-spells-1a.md`.
-
-      **Shape (my proposal):**
-      - A card-data `type: spell`, which has no ATK/DEF and never takes a field slot.
-      - A legal action `cast:<hand>`, only in its owner's Main 1 / Main 2 while no decision is open. It uses no summon.
-      - The script's hook runs at once (`on_cast`, which may `offer`). The card then goes to the graveyard, which fires nothing because it is a spell.
-      - It may have a cost through the existing `cost:` keys (`hp`, `sacrifice`).
-      - The views, MCP and UI show it as a hand card with a spell frame. The agent prompt explains it.
-
-      **Why first:** no response window and no hidden zone, so it reuses today's hook, decision and hidden-hand machinery.
-      **To decide in its design:**
-      - The frame and colours.
-      - Whether a spell can be cast in the opponent's turn (proposed: no; that is a trap's job).
-      - Whether the hand limit counts spells (proposed: yes).
       → `internal/engine/actions.go`, `internal/cards/cards.go`, `internal/effects/sandbox.go`, `ui/src/components/card`.
 
 - [ ] `RUL-012` **There are no Trap cards (phase 2 of `EFX-002`'s Spell/Trap).**

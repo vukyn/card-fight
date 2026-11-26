@@ -30,6 +30,8 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Name         string          `json:"name"`
 		ATK          int             `json:"atk"`
 		DEF          int             `json:"def"`
+		Type         string          `json:"type,omitempty"`   // "spell" for a spell; omitted for a monster
+		Spell        string          `json:"spell,omitempty"`  // spell kind; omitted for a monster
 		Series       *cards.Series   `json:"series,omitempty"` // nil for a token
 		No           int             `json:"no,omitempty"`
 		Rarity       string          `json:"rarity,omitempty"`
@@ -75,7 +77,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if m.Effects != nil {
 			script = m.Effects.Script
 		}
-		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
+		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Type: c.Type, Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})

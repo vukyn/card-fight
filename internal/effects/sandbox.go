@@ -178,7 +178,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		var found []engine.Card
 		if noFilter {
 			for _, c := range api.AllHandCards() {
-				if !slices.Contains(except, c.ID) {
+				if !slices.Contains(except, c.Name) {
 					found = append(found, c)
 				}
 			}

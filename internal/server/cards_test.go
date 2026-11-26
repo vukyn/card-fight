@@ -380,3 +380,38 @@ func TestAPICardsRulesFields(t *testing.T) {
 		}
 	}
 }
+
+func TestAPICardsSpellFields(t *testing.T) {
+	pool := map[string]engine.Card{
+		"lucky_rummage": {ID: "lucky_rummage", Name: "Lục túi", Type: engine.CardTypeSpell, Spell: engine.SpellInstant},
+		"slime":         {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
+	}
+	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
+		"lucky_rummage": bas(22, "common", cards.Printing{Style: "normal"}),
+		"slime":         bas(2, "common", cards.Printing{Style: "normal"}),
+	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]map[string]any{}
+	for _, c := range out {
+		byID[c["id"].(string)] = c
+	}
+	spell := byID["lucky_rummage"]
+	if spell["type"] != "spell" || spell["spell"] != "instant" {
+		t.Fatalf("spell type/spell = %v / %v", spell["type"], spell["spell"])
+	}
+	for _, key := range []string{"type", "spell"} {
+		if _, has := byID["slime"][key]; has {
+			t.Fatalf("monster has %s, must be omitted: %v", key, byID["slime"])
+		}
+	}
+}
