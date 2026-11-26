@@ -533,3 +533,112 @@ func TestSpellsInBothViews(t *testing.T) {
 		}
 	}
 }
+
+func TestSpellCardsEveryHook(t *testing.T) {
+	g := setup(t)
+	g.setField(0, unit(2, 2, StanceAttack, 1), unit(2, 2, StanceAttack, 1))
+	g.equipOn(0, 2, 1, swordCard())
+	g.equipOn(0, 0, 0, swordCard())
+	g.envs[0] = &Card{ID: "sun", Name: "Nắng", Type: CardTypeSpell, Spell: SpellEnvironment, Environment: EnvStats{ATK: 1}}
+	g.equipOn(1, 1, 0, Card{ID: "axe", Name: "Rìu", Type: CardTypeSpell, Spell: SpellEquip, Equip: EquipStats{ATK: 1}})
+	env := forestEnv()
+	g.envs[1] = &env
+	want := []SpellRef{
+		{0, "0", "iron_sword", "Kiếm sắt"}, {0, "2", "iron_sword", "Kiếm sắt"}, {0, ZoneEnv, "sun", "Nắng"},
+		{1, "1", "axe", "Rìu"}, {1, ZoneEnv, "ancient_forest", "Rừng cổ thụ"},
+	}
+	for _, h := range allHooks {
+		got := effectAPI{g: g, hook: h, owner: 0, slot: -1}.SpellCards()
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("hook %d: %+v, want %+v", h, got, want)
+		}
+	}
+	got := effectAPI{g: g, hook: hookField, owner: 1, slot: -1}.SpellCards()
+	got[0].ID = "mutated"
+	if again := (effectAPI{g: g, hook: hookField, owner: 1, slot: -1}).SpellCards(); again[0].ID != "iron_sword" {
+		t.Fatal("SpellCards result is not a fresh copy")
+	}
+	if g.spells[0][0].Card.ID != "iron_sword" {
+		t.Fatal("mutation reached the game")
+	}
+}
+
+func TestDestroySpellOnlyInCastChoice(t *testing.T) {
+	g := setup(t)
+	g.setField(0, unit(2, 2, StanceAttack, 1))
+	g.equipOn(0, 0, 0, swordCard())
+	for _, h := range allHooks {
+		for _, trig := range []string{TriggerCast, TriggerPerTurn, "graveyard", ""} {
+			if h == hookChoice && trig == TriggerCast {
+				continue
+			}
+			api := effectAPI{g: g, hook: h, owner: 0, slot: -1, trigger: trig}
+			if err := api.DestroySpell(0, "0"); err == nil {
+				t.Fatalf("hook %d trigger %q: DestroySpell allowed", h, trig)
+			}
+		}
+	}
+	if g.spells[0][0] == nil || len(g.discard[0]) != 0 {
+		t.Fatal("a refused DestroySpell moved a card")
+	}
+	api := effectAPI{g: g, hook: hookChoice, owner: 1, slot: -1, trigger: TriggerCast}
+	start := len(g.log)
+	if err := api.DestroySpell(0, "0"); err != nil {
+		t.Fatal(err)
+	}
+	if g.spells[0][0] != nil || len(g.discard[0]) != 1 || g.discard[0][0].ID != "iron_sword" {
+		t.Fatalf("spells %v discard %v", g.spells[0], g.discard[0])
+	}
+	if got := spellDestroys(g.log[start:]); !reflect.DeepEqual(got, []string{"0:iron_sword@0"}) {
+		t.Fatalf("events %v", got)
+	}
+}
+
+func TestDestroySpellArgsValidated(t *testing.T) {
+	g := setup(t)
+	g.setField(0, unit(2, 2, StanceAttack, 1))
+	g.equipOn(0, 0, 0, swordCard())
+	g.envs[1] = &Card{ID: "sun", Name: "Nắng", Type: CardTypeSpell, Spell: SpellEnvironment, Environment: EnvStats{ATK: 1}}
+	api := effectAPI{g: g, hook: hookChoice, owner: 0, slot: -1, trigger: TriggerCast}
+	for _, bad := range []struct {
+		p PlayerID
+		z string
+	}{{2, "0"}, {-1, "0"}, {0, ""}, {0, "3"}, {0, "-1"}, {0, "x"}, {0, "ENV"}, {0, "01"}, {0, "1"}, {0, ZoneEnv}, {1, "0"}} {
+		if err := api.DestroySpell(bad.p, bad.z); err == nil {
+			t.Errorf("DestroySpell(%d, %q) succeeded", bad.p, bad.z)
+		}
+	}
+	if g.spells[0][0] == nil || g.envs[1] == nil || len(g.discard[0])+len(g.discard[1]) != 0 {
+		t.Fatal("a refused DestroySpell moved a card")
+	}
+	if err := api.DestroySpell(1, ZoneEnv); err != nil {
+		t.Fatal(err)
+	}
+	if g.envs[1] != nil || len(g.discard[1]) != 1 {
+		t.Fatalf("env %v discard %v", g.envs[1], g.discard[1])
+	}
+}
+
+func TestDestroySpellRemovesBonus(t *testing.T) {
+	g := setup(t)
+	g.setField(0, unit(2, 2, StanceAttack, 1))
+	g.equipOn(0, 0, 0, swordCard())
+	g.envs[1] = &Card{ID: "sun", Name: "Nắng", Type: CardTypeSpell, Spell: SpellEnvironment, Environment: EnvStats{ATK: 3}}
+	api := effectAPI{g: g, hook: hookChoice, owner: 0, slot: -1, trigger: TriggerCast}
+	aura := func() int { return g.View(0).Me.Field[0].ATKAura }
+	if a := aura(); a != 5 {
+		t.Fatalf("aura %d, want 5", a)
+	}
+	if err := api.DestroySpell(0, "0"); err != nil {
+		t.Fatal(err)
+	}
+	if a := aura(); a != 3 {
+		t.Fatalf("after equip destroyed: aura %d, want 3", a)
+	}
+	if err := api.DestroySpell(1, ZoneEnv); err != nil {
+		t.Fatal(err)
+	}
+	if a := aura(); a != 0 {
+		t.Fatalf("after env destroyed: aura %d, want 0", a)
+	}
+}

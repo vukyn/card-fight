@@ -34,6 +34,10 @@ import (
 //
 // Lua API v12: v11 plus spells (RUL-011): the on_cast / can_cast hooks, ctx.hand_cards{} with no
 // filter, ctx.discard(id) (on_choice of a cast decision only) and ctx.hand_count().
+//
+// Lua API v13: v12 plus ctx.spell_cards() (read-only, every hook: an array of
+// {player, zone, id, name} for the Phép/Bẫy and environment cards on both fields) and
+// ctx.destroy_spell(player, zone) (on_choice of a cast decision only; zone "0"-"2" or "env").
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -214,6 +218,35 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		id := stringArg(L, "discard", 1, "id")
 		if err := api.Discard(id); err != nil {
 			L.RaiseError("discard: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("spell_cards", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "spell_cards()", 0)
+		out := L.NewTable()
+		for _, r := range api.SpellCards() {
+			e := L.NewTable()
+			e.RawSetString("player", lua.LNumber(r.Player))
+			e.RawSetString("zone", lua.LString(r.Zone))
+			e.RawSetString("id", lua.LString(r.ID))
+			e.RawSetString("name", lua.LString(r.Name))
+			out.Append(e)
+		}
+		L.Push(out)
+		return 1
+	}))
+	ctx.RawSetString("destroy_spell", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "destroy_spell(player, zone)", 2)
+		if hook != hookChoice || trigger != cards.TriggerCast {
+			L.RaiseError("destroy_spell is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+		}
+		player := intArg(L, "destroy_spell", 1, "player", 0, 1)
+		zone := stringArg(L, "destroy_spell", 2, "zone")
+		if zone != engine.ZoneEnv && (len(zone) != 1 || zone[0] < '0' || zone[0] > '2') {
+			L.RaiseError("destroy_spell: zone must be \"0\"-\"2\" or %q, got %q", engine.ZoneEnv, zone)
+		}
+		if err := api.DestroySpell(engine.PlayerID(player), zone); err != nil {
+			L.RaiseError("destroy_spell: %v", err)
 		}
 		return 0
 	}))

@@ -17,15 +17,34 @@ func (g *Game) leaveField(p PlayerID, slot int, announce func()) *Unit {
 	g.fields[p][slot] = nil
 	announce()
 	for z, s := range g.spells[p] {
-		if s == nil || s.EquipTo != slot {
-			continue
+		if s != nil && s.EquipTo == slot {
+			g.destroySpellZone(p, z)
 		}
-		g.spells[p][z] = nil
-		c := s.Card
-		g.emit(Event{Player: p, Type: EvDestroy, Card: &c, Zone: strconv.Itoa(z)})
-		g.toGraveyard(p, c)
 	}
 	return u
+}
+
+// destroySpellZone is the one path that removes a spell card from p's Phép/Bẫy slot z (a zone
+// index) or from p's environment zone (z = -1): it empties the zone, emits a destroy event
+// carrying the zone, then sends the card to its owner's graveyard. Its ATK bonus goes with it,
+// since bonuses are read from the zones. An empty zone is a no-op.
+func (g *Game) destroySpellZone(p PlayerID, z int) {
+	var c Card
+	zone := ZoneEnv
+	if z < 0 {
+		if g.envs[p] == nil {
+			return
+		}
+		c, g.envs[p] = *g.envs[p], nil
+	} else {
+		if g.spells[p][z] == nil {
+			return
+		}
+		c, g.spells[p][z] = g.spells[p][z].Card, nil
+		zone = strconv.Itoa(z)
+	}
+	g.emit(Event{Player: p, Type: EvDestroy, Card: &c, Zone: zone})
+	g.toGraveyard(p, c)
 }
 
 // freeSpellSlot is p's lowest empty Phép/Bẫy slot, or -1 when the row is full.
@@ -101,11 +120,6 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 		return
 	}
 	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: ZoneEnv})
-	if old := g.envs[p]; old != nil {
-		g.envs[p] = nil
-		oc := *old
-		g.emit(Event{Player: p, Type: EvDestroy, Card: &oc, Zone: ZoneEnv})
-		g.toGraveyard(p, oc)
-	}
+	g.destroySpellZone(p, -1)
 	g.envs[p] = &c
 }

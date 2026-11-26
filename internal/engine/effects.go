@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -96,6 +97,14 @@ type EffectAPI interface {
 	// a discard event. It works only inside OnChoice of a decision a cast offered; anywhere else,
 	// or for a card not in the hand, it is an error and moves nothing.
 	Discard(id string) error
+	// SpellCards lists the Phép/Bẫy and environment cards on both fields, public and read-only,
+	// in every hook: player 0 then 1, zones "0", "1", "2", then "env". The slice is a fresh copy.
+	SpellCards() []SpellRef
+	// DestroySpell sends the spell card in player p's zone ("0"-"2" or "env") to its owner's
+	// graveyard with a destroy event carrying the zone. It works only inside OnChoice of a
+	// decision a cast offered; anywhere else, a bad player or zone, or an empty zone is an error
+	// and moves nothing.
+	DestroySpell(p PlayerID, zone string) error
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
 	HandCount() int
 	// FreeSlots lists p's empty field slots in ascending order.
@@ -403,6 +412,56 @@ func (a effectAPI) Discard(id string) error {
 	g.hands[a.owner] = append(g.hands[a.owner][:i:i], g.hands[a.owner][i+1:]...)
 	g.emit(Event{Player: a.owner, Type: EvDiscard, Card: &c})
 	g.toGraveyard(a.owner, c)
+	return nil
+}
+
+// SpellRef is one entry of EffectAPI.SpellCards: a spell card on a field and its zone.
+type SpellRef struct {
+	Player PlayerID
+	Zone   string // "0"-"2" (Phép/Bẫy slot) or ZoneEnv
+	ID     string
+	Name   string
+}
+
+func (a effectAPI) SpellCards() []SpellRef {
+	var out []SpellRef
+	for p := PlayerID(0); p < 2; p++ {
+		for z, s := range a.g.spells[p] {
+			if s != nil {
+				out = append(out, SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name})
+			}
+		}
+		if env := a.g.envs[p]; env != nil {
+			out = append(out, SpellRef{Player: p, Zone: ZoneEnv, ID: env.ID, Name: env.Name})
+		}
+	}
+	return out
+}
+
+// ErrBadDestroySpell is returned by DestroySpell when the rules do not allow it; nothing moves.
+var ErrBadDestroySpell = errors.New("bad destroy_spell")
+
+func (a effectAPI) DestroySpell(p PlayerID, zone string) error {
+	g := a.g
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return fmt.Errorf("%w: only allowed in on_choice of a cast", ErrBadDestroySpell)
+	case g.over:
+		return fmt.Errorf("%w: game over", ErrBadDestroySpell)
+	case !validPlayer(p):
+		return fmt.Errorf("%w: bad player %d", ErrBadDestroySpell, p)
+	}
+	z := -1
+	if zone != ZoneEnv {
+		if len(zone) != 1 || zone[0] < '0' || int(zone[0]-'0') >= len(g.spells[p]) {
+			return fmt.Errorf("%w: bad zone %q", ErrBadDestroySpell, zone)
+		}
+		z = int(zone[0] - '0')
+	}
+	if (z < 0 && g.envs[p] == nil) || (z >= 0 && g.spells[p][z] == nil) {
+		return fmt.Errorf("%w: zone %q is empty", ErrBadDestroySpell, zone)
+	}
+	g.destroySpellZone(p, z)
 	return nil
 }
 

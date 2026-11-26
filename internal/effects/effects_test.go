@@ -67,6 +67,10 @@ type recAPI struct {
 	discardErr error    // Discard's error, when set
 	damaged    []int    // n per Damage call
 	ended      int      // EndAttacks calls
+
+	spellCards []engine.SpellRef // SpellCards' answer
+	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
+	destroyErr error             // DestroySpell's error, when set
 }
 
 func (a *recAPI) PayHP(n int) error {
@@ -144,6 +148,16 @@ func (a *recAPI) Discard(id string) error {
 		return a.discardErr
 	}
 	a.discarded = append(a.discarded, id)
+	return nil
+}
+
+func (a *recAPI) SpellCards() []engine.SpellRef { return a.spellCards }
+
+func (a *recAPI) DestroySpell(p engine.PlayerID, zone string) error {
+	if a.destroyErr != nil {
+		return a.destroyErr
+	}
+	a.destroyed = append(a.destroyed, fmt.Sprintf("%d:%s", p, zone))
 	return nil
 }
 
