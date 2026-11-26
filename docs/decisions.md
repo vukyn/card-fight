@@ -478,6 +478,27 @@ Raised 2026-11-25 by the owner. The new cards (names, stats, rarity, effects, ar
 None is in `data/packs/bas_booster.yaml` or has an art file. ⚠️ **Removing them touches more than the YAML:** both decks (a deck line naming a missing card is a load error, and the decks are 30 cards; the owner rebuilds them anyway, `EFX-006`), `internal/cards/cards_test.go`, and UI fixtures and stories that use them by id (`ui/src/fixtures/cards.ts`, `fixtures/scenarios.ts`, `help/examples.ts`, `utils/boardEffects.test.ts`, the `FieldRow`, `CardFace`, `Catalog`, `DuelTable`, `EffectsLayer`, `ReplayArrow` and `DuelPage` stories). The fixtures are standalone data, so they may keep the old ids or switch to the new cards. **Owner decision (2026-11-25): the new cards take the freed collection numbers 4, 6 and 14.** Every new card needs its art prompt in `data/cards/art/<id>.md` when art lands.
 Closed 2026-11-25. Owner chose the proposal: each new card keeps the old one's number, stats and rarity, with no effect yet: `elf_archer` (#4, 3/1, common), `dark_elf` (#6, 2/5, common), `treant` (#14, 3/7, rare). Decks `aggro` and `balanced` swap the ids one for one (still 30 cards). UI fixtures and stories keep the old ids (standalone data). No art yet; each card gets `data/cards/art/<id>.md` when its image lands.
 
+## `RUL-011`
+
+**Spell cards: Lá Phép are cast from the hand in Main 1 / Main 2, in three kinds (instant, equip, environment), with a Phép/Bẫy row of 3 zones and one environment zone per side.**
+
+Raised 2026-11-26 by the owner (spells are how each faction gets thicker without more monsters); closed 2026-11-26 in two phases. Spec `docs/superpowers/specs/2026-11-26-spell-cards-design.md`, plans `docs/superpowers/plans/2026-11-26-spells-1a.md` and `docs/superpowers/plans/2026-11-26-spells-1b.md`.
+
+**1a (instant spells).** `type: spell` + `spell: instant`, the `cast:<hand>` action, Lua `on_cast` / `can_cast` (API v12), keyword `cast` ("Kích hoạt"), and Lục túi (no 22). The spell goes to the graveyard with no `discard` / `destroy` event; every monster path skips spells (`TestSpellNeverSummoned`).
+
+**1b (zones, equip, environment).**
+- Card data: `spell: equip` with `equip: {atk}` and `spell: environment` with `environment: {atk, faction?}` (1-9, optional faction id); neither takes effects or a script. Display text lives in the new `text:` field (`Card.Text`, ruling R1: the spec named no location, so a rename is a data-field change if the owner prefers the effects list).
+- Engine (`internal/engine/field_spells.go`): `Ruleset.SpellSlots` (default 3; 0 means the default, ruling R4), `SideView.spells` (`{card, equip_to}` per zone) and `SideView.env`, both public. `cast:<hand>:<zone-target>` for an equip (one action per own monster, tokens included, while a zone is free; `FieldIdx` = the target), `cast:<hand>` for an environment. The bonus is computed from the zones on every read and enters `atk_aura`, so battle and views agree, capped at 99 (`TestEquipATKInBattle`, `TestSpellBonusCapped`).
+- `leaveField` is the only writer of nil into a monster slot (battle destroy, self-destruct, sacrifice, Thu hồi all go through it). It detaches the unit's equips in ascending zone order: a `destroy` event (`Event.Zone`), then the graveyard. **Ruling R2:** the monster's own leave event comes before its equips' destroy events. A Bất tử save keeps the equip. A new unit in a freed slot starts with none (`TestSummonIntoFreedSlotHasNoEquip`).
+- **Environment replace order (ruling R3):** `cast` (new) -> `destroy` (old, `zone: env`) -> the new card takes the zone; one environment per side, both sides count for their faction filter.
+- **Ruling R5:** the equip `cast` event carries `Target` (the equipped monster's card, public), because the log line needs it.
+- Lua API v13: `ctx.spell_cards()` (read-only, any hook) and `ctx.destroy_spell(player, zone)` (`on_choice` with trigger `cast` only; one path `destroySpellZone` shared with `leaveField` and environment replacement). Gió lốc (no 25, instant) uses them: gate `#spell_cards() > 0`, a public decision with no skip, ids `p<player>:<zone>`.
+- Cards: Kiếm sắt (no 23, equip +2 ATK), Rừng cổ thụ (no 24, environment +1 ATK to Rừng monsters), Gió lốc (no 25).
+- UI: spell strips 120x40 under your monsters and above Claude's, environment card at 0.75 scale beside the monster row (**ruling R7**: 1280x720 has no room for full card rows; the pile-to-row gap dropped from 32px to 12px). **Ruling R6:** a filled spell/env zone is a cursor stop only when nothing is legal and in `V` mode, like an opponent's monster. Equip casts collapse into one "Dùng" menu entry, then a target step over the legal monsters (Esc goes back). `cast` flies the card from the hand to its zone (Claude's face down until it lands); `destroy` with a zone flies it to the graveyard; reduced motion fades.
+- Agent: prompt section "Lá Phép" and the `play` description cover equip, environment, the view fields and Gió lốc's public choice.
+
+**Left over, not a defect of this item:** `AGENT_MOVES` (the replay bubble) does not include `cast`, as since 1a; no test pins equip-before-Bị phá order; there is no story of Claude destroying an equipped monster.
+
 ## `RUL-010`
 
 **A deck holds at most 3 copies of a card, and a limit list can lower a card to 2, 1 or ban it.**
