@@ -9,7 +9,7 @@ import (
 
 const slimeTokenYAML = `tokens:
   - id: slime_token
-    name: Slime con
+    name: Baby Slime
     atk: 1
     def: 1
     printings:
@@ -38,7 +38,7 @@ func TestTokensLoaded(t *testing.T) {
 	if !ok || len(tokens) != 1 {
 		t.Fatalf("tokens = %+v", tokens)
 	}
-	if tok.Name != "Slime con" || tok.ATK != 1 || tok.DEF != 1 || len(tok.Printings) != 2 ||
+	if tok.Name != "Baby Slime" || tok.ATK != 1 || tok.DEF != 1 || len(tok.Printings) != 2 ||
 		tok.Printings[1] != (Printing{Style: "manga", Image: "slime_token_manga.webp"}) {
 		t.Fatalf("token = %+v", tok)
 	}
@@ -95,7 +95,7 @@ func TestShippedTokens(t *testing.T) {
 		t.Fatal(err)
 	}
 	tok, ok := tokens["slime_token"]
-	if !ok || tok.Name != "Slime con" || tok.ATK != 1 || tok.DEF != 1 {
+	if !ok || tok.Name != "Baby Slime" || tok.ATK != 1 || tok.DEF != 1 {
 		t.Fatalf("slime_token = %+v", tok)
 	}
 	for _, p := range tok.Printings {
@@ -109,11 +109,11 @@ func TestShippedTokens(t *testing.T) {
 }
 
 func TestTokenNameIsTrimmed(t *testing.T) {
-	_, _, tokens, err := LoadPool(tokenDir(t, slimeYAML+strings.Replace(slimeTokenYAML, "name: Slime con", `name: "  Slime con  "`, 1)))
+	_, _, tokens, err := LoadPool(tokenDir(t, slimeYAML+strings.Replace(slimeTokenYAML, "name: Baby Slime", `name: "  Baby Slime  "`, 1)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := tokens["slime_token"].Name; got != "Slime con" {
+	if got := tokens["slime_token"].Name; got != "Baby Slime" {
 		t.Fatalf("name = %q", got)
 	}
 }

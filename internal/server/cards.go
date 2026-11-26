@@ -28,6 +28,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 	type item struct {
 		ID           string          `json:"id"`
 		Name         string          `json:"name"`
+		NameVI       string          `json:"name_vi,omitempty"` // Vietnamese name, shown only in the catalog detail
 		ATK          int             `json:"atk"`
 		DEF          int             `json:"def"`
 		Type         string          `json:"type"`             // card kind: "monster" (tokens included) or "spell"
@@ -77,10 +78,10 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if m.Effects != nil {
 			script = m.Effects.Script
 		}
-		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
+		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
 	}
 	for id, t := range s.cfg.Tokens {
-		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Type: typeMonster, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})
+		out = append(out, item{ID: id, Name: t.Name, NameVI: t.NameVI, ATK: t.ATK, DEF: t.DEF, Type: typeMonster, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	writeJSON(w, http.StatusOK, out)

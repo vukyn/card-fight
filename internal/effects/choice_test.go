@@ -10,12 +10,12 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const slimeText = "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)."
+const slimeText = "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
 
 var ogre = engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 
 // slimeToken is the token the shipped script summons.
-var slimeToken = engine.Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1, Token: true, Printing: "normal"}
+var slimeToken = engine.Card{ID: "slime_token", Name: "Baby Slime", ATK: 1, DEF: 1, Token: true, Printing: "normal"}
 
 // choiceScript is a probe script: on_destroyed offers, choice_options returns opts (a Lua
 // expression) and on_choice runs body.
@@ -334,7 +334,7 @@ func TestSummonTokenArgsValidated(t *testing.T) {
 }
 
 // TestSlimeTextMatchesBehaviour is the anti-drift guard: the shipped text says "when
-// destroyed, its owner may summon 1 Slime con (ATK 1 / DEF 1)"; by the rules' convention a
+// destroyed, its owner may summon 1 Baby Slime (ATK 1 / DEF 1)"; by the rules' convention a
 // summoning effect needs an empty slot and, with no stance named, the owner picks it. The
 // shipped script must do exactly that.
 func TestSlimeTextMatchesBehaviour(t *testing.T) {
@@ -351,7 +351,7 @@ func TestSlimeTextMatchesBehaviour(t *testing.T) {
 	if got := actionIDs(g.LegalActions(0)); !reflect.DeepEqual(got, slimeOptionIDs) {
 		t.Fatalf("options %v, want %v", got, slimeOptionIDs)
 	}
-	// "1 Slime con (ATK 1 / DEF 1)": exactly one token with those stats.
+	// "1 Baby Slime (ATK 1 / DEF 1)": exactly one token with those stats.
 	mustApply(t, g, 0, "choose:attack:0")
 	tokens := 0
 	for _, u := range g.View(0).Me.Field {

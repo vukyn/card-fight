@@ -89,7 +89,7 @@ func TestKillNotOnTieDirectOrDefending(t *testing.T) {
 
 func TestKillOnToken(t *testing.T) {
 	var kills []Card
-	tok := &Unit{Card: Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1, Token: true}, Stance: StanceAttack, SummonedTurn: 1}
+	tok := &Unit{Card: Card{ID: "slime_token", Name: "Baby Slime", ATK: 1, DEF: 1, Token: true}, Stance: StanceAttack, SummonedTurn: 1}
 	g := effectDuel(t, killCounter(1, &kills), killUnit("dragon", 9, 7, StanceAttack), tok)
 	evs := mustApply(t, g, 0, "attack:0:0")
 	if len(kills) != 1 {

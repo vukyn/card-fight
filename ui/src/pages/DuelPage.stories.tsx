@@ -1077,7 +1077,7 @@ export const EndPhaseDecision: Story = {
 	},
 };
 
-// Lục túi (`RUL-011`) in hand beside three monsters; casting it opens its private discard choice.
+// Lucky Rummage (`RUL-011`) in hand beside three monsters; casting it opens its private discard choice.
 const rummage = card("lucky_rummage");
 const castView: PlayerView = { ...main1.view, me: { ...main1.view.me, hand: [rummage, ...(main1.view.me.hand ?? [])], hand_count: 4 } };
 const castLegal = legalFor(castView);
@@ -1108,7 +1108,7 @@ export const CastSpell: Story = {
 		await connect(snapshot(castView, castLegal));
 		const canvas = within(canvasElement);
 		await userEvent.keyboard("{Enter}");
-		const menu = await canvas.findByRole("listbox", { name: /Lục túi/ });
+		const menu = await canvas.findByRole("listbox", { name: /Lucky Rummage/ });
 		await expect(within(menu).getAllByRole("option").map((option) => option.textContent?.replace("▸", ""))).toEqual(["Dùng"]);
 		await userEvent.keyboard("{Enter}");
 		repeatKey(document.body, "Enter");
@@ -1123,10 +1123,10 @@ export const CastSpell: Story = {
 			],
 			castDeciding,
 		);
-		const open = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Lục túi/ });
+		const open = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Lucky Rummage/ });
 		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
-		await expect(log).toHaveTextContent("Bạn dùng Lục túi");
-		await expect(log).toHaveTextContent("Hiệu ứng Lục túi: Kích hoạt: Bỏ 1 lá trên tay, rồi rút 2 lá.");
+		await expect(log).toHaveTextContent("Bạn dùng Lucky Rummage");
+		await expect(log).toHaveTextContent("Hiệu ứng Lucky Rummage: Kích hoạt: Bỏ 1 lá trên tay, rồi rút 2 lá.");
 		await waitFor(() => expect(within(open).getByRole("button", { name: "Goblin Scout" })).toHaveFocus());
 		await userEvent.keyboard("{Enter}");
 		await expect(plays()).toEqual(["cast:0", "choose:goblin_scout"]);
@@ -1140,7 +1140,7 @@ export const CastSpell: Story = {
 			],
 			castResolved,
 		);
-		await waitFor(() => expect(within(document.body).queryByRole("dialog", { name: /Hiệu ứng Lục túi/ })).toBeNull());
+		await waitFor(() => expect(within(document.body).queryByRole("dialog", { name: /Hiệu ứng Lucky Rummage/ })).toBeNull());
 		await waitFor(() => expect(log).toHaveTextContent("Bạn bỏ Goblin Scout"));
 	},
 };
@@ -1268,7 +1268,7 @@ export const DarkElfFromGraveyard: Story = {
 	},
 };
 
-// Field spells (RUL-011). Kiếm sắt in your hand beside your Wolf Pup and Stone Golem.
+// Field spells (RUL-011). Iron Sword in your hand beside your Wolf Pup and Stone Golem.
 const sword = card("iron_sword");
 const forest = card("ancient_forest");
 const gust = card("gust");
@@ -1307,7 +1307,7 @@ export const EquipSpell: Story = {
 		await connect(snapshot(equipView));
 		const canvas = within(canvasElement);
 		await userEvent.keyboard("{Enter}");
-		const menu = await canvas.findByRole("listbox", { name: /Kiếm sắt/ });
+		const menu = await canvas.findByRole("listbox", { name: /Iron Sword/ });
 		await expect(within(menu).getAllByRole("option").map((option) => option.textContent?.replace("▸", ""))).toEqual(["Dùng"]);
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(canvasElement.querySelectorAll('[data-region="myField"] [data-equip-target]')).toHaveLength(2));
@@ -1315,7 +1315,7 @@ export const EquipSpell: Story = {
 		await expect(plays()).toEqual([]);
 		// Esc goes back to the menu; Enter opens the step again.
 		await userEvent.keyboard("{Escape}");
-		await canvas.findByRole("listbox", { name: /Kiếm sắt/ });
+		await canvas.findByRole("listbox", { name: /Iron Sword/ });
 		await expect(canvasElement.querySelector("[data-equip-target]")).toBeNull();
 		await userEvent.keyboard("{Enter}");
 		await userEvent.keyboard("{ArrowRight}");
@@ -1329,15 +1329,15 @@ export const EquipSpell: Story = {
 			await waitFor(() => expect(seen.has("cast")).toBe(true));
 		});
 		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
-		await waitFor(() => expect(log).toHaveTextContent("Bạn trang bị Kiếm sắt cho Stone Golem"));
+		await waitFor(() => expect(log).toHaveTextContent("Bạn trang bị Iron Sword cho Stone Golem"));
 		await expect(canvasElement.querySelector('[data-region="mySpells"] [data-spell-zone="0"] [data-equip-mark="0"]')).not.toBeNull();
 		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="1"] [data-equip-mark="0"]')).not.toBeNull();
-		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="1"]')).toHaveTextContent("Trang bị: Kiếm sắt");
+		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="1"]')).toHaveTextContent("Trang bị: Iron Sword");
 	},
 };
 
 /**
- * Claude casts Rừng cổ thụ: it flies to Claude's environment zone, the log reads it, and your Phe Rừng monsters
+ * Claude casts Ancient Forest: it flies to Claude's environment zone, the log reads it, and your Phe Rừng monsters
  * show the +1 the server already counts in their `atk_aura`.
  */
 export const EnvironmentSpell: Story = {
@@ -1355,14 +1355,14 @@ export const EnvironmentSpell: Story = {
 			await waitFor(() => expect(seen.has("cast")).toBe(true));
 		});
 		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
-		await waitFor(() => expect(log).toHaveTextContent("Claude đặt môi trường Rừng cổ thụ"));
+		await waitFor(() => expect(log).toHaveTextContent("Claude đặt môi trường Ancient Forest"));
 		const zone = within(canvasElement).getByRole("group", { name: "Môi trường đối thủ" });
-		await expect(zone).toHaveTextContent("Rừng cổ thụ, Lá Phép Môi trường");
+		await expect(zone).toHaveTextContent("Ancient Forest, Lá Phép Môi trường");
 		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="0"]')).toHaveTextContent("Wolf Pup, ATK 3, cộng 1 ATK");
 	},
 };
 
-// Claude's Archer carries a Kiếm sắt (its zone 1); Gió lốc in your hand.
+// Claude's Archer carries a Iron Sword (its zone 1); Gust in your hand.
 const archerArmed: PlayerView = {
 	...main1.view,
 	me: { ...main1.view.me, hand: [gust, ...(main1.view.me.hand ?? [])], hand_count: 4 },
@@ -1376,7 +1376,7 @@ const gustDeciding: PlayerView = {
 	...archerArmed,
 	me: { ...archerArmed.me, hand: main1.view.me.hand, hand_count: 3 },
 	actor: 0,
-	decision: { decider: 0, card: gust, trigger: "cast", options: [{ id: "p1:1", label: "Kiếm sắt (đối thủ)" }] },
+	decision: { decider: 0, card: gust, trigger: "cast", options: [{ id: "p1:1", label: "Iron Sword (đối thủ)" }] },
 };
 const gustDone: PlayerView = {
 	...gustDeciding,
@@ -1386,8 +1386,8 @@ const gustDone: PlayerView = {
 };
 
 /**
- * Gió lốc destroys Claude's equip: "Dùng" casts it, the public decision lists the spells on the field (the existing
- * decision dialog), and the chosen Kiếm sắt flies from its zone to Claude's graveyard; the Archer loses its badge.
+ * Gust destroys Claude's equip: "Dùng" casts it, the public decision lists the spells on the field (the existing
+ * decision dialog), and the chosen Iron Sword flies from its zone to Claude's graveyard; the Archer loses its badge.
  */
 export const GustDestroysEquip: Story = {
 	play: async ({ canvasElement }) => {
@@ -1395,7 +1395,7 @@ export const GustDestroysEquip: Story = {
 		await expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="1"] [data-equip-mark="1"]')).not.toBeNull();
 		const canvas = within(canvasElement);
 		await userEvent.keyboard("{Enter}");
-		await canvas.findByRole("listbox", { name: /Gió lốc/ });
+		await canvas.findByRole("listbox", { name: /Gust/ });
 		await userEvent.keyboard("{Enter}");
 		await expect(plays()).toEqual(["cast:0"]);
 		step(
@@ -1406,15 +1406,15 @@ export const GustDestroysEquip: Story = {
 			],
 			gustDeciding,
 		);
-		const dialog = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Gió lốc/ });
-		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Kiếm sắt (đối thủ)" })).toHaveFocus());
+		const dialog = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Gust/ });
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Iron Sword (đối thủ)" })).toHaveFocus());
 		await userEvent.keyboard("{Enter}");
 		await expect(plays()).toEqual(["cast:0", "choose:p1:1"]);
 
 		await effectsSeen(async (seen) => {
 			step(
 				[
-					ev(83, { type: "decision", card: gust, detail: "p1:1", label: "Kiếm sắt (đối thủ)", trigger: "cast" }),
+					ev(83, { type: "decision", card: gust, detail: "p1:1", label: "Iron Sword (đối thủ)", trigger: "cast" }),
 					ev(84, { type: "destroy", player: 1, card: sword, zone: "1" }),
 				],
 				gustDone,
@@ -1422,7 +1422,7 @@ export const GustDestroysEquip: Story = {
 			await waitFor(() => expect(seen.has("destroy")).toBe(true));
 		});
 		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
-		await waitFor(() => expect(log).toHaveTextContent("Kiếm sắt của Claude bị phá"));
+		await waitFor(() => expect(log).toHaveTextContent("Iron Sword của Claude bị phá"));
 		await expect(canvasElement.querySelector('[data-region="oppSpells"] [data-spell-zone="1"]')).not.toHaveAttribute("data-filled");
 		await expect(canvasElement.querySelector("[data-equip-mark]")).toBeNull();
 	},
@@ -1430,7 +1430,7 @@ export const GustDestroysEquip: Story = {
 
 /**
  * A full Phép/Bẫy row on both sides, at 1280×720: the board still fits, the Wolf Pup carries two badges, and a
- * fourth Kiếm sắt in hand has no cast (no free zone), so it is dimmed and Enter on it opens nothing.
+ * fourth Iron Sword in hand has no cast (no free zone), so it is dimmed and Enter on it opens nothing.
  */
 export const FullSpellRow: Story = {
 	globals: { viewport: { value: "laptop", isRotated: false } },

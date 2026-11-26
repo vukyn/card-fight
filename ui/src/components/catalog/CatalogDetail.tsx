@@ -28,6 +28,11 @@ export function CatalogDetail({ card, keywords, factions, owned, onOpenScript, o
 				<Text fontSize="md" fontWeight="700" color="panel.fg">
 					{card.name}
 				</Text>
+				{card.name_vi && (
+					<Text data-name-vi lang="vi" fontSize="sm" fontStyle="italic" color="panel.fg">
+						{card.name_vi}
+					</Text>
+				)}
 				<Text data-collector fontSize="sm" color="panel.muted">
 					{heading}
 				</Text>

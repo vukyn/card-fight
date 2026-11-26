@@ -8,9 +8,9 @@ const STANCE_LABEL: Record<Stance, string> = {
 
 /**
  * Accessible name of a card on the table, e.g. "Wolf, ATK 5 DEF 2, phòng thủ". A token says so
- * ("Slime con (token), …"), as its frame does for the eye. `atkBonus` (display only) reads as "ATK 7, cộng 2 ATK".
- * A spell or trap has no stats: it reads its type name, as its emblem does ("Lục túi, Lá Phép",
- * "Kiếm sắt, Lá Phép Trang bị", "Lưới gai, Lá Bẫy").
+ * ("Baby Slime (token), …"), as its frame does for the eye. `atkBonus` (display only) reads as "ATK 7, cộng 2 ATK".
+ * A spell or trap has no stats: it reads its type name, as its emblem does ("Lucky Rummage, Lá Phép",
+ * "Iron Sword, Lá Phép Trang bị", "Lưới gai, Lá Bẫy").
  */
 export function cardLabel(card: Card, stance?: Stance, atkBonus = 0): string {
 	const type = typeName(card);

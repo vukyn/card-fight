@@ -13,7 +13,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-// TestLuckyRummagePrivateNoLeak: while the human decides which card Lục túi discards, the agent
+// TestLuckyRummagePrivateNoLeak: while the human decides which card Lucky Rummage discards, the agent
 // sees the decision with no options, and no MCP result names a card in the human's hand.
 func TestLuckyRummagePrivateNoLeak(t *testing.T) {
 	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
@@ -78,7 +78,7 @@ func TestLuckyRummagePrivateNoLeak(t *testing.T) {
 	t.Fatal("no seed plays the scenario")
 }
 
-// TestLuckyRummageAgentCastsThroughMCP: the agent seat casts Lục túi through the MCP play tool
+// TestLuckyRummageAgentCastsThroughMCP: the agent seat casts Lucky Rummage through the MCP play tool
 // (cast:<idx>, then choose:<id>). While the agent decides, the human's view carries the decision
 // with no options and names none of the agent's hand cards.
 func TestLuckyRummageAgentCastsThroughMCP(t *testing.T) {
@@ -196,7 +196,7 @@ func agentHandIdx(g *engine.Game, id string) int {
 	return slices.IndexFunc(g.View(1).Me.Hand, func(c engine.Card) bool { return c.ID == id })
 }
 
-// TestAgentCastsEquipThroughMCP: the agent seat summons a monster and casts Kiếm sắt on it with
+// TestAgentCastsEquipThroughMCP: the agent seat summons a monster and casts Iron Sword on it with
 // `play cast:<hand>:<slot>`; the human's view shows the equip and the extra ATK.
 func TestAgentCastsEquipThroughMCP(t *testing.T) {
 	g := agentFieldSpellGame(t, "iron_sword")
@@ -223,7 +223,7 @@ func TestAgentCastsEquipThroughMCP(t *testing.T) {
 	}
 }
 
-// TestGustPublicDecision: Gió lốc's decision is public, so the human (not the decider) sees the
+// TestGustPublicDecision: Gust's decision is public, so the human (not the decider) sees the
 // same option ids and labels (from the caster's side) as the agent.
 func TestGustPublicDecision(t *testing.T) {
 	g := agentFieldSpellGame(t, "iron_sword", "gust")
@@ -246,7 +246,7 @@ func TestGustPublicDecision(t *testing.T) {
 	if av == nil || hv == nil || av.Private || hv.Private || av.Decider != 1 || hv.Decider != 1 {
 		t.Fatalf("agent %+v human %+v, want one public decision decided by seat 1", av, hv)
 	}
-	if len(av.Options) != 1 || av.Options[0].ID != "p1:0" || av.Options[0].Label != "Kiếm sắt (của bạn)" {
+	if len(av.Options) != 1 || av.Options[0].ID != "p1:0" || av.Options[0].Label != "Iron Sword (của bạn)" {
 		t.Fatalf("agent options %+v", av.Options)
 	}
 	if fmt.Sprint(av.Options) != fmt.Sprint(hv.Options) {

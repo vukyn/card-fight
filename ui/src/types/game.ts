@@ -34,7 +34,7 @@ export interface Card {
   self_destruct?: string[];
   /** Which printing this copy is; absent on old data, which reads as `normal`. */
   printing?: PrintingStyle;
-  /** A token an effect created (e.g. `Slime con`): never in a deck or pack, vanishes when destroyed; drawn with the token frame. */
+  /** A token an effect created (e.g. `Baby Slime`): never in a deck or pack, vanishes when destroyed; drawn with the token frame. */
   token?: boolean;
   /**
    * `spell` for a Lá Phép, `trap` for a Lá Bẫy (neither shows ATK/DEF; atk/def are 0). `/api/cards` sends `monster` for a
@@ -71,6 +71,8 @@ export type CardInfo = Card & {
   script?: string;
   /** True when the card's art prompt is recorded; omitted when it is not. */
   art_record?: boolean;
+  /** Vietnamese name (`name_vi` in the card data); shown only in the catalog detail, absent when not declared. */
+  name_vi?: string;
 } & (
     | {
         token?: false;

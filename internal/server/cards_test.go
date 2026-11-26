@@ -266,6 +266,39 @@ func TestAPICardsListsTokens(t *testing.T) {
 	if wolf["series"] == nil || wolf["no"] != float64(1) || wolf["rarity"] != "common" {
 		t.Fatalf("wolf = %v", wolf)
 	}
+	if _, has := wolf["name_vi"]; has {
+		t.Fatalf("card without name_vi carries one: %v", wolf)
+	}
+}
+
+// TestAPICardsNameVI: a card's and a token's Vietnamese name reach the catalog as `name_vi`.
+func TestAPICardsNameVI(t *testing.T) {
+	pool := map[string]engine.Card{"wolf_pup": {ID: "wolf_pup", Name: "Wolf Pup", ATK: 3, DEF: 2}}
+	meta := bas(1, "common", cards.Printing{Style: "normal"})
+	meta.NameVI = "Sói con"
+	s := New(Config{
+		RunsDir: t.TempDir(),
+		Meta:    map[string]cards.CardMeta{"wolf_pup": meta},
+		Tokens:  map[string]cards.Token{"rubble_token": {ID: "rubble_token", Name: "Rubble", NameVI: "Đá vụn", DEF: 2, Printings: []cards.Printing{{Style: "normal"}}}},
+	}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]any{}
+	for _, c := range out {
+		got[c["id"].(string)] = c["name_vi"]
+	}
+	if got["wolf_pup"] != "Sói con" || got["rubble_token"] != "Đá vụn" {
+		t.Fatalf("name_vi = %v", got)
+	}
 }
 
 func listCardsWithArt(t *testing.T, artDir string) map[string]map[string]any {
@@ -383,7 +416,7 @@ func TestAPICardsRulesFields(t *testing.T) {
 
 func TestAPICardsSpellFields(t *testing.T) {
 	pool := map[string]engine.Card{
-		"lucky_rummage": {ID: "lucky_rummage", Name: "Lục túi", Type: engine.CardTypeSpell, Spell: engine.SpellInstant},
+		"lucky_rummage": {ID: "lucky_rummage", Name: "Lucky Rummage", Type: engine.CardTypeSpell, Spell: engine.SpellInstant},
 		"slime":         {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
 	}
 	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{

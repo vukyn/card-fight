@@ -23,7 +23,7 @@ const knight: CardInfo = {
 	series, no: 1, rarity: "rare", printings: [art(), { style: "manga" }],
 };
 const slime: CardInfo = {
-	id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true, printings: [art()],
+	id: "slime_token", name: "Baby Slime", atk: 1, def: 1, token: true, printings: [art()],
 };
 const another: CardInfo = {
 	id: "a_token", name: "A token", atk: 1, def: 1, token: true, effects: [{ trigger: "kill", text: "x" }], printings: [art()],
@@ -84,7 +84,7 @@ describe("filterCatalog", () => {
 	it("searches name and id, folded", () => {
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "goblin" })).toEqual([goblin]);
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "GOBLIN_S" })).toEqual([goblin]);
-		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "slime con" })).toEqual([slime]);
+		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "baby slime" })).toEqual([slime]);
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "hiep si" })).toEqual([knight]);
 	});
 	it("rarity excludes tokens", () => {

@@ -300,7 +300,7 @@ func TestSummonCardErrors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g := setup(t)
-			g.hands[human] = []Card{whelp, {ID: "slime_token", Name: "Slime con", Token: true}}
+			g.hands[human] = []Card{whelp, {ID: "slime_token", Name: "Baby Slime", Token: true}}
 			g.decks[human] = []Card{{ID: "a", Name: "A"}}
 			if tc.prep != nil {
 				tc.prep(g)
@@ -358,7 +358,7 @@ func TestSummonCardEventNamesDeck(t *testing.T) {
 		}
 	}
 	g := setup(t)
-	if err := choiceAPI(g, human).SummonToken(human, 0, StanceAttack, Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1}); err != nil {
+	if err := choiceAPI(g, human).SummonToken(human, 0, StanceAttack, Card{ID: "slime_token", Name: "Baby Slime", ATK: 1, DEF: 1}); err != nil {
 		t.Fatal(err)
 	}
 	if e := g.log[len(g.log)-1]; e.From != "" {

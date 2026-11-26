@@ -8,11 +8,11 @@ import (
 )
 
 func swordCard() Card {
-	return Card{ID: "iron_sword", Name: "Kiếm sắt", Type: CardTypeSpell, Spell: SpellEquip, Equip: EquipStats{ATK: 2}, Text: "Quái được trang bị +2 ATK."}
+	return Card{ID: "iron_sword", Name: "Iron Sword", Type: CardTypeSpell, Spell: SpellEquip, Equip: EquipStats{ATK: 2}, Text: "Quái được trang bị +2 ATK."}
 }
 
 func forestEnv() Card {
-	return Card{ID: "ancient_forest", Name: "Rừng cổ thụ", Type: CardTypeSpell, Spell: SpellEnvironment, Faction: "forest", Environment: EnvStats{ATK: 1, Faction: "forest"}, Text: "Mọi quái Phe Rừng trên sân +1 ATK."}
+	return Card{ID: "ancient_forest", Name: "Ancient Forest", Type: CardTypeSpell, Spell: SpellEnvironment, Faction: "forest", Environment: EnvStats{ATK: 1, Faction: "forest"}, Text: "Mọi quái Phe Rừng trên sân +1 ATK."}
 }
 
 func plainEnv(atk int) Card {
@@ -548,8 +548,8 @@ func TestSpellCardsEveryHook(t *testing.T) {
 	env := forestEnv()
 	g.envs[1] = &env
 	want := []SpellRef{
-		{0, "0", "iron_sword", "Kiếm sắt"}, {0, "2", "iron_sword", "Kiếm sắt"}, {0, ZoneEnv, "sun", "Nắng"},
-		{1, "1", "axe", "Rìu"}, {1, ZoneEnv, "ancient_forest", "Rừng cổ thụ"},
+		{0, "0", "iron_sword", "Iron Sword"}, {0, "2", "iron_sword", "Iron Sword"}, {0, ZoneEnv, "sun", "Nắng"},
+		{1, "1", "axe", "Rìu"}, {1, ZoneEnv, "ancient_forest", "Ancient Forest"},
 	}
 	for _, h := range allHooks {
 		got := effectAPI{g: g, hook: h, owner: 0, slot: -1}.SpellCards()

@@ -96,9 +96,9 @@ func TestFieldSpellCardsTextMatchesData(t *testing.T) {
 		no                       int
 	}
 	table := map[string]want{
-		"iron_sword":     {"Kiếm sắt", "common", "Quái được trang bị +2 ATK.", engine.SpellEquip, 23},
-		"ancient_forest": {"Rừng cổ thụ", "rare", "Mọi quái Phe Rừng trên sân +1 ATK.", engine.SpellEnvironment, 24},
-		"gust":           {"Gió lốc", "rare", "Phá 1 lá Phép/Bẫy trên sân.", engine.SpellInstant, 25},
+		"iron_sword":     {"Iron Sword", "common", "Quái được trang bị +2 ATK.", engine.SpellEquip, 23},
+		"ancient_forest": {"Ancient Forest", "rare", "Mọi quái Phe Rừng trên sân +1 ATK.", engine.SpellEnvironment, 24},
+		"gust":           {"Gust", "rare", "Phá 1 lá Phép/Bẫy trên sân.", engine.SpellInstant, 25},
 	}
 	for id, w := range table {
 		c, ok := pool[id]
@@ -209,9 +209,9 @@ func TestGustDestroysEquipAndEnv(t *testing.T) {
 		got[o.ID] = o.Label
 	}
 	want := map[string]string{
-		"p0:0":   "Kiếm sắt (của bạn)",
-		"p0:env": "Rừng cổ thụ (của bạn)",
-		"p1:env": "Rừng cổ thụ (đối thủ)",
+		"p0:0":   "Iron Sword (của bạn)",
+		"p0:env": "Ancient Forest (của bạn)",
+		"p1:env": "Ancient Forest (đối thủ)",
 	}
 	if fmt.Sprint(got) != fmt.Sprint(want) || len(d.Options) != 3 {
 		t.Fatalf("options %+v, want %v with no skip", d.Options, want)

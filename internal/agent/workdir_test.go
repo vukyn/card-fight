@@ -231,7 +231,7 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"lá trên tay hoặc trong deck mà bạn **chưa chơi**",
 		"gọi `wait_for_my_turn`",
 		"**không** `end_turn`",
-		"Slime con",
+		"Baby Slime",
 		"Dragon Egg",
 		// Special summon rules are stated once, in the keyword's explain.
 		"Triệu hồi ĐB",
@@ -529,7 +529,7 @@ func TestPromptBattleMage(t *testing.T) {
 }
 
 // TestPromptWolfGolem: the agent learns Wolf Pup's private one-step decision and Stone
-// Golem's compulsory Đá vụn tokens.
+// Golem's compulsory Rubble tokens.
 func TestPromptWolfGolem(t *testing.T) {
 	m := newTestMatch(t, "m-wolf-golem")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -540,7 +540,7 @@ func TestPromptWolfGolem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Wolf Pup", "choose:attack:<ô>", "choose:defense:<ô>", "choose:skip", "Bỏ qua", "Stone Golem", "Đá vụn", "0/2", "Phòng thủ"} {
+	for _, s := range []string{"Wolf Pup", "choose:attack:<ô>", "choose:defense:<ô>", "choose:skip", "Bỏ qua", "Stone Golem", "Rubble", "0/2", "Phòng thủ"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -583,7 +583,7 @@ func TestPromptFactions(t *testing.T) {
 }
 
 // TestPromptSpells: the agent learns spell cards, the cast action, when it is legal,
-// that it uses no summon, the graveyard rule, Lục túi's private choice and the
+// that it uses no summon, the graveyard rule, Lucky Rummage's private choice and the
 // "trên sân" wording.
 func TestPromptSpells(t *testing.T) {
 	m := newTestMatch(t, "m-spells")
@@ -595,7 +595,7 @@ func TestPromptSpells(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"cast:<hand>", "Lá Phép", "Main 1", "không dùng lượt triệu hồi", "xuống mộ", "Lục túi", "trên sân của bạn"} {
+	for _, s := range []string{"cast:<hand>", "Lá Phép", "Main 1", "không dùng lượt triệu hồi", "xuống mộ", "Lucky Rummage", "trên sân của bạn"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -603,7 +603,7 @@ func TestPromptSpells(t *testing.T) {
 }
 
 // TestPromptFieldSpells: equip and environment spells, the Phép/Bẫy row in the view,
-// Gió lốc's public choice and the "trên sân" wording.
+// Gust's public choice and the "trên sân" wording.
 func TestPromptFieldSpells(t *testing.T) {
 	m := newTestMatch(t, "m-field-spells")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -616,7 +616,7 @@ func TestPromptFieldSpells(t *testing.T) {
 	}
 	for _, s := range []string{
 		"cast:<hand>:<ô>", "Trang bị", "Môi trường", "ô Phép/Bẫy", "`spells`", "`env`", "`equip_to`",
-		"Gió lốc", "Kiếm sắt", "Rừng cổ thụ", "trên sân", "`atk_aura`",
+		"Gust", "Iron Sword", "Ancient Forest", "trên sân", "`atk_aura`",
 		"góc nhìn của người quyết định", "chỉ lá Phép Trang bị / Môi trường mới có `zone`",
 	} {
 		if !strings.Contains(string(md), s) {

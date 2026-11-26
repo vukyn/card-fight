@@ -22,7 +22,7 @@ import { CARD_BOX, type CardSize } from "./faceProps";
  */
 
 // ---------------------------------------------------------------------------------------------
-// Fixtures: the spec's 1b examples (Gió lốc, Kiếm sắt, Rừng cổ thụ), Lục túi, and traps. No real
+// Fixtures: the spec's 1b examples (Gust, Iron Sword, Ancient Forest), Lucky Rummage, and traps. No real
 // card is equip, environment or a trap yet, so these live here rather than in the shared fixtures.
 // ---------------------------------------------------------------------------------------------
 
@@ -49,11 +49,11 @@ function entry(id: string, name: string, type: FrameType, kind: SpellKind | null
 }
 
 const ENTRIES = {
-	instant: entry("gust", "Gió lốc", "spell", "instant", "Phá 1 lá Phép/Bẫy trên sân.", "common", "/fixtures/wolf.svg"),
-	equip: entry("iron_sword", "Kiếm sắt", "spell", "equip", "Quái được trang bị +2 ATK.", "rare", "/fixtures/knight.svg"),
-	environment: entry("ancient_forest", "Rừng cổ thụ", "spell", "environment", "Mọi quái Phe Rừng trên sân +1 ATK.", "epic", "/fixtures/golem.svg"),
+	instant: entry("gust", "Gust", "spell", "instant", "Phá 1 lá Phép/Bẫy trên sân.", "common", "/fixtures/wolf.svg"),
+	equip: entry("iron_sword", "Iron Sword", "spell", "equip", "Quái được trang bị +2 ATK.", "rare", "/fixtures/knight.svg"),
+	environment: entry("ancient_forest", "Ancient Forest", "spell", "environment", "Mọi quái Phe Rừng trên sân +1 ATK.", "epic", "/fixtures/golem.svg"),
 	trap: entry("thorn_net", "Lưới gai", "trap", null, "khi quái đối phương tấn công: quái đó −3 ATK trong trận này.", "rare", "/fixtures/goblin.svg"),
-	rummage: entry("lucky_rummage", "Lục túi", "spell", "instant", "Bỏ 1 lá trên tay, rồi rút 2 lá.", "common"),
+	rummage: entry("lucky_rummage", "Lucky Rummage", "spell", "instant", "Bỏ 1 lá trên tay, rồi rút 2 lá.", "common"),
 	longSpell: entry(
 		"long_curse",
 		"Lời Nguyền Cổ Xưa Của Vùng Đất Bị Lãng Quên",

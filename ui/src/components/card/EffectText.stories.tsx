@@ -70,11 +70,11 @@ const SPECIAL = KEYWORDS.find((keyword) => keyword.id === "special_summon")!;
 
 /** "Triệu hồi ĐB" inside the body is a keyword too: coloured, with the same tooltip; axe checks its contrast. */
 export const SpecialSummonInText: Story = {
-	args: { trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." },
+	args: { trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)." },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const term = canvas.getByText("Triệu hồi ĐB");
-		await expect(term.closest("[data-effect]")?.textContent).toBe("Bị phá: có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1).");
+		await expect(term.closest("[data-effect]")?.textContent).toBe("Bị phá: có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1).");
 		await userEvent.hover(term);
 		await waitFor(() => expect(screen.getByText(SPECIAL.explain)).toBeVisible());
 	},
