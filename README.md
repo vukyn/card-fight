@@ -56,7 +56,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 - **Quota chat**: mỗi câu trả lời của chat Claude là một lần gọi haiku riêng (tối đa 3 lần mỗi lượt); tắt bằng công tắc trong UI hoặc `-chat=false`.
 - **Giới hạn đã biết**: CLI trả khối `thinking` ở dạng bị ẩn (redacted/rỗng), nên panel chỉ hiện phần text agent nói ra và `reason` của mỗi nước đi.
 - Mỗi lần chỉ chơi 1 ván. Nếu process `claude` chết giữa ván, UI báo `stopped` và có nút "Khởi động lại agent" (resume session). Sau khi ván kết thúc, restart bị từ chối (cố ý).
-- Việc còn mở: xem `TODO.md`.
+- Việc còn mở: xem `TODO.md`. Bản ghi đầy đủ của việc đã xong: `docs/decisions.md`.
 
 ## Test
 
