@@ -286,7 +286,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-034` **Phe Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup (from `EFX-022`..`EFX-031`).**
       Raised 2026-11-26 by the owner. Nothing built.
-      **Its identity:** sacrifice to heal and outlast. Tokens (Slime con, Đá vụn) and Wolf Pup feed Treant / Forest Guardian; Dark Elf revives itself.
+      **Its identity:** sacrifice to heal and outlast. Tokens (Slime con, Đá vụn) and Wolf Pup feed Treant; Dark Elf revives itself.
       **Proposed spells:**
       - **Mưa rừng:** heal 4 HP.
       - **Rễ cây:** a Rừng monster gets +2 DEF until your next turn. A DEF bonus does not exist yet.

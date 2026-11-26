@@ -106,7 +106,13 @@ func TestSacrificeSlotArgsValidated(t *testing.T) {
 			r, l := loadTriggers(t, src, cards.TriggerPerTurn)
 			api := &recAPI{}
 			r.OnChoice(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")
-			if !strings.Contains(l.text(), "on_choice") || len(api.slotSacrificed) != 0 {
+			// The specific error text proves ctx.sacrifice exists and rejects the call itself,
+			// not just that the script failed somewhere.
+			got := l.text()
+			if !strings.Contains(got, "sacrifice(slot) takes exactly") && !strings.Contains(got, "sacrifice: slot must be") {
+				t.Fatalf("log %q lacks the sacrifice(slot) argument error", got)
+			}
+			if !strings.Contains(got, "on_choice") || len(api.slotSacrificed) != 0 {
 				t.Fatalf("log %q sacrificed %v", l.text(), api.slotSacrificed)
 			}
 		})

@@ -36,7 +36,7 @@ var ErrBadBuff = errors.New("bad atk gain")
 var ErrBadCounter = errors.New("bad counter")
 
 // ErrBadSacrifice is returned by SacrificeSelf and Sacrifice when the rules do not allow it.
-var ErrBadSacrifice = errors.New("bad self-sacrifice")
+var ErrBadSacrifice = errors.New("bad sacrifice")
 
 // ErrBadSummon is returned by SummonCard for a summon the rules do not allow.
 var ErrBadSummon = errors.New("bad card summon")

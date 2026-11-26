@@ -134,3 +134,41 @@ func TestSacrificeSlotRefusesSelfEmptyOutOfRange(t *testing.T) {
 		t.Fatalf("errs %v field %+v", errs, g.fields[1])
 	}
 }
+
+// TestSacrificeSlotThenHealOrderWithOfferingVictim: a per_turn choice sacrifices a unit whose
+// Xuong mo offers a decision, then heals. The events run sacrifice, effect(graveyard), heal, and
+// the victim's offered decision opens only after the answering decision has closed.
+func TestSacrificeSlotThenHealOrderWithOfferingVictim(t *testing.T) {
+	g := setup(t)
+	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
+	f.onGraveyard = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
+	var sacErr error
+	var healed int
+	f.onChoice = func(api EffectAPI, _ PlayerID, c Card, _ string) {
+		if c.ID != "whelp" {
+			return
+		}
+		_, sacErr = api.Sacrifice(1)
+		healed = api.Heal(3)
+	}
+	g.effects = f
+	g.hp[0] = 20
+	victim := &Unit{Card: Card{ID: "v", Name: "V", ATK: 1, DEF: 3, Effects: []Effect{{Trigger: "graveyard"}}}, Stance: StanceAttack, SummonedTurn: 1}
+	g.setField(0, perTurnUnit(), victim)
+	mustApply(t, g, 0, "activate:field:0")
+	if g.decision == nil || g.decision.Card.ID != "whelp" {
+		t.Fatalf("decision %+v, want the source's", g.decision)
+	}
+	evs := mustApply(t, g, 0, "choose:go")
+	if sacErr != nil || healed != 3 || g.hp[0] != 23 {
+		t.Fatalf("err %v healed %d hp %d", sacErr, healed, g.hp[0])
+	}
+	want := []string{"sacrifice", "effect(graveyard)", "heal"}
+	if got := typesOf(evs, EvSacrifice, EvEffect, EvHeal, EvDestroy); !reflect.DeepEqual(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
+	}
+	if g.decision == nil || g.decision.Card.ID != "v" || g.decision.Trigger != "graveyard" {
+		t.Fatalf("after answer, decision %+v, want the victim's graveyard offer", g.decision)
+	}
+}

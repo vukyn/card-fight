@@ -25,7 +25,8 @@ import (
 // of a decision that activation offered.
 //
 // Lua API v10: v9 plus ctx.sacrifice(slot): sacrifices another own unit and returns its printed
-// DEF, only in on_choice of a per_turn decision.
+// DEF, only in on_choice of a per_turn decision; and the read-only ctx.own_field(), only in
+// choice_options, on_choice and can_activate.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.

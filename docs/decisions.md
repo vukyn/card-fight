@@ -105,7 +105,7 @@ Shipped: `data/cards/effects/forest_guardian.lua`, the `basic.yaml` text (`TestH
 **Treant (3/7, rare) had no effect, and no API could sacrifice a unit other than the source or list the owner's field.**
 
 Raised 2026-11-26 by the owner, who asked for effects that heal at a cost; it needed `EFX-024` and a new sacrifice API. Closed 2026-11-26 (spec `docs/superpowers/specs/2026-11-26-healers-design.md`, plan `docs/superpowers/plans/2026-11-26-healers.md`). Owner decisions:
-- **Option A:** "Mỗi lượt: hiến tế 1 quái khác của bạn, hồi HP bằng DEF in trên lá đó."
+- **Option A:** "Mỗi lượt: hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
 - **Full-HP gate:** `can_activate` needs another own unit and HP below the cap, so activating never wastes the use.
 - **`ctx.sacrifice(slot)` was added (Lua API v10):** sacrifices another own unit through the shared `sacrificeUnit` path and returns its printed DEF. Only in `on_choice` of a `per_turn` decision; self, an empty or out-of-range slot are script errors. Xuống mộ fires before the heal, no Bị phá, a token vanishes, and **Bất tử does not stop it** (sacrificing a Phoenix Warrior heals 6).
 - **`ctx.own_field()` was added (Lua API v10):** read-only `{slot, id, name, def}` for the owner's units, tokens included; only in `choice_options`, `on_choice` and `can_activate`. It lets the decision list one option per unit with its DEF, and the gate count units.
