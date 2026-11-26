@@ -38,6 +38,33 @@ type Card struct {
 	Undying int `json:"undying,omitempty"`
 	// Recall (Thu hồi) returns the unit to its owner's hand once its attack has resolved.
 	Recall bool `json:"recall,omitempty"`
+	// Faction (Phe) is the card's faction id from Factions; "" = none (Đánh thuê). Tokens never have one.
+	Faction string `json:"faction,omitempty"`
+}
+
+// Faction is one faction with its Vietnamese label.
+type Faction struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// Factions lists every faction in display order.
+var Factions = []Faction{{"dragon", "Rồng"}, {"goblin", "Goblin"}, {"forest", "Rừng"}, {"knight", "Hiệp sĩ"}}
+
+// ValidFaction reports whether id names a faction.
+func ValidFaction(id string) bool {
+	_, ok := FactionLabel(id)
+	return ok
+}
+
+// FactionLabel returns the label of a faction id.
+func FactionLabel(id string) (string, bool) {
+	for _, f := range Factions {
+		if f.ID == id {
+			return f.Label, true
+		}
+	}
+	return "", false
 }
 
 // Effect is one effect of a card: Trigger is when it fires ("destroyed", "graveyard",

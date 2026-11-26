@@ -142,6 +142,7 @@ type cardYAML struct {
 	Taunt        bool           `yaml:"taunt"`
 	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-maxUndying; 0 = none
 	Recall       bool           `yaml:"recall"`  // Thu hồi
+	Faction      string         `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 }
 
 // maxUndying caps a card's Bất tử saves per turn.
@@ -389,6 +390,12 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			card.Undying = c.Undying
 			card.Recall = c.Recall
+			if c.Faction != "" {
+				if !engine.ValidFaction(c.Faction) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, c.Faction)
+				}
+				card.Faction = c.Faction
+			}
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}
 		}

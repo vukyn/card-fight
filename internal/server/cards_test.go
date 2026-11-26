@@ -17,7 +17,7 @@ import (
 func cardsServer(t *testing.T, imagesDir string, meta map[string]cards.CardMeta) *httptest.Server {
 	t.Helper()
 	pool := map[string]engine.Card{
-		"wolf":  {ID: "wolf", Name: "Wolf", ATK: 3, DEF: 2},
+		"wolf":  {ID: "wolf", Name: "Wolf", ATK: 3, DEF: 2, Faction: "forest"},
 		"alpha": {ID: "alpha", Name: "Alpha", ATK: 1, DEF: 1},
 	}
 	s := New(Config{RunsDir: t.TempDir(), ImagesDir: imagesDir, Meta: meta}, pool, map[string]cards.Deck{}, &fakeLauncher{})
@@ -59,6 +59,12 @@ func TestAPICardsShape(t *testing.T) {
 	}
 	if got, want := wolf["series"], map[string]any{"code": "BAS", "name": "Cơ bản"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("series = %v", got)
+	}
+	if wolf["faction"] != "forest" {
+		t.Fatalf("wolf faction = %v", wolf["faction"])
+	}
+	if _, has := out[0]["faction"]; has {
+		t.Fatalf("alpha must omit faction: %v", out[0])
 	}
 	want := []any{
 		map[string]any{"style": "normal", "image": "/cards/img/wolf.webp"},

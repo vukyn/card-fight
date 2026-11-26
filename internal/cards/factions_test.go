@@ -1,0 +1,56 @@
+package cards
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestFactionLoaded(t *testing.T) {
+	pool, _, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["goblin_king"].Faction; got != "goblin" {
+		t.Fatalf("goblin_king faction %q", got)
+	}
+	if got := pool["slime"].Faction; got != "" {
+		t.Fatalf("slime faction %q", got)
+	}
+	want := map[string]string{
+		"dragon_egg": "dragon", "dragon_whelp": "dragon", "legendary_dragon": "dragon",
+		"goblin_scout": "goblin", "goblin_warrior": "goblin", "goblin_queen": "goblin", "goblin_king": "goblin",
+		"elf_archer": "forest", "dark_elf": "forest", "treant": "forest", "forest_guardian": "forest", "stone_golem": "forest", "wolf_pup": "forest",
+		"squire": "knight", "elite_swordsman": "knight", "dark_knight": "knight",
+	}
+	for id, c := range pool {
+		if c.Faction != want[id] {
+			t.Errorf("%s faction %q, want %q", id, c.Faction, want[id])
+		}
+	}
+}
+
+func TestFactionUnknownRejected(t *testing.T) {
+	yml := strings.Replace(slimeYAML, "    rarity: common\n", "    rarity: common\n    faction: elves\n", 1)
+	_, _, err := poolFrom(t, yml)
+	wantErr(t, err, "a.yaml", "slime", "faction", "elves")
+}
+
+func TestTokenFactionRejected(t *testing.T) {
+	yml := strings.Replace(slimeTokenYAML, "    def: 1\n", "    def: 1\n    faction: goblin\n", 1)
+	_, _, _, err := LoadPool(tokenDir(t, slimeYAML+yml))
+	wantErr(t, err, "a.yaml")
+}
+
+func TestLiveFactions(t *testing.T) {
+	got := LiveFactions()
+	ids := []string{"dragon", "goblin", "forest", "knight"}
+	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ"}
+	if len(got) != 4 {
+		t.Fatalf("got %+v", got)
+	}
+	for i, f := range got {
+		if f.ID != ids[i] || f.Label != labels[i] || f.Color != "faction."+ids[i] {
+			t.Errorf("faction %d = %+v", i, f)
+		}
+	}
+}
