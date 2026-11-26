@@ -1147,3 +1147,20 @@ export const DragonEggFromDeck: Story = {
 		await waitFor(() => expect(document.querySelector('[data-effect="shuffle"][data-owner="opponent"]')).not.toBeNull(), { timeout: 3000 });
 	},
 };
+
+/** Claude's Dark Elf revives itself from its graveyard (`activate:grave`): the summon flies from the graveyard pile, and no deck shuffle follows. */
+export const DarkElfFromGraveyard: Story = {
+	play: async () => {
+		await connect(snapshot({ ...claudeTurn, opponent: { ...claudeTurn.opponent, discard: [card("dark_elf")] } }, []));
+		step(
+			[
+				ev(50, { turn: 4, player: 1, type: "activate", card: card("dark_elf"), detail: "grave:0" }),
+				ev(51, { turn: 4, player: 1, type: "summon", card: card("dark_elf"), slot: 1, detail: "defense", from: "grave" }),
+			],
+			{ ...claudeTurn, opponent: { ...claudeTurn.opponent, discard: [], field: withSlot(claudeTurn.opponent.field, 1, unit("dark_elf", 4)) } },
+			[],
+		);
+		await waitFor(() => expect(document.querySelector('[data-effect="summon"][data-owner="opponent"]')).not.toBeNull(), { timeout: 3000 });
+		await expect(document.querySelector('[data-effect="shuffle"]')).toBeNull();
+	},
+};
