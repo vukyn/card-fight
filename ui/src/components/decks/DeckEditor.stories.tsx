@@ -58,6 +58,25 @@ export const FactionFilter: Story = {
 	},
 };
 
+/** The detail panel names the highlighted card's faction: `Phe: Goblin`, or `Phe: Đánh thuê` for a card with none. */
+export const FactionLineInDetail: Story = {
+	args: { factions: FACTIONS },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		const phe = () => canvasElement.querySelector("[data-faction]")?.textContent;
+		const ids = tiles(canvasElement).map((tile) => tile.getAttribute("data-catalog-tile"));
+		const goblin = ids.indexOf("goblin_scout");
+		const slime = ids.indexOf("slime");
+		const walk = async (from: number, to: number) => {
+			for (let i = from; i !== to; i += Math.sign(to - from)) await userEvent.keyboard(to > from ? "{ArrowRight}" : "{ArrowLeft}");
+		};
+		await walk(0, goblin);
+		await waitFor(() => expect(phe()).toBe("Phe: Goblin"));
+		await walk(goblin, slime);
+		await waitFor(() => expect(phe()).toBe("Phe: Đánh thuê"));
+	},
+};
+
 /** Enter adds the highlighted card in its default printing; Tab hands the keys to the deck column, where ⌫ removes one copy. */
 export const AddByEnter: Story = {
 	args: { storage: memoryStorage(), draftOwner: "vu" },

@@ -4,7 +4,7 @@ Approved by the owner on 2026-11-26. The membership list and the name "Phe" were
 
 ## Intent
 
-Today a deck theme exists only through name matching ("Goblin" in a card's name). Rừng cannot be matched at all, because Elf Archer, Dark Elf and Treant share no name part. A faction tag gives each card one theme. Effects and deck building can read it. It is also the ground for the per-faction plans `EFX-032`..`EFX-035`.
+Today a deck theme exists only through name matching ("Goblin" in a card's name). Rừng cannot be matched at all, because Elf Archer, Dark Elf and Treant share no name part. A faction gives each card one theme. Effects and deck building can read it. It is also the ground for the per-faction plans `EFX-032`..`EFX-035`.
 
 **Non-goals:**
 - Spells (`RUL-011`).
@@ -68,11 +68,10 @@ Today a deck theme exists only through name matching ("Goblin" in a card's name)
   - a `Phe` filter: Tất cả, Rồng, Goblin, Rừng, Hiệp sĩ, Đánh thuê;
   - the detail shows `Phe: <label>` or `Phe: Đánh thuê`.
 - Deck builder grid: the same `Phe` filter. `DeckEditor` already reuses `CatalogFilters`.
-- Card face: a small coloured faction tag, with no tag for Đánh thuê. **The owner asked to see two placements before choosing:**
-  - (A) beside the rarity mark, in the name row;
-  - (B) on its own line under the name.
-
-  Both are built behind a temporary prop and shown side by side in Storybook. The owner picks one, the other is removed, and the prop goes too.
+- **No faction tag on the card face** (owner decision, 2026-11-26). The faction stays in the data and shows only in the detail panels, as `Phe: <label>` / `Phe: Đánh thuê`, in the faction colour:
+  - the catalog detail, the deck editor detail, and the duel side panel (`CardDetail`, which the duel table, the decision dialog and the pack-opening overview share);
+  - a token has no Phe line;
+  - one shared `FactionLine` component renders it; the labels come from `GET /api/factions`, falling back to the id (a faction card) or `Đánh thuê` (none).
 - The rules line (`rulesLines`) renders the faction cost labels above.
 
 ### Agent
@@ -97,5 +96,4 @@ Update `CLAUDE.md`, `docs/HowToPlay.md` + `HowToPlayDialog` (edit both), `docs/T
 ## Left to the builder
 
 - The exact colours.
-- The exact tag size on each face skin.
 - The order of the filter controls.

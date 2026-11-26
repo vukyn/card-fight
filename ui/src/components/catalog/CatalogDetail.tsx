@@ -1,7 +1,7 @@
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword } from "@/types";
-import { CardFace, RulesText } from "@/components/card";
-import { collectorCode, factionLabel, hasRules, MERCENARY_LABEL, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
+import { CardFace, FactionLine, RulesText } from "@/components/card";
+import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "./cardOf";
 
 export interface CatalogDetailProps {
@@ -14,12 +14,6 @@ export interface CatalogDetailProps {
 	/** Open the script / art record viewer; without them the names are plain text. */
 	onOpenScript?: () => void;
 	onOpenPrompt?: () => void;
-}
-
-/** Text colour of a faction on the dark panel: its token, or the panel colour when the catalogue does not know it (or the card has none). */
-function factionColor(id: string | undefined, factions: Faction[] | undefined): string {
-	const color = id ? factions?.find((faction) => faction.id === id)?.color : undefined;
-	return color ? `${color}.textOnDark` : "panel.fg";
 }
 
 /** One card in full: every printing side by side, then effect, script file and art record. */
@@ -58,14 +52,7 @@ export function CatalogDetail({ card, keywords, factions, owned, onOpenScript, o
 					</Flex>
 				))}
 			</Flex>
-			{!card.token && (
-				<Text data-faction={card.faction ?? "none"} fontSize="sm" color="panel.fg">
-					Phe:{" "}
-					<Text as="span" fontWeight="700" color={factionColor(card.faction, factions)}>
-						{card.faction ? factionLabel(card.faction, factions) : MERCENARY_LABEL}
-					</Text>
-				</Text>
-			)}
+			{!card.token && <FactionLine faction={card.faction} factions={factions} />}
 			<Box fontSize="sm" color="panel.fg">
 				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
 			</Box>

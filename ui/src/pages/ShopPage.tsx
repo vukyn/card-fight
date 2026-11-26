@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { OddsTable, PackCardList, PackOpening, PackTile } from "@/components/shop";
-import { getCards, getCollection, getKeywords, getPacks, openPack } from "@/apis";
-import type { CardInfo, Collection, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
+import { getCards, getCollection, getFactions, getKeywords, getPacks, openPack } from "@/apis";
+import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
 
 export interface ShopPageApi {
 	getPacks: () => Promise<PackInfo[]>;
@@ -12,6 +12,7 @@ export interface ShopPageApi {
 	getCards?: () => Promise<Record<string, CardInfo>>;
 	/** Effect keywords for the card detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
+	getFactions?: () => Promise<Faction[]>;
 	/** Opens a pack on the server; absent: the real `openPack`. */
 	openPack?: (id: string) => Promise<PackOpenResult | PackPull[]>;
 	/** The account's wallet; its balance shows beside the price. When absent or failing, no balance shows. */
@@ -30,7 +31,7 @@ export interface ShopPageProps {
 	api?: ShopPageApi;
 }
 
-const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, openPack, getCollection };
+const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, getFactions, openPack, getCollection };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -44,6 +45,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const [opening, setOpening] = useState(false);
 	const [catalog, setCatalog] = useState<Record<string, CardInfo>>({});
 	const [keywords, setKeywords] = useState<Keyword[]>();
+	const [factions, setFactions] = useState<Faction[]>();
 	const [balance, setBalance] = useState<number>();
 	const names = useMemo(() => Object.fromEntries(Object.values(catalog).map((card) => [card.id, card.name])), [catalog]);
 	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
@@ -77,6 +79,20 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 			.then(() => apiRef.current.getKeywords?.())
 			.then(
 				(list) => alive && Array.isArray(list) && setKeywords(list),
+				() => undefined,
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
+	useEffect(() => {
+		let alive = true;
+		// Optional: a failure leaves the detail's `Phe` line with the faction id.
+		Promise.resolve()
+			.then(() => apiRef.current.getFactions?.())
+			.then(
+				(list) => alive && Array.isArray(list) && setFactions(list),
 				() => undefined,
 			);
 		return () => {
@@ -128,7 +144,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	if (opening && selected) {
 		const back = () => setOpening(false);
 		if (renderOpening) return <>{renderOpening(selected, back)}</>;
-		return <PackOpening pack={selected} catalog={catalog} keywords={keywords} onBack={back} open={api.openPack} onOpened={setBalance} />;
+		return <PackOpening pack={selected} catalog={catalog} keywords={keywords} factions={factions} onBack={back} open={api.openPack} onOpened={setBalance} />;
 	}
 
 	return (
