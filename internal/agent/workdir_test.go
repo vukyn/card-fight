@@ -227,6 +227,8 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"`decision`",
 		"không phải người quyết định",
 		"`legal` rỗng mà ván chưa kết thúc",
+		"Đối thủ đọc được mọi chữ bạn viết ra và mọi `reason`",
+		"lá trên tay hoặc trong deck mà bạn **chưa chơi**",
 		"gọi `wait_for_my_turn`",
 		"**không** `end_turn`",
 		"Slime con",

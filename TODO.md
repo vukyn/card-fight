@@ -61,6 +61,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-034` | open | Phe Rừng: grow the forest line (Elf, Treant, Guardian, Golem; sacrifice to heal) with spells and cards |
 | `EFX-035` | open | Phe Hiệp sĩ: grow the knight line (Squire → Elite Swordsman / Dark Knight) with spells and cards |
 | `EFX-036` | open | Effect-API gaps left from `EFX-002`: targeting a picked or opposing card, summon / phase-start triggers, decision timeouts |
+| `EFX-037` | open | Effect and engine tests fail under heavy machine load: the 50 ms Lua call deadline expires |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
@@ -85,7 +86,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
 | `SRV-004` | done | `WaitForTurn` re-checks game over / the actor after its timeout fires |
 | `SRV-005` | done | `TestNoLeakAcrossTools` uses escape-free names and a control, and now catches a real leak |
-| `WEB-004` | open | The human can read the agent's hand in the panel's tool results |
+| `WEB-004` | done | The agent panel no longer shows tool-result payloads (the agent's hand); the prompt asks the agent not to name unplayed cards |
 | `WEB-005` | done | Match id from the URL hash went into the WS URL unescaped — DONE: the React UI encodes it |
 | `WEB-006` | done | Every card has art (Stone Golem last, 2026-11-25) |
 | `RUL-003` | done | Player cannot choose which empty field slot a summon goes to |
@@ -125,7 +126,7 @@ What exists today, one paragraph per capability. The full record of every finish
 
 v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidden views, YAML cards/decks, match coordinator with `log.jsonl`, HTTP/WebSocket server with a plain HTML UI, MCP tools for the agent, a launcher that spawns one `claude` CLI session per match and streams it to the panel, and a post-game review that rewrites `agent/lessons.md`. Verified by `go test ./... -race` and one real match against Claude (E2E 1 in `docs/notes/claude-cli-spike.md`). The capabilities themselves predate the code scheme and carry no codes.
 
-**The table and its keyboard.** The UI is React + Chakra in `ui/`, embedded in the binary, and a match is fully playable without a mouse; `V` inspects every visible card on any turn (`WEB-001`, `WEB-011`). Fields are fixed slots and the player picks the empty slot a summon goes to (`RUL-003`). Summons, hits, destroys and draws animate, the player's own attacks get the replay arrow, and the game log highlights card names, players and damage (`WEB-008`, `WEB-009`, `WEB-010`). The agent panel shows a model badge and a basic / advanced view (`WEB-007`); a "Cách chơi" rules guide opens from the start screen and in a match (`WEB-012`). A chat box lets the player banter with a separate, sandboxed Claude that never reaches the agent that plays (`AGT-008`). Played end to end in a real browser (`WEB-003`).
+**The table and its keyboard.** The UI is React + Chakra in `ui/`, embedded in the binary, and a match is fully playable without a mouse; `V` inspects every visible card on any turn (`WEB-001`, `WEB-011`). Fields are fixed slots and the player picks the empty slot a summon goes to (`RUL-003`). Summons, hits, destroys and draws animate, the player's own attacks get the replay arrow, and the game log highlights card names, players and damage (`WEB-008`, `WEB-009`, `WEB-010`). The agent panel shows a model badge and a basic / advanced view, and never the payload of the agent's tool results, which hold its hand (`WEB-007`, `WEB-004`); a "Cách chơi" rules guide opens from the start screen and in a match (`WEB-012`). A chat box lets the player banter with a separate, sandboxed Claude that never reaches the agent that plays (`AGT-008`). Played end to end in a real browser (`WEB-003`).
 
 **The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name or faction, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster or one of a faction (`RUL-007`, `CRD-005`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`).
 
@@ -136,6 +137,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session (`ACC-001`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance (`COL-004`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
+
+- [ ] `EFX-037` **Effect and engine tests fail when the machine is heavily loaded: the 50 ms per-call Lua deadline (`callTimeout`) expires and the effect is dropped.**
+      Raised 2026-11-26 while closing `WEB-004` (a change that touched no effect code). Measured on the owner's machine with other sessions running `tsc -b`: `go test ./cmd/... ./internal/... -race` failed 10 tests at load average ~68 (`TestSlimeOffersAndSummons`, `TestDragonEggSteps`, `TestInfiniteLoopCutByDeadline`, `TestDarkKnightExtraAttack`, …) and 1 test at ~47 (`TestEliteAuraOthers`); each passed when rerun alone (`TestEliteAuraOthers` in 0.01 s). Two runs, not a rate.
+      ⚠️ It is not only a test problem: the same deadline runs in a real match, so a starved server drops an effect (logged with the card id). Options to weigh: a deadline measured in VM instructions instead of wall time (deterministic, the sandbox's real goal), a larger deadline for tests only, or both.
+      → `internal/effects/sandbox.go` (`callTimeout`), `TestInfiniteLoopCutByDeadline`.
 
 - [ ] `EFX-036` **Effects cannot target a picked or opposing card, cannot trigger on a summon or at a phase start, and a pending decision never times out.**
       Raised 2026-11-26 when `EFX-002` was closed as an umbrella: these were the parts of its "Remaining" list that no other code covers (chains and the response window are `RUL-012`). Nothing built, nothing measured; each part gets its own code when it is taken on.
@@ -419,9 +425,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
-
-- [ ] `WEB-004` **The agent panel shows `tool_result` text (up to 500 chars of `wait_for_my_turn` JSON) and the agent's reasoning, so the human can read the agent's hand.**
-      Raised 2026-11-19 in the final review. A design question, not a bug: the spec wants the agent's thinking visible and its anti-goal covers leaks toward the agent only. Decide whether to redact the agent's hand from the panel.
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, every pack costs 0, and there is no pity or duplicate rule.**
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. Needs the per-account collection of `COL-004` first.

@@ -94,14 +94,17 @@ function AgentLine({ item }: { item: AgentItem }) {
 				</Text>
 			);
 		case "tool_result": {
+			// The server never forwards a result's payload (WEB-004: it can hold the agent's hand);
+			// only an error's message arrives, already stripped of card ids.
 			const text = item.text ?? "";
-			return (
-				<Box as="details" fontSize="xs" color="panel.muted">
-					<summary>kết quả: {text.slice(0, 60).replace(/\s+/g, " ")}</summary>
-					<Text mt="1" whiteSpace="pre-wrap" wordBreak="break-word">
-						{text}
-					</Text>
-				</Box>
+			return text ? (
+				<Text fontSize="xs" color="stat.atk" wordBreak="break-word">
+					{text}
+				</Text>
+			) : (
+				<Text fontSize="xs" color="panel.muted" fontStyle="italic">
+					kết quả (ẩn: có thể chứa bài trên tay)
+				</Text>
 			);
 		}
 		case "result":

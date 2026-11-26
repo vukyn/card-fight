@@ -458,6 +458,12 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   the session). Restart is refused once the match is over, on purpose.
 - The CLI returns `thinking` blocks redacted, so the agent panel shows only visible text and the
   `reason` sent with each move.
+- **The agent panel never shows a tool result's payload** (`WEB-004`): `ParseLine` (`internal/agent/stream.go`)
+  forwards a `tool_result` with empty text (the UI shows "kết quả (ẩn: có thể chứa bài trên tay)"), because a
+  result holds the agent's hand and its private decision options; an error keeps only its message before
+  ". Legal:", with `choose:` ids masked (`errorSummary`, 200 runes). `runs/<id>/agent-stream.jsonl` keeps the full
+  stream. The agent's own text and `reason`s are still shown; the prompt tells it never to name unplayed hand or deck
+  cards (a request, not a guarantee). `TestParseLineToolResultHidesPayload` guards the filter.
 - Killing `claude` kills its whole process tree (`AGT-004`, `internal/proctree`), and `WaitDelay` (2 s)
   stops `Wait` hanging on a stdout a survivor still holds. A wrapper install (`claude.cmd` -> node, a shell
   script) would otherwise orphan the real process and make `Stop` wait its full 10 s.
