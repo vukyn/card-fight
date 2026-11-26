@@ -431,6 +431,24 @@ func TestPromptHeal(t *testing.T) {
 	}
 }
 
+// TestPromptHealers: the agent learns Forest Guardian's and Treant's activations, gates and decision ids.
+func TestPromptHealers(t *testing.T) {
+	m := newTestMatch(t, "m-healers")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Forest Guardian", "Treant", "choose:heal", "choose:skip", "choose:slot:<ô>", "HP đã đầy", "hiến tế chính nó", "DEF in trên lá", "quân bài token", "Bất tử"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
 // absence of any label for a card without one, and the faction form of Hiện diện /
 // Hiến tế (CRD-005).
