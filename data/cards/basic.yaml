@@ -223,6 +223,11 @@ cards:
     atk: 4
     def: 5
     rarity: rare
+    effects:
+      script: battle_mage.lua
+      list:
+        - trigger: per_turn
+          text: "gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
     printings:
       - style: normal
         image: battle_mage.webp
