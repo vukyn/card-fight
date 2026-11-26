@@ -1150,17 +1150,28 @@ export const DragonEggFromDeck: Story = {
 
 /** Claude's Dark Elf revives itself from its graveyard (`activate:grave`): the summon flies from the graveyard pile, and no deck shuffle follows. */
 export const DarkElfFromGraveyard: Story = {
-	play: async () => {
-		await connect(snapshot({ ...claudeTurn, opponent: { ...claudeTurn.opponent, discard: [card("dark_elf")] } }, []));
+	play: async ({ canvasElement }) => {
+		const before: PlayerView = { ...claudeTurn, opponent: { ...claudeTurn.opponent, discard: [card("dark_elf")] } };
+		await connect(snapshot(before, []));
+		// The engine's order: activate, effect (Dưới mộ), cost (3 HP, paid by the script), then the summon.
 		step(
 			[
 				ev(50, { turn: 4, player: 1, type: "activate", card: card("dark_elf"), detail: "grave:0" }),
-				ev(51, { turn: 4, player: 1, type: "summon", card: card("dark_elf"), slot: 1, detail: "defense", from: "grave" }),
+				ev(51, { turn: 4, player: 1, type: "effect", card: card("dark_elf"), detail: "from_graveyard" }),
+				ev(52, { turn: 4, player: 1, type: "cost", amount: 3, detail: "hp" }),
+				ev(53, { turn: 4, player: 1, type: "summon", card: card("dark_elf"), slot: 1, detail: "defense", from: "grave" }),
 			],
-			{ ...claudeTurn, opponent: { ...claudeTurn.opponent, discard: [], field: withSlot(claudeTurn.opponent.field, 1, unit("dark_elf", 4)) } },
+			{
+				...before,
+				opponent: { ...before.opponent, hp: before.opponent.hp - 3, discard: [], field: withSlot(before.opponent.field, 1, unit("dark_elf", 4)) },
+			},
 			[],
 		);
 		await waitFor(() => expect(document.querySelector('[data-effect="summon"][data-owner="opponent"]')).not.toBeNull(), { timeout: 3000 });
 		await expect(document.querySelector('[data-effect="shuffle"]')).toBeNull();
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Claude trả 3 máu"), { timeout: 3000 });
+		await waitFor(() => expect(canvasElement.querySelector('[data-effects-layer] [data-effect="summon"]')).toBeNull(), { timeout: 4000 });
+		await expect(canvasElement).toHaveTextContent(String(before.opponent.hp - 3));
 	},
 };

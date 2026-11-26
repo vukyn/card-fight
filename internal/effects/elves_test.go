@@ -240,6 +240,9 @@ func TestDarkElfHP3Refused(t *testing.T) {
 	if v.Me.HP != 3 || v.Decision != nil || len(v.Me.Discard) != 1 || v.Me.Field[0] != nil {
 		t.Fatalf("hp %d, decision %+v, grave %d, slot 0 %+v", v.Me.HP, v.Decision, len(v.Me.Discard), v.Me.Field[0])
 	}
+	if legalHas(g, "activate:grave:0") {
+		t.Fatalf("legal %v: the refused activation must still spend the once-per-turn mark", actionIDs(g.LegalActions(0)))
+	}
 	if l.text() != "" {
 		t.Fatalf("log %q: refusing must not be a script error", l.text())
 	}
