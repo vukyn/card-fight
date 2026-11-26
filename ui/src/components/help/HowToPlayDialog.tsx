@@ -262,7 +262,7 @@ function BasicsSection({ catalog }: CatalogProps) {
 				<Bullets
 					items={[
 						<>
-							Mỗi người bắt đầu với <b>30 HP</b> và deck <b>30 lá</b> đã xáo.
+							Mỗi người bắt đầu với <b>30 HP</b> và deck <b>30 lá</b> đã xáo. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.
 						</>,
 						<>
 							Mỗi lá tối đa <b>3 bản</b> trong một deck (các bản in cộng chung). Danh sách giới hạn có thể hạ một lá xuống <b>2</b>, <b>1</b> bản, hoặc <b>cấm</b> hẳn.
@@ -756,7 +756,7 @@ function KeywordsSection({ keywords }: { keywords?: Keyword[] }) {
 				</Table.Body>
 			</Table.Root>
 			<Text>
-				<b>Tiêu diệt</b> chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh, rồi <b>Bị phá</b> và <b>Xuống mộ</b> của quái bị phá, rồi <b>Tiêu diệt</b> của quái tấn công, cuối cùng <b>Tự huỷ</b> sau khi đánh.
+				<b>Tiêu diệt</b> chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh (sát thương vào HP được tính trước), rồi <b>Bị phá</b> và <b>Xuống mộ</b> của quái bị phá, rồi <b>Tiêu diệt</b> của quái tấn công, cuối cùng <b>Tự huỷ</b> sau khi đánh. Nếu sát thương đã kết thúc ván thì các hiệu ứng đó không chạy; hồi máu từ chúng không bao giờ cứu bạn khỏi một đòn chí mạng.
 			</Text>
 		</Section>
 	);

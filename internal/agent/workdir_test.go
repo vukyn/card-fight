@@ -393,6 +393,26 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 	}
 }
 
+// TestPromptHeal: the agent learns the heal event and the HP cap, the cap taken from the Ruleset.
+func TestPromptHeal(t *testing.T) {
+	m := newTestMatch(t, "m-heal")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompt := string(md)
+	capText := fmt.Sprintf("tối đa **%d**", engine.DefaultRuleset().StartHP)
+	for _, s := range []string{"`heal`", "hồi máu", "không bao giờ vượt", capText, "chỉ hồi HP cho chủ lá", "sát thương của trận được tính trước, rồi mới tới hiệu ứng Bị phá và Xuống mộ của quái bị phá trong trận đó", "không bao giờ cứu được ai khỏi một đòn chí mạng", "chỉ chạy sau khi trận đã xong"} {
+		if !strings.Contains(prompt, s) {
+			t.Errorf("prompt missing %q", s)
+		}
+	}
+}
+
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
 // absence of any label for a card without one, and the faction form of Hiện diện /
 // Hiến tế (CRD-005).

@@ -16,6 +16,8 @@ export type BoardEffect =
 	| { kind: "arrow"; from: CursorPos; to: CursorPos | HpAnchor }
 	/** `amount` 0 shakes the slot without a number: a monster takes no HP damage. */
 	| { kind: "hit"; at: CursorPos | HpAnchor; amount: number }
+	/** The owner's HP rose by `amount` (an effect): a `+N` rises from their HP box. */
+	| { kind: "heal"; at: HpAnchor; amount: number }
 	| { kind: "destroy"; from: CursorPos; owner: EffectOwner; card: Card }
 	/** `card` is set only for your own draw; the opponent's stays face down. */
 	| { kind: "draw"; owner: EffectOwner; card?: Card }
@@ -73,6 +75,10 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 			case "damage":
 				// The event's player is the victim.
 				effects.push({ kind: "hit", at: owner === "me" ? "hp-me" : "hp-opp", amount: entry.amount ?? 0 });
+				break;
+			case "heal":
+				// The event's player is the one healed.
+				effects.push({ kind: "heal", at: owner === "me" ? "hp-me" : "hp-opp", amount: entry.amount ?? 0 });
 				break;
 			case "destroy": {
 				const idx = firstSlot(sideOf(owner).field, entry.card?.id, destroyed[owner]);

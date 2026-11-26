@@ -24,6 +24,7 @@ export const Basics: Story = {
 		await expect(within(dialog).getByRole("tab", { name: "Cơ bản", selected: true })).toBeInTheDocument();
 		// The dialog fades in, so visibility settles after the first frame.
 		await waitFor(() => expect(within(dialog).getByText("Mục tiêu")).toBeVisible());
+		await expect(dialog.textContent).toContain("Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.");
 	},
 };
 

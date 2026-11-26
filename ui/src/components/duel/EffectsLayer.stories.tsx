@@ -120,6 +120,26 @@ export const Draw: Story = {
 	},
 };
 
+/** A heal: the opponent's HP box shows "+4" rising in green. */
+export const HealRise: Story = {
+	args: { effects: [{ kind: "heal", at: "hp-opp", amount: 4 }] },
+	play: async () => {
+		await waitFor(() => expect(query('[data-effect="heal-amount"][data-at="hp-opp"]')).toHaveTextContent("+4"));
+		await expect(runs(query('[data-effect="heal-amount"]'), "boardRise")).toBe(true);
+		await waitFor(() => expect(query('[data-effect="heal-amount"]')).toBeNull(), { timeout: 1000 });
+	},
+};
+
+/** Reduced motion: the heal number still shows, fading in without rising. */
+export const ReducedMotionHeal: Story = {
+	args: { reducedMotion: true, effects: [{ kind: "heal", at: "hp-me", amount: 3 }] },
+	play: async () => {
+		await waitFor(() => expect(query('[data-effect="heal-amount"][data-at="hp-me"]')).toHaveTextContent("+3"));
+		await expect(runs(query('[data-effect="heal-amount"]'), "fadeIn")).toBe(true);
+		await expect(runs(query('[data-effect="heal-amount"]'), "boardRise")).toBe(false);
+	},
+};
+
 /** Opening deal: six draws, alternating seats, leave the decks one after another, not together. */
 export const OpeningDeal: Story = {
 	args: {

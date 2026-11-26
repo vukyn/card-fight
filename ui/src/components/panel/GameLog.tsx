@@ -19,6 +19,7 @@ const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
 	me: "log.me",
 	opponent: "log.opponent",
 	damage: "log.damage",
+	heal: "log.heal",
 };
 
 /** Scrolling match log; phase changes are separators, a move's reason follows it in italics. */

@@ -8,7 +8,7 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 
 ### Thiết lập
 
-- HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed.
+- HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.
 - Mỗi lá tối đa **3** bản trong một deck (các bản in cộng chung). Danh sách giới hạn (`data/limits.yaml`) có thể hạ một lá xuống **2**, **1** bản, hoặc **cấm** hẳn.
 - Deck của bạn (mục "Bộ deck") chỉ dùng **lá bạn đang có**: mỗi bản in không quá số bản trong bộ sưu tập. Claude luôn dùng các deck có sẵn (Aggro, Balanced).
 - Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
@@ -96,7 +96,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 | quái tự huỷ | kích hoạt | kích hoạt | - |
 | quái tấn công phá được quái của đối phương | kích hoạt | kích hoạt | kích hoạt |
 
-**Tiêu diệt** chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh, rồi **Bị phá** và **Xuống mộ** của quái bị phá, rồi **Tiêu diệt** của quái tấn công, cuối cùng **Tự huỷ** sau khi đánh.
+**Tiêu diệt** chỉ kích hoạt khi quái đó đang tấn công, phá được quái của đối phương và còn sống sau trận đánh; đánh thẳng, hòa (cả hai bị phá) hay đang phòng thủ thì không. Token bị phá vẫn tính. Thứ tự: trận đánh (sát thương vào HP được tính trước), rồi **Bị phá** và **Xuống mộ** của quái bị phá, rồi **Tiêu diệt** của quái tấn công, cuối cùng **Tự huỷ** sau khi đánh. Nếu sát thương đã kết thúc ván thì các hiệu ứng đó không chạy; hồi máu từ chúng không bao giờ cứu bạn khỏi một đòn chí mạng.
 
 **Điều kiện Tự huỷ.** Lá có Tự huỷ ghi một hoặc nhiều điều kiện; chỉ cần một điều kiện xảy ra là quái bị phá (Bị phá rồi Xuống mộ, không mất HP). Mỗi lần kiểm tra chụp lại field một lần, rồi xét lần lượt từng ô, người đang có lượt trước. Chỉ kiểm tra khi ván chưa kết thúc.
 - **sau khi đánh**: ngay sau khi quái này tấn công xong, kể cả khi mục tiêu của nó cũng tự huỷ vì bị nhắm đến.

@@ -124,7 +124,7 @@ func TestDecisionOpensAfterAttackResolves(t *testing.T) {
 		t.Fatalf("decision %+v", v.Decision)
 	}
 	got := typesOf(evts, EvDestroy, EvDamage, EvDecision)
-	want := []string{"destroy", "damage", "decision(open)"}
+	want := []string{"damage", "destroy", "decision(open)"}
 	if !equalStrings(got, want) {
 		t.Fatalf("events %v, want %v", got, want)
 	}

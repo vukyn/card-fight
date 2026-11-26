@@ -2,7 +2,7 @@ import type { Decision, GameEvent, Keyword, PlayerId } from "@/types";
 import { COUNTER_LABEL, PHASE_LABEL } from "@/consts";
 import { effectLine } from "./effectLine";
 
-export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage";
+export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage" | "heal";
 
 /** A run of log text the UI may style by `kind`. */
 export interface Segment {
@@ -46,6 +46,7 @@ function effectParts(e: GameEvent, keywords: Keyword[] | undefined): Segment[] {
 	return [plain(`: ${shown.map((effect) => effectLine(effect.trigger, effect.text, keywords)).join(" · ")}`)];
 }
 const damage = (text: string): Segment => ({ text, kind: "damage" });
+const heal = (text: string): Segment => ({ text, kind: "heal" });
 
 /**
  * Vietnamese log text for one event, seen from seat `you`. Pure display; no rules. `labels` names
@@ -87,6 +88,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "damage":
 			// e.player is the victim.
 			return line(who, plain(" nhận "), damage(`${e.amount ?? 0} sát thương`), ...detail(" ("));
+		case "heal":
+			// e.player is the one healed; `card` is the source.
+			return line(who, plain(" hồi "), heal(`${e.amount ?? 0} HP`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "destroy":
 			// A token leaves no card behind.
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));

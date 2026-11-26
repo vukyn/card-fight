@@ -50,6 +50,8 @@ type recAPI struct {
 	extra    int   // GrantExtraAttack calls
 	extraErr error // GrantExtraAttack's error, when set
 	hp       int   // OwnerHP's answer
+	healed   []int // n per Heal call
+	maxHP    int   // MaxHP's answer
 }
 
 func (a *recAPI) PayHP(n int) error {
@@ -69,6 +71,13 @@ func (a *recAPI) GrantExtraAttack() error {
 }
 
 func (a *recAPI) OwnerHP() int { return a.hp }
+
+func (a *recAPI) Heal(n int) int {
+	a.healed = append(a.healed, n)
+	return n
+}
+
+func (a *recAPI) MaxHP() int { return a.maxHP }
 
 func (a *recAPI) CountOwnField(match engine.Presence, excludeSelf bool) int {
 	if match.Faction != "" {

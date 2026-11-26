@@ -126,7 +126,7 @@ func TestAttackModNotStored(t *testing.T) {
 }
 
 // TestAttackModEvents: the attack event carries the modifier, the Khi tấn công effect event
-// follows it, and both come before the battle's destroy and damage.
+// follows it, and both come before the battle's damage and destroy.
 func TestAttackModEvents(t *testing.T) {
 	g, _ := knightDuel(t, AttackMod{TargetATK: -2, TargetDEF: -2}, unit(6, 4, StanceAttack, 1))
 	before := len(g.log)
@@ -136,8 +136,8 @@ func TestAttackModEvents(t *testing.T) {
 	for _, e := range evts {
 		got = append(got, e.Type)
 	}
-	if len(evts) < 3 || evts[0].Type != EvAttack || evts[0].Mod != "-2/-2" || !isAttackEffect(evts[1]) || evts[2].Type != EvDestroy {
-		t.Fatalf("events %v (%+v), want attack (mod -2/-2), effect attack, destroy ...", got, evts)
+	if len(evts) < 4 || evts[0].Type != EvAttack || evts[0].Mod != "-2/-2" || !isAttackEffect(evts[1]) || evts[2].Type != EvDamage || evts[3].Type != EvDestroy {
+		t.Fatalf("events %v (%+v), want attack (mod -2/-2), effect attack, damage, destroy ...", got, evts)
 	}
 	// A zero modifier fires the effect but leaves no mod.
 	g, _ = knightDuel(t, AttackMod{}, unit(6, 4, StanceAttack, 1))

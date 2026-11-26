@@ -16,6 +16,9 @@ import (
 // The sandbox guards against accidents, not a malicious script author: see "Card effects
 // run in a Lua sandbox" in CLAUDE.md. Widening it (a library, a global, the host API)
 // needs an owner decision.
+//
+// Lua API v8: v7 plus ctx.heal(n) (acting hooks only, capped at the Ruleset's StartHP) and the
+// read-only ctx.max_hp().
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -47,6 +50,9 @@ const maxATKGain = 9
 
 // maxHPPayment caps one pay_hp call; the engine refuses anything not below the owner's HP.
 const maxHPPayment = 99
+
+// maxHeal caps the n argument of one heal call.
+const maxHeal = 99
 
 // offerTriggers are the effects that may offer a decision.
 var offerTriggers = map[string]bool{
@@ -297,6 +303,22 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("owner_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "owner_hp()", 0)
 		L.Push(lua.LNumber(api.OwnerHP()))
+		return 1
+	}))
+	ctx.RawSetString("heal", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "heal(n)", 1)
+		switch hook {
+		case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice:
+		default:
+			L.RaiseError("heal is not allowed in %s", hook)
+		}
+		n := intArg(L, "heal", 1, "n", 1, maxHeal)
+		L.Push(lua.LNumber(api.Heal(n)))
+		return 1
+	}))
+	ctx.RawSetString("max_hp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "max_hp()", 0)
+		L.Push(lua.LNumber(api.MaxHP()))
 		return 1
 	}))
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
