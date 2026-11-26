@@ -105,9 +105,10 @@ func (g *Game) attackMod(p PlayerID, ai int, atkUnit *Unit) (mod AttackMod, fire
 // battleDestroy destroys a unit the battle table destroys, unless its Bất tử still has a save
 // this turn: then the unit stays, the save is counted and `protect` is emitted (no destroy,
 // no Bị phá, no Xuống mộ). Only battle goes through here; every other destroy cannot be stopped.
+// Once the battle's damage has ended the game, Bất tử no longer saves: the unit is destroyed.
 func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 	u := g.fields[owner][idx]
-	if u.Card.Undying > u.UndyingUsed {
+	if !g.over && u.Card.Undying > u.UndyingUsed {
 		u.UndyingUsed++
 		c, slot := u.Card, idx
 		g.emit(Event{Player: owner, Type: EvProtect, Card: &c, Slot: &slot})

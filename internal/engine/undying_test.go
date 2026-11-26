@@ -161,3 +161,17 @@ func TestBattleDamageBeforeDestroyEvents(t *testing.T) {
 		}
 	}
 }
+
+// A lethal battle ends the game before Bất tử is checked, so a saved unit neither spends its
+// save nor emits protect after game_over: it is destroyed like any other unit.
+func TestUndyingNoProtectAfterLethalDamage(t *testing.T) {
+	g := effectDuel(t, nil, unit(7, 0, StanceAttack, 1), undyingUnit(2, 0, StanceAttack, 1))
+	g.hp[1] = 5
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got, want := typesOf(evs, EvDamage, EvGameOver, EvDestroy, EvProtect), []string{"damage", "game_over(hp_zero)", "destroy"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
+	}
+	if g.fields[1][0] != nil || len(g.discard[1]) != 1 {
+		t.Fatalf("field %v, discard %d: the unit should be destroyed", g.fields[1][0], len(g.discard[1]))
+	}
+}
