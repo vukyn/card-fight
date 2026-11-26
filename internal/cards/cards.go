@@ -44,6 +44,7 @@ type Printing struct {
 // a deck, a pack or the collection. Printings[0] is always "normal".
 type Token struct {
 	ID, Name  string
+	NameVI    string // Vietnamese name (`name_vi`), catalog display only; may be empty
 	ATK, DEF  int
 	Printings []Printing
 }
@@ -54,6 +55,7 @@ const TokenIDSuffix = "_token"
 // CardMeta is what the collection needs to know about a card; the rules never
 // read it. Printings[0] is the card's default printing.
 type CardMeta struct {
+	NameVI    string // Vietnamese name (`name_vi`), catalog display only; may be empty
 	Series    Series
 	No        int
 	Rarity    string
@@ -134,9 +136,10 @@ type cardYAML struct {
 	ID           string         `yaml:"id"`
 	No           int            `yaml:"no"`
 	Name         string         `yaml:"name"`
-	Type         string         `yaml:"type"`  // "" = monster, "spell"
-	Spell        string         `yaml:"spell"` // spell kind; spells only
-	ATK          *int           `yaml:"atk"`   // pointers: a spell must not carry the keys, even as 0
+	NameVI       string         `yaml:"name_vi"` // Vietnamese name: data only, never shown or served (checkNameVI)
+	Type         string         `yaml:"type"`    // "" = monster, "spell"
+	Spell        string         `yaml:"spell"`   // spell kind; spells only
+	ATK          *int           `yaml:"atk"`     // pointers: a spell must not carry the keys, even as 0
 	DEF          *int           `yaml:"def"`
 	Rarity       string         `yaml:"rarity"`
 	Printings    []printingYAML `yaml:"printings"`
@@ -235,9 +238,23 @@ const maxCostSacrifice = 3
 type tokenYAML struct {
 	ID        string         `yaml:"id"`
 	Name      string         `yaml:"name"`
+	NameVI    string         `yaml:"name_vi"` // as cardYAML.NameVI
 	ATK       int            `yaml:"atk"`
 	DEF       int            `yaml:"def"`
 	Printings []printingYAML `yaml:"printings"`
+}
+
+// checkNameVI validates the optional Vietnamese name (`name_vi`): 1-30 characters once trimmed
+// when present. It never reaches engine.Card, so no match view, MCP result or prompt carries it;
+// only CardMeta / Token keep it, for the catalog's `name_vi` in GET /api/cards.
+func checkNameVI(file, kind, id, nameVI string) error {
+	if nameVI == "" {
+		return nil
+	}
+	if n := len([]rune(strings.TrimSpace(nameVI))); n < 1 || n > 30 {
+		return fmt.Errorf("%s: %s %q name_vi must be 1-30 characters", file, kind, id)
+	}
+	return nil
 }
 
 type cardFileYAML struct {
@@ -323,6 +340,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			c.Name = strings.TrimSpace(c.Name)
 			if n := len([]rune(c.Name)); n < 1 || n > 30 {
 				return nil, nil, nil, fmt.Errorf("%s: card %q name must be 1-30 characters", f, c.ID)
+			}
+			if err := checkNameVI(f, "card", c.ID, c.NameVI); err != nil {
+				return nil, nil, nil, err
 			}
 			spell, err := checkCardKind(f, c)
 			if err != nil {
@@ -459,7 +479,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				card.Faction = faction
 			}
 			pool[c.ID] = card
-			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}
+			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}
 		}
 		for _, t := range file.Tokens {
 			if !strings.HasSuffix(t.ID, TokenIDSuffix) || len(t.ID) == len(TokenIDSuffix) {
@@ -471,6 +491,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if n := len([]rune(strings.TrimSpace(t.Name))); n < 1 || n > 30 {
 				return nil, nil, nil, fmt.Errorf("%s: token %q name must be 1-30 characters", f, t.ID)
 			}
+			if err := checkNameVI(f, "token", t.ID, t.NameVI); err != nil {
+				return nil, nil, nil, err
+			}
 			if t.ATK < 0 || t.ATK > maxStat || t.DEF < 0 || t.DEF > maxStat {
 				return nil, nil, nil, fmt.Errorf("%s: token %q stats out of range 0-%d (atk=%d def=%d)", f, t.ID, maxStat, t.ATK, t.DEF)
 			}
@@ -481,7 +504,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if printings[0].Style != "normal" {
 				return nil, nil, nil, fmt.Errorf("%s: token %q first printing must be normal, got %q", f, t.ID, printings[0].Style)
 			}
-			tokens[t.ID] = Token{ID: t.ID, Name: strings.TrimSpace(t.Name), ATK: t.ATK, DEF: t.DEF, Printings: printings}
+			tokens[t.ID] = Token{ID: t.ID, Name: strings.TrimSpace(t.Name), NameVI: strings.TrimSpace(t.NameVI), ATK: t.ATK, DEF: t.DEF, Printings: printings}
 		}
 	}
 	for id := range tokens {

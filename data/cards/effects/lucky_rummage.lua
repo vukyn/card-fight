@@ -1,4 +1,4 @@
--- Lục túi (instant spell). Cast: discard 1 card from your hand, then draw 2.
+-- Lucky Rummage (instant spell). Cast: discard 1 card from your hand, then draw 2.
 -- The discard is a private decision (options name hand cards); there is no skip.
 local DRAW = 2
 local MAX_OPTIONS = 16

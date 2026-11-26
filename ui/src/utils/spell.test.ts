@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Card } from "@/types";
 import { cardTypeLine, frameType, isSpell, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
 
-const rummage: Card = { id: "lucky_rummage", name: "Lục túi", atk: 0, def: 0, type: "spell", spell: "instant" };
-const sword: Card = { id: "iron_sword", name: "Kiếm sắt", atk: 0, def: 0, type: "spell", spell: "equip" };
-const forest: Card = { id: "ancient_forest", name: "Rừng cổ thụ", atk: 0, def: 0, type: "spell", spell: "environment" };
+const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant" };
+const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip" };
+const forest: Card = { id: "ancient_forest", name: "Ancient Forest", atk: 0, def: 0, type: "spell", spell: "environment" };
 const bareSpell: Card = { id: "bare", name: "Bare", atk: 0, def: 0, type: "spell" };
 const net: Card = { id: "thorn_net", name: "Lưới gai", atk: 0, def: 0, type: "trap" };
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };

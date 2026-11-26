@@ -291,7 +291,7 @@ export const SourceCacheAndClose: Story = {
 	},
 };
 
-/** `Phe` lists Tất cả, the API's factions in order; Rừng keeps its seven cards (Rừng cổ thụ included); the detail names the Phe. */
+/** `Phe` lists Tất cả, the API's factions in order; Rừng keeps its seven cards (Ancient Forest included); the detail names the Phe. */
 export const FactionFilter: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

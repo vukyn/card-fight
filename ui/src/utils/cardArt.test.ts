@@ -60,7 +60,7 @@ describe("cardArt", () => {
 // A token as GET /api/cards lists it: no series, number or rarity.
 const slimeToken: CardInfo = {
 	id: "slime_token",
-	name: "Slime con",
+	name: "Baby Slime",
 	atk: 1,
 	def: 1,
 	token: true,
@@ -72,7 +72,7 @@ const slimeToken: CardInfo = {
 	],
 };
 const tokenCatalog = { ...catalog, slime_token: slimeToken };
-const token = (printing?: Card["printing"]): Card => ({ id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true, printing });
+const token = (printing?: Card["printing"]): Card => ({ id: "slime_token", name: "Baby Slime", atk: 1, def: 1, token: true, printing });
 
 describe("cardArt for tokens", () => {
 	it("token uses its own printing's art only", () => {

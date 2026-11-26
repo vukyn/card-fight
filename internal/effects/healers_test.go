@@ -137,12 +137,12 @@ func TestTreantOptionsListOtherUnits(t *testing.T) {
 	api := &recAPI{selfSlot: 1, ownField: []engine.FieldUnit{
 		{Slot: 0, ID: "a", Name: "Alpha", DEF: 3},
 		{Slot: 1, ID: "treant", Name: "Treant", DEF: 7},
-		{Slot: 2, ID: "slime_token", Name: "Slime con", DEF: 1},
+		{Slot: 2, ID: "slime_token", Name: "Baby Slime", DEF: 1},
 	}}
 	got := r.ChoiceOptions(api, 0, card, "per_turn")
 	want := []engine.ChoiceOption{
 		{ID: "slot:0", Label: "Alpha (DEF 3)"},
-		{ID: "slot:2", Label: "Slime con (DEF 1)"},
+		{ID: "slot:2", Label: "Baby Slime (DEF 1)"},
 		{ID: "skip", Label: "Bỏ qua"},
 	}
 	if !reflect.DeepEqual(got, want) {
@@ -202,7 +202,7 @@ func TestTreantSacrificesToken(t *testing.T) {
 	for len(d0) < 10 {
 		d0 = append(d0, ogre)
 	}
-	// Turn 1: Slime. Turn 2: a Brute destroys it; the answer summons a Slime con in slot 0.
+	// Turn 1: Slime. Turn 2: a Brute destroys it; the answer summons a Baby Slime in slot 0.
 	g := elfGame(t, r, d0, cardsOf(brute, 10), 30, func(p *play) {
 		p.summon(0, "slime", 0)
 		p.do(0, "end_turn")
@@ -219,7 +219,7 @@ func TestTreantSacrificesToken(t *testing.T) {
 	}
 	mustApply(t, g, 0, "activate:field:1")
 	d := g.View(0).Decision
-	if d == nil || d.Options[0].Label != "Slime con (DEF 1)" {
+	if d == nil || d.Options[0].Label != "Baby Slime (DEF 1)" {
 		t.Fatalf("decision %+v", d)
 	}
 	graveBefore := len(g.View(0).Me.Discard)

@@ -44,7 +44,7 @@ func (offerFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engi
 func (offerFx) OnChoice(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card, _ string, id string) {
 	if slot, ok := strings.CutPrefix(id, "attack:"); ok {
 		n, _ := strconv.Atoi(slot)
-		_ = api.SummonToken(owner, n, engine.StanceAttack, engine.Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1})
+		_ = api.SummonToken(owner, n, engine.StanceAttack, engine.Card{ID: "slime_token", Name: "Baby Slime", ATK: 1, DEF: 1})
 	}
 }
 

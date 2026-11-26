@@ -133,7 +133,7 @@ export function legalFor(v: PlayerView, summoned = false): Action[] {
       const spellFree = me.spells.some((zone) => zone === null);
       hand.forEach((c, h) => {
         if (c.type !== "spell") return;
-        // Gió lốc's `can_cast`: some Phép/Bẫy or environment card is on either field.
+        // Gust's `can_cast`: some Phép/Bẫy or environment card is on either field.
         if (c.id === "gust" && ![me, opponent].some((zoneSide) => zoneSide.env || zoneSide.spells.some(Boolean))) return;
         if (c.spell !== "equip") {
           acts.push(act(`cast:${h}`, "cast", { hand_idx: h }));

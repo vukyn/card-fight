@@ -5,10 +5,10 @@ import { KEYWORDS } from "@/fixtures/keywords";
 
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
 const wolf: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
-const rummage: Card = { id: "lucky_rummage", name: "Lục túi", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }] };
+const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }] };
 
-const sword: Card = { id: "iron_sword", name: "Kiếm sắt", atk: 0, def: 0, type: "spell", spell: "equip", text: "Quái được trang bị +2 ATK.", equip: { atk: 2 } };
-const forest: Card = { id: "ancient_forest", name: "Rừng cổ thụ", atk: 0, def: 0, type: "spell", spell: "environment", text: "Mọi quái Phe Rừng trên sân +1 ATK.", environment: { atk: 1, faction: "forest" } };
+const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip", text: "Quái được trang bị +2 ATK.", equip: { atk: 2 } };
+const forest: Card = { id: "ancient_forest", name: "Ancient Forest", atk: 0, def: 0, type: "spell", spell: "environment", text: "Mọi quái Phe Rừng trên sân +1 ATK.", environment: { atk: 1, faction: "forest" } };
 
 function ev(over: Partial<GameEvent>): GameEvent {
 	return { seq: 1, turn: 1, player: 0, type: "turn_start", ...over };
@@ -26,14 +26,14 @@ describe("describeEvent", () => {
 		["draw without card", ev({ type: "draw", player: 1 }), 0, "Claude rút 1 lá"],
 		["draw with card", ev({ type: "draw", card: slime }), 0, "Bạn rút Slime"],
 		["discard", ev({ type: "discard", card: slime }), 0, "Bạn bỏ Slime"],
-		["cast, mine", ev({ type: "cast", card: rummage, detail: "instant" }), 0, "Bạn dùng Lục túi"],
-		["cast, theirs", ev({ type: "cast", player: 1, card: rummage, detail: "instant" }), 0, "Claude dùng Lục túi"],
-		["cast an equip", ev({ type: "cast", card: sword, target: wolf, detail: "equip", zone: "0", slot: 1 }), 0, "Bạn trang bị Kiếm sắt cho Wolf Pup"],
-		["cast an equip, theirs", ev({ type: "cast", player: 1, card: sword, target: slime, detail: "equip", zone: "2", slot: 0 }), 0, "Claude trang bị Kiếm sắt cho Slime"],
-		["cast an environment", ev({ type: "cast", player: 1, card: forest, detail: "environment", zone: "env" }), 0, "Claude đặt môi trường Rừng cổ thụ"],
-		["a spell destroyed from its zone", ev({ type: "destroy", card: sword, zone: "1" }), 0, "Kiếm sắt của bạn bị phá"],
-		["an environment destroyed", ev({ type: "destroy", player: 1, card: forest, zone: "env" }), 0, "Rừng cổ thụ của Claude bị phá"],
-		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lục túi: Bỏ 1 lá trên tay, rồi rút 2 lá."],
+		["cast, mine", ev({ type: "cast", card: rummage, detail: "instant" }), 0, "Bạn dùng Lucky Rummage"],
+		["cast, theirs", ev({ type: "cast", player: 1, card: rummage, detail: "instant" }), 0, "Claude dùng Lucky Rummage"],
+		["cast an equip", ev({ type: "cast", card: sword, target: wolf, detail: "equip", zone: "0", slot: 1 }), 0, "Bạn trang bị Iron Sword cho Wolf Pup"],
+		["cast an equip, theirs", ev({ type: "cast", player: 1, card: sword, target: slime, detail: "equip", zone: "2", slot: 0 }), 0, "Claude trang bị Iron Sword cho Slime"],
+		["cast an environment", ev({ type: "cast", player: 1, card: forest, detail: "environment", zone: "env" }), 0, "Claude đặt môi trường Ancient Forest"],
+		["a spell destroyed from its zone", ev({ type: "destroy", card: sword, zone: "1" }), 0, "Iron Sword của bạn bị phá"],
+		["an environment destroyed", ev({ type: "destroy", player: 1, card: forest, zone: "env" }), 0, "Ancient Forest của Claude bị phá"],
+		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lucky Rummage: Bỏ 1 lá trên tay, rồi rút 2 lá."],
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
 		["activate from the field", ev({ type: "activate", card: slime, slot: 1 }), 0, "Bạn kích hoạt Slime"],
 		["activate from the graveyard", ev({ type: "activate", player: 1, card: slime, detail: "grave:0" }), 0, "Claude kích hoạt Slime từ mộ"],
@@ -187,8 +187,8 @@ describe("describeEvent", () => {
 	});
 
 	it("a destroyed token vanishes", () => {
-		const token: Card = { id: "slime_token", name: "Slime con", atk: 1, def: 1, token: true };
-		expect(describeEvent(ev({ type: "destroy", card: token }), 0).text).toBe("Slime con biến mất");
+		const token: Card = { id: "slime_token", name: "Baby Slime", atk: 1, def: 1, token: true };
+		expect(describeEvent(ev({ type: "destroy", card: token }), 0).text).toBe("Baby Slime biến mất");
 	});
 
 	it("mergeOptionLabels keeps the same object when nothing is new", () => {
@@ -209,24 +209,24 @@ describe("describeEvent", () => {
 	});
 
 	describe("a decision label written from the decider's view", () => {
-		const gust: Card = { id: "gust", name: "Gió lốc", atk: 0, def: 0 };
-		const labels = { "gust|cast|p0:env": "Rừng cổ thụ (của bạn)", "gust|cast|p1:env": "Rừng cổ thụ (đối thủ)" };
+		const gust: Card = { id: "gust", name: "Gust", atk: 0, def: 0 };
+		const labels = { "gust|cast|p0:env": "Ancient Forest (của bạn)", "gust|cast|p1:env": "Ancient Forest (đối thủ)" };
 		it("swaps the suffixes", () => {
-			expect(swapSides("Rừng cổ thụ (của bạn)")).toBe("Rừng cổ thụ (đối thủ)");
-			expect(swapSides("Kiếm sắt (đối thủ)")).toBe("Kiếm sắt (của bạn)");
+			expect(swapSides("Ancient Forest (của bạn)")).toBe("Ancient Forest (đối thủ)");
+			expect(swapSides("Iron Sword (đối thủ)")).toBe("Iron Sword (của bạn)");
 			expect(swapSides("Goblin Warrior")).toBe("Goblin Warrior");
 		});
 		it("reads as is for the decider", () => {
-			const answer = ev({ type: "decision", player: 0, card: gust, trigger: "cast", detail: "p0:env", label: "Rừng cổ thụ (của bạn)" });
-			expect(describeEvent(answer, 0, labels).text).toBe("Bạn chọn: Rừng cổ thụ (của bạn)");
+			const answer = ev({ type: "decision", player: 0, card: gust, trigger: "cast", detail: "p0:env", label: "Ancient Forest (của bạn)" });
+			expect(describeEvent(answer, 0, labels).text).toBe("Bạn chọn: Ancient Forest (của bạn)");
 		});
 		it("is flipped when the other seat decided", () => {
-			const answer = ev({ type: "decision", player: 1, card: gust, trigger: "cast", detail: "p1:env", label: "Rừng cổ thụ (của bạn)" });
-			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Rừng cổ thụ (đối thủ)");
+			const answer = ev({ type: "decision", player: 1, card: gust, trigger: "cast", detail: "p1:env", label: "Ancient Forest (của bạn)" });
+			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Ancient Forest (đối thủ)");
 		});
 		it("flips a label found through the option map too", () => {
 			const answer = ev({ type: "decision", player: 1, card: gust, trigger: "cast", detail: "p0:env" });
-			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Rừng cổ thụ (đối thủ)");
+			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Ancient Forest (đối thủ)");
 		});
 	});
 });

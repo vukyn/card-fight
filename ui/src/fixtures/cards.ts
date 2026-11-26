@@ -38,10 +38,10 @@ const rows: Row[] = [
   ["elf_archer", "Elf Archer", 3, 1, "common"],
   ["dark_elf", "Dark Elf", 2, 5, "common"],
   ["treant", "Treant", 3, 7, "rare"],
-  ["lucky_rummage", "Lục túi", 0, 0, "common"],
-  ["iron_sword", "Kiếm sắt", 0, 0, "common"],
-  ["ancient_forest", "Rừng cổ thụ", 0, 0, "rare"],
-  ["gust", "Gió lốc", 0, 0, "rare"],
+  ["lucky_rummage", "Lucky Rummage", 0, 0, "common"],
+  ["iron_sword", "Iron Sword", 0, 0, "common"],
+  ["ancient_forest", "Ancient Forest", 0, 0, "rare"],
+  ["gust", "Gust", 0, 0, "rare"],
 ];
 
 /** Spell kind per fixture card, as the server sends it (`type: "spell"`, atk/def 0); every other card is a monster. */
@@ -83,7 +83,7 @@ const EFFECTS: Record<string, CardEffect[]> = {
   dark_elf: [{ trigger: "from_graveyard", text: "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ." }],
   forest_guardian: [{ trigger: "per_turn", text: "hiến tế lá này, hồi 4 HP." }],
   treant: [{ trigger: "per_turn", text: "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó." }],
-  slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
+  slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)." }],
   lucky_rummage: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }],
   gust: [{ trigger: "cast", text: "Phá 1 lá Phép/Bẫy trên sân." }],
 };
@@ -139,7 +139,7 @@ const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) =>
  */
 const SLIME_TOKEN_INFO: CardInfo = {
   id: "slime_token",
-  name: "Slime con",
+  name: "Baby Slime",
   atk: 1,
   def: 1,
   token: true,

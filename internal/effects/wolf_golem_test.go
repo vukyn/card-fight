@@ -13,11 +13,11 @@ import (
 
 const (
 	wolfPupText    = "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
-	stoneGolemText = `Triệu hồi ĐB 2 token "Đá vụn" 0/2 ở thế Phòng thủ (nếu còn ô trống).`
+	stoneGolemText = `Triệu hồi ĐB 2 token "Rubble" 0/2 ở thế Phòng thủ (nếu còn ô trống).`
 )
 
 // TestWolfGolemTextMatchesData is the anti-drift guard for the card data: one Bị phá effect
-// with the shipped text on each card, and the Đá vụn token.
+// with the shipped text on each card, and the Rubble token.
 func TestWolfGolemTextMatchesData(t *testing.T) {
 	pool, r := loadReal(t)
 	for id, text := range map[string]string{"wolf_pup": wolfPupText, "stone_golem": stoneGolemText} {
@@ -30,7 +30,7 @@ func TestWolfGolemTextMatchesData(t *testing.T) {
 		t.Fatal(err)
 	}
 	tok, ok := tokens["rubble_token"]
-	if !ok || tok.Name != "Đá vụn" || tok.ATK != 0 || tok.DEF != 2 {
+	if !ok || tok.Name != "Rubble" || tok.ATK != 0 || tok.DEF != 2 {
 		t.Fatalf("rubble_token = %+v (found %v)", tok, ok)
 	}
 	want := []cards.Printing{
@@ -264,7 +264,7 @@ func TestStoneGolemTwoRubbleTokens(t *testing.T) {
 			continue
 		}
 		if !isToken || u.Card.ID != "rubble_token" || !u.Card.Token || u.Stance != engine.StanceDefense || u.Card.ATK != 0 || u.Card.DEF != 2 {
-			t.Fatalf("slot %d = %+v, want a Đá vụn in defense", slot, u)
+			t.Fatalf("slot %d = %+v, want a Rubble in defense", slot, u)
 		}
 	}
 }
@@ -275,7 +275,7 @@ func TestStoneGolemOneSlotOneToken(t *testing.T) {
 	killLast(t, g, 2)
 	v := g.View(0)
 	if u := v.Me.Field[0]; u == nil || u.Card.ID != "rubble_token" || u.Stance != engine.StanceDefense {
-		t.Fatalf("slot 0 = %+v, want one Đá vụn", u)
+		t.Fatalf("slot 0 = %+v, want one Rubble", u)
 	}
 	for slot := 1; slot < 3; slot++ {
 		if u := v.Me.Field[slot]; u == nil || u.Card.ID != "stone_golem" {
@@ -311,7 +311,7 @@ func TestStoneGolemTokensLowestFreeSlotsWithGap(t *testing.T) {
 	v := g.View(0)
 	for _, slot := range []int{0, 2} {
 		if u := v.Me.Field[slot]; u == nil || u.Card.ID != "rubble_token" || u.Stance != engine.StanceDefense {
-			t.Fatalf("slot %d = %+v, want a Đá vụn in defense", slot, u)
+			t.Fatalf("slot %d = %+v, want a Rubble in defense", slot, u)
 		}
 	}
 	if u := v.Me.Field[1]; u == nil || u.Card.ID != "stone_golem" || v.Decision != nil {

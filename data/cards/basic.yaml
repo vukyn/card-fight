@@ -3,6 +3,7 @@ cards:
   - id: goblin_scout
     no: 1
     name: Goblin Scout
+    name_vi: Goblin Trinh sát
     atk: 2
     def: 1
     rarity: common
@@ -22,6 +23,7 @@ cards:
   - id: slime
     no: 2
     name: Slime
+    name_vi: Slime
     atk: 1
     def: 2
     rarity: common
@@ -36,10 +38,11 @@ cards:
       script: slime.lua
       list:
         - trigger: destroyed
-          text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)."
+          text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
   - id: wolf_pup
     no: 3
     name: Wolf Pup
+    name_vi: Sói con
     atk: 2
     def: 2
     rarity: common
@@ -59,6 +62,7 @@ cards:
   - id: elf_archer
     no: 4
     name: Elf Archer
+    name_vi: Cung thủ Tiên
     atk: 3
     def: 1
     rarity: common
@@ -78,6 +82,7 @@ cards:
   - id: goblin_warrior
     no: 5
     name: Goblin Warrior
+    name_vi: Chiến binh Goblin
     atk: 3
     def: 3
     rarity: common
@@ -93,6 +98,7 @@ cards:
   - id: dark_elf
     no: 6
     name: Dark Elf
+    name_vi: Tiên Hắc ám
     atk: 2
     def: 5
     rarity: common
@@ -112,6 +118,7 @@ cards:
   - id: squire
     no: 7
     name: Squire
+    name_vi: Hiệp sĩ Tập sự
     atk: 3
     def: 2
     rarity: common
@@ -135,6 +142,7 @@ cards:
   - id: shadow_assassin
     no: 8
     name: Shadow Assassin
+    name_vi: Sát thủ Bóng đêm
     atk: 5
     def: 2
     rarity: common
@@ -149,6 +157,7 @@ cards:
   - id: stone_golem
     no: 9
     name: Stone Golem
+    name_vi: Người Đá
     atk: 2
     def: 6
     rarity: rare
@@ -164,10 +173,11 @@ cards:
       script: stone_golem.lua
       list:
         - trigger: destroyed
-          text: "Triệu hồi ĐB 2 token \"Đá vụn\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+          text: "Triệu hồi ĐB 2 token \"Rubble\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
   - id: forest_guardian
     no: 10
     name: Forest Guardian
+    name_vi: Vệ binh Rừng
     atk: 3
     def: 4
     rarity: rare
@@ -187,6 +197,7 @@ cards:
   - id: dragon_egg
     no: 11
     name: Dragon Egg
+    name_vi: Trứng Rồng
     atk: 0
     def: 6
     rarity: rare
@@ -208,6 +219,7 @@ cards:
   - id: goblin_queen
     no: 12
     name: Goblin Queen
+    name_vi: Nữ hoàng Goblin
     atk: 6
     def: 5
     rarity: epic
@@ -230,6 +242,7 @@ cards:
   - id: battle_mage
     no: 13
     name: Battle Mage
+    name_vi: Pháp sư Chiến trận
     atk: 4
     def: 5
     rarity: rare
@@ -248,6 +261,7 @@ cards:
   - id: treant
     no: 14
     name: Treant
+    name_vi: Thần Cây
     atk: 3
     def: 7
     rarity: rare
@@ -267,6 +281,7 @@ cards:
   - id: elite_swordsman
     no: 15
     name: Elite Swordsman
+    name_vi: Kiếm sĩ Tinh nhuệ
     atk: 6
     def: 4
     rarity: epic
@@ -289,6 +304,7 @@ cards:
   - id: dragon_whelp
     no: 16
     name: Dragon Whelp
+    name_vi: Rồng Non
     atk: 7
     def: 5
     rarity: epic
@@ -313,6 +329,7 @@ cards:
   - id: dark_knight
     no: 17
     name: Dark Knight
+    name_vi: Hiệp sĩ Bóng tối
     atk: 8
     def: 4
     rarity: epic
@@ -335,6 +352,7 @@ cards:
   - id: ancient_guardian
     no: 18
     name: Ancient Guardian
+    name_vi: Vệ binh Cổ đại
     atk: 5
     def: 8
     rarity: epic
@@ -351,6 +369,7 @@ cards:
   - id: phoenix_warrior
     no: 19
     name: Phoenix Warrior
+    name_vi: Chiến binh Phượng hoàng
     atk: 7
     def: 6
     rarity: legendary
@@ -368,6 +387,7 @@ cards:
   - id: legendary_dragon
     no: 20
     name: Legendary Dragon
+    name_vi: Rồng Huyền thoại
     atk: 9
     def: 7
     rarity: legendary
@@ -391,6 +411,7 @@ cards:
   - id: goblin_king
     no: 21
     name: Goblin King
+    name_vi: Vua Goblin
     atk: 8
     def: 6
     rarity: legendary
@@ -413,7 +434,8 @@ cards:
         image: goblin_king_manga.webp
   - id: lucky_rummage
     no: 22
-    name: Lục túi
+    name: Lucky Rummage
+    name_vi: Lục túi
     type: spell
     spell: instant
     rarity: common
@@ -431,7 +453,8 @@ cards:
           text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
   - id: iron_sword
     no: 23
-    name: Kiếm sắt
+    name: Iron Sword
+    name_vi: Kiếm sắt
     type: spell
     spell: equip
     rarity: common
@@ -447,7 +470,8 @@ cards:
         image: iron_sword.webp
   - id: ancient_forest
     no: 24
-    name: Rừng cổ thụ
+    name: Ancient Forest
+    name_vi: Rừng cổ thụ
     type: spell
     spell: environment
     rarity: rare
@@ -465,7 +489,8 @@ cards:
         image: ancient_forest.webp
   - id: gust
     no: 25
-    name: Gió lốc
+    name: Gust
+    name_vi: Gió lốc
     type: spell
     spell: instant
     rarity: rare
@@ -483,7 +508,8 @@ cards:
           text: "Phá 1 lá Phép/Bẫy trên sân."
 tokens:
   - id: slime_token
-    name: Slime con
+    name: Baby Slime
+    name_vi: Slime con
     atk: 1
     def: 1
     printings:
@@ -496,7 +522,8 @@ tokens:
       - style: manga
         image: slime_token_manga.webp
   - id: rubble_token
-    name: Đá vụn
+    name: Rubble
+    name_vi: Đá vụn
     atk: 0
     def: 2
     printings:

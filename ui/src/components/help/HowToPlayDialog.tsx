@@ -458,7 +458,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 				<Bullets
 					items={[
 						<>
-							Mỗi lá thuộc tối đa một <b>Phe</b>: <b>Rồng</b>, <b>Goblin</b>, <b>Rừng</b> hoặc <b>Hiệp sĩ</b>. Một lá có thể không thuộc Phe nào, khi đó nó không có dòng Phe. Token (như Slime con) không thuộc Phe nào.
+							Mỗi lá thuộc tối đa một <b>Phe</b>: <b>Rồng</b>, <b>Goblin</b>, <b>Rừng</b> hoặc <b>Hiệp sĩ</b>. Một lá có thể không thuộc Phe nào, khi đó nó không có dòng Phe. Token (như Baby Slime) không thuộc Phe nào.
 						</>,
 						<>
 							&quot;<b>Phe X</b>&quot; trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ <b>Hiến tế (1 Phe Goblin)</b> của Goblin Queen hay &quot;+1 ATK cho mỗi quái Phe Goblin khác&quot; của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.
@@ -555,7 +555,7 @@ function BattleSection({ catalog }: CatalogProps) {
 						"Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.",
 						"Quái có Bất tử (N) còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính, và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.",
 						"Quái có Thu hồi sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về.",
-						"Quái bị phá vào mộ của người sở hữu nó (trừ token như Slime con và Đá vụn: chúng biến mất).",
+						"Quái bị phá vào mộ của người sở hữu nó (trừ token như Baby Slime và Rubble: chúng biến mất).",
 						"Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.",
 					]}
 				/>
@@ -595,7 +595,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					<SectionTitle>Hiệu ứng tự động</SectionTitle>
 					<Text>
 						Một số lá có hiệu ứng. Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng <b>từ khoá</b> của nó, cho biết khi nào nó kích hoạt (xem thẻ Từ khoá). Goblin Scout là hiệu ứng
-						tự động: <b>Xuống mộ</b>, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ từ tay ở phase End). Slime hỏi người sở hữu chọn: <b>Bị phá</b>, có thể <b>Triệu hồi ĐB</b> 1 Slime con (ATK 1 / DEF 1).
+						tự động: <b>Xuống mộ</b>, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ từ tay ở phase End). Slime hỏi người sở hữu chọn: <b>Bị phá</b>, có thể <b>Triệu hồi ĐB</b> 1 Baby Slime (ATK 1 / DEF 1).
 					</Text>
 					<Bullets
 						items={[
@@ -617,12 +617,12 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					<SectionTitle>Hiệu ứng cần chọn</SectionTitle>
 					<Bullets
 						items={[
-							"Lựa chọn đến sau khi đòn đánh xong. Khi Slime bị phá, người sở hữu chọn ô và tư thế cho Slime con, hoặc chọn Bỏ qua.",
+							"Lựa chọn đến sau khi đòn đánh xong. Khi Slime bị phá, người sở hữu chọn ô và tư thế cho Baby Slime, hoặc chọn Bỏ qua.",
 							"Trong lúc ai đó đang chọn, không ai khác làm được gì, kể cả người đang có lượt.",
 							"Lựa chọn thường công khai: cả hai bên thấy ai đang chọn và đã chọn gì. Claude chọn thì bàn hiện Claude đang quyết định hiệu ứng.",
 							"Lựa chọn riêng tư: khi đối thủ chọn nguồn là lá trên tay, bạn chỉ thấy họ đang quyết định, không thấy các lựa chọn. Khi họ chọn xong, bạn thấy nhãn đã chọn.",
 							"Bỏ qua là từ chối, không có gì xảy ra. Không còn ô trống thì không có gì để chọn.",
-							"Slime con không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
+							"Baby Slime không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Baby Slime là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.",
 							"Dragon Egg bị phá trên field: người sở hữu chọn từng bước. Bước 1 là nguồn: Từ tay, Từ deck (chỉ hiện nguồn đang có) hoặc Bỏ qua; bước 2 là ô; bước 3 là thế Tấn công hoặc Phòng thủ. Bước chọn nguồn là riêng tư và luôn mở khi còn ô trống, kể cả khi không có Dragon Whelp. Lấy từ deck thì deck được xáo lại.",
 							'Goblin Queen (Mỗi lượt): chủ động kích hoạt một lần mỗi lượt, người sở hữu chọn từng bước. Bước 1 là quái Phe Goblin trên tay (không phải King, Queen) hoặc Bỏ qua, bước riêng tư; bước 2 là ô; bước 3 là thế. Goblin Queen cần Hiến tế (1 Phe Goblin): hiến tế một quái thuộc Phe Goblin.',
 						]}
@@ -665,7 +665,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Treant: Mỗi lượt, hiến tế 1 quái khác của bạn rồi hồi HP bằng DEF in trên lá đó; chỉ kích hoạt được khi bạn có quái khác và HP chưa đầy. Chọn quái cần hiến tế hoặc bỏ qua. Hiến tế được cả token và quái Bất tử (Bất tử không cản hiến tế); token biến mất, quái thường vào mộ và Xuống mộ của nó chạy trước khi hồi.",
 							"Battle Mage: Mỗi lượt, gây 2 sát thương cho đối thủ, luôn trừ thẳng vào HP và có thể kết thúc trận; sau đó nó không thể tấn công nữa trong lượt đó (kể cả đòn đánh thêm). Chỉ dùng được khi nó chưa tấn công lượt đó, ở thế Tấn công hay Phòng thủ, kể cả lượt đầu.",
 							"Wolf Pup: Bị phá, bạn có thể Triệu hồi ĐB 1 Wolf Pup khác từ deck (chọn ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Wolf Pup, nên đối thủ không biết deck của bạn có hay không. Lấy từ deck thì deck được xáo lại. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.",
-							"Stone Golem: Bị phá, Triệu hồi ĐB 2 token \"Đá vụn\" (ATK 0 / DEF 2) ở thế Phòng thủ vào các ô trống thấp nhất (ô của Golem tính là trống). Bắt buộc, không có lựa chọn; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Đá vụn biến mất khi bị phá, như Slime con.",
+							"Stone Golem: Bị phá, Triệu hồi ĐB 2 token \"Rubble\" (ATK 0 / DEF 2) ở thế Phòng thủ vào các ô trống thấp nhất (ô của Golem tính là trống). Bắt buộc, không có lựa chọn; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Rubble biến mất khi bị phá, như Baby Slime.",
 						"Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến (\"khi bị nhắm đến\").",
 						"Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.",
 						"Lượt đánh thêm hiện thành nhãn +N lượt đánh trên lá ở bàn (không che ATK và DEF) và trong chi tiết lá; hết lượt thì mất.",
@@ -700,7 +700,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 						"Lá Dùng ngay: hiệu ứng chạy ngay lúc dùng, xong thì lá vào mộ.",
 						'Cách ghi trên lá: "trên sân" là cả hai field (của bạn và của đối phương); "trên sân của bạn" là chỉ field của bạn.',
 						"Chọn Lá Phép trên tay rồi chọn Dùng trong menu.",
-						"Lục túi (Dùng ngay): Kích hoạt, bỏ 1 lá trên tay rồi rút 2 lá. Chỉ dùng được khi trên tay còn ít nhất 1 lá khác. Bạn chọn lá bỏ, đối phương không thấy các lựa chọn; lá bỏ vào mộ (Xuống mộ của nó vẫn chạy), rồi bạn rút 2 lá.",
+						"Lucky Rummage (Dùng ngay): Kích hoạt, bỏ 1 lá trên tay rồi rút 2 lá. Chỉ dùng được khi trên tay còn ít nhất 1 lá khác. Bạn chọn lá bỏ, đối phương không thấy các lựa chọn; lá bỏ vào mộ (Xuống mộ của nó vẫn chạy), rồi bạn rút 2 lá.",
 					]}
 				/>
 			</Stack>
@@ -710,11 +710,11 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 				<Bullets
 					items={[
 						"Vùng: mỗi bên có 3 ô Phép/Bẫy, nằm phía xa giữa bàn so với hàng quái (dưới hàng quái của bạn, trên hàng quái của đối phương), và 1 ô Môi trường ngay cạnh hàng quái, sát cột deck/mộ. Ô trống chỉ có viền mờ.",
-						"Trang bị: chọn Dùng rồi chọn quái của bạn sẽ nhận lá (← → đổi quái, Enter trang bị, Esc quay lại menu; chỉ có một quái hợp lệ thì trang bị ngay). Cần một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Quái được trang bị cộng thêm ATK của lá (Kiếm sắt +2), nhiều lá trên một quái thì cộng dồn. Lá và quái mang cùng một huy hiệu (thanh kiếm và số ô Phép).",
-						"Môi trường: dùng trong Main 1 hoặc Main 2 là vào ô Môi trường của bạn; lá môi trường cũ của bạn (nếu có) vào mộ trước. Hai bên có thể cùng có môi trường. Bonus áp cho mọi quái đúng Phe trên cả hai field (Rừng cổ thụ: quái Phe Rừng +1 ATK); token không thuộc Phe nào.",
+						"Trang bị: chọn Dùng rồi chọn quái của bạn sẽ nhận lá (← → đổi quái, Enter trang bị, Esc quay lại menu; chỉ có một quái hợp lệ thì trang bị ngay). Cần một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Quái được trang bị cộng thêm ATK của lá (Iron Sword +2), nhiều lá trên một quái thì cộng dồn. Lá và quái mang cùng một huy hiệu (thanh kiếm và số ô Phép).",
+						"Môi trường: dùng trong Main 1 hoặc Main 2 là vào ô Môi trường của bạn; lá môi trường cũ của bạn (nếu có) vào mộ trước. Hai bên có thể cùng có môi trường. Bonus áp cho mọi quái đúng Phe trên cả hai field (Ancient Forest: quái Phe Rừng +1 ATK); token không thuộc Phe nào.",
 						"Rời sân: lá trang bị vào mộ khi bị phá, hoặc khi quái của nó rời field bằng bất kỳ cách nào (bị phá, hiến tế, Thu hồi...), ngay sau quái đó. Bất tử cứu quái thì lá trang bị vẫn ở lại. Lá vào mộ từ sân không kích hoạt gì.",
 						"ATK hiển thị đã gồm bonus trang bị và môi trường, và battle dùng đúng con số đó.",
-						"Gió lốc (Dùng ngay): Kích hoạt, phá 1 lá Phép/Bẫy trên sân, của bên nào cũng được, kể cả lá Môi trường. Chỉ dùng được khi trên sân có ít nhất 1 lá như vậy. Lựa chọn công khai: hộp thoại hiệu ứng liệt kê các lá đó, không có Bỏ qua.",
+						"Gust (Dùng ngay): Kích hoạt, phá 1 lá Phép/Bẫy trên sân, của bên nào cũng được, kể cả lá Môi trường. Chỉ dùng được khi trên sân có ít nhất 1 lá như vậy. Lựa chọn công khai: hộp thoại hiệu ứng liệt kê các lá đó, không có Bỏ qua.",
 					]}
 				/>
 			</Stack>

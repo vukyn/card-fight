@@ -73,7 +73,7 @@ func (f *slimeFake) OnChoice(api EffectAPI, owner PlayerID, card Card, _ string,
 	if _, err := fmt.Sscanf(strings.Replace(id, ":", " ", 1), "%s %d", &stance, &slot); err != nil {
 		return
 	}
-	_ = api.SummonToken(owner, slot, Stance(stance), Card{ID: "slime_token", Name: "Slime con", ATK: 1, DEF: 1})
+	_ = api.SummonToken(owner, slot, Stance(stance), Card{ID: "slime_token", Name: "Baby Slime", ATK: 1, DEF: 1})
 }
 
 func slimeUnit(atk, def int, st Stance) *Unit {
@@ -182,7 +182,7 @@ func TestChooseSummonsToken(t *testing.T) {
 	g, _ := humanSlimeKilled(t, e)
 	evts := mustApply(t, g, human, "choose:defense:2")
 	u := g.fields[human][2]
-	if u == nil || !u.Card.Token || u.Card.ID != "slime_token" || u.Card.Name != "Slime con" ||
+	if u == nil || !u.Card.Token || u.Card.ID != "slime_token" || u.Card.Name != "Baby Slime" ||
 		u.Card.ATK != 1 || u.Card.DEF != 1 || u.Stance != StanceDefense {
 		t.Fatalf("slot 2 %+v", u)
 	}

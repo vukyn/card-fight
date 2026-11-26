@@ -78,7 +78,7 @@ export const Effects: Story = {
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
 		await waitFor(() => expect(within(dialog).getByText("Hiệu ứng cần chọn")).toBeVisible());
 		const slime = within(dialog).getByTestId("slime-effect");
-		await expect(slime.textContent).toContain("có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1).");
+		await expect(slime.textContent).toContain("có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1).");
 		await expect(slime.textContent).toContain("không vào mộ");
 		await expect(dialog.textContent).toContain("rút 1 lá.");
 	},
@@ -98,7 +98,7 @@ export const ActivatedEffects: Story = {
 	},
 };
 
-/** The Lá Phép rules: what a spell is, when it is cast, no summon used, the hand limit, the "trên sân" wording and Lục túi. */
+/** The Lá Phép rules: what a spell is, when it is cast, no summon used, the hand limit, the "trên sân" wording and Lucky Rummage. */
 export const SpellCards: Story = {
 	args: { defaultTab: "effects" },
 	play: async () => {
@@ -111,11 +111,11 @@ export const SpellCards: Story = {
 		await expect(text).toContain("không tốn lượt summon");
 		await expect(text).toContain("giới hạn 5 lá");
 		await expect(text).toContain('"trên sân của bạn" là chỉ field của bạn');
-		await expect(text).toContain("Lục túi");
+		await expect(text).toContain("Lucky Rummage");
 	},
 };
 
-/** The Lá Phép trên sân rules: the zones, equip, environment, leaving the field and Gió lốc (the same text as docs/HowToPlay.md). */
+/** The Lá Phép trên sân rules: the zones, equip, environment, leaving the field and Gust (the same text as docs/HowToPlay.md). */
 export const FieldSpells: Story = {
 	args: { defaultTab: "effects" },
 	play: async () => {
@@ -124,11 +124,11 @@ export const FieldSpells: Story = {
 		const text = within(dialog).getByTestId("field-spells").textContent ?? "";
 		await expect(text).toContain("3 ô Phép/Bẫy");
 		await expect(text).toContain("1 ô Môi trường");
-		await expect(text).toContain("Kiếm sắt +2");
-		await expect(text).toContain("Rừng cổ thụ");
+		await expect(text).toContain("Iron Sword +2");
+		await expect(text).toContain("Ancient Forest");
 		await expect(text).toContain("khi quái của nó rời field");
 		await expect(text).toContain("Bất tử cứu quái thì lá trang bị vẫn ở lại");
-		await expect(text).toContain("Gió lốc");
+		await expect(text).toContain("Gust");
 	},
 };
 

@@ -531,7 +531,7 @@ export const SlimeArt: Story = {
 const TOKEN_SIZES = ["board", "hand", "detail"] as const;
 
 /**
- * Slime con, the token Slime summons, in every printing a token has, at every size, with the
+ * Baby Slime, the token Slime summons, in every printing a token has, at every size, with the
  * owner's art. A token wears a silver dashed border (ink on manga, which stays black and white)
  * and a circled "T" in the name row, where a real card has its rarity gem. The real Slime sits
  * beside it at the end, for comparison.
@@ -563,16 +563,16 @@ export const TokenFrames: Story = {
 			</Flex>
 			<Stack gap="2" data-compare>
 				<Heading as="h2" size="sm">
-					Slime và Slime con trên bàn
+					Slime và Baby Slime trên bàn
 				</Heading>
 				<Flex gap="5" align="flex-end">
 					<Labeled caption="Slime">
 						<CardFace card={card("slime", "normal")} image="/cards/img/slime.webp" style="normal" rarity="common" size="board" />
 					</Labeled>
-					<Labeled caption="Slime con">
+					<Labeled caption="Baby Slime">
 						<CardFace card={card("slime_token", "normal")} image={artOf("slime_token", "normal")} style="normal" size="board" />
 					</Labeled>
-					<Labeled caption="Slime con, phòng thủ">
+					<Labeled caption="Baby Slime, phòng thủ">
 						<CardFace card={card("slime_token", "normal")} image={artOf("slime_token", "normal")} style="normal" size="board" stance="defense" />
 					</Labeled>
 				</Flex>
@@ -593,7 +593,7 @@ export const TokenFrames: Story = {
 				await expect(mark).toHaveTextContent(/^T$/);
 				await expect(getComputedStyle(mark).borderTopLeftRadius).not.toBe("0px");
 				// In the name row, after the name: the place a real card keeps for its rarity gem.
-				const name = within(face!).getByTitle("Slime con");
+				const name = within(face!).getByTitle("Baby Slime");
 				await expect(mark.parentElement, `${style} ${size} row`).toBe(name.parentElement);
 				await expect(name.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 				const box = mark.getBoundingClientRect();
@@ -623,7 +623,7 @@ export const TokenFrames: Story = {
 const SPELL_STYLES: PrintingStyle[] = ["normal", "foil", "fullart", "manga"];
 
 /**
- * Lục túi, an instant spell, at every size: the azure spell frame, the sparkle emblem before its
+ * Lucky Rummage, an instant spell, at every size: the azure spell frame, the sparkle emblem before its
  * name, the arched art window and a thin, empty strip in place of ATK/DEF; no type word anywhere.
  * No art yet, as in the real data. Every spell kind and the trap: `Card/CardTypeFrames`.
  */

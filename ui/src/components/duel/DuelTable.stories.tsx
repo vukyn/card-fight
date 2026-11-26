@@ -412,7 +412,7 @@ function unit(id: string, stance: Stance, attacked = false): Unit {
 	return { card: card(id), stance, summoned_turn: 1, attacked, stance_changed: false };
 }
 
-/** Three Kiếm sắt on a side's monsters 0, 0 and 1: a full Phép/Bẫy row. */
+/** Three Iron Sword on a side's monsters 0, 0 and 1: a full Phép/Bẫy row. */
 const fullSpells = () => [0, 0, 1].map((equipTo) => ({ card: card("iron_sword"), equip_to: equipTo }));
 
 /**
@@ -487,7 +487,7 @@ const tokenLog: GameEvent[] = [
 ];
 
 /**
- * Slime's token on your field, at board size: the normal face with the owner's Slime con art, the
+ * Slime's token on your field, at board size: the normal face with the owner's Baby Slime art, the
  * silver dashed token frame and a circled "T" in place of the rarity gem. It appeared this turn, so it has
  * already "attacked" and offers no action.
  */
@@ -516,14 +516,14 @@ export const TokenOnBoard: Story = {
 		await expect(within(face!).getByRole("img", { name: "Token", hidden: true })).toHaveAttribute("data-token-mark");
 		await expect(within(face!).queryByRole("img", { name: /Độ hiếm/, hidden: true })).toBeNull();
 		// What a screen reader hears for the slot says it is a token too.
-		await expect(myZone(canvasElement, 2).zone).toHaveTextContent("Ô 3, Slime con (token), ATK 1 DEF 1, tấn công");
+		await expect(myZone(canvasElement, 2).zone).toHaveTextContent("Ô 3, Baby Slime (token), ATK 1 DEF 1, tấn công");
 		// The real art must load, not fall back to the pattern.
 		await waitFor(() => {
 			const image = face!.querySelector<HTMLImageElement>('[data-art="image"] img');
 			expect(image).not.toBeNull();
 			expect(image!.naturalWidth).toBeGreaterThan(0);
 		});
-		await expect(face).toHaveTextContent("Slime con");
+		await expect(face).toHaveTextContent("Baby Slime");
 		const log = within(canvasElement).getByRole("log", { name: "Log ván" });
 		await expect(log).toHaveTextContent("Hiệu ứng Slime: chờ Bạn quyết định");
 		// The decision closed before this view, so its label is unknown here: the raw id stands in.
@@ -556,8 +556,8 @@ export const AttackedWithExtraAttack: Story = {
 	},
 };
 
-// Field spells (RUL-011) on main1: your Kiếm sắt on your Wolf Pup (zone 0) and your Rừng cổ thụ; Claude's Archer
-// in its slot 2 with a Kiếm sắt (zone 1), and its own Rừng cổ thụ. ATK bonuses are the server's `atk_aura`: Wolf Pup and Stone Golem
+// Field spells (RUL-011) on main1: your Iron Sword on your Wolf Pup (zone 0) and your Ancient Forest; Claude's Archer
+// in its slot 2 with a Iron Sword (zone 1), and its own Ancient Forest. ATK bonuses are the server's `atk_aura`: Wolf Pup and Stone Golem
 // (Phe Rừng) get +1 from each forest, the Wolf Pup +2 more from its sword, the Archer +2 from its sword.
 const sword = card("iron_sword");
 const forest = card("ancient_forest");
@@ -631,9 +631,9 @@ export const SpellsBothSides: Story = {
 		await expect(canvasElement.querySelector('[data-region="mySpells"] [data-spell-zone="0"] [data-equip-mark="0"]')).not.toBeNull();
 		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="0"] [data-equip-mark="0"]')).not.toBeNull();
 		await expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="1"] [data-equip-mark="1"]')).not.toBeNull();
-		await expect(within(canvas.getByRole("list", { name: "Phép/Bẫy của bạn" })).getAllByRole("listitem")[0]).toHaveTextContent("Phép 1, Kiếm sắt, Lá Phép Trang bị, trang bị cho Ô 1 (Wolf Pup)");
-		await expect(within(canvas.getByRole("list", { name: "Field của bạn" })).getAllByRole("listitem")[0]).toHaveTextContent("Trang bị: Kiếm sắt");
-		await expect(canvas.getByRole("group", { name: "Môi trường đối thủ" })).toHaveTextContent("Rừng cổ thụ");
+		await expect(within(canvas.getByRole("list", { name: "Phép/Bẫy của bạn" })).getAllByRole("listitem")[0]).toHaveTextContent("Phép 1, Iron Sword, Lá Phép Trang bị, trang bị cho Ô 1 (Wolf Pup)");
+		await expect(within(canvas.getByRole("list", { name: "Field của bạn" })).getAllByRole("listitem")[0]).toHaveTextContent("Trang bị: Iron Sword");
+		await expect(canvas.getByRole("group", { name: "Môi trường đối thủ" })).toHaveTextContent("Ancient Forest");
 		// Empty zones are only a faint outline.
 		await expect(canvasElement.querySelectorAll('[data-region="mySpells"] [data-spell-zone]:not([data-filled])')).toHaveLength(2);
 	},
@@ -675,12 +675,12 @@ export const EquippedUnitDetail: Story = {
 	args: { ...fromScenario(main1), view: spellsView, cursor: { row: "myField", idx: 0 }, viewing: true },
 	play: async ({ canvasElement }) => {
 		const detail = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
-		await expect(detail).toHaveTextContent("Trang bị: Kiếm sắt");
+		await expect(detail).toHaveTextContent("Trang bị: Iron Sword");
 		await expect(detail).toHaveTextContent("ATK 6(2+4)");
 	},
 };
 
-// Your Kiếm sắt in hand, two monsters it may go on.
+// Your Iron Sword in hand, two monsters it may go on.
 const equipView = { ...spellsView, me: { ...spellsView.me, hand: [sword, ...(spellsView.me.hand ?? [])], hand_count: 4 } };
 const equipCast = (slot: number): Action => ({ id: `cast:0:${slot}`, type: "cast", hand_idx: 0, field_idx: slot, attacker_idx: -1, target_idx: -1, grave_idx: -1, direct: false, stance: "" });
 
@@ -698,7 +698,7 @@ export const EquipTargetStep: Story = {
 		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-equip-target]')).toHaveLength(2);
 		await expect(canvasElement).toHaveTextContent("Chọn quái để trang bị");
 		const detail = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
-		await expect(detail).toHaveTextContent("Kiếm sắt");
+		await expect(detail).toHaveTextContent("Iron Sword");
 	},
 };
 

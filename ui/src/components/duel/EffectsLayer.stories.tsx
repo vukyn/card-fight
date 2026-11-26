@@ -357,8 +357,8 @@ export const ReducedMotion: Story = {
 	play: expectNoMotion,
 };
 
-// Field spells (RUL-011): after your Kiếm sắt went on your first monster, from the middle of your hand, and Claude's
-// Rừng cổ thụ sits in its environment zone.
+// Field spells (RUL-011): after your Iron Sword went on your first monster, from the middle of your hand, and Claude's
+// Ancient Forest sits in its environment zone.
 const sword = card("iron_sword");
 const forest = card("ancient_forest");
 const castDone: PlayerView = {
@@ -390,7 +390,7 @@ export const SpellCast: Story = {
 	},
 };
 
-// After Gió lốc: Claude's equip is gone from its zone 0 and tops its graveyard.
+// After Gust: Claude's equip is gone from its zone 0 and tops its graveyard.
 const swordGone: PlayerView = { ...battle.view, opponent: { ...battle.view.opponent, discard: [sword] } };
 const SPELL_DESTROY: BoardEffect = { kind: "destroy", from: { row: "oppSpells", idx: 0 }, owner: "opponent", card: sword };
 

@@ -59,11 +59,11 @@ Battle:
 
 Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.
 
-Quái bị phá vào mộ của người sở hữu (trừ token như Slime con và Đá vụn: chúng biến mất); ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
+Quái bị phá vào mộ của người sở hữu (trừ token như Baby Slime và Rubble: chúng biến mất); ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
 ### Phe
 
-Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** hoặc **Hiệp sĩ**. Một lá có thể không thuộc Phe nào, khi đó nó không có dòng Phe. Token (như Slime con) không thuộc Phe nào.
+Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** hoặc **Hiệp sĩ**. Một lá có thể không thuộc Phe nào, khi đó nó không có dòng Phe. Token (như Baby Slime) không thuộc Phe nào.
 - "**Phe X**" trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ **Hiến tế (1 Phe Goblin)** của Goblin Queen hay "+1 ATK cho mỗi quái Phe Goblin khác" của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.
 - Phe hiện ở dòng `Phe:` trong khung chi tiết của mọi lá (Tra cứu bài, Bộ deck, cửa hàng, trận đấu), và là bộ lọc `Phe` ở Tra cứu bài và Bộ deck. Phe không in ở mặt lá.
 
@@ -72,7 +72,7 @@ Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** ho
 Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng **từ khoá** của nó, cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười hai từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
-- **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lục túi).
+- **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lucky Rummage).
 - **Hiện diện**: chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi: một tên, một phần của tên, hoặc một Phe (quái hoặc token; token không thuộc Phe nào). Quái đó không bị tiêu hao.
 - **Hiến tế**: muốn summon lá này, phải hiến tế số quái của bạn trên field.
 - **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.
@@ -108,7 +108,7 @@ Phase End chờ các lựa chọn hiệu ứng được trả lời.
 
 Ví dụ Goblin Scout: **Xuống mộ**, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ ở phase End). Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua. Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.
 
-Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **Bị phá**, có thể **Triệu hồi ĐB** 1 Slime con (ATK 1 / DEF 1). Khi Slime bị phá, người sở hữu nó chọn ô và thế cho Slime con, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn thường công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Một bước riêng tư thì đối thủ chỉ thấy bạn đang quyết định, không thấy các lựa chọn, rồi thấy nhãn đã chọn. Slime con không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Slime con là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.
+Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **Bị phá**, có thể **Triệu hồi ĐB** 1 Baby Slime (ATK 1 / DEF 1). Khi Slime bị phá, người sở hữu nó chọn ô và thế cho Baby Slime, hoặc `Bỏ qua`; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`); khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn thường công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Một bước riêng tư thì đối thủ chỉ thấy bạn đang quyết định, không thấy các lựa chọn, rồi thấy nhãn đã chọn. Baby Slime không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Baby Slime là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.
 
 Dragon Egg: **Bị phá**, **Triệu hồi ĐB** Dragon Whelp từ tay hoặc deck. Khi Egg bị phá trên field (bị bỏ hay bị hiến tế thì không), người sở hữu chọn nguồn (`Từ tay` hoặc `Từ deck`, chỉ hiện nguồn đang có Dragon Whelp), ô và thế, hoặc `Bỏ qua`. Bước chọn nguồn là riêng tư: đối thủ chỉ thấy bạn đang quyết định, không thấy các lựa chọn, và chỉ biết nhãn đã chọn sau khi bạn chọn xong. Bước chọn nguồn luôn mở khi còn ô trống, kể cả khi không có Dragon Whelp, nên việc có hay không có lựa chọn không lộ gì. Lấy từ deck thì deck được xáo lại.
 
@@ -135,7 +135,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Treant: Mỗi lượt, hiến tế 1 quái khác của bạn rồi hồi HP bằng DEF in trên lá đó; chỉ kích hoạt được khi bạn có quái khác và HP chưa đầy. Chọn quái cần hiến tế hoặc bỏ qua. Hiến tế được cả token và quái Bất tử (Bất tử không cản hiến tế); token biến mất, quái thường vào mộ và Xuống mộ của nó chạy trước khi hồi.
 - Battle Mage: Mỗi lượt, gây 2 sát thương cho đối thủ, luôn trừ thẳng vào HP và có thể kết thúc trận; sau đó nó không thể tấn công nữa trong lượt đó (kể cả đòn đánh thêm). Chỉ dùng được khi nó chưa tấn công lượt đó, ở thế Tấn công hay Phòng thủ, kể cả lượt đầu.
 - Wolf Pup: Bị phá, bạn có thể Triệu hồi ĐB 1 Wolf Pup khác từ deck (chọn ô và thế, hoặc `Bỏ qua`). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Wolf Pup, nên đối thủ không biết deck của bạn có hay không. Lấy từ deck thì deck được xáo lại. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.
-- Stone Golem: Bị phá, Triệu hồi ĐB 2 token "Đá vụn" (ATK 0 / DEF 2) ở thế Phòng thủ vào các ô trống thấp nhất (ô của Golem tính là trống). Bắt buộc, không có lựa chọn; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Đá vụn biến mất khi bị phá, như Slime con.
+- Stone Golem: Bị phá, Triệu hồi ĐB 2 token "Rubble" (ATK 0 / DEF 2) ở thế Phòng thủ vào các ô trống thấp nhất (ô của Golem tính là trống). Bắt buộc, không có lựa chọn; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Rubble biến mất khi bị phá, như Baby Slime.
 - Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến ("khi bị nhắm đến").
 - Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.
 - Lượt đánh thêm hiện thành nhãn +N lượt đánh trên lá ở bàn (không che ATK và DEF) và trong chi tiết lá; hết lượt thì mất.
@@ -153,15 +153,15 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Lá Dùng ngay: hiệu ứng chạy ngay lúc dùng, xong thì lá vào mộ.
 - Cách ghi trên lá: "trên sân" là cả hai field (của bạn và của đối phương); "trên sân của bạn" là chỉ field của bạn.
 - Chọn Lá Phép trên tay rồi chọn Dùng trong menu.
-- Lục túi (Dùng ngay): Kích hoạt, bỏ 1 lá trên tay rồi rút 2 lá. Chỉ dùng được khi trên tay còn ít nhất 1 lá khác. Bạn chọn lá bỏ, đối phương không thấy các lựa chọn; lá bỏ vào mộ (Xuống mộ của nó vẫn chạy), rồi bạn rút 2 lá.
+- Lucky Rummage (Dùng ngay): Kích hoạt, bỏ 1 lá trên tay rồi rút 2 lá. Chỉ dùng được khi trên tay còn ít nhất 1 lá khác. Bạn chọn lá bỏ, đối phương không thấy các lựa chọn; lá bỏ vào mộ (Xuống mộ của nó vẫn chạy), rồi bạn rút 2 lá.
 
 **Lá Phép trên sân.** Lá Phép Trang bị (huy hiệu thanh kiếm) và Lá Phép Môi trường (huy hiệu ngọn núi) ở lại trên sân sau khi dùng. Chúng không có hiệu ứng Kích hoạt: dòng chữ trên lá nói chúng làm gì.
 - Vùng: mỗi bên có 3 ô Phép/Bẫy, nằm phía xa giữa bàn so với hàng quái (dưới hàng quái của bạn, trên hàng quái của đối phương), và 1 ô Môi trường ngay cạnh hàng quái, sát cột deck/mộ. Ô trống chỉ có viền mờ.
-- Trang bị: chọn Dùng rồi chọn quái của bạn sẽ nhận lá (← → đổi quái, Enter trang bị, Esc quay lại menu; chỉ có một quái hợp lệ thì trang bị ngay). Cần một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Quái được trang bị cộng thêm ATK của lá (Kiếm sắt +2), nhiều lá trên một quái thì cộng dồn. Lá và quái mang cùng một huy hiệu (thanh kiếm và số ô Phép).
-- Môi trường: dùng trong Main 1 hoặc Main 2 là vào ô Môi trường của bạn; lá môi trường cũ của bạn (nếu có) vào mộ trước. Hai bên có thể cùng có môi trường. Bonus áp cho mọi quái đúng Phe trên cả hai field (Rừng cổ thụ: quái Phe Rừng +1 ATK); token không thuộc Phe nào.
+- Trang bị: chọn Dùng rồi chọn quái của bạn sẽ nhận lá (← → đổi quái, Enter trang bị, Esc quay lại menu; chỉ có một quái hợp lệ thì trang bị ngay). Cần một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Quái được trang bị cộng thêm ATK của lá (Iron Sword +2), nhiều lá trên một quái thì cộng dồn. Lá và quái mang cùng một huy hiệu (thanh kiếm và số ô Phép).
+- Môi trường: dùng trong Main 1 hoặc Main 2 là vào ô Môi trường của bạn; lá môi trường cũ của bạn (nếu có) vào mộ trước. Hai bên có thể cùng có môi trường. Bonus áp cho mọi quái đúng Phe trên cả hai field (Ancient Forest: quái Phe Rừng +1 ATK); token không thuộc Phe nào.
 - Rời sân: lá trang bị vào mộ khi bị phá, hoặc khi quái của nó rời field bằng bất kỳ cách nào (bị phá, hiến tế, Thu hồi...), ngay sau quái đó. Bất tử cứu quái thì lá trang bị vẫn ở lại. Lá vào mộ từ sân không kích hoạt gì.
 - ATK hiển thị đã gồm bonus trang bị và môi trường, và battle dùng đúng con số đó.
-- Gió lốc (Dùng ngay): Kích hoạt, phá 1 lá Phép/Bẫy trên sân, của bên nào cũng được, kể cả lá Môi trường. Chỉ dùng được khi trên sân có ít nhất 1 lá như vậy. Lựa chọn công khai: hộp thoại hiệu ứng liệt kê các lá đó, không có Bỏ qua.
+- Gust (Dùng ngay): Kích hoạt, phá 1 lá Phép/Bẫy trên sân, của bên nào cũng được, kể cả lá Môi trường. Chỉ dùng được khi trên sân có ít nhất 1 lá như vậy. Lựa chọn công khai: hộp thoại hiệu ứng liệt kê các lá đó, không có Bỏ qua.
 
 ### Chơi trong giao diện
 

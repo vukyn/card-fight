@@ -479,7 +479,7 @@ func TestShippedEffectTriggers(t *testing.T) {
 	if c := pool["goblin_scout"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "graveyard", Text: "rút 1 lá."}}) {
 		t.Fatalf("goblin %+v", c.Effects)
 	}
-	if c := pool["slime"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "destroyed", Text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)."}}) {
+	if c := pool["slime"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "destroyed", Text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."}}) {
 		t.Fatalf("slime %+v", c.Effects)
 	}
 }

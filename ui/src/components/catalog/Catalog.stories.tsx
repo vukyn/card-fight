@@ -125,7 +125,7 @@ export const DetailTwoEffects: Story = {
 				card={{
 					...base("slime"),
 					effects: [
-						{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." },
+						{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)." },
 						{ trigger: "graveyard", text: "rút 1 lá." },
 					],
 				}}
@@ -135,7 +135,7 @@ export const DetailTwoEffects: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		const rules = canvasElement.querySelector("[data-rules]");
-		await expect(rules?.textContent).toBe("Bị phá: có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1). · Xuống mộ: rút 1 lá.");
+		await expect(rules?.textContent).toBe("Bị phá: có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1). · Xuống mộ: rút 1 lá.");
 		await expect(rules?.querySelectorAll("[data-effect]").length).toBe(2);
 	},
 };
@@ -155,6 +155,21 @@ export const DetailWithScript: Story = {
 			const printings = POOL.find((c) => c.id === "goblin_scout")!.printings.length;
 			expect(canvas.getAllByText("Xuống mộ:").length).toBe(printings + 1);
 		});
+		await expect(canvasElement.querySelector("[data-name-vi]")).toBeNull();
+	},
+};
+
+/** The Vietnamese name (`name_vi`) sits under the English name in the detail, and only there; a card without one shows no line. */
+export const DetailNameVI: Story = {
+	render: () => (
+		<Box p="4" maxW="720px">
+			<CatalogDetail card={{ ...base("wolf_pup"), name_vi: "Sói con" }} keywords={KEYWORDS} />
+		</Box>
+	),
+	play: async ({ canvasElement }) => {
+		const line = canvasElement.querySelector<HTMLElement>("[data-name-vi]");
+		await expect(line).toHaveTextContent("Sói con");
+		await expect(line).toHaveAttribute("lang", "vi");
 	},
 };
 

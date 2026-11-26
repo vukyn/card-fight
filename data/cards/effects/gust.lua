@@ -1,4 +1,4 @@
--- Gió lốc (instant spell). Cast: destroy 1 Phép/Bẫy card on either field, environments included.
+-- Gust (instant spell). Cast: destroy 1 Phép/Bẫy card on either field, environments included.
 -- The choice is public (the options are face-up cards) and has no skip.
 local MAX_OPTIONS = 16
 
