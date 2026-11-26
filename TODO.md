@@ -108,7 +108,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
 | `COL-004` | done | Part A of the collection: kept per account in SQLite, a wallet, priced packs (0 for now), ownership in the catalog |
-| `COL-006` | open | Part B of the collection: earning currency, pack prices, pity and duplicate rules |
+| `COL-006` | open | Part B of the collection, rest: earning currency, pity and duplicate rules (prices split to `COL-007`) |
+| `COL-007` | done | BAS pack costs 100 vàng; a new account starts with 1000 vàng (ten packs) |
 | `ACC-001` | done | Accounts: register / login, SQLite via kuery, a session gate on every API and WebSocket |
 | `COL-005` | done | Card catalog page (`#cards`): every card and token in a filterable grid, with the missing-art and missing-effect gaps flagged |
 | `RUL-005` | done | Summon costs (Hiến tế, Trả máu) and self-destruct |
@@ -134,7 +135,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **The card pool.** Twenty-one cards in one series, each with art for every printing it has (`WEB-006`). Ten carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Three more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (`EFX-012`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant replaced three earlier cards (`CRD-003`). The series is "Thế giới Huyền ảo"; most cards belong to one faction (Phe: Rồng, Goblin, Rừng, Hiệp sĩ), shown in the detail panels and filterable in the catalog and the deck builder, and effects can match by faction (`CRD-005`).
 
-**Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance (`COL-004`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
+**Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
 
@@ -411,9 +412,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `AGT-007` **`claude.md.tmpl` states the rules as fixed text (HP 30, field 3, …) instead of rendering them from `engine.Ruleset`.**
       Raised 2026-11-19 in the final review. Correct today because `main` uses `DefaultRuleset`; diverges the moment a custom ruleset is wired.
 
-- [ ] `COL-006` **Part B of the collection: currency is never earned, every pack costs 0, and there is no pity or duplicate rule.**
-      Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned once packs stop being free; whether a torn pack whose open call failed has been paid for; pity/duplicate rules; whether the agent has a collection. Needs the per-account collection of `COL-004` first.
-      → `internal/shop`, `internal/server/packs.go`.
+- [ ] `COL-006` **Part B of the collection: currency is never earned, and there is no pity or duplicate rule.** Pack prices and the starter wallet were split off on 2026-11-26 and shipped as `COL-007`.
+      Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned now that packs cost 100 (a match win, a daily grant); whether a torn pack whose open call failed has been paid for (`Buy` charges only on success today); pity/duplicate rules; whether the agent has a collection. ⚠️ With a 1000 starter balance and no way to earn, an account that has spent it can no longer open packs: earning is the next piece.
+      → `internal/shop`, `internal/server/packs.go`, `internal/collection`.
 
 ## Decided against — do not re-raise
 

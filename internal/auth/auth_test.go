@@ -226,3 +226,44 @@ func TestNewBuildsDummyHashEagerly(t *testing.T) {
 		t.Fatal("dummy hash not built by New")
 	}
 }
+
+// COL-007: OnRegister runs inside the transaction that creates the user, so the
+// account and its starter wallet exist together or not at all.
+func TestRegisterRunsOnRegister(t *testing.T) {
+	s, db := newService(t)
+	ctx := context.Background()
+	var got int64
+	s.OnRegister = func(ctx context.Context, tx bun.IDB, userID int64) error {
+		got = userID
+		_, err := tx.ExecContext(ctx, `INSERT INTO wallets (user_id, balance) VALUES (?, 7)`, userID)
+		return err
+	}
+	user, _, err := s.Register(ctx, "carol", fixturePassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != user.ID {
+		t.Fatalf("hook got user %d, want %d", got, user.ID)
+	}
+	var balance int
+	if err := db.NewRaw(`SELECT balance FROM wallets WHERE user_id = ?`, user.ID).Scan(ctx, &balance); err != nil || balance != 7 {
+		t.Fatalf("wallet balance = %d, %v; want 7", balance, err)
+	}
+}
+
+func TestRegisterHookErrorRollsBack(t *testing.T) {
+	s, db := newService(t)
+	ctx := context.Background()
+	s.OnRegister = func(context.Context, bun.IDB, int64) error { return errors.New("wallet down") }
+	if _, _, err := s.Register(ctx, "dave", fixturePassword); err == nil {
+		t.Fatal("Register succeeded although OnRegister failed")
+	}
+	var n int
+	if err := db.NewRaw(`SELECT COUNT(*) FROM users WHERE username = 'dave'`).Scan(ctx, &n); err != nil || n != 0 {
+		t.Fatalf("users named dave = %d, %v; want 0 (rolled back)", n, err)
+	}
+	s.OnRegister = nil
+	if _, _, err := s.Register(ctx, "dave", fixturePassword); err != nil {
+		t.Fatalf("the name stays free after a rollback: %v", err)
+	}
+}

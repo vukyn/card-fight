@@ -94,6 +94,8 @@ func main() {
 		AgentDir: *agentDir, ServerURL: url,
 	})
 	col := collection.New(db)
+	authSvc := auth.New(db)
+	authSvc.OnRegister = col.GrantStarter // a new account starts with collection.StarterBalance (COL-007)
 	cfg := server.Config{
 		RunsDir:    *runs,
 		ImagesDir:  filepath.Join(*data, "cards", "images"),
@@ -104,7 +106,7 @@ func main() {
 		Packs:      packs,
 		UI:         web.FS(),
 		Effects:    runner,
-		Auth:       auth.New(db),
+		Auth:       authSvc,
 		Collection: col,
 		Decks:      decks.New(db, pool, meta, limits, col),
 	}

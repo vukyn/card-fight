@@ -69,6 +69,10 @@ type Service struct {
 	db *bun.DB
 	// Now is the clock; tests replace it to expire sessions.
 	Now func() time.Time
+	// OnRegister, when set, runs inside the transaction that creates a user, with
+	// that transaction: an error rolls the new account back. cmd/arena uses it to
+	// open the starter wallet (collection.GrantStarter, COL-007).
+	OnRegister func(ctx context.Context, tx bun.IDB, userID int64) error
 }
 
 // New returns a Service over a database opened by store.Open. It builds the
@@ -116,12 +120,23 @@ func (s *Service) Register(ctx context.Context, username, password string) (User
 		PasswordHash: cryp.HashArgon2id(password),
 		CreatedAt:    s.Now().UTC(),
 	}
-	// No pre-check: the UNIQUE constraint decides, so a concurrent duplicate is caught too.
-	if _, err := s.db.NewInsert().Model(row).Exec(ctx); err != nil {
-		if isUniqueViolation(err) {
-			return User{}, "", ErrTaken
+	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		// No pre-check: the UNIQUE constraint decides, so a concurrent duplicate is caught too.
+		if _, err := tx.NewInsert().Model(row).Exec(ctx); err != nil {
+			if isUniqueViolation(err) {
+				return ErrTaken
+			}
+			return fmt.Errorf("insert user: %w", err)
 		}
-		return User{}, "", fmt.Errorf("insert user: %w", err)
+		if s.OnRegister != nil {
+			if err := s.OnRegister(ctx, tx, row.ID); err != nil {
+				return fmt.Errorf("new account: %w", err)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return User{}, "", err
 	}
 	user := User{ID: row.ID, Username: row.Username}
 	token, err := s.createSession(ctx, user.ID)

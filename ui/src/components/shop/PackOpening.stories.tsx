@@ -300,6 +300,27 @@ export const NextPackByEnter: Story = {
 	},
 };
 
+/**
+ * COL-007: with packs priced, a wallet that cannot pay another pack disables "Mở tiếp" and says
+ * why; Enter in the overview does nothing (it would only buy a 402). Back to the shop still works.
+ */
+export const NextPackUnaffordable: Story = {
+	args: { initialState: state("overview", PULLS.map(() => true)), canOpenAgain: false },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		const next = await canvas.findByRole("button", { name: "Mở tiếp" });
+		await expect(next).toBeDisabled();
+		await expect(canvas.getByText("Không đủ vàng để mở tiếp")).toBeVisible();
+		await waitFor(() => expect(canvasElement.querySelector('[data-part="detail"]')).toBeVisible(), { timeout: 4000 });
+		await userEvent.keyboard("{Enter}");
+		await new Promise((resolve) => setTimeout(resolve, 150));
+		await expect(step(canvasElement)).toBe("overview");
+		await expect(args.open).not.toHaveBeenCalled();
+		await userEvent.keyboard("{Escape}");
+		await expect(args.onBack).toHaveBeenCalled();
+	},
+};
+
 /** Review Focus 2: a double Enter (even two presses before React re-renders) opens the pack once. */
 export const TearOnce: Story = {
 	args: { initialState: state("ready") },

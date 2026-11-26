@@ -491,3 +491,14 @@ Closed 2026-11-26 as the entry wanted, with no server change (the server already
 - `useMatch` calls it on every `lost` connection event (at most once per drop; the link gives up after three), through a ref so a new function per render never reconnects the socket. Injectable as `deps.checkSession`.
 - Tests: `apis/auth.test.ts` (401 → handler, valid → nothing, failure → nothing), story `Pages/DuelPage` `DropChecksSession` (a drop checks once, reconnecting does not). Mutation: removing the call in `useMatch` fails the story.
 
+## `COL-007`
+
+**The BAS pack costs 100 vàng, and a new account starts with 1000 vàng: ten packs to build a first deck.**
+
+Raised and closed 2026-11-26 by the owner, as the first piece split off `COL-006` ("tách col6, làm phần giá gói trước").
+- **Price:** `data/packs/bas_booster.yaml` `price: 100` (was 0). `TestLoadBasBooster` pins it.
+- **Starter wallet:** `collection.StarterBalance = 1000`; `GrantStarter(ctx, db, userID)` inserts the wallet with `ON CONFLICT (user_id) DO NOTHING`, so an existing wallet is never topped up and a second call pays nothing. It runs through a new `auth.Service.OnRegister` hook **inside the transaction that inserts the user** (`Register` now uses `RunInTx`), so an account and its starter wallet exist together or not at all; a hook error rolls the user back and the name stays free. `cmd/arena` wires `authSvc.OnRegister = col.GrantStarter`.
+- ⚠️ **Accounts created before this change are not topped up** (the owner asked for new accounts, "từ bây giờ"): their wallet stays as it is, and one at 0 cannot open a pack until earning (`COL-006`) or a manual grant exists.
+- **UI:** the shop reads `Giá: 100 vàng` / `Số dư: 1000 vàng`. `PackOpening` takes `canOpenAgain` (`ShopPage` passes `balance >= price`, true while the balance is unknown): "Mở tiếp" is disabled with "Không đủ vàng để mở tiếp" and Enter in the overview does nothing. This closes the minor left by `COL-004` ("Mở tiếp skips the balance check"); the server still answers 402 to anything that slips through.
+- Tests: `TestGrantStarter` (1000 once, existing wallet kept), `TestRegisterRunsOnRegister` (hook gets the new id inside the tx), `TestRegisterHookErrorRollsBack` (no user left, name free), `TestLoadBasBooster`, story `Shop/PackOpening` `NextPackUnaffordable` (mutation: removing the Enter guard fails it), `Pages/ShopPage` balance story with the `vàng` unit. `docs/HowToPlay.md` states the price and the starter gift.
+
