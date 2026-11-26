@@ -175,3 +175,40 @@ func TestUndyingNoProtectAfterLethalDamage(t *testing.T) {
 		t.Fatalf("field %v, discard %d: the unit should be destroyed", g.fields[1][0], len(g.discard[1]))
 	}
 }
+
+// A saved defender does not stop the attacker's own after_attack self-destruct: the attacker is
+// destroyed through a self_destruct event while the defender stays with its protect.
+func TestUndyingSavedDefenderAttackerStillSelfDestructs(t *testing.T) {
+	g := effectDuel(t, nil, sdUnit("kamikaze", 7, 0, StanceAttack, SDAfterAttack), undyingUnit(2, 0, StanceAttack, 1))
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got := typesOf(evs, EvProtect, EvSelfDestruct, EvDestroy); !reflect.DeepEqual(got, []string{"protect", "self_destruct(after_attack)", "destroy"}) {
+		t.Fatalf("events %v", got)
+	}
+	if u := g.fields[1][0]; u == nil || u.UndyingUsed != 1 {
+		t.Fatalf("defender %+v", u)
+	}
+	if g.fields[0][0] != nil || len(g.discard[0]) != 1 || g.discard[0][0].ID != "kamikaze" {
+		t.Fatalf("attacker field %+v discard %v", g.fields[0][0], g.discard[0])
+	}
+}
+
+// The same reset as TestUndyingResetsEveryTurnStart, reached through real end_turn actions: the
+// owner's saves come back at the start of the next turn of either seat.
+func TestUndyingResetsAcrossRealTurns(t *testing.T) {
+	g := effectDuel(t, nil, unit(7, 0, StanceAttack, 1), undyingUnit(2, 0, StanceAttack, 1))
+	mustApply(t, g, 0, "attack:0:0")
+	defender := g.fields[1][0]
+	if defender == nil || defender.UndyingUsed != 1 {
+		t.Fatalf("defender not saved: %+v", defender)
+	}
+	mustApply(t, g, 0, "end_turn")
+	if g.current != 1 || defender.UndyingUsed != 0 {
+		t.Fatalf("current %d used %d after opponent turn start", g.current, defender.UndyingUsed)
+	}
+	// The save is spent again, then seat 1 passes: it must be back at seat 0's turn start too.
+	defender.UndyingUsed = 1
+	mustApply(t, g, 1, "end_turn")
+	if g.current != 0 || defender.UndyingUsed != 0 {
+		t.Fatalf("current %d used %d after owner next turn", g.current, defender.UndyingUsed)
+	}
+}
