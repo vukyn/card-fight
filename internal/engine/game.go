@@ -12,7 +12,11 @@ type Game struct {
 	decks   [2][]Card  // index 0 is the top of the deck
 	fields  [2][]*Unit // one entry per slot, always rules.MaxField long; nil = empty slot
 	discard [2][]Card
-	hp      [2]int
+	// spells is each player's Phép/Bẫy row, always rules.SpellSlots long; nil = empty slot.
+	spells [2][]*SpellSlot
+	// envs is each player's environment zone; nil = empty.
+	envs [2]*Card
+	hp   [2]int
 
 	turn     int
 	current  PlayerID
@@ -53,6 +57,9 @@ func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) 
 			}
 		}
 	}
+	if r.SpellSlots == 0 {
+		r.SpellSlots = DefaultSpellSlots
+	}
 	g := &Game{
 		rules: r,
 		rng:   rand.New(rand.NewPCG(uint64(seed), uint64(seed)^0x9e3779b97f4a7c15)), // #nosec G404 -- deterministic seeded shuffle, not a security token
@@ -67,6 +74,7 @@ func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) 
 		})
 		g.hp[p] = r.StartHP
 		g.fields[p] = make([]*Unit, r.MaxField)
+		g.spells[p] = make([]*SpellSlot, r.SpellSlots)
 	}
 	// The same RNG draw that used to pick the first player picks the toss winner, so a seed's
 	// old first player is its toss winner.

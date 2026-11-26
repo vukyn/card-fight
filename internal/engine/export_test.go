@@ -23,6 +23,8 @@ func (g *Game) forceState(cur PlayerID, turn int) {
 	for p := 0; p < 2; p++ {
 		g.hands[p] = nil
 		g.fields[p] = make([]*Unit, g.rules.MaxField)
+		g.spells[p] = make([]*SpellSlot, g.rules.SpellSlots)
+		g.envs[p] = nil
 		g.discard[p] = nil
 		g.hp[p] = g.rules.StartHP
 	}

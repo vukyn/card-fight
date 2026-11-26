@@ -639,10 +639,10 @@ func (a effectAPI) CountOwnField(match Presence, excludeSelf bool) int {
 	return n
 }
 
-// atkAura is the Trên sân ATK bonus of p's unit in slot: its own on_field Self plus the Others
-// of every other unit on p's field with an on_field effect, clamped to 0..MaxATK. A token
-// receives others' aura but never gives one; an empty slot or an Effects that runs no
-// continuous effects gets 0.
+// atkAura is the continuous ATK bonus of p's unit in slot: its own on_field Self plus the
+// Others of every other unit on p's field with an on_field effect (Trên sân), plus its field
+// spell bonus (spellBonus: equips and environments), clamped to 0..MaxATK. A token receives
+// others' aura but never gives one; an empty slot gets 0.
 func (g *Game) atkAura(p PlayerID, slot int) int {
 	if g.fields[p][slot] == nil {
 		return 0
@@ -660,7 +660,7 @@ func (g *Game) atkAura(p PlayerID, slot int) int {
 		}
 		total = min(total, MaxATK)
 	}
-	return total
+	return min(total+g.spellBonus(p, slot), MaxATK)
 }
 
 // fieldBonus runs the on_field effect of p's unit in slot; false for an empty slot, a token, a
@@ -679,7 +679,7 @@ func (g *Game) fieldBonus(p PlayerID, slot int) (FieldBonus, bool) {
 }
 
 // effectiveATK is the ATK p's unit in slot fights with: the card's ATK, its ATKBonus and its
-// Trên sân aura, capped at MaxATK. It is read live, so the aura always follows the field.
+// continuous bonus (Trên sân aura and field spells, atkAura), capped at MaxATK. It is read live, so the aura always follows the field.
 func (g *Game) effectiveATK(p PlayerID, slot int) int {
 	return min(g.fields[p][slot].EffectiveATK()+g.atkAura(p, slot), MaxATK)
 }
