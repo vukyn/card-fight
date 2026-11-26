@@ -10,14 +10,6 @@ const FONT: Record<CardSize, string> = {
 	detail: "clamp(9px, 4.5cqw, 13px)",
 };
 
-// The under-name line is smaller than the inline tag: it floors at the stat bonus text (0.65em, 7.15px at
-// board), a little under the token "T" (7.5px board, 8.5px hand/detail), the smallest labels on a face.
-const LINE_FONT: Record<CardSize, string> = {
-	board: "7px",
-	hand: "7.5px",
-	detail: "clamp(7.5px, 3.2cqw, 9px)",
-};
-
 export interface FactionTagProps {
 	card: Card;
 	/** Faction catalogue the label comes from; the id shows without it. */
@@ -44,9 +36,9 @@ export function FactionTag({ card, factions, size, tone, layout }: FactionTagPro
 			fontStyle="normal"
 			fontWeight="700"
 			textTransform="none"
-			lineHeight={layout === "line" ? "1" : "1.15"}
+			lineHeight="1.15"
 			textShadow="none"
-			fontSize={(layout === "line" ? LINE_FONT : FONT)[size]}
+			fontSize={FONT[size]}
 			color={`faction.${card.faction}.${tone === "light" ? "text" : "textOnDark"}`}
 		>
 			{factionLabel(card.faction, factions)}
