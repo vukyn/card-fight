@@ -11,7 +11,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const goblinQueenText = `Triệu hồi ĐB 1 "Goblin" (trừ King, Queen) từ tay.`
+const goblinQueenText = `Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.`
 
 // queenFillers is how many Ogres sit at the bottom of the Queen deck: one for each draw of
 // turns 3, 5 and 7.
@@ -82,14 +82,14 @@ func hasSummon(legal []string) bool {
 }
 
 // TestGoblinQueenTextAndCost is the anti-drift guard for the card data: Mỗi lượt with the
-// shipped text, Hiến tế 1 "Goblin".
+// shipped text, Hiến tế 1 Phe Goblin.
 func TestGoblinQueenTextAndCost(t *testing.T) {
 	pool, r := loadReal(t)
 	q := pool["goblin_queen"]
 	if !slices.Equal(q.Effects, []engine.Effect{{Trigger: "per_turn", Text: goblinQueenText}}) || !r.Handles("goblin_queen") {
 		t.Fatalf("goblin_queen effects %+v handled %v", q.Effects, r.Handles("goblin_queen"))
 	}
-	if q.Cost.Sacrifice != 1 || q.Cost.HP != 0 || q.Cost.SacrificeMatch == nil || *q.Cost.SacrificeMatch != (engine.Presence{Contains: "Goblin"}) {
+	if q.Cost.Sacrifice != 1 || q.Cost.HP != 0 || q.Cost.SacrificeMatch == nil || *q.Cost.SacrificeMatch != (engine.Presence{Faction: "goblin"}) {
 		t.Fatalf("goblin_queen cost %+v match %+v", q.Cost, q.Cost.SacrificeMatch)
 	}
 }

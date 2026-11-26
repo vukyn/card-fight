@@ -21,7 +21,7 @@ func (f *kingFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOpti
 func (f *kingFake) OnChoice(EffectAPI, PlayerID, Card, string, string)             {}
 
 func (f *kingFake) OnField(api EffectAPI, _ PlayerID, _ Card) FieldBonus {
-	return FieldBonus{Self: api.CountOwnField("", "Goblin", !f.includeSelf)}
+	return FieldBonus{Self: api.CountOwnField(Presence{Contains: "Goblin"}, !f.includeSelf)}
 }
 
 func king(atk int, st Stance) *Unit {
@@ -142,7 +142,7 @@ func TestFieldHookReadOnly(t *testing.T) {
 	if err := api.SummonToken(human, 2, StanceAttack, Card{ID: "x_token", Name: "X", ATK: 1, DEF: 1}); err == nil {
 		t.Fatal("summon_token allowed in on_field")
 	}
-	if got := api.CountOwnField("Goblin Scout", "", true); got != 1 {
+	if got := api.CountOwnField(Presence{Name: "Goblin Scout"}, true); got != 1 {
 		t.Fatalf("count by name %d", got)
 	}
 	// The aura is public on every view, so on_field must not see hidden cards.
@@ -151,7 +151,7 @@ func TestFieldHookReadOnly(t *testing.T) {
 		t.Fatal("HasCard answered inside on_field")
 	}
 	choice := effectAPI{g: g, hook: hookChoice, owner: human, slot: -1}
-	if got := choice.CountOwnField("", "Goblin", false); got != 0 {
+	if got := choice.CountOwnField(Presence{Contains: "Goblin"}, false); got != 0 {
 		t.Fatalf("CountOwnField outside on_field = %d", got)
 	}
 }

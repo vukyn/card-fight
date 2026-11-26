@@ -119,7 +119,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return 0
 	}))
 	ctx.RawSetString("hand_cards", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "hand_cards({name|contains, except})", 1)
+		argCount(L, "hand_cards({name|contains|faction, except})", 1)
 		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
 			L.RaiseError("hand_cards is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
 		}
@@ -127,11 +127,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		if !ok {
 			L.RaiseError("hand_cards: filter must be a table, got %s", L.Get(1).Type().String())
 		}
-		name := optionalText(L, "hand_cards", t, "name")
-		contains := optionalText(L, "hand_cards", t, "contains")
-		if (name == "") == (contains == "") {
-			L.RaiseError("hand_cards: give exactly one of name or contains")
-		}
+		match := filterArg(L, "hand_cards", t)
 		var except []string
 		switch v := t.RawGetString("except").(type) {
 		case *lua.LNilType:
@@ -153,7 +149,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			L.RaiseError("hand_cards: except must be a table, got %s", v.String())
 		}
 		out := L.NewTable()
-		for _, c := range api.HandCards(engine.Presence{Name: name, Contains: contains}, except) {
+		for _, c := range api.HandCards(match, except) {
 			card := L.NewTable()
 			card.RawSetString("id", lua.LString(c.ID))
 			card.RawSetString("name", lua.LString(c.Name))
@@ -203,7 +199,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return 0
 	}))
 	ctx.RawSetString("count_own_field", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "count_own_field({name|contains, exclude_self})", 1)
+		argCount(L, "count_own_field({name|contains|faction, exclude_self})", 1)
 		if hook != hookField {
 			L.RaiseError("count_own_field is only allowed in %s, not in %s", hookField, hook)
 		}
@@ -211,11 +207,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		if !ok {
 			L.RaiseError("count_own_field: filter must be a table, got %s", L.Get(1).Type().String())
 		}
-		name := optionalText(L, "count_own_field", t, "name")
-		contains := optionalText(L, "count_own_field", t, "contains")
-		if (name == "") == (contains == "") {
-			L.RaiseError("count_own_field: give exactly one of name or contains")
-		}
+		match := filterArg(L, "count_own_field", t)
 		exclude := false
 		switch v := t.RawGetString("exclude_self").(type) {
 		case *lua.LNilType:
@@ -224,7 +216,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		default:
 			L.RaiseError("count_own_field: exclude_self must be a boolean, got %s", v.String())
 		}
-		L.Push(lua.LNumber(api.CountOwnField(name, contains, exclude)))
+		L.Push(lua.LNumber(api.CountOwnField(match, exclude)))
 		return 1
 	}))
 	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
@@ -409,6 +401,27 @@ func offerArgs(L *lua.LState) (string, bool) {
 
 // maxFilterText caps count_own_field's name/contains, like Hiện diện's text.
 const maxFilterText = 40
+
+// filterArg reads the shared name / contains / faction filter of count_own_field and
+// hand_cards: exactly one key, an unknown faction id is a script error.
+func filterArg(L *lua.LState, fn string, t *lua.LTable) engine.Presence {
+	name := optionalText(L, fn, t, "name")
+	contains := optionalText(L, fn, t, "contains")
+	faction := optionalText(L, fn, t, "faction")
+	n := 0
+	for _, v := range []string{name, contains, faction} {
+		if v != "" {
+			n++
+		}
+	}
+	if n != 1 {
+		L.RaiseError("%s: give exactly one of name, contains or faction", fn)
+	}
+	if faction != "" && !engine.ValidFaction(faction) {
+		L.RaiseError("%s: unknown faction %q", fn, faction)
+	}
+	return engine.Presence{Name: name, Contains: contains, Faction: faction}
+}
 
 // optionalText returns t[key] as text of 1-maxFilterText characters, "" when it is absent, or
 // raises a script error for any other value.

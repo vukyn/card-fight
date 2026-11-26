@@ -94,6 +94,9 @@ func TestHandCardsArgsValidated(t *testing.T) {
 		`ctx.hand_cards{ name = "A", except = { string.rep("a", 41) } }`,
 		`ctx.hand_cards{ name = "A", except = "x" }`,
 		`ctx.hand_cards("A")`,
+		`ctx.hand_cards{ faction = "nope" }`,
+		`ctx.hand_cards{ faction = "goblin", name = "A" }`,
+		`ctx.hand_cards{ faction = "goblin", contains = "A" }`,
 	}
 	for _, body := range bad {
 		t.Run(body, func(t *testing.T) {

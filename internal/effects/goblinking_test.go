@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const goblinKingText = `+1 ATK cho mỗi "Goblin" khác trên sân của bạn.`
+const goblinKingText = `+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn.`
 
 // TestGoblinKingTextMatchesBehaviour is the anti-drift guard: "Trên sân", +1 per Goblin on
 // your own field, the King itself left out.
@@ -25,7 +25,7 @@ func TestGoblinKingTextMatchesBehaviour(t *testing.T) {
 	if got := r.OnField(api, 0, k); got != (engine.FieldBonus{Self: 3}) || l.text() != "" {
 		t.Fatalf("OnField = %d, log %q", got, l.text())
 	}
-	if want := []string{"|Goblin|true"}; !reflect.DeepEqual(api.countArgs, want) {
+	if want := []string{"faction=goblin|true"}; !reflect.DeepEqual(api.countArgs, want) {
 		t.Fatalf("count args %v, want %v", api.countArgs, want)
 	}
 }

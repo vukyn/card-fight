@@ -95,6 +95,8 @@ func TestCountOwnFieldArgsValidated(t *testing.T) {
 		"empty contains":    `ctx.count_own_field({ contains = "" })`,
 		"too long":          `ctx.count_own_field({ name = "` + long + `" })`,
 		"name not a string": `ctx.count_own_field({ name = 1 })`,
+		"unknown faction":   `ctx.count_own_field({ faction = "nope" })`,
+		"faction and name":  `ctx.count_own_field({ faction = "goblin", name = "A" })`,
 		"exclude not bool":  `ctx.count_own_field({ contains = "G", exclude_self = 1 })`,
 	} {
 		t.Run(name, func(t *testing.T) {

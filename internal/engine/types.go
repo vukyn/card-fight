@@ -97,18 +97,24 @@ type Cost struct {
 }
 
 // Presence names the monster a card needs on its owner's field: exactly one of Name (the
-// whole display name) or Contains (a substring). Matching is case-sensitive.
+// whole display name), Contains (a substring) or Faction (a faction id). Matching is case-sensitive.
 type Presence struct {
 	Name     string `json:"name,omitempty"`
 	Contains string `json:"contains,omitempty"`
+	// Faction matches every non-token card of that faction id (Phe).
+	Faction string `json:"faction,omitempty"`
 }
 
-// Matches reports whether a monster with this display name satisfies the condition.
-func (pr Presence) Matches(name string) bool {
+// Matches reports whether a card satisfies the condition. Name and Contains read the display
+// name; Faction reads Card.Faction and never matches a token.
+func (pr Presence) Matches(c Card) bool {
 	if pr.Name != "" {
-		return name == pr.Name
+		return c.Name == pr.Name
 	}
-	return pr.Contains != "" && strings.Contains(name, pr.Contains)
+	if pr.Faction != "" {
+		return !c.Token && c.Faction == pr.Faction
+	}
+	return pr.Contains != "" && strings.Contains(c.Name, pr.Contains)
 }
 
 // Self-destruct conditions a card may declare.

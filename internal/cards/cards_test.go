@@ -702,6 +702,7 @@ func TestPresenceParsed(t *testing.T) {
 	}{
 		{"name", "    cost: { presence: { name: \"Goblin Queen\" } }\n", engine.Presence{Name: "Goblin Queen"}},
 		{"contains trimmed", "    cost: { presence: { contains: \" Goblin \" } }\n", engine.Presence{Contains: "Goblin"}},
+		{"faction trimmed", "    cost: { presence: { faction: \" goblin \" } }\n", engine.Presence{Faction: "goblin"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			pool, _, err := poolFrom(t, slimeWith(c.yml))
@@ -727,6 +728,9 @@ func TestPresenceInvalid(t *testing.T) {
 	for _, c := range []struct{ name, yml string }{
 		{"both", "    cost: { presence: { name: A, contains: B } }\n"},
 		{"neither", "    cost: { presence: {} }\n"},
+		{"faction and name", "    cost: { presence: { faction: goblin, name: A } }\n"},
+		{"faction and contains", "    cost: { presence: { faction: goblin, contains: A } }\n"},
+		{"unknown faction", "    cost: { presence: { faction: nope } }\n"},
 		{"empty", "    cost: { presence: { name: \"\" } }\n"},
 		{"blank", "    cost: { presence: { contains: \"   \" } }\n"},
 		{"too long", "    cost: { presence: { name: \"" + strings.Repeat("x", 41) + "\" } }\n"},
