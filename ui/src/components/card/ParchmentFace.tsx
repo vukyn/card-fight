@@ -4,11 +4,10 @@ import { CardArt } from "./CardArt";
 import { hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
-import { FactionTag } from "./FactionTag";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, inlineTagShare, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 // Detail size scales with the panel through container units (CardFace makes
 // the card box an inline-size container); the table sizes are fixed pixels.
@@ -49,7 +48,7 @@ const SPEC: Record<CardSize, {
  * A token swaps the cream paper for cool silver paper, the bronze border for a silver dashed one and
  * the rarity gem for a circled "T".
  */
-export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, factions, factionPlacement = "rarity", artOverlay }: FaceProps & {
+export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, factions, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
 	artOverlay?: ReactNode;
 }) {
@@ -76,15 +75,11 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, f
 			fontFamily="parchment"
 			lineHeight="1.25"
 		>
-			<Flex direction="column" flexShrink={0} px={spec.nameX} py={spec.nameY} rounded="3px" bg={token ? "token.band" : "parchment.band"}>
-				<Flex align="center" gap="1">
-					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 110 * (1 - inlineTagShare(card, factions, factionPlacement)))} fontWeight="700">
-						{card.name}
-					</Text>
-					{factionPlacement === "rarity" && <FactionTag card={card} factions={factions} size={size} tone="light" layout="inline" />}
-					{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}
-				</Flex>
-				{factionPlacement === "under-name" && <FactionTag card={card} factions={factions} size={size} tone="light" layout="line" />}
+			<Flex flexShrink={0} align="center" gap="1" px={spec.nameX} py={spec.nameY} rounded="3px" bg={token ? "token.band" : "parchment.band"}>
+				<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700">
+					{card.name}
+				</Text>
+				{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}
 			</Flex>
 			<Box flex="1" minH="0" borderWidth={spec.artBorder} borderStyle="solid" borderColor={token ? "token.edge" : "parchment.edge"} rounded="3px" overflow="hidden" position="relative">
 				<CardArt src={image} alt="" fit="frame" />

@@ -3,11 +3,10 @@ import { CardArt } from "./CardArt";
 import { hasRules } from "@/utils";
 import { RulesText } from "./RulesText";
 import { FitText } from "./FitText";
-import { FactionTag } from "./FactionTag";
 import { RarityMark } from "./RarityMark";
 import { StatValue } from "./StatValue";
 import { TokenMark } from "./TokenMark";
-import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, inlineTagShare, nameFontSize } from "./faceProps";
+import { CARD_RADIUS, RULES_MAX_H, type CardSize, type FaceProps, nameFontSize } from "./faceProps";
 
 const SPEC: Record<CardSize, {
 	border: string;
@@ -40,7 +39,7 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
  * Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips.
  * A token gets a silver dashed frame and a circled "T" instead of the rarity gem.
  */
-export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, factions, factionPlacement = "rarity" }: FaceProps) {
+export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -77,13 +76,11 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, fac
 				gradientTo="transparent"
 			>
 				<Flex align="center" gap="1">
-					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name, 110 * (1 - inlineTagShare(card, factions, factionPlacement)))} fontWeight="700" textShadow={TEXT_SHADOW}>
+					<Text flex="1" minW="0" truncate title={card.name} fontSize={nameFontSize(size, card.name, spec.name)} fontWeight="700" textShadow={TEXT_SHADOW}>
 						{card.name}
 					</Text>
-					{factionPlacement === "rarity" && <FactionTag card={card} factions={factions} size={size} tone="dark" layout="inline" />}
 					{token ? <TokenMark size={size} /> : rarity && <RarityMark rarity={rarity} size={size} />}
 				</Flex>
-				{factionPlacement === "under-name" && <FactionTag card={card} factions={factions} size={size} tone="dark" layout="line" />}
 			</Box>
 			<Flex
 				direction="column"
