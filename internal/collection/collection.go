@@ -37,6 +37,19 @@ func New(db *bun.DB) *Service {
 	return &Service{db: db}
 }
 
+// StarterBalance is what a new account's wallet opens with: ten packs at the
+// BAS price of 100, enough to build a first deck (owner decision 2026-11-26, COL-007).
+const StarterBalance = 1000
+
+// GrantStarter opens userID's wallet with StarterBalance. It runs on db, which is
+// the transaction that creates the account (auth.Service.OnRegister). A wallet
+// that already exists is left as it is, so the grant can never be paid twice.
+func (s *Service) GrantStarter(ctx context.Context, db bun.IDB, userID int64) error {
+	_, err := db.ExecContext(ctx,
+		`INSERT INTO wallets (user_id, balance) VALUES (?, ?) ON CONFLICT (user_id) DO NOTHING`, userID, StarterBalance)
+	return err
+}
+
 // Balance returns the account's wallet balance; an account without a wallet row has 0.
 func (s *Service) Balance(ctx context.Context, userID int64) (int, error) {
 	return balance(ctx, s.db, userID)

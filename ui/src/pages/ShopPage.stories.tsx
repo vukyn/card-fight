@@ -160,13 +160,13 @@ export const PriceAndBalance: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Giá: 0")).toBeVisible();
-		await expect(await canvas.findByText("Số dư: 0")).toBeVisible();
+		await expect(await canvas.findByText("Giá: 0 vàng")).toBeVisible();
+		await expect(await canvas.findByText("Số dư: 0 vàng")).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: "Mở gói" }));
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(canvasElement.querySelector("main")).toHaveAttribute("data-step", "revealing"), { timeout: 3000 });
 		await userEvent.keyboard("a");
 		await userEvent.click(canvas.getByRole("button", { name: "Về shop" }));
-		await expect(await canvas.findByText("Số dư: 5")).toBeVisible();
+		await expect(await canvas.findByText("Số dư: 5 vàng")).toBeVisible();
 	},
 };

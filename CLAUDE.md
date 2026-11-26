@@ -130,6 +130,13 @@ in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host
 account's owned printings and wallet. Opening a pack is one transaction (`Buy`): balance >= price else 402
 `Không đủ tiền để mở gói` with nothing saved (the roll is discarded), then the price is charged and every pull adds 1.
 `GET /api/collection` is gated like the rest of `/api/`. A nil `Config.Collection` saves nothing (tests only; `cmd/arena` sets it).
+**Prices and the starter wallet** (`COL-007`): `data/packs/bas_booster.yaml` costs `price: 100`. A new account's wallet opens at
+`collection.StarterBalance` (1000, ten packs) **inside the transaction that creates the user**: `auth.Service.OnRegister`
+is wired to `collection.GrantStarter` in `cmd/arena`, a hook error rolls the account back, and an existing wallet is
+never topped up (`ON CONFLICT DO NOTHING`), so accounts made before 2026-11-26 keep their balance. The shop shows
+`Giá: N vàng` / `Số dư: N vàng`; `PackOpening`'s `canOpenAgain` (from `ShopPage`) disables "Mở tiếp" and its Enter when
+the balance cannot pay the next pack (`TestGrantStarter`, `TestRegisterRunsOnRegister`, `TestRegisterHookErrorRollsBack`,
+story `Shop/PackOpening` `NextPackUnaffordable`).
 
 **Decks** (`COL-002`, spec `docs/superpowers/specs/2026-11-25-deck-builder-design.md`). `internal/decks` keeps each account's named decks
 (`/api/my-decks*`, `internal/server/decks.go`). The deck rules are one implementation shared with the YAML decks, `cards.BuildDeck`.

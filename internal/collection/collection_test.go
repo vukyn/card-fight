@@ -217,3 +217,36 @@ func TestBuyRace(t *testing.T) {
 		t.Fatalf("List = %+v, want %+v", list, want)
 	}
 }
+
+// COL-007: a new account opens its wallet with StarterBalance, once.
+func TestGrantStarter(t *testing.T) {
+	db := openDB(t)
+	s := New(db)
+	ctx := context.Background()
+	user := newUser(t, db, "newbie")
+	if StarterBalance != 1000 {
+		t.Fatalf("StarterBalance = %d, want 1000 (owner decision 2026-11-26)", StarterBalance)
+	}
+	if err := s.GrantStarter(ctx, db, user); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.Balance(ctx, user); err != nil || got != StarterBalance {
+		t.Fatalf("Balance = %d, %v; want %d", got, err, StarterBalance)
+	}
+	// A second grant changes nothing: the wallet already exists.
+	if err := s.GrantStarter(ctx, db, user); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Balance(ctx, user); got != StarterBalance {
+		t.Fatalf("after a second grant Balance = %d, want %d", got, StarterBalance)
+	}
+	// An account whose wallet already holds coins keeps them.
+	old := newUser(t, db, "old")
+	seedBalance(t, db, old, 50)
+	if err := s.GrantStarter(ctx, db, old); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Balance(ctx, old); got != 50 {
+		t.Fatalf("existing wallet Balance = %d, want 50", got)
+	}
+}

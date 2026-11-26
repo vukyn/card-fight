@@ -25,6 +25,11 @@ export interface PackOpeningProps {
 	onOpened?: (balance: number) => void;
 	/** Starts the flow at this state; stories freeze a step with it. */
 	initialState?: OpeningState;
+	/**
+	 * False when the wallet cannot pay another pack (COL-007): "Mở tiếp" is disabled with a note and
+	 * Enter in the overview does nothing. Defaults to true; the server stays the authority (402).
+	 */
+	canOpenAgain?: boolean;
 }
 
 /** An open that has not answered by then fails, so the tear always ends. */
@@ -72,8 +77,13 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
  * once, then the overview grid, whose detail panel always shows the highlighted card. The server rolls; this only shows the pulls,
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
-export function PackOpening({ pack, catalog, keywords, factions, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING }: PackOpeningProps) {
+export function PackOpening({ pack, catalog, keywords, factions, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING, canOpenAgain = true }: PackOpeningProps) {
 	const { reducedMotion } = useReducedMotion();
+	// Read by `send`, which key handlers may hold from an earlier render.
+	const canOpenAgainRef = useRef(canOpenAgain);
+	useEffect(() => {
+		canOpenAgainRef.current = canOpenAgain;
+	}, [canOpenAgain]);
 	const [state, setState] = useState(initialState);
 	// The source of truth for event handlers: a second key press in the same frame must see the
 	// first one's state, or a held Enter would tear (and POST) twice.
@@ -120,6 +130,7 @@ export function PackOpening({ pack, catalog, keywords, factions, onBack, open = 
 
 	function send(event: OpeningEvent): OpeningState {
 		const before = stateRef.current;
+		if (event.type === "next" && !canOpenAgainRef.current) return before;
 		const next = openingReducer(before, event);
 		if (next === before) return before;
 		stateRef.current = next;
@@ -315,9 +326,16 @@ export function PackOpening({ pack, catalog, keywords, factions, onBack, open = 
 					</Button>
 				)}
 				{step === "overview" && (
-					<Button bg="cursor.ring" color="cursor.ink" fontWeight="700" _hover={{ bg: "cursor.ring" }} onClick={() => send({ type: "next" })}>
-						Mở tiếp
-					</Button>
+					<>
+						<Button bg="cursor.ring" color="cursor.ink" fontWeight="700" _hover={{ bg: "cursor.ring" }} disabled={!canOpenAgain} onClick={() => send({ type: "next" })}>
+							Mở tiếp
+						</Button>
+						{!canOpenAgain && (
+							<Text fontSize="sm" color="panel.muted">
+								Không đủ vàng để mở tiếp
+							</Text>
+						)}
+					</>
 				)}
 				{step === "error" && (
 					<Button ref={retryRef} onClick={() => send({ type: "retry" })}>

@@ -144,7 +144,18 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	if (opening && selected) {
 		const back = () => setOpening(false);
 		if (renderOpening) return <>{renderOpening(selected, back)}</>;
-		return <PackOpening pack={selected} catalog={catalog} keywords={keywords} factions={factions} onBack={back} open={api.openPack} onOpened={setBalance} />;
+		return (
+			<PackOpening
+				pack={selected}
+				catalog={catalog}
+				keywords={keywords}
+				factions={factions}
+				onBack={back}
+				open={api.openPack}
+				onOpened={setBalance}
+				canOpenAgain={balance === undefined || balance >= selected.price}
+			/>
+		);
 	}
 
 	return (
@@ -207,8 +218,8 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 								{selected.series.name} ({selected.series.code}) · {selected.size} lá mỗi gói
 							</Text>
 							<HStack gap="6" fontWeight="700">
-								<Text>Giá: {selected.price}</Text>
-								{balance !== undefined && <Text>Số dư: {balance}</Text>}
+								<Text>Giá: {selected.price} vàng</Text>
+								{balance !== undefined && <Text>Số dư: {balance} vàng</Text>}
 							</HStack>
 							<Flex gap="8" wrap="wrap">
 								<Box flex="1" minW="56">
