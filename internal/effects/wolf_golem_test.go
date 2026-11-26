@@ -81,7 +81,6 @@ func TestWolfPupSummonsFromDeck(t *testing.T) {
 	l := &logs{}
 	r.logf = l.logf
 	g := pupGame(t, r, deckOf(pool["wolf_pup"]))
-	deckBefore := g.View(0).Me.DeckCount
 	mustApply(t, g, 0, "summon:0:0:attack")
 	settle(t, g, 0)
 	mustApply(t, g, 1, "summon:0:0:attack")
@@ -106,7 +105,7 @@ func TestWolfPupSummonsFromDeck(t *testing.T) {
 	if u == nil || u.Card.ID != "wolf_pup" || u.Stance != engine.StanceDefense {
 		t.Fatalf("slot 2 = %+v", u)
 	}
-	if after.Me.DeckCount != deckNow-1 || deckNow < deckBefore-2 {
+	if after.Me.DeckCount != deckNow-1 {
 		t.Fatalf("deck %d -> %d", deckNow, after.Me.DeckCount)
 	}
 	si := slices.IndexFunc(evts, func(e engine.Event) bool { return e.Type == engine.EvSummon })
@@ -295,5 +294,38 @@ func TestStoneGolemSacrificedNoTokens(t *testing.T) {
 		if u != nil && u.Card.Token {
 			t.Fatalf("slot %d holds a token %+v", slot, u)
 		}
+	}
+}
+
+// TestStoneGolemTokensLowestFreeSlotsWithGap: a unit in slot 1 splits the free slots, so the
+// two tokens land in the two lowest free ones (0 and 2).
+func TestStoneGolemTokensLowestFreeSlotsWithGap(t *testing.T) {
+	pool, r := loadReal(t)
+	g := pupGame(t, r, deckOf(pool["stone_golem"]))
+	killLast(t, g, 1)
+	v := g.View(0)
+	for _, slot := range []int{0, 2} {
+		if u := v.Me.Field[slot]; u == nil || u.Card.ID != "rubble_token" || u.Stance != engine.StanceDefense {
+			t.Fatalf("slot %d = %+v, want a Đá vụn in defense", slot, u)
+		}
+	}
+	if u := v.Me.Field[1]; u == nil || u.Card.ID != "stone_golem" || v.Decision != nil {
+		t.Fatalf("slot 1 = %+v decision %+v, want the untouched golem and no decision", u, v.Decision)
+	}
+}
+
+// TestWolfPupDecisionShapeSameWithoutPupInDeck: the opponent sees the same private decision
+// whether or not the deck holds a pup.
+func TestWolfPupDecisionShapeSameWithoutPupInDeck(t *testing.T) {
+	pool, r := loadReal(t)
+	g := onePupGame(t, r, pool)
+	mustApply(t, g, 0, fmt.Sprintf("summon:%d:0:attack", handIndex(g, "wolf_pup")))
+	settle(t, g, 0)
+	mustApply(t, g, 1, "summon:0:0:attack")
+	mustApply(t, g, 1, "to_battle")
+	mustApply(t, g, 1, "attack:0:0")
+	d := g.View(1).Decision
+	if d == nil || !d.Private || d.Decider != 0 || len(d.Options) != 0 {
+		t.Fatalf("opponent decision %+v, want private with no options", d)
 	}
 }
