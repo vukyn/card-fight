@@ -445,6 +445,10 @@ tokens:
     def: 2
     printings:
       - style: normal
+        image: rubble_token.webp
       - style: fullart
+        image: rubble_token.webp
       - style: colorless
+        image: rubble_token.webp
       - style: manga
+        image: rubble_token_manga.webp

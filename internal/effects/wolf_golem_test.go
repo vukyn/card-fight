@@ -33,9 +33,14 @@ func TestWolfGolemTextMatchesData(t *testing.T) {
 	if !ok || tok.Name != "Đá vụn" || tok.ATK != 0 || tok.DEF != 2 {
 		t.Fatalf("rubble_token = %+v (found %v)", tok, ok)
 	}
-	want := []cards.Printing{{Style: "normal"}, {Style: "fullart"}, {Style: "colorless"}, {Style: "manga"}}
+	want := []cards.Printing{
+		{Style: "normal", Image: "rubble_token.webp"},
+		{Style: "fullart", Image: "rubble_token.webp"},
+		{Style: "colorless", Image: "rubble_token.webp"},
+		{Style: "manga", Image: "rubble_token_manga.webp"},
+	}
 	if !reflect.DeepEqual(tok.Printings, want) {
-		t.Fatalf("rubble_token printings %+v, want %+v (no images)", tok.Printings, want)
+		t.Fatalf("rubble_token printings %+v, want %+v", tok.Printings, want)
 	}
 }
 
