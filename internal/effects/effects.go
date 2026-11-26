@@ -47,16 +47,18 @@ const (
 	hookAttack    = "on_attack" // Khi tấn công: returns the attacked monster's battle modifier; read-only
 	// hookGate is the optional activation gate of a per_turn effect: it returns whether the
 	// unit may activate now. It is read-only: only counter works there.
-	hookGate    = "can_activate"
-	hookOptions = "choice_options"
-	hookChoice  = "on_choice"
+	hookGate     = "can_activate"
+	hookCast     = "on_cast"  // an instant spell's cast
+	hookCastGate = "can_cast" // optional, read-only gate on casting an instant spell
+	hookOptions  = "choice_options"
+	hookChoice   = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -69,6 +71,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerOnField:       hookField,
 	cards.TriggerTurnEnd:       hookTurnEnd,
 	cards.TriggerAttack:        hookAttack,
+	cards.TriggerCast:          hookCast,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -199,12 +202,15 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 			want[hook] = trigger
 		}
 	}
-	have, gate, err := triggerHooksDefined(proto)
+	have, gate, castGate, err := triggerHooksDefined(proto)
 	if err != nil {
 		return err
 	}
 	if gate && !slices.Contains(triggers, cards.TriggerPerTurn) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookGate, cards.TriggerPerTurn)
+	}
+	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
+		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -224,15 +230,16 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 }
 
 // triggerHooksDefined returns the trigger hooks the script defines, and whether it defines
-// the activation gate.
-func triggerHooksDefined(proto *lua.FunctionProto) ([]string, bool, error) {
+// the activation gate and the cast gate.
+func triggerHooksDefined(proto *lua.FunctionProto) ([]string, bool, bool, error) {
 	L, cancel := start(proto)
 	defer cancel()
 	if err := L.PCall(0, 0, nil); err != nil {
-		return nil, false, err
+		return nil, false, false, err
 	}
 	_, gate := L.GetGlobal(hookGate).(*lua.LFunction)
-	return definedTriggerHooks(L), gate, nil
+	_, castGate := L.GetGlobal(hookCastGate).(*lua.LFunction)
+	return definedTriggerHooks(L), gate, castGate, nil
 }
 
 // definedTriggerHooks lists the trigger hooks the script defines.
@@ -276,9 +283,11 @@ func checkHooks(proto *lua.FunctionProto) error {
 	if err != nil {
 		return err
 	}
-	if v := L.GetGlobal(hookGate); v != lua.LNil {
-		if _, isFn := v.(*lua.LFunction); !isFn {
-			return fmt.Errorf("%s must be a function", hookGate)
+	for _, gate := range []string{hookGate, hookCastGate} {
+		if v := L.GetGlobal(gate); v != lua.LNil {
+			if _, isFn := v.(*lua.LFunction); !isFn {
+				return fmt.Errorf("%s must be a function", gate)
+			}
 		}
 	}
 	_, hasOptions := L.GetGlobal(hookOptions).(*lua.LFunction)
@@ -395,9 +404,47 @@ func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card en
 	}, nil))
 }
 
-// OnCast runs an instant spell's cast. The Lua side has no cast hook yet, so it does nothing;
-// the Runner does not implement engine.CastGate either.
-func (r *Runner) OnCast(engine.EffectAPI, engine.PlayerID, engine.Card) {}
+// OnCast runs the spell's on_cast hook, with the same rules as OnDestroyed. It may draw, offer,
+// summon tokens and heal.
+func (r *Runner) OnCast(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookCast, r.call(s, hookCast, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookCast, cards.TriggerCast, api, owner, card)}
+	}, nil))
+}
+
+// CanCast runs the spell's can_cast hook, the gate of its cast (engine.CastGate); a spell
+// without one may always be cast. The hook must return a boolean; any other result, a script
+// error or the deadline is logged with the card id (rate-limited, since the engine asks on
+// every list of legal actions) and counts as false. It is read-only: only counts work there.
+func (r *Runner) CanCast(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) bool {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return true
+	}
+	open := false
+	err := r.call(s, hookCastGate, 1, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookCastGate, cards.TriggerCast, api, owner, card)}
+	}, func(L *lua.LState) error {
+		v, ok := L.Get(-1).(lua.LBool)
+		if !ok {
+			return fmt.Errorf("must return a boolean, got %s", L.Get(-1).String())
+		}
+		open = bool(v)
+		return nil
+	})
+	if errors.Is(err, errNoHook) {
+		return true
+	}
+	if err != nil {
+		r.logLimitedErr(card, s, hookCastGate, err)
+		return false
+	}
+	return open
+}
 
 // OnField runs the card's on_field hook and returns the unit's Trên sân ATK bonuses. The hook
 // returns an integer from 0 to engine.MaxATK (its own bonus) or a table { self = n, others = m }

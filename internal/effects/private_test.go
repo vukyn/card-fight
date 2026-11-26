@@ -85,7 +85,6 @@ func TestHandCardsArgsValidated(t *testing.T) {
 	nine := `{ "a", "b", "c", "d", "e", "f", "g", "h", "i" }`
 	bad := []string{
 		`ctx.hand_cards{ name = "A", contains = "B" }`,
-		`ctx.hand_cards{}`,
 		`ctx.hand_cards{ name = "" }`,
 		`ctx.hand_cards{ name = string.rep("a", 41) }`,
 		`ctx.hand_cards{ name = "A", except = ` + nine + ` }`,
