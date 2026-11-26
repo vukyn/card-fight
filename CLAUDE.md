@@ -7,7 +7,8 @@ own machine; never deployed.
 
 Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNICAL_OVERVIEW.md`
 (packages, data flow, MCP tools, exact CLI invocation), `docs/HowToPlay.md` (rules), `TODO.md`
-(open and finished work). Design spec + plan: `docs/superpowers/`. CLI behaviour notes:
+(open work, plus one line per finished item; the full record of a finished item is in
+`docs/decisions.md` under the same code). Design spec + plan: `docs/superpowers/`. CLI behaviour notes:
 `docs/notes/claude-cli-spike.md`.
 
 ## What it is / isn't
