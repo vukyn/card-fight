@@ -86,7 +86,11 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "attack":
 			return line(who, plain(": "), name, plain(" tấn công "), e.target ? card(e.target.name) : plain("trực tiếp"), ...(e.mod ? [plain(` (với ${e.mod.replaceAll("-", "−")})`)] : []));
 		case "damage":
-			// e.player is the victim.
+			// e.player is the victim. A `card` marks effect damage (battle damage has none): its owner, the other seat, deals it.
+			if (e.card) {
+				const dealt = e.player !== you;
+				return line({ text: dealt ? "Bạn" : "Claude", kind: dealt ? "me" : "opponent" }, plain(" gây "), damage(`${e.amount ?? 0} sát thương`), plain(" ("), name, plain(")"));
+			}
 			return line(who, plain(" nhận "), damage(`${e.amount ?? 0} sát thương`), ...detail(" ("));
 		case "heal":
 			// e.player is the one healed; `card` is the source.
