@@ -11,10 +11,15 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 	onUnauthorized = handler;
 }
 
+/** Tells the app the session is gone (the same path as a REST 401): it drops back to the login screen. */
+export function notifyUnauthorized(): void {
+	onUnauthorized?.();
+}
+
 /** Fetches JSON and returns status + parsed body without throwing on non-2xx. A 401 outside `/api/auth/` also notifies the unauthorized handler. */
 export async function requestJson<T = unknown>(url: string, init?: RequestInit): Promise<JsonResponse<T>> {
 	const response = await fetch(url, init);
-	if (response.status === 401 && !url.startsWith("/api/auth/")) onUnauthorized?.();
+	if (response.status === 401 && !url.startsWith("/api/auth/")) notifyUnauthorized();
 	let data: unknown;
 	try {
 		data = await response.json();
@@ -40,7 +45,7 @@ export async function getJson<T>(url: string): Promise<T> {
 /** GET returning the body as text; throws Error(message) on non-2xx (the server's JSON `{error}` when it has one). */
 export async function getText(url: string): Promise<string> {
 	const response = await fetch(url);
-	if (response.status === 401 && !url.startsWith("/api/auth/")) onUnauthorized?.();
+	if (response.status === 401 && !url.startsWith("/api/auth/")) notifyUnauthorized();
 	if (!response.ok) {
 		let message = `Error ${response.status}`;
 		try {

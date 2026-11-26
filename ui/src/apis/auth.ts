@@ -1,5 +1,5 @@
 import { ENDPOINTS } from "@/consts";
-import { errorMessage, requestJson } from "./http";
+import { errorMessage, notifyUnauthorized, requestJson } from "./http";
 
 export interface AuthUser {
 	username: string;
@@ -36,3 +36,24 @@ export const register = (username: string, password: string): Promise<AuthUser> 
 export async function logout(): Promise<void> {
 	await post("logout", {});
 }
+
+/**
+ * Asks the server whether the session still holds, for a channel that cannot see a 401 itself
+ * (a refused WebSocket upgrade only looks like a failed socket). Returns true when it holds;
+ * false when it is gone, after dropping the app to the login screen; null when the check itself
+ * failed (server down, network), which says nothing about the session and logs nobody out.
+ */
+export async function checkSession(me: () => Promise<AuthUser | null> = getMe): Promise<boolean | null> {
+	let user: AuthUser | null;
+	try {
+		user = await me();
+	} catch {
+		return null;
+	}
+	if (user === null) {
+		notifyUnauthorized();
+		return false;
+	}
+	return true;
+}
+

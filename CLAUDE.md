@@ -120,6 +120,11 @@ in `internal/server/auth.go` sits between `hostAllowList` (still outermost: Host
 - A nil `Config.Auth` disables the gate and the routes: tests only. `cmd/arena` always sets
   `Auth: auth.New(db)`. Server tests log in through `serve(t, s)` (`internal/server/auth_test.go`),
   which wires a real `auth.Service` and gives `ts.Client()` a session cookie.
+- **UI on a lost session:** a REST 401 outside `/api/auth/` calls `notifyUnauthorized` (`ui/src/apis/http.ts`) and `App`
+  drops to the login screen. A WebSocket refused with 401 only looks like a dropped socket in the browser, so
+  `useMatch` calls `checkSession` (`ui/src/apis/auth.ts`, `GET /api/auth/me`) on every `lost`: null (401) takes the same
+  path; a failed check (server down, network) logs nobody out (`WEB-013`; `apis/auth.test.ts`, story
+  `Pages/DuelPage` `DropChecksSession`).
 
 **Collection** (`COL-004`, spec `docs/superpowers/specs/2026-11-25-collection-design.md`). `internal/collection` keeps each
 account's owned printings and wallet. Opening a pack is one transaction (`Buy`): balance >= price else 402

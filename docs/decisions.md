@@ -463,3 +463,16 @@ Closed 2026-11-26, owner chose option A of three (A: never forward a result's pa
 - **Prompt:** `claude.md.tmpl` tells the agent the opponent reads every word it writes and every `reason`, and never to name, count or place an unplayed hand or deck card, private options included. ⚠️ This is a request to the model, not a filter: the agent's free text is not checked. Measure it in a real match before relying on it.
 - Tests: `TestParseLineToolResultHidesPayload` (a hand, a private choose id and a Legal list in success and error results; nothing of them in the forwarded JSON), `TestParseLineFixture` (the recorded `pong` result arrives empty), the workdir prompt test (the two new prompt sentences), stories `Panel/AgentPanel` `Advanced` / `Basic` / `Toggle`.
 
+## `WEB-013`
+
+**A dropped match socket now checks the session, and a lost session drops to the login screen.** ~~A WebSocket refused with 401 mid-match shows the duel's socket error instead of the login screen.~~
+
+Raised 2026-11-25 in the final review of `ACC-001`. The browser cannot read a refused upgrade's status, so `DuelPage` just sees the socket fail (logged out in another tab, or the 30-day session expired). Wanted: on a WS failure call `getMe()` and, on `null` (401), drop to the login screen (the same path as the REST 401 handler in `ui/src/apis/http.ts`).
+→ `ui/src/pages/DuelPage.tsx`, `ui/src/App.tsx`, `ui/src/apis/auth.ts`.
+
+Closed 2026-11-26 as the entry wanted, with no server change (the server already refuses `/ws/` with 401 before the upgrade).
+- `notifyUnauthorized` (`ui/src/apis/http.ts`) is now the one path for "session gone"; the two REST 401 checks call it.
+- `checkSession(me = getMe)` (`ui/src/apis/auth.ts`): true while the session holds; false after `notifyUnauthorized` on a 401; **null when the check itself fails** (server down, network), which logs nobody out. ⚠️ That third case matters: a server restart drops every socket, and a check that treated an error as "logged out" would throw every player to the login screen.
+- `useMatch` calls it on every `lost` connection event (at most once per drop; the link gives up after three), through a ref so a new function per render never reconnects the socket. Injectable as `deps.checkSession`.
+- Tests: `apis/auth.test.ts` (401 → handler, valid → nothing, failure → nothing), story `Pages/DuelPage` `DropChecksSession` (a drop checks once, reconnecting does not). Mutation: removing the call in `useMatch` fails the story.
+

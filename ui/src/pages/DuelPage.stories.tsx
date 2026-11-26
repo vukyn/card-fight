@@ -30,6 +30,7 @@ function fakeTransport() {
 
 let transport = fakeTransport();
 const onLeave = fn();
+const checkSession = fn(() => Promise.resolve(true as boolean | null));
 const getCards = () => Promise.resolve(CATALOG);
 const getKeywords = () => Promise.resolve(KEYWORDS);
 
@@ -85,8 +86,9 @@ const meta = {
 	beforeEach: () => {
 		transport = fakeTransport();
 		onLeave.mockClear();
+		checkSession.mockClear();
 	},
-	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, stepMs: 700 }} />,
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, stepMs: 700, checkSession }} />,
 } satisfies Meta<typeof DuelPage>;
 
 export default meta;
@@ -661,6 +663,26 @@ export const Reconnecting: Story = {
 		transport.link("open");
 		transport.emit(snapshot(main1.view));
 		await waitFor(() => expect(within(canvasElement).queryByText("Mất kết nối, đang nối lại…")).toBeNull());
+	},
+};
+
+/**
+ * WEB-013: a WebSocket refused with 401 (logged out in another tab, the session expired) only
+ * looks like a dropped socket, so every drop asks the server whether the session still holds;
+ * reconnecting never checks. The drop to the login screen itself is `checkSession`'s job
+ * (`apis/auth.test.ts`).
+ */
+export const DropChecksSession: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		await expect(checkSession).not.toHaveBeenCalled();
+		transport.link("lost");
+		await waitFor(() => expect(checkSession).toHaveBeenCalledTimes(1));
+		transport.link("connecting");
+		transport.link("open");
+		transport.emit(snapshot(main1.view));
+		await waitFor(() => expect(within(canvasElement).queryByText("Mất kết nối, đang nối lại…")).toBeNull());
+		await expect(checkSession).toHaveBeenCalledTimes(1);
 	},
 };
 
