@@ -58,7 +58,7 @@ export const FactionFilter: Story = {
 	},
 };
 
-/** The detail panel names the highlighted card's faction: `Phe: Goblin`, or `Phe: Đánh thuê` for a card with none. */
+/** The detail panel names the highlighted card's faction: `Phe: Goblin`; a card with none has no Phe line. */
 export const FactionLineInDetail: Story = {
 	args: { factions: FACTIONS },
 	play: async ({ canvasElement }) => {
@@ -73,7 +73,7 @@ export const FactionLineInDetail: Story = {
 		await walk(0, goblin);
 		await waitFor(() => expect(phe()).toBe("Phe: Goblin"));
 		await walk(goblin, slime);
-		await waitFor(() => expect(phe()).toBe("Phe: Đánh thuê"));
+		await waitFor(() => expect(phe()).toBeUndefined());
 	},
 };
 

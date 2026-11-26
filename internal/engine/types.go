@@ -38,7 +38,7 @@ type Card struct {
 	Undying int `json:"undying,omitempty"`
 	// Recall (Thu hồi) returns the unit to its owner's hand once its attack has resolved.
 	Recall bool `json:"recall,omitempty"`
-	// Faction (Phe) is the card's faction id from Factions; "" = none (Đánh thuê). Tokens never have one.
+	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
 }
 

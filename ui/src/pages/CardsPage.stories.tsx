@@ -291,13 +291,13 @@ export const SourceCacheAndClose: Story = {
 	},
 };
 
-/** `Phe` lists Tất cả, the API's factions in order, then Đánh thuê; Rừng keeps its six cards; the detail names the Phe. */
+/** `Phe` lists Tất cả, the API's factions in order; Rừng keeps its six cards; the detail names the Phe. */
 export const FactionFilter: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
 		const select = canvas.getByLabelText("Phe");
-		await waitFor(() => expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Đánh thuê"]));
+		await waitFor(() => expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả", "Rồng", "Goblin", "Rừng", "Hiệp sĩ"]));
 		await userEvent.selectOptions(select, "forest");
 		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(6));
 		await userEvent.selectOptions(select, "goblin");
@@ -305,17 +305,16 @@ export const FactionFilter: Story = {
 		await userEvent.click(tiles(canvasElement)[0]);
 		const detail = await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
 		await expect(detail.querySelector("[data-faction]")).toHaveTextContent("Phe: Goblin");
-		await userEvent.selectOptions(select, "none");
-		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(0));
-		await waitFor(() => expect(canvas.getByRole("complementary", { name: "Chi tiết lá bài" }).querySelector("[data-faction]")).toHaveTextContent("Phe: Đánh thuê"));
+			await userEvent.selectOptions(select, "all");
+			await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(6));
 	},
 };
 
-/** Without the factions API the select still offers its two fixed choices. */
+/** Without the factions API the select still offers `Tất cả`. */
 export const FactionsFail: Story = {
 	args: { api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getFactions: () => Promise.reject(new Error("no factions")) } },
 	play: async ({ canvasElement }) => {
 		const select = await within(canvasElement).findByLabelText("Phe");
-		await expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả", "Đánh thuê"]);
+		await expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả"]);
 	},
 };

@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { Input, NativeSelect, Stack, Text } from "@chakra-ui/react";
 import type { Faction, Rarity } from "@/types";
-import { MERCENARY_LABEL, RARITY_LABEL, type CatalogFilter, type Tri } from "@/utils";
+import { RARITY_LABEL, type CatalogFilter, type Tri } from "@/utils";
 
 export interface CatalogFiltersProps {
 	filter: CatalogFilter;
@@ -11,7 +11,7 @@ export interface CatalogFiltersProps {
 	searchRef: RefObject<HTMLInputElement | null>;
 	/** True when the collection did not load: the `Sở hữu` filter is disabled and a note says why. */
 	collectionFailed?: boolean;
-	/** Factions (Phe) from the API, in order; absent or empty (not loaded): the `Phe` select still offers `Tất cả` and `Đánh thuê`. */
+	/** Factions (Phe) from the API, in order; absent or empty (not loaded): the `Phe` select still offers `Tất cả`. */
 	factions?: Faction[];
 }
 
@@ -66,7 +66,7 @@ export function CatalogFilters({ filter, onChange, total, shown, searchRef, coll
 			<Pick
 				label="Phe"
 				value={filter.faction}
-				options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label]), ["none", MERCENARY_LABEL]]}
+				options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label])]}
 				onPick={(value) => set({ faction: value })}
 			/>
 			<Pick label="Art" value={filter.art} options={TRI("Có art", "Thiếu art")} onPick={(value) => set({ art: value as Tri })} />

@@ -21,16 +21,16 @@ Today a deck theme exists only through name matching ("Goblin" in a card's name)
   - The value is single: one faction per card, never a list.
   - An unknown id is a load error that names the file and the card.
   - Tokens have no faction field. The token decoder is strict, so a token carrying one is rejected.
-- A card with no faction is **Đánh thuê** (mercenary). The field is omitted in YAML and JSON.
+- A card with no faction simply has none (owner decision, 2026-11-26: there is no "Đánh thuê" concept; that was only a temporary word). No `Phe:` line, no label, no filter option. The field is omitted in YAML and JSON.
 - Membership:
   - Rồng: Dragon Egg, Dragon Whelp, Legendary Dragon.
   - Goblin: Goblin Scout, Goblin Warrior, Goblin Queen, Goblin King.
   - Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup.
   - Hiệp sĩ: Squire, Elite Swordsman, Dark Knight.
-  - Đánh thuê: Slime, Shadow Assassin, Battle Mage, Ancient Guardian, Phoenix Warrior.
+  - No faction: Slime, Shadow Assassin, Battle Mage, Ancient Guardian, Phoenix Warrior.
 - The faction list lives in Go: ids and labels in `internal/engine` (like `CounterKinds`), the colour token in `internal/cards/factions.go`.
   - `GET /api/factions` returns `[{id, label, color}]` in list order, for the 4 factions.
-  - The UI keeps no faction labels of its own. Its only constant is the absence copy "Đánh thuê".
+  - The UI keeps no faction labels of its own. It owns no faction copy at all.
 - `engine.Card.Faction` (`json:"faction,omitempty"`) reaches `GET /api/cards`, every view, MCP results and so the agent.
 
 ### Effects read the faction
@@ -65,13 +65,13 @@ Today a deck theme exists only through name matching ("Goblin" in a card's name)
   - The colour token is what `GET /api/factions` names.
   - The four colours must be distinct from one another.
 - Catalog (`#cards`):
-  - a `Phe` filter: Tất cả, Rồng, Goblin, Rừng, Hiệp sĩ, Đánh thuê;
-  - the detail shows `Phe: <label>` or `Phe: Đánh thuê`.
+  - a `Phe` filter: Tất cả, Rồng, Goblin, Rừng, Hiệp sĩ (the API's factions only);
+  - the detail shows `Phe: <label>`, and no Phe line for a card without a faction.
 - Deck builder grid: the same `Phe` filter. `DeckEditor` already reuses `CatalogFilters`.
-- **No faction tag on the card face** (owner decision, 2026-11-26). The faction stays in the data and shows only in the detail panels, as `Phe: <label>` / `Phe: Đánh thuê`, in the faction colour:
+- **No faction tag on the card face** (owner decision, 2026-11-26). The faction stays in the data and shows only in the detail panels, as `Phe: <label>`, in the faction colour:
   - the catalog detail, the deck editor detail, and the duel side panel (`CardDetail`, which the duel table, the decision dialog and the pack-opening overview share);
-  - a token has no Phe line;
-  - one shared `FactionLine` component renders it; the labels come from `GET /api/factions`, falling back to the id (a faction card) or `Đánh thuê` (none).
+  - a token, or any card without a faction, has no Phe line;
+  - one shared `FactionLine` component renders it (nothing when there is no faction); the labels come from `GET /api/factions`, falling back to the id.
 - The rules line (`rulesLines`) renders the faction cost labels above.
 
 ### Agent
@@ -79,7 +79,7 @@ Today a deck theme exists only through name matching ("Goblin" in a card's name)
 - The prompt explains:
   - the `faction` field;
   - the 4 factions;
-  - that a card without one is Đánh thuê;
+  - that a card without one belongs to no faction;
   - that `presence` / `sacrifice_match` may name a `faction`.
 - The Goblin Queen and Goblin King lines follow the new texts.
 

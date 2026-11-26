@@ -64,7 +64,7 @@ const EFFECTS: Record<string, CardEffect[]> = {
   slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
 };
 
-/** Faction per fixture card, as the server sends it (every other card, and every token, is a mercenary: no faction). */
+/** Faction per fixture card, as the server sends it (every other card, and every token, has no faction). */
 const FACTION_OF: Record<string, string> = {
   goblin_scout: "goblin",
   goblin_warrior: "goblin",

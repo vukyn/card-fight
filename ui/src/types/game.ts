@@ -22,7 +22,7 @@ export interface Card {
   effects?: CardEffect[];
   /** Summon cost; absent for a free card. `sacrifice` own monsters to give up, `hp` to pay, `presence` a monster (by `name` or a `contains` part) that must already be on your field. */
   cost?: { sacrifice?: number; sacrifice_match?: { name?: string; contains?: string; faction?: string }; hp?: number; presence?: { name?: string; contains?: string; faction?: string } };
-  /** Faction (Phe) id from GET /api/factions; absent for a mercenary (Đánh thuê) and for tokens. */
+  /** Faction (Phe) id from GET /api/factions; absent for a card with no faction and for tokens. */
   faction?: string;
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
   taunt?: boolean;

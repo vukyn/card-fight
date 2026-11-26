@@ -12,7 +12,7 @@ export interface CardsPageApi {
 	getCards: () => Promise<Record<string, CardInfo>>;
 	/** Effect keywords for the detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
-	/** Factions for the filter and the `Phe` line; when absent or failing, the filter offers only `Tất cả` and `Đánh thuê`. */
+	/** Factions for the filter and the `Phe` line; when absent or failing, the filter offers only `Tất cả`. */
 	getFactions?: () => Promise<Faction[]>;
 	/** The account's owned printings; when absent or failing, counts are hidden and the `Sở hữu` filter is off. */
 	getCollection?: () => Promise<Collection>;

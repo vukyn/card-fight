@@ -105,11 +105,11 @@ export const FactionGoblin: Story = {
 	},
 };
 
-/** A card with no faction is a mercenary. */
-export const FactionMercenary: Story = {
+/** A card with no faction has no Phe line. */
+export const FactionNone: Story = {
 	args: { card: card("slime"), art: cardArt(CATALOG, card("slime")) },
 	play: async ({ canvasElement }) => {
-		await expect(pheLine(canvasElement)).toBe("Phe: Đánh thuê");
+		await expect(canvasElement.querySelector("[data-faction]")).toBeNull();
 	},
 };
 

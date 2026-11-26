@@ -63,7 +63,7 @@ Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến
 
 ### Phe
 
-Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** hoặc **Hiệp sĩ**. Lá không thuộc Phe nào là **Đánh thuê**. Token (như Slime con) không thuộc Phe nào.
+Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** hoặc **Hiệp sĩ**. Một lá có thể không thuộc Phe nào, khi đó nó không có dòng Phe. Token (như Slime con) không thuộc Phe nào.
 - "**Phe X**" trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ **Hiến tế (1 Phe Goblin)** của Goblin Queen hay "+1 ATK cho mỗi quái Phe Goblin khác" của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.
 - Phe hiện ở dòng `Phe:` trong khung chi tiết của mọi lá (Tra cứu bài, Bộ deck, cửa hàng, trận đấu), và là bộ lọc `Phe` ở Tra cứu bài và Bộ deck. Phe không in ở mặt lá.
 

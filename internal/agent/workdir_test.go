@@ -392,7 +392,8 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 }
 
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
-// Đánh thuê default and the faction form of Hiện diện / Hiến tế (CRD-005).
+// absence of any label for a card without one, and the faction form of Hiện diện /
+// Hiến tế (CRD-005).
 func TestPromptFactions(t *testing.T) {
 	m := newTestMatch(t, "m-faction")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -405,12 +406,15 @@ func TestPromptFactions(t *testing.T) {
 	}
 	prompt := string(md)
 	for _, s := range []string{
-		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Đánh thuê",
+		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ",
 		`{"faction": "goblin"}`, "quái Phe Goblin",
 	} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
+	}
+	if strings.Contains(prompt, "Đánh thuê") {
+		t.Error("prompt names a label for a card without a faction")
 	}
 	for _, f := range engine.Factions {
 		if !strings.Contains(prompt, f.Label) || !strings.Contains(prompt, `"`+f.ID+`"`) {

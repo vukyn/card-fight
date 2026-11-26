@@ -13,7 +13,7 @@ export interface DecksPageApi {
 	getCards: () => Promise<Record<string, CardInfo>>;
 	/** Effect keywords for the detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
-	/** Factions for the filter; when absent or failing, the filter offers only `Tất cả` and `Đánh thuê`. */
+	/** Factions for the filter; when absent or failing, the filter offers only `Tất cả`. */
 	getFactions?: () => Promise<Faction[]>;
 	getCollection: () => Promise<Collection>;
 	getMyDecks: () => Promise<MyDeckSummary[]>;

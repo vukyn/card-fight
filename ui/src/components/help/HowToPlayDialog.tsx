@@ -458,7 +458,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 				<Bullets
 					items={[
 						<>
-							Mỗi lá thuộc tối đa một <b>Phe</b>: <b>Rồng</b>, <b>Goblin</b>, <b>Rừng</b> hoặc <b>Hiệp sĩ</b>. Lá không thuộc Phe nào là <b>Đánh thuê</b>. Token (như Slime con) không thuộc Phe nào.
+							Mỗi lá thuộc tối đa một <b>Phe</b>: <b>Rồng</b>, <b>Goblin</b>, <b>Rừng</b> hoặc <b>Hiệp sĩ</b>. Một lá có thể không thuộc Phe nào, khi đó nó không có dòng Phe. Token (như Slime con) không thuộc Phe nào.
 						</>,
 						<>
 							&quot;<b>Phe X</b>&quot; trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ <b>Hiến tế (1 Phe Goblin)</b> của Goblin Queen hay &quot;+1 ATK cho mỗi quái Phe Goblin khác&quot; của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.
