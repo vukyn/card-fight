@@ -24,6 +24,7 @@ export interface EffectsLayerProps {
 type Placed = (
 	| { kind: "arrow"; from: DOMRect; to: DOMRect }
 	| { kind: "hit"; at: string; rect: DOMRect; amount: number }
+	| { kind: "heal"; at: string; rect: DOMRect; amount: number }
 	| { kind: "destroy" | "draw" | "summon" | "return"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card }
 	| { kind: "shuffle"; owner: EffectOwner; rect: DOMRect }
 ) & {
@@ -69,6 +70,11 @@ function place(effects: BoardEffect[], root: Element): Placed[] {
 			case "hit": {
 				const at = rect(targetSelector(effect.at));
 				if (at) placed.push({ kind: "hit", at: targetName(effect.at), rect: at, amount: effect.amount, delay: 0 });
+				break;
+			}
+			case "heal": {
+				const at = rect(targetSelector(effect.at));
+				if (at) placed.push({ kind: "heal", at: targetName(effect.at), rect: at, amount: effect.amount, delay: 0 });
 				break;
 			}
 			case "destroy": {
@@ -204,6 +210,31 @@ function Shuffle({ item, reduced }: { item: Extract<Placed, { kind: "shuffle" }>
 	);
 }
 
+/** The HP gained, "+N" rising from the HP box; under reduced motion it only fades in place. */
+function Heal({ item, reduced }: { item: Extract<Placed, { kind: "heal" }>; reduced: boolean }) {
+	const { rect } = item;
+	return (
+		<Text
+			data-effect="heal-amount"
+			data-at={item.at}
+			position="fixed"
+			left={`${rect.left + rect.width / 2}px`}
+			top={`${rect.top - 8}px`}
+			transform="translate(-50%, 0)"
+			fontSize="2xl"
+			fontWeight="800"
+			color="stat.heal"
+			textShadow="0 2px 6px rgba(0, 0, 0, 0.8)"
+			animationName={reduced ? "fadeIn" : "boardRise"}
+			animationDuration={`${EFFECT_MS}ms`}
+			animationTimingFunction="ease-out"
+			animationFillMode={reduced ? "both" : "forwards"}
+		>
+			+{item.amount}
+		</Text>
+	);
+}
+
 /** A shaking red flash over the box that took the hit, and the damage rising from it. */
 function Hit({ item }: { item: Extract<Placed, { kind: "hit" }> }) {
 	const { rect } = item;
@@ -297,6 +328,8 @@ export function EffectsLayer({ effects, reducedMotion, catalog }: EffectsLayerPr
 				if (item.kind === "arrow") return arrowOn ? <ReplayArrow key={key} from={item.from} to={item.to} /> : null;
 				// A shuffle still shows under reduced motion, as a highlight fading in.
 				if (item.kind === "shuffle") return moving ? <Shuffle key={key} item={item} reduced={reduced} /> : null;
+				// The heal number shows under reduced motion too, fading in.
+				if (item.kind === "heal") return moving ? <Heal key={key} item={item} reduced={reduced} /> : null;
 				if (!motionOn) return null;
 				if (item.kind === "hit") return <Hit key={key} item={item} />;
 				return <Flight key={key} item={item} catalog={catalog} />;

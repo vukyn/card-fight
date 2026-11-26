@@ -34,6 +34,20 @@ describe("boardEffects", () => {
 		]);
 	});
 
+	it("a heal rises on the owner's HP box, either seat", () => {
+		const before = view({}, {});
+		const step: Step = {
+			entries: [ev(1, { type: "heal", player: 1, amount: 3, card: card("knight") }), ev(2, { type: "heal", player: 0, amount: 2, card: card("knight") })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "heal", at: "hp-opp", amount: 3 },
+			{ kind: "heal", at: "hp-me", amount: 2 },
+		]);
+	});
+
 	it("an attack on a monster arrows to its slot and hits that slot", () => {
 		const before = view({ field: [unit("knight")] }, { field: [unit("wolf_pup"), unit("archer")] });
 		const step: Step = {
