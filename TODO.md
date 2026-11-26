@@ -59,7 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-032` | open | Phe Rồng: 8 cards approved (Rồng mẹ, Thiên long nhân, Hoả long nhân; Giáp vảy rồng, Tim rồng, Thánh địa loài rồng, Long mộ; trap Lời thề cổ xưa) |
 | `EFX-033` | open | Phe Goblin: 6 cards approved (Baby Goblin, Goblin già làng; Làng goblin, Rìu Goblin, Hiệu triệu khẩn cấp; trap Bẫy goblin) |
 | `EFX-034` | open | Phe Rừng: 8 cards approved (Thần rừng, Tu sĩ rừng, Bụi gai; Mưa rừng, Rễ quấn, Mê cung rừng rậm, Hạt giống sự sống; trap Bẫy dây leo) |
-| `EFX-035` | open | Phe Hiệp sĩ: grow the knight line (Squire → Elite Swordsman / Dark Knight) with spells and cards |
+| `EFX-035` | open | Phe Hiệp sĩ: 6 cards approved (Thị đồng, Kỵ binh, Thống Lĩnh Hiệp sĩ; Lễ phong tước, Khiên hiệp sĩ; trap Lời thách đấu) |
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (nothing needs it yet) |
 | `EFX-039` | open | More effect triggers: on summon and at phase start (nothing needs them yet) |
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua`; open question for decisions with no skip |
@@ -130,6 +130,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-013` | open | Keyword Bay: the monster may attack the opponent's HP directly even while they have monsters (not past Khiêu khích) |
 | `RUL-014` | open | A field effect can make a monster count as 2 sacrifices (Dragon Egg under Thánh địa loài rồng) |
 | `RUL-015` | open | Continuous spells (Liên tục): stay on the field for a set number of turns, with a lasting effect and an upkeep (Mê cung rừng rậm) |
+| `RUL-016` | open | A Hiến tế cost that requires specific named monsters, and a card that cannot be special-summoned (Thống Lĩnh Hiệp sĩ) |
 | `RUL-009` | done | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
 
@@ -421,11 +422,48 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
       **Its identity:** grow a Squire's Thiện/Ác counters and evolve it.
-      **Proposed spells:**
-      - **Lời thề:** +1 Thiện or Ác counter on a Squire.
-      - **Hiệp sĩ đoàn:** search a Squire from the deck.
-      **Gaps:** more Squire-like starters, and a reason to mix Thiện and Ác.
+      **The gaps were** more Squire-like starters, and a reason to mix Thiện and Ác. Thị đồng and Thống Lĩnh Hiệp sĩ below answer them.
       `CRD-005` shipped: `faction = "knight"` matches a Hiệp sĩ.
+
+      **The card list (owner, 2026-11-27).**
+      - The owner asked for about 9 cards in all: today's 3 plus 6. I proposed them and the owner approved.
+      - Stats and rarities are my proposal. All are `faction: knight`.
+      - This replaces the earlier spell ideas (Lời thề, Hiệp sĩ đoàn).
+      - Kiếm sắt fits the theme but stays Đánh thuê (no faction).
+
+      | card | type | stats / rarity | text | engine |
+      | --- | --- | --- | --- | --- |
+      | **Thị đồng** | monster | 2/2, common | Bị phá: Triệu hồi ĐB 1 Squire từ deck. | ready: like Wolf Pup (`EFX-030`) |
+      | **Kỵ binh** | monster | 5/3, rare | Khi tấn công: quái bị tấn công −3 DEF trong trận đó. | ready: `on_attack` |
+      | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
+      | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | needs `EFX-042` (`add_counter` on a chosen unit when cast) |
+      | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | needs `EFX-041` (faction limit + a granted keyword; `taunt` here, beside Giáp vảy rồng's `undying`) |
+      | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | needs `RUL-012`, plus redirecting an attack |
+
+      **Reserve, not in the 9:** **Lời tuyên chiến** (Tức thì): "Chọn 1 quái Phe Hiệp sĩ của bạn: được tấn công thêm 1 lần lượt này." It needs `grant_extra_attack` when cast, on a chosen unit (today `per_turn` on the source only).
+
+      **Owner decisions (2026-11-27):**
+      - **The legendary is named "Thống Lĩnh Hiệp sĩ"** (first proposed as "Hiệp sĩ Cân bằng"; the owner wanted a more heroic name).
+        - It merges both branches (Elite's aura, Dark Knight's attack modifier), so a Squire deck has a reason to grow both Thiện and Ác.
+        - 9/8 with both effects is the strongest card of the faction. The owner judged it fair because it costs two epics.
+
+      **Build order:**
+      1. Thị đồng, Kỵ binh (ready).
+      2. `EFX-042` (Lễ phong tước), `EFX-041` (Khiên hiệp sĩ), `RUL-016` (Thống Lĩnh Hiệp sĩ).
+      3. Lời thách đấu comes with `RUL-012`.
+
+      Each new card needs art and its prompt record.
+
+- [ ] `RUL-016` **A Hiến tế cost can name at most one filter (`sacrifice_match`: one name, substring or faction), so no card can require two different named monsters.**
+      Raised 2026-11-27 for Thống Lĩnh Hiệp sĩ (`EFX-035`): "Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight."
+
+      **Wanted:**
+      - A cost form that lists exact requirements, for example `cost: { sacrifice_all: [{ name: "Elite Swordsman" }, { name: "Dark Knight" }] }`.
+      - The sacrifice-set listing (`RUL-005`) keeps only sets that match each requirement with a distinct unit. A token never matches a name it does not carry.
+      - "Chỉ Triệu hồi thường" means it cannot be special-summoned either. Decide whether that is a separate card-data flag (`no_special_summon`) or implied by this cost. Proposed: a flag, since Triệu hồi ĐB ignores costs (`EFX-009`).
+      - The UI sacrifice step shows the named requirements.
+      - Combine with `RUL-014`'s weights only if a card ever needs both.
+      → `internal/engine/actions.go` (sacrifice sets), `internal/cards/cards.go` (cost parsing), `internal/engine/effects.go` (`summon_card` refusing a no-special card), the UI sacrifice step.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.
