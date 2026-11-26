@@ -1,5 +1,7 @@
 export * from "./ActionMenu";
 export * from "./CounterPills";
+export * from "./EnvZone";
+export * from "./EquipMark";
 export * from "./FieldRow";
 export * from "./FieldZone";
 export * from "./Hand";
@@ -7,4 +9,6 @@ export * from "./PhaseBar";
 export * from "./PileZone";
 export * from "./PlayerStrip";
 export * from "./ReplayArrow";
-export { ZONE_SIZE } from "./zone";
+export * from "./SpellRow";
+export * from "./SpellZone";
+export { ENV_ZONE, SPELL_ZONE, ZONE_SIZE } from "./zone";

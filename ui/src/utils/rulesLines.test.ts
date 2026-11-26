@@ -101,4 +101,10 @@ describe("rulesLines with several effects", () => {
 		expect(hasRules({ ...vanilla, effects: [{ trigger: "kill", text: "+1 ATK." }] })).toBe(true);
 		expect(hasRules(vanilla)).toBe(false);
 	});
+	it("counts a field spell's plain text as rules, and lists it as one line", () => {
+		const sword = { ...vanilla, type: "spell" as const, spell: "equip" as const, text: "Quái được trang bị +2 ATK.", equip: { atk: 2 } };
+		expect(hasRules(sword)).toBe(true);
+		expect(hasRules({ ...sword, text: "  " })).toBe(false);
+		expect(rulesLines(sword, KEYWORDS)).toEqual(["Quái được trang bị +2 ATK."]);
+	});
 });

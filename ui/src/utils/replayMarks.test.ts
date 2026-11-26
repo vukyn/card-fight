@@ -5,7 +5,7 @@ import { replayMarks } from "./replayMarks";
 import type { Step } from "./replay";
 
 const unit = (id: string): Unit => ({ card: card(id), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false });
-const side = (field: (Unit | null)[]) => ({ hp: 30, deck_count: 20, hand_count: 3, field, discard: [] });
+const side = (field: (Unit | null)[]) => ({ hp: 30, deck_count: 20, hand_count: 3, field, discard: [], spells: [null, null, null] });
 const view = (mine: string[], theirs: string[]): PlayerView => ({
 	you: 0,
 	turn: 4,
@@ -19,6 +19,15 @@ const view = (mine: string[], theirs: string[]): PlayerView => ({
 const ev = (seq: number, over: Partial<GameEvent>): GameEvent => ({ seq, turn: 4, player: 1, type: "attack", ...over });
 
 describe("replayMarks", () => {
+	it("a field spell Claude cast points at the zone it went to", () => {
+		const sword = card("iron_sword");
+		const cast = ev(1, { type: "cast", card: sword, target: card("archer"), detail: "equip", zone: "2", slot: 0, reason: "Tăng ATK." });
+		const step: Step = { entries: [cast], view: view([], ["archer"]), legal: [], before: view([], ["archer"]) };
+		expect(replayMarks(step)).toEqual({ event: cast, usedCard: sword, from: { row: "oppSpells", idx: 2 } });
+		const env = ev(1, { type: "cast", card: card("ancient_forest"), detail: "environment", zone: "env" });
+		expect(replayMarks({ ...step, entries: [env] })?.from).toEqual({ row: "oppEnv", idx: 0 });
+	});
+
 	it("an attack points from the attacker to its target in the view before the step", () => {
 		const before = view(["wolf_pup", "knight"], ["slime", "archer"]);
 		// The target died: it is missing from the step's own view.

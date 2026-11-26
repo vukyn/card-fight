@@ -63,7 +63,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
 	return out;
 }
 
-/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bất tử, Thu hồi, self-destruct, then one per effect. */
+/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): string[] {
 	const lines: string[] = [];
 	const parts = costParts(card, factions);
@@ -79,10 +79,12 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 		const body = effect.text.trim();
 		if (body) lines.push(effectLine(effect.trigger, body, keywords));
 	}
+	const text = card.text?.trim();
+	if (text) lines.push(text);
 	return lines;
 }
 
-/** Whether a card has anything to print: a taunt, Bất tử, Thu hồi, a cost, a self-destruct condition or an effect body. */
+/** Whether a card has anything to print: a taunt, Bất tử, Thu hồi, a cost, a self-destruct condition, an effect body or a field spell's text. */
 export function hasRules(card: Card): boolean {
 	return (
 		!!card.taunt ||
@@ -90,6 +92,7 @@ export function hasRules(card: Card): boolean {
 		!!card.recall ||
 		costParts(card).length > 0 ||
 		!!card.self_destruct?.length ||
-		!!card.effects?.some((effect) => effect.text.trim())
+		!!card.effects?.some((effect) => effect.text.trim()) ||
+		!!card.text?.trim()
 	);
 }

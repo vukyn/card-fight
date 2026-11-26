@@ -17,7 +17,7 @@ export interface RulesTextProps {
 
 /**
  * A card's rules as one flowing paragraph, items separated by " · " in order: summon cost, taunt, Bất tử, Thu hồi,
- * self-destruct conditions, then one item per effect. Each keyword is coloured bold text with its tooltip; without the
+ * self-destruct conditions, one item per effect, then a field spell's `text` (plain: an equip or environment has no effects). Each keyword is coloured bold text with its tooltip; without the
  * keyword catalogue the same labels are plain text, and the effect body is always drawn.
  */
 export function RulesText({ card, keywords, factions, tone = "dark" }: RulesTextProps) {
@@ -57,6 +57,8 @@ export function RulesText({ card, keywords, factions, tone = "dark" }: RulesText
 		const body = effect.text.trim();
 		if (body) items.push(<EffectText trigger={effect.trigger} text={body} keywords={keywords} />);
 	}
+	const text = card.text?.trim();
+	if (text) items.push(text);
 
 	return (
 		<KeywordToneContext.Provider value={tone}>

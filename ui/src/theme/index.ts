@@ -40,6 +40,11 @@ const config = defineConfig({
 				from: { opacity: "0" },
 				to: { opacity: "1" },
 			},
+			// A spell leaving its zone under reduced motion: the zone's highlight fades away in place.
+			fadeOut: {
+				from: { opacity: "1" },
+				to: { opacity: "0" },
+			},
 			packZoom: {
 				from: { transform: "translateY(48px) scale(0.55)", opacity: "0" },
 				"70%": { transform: "translateY(-4px) scale(1.04)", opacity: "1" },

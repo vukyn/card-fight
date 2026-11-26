@@ -115,7 +115,9 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 func (g *Game) castField(p PlayerID, act *Action, c Card) {
 	if c.Spell == SpellEquip {
 		z, target := g.freeSpellSlot(p), act.FieldIdx
-		g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z)})
+		// Target names the equipped monster (public: it is on the field), for the log line.
+		monster := g.fields[p][target].Card
+		g.emit(Event{Player: p, Type: EvCast, Card: &c, Target: &monster, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z)})
 		g.spells[p][z] = &SpellSlot{Card: c, EquipTo: target}
 		return
 	}

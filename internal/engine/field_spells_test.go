@@ -78,6 +78,10 @@ func TestEquipCast(t *testing.T) {
 		if e.Type == EvCast && (e.Zone != "1" || e.Slot == nil || *e.Slot != 2 || e.Card.ID != "iron_sword") {
 			t.Fatalf("cast event %+v", e)
 		}
+		// The equipped monster is named on the event, so a log line can say who got it.
+		if e.Type == EvCast && (e.Target == nil || e.Target.ID != g.fields[0][2].Card.ID) {
+			t.Fatalf("cast event target %+v, want %+v", e.Target, g.fields[0][2].Card)
+		}
 	}
 	if g.summoned || len(g.discard[0]) != 0 {
 		t.Fatalf("summoned %v discard %v", g.summoned, g.discard[0])

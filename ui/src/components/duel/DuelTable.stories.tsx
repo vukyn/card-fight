@@ -412,9 +412,13 @@ function unit(id: string, stance: Stance, attacked = false): Unit {
 	return { card: card(id), stance, summoned_turn: 1, attacked, stance_changed: false };
 }
 
+/** Three Kiếm sắt on a side's monsters 0, 0 and 1: a full Phép/Bẫy row. */
+const fullSpells = () => [0, 0, 1].map((equipTo) => ({ card: card("iron_sword"), equip_to: equipTo }));
+
 /**
  * Worst case for fit: a 5-slot ruleset, both fields full with defense cards lying
- * sideways, a 6-card hand and both discard piles in use.
+ * sideways, both Phép/Bẫy rows and environment zones full, a 6-card hand and both
+ * discard piles in use.
  */
 export const FiveSlots: Story = {
 	args: {
@@ -434,9 +438,13 @@ export const FiveSlots: Story = {
 					unit("long_name_hero", "attack"),
 				],
 				discard: [card("slime")],
+				spells: fullSpells(),
+				env: card("ancient_forest"),
 			},
 			opponent: {
 				...full.view.opponent,
+				spells: fullSpells(),
+				env: card("ancient_forest"),
 				hand_count: 7,
 				field: [
 					unit("shield_bearer", "defense"),
@@ -547,3 +555,150 @@ export const AttackedWithExtraAttack: Story = {
 		await expect(face).not.toHaveAttribute("data-state", "used");
 	},
 };
+
+// Field spells (RUL-011) on main1: your Kiếm sắt on your Wolf Pup (zone 0) and your Rừng cổ thụ; Claude's Archer
+// in its slot 2 with a Kiếm sắt (zone 1), and its own Rừng cổ thụ. ATK bonuses are the server's `atk_aura`: Wolf Pup and Stone Golem
+// (Phe Rừng) get +1 from each forest, the Wolf Pup +2 more from its sword, the Archer +2 from its sword.
+const sword = card("iron_sword");
+const forest = card("ancient_forest");
+const withAura = (entry: Unit | null, aura: number): Unit | null => (entry && aura > 0 ? { ...entry, atk_aura: aura } : entry);
+const spellsView = {
+	...main1.view,
+	me: {
+		...main1.view.me,
+		field: main1.view.me.field.map((entry, index) => withAura(entry, index === 0 ? 4 : index === 1 ? 2 : 0)),
+		spells: [{ card: sword, equip_to: 0 }, null, null],
+		env: forest,
+	},
+	opponent: {
+		...main1.view.opponent,
+		field: withSlot(main1.view.opponent.field, 1, { ...unit("archer", "attack"), atk_aura: 2 }),
+		spells: [null, { card: sword, equip_to: 1 }, null],
+		env: forest,
+	},
+};
+
+const rect = (root: HTMLElement, selector: string) => {
+	const found = root.querySelector<HTMLElement>(selector);
+	if (!found) throw new Error(`missing ${selector}`);
+	return found.getBoundingClientRect();
+};
+
+/**
+ * The board layout with spells: each side's Phép/Bẫy row sits away from the centre (under your monsters, above
+ * Claude's), lined up with the monster row; the environment zone sits beside the monsters, next to the pile column;
+ * an equip carries the same badge as its monster.
+ */
+async function expectSpellLayout(root: HTMLElement) {
+	await expectNoPageScroll();
+	const myRow = rect(root, '[data-region="myField"] [role="list"][aria-label="Field của bạn"]');
+	const mySpells = rect(root, '[data-region="mySpells"]');
+	const oppRow = rect(root, '[data-region="oppField"] [role="list"][aria-label="Field đối thủ"]');
+	const oppSpells = rect(root, '[data-region="oppSpells"]');
+	await expect(mySpells.top).toBeGreaterThanOrEqual(myRow.bottom);
+	await expect(oppSpells.bottom).toBeLessThanOrEqual(oppRow.top);
+	await expect(rect(root, '[data-region="hand"]').top).toBeGreaterThanOrEqual(mySpells.bottom);
+	// Zone n lines up with monster slot n.
+	for (const [spells, field] of [
+		["mySpells", "myField"],
+		["oppSpells", "oppField"],
+	]) {
+		const zone = rect(root, `[data-region="${spells}"] [data-spell-zone="1"]`);
+		const slot = rect(root, `[data-region="${field}"] [data-zone="1"]`);
+		await expect(Math.abs(zone.left + zone.width / 2 - (slot.left + slot.width / 2))).toBeLessThan(1);
+	}
+	// The environment zone: between the left pile and the monsters, on the monster row.
+	for (const [env, field, pile] of [
+		["myEnv", "myField", "deck"],
+		["oppEnv", "oppField", "discard"],
+	]) {
+		const zone = rect(root, `[data-region="${env}"] [data-spell-zone="0"]`);
+		const slot = rect(root, `[data-region="${field}"] [data-zone="0"]`);
+		await expect(zone.right).toBeLessThanOrEqual(slot.left);
+		await expect(zone.left).toBeGreaterThanOrEqual(rect(root, `[data-region="${field}"] [data-pile="${pile}"]`).right);
+		await expect(Math.abs(zone.top + zone.height / 2 - (slot.top + slot.height / 2))).toBeLessThan(1);
+	}
+}
+
+/** Spells on both sides of the table, the cursor on your hand. */
+export const SpellsBothSides: Story = {
+	args: { ...fromScenario(main1), view: spellsView, cursor: { row: "hand", idx: 0 } },
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		await expectSpellLayout(canvasElement);
+		const canvas = within(canvasElement);
+		// The equip link: the same badge on the spell's zone and on its monster, both named in words.
+		await expect(canvasElement.querySelector('[data-region="mySpells"] [data-spell-zone="0"] [data-equip-mark="0"]')).not.toBeNull();
+		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="0"] [data-equip-mark="0"]')).not.toBeNull();
+		await expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="1"] [data-equip-mark="1"]')).not.toBeNull();
+		await expect(within(canvas.getByRole("list", { name: "Phép/Bẫy của bạn" })).getAllByRole("listitem")[0]).toHaveTextContent("Phép 1, Kiếm sắt, Lá Phép Trang bị, trang bị cho Ô 1 (Wolf Pup)");
+		await expect(within(canvas.getByRole("list", { name: "Field của bạn" })).getAllByRole("listitem")[0]).toHaveTextContent("Trang bị: Kiếm sắt");
+		await expect(canvas.getByRole("group", { name: "Môi trường đối thủ" })).toHaveTextContent("Rừng cổ thụ");
+		// Empty zones are only a faint outline.
+		await expect(canvasElement.querySelectorAll('[data-region="mySpells"] [data-spell-zone]:not([data-filled])')).toHaveLength(2);
+	},
+};
+
+/** SpellsBothSides at 1280×720: the two spell rows still fit the smallest desktop. */
+export const SpellsBothSidesLaptop: Story = {
+	...SpellsBothSides,
+	globals: LAPTOP,
+	play: async (context) => {
+		await expectViewport(1280, 720);
+		await SpellsBothSides.play?.(context);
+	},
+};
+
+/** SpellsBothSides at 1024×768: the environment zone and both piles fit beside the monster row. */
+export const SpellsBothSidesTablet: Story = {
+	...SpellsBothSides,
+	globals: TABLET,
+	play: async (context) => {
+		await expectViewport(1024, 768);
+		await SpellsBothSides.play?.(context);
+	},
+};
+
+/** View mode on Claude's equip: the detail shows the spell and the monster it is on. */
+export const SpellZoneDetail: Story = {
+	args: { ...fromScenario(main1), view: spellsView, cursor: { row: "oppSpells", idx: 1 }, viewing: true },
+	play: async ({ canvasElement }) => {
+		const detail = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
+		await expect(detail).toHaveTextContent("Quái được trang bị +2 ATK.");
+		await expect(detail).toHaveTextContent("Trang bị cho Ô 2 (Archer)");
+		await expect(canvasElement.querySelector('[data-region="oppSpells"] [data-spell-zone="1"]')).toHaveAttribute("aria-current", "true");
+	},
+};
+
+/** View mode on your equipped Wolf Pup: the detail lists its equip, and its ATK counts the bonuses. */
+export const EquippedUnitDetail: Story = {
+	args: { ...fromScenario(main1), view: spellsView, cursor: { row: "myField", idx: 0 }, viewing: true },
+	play: async ({ canvasElement }) => {
+		const detail = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
+		await expect(detail).toHaveTextContent("Trang bị: Kiếm sắt");
+		await expect(detail).toHaveTextContent("ATK 6(2+4)");
+	},
+};
+
+// Your Kiếm sắt in hand, two monsters it may go on.
+const equipView = { ...spellsView, me: { ...spellsView.me, hand: [sword, ...(spellsView.me.hand ?? [])], hand_count: 4 } };
+const equipCast = (slot: number): Action => ({ id: `cast:0:${slot}`, type: "cast", hand_idx: 0, field_idx: slot, attacker_idx: -1, target_idx: -1, grave_idx: -1, direct: false, stance: "" });
+
+/** The equip target step: your monsters its casts name are lit, the cursor on the first; the hint says what to do. */
+export const EquipTargetStep: Story = {
+	args: {
+		...fromScenario(main1),
+		view: equipView,
+		legal: [equipCast(0), equipCast(1), ...main1.legal.filter((action) => action.type === "end_turn")],
+		cursor: { row: "myField", idx: 0 },
+		equipping: { handIdx: 0, slots: [0, 1] },
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-equip-target]')).toHaveLength(2);
+		await expect(canvasElement).toHaveTextContent("Chọn quái để trang bị");
+		const detail = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
+		await expect(detail).toHaveTextContent("Kiếm sắt");
+	},
+};
+

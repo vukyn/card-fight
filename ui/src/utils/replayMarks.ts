@@ -1,5 +1,6 @@
 import type { CursorPos } from "@/components/duel";
 import type { Card, GameEvent, Unit } from "@/types";
+import { zonePos } from "./boardEffects";
 import { AGENT_MOVES, type Step } from "./replay";
 
 export interface ReplayMarks {
@@ -47,6 +48,10 @@ export function replayMarks(step: Step): ReplayMarks | undefined {
 			to: attack.target ? (toIdx === undefined ? undefined : { row: "myField", idx: toIdx }) : "hp",
 		};
 	}
+
+	// A field spell Claude cast points at the zone it now holds.
+	const cast = step.entries.find((entry) => entry.type === "cast" && byAgent(entry) && zonePos("opponent", entry.zone) !== undefined);
+	if (cast) return { event, usedCard: cast.card, from: zonePos("opponent", cast.zone) };
 
 	const used = step.entries.find((entry) => (entry.type === "summon" || entry.type === "change_stance") && byAgent(entry));
 	// A summon names its slot; a stance change is found by card id.

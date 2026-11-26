@@ -356,3 +356,64 @@ export const ReducedMotion: Story = {
 	},
 	play: expectNoMotion,
 };
+
+// Field spells (RUL-011): after your Kiếm sắt went on your first monster, from the middle of your hand, and Claude's
+// Rừng cổ thụ sits in its environment zone.
+const sword = card("iron_sword");
+const forest = card("ancient_forest");
+const castDone: PlayerView = {
+	...battle.view,
+	me: { ...battle.view.me, hand: [card("goblin_scout"), card("long_name_hero")], hand_count: 2, spells: [null, { card: sword, equip_to: 0 }, null] },
+	opponent: { ...battle.view.opponent, env: forest },
+};
+const SPELL_CASTS: BoardEffect[] = [
+	{ kind: "cast", owner: "me", to: { row: "mySpells", idx: 1 }, card: sword, handIdx: 1, handCount: 3 },
+	{ kind: "cast", owner: "opponent", to: { row: "oppEnv", idx: 0 }, card: forest },
+];
+
+/**
+ * Field spells cast: your equip flies face up from its place in your hand down to its Phép/Bẫy zone, which fades in
+ * under it; Claude's environment leaves its hand face down and turns face up as it lands in its environment zone.
+ */
+export const SpellCast: Story = {
+	args: { ...fromScenario(battle, castDone), effects: SPELL_CASTS },
+	play: async () => {
+		const mine = '[data-effect="cast"][data-owner="me"]';
+		await waitFor(() => expect(query(`${mine} [data-card="iron_sword"]`)).not.toBeNull());
+		// The spell row sits under your monsters, nearer the hand than the field: still a flight up.
+		await expect(parseFloat(query(mine)!.style.getPropertyValue("--fly-y"))).toBeLessThan(0);
+		await expect(runs(query('[data-region="mySpells"] [data-spell-zone="1"]'), "boardLand")).toBe(true);
+		const theirs = '[data-effect="cast"][data-owner="opponent"]';
+		await expect(query(`${theirs} [data-card="ancient_forest"]`)).toBeNull();
+		await waitFor(() => expect(query(`${theirs} [data-card="ancient_forest"]`)).not.toBeNull());
+		await expectPlaysOnce(mine, "boardSummon");
+	},
+};
+
+// After Gió lốc: Claude's equip is gone from its zone 0 and tops its graveyard.
+const swordGone: PlayerView = { ...battle.view, opponent: { ...battle.view.opponent, discard: [sword] } };
+const SPELL_DESTROY: BoardEffect = { kind: "destroy", from: { row: "oppSpells", idx: 0 }, owner: "opponent", card: sword };
+
+/** A spell destroyed: a copy flies from its Phép/Bẫy zone to its owner's graveyard, as a destroyed monster does. */
+export const SpellDestroy: Story = {
+	args: { ...fromScenario(battle, swordGone), effects: [SPELL_DESTROY] },
+	play: async () => {
+		const flight = '[data-effect="destroy"][data-owner="opponent"]';
+		await waitFor(() => expect(query(`${flight} [data-card="iron_sword"]`)).not.toBeNull());
+		// Claude's graveyard is left of its row.
+		await expect(parseFloat(query(flight)!.style.getPropertyValue("--fly-x"))).toBeLessThan(0);
+		await expectPlaysOnce(flight, "boardFly");
+	},
+};
+
+/** Reduced motion: no spell flies; the zone a spell lands in fades a highlight in, the zone it leaves fades one out. */
+export const ReducedMotionSpellZones: Story = {
+	args: { ...fromScenario(battle, { ...castDone, opponent: { ...castDone.opponent, discard: [sword] } }), reducedMotion: true, effects: [SPELL_CASTS[0], SPELL_DESTROY] },
+	play: async () => {
+		await waitFor(() => expect(runs(query('[data-effect="zone-fade"][data-fade="in"][data-owner="me"]'), "fadeIn")).toBe(true));
+		await expect(runs(query('[data-effect="zone-fade"][data-fade="out"][data-owner="opponent"]'), "fadeOut")).toBe(true);
+		await expect(query('[data-effect="cast"]')).toBeNull();
+		await expect(query('[data-effect="destroy"]')).toBeNull();
+		await waitFor(() => expect(query('[data-effect="zone-fade"]')).toBeNull(), { timeout: 1000 });
+	},
+};

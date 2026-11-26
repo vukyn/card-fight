@@ -1,6 +1,6 @@
 import type { Action, PlayerView } from "@/types";
 import type { CursorPos } from "@/components/duel";
-import { FIELD_SLOTS } from "@/consts";
+import { FIELD_SLOTS, SPELL_SLOTS } from "@/consts";
 
 type Row = CursorPos["row"];
 
@@ -8,7 +8,8 @@ type Row = CursorPos["row"];
  * What the cursor is doing: moving over stops, inside a card's menu, picking an attack target,
  * picking the empty slot a summon lands in (`slots` are slot ids, `menuAt` the hand card; `chosen`
  * is the sacrifice already made, when the summon costs monsters), choosing the monsters a summon
- * sacrifices, or only viewing cards.
+ * sacrifices, picking the monster an equip spell goes on (`slots` are your monster slots its legal
+ * casts name), or only viewing cards.
  */
 export type CursorMode =
 	| { kind: "browse" }
@@ -28,6 +29,7 @@ export type CursorMode =
 			idx: number;
 			menuAt: CursorPos;
 	  }
+	| { kind: "equip"; handIdx: number; slots: number[]; idx: number; menuAt: CursorPos }
 	| { kind: "view"; back: CursorPos };
 
 export type CursorState = { pos: CursorPos; mode: CursorMode };
@@ -36,8 +38,17 @@ export type CursorEvent = "left" | "right" | "up" | "down" | "enter" | "esc" | "
 
 export type CursorCtx = { view: PlayerView; legal: Action[] };
 
-/** Rows in screen order, top to bottom; `up`/`down` walk this list. `oppHp` is only a target. */
-const ROWS: Row[] = ["oppField", "myField", "hand", "buttons"];
+/**
+ * Lines of the table in screen order, top to bottom; `up`/`down` walk them, `left`/`right` walk the
+ * stops of one line. An environment zone shares its monster row's line, left of slot 0 (`column`).
+ * `oppHp` is only a target.
+ */
+const LINES: Row[][] = [["oppSpells"], ["oppEnv", "oppField"], ["myEnv", "myField"], ["mySpells"], ["hand"], ["buttons"]];
+
+const lineOf = (row: Row) => (row === "oppHp" ? 1 : LINES.findIndex((line) => line.includes(row)));
+
+/** Horizontal place of a stop within its line: the environment zone sits before slot 0. */
+const column = (pos: CursorPos) => (pos.row === "myEnv" || pos.row === "oppEnv" ? -1 : pos.idx);
 
 /** Phase buttons in their fixed slots; a slot index is the `buttons` stop index. */
 const BUTTON_TYPES: Action["type"][] = ["to_battle", "end_battle", "end_turn"];
@@ -48,12 +59,16 @@ const START_ROWS: Row[] = ["hand", "myField", "buttons", "oppField"];
 /** Slot ids holding a unit; empty slots are never a stop of their own. */
 const filled = (field: PlayerView["me"]["field"]) =>
 	field.slice(0, FIELD_SLOTS).flatMap((unit, index) => (unit ? [index] : []));
+/** Phép/Bẫy zones holding a card; like slots, an empty zone is never a stop. */
+const filledSpells = (spells: PlayerView["me"]["spells"] | undefined) =>
+	(spells ?? []).slice(0, SPELL_SLOTS).flatMap((zone, index) => (zone ? [index] : []));
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const uniqueSorted = (xs: number[]) => [...new Set(xs)].sort((a, b) => a - b);
 
 /**
  * The stops of each row. With an empty `legal` (not your turn, or the game is over) every
- * visible card is a stop so it can be inspected; otherwise only places that hold a legal action.
+ * visible card is a stop so it can be inspected (the spell and environment zones included);
+ * otherwise only places that hold a legal action, and a spell zone never holds one.
  */
 export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, number[]> {
 	if (legal.length === 0) {
@@ -63,6 +78,10 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 			oppField: filled(view.opponent.field),
 			oppHp: [],
 			buttons: [],
+			mySpells: filledSpells(view.me.spells),
+			oppSpells: filledSpells(view.opponent.spells),
+			myEnv: view.me.env ? [0] : [],
+			oppEnv: view.opponent.env ? [0] : [],
 		};
 	}
 	const hand: number[] = [];
@@ -80,6 +99,10 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 		oppField: [],
 		oppHp: [],
 		buttons: uniqueSorted(buttons.filter((i) => i >= 0)),
+		mySpells: [],
+		oppSpells: [],
+		myEnv: [],
+		oppEnv: [],
 	};
 }
 
@@ -87,14 +110,21 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
  * The menu entries of one stop, in `legal` order. All attacks of one attacker collapse into a
  * single entry (its first attack), which opens target picking instead of being sent. Likewise
  * the summons of one hand card collapse into one entry per stance (its first summon), which
- * opens slot picking when there is more than one empty slot. A discard or a cast is one entry,
- * sent as is.
+ * opens slot picking when there is more than one empty slot. The casts of one equip spell (one
+ * per target monster) collapse into one entry, which opens the target step when there is more
+ * than one target. A discard or any other cast is one entry, sent as is.
  */
 export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 	switch (pos.row) {
 		case "hand": {
 			const stances = new Set<string>();
+			let equipSeen = false;
 			return legal.filter((a) => {
+				if (a.type === "cast" && a.field_idx >= 0) {
+					if (a.hand_idx !== pos.idx || equipSeen) return false;
+					equipSeen = true;
+					return true;
+				}
 				if (a.type === "discard" || a.type === "cast") return a.hand_idx === pos.idx;
 				if (a.type !== "summon" || a.hand_idx !== pos.idx || stances.has(a.stance)) return false;
 				stances.add(a.stance);
@@ -125,6 +155,21 @@ function attackTargets(attackerIdx: number, legal: Action[]): { pos: CursorPos; 
 			pos: a.direct ? { row: "oppHp", idx: 0 } : { row: "oppField", idx: a.target_idx },
 			action: a,
 		}));
+}
+
+/** The casts of one equip spell in hand: one per monster it may go on, in `legal` order. */
+function equipCastsOf(handIdx: number, legal: Action[]): Action[] {
+	return legal.filter((a) => a.type === "cast" && a.hand_idx === handIdx && a.field_idx >= 0);
+}
+
+/** The hand card's menu again, focused on its cast entry. */
+function menuAtCast(at: CursorPos, legal: Action[]): CursorState {
+	const actions = actionsAt(at, legal);
+	const focusedIdx = Math.max(
+		actions.findIndex((a) => a.type === "cast"),
+		0,
+	);
+	return { pos: at, mode: { kind: "menu", at, actions, focusedIdx } };
 }
 
 /** The summons of one hand card in one stance: one per empty slot, in `legal` order. */
@@ -163,15 +208,27 @@ function nearest(stops: number[], idx: number): number {
 	return stops.reduce((best, s) => (Math.abs(s - idx) < Math.abs(best - idx) ? s : best), stops[0]);
 }
 
-/** `pos` if it is still a stop, else the nearest stop: same row first, then the closest row. */
+/** The stops of one line, left to right. */
+function lineStops(line: Row[], stops: Record<Row, number[]>): CursorPos[] {
+	return line.flatMap((row) => stops[row].map((idx) => ({ row, idx }))).sort((a, b) => column(a) - column(b));
+}
+
+/** The stop of `line` nearest to `pos` horizontally; ties go to the left one. */
+function nearestIn(line: CursorPos[], pos: CursorPos): CursorPos {
+	const x = column(pos);
+	return line.reduce((best, s) => (Math.abs(column(s) - x) < Math.abs(column(best) - x) ? s : best), line[0]);
+}
+
+/** `pos` if it is still a stop, else the nearest stop: same row first, then its line, then the closest line. */
 function anchor(pos: CursorPos, stops: Record<Row, number[]>): CursorPos {
 	if (stops[pos.row].length > 0) return { row: pos.row, idx: nearest(stops[pos.row], pos.idx) };
-	const at = ROWS.indexOf(pos.row);
-	const rows = ROWS.filter((r) => stops[r].length > 0).sort(
-		(a, b) => Math.abs(ROWS.indexOf(a) - at) - Math.abs(ROWS.indexOf(b) - at),
-	);
-	if (rows.length === 0) return pos;
-	return { row: rows[0], idx: nearest(stops[rows[0]], pos.idx) };
+	const at = lineOf(pos.row);
+	const lines = LINES.map((line) => lineStops(line, stops))
+		.map((line, index) => ({ line, distance: Math.abs(index - at) }))
+		.filter(({ line }) => line.length > 0)
+		.sort((a, b) => a.distance - b.distance);
+	if (lines.length === 0) return pos;
+	return nearestIn(lines[0].line, pos);
 }
 
 /** Where the cursor starts for a new `legal`: the first stop, hand first. */
@@ -184,17 +241,17 @@ export function initialCursor(view: PlayerView, legal: Action[]): CursorState {
 const browse = (pos: CursorPos): CursorState => ({ pos, mode: { kind: "browse" } });
 
 function moveBrowse(pos: CursorPos, e: "left" | "right" | "up" | "down", stops: Record<Row, number[]>): CursorPos {
+	const at = lineOf(pos.row);
 	if (e === "left" || e === "right") {
-		const row = stops[pos.row];
-		const at = row.indexOf(pos.idx);
-		if (at < 0) return anchor(pos, stops);
-		const next = row[at + (e === "right" ? 1 : -1)];
-		return next === undefined ? pos : { row: pos.row, idx: next };
+		const line = at >= 0 ? lineStops(LINES[at], stops) : [];
+		const here = line.findIndex((stop) => stop.row === pos.row && stop.idx === pos.idx);
+		if (here < 0) return anchor(pos, stops);
+		return line[here + (e === "right" ? 1 : -1)] ?? pos;
 	}
 	const step = e === "down" ? 1 : -1;
-	for (let r = ROWS.indexOf(pos.row) + step; r >= 0 && r < ROWS.length; r += step) {
-		const row = stops[ROWS[r]];
-		if (row.length > 0) return { row: ROWS[r], idx: nearest(row, pos.idx) };
+	for (let l = at + step; l >= 0 && l < LINES.length; l += step) {
+		const line = lineStops(LINES[l], stops);
+		if (line.length > 0) return nearestIn(line, pos);
 	}
 	return pos;
 }
@@ -214,8 +271,8 @@ export function cursorReducer(
 	const viewStops = cursorStops(ctx.view, []);
 	if (typeof e === "object") {
 		if (mode.kind === "view") return { state: { pos: anchor(s.pos, viewStops), mode } };
-		// The slot step sits on an empty slot, never a stop: go back to its hand card.
-		return { state: browse(anchor(mode.kind === "slot" || mode.kind === "sacrifice" ? mode.menuAt : s.pos, stops)) };
+		// The slot and target steps sit on slots that are not stops: go back to their hand card.
+		return { state: browse(anchor(mode.kind === "slot" || mode.kind === "sacrifice" || mode.kind === "equip" ? mode.menuAt : s.pos, stops)) };
 	}
 	if (e === "view") {
 		if (mode.kind === "view") return { state: browse(anchor(mode.back, stops)) };
@@ -224,7 +281,7 @@ export function cursorReducer(
 				? mode.at
 				: mode.kind === "target"
 					? { row: "myField", idx: mode.attackerIdx }
-					: mode.kind === "slot" || mode.kind === "sacrifice"
+					: mode.kind === "slot" || mode.kind === "sacrifice" || mode.kind === "equip"
 						? mode.menuAt
 						: s.pos;
 		return { state: { pos: anchor(s.pos, viewStops), mode: { kind: "view", back } } };
@@ -276,6 +333,15 @@ export function cursorReducer(
 				};
 			}
 			if (!ctx.legal.some((a) => a.id === action.id)) return stale;
+			if (action.type === "cast" && action.field_idx >= 0) {
+				// The entry stands for every cast of this equip; its target monsters come from `legal`.
+				const casts = equipCastsOf(action.hand_idx, ctx.legal);
+				if (casts.length === 1) return { state: browse(mode.at), send: casts[0].id };
+				const slots = uniqueSorted(casts.map((a) => a.field_idx));
+				return {
+					state: { pos: { row: "myField", idx: slots[0] }, mode: { kind: "equip", handIdx: action.hand_idx, slots, idx: 0, menuAt: mode.at } },
+				};
+			}
 			if (action.type !== "attack") return { state: browse(mode.at), send: action.id };
 			const targets = attackTargets(action.attacker_idx, ctx.legal).map((t) => t.pos);
 			if (targets.length === 0) return stale;
@@ -336,6 +402,18 @@ export function cursorReducer(
 				},
 			};
 		}
+		case "equip": {
+			if (e === "esc") return { state: menuAtCast(mode.menuAt, ctx.legal) };
+			if (e === "left" || e === "right") {
+				const idx = Math.min(Math.max(mode.idx + (e === "right" ? 1 : -1), 0), mode.slots.length - 1);
+				return { state: { pos: { row: "myField", idx: mode.slots[idx] }, mode: { ...mode, idx } } };
+			}
+			if (e !== "enter") return { state: s };
+			// The step is a snapshot of `legal`, like a menu: a cast that left it is dropped.
+			const chosen = equipCastsOf(mode.handIdx, ctx.legal).find((a) => a.field_idx === mode.slots[mode.idx]);
+			if (!chosen) return { state: browse(anchor(mode.menuAt, stops)) };
+			return { state: browse(mode.menuAt), send: chosen.id };
+		}
 		case "slot": {
 			if (e === "esc") {
 				if (mode.chosen === undefined) return { state: menuAtStance(mode.menuAt, mode.stance, ctx.legal) };
@@ -357,16 +435,18 @@ export function cursorReducer(
 	}
 }
 
-/** The `DuelTable` props (`cursor`, `menu`, `targeting`, `slotPicking`) for one cursor state. */
+/** The `DuelTable` props (`cursor`, `menu`, `targeting`, `slotPicking`, `sacrificing`, `equipping`) for one cursor state. */
 export function toTableProps(s: CursorState): {
 	cursor: CursorPos;
 	menu?: { actions: Action[]; focusedIdx: number };
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
 	slotPicking?: { slots: number[]; handIdx: number; stance: string; chosen?: number[] };
 	sacrificing?: { need: number; candidates: number[]; chosen: number[]; handIdx: number; stance: string };
+	equipping?: { handIdx: number; slots: number[] };
 	viewing: boolean;
 } {
 	const { mode } = s;
+	if (mode.kind === "equip") return { cursor: s.pos, equipping: { handIdx: mode.handIdx, slots: mode.slots }, viewing: false };
 	if (mode.kind === "slot") {
 		const slotPicking = { slots: mode.slots, handIdx: mode.handIdx, stance: mode.stance, ...(mode.chosen && { chosen: mode.chosen }) };
 		return { cursor: s.pos, slotPicking, viewing: false };

@@ -13,6 +13,8 @@ export interface PileZoneProps {
 	art?: CardArtResult;
 	/** Makes the discard pile a button that opens the graveyard viewer. */
 	onOpen?: () => void;
+	/** Where the pile's name sits; `top` on the opponent's side, mirrored, so the pile lines up with its monster row. */
+	labelPlacement?: "top" | "bottom";
 }
 
 const PILE_NAME: Record<PileZoneProps["kind"], string> = {
@@ -21,7 +23,7 @@ const PILE_NAME: Record<PileZoneProps["kind"], string> = {
 };
 
 /** Deck or discard pile beside the field: a face-down stack, or the top discarded card. */
-export function PileZone({ kind, count, top, art, onOpen }: PileZoneProps) {
+export function PileZone({ kind, count, top, art, onOpen, labelPlacement = "bottom" }: PileZoneProps) {
 	const name = PILE_NAME[kind];
 	const empty = count <= 0;
 	const showTop = kind === "discard" && !empty && top;
@@ -30,7 +32,7 @@ export function PileZone({ kind, count, top, art, onOpen }: PileZoneProps) {
 	const open = kind === "discard" && onOpen !== undefined;
 
 	return (
-		<Flex data-pile={kind} position="relative" direction="column" align="center" gap="1" flexShrink={0}>
+		<Flex data-pile={kind} position="relative" direction={labelPlacement === "top" ? "column-reverse" : "column"} align="center" gap="1" flexShrink={0}>
 			<VisuallyHidden>{spoken}</VisuallyHidden>
 			{open && (
 				// A text-free overlay over the pile: the pile's own visible text stays out of the button's name.
@@ -39,7 +41,7 @@ export function PileZone({ kind, count, top, art, onOpen }: PileZoneProps) {
 					aria-label="Mở mộ"
 					onClick={onOpen}
 					position="absolute"
-					top="0"
+					{...(labelPlacement === "top" ? { bottom: "0" } : { top: "0" })}
 					left="0"
 					w={`${ZONE_SIZE - 24}px`}
 					h={`${ZONE_SIZE}px`}

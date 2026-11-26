@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIOS } from "@/fixtures";
+import { card, legalFor, SCENARIOS } from "@/fixtures";
 import { cursorReducer, cursorStops, initialCursor, type CursorState } from "./cursor";
 import { pointerStep } from "./pointer";
 
@@ -93,5 +93,25 @@ describe("pointerStep", () => {
 			expect(r).toEqual(playMode);
 			expect(r.state.mode.kind).not.toBe("view");
 		});
+	});
+
+	it("in the equip target step, a click on a lit monster casts there; a click elsewhere cancels the step", () => {
+		const view = { ...main1.view, me: { ...main1.view.me, hand: [card("iron_sword"), ...(main1.view.me.hand ?? [])], hand_count: 4 } };
+		const ctx = { view, legal: legalFor(view) };
+		const menu = pointerStep(initialCursor(view, ctx.legal), { row: "hand", idx: 0 }, ctx).state;
+		const step = pointerStep(menu, { row: "menu", idx: 0 }, ctx).state;
+		expect(step.mode.kind).toBe("equip");
+		expect(pointerStep(step, { row: "myField", idx: 1 }, ctx).send).toBe("cast:0:1");
+		const away = pointerStep(step, { row: "oppField", idx: 0 }, ctx);
+		expect(away.send).toBeUndefined();
+		expect(away.state.mode.kind).toBe("browse");
+	});
+
+	it("a click on a filled spell zone in view mode moves the cursor there", () => {
+		const view = { ...main1.view, opponent: { ...main1.view.opponent, env: card("ancient_forest") } };
+		const viewing = cursorReducer(initialCursor(view, main1.legal), "view", { view, legal: main1.legal }).state;
+		const r = pointerStep(viewing, { row: "oppEnv", idx: 0 }, { view, legal: main1.legal });
+		expect(r.state.pos).toEqual({ row: "oppEnv", idx: 0 });
+		expect(r.state.mode.kind).toBe("view");
 	});
 });

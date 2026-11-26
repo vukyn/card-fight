@@ -291,7 +291,7 @@ export const SourceCacheAndClose: Story = {
 	},
 };
 
-/** `Phe` lists Tất cả, the API's factions in order; Rừng keeps its six cards; the detail names the Phe. */
+/** `Phe` lists Tất cả, the API's factions in order; Rừng keeps its seven cards (Rừng cổ thụ included); the detail names the Phe. */
 export const FactionFilter: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -299,7 +299,7 @@ export const FactionFilter: Story = {
 		const select = canvas.getByLabelText("Phe");
 		await waitFor(() => expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả", "Rồng", "Goblin", "Rừng", "Hiệp sĩ"]));
 		await userEvent.selectOptions(select, "forest");
-		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(6));
+		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(7));
 		await userEvent.selectOptions(select, "goblin");
 		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(4));
 		await userEvent.click(tiles(canvasElement)[0]);

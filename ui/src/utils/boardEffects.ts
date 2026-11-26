@@ -26,6 +26,11 @@ export type BoardEffect =
 	 * (its place in your hand before the summon) are set only for your own summon.
 	 */
 	| { kind: "summon"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number; from?: "deck" | "grave" }
+	/**
+	 * A field spell cast from its owner's hand into the spell zone `to` (a Phép/Bẫy slot or the
+	 * environment zone). `handIdx` / `handCount` as for a summon: only for your own cast.
+	 */
+	| { kind: "cast"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number }
 	/** The owner's deck was shuffled (match start, or a card taken from the deck by an effect). */
 	| { kind: "shuffle"; owner: EffectOwner }
 	/** Bất tử kept the unit in slot `at`: its shield flashes, or breaks when that was the last save (FieldZone, not EffectsLayer). */
@@ -37,6 +42,15 @@ export type BoardEffect =
 	| { kind: "return"; owner: EffectOwner; from: CursorPos; card: Card; handIdx?: number };
 
 const FIELD_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "myField", opponent: "oppField" };
+const SPELL_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "mySpells", opponent: "oppSpells" };
+const ENV_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "myEnv", opponent: "oppEnv" };
+
+/** The cursor stop of an event's spell `zone` ("0".."2" or "env"); undefined for no or an unknown zone. */
+export function zonePos(owner: EffectOwner, zone: string | undefined): CursorPos | undefined {
+	if (zone === "env") return { row: ENV_ROW[owner], idx: 0 };
+	if (!zone || !/^\d+$/.test(zone)) return undefined;
+	return { row: SPELL_ROW[owner], idx: Number(zone) };
+}
 
 /**
  * The effects of one applied step, from its entries and the view shown before it (a destroyed
@@ -84,6 +98,12 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				effects.push({ kind: "heal", at: owner === "me" ? "hp-me" : "hp-opp", amount: entry.amount ?? 0 });
 				break;
 			case "destroy": {
+				// A spell leaving its zone flies from that zone; it never stood in a monster slot.
+				const zone = zonePos(owner, entry.zone);
+				if (zone) {
+					if (entry.card) effects.push({ kind: "destroy", from: zone, owner, card: entry.card });
+					break;
+				}
 				const idx = firstSlot(sideOf(owner).field, entry.card?.id, destroyed[owner]);
 				if (idx === undefined || !entry.card) break;
 				destroyed[owner].add(idx);
@@ -111,6 +131,19 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 			case "return":
 				if (entry.slot !== undefined && entry.card) effects.push({ kind: "return", owner, from: { row: FIELD_ROW[owner], idx: entry.slot }, card: entry.card, handIdx: entry.hand_idx });
 				break;
+			case "cast": {
+				// Only a field spell names a zone; an instant goes straight to the graveyard and flies nowhere.
+				const to = zonePos(owner, entry.zone);
+				if (!to || !entry.card) break;
+				const effect: BoardEffect = { kind: "cast", owner, to, card: entry.card };
+				if (owner === "me") {
+					const hand = before.me.hand ?? [];
+					const handIdx = leftHand(hand, step.view.me.hand ?? [], entry.card.id);
+					if (handIdx !== undefined) Object.assign(effect, { handIdx, handCount: hand.length });
+				}
+				effects.push(effect);
+				break;
+			}
 			case "summon": {
 				const summonedCard = entry.card;
 				// The event names the slot it filled; the views are never diffed for it.

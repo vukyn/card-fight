@@ -1,5 +1,5 @@
 import { Flex } from "@chakra-ui/react";
-import type { CardInfo, Unit } from "@/types";
+import type { CardInfo, SpellSlot, Unit } from "@/types";
 import { cardArt } from "@/utils";
 import { FieldZone } from "./FieldZone";
 
@@ -23,6 +23,10 @@ export interface FieldRowProps {
 	pickableIdxs?: number[];
 	/** Own monsters a summon may sacrifice, and the ones already picked; copied from `legal`. */
 	sacrifice?: { offered: number[]; chosen: number[] };
+	/** The same side's Phép/Bẫy zones: each equip marks the unit it is attached to. */
+	spells?: (SpellSlot | null)[];
+	/** Units the equip being cast may go on; copied from `legal`. */
+	equipTargetIdxs?: number[];
 }
 
 const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
@@ -34,11 +38,12 @@ const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
  * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
  * never dropped); empty ones (`null`) draw a dashed outline in their own place.
  */
-export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], pickableIdxs = [], sacrifice }: FieldRowProps) {
+export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], pickableIdxs = [], sacrifice, spells = [], equipTargetIdxs = [] }: FieldRowProps) {
 	return (
 		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
 			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
 				const unit = units[index] ?? undefined;
+				const equips = spells.flatMap((zone, zoneIdx) => (zone && zone.equip_to === index ? [{ zone: zoneIdx, name: zone.card.name }] : []));
 				return (
 					<FieldZone
 						key={index}
@@ -53,6 +58,8 @@ export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs =
 						protecting={protectingIdxs.includes(index)}
 						pickable={pickableIdxs.includes(index)}
 						sacrifice={sacrifice?.chosen.includes(index) ? "chosen" : sacrifice?.offered.includes(index) ? "offered" : undefined}
+						equips={equips}
+						equipTarget={equipTargetIdxs.includes(index)}
 					/>
 				);
 			})}

@@ -115,6 +115,23 @@ export const SpellCards: Story = {
 	},
 };
 
+/** The Lá Phép trên sân rules: the zones, equip, environment, leaving the field and Gió lốc (the same text as docs/HowToPlay.md). */
+export const FieldSpells: Story = {
+	args: { defaultTab: "effects" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByRole("heading", { name: "Lá Phép trên sân" })).toBeVisible());
+		const text = within(dialog).getByTestId("field-spells").textContent ?? "";
+		await expect(text).toContain("3 ô Phép/Bẫy");
+		await expect(text).toContain("1 ô Môi trường");
+		await expect(text).toContain("Kiếm sắt +2");
+		await expect(text).toContain("Rừng cổ thụ");
+		await expect(text).toContain("khi quái của nó rời field");
+		await expect(text).toContain("Bất tử cứu quái thì lá trang bị vẫn ở lại");
+		await expect(text).toContain("Gió lốc");
+	},
+};
+
 /** The counters section explains counters, Cuối lượt and both cards that use them. */
 export const Counters: Story = {
 	args: { defaultTab: "effects" },

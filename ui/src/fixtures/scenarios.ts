@@ -6,6 +6,7 @@ import type {
   PlayerView,
   Scenario,
   SideView,
+  SpellSlot,
   Stance,
   Unit,
 } from "@/types";
@@ -38,7 +39,7 @@ function unit(id: string, stance: Stance, over: Partial<Unit> = {}): Unit {
 }
 
 function side(over: Partial<SideView> = {}): SideView {
-  return { hp: 30, deck_count: 24, hand_count: 3, discard: [], ...over, field: slots(...(over.field ?? [])) };
+  return { hp: 30, deck_count: 24, hand_count: 3, discard: [], ...over, field: slots(...(over.field ?? [])), spells: spellSlots(...(over.spells ?? [])) };
 }
 
 function view(over: Partial<PlayerView> & { me: SideView; opponent: SideView }): PlayerView {
@@ -78,6 +79,14 @@ export function slots(...units: (Unit | null)[]): (Unit | null)[] {
   return Array.from({ length: Math.max(MAX_FIELD, units.length) }, (_, index) => units[index] ?? null);
 }
 
+/** Phép/Bẫy slots per side (engine `Ruleset.SpellSlots`). */
+export const MAX_SPELLS = 3;
+
+/** A side's Phép/Bẫy row as the server sends it: exactly `MAX_SPELLS` zones, `null` an empty one. */
+export function spellSlots(...cards: (SpellSlot | null)[]): (SpellSlot | null)[] {
+  return Array.from({ length: Math.max(MAX_SPELLS, cards.length) }, (_, index) => cards[index] ?? null);
+}
+
 /** A copy of `field` with `slot` set to `unit` (`null` empties it); nothing else moves. */
 export function withSlot(field: (Unit | null)[], slot: number, unit: Unit | null): (Unit | null)[] {
   return field.map((current, index) => (index === slot ? unit : current));
@@ -106,7 +115,8 @@ export function legalFor(v: PlayerView, summoned = false): Action[] {
       // Summons: one per hand card, empty slot and stance, in that order (engine `mainActions`).
       const free = me.field.flatMap((u, i) => (u === null ? [i] : []));
       if (!summoned) {
-        hand.forEach((_, h) => {
+        hand.forEach((c, h) => {
+          if (c.type === "spell") return;
           for (const slot of free) {
             for (const stance of ["attack", "defense"] as const) {
               acts.push(act(`summon:${h}:${slot}:${stance}`, "summon", { hand_idx: h, field_idx: slot, stance }));
@@ -117,6 +127,22 @@ export function legalFor(v: PlayerView, summoned = false): Action[] {
       me.field.forEach((u, i) => {
         if (!u || u.stance_changed || u.attacked || u.summoned_turn === v.turn) return;
         acts.push(act(`stance:${i}`, "change_stance", { field_idx: i }));
+      });
+      // Casts: an instant or environment spell is "cast:<h>"; an equip one per own monster while a
+      // Phép/Bẫy zone is free (engine `castActions` / `fieldCastActions`). Spells are never summoned.
+      const spellFree = me.spells.some((zone) => zone === null);
+      hand.forEach((c, h) => {
+        if (c.type !== "spell") return;
+        // Gió lốc's `can_cast`: some Phép/Bẫy or environment card is on either field.
+        if (c.id === "gust" && ![me, opponent].some((zoneSide) => zoneSide.env || zoneSide.spells.some(Boolean))) return;
+        if (c.spell !== "equip") {
+          acts.push(act(`cast:${h}`, "cast", { hand_idx: h }));
+          return;
+        }
+        if (!spellFree) return;
+        me.field.forEach((u, slot) => {
+          if (u) acts.push(act(`cast:${h}:${slot}`, "cast", { hand_idx: h, field_idx: slot }));
+        });
       });
       if (v.phase === "main1" && v.turn > 1) acts.push(act("to_battle", "to_battle"));
       break;

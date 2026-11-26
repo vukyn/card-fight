@@ -689,7 +689,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 			<Stack gap="3" data-testid="spell-cards">
 				<SectionTitle>Lá Phép</SectionTitle>
 				<Text>
-					Lá Phép không phải quái: không có ATK/DEF và không bao giờ lên field. Khung lá màu xanh lam, khung ảnh có đỉnh vòm, và đầu dòng tên có huy hiệu tròn mang biểu tượng loại phép (tia sáng là Dùng ngay); chỗ ATK/DEF chỉ còn một dải màu mỏng. Lá Phép Dùng ngay chạy
+					Lá Phép không phải quái: không có ATK/DEF và không bao giờ vào ô quái. Khung lá màu xanh lam, khung ảnh có đỉnh vòm, và đầu dòng tên có huy hiệu tròn mang biểu tượng loại phép (tia sáng là Dùng ngay); chỗ ATK/DEF chỉ còn một dải màu mỏng. Lá Phép Dùng ngay chạy
 					hiệu ứng <b>Kích hoạt</b> của nó ngay khi bạn dùng, rồi vào mộ.
 				</Text>
 				<Bullets
@@ -697,10 +697,24 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 						"Chỉ dùng từ tay, trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.",
 						"Dùng Lá Phép không tốn lượt summon, và mỗi lượt dùng bao nhiêu lá cũng được.",
 						"Lá Phép trên tay vẫn tính vào giới hạn 5 lá.",
-						"Hiệu ứng chạy ngay lúc dùng, xong thì lá vào mộ.",
+						"Lá Dùng ngay: hiệu ứng chạy ngay lúc dùng, xong thì lá vào mộ.",
 						'Cách ghi trên lá: "trên sân" là cả hai field (của bạn và của đối phương); "trên sân của bạn" là chỉ field của bạn.',
 						"Chọn Lá Phép trên tay rồi chọn Dùng trong menu.",
 						"Lục túi (Dùng ngay): Kích hoạt, bỏ 1 lá trên tay rồi rút 2 lá. Chỉ dùng được khi trên tay còn ít nhất 1 lá khác. Bạn chọn lá bỏ, đối phương không thấy các lựa chọn; lá bỏ vào mộ (Xuống mộ của nó vẫn chạy), rồi bạn rút 2 lá.",
+					]}
+				/>
+			</Stack>
+			<Stack gap="3" data-testid="field-spells">
+				<SectionTitle>Lá Phép trên sân</SectionTitle>
+				<Text>Lá Phép Trang bị (huy hiệu thanh kiếm) và Lá Phép Môi trường (huy hiệu ngọn núi) ở lại trên sân sau khi dùng. Chúng không có hiệu ứng Kích hoạt: dòng chữ trên lá nói chúng làm gì.</Text>
+				<Bullets
+					items={[
+						"Vùng: mỗi bên có 3 ô Phép/Bẫy, nằm phía xa giữa bàn so với hàng quái (dưới hàng quái của bạn, trên hàng quái của đối phương), và 1 ô Môi trường ngay cạnh hàng quái, sát cột deck/mộ. Ô trống chỉ có viền mờ.",
+						"Trang bị: chọn Dùng rồi chọn quái của bạn sẽ nhận lá (← → đổi quái, Enter trang bị, Esc quay lại menu; chỉ có một quái hợp lệ thì trang bị ngay). Cần một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Quái được trang bị cộng thêm ATK của lá (Kiếm sắt +2), nhiều lá trên một quái thì cộng dồn. Lá và quái mang cùng một huy hiệu (thanh kiếm và số ô Phép).",
+						"Môi trường: dùng trong Main 1 hoặc Main 2 là vào ô Môi trường của bạn; lá môi trường cũ của bạn (nếu có) vào mộ trước. Hai bên có thể cùng có môi trường. Bonus áp cho mọi quái đúng Phe trên cả hai field (Rừng cổ thụ: quái Phe Rừng +1 ATK); token không thuộc Phe nào.",
+						"Rời sân: lá trang bị vào mộ khi bị phá, hoặc khi quái của nó rời field bằng bất kỳ cách nào (bị phá, hiến tế, Thu hồi...), ngay sau quái đó. Bất tử cứu quái thì lá trang bị vẫn ở lại. Lá vào mộ từ sân không kích hoạt gì.",
+						"ATK hiển thị đã gồm bonus trang bị và môi trường, và battle dùng đúng con số đó.",
+						"Gió lốc (Dùng ngay): Kích hoạt, phá 1 lá Phép/Bẫy trên sân, của bên nào cũng được, kể cả lá Môi trường. Chỉ dùng được khi trên sân có ít nhất 1 lá như vậy. Lựa chọn công khai: hộp thoại hiệu ứng liệt kê các lá đó, không có Bỏ qua.",
 					]}
 				/>
 			</Stack>
@@ -799,6 +813,7 @@ const KEY_ROWS: { keys: string[]; what: string }[] = [
 	{ keys: ["C"], what: "Vào ô chat (Enter gửi, Esc về bàn đấu)" },
 	{ keys: ["←", "↑", "→", "↓", "Enter"], what: "Hộp thoại hiệu ứng: mũi tên đổi lựa chọn, Enter chọn. Esc không làm gì; muốn từ chối thì chọn Bỏ qua" },
 	{ keys: ["←", "→", "Enter"], what: "Bước hiến tế (lá có giá Hiến tế, sau khi chọn thế): ← → trỏ quái, Enter bật/tắt chọn, rồi chọn ô. Esc lùi một bước" },
+	{ keys: ["←", "→", "Enter"], what: "Bước trang bị (khi Dùng lá Trang bị): ← → đổi quái được trang bị, Enter trang bị, Esc về menu của lá" },
 	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của đối phương" },
 	{ keys: ["G"], what: "Mở mộ của bạn: ↑ ↓ chọn lá, Enter kích hoạt lá Dưới mộ, Esc đóng" },
 	{ keys: ["H"], what: "Mở hướng dẫn này" },
