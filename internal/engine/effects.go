@@ -98,9 +98,8 @@ type EffectAPI interface {
 	// stance in the turn it appears. A refused summon moves nothing.
 	SummonCard(zone Zone, id string, slot int, stance Stance) error
 	// CountOwnField counts the monsters and tokens on the owner's own field, either stance,
-	// whose name matches Presence{Name: name, Contains: contains}; excludeSelf leaves out the
-	// unit running the hook. It works only inside OnField; elsewhere it returns 0.
-	CountOwnField(name, contains string, excludeSelf bool) int
+	// that match; excludeSelf leaves out the unit running the hook. It works only inside OnField; elsewhere it returns 0.
+	CountOwnField(match Presence, excludeSelf bool) int
 	// Counter is how many counters of kind the unit running the effect carries; in
 	// ChoiceOptions / OnChoice, the unit whose activation offered the decision (see SelfSlot),
 	// while it is still in its slot. 0 for an unknown kind or when there is no such unit.
@@ -292,7 +291,7 @@ func (a effectAPI) HandCards(match Presence, except []string) []Card {
 	}
 	var out []Card
 	for _, c := range a.g.hands[a.owner] {
-		if !match.Matches(c.Name) || slices.Contains(except, c.Name) || slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
+		if !match.Matches(c) || slices.Contains(except, c.Name) || slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
 			continue
 		}
 		out = append(out, c)
@@ -465,14 +464,13 @@ func (a effectAPI) pile(zone Zone) *[]Card {
 	return nil
 }
 
-func (a effectAPI) CountOwnField(name, contains string, excludeSelf bool) int {
+func (a effectAPI) CountOwnField(match Presence, excludeSelf bool) int {
 	if a.hook != hookField || !validPlayer(a.owner) {
 		return 0
 	}
-	match := Presence{Name: name, Contains: contains}
 	n := 0
 	for s, u := range a.g.fields[a.owner] {
-		if u == nil || (excludeSelf && s == a.slot) || !match.Matches(u.Card.Name) {
+		if u == nil || (excludeSelf && s == a.slot) || !match.Matches(u.Card) {
 			continue
 		}
 		n++

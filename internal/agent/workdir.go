@@ -14,6 +14,7 @@ import (
 	"text/template"
 
 	"github.com/vukyn/card-fight/internal/cards"
+	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/match"
 )
 
@@ -79,7 +80,7 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	var buf bytes.Buffer
 	if err := claudeTmpl.Execute(&buf, map[string]any{
 		"Seat": int(m.Agent), "Opponent": int(m.Human), "Strategy": strategy, "Lessons": lessons,
-		"Keywords": cards.LiveKeywords(),
+		"Keywords": cards.LiveKeywords(), "Factions": engine.Factions,
 	}); err != nil {
 		return "", err
 	}

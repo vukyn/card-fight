@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "@/types";
-import { card, KEYWORDS } from "@/fixtures";
+import { card, FACTIONS, KEYWORDS } from "@/fixtures";
 import { costParts, hasRules, rulesLines } from "./rulesLines";
 
 const vanilla: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
@@ -67,6 +67,17 @@ describe("rulesLines", () => {
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_match: { contains: "Goblin" } } }, KEYWORDS)).toEqual(['Hiến tế (1 "Goblin")']);
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_match: { name: "X" } } }, KEYWORDS)).toEqual(['Hiến tế (1 đúng tên "X")']);
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 2 } }, KEYWORDS)).toEqual(["Hiến tế (2)"]);
+	});
+	it("prints a faction match by the faction's label", () => {
+		const presence: Card = { ...vanilla, cost: { presence: { faction: "goblin" } } };
+		const sacrifice: Card = { ...vanilla, cost: { sacrifice: 1, sacrifice_match: { faction: "goblin" } } };
+		expect(rulesLines(presence, KEYWORDS, FACTIONS)).toEqual(["Hiện diện (Phe Goblin)"]);
+		expect(rulesLines(sacrifice, KEYWORDS, FACTIONS)).toEqual(["Hiến tế (1 Phe Goblin)"]);
+		expect(rulesLines({ ...vanilla, cost: { presence: { faction: "forest" } } }, KEYWORDS, FACTIONS)).toEqual(["Hiện diện (Phe Rừng)"]);
+	});
+	it("falls back to the faction id when the lookup lacks it", () => {
+		expect(rulesLines({ ...vanilla, cost: { presence: { faction: "goblin" } } }, KEYWORDS, [])).toEqual(["Hiện diện (Phe goblin)"]);
+		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_match: { faction: "goblin" } } }, KEYWORDS)).toEqual(["Hiến tế (1 Phe goblin)"]);
 	});
 	it("shows an unknown condition id as it is", () => {
 		expect(rulesLines({ ...vanilla, self_destruct: ["mystery"] }, KEYWORDS)).toEqual(["Tự huỷ: mystery"]);

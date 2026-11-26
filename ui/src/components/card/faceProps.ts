@@ -1,4 +1,4 @@
-import type { Card, Keyword, Rarity } from "@/types";
+import type { Card, Faction, Keyword, Rarity } from "@/types";
 
 export type CardSize = "board" | "hand" | "detail";
 export type CardState = "idle" | "cursor" | "selected" | "dimmed" | "used";
@@ -14,6 +14,8 @@ export interface FaceProps {
 	atkBonus?: number;
 	/** Keyword catalogue the card's cost, self-destruct and trigger are looked up in; without it the rules show plain labels. */
 	keywords?: Keyword[];
+	/** Faction catalogue for the faction names in the cost; without it the id shows. */
+	factions?: Faction[];
 }
 
 /** Fixed boxes for the table sizes, 63:88. `detail` fills its panel's width instead. */

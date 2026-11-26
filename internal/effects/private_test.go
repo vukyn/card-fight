@@ -94,6 +94,9 @@ func TestHandCardsArgsValidated(t *testing.T) {
 		`ctx.hand_cards{ name = "A", except = { string.rep("a", 41) } }`,
 		`ctx.hand_cards{ name = "A", except = "x" }`,
 		`ctx.hand_cards("A")`,
+		`ctx.hand_cards{ faction = "nope" }`,
+		`ctx.hand_cards{ faction = "goblin", name = "A" }`,
+		`ctx.hand_cards{ faction = "goblin", contains = "A" }`,
 	}
 	for _, body := range bad {
 		t.Run(body, func(t *testing.T) {
@@ -101,6 +104,12 @@ func TestHandCardsArgsValidated(t *testing.T) {
 				t.Fatalf("log %q, want a hand_cards script error", log)
 			}
 		})
+	}
+	if log := runHook(t, "choice_options", `ctx.hand_cards{ faction = "nope" }`, &recAPI{private: true}); !strings.Contains(log, `unknown faction "nope"`) {
+		t.Fatalf("log %q, want the unknown faction named", log)
+	}
+	if log := runHook(t, "choice_options", `ctx.hand_cards{ faction = "goblin" }`, &recAPI{private: true}); log != "" {
+		t.Fatalf("faction alone: log %q", log)
 	}
 	api := &recAPI{private: true, hand: []engine.Card{{ID: "c1", Name: "Goblin One"}, {ID: "c2", Name: "Goblin Two"}}}
 	body := `local cs = ctx.hand_cards{ contains = "Goblin", except = { "x" } }

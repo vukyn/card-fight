@@ -180,7 +180,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 		var matching []int // own slots holding a monster that satisfies the presence condition
 		if pr := c.Cost.Presence; pr != nil {
 			for _, s := range occupied {
-				if pr.Matches(g.fields[p][s].Card.Name) {
+				if pr.Matches(g.fields[p][s].Card) {
 					matching = append(matching, s)
 				}
 			}
@@ -192,7 +192,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 		if sm := c.Cost.SacrificeMatch; sm != nil && c.Cost.Sacrifice > 0 {
 			candidates = nil
 			for _, s := range occupied {
-				if sm.Matches(g.fields[p][s].Card.Name) {
+				if sm.Matches(g.fields[p][s].Card) {
 					candidates = append(candidates, s)
 				}
 			}

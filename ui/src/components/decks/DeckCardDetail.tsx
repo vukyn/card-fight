@@ -1,12 +1,13 @@
 import { Box, Button, chakra, Flex, Stack, Text } from "@chakra-ui/react";
-import type { CardInfo, Keyword, PrintingStyle } from "@/types";
-import { CardFace, RulesText } from "@/components/card";
+import type { CardInfo, Faction, Keyword, PrintingStyle } from "@/types";
+import { CardFace, FactionLine, RulesText } from "@/components/card";
 import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "@/components/catalog/cardOf";
 
 export interface DeckCardDetailProps {
 	card: CardInfo;
 	keywords?: Keyword[];
+	factions?: Faction[];
 	owned: OwnedCounts;
 	/** The printing Enter / `Thêm vào deck` adds. */
 	printing: PrintingStyle;
@@ -17,7 +18,7 @@ export interface DeckCardDetailProps {
 }
 
 /** The highlighted card in the editor: the chosen printing's face, every printing with its owned count to choose from, and the add button. */
-export function DeckCardDetail({ card, keywords, owned, printing, onChoose, blocked, onAdd }: DeckCardDetailProps) {
+export function DeckCardDetail({ card, keywords, factions, owned, printing, onChoose, blocked, onAdd }: DeckCardDetailProps) {
 	const face = card.printings.find((entry) => entry.style === printing) ?? card.printings[0];
 	const heading = card.series && card.no !== undefined ? `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${RARITY_LABEL[card.rarity]}` : ""}` : "";
 	return (
@@ -30,9 +31,10 @@ export function DeckCardDetail({ card, keywords, owned, printing, onChoose, bloc
 					{heading}
 				</Text>
 			</Box>
+			<FactionLine faction={card.faction} factions={factions} />
 			<Flex justify="center">
 				<Box w="56">
-					<CardFace card={cardOf(card)} image={face?.image} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} />
+					<CardFace card={cardOf(card)} image={face?.image} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
 				</Box>
 			</Flex>
 			<Stack gap="1">
@@ -77,7 +79,7 @@ export function DeckCardDetail({ card, keywords, owned, printing, onChoose, bloc
 				</Text>
 			)}
 			<Box fontSize="sm" color="panel.fg">
-				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} /> : <Text color="panel.muted">Chưa có hiệu ứng</Text>}
+				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} /> : <Text color="panel.muted">Chưa có hiệu ứng</Text>}
 			</Box>
 		</Stack>
 	);

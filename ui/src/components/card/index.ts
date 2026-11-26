@@ -5,5 +5,6 @@ export { CARD_BOX } from "./faceProps";
 export type { CardSize, CardState } from "./faceProps";
 export * from "./RarityMark";
 export * from "./EffectText";
+export * from "./FactionLine";
 export * from "./KeywordChip";
 export * from "./RulesText";

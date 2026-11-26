@@ -240,7 +240,7 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"`private`",
 		"từng bước",
 		"Goblin Queen",
-		`Hiến tế (1 "Goblin")`,
+		`Hiến tế (1 Phe Goblin)`,
 	} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
@@ -340,7 +340,7 @@ func TestWorkdirCosts(t *testing.T) {
 		t.Fatal(err)
 	}
 	md := string(b)
-	wants := []string{"Hiến tế", "Trả máu", "Hiện diện", "`presence`", "ít nhất một quái khớp tên", "Tự huỷ", "Khiêu khích", "chỉ được chọn quái có Khiêu khích", "trường `taunt`", "Tiêu diệt", "atk_bonus", "`card.atk` + `atk_bonus` + `atk_aura`", "Trên sân", "ngoại trừ bản thân", "summon:<hand>:<slot>:<stance>:<s1>,<s2>", "vừa trống sau khi hiến tế"}
+	wants := []string{"Hiến tế", "Trả máu", "Hiện diện", "`presence`", "ít nhất một quái khớp điều kiện", "Tự huỷ", "Khiêu khích", "chỉ được chọn quái có Khiêu khích", "trường `taunt`", "Tiêu diệt", "atk_bonus", "`card.atk` + `atk_bonus` + `atk_aura`", "Trên sân", "ngoại trừ bản thân", "summon:<hand>:<slot>:<stance>:<s1>,<s2>", "vừa trống sau khi hiến tế"}
 	for _, c := range cards.LiveKeywords() {
 		for _, cond := range c.Conditions {
 			wants = append(wants, cond.Label)
@@ -388,5 +388,40 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
+	}
+}
+
+// TestPromptFactions: the agent learns the faction field, the listed factions, the
+// absence of any label for a card without one, and the faction form of Hiện diện /
+// Hiến tế (CRD-005).
+func TestPromptFactions(t *testing.T) {
+	m := newTestMatch(t, "m-faction")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompt := string(md)
+	for _, s := range []string{
+		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ",
+		`{"faction": "goblin"}`, "quái Phe Goblin",
+	} {
+		if !strings.Contains(prompt, s) {
+			t.Errorf("prompt missing %q", s)
+		}
+	}
+	if strings.Contains(prompt, "Đánh thuê") {
+		t.Error("prompt names a label for a card without a faction")
+	}
+	for _, f := range engine.Factions {
+		if !strings.Contains(prompt, f.Label) || !strings.Contains(prompt, `"`+f.ID+`"`) {
+			t.Errorf("prompt missing faction %s", f.ID)
+		}
+	}
+	if strings.Contains(prompt, `tên có chữ "Goblin"`) {
+		t.Error("prompt still describes Goblin Queen by name")
 	}
 }

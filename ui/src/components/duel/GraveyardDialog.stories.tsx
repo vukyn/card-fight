@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Action, Card } from "@/types";
-import { card, KEYWORDS } from "@/fixtures";
+import { card, FACTIONS, KEYWORDS } from "@/fixtures";
 import { GraveyardDialog } from "@/components/duel";
 
 const grave = (id: string): Action => ({
@@ -22,7 +22,7 @@ const CARDS: Card[] = [card("wolf_pup"), { ...card("goblin_scout"), effects: [{ 
 const meta = {
 	title: "Duel/GraveyardDialog",
 	component: GraveyardDialog,
-	args: { open: true, owner: "me", cards: CARDS, legal: [grave("activate:grave:1")], keywords: KEYWORDS, onActivate: fn(), onClose: fn() },
+	args: { open: true, owner: "me", cards: CARDS, legal: [grave("activate:grave:1")], keywords: KEYWORDS, factions: FACTIONS, onActivate: fn(), onClose: fn() },
 } satisfies Meta<typeof GraveyardDialog>;
 
 export default meta;
@@ -82,5 +82,15 @@ export const EscCloses: Story = {
 		await dialog();
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(args.onClose).toHaveBeenCalled());
+	},
+};
+
+/** A faction cost reads by its label in the graveyard too, never by its id. */
+export const FactionCost: Story = {
+	args: { cards: [card("goblin_queen")], legal: [] },
+	play: async () => {
+		const root = await dialog();
+		await expect(root).toHaveTextContent("Phe Goblin");
+		await expect(root).not.toHaveTextContent("Phe goblin");
 	},
 };

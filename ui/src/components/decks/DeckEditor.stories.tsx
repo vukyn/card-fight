@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { DeckEditor } from "@/components/decks";
 import { CATALOG } from "@/fixtures/cards";
+import { FACTIONS } from "@/fixtures/factions";
 import { KEYWORDS } from "@/fixtures/keywords";
 import type { DeckCard, MyDeck } from "@/types";
 import type { OwnedCounts } from "@/utils";
@@ -46,6 +47,35 @@ type Story = StoryObj<typeof meta>;
 const tiles = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-catalog-tile]"));
 const lines = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-deck-line]"));
 const count = (root: HTMLElement) => root.querySelector("[data-deck-count]")?.textContent;
+
+/** The shared `Phe` filter narrows the owned grid: two of the ten owned cards are Rừng. */
+export const FactionFilter: Story = {
+	args: { factions: FACTIONS },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.selectOptions(within(canvasElement).getByLabelText("Phe"), "forest");
+		await waitFor(() => expect(tiles(canvasElement).map((tile) => tile.getAttribute("data-catalog-tile"))).toEqual(["wolf_pup", "stone_golem"]));
+	},
+};
+
+/** The detail panel names the highlighted card's faction: `Phe: Goblin`; a card with none has no Phe line. */
+export const FactionLineInDetail: Story = {
+	args: { factions: FACTIONS },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		const phe = () => canvasElement.querySelector("[data-faction]")?.textContent;
+		const ids = tiles(canvasElement).map((tile) => tile.getAttribute("data-catalog-tile"));
+		const goblin = ids.indexOf("goblin_scout");
+		const slime = ids.indexOf("slime");
+		const walk = async (from: number, to: number) => {
+			for (let i = from; i !== to; i += Math.sign(to - from)) await userEvent.keyboard(to > from ? "{ArrowRight}" : "{ArrowLeft}");
+		};
+		await walk(0, goblin);
+		await waitFor(() => expect(phe()).toBe("Phe: Goblin"));
+		await walk(goblin, slime);
+		await waitFor(() => expect(phe()).toBeUndefined());
+	},
+};
 
 /** Enter adds the highlighted card in its default printing; Tab hands the keys to the deck column, where ⌫ removes one copy. */
 export const AddByEnter: Story = {

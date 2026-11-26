@@ -107,6 +107,12 @@ describe("filterCatalog", () => {
 		expect(filterCatalog([recaller], { ...DEFAULT_FILTER, effect: "yes" })).toEqual([recaller]);
 		expect(filterCatalog([recaller], { ...DEFAULT_FILTER, effect: "no" })).toEqual([]);
 	});
+	it("faction keeps one faction; all keeps cards without one too", () => {
+		const members = [{ ...goblin, faction: "goblin" }, { ...knight, faction: "knight" }, slime, other];
+		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "goblin" }).map((c) => c.id)).toEqual(["goblin_scout"]);
+		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "knight" }).map((c) => c.id)).toEqual(["knight"]);
+		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "all" })).toHaveLength(4);
+	});
 	it("token only", () => {
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, token: "only" }).map((c) => c.id)).toEqual(["slime_token", "a_token"]);
 	});

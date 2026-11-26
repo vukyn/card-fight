@@ -95,6 +95,8 @@ func TestCountOwnFieldArgsValidated(t *testing.T) {
 		"empty contains":    `ctx.count_own_field({ contains = "" })`,
 		"too long":          `ctx.count_own_field({ name = "` + long + `" })`,
 		"name not a string": `ctx.count_own_field({ name = 1 })`,
+		"unknown faction":   `ctx.count_own_field({ faction = "nope" })`,
+		"faction and name":  `ctx.count_own_field({ faction = "goblin", name = "A" })`,
 		"exclude not bool":  `ctx.count_own_field({ contains = "G", exclude_self = 1 })`,
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -105,6 +107,20 @@ func TestCountOwnFieldArgsValidated(t *testing.T) {
 			}
 		})
 	}
+	t.Run("unknown faction names it", func(t *testing.T) {
+		r, l := loadField(t, fieldScript(`return ctx.count_own_field({ faction = "nope" })`))
+		r.OnField(&recAPI{count: 2}, 0, fieldCard)
+		if !strings.Contains(l.text(), `unknown faction "nope"`) {
+			t.Fatalf("log %q", l.text())
+		}
+	})
+	t.Run("faction alone is valid", func(t *testing.T) {
+		r, l := loadField(t, fieldScript(`return ctx.count_own_field({ faction = "goblin" })`))
+		api := &recAPI{count: 2}
+		if got := r.OnField(api, 0, fieldCard); got != (engine.FieldBonus{Self: 2}) || l.text() != "" || len(api.countArgs) != 1 {
+			t.Fatalf("OnField = %d, args %v, log %q", got, api.countArgs, l.text())
+		}
+	})
 	t.Run("outside on_field", func(t *testing.T) {
 		r, l := load(t, writeScript(t, "s.lua", choiceScript(goOption, `ctx.count_own_field({ contains = "G" })`)), "s.lua")
 		api := &recAPI{}

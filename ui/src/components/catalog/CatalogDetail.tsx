@@ -1,12 +1,14 @@
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
-import type { CardInfo, Keyword } from "@/types";
-import { CardFace, RulesText } from "@/components/card";
+import type { CardInfo, Faction, Keyword } from "@/types";
+import { CardFace, FactionLine, RulesText } from "@/components/card";
 import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "./cardOf";
 
 export interface CatalogDetailProps {
 	card: CardInfo;
 	keywords?: Keyword[];
+	/** Faction catalogue for the `Phe` line and the faction names in costs; without it the faction id shows, in no colour. */
+	factions?: Faction[];
 	/** Owned copies per card and printing; absent (collection not loaded): no ownership line. */
 	owned?: OwnedCounts;
 	/** Open the script / art record viewer; without them the names are plain text. */
@@ -15,7 +17,7 @@ export interface CatalogDetailProps {
 }
 
 /** One card in full: every printing side by side, then effect, script file and art record. */
-export function CatalogDetail({ card, keywords, owned, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
+export function CatalogDetail({ card, keywords, factions, owned, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
 	const heading =
 		card.token || !card.series || card.no === undefined
 			? "Token"
@@ -33,7 +35,7 @@ export function CatalogDetail({ card, keywords, owned, onOpenScript, onOpenPromp
 			<Flex gap="4" wrap="wrap" align="flex-start">
 				{card.printings.map((printing) => (
 					<Flex key={printing.style} direction="column" align="center" gap="1" w="52">
-						<CardFace card={cardOf(card)} image={printing.image} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} />
+						<CardFace card={cardOf(card)} image={printing.image} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
 						<Text fontSize="xs" color="panel.fg">
 							{PRINTING_LABEL[printing.style]}
 						</Text>
@@ -50,8 +52,9 @@ export function CatalogDetail({ card, keywords, owned, onOpenScript, onOpenPromp
 					</Flex>
 				))}
 			</Flex>
+			{!card.token && <FactionLine faction={card.faction} factions={factions} />}
 			<Box fontSize="sm" color="panel.fg">
-				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
+				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
 			</Box>
 			{card.script &&
 				(onOpenScript ? (

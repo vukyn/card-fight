@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { CardInfo } from "@/types";
 import { CATALOG } from "@/fixtures/cards";
+import { FACTIONS } from "@/fixtures/factions";
 import { KEYWORDS } from "@/fixtures/keywords";
 import { CardsPage } from "@/pages";
 
@@ -17,7 +18,7 @@ const WITH_FIELDS: Record<string, CardInfo> = {
 const meta = {
 	title: "Pages/CardsPage",
 	component: CardsPage,
-	args: { onBack, api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS) } },
+	args: { onBack, api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getFactions: () => Promise.resolve(FACTIONS) } },
 	beforeEach: () => onBack.mockClear(),
 } satisfies Meta<typeof CardsPage>;
 
@@ -287,5 +288,33 @@ export const SourceCacheAndClose: Story = {
 		await waitFor(() => expect(document.querySelectorAll("[data-source-code]")).toHaveLength(1));
 		await expect(cachedArt).toHaveBeenCalledTimes(2);
 		await expect(cachedScript).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** `Phe` lists Tất cả, the API's factions in order; Rừng keeps its six cards; the detail names the Phe. */
+export const FactionFilter: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		const select = canvas.getByLabelText("Phe");
+		await waitFor(() => expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả", "Rồng", "Goblin", "Rừng", "Hiệp sĩ"]));
+		await userEvent.selectOptions(select, "forest");
+		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(6));
+		await userEvent.selectOptions(select, "goblin");
+		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(4));
+		await userEvent.click(tiles(canvasElement)[0]);
+		const detail = await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
+		await expect(detail.querySelector("[data-faction]")).toHaveTextContent("Phe: Goblin");
+			await userEvent.selectOptions(select, "all");
+			await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(6));
+	},
+};
+
+/** Without the factions API the select still offers `Tất cả`. */
+export const FactionsFail: Story = {
+	args: { api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getFactions: () => Promise.reject(new Error("no factions")) } },
+	play: async ({ canvasElement }) => {
+		const select = await within(canvasElement).findByLabelText("Phe");
+		await expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả"]);
 	},
 };

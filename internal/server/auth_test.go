@@ -230,6 +230,7 @@ func TestAuthGateWithoutCookie(t *testing.T) {
 		{"GET", "/api/decks"},
 		{"GET", "/api/cards"},
 		{"GET", "/api/keywords"},
+		{"GET", "/api/factions"},
 		{"POST", "/api/matches"},
 		{"GET", "/api/packs"},
 		{"POST", "/api/packs/x/open"},

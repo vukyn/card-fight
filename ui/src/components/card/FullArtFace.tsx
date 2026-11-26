@@ -39,7 +39,7 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
  * Printing "Tràn viền": art covers the card, name and stats sit on dark fades, red ATK / blue DEF chips.
  * A token gets a silver dashed frame and a circled "T" instead of the rarity gem.
  */
-export function FullArtFace({ card, image, rarity, size, atkBonus, keywords }: FaceProps) {
+export function FullArtFace({ card, image, rarity, size, atkBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -98,7 +98,7 @@ export function FullArtFace({ card, image, rarity, size, atkBonus, keywords }: F
 			>
 				{showRules && (
 					<FitText fontSize={spec.effect!} maxH={RULES_MAX_H} fontStyle="italic" textShadow={TEXT_SHADOW}>
-						<RulesText card={card} keywords={keywords} />
+						<RulesText card={card} keywords={keywords} factions={factions} />
 					</FitText>
 				)}
 				<Flex justify="space-between" fontSize={spec.stat} fontWeight="800" lineHeight="1.35">

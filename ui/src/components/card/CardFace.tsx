@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { Box, type BoxProps } from "@chakra-ui/react";
-import type { Card, Keyword, PrintingStyle, Rarity, Stance } from "@/types";
+import type { Card, Faction, Keyword, PrintingStyle, Rarity, Stance } from "@/types";
 import { ColorlessFace } from "./ColorlessFace";
 import { FoilFace } from "./FoilFace";
 import { FullArtFace } from "./FullArtFace";
@@ -18,6 +18,7 @@ export interface CardFaceProps {
 	state?: CardState;
 	atkBonus?: number;
 	keywords?: Keyword[];
+	factions?: Faction[];
 }
 
 // A new printing = one more face component here plus its story; nothing else changes.
@@ -54,7 +55,7 @@ const STATE_STYLE: Record<CardState, BoxProps> = {
 };
 
 /** One card face in the card's printing; `defense` lies it sideways inside a horizontal slot. */
-export function CardFace({ card, image, style, rarity, size, stance = "attack", state = "idle", atkBonus, keywords }: CardFaceProps) {
+export function CardFace({ card, image, style, rarity, size, stance = "attack", state = "idle", atkBonus, keywords, factions }: CardFaceProps) {
 	const Face = FACES[style] ?? ParchmentFace;
 	const defense = stance === "defense";
 	const box = size === "detail" ? undefined : CARD_BOX[size];
@@ -73,7 +74,7 @@ export function CardFace({ card, image, style, rarity, size, stance = "attack", 
 				transform: "translate(-50%, -50%) rotate(90deg)",
 			})}
 		>
-			<Face card={card} image={image} rarity={rarity} size={size} atkBonus={atkBonus} keywords={keywords} />
+			<Face card={card} image={image} rarity={rarity} size={size} atkBonus={atkBonus} keywords={keywords} factions={factions} />
 		</Box>
 	);
 

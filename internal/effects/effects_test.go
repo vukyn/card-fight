@@ -41,8 +41,9 @@ type recAPI struct {
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
 	summonErr error
 
-	count     int      // CountOwnField's answer
-	countArgs []string // "<name>|<contains>|<excludeSelf>" per CountOwnField call
+	handMatches []engine.Presence // filter per HandCards call
+	count       int               // CountOwnField's answer
+	countArgs   []string          // "<name>|<contains>|<excludeSelf>" ("faction=<id>|<excludeSelf>" for a faction filter) per CountOwnField call
 
 	paid     []int // n per PayHP call
 	payErr   error // PayHP's error, when set
@@ -69,8 +70,12 @@ func (a *recAPI) GrantExtraAttack() error {
 
 func (a *recAPI) OwnerHP() int { return a.hp }
 
-func (a *recAPI) CountOwnField(name, contains string, excludeSelf bool) int {
-	a.countArgs = append(a.countArgs, fmt.Sprintf("%s|%s|%v", name, contains, excludeSelf))
+func (a *recAPI) CountOwnField(match engine.Presence, excludeSelf bool) int {
+	if match.Faction != "" {
+		a.countArgs = append(a.countArgs, fmt.Sprintf("faction=%s|%v", match.Faction, excludeSelf))
+		return a.count
+	}
+	a.countArgs = append(a.countArgs, fmt.Sprintf("%s|%s|%v", match.Name, match.Contains, excludeSelf))
 	return a.count
 }
 
@@ -93,7 +98,10 @@ func (a *recAPI) Step() string { return a.step }
 
 func (a *recAPI) Private() bool { return a.private }
 
-func (a *recAPI) HandCards(engine.Presence, []string) []engine.Card { return a.hand }
+func (a *recAPI) HandCards(match engine.Presence, _ []string) []engine.Card {
+	a.handMatches = append(a.handMatches, match)
+	return a.hand
+}
 
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 

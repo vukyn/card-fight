@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import { card, CATALOG, KEYWORDS } from "@/fixtures";
+import { card, CATALOG, FACTIONS, KEYWORDS, SLIME_TOKEN } from "@/fixtures";
 import { CardDetail } from "@/components/panel";
 import { cardArt } from "@/utils";
 
 const meta = {
 	title: "Panel/CardDetail",
 	component: CardDetail,
-	args: { keywords: KEYWORDS },
+	args: { keywords: KEYWORDS, factions: FACTIONS },
 	render: (args) => (
 		<Box w="72" p="3" bg="blackAlpha.500">
 			<CardDetail {...args} />
@@ -92,5 +92,48 @@ export const LongName: Story = { args: { card: card("long_name_hero") } };
 export const Empty: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(within(canvasElement).getByText("Di chuyển con trỏ tới một lá để xem")).toBeInTheDocument();
+	},
+};
+
+const pheLine = (root: HTMLElement) => root.querySelector("[data-faction]")?.textContent;
+
+/** The detail names the card's faction (Phe) under the face. */
+export const FactionGoblin: Story = {
+	args: { card: card("goblin_scout"), art: cardArt(CATALOG, card("goblin_scout")) },
+	play: async ({ canvasElement }) => {
+		await expect(pheLine(canvasElement)).toBe("Phe: Goblin");
+	},
+};
+
+/** A card with no faction has no Phe line. */
+export const FactionNone: Story = {
+	args: { card: card("slime"), art: cardArt(CATALOG, card("slime")) },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-faction]")).toBeNull();
+	},
+};
+
+/** A token has no faction line. */
+export const FactionNoneOnToken: Story = {
+	args: { card: SLIME_TOKEN, art: cardArt(CATALOG, SLIME_TOKEN) },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-faction]")).toBeNull();
+	},
+};
+
+/** The cost on the face names the faction by its label, not its id. */
+export const FactionLabelInCost: Story = {
+	args: { card: card("goblin_queen"), art: cardArt(CATALOG, card("goblin_queen")) },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).toHaveTextContent("Phe Goblin");
+		await expect(canvasElement).not.toHaveTextContent("Phe goblin");
+	},
+};
+
+/** No catalogue entry (the cards list failed to load): the card's own faction still shows. */
+export const FactionWithoutCatalogue: Story = {
+	args: { card: card("goblin_scout") },
+	play: async ({ canvasElement }) => {
+		await expect(pheLine(canvasElement)).toBe("Phe: Goblin");
 	},
 };

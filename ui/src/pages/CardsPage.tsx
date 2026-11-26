@@ -3,15 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
-import { fetchCardArt, fetchCardScript, getCards, getCollection, getKeywords } from "@/apis";
+import { fetchCardArt, fetchCardScript, getCards, getCollection, getFactions, getKeywords } from "@/apis";
 import { useCatalogKeys } from "@/hooks";
 import { clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
-import type { CardInfo, Collection, Keyword } from "@/types";
+import type { CardInfo, Collection, Faction, Keyword } from "@/types";
 
 export interface CardsPageApi {
 	getCards: () => Promise<Record<string, CardInfo>>;
 	/** Effect keywords for the detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
+	/** Factions for the filter and the `Phe` line; when absent or failing, the filter offers only `Tất cả`. */
+	getFactions?: () => Promise<Faction[]>;
 	/** The account's owned printings; when absent or failing, counts are hidden and the `Sở hữu` filter is off. */
 	getCollection?: () => Promise<Collection>;
 	/** A card's Lua script / art prompt record as text; rejects when missing. */
@@ -28,7 +30,7 @@ export interface CardsPageProps {
 	api?: CardsPageApi;
 }
 
-const REAL_API: CardsPageApi = { getCards, getKeywords, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
+const REAL_API: CardsPageApi = { getCards, getKeywords, getFactions, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -39,6 +41,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [keywords, setKeywords] = useState<Keyword[]>();
+	const [factions, setFactions] = useState<Faction[]>();
 	const [owned, setOwned] = useState<OwnedCounts>();
 	const [collectionFailed, setCollectionFailed] = useState(false);
 	const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER);
@@ -81,6 +84,20 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 			.then(() => apiRef.current.getKeywords?.())
 			.then(
 				(list) => alive && Array.isArray(list) && setKeywords(list),
+				() => undefined,
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
+	useEffect(() => {
+		let alive = true;
+		// Optional: a failure leaves the `Phe` select with its two fixed choices.
+		Promise.resolve()
+			.then(() => apiRef.current.getFactions?.())
+			.then(
+				(list) => alive && Array.isArray(list) && setFactions(list),
 				() => undefined,
 			);
 		return () => {
@@ -214,7 +231,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 					// Three columns: search and filters, the grid, the detail of the highlighted card.
 					<Flex gap="6" align="start">
 						<Box as="section" aria-label="Tìm và lọc" w="56" flexShrink={0} position="sticky" top="4">
-							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} collectionFailed={collectionFailed} />
+							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} collectionFailed={collectionFailed} factions={factions} />
 						</Box>
 						<Box flex="1" minW="0">
 							<CatalogGrid
@@ -231,7 +248,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 						<Box w="28rem" flexShrink={0} position="sticky" top="4">
 							{selected ? (
 								<Box as="aside" aria-label="Chi tiết lá bài">
-									<CatalogDetail card={selected} keywords={keywords} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />
+									<CatalogDetail card={selected} keywords={keywords} factions={factions} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />
 								</Box>
 							) : (
 								<Flex align="center" justify="center" minH="40" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="whiteAlpha.300" rounded="md">

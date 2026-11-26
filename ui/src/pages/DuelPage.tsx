@@ -5,10 +5,10 @@ import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
-import { getCards, getKeywords } from "@/apis";
+import { getCards, getFactions, getKeywords } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { duelKeysEnabled, useDuelCursor, useDuelKeys, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
-import type { Action, CardInfo, Keyword } from "@/types";
+import type { Action, CardInfo, Faction, Keyword } from "@/types";
 import { boardEffects, chatInputLock, openingFrom, replayMarks, toTableProps, type BoardEffect } from "@/utils";
 
 export interface DuelPageProps {
@@ -16,7 +16,7 @@ export interface DuelPageProps {
 	/** Back to the start screen; `force` when the player agreed to drop an unfinished match. */
 	onLeave: (options: { force: boolean }) => void;
 	/** Fakes for stories: the socket factory, the card catalogue and the replay pace. */
-	deps?: UseMatchDeps & { getCards?: () => Promise<Record<string, CardInfo>>; getKeywords?: () => Promise<Keyword[]> };
+	deps?: UseMatchDeps & { getCards?: () => Promise<Record<string, CardInfo>>; getKeywords?: () => Promise<Keyword[]>; getFactions?: () => Promise<Faction[]> };
 }
 
 const SHORTCUT_ACTION: Partial<Record<DuelShortcut, Action["type"]>> = { B: "to_battle", E: "end_battle", T: "end_turn" };
@@ -58,6 +58,17 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			alive = false;
 		};
 	}, [loadKeywords]);
+
+	const loadFactions = deps?.getFactions ?? getFactions;
+	const [factions, setFactions] = useState<Faction[]>();
+	useEffect(() => {
+		let alive = true;
+		// Without the factions the detail's `Phe` line shows the id.
+		loadFactions().then((list) => alive && Array.isArray(list) && setFactions(list), () => undefined);
+		return () => {
+			alive = false;
+		};
+	}, [loadFactions]);
 
 	const { state, play, restart, sendChat, setChatEnabled, link, gone, replay } = useMatch(matchId, deps);
 	const { view, log } = replay.shown;
@@ -192,6 +203,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				legal={legal}
 				catalog={catalog}
 				keywords={keywords}
+				factions={factions}
 				fieldSlots={FIELD_SLOTS}
 				{...toTableProps(cursor)}
 				replay={marks && { ...marks, from: arrowFresh ? marks.from : undefined, to: arrowFresh ? marks.to : undefined }}
@@ -256,6 +268,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				decision={myDecision}
 				catalog={catalog}
 				keywords={keywords}
+				factions={factions}
 				onChoose={(id) => {
 					// Only what the server offers is sent; an option without its legal action does nothing.
 					const action = legal.find((entry) => entry.id === `choose:${id}`);
@@ -269,6 +282,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				cards={(graveyard ?? lastGraveyardOwner) === "opponent" ? view.opponent.discard : view.me.discard}
 				legal={legal}
 				keywords={keywords}
+				factions={factions}
 				onActivate={(id) => {
 					// Only what the server offers is sent.
 					if (legal.some((entry) => entry.id === id)) play(id);

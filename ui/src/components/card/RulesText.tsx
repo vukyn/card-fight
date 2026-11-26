@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
-import type { Card, Keyword } from "@/types";
+import type { Card, Faction, Keyword } from "@/types";
 import { conditionLabel, costParts, costSuffix, flagLines, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
@@ -9,6 +9,8 @@ import { KeywordToneContext, type KeywordTone } from "./keywordTone";
 export interface RulesTextProps {
 	card: Card;
 	keywords?: Keyword[];
+	/** Faction catalogue the faction names in the cost are looked up in; without it the faction id shows. */
+	factions?: Faction[];
 	/** The surface the text sits on; `light` for parchment-like faces, `dark` (default) for panels and full art. */
 	tone?: KeywordTone;
 }
@@ -18,9 +20,9 @@ export interface RulesTextProps {
  * self-destruct conditions, then one item per effect. Each keyword is coloured bold text with its tooltip; without the
  * keyword catalogue the same labels are plain text, and the effect body is always drawn.
  */
-export function RulesText({ card, keywords, tone = "dark" }: RulesTextProps) {
+export function RulesText({ card, keywords, factions, tone = "dark" }: RulesTextProps) {
 	const find = (id: string) => keywords?.find((keyword) => keyword.id === id);
-	const parts = costParts(card);
+	const parts = costParts(card, factions);
 	const selfDestruct = find("self_destruct");
 	const items: ReactNode[] = [];
 

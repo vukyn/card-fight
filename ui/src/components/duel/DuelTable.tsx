@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
-import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, GameEvent, Keyword, PlayerView } from "@/types";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView } from "@/types";
 import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
@@ -24,6 +24,8 @@ export interface DuelTableProps {
 	catalog: Record<string, CardInfo>;
 	/** Effect keywords for the detail panel and the log; without them effects show their body only. */
 	keywords?: Keyword[];
+	/** Faction catalogue for the detail panel's `Phe` line. */
+	factions?: Faction[];
 	/** Monster slots per side; comes from the ruleset, default 3. */
 	fieldSlots?: number;
 	cursor?: CursorPos;
@@ -262,6 +264,7 @@ export function DuelTable({
 	legal,
 	catalog,
 	keywords,
+	factions,
 	fieldSlots = 3,
 	cursor,
 	menu,
@@ -485,7 +488,7 @@ export function DuelTable({
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
-					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} />}
+					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} factions={factions} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}

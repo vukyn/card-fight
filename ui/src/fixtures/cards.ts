@@ -43,7 +43,7 @@ const rows: Row[] = [
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */
 const EFFECTS: Record<string, CardEffect[]> = {
   goblin_scout: [{ trigger: "graveyard", text: "rút 1 lá." }],
-  goblin_queen: [{ trigger: "per_turn", text: 'Triệu hồi ĐB 1 "Goblin" (trừ King, Queen) từ tay.' }],
+  goblin_queen: [{ trigger: "per_turn", text: 'Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.' }],
   dragon_whelp: [
     { trigger: "kill", text: "+1 counter Trưởng thành (tối đa 2)." },
     { trigger: "per_turn", text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck." },
@@ -64,10 +64,30 @@ const EFFECTS: Record<string, CardEffect[]> = {
   slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Slime con (ATK 1 / DEF 1)." }],
 };
 
+/** Faction per fixture card, as the server sends it (every other card, and every token, has no faction). */
+const FACTION_OF: Record<string, string> = {
+  goblin_scout: "goblin",
+  goblin_warrior: "goblin",
+  goblin_queen: "goblin",
+  goblin_king: "goblin",
+  wolf_pup: "forest",
+  elf_archer: "forest",
+  dark_elf: "forest",
+  stone_golem: "forest",
+  forest_guardian: "forest",
+  treant: "forest",
+  dragon_egg: "dragon",
+  dragon_whelp: "dragon",
+  legendary_dragon: "dragon",
+  squire: "knight",
+  elite_swordsman: "knight",
+  dark_knight: "knight",
+};
+
 /** Summon cost per fixture card, as the server sends it. */
 const COSTS: Record<string, NonNullable<Card["cost"]>> = {
   goblin_king: { presence: { name: "Goblin Queen" } },
-  goblin_queen: { sacrifice: 1, sacrifice_match: { contains: "Goblin" } },
+  goblin_queen: { sacrifice: 1, sacrifice_match: { faction: "goblin" } },
 };
 
 const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) => ({
@@ -77,6 +97,7 @@ const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) =>
   def,
   ...(EFFECTS[id] && { effects: EFFECTS[id] }),
   ...(COSTS[id] && { cost: COSTS[id] }),
+  ...(FACTION_OF[id] && { faction: FACTION_OF[id] }),
   series: { code: "BAS", name: "Basic" },
   no: index + 1,
   rarity,
@@ -113,7 +134,7 @@ export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.effects && { effects: c.effects }), ...(c.cost && { cost: c.cost }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }) };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.effects && { effects: c.effects }), ...(c.cost && { cost: c.cost }), ...(c.faction && { faction: c.faction }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }) };
   return printing ? { ...base, printing } : base;
 }
 

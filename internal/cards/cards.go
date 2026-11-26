@@ -142,6 +142,7 @@ type cardYAML struct {
 	Taunt        bool           `yaml:"taunt"`
 	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-maxUndying; 0 = none
 	Recall       bool           `yaml:"recall"`  // Thu hồi
+	Faction      string         `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 }
 
 // maxUndying caps a card's Bất tử saves per turn.
@@ -160,26 +161,42 @@ type costYAML struct {
 type presenceYAML struct {
 	Name     *string `yaml:"name"`
 	Contains *string `yaml:"contains"`
+	Faction  *string `yaml:"faction"`
 }
 
 const maxPresenceText = 40
 
 // parsePresence validates a presence-shaped cost key (nil in, nil out): exactly one of
-// name / contains, 1-maxPresenceText characters after trimming.
+// name / contains / faction, 1-maxPresenceText characters after trimming.
 func parsePresence(file, id, field string, pr *presenceYAML) (*engine.Presence, error) {
 	if pr == nil {
 		return nil, nil
 	}
-	if (pr.Name == nil) == (pr.Contains == nil) {
-		return nil, fmt.Errorf("%s: card %q cost.%s needs exactly one of name or contains", file, id, field)
+	set := 0
+	for _, p := range []*string{pr.Name, pr.Contains, pr.Faction} {
+		if p != nil {
+			set++
+		}
+	}
+	if set != 1 {
+		return nil, fmt.Errorf("%s: card %q cost.%s needs exactly one of name, contains or faction", file, id, field)
 	}
 	text, key := "", "name"
-	if pr.Name != nil {
+	switch {
+	case pr.Name != nil:
 		text = *pr.Name
-	} else {
+	case pr.Contains != nil:
 		text, key = *pr.Contains, "contains"
+	default:
+		text, key = *pr.Faction, "faction"
 	}
 	text = strings.TrimSpace(text)
+	if key == "faction" {
+		if !engine.ValidFaction(text) {
+			return nil, fmt.Errorf("%s: card %q cost.%s.faction %q is not a known faction", file, id, field, text)
+		}
+		return &engine.Presence{Faction: text}, nil
+	}
 	if n := utf8.RuneCountInString(text); n < 1 || n > maxPresenceText {
 		return nil, fmt.Errorf("%s: card %q cost.%s.%s must be 1-%d characters", file, id, field, key, maxPresenceText)
 	}
@@ -389,6 +406,12 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			card.Undying = c.Undying
 			card.Recall = c.Recall
+			if faction := strings.TrimSpace(c.Faction); faction != "" {
+				if !engine.ValidFaction(faction) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, faction)
+				}
+				card.Faction = faction
+			}
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}
 		}

@@ -38,6 +38,33 @@ type Card struct {
 	Undying int `json:"undying,omitempty"`
 	// Recall (Thu hồi) returns the unit to its owner's hand once its attack has resolved.
 	Recall bool `json:"recall,omitempty"`
+	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
+	Faction string `json:"faction,omitempty"`
+}
+
+// Faction is one faction with its Vietnamese label.
+type Faction struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// Factions lists every faction in display order.
+var Factions = []Faction{{"dragon", "Rồng"}, {"goblin", "Goblin"}, {"forest", "Rừng"}, {"knight", "Hiệp sĩ"}}
+
+// ValidFaction reports whether id names a faction.
+func ValidFaction(id string) bool {
+	_, ok := FactionLabel(id)
+	return ok
+}
+
+// FactionLabel returns the label of a faction id.
+func FactionLabel(id string) (string, bool) {
+	for _, f := range Factions {
+		if f.ID == id {
+			return f.Label, true
+		}
+	}
+	return "", false
 }
 
 // Effect is one effect of a card: Trigger is when it fires ("destroyed", "graveyard",
@@ -70,18 +97,24 @@ type Cost struct {
 }
 
 // Presence names the monster a card needs on its owner's field: exactly one of Name (the
-// whole display name) or Contains (a substring). Matching is case-sensitive.
+// whole display name), Contains (a substring) or Faction (a faction id). Matching is case-sensitive.
 type Presence struct {
 	Name     string `json:"name,omitempty"`
 	Contains string `json:"contains,omitempty"`
+	// Faction matches every non-token card of that faction id (Phe).
+	Faction string `json:"faction,omitempty"`
 }
 
-// Matches reports whether a monster with this display name satisfies the condition.
-func (pr Presence) Matches(name string) bool {
+// Matches reports whether a card satisfies the condition. Name and Contains read the display
+// name; Faction reads Card.Faction and never matches a token.
+func (pr Presence) Matches(c Card) bool {
 	if pr.Name != "" {
-		return name == pr.Name
+		return c.Name == pr.Name
 	}
-	return pr.Contains != "" && strings.Contains(name, pr.Contains)
+	if pr.Faction != "" {
+		return !c.Token && c.Faction == pr.Faction
+	}
+	return pr.Contains != "" && strings.Contains(c.Name, pr.Contains)
 }
 
 // Self-destruct conditions a card may declare.

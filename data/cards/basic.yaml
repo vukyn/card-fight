@@ -1,4 +1,4 @@
-series: { code: BAS, name: Cơ bản }
+series: { code: BAS, name: Thế giới Huyền ảo }
 cards:
   - id: goblin_scout
     no: 1
@@ -6,6 +6,7 @@ cards:
     atk: 2
     def: 1
     rarity: common
+    faction: goblin
     printings:
       - style: normal
         image: goblin_scout.webp
@@ -42,6 +43,7 @@ cards:
     atk: 2
     def: 2
     rarity: common
+    faction: forest
     printings:
       - style: normal
         image: wolf_pup.webp
@@ -55,6 +57,7 @@ cards:
     atk: 3
     def: 1
     rarity: common
+    faction: forest
     printings:
       - style: normal
         image: elf_archer.webp
@@ -68,6 +71,7 @@ cards:
     atk: 3
     def: 3
     rarity: common
+    faction: goblin
     taunt: true
     printings:
       - style: normal
@@ -82,6 +86,7 @@ cards:
     atk: 2
     def: 5
     rarity: common
+    faction: forest
     printings:
       - style: normal
         image: dark_elf.webp
@@ -95,6 +100,7 @@ cards:
     atk: 3
     def: 2
     rarity: common
+    faction: knight
     printings:
       - style: normal
         image: squire.webp
@@ -131,6 +137,7 @@ cards:
     atk: 2
     def: 6
     rarity: rare
+    faction: forest
     printings:
       - style: normal
         image: stone_golem.webp
@@ -144,6 +151,7 @@ cards:
     atk: 3
     def: 4
     rarity: rare
+    faction: forest
     printings:
       - style: normal
         image: forest_guardian.webp
@@ -157,6 +165,7 @@ cards:
     atk: 0
     def: 6
     rarity: rare
+    faction: dragon
     effects:
       script: dragon_egg.lua
       list:
@@ -177,12 +186,13 @@ cards:
     atk: 6
     def: 5
     rarity: epic
-    cost: { sacrifice: 1, sacrifice_match: { contains: "Goblin" } }
+    faction: goblin
+    cost: { sacrifice: 1, sacrifice_match: { faction: goblin } }
     effects:
       script: goblin_queen.lua
       list:
         - trigger: per_turn
-          text: 'Triệu hồi ĐB 1 "Goblin" (trừ King, Queen) từ tay.'
+          text: 'Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.'
     printings:
       - style: normal
         image: goblin_queen.webp
@@ -211,6 +221,7 @@ cards:
     atk: 3
     def: 7
     rarity: rare
+    faction: forest
     printings:
       - style: normal
         image: treant.webp
@@ -224,6 +235,7 @@ cards:
     atk: 6
     def: 4
     rarity: epic
+    faction: knight
     cost: { sacrifice: 1 }
     effects:
       script: elite_swordsman.lua
@@ -245,6 +257,7 @@ cards:
     atk: 7
     def: 5
     rarity: epic
+    faction: dragon
     cost: { sacrifice: 1 }
     printings:
       - style: normal
@@ -268,6 +281,7 @@ cards:
     atk: 8
     def: 4
     rarity: epic
+    faction: knight
     cost: { sacrifice: 1 }
     printings:
       - style: normal
@@ -319,6 +333,7 @@ cards:
     atk: 9
     def: 7
     rarity: legendary
+    faction: dragon
     printings:
       - style: normal
         image: legendary_dragon.webp
@@ -341,13 +356,14 @@ cards:
     atk: 8
     def: 6
     rarity: legendary
+    faction: goblin
     cost:
       presence: { name: "Goblin Queen" }
     effects:
       script: goblin_king.lua
       list:
         - trigger: on_field
-          text: '+1 ATK cho mỗi "Goblin" khác trên sân của bạn.'
+          text: '+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn.'
     printings:
       - style: normal
         image: goblin_king.webp

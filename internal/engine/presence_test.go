@@ -18,13 +18,13 @@ func namedUnit(name string) *Unit {
 }
 
 func TestPresenceMatches(t *testing.T) {
-	if (Presence{Name: "Goblin"}).Matches("Goblin Queen") {
+	if (Presence{Name: "Goblin"}).Matches(Card{Name: "Goblin Queen"}) {
 		t.Fatal("name matched a longer name")
 	}
-	if !(Presence{Contains: "Goblin"}).Matches("Goblin Queen") {
+	if !(Presence{Contains: "Goblin"}).Matches(Card{Name: "Goblin Queen"}) {
 		t.Fatal("contains did not match")
 	}
-	if (Presence{Name: "Goblin Queen"}).Matches("goblin queen") {
+	if (Presence{Name: "Goblin Queen"}).Matches(Card{Name: "goblin queen"}) {
 		t.Fatal("name is case-sensitive")
 	}
 }
@@ -149,5 +149,68 @@ func TestApplyRejectsUnmetPresence(t *testing.T) {
 	}
 	if len(g.hands[0]) != 1 {
 		t.Fatal("card left the hand")
+	}
+}
+
+func TestPresenceFactionMatches(t *testing.T) {
+	pr := Presence{Faction: "goblin"}
+	if !pr.Matches(Card{Name: "Anything", Faction: "goblin"}) {
+		t.Fatal("faction card did not match")
+	}
+	if pr.Matches(Card{Name: "Goblin x", Token: true, Faction: "goblin"}) || pr.Matches(Card{Name: "Goblin x", Token: true}) {
+		t.Fatal("a token matched a faction")
+	}
+	if pr.Matches(Card{Name: "Goblin Fake", Faction: "forest"}) || pr.Matches(Card{Name: "Goblin Fake"}) {
+		t.Fatal("other or no faction matched")
+	}
+}
+
+func factionUnit(name, faction string, token bool) *Unit {
+	u := namedUnit(name)
+	u.Card.Faction, u.Card.Token = faction, token
+	return u
+}
+
+// TestSacrificeMatchFaction: a faction sacrifice_match lists a faction member, never a
+// monster of another faction or a token, whatever its name says.
+func TestSacrificeMatchFaction(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = []Card{matchCard(nil, Presence{Faction: "goblin"})}
+	g.setField(0, factionUnit("Goblin Scout", "goblin", false), factionUnit("Slime", "forest", false), factionUnit("Goblin con", "goblin", true))
+	want := [][]int{{0}}
+	if got := sacrificeSets(g, 0); !reflect.DeepEqual(got, want) {
+		t.Fatalf("sets %v, want %v", got, want)
+	}
+}
+
+// TestCountOwnFieldFaction: the field count by faction skips other factions and tokens, and
+// honours excludeSelf.
+func TestCountOwnFieldFaction(t *testing.T) {
+	g := auraGame(t, &kingFake{}, nil, nil)
+	// setField truncates to MaxField, so build a longer field by hand: the token must be on it.
+	g.fields[human] = append([]*Unit(nil), factionUnit("King", "goblin", false), factionUnit("Slime", "forest", false),
+		factionUnit("Warrior", "goblin", false), factionUnit("Goblin con", "goblin", true))
+	api := effectAPI{g: g, hook: hookField, owner: human, slot: 0}
+	if got := api.CountOwnField(Presence{Faction: "goblin"}, true); got != 1 {
+		t.Fatalf("count excluding self %d, want 1", got)
+	}
+	if got := api.CountOwnField(Presence{Faction: "goblin"}, false); got != 2 {
+		t.Fatalf("count including self %d, want 2", got)
+	}
+}
+
+// TestHandCardsFaction: Queen's soldiers from King, Scout, Warrior, Slime are Scout, Warrior.
+func TestHandCardsFaction(t *testing.T) {
+	g := newDefault(t, 1)
+	g.hands[human] = []Card{
+		{ID: "goblin_king", Name: "Goblin King", Faction: "goblin"},
+		{ID: "goblin_scout", Name: "Goblin Scout", Faction: "goblin"},
+		{ID: "goblin_warrior", Name: "Goblin Warrior", Faction: "goblin"},
+		{ID: "slime", Name: "Slime", Faction: "forest"},
+	}
+	api := effectAPI{g: g, hook: hookChoice, owner: human, private: true, slot: -1}
+	got := api.HandCards(Presence{Faction: "goblin"}, []string{"Goblin King", "Goblin Queen"})
+	if len(got) != 2 || got[0].ID != "goblin_scout" || got[1].ID != "goblin_warrior" {
+		t.Fatalf("soldiers %+v", got)
 	}
 }

@@ -11,12 +11,14 @@ export interface CatalogFilter {
 	effect: Tri;
 	token: "hide" | "only" | "all";
 	owned: Tri;
+	/** `all` or a faction id. */
+	faction: string;
 }
 
 /** Owned copies per card id and printing. */
 export type OwnedCounts = Record<string, Partial<Record<PrintingStyle, number>>>;
 
-export const DEFAULT_FILTER: CatalogFilter = { query: "", rarity: "all", art: "all", effect: "all", token: "all", owned: "all" };
+export const DEFAULT_FILTER: CatalogFilter = { query: "", rarity: "all", art: "all", effect: "all", token: "all", owned: "all", faction: "all" };
 
 /** Lowercase, accent-free text for searching (`đ` has no decomposition, so it is mapped by hand). */
 export function foldText(s: string): string {
@@ -68,6 +70,7 @@ export function ownedTotal(counts: OwnedCounts[string] | undefined): number {
 export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: OwnedCounts): CardInfo[] {
 	const query = foldText(f.query.trim());
 	return cards.filter((card) => {
+		if (f.faction !== "all" && card.faction !== f.faction) return false;
 		if (f.token === "hide" && card.token) return false;
 		if (f.token === "only" && !card.token) return false;
 		if (f.rarity !== "all" && card.rarity !== f.rarity) return false;

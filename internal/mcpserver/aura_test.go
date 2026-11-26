@@ -15,7 +15,7 @@ import (
 // TestMCPViewCarriesAura: both seats field two Goblin Kings; each counts the other, so the
 // agent's get_state shows atk_aura 1 on its own units and on the opponent's.
 func TestMCPViewCarriesAura(t *testing.T) {
-	const text = `+1 ATK cho mỗi "Goblin" khác trên sân của bạn.`
+	const text = `+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn.`
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
 		"goblin_king": {Effects: &cards.EffectsMeta{Script: "goblin_king.lua", Triggers: []string{cards.TriggerOnField}}},
 	}, nil)
@@ -25,7 +25,7 @@ func TestMCPViewCarriesAura(t *testing.T) {
 	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6}
 	kings := make([]engine.Card, rs.DeckSize)
 	for i := range kings {
-		kings[i] = engine.Card{ID: "goblin_king", Name: "Goblin King", ATK: 8, DEF: 6, Effects: []engine.Effect{{Trigger: cards.TriggerOnField, Text: text}}}
+		kings[i] = engine.Card{ID: "goblin_king", Name: "Goblin King", Faction: "goblin", ATK: 8, DEF: 6, Effects: []engine.Effect{{Trigger: cards.TriggerOnField, Text: text}}}
 	}
 	m, cs, _ := setupGame(t, rs, [2][]engine.Card{kings, kings}, false, engine.WithEffects(runner))
 	agentPlay := func(id string) {

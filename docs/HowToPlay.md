@@ -31,10 +31,10 @@ Giới hạn (tính chung Main 1 + Main 2):
 - **Đổi stance**: mỗi quái 1 lần/lượt. Quái **vừa summon**, quái **đã đổi stance** và quái **đã tấn công** trong lượt thì không đổi được. Quái bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của người sở hữu nó.
 
 Chi phí summon: một số lá có giá, ghi ở dòng chữ trong khung chi tiết của lá. Phải trả đủ giá thì mới summon được; vẫn chỉ summon 1 lần mỗi lượt.
-- **Hiện diện ("XXX")** hoặc **Hiện diện (tên có "XXX")**: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái hoặc token, ở stance nào cũng được, mang đúng tên XXX (hoặc tên có chứa XXX). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp tên không bị hiến tế.
-- **Hiến tế N**: chọn đúng N quái của bạn trên field, kể cả token. **Hiến tế (1 "XXX")** chỉ nhận quái có tên chứa XXX; **Hiến tế (1 đúng tên "XXX")** chỉ nhận quái đúng tên XXX. Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt **Xuống mộ**, không kích hoạt **Bị phá**.
+- **Hiện diện ("XXX")**, **Hiện diện (tên có "XXX")** hoặc **Hiện diện (Phe X)**: chỉ summon được khi trên field của bạn (không phải field đối phương) có quái, ở stance nào cũng được, mang đúng tên XXX, có tên chứa XXX, hoặc thuộc Phe X (token không thuộc Phe nào). Quái đó không bị tiêu hao. Khi lá có cả Hiến tế, phải còn ít nhất một quái khớp điều kiện không bị hiến tế.
+- **Hiến tế N**: chọn đúng N quái của bạn trên field, kể cả token. **Hiến tế (1 "XXX")** chỉ nhận quái có tên chứa XXX; **Hiến tế (1 đúng tên "XXX")** chỉ nhận quái đúng tên XXX; **Hiến tế (1 Phe X)** chỉ nhận quái thuộc Phe X (token không tính). Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt **Xuống mộ**, không kích hoạt **Bị phá**.
 - **Trả máu N**: HP phải lớn hơn N, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
-- Không có quái khớp tên để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.
+- Không có quái khớp điều kiện để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.
 
 Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
@@ -61,13 +61,19 @@ Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đán
 
 Quái bị phá vào mộ của người sở hữu (trừ Slime con: nó biến mất); ô của nó thành trống, các quái khác giữ nguyên ô (không dồn). Tay tối đa 5 lá khi kết thúc lượt (phase End, bỏ bài).
 
+### Phe
+
+Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** hoặc **Hiệp sĩ**. Một lá có thể không thuộc Phe nào, khi đó nó không có dòng Phe. Token (như Slime con) không thuộc Phe nào.
+- "**Phe X**" trong giá hoặc hiệu ứng nghĩa là một lá thuộc Phe X, ví dụ **Hiến tế (1 Phe Goblin)** của Goblin Queen hay "+1 ATK cho mỗi quái Phe Goblin khác" của Goblin King. Điều kiện của Hiện diện, Hiến tế và hiệu ứng có thể là một tên, một phần của tên, hoặc một Phe.
+- Phe hiện ở dòng `Phe:` trong khung chi tiết của mọi lá (Tra cứu bài, Bộ deck, cửa hàng, trận đấu), và là bộ lọc `Phe` ở Tra cứu bài và Bộ deck. Phe không in ở mặt lá.
+
 ### Hiệu ứng
 
 Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng **từ khoá** của nó, cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười hai từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
 - **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
-- **Hiện diện**: chỉ summon được lá này khi trên field của bạn có quái mang tên đã ghi (quái hoặc token). Quái đó không bị tiêu hao.
+- **Hiện diện**: chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi: một tên, một phần của tên, hoặc một Phe (quái hoặc token; token không thuộc Phe nào). Quái đó không bị tiêu hao.
 - **Hiến tế**: muốn summon lá này, phải hiến tế số quái của bạn trên field.
 - **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.
 - **Tự huỷ**: lá này tự bị phá khi một trong các điều kiện của nó xảy ra (xem dưới).
@@ -106,11 +112,11 @@ Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **B�
 
 Dragon Egg: **Bị phá**, **Triệu hồi ĐB** Dragon Whelp từ tay hoặc deck. Khi Egg bị phá trên field (bị bỏ hay bị hiến tế thì không), người sở hữu chọn nguồn (`Từ tay` hoặc `Từ deck`, chỉ hiện nguồn đang có Dragon Whelp), ô và thế, hoặc `Bỏ qua`. Bước chọn nguồn là riêng tư: đối thủ chỉ thấy bạn đang quyết định, không thấy các lựa chọn, và chỉ biết nhãn đã chọn sau khi bạn chọn xong. Bước chọn nguồn luôn mở khi còn ô trống, kể cả khi không có Dragon Whelp, nên việc có hay không có lựa chọn không lộ gì. Lấy từ deck thì deck được xáo lại.
 
-Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 "Goblin" (trừ King, Queen) từ tay; chủ động kích hoạt một lần mỗi lượt. Cần **Hiến tế (1 "Goblin")**: hiến tế một quái có tên chứa Goblin. Người sở hữu chọn từng bước: bước 1 là lá Goblin trên tay hoặc `Bỏ qua` (bước riêng tư, đối thủ không thấy các lá), bước 2 là ô, bước 3 là thế.
+Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ King, Queen) từ tay; chủ động kích hoạt một lần mỗi lượt. Cần **Hiến tế (1 Phe Goblin)**: hiến tế một quái thuộc Phe Goblin. Người sở hữu chọn từng bước: bước 1 là lá Goblin trên tay hoặc `Bỏ qua` (bước riêng tư, đối thủ không thấy các lá), bước 2 là ô, bước 3 là thế.
 
 **Triệu hồi ĐB** (Triệu hồi đặc biệt) là thuật ngữ trong chữ hiệu ứng, không phải từ khoá kích hoạt: hiệu ứng đưa quái lên field, chỉ khi còn ô trống. Quái đó không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện), tấn công được ngay trong lượt xuất hiện nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn Tấn công hoặc Phòng thủ. Trên lá, chữ này có màu riêng; rê chuột lên để đọc giải thích.
 
-**Trên sân.** Hiệu ứng liên tục, không cần kích hoạt và không có sự kiện: nó luôn đúng theo field lúc này. Ví dụ Goblin King: +1 ATK cho mỗi "Goblin" khác trên sân của bạn; tên có chữ "Goblin" (quái hoặc token). Một Goblin vào hay rời field thì ATK của King đổi ngay, kể cả giữa lượt. ATK thực tế = ATK của lá + phần cộng từ Tiêu diệt + phần cộng Trên sân, tối đa 99; ô "+N" trên bàn là tổng hai phần cộng.
+**Trên sân.** Hiệu ứng liên tục, không cần kích hoạt và không có sự kiện: nó luôn đúng theo field lúc này. Ví dụ Goblin King: +1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn (token không tính). Một Goblin vào hay rời field thì ATK của King đổi ngay, kể cả giữa lượt. ATK thực tế = ATK của lá + phần cộng từ Tiêu diệt + phần cộng Trên sân, tối đa 99; ô "+N" trên bàn là tổng hai phần cộng.
 
 **Counter và Cuối lượt.**
 - Counter là dấu đếm gắn trên một quái: Trưởng thành, Thiện hoặc Ác. Mỗi loại tối đa 2; thêm nữa thì không tăng. Hiện thành các viên nhỏ trên lá ở bàn, không che ATK và DEF, và trong chi tiết lá.
@@ -182,7 +188,7 @@ Từ màn hình chính bấm "Bộ deck" (hoặc mở `#decks`): danh sách deck
 
 ### Cửa hàng
 
-Từ màn hình chính bấm "Cửa hàng" (hoặc mở `#shop`). Mỗi series có một gói; chọn gói để xem bảng tỉ lệ độ hiếm, tỉ lệ từng bản in (gói Cơ bản: Thường 55%, Foil 33%, Tràn viền 11%, Manga 1%; lá thiếu bản in nào thì phần đó chia đều cho các bản in đặc biệt lá có, bản thường vẫn 55%) và danh sách lá có thể ra. Tỉ lệ hiển thị chính là tỉ lệ máy chủ dùng để rút. Mỗi gói có giá (hiện là 0) và số dư của tài khoản hiện cạnh giá; mở gói trừ giá khỏi số dư, và không đủ tiền thì không mở được. Các lá mở được **lưu theo tài khoản**: trong "Tra cứu bài", bộ lọc "Sở hữu" chỉ ra lá đã có hoặc chưa có, mỗi ô lá hiện `×N` số bản đang có, và chi tiết ghi số bản của từng bản in ("Đang có: 2" hoặc "Chưa có").
+Từ màn hình chính bấm "Cửa hàng" (hoặc mở `#shop`). Mỗi series có một gói; chọn gói để xem bảng tỉ lệ độ hiếm, tỉ lệ từng bản in (gói Thế giới Huyền ảo: Thường 55%, Foil 33%, Tràn viền 11%, Manga 1%; lá thiếu bản in nào thì phần đó chia đều cho các bản in đặc biệt lá có, bản thường vẫn 55%) và danh sách lá có thể ra. Tỉ lệ hiển thị chính là tỉ lệ máy chủ dùng để rút. Mỗi gói có giá (hiện là 0) và số dư của tài khoản hiện cạnh giá; mở gói trừ giá khỏi số dư, và không đủ tiền thì không mở được. Các lá mở được **lưu theo tài khoản**: trong "Tra cứu bài", bộ lọc "Sở hữu" chỉ ra lá đã có hoặc chưa có, mỗi ô lá hiện `×N` số bản đang có, và chi tiết ghi số bản của từng bản in ("Đang có: 2" hoặc "Chưa có").
 
 Bấm "Mở gói": gói bay vào giữa màn hình. Xé gói, các lá bay ra úp mặt và phát sáng theo màu độ hiếm, rồi lật từng lá. Lá huyền thoại rung và loé sáng trước khi lật; lá bản in đặc biệt loé một lần khi ngửa. Lật xong, các lá xếp thành lưới 3 lá mỗi hàng; khung bên cạnh luôn hiện chi tiết lá đang trỏ (mã sưu tầm, độ hiếm, bản in), không cần bấm gì. "Mở tiếp" mở gói mới, "Về shop" quay lại cửa hàng. Nếu mở lỗi, bấm "Thử lại" hoặc "Về shop". Khi hệ điều hành bật giảm chuyển động, mọi hiệu ứng chỉ còn mờ dần.
 

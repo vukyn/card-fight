@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { Input, NativeSelect, Stack, Text } from "@chakra-ui/react";
-import type { Rarity } from "@/types";
+import type { Faction, Rarity } from "@/types";
 import { RARITY_LABEL, type CatalogFilter, type Tri } from "@/utils";
 
 export interface CatalogFiltersProps {
@@ -11,6 +11,8 @@ export interface CatalogFiltersProps {
 	searchRef: RefObject<HTMLInputElement | null>;
 	/** True when the collection did not load: the `Sở hữu` filter is disabled and a note says why. */
 	collectionFailed?: boolean;
+	/** Factions (Phe) from the API, in order; absent or empty (not loaded): the `Phe` select still offers `Tất cả`. */
+	factions?: Faction[];
 }
 
 const RARITIES = Object.keys(RARITY_LABEL) as Rarity[];
@@ -41,8 +43,8 @@ const TRI = (yes: string, no: string): [string, string][] => [
 	["no", no],
 ];
 
-/** Search plus rarity / art / effect / token filters and the `N / M lá` count, stacked in one column. */
-export function CatalogFilters({ filter, onChange, total, shown, searchRef, collectionFailed = false }: CatalogFiltersProps) {
+/** Search plus rarity / faction / art / effect / token filters and the `N / M lá` count, stacked in one column. */
+export function CatalogFilters({ filter, onChange, total, shown, searchRef, collectionFailed = false, factions }: CatalogFiltersProps) {
 	const set = (patch: Partial<CatalogFilter>) => onChange({ ...filter, ...patch });
 	return (
 		<Stack gap="4">
@@ -60,6 +62,12 @@ export function CatalogFilters({ filter, onChange, total, shown, searchRef, coll
 				value={filter.rarity}
 				options={[["all", "Tất cả"], ...RARITIES.map((rarity): [string, string] => [rarity, RARITY_LABEL[rarity]])]}
 				onPick={(value) => set({ rarity: value as Rarity | "all" })}
+			/>
+			<Pick
+				label="Phe"
+				value={filter.faction}
+				options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label])]}
+				onPick={(value) => set({ faction: value })}
 			/>
 			<Pick label="Art" value={filter.art} options={TRI("Có art", "Thiếu art")} onPick={(value) => set({ art: value as Tri })} />
 			<Pick label="Hiệu ứng" value={filter.effect} options={TRI("Có hiệu ứng", "Thiếu hiệu ứng")} onPick={(value) => set({ effect: value as Tri })} />

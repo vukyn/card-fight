@@ -41,6 +41,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Taunt        bool            `json:"taunt,omitempty"`         // only legal attack target while on the field; omitted when false
 		Undying      int             `json:"undying,omitempty"`       // Bất tử: battle saves per turn; omitted when 0
 		Recall       bool            `json:"recall,omitempty"`        // Thu hồi: back to hand after its attack; omitted when false
+		Faction      string          `json:"faction,omitempty"`       // Phe id; omitted for none and for tokens
 		Script       string          `json:"script,omitempty"`        // effect script file name; omitted when the card has none
 		ArtRecord    bool            `json:"art_record,omitempty"`    // true when ArtDir holds <id>.md
 	}
@@ -74,7 +75,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if m.Effects != nil {
 			script = m.Effects.Script
 		}
-		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Undying: c.Undying, Recall: c.Recall, Script: script, ArtRecord: hasArtRecord(id)})
+		out = append(out, item{ID: id, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})

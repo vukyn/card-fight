@@ -1,8 +1,8 @@
--- Goblin Queen, Mỗi lượt: its owner may summon a "Goblin" (not a King or a Queen) from the
+-- Goblin Queen, Mỗi lượt: its owner may summon a Goblin-faction monster (not a King or a Queen) from the
 -- hand, in three steps: the card (private: it names hand cards), the slot, the stance.
 -- The first step opens whenever a slot is free, even with no soldier in hand, so whether a
 -- decision opens tells the opponent nothing about the hand.
-local soldiers = { contains = "Goblin", except = { "Goblin King", "Goblin Queen" } }
+local soldiers = { faction = "goblin", except = { "Goblin King", "Goblin Queen" } }
 
 function on_activate(ctx)
   if #ctx.free_slots(ctx.owner) > 0 then

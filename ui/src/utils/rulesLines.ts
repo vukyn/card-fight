@@ -1,4 +1,5 @@
-import type { Card, Keyword } from "@/types";
+import type { Card, Faction, Keyword } from "@/types";
+import { factionLabel } from "./faction";
 import { effectLine } from "./effectLine";
 
 /** Labels used when the keyword catalogue is not loaded; the server's catalogue wins when present. */
@@ -32,14 +33,15 @@ export function conditionLabel(id: string, keywords: Keyword[] | undefined): str
 export type CostPart = { id: "presence"; text: string } | { id: "sacrifice"; amount: number; match?: string } | { id: "blood"; amount: number };
 
 /** The cost parts of a card, in display order: presence first, then sacrifice, then blood. */
-export function costParts(card: Card): CostPart[] {
+export function costParts(card: Card, factions?: Faction[]): CostPart[] {
 	const parts: CostPart[] = [];
 	const presence = card.cost?.presence;
 	if (presence?.name) parts.push({ id: "presence", text: `("${presence.name}")` });
 	else if (presence?.contains) parts.push({ id: "presence", text: `(tên có "${presence.contains}")` });
+	else if (presence?.faction) parts.push({ id: "presence", text: `(Phe ${factionLabel(presence.faction, factions)})` });
 	if (card.cost?.sacrifice) {
 		const match = card.cost.sacrifice_match;
-		const text = match?.name ? `đúng tên "${match.name}"` : match?.contains ? `"${match.contains}"` : undefined;
+		const text = match?.name ? `đúng tên "${match.name}"` : match?.contains ? `"${match.contains}"` : match?.faction ? `Phe ${factionLabel(match.faction, factions)}` : undefined;
 		parts.push({ id: "sacrifice", amount: card.cost.sacrifice, ...(text && { match: text }) });
 	}
 	if (card.cost?.hp) parts.push({ id: "blood", amount: card.cost.hp });
@@ -62,9 +64,9 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bất tử, Thu hồi, self-destruct, then one per effect. */
-export function rulesLines(card: Card, keywords: Keyword[] | undefined): string[] {
+export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): string[] {
 	const lines: string[] = [];
-	const parts = costParts(card);
+	const parts = costParts(card, factions);
 	if (parts.length > 0) {
 		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`).join(" · "));
 	}
