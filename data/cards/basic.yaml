@@ -162,6 +162,11 @@ cards:
     def: 4
     rarity: rare
     faction: forest
+    effects:
+      script: forest_guardian.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế lá này, hồi 4 HP."
     printings:
       - style: normal
         image: forest_guardian.webp
@@ -232,6 +237,11 @@ cards:
     def: 7
     rarity: rare
     faction: forest
+    effects:
+      script: treant.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
     printings:
       - style: normal
         image: treant.webp
