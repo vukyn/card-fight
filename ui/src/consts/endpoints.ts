@@ -6,6 +6,7 @@ export const ENDPOINTS = {
 	cards: "/api/cards",
 	collection: "/api/collection",
 	keywords: "/api/keywords",
+	factions: "/api/factions",
 	auth: "/api/auth",
 	matches: "/api/matches",
 	matchSocket: (id: string) => `/ws/matches/${encodeURIComponent(id)}`,

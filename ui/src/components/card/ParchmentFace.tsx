@@ -48,7 +48,7 @@ const SPEC: Record<CardSize, {
  * A token swaps the cream paper for cool silver paper, the bronze border for a silver dashed one and
  * the rarity gem for a circled "T".
  */
-export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, artOverlay }: FaceProps & {
+export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, factions, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
 	artOverlay?: ReactNode;
 }) {
@@ -95,7 +95,7 @@ export function ParchmentFace({ card, image, rarity, size, atkBonus, keywords, a
 					rounded="3px"
 					bg={token ? "token.band" : "parchment.band"}
 				>
-					<RulesText card={card} keywords={keywords} tone="light" />
+					<RulesText card={card} keywords={keywords} factions={factions} tone="light" />
 				</FitText>
 			)}
 			{/* Stats use the UI sans: Georgia's old-style figures read small at table size. */}

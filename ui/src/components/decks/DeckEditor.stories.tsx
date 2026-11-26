@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { DeckEditor } from "@/components/decks";
 import { CATALOG } from "@/fixtures/cards";
+import { FACTIONS } from "@/fixtures/factions";
 import { KEYWORDS } from "@/fixtures/keywords";
 import type { DeckCard, MyDeck } from "@/types";
 import type { OwnedCounts } from "@/utils";
@@ -46,6 +47,16 @@ type Story = StoryObj<typeof meta>;
 const tiles = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-catalog-tile]"));
 const lines = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-deck-line]"));
 const count = (root: HTMLElement) => root.querySelector("[data-deck-count]")?.textContent;
+
+/** The shared `Phe` filter narrows the owned grid: two of the ten owned cards are Rừng. */
+export const FactionFilter: Story = {
+	args: { factions: FACTIONS },
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await userEvent.selectOptions(within(canvasElement).getByLabelText("Phe"), "forest");
+		await waitFor(() => expect(tiles(canvasElement).map((tile) => tile.getAttribute("data-catalog-tile"))).toEqual(["wolf_pup", "stone_golem"]));
+	},
+};
 
 /** Enter adds the highlighted card in its default printing; Tab hands the keys to the deck column, where ⌫ removes one copy. */
 export const AddByEnter: Story = {

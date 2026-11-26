@@ -5,7 +5,7 @@ import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui
 import { CatalogFilters, CatalogGrid } from "@/components/catalog";
 import { ConfirmDialog } from "@/components/duel/ConfirmDialog";
 import { useDeckEditorKeys, type DeckEditorZone } from "@/hooks";
-import type { CardInfo, DeckCard, Keyword, MyDeck, PrintingStyle, SaveDeckRequest } from "@/types";
+import type { CardInfo, DeckCard, Faction, Keyword, MyDeck, PrintingStyle, SaveDeckRequest } from "@/types";
 import {
 	addBlock,
 	addCopy,
@@ -40,6 +40,8 @@ export interface DeckEditorProps {
 	/** The account's owned copies per card and printing. */
 	owned: OwnedCounts;
 	keywords?: Keyword[];
+	/** Factions (Phe) for the filter and the faction names in costs. */
+	factions?: Faction[];
 	/** The deck being edited; absent for a new deck. */
 	deck?: MyDeck;
 	/** Saves (POST for a new deck, PUT otherwise); rejects with the server's message. */
@@ -66,7 +68,7 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
  * The deck editor: catalog filters and grid, the highlighted card with its printing choice, and
  * the deck column. Only legal decks save; unsaved changes stay in a per-account draft.
  */
-export function DeckEditor({ cards, owned, keywords, deck, onSave, onLeave, draftOwner, storage }: DeckEditorProps) {
+export function DeckEditor({ cards, owned, keywords, factions, deck, onSave, onLeave, draftOwner, storage }: DeckEditorProps) {
 	const [deckId, setDeckId] = useState(deck?.id);
 	const draftKey = draftOwner !== undefined ? deckDraftKey(draftOwner, deckId) : undefined;
 	// A draft left for this deck wins over the saved lines, with a notice.
@@ -217,7 +219,7 @@ export function DeckEditor({ cards, owned, keywords, deck, onSave, onLeave, draf
 			)}
 			<Flex gap="5" align="start">
 				<Box as="section" aria-label="Tìm và lọc" w="48" flexShrink={0} position="sticky" top="4">
-					<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} />
+					<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} factions={factions} />
 				</Box>
 				<Box flex="1" minW="0" borderRadius="md" outline={zone === "grid" ? "2px solid" : "none"} outlineColor="cursor.ring" outlineOffset="4px" data-zone="grid">
 					<CatalogGrid
@@ -238,6 +240,7 @@ export function DeckEditor({ cards, owned, keywords, deck, onSave, onLeave, draf
 						<DeckCardDetail
 							card={highlighted}
 							keywords={keywords}
+							factions={factions}
 							owned={owned}
 							printing={printingOf(highlighted)}
 							onChoose={(style) => setChosen((current) => ({ ...current, [highlighted.id]: style }))}

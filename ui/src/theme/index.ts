@@ -214,6 +214,14 @@ const config = defineConfig({
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },
 						special_summon: { text: { value: "#86198f" }, textOnDark: { value: "#f0abfc" } },
 					},
+					// Faction (Phe) text colours, same convention as `keyword`: `text` on light faces, `textOnDark` on
+					// the dark panel. Four hues far apart (red, lime, teal, blue); each clears 4.5:1 on its surfaces.
+					faction: {
+						dragon: { text: { value: "#9b1c1c" }, textOnDark: { value: "#ff8a8a" } },
+						goblin: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
+						forest: { text: { value: "#0b5f59" }, textOnDark: { value: "#5eead4" } },
+						knight: { text: { value: "#1d4ed8" }, textOnDark: { value: "#93c5fd" } },
+					},
 					parchment: {
 					bg: { value: "#f1e4c3" },
 					edge: { value: "#8a6d3b" },

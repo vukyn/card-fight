@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { DeckEditor, DeckList } from "@/components/decks";
 import { ConfirmDialog } from "@/components/duel";
-import { createMyDeck, deleteMyDeck, getCards, getCollection, getKeywords, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
+import { createMyDeck, deleteMyDeck, getCards, getCollection, getFactions, getKeywords, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
 import { isTyping } from "@/hooks";
 import { clearDeckDraft, deckDraftKey, ownedCounts, type OwnedCounts } from "@/utils";
-import type { CardInfo, Collection, Keyword, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
+import type { CardInfo, Collection, Faction, Keyword, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
 
 export interface DecksPageApi {
 	getCards: () => Promise<Record<string, CardInfo>>;
 	/** Effect keywords for the detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
+	/** Factions for the filter; when absent or failing, the filter offers only `Tất cả` and `Đánh thuê`. */
+	getFactions?: () => Promise<Faction[]>;
 	getCollection: () => Promise<Collection>;
 	getMyDecks: () => Promise<MyDeckSummary[]>;
 	getMyDeck: (id: number) => Promise<MyDeck>;
@@ -32,7 +34,7 @@ export interface DecksPageProps {
 	draftStorage?: Storage;
 }
 
-const REAL_API: DecksPageApi = { getCards, getKeywords, getCollection, getMyDecks, getMyDeck, createMyDeck, updateMyDeck, deleteMyDeck };
+const REAL_API: DecksPageApi = { getCards, getKeywords, getFactions, getCollection, getMyDecks, getMyDeck, createMyDeck, updateMyDeck, deleteMyDeck };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -44,6 +46,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [keywords, setKeywords] = useState<Keyword[]>();
+	const [factions, setFactions] = useState<Faction[]>();
 	const [view, setView] = useState<View>({ kind: "list" });
 	const [deleting, setDeleting] = useState<MyDeckSummary>();
 	const [error, setError] = useState<string>();
@@ -80,6 +83,19 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 			.then(() => apiRef.current.getKeywords?.())
 			.then(
 				(list) => alive && Array.isArray(list) && setKeywords(list),
+				() => undefined,
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
+	useEffect(() => {
+		let alive = true;
+		Promise.resolve()
+			.then(() => apiRef.current.getFactions?.())
+			.then(
+				(list) => alive && Array.isArray(list) && setFactions(list),
 				() => undefined,
 			);
 		return () => {
@@ -202,6 +218,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 						cards={load.cards}
 						owned={load.owned}
 						keywords={keywords}
+						factions={factions}
 						deck={view.deck}
 						draftOwner={username}
 						storage={draftStorage}

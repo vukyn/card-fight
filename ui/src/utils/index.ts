@@ -21,6 +21,7 @@ export * from "./effectLine";
 export * from "./effectTerms";
 export * from "./catalog";
 export * from "./rulesLines";
+export * from "./faction";
 export * from "./opening";
 export * from "./fences";
 export * from "./deckRules";
