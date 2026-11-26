@@ -360,6 +360,17 @@ func TestEquipDetachesOnEveryLeave(t *testing.T) {
 			if got := spellDestroys(evs); !reflect.DeepEqual(got, want) {
 				t.Fatalf("spell destroys %v, want %v", got, want)
 			}
+			// Cause before effect: the monster's own leave event comes before its equip's destroy.
+			leave := slices.IndexFunc(evs, func(e Event) bool {
+				return (e.Type == EvDestroy || e.Type == EvSacrifice || e.Type == EvReturn) && e.Card != nil && !e.Card.IsSpell() && e.Player == tc.owner
+			})
+			equip := slices.IndexFunc(evs, func(e Event) bool { return e.Type == EvDestroy && e.Card != nil && e.Card.IsSpell() })
+			if leave < 0 || equip < 0 || leave > equip {
+				t.Fatalf("monster leave event at %d, equip destroy at %d; want leave first: %v", leave, equip, typesOf(evs))
+			}
+			if n := len(slices.DeleteFunc(slices.Clone(g.discard[tc.owner]), func(c Card) bool { return c.ID != "iron_sword" })); n != 1 {
+				t.Fatalf("%d swords in the graveyard, want 1", n)
+			}
 			if !slices.ContainsFunc(g.discard[tc.owner], func(c Card) bool { return c.ID == "iron_sword" }) {
 				t.Fatalf("discard %v", g.discard[tc.owner])
 			}

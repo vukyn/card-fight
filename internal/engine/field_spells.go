@@ -9,11 +9,13 @@ import (
 const ZoneEnv = "env"
 
 // leaveField is the only code that empties a monster slot. It takes p's unit in slot off the
-// field and detaches that unit's equips: each goes to its owner's graveyard with a destroy
-// event, in ascending spell slot order. It returns the unit that left.
-func (g *Game) leaveField(p PlayerID, slot int) *Unit {
+// field, calls announce (the caller emits the unit's own leave event there), and only then
+// detaches the unit's equips, cause before effect: each goes to its owner's graveyard with a
+// destroy event, in ascending spell slot order. It returns the unit that left.
+func (g *Game) leaveField(p PlayerID, slot int, announce func()) *Unit {
 	u := g.fields[p][slot]
 	g.fields[p][slot] = nil
+	announce()
 	for z, s := range g.spells[p] {
 		if s == nil || s.EquipTo != slot {
 			continue
