@@ -85,6 +85,7 @@ func (f *healFake) OnKill(api EffectAPI, _ PlayerID, _ Card) {
 	f.healed = append(f.healed, api.Heal(f.amount))
 }
 func (f *healFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
+func (f *healFake) OnCast(EffectAPI, PlayerID, Card)             {}
 func (f *healFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *healFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 func (f *healFake) OnGraveyard(api EffectAPI, _ PlayerID, _ Card) {

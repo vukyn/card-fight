@@ -26,3 +26,4 @@ export * from "./opening";
 export * from "./highlight";
 export * from "./deckRules";
 export * from "./deckDraft";
+export * from "./spell";

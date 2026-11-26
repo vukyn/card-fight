@@ -46,6 +46,11 @@ function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 	if (info?.effects?.length) card.effects = info.effects;
 	if (info?.cost) card.cost = info.cost;
 	if (info?.self_destruct) card.self_destruct = info.self_destruct;
+	if (info?.type === "spell") {
+		card.type = "spell";
+		if (info.spell) card.spell = info.spell;
+	}
+	if (info?.type === "trap") card.type = "trap";
 	if (info?.taunt) card.taunt = true;
 	if (info?.undying) card.undying = info.undying;
 	if (info?.recall) card.recall = true;

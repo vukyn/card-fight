@@ -44,6 +44,9 @@ var ErrBadSummon = errors.New("bad card summon")
 // ErrBadPayment is returned when an effect's HP payment is refused; nothing is paid.
 var ErrBadPayment = errors.New("bad hp payment")
 
+// ErrBadDiscard is returned by Discard when the rules do not allow it; nothing moves.
+var ErrBadDiscard = errors.New("bad discard")
+
 // ErrBadEndAttacks is returned when an effect may not end its unit's attacks.
 var ErrBadEndAttacks = errors.New("bad end attacks")
 
@@ -80,11 +83,21 @@ type EffectAPI interface {
 	// Private reports whether the decision being asked or answered is private; false anywhere
 	// else.
 	Private() bool
-	// HandCards lists the cards in the owner's own hand whose name matches and is not in
-	// except (exact names): the first card of each distinct id, in first-appearance order. It
+	// HandCards lists the monsters in the owner's own hand (never a spell, see Presence.Matches)
+	// whose name matches and is not in except (exact names): the first card of each distinct id, in first-appearance order. It
 	// answers only while Private() is true, since only then are the options it feeds hidden
 	// from the opponent; elsewhere it returns nil.
 	HandCards(match Presence, except []string) []Card
+	// AllHandCards lists every card in the owner's own hand, spells included: the first card of
+	// each distinct id, in first-appearance order. Like HandCards it answers only while
+	// Private() is true; elsewhere it returns nil.
+	AllHandCards() []Card
+	// Discard moves the first card with this id from the owner's own hand to the graveyard, with
+	// a discard event. It works only inside OnChoice of a decision a cast offered; anywhere else,
+	// or for a card not in the hand, it is an error and moves nothing.
+	Discard(id string) error
+	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
+	HandCount() int
 	// FreeSlots lists p's empty field slots in ascending order.
 	FreeSlots(p PlayerID) []int
 	// SummonToken places a token for p in an empty slot. It does not use up the turn's
@@ -95,11 +108,12 @@ type EffectAPI interface {
 	// field monster (per_turn); a graveyard activation gets an error. A unit that left the
 	// field gains nothing, without an error.
 	AddATK(n int) error
-	// HasCard reports whether the owner's own hand, deck or graveyard holds a card with this id. It
+	// HasCard reports whether the owner's own hand, deck or graveyard holds a monster with this id
+	// (a spell is never found). It
 	// never looks at the opponent's cards and tells nothing about order or count; an unknown
 	// zone is false. Like HandCards it answers only while Private() is true; elsewhere false.
 	HasCard(zone Zone, id string) bool
-	// SummonCard takes the first card with this id from the owner's own hand (lowest index),
+	// SummonCard takes the first monster with this id (never a spell) from the owner's own hand (lowest index),
 	// deck (nearest the top) or graveyard (oldest) and places it in the owner's empty slot. It
 	// works only inside OnChoice. A deck take reshuffles the deck with the match RNG; a
 	// graveyard take shuffles nothing. It ignores the card's
@@ -227,6 +241,9 @@ type Effects interface {
 	// (not on a direct attack, not when the target destroyed itself on targeted). It returns
 	// what the attacked monster fights at in that battle only. It must not change the game.
 	OnAttack(api EffectAPI, owner PlayerID, card Card) AttackMod
+	// OnCast runs when the owner casts an instant spell, after it left the hand and before it
+	// reaches the graveyard.
+	OnCast(api EffectAPI, owner PlayerID, card Card)
 }
 
 // AttackMod is a Khi tấn công modifier: added to the attacked monster's effective ATK and DEF
@@ -258,6 +275,8 @@ const (
 	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
 	hookGate                      // read-only: may only read its own unit's counters (Counter) and Attacked
 	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
+	hookCast                      // an instant spell's cast: may draw, summon tokens, heal and offer
+	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP)
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -305,7 +324,7 @@ type selfSource struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -319,7 +338,7 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 }
 
 func (a effectAPI) Offer(step string, private bool) {
-	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate && a.hook != hookChoice {
+	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate && a.hook != hookChoice && a.hook != hookCast {
 		return
 	}
 	src := a.src
@@ -354,8 +373,48 @@ func (a effectAPI) HandCards(match Presence, except []string) []Card {
 	return out
 }
 
+func (a effectAPI) AllHandCards() []Card {
+	if !a.Private() || !validPlayer(a.owner) {
+		return nil
+	}
+	var out []Card
+	for _, c := range a.g.hands[a.owner] {
+		if slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
+			continue
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func (a effectAPI) Discard(id string) error {
+	g := a.g
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return fmt.Errorf("%w: only allowed in on_choice of a cast", ErrBadDiscard)
+	case g.over || !validPlayer(a.owner):
+		return fmt.Errorf("%w: game over", ErrBadDiscard)
+	}
+	i := slices.IndexFunc(g.hands[a.owner], func(c Card) bool { return c.ID == id })
+	if i < 0 {
+		return fmt.Errorf("%w: no %q in the hand", ErrBadDiscard, id)
+	}
+	c := g.hands[a.owner][i]
+	g.hands[a.owner] = append(g.hands[a.owner][:i:i], g.hands[a.owner][i+1:]...)
+	g.emit(Event{Player: a.owner, Type: EvDiscard, Card: &c})
+	g.toGraveyard(a.owner, c)
+	return nil
+}
+
+func (a effectAPI) HandCount() int {
+	if !validPlayer(a.owner) {
+		return 0
+	}
+	return len(a.g.hands[a.owner])
+}
+
 func (a effectAPI) FreeSlots(p PlayerID) []int {
-	if !validPlayer(p) || a.hook == hookGate {
+	if !validPlayer(p) || a.hook == hookGate || a.hook == hookCastGate {
 		return nil
 	}
 	return a.g.freeSlots(p)
@@ -371,6 +430,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed in can_activate", ErrBadToken)
 	case a.hook == hookAttack:
 		return fmt.Errorf("%w: not allowed in on_attack", ErrBadToken)
+	case a.hook == hookCastGate:
+		return fmt.Errorf("%w: not allowed in can_cast", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
@@ -628,7 +689,7 @@ func (a effectAPI) HasCard(zone Zone, id string) bool {
 		return false // only a private decision's options are hidden from the opponent
 	}
 	pile := a.pile(zone)
-	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id })
+	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id && !c.IsSpell() })
 }
 
 func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) error {
@@ -648,7 +709,7 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 	case strings.HasSuffix(id, tokenIDSuffix):
 		return fmt.Errorf("%w: %q is a token", ErrBadSummon, id)
 	}
-	i := slices.IndexFunc(*pile, func(c Card) bool { return c.ID == id && !c.Token })
+	i := slices.IndexFunc(*pile, func(c Card) bool { return c.ID == id && !c.Token && !c.IsSpell() })
 	if i < 0 {
 		return fmt.Errorf("%w: no %q in the %s", ErrBadSummon, id, zone)
 	}
@@ -684,6 +745,8 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 		return fmt.Errorf("%w: slot %d is not empty or out of range", ErrBadSummon, slot)
 	case stance != StanceAttack && stance != StanceDefense:
 		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
+	case gs.card.IsSpell():
+		return fmt.Errorf("%w: a spell is never summoned", ErrBadSummon)
 	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
 		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
 	}
@@ -764,7 +827,7 @@ func (a effectAPI) OwnerHP() int {
 func (a effectAPI) Heal(n int) int {
 	g := a.g
 	switch a.hook {
-	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice:
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookCast:
 	default:
 		return 0
 	}

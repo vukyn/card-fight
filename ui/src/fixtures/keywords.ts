@@ -61,4 +61,10 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.recall",
     explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.",
   },
+  {
+    id: "cast",
+    label: "Kích hoạt",
+    color: "keyword.cast",
+    explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.",
+  },
 ];

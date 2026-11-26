@@ -62,8 +62,11 @@ type recAPI struct {
 	hp       int   // OwnerHP's answer
 	healed   []int // n per Heal call
 	maxHP    int   // MaxHP's answer
-	damaged  []int // n per Damage call
-	ended    int   // EndAttacks calls
+
+	discarded  []string // id per Discard call that succeeded
+	discardErr error    // Discard's error, when set
+	damaged    []int    // n per Damage call
+	ended      int      // EndAttacks calls
 }
 
 func (a *recAPI) PayHP(n int) error {
@@ -133,6 +136,18 @@ func (a *recAPI) HandCards(match engine.Presence, _ []string) []engine.Card {
 	a.handMatches = append(a.handMatches, match)
 	return a.hand
 }
+
+func (a *recAPI) AllHandCards() []engine.Card { return a.hand }
+
+func (a *recAPI) Discard(id string) error {
+	if a.discardErr != nil {
+		return a.discardErr
+	}
+	a.discarded = append(a.discarded, id)
+	return nil
+}
+
+func (a *recAPI) HandCount() int { return len(a.hand) }
 
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 

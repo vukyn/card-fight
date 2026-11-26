@@ -69,7 +69,7 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 	const myField: number[] = [];
 	const buttons: number[] = [];
 	for (const a of legal) {
-		if (a.type === "summon" || a.type === "discard") hand.push(a.hand_idx);
+		if (a.type === "summon" || a.type === "discard" || a.type === "cast") hand.push(a.hand_idx);
 		else if (a.type === "change_stance" || (a.type === "activate" && a.field_idx >= 0)) myField.push(a.field_idx);
 		else if (a.type === "attack") myField.push(a.attacker_idx);
 		else buttons.push(BUTTON_TYPES.indexOf(a.type));
@@ -87,14 +87,15 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
  * The menu entries of one stop, in `legal` order. All attacks of one attacker collapse into a
  * single entry (its first attack), which opens target picking instead of being sent. Likewise
  * the summons of one hand card collapse into one entry per stance (its first summon), which
- * opens slot picking when there is more than one empty slot.
+ * opens slot picking when there is more than one empty slot. A discard or a cast is one entry,
+ * sent as is.
  */
 export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 	switch (pos.row) {
 		case "hand": {
 			const stances = new Set<string>();
 			return legal.filter((a) => {
-				if (a.type === "discard") return a.hand_idx === pos.idx;
+				if (a.type === "discard" || a.type === "cast") return a.hand_idx === pos.idx;
 				if (a.type !== "summon" || a.hand_idx !== pos.idx || stances.has(a.stance)) return false;
 				stances.add(a.stance);
 				return true;

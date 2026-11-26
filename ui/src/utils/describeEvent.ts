@@ -125,6 +125,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "activate":
 			// Field activations carry the slot; graveyard ones `grave:<idx>`.
 			return line(who, plain(" kích hoạt "), name, ...(e.detail?.startsWith("grave:") ? [plain(" từ mộ")] : []));
+		case "cast":
+			// `detail` is the spell kind; the effect line that follows shows what it does.
+			return line(who, plain(" dùng "), name);
 		case "effect":
 			return line(plain("Hiệu ứng "), name, ...effectParts(e, keywords));
 		case "to_battle":

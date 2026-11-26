@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword } from "@/types";
-import { CardFace, FactionLine, RulesText } from "@/components/card";
+import { CardFace, CardTypeText, FactionLine, RulesText } from "@/components/card";
 import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "./cardOf";
 
@@ -31,6 +31,7 @@ export function CatalogDetail({ card, keywords, factions, owned, onOpenScript, o
 				<Text data-collector fontSize="sm" color="panel.muted">
 					{heading}
 				</Text>
+				<CardTypeText card={cardOf(card)} />
 			</Box>
 			<Flex gap="4" wrap="wrap" align="flex-start">
 				{card.printings.map((printing) => (

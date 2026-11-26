@@ -23,7 +23,7 @@ type Keyword struct {
 
 var keywords = []Keyword{
 	{ID: "destroyed", Label: "Bị phá", Color: "keyword.destroyed", Explain: "Kích hoạt khi quái này bị phá trên field.", Live: true},
-	{ID: "graveyard", Label: "Xuống mộ", Color: "keyword.graveyard", Explain: "Kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.", Live: true},
+	{ID: "graveyard", Label: "Xuống mộ", Color: "keyword.graveyard", Explain: "Kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lục túi).", Live: true},
 	{ID: "presence", Label: "Hiện diện", Color: "keyword.presence", Explain: "Chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi (đúng tên, tên có chữ, hoặc cùng Phe; quái hoặc token, nhưng token không thuộc Phe nào). Quái đó không bị tiêu hao.", Live: true},
 	{ID: "sacrifice", Label: "Hiến tế", Color: "keyword.sacrifice", Explain: "Muốn summon lá này, phải đưa X quái của bạn trên field vào mộ. Có ghi điều kiện thì chỉ quái khớp mới được hiến tế, ví dụ Hiến tế (1 Phe Goblin) hay Hiến tế (1 đúng tên \"X\").", Live: true},
 	{ID: "blood", Label: "Trả máu", Color: "keyword.blood", Explain: "Muốn summon lá này, phải trả X HP. Không được trả khi HP còn bằng hoặc ít hơn X.", Live: true},
@@ -46,6 +46,8 @@ var keywords = []Keyword{
 	// `recall: true`), like Khiêu khích; no script.
 	{ID: "undying", Label: "Bất tử", Color: "keyword.undying", Explain: "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá.", Live: true},
 	{ID: "recall", Label: "Thu hồi", Color: "keyword.recall", Explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.", Live: true},
+	// Kích hoạt (RUL-011) is the trigger of an instant spell; only spells carry it.
+	{ID: "cast", Label: "Kích hoạt", Color: "keyword.cast", Explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

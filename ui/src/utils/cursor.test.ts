@@ -60,7 +60,40 @@ const activateField = (slot: number): Action => ({
 	stance: "",
 });
 
+const castHand = (handIdx: number): Action => ({
+	id: `cast:${handIdx}`,
+	type: "cast",
+	hand_idx: handIdx,
+	field_idx: -1,
+	attacker_idx: -1,
+	target_idx: -1,
+	grave_idx: -1,
+	direct: false,
+	stance: "",
+});
+
 describe("cursor", () => {
+	it("a hand card whose only action is cast is a stop, its menu offers it once and Enter sends it", () => {
+		const view = SCENARIOS.myMain1.view;
+		const legal = [castHand(1), ...SCENARIOS.myMain1.legal.filter((a) => a.type === "end_turn")];
+		expect(cursorStops(view, legal).hand).toEqual([1]);
+		expect(actionsAt({ row: "hand", idx: 1 }, legal).map((a) => a.id)).toEqual(["cast:1"]);
+		const ctx = { view, legal };
+		const opened = cursorReducer({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } }, "enter", ctx);
+		expect(opened.send).toBeUndefined();
+		expect(opened.state.mode.kind === "menu" && opened.state.mode.actions.map((a) => a.id)).toEqual(["cast:1"]);
+		const sent = cursorReducer(opened.state, "enter", ctx);
+		expect(sent.send).toBe("cast:1");
+		expect(sent.state.mode.kind).toBe("browse");
+	});
+
+	it("a cast sits beside the summons of the same hand card", () => {
+		const s = SCENARIOS.myMain1;
+		const summons = actionsAt({ row: "hand", idx: 0 }, s.legal);
+		const legal = [...s.legal, castHand(0)];
+		expect(actionsAt({ row: "hand", idx: 0 }, legal).map((a) => a.id)).toEqual([...summons.map((a) => a.id), "cast:0"]);
+	});
+
 	it("a field unit whose only action is activate is a stop and its menu offers it", () => {
 		const view = SCENARIOS.myMain1.view;
 		const slot = view.me.field.findIndex((unit) => unit !== null);

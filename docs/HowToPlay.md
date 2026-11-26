@@ -21,9 +21,9 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 | Phase | Diễn biến | Bạn làm được |
 |---|---|---|
 | **Draw** | Engine tự chạy: rút 1 lá. Deck rỗng khi phải rút thì thua ngay. **Người đi trước không rút ở lượt 1.** | không có |
-| **Main 1** | Chơi bài trước battle | Summon, đổi stance, "Vào battle" (`to_battle`), kết thúc lượt. **Lượt 1 của cả ván không có "Vào battle".** |
+| **Main 1** | Chơi bài trước battle | Summon, đổi stance, dùng Lá Phép, "Vào battle" (`to_battle`), kết thúc lượt. **Lượt 1 của cả ván không có "Vào battle".** |
 | **Battle** | Tấn công | Attack, "End battle" (sang Main 2), kết thúc lượt |
-| **Main 2** | Chơi bài sau battle | Summon, đổi stance, kết thúc lượt |
+| **Main 2** | Chơi bài sau battle | Summon, đổi stance, dùng Lá Phép, kết thúc lượt |
 | **End** | Engine tự chạy. Nếu tay > **5** lá, bạn phải bỏ bài (`discard`) từng lá cho tới khi còn 5; lá bỏ vào mộ | Bỏ bài khi tay > 5 (không có "End turn"). Xong thì lượt tự chuyển cho đối phương |
 
 Giới hạn (tính chung Main 1 + Main 2):
@@ -72,7 +72,7 @@ Mỗi lá thuộc tối đa một **Phe**: **Rồng**, **Goblin**, **Rừng** ho
 Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết của lá (di con trỏ tới lá để xem). Một lá có thể có nhiều hiệu ứng; mỗi hiệu ứng mở đầu bằng **từ khoá** của nó, cho biết khi nào nó kích hoạt; rê chuột lên từ khoá để đọc giải thích. Hiện có mười hai từ khoá:
 
 - **Bị phá**: kích hoạt khi quái này bị phá trên field.
-- **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, hoặc bị bỏ từ tay ở phase End.
+- **Xuống mộ**: kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lục túi).
 - **Hiện diện**: chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi: một tên, một phần của tên, hoặc một Phe (quái hoặc token; token không thuộc Phe nào). Quái đó không bị tiêu hao.
 - **Hiến tế**: muốn summon lá này, phải hiến tế số quái của bạn trên field.
 - **Trả máu**: muốn summon lá này, phải trả số HP ghi trên lá.
@@ -145,6 +145,15 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Mỗi lá chỉ kích hoạt một lần mỗi lượt.
 - Lá Dưới mộ kích hoạt xong vẫn nằm trong mộ.
 - Quái trên field: chọn quái rồi chọn Kích hoạt trong menu. Lá Dưới mộ: nhấn phím `G` hoặc bấm vào mộ để mở danh sách, rồi chọn Kích hoạt. Mộ của đối phương chỉ để xem.
+
+**Lá Phép.** Lá Phép không phải quái: không có ATK/DEF và không bao giờ lên field. Khung lá màu xanh lam, khung ảnh có đỉnh vòm, và đầu dòng tên có huy hiệu tròn mang biểu tượng loại phép (tia sáng là Dùng ngay); chỗ ATK/DEF chỉ còn một dải màu mỏng. Lá Phép Dùng ngay chạy hiệu ứng **Kích hoạt** của nó ngay khi bạn dùng, rồi vào mộ.
+- Chỉ dùng từ tay, trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.
+- Dùng Lá Phép không tốn lượt summon, và mỗi lượt dùng bao nhiêu lá cũng được.
+- Lá Phép trên tay vẫn tính vào giới hạn 5 lá.
+- Hiệu ứng chạy ngay lúc dùng, xong thì lá vào mộ.
+- Cách ghi trên lá: "trên sân" là cả hai field (của bạn và của đối phương); "trên sân của bạn" là chỉ field của bạn.
+- Chọn Lá Phép trên tay rồi chọn Dùng trong menu.
+- Lục túi (Dùng ngay): Kích hoạt, bỏ 1 lá trên tay rồi rút 2 lá. Chỉ dùng được khi trên tay còn ít nhất 1 lá khác. Bạn chọn lá bỏ, đối phương không thấy các lựa chọn; lá bỏ vào mộ (Xuống mộ của nó vẫn chạy), rồi bạn rút 2 lá.
 
 ### Chơi trong giao diện
 

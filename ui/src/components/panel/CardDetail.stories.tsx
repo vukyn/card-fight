@@ -137,3 +137,22 @@ export const FactionWithoutCatalogue: Story = {
 		await expect(pheLine(canvasElement)).toBe("Phe: Goblin");
 	},
 };
+
+/** A spell's face shows its kind only as the emblem's icon; the panel names type and kind in words. A monster gets no type line. */
+export const SpellTypeInWords: Story = {
+	args: { card: card("lucky_rummage"), art: cardArt(CATALOG, card("lucky_rummage")) },
+	play: async ({ canvasElement }) => {
+		const line = canvasElement.querySelector<HTMLElement>("[data-card-type]");
+		await expect(line?.textContent).toBe("PHÉP · Dùng ngay");
+		// Outside the face, never on it.
+		await expect(line?.closest("[data-card]")).toBeNull();
+		await expect(within(canvasElement).getByRole("img", { name: "Lá Phép" })).toBeInTheDocument();
+	},
+};
+
+export const MonsterHasNoTypeLine: Story = {
+	args: { card: card("knight"), art: cardArt(CATALOG, card("knight")) },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-card-type]")).toBeNull();
+	},
+};

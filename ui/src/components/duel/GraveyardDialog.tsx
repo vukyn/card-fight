@@ -4,6 +4,7 @@ import { useRef, type KeyboardEvent } from "react";
 import { Box, Button, chakra, Dialog, Flex, Portal, Text } from "@chakra-ui/react";
 import type { Action, Card, Faction, Keyword } from "@/types";
 import { RulesText } from "@/components/card";
+import { cardTypeLine } from "@/utils";
 
 export interface GraveyardDialogProps {
 	open: boolean;
@@ -114,7 +115,7 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, factions,
 											<Box minW="0">
 												<Text fontWeight="700">{card.name}</Text>
 												<Text fontSize="xs" color="panel.muted">
-													ATK {card.atk} DEF {card.def}
+													{cardTypeLine(card) ?? `ATK ${card.atk} DEF ${card.def}`}
 												</Text>
 												<Box fontSize="sm" mt="1">
 													<RulesText card={card} keywords={keywords} factions={factions} />

@@ -24,6 +24,7 @@ func (f *stepFake) OnDestroyed(EffectAPI, PlayerID, Card)        {}
 func (f *stepFake) OnGraveyard(EffectAPI, PlayerID, Card)        {}
 func (f *stepFake) OnKill(EffectAPI, PlayerID, Card)             {}
 func (f *stepFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
+func (f *stepFake) OnCast(EffectAPI, PlayerID, Card)             {}
 func (f *stepFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *stepFake) OnActivate(api EffectAPI, _ PlayerID, _ Card, _ string) {
 	f.activate = append(f.activate, api.HandCards(Presence{Contains: "Goblin"}, nil))

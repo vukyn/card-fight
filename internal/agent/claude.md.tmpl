@@ -15,7 +15,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - Một lượt có 5 phase theo thứ tự: `draw → main1 → battle → main2 → end`. Phase hiện tại nằm ở `view.phase`.
 - **Draw** (engine tự chạy): rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
   **Người đi trước không rút ở lượt 1.** Tự sang Main 1.
-- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
+- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
     **Lá vừa summon ở thế Tấn công được tấn công ngay** (lượt 1 không có Battle).
@@ -25,7 +25,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     - `diff > 0` → đối thủ mất `diff` HP; defender bị phá (kể cả khi defender đang Defense).
     - `diff < 0` → người tấn công mất `−diff` HP; nếu defender đang Attack thì attacker bị phá, đang Defense thì attacker sống.
     - `diff = 0` (trường hợp còn lại) → không gì xảy ra.
-- **Main 2**: `summon:*`, `stance:*`, `activate:*`, `end_turn`. Summon và đổi stance ở Main 2 dùng chung giới hạn với Main 1.
+- **Main 2**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `end_turn`. Summon và đổi stance ở Main 2 dùng chung giới hạn với Main 1.
 - **End**: engine tự chạy. Nếu tay > **5** lá, bạn phải `discard:<hand>` (không có `end_turn`), lặp tới khi tay còn 5;
   lá bỏ vào mộ. Xong thì lượt tự chuyển cho đối thủ.
 - Giới hạn trong lượt (tính chung Main 1 + Main 2):
@@ -117,6 +117,12 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   - Chỉ liệt kê ở Main 1 hoặc Main 2 của lượt bạn, khi không có quyết định nào đang mở hay chờ; có thể dùng trước hoặc sau summon và đổi stance.
   - Không tốn summon, không tốn chi phí. Token không kích hoạt được. Sự kiện `activate` (`slot` với quái trên field, `detail` `grave:<idx>` với mộ), rồi `effect` (`detail` `per_turn` hoặc `from_graveyard`).
   - Hiệu ứng có thể rút bài, tạo token hoặc mở quyết định; `add_atk` chỉ có ở Mỗi lượt.
+- **Lá Phép**: lá có `type: spell` (và `spell: instant`), không phải quái. Không bao giờ nằm trên field; chỉ có trên tay.
+  - `cast:<hand>` (type `cast`): tung lá Phép thứ `<hand>` trên tay. Chỉ liệt kê ở Main 1 hoặc Main 2 của lượt bạn, khi không có quyết định nào đang mở; không dùng lượt triệu hồi, không giới hạn số lần mỗi lượt.
+  - Sự kiện `cast`, rồi `effect` (`detail` `cast`); xong hiệu ứng thì lá xuống mộ. Lá Phép tính vào giới hạn 5 lá trên tay.
+  - Lục túi (`lucky_rummage`, "Bỏ 1 lá trên tay, rồi rút 2 lá."): chỉ tung được khi trên tay còn ít nhất 1 lá khác. Nó mở một quyết định **riêng tư** liệt kê các lá trên tay bạn (`choose:<id lá>`); lá bạn chọn bị bỏ, rồi bạn rút 2 lá. Không có lựa chọn bỏ qua.
+  - Quy ước chữ: "trên sân" là field của cả hai người chơi; chỉ "trên sân của bạn" mới là phía của chủ lá.
+  - Vẫn giữ nguyên quy tắc: không nêu tên lá chưa chơi trên tay hay trong deck, kể cả lá bị bỏ bởi Lục túi.
 - Tay tối đa 5 lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
@@ -128,6 +134,7 @@ Sự kiện `summon` có `slot` = id ô vừa summon vào.
 Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt đầu từ 0. Mọi chỉ số field là **id ô**.
 - `summon:<hand>:<slot>:<attack|defense>` — summon lá thứ `<hand>` trên tay vào ô `<slot>` với stance đã chọn,
   ví dụ `summon:0:1:attack` (lá 0 vào ô 1, thế Tấn công). `legal` chỉ liệt kê ô trống sau khi đã hiến tế (với lá có Hiến tế, đó có thể là ô đang có quái bị hiến tế).
+- `cast:<hand>` — tung lá Phép thứ `<hand>` trên tay (Main 1 / Main 2, không dùng lượt triệu hồi).
 - `stance:<field>` — đổi stance lá ở ô `<field>` trên field của bạn.
 - `attack:<a>:<t>` — lá ở ô `<a>` của bạn tấn công lá ở ô `<t>` của đối thủ.
 - `attack:<a>:direct` — lá ở ô `<a>` đánh thẳng vào HP đối thủ (chỉ khi field đối thủ không còn lá nào).
@@ -138,7 +145,7 @@ Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt 
 - `order:first` / `order:second` — chỉ ở phase `setup`, khi bạn thắng xu: chọn đi trước hoặc đi sau.
 - `choose:<id>` — trả lời quyết định đang mở cho bạn (`<id>` là `id` của một lựa chọn trong `decision.options`).
 
-**Quan trọng:** `end_turn` / `end_battle` / `to_battle` / `discard:…` / `summon:…` / `stance:…` / `attack:…` / `choose:…` là **action_id**, KHÔNG phải tool.
+**Quan trọng:** `end_turn` / `end_battle` / `to_battle` / `discard:…` / `summon:…` / `cast:…` / `stance:…` / `attack:…` / `choose:…` là **action_id**, KHÔNG phải tool.
 Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(action_id="end_turn", reason="…")`
 (tương tự cho mọi action khác).
 

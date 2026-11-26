@@ -16,6 +16,7 @@ type knightFake struct {
 
 func (f *knightFake) Handles(cardID string) bool { return cardID == "knight" || cardID == "aura" }
 
+func (f *knightFake) OnCast(EffectAPI, PlayerID, Card) {}
 func (f *knightFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod {
 	f.calls++
 	return f.mod

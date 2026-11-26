@@ -116,7 +116,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
 | `RUL-010` | done | A deck holds at most 3 copies of a card (printings counted together); `data/limits.yaml` lowers a card to 2, 1 or bans it |
-| `RUL-011` | open | Spell cards (phase 1): cast from the hand in Main 1 / Main 2, resolve at once, go to the graveyard |
+| `RUL-011` | open | Spell cards (phase 1): 1a shipped (instant spells, Lục túi); 1b left: Phép/Bẫy row, environment zone, equip, environment, Gió lốc, Kiếm sắt, Rừng cổ thụ |
 | `RUL-012` | open | Trap cards (phase 2): set face down, fire on an event through a response window |
 | `RUL-009` | done | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
@@ -168,21 +168,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       If it does, the fix is to put the returned card at a random hand position with `g.rng` (deterministic, so a seed still replays) and change the UI's hidden-until-it-lands logic, which assumes the card is last.
       → `internal/engine/battle.go` (`recall`), `ui/src/utils/boardEffects.ts` (`drawDelays`, `handArrivals`).
 
-- [ ] `RUL-011` **There are no Spell cards (phase 1 of `EFX-002`'s Spell/Trap).**
-      Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters. Nothing built.
-
-      **Shape (my proposal):**
-      - A card-data `type: spell`, which has no ATK/DEF and never takes a field slot.
-      - A legal action `cast:<hand>`, only in its owner's Main 1 / Main 2 while no decision is open. It uses no summon.
-      - The script's hook runs at once (`on_cast`, which may `offer`). The card then goes to the graveyard, which fires nothing because it is a spell.
-      - It may have a cost through the existing `cost:` keys (`hp`, `sacrifice`).
-      - The views, MCP and UI show it as a hand card with a spell frame. The agent prompt explains it.
-
-      **Why first:** no response window and no hidden zone, so it reuses today's hook, decision and hidden-hand machinery.
-      **To decide in its design:**
-      - The frame and colours.
-      - Whether a spell can be cast in the opponent's turn (proposed: no; that is a trap's job).
-      - Whether the hand limit counts spells (proposed: yes).
+- [ ] `RUL-011` **Spell cards: instant spells shipped (1a); the Phép/Bẫy row, equip and environment spells (1b) are left.**
+      Raised 2026-11-26 by the owner: spells are how each faction gets thicker without more monsters.
+      **Shipped (1a):** `type: spell` + `spell: instant`, the `cast:<hand>` action, `on_cast` / `can_cast`, and Lục túi (no 22), with the UI, MCP and agent prompt to match. Rules are in the spec; they are not repeated here.
+      **Left for 1b:** the Phép/Bẫy row, the environment zone, equip and environment spells, and the cards that need them (Gió lốc, Kiếm sắt, Rừng cổ thụ).
+      Spec `docs/superpowers/specs/2026-11-26-spell-cards-design.md`, plan `docs/superpowers/plans/2026-11-26-spells-1a.md`.
       → `internal/engine/actions.go`, `internal/cards/cards.go`, `internal/effects/sandbox.go`, `ui/src/components/card`.
 
 - [ ] `RUL-012` **There are no Trap cards (phase 2 of `EFX-002`'s Spell/Trap).**

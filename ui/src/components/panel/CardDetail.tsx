@@ -1,6 +1,6 @@
 import { Box, Flex, Stack, Text } from "@chakra-ui/react";
 import type { Card, Counter, Faction, Keyword } from "@/types";
-import { CardFace, FactionLine } from "@/components/card";
+import { CardFace, CardTypeText, FactionLine } from "@/components/card";
 import { CounterPills } from "@/components/board";
 import { collectorCode, PRINTING_LABEL, RARITY_LABEL, type CardArtResult } from "@/utils";
 
@@ -23,8 +23,8 @@ export interface CardDetailProps {
 }
 
 /**
- * The card under the cursor at reading size, with its collector's code (a token says `Token` instead);
- * a hint when there is none.
+ * The card under the cursor at reading size, with its collector's code (a token says `Token` instead)
+ * and, for a spell or trap, its type in words; a hint when there is none.
  */
 export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, keywords, factions }: CardDetailProps) {
 	if (!card) {
@@ -53,6 +53,7 @@ export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, 
 					{collectorLine}
 				</Text>
 			)}
+			<CardTypeText card={card} textAlign="center" />
 			{/* A token has no faction line; the view's own faction wins, so the line survives a failed cards list. */}
 			{!info?.token && !card.token && <FactionLine faction={card.faction ?? info?.faction} factions={factions} />}
 			<CounterPills counters={counters} extraAttacks={extraAttacks} />

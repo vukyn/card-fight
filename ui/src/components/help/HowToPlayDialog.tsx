@@ -318,7 +318,7 @@ const PHASE_ROWS: { phase: string; what: ReactNode; you: ReactNode }[] = [
 		what: "Chuẩn bị trước khi đánh",
 		you: (
 			<>
-				Summon, đổi thế, vào Battle (<Kbd size="sm">B</Kbd>), kết thúc lượt (<Kbd size="sm">T</Kbd>). Lượt 1 của cả ván không có Battle.
+				Summon, đổi thế, dùng Lá Phép, vào Battle (<Kbd size="sm">B</Kbd>), kết thúc lượt (<Kbd size="sm">T</Kbd>). Lượt 1 của cả ván không có Battle.
 			</>
 		),
 	},
@@ -331,7 +331,7 @@ const PHASE_ROWS: { phase: string; what: ReactNode; you: ReactNode }[] = [
 			</>
 		),
 	},
-	{ phase: "Main 2", what: "Chơi bài sau khi đánh", you: "Summon, đổi thế (nếu chưa dùng ở Main 1), kết thúc lượt" },
+	{ phase: "Main 2", what: "Chơi bài sau khi đánh", you: "Summon, đổi thế (nếu chưa dùng ở Main 1), dùng Lá Phép, kết thúc lượt" },
 	{
 		phase: "End",
 		what: (
@@ -683,6 +683,24 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 						"Mỗi lá chỉ kích hoạt một lần mỗi lượt.",
 						"Lá Dưới mộ kích hoạt xong vẫn nằm trong mộ.",
 						"Quái trên field: chọn quái rồi chọn Kích hoạt trong menu. Lá Dưới mộ: nhấn phím G hoặc bấm vào mộ để mở danh sách, rồi chọn Kích hoạt. Mộ của đối phương chỉ để xem.",
+					]}
+				/>
+			</Stack>
+			<Stack gap="3" data-testid="spell-cards">
+				<SectionTitle>Lá Phép</SectionTitle>
+				<Text>
+					Lá Phép không phải quái: không có ATK/DEF và không bao giờ lên field. Khung lá màu xanh lam, khung ảnh có đỉnh vòm, và đầu dòng tên có huy hiệu tròn mang biểu tượng loại phép (tia sáng là Dùng ngay); chỗ ATK/DEF chỉ còn một dải màu mỏng. Lá Phép Dùng ngay chạy
+					hiệu ứng <b>Kích hoạt</b> của nó ngay khi bạn dùng, rồi vào mộ.
+				</Text>
+				<Bullets
+					items={[
+						"Chỉ dùng từ tay, trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.",
+						"Dùng Lá Phép không tốn lượt summon, và mỗi lượt dùng bao nhiêu lá cũng được.",
+						"Lá Phép trên tay vẫn tính vào giới hạn 5 lá.",
+						"Hiệu ứng chạy ngay lúc dùng, xong thì lá vào mộ.",
+						'Cách ghi trên lá: "trên sân" là cả hai field (của bạn và của đối phương); "trên sân của bạn" là chỉ field của bạn.',
+						"Chọn Lá Phép trên tay rồi chọn Dùng trong menu.",
+						"Lục túi (Dùng ngay): Kích hoạt, bỏ 1 lá trên tay rồi rút 2 lá. Chỉ dùng được khi trên tay còn ít nhất 1 lá khác. Bạn chọn lá bỏ, đối phương không thấy các lựa chọn; lá bỏ vào mộ (Xuống mộ của nó vẫn chạy), rồi bạn rút 2 lá.",
 					]}
 				/>
 			</Stack>

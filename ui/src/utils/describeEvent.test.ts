@@ -5,6 +5,7 @@ import { KEYWORDS } from "@/fixtures/keywords";
 
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
 const wolf: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
+const rummage: Card = { id: "lucky_rummage", name: "Lục túi", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }] };
 
 function ev(over: Partial<GameEvent>): GameEvent {
 	return { seq: 1, turn: 1, player: 0, type: "turn_start", ...over };
@@ -22,6 +23,9 @@ describe("describeEvent", () => {
 		["draw without card", ev({ type: "draw", player: 1 }), 0, "Claude rút 1 lá"],
 		["draw with card", ev({ type: "draw", card: slime }), 0, "Bạn rút Slime"],
 		["discard", ev({ type: "discard", card: slime }), 0, "Bạn bỏ Slime"],
+		["cast, mine", ev({ type: "cast", card: rummage, detail: "instant" }), 0, "Bạn dùng Lục túi"],
+		["cast, theirs", ev({ type: "cast", player: 1, card: rummage, detail: "instant" }), 0, "Claude dùng Lục túi"],
+		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lục túi: Bỏ 1 lá trên tay, rồi rút 2 lá."],
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
 		["activate from the field", ev({ type: "activate", card: slime, slot: 1 }), 0, "Bạn kích hoạt Slime"],
 		["activate from the graveyard", ev({ type: "activate", player: 1, card: slime, detail: "grave:0" }), 0, "Claude kích hoạt Slime từ mộ"],

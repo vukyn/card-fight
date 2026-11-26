@@ -619,6 +619,57 @@ export const TokenFrames: Story = {
 	},
 };
 
+/** The printings a spell story compares: the real data's two (normal, foil), plus full art and manga for when they ship. */
+const SPELL_STYLES: PrintingStyle[] = ["normal", "foil", "fullart", "manga"];
+
+/**
+ * Lục túi, an instant spell, at every size: the azure spell frame, the sparkle emblem before its
+ * name, the arched art window and a thin, empty strip in place of ATK/DEF; no type word anywhere.
+ * No art yet, as in the real data. Every spell kind and the trap: `Card/CardTypeFrames`.
+ */
+export const SpellInstant: Story = {
+	render: () => (
+		<Stack p="6" gap="8">
+			<Flex gap="10" wrap="wrap" align="flex-start">
+				{SPELL_STYLES.map((style) => (
+					<Stack key={style} gap="2" data-printing-block={style}>
+						<Heading as="h2" size="sm">
+							{PRINTING_LABEL[style]}
+						</Heading>
+						<AllSizes id="lucky_rummage" style={style} withArt={false} />
+					</Stack>
+				))}
+			</Flex>
+		</Stack>
+	),
+	play: async ({ canvasElement }) => {
+		for (const style of SPELL_STYLES) {
+			const block = canvasElement.querySelector<HTMLElement>(`[data-printing-block="${style}"]`)!;
+			const faces = [...block.querySelectorAll<HTMLElement>('[data-card="lucky_rummage"]')];
+			await expect(faces, style).toHaveLength(3);
+			for (const face of faces) {
+				// The emblem names the type for screen readers; the face itself says no type word.
+				await expect(within(face).getByRole("img", { name: "Lá Phép" })).toHaveAttribute("data-icon", "sparkles");
+				await expect(face).not.toHaveTextContent(/PHÉP|Dùng ngay/);
+				const line = face.querySelector<HTMLElement>("[data-type-line]");
+				await expect(line, `${style} type strip`).not.toBeNull();
+				await expect(line!.textContent).toBe("");
+				// The spell tone, not a missing token (transparent).
+				await expect(getComputedStyle(line!).backgroundColor).toBe("rgb(10, 92, 140)");
+				await expect(line!.getBoundingClientRect().bottom, `${style} type strip inside`).toBeLessThanOrEqual(face.getBoundingClientRect().bottom + 0.5);
+				await expect(face.querySelector('[data-window="spell"]'), `${style} arched window`).not.toBeNull();
+				// No stats at all: neither the numbers nor their spoken labels.
+				await expect(face.querySelector("[data-atk-value]")).toBeNull();
+				await expect(face).not.toHaveTextContent(/ATK|DEF/);
+			}
+			// The detail face shows what it does, under its Kích hoạt keyword.
+			const detail = block.querySelector<HTMLElement>('[data-card="lucky_rummage"][data-size="detail"]')!;
+			await expect(detail).toHaveTextContent("Kích hoạt");
+			await expect(detail).toHaveTextContent("Bỏ 1 lá trên tay, rồi rút 2 lá.");
+		}
+	},
+};
+
 /** The owner's Goblin Warrior art in its three printings (normal, foil, fullart) at detail size. */
 const GOBLIN_WARRIOR_STYLES: PrintingStyle[] = ["normal", "foil", "fullart"];
 
