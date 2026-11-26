@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -73,6 +74,9 @@ func TestUsernameUnique(t *testing.T) {
 }
 
 func TestOpenDatabaseMode(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no Unix permission bits: Go reports 0666 whatever chmod sets")
+	}
 	dir := t.TempDir()
 	db, err := Open(dir)
 	if err != nil {
