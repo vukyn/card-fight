@@ -47,7 +47,7 @@
   - `TestWolfGolemTextMatchesData`: both cards' `effects.list` is exactly one `destroyed` effect with the Global Constraints text; `rubble_token` loads with name `Đá vụn`, 0/2, the four printings in order, empty images.
   - `TestWolfPupSummonsFromDeck`: pup destroyed in battle, deck holds a pup; the owner's decision is private, options are `attack:<s>`/`defense:<s>` for every free slot plus `skip` last; `choose:defense:<s>` puts a Wolf Pup there in defense, the deck shrinks by one, events include `summon` with `from: "deck"` then `shuffle`.
   - `TestWolfPupNoPupInDeckOnlySkip`: deck without a pup -> the decision still opens, options exactly `[skip]`.
-  - `TestWolfPupOwnSlotCountsFree`: the other four slots full -> the decision opens with the pup's old slot only.
+  - `TestWolfPupOwnSlotCountsFree`: the other two slots full -> the decision opens with the pup's old slot only.
   - `TestWolfPupSkip`: `choose:skip` moves nothing.
   - `TestWolfPupSacrificedNoEffect`: used as Hiến tế -> no decision.
   - `TestWolfPupDecisionHiddenFromOpponent`: the opponent's view has `private: true`, `options: []`.

@@ -18,7 +18,7 @@ Card text: "Triệu hồi ĐB 1 Wolf Pup khác từ deck." (trigger `destroyed`,
     (The dead pup's slot is already empty here, so it counts as free.)
   - `choice_options`: re-check `free_slots` (empty -> return `{}`, the offer drops). When
     `ctx.has_card("deck", "wolf_pup")`, list one option per free slot and stance:
-    `attack:<slot>` "Tấn công, ô N" and `defense:<slot>` "Phòng thủ, ô N" (at most 10).
+    `attack:<slot>` "Tấn công, ô N" and `defense:<slot>` "Phòng thủ, ô N" (at most 6: the field has 3 slots).
     Always add `skip` "Bỏ qua" last. With no pup in the deck the list is only `Bỏ qua`.
   - `on_choice`: `skip` does nothing; otherwise `ctx.summon_card("deck", "wolf_pup", slot, stance)`.
     The deck reshuffles (`shuffle` event) and the `summon` event carries `from: "deck"`.
