@@ -440,7 +440,9 @@ cards:
     text: "Quái được trang bị +2 ATK."
     printings:
       - style: normal
+        image: iron_sword.webp
       - style: foil
+        image: iron_sword.webp
   - id: ancient_forest
     no: 24
     name: Rừng cổ thụ
@@ -454,7 +456,9 @@ cards:
     text: "Mọi quái Phe Rừng trên sân +1 ATK."
     printings:
       - style: normal
+        image: ancient_forest.webp
       - style: foil
+        image: ancient_forest.webp
   - id: gust
     no: 25
     name: Gió lốc
@@ -463,7 +467,9 @@ cards:
     rarity: rare
     printings:
       - style: normal
+        image: gust.webp
       - style: foil
+        image: gust.webp
     effects:
       script: gust.lua
       list:
