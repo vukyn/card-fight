@@ -45,12 +45,32 @@ type Card struct {
 	Recall bool `json:"recall,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
+	// Text is the display rules text of an equip or environment spell (they have no effects).
+	Text string `json:"text,omitempty"`
+	// Equip is the ATK an equip spell gives its monster; zero on every other card.
+	Equip EquipStats `json:"equip,omitzero"`
+	// Environment is the ATK bonus of an environment spell; zero on every other card.
+	Environment EnvStats `json:"environment,omitzero"`
+}
+
+// EquipStats is the data of an equip spell.
+type EquipStats struct {
+	ATK int `json:"atk"`
+}
+
+// EnvStats is the data of an environment spell: +ATK to every unit on both fields that
+// matches Faction (every unit when Faction is empty).
+type EnvStats struct {
+	ATK     int    `json:"atk"`
+	Faction string `json:"faction,omitempty"`
 }
 
 // Card types and spell kinds.
 const (
-	CardTypeSpell = "spell"
-	SpellInstant  = "instant"
+	CardTypeSpell    = "spell"
+	SpellInstant     = "instant"
+	SpellEquip       = "equip"
+	SpellEnvironment = "environment"
 )
 
 // IsSpell reports whether the card is a spell (Phép).

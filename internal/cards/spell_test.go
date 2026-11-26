@@ -70,8 +70,8 @@ const monsterBody = `  - id: x
 func TestSpellKindValidated(t *testing.T) {
 	cases := map[string]struct{ yml, want string }{
 		"no spell kind":    {strings.Replace(spellCard(""), "    spell: instant\n", "", 1), "needs spell"},
-		"equip":            {strings.Replace(spellCard(""), "spell: instant", "spell: equip", 1), "not supported yet"},
-		"environment":      {strings.Replace(spellCard(""), "spell: instant", "spell: environment", 1), "not supported yet"},
+		"equip":            {strings.Replace(spellCard(""), "spell: instant", "spell: equip", 1), "cannot have effects"},
+		"environment":      {strings.Replace(spellCard(""), "spell: instant", "spell: environment", 1), "cannot have effects"},
 		"bogus kind":       {strings.Replace(spellCard(""), "spell: instant", "spell: bogus", 1), "bogus"},
 		"spell on monster": {spellHeader + monsterBody + "    spell: instant\n", "not a spell"},
 		"bogus type":       {spellHeader + monsterBody + "    type: bogus\n", "bogus"},
@@ -104,4 +104,87 @@ func TestCastKeyword(t *testing.T) {
 		}
 	}
 	t.Fatal("cast keyword not live")
+}
+
+// fieldSpell is a valid field spell of the given kind with extra lines appended.
+func fieldSpell(kind, data, extra string) string {
+	return spellHeader + `  - id: x
+    no: 1
+    name: Phép thử
+    type: spell
+    spell: ` + kind + `
+    rarity: common
+    printings: [{style: normal}]
+` + data + extra
+}
+
+const (
+	equipData = "    equip: {atk: 2}\n"
+	envData   = "    environment: {atk: 1, faction: forest}\n"
+	textLine  = "    text: \"Quái được trang bị +2 ATK.\"\n"
+)
+
+func TestEquipLoaded(t *testing.T) {
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", equipData, textLine)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := pool["x"]
+	if !c.IsSpell() || c.Spell != engine.SpellEquip || c.Equip.ATK != 2 || c.Text != "Quái được trang bị +2 ATK." {
+		t.Fatalf("card = %+v", c)
+	}
+}
+
+func TestEnvironmentLoaded(t *testing.T) {
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("environment", envData, textLine)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := pool["x"]
+	if c.Spell != engine.SpellEnvironment || c.Environment.ATK != 1 || c.Environment.Faction != "forest" {
+		t.Fatalf("card = %+v", c)
+	}
+	// faction is optional
+	if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("environment", "    environment: {atk: 9}\n", textLine))); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestFieldSpellValidated(t *testing.T) {
+	long := "    text: \"" + strings.Repeat("a", 201) + "\"\n"
+	cases := map[string]string{
+		"equip without data":      fieldSpell("equip", "", textLine),
+		"equip atk 0":             fieldSpell("equip", "    equip: {atk: 0}\n", textLine),
+		"equip atk 10":            fieldSpell("equip", "    equip: {atk: 10}\n", textLine),
+		"equip atk missing":       fieldSpell("equip", "    equip: {}\n", textLine),
+		"equip on instant":        strings.Replace(spellCard(equipData), "spell: instant", "spell: instant", 1),
+		"equip on monster":        spellHeader + monsterBody + equipData,
+		"environment on equip":    fieldSpell("equip", equipData+envData, textLine),
+		"env without data":        fieldSpell("environment", "", textLine),
+		"env atk 0":               fieldSpell("environment", "    environment: {atk: 0}\n", textLine),
+		"env atk 10":              fieldSpell("environment", "    environment: {atk: 10}\n", textLine),
+		"env unknown faction":     fieldSpell("environment", "    environment: {atk: 1, faction: nope}\n", textLine),
+		"environment on instant":  spellCard(envData),
+		"environment on monster":  spellHeader + monsterBody + envData,
+		"equip with effects":      fieldSpell("equip", equipData, textLine+"    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\"}]\n"),
+		"env with effects":        fieldSpell("environment", envData, textLine+"    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\"}]\n"),
+		"equip without text":      fieldSpell("equip", equipData, ""),
+		"env without text":        fieldSpell("environment", envData, ""),
+		"equip blank text":        fieldSpell("equip", equipData, "    text: \"   \"\n"),
+		"text on monster":         spellHeader + monsterBody + textLine,
+		"text on instant":         spellCard(textLine),
+		"text over 200 runes":     fieldSpell("equip", equipData, long),
+		"equip with monster keys": fieldSpell("equip", equipData, textLine+"    atk: 1\n"),
+	}
+	for name, yml := range cases {
+		_, _, _, err := LoadPool(tokenDir(t, yml))
+		if err == nil || !strings.Contains(err.Error(), `card "x"`) {
+			t.Errorf("%s: err = %v", name, err)
+		}
+	}
+	// exactly 200 runes passes
+	ok := "    text: \"" + strings.Repeat("ă", 200) + "\"\n"
+	if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", equipData, ok))); err != nil {
+		t.Errorf("200 runes: %v", err)
+	}
 }
