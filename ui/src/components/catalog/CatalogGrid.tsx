@@ -60,7 +60,7 @@ export function CatalogGrid({ cards, cursor, onPick, owned, columns = CATALOG_CO
 						outlineColor="cursor.ring"
 						onClick={() => onPick(index)}
 					>
-						<CardFace card={cardOf(info)} image={first?.image} style={first?.style ?? "normal"} rarity={info.rarity} size="hand" />
+						<CardFace card={cardOf(info)} image={first?.image} focusY={first?.focus_y} style={first?.style ?? "normal"} rarity={info.rarity} size="hand" />
 						<Text fontSize="xs" color="panel.fg" fontWeight="600">
 							{info.token || !info.series || info.no === undefined ? "Token" : collectorCode({ series: info.series, no: info.no })}
 						</Text>

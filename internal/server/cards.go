@@ -22,8 +22,9 @@ const imageURLPrefix = "/cards/img/"
 // `image` is a ready URL and is omitted when the printing has none.
 func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 	type printing struct {
-		Style string `json:"style"`
-		Image string `json:"image,omitempty"`
+		Style  string `json:"style"`
+		Image  string `json:"image,omitempty"`
+		FocusY *int   `json:"focus_y,omitempty"` // art focus, 0-100 % from the top; omitted = the face's default
 	}
 	type item struct {
 		ID           string          `json:"id"`
@@ -52,7 +53,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 	toPrintings := func(in []cards.Printing) []printing {
 		out := []printing{}
 		for _, p := range in {
-			pr := printing{Style: p.Style}
+			pr := printing{Style: p.Style, FocusY: p.FocusY}
 			if p.Image != "" {
 				pr.Image = imageURLPrefix + url.PathEscape(p.Image)
 			}

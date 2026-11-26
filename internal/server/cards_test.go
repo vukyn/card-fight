@@ -31,8 +31,9 @@ func bas(no int, rarity string, printings ...cards.Printing) cards.CardMeta {
 }
 
 func TestAPICardsShape(t *testing.T) {
+	top := 0 // focus_y 0 (top) is sent, not dropped as empty
 	ts := cardsServer(t, t.TempDir(), map[string]cards.CardMeta{
-		"wolf":  bas(2, "rare", cards.Printing{Style: "normal", Image: "wolf.webp"}, cards.Printing{Style: "foil"}),
+		"wolf":  bas(2, "rare", cards.Printing{Style: "normal", Image: "wolf.webp", FocusY: &top}, cards.Printing{Style: "foil"}),
 		"alpha": bas(1, "common", cards.Printing{Style: "normal"}),
 	})
 	resp, err := ts.Client().Get(ts.URL + "/api/cards")
@@ -67,7 +68,7 @@ func TestAPICardsShape(t *testing.T) {
 		t.Fatalf("alpha must omit faction: %v", out[0])
 	}
 	want := []any{
-		map[string]any{"style": "normal", "image": "/cards/img/wolf.webp"},
+		map[string]any{"style": "normal", "image": "/cards/img/wolf.webp", "focus_y": float64(0)},
 		map[string]any{"style": "foil"},
 	}
 	if !reflect.DeepEqual(wolf["printings"], want) {

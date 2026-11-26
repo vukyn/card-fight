@@ -41,7 +41,7 @@ export function CatalogDetail({ card, keywords, factions, owned, onOpenScript, o
 			<Flex gap="4" wrap="wrap" align="flex-start">
 				{card.printings.map((printing) => (
 					<Flex key={printing.style} direction="column" align="center" gap="1" w="52">
-						<CardFace card={cardOf(card)} image={printing.image} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
+						<CardFace card={cardOf(card)} image={printing.image} focusY={printing.focus_y} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
 						<Text fontSize="xs" color="panel.fg">
 							{PRINTING_LABEL[printing.style]}
 						</Text>

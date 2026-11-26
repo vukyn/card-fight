@@ -126,8 +126,10 @@ cards:
     printings:
       - style: normal
         image: squire.webp
+        focus_y: 10
       - style: foil
         image: squire.webp
+        focus_y: 10
       - style: fullart
         image: squire.webp
     effects:

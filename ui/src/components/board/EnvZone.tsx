@@ -54,7 +54,7 @@ export function EnvZone({ owner, card, art, cursor = false, arriving = false }: 
 					{...(arriving && { animationName: "boardLand", animationDuration: `${EFFECT_MS}ms`, animationTimingFunction: "ease-out" })}
 				>
 					<Box position="absolute" top="0" left="0" transform={`scale(${ENV_SCALE})`} transformOrigin="top left">
-						<CardFace card={card} image={art?.image} style={art?.style ?? "normal"} rarity={art?.info?.rarity} size="board" state={cursor ? "cursor" : "idle"} />
+						<CardFace card={card} image={art?.image} focusY={art?.focusY} style={art?.style ?? "normal"} rarity={art?.info?.rarity} size="board" state={cursor ? "cursor" : "idle"} />
 					</Box>
 				</Box>
 			) : (

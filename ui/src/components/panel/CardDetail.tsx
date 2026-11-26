@@ -45,7 +45,7 @@ export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, 
 	return (
 		<Stack gap="2" align="center">
 			<Box w="full" maxW="56">
-				<CardFace card={card} image={art?.image} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} keywords={keywords} factions={factions} />
+				<CardFace card={card} image={art?.image} focusY={art?.focusY} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} keywords={keywords} factions={factions} />
 			</Box>
 			{/* A token has no collector's code and no rarity: its line just says what it is. */}
 			{collectorLine && (

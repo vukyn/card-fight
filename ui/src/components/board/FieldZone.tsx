@@ -183,7 +183,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				>
 					<CardFace
 						card={unit.card}
-						image={art?.image}
+						image={art?.image} focusY={art?.focusY}
 						style={art?.style ?? "normal"}
 						rarity={art?.info?.rarity}
 						size="board"

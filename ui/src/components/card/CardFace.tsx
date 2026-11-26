@@ -11,6 +11,8 @@ import { CARD_BOX, CARD_RADIUS, type CardSize, type CardState, type FaceProps } 
 export interface CardFaceProps {
 	card: Card;
 	image?: string;
+	/** The printing's art focus (`focus_y`, 0-100 % from the top); absent = the face's default. */
+	focusY?: number;
 	style: PrintingStyle;
 	rarity?: Rarity;
 	size: CardSize;
@@ -55,7 +57,7 @@ const STATE_STYLE: Record<CardState, BoxProps> = {
 };
 
 /** One card face in the card's printing; `defense` lies it sideways inside a horizontal slot. */
-export function CardFace({ card, image, style, rarity, size, stance = "attack", state = "idle", atkBonus, keywords, factions }: CardFaceProps) {
+export function CardFace({ card, image, focusY, style, rarity, size, stance = "attack", state = "idle", atkBonus, keywords, factions }: CardFaceProps) {
 	const Face = FACES[style] ?? ParchmentFace;
 	const defense = stance === "defense";
 	const box = size === "detail" ? undefined : CARD_BOX[size];
@@ -74,7 +76,7 @@ export function CardFace({ card, image, style, rarity, size, stance = "attack", 
 				transform: "translate(-50%, -50%) rotate(90deg)",
 			})}
 		>
-			<Face card={card} image={image} rarity={rarity} size={size} atkBonus={atkBonus} keywords={keywords} factions={factions} />
+			<Face card={card} image={image} focusY={focusY} rarity={rarity} size={size} atkBonus={atkBonus} keywords={keywords} factions={factions} />
 		</Box>
 	);
 

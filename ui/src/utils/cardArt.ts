@@ -3,6 +3,8 @@ import type { Card, CardInfo, PrintingStyle } from "@/types";
 export interface CardArtResult {
 	style: PrintingStyle;
 	image?: string;
+	/** The printing's `focus_y`, when the card data sets one. */
+	focusY?: number;
 	info?: CardInfo;
 }
 
@@ -14,7 +16,7 @@ export interface CardArtResult {
 export function cardArt(catalog: Record<string, CardInfo>, card: Card): CardArtResult {
 	const info = catalog[card.id];
 	const own = info?.printings.find((printing) => printing.style === (card.printing ?? "normal"));
-	if (own) return { style: own.style, image: own.image, info };
+	if (own) return { style: own.style, image: own.image, ...(own.focus_y !== undefined && { focusY: own.focus_y }), info };
 	return { style: "normal", image: undefined, info };
 }
 
