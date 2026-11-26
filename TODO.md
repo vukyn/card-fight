@@ -56,13 +56,15 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-029` | done | Phoenix Warrior goes to Bất tử (2), so the legendary stays above Ancient Guardian (data only) |
 | `EFX-030` | done | Wolf Pup: Bị phá, special-summon another Wolf Pup from the deck in one private step (Lua only) |
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
-| `EFX-032` | open | Phe Rồng: grow the dragon line (Egg → Whelp → Legendary) with spells and cards |
+| `EFX-032` | open | Phe Rồng: 8 cards approved (Rồng mẹ, Thiên long nhân, Hoả long nhân; Giáp vảy rồng, Tim rồng, Thánh địa loài rồng, Long mộ; trap Lời thề cổ xưa) |
 | `EFX-033` | open | Phe Goblin: grow the swarm (Scout, Warrior, Queen, King) with spells and cards |
 | `EFX-034` | open | Phe Rừng: grow the forest line (Elf, Treant, Guardian, Golem; sacrifice to heal) with spells and cards |
 | `EFX-035` | open | Phe Hiệp sĩ: grow the knight line (Squire → Elite Swordsman / Dark Knight) with spells and cards |
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (nothing needs it yet) |
 | `EFX-039` | open | More effect triggers: on summon and at phase start (nothing needs them yet) |
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua`; open question for decisions with no skip |
+| `EFX-041` | open | An equip spell can grant a keyword (Bất tử) and be limited to one faction (Giáp vảy rồng) |
+| `EFX-042` | open | A spell's cast may `pay_hp` and `add_counter` (Long mộ, Tim rồng) |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
@@ -121,6 +123,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-010` | done | A deck holds at most 3 copies of a card (printings counted together); `data/limits.yaml` lowers a card to 2, 1 or bans it |
 | `RUL-011` | done | Spell cards: instant, equip (+ATK on a monster) and environment (+ATK to the matching monsters on both fields) spells cast from the hand into a Phép/Bẫy row of 3 zones and one environment zone; Lục túi, Kiếm sắt, Rừng cổ thụ, Gió lốc |
 | `RUL-012` | open | Trap cards (phase 2): set face down, fire on an event through a response window |
+| `RUL-013` | open | Keyword Bay: the monster may attack the opponent's HP directly even while they have monsters (not past Khiêu khích) |
+| `RUL-014` | open | A field effect can make a monster count as 2 sacrifices (Dragon Egg under Thánh địa loài rồng) |
 | `RUL-009` | done | Hiến tế with a name filter: "Hiến tế (1 "Goblin")" sacrifices only monsters whose name matches (Goblin Queen's cost) |
 | `RUL-008` | done | Match opening: coin toss, the winner chooses first or second, opening hands dealt card by card, deck shuffles animated |
 
@@ -176,12 +180,89 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-032` **Phe Rồng is thin: Dragon Egg → Dragon Whelp → Legendary Dragon, 3 cards (9 copies).**
       Raised 2026-11-26 by the owner, first among the four factions to grow (Rồng, Goblin, Rừng, Hiệp sĩ). Nothing built.
       **Its identity:** slow ramp. Hatch the Egg, grow the Whelp's counters, sacrifice it into Legendary Dragon.
-      **Proposed spells:**
-      - **Lửa ấp:** search a Dragon Egg from the deck to the hand.
-      - **Hơi thở rồng:** +1 counter on a Dragon Whelp.
-      - **Tổ rồng:** special-summon a Rồng monster from the graveyard; the HP cost is to be decided.
-      **Gaps:** an early defensive body, and a second payoff besides Legendary Dragon.
       `CRD-005` shipped: `faction = "dragon"` matches a Rồng monster.
+
+      **The card list (owner, 2026-11-27).**
+      - The owner named eight cards. I split them into 3 monsters, 4 spells and 1 trap and proposed each effect; the owner approved them all.
+      - Stats and rarities are my proposal, sized against Egg 0/6, Whelp 7/5 and Legendary 9/7.
+      - All are `faction: dragon`.
+      - This replaces the earlier spell ideas (Lửa ấp, Hơi thở rồng, Tổ rồng).
+
+      | card | type | stats / rarity | text | engine |
+      | --- | --- | --- | --- | --- |
+      | **Rồng mẹ** | monster | 6/7, epic, Hiến tế 1 | Mỗi lượt: Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ. | ready: `per_turn` + `offer` + `summon_card`, as Dragon Egg |
+      | **Thiên long nhân** | monster | 3/3, rare, Hiện diện (Phe Rồng) | Bay. | needs `RUL-013` (Bay); the presence by faction exists |
+      | **Hoả long nhân** | monster | 5/2, common | Tiêu diệt: gây 2 sát thương cho đối thủ. | ready: `ctx.damage` is already allowed in `on_kill` |
+      | **Giáp vảy rồng** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1). | needs `EFX-041` |
+      | **Tim rồng** | spell, Tức thì | rare | Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành. | needs `EFX-042` (`add_counter` when cast); pick through a decision |
+      | **Thánh địa loài rồng** | spell, Môi trường | epic | Quái Phe Rồng +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế. | the ATK is data only (like Rừng cổ thụ); the double sacrifice needs `RUL-014` |
+      | **Long mộ** | spell, Tức thì | rare | Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. | needs `EFX-042` (`pay_hp` when cast); `summon_card` from `"grave"` exists |
+      | **Lời thề cổ xưa** | trap | rare | Khi quái Phe Rồng của bạn bị tấn công: quái tấn công −3 ATK trong trận đó. | needs `RUL-012` (traps); the −ATK reuses the `on_attack` modifier |
+
+      **Thiên long nhân balance (owner, 2026-11-27).**
+      - First proposed as 4/4 with no cost. The owner flagged it as too strong: 4 unblockable damage a turn from turn 2, 12 with three copies, double Battle Mage's 2 with no trade-off.
+      - **Fixed at 3/3 with Hiện diện (Phe Rồng):** it is summoned only beside another Rồng, so it never plays outside the faction.
+      - Rejected alternatives: 2/4 with no cost; 4/3 with Trả máu 4.
+
+      **Thánh địa loài rồng also makes a Dragon Egg count as 2 sacrifices (owner, 2026-11-27).** That is a new Hiến tế rule: `RUL-014`.
+
+      **Build order:**
+      1. The ready cards first: Rồng mẹ and Hoả long nhân.
+      2. Then `EFX-042` (Tim rồng, Long mộ), `RUL-013` (Thiên long nhân), `EFX-041` (Giáp vảy rồng) and `RUL-014` (Thánh địa loài rồng).
+      3. Lời thề cổ xưa comes with `RUL-012`.
+
+      Each new card needs art and its prompt record (`data/cards/art/<id>.md`).
+
+- [ ] `RUL-013` **No monster can attack past the opponent's field: there is no "Bay" (flying) keyword.**
+      Raised 2026-11-27 for Thiên long nhân (`EFX-032`). Nothing built.
+
+      **Wanted:**
+      - A card-data rule `flying: true` (cards only), engine-owned like `taunt` and `undying`.
+      - A live keyword `flying`, label **Bay**, with its own colour token.
+      - A Bay monster may pick `attack:<slot>:direct` even while the opponent has monsters.
+      - ⚠️ **Not past Khiêu khích:** while the defender has a taunt monster, Bay may attack only taunt monsters, the same as any attacker (`RUL-006`). Write that rule down in the design; it is the cap that keeps Bay from being an unblockable win condition.
+
+      **Balance (owner, 2026-11-27):** the only Bay card is Thiên long nhân, 3/3 with Hiện diện (Phe Rồng). See `EFX-032` for why not 4/4 free.
+      → `internal/engine/actions.go` (attack listing), `internal/cards/keywords.go`, the agent prompt, `docs/HowToPlay.md` + `HowToPlayDialog`.
+
+- [ ] `RUL-014` **Every sacrificed monster counts as exactly 1 toward a Hiến tế cost; nothing can make one count as 2.**
+      Raised 2026-11-27 for Thánh địa loài rồng (`EFX-032`): while it is your environment, **a Dragon Egg of yours counts as 2 sacrifices** (owner decision 2026-11-27).
+
+      **Wanted:**
+      - The sacrifice-set listing (`summon:<hand>:<slot>:<stance>:<s1>,<s2>`, `RUL-005`) weighs each unit: weight 2 for an own `dragon_egg` while your env holds `ancient_dragon_sanctuary` (or whatever id the card takes), 1 otherwise.
+      - A set is legal when its total weight ≥ the cost.
+      - Legendary Dragon (Hiến tế 2) can then be summoned by sacrificing one Egg.
+
+      **To decide in the design:**
+      - **Over-pay:** may a weight-2 Egg pay a Hiến tế 1 alone? Proposed: yes; the extra point is lost.
+      - **Minimal sets:** keep the listing to sets with no spare unit, so it does not grow.
+      - **`sacrifice_match` (`RUL-009`):** an Egg still counts only if it matches the filter.
+      - **UI sacrifice step:** it counts weight, not units ("chọn đủ 2" may mean one Egg).
+
+      **Data shape:** a field on the environment, for example `environment: { sacrifice_weight: { id: dragon_egg, weight: 2 } }`. Engine-owned, no script.
+      → `internal/engine/actions.go` (sacrifice sets), `internal/engine/field_spells.go`, the UI sacrifice step (`DuelTable`), the agent prompt.
+
+- [ ] `EFX-041` **An equip spell can only add ATK: it cannot grant a keyword or be limited to one faction.**
+      Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`): "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
+      Nothing built. Today `equip: { atk: N }` is the whole equip effect (`internal/engine/field_spells.go`).
+
+      **Wanted:**
+      - **Faction limit:** `equip: { faction: dragon }`. `cast:<hand>:<slot>` is legal only on an own unit of that faction.
+      - **Granted keyword:** `equip: { undying: 1 }`. While equipped, the unit counts `Card.Undying + equip` for its Bất tử saves. When the spell leaves, the grant leaves, and `undying_used` stays as counted.
+        - Decide in the design whether the field shield (`EFX-012` UI) reads the effective value. It should.
+      - Keep it general enough for `taunt` / `recall` later. Ship only `undying` now.
+      → `internal/engine/field_spells.go`, `internal/engine/battle.go` (`battleDestroy` reads the effective Undying), `internal/cards/cards.go`.
+
+- [ ] `EFX-042` **A spell's cast cannot pay HP or add a counter: `pay_hp` is `on_activate` only, and `add_counter` is for `kill` / `turn_end` only.**
+      Raised 2026-11-27 for Long mộ ("Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn") and Tim rồng ("Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành") (`EFX-032`).
+      Read from `internal/effects/sandbox.go`: the guards `pay_hp is only allowed in on_activate` and `add_counter is only allowed for a kill or turn_end effect`.
+
+      **Wanted:**
+      - **`pay_hp` for the `cast` trigger.** The cast gate (`can_cast`) must refuse when HP ≤ the cost, so a spell is never thrown away.
+      - **`add_counter` for a chosen own unit**, in a cast decision's `on_choice`. Today it targets only the source unit, so this needs a target slot, for example `ctx.add_counter(kind, slot)`.
+
+      ⚠️ Both widen the sandbox API: add guard tests and update the narrow-API list in `CLAUDE.md`.
+      → `internal/effects/sandbox.go`, `internal/engine/cast.go`.
 
 - [ ] `EFX-033` **Phe Goblin: Scout, Warrior, Queen, King, 4 cards (12 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
