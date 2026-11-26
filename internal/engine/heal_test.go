@@ -118,42 +118,47 @@ func indexOfType(evts []Event, ty EventType) int {
 	return -1
 }
 
-func TestHealBeforeBattleDamageLethal(t *testing.T) {
-	g, f, evts := healBattle(t, 3, 1) // 3+1 = 4 < 5 damage
+// TestBattleDamageBeforeBiPhaHealLethal: the battle damage is applied first and ends the game;
+// the destroyed card still reaches the graveyard, but its Bị phá never runs, so no heal.
+func TestBattleDamageBeforeBiPhaHealLethal(t *testing.T) {
+	g, f, evts := healBattle(t, 3, 10) // 5 damage on 3 HP: lethal before the heal could run
 	if w, over := g.Winner(); !over || w != agent {
 		t.Fatalf("winner %d over %v, want the agent", w, over)
 	}
 	if g.hp[human] != 0 {
 		t.Fatalf("loser hp %d", g.hp[human])
 	}
-	if len(f.healed) != 1 || f.healed[0] != 1 {
-		t.Fatalf("healed %v", f.healed)
+	if len(f.healed) != 0 || indexOfType(evts, EvHeal) >= 0 || indexOfType(evts, EvEffect) >= 0 {
+		t.Fatalf("an effect ran after a lethal hit: healed %v (%v)", f.healed, typesOf(evts))
 	}
-	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
-	if h < 0 || d < 0 || h > d {
-		t.Fatalf("heal at %d, damage at %d: heal must come first (%v)", h, d, typesOf(evts))
+	if d, x := indexOfType(evts, EvDamage), indexOfType(evts, EvDestroy); d < 0 || x < 0 || d > x {
+		t.Fatalf("damage at %d, destroy at %d (%v)", d, x, typesOf(evts))
+	}
+	if n := len(g.discard[human]); n != 1 || g.discard[human][0].ID != "heal_unit" {
+		t.Fatalf("destroyed card not in the graveyard: %+v", g.discard[human])
 	}
 }
 
-func TestHealBeforeBattleDamageAbsorbs(t *testing.T) {
-	g, f, evts := healBattle(t, 3, 10) // 3+10 = 13 (cap 30), 5 damage
+// TestBattleDamageBeforeBiPhaHealSurvives: a surviving owner takes the damage, then the heal.
+func TestBattleDamageBeforeBiPhaHealSurvives(t *testing.T) {
+	g, f, evts := healBattle(t, 20, 10) // 20-5 = 15, then +10
 	if _, over := g.Winner(); over {
-		t.Fatal("game over, the heal should absorb the hit")
+		t.Fatal("game over")
 	}
-	if g.hp[human] != 8 {
-		t.Fatalf("hp %d, want 8", g.hp[human])
+	if g.hp[human] != 25 {
+		t.Fatalf("hp %d, want 25", g.hp[human])
 	}
 	if len(f.healed) != 1 || f.healed[0] != 10 {
 		t.Fatalf("healed %v", f.healed)
 	}
-	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
-	if h < 0 || d < 0 || h > d {
-		t.Fatalf("heal at %d, damage at %d (%v)", h, d, typesOf(evts))
+	want := []string{"damage", "destroy", "effect(destroyed)", "heal"}
+	if got := typesOf(evts, EvDamage, EvDestroy, EvEffect, EvHeal); !equalStrings(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
 	}
-	// The cap still binds: from 28 a heal of 10 gains 2, then 5 damage leaves 25.
+	// The cap still binds: 28-5 = 23, then a heal of 10 gains only 7.
 	g2, _, _ := healBattle(t, 28, 10)
-	if g2.hp[human] != g2.rules.StartHP-5 {
-		t.Fatalf("capped hp %d, want %d", g2.hp[human], g2.rules.StartHP-5)
+	if g2.hp[human] != g2.rules.StartHP {
+		t.Fatalf("capped hp %d, want %d", g2.hp[human], g2.rules.StartHP)
 	}
 }
 
@@ -168,41 +173,57 @@ func attackerDies(t *testing.T, trigger string, hp, heal int) (*Game, *healFake,
 	return g, f, mustApply(t, g, agent, "attack:0:0")
 }
 
-// TestHealAttackerBiPhaBeforeBattleDamage: the attacker's own Bị phá runs before its owner's
-// battle damage (battle.go, diff < 0), so the heal lands first and can absorb a lethal hit.
-func TestHealAttackerBiPhaBeforeBattleDamage(t *testing.T) {
-	g, f, evts := attackerDies(t, "destroyed", 3, 10) // 3+10 = 13, then 5 damage
+// TestBattleDamageBeforeAttackerBiPhaHeal: the attacker's own Bị phá runs after its owner's
+// battle damage (battle.go, diff < 0), so the heal can no longer absorb a lethal hit.
+func TestBattleDamageBeforeAttackerBiPhaHeal(t *testing.T) {
+	g, f, evts := attackerDies(t, "destroyed", 20, 10) // 20-5 = 15, then +10
 	if _, over := g.Winner(); over {
-		t.Fatal("game over, the attacker's Bị phá heal should absorb the hit")
+		t.Fatal("game over")
 	}
-	if g.hp[agent] != 8 {
-		t.Fatalf("hp %d, want 8", g.hp[agent])
+	if g.hp[agent] != 25 {
+		t.Fatalf("hp %d, want 25", g.hp[agent])
 	}
 	if len(f.healed) != 1 || f.healed[0] != 10 {
 		t.Fatalf("healed %v", f.healed)
 	}
-	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
-	if h < 0 || d < 0 || h > d {
-		t.Fatalf("heal at %d, damage at %d: heal must come first (%v)", h, d, typesOf(evts))
+	want := []string{"damage", "destroy", "effect(destroyed)", "heal"}
+	if got := typesOf(evts, EvDamage, EvDestroy, EvEffect, EvHeal); !equalStrings(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
 	}
 }
 
-// TestHealAttackerXuongMoBeforeBattleDamage: the same holds for Xuống mộ, which also fires
-// inside the destroy, ahead of the battle damage.
-func TestHealAttackerXuongMoBeforeBattleDamage(t *testing.T) {
-	g, f, evts := attackerDies(t, "graveyard", 3, 10)
+// TestBattleDamageBeforeAttackerXuongMoHeal: the same holds for Xuống mộ.
+func TestBattleDamageBeforeAttackerXuongMoHeal(t *testing.T) {
+	g, f, evts := attackerDies(t, "graveyard", 20, 10)
 	if _, over := g.Winner(); over {
-		t.Fatal("game over, the attacker's Xuống mộ heal should absorb the hit")
+		t.Fatal("game over")
 	}
-	if g.hp[agent] != 8 {
-		t.Fatalf("hp %d, want 8", g.hp[agent])
+	if g.hp[agent] != 25 {
+		t.Fatalf("hp %d, want 25", g.hp[agent])
 	}
 	if len(f.healed) != 1 || f.healed[0] != 10 {
 		t.Fatalf("healed %v", f.healed)
 	}
-	h, d := indexOfType(evts, EvHeal), indexOfType(evts, EvDamage)
-	if h < 0 || d < 0 || h > d {
-		t.Fatalf("heal at %d, damage at %d: heal must come first (%v)", h, d, typesOf(evts))
+	d, h := indexOfType(evts, EvDamage), indexOfType(evts, EvHeal)
+	if d < 0 || h < 0 || d > h {
+		t.Fatalf("damage at %d, heal at %d (%v)", d, h, typesOf(evts))
+	}
+}
+
+// TestBattleDamageBeforeAttackerHealLethal: a lethal hit on the destroyed attacker's owner ends
+// the game first; the Bị phá / Xuống mộ heal never runs and the card is in the graveyard.
+func TestBattleDamageBeforeAttackerHealLethal(t *testing.T) {
+	for _, trigger := range []string{"destroyed", "graveyard"} {
+		g, f, evts := attackerDies(t, trigger, 3, 10)
+		if w, over := g.Winner(); !over || w != human {
+			t.Fatalf("%s: winner %d over %v", trigger, w, over)
+		}
+		if len(f.healed) != 0 || indexOfType(evts, EvHeal) >= 0 {
+			t.Fatalf("%s: heal ran after a lethal hit: %v", trigger, f.healed)
+		}
+		if len(g.discard[agent]) != 1 {
+			t.Fatalf("%s: attacker not in the graveyard: %+v", trigger, g.discard[agent])
+		}
 	}
 }
 
@@ -227,7 +248,7 @@ func TestHealAfterGameOverReturnsZero(t *testing.T) {
 }
 
 func TestHealEventInBothViews(t *testing.T) {
-	_, _, evts := healBattle(t, 3, 10)
+	_, _, evts := healBattle(t, 20, 10)
 	for _, viewer := range []PlayerID{human, agent} {
 		var got *Event
 		for _, e := range ViewEvents(evts, viewer) {

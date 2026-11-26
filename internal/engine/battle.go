@@ -53,16 +53,17 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 		g.battleDestroy(opp, ti)
 		g.battleDestroy(p, ai)
 	case diff > 0:
-		saved := g.battleDestroy(opp, ti)
+		// HP damage is applied first; the destroyed monster's Bị phá / Xuống mộ run after it.
 		g.damage(opp, diff)
+		saved := g.battleDestroy(opp, ti)
 		if !saved { // Tiêu diệt needs the defender really destroyed
 			g.kill(p, ai, atkUnit)
 		}
 	case diff < 0:
+		g.damage(p, -diff)
 		if !defDefending {
 			g.battleDestroy(p, ai)
 		}
-		g.damage(p, -diff)
 	}
 	g.afterAttack(p, ai, atkUnit)
 	g.recall(p, ai, atkUnit)
