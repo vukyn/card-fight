@@ -173,8 +173,8 @@ func TestTreantHealsSacrificedDEF(t *testing.T) {
 func TestTreantSacrificesPhoenixThroughUndying(t *testing.T) {
 	pool, r := loadReal(t)
 	phoenix := pool["phoenix_warrior"]
-	if phoenix.Undying != 1 {
-		t.Fatalf("phoenix undying %d, want 1", phoenix.Undying)
+	if phoenix.Undying != 2 {
+		t.Fatalf("phoenix undying %d, want 2", phoenix.Undying)
 	}
 	phoenix.Cost = engine.Cost{HP: 10} // the shipped Hiến tế 2 would need two units first
 	g := healGame(t, r, []engine.Card{phoenix, pool["treant"]}, afterPayer("phoenix_warrior", "treant"))

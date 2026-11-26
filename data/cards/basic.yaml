@@ -328,6 +328,9 @@ cards:
     atk: 5
     def: 8
     rarity: epic
+    cost: { sacrifice: 1 }
+    taunt: true
+    undying: 1
     printings:
       - style: normal
         image: ancient_guardian.webp
@@ -342,7 +345,7 @@ cards:
     def: 6
     rarity: legendary
     cost: { sacrifice: 2 }
-    undying: 1
+    undying: 2
     printings:
       - style: normal
         image: phoenix_warrior.webp
