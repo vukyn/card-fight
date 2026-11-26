@@ -57,7 +57,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-030` | done | Wolf Pup: Bị phá, special-summon another Wolf Pup from the deck in one private step (Lua only) |
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
 | `EFX-032` | open | Phe Rồng: 8 cards approved (Rồng mẹ, Thiên long nhân, Hoả long nhân; Giáp vảy rồng, Tim rồng, Thánh địa loài rồng, Long mộ; trap Lời thề cổ xưa) |
-| `EFX-033` | open | Phe Goblin: grow the swarm (Scout, Warrior, Queen, King) with spells and cards |
+| `EFX-033` | open | Phe Goblin: 6 cards approved (Baby Goblin, Goblin già làng; Làng goblin, Rìu Goblin, Hiệu triệu khẩn cấp; trap Bẫy goblin) |
 | `EFX-034` | open | Phe Rừng: grow the forest line (Elf, Treant, Guardian, Golem; sacrifice to heal) with spells and cards |
 | `EFX-035` | open | Phe Hiệp sĩ: grow the knight line (Squire → Elite Swordsman / Dark Knight) with spells and cards |
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (nothing needs it yet) |
@@ -65,6 +65,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua`; open question for decisions with no skip |
 | `EFX-041` | open | An equip spell can grant a keyword (Bất tử) and be limited to one faction (Giáp vảy rồng) |
 | `EFX-042` | open | A spell's cast may `pay_hp` and `add_counter` (Long mộ, Tim rồng) |
+| `EFX-043` | open | In-text term "Triệu hồi thường" (normal summon), the counterpart of "Triệu hồi ĐB" |
+| `EFX-044` | open | An environment spell can carry a once-per-turn activated ability (`activate:env`) (Làng goblin) |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
@@ -264,14 +266,69 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ Both widen the sandbox API: add guard tests and update the narrow-API list in `CLAUDE.md`.
       → `internal/effects/sandbox.go`, `internal/engine/cast.go`.
 
+- [ ] `EFX-043` **Card text has no term for a normal summon, so "Triệu hồi ĐB" has no named counterpart.**
+      Raised 2026-11-27 by the owner, for Baby Goblin ("Khi được Triệu hồi thường") and Bẫy goblin ("Khi đối thủ Triệu hồi thường") (`EFX-033`).
+
+      **Wanted:**
+      - An in-text keyword like `special_summon` (`EFX-009`, `InText: true`): id `normal_summon`, label **Triệu hồi thường**, its own colour token.
+      - Explain: summoning a monster from the hand with the turn's one summon (`summon:*`), paying its cost (Hiến tế, Trả máu, Hiện diện).
+      - **Triệu hồi ĐB, a token appearing, and a summon by an effect are never Triệu hồi thường.**
+      - `EffectText` colours it in bodies automatically, as it does Triệu hồi ĐB.
+      - The rules guide and the agent prompt get it from `/api/keywords`.
+
+      **Engine side:**
+      - The `summon` event must tell a normal summon from an effect's. Today an effect summon carries `from` (`deck` / `grave`) only when it is not from the hand, so a hand take by an effect looks like a normal one.
+      - Add an explicit marker, for example `Event.Detail = "normal"` on `summon:*`. `EFX-039`'s on-summon trigger and the summon window of `RUL-012` both read it.
+      → `internal/cards/keywords.go`, `internal/engine/actions.go` (summon event).
+
+- [ ] `EFX-044` **An environment spell cannot be activated: environments are passive data (`environment: { atk, faction }`).**
+      Raised 2026-11-27 for Làng goblin (`EFX-033`): "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+
+      **Wanted:**
+      - A legal action `activate:env`, once per turn, in the owner's Main 1 / Main 2, while no decision is open. Like `activate:field` (`EFX-005`): an optional `can_activate` gate, a per-turn mark reset at the owner's turn start.
+      - The environment's script runs `on_activate` with `ctx.trigger` = `per_turn`, or a new id for an environment's ability.
+      - Làng goblin offers the two branches as one decision. The summon branch reuses Goblin Queen's private hand step. The destroy branch sacrifices through `ctx.sacrifice` and picks the opponent's Phép/Bẫy as Gió lốc does.
+
+      **To decide in the design:** the UI entry (a menu on the environment slot), and the agent's action list.
+      → `internal/engine/actions.go`, `internal/engine/field_spells.go`, `ui/src/components/duel`.
+
 - [ ] `EFX-033` **Phe Goblin: Scout, Warrior, Queen, King, 4 cards (12 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
       **Its identity:** a wide board. Queen sacrifices Goblins, King's aura grows with the swarm, Warrior's Khiêu khích shields.
-      **Proposed spells:**
-      - **Hiệu triệu Goblin:** special-summon a Goblin from the deck.
-      - **Tiệc Goblin:** every Goblin gets +1 ATK this turn.
-      **Gaps:** a cheap 1-drop that makes 2 bodies, to feed Queen and King's aura.
       `CRD-005` shipped: Goblin King and Queen already match `faction = "goblin"`.
+
+      **The card list (owner, 2026-11-27).**
+      - The owner named six cards and set their main lines. I proposed the rest; the owner approved after the changes below.
+      - Stats and rarities are my proposal. All are `faction: goblin`.
+      - This replaces the earlier spell ideas (Hiệu triệu Goblin, Tiệc Goblin).
+
+      | card | type | stats / rarity | text | engine |
+      | --- | --- | --- | --- | --- |
+      | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | needs `EFX-039` (an on-summon trigger) and `EFX-043` (the term) |
+      | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | ready: `per_turn` + `ctx.sacrifice` + `draw` |
+      | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | needs `EFX-044` (activating an environment); destroying a spell reuses Gió lốc |
+      | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | needs `EFX-041` (equip limited to a faction) |
+      | **Hiệu triệu khẩn cấp** | spell, Tức thì | rare | Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ. | nearly ready: `can_cast` gate + a multi-step decision; check two `summon_card` in one cast |
+      | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | needs `RUL-012` **plus a response window at summon** (the trap plan so far names attacks) and `EFX-043` |
+
+      **Owner decisions (2026-11-27):**
+      - **Baby Goblin does not chain.**
+        - It fires only on a Triệu hồi thường. The sibling arrives by Triệu hồi ĐB, so it never calls a third.
+        - Each Baby gives exactly 2 bodies.
+        - A token "Goblin con" was proposed first and dropped (odd flavour and extra data/art), as was a chaining version (up to 3 Babies, filling the field).
+      - **Bẫy goblin blocks any monster, with no ATK limit.**
+        - It is tagged Phe Goblin, but **any deck may run it**: a faction never limits deck building.
+        - Only a deck with a Phe Goblin monster on the field gets "destroyed" instead of "back to hand".
+        - "The summon is still used up" is not written on the card: a Triệu hồi thường always uses it.
+      - **Làng goblin:** one of its two abilities per turn, not each once. Its summon overlaps Goblin Queen's.
+
+      **Build order:**
+      1. Goblin già làng (ready).
+      2. Hiệu triệu khẩn cấp (nearly ready).
+      3. `EFX-041` (Rìu Goblin), `EFX-044` (Làng goblin), `EFX-039` + `EFX-043` (Baby Goblin).
+      4. Bẫy goblin comes with `RUL-012`.
+
+      Each new card needs art and its prompt record.
 
 - [ ] `EFX-034` **Phe Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup (from `EFX-022`..`EFX-031`).**
       Raised 2026-11-26 by the owner. Nothing built.
