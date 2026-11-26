@@ -7,18 +7,18 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 
 ## Luật chơi
 - 2 người chơi. HP khởi đầu **{{.StartHP}}**.
-- Deck: 30 lá, xáo ngẫu nhiên. Bài có `name`, `atk`, `def` (0–99).
+- Deck: {{.Rules.DeckSize}} lá, xáo ngẫu nhiên. Bài có `name`, `atk`, `def` (0–99).
 - Đầu ván: hai deck được xào rồi tung đồng xu; ván mở ở phase `setup` (lượt 0, chưa ai có bài).
   Người thắng xu là người duy nhất được đi, chọn `order:first` (đi trước) hoặc `order:second` (đi sau);
-  nếu bạn thắng xu, `wait_for_my_turn` trả hai action đó trong `legal`. Sau khi chọn, mỗi người rút **3** lá
+  nếu bạn thắng xu, `wait_for_my_turn` trả hai action đó trong `legal`. Sau khi chọn, mỗi người rút **{{.Rules.StartHand}}** lá
   (xen kẽ, người đi trước rút trước) và lượt 1 bắt đầu. Lượt đếm từ 1.
 - Một lượt có 5 phase theo thứ tự: `draw → main1 → battle → main2 → end`. Phase hiện tại nằm ở `view.phase`.
 - **Draw** (engine tự chạy): rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
-  **Người đi trước không rút ở lượt 1.** Tự sang Main 1.
+  {{if .Rules.FirstPlayerDrawsTurn1}}**Người đi trước cũng rút ở lượt 1.**{{else}}**Người đi trước không rút ở lượt 1.**{{end}} Tự sang Main 1.
 - **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
-    **Lá vừa summon ở thế Tấn công được tấn công ngay** (lượt 1 không có Battle).
+    {{if .Rules.SummonedCanAttack}}**Lá vừa summon ở thế Tấn công được tấn công ngay**{{else}}**Lá vừa summon không tấn công được trong lượt đó**{{end}} (lượt 1 không có Battle).
   - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu. Đối thủ không còn lá nào trên field → đánh thẳng, trừ HP đối thủ bằng ATK.
   - `diff = attacker.ATK − (defender đang Defense ? defender.DEF : defender.ATK)`
     - Cả 2 đang Attack và ATK bằng nhau → cả 2 bị phá, không ai mất HP.
@@ -26,10 +26,10 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
     - `diff < 0` → người tấn công mất `−diff` HP; nếu defender đang Attack thì attacker bị phá, đang Defense thì attacker sống.
     - `diff = 0` (trường hợp còn lại) → không gì xảy ra.
 - **Main 2**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `end_turn`. Summon và đổi stance ở Main 2 dùng chung giới hạn với Main 1.
-- **End**: engine tự chạy. Nếu tay > **5** lá, bạn phải `discard:<hand>` (không có `end_turn`), lặp tới khi tay còn 5;
+- **End**: engine tự chạy. Nếu tay > **{{.Rules.MaxHand}}** lá, bạn phải `discard:<hand>` (không có `end_turn`), lặp tới khi tay còn {{.Rules.MaxHand}};
   lá bỏ vào mộ. Xong thì lượt tự chuyển cho đối thủ.
 - Giới hạn trong lượt (tính chung Main 1 + Main 2):
-  - Summon: tối đa 1 lần/lượt; field có đúng **3** ô cố định (id ô 0, 1, 2), cần một ô trống, hoặc với Hiến tế
+  - Summon: tối đa 1 lần/lượt; field có đúng **{{.Rules.MaxField}}** ô cố định (id ô {{.SlotIDs}}), cần một ô trống, hoặc với Hiến tế
     một ô vừa trống sau khi hiến tế (field đầy vẫn summon được lá có Hiến tế); chọn ô đó và stance Attack hoặc Defense.
   - Đổi stance: mỗi lá 1 lần/lượt. Lá vừa summon lượt này, lá đã đổi stance, và lá **đã tấn công** lượt này thì không đổi được.
     Lá bị tấn công mà sống sót vẫn đổi stance bình thường ở lượt của chủ nó.
@@ -120,7 +120,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **Lá Phép**: lá có `type: spell`, không phải quái. Có 3 loại (`spell`): `instant` (tung rồi xuống mộ), `equip` (Trang bị) và `environment` (Môi trường); hai loại sau nằm lại trên sân.
   - `cast:<hand>` (type `cast`): tung lá Phép thứ `<hand>` trên tay. Chỉ liệt kê ở Main 1 hoặc Main 2 của lượt bạn, khi không có quyết định nào đang mở; không dùng lượt triệu hồi, không giới hạn số lần mỗi lượt.
   - Sự kiện `cast` (chỉ lá Phép Trang bị / Môi trường mới có `zone`; Trang bị có thêm `slot` = quái được gắn), rồi `effect` (`detail` `cast`). Lá Phép tức thì thì xuống mộ sau khi hiệu ứng chạy. Lá Phép tính vào giới hạn 5 lá trên tay.
-  - Mỗi người có **3 ô Phép/Bẫy** và **1 ô Môi trường**. Trong view: `spells` (3 phần tử, `null` = ô trống, mỗi lá `{card, equip_to}`; `equip_to` là ô quái được gắn, -1 = không phải Trang bị) và `env` (lá Môi trường, vắng khi trống).
+  - Mỗi người có **{{.Rules.SpellSlots}} ô Phép/Bẫy** và **1 ô Môi trường**. Trong view: `spells` ({{.Rules.SpellSlots}} phần tử, `null` = ô trống, mỗi lá `{card, equip_to}`; `equip_to` là ô quái được gắn, -1 = không phải Trang bị) và `env` (lá Môi trường, vắng khi trống).
   - **Trang bị** (`cast:<hand>:<ô>`): gắn vào một quái của bạn ở ô `<ô>` (token cũng được); cần một ô Phép/Bẫy trống (engine lấy ô trống thấp nhất). Cộng ATK cho quái đó; nhiều lá cộng dồn. Lá xuống mộ khi quái bị phá hoặc rời sân (hiến tế, Thu hồi...); Bất tử cứu được quái thì lá ở lại. Kiếm sắt: Trang bị +2 ATK.
   - **Môi trường** (`cast:<hand>`): vào ô Môi trường của bạn, lá Môi trường cũ của bạn (nếu có) xuống mộ. Cả hai người có thể cùng có một lá; bonus áp dụng cho quái phù hợp trên sân của CẢ HAI bên. Rừng cổ thụ: quái Phe Rừng +1 ATK trên sân.
   - Bonus Trang bị / Môi trường nằm trong `atk_aura`; đòn đánh dùng `atk` + `atk_bonus` + `atk_aura` (tối đa 99).
@@ -128,7 +128,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   - Lục túi (`lucky_rummage`, "Bỏ 1 lá trên tay, rồi rút 2 lá."): chỉ tung được khi trên tay còn ít nhất 1 lá khác. Nó mở một quyết định **riêng tư** liệt kê các lá trên tay bạn (`choose:<id lá>`); lá bạn chọn bị bỏ, rồi bạn rút 2 lá. Không có lựa chọn bỏ qua.
   - Quy ước chữ: "trên sân" là field của cả hai người chơi; chỉ "trên sân của bạn" mới là phía của chủ lá.
   - Vẫn giữ nguyên quy tắc: không nêu tên lá chưa chơi trên tay hay trong deck, kể cả lá bị bỏ bởi Lục túi.
-- Tay tối đa 5 lá khi kết thúc lượt (xem End).
+- Tay tối đa {{.Rules.MaxHand}} lá khi kết thúc lượt (xem End).
 
 ## Field trong `view`
 `view.me.field` và `view.opponent.field` luôn có đúng 3 phần tử; chỉ số phần tử là **id ô** (0, 1, 2).

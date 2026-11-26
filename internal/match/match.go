@@ -335,6 +335,9 @@ func (m *Match) History(p engine.PlayerID, sinceTurn int) []Entry {
 // MaxHP is the game's HP cap (Ruleset.StartHP); it never changes during a match.
 func (m *Match) MaxHP() int { return m.g.MaxHP() }
 
+// Rules is the game's Ruleset; it never changes during a match, so it needs no lock.
+func (m *Match) Rules() engine.Ruleset { return m.g.Rules() }
+
 // View returns p's view and legal actions.
 func (m *Match) View(p engine.PlayerID) (engine.PlayerView, []engine.Action) {
 	m.mu.Lock()
