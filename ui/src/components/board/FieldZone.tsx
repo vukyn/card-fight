@@ -4,6 +4,7 @@ import { CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
 import { cardLabel, unitBonus, type CardArtResult } from "@/utils";
 import { CounterPills } from "./CounterPills";
+import { EquipMark } from "./EquipMark";
 import { ZONE_SIZE } from "./zone";
 
 export interface FieldZoneProps {
@@ -25,6 +26,10 @@ export interface FieldZoneProps {
 	pickable?: boolean;
 	/** The summon being placed gives this unit up: `offered` may be toggled, `chosen` is picked. */
 	sacrifice?: "offered" | "chosen";
+	/** Equip spells attached to this unit: their Phép/Bẫy zone (the badge both carry) and name. */
+	equips?: { zone: number; name: string }[];
+	/** The equip spell being cast may go on this unit (the target step of the keyboard). */
+	equipTarget?: boolean;
 }
 
 /**
@@ -93,10 +98,12 @@ function Shield({ motion }: { motion?: "flash" | "break" }) {
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, pickable = false, sacrifice }: FieldZoneProps) {
+export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, pickable = false, sacrifice, equips = [], equipTarget = false }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit)) : "trống"];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
+	const attached = unit ? equips : [];
+	if (attached.length > 0) parts.push(`Trang bị: ${attached.map((equip) => equip.name).join(", ")}`);
 	// Bất tử with a save left this turn: it cannot be destroyed in battle yet. Read from the view only.
 	const shielded = unit !== undefined && (unit.card.undying ?? 0) > (unit.undying_used ?? 0);
 	if (shielded) parts.push("còn Bất tử");
@@ -106,7 +113,9 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	if (open) parts.push("chọn được để summon");
 	if (sacrifice === "chosen") parts.push("đã chọn để hiến tế");
 	else if (sacrifice === "offered") parts.push("chọn được để hiến tế");
-	const inactive = unit !== undefined && dimmed && !cursor && !target && !used;
+	const lit = equipTarget && unit !== undefined;
+	if (lit) parts.push("chọn được để trang bị");
+	const inactive = unit !== undefined && dimmed && !cursor && !target && !used && !lit;
 
 	return (
 		<Flex
@@ -117,6 +126,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 			data-target={target || undefined}
 			data-pickable={open || undefined}
 			data-sacrifice={sacrifice}
+			data-equip-target={lit || undefined}
 			position="relative"
 			flexShrink={0}
 			align="center"
@@ -127,11 +137,11 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 			bg={open ? "whiteAlpha.100" : "blackAlpha.300"}
 			borderWidth="1.5px"
 			borderStyle="dashed"
-			borderColor={target || sacrifice === "chosen" ? "stat.atk" : open || sacrifice === "offered" ? "cursor.ring" : unit ? "transparent" : "table.zoneLine"}
+			borderColor={target || sacrifice === "chosen" ? "stat.atk" : open || sacrifice === "offered" || lit ? "cursor.ring" : unit ? "transparent" : "table.zoneLine"}
 			boxShadow={
 				target || sacrifice === "chosen"
 					? "0 0 0 2px {colors.stat.atk}, 0 0 16px {colors.stat.atk}"
-					: open || sacrifice === "offered"
+					: open || sacrifice === "offered" || lit
 						? "0 0 12px {colors.cursor.ring}"
 						: undefined
 			}
@@ -156,6 +166,14 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} compact />
 				</Box>
 			) : null}
+			{attached.length > 0 && (
+				// The badge the equip's own zone carries, so the two read as linked; under the card's corner, clear of the shield.
+				<Flex aria-hidden position="absolute" bottom="-8px" left="-8px" gap="1" zIndex="2" pointerEvents="none">
+					{attached.map((equip) => (
+						<EquipMark key={equip.zone} zone={equip.zone} />
+					))}
+				</Flex>
+			)}
 			{shielded ? <Shield motion={protecting ? "flash" : undefined} /> : unit && protecting ? <Shield motion="break" /> : null}
 			{unit ? (
 				<Box

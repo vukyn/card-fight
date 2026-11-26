@@ -429,6 +429,46 @@ cards:
       list:
         - trigger: cast
           text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
+  - id: iron_sword
+    no: 23
+    name: Kiếm sắt
+    type: spell
+    spell: equip
+    rarity: common
+    equip:
+      atk: 2
+    text: "Quái được trang bị +2 ATK."
+    printings:
+      - style: normal
+      - style: foil
+  - id: ancient_forest
+    no: 24
+    name: Rừng cổ thụ
+    type: spell
+    spell: environment
+    rarity: rare
+    faction: forest
+    environment:
+      atk: 1
+      faction: forest
+    text: "Mọi quái Phe Rừng trên sân +1 ATK."
+    printings:
+      - style: normal
+      - style: foil
+  - id: gust
+    no: 25
+    name: Gió lốc
+    type: spell
+    spell: instant
+    rarity: rare
+    printings:
+      - style: normal
+      - style: foil
+    effects:
+      script: gust.lua
+      list:
+        - trigger: cast
+          text: "Phá 1 lá Phép/Bẫy trên sân."
 tokens:
   - id: slime_token
     name: Slime con

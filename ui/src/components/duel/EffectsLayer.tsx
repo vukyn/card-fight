@@ -27,7 +27,15 @@ type Placed = (
 	| { kind: "arrow"; from: DOMRect; to: DOMRect }
 	| { kind: "hit"; at: string; rect: DOMRect; amount: number }
 	| { kind: "heal"; at: string; rect: DOMRect; amount: number }
-	| { kind: "destroy" | "draw" | "summon" | "return"; owner: EffectOwner; from: DOMRect; to: DOMRect; card?: Card }
+	| {
+			kind: "destroy" | "draw" | "summon" | "return" | "cast";
+			owner: EffectOwner;
+			from: DOMRect;
+			to: DOMRect;
+			card?: Card;
+			/** A spell zone it lands in (a cast) or leaves (a spell destroyed): under reduced motion that zone fades instead. */
+			zone?: DOMRect;
+	  }
 	| { kind: "shuffle"; owner: EffectOwner; rect: DOMRect }
 ) & {
 	/** When the item starts, in ms after the step: the i-th draw waits i × DRAW_STAGGER_MS, a shuffle waits for the flights before it. */
@@ -43,6 +51,7 @@ function targetSelector(target: CursorPos | HpAnchor): string | undefined {
 	if (target === "hp-me") return ANCHOR.hp("me");
 	if (target === "hp-opp") return ANCHOR.hp("opponent");
 	if (target.row === "myField" || target.row === "oppField") return ANCHOR.field(target.row, target.idx);
+	if (target.row === "mySpells" || target.row === "oppSpells" || target.row === "myEnv" || target.row === "oppEnv") return ANCHOR.spell(target.row, target.idx);
 	return undefined;
 }
 
@@ -88,7 +97,8 @@ function place(effects: BoardEffect[], root: Element, handLength: number): Place
 			case "destroy": {
 				const from = rect(targetSelector(effect.from));
 				const to = rect(ANCHOR.pile(effect.owner, "discard"));
-				if (from && to) placed.push({ kind: "destroy", owner: effect.owner, from, to, card: effect.card, delay: 0 });
+				const spell = effect.from.row !== "myField" && effect.from.row !== "oppField";
+				if (from && to) placed.push({ kind: "destroy", owner: effect.owner, from, to, card: effect.card, delay: 0, ...(spell && { zone: from }) });
 				break;
 			}
 			case "draw": {
@@ -107,6 +117,14 @@ function place(effects: BoardEffect[], root: Element, handLength: number): Place
 			case "shuffle": {
 				const deck = rect(ANCHOR.pile(effect.owner, "deck"));
 				if (deck) placed.push({ kind: "shuffle", owner: effect.owner, rect: deck, delay: flightsEnd() });
+				break;
+			}
+			case "cast": {
+				// A field spell: from its place in your hand row (Claude's hand counter) to its zone.
+				const hand = rect(ANCHOR.hand(effect.owner));
+				const to = rect(targetSelector(effect.to));
+				const from = hand && effect.handIdx !== undefined && effect.handCount ? new DOMRect(hand.left + ((effect.handIdx + 0.5) * hand.width) / effect.handCount, hand.top, 0, hand.height) : hand;
+				if (from && to) placed.push({ kind: "cast", owner: effect.owner, from, to, card: effect.card, zone: to, delay: 0 });
 				break;
 			}
 			case "summon": {
@@ -137,8 +155,9 @@ const centre = (box: DOMRect) => ({ x: box.left + box.width / 2, y: box.top + bo
  * flies face down and turns face up only for the second half, as it lands: the card is public
  * once it is on the field, never before.
  */
-function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" | "return" }>; catalog?: Record<string, CardInfo> }) {
-	const hiddenUntilLanding = item.kind === "summon" && item.owner === "opponent";
+function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" | "return" | "cast" }>; catalog?: Record<string, CardInfo> }) {
+	// A card from Claude's hand is hidden until it lands on the table (a summon or a field spell's cast).
+	const hiddenUntilLanding = (item.kind === "summon" || item.kind === "cast") && item.owner === "opponent";
 	const [landed, setLanded] = useState(!hiddenUntilLanding);
 	useEffect(() => {
 		if (!hiddenUntilLanding) return;
@@ -158,7 +177,7 @@ function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "
 			left={`${from.x - CARD.w / 2}px`}
 			top={`${from.y - CARD.h / 2}px`}
 			style={vector}
-			animationName={item.kind === "summon" ? "boardSummon" : "boardFly"}
+			animationName={item.kind === "summon" || item.kind === "cast" ? "boardSummon" : "boardFly"}
 			animationDuration={`${EFFECT_MS}ms`}
 			animationDelay={`${item.delay}ms`}
 			animationTimingFunction="ease-in-out"
@@ -213,6 +232,35 @@ function Shuffle({ item, reduced }: { item: Extract<Placed, { kind: "shuffle" }>
 				</Box>
 			))}
 		</Box>
+	);
+}
+
+/**
+ * A spell zone under reduced motion, instead of a flight: a highlight over the zone fades in as a
+ * cast card arrives there, or fades out as a destroyed one leaves it.
+ */
+function ZoneFade({ item }: { item: { kind: "destroy" | "cast"; owner: EffectOwner; zone: DOMRect } }) {
+	const { zone } = item;
+	const arriving = item.kind === "cast";
+	return (
+		<Box
+			data-effect="zone-fade"
+			data-fade={arriving ? "in" : "out"}
+			data-owner={item.owner}
+			position="fixed"
+			left={`${zone.left}px`}
+			top={`${zone.top}px`}
+			w={`${zone.width}px`}
+			h={`${zone.height}px`}
+			rounded="md"
+			borderWidth="2px"
+			borderColor="card.spellRim"
+			boxShadow="0 0 14px {colors.card.spellRim}"
+			animationName={arriving ? "fadeIn" : "fadeOut"}
+			animationDuration={`${EFFECT_MS}ms`}
+			animationTimingFunction="ease-out"
+			animationFillMode="both"
+		/>
 	);
 }
 
@@ -341,6 +389,8 @@ export function EffectsLayer({ effects, reducedMotion, catalog, handLength }: Ef
 				if (item.kind === "shuffle") return moving ? <Shuffle key={key} item={item} reduced={reduced} /> : null;
 				// The heal number shows under reduced motion too, fading in.
 				if (item.kind === "heal") return moving ? <Heal key={key} item={item} reduced={reduced} /> : null;
+				// A spell zone fades under reduced motion instead of flying.
+				if ((item.kind === "cast" || item.kind === "destroy") && item.zone && reduced) return moving ? <ZoneFade key={key} item={{ kind: item.kind, owner: item.owner, zone: item.zone }} /> : null;
 				if (!motionOn) return null;
 				if (item.kind === "hit") return <Hit key={key} item={item} />;
 				return <Flight key={key} item={item} catalog={catalog} />;

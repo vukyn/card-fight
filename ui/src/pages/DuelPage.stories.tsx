@@ -1080,9 +1080,7 @@ export const EndPhaseDecision: Story = {
 // Lục túi (`RUL-011`) in hand beside three monsters; casting it opens its private discard choice.
 const rummage = card("lucky_rummage");
 const castView: PlayerView = { ...main1.view, me: { ...main1.view.me, hand: [rummage, ...(main1.view.me.hand ?? [])], hand_count: 4 } };
-const castOne: Action = { ...activateFieldOne, id: "cast:0", type: "cast", hand_idx: 0, field_idx: -1 };
-// The fixture's legalFor knows no spells: drop its summons of the spell and add the cast instead.
-const castLegal = [castOne, ...legalFor(castView).filter((action) => action.hand_idx !== 0)];
+const castLegal = legalFor(castView);
 const castDeciding: PlayerView = {
 	...main1.view,
 	actor: 0,
@@ -1269,3 +1267,194 @@ export const DarkElfFromGraveyard: Story = {
 		await expect(canvasElement).toHaveTextContent(String(before.opponent.hp - 3));
 	},
 };
+
+// Field spells (RUL-011). Kiếm sắt in your hand beside your Wolf Pup and Stone Golem.
+const sword = card("iron_sword");
+const forest = card("ancient_forest");
+const gust = card("gust");
+const equipView: PlayerView = { ...main1.view, me: { ...main1.view.me, hand: [sword, ...(main1.view.me.hand ?? [])], hand_count: 4 } };
+const equipped: PlayerView = {
+	...main1.view,
+	me: {
+		...main1.view.me,
+		field: withSlot(main1.view.me.field, 1, { ...(main1.view.me.field[1] as Unit), atk_aura: 2 }),
+		spells: [{ card: sword, equip_to: 1 }, null, null],
+	},
+};
+
+/** Collects every effect kind that shows in the effects layer while `run` plays. */
+async function effectsSeen(run: (seen: ReadonlySet<string>) => Promise<void>): Promise<Set<string>> {
+	const seen = new Set<string>();
+	const observer = new MutationObserver(() => {
+		document.querySelectorAll("[data-effects-layer] [data-effect]").forEach((element) => seen.add(element.getAttribute("data-effect")!));
+	});
+	observer.observe(document.body, { childList: true, subtree: true });
+	try {
+		await run(seen);
+	} finally {
+		observer.disconnect();
+	}
+	return seen;
+}
+
+/**
+ * Casting an equip: its menu has one "Dùng" entry, which opens the target step over your monsters (the
+ * `field_idx` of its casts): `→` walks them, Esc goes back to the menu, Enter casts on the lit monster, once. The
+ * card flies to your first Phép/Bẫy zone, the log reads the equip, and the spell and the monster carry the same badge.
+ */
+export const EquipSpell: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(equipView));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Kiếm sắt/ });
+		await expect(within(menu).getAllByRole("option").map((option) => option.textContent?.replace("▸", ""))).toEqual(["Dùng"]);
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(canvasElement.querySelectorAll('[data-region="myField"] [data-equip-target]')).toHaveLength(2));
+		await expect(canvasElement).toHaveTextContent("Chọn quái để trang bị");
+		await expect(plays()).toEqual([]);
+		// Esc goes back to the menu; Enter opens the step again.
+		await userEvent.keyboard("{Escape}");
+		await canvas.findByRole("listbox", { name: /Kiếm sắt/ });
+		await expect(canvasElement.querySelector("[data-equip-target]")).toBeNull();
+		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(canvasElement.querySelector('[data-region="myField"] [data-zone="1"]')).toHaveAttribute("aria-current", "true"));
+		await userEvent.keyboard("{Enter}");
+		repeatKey(document.body, "Enter");
+		await expect(plays()).toEqual(["cast:0:1"]);
+
+		await effectsSeen(async (seen) => {
+			step([ev(60, { type: "cast", card: sword, target: card("stone_golem"), detail: "equip", zone: "0", slot: 1 })], equipped);
+			await waitFor(() => expect(seen.has("cast")).toBe(true));
+		});
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Bạn trang bị Kiếm sắt cho Stone Golem"));
+		await expect(canvasElement.querySelector('[data-region="mySpells"] [data-spell-zone="0"] [data-equip-mark="0"]')).not.toBeNull();
+		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="1"] [data-equip-mark="0"]')).not.toBeNull();
+		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="1"]')).toHaveTextContent("Trang bị: Kiếm sắt");
+	},
+};
+
+/**
+ * Claude casts Rừng cổ thụ: it flies to Claude's environment zone, the log reads it, and your Phe Rừng monsters
+ * show the +1 the server already counts in their `atk_aura`.
+ */
+export const EnvironmentSpell: Story = {
+	play: async ({ canvasElement }) => {
+		const before: PlayerView = { ...claudeTurn };
+		const after: PlayerView = {
+			...before,
+			opponent: { ...before.opponent, hand_count: before.opponent.hand_count - 1, env: forest },
+			me: { ...before.me, field: before.me.field.map((entry) => (entry && entry.card.faction === "forest" ? { ...entry, atk_aura: 1 } : entry)) },
+		};
+		await connect(snapshot(before, []));
+		await effectsSeen(async (seen) => {
+			step([ev(70, { turn: 4, player: 1, type: "cast", card: forest, detail: "environment", zone: "env", reason: "Phe Rừng mạnh lên." })], after, []);
+			await userEvent.keyboard(" ");
+			await waitFor(() => expect(seen.has("cast")).toBe(true));
+		});
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Claude đặt môi trường Rừng cổ thụ"));
+		const zone = within(canvasElement).getByRole("group", { name: "Môi trường đối thủ" });
+		await expect(zone).toHaveTextContent("Rừng cổ thụ, Lá Phép Môi trường");
+		await expect(canvasElement.querySelector('[data-region="myField"] [data-zone="0"]')).toHaveTextContent("Wolf Pup, ATK 3, cộng 1 ATK");
+	},
+};
+
+// Claude's Archer carries a Kiếm sắt (its zone 1); Gió lốc in your hand.
+const archerArmed: PlayerView = {
+	...main1.view,
+	me: { ...main1.view.me, hand: [gust, ...(main1.view.me.hand ?? [])], hand_count: 4 },
+	opponent: {
+		...main1.view.opponent,
+		field: withSlot(main1.view.opponent.field, 1, { ...unit("archer", 2), atk_aura: 2 }),
+		spells: [null, { card: sword, equip_to: 1 }, null],
+	},
+};
+const gustDeciding: PlayerView = {
+	...archerArmed,
+	me: { ...archerArmed.me, hand: main1.view.me.hand, hand_count: 3 },
+	actor: 0,
+	decision: { decider: 0, card: gust, trigger: "cast", options: [{ id: "p1:1", label: "Kiếm sắt (đối thủ)" }] },
+};
+const gustDone: PlayerView = {
+	...gustDeciding,
+	decision: undefined,
+	me: { ...gustDeciding.me, discard: [gust] },
+	opponent: { ...archerArmed.opponent, field: withSlot(archerArmed.opponent.field, 1, unit("archer", 2)), spells: [null, null, null], discard: [sword] },
+};
+
+/**
+ * Gió lốc destroys Claude's equip: "Dùng" casts it, the public decision lists the spells on the field (the existing
+ * decision dialog), and the chosen Kiếm sắt flies from its zone to Claude's graveyard; the Archer loses its badge.
+ */
+export const GustDestroysEquip: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(archerArmed));
+		await expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="1"] [data-equip-mark="1"]')).not.toBeNull();
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("{Enter}");
+		await canvas.findByRole("listbox", { name: /Gió lốc/ });
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["cast:0"]);
+		step(
+			[
+				ev(80, { type: "cast", card: gust, detail: "instant" }),
+				ev(81, { type: "effect", card: gust, detail: "cast" }),
+				ev(82, { type: "decision", card: gust, detail: "open", trigger: "cast" }),
+			],
+			gustDeciding,
+		);
+		const dialog = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Gió lốc/ });
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Kiếm sắt (đối thủ)" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["cast:0", "choose:p1:1"]);
+
+		await effectsSeen(async (seen) => {
+			step(
+				[
+					ev(83, { type: "decision", card: gust, detail: "p1:1", label: "Kiếm sắt (đối thủ)", trigger: "cast" }),
+					ev(84, { type: "destroy", player: 1, card: sword, zone: "1" }),
+				],
+				gustDone,
+			);
+			await waitFor(() => expect(seen.has("destroy")).toBe(true));
+		});
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Kiếm sắt của Claude bị phá"));
+		await expect(canvasElement.querySelector('[data-region="oppSpells"] [data-spell-zone="1"]')).not.toHaveAttribute("data-filled");
+		await expect(canvasElement.querySelector("[data-equip-mark]")).toBeNull();
+	},
+};
+
+/**
+ * A full Phép/Bẫy row on both sides, at 1280×720: the board still fits, the Wolf Pup carries two badges, and a
+ * fourth Kiếm sắt in hand has no cast (no free zone), so it is dimmed and Enter on it opens nothing.
+ */
+export const FullSpellRow: Story = {
+	globals: { viewport: { value: "laptop", isRotated: false } },
+	play: async ({ canvasElement }) => {
+		const swords = [0, 0, 1].map((equipTo) => ({ card: sword, equip_to: equipTo }));
+		const full: PlayerView = {
+			...main1.view,
+			me: { ...main1.view.me, hand: [sword, ...(main1.view.me.hand ?? [])], hand_count: 4, spells: swords, env: forest },
+			opponent: { ...main1.view.opponent, spells: [{ card: sword, equip_to: 0 }, { card: sword, equip_to: 0 }, { card: sword, equip_to: 0 }], env: forest },
+		};
+		const legal = legalFor(full);
+		await expect(legal.some((action) => action.type === "cast")).toBe(false);
+		await connect(snapshot(full, legal));
+		await expect([window.innerWidth, window.innerHeight]).toEqual([1280, 720]);
+		await waitFor(() => {
+			const main = table()!;
+			expect(main.scrollHeight).toBeLessThanOrEqual(main.clientHeight);
+			expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
+			expect(document.querySelector('[data-who="me"]')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+		});
+		await expect(canvasElement.querySelectorAll('[data-region="mySpells"] [data-spell-zone][data-filled]')).toHaveLength(3);
+		await expect(canvasElement.querySelectorAll('[data-region="myField"] [data-zone="0"] [data-equip-mark]')).toHaveLength(2);
+		await expect(canvasElement.querySelectorAll('[data-region="oppField"] [data-zone="0"] [data-equip-mark]')).toHaveLength(3);
+		await expect(canvasElement.querySelector('[data-region="hand"] [data-hand-idx="0"]')).toHaveAttribute("aria-disabled", "true");
+	},
+};
+

@@ -45,12 +45,32 @@ type Card struct {
 	Recall bool `json:"recall,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
+	// Text is the display rules text of an equip or environment spell (they have no effects).
+	Text string `json:"text,omitempty"`
+	// Equip is the ATK an equip spell gives its monster; zero on every other card.
+	Equip EquipStats `json:"equip,omitzero"`
+	// Environment is the ATK bonus of an environment spell; zero on every other card.
+	Environment EnvStats `json:"environment,omitzero"`
+}
+
+// EquipStats is the data of an equip spell.
+type EquipStats struct {
+	ATK int `json:"atk"`
+}
+
+// EnvStats is the data of an environment spell: +ATK to every unit on both fields that
+// matches Faction (every unit when Faction is empty).
+type EnvStats struct {
+	ATK     int    `json:"atk"`
+	Faction string `json:"faction,omitempty"`
 }
 
 // Card types and spell kinds.
 const (
-	CardTypeSpell = "spell"
-	SpellInstant  = "instant"
+	CardTypeSpell    = "spell"
+	SpellInstant     = "instant"
+	SpellEquip       = "equip"
+	SpellEnvironment = "environment"
 )
 
 // IsSpell reports whether the card is a spell (Phép).
@@ -164,10 +184,22 @@ type Ruleset struct {
 	FirstPlayerDrawsTurn1 bool `json:"first_player_draws_turn1"`
 	SummonedCanAttack     bool `json:"summoned_can_attack"`
 	MaxHand               int  `json:"max_hand"`
+	// SpellSlots is the size of each player's Phép/Bẫy row; 0 means DefaultSpellSlots.
+	SpellSlots int `json:"spell_slots"`
 }
 
+// DefaultSpellSlots is the Phép/Bẫy row size of a Ruleset that leaves SpellSlots at 0.
+const DefaultSpellSlots = 3
+
 func DefaultRuleset() Ruleset {
-	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30, MaxHand: 5, SummonedCanAttack: true}
+	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30, MaxHand: 5, SummonedCanAttack: true, SpellSlots: DefaultSpellSlots}
+}
+
+// SpellSlot is one card in a Phép/Bẫy slot. EquipTo is the owner's monster slot an equip is
+// attached to, -1 for a card that is not an equip.
+type SpellSlot struct {
+	Card    Card `json:"card"`
+	EquipTo int  `json:"equip_to"`
 }
 
 type Unit struct {
@@ -332,6 +364,9 @@ type Event struct {
 	// pointer so index 0 still serialises. Only the owner's seat keeps it (ViewEvents), so the
 	// opponent cannot track the card in the hand.
 	HandIdx *int `json:"hand_idx,omitempty"`
+	// Zone is the spell zone of a field spell's cast or destroy event: a Phép/Bẫy slot "0".."2"
+	// or "env"; empty everywhere else.
+	Zone string `json:"zone,omitempty"`
 }
 
 var (

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -96,6 +97,14 @@ type EffectAPI interface {
 	// a discard event. It works only inside OnChoice of a decision a cast offered; anywhere else,
 	// or for a card not in the hand, it is an error and moves nothing.
 	Discard(id string) error
+	// SpellCards lists the Phép/Bẫy and environment cards on both fields, public and read-only,
+	// in every hook: player 0 then 1, zones "0", "1", "2", then "env". The slice is a fresh copy.
+	SpellCards() []SpellRef
+	// DestroySpell sends the spell card in player p's zone ("0"-"2" or "env") to its owner's
+	// graveyard with a destroy event carrying the zone. It works only inside OnChoice of a
+	// decision a cast offered; anywhere else, a bad player or zone, or an empty zone is an error
+	// and moves nothing.
+	DestroySpell(p PlayerID, zone string) error
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
 	HandCount() int
 	// FreeSlots lists p's empty field slots in ascending order.
@@ -406,6 +415,56 @@ func (a effectAPI) Discard(id string) error {
 	return nil
 }
 
+// SpellRef is one entry of EffectAPI.SpellCards: a spell card on a field and its zone.
+type SpellRef struct {
+	Player PlayerID
+	Zone   string // "0"-"2" (Phép/Bẫy slot) or ZoneEnv
+	ID     string
+	Name   string
+}
+
+func (a effectAPI) SpellCards() []SpellRef {
+	var out []SpellRef
+	for p := PlayerID(0); p < 2; p++ {
+		for z, s := range a.g.spells[p] {
+			if s != nil {
+				out = append(out, SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name})
+			}
+		}
+		if env := a.g.envs[p]; env != nil {
+			out = append(out, SpellRef{Player: p, Zone: ZoneEnv, ID: env.ID, Name: env.Name})
+		}
+	}
+	return out
+}
+
+// ErrBadDestroySpell is returned by DestroySpell when the rules do not allow it; nothing moves.
+var ErrBadDestroySpell = errors.New("bad destroy_spell")
+
+func (a effectAPI) DestroySpell(p PlayerID, zone string) error {
+	g := a.g
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return fmt.Errorf("%w: only allowed in on_choice of a cast", ErrBadDestroySpell)
+	case g.over:
+		return fmt.Errorf("%w: game over", ErrBadDestroySpell)
+	case !validPlayer(p):
+		return fmt.Errorf("%w: bad player %d", ErrBadDestroySpell, p)
+	}
+	z := -1
+	if zone != ZoneEnv {
+		if len(zone) != 1 || zone[0] < '0' || int(zone[0]-'0') >= len(g.spells[p]) {
+			return fmt.Errorf("%w: bad zone %q", ErrBadDestroySpell, zone)
+		}
+		z = int(zone[0] - '0')
+	}
+	if (z < 0 && g.envs[p] == nil) || (z >= 0 && g.spells[p][z] == nil) {
+		return fmt.Errorf("%w: zone %q is empty", ErrBadDestroySpell, zone)
+	}
+	g.destroySpellZone(p, z)
+	return nil
+}
+
 func (a effectAPI) HandCount() int {
 	if !validPlayer(a.owner) {
 		return 0
@@ -639,10 +698,10 @@ func (a effectAPI) CountOwnField(match Presence, excludeSelf bool) int {
 	return n
 }
 
-// atkAura is the Trên sân ATK bonus of p's unit in slot: its own on_field Self plus the Others
-// of every other unit on p's field with an on_field effect, clamped to 0..MaxATK. A token
-// receives others' aura but never gives one; an empty slot or an Effects that runs no
-// continuous effects gets 0.
+// atkAura is the continuous ATK bonus of p's unit in slot: its own on_field Self plus the
+// Others of every other unit on p's field with an on_field effect (Trên sân), plus its field
+// spell bonus (spellBonus: equips and environments), clamped to 0..MaxATK. A token receives
+// others' aura but never gives one; an empty slot gets 0.
 func (g *Game) atkAura(p PlayerID, slot int) int {
 	if g.fields[p][slot] == nil {
 		return 0
@@ -660,7 +719,7 @@ func (g *Game) atkAura(p PlayerID, slot int) int {
 		}
 		total = min(total, MaxATK)
 	}
-	return total
+	return min(total+g.spellBonus(p, slot), MaxATK)
 }
 
 // fieldBonus runs the on_field effect of p's unit in slot; false for an empty slot, a token, a
@@ -679,7 +738,7 @@ func (g *Game) fieldBonus(p PlayerID, slot int) (FieldBonus, bool) {
 }
 
 // effectiveATK is the ATK p's unit in slot fights with: the card's ATK, its ATKBonus and its
-// Trên sân aura, capped at MaxATK. It is read live, so the aura always follows the field.
+// continuous bonus (Trên sân aura and field spells, atkAura), capped at MaxATK. It is read live, so the aura always follows the field.
 func (g *Game) effectiveATK(p PlayerID, slot int) int {
 	return min(g.fields[p][slot].EffectiveATK()+g.atkAura(p, slot), MaxATK)
 }

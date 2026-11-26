@@ -93,7 +93,7 @@ func TestPlayDescriptionMentionsCast(t *testing.T) {
 	}
 	for _, tool := range res.Tools {
 		if tool.Name == "play" {
-			if !strings.Contains(tool.Description, "cast:<hand>") {
+			if !strings.Contains(tool.Description, "cast:<hand>") || !strings.Contains(tool.Description, "cast:<hand>:<slot>") {
 				t.Fatalf("play description: %s", tool.Description)
 			}
 			return

@@ -46,6 +46,18 @@ export interface Card {
    * monster, `environment` stays on the field.
    */
   spell?: "instant" | "equip" | "environment";
+  /** Display rules text of an equip or environment spell (they have no `effects`); plain text, no keywords. */
+  text?: string;
+  /** An equip spell's bonus: its monster gets `atk` more ATK (already inside that unit's `atk_aura`). */
+  equip?: { atk: number };
+  /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`). */
+  environment?: { atk: number; faction?: string };
+}
+
+/** One card in a Phép/Bẫy slot; `equip_to` is the owner's monster slot an equip is attached to, -1 for any other card. */
+export interface SpellSlot {
+  card: Card;
+  equip_to: number;
 }
 
 /**
@@ -105,6 +117,10 @@ export interface SideView {
   /** Fixed slots (engine `Ruleset.MaxField` long); the index is the slot id, `null` an empty slot. */
   field: (Unit | null)[];
   discard: Card[];
+  /** The Phép/Bẫy slots, always `Ruleset.SpellSlots` (3) long; the index is the zone, `null` an empty zone. */
+  spells: (SpellSlot | null)[];
+  /** The environment zone's card; absent when the zone is empty. */
+  env?: Card;
   /** Only present on the viewer's own side. */
   hand?: Card[];
 }
@@ -196,6 +212,8 @@ export interface GameEvent {
   from?: "deck" | "grave";
   /** Attack events: ATK/DEF change the target takes for this battle, e.g. "-2/-2" (Dark Knight). */
   mod?: string;
+  /** Spell zone of a field spell's `cast` / `destroy` event: a Phép/Bẫy slot "0".."2" or "env"; absent everywhere else. */
+  zone?: string;
   reason?: string;
 }
 

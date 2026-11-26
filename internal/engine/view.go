@@ -11,6 +11,10 @@ type SideView struct {
 	Field     []*Unit `json:"field"` // one entry per slot, always MaxField long; null = empty slot
 	Discard   []Card  `json:"discard"`
 	Hand      []Card  `json:"hand,omitempty"`
+	// Spells is the Phép/Bẫy row, always SpellSlots long; null = empty slot. Public.
+	Spells []*SpellSlot `json:"spells"`
+	// Env is the environment zone's card, omitted when empty. Public.
+	Env *Card `json:"env,omitempty"`
 }
 
 // PlayerView is everything a player is allowed to know about the game.
@@ -35,6 +39,17 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 		HandCount: len(g.hands[p]),
 		Field:     make([]*Unit, len(g.fields[p])),
 		Discard:   append([]Card{}, g.discard[p]...),
+		Spells:    make([]*SpellSlot, len(g.spells[p])),
+	}
+	for z, sp := range g.spells[p] {
+		if sp != nil {
+			c := *sp
+			s.Spells[z] = &c
+		}
+	}
+	if env := g.envs[p]; env != nil {
+		c := *env
+		s.Env = &c
 	}
 	for i, u := range g.fields[p] {
 		if u != nil {

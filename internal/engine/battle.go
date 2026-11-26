@@ -81,12 +81,13 @@ func (g *Game) recall(p PlayerID, ai int, atkUnit *Unit) {
 		return
 	}
 	c, slot := atkUnit.Card, ai
-	g.fields[p][ai] = nil
-	// The index is drawn after the slot empties and before the insert; the rest of the hand
-	// keeps its order. Only the owner learns it (ViewEvents).
-	handIdx := g.rng.IntN(len(g.hands[p]) + 1)
-	g.hands[p] = slices.Insert(g.hands[p], handIdx, c)
-	g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, HandIdx: &handIdx})
+	g.leaveField(p, ai, func() {
+		// The index is drawn after the slot empties and before the insert; the rest of the hand
+		// keeps its order. Only the owner learns it (ViewEvents).
+		handIdx := g.rng.IntN(len(g.hands[p]) + 1)
+		g.hands[p] = slices.Insert(g.hands[p], handIdx, c)
+		g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, HandIdx: &handIdx})
+	})
 }
 
 // attackMod runs the attacker's Khi tấn công hook when its card has an attack effect and the
@@ -129,8 +130,7 @@ func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 // instead: it never reaches the discard and never triggers an effect.
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
-	g.fields[owner][idx] = nil
-	g.emit(Event{Player: owner, Type: EvDestroy, Card: &c})
+	g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) })
 	if c.Token {
 		return
 	}

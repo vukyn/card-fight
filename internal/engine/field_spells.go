@@ -1,0 +1,127 @@
+package engine
+
+import (
+	"fmt"
+	"strconv"
+)
+
+// ZoneEnv is the Event.Zone of the environment zone.
+const ZoneEnv = "env"
+
+// leaveField is the only code that empties a monster slot. It takes p's unit in slot off the
+// field, calls announce (the caller emits the unit's own leave event there), and only then
+// detaches the unit's equips, cause before effect: each goes to its owner's graveyard with a
+// destroy event, in ascending spell slot order. It returns the unit that left.
+func (g *Game) leaveField(p PlayerID, slot int, announce func()) *Unit {
+	u := g.fields[p][slot]
+	g.fields[p][slot] = nil
+	announce()
+	for z, s := range g.spells[p] {
+		if s != nil && s.EquipTo == slot {
+			g.destroySpellZone(p, z)
+		}
+	}
+	return u
+}
+
+// destroySpellZone is the one path that removes a spell card from p's Phép/Bẫy slot z (a zone
+// index) or from p's environment zone (z = -1): it empties the zone, emits a destroy event
+// carrying the zone, then sends the card to its owner's graveyard. Its ATK bonus goes with it,
+// since bonuses are read from the zones. An empty zone is a no-op.
+func (g *Game) destroySpellZone(p PlayerID, z int) {
+	var c Card
+	zone := ZoneEnv
+	if z < 0 {
+		if g.envs[p] == nil {
+			return
+		}
+		c, g.envs[p] = *g.envs[p], nil
+	} else {
+		if g.spells[p][z] == nil {
+			return
+		}
+		c, g.spells[p][z] = g.spells[p][z].Card, nil
+		zone = strconv.Itoa(z)
+	}
+	g.emit(Event{Player: p, Type: EvDestroy, Card: &c, Zone: zone})
+	g.toGraveyard(p, c)
+}
+
+// freeSpellSlot is p's lowest empty Phép/Bẫy slot, or -1 when the row is full.
+func (g *Game) freeSpellSlot(p PlayerID) int {
+	for z, s := range g.spells[p] {
+		if s == nil {
+			return z
+		}
+	}
+	return -1
+}
+
+// spellBonus is the ATK field spells give p's unit in slot: the sum of its equips plus every
+// environment, on both sides, whose faction the unit matches (every unit, tokens included,
+// when the environment has no faction; a token never matches a faction). 0 for an empty slot.
+func (g *Game) spellBonus(p PlayerID, slot int) int {
+	u := g.fields[p][slot]
+	if u == nil {
+		return 0
+	}
+	total := 0
+	for _, s := range g.spells[p] {
+		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
+			total += s.Card.Equip.ATK
+		}
+	}
+	for _, env := range g.envs {
+		if env == nil {
+			continue
+		}
+		if env.Environment.Faction == "" || (Presence{Faction: env.Environment.Faction}).Matches(u.Card) {
+			total += env.Environment.ATK
+		}
+	}
+	return total
+}
+
+// fieldCastActions lists the casts of hand card h, an equip or environment spell: an
+// environment is always "cast:<h>"; an equip is "cast:<h>:<slot>" for each of p's monsters
+// while a Phép/Bẫy slot is free.
+func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
+	switch c.Spell {
+	case SpellEnvironment:
+		a := newAction(fmt.Sprintf("cast:%d", h), ActCast)
+		a.HandIdx = h
+		return []Action{a}
+	case SpellEquip:
+		if g.freeSpellSlot(p) < 0 {
+			return nil
+		}
+		var acts []Action
+		for s, u := range g.fields[p] {
+			if u == nil {
+				continue
+			}
+			a := newAction(fmt.Sprintf("cast:%d:%d", h, s), ActCast)
+			a.HandIdx, a.FieldIdx = h, s
+			acts = append(acts, a)
+		}
+		return acts
+	}
+	return nil
+}
+
+// castField places an equip or environment spell that has left p's hand. An equip takes the
+// lowest free Phép/Bẫy slot, attached to the monster in act.FieldIdx; an environment takes p's
+// zone, and the environment already there goes to the graveyard (destroy event). No script runs.
+func (g *Game) castField(p PlayerID, act *Action, c Card) {
+	if c.Spell == SpellEquip {
+		z, target := g.freeSpellSlot(p), act.FieldIdx
+		// Target names the equipped monster (public: it is on the field), for the log line.
+		monster := g.fields[p][target].Card
+		g.emit(Event{Player: p, Type: EvCast, Card: &c, Target: &monster, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z)})
+		g.spells[p][z] = &SpellSlot{Card: c, EquipTo: target}
+		return
+	}
+	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: ZoneEnv})
+	g.destroySpellZone(p, -1)
+	g.envs[p] = &c
+}

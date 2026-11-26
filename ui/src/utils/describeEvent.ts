@@ -34,6 +34,19 @@ export function mergeOptionLabels(labels: OptionLabels, decision: Decision | und
 	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, decision.trigger, option.id), option.label])) };
 }
 
+const OWN_SUFFIX = "(của bạn)";
+const OTHER_SUFFIX = "(đối thủ)";
+
+/**
+ * Option labels are written once, from the deciding seat's view ("(của bạn)" = the decider's own). Swaps those
+ * two suffixes so the other seat reads them from its own side; a label without them is unchanged.
+ */
+export function swapSides(label: string): string {
+	if (label.endsWith(OWN_SUFFIX)) return label.slice(0, -OWN_SUFFIX.length) + OTHER_SUFFIX;
+	if (label.endsWith(OTHER_SUFFIX)) return label.slice(0, -OTHER_SUFFIX.length) + OWN_SUFFIX;
+	return label;
+}
+
 const plain = (text: string): Segment => ({ text, kind: "plain" });
 const card = (text: string): Segment => ({ text, kind: "card" });
 
@@ -96,7 +109,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// e.player is the one healed; `card` is the source.
 			return line(who, plain(" hồi "), heal(`${e.amount ?? 0} HP`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "destroy":
-			// A token leaves no card behind.
+			// A spell leaving its zone carries the zone; a token leaves no card behind.
+			if (e.zone) return line(name, plain(` ${mine ? "của bạn" : "của Claude"} bị phá`));
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
 		case "buff":
 			return line(name, plain(` được +${e.amount ?? 0} ATK`));
@@ -119,14 +133,19 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "decision": {
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
-			const label = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
+			const written = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
+			// Labels are written from the decider's view; the other seat reads them flipped.
+			const label = mine ? written : swapSides(written);
 			return line(who, plain(` chọn: ${label}`));
 		}
 		case "activate":
 			// Field activations carry the slot; graveyard ones `grave:<idx>`.
 			return line(who, plain(" kích hoạt "), name, ...(e.detail?.startsWith("grave:") ? [plain(" từ mộ")] : []));
 		case "cast":
-			// `detail` is the spell kind; the effect line that follows shows what it does.
+			// `detail` is the spell kind. A field spell names where it went (an equip's `target` is its monster);
+			// an instant's effect line follows and shows what it does.
+			if (e.detail === "equip") return line(who, plain(" trang bị "), name, plain(" cho "), card(e.target?.name ?? "?"));
+			if (e.detail === "environment") return line(who, plain(" đặt môi trường "), name);
 			return line(who, plain(" dùng "), name);
 		case "effect":
 			return line(plain("Hiệu ứng "), name, ...effectParts(e, keywords));

@@ -26,6 +26,12 @@ export function pointerStep(s: CursorState, target: TablePointer, ctx: CursorCtx
 		if (idx >= 0) return cursorReducer({ pos: { row: "myField", idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);
 		return pointerStep({ pos: mode.menuAt, mode: { kind: "browse" } }, target, ctx);
 	}
+	if (mode.kind === "equip") {
+		// Picking an equip's monster: a lit target casts on it; anything else cancels and is handled as a normal click.
+		const idx = target.row === "myField" ? mode.slots.indexOf(target.idx) : -1;
+		if (idx >= 0) return cursorReducer({ pos: { row: "myField", idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);
+		return pointerStep({ pos: mode.menuAt, mode: { kind: "browse" } }, target, ctx);
+	}
 	if (mode.kind === "slot") {
 		const idx = target.row === "myField" ? mode.slots.indexOf(target.idx) : -1;
 		if (idx >= 0) return cursorReducer({ pos: { row: "myField", idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);

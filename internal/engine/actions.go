@@ -387,14 +387,13 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	return out, nil
 }
 
-// sacrificeUnit takes p's unit in slot off the field as a sacrifice: it empties the slot and
-// emits the sacrifice event (no destroy, no Bị phá). The caller sends the returned card to the
-// graveyard when its rules say so (a token vanishes).
+// sacrificeUnit takes p's unit in slot off the field as a sacrifice through leaveField: the slot
+// empties, the sacrifice event is emitted (no destroy, no Bị phá), then its equips detach. The
+// caller sends the returned card to the graveyard when its rules say so (a token vanishes).
 func (g *Game) sacrificeUnit(p PlayerID, slot int) Card {
 	c := g.fields[p][slot].Card
-	g.fields[p][slot] = nil
 	s := slot
-	g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s})
+	g.leaveField(p, slot, func() { g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s}) })
 	return c
 }
 

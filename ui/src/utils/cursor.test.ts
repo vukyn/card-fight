@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Action, PlayerView, Scenario } from "@/types";
-import { SCENARIOS } from "@/fixtures";
+import { card, SCENARIOS } from "@/fixtures";
 import {
 	actionsAt,
 	cursorReducer,
@@ -515,7 +515,7 @@ describe("cursor", () => {
 			const stops = cursorStops(own.view, []);
 			expect(stops.oppHp).toEqual([]);
 			expect(stops.buttons).toEqual([]);
-			expect(Object.keys(stops).sort()).toEqual(["buttons", "hand", "myField", "oppField", "oppHp"]);
+			expect(Object.keys(stops).sort()).toEqual(["buttons", "hand", "myEnv", "myField", "mySpells", "oppEnv", "oppField", "oppHp", "oppSpells"]);
 			let state = cursorReducer(browseAt("hand", 0), "view", ctx).state;
 			const rows = new Set<string>();
 			for (const e of ["up", "up", "down", "down", "left", "right"] as const) {
@@ -523,6 +523,93 @@ describe("cursor", () => {
 				rows.add(state.pos.row);
 			}
 			expect([...rows].every((r) => ["hand", "myField", "oppField"].includes(r))).toBe(true);
+		});
+	});
+
+	describe("spell zones", () => {
+		const base = SCENARIOS.myMain1;
+		const sword = card("iron_sword");
+		const forest = card("ancient_forest");
+		/** main1 with a sword on your zone 1 (on your monster 0), a forest in Claude's environment and a sword in Claude's zone 0. */
+		const spellView: PlayerView = {
+			...base.view,
+			me: { ...base.view.me, spells: [null, { card: sword, equip_to: 0 }, null] },
+			opponent: { ...base.view.opponent, spells: [{ card: sword, equip_to: 1 }, null, null], env: forest },
+		};
+		const castAt = (handIdx: number, slot: number): Action => ({ ...castHand(handIdx), id: `cast:${handIdx}:${slot}`, field_idx: slot });
+		const endTurn = base.legal.filter((a) => a.type === "end_turn");
+
+		it("filled spell and environment zones are stops when nothing is legal, empty ones never", () => {
+			const stops = cursorStops(spellView, []);
+			expect(stops.mySpells).toEqual([1]);
+			expect(stops.oppSpells).toEqual([0]);
+			expect(stops.oppEnv).toEqual([0]);
+			expect(stops.myEnv).toEqual([]);
+		});
+
+		it("view mode reaches the spell zones and the environment beside the monsters", () => {
+			const ctx = { view: spellView, legal: base.legal };
+			let state = cursorReducer({ pos: { row: "oppField", idx: 0 }, mode: { kind: "browse" } }, "view", ctx).state;
+			expect(state.mode.kind).toBe("view");
+			// Left of Claude's first monster is its environment zone.
+			state = cursorReducer(state, "left", ctx).state;
+			expect(state.pos).toEqual({ row: "oppEnv", idx: 0 });
+			// Above Claude's monsters is its Phép/Bẫy row.
+			state = cursorReducer(state, "up", ctx).state;
+			expect(state.pos.row).toBe("oppSpells");
+			// Under your monsters is yours.
+			state = cursorReducer({ pos: { row: "myField", idx: 0 }, mode: state.mode }, "down", ctx).state;
+			expect(state.pos).toEqual({ row: "mySpells", idx: 1 });
+			expect(cursorReducer(state, "down", ctx).state.pos.row).toBe("hand");
+		});
+
+		it("an equip's menu has one Dùng entry; Enter opens the target step over the legal targets only", () => {
+			// Three monsters of yours; only slots 0 and 2 are legal targets, so the walk skips slot 1.
+			const third = { ...(base.view.me.field[0] as NonNullable<PlayerView["me"]["field"][number]>), card: card("knight") };
+			const view: PlayerView = { ...spellView, me: { ...spellView.me, field: [base.view.me.field[0], base.view.me.field[1], third], hand: [card("knight"), sword] } };
+			const legal = [castAt(1, 0), castAt(1, 2), ...endTurn];
+			const ctx = { view, legal };
+			expect(actionsAt({ row: "hand", idx: 1 }, legal).map((a) => a.id)).toEqual(["cast:1:0"]);
+			const menu = cursorReducer({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } }, "enter", ctx).state;
+			const step = cursorReducer(menu, "enter", ctx);
+			expect(step.send).toBeUndefined();
+			expect(step.state.mode).toMatchObject({ kind: "equip", handIdx: 1, slots: [0, 2] });
+			expect(step.state.pos).toEqual({ row: "myField", idx: 0 });
+			expect(toTableProps(step.state).equipping).toEqual({ handIdx: 1, slots: [0, 2] });
+			const right = cursorReducer(step.state, "right", ctx).state;
+			expect(right.pos).toEqual({ row: "myField", idx: 2 });
+			// The walk stops at the last legal target.
+			expect(cursorReducer(right, "right", ctx).state.pos).toEqual({ row: "myField", idx: 2 });
+			expect(cursorReducer(right, "enter", ctx).send).toBe("cast:1:2");
+			// Esc goes back to the card's menu.
+			const back = cursorReducer(right, "esc", ctx).state;
+			expect(back.mode).toMatchObject({ kind: "menu", at: { row: "hand", idx: 1 } });
+		});
+
+		it("an equip with one legal target sends at once", () => {
+			const legal = [castAt(0, 2), ...endTurn];
+			const ctx = { view: { ...spellView, me: { ...spellView.me, hand: [sword] } }, legal };
+			const menu = cursorReducer({ pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } }, "enter", ctx).state;
+			const out = cursorReducer(menu, "enter", ctx);
+			expect(out.send).toBe("cast:0:2");
+			expect(out.state.mode.kind).toBe("browse");
+		});
+
+		it("an environment spell sends on Dùng", () => {
+			const legal = [castHand(0), ...endTurn];
+			const ctx = { view: { ...spellView, me: { ...spellView.me, hand: [forest] } }, legal };
+			const menu = cursorReducer({ pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } }, "enter", ctx).state;
+			expect(cursorReducer(menu, "enter", ctx).send).toBe("cast:0");
+		});
+
+		it("a target step whose cast left legal is dropped instead of sent", () => {
+			const legal = [castAt(0, 0), castAt(0, 1), ...endTurn];
+			const view = { ...spellView, me: { ...spellView.me, hand: [sword] } };
+			const menu = cursorReducer({ pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } }, "enter", { view, legal }).state;
+			const step = cursorReducer(menu, "enter", { view, legal }).state;
+			const out = cursorReducer(step, "enter", { view, legal: endTurn });
+			expect(out.send).toBeUndefined();
+			expect(out.state.mode.kind).toBe("browse");
 		});
 	});
 });

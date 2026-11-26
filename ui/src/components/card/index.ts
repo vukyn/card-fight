@@ -7,6 +7,7 @@ export type { CardSize, CardState } from "./faceProps";
 export * from "./RarityMark";
 export * from "./TypeEmblem";
 export * from "./TypeFooter";
+export { typeTone } from "./typeTone";
 export * from "./EffectText";
 export * from "./FactionLine";
 export * from "./KeywordChip";

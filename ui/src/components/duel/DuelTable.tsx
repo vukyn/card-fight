@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView } from "@/types";
-import { ActionMenu, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, type PhaseButton } from "@/components/board";
+import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
+import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
 import { cardArt, describeEvent, handArrivals, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
@@ -10,9 +11,16 @@ import { EffectsLayer } from "./EffectsLayer";
 
 /**
  * One stop of the keyboard cursor: a row of the table and a position in it. `oppHp` is the
- * opponent's HP box, the stop of a direct attack (its `idx` is always 0).
+ * opponent's HP box, the stop of a direct attack (its `idx` is always 0). `mySpells` / `oppSpells`
+ * are a side's Phép/Bẫy zones (idx 0-2), `myEnv` / `oppEnv` its environment zone (idx 0).
  */
-export type CursorPos = { row: "hand" | "myField" | "oppField" | "oppHp" | "buttons"; idx: number };
+export type CursorPos = {
+	row: "hand" | "myField" | "oppField" | "oppHp" | "buttons" | "mySpells" | "oppSpells" | "myEnv" | "oppEnv";
+	idx: number;
+};
+
+/** The spell rows of the cursor: a side's Phép/Bẫy slots (idx 0-2) and its environment zone (idx 0). */
+export type SpellRow = Extract<CursorPos["row"], "mySpells" | "oppSpells" | "myEnv" | "oppEnv">;
 
 /** What a click on the table landed on: a cursor stop, or a row of the open action menu. */
 export type TablePointer = CursorPos | { row: "menu"; idx: number };
@@ -46,6 +54,11 @@ export interface DuelTableProps {
 	 * which already are (slot ids from the legal summons, never inferred).
 	 */
 	sacrificing?: { need: number; candidates: number[]; chosen: number[]; handIdx: number; stance: string };
+	/**
+	 * Picking the monster an equip spell goes on: your monsters its legal casts name (slot ids from
+	 * the `field_idx` of the legal casts, never inferred).
+	 */
+	equipping?: { handIdx: number; slots: number[] };
 	/** View mode: the cursor only inspects cards, so the table says so instead of offering actions. */
 	viewing?: boolean;
 	/**
@@ -95,6 +108,12 @@ const PHASE_BUTTONS: { key: string; label: string; type: Action["type"] }[] = [
 	{ key: "T", label: "Kết thúc lượt", type: "end_turn" },
 ];
 
+/**
+ * Gap between a side's columns (pile, environment, monsters, pile), the same as between monster slots:
+ * five slots plus the environment zone and both piles must still fit a 1280px screen.
+ */
+const SIDE_GAP = "3";
+
 const AGENT_LABEL: Record<AgentStatus, { text: string; dot: string }> = {
 	running: { text: "đang chạy", dot: "agent.running" },
 	stopped: { text: "đã dừng", dot: "stat.atk" },
@@ -110,12 +129,19 @@ function anchorSelector(pos: CursorPos | "hp"): string {
 		case "myField":
 		case "oppField":
 			return ANCHOR.field(pos.row, pos.idx);
+		case "mySpells":
+		case "oppSpells":
+		case "myEnv":
+		case "oppEnv":
+			return ANCHOR.spell(pos.row, pos.idx);
 		case "oppHp":
 			return ANCHOR.hp("opponent");
 		case "buttons":
 			return `[data-who="me"] button[data-key="${PHASE_BUTTONS[pos.idx]?.key ?? ""}"]`;
 	}
 }
+
+const SPELL_REGIONS = new Set<string>(["mySpells", "oppSpells", "myEnv", "oppEnv"]);
 
 /** The cursor stop (or menu row) a DOM event target sits in, read from the board's `data-*` attributes. */
 function pointerTarget(target: EventTarget | null, menu?: { actions: Action[] }): TablePointer | undefined {
@@ -127,6 +153,9 @@ function pointerTarget(target: EventTarget | null, menu?: { actions: Action[] })
 	}
 	const handCard = target.closest('[data-region="hand"] [data-hand-idx]');
 	if (handCard) return { row: "hand", idx: Number(handCard.getAttribute("data-hand-idx")) };
+	const spellZone = target.closest("[data-spell-zone]");
+	const spellRegion = spellZone?.closest("[data-region]")?.getAttribute("data-region");
+	if (spellZone && SPELL_REGIONS.has(spellRegion ?? "")) return { row: spellRegion as SpellRow, idx: Number(spellZone.getAttribute("data-spell-zone")) };
 	const zone = target.closest("[data-zone]");
 	const region = zone?.closest("[data-region]")?.getAttribute("data-region");
 	if (zone && (region === "myField" || region === "oppField")) return { row: region, idx: Number(zone.getAttribute("data-zone")) };
@@ -237,9 +266,20 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (!cursor) return {};
 	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
 	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
-	const unit = (cursor.row === "myField" ? view.me : view.opponent).field[cursor.idx];
+	const side = cursor.row === "myField" || cursor.row === "mySpells" || cursor.row === "myEnv" ? view.me : view.opponent;
+	if (cursor.row === "myEnv" || cursor.row === "oppEnv") return side.env ? { card: side.env, note: "Môi trường" } : {};
+	if (cursor.row === "mySpells" || cursor.row === "oppSpells") {
+		const zone = side.spells[cursor.idx];
+		if (!zone) return {};
+		if (zone.equip_to < 0) return { card: zone.card };
+		const monster = side.field[zone.equip_to];
+		return { card: zone.card, note: `Trang bị cho Ô ${zone.equip_to + 1}${monster ? ` (${monster.card.name})` : ""}` };
+	}
+	const unit = side.field[cursor.idx];
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
+	const equips = side.spells.flatMap((zone) => (zone && zone.equip_to === cursor.idx ? [zone.card.name] : []));
+	if (equips.length > 0) parts.push(`Trang bị: ${equips.join(", ")}`);
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
 	if (unit.card.undying && (unit.undying_used ?? 0) >= unit.card.undying) parts.push("hết Bất tử lượt này");
 	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
@@ -271,6 +311,7 @@ export function DuelTable({
 	targeting,
 	slotPicking,
 	sacrificing,
+	equipping,
 	viewing = false,
 	replay,
 	effects,
@@ -329,8 +370,8 @@ export function DuelTable({
 	// Slots Bất tử saved in this step: their shield flashes or breaks; nothing under reduced motion.
 	const protecting = (row: "myField" | "oppField") =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "protect" && effect.at.row === row ? [effect.at.idx] : []));
-	const arriving = (row: "myField" | "oppField") =>
-		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "summon" && effect.to.row === row ? [effect.to.idx] : []));
+	const arriving = (row: CursorPos["row"]) =>
+		reduced ? [] : (effects ?? []).flatMap((effect) => ((effect.kind === "summon" || effect.kind === "cast") && effect.to.row === row ? [effect.to.idx] : []));
 
 	const buttons: PhaseButton[] = PHASE_BUTTONS.map((button, index) => ({
 		key: button.key,
@@ -346,7 +387,9 @@ export function DuelTable({
 				card: view.me.hand?.[placing.handIdx],
 				note: `Chọn ô để summon (${placing.stance === "attack" ? "Tấn công" : "Phòng thủ"})`,
 			}
-		: cardAt(view, cursor);
+		: equipping
+			? { card: view.me.hand?.[equipping.handIdx], note: "Chọn quái để trang bị" }
+			: cardAt(view, cursor);
 	const hover = cardAt(view, hovered);
 	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
 	const detailBonus = detail ? undefined : hover.card ? hover.atkBonus : pointed.atkBonus;
@@ -400,21 +443,36 @@ export function DuelTable({
 					hpCursor={cursor?.row === "oppHp"}
 				/>
 
-				<Flex data-region="oppField" justify="center" align="center" gap="8">
-					<PileZone kind="discard" count={opponent.discard.length} top={opponentTop} art={opponentTop && cardArt(catalog, opponentTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("opponent"))} />
-					<FieldRow
-						owner="opponent"
-						units={opponent.field}
-						slots={fieldSlots}
-						catalog={catalog}
-						cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
-						targetIdxs={targeting?.targetIdxs}
-						usedIdxs={usedTheirs}
-						arrivingIdxs={arriving("oppField")}
-						protectingIdxs={protecting("oppField")}
-					/>
-					<PileZone kind="deck" count={opponent.deck_count} />
-				</Flex>
+				{/* Claude's side, mirrored: its Phép/Bẫy row above its monsters (away from the centre), the environment
+				    zone beside the monsters, the piles' names on top so the piles line up with the monster row. */}
+				<Grid data-region="oppField" templateColumns="repeat(4, auto)" columnGap={SIDE_GAP} rowGap="1" justifyContent="center" alignItems="end">
+					<Box gridColumn="1" gridRow="1 / span 2">
+						<PileZone kind="discard" labelPlacement="top" count={opponent.discard.length} top={opponentTop} art={opponentTop && cardArt(catalog, opponentTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("opponent"))} />
+					</Box>
+					<Box data-region="oppSpells" gridColumn="3" gridRow="1">
+						<SpellRow owner="opponent" spells={opponent.spells} units={opponent.field} slots={SPELL_SLOTS} cursorIdx={cursor?.row === "oppSpells" ? cursor.idx : undefined} arrivingIdxs={arriving("oppSpells")} />
+					</Box>
+					<Box data-region="oppEnv" gridColumn="2" gridRow="2">
+						<EnvZone owner="opponent" card={opponent.env} art={opponent.env && cardArt(catalog, opponent.env)} cursor={cursor?.row === "oppEnv"} arriving={arriving("oppEnv").length > 0} />
+					</Box>
+					<Box gridColumn="3" gridRow="2">
+						<FieldRow
+							owner="opponent"
+							units={opponent.field}
+							slots={fieldSlots}
+							catalog={catalog}
+							spells={opponent.spells}
+							cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
+							targetIdxs={targeting?.targetIdxs}
+							usedIdxs={usedTheirs}
+							arrivingIdxs={arriving("oppField")}
+							protectingIdxs={protecting("oppField")}
+						/>
+					</Box>
+					<Box gridColumn="4" gridRow="1 / span 2">
+						<PileZone kind="deck" labelPlacement="top" count={opponent.deck_count} />
+					</Box>
+				</Grid>
 
 				<Box position="relative">
 					<Flex align="center" gap="4">
@@ -435,6 +493,7 @@ export function DuelTable({
 							myMove={myMove}
 							discardOnly={discardOnly}
 							targeting={targeting !== undefined}
+							equipping={equipping !== undefined}
 							slotPicking={slotPicking !== undefined}
 							sacrificing={sacrificing}
 							replaying={replaying}
@@ -449,29 +508,44 @@ export function DuelTable({
 					{view.over && <GameOverBanner won={view.winner === view.you} />}
 				</Box>
 
-				<Flex data-region="myField" justify="center" align="center" gap="8">
-					<PileZone kind="deck" count={me.deck_count} />
-					<FieldRow
-						owner="me"
-						units={me.field}
-						slots={fieldSlots}
-						catalog={catalog}
-						cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
-						usedIdxs={usedMine}
-						actionableIdxs={actionableMine}
-						arrivingIdxs={arriving("myField")}
-						protectingIdxs={protecting("myField")}
-						pickableIdxs={slotPicking?.slots}
-						sacrifice={
-							sacrificing
-								? { offered: sacrificing.candidates, chosen: sacrificing.chosen }
-								: slotPicking?.chosen
-									? { offered: [], chosen: slotPicking.chosen }
-									: undefined
-						}
-					/>
-					<PileZone kind="discard" count={me.discard.length} top={myTop} art={myTop && cardArt(catalog, myTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("me"))} />
-				</Flex>
+				{/* Your side: the Phép/Bẫy row under your monsters (away from the centre), the environment zone beside them. */}
+				<Grid data-region="myField" templateColumns="repeat(4, auto)" columnGap={SIDE_GAP} rowGap="1" justifyContent="center" alignItems="start">
+					<Box gridColumn="1" gridRow="1 / span 2">
+						<PileZone kind="deck" count={me.deck_count} />
+					</Box>
+					<Box data-region="myEnv" gridColumn="2" gridRow="1">
+						<EnvZone owner="me" card={me.env} art={me.env && cardArt(catalog, me.env)} cursor={cursor?.row === "myEnv"} arriving={arriving("myEnv").length > 0} />
+					</Box>
+					<Box gridColumn="3" gridRow="1">
+						<FieldRow
+							owner="me"
+							units={me.field}
+							slots={fieldSlots}
+							catalog={catalog}
+							spells={me.spells}
+							cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
+							usedIdxs={usedMine}
+							actionableIdxs={equipping ? equipping.slots : actionableMine}
+							arrivingIdxs={arriving("myField")}
+							protectingIdxs={protecting("myField")}
+							pickableIdxs={slotPicking?.slots}
+							equipTargetIdxs={equipping?.slots}
+							sacrifice={
+								sacrificing
+									? { offered: sacrificing.candidates, chosen: sacrificing.chosen }
+									: slotPicking?.chosen
+										? { offered: [], chosen: slotPicking.chosen }
+										: undefined
+							}
+						/>
+					</Box>
+					<Box gridColumn="4" gridRow="1 / span 2">
+						<PileZone kind="discard" count={me.discard.length} top={myTop} art={myTop && cardArt(catalog, myTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("me"))} />
+					</Box>
+					<Box data-region="mySpells" gridColumn="3" gridRow="2">
+						<SpellRow owner="me" spells={me.spells} units={me.field} slots={SPELL_SLOTS} cursorIdx={cursor?.row === "mySpells" ? cursor.idx : undefined} arrivingIdxs={arriving("mySpells")} />
+					</Box>
+				</Grid>
 
 				<Box data-region="hand">
 					<Hand
@@ -581,6 +655,7 @@ function TableHint({
 	myMove,
 	discardOnly,
 	targeting,
+	equipping,
 	slotPicking,
 	sacrificing,
 	replaying,
@@ -592,6 +667,7 @@ function TableHint({
 	myMove: boolean;
 	discardOnly: boolean;
 	targeting: boolean;
+	equipping: boolean;
 	slotPicking: boolean;
 	sacrificing?: { need: number };
 	replaying: boolean;
@@ -616,6 +692,12 @@ function TableHint({
 		content = (
 			<>
 				Chọn mục tiêu · <Kbd size="sm">Enter</Kbd> tấn công · <Kbd size="sm">Esc</Kbd> huỷ
+			</>
+		);
+	} else if (equipping) {
+		content = (
+			<>
+				Chọn quái để trang bị · <Kbd size="sm">←</Kbd>/<Kbd size="sm">→</Kbd> đổi quái · <Kbd size="sm">Enter</Kbd> trang bị · <Kbd size="sm">Esc</Kbd> chọn lại
 			</>
 		);
 	} else if (sacrificing) {

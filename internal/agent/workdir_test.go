@@ -560,3 +560,29 @@ func TestPromptSpells(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptFieldSpells: equip and environment spells, the Phép/Bẫy row in the view,
+// Gió lốc's public choice and the "trên sân" wording.
+func TestPromptFieldSpells(t *testing.T) {
+	m := newTestMatch(t, "m-field-spells")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"cast:<hand>:<ô>", "Trang bị", "Môi trường", "ô Phép/Bẫy", "`spells`", "`env`", "`equip_to`",
+		"Gió lốc", "Kiếm sắt", "Rừng cổ thụ", "trên sân", "`atk_aura`",
+		"góc nhìn của người quyết định", "chỉ lá Phép Trang bị / Môi trường mới có `zone`",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	if strings.Contains(string(md), "Không bao giờ nằm trên field") {
+		t.Error("prompt still says a spell never sits on the field")
+	}
+}

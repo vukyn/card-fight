@@ -6,7 +6,7 @@ import { arrivalIndexes, boardEffects, drawDelays, handArrivals, type BoardEffec
 import type { Step } from "./replay";
 
 const unit = (id: string): Unit => ({ card: card(id), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false });
-const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 3, field: [], discard: [], ...over });
+const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 3, field: [], discard: [], spells: [null, null, null], ...over });
 const view = (me: Partial<SideView>, opponent: Partial<SideView>): PlayerView => ({
 	you: 0,
 	turn: 3,
@@ -20,6 +20,55 @@ const view = (me: Partial<SideView>, opponent: Partial<SideView>): PlayerView =>
 const ev = (seq: number, over: Partial<GameEvent>): GameEvent => ({ seq, turn: 3, player: 0, type: "attack", ...over });
 
 describe("boardEffects", () => {
+	describe("spell zones", () => {
+		const sword = card("iron_sword");
+		const forest = card("ancient_forest");
+
+		it("your equip flies from its place in your hand to its Phép/Bẫy zone", () => {
+			const before = view({ field: [unit("knight")], hand: [card("wolf_pup"), sword, card("archer")] }, {});
+			const step: Step = {
+				entries: [ev(1, { type: "cast", card: sword, target: card("knight"), detail: "equip", zone: "1", slot: 0 })],
+				view: view({ field: [unit("knight")], hand: [card("wolf_pup"), card("archer")], spells: [null, { card: sword, equip_to: 0 }, null] }, {}),
+				legal: [],
+				before,
+			};
+			expect(boardEffects(step, 0)).toEqual([{ kind: "cast", owner: "me", to: { row: "mySpells", idx: 1 }, card: sword, handIdx: 1, handCount: 3 }]);
+		});
+
+		it("Claude's environment flies from its hand to its environment zone; an instant spell flies nowhere", () => {
+			const before = view({}, {});
+			const step: Step = {
+				entries: [
+					ev(1, { type: "cast", player: 1, card: forest, detail: "environment", zone: "env" }),
+					ev(2, { type: "cast", player: 1, card: card("gust"), detail: "instant" }),
+				],
+				view: view({}, { env: forest }),
+				legal: [],
+				before,
+			};
+			expect(boardEffects(step, 0)).toEqual([{ kind: "cast", owner: "opponent", to: { row: "oppEnv", idx: 0 }, card: forest }]);
+		});
+
+		it("a spell destroyed in its zone flies from that zone to its owner's graveyard, after its monster's own flight", () => {
+			const before = view({}, { field: [unit("knight")], spells: [{ card: sword, equip_to: 0 }, null, null], env: forest });
+			const step: Step = {
+				entries: [
+					ev(1, { type: "destroy", player: 1, card: card("knight") }),
+					ev(2, { type: "destroy", player: 1, card: sword, zone: "0" }),
+					ev(3, { type: "destroy", player: 1, card: forest, zone: "env" }),
+				],
+				view: view({}, {}),
+				legal: [],
+				before,
+			};
+			expect(boardEffects(step, 0)).toEqual([
+				{ kind: "destroy", from: { row: "oppField", idx: 0 }, owner: "opponent", card: card("knight") },
+				{ kind: "destroy", from: { row: "oppSpells", idx: 0 }, owner: "opponent", card: sword },
+				{ kind: "destroy", from: { row: "oppEnv", idx: 0 }, owner: "opponent", card: forest },
+			]);
+		});
+	});
+
 	it("a direct attack arrows to the opponent's HP and hits it by the damage amount", () => {
 		const before = view({ field: [unit("wolf_pup"), unit("knight")] }, {});
 		const step: Step = {

@@ -147,7 +147,26 @@ type cardYAML struct {
 	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-maxUndying; 0 = none
 	Recall       bool           `yaml:"recall"`  // Thu hồi
 	Faction      string         `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
+	Text         string         `yaml:"text"`    // display text of an equip / environment spell
+	Equip        *equipYAML     `yaml:"equip"`
+	Environment  *envYAML       `yaml:"environment"`
 }
+
+// equipYAML and envYAML keep the keys as pointers so an absent key is told from 0.
+type equipYAML struct {
+	ATK *int `yaml:"atk"`
+}
+
+type envYAML struct {
+	ATK     *int    `yaml:"atk"`
+	Faction *string `yaml:"faction"`
+}
+
+// maxFieldText caps the display text of an equip / environment spell, in runes.
+const maxFieldText = 200
+
+// maxEffect is the largest ATK bonus an equip or environment gives.
+const maxEffect = 9
 
 // maxUndying caps a card's Bất tử saves per turn.
 const maxUndying = 9
@@ -421,8 +440,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 				card.SelfDestruct = slices.Clone(c.SelfDestruct)
 			}
-			if spell && c.Effects == nil {
+			if spell && c.Spell == engine.SpellInstant && c.Effects == nil {
 				return nil, nil, nil, fmt.Errorf("%s: card %q is a spell and needs effects", f, c.ID)
+			}
+			if err := parseFieldSpell(f, c, &card); err != nil {
+				return nil, nil, nil, err
 			}
 			card.Taunt = c.Taunt
 			if c.Undying < 0 || c.Undying > maxUndying {
@@ -487,8 +509,7 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 	case engine.SpellInstant:
 	case "":
 		return false, fmt.Errorf("%s: card %q is a spell and needs spell: instant", f, c.ID)
-	case "equip", "environment":
-		return false, fmt.Errorf("%s: card %q spell %q is not supported yet", f, c.ID, c.Spell)
+	case engine.SpellEquip, engine.SpellEnvironment:
 	default:
 		return false, fmt.Errorf("%s: card %q spell %q must be instant", f, c.ID, c.Spell)
 	}
@@ -513,6 +534,56 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		return false, fmt.Errorf("%s: card %q is a spell and cannot have %s", f, c.ID, bad)
 	}
 	return true, nil
+}
+
+// parseFieldSpell validates the equip / environment / text keys and fills the card. Those
+// keys belong to field spells only, which carry data and text but no effects.
+func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
+	field := c.Spell == engine.SpellEquip || c.Spell == engine.SpellEnvironment
+	switch {
+	case c.Equip != nil && c.Spell != engine.SpellEquip:
+		return fmt.Errorf("%s: card %q has equip but is not an equip spell", f, c.ID)
+	case c.Environment != nil && c.Spell != engine.SpellEnvironment:
+		return fmt.Errorf("%s: card %q has environment but is not an environment spell", f, c.ID)
+	case c.Text != "" && !field:
+		return fmt.Errorf("%s: card %q has text but is not an equip or environment spell", f, c.ID)
+	}
+	if !field {
+		return nil
+	}
+	if c.Effects != nil {
+		return fmt.Errorf("%s: card %q is an %s spell and cannot have effects", f, c.ID, c.Spell)
+	}
+	text := strings.TrimSpace(c.Text)
+	if n := utf8.RuneCountInString(text); n < 1 || n > maxFieldText {
+		return fmt.Errorf("%s: card %q needs text of 1-%d characters", f, c.ID, maxFieldText)
+	}
+	card.Text = text
+	if c.Spell == engine.SpellEquip {
+		if c.Equip == nil || c.Equip.ATK == nil {
+			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}", f, c.ID)
+		}
+		if v := *c.Equip.ATK; v < 1 || v > maxEffect {
+			return fmt.Errorf("%s: card %q equip.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+		}
+		card.Equip = engine.EquipStats{ATK: *c.Equip.ATK}
+		return nil
+	}
+	if c.Environment == nil || c.Environment.ATK == nil {
+		return fmt.Errorf("%s: card %q is an environment spell and needs environment: {atk}", f, c.ID)
+	}
+	if v := *c.Environment.ATK; v < 1 || v > maxEffect {
+		return fmt.Errorf("%s: card %q environment.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+	}
+	card.Environment = engine.EnvStats{ATK: *c.Environment.ATK}
+	if c.Environment.Faction != nil {
+		faction := strings.TrimSpace(*c.Environment.Faction)
+		if !engine.ValidFaction(faction) {
+			return fmt.Errorf("%s: card %q environment.faction %q is not a known faction", f, c.ID, faction)
+		}
+		card.Environment.Faction = faction
+	}
+	return nil
 }
 
 // parsePrintings validates one card's or token's printing list. kind ("card" or
