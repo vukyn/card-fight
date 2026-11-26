@@ -111,7 +111,7 @@ describe("filterCatalog", () => {
 		const members = [{ ...goblin, faction: "goblin" }, { ...knight, faction: "knight" }, slime, other];
 		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "goblin" }).map((c) => c.id)).toEqual(["goblin_scout"]);
 		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "knight" }).map((c) => c.id)).toEqual(["knight"]);
-		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "none" }).map((c) => c.id)).toEqual(["slime_token", "zed"]);
+		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "none" }).map((c) => c.id)).toEqual(["zed"]);
 		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "all" })).toHaveLength(4);
 	});
 	it("token only", () => {

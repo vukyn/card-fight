@@ -11,7 +11,7 @@ export interface CatalogFilter {
 	effect: Tri;
 	token: "hide" | "only" | "all";
 	owned: Tri;
-	/** `all`, a faction id, or `none` (Đánh thuê: cards without a faction). */
+	/** `all`, a faction id, or `none` (Đánh thuê: non-token cards without a faction). */
 	faction: string;
 }
 
@@ -70,7 +70,7 @@ export function ownedTotal(counts: OwnedCounts[string] | undefined): number {
 export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: OwnedCounts): CardInfo[] {
 	const query = foldText(f.query.trim());
 	return cards.filter((card) => {
-		if (f.faction === "none" && card.faction) return false;
+		if (f.faction === "none" && (card.faction || card.token)) return false;
 		if (f.faction !== "all" && f.faction !== "none" && card.faction !== f.faction) return false;
 		if (f.token === "hide" && card.token) return false;
 		if (f.token === "only" && !card.token) return false;

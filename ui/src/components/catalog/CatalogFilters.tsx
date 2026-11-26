@@ -64,12 +64,12 @@ export function CatalogFilters({ filter, onChange, total, shown, searchRef, coll
 				onPick={(value) => set({ rarity: value as Rarity | "all" })}
 			/>
 			<Pick
-		label="Phe"
-		value={filter.faction}
-		options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label]), ["none", MERCENARY_LABEL]]}
-		onPick={(value) => set({ faction: value })}
-	  />
-	<Pick label="Art" value={filter.art} options={TRI("Có art", "Thiếu art")} onPick={(value) => set({ art: value as Tri })} />
+				label="Phe"
+				value={filter.faction}
+				options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label]), ["none", MERCENARY_LABEL]]}
+				onPick={(value) => set({ faction: value })}
+			/>
+			<Pick label="Art" value={filter.art} options={TRI("Có art", "Thiếu art")} onPick={(value) => set({ art: value as Tri })} />
 			<Pick label="Hiệu ứng" value={filter.effect} options={TRI("Có hiệu ứng", "Thiếu hiệu ứng")} onPick={(value) => set({ effect: value as Tri })} />
 			<Pick
 				label="Token"
