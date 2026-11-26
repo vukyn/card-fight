@@ -46,8 +46,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-019` | done | Dark Knight: the monster it attacks fights at −2 ATK / −2 DEF (that battle only); Mỗi lượt: pay 2 HP first to attack once more |
 | `EFX-020` | open | Bất tử / Thu hồi orderings that are right in code but pinned by no test |
 | `EFX-021` | open | A card Thu hồi returned sits at a known hand index, so the opponent can track it afterwards (owner decision) |
-| `EFX-022` | open | Elf Archer: Khi tấn công, the attacked monster −3 DEF for that battle (owner chose A; not built) |
-| `EFX-023` | open | Dark Elf: Dưới mộ, pay 3 HP to special-summon itself in defense (owner chose A; repeated revivals by paying HP allowed on purpose) |
+| `EFX-022` | done | Elf Archer: Khi tấn công, the attacked monster fights at −3 DEF (that battle only) |
+| `EFX-023` | done | Dark Elf: Dưới mộ, pay 3 HP to special-summon itself in defense through the new `ctx.summon_self` (Lua API v9) |
 | `EFX-024` | done | Healing: `ctx.heal(n)` and `ctx.max_hp()`, a `heal` event, HP capped at `Ruleset.StartHP` (30) |
 | `EFX-025` | open | Forest Guardian: Mỗi lượt, sacrifice itself to heal 4 HP (owner chose A; needs `EFX-024`) |
 | `EFX-026` | open | Treant: Mỗi lượt, sacrifice another own monster to heal HP equal to its DEF (owner chose A; needs `EFX-024` and a new `ctx.sacrifice(slot)`) |
@@ -133,7 +133,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **Card effects.** Effects are Lua scripts run in a sandbox, fresh state per call, behind a narrow API (`EFX-001`). A card lists any number of effects, each under a keyword trigger shown as a coloured term with a hover explanation (`EFX-003`, `EFX-017`): Bị phá, Xuống mộ, Tiêu diệt (`EFX-004`), Mỗi lượt and Dưới mộ, activated by their owner (`EFX-005`), Trên sân continuous ATK auras (`EFX-007`), Cuối lượt with counters on a unit (`EFX-011`) and Khi tấn công battle modifiers with extra attacks (`EFX-019`). Effects can offer their owner a decision, kept private when its options would reveal a hand or deck (`EFX-010`), and summon by effect under the "Triệu hồi ĐB" rules (`EFX-009`). Bất tử (survive battle destruction N times a turn) and Thu hồi (return to hand after attacking) are card-data rules (`EFX-012`, `EFX-014`). Effects can heal their owner up to the starting HP, with a `heal` event, a log line and a "+N" over the HP box (`EFX-024`).
 
-**The card pool.** Twenty-one cards in one series, each with art for every printing it has (`WEB-006`). Ten carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Three more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (`EFX-012`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant replaced three earlier cards (`CRD-003`). The series is "Thế giới Huyền ảo"; most cards belong to one faction (Phe: Rồng, Goblin, Rừng, Hiệp sĩ), shown in the detail panels and filterable in the catalog and the deck builder, and effects can match by faction (`CRD-005`).
+**The card pool.** Twenty-one cards in one series, each with art for every printing it has (`WEB-006`). Twelve carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Elf Archer shrinks the DEF of the monster it attacks by 3 for that battle (`EFX-022`), and Dark Elf pays 3 HP to bring itself back from the graveyard in defense, one free slot at once, several by choice, through `ctx.summon_self` (`EFX-023`). Three more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (`EFX-012`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant came in as replacements for three earlier cards (`CRD-003`); Treant has no effect yet. The series is "Thế giới Huyền ảo"; most cards belong to one faction (Phe: Rồng, Goblin, Rừng, Hiệp sĩ), shown in the detail panels and filterable in the catalog and the deck builder, and effects can match by faction (`CRD-005`).
 
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
@@ -167,59 +167,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       If it does, the fix is to put the returned card at a random hand position with `g.rng` (deterministic, so a seed still replays) and change the UI's hidden-until-it-lands logic, which assumes the card is last.
       → `internal/engine/battle.go` (`recall`), `ui/src/utils/boardEffects.ts` (`drawDelays`, `handArrivals`).
-
-- [ ] `EFX-022` **Elf Archer (3/1, common) has no effect.** **Owner chose A (2026-11-26):** "Khi tấn công: quái bị tấn công −3 DEF trong trận này."
-      Raised 2026-11-26 by the owner, who asked for proposals and no code. The card came in with `CRD-003` with no effect. Nothing built; feasibility is read from the code, not measured. The card is fragile: DEF 1 dies to almost anything, so the effect should reward attacking.
-
-      | option | text on the card | built with | cost |
-      | --- | --- | --- | --- |
-      | **A (chosen)** | Khi tấn công: quái bị tấn công −3 DEF trong trận này. | `on_attack` returns `{ target_def = -3 }`, the same as Dark Knight | Lua only. The value fits `MinAttackMod` (−9) |
-      | B | Trên sân: +1 ATK cho mỗi quái "Elf" khác của bạn. | `on_field` + `count_own_field({ contains = "Elf", exclude_self = true })` | Lua only |
-      | C | Tầm xa: khi quái này tấn công, nó không bị phá trong trận đó. | A new card-data rule, like `undying` | Engine + keyword. An owner decision |
-
-      **Why A:**
-      - It breaks defense walls like Dark Elf 2/5 and Stone Golem. Against Dark Elf in defense: 3 vs 5−3 = 2, so the Archer wins.
-      - It stays weak against an attack-stance monster: −DEF does not help there, and DEF 1 still dies.
-      - It costs one small Lua file.
-
-      **B** fits only if the owner wants an "Elf" package with `EFX-023` option C.
-      **C** is the strongest and needs engine work (the battle table, the UI). Too much for a common card.
-      → `data/cards/effects/dark_knight.lua` (pattern for A), `data/cards/effects/goblin_king.lua` (pattern for B).
-
-- [ ] `EFX-023` **Dark Elf (2/5, common) has no effect.** **Owner chose A (2026-11-26):** "Dưới mộ: trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ." Reviving it again by paying HP is allowed (owner, 2026-11-26).
-      Raised 2026-11-26 by the owner, who asked for proposals and no code. The card came in with `CRD-003` with no effect. Nothing built; feasibility is read from the code, not measured. It is a defensive body (DEF 5), so the effect should fit a wall with a dark theme.
-
-      ⚠️ **Today "Dưới mộ, once per turn" is per graveyard *index*, not per card.**
-      - `graveUsed[p][idx]` is set by `activate:grave:<idx>`; `dropGraveMark` drops the mark when that card leaves the graveyard.
-      - The owner asked whether the 3 HP payment really limits it to once per turn. It does not.
-        - **Spam 1: copies.** Every Dark Elf in the graveyard activates once: 3 copies = 3 times a turn, 9 HP.
-        - **Spam 2: the sacrifice loop.** Revive it in Main 1, use it as the Hiến tế for the turn's normal summon (it returns to the graveyard at a new, unmarked index), then revive it again in Main 2. One extra loop per turn, because there is only one summon per turn.
-      - The revived Dark Elf is in defense and cannot change stance that turn, so it cannot attack.
-      - `pay_hp` refuses when HP ≤ the cost, so the payments can never kill the owner.
-      - Lua keeps no state between calls (`EFX-001`), so a real limit needs the engine.
-
-      **Owner decision (2026-11-26): allow paying HP repeatedly to revive it ("cho đốt máu để kéo lên").** The engine keeps today's per-index rule, so both spams are legal by design. HP is the only limit: each revival costs 3 HP and is refused at HP ≤ 3.
-
-      Rejected alternatives, kept so they are not raised again:
-      - Once per turn per card name (an engine change).
-      - No sacrificing a revived Dark Elf.
-
-      ⚠️ **Do not "fix" the copies spam or the sacrifice loop when building this:** the owner chose it. Pin it with a test (two revivals in one turn through a Hiến tế, two copies each revived once) so a later change to `graveUsed` does not remove it silently.
-
-      | option | text on the card | built with | cost |
-      | --- | --- | --- | --- |
-      | **A (chosen)** | Dưới mộ: trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ. | `from_graveyard` + `on_activate` (`ctx.pay_hp(3)`, `ctx.offer()`) + `on_choice` (`ctx.summon_card("grave", "dark_elf", slot, "defense")`) | Lua only. ⚠️ Verify the activated card itself can leave the graveyard through `summon_card` (`dropGraveMark`, `EFX-018`) |
-      | B | Bị phá: đối phương mất 2 HP. | Needs a new `ctx.damage(player, n)` | Widens the Lua API: an owner decision under `EFX-001` |
-      | C | Trên sân: các quái "Elf" khác của bạn +1 ATK. | `on_field` returning `{ others = 1 }`, filtered to Elf | ⚠️ Today `others` gives every other own unit the bonus, not only those named "Elf". A name filter needs a small engine or API change |
-
-      **Why A:**
-      - The wall comes back: you pay HP and get the 5-DEF body again, once per turn, in Main 1 or Main 2.
-      - It gives graveyard play a dark-themed card, and it uses only APIs that already exist.
-      - **Balance:** 3 HP for a 2/5 is a fair price. The cost caps how often it can repeat (HP 30).
-
-      **B** is the simplest to read, but it widens the sandbox.
-      **C** pairs with `EFX-022` option B for an "Elf" package.
-      → `data/cards/effects/dark_knight.lua` (`pay_hp`), `data/cards/effects/elite_swordsman.lua` (`summon_card` from `"grave"`).
 
 - [ ] `EFX-025` **Forest Guardian (3/4, rare) has no effect.** **Owner chose A (2026-11-26):** "Mỗi lượt: hiến tế lá này, hồi 4 HP."
       Raised 2026-11-26 by the owner, who asked for effects that heal at a cost. Nothing built. `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`).
@@ -371,7 +318,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Mưa rừng:** heal 4 HP.
       - **Rễ cây:** a Rừng monster gets +2 DEF until your next turn. A DEF bonus does not exist yet.
       **Gaps:** a finisher; today the faction heals but closes slowly.
-      `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`).
+      `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line has two scripted cards.
 
 - [ ] `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
