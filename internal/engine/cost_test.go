@@ -231,6 +231,7 @@ func (f *slotGrabber) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceO
 func (f *slotGrabber) OnChoice(EffectAPI, PlayerID, Card, string, string)             {}
 func (f *slotGrabber) OnKill(EffectAPI, PlayerID, Card)                               {}
 func (f *slotGrabber) OnAttack(EffectAPI, PlayerID, Card) AttackMod                   { return AttackMod{} }
+func (f *slotGrabber) OnCast(EffectAPI, PlayerID, Card)                               {}
 func (f *slotGrabber) OnTurnEnd(EffectAPI, PlayerID, Card)                            {}
 func (f *slotGrabber) OnActivate(EffectAPI, PlayerID, Card, string)                   {}
 

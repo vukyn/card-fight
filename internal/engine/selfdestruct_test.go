@@ -41,6 +41,7 @@ type hookFake struct {
 }
 
 func (f *hookFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
+func (f *hookFake) OnCast(EffectAPI, PlayerID, Card)             {}
 func (f *hookFake) OnTurnEnd(api EffectAPI, owner PlayerID, c Card) {
 	if f.onTurnEnd != nil {
 		f.onTurnEnd(api, owner, c)

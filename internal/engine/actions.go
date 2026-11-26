@@ -22,6 +22,8 @@ const (
 	ActActivate ActionType = "activate"
 	// ActOrder is the coin-toss winner's choice in the setup phase: "order:first" or "order:second".
 	ActOrder ActionType = "order"
+	// ActCast casts an instant spell from the hand: "cast:<hand>".
+	ActCast ActionType = "cast"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -76,8 +78,8 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 	return acts
 }
 
-// mainActions lists the summons (see summonActions), the stance changes and the activations
-// (see activateActions).
+// mainActions lists the summons (see summonActions), the stance changes, the activations
+// (see activateActions) and the casts (see castActions).
 func (g *Game) mainActions(p PlayerID) []Action {
 	acts := g.summonActions(p)
 	for i, u := range g.fields[p] {
@@ -88,7 +90,8 @@ func (g *Game) mainActions(p PlayerID) []Action {
 		a.FieldIdx = i
 		acts = append(acts, a)
 	}
-	return append(acts, g.activateActions(p)...)
+	acts = append(acts, g.activateActions(p)...)
+	return append(acts, g.castActions(p)...)
 }
 
 // activateActions lists the effects p may activate: field monsters with trigger per_turn not
@@ -161,6 +164,7 @@ func (g *Game) activate(p PlayerID, act *Action) {
 }
 
 // summonActions lists every summon p may make this turn: nil once the turn's summon is used.
+// A spell is never summoned.
 // A card's HP cost needs more HP than it costs; its sacrifice cost needs that many of p's
 // monsters (tokens count), and the card may then take any slot empty once they are gone.
 // Order: hand index, sacrifice set (lexicographic over ascending slots), slot, stance, so a
@@ -178,7 +182,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for h, c := range g.hands[p] {
-		if c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP {
+		if c.IsSpell() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
 			continue
 		}
 		var matching []int // own slots holding a monster that satisfies the presence condition
@@ -366,6 +370,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.answer(act.ID)
 	case ActActivate:
 		g.activate(p, act)
+	case ActCast:
+		g.cast(p, act)
 	}
 	// The action has fully resolved (a sacrifice's effects included): run the hand_empty check
 	// once, before decisions open.

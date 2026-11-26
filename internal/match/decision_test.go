@@ -24,6 +24,7 @@ func (offerFx) OnDestroyed(api engine.EffectAPI, _ engine.PlayerID, _ engine.Car
 }
 
 func (offerFx) OnKill(engine.EffectAPI, engine.PlayerID, engine.Card) {}
+func (offerFx) OnCast(engine.EffectAPI, engine.PlayerID, engine.Card) {}
 func (offerFx) OnAttack(engine.EffectAPI, engine.PlayerID, engine.Card) engine.AttackMod {
 	return engine.AttackMod{}
 }

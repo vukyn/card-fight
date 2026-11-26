@@ -20,6 +20,7 @@ func (f *fakeEffects) OnDestroyed(api EffectAPI, owner PlayerID, card Card) {
 
 func (f *fakeEffects) OnKill(EffectAPI, PlayerID, Card)             {}
 func (f *fakeEffects) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
+func (f *fakeEffects) OnCast(EffectAPI, PlayerID, Card)             {}
 func (f *fakeEffects) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *fakeEffects) OnActivate(EffectAPI, PlayerID, Card, string) {}
 
@@ -211,6 +212,7 @@ func (f *trigFake) OnDestroyed(_ EffectAPI, _ PlayerID, c Card) {
 
 func (f *trigFake) OnKill(EffectAPI, PlayerID, Card)             {}
 func (f *trigFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
+func (f *trigFake) OnCast(EffectAPI, PlayerID, Card)             {}
 func (f *trigFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *trigFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 

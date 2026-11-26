@@ -282,6 +282,7 @@ func (f *graveFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOpt
 
 func (f *graveFake) OnKill(EffectAPI, PlayerID, Card)             {}
 func (f *graveFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }
+func (f *graveFake) OnCast(EffectAPI, PlayerID, Card)             {}
 func (f *graveFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *graveFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 

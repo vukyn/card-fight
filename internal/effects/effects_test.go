@@ -115,6 +115,12 @@ func (a *recAPI) HandCards(match engine.Presence, _ []string) []engine.Card {
 	return a.hand
 }
 
+func (a *recAPI) AllHandCards() []engine.Card { return a.hand }
+
+func (a *recAPI) Discard(string) error { return nil }
+
+func (a *recAPI) HandCount() int { return len(a.hand) }
+
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 
 func (a *recAPI) SummonToken(engine.PlayerID, int, engine.Stance, engine.Card) error { return nil }

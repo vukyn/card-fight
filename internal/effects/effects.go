@@ -395,6 +395,10 @@ func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card en
 	}, nil))
 }
 
+// OnCast runs an instant spell's cast. The Lua side has no cast hook yet, so it does nothing;
+// the Runner does not implement engine.CastGate either.
+func (r *Runner) OnCast(engine.EffectAPI, engine.PlayerID, engine.Card) {}
+
 // OnField runs the card's on_field hook and returns the unit's Trên sân ATK bonuses. The hook
 // returns an integer from 0 to engine.MaxATK (its own bonus) or a table { self = n, others = m }
 // with both integers in that range (others go to every other unit on the owner's field); any

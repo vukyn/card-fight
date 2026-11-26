@@ -120,8 +120,11 @@ type Presence struct {
 }
 
 // Matches reports whether a card satisfies the condition. Name and Contains read the display
-// name; Faction reads Card.Faction and never matches a token.
+// name; Faction reads Card.Faction and never matches a token. A spell never matches.
 func (pr Presence) Matches(c Card) bool {
+	if c.IsSpell() {
+		return false // a match names monsters only
+	}
 	if pr.Name != "" {
 		return c.Name == pr.Name
 	}
@@ -147,6 +150,7 @@ const (
 	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
 	TriggerTurnEnd       = "turn_end"       // Cuối lượt: a field monster, at the start of its owner's End phase
 	TriggerAttack        = "attack"         // Khi tấn công: a monster attacks a monster, before the battle
+	TriggerCast          = "cast"           // Kích hoạt: an instant spell is cast from the hand
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -278,6 +282,7 @@ const (
 	EvReturn       EventType = "return"    // Thu hồi returned a unit to its owner's hand; Slot the slot it left
 	EvCoinToss     EventType = "coin_toss" // player = the toss winner, who chooses the order
 	EvOrder        EventType = "order"     // the toss winner chose; Detail "first" or "second"
+	EvCast         EventType = "cast"      // a player cast a spell from the hand; Detail is the spell kind
 )
 
 // ChoiceOption is one answer to a pending decision.
