@@ -419,7 +419,11 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: lucky_rummage.webp
       - style: foil
+        image: lucky_rummage.webp
+      - style: fullart
+        image: lucky_rummage.webp
     effects:
       script: lucky_rummage.lua
       list:
@@ -485,6 +489,10 @@ tokens:
     def: 2
     printings:
       - style: normal
+        image: rubble_token.webp
       - style: fullart
+        image: rubble_token.webp
       - style: colorless
+        image: rubble_token.webp
       - style: manga
+        image: rubble_token_manga.webp
