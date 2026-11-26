@@ -406,7 +406,7 @@ func TestPromptHeal(t *testing.T) {
 	}
 	prompt := string(md)
 	capText := fmt.Sprintf("tối đa **%d**", engine.DefaultRuleset().StartHP)
-	for _, s := range []string{"`heal`", "hồi máu", "không bao giờ vượt", capText} {
+	for _, s := range []string{"`heal`", "hồi máu", "không bao giờ vượt", capText, "chỉ hồi HP cho chủ lá", "(của cả hai bên) trong một trận được tính trước sát thương của trận đó"} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
