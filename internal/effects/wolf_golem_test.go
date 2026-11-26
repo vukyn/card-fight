@@ -329,3 +329,127 @@ func TestWolfPupDecisionShapeSameWithoutPupInDeck(t *testing.T) {
 		t.Fatalf("opponent decision %+v, want private with no options", d)
 	}
 }
+
+// discardGame runs seat 0 with an all-`id` deck through empty turns until its hand is over the
+// limit, then ends the turn so the End phase discards. It returns the discard events.
+func discardGame(t *testing.T, id string) (*engine.Game, []engine.Event) {
+	t.Helper()
+	pool, r := loadReal(t)
+	g := newGame(t, r, deckOf(pool[id]), deckOf(ogre))
+	for len(g.View(0).Me.Hand) <= engine.DefaultRuleset().MaxHand {
+		settle(t, g, 0)
+		settle(t, g, 1)
+	}
+	evts := mustApply(t, g, 0, "end_turn")
+	for slices.Contains(actionIDs(g.LegalActions(0)), "discard:0") {
+		evts = append(evts, mustApply(t, g, 0, "discard:0")...)
+	}
+	return g, evts
+}
+
+// TestWolfPupDiscardDoesNothing and TestStoneGolemDiscardDoesNothing: the trigger is Bị phá,
+// so a card discarded from the hand in the End phase opens no decision and summons nothing.
+func TestWolfPupDiscardDoesNothing(t *testing.T) {
+	g, evts := discardGame(t, "wolf_pup")
+	assertDiscardInert(t, g, evts, "wolf_pup")
+}
+
+func TestStoneGolemDiscardDoesNothing(t *testing.T) {
+	g, evts := discardGame(t, "stone_golem")
+	assertDiscardInert(t, g, evts, "stone_golem")
+}
+
+func assertDiscardInert(t *testing.T, g *engine.Game, evts []engine.Event, id string) {
+	t.Helper()
+	discarded := false
+	for _, e := range evts {
+		switch e.Type {
+		case engine.EvEffect, engine.EvDecision, engine.EvSummon:
+			t.Fatalf("event %+v after a %s discard", e, id)
+		case engine.EvDiscard:
+			discarded = true
+		}
+	}
+	if !discarded {
+		t.Fatalf("no discard: %+v", evts)
+	}
+	v := g.View(0)
+	if v.Decision != nil {
+		t.Fatalf("decision %+v after a %s discard", v.Decision, id)
+	}
+	for slot, u := range v.Me.Field {
+		if u != nil {
+			t.Fatalf("slot %d = %+v after a %s discard", slot, u, id)
+		}
+	}
+	if len(v.Me.Discard) == 0 || v.Me.Discard[len(v.Me.Discard)-1].ID != id {
+		t.Fatalf("discard pile %+v", v.Me.Discard)
+	}
+}
+
+// lethalGame: both seats start at 3 HP, so the Ogre's 5-2 battle damage to seat 0 ends the
+// game. Seat 0 summons its card (an all-`id` deck), seat 1 summons an Ogre and attacks it.
+func lethalGame(t *testing.T, id string) (*engine.Game, []engine.Event, int) {
+	t.Helper()
+	pool, r := loadReal(t)
+	rules := engine.DefaultRuleset()
+	rules.StartHP = 3
+	for seed := int64(1); seed < 200; seed++ {
+		g, err := engine.New(rules, [2][]engine.Card{deckOf(pool[id]), deckOf(ogre)}, seed, engine.WithEffects(r))
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		if g.Current() != 0 {
+			continue
+		}
+		mustApply(t, g, 0, "summon:0:0:attack")
+		settle(t, g, 0)
+		mustApply(t, g, 1, "summon:0:0:attack")
+		mustApply(t, g, 1, "to_battle")
+		deck := g.View(0).Me.DeckCount
+		return g, mustApply(t, g, 1, "attack:0:0"), deck
+	}
+	t.Fatal("no seed with seat 0 first")
+	return nil, nil, 0
+}
+
+func assertLethalInert(t *testing.T, g *engine.Game, evts []engine.Event, deck int, id string) {
+	t.Helper()
+	if w, over := g.Winner(); !over || w != 1 {
+		t.Fatalf("winner %d over %v, want seat 1", w, over)
+	}
+	destroyed := false
+	for _, e := range evts {
+		switch e.Type {
+		case engine.EvEffect, engine.EvDecision, engine.EvSummon, engine.EvShuffle:
+			t.Fatalf("event %+v after a lethal hit on %s", e, id)
+		case engine.EvDestroy:
+			destroyed = true
+		}
+	}
+	if !destroyed {
+		t.Fatalf("no destroy event: %+v", evts)
+	}
+	v := g.View(0)
+	if v.Decision != nil || v.Me.DeckCount != deck {
+		t.Fatalf("decision %+v, deck %d -> %d", v.Decision, deck, v.Me.DeckCount)
+	}
+	for slot, u := range v.Me.Field {
+		if u != nil {
+			t.Fatalf("slot %d = %+v after a lethal hit", slot, u)
+		}
+	}
+}
+
+// TestWolfPupLethalBattleOpensNoDecision and TestStoneGolemLethalBattleNoTokens: battle HP
+// damage runs before Bị phá, and when it ends the game Bị phá does not run.
+func TestWolfPupLethalBattleOpensNoDecision(t *testing.T) {
+	g, evts, deck := lethalGame(t, "wolf_pup")
+	assertLethalInert(t, g, evts, deck, "wolf_pup")
+}
+
+func TestStoneGolemLethalBattleNoTokens(t *testing.T) {
+	g, evts, deck := lethalGame(t, "stone_golem")
+	assertLethalInert(t, g, evts, deck, "stone_golem")
+}
