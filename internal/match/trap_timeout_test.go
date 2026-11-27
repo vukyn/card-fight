@@ -1,6 +1,7 @@
 package match
 
 import (
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -358,4 +359,46 @@ func TestTrapTimerRealAfterFunc(t *testing.T) {
 	if !s.Stop() {
 		t.Fatal("default afterFunc returned a stopped timer")
 	}
+}
+
+// TestTrapTimeoutLogsWriteError: the timeout answer has no caller, so a failed log.jsonl write
+// is reported through the match logger with the match id and seat, never the MCP token.
+func TestTrapTimeoutLogsWriteError(t *testing.T) {
+	m, c := trapTimeoutMatch(t, 0)
+	var buf strings.Builder
+	var bufMu sync.Mutex
+	m.mu.Lock()
+	m.logger = slog.New(slog.NewTextHandler(lockedWriter{&bufMu, &buf}, nil))
+	m.mu.Unlock()
+	setTrapAndAttack(t, m)
+	tm := c.armed()[0]
+	m.mu.Lock()
+	m.file.Close() // the timeout answer's write now fails
+	m.mu.Unlock()
+	tm.f()
+	if v, _ := m.View(0); v.Decision != nil {
+		t.Fatal("the window is still open: the skip must apply even when the write fails")
+	}
+	bufMu.Lock()
+	out := buf.String()
+	bufMu.Unlock()
+	for _, want := range []string{"log write", "match=m1", "seat=0"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("log output lacks %q: %s", want, out)
+		}
+	}
+	if strings.Contains(out, m.MCPToken()) {
+		t.Fatal("the log names the MCP token")
+	}
+}
+
+type lockedWriter struct {
+	mu *sync.Mutex
+	b  *strings.Builder
+}
+
+func (w lockedWriter) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.b.Write(p)
 }

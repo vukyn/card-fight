@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -112,6 +113,7 @@ type Match struct {
 	// (or none) and does nothing. Tests replace afterFunc and now with fakes.
 	afterFunc    func(time.Duration, func()) stopper
 	now          func() time.Time
+	logger       *slog.Logger // reports errors of the timer's own plays, which have no caller
 	trapTimer    stopper
 	trapKey      int
 	trapDeadline time.Time
@@ -195,9 +197,12 @@ func (m *Match) trapTimeout(key int) {
 	r, err := m.playLocked(m.Human, "choose:skip", trapTimeoutReason)
 	m.mu.Unlock()
 	if err != nil {
+		m.logger.Error("trap window timeout: apply skip", "match", m.ID, "seat", int(m.Human), "err", err)
 		return
 	}
-	r.finish()
+	if _, err := r.finish(); err != nil {
+		m.logger.Error("trap window timeout: answer recorded with an error", "match", m.ID, "seat", int(m.Human), "err", err)
+	}
 }
 
 // New wraps g, creates runDir and opens runDir/log.jsonl. Setup events already in
@@ -225,7 +230,7 @@ func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Matc
 		ID: id, Human: human, Agent: 1 - human, RunDir: runDir, mcpToken: hex.EncodeToString(raw[:]),
 		g: g, file: f, chatFile: cf, subs: map[int]chan Update{}, changed: make(chan struct{}),
 		chatState: ChatStatus{On: true},
-		afterFunc: func(d time.Duration, f func()) stopper { return time.AfterFunc(d, f) }, now: time.Now,
+		afterFunc: func(d time.Duration, f func()) stopper { return time.AfterFunc(d, f) }, now: time.Now, logger: slog.Default(),
 	}
 	for _, e := range g.Log() {
 		m.entries = append(m.entries, Entry{Event: e})
