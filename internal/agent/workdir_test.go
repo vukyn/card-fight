@@ -564,6 +564,7 @@ func TestPromptReadyFactionCards(t *testing.T) {
 		"Dragon Matriarch", "choose:hand:<ô>", "choose:deck:<ô>", "Từ tay, ô N", "Từ deck, ô N",
 		"Fire Dragonkin", "Goblin Elder", "choose:slot:<ô>", "Forest Cleric", "Thornbush", "Forest Rain",
 		"Knight's Page", "Squire", "Cavalier", "mất 3 DEF",
+		"Dragon Scale Armor", "Dragon Heart", "Goblin Axe", "Goblin Rally", "Knighting Ceremony",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

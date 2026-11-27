@@ -927,3 +927,12 @@ Raised 2026-11-26 as one half of `EFX-036`'s split, built 2026-11-27 for Baby Go
 - **Rulings:** name_vi "Goblin Con"; three private steps like Dragon Egg (source, slot, stance; the first opens while a slot is free even with no pup anywhere, so the opponent learns nothing); the card is no 37 and the Lua API is v19 because Goblin Village (`EFX-044`, no 36, v18) merged first; an offer made from `on_summoned` carries no source unit, so `ctx.self_slot` is unavailable in its choice hooks (controller ruling; Baby Goblin does not need it).
 - **Left open:** the phase-start trigger (`EFX-050`) and a summon response window for Bẫy goblin (`RUL-012`, `EFX-033`); Baby Goblin's art is owner-made (`baby_goblin.webp`, both printings).
 - Guards: `TestBabyGoblinTextMatchesData`, `TestBabyGoblinSummonsFromHand`, `TestBabyGoblinSummonsFromDeck`, `TestBabyGoblinSkip`, `TestBabyGoblinNoChain`, `TestBabyGoblinOpensWithNoneLeft`, `TestBabyGoblinNoSlotNoOffer` (`internal/effects/baby_goblin_test.go`), `TestBabyGoblinPrivateStepNoLeak` (`internal/mcpserver`), `TestPromptBabyGoblin` (`internal/agent`).
+
+## Five ready faction cards, progress note (2026-11-27)
+
+Shipped under `EFX-032`, `EFX-033` and `EFX-035` (the items stay open): cards no 39-43, with art and records in `data/cards/art/`.
+
+- **Dragon Scale Armor** (Giáp Vảy Rồng): Trang bị, Phe Rồng only, Bất tử 1. **Goblin Axe** (Rìu Goblin): Trang bị, Phe Goblin only, +2 ATK.
+- **Dragon Heart** (Tim Rồng): instant. A public decision picks an own Dragon Whelp for +1 Trưởng thành; the gate is a Whelp on the field. No skip, and the spell is spent even when the counter is at its cap.
+- **Knighting Ceremony** (Lễ Phong Tước): instant. A public decision picks Thiện or Ác on an own Squire; the gate is a Squire on the field. No skip, and the spell is spent even at the cap.
+- **Goblin Rally** (Hiệu Triệu Khẩn Cấp): instant, castable only with no own monster on the field. Up to two private steps, each picking a Goblin from the deck (not King, Queen) into defense in the lowest free slot. A skip at the first step ends the effect. The Goblin id list stays in the script and a test pins it against the data.
