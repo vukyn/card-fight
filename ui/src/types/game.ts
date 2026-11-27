@@ -131,6 +131,8 @@ export interface Unit {
   counters?: Counter[];
   /** Extra attacks the unit may make this turn; absent when 0. */
   extra_attacks?: number;
+  /** An effect locked the unit out of attacking until the end of its owner's next turn (EFX-046). Absent when false. */
+  attack_locked?: boolean;
 }
 
 export interface SideView {

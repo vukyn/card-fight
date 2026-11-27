@@ -5,6 +5,8 @@ export interface CounterPillsProps {
 	counters?: Counter[];
 	/** Extra attacks left this turn; shown as one more pill in the same row. */
 	extraAttacks?: number;
+	/** The unit's attack lock is active (EFX-046); shown as a "Bị trói" pill in the same row. */
+	attackLocked?: boolean;
 	/** Small pills for a board slot; the default reads at detail size. */
 	compact?: boolean;
 }
@@ -18,8 +20,8 @@ const PILL = {
 type Kind = keyof typeof PILL;
 
 /** "label count" pills for the counters on a unit, always one row; draws nothing without counters. */
-export function CounterPills({ counters, extraAttacks = 0, compact = false }: CounterPillsProps) {
-	if ((!counters || counters.length === 0) && extraAttacks <= 0) return null;
+export function CounterPills({ counters, extraAttacks = 0, attackLocked = false, compact = false }: CounterPillsProps) {
+	if ((!counters || counters.length === 0) && extraAttacks <= 0 && !attackLocked) return null;
 	return (
 		<Flex data-counters wrap="nowrap" gap="1" justify="center" maxW="full">
 			{(counters ?? []).map((counter) => {
@@ -58,6 +60,23 @@ export function CounterPills({ counters, extraAttacks = 0, compact = false }: Co
 					flexShrink={0}
 				>
 					{`+${extraAttacks} lượt đánh`}
+				</Flex>
+			)}
+			{attackLocked && (
+				<Flex
+					data-attack-locked
+					align="center"
+					px={compact ? "1" : "2"}
+					rounded="full"
+					bg="counter.locked.bg"
+					color="counter.locked.fg"
+					fontSize={compact ? "2xs" : "xs"}
+					fontWeight="700"
+					lineHeight={compact ? "1.4" : "1.5"}
+					whiteSpace="nowrap"
+					flexShrink={0}
+				>
+					Bị trói
 				</Flex>
 			)}
 		</Flex>

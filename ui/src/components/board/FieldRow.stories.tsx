@@ -119,6 +119,25 @@ export const ExtraAttacks: Story = {
 	},
 };
 
+/** A unit under Binding Roots' attack lock (EFX-046) shows a "Bị trói" pill in the counter row; its name says it too. */
+export const AttackLocked: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), attack_locked: true },
+			{ ...unit("wolf_pup", "defense"), attack_locked: true, counters: [{ kind: "evil", label: "Ác", count: 1 }] },
+			unit("archer", "attack"),
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-attack-locked]")).toHaveLength(2);
+		await expect(canvas.getAllByText("Bị trói")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 1, Knight.*Không tấn công được đến hết lượt tới/)).toBeInTheDocument();
+		await expect(canvas.queryByText(/Ô 3, Archer.*Không tấn công được/)).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /** A unit with an ATK bonus draws the effective ATK and a separate "+N" pill; its name says both. */
 export const AtkBonus: Story = {
 	args: {

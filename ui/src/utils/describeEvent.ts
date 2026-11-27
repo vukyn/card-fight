@@ -139,6 +139,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(" hiến tế "), name);
 		case "protect":
 			return line(name, plain(" Bất tử: không bị phá"));
+		case "lock":
+			// An effect locked the unit out of attacking (EFX-046); `player` is its owner.
+			return line(name, plain(" bị trói: không tấn công được lượt tới"));
 		case "return":
 			return line(name, plain(" trở về tay"));
 		case "self_destruct": {

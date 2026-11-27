@@ -911,6 +911,34 @@ export const BattleMageDamage: Story = {
 };
 
 /**
+ * Claude casts Binding Roots on your Knight (EFX-038, EFX-046): cast -> effect (cast) -> lock. The log
+ * names the lock and your Knight's slot shows the "Bị trói" pill.
+ */
+export const BindingRootsLock: Story = {
+	play: async ({ canvasElement }) => {
+		const roots: Card = { id: "binding_roots", name: "Binding Roots", atk: 0, def: 0, type: "spell", spell: "instant", faction: "forest", effects: [{ trigger: "cast", text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ." }] };
+		const knight = claudeSummoned.me.field[2]!;
+		const locked: PlayerView = { ...claudeSummoned, me: { ...claudeSummoned.me, field: withSlot(claudeSummoned.me.field, 2, { ...knight, attack_locked: true }) } };
+		await connect(snapshot(claudeSummoned, []));
+		step(
+			[
+				ev(70, { turn: 4, player: 1, type: "cast", card: roots, detail: "instant" }),
+				ev(71, { turn: 4, player: 1, type: "effect", detail: "cast", card: roots }),
+				ev(72, { turn: 4, player: 0, type: "lock", card: knight.card, slot: 2, detail: "attack" }),
+			],
+			locked,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Knight bị trói: không tấn công được lượt tới"));
+		const slot = canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="2"]')!;
+		await waitFor(() => expect(slot.querySelector("[data-attack-locked]")).not.toBeNull());
+		await expect(slot).toHaveTextContent("Không tấn công được đến hết lượt tới");
+	},
+};
+
+/**
  * Claude heals and its Sylvan Sovereign answers (EFX-045): heal -> effect (heal) -> damage with the
  * Sovereign as source. The HP box takes the hit and the log names the keyword and the amount.
  */

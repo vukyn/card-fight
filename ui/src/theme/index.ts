@@ -191,6 +191,8 @@ const config = defineConfig({
 					evil: { bg: { value: "#581c87" }, fg: { value: "#f3e8ff" } },
 					// "+N lượt đánh": extra attacks this turn, not a counter kind.
 					extra: { bg: { value: "#155e75" }, fg: { value: "#cffafe" } },
+					// "Bị trói": the attack lock (EFX-046), not a counter kind; the Phe Rừng hue (`faction.forest.text`).
+					locked: { bg: { value: "#0b5f59" }, fg: { value: "#ccfbf1" } },
 				},
 				stat: {
 					atk: { value: "#ff7a7a" },
