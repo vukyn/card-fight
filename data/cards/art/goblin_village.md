@@ -15,7 +15,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Bản in dùng ảnh này:** `normal`, `foil`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-27
-- **Ảnh tham chiếu:** `goblin_queen.webp` hoặc `goblin_king.webp`, đính kèm để cùng nét vẽ
+- **Ảnh tham chiếu:** `goblin_king.webp`, đính kèm để cùng nét vẽ
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (227 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
