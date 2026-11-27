@@ -321,6 +321,34 @@ type TrapEffects interface {
 	OnTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) AttackMod
 }
 
+// SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its
+// effective ATK included; a token never has a faction).
+type SummonInfo struct {
+	Summoned AttackSide
+}
+
+// What a summon trap does to the monster just summoned (SummonTrapResult.Action).
+const (
+	SummonTrapReturn  = "return"  // back to its owner's hand, at a random position (as Thu hồi)
+	SummonTrapDestroy = "destroy" // destroyed: Bị phá, then the graveyard and Xuống mộ
+)
+
+// SummonTrapResult is what a fired summon trap does; an empty Action does nothing.
+type SummonTrapResult struct {
+	Action string
+}
+
+// SummonTrapEffects is implemented by an Effects that runs Khi đối thủ Triệu hồi thường traps
+// (EFX-033). The engine type-asserts it; without it no summon window ever opens.
+type SummonTrapEffects interface {
+	// CanTriggerSummon reports whether the owner's face-down trap may answer this summon. It
+	// must not change the game.
+	CanTriggerSummon(api EffectAPI, owner PlayerID, card Card, ev SummonInfo) bool
+	// OnTriggerSummon runs when the owner fires the trap and returns what happens to the
+	// summoned monster. It must not change the game: the engine applies the result.
+	OnTriggerSummon(api EffectAPI, owner PlayerID, card Card, ev SummonInfo) SummonTrapResult
+}
+
 // MinAttackMod is the lowest value of an AttackMod field.
 const MinAttackMod = -9
 
@@ -734,7 +762,7 @@ func (a effectAPI) OppField() []FieldUnit { return a.fieldUnits(other(a.owner)) 
 
 // fieldUnits lists p's field units for OwnField / OppField, only in the hooks those allow.
 func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
-	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate) || !validPlayer(a.owner) {
+	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate && a.hook != hookTrapGate && a.hook != hookTrap) || !validPlayer(a.owner) {
 		return nil
 	}
 	var out []FieldUnit

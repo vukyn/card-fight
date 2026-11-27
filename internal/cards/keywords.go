@@ -56,6 +56,8 @@ var keywords = []Keyword{
 	{ID: "cast", Label: "Kích hoạt", Color: "keyword.cast", Explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.", Live: true},
 	// Khi bị tấn công (RUL-012) is the trigger of a trap; only traps carry it.
 	{ID: "attacked", Label: "Khi bị tấn công", Color: "keyword.attacked", Explain: "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", Live: true},
+	// Khi đối thủ Triệu hồi thường (EFX-033) is the other trigger of a trap: after the opponent's Triệu hồi thường.
+	{ID: "opp_summon", Label: "Khi đối thủ Triệu hồi thường", Color: "keyword.opp_summon", Explain: "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

@@ -541,6 +541,11 @@ func (g *Game) summon(p PlayerID, act *Action) {
 		}
 		g.toGraveyard(p, sc)
 	}
+	// A summon trap answers before the summoned monster's own Khi được Triệu hồi thường (owner
+	// decision 2026-11-27); the answer runs it (answerSummonTrap).
+	if g.openSummonWindow(p, act.FieldIdx, placed) {
+		return
+	}
 	g.fireSummoned(p, act.FieldIdx, placed)
 }
 
@@ -569,6 +574,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.decisionSrc = nil
 	g.decisionGrave = nil
 	g.pendingAttack = nil
+	g.pendingSummon = nil
 	g.graveSrcs = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

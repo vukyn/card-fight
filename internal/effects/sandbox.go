@@ -70,6 +70,9 @@ import (
 // Lua API v22: v21 plus the read-only ctx.grave_cards{ name | contains | faction } (EFX-049; every
 // hook, can_cast included, since the graveyard is public): the monsters in the owner's own
 // graveyard that match, one {id, name} per distinct id, oldest first.
+// Lua API v23: v22 plus the opp_summon trap trigger (EFX-033): can_trigger / on_trigger with
+// ctx.event = { summoned = {slot, id, name, faction, atk} }, on_trigger returning
+// { summoned = "return" | "destroy" } or {}; and ctx.own_field() / ctx.opp_field() in both trap hooks.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -534,8 +537,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	fieldRead := func(name string, read func() []engine.FieldUnit) *lua.LFunction {
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"()", 0)
-			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate {
-				L.RaiseError("%s is only allowed in %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hook)
+			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap {
+				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, hook)
 			}
 			out := L.NewTable()
 			for _, u := range read() {
@@ -822,6 +825,38 @@ func setEvent(L *lua.LState, ctx *lua.LTable, ev engine.AttackInfo) {
 		e.RawSetString("target", attackSideTable(L, *ev.Target, false))
 	}
 	ctx.RawSetString("event", e)
+}
+
+// setSummonEvent puts the opponent's Triệu hồi thường on ctx.event: { summoned = {slot, id, name,
+// faction, atk} }. The table is fresh per call (EFX-033).
+func setSummonEvent(L *lua.LState, ctx *lua.LTable, ev engine.SummonInfo) {
+	e := L.NewTable()
+	e.RawSetString("summoned", attackSideTable(L, ev.Summoned, true))
+	ctx.RawSetString("event", e)
+}
+
+// summonTrapResult reads what an opp_summon trap's on_trigger returned: a table whose only key
+// is summoned, "return" or "destroy"; an empty table does nothing.
+func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
+	bad := fmt.Errorf(`must return { summoned = "return" | "destroy" } or {}, got %s`, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.SummonTrapResult{}, bad
+	}
+	var res engine.SummonTrapResult
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		s, isString := val.(lua.LString)
+		if k != lua.LString("summoned") || !isString || (s != engine.SummonTrapReturn && s != engine.SummonTrapDestroy) {
+			valid = false
+			return
+		}
+		res.Action = string(s)
+	})
+	if !valid {
+		return engine.SummonTrapResult{}, bad
+	}
+	return res, nil
 }
 
 // triggerResult reads what on_trigger returned: a table whose only key is attacker_atk, an

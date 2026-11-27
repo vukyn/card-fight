@@ -40,6 +40,8 @@ type Game struct {
 	decisionGrave *graveSource
 	// pendingAttack is the attack paused by an open trap window, nil otherwise.
 	pendingAttack *pendingAttack
+	// pendingSummon is the Triệu hồi thường paused by an open summon trap window (EFX-033), nil otherwise.
+	pendingSummon *pendingSummon
 	// graveSrcs are the Dưới mộ sources dropGraveMark keeps aligned: the latest graveyard
 	// activation's. An activation is legal only with no decision open or queued, so every older
 	// source is spent by then and is dropped.

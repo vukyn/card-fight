@@ -194,8 +194,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	}
 
 	const marks = replay.current ? replayMarks(replay.current) : undefined;
-	// A trap window answers the attack declared last.
-	const declare = myDecision?.window === "trap" ? [...log].reverse().find((entry) => entry.type === "declare") : undefined;
+	// A trap window answers the attack declared last, or (Khi đối thủ Triệu hồi thường, EFX-033) the last summon.
+	const answered = myDecision?.trigger === "opp_summon" ? "summon" : "declare";
+	const declare = myDecision?.window === "trap" ? [...log].reverse().find((entry) => entry.type === answered) : undefined;
 	const agent = state.agent ?? { state: "running" as const, exit_code: 0 };
 
 	return (

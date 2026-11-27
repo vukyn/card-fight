@@ -744,7 +744,10 @@ function TableHint({
 	} else if (decision) {
 		hint = "decide";
 		strong = true;
-		content = decision.window === "trap" ? "Phản hồi đòn tấn công: chọn trong hộp thoại" : `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
+		content =
+			decision.window === "trap"
+				? `${decision.trigger === "opp_summon" ? "Phản hồi Triệu hồi thường" : "Phản hồi đòn tấn công"}: chọn trong hộp thoại`
+				: `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
 	} else if (!myMove) {
 		content = "Claude đang suy nghĩ…";
 	} else {

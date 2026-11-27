@@ -1,9 +1,6 @@
 package engine
 
-import (
-	"fmt"
-	"slices"
-)
+import "fmt"
 
 // resolveAttack applies spec section 5 battle table. Indices were validated by LegalActions.
 // A targeted defender destroys itself before the battle: no battle, no HP lost, and the
@@ -81,14 +78,7 @@ func (g *Game) recall(p PlayerID, ai int, atkUnit *Unit) {
 	if g.over || g.fields[p][ai] != atkUnit || !atkUnit.Card.Recall {
 		return
 	}
-	c, slot := atkUnit.Card, ai
-	g.leaveField(p, ai, func() {
-		// The index is drawn after the slot empties and before the insert; the rest of the hand
-		// keeps its order. Only the owner learns it (ViewEvents).
-		handIdx := g.rng.IntN(len(g.hands[p]) + 1)
-		g.hands[p] = slices.Insert(g.hands[p], handIdx, c)
-		g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, HandIdx: &handIdx})
-	})
+	g.returnToHand(p, ai)
 }
 
 // attackMod runs the attacker's Khi tấn công hook when its card has an attack effect and the

@@ -930,6 +930,23 @@ cards:
       list:
         - trigger: cast
           text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
+  - id: goblin_trap
+    no: 49
+    name: Goblin Trap
+    name_vi: Bẫy Goblin
+    type: trap
+    rarity: rare
+    faction: goblin
+    effects:
+      script: goblin_trap.lua
+      list:
+        - trigger: opp_summon
+          text: "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay."
+    printings:
+      - style: normal
+        image: goblin_trap.webp
+      - style: foil
+        image: goblin_trap.webp
 tokens:
   - id: slime_token
     name: Baby Slime

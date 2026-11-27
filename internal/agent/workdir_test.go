@@ -781,6 +781,8 @@ func TestPromptTraps(t *testing.T) {
 	for _, s := range []string{
 		"`set:<hand>`", "Lá Bẫy", "Khi bị tấn công", "`choose:trap:<ô>`", "`choose:skip`", "không kích hoạt trong lượt úp",
 		"Ancient Oath", "`attacker_mod`", "wait_for_my_turn", "`cast:*`, `set:*`", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+		// EFX-033: the summon window.
+		"`opp_summon`", "Khi đối thủ Triệu hồi thường", "Goblin Trap", "khi bạn Triệu hồi thường mà đối thủ dừng lại quyết định",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

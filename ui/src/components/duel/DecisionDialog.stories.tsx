@@ -163,6 +163,36 @@ export const TrapWindow: Story = {
 	},
 };
 
+const goblinTrap: Card = {
+	id: "goblin_trap",
+	name: "Goblin Trap",
+	atk: 0,
+	def: 0,
+	type: "trap",
+	faction: "goblin",
+	effects: [{ trigger: "opp_summon", text: "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay." }],
+};
+
+/**
+ * Claude normally summoned a monster and you hold a summon trap (EFX-033): titled "Phản hồi Triệu hồi thường", one
+ * line naming the summoned monster, the trap's card beside the options.
+ */
+export const SummonTrapWindow: Story = {
+	args: {
+		decision: { ...trapWindow, trigger: "opp_summon", options: [{ id: "trap:0", label: "Goblin Trap" }, { id: "skip", label: "Bỏ qua" }] },
+		declare: { seq: 41, turn: 4, player: 1, type: "summon", card: card("berserker"), slot: 2, normal: true },
+		spells: [{ card: goblinTrap, equip_to: -1, face_down: true }, null, null],
+	},
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi Triệu hồi thường" });
+		await expect(dialog.querySelector("[data-declare]")).toHaveTextContent("Berserker được Triệu hồi thường");
+		await expect(dialog.querySelector('[data-card="goblin_trap"]')).toHaveAttribute("data-size", "detail");
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("trap:0");
+	},
+};
+
 /** No deadline (Claude's own window is never timed for you; an old server): no countdown at all; a direct attack names you. */
 export const TrapWindowNoDeadline: Story = {
 	args: { decision: trapWindow, declare: { ...declared, target: undefined, target_slot: undefined, detail: "direct" }, spells: ownSpells },

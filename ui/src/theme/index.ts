@@ -236,6 +236,8 @@ const config = defineConfig({
 						cast: { text: { value: "#075985" }, textOnDark: { value: "#5fb6f2" } },
 						// Khi bị tấn công (a trap's trigger): magenta-rose, the Lá Bẫy tone (`card.trap`).
 						attacked: { text: { value: "#9a1660" }, textOnDark: { value: "#f08cbc" } },
+						// Khi đối thủ Triệu hồi thường (a trap's trigger, EFX-033): plum, a darker neighbour of the trap tone.
+						opp_summon: { text: { value: "#7a1f6e" }, textOnDark: { value: "#e3a2da" } },
 					},
 					// Faction (Phe) text colours, same convention as `keyword` (the API names the pair). `textOnDark` is
 					// what `FactionLine` uses on the dark panel; `text` is for light surfaces and is currently unused.
