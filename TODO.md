@@ -177,7 +177,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/engine/effects.go`, `internal/match`, `ui/src/components/DecisionDialog`.
 
 - [ ] `EFX-032` **Phe Rồng: 3 of 8 approved cards still to ship (Thiên long nhân waits on `RUL-013`, Thánh địa loài rồng on `RUL-014`, Long mộ on `EFX-049`).**
-      Rồng mẹ (Dragon Matriarch) and Hoả long nhân (Fire Dragonkin) shipped 2026-11-27 with the ready faction cards (cards no 26-33, `EFX-032`), Lời thề cổ xưa as Ancient Oath (no 35, `RUL-012`), and Giáp vảy rồng (Dragon Scale Armor, no 39) and Tim rồng (Dragon Heart, no 40), shipped (2026-11-27); the rest of the history is in `docs/decisions.md`.
+      Rồng mẹ (Dragon Matriarch) and Hoả long nhân (Fire Dragonkin) shipped 2026-11-27 with the ready faction cards (cards no 26-33, `EFX-032`), Lời thề cổ xưa as Ancient Oath (no 35, `RUL-012`); Giáp vảy rồng (Dragon Scale Armor, no 39) and Tim rồng (Dragon Heart, no 40) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: dragon`; stats and rarities are my proposal):**
 
@@ -224,7 +224,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/engine/actions.go` (sacrifice sets), `internal/engine/field_spells.go`, the UI sacrifice step (`DuelTable`), the agent prompt.
 
 - [ ] `EFX-033` **Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window).**
-      Goblin già làng (Goblin Elder) shipped 2026-11-27 with the ready faction cards (`EFX-033`), Làng goblin (Goblin Village, no 36) with `EFX-044` and Baby Goblin (no 37) with `EFX-039` / `EFX-043`, and Rìu Goblin (Goblin Axe, no 41) and Hiệu triệu khẩn cấp (Goblin Rally, no 42), shipped (2026-11-27); the rest of the history is in `docs/decisions.md`.
+      Goblin già làng (Goblin Elder) shipped 2026-11-27 with the ready faction cards (`EFX-033`), Làng goblin (Goblin Village, no 36) with `EFX-044` and Baby Goblin (no 37) with `EFX-039` / `EFX-043`; Rìu Goblin (Goblin Axe, no 41) and Hiệu triệu khẩn cấp (Goblin Rally, no 42) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: goblin`; stats and rarities are my proposal):**
 
@@ -317,7 +317,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/engine/field_spells.go`, `internal/engine/phase.go` (End phase), `internal/cards/cards.go`, `ui/src/components/card`.
 
 - [ ] `EFX-035` **Phe Hiệp sĩ: 2 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ waits on `RUL-016`, Lời thách đấu needs attack redirection).**
-      Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`, and Lễ phong tước (Knighting Ceremony, no 43), shipped (2026-11-27); the rest of the history is in `docs/decisions.md`.
+      Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`; Lễ phong tước (Knighting Ceremony, no 43) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: knight`; stats and rarities are my proposal):**
 

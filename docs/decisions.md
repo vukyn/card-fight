@@ -16,6 +16,15 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 Shipped: `data/cards/basic.yaml`, `data/cards/effects/{dragon_matriarch,fire_dragonkin,goblin_elder,forest_cleric,thornbush,forest_rain,knights_page,cavalier}.lua`, `FieldUnit.Faction` + the `own_field` entry, the agent prompt (`TestPromptReadyFactionCards`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`).
 
+### Five ready faction cards, progress note (2026-11-27)
+
+Shipped under `EFX-032`, `EFX-033` and `EFX-035` (the items stay open): cards no 39-43, with art and records in `data/cards/art/`.
+
+- **Dragon Scale Armor** (Giáp Vảy Rồng): Trang bị, Phe Rồng only, Bất tử 1. **Goblin Axe** (Rìu Goblin): Trang bị, Phe Goblin only, +2 ATK.
+- **Dragon Heart** (Tim Rồng): instant. A public decision picks an own Dragon Whelp for +1 Trưởng thành; the gate is a Whelp on the field. No skip, and the spell is spent even when the counter is at its cap.
+- **Knighting Ceremony** (Lễ Phong Tước): instant. A public decision picks Thiện or Ác on an own Squire; the gate is a Squire on the field. No skip, and the spell is spent even at the cap.
+- **Goblin Rally** (Hiệu Triệu Khẩn Cấp): instant, castable only with no own monster on the field. Up to two private steps, each picking a Goblin from the deck (not King, Queen) into defense in the lowest free slot. A skip at the first step ends the effect. The Goblin id list stays in the script and a test pins it against the data.
+
 ### Entries slimmed 2026-11-27 (todo audit)
 
 The four faction entries in `TODO.md` still described the factions as of 2026-11-26. What follows is the text taken out of them, unchanged: the old titles, the "Nothing built" lines, the "why this faction was thin" analysis, the shipped card rows and the history of their decisions. The cards still to ship, and the decisions that bind them, stay in `TODO.md`.
@@ -47,7 +56,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 
 **Build order:**
 1. The ready cards first: Rồng mẹ and Hoả long nhân. Shipped 2026-11-27 (`EFX-032`).
-2. Then Tim rồng (`EFX-042` shipped), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
+2. Then Tim rồng (`EFX-042` shipped; Shipped 2026-11-27, no 40), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped; Shipped 2026-11-27, no 39) and `RUL-014` (Thánh địa loài rồng).
 3. Lời thề cổ xưa shipped as Ancient Oath (2026-11-27, `RUL-012`).
 
 #### Phe Goblin (EFX-033, still open)
@@ -78,8 +87,8 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 
 **Build order:**
 1. Goblin già làng (ready). Shipped 2026-11-27 (`EFX-033`).
-2. Hiệu triệu khẩn cấp (nearly ready).
-3. Rìu Goblin (`EFX-041` shipped), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), Baby Goblin (`EFX-039` shipped; no 37, 2026-11-27).
+2. Hiệu triệu khẩn cấp (Shipped 2026-11-27, no 42).
+3. Rìu Goblin (`EFX-041` shipped; Shipped 2026-11-27, no 41), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), Baby Goblin (`EFX-039` shipped; no 37, 2026-11-27).
 4. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
 
 #### Phe Rừng (EFX-034, still open)
@@ -143,7 +152,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 
 **Build order:**
 1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
-2. Lễ phong tước (`EFX-042` shipped), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
+2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
 ## `RUL-012`
@@ -854,7 +863,7 @@ Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`), closed 2026-11-27. Spec `d
 - **Engine:** a faction-limited equip lists `cast:<hand>:<slot>` only for own units of that faction (tokens never match). A unit's Bất tử saves are `card.undying` + the `undying` of its attached equips; battle reads the sum. Unit views carry `undying_bonus` (omitted when 0). When the equip leaves, the grant leaves and `undying_used` stays as counted.
 - **UI:** `effectiveUndying(unit)` feeds the field shield, the `hết Bất tử lượt này` note and the `Bất tử (N)` chip for a unit on the field; hand, catalog, deck builder and graveyard keep the printed value. Story `Duel/DuelTable` `EquipGrantsUndying`.
 - **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the Phe limit and `undying_bonus`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
-- **Left open:** no card uses it yet. Granting `taunt` / `recall` was kept out ("ship only `undying` now"); Giáp vảy rồng stays unshipped under `EFX-032`.
+- **Left open:** when it closed no card used it yet; Giáp vảy rồng (Dragon Scale Armor, no 39) and Rìu Goblin (Goblin Axe, no 41) shipped 2026-11-27 using it. Granting `taunt` / `recall` was kept out ("ship only `undying` now"; `taunt` came later with `EFX-047`).
 
 ## `EFX-044`
 
@@ -927,12 +936,3 @@ Raised 2026-11-26 as one half of `EFX-036`'s split, built 2026-11-27 for Baby Go
 - **Rulings:** name_vi "Goblin Con"; three private steps like Dragon Egg (source, slot, stance; the first opens while a slot is free even with no pup anywhere, so the opponent learns nothing); the card is no 37 and the Lua API is v19 because Goblin Village (`EFX-044`, no 36, v18) merged first; an offer made from `on_summoned` carries no source unit, so `ctx.self_slot` is unavailable in its choice hooks (controller ruling; Baby Goblin does not need it).
 - **Left open:** the phase-start trigger (`EFX-050`) and a summon response window for Bẫy goblin (`RUL-012`, `EFX-033`); Baby Goblin's art is owner-made (`baby_goblin.webp`, both printings).
 - Guards: `TestBabyGoblinTextMatchesData`, `TestBabyGoblinSummonsFromHand`, `TestBabyGoblinSummonsFromDeck`, `TestBabyGoblinSkip`, `TestBabyGoblinNoChain`, `TestBabyGoblinOpensWithNoneLeft`, `TestBabyGoblinNoSlotNoOffer` (`internal/effects/baby_goblin_test.go`), `TestBabyGoblinPrivateStepNoLeak` (`internal/mcpserver`), `TestPromptBabyGoblin` (`internal/agent`).
-
-## Five ready faction cards, progress note (2026-11-27)
-
-Shipped under `EFX-032`, `EFX-033` and `EFX-035` (the items stay open): cards no 39-43, with art and records in `data/cards/art/`.
-
-- **Dragon Scale Armor** (Giáp Vảy Rồng): Trang bị, Phe Rồng only, Bất tử 1. **Goblin Axe** (Rìu Goblin): Trang bị, Phe Goblin only, +2 ATK.
-- **Dragon Heart** (Tim Rồng): instant. A public decision picks an own Dragon Whelp for +1 Trưởng thành; the gate is a Whelp on the field. No skip, and the spell is spent even when the counter is at its cap.
-- **Knighting Ceremony** (Lễ Phong Tước): instant. A public decision picks Thiện or Ác on an own Squire; the gate is a Squire on the field. No skip, and the spell is spent even at the cap.
-- **Goblin Rally** (Hiệu Triệu Khẩn Cấp): instant, castable only with no own monster on the field. Up to two private steps, each picking a Goblin from the deck (not King, Queen) into defense in the lowest free slot. A skip at the first step ends the effect. The Goblin id list stays in the script and a test pins it against the data.
