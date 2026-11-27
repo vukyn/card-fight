@@ -26,9 +26,10 @@ func TestFactionLoaded(t *testing.T) {
 		"dragon_matriarch": "dragon", "fire_dragonkin": "dragon", "goblin_elder": "goblin",
 		"forest_cleric": "forest", "thornbush": "forest", "forest_rain": "forest",
 		"knights_page": "knight", "cavalier": "knight", "knights_shield": "knight",
-		"ancient_oath":   "dragon", // a trap: its card faction is display only (RUL-012)
-		"goblin_village": "goblin", // an environment spell with a Mỗi lượt effect (EFX-044)
-		"baby_goblin":    "goblin", // the on-summon trigger's first card (EFX-039)
+		"ancient_oath":     "dragon", // a trap: its card faction is display only (RUL-012)
+		"goblin_village":   "goblin", // an environment spell with a Mỗi lượt effect (EFX-044)
+		"baby_goblin":      "goblin", // the on-summon trigger's first card (EFX-039)
+		"sylvan_sovereign": "forest", // Khi hồi máu (EFX-045)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

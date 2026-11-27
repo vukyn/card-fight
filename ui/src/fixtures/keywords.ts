@@ -62,6 +62,7 @@ export const KEYWORDS: Keyword[] = [
   },
   { id: "turn_end", label: "Cuối lượt", color: "keyword.turn_end", explain: "Kích hoạt tự động ở cuối lượt của chủ lá, khi quái này đang trên field." },
   { id: "attack", label: "Khi tấn công", color: "keyword.attack", explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." },
+  { id: "heal", label: "Khi hồi máu", color: "keyword.heal", explain: "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn." },
   {
     id: "undying",
     label: "Bất tử",

@@ -1,6 +1,9 @@
 package engine
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // summonFake is a castFake that also runs the summoned hook and records its calls.
 type summonFake struct {
@@ -215,5 +218,45 @@ func TestSummonedNotWhenUnitLeftItsSlot(t *testing.T) {
 	})
 	if len(f.calls) != 0 || summonedEffectEvents(evs) != 0 {
 		t.Fatalf("summoned fired for a unit that left: calls %d", len(f.calls))
+	}
+}
+
+// summonHealFake is a summonFake that also answers the heal trigger, damaging by the amount healed.
+type summonHealFake struct {
+	*summonFake
+	heals []int
+}
+
+func (f *summonHealFake) OnHeal(api EffectAPI, _ PlayerID, _ Card, amount int) {
+	f.heals = append(f.heals, amount)
+	api.Damage(amount)
+}
+
+// A heal made inside on_summoned is a heal like any other: a Khi hồi máu unit already on the
+// owner's field answers it (EFX-039 x EFX-045). No loop: on_heal cannot heal or summon.
+func TestSummonedHealFiresHealTrigger(t *testing.T) {
+	g := setup(t)
+	f := &summonHealFake{summonFake: newSummonFake("gob", "sov")}
+	f.run = func(api EffectAPI) { api.Heal(3) }
+	g.effects = f
+	sov := &Unit{Card: Card{ID: "sov", Name: "sov", ATK: 1, DEF: 1, Effects: []Effect{{Trigger: TriggerHeal, Text: "x"}}}, Stance: StanceDefense, SummonedTurn: 1}
+	g.setField(0, sov)
+	g.hp[0], g.hp[1] = 20, 20
+	g.hands[0] = []Card{summonedCard("gob")}
+	evs := mustApply(t, g, 0, "summon:0:1:attack")
+	if !slices.Equal(f.heals, []int{3}) || g.hp[0] != 23 || g.hp[1] != 17 {
+		t.Fatalf("heals %v, hp %d / %d", f.heals, g.hp[0], g.hp[1])
+	}
+	var order []string
+	for _, e := range evs {
+		switch {
+		case e.Type == EvEffect:
+			order = append(order, "effect:"+e.Detail)
+		case e.Type == EvHeal, e.Type == EvDamage:
+			order = append(order, string(e.Type))
+		}
+	}
+	if !slices.Equal(order, []string{"effect:" + TriggerSummoned, string(EvHeal), "effect:" + TriggerHeal, string(EvDamage)}) {
+		t.Fatalf("events %v", order)
 	}
 }

@@ -725,6 +725,26 @@ cards:
         image: baby_goblin.webp
       - style: foil
         image: baby_goblin.webp
+  - id: sylvan_sovereign
+    no: 38
+    name: Sylvan Sovereign
+    name_vi: Thần Rừng
+    atk: 7
+    def: 7
+    rarity: legendary
+    faction: forest
+    printings:
+      - style: normal
+        image: sylvan_sovereign.webp
+      - style: foil
+        image: sylvan_sovereign.webp
+    cost:
+      sacrifice: 2
+    effects:
+      script: sylvan_sovereign.lua
+      list:
+        - trigger: heal
+          text: "đối thủ mất số HP bằng số HP bạn vừa hồi."
 tokens:
   - id: slime_token
     name: Baby Slime

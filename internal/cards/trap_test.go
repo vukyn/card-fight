@@ -79,3 +79,23 @@ func TestTrapRejectsSpellAndCostKeys(t *testing.T) {
 		}
 	}
 }
+
+// heal (Khi hồi máu) is a monster-only trigger.
+func TestHealTriggerMonsterOnly(t *testing.T) {
+	ok := spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: heal, text: \"x\"}]\n"
+	_, meta, _, err := LoadPool(tokenDir(t, ok))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := meta["x"].Effects; m == nil || len(m.Triggers) != 1 || m.Triggers[0] != TriggerHeal {
+		t.Fatalf("meta = %+v", m)
+	}
+	for name, yml := range map[string]string{
+		"spell": strings.Replace(spellCard(""), "trigger: cast", "trigger: heal", 1),
+		"trap":  strings.Replace(trapCard(""), "trigger: attacked", "trigger: heal", 1),
+	} {
+		if _, _, _, err := LoadPool(tokenDir(t, yml)); err == nil {
+			t.Errorf("%s with trigger heal loaded", name)
+		}
+	}
+}

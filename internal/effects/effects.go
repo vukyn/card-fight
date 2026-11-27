@@ -53,6 +53,7 @@ const (
 	hookCast     = "on_cast"    // an instant spell's cast
 	hookCastGate = "can_cast"   // optional, read-only gate on casting an instant spell
 	hookTrap     = "on_trigger" // a set trap's answer to an attack; returns its modifier; read-only
+	hookHeal     = "on_heal"    // Khi hồi máu: runs after the owner healed; may only damage
 	// hookTrapGate is the optional, read-only gate on a set trap answering an attack.
 	hookTrapGate = "can_trigger"
 	hookOptions  = "choice_options"
@@ -60,10 +61,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -79,6 +80,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerAttack:        hookAttack,
 	cards.TriggerCast:          hookCast,
 	cards.TriggerAttacked:      hookTrap,
+	cards.TriggerHeal:          hookHeal,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -475,6 +477,21 @@ func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card eng
 
 var _ engine.TrapEffects = (*Runner)(nil)
 var _ engine.SummonEffects = (*Runner)(nil)
+
+// OnHeal runs the card's on_heal hook after its owner gained amount HP (engine.HealEffects),
+// with the same rules as OnDestroyed. amount is the hook's second argument, an integer. Only
+// damage acts there; the other acting calls raise, so a heal cannot set off another heal.
+func (r *Runner) OnHeal(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, amount int) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookHeal, r.call(s, hookHeal, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookHeal, cards.TriggerHeal, api, owner, card), lua.LNumber(amount)}
+	}, nil))
+}
+
+var _ engine.HealEffects = (*Runner)(nil)
 
 // OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is
 // per_turn or from_graveyard; add_atk is allowed only for per_turn (the source is on the field).

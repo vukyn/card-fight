@@ -59,6 +59,10 @@ import (
 // Lua API v19: v18 plus the on_summoned hook (EFX-039, trigger summoned = Khi được Triệu hồi thường):
 // it may offer, draw, summon_token, heal and damage and use the read-only getters; add_atk,
 // add_counter, pay_hp, sacrifice, sacrifice_self, summon_card and summon_self raise there.
+// Lua API v20: v19 plus the on_heal(ctx, amount) hook (trigger heal, monsters only): it runs after
+// the owner gained amount HP; only ctx.damage acts there, the getters answer (free_slots too,
+// read-only and public), and every other acting call raises (heal included, so a heal never
+// sets off another).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -140,7 +144,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate {
+		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
 			L.RaiseError("draw is not allowed in %s", hook)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
@@ -288,7 +292,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
-		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate {
+		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
 			L.RaiseError("summon_token is not allowed in %s", hook)
 		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
@@ -456,7 +460,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("damage", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "damage(n)", 1)
 		switch hook {
-		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookActivate, hookChoice:
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookActivate, hookChoice, hookHeal:
 		default:
 			L.RaiseError("damage is not allowed in %s", hook)
 		}

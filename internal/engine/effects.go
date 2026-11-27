@@ -229,6 +229,14 @@ type FieldEffects interface {
 	OnField(api EffectAPI, owner PlayerID, card Card) FieldBonus
 }
 
+// HealEffects is implemented by an Effects that runs Khi hồi máu (heal) effects. The engine
+// type-asserts it; without it no heal effect event is logged and no hook runs.
+type HealEffects interface {
+	// OnHeal runs for each of the owner's field monsters with trigger heal after the owner
+	// gained amount (at least 1) HP, in slot order, tokens skipped. Its api may only Damage.
+	OnHeal(api EffectAPI, owner PlayerID, card Card, amount int)
+}
+
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
 // a card the runner handles, so a card without an effect leaves no trace in the log.
 type Effects interface {
@@ -330,6 +338,7 @@ const (
 	hookTrap                      // read-only: a trap's answer to an attack; returns its modifier
 	hookTrapGate                  // read-only: whether a set trap may answer an attack
 	hookSummoned                  // a normal summon's trigger: may draw, summon tokens, heal, damage and offer
+	hookHeal                      // a monster's reaction to its owner's healing: may only Damage; Heal is refused (loop guard)
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -377,7 +386,7 @@ type selfSource struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate || a.hook == hookTrap || a.hook == hookTrapGate {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate || a.hook == hookTrap || a.hook == hookTrapGate || a.hook == hookHeal {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -546,6 +555,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed in can_cast", ErrBadToken)
 	case a.hook == hookTrap || a.hook == hookTrapGate:
 		return fmt.Errorf("%w: not allowed in a trap hook", ErrBadToken)
+	case a.hook == hookHeal:
+		return fmt.Errorf("%w: not allowed in a heal effect", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
@@ -979,7 +990,30 @@ func (a effectAPI) Heal(n int) int {
 	g.hp[a.owner] += gained
 	c := a.card
 	g.emit(Event{Player: a.owner, Type: EvHeal, Card: &c, Amount: gained})
+	g.onHealTriggers(a.owner, gained)
 	return gained
+}
+
+// onHealTriggers runs the heal effect of each of owner's field monsters with trigger heal, in
+// slot order, tokens skipped. A unit that left the field meanwhile is skipped, and game over
+// stops it. Nothing runs, and no effect event is logged, unless Effects implements HealEffects.
+func (g *Game) onHealTriggers(owner PlayerID, amount int) {
+	h, ok := g.effects.(HealEffects)
+	if !ok {
+		return
+	}
+	units := slices.Clone(g.fields[owner])
+	for slot, u := range units {
+		if g.over {
+			return
+		}
+		if u == nil || g.fields[owner][slot] != u || u.Card.Token || !u.Card.HasTrigger(TriggerHeal) || !g.effects.Handles(u.Card.ID) {
+			continue
+		}
+		c, s := u.Card, slot
+		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Slot: &s, Detail: TriggerHeal})
+		h.OnHeal(effectAPI{g: g, hook: hookHeal, owner: owner, card: c, slot: slot, unit: u, trigger: TriggerHeal}, owner, c, amount)
+	}
 }
 
 func (a effectAPI) MaxHP() int { return a.g.rules.StartHP }
@@ -989,7 +1023,7 @@ func (a effectAPI) MaxField() int { return a.g.rules.MaxField }
 func (a effectAPI) Damage(n int) int {
 	g := a.g
 	switch a.hook {
-	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookSummoned:
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookHeal, hookSummoned:
 	default:
 		return 0
 	}

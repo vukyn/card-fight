@@ -740,6 +740,19 @@ Raised 2026-11-27 for Làng goblin (`EFX-033`), closed 2026-11-27. Spec `docs/su
 - **Rejected:** relaxing the loader so an environment with effects needs no `text` (a second rule for one case; the UI rule is one line).
 - **Guards:** `TestDestroySpellInPerTurnChoice`, `TestDestroySpellStillRaisesElsewhere`, `TestGoblinVillage*` (`internal/effects`), `TestDestroySpellOnlyInCastOrPerTurnChoice`, `TestEnvChoiceSacrificesOwnUnit`, `TestEnvActivateUnitCallsFail` (`internal/engine`), `TestGoblinVillagePrivateStepNoLeak` (`internal/mcpserver`), vitest `cursor` and `rulesLines`.
 
+## `EFX-045`
+
+**A trigger on healing (`heal`, "Khi hồi máu"), and Sylvan Sovereign ships (Lua API v20).**
+
+Raised 2026-11-27 for Thần rừng (`EFX-034`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-heal-trigger-design.md`, plan `docs/superpowers/plans/2026-11-27-heal-trigger.md`.
+- **Keyword:** `heal`, label "Khi hồi máu", theme token `keyword.heal` (sea green `#047857`, on dark `#6ee7b7`); the 20th keyword. Monsters only.
+- **Engine:** `TriggerHeal = "heal"`, `hookHeal` and the optional interface `engine.HealEffects` (asserted like `CastGate`). `effectAPI.Heal` fires it after a heal that gained at least 1 HP, once for each own non-token unit that lists the trigger, in slot order, each with an `effect` event (`detail` `heal`); it stops at game over and runs only when the effects implement the interface. A heal of 0 (full HP, game over) fires nothing, so there is no loop.
+- **Lua API v20** (stacked after `EFX-039`'s v19, `on_summoned`): hook `on_heal(ctx, amount)` (`amount` an integer, the HP actually gained). Only `ctx.damage` acts there; the read-only getters answer (`owner_hp`, `max_hp`, `max_field`, `hand_count`, `spell_cards`, `counter`, `free_slots`); everything else raises, `heal` included, so a heal never sets off another.
+- **Card:** Sylvan Sovereign (`sylvan_sovereign`, no 38, "Thần Rừng", 7/7 legendary, Phe Rừng, Hiến tế 2): "đối thủ mất số HP bằng số HP bạn vừa hồi." No art yet. Owner decision 2026-11-27: damage equals the HP healed, no cap; two Sovereigns add up; nerf later if needed.
+- **UI:** no code change: the log reads the heal line, then the `effect` line led by the keyword, then "<dealer> gây N sát thương (Sylvan Sovereign)". Vitest `describeEvent` "effect line of the heal trigger reads 'Khi hồi máu'"; story `Pages/DuelPage` `SovereignHealDamage`.
+- **Agent prompt and rules text:** `claude.md.tmpl` has a Sylvan Sovereign line (`TestPromptHealers`); `HowToPlay.md` and `HowToPlayDialog.tsx` add the keyword and the card.
+- **Guards:** `TestHealTrigger*` (`internal/engine/heal_trigger_test.go`), `TestOnHealAllowList`, `TestOnHealLoadRules`, `TestSylvanSovereign*`, `TestTwoSovereignsAddUp`, `TestSovereignStopsAtGameOver`, `TestSovereignOpponentHealNothing` (`internal/effects/sylvan_sovereign_test.go`), `TestSovereignDamageInAgentView` (`internal/mcpserver`), pool pin `TestBasicPoolHasThirtySevenCardsNormalFirst`.
+
 ## `EFX-047`
 
 **An equip spell can grant Khiêu khích, and Knight's Shield ships.**

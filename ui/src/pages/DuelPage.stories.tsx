@@ -871,6 +871,33 @@ export const BattleMageDamage: Story = {
 	},
 };
 
+/**
+ * Claude heals and its Sylvan Sovereign answers (EFX-045): heal -> effect (heal) -> damage with the
+ * Sovereign as source. The HP box takes the hit and the log names the keyword and the amount.
+ */
+export const SovereignHealDamage: Story = {
+	play: async ({ canvasElement }) => {
+		const hurt: PlayerView = { ...claudeSummoned, opponent: { ...claudeSummoned.opponent, hp: 25 }, me: { ...claudeSummoned.me, hp: 30 } };
+		const after: PlayerView = { ...hurt, opponent: { ...hurt.opponent, hp: 28 }, me: { ...hurt.me, hp: 27 } };
+		await connect(snapshot(hurt, []));
+		step(
+			[
+				ev(60, { turn: 4, player: 1, type: "heal", card: card("treant"), amount: 3 }),
+				ev(61, { turn: 4, player: 1, type: "effect", detail: "heal", card: card("sylvan_sovereign") }),
+				ev(62, { turn: 4, player: 0, type: "damage", card: card("sylvan_sovereign"), amount: 3 }),
+			],
+			after,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		await waitFor(() => expect(canvasElement.querySelector('[data-effect="hit"][data-at="hp-me"]')).not.toBeNull());
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("hồi 3 HP"));
+		await waitFor(() => expect(log).toHaveTextContent("Khi hồi máu"));
+		await waitFor(() => expect(log).toHaveTextContent("Claude gây 3 sát thương (Sylvan Sovereign)"));
+	},
+};
+
 // Slime decisions (EFX-002). Your Slime alone on your field, Claude to move.
 const slimeHome: PlayerView = { ...claudeTurn, me: { ...claudeTurn.me, field: slots(unit("slime", 1)), discard: [] } };
 const slimeFoeSummoned: PlayerView = { ...slimeHome, opponent: { ...slimeHome.opponent, field: withSlot(slimeHome.opponent.field, 1, unit("archer", 2)) } };

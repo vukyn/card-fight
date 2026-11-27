@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 37 {
+	if len(pool) != 38 {
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -320,12 +320,12 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasThirtySevenCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasThirtyEightCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 37 || len(meta) != 37 {
+	if len(pool) != 38 || len(meta) != 38 {
 		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")
@@ -555,6 +555,7 @@ func TestShippedCardPrices(t *testing.T) {
 		"goblin_queen":     true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
 	}
 	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
+	sacrificeTwo := map[string]bool{"sylvan_sovereign": true}                                                                                               // EFX-045
 	for id, card := range pool {
 		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
 			continue
@@ -568,6 +569,9 @@ func TestShippedCardPrices(t *testing.T) {
 		want := engine.Cost{}
 		if sacrificeOne[id] {
 			want = engine.Cost{Sacrifice: 1}
+		}
+		if sacrificeTwo[id] {
+			want = engine.Cost{Sacrifice: 2}
 		}
 		if card.Cost != want || len(card.SelfDestruct) != 0 {
 			t.Errorf("card %q has cost %+v self_destruct %v, want cost %+v and no self_destruct", id, card.Cost, card.SelfDestruct, want)
