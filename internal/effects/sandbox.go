@@ -55,6 +55,10 @@ import (
 // Lua API v18: v17 plus ctx.destroy_spell(player, zone) in on_choice of a per_turn decision too
 // (an environment's activation runs per_turn with no source unit, so unit-bound calls refuse),
 // and ctx.sacrifice(slot) in such a decision: with no source unit there is no own slot to exclude.
+//
+// Lua API v19: v18 plus the on_summoned hook (EFX-039, trigger summoned = Khi được Triệu hồi thường):
+// it may offer, draw, summon_token, heal and damage and use the read-only getters; add_atk,
+// add_counter, pay_hp, sacrifice, sacrifice_self, summon_card and summon_self raise there.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -94,6 +98,7 @@ const maxHeal = 99
 var offerTriggers = map[string]bool{
 	cards.TriggerDestroyed: true, cards.TriggerGraveyard: true,
 	cards.TriggerPerTurn: true, cards.TriggerFromGraveyard: true, cards.TriggerCast: true,
+	cards.TriggerSummoned: true,
 }
 
 // maxSlot bounds the slot an integer check accepts; the engine checks the real range.
@@ -153,8 +158,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		ctx.RawSetString("attacked", lua.LBool(api.Attacked()))
 	}
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
-		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate && hook != hookChoice && hook != hookCast) || !offerTriggers[trigger] {
-			L.RaiseError("offer is only allowed in %s, %s, %s, %s or %s of a destroyed, graveyard, per_turn, from_graveyard or cast effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hookCast, hook, trigger)
+		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate && hook != hookChoice && hook != hookCast && hook != hookSummoned) || !offerTriggers[trigger] {
+			L.RaiseError("offer is only allowed in %s, %s, %s, %s, %s or %s of a destroyed, graveyard, per_turn, from_graveyard, cast or summoned effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hookCast, hookSummoned, hook, trigger)
 		}
 		step, private := offerArgs(L)
 		api.Offer(step, private)
@@ -440,7 +445,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("heal", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "heal(n)", 1)
 		switch hook {
-		case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookCast:
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookActivate, hookChoice, hookCast:
 		default:
 			L.RaiseError("heal is not allowed in %s", hook)
 		}
@@ -451,7 +456,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("damage", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "damage(n)", 1)
 		switch hook {
-		case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice:
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookActivate, hookChoice:
 		default:
 			L.RaiseError("damage is not allowed in %s", hook)
 		}
