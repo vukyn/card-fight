@@ -690,3 +690,14 @@ Raised 2026-11-19 in the final review, closed 2026-11-26. It was correct only wh
 - **Plumbing:** `engine.Game.Rules()` and `match.Match.Rules()` return the Ruleset (`SpellSlots` already defaulted by `engine.New`); `PrepareWorkdir` passes it as `Rules` plus `SlotIDs`.
 - **Both conditional sentences match the engine:** `FirstPlayerDrawsTurn1` gates the turn-1 draw in `phase.go`, `SummonedCanAttack` gates the attack in `actions.go`.
 - Test: `TestWorkdirRulesFromRuleset` renders a non-default Ruleset (HP 25, hand 4, field 4, deck 20, hand limit 6, 2 spell slots, first player draws, no attack on summon) and checks every number and both sentences, and that no default number or sentence remains. The default render is unchanged.
+
+## `EFX-041`
+
+**An equip spell can be limited to one faction and can grant Bất tử.**
+
+Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-equip-grants-design.md`, plan `docs/superpowers/plans/2026-11-27-equip-grants.md`.
+- **Data:** `equip: {atk?, undying?, faction?}`; at least one of `atk` / `undying`, each 1-9; `faction` an id from `engine.Factions`. `atk` is now absent in the view JSON for an undying-only equip.
+- **Engine:** a faction-limited equip lists `cast:<hand>:<slot>` only for own units of that faction (tokens never match). A unit's Bất tử saves are `card.undying` + the `undying` of its attached equips; battle reads the sum. Unit views carry `undying_bonus` (omitted when 0). When the equip leaves, the grant leaves and `undying_used` stays as counted.
+- **UI:** `effectiveUndying(unit)` feeds the field shield, the `hết Bất tử lượt này` note and the `Bất tử (N)` chip for a unit on the field; hand, catalog, deck builder and graveyard keep the printed value. Story `Duel/DuelTable` `EquipGrantsUndying`.
+- **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the Phe limit and `undying_bonus`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
+- **Left open:** no card uses it yet. Granting `taunt` / `recall` was kept out ("ship only `undying` now"); Giáp vảy rồng stays unshipped under `EFX-032`.

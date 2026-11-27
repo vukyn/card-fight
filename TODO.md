@@ -63,7 +63,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (nothing needs it yet) |
 | `EFX-039` | open | More effect triggers: on summon and at phase start (nothing needs them yet) |
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua`; open question for decisions with no skip |
-| `EFX-041` | open | An equip spell can grant a keyword (Bất tử) and be limited to one faction (Giáp vảy rồng) |
+| `EFX-041` | done | An equip spell can be limited to one faction and grant Bất tử (`equip: {atk?, undying?, faction?}`), closed 2026-11-27; the Bất tử shield and detail read the effective value; no card uses it yet (Giáp vảy rồng and Rìu Goblin wait in `EFX-032` / the Goblin plan) |
 | `EFX-042` | open | A spell's cast may `pay_hp` and `add_counter` (Long mộ, Tim rồng) |
 | `EFX-043` | open | In-text term "Triệu hồi thường" (normal summon), the counterpart of "Triệu hồi ĐB" |
 | `EFX-044` | open | An environment spell can carry a once-per-turn activated ability (`activate:env`) (Làng goblin) |
@@ -199,7 +199,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Rồng mẹ** | monster | 6/7, epic, Hiến tế 1 | Mỗi lượt: Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ. | ready: `per_turn` + `offer` + `summon_card`, as Dragon Egg |
       | **Thiên long nhân** | monster | 3/3, rare, Hiện diện (Phe Rồng) | Bay. | needs `RUL-013` (Bay); the presence by faction exists |
       | **Hoả long nhân** | monster | 5/2, common | Tiêu diệt: gây 2 sát thương cho đối thủ. | ready: `ctx.damage` is already allowed in `on_kill` |
-      | **Giáp vảy rồng** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1). | needs `EFX-041` |
+      | **Giáp vảy rồng** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1). | `EFX-041` shipped (faction limit + granted Bất tử); not yet added |
       | **Tim rồng** | spell, Tức thì | rare | Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành. | needs `EFX-042` (`add_counter` when cast); pick through a decision |
       | **Thánh địa loài rồng** | spell, Môi trường | epic | Quái Phe Rồng +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế. | the ATK is data only (like Rừng cổ thụ); the double sacrifice needs `RUL-014` |
       | **Long mộ** | spell, Tức thì | rare | Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. | needs `EFX-042` (`pay_hp` when cast); `summon_card` from `"grave"` exists |
@@ -247,17 +247,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Data shape:** a field on the environment, for example `environment: { sacrifice_weight: { id: dragon_egg, weight: 2 } }`. Engine-owned, no script.
       → `internal/engine/actions.go` (sacrifice sets), `internal/engine/field_spells.go`, the UI sacrifice step (`DuelTable`), the agent prompt.
-
-- [ ] `EFX-041` **An equip spell can only add ATK: it cannot grant a keyword or be limited to one faction.**
-      Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`): "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
-      Nothing built. Today `equip: { atk: N }` is the whole equip effect (`internal/engine/field_spells.go`).
-
-      **Wanted:**
-      - **Faction limit:** `equip: { faction: dragon }`. `cast:<hand>:<slot>` is legal only on an own unit of that faction.
-      - **Granted keyword:** `equip: { undying: 1 }`. While equipped, the unit counts `Card.Undying + equip` for its Bất tử saves. When the spell leaves, the grant leaves, and `undying_used` stays as counted.
-        - Decide in the design whether the field shield (`EFX-012` UI) reads the effective value. It should.
-      - Keep it general enough for `taunt` / `recall` later. Ship only `undying` now.
-      → `internal/engine/field_spells.go`, `internal/engine/battle.go` (`battleDestroy` reads the effective Undying), `internal/cards/cards.go`.
 
 - [ ] `EFX-042` **A spell's cast cannot pay HP or add a counter: `pay_hp` is `on_activate` only, and `add_counter` is for `kill` / `turn_end` only.**
       Raised 2026-11-27 for Long mộ ("Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn") and Tim rồng ("Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành") (`EFX-032`).
@@ -311,7 +300,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | needs `EFX-039` (an on-summon trigger) and `EFX-043` (the term) |
       | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | ready: `per_turn` + `ctx.sacrifice` + `draw` |
       | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | needs `EFX-044` (activating an environment); destroying a spell reuses Gió lốc |
-      | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | needs `EFX-041` (equip limited to a faction) |
+      | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | `EFX-041` shipped (equip limited to a faction); not yet added |
       | **Hiệu triệu khẩn cấp** | spell, Tức thì | rare | Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ. | nearly ready: `can_cast` gate + a multi-step decision; check two `summon_card` in one cast |
       | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | needs `RUL-012` **plus a response window at summon** (the trap plan so far names attacks) and `EFX-043` |
 
