@@ -50,8 +50,8 @@ func TestPayHPArgsValidated(t *testing.T) {
 	}
 }
 
-// TestPayHPOnlyInOnActivate: pay_hp raises in every hook but on_activate.
-func TestPayHPOnlyInOnActivate(t *testing.T) {
+// TestPayHPOnlyInActivateAndCast: pay_hp raises in every hook but on_activate and on_cast.
+func TestPayHPOnlyInActivateAndCast(t *testing.T) {
 	for name, tc := range map[string]struct {
 		src     string
 		trigger string

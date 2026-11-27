@@ -35,6 +35,13 @@ end
 		t.Fatalf("log %q calls %d", l.text(), api.ownFieldCalls)
 	}
 
+	// can_cast answers too (the spell cast gate).
+	rc, lc := loadTriggers(t, "function on_cast(ctx) end\nfunction can_cast(ctx) return #ctx.own_field() == 1 end\n", cards.TriggerCast)
+	apic := &recAPI{ownField: []engine.FieldUnit{{Slot: 0, ID: "x", Name: "X", DEF: 1}}}
+	if !rc.CanCast(apic, 0, spellCard()) || lc.text() != "" || apic.ownFieldCalls != 1 {
+		t.Fatalf("can_cast: log %q calls %d", lc.text(), apic.ownFieldCalls)
+	}
+
 	call := "ctx.own_field()"
 	card := func(trs ...string) engine.Card { return probeAs(trs...) }
 	cases := map[string]struct {
@@ -58,6 +65,8 @@ end
 			func(r *Runner, api *recAPI) { r.OnField(api, 0, card(cards.TriggerOnField)) }},
 		"on_attack": {"function on_attack(ctx) " + call + " return {} end\n", []string{cards.TriggerAttack},
 			func(r *Runner, api *recAPI) { r.OnAttack(api, 0, card(cards.TriggerAttack)) }},
+		"on_cast": {"function on_cast(ctx) " + call + " end\n", []string{cards.TriggerCast},
+			func(r *Runner, api *recAPI) { r.OnCast(api, 0, spellCard()) }},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

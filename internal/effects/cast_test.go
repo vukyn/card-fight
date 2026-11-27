@@ -51,7 +51,7 @@ func TestOnCastMayOfferAndDraw(t *testing.T) {
 }
 
 func TestOnCastForbiddenCalls(t *testing.T) {
-	for _, call := range []string{"ctx.add_atk(1)", `ctx.summon_card("hand", "x", 0, "attack")`, "ctx.sacrifice_self()", "ctx.pay_hp(1)", "ctx.grant_extra_attack()", `ctx.discard("x")`} {
+	for _, call := range []string{"ctx.add_atk(1)", `ctx.summon_card("hand", "x", 0, "attack")`, "ctx.sacrifice_self()", "ctx.grant_extra_attack()", `ctx.discard("x")`} {
 		t.Run(call, func(t *testing.T) {
 			r, l := loadTriggers(t, "function on_cast(ctx)\n  "+call+"\nend\n", cards.TriggerCast)
 			api := &recAPI{}

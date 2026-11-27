@@ -64,11 +64,12 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-039` | open | More effect triggers: on summon and at phase start (nothing needs them yet) |
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua`; open question for decisions with no skip |
 | `EFX-041` | done | An equip spell can be limited to one faction and grant Bất tử (`equip: {atk?, undying?, faction?}`), closed 2026-11-27; the Bất tử shield and detail read the effective value; no card uses it yet (Giáp vảy rồng and Rìu Goblin wait in `EFX-032` / the Goblin plan) |
-| `EFX-042` | open | A spell's cast may `pay_hp` and `add_counter` (Long mộ, Tim rồng) |
+| `EFX-042` | done | A spell's cast may `pay_hp` (in `on_cast`) and `add_counter(kind, slot)` on a chosen own unit, and a cast gate may read `own_field()` (Lua API v16), closed 2026-11-27; no card uses it yet (Tim rồng and Long mộ wait in `EFX-032`) |
 | `EFX-043` | open | In-text term "Triệu hồi thường" (normal summon), the counterpart of "Triệu hồi ĐB" |
 | `EFX-044` | open | An environment spell can carry a once-per-turn activated ability (`activate:env`) (Làng goblin) |
 | `EFX-045` | open | A trigger on healing: a card reacts when its owner heals (Thần rừng) |
 | `EFX-047` | open | An equip spell can grant a keyword: Khiêu khích (`taunt`) (Khiên hiệp sĩ) |
+| `EFX-049` | open | A cast gate cannot read the owner's public graveyard (Long mộ needs a Phe Rồng monster there) |
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
 | `EFX-046` | open | A "cannot attack" lock on monsters, per unit or for a whole side (Rễ quấn, Mê cung rừng rậm) |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
@@ -202,9 +203,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Thiên long nhân** | monster | 3/3, rare, Hiện diện (Phe Rồng) | Bay. | needs `RUL-013` (Bay); the presence by faction exists |
       | **Hoả long nhân** | monster | 5/2, common | Tiêu diệt: gây 2 sát thương cho đối thủ. | shipped (2026-11-27) |
       | **Giáp vảy rồng** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1). | `EFX-041` shipped (faction limit + granted Bất tử); not yet added |
-      | **Tim rồng** | spell, Tức thì | rare | Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành. | needs `EFX-042` (`add_counter` when cast); pick through a decision |
+      | **Tim rồng** | spell, Tức thì | rare | Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành. | `EFX-042` shipped (`add_counter(kind, slot)` in a cast choice; gate on `own_field()`); not yet added |
       | **Thánh địa loài rồng** | spell, Môi trường | epic | Quái Phe Rồng +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế. | the ATK is data only (like Rừng cổ thụ); the double sacrifice needs `RUL-014` |
-      | **Long mộ** | spell, Tức thì | rare | Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. | needs `EFX-042` (`pay_hp` when cast); `summon_card` from `"grave"` exists |
+      | **Long mộ** | spell, Tức thì | rare | Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. | `EFX-042` shipped (`pay_hp` in `on_cast`); gate needs `EFX-049`; `summon_card` from `"grave"` exists |
       | **Lời thề cổ xưa** | trap | rare | Khi quái Phe Rồng của bạn bị tấn công: quái tấn công −3 ATK trong trận đó. | needs `RUL-012` (traps); the −ATK reuses the `on_attack` modifier |
 
       **Thiên long nhân balance (owner, 2026-11-27).**
@@ -216,7 +217,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Build order:**
       1. The ready cards first: Rồng mẹ and Hoả long nhân. Shipped 2026-11-27 (`EFX-032`).
-      2. Then `EFX-042` (Tim rồng, Long mộ), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
+      2. Then Tim rồng (`EFX-042` shipped), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
       3. Lời thề cổ xưa comes with `RUL-012`.
 
       Each new card needs art and its prompt record (`data/cards/art/<id>.md`).
@@ -249,17 +250,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Data shape:** a field on the environment, for example `environment: { sacrifice_weight: { id: dragon_egg, weight: 2 } }`. Engine-owned, no script.
       → `internal/engine/actions.go` (sacrifice sets), `internal/engine/field_spells.go`, the UI sacrifice step (`DuelTable`), the agent prompt.
-
-- [ ] `EFX-042` **A spell's cast cannot pay HP or add a counter: `pay_hp` is `on_activate` only, and `add_counter` is for `kill` / `turn_end` only.**
-      Raised 2026-11-27 for Long mộ ("Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn") and Tim rồng ("Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành") (`EFX-032`).
-      Read from `internal/effects/sandbox.go`: the guards `pay_hp is only allowed in on_activate` and `add_counter is only allowed for a kill or turn_end effect`.
-
-      **Wanted:**
-      - **`pay_hp` for the `cast` trigger.** The cast gate (`can_cast`) must refuse when HP ≤ the cost, so a spell is never thrown away.
-      - **`add_counter` for a chosen own unit**, in a cast decision's `on_choice`. Today it targets only the source unit, so this needs a target slot, for example `ctx.add_counter(kind, slot)`.
-
-      ⚠️ Both widen the sandbox API: add guard tests and update the narrow-API list in `CLAUDE.md`.
-      → `internal/effects/sandbox.go`, `internal/engine/cast.go`.
 
 - [ ] `EFX-043` **Card text has no term for a normal summon, so "Triệu hồi ĐB" has no named counterpart.**
       Raised 2026-11-27 by the owner, for Baby Goblin ("Khi được Triệu hồi thường") and Bẫy goblin ("Khi đối thủ Triệu hồi thường") (`EFX-033`).
@@ -398,6 +388,15 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - It must not fire when the equip itself is removed with the monster still alive.
       → `internal/engine/field_spells.go` (equip lifecycle); extends `EFX-041` in `docs/decisions.md`.
 
+- [ ] `EFX-049` **A cast gate cannot read the owner's graveyard: `has_card` and `hand_cards` work only in a private decision's hooks.**
+      Raised 2026-11-27 out of `EFX-042`, for Long mộ ("Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn") (`EFX-032`).
+      Long mộ needs "a Phe Rồng monster in your graveyard" in its `can_cast` gate, so the spell is never cast for nothing. `can_cast` has no way to read the graveyard, though it is public.
+
+      **Wanted:**
+      - A read-only graveyard read allowed in `can_cast` (and, since it is public, safe in every hook).
+      - ⚠️ **Owner decision needed on its shape:** a new call such as `ctx.grave_cards{ faction = ... }`, or widening `has_card("grave", ...)` / `hand_cards` beyond private decisions.
+      → `internal/effects/sandbox.go` (the `has_card` guard), `internal/engine/effects.go`.
+
 - [ ] `EFX-046` **Nothing can stop a monster from attacking: attack legality reads only stance, `Attacked` and `ExtraAttacks`.**
       Raised 2026-11-27 for Rễ quấn and Mê cung rừng rậm (`EFX-034`).
 
@@ -443,7 +442,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Thị đồng** | monster | 2/2, common | Bị phá: Triệu hồi ĐB 1 Squire từ deck. | shipped (2026-11-27) |
       | **Kỵ binh** | monster | 5/3, rare | Khi tấn công: quái bị tấn công −3 DEF trong trận đó. | shipped (2026-11-27) |
       | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
-      | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | needs `EFX-042` (`add_counter` on a chosen unit when cast) |
+      | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | `EFX-042` shipped (`add_counter(kind, slot)` in a cast choice); not yet added |
       | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | `EFX-041` shipped (faction limit + granted Bất tử); needs `EFX-047` (a granted `taunt`) |
       | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | needs `RUL-012`, plus redirecting an attack |
 
@@ -456,7 +455,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Build order:**
       1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
-      2. `EFX-042` (Lễ phong tước), `EFX-047` (Khiên hiệp sĩ; `EFX-041` shipped), `RUL-016` (Thống Lĩnh Hiệp sĩ).
+      2. Lễ phong tước (`EFX-042` shipped), `EFX-047` (Khiên hiệp sĩ; `EFX-041` shipped), `RUL-016` (Thống Lĩnh Hiệp sĩ).
       3. Lời thách đấu comes with `RUL-012`.
 
       Each new card needs art and its prompt record.

@@ -173,11 +173,11 @@ type EffectAPI interface {
 	// unit whose activation offered the decision. Anything else is an error and moves nothing.
 	Sacrifice(slot int) (def int, err error)
 	// OwnField lists the owner's own field units (tokens included, either stance) in slot
-	// order. It is read-only and answers only inside ChoiceOptions, OnChoice and CanActivate;
-	// elsewhere it returns nil.
+	// order. It is read-only and answers only inside ChoiceOptions, OnChoice, CanActivate and
+	// the cast gate (CanCast); elsewhere it returns nil.
 	OwnField() []FieldUnit
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
-	// máu. It works only inside OnActivate and only while the owner's HP is above n, so it never
+	// máu. It works only inside OnActivate or OnCast and only while the owner's HP is above n, so it never
 	// ends the game; anything else is an error and pays nothing.
 	PayHP(n int) error
 	// GrantExtraAttack gives the field unit running a per_turn activation one more attack this

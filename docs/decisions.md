@@ -713,3 +713,15 @@ Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`), closed 2026-11-27. Spec `d
 - **UI:** `effectiveUndying(unit)` feeds the field shield, the `hết Bất tử lượt này` note and the `Bất tử (N)` chip for a unit on the field; hand, catalog, deck builder and graveyard keep the printed value. Story `Duel/DuelTable` `EquipGrantsUndying`.
 - **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the Phe limit and `undying_bonus`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
 - **Left open:** no card uses it yet. Granting `taunt` / `recall` was kept out ("ship only `undying` now"); Giáp vảy rồng stays unshipped under `EFX-032`.
+
+## `EFX-042`
+
+**A spell's cast can pay HP, add a counter to a chosen own unit, and read the owner's field in its gate (Lua API v16).**
+
+Raised 2026-11-27 for Long mộ and Tim rồng (`EFX-032`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-spell-cast-cost-design.md`. No card ships in this change.
+- **`ctx.pay_hp(n)` in `on_cast`:** same rules as in `on_activate` (integer 1-99, owner HP above `n`, a `cost` event). A script error everywhere else, `on_choice` of a cast included: the cost belongs to the cast, not to a later answer. A card keeps the spell from being thrown away with its own gate (`can_cast` = `ctx.owner_hp() > n`).
+- **`ctx.add_counter(kind, slot)`:** only in `on_choice` of a `cast` decision; the slot must hold one of the owner's units (tokens count). An empty or out-of-range slot, a non-integer slot, an unknown kind or any other hook is a script error. At the cap nothing changes and no event is emitted. The one-argument form is unchanged (`kill` / `turn_end`, the source unit) and still raises in a cast choice. Engine side: `EffectAPI.AddCounterAt(kind, slot)` enforces hook, trigger and own slot itself, so the sandbox guard is not the only one.
+- **`ctx.own_field()` in `can_cast`:** read-only, the field is public (Tim rồng's gate needs a Dragon Whelp there).
+- **Rejected:** a separate `add_counter_at` name (one more name for the same action); paying HP in `on_choice` (a player could pay after seeing the options and skipping).
+- **Left open:** Long mộ also needs a graveyard read in `can_cast`: `EFX-049`.
+- Guards: `TestPayHPInOnCast`, `TestPayHPRaisesInCastChoice`, `TestPayHPOnlyInActivateAndCast`, `TestAddCounterSlotInCastChoice`, `TestAddCounterSlotArgsValidated`, `TestAddCounterSlotRaisesOutsideCastChoice`, `TestOwnFieldInCanCast`, `TestOwnFieldOnlyInChoiceAndGate` (`internal/effects`), plus the engine tests from the engine commit.
