@@ -440,7 +440,7 @@ func TestEffectsInvalid(t *testing.T) {
 		want      []string
 	}{
 		{"duplicate trigger", "    effects: { script: a.lua, list: [{ trigger: kill, text: A. }, { trigger: kill, text: B. }] }\n", []string{`"x"`, "kill"}},
-		{"unknown trigger", "    effects: { script: a.lua, list: [{ trigger: summoned, text: A. }] }\n", []string{`"x"`, "summoned"}},
+		{"unknown trigger", "    effects: { script: a.lua, list: [{ trigger: exploded, text: A. }] }\n", []string{`"x"`, "exploded"}},
 		{"missing trigger", "    effects: { script: a.lua, list: [{ text: A. }] }\n", []string{`"x"`, "trigger"}},
 		{"empty list", "    effects: { script: a.lua, list: [] }\n", []string{`"x"`, "list"}},
 		{"no list", "    effects: { script: a.lua }\n", []string{`"x"`, "list"}},
