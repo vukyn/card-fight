@@ -122,15 +122,19 @@ type Match struct {
 // stopper is the part of *time.Timer the trap window timer needs.
 type stopper interface{ Stop() bool }
 
-// TrapWindowTimeout is how long the human seat may leave a trap response window open before
-// the match declines it on their behalf. The agent seat has no timeout.
-const TrapWindowTimeout = 45 * time.Second
+// DecisionTimeout is how long the human seat may leave any open decision (a trap response window,
+// an effect's choice) before the match answers it on their behalf (EFX-040): Bỏ qua when offered,
+// else the first option. The agent seat has no timeout.
+const DecisionTimeout = 45 * time.Second
+
+// TrapWindowTimeout is DecisionTimeout, under the name the trap window shipped with (RUL-012).
+const TrapWindowTimeout = DecisionTimeout
 
 // trapTimeoutReason is the reason stamped on the skip the match plays when the window times out.
 const trapTimeoutReason = "timeout"
 
-// DecisionDeadline is when the open trap window of p is skipped for it, or the zero time when
-// p has no timed window open.
+// DecisionDeadline is when the open decision of p is answered for it, or the zero time when p
+// has no timed decision open.
 func (m *Match) DecisionDeadline(p engine.PlayerID) time.Time {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -140,13 +144,26 @@ func (m *Match) DecisionDeadline(p engine.PlayerID) time.Time {
 	return m.trapDeadline
 }
 
-// humanTrapWindowLocked reports whether a trap response window decided by the human is open.
+// humanTrapWindowLocked reports whether a decision decided by the human is open (a trap response
+// window or, since EFX-040, any effect's decision).
 func (m *Match) humanTrapWindowLocked() bool {
 	if _, over := m.g.Winner(); over || m.closed {
 		return false
 	}
 	d := m.g.View(m.Human).Decision
-	return d != nil && d.Window == "trap" && d.Decider == m.Human
+	return d != nil && d.Decider == m.Human
+}
+
+// timeoutAnswer is the option a timed-out decision takes (EFX-040, owner decision 2026-11-28):
+// skip when it is offered, else the first option; "" when there is none.
+func timeoutAnswer(opts []engine.ChoiceOption) string {
+	if slices.ContainsFunc(opts, func(o engine.ChoiceOption) bool { return o.ID == "skip" }) {
+		return "skip"
+	}
+	if len(opts) == 0 {
+		return ""
+	}
+	return opts[0].ID
 }
 
 // disarmTrapLocked stops the trap window timer, if any.
@@ -169,7 +186,7 @@ func (m *Match) syncTrapTimerLocked(es []Entry) {
 	base := len(m.entries) - len(es)
 	open := -1
 	for i, e := range es {
-		if e.Type == engine.EvDecision && e.Detail == "open" && e.Player == m.Human && e.Trigger == engine.TriggerAttacked {
+		if e.Type == engine.EvDecision && e.Detail == "open" && e.Player == m.Human {
 			open = base + i
 		}
 	}
@@ -182,11 +199,12 @@ func (m *Match) syncTrapTimerLocked(es []Entry) {
 	m.disarmTrapLocked()
 	key := open
 	m.trapKey = key
-	m.trapDeadline = m.now().Add(TrapWindowTimeout)
-	m.trapTimer = m.afterFunc(TrapWindowTimeout, func() { m.trapTimeout(key) })
+	m.trapDeadline = m.now().Add(DecisionTimeout)
+	m.trapTimer = m.afterFunc(DecisionTimeout, func() { m.trapTimeout(key) })
 }
 
-// trapTimeout declines the human's trap window keyed key, if that window is still open, through
+// trapTimeout answers the human's open decision keyed key (a trap window or an effect's choice), if it is
+// still open: skip when offered, else the first option (EFX-040), through
 // the same path as any play. It waits for the match lock like any other caller.
 func (m *Match) trapTimeout(key int) {
 	m.mu.Lock()
@@ -194,14 +212,19 @@ func (m *Match) trapTimeout(key int) {
 		m.mu.Unlock()
 		return
 	}
-	r, err := m.playLocked(m.Human, "choose:skip", trapTimeoutReason)
+	id := timeoutAnswer(m.g.View(m.Human).Decision.Options)
+	if id == "" {
+		m.mu.Unlock()
+		return
+	}
+	r, err := m.playLocked(m.Human, "choose:"+id, trapTimeoutReason)
 	m.mu.Unlock()
 	if err != nil {
-		m.logger.Error("trap window timeout: apply skip", "match", m.ID, "seat", int(m.Human), "err", err)
+		m.logger.Error("decision timeout: apply answer", "match", m.ID, "seat", int(m.Human), "answer", id, "err", err)
 		return
 	}
 	if _, err := r.finish(); err != nil {
-		m.logger.Error("trap window timeout: answer recorded with an error", "match", m.ID, "seat", int(m.Human), "err", err)
+		m.logger.Error("decision timeout: answer recorded with an error", "match", m.ID, "seat", int(m.Human), "err", err)
 	}
 }
 

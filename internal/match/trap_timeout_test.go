@@ -289,7 +289,9 @@ func TestTrapTimerStaleWindow(t *testing.T) {
 }
 
 // TestTrapTimerNotForOtherDecisions: an effect's decision for the human never times out.
-func TestTrapTimerNotForOtherDecisions(t *testing.T) {
+// TestDecisionTimerPlainDecisionSkips (EFX-040): an effect's decision of the human is timed like
+// a trap window; when the timer fires, the match answers skip with reason timeout.
+func TestDecisionTimerPlainDecisionSkips(t *testing.T) {
 	m := slimeMatch(t, 0, 0)
 	c := &fakeClock{}
 	c.install(m)
@@ -298,11 +300,79 @@ func TestTrapTimerNotForOtherDecisions(t *testing.T) {
 	if v.Decision == nil || v.Decision.Decider != 0 || v.Decision.Window != "" {
 		t.Fatalf("want a plain decision for seat 0, got %+v", v.Decision)
 	}
-	if n := len(c.armed()); n != 0 {
-		t.Fatalf("a plain decision armed %d timers", n)
+	live := liveTimers(c)
+	if len(live) != 1 || live[0].d != DecisionTimeout || m.DecisionDeadline(0).IsZero() {
+		t.Fatalf("timers %d, deadline %v", len(live), m.DecisionDeadline(0))
 	}
-	if !m.DecisionDeadline(0).IsZero() {
-		t.Fatal("a plain decision has a deadline")
+	live[0].f()
+	if d := lastAnswer(t, m, 0); d.Detail != "skip" || d.Reason != "timeout" {
+		t.Fatalf("answer %+v, want skip with reason timeout", d)
+	}
+	if v, _ := m.View(0); v.Decision != nil {
+		t.Fatalf("a decision is still open: %+v", v.Decision)
+	}
+}
+
+// noSkipFx is offerFx with a decision that has no Bỏ qua: two summon options.
+type noSkipFx struct{ offerFx }
+
+func (noSkipFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card, _ string) []engine.ChoiceOption {
+	free := api.FreeSlots(owner)
+	if len(free) == 0 {
+		return nil
+	}
+	s := strconv.Itoa(free[0])
+	return []engine.ChoiceOption{{ID: "attack:" + s, Label: "Token"}, {ID: "defense:" + s, Label: "Token (thủ)"}}
+}
+
+// TestDecisionTimerNoSkipPicksFirst (EFX-040, owner decision 2026-11-28): a decision with no skip
+// option answers its first option when the timer fires.
+func TestDecisionTimerNoSkipPicksFirst(t *testing.T) {
+	m := slimeMatchWith(t, 0, 0, noSkipFx{})
+	c := &fakeClock{}
+	c.install(m)
+	killSlime(t, m)
+	v, _ := m.View(0)
+	if v.Decision == nil || len(v.Decision.Options) != 2 {
+		t.Fatalf("want a two-option decision, got %+v", v.Decision)
+	}
+	first := v.Decision.Options[0].ID
+	live := liveTimers(c)
+	if len(live) != 1 {
+		t.Fatalf("want one armed timer, got %d", len(live))
+	}
+	live[0].f()
+	if d := lastAnswer(t, m, 0); d.Detail != first || d.Reason != "timeout" {
+		t.Fatalf("answer %+v, want %s with reason timeout", d, first)
+	}
+}
+
+// lastAnswer is the last decision answer seat p logged (a decision event that is not "open").
+func lastAnswer(t *testing.T, m *Match, p engine.PlayerID) Entry {
+	t.Helper()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i := len(m.entries) - 1; i >= 0; i-- {
+		if e := m.entries[i]; e.Type == engine.EvDecision && e.Player == p && e.Detail != "open" {
+			return e
+		}
+	}
+	t.Fatal("no decision answer logged")
+	return Entry{}
+}
+
+func TestTimeoutAnswer(t *testing.T) {
+	for _, c := range []struct {
+		opts []engine.ChoiceOption
+		want string
+	}{
+		{[]engine.ChoiceOption{{ID: "a"}, {ID: "skip"}}, "skip"},
+		{[]engine.ChoiceOption{{ID: "b"}, {ID: "a"}}, "b"},
+		{nil, ""},
+	} {
+		if got := timeoutAnswer(c.opts); got != c.want {
+			t.Errorf("timeoutAnswer(%v) = %q, want %q", c.opts, got, c.want)
+		}
 	}
 }
 

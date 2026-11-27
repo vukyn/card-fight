@@ -19,7 +19,7 @@ export interface DecisionDialogProps {
 	/** A trap window: the event it answers, named in one line: the `declare` of an attack, or the `summon` of a
 	 * Triệu hồi thường when the window's trigger is `opp_summon` (EFX-033). */
 	declare?: GameEvent;
-	/** A trap window: when the server skips it for you (unix ms); no countdown when absent. */
+	/** When the server answers the decision for you (unix ms; EFX-040: Bỏ qua, else the first option); no countdown when absent. */
 	deadline?: number;
 	/** A trap window: your own Phép/Bẫy zones, so a `trap:<zone>` option shows its card. */
 	spells?: (SpellSlot | null)[];
@@ -31,8 +31,9 @@ function trapCard(spells: (SpellSlot | null)[] | undefined, optionId: string | u
 	return zone === undefined ? undefined : (spells?.[Number(zone)]?.card ?? undefined);
 }
 
-/** "Tự bỏ qua sau Ns" until `deadline`; it ticks on its own, so the dialog and the page around it do not re-render. */
-function Countdown({ deadline }: { deadline: number }) {
+/** "Tự bỏ qua sau Ns" until `deadline` ("Tự chọn "<first>" sau Ns" when there is no Bỏ qua, EFX-040); it ticks on its
+ * own, so the dialog and the page around it do not re-render. */
+function Countdown({ deadline, pick }: { deadline: number; pick?: string }) {
 	const [now, setNow] = useState(() => Date.now());
 	useEffect(() => {
 		const timer = setInterval(() => setNow(Date.now()), 250);
@@ -41,7 +42,7 @@ function Countdown({ deadline }: { deadline: number }) {
 	const left = Math.max(0, Math.ceil((deadline - now) / 1000));
 	return (
 		<Text data-countdown={left} fontSize="sm" color="panel.muted" fontVariantNumeric="tabular-nums">
-			Tự bỏ qua sau {left}s
+			{pick === undefined ? `Tự bỏ qua sau ${left}s` : `Tự chọn "${pick}" sau ${left}s`}
 		</Text>
 	);
 }
@@ -140,7 +141,9 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 												{option.label}
 											</Button>
 										))}
-										{trapWindow && deadline !== undefined && <Countdown deadline={deadline} />}
+										{deadline !== undefined && (
+											<Countdown deadline={deadline} pick={shown.options.some((option) => option.id === "skip") ? undefined : shown.options[0]?.label} />
+										)}
 									</Stack>
 								</Flex>
 							)}
