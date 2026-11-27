@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -157,9 +158,18 @@ func TestOnTriggerResult(t *testing.T) {
 		"redirect string":       `return {redirect = {"0"}}`,
 		"redirect keyed":        `return {redirect = {a = 1}}`,
 		"redirect with bad atk": `return {redirect = {0}, attacker_atk = 3}`,
+		// EFX-034: cancel is only true; attacker_stance is only "defense" and needs cancel; cancel
+		// takes neither an ATK change nor a redirect.
+		"cancel false":         `return {cancel = false}`,
+		"cancel string":        `return {cancel = "yes"}`,
+		"stance alone":         `return {attacker_stance = "defense"}`,
+		"stance attack":        `return {cancel = true, attacker_stance = "attack"}`,
+		"stance number":        `return {cancel = true, attacker_stance = 1}`,
+		"cancel with atk":      `return {cancel = true, attacker_atk = -3}`,
+		"cancel with redirect": `return {cancel = true, redirect = {0}}`,
 	} {
 		r, l := loadTrap(t, "function on_trigger(ctx) "+body+" end")
-		if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); got.AttackerATK != 0 || got.Redirect != nil || !strings.Contains(l.text(), "probe") {
+		if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); got.AttackerATK != 0 || got.Redirect != nil || got.Cancel || got.AttackerStance != "" || !strings.Contains(l.text(), "probe") {
 			t.Fatalf("%s: %+v log %q", name, got, l.text())
 		}
 	}
@@ -171,6 +181,17 @@ func TestOnTriggerResult(t *testing.T) {
 	r, l = loadTrap(t, "function on_trigger(ctx) return {redirect = {}} end")
 	if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); len(got.Redirect) != 0 || l.text() != "" {
 		t.Fatalf("empty redirect: %+v log %q", got, l.text())
+	}
+	// EFX-034: cancel, alone or with attacker_stance = "defense"; attacker_atk = 0 is no change.
+	for body, want := range map[string]engine.TrapResult{
+		`return {cancel = true}`:                              {Cancel: true},
+		`return {cancel = true, attacker_stance = "defense"}`: {Cancel: true, AttackerStance: engine.StanceDefense},
+		`return {cancel = true, attacker_atk = 0}`:            {Cancel: true},
+	} {
+		r, l := loadTrap(t, "function on_trigger(ctx) "+body+" end")
+		if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); !reflect.DeepEqual(got, want) || l.text() != "" {
+			t.Fatalf("%s: %+v log %q", body, got, l.text())
+		}
 	}
 	// Logged at most once per card per minute.
 	r, l = loadTrap(t, "function on_trigger(ctx) return 1 end")

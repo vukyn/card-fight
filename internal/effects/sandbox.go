@@ -81,6 +81,10 @@ import (
 // on_equip_destroyed(ctx) runs when an equip's monster is destroyed, with on_destroyed's permissions
 // (offer, draw, summon_token, heal, damage, the getters) and no source unit.
 
+// Lua API v27: v26 plus two keys of an attacked trap's on_trigger result (EFX-034): cancel = true
+// cancels the attack (it counts as made, nothing of it runs) and attacker_stance = "defense",
+// only with cancel, sends the attacker to Phòng thủ. A cancel takes no attacker_atk and no redirect.
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -880,10 +884,12 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 }
 
 // triggerResult reads what on_trigger returned: a table with at most the keys attacker_atk (an
-// integer from engine.MinAttackMod to 0; missing = 0) and redirect (EFX-035: an array of
-// integer slots, passed through in order for the engine to filter; empty = no redirect).
+// integer from engine.MinAttackMod to 0; missing = 0), redirect (EFX-035: an array of
+// integer slots, passed through in order for the engine to filter; empty = no redirect), cancel
+// (EFX-034: only true) and attacker_stance (only "defense", and only with cancel). A cancel takes
+// no ATK change and no redirect.
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
-	bad := fmt.Errorf("must return { attacker_atk = n, redirect = {slots} } with n an integer from %d to 0 and integer slots, got %s", engine.MinAttackMod, v.String())
+	bad := fmt.Errorf(`must return { attacker_atk = n, redirect = {slots} } with n an integer from %d to 0 and integer slots, or { cancel = true, attacker_stance = "defense" }, got %s`, engine.MinAttackMod, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.TrapResult{}, bad
@@ -907,10 +913,28 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 				return
 			}
 			res.Redirect = slots
+		case lua.LString("cancel"):
+			if val != lua.LTrue {
+				valid = false
+				return
+			}
+			res.Cancel = true
+		case lua.LString("attacker_stance"):
+			if val != lua.LString(engine.StanceDefense) {
+				valid = false
+				return
+			}
+			res.AttackerStance = engine.StanceDefense
 		default:
 			valid = false
 		}
 	})
+	if res.AttackerStance != "" && !res.Cancel {
+		valid = false
+	}
+	if res.Cancel && (res.AttackerATK != 0 || res.Redirect != nil) {
+		valid = false
+	}
 	if !valid {
 		return engine.TrapResult{}, bad
 	}
