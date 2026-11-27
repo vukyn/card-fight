@@ -48,8 +48,9 @@ func TestReadyFactionTextMatchesData(t *testing.T) {
 		if !slices.Equal(c.Effects, []engine.Effect{{Trigger: want.trigger, Text: want.text}}) || !r.Handles(want.id) {
 			t.Errorf("%s: effects %+v handled %v", want.id, c.Effects, r.Handles(want.id))
 		}
-		if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal"}) || m.Printings[1] != (cards.Printing{Style: "foil"}) {
-			t.Errorf("%s: printings %+v, want normal and foil with no image", want.id, m.Printings)
+		img := want.id + ".webp"
+		if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) {
+			t.Errorf("%s: printings %+v, want normal and foil with image %s", want.id, m.Printings, img)
 		}
 		wantCost := engine.Cost{}
 		if want.id == "dragon_matriarch" {

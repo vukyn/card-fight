@@ -525,7 +525,9 @@ cards:
           text: "Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ."
     printings:
       - style: normal
+        image: dragon_matriarch.webp
       - style: foil
+        image: dragon_matriarch.webp
   - id: fire_dragonkin
     no: 27
     name: Fire Dragonkin
@@ -541,7 +543,9 @@ cards:
           text: "gây 2 sát thương cho đối thủ."
     printings:
       - style: normal
+        image: fire_dragonkin.webp
       - style: foil
+        image: fire_dragonkin.webp
   - id: goblin_elder
     no: 28
     name: Goblin Elder
@@ -557,7 +561,9 @@ cards:
           text: "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
     printings:
       - style: normal
+        image: goblin_elder.webp
       - style: foil
+        image: goblin_elder.webp
   - id: forest_cleric
     no: 29
     name: Forest Cleric
@@ -573,7 +579,9 @@ cards:
           text: "hồi 2 HP."
     printings:
       - style: normal
+        image: forest_cleric.webp
       - style: foil
+        image: forest_cleric.webp
   - id: thornbush
     no: 30
     name: Thornbush
@@ -589,7 +597,9 @@ cards:
           text: "đối thủ mất 2 HP."
     printings:
       - style: normal
+        image: thornbush.webp
       - style: foil
+        image: thornbush.webp
   - id: forest_rain
     no: 31
     name: Forest Rain
@@ -600,7 +610,9 @@ cards:
     faction: forest
     printings:
       - style: normal
+        image: forest_rain.webp
       - style: foil
+        image: forest_rain.webp
     effects:
       script: forest_rain.lua
       list:
@@ -621,7 +633,9 @@ cards:
           text: "Triệu hồi ĐB 1 Squire từ deck."
     printings:
       - style: normal
+        image: knights_page.webp
       - style: foil
+        image: knights_page.webp
   - id: cavalier
     no: 33
     name: Cavalier
@@ -637,7 +651,9 @@ cards:
           text: "quái bị tấn công −3 DEF trong trận đó."
     printings:
       - style: normal
+        image: cavalier.webp
       - style: foil
+        image: cavalier.webp
 tokens:
   - id: slime_token
     name: Baby Slime
