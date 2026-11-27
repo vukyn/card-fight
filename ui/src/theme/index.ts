@@ -220,6 +220,8 @@ const config = defineConfig({
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },
 						special_summon: { text: { value: "#86198f" }, textOnDark: { value: "#f0abfc" } },
+						// Triệu hồi thường (EFX-043): steel blue, a quiet foil to the violet special summon.
+						normal_summon: { text: { value: "#334e68" }, textOnDark: { value: "#9fb3c8" } },
 						// Kích hoạt (a spell's cast): azure, the Lá Phép tone (`card.spell`), well away from the
 						// violet `graveyard` it used to sit beside.
 						cast: { text: { value: "#075985" }, textOnDark: { value: "#5fb6f2" } },

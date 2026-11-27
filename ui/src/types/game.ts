@@ -217,6 +217,8 @@ export interface GameEvent {
   hand_idx?: number;
   /** Where an effect summon took the card from; "deck" or "grave" (EFX-006); absent for a hand summon. */
   from?: "deck" | "grave";
+  /** `summon` events of `summon:*`: true for a normal summon (hand, the turn's summon, cost paid); never for effect summons or tokens (EFX-043). */
+  normal?: boolean;
   /** Attack events: ATK/DEF change the target takes for this battle, e.g. "-2/-2" (Dark Knight). */
   mod?: string;
   /** Spell zone of a field spell's `cast` / `destroy` event: a Phép/Bẫy slot "0".."2" or "env"; absent everywhere else. */

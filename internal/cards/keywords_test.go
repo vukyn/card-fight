@@ -6,7 +6,7 @@ import (
 )
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall", "cast"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "turn_end", "attack", "undying", "recall", "cast"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -19,7 +19,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "turn_end", "attack", "undying", "recall", "cast"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "turn_end", "attack", "undying", "recall", "cast"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -73,6 +73,12 @@ func TestKeywordsAllLive(t *testing.T) {
 		ss.Explain != "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, chỉ khi còn ô trống. Không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện). Quái tấn công được ngay trong lượt đó nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn." {
 		t.Errorf("special_summon = %+v", ss)
 	}
+	ns := live[12]
+	if ns.ID != "normal_summon" || ns.Label != "Triệu hồi thường" || ns.Color != "keyword.normal_summon" || !ns.InText || !ns.Live || len(ns.Conditions) != 0 ||
+		ns.Explain != "Đưa quái từ tay lên field bằng lượt summon của lượt, trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường." {
+		t.Errorf("normal_summon = %+v", ns)
+	}
+	// Indices 11-12 (special_summon, normal_summon) are the in-text terms; the first 11 are not.
 	for _, k := range live[:11] {
 		if k.InText {
 			t.Errorf("%s is in_text", k.ID)
@@ -81,7 +87,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	if TriggerOnField != "on_field" || !slices.Contains(Triggers, TriggerOnField) {
 		t.Errorf("trigger %q, triggers %v", TriggerOnField, Triggers)
 	}
-	te := live[12]
+	te := live[13]
 	if te.ID != "turn_end" || te.Label != "Cuối lượt" || te.Color != "keyword.turn_end" || te.InText || len(te.Conditions) != 0 ||
 		te.Explain != "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field." {
 		t.Errorf("turn_end = %+v", te)
@@ -89,7 +95,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	if TriggerTurnEnd != "turn_end" || !slices.Contains(Triggers, TriggerTurnEnd) {
 		t.Errorf("trigger %q, triggers %v", TriggerTurnEnd, Triggers)
 	}
-	at := live[13]
+	at := live[14]
 	if at.ID != "attack" || at.Label != "Khi tấn công" || at.Color != "keyword.attack" || at.InText || len(at.Conditions) != 0 ||
 		at.Explain != "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." || !at.Live {
 		t.Errorf("attack = %+v", at)
@@ -97,7 +103,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	if TriggerAttack != "attack" || !slices.Contains(Triggers, TriggerAttack) {
 		t.Errorf("trigger %q, triggers %v", TriggerAttack, Triggers)
 	}
-	ud, rc := live[14], live[15]
+	ud, rc := live[15], live[16]
 	if ud.ID != "undying" || ud.Label != "Bất tử" || ud.Color != "keyword.undying" || ud.InText || !ud.Live ||
 		ud.Explain != "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá." {
 		t.Errorf("undying = %+v", ud)

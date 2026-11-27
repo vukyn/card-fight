@@ -47,6 +47,13 @@ export const KEYWORDS: Keyword[] = [
     explain: "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, không dùng lượt summon, không trả giá.",
     in_text: true,
   },
+  {
+    id: "normal_summon",
+    label: "Triệu hồi thường",
+    color: "keyword.normal_summon",
+    explain: "Đưa quái từ tay lên field bằng lượt summon của lượt, trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.",
+    in_text: true,
+  },
   { id: "turn_end", label: "Cuối lượt", color: "keyword.turn_end", explain: "Kích hoạt tự động ở cuối lượt của chủ lá, khi quái này đang trên field." },
   { id: "attack", label: "Khi tấn công", color: "keyword.attack", explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." },
   {

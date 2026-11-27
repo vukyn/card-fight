@@ -600,6 +600,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					<Bullets
 						items={[
 							"Triệu hồi ĐB (Triệu hồi đặc biệt): hiệu ứng đưa quái lên field, chỉ khi còn ô trống; không dùng lượt summon, không trả giá, tấn công được ngay nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.",
+							"Triệu hồi thường: đưa quái từ tay lên field bằng lượt summon của lượt và trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.",
 							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
 							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
 							"Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.",

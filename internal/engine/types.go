@@ -367,6 +367,8 @@ type Event struct {
 	// (EFX-006) or the graveyard (EFX-018), so the UI flies it from that pile; empty everywhere
 	// else.
 	From string `json:"from,omitempty"`
+	// Normal is set only on a normal summon from the hand (`summon:*`); no effect summon sets it.
+	Normal bool `json:"normal,omitempty"`
 	// Mod is the Khi tấn công modifier the attacked monster fights at, "<atk>/<def>" (e.g.
 	// "-2/-2"), on the attack event of a battle whose attacker's on_attack changed it; empty
 	// everywhere else.
