@@ -384,6 +384,10 @@ func (g *Game) discardActions(p PlayerID) []Action {
 
 // attackActions lists every attack the current units can make.
 func (g *Game) attackActions(p PlayerID) []Action {
+	// The other side's continuous spell locks every attack of p's units (RUL-015, EFX-046).
+	if g.attacksLocked(p) {
+		return nil
+	}
 	var acts []Action
 	opp := g.fields[other(p)]
 	direct := g.fieldEmpty(other(p))

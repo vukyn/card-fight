@@ -17,6 +17,9 @@ type SideView struct {
 	Env *Card `json:"env,omitempty"`
 	// EnvActivated is true once the environment's per_turn effect was used this turn. Public.
 	EnvActivated bool `json:"env_activated,omitempty"`
+	// AttacksLocked is true while the other side has a continuous spell that locks this side's
+	// attacks (RUL-015, EFX-046): no unit of this side has an attack action. Public.
+	AttacksLocked bool `json:"attacks_locked,omitempty"`
 }
 
 // PlayerView is everything a player is allowed to know about the game.
@@ -43,6 +46,8 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 		Field:     make([]*Unit, len(g.fields[p])),
 		Discard:   append([]Card{}, g.discard[p]...),
 		Spells:    make([]*SpellSlot, len(g.spells[p])),
+		// Read live from the other side's continuous spells (RUL-015, EFX-046).
+		AttacksLocked: g.attacksLocked(p),
 	}
 	for z, sp := range g.spells[p] {
 		if sp != nil {

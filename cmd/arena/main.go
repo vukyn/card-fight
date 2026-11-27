@@ -102,6 +102,7 @@ func main() {
 		ArtDir:     filepath.Join(*data, "cards", "art"),
 		EffectsDir: filepath.Join(*data, "cards", "effects"),
 		Meta:       meta,
+		Limits:     limits,
 		Tokens:     tokens,
 		Packs:      packs,
 		UI:         web.FS(),

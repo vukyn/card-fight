@@ -614,6 +614,27 @@ func TestPromptFlying(t *testing.T) {
 	}
 }
 
+// TestPromptContinuousSpells: the agent learns the Liên tục kind (turns_left, the upkeep at its
+// own End phase), the side lock (attacks_locked) and Forest Labyrinth (RUL-015, EFX-046).
+func TestPromptContinuousSpells(t *testing.T) {
+	m := newTestMatch(t, "m-continuous")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"**Liên tục**", "`turns_left`", "`attacks_locked`", "Forest Labyrinth", "mất 3 HP", "HP ≤ 3", "Gust", "Goblin Village",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptBindingRoots: the agent learns Binding Roots and the attack lock (EFX-038, EFX-046):
 // what attack_locked means, when it ends, what a locked unit still may do, and the Dark Knight waste.
 func TestPromptBindingRoots(t *testing.T) {

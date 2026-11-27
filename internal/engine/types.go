@@ -58,6 +58,17 @@ type Card struct {
 	Equip EquipStats `json:"equip,omitzero"`
 	// Environment is the ATK bonus of an environment spell; zero on every other card.
 	Environment EnvStats `json:"environment,omitzero"`
+	// Continuous is the data of a continuous (Liên tục) spell (RUL-015); zero on every other card.
+	Continuous ContinuousStats `json:"continuous,omitzero"`
+}
+
+// ContinuousStats is the data of a continuous spell: how many of its owner's turns it lives
+// (the cast turn included), the HP upkeep paid at each of its owner's End phases (0 = none) and
+// its lasting effect, today only the side attack lock (EFX-046).
+type ContinuousStats struct {
+	Turns               int  `json:"turns"`
+	UpkeepHP            int  `json:"upkeep_hp,omitempty"`
+	LockOpponentAttacks bool `json:"lock_opponent_attacks,omitempty"`
 }
 
 // MaxUndying caps a unit's effective Bất tử: its own plus every equip's.
@@ -99,6 +110,7 @@ const (
 	SpellInstant     = "instant"
 	SpellEquip       = "equip"
 	SpellEnvironment = "environment"
+	SpellContinuous  = "continuous" // Liên tục (RUL-015): a Phép/Bẫy zone, no unit, a lifetime in turns
 )
 
 // IsSpell reports whether the card is a spell (Phép).
@@ -255,6 +267,9 @@ type SpellSlot struct {
 	// set (engine-only).
 	FaceDown bool `json:"face_down,omitempty"`
 	SetTurn  int  `json:"-"`
+	// TurnsLeft is a continuous spell's remaining lifetime in its owner's End phases (RUL-015);
+	// 0 on every other slot.
+	TurnsLeft int `json:"turns_left,omitempty"`
 }
 
 type Unit struct {

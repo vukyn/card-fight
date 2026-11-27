@@ -163,12 +163,26 @@ type cardYAML struct {
 	Recall       bool           `yaml:"recall"`  // Thu hồi
 	Flying       bool           `yaml:"flying"`  // Bay
 	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
-	NoSpecialSummon bool       `yaml:"no_special_summon"`
-	Faction         string     `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
-	Text            string     `yaml:"text"`    // display text of an equip / environment spell
-	Equip           *equipYAML `yaml:"equip"`
-	Environment     *envYAML   `yaml:"environment"`
+	NoSpecialSummon bool            `yaml:"no_special_summon"`
+	Faction         string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
+	Text            string          `yaml:"text"`    // display text of an equip / environment spell
+	Equip           *equipYAML      `yaml:"equip"`
+	Environment     *envYAML        `yaml:"environment"`
+	Continuous      *continuousYAML `yaml:"continuous"`
 }
+
+// continuousYAML is a continuous spell's `continuous:` (RUL-015); pointers tell an absent key from 0.
+type continuousYAML struct {
+	Turns               *int  `yaml:"turns"`
+	UpkeepHP            *int  `yaml:"upkeep_hp"`
+	LockOpponentAttacks *bool `yaml:"lock_opponent_attacks"`
+}
+
+// maxContinuousTurns caps a continuous spell's lifetime; maxUpkeepHP its upkeep.
+const (
+	maxContinuousTurns = 9
+	maxUpkeepHP        = 99
+)
 
 // equipYAML and envYAML keep the keys as pointers so an absent key is told from 0.
 type equipYAML struct {
@@ -638,12 +652,12 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 // checkSpellKind validates the spell kind of a spell card.
 func checkSpellKind(f string, c cardYAML) error {
 	switch c.Spell {
-	case engine.SpellInstant, engine.SpellEquip, engine.SpellEnvironment:
+	case engine.SpellInstant, engine.SpellEquip, engine.SpellEnvironment, engine.SpellContinuous:
 		return nil
 	case "":
 		return fmt.Errorf("%s: card %q is a spell and needs spell: instant", f, c.ID)
 	default:
-		return fmt.Errorf("%s: card %q spell %q must be instant", f, c.ID, c.Spell)
+		return fmt.Errorf("%s: card %q spell %q must be instant, equip, environment or continuous", f, c.ID, c.Spell)
 	}
 }
 
@@ -651,12 +665,14 @@ func checkSpellKind(f string, c cardYAML) error {
 // keys belong to field spells only, which carry data and text; only an environment may carry
 // effects (per_turn).
 func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
-	field := c.Spell == engine.SpellEquip || c.Spell == engine.SpellEnvironment
+	field := c.Spell == engine.SpellEquip || c.Spell == engine.SpellEnvironment || c.Spell == engine.SpellContinuous
 	switch {
 	case c.Equip != nil && c.Spell != engine.SpellEquip:
 		return fmt.Errorf("%s: card %q has equip but is not an equip spell", f, c.ID)
 	case c.Environment != nil && c.Spell != engine.SpellEnvironment:
 		return fmt.Errorf("%s: card %q has environment but is not an environment spell", f, c.ID)
+	case c.Continuous != nil && c.Spell != engine.SpellContinuous:
+		return fmt.Errorf("%s: card %q has continuous but is not a continuous spell", f, c.ID)
 	case c.Text != "" && !field:
 		return fmt.Errorf("%s: card %q has text but is not an equip or environment spell", f, c.ID)
 	}
@@ -671,6 +687,9 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		return fmt.Errorf("%s: card %q needs text of 1-%d characters", f, c.ID, maxFieldText)
 	}
 	card.Text = text
+	if c.Spell == engine.SpellContinuous {
+		return parseContinuous(f, c, card)
+	}
 	if c.Spell == engine.SpellEquip {
 		if c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && (c.Equip.Taunt == nil || !*c.Equip.Taunt)) {
 			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying} or {taunt: true}", f, c.ID)
@@ -728,6 +747,27 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 			return fmt.Errorf("%s: card %q environment.sacrifice_weight.weight %d out of range 2-%d", f, c.ID, sw.Weight, engine.MaxSacrificeWeight)
 		}
 		card.Environment.SacrificeWeight = engine.SacrificeWeight{ID: id, Weight: sw.Weight}
+	}
+	return nil
+}
+
+// parseContinuous validates a continuous spell's `continuous:` and fills card.Continuous: turns
+// 1-maxContinuousTurns, an optional upkeep_hp 1-maxUpkeepHP, and a lasting effect, today only
+// lock_opponent_attacks: true (RUL-015).
+func parseContinuous(f string, c cardYAML, card *engine.Card) error {
+	k := c.Continuous
+	if k == nil || k.Turns == nil || k.LockOpponentAttacks == nil || !*k.LockOpponentAttacks {
+		return fmt.Errorf("%s: card %q is a continuous spell and needs continuous: {turns, lock_opponent_attacks: true}", f, c.ID)
+	}
+	if v := *k.Turns; v < 1 || v > maxContinuousTurns {
+		return fmt.Errorf("%s: card %q continuous.turns %d out of range 1-%d", f, c.ID, v, maxContinuousTurns)
+	}
+	card.Continuous = engine.ContinuousStats{Turns: *k.Turns, LockOpponentAttacks: true}
+	if k.UpkeepHP != nil {
+		if v := *k.UpkeepHP; v < 1 || v > maxUpkeepHP {
+			return fmt.Errorf("%s: card %q continuous.upkeep_hp %d out of range 1-%d", f, c.ID, v, maxUpkeepHP)
+		}
+		card.Continuous.UpkeepHP = *k.UpkeepHP
 	}
 	return nil
 }

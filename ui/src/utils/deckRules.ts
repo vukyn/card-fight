@@ -13,9 +13,14 @@ export const DECK_SIZE = 30;
 
 /**
  * Copies of one card, printings added together. The server lowers it per card from
- * `data/limits.yaml`, which it does not expose yet, so the UI uses 3 for every card.
+ * `data/limits.yaml` and serves that as the card's `limit` on `GET /api/cards` (`catalogLimit`).
  */
 export const DEFAULT_COPY_LIMIT = 3;
+
+/** The copy limit of each card as the catalogue carries it: its `limit` (0 = banned), else `DEFAULT_COPY_LIMIT`. */
+export function catalogLimit(cards: Record<string, CardInfo>): (id: string) => number {
+	return (id) => cards[id]?.limit ?? DEFAULT_COPY_LIMIT;
+}
 
 export interface DeckRuleContext {
 	/** The catalogue by id (tokens included: a token is never legal in a deck). */

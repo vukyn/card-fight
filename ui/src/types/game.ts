@@ -57,13 +57,15 @@ export interface Card {
    * The spell's kind; present only when `type` is `spell`. `instant` resolves at once when cast, `equip` stays on a
    * monster, `environment` stays on the field.
    */
-  spell?: "instant" | "equip" | "environment";
+  spell?: "instant" | "equip" | "environment" | "continuous";
   /** Display rules text of an equip or environment spell (they have no `effects`); plain text, no keywords. */
   text?: string;
   /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`) and/or `taunt` (Khiêu khích, see `Unit.taunt_granted`); `faction` limits which Phe it may go on. */
   equip?: { atk?: number; undying?: number; taunt?: boolean; faction?: string };
   /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`). */
   environment?: { atk: number; faction?: string };
+  /** A continuous (Liên tục) spell's data (RUL-015): it lives `turns` of its owner's turns, costs `upkeep_hp` at each own End phase, and with `lock_opponent_attacks` no unit of the other side can attack while it stands. */
+  continuous?: { turns: number; upkeep_hp?: number; lock_opponent_attacks?: boolean };
 }
 
 /** One card in a Phép/Bẫy slot; `equip_to` is the owner's monster slot an equip is attached to, -1 for any other card. */
@@ -72,6 +74,8 @@ export interface SpellSlot {
   equip_to: number;
   /** A set trap, face down: the owner's view still names it, the opponent's carries only `{type: "trap"}`. Absent when face up. */
   face_down?: true;
+  /** A continuous spell's remaining lifetime in its owner's End phases (RUL-015); absent on every other card. */
+  turns_left?: number;
 }
 
 /**
@@ -90,6 +94,8 @@ export type CardInfo = Card & {
   art_record?: boolean;
   /** Vietnamese name (`name_vi` in the card data); shown only in the catalog detail, absent when not declared. */
   name_vi?: string;
+  /** Copies a deck may hold when `data/limits.yaml` lowers it below 3 (0 = banned); absent otherwise (`catalogLimit`). */
+  limit?: number;
 } & (
     | {
         token?: false;
@@ -148,6 +154,8 @@ export interface SideView {
   env?: Card;
   /** True once the environment used its "Mỗi lượt" effect this turn (display only; `legal` decides). Absent when false. */
   env_activated?: boolean;
+  /** The other side's continuous spell locks this side's attacks (RUL-015, EFX-046): no unit here has an attack in `legal`. Absent when false. */
+  attacks_locked?: boolean;
   /** Only present on the viewer's own side. */
   hand?: Card[];
 }

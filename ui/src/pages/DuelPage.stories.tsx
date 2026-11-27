@@ -939,6 +939,42 @@ export const BindingRootsLock: Story = {
 };
 
 /**
+ * Claude's Forest Labyrinth (RUL-015, EFX-046): the cast puts it in Claude's zone 0 with a "3 lượt" pill
+ * and locks your side (every unit of yours shows "Bị trói"); its upkeep then shows as a cost line
+ * naming the card, and its expiry as "hết hạn", after which your side is free again.
+ */
+export const ForestLabyrinthLifecycle: Story = {
+	play: async ({ canvasElement }) => {
+		const maze: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", faction: "forest", text: "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP.", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
+		const spells = (slot: { card: Card; equip_to: number; turns_left: number } | null) => [slot, ...claudeSummoned.opponent.spells.slice(1)];
+		const cast: PlayerView = { ...claudeSummoned, me: { ...claudeSummoned.me, attacks_locked: true }, opponent: { ...claudeSummoned.opponent, spells: spells({ card: maze, equip_to: -1, turns_left: 3 }) } };
+		const gone: PlayerView = { ...claudeSummoned, opponent: { ...claudeSummoned.opponent, hp: claudeSummoned.opponent.hp - 3, spells: spells(null), discard: [...claudeSummoned.opponent.discard, maze] } };
+		await connect(snapshot(claudeSummoned, []));
+		step([ev(80, { turn: 4, player: 1, type: "cast", card: maze, detail: "continuous", zone: "0" })], cast, []);
+		await userEvent.keyboard(" ");
+		const zone = canvasElement.querySelector<HTMLElement>('[data-region="oppSpells"] [data-spell-zone="0"]')!;
+		await waitFor(() => expect(zone.querySelector('[data-turns-left="3"]')).not.toBeNull());
+		const knight = canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="2"]')!;
+		await waitFor(() => expect(knight.querySelector("[data-attack-locked]")).not.toBeNull());
+		await expect(knight).toHaveTextContent("khi Forest Labyrinth còn trên sân");
+
+		step(
+			[
+				ev(81, { turn: 4, player: 1, type: "cost", card: maze, amount: 3, zone: "0" }),
+				ev(82, { turn: 4, player: 1, type: "destroy", card: maze, zone: "0", detail: "expired" }),
+			],
+			gone,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Claude trả 3 máu (Forest Labyrinth)"));
+		await waitFor(() => expect(log).toHaveTextContent("Forest Labyrinth hết hạn"));
+		await waitFor(() => expect(knight.querySelector("[data-attack-locked]")).toBeNull());
+	},
+};
+
+/**
  * Claude heals and its Sylvan Sovereign answers (EFX-045): heal -> effect (heal) -> damage with the
  * Sovereign as source. The HP box takes the hit and the log names the keyword and the amount.
  */

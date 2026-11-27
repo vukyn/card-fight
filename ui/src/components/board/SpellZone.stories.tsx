@@ -21,6 +21,24 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A continuous spell (RUL-015): its hourglass emblem, its name and a "N lượt" countdown pill. */
+export const Continuous: Story = {
+	args: {
+		index: 0,
+		slot: {
+			card: { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", text: "Tồn tại tối đa 3 lượt.", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } },
+			equip_to: -1,
+			turns_left: 2,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const zone = within(canvasElement).getByRole("listitem");
+		await expect(zone.querySelector('[data-turns-left="2"]')).toHaveTextContent("2 lượt");
+		await expect(zone).toHaveTextContent("còn 2 lượt");
+		await expect(zone.querySelector('[data-icon="hourglass"]')).not.toBeNull();
+	},
+};
+
 /** Your own set trap: its name, a small "úp" marker, and a name that says it is face down. */
 export const FaceDownOwn: Story = {
 	args: { index: 0, slot: { card: card("ancient_oath"), equip_to: -1, face_down: true } },

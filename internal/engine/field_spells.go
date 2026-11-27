@@ -28,7 +28,11 @@ func (g *Game) leaveField(p PlayerID, slot int, announce func()) *Unit {
 // index) or from p's environment zone (z = -1): it empties the zone, emits a destroy event
 // carrying the zone, then sends the card to its owner's graveyard. Its ATK bonus goes with it,
 // since bonuses are read from the zones. An empty zone is a no-op.
-func (g *Game) destroySpellZone(p PlayerID, z int) {
+func (g *Game) destroySpellZone(p PlayerID, z int) { g.destroySpellZoneDetail(p, z, "") }
+
+// destroySpellZoneDetail is destroySpellZone with a detail on the destroy event: "upkeep" or
+// "expired" for a continuous spell leaving at its owner's End phase (RUL-015).
+func (g *Game) destroySpellZoneDetail(p PlayerID, z int, detail string) {
 	var c Card
 	zone := ZoneEnv
 	if z < 0 {
@@ -44,8 +48,47 @@ func (g *Game) destroySpellZone(p PlayerID, z int) {
 		c, g.spells[p][z] = g.spells[p][z].Card, nil
 		zone = strconv.Itoa(z)
 	}
-	g.emit(Event{Player: p, Type: EvDestroy, Card: &c, Zone: zone})
+	g.emit(Event{Player: p, Type: EvDestroy, Card: &c, Zone: zone, Detail: detail})
 	g.toGraveyard(p, c)
+}
+
+// attacksLocked reports whether p's units cannot attack: the other side has a continuous spell
+// with the side attack lock in a Phép/Bẫy zone (RUL-015, EFX-046). Read live, never stored.
+func (g *Game) attacksLocked(p PlayerID) bool {
+	for _, s := range g.spells[other(p)] {
+		if s != nil && s.Card.Spell == SpellContinuous && s.Card.Continuous.LockOpponentAttacks {
+			return true
+		}
+	}
+	return false
+}
+
+// continuousUpkeep runs p's continuous spells at p's End phase, in ascending zone order: each
+// pays its HP upkeep (cost event) when p's HP is above it, else it is destroyed ("upkeep") with no
+// HP lost and no tick; a paid one ticks down and goes to the graveyard at 0 ("expired"). Game over
+// stops it.
+func (g *Game) continuousUpkeep(p PlayerID) {
+	for z, s := range g.spells[p] {
+		if g.over {
+			return
+		}
+		if s == nil || s.Card.Spell != SpellContinuous {
+			continue
+		}
+		if cost := s.Card.Continuous.UpkeepHP; cost > 0 {
+			if g.hp[p] <= cost {
+				g.destroySpellZoneDetail(p, z, "upkeep")
+				continue
+			}
+			g.hp[p] -= cost
+			c := s.Card
+			g.emit(Event{Player: p, Type: EvCost, Card: &c, Amount: cost, Zone: strconv.Itoa(z)})
+		}
+		s.TurnsLeft--
+		if s.TurnsLeft <= 0 {
+			g.destroySpellZoneDetail(p, z, "expired")
+		}
+	}
 }
 
 // freeSpellSlot is p's lowest empty Phép/Bẫy slot, or -1 when the row is full.
@@ -126,6 +169,13 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 		a := newAction(fmt.Sprintf("cast:%d", h), ActCast)
 		a.HandIdx = h
 		return []Action{a}
+	case SpellContinuous:
+		if g.freeSpellSlot(p) < 0 {
+			return nil
+		}
+		a := newAction(fmt.Sprintf("cast:%d", h), ActCast)
+		a.HandIdx = h
+		return []Action{a}
 	case SpellEquip:
 		if g.freeSpellSlot(p) < 0 {
 			return nil
@@ -154,6 +204,13 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 		monster := g.fields[p][target].Card
 		g.emit(Event{Player: p, Type: EvCast, Card: &c, Target: &monster, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z)})
 		g.spells[p][z] = &SpellSlot{Card: c, EquipTo: target}
+		return
+	}
+	if c.Spell == SpellContinuous {
+		// The lowest free zone, attached to no unit, with its lifetime (RUL-015).
+		z := g.freeSpellSlot(p)
+		g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: strconv.Itoa(z)})
+		g.spells[p][z] = &SpellSlot{Card: c, EquipTo: -1, TurnsLeft: c.Continuous.Turns}
 		return
 	}
 	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: ZoneEnv})
