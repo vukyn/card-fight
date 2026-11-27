@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"errors"
 	"slices"
 	"testing"
 )
@@ -282,5 +283,95 @@ func TestHandCountEveryHook(t *testing.T) {
 		if n := (effectAPI{g: g, hook: h, owner: 1, slot: -1}).HandCount(); n != 1 {
 			t.Fatalf("hook %d: HandCount %d for owner 1, want 1", h, n)
 		}
+	}
+}
+
+func castAPI(g *Game, hook hookKind, trigger string) effectAPI {
+	return effectAPI{g: g, hook: hook, owner: 0, card: instant("bolt", "Bolt"), slot: -1, trigger: trigger}
+}
+
+func TestPayHPInCast(t *testing.T) {
+	g := setup(t)
+	api := castAPI(g, hookCast, TriggerCast)
+	g.hp[0] = 30
+	if err := api.PayHP(3); err != nil {
+		t.Fatal(err)
+	}
+	if e := g.log[len(g.log)-1]; g.hp[0] != 27 || e.Type != EvCost || e.Amount != 3 || e.Detail != "hp" {
+		t.Fatalf("hp %d event %+v", g.hp[0], e)
+	}
+	g.hp[0] = 3
+	before := len(g.log)
+	if err := api.PayHP(3); !errors.Is(err, ErrBadPayment) || g.hp[0] != 3 || len(g.log) != before {
+		t.Fatalf("err %v hp %d", err, g.hp[0])
+	}
+}
+
+func TestPayHPRefusedInCastChoice(t *testing.T) {
+	g := setup(t)
+	g.hp[0] = 30
+	if err := castAPI(g, hookChoice, TriggerCast).PayHP(1); !errors.Is(err, ErrBadPayment) || g.hp[0] != 30 {
+		t.Fatalf("err %v hp %d", err, g.hp[0])
+	}
+}
+
+func TestAddCounterAtInCastChoice(t *testing.T) {
+	g := setup(t)
+	tok := unit(1, 1, StanceAttack, 1)
+	tok.Card.Token = true
+	g.setField(0, nil, unit(2, 2, StanceAttack, 1), tok)
+	api := castAPI(g, hookChoice, TriggerCast)
+	if err := api.AddCounterAt("growth", 1); err != nil {
+		t.Fatal(err)
+	}
+	if e := g.log[len(g.log)-1]; g.fields[0][1].Counters["growth"] != 1 || e.Type != EvCounter || *e.Slot != 1 || e.Amount != 1 || e.Detail != "growth" {
+		t.Fatalf("event %+v", e)
+	}
+	if err := api.AddCounterAt("growth", 2); err != nil || g.fields[0][2].Counters["growth"] != 1 {
+		t.Fatalf("token: err %v", err)
+	}
+	if err := api.AddCounterAt("growth", 1); err != nil || g.fields[0][1].Counters["growth"] != 2 {
+		t.Fatalf("second: err %v", err)
+	}
+	before := len(g.log)
+	if err := api.AddCounterAt("growth", 1); err != nil || g.fields[0][1].Counters["growth"] != 2 || len(g.log) != before {
+		t.Fatalf("cap: err %v", err)
+	}
+}
+
+func TestAddCounterAtRefused(t *testing.T) {
+	g := setup(t)
+	g.setField(0, nil, unit(2, 2, StanceAttack, 1))
+	g.setField(1, unit(3, 3, StanceAttack, 1), unit(3, 3, StanceAttack, 1))
+	for name, c := range map[string]struct {
+		api  effectAPI
+		kind string
+		slot int
+	}{
+		"cast hook":      {castAPI(g, hookCast, TriggerCast), "growth", 1},
+		"kill hook":      {castAPI(g, hookKill, TriggerCast), "growth", 1},
+		"per turn":       {castAPI(g, hookChoice, TriggerPerTurn), "growth", 1},
+		"unknown kind":   {castAPI(g, hookChoice, TriggerCast), "evil2", 1},
+		"slot -1":        {castAPI(g, hookChoice, TriggerCast), "growth", -1},
+		"slot MaxField":  {castAPI(g, hookChoice, TriggerCast), "growth", g.rules.MaxField},
+		"empty own slot": {castAPI(g, hookChoice, TriggerCast), "growth", 2},
+		"opponent only":  {castAPI(g, hookChoice, TriggerCast), "growth", 0},
+	} {
+		before := len(g.log)
+		if err := c.api.AddCounterAt(c.kind, c.slot); !errors.Is(err, ErrBadCounter) {
+			t.Errorf("%s: err %v", name, err)
+		}
+		if len(g.log) != before || len(g.fields[0][1].Counters) != 0 || len(g.fields[1][0].Counters) != 0 {
+			t.Errorf("%s: changed state", name)
+		}
+	}
+}
+
+func TestOwnFieldInCastGate(t *testing.T) {
+	g := setup(t)
+	g.setField(0, unit(2, 2, StanceAttack, 1))
+	got := castAPI(g, hookCastGate, TriggerCast).OwnField()
+	if len(got) != 1 || got[0].Slot != 0 {
+		t.Fatalf("own field %+v", got)
 	}
 }

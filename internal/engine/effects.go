@@ -148,6 +148,10 @@ type EffectAPI interface {
 	// OnTurnEnd; an unknown kind or any other hook gets an error. A unit that left the field gains nothing,
 	// without an error.
 	AddCounter(kind string) error
+	// AddCounterAt gives the owner's own unit in slot one counter of kind, with the same cap
+	// and event as AddCounter. It works only in a cast spell's OnChoice; an unknown kind, a slot
+	// out of range or empty, or any other hook gets an error. A finished game changes nothing.
+	AddCounterAt(kind string, slot int) error
 	// Attacked reports whether the field unit running the effect attacked this turn; false
 	// when no field unit runs it.
 	Attacked() bool
@@ -169,12 +173,12 @@ type EffectAPI interface {
 	// unit whose activation offered the decision. Anything else is an error and moves nothing.
 	Sacrifice(slot int) (def int, err error)
 	// OwnField lists the owner's own field units (tokens included, either stance) in slot
-	// order. It is read-only and answers only inside ChoiceOptions, OnChoice and CanActivate;
-	// elsewhere it returns nil.
+	// order. It is read-only and answers only inside ChoiceOptions, OnChoice, CanActivate and
+	// the cast gate (CanCast); elsewhere it returns nil.
 	OwnField() []FieldUnit
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
-	// máu. It works only inside OnActivate and only while the owner's HP is above n, so it never
-	// ends the game; anything else is an error and pays nothing.
+	// máu. It works only inside OnActivate or OnCast and only while the owner's HP is above n,
+	// so it never ends the game; anything else is an error and pays nothing.
 	PayHP(n int) error
 	// GrantExtraAttack gives the field unit running a per_turn activation one more attack this
 	// turn (Unit.ExtraAttacks). Anywhere else, or once the unit has left the field, it is an
@@ -280,15 +284,15 @@ const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
 	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots and, when private, the owner's own hand/deck
-	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard), summon a Dưới mộ source (SummonSelf) and offer the next step
+	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard), summon a Dưới mộ source (SummonSelf), offer the next step and, in a cast choice, add a counter to a chosen unit (AddCounterAt)
 	hookKill                      // may draw, summon tokens, raise its own unit's ATK and add counters to it
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK, a graveyard source summon itself (SummonSelf)
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
 	hookGate                      // read-only: may only read its own unit's counters (Counter) and Attacked
 	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
-	hookCast                      // an instant spell's cast: may draw, summon tokens, heal and offer
-	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP)
+	hookCast                      // an instant spell's cast: may draw, summon tokens, heal, pay HP (PayHP) and offer
+	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP) and the owner's own field (OwnField)
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -640,7 +644,7 @@ type FieldUnit struct {
 }
 
 func (a effectAPI) OwnField() []FieldUnit {
-	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate) || !validPlayer(a.owner) {
+	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate) || !validPlayer(a.owner) {
 		return nil
 	}
 	var out []FieldUnit
@@ -666,17 +670,37 @@ func (a effectAPI) AddCounter(kind string) error {
 	if a.g.over || !a.onField() {
 		return nil // the unit left the field
 	}
-	u := a.unit
-	if u.Counters[kind] >= MaxCounters {
+	a.bumpCounter(a.unit, a.slot, kind)
+	return nil
+}
+
+func (a effectAPI) AddCounterAt(kind string, slot int) error {
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadCounter)
+	case !validCounterKind(kind):
+		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	case a.g.over:
 		return nil
+	case !validPlayer(a.owner) || slot < 0 || slot >= len(a.g.fields[a.owner]) || a.g.fields[a.owner][slot] == nil:
+		return fmt.Errorf("%w: no own unit in slot %d", ErrBadCounter, slot)
+	}
+	a.bumpCounter(a.g.fields[a.owner][slot], slot, kind)
+	return nil
+}
+
+// bumpCounter adds one counter of kind to u (in slot) up to MaxCounters and logs it; a gain at
+// the cap changes nothing.
+func (a effectAPI) bumpCounter(u *Unit, slot int, kind string) {
+	if u.Counters[kind] >= MaxCounters {
+		return
 	}
 	if u.Counters == nil {
 		u.Counters = map[string]int{}
 	}
 	u.Counters[kind]++
-	c, s := u.Card, a.slot
+	c, s := u.Card, slot
 	a.g.emit(Event{Player: a.owner, Type: EvCounter, Card: &c, Slot: &s, Amount: u.Counters[kind], Detail: kind})
-	return nil
 }
 
 // pile returns the owner's own hand, deck or graveyard for zone, or nil for an unknown zone.
@@ -857,8 +881,8 @@ func (g *Game) dropGraveMark(p PlayerID, i int) {
 func (a effectAPI) PayHP(n int) error {
 	g := a.g
 	switch {
-	case a.hook != hookActivate:
-		return fmt.Errorf("%w: only allowed in on_activate", ErrBadPayment)
+	case a.hook != hookActivate && a.hook != hookCast:
+		return fmt.Errorf("%w: only allowed in on_activate or on_cast", ErrBadPayment)
 	case n < 1 || n > maxHPPayment:
 		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadPayment, maxHPPayment, n)
 	case g.over || !validPlayer(a.owner):

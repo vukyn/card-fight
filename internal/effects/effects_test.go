@@ -35,7 +35,10 @@ type recAPI struct {
 	sacrificed int            // SacrificeSelf calls
 
 	addCounterErr error // AddCounter's error, when set
-	sacrificeErr  error // SacrificeSelf's error, when set
+
+	counterAt       []string // "<kind>:<slot>" per AddCounterAt call that succeeded
+	addCounterAtErr error    // AddCounterAt's error, when set
+	sacrificeErr    error    // SacrificeSelf's error, when set
 
 	slotSacrificed   []int // slot per Sacrifice call that succeeded
 	sacrificeDEF     int   // Sacrifice's answer
@@ -210,6 +213,14 @@ func (a *recAPI) Sacrifice(slot int) (int, error) {
 func (a *recAPI) OwnField() []engine.FieldUnit {
 	a.ownFieldCalls++
 	return a.ownField
+}
+
+func (a *recAPI) AddCounterAt(kind string, slot int) error {
+	if a.addCounterAtErr != nil {
+		return a.addCounterAtErr
+	}
+	a.counterAt = append(a.counterAt, fmt.Sprintf("%s:%d", kind, slot))
+	return nil
 }
 
 func (a *recAPI) AddCounter(kind string) error {

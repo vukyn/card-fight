@@ -44,6 +44,9 @@ import (
 //
 // Lua API v15: v14 plus the read-only ctx.max_field() (every hook, can_activate included): the
 // number of field slots per side, Ruleset.MaxField.
+//
+// Lua API v16: v15 plus ctx.pay_hp(n) in on_cast, ctx.add_counter(kind, slot) (on_choice of a cast
+// decision only: an own unit, tokens included) and ctx.own_field() in can_cast.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -377,19 +380,32 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return 1
 	}))
 	ctx.RawSetString("add_counter", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "add_counter(kind)", 1)
-		if (hook != hookKill && hook != hookTurnEnd) || (trigger != cards.TriggerKill && trigger != cards.TriggerTurnEnd) {
-			L.RaiseError("add_counter is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, hook, trigger)
-		}
-		if err := api.AddCounter(counterKindArg(L, "add_counter")); err != nil {
-			L.RaiseError("add_counter: %v", err)
+		switch L.GetTop() {
+		case 1:
+			if (hook != hookKill && hook != hookTurnEnd) || (trigger != cards.TriggerKill && trigger != cards.TriggerTurnEnd) {
+				L.RaiseError("add_counter is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, hook, trigger)
+			}
+			if err := api.AddCounter(counterKindArg(L, "add_counter")); err != nil {
+				L.RaiseError("add_counter: %v", err)
+			}
+		case 2:
+			if hook != hookChoice || trigger != cards.TriggerCast {
+				L.RaiseError("add_counter(kind, slot) is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+			}
+			kind := counterKindArg(L, "add_counter")
+			slot := intArg(L, "add_counter", 2, "slot", 0, maxSlot)
+			if err := api.AddCounterAt(kind, slot); err != nil {
+				L.RaiseError("add_counter: %v", err)
+			}
+		default:
+			L.RaiseError("add_counter(kind) or add_counter(kind, slot) takes 1 or 2 arguments, got %d", L.GetTop())
 		}
 		return 0
 	}))
 	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "pay_hp(n)", 1)
-		if hook != hookActivate {
-			L.RaiseError("pay_hp is only allowed in %s, not in %s", hookActivate, hook)
+		if hook != hookActivate && hook != hookCast {
+			L.RaiseError("pay_hp is only allowed in %s or %s, not in %s", hookActivate, hookCast, hook)
 		}
 		n := intArg(L, "pay_hp", 1, "n", 1, maxHPPayment)
 		if err := api.PayHP(n); err != nil {
@@ -466,8 +482,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("own_field", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "own_field()", 0)
-		if hook != hookOptions && hook != hookChoice && hook != hookGate {
-			L.RaiseError("own_field is only allowed in %s, %s or %s, not in %s", hookOptions, hookChoice, hookGate, hook)
+		if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate {
+			L.RaiseError("own_field is only allowed in %s, %s, %s or %s, not in %s", hookOptions, hookChoice, hookGate, hookCastGate, hook)
 		}
 		out := L.NewTable()
 		for _, u := range api.OwnField() {
