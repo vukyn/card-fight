@@ -646,3 +646,122 @@ func TestDestroySpellRemovesBonus(t *testing.T) {
 		t.Fatalf("after env destroyed: aura %d, want 0", a)
 	}
 }
+
+func grantCard(n int) Card {
+	return Card{ID: "ward", Name: "Ward", Type: CardTypeSpell, Spell: SpellEquip, Equip: EquipStats{Undying: n}}
+}
+
+// grantDuel: p0 attacks (two attacks) into p1's slot 0, a plain unit wearing a Bất tử equip.
+func grantDuel(t *testing.T, undying int, equips ...Card) *Game {
+	t.Helper()
+	atk := unit(7, 0, StanceAttack, 1)
+	atk.ExtraAttacks = 1
+	def := unit(2, 0, StanceAttack, 1)
+	def.Card.Undying = undying
+	g := effectDuel(t, nil, atk, def)
+	for z, c := range equips {
+		g.equipOn(1, z, 0, c)
+	}
+	return g
+}
+
+func TestEquipFactionLimit(t *testing.T) {
+	g := setup(t)
+	c := Card{ID: "leaf", Name: "Leaf", Type: CardTypeSpell, Spell: SpellEquip, Equip: EquipStats{ATK: 1, Faction: "forest"}}
+	g.setField(0, forestUnit(2, StanceAttack), unit(2, 2, StanceAttack, 1), &Unit{Card: Card{ID: "t_token", Name: "T", Token: true}, Stance: StanceAttack})
+	g.hands[0] = []Card{c}
+	if got, want := actionIDs(g, 0, "cast:"), []string{"cast:0:0"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("cast actions %v, want %v", got, want)
+	}
+	g.setField(0, nil, unit(2, 2, StanceAttack, 1), &Unit{Card: Card{ID: "t_token", Name: "T", Token: true}, Stance: StanceAttack})
+	if got := actionIDs(g, 0, "cast:"); len(got) != 0 {
+		t.Fatalf("cast actions %v, want none", got)
+	}
+}
+
+func TestEquipUndyingGrantsSave(t *testing.T) {
+	g := grantDuel(t, 0, grantCard(1))
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got, []string{"protect"}) {
+		t.Fatalf("events %v", got)
+	}
+	if u := g.fields[1][0]; u == nil || u.UndyingUsed != 1 {
+		t.Fatalf("unit %+v", u)
+	}
+	evs = mustApply(t, g, 0, "attack:0:0")
+	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got[0], "destroy") || g.fields[1][0] != nil {
+		t.Fatalf("events %v", got)
+	}
+}
+
+func TestEquipUndyingStacksAfterUse(t *testing.T) {
+	g := grantDuel(t, 1)
+	g.fields[1][0].UndyingUsed = 1
+	g.equipOn(1, 0, 0, grantCard(1))
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got, []string{"protect"}) {
+		t.Fatalf("events %v", got)
+	}
+	if g.fields[1][0] == nil || g.fields[1][0].UndyingUsed != 2 {
+		t.Fatalf("unit %+v", g.fields[1][0])
+	}
+}
+
+func TestEquipUndyingLeavesWithSpell(t *testing.T) {
+	g := grantDuel(t, 0, grantCard(1))
+	g.fields[1][0].UndyingUsed = 1
+	g.destroySpellZone(1, 0)
+	if v := g.View(1).Me.Field[0]; v.UndyingBonus != 0 {
+		t.Fatalf("undying_bonus %d", v.UndyingBonus)
+	}
+	mustApply(t, g, 0, "attack:0:0")
+	if g.fields[1][0] != nil {
+		t.Fatal("unit survived without the equip")
+	}
+}
+
+func TestEquipUndyingOnlyNoATK(t *testing.T) {
+	g := grantDuel(t, 0, grantCard(2))
+	if got := g.spellBonus(1, 0); got != 0 {
+		t.Fatalf("spellBonus %d", got)
+	}
+	v := g.View(1).Me.Field[0]
+	if v.ATKAura != 0 || v.UndyingBonus != 2 {
+		t.Fatalf("view aura %d bonus %d", v.ATKAura, v.UndyingBonus)
+	}
+}
+
+func TestEquipUndyingCapped(t *testing.T) {
+	g := grantDuel(t, 8, grantCard(2), grantCard(2))
+	if got := g.effectiveUndying(1, 0); got != 9 {
+		t.Fatalf("effectiveUndying %d", got)
+	}
+	if v := g.View(1).Me.Field[0]; v.UndyingBonus != 1 {
+		t.Fatalf("undying_bonus %d", v.UndyingBonus)
+	}
+	if got := g.effectiveUndying(1, 2); got != 0 {
+		t.Fatalf("empty slot %d", got)
+	}
+}
+
+func TestEquipUndyingNoSaveAfterLethal(t *testing.T) {
+	g := grantDuel(t, 0, grantCard(1))
+	g.hp[1] = 5
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if got := typesOf(evs, EvProtect); len(got) != 0 {
+		t.Fatalf("protect events %v", got)
+	}
+	if g.fields[1][0] != nil {
+		t.Fatal("unit survived lethal damage")
+	}
+}
+
+func TestEquipUndyingInBothViews(t *testing.T) {
+	g := grantDuel(t, 0, grantCard(2))
+	if v := g.View(1).Me.Field[0]; v.UndyingBonus != 2 {
+		t.Fatalf("owner view %d", v.UndyingBonus)
+	}
+	if v := g.View(0).Opponent.Field[0]; v.UndyingBonus != 2 {
+		t.Fatalf("opponent view %d", v.UndyingBonus)
+	}
+}

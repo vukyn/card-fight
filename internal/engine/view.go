@@ -56,6 +56,7 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 			c := *u
 			// Only the part of the aura that fits under MaxATK, so the view's sum is what battle uses.
 			c.ATKAura = min(g.atkAura(p, i), max(MaxATK-u.EffectiveATK(), 0))
+			c.UndyingBonus = g.effectiveUndying(p, i) - u.Card.Undying
 			c.Counters = nil
 			c.CounterView = counterViews(u.Counters)
 			s.Field[i] = &c
