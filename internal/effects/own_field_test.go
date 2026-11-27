@@ -97,3 +97,27 @@ function on_choice(ctx, id) end
 		t.Fatalf("log %q api %+v", l.text(), api)
 	}
 }
+
+// TestOwnFieldFaction: each entry carries the unit's faction id, "" for a card with none or a token.
+func TestOwnFieldFaction(t *testing.T) {
+	src := `function on_activate(ctx) end
+function choice_options(ctx)
+  local f = ctx.own_field()
+  local seen = ""
+  for i = 1, #f do seen = seen .. "[" .. f[i].faction .. "]" end
+  if seen ~= "[goblin][][]" then error("factions " .. seen) end
+  return {}
+end
+function on_choice(ctx, id) end
+`
+	r, l := loadTriggers(t, src, cards.TriggerPerTurn)
+	api := &recAPI{ownField: []engine.FieldUnit{
+		{Slot: 0, ID: "g", Name: "G", DEF: 1, Faction: "goblin"},
+		{Slot: 1, ID: "n", Name: "N", DEF: 1},
+		{Slot: 2, ID: "t_token", Name: "T", DEF: 1},
+	}}
+	r.ChoiceOptions(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn)
+	if l.text() != "" {
+		t.Fatalf("log %q", l.text())
+	}
+}

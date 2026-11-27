@@ -626,13 +626,14 @@ func (a effectAPI) Sacrifice(slot int) (int, error) {
 	return c.DEF, nil
 }
 
-// FieldUnit is one entry of EffectAPI.OwnField: the unit's slot and its card's identity and
-// printed DEF.
+// FieldUnit is one entry of EffectAPI.OwnField: the unit's slot and its card's identity,
+// printed DEF and faction id ("" for a card without one and always for a token).
 type FieldUnit struct {
-	Slot int
-	ID   string
-	Name string
-	DEF  int
+	Slot    int
+	ID      string
+	Name    string
+	DEF     int
+	Faction string
 }
 
 func (a effectAPI) OwnField() []FieldUnit {
@@ -642,7 +643,11 @@ func (a effectAPI) OwnField() []FieldUnit {
 	var out []FieldUnit
 	for slot, u := range a.g.fields[a.owner] {
 		if u != nil {
-			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF})
+			faction := u.Card.Faction
+			if u.Card.Token {
+				faction = ""
+			}
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction})
 		}
 	}
 	return out

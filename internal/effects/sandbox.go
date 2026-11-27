@@ -38,6 +38,9 @@ import (
 // Lua API v13: v12 plus ctx.spell_cards() (read-only, every hook: an array of
 // {player, zone, id, name} for the Phép/Bẫy and environment cards on both fields) and
 // ctx.destroy_spell(player, zone) (on_choice of a cast decision only; zone "0"-"2" or "env").
+//
+// Lua API v14: v13 plus a faction field on every ctx.own_field() entry (the unit's card faction
+// id, "" for a card without one and always for a token).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -465,6 +468,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			e.RawSetString("id", lua.LString(u.ID))
 			e.RawSetString("name", lua.LString(u.Name))
 			e.RawSetString("def", lua.LNumber(u.DEF))
+			e.RawSetString("faction", lua.LString(u.Faction))
 			out.Append(e)
 		}
 		L.Push(out)
