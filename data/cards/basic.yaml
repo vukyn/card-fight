@@ -762,8 +762,26 @@ cards:
         image: dragon_scale_armor.webp
       - style: foil
         image: dragon_scale_armor.webp
-  - id: goblin_axe
+  - id: dragon_heart
     no: 40
+    name: Dragon Heart
+    name_vi: Tim Rồng
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: dragon
+    printings:
+      - style: normal
+        image: dragon_heart.webp
+      - style: foil
+        image: dragon_heart.webp
+    effects:
+      script: dragon_heart.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành."
+  - id: goblin_axe
+    no: 41
     name: Goblin Axe
     name_vi: Rìu Goblin
     type: spell
@@ -779,6 +797,42 @@ cards:
         image: goblin_axe.webp
       - style: foil
         image: goblin_axe.webp
+  - id: goblin_rally
+    no: 42
+    name: Goblin Rally
+    name_vi: Hiệu Triệu Khẩn Cấp
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: goblin
+    printings:
+      - style: normal
+        image: goblin_rally.webp
+      - style: foil
+        image: goblin_rally.webp
+    effects:
+      script: goblin_rally.lua
+      list:
+        - trigger: cast
+          text: "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ."
+  - id: knighting_ceremony
+    no: 43
+    name: Knighting Ceremony
+    name_vi: Lễ Phong Tước
+    type: spell
+    spell: instant
+    rarity: common
+    faction: knight
+    printings:
+      - style: normal
+        image: knighting_ceremony.webp
+      - style: foil
+        image: knighting_ceremony.webp
+    effects:
+      script: knighting_ceremony.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn)."
 tokens:
   - id: slime_token
     name: Baby Slime

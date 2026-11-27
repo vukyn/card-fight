@@ -38,6 +38,6 @@ func TestDragonScaleArmorLoaded(t *testing.T) {
 
 func TestGoblinAxeLoaded(t *testing.T) {
 	shippedEquip(t, "goblin_axe", "Goblin Axe", "Rìu Goblin", "common",
-		"Chỉ gắn cho quái Phe Goblin. +2 ATK.", 40,
+		"Chỉ gắn cho quái Phe Goblin. +2 ATK.", 41,
 		engine.EquipStats{ATK: 2, Faction: "goblin"})
 }
