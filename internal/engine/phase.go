@@ -46,6 +46,9 @@ func (g *Game) enterPhase(next Phase) {
 		g.selfDestructAll(SDOwnTurnEnd, g.current)
 		g.selfDestructAll(SDOpponentTurnEnd, other(g.current))
 		g.turnEnd()
+		// Continuous spells pay their upkeep and tick after the Cuối lượt effects, before the
+		// discard (RUL-015); this runs once, on entering End, not on resumeEnd.
+		g.continuousUpkeep(g.current)
 		g.endPhase()
 	}
 }

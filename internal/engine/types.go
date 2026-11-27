@@ -267,6 +267,9 @@ type SpellSlot struct {
 	// set (engine-only).
 	FaceDown bool `json:"face_down,omitempty"`
 	SetTurn  int  `json:"-"`
+	// TurnsLeft is a continuous spell's remaining lifetime in its owner's End phases (RUL-015);
+	// 0 on every other slot.
+	TurnsLeft int `json:"turns_left,omitempty"`
 }
 
 type Unit struct {
