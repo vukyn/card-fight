@@ -61,15 +61,16 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-034` | open | Phe Rừng: 8 cards approved (Thần rừng, Tu sĩ rừng, Bụi gai; Mưa rừng, Rễ quấn, Mê cung rừng rậm, Hạt giống sự sống; trap Bẫy dây leo) |
 | `EFX-035` | open | Phe Hiệp sĩ: 6 cards approved (Thị đồng, Kỵ binh, Thống Lĩnh Hiệp sĩ; Lễ phong tước, Khiên hiệp sĩ; trap Lời thách đấu) |
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (nothing needs it yet) |
-| `EFX-039` | open | More effect triggers: on summon and at phase start (nothing needs them yet) |
+| `EFX-039` | done | An on-summon trigger `summoned` ("Khi được Triệu hồi thường", hook `on_summoned`, Lua API v19), closed 2026-11-27; Baby Goblin (no 37) ships; the phase-start half moved to `EFX-050` |
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua`; open question for decisions with no skip |
 | `EFX-041` | done | An equip spell can be limited to one faction and grant Bất tử (`equip: {atk?, undying?, faction?}`), closed 2026-11-27; the Bất tử shield and detail read the effective value; no card uses it yet (Giáp vảy rồng and Rìu Goblin wait in `EFX-032` / the Goblin plan) |
 | `EFX-042` | done | A spell's cast may `pay_hp` (in `on_cast`) and `add_counter(kind, slot)` on a chosen own unit, and a cast gate may read `own_field()` (Lua API v16), closed 2026-11-27; no card uses it yet (Tim rồng and Long mộ wait in `EFX-032`) |
-| `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin and Bẫy goblin still wait on `EFX-039` / `RUL-012` |
+| `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin shipped with `EFX-039` (no 37); Bẫy goblin still waits on a summon window (`RUL-012`) |
 | `EFX-044` | done | An environment spell can carry a once-per-turn `per_turn` ability (`activate:env`, `env_activated`), closed 2026-11-27; Lua API v18 widens `destroy_spell` and `sacrifice`; Goblin Village (no 36) ships |
 | `EFX-045` | open | A trigger on healing: a card reacts when its owner heals (Thần rừng) |
 | `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
+| `EFX-050` | open | A phase-start trigger: a card reacts when a phase begins (split from `EFX-039`; no card needs it yet) |
 | `EFX-049` | open | A cast gate cannot read the owner's public graveyard (Long mộ needs a Phe Rồng monster there) |
 | `EFX-046` | open | A "cannot attack" lock on monsters, per unit or for a whole side (Rễ quấn, Mê cung rừng rậm) |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
@@ -164,9 +165,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Today an effect acts on its owner's side or its own unit (`free_slots`, `summon_card`, `sacrifice_self`); nothing lets the decider pick an opponent's card.
       → `internal/effects/effects.go`, `internal/engine/effects.go`; the design note in `EFX-002` (`docs/decisions.md`).
 
-- [ ] `EFX-039` **Effects cannot trigger on a summon or at a phase start.**
-      Split from `EFX-036` on 2026-11-26. Nothing built, and no card needs it yet. `turn_end` and `attack` exist; summon and phase start do not.
-      → `internal/effects/effects.go`, `internal/engine/effects.go`.
+- [ ] `EFX-050` **Effects cannot trigger at a phase start.**
+      Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
+      → `internal/effects/effects.go`, `internal/engine/effects.go`, `internal/engine/phase.go` (`enterPhase`).
 
 - [ ] `EFX-040` **A pending decision never times out.**
       Split from `EFX-036` on 2026-11-26. An open decision waits for its decider forever.
@@ -252,12 +253,12 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | needs `EFX-039` (an on-summon trigger); `EFX-043` (the term) shipped |
+      | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | shipped (2026-11-27; `EFX-039` on-summon trigger, `EFX-043` the term; card no 37, art added 2026-11-27) |
       | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | shipped (2026-11-27) |
       | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | shipped (2026-11-27; `EFX-044` activating an environment; card no 36, art added) |
       | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | `EFX-041` shipped (equip limited to a faction); not yet added |
       | **Hiệu triệu khẩn cấp** | spell, Tức thì | rare | Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ. | nearly ready: `can_cast` gate + a multi-step decision; check two `summon_card` in one cast |
-      | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | the trap machinery shipped (`RUL-012`) but only for an attack declared on you: needs a **summon window** (`EFX-039`'s trigger) (`EFX-043`, the term, shipped) |
+      | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | the trap machinery shipped (`RUL-012`) but only for an attack declared on you: needs a **summon window** (a response window on a Triệu hồi thường, not built; `EFX-039`'s `summoned` trigger fires after the summon and cannot answer it) (`EFX-043`, the term, shipped) |
 
       **Owner decisions (2026-11-27):**
       - **Baby Goblin does not chain.**
@@ -273,7 +274,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Build order:**
       1. Goblin già làng (ready). Shipped 2026-11-27 (`EFX-033`).
       2. Hiệu triệu khẩn cấp (nearly ready).
-      3. Rìu Goblin (`EFX-041` shipped), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), `EFX-039` (Baby Goblin; `EFX-043` shipped).
+      3. Rìu Goblin (`EFX-041` shipped), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), Baby Goblin (`EFX-039` shipped; no 37, 2026-11-27).
       4. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.

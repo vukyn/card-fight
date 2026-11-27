@@ -155,7 +155,7 @@ export const Keywords: Story = {
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		// Label chips are the direct children of each row's [data-effect]; in-text terms (an explain may name one) sit in the nested body span.
 		const chips = [...list.querySelectorAll("[data-effect] > [data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Triệu hồi thường:", "Cuối lượt:", "Khi tấn công:", "Bất tử:", "Thu hồi:", "Kích hoạt:", "Khi bị tấn công:"]);
+		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Triệu hồi thường:", "Khi được Triệu hồi thường:", "Cuối lượt:", "Khi tấn công:", "Bất tử:", "Thu hồi:", "Kích hoạt:", "Khi bị tấn công:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

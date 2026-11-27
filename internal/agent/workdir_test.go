@@ -571,6 +571,27 @@ func TestPromptReadyFactionCards(t *testing.T) {
 	}
 }
 
+// TestPromptBabyGoblin: the agent learns the on-summon trigger fires only for a Triệu hồi
+// thường, and the three private steps of Baby Goblin (EFX-039).
+func TestPromptBabyGoblin(t *testing.T) {
+	m := newTestMatch(t, "m-baby-goblin")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Baby Goblin", "Khi được Triệu hồi thường", "choose:hand", "choose:deck", "choose:slot:<ô>", "không có dây chuyền",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
 // absence of any label for a card without one, and the faction form of Hiện diện /
 // Hiến tế (CRD-005).

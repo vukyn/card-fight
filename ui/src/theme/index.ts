@@ -222,6 +222,9 @@ const config = defineConfig({
 						special_summon: { text: { value: "#86198f" }, textOnDark: { value: "#f0abfc" } },
 						// Triệu hồi thường (EFX-043): steel blue, a quiet foil to the violet special summon.
 						normal_summon: { text: { value: "#334e68" }, textOnDark: { value: "#9fb3c8" } },
+						// Khi được Triệu hồi thường (EFX-039): goblin green-teal, near the steel blue of the summon it
+						// follows yet clear of the emerald `presence` and the teal `per_turn`.
+						summoned: { text: { value: "#2f6b3a" }, textOnDark: { value: "#8fd19e" } },
 						// Kích hoạt (a spell's cast): azure, the Lá Phép tone (`card.spell`), well away from the
 						// violet `graveyard` it used to sit beside.
 						cast: { text: { value: "#075985" }, textOnDark: { value: "#5fb6f2" } },

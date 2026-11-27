@@ -707,6 +707,24 @@ cards:
         image: goblin_village.webp
       - style: foil
         image: goblin_village.webp
+  - id: baby_goblin
+    no: 37
+    name: Baby Goblin
+    name_vi: Goblin Con
+    atk: 1
+    def: 1
+    rarity: common
+    faction: goblin
+    effects:
+      script: baby_goblin.lua
+      list:
+        - trigger: summoned
+          text: "Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck."
+    printings:
+      - style: normal
+        image: baby_goblin.webp
+      - style: foil
+        image: baby_goblin.webp
 tokens:
   - id: slime_token
     name: Baby Slime

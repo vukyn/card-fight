@@ -111,10 +111,12 @@ const (
 	TriggerCast = "cast"
 	// TriggerAttacked: the effect of a trap set face down, run when the opponent attacks. Traps only.
 	TriggerAttacked = engine.TriggerAttacked
+	// TriggerSummoned: the effect of a monster, run when a Triệu hồi thường places it. Monsters only.
+	TriggerSummoned = engine.TriggerSummoned
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".

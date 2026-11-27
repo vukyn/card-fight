@@ -72,6 +72,13 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 - **MCP:** the `play` description and the agent prompt name `set:<hand>`, `choose:trap:<zone>` / `choose:skip`; `wait_for_my_turn` wakes for the private decision on the opponent's turn.
 - Lua API v17: trigger `attacked` with `on_trigger(ctx)` (read-only, returns `{attacker_atk = n}`, n in -9..0) and optional `can_trigger(ctx)`; `ctx.event` = `{attacker = {slot, id, name, faction, atk}, target = {slot, id, name, faction} | nil}` in those two hooks only; `spell_cards()` entries gain `face_down`. Guards: `internal/engine/trap_test.go`, `internal/effects/{trap,ancient_oath}_test.go`, `internal/match/trap_timeout_test.go`, `internal/server/trap_deadline_test.go`, `internal/mcpserver/trap_test.go`.
 
+### On-summon trigger (`EFX-039`)
+
+- Trigger `summoned` ("Khi được Triệu hồi thường", the 20th keyword; monsters only, a load error on a spell, a trap or a token). Only a Triệu hồi thường (`summon:*`) of a card with the trigger and a loaded script fires it; Triệu hồi ĐB (`summon_card`, `summon_self`), tokens and any effect placement never do, so a Baby Goblin brought in by another one does not chain.
+- Order: the existing summon apply order is unchanged (hand, HP, sacrificed leave, `summon`, sacrificed to the graveyard with their Xuống mộ); then an `effect` event (`detail` `summoned`) and `on_summoned`, only while the game is not over and the same unit is still in its slot. The optional interface `engine.SummonEffects{OnSummoned}` is asserted like `CastGate`.
+- Lua API v19 adds the hook `on_summoned(ctx)`: `offer`, `draw`, `summon_token`, `heal`, `damage` and the read-only getters. An offer from it carries no source unit, so `ctx.self_slot` is unavailable in its choice hooks.
+- Baby Goblin (`baby_goblin`, no 37) uses it: Dragon Egg's three private steps with `summon_card`. Guards: `internal/effects/baby_goblin_test.go`, `internal/mcpserver/baby_goblin_test.go`, `TestPromptBabyGoblin` (`internal/agent`).
+
 ### Activated effects (`EFX-005`)
 
 - Action ids `activate:field:<slot>` (a `per_turn` monster) and `activate:grave:<idx>` (a `from_graveyard` card; `idx` indexes that player's `discard`, oldest first), type `activate`, `grave_idx` set on the latter. Legal only in the owner's Main 1 / Main 2 with no decision open or queued; tokens never activate; once per turn per monster / per graveyard index (`Unit.Activated`, `graveUsed`), reset at the owner's turn start. A graveyard card stays in the graveyard.
