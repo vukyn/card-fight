@@ -448,8 +448,12 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 						return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, e.Trigger, strings.Join(Triggers, ", "))
 					}
 					equip := spell && c.Spell == engine.SpellEquip
-					if (e.Trigger == TriggerEquipDestroyed) != equip {
-						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for equips only, and an equip lists only it", f, c.ID, e.Trigger)
+					// Two messages (EFX-053): the equip trigger elsewhere, and another trigger on an equip.
+					if e.Trigger == TriggerEquipDestroyed && !equip {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for equips only", f, c.ID, e.Trigger)
+					}
+					if equip && e.Trigger != TriggerEquipDestroyed {
+						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and its effects may only use trigger %q, not %q", f, c.ID, TriggerEquipDestroyed, e.Trigger)
 					}
 					if equip && len(c.Effects.List) != 1 {
 						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and may list exactly one %s effect", f, c.ID, TriggerEquipDestroyed)

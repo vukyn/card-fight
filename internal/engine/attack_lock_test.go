@@ -7,6 +7,16 @@ import (
 	"testing"
 )
 
+// TestAttackLockedNeverAtTurnZero (EFX-052): a unit that was never locked (AttackLockTurn 0) is
+// not locked in turn 0, the setup phase.
+func TestAttackLockedNeverAtTurnZero(t *testing.T) {
+	g := setup(t)
+	g.turn = 0
+	if g.attackLocked(&Unit{}) {
+		t.Fatal("a never-locked unit reads as locked in turn 0")
+	}
+}
+
 // lockOpp locks seat 1's unit in slot through the cast-choice API of seat 0 (turn 3, seat 0 current).
 func lockOpp(t *testing.T, g *Game, slot int) {
 	t.Helper()

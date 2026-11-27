@@ -215,6 +215,26 @@ Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. None chan
 - **`turns: 1`:** kept valid; the `parseContinuous` comment notes that it locks nothing (cast in T, it expires at the End of T). My call: no minimum, since no card uses 1.
 - **Stale wording:** the `cardYAML.Text` comment and the "has text but is not …" error now name continuous, `"is an %s spell"` reads "is a %s spell", `docs/TECHNICAL_OVERVIEW.md` lists `continuous`, and the CLAUDE.md TypeEmblem sentence names `LuHourglass` / "Lá Phép Liên tục".
 
+## `EFX-053`
+
+**The equip trigger shipped with small loose ends the `EFX-048` review found.** Raised 2026-11-28 by the final review of `EFX-048` (deferred minors), closed 2026-11-28. None changed play.
+
+- **Messages named the wrong thing.**
+  - `on_equip_destroyed` runs under the `on_destroyed` ctx (its permissions), so a refused call logged "… not in on_destroyed". `newCtx` now names `shown` in every refusal: `on_equip_destroyed` for that hook, the hook itself otherwise (`TestOnEquipDestroyedErrorsNameTheHook`, RED then GREEN).
+  - The `offer` refusal now lists `on_equip_destroyed` and the `equip_destroyed` trigger (`TestOfferRefusalListsEquipTrigger`, RED then GREEN).
+  - A `cast` (or any other) effect on an equip loaded with `trigger "cast" is for equips only`. The check is split: `equip_destroyed` elsewhere reads `is for equips only`, another trigger on an equip reads `is an equip spell and its effects may only use trigger "equip_destroyed", not …`. `TestEquipTriggerValidated` now asserts each case's message (RED then GREEN), and `TestSpellKindValidated`, which pinned the old wrong text for a `cast` equip, was moved to the new one.
+- **The hook ran mid-detach.** `leaveField` called `onEquip` while later equips still pointed `EquipTo` at the emptied slot, so a hook that placed a unit there saw it wear them. It now detaches every equip (`EquipTo = -1`) before the first hook, then runs the hooks and destroys in zone order (`TestEquipHookSeesNoLaterEquipOnTheSlot`, RED then GREEN: the placed unit read ATK 3 from a zone-1 equip).
+- **Test gaps filled** (each passed at once: the behaviour already shipped):
+  - order step 3, the monster's own Bị phá and Xuống mộ after the equip hooks (`TestEquipTriggerBeforeMonsterEffects`);
+  - an `offer` from the equip hook opens a public decision for the equip's owner, the equip as its card, and `on_choice` gets trigger `equip_destroyed` and no source unit (`SelfSlot() == -1`; `TestEquipTriggerOfferOpensDecision`). On the way the test first read the choice API's raw `slot` field, which is 0 there and means nothing: the source unit is `src`, read through `SelfSlot`;
+  - the token case of `TestSeedOfLifeOnlyOnForest` (a Slime token in slot 0 is never a target);
+  - Sylvan Sovereign answering the Seed's heal (`TestSeedOfLifeHealFeedsSovereign`);
+  - `equipCall.logLen` is now asserted: the hook runs right after its own `effect` event.
+
+## `EFX-052`
+
+**`attackLocked` answered true at turn 0 for a unit that was never locked.** Raised 2026-11-27 by the final review of `EFX-038`, closed 2026-11-28. `g.turn <= u.AttackLockTurn` was `0 <= 0` in `PhaseSetup`; unreachable (no unit exists before turn 1). Now `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`. `TestAttackLockedNeverAtTurnZero`, RED then GREEN.
+
 ## `EFX-054`
 
 **Cancelled attacks shipped with small loose ends the `EFX-034` review found.** Raised 2026-11-28 by the final review of `EFX-034` (deferred minors), closed 2026-11-28. None changed play: Vine Trap returns a fixed result.

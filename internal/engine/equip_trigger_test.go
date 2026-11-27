@@ -1,16 +1,19 @@
 package engine
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
 
 // equipFake is a castFake that also runs Khi quái được gắn bị phá: each call records the equip, the
-// log length at the call and the api's owner, then heals heal HP when heal > 0.
+// log length at the call and the api's owner, then heals heal HP when heal > 0 and runs during
+// when set.
 type equipFake struct {
 	*castFake
-	calls []equipCall
-	heal  int
+	calls  []equipCall
+	heal   int
+	during func(g *Game)
 }
 
 type equipCall struct {
@@ -24,6 +27,9 @@ func (f *equipFake) OnEquipDestroyed(api EffectAPI, owner PlayerID, equip Card) 
 	f.calls = append(f.calls, equipCall{equip: equip.ID, logLen: len(a.g.log), owner: owner})
 	if f.heal > 0 {
 		api.Heal(f.heal)
+	}
+	if f.during != nil {
+		f.during(a.g)
 	}
 }
 
@@ -63,6 +69,10 @@ func TestEquipTriggerFiresOnBattleDestroy(t *testing.T) {
 	evs := mustApply(t, g, 0, "attack:0:0")
 	if len(fx.calls) != 1 || fx.calls[0].equip != "seed0" || fx.calls[0].owner != 1 {
 		t.Fatalf("calls %+v", fx.calls)
+	}
+	// EFX-053: the hook runs right after its own effect event.
+	if n := fx.calls[0].logLen; n < 1 || g.log[n-1].Type != EvEffect || g.log[n-1].Card.ID != "seed0" {
+		t.Fatalf("the hook ran at log length %d, not right after its effect event", fx.calls[0].logLen)
 	}
 	var got []string
 	for _, e := range evs {
@@ -152,5 +162,84 @@ func TestEquipTriggerUnhandledOrNoTriggerSilent(t *testing.T) {
 	evs := mustApply(t, g, 0, "attack:0:0")
 	if len(fx.calls) != 0 || len(eventsOf(evs, EvEffect)) != 0 {
 		t.Fatalf("unhandled equip fired: %+v", fx.calls)
+	}
+}
+
+// TestEquipHookSeesNoLaterEquipOnTheSlot (EFX-053): the equips of the destroyed monster are
+// detached before the first hook runs, so a unit placed into the emptied slot by that hook never
+// wears a later equip (+3 ATK in zone 1) while the hooks run; both equips still go to the graveyard.
+func TestEquipHookSeesNoLaterEquipOnTheSlot(t *testing.T) {
+	g, fx := equipDuel(t, 9, 0, nil, 0)
+	g.spells[1][1] = &SpellSlot{Card: Card{ID: "blade", Name: "Blade", Type: CardTypeSpell, Spell: SpellEquip, Text: "x", Equip: EquipStats{ATK: 3}}, EquipTo: 0}
+	atk := -1
+	fx.during = func(g *Game) {
+		g.fields[1][0] = &Unit{Card: Card{ID: "rubble_token", Name: "Rubble", ATK: 0, DEF: 2, Token: true}, Stance: StanceDefense, SummonedTurn: g.turn}
+		atk = g.effectiveATK(1, 0)
+	}
+	mustApply(t, g, 0, "attack:0:0")
+	if atk != 0 {
+		t.Fatalf("the unit placed by the hook had ATK %d, want 0 (no equip from zone 1)", atk)
+	}
+	if g.spells[1][0] != nil || g.spells[1][1] != nil {
+		t.Fatalf("equips left on the field: %+v %+v", g.spells[1][0], g.spells[1][1])
+	}
+}
+
+// TestEquipTriggerBeforeMonsterEffects (EFX-053): order step 3, the destroyed monster's own Bị phá
+// and Xuống mộ run after its equips' hooks and their destroy events.
+func TestEquipTriggerBeforeMonsterEffects(t *testing.T) {
+	defender := unit(0, 0, StanceAttack, 1)
+	defender.Card.Effects = []Effect{{Trigger: "destroyed", Text: "x"}, {Trigger: "graveyard", Text: "y"}}
+	g, fx := equipDuel(t, 9, 0, defender, 0)
+	fx.handled["u"] = true
+	evs := mustApply(t, g, 0, "attack:0:0")
+	var got []string
+	for _, e := range evs {
+		switch e.Type {
+		case EvDestroy, EvEffect:
+			got = append(got, string(e.Type)+":"+e.Card.ID+":"+e.Zone+":"+e.Detail)
+		}
+	}
+	want := []string{"destroy:u::", "effect:seed0:0:equip_destroyed", "destroy:seed0:0:", "effect:u::destroyed", "effect:u::graveyard"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
+	}
+}
+
+// offerEquipFake is an equipFake whose hook offers a decision; it answers the choice hooks for the
+// equip and records each answer with the trigger and source slot its API carried.
+type offerEquipFake struct {
+	*equipFake
+	answers []string
+}
+
+func (f *offerEquipFake) OnEquipDestroyed(api EffectAPI, owner PlayerID, equip Card) {
+	f.equipFake.OnEquipDestroyed(api, owner, equip)
+	api.Offer("", false)
+}
+
+func (f *offerEquipFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption {
+	return []ChoiceOption{{ID: "heal", Label: "Hồi"}, {ID: "skip", Label: "Bỏ qua"}}
+}
+
+func (f *offerEquipFake) OnChoice(api EffectAPI, _ PlayerID, card Card, trigger, id string) {
+	f.answers = append(f.answers, fmt.Sprint(card.ID, " ", trigger, " ", id, " ", api.SelfSlot()))
+}
+
+// TestEquipTriggerOfferOpensDecision (EFX-053): an offer from the equip hook opens a public
+// decision for the equip's owner with the equip as its card and no source unit, and the answer
+// reaches on_choice with trigger equip_destroyed.
+func TestEquipTriggerOfferOpensDecision(t *testing.T) {
+	g, base := equipDuel(t, 9, 0, nil, 0)
+	fx := &offerEquipFake{equipFake: base}
+	g.effects = fx
+	mustApply(t, g, 0, "attack:0:0")
+	d := g.decision
+	if d == nil || d.Decider != 1 || d.Card.ID != "seed0" || d.Trigger != TriggerEquipDestroyed || d.Private {
+		t.Fatalf("decision %+v", d)
+	}
+	mustApply(t, g, 1, "choose:heal")
+	if !slices.Equal(fx.answers, []string{"seed0 equip_destroyed heal -1"}) {
+		t.Fatalf("answers %v", fx.answers)
 	}
 }

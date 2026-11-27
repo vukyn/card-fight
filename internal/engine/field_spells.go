@@ -10,21 +10,28 @@ const ZoneEnv = "env"
 
 // leaveField is the only code that empties a monster slot. It takes p's unit in slot off the
 // field, calls announce (the caller emits the unit's own leave event there), and only then
-// detaches the unit's equips, cause before effect: each goes to its owner's graveyard with a
-// destroy event, in ascending spell slot order. onEquip, when not nil, runs for each such equip
-// just before it leaves (destroy passes it to fire Khi quái được gắn bị phá, EFX-048). It returns
-// the unit that left.
+// detaches the unit's equips, cause before effect: all of them are detached at once, then each
+// goes to its owner's graveyard with a destroy event, in ascending spell slot order. onEquip, when
+// not nil, runs for each such equip just before it leaves (destroy passes it to fire Khi quái được
+// gắn bị phá, EFX-048). It returns the unit that left.
 func (g *Game) leaveField(p PlayerID, slot int, announce func(), onEquip func(z int, equip Card)) *Unit {
 	u := g.fields[p][slot]
 	g.fields[p][slot] = nil
 	announce()
+	// Every equip is detached before the first hook runs (EFX-053): a hook that places a unit into
+	// the emptied slot must not see that unit wear a later equip still waiting to leave.
+	var zones []int
 	for z, s := range g.spells[p] {
 		if s != nil && s.EquipTo == slot {
-			if onEquip != nil {
-				onEquip(z, s.Card)
-			}
-			g.destroySpellZone(p, z)
+			zones = append(zones, z)
+			s.EquipTo = -1
 		}
+	}
+	for _, z := range zones {
+		if onEquip != nil {
+			onEquip(z, g.spells[p][z].Card)
+		}
+		g.destroySpellZone(p, z)
 	}
 	return u
 }

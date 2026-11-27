@@ -159,6 +159,12 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	c.RawSetString("atk", lua.LNumber(card.ATK))
 	c.RawSetString("def", lua.LNumber(card.DEF))
 
+	// shown is the hook named in refusals: an equip's on_equip_destroyed runs with on_destroyed's
+	// permissions (hook) but is the function the script defines (EFX-053).
+	shown := hook
+	if hook == hookDestroyed && trigger == cards.TriggerEquipDestroyed {
+		shown = hookEquipDestroyed
+	}
 	ctx := L.NewTable()
 	ctx.RawSetString("owner", lua.LNumber(owner))
 	ctx.RawSetString("card", c)
@@ -166,7 +172,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
 		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
-			L.RaiseError("draw is not allowed in %s", hook)
+			L.RaiseError("draw is not allowed in %s", shown)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
 		n := intArg(L, "draw", 2, "n", 1, maxDraw)
@@ -184,7 +190,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
 		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate && hook != hookChoice && hook != hookCast && hook != hookSummoned) || !offerTriggers[trigger] {
-			L.RaiseError("offer is only allowed in %s, %s, %s, %s, %s or %s of a destroyed, graveyard, per_turn, from_graveyard, cast or summoned effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hookCast, hookSummoned, hook, trigger)
+			L.RaiseError("offer is only allowed in %s, %s, %s, %s, %s, %s or %s of a destroyed, graveyard, per_turn, from_graveyard, cast, summoned or equip_destroyed effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hookCast, hookSummoned, hookEquipDestroyed, shown, trigger)
 		}
 		step, private := offerArgs(L)
 		api.Offer(step, private)
@@ -193,7 +199,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("hand_cards", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "hand_cards({name|contains|faction, except})", 1)
 		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
-			L.RaiseError("hand_cards is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
+			L.RaiseError("hand_cards is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, shown)
 		}
 		t, ok := L.Get(1).(*lua.LTable)
 		if !ok {
@@ -260,7 +266,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("discard", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "discard(id)", 1)
 		if hook != hookChoice || trigger != cards.TriggerCast {
-			L.RaiseError("discard is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+			L.RaiseError("discard is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
 		}
 		id := stringArg(L, "discard", 1, "id")
 		if err := api.Discard(id); err != nil {
@@ -310,7 +316,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("destroy_spell", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "destroy_spell(player, zone)", 2)
 		if hook != hookChoice || (trigger != cards.TriggerCast && trigger != cards.TriggerPerTurn) {
-			L.RaiseError("destroy_spell is only allowed in %s of a %s or %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, cards.TriggerPerTurn, hook, trigger)
+			L.RaiseError("destroy_spell is only allowed in %s of a %s or %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, cards.TriggerPerTurn, shown, trigger)
 		}
 		player := intArg(L, "destroy_spell", 1, "player", 0, 1)
 		zone := stringArg(L, "destroy_spell", 2, "zone")
@@ -325,7 +331,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("free_slots", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "free_slots(player)", 1)
 		if hook == hookGate || hook == hookCastGate {
-			L.RaiseError("free_slots is not allowed in %s", hook)
+			L.RaiseError("free_slots is not allowed in %s", shown)
 		}
 		p := intArg(L, "free_slots", 1, "player", 0, 1)
 		slots := L.NewTable()
@@ -338,7 +344,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
 		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
-			L.RaiseError("summon_token is not allowed in %s", hook)
+			L.RaiseError("summon_token is not allowed in %s", shown)
 		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
 		slot := intArg(L, "summon_token", 2, "slot", 0, maxSlot)
@@ -365,7 +371,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("count_own_field", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "count_own_field({name|contains|faction, exclude_self})", 1)
 		if hook != hookField {
-			L.RaiseError("count_own_field is only allowed in %s, not in %s", hookField, hook)
+			L.RaiseError("count_own_field is only allowed in %s, not in %s", hookField, shown)
 		}
 		t, ok := L.Get(1).(*lua.LTable)
 		if !ok {
@@ -387,7 +393,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		argCount(L, "has_card(zone, id)", 2)
 		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
 			// It reads hidden cards: only a private decision keeps its options from the opponent.
-			L.RaiseError("has_card is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, hook)
+			L.RaiseError("has_card is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, shown)
 		}
 		zone := zoneArg(L, "has_card", 1)
 		id := stringArg(L, "has_card", 2, "id")
@@ -397,7 +403,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("summon_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_card(zone, id, slot, stance)", 4)
 		if hook != hookChoice {
-			L.RaiseError("summon_card is only allowed in %s, not in %s", hookChoice, hook)
+			L.RaiseError("summon_card is only allowed in %s, not in %s", hookChoice, shown)
 		}
 		zone := zoneArg(L, "summon_card", 1)
 		id := stringArg(L, "summon_card", 2, "id")
@@ -414,7 +420,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("summon_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_self(slot, stance)", 2)
 		if (hook != hookActivate && hook != hookChoice) || trigger != cards.TriggerFromGraveyard {
-			L.RaiseError("summon_self is only allowed in %s or %s of a %s effect, not in %s (trigger %s)", hookActivate, hookChoice, cards.TriggerFromGraveyard, hook, trigger)
+			L.RaiseError("summon_self is only allowed in %s or %s of a %s effect, not in %s (trigger %s)", hookActivate, hookChoice, cards.TriggerFromGraveyard, shown, trigger)
 		}
 		slot := intArg(L, "summon_self", 1, "slot", 0, maxSlot)
 		stance := stringArg(L, "summon_self", 2, "stance")
@@ -429,7 +435,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "add_atk(n)", 1)
 		if (hook != hookKill && hook != hookActivate) || (trigger != cards.TriggerKill && trigger != cards.TriggerPerTurn) {
-			L.RaiseError("add_atk is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerPerTurn, hook, trigger)
+			L.RaiseError("add_atk is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerPerTurn, shown, trigger)
 		}
 		n := intArg(L, "add_atk", 1, "n", 1, maxATKGain)
 		if err := api.AddATK(n); err != nil {
@@ -446,14 +452,14 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		switch L.GetTop() {
 		case 1:
 			if (hook != hookKill && hook != hookTurnEnd && hook != hookTurnStart) || (trigger != cards.TriggerKill && trigger != cards.TriggerTurnEnd && trigger != cards.TriggerTurnStart) {
-				L.RaiseError("add_counter is only allowed for a %s, %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, cards.TriggerTurnStart, hook, trigger)
+				L.RaiseError("add_counter is only allowed for a %s, %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, cards.TriggerTurnStart, shown, trigger)
 			}
 			if err := api.AddCounter(counterKindArg(L, "add_counter")); err != nil {
 				L.RaiseError("add_counter: %v", err)
 			}
 		case 2:
 			if hook != hookChoice || trigger != cards.TriggerCast {
-				L.RaiseError("add_counter(kind, slot) is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+				L.RaiseError("add_counter(kind, slot) is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
 			}
 			kind := counterKindArg(L, "add_counter")
 			slot := intArg(L, "add_counter", 2, "slot", 0, maxSlot)
@@ -468,7 +474,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "pay_hp(n)", 1)
 		if hook != hookActivate && hook != hookCast {
-			L.RaiseError("pay_hp is only allowed in %s or %s, not in %s", hookActivate, hookCast, hook)
+			L.RaiseError("pay_hp is only allowed in %s or %s, not in %s", hookActivate, hookCast, shown)
 		}
 		n := intArg(L, "pay_hp", 1, "n", 1, maxHPPayment)
 		if err := api.PayHP(n); err != nil {
@@ -480,7 +486,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		switch L.GetTop() {
 		case 0:
 			if hook != hookActivate || trigger != cards.TriggerPerTurn {
-				L.RaiseError("grant_extra_attack is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, hook, trigger)
+				L.RaiseError("grant_extra_attack is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, shown, trigger)
 			}
 			if err := api.GrantExtraAttack(); err != nil {
 				L.RaiseError("grant_extra_attack: %v", err)
@@ -488,7 +494,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		case 1:
 			// EFX-035: a cast spell's choice gives one own unit one more attack this turn.
 			if hook != hookChoice || trigger != cards.TriggerCast {
-				L.RaiseError("grant_extra_attack(slot) is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+				L.RaiseError("grant_extra_attack(slot) is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
 			}
 			slot := intArg(L, "grant_extra_attack", 1, "slot", 0, maxSlot)
 			if err := api.GrantExtraAttackAt(slot); err != nil {
@@ -509,7 +515,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		switch hook {
 		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookCast:
 		default:
-			L.RaiseError("heal is not allowed in %s", hook)
+			L.RaiseError("heal is not allowed in %s", shown)
 		}
 		n := intArg(L, "heal", 1, "n", 1, maxHeal)
 		L.Push(lua.LNumber(api.Heal(n)))
@@ -520,7 +526,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		switch hook {
 		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookHeal:
 		default:
-			L.RaiseError("damage is not allowed in %s", hook)
+			L.RaiseError("damage is not allowed in %s", shown)
 		}
 		n := intArg(L, "damage", 1, "n", 1, engine.MaxEffectDamage)
 		L.Push(lua.LNumber(api.Damage(n)))
@@ -529,7 +535,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("end_attacks", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "end_attacks()", 0)
 		if hook != hookActivate || trigger != cards.TriggerPerTurn {
-			L.RaiseError("end_attacks is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, hook, trigger)
+			L.RaiseError("end_attacks is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, shown, trigger)
 		}
 		if err := api.EndAttacks(); err != nil {
 			L.RaiseError("end_attacks: %v", err)
@@ -549,7 +555,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)
 		if hook != hookChoice {
-			L.RaiseError("sacrifice_self is only allowed in %s, not in %s", hookChoice, hook)
+			L.RaiseError("sacrifice_self is only allowed in %s, not in %s", hookChoice, shown)
 		}
 		if err := api.SacrificeSelf(); err != nil {
 			L.RaiseError("sacrifice_self: %v", err)
@@ -562,7 +568,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"()", 0)
 			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap {
-				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, hook)
+				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, shown)
 			}
 			out := L.NewTable()
 			for _, u := range read() {
@@ -584,7 +590,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("lock_attack", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "lock_attack(slot)", 1)
 		if hook != hookChoice || trigger != cards.TriggerCast {
-			L.RaiseError("lock_attack is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+			L.RaiseError("lock_attack is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
 		}
 		slot := intArg(L, "lock_attack", 1, "slot", 0, maxSlot)
 		if err := api.LockAttack(slot); err != nil {
@@ -595,7 +601,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("sacrifice", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice(slot)", 1)
 		if hook != hookChoice || trigger != cards.TriggerPerTurn {
-			L.RaiseError("sacrifice is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerPerTurn, hook, trigger)
+			L.RaiseError("sacrifice is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerPerTurn, shown, trigger)
 		}
 		slot := intArg(L, "sacrifice", 1, "slot", 0, maxSlot)
 		def, err := api.Sacrifice(slot)
