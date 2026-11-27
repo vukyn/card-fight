@@ -77,8 +77,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-049` | done | `ctx.grave_cards{name / contains / faction}` reads the owner's public graveyard in every hook, `can_cast` included (Lua API v22), closed 2026-11-27; Dragon Tomb (no 48) |
 | `EFX-050` | done | A turn-start trigger `turn_start` ("Đầu lượt", hook `on_turn_start`, Lua API v28) with Cuối lượt's powers, closed 2026-11-28; Goblin Drummer (no 55) ships |
 | `EFX-051` | done | The three attack-lock cases have tests (Thu hồi then a real summon, a plain locked flyer, the Binding Roots gate end to end), closed 2026-11-28 |
-| `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
-| `EFX-053` | open | Equip-trigger loose ends from the `EFX-048` review: misleading messages, a mid-detach note, four test gaps |
+| `EFX-052` | done | `attackLocked` no longer reads a never-locked unit as locked in turn 0, closed 2026-11-28 |
+| `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
@@ -168,26 +168,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
-
-- [ ] `EFX-052` **`attackLocked` answers true at turn 0 for a unit that was never locked.**
-      Raised 2026-11-27 by the final review of `EFX-038`. `g.turn <= u.AttackLockTurn` is `0 <= 0` in `PhaseSetup` (turn 0). Unreachable today: no unit exists before turn 1, so nothing reads it there. Fix when touched: `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`.
-      → `internal/engine/effects.go` (`attackLocked`).
-
-- [ ] `EFX-053` **The equip trigger shipped with small loose ends the `EFX-048` review found.**
-      Raised 2026-11-28 by the final review of `EFX-048` (deferred minors). None changes play today. Unmeasured beyond reading the code.
-      - **Messages name the wrong thing.**
-        - `on_equip_destroyed` runs under the `on_destroyed` ctx (`OnEquipDestroyed`, a ruling), so a refused call logs "… not in on_destroyed" while the log prefix says `on_equip_destroyed`.
-        - The `offer` refusal text still omits `equip_destroyed` from its trigger list.
-        - A `cast` effect on an equip loads with "trigger \"cast\" is for equips only", which is false for `cast`. Split it like the environment message.
-      - **The hook runs mid-detach.** `leaveField` calls `onEquip` while later equips still point `EquipTo` at the slot just emptied. A future equip hook that calls `summon_token` into that slot would briefly "wear" them (`equipBonus`, `effectiveUndying`, taunt). Collect the attached zones before the first hook, or note it. Harmless now: Seed of Life only heals.
-      - **Test gaps:**
-        - Order step 3 (the monster's own Bị phá and Xuống mộ after the equip hooks) is unasserted; the engine fakes use monsters with no effects.
-        - An `offer` from the equip hook opening a decision (equip as source, no source unit) is not covered end to end.
-        - The token case of `TestSeedOfLifeOnlyOnForest` is missing.
-        - Sylvan Sovereign answering the Seed heal is not covered.
-        - `TestEquipTriggerValidated` asserts only that the error names `"x"`.
-        - The `equipCall.logLen` field is recorded and never asserted.
-      → `internal/effects/effects.go`, `internal/effects/sandbox.go`, `internal/cards/cards.go`, `internal/engine/field_spells.go`, `internal/engine/equip_trigger_test.go`, `internal/cards/equip_trigger_test.go`, `internal/effects/seed_of_life_test.go`.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.

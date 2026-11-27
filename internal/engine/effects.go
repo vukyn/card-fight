@@ -839,8 +839,9 @@ func (a effectAPI) LockAttack(slot int) error {
 	return nil
 }
 
-// attackLocked reports whether u's attack lock (EffectAPI.LockAttack) is active this turn.
-func (g *Game) attackLocked(u *Unit) bool { return g.turn <= u.AttackLockTurn }
+// attackLocked reports whether u's attack lock (EffectAPI.LockAttack) is active this turn. A lock
+// always ends in turn 1 or later, so 0 means never locked (EFX-052: not "locked in turn 0").
+func (g *Game) attackLocked(u *Unit) bool { return u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn }
 
 func (a effectAPI) AddCounter(kind string) error {
 	switch {

@@ -47,6 +47,26 @@ func TestOnEquipDestroyedRefusesOthers(t *testing.T) {
 	}
 }
 
+// TestOnEquipDestroyedErrorsNameTheHook (EFX-053): the hook runs with on_destroyed's permissions,
+// but a refused call names on_equip_destroyed, the function the script defines.
+func TestOnEquipDestroyedErrorsNameTheHook(t *testing.T) {
+	r, l := loadTriggers(t, "function on_equip_destroyed(ctx) ctx.add_atk(1) end\n", cards.TriggerEquipDestroyed)
+	r.OnEquipDestroyed(&recAPI{}, 0, equipProbe())
+	if got := l.text(); !strings.Contains(got, "not in on_equip_destroyed") || strings.Contains(got, "not in on_destroyed") {
+		t.Fatalf("log %q, want the refusal to name on_equip_destroyed", got)
+	}
+}
+
+// TestOfferRefusalListsEquipTrigger (EFX-053): offer is allowed for an equip_destroyed effect, so
+// its refusal text lists that trigger and hook too.
+func TestOfferRefusalListsEquipTrigger(t *testing.T) {
+	r, l := loadTriggers(t, "function on_kill(ctx) ctx.offer() end\n", cards.TriggerKill)
+	r.OnKill(&recAPI{}, 0, equipProbe())
+	if got := l.text(); !strings.Contains(got, "equip_destroyed effect") || !strings.Contains(got, "on_equip_destroyed") {
+		t.Fatalf("log %q, want equip_destroyed and on_equip_destroyed in the allowed list", got)
+	}
+}
+
 func TestOnEquipDestroyedLoadRules(t *testing.T) {
 	for name, tc := range map[string]struct {
 		src      string

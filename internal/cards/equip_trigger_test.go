@@ -33,20 +33,21 @@ func TestEquipTriggerValidated(t *testing.T) {
     rarity: common
     printings: [{style: normal}]
 ` + equipTriggerLines
-	for name, yml := range map[string]string{
-		"no effect, no grant":   fieldSpell("equip", forestEquip, textLine),
-		"destroyed on an equip": fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "destroyed", 1)),
-		"two effects":           fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "]\n", ", {trigger: kill, text: \"x\"}]\n", 1)),
-		"on a monster":          monster,
-		"on an instant":         spellCard("") + "",
-		"on an environment":     fieldSpell("environment", envData, textLine+equipTriggerLines),
+	onEquip := `is an equip spell and its effects may only use trigger "equip_destroyed"`
+	forEquips := `trigger "equip_destroyed" is for equips only`
+	for name, tc := range map[string]struct{ yml, want string }{
+		"no effect, no grant":   {fieldSpell("equip", forestEquip, textLine), "needs equip: {atk}, {undying} or {taunt: true}"},
+		"destroyed on an equip": {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "destroyed", 1)), onEquip + `, not "destroyed"`},
+		// EFX-053: a cast effect on an equip used to read "trigger cast is for equips only".
+		"cast on an equip":  {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "cast", 1)), onEquip + `, not "cast"`},
+		"two effects":       {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "]\n", ", {trigger: kill, text: \"x\"}]\n", 1)), "may list exactly one equip_destroyed effect"},
+		"on a monster":      {monster, forEquips},
+		"on an instant":     {strings.Replace(spellCard(""), "{trigger: cast, text: \"Rút 1 lá.\"}", "{trigger: equip_destroyed, text: \"Rút 1 lá.\"}", 1), forEquips},
+		"on an environment": {fieldSpell("environment", envData, textLine+equipTriggerLines), forEquips},
 	} {
-		if name == "on an instant" {
-			yml = strings.Replace(spellCard(""), "{trigger: cast, text: \"Rút 1 lá.\"}", "{trigger: equip_destroyed, text: \"Rút 1 lá.\"}", 1)
-		}
-		_, _, _, err := LoadPool(tokenDir(t, yml))
-		if err == nil || !strings.Contains(err.Error(), `"x"`) {
-			t.Errorf("%s: err %v, want a load error naming card x", name, err)
+		_, _, _, err := LoadPool(tokenDir(t, tc.yml))
+		if err == nil || !strings.Contains(err.Error(), `"x"`) || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: err %v, want a load error naming card x with %q", name, err, tc.want)
 		}
 	}
 }

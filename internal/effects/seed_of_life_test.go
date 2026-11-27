@@ -81,6 +81,34 @@ func TestSeedOfLifeNotWhenGustDestroysIt(t *testing.T) {
 	}
 }
 
+// TestSeedOfLifeHealFeedsSovereign (EFX-053): the Seed's heal is a heal like any other, so Sylvan
+// Sovereign makes the opponent lose the HP it restored.
+func TestSeedOfLifeHealFeedsSovereign(t *testing.T) {
+	pool, _ := loadReal(t)
+	d0 := append([]engine.Card{sovereign(pool, 5)}, shipped(t, "elf_archer", "seed_of_life")...)
+	g := spellDuel(t, d0, []engine.Card{ogre})
+	playHand(t, g, 0, "sylvan_sovereign", "summon:%d:0:attack")
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "ogre", "summon:%d:0:attack")
+	mustApply(t, g, 1, "end_turn")
+	playHand(t, g, 0, "elf_archer", "summon:%d:1:attack")
+	playHand(t, g, 0, "seed_of_life", "cast:%d:1")
+	mustApply(t, g, 0, "end_turn")
+	mustApply(t, g, 1, "to_battle")
+	opp := g.View(1).Me.HP
+	evs := mustApply(t, g, 1, "attack:0:1")
+	healed := 0
+	for _, e := range evs {
+		if e.Type == engine.EvHeal && e.Card != nil && e.Card.ID == "seed_of_life" {
+			healed = e.Amount
+		}
+	}
+	dmg, n := sovereignDamage(evs)
+	if healed == 0 || dmg != healed || n != 1 || g.View(1).Me.HP != opp-healed {
+		t.Fatalf("seed healed %d, sovereign dealt %d in %d events, opponent %d (was %d)", healed, dmg, n, g.View(1).Me.HP, opp)
+	}
+}
+
 func TestSeedOfLifeOnlyOnForest(t *testing.T) {
 	g := spellDuel(t, shipped(t, "slime", "elf_archer", "seed_of_life"), []engine.Card{ogre})
 	playHand(t, g, 0, "slime", "summon:%d:0:attack")
@@ -88,9 +116,18 @@ func TestSeedOfLifeOnlyOnForest(t *testing.T) {
 		t.Fatalf("targets beside a faction-less Slime: %v", got)
 	}
 	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "ogre", "summon:%d:0:attack")
 	mustApply(t, g, 1, "end_turn")
+	// EFX-053: the Slime dies on the Ogre and leaves a token in slot 0, which is never a target.
+	mustApply(t, g, 0, "to_battle")
+	mustApply(t, g, 0, "attack:0:0")
+	mustApply(t, g, 0, "choose:defense:0")
+	if u := g.View(0).Me.Field[0]; u == nil || !u.Card.Token {
+		t.Fatalf("slot 0 %+v, want the Slime token", u)
+	}
+	mustApply(t, g, 0, "end_battle")
 	playHand(t, g, 0, "elf_archer", "summon:%d:1:attack")
 	if got := equipTargets(t, g, "seed_of_life"); !slices.Equal(got, []string{"1"}) {
-		t.Fatalf("targets %v, want only the Elf Archer in slot 1", got)
+		t.Fatalf("targets %v, want only the Elf Archer in slot 1 (not the token in slot 0)", got)
 	}
 }
