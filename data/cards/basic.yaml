@@ -722,7 +722,9 @@ cards:
           text: "Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck."
     printings:
       - style: normal
+        image: baby_goblin.webp
       - style: foil
+        image: baby_goblin.webp
 tokens:
   - id: slime_token
     name: Baby Slime

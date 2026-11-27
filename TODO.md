@@ -253,7 +253,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | shipped (2026-11-27; `EFX-039` on-summon trigger, `EFX-043` the term; card no 37, no art yet) |
+      | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | shipped (2026-11-27; `EFX-039` on-summon trigger, `EFX-043` the term; card no 37, art added 2026-11-27) |
       | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | shipped (2026-11-27) |
       | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | shipped (2026-11-27; `EFX-044` activating an environment; card no 36, art added) |
       | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | `EFX-041` shipped (equip limited to a faction); not yet added |

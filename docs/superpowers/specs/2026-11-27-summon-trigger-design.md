@@ -29,11 +29,11 @@ trigger. `EFX-043` already marks a normal summon (`Event.Normal` on the `summon`
 - **Lua permissions** in `on_summoned` (like `on_destroyed`): `offer` (queues a decision opened after
   the action, as today), `draw`, `summon_token`, `heal`, `damage`, and the read-only getters. Not
   `add_atk`, `add_counter`, `pay_hp`, `sacrifice*`, `summon_card` / `summon_self` (those stay in
-  `on_choice`). `ctx.self_slot` is available in the choice hooks of a decision it offered, as for any
-  field source.
+  `on_choice`). An offer from `on_summoned` carries no source unit (controller ruling), so
+  `ctx.self_slot`, `counter` and `sacrifice_self` are unavailable in its choice hooks.
 - **Engine side:** a new optional interface `engine.SummonEffects{ OnSummoned(api EffectAPI, owner
   PlayerID, card Card) }` asserted like `CastGate` (no new method on `engine.Effects`); hook kind
-  `hookSummoned`. Lua API comment → v18.
+  `hookSummoned`. Lua API comment → v19 (EFX-044 took v18).
 
 ## The card
 

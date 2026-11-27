@@ -25,8 +25,8 @@ func TestBabyGoblinTextMatchesData(t *testing.T) {
 	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: "summoned", Text: babyGoblinText}}) || !r.Handles("baby_goblin") {
 		t.Errorf("effects %+v handled %v", c.Effects, r.Handles("baby_goblin"))
 	}
-	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal"}) || m.Printings[1] != (cards.Printing{Style: "foil"}) {
-		t.Errorf("printings %+v, want normal then foil, no image", m.Printings)
+	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: "baby_goblin.webp"}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: "baby_goblin.webp"}) {
+		t.Errorf("printings %+v, want normal then foil, both with the art", m.Printings)
 	}
 }
 

@@ -8,6 +8,13 @@ type summonFake struct {
 	calls  []Card
 	owners []PlayerID
 	run    func(api EffectAPI)
+	grave  func(api EffectAPI, c Card)
+}
+
+func (f *summonFake) OnGraveyard(api EffectAPI, _ PlayerID, c Card) {
+	if f.grave != nil {
+		f.grave(api, c)
+	}
 }
 
 func (f *summonFake) OnSummoned(api EffectAPI, owner PlayerID, c Card) {
@@ -160,5 +167,53 @@ func TestSummonedHookKindPermissions(t *testing.T) {
 	}
 	if queued != 1 {
 		t.Fatal("offer not accepted")
+	}
+}
+
+// summonWithGraveFodder summons "gob" over a sacrificed card whose Xuống mộ runs grave.
+func summonWithGraveFodder(t *testing.T, grave func(g *Game, api EffectAPI)) (*Game, *summonFake, []Event) {
+	t.Helper()
+	g := setup(t)
+	f := newSummonFake("gob", "fodder")
+	g.effects = f
+	f.grave = func(api EffectAPI, _ Card) { grave(g, api) }
+	fodder := &Unit{Card: Card{ID: "fodder", Name: "fodder", ATK: 1, DEF: 1, Effects: []Effect{{Trigger: "graveyard", Text: "x"}}}, Stance: StanceAttack, SummonedTurn: 1}
+	g.setField(0, fodder)
+	c := summonedCard("gob")
+	c.Cost = Cost{Sacrifice: 1}
+	g.hands[0] = []Card{c}
+	evs := mustApply(t, g, 0, "summon:0:0:attack:0")
+	return g, f, evs
+}
+
+func summonedEffectEvents(evs []Event) int {
+	n := 0
+	for _, e := range evs {
+		if e.Type == EvEffect && e.Detail == TriggerSummoned {
+			n++
+		}
+	}
+	return n
+}
+
+func TestSummonedNotAfterGameOver(t *testing.T) {
+	g, f, evs := summonWithGraveFodder(t, func(g *Game, api EffectAPI) {
+		g.hp[1] = 1
+		api.Damage(2)
+	})
+	if _, over := g.Winner(); !over {
+		t.Fatal("game should be over")
+	}
+	if len(f.calls) != 0 || summonedEffectEvents(evs) != 0 {
+		t.Fatalf("summoned fired after game over: calls %d", len(f.calls))
+	}
+}
+
+func TestSummonedNotWhenUnitLeftItsSlot(t *testing.T) {
+	_, f, evs := summonWithGraveFodder(t, func(g *Game, _ EffectAPI) {
+		g.fields[0][0] = nil
+	})
+	if len(f.calls) != 0 || summonedEffectEvents(evs) != 0 {
+		t.Fatalf("summoned fired for a unit that left: calls %d", len(f.calls))
 	}
 }
