@@ -114,6 +114,10 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(" úp "), mine && e.card?.name ? card(e.card.name) : plain("một lá"));
 		case "trap":
 			return line(who, plain(" kích hoạt bẫy "), name);
+		case "attack_cancel":
+			// A trap cancelled the declared attack (EFX-034): no `attack` line follows. `detail` "defense" = the
+			// attacker was sent to Phòng thủ.
+			return line(plain("Đòn tấn công của "), name, plain(" bị huỷ"), ...(e.detail === "defense" ? [plain("; "), name, plain(" chuyển sang thế Phòng thủ")] : []));
 		case "damage":
 			// e.player is the victim. A `card` marks effect damage (battle damage has none): its owner, the other seat, deals it.
 			if (e.card) {

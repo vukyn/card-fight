@@ -42,6 +42,8 @@ describe("describeEvent", () => {
 		["trap fired, mine", ev({ type: "trap", card: oath, zone: "0" }), 0, "Bạn kích hoạt bẫy Ancient Oath"],
 		["trap fired, theirs", ev({ type: "trap", player: 1, card: oath, zone: "2" }), 0, "Claude kích hoạt bẫy Ancient Oath"],
 		["attack under a trap", ev({ type: "attack", player: 1, card: wolf, target: slime, attacker_mod: -3 }), 0, "Claude: Wolf Pup tấn công Slime (ATK −3 do bẫy)"],
+		["attack cancelled to defense", ev({ type: "attack_cancel", player: 1, card: wolf, slot: 0, detail: "defense" }), 0, "Đòn tấn công của Wolf Pup bị huỷ; Wolf Pup chuyển sang thế Phòng thủ"],
+		["attack cancelled", ev({ type: "attack_cancel", card: slime, slot: 1 }), 0, "Đòn tấn công của Slime bị huỷ"],
 		["trap window opens", ev({ type: "decision", card: { type: "trap" } as Card, detail: "open", trigger: "attacked" }), 0, "Chờ Bạn phản hồi đòn tấn công"],
 		["trap window answered", ev({ type: "decision", card: { type: "trap" } as Card, detail: "trap:0", trigger: "attacked", label: "Ancient Oath" }), 0, "Bạn chọn: Ancient Oath"],
 		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lucky Rummage: Bỏ 1 lá trên tay, rồi rút 2 lá."],
