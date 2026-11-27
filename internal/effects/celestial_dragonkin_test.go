@@ -24,7 +24,7 @@ func TestCelestialDragonkinData(t *testing.T) {
 	if p := c.Cost.Presence; p == nil || *p != (engine.Presence{Faction: "dragon"}) || c.Cost.Sacrifice != 0 || c.Cost.HP != 0 {
 		t.Errorf("cost %+v", c.Cost)
 	}
-	if len(m.Printings) != 2 || m.Printings[0].Style != "normal" || m.Printings[1].Style != "foil" {
+	if len(m.Printings) != 2 || m.Printings[0].Style != "normal" || m.Printings[1].Style != "foil" || m.Printings[0].Image != "celestial_dragonkin.webp" || m.Printings[1].Image != "celestial_dragonkin.webp" {
 		t.Errorf("printings %+v", m.Printings)
 	}
 }

@@ -846,7 +846,9 @@ cards:
       presence: { faction: dragon }
     printings:
       - style: normal
+        image: celestial_dragonkin.webp
       - style: foil
+        image: celestial_dragonkin.webp
 tokens:
   - id: slime_token
     name: Baby Slime
