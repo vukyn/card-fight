@@ -12,8 +12,10 @@ export type ServerMsg =
 			agent_status: AgentState | null;
 			chat: ChatLine[];
 			chat_status: ChatStatus;
+			/** While your trap window is open: when the server skips it for you (unix ms). */
+			decision_deadline?: number;
 	  }
-	| { type: "state"; view: PlayerView; legal: Action[] }
+	| { type: "state"; view: PlayerView; legal: Action[]; decision_deadline?: number }
 	| { type: "entries"; entries: GameEvent[] }
 	| { type: "agent"; item: AgentItem }
 	| { type: "agent_status"; status: AgentState }

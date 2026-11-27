@@ -31,6 +31,11 @@ export type BoardEffect =
 	 * environment zone). `handIdx` / `handCount` as for a summon: only for your own cast.
 	 */
 	| { kind: "cast"; owner: EffectOwner; to: CursorPos; card: Card; handIdx?: number; handCount?: number }
+	/**
+	 * A card set face down from its owner's hand into the Phép/Bẫy zone `to`. `faceDown` flights show the back all
+	 * the way and carry no card (the opponent's set); your own shows its face, with `handIdx` / `handCount` as for a cast.
+	 */
+	| { kind: "set"; owner: EffectOwner; to: CursorPos; faceDown: boolean; card?: Card; handIdx?: number; handCount?: number }
 	/** The owner's deck was shuffled (match start, or a card taken from the deck by an effect). */
 	| { kind: "shuffle"; owner: EffectOwner }
 	/** Bất tử kept the unit in slot `at`: its shield flashes, or breaks when that was the last save (FieldZone, not EffectsLayer). */
@@ -142,6 +147,27 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 					if (handIdx !== undefined) Object.assign(effect, { handIdx, handCount: hand.length });
 				}
 				effects.push(effect);
+				break;
+			}
+			case "set": {
+				const to = zonePos(owner, entry.zone);
+				if (!to) break;
+				if (owner === "opponent") {
+					effects.push({ kind: "set", owner, to, faceDown: true });
+					break;
+				}
+				if (!entry.card) break;
+				const effect: BoardEffect = { kind: "set", owner, to, card: entry.card, faceDown: false };
+				const hand = before.me.hand ?? [];
+				const handIdx = leftHand(hand, step.view.me.hand ?? [], entry.card.id);
+				if (handIdx !== undefined) Object.assign(effect, { handIdx, handCount: hand.length });
+				effects.push(effect);
+				break;
+			}
+			case "trap": {
+				// A fired trap is revealed and goes to its owner's graveyard; no `destroy` event follows.
+				const from = zonePos(owner, entry.zone);
+				if (from && entry.card) effects.push({ kind: "destroy", from, owner, card: entry.card });
 				break;
 			}
 			case "summon": {

@@ -36,7 +36,8 @@ export function replayMarks(step: Step): ReplayMarks | undefined {
 		step.entries.find((entry) => byAgent(entry) && (AGENT_MOVES.has(entry.type) || entry.type === "end_turn")) ??
 		[...step.entries].reverse().find((entry) => byAgent(entry) && !!entry.reason);
 
-	const attack = step.entries.find((entry) => entry.type === "attack" && byAgent(entry));
+	// A declared attack (paused for your trap window) points the same way as the battle that may follow.
+	const attack = step.entries.find((entry) => (entry.type === "attack" || entry.type === "declare") && byAgent(entry));
 	if (attack) {
 		const prior = step.before ?? step.view;
 		const fromIdx = slotOf(prior.opponent.field, attack.card?.id);
@@ -52,6 +53,9 @@ export function replayMarks(step: Step): ReplayMarks | undefined {
 	// A field spell Claude cast points at the zone it now holds.
 	const cast = step.entries.find((entry) => entry.type === "cast" && byAgent(entry) && zonePos("opponent", entry.zone) !== undefined);
 	if (cast) return { event, usedCard: cast.card, from: zonePos("opponent", cast.zone) };
+	// A set card stays hidden: only its zone is marked.
+	const set = step.entries.find((entry) => entry.type === "set" && byAgent(entry) && zonePos("opponent", entry.zone) !== undefined);
+	if (set) return { event, usedCard: undefined, from: zonePos("opponent", set.zone) };
 
 	const used = step.entries.find((entry) => (entry.type === "summon" || entry.type === "change_stance") && byAgent(entry));
 	// A summon names its slot; a stance change is found by card id.

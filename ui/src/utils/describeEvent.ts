@@ -97,7 +97,23 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "change_stance":
 			return line(who, plain(" đổi "), name, plain(` sang ${e.detail ?? ""}`));
 		case "attack":
-			return line(who, plain(": "), name, plain(" tấn công "), e.target ? card(e.target.name) : plain("trực tiếp"), ...(e.mod ? [plain(` (với ${e.mod.replaceAll("-", "−")})`)] : []));
+			return line(
+				who,
+				plain(": "),
+				name,
+				plain(" tấn công "),
+				e.target ? card(e.target.name) : plain("trực tiếp"),
+				...(e.mod ? [plain(` (với ${e.mod.replaceAll("-", "−")})`)] : []),
+				...(e.attacker_mod ? [plain(` (ATK ${String(e.attacker_mod).replace("-", "−")} do bẫy)`)] : []),
+			);
+		case "declare":
+			// The attack waits for the defender's trap window; the battle's own `attack` line follows if it goes on.
+			return line(who, plain(": "), name, plain(" tuyên bố tấn công "), e.target ? card(e.target.name) : plain("trực tiếp"));
+		case "set":
+			// The other seat's copy carries a blank card: a set card is never named to the opponent.
+			return line(who, plain(" úp "), mine && e.card?.name ? card(e.card.name) : plain("một lá"));
+		case "trap":
+			return line(who, plain(" kích hoạt bẫy "), name);
 		case "damage":
 			// e.player is the victim. A `card` marks effect damage (battle damage has none): its owner, the other seat, deals it.
 			if (e.card) {
@@ -131,6 +147,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(name, plain(` tự huỷ (${label ?? id})`));
 		}
 		case "decision": {
+			// A trap window's card is blank: the line names the window, never a card.
+			if (e.detail === "open" && e.trigger === "attacked" && !e.card?.name) return line(plain("Chờ "), who, plain(" phản hồi đòn tấn công"));
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
 			const written = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;

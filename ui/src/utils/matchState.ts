@@ -11,6 +11,8 @@ export interface MatchState {
 	chatStatus: ChatStatus;
 	error?: string;
 	connection: Connection;
+	/** While your trap window is open: when the server skips it for you (unix ms); absent otherwise. */
+	decisionDeadline?: number;
 }
 
 export const initialMatchState: MatchState = {
@@ -38,9 +40,10 @@ export function reduceMatch(state: MatchState, message: ServerMsg): MatchState {
 				chat: message.chat ?? [],
 				chatStatus: message.chat_status ?? initialMatchState.chatStatus,
 				error: undefined,
+				decisionDeadline: message.decision_deadline,
 			};
 		case "state":
-			return { ...state, view: message.view, legal: message.legal };
+			return { ...state, view: message.view, legal: message.legal, decisionDeadline: message.decision_deadline };
 		case "entries":
 			// A successful play clears a stale error, as the legacy client did.
 			return { ...state, log: [...state.log, ...message.entries], error: undefined };

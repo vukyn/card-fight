@@ -28,11 +28,13 @@ type Placed = (
 	| { kind: "hit"; at: string; rect: DOMRect; amount: number }
 	| { kind: "heal"; at: string; rect: DOMRect; amount: number }
 	| {
-			kind: "destroy" | "draw" | "summon" | "return" | "cast";
+			kind: "destroy" | "draw" | "summon" | "return" | "cast" | "set";
 			owner: EffectOwner;
 			from: DOMRect;
 			to: DOMRect;
 			card?: Card;
+			/** A set card that stays face down all the way (the opponent's): its back flies, never its face. */
+			faceDown?: boolean;
 			/** A spell zone it lands in (a cast) or leaves (a spell destroyed): under reduced motion that zone fades instead. */
 			zone?: DOMRect;
 	  }
@@ -119,12 +121,15 @@ function place(effects: BoardEffect[], root: Element, handLength: number): Place
 				if (deck) placed.push({ kind: "shuffle", owner: effect.owner, rect: deck, delay: flightsEnd() });
 				break;
 			}
-			case "cast": {
-				// A field spell: from its place in your hand row (Claude's hand counter) to its zone.
+			case "cast":
+			case "set": {
+				// A field spell or a set card: from its place in your hand row (Claude's hand counter) to its zone.
 				const hand = rect(ANCHOR.hand(effect.owner));
 				const to = rect(targetSelector(effect.to));
 				const from = hand && effect.handIdx !== undefined && effect.handCount ? new DOMRect(hand.left + ((effect.handIdx + 0.5) * hand.width) / effect.handCount, hand.top, 0, hand.height) : hand;
-				if (from && to) placed.push({ kind: "cast", owner: effect.owner, from, to, card: effect.card, zone: to, delay: 0 });
+				if (!from || !to) break;
+				if (effect.kind === "set") placed.push({ kind: "set", owner: effect.owner, from, to, card: effect.card, faceDown: effect.faceDown, zone: to, delay: 0 });
+				else placed.push({ kind: "cast", owner: effect.owner, from, to, card: effect.card, zone: to, delay: 0 });
 				break;
 			}
 			case "summon": {
@@ -155,8 +160,9 @@ const centre = (box: DOMRect) => ({ x: box.left + box.width / 2, y: box.top + bo
  * flies face down and turns face up only for the second half, as it lands: the card is public
  * once it is on the field, never before.
  */
-function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" | "return" | "cast" }>; catalog?: Record<string, CardInfo> }) {
-	// A card from Claude's hand is hidden until it lands on the table (a summon or a field spell's cast).
+function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "draw" | "summon" | "return" | "cast" | "set" }>; catalog?: Record<string, CardInfo> }) {
+	// A card from Claude's hand is hidden until it lands on the table (a summon or a field spell's cast);
+	// a face-down set never turns (it carries no card).
 	const hiddenUntilLanding = (item.kind === "summon" || item.kind === "cast") && item.owner === "opponent";
 	const [landed, setLanded] = useState(!hiddenUntilLanding);
 	useEffect(() => {
@@ -166,18 +172,19 @@ function Flight({ item, catalog }: { item: Extract<Placed, { kind: "destroy" | "
 	}, [hiddenUntilLanding]);
 	const from = centre(item.from);
 	const to = centre(item.to);
-	const shown = landed ? item.card : undefined;
+	const shown = landed && !item.faceDown ? item.card : undefined;
 	const art = shown ? cardArt(catalog ?? {}, shown) : undefined;
 	const vector = { "--fly-x": `${to.x - from.x}px`, "--fly-y": `${to.y - from.y}px` } as CSSProperties;
 	return (
 		<Box
 			data-effect={item.kind}
 			data-owner={item.owner}
+			data-face-down={item.faceDown ? true : undefined}
 			position="fixed"
 			left={`${from.x - CARD.w / 2}px`}
 			top={`${from.y - CARD.h / 2}px`}
 			style={vector}
-			animationName={item.kind === "summon" || item.kind === "cast" ? "boardSummon" : "boardFly"}
+			animationName={item.kind === "summon" || item.kind === "cast" || item.kind === "set" ? "boardSummon" : "boardFly"}
 			animationDuration={`${EFFECT_MS}ms`}
 			animationDelay={`${item.delay}ms`}
 			animationTimingFunction="ease-in-out"
@@ -239,9 +246,9 @@ function Shuffle({ item, reduced }: { item: Extract<Placed, { kind: "shuffle" }>
  * A spell zone under reduced motion, instead of a flight: a highlight over the zone fades in as a
  * cast card arrives there, or fades out as a destroyed one leaves it.
  */
-function ZoneFade({ item }: { item: { kind: "destroy" | "cast"; owner: EffectOwner; zone: DOMRect } }) {
+function ZoneFade({ item }: { item: { kind: "destroy" | "cast" | "set"; owner: EffectOwner; zone: DOMRect } }) {
 	const { zone } = item;
-	const arriving = item.kind === "cast";
+	const arriving = item.kind !== "destroy";
 	return (
 		<Box
 			data-effect="zone-fade"
@@ -390,7 +397,7 @@ export function EffectsLayer({ effects, reducedMotion, catalog, handLength }: Ef
 				// The heal number shows under reduced motion too, fading in.
 				if (item.kind === "heal") return moving ? <Heal key={key} item={item} reduced={reduced} /> : null;
 				// A spell zone fades under reduced motion instead of flying.
-				if ((item.kind === "cast" || item.kind === "destroy") && item.zone && reduced) return moving ? <ZoneFade key={key} item={{ kind: item.kind, owner: item.owner, zone: item.zone }} /> : null;
+				if ((item.kind === "cast" || item.kind === "set" || item.kind === "destroy") && item.zone && reduced) return moving ? <ZoneFade key={key} item={{ kind: item.kind, owner: item.owner, zone: item.zone }} /> : null;
 				if (!motionOn) return null;
 				if (item.kind === "hit") return <Hit key={key} item={item} />;
 				return <Flight key={key} item={item} catalog={catalog} />;

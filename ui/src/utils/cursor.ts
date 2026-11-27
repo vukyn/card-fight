@@ -88,7 +88,7 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 	const myField: number[] = [];
 	const buttons: number[] = [];
 	for (const a of legal) {
-		if (a.type === "summon" || a.type === "discard" || a.type === "cast") hand.push(a.hand_idx);
+		if (a.type === "summon" || a.type === "discard" || a.type === "cast" || a.type === "set") hand.push(a.hand_idx);
 		else if (a.type === "change_stance" || (a.type === "activate" && a.field_idx >= 0)) myField.push(a.field_idx);
 		else if (a.type === "attack") myField.push(a.attacker_idx);
 		else buttons.push(BUTTON_TYPES.indexOf(a.type));
@@ -112,7 +112,7 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
  * the summons of one hand card collapse into one entry per stance (its first summon), which
  * opens slot picking when there is more than one empty slot. The casts of one equip spell (one
  * per target monster) collapse into one entry, which opens the target step when there is more
- * than one target. A discard or any other cast is one entry, sent as is.
+ * than one target. A discard, a set or any other cast is one entry, sent as is.
  */
 export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 	switch (pos.row) {
@@ -125,7 +125,7 @@ export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 					equipSeen = true;
 					return true;
 				}
-				if (a.type === "discard" || a.type === "cast") return a.hand_idx === pos.idx;
+				if (a.type === "discard" || a.type === "cast" || a.type === "set") return a.hand_idx === pos.idx;
 				if (a.type !== "summon" || a.hand_idx !== pos.idx || stances.has(a.stance)) return false;
 				stances.add(a.stance);
 				return true;
