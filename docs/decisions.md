@@ -164,6 +164,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `WEB-019`
+
+**`CounterPills`' doc comment names all three pills the row draws.** ~~`CounterPills`' doc comment is stale: it says the row draws nothing without counters.~~
+
+Raised 2026-11-27 by the final review of `EFX-038`, closed 2026-11-28.
+
+- **What was wrong:** the row has drawn the `+N lượt đánh` pill since `EFX-019`, and the `Bị trói` pill since `EFX-038`. The `Bị trói` pill also covers the side lock of `RUL-015`. The comment still said the row "draws nothing without counters".
+- **The fix:** the comment now lists the counter pills, "+N lượt đánh" and "Bị trói", and says the row draws nothing only when all three are absent. Wording only, no behaviour change, so no test.
+
 ## `RUL-015`
 
 **Continuous spells (Liên tục) ship: a Phép/Bẫy zone, a lifetime in the owner's turns, an HP upkeep and the side attack lock. Forest Labyrinth ships with them.** ~~There are no continuous spells: a spell is instant, equip or environment.~~

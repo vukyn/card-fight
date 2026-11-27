@@ -19,7 +19,10 @@ const PILL = {
 };
 type Kind = keyof typeof PILL;
 
-/** "label count" pills for the counters on a unit, always one row; draws nothing without counters. */
+/**
+ * A unit's pills in one row: a "label count" pill per counter, then "+N lượt đánh" (extra attacks)
+ * and "Bị trói" (an attack lock, per unit or for its whole side). Draws nothing when the unit has none of the three.
+ */
 export function CounterPills({ counters, extraAttacks = 0, attackLocked = false, compact = false }: CounterPillsProps) {
 	if ((!counters || counters.length === 0) && extraAttacks <= 0 && !attackLocked) return null;
 	return (

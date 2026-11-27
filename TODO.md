@@ -120,7 +120,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-016` | done | Detail card faces: the rules text box is capped and shrinks its font, so long rules no longer shrink the art |
 | `WEB-017` | done | Draw and Thu hồi flights aim at the newest hand copy by card id; `drawDelays`' comment states a false invariant |
 | `WEB-018` | done | Source viewer: Lua highlighted, prompt records rendered as Markdown, copy is a small icon |
-| `WEB-019` | open | `CounterPills`' doc comment still says it draws nothing without counters; it now also draws the extra-attack and Bị trói pills |
+| `WEB-019` | done | `CounterPills`' doc comment names all three pills it draws (counters, extra attacks, Bị trói), closed 2026-11-28 |
 | `WEB-020` | open | Continuous-spell UI gaps: `sideLockName` has no vitest case, the detail panel shows no countdown |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
@@ -176,10 +176,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-052` **`attackLocked` answers true at turn 0 for a unit that was never locked.**
       Raised 2026-11-27 by the final review of `EFX-038`. `g.turn <= u.AttackLockTurn` is `0 <= 0` in `PhaseSetup` (turn 0). Unreachable today: no unit exists before turn 1, so nothing reads it there. Fix when touched: `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`.
       → `internal/engine/effects.go` (`attackLocked`).
-
-- [ ] `WEB-019` **`CounterPills`' doc comment is stale: it says the row draws nothing without counters.**
-      Raised 2026-11-27 by the final review of `EFX-038`. Since `EFX-019` the row also draws the `+N lượt đánh` pill, and since `EFX-038` the `Bị trói` pill; it draws nothing only when all three are absent. Wording only, no behaviour.
-      → `ui/src/components/board/CounterPills.tsx`.
 
 - [ ] `RUL-017` **Continuous spells shipped with small loose ends the `RUL-015` review found.**
       Raised 2026-11-28 by the final review of `RUL-015` (deferred minors). None changes play; each is a few lines. Unmeasured beyond reading the code.
