@@ -167,7 +167,7 @@ type cardYAML struct {
 	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
 	NoSpecialSummon bool            `yaml:"no_special_summon"`
 	Faction         string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
-	Text            string          `yaml:"text"`    // display text of an equip / environment spell
+	Text            string          `yaml:"text"`    // display text of an equip / environment / continuous spell
 	Equip           *equipYAML      `yaml:"equip"`
 	Environment     *envYAML        `yaml:"environment"`
 	Continuous      *continuousYAML `yaml:"continuous"`
@@ -683,14 +683,14 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	case c.Continuous != nil && c.Spell != engine.SpellContinuous:
 		return fmt.Errorf("%s: card %q has continuous but is not a continuous spell", f, c.ID)
 	case c.Text != "" && !field:
-		return fmt.Errorf("%s: card %q has text but is not an equip or environment spell", f, c.ID)
+		return fmt.Errorf("%s: card %q has text but is not an equip, environment or continuous spell", f, c.ID)
 	}
 	if !field {
 		return nil
 	}
 	// An environment may carry a per_turn effect, an equip one equip_destroyed effect (EFX-048).
 	if c.Effects != nil && c.Spell != engine.SpellEnvironment && c.Spell != engine.SpellEquip {
-		return fmt.Errorf("%s: card %q is an %s spell and cannot have effects", f, c.ID, c.Spell)
+		return fmt.Errorf("%s: card %q is a %s spell and cannot have effects", f, c.ID, c.Spell)
 	}
 	text := strings.TrimSpace(c.Text)
 	if n := utf8.RuneCountInString(text); n < 1 || n > maxFieldText {
@@ -768,7 +768,8 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 
 // parseContinuous validates a continuous spell's `continuous:` and fills card.Continuous: turns
 // 1-maxContinuousTurns, an optional upkeep_hp 1-maxUpkeepHP, and a lasting effect, today only
-// lock_opponent_attacks: true (RUL-015).
+// lock_opponent_attacks: true (RUL-015). turns: 1 loads but locks nothing: cast in turn T, the
+// spell expires at the End of T, before the opponent's turn (RUL-017).
 func parseContinuous(f string, c cardYAML, card *engine.Card) error {
 	k := c.Continuous
 	if k == nil || k.Turns == nil || k.LockOpponentAttacks == nil || !*k.LockOpponentAttacks {
