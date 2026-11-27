@@ -1,6 +1,6 @@
 # Lễ Phong Tước (`knighting_ceremony`, `BAS-043`)
 
-Lá Phép Dùng ngay, độ hiếm Thường, Phe Hiệp sĩ. Hiệu ứng Kích hoạt: "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn)." Ảnh nằm trong khung Lá Phép, có cửa sổ ảnh đỉnh vòm, nên chàng cận vệ quỳ và thanh kiếm được đặt ở giữa.
+Lá Phép Dùng ngay, độ hiếm Thường, Phe Hiệp sĩ. Hiệu ứng Kích hoạt: "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác." Ảnh nằm trong khung Lá Phép, có cửa sổ ảnh đỉnh vòm, nên chàng cận vệ quỳ và thanh kiếm được đặt ở giữa.
 
 Khi vẽ lại, giữ các đặc điểm:
 

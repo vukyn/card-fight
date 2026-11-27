@@ -79,7 +79,7 @@ var fiveCardsData = []struct {
 	{"dragon_heart", "Dragon Heart", "Tim Rồng", "rare", "dragon", engine.SpellInstant, "Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành.", 40},
 	{"goblin_axe", "Goblin Axe", "Rìu Goblin", "common", "goblin", engine.SpellEquip, "Chỉ gắn cho quái Phe Goblin. +2 ATK.", 41},
 	{"goblin_rally", "Goblin Rally", "Hiệu Triệu Khẩn Cấp", "rare", "goblin", engine.SpellInstant, "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ.", 42},
-	{"knighting_ceremony", "Knighting Ceremony", "Lễ Phong Tước", "common", "knight", engine.SpellInstant, "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn).", 43},
+	{"knighting_ceremony", "Knighting Ceremony", "Lễ Phong Tước", "common", "knight", engine.SpellInstant, "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác.", 43},
 }
 
 // TestFiveCardsTextMatchesData is the anti-drift guard for the five cards' data.

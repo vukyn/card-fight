@@ -99,7 +99,7 @@ export const NamedSacrificeNoSpecial: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvasElement.textContent).toMatch(/Hiến tế \(1 đúng tên "Elite Swordsman" \+ 1 đúng tên "Dark Knight"\) · Chỉ Triệu hồi thường/);
+		await expect(canvasElement.textContent).toMatch(/Hiến tế \(1 "Elite Swordsman" \+ 1 "Dark Knight"\) · Chỉ Triệu hồi thường/);
 		await expect(canvas.getByText("Hiến tế")).toBeInTheDocument();
 		await userEvent.hover(canvas.getByText("Chỉ Triệu hồi thường"));
 		await waitFor(() => expect(screen.getByText(explain("normal_summon"))).toBeVisible());

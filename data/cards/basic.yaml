@@ -850,7 +850,7 @@ cards:
       script: knighting_ceremony.lua
       list:
         - trigger: cast
-          text: "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn)."
+          text: "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác."
   - id: celestial_dragonkin
     no: 44
     name: Celestial Dragonkin
