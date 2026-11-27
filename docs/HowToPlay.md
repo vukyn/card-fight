@@ -200,12 +200,13 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Không kích hoạt trong lượt úp: bẫy chỉ bật được từ lượt sau của đối phương.
 - Kích hoạt: khi đối phương tuyên bố một đòn tấn công và một bẫy của bạn dùng được cho đòn đó, trận đánh tạm dừng và bạn được hỏi có kích hoạt không. Chọn một bẫy, hoặc Bỏ qua. Nếu bạn không chọn trong 45 giây thì tự Bỏ qua. Nếu không bẫy nào dùng được, đòn tấn công diễn ra bình thường và bạn không bị hỏi.
 - Mỗi đòn tấn công chỉ kích hoạt được một bẫy, và không có bẫy đáp lại bẫy.
-- Bẫy đã kích hoạt được lật ra, chạy hiệu ứng rồi vào mộ; sau đó đòn tấn công tiếp tục với hiệu ứng của nó.
+- Bẫy đã kích hoạt được lật ra, chạy hiệu ứng rồi vào mộ; sau đó đòn tấn công tiếp tục với hiệu ứng của nó, trừ khi bẫy huỷ đòn đó. Đòn bị huỷ không giao chiến, không gây sát thương, không kích hoạt hiệu ứng nào của đòn đánh, nhưng quái tấn công vẫn tính là đã tấn công lượt đó.
 - Gust phá được lá úp: nó hiện là "Lá úp (ô N)" cho tới khi bị phá, lúc đó lá được lật ra và vào mộ.
 - Ancient Oath (Lời Thề Cổ Xưa): Khi bị tấn công: nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công -3 ATK trong trận đó. Không dùng được khi đối phương đánh thẳng vào HP hoặc đánh quái Phe khác.
 - Bẫy Khi đối thủ Triệu hồi thường: ngay sau khi đối phương Triệu hồi thường một quái (đã trả giá, quái đã lên field), nếu một bẫy như vậy của bạn dùng được, bạn được hỏi có kích hoạt không, với cùng 45 giây và Bỏ qua. Nó đến trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB và token không mở được. Lượt summon của đối phương vẫn tính là đã dùng.
 - Goblin Trap (Bẫy Goblin): Khi đối thủ Triệu hồi thường: quái đó trở về tay chủ nó (vị trí ngẫu nhiên, như Thu hồi). Nếu bạn có quái Phe Goblin trên sân (token không tính), quái đó bị phá thay vì trả về tay. Chặn mọi quái, không kể ATK; deck nào cũng dùng được.
 - Knight's Challenge (Lời Thách Đấu): Khi bị tấn công: chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó, kể cả khi đối phương đánh thẳng vào HP. Chỉ dùng được khi bạn có một quái Phe Hiệp sĩ (token không tính) khác quái đang bị tấn công. Có một hiệp sĩ như vậy thì đòn đánh chuyển sang nó ngay; có nhiều thì bạn chọn (lựa chọn công khai, không có Bỏ qua). Trận đánh tính với mục tiêu mới, bỏ qua Khiêu khích.
+- Vine Trap (Bẫy Dây Leo): Khi bị tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. Dùng được với mọi đòn tấn công, kể cả khi đối phương đánh thẳng vào HP. Quái tấn công mất lượt đánh đó (kể cả lượt đánh thêm), và chủ nó đổi lại thế Tấn công được từ lượt sau của họ.
 
 ### Chơi trong giao diện
 

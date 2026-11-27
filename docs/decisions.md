@@ -4,7 +4,7 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 ⚠️ Refer to items by CODE (`EFX-001`), never by line number. A closed item's record moves here in the same commit that closes it.
 
-## Faction cards progress (`EFX-032`, `EFX-033` closed 2026-11-27, `EFX-035` closed 2026-11-28; `EFX-034` still open)
+## Faction cards progress (`EFX-032`, `EFX-033` closed 2026-11-27, `EFX-034`, `EFX-035` closed 2026-11-28)
 
 **The eight "ready" faction cards shipped 2026-11-27** (cards no 26-33; spec `docs/superpowers/specs/2026-11-27-ready-faction-cards-design.md`, plan `docs/superpowers/plans/2026-11-27-ready-faction-cards.md`): Dragon Matriarch and Fire Dragonkin (`EFX-032`), Goblin Elder (`EFX-033`), Forest Cleric, Thornbush and Forest Rain (`EFX-034`), Knight's Page and Cavalier (`EFX-035`). The four items stay open in `TODO.md`: their other cards still need `RUL-012`, `RUL-013`, `RUL-014`, `EFX-038`, `EFX-041`..`EFX-046` and the rest. Owner decisions:
 - **Names are English, with `name_vi`:** `Dragon Matriarch` (`Rồng Mẹ`, chosen 2026-11-27), `Fire Dragonkin`, `Goblin Elder`, `Forest Cleric`, `Thornbush`, `Forest Rain`, `Knight's Page`, `Cavalier`; the rules text stays Vietnamese and names a card by its English name.
@@ -100,7 +100,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 3. Rìu Goblin (`EFX-041` shipped; Shipped 2026-11-27, no 41), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), Baby Goblin (`EFX-039` shipped; no 37, 2026-11-27).
 4. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
 
-#### Phe Rừng (EFX-034, still open)
+#### Phe Rừng (EFX-034, closed 2026-11-28)
+
+**Cancelled attacks and Vine Trap (2026-11-28, Lua API v27).** Bẫy dây leo shipped as Vine Trap (no 54, `vine_trap`, Bẫy Dây Leo, rare trap, Phe Rừng), the last of the eight approved Rừng cards, with art `vine_trap.webp` (normal, foil, record `data/cards/art/vine_trap.md`). Spec `docs/superpowers/specs/2026-11-28-vine-trap-design.md`, plan `docs/superpowers/plans/2026-11-28-vine-trap.md`.
+- **Lua:** an `attacked` trap's `on_trigger` may return `{ cancel = true }`, optionally with `attacker_stance = "defense"`. A cancel takes no `attacker_atk` and no `redirect`; `attacker_stance` needs `cancel`. Anything else is logged and counts as `{}` (the trap is still spent). Engine: `TrapResult{Cancel, AttackerStance}`; the engine ignores the modifier and the redirect with a cancel, and the stance without one.
+- **Engine:** `cancelAttack` runs after the trap reaches the graveyard. If the game goes on and the same unit is in the attacker's slot, it spends the attack through `spendAttack` (shared with `resolveAttack`), sends the unit to defense when asked, and emits the public `attack_cancel` (`detail` `defense` when the stance changed). The attack is never resumed: no `attack`, Khi tấn công, battle, damage, Tiêu diệt, `after_attack` or Thu hồi, and no redirect decision.
+- **Owner decision (2026-11-28, option A):** a cancelled attack counts as made. `ctx.attacked` is true, so Squire gets no Thiện and Battle Mage cannot activate in Main 2, and a cancelled extra attack (Dark Knight) is lost. Option B (not counted) was declined: it would let the attacker profit from an attack the trap stopped.
+- **Rulings (mine):** the forced stance change does not set `StanceChanged` (`Attacked` already blocks a change that turn; the owner switches back on their next turn); no `can_trigger`, so every attack opens the window, direct and Bay included; the effect text is the owner's sentence after its colon; rarity rare and two printings like the other traps; the stance change rides on `attack_cancel` instead of a `change_stance` event, whose log line reads as the player's own choice.
+- Guards: `internal/engine/attack_cancel_test.go`, `TestOnTriggerResult` (`internal/effects/trap_test.go`), `internal/effects/vine_trap_test.go`, `TestPromptTraps`, the vitest `attack cancelled` cases, story `Pages/DuelPage` `VineTrapCancel`.
+- **Moved here from `TODO.md`:** the last row of the card table, "**Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | the trap machinery shipped (`RUL-012`); still needs cancelling the attack and changing an opponent's stance (a trap hook is read-only today)". Each new card needed art and its prompt record.
 
 Old title: `EFX-034` **Phe Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup (from `EFX-022`..`EFX-031`).**
 
@@ -133,7 +141,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 3. `EFX-038` + the per-unit half of `EFX-046` (Rễ quấn). Shipped 2026-11-27 as Binding Roots (no 47).
 4. `RUL-015` (Mê cung rừng rậm). Shipped 2026-11-27 as Forest Labyrinth (no 50).
 5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped). Shipped 2026-11-28 as Seed of Life (no 53).
-6. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
+6. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`). Shipped 2026-11-28 as Vine Trap (no 54).
 
 `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
 
