@@ -70,6 +70,13 @@ export const KEYWORDS: Keyword[] = [
   { id: "attack", label: "Khi tấn công", color: "keyword.attack", explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." },
   { id: "heal", label: "Khi hồi máu", color: "keyword.heal", explain: "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn." },
   {
+    id: "equip_destroyed",
+    label: "Khi quái được gắn bị phá",
+    color: "keyword.equip_destroyed",
+    explain:
+      "Lá Trang bị: kích hoạt khi quái được gắn lá này bị phá (trong battle mà không được Bất tử cứu, do Tự huỷ, hoặc do hiệu ứng phá), trước khi lá này vào mộ. Hiến tế, Thu hồi hay trả quái về tay không phải bị phá; lá này tự rời sân (bị Gust phá) cũng không kích hoạt.",
+  },
+  {
     id: "undying",
     label: "Bất tử",
     color: "keyword.undying",

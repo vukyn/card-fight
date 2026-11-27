@@ -34,6 +34,30 @@ export const CostOnly: Story = {
 	},
 };
 
+/** An equip with Khi quái được gắn bị phá (EFX-048): the keyword and its body show, its plain `text` does not; the keyword explains itself on hover. */
+export const EquipTrigger: Story = {
+	args: {
+		card: {
+			id: "seed_of_life",
+			name: "Seed of Life",
+			atk: 0,
+			def: 0,
+			type: "spell",
+			spell: "equip",
+			equip: { faction: "forest" },
+			text: "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP.",
+			effects: [{ trigger: "equip_destroyed", text: "hồi 4 HP." }],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByText(/Chỉ gắn cho quái Phe Rừng/)).toBeNull();
+		await expect(canvasElement).toHaveTextContent("Khi quái được gắn bị phá: hồi 4 HP.");
+		await userEvent.hover(canvas.getByText("Khi quái được gắn bị phá:"));
+		await waitFor(() => expect(screen.getByText(explain("equip_destroyed"))).toBeVisible());
+	},
+};
+
 export const SelfDestructOnly: Story = {
 	args: { card: { ...base, self_destruct: ["after_attack", "targeted"] } },
 	play: async ({ canvasElement }) => {
