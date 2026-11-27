@@ -103,7 +103,7 @@ The owner handed the how to the builder; option 1 is the builder's pick.
 
 | id | no | name / name_vi | type | rarity | faction | effect (`cast`) |
 |---|---|---|---|---|---|---|
-| `binding_roots` | 45 | Binding Roots / Rễ Quấn | spell, instant | rare | forest | "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ." |
+| `binding_roots` | 47 (45 when designed; Dragon Sanctuary and Knight Commander took 45-46 first) | Binding Roots / Rễ Quấn | spell, instant | rare | forest | "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ." |
 
 - **Name:** "Binding Roots" is the builder's proposal. The Vietnamese name is the owner's, and the
   English name was picked to avoid an existing game's spell name.
