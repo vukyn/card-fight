@@ -63,7 +63,8 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
 	return out;
 }
 
-/** Whether an effect carries a body: then the card's `text` repeats it (an environment's loader-required text) and is not drawn. */
+/** Whether an effect carries a body: then the card's `text` repeats it (an environment's loader-required text) and is not drawn.
+ * An environment with an effect must therefore put its whole rules sentence (an ATK bonus included) in the effect body. */
 export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effect) => effect.text.trim());
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
