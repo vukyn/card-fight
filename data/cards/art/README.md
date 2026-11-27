@@ -3,6 +3,7 @@
 Thư mục này lưu **cách mỗi ảnh lá bài được vẽ**: prompt, công cụ, ngày vẽ, ảnh tham chiếu và ghi chú. Mục đích là sau này vẽ lại hoặc chỉnh một lá mà không phải nhớ lại từ đầu.
 
 - Mỗi lá có ảnh thì có một file `<card_id>.md`, ví dụ `goblin_scout.md`. Mẫu cho lá mới nằm ở `_template.md`.
+- Ảnh bao gói trong shop cũng ghi ở đây, tên `pack_<pack_id>.md` (ví dụ `pack_bas_booster.md`), ảnh là `data/cards/images/pack_<pack_id>.webp`, khai báo bằng `image:` trong `data/packs/<pack_id>.yaml`.
 - Ảnh game đang dùng vẫn ở `data/cards/images/`, và được khai báo trong YAML của lá: `image:` dưới bản in trong `printings:`. Thư mục này **không** chứa file ảnh.
 - **Chỉ giữ prompt, không giữ ảnh cũ.** Khi vẽ lại một ảnh:
   - ghi đè file trong `images/`;

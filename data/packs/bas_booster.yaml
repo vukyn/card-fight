@@ -1,6 +1,7 @@
 id: bas_booster
 name: Gói Thế giới Huyền ảo
 series: BAS
+image: pack_bas_booster.webp
 size: 5
 slots:
   - count: 4

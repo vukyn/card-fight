@@ -98,6 +98,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `CRD-004` | done | The `undying` load error said "out of range 1-9" for a negative value, though 0 is valid; it now says "out of range 0-9 (0 = none)" |
 | `CRD-005` | done | Cards carry one faction (Phe) (Rồng, Goblin, Rừng, Hiệp sĩ; a card may have none) that effects, the catalog and deck building read; series renamed "Thế giới Huyền ảo" |
+| `CRD-006` | open | A second card series on fairy-tale and legend themes, one Vietnamese; same size and price as BAS, decks may mix series |
+| `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
+| `CRD-008` | open | New factions for the new series, and a monster may belong to several factions (overturns `CRD-005`'s one-faction rule) |
+| `CRD-009` | open | Replace the stale Aggro and Balanced decks with new prebuilt decks, for now to test decks against each other |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -171,6 +175,37 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.
+
+- [ ] `CRD-006` **There is one card series; the owner wants a second, on fairy-tale and legend themes, one of them Vietnamese.**
+      Raised 2026-11-28 by the owner: "series bài mới, về các chủ đề cổ tích huyền thoại", then "tôi muốn có chủ đề lấy cảm hứng từ việt nam". Nothing designed, nothing built.
+      **Today.** `data/cards/basic.yaml` holds the only series, `BAS` "Thế giới Huyền ảo" (55 cards, numbered 1-55), and the shop sells one pack, `bas_booster` (100 vàng). `cards.LoadPool` reads every `*.yaml` in `data/cards`, and each file declares its own `series`, so a second file is the expected shape (unverified with two series: no test loads two).
+      **Owner decisions (2026-11-28):** the same size and price as BAS (about 55 cards, a pack of 100 vàng); a deck may mix series.
+      **Proposals (mine, for the owner to pick):**
+      - Code and name: `MYT` "Miền Cổ Tích", `LGD` "Huyền Thoại Muôn Phương", or `FBL` "Truyện Cổ Muôn Phương".
+      - Themes, each a candidate faction (`CRD-008`):
+        - **Lạc Hồng** (Vietnamese legends): Lạc Long Quân and Âu Cơ, Thánh Gióng, Sơn Tinh, Thạch Sanh, An Dương Vương with the crossbow and Kim Quy, Tấm Cám, Sọ Dừa, Chú Cuội.
+        - **Thủy Phủ** (Vietnamese water spirits, the rival of Lạc Hồng): Thủy Tinh, Chằn Tinh, Mãng Xà, the river demons.
+        - **Rừng Cổ Tích** (European fairy tales): the Big Bad Wolf, the witch of the gingerbread house, the woodcutter, the frog prince, the glass slipper.
+        - **Nghìn Lẻ Một Đêm** (Arabian Nights): the lamp djinn, the flying carpet (Bay), the forty thieves, the roc.
+        - **Tây Du** (Chinese legend): the Monkey King, the heavenly court, the cave demons.
+      ⚠️ **Still the owner's to decide:** the code and name; which themes (how many); its pack (its own, or mixed with BAS).
+      → `data/cards/` (a new file), `data/packs/`, `internal/cards` (the pool pins count BAS: `TestBasicPoolHas…`), `data/cards/art/`.
+
+- [ ] `CRD-008` **A new series has no factions of its own, and a card can hold only one faction.**
+      Raised 2026-11-28 by the owner: "các phe mới cho series mới", then "1 quái thuộc nhiều phe được". Needs `CRD-006`'s themes first.
+      **Today.** The factions are Go data, `engine.Factions` (`dragon` Rồng, `goblin` Goblin, `forest` Rừng, `knight` Hiệp sĩ). A new one needs its id and label there, a theme token `faction.<id>` in `ui/src/theme`, and the agent prompt lists it from the same slice (`TestPromptFactions`).
+      **Owner decision (2026-11-28): a monster may belong to several factions.** This overturns the `CRD-005` rule "one faction per card" (`faction: <id>`, a single value).
+      ⚠️ **It is a sweep, not a data change.** `Card.Faction` is one string everywhere it is read: `Presence.Matches` (Hiện diện, `sacrifice_match`, `sacrifice_all`, `count_own_field`, `hand_cards`), the equip and environment limits (`equip.faction`, `environment.faction`), `own_field()` / `opp_field()` / `ctx.event` in Lua (scripts compare `.faction == "goblin"`, Goblin Trap and Knight's Challenge among them), the views and MCP results, `GET /api/cards`, the catalog and deck-builder filters, `FactionLine`, and the agent prompt. A list needs a rule for each ("matches if any of its factions matches" is the obvious one), a YAML shape (`faction: [a, b]` beside the single form), and a Lua shape that keeps the shipped scripts working.
+      ⚠️ **Still the owner's to decide:** how many factions and their names (`CRD-006` proposes Lạc Hồng, Thủy Phủ, Rừng Cổ Tích, Nghìn Lẻ Một Đêm, Tây Du); whether BAS cards may join them.
+      → `internal/engine/types.go` (`Factions`, `Card.Faction`, `Presence`), `internal/cards`, `internal/effects` (ctx tables), `data/cards/effects/*.lua`, `ui/src` (filters, `FactionLine`), `internal/agent/claude.md.tmpl`.
+
+- [ ] `CRD-009` **The shipped decks are stale: both predate factions, spells and traps.**
+      Raised 2026-11-28 by the owner: "build sẵn deck bas1". Read on 2026-11-28: `data/decks` ships two decks, `Aggro` and `Balanced`, both 30 monsters using only cards numbered 1-20, so no faction card, spell or trap. Claude's seat always plays a shipped deck (`agent_deck`; an account deck `my:<id>` is refused there).
+      **Owner decisions (2026-11-28):** remove Aggro and Balanced and build new decks from scratch; for now they exist so decks can be tested against each other. Every match stays the human against Claude: testing a deck means playing it, or giving it to Claude's seat (`agent_deck`), by hand. Self-play is not wanted yet.
+      **Proposal (mine):** one deck per faction (Rồng, Goblin, Rừng, Hiệp sĩ), each 30 cards within `cards.MaxCopies` and `data/limits.yaml`, mixing that faction's monsters, spells and traps.
+      ⚠️ **Removing the two ids breaks references.** `aggro` / `balanced` are named in Go tests (`internal/cards/cards_test.go`, `internal/server/server_test.go`, `decks_test.go`, `auth_test.go`) and UI stories (`StartScreen`, `StartPage`); they move to the new ids in the same change.
+      ⚠️ **Deck strength stays unmeasured.** With no self-play (owner decision), a comparison is a handful of hand-played matches, not a measurement; record their count and results with any claim that one deck beats another.
+      → `data/decks/`, `cards.LoadDecks`, `internal/server` (`GET /api/decks`), the tests and stories above.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.

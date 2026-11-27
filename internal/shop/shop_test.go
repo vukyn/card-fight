@@ -89,7 +89,7 @@ func TestLoadBasBooster(t *testing.T) {
 	}
 	p := packs[0]
 	if p.ID != "bas_booster" || p.Name != "Gói Thế giới Huyền ảo" || p.Series != "BAS" || p.SeriesName != "Thế giới Huyền ảo" ||
-		p.Size != 5 || p.Image != "" || p.Price != 100 ||
+		p.Size != 5 || p.Image != "pack_bas_booster.webp" || p.Price != 100 ||
 		!reflect.DeepEqual(p.Printing, map[string]int{"normal": 55, "foil": 33, "fullart": 11, "manga": 1}) {
 		t.Fatalf("pack = %+v", p)
 	}
