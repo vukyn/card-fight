@@ -455,7 +455,7 @@ export function DuelTable({
 						<SpellRow owner="opponent" spells={opponent.spells} units={opponent.field} slots={SPELL_SLOTS} cursorIdx={cursor?.row === "oppSpells" ? cursor.idx : undefined} arrivingIdxs={arriving("oppSpells")} />
 					</Box>
 					<Box data-region="oppEnv" gridColumn="2" gridRow="2">
-						<EnvZone owner="opponent" card={opponent.env} art={opponent.env && cardArt(catalog, opponent.env)} cursor={cursor?.row === "oppEnv"} arriving={arriving("oppEnv").length > 0} />
+						<EnvZone owner="opponent" card={opponent.env} art={opponent.env && cardArt(catalog, opponent.env)} cursor={cursor?.row === "oppEnv"} activated={opponent.env_activated} arriving={arriving("oppEnv").length > 0} />
 					</Box>
 					<Box gridColumn="3" gridRow="2">
 						<FieldRow
@@ -516,7 +516,7 @@ export function DuelTable({
 						<PileZone kind="deck" count={me.deck_count} />
 					</Box>
 					<Box data-region="myEnv" gridColumn="2" gridRow="1">
-						<EnvZone owner="me" card={me.env} art={me.env && cardArt(catalog, me.env)} cursor={cursor?.row === "myEnv"} arriving={arriving("myEnv").length > 0} />
+						<EnvZone owner="me" card={me.env} art={me.env && cardArt(catalog, me.env)} cursor={cursor?.row === "myEnv"} activated={me.env_activated} arriving={arriving("myEnv").length > 0} />
 					</Box>
 					<Box gridColumn="3" gridRow="1">
 						<FieldRow

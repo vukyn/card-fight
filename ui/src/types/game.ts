@@ -130,6 +130,8 @@ export interface SideView {
   spells: (SpellSlot | null)[];
   /** The environment zone's card; absent when the zone is empty. */
   env?: Card;
+  /** True once the environment used its "Mỗi lượt" effect this turn (display only; `legal` decides). Absent when false. */
+  env_activated?: boolean;
   /** Only present on the viewer's own side. */
   hand?: Card[];
 }

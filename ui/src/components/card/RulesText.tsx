@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
 import type { Card, Faction, Keyword } from "@/types";
-import { conditionLabel, costParts, costSuffix, flagLines, keywordLabel } from "@/utils";
+import { conditionLabel, costParts, costSuffix, flagLines, hasEffectBody, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
 import { KeywordToneContext, type KeywordTone } from "./keywordTone";
@@ -57,8 +57,9 @@ export function RulesText({ card, keywords, factions, tone = "dark" }: RulesText
 		const body = effect.text.trim();
 		if (body) items.push(<EffectText trigger={effect.trigger} text={body} keywords={keywords} />);
 	}
+	// An environment with an effect carries its sentence in both `text` (the loader requires it) and the effect: show it once.
 	const text = card.text?.trim();
-	if (text) items.push(text);
+	if (text && !hasEffectBody(card)) items.push(text);
 
 	return (
 		<KeywordToneContext.Provider value={tone}>

@@ -65,7 +65,7 @@ local function sacrifice_options(ctx)
   if #enemy_spells(ctx) == 0 then return {} end
   local opts = {}
   for _, unit in ipairs(goblins(ctx)) do
-    table.insert(opts, { id = "sac:" .. unit.slot, label = unit.name })
+    table.insert(opts, { id = "sac:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")" })
   end
   if #opts == 0 then return {} end
   table.insert(opts, { id = "skip", label = "Bỏ qua" })

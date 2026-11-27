@@ -60,6 +60,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 - Lua API v14 adds a `faction` field to every `ctx.own_field()` entry (the unit's card faction id, `""` for a card without one and for a token); Goblin Elder filters on it. No new function.
 - Lua API v15 adds `ctx.max_field()` (read-only, every hook, `can_activate` included): the field size per side, `Ruleset.MaxField`. `free_slots` stays unavailable in gates, so a gate that needs room compares `#ctx.own_field()` with it (Dragon Matriarch). Guards: `TestMaxFieldEveryHook`, `TestMaxFieldUsesRuleset`.
 - Lua API v16 adds `ctx.pay_hp(n)` in `on_cast`, `ctx.add_counter(kind, slot)` (`on_choice` of a cast decision only: one of the owner's units, tokens included; the one-argument form is unchanged) and `ctx.own_field()` in `can_cast`. No card uses it yet. Guards: `internal/effects/cast_cost_test.go`, `TestPayHPOnlyInActivateAndCast`, `TestOwnFieldOnlyInChoiceAndGate`.
+- Lua API v17 adds `ctx.destroy_spell` in `on_choice` of a `per_turn` decision (an environment's activation) and lets `ctx.sacrifice` run when the decision has no source unit (`EFX-044`); Goblin Village uses both. Guards: `TestDestroySpellInPerTurnChoice`, `TestEnvChoiceSacrificesOwnUnit`.
 - Keyword `cast` ("Kích hoạt") is the 17th keyword. The MCP `play` description and the agent prompt mention `cast:<hand>`.
 
 ### Activated effects (`EFX-005`)

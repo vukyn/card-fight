@@ -95,6 +95,7 @@ export const ActivatedEffects: Story = {
 		await expect(text).toContain("một lần mỗi lượt");
 		await expect(text).toContain("vẫn nằm trong mộ");
 		await expect(text).toContain("phím G");
+		await expect(text).toContain("lá Môi trường");
 	},
 };
 

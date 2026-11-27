@@ -672,6 +672,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Goblin Elder (Goblin Già Làng): Mỗi lượt, hiến tế 1 quái Phe Goblin khác của bạn rồi rút 1 lá; chỉ kích hoạt được khi bạn có quái Phe Goblin khác (token không tính). Chọn quái hoặc bỏ qua. Xuống mộ của quái bị hiến tế chạy trước khi rút.",
 							"Forest Cleric (Tu Sĩ Rừng): Mỗi lượt, hồi 2 HP, không có lựa chọn; chỉ kích hoạt được khi HP của bạn chưa đầy.",
 							"Thornbush (Bụi Gai): Bị phá, đối thủ mất 2 HP. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt, và đòn đánh kết thúc trận thì cũng không.",
+							"Goblin Village (Làng Goblin, Môi trường Phe Goblin): Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. Nhánh Triệu hồi như Goblin Queen (bước chọn riêng tư, luôn mở khi còn ô trống). Nhánh phá chọn quái cần hiến tế rồi lá cần phá; quái chỉ bị hiến tế khi bạn chọn xong lá bị phá, bỏ qua trước đó thì không mất gì.",
 							"Forest Rain (Mưa Rừng): lá Phép Dùng ngay, hồi 4 HP; chỉ dùng được khi HP của bạn chưa đầy.",
 							"Knight's Page (Thị Đồng): Bị phá, Triệu hồi ĐB 1 Squire từ deck (chọn ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Squire. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.",
 							"Cavalier (Kỵ Binh): Khi tấn công, quái bị tấn công mất 3 DEF trong trận đó, như Elf Archer.",
@@ -684,14 +685,14 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 			<Stack gap="3" data-testid="activated-effects">
 				<SectionTitle>Hiệu ứng chủ động</SectionTitle>
 				<Text>
-					Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. <b>Mỗi lượt</b> dành cho quái đang trên field, <b>Dưới mộ</b> dành cho lá đang nằm trong mộ.
+					Hiệu ứng chủ động không tự kích hoạt: người sở hữu chọn lúc kích hoạt. <b>Mỗi lượt</b> dành cho quái đang trên field (và lá Môi trường có hiệu ứng này), <b>Dưới mộ</b> dành cho lá đang nằm trong mộ.
 				</Text>
 				<Bullets
 					items={[
 						"Chỉ kích hoạt được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở.",
 						"Mỗi lá chỉ kích hoạt một lần mỗi lượt.",
 						"Lá Dưới mộ kích hoạt xong vẫn nằm trong mộ.",
-						"Quái trên field: chọn quái rồi chọn Kích hoạt trong menu. Lá Dưới mộ: nhấn phím G hoặc bấm vào mộ để mở danh sách, rồi chọn Kích hoạt. Mộ của đối phương chỉ để xem.",
+						"Quái trên field hoặc lá Môi trường của bạn: chọn lá rồi chọn Kích hoạt trong menu. Lá Dưới mộ: nhấn phím G hoặc bấm vào mộ để mở danh sách, rồi chọn Kích hoạt. Mộ của đối phương chỉ để xem.",
 					]}
 				/>
 			</Stack>
@@ -715,11 +716,12 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 			</Stack>
 			<Stack gap="3" data-testid="field-spells">
 				<SectionTitle>Lá Phép trên sân</SectionTitle>
-				<Text>Lá Phép Trang bị (huy hiệu thanh kiếm) và Lá Phép Môi trường (huy hiệu ngọn núi) ở lại trên sân sau khi dùng. Chúng không có hiệu ứng Kích hoạt: dòng chữ trên lá nói chúng làm gì.</Text>
+				<Text>Lá Phép Trang bị (huy hiệu thanh kiếm) và Lá Phép Môi trường (huy hiệu ngọn núi) ở lại trên sân sau khi dùng. Dòng chữ trên lá nói chúng làm gì. Lá Môi trường có thể có hiệu ứng Mỗi lượt (xem bên dưới); Lá Trang bị thì không.</Text>
 				<Bullets
 					items={[
 						"Vùng: mỗi bên có 3 ô Phép/Bẫy, nằm phía xa giữa bàn so với hàng quái (dưới hàng quái của bạn, trên hàng quái của đối phương), và 1 ô Môi trường ngay cạnh hàng quái, sát cột deck/mộ. Ô trống chỉ có viền mờ.",
 						"Trang bị: chọn Dùng rồi chọn quái của bạn sẽ nhận lá (← → đổi quái, Enter trang bị, Esc quay lại menu; chỉ có một quái hợp lệ thì trang bị ngay). Cần một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Quái được trang bị cộng thêm ATK của lá (Iron Sword +2), nhiều lá trên một quái thì cộng dồn. Lá Trang bị có thể chỉ gắn được cho quái một Phe, và có thể cho quái được gắn Bất tử (cộng vào Bất tử của quái); bỏ lá thì mất phần Bất tử đó, số lần đã dùng trong lượt vẫn tính. Lá Trang bị cũng có thể cho quái được gắn Khiêu khích (Knight's Shield, chỉ gắn cho quái Phe Hiệp sĩ): quái đó bị coi là quái Khiêu khích cho tới khi lá rời sân. Lá và quái mang cùng một huy hiệu (thanh kiếm và số ô Phép).",
+						"Môi trường có hiệu ứng Mỗi lượt: lá ở ô Môi trường của bạn có thể có hiệu ứng Mỗi lượt. Chọn lá Môi trường rồi chọn Kích hoạt trong menu (hoặc bấm vào lá); một lần mỗi lượt, trong Main 1 hoặc Main 2 của lượt bạn, và lá mờ đi khi đã dùng. Lá Môi trường của đối phương chỉ để xem.",
 						"Môi trường: dùng trong Main 1 hoặc Main 2 là vào ô Môi trường của bạn; lá môi trường cũ của bạn (nếu có) vào mộ trước. Hai bên có thể cùng có môi trường. Bonus áp cho mọi quái đúng Phe trên cả hai field (Ancient Forest: quái Phe Rừng +1 ATK); token không thuộc Phe nào.",
 						"Rời sân: lá trang bị vào mộ khi bị phá, hoặc khi quái của nó rời field bằng bất kỳ cách nào (bị phá, hiến tế, Thu hồi...), ngay sau quái đó. Bất tử cứu quái thì lá trang bị vẫn ở lại. Lá vào mộ từ sân không kích hoạt gì.",
 						"ATK hiển thị đã gồm bonus trang bị và môi trường, và battle dùng đúng con số đó.",

@@ -714,6 +714,20 @@ Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`), closed 2026-11-27. Spec `d
 - **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the Phe limit and `undying_bonus`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
 - **Left open:** no card uses it yet. Granting `taunt` / `recall` was kept out ("ship only `undying` now"); Giáp vảy rồng stays unshipped under `EFX-032`.
 
+## `EFX-044`
+
+**An environment spell can carry a once-per-turn ability (`activate:env`), and Goblin Village ships (Lua API v17).**
+
+Raised 2026-11-27 for Làng goblin (`EFX-033`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-env-activate-design.md`, plan `docs/superpowers/plans/2026-11-27-env-activate.md`.
+- **Data:** an environment may list `effects` with only the trigger `per_turn` (script, optional `can_activate`); `text:` stays required on an environment. A passive environment is unchanged.
+- **Engine:** legal action `activate:env` (type `activate`), owner only, own Main 1 / Main 2, no decision open, once per turn. The mark (`SideView.env_activated`, omitted when false) resets at the owner's turn start, when a new environment replaces the old and when the zone is destroyed. Events: `activate` with `zone: "env"`, then `effect` (`detail` `per_turn`).
+- **Lua API v17:** `ctx.destroy_spell` is allowed in `on_choice` of a `per_turn` decision as well as a cast (checked in the sandbox and in `EffectAPI.DestroySpell`); `ctx.sacrifice` no longer refuses a decision with no source unit (an environment's decision), while the unit-only calls (`sacrifice_self` and the like) fail cleanly there.
+- **Card:** Goblin Village (`goblin_village`, no 35, spell, environment, epic, Phe Goblin), art `goblin_village.webp`. A public first step `summon` / `destroy` / `skip`, each branch listed only while it can run. Summon is Goblin Queen's private steps without King and Queen. Destroy picks an own Goblin (`sac:<slot>`, labelled "<name> (ô N)" so two same-name Goblins differ), then an opponent spell; the sacrifice happens when the spell is picked, so skipping costs nothing. One ability per activation, not each once.
+- **UI:** your own environment is a cursor stop with "Kích hoạt" while `activate:env` is legal, and the zone is dimmed while `env_activated`. The card draws its effect once: the UI skips `text` when an effect body exists (`hasEffectBody`), so the loader-required `text:` does not show twice. Stories `Pages/DuelPage` `EnvironmentActivate` / `EnvironmentActivated`.
+- **Agent prompt and rules text:** `claude.md.tmpl` names `activate:env`, `env_activated` and Goblin Village's branches (`TestPromptFieldSpells`); `HowToPlay.md` and `HowToPlayDialog.tsx` say the same.
+- **Rejected:** relaxing the loader so an environment with effects needs no `text` (a second rule for one case; the UI rule is one line).
+- **Guards:** `TestDestroySpellInPerTurnChoice`, `TestDestroySpellStillRaisesElsewhere`, `TestGoblinVillage*` (`internal/effects`), `TestDestroySpellOnlyInCastOrPerTurnChoice`, `TestEnvChoiceSacrificesOwnUnit`, `TestEnvActivateUnitCallsFail` (`internal/engine`), `TestGoblinVillagePrivateStepNoLeak` (`internal/mcpserver`), vitest `cursor` and `rulesLines`.
+
 ## `EFX-047`
 
 **An equip spell can grant Khiêu khích, and Knight's Shield ships.**

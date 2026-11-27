@@ -54,7 +54,7 @@ const column = (pos: CursorPos) => (pos.row === "myEnv" || pos.row === "oppEnv" 
 const BUTTON_TYPES: Action["type"][] = ["to_battle", "end_battle", "end_turn"];
 
 /** Rows tried first when there is no previous position to keep. */
-const START_ROWS: Row[] = ["hand", "myField", "buttons", "oppField"];
+const START_ROWS: Row[] = ["hand", "myField", "buttons", "myEnv", "oppField"];
 
 /** Slot ids holding a unit; empty slots are never a stop of their own. */
 const filled = (field: PlayerView["me"]["field"]) =>
@@ -87,8 +87,10 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 	const hand: number[] = [];
 	const myField: number[] = [];
 	const buttons: number[] = [];
+	let myEnv: number[] = [];
 	for (const a of legal) {
-		if (a.type === "summon" || a.type === "discard" || a.type === "cast") hand.push(a.hand_idx);
+		if (isEnvActivation(a)) myEnv = [0];
+		else if (a.type === "summon" || a.type === "discard" || a.type === "cast") hand.push(a.hand_idx);
 		else if (a.type === "change_stance" || (a.type === "activate" && a.field_idx >= 0)) myField.push(a.field_idx);
 		else if (a.type === "attack") myField.push(a.attacker_idx);
 		else buttons.push(BUTTON_TYPES.indexOf(a.type));
@@ -101,10 +103,13 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 		buttons: uniqueSorted(buttons.filter((i) => i >= 0)),
 		mySpells: [],
 		oppSpells: [],
-		myEnv: [],
+		myEnv,
 		oppEnv: [],
 	};
 }
+
+/** The activation of your own environment's "Mỗi lượt" effect (`activate:env`), offered from its zone. */
+export const isEnvActivation = (a: Action) => a.type === "activate" && a.id === "activate:env";
 
 /**
  * The menu entries of one stop, in `legal` order. All attacks of one attacker collapse into a
@@ -140,6 +145,8 @@ export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 				return true;
 			});
 		}
+		case "myEnv":
+			return legal.filter(isEnvActivation);
 		case "buttons":
 			return legal.filter((a) => a.type === BUTTON_TYPES[pos.idx]);
 		default:

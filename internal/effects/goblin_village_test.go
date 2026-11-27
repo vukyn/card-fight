@@ -150,7 +150,7 @@ func TestGoblinVillageSacrificeOptions(t *testing.T) {
 	}
 	api := &recAPI{step: "sac", ownField: field, spellCards: []engine.SpellRef{ownSpell, enemySpell}}
 	got := r.ChoiceOptions(api, 0, card, cards.TriggerPerTurn)
-	want := []engine.ChoiceOption{{ID: "sac:1", Label: "Goblin Warrior"}, villageSkip}
+	want := []engine.ChoiceOption{{ID: "sac:1", Label: "Goblin Warrior (ô 2)"}, villageSkip}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -357,7 +357,7 @@ func TestGoblinVillageDestroyInGame(t *testing.T) {
 		t.Fatalf("pick decision %+v", d)
 	}
 	mustApply(t, g, 0, "choose:destroy")
-	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "sac:0", Label: "Goblin Warrior"}, villageSkip}) {
+	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "sac:0", Label: "Goblin Warrior (ô 1)"}, villageSkip}) {
 		t.Fatalf("sac decision %+v", d)
 	}
 	mustApply(t, g, 0, "choose:sac:0")

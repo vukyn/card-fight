@@ -102,6 +102,16 @@ describe("cursor", () => {
 		expect(actionsAt({ row: "myField", idx: slot }, legal).map((a) => a.id)).toEqual([`activate:field:${slot}`]);
 	});
 
+	it("your environment is a stop with an activation only while activate:env is legal", () => {
+		const base = SCENARIOS.myMain1.view;
+		const view = { ...base, me: { ...base.me, env: base.me.hand?.[0] } };
+		const legal = [{ ...activateField(-1), id: "activate:env" }];
+		expect(cursorStops(view, legal).myEnv).toEqual([0]);
+		expect(actionsAt({ row: "myEnv", idx: 0 }, legal).map((a) => a.id)).toEqual(["activate:env"]);
+		expect(cursorStops(view, SCENARIOS.myMain1.legal).myEnv).toEqual([]);
+		expect(initialCursor(view, legal).pos).toEqual({ row: "myEnv", idx: 0 });
+	});
+
 	it("has playable scenarios to walk", () => {
 		expect(playable.length).toBeGreaterThan(3);
 	});
