@@ -163,6 +163,7 @@ type cardYAML struct {
 type equipYAML struct {
 	ATK     *int    `yaml:"atk"`
 	Undying *int    `yaml:"undying"`
+	Taunt   *bool   `yaml:"taunt"`
 	Faction *string `yaml:"faction"`
 }
 
@@ -586,8 +587,8 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	}
 	card.Text = text
 	if c.Spell == engine.SpellEquip {
-		if c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil) {
-			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk} or {undying}", f, c.ID)
+		if c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && (c.Equip.Taunt == nil || !*c.Equip.Taunt)) {
+			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying} or {taunt: true}", f, c.ID)
 		}
 		if c.Equip.ATK != nil {
 			if v := *c.Equip.ATK; v < 1 || v > maxEffect {
@@ -600,6 +601,9 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 				return fmt.Errorf("%s: card %q equip.undying %d out of range 1-%d", f, c.ID, v, engine.MaxUndying)
 			}
 			card.Equip.Undying = *c.Equip.Undying
+		}
+		if c.Equip.Taunt != nil && *c.Equip.Taunt {
+			card.Equip.Taunt = true
 		}
 		if c.Equip.Faction != nil {
 			faction, err := parseFaction(f, c.ID, "equip.faction", *c.Equip.Faction)

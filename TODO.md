@@ -68,7 +68,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin and Bẫy goblin still wait on `EFX-039` / `RUL-012` |
 | `EFX-044` | open | An environment spell can carry a once-per-turn activated ability (`activate:env`) (Làng goblin) |
 | `EFX-045` | open | A trigger on healing: a card reacts when its owner heals (Thần rừng) |
-| `EFX-047` | open | An equip spell can grant a keyword: Khiêu khích (`taunt`) (Khiên hiệp sĩ) |
+| `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
 | `EFX-049` | open | A cast gate cannot read the owner's public graveyard (Long mộ needs a Phe Rồng monster there) |
 | `EFX-046` | open | A "cannot attack" lock on monsters, per unit or for a whole side (Rễ quấn, Mê cung rừng rậm) |
@@ -357,14 +357,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ Two Thần rừng add up, and the damage can end the game in the middle of a cast or activation: check the game-over guards.
       → `internal/engine/effects.go` (`Heal`), `internal/effects/sandbox.go`, `internal/cards/keywords.go`.
 
-- [ ] `EFX-047` **An equip cannot grant a keyword: `equip: {atk?, undying?, faction?}` has no Khiêu khích.**
-      Raised 2026-11-27 for Khiên hiệp sĩ (`EFX-035`): "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
-
-      **Wanted:**
-      - An equip may grant `taunt`, so the equipped monster counts as a taunt monster while the equip is on it and stops when the equip leaves.
-      - The taunt attack-target rule and the keyword chip read the effective value, as the Bất tử shield does.
-      → `internal/engine/field_spells.go` (the equip grants); extends `EFX-041` in `docs/decisions.md`.
-
 - [ ] `EFX-048` **An equip cannot carry a trigger: nothing fires when the equipped monster is destroyed.**
       Raised 2026-11-27 for Hạt giống sự sống (`EFX-034`): "Khi quái được gắn bị phá: hồi 4 HP."
 
@@ -428,7 +420,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Kỵ binh** | monster | 5/3, rare | Khi tấn công: quái bị tấn công −3 DEF trong trận đó. | shipped (2026-11-27) |
       | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
       | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | `EFX-042` shipped (`add_counter(kind, slot)` in a cast choice); not yet added |
-      | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | `EFX-041` shipped (faction limit + granted Bất tử); needs `EFX-047` (a granted `taunt`) |
+      | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | shipped (2026-11-27; `EFX-041` faction limit, `EFX-047` granted Khiêu khích; card no 34, art added) |
       | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | needs `RUL-012`, plus redirecting an attack |
 
       **Reserve, not in the 9:** **Lời tuyên chiến** (Tức thì): "Chọn 1 quái Phe Hiệp sĩ của bạn: được tấn công thêm 1 lần lượt này." It needs `grant_extra_attack` when cast, on a chosen unit (today `per_turn` on the source only).
@@ -440,7 +432,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Build order:**
       1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
-      2. Lễ phong tước (`EFX-042` shipped), `EFX-047` (Khiên hiệp sĩ; `EFX-041` shipped), `RUL-016` (Thống Lĩnh Hiệp sĩ).
+      2. Lễ phong tước (`EFX-042` shipped), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
       3. Lời thách đấu comes with `RUL-012`.
 
       Each new card needs art and its prompt record.

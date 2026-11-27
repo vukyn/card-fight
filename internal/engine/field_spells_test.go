@@ -765,3 +765,79 @@ func TestEquipUndyingInBothViews(t *testing.T) {
 		t.Fatalf("opponent view %d", v.UndyingBonus)
 	}
 }
+
+func tauntEquip() Card {
+	return Card{ID: "shield", Name: "Shield", Type: CardTypeSpell, Spell: SpellEquip, Equip: EquipStats{Taunt: true}}
+}
+
+// tauntGrantDuel: p0 has one attacker; p1 has three plain units, slot 1 wearing a taunt equip.
+func tauntGrantDuel(t *testing.T) *Game {
+	t.Helper()
+	g := effectDuel(t, nil, unit(5, 5, StanceAttack, 1), nil)
+	g.setField(1, unit(1, 1, StanceAttack, 1), unit(1, 1, StanceAttack, 1), unit(1, 1, StanceAttack, 1))
+	g.equipOn(1, 0, 1, tauntEquip())
+	return g
+}
+
+func TestEquipTauntRestrictsTargets(t *testing.T) {
+	g := tauntGrantDuel(t)
+	if got := attackIDs(g, 0); !reflect.DeepEqual(got, []string{"attack:0:1"}) {
+		t.Fatalf("attacks %v", got)
+	}
+}
+
+func TestEquipTauntGoneWhenEquipDestroyed(t *testing.T) {
+	g := tauntGrantDuel(t)
+	g.destroySpellZone(1, 0)
+	if got := attackIDs(g, 0); !reflect.DeepEqual(got, []string{"attack:0:0", "attack:0:1", "attack:0:2"}) {
+		t.Fatalf("attacks %v", got)
+	}
+}
+
+func TestEquipTauntGoneWhenUnitLeaves(t *testing.T) {
+	g := tauntGrantDuel(t)
+	g.leaveField(1, 1, func() {})
+	if got := attackIDs(g, 0); !reflect.DeepEqual(got, []string{"attack:0:0", "attack:0:2"}) {
+		t.Fatalf("attacks %v", got)
+	}
+	if g.effectiveTaunt(1, 1) {
+		t.Fatal("empty slot has taunt")
+	}
+}
+
+func TestEquipTauntOnPrintedTauntNoFlag(t *testing.T) {
+	g := effectDuel(t, nil, unit(5, 5, StanceAttack, 1), nil)
+	g.setField(1, tauntUnit(StanceAttack), unit(1, 1, StanceAttack, 1))
+	g.equipOn(1, 0, 0, tauntEquip())
+	if !g.effectiveTaunt(1, 0) {
+		t.Fatal("printed taunt lost")
+	}
+	if v := g.View(1).Me.Field[0]; v.TauntGranted {
+		t.Fatal("taunt_granted set on a printed taunt")
+	}
+	if got := attackIDs(g, 0); !reflect.DeepEqual(got, []string{"attack:0:0"}) {
+		t.Fatalf("attacks %v", got)
+	}
+}
+
+func TestEquipTauntInBothViews(t *testing.T) {
+	g := tauntGrantDuel(t)
+	if v := g.View(1).Me.Field[1]; !v.TauntGranted {
+		t.Fatal("owner view lacks taunt_granted")
+	}
+	if v := g.View(0).Opponent.Field[1]; !v.TauntGranted {
+		t.Fatal("opponent view lacks taunt_granted")
+	}
+	if v := g.View(0).Opponent.Field[0]; v.TauntGranted {
+		t.Fatal("unequipped unit flagged")
+	}
+}
+
+func TestEquipTauntOnToken(t *testing.T) {
+	g := effectDuel(t, nil, unit(5, 5, StanceAttack, 1), nil)
+	g.setField(1, unit(1, 1, StanceAttack, 1), &Unit{Card: Card{ID: "t_token", Name: "T", Token: true}, Stance: StanceDefense})
+	g.equipOn(1, 0, 1, tauntEquip())
+	if got := attackIDs(g, 0); !reflect.DeepEqual(got, []string{"attack:0:1"}) {
+		t.Fatalf("attacks %v", got)
+	}
+}

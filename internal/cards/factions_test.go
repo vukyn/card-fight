@@ -25,7 +25,7 @@ func TestFactionLoaded(t *testing.T) {
 		// the ready faction cards (EFX-032..035)
 		"dragon_matriarch": "dragon", "fire_dragonkin": "dragon", "goblin_elder": "goblin",
 		"forest_cleric": "forest", "thornbush": "forest", "forest_rain": "forest",
-		"knights_page": "knight", "cavalier": "knight",
+		"knights_page": "knight", "cavalier": "knight", "knights_shield": "knight",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

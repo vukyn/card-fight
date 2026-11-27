@@ -57,11 +57,12 @@ type Card struct {
 // MaxUndying caps a unit's effective Bất tử: its own plus every equip's.
 const MaxUndying = 9
 
-// EquipStats is the data of an equip spell: ATK and Bất tử it gives its monster, and the
+// EquipStats is the data of an equip spell: ATK, Bất tử and Khiêu khích it gives its monster, and the
 // faction (empty = any) of the monsters it may be cast on.
 type EquipStats struct {
 	ATK     int    `json:"atk,omitempty"`
 	Undying int    `json:"undying,omitempty"`
+	Taunt   bool   `json:"taunt,omitempty"`
 	Faction string `json:"faction,omitempty"`
 }
 
@@ -224,6 +225,9 @@ type Unit struct {
 	// UndyingBonus is the Bất tử equips give the unit (effective minus Card.Undying), set only
 	// on view copies like ATKAura.
 	UndyingBonus int `json:"undying_bonus,omitempty"`
+	// TauntGranted marks a unit whose Khiêu khích comes only from an equip (not printed), set
+	// only on view copies like UndyingBonus.
+	TauntGranted bool `json:"taunt_granted,omitempty"`
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
