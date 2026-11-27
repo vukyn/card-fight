@@ -45,6 +45,21 @@ describe("replayMarks", () => {
 		});
 	});
 
+	it("Claude's declared attack points from the attacker to its target before any battle", () => {
+		const before = view(["wolf_pup", "knight"], ["slime", "archer"]);
+		const declare = ev(1, { type: "declare", card: card("archer"), slot: 1, target: card("knight"), target_slot: 1, reason: "Hạ hiệp sĩ." });
+		const step: Step = { entries: [declare, ev(2, { type: "decision", player: 0, card: { type: "trap" } as never, detail: "open", trigger: "attacked" })], view: before, legal: [], before };
+		expect(replayMarks(step)).toEqual({ event: declare, usedCard: card("archer"), from: { row: "oppField", idx: 1 }, to: { row: "myField", idx: 1 } });
+		const direct = ev(1, { type: "declare", card: card("archer"), slot: 1, detail: "direct" });
+		expect(replayMarks({ ...step, entries: [direct] })?.to).toBe("hp");
+	});
+
+	it("Claude's set points at its zone and names no card", () => {
+		const set = ev(1, { type: "set", card: { type: "trap" } as never, zone: "1" });
+		const step: Step = { entries: [set], view: view([], []), legal: [], before: view([], []) };
+		expect(replayMarks(step)).toEqual({ event: set, usedCard: undefined, from: { row: "oppSpells", idx: 1 } });
+	});
+
 	it("a direct attack points at your HP", () => {
 		const step: Step = { entries: [ev(1, { card: card("archer") })], view: view([], ["archer"]), legal: [], before: view([], ["archer"]) };
 		expect(replayMarks(step)?.to).toBe("hp");

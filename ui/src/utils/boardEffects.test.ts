@@ -35,6 +35,40 @@ describe("boardEffects", () => {
 			expect(boardEffects(step, 0)).toEqual([{ kind: "cast", owner: "me", to: { row: "mySpells", idx: 1 }, card: sword, handIdx: 1, handCount: 3 }]);
 		});
 
+		it("Claude's set flies face down from its hand to its Phép/Bẫy zone, with no card to show", () => {
+			const blank = { type: "trap" } as GameEvent["card"];
+			const step: Step = {
+				entries: [ev(1, { type: "set", player: 1, card: blank, zone: "2" })],
+				view: view({}, { spells: [null, null, { card: { type: "trap" } as never, equip_to: -1, face_down: true }] }),
+				legal: [],
+				before: view({}, {}),
+			};
+			expect(boardEffects(step, 0)).toEqual([{ kind: "set", owner: "opponent", to: { row: "oppSpells", idx: 2 }, faceDown: true }]);
+		});
+
+		it("your set flies face up from its place in your hand to its zone", () => {
+			const oath = card("ancient_oath");
+			const before = view({ hand: [card("wolf_pup"), oath] }, {});
+			const step: Step = {
+				entries: [ev(1, { type: "set", card: oath, zone: "0" })],
+				view: view({ hand: [card("wolf_pup")], spells: [{ card: oath, equip_to: -1, face_down: true }, null, null] }, {}),
+				legal: [],
+				before,
+			};
+			expect(boardEffects(step, 0)).toEqual([{ kind: "set", owner: "me", to: { row: "mySpells", idx: 0 }, card: oath, faceDown: false, handIdx: 1, handCount: 2 }]);
+		});
+
+		it("a fired trap flies from its zone to its owner's graveyard, revealed", () => {
+			const oath = card("ancient_oath");
+			const step: Step = {
+				entries: [ev(1, { type: "trap", player: 1, card: oath, zone: "1" })],
+				view: view({}, {}),
+				legal: [],
+				before: view({}, { spells: [null, { card: { type: "trap" } as never, equip_to: -1, face_down: true }, null] }),
+			};
+			expect(boardEffects(step, 0)).toEqual([{ kind: "destroy", from: { row: "oppSpells", idx: 1 }, owner: "opponent", card: oath }]);
+		});
+
 		it("Claude's environment flies from its hand to its environment zone; an instant spell flies nowhere", () => {
 			const before = view({}, {});
 			const step: Step = {

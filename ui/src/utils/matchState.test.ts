@@ -48,6 +48,12 @@ describe("reduceMatch", () => {
 		expect(next.log.map((e) => e.seq)).toEqual([0, 1, 2, 3]);
 	});
 
+	it("a state carries the trap window's deadline, and a state without one clears it", () => {
+		const open = reduceMatch(initialMatchState, { type: "state", view, legal: [], decision_deadline: 1_700_000_045_000 });
+		expect(open.decisionDeadline).toBe(1_700_000_045_000);
+		expect(reduceMatch(open, { type: "state", view: view2, legal: [] }).decisionDeadline).toBeUndefined();
+	});
+
 	it("state replaces view and legal, keeps the log", () => {
 		const start = { ...withLog(3), view, legal: [action("a")] };
 		const next = reduceMatch(start, { type: "state", view: view2, legal: [action("b")] });

@@ -10,8 +10,9 @@ import (
 // attack still counts as made and resolved. An after_attack attacker still on the field
 // destroys itself once the attack has resolved. Battles use effective ATK. An attacker
 // that destroys the defender in battle and survives fires its Tiêu diệt effect after the
-// defender's own effects and before the after_attack check.
-func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
+// defender's own effects and before the after_attack check. attackerMod (MinAttackMod..0, from a
+// trap) lowers the attacker's effective ATK for this attack only, floored at 0.
+func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod int) {
 	opp := other(p)
 	atkUnit := g.fields[p][ai]
 	if atkUnit.Attacked {
@@ -20,8 +21,8 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	atkUnit.Attacked = true
 	atk := atkUnit.Card
 	if direct {
-		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct"})
-		g.damage(opp, g.effectiveATK(p, ai))
+		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct", AttackerMod: attackerMod})
+		g.damage(opp, max(g.effectiveATK(p, ai)+attackerMod, 0))
 		g.afterAttack(p, ai, atkUnit)
 		g.recall(p, ai, atkUnit)
 		return
@@ -36,7 +37,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	// The Khi tấn công hook is read-only, so it runs before the attack event that carries its
 	// modifier; its effect event follows that attack event.
 	mod, fires := g.attackMod(p, ai, atkUnit)
-	e := Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card}
+	e := Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card, AttackerMod: attackerMod}
 	if mod != (AttackMod{}) {
 		e.Mod = fmt.Sprintf("%d/%d", mod.TargetATK, mod.TargetDEF)
 	}
@@ -50,7 +51,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool) {
 	if defDefending {
 		defVal = max(def.Card.DEF+mod.TargetDEF, 0)
 	}
-	diff := g.effectiveATK(p, ai) - defVal
+	diff := max(g.effectiveATK(p, ai)+attackerMod, 0) - defVal
 	switch {
 	case !defDefending && diff == 0:
 		g.battleDestroy(opp, ti)

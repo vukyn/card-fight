@@ -129,7 +129,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
 | `RUL-010` | done | A deck holds at most 3 copies of a card (printings counted together); `data/limits.yaml` lowers a card to 2, 1 or bans it |
 | `RUL-011` | done | Spell cards: instant, equip (+ATK on a monster) and environment (+ATK to the matching monsters on both fields) spells cast from the hand into a Phép/Bẫy row of 3 zones and one environment zone; Lục túi, Kiếm sắt, Rừng cổ thụ, Gió lốc |
-| `RUL-012` | open | Trap cards (phase 2): set face down, fire on an event through a response window |
+| `RUL-012` | done | Trap cards: set face down from the hand, hidden from the opponent, fire on an attack declared on you through a private response window with a 45 s human timeout (Lua API v17); Lời Thề Cổ Xưa |
 | `RUL-013` | open | Keyword Bay: the monster may attack the opponent's HP directly even while they have monsters (not past Khiêu khích) |
 | `RUL-014` | open | A field effect can make a monster count as 2 sacrifices (Dragon Egg under Thánh địa loài rồng) |
 | `RUL-015` | open | Continuous spells (Liên tục): stay on the field for a set number of turns, with a lasting effect and an upkeep (Mê cung rừng rậm) |
@@ -153,6 +153,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`).
 
+**Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. The agent prompt and the `play` description cover it (`RUL-012`).
+
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
@@ -169,22 +171,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-040` **A pending decision never times out.**
       Split from `EFX-036` on 2026-11-26. An open decision waits for its decider forever.
       **Owner decisions (2026-11-26):** after **45 s** an open decision auto-answers **`Bỏ qua`** (`skip`); it applies to the **human** seat only, since the agent has its own per-turn timeout (`AGT-006`).
+      **Partly shipped by `RUL-012` (2026-11-27):** a trap response window already auto-skips after 45 s for the human seat (`match.TrapWindowTimeout`); every other decision still waits forever.
       **Open question:** a decision with no `Bỏ qua` option (Dark Elf's slot step, the stance steps). Pick its first option, or never time it out? Needs an owner answer before it is built.
       → `internal/engine/effects.go`, `internal/match`, `ui/src/components/DecisionDialog`.
-
-- [ ] `RUL-012` **There are no Trap cards (phase 2 of `EFX-002`'s Spell/Trap).**
-      Raised 2026-11-26 by the owner. Nothing built. `RUL-011` shipped (the Phép/Bẫy row and the cast action exist).
-
-      **What is new and hard:**
-      - **A set zone:** traps are set face down, from the hand in your Main phases. The opponent sees only that a card is set. A new view field, with hidden information guarded like the hand.
-      - **A response window:** when an event the trap names happens (an attack declared on you, a summon, a spell cast), the engine pauses and asks the trap's owner whether to fire it. This happens **in the opponent's turn**, so both the agent and the human must answer mid-turn.
-        - The agent sits in `wait_for_my_turn`, so it needs a wake-up for the question.
-        - The UI needs a prompt over the opponent's replay.
-      - **A timeout** (the leftover from `EFX-002`), so a slow seat cannot freeze the match.
-
-      Builds on the decision machinery (`EFX-002`, `view.actor`).
-      ⚠️ **Chains (a response to a response) are out of scope for the first cut:** one trap per event, no counter-traps.
-      → `internal/engine/decision.go`, `internal/mcpserver/tools.go` (`wait_for_my_turn`), `ui/src/pages/DuelPage.tsx`.
 
 - [ ] `EFX-032` **Phe Rồng is thin: Dragon Egg → Dragon Whelp → Legendary Dragon, 3 cards (9 copies).**
       Raised 2026-11-26 by the owner, first among the four factions to grow (Rồng, Goblin, Rừng, Hiệp sĩ). Nothing built.
@@ -206,7 +195,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Tim rồng** | spell, Tức thì | rare | Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành. | `EFX-042` shipped (`add_counter(kind, slot)` in a cast choice; gate on `own_field()`); not yet added |
       | **Thánh địa loài rồng** | spell, Môi trường | epic | Quái Phe Rồng +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế. | the ATK is data only (like Rừng cổ thụ); the double sacrifice needs `RUL-014` |
       | **Long mộ** | spell, Tức thì | rare | Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. | `EFX-042` shipped (`pay_hp` in `on_cast`); gate needs `EFX-049`; `summon_card` from `"grave"` exists |
-      | **Lời thề cổ xưa** | trap | rare | Khi quái Phe Rồng của bạn bị tấn công: quái tấn công −3 ATK trong trận đó. | needs `RUL-012` (traps); the −ATK reuses the `on_attack` modifier |
+      | **Lời thề cổ xưa** | trap | rare | Khi quái Phe Rồng của bạn bị tấn công: quái tấn công −3 ATK trong trận đó. | shipped as Ancient Oath (no 35, 2026-11-27, `RUL-012`) |
 
       **Thiên long nhân balance (owner, 2026-11-27).**
       - First proposed as 4/4 with no cost. The owner flagged it as too strong: 4 unblockable damage a turn from turn 2, 12 with three copies, double Battle Mage's 2 with no trade-off.
@@ -218,7 +207,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Build order:**
       1. The ready cards first: Rồng mẹ and Hoả long nhân. Shipped 2026-11-27 (`EFX-032`).
       2. Then Tim rồng (`EFX-042` shipped), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
-      3. Lời thề cổ xưa comes with `RUL-012`.
+      3. Lời thề cổ xưa shipped as Ancient Oath (2026-11-27, `RUL-012`).
 
       Each new card needs art and its prompt record (`data/cards/art/<id>.md`).
 
@@ -279,7 +268,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | needs `EFX-044` (activating an environment); destroying a spell reuses Gió lốc |
       | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | `EFX-041` shipped (equip limited to a faction); not yet added |
       | **Hiệu triệu khẩn cấp** | spell, Tức thì | rare | Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ. | nearly ready: `can_cast` gate + a multi-step decision; check two `summon_card` in one cast |
-      | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | needs `RUL-012` **plus a response window at summon** (the trap plan so far names attacks); `EFX-043` (the term) shipped |
+      | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | the trap machinery shipped (`RUL-012`) but only for an attack declared on you: needs a **summon window** (`EFX-039`'s trigger) (`EFX-043`, the term, shipped) |
 
       **Owner decisions (2026-11-27):**
       - **Baby Goblin does not chain.**
@@ -296,7 +285,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       1. Goblin già làng (ready). Shipped 2026-11-27 (`EFX-033`).
       2. Hiệu triệu khẩn cấp (nearly ready).
       3. Rìu Goblin (`EFX-041` shipped), `EFX-044` (Làng goblin), `EFX-039` (Baby Goblin; `EFX-043` shipped).
-      4. Bẫy goblin comes with `RUL-012`.
+      4. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
 
@@ -320,7 +309,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Rễ quấn** | spell, Tức thì | rare | Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ. | needs `EFX-038` (target an opponent's card) and `EFX-046` (cannot attack) |
       | **Mê cung rừng rậm** | spell, **Liên tục** | epic | Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP. **Giới hạn 1 bản mỗi deck.** | needs `RUL-015` (continuous spells) and `EFX-046`; the limit is `data/limits.yaml` |
       | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | `EFX-041` shipped (faction limit); needs `EFX-048` (a trigger on an equip) |
-      | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | needs `RUL-012`, and changing an opponent's stance |
+      | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | the trap machinery shipped (`RUL-012`); still needs cancelling the attack and changing an opponent's stance (a trap hook is read-only today) |
 
       **Owner decisions (2026-11-27):**
       - **Thần rừng deals damage equal to the HP healed, with no cap.**
@@ -340,7 +329,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       3. `EFX-046` + `EFX-038` (Rễ quấn).
       4. `RUL-015` (Mê cung rừng rậm).
       5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
-      6. Bẫy dây leo comes with `RUL-012`.
+      6. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
       `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
@@ -421,7 +410,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
       | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | `EFX-042` shipped (`add_counter(kind, slot)` in a cast choice); not yet added |
       | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | shipped (2026-11-27; `EFX-041` faction limit, `EFX-047` granted Khiêu khích; card no 34, art added) |
-      | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | needs `RUL-012`, plus redirecting an attack |
+      | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | the trap machinery shipped (`RUL-012`); still needs redirecting an attack (the window only lowers the attacker's ATK today) |
 
       **Reserve, not in the 9:** **Lời tuyên chiến** (Tức thì): "Chọn 1 quái Phe Hiệp sĩ của bạn: được tấn công thêm 1 lần lượt này." It needs `grant_extra_attack` when cast, on a chosen unit (today `per_turn` on the source only).
 
@@ -433,7 +422,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Build order:**
       1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
       2. Lễ phong tước (`EFX-042` shipped), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
-      3. Lời thách đấu comes with `RUL-012`.
+      3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
 

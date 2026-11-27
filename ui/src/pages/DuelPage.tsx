@@ -194,6 +194,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	}
 
 	const marks = replay.current ? replayMarks(replay.current) : undefined;
+	// A trap window answers the attack declared last.
+	const declare = myDecision?.window === "trap" ? [...log].reverse().find((entry) => entry.type === "declare") : undefined;
 	const agent = state.agent ?? { state: "running" as const, exit_code: 0 };
 
 	return (
@@ -275,6 +277,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					if (action) play(action.id);
 				}}
 				finalFocusEl={() => tableRef.current}
+				declare={declare}
+				deadline={myDecision?.window === "trap" ? state.decisionDeadline : undefined}
+				spells={view.me.spells}
 			/>
 			<GraveyardDialog
 				open={graveyardOpen}

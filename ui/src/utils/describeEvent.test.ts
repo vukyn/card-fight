@@ -5,6 +5,7 @@ import { KEYWORDS } from "@/fixtures/keywords";
 
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
 const wolf: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
+const oath: Card = { id: "ancient_oath", name: "Ancient Oath", atk: 0, def: 0, type: "trap", effects: [{ trigger: "attacked", text: "Quái tấn công −3 ATK." }] };
 const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }] };
 
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip", text: "Quái được trang bị +2 ATK.", equip: { atk: 2 } };
@@ -33,6 +34,15 @@ describe("describeEvent", () => {
 		["cast an environment", ev({ type: "cast", player: 1, card: forest, detail: "environment", zone: "env" }), 0, "Claude đặt môi trường Ancient Forest"],
 		["a spell destroyed from its zone", ev({ type: "destroy", card: sword, zone: "1" }), 0, "Iron Sword của bạn bị phá"],
 		["an environment destroyed", ev({ type: "destroy", player: 1, card: forest, zone: "env" }), 0, "Ancient Forest của Claude bị phá"],
+		["set, theirs: never a name", ev({ type: "set", player: 1, card: { type: "trap" } as Card, zone: "0" }), 0, "Claude úp một lá"],
+		["set, mine", ev({ type: "set", card: oath, zone: "1" }), 0, "Bạn úp Ancient Oath"],
+		["declare on a monster", ev({ type: "declare", player: 1, card: wolf, slot: 0, target: slime, target_slot: 2 }), 0, "Claude: Wolf Pup tuyên bố tấn công Slime"],
+		["declare direct", ev({ type: "declare", player: 1, card: wolf, slot: 0, detail: "direct" }), 0, "Claude: Wolf Pup tuyên bố tấn công trực tiếp"],
+		["trap fired, mine", ev({ type: "trap", card: oath, zone: "0" }), 0, "Bạn kích hoạt bẫy Ancient Oath"],
+		["trap fired, theirs", ev({ type: "trap", player: 1, card: oath, zone: "2" }), 0, "Claude kích hoạt bẫy Ancient Oath"],
+		["attack under a trap", ev({ type: "attack", player: 1, card: wolf, target: slime, attacker_mod: -3 }), 0, "Claude: Wolf Pup tấn công Slime (ATK −3 do bẫy)"],
+		["trap window opens", ev({ type: "decision", card: { type: "trap" } as Card, detail: "open", trigger: "attacked" }), 0, "Chờ Bạn phản hồi đòn tấn công"],
+		["trap window answered", ev({ type: "decision", card: { type: "trap" } as Card, detail: "trap:0", trigger: "attacked", label: "Ancient Oath" }), 0, "Bạn chọn: Ancient Oath"],
 		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lucky Rummage: Bỏ 1 lá trên tay, rồi rút 2 lá."],
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
 		["activate from the field", ev({ type: "activate", card: slime, slot: 1 }), 0, "Bạn kích hoạt Slime"],

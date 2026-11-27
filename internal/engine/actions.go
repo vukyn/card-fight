@@ -24,6 +24,8 @@ const (
 	ActOrder ActionType = "order"
 	// ActCast casts an instant spell from the hand: "cast:<hand>".
 	ActCast ActionType = "cast"
+	// ActSet sets a trap face down from the hand: "set:<hand>".
+	ActSet ActionType = "set"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -91,7 +93,8 @@ func (g *Game) mainActions(p PlayerID) []Action {
 		acts = append(acts, a)
 	}
 	acts = append(acts, g.activateActions(p)...)
-	return append(acts, g.castActions(p)...)
+	acts = append(acts, g.castActions(p)...)
+	return append(acts, g.setActions(p)...)
 }
 
 // activateActions lists the effects p may activate: field monsters with trigger per_turn not
@@ -182,7 +185,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for h, c := range g.hands[p] {
-		if c.IsSpell() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
+		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
 			continue
 		}
 		var matching []int // own slots holding a monster that satisfies the presence condition
@@ -356,7 +359,10 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		c := u.Card
 		g.emit(Event{Player: p, Type: EvChangeStance, Card: &c, Detail: string(u.Stance)})
 	case ActAttack:
-		g.resolveAttack(p, act.AttackerIdx, act.TargetIdx, act.Direct)
+		// A firable trap pauses the attack before anything of it happens; the answer resumes it.
+		if !g.openTrapWindow(p, act.AttackerIdx, act.TargetIdx, act.Direct) {
+			g.resolveAttack(p, act.AttackerIdx, act.TargetIdx, act.Direct, 0)
+		}
 	case ActToBattle:
 		g.emit(Event{Player: p, Type: EvToBattle})
 		g.enterPhase(PhaseBattle)
@@ -378,6 +384,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.activate(p, act)
 	case ActCast:
 		g.cast(p, act)
+	case ActSet:
+		g.setTrap(p, act.HandIdx)
 	}
 	// The action has fully resolved (a sacrifice's effects included): run the hand_empty check
 	// once, before decisions open.
@@ -438,6 +446,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.decision = nil
 	g.decisionSrc = nil
 	g.decisionGrave = nil
+	g.pendingAttack = nil
 	g.graveSrcs = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

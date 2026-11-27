@@ -109,10 +109,12 @@ const (
 	TriggerAttack = engine.TriggerAttack
 	// TriggerCast: the effect of an instant spell, run when it is cast. Spells only.
 	TriggerCast = "cast"
+	// TriggerAttacked: the effect of a trap set face down, run when the opponent attacks. Traps only.
+	TriggerAttacked = engine.TriggerAttacked
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -141,7 +143,7 @@ type cardYAML struct {
 	No           int            `yaml:"no"`
 	Name         string         `yaml:"name"`
 	NameVI       string         `yaml:"name_vi"` // Vietnamese name: data only, never shown or served (checkNameVI)
-	Type         string         `yaml:"type"`    // "" = monster, "spell"
+	Type         string         `yaml:"type"`    // "" = monster, "spell", "trap"
 	Spell        string         `yaml:"spell"`   // spell kind; spells only
 	ATK          *int           `yaml:"atk"`     // pointers: a spell must not carry the keys, even as 0
 	DEF          *int           `yaml:"def"`
@@ -380,8 +382,15 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, err
 			}
 			card := engine.Card{ID: c.ID, Name: c.Name, ATK: atk, DEF: def, Printing: printings[0].Style}
+			trap := c.Type == engine.CardTypeTrap
 			if spell {
 				card.Type, card.Spell = engine.CardTypeSpell, c.Spell
+			}
+			if trap {
+				card.Type = engine.CardTypeTrap
+				if c.Effects == nil || len(c.Effects.List) != 1 {
+					return nil, nil, nil, fmt.Errorf("%s: card %q is a trap and needs effects with exactly one %s effect", f, c.ID, TriggerAttacked)
+				}
 			}
 			var effectsMeta *EffectsMeta
 			if c.Effects != nil {
@@ -404,6 +413,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					}
 					if (e.Trigger == TriggerCast) != spell {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for spells only, and a spell lists only it", f, c.ID, e.Trigger)
+					}
+					if (e.Trigger == TriggerAttacked) != trap {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for traps only, and a trap lists only it", f, c.ID, e.Trigger)
 					}
 					if slices.Contains(effectsMeta.Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q lists effect trigger %q twice", f, c.ID, e.Trigger)
@@ -519,7 +531,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 	return pool, meta, tokens, nil
 }
 
-// checkCardKind validates a card's type and spell kind and, for a spell, refuses every
+// checkCardKind validates a card's type and spell kind and, for a spell or trap, refuses every
 // monster-only key. It reports whether the card is a spell.
 func checkCardKind(f string, c cardYAML) (bool, error) {
 	switch c.Type {
@@ -528,17 +540,23 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 			return false, fmt.Errorf("%s: card %q has spell %q but is not a spell", f, c.ID, c.Spell)
 		}
 		return false, nil
-	case engine.CardTypeSpell:
+	case engine.CardTypeSpell, engine.CardTypeTrap:
 	default:
-		return false, fmt.Errorf("%s: card %q type %q must be spell (or omitted for a monster)", f, c.ID, c.Type)
+		return false, fmt.Errorf("%s: card %q type %q must be spell or trap (or omitted for a monster)", f, c.ID, c.Type)
 	}
-	switch c.Spell {
-	case engine.SpellInstant:
-	case "":
-		return false, fmt.Errorf("%s: card %q is a spell and needs spell: instant", f, c.ID)
-	case engine.SpellEquip, engine.SpellEnvironment:
+	trap := c.Type == engine.CardTypeTrap
+	switch {
+	case trap && c.Spell != "":
+		return false, fmt.Errorf("%s: card %q is a trap and cannot have spell %q", f, c.ID, c.Spell)
+	case trap:
 	default:
-		return false, fmt.Errorf("%s: card %q spell %q must be instant", f, c.ID, c.Spell)
+		if err := checkSpellKind(f, c); err != nil {
+			return false, err
+		}
+	}
+	kind := "spell"
+	if trap {
+		kind = "trap"
 	}
 	var bad string
 	switch {
@@ -558,9 +576,21 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "recall"
 	}
 	if bad != "" {
-		return false, fmt.Errorf("%s: card %q is a spell and cannot have %s", f, c.ID, bad)
+		return false, fmt.Errorf("%s: card %q is a %s and cannot have %s", f, c.ID, kind, bad)
 	}
-	return true, nil
+	return !trap, nil
+}
+
+// checkSpellKind validates the spell kind of a spell card.
+func checkSpellKind(f string, c cardYAML) error {
+	switch c.Spell {
+	case engine.SpellInstant, engine.SpellEquip, engine.SpellEnvironment:
+		return nil
+	case "":
+		return fmt.Errorf("%s: card %q is a spell and needs spell: instant", f, c.ID)
+	default:
+		return fmt.Errorf("%s: card %q spell %q must be instant", f, c.ID, c.Spell)
+	}
 }
 
 // parseFieldSpell validates the equip / environment / text keys and fills the card. Those

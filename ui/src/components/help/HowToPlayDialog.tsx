@@ -727,6 +727,22 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					]}
 				/>
 			</Stack>
+			<Stack gap="3" data-testid="traps">
+				<SectionTitle>Lá Bẫy</SectionTitle>
+				<Text>Lá Bẫy không phải quái và không dùng ngay: bạn úp nó xuống một ô Phép/Bẫy, và nó chờ đối phương tấn công. Khung lá màu hồng-đỏ, khung ảnh vát góc, và đầu dòng tên có huy hiệu vuông.</Text>
+				<Bullets
+					items={[
+						"Úp bẫy: chọn Lá Bẫy trên tay rồi chọn Úp trong menu. Chỉ úp được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở và còn một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Úp bẫy không tốn lượt summon.",
+						"Lá úp: bạn thấy tên lá của mình (có đánh dấu úp). Đối phương chỉ thấy một lá úp trống, không tên, không nội dung.",
+						"Không kích hoạt trong lượt úp: bẫy chỉ bật được từ lượt sau của đối phương.",
+						"Kích hoạt: khi đối phương tuyên bố một đòn tấn công và một bẫy của bạn dùng được cho đòn đó, trận đánh tạm dừng và bạn được hỏi có kích hoạt không. Chọn một bẫy, hoặc Bỏ qua. Nếu bạn không chọn trong 45 giây thì tự Bỏ qua. Nếu không bẫy nào dùng được, đòn tấn công diễn ra bình thường và bạn không bị hỏi.",
+						"Mỗi đòn tấn công chỉ kích hoạt được một bẫy, và không có bẫy đáp lại bẫy.",
+						"Bẫy đã kích hoạt được lật ra, chạy hiệu ứng rồi vào mộ; sau đó đòn tấn công tiếp tục với hiệu ứng của nó.",
+						"Gust phá được lá úp: nó hiện là \"Lá úp (ô N)\" cho tới khi bị phá, lúc đó lá được lật ra và vào mộ.",
+						"Ancient Oath (Lời Thề Cổ Xưa): Khi bị tấn công: nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công -3 ATK trong trận đó. Không dùng được khi đối phương đánh thẳng vào HP hoặc đánh quái Phe khác.",
+					]}
+				/>
+			</Stack>
 		</Section>
 	);
 }

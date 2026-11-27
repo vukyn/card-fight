@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { Button, Dialog, Flex, Portal, Stack } from "@chakra-ui/react";
-import type { CardInfo, Decision, Faction, Keyword } from "@/types";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Button, Dialog, Flex, Portal, Stack, Text } from "@chakra-ui/react";
+import type { Card, CardInfo, Decision, Faction, GameEvent, Keyword, SpellSlot } from "@/types";
 import { CardDetail } from "@/components/panel";
 import { cardArt, keywordLabel } from "@/utils";
 
@@ -16,6 +16,33 @@ export interface DecisionDialogProps {
 	onChoose(id: string): void;
 	/** Where focus goes when the dialog closes (the table root). */
 	finalFocusEl?: () => HTMLElement | null;
+	/** A trap window: the `declare` event of the attack it answers, named in one line. */
+	declare?: GameEvent;
+	/** A trap window: when the server skips it for you (unix ms); no countdown when absent. */
+	deadline?: number;
+	/** A trap window: your own Phép/Bẫy zones, so a `trap:<zone>` option shows its card. */
+	spells?: (SpellSlot | null)[];
+}
+
+/** The card a trap window's `trap:<zone>` option fires, read from your own zones. */
+function trapCard(spells: (SpellSlot | null)[] | undefined, optionId: string | undefined): Card | undefined {
+	const zone = optionId?.match(/^trap:(\d+)$/)?.[1];
+	return zone === undefined ? undefined : (spells?.[Number(zone)]?.card ?? undefined);
+}
+
+/** "Tự bỏ qua sau Ns" until `deadline`; it ticks on its own, so the dialog and the page around it do not re-render. */
+function Countdown({ deadline }: { deadline: number }) {
+	const [now, setNow] = useState(() => Date.now());
+	useEffect(() => {
+		const timer = setInterval(() => setNow(Date.now()), 250);
+		return () => clearInterval(timer);
+	}, []);
+	const left = Math.max(0, Math.ceil((deadline - now) / 1000));
+	return (
+		<Text data-countdown={left} fontSize="sm" color="panel.muted" fontVariantNumeric="tabular-nums">
+			Tự bỏ qua sau {left}s
+		</Text>
+	);
 }
 
 /** Keeps focus where it is when the mouse goes down on the dialog's surroundings. */
@@ -29,14 +56,21 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * A card effect asks you to choose (the title adds the keyword of the effect that asks): the source card at detail size with its effect text, and one
  * button per option. Arrows move between the buttons and Enter picks; Esc and a click outside do
  * nothing, because declining is an option of its own. The duel keys must be off while it is open.
+ * A trap window (`window: "trap"`) names the declared attack instead, shows the trap the focused
+ * option fires, and counts down to the server's automatic skip.
  */
-export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl }: DecisionDialogProps) {
+export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl, declare, deadline, spells }: DecisionDialogProps) {
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
 	const answered = useRef<Decision | undefined>(undefined);
 	// While it closes, the dialog keeps showing the decision it had, so it never flashes empty.
 	const [shown, setShown] = useState(decision);
 	if (decision && decision !== shown) setShown(decision);
+	// The option holding focus; a trap window shows the card it fires.
+	const [focusedId, setFocusedId] = useState<string>();
+	const trapWindow = shown?.window === "trap";
+	const firstTrap = shown?.options.find((option) => option.id.startsWith("trap:"))?.id;
+	const detailCard = trapWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : shown?.card;
 
 	// On the whole dialog: after a click elsewhere in it, an arrow brings the keyboard back to the options.
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -71,12 +105,19 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 				<Dialog.Positioner onMouseDown={keepFocus}>
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
-							<Dialog.Title>{shown && `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`}</Dialog.Title>
+							<Dialog.Title>
+								{shown && (trapWindow ? "Phản hồi đòn tấn công" : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+							</Dialog.Title>
+							{trapWindow && declare?.card && (
+								<Text data-declare fontSize="sm" color="panel.muted">
+									{declare.card.name} → {declare.target ? declare.target.name : "bạn (tấn công trực tiếp)"}
+								</Text>
+							)}
 						</Dialog.Header>
 						<Dialog.Body>
 							{shown && (
 								<Flex gap="5" align="center" direction={{ base: "column", sm: "row" }}>
-									<CardDetail card={shown.card} art={cardArt(catalog, shown.card)} keywords={keywords} factions={factions} />
+									{detailCard && <CardDetail card={detailCard} art={cardArt(catalog, detailCard)} keywords={keywords} factions={factions} />}
 									<Stack ref={groupRef} role="group" aria-label="Lựa chọn" gap="2" flex="1" w="full">
 										{shown.options.map((option) => (
 											<Button
@@ -89,10 +130,12 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 												_hover={{ bg: "blackAlpha.400" }}
 												_focus={{ bg: "cursor.ring", color: "cursor.ink", borderColor: "cursor.ring" }}
 												onClick={() => pick(option.id)}
+												onFocus={() => setFocusedId(option.id)}
 											>
 												{option.label}
 											</Button>
 										))}
+										{trapWindow && deadline !== undefined && <Countdown deadline={deadline} />}
 									</Stack>
 								</Flex>
 							)}

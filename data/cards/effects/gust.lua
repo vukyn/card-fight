@@ -15,9 +15,11 @@ function choice_options(ctx)
   for _, spell in ipairs(ctx.spell_cards()) do
     if #options >= MAX_OPTIONS then break end
     local side = spell.player == ctx.owner and "của bạn" or "đối thủ"
+    -- A face-down trap has no name to show: name the zone (players count them from 1).
+    local name = spell.face_down and ("Lá úp (ô " .. (tonumber(spell.zone) + 1) .. ")") or spell.name
     options[#options + 1] = {
       id = "p" .. spell.player .. ":" .. spell.zone,
-      label = spell.name .. " (" .. side .. ")",
+      label = name .. " (" .. side .. ")",
     }
   end
   return options

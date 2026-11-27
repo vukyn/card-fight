@@ -225,6 +225,8 @@ const config = defineConfig({
 						// Kích hoạt (a spell's cast): azure, the Lá Phép tone (`card.spell`), well away from the
 						// violet `graveyard` it used to sit beside.
 						cast: { text: { value: "#075985" }, textOnDark: { value: "#5fb6f2" } },
+						// Khi bị tấn công (a trap's trigger): magenta-rose, the Lá Bẫy tone (`card.trap`).
+						attacked: { text: { value: "#9a1660" }, textOnDark: { value: "#f08cbc" } },
 					},
 					// Faction (Phe) text colours, same convention as `keyword` (the API names the pair). `textOnDark` is
 					// what `FactionLine` uses on the dark panel; `text` is for light surfaces and is currently unused.
