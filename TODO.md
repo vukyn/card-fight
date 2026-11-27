@@ -129,9 +129,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
 | `COL-004` | done | Part A of the collection: kept per account in SQLite, a wallet, priced packs (0 for now), ownership in the catalog |
 | `COL-005` | done | Card catalog page (`#cards`): every card and token in a filterable grid, with the missing-art and missing-effect gaps flagged |
-| `COL-006` | open | Part B of the collection, rest: earning currency, pity and duplicate rules (prices split to `COL-007`) |
+| `COL-006` | open | Part B of the collection, rest: earning currency and pity (prices split to `COL-007`, the duplicate cap and trading to `COL-008`) |
 | `ACC-001` | done | Accounts: register / login, SQLite via kuery, a session gate on every API and WebSocket |
 | `COL-007` | done | BAS pack costs 100 vàng; a new account starts with 1000 vàng (ten packs) |
+| `COL-008` | open | Cap each card at 3 copies per printing; no sale to the system, a player-to-player black market (trading) instead |
 | `RUL-005` | done | Summon costs (Hiến tế, Trả máu) and self-destruct |
 | `RUL-006` | done | Khiêu khích (taunt): only taunt monsters can be attacked while one is on the field |
 | `RUL-007` | done | Hiện diện (presence): a card can be summoned only while a monster with the named text is on your own field |
@@ -212,8 +213,36 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, and there is no pity or duplicate rule.** Pack prices and the starter wallet were split off on 2026-11-26 and shipped as `COL-007`.
-      Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned now that packs cost 100 (a match win, a daily grant); whether a torn pack whose open call failed has been paid for (`Buy` charges only on success today); pity/duplicate rules; whether the agent has a collection. ⚠️ With a 1000 starter balance and no way to earn, an account that has spent it can no longer open packs: earning is the next piece.
+      Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned now that packs cost 100 (a match win, a daily grant); whether a torn pack whose open call failed has been paid for (`Buy` charges only on success today); pity rules (the duplicate cap and trading spare copies moved to `COL-008` on 2026-11-28); whether the agent has a collection. ⚠️ With a 1000 starter balance and no way to earn, an account that has spent it can no longer open packs: earning is the next piece.
       → `internal/shop`, `internal/server/packs.go`, `internal/collection`.
+
+- [ ] `COL-008` **A collection keeps every pull without limit, and a spare copy cannot be traded.**
+      Raised 2026-11-28 by the owner: "bộ sưu tập mỗi lá max 3 với mỗi bản in, khi trên 3 lá có option bán lấy tiền để xoay vòng mua pack, giá bản in sẽ cao hơn dần dựa vào tỉ lệ trúng được". Revised the same day: "bỏ tính năng bán này cho hệ thống, đổi lại bán black market, kiểu trading giống card game ngoài đời". Nothing built, nothing measured.
+
+      **Today.** `collection.Buy` adds 1 to `(user, card_id, printing)` for each pull with no cap (`internal/collection/collection.go`). A deck may hold at most 3 copies of a card (`cards.MaxCopies`, printings counted together), so a 4th copy of a printing can never be used. Vàng only flows into the shop (`COL-007`); nothing moves cards or vàng between accounts.
+
+      **What the owner asked for.**
+      - At most 3 copies of each card **per printing** in a collection (first request; not withdrawn by the revision).
+      - **No sale to the system.** The game never buys a card back for vàng.
+      - **A black market instead: players trade with each other**, like a real card game. One account lists a printing, another pays vàng for it, and the card and the vàng change hands.
+      - The first request's "a rarer printing is worth more" now comes from the market: players set the prices.
+
+      **Proposals (mine, not decided).**
+      - **A listing** is (seller, card, printing, price in vàng). Listing takes the copy out of the seller's collection (escrow), so it cannot also sit in a deck or be listed twice. Cancelling puts it back.
+      - **Buying is one transaction:** check the buyer's balance and the cap, then move the vàng to the seller and the copy to the buyer, all or nothing, as `Buy` does today.
+      - **A `#market` page** lists open listings with filters like the catalog (card, printing, rarity, faction, price), plus "Rao bán" from a printing you own in `#cards`. A price hint per printing (its pull odds from `bas_booster`: `normal 55, foil 33, fullart 11, manga 1`) can guide sellers without fixing a price.
+      - Every route sits behind the session gate, with the JSON content-type guard (415) and `maxCreateBody` (413) on its POSTs.
+
+      ⚠️ **Questions only the owner can answer:**
+      - **Who trades.** Every account lives in one SQLite file on the owner's machine. A market there is between accounts on that machine (family, a second account), not strangers. Trading with other people means leaving loopback, which the invariants forbid without real auth and TLS first (CLAUDE.md, the `/mcp` bullet). Is a same-machine market what is wanted?
+      - **The cap.** What happens to a 4th pull while every printing is capped at 3: kept until listed, or does the cap stop only buying?
+      - **The trade shapes.** Vàng only, or card-for-card swaps too? A fee per sale (a vàng sink)? Does a listing expire?
+      - **The agent.** Can Claude list or buy? The agent has no collection today (`COL-006`).
+      - **Existing holdings.** An account that already holds more than 3 of a printing: does it keep the excess?
+
+      ⚠️ **This is not `COL-006`.** `COL-006` keeps earning vàng from play (a match win, a daily grant), pity, and whether the agent has a collection. A market moves vàng between players but creates none, so the economy still needs `COL-006`.
+
+      → `internal/collection` (`Buy`, new listing / purchase transactions), `internal/store` (migrations for listings), `internal/server` (gated routes), `ui/src` (`#market`, the `#cards` detail).
 
 ## Decided against — do not re-raise
 
