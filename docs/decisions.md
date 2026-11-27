@@ -714,6 +714,18 @@ Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`), closed 2026-11-27. Spec `d
 - **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the Phe limit and `undying_bonus`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
 - **Left open:** no card uses it yet. Granting `taunt` / `recall` was kept out ("ship only `undying` now"); Giáp vảy rồng stays unshipped under `EFX-032`.
 
+## `EFX-047`
+
+**An equip spell can grant Khiêu khích, and Knight's Shield ships.**
+
+Raised 2026-11-27 for Khiên hiệp sĩ (`EFX-035`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-equip-taunt-design.md`, plan `docs/superpowers/plans/2026-11-27-equip-taunt.md`.
+- **Data:** `equip: {atk?, undying?, taunt?, faction?}`; at least one of `atk` / `undying` / `taunt`; `taunt` is a boolean, `true` only. In the view JSON `taunt` is absent when false.
+- **Engine:** a unit counts as a taunt monster when its card has `taunt` or any attached equip grants it (`effectiveTaunt`); the attack-target rule reads that. When the equip leaves, the grant leaves. Unit views carry `taunt_granted` only when the taunt comes from an equip and the card does not print it.
+- **Card:** Knight's Shield (`knights_shield`, no 34, `BAS-034`, spell, equip, rare, Phe Hiệp sĩ): "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích." Art `knights_shield.webp` on `normal` and `foil` (record `data/cards/art/knights_shield.md`).
+- **UI:** `effectiveTaunt(unit)` feeds the Khiêu khích chip of a unit's detail on the field; hand, catalog and deck builder keep the printed value. Stories `Duel/DuelTable` `EquipGrantsTaunt` and `EquipTauntInHand`.
+- **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the granted Khiêu khích and `taunt_granted`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
+- **Guards:** `TestEquipTauntLoaded`, `TestEquipNeedsAGrant`, `TestKnightsShieldShipped`.
+
 ## `EFX-042`
 
 **A spell's cast can pay HP, add a counter to a chosen own unit, and read the owner's field in its gate (Lua API v16).**

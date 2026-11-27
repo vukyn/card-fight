@@ -668,7 +668,9 @@ cards:
     text: "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
     printings:
       - style: normal
+        image: knights_shield.webp
       - style: foil
+        image: knights_shield.webp
 tokens:
   - id: slime_token
     name: Baby Slime

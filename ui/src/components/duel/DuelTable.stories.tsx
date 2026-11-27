@@ -190,6 +190,41 @@ export const EquipGrantsUndying: Story = {
 	},
 };
 
+/** Claude's first unit has no printed Khiêu khích; an attached equip grants it: the field detail shows the chip. */
+export const EquipGrantsTaunt: Story = {
+	args: {
+		...fromScenario(main1),
+		view: {
+			...main1.view,
+			opponent: {
+				...main1.view.opponent,
+				field: withSlot(main1.view.opponent.field, 0, { ...(main1.view.opponent.field[0] as Unit), taunt_granted: true }),
+				spells: [{ card: { ...card("iron_sword"), name: "Knight's Shield", text: "Quái được gắn thu hút đòn đánh.", equip: { taunt: true, faction: "knight" } }, equip_to: 0 }, null, null],
+			},
+		},
+		cursor: { row: "oppField", idx: 0 },
+		viewing: true,
+	},
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).toHaveTextContent("Khiêu khích");
+	},
+};
+
+/** The same equip in your hand grants nothing yet: no Khiêu khích chip. */
+export const EquipTauntInHand: Story = {
+	args: {
+		...fromScenario(main1),
+		view: {
+			...main1.view,
+			me: { ...main1.view.me, hand: [{ ...card("iron_sword"), name: "Knight's Shield", text: "Quái được gắn thu hút đòn đánh.", equip: { taunt: true, faction: "knight" } }, ...(main1.view.me.hand ?? []).slice(1)] },
+		},
+		cursor: { row: "hand", idx: 0 },
+	},
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).not.toHaveTextContent("Khiêu khích");
+	},
+};
+
 /** Same as MyMain1 at 1280×720: the smallest desktop the table must fit without scrolling. */
 export const MyMain1Laptop: Story = {
 	...MyMain1,

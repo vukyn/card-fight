@@ -3,6 +3,7 @@ package effects
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
@@ -286,7 +287,7 @@ func TestKnightsShieldShipped(t *testing.T) {
 	if len(c.Effects) != 0 || r.Handles("knights_shield") {
 		t.Fatalf("effects %+v handled %v", c.Effects, r.Handles("knights_shield"))
 	}
-	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal"}) || m.Printings[1] != (cards.Printing{Style: "foil"}) {
+	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: "knights_shield.webp"}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: "knights_shield.webp"}) {
 		t.Fatalf("printings %+v", m.Printings)
 	}
 
@@ -315,7 +316,7 @@ func TestKnightsShieldShipped(t *testing.T) {
 	mustApply(t, g, 1, "to_battle")
 	var attacks []string
 	for _, id := range actionIDs(g.LegalActions(1)) {
-		if len(id) > 7 && id[:7] == "attack:" {
+		if strings.HasPrefix(id, "attack:") {
 			attacks = append(attacks, id)
 		}
 	}

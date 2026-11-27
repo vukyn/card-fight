@@ -640,7 +640,7 @@ func TestPromptFieldSpells(t *testing.T) {
 	}
 	for _, s := range []string{
 		"cast:<hand>:<ô>", "Trang bị", "Môi trường", "ô Phép/Bẫy", "`spells`", "`env`", "`equip_to`",
-		"Gust", "Iron Sword", "Ancient Forest", "trên sân", "`atk_aura`", "`undying_bonus`", "Phe",
+		"Gust", "Iron Sword", "Ancient Forest", "trên sân", "`atk_aura`", "`undying_bonus`", "Phe", "`taunt_granted`", "Knight's Shield", "Trang bị Khiêu khích",
 		"góc nhìn của người quyết định", "chỉ lá Phép Trang bị / Môi trường mới có `zone`",
 	} {
 		if !strings.Contains(string(md), s) {
