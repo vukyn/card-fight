@@ -212,6 +212,8 @@ func (a *recAPI) OwnField() []engine.FieldUnit {
 	return a.ownField
 }
 
+func (a *recAPI) AddCounterAt(string, int) error { return nil }
+
 func (a *recAPI) AddCounter(kind string) error {
 	if a.addCounterErr != nil {
 		return a.addCounterErr
