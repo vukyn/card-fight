@@ -500,7 +500,7 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   (`internal/cards/names_test.go`) and `TestAPICardsNameVI` guard it.
   Every art file has its prompt recorded in `data/cards/art/<card_id>.md` (rules in
   `data/cards/art/README.md`): add or update that entry in the same commit as the image.
-  `GET /api/cards` also carries `script` (the card's `effects.script` file name, only a card with an effect) and `art_record` (true when `data/cards/art/<id>.md` is a regular file, tokens included; `Config.ArtDir`).
+  `GET /api/cards` also carries `script` (the card's `effects.script` file name, only a card with an effect) and `art_record` (true when `data/cards/art/<id>.md` is a regular file, tokens included; `Config.ArtDir`), and `limit` (copies a deck may hold, only for a card `data/limits.yaml` lowers, 0 = banned; `Config.Limits`, `TestAPICardsLimit`; the deck builder reads it, story `Decks/DeckEditor` `CapByServerLimit`).
   `GET /api/cards/{id}/script` and `GET /api/cards/{id}/art` (`WEB-014`) return that card's Lua file (`Config.EffectsDir`) and art record as `text/plain; charset=utf-8`: the file name comes from loaded card data, never from the request, opened through `os.Root`, 256 KiB cap, any miss (unknown id, no script, no record, a token's script) a JSON 404. They sit behind the session gate like every `/api/` route.
 - **Vite dev** (`make web`) binds 127.0.0.1 and proxies only `/api`, `/ws` and `/cards` to
   127.0.0.1:8080 (port only overridable via `CARDFIGHT_PORT`, never the host) — never `/mcp`, which only the agent's per-match token guards and which relies on loopback. `/ws` must not set
@@ -563,8 +563,8 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   `Backspace`/`Delete` remove one. Anywhere: `/` search, `N` the name field, `Ctrl+S` / `⌘S` save (also from inside a field;
   the browser's save dialog never opens), Esc blurs a field, else leaves (`Bỏ thay đổi chưa lưu?` when dirty). A held key never
   repeats an add/remove. `+` and Enter are disabled at the copy limit or the owned count (`ui/src/utils/deckRules.ts`, which
-  mirrors the server's rule order only for that and for the live message: **it uses 3 for every card**, since the server does
-  not expose `data/limits.yaml`; the server stays the authority and its 400 shows on save). `Lưu` is enabled only when the
+  mirrors the server's rule order only for that and for the live message: the copy limit is each card's `limit` from
+  `GET /api/cards` (`catalogLimit`), else 3; the server stays the authority and its 400 shows on save). `Lưu` is enabled only when the
   deck is legal and the name is 1–40 characters. Unsaved changes live in `localStorage` under
   `cf:deck-draft:<username>:<id|new>` (every access in try/catch), restored on open with a notice and `Bỏ bản nháp`, and
   cleared on save, on a confirmed leave, and when that deck is deleted.

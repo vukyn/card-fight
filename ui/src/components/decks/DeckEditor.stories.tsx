@@ -136,6 +136,24 @@ export const CapByLimit: Story = {
 	},
 };
 
+/** A card the server limits to 1 (`limit` from data/limits.yaml, RUL-015): one copy in, `+` stops with "tối đa 1 bản". */
+export const CapByServerLimit: Story = {
+	args: {
+		cards: { ...CATALOG, archer: { ...CATALOG.archer, limit: 1 } },
+		owned: { archer: { normal: 3 } },
+		deck: { id: 3, name: "Một cung", cards: [{ card_id: "archer", printing: "normal", count: 1 }] },
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(1));
+		await expect(count(canvasElement)).toBe("1 / 30");
+		await userEvent.keyboard("{Enter}");
+		await expect(count(canvasElement)).toBe("1 / 30");
+		await expect(canvas.getByRole("button", { name: "Thêm một Archer (Thường)" })).toBeDisabled();
+		await expect(canvas.getByText("Archer: tối đa 1 bản")).toBeVisible();
+	},
+};
+
 /** Fewer than 30 cards: `Lưu` stays disabled and the first broken rule shows; Ctrl+S does nothing. */
 export const IncompleteNoSave: Story = {
 	args: { deck: { id: 3, name: "Dở dang", cards: FULL.slice(1) } },

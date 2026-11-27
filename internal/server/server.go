@@ -73,6 +73,9 @@ type Config struct {
 	Meta map[string]cards.CardMeta
 	// Tokens are the cards effects summon; /api/cards lists them, flagged token.
 	Tokens map[string]cards.Token
+	// Limits lowers a card's copy limit (data/limits.yaml); /api/cards serves it as `limit` so the
+	// deck builder stops where the server would refuse. Nil = every card at cards.MaxCopies.
+	Limits cards.Limits
 	// UI is the built React app (internal/web.FS() in production); nil serves no UI.
 	UI fs.FS
 	// Seed returns the shuffle seed for a new match; nil means time.Now().UnixNano().

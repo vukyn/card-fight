@@ -94,6 +94,8 @@ export type CardInfo = Card & {
   art_record?: boolean;
   /** Vietnamese name (`name_vi` in the card data); shown only in the catalog detail, absent when not declared. */
   name_vi?: string;
+  /** Copies a deck may hold when `data/limits.yaml` lowers it below 3 (0 = banned); absent otherwise (`catalogLimit`). */
+  limit?: number;
 } & (
     | {
         token?: false;

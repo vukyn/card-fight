@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "@/fixtures/cards";
 import type { CardInfo, DeckCard } from "@/types";
-import { addBlock, addCopy, copiesOf, deckProblem, deckSize, defaultPrinting, removeCopy, sortLines, type DeckRuleContext } from "./deckRules";
+import { addBlock, addCopy, catalogLimit, copiesOf, DEFAULT_COPY_LIMIT, deckProblem, deckSize, defaultPrinting, removeCopy, sortLines, type DeckRuleContext } from "./deckRules";
 import type { OwnedCounts } from "./catalog";
 
 // Ten real cards owning three of every printing: enough to build any 30-card deck.
@@ -9,6 +9,19 @@ const IDS = ["goblin_scout", "slime", "wolf_pup", "bat_swarm", "goblin_warrior",
 const plenty: OwnedCounts = Object.fromEntries(IDS.map((id) => [id, { normal: 3, foil: 3, fullart: 3, colorless: 3, manga: 3 }]));
 const ctx = (owned: OwnedCounts = plenty, limit?: (id: string) => number): DeckRuleContext => ({ cards: CATALOG, owned, limit });
 const full = (): DeckCard[] => IDS.map((id) => ({ card_id: id, printing: "normal", count: 3 }));
+
+describe("catalogLimit", () => {
+	it("reads the server's `limit` (0 = banned) and falls back to 3", () => {
+		const cards: Record<string, CardInfo> = { ...CATALOG, slime: { ...CATALOG.slime, limit: 1 }, archer: { ...CATALOG.archer, limit: 0 } };
+		const limit = catalogLimit(cards);
+		expect(limit("slime")).toBe(1);
+		expect(limit("archer")).toBe(0);
+		expect(limit("knight")).toBe(DEFAULT_COPY_LIMIT);
+		const lines: DeckCard[] = [{ card_id: "slime", printing: "normal", count: 1 }];
+		expect(addBlock(lines, "slime", "normal", ctx(plenty, limit))).toBe("Slime: tối đa 1 bản");
+		expect(addBlock([], "archer", "normal", ctx(plenty, limit))).toBe("Archer bị cấm");
+	});
+});
 
 describe("deckSize / copiesOf", () => {
 	it("adds counts, and a card's printings together", () => {

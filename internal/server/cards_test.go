@@ -273,6 +273,45 @@ func TestAPICardsListsTokens(t *testing.T) {
 }
 
 // TestAPICardsNameVI: a card's and a token's Vietnamese name reach the catalog as `name_vi`.
+// TestAPICardsLimit: a card that data/limits.yaml lowers below 3 carries `limit` (0 = banned,
+// still present); every other card and every token has none (RUL-015, the deck builder reads it).
+func TestAPICardsLimit(t *testing.T) {
+	pool := map[string]engine.Card{
+		"wolf_pup":         {ID: "wolf_pup", Name: "Wolf Pup", ATK: 3, DEF: 2},
+		"forest_labyrinth": {ID: "forest_labyrinth", Name: "Forest Labyrinth", Type: engine.CardTypeSpell, Spell: engine.SpellContinuous},
+		"slime":            {ID: "slime", Name: "Slime", ATK: 1, DEF: 2},
+	}
+	s := New(Config{
+		RunsDir: t.TempDir(),
+		Meta: map[string]cards.CardMeta{
+			"wolf_pup": bas(1, "common", cards.Printing{Style: "normal"}), "forest_labyrinth": bas(2, "epic", cards.Printing{Style: "normal"}),
+			"slime": bas(3, "common", cards.Printing{Style: "normal"}),
+		},
+		Tokens: map[string]cards.Token{"rubble_token": {ID: "rubble_token", Name: "Rubble", DEF: 2, Printings: []cards.Printing{{Style: "normal"}}}},
+		Limits: cards.Limits{"forest_labyrinth": 1, "slime": 0},
+	}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]any{}
+	for _, c := range out {
+		if v, ok := c["limit"]; ok {
+			got[c["id"].(string)] = v
+		}
+	}
+	if len(got) != 2 || got["forest_labyrinth"] != float64(1) || got["slime"] != float64(0) {
+		t.Fatalf("limits = %v, want forest_labyrinth 1 and slime 0 only", got)
+	}
+}
+
 func TestAPICardsNameVI(t *testing.T) {
 	pool := map[string]engine.Card{"wolf_pup": {ID: "wolf_pup", Name: "Wolf Pup", ATK: 3, DEF: 2}}
 	meta := bas(1, "common", cards.Printing{Style: "normal"})

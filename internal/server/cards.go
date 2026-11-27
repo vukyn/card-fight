@@ -51,6 +51,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Faction      string          `json:"faction,omitempty"`           // Phe id; omitted for none and for tokens
 		Script       string          `json:"script,omitempty"`            // effect script file name; omitted when the card has none
 		ArtRecord    bool            `json:"art_record,omitempty"`        // true when ArtDir holds <id>.md
+		Limit        *int            `json:"limit,omitempty"`             // copies a deck may hold when data/limits.yaml lowers it (0 = banned); omitted otherwise
 	}
 	toPrintings := func(in []cards.Printing) []printing {
 		out := []printing{}
@@ -82,7 +83,11 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if m.Effects != nil {
 			script = m.Effects.Script
 		}
-		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
+		var limit *int
+		if n, ok := s.cfg.Limits[id]; ok {
+			limit = &n
+		}
+		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id), Limit: limit})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, NameVI: t.NameVI, ATK: t.ATK, DEF: t.DEF, Type: typeMonster, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})

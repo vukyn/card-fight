@@ -17,6 +17,7 @@ import {
 	defaultPrinting,
 	filterCatalog,
 	readDeckDraft,
+	catalogLimit,
 	removeCopy,
 	sortCatalog,
 	sortLines,
@@ -89,7 +90,8 @@ export function DeckEditor({ cards, owned, keywords, factions, deck, onSave, onL
 	const searchRef = useRef<HTMLInputElement | null>(null);
 	const nameRef = useRef<HTMLInputElement | null>(null);
 
-	const ctx: DeckRuleContext = useMemo(() => ({ cards, owned }), [cards, owned]);
+	// The copy limit comes from the server's `limit` per card (data/limits.yaml), so `+` stops where a save would be refused.
+	const ctx: DeckRuleContext = useMemo(() => ({ cards, owned, limit: catalogLimit(cards) }), [cards, owned]);
 	const all = useMemo(() => Object.values(cards), [cards]);
 	const visible = useMemo(() => sortCatalog(filterCatalog(all, filter, owned)), [all, filter, owned]);
 	const index = clampCursor(cursor, visible.length);
