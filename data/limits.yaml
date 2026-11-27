@@ -6,4 +6,5 @@
 #     legendary_dragon: 1
 #     goblin_king: 2
 #     dragon_egg: ban
-limits: {}
+limits:
+  forest_labyrinth: 1 # Mê Cung Rừng Rậm: at most 1 copy (owner, 2026-11-27, EFX-034)
