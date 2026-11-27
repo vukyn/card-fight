@@ -18,6 +18,21 @@ describe("cardOf", () => {
 		expect(cardOf({ ...base, id: "knight", name: "Knight" }).text).toBeUndefined();
 	});
 
+	it("keeps an equip's data, so an equip with an effect still prints its faction limit (EFX-048)", () => {
+		const seed: CardInfo = {
+			...base,
+			id: "seed_of_life",
+			name: "Seed of Life",
+			type: "spell",
+			spell: "equip",
+			equip: { faction: "forest" },
+			text: "x",
+			effects: [{ trigger: "equip_destroyed", text: "hồi 4 HP." }],
+		};
+		expect(cardOf(seed).equip).toEqual({ faction: "forest" });
+		expect(cardOf({ ...base, id: "knight", name: "Knight" }).equip).toBeUndefined();
+	});
+
 	it("keeps a trap's type", () => {
 		const net: CardInfo = { ...base, id: "thorn_net", name: "Lưới gai", type: "trap" };
 		expect(cardOf(net).type).toBe("trap");

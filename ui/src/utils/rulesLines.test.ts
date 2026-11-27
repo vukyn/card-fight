@@ -12,6 +12,25 @@ const full: Card = {
 };
 
 describe("rulesLines", () => {
+	it("draws an equip's Khi quái được gắn bị phá effect instead of its text (EFX-048)", () => {
+		const seed: Card = {
+			id: "seed_of_life",
+			name: "Seed of Life",
+			atk: 0,
+			def: 0,
+			type: "spell",
+			spell: "equip",
+			equip: { faction: "forest" },
+			text: "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP.",
+			effects: [{ trigger: "equip_destroyed", text: "hồi 4 HP." }],
+		};
+		// The faction limit lives in `text`, which the effect replaces: it comes back from `equip.faction`.
+		expect(rulesLines(seed, KEYWORDS, FACTIONS)).toEqual(["Chỉ gắn cho quái Phe Rừng.", "Khi quái được gắn bị phá: hồi 4 HP."]);
+		// An equip whose rules are plain text keeps it as is (its sentence already names the limit).
+		const axe: Card = { ...seed, id: "goblin_axe", effects: undefined, equip: { atk: 2, faction: "goblin" }, text: "Chỉ gắn cho quái Phe Goblin. +2 ATK." };
+		expect(rulesLines(axe, KEYWORDS, FACTIONS)).toEqual(["Chỉ gắn cho quái Phe Goblin. +2 ATK."]);
+	});
+
 	it("gives cost, self-destruct and effect lines in order", () => {
 		expect(rulesLines(full, KEYWORDS)).toEqual([
 			"Hiến tế (2) · Trả máu (3)",

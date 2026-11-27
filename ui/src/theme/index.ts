@@ -220,6 +220,8 @@ const config = defineConfig({
 						recall: { text: { value: "#713f12" }, textOnDark: { value: "#e7b98a" } },
 						// Khi hồi máu: sea green, the healing tone, a cooler mint than Hiện diện's leaf green.
 						heal: { text: { value: "#047857" }, textOnDark: { value: "#6ee7b7" } },
+						// Khi quái được gắn bị phá (EFX-048): muted moss, an equip's trigger, duller than Cuối lượt's lime.
+						equip_destroyed: { text: { value: "#4a5a1c" }, textOnDark: { value: "#cddc8a" } },
 						attack: { text: { value: "#155e75" }, textOnDark: { value: "#67e8f9" } },
 						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },

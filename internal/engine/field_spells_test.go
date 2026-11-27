@@ -804,7 +804,7 @@ func TestEquipTauntGoneWhenEquipDestroyed(t *testing.T) {
 
 func TestEquipTauntGoneWhenUnitLeaves(t *testing.T) {
 	g := tauntGrantDuel(t)
-	g.leaveField(1, 1, func() {})
+	g.leaveField(1, 1, func() {}, nil)
 	if got := attackIDs(g, 0); !reflect.DeepEqual(got, []string{"attack:0:0", "attack:0:2"}) {
 		t.Fatalf("attacks %v", got)
 	}

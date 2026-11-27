@@ -85,6 +85,16 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
  * An environment with an effect must therefore put its whole rules sentence (an ATK bonus included) in the effect body. */
 export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effect) => effect.text.trim());
 
+/**
+ * The faction limit of an equip whose rules are an effect (EFX-048): its `text` ("Chỉ gắn cho quái Phe X. …") is replaced by
+ * the effect body, so the limit is drawn from `equip.faction` instead. Undefined for every other card, and for an equip whose
+ * `text` is drawn (that sentence already names its limit).
+ */
+export function equipLimitLine(card: Card, factions: Faction[] | undefined): string | undefined {
+	if (card.spell !== "equip" || !card.equip?.faction || !hasEffectBody(card)) return undefined;
+	return `Chỉ gắn cho quái Phe ${factionLabel(card.equip.faction, factions)}.`;
+}
+
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bay, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): string[] {
 	const lines: string[] = [];
@@ -97,6 +107,8 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");
 		lines.push(`${keywordLabel("self_destruct", keywords)}: ${conditions}`);
 	}
+	const limit = equipLimitLine(card, factions);
+	if (limit) lines.push(limit);
 	for (const effect of card.effects ?? []) {
 		const body = effect.text.trim();
 		if (body) lines.push(effectLine(effect.trigger, body, keywords));

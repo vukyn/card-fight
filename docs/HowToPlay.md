@@ -91,6 +91,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Dưới mộ**: hiệu ứng chủ động của lá đang nằm trong mộ, kích hoạt một lần mỗi lượt.
 - **Trên sân**: hiệu ứng liên tục, chỉ có tác dụng khi quái này ở trên field của bạn.
 - **Khi hồi máu**: kích hoạt tự động mỗi khi bạn hồi được ít nhất 1 HP, khi quái này đang trên field của bạn (hồi khi HP đã đầy thì không kích hoạt).
+- **Khi quái được gắn bị phá**: hiệu ứng của lá Trang bị, kích hoạt khi quái được gắn lá này bị phá (thua trong battle mà không được Bất tử cứu, Tự huỷ, hoặc bị hiệu ứng phá), trước khi lá Trang bị vào mộ và trước Bị phá của chính quái đó. Hiến tế, Thu hồi hay bị trả về tay không kích hoạt; lá Trang bị tự bị phá (Gust) trong khi quái còn sống cũng không.
 
 **Quy ước đếm lá.** Hiệu ứng đếm lá thì tính cả chính lá có hiệu ứng, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").
 
@@ -152,6 +153,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Forest Rain (Mưa Rừng): lá Phép Dùng ngay, hồi 4 HP; chỉ dùng được khi HP của bạn chưa đầy.
 - Binding Roots (Rễ Quấn): lá Phép Dùng ngay Phe Rừng, chọn 1 quái của đối thủ (token và quái Phòng thủ cũng được): nó bị trói, không tấn công được trong lượt tới của đối thủ. Chỉ dùng được khi đối thủ có quái chưa bị trói. Quyết định công khai, không có bỏ qua.
 - Forest Labyrinth (Mê Cung Rừng Rậm): lá Phép Liên tục Phe Rừng, tồn tại 3 lượt của bạn; khi lá còn trên sân, quái của đối thủ không tấn công được; mỗi End phase của bạn mất 3 HP (không đủ thì lá bị phá). Mỗi deck tối đa 1 bản.
+- Seed of Life (Hạt Giống Sự Sống): lá Phép Trang bị Phe Rừng, chỉ gắn được cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP (không vượt mức tối đa). Chạy sau sát thương của battle, nên không cứu được khi battle đã kết thúc trận.
 - Knight's Page (Thị Đồng): Bị phá, Triệu hồi ĐB 1 Squire từ deck (chọn ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Squire. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.
 - Cavalier (Kỵ Binh): Khi tấn công, quái bị tấn công mất 3 DEF trong trận đó, như Elf Archer.
 - Dragon Scale Armor (Giáp Vảy Rồng, Trang bị Phe Rồng): quái được gắn có thêm 1 lần Bất tử. Chỉ gắn được cho quái Phe Rồng.

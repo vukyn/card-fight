@@ -59,7 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
 | `EFX-032` | done | Phe Rồng: all 8 approved cards shipped with art (11 cards in the faction), closed 2026-11-27 |
 | `EFX-033` | done | Phe Goblin: all 6 approved cards shipped with art, the last being Goblin Trap with a summon trap window (Lua API v23), closed 2026-11-27 |
-| `EFX-034` | open | Phe Rừng: 2 of 8 approved cards still to ship (Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47), Mê cung rừng rậm as Forest Labyrinth (no 50) |
+| `EFX-034` | open | Phe Rừng: 1 of 8 approved cards still to ship (Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47), Mê cung rừng rậm as Forest Labyrinth (no 50), Hạt giống sự sống as Seed of Life (no 53) |
 | `EFX-035` | done | Phe Hiệp sĩ: all 6 approved cards and the reserve shipped with art (Knight's Challenge redirects an attack, Declaration of War grants an extra attack; Lua API v24, v25), closed 2026-11-28 |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
@@ -73,11 +73,12 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-045` | done | A trigger on healing (`heal`, "Khi hồi máu", hook `on_heal(ctx, amount)`, Lua API v20), closed 2026-11-27; Sylvan Sovereign (no 38) ships |
 | `EFX-046` | done | A "cannot attack" lock: per unit with `EFX-038` (Binding Roots), for a whole side with `RUL-015` (Forest Labyrinth), closed 2026-11-27 |
 | `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
-| `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
+| `EFX-048` | done | An equip can carry the trigger Khi quái được gắn bị phá (`equip_destroyed`, Lua API v26), run when its monster is destroyed, closed 2026-11-28; Seed of Life (no 53) |
 | `EFX-049` | done | `ctx.grave_cards{name / contains / faction}` reads the owner's public graveyard in every hook, `can_cast` included (Lua API v22), closed 2026-11-27; Dragon Tomb (no 48) |
 | `EFX-050` | open | A phase-start trigger: a card reacts when a phase begins (split from `EFX-039`; no card needs it yet) |
 | `EFX-051` | open | Three attack-lock cases have no test: Thu hồi then a real summon, a plain locked flyer, the gate end to end |
 | `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
+| `EFX-053` | open | Equip-trigger loose ends from the `EFX-048` review: misleading messages, a mid-detach note, four test gaps |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -158,7 +159,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **The card pool.** Twenty-five cards in one series, twenty-one monsters and four Lá Phép (see **Spell cards**), each with art for every printing it has (`WEB-006`; the Đá vụn token has none yet). Seventeen monsters carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Elf Archer shrinks the DEF of the monster it attacks by 3 for that battle (`EFX-022`), and Dark Elf pays 3 HP to bring itself back from the graveyard in defense, one free slot at once, several by choice, through `ctx.summon_self` (`EFX-023`). Four more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (2) (`EFX-012`, `EFX-029`), Ancient Guardian Hiến tế 1 with Khiêu khích and Bất tử (1) (`EFX-027`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant came in as replacements for three earlier cards (`CRD-003`); Treant sacrifices another own unit to heal its printed DEF, and Forest Guardian sacrifices itself to heal 4 HP (`EFX-025`, `EFX-026`); both activate only below full HP. Battle Mage deals 2 damage to the opponent instead of attacking, through `ctx.damage` and `ctx.end_attacks` (`EFX-028`). Wolf Pup calls another pup from the deck when destroyed, in a private step, and Stone Golem leaves two Đá vụn 0/2 tokens in defense (`EFX-030`, `EFX-031`). The series is "Thế giới Huyền ảo"; most cards belong to one faction (Phe: Rồng, Goblin, Rừng, Hiệp sĩ), shown in the detail panels and filterable in the catalog and the deck builder, and effects can match by faction (`CRD-005`).
 
-**Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`). A continuous spell (Liên tục) sits in a Phép/Bẫy zone for a number of its owner's turns, pays an HP upkeep at each own End phase and, while it stands, stops every attack of the other side; Forest Labyrinth is the first (`RUL-015`, `EFX-046`).
+**Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`). A continuous spell (Liên tục) sits in a Phép/Bẫy zone for a number of its owner's turns, pays an HP upkeep at each own End phase and, while it stands, stops every attack of the other side; Forest Labyrinth is the first (`RUL-015`, `EFX-046`). An equip can also react when its monster is destroyed (Khi quái được gắn bị phá); Seed of Life heals its owner 4 HP that way (`EFX-048`).
 
 **Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. A trap can also answer the opponent's Triệu hồi thường, before that monster's own effect: Goblin Trap sends it back to the hand, or destroys it beside a Goblin (`EFX-033`). A trap can also move an attack to another of your monsters: Knight's Challenge hands it to another Hiệp sĩ, even a direct attack (`EFX-035`). A spell can grant a chosen unit one more attack this turn (Declaration of War, `EFX-035`). The agent prompt and the `play` description cover it (`RUL-012`).
 
@@ -192,33 +193,39 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **The detail panel shows no countdown.** `cardAt` gives a continuous spell zone no note, so the strip shows "N lượt" and the panel does not.
       → `ui/src/utils/spell.ts`, `ui/src/components/duel/DuelTable.tsx` (`cardAt`).
 
+- [ ] `EFX-053` **The equip trigger shipped with small loose ends the `EFX-048` review found.**
+      Raised 2026-11-28 by the final review of `EFX-048` (deferred minors). None changes play today. Unmeasured beyond reading the code.
+      - **Messages name the wrong thing.**
+        - `on_equip_destroyed` runs under the `on_destroyed` ctx (`OnEquipDestroyed`, a ruling), so a refused call logs "… not in on_destroyed" while the log prefix says `on_equip_destroyed`.
+        - The `offer` refusal text still omits `equip_destroyed` from its trigger list.
+        - A `cast` effect on an equip loads with "trigger \"cast\" is for equips only", which is false for `cast`. Split it like the environment message.
+      - **The hook runs mid-detach.** `leaveField` calls `onEquip` while later equips still point `EquipTo` at the slot just emptied. A future equip hook that calls `summon_token` into that slot would briefly "wear" them (`equipBonus`, `effectiveUndying`, taunt). Collect the attached zones before the first hook, or note it. Harmless now: Seed of Life only heals.
+      - **Test gaps:**
+        - Order step 3 (the monster's own Bị phá and Xuống mộ after the equip hooks) is unasserted; the engine fakes use monsters with no effects.
+        - An `offer` from the equip hook opening a decision (equip as source, no source unit) is not covered end to end.
+        - The token case of `TestSeedOfLifeOnlyOnForest` is missing.
+        - Sylvan Sovereign answering the Seed heal is not covered.
+        - `TestEquipTriggerValidated` asserts only that the error names `"x"`.
+        - The `equipCall.logLen` field is recorded and never asserted.
+      → `internal/effects/effects.go`, `internal/effects/sandbox.go`, `internal/cards/cards.go`, `internal/engine/field_spells.go`, `internal/engine/equip_trigger_test.go`, `internal/cards/equip_trigger_test.go`, `internal/effects/seed_of_life_test.go`.
+
 - [ ] `EFX-050` **Effects cannot trigger at a phase start.**
       Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
       → `internal/effects/effects.go`, `internal/engine/effects.go`, `internal/engine/phase.go` (`enterPhase`).
 
-- [ ] `EFX-034` **Phe Rừng: 2 of 8 approved cards still to ship (Hạt giống sự sống waits on `EFX-048`, Bẫy dây leo on cancel-attack and stance effects).**
-      Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`, Rễ quấn as Binding Roots (no 47) with `EFX-038`, and Mê cung rừng rậm as Forest Labyrinth (no 50) with `RUL-015`; the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-034` **Phe Rừng: 1 of 8 approved cards still to ship (Bẫy dây leo needs cancel-attack and stance effects).**
+      Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`, Rễ quấn as Binding Roots (no 47) with `EFX-038`, and Mê cung rừng rậm as Forest Labyrinth (no 50) with `RUL-015`, and Hạt giống sự sống as Seed of Life (no 53) with `EFX-048`; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: forest`; stats and rarities are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | `EFX-041` shipped (faction limit); needs `EFX-048` (a trigger on an equip) |
       | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | the trap machinery shipped (`RUL-012`); still needs cancelling the attack and changing an opponent's stance (a trap hook is read-only today) |
 
       **Build order of what remains:**
-      1. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
-      2. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
+      1. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
-
-- [ ] `EFX-048` **An equip cannot carry a trigger: nothing fires when the equipped monster is destroyed.**
-      Raised 2026-11-27 for Hạt giống sự sống (`EFX-034`): "Khi quái được gắn bị phá: hồi 4 HP."
-
-      **Wanted:**
-      - An equip spell can run a hook when its equipped monster is destroyed (for example heal its owner 4 HP), before the equip goes to the graveyard.
-      - It must not fire when the equip itself is removed with the monster still alive.
-      → `internal/engine/field_spells.go` (equip lifecycle); extends `EFX-041` in `docs/decisions.md`.
 
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**

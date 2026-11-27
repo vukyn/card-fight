@@ -686,6 +686,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Forest Rain (Mưa Rừng): lá Phép Dùng ngay, hồi 4 HP; chỉ dùng được khi HP của bạn chưa đầy.",
 							"Binding Roots (Rễ Quấn): lá Phép Dùng ngay Phe Rừng, chọn 1 quái của đối thủ (token và quái Phòng thủ cũng được): nó bị trói, không tấn công được trong lượt tới của đối thủ. Chỉ dùng được khi đối thủ có quái chưa bị trói. Quyết định công khai, không có bỏ qua.",
 							"Forest Labyrinth (Mê Cung Rừng Rậm): lá Phép Liên tục Phe Rừng, tồn tại 3 lượt của bạn; khi lá còn trên sân, quái của đối thủ không tấn công được; mỗi End phase của bạn mất 3 HP (không đủ thì lá bị phá). Mỗi deck tối đa 1 bản.",
+							"Seed of Life (Hạt Giống Sự Sống): lá Phép Trang bị Phe Rừng, chỉ gắn được cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP (không vượt mức tối đa). Chạy sau sát thương của battle, nên không cứu được khi battle đã kết thúc trận.",
 							"Knight's Page (Thị Đồng): Bị phá, Triệu hồi ĐB 1 Squire từ deck (chọn ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Squire. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.",
 							"Cavalier (Kỵ Binh): Khi tấn công, quái bị tấn công mất 3 DEF trong trận đó, như Elf Archer.",
 							"Dragon Scale Armor (Giáp Vảy Rồng, Trang bị Phe Rồng): quái được gắn có thêm 1 lần Bất tử. Chỉ gắn được cho quái Phe Rồng.",

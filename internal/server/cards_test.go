@@ -457,6 +457,42 @@ func TestAPICardsRulesFields(t *testing.T) {
 	}
 }
 
+// TestAPICardsEquipData: an equip carries its `equip` data (the faction limit a face must print when
+// its rules are an effect, EFX-048); no other card does.
+func TestAPICardsEquipData(t *testing.T) {
+	pool := map[string]engine.Card{
+		"seed_of_life": {ID: "seed_of_life", Name: "Seed of Life", Type: engine.CardTypeSpell, Spell: engine.SpellEquip, Equip: engine.EquipStats{Faction: "forest"}, Text: "x",
+			Effects: []engine.Effect{{Trigger: engine.TriggerEquipDestroyed, Text: "hồi 4 HP."}}},
+		"slime": {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
+	}
+	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
+		"seed_of_life": bas(51, "rare", cards.Printing{Style: "normal"}),
+		"slime":        bas(2, "common", cards.Printing{Style: "normal"}),
+	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]map[string]any{}
+	for _, c := range out {
+		byID[c["id"].(string)] = c
+	}
+	equip, ok := byID["seed_of_life"]["equip"].(map[string]any)
+	if !ok || equip["faction"] != "forest" {
+		t.Fatalf("seed_of_life equip = %v", byID["seed_of_life"]["equip"])
+	}
+	if _, has := byID["slime"]["equip"]; has {
+		t.Fatalf("monster has equip: %v", byID["slime"])
+	}
+}
+
 func TestAPICardsSpellFields(t *testing.T) {
 	pool := map[string]engine.Card{
 		"lucky_rummage": {ID: "lucky_rummage", Name: "Lucky Rummage", Type: engine.CardTypeSpell, Spell: engine.SpellInstant},

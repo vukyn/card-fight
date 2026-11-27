@@ -183,7 +183,7 @@ func TestTrapUntouchedByLeaveField(t *testing.T) {
 	g.setField(0, unit(2, 2, StanceAttack, 1))
 	g.spells[0][0] = &SpellSlot{Card: trapCard(), EquipTo: -1, FaceDown: true}
 	g.equipOn(0, 1, 0, swordCard())
-	g.leaveField(0, 0, func() {})
+	g.leaveField(0, 0, func() {}, nil)
 	if g.spells[0][0] == nil || !g.spells[0][0].FaceDown {
 		t.Fatal("set trap moved when a monster left")
 	}

@@ -514,7 +514,7 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 func (g *Game) sacrificeUnit(p PlayerID, slot int) Card {
 	c := g.fields[p][slot].Card
 	s := slot
-	g.leaveField(p, slot, func() { g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s}) })
+	g.leaveField(p, slot, func() { g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s}) }, nil)
 	return c
 }
 

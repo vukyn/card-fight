@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Card } from "@/types";
-import { KEYWORDS } from "@/fixtures";
+import { FACTIONS, KEYWORDS } from "@/fixtures";
 import { RulesText } from "./RulesText";
 
 const base: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
@@ -31,6 +31,31 @@ export const CostOnly: Story = {
 		await userEvent.unhover(canvas.getByText("Hiến tế (2)"));
 		await userEvent.hover(canvas.getByText("Trả máu (3)"));
 		await waitFor(() => expect(screen.getByText(explain("blood"))).toBeVisible());
+	},
+};
+
+/** An equip with Khi quái được gắn bị phá (EFX-048): the keyword and its body show, its plain `text` does not; the keyword explains itself on hover. */
+export const EquipTrigger: Story = {
+	args: {
+		factions: FACTIONS,
+		card: {
+			id: "seed_of_life",
+			name: "Seed of Life",
+			atk: 0,
+			def: 0,
+			type: "spell",
+			spell: "equip",
+			equip: { faction: "forest" },
+			text: "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP.",
+			effects: [{ trigger: "equip_destroyed", text: "hồi 4 HP." }],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		// The faction limit comes from equip.faction (the effect replaces `text`), then the effect.
+		await expect(canvasElement).toHaveTextContent("Chỉ gắn cho quái Phe Rừng. · Khi quái được gắn bị phá: hồi 4 HP.");
+		await userEvent.hover(canvas.getByText("Khi quái được gắn bị phá:"));
+		await waitFor(() => expect(screen.getByText(explain("equip_destroyed"))).toBeVisible());
 	},
 };
 

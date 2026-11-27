@@ -224,16 +224,17 @@ const (
 
 // Triggers of the effects a player activates.
 const (
-	TriggerPerTurn       = "per_turn"       // Mỗi lượt: a field monster, once per turn
-	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
-	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
-	TriggerTurnEnd       = "turn_end"       // Cuối lượt: a field monster, at the start of its owner's End phase
-	TriggerAttack        = "attack"         // Khi tấn công: a monster attacks a monster, before the battle
-	TriggerCast          = "cast"           // Kích hoạt: an instant spell is cast from the hand
-	TriggerAttacked      = "attacked"       // Khi bị tấn công: a set trap, when the opponent attacks
-	TriggerSummoned      = "summoned"       // Khi được Triệu hồi thường: a monster placed by a normal summon
-	TriggerHeal          = "heal"           // Khi hồi máu: a field monster, whenever its owner heals
-	TriggerOppSummon     = "opp_summon"     // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
+	TriggerPerTurn        = "per_turn"        // Mỗi lượt: a field monster, once per turn
+	TriggerFromGraveyard  = "from_graveyard"  // Dưới mộ: a graveyard card, once per turn per index
+	TriggerOnField        = "on_field"        // Trên sân: a continuous ATK bonus while on its owner's field
+	TriggerTurnEnd        = "turn_end"        // Cuối lượt: a field monster, at the start of its owner's End phase
+	TriggerAttack         = "attack"          // Khi tấn công: a monster attacks a monster, before the battle
+	TriggerCast           = "cast"            // Kích hoạt: an instant spell is cast from the hand
+	TriggerAttacked       = "attacked"        // Khi bị tấn công: a set trap, when the opponent attacks
+	TriggerSummoned       = "summoned"        // Khi được Triệu hồi thường: a monster placed by a normal summon
+	TriggerHeal           = "heal"            // Khi hồi máu: a field monster, whenever its owner heals
+	TriggerEquipDestroyed = "equip_destroyed" // Khi quái được gắn bị phá: an equip, when its monster is destroyed (EFX-048)
+	TriggerOppSummon      = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
 )
 
 // SelfDestructConditions lists every valid condition.
