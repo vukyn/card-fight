@@ -77,6 +77,9 @@ import (
 // owner's slots the attack may move to; the engine filters them and asks when several remain.
 // Lua API v25: v24 plus ctx.grant_extra_attack(slot) in on_choice of a cast decision (EFX-035): one
 // own unit (tokens included) may attack once more this turn.
+// Lua API v26: v25 plus the equip trigger equip_destroyed (EFX-048, Khi quái được gắn bị phá):
+// on_equip_destroyed(ctx) runs when an equip's monster is destroyed, with on_destroyed's permissions
+// (offer, draw, summon_token, heal, damage, the getters) and no source unit.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -116,7 +119,7 @@ const maxHeal = 99
 var offerTriggers = map[string]bool{
 	cards.TriggerDestroyed: true, cards.TriggerGraveyard: true,
 	cards.TriggerPerTurn: true, cards.TriggerFromGraveyard: true, cards.TriggerCast: true,
-	cards.TriggerSummoned: true,
+	cards.TriggerSummoned: true, cards.TriggerEquipDestroyed: true,
 }
 
 // maxSlot bounds the slot an integer check accepts; the engine checks the real range.

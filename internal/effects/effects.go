@@ -54,6 +54,9 @@ const (
 	hookCastGate = "can_cast"   // optional, read-only gate on casting an instant spell
 	hookTrap     = "on_trigger" // a set trap's answer to an attack; returns its modifier; read-only
 	hookHeal     = "on_heal"    // Khi hồi máu: runs after the owner healed; may only damage
+	// hookEquipDestroyed: an equip's Khi quái được gắn bị phá (EFX-048); its ctx carries on_destroyed's
+	// permissions (see OnEquipDestroyed).
+	hookEquipDestroyed = "on_equip_destroyed"
 	// hookTrapGate is the optional, read-only gate on a set trap answering an attack.
 	hookTrapGate = "can_trigger"
 	hookOptions  = "choice_options"
@@ -61,10 +64,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -73,15 +76,16 @@ var triggerHooks = map[string]string{
 	cards.TriggerKill:      hookKill,
 	cards.TriggerSummoned:  hookSummoned,
 	// Both activated triggers run the same hook; the trigger decides what it may do.
-	cards.TriggerPerTurn:       hookActivate,
-	cards.TriggerFromGraveyard: hookActivate,
-	cards.TriggerOnField:       hookField,
-	cards.TriggerTurnEnd:       hookTurnEnd,
-	cards.TriggerAttack:        hookAttack,
-	cards.TriggerCast:          hookCast,
-	cards.TriggerAttacked:      hookTrap,
-	cards.TriggerOppSummon:     hookTrap,
-	cards.TriggerHeal:          hookHeal,
+	cards.TriggerPerTurn:        hookActivate,
+	cards.TriggerFromGraveyard:  hookActivate,
+	cards.TriggerOnField:        hookField,
+	cards.TriggerTurnEnd:        hookTurnEnd,
+	cards.TriggerAttack:         hookAttack,
+	cards.TriggerCast:           hookCast,
+	cards.TriggerAttacked:       hookTrap,
+	cards.TriggerOppSummon:      hookTrap,
+	cards.TriggerHeal:           hookHeal,
+	cards.TriggerEquipDestroyed: hookEquipDestroyed,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -552,6 +556,22 @@ func (r *Runner) OnHeal(api engine.EffectAPI, owner engine.PlayerID, card engine
 }
 
 var _ engine.HealEffects = (*Runner)(nil)
+
+// OnEquipDestroyed runs an equip's on_equip_destroyed hook when its monster was destroyed
+// (engine.EquipEffects, EFX-048). The ctx is built as for on_destroyed (hook name on_destroyed,
+// trigger equip_destroyed), so the hook may do exactly what a Bị phá hook may: offer, draw,
+// summon_token, heal, damage and the getters.
+func (r *Runner) OnEquipDestroyed(api engine.EffectAPI, owner engine.PlayerID, equip engine.Card) {
+	s, ok := r.script(equip.ID)
+	if !ok {
+		return
+	}
+	r.logErr(equip, s, hookEquipDestroyed, r.call(s, hookEquipDestroyed, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, cards.TriggerEquipDestroyed, api, owner, equip)}
+	}, nil))
+}
+
+var _ engine.EquipEffects = (*Runner)(nil)
 
 // OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is
 // per_turn or from_graveyard; add_atk is allowed only for per_turn (the source is on the field).
