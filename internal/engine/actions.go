@@ -234,7 +234,16 @@ func (g *Game) summonActions(p PlayerID) []Action {
 				}
 			}
 		}
-		for _, set := range g.sacrificeSets(p, candidates, c.Cost.Sacrifice) {
+		sets := g.sacrificeSets(p, candidates, c.Cost.Sacrifice)
+		if reqs := c.Cost.Requirements(); len(reqs) > 0 {
+			sets = nil
+			for _, set := range combinations(candidates, len(reqs)) {
+				if g.fillsRequirements(p, set, reqs) {
+					sets = append(sets, set)
+				}
+			}
+		}
+		for _, set := range sets {
 			// A sacrifice set must leave a matching monster on the field.
 			if len(matching) > 0 && !slices.ContainsFunc(matching, func(s int) bool { return !slices.Contains(set, s) }) {
 				continue
@@ -294,6 +303,30 @@ func (g *Game) sacrificeSets(p PlayerID, candidates []int, n int) [][]int {
 		}
 	}
 	return out
+}
+
+// fillsRequirements reports whether each requirement can take a distinct unit of set (p's
+// slots) that it matches (RUL-016); len(set) == len(reqs). Every assignment is tried: at most
+// 3! with the cost cap.
+func (g *Game) fillsRequirements(p PlayerID, set []int, reqs []Presence) bool {
+	used := make([]bool, len(set))
+	var fill func(r int) bool
+	fill = func(r int) bool {
+		if r == len(reqs) {
+			return true
+		}
+		for i, s := range set {
+			if !used[i] && reqs[r].Matches(g.fields[p][s].Card) {
+				used[i] = true
+				if fill(r + 1) {
+					return true
+				}
+				used[i] = false
+			}
+		}
+		return false
+	}
+	return len(set) == len(reqs) && fill(0)
 }
 
 // combinations lists every k-element subset of the ascending slots, each ascending, in

@@ -160,10 +160,12 @@ type cardYAML struct {
 	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-MaxUndying; 0 = none
 	Recall       bool           `yaml:"recall"`  // Thu hồi
 	Flying       bool           `yaml:"flying"`  // Bay
-	Faction      string         `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
-	Text         string         `yaml:"text"`    // display text of an equip / environment spell
-	Equip        *equipYAML     `yaml:"equip"`
-	Environment  *envYAML       `yaml:"environment"`
+	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
+	NoSpecialSummon bool       `yaml:"no_special_summon"`
+	Faction         string     `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
+	Text            string     `yaml:"text"`    // display text of an equip / environment spell
+	Equip           *equipYAML `yaml:"equip"`
+	Environment     *envYAML   `yaml:"environment"`
 }
 
 // equipYAML and envYAML keep the keys as pointers so an absent key is told from 0.
@@ -199,6 +201,8 @@ type costYAML struct {
 	Presence  *presenceYAML `yaml:"presence"`
 	// SacrificeMatch limits which own monsters may be sacrificed; same shape as presence.
 	SacrificeMatch *presenceYAML `yaml:"sacrifice_match"`
+	// SacrificeAll names each sacrificed monster (RUL-016); replaces sacrifice / sacrifice_match.
+	SacrificeAll []presenceYAML `yaml:"sacrifice_all"`
 }
 
 // presenceYAML: exactly one of name / contains, 1-maxPresenceText characters after trimming.
@@ -447,7 +451,25 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 			}
 			if c.Cost != nil {
-				if c.Cost.Sacrifice == nil && c.Cost.HP == nil && c.Cost.Presence == nil && c.Cost.SacrificeMatch == nil {
+				if c.Cost.SacrificeAll != nil {
+					if c.Cost.Sacrifice != nil || c.Cost.SacrificeMatch != nil {
+						return nil, nil, nil, fmt.Errorf("%s: card %q cost.sacrifice_all replaces cost.sacrifice and cost.sacrifice_match", f, c.ID)
+					}
+					if n := len(c.Cost.SacrificeAll); n < 1 || n > maxCostSacrifice {
+						return nil, nil, nil, fmt.Errorf("%s: card %q cost.sacrifice_all needs 1-%d entries", f, c.ID, maxCostSacrifice)
+					}
+					reqs := make([]engine.Presence, 0, len(c.Cost.SacrificeAll))
+					for i := range c.Cost.SacrificeAll {
+						pr, err := parsePresence(f, c.ID, fmt.Sprintf("sacrifice_all[%d]", i), &c.Cost.SacrificeAll[i])
+						if err != nil {
+							return nil, nil, nil, err
+						}
+						reqs = append(reqs, *pr)
+					}
+					card.Cost.SacrificeAll = &reqs
+					card.Cost.Sacrifice = len(reqs)
+				}
+				if c.Cost.Sacrifice == nil && c.Cost.HP == nil && c.Cost.Presence == nil && c.Cost.SacrificeMatch == nil && c.Cost.SacrificeAll == nil {
 					return nil, nil, nil, fmt.Errorf("%s: card %q cost needs sacrifice, hp or presence", f, c.ID)
 				}
 				pr, err := parsePresence(f, c.ID, "presence", c.Cost.Presence)
@@ -505,6 +527,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			card.Undying = c.Undying
 			card.Recall = c.Recall
 			card.Flying = c.Flying
+			card.NoSpecialSummon = c.NoSpecialSummon
 			if faction := strings.TrimSpace(c.Faction); faction != "" {
 				if !engine.ValidFaction(faction) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, faction)
@@ -601,6 +624,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "recall"
 	case c.Flying:
 		bad = "flying"
+	case c.NoSpecialSummon:
+		bad = "no_special_summon"
 	}
 	if bad != "" {
 		return false, fmt.Errorf("%s: card %q is a %s and cannot have %s", f, c.ID, kind, bad)

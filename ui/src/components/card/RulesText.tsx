@@ -28,7 +28,8 @@ export function RulesText({ card, keywords, factions, tone = "dark" }: RulesText
 
 	for (const part of parts) {
 		const keyword = find(part.id);
-		if (part.id === "presence") {
+		// A long condition (Hiện diện, a named Hiến tế) stays outside the no-wrap chip so it can wrap.
+		if (part.id === "presence" || (part.id === "sacrifice" && part.all)) {
 			const label = keywordLabel(part.id, keywords);
 			items.push(
 				<>

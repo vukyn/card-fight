@@ -377,6 +377,25 @@ export const SacrificeWeighted: Story = {
 	},
 };
 
+/**
+ * A named Hiến tế (`RUL-016`, Knight Commander): the hint spells out each requirement; the engine
+ * lists only the pair that fills both, so toggling it sends the summon.
+ */
+export const SacrificeNamed: Story = {
+	play: async ({ canvasElement }) => {
+		const named = { sacrifice: 2, sacrifice_all: [{ name: "Elite Swordsman" }, { name: "Dark Knight" }] };
+		const hand = costly.me.hand?.map((card, i) => (i === 0 ? { ...card, cost: named, no_special_summon: true } : card));
+		await connect(snapshot({ ...costly, me: { ...costly.me, hand } }, [costlySummon(0, [0, 2]), costlySummon(2, [0, 2])]));
+		const canvas = within(canvasElement);
+
+		await userEvent.keyboard("{Enter}{Enter}");
+		await canvas.findByText(/Chọn quái để hiến tế \(1 đúng tên "Elite Swordsman" \+ 1 đúng tên "Dark Knight"\)/);
+		await userEvent.keyboard("{Enter}{ArrowRight}{Enter}");
+		await canvas.findByText(/Chọn ô trống/);
+		await expect(plays()).toEqual([]);
+	},
+};
+
 /** Esc in the sacrifice step sends nothing and shows the stance menu again. */
 export const SacrificeEscape: Story = {
 	play: async ({ canvasElement }) => {

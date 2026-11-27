@@ -5,7 +5,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, unitBonus, type BoardEffect } from "@/utils";
+import { cardArt, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -706,10 +706,18 @@ function TableHint({
 		);
 	} else if (sacrificing) {
 		// A weighted unit (RUL-014) can pay with fewer monsters than the cost: then name the cost, not a count.
-		const cost = view.me.hand?.[sacrificing.handIdx]?.cost?.sacrifice ?? sacrificing.need;
+		const card = view.me.hand?.[sacrificing.handIdx];
+		const cost = card?.cost?.sacrifice ?? sacrificing.need;
+		// A named Hiến tế (RUL-016) spells out what each sacrificed monster must be.
+		const named = card ? costParts(card).find((part) => part.id === "sacrifice" && part.all) : undefined;
 		content = (
 			<>
-				{cost === sacrificing.need ? `Chọn ${cost} quái để hiến tế` : `Chọn quái để hiến tế (cần ${cost} vật hiến tế)`} · <Kbd size="sm">Enter</Kbd> chọn/bỏ ·{" "}
+				{named
+					? `Chọn quái để hiến tế ${costSuffix(named)}`
+					: cost === sacrificing.need
+						? `Chọn ${cost} quái để hiến tế`
+						: `Chọn quái để hiến tế (cần ${cost} vật hiến tế)`}{" "}
+				· <Kbd size="sm">Enter</Kbd> chọn/bỏ ·{" "}
 				<Kbd size="sm">Esc</Kbd> huỷ
 			</>
 		);

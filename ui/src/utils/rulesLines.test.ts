@@ -78,6 +78,17 @@ describe("rulesLines", () => {
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_match: { name: "X" } } }, KEYWORDS)).toEqual(['Hiến tế (1 đúng tên "X")']);
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 2 } }, KEYWORDS)).toEqual(["Hiến tế (2)"]);
 	});
+	it("prints a named sacrifice one requirement each (RUL-016)", () => {
+		const commander: Card = {
+			...vanilla,
+			cost: { sacrifice: 2, sacrifice_all: [{ name: "Elite Swordsman" }, { name: "Dark Knight" }] },
+			no_special_summon: true,
+		};
+		expect(rulesLines(commander, KEYWORDS)).toEqual(['Hiến tế (1 đúng tên "Elite Swordsman" + 1 đúng tên "Dark Knight")', "Chỉ Triệu hồi thường"]);
+		expect(flagLines({ ...vanilla, no_special_summon: true }, undefined)).toEqual([{ id: "normal_summon", text: "Chỉ Triệu hồi thường" }]);
+		expect(hasRules({ ...vanilla, no_special_summon: true })).toBe(true);
+		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_all: [{ faction: "knight" }] } }, KEYWORDS, FACTIONS)).toEqual(["Hiến tế (1 Phe Hiệp sĩ)"]);
+	});
 	it("prints a faction match by the faction's label", () => {
 		const presence: Card = { ...vanilla, cost: { presence: { faction: "goblin" } } };
 		const sacrifice: Card = { ...vanilla, cost: { sacrifice: 1, sacrifice_match: { faction: "goblin" } } };

@@ -21,7 +21,16 @@ export interface Card {
   /** The card's effects in display order: `trigger` is a keyword id (`destroyed`, `graveyard`), `text` the body alone; absent for a card with no effect. */
   effects?: CardEffect[];
   /** Summon cost; absent for a free card. `sacrifice` own monsters to give up, `hp` to pay, `presence` a monster (by `name` or a `contains` part) that must already be on your field. */
-  cost?: { sacrifice?: number; sacrifice_match?: { name?: string; contains?: string; faction?: string }; hp?: number; presence?: { name?: string; contains?: string; faction?: string } };
+  cost?: {
+    sacrifice?: number;
+    sacrifice_match?: { name?: string; contains?: string; faction?: string };
+    /** One requirement per sacrificed monster, each filled by a distinct unit (RUL-016); `sacrifice` is then its length. */
+    sacrifice_all?: { name?: string; contains?: string; faction?: string }[];
+    hp?: number;
+    presence?: { name?: string; contains?: string; faction?: string };
+  };
+  /** "Chỉ Triệu hồi thường": never Triệu hồi ĐB, only a normal summon with its cost paid (RUL-016). Absent when false. */
+  no_special_summon?: boolean;
   /** Faction (Phe) id from GET /api/factions; absent for a card with no faction and for tokens. */
   faction?: string;
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */

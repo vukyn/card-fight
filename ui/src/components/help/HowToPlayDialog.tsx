@@ -447,6 +447,12 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. <b>Hiến tế (1 &quot;XXX&quot;)</b> chỉ nhận quái có tên chứa XXX; <b>Hiến tế (1 đúng tên &quot;XXX&quot;)</b> chỉ nhận quái đúng tên XXX; <b>Hiến tế (1 Phe X)</b> chỉ nhận quái thuộc Phe X (token không tính). Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>. Một lá Môi trường có thể làm một quái tính là 2 vật hiến tế: dưới <b>Dragon Sanctuary</b> của bạn, mỗi Dragon Egg của bạn tính là 2 (một Egg trả đủ Hiến tế 2; trả Hiến tế 1 thì phần thừa mất). Chỉ chọn được bộ vừa đủ: bỏ bất kỳ quái nào ra là thiếu.
 						</>,
 						<>
+							<b>Hiến tế (1 đúng tên &quot;A&quot; + 1 đúng tên &quot;B&quot;)</b>: phải hiến tế mỗi yêu cầu một quái khác nhau khớp đúng yêu cầu đó (Knight Commander: 1 Elite Swordsman và 1 Dark Knight). Ở loại giá này, quái tính 2 vật hiến tế vẫn chỉ trả được một yêu cầu.
+						</>,
+						<>
+							<b>Chỉ Triệu hồi thường</b>: lá này không bao giờ được Triệu hồi ĐB (hiệu ứng nào gọi nó lên cũng không được); chỉ lên field bằng lượt summon từ tay, trả đủ giá.
+						</>,
+						<>
 							<b>Trả máu</b>: HP phải lớn hơn số máu phải trả, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
 						</>,
 						"Không có quái khớp điều kiện để Hiện diện, không đủ quái để hiến tế, hoặc HP không lớn hơn số máu phải trả, thì lá đó không summon được.",
