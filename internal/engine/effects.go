@@ -252,6 +252,16 @@ type HealEffects interface {
 	OnHeal(api EffectAPI, owner PlayerID, card Card, amount int)
 }
 
+// EquipEffects is implemented by an Effects that runs Khi quái được gắn bị phá (equip_destroyed)
+// effects (EFX-048). The engine type-asserts it; without it no equip effect event is logged and no
+// hook runs.
+type EquipEffects interface {
+	// OnEquipDestroyed runs for an equip whose monster was destroyed (destroy: battle, Tự huỷ, an
+	// effect's destroy), before the equip goes to the graveyard. Its api has the permissions of a
+	// Bị phá hook and no source unit.
+	OnEquipDestroyed(api EffectAPI, owner PlayerID, equip Card)
+}
+
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
 // a card the runner handles, so a card without an effect leaves no trace in the log.
 type Effects interface {

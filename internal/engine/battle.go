@@ -121,7 +121,8 @@ func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 // instead: it never reaches the discard and never triggers an effect.
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
-	g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) })
+	// Each attached equip with Khi quái được gắn bị phá runs before it goes to the graveyard (EFX-048).
+	g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
 	if c.Token {
 		return
 	}

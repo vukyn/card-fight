@@ -111,5 +111,5 @@ func (g *Game) returnToHand(p PlayerID, slot int) {
 		handIdx := g.rng.IntN(len(g.hands[p]) + 1)
 		g.hands[p] = slices.Insert(g.hands[p], handIdx, c)
 		g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, HandIdx: &handIdx})
-	})
+	}, nil)
 }
