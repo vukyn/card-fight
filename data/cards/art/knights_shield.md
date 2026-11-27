@@ -12,7 +12,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `knights_shield.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-27
 - **Ảnh tham chiếu:** `cavalier.webp` hoặc `elite_swordsman.webp`, đính kèm để cùng nét vẽ

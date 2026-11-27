@@ -11,7 +11,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `goblin_axe.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-27
 - **Ảnh tham chiếu:** `goblin_warrior.webp`, đính kèm để cùng nét vẽ với các lá Phe Goblin

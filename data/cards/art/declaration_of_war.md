@@ -10,7 +10,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `declaration_of_war.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-28
 - **Ảnh tham chiếu:** `knights_challenge.webp`, đính kèm để cùng tông với các lá Phe Hiệp sĩ
