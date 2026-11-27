@@ -63,6 +63,10 @@ import (
 // the owner gained amount HP; only ctx.damage acts there, the getters answer (free_slots too,
 // read-only and public), and every other acting call raises (heal included, so a heal never
 // sets off another).
+// Lua API v21: v20 plus ctx.opp_field() (EFX-038; the opponent's field units, public, in the same
+// hooks as own_field), an attack_locked flag on every own_field / opp_field entry, and
+// ctx.lock_attack(slot) (EFX-046; on_choice of a cast decision only): the opponent's unit in slot
+// cannot attack until the end of its owner's next turn.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -498,23 +502,41 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		}
 		return 0
 	}))
-	ctx.RawSetString("own_field", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "own_field()", 0)
-		if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate {
-			L.RaiseError("own_field is only allowed in %s, %s, %s or %s, not in %s", hookOptions, hookChoice, hookGate, hookCastGate, hook)
+	// fieldRead builds own_field / opp_field: a fresh array of {slot, id, name, def, faction,
+	// attack_locked}, only in the choice hooks and the gates.
+	fieldRead := func(name string, read func() []engine.FieldUnit) *lua.LFunction {
+		return L.NewFunction(func(L *lua.LState) int {
+			argCount(L, name+"()", 0)
+			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate {
+				L.RaiseError("%s is only allowed in %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hook)
+			}
+			out := L.NewTable()
+			for _, u := range read() {
+				e := L.NewTable()
+				e.RawSetString("slot", lua.LNumber(u.Slot))
+				e.RawSetString("id", lua.LString(u.ID))
+				e.RawSetString("name", lua.LString(u.Name))
+				e.RawSetString("def", lua.LNumber(u.DEF))
+				e.RawSetString("faction", lua.LString(u.Faction))
+				e.RawSetString("attack_locked", lua.LBool(u.AttackLocked))
+				out.Append(e)
+			}
+			L.Push(out)
+			return 1
+		})
+	}
+	ctx.RawSetString("own_field", fieldRead("own_field", api.OwnField))
+	ctx.RawSetString("opp_field", fieldRead("opp_field", api.OppField))
+	ctx.RawSetString("lock_attack", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "lock_attack(slot)", 1)
+		if hook != hookChoice || trigger != cards.TriggerCast {
+			L.RaiseError("lock_attack is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
 		}
-		out := L.NewTable()
-		for _, u := range api.OwnField() {
-			e := L.NewTable()
-			e.RawSetString("slot", lua.LNumber(u.Slot))
-			e.RawSetString("id", lua.LString(u.ID))
-			e.RawSetString("name", lua.LString(u.Name))
-			e.RawSetString("def", lua.LNumber(u.DEF))
-			e.RawSetString("faction", lua.LString(u.Faction))
-			out.Append(e)
+		slot := intArg(L, "lock_attack", 1, "slot", 0, maxSlot)
+		if err := api.LockAttack(slot); err != nil {
+			L.RaiseError("lock_attack: %v", err)
 		}
-		L.Push(out)
-		return 1
+		return 0
 	}))
 	ctx.RawSetString("sacrifice", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice(slot)", 1)

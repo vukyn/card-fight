@@ -176,6 +176,13 @@ type EffectAPI interface {
 	// order. It is read-only and answers only inside ChoiceOptions, OnChoice, CanActivate and
 	// the cast gate (CanCast); elsewhere it returns nil.
 	OwnField() []FieldUnit
+	// OppField lists the opponent's field units like OwnField (public: every field unit is face
+	// up), with the same hook rule; elsewhere it returns nil (EFX-038).
+	OppField() []FieldUnit
+	// LockAttack locks the opponent's unit in slot out of attacking until the end of its owner's
+	// next turn, with a lock event (EFX-046). Only inside OnChoice of a cast decision; an empty or
+	// out-of-range slot is an error and changes nothing; after game over it does nothing.
+	LockAttack(slot int) error
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
 	// máu. It works only inside OnActivate or OnCast and only while the owner's HP is above n,
 	// so it never ends the game; anything else is an error and pays nothing.
@@ -691,32 +698,66 @@ func (a effectAPI) Sacrifice(slot int) (int, error) {
 	return c.DEF, nil
 }
 
-// FieldUnit is one entry of EffectAPI.OwnField: the unit's slot and its card's identity,
-// printed DEF and faction id ("" for a card without one and always for a token).
+// FieldUnit is one entry of EffectAPI.OwnField / OppField: the unit's slot and its card's
+// identity, printed DEF, faction id ("" for a card without one and always for a token) and
+// whether its attack lock is active.
 type FieldUnit struct {
-	Slot    int
-	ID      string
-	Name    string
-	DEF     int
-	Faction string
+	Slot         int
+	ID           string
+	Name         string
+	DEF          int
+	Faction      string
+	AttackLocked bool
 }
 
-func (a effectAPI) OwnField() []FieldUnit {
+func (a effectAPI) OwnField() []FieldUnit { return a.fieldUnits(a.owner) }
+
+func (a effectAPI) OppField() []FieldUnit { return a.fieldUnits(other(a.owner)) }
+
+// fieldUnits lists p's field units for OwnField / OppField, only in the hooks those allow.
+func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
 	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate) || !validPlayer(a.owner) {
 		return nil
 	}
 	var out []FieldUnit
-	for slot, u := range a.g.fields[a.owner] {
+	for slot, u := range a.g.fields[p] {
 		if u != nil {
 			faction := u.Card.Faction
 			if u.Card.Token {
 				faction = ""
 			}
-			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction})
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u)})
 		}
 	}
 	return out
 }
+
+// ErrBadLock is returned by LockAttack when the rules do not allow it; nothing changes.
+var ErrBadLock = errors.New("bad lock_attack")
+
+func (a effectAPI) LockAttack(slot int) error {
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadLock)
+	case a.g.over:
+		return nil
+	case !validPlayer(a.owner):
+		return fmt.Errorf("%w: bad owner %d", ErrBadLock, a.owner)
+	}
+	opp := other(a.owner)
+	if slot < 0 || slot >= len(a.g.fields[opp]) || a.g.fields[opp][slot] == nil {
+		return fmt.Errorf("%w: no opponent unit in slot %d", ErrBadLock, slot)
+	}
+	u := a.g.fields[opp][slot]
+	// A cast happens only in the caster's own turn, so turn+1 is the unit owner's next turn.
+	u.AttackLockTurn = a.g.turn + 1
+	c, s := u.Card, slot
+	a.g.emit(Event{Player: opp, Type: EvLock, Card: &c, Slot: &s, Detail: "attack"})
+	return nil
+}
+
+// attackLocked reports whether u's attack lock (EffectAPI.LockAttack) is active this turn.
+func (g *Game) attackLocked(u *Unit) bool { return g.turn <= u.AttackLockTurn }
 
 func (a effectAPI) AddCounter(kind string) error {
 	switch {

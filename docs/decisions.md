@@ -121,7 +121,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 **Build order:**
 1. Tu sĩ rừng, Bụi gai, Mưa rừng (ready). Shipped 2026-11-27 (`EFX-034`).
 2. `EFX-045` (Thần rừng), shipped 2026-11-27 as Sylvan Sovereign.
-3. `EFX-046` + `EFX-038` (Rễ quấn).
+3. `EFX-038` + the per-unit half of `EFX-046` (Rễ quấn). Shipped 2026-11-27 as Binding Roots (no 47).
 4. `RUL-015` (Mê cung rừng rậm).
 5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
 6. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
@@ -154,6 +154,46 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
+
+## `EFX-038`
+
+**Effects can read the opponent's field and lock a picked opponent monster out of attacking. Binding Roots ships.** ~~Effects cannot target a picked or opposing card.~~
+
+Split from `EFX-036` on 2026-11-26, closed 2026-11-27. It closes together with the per-unit half of `EFX-046`. Spec `docs/superpowers/specs/2026-11-27-binding-roots-design.md`, plan `docs/superpowers/plans/2026-11-27-binding-roots.md`.
+
+- **Owner answers (2026-11-27):**
+  - "B": build the targeting, the per-unit attack lock and the card Rễ quấn together, so a playable card ships. `EFX-038` alone would have shipped only a read with no action on the picked unit.
+  - "duyệt": the spec was approved, including that a locked unit keeps its activations. A locked Battle Mage still deals its 2 damage. A locked Dark Knight may still pay 2 HP for an extra attack it cannot use, and the prompt warns the agent.
+  - The owner supplied the art the same day.
+- **What shipped (Lua API v21):**
+  - `ctx.opp_field()`: the opponent's units, public, in the same hooks as `own_field()`.
+  - `attack_locked` on every entry of both field reads.
+  - `ctx.lock_attack(slot)`: only in a cast's `on_choice`, and only on an opponent unit.
+  - `Unit.AttackLockTurn = turn + 1`. It is read by `attackActions` and the views (`attack_locked`).
+  - Event `lock`.
+  - The "Bị trói" pill, the detail note and the log line.
+  - The agent prompt's **Bị trói** paragraph.
+  - The rules text in `HowToPlay.md` and `HowToPlayDialog`.
+- **The lock:**
+  - **Scope:** it blocks every attack: monster targets, direct, Bay's direct and `ExtraAttacks`. A stance change and activations stay legal.
+  - **Duration:** it expires by itself after the opponent's next turn, because turns count per player turn. Nothing resets it.
+  - **Lifetime:** it belongs to the `*Unit`. Any leave drops it, and a Bất tử save keeps it.
+- **Card:** `binding_roots`, no 47, Binding Roots / Rễ Quấn, rare instant spell, Phe Rừng. The text is the owner's: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ." Art `binding_roots.webp` on `normal` + `foil`, record `data/cards/art/binding_roots.md`. The image was converted with `ffmpeg` (libwebp), because this machine has no `cwebp`.
+- **My rulings:**
+  - **API:** the script picks and the engine locks, the Gust / Dragon Heart pattern. An engine-built target step was rejected: a second decision mechanism that no other card needs yet.
+  - **Gate and options:** `can_cast` needs one unlocked opponent unit. The pick lists unlocked units only and has no skip.
+  - **Targets:** tokens and defence-stance monsters are valid. Khiêu khích does not limit the pick.
+  - **"Bị nhắm đến":** effect targeting never counts as it.
+  - **Name:** the English name avoids an existing game's spell name.
+  - **Log line:** it names no owner, like `protect` / `return`.
+- **Left open:** the side lock (Mê cung rừng rậm) stays in `EFX-046` and needs `RUL-015`. Other actions on an opponent unit (destroy, return, stance change) wait for a card that needs them. The final review's deferred minors became `EFX-051` (three lock tests), `EFX-052` (`attackLocked` at turn 0) and `WEB-019` (a stale `CounterPills` comment).
+- **Fixed after the final review:** the slot and detail text said "đến hết lượt tới", which is wrong during the locked turn itself. It now reads "cho đến khi lượt của chủ nó kết thúc", which holds in both turns, and the agent prompt says the same. A reviewer's estimate that the pills overflow the slot was measured with story `AttackLockedCrowded` and did not hold; the story stays as a guard.
+- **Seen on the way:** story `Duel/EffectsLayer` `TrapSet` failed in every isolated run on this machine, with this branch's `ui/src` and with the base commit's. It passed once inside a full `vitest run`. That makes it a pre-existing timing flake, not part of this work.
+- **Guards:**
+  - `internal/engine/attack_lock_test.go`, `internal/effects/lock_api_test.go` and `internal/effects/binding_roots_test.go`;
+  - `TestBindingRootsLockInAgentView` (`internal/mcpserver`) and `TestPromptBindingRoots` (`internal/agent`);
+  - the vitest `lock` case;
+  - stories `Board/FieldRow` `AttackLocked` and `Pages/DuelPage` `BindingRootsLock`.
 
 ## `RUL-012`
 

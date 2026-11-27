@@ -396,7 +396,7 @@ func (g *Game) attackActions(p PlayerID) []Action {
 		}
 	}
 	for i, u := range g.fields[p] {
-		if u == nil || u.Stance != StanceAttack || (u.Attacked && u.ExtraAttacks == 0) || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) {
+		if u == nil || u.Stance != StanceAttack || (u.Attacked && u.ExtraAttacks == 0) || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) || g.attackLocked(u) {
 			continue
 		}
 		if direct {

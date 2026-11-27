@@ -614,6 +614,27 @@ func TestPromptFlying(t *testing.T) {
 	}
 }
 
+// TestPromptBindingRoots: the agent learns Binding Roots and the attack lock (EFX-038, EFX-046):
+// what attack_locked means, when it ends, what a locked unit still may do, and the Dark Knight waste.
+func TestPromptBindingRoots(t *testing.T) {
+	m := newTestMatch(t, "m-binding-roots")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Binding Roots", "`attack_locked`", "không tấn công được", "lượt tới", "lượt của chủ nó kết thúc", "vẫn đổi thế", "phí 2 HP", "choose:slot:<ô>",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
 // absence of any label for a card without one, and the faction form of Hiện diện /
 // Hiến tế (CRD-005).

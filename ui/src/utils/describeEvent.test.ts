@@ -52,6 +52,7 @@ describe("describeEvent", () => {
 		["heal, theirs", ev({ type: "heal", player: 1, card: slime, amount: 2 }), 0, "Claude hồi 2 HP (Slime)"],
 		["protect", ev({ type: "protect", player: 1, card: slime, slot: 0 }), 0, "Slime Bất tử: không bị phá"],
 		["return", ev({ type: "return", card: slime, slot: 1 }), 0, "Slime trở về tay"],
+		["lock", ev({ type: "lock", player: 1, card: slime, slot: 0, detail: "attack" }), 0, "Slime bị trói: không tấn công được lượt tới"],
 		["game_start", ev({ type: "game_start" }), 0, "Bắt đầu ván"],
 		["first_player", ev({ type: "first_player", player: 1 }), 0, "Claude đi trước"],
 		["shuffle, mine", ev({ type: "shuffle" }), 0, "Bạn xào bài"],

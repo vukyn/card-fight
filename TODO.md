@@ -59,11 +59,11 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
 | `EFX-032` | open | Phe Rồng: 1 of 8 approved cards still to ship (Long mộ `EFX-049`) |
 | `EFX-033` | open | Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window) |
-| `EFX-034` | open | Phe Rừng: 4 of 8 approved cards still to ship (Rễ quấn `EFX-038` + `EFX-046`, Mê cung rừng rậm `RUL-015` + `EFX-046`, Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects) |
+| `EFX-034` | open | Phe Rừng: 3 of 8 approved cards still to ship (Mê cung rừng rậm `RUL-015` + `EFX-046`, Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47) |
 | `EFX-035` | open | Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection) |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
-| `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (Rễ quấn needs it, `EFX-034`) |
+| `EFX-038` | done | Effects read the opponent's field and lock a picked opponent monster out of attacking (`ctx.opp_field`, `ctx.lock_attack`, Lua API v21), closed 2026-11-27; Binding Roots (no 47) ships |
 | `EFX-039` | done | An on-summon trigger `summoned` ("Khi được Triệu hồi thường", hook `on_summoned`, Lua API v19), closed 2026-11-27; Baby Goblin (no 37) ships; the phase-start half moved to `EFX-050` |
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua` (partly shipped: the trap response window auto-skips after 45 s, `RUL-012`); open question for decisions with no skip |
 | `EFX-041` | done | An equip spell can be limited to one faction and grant Bất tử (`equip: {atk?, undying?, faction?}`), closed 2026-11-27; the Bất tử shield and detail read the effective value; Giáp vảy rồng and Rìu Goblin use it (shipped 2026-11-27, `EFX-032` / `EFX-033`) |
@@ -71,11 +71,13 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin shipped with `EFX-039` (no 37); Bẫy goblin still waits on a summon window (`RUL-012`) |
 | `EFX-044` | done | An environment spell can carry a once-per-turn `per_turn` ability (`activate:env`, `env_activated`), closed 2026-11-27; Lua API v18 widens `destroy_spell` and `sacrifice`; Goblin Village (no 36) ships |
 | `EFX-045` | done | A trigger on healing (`heal`, "Khi hồi máu", hook `on_heal(ctx, amount)`, Lua API v20), closed 2026-11-27; Sylvan Sovereign (no 38) ships |
-| `EFX-046` | open | A "cannot attack" lock on monsters, per unit or for a whole side (Rễ quấn, Mê cung rừng rậm) |
+| `EFX-046` | open | A "cannot attack" lock for a whole side (Mê cung rừng rậm, needs `RUL-015`); the per-unit lock shipped with `EFX-038` |
 | `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
 | `EFX-049` | open | A cast gate cannot read the owner's public graveyard (Long mộ needs a Phe Rồng monster there) |
 | `EFX-050` | open | A phase-start trigger: a card reacts when a phase begins (split from `EFX-039`; no card needs it yet) |
+| `EFX-051` | open | Three attack-lock cases have no test: Thu hồi then a real summon, a plain locked flyer, the gate end to end |
+| `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -117,6 +119,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-016` | done | Detail card faces: the rules text box is capped and shrinks its font, so long rules no longer shrink the art |
 | `WEB-017` | done | Draw and Thu hồi flights aim at the newest hand copy by card id; `drawDelays`' comment states a false invariant |
 | `WEB-018` | done | Source viewer: Lua highlighted, prompt records rendered as Markdown, copy is a small icon |
+| `WEB-019` | open | `CounterPills`' doc comment still says it draws nothing without counters; it now also draws the extra-attack and Bị trói pills |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -148,7 +151,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name or faction, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster or one of a faction (`RUL-007`, `CRD-005`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`). A monster with Bay (`flying: true`) may also attack the opponent's HP directly while they have monsters, but never past a Khiêu khích monster (`RUL-013`, Celestial Dragonkin). An environment can make some of its owner's monsters count as 2 sacrifices: under Dragon Sanctuary a Dragon Egg pays Hiến tế 2 alone (`RUL-014`). A Hiến tế can name each monster it takes, and a card can refuse every Triệu hồi ĐB: Knight Commander needs one Elite Swordsman and one Dark Knight (`RUL-016`).
 
-**Card effects.** Effects are Lua scripts run in a sandbox, fresh state per call, behind a narrow API (`EFX-001`). A card lists any number of effects, each under a keyword trigger shown as a coloured term with a hover explanation (`EFX-003`, `EFX-017`): Bị phá, Xuống mộ, Tiêu diệt (`EFX-004`), Mỗi lượt and Dưới mộ, activated by their owner (`EFX-005`), Trên sân continuous ATK auras (`EFX-007`), Cuối lượt with counters on a unit (`EFX-011`) and Khi tấn công battle modifiers with extra attacks (`EFX-019`). Effects can offer their owner a decision, kept private when its options would reveal a hand or deck (`EFX-010`), and summon by effect under the "Triệu hồi ĐB" rules (`EFX-009`). Bất tử (survive battle destruction N times a turn) and Thu hồi (return to hand after attacking) are card-data rules (`EFX-012`, `EFX-014`). Effects can heal their owner up to the starting HP, with a `heal` event, a log line and a "+N" over the HP box (`EFX-024`). A Thu hồi card goes back into a random position of its owner's hand, and only the owner's own `return` event says which (`hand_idx`); every own-hand flight lands on its real hand index, so two copies of one card in a step no longer share a flight (`EFX-021`, `WEB-017`). Three Bất tử / Thu hồi orderings and the turn-start reset through real `end_turn`s are pinned by tests (`EFX-020`).
+**Card effects.** Effects are Lua scripts run in a sandbox, fresh state per call, behind a narrow API (`EFX-001`). A card lists any number of effects, each under a keyword trigger shown as a coloured term with a hover explanation (`EFX-003`, `EFX-017`): Bị phá, Xuống mộ, Tiêu diệt (`EFX-004`), Mỗi lượt and Dưới mộ, activated by their owner (`EFX-005`), Trên sân continuous ATK auras (`EFX-007`), Cuối lượt with counters on a unit (`EFX-011`) and Khi tấn công battle modifiers with extra attacks (`EFX-019`). Effects can offer their owner a decision, kept private when its options would reveal a hand or deck (`EFX-010`), and summon by effect under the "Triệu hồi ĐB" rules (`EFX-009`). Bất tử (survive battle destruction N times a turn) and Thu hồi (return to hand after attacking) are card-data rules (`EFX-012`, `EFX-014`). Effects can heal their owner up to the starting HP, with a `heal` event, a log line and a "+N" over the HP box (`EFX-024`). A Thu hồi card goes back into a random position of its owner's hand, and only the owner's own `return` event says which (`hand_idx`); every own-hand flight lands on its real hand index, so two copies of one card in a step no longer share a flight (`EFX-021`, `WEB-017`). Three Bất tử / Thu hồi orderings and the turn-start reset through real `end_turn`s are pinned by tests (`EFX-020`). An effect can read the opponent's field and lock a chosen opponent monster out of attacking until the end of its owner's next turn, shown as a "Bị trói" pill; Binding Roots uses it (`EFX-038`, `EFX-046`).
 
 **The card pool.** Twenty-five cards in one series, twenty-one monsters and four Lá Phép (see **Spell cards**), each with art for every printing it has (`WEB-006`; the Đá vụn token has none yet). Seventeen monsters carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Elf Archer shrinks the DEF of the monster it attacks by 3 for that battle (`EFX-022`), and Dark Elf pays 3 HP to bring itself back from the graveyard in defense, one free slot at once, several by choice, through `ctx.summon_self` (`EFX-023`). Four more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (2) (`EFX-012`, `EFX-029`), Ancient Guardian Hiến tế 1 with Khiêu khích and Bất tử (1) (`EFX-027`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant came in as replacements for three earlier cards (`CRD-003`); Treant sacrifices another own unit to heal its printed DEF, and Forest Guardian sacrifices itself to heal 4 HP (`EFX-025`, `EFX-026`); both activate only below full HP. Battle Mage deals 2 damage to the opponent instead of attacking, through `ctx.damage` and `ctx.end_attacks` (`EFX-028`). Wolf Pup calls another pup from the deck when destroyed, in a private step, and Stone Golem leaves two Đá vụn 0/2 tokens in defense (`EFX-030`, `EFX-031`). The series is "Thế giới Huyền ảo"; most cards belong to one faction (Phe: Rồng, Goblin, Rừng, Hiệp sĩ), shown in the detail panels and filterable in the catalog and the deck builder, and effects can match by faction (`CRD-005`).
 
@@ -160,10 +163,20 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 ## Not done
 
-- [ ] `EFX-038` **Effects cannot target a picked or opposing card.**
-      Split from `EFX-036` on 2026-11-26 (owner: split first, build each part only when taken on). Nothing built, nothing measured. Rễ quấn (`EFX-034`) needs it (target an opponent's monster) and `EFX-046` references it.
-      Today an effect acts on its owner's side or its own unit (`free_slots`, `summon_card`, `sacrifice_self`); nothing lets the decider pick an opponent's card.
-      → `internal/effects/effects.go`, `internal/engine/effects.go`; the design note in `EFX-002` (`docs/decisions.md`).
+- [ ] `EFX-051` **Three attack-lock cases from the review focus have no test of their own.**
+      Raised 2026-11-27 by the final review of `EFX-038` (deferred minors). The behaviour is correct today; nothing pins it against a later change. Unmeasured beyond reading the code.
+      - **Leave and come back.** `TestLockAttackKeptByUndyingGoneOnLeave` builds the new unit with `setField`, so `AttackLockTurn == 0` holds trivially. Wanted: lock a `recall: true` unit, let it attack (Thu hồi returns it), summon it again through `Apply`, then assert no `attack_locked` in its view and an `attack:*` the next turn. It holds today because both places that build a `*Unit` (the summon and `placeEffectUnit`) build a fresh one.
+      - **A plain locked flyer.** `TestLockAttackCoversExtraAndFlyingDirect` checks the flyer only with `Attacked = true, ExtraAttacks = 1`. Wanted: first assert that a locked flyer that has not attacked gets no `attack:0:direct` past a monster.
+      - **The gate end to end.** `TestBindingRootsGate` uses `recAPI`; the real `OppField` in `hookCastGate` and the Lua gate are tested apart. Wanted, in `TestBindingRootsInGame`: two copies in hand, lock the only Ogre, assert the second copy has no `cast:<idx>` in `LegalActions(0)`.
+      → `internal/engine/attack_lock_test.go`, `internal/effects/binding_roots_test.go`.
+
+- [ ] `EFX-052` **`attackLocked` answers true at turn 0 for a unit that was never locked.**
+      Raised 2026-11-27 by the final review of `EFX-038`. `g.turn <= u.AttackLockTurn` is `0 <= 0` in `PhaseSetup` (turn 0). Unreachable today: no unit exists before turn 1, so nothing reads it there. Fix when touched: `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`.
+      → `internal/engine/effects.go` (`attackLocked`).
+
+- [ ] `WEB-019` **`CounterPills`' doc comment is stale: it says the row draws nothing without counters.**
+      Raised 2026-11-27 by the final review of `EFX-038`. Since `EFX-019` the row also draws the `+N lượt đánh` pill, and since `EFX-038` the `Bị trói` pill; it draws nothing only when all three are absent. Wording only, no behaviour.
+      → `ui/src/components/board/CounterPills.tsx`.
 
 - [ ] `EFX-050` **Effects cannot trigger at a phase start.**
       Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
@@ -207,14 +220,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       Each new card needs art and its prompt record.
 
-- [ ] `EFX-034` **Phe Rừng: 4 of 8 approved cards still to ship (Rễ quấn waits on `EFX-038` + `EFX-046`, Mê cung rừng rậm on `RUL-015` + `EFX-046`, Hạt giống sự sống on `EFX-048`, Bẫy dây leo on cancel-attack and stance effects).**
-      Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), and Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`; the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-034` **Phe Rừng: 3 of 8 approved cards still to ship (Mê cung rừng rậm waits on `RUL-015` + `EFX-046`, Hạt giống sự sống on `EFX-048`, Bẫy dây leo on cancel-attack and stance effects).**
+      Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`, and Rễ quấn as Binding Roots (no 47) with `EFX-038`; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: forest`; stats and rarities are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Rễ quấn** | spell, Tức thì | rare | Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ. | needs `EFX-038` (target an opponent's card) and `EFX-046` (cannot attack) |
       | **Mê cung rừng rậm** | spell, **Liên tục** | epic | Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP. **Giới hạn 1 bản mỗi deck.** | needs `RUL-015` (continuous spells) and `EFX-046`; the limit is `data/limits.yaml` |
       | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | `EFX-041` shipped (faction limit); needs `EFX-048` (a trigger on an equip) |
       | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | the trap machinery shipped (`RUL-012`); still needs cancelling the attack and changing an opponent's stance (a trap hook is read-only today) |
@@ -228,10 +240,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - Only Gió lốc and Làng goblin's destroy branch can remove it early.
 
       **Build order of what remains:**
-      1. `EFX-046` + `EFX-038` (Rễ quấn).
-      2. `RUL-015` (Mê cung rừng rậm).
-      3. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
-      4. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
+      1. `RUL-015` + the side lock of `EFX-046` (Mê cung rừng rậm).
+      2. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
+      3. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
 
@@ -252,14 +263,14 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - ⚠️ **Owner decision needed on its shape:** a new call such as `ctx.grave_cards{ faction = ... }`, or widening `has_card("grave", ...)` / `hand_cards` beyond private decisions.
       → `internal/effects/sandbox.go` (the `has_card` guard), `internal/engine/effects.go`.
 
-- [ ] `EFX-046` **Nothing can stop a monster from attacking: attack legality reads only stance, `Attacked` and `ExtraAttacks`.**
+- [ ] `EFX-046` **Nothing can stop a whole side from attacking: an effect can lock only the single unit it picks.**
       Raised 2026-11-27 for Rễ quấn and Mê cung rừng rậm (`EFX-034`).
+      **The per-unit half shipped on 2026-11-27 with `EFX-038`.** It added `Unit.AttackLockTurn`, read by `attackActions`, the view flag `attack_locked`, the `lock` event and the "Bị trói" pill; Binding Roots uses it. The record is in `docs/decisions.md` under `EFX-038`.
 
-      **Wanted:**
-      - **Per unit (Rễ quấn):** a mark "cannot attack until the end of its owner's next turn". It is set on an opponent's unit (needs `EFX-038` to pick it) and shown in the views. It leaves with the unit.
+      **Still wanted:**
       - **Per side (Mê cung rừng rậm):** while a continuous spell (`RUL-015`) says so, no unit of the other side has an `attack:*` action.
-      - Both work only through `LegalActions`: the UI and MCP read `legal` as always. The agent prompt explains the mark.
-      → `internal/engine/actions.go` (attack listing), `internal/engine/types.go` (`Unit`), `internal/engine/view.go`.
+      - It works only through `LegalActions`, like the per-unit lock (the UI and MCP read `legal`). The agent prompt explains it.
+      → `internal/engine/actions.go` (`attackActions`, beside `attackLocked`), `internal/engine/field_spells.go`, `RUL-015`.
 
 - [ ] `RUL-015` **There are no continuous spells: a spell is instant, equip or environment.**
       Raised 2026-11-27 by the owner, who borrows Yu-Gi-Oh!'s "continuous" kind of spell (concept only; never copy its cards or texts). First card: **Mê cung rừng rậm** (`EFX-034`): "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
