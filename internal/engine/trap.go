@@ -139,11 +139,14 @@ func (g *Game) openTrapWindow(p PlayerID, ai, ti int, direct bool) bool {
 // the game is not over; otherwise it is dropped and the attacker keeps its attack.
 // A trap that redirects (EFX-035) moves the attack to one of its owner's units first: the only
 // valid slot at once, several through a public decision (redirectWindow, answerRedirect).
+// A trap that cancels (EFX-034) ends the attack there instead (cancelAttack); its modifier and
+// redirect are ignored.
 func (g *Game) answerTrap(id string) {
 	pa := g.pendingAttack
 	g.decision = nil
 	owner := other(pa.player)
 	var redirect []int
+	var res TrapResult
 	if zs, ok := strings.CutPrefix(id, "trap:"); ok {
 		z, _ := strconv.Atoi(zs)
 		s := g.spells[owner][z]
@@ -151,13 +154,20 @@ func (g *Game) answerTrap(id string) {
 		g.emit(Event{Player: owner, Type: EvTrap, Card: &c, Zone: zs})
 		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: TriggerAttacked})
 		if te, ok := g.effects.(TrapEffects); ok {
-			res := te.OnTrigger(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerAttacked}, owner, c, pa.info)
-			// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
-			pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
-			redirect = g.redirectSlots(owner, pa, res.Redirect)
+			res = te.OnTrigger(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerAttacked}, owner, c, pa.info)
+			if !res.Cancel {
+				// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
+				pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
+				redirect = g.redirectSlots(owner, pa, res.Redirect)
+			}
 		}
 		g.spells[owner][z] = nil
 		g.toGraveyard(owner, c)
+		if res.Cancel {
+			g.pendingAttack = nil
+			g.cancelAttack(pa, res.AttackerStance)
+			return
+		}
 		if len(redirect) > 1 && !g.over {
 			g.openRedirect(owner, pa, c, redirect)
 			return
@@ -168,6 +178,26 @@ func (g *Game) answerTrap(id string) {
 		retarget(pa, redirect[0], g.fields[owner][redirect[0]])
 	}
 	g.resumeAttack(pa)
+}
+
+// cancelAttack ends the paused attack without resolving it (EFX-034): the attacker, if it is still
+// the unit in its slot and the game is not over, spends the attack as resolveAttack would, goes
+// to stance when that is StanceDefense, and attack_cancel is emitted. Nothing of the attack runs:
+// no attack event, Khi tấn công, battle, damage, Tiêu diệt, after_attack or Thu hồi. The forced
+// stance change does not set StanceChanged; Attacked already blocks a change this turn.
+func (g *Game) cancelAttack(pa *pendingAttack, stance Stance) {
+	u := pa.atk
+	if g.over || g.fields[pa.player][pa.ai] != u {
+		return
+	}
+	spendAttack(u)
+	c, slot := u.Card, pa.ai
+	e := Event{Player: pa.player, Type: EvAttackCancel, Card: &c, Slot: &slot}
+	if stance == StanceDefense {
+		u.Stance = StanceDefense
+		e.Detail = string(StanceDefense)
+	}
+	g.emit(e)
 }
 
 // redirectSlots keeps, in ascending order and once each, the slots of owner's field that hold a

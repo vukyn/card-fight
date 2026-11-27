@@ -2,6 +2,15 @@ package engine
 
 import "fmt"
 
+// spendAttack uses up one attack of u: its first, or one extra attack when it already attacked
+// (legality checked it had one). A resolved attack and a cancelled one (EFX-034) both spend it.
+func spendAttack(u *Unit) {
+	if u.Attacked {
+		u.ExtraAttacks--
+	}
+	u.Attacked = true
+}
+
 // resolveAttack applies spec section 5 battle table. Indices were validated by LegalActions.
 // A targeted defender destroys itself before the battle: no battle, no HP lost, and the
 // attack still counts as made and resolved. An after_attack attacker still on the field
@@ -12,10 +21,7 @@ import "fmt"
 func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod int) {
 	opp := other(p)
 	atkUnit := g.fields[p][ai]
-	if atkUnit.Attacked {
-		atkUnit.ExtraAttacks-- // an attack after the first uses an extra one; legality checked it
-	}
-	atkUnit.Attacked = true
+	spendAttack(atkUnit)
 	atk := atkUnit.Card
 	if direct {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct", AttackerMod: attackerMod})
