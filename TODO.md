@@ -59,7 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
 | `EFX-032` | done | Phe Rồng: all 8 approved cards shipped with art (11 cards in the faction), closed 2026-11-27 |
 | `EFX-033` | done | Phe Goblin: all 6 approved cards shipped with art, the last being Goblin Trap with a summon trap window (Lua API v23), closed 2026-11-27 |
-| `EFX-034` | open | Phe Rừng: 1 of 8 approved cards still to ship (Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47), Mê cung rừng rậm as Forest Labyrinth (no 50), Hạt giống sự sống as Seed of Life (no 53) |
+| `EFX-034` | done | Phe Rừng: all 8 approved cards shipped with art, the last being Vine Trap, a trap that cancels an attack (Lua API v27), closed 2026-11-28 |
 | `EFX-035` | done | Phe Hiệp sĩ: all 6 approved cards and the reserve shipped with art (Knight's Challenge redirects an attack, Declaration of War grants an extra attack; Lua API v24, v25), closed 2026-11-28 |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
@@ -79,6 +79,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-051` | done | The three attack-lock cases have tests (Thu hồi then a real summon, a plain locked flyer, the Binding Roots gate end to end), closed 2026-11-28 |
 | `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
 | `EFX-053` | open | Equip-trigger loose ends from the `EFX-048` review: misleading messages, a mid-detach note, four test gaps |
+| `EFX-054` | open | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect voids a cancel, no agent-view test, the banter chat never sees the attack |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -161,7 +162,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`). A continuous spell (Liên tục) sits in a Phép/Bẫy zone for a number of its owner's turns, pays an HP upkeep at each own End phase and, while it stands, stops every attack of the other side; Forest Labyrinth is the first (`RUL-015`, `EFX-046`). An equip can also react when its monster is destroyed (Khi quái được gắn bị phá); Seed of Life heals its owner 4 HP that way (`EFX-048`).
 
-**Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. A trap can also answer the opponent's Triệu hồi thường, before that monster's own effect: Goblin Trap sends it back to the hand, or destroys it beside a Goblin (`EFX-033`). A trap can also move an attack to another of your monsters: Knight's Challenge hands it to another Hiệp sĩ, even a direct attack (`EFX-035`). A spell can grant a chosen unit one more attack this turn (Declaration of War, `EFX-035`). The agent prompt and the `play` description cover it (`RUL-012`).
+**Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. A trap can also answer the opponent's Triệu hồi thường, before that monster's own effect: Goblin Trap sends it back to the hand, or destroys it beside a Goblin (`EFX-033`). A trap can also move an attack to another of your monsters: Knight's Challenge hands it to another Hiệp sĩ, even a direct attack (`EFX-035`). A spell can grant a chosen unit one more attack this turn (Declaration of War, `EFX-035`). A trap can also cancel an attack: Vine Trap stops it and sends the attacker to Phòng thủ, and the cancelled attack still counts as made (`EFX-034`). The agent prompt and the `play` description cover it (`RUL-012`).
 
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
@@ -187,24 +188,16 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - The `equipCall.logLen` field is recorded and never asserted.
       → `internal/effects/effects.go`, `internal/effects/sandbox.go`, `internal/cards/cards.go`, `internal/engine/field_spells.go`, `internal/engine/equip_trigger_test.go`, `internal/cards/equip_trigger_test.go`, `internal/effects/seed_of_life_test.go`.
 
+- [ ] `EFX-054` **Cancelled attacks shipped with small loose ends the `EFX-034` review found.**
+      Raised 2026-11-28 by the final review of `EFX-034` (deferred minors). None changes play today: Vine Trap returns a fixed result. Unmeasured beyond reading the code.
+      - **An empty redirect voids a cancel.** `triggerResult` (`internal/effects/sandbox.go`) refuses `{cancel = true, redirect = {}}`, because `intArray` returns a non-nil empty slice, while `{cancel = true, attacker_atk = 0}` is accepted and an empty redirect elsewhere means "no redirect". A script that builds its redirect list conditionally would lose its cancel and spend the trap for nothing. Test `len(res.Redirect) > 0` instead.
+      - **No agent-view test.** Earlier trap and lock features each added one in `internal/mcpserver` (`TestBindingRootsLockInAgentView`, `TestContinuousLockInAgentView`, `TestGustPublicDecision`); nothing checks that the agent sees `attack_cancel` with the attacker in defense, or fires `vine_trap` through `play`. Low risk: events pass through `ViewEvents` generically.
+      - **The banter chat never sees the attack.** `internal/chat/prompt.go` has no line for `attack_cancel` (nor `declare` or `trap`). With Ancient Oath the chat Claude still saw the `attack`; with Vine Trap it sees no trace of the attack at all. Chat text only.
+      → `internal/effects/sandbox.go` (`triggerResult`), `internal/effects/trap_test.go`, `internal/mcpserver/trap_test.go`, `internal/chat/prompt.go`.
+
 - [ ] `EFX-050` **Effects cannot trigger at a phase start.**
       Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
       → `internal/effects/effects.go`, `internal/engine/effects.go`, `internal/engine/phase.go` (`enterPhase`).
-
-- [ ] `EFX-034` **Phe Rừng: 1 of 8 approved cards still to ship (Bẫy dây leo needs cancel-attack and stance effects).**
-      Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`, Rễ quấn as Binding Roots (no 47) with `EFX-038`, and Mê cung rừng rậm as Forest Labyrinth (no 50) with `RUL-015`, and Hạt giống sự sống as Seed of Life (no 53) with `EFX-048`; the rest of the history is in `docs/decisions.md`.
-
-      **Still to ship (owner-approved 2026-11-27, all `faction: forest`; stats and rarities are my proposal):**
-
-      | card | type | stats / rarity | text | engine |
-      | --- | --- | --- | --- | --- |
-      | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | the trap machinery shipped (`RUL-012`); still needs cancelling the attack and changing an opponent's stance (a trap hook is read-only today) |
-
-      **Build order of what remains:**
-      1. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
-
-      Each new card needs art and its prompt record.
-
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.

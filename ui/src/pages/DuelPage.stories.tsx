@@ -1217,6 +1217,65 @@ export const TrapSetAndFire: Story = {
 	},
 };
 
+// Vine Trap (EFX-034): the same table with Vine Trap set instead of Ancient Oath.
+const vine: Card = { id: "vine_trap", name: "Vine Trap", atk: 0, def: 0, type: "trap", faction: "forest", effects: [{ trigger: "attacked", text: "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ." }] };
+const vineHome: PlayerView = { ...trapHome, me: { ...trapHome.me, spells: [{ card: vine, equip_to: -1, face_down: true }, null, null] } };
+const vineWindowOpen: PlayerView = {
+	...vineHome,
+	phase: "battle",
+	actor: 0,
+	decision: { ...trapWindowOpen.decision!, options: [{ id: "trap:0", label: "Vine Trap" }, { id: "skip", label: "Bỏ qua" }] },
+};
+// The attack was cancelled: no battle, the Whelp and both HP untouched, the Berserker now in defense.
+const vineFired: PlayerView = {
+	...vineWindowOpen,
+	actor: 1,
+	decision: undefined,
+	me: { ...vineWindowOpen.me, spells: [null, null, null], discard: [vine] },
+	opponent: { ...vineWindowOpen.opponent, field: slots(null, { ...unit("berserker", 2), stance: "defense", attacked: true }) },
+};
+
+/**
+ * Claude's Berserker attacks your Dragon Whelp and you fire Vine Trap: the step shows the trap, then the cancel
+ * (`attack_cancel`, no `attack` line), and Claude's Berserker lies in defense.
+ */
+export const VineTrapCancel: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(vineHome, []));
+		transport.emit({
+			type: "entries",
+			entries: [
+				ev(41, { turn: 4, player: 1, type: "declare", card: card("berserker"), slot: 1, target: card("dragon_whelp"), target_slot: 0 }),
+				ev(42, { turn: 4, player: 0, type: "decision", card: blankTrap, detail: "open", trigger: "attacked" }),
+			],
+		});
+		transport.emit({ type: "state", view: vineWindowOpen, legal: legalFor(vineWindowOpen), decision_deadline: Date.now() + 45_000 });
+		const open = await within(document.body).findByRole("dialog", { name: "Phản hồi đòn tấn công" }, { timeout: 4000 });
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Vine Trap" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["choose:trap:0"]);
+
+		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="1"]')!;
+		await expect(foe).toHaveTextContent("tấn công");
+		step(
+			[
+				ev(43, { turn: 4, player: 0, type: "decision", card: blankTrap, detail: "trap:0", trigger: "attacked", label: "Vine Trap" }),
+				ev(44, { turn: 4, player: 0, type: "trap", card: vine, zone: "0" }),
+				ev(45, { turn: 4, player: 0, type: "effect", card: vine, detail: "attacked" }),
+				ev(46, { turn: 4, player: 1, type: "attack_cancel", card: card("berserker"), slot: 1, detail: "defense" }),
+			],
+			vineFired,
+			[],
+		);
+		await waitFor(() => expect(trapDialog()).toBeNull());
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Bạn kích hoạt bẫy Vine Trap"), { timeout: 4000 });
+		await waitFor(() => expect(log).toHaveTextContent("Đòn tấn công của Berserker bị huỷ; Berserker chuyển sang thế Phòng thủ"), { timeout: 4000 });
+		await expect(log).not.toHaveTextContent("Berserker tấn công Dragon Whelp");
+		await waitFor(() => expect(foe).toHaveTextContent("phòng thủ"));
+	},
+};
+
 // Your Wolf Pup attacks; Claude holds a face-down card and its trap window is open.
 const foeTrapWindow: PlayerView = {
 	...main1.view,

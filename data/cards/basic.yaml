@@ -1017,6 +1017,23 @@ cards:
       list:
         - trigger: equip_destroyed
           text: "hồi 4 HP."
+  - id: vine_trap
+    no: 54
+    name: Vine Trap
+    name_vi: Bẫy Dây Leo
+    type: trap
+    rarity: rare
+    faction: forest
+    effects:
+      script: vine_trap.lua
+      list:
+        - trigger: attacked
+          text: "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ."
+    printings:
+      - style: normal
+        image: vine_trap.webp
+      - style: foil
+        image: vine_trap.webp
 tokens:
   - id: slime_token
     name: Baby Slime

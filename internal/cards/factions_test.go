@@ -45,6 +45,7 @@ func TestFactionLoaded(t *testing.T) {
 		"knights_challenge":   "knight", // a trap that redirects an attack (EFX-035)
 		"declaration_of_war":  "knight", // a cast that grants an extra attack (EFX-035)
 		"seed_of_life":        "forest", // the first equip with a trigger (EFX-048)
+		"vine_trap":           "forest", // a trap that cancels an attack (EFX-034)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

@@ -457,7 +457,8 @@ func (r *Runner) CanTrigger(api engine.EffectAPI, owner engine.PlayerID, card en
 // OnTrigger runs the trap's on_trigger hook and returns what it does to the attack. The hook
 // returns { attacker_atk = n, redirect = {slots} }: n an integer from engine.MinAttackMod to 0
 // (missing = 0), redirect the owner's slots the attack may move to (EFX-035; the engine filters
-// them); an empty table does nothing. Any other result, a script error or the deadline is
+// them); or { cancel = true, attacker_stance = "defense" } (EFX-034; the stance is optional), which
+// cancels the attack and takes neither of the others; an empty table does nothing. Any other result, a script error or the deadline is
 // logged with the card id (rate-limited) and does nothing. It is read-only.
 func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.AttackInfo) engine.TrapResult {
 	s, ok := r.script(card.ID)

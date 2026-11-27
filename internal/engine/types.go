@@ -393,16 +393,17 @@ const (
 	EvCounter      EventType = "counter"  // a field monster's counter count changed; Detail is the kind, Amount the new count, Slot its slot
 	EvDecision     EventType = "decision" // Detail "open" when a decision opens, else the chosen option id
 	EvGameOver     EventType = "game_over"
-	EvShuffle      EventType = "shuffle"   // a player's deck was shuffled; no card
-	EvProtect      EventType = "protect"   // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
-	EvReturn       EventType = "return"    // Thu hồi returned a unit to its owner's hand; Slot the slot it left
-	EvCoinToss     EventType = "coin_toss" // player = the toss winner, who chooses the order
-	EvOrder        EventType = "order"     // the toss winner chose; Detail "first" or "second"
-	EvCast         EventType = "cast"      // a player cast a spell from the hand; Detail is the spell kind
-	EvSet          EventType = "set"       // a player set a card face down from the hand; Zone is the zone, the other seat sees a blank card
-	EvDeclare      EventType = "declare"   // an attack paused for a response window; Slot the attacker's slot, Target + TargetSlot the defender, or Detail "direct"
-	EvTrap         EventType = "trap"      // a set trap fired; Card is the trap (now revealed), Zone the zone it left
-	EvLock         EventType = "lock"      // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
+	EvShuffle      EventType = "shuffle"       // a player's deck was shuffled; no card
+	EvProtect      EventType = "protect"       // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
+	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand; Slot the slot it left
+	EvCoinToss     EventType = "coin_toss"     // player = the toss winner, who chooses the order
+	EvOrder        EventType = "order"         // the toss winner chose; Detail "first" or "second"
+	EvCast         EventType = "cast"          // a player cast a spell from the hand; Detail is the spell kind
+	EvSet          EventType = "set"           // a player set a card face down from the hand; Zone is the zone, the other seat sees a blank card
+	EvDeclare      EventType = "declare"       // an attack paused for a response window; Slot the attacker's slot, Target + TargetSlot the defender, or Detail "direct"
+	EvTrap         EventType = "trap"          // a set trap fired; Card is the trap (now revealed), Zone the zone it left
+	EvAttackCancel EventType = "attack_cancel" // a trap cancelled an attack (EFX-034); Player the attacker's owner, Card + Slot the attacker, Detail "defense" when it was sent to defense
+	EvLock         EventType = "lock"          // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
 )
 
 // ChoiceOption is one answer to a pending decision.

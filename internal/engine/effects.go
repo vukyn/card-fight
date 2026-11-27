@@ -339,9 +339,14 @@ type TrapEffects interface {
 // for that battle (MinAttackMod..0), Redirect lists the trap owner's slots the attack may be
 // moved to (EFX-035): the engine keeps only slots holding a unit other than the original
 // target, picks the only one at once, or asks the owner with a public decision.
+// Cancel (EFX-034) cancels the attack instead: it counts as the attacker's attack and nothing of
+// it happens; AttackerATK and Redirect are then ignored. AttackerStance, read only with Cancel,
+// sends the attacker to that stance (StanceDefense; empty = no change).
 type TrapResult struct {
-	AttackerATK int
-	Redirect    []int
+	AttackerATK    int
+	Redirect       []int
+	Cancel         bool
+	AttackerStance Stance
 }
 
 // SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its

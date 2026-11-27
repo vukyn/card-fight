@@ -199,8 +199,13 @@ type trapFake struct {
 	gate     bool
 	mod      int
 	redirect []int
-	gates    []AttackInfo
-	fires    []AttackInfo
+	// cancel and stance are what OnTrigger returns for a cancelling trap (EFX-034); attacks
+	// counts the Khi tấn công calls the engine made.
+	cancel  bool
+	stance  Stance
+	attacks int
+	gates   []AttackInfo
+	fires   []AttackInfo
 }
 
 func (f *trapFake) CanTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) bool {
@@ -210,7 +215,12 @@ func (f *trapFake) CanTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) bo
 
 func (f *trapFake) OnTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) TrapResult {
 	f.fires = append(f.fires, ev)
-	return TrapResult{AttackerATK: f.mod, Redirect: f.redirect}
+	return TrapResult{AttackerATK: f.mod, Redirect: f.redirect, Cancel: f.cancel, AttackerStance: f.stance}
+}
+
+func (f *trapFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod {
+	f.attacks++
+	return AttackMod{}
 }
 
 // oathCard is a trap with an attacked effect.
