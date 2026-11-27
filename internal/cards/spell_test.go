@@ -191,8 +191,9 @@ func TestFieldSpellValidated(t *testing.T) {
 
 func TestEquipGrantsLoaded(t *testing.T) {
 	cases := map[string]engine.EquipStats{
-		"    equip: {undying: 1, faction: dragon}\n": {Undying: 1, Faction: "dragon"},
-		"    equip: {atk: 2, undying: 1}\n":          {ATK: 2, Undying: 1},
+		"    equip: {undying: 1, faction: dragon}\n":  {Undying: 1, Faction: "dragon"},
+		"    equip: {atk: 2, undying: 1}\n":           {ATK: 2, Undying: 1},
+		"    equip: {taunt: true, faction: knight}\n": {Taunt: true, Faction: "knight"},
 	}
 	for data, want := range cases {
 		pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", data, textLine)))
@@ -207,8 +208,9 @@ func TestEquipGrantsLoaded(t *testing.T) {
 
 func TestEquipGrantsValidated(t *testing.T) {
 	cases := map[string]string{
-		"    equip: {}\n":                           "needs equip: {atk} or {undying}",
-		"    equip: {faction: dragon}\n":            "needs equip: {atk} or {undying}",
+		"    equip: {}\n":                           "needs equip: {atk}, {undying} or {taunt: true}",
+		"    equip: {taunt: false}\n":               "needs equip: {atk}, {undying} or {taunt: true}",
+		"    equip: {faction: knight}\n":            "needs equip: {atk}, {undying} or {taunt: true}",
 		"    equip: {undying: 0}\n":                 "equip.undying 0 out of range 1-9",
 		"    equip: {undying: 10}\n":                "equip.undying 10 out of range 1-9",
 		"    equip: {undying: 1, faction: elves}\n": `equip.faction "elves" is not a known faction`,
@@ -217,6 +219,34 @@ func TestEquipGrantsValidated(t *testing.T) {
 		_, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", data, textLine)))
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%q: err = %v, want %q", data, err, want)
+		}
+	}
+}
+
+// TestEquipTauntLoaded: taunt: true sets the grant; taunt: false is the same as absent.
+func TestEquipTauntLoaded(t *testing.T) {
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", "    equip: {taunt: true}\n", textLine)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["x"].Equip; got != (engine.EquipStats{Taunt: true}) {
+		t.Fatalf("equip = %+v", got)
+	}
+	pool, _, _, err = LoadPool(tokenDir(t, fieldSpell("equip", "    equip: {atk: 2, taunt: false}\n", textLine)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["x"].Equip; got != (engine.EquipStats{ATK: 2}) {
+		t.Fatalf("equip = %+v", got)
+	}
+}
+
+// TestEquipNeedsAGrant: an equip with no atk, undying or taunt: true is refused.
+func TestEquipNeedsAGrant(t *testing.T) {
+	for _, data := range []string{"    equip: {}\n", "    equip: {taunt: false}\n", "    equip: {faction: knight}\n"} {
+		_, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", data, textLine)))
+		if err == nil || !strings.Contains(err.Error(), "needs equip: {atk}, {undying} or {taunt: true}") {
+			t.Errorf("%q: err = %v", data, err)
 		}
 	}
 }

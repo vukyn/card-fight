@@ -262,3 +262,64 @@ func TestGustDestroysEquipAndEnv(t *testing.T) {
 		t.Fatalf("own environment must drop: %+v ATK %d", v.Me.Env, unitATK(v.Me.Field[0]))
 	}
 }
+
+// TestKnightsShieldShipped pins the card (EFX-047) and the rule it rides on: castable only on
+// an own Hiệp sĩ, and the wearer becomes the opponent's only attack target.
+func TestKnightsShieldShipped(t *testing.T) {
+	pool, r := loadReal(t)
+	_, meta, _, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, ok := pool["knights_shield"]
+	if !ok {
+		t.Fatal("knights_shield is not in the pool")
+	}
+	const text = "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
+	m := meta["knights_shield"]
+	if c.Name != "Knight's Shield" || m.NameVI != "Khiên Hiệp Sĩ" || m.No != 34 || m.Rarity != "rare" || c.Faction != "knight" {
+		t.Fatalf("card %+v meta %+v", c, m)
+	}
+	if !c.IsSpell() || c.Spell != engine.SpellEquip || c.Equip != (engine.EquipStats{Taunt: true, Faction: "knight"}) || c.Text != text {
+		t.Fatalf("spell %q equip %+v text %q", c.Spell, c.Equip, c.Text)
+	}
+	if len(c.Effects) != 0 || r.Handles("knights_shield") {
+		t.Fatalf("effects %+v handled %v", c.Effects, r.Handles("knights_shield"))
+	}
+	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal"}) || m.Printings[1] != (cards.Printing{Style: "foil"}) {
+		t.Fatalf("printings %+v", m.Printings)
+	}
+
+	g := spellDuel(t,
+		shipped(t, "sprout", "squire", "knights_shield", "gust", "gust"),
+		shipped(t, "bulwark", "bulwark", "bulwark", "bulwark", "bulwark"))
+	shield := fmt.Sprintf("cast:%d:", handOf(g, 0, "knights_shield"))
+	if legalHasPrefix(g, shield) {
+		t.Fatalf("shield listed with no unit: %v", actionIDs(g.LegalActions(0)))
+	}
+	playHand(t, g, 0, "sprout", "summon:%d:0:attack")
+	if legalHasPrefix(g, shield) {
+		t.Fatalf("shield listed for a non-knight: %v", actionIDs(g.LegalActions(0)))
+	}
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "bulwark", "summon:%d:0:attack")
+	mustApply(t, g, 1, "end_turn")
+	playHand(t, g, 0, "squire", "summon:%d:1:attack")
+	acts := actionIDs(g.LegalActions(0))
+	if !slices.Contains(acts, shield+"1") || slices.Contains(acts, shield+"0") {
+		t.Fatalf("shield targets %v, want only slot 1", acts)
+	}
+	mustApply(t, g, 0, shield+"1")
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "bulwark", "summon:%d:1:attack")
+	mustApply(t, g, 1, "to_battle")
+	var attacks []string
+	for _, id := range actionIDs(g.LegalActions(1)) {
+		if len(id) > 7 && id[:7] == "attack:" {
+			attacks = append(attacks, id)
+		}
+	}
+	if !slices.Equal(attacks, []string{"attack:0:1", "attack:1:1"}) {
+		t.Fatalf("opponent attacks %v, want each attacker on slot 1 only", attacks)
+	}
+}

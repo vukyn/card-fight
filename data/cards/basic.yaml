@@ -654,6 +654,21 @@ cards:
         image: cavalier.webp
       - style: foil
         image: cavalier.webp
+  - id: knights_shield
+    no: 34
+    name: Knight's Shield
+    name_vi: Khiên Hiệp Sĩ
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: knight
+    equip:
+      taunt: true
+      faction: knight
+    text: "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
+    printings:
+      - style: normal
+      - style: foil
 tokens:
   - id: slime_token
     name: Baby Slime
