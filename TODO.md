@@ -78,6 +78,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-050` | open | A phase-start trigger: a card reacts when a phase begins (split from `EFX-039`; no card needs it yet) |
 | `EFX-051` | open | Three attack-lock cases have no test: Thu hồi then a real summon, a plain locked flyer, the gate end to end |
 | `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
+| `EFX-053` | open | Equip-trigger loose ends from the `EFX-048` review: misleading messages, a mid-detach note, four test gaps |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -191,6 +192,22 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **`sideLockName` has no vitest case.** Its found-name path is covered only through the DuelPage story, and its fallback ("lá Liên tục của đối thủ") never runs. The fallback also reads wrong on Claude's locked side, where the locking card is yours. It cannot happen while the server is right.
       - **The detail panel shows no countdown.** `cardAt` gives a continuous spell zone no note, so the strip shows "N lượt" and the panel does not.
       → `ui/src/utils/spell.ts`, `ui/src/components/duel/DuelTable.tsx` (`cardAt`).
+
+- [ ] `EFX-053` **The equip trigger shipped with small loose ends the `EFX-048` review found.**
+      Raised 2026-11-28 by the final review of `EFX-048` (deferred minors). None changes play today. Unmeasured beyond reading the code.
+      - **Messages name the wrong thing.**
+        - `on_equip_destroyed` runs under the `on_destroyed` ctx (`OnEquipDestroyed`, a ruling), so a refused call logs "… not in on_destroyed" while the log prefix says `on_equip_destroyed`.
+        - The `offer` refusal text still omits `equip_destroyed` from its trigger list.
+        - A `cast` effect on an equip loads with "trigger \"cast\" is for equips only", which is false for `cast`. Split it like the environment message.
+      - **The hook runs mid-detach.** `leaveField` calls `onEquip` while later equips still point `EquipTo` at the slot just emptied. A future equip hook that calls `summon_token` into that slot would briefly "wear" them (`equipBonus`, `effectiveUndying`, taunt). Collect the attached zones before the first hook, or note it. Harmless now: Seed of Life only heals.
+      - **Test gaps:**
+        - Order step 3 (the monster's own Bị phá and Xuống mộ after the equip hooks) is unasserted; the engine fakes use monsters with no effects.
+        - An `offer` from the equip hook opening a decision (equip as source, no source unit) is not covered end to end.
+        - The token case of `TestSeedOfLifeOnlyOnForest` is missing.
+        - Sylvan Sovereign answering the Seed heal is not covered.
+        - `TestEquipTriggerValidated` asserts only that the error names `"x"`.
+        - The `equipCall.logLen` field is recorded and never asserted.
+      → `internal/effects/effects.go`, `internal/effects/sandbox.go`, `internal/cards/cards.go`, `internal/engine/field_spells.go`, `internal/engine/equip_trigger_test.go`, `internal/cards/equip_trigger_test.go`, `internal/effects/seed_of_life_test.go`.
 
 - [ ] `EFX-050` **Effects cannot trigger at a phase start.**
       Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.

@@ -201,6 +201,7 @@ Raised 2026-11-27 for Hạt giống sự sống (`EFX-034`), closed 2026-11-28. 
 - **My rulings:**
   - The engine reuses the Bị phá API kind (`hookDestroyed`, trigger `equip_destroyed`, no source unit), and the runner builds the Lua ctx under the `on_destroyed` name. Permissions therefore equal `on_destroyed`'s by construction, and no list can drift. The cost: a refused call names `on_destroyed` in its error.
   - The in-game tests use Elf Archer as the wearer. Wolf Pup's own private Bị phá decision would interleave with the equip's effect.
+- **Fixed after the final review:** the effect body hid the card's `text`, so "Chỉ gắn cho quái Phe Rừng." showed nowhere in the UI. `GET /api/cards` now serves an equip's `equip` data, the catalog's `cardOf` keeps it, and `equipLimitLine` prints the limit from `equip.faction` before the effect. Guards: `TestAPICardsEquipData`, the `rulesLines` and `cardOf` vitest cases, story `Card/RulesText` `EquipTrigger`. The review's minors became `EFX-053`.
 - **Guards:**
   - `internal/cards/equip_trigger_test.go`, `internal/engine/equip_trigger_test.go`, `internal/effects/equip_trigger_test.go` and `internal/effects/seed_of_life_test.go`;
   - `TestPromptEquipDestroyed`;
