@@ -80,6 +80,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-052` | done | `attackLocked` no longer reads a never-locked unit as locked in turn 0, closed 2026-11-28 |
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
+| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; one is buildable today, the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -150,6 +151,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-015` | done | Continuous spells (Liên tục): a Phép/Bẫy zone, a lifetime in the owner's turns, an HP upkeep and the side attack lock, closed 2026-11-27; Forest Labyrinth (no 50) |
 | `RUL-016` | done | A Hiến tế cost naming each sacrificed monster (`sacrifice_all`, a distinct unit per requirement) and a `no_special_summon` flag ("Chỉ Triệu hồi thường"), closed 2026-11-27; Knight Commander (no 46) |
 | `RUL-017` | done | Continuous-spell polish from the `RUL-015` review: upkeep `cost` `detail` `upkeep`, End-pause and Gust tests, wording, closed 2026-11-28 |
+| `RUL-018` | open | Chains: an effect, a cast or a trap may be answered by a trap (owner wants them, 2026-11-28; overturns `RUL-012`'s "no chains"); nothing designed |
 
 ## Done
 
@@ -172,6 +174,45 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
+
+- [ ] `EFX-055` **Eleven faction-less cards the owner wants; only one can be built with today's engine.**
+      Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). Nothing designed or built. Names, stats and rarities are not given yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
+
+      | # | type | owner's text | engine today |
+      | --- | --- | --- | --- |
+      | 1 | spell | bỏ 1 quái trong deck xuống mộ | needs a private deck listing (as `hand_cards`) and a deck → graveyard move |
+      | 2 | spell | lấy 1 lá môi trường trong deck lên tay | needs the deck listing and a deck → hand move (then a shuffle) |
+      | 3 | trap | ngăn quái bị huỷ trong lượt | needs a turn-wide "cannot be destroyed" flag on the owner's side, battle and effects |
+      | 4 | trap | ngăn mọi thiệt hại vào bản thân trong lượt | needs a turn-wide "takes no damage" flag, battle and `ctx.damage` |
+      | 5 | trap (counter) | khi quái đối phương kích hoạt hiệu ứng thì vô hiệu | needs chains (`RUL-018`): a trap window on the opponent's activation, and negation |
+      | 6 | spell | hiến 5 máu kéo 1 quái trong mộ lên sân (tối đa 2), nhưng sẽ mất battle phase trong lượt này | `pay_hp` in `on_cast`, `grave_cards` and `summon_card("grave", …)` exist (Dragon Tomb); needs "no battle phase this turn", `pay_hp` in `on_choice` (today only in `on_activate` and `on_cast`), and a read-only "did my side attack this turn" for `can_cast` |
+      | 7 | spell | phá huỷ toàn bộ quái trên sân | needs an effect destroy of field monsters (only Goblin Trap's engine result destroys today) |
+      | 8 | spell (equip) | khiên phép vô hiệu hiệu ứng đối thủ lên quái | needs an equip grant "not destroyed by effects" (data, like `taunt`), read by every effect-destroy path |
+      | 9 | trap | vô hiệu eff của 1 lá bất kỳ, xong đối phương được rút 1 lá | needs chains (`RUL-018`) and negation of any card's effect |
+      | 10 | monster | hy sinh bản thân, rút 2 lá | **buildable today:** `per_turn` → a public confirm decision → `sacrifice_self()` + `draw(owner, 2)`, as Forest Guardian |
+      | 11 | spell | show 3 lá top deck cho bản thân và đối phương xem, chọn 1 (public), và bỏ 2 lá vào deck xào lại | needs a public read of the deck's top cards, a deck → hand move by position, a shuffle, and a deck count for `can_cast` |
+
+      **Owner decisions (2026-11-28):**
+      - **Chains are wanted** ("bổ sung chain"), filed as `RUL-018`. Cards 5 and 9 need them, and so do cards 3 and 4 against an effect.
+      - **Card 6:** revive **up to 2** monsters from the graveyard, **any monster** (no faction or name filter), paying **5 HP as each one is picked** (at most 10); the battle phase is lost this turn. It cannot be cast in Main 2 once the turn has battled ("vào battle phase mà battle rồi thì ko dc kích nữa ở main 2").
+      - **Card 1:** the milled monster's Xuống mộ fires (it reaches the graveyard through `toGraveyard`).
+      - **Card 2:** the searched environment is shown to the opponent.
+      - **Cards 3 and 4:** they cover effects as well as battle. During a battle they must fire before the damage is computed (the owner cites Yu-Gi-Oh!'s Waboku); the `attacked` window already opens before anything of the attack. Against an effect they need a chain window (`RUL-018`).
+      - **Card 7:** destroys every monster on both sides. Bất tử does not save: it stops battle destroys only ("Only battle is stopped (never self-destruct, sacrifice or effect destroys)", `EFX-012`).
+      - **Card 8:** an equip; the equipped monster is not destroyed by **destroy** effects, whoever plays them: card 7 spares it even when its own controller casts card 7 ("bảo vệ dc lá 7 dù ai dùng").
+      - **Card 11:** not castable with fewer than 3 cards in the deck.
+
+      **Proposed build order (mine):** 10 (ready); then 6 and 7 (one engine rule each); then 8 (it guards 7's destroy path); then 1, 2 and 11 (they share one deck-read API, private for 1, public for 2 and 11); then 3 and 4 in the attack window; last 5 and 9, and 3 and 4 against effects, after `RUL-018`.
+      ⚠️ **Card 6 in Main 2 after a battle phase with no attack.** The owner's rule bars Main 2 only once the turn has battled. A turn that enters the battle phase, attacks with nothing and casts card 6 in Main 2 loses nothing. Confirm when it is built, if that reading holds.
+      Each card needs a name (English, with `name_vi`), stats or rarity, art and its prompt record.
+      → `internal/effects/sandbox.go` (the `ctx` API), `internal/engine` (`trap.go`, `phase.go`, `battle.go`), `data/cards/basic.yaml`, `data/cards/effects/`.
+
+- [ ] `RUL-018` **There are no chains: nothing can answer an effect, and a trap cannot answer a trap.**
+      Raised 2026-11-28 by the owner ("bổ sung chain"), out of `EFX-055`. This overturns the `RUL-012` owner decision "one trap per attack, no chains". Nothing designed.
+      **Today.** A trap fires only in two engine-built windows, `attacked` (before the attack resolves) and `opp_summon` (after a Triệu hồi thường). Each is one private decision for the defender, `trap:<zone>` or `skip`, with a 45 s human timeout and `wait_for_my_turn` for the agent. Nothing opens a window on an activation (`activate:*`), a cast (`cast:*`), a set trap firing, or an effect's damage or destroy.
+      **What needs it:** `EFX-055` cards 5 (negate an opponent monster's activated effect) and 9 (negate any card's effect, the opponent then draws 1), and cards 3 and 4 when they answer an effect rather than an attack.
+      ⚠️ **Design questions for the owner:** which actions open a chain window (activations, casts, trap fires, all of them); how deep a chain may go and in what order links resolve (Yu-Gi-Oh! resolves last in, first out); what "negate" undoes (the effect only, or the activation and its cost too); and how the window stays hidden (`RUL-012` accepted that opening a window tells the opponent a set card can fire).
+      → `internal/engine/trap.go`, `summon_trap.go`, `decision.go`, `internal/match` (the decision timeout), `internal/mcpserver` (`wait_for_my_turn`), `internal/agent/claude.md.tmpl`, `ui/src` (`DecisionDialog`).
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.
