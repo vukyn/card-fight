@@ -46,6 +46,9 @@ type recAPI struct {
 
 	ownField      []engine.FieldUnit // OwnField's answer
 	ownFieldCalls int
+	oppField      []engine.FieldUnit // OppField's answer
+	locked        []int              // LockAttack slots, in call order
+	lockErr       error              // LockAttack's error, when set
 
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
@@ -213,6 +216,16 @@ func (a *recAPI) Sacrifice(slot int) (int, error) {
 func (a *recAPI) OwnField() []engine.FieldUnit {
 	a.ownFieldCalls++
 	return a.ownField
+}
+
+func (a *recAPI) OppField() []engine.FieldUnit { return a.oppField }
+
+func (a *recAPI) LockAttack(slot int) error {
+	if a.lockErr != nil {
+		return a.lockErr
+	}
+	a.locked = append(a.locked, slot)
+	return nil
 }
 
 func (a *recAPI) AddCounterAt(kind string, slot int) error {

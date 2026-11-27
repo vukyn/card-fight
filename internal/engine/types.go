@@ -285,6 +285,12 @@ type Unit struct {
 	// granted by an effect; each attack after the first uses one. Reset at its owner's turn
 	// start.
 	ExtraAttacks int `json:"extra_attacks,omitempty"`
+	// AttackLockTurn is the last turn in which the unit cannot attack (EFX-046, set by
+	// EffectAPI.LockAttack); the lock is active while the turn is at most this, so it needs no
+	// reset. It belongs to the unit and is lost when the unit leaves the field.
+	AttackLockTurn int `json:"-"`
+	// AttackLocked marks a unit whose attack lock is active, set only on view copies (Game.side).
+	AttackLocked bool `json:"attack_locked,omitempty"`
 	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like
 	// ATKBonus they belong to the unit and are lost when it leaves the field.
 	Counters map[string]int `json:"-"`
@@ -379,6 +385,7 @@ const (
 	EvSet          EventType = "set"       // a player set a card face down from the hand; Zone is the zone, the other seat sees a blank card
 	EvDeclare      EventType = "declare"   // an attack paused for a response window; Slot the attacker's slot, Target + TargetSlot the defender, or Detail "direct"
 	EvTrap         EventType = "trap"      // a set trap fired; Card is the trap (now revealed), Zone the zone it left
+	EvLock         EventType = "lock"      // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
 )
 
 // ChoiceOption is one answer to a pending decision.
