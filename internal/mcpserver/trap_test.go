@@ -23,7 +23,7 @@ var (
 // trapGame deals seat 0 (human) and seat 1 (agent) a 14-card deck with the shipped Ancient Oath
 // and a Dragon wall on the owner's side and the raider on the other; human first, every named
 // card in its owner's opening hand.
-func trapGame(t *testing.T, oathSeat engine.PlayerID) *engine.Game {
+func trapGame(t *testing.T, oathSeat engine.PlayerID, extra ...string) *engine.Game {
 	t.Helper()
 	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
 	if err != nil {
@@ -41,6 +41,10 @@ func trapGame(t *testing.T, oathSeat engine.PlayerID) *engine.Game {
 		d := []engine.Card{trapRaider}
 		if own {
 			d = []engine.Card{pool["ancient_oath"], trapWall}
+		} else {
+			for _, id := range extra {
+				d = append(d, pool[id])
+			}
 		}
 		for len(d) < 14 {
 			d = append(d, engine.Card{ID: "twig", Name: "Twig", ATK: 1, DEF: 1})
@@ -58,7 +62,7 @@ func trapGame(t *testing.T, oathSeat engine.PlayerID) *engine.Game {
 		}
 		enginetest.Start(t, g)
 		other := 1 - oathSeat
-		if g.Current() == 0 && has(g, oathSeat, "ancient_oath") && has(g, oathSeat, "dragonling") && has(g, other, "raider") {
+		if g.Current() == 0 && has(g, oathSeat, "ancient_oath") && has(g, oathSeat, "dragonling") && has(g, other, "raider") && !slices.ContainsFunc(extra, func(id string) bool { return !has(g, other, id) }) {
 			return g
 		}
 	}
@@ -87,14 +91,21 @@ func TestTrapFaceDownNoLeakToAgent(t *testing.T) {
 	g := trapGame(t, 0)
 	m, cs, _ := connect(t, g)
 	secrets := []string{"ancient_oath", "Ancient Oath"}
-	sweep := func(when string) {
+	sweep := func(when string, waits bool) {
 		t.Helper()
-		for _, tool := range []string{"get_state", "legal_actions", "get_history"} {
+		tools := []string{"get_state", "legal_actions", "get_history"}
+		if waits {
+			tools = append(tools, "wait_for_my_turn")
+		}
+		for _, tool := range tools {
 			var args map[string]any
 			if tool == "get_history" {
 				args = map[string]any{"since_turn": 0}
 			}
-			txt, _ := call(t, cs, tool, args)
+			txt, isErr := call(t, cs, tool, args)
+			if isErr {
+				t.Fatalf("%s %s returned an error result: %s", when, tool, txt)
+			}
 			for _, s := range secrets {
 				if strings.Contains(txt, s) {
 					t.Errorf("%s %s names the face-down trap (%q): %s", when, tool, s, txt)
@@ -104,9 +115,9 @@ func TestTrapFaceDownNoLeakToAgent(t *testing.T) {
 	}
 	playSeat(t, m, g, 0, "dragonling", "summon:%d:0:defense")
 	playSeat(t, m, g, 0, "ancient_oath", "set:%d")
-	sweep("after set")
+	sweep("after set", false)
 	mustPlay(t, m, 0, "end_turn")
-	sweep("after end_turn")
+	sweep("after end_turn", true) // the agent holds the turn, so wait returns at once
 	playSeat(t, m, g, 1, "raider", "summon:%d:0:attack")
 	mustPlay(t, m, 1, "to_battle")
 	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "attack:0:0", "reason": "r"})
@@ -129,7 +140,7 @@ func TestTrapFaceDownNoLeakToAgent(t *testing.T) {
 	if av == nil || av.Window != "trap" || len(av.Options) != 0 || av.Card.Name != "" || av.Card.ID != "" {
 		t.Fatalf("agent sees decision %+v, want no options and a blank card", av)
 	}
-	sweep("during the window")
+	sweep("during the window", false) // wait would block: the agent is not the decider
 }
 
 // TestAgentAnswersTrapWindowThroughMCP: the agent's set trap, the human attacks; wait_for_my_turn
@@ -204,4 +215,45 @@ func TestPlayDescriptionMentionsSet(t *testing.T) {
 		}
 	}
 	t.Fatal("no play tool")
+}
+
+// TestGustLabelsFaceDownTrapWithoutName: the human sets Ancient Oath, the agent casts Gust through
+// play; the public decision still offers the face-down zone as "Lá úp" and nothing the agent gets
+// names the trap.
+func TestGustLabelsFaceDownTrapWithoutName(t *testing.T) {
+	g := trapGame(t, 0, "gust")
+	m, cs, _ := connect(t, g)
+	playSeat(t, m, g, 0, "dragonling", "summon:%d:0:defense")
+	playSeat(t, m, g, 0, "ancient_oath", "set:%d")
+	mustPlay(t, m, 0, "end_turn")
+	check := func(what, txt string, isErr bool) {
+		t.Helper()
+		if isErr {
+			t.Fatalf("%s returned an error result: %s", what, txt)
+		}
+		for _, secret := range []string{"ancient_oath", "Ancient Oath"} {
+			if strings.Contains(txt, secret) {
+				t.Errorf("%s names the face-down trap (%q): %s", what, secret, txt)
+			}
+		}
+	}
+	txt, isErr := call(t, cs, "wait_for_my_turn", nil)
+	check("wait_for_my_turn", txt, isErr)
+	txt, isErr = call(t, cs, "play", map[string]any{"action_id": "cast:" + strconv.Itoa(handIdxOf(g, 1, "gust")), "reason": "r"})
+	check("play gust", txt, isErr)
+	d := g.View(1).Decision
+	if d == nil || d.Decider != 1 || len(d.Options) != 1 || d.Options[0].ID != "p0:0" || !strings.HasPrefix(d.Options[0].Label, "Lá úp") {
+		t.Fatalf("gust decision %+v, want the face-down zone offered as Lá úp", d)
+	}
+	for _, tool := range []string{"get_state", "legal_actions", "get_history"} {
+		var args map[string]any
+		if tool == "get_history" {
+			args = map[string]any{"since_turn": 0}
+		}
+		txt, isErr := call(t, cs, tool, args)
+		check(tool, txt, isErr)
+		if tool == "legal_actions" && !strings.Contains(txt, "Lá úp") {
+			t.Errorf("legal_actions lacks the Lá úp label: %s", txt)
+		}
+	}
 }
