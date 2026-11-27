@@ -60,7 +60,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-032` | done | Phe Rồng: all 8 approved cards shipped with art (11 cards in the faction), closed 2026-11-27 |
 | `EFX-033` | done | Phe Goblin: all 6 approved cards shipped with art, the last being Goblin Trap with a summon trap window (Lua API v23), closed 2026-11-27 |
 | `EFX-034` | open | Phe Rừng: 2 of 8 approved cards still to ship (Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47), Mê cung rừng rậm as Forest Labyrinth (no 50) |
-| `EFX-035` | open | Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection) |
+| `EFX-035` | done | Phe Hiệp sĩ: all 6 approved cards and the reserve shipped with art (Knight's Challenge redirects an attack, Declaration of War grants an extra attack; Lua API v24, v25), closed 2026-11-28 |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
 | `EFX-038` | done | Effects read the opponent's field and lock a picked opponent monster out of attacking (`ctx.opp_field`, `ctx.lock_attack`, Lua API v21), closed 2026-11-27; Binding Roots (no 47) ships |
@@ -160,7 +160,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`). A continuous spell (Liên tục) sits in a Phép/Bẫy zone for a number of its owner's turns, pays an HP upkeep at each own End phase and, while it stands, stops every attack of the other side; Forest Labyrinth is the first (`RUL-015`, `EFX-046`).
 
-**Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. A trap can also answer the opponent's Triệu hồi thường, before that monster's own effect: Goblin Trap sends it back to the hand, or destroys it beside a Goblin (`EFX-033`). The agent prompt and the `play` description cover it (`RUL-012`).
+**Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. A trap can also answer the opponent's Triệu hồi thường, before that monster's own effect: Goblin Trap sends it back to the hand, or destroys it beside a Goblin (`EFX-033`). A trap can also move an attack to another of your monsters: Knight's Challenge hands it to another Hiệp sĩ, even a direct attack (`EFX-035`). A spell can grant a chosen unit one more attack this turn (Declaration of War, `EFX-035`). The agent prompt and the `play` description cover it (`RUL-012`).
 
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
@@ -231,26 +231,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - It must not fire when the equip itself is removed with the monster still alive.
       → `internal/engine/field_spells.go` (equip lifecycle); extends `EFX-041` in `docs/decisions.md`.
 
-
-- [ ] `EFX-035` **Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection).**
-      Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`; Lễ phong tước (Knighting Ceremony, no 43) shipped on 2026-11-27 as well, and Thống Lĩnh Hiệp sĩ as Knight Commander (no 46, 2026-11-27, `RUL-016`); the rest of the history is in `docs/decisions.md`.
-
-      **Still to ship (owner-approved 2026-11-27, `faction: knight`; stats and rarity are my proposal):**
-
-      | card | type | stats / rarity | text | engine |
-      | --- | --- | --- | --- | --- |
-      | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | the trap machinery shipped (`RUL-012`); still needs redirecting an attack (the window only lowers the attacker's ATK today) |
-
-      **Reserve, not in the 9:** **Lời tuyên chiến** (Tức thì): "Chọn 1 quái Phe Hiệp sĩ của bạn: được tấn công thêm 1 lần lượt này." It needs `grant_extra_attack` when cast, on a chosen unit (today `per_turn` on the source only).
-
-      **Owner decisions (2026-11-27):**
-      - **The legendary is named "Thống Lĩnh Hiệp sĩ"** (first proposed as "Hiệp sĩ Cân bằng"; the owner wanted a more heroic name).
-        - It merges both branches (Elite's aura, Dark Knight's attack modifier), so a Squire deck has a reason to grow both Thiện and Ác.
-        - 9/8 with both effects is the strongest card of the faction. The owner judged it fair because it costs two epics.
-
-      **Build order of what remains:** Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
-
-      Each new card needs art and its prompt record.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.

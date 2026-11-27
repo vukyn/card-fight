@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -44,10 +45,18 @@ type pendingAttack struct {
 	direct   bool
 	atk, def *Unit
 	info     AttackInfo
+	// mod is the fired trap's attacker modifier; candidates are the trap owner's units the
+	// attack may be moved to while the redirect decision is open (EFX-035), by slot.
+	mod        int
+	candidates map[int]*Unit
 }
 
 // trapWindow is the Window of a decision that answers a declared attack.
 const trapWindow = "trap"
+
+// redirectWindow is the Window of the public decision that picks the new target of a redirected
+// attack (EFX-035).
+const redirectWindow = "redirect"
 
 // skipLabel is the label of the option that declines a response window.
 const skipLabel = "Bỏ qua"
@@ -128,12 +137,13 @@ func (g *Game) openTrapWindow(p PlayerID, ai, ti int, direct bool) bool {
 // the graveyard as an instant spell does (no destroy, no discard event). The attack then
 // resolves with the trap's modifier only if the units it named are still in their slots and
 // the game is not over; otherwise it is dropped and the attacker keeps its attack.
+// A trap that redirects (EFX-035) moves the attack to one of its owner's units first: the only
+// valid slot at once, several through a public decision (redirectWindow, answerRedirect).
 func (g *Game) answerTrap(id string) {
 	pa := g.pendingAttack
-	g.pendingAttack = nil
 	g.decision = nil
 	owner := other(pa.player)
-	mod := 0
+	var redirect []int
 	if zs, ok := strings.CutPrefix(id, "trap:"); ok {
 		z, _ := strconv.Atoi(zs)
 		s := g.spells[owner][z]
@@ -141,16 +151,80 @@ func (g *Game) answerTrap(id string) {
 		g.emit(Event{Player: owner, Type: EvTrap, Card: &c, Zone: zs})
 		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: TriggerAttacked})
 		if te, ok := g.effects.(TrapEffects); ok {
-			m := te.OnTrigger(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerAttacked}, owner, c, pa.info)
+			res := te.OnTrigger(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerAttacked}, owner, c, pa.info)
 			// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
-			mod = min(max(m.AttackerATK, MinAttackMod), 0)
+			pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
+			redirect = g.redirectSlots(owner, pa, res.Redirect)
 		}
 		g.spells[owner][z] = nil
 		g.toGraveyard(owner, c)
+		if len(redirect) > 1 && !g.over {
+			g.openRedirect(owner, pa, c, redirect)
+			return
+		}
 	}
+	g.pendingAttack = nil
+	if len(redirect) == 1 && !g.over {
+		retarget(pa, redirect[0], g.fields[owner][redirect[0]])
+	}
+	g.resumeAttack(pa)
+}
+
+// redirectSlots keeps, in ascending order and once each, the slots of owner's field that hold a
+// unit and are not the attack's original target (a redirect to the same monster is no redirect).
+func (g *Game) redirectSlots(owner PlayerID, pa *pendingAttack, slots []int) []int {
+	var out []int
+	for _, s := range slots {
+		if s < 0 || s >= len(g.fields[owner]) || g.fields[owner][s] == nil || (!pa.direct && s == pa.ti) || slices.Contains(out, s) {
+			continue
+		}
+		out = append(out, s)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// openRedirect keeps the attack paused on a public decision for the trap's owner: one option per
+// slot ("slot:<n>", "<name> (ô n+1)"), no skip, since the trap has fired.
+func (g *Game) openRedirect(owner PlayerID, pa *pendingAttack, trap Card, slots []int) {
+	pa.candidates = map[int]*Unit{}
+	opts := make([]ChoiceOption, 0, len(slots))
+	for _, s := range slots {
+		u := g.fields[owner][s]
+		pa.candidates[s] = u
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("slot:%d", s), Label: fmt.Sprintf("%s (ô %d)", u.Card.Name, s+1)})
+	}
+	g.decision = &Decision{Decider: owner, Card: trap, Trigger: TriggerAttacked, Options: opts, Window: redirectWindow}
+	g.emit(Event{Player: owner, Type: EvDecision, Card: &trap, Detail: "open", Trigger: TriggerAttacked})
+}
+
+// answerRedirect moves the paused attack to the picked unit, if it is still the unit offered,
+// then resumes it like any trap answer.
+func (g *Game) answerRedirect(id string) {
+	pa := g.pendingAttack
+	g.pendingAttack = nil
+	g.decision = nil
+	owner := other(pa.player)
+	if s, err := strconv.Atoi(strings.TrimPrefix(id, "slot:")); err == nil {
+		if u := pa.candidates[s]; u != nil && g.fields[owner][s] == u {
+			retarget(pa, s, u)
+		}
+	}
+	g.resumeAttack(pa)
+}
+
+// retarget makes the paused attack hit the defender's unit u in slot s instead.
+func retarget(pa *pendingAttack, s int, u *Unit) {
+	pa.direct, pa.ti, pa.def = false, s, u
+}
+
+// resumeAttack resolves the paused attack with the trap's modifier if the units it names are
+// still in their slots and the game is not over; otherwise it is dropped and the attacker keeps
+// its attack.
+func (g *Game) resumeAttack(pa *pendingAttack) {
 	opp := other(pa.player)
 	if g.over || g.fields[pa.player][pa.ai] != pa.atk || (!pa.direct && g.fields[opp][pa.ti] != pa.def) {
 		return
 	}
-	g.resolveAttack(pa.player, pa.ai, pa.ti, pa.direct, mod)
+	g.resolveAttack(pa.player, pa.ai, pa.ti, pa.direct, pa.mod)
 }

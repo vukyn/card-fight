@@ -195,6 +195,10 @@ type EffectAPI interface {
 	// turn (Unit.ExtraAttacks). Anywhere else, or once the unit has left the field, it is an
 	// error.
 	GrantExtraAttack() error
+	// GrantExtraAttackAt gives the owner's unit in slot (tokens included) one more attack this
+	// turn (EFX-035, Declaration of War). Only in the on_choice of a cast decision; anywhere
+	// else, or for an empty or out-of-range slot, it is an error and changes nothing.
+	GrantExtraAttackAt(slot int) error
 	// OwnerHP is the owner's HP. It is public, so every hook may read it, can_activate included.
 	OwnerHP() int
 	// Heal raises the owner's HP by n (1-99), never above Ruleset.StartHP, and returns the HP
@@ -316,9 +320,18 @@ type TrapEffects interface {
 	// CanTrigger reports whether the owner's face-down trap may answer this attack. It must
 	// not change the game.
 	CanTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) bool
-	// OnTrigger runs when the owner fires the trap and returns its modifier for the battle
-	// (only AttackerATK is read). It must not change the game.
-	OnTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) AttackMod
+	// OnTrigger runs when the owner fires the trap and returns what it does to the attack. It
+	// must not change the game: the engine applies the result.
+	OnTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) TrapResult
+}
+
+// TrapResult is what a fired attack trap does: AttackerATK lowers the attacker's effective ATK
+// for that battle (MinAttackMod..0), Redirect lists the trap owner's slots the attack may be
+// moved to (EFX-035): the engine keeps only slots holding a unit other than the original
+// target, picks the only one at once, or asks the owner with a public decision.
+type TrapResult struct {
+	AttackerATK int
+	Redirect    []int
 }
 
 // SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its
@@ -1055,6 +1068,19 @@ func (a effectAPI) GrantExtraAttack() error {
 		return fmt.Errorf("%w: the unit left the field", ErrBadExtraAttack)
 	}
 	a.unit.ExtraAttacks++
+	return nil
+}
+
+func (a effectAPI) GrantExtraAttackAt(slot int) error {
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadExtraAttack)
+	case a.g.over:
+		return fmt.Errorf("%w: game over", ErrBadExtraAttack)
+	case !validPlayer(a.owner) || slot < 0 || slot >= len(a.g.fields[a.owner]) || a.g.fields[a.owner][slot] == nil:
+		return fmt.Errorf("%w: no own unit in slot %d", ErrBadExtraAttack, slot)
+	}
+	a.g.fields[a.owner][slot].ExtraAttacks++
 	return nil
 }
 

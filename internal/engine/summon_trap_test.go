@@ -36,8 +36,8 @@ func (f *summonTrapFake) OnSummoned(_ EffectAPI, _ PlayerID, c Card) {
 
 // Attacked traps are not part of these games, but TrapEffects is asked for every attack.
 func (f *summonTrapFake) CanTrigger(EffectAPI, PlayerID, Card, AttackInfo) bool { return false }
-func (f *summonTrapFake) OnTrigger(EffectAPI, PlayerID, Card, AttackInfo) AttackMod {
-	return AttackMod{}
+func (f *summonTrapFake) OnTrigger(EffectAPI, PlayerID, Card, AttackInfo) TrapResult {
+	return TrapResult{}
 }
 
 func goblinTrapCard() Card {

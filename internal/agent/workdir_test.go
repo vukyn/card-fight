@@ -804,6 +804,10 @@ func TestPromptTraps(t *testing.T) {
 		"Ancient Oath", "`attacker_mod`", "wait_for_my_turn", "`cast:*`, `set:*`", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
 		// EFX-033: the summon window.
 		"`opp_summon`", "Khi đối thủ Triệu hồi thường", "Goblin Trap", "khi bạn Triệu hồi thường mà đối thủ dừng lại quyết định",
+		// EFX-035: a redirected attack.
+		"Knight's Challenge", "`window` `redirect`", "`choose:slot:<ô>`", "mục tiêu mới",
+		// EFX-035: the extra-attack spell.
+		"Declaration of War", "tấn công thêm 1 lần lượt này", "Main 1",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

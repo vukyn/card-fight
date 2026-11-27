@@ -450,16 +450,17 @@ func (r *Runner) CanTrigger(api engine.EffectAPI, owner engine.PlayerID, card en
 	return open
 }
 
-// OnTrigger runs the trap's on_trigger hook and returns its modifier for the battle. The hook
-// returns { attacker_atk = n } with n an integer from engine.MinAttackMod to 0 (a missing key
-// or an empty table is 0); any other result, a script error or the deadline is logged with
-// the card id (rate-limited) and gives no modifier. It is read-only.
-func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.AttackInfo) engine.AttackMod {
+// OnTrigger runs the trap's on_trigger hook and returns what it does to the attack. The hook
+// returns { attacker_atk = n, redirect = {slots} }: n an integer from engine.MinAttackMod to 0
+// (missing = 0), redirect the owner's slots the attack may move to (EFX-035; the engine filters
+// them); an empty table does nothing. Any other result, a script error or the deadline is
+// logged with the card id (rate-limited) and does nothing. It is read-only.
+func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.AttackInfo) engine.TrapResult {
 	s, ok := r.script(card.ID)
 	if !ok {
-		return engine.AttackMod{}
+		return engine.TrapResult{}
 	}
-	var mod engine.AttackMod
+	var mod engine.TrapResult
 	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
 		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerAttacked, api, owner, card)
 		setEvent(L, ctx, ev)
@@ -471,7 +472,7 @@ func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card eng
 	})
 	if err != nil {
 		r.logLimitedErr(card, s, hookTrap, err)
-		return engine.AttackMod{}
+		return engine.TrapResult{}
 	}
 	return mod
 }
