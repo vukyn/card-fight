@@ -664,7 +664,7 @@ func TestPromptTraps(t *testing.T) {
 	}
 	for _, s := range []string{
 		"`set:<hand>`", "Lá Bẫy", "Khi bị tấn công", "`choose:trap:<ô>`", "`choose:skip`", "không kích hoạt trong lượt úp",
-		"Ancient Oath", "`attacker_mod`", "wait_for_my_turn", "`cast:*`, `set:*`",
+		"Ancient Oath", "`attacker_mod`", "wait_for_my_turn", "`cast:*`, `set:*`", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

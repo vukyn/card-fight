@@ -1,4 +1,4 @@
-# Lời Thề Cổ Xưa (`ancient_oath`, `BAS-034`)
+# Lời Thề Cổ Xưa (`ancient_oath`, `BAS-035`)
 
 Ancient Oath là Lá Bẫy Phe Rồng, độ hiếm Hiếm, lá Bẫy đầu tiên (`RUL-012`). Hiệu ứng: "Khi quái Phe Rồng của bạn bị tấn công: quái tấn công −3 ATK trong trận đó." Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc, nên chủ thể nằm ở giữa.
 
