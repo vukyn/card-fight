@@ -182,7 +182,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for h, c := range g.hands[p] {
-		if c.IsSpell() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
+		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
 			continue
 		}
 		var matching []int // own slots holding a monster that satisfies the presence condition

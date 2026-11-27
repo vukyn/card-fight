@@ -780,7 +780,7 @@ func (a effectAPI) HasCard(zone Zone, id string) bool {
 		return false // only a private decision's options are hidden from the opponent
 	}
 	pile := a.pile(zone)
-	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id && !c.IsSpell() })
+	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id && c.IsMonster() })
 }
 
 func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) error {
@@ -800,7 +800,7 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 	case strings.HasSuffix(id, tokenIDSuffix):
 		return fmt.Errorf("%w: %q is a token", ErrBadSummon, id)
 	}
-	i := slices.IndexFunc(*pile, func(c Card) bool { return c.ID == id && !c.Token && !c.IsSpell() })
+	i := slices.IndexFunc(*pile, func(c Card) bool { return c.ID == id && !c.Token && c.IsMonster() })
 	if i < 0 {
 		return fmt.Errorf("%w: no %q in the %s", ErrBadSummon, id, zone)
 	}
@@ -836,8 +836,8 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 		return fmt.Errorf("%w: slot %d is not empty or out of range", ErrBadSummon, slot)
 	case stance != StanceAttack && stance != StanceDefense:
 		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
-	case gs.card.IsSpell():
-		return fmt.Errorf("%w: a spell is never summoned", ErrBadSummon)
+	case !gs.card.IsMonster():
+		return fmt.Errorf("%w: only a monster is summoned", ErrBadSummon)
 	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
 		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
 	}

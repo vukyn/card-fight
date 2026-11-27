@@ -1,0 +1,57 @@
+package cards
+
+import (
+	"strings"
+	"testing"
+)
+
+// trapCard is a valid trap with extra lines appended to the card.
+func trapCard(extra string) string {
+	return spellHeader + `  - id: x
+    no: 1
+    name: Bẫy thử
+    type: trap
+    rarity: common
+    printings: [{style: normal}]
+    effects:
+      script: x.lua
+      list: [{trigger: attacked, text: "Phá quái tấn công."}]
+` + extra
+}
+
+func TestTrapLoaded(t *testing.T) {
+	pool, meta, _, err := LoadPool(tokenDir(t, trapCard("")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := pool["x"]
+	if !c.IsTrap() || c.IsMonster() || c.IsSpell() || c.Type != "trap" || c.ATK != 0 || c.DEF != 0 {
+		t.Fatalf("card = %+v", c)
+	}
+	if m := meta["x"].Effects; m == nil || len(m.Triggers) != 1 || m.Triggers[0] != TriggerAttacked {
+		t.Fatalf("effects meta = %+v", m)
+	}
+}
+
+func TestTrapValidated(t *testing.T) {
+	noEffects := strings.Replace(trapCard(""), "    effects:\n      script: x.lua\n      list: [{trigger: attacked, text: \"Phá quái tấn công.\"}]\n", "", 1)
+	cases := map[string]struct{ yml, want string }{
+		"atk":          {trapCard("    atk: 1\n"), "trap"},
+		"def":          {trapCard("    def: 1\n"), "trap"},
+		"spell kind":   {trapCard("    spell: instant\n"), "trap"},
+		"no effects":   {noEffects, "trap"},
+		"cast trigger": {strings.Replace(trapCard(""), "trigger: attacked", "trigger: cast", 1), "spells only"},
+		"two effects":  {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\"}]", "list: [{trigger: attacked, text: \"a\"}, {trigger: kill, text: \"b\"}]", 1), "trap"},
+		"monster":      {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: attacked, text: \"x\"}]\n", "traps only"},
+		"spell":        {strings.Replace(spellCard(""), "trigger: cast", "trigger: attacked", 1), "lists only it"},
+	}
+	for name, c := range cases {
+		_, _, _, err := LoadPool(tokenDir(t, c.yml))
+		if err == nil || !strings.Contains(err.Error(), `card "x"`) || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, c.want)
+		}
+	}
+	if _, _, _, err := LoadPool(tokenDir(t, strings.Replace(slimeTokenYAML, "    atk: 1\n", "    type: trap\n    atk: 1\n", 1))); err == nil {
+		t.Error("a token with type: trap loaded")
+	}
+}

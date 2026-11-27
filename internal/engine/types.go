@@ -19,8 +19,8 @@ type Card struct {
 	Name string `json:"name"`
 	ATK  int    `json:"atk"`
 	DEF  int    `json:"def"`
-	// Type is "" for a monster or CardTypeSpell for a spell (Phép). A spell has no ATK/DEF
-	// and is never summoned.
+	// Type is "" for a monster, CardTypeSpell for a spell (Phép) or CardTypeTrap for a trap (Bẫy).
+	// A spell or trap has no ATK/DEF and is never summoned.
 	Type string `json:"type,omitempty"`
 	// Spell is the kind of a spell card (SpellInstant); "" on a monster.
 	Spell string `json:"spell,omitempty"`
@@ -76,6 +76,7 @@ type EnvStats struct {
 // Card types and spell kinds.
 const (
 	CardTypeSpell    = "spell"
+	CardTypeTrap     = "trap"
 	SpellInstant     = "instant"
 	SpellEquip       = "equip"
 	SpellEnvironment = "environment"
@@ -83,6 +84,12 @@ const (
 
 // IsSpell reports whether the card is a spell (Phép).
 func (c Card) IsSpell() bool { return c.Type == CardTypeSpell }
+
+// IsTrap reports whether the card is a trap (Bẫy).
+func (c Card) IsTrap() bool { return c.Type == CardTypeTrap }
+
+// IsMonster reports whether the card is a monster: the default type, or "monster".
+func (c Card) IsMonster() bool { return c.Type == "" || c.Type == "monster" }
 
 // Faction is one faction with its Vietnamese label.
 type Faction struct {
@@ -150,7 +157,7 @@ type Presence struct {
 // Matches reports whether a card satisfies the condition. Name and Contains read the display
 // name; Faction reads Card.Faction and never matches a token. A spell never matches.
 func (pr Presence) Matches(c Card) bool {
-	if c.IsSpell() {
+	if !c.IsMonster() {
 		return false // a match names monsters only
 	}
 	if pr.Name != "" {
@@ -179,6 +186,7 @@ const (
 	TriggerTurnEnd       = "turn_end"       // Cuối lượt: a field monster, at the start of its owner's End phase
 	TriggerAttack        = "attack"         // Khi tấn công: a monster attacks a monster, before the battle
 	TriggerCast          = "cast"           // Kích hoạt: an instant spell is cast from the hand
+	TriggerAttacked      = "attacked"       // Khi bị tấn công: a set trap, when the opponent attacks
 )
 
 // SelfDestructConditions lists every valid condition.
