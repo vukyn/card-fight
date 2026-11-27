@@ -187,6 +187,8 @@ func TestOnTriggerResult(t *testing.T) {
 		`return {cancel = true}`:                              {Cancel: true},
 		`return {cancel = true, attacker_stance = "defense"}`: {Cancel: true, AttackerStance: engine.StanceDefense},
 		`return {cancel = true, attacker_atk = 0}`:            {Cancel: true},
+		// EFX-054: an empty redirect is no redirect, so it does not void the cancel.
+		`return {cancel = true, redirect = {}}`: {Cancel: true},
 	} {
 		r, l := loadTrap(t, "function on_trigger(ctx) "+body+" end")
 		if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); !reflect.DeepEqual(got, want) || l.text() != "" {

@@ -57,6 +57,11 @@ var eventVerbs = map[engine.EventType]string{
 	engine.EvSummon:       "triệu hồi",
 	engine.EvChangeStance: "đổi thế",
 	engine.EvAttack:       "tấn công",
+	// A trap window and its answer (EFX-054): public in the human's view (a fired trap is revealed).
+	// A cancelled attack has no attack event, so these lines are its only trace.
+	engine.EvDeclare:      "tuyên bố tấn công",
+	engine.EvTrap:         "kích hoạt bẫy",
+	engine.EvAttackCancel: "bị huỷ đòn tấn công của",
 	engine.EvActivate:     "kích hoạt hiệu ứng",
 	engine.EvDamage:       "mất HP",
 	engine.EvDestroy:      "bị phá quái",
