@@ -47,7 +47,8 @@ type Card struct {
 	Faction string `json:"faction,omitempty"`
 	// Text is the display rules text of an equip or environment spell (they have no effects).
 	Text string `json:"text,omitempty"`
-	// Equip is the ATK an equip spell gives its monster; zero on every other card.
+	// Equip is what an equip spell gives its monster (atk, undying) and the faction it is limited to
+	// (faction); zero on every other card.
 	Equip EquipStats `json:"equip,omitzero"`
 	// Environment is the ATK bonus of an environment spell; zero on every other card.
 	Environment EnvStats `json:"environment,omitzero"`
@@ -226,8 +227,9 @@ type Unit struct {
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
-	// UndyingUsed counts the Bất tử saves made this turn (at most the effective Bất tử); reset for
-	// both players' units at every turn start.
+	// UndyingUsed counts the Bất tử saves made this turn (it can exceed the current effective
+	// Bất tử after an equip leaves mid-turn, and then no save is left); reset for both players' units
+	// at every turn start.
 	UndyingUsed int `json:"undying_used,omitempty"`
 	// ExtraAttacks is how many more attacks the unit may make this turn after its first one,
 	// granted by an effect; each attack after the first uses one. Reset at its owner's turn

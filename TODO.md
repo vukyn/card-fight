@@ -68,6 +68,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-043` | open | In-text term "Triệu hồi thường" (normal summon), the counterpart of "Triệu hồi ĐB" |
 | `EFX-044` | open | An environment spell can carry a once-per-turn activated ability (`activate:env`) (Làng goblin) |
 | `EFX-045` | open | A trigger on healing: a card reacts when its owner heals (Thần rừng) |
+| `EFX-047` | open | An equip spell can grant a keyword: Khiêu khích (`taunt`) (Khiên hiệp sĩ) |
+| `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
 | `EFX-046` | open | A "cannot attack" lock on monsters, per unit or for a whole side (Rễ quấn, Mê cung rừng rậm) |
 | `EFX-002` | done | Umbrella for more effects and Spell/Trap, closed 2026-11-26: split into `RUL-011`, `RUL-012`, `CRD-005`, `EFX-032`..`EFX-035`, `EFX-036` |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
@@ -214,7 +216,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Build order:**
       1. The ready cards first: Rồng mẹ and Hoả long nhân.
-      2. Then `EFX-042` (Tim rồng, Long mộ), `RUL-013` (Thiên long nhân), `EFX-041` (Giáp vảy rồng) and `RUL-014` (Thánh địa loài rồng).
+      2. Then `EFX-042` (Tim rồng, Long mộ), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
       3. Lời thề cổ xưa comes with `RUL-012`.
 
       Each new card needs art and its prompt record (`data/cards/art/<id>.md`).
@@ -318,7 +320,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Build order:**
       1. Goblin già làng (ready).
       2. Hiệu triệu khẩn cấp (nearly ready).
-      3. `EFX-041` (Rìu Goblin), `EFX-044` (Làng goblin), `EFX-039` + `EFX-043` (Baby Goblin).
+      3. Rìu Goblin (`EFX-041` shipped), `EFX-044` (Làng goblin), `EFX-039` + `EFX-043` (Baby Goblin).
       4. Bẫy goblin comes with `RUL-012`.
 
       Each new card needs art and its prompt record.
@@ -342,7 +344,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Mưa rừng** | spell, Tức thì | common | Hồi 4 HP. | ready: `ctx.heal` is allowed when cast |
       | **Rễ quấn** | spell, Tức thì | rare | Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ. | needs `EFX-038` (target an opponent's card) and `EFX-046` (cannot attack) |
       | **Mê cung rừng rậm** | spell, **Liên tục** | epic | Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP. **Giới hạn 1 bản mỗi deck.** | needs `RUL-015` (continuous spells) and `EFX-046`; the limit is `data/limits.yaml` |
-      | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | needs `EFX-041` (faction limit) plus a trigger on an equip |
+      | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | `EFX-041` shipped (faction limit); needs `EFX-048` (a trigger on an equip) |
       | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | needs `RUL-012`, and changing an opponent's stance |
 
       **Owner decisions (2026-11-27):**
@@ -362,7 +364,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       2. `EFX-045` (Thần rừng).
       3. `EFX-046` + `EFX-038` (Rễ quấn).
       4. `RUL-015` (Mê cung rừng rậm).
-      5. `EFX-041` (Hạt giống sự sống).
+      5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
       6. Bẫy dây leo comes with `RUL-012`.
 
       Each new card needs art and its prompt record.
@@ -379,6 +381,22 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Owner decision (2026-11-27):** damage equal to the HP healed, no cap; nerf later if it proves too strong.
       ⚠️ Two Thần rừng add up, and the damage can end the game in the middle of a cast or activation: check the game-over guards.
       → `internal/engine/effects.go` (`Heal`), `internal/effects/sandbox.go`, `internal/cards/keywords.go`.
+
+- [ ] `EFX-047` **An equip cannot grant a keyword: `equip: {atk?, undying?, faction?}` has no Khiêu khích.**
+      Raised 2026-11-27 for Khiên hiệp sĩ (`EFX-035`): "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
+
+      **Wanted:**
+      - An equip may grant `taunt`, so the equipped monster counts as a taunt monster while the equip is on it and stops when the equip leaves.
+      - The taunt attack-target rule and the keyword chip read the effective value, as the Bất tử shield does.
+      → `internal/engine/field_spells.go` (the equip grants); extends `EFX-041` in `docs/decisions.md`.
+
+- [ ] `EFX-048` **An equip cannot carry a trigger: nothing fires when the equipped monster is destroyed.**
+      Raised 2026-11-27 for Hạt giống sự sống (`EFX-034`): "Khi quái được gắn bị phá: hồi 4 HP."
+
+      **Wanted:**
+      - An equip spell can run a hook when its equipped monster is destroyed (for example heal its owner 4 HP), before the equip goes to the graveyard.
+      - It must not fire when the equip itself is removed with the monster still alive.
+      → `internal/engine/field_spells.go` (equip lifecycle); extends `EFX-041` in `docs/decisions.md`.
 
 - [ ] `EFX-046` **Nothing can stop a monster from attacking: attack legality reads only stance, `Attacked` and `ExtraAttacks`.**
       Raised 2026-11-27 for Rễ quấn and Mê cung rừng rậm (`EFX-034`).
@@ -426,7 +444,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | **Kỵ binh** | monster | 5/3, rare | Khi tấn công: quái bị tấn công −3 DEF trong trận đó. | ready: `on_attack` |
       | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
       | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | needs `EFX-042` (`add_counter` on a chosen unit when cast) |
-      | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | needs `EFX-041` (faction limit + a granted keyword; `taunt` here, beside Giáp vảy rồng's `undying`) |
+      | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | `EFX-041` shipped (faction limit + granted Bất tử); needs `EFX-047` (a granted `taunt`) |
       | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | needs `RUL-012`, plus redirecting an attack |
 
       **Reserve, not in the 9:** **Lời tuyên chiến** (Tức thì): "Chọn 1 quái Phe Hiệp sĩ của bạn: được tấn công thêm 1 lần lượt này." It needs `grant_extra_attack` when cast, on a chosen unit (today `per_turn` on the source only).
@@ -438,7 +456,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Build order:**
       1. Thị đồng, Kỵ binh (ready).
-      2. `EFX-042` (Lễ phong tước), `EFX-041` (Khiên hiệp sĩ), `RUL-016` (Thống Lĩnh Hiệp sĩ).
+      2. `EFX-042` (Lễ phong tước), `EFX-047` (Khiên hiệp sĩ; `EFX-041` shipped), `RUL-016` (Thống Lĩnh Hiệp sĩ).
       3. Lời thách đấu comes with `RUL-012`.
 
       Each new card needs art and its prompt record.

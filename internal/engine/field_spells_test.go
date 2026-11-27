@@ -689,7 +689,7 @@ func TestEquipUndyingGrantsSave(t *testing.T) {
 		t.Fatalf("unit %+v", u)
 	}
 	evs = mustApply(t, g, 0, "attack:0:0")
-	if got := typesOf(evs, EvProtect, EvDestroy); !reflect.DeepEqual(got[0], "destroy") || g.fields[1][0] != nil {
+	if got := typesOf(evs, EvProtect, EvDestroy); len(got) == 0 || got[0] != "destroy" || g.fields[1][0] != nil {
 		t.Fatalf("events %v", got)
 	}
 }
