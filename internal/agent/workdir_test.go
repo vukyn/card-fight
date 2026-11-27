@@ -614,6 +614,27 @@ func TestPromptFlying(t *testing.T) {
 	}
 }
 
+// TestPromptEquipDestroyed: the agent learns Seed of Life and the equip trigger: when it fires
+// (the equipped monster destroyed) and when it does not (Hiến tế, Thu hồi, the equip destroyed alone).
+func TestPromptEquipDestroyed(t *testing.T) {
+	m := newTestMatch(t, "m-equip-trigger")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Seed of Life", "Khi quái được gắn bị phá", "hồi 4 HP", "Hiến tế", "Thu hồi", "chỉ gắn được cho quái Phe Rừng",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptContinuousSpells: the agent learns the Liên tục kind (turns_left, the upkeep at its
 // own End phase), the side lock (attacks_locked) and Forest Labyrinth (RUL-015, EFX-046).
 func TestPromptContinuousSpells(t *testing.T) {
