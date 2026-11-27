@@ -48,6 +48,8 @@ var keywords = []Keyword{
 	{ID: "turn_end", Label: "Cuối lượt", Color: "keyword.turn_end", Explain: "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field.", Live: true},
 	{ID: "attack", Label: "Khi tấn công", Color: "keyword.attack", Explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận.", Live: true},
 	{ID: "heal", Label: "Khi hồi máu", Color: "keyword.heal", Explain: "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn.", Live: true},
+	// Khi quái được gắn bị phá (EFX-048) is an equip's trigger: the monster it is attached to is destroyed.
+	{ID: "equip_destroyed", Label: "Khi quái được gắn bị phá", Color: "keyword.equip_destroyed", Explain: "Lá Trang bị: kích hoạt khi quái được gắn lá này bị phá (trong battle mà không được Bất tử cứu, do Tự huỷ, hoặc do hiệu ứng phá), trước khi lá này vào mộ. Hiến tế, Thu hồi hay trả quái về tay không phải bị phá; lá này tự rời sân (bị Gust phá) cũng không kích hoạt.", Live: true},
 	// Bất tử (EFX-012) and Thu hồi (EFX-014) are engine rules set in the card data (`undying: N`,
 	// `recall: true`), like Khiêu khích; no script.
 	{ID: "undying", Label: "Bất tử", Color: "keyword.undying", Explain: "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá.", Live: true},

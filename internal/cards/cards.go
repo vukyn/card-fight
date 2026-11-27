@@ -117,10 +117,12 @@ const (
 	TriggerOppSummon = engine.TriggerOppSummon
 	// TriggerHeal: runs whenever the owner heals while the monster is on the field. Monsters only.
 	TriggerHeal = engine.TriggerHeal
+	// TriggerEquipDestroyed: runs when the monster an equip is attached to is destroyed (EFX-048). Equips only.
+	TriggerEquipDestroyed = engine.TriggerEquipDestroyed
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerEquipDestroyed}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -443,11 +445,18 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					if !slices.Contains(Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, e.Trigger, strings.Join(Triggers, ", "))
 					}
+					equip := spell && c.Spell == engine.SpellEquip
+					if (e.Trigger == TriggerEquipDestroyed) != equip {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for equips only, and an equip lists only it", f, c.ID, e.Trigger)
+					}
+					if equip && len(c.Effects.List) != 1 {
+						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and may list exactly one %s effect", f, c.ID, TriggerEquipDestroyed)
+					}
 					if spell && c.Spell == engine.SpellEnvironment {
 						if e.Trigger != TriggerPerTurn {
 							return nil, nil, nil, fmt.Errorf("%s: card %q is an environment spell and its effects may only use trigger %q, not %q", f, c.ID, TriggerPerTurn, e.Trigger)
 						}
-					} else if (e.Trigger == TriggerCast) != spell {
+					} else if !equip && (e.Trigger == TriggerCast) != spell {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for spells only, and a spell lists only it", f, c.ID, e.Trigger)
 					}
 					if (e.Trigger == TriggerAttacked || e.Trigger == TriggerOppSummon) != trap {
@@ -679,7 +688,8 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	if !field {
 		return nil
 	}
-	if c.Effects != nil && c.Spell != engine.SpellEnvironment {
+	// An environment may carry a per_turn effect, an equip one equip_destroyed effect (EFX-048).
+	if c.Effects != nil && c.Spell != engine.SpellEnvironment && c.Spell != engine.SpellEquip {
 		return fmt.Errorf("%s: card %q is an %s spell and cannot have effects", f, c.ID, c.Spell)
 	}
 	text := strings.TrimSpace(c.Text)
@@ -691,8 +701,13 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		return parseContinuous(f, c, card)
 	}
 	if c.Spell == engine.SpellEquip {
-		if c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && (c.Equip.Taunt == nil || !*c.Equip.Taunt)) {
+		// An equip with an effect (equip_destroyed, EFX-048) may grant nothing, as an environment
+		// with an effect may leave out its ATK; without one it needs a grant.
+		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && (c.Equip.Taunt == nil || !*c.Equip.Taunt))) {
 			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying} or {taunt: true}", f, c.ID)
+		}
+		if c.Equip == nil {
+			return nil
 		}
 		if c.Equip.ATK != nil {
 			if v := *c.Equip.ATK; v < 1 || v > maxEffect {
