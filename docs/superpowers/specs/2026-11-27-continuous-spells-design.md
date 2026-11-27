@@ -117,7 +117,7 @@ repeat it.
 
 | id | no | name / name_vi | type | rarity | faction | data |
 |---|---|---|---|---|---|---|
-| `forest_labyrinth` | 48 | Forest Labyrinth / Mê Cung Rừng Rậm | spell, continuous | epic | forest | `continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }` |
+| `forest_labyrinth` | 50 (48 when designed; Dragon Tomb and Goblin Trap took 48-49 first) | Forest Labyrinth / Mê Cung Rừng Rậm | spell, continuous | epic | forest | `continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }` |
 
 - **Text** (the owner's): "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được
   tấn công. Mỗi End phase của bạn: mất 3 HP."

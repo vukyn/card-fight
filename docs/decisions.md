@@ -131,7 +131,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 1. Tu sĩ rừng, Bụi gai, Mưa rừng (ready). Shipped 2026-11-27 (`EFX-034`).
 2. `EFX-045` (Thần rừng), shipped 2026-11-27 as Sylvan Sovereign.
 3. `EFX-038` + the per-unit half of `EFX-046` (Rễ quấn). Shipped 2026-11-27 as Binding Roots (no 47).
-4. `RUL-015` (Mê cung rừng rậm).
+4. `RUL-015` (Mê cung rừng rậm). Shipped 2026-11-27 as Forest Labyrinth (no 50).
 5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
 6. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
 
@@ -163,6 +163,54 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
+
+## `RUL-015`
+
+**Continuous spells (Liên tục) ship: a Phép/Bẫy zone, a lifetime in the owner's turns, an HP upkeep and the side attack lock. Forest Labyrinth ships with them.** ~~There are no continuous spells: a spell is instant, equip or environment.~~
+
+Raised 2026-11-27 by the owner, who borrowed Yu-Gi-Oh!'s "continuous" kind of spell (concept only; never its cards or texts). Closed 2026-11-27 together with the side half of `EFX-046`. Spec `docs/superpowers/specs/2026-11-27-continuous-spells-design.md`, plan `docs/superpowers/plans/2026-11-27-continuous-spells.md`.
+
+- **Owner decisions (2026-11-27, before the design):**
+  - **How turns count.** The owner's own turns count, the cast turn included. At each own End phase the card pays the upkeep, then ticks down by 1; at 0 it goes to the graveyard. Cast in turn T with 3 turns, it pays at the End of T, T+2 and T+4 (9 HP in all) and locks the opponent's turns T+1 and T+3.
+  - **An upkeep that cannot be paid.** When HP ≤ the upkeep, the card is destroyed and no HP is lost.
+  - **Mê cung's numbers.** Upkeep 3 HP and at most 1 copy per deck. At 2 HP, and not counting the cast turn, it locked 3 enemy turns for 6 HP. Healing (Mưa rừng, Tu sĩ rừng) refunded that almost at once while Thần rừng turned the heals into damage, so the owner chose 3 HP and the copy limit together.
+  - **Removal.** Only Gió lốc (Gust) and Làng goblin's destroy branch can remove it early.
+- **Owner answers to the design ("duyệt", 2026-11-27):**
+  - data, not a script;
+  - the name Forest Labyrinth / Mê Cung Rừng Rậm;
+  - an hourglass emblem;
+  - the upkeep paid after the Cuối lượt effects, before the discard.
+
+  The owner supplied the art the same day. Gemini's ✦ mark was cropped out of the bottom 152px.
+- **What shipped:**
+  - `spell: continuous` with `continuous: {turns, upkeep_hp?, lock_opponent_attacks}` and `text`;
+  - `cast:<h>` into the lowest free zone (`EquipTo: -1`, `turns_left`);
+  - `attacksLocked` read live by `attackActions` and the views (`attacks_locked`);
+  - `continuousUpkeep` in the End phase: a `cost` event with card and zone, `destroy` with detail `upkeep` / `expired`;
+  - `data/limits.yaml` gets its first entry;
+  - the agent prompt, the UI (emblem, "N lượt" pill, "Bị trói" across the locked side, three log lines) and the rules text.
+- **My rulings:**
+  - **Lasting effect:** `lock_opponent_attacks: true` is required, being the only lasting effect today. A continuous spell with no lasting effect would do nothing.
+  - **The lock and other actions:** the side lock leaves `to_battle`, stance changes and activations legal, as the per-unit lock does.
+  - **Naming the lock in the UI:** the client names the first locking spell on the other side (`sideLockName`), with a generic fallback.
+  - **Order with several spells:** zone order. One upkeep can starve the next.
+- **Seen on the way:** on this machine Python's `write_text` writes CRLF. The repo is `eol=lf`, and the prompt tests read `claude.md.tmpl` from disk, so one broke until the file was written back with LF. The index was never affected.
+- **Guards:**
+  - `internal/cards/continuous_test.go` and `internal/engine/continuous_test.go`;
+  - `internal/effects/forest_labyrinth_test.go`;
+  - `TestContinuousLockInAgentView` and `TestPromptContinuousSpells`;
+  - the vitest `describeEvent` and `spell` cases;
+  - stories `Board/SpellZone` `Continuous`, `Board/FieldRow` `SideLocked`, `Pages/DuelPage` `ForestLabyrinthLifecycle`, and `Card/CardTypeFrames`.
+
+## `EFX-046`
+
+**A "cannot attack" lock exists for one unit and for a whole side.** ~~Nothing can stop a monster from attacking: attack legality reads only stance, `Attacked` and `ExtraAttacks`.~~
+
+Raised 2026-11-27 for Rễ quấn and Mê cung rừng rậm (`EFX-034`), closed 2026-11-27.
+
+- **Per unit:** shipped with `EFX-038` (record above): `Unit.AttackLockTurn`, `attack_locked`, the `lock` event, Binding Roots.
+- **Per side:** shipped with `RUL-015` (record above): `attacksLocked`, `attacks_locked`, Forest Labyrinth.
+- **How both work:** only through `LegalActions`, so the UI and MCP read `legal`, and the agent prompt explains both.
 
 ## `EFX-038`
 

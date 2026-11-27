@@ -59,7 +59,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
 | `EFX-032` | done | Phe Rồng: all 8 approved cards shipped with art (11 cards in the faction), closed 2026-11-27 |
 | `EFX-033` | done | Phe Goblin: all 6 approved cards shipped with art, the last being Goblin Trap with a summon trap window (Lua API v23), closed 2026-11-27 |
-| `EFX-034` | open | Phe Rừng: 3 of 8 approved cards still to ship (Mê cung rừng rậm `RUL-015` + `EFX-046`, Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47) |
+| `EFX-034` | open | Phe Rừng: 2 of 8 approved cards still to ship (Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47), Mê cung rừng rậm as Forest Labyrinth (no 50) |
 | `EFX-035` | open | Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection) |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
@@ -71,7 +71,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin shipped with `EFX-039` (no 37); Bẫy goblin still waits on a summon window (`RUL-012`) |
 | `EFX-044` | done | An environment spell can carry a once-per-turn `per_turn` ability (`activate:env`, `env_activated`), closed 2026-11-27; Lua API v18 widens `destroy_spell` and `sacrifice`; Goblin Village (no 36) ships |
 | `EFX-045` | done | A trigger on healing (`heal`, "Khi hồi máu", hook `on_heal(ctx, amount)`, Lua API v20), closed 2026-11-27; Sylvan Sovereign (no 38) ships |
-| `EFX-046` | open | A "cannot attack" lock for a whole side (Mê cung rừng rậm, needs `RUL-015`); the per-unit lock shipped with `EFX-038` |
+| `EFX-046` | done | A "cannot attack" lock: per unit with `EFX-038` (Binding Roots), for a whole side with `RUL-015` (Forest Labyrinth), closed 2026-11-27 |
 | `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
 | `EFX-049` | done | `ctx.grave_cards{name / contains / faction}` reads the owner's public graveyard in every hook, `can_cast` included (Lua API v22), closed 2026-11-27; Dragon Tomb (no 48) |
@@ -138,7 +138,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-012` | done | Trap cards: set face down from the hand, hidden from the opponent, fire on an attack declared on you through a private response window with a 45 s human timeout (Lua API v17); Lời Thề Cổ Xưa |
 | `RUL-013` | done | Keyword Bay (`flying: true`): the monster may attack the opponent's HP directly even while they have monsters, never past Khiêu khích, closed 2026-11-27; Celestial Dragonkin (no 44) |
 | `RUL-014` | done | An environment can make its owner's monsters of one card id count as 2 sacrifices (`sacrifice_weight`); only minimal sets are legal, closed 2026-11-27; Dragon Sanctuary (no 45) |
-| `RUL-015` | open | Continuous spells (Liên tục): stay on the field for a set number of turns, with a lasting effect and an upkeep (Mê cung rừng rậm) |
+| `RUL-015` | done | Continuous spells (Liên tục): a Phép/Bẫy zone, a lifetime in the owner's turns, an HP upkeep and the side attack lock, closed 2026-11-27; Forest Labyrinth (no 50) |
 | `RUL-016` | done | A Hiến tế cost naming each sacrificed monster (`sacrifice_all`, a distinct unit per requirement) and a `no_special_summon` flag ("Chỉ Triệu hồi thường"), closed 2026-11-27; Knight Commander (no 46) |
 
 ## Done
@@ -155,7 +155,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **The card pool.** Twenty-five cards in one series, twenty-one monsters and four Lá Phép (see **Spell cards**), each with art for every printing it has (`WEB-006`; the Đá vụn token has none yet). Seventeen monsters carry scripts: Goblin Scout draws when it reaches the graveyard and Slime may leave a Slime con token (`EFX-001`); Goblin King grows with every other Goblin (`EFX-007`) and needs Goblin Queen, who summons Goblins from the hand (`EFX-008`); Dragon Egg hatches into Dragon Whelp (`EFX-006`), which grows into a Legendary Dragon that gains ATK on each kill (`EFX-011`, `EFX-004`); Squire evolves into Elite Swordsman or Dark Knight by how it fights (`EFX-016`), and both carry their own effects and a Hiến tế 1 price (`EFX-018`, `EFX-019`, `EFX-015`). Elf Archer shrinks the DEF of the monster it attacks by 3 for that battle (`EFX-022`), and Dark Elf pays 3 HP to bring itself back from the graveyard in defense, one free slot at once, several by choice, through `ctx.summon_self` (`EFX-023`). Four more carry a card-data rule and no script: Goblin Warrior has Khiêu khích (`EFX-013`), Phoenix Warrior Bất tử (2) (`EFX-012`, `EFX-029`), Ancient Guardian Hiến tế 1 with Khiêu khích and Bất tử (1) (`EFX-027`) and Shadow Assassin Thu hồi (`EFX-014`). Elf Archer, Dark Elf and Treant came in as replacements for three earlier cards (`CRD-003`); Treant sacrifices another own unit to heal its printed DEF, and Forest Guardian sacrifices itself to heal 4 HP (`EFX-025`, `EFX-026`); both activate only below full HP. Battle Mage deals 2 damage to the opponent instead of attacking, through `ctx.damage` and `ctx.end_attacks` (`EFX-028`). Wolf Pup calls another pup from the deck when destroyed, in a private step, and Stone Golem leaves two Đá vụn 0/2 tokens in defense (`EFX-030`, `EFX-031`). The series is "Thế giới Huyền ảo"; most cards belong to one faction (Phe: Rồng, Goblin, Rừng, Hiệp sĩ), shown in the detail panels and filterable in the catalog and the deck builder, and effects can match by faction (`CRD-005`).
 
-**Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`).
+**Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`). A continuous spell (Liên tục) sits in a Phép/Bẫy zone for a number of its owner's turns, pays an HP upkeep at each own End phase and, while it stands, stops every attack of the other side; Forest Labyrinth is the first (`RUL-015`, `EFX-046`).
 
 **Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. A trap can also answer the opponent's Triệu hồi thường, before that monster's own effect: Goblin Trap sends it back to the hand, or destroys it beside a Goblin (`EFX-033`). The agent prompt and the `play` description cover it (`RUL-012`).
 
@@ -189,29 +189,19 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Open question:** a decision with no `Bỏ qua` option (Dark Elf's slot step, the stance steps). Pick its first option, or never time it out? Needs an owner answer before it is built.
       → `internal/engine/effects.go`, `internal/match`, `ui/src/components/DecisionDialog`.
 
-- [ ] `EFX-034` **Phe Rừng: 3 of 8 approved cards still to ship (Mê cung rừng rậm waits on `RUL-015` + `EFX-046`, Hạt giống sự sống on `EFX-048`, Bẫy dây leo on cancel-attack and stance effects).**
-      Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`, and Rễ quấn as Binding Roots (no 47) with `EFX-038`; the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-034` **Phe Rừng: 2 of 8 approved cards still to ship (Hạt giống sự sống waits on `EFX-048`, Bẫy dây leo on cancel-attack and stance effects).**
+      Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`, Rễ quấn as Binding Roots (no 47) with `EFX-038`, and Mê cung rừng rậm as Forest Labyrinth (no 50) with `RUL-015`; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: forest`; stats and rarities are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Mê cung rừng rậm** | spell, **Liên tục** | epic | Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP. **Giới hạn 1 bản mỗi deck.** | needs `RUL-015` (continuous spells) and `EFX-046`; the limit is `data/limits.yaml` |
       | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | `EFX-041` shipped (faction limit); needs `EFX-048` (a trigger on an equip) |
       | **Bẫy dây leo** | trap | rare | Khi quái đối thủ tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. | the trap machinery shipped (`RUL-012`); still needs cancelling the attack and changing an opponent's stance (a trap hook is read-only today) |
 
-      **Owner decisions (2026-11-27):**
-      - **Mê cung rừng rậm is the stronger form of Rễ quấn:** a lock on every enemy attack.
-        - **"3 lượt" counts the owner's own turns, the turn it is cast included.** Cast in turn T, it pays and ticks at the End of T, T+2 and T+4, then leaves. It locks the opponent's turns T+1 and T+3: two enemy turns.
-        - **Upkeep 3 HP per own End phase** (9 HP over its life). **When it cannot be paid (HP ≤ 3), the card is destroyed** instead.
-        - **At most 1 copy per deck** (`data/limits.yaml`: `<its id>: 1`).
-        - Why: at 2 HP and not counting the cast turn it locked 3 enemy turns for 6 HP, which healing (Mưa rừng, Tu sĩ rừng) refunds almost at once while Thần rừng turns the heals into damage. The owner chose 3 HP and the copy limit together.
-        - Only Gió lốc and Làng goblin's destroy branch can remove it early.
-
       **Build order of what remains:**
-      1. `RUL-015` + the side lock of `EFX-046` (Mê cung rừng rậm).
-      2. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
-      3. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
+      1. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
+      2. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
 
@@ -223,33 +213,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - It must not fire when the equip itself is removed with the monster still alive.
       → `internal/engine/field_spells.go` (equip lifecycle); extends `EFX-041` in `docs/decisions.md`.
 
-- [ ] `EFX-046` **Nothing can stop a whole side from attacking: an effect can lock only the single unit it picks.**
-      Raised 2026-11-27 for Rễ quấn and Mê cung rừng rậm (`EFX-034`).
-      **The per-unit half shipped on 2026-11-27 with `EFX-038`.** It added `Unit.AttackLockTurn`, read by `attackActions`, the view flag `attack_locked`, the `lock` event and the "Bị trói" pill; Binding Roots uses it. The record is in `docs/decisions.md` under `EFX-038`.
-
-      **Still wanted:**
-      - **Per side (Mê cung rừng rậm):** while a continuous spell (`RUL-015`) says so, no unit of the other side has an `attack:*` action.
-      - It works only through `LegalActions`, like the per-unit lock (the UI and MCP read `legal`). The agent prompt explains it.
-      → `internal/engine/actions.go` (`attackActions`, beside `attackLocked`), `internal/engine/field_spells.go`, `RUL-015`.
-
-- [ ] `RUL-015` **There are no continuous spells: a spell is instant, equip or environment.**
-      Raised 2026-11-27 by the owner, who borrows Yu-Gi-Oh!'s "continuous" kind of spell (concept only; never copy its cards or texts). First card: **Mê cung rừng rậm** (`EFX-034`): "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
-
-      **Wanted:**
-      - A spell kind `continuous`, label **Liên tục**, that sits in a Phép/Bẫy slot like an equip but is attached to no unit.
-      - **A lasting effect** read by the engine while it is on the field (here: the side lock of `EFX-046`).
-      - **A lifetime in turns.** `continuous: { turns: 3 }` with a countdown shown in the views. It is removed (to the graveyard) when it reaches 0.
-      - **An upkeep:** `continuous: { upkeep_hp: 3 }`, paid at the owner's End phase start.
-
-      **Owner decisions (2026-11-27):**
-      - **The owner's own turns count, the turn it is cast included.** At each own End phase: pay the upkeep, then tick down. At 0 it goes to the graveyard. Cast in turn T with `turns: 3`, it ends at the End of T+4.
-      - **When the upkeep cannot be paid (HP ≤ cost), the card is destroyed** (to the graveyard), with no HP lost.
-      - Upkeep 3 HP and a 1-copy limit for Mê cung (see `EFX-034`).
-
-      **Still to decide in the design:** the frame, the countdown pill, and the agent prompt's description.
-
-      Destroyable like any Phép/Bẫy (Gió lốc, Làng goblin's destroy branch).
-      → `internal/engine/field_spells.go`, `internal/engine/phase.go` (End phase), `internal/cards/cards.go`, `ui/src/components/card`.
 
 - [ ] `EFX-035` **Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection).**
       Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`; Lễ phong tước (Knighting Ceremony, no 43) shipped on 2026-11-27 as well, and Thống Lĩnh Hiệp sĩ as Knight Commander (no 46, 2026-11-27, `RUL-016`); the rest of the history is in `docs/decisions.md`.
