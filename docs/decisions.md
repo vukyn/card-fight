@@ -4,7 +4,7 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 ⚠️ Refer to items by CODE (`EFX-001`), never by line number. A closed item's record moves here in the same commit that closes it.
 
-## Faction cards progress (`EFX-032`, `EFX-033` closed 2026-11-27; `EFX-034`, `EFX-035` still open)
+## Faction cards progress (`EFX-032`, `EFX-033` closed 2026-11-27, `EFX-035` closed 2026-11-28; `EFX-034` still open)
 
 **The eight "ready" faction cards shipped 2026-11-27** (cards no 26-33; spec `docs/superpowers/specs/2026-11-27-ready-faction-cards-design.md`, plan `docs/superpowers/plans/2026-11-27-ready-faction-cards.md`): Dragon Matriarch and Fire Dragonkin (`EFX-032`), Goblin Elder (`EFX-033`), Forest Cleric, Thornbush and Forest Rain (`EFX-034`), Knight's Page and Cavalier (`EFX-035`). The four items stay open in `TODO.md`: their other cards still need `RUL-012`, `RUL-013`, `RUL-014`, `EFX-038`, `EFX-041`..`EFX-046` and the rest. Owner decisions:
 - **Names are English, with `name_vi`:** `Dragon Matriarch` (`Rồng Mẹ`, chosen 2026-11-27), `Fire Dragonkin`, `Goblin Elder`, `Forest Cleric`, `Thornbush`, `Forest Rain`, `Knight's Page`, `Cavalier`; the rules text stays Vietnamese and names a card by its English name.
@@ -137,7 +137,19 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 
 `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
 
-#### Phe Hiệp sĩ (EFX-035, still open)
+#### Phe Hiệp sĩ (EFX-035, closed 2026-11-28)
+
+**Attack redirection and Knight's Challenge (2026-11-28, Lua API v24).** Lời thách đấu shipped as Knight's Challenge (no 51, `knights_challenge`, Lời Thách Đấu, rare trap, Phe Hiệp sĩ), the last of the six approved Hiệp sĩ cards, with art `knights_challenge.webp` (normal, foil, record `data/cards/art/knights_challenge.md`).
+- **Engine:** `TrapEffects.OnTrigger` now returns `TrapResult{AttackerATK, Redirect}`. The engine keeps the trap owner's slots that hold a unit other than the original target (ascending, once each); one moves the paused attack at once, several open a **public** decision for the trap's owner (`window: "redirect"`, the revealed trap as its card, `slot:<n>` options, no skip). The trap's `attacker_atk` still applies; the attack becomes a battle with the new target even when it was direct, and Khiêu khích does not apply.
+- **Owner decisions (2026-11-28):** a direct attack opens it too (a knight steps in for your HP, also against Bay); the new target must be a different monster than the one attacked, and the gate stays closed without one, so the trap never fires for nothing.
+- **Rulings (mine):** no skip on the redirect step (the trap has fired); no human timeout on it, like every effect decision; the redirect decision is public (the trap is revealed and the field is public); a token never counts as a knight; rarity rare and two printings (normal, foil) like the other traps; card text "chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó (kể cả khi đối thủ đánh thẳng)."
+- **Moved here from `TODO.md` (owner decisions 2026-11-27 on the legendary):** the legendary is named "Thống Lĩnh Hiệp sĩ" (first proposed as "Hiệp sĩ Cân bằng"); it merges both Squire branches (Elite's aura, Dark Knight's attack modifier), so a Squire deck has a reason to grow both Thiện and Ác; 9/8 with both effects is the faction's strongest card, judged fair because it costs two epics.
+- Guards: `internal/engine/redirect_test.go`, `TestOnTriggerResult` (`internal/effects/trap_test.go`), `internal/effects/knights_challenge_test.go`, `TestPromptTraps`.
+
+**Declaration of War, the reserve card (2026-11-28, Lua API v25).** The owner asked to ship the reserve Lời tuyên chiến in the same change: Declaration of War (no 52, `declaration_of_war`, Lời Tuyên Chiến, rare instant spell, Phe Hiệp sĩ), "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
+- **API:** `ctx.grant_extra_attack(slot)`, a one-argument form allowed only in `on_choice` of a `cast` decision, on an own unit (tokens included); `EffectAPI.GrantExtraAttackAt` refuses any other hook or trigger and an empty or out-of-range slot (`ErrBadExtraAttack`). The zero-argument form is unchanged (`per_turn`, the source unit).
+- **Rulings (mine):** `can_cast` needs an own Phe Hiệp sĩ unit (a token never counts); the pick is public with no skip, like Dragon Heart; castable in Main 1 and Main 2 like every spell (in Main 2 the extra attack is wasted; the prompt and the rules text say to cast it in Main 1); rarity rare, two printings (normal, foil). Art `declaration_of_war.webp` (record `data/cards/art/declaration_of_war.md`) closed `EFX-035` on 2026-11-28.
+- Guards: `internal/engine/extra_attack_at_test.go`, `internal/effects/extra_attack_at_test.go`, `internal/effects/declaration_of_war_test.go`, `TestPromptTraps`.
 
 Old title: `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
 

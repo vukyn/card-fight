@@ -115,7 +115,11 @@ func (g *Game) answer(actionID string) {
 	c := d.Card
 	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger, Label: label})
 	if g.pendingAttack != nil {
-		g.answerTrap(id)
+		if d.Window == redirectWindow {
+			g.answerRedirect(id)
+		} else {
+			g.answerTrap(id)
+		}
 		return
 	}
 	if g.pendingSummon != nil {

@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -150,14 +151,29 @@ func TestOnTriggerResult(t *testing.T) {
 		"string":     `return {attacker_atk = "-1"}`,
 		"other key":  `return {attacker_atk = -1, target_atk = -1}`,
 		"only other": `return {target_atk = -1}`,
+		// EFX-035: redirect is an array of integer slots.
+		"redirect not a table":  `return {redirect = 1}`,
+		"redirect fraction":     `return {redirect = {0.5}}`,
+		"redirect string":       `return {redirect = {"0"}}`,
+		"redirect keyed":        `return {redirect = {a = 1}}`,
+		"redirect with bad atk": `return {redirect = {0}, attacker_atk = 3}`,
 	} {
 		r, l := loadTrap(t, "function on_trigger(ctx) "+body+" end")
-		if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); got != (engine.AttackMod{}) || !strings.Contains(l.text(), "probe") {
+		if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); got.AttackerATK != 0 || got.Redirect != nil || !strings.Contains(l.text(), "probe") {
 			t.Fatalf("%s: %+v log %q", name, got, l.text())
 		}
 	}
+	// redirect passes its slots through in order; the engine filters them. Empty = no redirect.
+	r, l := loadTrap(t, "function on_trigger(ctx) return {redirect = {2, 0}, attacker_atk = -1} end")
+	if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); got.AttackerATK != -1 || !slices.Equal(got.Redirect, []int{2, 0}) || l.text() != "" {
+		t.Fatalf("redirect: %+v log %q", got, l.text())
+	}
+	r, l = loadTrap(t, "function on_trigger(ctx) return {redirect = {}} end")
+	if got := r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent); len(got.Redirect) != 0 || l.text() != "" {
+		t.Fatalf("empty redirect: %+v log %q", got, l.text())
+	}
 	// Logged at most once per card per minute.
-	r, l := loadTrap(t, "function on_trigger(ctx) return 1 end")
+	r, l = loadTrap(t, "function on_trigger(ctx) return 1 end")
 	r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent)
 	r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent)
 	if n := strings.Count(l.text(), "probe"); n != 1 {

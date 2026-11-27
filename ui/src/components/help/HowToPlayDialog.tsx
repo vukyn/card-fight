@@ -690,6 +690,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Dragon Scale Armor (Giáp Vảy Rồng, Trang bị Phe Rồng): quái được gắn có thêm 1 lần Bất tử. Chỉ gắn được cho quái Phe Rồng.",
 							"Dragon Heart (Tim Rồng, lá Phép Dùng ngay): chọn 1 Dragon Whelp của bạn, +1 counter Trưởng thành. Chỉ dùng được khi có Dragon Whelp trên sân. Quyết định công khai, không có bỏ qua.",
 							"Dragon Tomb (Long Mộ, lá Phép Dùng ngay): trả 3 HP, rồi Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. Chỉ dùng được khi HP của bạn lớn hơn 3, mộ của bạn có quái Phe Rồng và còn ô trống. Hai bước công khai (chọn lá trong mộ, rồi ô và thế), không có bỏ qua.",
+							"Declaration of War (Lời Tuyên Chiến, lá Phép Dùng ngay): chọn 1 quái Phe Hiệp sĩ của bạn, nó được tấn công thêm 1 lần trong lượt này. Chỉ dùng được khi có quái Phe Hiệp sĩ (token không tính) của bạn trên sân. Lựa chọn công khai, không có Bỏ qua. Dùng ở Main 1, trước battle.",
 							"Goblin Axe (Rìu Goblin, Trang bị Phe Goblin): quái được gắn +2 ATK. Chỉ gắn được cho quái Phe Goblin.",
 							"Goblin Rally (Hiệu Triệu Khẩn Cấp, lá Phép Dùng ngay): chỉ dùng được khi bạn không có quái nào trên sân. Tối đa hai bước riêng tư, mỗi bước chọn 1 quái Phe Goblin trong deck (trừ King, Queen), Triệu hồi ĐB ở thế Phòng thủ vào ô trống thấp nhất. Mỗi bước có thể Bỏ qua; bỏ qua bước đầu thì hiệu ứng kết thúc.",
 							"Knighting Ceremony (Lễ Phong Tước, lá Phép Dùng ngay): chọn Thiện hoặc Ác cho 1 Squire của bạn, +1 counter đó. Chỉ dùng được khi có Squire trên sân. Quyết định công khai, không có bỏ qua.",
@@ -764,6 +765,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 						"Ancient Oath (Lời Thề Cổ Xưa): Khi bị tấn công: nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công -3 ATK trong trận đó. Không dùng được khi đối phương đánh thẳng vào HP hoặc đánh quái Phe khác.",
 						"Bẫy Khi đối thủ Triệu hồi thường: ngay sau khi đối phương Triệu hồi thường một quái (đã trả giá, quái đã lên field), nếu một bẫy như vậy của bạn dùng được, bạn được hỏi có kích hoạt không, với cùng 45 giây và Bỏ qua. Nó đến trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB và token không mở được. Lượt summon của đối phương vẫn tính là đã dùng.",
 						"Goblin Trap (Bẫy Goblin): Khi đối thủ Triệu hồi thường: quái đó trở về tay chủ nó (vị trí ngẫu nhiên, như Thu hồi). Nếu bạn có quái Phe Goblin trên sân (token không tính), quái đó bị phá thay vì trả về tay. Chặn mọi quái, không kể ATK; deck nào cũng dùng được.",
+						"Knight's Challenge (Lời Thách Đấu): Khi bị tấn công: chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó, kể cả khi đối phương đánh thẳng vào HP. Chỉ dùng được khi bạn có một quái Phe Hiệp sĩ (token không tính) khác quái đang bị tấn công. Có một hiệp sĩ như vậy thì đòn đánh chuyển sang nó ngay; có nhiều thì bạn chọn (lựa chọn công khai, không có Bỏ qua). Trận đánh tính với mục tiêu mới, bỏ qua Khiêu khích.",
 					]}
 				/>
 			</Stack>

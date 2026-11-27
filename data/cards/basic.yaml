@@ -962,6 +962,41 @@ cards:
         image: forest_labyrinth.webp
       - style: foil
         image: forest_labyrinth.webp
+  - id: knights_challenge
+    no: 51
+    name: Knight's Challenge
+    name_vi: Lời Thách Đấu
+    type: trap
+    rarity: rare
+    faction: knight
+    effects:
+      script: knights_challenge.lua
+      list:
+        - trigger: attacked
+          text: "chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó (kể cả khi đối thủ đánh thẳng)."
+    printings:
+      - style: normal
+        image: knights_challenge.webp
+      - style: foil
+        image: knights_challenge.webp
+  - id: declaration_of_war
+    no: 52
+    name: Declaration of War
+    name_vi: Lời Tuyên Chiến
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: knight
+    printings:
+      - style: normal
+        image: declaration_of_war.webp
+      - style: foil
+        image: declaration_of_war.webp
+    effects:
+      script: declaration_of_war.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
 tokens:
   - id: slime_token
     name: Baby Slime

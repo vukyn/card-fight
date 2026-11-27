@@ -42,6 +42,8 @@ func TestFactionLoaded(t *testing.T) {
 		"dragon_tomb":         "dragon", // reads the graveyard in its cast gate (EFX-049)
 		"goblin_trap":         "goblin", // a trap on the opponent's Triệu hồi thường (EFX-033)
 		"forest_labyrinth":    "forest", // the first continuous spell (RUL-015)
+		"knights_challenge":   "knight", // a trap that redirects an attack (EFX-035)
+		"declaration_of_war":  "knight", // a cast that grants an extra attack (EFX-035)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

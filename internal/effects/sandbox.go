@@ -73,6 +73,10 @@ import (
 // Lua API v23: v22 plus the opp_summon trap trigger (EFX-033): can_trigger / on_trigger with
 // ctx.event = { summoned = {slot, id, name, faction, atk} }, on_trigger returning
 // { summoned = "return" | "destroy" } or {}; and ctx.own_field() / ctx.opp_field() in both trap hooks.
+// Lua API v24: v23 plus redirect = {slots} in an attacked trap's on_trigger result (EFX-035): the
+// owner's slots the attack may move to; the engine filters them and asks when several remain.
+// Lua API v25: v24 plus ctx.grant_extra_attack(slot) in on_choice of a cast decision (EFX-035): one
+// own unit (tokens included) may attack once more this turn.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -466,12 +470,25 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return 0
 	}))
 	ctx.RawSetString("grant_extra_attack", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "grant_extra_attack()", 0)
-		if hook != hookActivate || trigger != cards.TriggerPerTurn {
-			L.RaiseError("grant_extra_attack is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, hook, trigger)
-		}
-		if err := api.GrantExtraAttack(); err != nil {
-			L.RaiseError("grant_extra_attack: %v", err)
+		switch L.GetTop() {
+		case 0:
+			if hook != hookActivate || trigger != cards.TriggerPerTurn {
+				L.RaiseError("grant_extra_attack is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, hook, trigger)
+			}
+			if err := api.GrantExtraAttack(); err != nil {
+				L.RaiseError("grant_extra_attack: %v", err)
+			}
+		case 1:
+			// EFX-035: a cast spell's choice gives one own unit one more attack this turn.
+			if hook != hookChoice || trigger != cards.TriggerCast {
+				L.RaiseError("grant_extra_attack(slot) is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+			}
+			slot := intArg(L, "grant_extra_attack", 1, "slot", 0, maxSlot)
+			if err := api.GrantExtraAttackAt(slot); err != nil {
+				L.RaiseError("grant_extra_attack: %v", err)
+			}
+		default:
+			L.RaiseError("grant_extra_attack() or grant_extra_attack(slot) takes 0 or 1 arguments, got %d", L.GetTop())
 		}
 		return 0
 	}))
@@ -859,27 +876,65 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 	return res, nil
 }
 
-// triggerResult reads what on_trigger returned: a table whose only key is attacker_atk, an
-// integer from engine.MinAttackMod to 0; a missing key (or an empty table) is 0.
-func triggerResult(v lua.LValue) (engine.AttackMod, error) {
-	bad := fmt.Errorf("must return { attacker_atk = n } with an integer from %d to 0, got %s", engine.MinAttackMod, v.String())
+// triggerResult reads what on_trigger returned: a table with at most the keys attacker_atk (an
+// integer from engine.MinAttackMod to 0; missing = 0) and redirect (EFX-035: an array of
+// integer slots, passed through in order for the engine to filter; empty = no redirect).
+func triggerResult(v lua.LValue) (engine.TrapResult, error) {
+	bad := fmt.Errorf("must return { attacker_atk = n, redirect = {slots} } with n an integer from %d to 0 and integer slots, got %s", engine.MinAttackMod, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
-		return engine.AttackMod{}, bad
+		return engine.TrapResult{}, bad
 	}
-	var mod engine.AttackMod
+	var res engine.TrapResult
 	valid := true
 	t.ForEach(func(k, val lua.LValue) {
-		n, isNum := val.(lua.LNumber)
-		f := float64(n)
-		if k != lua.LString("attacker_atk") || !isNum || f != math.Trunc(f) || f < engine.MinAttackMod || f > 0 {
+		switch k {
+		case lua.LString("attacker_atk"):
+			n, isNum := val.(lua.LNumber)
+			f := float64(n)
+			if !isNum || f != math.Trunc(f) || f < engine.MinAttackMod || f > 0 {
+				valid = false
+				return
+			}
+			res.AttackerATK = int(f)
+		case lua.LString("redirect"):
+			slots, ok := intArray(val)
+			if !ok {
+				valid = false
+				return
+			}
+			res.Redirect = slots
+		default:
 			valid = false
-			return
 		}
-		mod.AttackerATK = int(f)
 	})
 	if !valid {
-		return engine.AttackMod{}, bad
+		return engine.TrapResult{}, bad
 	}
-	return mod, nil
+	return res, nil
+}
+
+// intArray reads a Lua array (keys 1..n, no others) of integers that fit an int32.
+func intArray(v lua.LValue) ([]int, bool) {
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return nil, false
+	}
+	n := t.Len()
+	count, valid := 0, true
+	t.ForEach(func(_, _ lua.LValue) { count++ })
+	if count != n {
+		return nil, false
+	}
+	out := make([]int, 0, n)
+	for i := 1; i <= n; i++ {
+		num, isNum := t.RawGetInt(i).(lua.LNumber)
+		f := float64(num)
+		if !isNum || f != math.Trunc(f) || math.Abs(f) > math.MaxInt32 {
+			valid = false
+			break
+		}
+		out = append(out, int(f))
+	}
+	return out, valid
 }

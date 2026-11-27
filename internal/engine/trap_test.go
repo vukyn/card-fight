@@ -196,10 +196,11 @@ func TestTrapUntouchedByLeaveField(t *testing.T) {
 // attacker modifier of mod. It records every event it was asked about.
 type trapFake struct {
 	*castFake
-	gate  bool
-	mod   int
-	gates []AttackInfo
-	fires []AttackInfo
+	gate     bool
+	mod      int
+	redirect []int
+	gates    []AttackInfo
+	fires    []AttackInfo
 }
 
 func (f *trapFake) CanTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) bool {
@@ -207,9 +208,9 @@ func (f *trapFake) CanTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) bo
 	return f.gate
 }
 
-func (f *trapFake) OnTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) AttackMod {
+func (f *trapFake) OnTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) TrapResult {
 	f.fires = append(f.fires, ev)
-	return AttackMod{AttackerATK: f.mod}
+	return TrapResult{AttackerATK: f.mod, Redirect: f.redirect}
 }
 
 // oathCard is a trap with an attacked effect.

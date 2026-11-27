@@ -61,14 +61,16 @@ type recAPI struct {
 	count       int               // CountOwnField's answer
 	countArgs   []string          // "<name>|<contains>|<excludeSelf>" ("faction=<id>|<excludeSelf>" for a faction filter) per CountOwnField call
 
-	paid     []int // n per PayHP call
-	payErr   error // PayHP's error, when set
-	extra    int   // GrantExtraAttack calls
-	extraErr error // GrantExtraAttack's error, when set
-	hp       int   // OwnerHP's answer
-	healed   []int // n per Heal call
-	maxHP    int   // MaxHP's answer
-	maxField int   // MaxField's answer
+	paid       []int // n per PayHP call
+	payErr     error // PayHP's error, when set
+	extra      int   // GrantExtraAttack calls
+	extraErr   error // GrantExtraAttack's error, when set
+	extraAt    []int // slot per GrantExtraAttackAt call that succeeded
+	extraAtErr error // GrantExtraAttackAt's error, when set
+	hp         int   // OwnerHP's answer
+	healed     []int // n per Heal call
+	maxHP      int   // MaxHP's answer
+	maxField   int   // MaxField's answer
 
 	discarded  []string // id per Discard call that succeeded
 	discardErr error    // Discard's error, when set
@@ -95,6 +97,14 @@ func (a *recAPI) GrantExtraAttack() error {
 		return a.extraErr
 	}
 	a.extra++
+	return nil
+}
+
+func (a *recAPI) GrantExtraAttackAt(slot int) error {
+	if a.extraAtErr != nil {
+		return a.extraAtErr
+	}
+	a.extraAt = append(a.extraAt, slot)
 	return nil
 }
 
