@@ -36,10 +36,10 @@ export type CostPart = { id: "presence"; text: string } | { id: "sacrifice"; amo
 
 type Match = { name?: string; contains?: string; faction?: string };
 
-/** How a sacrifice filter reads after its count: `đúng tên "X"`, `"X"` (a name part) or `Phe X`. */
+/** How a sacrifice filter reads after its count: `"X"` (the exact name), `tên có "X"` (a name part, as Hiện diện) or `Phe X`. */
 function matchText(match: Match | undefined, factions?: Faction[]): string | undefined {
-	if (match?.name) return `đúng tên "${match.name}"`;
-	if (match?.contains) return `"${match.contains}"`;
+	if (match?.name) return `"${match.name}"`;
+	if (match?.contains) return `tên có "${match.contains}"`;
 	if (match?.faction) return `Phe ${factionLabel(match.faction, factions)}`;
 	return undefined;
 }

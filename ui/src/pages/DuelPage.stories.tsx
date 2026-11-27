@@ -389,7 +389,7 @@ export const SacrificeNamed: Story = {
 		const canvas = within(canvasElement);
 
 		await userEvent.keyboard("{Enter}{Enter}");
-		await canvas.findByText(/Chọn quái để hiến tế \(1 đúng tên "Elite Swordsman" \+ 1 đúng tên "Dark Knight"\)/);
+		await canvas.findByText(/Chọn quái để hiến tế \(1 "Elite Swordsman" \+ 1 "Dark Knight"\)/);
 		await userEvent.keyboard("{Enter}{ArrowRight}{Enter}");
 		await canvas.findByText(/Chọn ô trống/);
 		await expect(plays()).toEqual([]);
