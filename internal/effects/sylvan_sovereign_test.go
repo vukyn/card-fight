@@ -236,13 +236,14 @@ func TestOnHealAllowList(t *testing.T) {
 		}
 	}
 	// damage acts, the getters answer, and amount is an integer.
-	const body = `local n = ctx.owner_hp() + ctx.max_hp() + ctx.max_field() + #ctx.spell_cards() + ctx.hand_count() + ctx.counter("growth")
+	const body = `if #ctx.free_slots(0) ~= 2 then error("free_slots") end
+	local n = ctx.owner_hp() + ctx.max_hp() + ctx.max_field() + #ctx.spell_cards() + ctx.hand_count() + ctx.counter("growth")
   if n ~= 7 + 30 + 4 + 0 + 0 + 0 then error("sum " .. n) end
   if math.type and math.type(amount) ~= "integer" then error("amount " .. tostring(amount)) end
   if amount ~= math.floor(amount) then error("amount " .. tostring(amount)) end
   ctx.damage(amount)`
 	r, l := loadTriggers(t, "function on_heal(ctx, amount)\n  "+body+"\nend\n", cards.TriggerHeal)
-	api := &recAPI{hp: 7, maxHP: 30, maxField: 4}
+	api := &recAPI{hp: 7, maxHP: 30, maxField: 4, free: []int{1, 3}}
 	r.OnHeal(api, 0, probeAs(cards.TriggerHeal), 3)
 	if !slices.Equal(api.damaged, []int{3}) || l.text() != "" {
 		t.Fatalf("damaged %v, log %q", api.damaged, l.text())

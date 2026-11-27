@@ -119,6 +119,13 @@ describe("describeEvent", () => {
 		expect(describeEvent({ ...event, card: { ...scout, effects: [{ trigger: "nope", text: "rút 1 lá." }] } }, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
 	});
 
+	it("effect line of the heal trigger reads 'Khi hồi máu'", () => {
+		const sovereign: Card = { id: "sylvan_sovereign", name: "Sylvan Sovereign", atk: 7, def: 7, effects: [{ trigger: "heal", text: "đối thủ mất số HP bằng số HP bạn vừa hồi." }] };
+		expect(describeEvent(ev({ type: "effect", detail: "heal", card: sovereign }), 0, {}, KEYWORDS).text).toBe(
+			"Hiệu ứng Sylvan Sovereign: Khi hồi máu: đối thủ mất số HP bằng số HP bạn vừa hồi.",
+		);
+	});
+
 	it("summon highlights the seat and the card", () => {
 		const { segments } = describeEvent(ev({ type: "summon", card: slime, detail: "attack" }), 0);
 		expect(segments).toContainEqual({ kind: "me", text: "Bạn" });

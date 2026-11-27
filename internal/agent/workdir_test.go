@@ -503,7 +503,7 @@ func TestPromptHealers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Forest Guardian", "Treant", "choose:heal", "choose:skip", "choose:slot:<ô>", "HP đã đầy", "hiến tế chính nó", "DEF in trên lá", "quân bài token", "Bất tử"} {
+	for _, s := range []string{"Sylvan Sovereign", "Khi hồi máu", "hai con cộng lại", "HP đã đầy không gây gì", "Forest Guardian", "Treant", "choose:heal", "choose:skip", "choose:slot:<ô>", "HP đã đầy", "hiến tế chính nó", "DEF in trên lá", "quân bài token", "Bất tử"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}

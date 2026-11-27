@@ -67,7 +67,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-042` | done | A spell's cast may `pay_hp` (in `on_cast`) and `add_counter(kind, slot)` on a chosen own unit, and a cast gate may read `own_field()` (Lua API v16), closed 2026-11-27; no card uses it yet (Tim rồng and Long mộ wait in `EFX-032`) |
 | `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin and Bẫy goblin still wait on `EFX-039` / `RUL-012` |
 | `EFX-044` | done | An environment spell can carry a once-per-turn `per_turn` ability (`activate:env`, `env_activated`), closed 2026-11-27; Lua API v18 widens `destroy_spell` and `sacrifice`; Goblin Village (no 36) ships |
-| `EFX-045` | open | A trigger on healing: a card reacts when its owner heals (Thần rừng) |
+| `EFX-045` | done | A trigger on healing (`heal`, "Khi hồi máu", hook `on_heal(ctx, amount)`, Lua API v19), closed 2026-11-27; Sylvan Sovereign (no 37) ships |
 | `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
 | `EFX-049` | open | A cast gate cannot read the owner's public graveyard (Long mộ needs a Phe Rồng monster there) |
@@ -291,7 +291,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Thần rừng** | monster | 7/7, legendary, Hiến tế 2 | Trên sân: mỗi khi bạn hồi máu, đối thủ mất số HP bằng số HP bạn vừa hồi. | needs `EFX-045` (a trigger on heal) |
+      | **Thần rừng** | monster | 7/7, legendary, Hiến tế 2 | Trên sân: mỗi khi bạn hồi máu, đối thủ mất số HP bằng số HP bạn vừa hồi. | shipped (2026-11-27) as Sylvan Sovereign (no 37, no art yet) |
       | **Tu sĩ rừng** | monster | 2/3, common | Mỗi lượt: hồi 2 HP. | shipped (2026-11-27) |
       | **Bụi gai** | monster | 0/5, common | Bị phá: đối thủ mất 2 HP. | shipped (2026-11-27) |
       | **Mưa rừng** | spell, Tức thì | common | Hồi 4 HP. | shipped (2026-11-27) |
@@ -314,7 +314,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Build order:**
       1. Tu sĩ rừng, Bụi gai, Mưa rừng (ready). Shipped 2026-11-27 (`EFX-034`).
-      2. `EFX-045` (Thần rừng).
+      2. `EFX-045` (Thần rừng), shipped 2026-11-27 as Sylvan Sovereign.
       3. `EFX-046` + `EFX-038` (Rễ quấn).
       4. `RUL-015` (Mê cung rừng rậm).
       5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
@@ -322,18 +322,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       Each new card needs art and its prompt record.
       `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
-
-- [ ] `EFX-045` **No card can react to healing: `ctx.heal` emits a `heal` event, but no trigger fires on it.**
-      Raised 2026-11-27 for Thần rừng (`EFX-034`): "Trên sân: mỗi khi bạn hồi máu, đối thủ mất số HP bằng số HP bạn vừa hồi."
-
-      **Wanted:**
-      - A trigger (for example `heal`, label "Khi hồi máu") whose hook `on_heal(ctx, amount)` runs for each **own** field unit that lists it, after every heal of its owner with `amount > 0`.
-      - It may call `ctx.damage` (the opponent).
-      - A heal of 0 (full HP) fires nothing, so the effect never loops.
-
-      **Owner decision (2026-11-27):** damage equal to the HP healed, no cap; nerf later if it proves too strong.
-      ⚠️ Two Thần rừng add up, and the damage can end the game in the middle of a cast or activation: check the game-over guards.
-      → `internal/engine/effects.go` (`Heal`), `internal/effects/sandbox.go`, `internal/cards/keywords.go`.
 
 - [ ] `EFX-048` **An equip cannot carry a trigger: nothing fires when the equipped monster is destroyed.**
       Raised 2026-11-27 for Hạt giống sự sống (`EFX-034`): "Khi quái được gắn bị phá: hồi 4 HP."

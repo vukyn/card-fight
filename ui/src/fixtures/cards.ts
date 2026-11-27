@@ -43,6 +43,7 @@ const rows: Row[] = [
   ["ancient_forest", "Ancient Forest", 0, 0, "rare"],
   ["gust", "Gust", 0, 0, "rare"],
   ["ancient_oath", "Ancient Oath", 0, 0, "rare"],
+  ["sylvan_sovereign", "Sylvan Sovereign", 7, 7, "legendary"],
 ];
 
 /** Spell kind per fixture card, as the server sends it (`type: "spell"`, atk/def 0); every other card is a monster. */
@@ -64,6 +65,7 @@ const FIELD_SPELL: Record<string, Pick<Card, "text" | "equip" | "environment">> 
 
 /** Effect per fixture card, as the server sends it: the trigger keyword id and the body alone. */
 const EFFECTS: Record<string, CardEffect[]> = {
+  sylvan_sovereign: [{ trigger: "heal", text: "đối thủ mất số HP bằng số HP bạn vừa hồi." }],
   goblin_scout: [{ trigger: "graveyard", text: "rút 1 lá." }],
   goblin_queen: [{ trigger: "per_turn", text: 'Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.' }],
   dragon_whelp: [
