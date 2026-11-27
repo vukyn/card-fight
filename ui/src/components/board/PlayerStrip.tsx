@@ -19,7 +19,7 @@ export interface PlayerStripProps {
 	buttons?: PhaseButton[];
 	/** Extra status shown before the hand count, e.g. the agent's state. */
 	status?: ReactNode;
-	/** The HP box is a legal target: a direct attack, offered when the defender's field is empty. */
+	/** The HP box is a legal target: a direct attack, offered when the defender's field is empty, or for a Bay attacker past monsters when no taunt monster stands. */
 	hpTarget?: boolean;
 	/** The keyboard cursor stands on the HP box. */
 	hpCursor?: boolean;

@@ -551,8 +551,9 @@ function BattleSection({ catalog }: CatalogProps) {
 				<Bullets
 					items={[
 						"Quái trên field, đang thế Tấn công, chưa tấn công trong lượt. Mỗi quái đánh tối đa 1 lần mỗi lượt.",
-						"Field đối phương còn quái thì phải chọn 1 quái làm mục tiêu. Field trống thì đánh thẳng vào HP.",
+						"Field đối phương còn quái thì phải chọn 1 quái làm mục tiêu (trừ quái Bay). Field trống thì đánh thẳng vào HP.",
 						"Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.",
+						"Quái có Bay có thêm một lựa chọn: khi field đối phương còn quái nhưng không có quái Khiêu khích, nó được đánh thẳng vào HP (trừ HP bằng ATK), bỏ qua các quái đó. Còn quái Khiêu khích thì quái Bay cũng chỉ được chọn quái Khiêu khích.",
 						"Quái có Bất tử (N) còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính, và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.",
 						"Quái có Thu hồi sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về.",
 						"Quái bị phá vào mộ của người sở hữu nó (trừ token như Baby Slime và Rubble: chúng biến mất).",

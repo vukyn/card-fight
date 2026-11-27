@@ -833,6 +833,22 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn)."
+  - id: celestial_dragonkin
+    no: 44
+    name: Celestial Dragonkin
+    name_vi: Thiên Long Nhân
+    atk: 3
+    def: 3
+    rarity: rare
+    faction: dragon
+    flying: true
+    cost:
+      presence: { faction: dragon }
+    printings:
+      - style: normal
+        image: celestial_dragonkin.webp
+      - style: foil
+        image: celestial_dragonkin.webp
 tokens:
   - id: slime_token
     name: Baby Slime

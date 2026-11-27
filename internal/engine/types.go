@@ -39,6 +39,9 @@ type Card struct {
 	SelfDestruct []string `json:"self_destruct,omitempty"`
 	// Taunt makes the card the only legal attack target while its owner has one on the field.
 	Taunt bool `json:"taunt,omitempty"`
+	// Flying (Bay) lets the unit attack the opponent directly while their field holds monsters
+	// but none with taunt.
+	Flying bool `json:"flying,omitempty"`
 	// Undying (Bất tử) is how many times per turn the unit survives being destroyed in battle; 0 = none.
 	Undying int `json:"undying,omitempty"`
 	// Recall (Thu hồi) returns the unit to its owner's hand once its attack has resolved.

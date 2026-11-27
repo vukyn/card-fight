@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 43 {
+	if len(pool) != 44 {
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -320,12 +320,12 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasFortyThreeCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasFortyFourCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 43 || len(meta) != 43 {
+	if len(pool) != 44 || len(meta) != 44 {
 		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")
@@ -550,9 +550,10 @@ func TestShippedCardPrices(t *testing.T) {
 		t.Fatal(err)
 	}
 	priced := map[string]bool{
-		"legendary_dragon": true, // EFX-004: TestLegendaryDragonData pins it
-		"goblin_king":      true, // RUL-007: TestShippedGoblinKingPresence pins it
-		"goblin_queen":     true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
+		"legendary_dragon":    true, // EFX-004: TestLegendaryDragonData pins it
+		"goblin_king":         true, // RUL-007: TestShippedGoblinKingPresence pins it
+		"celestial_dragonkin": true, // RUL-013: TestCelestialDragonkinData (internal/effects) pins it
+		"goblin_queen":        true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
 	}
 	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
 	sacrificeTwo := map[string]bool{"sylvan_sovereign": true}                                                                                               // EFX-045
@@ -640,6 +641,20 @@ func TestRecallParsed(t *testing.T) {
 	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    recall: true\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with recall must be a load error")
+	}
+}
+
+func TestFlyingParsed(t *testing.T) {
+	pool, _, err := poolWithCard(t, "    flying: true\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !pool["x"].Flying {
+		t.Fatal("Flying not set")
+	}
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    flying: true\n    printings: [{style: normal}]\n"
+	if _, _, err := poolWithCard(t, tok); err == nil {
+		t.Fatal("token with flying must be a load error")
 	}
 }
 

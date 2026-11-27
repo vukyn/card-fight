@@ -9,6 +9,7 @@ const FALLBACK_LABEL: Record<string, string> = {
 	blood: "Trả máu",
 	self_destruct: "Tự huỷ",
 	taunt: "Khiêu khích",
+	flying: "Bay",
 	undying: "Bất tử",
 	recall: "Thu hồi",
 };
@@ -58,6 +59,7 @@ export function costSuffix(part: CostPart): string {
 export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: string; text: string }[] {
 	const out: { id: string; text: string }[] = [];
 	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
+	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
 	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
 	if (card.recall) out.push({ id: "recall", text: keywordLabel("recall", keywords) });
 	return out;
@@ -67,7 +69,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
  * An environment with an effect must therefore put its whole rules sentence (an ATK bonus included) in the effect body. */
 export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effect) => effect.text.trim());
 
-/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
+/** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bay, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): string[] {
 	const lines: string[] = [];
 	const parts = costParts(card, factions);
@@ -88,10 +90,11 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 	return lines;
 }
 
-/** Whether a card has anything to print: a taunt, Bất tử, Thu hồi, a cost, a self-destruct condition, an effect body or a field spell's text. */
+/** Whether a card has anything to print: a taunt, Bay, Bất tử, Thu hồi, a cost, a self-destruct condition, an effect body or a field spell's text. */
 export function hasRules(card: Card): boolean {
 	return (
 		!!card.taunt ||
+		!!card.flying ||
 		!!card.undying ||
 		!!card.recall ||
 		costParts(card).length > 0 ||

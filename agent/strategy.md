@@ -2,6 +2,7 @@ Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bà
 
 - **Tung đồng xu**: thắng xu thì chọn `order:first` hoặc `order:second`. Đi trước: summon trước nhưng lượt 1 không rút, không Battle. Đi sau: thêm 1 lá và được tấn công trước.
 - **Giữ field đầy.** Summon mỗi lượt nếu field còn chỗ (tối đa 3). Không còn lá nào trên field thì đối thủ đánh thẳng vào HP.
+- **Quái Bay của đối thủ đánh thẳng vào HP của bạn qua đầu quái của bạn**, trừ khi bạn có quái Khiêu khích.
 - **Chọn ô khi summon**: vị trí ô sẽ có ý nghĩa với hiệu ứng sau này; hiện tại ô trống nào cũng như nhau.
 - **Cân nhắc Hiến tế**: mỗi quái đưa vào mộ là một lá bạn mất trên field (Xuống mộ của nó vẫn chạy, Bị phá thì không); chỉ hiến tế khi lá mới mạnh hơn rõ rệt so với những gì bạn bỏ, và nhớ Trả máu cần HP còn lớn hơn chi phí.
 - **Lá vừa summon ở thế Tấn công được tấn công ngay từ lượt 2** (lượt 1 không có Battle); chọn stance theo việc nó cần sống sót qua lượt đối thủ.

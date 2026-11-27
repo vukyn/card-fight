@@ -342,6 +342,12 @@ func (g *Game) attackActions(p PlayerID) []Action {
 			a.AttackerIdx, a.TargetIdx = i, j
 			acts = append(acts, a)
 		}
+		// A flying unit may also go over the defender's monsters, unless one of them taunts.
+		if u.Card.Flying && !taunted {
+			a := newAction(fmt.Sprintf("attack:%d:direct", i), ActAttack)
+			a.AttackerIdx, a.Direct = i, true
+			acts = append(acts, a)
+		}
 	}
 	return acts
 }
