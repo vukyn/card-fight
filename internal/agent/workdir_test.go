@@ -831,9 +831,15 @@ func TestPromptTraps(t *testing.T) {
 		"Knight's Challenge", "`window` `redirect`", "`choose:slot:<ô>`", "mục tiêu mới",
 		// EFX-035: the extra-attack spell.
 		"Declaration of War", "tấn công thêm 1 lần lượt này", "Main 1",
+		// EFX-034: a cancelled attack.
+		"Vine Trap", "`vine_trap`", "`attack_cancel`", "huỷ đòn tấn công", "vẫn tính là đã tấn công",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
+	}
+	// A trap may now cancel the attack, so the prompt must not promise that it always goes on.
+	if strings.Contains(string(md), "Đòn tấn công vẫn diễn ra, chỉ với ATK thấp hơn") {
+		t.Error("CLAUDE.md still says every trapped attack goes on")
 	}
 }
