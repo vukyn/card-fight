@@ -9,6 +9,7 @@ const oath: Card = { id: "ancient_oath", name: "Ancient Oath", atk: 0, def: 0, t
 const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }] };
 
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip", text: "Quái được trang bị +2 ATK.", equip: { atk: 2 } };
+const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", text: "Tồn tại tối đa 3 lượt.", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
 const forest: Card = { id: "ancient_forest", name: "Ancient Forest", atk: 0, def: 0, type: "spell", spell: "environment", text: "Mọi quái Phe Rừng trên sân +1 ATK.", environment: { atk: 1, faction: "forest" } };
 
 function ev(over: Partial<GameEvent>): GameEvent {
@@ -75,6 +76,9 @@ describe("describeEvent", () => {
 		["effect without text", ev({ type: "effect", detail: "destroyed", card: slime }), 0, "Hiệu ứng Slime"],
 		["cost", ev({ type: "cost", amount: 3, detail: "hp" }), 0, "Bạn trả 3 máu"],
 		["cost, theirs", ev({ type: "cost", player: 1, amount: 2, detail: "hp" }), 0, "Claude trả 2 máu"],
+		["cost, continuous upkeep", ev({ type: "cost", card: labyrinth, amount: 3, zone: "0" }), 0, "Bạn trả 3 máu (Forest Labyrinth)"],
+		["destroy, expired", ev({ type: "destroy", player: 1, card: labyrinth, zone: "1", detail: "expired" }), 0, "Forest Labyrinth hết hạn"],
+		["destroy, upkeep", ev({ type: "destroy", card: labyrinth, zone: "0", detail: "upkeep" }), 0, "Forest Labyrinth bị phá: không đủ HP trả phí duy trì"],
 		["sacrifice", ev({ type: "sacrifice", card: slime, slot: 1 }), 0, "Bạn hiến tế Slime"],
 		["sacrifice, theirs", ev({ type: "sacrifice", player: 1, card: slime, slot: 1 }), 0, "Claude hiến tế Slime"],
 		["buff", ev({ type: "buff", card: slime, amount: 1, detail: "atk" }), 0, "Slime được +1 ATK"],

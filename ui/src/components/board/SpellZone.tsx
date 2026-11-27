@@ -36,6 +36,9 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 	const hidden = faceDown && !card.name;
 	const parts = [`Phép ${index + 1}`, hidden ? "Lá úp" : faceDown ? `${card.name}, đang úp` : card ? cardLabel(card) : "trống"];
 	if (equipped) parts.push(`trang bị cho Ô ${slot.equip_to + 1}${equippedName ? ` (${equippedName})` : ""}`);
+	// A continuous spell's countdown (RUL-015), from the view.
+	const turnsLeft = card ? (slot?.turns_left ?? 0) : 0;
+	if (turnsLeft > 0) parts.push(`còn ${turnsLeft} lượt`);
 	// A spell or trap (the row is the Phép/Bẫy row); its frame tone colours the strip.
 	const type = card ? (frameType(card) ?? "spell") : "spell";
 
@@ -78,6 +81,11 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 					{faceDown && (
 						<Text aria-hidden flexShrink={0} px="1" rounded="sm" fontSize="2xs" fontWeight="800" lineHeight="1.4" bg={typeTone(type, "edge")} color={typeTone(type, "ink")}>
 							úp
+						</Text>
+					)}
+					{turnsLeft > 0 && (
+						<Text aria-hidden data-turns-left={turnsLeft} flexShrink={0} px="1" rounded="sm" fontSize="2xs" fontWeight="800" lineHeight="1.4" whiteSpace="nowrap" bg={typeTone(type, "edge")} color={typeTone(type, "ink")}>
+							{`${turnsLeft} lượt`}
 						</Text>
 					)}
 					{equipped && (

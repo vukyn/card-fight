@@ -5,7 +5,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, unitBonus, type BoardEffect } from "@/utils";
+import { cardArt, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -284,6 +284,8 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (equips.length > 0) parts.push(`Trang bị: ${equips.join(", ")}`);
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
 	if (unit.attack_locked) parts.push("Bị trói: không tấn công được cho đến khi lượt của chủ nó kết thúc");
+	const sideLock = sideLockName(side, side === view.me ? view.opponent : view.me);
+	if (sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
 	const undying = effectiveUndying(unit);
 	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
 	const taunt = effectiveTaunt(unit);
@@ -467,6 +469,7 @@ export function DuelTable({
 							slots={fieldSlots}
 							catalog={catalog}
 							spells={opponent.spells}
+							sideLock={sideLockName(opponent, me)}
 							cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 							targetIdxs={targeting?.targetIdxs}
 							usedIdxs={usedTheirs}
@@ -528,6 +531,7 @@ export function DuelTable({
 							slots={fieldSlots}
 							catalog={catalog}
 							spells={me.spells}
+							sideLock={sideLockName(me, opponent)}
 							cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 							usedIdxs={usedMine}
 							actionableIdxs={equipping ? equipping.slots : actionableMine}

@@ -12,7 +12,7 @@ const knight: Card = { id: "knight", name: "Knight", atk: 4, def: 4, type: "mons
 
 describe("spell", () => {
 	it("names every spell kind", () => {
-		expect(SPELL_KIND_LABEL).toEqual({ instant: "Dùng ngay", equip: "Trang bị", environment: "Môi trường" });
+		expect(SPELL_KIND_LABEL).toEqual({ instant: "Dùng ngay", equip: "Trang bị", environment: "Môi trường", continuous: "Liên tục" });
 	});
 
 	it("frames a spell and a trap by type, a monster not at all", () => {
@@ -31,6 +31,7 @@ describe("spell", () => {
 		expect(typeName(bareSpell)).toBe("Lá Phép");
 		expect(typeName(sword)).toBe("Lá Phép Trang bị");
 		expect(typeName(forest)).toBe("Lá Phép Môi trường");
+		expect(typeName({ ...forest, spell: "continuous" })).toBe("Lá Phép Liên tục");
 		expect(typeName(net)).toBe("Lá Bẫy");
 		expect(typeName(slime)).toBeUndefined();
 	});

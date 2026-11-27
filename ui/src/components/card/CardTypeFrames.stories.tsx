@@ -52,6 +52,7 @@ const ENTRIES = {
 	instant: entry("gust", "Gust", "spell", "instant", "Phá 1 lá Phép/Bẫy trên sân.", "common", "/fixtures/wolf.svg"),
 	equip: entry("iron_sword", "Iron Sword", "spell", "equip", "Quái được trang bị +2 ATK.", "rare", "/fixtures/knight.svg"),
 	environment: entry("ancient_forest", "Ancient Forest", "spell", "environment", "Mọi quái Phe Rừng trên sân +1 ATK.", "epic", "/fixtures/golem.svg"),
+	continuous: entry("forest_labyrinth", "Forest Labyrinth", "spell", "continuous", "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công.", "epic", "/fixtures/golem.svg"),
 	trap: entry("thorn_net", "Lưới gai", "trap", null, "khi quái đối phương tấn công: quái đó −3 ATK trong trận này.", "rare", "/fixtures/goblin.svg"),
 	rummage: entry("lucky_rummage", "Lucky Rummage", "spell", "instant", "Bỏ 1 lá trên tay, rồi rút 2 lá.", "common"),
 	longSpell: entry(
@@ -73,13 +74,14 @@ const ENTRIES = {
 	),
 } satisfies Record<string, Entry>;
 
-const ROW_ENTRIES: Entry[] = [ENTRIES.instant, ENTRIES.equip, ENTRIES.environment, ENTRIES.trap];
+const ROW_ENTRIES: Entry[] = [ENTRIES.instant, ENTRIES.equip, ENTRIES.environment, ENTRIES.continuous, ENTRIES.trap];
 
 /** What each emblem must be called and draw (`data-icon`), per spell kind or trap. */
 const EXPECTED_EMBLEM: Record<SpellKind | "trap", { label: string; icon: string }> = {
 	instant: { label: "Lá Phép", icon: "sparkles" },
 	equip: { label: "Lá Phép Trang bị", icon: "sword" },
 	environment: { label: "Lá Phép Môi trường", icon: "mountain" },
+	continuous: { label: "Lá Phép Liên tục", icon: "hourglass" },
 	trap: { label: "Lá Bẫy", icon: "triangle-alert" },
 };
 

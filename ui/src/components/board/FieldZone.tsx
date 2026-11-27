@@ -30,6 +30,8 @@ export interface FieldZoneProps {
 	equips?: { zone: number; name: string }[];
 	/** The equip spell being cast may go on this unit (the target step of the keyboard). */
 	equipTarget?: boolean;
+	/** Name of the other side's continuous spell that locks this side's attacks (RUL-015, EFX-046); the unit shows "Bị trói". */
+	sideLock?: string;
 }
 
 /**
@@ -98,12 +100,14 @@ function Shield({ motion }: { motion?: "flash" | "break" }) {
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, pickable = false, sacrifice, equips = [], equipTarget = false }: FieldZoneProps) {
+export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, pickable = false, sacrifice, equips = [], equipTarget = false, sideLock }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit)) : "trống"];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
 	// Worded so it holds in both turns the lock covers: the caster's (ends after the owner's next turn) and the owner's (ends with it).
 	if (unit?.attack_locked) parts.push("Bị trói: Không tấn công được cho đến khi lượt của chủ nó kết thúc");
+	if (unit && sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
+	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const attached = unit ? equips : [];
 	if (attached.length > 0) parts.push(`Trang bị: ${attached.map((equip) => equip.name).join(", ")}`);
 	// Bất tử with a save left this turn: it cannot be destroyed in battle yet. Read from the view only.
@@ -152,7 +156,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
-			{unit?.counters?.length || unit?.extra_attacks || unit?.attack_locked ? (
+			{unit?.counters?.length || unit?.extra_attacks || locked ? (
 				// Never over the stats row: an attack card (112 tall) takes the zone, so the pills sit over the top of its art;
 				// a defense card is turned sideways and leaves a band under it. The name above already says them: sight only.
 				<Box
@@ -165,7 +169,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 					zIndex="1"
 					pointerEvents="none"
 				>
-					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={unit.attack_locked} compact />
+					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={locked} compact />
 				</Box>
 			) : null}
 			{attached.length > 0 && (

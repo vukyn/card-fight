@@ -27,6 +27,8 @@ export interface FieldRowProps {
 	spells?: (SpellSlot | null)[];
 	/** Units the equip being cast may go on; copied from `legal`. */
 	equipTargetIdxs?: number[];
+	/** Name of the other side's continuous spell locking this side's attacks (RUL-015); every unit shows "Bị trói". */
+	sideLock?: string;
 }
 
 const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
@@ -38,7 +40,7 @@ const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
  * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
  * never dropped); empty ones (`null`) draw a dashed outline in their own place.
  */
-export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], pickableIdxs = [], sacrifice, spells = [], equipTargetIdxs = [] }: FieldRowProps) {
+export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], pickableIdxs = [], sacrifice, spells = [], equipTargetIdxs = [], sideLock }: FieldRowProps) {
 	return (
 		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
 			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
@@ -60,6 +62,7 @@ export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs =
 						sacrifice={sacrifice?.chosen.includes(index) ? "chosen" : sacrifice?.offered.includes(index) ? "offered" : undefined}
 						equips={equips}
 						equipTarget={equipTargetIdxs.includes(index)}
+						sideLock={sideLock}
 					/>
 				);
 			})}

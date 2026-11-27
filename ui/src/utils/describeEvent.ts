@@ -125,6 +125,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// e.player is the one healed; `card` is the source.
 			return line(who, plain(" hồi "), heal(`${e.amount ?? 0} HP`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "destroy":
+			// A continuous spell leaving at its owner's End phase (RUL-015): its lifetime ran out, or its upkeep was not paid.
+			if (e.detail === "expired") return line(name, plain(" hết hạn"));
+			if (e.detail === "upkeep") return line(name, plain(" bị phá: không đủ HP trả phí duy trì"));
 			// A spell leaving its zone carries the zone; a token leaves no card behind.
 			if (e.zone) return line(name, plain(` ${mine ? "của bạn" : "của Claude"} bị phá`));
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
@@ -134,7 +137,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// `detail` is the counter kind, `amount` the new count.
 			return line(name, plain(`: +1 counter ${COUNTER_LABEL[e.detail ?? ""] ?? e.detail ?? ""} (${e.amount ?? 0})`));
 		case "cost":
-			return line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`));
+			// A continuous spell's upkeep carries the spell (RUL-015); a summon's HP cost carries none.
+			return e.card ? line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`), plain(` (${e.card.name})`)) : line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`));
 		case "sacrifice":
 			return line(who, plain(" hiến tế "), name);
 		case "protect":

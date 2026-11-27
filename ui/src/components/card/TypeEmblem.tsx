@@ -1,6 +1,6 @@
 import { Box } from "@chakra-ui/react";
 import type { IconType } from "react-icons";
-import { LuMountain, LuSparkles, LuSword, LuTriangleAlert } from "react-icons/lu";
+import { LuHourglass, LuMountain, LuSparkles, LuSword, LuTriangleAlert } from "react-icons/lu";
 import type { Card } from "@/types";
 import { type FrameType, type SpellKind, typeName } from "@/utils";
 import type { CardSize } from "./faceProps";
@@ -18,6 +18,7 @@ const KIND_ICON: Record<SpellKind, { icon: IconType; name: string }> = {
 	instant: { icon: LuSparkles, name: "sparkles" },
 	equip: { icon: LuSword, name: "sword" },
 	environment: { icon: LuMountain, name: "mountain" },
+	continuous: { icon: LuHourglass, name: "hourglass" },
 };
 
 const TRAP_ICON = { icon: LuTriangleAlert, name: "triangle-alert" };

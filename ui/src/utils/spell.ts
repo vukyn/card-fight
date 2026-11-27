@@ -1,4 +1,4 @@
-import type { Card } from "@/types";
+import type { Card, SideView } from "@/types";
 
 export type SpellKind = NonNullable<Card["spell"]>;
 
@@ -13,7 +13,19 @@ export const SPELL_KIND_LABEL: Record<SpellKind, string> = {
 	instant: "Dùng ngay",
 	equip: "Trang bị",
 	environment: "Môi trường",
+	continuous: "Liên tục",
 };
+
+/**
+ * Name of the continuous spell that locks `locked`'s attacks (RUL-015, EFX-046): the first one on
+ * `other`'s Phép/Bẫy row with `lock_opponent_attacks`. Undefined while `locked.attacks_locked` is not set
+ * (the server decides; this only names the card).
+ */
+export function sideLockName(locked: SideView, other: SideView): string | undefined {
+	if (!locked.attacks_locked) return undefined;
+	const slot = other.spells.find((zone) => zone?.card.spell === "continuous" && zone.card.continuous?.lock_opponent_attacks);
+	return slot?.card.name ?? "lá Liên tục của đối thủ";
+}
 
 /** True for a Lá Phép: it has no ATK/DEF to show. */
 export function isSpell(card: Card): boolean {

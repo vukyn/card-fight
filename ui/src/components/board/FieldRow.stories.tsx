@@ -119,6 +119,21 @@ export const ExtraAttacks: Story = {
 	},
 };
 
+/** A whole side under a continuous spell's lock (RUL-015, EFX-046): every unit shows "Bị trói", and its name says why. */
+export const SideLocked: Story = {
+	args: {
+		units: [unit("knight", "attack"), null, { ...unit("wolf_pup", "defense"), counters: [{ kind: "evil", label: "Ác", count: 1 }] }],
+		sideLock: "Forest Labyrinth",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-attack-locked]")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 1, Knight.*Bị trói: không tấn công được khi Forest Labyrinth còn trên sân/)).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 3, Wolf Pup.*khi Forest Labyrinth còn trên sân/)).toBeInTheDocument();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /** A unit under Binding Roots' attack lock (EFX-046) shows a "Bị trói" pill in the counter row; its name says it too. */
 export const AttackLocked: Story = {
 	args: {
