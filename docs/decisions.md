@@ -167,6 +167,18 @@ Raised 2026-11-26 by the owner, closed 2026-11-27. Spec `docs/superpowers/specs/
 - **Left open:** other trigger events (summon, spell cast: `EFX-039`), chains, traps that cancel or redirect an attack or change a stance (the hooks are read-only), a timeout for decisions other than the trap window (`EFX-040`), and the other faction traps (`EFX-033`..`EFX-035`).
 - Guards: `internal/engine/trap_test.go` (set, hidden, window, fire, skip, resume, no leak), `internal/effects/trap_test.go`, `internal/effects/ancient_oath_test.go`, `internal/cards/trap_test.go`, `internal/mcpserver/trap_test.go` (`TestTrapFaceDownNoLeakToAgent`, `TestAgentAnswersTrapWindowThroughMCP`, `TestGustLabelsFaceDownTrapWithoutName`), `internal/match/trap_timeout_test.go`, `internal/server/trap_deadline_test.go` (`TestStateDecisionDeadline`), `TestPromptTraps` (`internal/agent`), stories `Duel/DecisionDialog` `TrapWindow`, `Duel/EffectsLayer` and `Pages/DuelPage` trap stories.
 
+## `RUL-013`
+
+**Keyword Bay: a flying monster may attack the opponent's HP directly even while they have monsters, never past Khiêu khích; Celestial Dragonkin ships.**
+
+Raised 2026-11-27 for Thiên long nhân (`EFX-032`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-flying-design.md`.
+- **Owner answers (2026-11-27):** the card is named Celestial Dragonkin (`Thiên Long Nhân`); build the card together with the rule; balance stays 3/3 with Hiện diện (Phe Rồng), per the earlier owner note.
+- **What shipped:** card data `flying: true` (monsters only; a token, spell or trap with it is a load error), live keyword `flying` "Bay" with the `keyword.flying` colour token, the `/api/cards` field, the `Bay` chip after Khiêu khích, and the attack listing: a Bay attacker gets `attack:<i>:direct` when the defender has monsters and no taunt monster. The direct attack uses the existing direct path (damage = effective ATK, Thu hồi as today, Tiêu diệt never fires).
+- **Card:** `celestial_dragonkin`, no 44 (39 at first; the five ready cards took 39-43 first), 3/3, rare, Rồng, `cost: {presence: {faction: dragon}}`, no effects, no script; printings `normal` and `foil`, no art yet.
+- **My rulings:** the direct attack is an extra option listed after the monster targets (it never replaces them); an equip-granted taunt (`EFX-047`) caps Bay like a printed one; Ancient Oath's gate needs a target, so it does not fire on a direct attack.
+- **Agent prompt and rules text:** a **Bay** bullet and a Celestial Dragonkin line in `claude.md.tmpl`; `HowToPlay.md` and `HowToPlayDialog.tsx` carry the same rule and keyword line.
+- **Guards:** `internal/engine/flying_test.go`, `TestFlyingParsed`, the keyword pins, the `/api/cards` flying assertions, `TestCelestialDragonkinData`, `TestCelestialDragonkinInGame`, `TestPromptFlying`.
+
 ## `EFX-037`
 
 **Lua calls are bounded by a VM instruction budget, not a 50 ms wall-clock deadline.** ~~Effect and engine tests fail under heavy machine load: the 50 ms per-call Lua deadline expires and the effect is dropped.~~
