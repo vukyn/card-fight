@@ -110,6 +110,10 @@ func cloneEvent(e Event) Event {
 		h := *e.HandIdx
 		e.HandIdx = &h
 	}
+	if e.TargetSlot != nil {
+		s := *e.TargetSlot
+		e.TargetSlot = &s
+	}
 	return e
 }
 

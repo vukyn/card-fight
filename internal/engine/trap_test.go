@@ -489,3 +489,23 @@ func TestTrapNoWindowAfterGameOver(t *testing.T) {
 		t.Fatalf("firable after game over: %v", z)
 	}
 }
+
+func TestDeclareEventCopiesTargetSlot(t *testing.T) {
+	g, _ := trapGame(t, true, -3)
+	evs := apply(t, g, 0, "attack:0:1")
+	decl := eventsOf(evs, EvDeclare)
+	if len(decl) != 1 || decl[0].TargetSlot == nil {
+		t.Fatalf("declare %+v", decl)
+	}
+	*decl[0].TargetSlot = 99
+	for _, e := range ViewEvents(g.Log(), 1) {
+		if e.Type == EvDeclare {
+			*e.TargetSlot = 98
+		}
+	}
+	for _, e := range g.Log() {
+		if e.Type == EvDeclare && (e.TargetSlot == nil || *e.TargetSlot != 1) {
+			t.Fatalf("log target_slot changed through a copy: %v", e.TargetSlot)
+		}
+	}
+}
