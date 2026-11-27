@@ -1,8 +1,12 @@
 -- Dragon Matriarch, Mỗi lượt: Triệu hồi ĐB 1 Dragon Egg from the hand or the deck, in defense, in
--- one private step (source and slot together). There is no can_activate gate: free_slots is not
--- allowed in the gate, so a full field makes the activation legal and spends the use, offering
--- nothing. The step opens whenever a slot is free, even with no Egg anywhere (then only Bỏ qua),
+-- one private step (source and slot together). The gate is "a slot is free": free_slots is not
+-- available in a gate, so it compares the own field count (the Matriarch itself included) with
+-- max_field. The step opens whenever a slot is free, even with no Egg anywhere (then only Bỏ qua),
 -- so whether a decision opens tells the opponent nothing about the hand or the deck.
+function can_activate(ctx)
+  return #ctx.own_field() < ctx.max_field()
+end
+
 function on_activate(ctx)
   if #ctx.free_slots(ctx.owner) > 0 then
     ctx.offer{ private = true }

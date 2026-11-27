@@ -189,6 +189,9 @@ type EffectAPI interface {
 	Heal(n int) int
 	// MaxHP is the HP cap, Ruleset.StartHP. It is public, so every hook may read it.
 	MaxHP() int
+	// MaxField is the number of field slots per side, Ruleset.MaxField. It is public, so every
+	// hook may read it, can_activate included (where FreeSlots is not available).
+	MaxField() int
 	// Damage hurts the owner's opponent by n (1-9) through the same path as battle damage
 	// (damage event with the source card, hp_zero and game over), and returns the damage
 	// dealt. It works only in OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate and
@@ -909,6 +912,8 @@ func (a effectAPI) Heal(n int) int {
 }
 
 func (a effectAPI) MaxHP() int { return a.g.rules.StartHP }
+
+func (a effectAPI) MaxField() int { return a.g.rules.MaxField }
 
 func (a effectAPI) Damage(n int) int {
 	g := a.g

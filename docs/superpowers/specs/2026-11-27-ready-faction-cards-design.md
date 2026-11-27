@@ -18,6 +18,7 @@ English name ("Dragon Egg", "Squire").
 - Each entry gains `faction`, the unit's faction id, or `""` for a card with no faction. A token
   is always `""`.
 - Nothing else changes: the same hooks, read-only, and the entries still list the caller.
+- Lua API v15 (added 2026-11-27 for the Matriarch's gate): the read-only `ctx.max_field()`, the field size from the Ruleset, allowed in every hook.
 - Tests:
   - a faction card, a card with no faction and a token each report the right value;
   - the field is present in `choice_options`, `on_choice` and `can_activate`.
@@ -41,7 +42,7 @@ Card numbers 26–33 run in the order below. Every card has printings `normal` a
 ## Behaviour of each card
 
 - **Dragon Matriarch** (`per_turn`):
-  - `can_activate`: the owner has a free slot.
+  - `can_activate`: the owner has a free slot, written `#ctx.own_field() < ctx.max_field()`. `free_slots` is not available in a gate, so the API gained `ctx.max_field()` (Lua API v15, owner decision 2026-11-27); with a full field `activate:field` is not legal.
   - `on_activate`: offers one **private** step.
   - `choice_options`:
     - re-checks `free_slots`;

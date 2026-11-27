@@ -584,13 +584,13 @@ func TestFireDragonkinLethalBattleNoKillDamage(t *testing.T) {
 
 // ---- Edge cases: the two gates ----
 
-// The Matriarch has no gate: with a full field the activation is legal, spends the use and opens nothing.
-func TestDragonMatriarchFullFieldActivationWastesUse(t *testing.T) {
+// The Matriarch is not activatable on a full field, and is again once a slot frees.
+func TestDragonMatriarchNeedsAFreeSlot(t *testing.T) {
 	pool, r := loadReal(t)
 	matriarch := pool["dragon_matriarch"]
 	matriarch.Cost = engine.Cost{}
 	d0 := append([]engine.Card{matriarch}, cardsOf(pool["dragon_egg"], 9)...)
-	g := elfGame(t, r, d0, cardsOf(ogre, 10), 30, func(p *play) {
+	g := elfGame(t, r, d0, cardsOf(brute, 10), 30, func(p *play) {
 		p.summon(0, "dragon_matriarch", 0)
 		p.do(0, "end_turn")
 		p.do(1, "end_turn")
@@ -599,15 +599,33 @@ func TestDragonMatriarchFullFieldActivationWastesUse(t *testing.T) {
 		p.do(1, "end_turn")
 		p.summon(0, "dragon_egg", 2)
 	}, always)
-	if !legalHas(g, "activate:field:0") {
-		t.Fatal("activation not legal with a full field")
-	}
-	evs := mustApply(t, g, 0, "activate:field:0")
-	if slices.Contains(eventTypes(evs), engine.EvDecision) || g.View(0).Decision != nil {
-		t.Fatalf("decision opened with a full field: %v", eventTypes(evs))
+	for slot, u := range g.View(0).Me.Field {
+		if u == nil {
+			t.Fatalf("slot %d empty, want a full field", slot)
+		}
 	}
 	if legalHas(g, "activate:field:0") {
-		t.Fatal("the once-per-turn use was not spent")
+		t.Fatal("activation legal with a full field")
+	}
+	// Seat 1's Brute destroys the Egg in slot 2 (Bị phá summons from the hand or deck, which the
+	// Egg's own step may do; skip it), leaving a free slot on seat 0's next turn.
+	p := &play{g: g}
+	p.do(0, "end_turn")
+	p.summon(1, "brute", 0)
+	p.do(1, "to_battle")
+	p.do(1, "attack:0:2")
+	if p.err != nil {
+		t.Fatal(p.err)
+	}
+	if d := g.View(0).Decision; d != nil {
+		mustApply(t, g, 0, "choose:skip")
+	}
+	p.do(1, "end_turn")
+	if p.err != nil {
+		t.Fatal(p.err)
+	}
+	if g.View(0).Me.Field[2] != nil || !legalHas(g, "activate:field:0") {
+		t.Fatalf("slot 2 %v, activation legal %v, want a free slot and a legal activation", g.View(0).Me.Field[2] != nil, legalHas(g, "activate:field:0"))
 	}
 }
 

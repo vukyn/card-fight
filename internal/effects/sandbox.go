@@ -41,6 +41,9 @@ import (
 //
 // Lua API v14: v13 plus a faction field on every ctx.own_field() entry (the unit's card faction
 // id, "" for a card without one and always for a token).
+//
+// Lua API v15: v14 plus the read-only ctx.max_field() (every hook, can_activate included): the
+// number of field slots per side, Ruleset.MaxField.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -444,6 +447,11 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("max_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "max_hp()", 0)
 		L.Push(lua.LNumber(api.MaxHP()))
+		return 1
+	}))
+	ctx.RawSetString("max_field", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "max_field()", 0)
+		L.Push(lua.LNumber(api.MaxField()))
 		return 1
 	}))
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
