@@ -39,7 +39,7 @@ Chi phí summon: một số lá có giá, ghi ở dòng chữ trong khung chi ti
 Battle:
 - Attacker phải ở field, stance Attack, chưa tấn công trong lượt. Mỗi quái tấn công tối đa 1 lần.
 - Quái **vừa summon** ở thế Tấn công được tấn công ngay trong lượt đó (lượt 1 của cả ván không có Battle).
-- Field đối phương có quái thì phải chọn 1 quái làm mục tiêu. Field không còn quái nào thì đánh thẳng, trừ HP bằng ATK.
+- Field đối phương có quái thì phải chọn 1 quái làm mục tiêu (trừ quái Bay). Field không còn quái nào thì đánh thẳng, trừ HP bằng ATK.
 - Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.
 - Quái có **Bay** có thêm một lựa chọn: khi field đối phương còn quái nhưng không có quái Khiêu khích, nó được đánh thẳng vào HP (trừ HP bằng ATK), bỏ qua các quái đó. Còn quái Khiêu khích thì quái Bay cũng chỉ được chọn quái Khiêu khích.
 - Quái có **Bất tử (N)** còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính, và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.

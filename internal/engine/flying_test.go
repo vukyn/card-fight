@@ -89,3 +89,45 @@ func TestFlyingDirectOpensNoTargetedTrapWindow(t *testing.T) {
 		}
 	}
 }
+
+func TestFlyingExtraAttackKeepsDirect(t *testing.T) {
+	u := flyer(5)
+	u.ExtraAttacks = 1
+	g := effectDuel(t, nil, u, nil)
+	g.setField(1, unit(1, 1, StanceAttack, 1))
+	want := []string{"attack:0:0", "attack:0:direct"}
+	if got := attackIDs(g, 0); !reflect.DeepEqual(got, want) {
+		t.Fatalf("first attack %v, want %v", got, want)
+	}
+	mustApply(t, g, 0, "attack:0:direct")
+	if g.fields[0][0] == nil {
+		t.Fatal("flyer gone after first attack")
+	}
+	if got := attackIDs(g, 0); !reflect.DeepEqual(got, want) {
+		t.Fatalf("second attack %v, want %v", got, want)
+	}
+}
+
+func TestFlyingDirectSelfDestructAfterAttack(t *testing.T) {
+	u := flyer(5)
+	u.Card.SelfDestruct = []string{SDAfterAttack}
+	g := effectDuel(t, nil, u, nil)
+	g.setField(1, unit(1, 1, StanceAttack, 1))
+	evs := mustApply(t, g, 0, "attack:0:direct")
+	if got := typesOf(evs, EvSelfDestruct); !reflect.DeepEqual(got, []string{"self_destruct(after_attack)"}) {
+		t.Fatalf("events %v", got)
+	}
+	if g.fields[0][0] != nil {
+		t.Fatal("flyer still on field")
+	}
+}
+
+func TestFlyingDirectRecalls(t *testing.T) {
+	u := flyer(5)
+	u.Card.ID, u.Card.Name, u.Card.Recall = "assassin", "Assassin", true
+	g := effectDuel(t, nil, u, nil)
+	g.setField(1, unit(1, 1, StanceAttack, 1))
+	h, d := len(g.hands[0]), len(g.discard[0])
+	evs := mustApply(t, g, 0, "attack:0:direct")
+	expectReturned(t, g, evs, h, d)
+}

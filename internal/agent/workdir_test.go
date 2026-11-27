@@ -606,7 +606,7 @@ func TestPromptFlying(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"**Bay**", "`flying`", "attack:<i>:direct", "không có quái Khiêu khích nào", "Celestial Dragonkin", "Hiện diện Phe Rồng",
+		"**Bay**", "`flying`", "attack:<i>:direct", "không có quái Khiêu khích nào", "Celestial Dragonkin", "Hiện diện Phe Rồng", "trừ quái Bay", "quái Bay còn được đánh thẳng",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

@@ -19,7 +19,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
     {{if .Rules.SummonedCanAttack}}**Lá vừa summon ở thế Tấn công được tấn công ngay**{{else}}**Lá vừa summon không tấn công được trong lượt đó**{{end}} (lượt 1 không có Battle).
-  - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu. Đối thủ không còn lá nào trên field → đánh thẳng, trừ HP đối thủ bằng ATK.
+  - Đối thủ có lá trên field → phải chọn 1 lá làm mục tiêu (trừ quái Bay: xem mục Bay, không qua được Khiêu khích). Đối thủ không còn lá nào trên field → đánh thẳng, trừ HP đối thủ bằng ATK.
   - `diff = attacker.ATK − (defender đang Defense ? defender.DEF : defender.ATK)`
     - Cả 2 đang Attack và ATK bằng nhau → cả 2 bị phá, không ai mất HP.
     - `diff > 0` → đối thủ mất `diff` HP; defender bị phá (kể cả khi defender đang Defense).
@@ -167,7 +167,7 @@ Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt 
 - `set:<hand>` — úp lá Bẫy thứ `<hand>` trên tay vào ô Phép/Bẫy trống thấp nhất (Main 1 / Main 2, không dùng lượt triệu hồi).
 - `stance:<field>` — đổi stance lá ở ô `<field>` trên field của bạn.
 - `attack:<a>:<t>` — lá ở ô `<a>` của bạn tấn công lá ở ô `<t>` của đối thủ.
-- `attack:<a>:direct` — lá ở ô `<a>` đánh thẳng vào HP đối thủ (chỉ khi field đối thủ không còn lá nào).
+- `attack:<a>:direct` — lá ở ô `<a>` đánh thẳng vào HP đối thủ (khi field đối thủ không còn lá nào; quái Bay còn được đánh thẳng khi đối thủ có quái nhưng không có quái Khiêu khích).
 - `to_battle` — từ Main 1 sang Battle (không có ở lượt 1 của ván).
 - `end_battle` — kết thúc Battle, sang Main 2 (vẫn summon/đổi stance được).
 - `end_turn` — kết thúc lượt (từ Main 1 / Battle / Main 2), sang End.
