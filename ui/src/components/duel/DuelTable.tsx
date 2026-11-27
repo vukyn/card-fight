@@ -5,7 +5,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, describeEvent, handArrivals, unitBonus, type BoardEffect } from "@/utils";
+import { cardArt, describeEvent, effectiveUndying, handArrivals, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -281,8 +281,9 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	const equips = side.spells.flatMap((zone) => (zone && zone.equip_to === cursor.idx ? [zone.card.name] : []));
 	if (equips.length > 0) parts.push(`Trang bị: ${equips.join(", ")}`);
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
-	if (unit.card.undying && (unit.undying_used ?? 0) >= unit.card.undying) parts.push("hết Bất tử lượt này");
-	return { card: unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
+	const undying = effectiveUndying(unit);
+	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
+	return { card: undying > 0 ? { ...unit.card, undying } : unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
 }
 
 /** The latest event of the other seat that carries a reason. */

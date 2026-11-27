@@ -47,15 +47,22 @@ type Card struct {
 	Faction string `json:"faction,omitempty"`
 	// Text is the display rules text of an equip or environment spell (they have no effects).
 	Text string `json:"text,omitempty"`
-	// Equip is the ATK an equip spell gives its monster; zero on every other card.
+	// Equip is what an equip spell gives its monster (atk, undying) and the faction it is limited to
+	// (faction); zero on every other card.
 	Equip EquipStats `json:"equip,omitzero"`
 	// Environment is the ATK bonus of an environment spell; zero on every other card.
 	Environment EnvStats `json:"environment,omitzero"`
 }
 
-// EquipStats is the data of an equip spell.
+// MaxUndying caps a unit's effective Bất tử: its own plus every equip's.
+const MaxUndying = 9
+
+// EquipStats is the data of an equip spell: ATK and Bất tử it gives its monster, and the
+// faction (empty = any) of the monsters it may be cast on.
 type EquipStats struct {
-	ATK int `json:"atk"`
+	ATK     int    `json:"atk,omitempty"`
+	Undying int    `json:"undying,omitempty"`
+	Faction string `json:"faction,omitempty"`
 }
 
 // EnvStats is the data of an environment spell: +ATK to every unit on both fields that
@@ -214,11 +221,15 @@ type Unit struct {
 	// ATKAura is the unit's Trên sân ATK bonus, set only on view copies (Game.side): the
 	// engine computes it live from the field and never stores it on the game's own units.
 	ATKAura int `json:"atk_aura,omitempty"`
+	// UndyingBonus is the Bất tử equips give the unit (effective minus Card.Undying), set only
+	// on view copies like ATKAura.
+	UndyingBonus int `json:"undying_bonus,omitempty"`
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
-	// UndyingUsed counts the Bất tử saves made this turn (at most Card.Undying); reset for
-	// both players' units at every turn start.
+	// UndyingUsed counts the Bất tử saves made this turn (it can exceed the current effective
+	// Bất tử after an equip leaves mid-turn, and then no save is left); reset for both players' units
+	// at every turn start.
 	UndyingUsed int `json:"undying_used,omitempty"`
 	// ExtraAttacks is how many more attacks the unit may make this turn after its first one,
 	// granted by an effect; each attack after the first uses one. Reset at its owner's turn

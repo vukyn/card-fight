@@ -188,3 +188,35 @@ func TestFieldSpellValidated(t *testing.T) {
 		t.Errorf("200 runes: %v", err)
 	}
 }
+
+func TestEquipGrantsLoaded(t *testing.T) {
+	cases := map[string]engine.EquipStats{
+		"    equip: {undying: 1, faction: dragon}\n": {Undying: 1, Faction: "dragon"},
+		"    equip: {atk: 2, undying: 1}\n":          {ATK: 2, Undying: 1},
+	}
+	for data, want := range cases {
+		pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", data, textLine)))
+		if err != nil {
+			t.Fatalf("%q: %v", data, err)
+		}
+		if got := pool["x"].Equip; got != want {
+			t.Errorf("%q: equip = %+v, want %+v", data, got, want)
+		}
+	}
+}
+
+func TestEquipGrantsValidated(t *testing.T) {
+	cases := map[string]string{
+		"    equip: {}\n":                           "needs equip: {atk} or {undying}",
+		"    equip: {faction: dragon}\n":            "needs equip: {atk} or {undying}",
+		"    equip: {undying: 0}\n":                 "equip.undying 0 out of range 1-9",
+		"    equip: {undying: 10}\n":                "equip.undying 10 out of range 1-9",
+		"    equip: {undying: 1, faction: elves}\n": `equip.faction "elves" is not a known faction`,
+	}
+	for data, want := range cases {
+		_, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", data, textLine)))
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q: err = %v, want %q", data, err, want)
+		}
+	}
+}

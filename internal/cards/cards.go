@@ -151,7 +151,7 @@ type cardYAML struct {
 	Cost         *costYAML      `yaml:"cost"`
 	SelfDestruct []string       `yaml:"self_destruct"`
 	Taunt        bool           `yaml:"taunt"`
-	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-maxUndying; 0 = none
+	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-MaxUndying; 0 = none
 	Recall       bool           `yaml:"recall"`  // Thu hồi
 	Faction      string         `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Text         string         `yaml:"text"`    // display text of an equip / environment spell
@@ -161,7 +161,9 @@ type cardYAML struct {
 
 // equipYAML and envYAML keep the keys as pointers so an absent key is told from 0.
 type equipYAML struct {
-	ATK *int `yaml:"atk"`
+	ATK     *int    `yaml:"atk"`
+	Undying *int    `yaml:"undying"`
+	Faction *string `yaml:"faction"`
 }
 
 type envYAML struct {
@@ -174,9 +176,6 @@ const maxFieldText = 200
 
 // maxEffect is the largest ATK bonus an equip or environment gives.
 const maxEffect = 9
-
-// maxUndying caps a card's Bất tử saves per turn.
-const maxUndying = 9
 
 // costYAML keeps the keys as pointers so an explicit 0 is told from an absent key.
 type costYAML struct {
@@ -471,8 +470,8 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, err
 			}
 			card.Taunt = c.Taunt
-			if c.Undying < 0 || c.Undying > maxUndying {
-				return nil, nil, nil, fmt.Errorf("%s: card %q undying %d out of range 0-%d (0 = none)", f, c.ID, c.Undying, maxUndying)
+			if c.Undying < 0 || c.Undying > engine.MaxUndying {
+				return nil, nil, nil, fmt.Errorf("%s: card %q undying %d out of range 0-%d (0 = none)", f, c.ID, c.Undying, engine.MaxUndying)
 			}
 			card.Undying = c.Undying
 			card.Recall = c.Recall
@@ -587,13 +586,28 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	}
 	card.Text = text
 	if c.Spell == engine.SpellEquip {
-		if c.Equip == nil || c.Equip.ATK == nil {
-			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}", f, c.ID)
+		if c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil) {
+			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk} or {undying}", f, c.ID)
 		}
-		if v := *c.Equip.ATK; v < 1 || v > maxEffect {
-			return fmt.Errorf("%s: card %q equip.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+		if c.Equip.ATK != nil {
+			if v := *c.Equip.ATK; v < 1 || v > maxEffect {
+				return fmt.Errorf("%s: card %q equip.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+			}
+			card.Equip.ATK = *c.Equip.ATK
 		}
-		card.Equip = engine.EquipStats{ATK: *c.Equip.ATK}
+		if c.Equip.Undying != nil {
+			if v := *c.Equip.Undying; v < 1 || v > engine.MaxUndying {
+				return fmt.Errorf("%s: card %q equip.undying %d out of range 1-%d", f, c.ID, v, engine.MaxUndying)
+			}
+			card.Equip.Undying = *c.Equip.Undying
+		}
+		if c.Equip.Faction != nil {
+			faction, err := parseFaction(f, c.ID, "equip.faction", *c.Equip.Faction)
+			if err != nil {
+				return err
+			}
+			card.Equip.Faction = faction
+		}
 		return nil
 	}
 	if c.Environment == nil || c.Environment.ATK == nil {
@@ -604,13 +618,22 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	}
 	card.Environment = engine.EnvStats{ATK: *c.Environment.ATK}
 	if c.Environment.Faction != nil {
-		faction := strings.TrimSpace(*c.Environment.Faction)
-		if !engine.ValidFaction(faction) {
-			return fmt.Errorf("%s: card %q environment.faction %q is not a known faction", f, c.ID, faction)
+		faction, err := parseFaction(f, c.ID, "environment.faction", *c.Environment.Faction)
+		if err != nil {
+			return err
 		}
 		card.Environment.Faction = faction
 	}
 	return nil
+}
+
+// parseFaction trims a faction id and checks it against engine.Factions; key only words the error.
+func parseFaction(f, id, key, raw string) (string, error) {
+	faction := strings.TrimSpace(raw)
+	if !engine.ValidFaction(faction) {
+		return "", fmt.Errorf("%s: card %q %s %q is not a known faction", f, id, key, faction)
+	}
+	return faction, nil
 }
 
 // parsePrintings validates one card's or token's printing list. kind ("card" or

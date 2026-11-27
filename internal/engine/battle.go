@@ -115,7 +115,7 @@ func (g *Game) attackMod(p PlayerID, ai int, atkUnit *Unit) (mod AttackMod, fire
 // Once the battle's damage has ended the game, Bất tử no longer saves: the unit is destroyed.
 func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 	u := g.fields[owner][idx]
-	if !g.over && u.Card.Undying > u.UndyingUsed {
+	if !g.over && g.effectiveUndying(owner, idx) > u.UndyingUsed {
 		u.UndyingUsed++
 		c, slot := u.Card, idx
 		g.emit(Event{Player: owner, Type: EvProtect, Card: &c, Slot: &slot})

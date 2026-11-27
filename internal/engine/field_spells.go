@@ -82,6 +82,22 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 	return total
 }
 
+// effectiveUndying is the Bất tử saves p's unit in slot has per turn: its card's plus every
+// equip's, capped at MaxUndying. 0 for an empty slot. Read from the zones, never stored.
+func (g *Game) effectiveUndying(p PlayerID, slot int) int {
+	u := g.fields[p][slot]
+	if u == nil {
+		return 0
+	}
+	total := u.Card.Undying
+	for _, s := range g.spells[p] {
+		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
+			total += s.Card.Equip.Undying
+		}
+	}
+	return min(total, MaxUndying)
+}
+
 // fieldCastActions lists the casts of hand card h, an equip or environment spell: an
 // environment is always "cast:<h>"; an equip is "cast:<h>:<slot>" for each of p's monsters
 // while a Phép/Bẫy slot is free.
@@ -97,7 +113,7 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 		}
 		var acts []Action
 		for s, u := range g.fields[p] {
-			if u == nil {
+			if u == nil || (c.Equip.Faction != "" && !(Presence{Faction: c.Equip.Faction}).Matches(u.Card)) {
 				continue
 			}
 			a := newAction(fmt.Sprintf("cast:%d:%d", h, s), ActCast)
