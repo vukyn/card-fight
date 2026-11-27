@@ -627,7 +627,7 @@ func TestPromptBindingRoots(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Binding Roots", "`attack_locked`", "không tấn công được", "lượt tới", "vẫn đổi thế", "phí 2 HP", "choose:slot:<ô>",
+		"Binding Roots", "`attack_locked`", "không tấn công được", "lượt tới", "lượt của chủ nó kết thúc", "vẫn đổi thế", "phí 2 HP", "choose:slot:<ô>",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

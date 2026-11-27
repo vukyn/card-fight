@@ -132,8 +132,37 @@ export const AttackLocked: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvasElement.querySelectorAll("[data-attack-locked]")).toHaveLength(2);
 		await expect(canvas.getAllByText("Bị trói")).toHaveLength(2);
-		await expect(canvas.getByText(/Ô 1, Knight.*Không tấn công được đến hết lượt tới/)).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 1, Knight.*Không tấn công được cho đến khi lượt của chủ nó kết thúc/)).toBeInTheDocument();
 		await expect(canvas.queryByText(/Ô 3, Archer.*Không tấn công được/)).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
+/**
+ * The widest realistic pill rows: a locked Dark Knight that paid for its extra attack, and a locked
+ * Squire with a Thiện and an Ác counter. The pills stay inside their zone, in either stance.
+ */
+export const AttackLockedCrowded: Story = {
+	args: {
+		units: [
+			{ ...unit("dark_knight", "attack"), extra_attacks: 1, attack_locked: true },
+			{ ...unit("squire", "attack"), attack_locked: true, counters: [{ kind: "good", label: "Thiện", count: 1 }, { kind: "evil", label: "Ác", count: 1 }] },
+			{ ...unit("squire", "defense"), attack_locked: true, counters: [{ kind: "good", label: "Thiện", count: 1 }, { kind: "evil", label: "Ác", count: 1 }] },
+		],
+	},
+	play: async ({ canvasElement }) => {
+		for (const index of [0, 1, 2]) {
+			const zone = canvasElement.querySelector<HTMLElement>(`[data-zone="${index}"]`)!;
+			const box = zone.getBoundingClientRect();
+			const pills = zone.querySelector<HTMLElement>("[data-counters]")!.getBoundingClientRect();
+			await expect(pills.left).toBeGreaterThanOrEqual(box.left - 0.5);
+			await expect(pills.right).toBeLessThanOrEqual(box.right + 0.5);
+			for (const pill of zone.querySelectorAll<HTMLElement>("[data-counter], [data-extra-attacks], [data-attack-locked]")) {
+				const r = pill.getBoundingClientRect();
+				await expect(r.left).toBeGreaterThanOrEqual(box.left - 0.5);
+				await expect(r.right).toBeLessThanOrEqual(box.right + 0.5);
+			}
+		}
 		await expectNoOverlap(canvasElement);
 	},
 };

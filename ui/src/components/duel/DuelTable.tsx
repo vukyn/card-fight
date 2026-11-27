@@ -283,7 +283,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	const equips = side.spells.flatMap((zone) => (zone && zone.equip_to === cursor.idx ? [zone.card.name] : []));
 	if (equips.length > 0) parts.push(`Trang bị: ${equips.join(", ")}`);
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
-	if (unit.attack_locked) parts.push("Bị trói: không tấn công được đến hết lượt tới");
+	if (unit.attack_locked) parts.push("Bị trói: không tấn công được cho đến khi lượt của chủ nó kết thúc");
 	const undying = effectiveUndying(unit);
 	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
 	const taunt = effectiveTaunt(unit);

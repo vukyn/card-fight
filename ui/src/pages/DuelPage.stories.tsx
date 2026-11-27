@@ -934,7 +934,7 @@ export const BindingRootsLock: Story = {
 		await waitFor(() => expect(log).toHaveTextContent("Knight bị trói: không tấn công được lượt tới"));
 		const slot = canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="2"]')!;
 		await waitFor(() => expect(slot.querySelector("[data-attack-locked]")).not.toBeNull());
-		await expect(slot).toHaveTextContent("Không tấn công được đến hết lượt tới");
+		await expect(slot).toHaveTextContent("Không tấn công được cho đến khi lượt của chủ nó kết thúc");
 	},
 };
 

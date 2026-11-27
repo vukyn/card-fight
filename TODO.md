@@ -245,7 +245,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - ⚠️ **Owner decision needed on its shape:** a new call such as `ctx.grave_cards{ faction = ... }`, or widening `has_card("grave", ...)` / `hand_cards` beyond private decisions.
       → `internal/effects/sandbox.go` (the `has_card` guard), `internal/engine/effects.go`.
 
-- [ ] `EFX-046` **Nothing can stop a whole side from attacking: only one unit at a time can be locked.**
+- [ ] `EFX-046` **Nothing can stop a whole side from attacking: an effect can lock only the single unit it picks.**
       Raised 2026-11-27 for Rễ quấn and Mê cung rừng rậm (`EFX-034`).
       **The per-unit half shipped on 2026-11-27 with `EFX-038`.** It added `Unit.AttackLockTurn`, read by `attackActions`, the view flag `attack_locked`, the `lock` event and the "Bị trói" pill; Binding Roots uses it. The record is in `docs/decisions.md` under `EFX-038`.
 
