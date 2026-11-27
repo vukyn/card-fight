@@ -735,7 +735,9 @@ cards:
     faction: forest
     printings:
       - style: normal
+        image: sylvan_sovereign.webp
       - style: foil
+        image: sylvan_sovereign.webp
     cost:
       sacrifice: 2
     effects:
