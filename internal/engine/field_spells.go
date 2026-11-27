@@ -98,6 +98,24 @@ func (g *Game) effectiveUndying(p PlayerID, slot int) int {
 	return min(total, MaxUndying)
 }
 
+// effectiveTaunt reports whether p's unit in slot has Khiêu khích: printed on its card or
+// granted by an attached equip. False for an empty slot. Read from the zones, never stored.
+func (g *Game) effectiveTaunt(p PlayerID, slot int) bool {
+	u := g.fields[p][slot]
+	if u == nil {
+		return false
+	}
+	if u.Card.Taunt {
+		return true
+	}
+	for _, s := range g.spells[p] {
+		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip && s.Card.Equip.Taunt {
+			return true
+		}
+	}
+	return false
+}
+
 // fieldCastActions lists the casts of hand card h, an equip or environment spell: an
 // environment is always "cast:<h>"; an equip is "cast:<h>:<slot>" for each of p's monsters
 // while a Phép/Bẫy slot is free.

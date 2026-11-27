@@ -288,7 +288,13 @@ func (g *Game) attackActions(p PlayerID) []Action {
 	opp := g.fields[other(p)]
 	direct := g.fieldEmpty(other(p))
 	// While the defender has a taunt monster (either stance), only taunt monsters can be attacked.
-	taunted := slices.ContainsFunc(opp, func(target *Unit) bool { return target != nil && target.Card.Taunt })
+	taunted := false
+	for j := range opp {
+		if g.effectiveTaunt(other(p), j) {
+			taunted = true
+			break
+		}
+	}
 	for i, u := range g.fields[p] {
 		if u == nil || u.Stance != StanceAttack || (u.Attacked && u.ExtraAttacks == 0) || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) {
 			continue
@@ -300,7 +306,7 @@ func (g *Game) attackActions(p PlayerID) []Action {
 			continue
 		}
 		for j, target := range opp {
-			if target == nil || (taunted && !target.Card.Taunt) {
+			if target == nil || (taunted && !g.effectiveTaunt(other(p), j)) {
 				continue
 			}
 			a := newAction(fmt.Sprintf("attack:%d:%d", i, j), ActAttack)
