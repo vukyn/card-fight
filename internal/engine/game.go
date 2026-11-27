@@ -38,6 +38,8 @@ type Game struct {
 	decisionSrc *selfSource
 	// decisionGrave is the graveyard card whose Dưới mộ activation offered the open decision, or nil.
 	decisionGrave *graveSource
+	// pendingAttack is the attack paused by an open trap window, nil otherwise.
+	pendingAttack *pendingAttack
 	// graveSrcs are the Dưới mộ sources dropGraveMark keeps aligned: the latest graveyard
 	// activation's. An activation is legal only with no decision open or queued, so every older
 	// source is spent by then and is dropped.

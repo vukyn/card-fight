@@ -31,7 +31,7 @@ func TestGoblinVillageTextMatchesData(t *testing.T) {
 		t.Fatal("goblin_village missing from the pool")
 	}
 	m := meta["goblin_village"]
-	if c.Name != "Goblin Village" || m.NameVI != "Làng Goblin" || m.No != 35 || m.Rarity != "epic" || c.Faction != "goblin" {
+	if c.Name != "Goblin Village" || m.NameVI != "Làng Goblin" || m.No != 36 || m.Rarity != "epic" || c.Faction != "goblin" {
 		t.Errorf("name %q vi %q no %d rarity %q faction %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction)
 	}
 	if c.Type != engine.CardTypeSpell || c.Spell != engine.SpellEnvironment || c.Environment.ATK != 0 {
@@ -195,6 +195,25 @@ func TestGoblinVillageSpellOptions(t *testing.T) {
 		if got := r.ChoiceOptions(a, 0, card, cards.TriggerPerTurn); len(got) != 0 {
 			t.Errorf("%s: options %+v, want none", name, got)
 		}
+	}
+}
+
+// TestGoblinVillageLabelsFaceDownTrapWithoutName: an opponent's set trap is offered by its zone
+// ("Lá úp (ô N)", as Gust labels it), never by a name; ctx.spell_cards() already blanks it.
+func TestGoblinVillageLabelsFaceDownTrapWithoutName(t *testing.T) {
+	pool, r := loadReal(t)
+	card := pool["goblin_village"]
+	faceDown := engine.SpellRef{Player: 1, Zone: "2", FaceDown: true}
+	api := &recAPI{step: "spell:1", ownField: withGoblin(villageField, 1), spellCards: []engine.SpellRef{enemySpell, faceDown}}
+	got := r.ChoiceOptions(api, 0, card, cards.TriggerPerTurn)
+	want := []engine.ChoiceOption{{ID: "p1:1", Label: "Iron Sword (đối thủ)"}, {ID: "p1:2", Label: "Lá úp (ô 3) (đối thủ)"}, villageSkip}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("options %+v, want %+v", got, want)
+	}
+	// A face-down trap alone still opens the destroy branch.
+	api = &recAPI{step: "pick", ownField: withGoblin(villageField, 0), spellCards: []engine.SpellRef{faceDown}, maxField: 3}
+	if got := r.ChoiceOptions(api, 0, card, cards.TriggerPerTurn); !reflect.DeepEqual(got, []engine.ChoiceOption{villageDestroy, villageSkip}) {
+		t.Fatalf("pick options %+v with only a face-down enemy trap", got)
 	}
 }
 

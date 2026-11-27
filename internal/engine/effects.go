@@ -262,10 +262,37 @@ type Effects interface {
 	OnCast(api EffectAPI, owner PlayerID, card Card)
 }
 
-// AttackMod is a Khi tấn công modifier: added to the attacked monster's effective ATK and DEF
+// AttackMod is a battle modifier: TargetATK and TargetDEF (Khi tấn công) are added to the
+// attacked monster's effective ATK and DEF, AttackerATK (a trap) to the attacker's effective ATK,
 // for one battle, each result floored at 0. Each value is MinAttackMod..0.
 type AttackMod struct {
 	TargetATK, TargetDEF int
+	AttackerATK          int
+}
+
+// AttackSide is one monster of a declared attack as a trap sees it: its slot, card id, name,
+// faction ("" for a token) and, for the attacker, its effective ATK.
+type AttackSide struct {
+	Slot              int
+	ID, Name, Faction string
+	ATK               int
+}
+
+// AttackInfo is a declared attack: the attacker and the targeted monster, nil on a direct attack.
+type AttackInfo struct {
+	Attacker AttackSide
+	Target   *AttackSide
+}
+
+// TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
+// without it no trap ever fires.
+type TrapEffects interface {
+	// CanTrigger reports whether the owner's face-down trap may answer this attack. It must
+	// not change the game.
+	CanTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) bool
+	// OnTrigger runs when the owner fires the trap and returns its modifier for the battle
+	// (only AttackerATK is read). It must not change the game.
+	OnTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) AttackMod
 }
 
 // MinAttackMod is the lowest value of an AttackMod field.
@@ -293,6 +320,8 @@ const (
 	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
 	hookCast                      // an instant spell's cast: may draw, summon tokens, heal, pay HP (PayHP) and offer
 	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP) and the owner's own field (OwnField)
+	hookTrap                      // read-only: a trap's answer to an attack; returns its modifier
+	hookTrapGate                  // read-only: whether a set trap may answer an attack
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -340,7 +369,7 @@ type selfSource struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate || a.hook == hookTrap || a.hook == hookTrapGate {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -428,15 +457,24 @@ type SpellRef struct {
 	Zone   string // "0"-"2" (Phép/Bẫy slot) or ZoneEnv
 	ID     string
 	Name   string
+	// FaceDown is true for a set trap; its ID and Name are blank for both sides.
+	FaceDown bool
 }
 
 func (a effectAPI) SpellCards() []SpellRef {
 	var out []SpellRef
 	for p := PlayerID(0); p < 2; p++ {
 		for z, s := range a.g.spells[p] {
-			if s != nil {
-				out = append(out, SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name})
+			if s == nil {
+				continue
 			}
+			var ref SpellRef
+			if s.FaceDown {
+				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), FaceDown: true}
+			} else {
+				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name}
+			}
+			out = append(out, ref)
 		}
 		if env := a.g.envs[p]; env != nil {
 			out = append(out, SpellRef{Player: p, Zone: ZoneEnv, ID: env.ID, Name: env.Name})
@@ -498,6 +536,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed in on_attack", ErrBadToken)
 	case a.hook == hookCastGate:
 		return fmt.Errorf("%w: not allowed in can_cast", ErrBadToken)
+	case a.hook == hookTrap || a.hook == hookTrapGate:
+		return fmt.Errorf("%w: not allowed in a trap hook", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
@@ -779,7 +819,7 @@ func (a effectAPI) HasCard(zone Zone, id string) bool {
 		return false // only a private decision's options are hidden from the opponent
 	}
 	pile := a.pile(zone)
-	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id && !c.IsSpell() })
+	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id && c.IsMonster() })
 }
 
 func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) error {
@@ -799,7 +839,7 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 	case strings.HasSuffix(id, tokenIDSuffix):
 		return fmt.Errorf("%w: %q is a token", ErrBadSummon, id)
 	}
-	i := slices.IndexFunc(*pile, func(c Card) bool { return c.ID == id && !c.Token && !c.IsSpell() })
+	i := slices.IndexFunc(*pile, func(c Card) bool { return c.ID == id && !c.Token && c.IsMonster() })
 	if i < 0 {
 		return fmt.Errorf("%w: no %q in the %s", ErrBadSummon, id, zone)
 	}
@@ -835,8 +875,8 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 		return fmt.Errorf("%w: slot %d is not empty or out of range", ErrBadSummon, slot)
 	case stance != StanceAttack && stance != StanceDefense:
 		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
-	case gs.card.IsSpell():
-		return fmt.Errorf("%w: a spell is never summoned", ErrBadSummon)
+	case !gs.card.IsMonster():
+		return fmt.Errorf("%w: only a monster is summoned", ErrBadSummon)
 	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
 		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
 	}

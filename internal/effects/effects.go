@@ -49,17 +49,20 @@ const (
 	// hookGate is the optional activation gate of a per_turn effect: it returns whether the
 	// unit may activate now. It is read-only: only counter works there.
 	hookGate     = "can_activate"
-	hookCast     = "on_cast"  // an instant spell's cast
-	hookCastGate = "can_cast" // optional, read-only gate on casting an instant spell
+	hookCast     = "on_cast"    // an instant spell's cast
+	hookCastGate = "can_cast"   // optional, read-only gate on casting an instant spell
+	hookTrap     = "on_trigger" // a set trap's answer to an attack; returns its modifier; read-only
+	// hookTrapGate is the optional, read-only gate on a set trap answering an attack.
+	hookTrapGate = "can_trigger"
 	hookOptions  = "choice_options"
 	hookChoice   = "on_choice"
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -73,6 +76,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerTurnEnd:       hookTurnEnd,
 	cards.TriggerAttack:        hookAttack,
 	cards.TriggerCast:          hookCast,
+	cards.TriggerAttacked:      hookTrap,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -203,7 +207,7 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 			want[hook] = trigger
 		}
 	}
-	have, gate, castGate, err := triggerHooksDefined(proto)
+	have, gate, castGate, trapGate, err := triggerHooksDefined(proto)
 	if err != nil {
 		return err
 	}
@@ -212,6 +216,9 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	}
 	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
+	}
+	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) {
+		return fmt.Errorf("script defines %s but the card lists no %s effect", hookTrapGate, cards.TriggerAttacked)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -231,16 +238,17 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 }
 
 // triggerHooksDefined returns the trigger hooks the script defines, and whether it defines
-// the activation gate and the cast gate.
-func triggerHooksDefined(proto *lua.FunctionProto) ([]string, bool, bool, error) {
+// the activation gate, the cast gate and the trap gate.
+func triggerHooksDefined(proto *lua.FunctionProto) ([]string, bool, bool, bool, error) {
 	L, cancel := start(proto)
 	defer cancel()
 	if err := L.PCall(0, 0, nil); err != nil {
-		return nil, false, false, err
+		return nil, false, false, false, err
 	}
 	_, gate := L.GetGlobal(hookGate).(*lua.LFunction)
 	_, castGate := L.GetGlobal(hookCastGate).(*lua.LFunction)
-	return definedTriggerHooks(L), gate, castGate, nil
+	_, trapGate := L.GetGlobal(hookTrapGate).(*lua.LFunction)
+	return definedTriggerHooks(L), gate, castGate, trapGate, nil
 }
 
 // definedTriggerHooks lists the trigger hooks the script defines.
@@ -284,7 +292,7 @@ func checkHooks(proto *lua.FunctionProto) error {
 	if err != nil {
 		return err
 	}
-	for _, gate := range []string{hookGate, hookCastGate} {
+	for _, gate := range []string{hookGate, hookCastGate, hookTrapGate} {
 		if v := L.GetGlobal(gate); v != lua.LNil {
 			if _, isFn := v.(*lua.LFunction); !isFn {
 				return fmt.Errorf("%s must be a function", gate)
@@ -392,6 +400,66 @@ func (r *Runner) OnAttack(api engine.EffectAPI, owner engine.PlayerID, card engi
 	}
 	return mod
 }
+
+// CanTrigger runs the trap's can_trigger hook, the gate of its answer to a declared attack
+// (engine.TrapEffects); a trap without one may always answer. Same rules as CanCast: a boolean,
+// anything else, a script error or the deadline is logged (rate-limited) and counts as false.
+// ctx.event describes the attack. Read-only.
+func (r *Runner) CanTrigger(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.AttackInfo) bool {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return true
+	}
+	open := false
+	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.tokens, hookTrapGate, cards.TriggerAttacked, api, owner, card)
+		setEvent(L, ctx, ev)
+		return []lua.LValue{ctx}
+	}, func(L *lua.LState) error {
+		v, ok := L.Get(-1).(lua.LBool)
+		if !ok {
+			return fmt.Errorf("must return a boolean, got %s", L.Get(-1).String())
+		}
+		open = bool(v)
+		return nil
+	})
+	if errors.Is(err, errNoHook) {
+		return true
+	}
+	if err != nil {
+		r.logLimitedErr(card, s, hookTrapGate, err)
+		return false
+	}
+	return open
+}
+
+// OnTrigger runs the trap's on_trigger hook and returns its modifier for the battle. The hook
+// returns { attacker_atk = n } with n an integer from engine.MinAttackMod to 0 (a missing key
+// or an empty table is 0); any other result, a script error or the deadline is logged with
+// the card id (rate-limited) and gives no modifier. It is read-only.
+func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.AttackInfo) engine.AttackMod {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return engine.AttackMod{}
+	}
+	var mod engine.AttackMod
+	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerAttacked, api, owner, card)
+		setEvent(L, ctx, ev)
+		return []lua.LValue{ctx}
+	}, func(L *lua.LState) error {
+		m, err := triggerResult(L.Get(-1))
+		mod = m
+		return err
+	})
+	if err != nil {
+		r.logLimitedErr(card, s, hookTrap, err)
+		return engine.AttackMod{}
+	}
+	return mod
+}
+
+var _ engine.TrapEffects = (*Runner)(nil)
 
 // OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is
 // per_turn or from_graveyard; add_atk is allowed only for per_turn (the source is on the field).

@@ -80,7 +80,9 @@ local function spell_options(ctx, slot)
   if not still then return {} end
   local opts = {}
   for _, spell in ipairs(enemy_spells(ctx)) do
-    table.insert(opts, { id = "p" .. spell.player .. ":" .. spell.zone, label = spell.name .. " (đối thủ)" })
+    -- A face-down trap has no name to show: name the zone (players count them from 1), as Gust does.
+    local name = spell.face_down and ("Lá úp (ô " .. (tonumber(spell.zone) + 1) .. ")") or spell.name
+    table.insert(opts, { id = "p" .. spell.player .. ":" .. spell.zone, label = name .. " (đối thủ)" })
   end
   if #opts == 0 then return {} end
   table.insert(opts, { id = "skip", label = "Bỏ qua" })

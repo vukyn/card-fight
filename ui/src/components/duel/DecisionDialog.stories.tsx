@@ -1,7 +1,9 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CATALOG, KEYWORDS, card, slimeDecision } from "@/fixtures";
-import { DecisionDialog } from "@/components/duel";
+import { DecisionDialog, type DecisionDialogProps } from "@/components/duel";
+import type { Card, Decision, GameEvent, SpellSlot } from "@/types";
 
 const meta = {
 	title: "Duel/DecisionDialog",
@@ -109,5 +111,64 @@ export const GoblinQueenCardStep: Story = {
 		await expect(options(dialog)[1]).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onChoose).toHaveBeenCalledWith("card:goblin_warrior");
+	},
+};
+
+/** A trap window as the server sends it to the defender: a blank trap card, one option per firable trap, then skip. */
+const trapWindow: Decision = {
+	decider: 0,
+	card: { type: "trap" } as Card,
+	trigger: "attacked",
+	private: true,
+	window: "trap",
+	options: [
+		{ id: "trap:1", label: "Ancient Oath" },
+		{ id: "skip", label: "Bỏ qua" },
+	],
+};
+const declared: GameEvent = { seq: 40, turn: 4, player: 1, type: "declare", card: card("berserker"), slot: 0, target: card("dragon_whelp"), target_slot: 1 };
+const ownSpells: (SpellSlot | null)[] = [null, { card: card("ancient_oath"), equip_to: -1, face_down: true }, null];
+
+/** Takes its deadline when it mounts, so the countdown starts fresh however late the story runs. */
+function TrapWindowNow(props: DecisionDialogProps & { inMs: number }) {
+	const { inMs, ...rest } = props;
+	const [deadline] = useState(() => Date.now() + inMs);
+	return <DecisionDialog {...rest} deadline={deadline} />;
+}
+
+/**
+ * Claude declared an attack and you hold a trap that can answer it: titled "Phản hồi đòn tấn công", one line naming
+ * attacker → target, the trap's card beside the options, and a countdown to the automatic skip that stops at 0.
+ */
+export const TrapWindow: Story = {
+	args: { decision: trapWindow, declare: declared, spells: ownSpells },
+	render: (args) => <TrapWindowNow {...args} inMs={1600} />,
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi đòn tấn công" });
+		await expect(dialog.querySelector("[data-declare]")).toHaveTextContent("Berserker → Dragon Whelp");
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Ancient Oath", "Bỏ qua"]);
+		await expect(dialog.querySelector('[data-card="ancient_oath"]')).toHaveAttribute("data-size", "detail");
+		await expect(dialog).toHaveTextContent(/Tự bỏ qua sau [12]s/);
+		await waitFor(() => expect(dialog).toHaveTextContent("Tự bỏ qua sau 0s"), { timeout: 3000 });
+		// Never below zero.
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await expect(dialog).toHaveTextContent("Tự bỏ qua sau 0s");
+		// The keyboard is the effect dialog's: arrows walk, Esc does nothing, Enter picks once.
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{Escape}{ArrowDown}");
+		await expect(options(dialog)[1]).toHaveFocus();
+		await userEvent.keyboard("{Enter}{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledOnce();
+		await expect(args.onChoose).toHaveBeenCalledWith("skip");
+	},
+};
+
+/** No deadline (Claude's own window is never timed for you; an old server): no countdown at all; a direct attack names you. */
+export const TrapWindowNoDeadline: Story = {
+	args: { decision: trapWindow, declare: { ...declared, target: undefined, target_slot: undefined, detail: "direct" }, spells: ownSpells },
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi đòn tấn công" });
+		await expect(dialog.querySelector("[data-declare]")).toHaveTextContent("Berserker → bạn (tấn công trực tiếp)");
+		await expect(dialog.querySelector("[data-countdown]")).toBeNull();
 	},
 };

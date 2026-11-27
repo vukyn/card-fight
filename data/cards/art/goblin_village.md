@@ -1,4 +1,4 @@
-# Làng Goblin (`goblin_village`, `BAS-035`)
+# Làng Goblin (`goblin_village`, `BAS-036`)
 
 Lá Phép Môi trường, độ hiếm Sử thi, Phe Goblin: "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ." Ảnh nằm trong khung Lá Phép, có cửa sổ ảnh đỉnh vòm, nên cả ngôi làng được đặt ở giữa với khoảng trời trống phía trên.
 

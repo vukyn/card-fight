@@ -42,6 +42,7 @@ const rows: Row[] = [
   ["iron_sword", "Iron Sword", 0, 0, "common"],
   ["ancient_forest", "Ancient Forest", 0, 0, "rare"],
   ["gust", "Gust", 0, 0, "rare"],
+  ["ancient_oath", "Ancient Oath", 0, 0, "rare"],
 ];
 
 /** Spell kind per fixture card, as the server sends it (`type: "spell"`, atk/def 0); every other card is a monster. */
@@ -51,6 +52,9 @@ const SPELL_OF: Record<string, NonNullable<Card["spell"]>> = {
   ancient_forest: "environment",
   gust: "instant",
 };
+
+/** Trap fixture cards, as the server sends them (`type: "trap"`, atk/def 0). */
+const TRAPS: ReadonlySet<string> = new Set(["ancient_oath"]);
 
 /** Field spell data per fixture card, as the server sends it: display `text` (no effects) and the bonus. */
 const FIELD_SPELL: Record<string, Pick<Card, "text" | "equip" | "environment">> = {
@@ -86,6 +90,7 @@ const EFFECTS: Record<string, CardEffect[]> = {
   slime: [{ trigger: "destroyed", text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)." }],
   lucky_rummage: [{ trigger: "cast", text: "Bỏ 1 lá trên tay, rồi rút 2 lá." }],
   gust: [{ trigger: "cast", text: "Phá 1 lá Phép/Bẫy trên sân." }],
+  ancient_oath: [{ trigger: "attacked", text: "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó." }],
 };
 
 /** Faction per fixture card, as the server sends it (every other card, and every token, has no faction). */
@@ -102,6 +107,7 @@ const FACTION_OF: Record<string, string> = {
   treant: "forest",
   dragon_egg: "dragon",
   dragon_whelp: "dragon",
+  ancient_oath: "dragon",
   legendary_dragon: "dragon",
   squire: "knight",
   elite_swordsman: "knight",
@@ -124,13 +130,14 @@ const raw: CardInfo[] = rows.map(([id, name, atk, def, rarity, image], index) =>
   ...(COSTS[id] && { cost: COSTS[id] }),
   ...(FACTION_OF[id] && { faction: FACTION_OF[id] }),
   ...(SPELL_OF[id] && { type: "spell" as const, spell: SPELL_OF[id] }),
+  ...(TRAPS.has(id) && { type: "trap" as const }),
   ...FIELD_SPELL[id],
   series: { code: "BAS", name: "Basic" },
   no: index + 1,
   rarity,
   // Every style is listed; only the images differ, so any printing a story picks resolves. A spell
   // has the real data's printings only (normal and foil, no art yet).
-  printings: SPELL_OF[id] ? [{ style: "normal" as const }, { style: "foil" as const }] : STYLES.map((style) => ({ style, image })),
+  printings: SPELL_OF[id] || TRAPS.has(id) ? [{ style: "normal" as const }, { style: "foil" as const }] : STYLES.map((style) => ({ style, image })),
 }));
 
 /**
@@ -162,7 +169,7 @@ export const CATALOG: Record<string, CardInfo> = Object.fromEntries(
 export function card(id: string, printing?: PrintingStyle): Card {
   const c = CATALOG[id];
   if (!c) throw new Error(`unknown fixture card ${id}`);
-  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.effects && { effects: c.effects }), ...(c.cost && { cost: c.cost }), ...(c.faction && { faction: c.faction }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }), ...(c.type === "spell" && { type: "spell" as const, ...(c.spell && { spell: c.spell }) }), ...(c.text && { text: c.text }), ...(c.equip && { equip: c.equip }), ...(c.environment && { environment: c.environment }) };
+  const base: Card = { id: c.id, name: c.name, atk: c.atk, def: c.def, ...(c.effects && { effects: c.effects }), ...(c.cost && { cost: c.cost }), ...(c.faction && { faction: c.faction }), ...(c.self_destruct && { self_destruct: c.self_destruct }), ...(c.token && { token: true }), ...(c.type === "spell" && { type: "spell" as const, ...(c.spell && { spell: c.spell }) }), ...(c.type === "trap" && { type: "trap" as const }), ...(c.text && { text: c.text }), ...(c.equip && { equip: c.equip }), ...(c.environment && { environment: c.environment }) };
   return printing ? { ...base, printing } : base;
 }
 

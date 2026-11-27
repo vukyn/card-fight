@@ -20,6 +20,7 @@ func (g *Game) forceState(cur PlayerID, turn int) {
 	g.over = false
 	g.offers = nil
 	g.decision = nil
+	g.pendingAttack = nil
 	for p := 0; p < 2; p++ {
 		g.hands[p] = nil
 		g.fields[p] = make([]*Unit, g.rules.MaxField)

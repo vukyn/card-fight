@@ -6,6 +6,10 @@ import { cardLabel, frameType } from "@/utils";
 import { EquipMark } from "./EquipMark";
 import { SPELL_ZONE } from "./zone";
 
+// The card back's diamond lattice (`CardBack`), for the opponent's face-down strip.
+const BACK_LATTICE =
+	"repeating-linear-gradient(45deg, {colors.cardBack.pattern} 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, {colors.cardBack.pattern} 0 2px, transparent 2px 9px)";
+
 export interface SpellZoneProps {
 	/** 0-based Phép/Bẫy zone; shown 1-based in the accessible name. */
 	index: number;
@@ -22,11 +26,15 @@ export interface SpellZoneProps {
  * One Phép/Bẫy zone: a low strip as wide as a monster slot, so the row lines up under (or over)
  * the monsters. A card shows as its type emblem and name on the spell tone; the card itself is in
  * the detail panel. An equip carries the badge its monster carries too. An empty zone is a faint outline.
+ * A face-down card shows its name and an "úp" marker to its owner, and only a card back with "Lá úp" to the opponent.
  */
 export function SpellZone({ index, slot, equippedName, cursor = false, arriving = false }: SpellZoneProps) {
 	const card = slot?.card;
 	const equipped = card !== undefined && slot !== undefined && slot.equip_to >= 0;
-	const parts = [`Phép ${index + 1}`, card ? cardLabel(card) : "trống"];
+	// A face-down card: the owner still reads its name; the opponent's copy is blank and is never named.
+	const faceDown = card !== undefined && slot?.face_down === true;
+	const hidden = faceDown && !card.name;
+	const parts = [`Phép ${index + 1}`, hidden ? "Lá úp" : faceDown ? `${card.name}, đang úp` : card ? cardLabel(card) : "trống"];
 	if (equipped) parts.push(`trang bị cho Ô ${slot.equip_to + 1}${equippedName ? ` (${equippedName})` : ""}`);
 	// A spell or trap (the row is the Phép/Bẫy row); its frame tone colours the strip.
 	const type = card ? (frameType(card) ?? "spell") : "spell";
@@ -37,6 +45,7 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 			aria-current={cursor ? "true" : undefined}
 			data-spell-zone={index}
 			data-filled={card ? true : undefined}
+			data-face-down={faceDown ? (hidden ? "hidden" : "own") : undefined}
 			position="relative"
 			flexShrink={0}
 			align="center"
@@ -45,14 +54,20 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 			h={`${SPELL_ZONE.h}px`}
 			px="2"
 			rounded="md"
-			{...(card
-				? { bg: typeTone(type, "band"), borderWidth: "1.5px", borderColor: typeTone(type, "edge"), boxShadow: "0 2px 8px rgba(0, 0, 0, 0.45)" }
-				: { borderWidth: "1px", borderStyle: "dashed", borderColor: "table.zoneLine", opacity: 0.55 })}
+			{...(hidden
+				? { bg: "cardBack.bg", bgImage: BACK_LATTICE, borderWidth: "1.5px", borderColor: typeTone(type, "edge"), boxShadow: "0 2px 8px rgba(0, 0, 0, 0.45)" }
+				: card
+					? { bg: typeTone(type, "band"), borderWidth: "1.5px", borderColor: typeTone(type, "edge"), boxShadow: "0 2px 8px rgba(0, 0, 0, 0.45)" }
+					: { borderWidth: "1px", borderStyle: "dashed", borderColor: "table.zoneLine", opacity: 0.55 })}
 			{...(cursor && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 			{...(arriving && { animationName: "boardLand", animationDuration: `${EFFECT_MS}ms`, animationTimingFunction: "ease-out" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
-			{card ? (
+			{hidden ? (
+				<Text aria-hidden flex="1" textAlign="center" fontSize="xs" fontWeight="800" color={typeTone(type, "rim")} textShadow="0 1px 2px rgba(0, 0, 0, 0.8)">
+					Lá úp
+				</Text>
+			) : card ? (
 				<>
 					<Box aria-hidden display="contents">
 						<TypeEmblem card={card} type={type} size="hand" />
@@ -60,6 +75,11 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 					<Text aria-hidden flex="1" minW="0" truncate fontSize="xs" fontWeight="700" color={typeTone(type, "edge")}>
 						{card.name}
 					</Text>
+					{faceDown && (
+						<Text aria-hidden flexShrink={0} px="1" rounded="sm" fontSize="2xs" fontWeight="800" lineHeight="1.4" bg={typeTone(type, "edge")} color={typeTone(type, "ink")}>
+							úp
+						</Text>
+					)}
 					{equipped && (
 						// On the zone's corner, as on its monster's, so the name keeps the strip's width.
 						<Box aria-hidden position="absolute" top="-8px" right="-6px" zIndex="1" pointerEvents="none">

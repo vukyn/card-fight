@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -106,6 +107,102 @@ type Match struct {
 	chatFile  *os.File
 	chatState ChatStatus
 	onEntries []func([]Entry)
+
+	// The human's trap window timer. trapKey is the index in entries of the open event of the
+	// window it belongs to, so a timer that fires after its window closed finds a different key
+	// (or none) and does nothing. Tests replace afterFunc and now with fakes.
+	afterFunc    func(time.Duration, func()) stopper
+	now          func() time.Time
+	logger       *slog.Logger // reports errors of the timer's own plays, which have no caller
+	trapTimer    stopper
+	trapKey      int
+	trapDeadline time.Time
+}
+
+// stopper is the part of *time.Timer the trap window timer needs.
+type stopper interface{ Stop() bool }
+
+// TrapWindowTimeout is how long the human seat may leave a trap response window open before
+// the match declines it on their behalf. The agent seat has no timeout.
+const TrapWindowTimeout = 45 * time.Second
+
+// trapTimeoutReason is the reason stamped on the skip the match plays when the window times out.
+const trapTimeoutReason = "timeout"
+
+// DecisionDeadline is when the open trap window of p is skipped for it, or the zero time when
+// p has no timed window open.
+func (m *Match) DecisionDeadline(p engine.PlayerID) time.Time {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if p != m.Human || m.trapTimer == nil {
+		return time.Time{}
+	}
+	return m.trapDeadline
+}
+
+// humanTrapWindowLocked reports whether a trap response window decided by the human is open.
+func (m *Match) humanTrapWindowLocked() bool {
+	if _, over := m.g.Winner(); over || m.closed {
+		return false
+	}
+	d := m.g.View(m.Human).Decision
+	return d != nil && d.Window == "trap" && d.Decider == m.Human
+}
+
+// disarmTrapLocked stops the trap window timer, if any.
+func (m *Match) disarmTrapLocked() {
+	if m.trapTimer != nil {
+		m.trapTimer.Stop()
+	}
+	m.trapTimer = nil
+	m.trapDeadline = time.Time{}
+}
+
+// syncTrapTimerLocked runs after every state change, once es (the new entries) are appended:
+// it arms a timer when es opened a human trap window, keeps the running one while its window
+// stays open, and disarms it otherwise (answered, game over, closed).
+func (m *Match) syncTrapTimerLocked(es []Entry) {
+	if !m.humanTrapWindowLocked() {
+		m.disarmTrapLocked()
+		return
+	}
+	base := len(m.entries) - len(es)
+	open := -1
+	for i, e := range es {
+		if e.Type == engine.EvDecision && e.Detail == "open" && e.Player == m.Human && e.Trigger == engine.TriggerAttacked {
+			open = base + i
+		}
+	}
+	if open < 0 && m.trapTimer != nil {
+		return // the same window is still open
+	}
+	if open < 0 {
+		open = base // a window open without its event in es: key it to this change
+	}
+	m.disarmTrapLocked()
+	key := open
+	m.trapKey = key
+	m.trapDeadline = m.now().Add(TrapWindowTimeout)
+	m.trapTimer = m.afterFunc(TrapWindowTimeout, func() { m.trapTimeout(key) })
+}
+
+// trapTimeout declines the human's trap window keyed key, if that window is still open, through
+// the same path as any play. It waits for the match lock like any other caller.
+func (m *Match) trapTimeout(key int) {
+	m.mu.Lock()
+	if m.trapTimer == nil || m.trapKey != key || !m.humanTrapWindowLocked() {
+		m.mu.Unlock()
+		return
+	}
+	r, err := m.playLocked(m.Human, "choose:skip", trapTimeoutReason)
+	m.mu.Unlock()
+	if err != nil {
+		m.logger.Error("trap window timeout: apply skip", "match", m.ID, "seat", int(m.Human), "err", err)
+		return
+	}
+	if _, err := r.finish(); err != nil {
+		m.logger.Error("trap window timeout: answer recorded with an error", "match", m.ID, "seat", int(m.Human), "err", err)
+	}
 }
 
 // New wraps g, creates runDir and opens runDir/log.jsonl. Setup events already in
@@ -133,6 +230,7 @@ func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Matc
 		ID: id, Human: human, Agent: 1 - human, RunDir: runDir, mcpToken: hex.EncodeToString(raw[:]),
 		g: g, file: f, chatFile: cf, subs: map[int]chan Update{}, changed: make(chan struct{}),
 		chatState: ChatStatus{On: true},
+		afterFunc: func(d time.Duration, f func()) stopper { return time.AfterFunc(d, f) }, now: time.Now, logger: slog.Default(),
 	}
 	for _, e := range g.Log() {
 		m.entries = append(m.entries, Entry{Event: e})
@@ -170,6 +268,7 @@ func (m *Match) Close() error {
 		return nil
 	}
 	m.closed = true
+	m.disarmTrapLocked()
 	return errors.Join(m.file.Close(), m.chatFile.Close())
 }
 
@@ -209,14 +308,31 @@ func (m *Match) notifyLocked() {
 // of the same apply such as the next player's turn_start/draw. If the log write fails the action is still applied; entries and the error are both returned.
 func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error) {
 	m.mu.Lock()
+	r, err := m.playLocked(p, actionID, reason)
+	m.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	return r.finish()
+}
+
+// played is what a successful apply leaves to do once the match lock is released.
+type played struct {
+	es       []Entry
+	werr     error
+	entryCbs []func([]Entry)
+	overCbs  []func()
+}
+
+// playLocked applies actionID for p and records the result: entries, log.jsonl, broadcast,
+// waiters and the trap window timer. The callbacks it returns must run after m.mu is released.
+func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, error) {
 	if m.closed {
-		m.mu.Unlock()
-		return nil, ErrClosed
+		return played{}, ErrClosed
 	}
 	evts, err := m.g.Apply(p, actionID)
 	if err != nil {
-		m.mu.Unlock()
-		return nil, err
+		return played{}, err
 	}
 	es := make([]Entry, len(evts))
 	for i, e := range evts {
@@ -226,26 +342,30 @@ func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error
 		es[0].Reason = reason
 	}
 	m.entries = append(m.entries, es...)
-	werr := m.writeLocked(es)
+	r := played{es: es, werr: m.writeLocked(es)}
 	m.broadcastLocked(Update{Kind: "entries", Entries: append([]Entry(nil), es...)})
 	m.notifyLocked()
-	var cbs []func()
+	m.syncTrapTimerLocked(es)
 	if _, over := m.g.Winner(); over && !m.overDone {
 		m.overDone = true
-		cbs = m.onOver
+		r.overCbs = m.onOver
 	}
-	entryCbs := slices.Clone(m.onEntries)
-	m.mu.Unlock()
-	for _, fn := range entryCbs {
-		fn(append([]Entry(nil), es...))
+	r.entryCbs = slices.Clone(m.onEntries)
+	return r, nil
+}
+
+// finish runs the callbacks of a play, without the match lock, and returns its result.
+func (r played) finish() ([]Entry, error) {
+	for _, fn := range r.entryCbs {
+		fn(append([]Entry(nil), r.es...))
 	}
-	for _, fn := range cbs {
+	for _, fn := range r.overCbs {
 		fn()
 	}
-	if werr != nil {
-		return es, fmt.Errorf("log write: %w", werr)
+	if r.werr != nil {
+		return r.es, fmt.Errorf("log write: %w", r.werr)
 	}
-	return es, nil
+	return r.es, nil
 }
 
 func (m *Match) filterLocked(es []Entry, p engine.PlayerID) []Entry {

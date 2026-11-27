@@ -34,7 +34,8 @@ type PlayerView struct {
 	Decision *Decision `json:"decision,omitempty"`
 }
 
-func (g *Game) side(p PlayerID, withHand bool) SideView {
+// side builds p's side of the table as seen by viewer: a face-down card is blank unless p is the viewer.
+func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 	s := SideView{
 		HP:        g.hp[p],
 		DeckCount: len(g.decks[p]),
@@ -46,6 +47,9 @@ func (g *Game) side(p PlayerID, withHand bool) SideView {
 	for z, sp := range g.spells[p] {
 		if sp != nil {
 			c := *sp
+			if sp.FaceDown && p != viewer {
+				c.Card = blankTrap()
+			}
 			s.Spells[z] = &c
 		}
 	}
@@ -80,8 +84,8 @@ func (g *Game) View(p PlayerID) PlayerView {
 		Current:  g.current,
 		Actor:    g.Actor(),
 		Phase:    g.phase,
-		Me:       g.side(p, true),
-		Opponent: g.side(other(p), false),
+		Me:       g.side(p, p, true),
+		Opponent: g.side(other(p), p, false),
 		Over:     g.over,
 		Decision: g.viewDecision(p),
 	}
@@ -109,16 +113,24 @@ func cloneEvent(e Event) Event {
 		h := *e.HandIdx
 		e.HandIdx = &h
 	}
+	if e.TargetSlot != nil {
+		s := *e.TargetSlot
+		e.TargetSlot = &s
+	}
 	return e
 }
 
-// ViewEvents returns deep copies of evts with the other player's drawn card and returned hand index hidden.
+// ViewEvents returns deep copies of evts with the other player's drawn card, returned hand index and set card hidden.
 func ViewEvents(evts []Event, viewer PlayerID) []Event {
 	out := make([]Event, len(evts))
 	for i, e := range evts {
 		e = cloneEvent(e)
 		if e.Type == EvDraw && e.Player != viewer {
 			e.Card = nil
+		}
+		if e.Type == EvSet && e.Player != viewer && e.Card != nil {
+			c := blankTrap()
+			e.Card = &c
 		}
 		if e.Type == EvReturn && e.Player != viewer {
 			e.HandIdx = nil

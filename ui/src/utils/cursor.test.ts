@@ -87,6 +87,20 @@ describe("cursor", () => {
 		expect(sent.state.mode.kind).toBe("browse");
 	});
 
+	it("a hand trap's set is one Úp entry, sent at once with no zone step", () => {
+		const view = SCENARIOS.myMain1.view;
+		const set: Action = { ...castHand(1), id: "set:1", type: "set" };
+		const legal = [set, ...SCENARIOS.myMain1.legal.filter((a) => a.type === "end_turn")];
+		expect(cursorStops(view, legal).hand).toEqual([1]);
+		expect(actionsAt({ row: "hand", idx: 1 }, legal).map((a) => a.id)).toEqual(["set:1"]);
+		const ctx = { view, legal };
+		const opened = cursorReducer({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } }, "enter", ctx);
+		expect(opened.state.mode.kind === "menu" && opened.state.mode.actions.map((a) => a.id)).toEqual(["set:1"]);
+		const sent = cursorReducer(opened.state, "enter", ctx);
+		expect(sent.send).toBe("set:1");
+		expect(sent.state.mode.kind).toBe("browse");
+	});
+
 	it("a cast sits beside the summons of the same hand card", () => {
 		const s = SCENARIOS.myMain1;
 		const summons = actionsAt({ row: "hand", idx: 0 }, s.legal);

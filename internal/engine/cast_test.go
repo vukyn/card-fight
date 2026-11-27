@@ -375,3 +375,36 @@ func TestOwnFieldInCastGate(t *testing.T) {
 		t.Fatalf("own field %+v", got)
 	}
 }
+
+func TestTrapNeverSummoned(t *testing.T) {
+	g := setup(t)
+	g.effects = newCastFake("goblin_trap")
+	trap := Card{ID: "goblin_trap", Name: "Goblin Trap", Type: CardTypeTrap, Faction: "goblin"}
+	g.hands[0] = []Card{trap}
+	g.decks[0] = []Card{trap, {ID: "c1", Name: "C1", ATK: 1, DEF: 1}}
+
+	for _, a := range g.LegalActions(0) {
+		if a.Type == ActSummon && a.HandIdx == 0 {
+			t.Fatalf("trap listed as a summon: %s", a.ID)
+		}
+	}
+	if !trap.IsTrap() || trap.IsMonster() || !(Card{}).IsMonster() || !(Card{Type: "monster"}).IsMonster() {
+		t.Fatal("trap/monster classification")
+	}
+	if (Presence{Name: "Goblin Trap"}).Matches(trap) || (Presence{Contains: "Goblin"}).Matches(trap) || (Presence{Faction: "goblin"}).Matches(trap) {
+		t.Fatal("Presence matched a trap")
+	}
+	api := effectAPI{g: g, hook: hookChoice, owner: 0, slot: -1, trigger: TriggerCast, private: true}
+	if got := api.HandCards(Presence{Faction: "goblin"}, nil); len(got) != 0 {
+		t.Fatalf("HandCards faction: %v", got)
+	}
+	if api.HasCard(ZoneHand, "goblin_trap") {
+		t.Fatal("HasCard found a trap in hand")
+	}
+	if err := api.SummonCard(ZoneDeck, "goblin_trap", 0, StanceAttack); err == nil {
+		t.Fatal("SummonCard summoned a trap")
+	}
+	if len(g.decks[0]) != 2 || g.fields[0][0] != nil {
+		t.Fatal("refused SummonCard moved something")
+	}
+}

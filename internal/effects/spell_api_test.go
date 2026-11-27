@@ -119,7 +119,7 @@ func TestDestroySpellStillRaisesElsewhere(t *testing.T) {
 	}
 }
 
-// TestDestroySpellInPerTurnChoice: Lua API v17 allows destroy_spell in on_choice of a per_turn
+// TestDestroySpellInPerTurnChoice: Lua API v18 allows destroy_spell in on_choice of a per_turn
 // decision (an environment's or a field unit's activation).
 func TestDestroySpellInPerTurnChoice(t *testing.T) {
 	r, l := loadTriggers(t, strings.Replace(activateChoice, "%s", `ctx.destroy_spell(1, "env")`, 1), cards.TriggerPerTurn)

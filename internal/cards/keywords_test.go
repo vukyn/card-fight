@@ -6,7 +6,7 @@ import (
 )
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "turn_end", "attack", "undying", "recall", "cast"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "turn_end", "attack", "undying", "recall", "cast", "attacked"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -19,7 +19,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "turn_end", "attack", "undying", "recall", "cast"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "turn_end", "attack", "undying", "recall", "cast", "attacked"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -120,5 +120,23 @@ func TestKeywordsAllLive(t *testing.T) {
 		if c != wantConds[i] {
 			t.Errorf("condition %d = %v, want %v", i, c, wantConds[i])
 		}
+	}
+}
+
+func TestAttackedKeyword(t *testing.T) {
+	var found bool
+	for _, k := range LiveKeywords() {
+		if k.ID == "attacked" {
+			found = true
+			if k.Label != "Khi bị tấn công" || k.Color != "keyword.attacked" || k.InText || len(k.Conditions) != 0 {
+				t.Errorf("attacked = %+v", k)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("attacked keyword is not live")
+	}
+	if n := len(LiveKeywords()); n != 19 {
+		t.Errorf("live keywords = %d, want 19", n)
 	}
 }

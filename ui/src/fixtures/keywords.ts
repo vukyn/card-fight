@@ -74,4 +74,10 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.cast",
     explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.",
   },
+  {
+    id: "attacked",
+    label: "Khi bị tấn công",
+    color: "keyword.attacked",
+    explain: "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
+  },
 ];

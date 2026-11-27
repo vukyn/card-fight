@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
-import type { PlayerView, Scenario } from "@/types";
+import type { Card, PlayerView, Scenario } from "@/types";
+import { EFFECT_MS } from "@/consts";
 import { card, SCENARIOS, withSlot } from "@/fixtures";
 import type { BoardEffect } from "@/utils";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
@@ -387,6 +388,39 @@ export const SpellCast: Story = {
 		await expect(query(`${theirs} [data-card="ancient_forest"]`)).toBeNull();
 		await waitFor(() => expect(query(`${theirs} [data-card="ancient_forest"]`)).not.toBeNull());
 		await expectPlaysOnce(mine, "boardSummon");
+	},
+};
+
+// After both sets: your Ancient Oath face down in zone 0, Claude's blank card in zone 2.
+const oath = card("ancient_oath");
+const setDone: PlayerView = {
+	...battle.view,
+	me: { ...battle.view.me, hand: [card("goblin_scout"), card("long_name_hero")], hand_count: 2, spells: [{ card: oath, equip_to: -1, face_down: true }, null, null] },
+	opponent: { ...battle.view.opponent, spells: [null, null, { card: { type: "trap" } as Card, equip_to: -1, face_down: true }] },
+};
+const TRAP_SETS: BoardEffect[] = [
+	{ kind: "set", owner: "me", to: { row: "mySpells", idx: 0 }, card: oath, faceDown: false, handIdx: 1, handCount: 3 },
+	{ kind: "set", owner: "opponent", to: { row: "oppSpells", idx: 2 }, faceDown: true },
+];
+
+/**
+ * Traps set: yours flies face up from your hand to its Phép/Bẫy zone (you know what you set); Claude's flies as a card
+ * back the whole way and lands as the "Lá úp" strip, never showing a face.
+ */
+export const TrapSet: Story = {
+	args: { ...fromScenario(battle, setDone), effects: TRAP_SETS },
+	play: async () => {
+		const mine = '[data-effect="set"][data-owner="me"]';
+		await waitFor(() => expect(query(`${mine} [data-card="ancient_oath"]`)).not.toBeNull());
+		await expect(runs(query('[data-region="mySpells"] [data-spell-zone="0"]'), "boardLand")).toBe(true);
+		const theirs = '[data-effect="set"][data-owner="opponent"]';
+		await waitFor(() => expect(query(theirs)).not.toBeNull());
+		await expect(query(theirs)).toHaveAttribute("data-face-down", "true");
+		// Past the point where a cast turns face up, the set is still a back.
+		await new Promise((resolve) => setTimeout(resolve, EFFECT_MS * 0.75));
+		await expect(query(`${theirs} [data-card]`)).toBeNull();
+		await expect(query(`${theirs} [data-testid="card-back"]`)).not.toBeNull();
+		await expect(query('[data-region="oppSpells"] [data-spell-zone="2"]')).toHaveTextContent("Phép 3, Lá úp");
 	},
 };
 

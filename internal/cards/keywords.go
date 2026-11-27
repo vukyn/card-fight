@@ -49,6 +49,8 @@ var keywords = []Keyword{
 	{ID: "recall", Label: "Thu hồi", Color: "keyword.recall", Explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.", Live: true},
 	// Kích hoạt (RUL-011) is the trigger of an instant spell; only spells carry it.
 	{ID: "cast", Label: "Kích hoạt", Color: "keyword.cast", Explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.", Live: true},
+	// Khi bị tấn công (RUL-012) is the trigger of a trap; only traps carry it.
+	{ID: "attacked", Label: "Khi bị tấn công", Color: "keyword.attacked", Explain: "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

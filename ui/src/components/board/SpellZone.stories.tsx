@@ -1,0 +1,46 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Flex } from "@chakra-ui/react";
+import { expect, within } from "storybook/test";
+import { SpellZone } from "@/components/board";
+import { card } from "@/fixtures";
+import type { Card } from "@/types";
+
+const meta = {
+	title: "Board/SpellZone",
+	component: SpellZone,
+	// The zones sit on the dark duel table.
+	decorators: [
+		(Story) => (
+			<Flex role="list" p="6" bg="table.felt" justify="center" w="64">
+				<Story />
+			</Flex>
+		),
+	],
+} satisfies Meta<typeof SpellZone>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Your own set trap: its name, a small "úp" marker, and a name that says it is face down. */
+export const FaceDownOwn: Story = {
+	args: { index: 0, slot: { card: card("ancient_oath"), equip_to: -1, face_down: true } },
+	play: async ({ canvasElement }) => {
+		const zone = within(canvasElement).getByRole("listitem");
+		await expect(zone).toHaveAttribute("data-face-down", "own");
+		await expect(zone).toHaveTextContent("Phép 1, Ancient Oath, đang úp");
+		await expect(within(zone).getByText("Ancient Oath")).toBeVisible();
+		await expect(within(zone).getByText("úp")).toBeVisible();
+	},
+};
+
+/** Claude's set card: the server sends a blank `{type: "trap"}`, so only a card back and "Lá úp" show, never a name. */
+export const FaceDownOpponent: Story = {
+	args: { index: 2, slot: { card: { type: "trap" } as Card, equip_to: -1, face_down: true } },
+	play: async ({ canvasElement }) => {
+		const zone = within(canvasElement).getByRole("listitem");
+		await expect(zone).toHaveAttribute("data-face-down", "hidden");
+		await expect(zone).toHaveTextContent("Phép 3, Lá úp");
+		await expect(within(zone).getByText("Lá úp")).toBeVisible();
+		await expect(zone).not.toHaveTextContent("undefined");
+	},
+};

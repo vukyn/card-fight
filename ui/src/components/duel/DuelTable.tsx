@@ -271,6 +271,8 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (cursor.row === "mySpells" || cursor.row === "oppSpells") {
 		const zone = side.spells[cursor.idx];
 		if (!zone) return {};
+		// The opponent's face-down card is blank: nothing to show. Your own shows, marked face down.
+		if (zone.face_down) return cursor.row === "oppSpells" ? {} : { card: zone.card, note: "Đang úp" };
 		if (zone.equip_to < 0) return { card: zone.card };
 		const monster = side.field[zone.equip_to];
 		return { card: zone.card, note: `Trang bị cho Ô ${zone.equip_to + 1}${monster ? ` (${monster.card.name})` : ""}` };
@@ -373,7 +375,7 @@ export function DuelTable({
 	const protecting = (row: "myField" | "oppField") =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "protect" && effect.at.row === row ? [effect.at.idx] : []));
 	const arriving = (row: CursorPos["row"]) =>
-		reduced ? [] : (effects ?? []).flatMap((effect) => ((effect.kind === "summon" || effect.kind === "cast") && effect.to.row === row ? [effect.to.idx] : []));
+		reduced ? [] : (effects ?? []).flatMap((effect) => ((effect.kind === "summon" || effect.kind === "cast" || effect.kind === "set") && effect.to.row === row ? [effect.to.idx] : []));
 
 	const buttons: PhaseButton[] = PHASE_BUTTONS.map((button, index) => ({
 		key: button.key,
@@ -725,11 +727,12 @@ function TableHint({
 		content = "Agent đã dừng — khởi động lại ở panel bên phải";
 	} else if (decision && decision.decider !== view.you) {
 		hint = "deciding";
-		content = `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
+		// A trap window names no card: whether Claude holds a trap at all stays hidden.
+		content = decision.window === "trap" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
 	} else if (decision) {
 		hint = "decide";
 		strong = true;
-		content = `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
+		content = decision.window === "trap" ? "Phản hồi đòn tấn công: chọn trong hộp thoại" : `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
 	} else if (!myMove) {
 		content = "Claude đang suy nghĩ…";
 	} else {

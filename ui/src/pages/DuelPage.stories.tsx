@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
-import type { Action, ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
+import type { Action, Card, ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
 import { CATALOG, card, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
 import { DuelPage } from "@/pages";
@@ -995,6 +995,124 @@ export const OpponentDeciding: Story = {
 		await waitFor(() => expect(within(canvasElement).getByRole("log", { name: "Log ván" })).toHaveTextContent("Claude chọn: Tấn công, ô 1"));
 		await expect(dialog()).toBeNull();
 		await expect(canvasElement.querySelector('[data-hint="deciding"]')).toBeNull();
+	},
+};
+
+// Trap cards (RUL-012). Your Dragon Whelp with Ancient Oath set face down; Claude's Berserker, Claude to move.
+const oath = card("ancient_oath");
+const blankTrap = { type: "trap" } as Card;
+const trapHome: PlayerView = {
+	...claudeTurn,
+	phase: "main1",
+	me: { ...claudeTurn.me, field: slots(unit("dragon_whelp", 1)), spells: [{ card: oath, equip_to: -1, face_down: true }, null, null], discard: [] },
+	opponent: { ...claudeTurn.opponent, field: slots(null, unit("berserker", 2)), spells: [null, null, null] },
+};
+const trapFoeSet: PlayerView = { ...trapHome, opponent: { ...trapHome.opponent, spells: [null, null, { card: blankTrap, equip_to: -1, face_down: true }] } };
+const trapWindowOpen: PlayerView = {
+	...trapFoeSet,
+	phase: "battle",
+	actor: 0,
+	decision: {
+		decider: 0,
+		card: blankTrap,
+		trigger: "attacked",
+		private: true,
+		window: "trap",
+		options: [
+			{ id: "trap:0", label: "Ancient Oath" },
+			{ id: "skip", label: "Bỏ qua" },
+		],
+	},
+};
+// The Oath fired: the Berserker fought at 6 − 3 = 3 ATK into the Whelp's 7 and was destroyed.
+const trapFired: PlayerView = {
+	...trapWindowOpen,
+	actor: 1,
+	decision: undefined,
+	me: { ...trapWindowOpen.me, spells: [null, null, null], discard: [oath] },
+	opponent: { ...trapWindowOpen.opponent, field: slots(), discard: [card("berserker")] },
+};
+const trapDialog = () => within(document.body).queryByRole("dialog", { name: "Phản hồi đòn tấn công" });
+
+/**
+ * Claude sets a card (face down, never named), then attacks your Dragon Whelp. The replay shows the declared attack
+ * before the trap window opens; the dialog names attacker → target and counts down; Enter fires Ancient Oath and the
+ * log reads the trap and the attacker's ATK cut.
+ */
+export const TrapSetAndFire: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(trapHome, []));
+		step([ev(40, { turn: 4, player: 1, type: "set", card: blankTrap, zone: "2", reason: "Úp một lá." })], trapFoeSet, []);
+		transport.emit({
+			type: "entries",
+			entries: [
+				ev(41, { turn: 4, player: 1, type: "declare", card: card("berserker"), slot: 1, target: card("dragon_whelp"), target_slot: 0, reason: "Đánh rồng." }),
+				ev(42, { turn: 4, player: 0, type: "decision", card: blankTrap, detail: "open", trigger: "attacked" }),
+			],
+		});
+		transport.emit({ type: "state", view: trapWindowOpen, legal: legalFor(trapWindowOpen), decision_deadline: Date.now() + 45_000 });
+
+		// The steps are queued: the dialog stays shut while the replay shows the set, then the declared attack.
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Đang phát lại nước của Claude"));
+		await expect(trapDialog()).toBeNull();
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Claude úp một lá"), { timeout: 4000 });
+		await expect(canvasElement.querySelector('[data-region="oppSpells"] [data-spell-zone="2"]')).toHaveTextContent("Phép 3, Lá úp");
+		await waitFor(() => expect(log).toHaveTextContent("Claude: Berserker tuyên bố tấn công Dragon Whelp"), { timeout: 4000 });
+
+		const open = await within(document.body).findByRole("dialog", { name: "Phản hồi đòn tấn công" }, { timeout: 4000 });
+		await expect(log).toHaveTextContent("Chờ Bạn phản hồi đòn tấn công");
+		await expect(open.querySelector("[data-declare]")).toHaveTextContent("Berserker → Dragon Whelp");
+		await expect(open).toHaveTextContent(/Tự bỏ qua sau 4[45]s/);
+		await expect(hint(canvasElement)).toHaveTextContent("Phản hồi đòn tấn công: chọn trong hộp thoại");
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Ancient Oath" })).toHaveFocus());
+		await userEvent.keyboard("t{Enter}");
+		await expect(plays()).toEqual(["choose:trap:0"]);
+
+		step(
+			[
+				ev(43, { turn: 4, player: 0, type: "decision", card: blankTrap, detail: "trap:0", trigger: "attacked", label: "Ancient Oath" }),
+				ev(44, { turn: 4, player: 0, type: "trap", card: oath, zone: "0" }),
+				ev(45, { turn: 4, player: 0, type: "effect", card: oath, detail: "attacked" }),
+				ev(46, { turn: 4, player: 1, type: "attack", card: card("berserker"), target: card("dragon_whelp"), attacker_mod: -3 }),
+				ev(47, { turn: 4, player: 1, type: "destroy", card: card("berserker") }),
+			],
+			trapFired,
+			[],
+		);
+		await waitFor(() => expect(trapDialog()).toBeNull());
+		await waitFor(() => expect(log).toHaveTextContent("Bạn kích hoạt bẫy Ancient Oath"), { timeout: 4000 });
+		await expect(log).toHaveTextContent("Claude: Berserker tấn công Dragon Whelp (ATK −3 do bẫy)");
+		await expect(log).toHaveTextContent("Bạn chọn: Ancient Oath");
+	},
+};
+
+// Your Wolf Pup attacks; Claude holds a face-down card and its trap window is open.
+const foeTrapWindow: PlayerView = {
+	...main1.view,
+	phase: "battle",
+	actor: 1,
+	me: { ...main1.view.me, field: slots(unit("wolf_pup", 1)) },
+	opponent: { ...main1.view.opponent, field: slots(unit("slime", 2)), spells: [{ card: blankTrap, equip_to: -1, face_down: true }, null, null] },
+	decision: { decider: 1, card: blankTrap, trigger: "attacked", private: true, window: "trap", options: [] },
+};
+
+/** Claude weighs its trap window on your attack: the status line names no card, and no dialog opens for you. */
+export const OpponentTrapWindow: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot({ ...foeTrapWindow, actor: 0, decision: undefined }));
+		step(
+			[
+				ev(50, { type: "declare", card: card("wolf_pup"), slot: 0, target: card("slime"), target_slot: 0 }),
+				ev(51, { player: 1, type: "decision", card: blankTrap, detail: "open", trigger: "attacked" }),
+			],
+			foeTrapWindow,
+			[],
+		);
+		await waitFor(() => expect(hint(canvasElement)).toHaveTextContent("Claude đang cân nhắc phản hồi…"));
+		await expect(hint(canvasElement)).not.toHaveTextContent("undefined");
+		await expect(trapDialog()).toBeNull();
+		await expect(within(canvasElement).getByRole("log", { name: "Log ván" })).toHaveTextContent("Chờ Claude phản hồi đòn tấn công");
 	},
 };
 

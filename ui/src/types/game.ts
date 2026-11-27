@@ -38,7 +38,8 @@ export interface Card {
   token?: boolean;
   /**
    * `spell` for a Lá Phép, `trap` for a Lá Bẫy (neither shows ATK/DEF; atk/def are 0). `/api/cards` sends `monster` for a
-   * monster or token; duel views omit it for a monster. No card is a `trap` yet (RUL-012); the faces already draw one.
+   * monster or token; duel views omit it for a monster. The opponent's face-down trap arrives as `{type: "trap"}` alone
+   * (no id, name or printing).
    */
   type?: "monster" | "spell" | "trap";
   /**
@@ -58,6 +59,8 @@ export interface Card {
 export interface SpellSlot {
   card: Card;
   equip_to: number;
+  /** A set trap, face down: the owner's view still names it, the opponent's carries only `{type: "trap"}`. Absent when face up. */
+  face_down?: true;
 }
 
 /**
@@ -152,6 +155,11 @@ export interface Decision {
   options: ChoiceOption[];
   /** The opponent decides privately: `options` is empty and nothing is shown to the other seat. */
   private?: boolean;
+  /**
+   * An engine-built response window instead of a card's effect: `trap` asks the defender whether to fire a set
+   * trap against the attack just declared (`card` is then a blank `{type: "trap"}`). Absent for an effect's decision.
+   */
+  window?: "trap";
 }
 
 export interface PlayerView {
@@ -182,6 +190,8 @@ export type ActionType =
   | "activate"
   /** Cast a spell from the hand (`cast:<hand>`); only in your own Main 1 / Main 2. */
   | "cast"
+  /** Set a trap face down from the hand (`set:<hand>`) in the lowest free Phép/Bẫy zone; no zone step. */
+  | "set"
   /** The coin-toss winner's choice in the setup phase: `order:first` / `order:second`. */
   | "order";
 
@@ -225,8 +235,12 @@ export interface GameEvent {
   normal?: boolean;
   /** Attack events: ATK/DEF change the target takes for this battle, e.g. "-2/-2" (Dark Knight). */
   mod?: string;
-  /** Spell zone of a field spell's `cast` / `destroy` event: a Phép/Bẫy slot "0".."2" or "env"; absent everywhere else. */
+  /** Spell zone of a field spell's `cast` / `destroy` event, a `set` or a fired `trap`: a Phép/Bẫy slot "0".."2" or "env"; absent everywhere else. */
   zone?: string;
+  /** `declare` events: the defender's field slot (absent on a direct attack, which has `detail` "direct"). */
+  target_slot?: number;
+  /** `attack` events: what a trap changed the attacker's ATK by for this battle (negative); absent when 0. */
+  attacker_mod?: number;
   reason?: string;
 }
 

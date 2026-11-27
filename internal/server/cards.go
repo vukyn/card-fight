@@ -32,7 +32,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		NameVI       string          `json:"name_vi,omitempty"` // Vietnamese name, shown only in the catalog detail
 		ATK          int             `json:"atk"`
 		DEF          int             `json:"def"`
-		Type         string          `json:"type"`             // card kind: "monster" (tokens included) or "spell"
+		Type         string          `json:"type"`             // card kind: "monster" (tokens included), "spell" or "trap"
 		Spell        string          `json:"spell,omitempty"`  // spell kind; omitted for a monster
 		Series       *cards.Series   `json:"series,omitempty"` // nil for a token
 		No           int             `json:"no,omitempty"`
