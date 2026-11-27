@@ -16,7 +16,10 @@ type Game struct {
 	spells [2][]*SpellSlot
 	// envs is each player's environment zone; nil = empty.
 	envs [2]*Card
-	hp   [2]int
+	// envUsed marks, per player, that the environment's per_turn effect was activated this turn.
+	// Reset at the owner's turn start and whenever the zone receives a new card or empties.
+	envUsed [2]bool
+	hp      [2]int
 
 	turn     int
 	current  PlayerID

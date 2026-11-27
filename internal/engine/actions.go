@@ -18,7 +18,7 @@ const (
 	ActEndTurn      ActionType = "end_turn"
 	ActDiscard      ActionType = "discard"
 	ActChoose       ActionType = "choose" // answers the open decision; id "choose:<option id>"
-	// ActActivate activates a Mỗi lượt or Dưới mộ effect: "activate:field:<slot>" or "activate:grave:<idx>".
+	// ActActivate activates a Mỗi lượt or Dưới mộ effect: "activate:field:<slot>", "activate:grave:<idx>" or "activate:env".
 	ActActivate ActionType = "activate"
 	// ActOrder is the coin-toss winner's choice in the setup phase: "order:first" or "order:second".
 	ActOrder ActionType = "order"
@@ -103,6 +103,9 @@ func (g *Game) activateActions(p PlayerID) []Action {
 		return nil
 	}
 	var acts []Action
+	if g.envActivatable(p) {
+		acts = append(acts, newAction("activate:env", ActActivate))
+	}
 	for i, u := range g.fields[p] {
 		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) || !g.gateOpen(p, i, u) {
 			continue
@@ -122,6 +125,20 @@ func (g *Game) activateActions(p PlayerID) []Action {
 	return acts
 }
 
+// envActivatable reports whether p's environment may activate its per_turn effect now: a card is
+// in the zone, it has a loaded per_turn effect, it was not used this turn and its gate is open.
+func (g *Game) envActivatable(p PlayerID) bool {
+	env := g.envs[p]
+	if env == nil || g.envUsed[p] || !g.activatable(*env, TriggerPerTurn) {
+		return false
+	}
+	gate, ok := g.effects.(ActivationGate)
+	if !ok {
+		return true
+	}
+	return gate.CanActivate(effectAPI{g: g, hook: hookGate, owner: p, card: *env, slot: -1, trigger: TriggerPerTurn}, p, *env)
+}
+
 // gateOpen asks the Effects' ActivationGate, if any, whether p's unit in slot may activate its
 // per_turn effect now. The gate's api answers only Counter.
 func (g *Game) gateOpen(p PlayerID, slot int, u *Unit) bool {
@@ -137,9 +154,18 @@ func (g *Game) activatable(c Card, trigger string) bool {
 	return !c.Token && c.HasTrigger(trigger) && g.effects.Handles(c.ID)
 }
 
-// activate runs an activation: it marks the unit or the graveyard index used, emits activate
+// activate runs an activation: it marks the unit, the environment or the graveyard index used, emits activate
 // then effect, and calls OnActivate. A graveyard card stays where it is.
 func (g *Game) activate(p PlayerID, act *Action) {
+	if act.ID == "activate:env" {
+		// The environment has no unit: slot -1, no unit, so unit-bound API calls refuse.
+		g.envUsed[p] = true
+		c := *g.envs[p]
+		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Zone: ZoneEnv})
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
+		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		return
+	}
 	if act.FieldIdx >= 0 {
 		u := g.fields[p][act.FieldIdx]
 		u.Activated = true

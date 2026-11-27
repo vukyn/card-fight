@@ -71,7 +71,7 @@ func TestSpellKindValidated(t *testing.T) {
 	cases := map[string]struct{ yml, want string }{
 		"no spell kind":    {strings.Replace(spellCard(""), "    spell: instant\n", "", 1), "needs spell"},
 		"equip":            {strings.Replace(spellCard(""), "spell: instant", "spell: equip", 1), "cannot have effects"},
-		"environment":      {strings.Replace(spellCard(""), "spell: instant", "spell: environment", 1), "cannot have effects"},
+		"environment":      {strings.Replace(spellCard(""), "spell: instant", "spell: environment", 1), "may only use trigger"},
 		"bogus kind":       {strings.Replace(spellCard(""), "spell: instant", "spell: bogus", 1), "bogus"},
 		"spell on monster": {spellHeader + monsterBody + "    spell: instant\n", "not a spell"},
 		"bogus type":       {spellHeader + monsterBody + "    type: bogus\n", "bogus"},
@@ -147,6 +147,44 @@ func TestEnvironmentLoaded(t *testing.T) {
 	// faction is optional
 	if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("environment", "    environment: {atk: 9}\n", textLine))); err != nil {
 		t.Fatal(err)
+	}
+}
+
+const perTurnEffects = "    effects:\n      script: x.lua\n      list: [{trigger: per_turn, text: \"Rút 1 lá.\"}]\n"
+
+func TestEnvironmentWithEffectLoaded(t *testing.T) {
+	// per_turn effect, no environment block at all
+	pool, meta, _, err := LoadPool(tokenDir(t, fieldSpell("environment", "", textLine+perTurnEffects)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := pool["x"]; c.Environment.ATK != 0 || !c.HasTrigger(TriggerPerTurn) {
+		t.Fatalf("card = %+v", c)
+	}
+	if m := meta["x"].Effects; m == nil || m.Script != "x.lua" {
+		t.Fatalf("meta = %+v", m)
+	}
+	// atk and effect together
+	pool, _, _, err = LoadPool(tokenDir(t, fieldSpell("environment", envData, textLine+perTurnEffects)))
+	if err != nil || pool["x"].Environment.ATK != 1 {
+		t.Fatalf("both: %v %+v", err, pool["x"])
+	}
+}
+
+func TestEnvironmentEffectsValidated(t *testing.T) {
+	cases := map[string]string{
+		"kill trigger":     fieldSpell("environment", "", textLine+strings.Replace(perTurnEffects, "per_turn", "kill", 1)),
+		"cast trigger":     fieldSpell("environment", "", textLine+strings.Replace(perTurnEffects, "per_turn", "cast", 1)),
+		"no script":        fieldSpell("environment", "", textLine+strings.Replace(perTurnEffects, "script: x.lua\n      ", "", 1)),
+		"effects atk 0":    fieldSpell("environment", "    environment: {atk: 0}\n", textLine+perTurnEffects),
+		"effects atk 10":   fieldSpell("environment", "    environment: {atk: 10}\n", textLine+perTurnEffects),
+		"no atk no effect": fieldSpell("environment", "    environment: {faction: forest}\n", textLine),
+	}
+	for name, yml := range cases {
+		_, _, _, err := LoadPool(tokenDir(t, yml))
+		if err == nil || !strings.Contains(err.Error(), `card "x"`) {
+			t.Errorf("%s: err = %v", name, err)
+		}
 	}
 }
 
