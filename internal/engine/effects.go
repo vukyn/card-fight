@@ -100,6 +100,10 @@ type EffectAPI interface {
 	// SpellCards lists the Phép/Bẫy and environment cards on both fields, public and read-only,
 	// in every hook: player 0 then 1, zones "0", "1", "2", then "env". The slice is a fresh copy.
 	SpellCards() []SpellRef
+	// GraveCards lists the monsters in the owner's own graveyard that match (Presence.Matches, so
+	// never a spell or trap): the first card of each distinct id, oldest first. The graveyard is
+	// public, so it answers in every hook (EFX-049). The slice is a fresh copy.
+	GraveCards(match Presence) []Card
 	// DestroySpell sends the spell card in player p's zone ("0"-"2" or "env") to its owner's
 	// graveyard with a destroy event carrying the zone. It works only inside OnChoice of a
 	// decision a cast offered; anywhere else, a bad player or zone, or an empty zone is an error
@@ -435,6 +439,20 @@ func (a effectAPI) HandCards(match Presence, except []string) []Card {
 	var out []Card
 	for _, c := range a.g.hands[a.owner] {
 		if !match.Matches(c) || slices.Contains(except, c.Name) || slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
+			continue
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func (a effectAPI) GraveCards(match Presence) []Card {
+	if !validPlayer(a.owner) {
+		return nil
+	}
+	var out []Card
+	for _, c := range a.g.discard[a.owner] {
+		if !match.Matches(c) || slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
 			continue
 		}
 		out = append(out, c)
