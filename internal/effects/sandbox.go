@@ -53,7 +53,8 @@ import (
 // blank id and name for both sides) and on_trigger's result { attacker_atk = -9..0 }.
 //
 // Lua API v18: v17 plus ctx.destroy_spell(player, zone) in on_choice of a per_turn decision too
-// (an environment's activation runs per_turn with no source unit, so unit-bound calls refuse).
+// (an environment's activation runs per_turn with no source unit, so unit-bound calls refuse),
+// and ctx.sacrifice(slot) in such a decision: with no source unit there is no own slot to exclude.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
