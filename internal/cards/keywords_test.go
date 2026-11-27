@@ -6,7 +6,7 @@ import (
 )
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_end", "attack", "heal", "equip_destroyed", "undying", "recall", "cast", "attacked", "opp_summon"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_start", "turn_end", "attack", "heal", "equip_destroyed", "undying", "recall", "cast", "attacked", "opp_summon"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -19,7 +19,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_end", "attack", "heal", "equip_destroyed", "undying", "recall", "cast", "attacked", "opp_summon"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_start", "turn_end", "attack", "heal", "equip_destroyed", "undying", "recall", "cast", "attacked", "opp_summon"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -92,7 +92,15 @@ func TestKeywordsAllLive(t *testing.T) {
 	if TriggerOnField != "on_field" || !slices.Contains(Triggers, TriggerOnField) {
 		t.Errorf("trigger %q, triggers %v", TriggerOnField, Triggers)
 	}
-	te := live[15]
+	ts := live[15]
+	if ts.ID != "turn_start" || ts.Label != "Đầu lượt" || ts.Color != "keyword.turn_start" || ts.InText || !ts.Live || len(ts.Conditions) != 0 ||
+		ts.Explain != "Kích hoạt ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái này còn trên field." {
+		t.Errorf("turn_start = %+v", ts)
+	}
+	if TriggerTurnStart != "turn_start" || !slices.Contains(Triggers, TriggerTurnStart) {
+		t.Errorf("trigger %q, triggers %v", TriggerTurnStart, Triggers)
+	}
+	te := live[16]
 	if te.ID != "turn_end" || te.Label != "Cuối lượt" || te.Color != "keyword.turn_end" || te.InText || len(te.Conditions) != 0 ||
 		te.Explain != "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field." {
 		t.Errorf("turn_end = %+v", te)
@@ -100,7 +108,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	if TriggerTurnEnd != "turn_end" || !slices.Contains(Triggers, TriggerTurnEnd) {
 		t.Errorf("trigger %q, triggers %v", TriggerTurnEnd, Triggers)
 	}
-	at := live[16]
+	at := live[17]
 	if at.ID != "attack" || at.Label != "Khi tấn công" || at.Color != "keyword.attack" || at.InText || len(at.Conditions) != 0 ||
 		at.Explain != "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận." || !at.Live {
 		t.Errorf("attack = %+v", at)
@@ -108,7 +116,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	if TriggerAttack != "attack" || !slices.Contains(Triggers, TriggerAttack) {
 		t.Errorf("trigger %q, triggers %v", TriggerAttack, Triggers)
 	}
-	hl := live[17]
+	hl := live[18]
 	if hl.ID != "heal" || hl.Label != "Khi hồi máu" || hl.Color != "keyword.heal" || hl.InText || len(hl.Conditions) != 0 || !hl.Live ||
 		hl.Explain != "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn." {
 		t.Errorf("heal = %+v", hl)
@@ -116,7 +124,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	if !slices.Contains(Triggers, TriggerHeal) {
 		t.Errorf("heal is not a trigger: %v", Triggers)
 	}
-	ud, rc := live[19], live[20] // equip_destroyed (EFX-048) sits at 18
+	ud, rc := live[20], live[21] // equip_destroyed (EFX-048) sits at 19
 	if ud.ID != "undying" || ud.Label != "Bất tử" || ud.Color != "keyword.undying" || ud.InText || !ud.Live ||
 		ud.Explain != "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá." {
 		t.Errorf("undying = %+v", ud)
@@ -149,8 +157,8 @@ func TestAttackedKeyword(t *testing.T) {
 	if !found {
 		t.Fatal("attacked keyword is not live")
 	}
-	if n := len(LiveKeywords()); n != 24 {
-		t.Errorf("live keywords = %d, want 24", n)
+	if n := len(LiveKeywords()); n != 25 {
+		t.Errorf("live keywords = %d, want 25", n)
 	}
 }
 

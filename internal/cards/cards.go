@@ -105,6 +105,8 @@ const (
 	TriggerOnField = engine.TriggerOnField
 	// TriggerTurnEnd: runs at the start of the owner's End phase while the monster is on the field.
 	TriggerTurnEnd = engine.TriggerTurnEnd
+	// TriggerTurnStart: runs at the owner's turn start, after the draw, while the monster is on the field (EFX-050).
+	TriggerTurnStart = engine.TriggerTurnStart
 	// TriggerAttack: runs when the monster attacks a monster, before the battle.
 	TriggerAttack = engine.TriggerAttack
 	// TriggerCast: the effect of an instant spell, run when it is cast. Spells only.
@@ -122,7 +124,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerEquipDestroyed}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerEquipDestroyed}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".

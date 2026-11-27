@@ -75,6 +75,30 @@ func (g *Game) turnEnd() {
 	}
 }
 
+// turnStart fires the Đầu lượt effect (EFX-050) of each of the current player's field monsters
+// with trigger turn_start, in slot order, after the draw and before Main 1. Tokens never fire, a
+// unit an earlier hook removed is skipped, and game over stops it. Nothing runs, and no effect
+// event is logged, unless Effects implements TurnStartEffects.
+func (g *Game) turnStart() {
+	ts, ok := g.effects.(TurnStartEffects)
+	if !ok {
+		return
+	}
+	p := g.current
+	units := slices.Clone(g.fields[p])
+	for slot, u := range units {
+		if g.over {
+			return
+		}
+		if u == nil || g.fields[p][slot] != u || u.Card.Token || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) {
+			continue
+		}
+		c := u.Card
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnStart})
+		ts.OnTurnStart(effectAPI{g: g, hook: hookTurnStart, owner: p, card: c, slot: slot, unit: u, trigger: TriggerTurnStart}, p, c)
+	}
+}
+
 // drawPhase resets per-turn flags, draws one card and moves to main1; an empty deck loses.
 func (g *Game) drawPhase() {
 	g.summoned = false
@@ -102,6 +126,10 @@ func (g *Game) drawPhase() {
 			g.gameOver(other(g.current), "deck_out")
 			return
 		}
+	}
+	g.turnStart()
+	if g.over {
+		return
 	}
 	g.enterPhase(PhaseMain1)
 }

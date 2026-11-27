@@ -10,6 +10,7 @@ local GOBLINS = {
   { id = "goblin_warrior", name = "Goblin Warrior" },
   { id = "goblin_elder", name = "Goblin Elder" },
   { id = "baby_goblin", name = "Baby Goblin" },
+  { id = "goblin_drummer", name = "Goblin Drummer" },
 }
 
 function can_cast(ctx)

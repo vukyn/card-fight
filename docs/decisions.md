@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-050`
+
+**A monster can trigger at its owner's turn start (`turn_start`, "Đầu lượt", hook `on_turn_start`, Lua API v28); Goblin Drummer is the first card.** ~~Effects cannot trigger at a phase start.~~
+
+Split from `EFX-039` on 2026-11-27, built 2026-11-28. No spec: the owner's three answers were the design.
+- **Owner decisions (2026-11-28):** only the owner's own turn start (not every phase, not the opponent's turn start); the hook has **Cuối lượt's powers** (`draw`, `summon_token`, one-argument `add_counter`, `heal`, `damage`, the getters; no `offer`); ship one card with it, Goblin Drummer (picked over Moss Spirit and Knight Quartermaster).
+- **Rules:** monsters only (the loader already refuses a non-spell trigger on a spell or trap). After the draw (a deck-out loss comes first) and before Main 1, for the current player's field units that list it, in slot order; tokens never fire; a unit an earlier hook removed is skipped; game over stops the rest and Main 1 never opens. Events: `effect` (`detail` `turn_start`), then what the hook does. Engine: `turnStart` in `drawPhase`, the optional `engine.TurnStartEffects` (absent = nothing fires, no event), `hookTurnStart` allowed where `hookTurnEnd` is (`AddCounter`, `Heal`, `Damage`; `Draw` and `SummonToken` by their deny lists).
+- **Rulings (mine):** the card number is 55 and the Lua API v28, because Vine Trap (`EFX-034`, no 54, v27) merged first; the label "Đầu lượt" and its explain; no `ctx.attacked` (meaningless before Main 1); the theme colour `keyword.turn_start` dawn orange (`#9a4a0a` / `#fdba74`), close to Bất tử's flame orange, easy to change; Goblin Drummer's stats and text are my proposal the owner picked (1/2 common, "Gây 1 sát thương cho đối thủ."); it joins Goblin Rally's id list, which a test pins to every Goblin monster but King and Queen. Art `goblin_drummer.webp` (normal, foil), record `data/cards/art/goblin_drummer.md`.
+- Guards: `internal/engine/turn_start_test.go` (order after the draw, Cuối lượt's powers, lethal damage stops Main 1, tokens and the missing interface, deck-out first; mutation-checked), `internal/effects/turn_start_test.go`, `internal/effects/goblin_drummer_test.go`, `TestTurnStartLoadsOnMonsterOnly` and the keyword pins (`internal/cards`), `TestKeywordsEndpoint` (25), `TestGoblinRallyIDsMatchPool`, `TestPromptTurnStart`, the HowToPlay `Keywords` chip list.
+
 ## `WEB-020`
 
 **The two continuous-spell UI gaps are closed.** ~~Two continuous-spell UI gaps.~~
@@ -1126,7 +1136,7 @@ Raised 2026-11-26 as one half of `EFX-036`'s split, built 2026-11-27 for Baby Go
 - **Owner decisions (2026-11-27):** only the on-summon trigger is built now (the phase-start trigger moved to `EFX-050`, no card needs it); Baby Goblin's effect is optional (`Bỏ qua`); the label is "Khi được Triệu hồi thường".
 - **Rules:** monsters only (a load error on a spell, a trap or a token). Only a Triệu hồi thường (`summon:*`) fires it, after the existing summon order (hand, HP, sacrificed leave, `summon`, sacrificed to the graveyard): an `effect` event (`detail` `summoned`), then `on_summoned`, only while the game is not over and the same unit is still in its slot. Triệu hồi ĐB (`summon_card`, `summon_self`), tokens and any effect placement never fire it, so a Baby Goblin placed by another one does not chain. `on_summoned` may `offer`, `draw`, `summon_token`, `heal`, `damage`. Engine side: the optional interface `engine.SummonEffects`, asserted like `CastGate`.
 - **Rulings:** name_vi "Goblin Con"; three private steps like Dragon Egg (source, slot, stance; the first opens while a slot is free even with no pup anywhere, so the opponent learns nothing); the card is no 37 and the Lua API is v19 because Goblin Village (`EFX-044`, no 36, v18) merged first; an offer made from `on_summoned` carries no source unit, so `ctx.self_slot` is unavailable in its choice hooks (controller ruling; Baby Goblin does not need it).
-- **Left open:** the phase-start trigger (`EFX-050`) and a summon response window for Bẫy goblin (`RUL-012`, `EFX-033`); Baby Goblin's art is owner-made (`baby_goblin.webp`, both printings).
+- **Left open:** the phase-start trigger (`EFX-050`, shipped 2026-11-28 as `turn_start`) and a summon response window for Bẫy goblin (`RUL-012`, `EFX-033`); Baby Goblin's art is owner-made (`baby_goblin.webp`, both printings).
 - Guards: `TestBabyGoblinTextMatchesData`, `TestBabyGoblinSummonsFromHand`, `TestBabyGoblinSummonsFromDeck`, `TestBabyGoblinSkip`, `TestBabyGoblinNoChain`, `TestBabyGoblinOpensWithNoneLeft`, `TestBabyGoblinNoSlotNoOffer` (`internal/effects/baby_goblin_test.go`), `TestBabyGoblinPrivateStepNoLeak` (`internal/mcpserver`), `TestPromptBabyGoblin` (`internal/agent`).
 
 ## `RUL-014`

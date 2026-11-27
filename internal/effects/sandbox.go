@@ -445,8 +445,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("add_counter", L.NewFunction(func(L *lua.LState) int {
 		switch L.GetTop() {
 		case 1:
-			if (hook != hookKill && hook != hookTurnEnd) || (trigger != cards.TriggerKill && trigger != cards.TriggerTurnEnd) {
-				L.RaiseError("add_counter is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, hook, trigger)
+			if (hook != hookKill && hook != hookTurnEnd && hook != hookTurnStart) || (trigger != cards.TriggerKill && trigger != cards.TriggerTurnEnd && trigger != cards.TriggerTurnStart) {
+				L.RaiseError("add_counter is only allowed for a %s, %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, cards.TriggerTurnStart, hook, trigger)
 			}
 			if err := api.AddCounter(counterKindArg(L, "add_counter")); err != nil {
 				L.RaiseError("add_counter: %v", err)
@@ -507,7 +507,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("heal", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "heal(n)", 1)
 		switch hook {
-		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookActivate, hookChoice, hookCast:
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookCast:
 		default:
 			L.RaiseError("heal is not allowed in %s", hook)
 		}
@@ -518,7 +518,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("damage", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "damage(n)", 1)
 		switch hook {
-		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookActivate, hookChoice, hookHeal:
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookHeal:
 		default:
 			L.RaiseError("damage is not allowed in %s", hook)
 		}
