@@ -193,6 +193,33 @@ export const SummonTrapWindow: Story = {
 	},
 };
 
+/** An effect's decision is timed too (EFX-040): Slime has Bỏ qua, so the countdown reads "Tự bỏ qua". */
+export const PlainDecisionCountdown: Story = {
+	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" });
+		await expect(dialog).toHaveTextContent(/Tự bỏ qua sau (19|20)s/);
+	},
+};
+
+/** A decision with no Bỏ qua: the timeout picks the first option, and the countdown says so. */
+export const NoSkipCountdown: Story = {
+	args: {
+		decision: {
+			...slimeDecision(0, [0]),
+			options: [
+				{ id: "attack:0", label: "Tấn công, ô 1" },
+				{ id: "defense:0", label: "Phòng thủ, ô 1" },
+			],
+		},
+	},
+	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" });
+		await expect(dialog).toHaveTextContent(/Tự chọn "Tấn công, ô 1" sau (19|20)s/);
+	},
+};
+
 /** No deadline (Claude's own window is never timed for you; an old server): no countdown at all; a direct attack names you. */
 export const TrapWindowNoDeadline: Story = {
 	args: { decision: trapWindow, declare: { ...declared, target: undefined, target_slot: undefined, detail: "direct" }, spells: ownSpells },

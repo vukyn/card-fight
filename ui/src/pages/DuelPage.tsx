@@ -279,7 +279,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				}}
 				finalFocusEl={() => tableRef.current}
 				declare={declare}
-				deadline={myDecision?.window === "trap" ? state.decisionDeadline : undefined}
+				deadline={myDecision ? state.decisionDeadline : undefined}
 				spells={view.me.spells}
 			/>
 			<GraveyardDialog

@@ -1112,3 +1112,13 @@ Raised 2026-11-27 out of `EFX-042` for Long mộ (`EFX-032`), closed 2026-11-27.
 **The prompt's `attacks_locked` sentence now carries the Dark Knight warning the per-unit Bị trói text already had.**
 
 Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. The clause "kích hoạt Dark Knight khi bên bạn đang `attacks_locked` là phí 2 HP vì đòn đánh thêm không dùng được" was added to the side-lock sentence in `internal/agent/claude.md.tmpl` (the Bị trói bullet, where the side lock is explained). Guard: `TestPromptContinuousSpells` pins it.
+
+## `EFX-040`
+
+**Every open decision of the human seat times out after 45 s: `Bỏ qua` when offered, else its first option.**
+
+Split from `EFX-036` on 2026-11-26, partly shipped by `RUL-012` (the trap window timer), closed 2026-11-28.
+- **Owner decisions:** 45 s, human seat only (2026-11-26; the agent has its own timeout, `AGT-006`); a decision with no `Bỏ qua` takes its **first option** (2026-11-28; the alternative was never timing it out).
+- **How:** the trap window timer in `internal/match` now arms for any decision whose decider is the human (`humanTrapWindowLocked` no longer checks `window: "trap"`; the key is that decision's `open` event, so a multi-step effect gets a fresh 45 s per step). On fire, `timeoutAnswer` picks `skip` if offered, else the first option, and the match plays it through `playLocked` with reason `timeout` (logged, replayable). `DecisionTimeout` is the constant (45 s); `TrapWindowTimeout` stays as its alias. `decision_deadline` now reaches the UI for every decision, and `DecisionDialog` counts down for all of them: "Tự bỏ qua sau Ns", or "Tự chọn \"<first option>\" sau Ns" when there is no `Bỏ qua`. The engine is untouched (clock-free).
+- **Ruling (mine):** the option order is the engine's or the script's, so the timeout answer is deterministic for a given state.
+- Guards: `TestDecisionTimerPlainDecisionSkips`, `TestDecisionTimerNoSkipPicksFirst`, `TestTimeoutAnswer` (`internal/match/trap_timeout_test.go`, which replace `TestTrapTimerNotForOtherDecisions`), stories `Duel/DecisionDialog` `PlainDecisionCountdown`, `NoSkipCountdown`.

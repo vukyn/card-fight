@@ -60,13 +60,19 @@ func deckOfN(c engine.Card, n int) []engine.Card {
 // the human sits in humanSeat.
 func slimeMatch(t *testing.T, slimeSeat, humanSeat engine.PlayerID) *Match {
 	t.Helper()
+	return slimeMatchWith(t, slimeSeat, humanSeat, offerFx{})
+}
+
+// slimeMatchWith is slimeMatch with the effects fx in place of offerFx.
+func slimeMatchWith(t *testing.T, slimeSeat, humanSeat engine.PlayerID, fx engine.Effects) *Match {
+	t.Helper()
 	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6, MaxHand: 5, SummonedCanAttack: true}
 	slime := engine.Card{ID: "slime", Name: "Slime", ATK: 1, DEF: 2, Effects: []engine.Effect{{Trigger: "destroyed"}}}
 	ogre := engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 	var decks [2][]engine.Card
 	decks[slimeSeat], decks[1-slimeSeat] = deckOfN(slime, rs.DeckSize), deckOfN(ogre, rs.DeckSize)
 	for seed := int64(1); seed < 200; seed++ {
-		g, err := engine.New(rs, decks, seed, engine.WithEffects(offerFx{}))
+		g, err := engine.New(rs, decks, seed, engine.WithEffects(fx))
 		if err != nil {
 			t.Fatal(err)
 		}
