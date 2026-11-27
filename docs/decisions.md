@@ -132,7 +132,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. `EFX-045` (Thần rừng), shipped 2026-11-27 as Sylvan Sovereign.
 3. `EFX-038` + the per-unit half of `EFX-046` (Rễ quấn). Shipped 2026-11-27 as Binding Roots (no 47).
 4. `RUL-015` (Mê cung rừng rậm). Shipped 2026-11-27 as Forest Labyrinth (no 50).
-5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
+5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped). Shipped 2026-11-28 as Seed of Life (no 53).
 6. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
 
 `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
@@ -175,6 +175,37 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
+
+## `EFX-048`
+
+**An equip can carry the trigger Khi quái được gắn bị phá, which runs when its monster is destroyed. Seed of Life ships.** ~~An equip cannot carry a trigger: nothing fires when the equipped monster is destroyed.~~
+
+Raised 2026-11-27 for Hạt giống sự sống (`EFX-034`), closed 2026-11-28. Spec `docs/superpowers/specs/2026-11-28-equip-trigger-design.md`, plan `docs/superpowers/plans/2026-11-28-equip-trigger.md`.
+
+- **Owner answers ("duyệt", 2026-11-28, on the design in chat):**
+  - a new keyword, `equip_destroyed` = "Khi quái được gắn bị phá", rather than reusing "Bị phá", which on an equip would read as "when this card is destroyed";
+  - it fires only through `g.destroy`: battle, Tự huỷ, Goblin Trap's destroy;
+  - it never fires on a Bất tử save, Hiến tế, Thu hồi or a return to hand, the equip leaving alone, or after game over;
+  - order: the monster's destroy → the equip's effect → the equip to the graveyard → the monster's Bị phá and Xuống mộ;
+  - an equip with an effect may grant no stat;
+  - the card is named Seed of Life / Hạt Giống Sự Sống.
+
+  The owner supplied the art the same day, and Gemini's ✦ mark was cropped out.
+- **What shipped (Lua API v26):**
+  - the keyword, with the colour token `keyword.equip_destroyed`;
+  - the loader rules;
+  - `engine.EquipEffects` and `leaveField`'s `onEquip` callback, used only by `destroy` (`fireEquipDestroyed`);
+  - the Lua hook `on_equip_destroyed`;
+  - Seed of Life (no 53, `ctx.heal(4)`);
+  - the prompt line, the rules text, and the UI fixture and colour.
+- **My rulings:**
+  - The engine reuses the Bị phá API kind (`hookDestroyed`, trigger `equip_destroyed`, no source unit), and the runner builds the Lua ctx under the `on_destroyed` name. Permissions therefore equal `on_destroyed`'s by construction, and no list can drift. The cost: a refused call names `on_destroyed` in its error.
+  - The in-game tests use Elf Archer as the wearer. Wolf Pup's own private Bị phá decision would interleave with the equip's effect.
+- **Guards:**
+  - `internal/cards/equip_trigger_test.go`, `internal/engine/equip_trigger_test.go`, `internal/effects/equip_trigger_test.go` and `internal/effects/seed_of_life_test.go`;
+  - `TestPromptEquipDestroyed`;
+  - the `rulesLines` case;
+  - stories `Card/RulesText` `EquipTrigger` and the HowToPlay `Keywords` chip list.
 
 ## `WEB-019`
 

@@ -107,7 +107,7 @@ The engine piece and the card ship together, as for Binding Roots and Forest Lab
 
 | id | no | name / name_vi | type | rarity | faction | data | effect |
 |---|---|---|---|---|---|---|---|
-| `seed_of_life` | 51 | Seed of Life / Hạt Giống Sự Sống | spell, equip | rare | forest | `equip: { faction: forest }` | `equip_destroyed`: "hồi 4 HP." |
+| `seed_of_life` | 53 (51 when designed; Knight's Challenge and Declaration of War took 51-52 first) | Seed of Life / Hạt Giống Sự Sống | spell, equip | rare | forest | `equip: { faction: forest }` | `equip_destroyed`: "hồi 4 HP." |
 
 - **Text:** "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
 - **Script:** `on_equip_destroyed(ctx)` calls `ctx.heal(4)`. The heal is partial at the cap and does
