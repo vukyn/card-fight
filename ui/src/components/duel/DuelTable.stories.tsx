@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
 import type { Action, GameEvent, Scenario, Stance, Unit } from "@/types";
-import { card, restyleView, SCENARIOS, SLIME_TOKEN, withSlot } from "@/fixtures";
+import { card, KEYWORDS, restyleView, SCENARIOS, SLIME_TOKEN, withSlot } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 import { actionsAt } from "@/utils";
 
@@ -190,23 +190,30 @@ export const EquipGrantsUndying: Story = {
 	},
 };
 
+/** The Khiêu khích keyword chip in the unit detail panel's rules line (the side panel, not the table). */
+function tauntChip(canvasElement: HTMLElement): HTMLElement | null {
+	const panel = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
+	return panel.querySelector<HTMLElement>('[data-size="detail"] [data-keyword="taunt"]');
+}
+
 /** Claude's first unit has no printed Khiêu khích; an attached equip grants it: the field detail shows the chip. */
 export const EquipGrantsTaunt: Story = {
 	args: {
 		...fromScenario(main1),
+		keywords: KEYWORDS,
 		view: {
 			...main1.view,
 			opponent: {
 				...main1.view.opponent,
 				field: withSlot(main1.view.opponent.field, 0, { ...(main1.view.opponent.field[0] as Unit), taunt_granted: true }),
-				spells: [{ card: { ...card("iron_sword"), name: "Knight's Shield", text: "Quái được gắn thu hút đòn đánh.", equip: { taunt: true, faction: "knight" } }, equip_to: 0 }, null, null],
+				spells: [{ card: { ...card("iron_sword"), name: "Knight's Shield", text: "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích.", equip: { taunt: true, faction: "knight" } }, equip_to: 0 }, null, null],
 			},
 		},
 		cursor: { row: "oppField", idx: 0 },
 		viewing: true,
 	},
 	play: async ({ canvasElement }) => {
-		await expect(canvasElement).toHaveTextContent("Khiêu khích");
+		await expect(tauntChip(canvasElement)).not.toBeNull();
 	},
 };
 
@@ -214,14 +221,17 @@ export const EquipGrantsTaunt: Story = {
 export const EquipTauntInHand: Story = {
 	args: {
 		...fromScenario(main1),
+		keywords: KEYWORDS,
 		view: {
 			...main1.view,
-			me: { ...main1.view.me, hand: [{ ...card("iron_sword"), name: "Knight's Shield", text: "Quái được gắn thu hút đòn đánh.", equip: { taunt: true, faction: "knight" } }, ...(main1.view.me.hand ?? []).slice(1)] },
+			me: { ...main1.view.me, hand: [{ ...card("iron_sword"), name: "Knight's Shield", text: "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích.", equip: { taunt: true, faction: "knight" } }, ...(main1.view.me.hand ?? []).slice(1)] },
 		},
 		cursor: { row: "hand", idx: 0 },
 	},
 	play: async ({ canvasElement }) => {
-		await expect(canvasElement).not.toHaveTextContent("Khiêu khích");
+		// The shield's own text names Khiêu khích; only the keyword chip of the detail's rules line is the grant.
+		await expect(within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" })).toHaveTextContent("Chỉ gắn cho quái Phe Hiệp sĩ");
+		await expect(tauntChip(canvasElement)).toBeNull();
 	},
 };
 

@@ -724,7 +724,7 @@ Raised 2026-11-27 for Khiên hiệp sĩ (`EFX-035`), closed 2026-11-27. Spec `do
 - **Card:** Knight's Shield (`knights_shield`, no 34, `BAS-034`, spell, equip, rare, Phe Hiệp sĩ): "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích." Art `knights_shield.webp` on `normal` and `foil` (record `data/cards/art/knights_shield.md`).
 - **UI:** `effectiveTaunt(unit)` feeds the Khiêu khích chip of a unit's detail on the field; hand, catalog and deck builder keep the printed value. Stories `Duel/DuelTable` `EquipGrantsTaunt` and `EquipTauntInHand`.
 - **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the granted Khiêu khích and `taunt_granted`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
-- **Guards:** `TestEquipTauntLoaded`, `TestEquipNeedsAGrant`, `TestKnightsShieldShipped`.
+- **Guards:** `TestEquipTauntLoaded`, `TestEquipNeedsAGrant`, `TestKnightsShieldShipped`, and the engine tests `TestEquipTauntRestrictsTargets`, `TestEquipTauntGoneWhenEquipDestroyed`, `TestEquipTauntGoneWhenUnitLeaves`, `TestEquipTauntOnPrintedTauntNoFlag`, `TestEquipTauntInBothViews`, `TestEquipTauntOnToken` (`internal/engine/field_spells_test.go`).
 
 ## `EFX-042`
 
