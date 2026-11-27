@@ -100,7 +100,7 @@ func (g *Game) continuousUpkeep(p PlayerID) {
 			}
 			g.hp[p] -= cost
 			c := s.Card
-			g.emit(Event{Player: p, Type: EvCost, Card: &c, Amount: cost, Zone: strconv.Itoa(z)})
+			g.emit(Event{Player: p, Type: EvCost, Card: &c, Amount: cost, Detail: "upkeep", Zone: strconv.Itoa(z)})
 		}
 		s.TurnsLeft--
 		if s.TurnsLeft <= 0 {

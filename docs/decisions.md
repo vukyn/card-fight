@@ -176,6 +176,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-017`
+
+**The continuous-spell loose ends from the `RUL-015` review are closed.** ~~Continuous spells shipped with small loose ends the `RUL-015` review found.~~
+
+Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. None changed play.
+
+- **Upkeep `cost` event:** it now carries `detail` `"upkeep"` beside `card` and `zone`; a summon cost and `pay_hp` keep `"hp"`. The `EvCost` comment, the agent prompt, CLAUDE.md and the vitest fixture say so. `TestContinuousUpkeepPaysWithCostEvent` and `TestTwoContinuousPayInZoneOrder` assert it.
+- **End-phase pause:** `TestContinuousUpkeepOnceAcrossDiscardPause` (a hand over the limit) and `TestContinuousUpkeepOnceAcrossDecisionPause` (a discarded card's Xuống mộ decision, then a second discard) each assert one payment of 3 and `turns_left` 2. Both passed at once: they pin behaviour that was already right.
+- **Gust end to end:** `TestGustLiftsForestLabyrinth` (`internal/effects`): seat 1, locked in turn 4, casts the shipped Gust on the Labyrinth, and `to_battle` then lists an attack.
+- **`turns: 1`:** kept valid; the `parseContinuous` comment notes that it locks nothing (cast in T, it expires at the End of T). My call: no minimum, since no card uses 1.
+- **Stale wording:** the `cardYAML.Text` comment and the "has text but is not …" error now name continuous, `"is an %s spell"` reads "is a %s spell", `docs/TECHNICAL_OVERVIEW.md` lists `continuous`, and the CLAUDE.md TypeEmblem sentence names `LuHourglass` / "Lá Phép Liên tục".
+
 ## `EFX-048`
 
 **An equip can carry the trigger Khi quái được gắn bị phá, which runs when its monster is destroyed. Seed of Life ships.** ~~An equip cannot carry a trigger: nothing fires when the equipped monster is destroyed.~~

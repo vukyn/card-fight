@@ -52,7 +52,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 ### Spell cards (`RUL-011`)
 
-- Card data `type: spell` + `spell: instant | equip | environment`. Action `cast:<hand>` (type `cast`, `engine.ActCast`) in Main 1 / Main 2 only, with no decision open or queued; no summon used, no per-turn limit. `engine.CastGate` (Lua `can_cast`) gates it.
+- Card data `type: spell` + `spell: instant | equip | environment | continuous`. Action `cast:<hand>` (type `cast`, `engine.ActCast`) in Main 1 / Main 2 only, with no decision open or queued; no summon used, no per-turn limit. `engine.CastGate` (Lua `can_cast`) gates it.
 - Events `cast` then `effect` (`detail` `cast`); the hook is `on_cast(ctx)`; the spell then goes to the graveyard with no `discard` / `destroy` event.
 - Lua API v12 (v13 below): `ctx.hand_cards{}` (no filter), `ctx.discard(id)` (only `on_choice` with trigger `cast`), `ctx.hand_count()`. Spells are skipped on every monster path (`summonActions`, `Presence.Matches`, `HasCard`, `SummonCard`, `SummonSelf`).
 - **Zones (1b):** each side has `Ruleset.SpellSlots` Phép/Bẫy zones (default 3) and one environment zone (`SideView.spells` / `SideView.env`, public). An equip is cast as `cast:<hand>:<slot>` onto an own monster and adds its ATK; an environment is `cast:<hand>` and adds its ATK to the matching monsters on BOTH fields (optionally one faction), replacing the old one. Both need no script; the bonus enters `atk_aura`. `leaveField` (`internal/engine/field_spells.go`) is the one place a monster leaves its slot and detaches its equips (`destroy` with `Event.Zone`, after the monster's own leave event); the equip `cast` event carries `Target`.

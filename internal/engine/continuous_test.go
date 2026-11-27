@@ -128,9 +128,62 @@ func TestContinuousUpkeepPaysWithCostEvent(t *testing.T) {
 	z := castLabyrinth(t, g)
 	evs := mustApply(t, g, 0, "end_turn")
 	costs := eventsOf(evs, EvCost)
-	if len(costs) != 1 || costs[0].Player != 0 || costs[0].Amount != 3 || costs[0].Card == nil || costs[0].Card.ID != "forest_labyrinth" || costs[0].Zone != itoa(z) {
+	if len(costs) != 1 || costs[0].Player != 0 || costs[0].Amount != 3 || costs[0].Card == nil || costs[0].Card.ID != "forest_labyrinth" || costs[0].Zone != itoa(z) || costs[0].Detail != "upkeep" {
 		t.Fatalf("cost events %+v", costs)
 	}
+}
+
+// assertOnePayment checks that the upkeep ran exactly once over evs: one 3 HP cost, HP 27, 2
+// turns left.
+func assertOnePayment(t *testing.T, g *Game, z int, evs []Event) {
+	t.Helper()
+	if costs := eventsOf(evs, EvCost); len(costs) != 1 || costs[0].Amount != 3 {
+		t.Fatalf("cost events %+v", costs)
+	}
+	if g.hp[0] != 27 || g.spells[0][z] == nil || g.spells[0][z].TurnsLeft != 2 {
+		t.Fatalf("hp %d zone %+v", g.hp[0], g.spells[0][z])
+	}
+}
+
+// The End phase pauses for a discard; resuming it must not run the upkeep again.
+func TestContinuousUpkeepOnceAcrossDiscardPause(t *testing.T) {
+	g := setup(t)
+	g.hands[0] = deckOf(6, 1, 1)
+	z := castLabyrinth(t, g)
+	var evs []Event
+	evs = append(evs, mustApply(t, g, 0, "end_turn")...)
+	if g.Phase() != PhaseEnd {
+		t.Fatalf("phase=%s, want end (discard pause)", g.Phase())
+	}
+	evs = append(evs, mustApply(t, g, 0, "discard:0")...)
+	if g.Turn() != 4 {
+		t.Fatalf("turn=%d, want 4", g.Turn())
+	}
+	assertOnePayment(t, g, z, evs)
+}
+
+// The End phase pauses for a decision (a discarded card's Xuống mộ), then for a second discard;
+// the upkeep still runs once.
+func TestContinuousUpkeepOnceAcrossDecisionPause(t *testing.T) {
+	g := setup(t)
+	g.effects = &graveFake{}
+	g.hands[0] = append([]Card{omenCard()}, deckOf(6, 1, 1)...)
+	z := castLabyrinth(t, g)
+	var evs []Event
+	evs = append(evs, mustApply(t, g, 0, "end_turn")...)
+	evs = append(evs, mustApply(t, g, 0, "discard:0")...)
+	if g.decision == nil {
+		t.Fatal("no End-phase decision open")
+	}
+	evs = append(evs, mustApply(t, g, 0, "choose:skip")...)
+	if g.Phase() != PhaseEnd || g.Turn() != 3 {
+		t.Fatalf("phase=%s turn=%d, want end 3 (second discard)", g.Phase(), g.Turn())
+	}
+	evs = append(evs, mustApply(t, g, 0, "discard:0")...)
+	if g.Turn() != 4 {
+		t.Fatalf("turn=%d, want 4", g.Turn())
+	}
+	assertOnePayment(t, g, z, evs)
 }
 
 func TestContinuousUpkeepUnpaidDestroys(t *testing.T) {
@@ -179,7 +232,7 @@ func TestTwoContinuousPayInZoneOrder(t *testing.T) {
 			got = append(got, string(e.Type)+":"+e.Zone+":"+e.Detail)
 		}
 	}
-	if !slices.Equal(got, []string{"cost:0:", "destroy:1:upkeep"}) || g.hp[0] != 2 {
+	if !slices.Equal(got, []string{"cost:0:upkeep", "destroy:1:upkeep"}) || g.hp[0] != 2 {
 		t.Fatalf("order %v hp %d", got, g.hp[0])
 	}
 	if g.spells[0][0] == nil || g.spells[0][0].TurnsLeft != 2 || g.spells[0][1] != nil {

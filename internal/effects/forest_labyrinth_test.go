@@ -43,6 +43,30 @@ func TestForestLabyrinthLimit(t *testing.T) {
 	}
 }
 
+// TestGustLiftsForestLabyrinth: seat 1, locked in turn 4, casts the shipped Gust on the Labyrinth;
+// the lock goes at once and to_battle lists an attack (RUL-017).
+func TestGustLiftsForestLabyrinth(t *testing.T) {
+	g := spellDuel(t, shipped(t, "forest_labyrinth"), append([]engine.Card{ogre}, shipped(t, "gust")...))
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "ogre", "summon:%d:0:attack")
+	mustApply(t, g, 1, "end_turn")
+	playHand(t, g, 0, "forest_labyrinth", "cast:%d")
+	mustApply(t, g, 0, "end_turn")
+	if !g.View(1).Me.AttacksLocked {
+		t.Fatal("turn 4: not locked before Gust")
+	}
+
+	playHand(t, g, 1, "gust", "cast:%d")
+	mustApply(t, g, 1, "choose:p0:0")
+	if v := g.View(1); v.Me.AttacksLocked || v.Opponent.Spells[0] != nil {
+		t.Fatalf("after Gust: locked %v zone %+v", v.Me.AttacksLocked, v.Opponent.Spells[0])
+	}
+	mustApply(t, g, 1, "to_battle")
+	if ids := attackIDs(g, 1); len(ids) == 0 {
+		t.Fatal("turn 4: no attack after Gust destroyed the Labyrinth")
+	}
+}
+
 // TestForestLabyrinthInGame: seat 0 casts it in turn 3; seat 1's Ogre cannot attack in turn 4;
 // seat 0 pays 3 HP at the End of turns 3 and 5.
 func TestForestLabyrinthInGame(t *testing.T) {

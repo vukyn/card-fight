@@ -76,7 +76,7 @@ describe("describeEvent", () => {
 		["effect without text", ev({ type: "effect", detail: "destroyed", card: slime }), 0, "Hiệu ứng Slime"],
 		["cost", ev({ type: "cost", amount: 3, detail: "hp" }), 0, "Bạn trả 3 máu"],
 		["cost, theirs", ev({ type: "cost", player: 1, amount: 2, detail: "hp" }), 0, "Claude trả 2 máu"],
-		["cost, continuous upkeep", ev({ type: "cost", card: labyrinth, amount: 3, zone: "0" }), 0, "Bạn trả 3 máu (Forest Labyrinth)"],
+		["cost, continuous upkeep", ev({ type: "cost", card: labyrinth, amount: 3, detail: "upkeep", zone: "0" }), 0, "Bạn trả 3 máu (Forest Labyrinth)"],
 		["destroy, expired", ev({ type: "destroy", player: 1, card: labyrinth, zone: "1", detail: "expired" }), 0, "Forest Labyrinth hết hạn"],
 		["destroy, upkeep", ev({ type: "destroy", card: labyrinth, zone: "0", detail: "upkeep" }), 0, "Forest Labyrinth bị phá: không đủ HP trả phí duy trì"],
 		["sacrifice", ev({ type: "sacrifice", card: slime, slot: 1 }), 0, "Bạn hiến tế Slime"],

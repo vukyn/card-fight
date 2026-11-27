@@ -143,7 +143,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-014` | done | An environment can make its owner's monsters of one card id count as 2 sacrifices (`sacrifice_weight`); only minimal sets are legal, closed 2026-11-27; Dragon Sanctuary (no 45) |
 | `RUL-015` | done | Continuous spells (Liên tục): a Phép/Bẫy zone, a lifetime in the owner's turns, an HP upkeep and the side attack lock, closed 2026-11-27; Forest Labyrinth (no 50) |
 | `RUL-016` | done | A Hiến tế cost naming each sacrificed monster (`sacrifice_all`, a distinct unit per requirement) and a `no_special_summon` flag ("Chỉ Triệu hồi thường"), closed 2026-11-27; Knight Commander (no 46) |
-| `RUL-017` | open | Continuous-spell polish left from the `RUL-015` review: the upkeep `cost` event lacks `detail`, three tests and stale wording |
+| `RUL-017` | done | Continuous-spell polish from the `RUL-015` review: upkeep `cost` `detail` `upkeep`, End-pause and Gust tests, wording, closed 2026-11-28 |
 
 ## Done
 
@@ -170,15 +170,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-052` **`attackLocked` answers true at turn 0 for a unit that was never locked.**
       Raised 2026-11-27 by the final review of `EFX-038`. `g.turn <= u.AttackLockTurn` is `0 <= 0` in `PhaseSetup` (turn 0). Unreachable today: no unit exists before turn 1, so nothing reads it there. Fix when touched: `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`.
       → `internal/engine/effects.go` (`attackLocked`).
-
-- [ ] `RUL-017` **Continuous spells shipped with small loose ends the `RUL-015` review found.**
-      Raised 2026-11-28 by the final review of `RUL-015` (deferred minors). None changes play; each is a few lines. Unmeasured beyond reading the code.
-      - **The upkeep's `cost` event has no `detail`.** The summon and `pay_hp` costs set `detail: "hp"`, and the `EvCost` comment still says "a summon's HP cost". Add `detail` (`"hp"` or `"upkeep"`) and fix the comment.
-      - **The End-phase pause has no test.** The upkeep runs once on entering End, and `resumeEnd` never repeats it. A test with a hand over the limit (then `discard:*`), and one with an End-phase decision, should each assert one payment of 3 and `turns_left` 2.
-      - **Gust has no end-to-end test against it.** `TestContinuousDestroyedLiftsLockAtOnce` calls `destroySpellZone` directly. Wanted, in `internal/effects`: seat 1 casts Gust on the Labyrinth, then `to_battle` lists `attack:`.
-      - **`turns: 1` is valid but locks nothing.** Cast in T, it expires at the End of T. Either set a minimum of 2 or note it in the loader comment.
-      - **Stale wording in `internal/cards/cards.go`.** The `cardYAML.Text` comment and the "has text but is not an equip or environment spell" error leave out continuous, and `"is an %s spell"` prints "is an continuous spell". `docs/TECHNICAL_OVERVIEW.md` still lists `spell: instant | equip | environment`, and the TypeEmblem sentence in the CLAUDE.md **Spell cards** paragraph lists only three icons.
-      → `internal/engine/field_spells.go` (`continuousUpkeep`), `internal/engine/types.go` (`EvCost`), `internal/engine/continuous_test.go`, `internal/cards/cards.go`, `docs/TECHNICAL_OVERVIEW.md`, `CLAUDE.md`.
 
 - [ ] `WEB-020` **Two continuous-spell UI gaps.**
       Raised 2026-11-28 by the final review of `RUL-015`.
