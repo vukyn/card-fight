@@ -39,17 +39,18 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Rarity       string          `json:"rarity,omitempty"`
 		Token        bool            `json:"token,omitempty"`
 		Printings    []printing      `json:"printings"`
-		Effects      []engine.Effect `json:"effects,omitempty"`       // the card's effects ({trigger keyword id, text}); omitted when none
-		Text         string          `json:"text,omitempty"`          // an equip / environment spell's rules text (it has no effects); omitted when empty
-		Cost         engine.Cost     `json:"cost,omitzero"`           // summon price; omitted when free
-		SelfDestruct []string        `json:"self_destruct,omitempty"` // self-destruct condition ids; omitted when none
-		Taunt        bool            `json:"taunt,omitempty"`         // only legal attack target while on the field; omitted when false
-		Undying      int             `json:"undying,omitempty"`       // Bất tử: battle saves per turn; omitted when 0
-		Flying       bool            `json:"flying,omitempty"`        // Bay: may attack directly past non-taunt monsters; omitted when false
-		Recall       bool            `json:"recall,omitempty"`        // Thu hồi: back to hand after its attack; omitted when false
-		Faction      string          `json:"faction,omitempty"`       // Phe id; omitted for none and for tokens
-		Script       string          `json:"script,omitempty"`        // effect script file name; omitted when the card has none
-		ArtRecord    bool            `json:"art_record,omitempty"`    // true when ArtDir holds <id>.md
+		Effects      []engine.Effect `json:"effects,omitempty"`           // the card's effects ({trigger keyword id, text}); omitted when none
+		Text         string          `json:"text,omitempty"`              // an equip / environment spell's rules text (it has no effects); omitted when empty
+		Cost         engine.Cost     `json:"cost,omitzero"`               // summon price; omitted when free
+		SelfDestruct []string        `json:"self_destruct,omitempty"`     // self-destruct condition ids; omitted when none
+		Taunt        bool            `json:"taunt,omitempty"`             // only legal attack target while on the field; omitted when false
+		Undying      int             `json:"undying,omitempty"`           // Bất tử: battle saves per turn; omitted when 0
+		Flying       bool            `json:"flying,omitempty"`            // Bay: may attack directly past non-taunt monsters; omitted when false
+		NoSpecial    bool            `json:"no_special_summon,omitempty"` // Chỉ Triệu hồi thường (RUL-016); omitted when false
+		Recall       bool            `json:"recall,omitempty"`            // Thu hồi: back to hand after its attack; omitted when false
+		Faction      string          `json:"faction,omitempty"`           // Phe id; omitted for none and for tokens
+		Script       string          `json:"script,omitempty"`            // effect script file name; omitted when the card has none
+		ArtRecord    bool            `json:"art_record,omitempty"`        // true when ArtDir holds <id>.md
 	}
 	toPrintings := func(in []cards.Printing) []printing {
 		out := []printing{}
@@ -81,7 +82,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if m.Effects != nil {
 			script = m.Effects.Script
 		}
-		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
+		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id)})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, NameVI: t.NameVI, ATK: t.ATK, DEF: t.DEF, Type: typeMonster, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})

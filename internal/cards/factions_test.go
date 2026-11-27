@@ -37,6 +37,7 @@ func TestFactionLoaded(t *testing.T) {
 		"dragon_heart": "dragon", "goblin_rally": "goblin", "knighting_ceremony": "knight",
 		"celestial_dragonkin": "dragon", // Bay (RUL-013)
 		"dragon_sanctuary":    "dragon", // an environment with a sacrifice weight (RUL-014)
+		"knight_commander":    "knight", // a named-sacrifice legendary (RUL-016)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

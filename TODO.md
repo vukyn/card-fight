@@ -60,7 +60,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-032` | open | Phe Rồng: 1 of 8 approved cards still to ship (Long mộ `EFX-049`) |
 | `EFX-033` | open | Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window) |
 | `EFX-034` | open | Phe Rừng: 4 of 8 approved cards still to ship (Rễ quấn `EFX-038` + `EFX-046`, Mê cung rừng rậm `RUL-015` + `EFX-046`, Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects) |
-| `EFX-035` | open | Phe Hiệp sĩ: 2 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ `RUL-016`, Lời thách đấu needs attack redirection) |
+| `EFX-035` | open | Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection) |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (Rễ quấn needs it, `EFX-034`) |
@@ -136,7 +136,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-013` | done | Keyword Bay (`flying: true`): the monster may attack the opponent's HP directly even while they have monsters, never past Khiêu khích, closed 2026-11-27; Celestial Dragonkin (no 44) |
 | `RUL-014` | done | An environment can make its owner's monsters of one card id count as 2 sacrifices (`sacrifice_weight`); only minimal sets are legal, closed 2026-11-27; Dragon Sanctuary (no 45) |
 | `RUL-015` | open | Continuous spells (Liên tục): stay on the field for a set number of turns, with a lasting effect and an upkeep (Mê cung rừng rậm) |
-| `RUL-016` | open | A Hiến tế cost that requires specific named monsters, and a card that cannot be special-summoned (Thống Lĩnh Hiệp sĩ) |
+| `RUL-016` | done | A Hiến tế cost naming each sacrificed monster (`sacrifice_all`, a distinct unit per requirement) and a `no_special_summon` flag ("Chỉ Triệu hồi thường"), closed 2026-11-27; Knight Commander (no 46) |
 
 ## Done
 
@@ -146,7 +146,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **The table and its keyboard.** The UI is React + Chakra in `ui/`, embedded in the binary, and a match is fully playable without a mouse; `V` inspects every visible card on any turn (`WEB-001`, `WEB-011`). Fields are fixed slots and the player picks the empty slot a summon goes to (`RUL-003`). Summons, hits, destroys and draws animate, the player's own attacks get the replay arrow, and the game log highlights card names, players and damage (`WEB-008`, `WEB-009`, `WEB-010`). The agent panel shows a model badge and a basic / advanced view, and never the payload of the agent's tool results, which hold its hand (`WEB-007`, `WEB-004`); a "Cách chơi" rules guide opens from the start screen and in a match (`WEB-012`). A chat box lets the player banter with a separate, sandboxed Claude that never reaches the agent that plays (`AGT-008`). Played end to end in a real browser (`WEB-003`).
 
-**The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name or faction, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster or one of a faction (`RUL-007`, `CRD-005`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`). A monster with Bay (`flying: true`) may also attack the opponent's HP directly while they have monsters, but never past a Khiêu khích monster (`RUL-013`, Celestial Dragonkin). An environment can make some of its owner's monsters count as 2 sacrifices: under Dragon Sanctuary a Dragon Egg pays Hiến tế 2 alone (`RUL-014`).
+**The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name or faction, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster or one of a faction (`RUL-007`, `CRD-005`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`). A monster with Bay (`flying: true`) may also attack the opponent's HP directly while they have monsters, but never past a Khiêu khích monster (`RUL-013`, Celestial Dragonkin). An environment can make some of its owner's monsters count as 2 sacrifices: under Dragon Sanctuary a Dragon Egg pays Hiến tế 2 alone (`RUL-014`). A Hiến tế can name each monster it takes, and a card can refuse every Triệu hồi ĐB: Knight Commander needs one Elite Swordsman and one Dark Knight (`RUL-016`).
 
 **Card effects.** Effects are Lua scripts run in a sandbox, fresh state per call, behind a narrow API (`EFX-001`). A card lists any number of effects, each under a keyword trigger shown as a coloured term with a hover explanation (`EFX-003`, `EFX-017`): Bị phá, Xuống mộ, Tiêu diệt (`EFX-004`), Mỗi lượt and Dưới mộ, activated by their owner (`EFX-005`), Trên sân continuous ATK auras (`EFX-007`), Cuối lượt with counters on a unit (`EFX-011`) and Khi tấn công battle modifiers with extra attacks (`EFX-019`). Effects can offer their owner a decision, kept private when its options would reveal a hand or deck (`EFX-010`), and summon by effect under the "Triệu hồi ĐB" rules (`EFX-009`). Bất tử (survive battle destruction N times a turn) and Thu hồi (return to hand after attacking) are card-data rules (`EFX-012`, `EFX-014`). Effects can heal their owner up to the starting HP, with a `heal` event, a log line and a "+N" over the HP box (`EFX-024`). A Thu hồi card goes back into a random position of its owner's hand, and only the owner's own `return` event says which (`hand_idx`); every own-hand flight lands on its real hand index, so two copies of one card in a step no longer share a flight (`EFX-021`, `WEB-017`). Three Bất tử / Thu hồi orderings and the turn-start reset through real `end_turn`s are pinned by tests (`EFX-020`).
 
@@ -280,14 +280,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Destroyable like any Phép/Bẫy (Gió lốc, Làng goblin's destroy branch).
       → `internal/engine/field_spells.go`, `internal/engine/phase.go` (End phase), `internal/cards/cards.go`, `ui/src/components/card`.
 
-- [ ] `EFX-035` **Phe Hiệp sĩ: 2 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ waits on `RUL-016`, Lời thách đấu needs attack redirection).**
-      Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`; Lễ phong tước (Knighting Ceremony, no 43) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-035` **Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection).**
+      Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`; Lễ phong tước (Knighting Ceremony, no 43) shipped on 2026-11-27 as well, and Thống Lĩnh Hiệp sĩ as Knight Commander (no 46, 2026-11-27, `RUL-016`); the rest of the history is in `docs/decisions.md`.
 
-      **Still to ship (owner-approved 2026-11-27, all `faction: knight`; stats and rarities are my proposal):**
+      **Still to ship (owner-approved 2026-11-27, `faction: knight`; stats and rarity are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
       | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | the trap machinery shipped (`RUL-012`); still needs redirecting an attack (the window only lowers the attacker's ATK today) |
 
       **Reserve, not in the 9:** **Lời tuyên chiến** (Tức thì): "Chọn 1 quái Phe Hiệp sĩ của bạn: được tấn công thêm 1 lần lượt này." It needs `grant_extra_attack` when cast, on a chosen unit (today `per_turn` on the source only).
@@ -297,22 +296,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - It merges both branches (Elite's aura, Dark Knight's attack modifier), so a Squire deck has a reason to grow both Thiện and Ác.
         - 9/8 with both effects is the strongest card of the faction. The owner judged it fair because it costs two epics.
 
-      **Build order of what remains:**
-      1. `RUL-016` (Thống Lĩnh Hiệp sĩ).
-      2. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
+      **Build order of what remains:** Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
-
-- [ ] `RUL-016` **A Hiến tế cost can name at most one filter (`sacrifice_match`: one name, substring or faction), so no card can require two different named monsters.**
-      Raised 2026-11-27 for Thống Lĩnh Hiệp sĩ (`EFX-035`): "Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight."
-
-      **Wanted:**
-      - A cost form that lists exact requirements, for example `cost: { sacrifice_all: [{ name: "Elite Swordsman" }, { name: "Dark Knight" }] }`.
-      - The sacrifice-set listing (`RUL-005`) keeps only sets that match each requirement with a distinct unit. A token never matches a name it does not carry.
-      - "Chỉ Triệu hồi thường" means it cannot be special-summoned either. Decide whether that is a separate card-data flag (`no_special_summon`) or implied by this cost. Proposed: a flag, since Triệu hồi ĐB ignores costs (`EFX-009`).
-      - The UI sacrifice step shows the named requirements.
-      - Combine with `RUL-014`'s weights only if a card ever needs both.
-      → `internal/engine/actions.go` (sacrifice sets), `internal/cards/cards.go` (cost parsing), `internal/engine/effects.go` (`summon_card` refusing a no-special card), the UI sacrifice step.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.

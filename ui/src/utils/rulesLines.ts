@@ -12,6 +12,7 @@ const FALLBACK_LABEL: Record<string, string> = {
 	flying: "Bay",
 	undying: "Bất tử",
 	recall: "Thu hồi",
+	normal_summon: "Triệu hồi thường",
 };
 const FALLBACK_CONDITION: Record<string, string> = {
 	after_attack: "sau khi đánh",
@@ -31,7 +32,17 @@ export function conditionLabel(id: string, keywords: Keyword[] | undefined): str
 }
 
 /** One cost part: `presence` carries its already formatted condition text, the others an amount. */
-export type CostPart = { id: "presence"; text: string } | { id: "sacrifice"; amount: number; match?: string } | { id: "blood"; amount: number };
+export type CostPart = { id: "presence"; text: string } | { id: "sacrifice"; amount: number; match?: string; all?: string[] } | { id: "blood"; amount: number };
+
+type Match = { name?: string; contains?: string; faction?: string };
+
+/** How a sacrifice filter reads after its count: `đúng tên "X"`, `"X"` (a name part) or `Phe X`. */
+function matchText(match: Match | undefined, factions?: Faction[]): string | undefined {
+	if (match?.name) return `đúng tên "${match.name}"`;
+	if (match?.contains) return `"${match.contains}"`;
+	if (match?.faction) return `Phe ${factionLabel(match.faction, factions)}`;
+	return undefined;
+}
 
 /** The cost parts of a card, in display order: presence first, then sacrifice, then blood. */
 export function costParts(card: Card, factions?: Faction[]): CostPart[] {
@@ -40,9 +51,11 @@ export function costParts(card: Card, factions?: Faction[]): CostPart[] {
 	if (presence?.name) parts.push({ id: "presence", text: `("${presence.name}")` });
 	else if (presence?.contains) parts.push({ id: "presence", text: `(tên có "${presence.contains}")` });
 	else if (presence?.faction) parts.push({ id: "presence", text: `(Phe ${factionLabel(presence.faction, factions)})` });
-	if (card.cost?.sacrifice) {
-		const match = card.cost.sacrifice_match;
-		const text = match?.name ? `đúng tên "${match.name}"` : match?.contains ? `"${match.contains}"` : match?.faction ? `Phe ${factionLabel(match.faction, factions)}` : undefined;
+	const all = card.cost?.sacrifice_all;
+	if (all && all.length > 0) {
+		parts.push({ id: "sacrifice", amount: all.length, all: all.map((req) => matchText(req, factions) ?? "") });
+	} else if (card.cost?.sacrifice) {
+		const text = matchText(card.cost.sacrifice_match, factions);
 		parts.push({ id: "sacrifice", amount: card.cost.sacrifice, ...(text && { match: text }) });
 	}
 	if (card.cost?.hp) parts.push({ id: "blood", amount: card.cost.hp });
@@ -52,6 +65,7 @@ export function costParts(card: Card, factions?: Faction[]): CostPart[] {
 /** The text after a cost keyword: `(2)` for an amount (`(1 "Goblin")` when sacrifice names its victims), the condition for presence. */
 export function costSuffix(part: CostPart): string {
 	if (part.id === "presence") return part.text;
+	if (part.id === "sacrifice" && part.all) return `(${part.all.map((text) => `1 ${text}`).join(" + ")})`;
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
 
@@ -62,6 +76,8 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
 	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
 	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
 	if (card.recall) out.push({ id: "recall", text: keywordLabel("recall", keywords) });
+	// RUL-016: no keyword of its own; the Triệu hồi thường term explains it.
+	if (card.no_special_summon) out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
 	return out;
 }
 
@@ -97,6 +113,7 @@ export function hasRules(card: Card): boolean {
 		!!card.flying ||
 		!!card.undying ||
 		!!card.recall ||
+		!!card.no_special_summon ||
 		costParts(card).length > 0 ||
 		!!card.self_destruct?.length ||
 		hasEffectBody(card) ||

@@ -869,6 +869,31 @@ cards:
         image: dragon_sanctuary.webp
       - style: fullart
         image: dragon_sanctuary.webp
+  - id: knight_commander
+    no: 46
+    name: Knight Commander
+    name_vi: Thống Lĩnh Hiệp Sĩ
+    atk: 9
+    def: 8
+    rarity: legendary
+    faction: knight
+    cost:
+      sacrifice_all: [{ name: Elite Swordsman }, { name: Dark Knight }]
+    no_special_summon: true
+    printings:
+      - style: normal
+        image: knight_commander.webp
+      - style: foil
+        image: knight_commander.webp
+      - style: fullart
+        image: knight_commander.webp
+    effects:
+      script: knight_commander.lua
+      list:
+        - trigger: attack
+          text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+        - trigger: on_field
+          text: "+1 ATK cho mọi quái khác của bạn."
 tokens:
   - id: slime_token
     name: Baby Slime

@@ -46,6 +46,9 @@ type Card struct {
 	Undying int `json:"undying,omitempty"`
 	// Recall (Thu hồi) returns the unit to its owner's hand once its attack has resolved.
 	Recall bool `json:"recall,omitempty"`
+	// NoSpecialSummon (RUL-016) keeps the card out of every Triệu hồi ĐB (summon_card,
+	// summon_self): it reaches the field only by a Triệu hồi thường, its cost paid.
+	NoSpecialSummon bool `json:"no_special_summon,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
 	// Text is the display rules text of an equip or environment spell (they have no effects).
@@ -159,6 +162,19 @@ type Cost struct {
 	// SacrificeMatch limits the sacrifice to own monsters whose name it matches; only
 	// meaningful with Sacrifice > 0.
 	SacrificeMatch *Presence `json:"sacrifice_match,omitempty"`
+	// SacrificeAll lists one requirement per sacrificed monster (RUL-016): a set is legal only
+	// when each requirement takes a distinct unit it matches. Sacrifice is then len(SacrificeAll);
+	// never set together with SacrificeMatch. Sacrifice weights (RUL-014) do not apply. A pointer
+	// keeps Cost comparable; read it through Requirements.
+	SacrificeAll *[]Presence `json:"sacrifice_all,omitempty"`
+}
+
+// Requirements is SacrificeAll's list, nil when the cost has none.
+func (c Cost) Requirements() []Presence {
+	if c.SacrificeAll == nil {
+		return nil
+	}
+	return *c.SacrificeAll
 }
 
 // Presence names the monster a card needs on its owner's field: exactly one of Name (the

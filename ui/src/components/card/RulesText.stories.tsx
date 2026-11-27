@@ -67,6 +67,20 @@ export const UndyingRecall: Story = {
 	},
 };
 
+/** A named Hiến tế (RUL-016) and the "Chỉ Triệu hồi thường" chip, explained by the Triệu hồi thường term. */
+export const NamedSacrificeNoSpecial: Story = {
+	args: {
+		card: { ...base, cost: { sacrifice: 2, sacrifice_all: [{ name: "Elite Swordsman" }, { name: "Dark Knight" }] }, no_special_summon: true },
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.textContent).toMatch(/Hiến tế \(1 đúng tên "Elite Swordsman" \+ 1 đúng tên "Dark Knight"\) · Chỉ Triệu hồi thường/);
+		await expect(canvas.getByText("Hiến tế")).toBeInTheDocument();
+		await userEvent.hover(canvas.getByText("Chỉ Triệu hồi thường"));
+		await waitFor(() => expect(screen.getByText(explain("normal_summon"))).toBeVisible());
+	},
+};
+
 export const TauntOnDarkPanel: Story = {
 	...Taunt,
 	render: (args) => (

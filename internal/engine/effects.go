@@ -863,6 +863,9 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 		return fmt.Errorf("%w: no %q in the %s", ErrBadSummon, id, zone)
 	}
 	c := (*pile)[i]
+	if c.NoSpecialSummon {
+		return fmt.Errorf("%w: %q cannot be special-summoned", ErrBadSummon, id)
+	}
 	*pile = slices.Delete(*pile, i, i+1)
 	from := ""
 	switch zone {
@@ -896,6 +899,8 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
 	case !gs.card.IsMonster():
 		return fmt.Errorf("%w: only a monster is summoned", ErrBadSummon)
+	case gs.card.NoSpecialSummon:
+		return fmt.Errorf("%w: %q cannot be special-summoned", ErrBadSummon, gs.card.ID)
 	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
 		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
 	}
