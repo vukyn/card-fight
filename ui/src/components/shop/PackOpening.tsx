@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { openPack } from "@/apis";
+import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
 import type { Card, CardInfo, Faction, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
@@ -39,22 +40,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** A pulled card as a table card: catalogue name and stats, the pulled printing. */
+/** A pulled card as a table card: the catalogue's rule fields (as `cardOf` draws them), the pulled printing. */
 function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 	const info = catalog[pull.id];
-	const card: Card = { id: pull.id, name: info?.name ?? pull.id, atk: info?.atk ?? 0, def: info?.def ?? 0, printing: pull.printing };
-	if (info?.effects?.length) card.effects = info.effects;
-	if (info?.cost) card.cost = info.cost;
-	if (info?.self_destruct) card.self_destruct = info.self_destruct;
-	if (info?.type === "spell") {
-		card.type = "spell";
-		if (info.spell) card.spell = info.spell;
-	}
-	if (info?.type === "trap") card.type = "trap";
-	if (info?.taunt) card.taunt = true;
-	if (info?.undying) card.undying = info.undying;
-	if (info?.recall) card.recall = true;
-	return card;
+	if (!info) return { id: pull.id, name: pull.id, atk: 0, def: 0, printing: pull.printing };
+	return { ...cardOf(info), printing: pull.printing };
 }
 
 const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {

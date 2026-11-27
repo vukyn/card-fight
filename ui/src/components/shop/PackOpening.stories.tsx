@@ -271,6 +271,29 @@ export const OverviewTaunt: Story = {
 	},
 };
 
+/** A pulled equip or environment spell shows its rules text (`text`, it has no effects) on the face and in the detail. */
+export const OverviewFieldSpellText: Story = {
+	args: {
+		initialState: {
+			step: "overview",
+			pulls: [
+				{ id: "iron_sword", printing: "normal", rarity: "common" },
+				{ id: "ancient_forest", printing: "normal", rarity: "rare" },
+			],
+			flipped: [true, true],
+			cursor: 0,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(runs(cardAt(canvasElement, 0), "overviewSettle")).toBe(true));
+		const rulesText = () => Array.from(canvasElement.querySelectorAll("[data-rules]"), (node) => node.textContent ?? "").join("\n");
+		// The detail follows the cursor: Iron Sword first, then Ancient Forest after one step.
+		await waitFor(() => expect(rulesText()).toContain("Quái được trang bị +2 ATK."));
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() => expect(rulesText()).toContain("Mọi quái Phe Rừng trên sân +1 ATK."));
+	},
+};
+
 /** Step 8: `Mở tiếp` brings a new pack flying in, ready to tear. */
 export const NextPack: Story = {
 	args: { initialState: state("overview", PULLS.map(() => true)) },
