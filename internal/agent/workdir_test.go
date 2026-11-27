@@ -628,6 +628,8 @@ func TestPromptContinuousSpells(t *testing.T) {
 	}
 	for _, s := range []string{
 		"**Liên tục**", "`turns_left`", "`attacks_locked`", "Forest Labyrinth", "mất 3 HP", "HP ≤ 3", "Gust", "Goblin Village",
+		// AGT-009: the side lock carries the same Dark Knight warning as Bị trói.
+		"kích hoạt Dark Knight khi bên bạn đang `attacks_locked` là phí 2 HP",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

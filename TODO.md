@@ -107,7 +107,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-003` | done | Player cannot choose which empty field slot a summon goes to |
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | done | Banter chat between agent and player, no effect on strategy |
-| `AGT-009` | open | The agent prompt's side-lock sentence omits the Dark Knight warning: activating it under `attacks_locked` wastes 2 HP |
+| `AGT-009` | done | The prompt's side-lock (`attacks_locked`) sentence now warns that activating Dark Knight there wastes 2 HP, closed 2026-11-28 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -191,10 +191,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **`sideLockName` has no vitest case.** Its found-name path is covered only through the DuelPage story, and its fallback ("lá Liên tục của đối thủ") never runs. The fallback also reads wrong on Claude's locked side, where the locking card is yours. It cannot happen while the server is right.
       - **The detail panel shows no countdown.** `cardAt` gives a continuous spell zone no note, so the strip shows "N lượt" and the panel does not.
       → `ui/src/utils/spell.ts`, `ui/src/components/duel/DuelTable.tsx` (`cardAt`).
-
-- [ ] `AGT-009` **The prompt's side-lock sentence does not warn that a locked Dark Knight wastes its 2 HP.**
-      Raised 2026-11-28 by the final review of `RUL-015`. The per-unit **Bị trói** text warns the agent (`EFX-038`), but the `attacks_locked` sentence added with `RUL-015` does not. Add the same clause there and pin it in `TestPromptContinuousSpells`.
-      → `internal/agent/claude.md.tmpl`, `internal/agent/workdir_test.go`.
 
 - [ ] `EFX-050` **Effects cannot trigger at a phase start.**
       Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
