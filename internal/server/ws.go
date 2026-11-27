@@ -50,7 +50,12 @@ func stateMsg(m *match.Match) map[string]any {
 	if legal == nil {
 		legal = []engine.Action{}
 	}
-	return map[string]any{"type": "state", "view": v, "legal": legal}
+	msg := map[string]any{"type": "state", "view": v, "legal": legal}
+	// While the human's trap window is open, when the match skips it for them (unix ms).
+	if dl := m.DecisionDeadline(humanSeat); !dl.IsZero() {
+		msg["decision_deadline"] = dl.UnixMilli()
+	}
+	return msg
 }
 
 func snapshotMsg(m *match.Match, backlog []match.Update) map[string]any {
