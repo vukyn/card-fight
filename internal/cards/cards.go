@@ -111,10 +111,12 @@ const (
 	TriggerCast = "cast"
 	// TriggerAttacked: the effect of a trap set face down, run when the opponent attacks. Traps only.
 	TriggerAttacked = engine.TriggerAttacked
+	// TriggerHeal: runs whenever the owner heals while the monster is on the field. Monsters only.
+	TriggerHeal = engine.TriggerHeal
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerAttack, TriggerCast, TriggerAttacked, TriggerHeal}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".

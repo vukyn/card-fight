@@ -214,6 +214,8 @@ const config = defineConfig({
 						undying: { text: { value: "#9a3412" }, textOnDark: { value: "#fb923c" } },
 						// Thu hồi: tan, the colour of a card going back into the hand.
 						recall: { text: { value: "#713f12" }, textOnDark: { value: "#e7b98a" } },
+						// Khi hồi máu: sea green, the healing tone, a cooler mint than Hiện diện's leaf green.
+						heal: { text: { value: "#047857" }, textOnDark: { value: "#6ee7b7" } },
 						attack: { text: { value: "#155e75" }, textOnDark: { value: "#67e8f9" } },
 						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
