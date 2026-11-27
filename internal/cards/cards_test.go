@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 44 {
+	if len(pool) != 45 {
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -320,12 +320,12 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasFortyFourCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasFortyFiveCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 44 || len(meta) != 44 {
+	if len(pool) != 45 || len(meta) != 45 {
 		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")

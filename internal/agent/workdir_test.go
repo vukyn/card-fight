@@ -696,6 +696,23 @@ func TestPromptFieldSpells(t *testing.T) {
 	}
 }
 
+func TestPromptSacrificeWeight(t *testing.T) {
+	m := newTestMatch(t, "m-sacrifice-weight")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Dragon Sanctuary", "tính là 2 vật hiến tế", "`sacrifice_weight`", "không thừa quái nào"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 func TestPromptTraps(t *testing.T) {
 	m := newTestMatch(t, "m-traps")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)

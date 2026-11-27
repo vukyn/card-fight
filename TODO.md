@@ -57,7 +57,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-029` | done | Phoenix Warrior goes to Bất tử (2), so the legendary stays above Ancient Guardian (data only) |
 | `EFX-030` | done | Wolf Pup: Bị phá, special-summon another Wolf Pup from the deck in one private step (Lua only) |
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
-| `EFX-032` | open | Phe Rồng: 2 of 8 approved cards still to ship (Thánh địa loài rồng `RUL-014`, Long mộ `EFX-049`) |
+| `EFX-032` | open | Phe Rồng: 1 of 8 approved cards still to ship (Long mộ `EFX-049`) |
 | `EFX-033` | open | Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window) |
 | `EFX-034` | open | Phe Rừng: 4 of 8 approved cards still to ship (Rễ quấn `EFX-038` + `EFX-046`, Mê cung rừng rậm `RUL-015` + `EFX-046`, Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects) |
 | `EFX-035` | open | Phe Hiệp sĩ: 2 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ `RUL-016`, Lời thách đấu needs attack redirection) |
@@ -134,7 +134,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-011` | done | Spell cards: instant, equip (+ATK on a monster) and environment (+ATK to the matching monsters on both fields) spells cast from the hand into a Phép/Bẫy row of 3 zones and one environment zone; Lục túi, Kiếm sắt, Rừng cổ thụ, Gió lốc |
 | `RUL-012` | done | Trap cards: set face down from the hand, hidden from the opponent, fire on an attack declared on you through a private response window with a 45 s human timeout (Lua API v17); Lời Thề Cổ Xưa |
 | `RUL-013` | done | Keyword Bay (`flying: true`): the monster may attack the opponent's HP directly even while they have monsters, never past Khiêu khích, closed 2026-11-27; Celestial Dragonkin (no 44) |
-| `RUL-014` | open | A field effect can make a monster count as 2 sacrifices (Dragon Egg under Thánh địa loài rồng) |
+| `RUL-014` | done | An environment can make its owner's monsters of one card id count as 2 sacrifices (`sacrifice_weight`); only minimal sets are legal, closed 2026-11-27; Dragon Sanctuary (no 45) |
 | `RUL-015` | open | Continuous spells (Liên tục): stay on the field for a set number of turns, with a lasting effect and an upkeep (Mê cung rừng rậm) |
 | `RUL-016` | open | A Hiến tế cost that requires specific named monsters, and a card that cannot be special-summoned (Thống Lĩnh Hiệp sĩ) |
 
@@ -146,7 +146,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **The table and its keyboard.** The UI is React + Chakra in `ui/`, embedded in the binary, and a match is fully playable without a mouse; `V` inspects every visible card on any turn (`WEB-001`, `WEB-011`). Fields are fixed slots and the player picks the empty slot a summon goes to (`RUL-003`). Summons, hits, destroys and draws animate, the player's own attacks get the replay arrow, and the game log highlights card names, players and damage (`WEB-008`, `WEB-009`, `WEB-010`). The agent panel shows a model badge and a basic / advanced view, and never the payload of the agent's tool results, which hold its hand (`WEB-007`, `WEB-004`); a "Cách chơi" rules guide opens from the start screen and in a match (`WEB-012`). A chat box lets the player banter with a separate, sandboxed Claude that never reaches the agent that plays (`AGT-008`). Played end to end in a real browser (`WEB-003`).
 
-**The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name or faction, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster or one of a faction (`RUL-007`, `CRD-005`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`). A monster with Bay (`flying: true`) may also attack the opponent's HP directly while they have monsters, but never past a Khiêu khích monster (`RUL-013`, Celestial Dragonkin).
+**The turn and its rules.** A turn runs `draw → main1 → battle → main2 → end`, with the 5-card hand limit enforced by an End-phase discard (`RUL-001`); a monster may attack the turn it is summoned, except on turn 1 (`RUL-004`). A match opens with a coin toss whose winner chooses to go first or second, then a dealt opening hand (`RUL-008`). Summons can cost Hiến tế (sacrifice), optionally only of monsters with a given name or faction, or Trả máu (HP), and cards can self-destruct on set conditions (`RUL-005`, `RUL-009`). Khiêu khích forces attacks onto taunt monsters (`RUL-006`); Hiện diện makes a summon legal only beside a named monster or one of a faction (`RUL-007`, `CRD-005`). A deck holds at most 3 copies of a card, and `data/limits.yaml` can lower a card to 2, 1 or ban it (`RUL-010`). A monster with Bay (`flying: true`) may also attack the opponent's HP directly while they have monsters, but never past a Khiêu khích monster (`RUL-013`, Celestial Dragonkin). An environment can make some of its owner's monsters count as 2 sacrifices: under Dragon Sanctuary a Dragon Egg pays Hiến tế 2 alone (`RUL-014`).
 
 **Card effects.** Effects are Lua scripts run in a sandbox, fresh state per call, behind a narrow API (`EFX-001`). A card lists any number of effects, each under a keyword trigger shown as a coloured term with a hover explanation (`EFX-003`, `EFX-017`): Bị phá, Xuống mộ, Tiêu diệt (`EFX-004`), Mỗi lượt and Dưới mộ, activated by their owner (`EFX-005`), Trên sân continuous ATK auras (`EFX-007`), Cuối lượt with counters on a unit (`EFX-011`) and Khi tấn công battle modifiers with extra attacks (`EFX-019`). Effects can offer their owner a decision, kept private when its options would reveal a hand or deck (`EFX-010`), and summon by effect under the "Triệu hồi ĐB" rules (`EFX-009`). Bất tử (survive battle destruction N times a turn) and Thu hồi (return to hand after attacking) are card-data rules (`EFX-012`, `EFX-014`). Effects can heal their owner up to the starting HP, with a `heal` event, a log line and a "+N" over the HP box (`EFX-024`). A Thu hồi card goes back into a random position of its owner's hand, and only the owner's own `return` event says which (`hand_idx`); every own-hand flight lands on its real hand index, so two copies of one card in a step no longer share a flight (`EFX-021`, `WEB-017`). Three Bất tử / Thu hồi orderings and the turn-start reset through real `end_turn`s are pinned by tests (`EFX-020`).
 
@@ -176,38 +176,16 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Open question:** a decision with no `Bỏ qua` option (Dark Elf's slot step, the stance steps). Pick its first option, or never time it out? Needs an owner answer before it is built.
       → `internal/engine/effects.go`, `internal/match`, `ui/src/components/DecisionDialog`.
 
-- [ ] `EFX-032` **Phe Rồng: 2 of 8 approved cards still to ship (Thánh địa loài rồng waits on `RUL-014`, Long mộ on `EFX-049`).**
-      Rồng mẹ (Dragon Matriarch) and Hoả long nhân (Fire Dragonkin) shipped 2026-11-27 with the ready faction cards (cards no 26-33, `EFX-032`), Lời thề cổ xưa as Ancient Oath (no 35, `RUL-012`); Giáp vảy rồng (Dragon Scale Armor, no 39) and Tim rồng (Dragon Heart, no 40) shipped on 2026-11-27 as well, and Thiên long nhân as Celestial Dragonkin (no 44, 2026-11-27, `RUL-013`); the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-032` **Phe Rồng: 1 of 8 approved cards still to ship (Long mộ waits on `EFX-049`).**
+      Rồng mẹ (Dragon Matriarch) and Hoả long nhân (Fire Dragonkin) shipped 2026-11-27 with the ready faction cards (cards no 26-33, `EFX-032`), Lời thề cổ xưa as Ancient Oath (no 35, `RUL-012`); Giáp vảy rồng (Dragon Scale Armor, no 39) and Tim rồng (Dragon Heart, no 40) shipped on 2026-11-27 as well, Thiên long nhân as Celestial Dragonkin (no 44, 2026-11-27, `RUL-013`), and Thánh địa loài rồng as Dragon Sanctuary (no 45, 2026-11-27, `RUL-014`); the rest of the history is in `docs/decisions.md`.
 
-      **Still to ship (owner-approved 2026-11-27, all `faction: dragon`; stats and rarities are my proposal):**
+      **Still to ship (owner-approved 2026-11-27, `faction: dragon`; stats and rarity are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Thánh địa loài rồng** | spell, Môi trường | epic | Quái Phe Rồng +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế. | the ATK is data only (like Rừng cổ thụ); the double sacrifice needs `RUL-014` |
       | **Long mộ** | spell, Tức thì | rare | Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. | `EFX-042` shipped (`pay_hp` in `on_cast`); gate needs `EFX-049`; `summon_card` from `"grave"` exists |
 
-      **Thánh địa loài rồng also makes a Dragon Egg count as 2 sacrifices (owner, 2026-11-27).** That is a new Hiến tế rule: `RUL-014`.
-
-      **Build order of what remains:** Long mộ (`EFX-042` shipped; gate needs `EFX-049`) and `RUL-014` (Thánh địa loài rồng).
-
-      Each new card needs art and its prompt record (`data/cards/art/<id>.md`).
-
-- [ ] `RUL-014` **Every sacrificed monster counts as exactly 1 toward a Hiến tế cost; nothing can make one count as 2.**
-      Raised 2026-11-27 for Thánh địa loài rồng (`EFX-032`): while it is your environment, **a Dragon Egg of yours counts as 2 sacrifices** (owner decision 2026-11-27).
-
-      **Wanted:**
-      - The sacrifice-set listing (`summon:<hand>:<slot>:<stance>:<s1>,<s2>`, `RUL-005`) weighs each unit: weight 2 for an own `dragon_egg` while your env holds `ancient_dragon_sanctuary` (or whatever id the card takes), 1 otherwise.
-      - A set is legal when its total weight ≥ the cost.
-      - Legendary Dragon (Hiến tế 2) can then be summoned by sacrificing one Egg.
-
-      **To decide in the design:**
-      - **Over-pay:** may a weight-2 Egg pay a Hiến tế 1 alone? Proposed: yes; the extra point is lost.
-      - **Minimal sets:** keep the listing to sets with no spare unit, so it does not grow.
-      - **`sacrifice_match` (`RUL-009`):** an Egg still counts only if it matches the filter.
-      - **UI sacrifice step:** it counts weight, not units ("chọn đủ 2" may mean one Egg).
-
-      **Data shape:** a field on the environment, for example `environment: { sacrifice_weight: { id: dragon_egg, weight: 2 } }`. Engine-owned, no script.
-      → `internal/engine/actions.go` (sacrifice sets), `internal/engine/field_spells.go`, the UI sacrifice step (`DuelTable`), the agent prompt.
+      Long mộ needs art and its prompt record (`data/cards/art/<id>.md`).
 
 - [ ] `EFX-033` **Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window).**
       Goblin già làng (Goblin Elder) shipped 2026-11-27 with the ready faction cards (`EFX-033`), Làng goblin (Goblin Village, no 36) with `EFX-044` and Baby Goblin (no 37) with `EFX-039` / `EFX-043`; Rìu Goblin (Goblin Axe, no 41) and Hiệu triệu khẩn cấp (Goblin Rally, no 42) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.

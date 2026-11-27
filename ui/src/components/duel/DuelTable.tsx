@@ -673,7 +673,7 @@ function TableHint({
 	targeting: boolean;
 	equipping: boolean;
 	slotPicking: boolean;
-	sacrificing?: { need: number };
+	sacrificing?: { need: number; handIdx: number };
 	replaying: boolean;
 	agentStatus: AgentStatus;
 }) {
@@ -705,9 +705,12 @@ function TableHint({
 			</>
 		);
 	} else if (sacrificing) {
+		// A weighted unit (RUL-014) can pay with fewer monsters than the cost: then name the cost, not a count.
+		const cost = view.me.hand?.[sacrificing.handIdx]?.cost?.sacrifice ?? sacrificing.need;
 		content = (
 			<>
-				Chọn {sacrificing.need} quái để hiến tế · <Kbd size="sm">Enter</Kbd> chọn/bỏ · <Kbd size="sm">Esc</Kbd> huỷ
+				{cost === sacrificing.need ? `Chọn ${cost} quái để hiến tế` : `Chọn quái để hiến tế (cần ${cost} vật hiến tế)`} · <Kbd size="sm">Enter</Kbd> chọn/bỏ ·{" "}
+				<Kbd size="sm">Esc</Kbd> huỷ
 			</>
 		);
 	} else if (slotPicking) {

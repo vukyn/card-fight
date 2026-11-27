@@ -948,3 +948,16 @@ Raised 2026-11-26 as one half of `EFX-036`'s split, built 2026-11-27 for Baby Go
 - **Rulings:** name_vi "Goblin Con"; three private steps like Dragon Egg (source, slot, stance; the first opens while a slot is free even with no pup anywhere, so the opponent learns nothing); the card is no 37 and the Lua API is v19 because Goblin Village (`EFX-044`, no 36, v18) merged first; an offer made from `on_summoned` carries no source unit, so `ctx.self_slot` is unavailable in its choice hooks (controller ruling; Baby Goblin does not need it).
 - **Left open:** the phase-start trigger (`EFX-050`) and a summon response window for Bẫy goblin (`RUL-012`, `EFX-033`); Baby Goblin's art is owner-made (`baby_goblin.webp`, both printings).
 - Guards: `TestBabyGoblinTextMatchesData`, `TestBabyGoblinSummonsFromHand`, `TestBabyGoblinSummonsFromDeck`, `TestBabyGoblinSkip`, `TestBabyGoblinNoChain`, `TestBabyGoblinOpensWithNoneLeft`, `TestBabyGoblinNoSlotNoOffer` (`internal/effects/baby_goblin_test.go`), `TestBabyGoblinPrivateStepNoLeak` (`internal/mcpserver`), `TestPromptBabyGoblin` (`internal/agent`).
+
+## `RUL-014`
+
+**An environment can make its owner's monsters of one card id count as more than 1 sacrifice; Dragon Sanctuary makes a Dragon Egg count as 2.**
+
+Raised 2026-11-27 for Thánh địa loài rồng (`EFX-032`), closed 2026-11-27. No spec: the TODO entry's proposals were taken as the design.
+- **Data:** `environment: {sacrifice_weight: {id, weight}}` (`engine.SacrificeWeight`), engine-owned, no script. `weight` 2-`MaxSacrificeWeight` (3); `id` must name a monster card of the pool (a spell, a token or an unknown id is a load error).
+- **Rules:** only the **owner's** environment weighs, and only the owner's monsters with that card id (never a token, even one with the same id). `sacrifice_match` and Hiện diện filter first, so an Egg still counts only where it matches.
+- **Rulings (the TODO's proposals):** over-pay is allowed (an Egg alone pays Hiến tế 1, the extra point is lost); the listing keeps only **minimal** sets (total >= cost, dropping any one unit falls short), by size then lexicographic, which with every weight 1 is exactly the old `combinations(candidates, cost)` order, so nothing else changed.
+- **UI:** the stance menu shows the card's printed Hiến tế, not the slot count; the hint reads `Chọn quái để hiến tế (cần N vật hiến tế)` when a set can be smaller than the cost; a choice completes when it equals a legal set (minimal sets never contain one another).
+- **Card:** Dragon Sanctuary (no 45, `dragon_sanctuary`, Thánh Địa Loài Rồng), epic Môi trường, Phe Rồng: +1 ATK to Phe Rồng monsters on both fields, Dragon Egg weighs 2. Art `dragon_sanctuary.webp` (normal, foil, fullart), record `data/cards/art/dragon_sanctuary.md`.
+- **Left open:** a card needing both named sacrifices and weights (`RUL-016`).
+- Guards: `TestSacrificeWeight*` (`internal/engine/sacrifice_weight_test.go`), `TestEnvironmentSacrificeWeightLoaded`, `TestEnvironmentSacrificeWeightValidated` (`internal/cards/spell_test.go`), `TestPromptSacrificeWeight` (`internal/agent`), vitest `a weighted unit completes the choice alone (RUL-014)` and `a weighted sacrifice (RUL-014) still shows the card's Hiến tế cost`, story `Pages/DuelPage` `SacrificeWeighted`.
