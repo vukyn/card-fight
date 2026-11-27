@@ -1,0 +1,28 @@
+# Phe Rừng (CRD-009): sturdy walls (Stone Golem, Dark Elf, Thornbush, Treant), Wolf Pup bringing another
+# from the deck, healers (Forest Guardian, Forest Cleric, Forest Rain, Seed of Life) that feed Sylvan
+# Sovereign's damage, and Binding Roots / Forest Labyrinth / Vine Trap to stop attacks. Sylvan Sovereign
+# (Hiến tế 2), Forest Rain (only castable below full HP) and the control spells are single copies so a
+# hand does not brick on them; Forest Labyrinth is limited to 1 anyway. Mercenaries (no faction) fill.
+name: Rừng
+cards:
+  - { id: wolf_pup, count: 3 }
+  - { id: elf_archer, count: 2 }
+  - { id: dark_elf, count: 2 }
+  - { id: stone_golem, count: 2 }
+  - { id: forest_guardian, count: 2 }
+  - { id: treant, count: 1 }
+  - { id: forest_cleric, count: 2 }
+  - { id: thornbush, count: 2 }
+  - { id: sylvan_sovereign, count: 1 }
+  - { id: ancient_forest, count: 1 }
+  - { id: forest_rain, count: 1 }
+  - { id: binding_roots, count: 1 }
+  - { id: forest_labyrinth, count: 1 }
+  - { id: seed_of_life, count: 1 }
+  - { id: vine_trap, count: 2 }
+  # mercenaries
+  - { id: shadow_assassin, count: 2 }
+  - { id: slime, count: 1 }
+  - { id: battle_mage, count: 1 }
+  - { id: lucky_rummage, count: 1 }
+  - { id: gust, count: 1 }

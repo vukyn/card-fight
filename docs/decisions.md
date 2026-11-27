@@ -184,6 +184,46 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-009`
+
+**The shipped decks are now one per faction, Rồng, Goblin, Rừng and Hiệp sĩ, built from the current pool.** ~~The shipped decks are stale: both predate factions, spells and traps.~~
+
+Raised 2026-11-28 by the owner ("build sẵn deck bas1"), closed 2026-11-28.
+
+- **Owner decisions (2026-11-28):**
+  - remove Aggro and Balanced and build from scratch;
+  - Rồng and Goblin first, then Rừng and Hiệp sĩ the same day;
+  - fill with mercenaries (no faction) where the faction runs short;
+  - avoid copies that brick a hand;
+  - matches stay the human against Claude: no self-play.
+- **The decks** (`data/decks/dragon.yaml` "Rồng", `goblin.yaml` "Goblin", `forest.yaml` "Rừng", `knight.yaml` "Hiệp sĩ"):
+  - Each has 30 cards.
+  - Rồng: Dragon Egg walls turn into Whelps; Matriarch fetches more Eggs; Dragon Sanctuary makes an Egg pay Hiến tế 2 alone. 19 Phe Rồng cards, 11 mercenaries.
+  - Goblin: a wide cheap board, with Baby Goblin, Scout, Warrior, Drummer and Goblin Axe; Queen then King close. 22 Phe Goblin cards, 8 mercenaries.
+  - Rừng: walls (Stone Golem, Dark Elf, Thornbush, Treant) and Wolf Pup; healers (Forest Guardian, Forest Cleric, Forest Rain, Seed of Life) feed Sylvan Sovereign; Binding Roots, Forest Labyrinth and Vine Trap stop attacks. 24 Phe Rừng cards, 6 mercenaries.
+  - Hiệp sĩ: cost-free Squire, Knight's Page and Cavalier. A Squire with 2 counters becomes Elite Swordsman or Dark Knight, from the hand or the deck, so both stay in the deck. Knight Commander closes. 19 Phe Hiệp sĩ cards, 11 mercenaries.
+- **Anti-brick (my calls):** a card that needs a setup is a single copy:
+  - Legendary Dragon (Hiến tế 2);
+  - Dragon Heart (needs a Whelp on the field);
+  - Dragon Tomb (needs a Dragon in the graveyard);
+  - Goblin King (needs a Queen on the field);
+  - Goblin Rally (needs an empty field);
+  - Goblin Village;
+  - Sylvan Sovereign (Hiến tế 2);
+  - Forest Rain (only castable below full HP);
+  - Binding Roots and Seed of Life;
+  - Forest Labyrinth (limited to 1 anyway);
+  - Knight Commander (one Elite Swordsman and one Dark Knight sacrificed, never Triệu hồi ĐB);
+  - Knighting Ceremony (needs a Squire);
+  - Declaration of War;
+  - Knight's Shield.
+- **Opening-hand odds:** the chance that a 5-card hand holds no monster summonable at once without a cost is 2.1% for Rồng (15 such monsters), 0.6% for Goblin (18), 0.9% for Hiệp sĩ (17) and 0.2% for Rừng (20). Hypergeometric, computed, not played; Celestial Dragonkin is not counted, since it needs a Dragon on the field.
+- **Deck strength is unmeasured.** No match has been played with either deck yet. Any claim that one beats the other needs a count of hand-played matches.
+- **References moved:**
+  - `TestShippedDataLoads` and `TestDeckExpansionOrderUnchanged` (`internal/cards`) now pin `dragon` / `forest` / `goblin` / `knight` and their expansion order;
+  - `docs/HowToPlay.md` names the new decks;
+  - server tests and UI stories keep their own fixture keys (`aggro`, `balanced`), which never read `data/decks`.
+
 ## `CRD-007`
 
 **The BAS pack shows its own art in the shop.** ~~The BAS pack has no art in the shop: its tile shows the default striped back.~~
