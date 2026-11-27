@@ -186,7 +186,8 @@ Split from `EFX-036` on 2026-11-26, closed 2026-11-27. It closes together with t
   - **"Bị nhắm đến":** effect targeting never counts as it.
   - **Name:** the English name avoids an existing game's spell name.
   - **Log line:** it names no owner, like `protect` / `return`.
-- **Left open:** the side lock (Mê cung rừng rậm) stays in `EFX-046` and needs `RUL-015`. Other actions on an opponent unit (destroy, return, stance change) wait for a card that needs them.
+- **Left open:** the side lock (Mê cung rừng rậm) stays in `EFX-046` and needs `RUL-015`. Other actions on an opponent unit (destroy, return, stance change) wait for a card that needs them. The final review's deferred minors became `EFX-051` (three lock tests), `EFX-052` (`attackLocked` at turn 0) and `WEB-019` (a stale `CounterPills` comment).
+- **Fixed after the final review:** the slot and detail text said "đến hết lượt tới", which is wrong during the locked turn itself. It now reads "cho đến khi lượt của chủ nó kết thúc", which holds in both turns, and the agent prompt says the same. A reviewer's estimate that the pills overflow the slot was measured with story `AttackLockedCrowded` and did not hold; the story stays as a guard.
 - **Seen on the way:** story `Duel/EffectsLayer` `TrapSet` failed in every isolated run on this machine, with this branch's `ui/src` and with the base commit's. It passed once inside a full `vitest run`. That makes it a pre-existing timing flake, not part of this work.
 - **Guards:**
   - `internal/engine/attack_lock_test.go`, `internal/effects/lock_api_test.go` and `internal/effects/binding_roots_test.go`;

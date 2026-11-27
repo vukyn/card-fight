@@ -76,6 +76,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
 | `EFX-049` | open | A cast gate cannot read the owner's public graveyard (Long mộ needs a Phe Rồng monster there) |
 | `EFX-050` | open | A phase-start trigger: a card reacts when a phase begins (split from `EFX-039`; no card needs it yet) |
+| `EFX-051` | open | Three attack-lock cases have no test: Thu hồi then a real summon, a plain locked flyer, the gate end to end |
+| `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -117,6 +119,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-016` | done | Detail card faces: the rules text box is capped and shrinks its font, so long rules no longer shrink the art |
 | `WEB-017` | done | Draw and Thu hồi flights aim at the newest hand copy by card id; `drawDelays`' comment states a false invariant |
 | `WEB-018` | done | Source viewer: Lua highlighted, prompt records rendered as Markdown, copy is a small icon |
+| `WEB-019` | open | `CounterPills`' doc comment still says it draws nothing without counters; it now also draws the extra-attack and Bị trói pills |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -159,6 +162,21 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
+
+- [ ] `EFX-051` **Three attack-lock cases from the review focus have no test of their own.**
+      Raised 2026-11-27 by the final review of `EFX-038` (deferred minors). The behaviour is correct today; nothing pins it against a later change. Unmeasured beyond reading the code.
+      - **Leave and come back.** `TestLockAttackKeptByUndyingGoneOnLeave` builds the new unit with `setField`, so `AttackLockTurn == 0` holds trivially. Wanted: lock a `recall: true` unit, let it attack (Thu hồi returns it), summon it again through `Apply`, then assert no `attack_locked` in its view and an `attack:*` the next turn. It holds today because both places that build a `*Unit` (the summon and `placeEffectUnit`) build a fresh one.
+      - **A plain locked flyer.** `TestLockAttackCoversExtraAndFlyingDirect` checks the flyer only with `Attacked = true, ExtraAttacks = 1`. Wanted: first assert that a locked flyer that has not attacked gets no `attack:0:direct` past a monster.
+      - **The gate end to end.** `TestBindingRootsGate` uses `recAPI`; the real `OppField` in `hookCastGate` and the Lua gate are tested apart. Wanted, in `TestBindingRootsInGame`: two copies in hand, lock the only Ogre, assert the second copy has no `cast:<idx>` in `LegalActions(0)`.
+      → `internal/engine/attack_lock_test.go`, `internal/effects/binding_roots_test.go`.
+
+- [ ] `EFX-052` **`attackLocked` answers true at turn 0 for a unit that was never locked.**
+      Raised 2026-11-27 by the final review of `EFX-038`. `g.turn <= u.AttackLockTurn` is `0 <= 0` in `PhaseSetup` (turn 0). Unreachable today: no unit exists before turn 1, so nothing reads it there. Fix when touched: `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`.
+      → `internal/engine/effects.go` (`attackLocked`).
+
+- [ ] `WEB-019` **`CounterPills`' doc comment is stale: it says the row draws nothing without counters.**
+      Raised 2026-11-27 by the final review of `EFX-038`. Since `EFX-019` the row also draws the `+N lượt đánh` pill, and since `EFX-038` the `Bị trói` pill; it draws nothing only when all three are absent. Wording only, no behaviour.
+      → `ui/src/components/board/CounterPills.tsx`.
 
 - [ ] `EFX-050` **Effects cannot trigger at a phase start.**
       Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
