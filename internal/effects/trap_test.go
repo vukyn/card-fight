@@ -58,7 +58,7 @@ func TestCtxEventOnlyInTrapHooks(t *testing.T) {
 	const check = `local e = ctx.event
   if e == nil then error("no event") end
   if e.attacker.slot ~= 1 or e.attacker.id ~= "atk_id" or e.attacker.name ~= "Raider" or e.attacker.faction ~= "goblin" or e.attacker.atk ~= 5 then error("attacker") end
-  if e.target == nil or e.target.slot ~= 2 or e.target.id ~= "def_id" or e.target.name ~= "Wall" or e.target.atk ~= 1 then error("target") end`
+  if e.target == nil or e.target.slot ~= 2 or e.target.id ~= "def_id" or e.target.name ~= "Wall" or e.target.atk ~= nil then error("target") end`
 	r, l := loadTrap(t, "function can_trigger(ctx)\n  "+check+"\n  return true\nend\nfunction on_trigger(ctx)\n  "+check+"\n  return {attacker_atk = -1}\nend")
 	if !r.CanTrigger(&recAPI{}, 0, trapCard, trapEvent) || r.OnTrigger(&recAPI{}, 0, trapCard, trapEvent).AttackerATK != -1 || l.text() != "" {
 		t.Fatalf("event fields wrong: log %q", l.text())

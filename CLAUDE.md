@@ -404,7 +404,7 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   is served; any other path except `/api/`, `/ws/`, `/mcp/`, `/cards/` gets `index.html`. Those four
   prefixes answer a JSON 404 when unmatched, never the app shell. The whole thing sits inside
   `hostAllowList`. Server tests inject a fake UI through `Config.UI` (`fstest.MapFS`).
-- **Card images**: `GET /api/cards` lists each card with `type` (always: `monster` for a monster or token, `spell` for a Lá Phép, with `spell` = its kind), `effects` (`[{trigger, text}]`; only a card with an effect), `text` (an equip / environment spell's rules, its only ones; omitted when empty; `TestAPICardsSpellFields`) and `printings[{style, image?}]` (`image` is a URL);
+- **Card images**: `GET /api/cards` lists each card with `type` (always: `monster` for a monster or token, `spell` for a Lá Phép, with `spell` = its kind, `trap` for a Lá Bẫy), `effects` (`[{trigger, text}]`; only a card with an effect), `text` (an equip / environment spell's rules, its only ones; omitted when empty; `TestAPICardsSpellFields`) and `printings[{style, image?}]` (`image` is a URL);
   `GET /cards/img/{file}` serves from `data/cards/images/`. A printing's `image:` in the card YAML must be a **bare file name** (no `/`, `\`, `..`)
   with extension `.png/.jpg/.jpeg/.webp`; the file is opened through `os.Root`. A missing file only
   logs a warning at startup and the UI falls back to the art-less card.

@@ -737,14 +737,17 @@ func attackResult(v lua.LValue) (engine.AttackMod, error) {
 	return mod, nil
 }
 
-// attackSideTable is one side of a declared attack as a fresh Lua table.
-func attackSideTable(L *lua.LState, s engine.AttackSide) *lua.LTable {
+// attackSideTable is one side of a declared attack as a fresh Lua table; withATK adds the
+// effective ATK (the attacker has it, the target does not).
+func attackSideTable(L *lua.LState, s engine.AttackSide, withATK bool) *lua.LTable {
 	t := L.NewTable()
 	t.RawSetString("slot", lua.LNumber(s.Slot))
 	t.RawSetString("id", lua.LString(s.ID))
 	t.RawSetString("name", lua.LString(s.Name))
 	t.RawSetString("faction", lua.LString(s.Faction))
-	t.RawSetString("atk", lua.LNumber(s.ATK))
+	if withATK {
+		t.RawSetString("atk", lua.LNumber(s.ATK))
+	}
 	return t
 }
 
@@ -752,9 +755,9 @@ func attackSideTable(L *lua.LState, s engine.AttackSide) *lua.LTable {
 // nil on a direct attack. The table is fresh per call.
 func setEvent(L *lua.LState, ctx *lua.LTable, ev engine.AttackInfo) {
 	e := L.NewTable()
-	e.RawSetString("attacker", attackSideTable(L, ev.Attacker))
+	e.RawSetString("attacker", attackSideTable(L, ev.Attacker, true))
 	if ev.Target != nil {
-		e.RawSetString("target", attackSideTable(L, *ev.Target))
+		e.RawSetString("target", attackSideTable(L, *ev.Target, false))
 	}
 	ctx.RawSetString("event", e)
 }
