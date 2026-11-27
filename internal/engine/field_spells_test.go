@@ -548,8 +548,8 @@ func TestSpellCardsEveryHook(t *testing.T) {
 	env := forestEnv()
 	g.envs[1] = &env
 	want := []SpellRef{
-		{0, "0", "iron_sword", "Iron Sword"}, {0, "2", "iron_sword", "Iron Sword"}, {0, ZoneEnv, "sun", "Nắng"},
-		{1, "1", "axe", "Rìu"}, {1, ZoneEnv, "ancient_forest", "Ancient Forest"},
+		{0, "0", "iron_sword", "Iron Sword", false}, {0, "2", "iron_sword", "Iron Sword", false}, {0, ZoneEnv, "sun", "Nắng", false},
+		{1, "1", "axe", "Rìu", false}, {1, ZoneEnv, "ancient_forest", "Ancient Forest", false},
 	}
 	for _, h := range allHooks {
 		got := effectAPI{g: g, hook: h, owner: 0, slot: -1}.SpellCards()

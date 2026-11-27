@@ -428,15 +428,22 @@ type SpellRef struct {
 	Zone   string // "0"-"2" (Phép/Bẫy slot) or ZoneEnv
 	ID     string
 	Name   string
+	// FaceDown is true for a set trap; its ID and Name are blank for both sides.
+	FaceDown bool
 }
 
 func (a effectAPI) SpellCards() []SpellRef {
 	var out []SpellRef
 	for p := PlayerID(0); p < 2; p++ {
 		for z, s := range a.g.spells[p] {
-			if s != nil {
-				out = append(out, SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name})
+			if s == nil {
+				continue
 			}
+			ref := SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name}
+			if s.FaceDown {
+				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), FaceDown: true}
+			}
+			out = append(out, ref)
 		}
 		if env := a.g.envs[p]; env != nil {
 			out = append(out, SpellRef{Player: p, Zone: ZoneEnv, ID: env.ID, Name: env.Name})

@@ -216,6 +216,10 @@ func DefaultRuleset() Ruleset {
 type SpellSlot struct {
 	Card    Card `json:"card"`
 	EquipTo int  `json:"equip_to"`
+	// FaceDown marks a set trap: the opponent's view blanks the card. SetTurn is the turn it was
+	// set (engine-only).
+	FaceDown bool `json:"face_down,omitempty"`
+	SetTurn  int  `json:"-"`
 }
 
 type Unit struct {
@@ -338,6 +342,7 @@ const (
 	EvCoinToss     EventType = "coin_toss" // player = the toss winner, who chooses the order
 	EvOrder        EventType = "order"     // the toss winner chose; Detail "first" or "second"
 	EvCast         EventType = "cast"      // a player cast a spell from the hand; Detail is the spell kind
+	EvSet          EventType = "set"       // a player set a card face down from the hand; Zone is the zone, the other seat sees a blank card
 )
 
 // ChoiceOption is one answer to a pending decision.

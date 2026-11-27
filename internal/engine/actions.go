@@ -24,6 +24,8 @@ const (
 	ActOrder ActionType = "order"
 	// ActCast casts an instant spell from the hand: "cast:<hand>".
 	ActCast ActionType = "cast"
+	// ActSet sets a trap face down from the hand: "set:<hand>".
+	ActSet ActionType = "set"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -91,7 +93,8 @@ func (g *Game) mainActions(p PlayerID) []Action {
 		acts = append(acts, a)
 	}
 	acts = append(acts, g.activateActions(p)...)
-	return append(acts, g.castActions(p)...)
+	acts = append(acts, g.castActions(p)...)
+	return append(acts, g.setActions(p)...)
 }
 
 // activateActions lists the effects p may activate: field monsters with trigger per_turn not
@@ -378,6 +381,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.activate(p, act)
 	case ActCast:
 		g.cast(p, act)
+	case ActSet:
+		g.setTrap(p, act.HandIdx)
 	}
 	// The action has fully resolved (a sacrifice's effects included): run the hand_empty check
 	// once, before decisions open.
