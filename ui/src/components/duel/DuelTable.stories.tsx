@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
-import type { Action, GameEvent, Scenario, Stance, Unit } from "@/types";
+import type { Action, Card, GameEvent, Scenario, Stance, Unit } from "@/types";
 import { card, KEYWORDS, restyleView, SCENARIOS, SLIME_TOKEN, withSlot } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 import { actionsAt } from "@/utils";
@@ -733,6 +733,29 @@ export const SpellZoneDetail: Story = {
 		await expect(detail).toHaveTextContent("Quái được trang bị +2 ATK.");
 		await expect(detail).toHaveTextContent("Trang bị cho Ô 2 (Archer)");
 		await expect(canvasElement.querySelector('[data-region="oppSpells"] [data-spell-zone="1"]')).toHaveAttribute("aria-current", "true");
+	},
+};
+
+// Your Forest Labyrinth in zone 2 with 2 turns left (RUL-015).
+const labyrinthCard: Card = {
+	id: "forest_labyrinth",
+	name: "Forest Labyrinth",
+	atk: 0,
+	def: 0,
+	type: "spell",
+	spell: "continuous",
+	text: "Tồn tại tối đa 3 lượt.",
+	continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true },
+};
+const continuousView = { ...spellsView, me: { ...spellsView.me, spells: [spellsView.me.spells[0], { card: labyrinthCard, equip_to: -1, turns_left: 2 }, null] } };
+
+/** View mode on your continuous spell: the detail shows the same countdown as the strip's pill (WEB-020). */
+export const ContinuousZoneDetail: Story = {
+	args: { ...fromScenario(main1), view: continuousView, cursor: { row: "mySpells", idx: 1 }, viewing: true },
+	play: async ({ canvasElement }) => {
+		const detail = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
+		await expect(detail).toHaveTextContent("Liên tục · còn 2 lượt");
+		await expect(canvasElement.querySelector('[data-region="mySpells"] [data-spell-zone="1"] [data-turns-left="2"]')).not.toBeNull();
 	},
 };
 

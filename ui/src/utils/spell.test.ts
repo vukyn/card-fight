@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Card } from "@/types";
-import { cardTypeLine, frameType, isSpell, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
+import type { Card, SideView } from "@/types";
+import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
 
 const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant" };
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip" };
@@ -43,5 +43,31 @@ describe("spell", () => {
 		expect(cardTypeLine(bareSpell)).toBe("PHÉP");
 		expect(cardTypeLine(net)).toBe("BẪY");
 		expect(cardTypeLine(slime)).toBeUndefined();
+	});
+
+	describe("sideLockName (WEB-020)", () => {
+		const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
+		const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 5, field: [null, null, null], discard: [], spells: [null, null, null], ...over });
+
+		it("names the locking continuous spell on the other side", () => {
+			const other = side({ spells: [{ card: sword, equip_to: 0 }, { card: labyrinth, equip_to: -1, turns_left: 2 }, null] });
+			expect(sideLockName(side({ attacks_locked: true }), other)).toBe("Forest Labyrinth");
+		});
+
+		it("is undefined while the side is not locked", () => {
+			const other = side({ spells: [{ card: labyrinth, equip_to: -1, turns_left: 2 }, null, null] });
+			expect(sideLockName(side(), other)).toBeUndefined();
+		});
+
+		it("falls back to a name that fits either side when no locking card is found", () => {
+			expect(sideLockName(side({ attacks_locked: true }), side())).toBe("lá Liên tục");
+		});
+	});
+
+	it("continuousNote: the kind and the turns left, only for a continuous spell (WEB-020)", () => {
+		const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous" };
+		expect(continuousNote({ card: labyrinth, equip_to: -1, turns_left: 2 })).toBe("Liên tục · còn 2 lượt");
+		expect(continuousNote({ card: labyrinth, equip_to: -1 })).toBe("Liên tục");
+		expect(continuousNote({ card: sword, equip_to: 0 })).toBeUndefined();
 	});
 });

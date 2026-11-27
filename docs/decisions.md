@@ -176,6 +176,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `WEB-020`
+
+**The two continuous-spell UI gaps are closed.** ~~Two continuous-spell UI gaps.~~
+
+Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28.
+
+- **`sideLockName`:** vitest cases now cover the found name, the unlocked side and the fallback. The fallback read "lá Liên tục của đối thủ", wrong on Claude's locked side where the locking card is yours; it is now "lá Liên tục", true on either side. It still runs only if the server is wrong.
+- **Detail countdown:** `cardAt` gives a continuous zone the note "Liên tục · còn N lượt" (`continuousNote`, `ui/src/utils/spell.ts`), the same count as the strip's "N lượt" pill; story `Duel/DuelTable` `ContinuousZoneDetail`.
+
 ## `RUL-017`
 
 **The continuous-spell loose ends from the `RUL-015` review are closed.** ~~Continuous spells shipped with small loose ends the `RUL-015` review found.~~
