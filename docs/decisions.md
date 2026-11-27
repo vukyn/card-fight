@@ -16,6 +16,136 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 Shipped: `data/cards/basic.yaml`, `data/cards/effects/{dragon_matriarch,fire_dragonkin,goblin_elder,forest_cleric,thornbush,forest_rain,knights_page,cavalier}.lua`, `FieldUnit.Faction` + the `own_field` entry, the agent prompt (`TestPromptReadyFactionCards`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`).
 
+### Entries slimmed 2026-11-27 (todo audit)
+
+The four faction entries in `TODO.md` still described the factions as of 2026-11-26. What follows is the text taken out of them, unchanged: the old titles, the "Nothing built" lines, the "why this faction was thin" analysis, the shipped card rows and the history of their decisions. The cards still to ship, and the decisions that bind them, stay in `TODO.md`.
+
+#### Phe Rồng (EFX-032, still open)
+
+Old title: `EFX-032` **Phe Rồng is thin: Dragon Egg → Dragon Whelp → Legendary Dragon, 3 cards (9 copies).**
+
+Raised 2026-11-26 by the owner, first among the four factions to grow (Rồng, Goblin, Rừng, Hiệp sĩ). Nothing built.
+**Its identity:** slow ramp. Hatch the Egg, grow the Whelp's counters, sacrifice it into Legendary Dragon.
+`CRD-005` shipped: `faction = "dragon"` matches a Rồng monster.
+**The card list (owner, 2026-11-27).**
+- The owner named eight cards. I split them into 3 monsters, 4 spells and 1 trap and proposed each effect; the owner approved them all.
+- Stats and rarities are my proposal, sized against Egg 0/6, Whelp 7/5 and Legendary 9/7.
+- All are `faction: dragon`.
+- This replaces the earlier spell ideas (Lửa ấp, Hơi thở rồng, Tổ rồng).
+
+Shipped rows of the card table (columns: card, type, stats / rarity, text, engine):
+
+| card | type | stats / rarity | text | engine |
+| --- | --- | --- | --- | --- |
+      | **Rồng mẹ** | monster | 6/7, epic, Hiến tế 1 | Mỗi lượt: Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ. | shipped (2026-11-27) |
+      | **Hoả long nhân** | monster | 5/2, common | Tiêu diệt: gây 2 sát thương cho đối thủ. | shipped (2026-11-27) |
+      | **Lời thề cổ xưa** | trap | rare | Khi quái Phe Rồng của bạn bị tấn công: quái tấn công −3 ATK trong trận đó. | shipped as Ancient Oath (no 35, 2026-11-27, `RUL-012`) |
+
+**Thiên long nhân balance (owner, 2026-11-27).**
+- First proposed as 4/4 with no cost. The owner flagged it as too strong: 4 unblockable damage a turn from turn 2, 12 with three copies, double Battle Mage's 2 with no trade-off.
+- Rejected alternatives: 2/4 with no cost; 4/3 with Trả máu 4.
+
+**Build order:**
+1. The ready cards first: Rồng mẹ and Hoả long nhân. Shipped 2026-11-27 (`EFX-032`).
+2. Then Tim rồng (`EFX-042` shipped), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
+3. Lời thề cổ xưa shipped as Ancient Oath (2026-11-27, `RUL-012`).
+
+#### Phe Goblin (EFX-033, still open)
+
+Old title: `EFX-033` **Phe Goblin: Scout, Warrior, Queen, King, 4 cards (12 copies).**
+
+Raised 2026-11-26 by the owner. Nothing built.
+**Its identity:** a wide board. Queen sacrifices Goblins, King's aura grows with the swarm, Warrior's Khiêu khích shields.
+`CRD-005` shipped: Goblin King and Queen already match `faction = "goblin"`.
+**The card list (owner, 2026-11-27).**
+- The owner named six cards and set their main lines. I proposed the rest; the owner approved after the changes below.
+- Stats and rarities are my proposal. All are `faction: goblin`.
+- This replaces the earlier spell ideas (Hiệu triệu Goblin, Tiệc Goblin).
+
+Shipped rows of the card table (columns: card, type, stats / rarity, text, engine):
+
+| card | type | stats / rarity | text | engine |
+| --- | --- | --- | --- | --- |
+      | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | shipped (2026-11-27; `EFX-039` on-summon trigger, `EFX-043` the term; card no 37, art added 2026-11-27) |
+      | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | shipped (2026-11-27) |
+      | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | shipped (2026-11-27; `EFX-044` activating an environment; card no 36, art added) |
+
+- **Baby Goblin does not chain.**
+  - It fires only on a Triệu hồi thường. The sibling arrives by Triệu hồi ĐB, so it never calls a third.
+  - Each Baby gives exactly 2 bodies.
+  - A token "Goblin con" was proposed first and dropped (odd flavour and extra data/art), as was a chaining version (up to 3 Babies, filling the field).
+- **Làng goblin:** one of its two abilities per turn, not each once. Its summon overlaps Goblin Queen's.
+
+**Build order:**
+1. Goblin già làng (ready). Shipped 2026-11-27 (`EFX-033`).
+2. Hiệu triệu khẩn cấp (nearly ready).
+3. Rìu Goblin (`EFX-041` shipped), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), Baby Goblin (`EFX-039` shipped; no 37, 2026-11-27).
+4. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
+
+#### Phe Rừng (EFX-034, still open)
+
+Old title: `EFX-034` **Phe Rừng: Elf Archer, Dark Elf, Treant, Forest Guardian, Stone Golem, Wolf Pup (from `EFX-022`..`EFX-031`).**
+
+Raised 2026-11-26 by the owner. Nothing built.
+**Its identity:** sacrifice to heal and outlast. Tokens (Slime con, Đá vụn) and Wolf Pup feed Treant; Dark Elf revives itself.
+**The gap was a finisher:** the faction healed but closed slowly. Thần rừng below turns healing into damage.
+**The card list (owner, 2026-11-27).**
+- I proposed five cards and two reserves; the owner kept all seven and added Mê cung rừng rậm.
+- Stats and rarities are my proposal. All are `faction: forest`.
+- With today's 7 Rừng cards (Rừng cổ thụ included) the faction reaches 15.
+- This replaces the earlier spell ideas (Mưa rừng as written there, Rễ cây).
+
+Shipped rows of the card table (columns: card, type, stats / rarity, text, engine):
+
+| card | type | stats / rarity | text | engine |
+| --- | --- | --- | --- | --- |
+      | **Thần rừng** | monster | 7/7, legendary, Hiến tế 2 | Trên sân: mỗi khi bạn hồi máu, đối thủ mất số HP bằng số HP bạn vừa hồi. | shipped (2026-11-27) as Sylvan Sovereign (no 38, art added 2026-11-27) |
+      | **Tu sĩ rừng** | monster | 2/3, common | Mỗi lượt: hồi 2 HP. | shipped (2026-11-27) |
+      | **Bụi gai** | monster | 0/5, common | Bị phá: đối thủ mất 2 HP. | shipped (2026-11-27) |
+      | **Mưa rừng** | spell, Tức thì | common | Hồi 4 HP. | shipped (2026-11-27) |
+
+- **Thần rừng deals damage equal to the HP healed, with no cap.**
+  - Treant sacrificing Stone Golem (DEF 6) is then a 6-HP hit.
+  - The owner accepts it and will nerf later if needed (a cap of 3 per heal was proposed and not taken).
+  - A heal at full HP heals 0, so it deals 0: no loop.
+
+**Build order:**
+1. Tu sĩ rừng, Bụi gai, Mưa rừng (ready). Shipped 2026-11-27 (`EFX-034`).
+2. `EFX-045` (Thần rừng), shipped 2026-11-27 as Sylvan Sovereign.
+3. `EFX-046` + `EFX-038` (Rễ quấn).
+4. `RUL-015` (Mê cung rừng rậm).
+5. `EFX-048` (Hạt giống sự sống; `EFX-041` shipped).
+6. Bẫy dây leo needs its own cancel-attack and stance effects on top of the shipped trap machinery (`RUL-012`).
+
+`CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
+
+#### Phe Hiệp sĩ (EFX-035, still open)
+
+Old title: `EFX-035` **Phe Hiệp sĩ: Squire → Elite Swordsman (Thiện) / Dark Knight (Ác), 3 cards (9 copies).**
+
+Raised 2026-11-26 by the owner. Nothing built.
+**Its identity:** grow a Squire's Thiện/Ác counters and evolve it.
+**The gaps were** more Squire-like starters, and a reason to mix Thiện and Ác. Thị đồng and Thống Lĩnh Hiệp sĩ below answer them.
+`CRD-005` shipped: `faction = "knight"` matches a Hiệp sĩ.
+**The card list (owner, 2026-11-27).**
+- The owner asked for about 9 cards in all: today's 3 plus 6. I proposed them and the owner approved.
+- Stats and rarities are my proposal. All are `faction: knight`.
+- This replaces the earlier spell ideas (Lời thề, Hiệp sĩ đoàn).
+- Kiếm sắt fits the theme but stays Đánh thuê (no faction).
+
+Shipped rows of the card table (columns: card, type, stats / rarity, text, engine):
+
+| card | type | stats / rarity | text | engine |
+| --- | --- | --- | --- | --- |
+      | **Thị đồng** | monster | 2/2, common | Bị phá: Triệu hồi ĐB 1 Squire từ deck. | shipped (2026-11-27) |
+      | **Kỵ binh** | monster | 5/3, rare | Khi tấn công: quái bị tấn công −3 DEF trong trận đó. | shipped (2026-11-27) |
+      | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | shipped (2026-11-27; `EFX-041` faction limit, `EFX-047` granted Khiêu khích; card no 34, art added) |
+
+**Build order:**
+1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
+2. Lễ phong tước (`EFX-042` shipped), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
+3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
+
 ## `RUL-012`
 
 **Trap cards, first cut: set face down, hidden from the opponent, fire through a private response window on an attack declared on the owner (Lua API v17).**
