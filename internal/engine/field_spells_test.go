@@ -567,13 +567,15 @@ func TestSpellCardsEveryHook(t *testing.T) {
 	}
 }
 
-func TestDestroySpellOnlyInCastChoice(t *testing.T) {
+// TestDestroySpellOnlyInCastOrPerTurnChoice: DestroySpell runs only in on_choice of a cast or
+// (Lua API v17) a per_turn decision; every other hook and trigger is refused.
+func TestDestroySpellOnlyInCastOrPerTurnChoice(t *testing.T) {
 	g := setup(t)
 	g.setField(0, unit(2, 2, StanceAttack, 1))
 	g.equipOn(0, 0, 0, swordCard())
 	for _, h := range allHooks {
-		for _, trig := range []string{TriggerCast, TriggerPerTurn, "graveyard", ""} {
-			if h == hookChoice && trig == TriggerCast {
+		for _, trig := range []string{TriggerCast, TriggerPerTurn, TriggerFromGraveyard, "graveyard", "destroyed", ""} {
+			if h == hookChoice && (trig == TriggerCast || trig == TriggerPerTurn) {
 				continue
 			}
 			api := effectAPI{g: g, hook: h, owner: 0, slot: -1, trigger: trig}
@@ -595,6 +597,12 @@ func TestDestroySpellOnlyInCastChoice(t *testing.T) {
 	}
 	if got := spellDestroys(g.log[start:]); !reflect.DeepEqual(got, []string{"0:iron_sword@0"}) {
 		t.Fatalf("events %v", got)
+	}
+	// A per_turn choice may destroy too.
+	g.equipOn(0, 1, 0, swordCard())
+	perTurn := effectAPI{g: g, hook: hookChoice, owner: 1, slot: -1, trigger: TriggerPerTurn}
+	if err := perTurn.DestroySpell(0, "1"); err != nil || g.spells[0][1] != nil || len(g.discard[0]) != 2 {
+		t.Fatalf("per_turn choice: err %v spells %v", err, g.spells[0])
 	}
 }
 

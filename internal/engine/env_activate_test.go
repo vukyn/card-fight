@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
@@ -199,5 +200,107 @@ func TestEnvActivatedInView(t *testing.T) {
 	}
 	if v := g.View(1); v.Me.EnvActivated || !v.Opponent.EnvActivated {
 		t.Fatalf("opponent view me %v opp %v", v.Me.EnvActivated, v.Opponent.EnvActivated)
+	}
+}
+
+// envChoiceFake: activate:env offers one public decision with the option "go", and onChoice
+// runs choice on the answer.
+func envChoiceFake(onActivate func(api EffectAPI), choice func(api EffectAPI)) *hookFake {
+	return &hookFake{
+		options: []ChoiceOption{{ID: "go", Label: "Go"}},
+		onActivate: func(api EffectAPI, _ PlayerID, _ Card) {
+			if onActivate != nil {
+				onActivate(api)
+			}
+			api.Offer("", false)
+		},
+		onChoice: func(api EffectAPI, _ PlayerID, _ Card, _ string) { choice(api) },
+	}
+}
+
+// TestEnvActivateUnitCallsFail: an environment's activation and the decision it offers have no
+// source unit, so every unit-bound call is refused (or a documented no-op) and changes nothing.
+func TestEnvActivateUnitCallsFail(t *testing.T) {
+	var calls []string
+	g := envDuel(t, &calls)
+	u := perTurnUnit()
+	u.Counters = map[string]int{"growth": 1}
+	g.setField(0, u)
+	var errs []string
+	check := func(name string, err error) {
+		if err == nil {
+			errs = append(errs, name)
+		}
+	}
+	unitCalls := func(api EffectAPI) {
+		check("add_atk", api.AddATK(1))
+		check("grant_extra_attack", api.GrantExtraAttack())
+		check("sacrifice_self", api.SacrificeSelf())
+		check("add_counter", api.AddCounter("growth"))
+		check("summon_self", api.SummonSelf(1, StanceAttack))
+		if err := api.EndAttacks(); err != nil && !errors.Is(err, ErrBadEndAttacks) {
+			errs = append(errs, "end_attacks: "+err.Error())
+		}
+		if api.Counter("growth") != 0 || api.SelfSlot() != -1 || api.Attacked() {
+			errs = append(errs, "a unit read answered for a missing unit")
+		}
+	}
+	g.effects = envChoiceFake(unitCalls, unitCalls)
+	start := len(g.log)
+	mustApply(t, g, 0, "activate:env")
+	if g.View(0).Decision == nil || g.View(0).Decision.Card.ID != "village" {
+		t.Fatalf("decision %+v, want one from the environment", g.View(0).Decision)
+	}
+	mustApply(t, g, 0, "choose:go")
+	if len(errs) != 0 {
+		t.Fatalf("allowed without a unit: %v", errs)
+	}
+	if got := typesOf(g.log[start:], EvBuff, EvSacrifice, EvCounter, EvSummon, EvDestroy); got != nil {
+		t.Fatalf("a refused call moved something: %v", got)
+	}
+	if g.fields[0][0] != u || u.ATKBonus != 0 || u.ExtraAttacks != 0 || u.Attacked || u.Counters["growth"] != 1 {
+		t.Fatalf("unit changed: %+v", u)
+	}
+}
+
+// TestEnvChoiceSacrificesOwnUnit: a per_turn decision from an environment may sacrifice any own
+// unit (there is no source slot to exclude); empty and out-of-range slots stay refused.
+func TestEnvChoiceSacrificesOwnUnit(t *testing.T) {
+	var calls []string
+	g := envDuel(t, &calls)
+	g.setField(0, unit(1, 3, StanceAttack, 1))
+	var errs []error
+	var def int
+	g.effects = envChoiceFake(nil, func(api EffectAPI) {
+		_, err := api.Sacrifice(1)
+		errs = append(errs, err)
+		_, err = api.Sacrifice(-1)
+		errs = append(errs, err)
+		def, err = api.Sacrifice(0)
+		errs = append(errs, err)
+	})
+	mustApply(t, g, 0, "activate:env")
+	evs := mustApply(t, g, 0, "choose:go")
+	if errs[0] == nil || errs[1] == nil || errs[2] != nil || def != 3 {
+		t.Fatalf("errs %v def %d", errs, def)
+	}
+	if g.fields[0][0] != nil || len(g.discard[0]) != 1 || typesOf(evs, EvSacrifice) == nil {
+		t.Fatalf("field %+v discard %v", g.fields[0], g.discard[0])
+	}
+}
+
+// TestEnvChoiceDestroysSpell: destroy_spell is allowed in on_choice of an environment's per_turn
+// decision.
+func TestEnvChoiceDestroysSpell(t *testing.T) {
+	var calls []string
+	g := envDuel(t, &calls)
+	g.setField(1, unit(2, 2, StanceAttack, 1))
+	g.equipOn(1, 0, 0, swordCard())
+	var err error
+	g.effects = envChoiceFake(nil, func(api EffectAPI) { err = api.DestroySpell(1, "0") })
+	mustApply(t, g, 0, "activate:env")
+	mustApply(t, g, 0, "choose:go")
+	if err != nil || g.spells[1][0] != nil || len(g.discard[1]) != 1 {
+		t.Fatalf("err %v spells %v discard %v", err, g.spells[1], g.discard[1])
 	}
 }

@@ -47,6 +47,9 @@ import (
 //
 // Lua API v16: v15 plus ctx.pay_hp(n) in on_cast, ctx.add_counter(kind, slot) (on_choice of a cast
 // decision only: an own unit, tokens included) and ctx.own_field() in can_cast.
+//
+// Lua API v17: v16 plus ctx.destroy_spell(player, zone) in on_choice of a per_turn decision too
+// (an environment's activation runs per_turn with no source unit, so unit-bound calls refuse).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -246,8 +249,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("destroy_spell", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "destroy_spell(player, zone)", 2)
-		if hook != hookChoice || trigger != cards.TriggerCast {
-			L.RaiseError("destroy_spell is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, hook, trigger)
+		if hook != hookChoice || (trigger != cards.TriggerCast && trigger != cards.TriggerPerTurn) {
+			L.RaiseError("destroy_spell is only allowed in %s of a %s or %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, cards.TriggerPerTurn, hook, trigger)
 		}
 		player := intArg(L, "destroy_spell", 1, "player", 0, 1)
 		zone := stringArg(L, "destroy_spell", 2, "zone")

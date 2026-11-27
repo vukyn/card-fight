@@ -451,8 +451,8 @@ var ErrBadDestroySpell = errors.New("bad destroy_spell")
 func (a effectAPI) DestroySpell(p PlayerID, zone string) error {
 	g := a.g
 	switch {
-	case a.hook != hookChoice || a.trigger != TriggerCast:
-		return fmt.Errorf("%w: only allowed in on_choice of a cast", ErrBadDestroySpell)
+	case a.hook != hookChoice || (a.trigger != TriggerCast && a.trigger != TriggerPerTurn):
+		return fmt.Errorf("%w: only allowed in on_choice of a cast or a per_turn effect", ErrBadDestroySpell)
 	case g.over:
 		return fmt.Errorf("%w: game over", ErrBadDestroySpell)
 	case !validPlayer(p):
@@ -615,13 +615,12 @@ func (a effectAPI) Sacrifice(slot int) (int, error) {
 	switch {
 	case a.hook != hookChoice || a.trigger != TriggerPerTurn:
 		return 0, fmt.Errorf("%w: only allowed in on_choice of a per_turn effect", ErrBadSacrifice)
-	case a.src == nil:
-		return 0, fmt.Errorf("%w: the decision did not come from a field unit", ErrBadSacrifice)
 	case g.over:
 		return 0, fmt.Errorf("%w: game over", ErrBadSacrifice)
 	case !validPlayer(a.owner) || slot < 0 || slot >= len(g.fields[a.owner]):
 		return 0, fmt.Errorf("%w: slot %d is out of range", ErrBadSacrifice, slot)
-	case slot == a.src.slot:
+	// A field unit's decision may not sacrifice its own source; an environment's has no source unit.
+	case a.src != nil && slot == a.src.slot:
 		return 0, fmt.Errorf("%w: slot %d is the source unit's own", ErrBadSacrifice, slot)
 	case g.fields[a.owner][slot] == nil:
 		return 0, fmt.Errorf("%w: slot %d is empty", ErrBadSacrifice, slot)

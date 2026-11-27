@@ -136,3 +136,40 @@ func TestDragonMatriarchPrivateStepNoLeak(t *testing.T) {
 		})
 	assertPrivateStepHidden(t, m, cs, "dragon_matriarch", []string{"Từ tay, ô", "Từ deck, ô", "Bỏ qua", "choose:"})
 }
+
+// TestGoblinVillagePrivateStepNoLeak: the human's Goblin Village summon step is private. With a
+// Goblin in hand the agent learns neither its name nor the choose ids; with none in hand the step
+// still opens (only Bỏ qua for the human) and the agent sees the same empty private decision.
+func TestGoblinVillagePrivateStepNoLeak(t *testing.T) {
+	pool, _, _, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cast := func(g *engine.Game, do func(engine.PlayerID, string)) {
+		do(0, fmt.Sprintf("cast:%d", handIndexOf(g, "goblin_village")))
+		do(0, "activate:env")
+		do(0, "choose:summon")
+	}
+	t.Run("goblin in hand", func(t *testing.T) {
+		var deck []engine.Card
+		for range 15 {
+			deck = append(deck, pool["goblin_village"], pool["goblin_scout"])
+		}
+		m, cs := readyGame(t, deck, func(g *engine.Game) bool {
+			return handIndexOf(g, "goblin_village") >= 0 && handIndexOf(g, "goblin_scout") >= 0
+		}, cast)
+		assertPrivateStepHidden(t, m, cs, "goblin_village", []string{"Goblin Scout", "goblin_scout", "choose:"})
+	})
+	t.Run("no goblin in hand", func(t *testing.T) {
+		var deck []engine.Card
+		for range 15 {
+			deck = append(deck, pool["goblin_village"], pool["slime"])
+		}
+		m, cs := readyGame(t, deck, func(g *engine.Game) bool { return handIndexOf(g, "goblin_village") >= 0 }, cast)
+		hv, _ := m.View(0)
+		if hv.Decision == nil || len(hv.Decision.Options) != 1 || hv.Decision.Options[0].ID != "skip" {
+			t.Fatalf("human decision %+v, want only Bỏ qua", hv.Decision)
+		}
+		assertPrivateStepHidden(t, m, cs, "goblin_village", []string{"choose:"})
+	})
+}
