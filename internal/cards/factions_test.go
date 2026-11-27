@@ -30,6 +30,11 @@ func TestFactionLoaded(t *testing.T) {
 		"goblin_village":   "goblin", // an environment spell with a Mỗi lượt effect (EFX-044)
 		"baby_goblin":      "goblin", // the on-summon trigger's first card (EFX-039)
 		"sylvan_sovereign": "forest", // Khi hồi máu (EFX-045)
+
+		// the faction equips (EFX-032, EFX-033)
+		"dragon_scale_armor": "dragon", "goblin_axe": "goblin",
+		// the five ready cards' instants (EFX-032, EFX-033, EFX-035)
+		"dragon_heart": "dragon", "goblin_rally": "goblin", "knighting_ceremony": "knight",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

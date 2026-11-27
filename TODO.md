@@ -57,17 +57,17 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-029` | done | Phoenix Warrior goes to Bất tử (2), so the legendary stays above Ancient Guardian (data only) |
 | `EFX-030` | done | Wolf Pup: Bị phá, special-summon another Wolf Pup from the deck in one private step (Lua only) |
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
-| `EFX-032` | open | Phe Rồng: 5 of 8 approved cards still to ship (Thiên long nhân `RUL-013`, Thánh địa loài rồng `RUL-014`, Long mộ `EFX-049`; Giáp vảy rồng and Tim rồng can be added now) |
-| `EFX-033` | open | Phe Goblin: 3 of 6 approved cards still to ship (Rìu Goblin and Hiệu triệu khẩn cấp can be added now; Bẫy goblin needs a summon window) |
+| `EFX-032` | open | Phe Rồng: 3 of 8 approved cards still to ship (Thiên long nhân `RUL-013`, Thánh địa loài rồng `RUL-014`, Long mộ `EFX-049`) |
+| `EFX-033` | open | Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window) |
 | `EFX-034` | open | Phe Rừng: 4 of 8 approved cards still to ship (Rễ quấn `EFX-038` + `EFX-046`, Mê cung rừng rậm `RUL-015` + `EFX-046`, Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects) |
-| `EFX-035` | open | Phe Hiệp sĩ: 3 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ `RUL-016`, Lời thách đấu needs attack redirection, Lễ phong tước can be added now) |
+| `EFX-035` | open | Phe Hiệp sĩ: 2 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ `RUL-016`, Lời thách đấu needs attack redirection) |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
 | `EFX-037` | done | Lua calls are bounded by a 1,000,000-instruction budget (deterministic) with a 1 s wall-clock backstop, not a 50 ms deadline that starved machines missed |
 | `EFX-038` | open | Effects that target: let the decider pick an opponent's or a chosen card (Rễ quấn needs it, `EFX-034`) |
 | `EFX-039` | done | An on-summon trigger `summoned` ("Khi được Triệu hồi thường", hook `on_summoned`, Lua API v19), closed 2026-11-27; Baby Goblin (no 37) ships; the phase-start half moved to `EFX-050` |
 | `EFX-040` | open | Decision timeout: after 45 s an open decision of the human seat answers `Bỏ qua` (partly shipped: the trap response window auto-skips after 45 s, `RUL-012`); open question for decisions with no skip |
-| `EFX-041` | done | An equip spell can be limited to one faction and grant Bất tử (`equip: {atk?, undying?, faction?}`), closed 2026-11-27; the Bất tử shield and detail read the effective value; no card uses it yet (Giáp vảy rồng and Rìu Goblin wait in `EFX-032` / the Goblin plan) |
-| `EFX-042` | done | A spell's cast may `pay_hp` (in `on_cast`) and `add_counter(kind, slot)` on a chosen own unit, and a cast gate may read `own_field()` (Lua API v16), closed 2026-11-27; no card uses it yet (Tim rồng and Long mộ wait in `EFX-032`) |
+| `EFX-041` | done | An equip spell can be limited to one faction and grant Bất tử (`equip: {atk?, undying?, faction?}`), closed 2026-11-27; the Bất tử shield and detail read the effective value; Giáp vảy rồng and Rìu Goblin use it (shipped 2026-11-27, `EFX-032` / `EFX-033`) |
+| `EFX-042` | done | A spell's cast may `pay_hp` (in `on_cast`) and `add_counter(kind, slot)` on a chosen own unit, and a cast gate may read `own_field()` (Lua API v16), closed 2026-11-27; Tim rồng and Lễ phong tước use `add_counter` (shipped 2026-11-27); Long mộ waits in `EFX-032` |
 | `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin shipped with `EFX-039` (no 37); Bẫy goblin still waits on a summon window (`RUL-012`) |
 | `EFX-044` | done | An environment spell can carry a once-per-turn `per_turn` ability (`activate:env`, `env_activated`), closed 2026-11-27; Lua API v18 widens `destroy_spell` and `sacrifice`; Goblin Village (no 36) ships |
 | `EFX-045` | done | A trigger on healing (`heal`, "Khi hồi máu", hook `on_heal(ctx, amount)`, Lua API v20), closed 2026-11-27; Sylvan Sovereign (no 38) ships |
@@ -176,23 +176,21 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Open question:** a decision with no `Bỏ qua` option (Dark Elf's slot step, the stance steps). Pick its first option, or never time it out? Needs an owner answer before it is built.
       → `internal/engine/effects.go`, `internal/match`, `ui/src/components/DecisionDialog`.
 
-- [ ] `EFX-032` **Phe Rồng: 5 of 8 approved cards still to ship (Thiên long nhân waits on `RUL-013`, Thánh địa loài rồng on `RUL-014`, Long mộ on `EFX-049`; Giáp vảy rồng and Tim rồng can be added now).**
-      Rồng mẹ (Dragon Matriarch) and Hoả long nhân (Fire Dragonkin) shipped 2026-11-27 with the ready faction cards (cards no 26-33, `EFX-032`), and Lời thề cổ xưa as Ancient Oath (no 35, `RUL-012`); the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-032` **Phe Rồng: 3 of 8 approved cards still to ship (Thiên long nhân waits on `RUL-013`, Thánh địa loài rồng on `RUL-014`, Long mộ on `EFX-049`).**
+      Rồng mẹ (Dragon Matriarch) and Hoả long nhân (Fire Dragonkin) shipped 2026-11-27 with the ready faction cards (cards no 26-33, `EFX-032`), Lời thề cổ xưa as Ancient Oath (no 35, `RUL-012`); Giáp vảy rồng (Dragon Scale Armor, no 39) and Tim rồng (Dragon Heart, no 40) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: dragon`; stats and rarities are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
       | **Thiên long nhân** | monster | 3/3, rare, Hiện diện (Phe Rồng) | Bay. | needs `RUL-013` (Bay); the presence by faction exists |
-      | **Giáp vảy rồng** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1). | `EFX-041` shipped (faction limit + granted Bất tử); not yet added |
-      | **Tim rồng** | spell, Tức thì | rare | Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành. | `EFX-042` shipped (`add_counter(kind, slot)` in a cast choice; gate on `own_field()`); not yet added |
       | **Thánh địa loài rồng** | spell, Môi trường | epic | Quái Phe Rồng +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế. | the ATK is data only (like Rừng cổ thụ); the double sacrifice needs `RUL-014` |
       | **Long mộ** | spell, Tức thì | rare | Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. | `EFX-042` shipped (`pay_hp` in `on_cast`); gate needs `EFX-049`; `summon_card` from `"grave"` exists |
 
       - **Fixed at 3/3 with Hiện diện (Phe Rồng):** it is summoned only beside another Rồng, so it never plays outside the faction.
       **Thánh địa loài rồng also makes a Dragon Egg count as 2 sacrifices (owner, 2026-11-27).** That is a new Hiến tế rule: `RUL-014`.
 
-      **Build order of what remains:** Tim rồng (`EFX-042` shipped), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
+      **Build order of what remains:** Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân) and `RUL-014` (Thánh địa loài rồng).
 
       Each new card needs art and its prompt record (`data/cards/art/<id>.md`).
 
@@ -225,15 +223,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Data shape:** a field on the environment, for example `environment: { sacrifice_weight: { id: dragon_egg, weight: 2 } }`. Engine-owned, no script.
       → `internal/engine/actions.go` (sacrifice sets), `internal/engine/field_spells.go`, the UI sacrifice step (`DuelTable`), the agent prompt.
 
-- [ ] `EFX-033` **Phe Goblin: 3 of 6 approved cards still to ship (Rìu Goblin and Hiệu triệu khẩn cấp can be added now; Bẫy goblin needs a summon window).**
-      Goblin già làng (Goblin Elder) shipped 2026-11-27 with the ready faction cards (`EFX-033`), Làng goblin (Goblin Village, no 36) with `EFX-044` and Baby Goblin (no 37) with `EFX-039` / `EFX-043`; the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-033` **Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window).**
+      Goblin già làng (Goblin Elder) shipped 2026-11-27 with the ready faction cards (`EFX-033`), Làng goblin (Goblin Village, no 36) with `EFX-044` and Baby Goblin (no 37) with `EFX-039` / `EFX-043`; Rìu Goblin (Goblin Axe, no 41) and Hiệu triệu khẩn cấp (Goblin Rally, no 42) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: goblin`; stats and rarities are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | `EFX-041` shipped (equip limited to a faction); not yet added |
-      | **Hiệu triệu khẩn cấp** | spell, Tức thì | rare | Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ. | nearly ready: `can_cast` gate + a multi-step decision; check two `summon_card` in one cast |
       | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | the trap machinery shipped (`RUL-012`) but only for an attack declared on you: needs a **summon window** (a response window on a Triệu hồi thường, not built; `EFX-039`'s `summoned` trigger fires after the summon and cannot answer it) (`EFX-043`, the term, shipped) |
 
       **Owner decisions (2026-11-27):**
@@ -243,9 +239,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - "The summon is still used up" is not written on the card: a Triệu hồi thường always uses it.
 
       **Build order of what remains:**
-      1. Hiệu triệu khẩn cấp (nearly ready).
-      2. Rìu Goblin (`EFX-041` shipped).
-      3. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
+      1. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
 
@@ -322,15 +316,14 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Destroyable like any Phép/Bẫy (Gió lốc, Làng goblin's destroy branch).
       → `internal/engine/field_spells.go`, `internal/engine/phase.go` (End phase), `internal/cards/cards.go`, `ui/src/components/card`.
 
-- [ ] `EFX-035` **Phe Hiệp sĩ: 3 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ waits on `RUL-016`, Lời thách đấu needs attack redirection, Lễ phong tước can be added now).**
-      Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`; the rest of the history is in `docs/decisions.md`.
+- [ ] `EFX-035` **Phe Hiệp sĩ: 2 of 6 approved cards still to ship (Thống Lĩnh Hiệp sĩ waits on `RUL-016`, Lời thách đấu needs attack redirection).**
+      Thị đồng (Knight's Page) and Kỵ binh (Cavalier) shipped 2026-11-27 with the ready faction cards (`EFX-035`), and Khiên hiệp sĩ as Knight's Shield (no 34) with `EFX-041` / `EFX-047`; Lễ phong tước (Knighting Ceremony, no 43) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
 
       **Still to ship (owner-approved 2026-11-27, all `faction: knight`; stats and rarities are my proposal):**
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
       | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
-      | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | `EFX-042` shipped (`add_counter(kind, slot)` in a cast choice); not yet added |
       | **Lời thách đấu** | trap | rare | Khi đối thủ tấn công: bạn chọn 1 quái Phe Hiệp sĩ của mình làm mục tiêu mới của đòn đánh đó. | the trap machinery shipped (`RUL-012`); still needs redirecting an attack (the window only lowers the attacker's ATK today) |
 
       **Reserve, not in the 9:** **Lời tuyên chiến** (Tức thì): "Chọn 1 quái Phe Hiệp sĩ của bạn: được tấn công thêm 1 lần lượt này." It needs `grant_extra_attack` when cast, on a chosen unit (today `per_turn` on the source only).
@@ -341,7 +334,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - 9/8 with both effects is the strongest card of the faction. The owner judged it fair because it costs two epics.
 
       **Build order of what remains:**
-      1. Lễ phong tước (`EFX-042` shipped), `RUL-016` (Thống Lĩnh Hiệp sĩ).
+      1. `RUL-016` (Thống Lĩnh Hiệp sĩ).
       2. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.
