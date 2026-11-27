@@ -677,7 +677,9 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Forest Rain (Mưa Rừng): lá Phép Dùng ngay, hồi 4 HP; chỉ dùng được khi HP của bạn chưa đầy.",
 							"Knight's Page (Thị Đồng): Bị phá, Triệu hồi ĐB 1 Squire từ deck (chọn ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Squire. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.",
 							"Cavalier (Kỵ Binh): Khi tấn công, quái bị tấn công mất 3 DEF trong trận đó, như Elf Archer.",
+							"Baby Goblin (Goblin Con): Khi được Triệu hồi thường, Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck (chọn nguồn, ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi không còn Baby Goblin nào. Baby Goblin được đưa vào bằng Triệu hồi ĐB thì không kích hoạt tiếp.",
 						"Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến (\"khi bị nhắm đến\").",
+						"Khi được Triệu hồi thường: chỉ chạy khi lá được Triệu hồi thường từ tay, sau khi trả chi phí và đặt xuống sân. Triệu hồi ĐB (từ tay, deck hay mộ), token và mọi cách đặt lá lên sân bằng hiệu ứng thì không kích hoạt.",
 						"Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.",
 						"Lượt đánh thêm hiện thành nhãn +N lượt đánh trên lá ở bàn (không che ATK và DEF) và trong chi tiết lá; hết lượt thì mất.",
 					]}

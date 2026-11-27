@@ -292,6 +292,13 @@ type AttackInfo struct {
 	Target   *AttackSide
 }
 
+// SummonEffects is implemented by an Effects that runs the summoned trigger. The engine
+// type-asserts it, as for CastGate; without it that trigger never fires.
+type SummonEffects interface {
+	// OnSummoned runs after a monster was placed by a normal summon.
+	OnSummoned(api EffectAPI, owner PlayerID, card Card)
+}
+
 // TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
 // without it no trap ever fires.
 type TrapEffects interface {
@@ -330,6 +337,7 @@ const (
 	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP) and the owner's own field (OwnField)
 	hookTrap                      // read-only: a trap's answer to an attack; returns its modifier
 	hookTrapGate                  // read-only: whether a set trap may answer an attack
+	hookSummoned                  // a normal summon's trigger: may draw, summon tokens, heal, damage and offer
 	hookHeal                      // a monster's reaction to its owner's healing: may only Damage; Heal is refused (loop guard)
 )
 
@@ -392,7 +400,7 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 }
 
 func (a effectAPI) Offer(step string, private bool) {
-	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate && a.hook != hookChoice && a.hook != hookCast {
+	if a.hook != hookDestroyed && a.hook != hookGraveyard && a.hook != hookActivate && a.hook != hookChoice && a.hook != hookCast && a.hook != hookSummoned {
 		return
 	}
 	src := a.src
@@ -968,7 +976,7 @@ func (a effectAPI) OwnerHP() int {
 func (a effectAPI) Heal(n int) int {
 	g := a.g
 	switch a.hook {
-	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookCast:
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookCast, hookSummoned:
 	default:
 		return 0
 	}
@@ -1015,7 +1023,7 @@ func (a effectAPI) MaxField() int { return a.g.rules.MaxField }
 func (a effectAPI) Damage(n int) int {
 	g := a.g
 	switch a.hook {
-	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookHeal:
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookHeal, hookSummoned:
 	default:
 		return 0
 	}

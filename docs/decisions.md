@@ -742,13 +742,13 @@ Raised 2026-11-27 for Làng goblin (`EFX-033`), closed 2026-11-27. Spec `docs/su
 
 ## `EFX-045`
 
-**A trigger on healing (`heal`, "Khi hồi máu"), and Sylvan Sovereign ships (Lua API v19).**
+**A trigger on healing (`heal`, "Khi hồi máu"), and Sylvan Sovereign ships (Lua API v20).**
 
 Raised 2026-11-27 for Thần rừng (`EFX-034`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-heal-trigger-design.md`, plan `docs/superpowers/plans/2026-11-27-heal-trigger.md`.
 - **Keyword:** `heal`, label "Khi hồi máu", theme token `keyword.heal` (sea green `#047857`, on dark `#6ee7b7`); the 20th keyword. Monsters only.
 - **Engine:** `TriggerHeal = "heal"`, `hookHeal` and the optional interface `engine.HealEffects` (asserted like `CastGate`). `effectAPI.Heal` fires it after a heal that gained at least 1 HP, once for each own non-token unit that lists the trigger, in slot order, each with an `effect` event (`detail` `heal`); it stops at game over and runs only when the effects implement the interface. A heal of 0 (full HP, game over) fires nothing, so there is no loop.
-- **Lua API v19:** hook `on_heal(ctx, amount)` (`amount` an integer, the HP actually gained). Only `ctx.damage` acts there; the read-only getters answer (`owner_hp`, `max_hp`, `max_field`, `hand_count`, `spell_cards`, `counter`, `free_slots`); everything else raises, `heal` included, so a heal never sets off another.
-- **Card:** Sylvan Sovereign (`sylvan_sovereign`, no 37, "Thần Rừng", 7/7 legendary, Phe Rừng, Hiến tế 2): "đối thủ mất số HP bằng số HP bạn vừa hồi." No art yet. Owner decision 2026-11-27: damage equals the HP healed, no cap; two Sovereigns add up; nerf later if needed.
+- **Lua API v20** (stacked after `EFX-039`'s v19, `on_summoned`): hook `on_heal(ctx, amount)` (`amount` an integer, the HP actually gained). Only `ctx.damage` acts there; the read-only getters answer (`owner_hp`, `max_hp`, `max_field`, `hand_count`, `spell_cards`, `counter`, `free_slots`); everything else raises, `heal` included, so a heal never sets off another.
+- **Card:** Sylvan Sovereign (`sylvan_sovereign`, no 38, "Thần Rừng", 7/7 legendary, Phe Rừng, Hiến tế 2): "đối thủ mất số HP bằng số HP bạn vừa hồi." No art yet. Owner decision 2026-11-27: damage equals the HP healed, no cap; two Sovereigns add up; nerf later if needed.
 - **UI:** no code change: the log reads the heal line, then the `effect` line led by the keyword, then "<dealer> gây N sát thương (Sylvan Sovereign)". Vitest `describeEvent` "effect line of the heal trigger reads 'Khi hồi máu'"; story `Pages/DuelPage` `SovereignHealDamage`.
 - **Agent prompt and rules text:** `claude.md.tmpl` has a Sylvan Sovereign line (`TestPromptHealers`); `HowToPlay.md` and `HowToPlayDialog.tsx` add the keyword and the card.
 - **Guards:** `TestHealTrigger*` (`internal/engine/heal_trigger_test.go`), `TestOnHealAllowList`, `TestOnHealLoadRules`, `TestSylvanSovereign*`, `TestTwoSovereignsAddUp`, `TestSovereignStopsAtGameOver`, `TestSovereignOpponentHealNothing` (`internal/effects/sylvan_sovereign_test.go`), `TestSovereignDamageInAgentView` (`internal/mcpserver`), pool pin `TestBasicPoolHasThirtySevenCardsNormalFirst`.
@@ -786,3 +786,14 @@ Raised 2026-11-27 for Baby Goblin and Bẫy goblin (`EFX-033`), closed 2026-11-2
 - **Engine:** `Event.Normal bool` (JSON `normal`, omitted when false), set only on the `summon` event of `summon:*` (with or without a sacrifice / cost). Effect summons (`placeEffectUnit`) and tokens never set it, so `from` is no longer the only clue. It is in both the owner's and the opponent's view.
 - **Left for later:** `EFX-039`'s on-summon trigger and the summon window of `RUL-012` read this marker; neither is built here.
 - Guards: `TestNormalSummonMarked`, `TestNormalSummonWithSacrificeMarked`, `TestEffectSummonsNotNormal`, `TestNormalMarkerInBothViews` (`internal/engine/normal_summon_test.go`); vitest `effectTerms` "colours Triệu hồi thường and Triệu hồi ĐB in one body"; story `Card/EffectText` `NormalAndSpecialSummon`.
+
+## `EFX-039`
+
+**A monster can trigger on its own Triệu hồi thường (`summoned`, hook `on_summoned`); Baby Goblin is the first card.**
+
+Raised 2026-11-26 as one half of `EFX-036`'s split, built 2026-11-27 for Baby Goblin (`EFX-033`). Spec `docs/superpowers/specs/2026-11-27-summon-trigger-design.md`, plan `docs/superpowers/plans/2026-11-27-summon-trigger.md`.
+- **Owner decisions (2026-11-27):** only the on-summon trigger is built now (the phase-start trigger moved to `EFX-050`, no card needs it); Baby Goblin's effect is optional (`Bỏ qua`); the label is "Khi được Triệu hồi thường".
+- **Rules:** monsters only (a load error on a spell, a trap or a token). Only a Triệu hồi thường (`summon:*`) fires it, after the existing summon order (hand, HP, sacrificed leave, `summon`, sacrificed to the graveyard): an `effect` event (`detail` `summoned`), then `on_summoned`, only while the game is not over and the same unit is still in its slot. Triệu hồi ĐB (`summon_card`, `summon_self`), tokens and any effect placement never fire it, so a Baby Goblin placed by another one does not chain. `on_summoned` may `offer`, `draw`, `summon_token`, `heal`, `damage`. Engine side: the optional interface `engine.SummonEffects`, asserted like `CastGate`.
+- **Rulings:** name_vi "Goblin Con"; three private steps like Dragon Egg (source, slot, stance; the first opens while a slot is free even with no pup anywhere, so the opponent learns nothing); the card is no 37 and the Lua API is v19 because Goblin Village (`EFX-044`, no 36, v18) merged first; an offer made from `on_summoned` carries no source unit, so `ctx.self_slot` is unavailable in its choice hooks (controller ruling; Baby Goblin does not need it).
+- **Left open:** the phase-start trigger (`EFX-050`) and a summon response window for Bẫy goblin (`RUL-012`, `EFX-033`); Baby Goblin's art is owner-made (`baby_goblin.webp`, both printings).
+- Guards: `TestBabyGoblinTextMatchesData`, `TestBabyGoblinSummonsFromHand`, `TestBabyGoblinSummonsFromDeck`, `TestBabyGoblinSkip`, `TestBabyGoblinNoChain`, `TestBabyGoblinOpensWithNoneLeft`, `TestBabyGoblinNoSlotNoOffer` (`internal/effects/baby_goblin_test.go`), `TestBabyGoblinPrivateStepNoLeak` (`internal/mcpserver`), `TestPromptBabyGoblin` (`internal/agent`).

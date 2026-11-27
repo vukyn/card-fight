@@ -453,7 +453,8 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	for _, s := range act.Sacrifice {
 		sacrificed = append(sacrificed, g.sacrificeUnit(p, s))
 	}
-	g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
+	placed := &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
+	g.fields[p][act.FieldIdx] = placed
 	g.summoned = true
 	slot := act.FieldIdx
 	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance), Normal: true})
@@ -463,6 +464,24 @@ func (g *Game) summon(p PlayerID, act *Action) {
 		}
 		g.toGraveyard(p, sc)
 	}
+	g.fireSummoned(p, act.FieldIdx, placed)
+}
+
+// fireSummoned runs the summoned trigger of the unit a normal summon placed in slot: the effect
+// event, then the hook. It stays quiet after game over, without the optional SummonEffects, for
+// a card without the trigger or a script, and when the unit already left its slot (a sacrificed
+// card's Xuống mộ may have moved it).
+func (g *Game) fireSummoned(p PlayerID, slot int, u *Unit) {
+	se, ok := g.effects.(SummonEffects)
+	if !ok || g.over || u == nil || g.fields[p][slot] != u {
+		return
+	}
+	c := u.Card
+	if c.Token || !c.HasTrigger(TriggerSummoned) || !g.effects.Handles(c.ID) {
+		return
+	}
+	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerSummoned})
+	se.OnSummoned(effectAPI{g: g, hook: hookSummoned, owner: p, card: c, slot: slot, unit: u, trigger: TriggerSummoned}, p, c)
 }
 
 func (g *Game) gameOver(winner PlayerID, detail string) {

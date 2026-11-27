@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 37 {
+	if len(pool) != 38 {
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -320,12 +320,12 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasThirtySevenCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasThirtyEightCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 37 || len(meta) != 37 {
+	if len(pool) != 38 || len(meta) != 38 {
 		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")
@@ -440,7 +440,7 @@ func TestEffectsInvalid(t *testing.T) {
 		want      []string
 	}{
 		{"duplicate trigger", "    effects: { script: a.lua, list: [{ trigger: kill, text: A. }, { trigger: kill, text: B. }] }\n", []string{`"x"`, "kill"}},
-		{"unknown trigger", "    effects: { script: a.lua, list: [{ trigger: summoned, text: A. }] }\n", []string{`"x"`, "summoned"}},
+		{"unknown trigger", "    effects: { script: a.lua, list: [{ trigger: exploded, text: A. }] }\n", []string{`"x"`, "exploded"}},
 		{"missing trigger", "    effects: { script: a.lua, list: [{ text: A. }] }\n", []string{`"x"`, "trigger"}},
 		{"empty list", "    effects: { script: a.lua, list: [] }\n", []string{`"x"`, "list"}},
 		{"no list", "    effects: { script: a.lua }\n", []string{`"x"`, "list"}},

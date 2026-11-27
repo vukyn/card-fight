@@ -42,6 +42,7 @@ const (
 	hookDestroyed = "on_destroyed"
 	hookGraveyard = "on_graveyard"
 	hookKill      = "on_kill"
+	hookSummoned  = "on_summoned" // Khi được Triệu hồi thường
 	hookActivate  = "on_activate"
 	hookField     = "on_field" // continuous Trên sân: returns the unit's ATK bonus; read-only
 	hookTurnEnd   = "on_turn_end"
@@ -60,16 +61,17 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
 	cards.TriggerDestroyed: hookDestroyed,
 	cards.TriggerGraveyard: hookGraveyard,
 	cards.TriggerKill:      hookKill,
+	cards.TriggerSummoned:  hookSummoned,
 	// Both activated triggers run the same hook; the trigger decides what it may do.
 	cards.TriggerPerTurn:       hookActivate,
 	cards.TriggerFromGraveyard: hookActivate,
@@ -367,6 +369,18 @@ func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine
 	}, nil))
 }
 
+// OnSummoned runs the card's on_summoned hook, with the same rules as OnDestroyed. It may
+// offer, draw, summon_token, heal and damage; the rest of the acting API raises.
+func (r *Runner) OnSummoned(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookSummoned, r.call(s, hookSummoned, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookSummoned, cards.TriggerSummoned, api, owner, card)}
+	}, nil))
+}
+
 // OnTurnEnd runs the card's on_turn_end hook, with the same rules as OnDestroyed.
 func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
 	s, ok := r.script(card.ID)
@@ -462,6 +476,7 @@ func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card eng
 }
 
 var _ engine.TrapEffects = (*Runner)(nil)
+var _ engine.SummonEffects = (*Runner)(nil)
 
 // OnHeal runs the card's on_heal hook after its owner gained amount HP (engine.HealEffects),
 // with the same rules as OnDestroyed. amount is the hook's second argument, an integer. Only

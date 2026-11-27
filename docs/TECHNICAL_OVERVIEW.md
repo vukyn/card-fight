@@ -61,7 +61,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 - Lua API v15 adds `ctx.max_field()` (read-only, every hook, `can_activate` included): the field size per side, `Ruleset.MaxField`. `free_slots` stays unavailable in gates, so a gate that needs room compares `#ctx.own_field()` with it (Dragon Matriarch). Guards: `TestMaxFieldEveryHook`, `TestMaxFieldUsesRuleset`.
 - Lua API v16 adds `ctx.pay_hp(n)` in `on_cast`, `ctx.add_counter(kind, slot)` (`on_choice` of a cast decision only: one of the owner's units, tokens included; the one-argument form is unchanged) and `ctx.own_field()` in `can_cast`. No card uses it yet. Guards: `internal/effects/cast_cost_test.go`, `TestPayHPOnlyInActivateAndCast`, `TestOwnFieldOnlyInChoiceAndGate`.
 - Lua API v18 (after the traps' v17, below) adds `ctx.destroy_spell` in `on_choice` of a `per_turn` decision (an environment's activation) and lets `ctx.sacrifice` run when the decision has no source unit (`EFX-044`); Goblin Village uses both. Guards: `TestDestroySpellInPerTurnChoice`, `TestEnvChoiceSacrificesOwnUnit`.
-- Lua API v19 adds the hook `on_heal(ctx, amount)` for the trigger `heal` ("Khi hồi máu", monsters only): it runs for each own unit that lists the trigger after a heal that gained at least 1 HP; only `ctx.damage` acts there and the read-only getters answer (`EFX-045`). Sylvan Sovereign uses it. Guards: `TestHealTrigger*` (`internal/engine`), `TestOnHealAllowList` (`internal/effects`).
+- Lua API v20 (after the on-summon v19, below) adds the hook `on_heal(ctx, amount)` for the trigger `heal` ("Khi hồi máu", monsters only): it runs for each own unit that lists the trigger after a heal that gained at least 1 HP; only `ctx.damage` acts there and the read-only getters answer (`EFX-045`). Sylvan Sovereign uses it. Guards: `TestHealTrigger*` (`internal/engine`), `TestOnHealAllowList` (`internal/effects`).
 - Keyword `cast` ("Kích hoạt") is the 17th keyword. The MCP `play` description and the agent prompt mention `cast:<hand>`.
 
 ### Trap cards (`RUL-012`)
@@ -72,6 +72,13 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 - **Timeout:** `match.TrapWindowTimeout` (45 s), human seat only: `internal/match` arms a timer keyed to the window and plays `choose:skip` with reason `timeout`; the WS state carries `decision_deadline` (unix ms) meanwhile. The engine stays clock-free.
 - **MCP:** the `play` description and the agent prompt name `set:<hand>`, `choose:trap:<zone>` / `choose:skip`; `wait_for_my_turn` wakes for the private decision on the opponent's turn.
 - Lua API v17: trigger `attacked` with `on_trigger(ctx)` (read-only, returns `{attacker_atk = n}`, n in -9..0) and optional `can_trigger(ctx)`; `ctx.event` = `{attacker = {slot, id, name, faction, atk}, target = {slot, id, name, faction} | nil}` in those two hooks only; `spell_cards()` entries gain `face_down`. Guards: `internal/engine/trap_test.go`, `internal/effects/{trap,ancient_oath}_test.go`, `internal/match/trap_timeout_test.go`, `internal/server/trap_deadline_test.go`, `internal/mcpserver/trap_test.go`.
+
+### On-summon trigger (`EFX-039`)
+
+- Trigger `summoned` ("Khi được Triệu hồi thường", the 20th keyword; monsters only, a load error on a spell, a trap or a token). Only a Triệu hồi thường (`summon:*`) of a card with the trigger and a loaded script fires it; Triệu hồi ĐB (`summon_card`, `summon_self`), tokens and any effect placement never do, so a Baby Goblin brought in by another one does not chain.
+- Order: the existing summon apply order is unchanged (hand, HP, sacrificed leave, `summon`, sacrificed to the graveyard with their Xuống mộ); then an `effect` event (`detail` `summoned`) and `on_summoned`, only while the game is not over and the same unit is still in its slot. The optional interface `engine.SummonEffects{OnSummoned}` is asserted like `CastGate`.
+- Lua API v19 adds the hook `on_summoned(ctx)`: `offer`, `draw`, `summon_token`, `heal`, `damage` and the read-only getters. An offer from it carries no source unit, so `ctx.self_slot` is unavailable in its choice hooks.
+- Baby Goblin (`baby_goblin`, no 37) uses it: Dragon Egg's three private steps with `summon_card`. Guards: `internal/effects/baby_goblin_test.go`, `internal/mcpserver/baby_goblin_test.go`, `TestPromptBabyGoblin` (`internal/agent`).
 
 ### Activated effects (`EFX-005`)
 

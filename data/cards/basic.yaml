@@ -707,8 +707,26 @@ cards:
         image: goblin_village.webp
       - style: foil
         image: goblin_village.webp
-  - id: sylvan_sovereign
+  - id: baby_goblin
     no: 37
+    name: Baby Goblin
+    name_vi: Goblin Con
+    atk: 1
+    def: 1
+    rarity: common
+    faction: goblin
+    effects:
+      script: baby_goblin.lua
+      list:
+        - trigger: summoned
+          text: "Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck."
+    printings:
+      - style: normal
+        image: baby_goblin.webp
+      - style: foil
+        image: baby_goblin.webp
+  - id: sylvan_sovereign
+    no: 38
     name: Sylvan Sovereign
     name_vi: Thần Rừng
     atk: 7

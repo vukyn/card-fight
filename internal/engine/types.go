@@ -187,6 +187,7 @@ const (
 	TriggerAttack        = "attack"         // Khi tấn công: a monster attacks a monster, before the battle
 	TriggerCast          = "cast"           // Kích hoạt: an instant spell is cast from the hand
 	TriggerAttacked      = "attacked"       // Khi bị tấn công: a set trap, when the opponent attacks
+	TriggerSummoned      = "summoned"       // Khi được Triệu hồi thường: a monster placed by a normal summon
 	TriggerHeal          = "heal"           // Khi hồi máu: a field monster, whenever its owner heals
 )
 
