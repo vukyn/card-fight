@@ -464,7 +464,7 @@ func TestPromptElves(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Elf Archer", "Phòng thủ", "Dark Elf", "activate:grave:<idx>", "3 HP", "HP lớn hơn 3", "mỗi lượt", "lãng phí"} {
+	for _, s := range []string{"Elf Archer", "-3 DEF", "Phòng thủ", "Dark Elf", "activate:grave:<idx>", "3 HP", "HP lớn hơn 3", "mỗi lượt", "lãng phí"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
