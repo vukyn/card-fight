@@ -20,15 +20,15 @@ func TestKeywordsEndpoint(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		t.Fatal(err)
 	}
-	if resp.StatusCode != 200 || len(out) != 17 || out[0]["label"] != "Bị phá" || out[1]["label"] != "Xuống mộ" {
+	if resp.StatusCode != 200 || len(out) != 18 || out[0]["label"] != "Bị phá" || out[1]["label"] != "Xuống mộ" {
 		t.Fatalf("status=%d out=%v", resp.StatusCode, out)
 	}
 	for _, k := range out {
 		if _, has := k["live"]; has {
 			t.Fatalf("live must not be serialised: %v", k)
 		}
-		// in_text is sent only for an in-text term (special_summon), omitted elsewhere.
-		if inText, has := k["in_text"]; has != (k["id"] == "special_summon") || (has && inText != true) {
+		// in_text is sent only for an in-text term (special_summon, normal_summon), omitted elsewhere.
+		if inText, has := k["in_text"]; has != (k["id"] == "special_summon" || k["id"] == "normal_summon") || (has && inText != true) {
 			t.Fatalf("in_text on %v", k)
 		}
 	}

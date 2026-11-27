@@ -416,7 +416,7 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
 	g.summoned = true
 	slot := act.FieldIdx
-	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance)})
+	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance), Normal: true})
 	for _, sc := range sacrificed {
 		if sc.Token {
 			continue

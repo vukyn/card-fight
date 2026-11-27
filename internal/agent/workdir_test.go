@@ -235,6 +235,7 @@ func TestPromptExplainsDecisions(t *testing.T) {
 		"Dragon Egg",
 		// Special summon rules are stated once, in the keyword's explain.
 		"Triệu hồi ĐB",
+		"Triệu hồi thường",
 		"tấn công được ngay trong lượt đó",
 		"không trả giá",
 		"Không dùng lượt summon",
