@@ -169,6 +169,27 @@ export const UndyingFresh: Story = {
 	},
 };
 
+/** Claude's first unit has no printed Bất tử; an attached equip grants 1: the shield shows and the detail names it. */
+export const EquipGrantsUndying: Story = {
+	args: {
+		...fromScenario(main1),
+		view: {
+			...main1.view,
+			opponent: {
+				...main1.view.opponent,
+				field: withSlot(main1.view.opponent.field, 0, { ...(main1.view.opponent.field[0] as Unit), undying_bonus: 1 }),
+				spells: [{ card: { ...card("iron_sword"), text: "Quái được trang bị có Bất tử.", equip: { undying: 1 } }, equip_to: 0 }, null, null],
+			},
+		},
+		cursor: { row: "oppField", idx: 0 },
+		viewing: true,
+	},
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="0"] [data-shield]')).not.toBeNull();
+		await expect(canvasElement).toHaveTextContent("Bất tử (1)");
+	},
+};
+
 /** Same as MyMain1 at 1280×720: the smallest desktop the table must fit without scrolling. */
 export const MyMain1Laptop: Story = {
 	...MyMain1,

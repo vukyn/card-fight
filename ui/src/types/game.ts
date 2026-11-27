@@ -48,8 +48,8 @@ export interface Card {
   spell?: "instant" | "equip" | "environment";
   /** Display rules text of an equip or environment spell (they have no `effects`); plain text, no keywords. */
   text?: string;
-  /** An equip spell's bonus: its monster gets `atk` more ATK (already inside that unit's `atk_aura`). */
-  equip?: { atk: number };
+  /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`); `faction` limits which Phe it may go on. */
+  equip?: { atk?: number; undying?: number; faction?: string };
   /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`). */
   environment?: { atk: number; faction?: string };
 }
@@ -101,8 +101,10 @@ export interface Unit {
   attacked: boolean;
   /** True once this unit used its "Mỗi lượt" effect this turn (display only; `legal` decides). */
   activated?: boolean;
-  /** Bất tử saves used this turn (display only); the shield shows while it is below `card.undying`. Absent when 0. */
+  /** Bất tử saves used this turn (display only); the shield shows while it is below `card.undying + undying_bonus`. Absent when 0. */
   undying_used?: number;
+  /** Bất tử an attached equip grants on top of `card.undying` (display only). Absent when 0. */
+  undying_bonus?: number;
   stance_changed: boolean;
   /** ATK gained by effects (Tiêu diệt); kept while the unit stays on the field. Absent when 0. */
   atk_bonus?: number;
