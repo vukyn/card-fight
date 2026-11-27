@@ -1106,3 +1106,9 @@ Raised 2026-11-27 out of `EFX-042` for Long mộ (`EFX-032`), closed 2026-11-27.
   - `on_cast` pays 3 HP, then two **public** steps with no skip (the HP is already paid): `card` lists one option per distinct id (label = name), `place:<id>` lists `attack:<slot>` / `defense:<slot>` per free slot; `summon_card("grave", id, ...)` takes the oldest copy. Rulings (mine): rarity rare as proposed in the TODO, two printings (normal, foil) like the other faction instants, public steps since the graveyard and the slots are public.
   - Art `dragon_tomb.webp` (normal, foil), record `data/cards/art/dragon_tomb.md`; it closed `EFX-032`.
 - Guards: `TestGraveCardsEveryHook`, `TestGraveCardsArgsValidated` (`internal/effects/grave_cards_test.go`), `TestGraveCardsOwnMatchingMonsters` (`internal/engine/grave_cards_test.go`), `TestDragonTombData`, `TestDragonTombGate`, `TestDragonTombRevivesFromGraveyard` (`internal/effects/dragon_tomb_test.go`), `TestPromptDragonTomb` (`internal/agent`).
+
+## `AGT-009`
+
+**The prompt's `attacks_locked` sentence now carries the Dark Knight warning the per-unit Bị trói text already had.**
+
+Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. The clause "kích hoạt Dark Knight khi bên bạn đang `attacks_locked` là phí 2 HP vì đòn đánh thêm không dùng được" was added to the side-lock sentence in `internal/agent/claude.md.tmpl` (the Bị trói bullet, where the side lock is explained). Guard: `TestPromptContinuousSpells` pins it.
