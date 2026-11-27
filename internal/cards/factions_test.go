@@ -22,6 +22,10 @@ func TestFactionLoaded(t *testing.T) {
 		"elf_archer": "forest", "dark_elf": "forest", "treant": "forest", "forest_guardian": "forest", "stone_golem": "forest", "wolf_pup": "forest",
 		"ancient_forest": "forest", // an environment spell: its card faction is display only
 		"squire":         "knight", "elite_swordsman": "knight", "dark_knight": "knight",
+		// the ready faction cards (EFX-032..035)
+		"dragon_matriarch": "dragon", "fire_dragonkin": "dragon", "goblin_elder": "goblin",
+		"forest_cleric": "forest", "thornbush": "forest", "forest_rain": "forest",
+		"knights_page": "knight", "cavalier": "knight",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

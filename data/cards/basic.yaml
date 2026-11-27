@@ -508,6 +508,136 @@ cards:
       list:
         - trigger: cast
           text: "Phá 1 lá Phép/Bẫy trên sân."
+  - id: dragon_matriarch
+    no: 26
+    name: Dragon Matriarch
+    name_vi: Rồng Mẹ
+    atk: 6
+    def: 7
+    rarity: epic
+    faction: dragon
+    cost:
+      sacrifice: 1
+    effects:
+      script: dragon_matriarch.lua
+      list:
+        - trigger: per_turn
+          text: "Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ."
+    printings:
+      - style: normal
+      - style: foil
+  - id: fire_dragonkin
+    no: 27
+    name: Fire Dragonkin
+    name_vi: Hoả Long Nhân
+    atk: 5
+    def: 2
+    rarity: common
+    faction: dragon
+    effects:
+      script: fire_dragonkin.lua
+      list:
+        - trigger: kill
+          text: "gây 2 sát thương cho đối thủ."
+    printings:
+      - style: normal
+      - style: foil
+  - id: goblin_elder
+    no: 28
+    name: Goblin Elder
+    name_vi: Goblin Già Làng
+    atk: 2
+    def: 4
+    rarity: rare
+    faction: goblin
+    effects:
+      script: goblin_elder.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
+    printings:
+      - style: normal
+      - style: foil
+  - id: forest_cleric
+    no: 29
+    name: Forest Cleric
+    name_vi: Tu Sĩ Rừng
+    atk: 2
+    def: 3
+    rarity: common
+    faction: forest
+    effects:
+      script: forest_cleric.lua
+      list:
+        - trigger: per_turn
+          text: "hồi 2 HP."
+    printings:
+      - style: normal
+      - style: foil
+  - id: thornbush
+    no: 30
+    name: Thornbush
+    name_vi: Bụi Gai
+    atk: 0
+    def: 5
+    rarity: common
+    faction: forest
+    effects:
+      script: thornbush.lua
+      list:
+        - trigger: destroyed
+          text: "đối thủ mất 2 HP."
+    printings:
+      - style: normal
+      - style: foil
+  - id: forest_rain
+    no: 31
+    name: Forest Rain
+    name_vi: Mưa Rừng
+    type: spell
+    spell: instant
+    rarity: common
+    faction: forest
+    printings:
+      - style: normal
+      - style: foil
+    effects:
+      script: forest_rain.lua
+      list:
+        - trigger: cast
+          text: "Hồi 4 HP."
+  - id: knights_page
+    no: 32
+    name: Knight's Page
+    name_vi: Thị Đồng
+    atk: 2
+    def: 2
+    rarity: common
+    faction: knight
+    effects:
+      script: knights_page.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB 1 Squire từ deck."
+    printings:
+      - style: normal
+      - style: foil
+  - id: cavalier
+    no: 33
+    name: Cavalier
+    name_vi: Kỵ Binh
+    atk: 5
+    def: 3
+    rarity: rare
+    faction: knight
+    effects:
+      script: cavalier.lua
+      list:
+        - trigger: attack
+          text: "quái bị tấn công −3 DEF trong trận đó."
+    printings:
+      - style: normal
+      - style: foil
 tokens:
   - id: slime_token
     name: Baby Slime
