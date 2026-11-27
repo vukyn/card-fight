@@ -468,9 +468,11 @@ func (a effectAPI) SpellCards() []SpellRef {
 			if s == nil {
 				continue
 			}
-			ref := SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name}
+			var ref SpellRef
 			if s.FaceDown {
 				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), FaceDown: true}
+			} else {
+				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name}
 			}
 			out = append(out, ref)
 		}

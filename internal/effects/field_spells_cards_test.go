@@ -2,6 +2,7 @@ package effects
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -322,5 +323,27 @@ func TestKnightsShieldShipped(t *testing.T) {
 	}
 	if !slices.Equal(attacks, []string{"attack:0:1", "attack:1:1"}) {
 		t.Fatalf("opponent attacks %v, want each attacker on slot 1 only", attacks)
+	}
+}
+
+func TestGustLabelsFaceDown(t *testing.T) {
+	_, r := loadReal(t)
+	gust := engine.Card{ID: "gust", Name: "Gust"}
+	api := &recAPI{spellCards: []engine.SpellRef{
+		{Player: 1, Zone: "2", FaceDown: true},
+		{Player: 0, Zone: "0", FaceDown: true},
+		{Player: 0, Zone: "1", ID: "iron_sword", Name: "Iron Sword"},
+	}}
+	got := map[string]string{}
+	for _, o := range r.ChoiceOptions(api, 0, gust, "cast") {
+		got[o.ID] = o.Label
+	}
+	want := map[string]string{
+		"p1:2": "Lá úp (ô 3) (đối thủ)",
+		"p0:0": "Lá úp (ô 1) (của bạn)",
+		"p0:1": "Iron Sword (của bạn)",
+	}
+	if !maps.Equal(got, want) {
+		t.Fatalf("labels %v, want %v", got, want)
 	}
 }

@@ -47,6 +47,10 @@ import (
 //
 // Lua API v16: v15 plus ctx.pay_hp(n) in on_cast, ctx.add_counter(kind, slot) (on_choice of a cast
 // decision only: an own unit, tokens included) and ctx.own_field() in can_cast.
+//
+// Lua API v17: v16 plus traps (RUL-012): the read-only can_trigger / on_trigger hooks, ctx.event (only
+// there: the declared attack), a face_down flag on every ctx.spell_cards() entry (a set trap has a
+// blank id and name for both sides) and on_trigger's result { attacker_atk = -9..0 }.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -127,7 +131,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate {
+		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate {
 			L.RaiseError("draw is not allowed in %s", hook)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
@@ -239,6 +243,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			e.RawSetString("zone", lua.LString(r.Zone))
 			e.RawSetString("id", lua.LString(r.ID))
 			e.RawSetString("name", lua.LString(r.Name))
+			e.RawSetString("face_down", lua.LBool(r.FaceDown))
 			out.Append(e)
 		}
 		L.Push(out)
@@ -274,7 +279,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("summon_token", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
-		if hook == hookGate || hook == hookAttack || hook == hookCastGate {
+		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate {
 			L.RaiseError("summon_token is not allowed in %s", hook)
 		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
@@ -725,6 +730,53 @@ func attackResult(v lua.LValue) (engine.AttackMod, error) {
 		default:
 			valid = false
 		}
+	})
+	if !valid {
+		return engine.AttackMod{}, bad
+	}
+	return mod, nil
+}
+
+// attackSideTable is one side of a declared attack as a fresh Lua table.
+func attackSideTable(L *lua.LState, s engine.AttackSide) *lua.LTable {
+	t := L.NewTable()
+	t.RawSetString("slot", lua.LNumber(s.Slot))
+	t.RawSetString("id", lua.LString(s.ID))
+	t.RawSetString("name", lua.LString(s.Name))
+	t.RawSetString("faction", lua.LString(s.Faction))
+	t.RawSetString("atk", lua.LNumber(s.ATK))
+	return t
+}
+
+// setEvent puts the declared attack on ctx.event: { attacker = {...}, target = {...} }, target
+// nil on a direct attack. The table is fresh per call.
+func setEvent(L *lua.LState, ctx *lua.LTable, ev engine.AttackInfo) {
+	e := L.NewTable()
+	e.RawSetString("attacker", attackSideTable(L, ev.Attacker))
+	if ev.Target != nil {
+		e.RawSetString("target", attackSideTable(L, *ev.Target))
+	}
+	ctx.RawSetString("event", e)
+}
+
+// triggerResult reads what on_trigger returned: a table whose only key is attacker_atk, an
+// integer from engine.MinAttackMod to 0; a missing key (or an empty table) is 0.
+func triggerResult(v lua.LValue) (engine.AttackMod, error) {
+	bad := fmt.Errorf("must return { attacker_atk = n } with an integer from %d to 0, got %s", engine.MinAttackMod, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.AttackMod{}, bad
+	}
+	var mod engine.AttackMod
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		n, isNum := val.(lua.LNumber)
+		f := float64(n)
+		if k != lua.LString("attacker_atk") || !isNum || f != math.Trunc(f) || f < engine.MinAttackMod || f > 0 {
+			valid = false
+			return
+		}
+		mod.AttackerATK = int(f)
 	})
 	if !valid {
 		return engine.AttackMod{}, bad
