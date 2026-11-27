@@ -1154,3 +1154,13 @@ Split from `EFX-036` on 2026-11-26, partly shipped by `RUL-012` (the trap window
 - **How:** the trap window timer in `internal/match` now arms for any decision whose decider is the human (`humanTrapWindowLocked` no longer checks `window: "trap"`; the key is that decision's `open` event, so a multi-step effect gets a fresh 45 s per step). On fire, `timeoutAnswer` picks `skip` if offered, else the first option, and the match plays it through `playLocked` with reason `timeout` (logged, replayable). `DecisionTimeout` is the constant (45 s); `TrapWindowTimeout` stays as its alias. `decision_deadline` now reaches the UI for every decision, and `DecisionDialog` counts down for all of them: "Tự bỏ qua sau Ns", or "Tự chọn \"<first option>\" sau Ns" when there is no `Bỏ qua`. The engine is untouched (clock-free).
 - **Ruling (mine):** the option order is the engine's or the script's, so the timeout answer is deterministic for a given state.
 - Guards: `TestDecisionTimerPlainDecisionSkips`, `TestDecisionTimerNoSkipPicksFirst`, `TestTimeoutAnswer` (`internal/match/trap_timeout_test.go`, which replace `TestTrapTimerNotForOtherDecisions`), stories `Duel/DecisionDialog` `PlainDecisionCountdown`, `NoSkipCountdown`.
+
+## `EFX-051`
+
+**The three attack-lock cases the `EFX-038` review left untested now have tests.**
+
+Raised 2026-11-27 by the final review of `EFX-038` (deferred minors), closed 2026-11-28. No code changed; the behaviour was already correct.
+- **Leave and come back:** `TestLockAttackGoneAfterRecallAndResummon` locks a `recall: true` unit, lets the lock run out, attacks (Thu hồi returns it), summons it again through `Apply`, and checks the new unit starts unlocked (`AttackLockTurn` 0, no `attack_locked` in either view) and attacks the next turn.
+- **A plain locked flyer:** `TestLockAttackCoversExtraAndFlyingDirect` now first checks that a locked flyer that has not attacked has no `attack:0:*` (not even direct past the monster), with a control that the same flyer unlocked has `attack:0:direct`.
+- **The gate end to end:** `TestBindingRootsInGame` holds two copies; after the first locks the only Ogre, the second copy has no `cast:<idx>` (the real `OppField` in `hookCastGate` with the Lua gate).
+- **Checked by mutation:** the flyer test fails when `attackLocked` skips flyers, and the gate test fails when Binding Roots's `can_cast` returns true (both reverted).
