@@ -80,7 +80,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"balanced", "aggro"} {
+	for _, k := range []string{"dragon", "forest", "goblin", "knight"} {
 		d, ok := decks[k]
 		if !ok || len(d.Cards) != 30 {
 			t.Fatalf("deck %s: %v", k, d)
@@ -294,10 +294,13 @@ func TestDeckDefaultPrinting(t *testing.T) {
 	}
 }
 
-// Expanded id order of the shipped decks as loaded at fedea46, before printings.
+// Expanded id order of the shipped decks (CRD-009): a deck expands in file order, each line its
+// count times, and a seed replays a match only while that order holds.
 const (
-	aggroOrder    = "goblin_scout,goblin_scout,wolf_pup,wolf_pup,elf_archer,elf_archer,squire,squire,shadow_assassin,shadow_assassin,shadow_assassin,goblin_warrior,goblin_warrior,goblin_queen,goblin_queen,goblin_queen,elite_swordsman,elite_swordsman,elite_swordsman,dragon_whelp,dragon_whelp,dragon_whelp,dark_knight,dark_knight,dark_knight,phoenix_warrior,phoenix_warrior,phoenix_warrior,legendary_dragon,legendary_dragon"
-	balancedOrder = "goblin_scout,slime,wolf_pup,elf_archer,goblin_warrior,goblin_warrior,goblin_warrior,dark_elf,dark_elf,squire,squire,shadow_assassin,shadow_assassin,stone_golem,stone_golem,forest_guardian,forest_guardian,dragon_egg,dragon_egg,goblin_queen,battle_mage,battle_mage,treant,treant,elite_swordsman,elite_swordsman,dragon_whelp,dark_knight,phoenix_warrior,legendary_dragon"
+	dragonOrder = "dragon_egg,dragon_egg,dragon_egg,dragon_matriarch,dragon_matriarch,fire_dragonkin,fire_dragonkin,fire_dragonkin,celestial_dragonkin,celestial_dragonkin,dragon_whelp,dragon_whelp,legendary_dragon,dragon_scale_armor,dragon_heart,dragon_sanctuary,dragon_tomb,ancient_oath,ancient_oath,slime,slime,shadow_assassin,shadow_assassin,shadow_assassin,battle_mage,battle_mage,ancient_guardian,lucky_rummage,gust,iron_sword"
+	forestOrder = "wolf_pup,wolf_pup,wolf_pup,elf_archer,elf_archer,dark_elf,dark_elf,stone_golem,stone_golem,forest_guardian,forest_guardian,treant,forest_cleric,forest_cleric,thornbush,thornbush,sylvan_sovereign,ancient_forest,forest_rain,binding_roots,forest_labyrinth,seed_of_life,vine_trap,vine_trap,shadow_assassin,shadow_assassin,slime,battle_mage,lucky_rummage,gust"
+	goblinOrder = "goblin_scout,goblin_scout,goblin_scout,goblin_warrior,goblin_warrior,goblin_warrior,baby_goblin,baby_goblin,baby_goblin,goblin_drummer,goblin_drummer,goblin_elder,goblin_elder,goblin_queen,goblin_queen,goblin_king,goblin_axe,goblin_axe,goblin_rally,goblin_village,goblin_trap,goblin_trap,shadow_assassin,shadow_assassin,battle_mage,battle_mage,slime,lucky_rummage,gust,iron_sword"
+	knightOrder = "squire,squire,squire,knights_page,knights_page,knights_page,cavalier,cavalier,cavalier,elite_swordsman,elite_swordsman,dark_knight,dark_knight,knight_commander,knights_shield,knighting_ceremony,knights_challenge,knights_challenge,declaration_of_war,shadow_assassin,shadow_assassin,shadow_assassin,slime,slime,slime,battle_mage,battle_mage,lucky_rummage,iron_sword,gust"
 )
 
 func TestDeckExpansionOrderUnchanged(t *testing.T) {
@@ -309,7 +312,7 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for key, want := range map[string]string{"aggro": aggroOrder, "balanced": balancedOrder} {
+	for key, want := range map[string]string{"dragon": dragonOrder, "forest": forestOrder, "goblin": goblinOrder, "knight": knightOrder} {
 		ids := make([]string, len(decks[key].Cards))
 		for i, c := range decks[key].Cards {
 			ids[i] = c.ID

@@ -1,0 +1,24 @@
+# Phe Hiệp sĩ (CRD-009): cost-free bodies (Squire, Knight's Page, Cavalier) that grow into the Hiến tế 1
+# knights: a Squire with 2 counters becomes Elite Swordsman or Dark Knight from the hand or the deck,
+# so those stay in the deck as targets. Knight Commander (needs one Elite Swordsman and one Dark Knight
+# sacrificed, never Triệu hồi ĐB), Knighting Ceremony (needs a Squire) and Declaration of War are single
+# copies so a hand does not brick on them. Mercenaries (no faction) fill the curve.
+name: Hiệp sĩ
+cards:
+  - { id: squire, count: 3 }
+  - { id: knights_page, count: 3 }
+  - { id: cavalier, count: 3 }
+  - { id: elite_swordsman, count: 2 }
+  - { id: dark_knight, count: 2 }
+  - { id: knight_commander, count: 1 }
+  - { id: knights_shield, count: 1 }
+  - { id: knighting_ceremony, count: 1 }
+  - { id: knights_challenge, count: 2 }
+  - { id: declaration_of_war, count: 1 }
+  # mercenaries
+  - { id: shadow_assassin, count: 3 }
+  - { id: slime, count: 3 }
+  - { id: battle_mage, count: 2 }
+  - { id: lucky_rummage, count: 1 }
+  - { id: iron_sword, count: 1 }
+  - { id: gust, count: 1 }

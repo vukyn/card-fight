@@ -101,7 +101,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-006` | open | A second card series on fairy-tale and legend themes, one Vietnamese; same size and price as BAS, decks may mix series |
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | New factions for the new series, and a monster may belong to several factions (overturns `CRD-005`'s one-faction rule) |
-| `CRD-009` | open | Replace the stale Aggro and Balanced decks with new prebuilt decks, for now to test decks against each other |
+| `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -198,14 +198,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **It is a sweep, not a data change.** `Card.Faction` is one string everywhere it is read: `Presence.Matches` (Hiện diện, `sacrifice_match`, `sacrifice_all`, `count_own_field`, `hand_cards`), the equip and environment limits (`equip.faction`, `environment.faction`), `own_field()` / `opp_field()` / `ctx.event` in Lua (scripts compare `.faction == "goblin"`, Goblin Trap and Knight's Challenge among them), the views and MCP results, `GET /api/cards`, the catalog and deck-builder filters, `FactionLine`, and the agent prompt. A list needs a rule for each ("matches if any of its factions matches" is the obvious one), a YAML shape (`faction: [a, b]` beside the single form), and a Lua shape that keeps the shipped scripts working.
       ⚠️ **Still the owner's to decide:** how many factions and their names (`CRD-006` proposes Lạc Hồng, Thủy Phủ, Rừng Cổ Tích, Nghìn Lẻ Một Đêm, Tây Du); whether BAS cards may join them.
       → `internal/engine/types.go` (`Factions`, `Card.Faction`, `Presence`), `internal/cards`, `internal/effects` (ctx tables), `data/cards/effects/*.lua`, `ui/src` (filters, `FactionLine`), `internal/agent/claude.md.tmpl`.
-
-- [ ] `CRD-009` **The shipped decks are stale: both predate factions, spells and traps.**
-      Raised 2026-11-28 by the owner: "build sẵn deck bas1". Read on 2026-11-28: `data/decks` ships two decks, `Aggro` and `Balanced`, both 30 monsters using only cards numbered 1-20, so no faction card, spell or trap. Claude's seat always plays a shipped deck (`agent_deck`; an account deck `my:<id>` is refused there).
-      **Owner decisions (2026-11-28):** remove Aggro and Balanced and build new decks from scratch; for now they exist so decks can be tested against each other. Every match stays the human against Claude: testing a deck means playing it, or giving it to Claude's seat (`agent_deck`), by hand. Self-play is not wanted yet.
-      **Proposal (mine):** one deck per faction (Rồng, Goblin, Rừng, Hiệp sĩ), each 30 cards within `cards.MaxCopies` and `data/limits.yaml`, mixing that faction's monsters, spells and traps.
-      ⚠️ **Removing the two ids breaks references.** `aggro` / `balanced` are named in Go tests (`internal/cards/cards_test.go`, `internal/server/server_test.go`, `decks_test.go`, `auth_test.go`) and UI stories (`StartScreen`, `StartPage`); they move to the new ids in the same change.
-      ⚠️ **Deck strength stays unmeasured.** With no self-play (owner decision), a comparison is a handful of hand-played matches, not a measurement; record their count and results with any claim that one deck beats another.
-      → `data/decks/`, `cards.LoadDecks`, `internal/server` (`GET /api/decks`), the tests and stories above.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.

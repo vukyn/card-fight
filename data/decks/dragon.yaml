@@ -1,0 +1,26 @@
+# Phe Rồng (CRD-009): Dragon Egg walls feed Hiến tế and turn into Dragon Whelps; Matriarch fetches
+# more Eggs; Dragon Sanctuary makes an Egg pay Hiến tế 2 alone, so Legendary Dragon comes down.
+# The cards that need a setup (Legendary Dragon: Hiến tế 2, Dragon Heart: a Whelp on the field,
+# Dragon Tomb: a Dragon in the graveyard) are single copies so a hand does not brick on them.
+# Mercenaries (no faction) fill the curve with cost-free bodies.
+name: Rồng
+cards:
+  - { id: dragon_egg, count: 3 }
+  - { id: dragon_matriarch, count: 2 }
+  - { id: fire_dragonkin, count: 3 }
+  - { id: celestial_dragonkin, count: 2 }
+  - { id: dragon_whelp, count: 2 }
+  - { id: legendary_dragon, count: 1 }
+  - { id: dragon_scale_armor, count: 1 }
+  - { id: dragon_heart, count: 1 }
+  - { id: dragon_sanctuary, count: 1 }
+  - { id: dragon_tomb, count: 1 }
+  - { id: ancient_oath, count: 2 }
+  # mercenaries
+  - { id: slime, count: 2 }
+  - { id: shadow_assassin, count: 3 }
+  - { id: battle_mage, count: 2 }
+  - { id: ancient_guardian, count: 1 }
+  - { id: lucky_rummage, count: 1 }
+  - { id: gust, count: 1 }
+  - { id: iron_sword, count: 1 }
