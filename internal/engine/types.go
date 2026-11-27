@@ -228,6 +228,7 @@ const (
 	TriggerFromGraveyard  = "from_graveyard"  // Dưới mộ: a graveyard card, once per turn per index
 	TriggerOnField        = "on_field"        // Trên sân: a continuous ATK bonus while on its owner's field
 	TriggerTurnEnd        = "turn_end"        // Cuối lượt: a field monster, at the start of its owner's End phase
+	TriggerTurnStart      = "turn_start"      // Đầu lượt: a field monster, at its owner's turn start, after the draw (EFX-050)
 	TriggerAttack         = "attack"          // Khi tấn công: a monster attacks a monster, before the battle
 	TriggerCast           = "cast"            // Kích hoạt: an instant spell is cast from the hand
 	TriggerAttacked       = "attacked"        // Khi bị tấn công: a set trap, when the opponent attacks

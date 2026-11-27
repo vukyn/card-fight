@@ -86,6 +86,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Bất tử (N)**: mỗi lượt, N lần đầu quái này bị phá trong battle thì nó ở lại trên field (khiên trên ô cho biết còn lượt). Sát thương vẫn tính.
 - **Thu hồi**: sau khi quái này đánh xong mà vẫn còn trên field, nó trở về một vị trí ngẫu nhiên trên tay người sở hữu.
 - **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
+- **Đầu lượt**: kích hoạt tự động ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái còn trên field.
 - **Cuối lượt**: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.
 - **Mỗi lượt**: hiệu ứng chủ động của quái đang trên field, kích hoạt một lần mỗi lượt.
 - **Dưới mộ**: hiệu ứng chủ động của lá đang nằm trong mộ, kích hoạt một lần mỗi lượt.
@@ -164,6 +165,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Goblin Rally (Hiệu Triệu Khẩn Cấp, lá Phép Dùng ngay): chỉ dùng được khi bạn không có quái nào trên sân. Tối đa hai bước riêng tư, mỗi bước chọn 1 quái Phe Goblin trong deck (trừ King, Queen), Triệu hồi ĐB ở thế Phòng thủ vào ô trống thấp nhất. Mỗi bước có thể Bỏ qua; bỏ qua bước đầu thì hiệu ứng kết thúc.
 - Knighting Ceremony (Lễ Phong Tước, lá Phép Dùng ngay): chọn Thiện hoặc Ác cho 1 Squire của bạn, +1 counter đó. Chỉ dùng được khi có Squire trên sân. Quyết định công khai, không có bỏ qua.
 - Baby Goblin (Goblin Con): Khi được Triệu hồi thường, Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck (chọn nguồn, ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi không còn Baby Goblin nào. Baby Goblin được đưa vào bằng Triệu hồi ĐB thì không kích hoạt tiếp.
+- Goblin Drummer (Goblin Đánh Trống): Đầu lượt, gây 1 sát thương cho đối thủ, trừ thẳng vào HP và có thể kết thúc ván. Đầu lượt kích hoạt tự động ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái còn trên field.
 - Khi được Triệu hồi thường: chỉ chạy khi lá được Triệu hồi thường từ tay, sau khi trả chi phí và đặt xuống sân. Triệu hồi ĐB (từ tay, deck hay mộ), token và mọi cách đặt lá lên sân bằng hiệu ứng thì không kích hoạt.
 - Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến ("khi bị nhắm đến").
 - Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.

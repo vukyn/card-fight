@@ -1034,6 +1034,24 @@ cards:
         image: vine_trap.webp
       - style: foil
         image: vine_trap.webp
+  - id: goblin_drummer
+    no: 55
+    name: Goblin Drummer
+    name_vi: Goblin Đánh Trống
+    atk: 1
+    def: 2
+    rarity: common
+    faction: goblin
+    effects:
+      script: goblin_drummer.lua
+      list:
+        - trigger: turn_start
+          text: "Gây 1 sát thương cho đối thủ."
+    printings:
+      - style: normal
+        image: goblin_drummer.webp
+      - style: foil
+        image: goblin_drummer.webp
 tokens:
   - id: slime_token
     name: Baby Slime

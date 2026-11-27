@@ -593,6 +593,26 @@ func TestPromptBabyGoblin(t *testing.T) {
 	}
 }
 
+// TestPromptTurnStart: the agent learns Đầu lượt (EFX-050) and the Goblin Drummer line.
+func TestPromptTurnStart(t *testing.T) {
+	m := newTestMatch(t, "m-turn-start")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		`**Đầu lượt** (id "turn_start")`, "sau khi rút bài, trước Main 1", "Goblin Drummer", "Gây 1 sát thương cho đối thủ.",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFlying: the agent learns Bay (direct attack past monsters, capped by Khiêu khích)
 // and the Celestial Dragonkin line (RUL-013).
 func TestPromptFlying(t *testing.T) {

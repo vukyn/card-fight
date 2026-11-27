@@ -46,7 +46,8 @@ const (
 	hookActivate  = "on_activate"
 	hookField     = "on_field" // continuous Trên sân: returns the unit's ATK bonus; read-only
 	hookTurnEnd   = "on_turn_end"
-	hookAttack    = "on_attack" // Khi tấn công: returns the attacked monster's battle modifier; read-only
+	hookTurnStart = "on_turn_start" // Đầu lượt (EFX-050): Cuối lượt's powers
+	hookAttack    = "on_attack"     // Khi tấn công: returns the attacked monster's battle modifier; read-only
 	// hookGate is the optional activation gate of a per_turn effect: it returns whether the
 	// unit may activate now. It is read-only: only counter works there.
 	hookGate     = "can_activate"
@@ -64,10 +65,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -80,6 +81,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerFromGraveyard:  hookActivate,
 	cards.TriggerOnField:        hookField,
 	cards.TriggerTurnEnd:        hookTurnEnd,
+	cards.TriggerTurnStart:      hookTurnStart,
 	cards.TriggerAttack:         hookAttack,
 	cards.TriggerCast:           hookCast,
 	cards.TriggerAttacked:       hookTrap,
@@ -394,6 +396,18 @@ func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card eng
 	}
 	r.logErr(card, s, hookTurnEnd, r.call(s, hookTurnEnd, 0, func(L *lua.LState) []lua.LValue {
 		return []lua.LValue{newCtx(L, r.tokens, hookTurnEnd, cards.TriggerTurnEnd, api, owner, card)}
+	}, nil))
+}
+
+// OnTurnStart runs the card's on_turn_start hook (Đầu lượt, EFX-050), with on_turn_end's rules:
+// it may draw, summon_token, add_counter (its own unit), heal and damage; offer and the rest raise.
+func (r *Runner) OnTurnStart(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookTurnStart, r.call(s, hookTurnStart, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookTurnStart, cards.TriggerTurnStart, api, owner, card)}
 	}, nil))
 }
 

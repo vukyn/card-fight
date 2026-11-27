@@ -75,7 +75,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
 | `EFX-048` | done | An equip can carry the trigger Khi quái được gắn bị phá (`equip_destroyed`, Lua API v26), run when its monster is destroyed, closed 2026-11-28; Seed of Life (no 53) |
 | `EFX-049` | done | `ctx.grave_cards{name / contains / faction}` reads the owner's public graveyard in every hook, `can_cast` included (Lua API v22), closed 2026-11-27; Dragon Tomb (no 48) |
-| `EFX-050` | open | A phase-start trigger: a card reacts when a phase begins (split from `EFX-039`; no card needs it yet) |
+| `EFX-050` | done | A turn-start trigger `turn_start` ("Đầu lượt", hook `on_turn_start`, Lua API v28) with Cuối lượt's powers, closed 2026-11-28; Goblin Drummer (no 55) ships |
 | `EFX-051` | done | The three attack-lock cases have tests (Thu hồi then a real summon, a plain locked flyer, the Binding Roots gate end to end), closed 2026-11-28 |
 | `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
 | `EFX-053` | open | Equip-trigger loose ends from the `EFX-048` review: misleading messages, a mid-detach note, four test gaps |
@@ -194,10 +194,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **No agent-view test.** Earlier trap and lock features each added one in `internal/mcpserver` (`TestBindingRootsLockInAgentView`, `TestContinuousLockInAgentView`, `TestGustPublicDecision`); nothing checks that the agent sees `attack_cancel` with the attacker in defense, or fires `vine_trap` through `play`. Low risk: events pass through `ViewEvents` generically.
       - **The banter chat never sees the attack.** `internal/chat/prompt.go` has no line for `attack_cancel` (nor `declare` or `trap`). With Ancient Oath the chat Claude still saw the `attack`; with Vine Trap it sees no trace of the attack at all. Chat text only.
       → `internal/effects/sandbox.go` (`triggerResult`), `internal/effects/trap_test.go`, `internal/mcpserver/trap_test.go`, `internal/chat/prompt.go`.
-
-- [ ] `EFX-050` **Effects cannot trigger at a phase start.**
-      Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
-      → `internal/effects/effects.go`, `internal/engine/effects.go`, `internal/engine/phase.go` (`enterPhase`).
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.

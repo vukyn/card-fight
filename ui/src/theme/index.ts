@@ -224,6 +224,8 @@ const config = defineConfig({
 						equip_destroyed: { text: { value: "#4a5a1c" }, textOnDark: { value: "#cddc8a" } },
 						attack: { text: { value: "#155e75" }, textOnDark: { value: "#67e8f9" } },
 						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
+						// Đầu lượt (EFX-050): dawn amber-orange, the start of the turn opposite Cuối lượt's lime; warmer than Trên sân's amber.
+						turn_start: { text: { value: "#9a4a0a" }, textOnDark: { value: "#fdba74" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },

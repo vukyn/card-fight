@@ -324,6 +324,14 @@ type SummonEffects interface {
 	OnSummoned(api EffectAPI, owner PlayerID, card Card)
 }
 
+// TurnStartEffects is implemented by an Effects that runs the turn_start trigger (Đầu lượt,
+// EFX-050). The engine type-asserts it, as for CastGate; without it that trigger never fires.
+type TurnStartEffects interface {
+	// OnTurnStart runs at its owner's turn start, after the draw and before Main 1, for each of the
+	// owner's field monsters that lists turn_start. It has OnTurnEnd's powers: no offer.
+	OnTurnStart(api EffectAPI, owner PlayerID, card Card)
+}
+
 // TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
 // without it no trap ever fires.
 type TrapEffects interface {
@@ -406,6 +414,7 @@ const (
 	hookTrapGate                  // read-only: whether a set trap may answer an attack
 	hookSummoned                  // a normal summon's trigger: may draw, summon tokens, heal, damage and offer
 	hookHeal                      // a monster's reaction to its owner's healing: may only Damage; Heal is refused (loop guard)
+	hookTurnStart                 // Đầu lượt (EFX-050): the powers of hookTurnEnd (draw, summon tokens, add counters to its own unit, heal, damage); no offer
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -835,8 +844,8 @@ func (g *Game) attackLocked(u *Unit) bool { return g.turn <= u.AttackLockTurn }
 
 func (a effectAPI) AddCounter(kind string) error {
 	switch {
-	case a.hook != hookKill && a.hook != hookTurnEnd:
-		return fmt.Errorf("%w: only allowed in a kill or turn_end effect", ErrBadCounter)
+	case a.hook != hookKill && a.hook != hookTurnEnd && a.hook != hookTurnStart:
+		return fmt.Errorf("%w: only allowed in a kill, turn_end or turn_start effect", ErrBadCounter)
 	case !validCounterKind(kind):
 		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
 	}
@@ -1109,7 +1118,7 @@ func (a effectAPI) OwnerHP() int {
 func (a effectAPI) Heal(n int) int {
 	g := a.g
 	switch a.hook {
-	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookCast, hookSummoned:
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookCast, hookSummoned:
 	default:
 		return 0
 	}
@@ -1156,7 +1165,7 @@ func (a effectAPI) MaxField() int { return a.g.rules.MaxField }
 func (a effectAPI) Damage(n int) int {
 	g := a.g
 	switch a.hook {
-	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookActivate, hookChoice, hookHeal, hookSummoned:
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookHeal, hookSummoned:
 	default:
 		return 0
 	}

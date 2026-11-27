@@ -45,6 +45,7 @@ var keywords = []Keyword{
 	{ID: "normal_summon", Label: "Triệu hồi thường", Color: "keyword.normal_summon", Explain: "Đưa quái từ tay lên field bằng lượt summon của lượt, trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.", Live: true, InText: true},
 	// Khi được Triệu hồi thường (EFX-039) is a monster trigger, fired only by a Triệu hồi thường.
 	{ID: "summoned", Label: "Khi được Triệu hồi thường", Color: "keyword.summoned", Explain: "Kích hoạt khi quái này được Triệu hồi thường từ tay lên field. Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên không kích hoạt hiệu ứng này.", Live: true},
+	{ID: "turn_start", Label: "Đầu lượt", Color: "keyword.turn_start", Explain: "Kích hoạt ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái này còn trên field.", Live: true},
 	{ID: "turn_end", Label: "Cuối lượt", Color: "keyword.turn_end", Explain: "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field.", Live: true},
 	{ID: "attack", Label: "Khi tấn công", Color: "keyword.attack", Explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận.", Live: true},
 	{ID: "heal", Label: "Khi hồi máu", Color: "keyword.heal", Explain: "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn.", Live: true},
