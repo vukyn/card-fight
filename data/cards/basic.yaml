@@ -894,6 +894,24 @@ cards:
           text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
         - trigger: on_field
           text: "+1 ATK cho mọi quái khác của bạn."
+  - id: binding_roots
+    no: 47
+    name: Binding Roots
+    name_vi: Rễ Quấn
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: forest
+    printings:
+      - style: normal
+        image: binding_roots.webp
+      - style: foil
+        image: binding_roots.webp
+    effects:
+      script: binding_roots.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
 tokens:
   - id: slime_token
     name: Baby Slime
