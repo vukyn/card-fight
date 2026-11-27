@@ -997,6 +997,26 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
+  - id: seed_of_life
+    no: 53
+    name: Seed of Life
+    name_vi: Hạt Giống Sự Sống
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: forest
+    equip: { faction: forest }
+    text: "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
+    printings:
+      - style: normal
+        image: seed_of_life.webp
+      - style: foil
+        image: seed_of_life.webp
+    effects:
+      script: seed_of_life.lua
+      list:
+        - trigger: equip_destroyed
+          text: "hồi 4 HP."
 tokens:
   - id: slime_token
     name: Baby Slime
