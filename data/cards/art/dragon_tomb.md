@@ -11,7 +11,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `dragon_tomb.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-27
 - **Ảnh tham chiếu:** `dragon_sanctuary.webp`, đính kèm để cùng tông với các lá Phe Rồng

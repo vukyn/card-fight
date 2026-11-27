@@ -613,6 +613,8 @@ cards:
         image: forest_rain.webp
       - style: foil
         image: forest_rain.webp
+      - style: fullart
+        image: forest_rain.webp
     effects:
       script: forest_rain.lua
       list:
@@ -671,6 +673,8 @@ cards:
         image: knights_shield.webp
       - style: foil
         image: knights_shield.webp
+      - style: fullart
+        image: knights_shield.webp
   - id: ancient_oath
     no: 35
     name: Ancient Oath
@@ -687,6 +691,8 @@ cards:
       - style: normal
         image: ancient_oath.webp
       - style: foil
+        image: ancient_oath.webp
+      - style: fullart
         image: ancient_oath.webp
   - id: goblin_village
     no: 36
@@ -706,6 +712,8 @@ cards:
       - style: normal
         image: goblin_village.webp
       - style: foil
+        image: goblin_village.webp
+      - style: fullart
         image: goblin_village.webp
   - id: baby_goblin
     no: 37
@@ -762,6 +770,8 @@ cards:
         image: dragon_scale_armor.webp
       - style: foil
         image: dragon_scale_armor.webp
+      - style: fullart
+        image: dragon_scale_armor.webp
   - id: dragon_heart
     no: 40
     name: Dragon Heart
@@ -774,6 +784,8 @@ cards:
       - style: normal
         image: dragon_heart.webp
       - style: foil
+        image: dragon_heart.webp
+      - style: fullart
         image: dragon_heart.webp
     effects:
       script: dragon_heart.lua
@@ -797,6 +809,8 @@ cards:
         image: goblin_axe.webp
       - style: foil
         image: goblin_axe.webp
+      - style: fullart
+        image: goblin_axe.webp
   - id: goblin_rally
     no: 42
     name: Goblin Rally
@@ -809,6 +823,8 @@ cards:
       - style: normal
         image: goblin_rally.webp
       - style: foil
+        image: goblin_rally.webp
+      - style: fullart
         image: goblin_rally.webp
     effects:
       script: goblin_rally.lua
@@ -827,6 +843,8 @@ cards:
       - style: normal
         image: knighting_ceremony.webp
       - style: foil
+        image: knighting_ceremony.webp
+      - style: fullart
         image: knighting_ceremony.webp
     effects:
       script: knighting_ceremony.lua
@@ -907,6 +925,8 @@ cards:
         image: binding_roots.webp
       - style: foil
         image: binding_roots.webp
+      - style: fullart
+        image: binding_roots.webp
     effects:
       script: binding_roots.lua
       list:
@@ -924,6 +944,8 @@ cards:
       - style: normal
         image: dragon_tomb.webp
       - style: foil
+        image: dragon_tomb.webp
+      - style: fullart
         image: dragon_tomb.webp
     effects:
       script: dragon_tomb.lua
@@ -947,6 +969,8 @@ cards:
         image: goblin_trap.webp
       - style: foil
         image: goblin_trap.webp
+      - style: fullart
+        image: goblin_trap.webp
   - id: forest_labyrinth
     no: 50
     name: Forest Labyrinth
@@ -961,6 +985,8 @@ cards:
       - style: normal
         image: forest_labyrinth.webp
       - style: foil
+        image: forest_labyrinth.webp
+      - style: fullart
         image: forest_labyrinth.webp
   - id: knights_challenge
     no: 51
@@ -979,6 +1005,8 @@ cards:
         image: knights_challenge.webp
       - style: foil
         image: knights_challenge.webp
+      - style: fullart
+        image: knights_challenge.webp
   - id: declaration_of_war
     no: 52
     name: Declaration of War
@@ -991,6 +1019,8 @@ cards:
       - style: normal
         image: declaration_of_war.webp
       - style: foil
+        image: declaration_of_war.webp
+      - style: fullart
         image: declaration_of_war.webp
     effects:
       script: declaration_of_war.lua
@@ -1011,6 +1041,8 @@ cards:
       - style: normal
         image: seed_of_life.webp
       - style: foil
+        image: seed_of_life.webp
+      - style: fullart
         image: seed_of_life.webp
     effects:
       script: seed_of_life.lua
@@ -1033,6 +1065,8 @@ cards:
       - style: normal
         image: vine_trap.webp
       - style: foil
+        image: vine_trap.webp
+      - style: fullart
         image: vine_trap.webp
   - id: goblin_drummer
     no: 55

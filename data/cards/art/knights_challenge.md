@@ -10,7 +10,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `knights_challenge.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-28
 - **Ảnh tham chiếu:** `knight_commander.webp`, đính kèm để cùng tông với các lá Phe Hiệp sĩ

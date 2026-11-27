@@ -49,8 +49,13 @@ func TestReadyFactionTextMatchesData(t *testing.T) {
 			t.Errorf("%s: effects %+v handled %v", want.id, c.Effects, r.Handles(want.id))
 		}
 		img := want.id + ".webp"
-		if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) {
-			t.Errorf("%s: printings %+v, want normal and foil with image %s", want.id, m.Printings, img)
+		// A spell also has a fullart printing of the same image (2026-11-28, every spell and trap).
+		wantPrintings := []cards.Printing{{Style: "normal", Image: img}, {Style: "foil", Image: img}}
+		if c.IsSpell() {
+			wantPrintings = append(wantPrintings, cards.Printing{Style: "fullart", Image: img})
+		}
+		if !slices.Equal(m.Printings, wantPrintings) {
+			t.Errorf("%s: printings %+v, want %+v", want.id, m.Printings, wantPrintings)
 		}
 		wantCost := engine.Cost{}
 		if want.id == "dragon_matriarch" {

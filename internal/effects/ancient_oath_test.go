@@ -34,7 +34,7 @@ func TestAncientOathTextMatchesData(t *testing.T) {
 		t.Errorf("effects %+v handled %v", c.Effects, r.Handles("ancient_oath"))
 	}
 	img := "ancient_oath.webp"
-	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) {
+	if len(m.Printings) != 3 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) || m.Printings[2] != (cards.Printing{Style: "fullart", Image: img}) {
 		t.Errorf("printings %+v", m.Printings)
 	}
 }

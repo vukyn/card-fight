@@ -109,8 +109,8 @@ func TestFiveCardsTextMatchesData(t *testing.T) {
 			t.Errorf("%s: effects %+v handled %v", want.id, c.Effects, r.Handles(want.id))
 		}
 		img := want.id + ".webp"
-		if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) {
-			t.Errorf("%s: printings %+v, want normal and foil with image %s", want.id, m.Printings, img)
+		if len(m.Printings) != 3 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) || m.Printings[2] != (cards.Printing{Style: "fullart", Image: img}) {
+			t.Errorf("%s: printings %+v, want normal, foil and fullart with image %s", want.id, m.Printings, img)
 		}
 	}
 }

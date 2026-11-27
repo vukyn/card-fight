@@ -44,8 +44,8 @@ func TestGoblinVillageTextMatchesData(t *testing.T) {
 		t.Errorf("effects meta %+v", m.Effects)
 	}
 	img := "goblin_village.webp"
-	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) {
-		t.Errorf("printings %+v, want normal and foil with image %s", m.Printings, img)
+	if len(m.Printings) != 3 || m.Printings[0] != (cards.Printing{Style: "normal", Image: img}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: img}) || m.Printings[2] != (cards.Printing{Style: "fullart", Image: img}) {
+		t.Errorf("printings %+v, want normal, foil and fullart with image %s", m.Printings, img)
 	}
 }
 

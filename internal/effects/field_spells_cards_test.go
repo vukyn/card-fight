@@ -288,7 +288,7 @@ func TestKnightsShieldShipped(t *testing.T) {
 	if len(c.Effects) != 0 || r.Handles("knights_shield") {
 		t.Fatalf("effects %+v handled %v", c.Effects, r.Handles("knights_shield"))
 	}
-	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: "knights_shield.webp"}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: "knights_shield.webp"}) {
+	if len(m.Printings) != 3 || m.Printings[0] != (cards.Printing{Style: "normal", Image: "knights_shield.webp"}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: "knights_shield.webp"}) || m.Printings[2] != (cards.Printing{Style: "fullart", Image: "knights_shield.webp"}) {
 		t.Fatalf("printings %+v", m.Printings)
 	}
 

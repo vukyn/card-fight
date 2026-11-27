@@ -12,7 +12,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `vine_trap.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-28
 - **Ảnh tham chiếu:** `forest_labyrinth.webp`, đính kèm để cùng tông với các lá cùng phe

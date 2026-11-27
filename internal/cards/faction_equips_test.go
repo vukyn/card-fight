@@ -25,8 +25,8 @@ func shippedEquip(t *testing.T, id, name, nameVI, rarity, text string, no int, e
 		t.Fatalf("spell %q equip %+v text %q effects %+v", c.Spell, c.Equip, c.Text, c.Effects)
 	}
 	img := id + ".webp"
-	if len(m.Printings) != 2 || m.Printings[0] != (Printing{Style: "normal", Image: img}) || m.Printings[1] != (Printing{Style: "foil", Image: img}) {
-		t.Fatalf("printings %+v, want normal and foil with image %s", m.Printings, img)
+	if len(m.Printings) != 3 || m.Printings[0] != (Printing{Style: "normal", Image: img}) || m.Printings[1] != (Printing{Style: "foil", Image: img}) || m.Printings[2] != (Printing{Style: "fullart", Image: img}) {
+		t.Fatalf("printings %+v, want normal, foil and fullart with image %s", m.Printings, img)
 	}
 }
 
