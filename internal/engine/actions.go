@@ -359,7 +359,10 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		c := u.Card
 		g.emit(Event{Player: p, Type: EvChangeStance, Card: &c, Detail: string(u.Stance)})
 	case ActAttack:
-		g.resolveAttack(p, act.AttackerIdx, act.TargetIdx, act.Direct)
+		// A firable trap pauses the attack before anything of it happens; the answer resumes it.
+		if !g.openTrapWindow(p, act.AttackerIdx, act.TargetIdx, act.Direct) {
+			g.resolveAttack(p, act.AttackerIdx, act.TargetIdx, act.Direct, 0)
+		}
 	case ActToBattle:
 		g.emit(Event{Player: p, Type: EvToBattle})
 		g.enterPhase(PhaseBattle)
@@ -443,6 +446,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.decision = nil
 	g.decisionSrc = nil
 	g.decisionGrave = nil
+	g.pendingAttack = nil
 	g.graveSrcs = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

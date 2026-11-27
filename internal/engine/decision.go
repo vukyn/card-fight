@@ -114,6 +114,10 @@ func (g *Game) answer(actionID string) {
 	}
 	c := d.Card
 	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger, Label: label})
+	if g.pendingAttack != nil {
+		g.answerTrap(id)
+		return
+	}
 	if g.effects != nil {
 		queued := g.offers
 		g.offers = nil

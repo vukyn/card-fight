@@ -343,6 +343,8 @@ const (
 	EvOrder        EventType = "order"     // the toss winner chose; Detail "first" or "second"
 	EvCast         EventType = "cast"      // a player cast a spell from the hand; Detail is the spell kind
 	EvSet          EventType = "set"       // a player set a card face down from the hand; Zone is the zone, the other seat sees a blank card
+	EvDeclare      EventType = "declare"   // an attack paused for a response window; Slot the attacker's slot, Target + TargetSlot the defender, or Detail "direct"
+	EvTrap         EventType = "trap"      // a set trap fired; Card is the trap (now revealed), Zone the zone it left
 )
 
 // ChoiceOption is one answer to a pending decision.
@@ -362,6 +364,8 @@ type Decision struct {
 	Private bool `json:"private,omitempty"`
 	// Step is where a multi-step decision is; it may name a hidden card, so it is never serialised.
 	Step string `json:"-"`
+	// Window names an engine-built response window ("trap"); empty for a decision an effect offered.
+	Window string `json:"window,omitempty"`
 }
 
 type Event struct {
@@ -397,6 +401,12 @@ type Event struct {
 	// Zone is the spell zone of a field spell's cast or destroy event: a Phép/Bẫy slot "0".."2"
 	// or "env"; empty everywhere else.
 	Zone string `json:"zone,omitempty"`
+	// TargetSlot is the defender's field slot on a declare event of an attack on a monster; a
+	// pointer so slot 0 still serialises.
+	TargetSlot *int `json:"target_slot,omitempty"`
+	// AttackerMod is what a trap changed the attacker's ATK by for this battle, on the attack
+	// event only; omitted when 0.
+	AttackerMod int `json:"attacker_mod,omitempty"`
 }
 
 var (

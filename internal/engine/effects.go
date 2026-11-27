@@ -262,10 +262,37 @@ type Effects interface {
 	OnCast(api EffectAPI, owner PlayerID, card Card)
 }
 
-// AttackMod is a Khi tấn công modifier: added to the attacked monster's effective ATK and DEF
+// AttackMod is a battle modifier: TargetATK and TargetDEF (Khi tấn công) are added to the
+// attacked monster's effective ATK and DEF, AttackerATK (a trap) to the attacker's effective ATK,
 // for one battle, each result floored at 0. Each value is MinAttackMod..0.
 type AttackMod struct {
 	TargetATK, TargetDEF int
+	AttackerATK          int
+}
+
+// AttackSide is one monster of a declared attack as a trap sees it: its slot, card id, name,
+// faction ("" for a token) and, for the attacker, its effective ATK.
+type AttackSide struct {
+	Slot              int
+	ID, Name, Faction string
+	ATK               int
+}
+
+// AttackInfo is a declared attack: the attacker and the targeted monster, nil on a direct attack.
+type AttackInfo struct {
+	Attacker AttackSide
+	Target   *AttackSide
+}
+
+// TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
+// without it no trap ever fires.
+type TrapEffects interface {
+	// CanTrigger reports whether the owner's face-down trap may answer this attack. It must
+	// not change the game.
+	CanTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) bool
+	// OnTrigger runs when the owner fires the trap and returns its modifier for the battle
+	// (only AttackerATK is read). It must not change the game.
+	OnTrigger(api EffectAPI, owner PlayerID, card Card, ev AttackInfo) AttackMod
 }
 
 // MinAttackMod is the lowest value of an AttackMod field.
@@ -293,6 +320,8 @@ const (
 	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
 	hookCast                      // an instant spell's cast: may draw, summon tokens, heal, pay HP (PayHP) and offer
 	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP) and the owner's own field (OwnField)
+	hookTrap                      // read-only: a trap's answer to an attack; returns its modifier
+	hookTrapGate                  // read-only: whether a set trap may answer an attack
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -340,7 +369,7 @@ type selfSource struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate || a.hook == hookTrap || a.hook == hookTrapGate {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -505,6 +534,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed in on_attack", ErrBadToken)
 	case a.hook == hookCastGate:
 		return fmt.Errorf("%w: not allowed in can_cast", ErrBadToken)
+	case a.hook == hookTrap || a.hook == hookTrapGate:
+		return fmt.Errorf("%w: not allowed in a trap hook", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
