@@ -11,6 +11,8 @@ export function cardOf(info: CardInfo): Card {
 		...(info.effects && info.effects.length > 0 && { effects: info.effects }),
 		// An equip or environment spell has no effects: its rules are this plain text.
 		...(info.text?.trim() && { text: info.text }),
+		// An equip's data: its faction limit is printed when its rules are an effect (EFX-048).
+		...(info.equip && { equip: info.equip }),
 		...(info.cost && { cost: info.cost }),
 		...(info.taunt && { taunt: true }),
 		...(info.flying && { flying: true }),

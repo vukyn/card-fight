@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
 import type { Card, Faction, Keyword } from "@/types";
-import { conditionLabel, costParts, costSuffix, flagLines, hasEffectBody, keywordLabel } from "@/utils";
+import { conditionLabel, costParts, costSuffix, equipLimitLine, flagLines, hasEffectBody, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
 import { KeywordToneContext, type KeywordTone } from "./keywordTone";
@@ -54,6 +54,9 @@ export function RulesText({ card, keywords, factions, tone = "dark" }: RulesText
 			</>,
 		);
 	}
+	// An equip whose rules are an effect still prints its faction limit (EFX-048).
+	const limit = equipLimitLine(card, factions);
+	if (limit) items.push(limit);
 	for (const effect of card.effects ?? []) {
 		const body = effect.text.trim();
 		if (body) items.push(<EffectText trigger={effect.trigger} text={body} keywords={keywords} />);
