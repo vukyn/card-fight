@@ -745,6 +745,40 @@ cards:
       list:
         - trigger: heal
           text: "đối thủ mất số HP bằng số HP bạn vừa hồi."
+  - id: dragon_scale_armor
+    no: 39
+    name: Dragon Scale Armor
+    name_vi: Giáp Vảy Rồng
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: dragon
+    equip:
+      undying: 1
+      faction: dragon
+    text: "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
+    printings:
+      - style: normal
+        image: dragon_scale_armor.webp
+      - style: foil
+        image: dragon_scale_armor.webp
+  - id: goblin_axe
+    no: 40
+    name: Goblin Axe
+    name_vi: Rìu Goblin
+    type: spell
+    spell: equip
+    rarity: common
+    faction: goblin
+    equip:
+      atk: 2
+      faction: goblin
+    text: "Chỉ gắn cho quái Phe Goblin. +2 ATK."
+    printings:
+      - style: normal
+        image: goblin_axe.webp
+      - style: foil
+        image: goblin_axe.webp
 tokens:
   - id: slime_token
     name: Baby Slime
