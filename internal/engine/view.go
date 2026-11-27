@@ -15,6 +15,8 @@ type SideView struct {
 	Spells []*SpellSlot `json:"spells"`
 	// Env is the environment zone's card, omitted when empty. Public.
 	Env *Card `json:"env,omitempty"`
+	// EnvActivated is true once the environment's per_turn effect was used this turn. Public.
+	EnvActivated bool `json:"env_activated,omitempty"`
 }
 
 // PlayerView is everything a player is allowed to know about the game.
@@ -54,6 +56,7 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 	if env := g.envs[p]; env != nil {
 		c := *env
 		s.Env = &c
+		s.EnvActivated = g.envUsed[p]
 	}
 	for i, u := range g.fields[p] {
 		if u != nil {

@@ -688,6 +688,25 @@ cards:
         image: ancient_oath.webp
       - style: foil
         image: ancient_oath.webp
+  - id: goblin_village
+    no: 36
+    name: Goblin Village
+    name_vi: Làng Goblin
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: goblin
+    text: "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+    effects:
+      script: goblin_village.lua
+      list:
+        - trigger: per_turn
+          text: "Chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+    printings:
+      - style: normal
+        image: goblin_village.webp
+      - style: foil
+        image: goblin_village.webp
 tokens:
   - id: slime_token
     name: Baby Slime

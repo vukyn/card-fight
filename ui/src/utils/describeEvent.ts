@@ -157,7 +157,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(` chọn: ${label}`));
 		}
 		case "activate":
-			// Field activations carry the slot; graveyard ones `grave:<idx>`.
+			// Field activations carry the slot; graveyard ones `grave:<idx>`; an environment's `zone: "env"`.
 			return line(who, plain(" kích hoạt "), name, ...(e.detail?.startsWith("grave:") ? [plain(" từ mộ")] : []));
 		case "cast":
 			// `detail` is the spell kind. A field spell names where it went (an equip's `target` is its monster);

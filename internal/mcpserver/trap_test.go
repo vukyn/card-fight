@@ -257,3 +257,49 @@ func TestGustLabelsFaceDownTrapWithoutName(t *testing.T) {
 		}
 	}
 }
+
+// TestGoblinVillageLabelsFaceDownTrapWithoutName: the agent's Goblin Village destroy branch offers
+// the human's set trap as "Lá úp (ô N)" and no agent tool result names it (EFX-044 x RUL-012).
+func TestGoblinVillageLabelsFaceDownTrapWithoutName(t *testing.T) {
+	g := trapGame(t, 0, "goblin_village", "goblin_scout")
+	m, cs, _ := connect(t, g)
+	playSeat(t, m, g, 0, "dragonling", "summon:%d:0:defense")
+	playSeat(t, m, g, 0, "ancient_oath", "set:%d")
+	mustPlay(t, m, 0, "end_turn")
+	check := func(what, txt string, isErr bool) {
+		t.Helper()
+		if isErr {
+			t.Fatalf("%s returned an error result: %s", what, txt)
+		}
+		for _, secret := range []string{"ancient_oath", "Ancient Oath"} {
+			if strings.Contains(txt, secret) {
+				t.Errorf("%s names the face-down trap (%q): %s", what, secret, txt)
+			}
+		}
+	}
+	txt, isErr := call(t, cs, "wait_for_my_turn", nil)
+	check("wait_for_my_turn", txt, isErr)
+	playSeat(t, m, g, 1, "goblin_village", "cast:%d")
+	playSeat(t, m, g, 1, "goblin_scout", "summon:%d:0:attack")
+	for _, id := range []string{"activate:env", "choose:destroy", "choose:sac:0"} {
+		txt, isErr := call(t, cs, "play", map[string]any{"action_id": id, "reason": "r"})
+		check("play "+id, txt, isErr)
+	}
+	d := g.View(1).Decision
+	if d == nil || d.Decider != 1 || len(d.Options) != 2 || d.Options[0].ID != "p0:0" || d.Options[0].Label != "Lá úp (ô 1) (đối thủ)" {
+		t.Fatalf("village decision %+v, want the face-down zone offered as Lá úp", d)
+	}
+	for _, tool := range []string{"get_state", "legal_actions", "get_history"} {
+		var args map[string]any
+		if tool == "get_history" {
+			args = map[string]any{"since_turn": 0}
+		}
+		txt, isErr := call(t, cs, tool, args)
+		check(tool, txt, isErr)
+	}
+	// The answer destroys the trap; the destroy event reveals it, as Gust's does.
+	txt, isErr = call(t, cs, "play", map[string]any{"action_id": "choose:p0:0", "reason": "r"})
+	if isErr || !strings.Contains(txt, `"type":"destroy"`) || !strings.Contains(txt, "ancient_oath") {
+		t.Fatalf("choose:p0:0 err=%v, want a destroy event revealing the trap: %s", isErr, txt)
+	}
+}

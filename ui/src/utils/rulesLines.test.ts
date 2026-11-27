@@ -107,4 +107,10 @@ describe("rulesLines with several effects", () => {
 		expect(hasRules({ ...sword, text: "  " })).toBe(false);
 		expect(rulesLines(sword, KEYWORDS)).toEqual(["Quái được trang bị +2 ATK."]);
 	});
+
+	it("an environment whose effect repeats its text shows the effect once", () => {
+		const env = { ...vanilla, type: "spell" as const, text: "Mỗi lượt, chọn 1.", effects: [{ trigger: "per_turn", text: "Chọn 1." }] };
+		expect(rulesLines(env, KEYWORDS)).toHaveLength(1);
+		expect(rulesLines({ ...env, effects: undefined }, KEYWORDS)).toEqual(["Mỗi lượt, chọn 1."]);
+	});
 });

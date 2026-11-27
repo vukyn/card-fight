@@ -66,7 +66,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-041` | done | An equip spell can be limited to one faction and grant Bất tử (`equip: {atk?, undying?, faction?}`), closed 2026-11-27; the Bất tử shield and detail read the effective value; no card uses it yet (Giáp vảy rồng and Rìu Goblin wait in `EFX-032` / the Goblin plan) |
 | `EFX-042` | done | A spell's cast may `pay_hp` (in `on_cast`) and `add_counter(kind, slot)` on a chosen own unit, and a cast gate may read `own_field()` (Lua API v16), closed 2026-11-27; no card uses it yet (Tim rồng and Long mộ wait in `EFX-032`) |
 | `EFX-043` | done | In-text term "Triệu hồi thường" (steel blue) and a `normal: true` marker on the `summon` event of `summon:*`, closed 2026-11-27; Baby Goblin and Bẫy goblin still wait on `EFX-039` / `RUL-012` |
-| `EFX-044` | open | An environment spell can carry a once-per-turn activated ability (`activate:env`) (Làng goblin) |
+| `EFX-044` | done | An environment spell can carry a once-per-turn `per_turn` ability (`activate:env`, `env_activated`), closed 2026-11-27; Lua API v18 widens `destroy_spell` and `sacrifice`; Goblin Village (no 36) ships |
 | `EFX-045` | open | A trigger on healing: a card reacts when its owner heals (Thần rừng) |
 | `EFX-047` | done | An equip spell can grant Khiêu khích (`equip: {atk?, undying?, taunt?, faction?}`), closed 2026-11-27; the attack-target rule and the field detail read the effective value; Knight's Shield (no 34) ships |
 | `EFX-048` | open | A trigger on an equip: it reacts when its equipped monster is destroyed (Hạt giống sự sống) |
@@ -240,17 +240,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Data shape:** a field on the environment, for example `environment: { sacrifice_weight: { id: dragon_egg, weight: 2 } }`. Engine-owned, no script.
       → `internal/engine/actions.go` (sacrifice sets), `internal/engine/field_spells.go`, the UI sacrifice step (`DuelTable`), the agent prompt.
 
-- [ ] `EFX-044` **An environment spell cannot be activated: environments are passive data (`environment: { atk, faction }`).**
-      Raised 2026-11-27 for Làng goblin (`EFX-033`): "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
-
-      **Wanted:**
-      - A legal action `activate:env`, once per turn, in the owner's Main 1 / Main 2, while no decision is open. Like `activate:field` (`EFX-005`): an optional `can_activate` gate, a per-turn mark reset at the owner's turn start.
-      - The environment's script runs `on_activate` with `ctx.trigger` = `per_turn`, or a new id for an environment's ability.
-      - Làng goblin offers the two branches as one decision. The summon branch reuses Goblin Queen's private hand step. The destroy branch sacrifices through `ctx.sacrifice` and picks the opponent's Phép/Bẫy as Gió lốc does.
-
-      **To decide in the design:** the UI entry (a menu on the environment slot), and the agent's action list.
-      → `internal/engine/actions.go`, `internal/engine/field_spells.go`, `ui/src/components/duel`.
-
 - [ ] `EFX-033` **Phe Goblin: Scout, Warrior, Queen, King, 4 cards (12 copies).**
       Raised 2026-11-26 by the owner. Nothing built.
       **Its identity:** a wide board. Queen sacrifices Goblins, King's aura grows with the swarm, Warrior's Khiêu khích shields.
@@ -265,7 +254,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | --- | --- | --- | --- | --- |
       | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | needs `EFX-039` (an on-summon trigger); `EFX-043` (the term) shipped |
       | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | shipped (2026-11-27) |
-      | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | needs `EFX-044` (activating an environment); destroying a spell reuses Gió lốc |
+      | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | shipped (2026-11-27; `EFX-044` activating an environment; card no 36, art added) |
       | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | `EFX-041` shipped (equip limited to a faction); not yet added |
       | **Hiệu triệu khẩn cấp** | spell, Tức thì | rare | Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ. | nearly ready: `can_cast` gate + a multi-step decision; check two `summon_card` in one cast |
       | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | the trap machinery shipped (`RUL-012`) but only for an attack declared on you: needs a **summon window** (`EFX-039`'s trigger) (`EFX-043`, the term, shipped) |
@@ -284,7 +273,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Build order:**
       1. Goblin già làng (ready). Shipped 2026-11-27 (`EFX-033`).
       2. Hiệu triệu khẩn cấp (nearly ready).
-      3. Rìu Goblin (`EFX-041` shipped), `EFX-044` (Làng goblin), `EFX-039` (Baby Goblin; `EFX-043` shipped).
+      3. Rìu Goblin (`EFX-041` shipped), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), `EFX-039` (Baby Goblin; `EFX-043` shipped).
       4. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
 
       Each new card needs art and its prompt record.

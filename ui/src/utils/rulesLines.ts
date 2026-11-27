@@ -63,6 +63,10 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
 	return out;
 }
 
+/** Whether an effect carries a body: then the card's `text` repeats it (an environment's loader-required text) and is not drawn.
+ * An environment with an effect must therefore put its whole rules sentence (an ATK bonus included) in the effect body. */
+export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effect) => effect.text.trim());
+
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
 export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): string[] {
 	const lines: string[] = [];
@@ -80,7 +84,7 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 		if (body) lines.push(effectLine(effect.trigger, body, keywords));
 	}
 	const text = card.text?.trim();
-	if (text) lines.push(text);
+	if (text && !hasEffectBody(card)) lines.push(text);
 	return lines;
 }
 
@@ -92,7 +96,7 @@ export function hasRules(card: Card): boolean {
 		!!card.recall ||
 		costParts(card).length > 0 ||
 		!!card.self_destruct?.length ||
-		!!card.effects?.some((effect) => effect.text.trim()) ||
+		hasEffectBody(card) ||
 		!!card.text?.trim()
 	);
 }

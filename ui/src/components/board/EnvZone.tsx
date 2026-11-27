@@ -13,6 +13,8 @@ export interface EnvZoneProps {
 	/** Printing, art and rarity of `card`, from `cardArt`. */
 	art?: CardArtResult;
 	cursor?: boolean;
+	/** The environment already used its "Mỗi lượt" effect this turn: drawn dimmed (display only). */
+	activated?: boolean;
 	/** The card was just cast here: it fades in as its flying copy lands (`EffectsLayer`). */
 	arriving?: boolean;
 }
@@ -26,7 +28,7 @@ const ZONE_LABEL: Record<EnvZoneProps["owner"], string> = {
  * A side's environment zone, beside its monster row: the card drawn a little smaller than a monster,
  * or a faint outline with a mountain when empty.
  */
-export function EnvZone({ owner, card, art, cursor = false, arriving = false }: EnvZoneProps) {
+export function EnvZone({ owner, card, art, cursor = false, activated = false, arriving = false }: EnvZoneProps) {
 	return (
 		<Flex
 			role="group"
@@ -44,11 +46,13 @@ export function EnvZone({ owner, card, art, cursor = false, arriving = false }: 
 			{...(!card && { borderWidth: "1px", borderStyle: "dashed", borderColor: "table.zoneLine", opacity: 0.55 })}
 			{...(cursor && !card && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
-			<VisuallyHidden>{card ? cardLabel(card) : "trống"}</VisuallyHidden>
+			<VisuallyHidden>{card ? `${cardLabel(card)}${activated ? ", đã kích hoạt lượt này" : ""}` : "trống"}</VisuallyHidden>
 			{card ? (
 				<Box
 					aria-hidden
 					position="relative"
+					data-activated={activated ? true : undefined}
+					{...(activated && { opacity: 0.55, filter: "grayscale(0.5)" })}
 					w={`${ENV_ZONE.w - 8}px`}
 					h={`${Math.round(ENV_ZONE.h * ENV_SCALE)}px`}
 					{...(arriving && { animationName: "boardLand", animationDuration: `${EFFECT_MS}ms`, animationTimingFunction: "ease-out" })}

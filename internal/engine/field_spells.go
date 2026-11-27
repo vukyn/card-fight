@@ -36,6 +36,7 @@ func (g *Game) destroySpellZone(p PlayerID, z int) {
 			return
 		}
 		c, g.envs[p] = *g.envs[p], nil
+		g.envUsed[p] = false
 	} else {
 		if g.spells[p][z] == nil {
 			return
@@ -158,4 +159,5 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: ZoneEnv})
 	g.destroySpellZone(p, -1)
 	g.envs[p] = &c
+	g.envUsed[p] = false
 }

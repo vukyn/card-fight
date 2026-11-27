@@ -411,7 +411,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					if !slices.Contains(Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, e.Trigger, strings.Join(Triggers, ", "))
 					}
-					if (e.Trigger == TriggerCast) != spell {
+					if spell && c.Spell == engine.SpellEnvironment {
+						if e.Trigger != TriggerPerTurn {
+							return nil, nil, nil, fmt.Errorf("%s: card %q is an environment spell and its effects may only use trigger %q, not %q", f, c.ID, TriggerPerTurn, e.Trigger)
+						}
+					} else if (e.Trigger == TriggerCast) != spell {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for spells only, and a spell lists only it", f, c.ID, e.Trigger)
 					}
 					if (e.Trigger == TriggerAttacked) != trap {
@@ -594,7 +598,8 @@ func checkSpellKind(f string, c cardYAML) error {
 }
 
 // parseFieldSpell validates the equip / environment / text keys and fills the card. Those
-// keys belong to field spells only, which carry data and text but no effects.
+// keys belong to field spells only, which carry data and text; only an environment may carry
+// effects (per_turn).
 func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	field := c.Spell == engine.SpellEquip || c.Spell == engine.SpellEnvironment
 	switch {
@@ -608,7 +613,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	if !field {
 		return nil
 	}
-	if c.Effects != nil {
+	if c.Effects != nil && c.Spell != engine.SpellEnvironment {
 		return fmt.Errorf("%s: card %q is an %s spell and cannot have effects", f, c.ID, c.Spell)
 	}
 	text := strings.TrimSpace(c.Text)
@@ -644,13 +649,19 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		}
 		return nil
 	}
-	if c.Environment == nil || c.Environment.ATK == nil {
+	// An environment with effects may leave out its ATK bonus; without effects it needs one.
+	if c.Effects == nil && (c.Environment == nil || c.Environment.ATK == nil) {
 		return fmt.Errorf("%s: card %q is an environment spell and needs environment: {atk}", f, c.ID)
 	}
-	if v := *c.Environment.ATK; v < 1 || v > maxEffect {
-		return fmt.Errorf("%s: card %q environment.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+	if c.Environment == nil {
+		return nil
 	}
-	card.Environment = engine.EnvStats{ATK: *c.Environment.ATK}
+	if c.Environment.ATK != nil {
+		if v := *c.Environment.ATK; v < 1 || v > maxEffect {
+			return fmt.Errorf("%s: card %q environment.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+		}
+		card.Environment.ATK = *c.Environment.ATK
+	}
 	if c.Environment.Faction != nil {
 		faction, err := parseFaction(f, c.ID, "environment.faction", *c.Environment.Faction)
 		if err != nil {

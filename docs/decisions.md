@@ -12,7 +12,7 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 - **Dragon Matriarch is gated on a free slot (owner decision 2026-11-27, Lua API v15):** the first ruling left it ungated (a full field would have wasted the use, as Dark Elf does) because `free_slots` raises inside a gate and Lua had no field-size API. The owner then asked for the gate, so `ctx.max_field()` was added (read-only, every hook, `Ruleset.MaxField`) and the gate is `#ctx.own_field() < ctx.max_field()`; with a full field `activate:field` is not legal. `free_slots` stays unavailable in gates: they run during `LegalActions` with a read-only API of public counts only, a deliberate narrowing. `on_activate` still offers only when a slot is free and `choice_options` re-checks.
 - **Goblin Elder's gate needs more than one own Goblin:** `own_field` lists the Elder itself and `can_activate` has no `self_slot`.
 - **Forest Rain's `can_cast` is HP below the maximum** (a ruling, by analogy with the healers).
-- Existing API only apart from `faction`; the pool grew from 25 to 33 cards (`TestBasicPoolHasThirtyThreeCardsNormalFirst`), none is in a shipped deck, and pack rolls take the new cards automatically. (`RUL-012` later made it 34 cards: `TestBasicPoolHasThirtyFiveCardsNormalFirst`.)
+- Existing API only apart from `faction`; the pool grew from 25 to 33 cards (`TestBasicPoolHasThirtyThreeCardsNormalFirst`), none is in a shipped deck, and pack rolls take the new cards automatically. (`RUL-012` later made it 35 cards: `TestBasicPoolHasThirtyFiveCardsNormalFirst`; `EFX-044` made it 36: `TestBasicPoolHasThirtySixCardsNormalFirst`.)
 
 Shipped: `data/cards/basic.yaml`, `data/cards/effects/{dragon_matriarch,fire_dragonkin,goblin_elder,forest_cleric,thornbush,forest_rain,knights_page,cavalier}.lua`, `FieldUnit.Faction` + the `own_field` entry, the agent prompt (`TestPromptReadyFactionCards`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`).
 
@@ -725,6 +725,20 @@ Raised 2026-11-27 for Giáp vảy rồng (`EFX-032`), closed 2026-11-27. Spec `d
 - **UI:** `effectiveUndying(unit)` feeds the field shield, the `hết Bất tử lượt này` note and the `Bất tử (N)` chip for a unit on the field; hand, catalog, deck builder and graveyard keep the printed value. Story `Duel/DuelTable` `EquipGrantsUndying`.
 - **Agent prompt and rules text:** the Trang bị bullet in `claude.md.tmpl` names the Phe limit and `undying_bonus`; `HowToPlay.md` and `HowToPlayDialog.tsx` say the same sentence.
 - **Left open:** no card uses it yet. Granting `taunt` / `recall` was kept out ("ship only `undying` now"); Giáp vảy rồng stays unshipped under `EFX-032`.
+
+## `EFX-044`
+
+**An environment spell can carry a once-per-turn ability (`activate:env`), and Goblin Village ships (Lua API v18).**
+
+Raised 2026-11-27 for Làng goblin (`EFX-033`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-env-activate-design.md`, plan `docs/superpowers/plans/2026-11-27-env-activate.md`.
+- **Data:** an environment may list `effects` with only the trigger `per_turn` (script, optional `can_activate`); `text:` stays required on an environment. A passive environment is unchanged.
+- **Engine:** legal action `activate:env` (type `activate`), owner only, own Main 1 / Main 2, no decision open, once per turn. The mark (`SideView.env_activated`, omitted when false) resets at the owner's turn start, when a new environment replaces the old and when the zone is destroyed. Events: `activate` with `zone: "env"`, then `effect` (`detail` `per_turn`).
+- **Lua API v18** (stacked on the traps' v17, `RUL-012`): `ctx.destroy_spell` is allowed in `on_choice` of a `per_turn` decision as well as a cast (checked in the sandbox and in `EffectAPI.DestroySpell`); `ctx.sacrifice` no longer refuses a decision with no source unit (an environment's decision), while the unit-only calls (`sacrifice_self` and the like) fail cleanly there.
+- **Card:** Goblin Village (`goblin_village`, no 36 after Ancient Oath took 35 in `RUL-012`, spell, environment, epic, Phe Goblin), art `goblin_village.webp`. A public first step `summon` / `destroy` / `skip`, each branch listed only while it can run. Summon is Goblin Queen's private steps without King and Queen. Destroy picks an own Goblin (`sac:<slot>`, labelled "<name> (ô N)" so two same-name Goblins differ), then an opponent spell; the sacrifice happens when the spell is picked, so skipping costs nothing. One ability per activation, not each once.
+- **UI:** your own environment is a cursor stop with "Kích hoạt" while `activate:env` is legal, and the zone is dimmed while `env_activated`. The card draws its effect once: the UI skips `text` when an effect body exists (`hasEffectBody`), so the loader-required `text:` does not show twice. Stories `Pages/DuelPage` `EnvironmentActivate` / `EnvironmentActivated`.
+- **Agent prompt and rules text:** `claude.md.tmpl` names `activate:env`, `env_activated` and Goblin Village's branches (`TestPromptFieldSpells`); `HowToPlay.md` and `HowToPlayDialog.tsx` say the same.
+- **Rejected:** relaxing the loader so an environment with effects needs no `text` (a second rule for one case; the UI rule is one line).
+- **Guards:** `TestDestroySpellInPerTurnChoice`, `TestDestroySpellStillRaisesElsewhere`, `TestGoblinVillage*` (`internal/effects`), `TestDestroySpellOnlyInCastOrPerTurnChoice`, `TestEnvChoiceSacrificesOwnUnit`, `TestEnvActivateUnitCallsFail` (`internal/engine`), `TestGoblinVillagePrivateStepNoLeak` (`internal/mcpserver`), vitest `cursor` and `rulesLines`.
 
 ## `EFX-047`
 

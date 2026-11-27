@@ -54,7 +54,17 @@ s[1].id = "changed"`
 	}
 }
 
-func TestDestroySpellOnlyInCastChoice(t *testing.T) {
+// activateChoice is a per_turn / from_graveyard script whose on_choice runs %s.
+const activateChoice = `function on_activate(ctx) end
+function choice_options(ctx) return {} end
+function on_choice(ctx, id)
+  %s
+end
+`
+
+// TestDestroySpellStillRaisesElsewhere: destroy_spell is a script error in every hook except
+// on_choice of a cast or a per_turn decision, and nothing is destroyed.
+func TestDestroySpellStillRaisesElsewhere(t *testing.T) {
 	body := `ctx.destroy_spell(0, "1")`
 	type tc struct {
 		src, trigger string
@@ -80,6 +90,15 @@ func TestDestroySpellOnlyInCastChoice(t *testing.T) {
 		"on_choice destroyed": {"function on_destroyed(ctx) end\nfunction choice_options(ctx) return {} end\nfunction on_choice(ctx, id) " + body + " end\n", cards.TriggerDestroyed, func(r *Runner, api *recAPI) {
 			r.OnChoice(api, 0, probe, cards.TriggerDestroyed, "x")
 		}},
+		"on_choice graveyard": {"function on_graveyard(ctx) end\nfunction choice_options(ctx) return {} end\nfunction on_choice(ctx, id) " + body + " end\n", cards.TriggerGraveyard, func(r *Runner, api *recAPI) {
+			r.OnChoice(api, 0, probe, cards.TriggerGraveyard, "x")
+		}},
+		"on_choice from_graveyard": {strings.Replace(activateChoice, "%s", body, 1), cards.TriggerFromGraveyard, func(r *Runner, api *recAPI) {
+			r.OnChoice(api, 0, probe, cards.TriggerFromGraveyard, "x")
+		}},
+		"choice_options per_turn": {"function on_activate(ctx) end\nfunction choice_options(ctx) " + body + " return {} end\nfunction on_choice(ctx, id) end\n", cards.TriggerPerTurn, func(r *Runner, api *recAPI) {
+			r.ChoiceOptions(api, 0, probe, cards.TriggerPerTurn)
+		}},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -97,6 +116,22 @@ func TestDestroySpellOnlyInCastChoice(t *testing.T) {
 	r.OnChoice(api, 0, spellCard(), cards.TriggerCast, "x")
 	if l.text() != "" || len(api.destroyed) != 1 || api.destroyed[0] != "0:1" {
 		t.Fatalf("cast choice: log %q destroyed %v", l.text(), api.destroyed)
+	}
+}
+
+// TestDestroySpellInPerTurnChoice: Lua API v18 allows destroy_spell in on_choice of a per_turn
+// decision (an environment's or a field unit's activation).
+func TestDestroySpellInPerTurnChoice(t *testing.T) {
+	r, l := loadTriggers(t, strings.Replace(activateChoice, "%s", `ctx.destroy_spell(1, "env")`, 1), cards.TriggerPerTurn)
+	api := &recAPI{}
+	r.OnChoice(api, 0, probe, cards.TriggerPerTurn, "x")
+	if l.text() != "" || len(api.destroyed) != 1 || api.destroyed[0] != "1:env" {
+		t.Fatalf("per_turn choice: log %q destroyed %v", l.text(), api.destroyed)
+	}
+	// The engine's refusal still surfaces as a script error.
+	r.OnChoice(&recAPI{destroyErr: errors.New("empty zone")}, 0, probe, cards.TriggerPerTurn, "x")
+	if !strings.Contains(l.text(), "empty zone") {
+		t.Fatalf("engine error: %q", l.text())
 	}
 }
 

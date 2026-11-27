@@ -76,6 +76,7 @@ func (g *Game) turnEnd() {
 func (g *Game) drawPhase() {
 	g.summoned = false
 	g.graveUsed[g.current] = nil
+	g.envUsed[g.current] = false
 	for _, u := range g.fields[g.current] {
 		if u != nil {
 			u.Attacked = false

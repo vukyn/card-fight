@@ -608,6 +608,34 @@ export const ActivateFromField: Story = {
 	},
 };
 
+// An environment with a "Mỗi lượt" effect (`EFX-044`): its only legal action is the activation.
+const envCard = { ...card("ancient_forest"), effects: [{ trigger: "per_turn", text: "chọn một trong ba." }] };
+const envView: PlayerView = { ...main1.view, me: { ...main1.view.me, env: envCard } };
+const activateEnv: Action = { ...activateFieldOne, id: "activate:env", field_idx: -1 };
+
+/** Your environment with a legal `activate:env` is a cursor stop; its menu reads "Kích hoạt" and Enter sends it once. */
+export const EnvironmentActivate: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(envView, [activateEnv]));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Hành động: Ancient Forest/ });
+		await expect(within(menu).getByText("Kích hoạt")).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		repeatKey(document.body, "Enter");
+		await expect(plays()).toEqual(["activate:env"]);
+	},
+};
+
+/** Once used this turn the environment is dimmed and offers nothing. */
+export const EnvironmentActivated: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot({ ...envView, me: { ...envView.me, env_activated: true } }, main1.legal));
+		const zone = await within(canvasElement).findByRole("group", { name: "Môi trường của bạn" });
+		await expect(zone.querySelector("[data-activated]")).not.toBeNull();
+	},
+};
+
 // A graveyard with a "Dưới mộ" card at index 1 (`EFX-005`); the opponent's holds one too.
 const graveCard = { ...card("goblin_scout"), effects: [{ trigger: "from_graveyard", text: "rút 1 lá." }] };
 const graveView: PlayerView = {
