@@ -502,3 +502,137 @@ func TestCavalierBreaksDefenseWall(t *testing.T) {
 		t.Fatalf("mod %q, ogre left %v, cavalier left %v", mod, v.Opponent.Field[0] != nil, v.Me.Field[0] != nil)
 	}
 }
+
+// ---- Edge cases: Bị phá / Tiêu diệt only fire where the trigger says ----
+
+// A Hiến tế (summon-cost sacrifice) is not a destroy: no Bị phá runs and no decision opens.
+func TestThornbushAndPageSacrificedDoNothing(t *testing.T) {
+	pool, r := loadReal(t)
+	tribute := engine.Card{ID: "tribute", Name: "Tribute", ATK: 1, DEF: 1, Cost: engine.Cost{Sacrifice: 1}}
+	for _, id := range []string{"thornbush", "knights_page"} {
+		d0 := []engine.Card{pool[id], tribute}
+		for len(d0) < 10 {
+			d0 = append(d0, ogre)
+		}
+		g := elfGame(t, r, d0, cardsOf(brute, 10), 30, func(p *play) {
+			p.summon(0, id, 0)
+			p.do(0, "end_turn")
+			p.do(1, "end_turn")
+		}, func(g *engine.Game) bool { return handIndex(g, "tribute") >= 0 })
+		hp1 := g.View(0).Opponent.HP
+		evs := mustApply(t, g, 0, fmt.Sprintf("summon:%d:1:attack:0", handIndex(g, "tribute")))
+		for _, e := range evs {
+			if e.Type == engine.EvEffect || e.Type == engine.EvDecision || e.Type == engine.EvDamage {
+				t.Fatalf("%s: event %+v after a Hiến tế", id, e)
+			}
+		}
+		v := g.View(0)
+		if v.Decision != nil || v.Opponent.HP != hp1 || v.Me.Field[0] != nil || len(v.Me.Discard) != 1 || v.Me.Discard[0].ID != id {
+			t.Fatalf("%s: decision %+v, opponent hp %d -> %d, discard %+v", id, v.Decision, hp1, v.Opponent.HP, v.Me.Discard)
+		}
+	}
+}
+
+// Discarded from the hand in the End phase, neither card's Bị phá runs.
+func TestThornbushDiscardDoesNothing(t *testing.T) {
+	g, evts := discardGame(t, "thornbush")
+	assertDiscardInert(t, g, evts, "thornbush")
+}
+
+func TestKnightsPageDiscardDoesNothing(t *testing.T) {
+	g, evts := discardGame(t, "knights_page")
+	assertDiscardInert(t, g, evts, "knights_page")
+}
+
+// Battle HP damage runs before Bị phá, and when it ends the game Bị phá does not run.
+func TestThornbushLethalBattleNoDamage(t *testing.T) {
+	g, evts, deck := lethalGame(t, "thornbush")
+	assertLethalInert(t, g, evts, deck, "thornbush")
+	for _, e := range evts {
+		if e.Type == engine.EvDamage && e.Card != nil && e.Card.ID == "thornbush" {
+			t.Fatalf("thornbush damaged after game over: %+v", e)
+		}
+	}
+}
+
+func TestKnightsPageLethalBattleOpensNoDecision(t *testing.T) {
+	g, evts, deck := lethalGame(t, "knights_page")
+	assertLethalInert(t, g, evts, deck, "knights_page")
+}
+
+// The Dragonkin's lethal battle damage ends the game, so its Tiêu diệt damage never happens.
+func TestFireDragonkinLethalBattleNoKillDamage(t *testing.T) {
+	pool, r := loadReal(t)
+	weak := engine.Card{ID: "weak", Name: "Weak", ATK: 1, DEF: 1}
+	g := elfGame(t, r, cardsOf(pool["fire_dragonkin"], 10), cardsOf(weak, 10), 3, func(p *play) {
+		p.summon(0, "fire_dragonkin", 0)
+		p.do(0, "end_turn")
+		p.do(1, "summon:0:0:attack")
+		p.do(1, "end_turn")
+		p.do(0, "to_battle")
+	}, always)
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if w, over := g.Winner(); !over || w != 0 {
+		t.Fatalf("winner %d over %v, want seat 0", w, over)
+	}
+	for _, e := range evs {
+		if e.Type == engine.EvEffect || (e.Type == engine.EvDamage && e.Card != nil) {
+			t.Fatalf("event %+v after the lethal battle", e)
+		}
+	}
+}
+
+// ---- Edge cases: the two gates ----
+
+// The Matriarch has no gate: with a full field the activation is legal, spends the use and opens nothing.
+func TestDragonMatriarchFullFieldActivationWastesUse(t *testing.T) {
+	pool, r := loadReal(t)
+	matriarch := pool["dragon_matriarch"]
+	matriarch.Cost = engine.Cost{}
+	d0 := append([]engine.Card{matriarch}, cardsOf(pool["dragon_egg"], 9)...)
+	g := elfGame(t, r, d0, cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "dragon_matriarch", 0)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "dragon_egg", 1)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "dragon_egg", 2)
+	}, always)
+	if !legalHas(g, "activate:field:0") {
+		t.Fatal("activation not legal with a full field")
+	}
+	evs := mustApply(t, g, 0, "activate:field:0")
+	if slices.Contains(eventTypes(evs), engine.EvDecision) || g.View(0).Decision != nil {
+		t.Fatalf("decision opened with a full field: %v", eventTypes(evs))
+	}
+	if legalHas(g, "activate:field:0") {
+		t.Fatal("the once-per-turn use was not spent")
+	}
+}
+
+// A token beside the Elder is not a Goblin: the activation is not offered.
+func TestGoblinElderBesideTokenNotActivatable(t *testing.T) {
+	pool, r := loadReal(t)
+	d0 := []engine.Card{pool["slime"], pool["goblin_elder"]}
+	for len(d0) < 10 {
+		d0 = append(d0, ogre)
+	}
+	g := elfGame(t, r, d0, cardsOf(brute, 10), 30, func(p *play) {
+		p.summon(0, "slime", 0)
+		p.do(0, "end_turn")
+		p.summon(1, "brute", 0)
+		p.do(1, "to_battle")
+		p.do(1, "attack:0:0")
+		p.do(0, "choose:attack:0")
+		p.do(1, "end_turn")
+		p.summon(0, "goblin_elder", 1)
+	}, always)
+	v := g.View(0)
+	if v.Me.Field[0] == nil || !v.Me.Field[0].Card.Token || v.Me.Field[1] == nil || v.Me.Field[1].Card.ID != "goblin_elder" {
+		t.Fatalf("field %+v / %+v, want a token beside the Elder", v.Me.Field[0], v.Me.Field[1])
+	}
+	if legalHas(g, "activate:field:1") {
+		t.Fatal("Elder activation offered with only a token beside it")
+	}
+}
