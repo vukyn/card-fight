@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-007`
+
+**The BAS pack shows its own art in the shop.** ~~The BAS pack has no art in the shop: its tile shows the default striped back.~~
+
+Raised 2026-11-28 by the owner ("bổ sung art cho series bas1", clarified as the pack's picture in the shop), closed 2026-11-28.
+
+- **No code change.** Packs already took an `image:` (`internal/shop/shop.go`, `GET /api/packs`), and `PackTile` already drew it over the striped back. `data/packs/bas_booster.yaml` now names `pack_bas_booster.webp` (in `data/cards/images/`).
+- **The image:** Gemini, the four BAS factions round a rune circle on a foil wrapper. Gemini returned a white margin and its ✦ mark: the mark is removed with ffmpeg `delogo`, and the margin made transparent by a flood fill from the image border through near-white pixels only, so white inside the art stays (the steps are in the record).
+- **Where its prompt lives (my call):** `data/cards/art/pack_bas_booster.md`, beside the card records; the art README now names the `pack_<pack_id>.md` convention.
+- **The opening animation uses it too:** `TornPack` draws the same `pack.image` for the whole pack and both torn halves, and `ShopPage` passes the pack from `GET /api/packs`, so the art shows from the shop tile through the tear.
+- **Left open:** the new series' pack (`CRD-006`).
+
 ## `EFX-050`
 
 **A monster can trigger at its owner's turn start (`turn_start`, "Đầu lượt", hook `on_turn_start`, Lua API v28); Goblin Drummer is the first card.** ~~Effects cannot trigger at a phase start.~~
