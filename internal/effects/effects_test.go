@@ -62,6 +62,7 @@ type recAPI struct {
 	hp       int   // OwnerHP's answer
 	healed   []int // n per Heal call
 	maxHP    int   // MaxHP's answer
+	maxField int   // MaxField's answer
 
 	discarded  []string // id per Discard call that succeeded
 	discardErr error    // Discard's error, when set
@@ -97,6 +98,8 @@ func (a *recAPI) Heal(n int) int {
 }
 
 func (a *recAPI) MaxHP() int { return a.maxHP }
+
+func (a *recAPI) MaxField() int { return a.maxField }
 
 func (a *recAPI) Damage(n int) int {
 	a.damaged = append(a.damaged, n)

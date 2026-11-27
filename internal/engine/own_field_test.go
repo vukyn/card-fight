@@ -24,7 +24,9 @@ func TestOwnFieldListsOwnUnits(t *testing.T) {
 	g := setup(t)
 	g.effects = f
 	token := &Unit{Card: Card{ID: "t_token", Name: "Tok", DEF: 1, Token: true}, Stance: StanceDefense}
-	g.setField(0, perTurnUnit(), token, unit(2, 6, StanceAttack, 1))
+	factioned := unit(2, 6, StanceAttack, 1)
+	factioned.Card.Faction = "goblin"
+	g.setField(0, perTurnUnit(), token, factioned)
 	g.setField(1, unit(9, 9, StanceAttack, 1))
 	before := g.fields[0][2].Card
 	mustApply(t, g, 0, "activate:field:0")
@@ -33,7 +35,7 @@ func TestOwnFieldListsOwnUnits(t *testing.T) {
 	want := []FieldUnit{
 		{Slot: 0, ID: "whelp", Name: "Whelp", DEF: 2},
 		{Slot: 1, ID: "t_token", Name: "Tok", DEF: 1},
-		{Slot: 2, ID: before.ID, Name: before.Name, DEF: 6},
+		{Slot: 2, ID: before.ID, Name: before.Name, DEF: 6, Faction: "goblin"},
 	}
 	for name, got := range map[string][][]FieldUnit{"gate": gate, "options": opts, "choice": choice} {
 		if len(got) == 0 {
@@ -62,5 +64,31 @@ func TestOwnFieldNilElsewhere(t *testing.T) {
 	mustApply(t, g, 0, "activate:field:0")
 	if !called || got != nil {
 		t.Fatalf("on_activate own_field = %+v (called %v), want nil", got, called)
+	}
+}
+
+// A token reports no faction even if its card data carried one; a faction-less card reports "".
+func TestOwnFieldFaction(t *testing.T) {
+	var got []FieldUnit
+	f := &gateFake{hookFake: &hookFake{}}
+	f.gate = func(api EffectAPI, _ PlayerID, _ Card) bool {
+		got = api.OwnField()
+		return true
+	}
+	g := setup(t)
+	g.effects = f
+	token := &Unit{Card: Card{ID: "t_token", Name: "Tok", DEF: 1, Token: true, Faction: "dragon"}, Stance: StanceDefense}
+	factioned := unit(2, 6, StanceAttack, 1)
+	factioned.Card.Faction = "forest"
+	g.setField(0, perTurnUnit(), token, factioned)
+	g.LegalActions(0)
+	want := []string{"", "", "forest"}
+	if len(got) != len(want) {
+		t.Fatalf("own_field %+v", got)
+	}
+	for i, w := range want {
+		if got[i].Faction != w {
+			t.Fatalf("slot %d faction %q, want %q (%+v)", i, got[i].Faction, w, got)
+		}
 	}
 }

@@ -198,9 +198,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Rồng mẹ** | monster | 6/7, epic, Hiến tế 1 | Mỗi lượt: Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ. | ready: `per_turn` + `offer` + `summon_card`, as Dragon Egg |
+      | **Rồng mẹ** | monster | 6/7, epic, Hiến tế 1 | Mỗi lượt: Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ. | shipped (2026-11-27) |
       | **Thiên long nhân** | monster | 3/3, rare, Hiện diện (Phe Rồng) | Bay. | needs `RUL-013` (Bay); the presence by faction exists |
-      | **Hoả long nhân** | monster | 5/2, common | Tiêu diệt: gây 2 sát thương cho đối thủ. | ready: `ctx.damage` is already allowed in `on_kill` |
+      | **Hoả long nhân** | monster | 5/2, common | Tiêu diệt: gây 2 sát thương cho đối thủ. | shipped (2026-11-27) |
       | **Giáp vảy rồng** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1). | `EFX-041` shipped (faction limit + granted Bất tử); not yet added |
       | **Tim rồng** | spell, Tức thì | rare | Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành. | needs `EFX-042` (`add_counter` when cast); pick through a decision |
       | **Thánh địa loài rồng** | spell, Môi trường | epic | Quái Phe Rồng +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế. | the ATK is data only (like Rừng cổ thụ); the double sacrifice needs `RUL-014` |
@@ -215,7 +215,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Thánh địa loài rồng also makes a Dragon Egg count as 2 sacrifices (owner, 2026-11-27).** That is a new Hiến tế rule: `RUL-014`.
 
       **Build order:**
-      1. The ready cards first: Rồng mẹ and Hoả long nhân.
+      1. The ready cards first: Rồng mẹ and Hoả long nhân. Shipped 2026-11-27 (`EFX-032`).
       2. Then `EFX-042` (Tim rồng, Long mộ), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped) and `RUL-014` (Thánh địa loài rồng).
       3. Lời thề cổ xưa comes with `RUL-012`.
 
@@ -300,7 +300,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
       | **Baby Goblin** | monster | 1/1, common | Khi được Triệu hồi thường: Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck. | needs `EFX-039` (an on-summon trigger) and `EFX-043` (the term) |
-      | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | ready: `per_turn` + `ctx.sacrifice` + `draw` |
+      | **Goblin già làng** | monster | 2/4, rare | Mỗi lượt: hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá. | shipped (2026-11-27) |
       | **Làng goblin** | spell, Môi trường | epic | Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ. | needs `EFX-044` (activating an environment); destroying a spell reuses Gió lốc |
       | **Rìu Goblin** | spell, Trang bị | common | Chỉ gắn cho quái Phe Goblin. +2 ATK. | `EFX-041` shipped (equip limited to a faction); not yet added |
       | **Hiệu triệu khẩn cấp** | spell, Tức thì | rare | Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ. | nearly ready: `can_cast` gate + a multi-step decision; check two `summon_card` in one cast |
@@ -318,7 +318,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Làng goblin:** one of its two abilities per turn, not each once. Its summon overlaps Goblin Queen's.
 
       **Build order:**
-      1. Goblin già làng (ready).
+      1. Goblin già làng (ready). Shipped 2026-11-27 (`EFX-033`).
       2. Hiệu triệu khẩn cấp (nearly ready).
       3. Rìu Goblin (`EFX-041` shipped), `EFX-044` (Làng goblin), `EFX-039` + `EFX-043` (Baby Goblin).
       4. Bẫy goblin comes with `RUL-012`.
@@ -339,9 +339,9 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
       | **Thần rừng** | monster | 7/7, legendary, Hiến tế 2 | Trên sân: mỗi khi bạn hồi máu, đối thủ mất số HP bằng số HP bạn vừa hồi. | needs `EFX-045` (a trigger on heal) |
-      | **Tu sĩ rừng** | monster | 2/3, common | Mỗi lượt: hồi 2 HP. | ready: `per_turn` + `ctx.heal` |
-      | **Bụi gai** | monster | 0/5, common | Bị phá: đối thủ mất 2 HP. | ready: `ctx.damage` is allowed in `on_destroyed` |
-      | **Mưa rừng** | spell, Tức thì | common | Hồi 4 HP. | ready: `ctx.heal` is allowed when cast |
+      | **Tu sĩ rừng** | monster | 2/3, common | Mỗi lượt: hồi 2 HP. | shipped (2026-11-27) |
+      | **Bụi gai** | monster | 0/5, common | Bị phá: đối thủ mất 2 HP. | shipped (2026-11-27) |
+      | **Mưa rừng** | spell, Tức thì | common | Hồi 4 HP. | shipped (2026-11-27) |
       | **Rễ quấn** | spell, Tức thì | rare | Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ. | needs `EFX-038` (target an opponent's card) and `EFX-046` (cannot attack) |
       | **Mê cung rừng rậm** | spell, **Liên tục** | epic | Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP. **Giới hạn 1 bản mỗi deck.** | needs `RUL-015` (continuous spells) and `EFX-046`; the limit is `data/limits.yaml` |
       | **Hạt giống sự sống** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP. | `EFX-041` shipped (faction limit); needs `EFX-048` (a trigger on an equip) |
@@ -360,7 +360,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - Only Gió lốc and Làng goblin's destroy branch can remove it early.
 
       **Build order:**
-      1. Tu sĩ rừng, Bụi gai, Mưa rừng (ready).
+      1. Tu sĩ rừng, Bụi gai, Mưa rừng (ready). Shipped 2026-11-27 (`EFX-034`).
       2. `EFX-045` (Thần rừng).
       3. `EFX-046` + `EFX-038` (Rễ quấn).
       4. `RUL-015` (Mê cung rừng rậm).
@@ -440,8 +440,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       | card | type | stats / rarity | text | engine |
       | --- | --- | --- | --- | --- |
-      | **Thị đồng** | monster | 2/2, common | Bị phá: Triệu hồi ĐB 1 Squire từ deck. | ready: like Wolf Pup (`EFX-030`) |
-      | **Kỵ binh** | monster | 5/3, rare | Khi tấn công: quái bị tấn công −3 DEF trong trận đó. | ready: `on_attack` |
+      | **Thị đồng** | monster | 2/2, common | Bị phá: Triệu hồi ĐB 1 Squire từ deck. | shipped (2026-11-27) |
+      | **Kỵ binh** | monster | 5/3, rare | Khi tấn công: quái bị tấn công −3 DEF trong trận đó. | shipped (2026-11-27) |
       | **Thống Lĩnh Hiệp sĩ** | monster | 9/8, legendary | Chỉ Triệu hồi thường bằng cách hiến tế 1 Elite Swordsman và 1 Dark Knight. Khi tấn công: quái bị tấn công −2 ATK / −2 DEF. Trên sân: các quái khác của bạn +1 ATK. | needs `RUL-016` (a sacrifice of named cards); both effects exist (Dark Knight's `on_attack`, Elite's `on_field` `others`) |
       | **Lễ phong tước** | spell, Tức thì | common | Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác (bạn chọn). | needs `EFX-042` (`add_counter` on a chosen unit when cast) |
       | **Khiên hiệp sĩ** | spell, Trang bị | rare | Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích. | `EFX-041` shipped (faction limit + granted Bất tử); needs `EFX-047` (a granted `taunt`) |
@@ -455,7 +455,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - 9/8 with both effects is the strongest card of the faction. The owner judged it fair because it costs two epics.
 
       **Build order:**
-      1. Thị đồng, Kỵ binh (ready).
+      1. Thị đồng, Kỵ binh (ready). Shipped 2026-11-27 (`EFX-035`).
       2. `EFX-042` (Lễ phong tước), `EFX-047` (Khiên hiệp sĩ; `EFX-041` shipped), `RUL-016` (Thống Lĩnh Hiệp sĩ).
       3. Lời thách đấu comes with `RUL-012`.
 

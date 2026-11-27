@@ -136,6 +136,14 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Battle Mage: Mỗi lượt, gây 2 sát thương cho đối thủ, luôn trừ thẳng vào HP và có thể kết thúc trận; sau đó nó không thể tấn công nữa trong lượt đó (kể cả đòn đánh thêm). Chỉ dùng được khi nó chưa tấn công lượt đó, ở thế Tấn công hay Phòng thủ, kể cả lượt đầu.
 - Wolf Pup: Bị phá, bạn có thể Triệu hồi ĐB 1 Wolf Pup khác từ deck (chọn ô và thế, hoặc `Bỏ qua`). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Wolf Pup, nên đối thủ không biết deck của bạn có hay không. Lấy từ deck thì deck được xáo lại. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.
 - Stone Golem: Bị phá, Triệu hồi ĐB 2 token "Rubble" (ATK 0 / DEF 2) ở thế Phòng thủ vào các ô trống thấp nhất (ô của Golem tính là trống). Bắt buộc, không có lựa chọn; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Rubble biến mất khi bị phá, như Baby Slime.
+- Dragon Matriarch (Rồng Mẹ, Hiến tế 1): Mỗi lượt, Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ (chọn nguồn và ô, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi không có Egg, nên đối thủ không biết tay và deck của bạn. Chỉ kích hoạt được khi còn ô trống. Lấy từ deck thì deck được xáo lại.
+- Fire Dragonkin (Hoả Long Nhân): Tiêu diệt, gây 2 sát thương cho đối thủ, trừ thẳng vào HP. Không chạy khi đòn đánh đã kết thúc trận.
+- Goblin Elder (Goblin Già Làng): Mỗi lượt, hiến tế 1 quái Phe Goblin khác của bạn rồi rút 1 lá; chỉ kích hoạt được khi bạn có quái Phe Goblin khác (token không tính). Chọn quái hoặc bỏ qua. Xuống mộ của quái bị hiến tế chạy trước khi rút.
+- Forest Cleric (Tu Sĩ Rừng): Mỗi lượt, hồi 2 HP, không có lựa chọn; chỉ kích hoạt được khi HP của bạn chưa đầy.
+- Thornbush (Bụi Gai): Bị phá, đối thủ mất 2 HP. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt, và đòn đánh kết thúc trận thì cũng không.
+- Forest Rain (Mưa Rừng): lá Phép Dùng ngay, hồi 4 HP; chỉ dùng được khi HP của bạn chưa đầy.
+- Knight's Page (Thị Đồng): Bị phá, Triệu hồi ĐB 1 Squire từ deck (chọn ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Squire. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.
+- Cavalier (Kỵ Binh): Khi tấn công, quái bị tấn công mất 3 DEF trong trận đó, như Elf Archer.
 - Khi tấn công: kích hoạt tự động khi quái tấn công một quái của đối phương, trước khi tính trận. Đánh thẳng thì không kích hoạt, và cũng không kích hoạt khi quái bị tấn công tự hủy lúc bị nhắm đến ("khi bị nhắm đến").
 - Trên sân cộng dồn: nhiều quái cùng có hiệu ứng Trên sân thì các phần cộng ATK vào quái khác cộng lại, tối đa 99.
 - Lượt đánh thêm hiện thành nhãn +N lượt đánh trên lá ở bàn (không che ATK và DEF) và trong chi tiết lá; hết lượt thì mất.

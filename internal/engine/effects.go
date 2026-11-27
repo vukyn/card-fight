@@ -189,6 +189,9 @@ type EffectAPI interface {
 	Heal(n int) int
 	// MaxHP is the HP cap, Ruleset.StartHP. It is public, so every hook may read it.
 	MaxHP() int
+	// MaxField is the number of field slots per side, Ruleset.MaxField. It is public, so every
+	// hook may read it, can_activate included (where FreeSlots is not available).
+	MaxField() int
 	// Damage hurts the owner's opponent by n (1-9) through the same path as battle damage
 	// (damage event with the source card, hp_zero and game over), and returns the damage
 	// dealt. It works only in OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate and
@@ -626,13 +629,14 @@ func (a effectAPI) Sacrifice(slot int) (int, error) {
 	return c.DEF, nil
 }
 
-// FieldUnit is one entry of EffectAPI.OwnField: the unit's slot and its card's identity and
-// printed DEF.
+// FieldUnit is one entry of EffectAPI.OwnField: the unit's slot and its card's identity,
+// printed DEF and faction id ("" for a card without one and always for a token).
 type FieldUnit struct {
-	Slot int
-	ID   string
-	Name string
-	DEF  int
+	Slot    int
+	ID      string
+	Name    string
+	DEF     int
+	Faction string
 }
 
 func (a effectAPI) OwnField() []FieldUnit {
@@ -642,7 +646,11 @@ func (a effectAPI) OwnField() []FieldUnit {
 	var out []FieldUnit
 	for slot, u := range a.g.fields[a.owner] {
 		if u != nil {
-			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF})
+			faction := u.Card.Faction
+			if u.Card.Token {
+				faction = ""
+			}
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction})
 		}
 	}
 	return out
@@ -904,6 +912,8 @@ func (a effectAPI) Heal(n int) int {
 }
 
 func (a effectAPI) MaxHP() int { return a.g.rules.StartHP }
+
+func (a effectAPI) MaxField() int { return a.g.rules.MaxField }
 
 func (a effectAPI) Damage(n int) int {
 	g := a.g

@@ -547,6 +547,29 @@ func TestPromptWolfGolem(t *testing.T) {
 	}
 }
 
+// TestPromptReadyFactionCards: the agent learns the eight ready faction cards (EFX-032..035) and the
+// decision ids of the two private steps (Dragon Matriarch, Knight's Page).
+func TestPromptReadyFactionCards(t *testing.T) {
+	m := newTestMatch(t, "m-ready-faction")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Dragon Matriarch", "choose:hand:<ô>", "choose:deck:<ô>", "Từ tay, ô N", "Từ deck, ô N",
+		"Fire Dragonkin", "Goblin Elder", "choose:slot:<ô>", "Forest Cleric", "Thornbush", "Forest Rain",
+		"Knight's Page", "Squire", "Cavalier", "mất 3 DEF",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFactions: the agent learns the faction field, the listed factions, the
 // absence of any label for a card without one, and the faction form of Hiện diện /
 // Hiến tế (CRD-005).

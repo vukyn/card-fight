@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 25 {
+	if len(pool) != 33 {
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -320,12 +320,12 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasTwentyFiveCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasThirtyThreeCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 25 || len(meta) != 25 {
+	if len(pool) != 33 || len(meta) != 33 {
 		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")
@@ -554,7 +554,7 @@ func TestShippedCardPrices(t *testing.T) {
 		"goblin_king":      true, // RUL-007: TestShippedGoblinKingPresence pins it
 		"goblin_queen":     true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
 	}
-	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027
+	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
 	for id, card := range pool {
 		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
 			continue
