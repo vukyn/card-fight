@@ -58,8 +58,8 @@ import (
 //
 // Lua API v19: v18 plus the on_heal(ctx, amount) hook (trigger heal, monsters only): it runs after
 // the owner gained amount HP; only ctx.damage acts there, the getters answer (free_slots too,
-// read-only and public), and every other
-// acting call raises (heal included, so a heal never sets off another).
+// read-only and public), and every other acting call raises (heal included, so a heal never
+// sets off another).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
