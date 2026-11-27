@@ -130,6 +130,15 @@ func TestHealTriggerHookIsRestricted(t *testing.T) {
 		if api.AddATK(1) == nil || api.AddCounter("growth") == nil || api.SummonToken(0, 2, StanceAttack, Card{ID: "x_token", Name: "X"}) == nil {
 			t.Error("an acting call did not refuse")
 		}
+		if api.PayHP(1) == nil || api.GrantExtraAttack() == nil || api.EndAttacks() == nil {
+			t.Error("pay_hp, grant_extra_attack or end_attacks did not refuse")
+		}
+		if _, err := api.Sacrifice(0); err == nil {
+			t.Error("sacrifice did not refuse")
+		}
+		if api.SummonCard(ZoneHand, "a", 2, StanceAttack) == nil {
+			t.Error("summon_card did not refuse")
+		}
 	}}
 	g := healTriggerGame(t, f, healOnUnit("A", false))
 	hand := len(g.hands[human])
