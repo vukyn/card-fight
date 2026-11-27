@@ -152,8 +152,8 @@ export const Keywords: Story = {
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
-		// An explain may name an in-text term (Triệu hồi thường mentions Triệu hồi ĐB), which is coloured too; only the label chips end in ":".
-		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent).filter((label) => label?.endsWith(":"));
+		// Label chips are the direct children of each row's [data-effect]; in-text terms (an explain may name one) sit in the nested body span.
+		const chips = [...list.querySelectorAll("[data-effect] > [data-keyword]")].map((chip) => chip.textContent);
 		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Triệu hồi thường:", "Cuối lượt:", "Khi tấn công:", "Bất tử:", "Thu hồi:", "Kích hoạt:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });

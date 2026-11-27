@@ -76,7 +76,8 @@ export const NormalAndSpecialSummon: Story = {
 		const canvas = within(canvasElement);
 		const normal = canvas.getByText("Triệu hồi thường");
 		const special = canvas.getByText("Triệu hồi ĐB");
-		await expect(normal).not.toBe(special);
+		await expect(normal).toHaveAttribute("data-keyword", "normal_summon");
+		await expect(special).toHaveAttribute("data-keyword", "special_summon");
 		await userEvent.hover(normal);
 		await waitFor(() => expect(screen.getByText(NORMAL.explain)).toBeVisible());
 		await userEvent.unhover(normal);
