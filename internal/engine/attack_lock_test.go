@@ -2,6 +2,8 @@ package engine
 
 import (
 	"errors"
+	"fmt"
+	"slices"
 	"testing"
 )
 
@@ -58,6 +60,17 @@ func TestLockAttackCoversExtraAndFlyingDirect(t *testing.T) {
 	lockOpp(t, g, 0)
 	mustApply(t, g, 0, "end_turn")
 	mustApply(t, g, 1, "to_battle")
+	// EFX-051: a locked flyer that has not attacked gets no attack, not even direct past the monster.
+	if got := actionIDs(g, 1, "attack:0:"); len(got) != 0 {
+		t.Fatalf("locked flyer that has not attacked: %v", got)
+	}
+	// Control: the same flyer unlocked has the direct attack past the monster.
+	lockTurn := flyer.AttackLockTurn
+	flyer.AttackLockTurn = 0
+	if !hasActionID(g, 1, "attack:0:direct") {
+		t.Fatalf("unlocked flyer has no direct attack: %v", actionIDs(g, 1, "attack:"))
+	}
+	flyer.AttackLockTurn = lockTurn
 	flyer.Attacked, flyer.ExtraAttacks = true, 1
 	if got := actionIDs(g, 1, "attack:0:"); len(got) != 0 {
 		t.Fatalf("locked flyer with an extra attack: %v", got)
@@ -88,6 +101,43 @@ func TestLockAttackKeptByUndyingGoneOnLeave(t *testing.T) {
 	g.setField(1, unit(2, 2, StanceAttack, 1))
 	if g.fields[1][0].AttackLockTurn != 0 || g.View(1).Me.Field[0].AttackLocked {
 		t.Fatal("a new unit in the slot starts locked")
+	}
+}
+
+// TestLockAttackGoneAfterRecallAndResummon (EFX-051): a locked Thu hồi unit waits out its lock,
+// attacks, goes back to the hand, and is summoned again through Apply: the new unit starts unlocked
+// and attacks the next turn.
+func TestLockAttackGoneAfterRecallAndResummon(t *testing.T) {
+	g := setup(t)
+	g.setField(0)
+	rec := unit(2, 2, StanceAttack, 1)
+	rec.Card.ID, rec.Card.Name, rec.Card.Recall = "rogue", "Rogue", true
+	g.setField(1, rec)
+	g.hands[1] = nil
+	lockOpp(t, g, 0)
+	mustApply(t, g, 0, "end_turn")
+	mustApply(t, g, 1, "end_turn") // turn 4: still locked
+	mustApply(t, g, 0, "end_turn")
+	mustApply(t, g, 1, "to_battle") // turn 6: the lock has ended
+	mustApply(t, g, 1, "attack:0:direct")
+	if g.fields[1][0] != nil {
+		t.Fatal("Thu hồi did not return the unit")
+	}
+	mustApply(t, g, 1, "end_battle")
+	h := slices.IndexFunc(g.hands[1], func(c Card) bool { return c.ID == "rogue" })
+	if h < 0 {
+		t.Fatalf("Rogue not in hand: %+v", g.hands[1])
+	}
+	mustApply(t, g, 1, fmt.Sprintf("summon:%d:0:attack", h))
+	u := g.fields[1][0]
+	if u == nil || u == rec || u.AttackLockTurn != 0 || g.View(1).Me.Field[0].AttackLocked || g.View(0).Opponent.Field[0].AttackLocked {
+		t.Fatalf("the summoned again unit %+v carries a lock", u)
+	}
+	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "end_turn")
+	mustApply(t, g, 1, "to_battle")
+	if got := actionIDs(g, 1, "attack:0:"); len(got) == 0 {
+		t.Fatal("turn 8: the summoned again unit cannot attack")
 	}
 }
 

@@ -3,6 +3,7 @@ package effects
 import (
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -74,7 +75,8 @@ func TestBindingRootsOptions(t *testing.T) {
 // TestBindingRootsInGame: seat 0 locks seat 1's Ogre in turn 3; the Ogre has no attack in turn 4
 // and attacks again in turn 6.
 func TestBindingRootsInGame(t *testing.T) {
-	g := spellDuel(t, shipped(t, "binding_roots"), []engine.Card{ogre})
+	// EFX-051: two copies, so the real gate (can_cast over the engine's OppField) is checked after the lock.
+	g := spellDuel(t, shipped(t, "binding_roots", "binding_roots"), []engine.Card{ogre})
 	mustApply(t, g, 0, "end_turn")
 	playHand(t, g, 1, "ogre", "summon:%d:0:attack")
 	mustApply(t, g, 1, "end_turn")
@@ -90,8 +92,13 @@ func TestBindingRootsInGame(t *testing.T) {
 	}) {
 		t.Fatalf("no lock event in %+v", evs)
 	}
-	if handOf(g, 0, "binding_roots") >= 0 {
-		t.Fatal("Binding Roots still in hand")
+	// The second copy is still in hand, but the only enemy unit is locked: the gate closes it.
+	second := handOf(g, 0, "binding_roots")
+	if second < 0 {
+		t.Fatal("the second Binding Roots is not in hand")
+	}
+	if legalHasPrefix(g, "cast:"+strconv.Itoa(second)) {
+		t.Fatalf("the second copy is castable with the only Ogre locked: %v", actionIDs(g.LegalActions(0)))
 	}
 	mustApply(t, g, 0, "end_turn")
 
