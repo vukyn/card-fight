@@ -932,8 +932,13 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	if res.AttackerStance != "" && !res.Cancel {
 		valid = false
 	}
-	if res.Cancel && (res.AttackerATK != 0 || res.Redirect != nil) {
+	// An empty redirect is no redirect (EFX-054), as attacker_atk = 0 is no change: neither voids
+	// a cancel. The cancel then carries no redirect at all.
+	if res.Cancel && (res.AttackerATK != 0 || len(res.Redirect) > 0) {
 		valid = false
+	}
+	if res.Cancel {
+		res.Redirect = nil
 	}
 	if !valid {
 		return engine.TrapResult{}, bad

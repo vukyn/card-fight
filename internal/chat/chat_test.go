@@ -757,3 +757,23 @@ func TestDescribeSetupEvents(t *testing.T) {
 		}
 	}
 }
+
+// TestDescribeTrapEvents: the banter chat sees a declared attack, the trap that answered it and a
+// cancelled attack (EFX-054); with Vine Trap no attack event follows, so these are its only trace.
+func TestDescribeTrapEvents(t *testing.T) {
+	m := defaultMatch(t)
+	berserker, whelp, vine := engine.Card{Name: "Berserker"}, engine.Card{Name: "Dragon Whelp"}, engine.Card{Name: "Vine Trap"}
+	for _, c := range []struct {
+		e    match.Entry
+		want string
+	}{
+		{match.Entry{Event: engine.Event{Type: engine.EvDeclare, Player: m.Agent, Turn: 4, Card: &berserker, Target: &whelp}}, "lượt 4 · Claude tuyên bố tấn công Berserker → Dragon Whelp"},
+		{match.Entry{Event: engine.Event{Type: engine.EvTrap, Player: m.Human, Turn: 4, Card: &vine, Zone: "0"}}, "lượt 4 · người chơi kích hoạt bẫy Vine Trap"},
+		{match.Entry{Event: engine.Event{Type: engine.EvAttackCancel, Player: m.Agent, Turn: 4, Card: &berserker, Detail: "defense"}}, "lượt 4 · Claude bị huỷ đòn tấn công của Berserker [defense]"},
+	} {
+		got, ok := describeEvent(m, c.e)
+		if !ok || got != c.want {
+			t.Errorf("%s: got %q ok=%v, want %q", c.e.Type, got, ok, c.want)
+		}
+	}
+}

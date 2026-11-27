@@ -25,6 +25,12 @@ var (
 // card in its owner's opening hand.
 func trapGame(t *testing.T, oathSeat engine.PlayerID, extra ...string) *engine.Game {
 	t.Helper()
+	return trapGameWith(t, "ancient_oath", oathSeat, extra...)
+}
+
+// trapGameWith is trapGame with the trap trapID in place of Ancient Oath (EFX-054: Vine Trap).
+func trapGameWith(t *testing.T, trapID string, oathSeat engine.PlayerID, extra ...string) *engine.Game {
+	t.Helper()
 	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +46,7 @@ func trapGame(t *testing.T, oathSeat engine.PlayerID, extra ...string) *engine.G
 	mk := func(own bool) []engine.Card {
 		d := []engine.Card{trapRaider}
 		if own {
-			d = []engine.Card{pool["ancient_oath"], trapWall}
+			d = []engine.Card{pool[trapID], trapWall}
 		} else {
 			for _, id := range extra {
 				d = append(d, pool[id])
@@ -62,7 +68,7 @@ func trapGame(t *testing.T, oathSeat engine.PlayerID, extra ...string) *engine.G
 		}
 		enginetest.Start(t, g)
 		other := 1 - oathSeat
-		if g.Current() == 0 && has(g, oathSeat, "ancient_oath") && has(g, oathSeat, "dragonling") && has(g, other, "raider") && !slices.ContainsFunc(extra, func(id string) bool { return !has(g, other, id) }) {
+		if g.Current() == 0 && has(g, oathSeat, trapID) && has(g, oathSeat, "dragonling") && has(g, other, "raider") && !slices.ContainsFunc(extra, func(id string) bool { return !has(g, other, id) }) {
 			return g
 		}
 	}

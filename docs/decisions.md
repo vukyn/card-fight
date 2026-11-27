@@ -215,6 +215,14 @@ Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. None chan
 - **`turns: 1`:** kept valid; the `parseContinuous` comment notes that it locks nothing (cast in T, it expires at the End of T). My call: no minimum, since no card uses 1.
 - **Stale wording:** the `cardYAML.Text` comment and the "has text but is not …" error now name continuous, `"is an %s spell"` reads "is a %s spell", `docs/TECHNICAL_OVERVIEW.md` lists `continuous`, and the CLAUDE.md TypeEmblem sentence names `LuHourglass` / "Lá Phép Liên tục".
 
+## `EFX-054`
+
+**Cancelled attacks shipped with small loose ends the `EFX-034` review found.** Raised 2026-11-28 by the final review of `EFX-034` (deferred minors), closed 2026-11-28. None changed play: Vine Trap returns a fixed result.
+
+- **An empty redirect voided a cancel.** `triggerResult` (`internal/effects/sandbox.go`) refused `{cancel = true, redirect = {}}`, because `intArray` returns a non-nil empty slice, while `{cancel = true, attacker_atk = 0}` was accepted. A script building its redirect list conditionally would have lost its cancel and spent the trap for nothing. Fixed: only a non-empty redirect voids a cancel, and a cancel then carries no redirect (`TestOnTriggerResult`, RED then GREEN).
+- **No agent-view test.** Added `TestVineTrapCancelInAgentView` (`internal/mcpserver/vine_trap_test.go`): the agent sets Vine Trap, fires it through `play`, the result carries `attack_cancel` and no `attack`, and `get_state` shows the human's Raider in defense, `attacked`, with the agent's HP untouched. It passed at once: it fills a coverage gap, the behaviour already shipped with `EFX-034`. `trapGame` became `trapGameWith(trapID, ...)` to share the setup.
+- **The banter chat never saw the attack.** `internal/chat/prompt.go` had no line for `declare`, `trap` or `attack_cancel`, so with Vine Trap the chat Claude saw no trace of the attack. Added the three verbs; all three events are public in the human's view (a fired trap is revealed). `TestDescribeTrapEvents`, RED then GREEN.
+
 ## `EFX-048`
 
 **An equip can carry the trigger Khi quái được gắn bị phá, which runs when its monster is destroyed. Seed of Life ships.** ~~An equip cannot carry a trigger: nothing fires when the equipped monster is destroyed.~~

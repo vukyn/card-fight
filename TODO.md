@@ -79,7 +79,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-051` | done | The three attack-lock cases have tests (Thu hồi then a real summon, a plain locked flyer, the Binding Roots gate end to end), closed 2026-11-28 |
 | `EFX-052` | open | `attackLocked` reports a lock at turn 0 for a unit that was never locked (unreachable today) |
 | `EFX-053` | open | Equip-trigger loose ends from the `EFX-048` review: misleading messages, a mid-detach note, four test gaps |
-| `EFX-054` | open | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect voids a cancel, no agent-view test, the banter chat never sees the attack |
+| `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | open | Tool converting `cards.cdb` to YAML |
@@ -187,13 +187,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
         - `TestEquipTriggerValidated` asserts only that the error names `"x"`.
         - The `equipCall.logLen` field is recorded and never asserted.
       → `internal/effects/effects.go`, `internal/effects/sandbox.go`, `internal/cards/cards.go`, `internal/engine/field_spells.go`, `internal/engine/equip_trigger_test.go`, `internal/cards/equip_trigger_test.go`, `internal/effects/seed_of_life_test.go`.
-
-- [ ] `EFX-054` **Cancelled attacks shipped with small loose ends the `EFX-034` review found.**
-      Raised 2026-11-28 by the final review of `EFX-034` (deferred minors). None changes play today: Vine Trap returns a fixed result. Unmeasured beyond reading the code.
-      - **An empty redirect voids a cancel.** `triggerResult` (`internal/effects/sandbox.go`) refuses `{cancel = true, redirect = {}}`, because `intArray` returns a non-nil empty slice, while `{cancel = true, attacker_atk = 0}` is accepted and an empty redirect elsewhere means "no redirect". A script that builds its redirect list conditionally would lose its cancel and spend the trap for nothing. Test `len(res.Redirect) > 0` instead.
-      - **No agent-view test.** Earlier trap and lock features each added one in `internal/mcpserver` (`TestBindingRootsLockInAgentView`, `TestContinuousLockInAgentView`, `TestGustPublicDecision`); nothing checks that the agent sees `attack_cancel` with the attacker in defense, or fires `vine_trap` through `play`. Low risk: events pass through `ViewEvents` generically.
-      - **The banter chat never sees the attack.** `internal/chat/prompt.go` has no line for `attack_cancel` (nor `declare` or `trap`). With Ancient Oath the chat Claude still saw the `attack`; with Vine Trap it sees no trace of the attack at all. Chat text only.
-      → `internal/effects/sandbox.go` (`triggerResult`), `internal/effects/trap_test.go`, `internal/mcpserver/trap_test.go`, `internal/chat/prompt.go`.
 
 - [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
       Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.
