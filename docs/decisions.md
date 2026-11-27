@@ -194,6 +194,7 @@ Raised 2026-11-27 by the owner, who borrowed Yu-Gi-Oh!'s "continuous" kind of sp
   - **The lock and other actions:** the side lock leaves `to_battle`, stance changes and activations legal, as the per-unit lock does.
   - **Naming the lock in the UI:** the client names the first locking spell on the other side (`sideLockName`), with a generic fallback.
   - **Order with several spells:** zone order. One upkeep can starve the next.
+- **Fixed after the final review:** the deck builder used 3 for every card because the server did not expose `data/limits.yaml`. With `forest_labyrinth: 1` that let a player build a deck the server refused on save. `GET /api/cards` now serves `limit` (`Config.Limits`), and the builder reads it (`catalogLimit`). Guards: `TestAPICardsLimit`, story `Decks/DeckEditor` `CapByServerLimit`. The review's minors became `RUL-017`, `WEB-020` and `AGT-009`.
 - **Seen on the way:** on this machine Python's `write_text` writes CRLF. The repo is `eol=lf`, and the prompt tests read `claude.md.tmpl` from disk, so one broke until the file was written back with LF. The index was never affected.
 - **Guards:**
   - `internal/cards/continuous_test.go` and `internal/engine/continuous_test.go`;

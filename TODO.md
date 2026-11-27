@@ -107,6 +107,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-003` | done | Player cannot choose which empty field slot a summon goes to |
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | done | Banter chat between agent and player, no effect on strategy |
+| `AGT-009` | open | The agent prompt's side-lock sentence omits the Dark Knight warning: activating it under `attacks_locked` wastes 2 HP |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -120,6 +121,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-017` | done | Draw and Thu hồi flights aim at the newest hand copy by card id; `drawDelays`' comment states a false invariant |
 | `WEB-018` | done | Source viewer: Lua highlighted, prompt records rendered as Markdown, copy is a small icon |
 | `WEB-019` | open | `CounterPills`' doc comment still says it draws nothing without counters; it now also draws the extra-attack and Bị trói pills |
+| `WEB-020` | open | Continuous-spell UI gaps: `sideLockName` has no vitest case, the detail panel shows no countdown |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -140,6 +142,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-014` | done | An environment can make its owner's monsters of one card id count as 2 sacrifices (`sacrifice_weight`); only minimal sets are legal, closed 2026-11-27; Dragon Sanctuary (no 45) |
 | `RUL-015` | done | Continuous spells (Liên tục): a Phép/Bẫy zone, a lifetime in the owner's turns, an HP upkeep and the side attack lock, closed 2026-11-27; Forest Labyrinth (no 50) |
 | `RUL-016` | done | A Hiến tế cost naming each sacrificed monster (`sacrifice_all`, a distinct unit per requirement) and a `no_special_summon` flag ("Chỉ Triệu hồi thường"), closed 2026-11-27; Knight Commander (no 46) |
+| `RUL-017` | open | Continuous-spell polish left from the `RUL-015` review: the upkeep `cost` event lacks `detail`, three tests and stale wording |
 
 ## Done
 
@@ -177,6 +180,25 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `WEB-019` **`CounterPills`' doc comment is stale: it says the row draws nothing without counters.**
       Raised 2026-11-27 by the final review of `EFX-038`. Since `EFX-019` the row also draws the `+N lượt đánh` pill, and since `EFX-038` the `Bị trói` pill; it draws nothing only when all three are absent. Wording only, no behaviour.
       → `ui/src/components/board/CounterPills.tsx`.
+
+- [ ] `RUL-017` **Continuous spells shipped with small loose ends the `RUL-015` review found.**
+      Raised 2026-11-28 by the final review of `RUL-015` (deferred minors). None changes play; each is a few lines. Unmeasured beyond reading the code.
+      - **The upkeep's `cost` event has no `detail`.** The summon and `pay_hp` costs set `detail: "hp"`, and the `EvCost` comment still says "a summon's HP cost". Add `detail` (`"hp"` or `"upkeep"`) and fix the comment.
+      - **The End-phase pause has no test.** The upkeep runs once on entering End, and `resumeEnd` never repeats it. A test with a hand over the limit (then `discard:*`), and one with an End-phase decision, should each assert one payment of 3 and `turns_left` 2.
+      - **Gust has no end-to-end test against it.** `TestContinuousDestroyedLiftsLockAtOnce` calls `destroySpellZone` directly. Wanted, in `internal/effects`: seat 1 casts Gust on the Labyrinth, then `to_battle` lists `attack:`.
+      - **`turns: 1` is valid but locks nothing.** Cast in T, it expires at the End of T. Either set a minimum of 2 or note it in the loader comment.
+      - **Stale wording in `internal/cards/cards.go`.** The `cardYAML.Text` comment and the "has text but is not an equip or environment spell" error leave out continuous, and `"is an %s spell"` prints "is an continuous spell". `docs/TECHNICAL_OVERVIEW.md` still lists `spell: instant | equip | environment`, and the TypeEmblem sentence in the CLAUDE.md **Spell cards** paragraph lists only three icons.
+      → `internal/engine/field_spells.go` (`continuousUpkeep`), `internal/engine/types.go` (`EvCost`), `internal/engine/continuous_test.go`, `internal/cards/cards.go`, `docs/TECHNICAL_OVERVIEW.md`, `CLAUDE.md`.
+
+- [ ] `WEB-020` **Two continuous-spell UI gaps.**
+      Raised 2026-11-28 by the final review of `RUL-015`.
+      - **`sideLockName` has no vitest case.** Its found-name path is covered only through the DuelPage story, and its fallback ("lá Liên tục của đối thủ") never runs. The fallback also reads wrong on Claude's locked side, where the locking card is yours. It cannot happen while the server is right.
+      - **The detail panel shows no countdown.** `cardAt` gives a continuous spell zone no note, so the strip shows "N lượt" and the panel does not.
+      → `ui/src/utils/spell.ts`, `ui/src/components/duel/DuelTable.tsx` (`cardAt`).
+
+- [ ] `AGT-009` **The prompt's side-lock sentence does not warn that a locked Dark Knight wastes its 2 HP.**
+      Raised 2026-11-28 by the final review of `RUL-015`. The per-unit **Bị trói** text warns the agent (`EFX-038`), but the `attacks_locked` sentence added with `RUL-015` does not. Add the same clause there and pin it in `TestPromptContinuousSpells`.
+      → `internal/agent/claude.md.tmpl`, `internal/agent/workdir_test.go`.
 
 - [ ] `EFX-050` **Effects cannot trigger at a phase start.**
       Split from `EFX-039` on 2026-11-27 by owner decision: only the on-summon trigger was built then. Nothing built, nothing measured, and no card needs it yet. `turn_end`, `attack` and `summoned` exist; phase start does not.
