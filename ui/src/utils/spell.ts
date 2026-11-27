@@ -1,4 +1,4 @@
-import type { Card, SideView } from "@/types";
+import type { Card, SideView, SpellSlot } from "@/types";
 
 export type SpellKind = NonNullable<Card["spell"]>;
 
@@ -19,12 +19,24 @@ export const SPELL_KIND_LABEL: Record<SpellKind, string> = {
 /**
  * Name of the continuous spell that locks `locked`'s attacks (RUL-015, EFX-046): the first one on
  * `other`'s Phép/Bẫy row with `lock_opponent_attacks`. Undefined while `locked.attacks_locked` is not set
- * (the server decides; this only names the card).
+ * (the server decides; this only names the card). With no such card found (a server bug), a name that
+ * reads right on either side: the locking card is the opponent's on your side and yours on Claude's.
  */
 export function sideLockName(locked: SideView, other: SideView): string | undefined {
 	if (!locked.attacks_locked) return undefined;
 	const slot = other.spells.find((zone) => zone?.card.spell === "continuous" && zone.card.continuous?.lock_opponent_attacks);
-	return slot?.card.name ?? "lá Liên tục của đối thủ";
+	return slot?.card.name ?? "lá Liên tục";
+}
+
+/**
+ * The detail panel's note for a continuous spell's zone: "Liên tục · còn N lượt", the same
+ * countdown the strip's pill shows (WEB-020); just "Liên tục" without `turns_left`. Undefined for
+ * any other card.
+ */
+export function continuousNote(slot: SpellSlot): string | undefined {
+	if (slot.card.spell !== "continuous") return undefined;
+	const left = slot.turns_left ?? 0;
+	return left > 0 ? `${SPELL_KIND_LABEL.continuous} · còn ${left} lượt` : SPELL_KIND_LABEL.continuous;
 }
 
 /** True for a Lá Phép: it has no ATK/DEF to show. */

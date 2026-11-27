@@ -5,7 +5,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect } from "@/utils";
+import { cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -273,7 +273,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 		if (!zone) return {};
 		// The opponent's face-down card is blank: nothing to show. Your own shows, marked face down.
 		if (zone.face_down) return cursor.row === "oppSpells" ? {} : { card: zone.card, note: "Đang úp" };
-		if (zone.equip_to < 0) return { card: zone.card };
+		if (zone.equip_to < 0) return { card: zone.card, note: continuousNote(zone) };
 		const monster = side.field[zone.equip_to];
 		return { card: zone.card, note: `Trang bị cho Ô ${zone.equip_to + 1}${monster ? ` (${monster.card.name})` : ""}` };
 	}
