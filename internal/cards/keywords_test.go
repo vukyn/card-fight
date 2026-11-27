@@ -78,6 +78,7 @@ func TestKeywordsAllLive(t *testing.T) {
 		ns.Explain != "Đưa quái từ tay lên field bằng lượt summon của lượt, trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường." {
 		t.Errorf("normal_summon = %+v", ns)
 	}
+	// Indices 11-12 (special_summon, normal_summon) are the in-text terms; the first 11 are not.
 	for _, k := range live[:11] {
 		if k.InText {
 			t.Errorf("%s is in_text", k.ID)

@@ -725,3 +725,13 @@ Raised 2026-11-27 for Long mộ and Tim rồng (`EFX-032`), closed 2026-11-27. S
 - **Rejected:** a separate `add_counter_at` name (one more name for the same action); paying HP in `on_choice` (a player could pay after seeing the options and skipping).
 - **Left open:** Long mộ also needs a graveyard read in `can_cast`: `EFX-049`.
 - Guards: `TestPayHPInOnCast`, `TestPayHPRaisesInCastChoice`, `TestPayHPOnlyInActivateAndCast`, `TestAddCounterSlotInCastChoice`, `TestAddCounterSlotArgsValidated`, `TestAddCounterSlotRaisesOutsideCastChoice`, `TestOwnFieldInCanCast`, `TestOwnFieldOnlyInChoiceAndGate` (`internal/effects`), plus `TestPayHPRaisesInCanCast` (`internal/effects`) and the engine tests `TestPayHPInCast`, `TestPayHPRefusedInCastChoice`, `TestAddCounterAtInCastChoice`, `TestAddCounterAtRefused`, `TestOwnFieldInCastGate` (`internal/engine/cast_test.go`).
+
+## `EFX-043`
+
+**"Triệu hồi thường" is an in-text term, and the `summon` event of a normal summon says so (`normal: true`).**
+
+Raised 2026-11-27 for Baby Goblin and Bẫy goblin (`EFX-033`), closed 2026-11-27. Spec `docs/superpowers/specs/2026-11-27-normal-summon-design.md`. No card uses the term yet.
+- **Keyword:** `normal_summon`, label "Triệu hồi thường", `InText: true`, theme token `keyword.normal_summon` (steel blue `#334e68`, on dark `#9fb3c8`), right after `special_summon`. Its explain says what is and is not one: a hand summon with the turn's summon, cost paid; Triệu hồi ĐB, tokens and effect summons never are. `EffectText`, the rules guide and the agent prompt pick it up from `/api/keywords`.
+- **Engine:** `Event.Normal bool` (JSON `normal`, omitted when false), set only on the `summon` event of `summon:*` (with or without a sacrifice / cost). Effect summons (`placeEffectUnit`) and tokens never set it, so `from` is no longer the only clue. It is in both the owner's and the opponent's view.
+- **Left for later:** `EFX-039`'s on-summon trigger and the summon window of `RUL-012` read this marker; neither is built here.
+- Guards: `TestNormalSummonMarked`, `TestNormalSummonWithSacrificeMarked`, `TestEffectSummonsNotNormal`, `TestNormalMarkerInBothViews` (`internal/engine/normal_summon_test.go`); vitest `effectTerms` "colours Triệu hồi thường and Triệu hồi ĐB in one body"; story `Card/EffectText` `NormalAndSpecialSummon`.

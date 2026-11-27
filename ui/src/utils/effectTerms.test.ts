@@ -4,7 +4,15 @@ import { effectTerms } from "./effectTerms";
 
 const special = KEYWORDS.find((keyword) => keyword.id === "special_summon");
 
+const normal = KEYWORDS.find((keyword) => keyword.id === "normal_summon");
+
 describe("effectTerms", () => {
+	it("colours Triệu hồi thường and Triệu hồi ĐB in one body", () => {
+		const parts = effectTerms("Sau Triệu hồi thường, có thể Triệu hồi ĐB 1 Baby Slime.", KEYWORDS);
+		expect(parts.filter((part) => part.keyword).map((part) => part.text)).toEqual(["Triệu hồi thường", "Triệu hồi ĐB"]);
+		expect(parts.find((part) => part.text === "Triệu hồi thường")?.keyword).toEqual(normal);
+		expect(parts.find((part) => part.text === "Triệu hồi ĐB")?.keyword).toEqual(special);
+	});
 	it("marks an in-text keyword label inside the body", () => {
 		expect(effectTerms("có thể Triệu hồi ĐB 1 Baby Slime.", KEYWORDS)).toEqual([
 			{ text: "có thể " },

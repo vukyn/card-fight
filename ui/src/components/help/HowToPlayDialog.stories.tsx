@@ -152,8 +152,9 @@ export const Keywords: Story = {
 		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
 		await waitFor(() => expect(within(dialog).getByRole("list", { name: "Từ khoá" })).toBeVisible());
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
-		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Cuối lượt:", "Khi tấn công:", "Bất tử:", "Thu hồi:", "Kích hoạt:"]);
+		// An explain may name an in-text term (Triệu hồi thường mentions Triệu hồi ĐB), which is coloured too; only the label chips end in ":".
+		const chips = [...list.querySelectorAll("[data-keyword]")].map((chip) => chip.textContent).filter((label) => label?.endsWith(":"));
+		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Triệu hồi thường:", "Cuối lượt:", "Khi tấn công:", "Bất tử:", "Thu hồi:", "Kích hoạt:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

@@ -67,6 +67,23 @@ export const OnDarkPanel: Story = {
 };
 
 const SPECIAL = KEYWORDS.find((keyword) => keyword.id === "special_summon")!;
+const NORMAL = KEYWORDS.find((keyword) => keyword.id === "normal_summon")!;
+
+/** Both summon terms in one body: each coloured on its own, each with its own tooltip. */
+export const NormalAndSpecialSummon: Story = {
+	args: { trigger: "destroyed", text: "Khi Triệu hồi thường, có thể Triệu hồi ĐB 1 Baby Slime." },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const normal = canvas.getByText("Triệu hồi thường");
+		const special = canvas.getByText("Triệu hồi ĐB");
+		await expect(normal).not.toBe(special);
+		await userEvent.hover(normal);
+		await waitFor(() => expect(screen.getByText(NORMAL.explain)).toBeVisible());
+		await userEvent.unhover(normal);
+		await userEvent.hover(special);
+		await waitFor(() => expect(screen.getByText(SPECIAL.explain)).toBeVisible());
+	},
+};
 
 /** "Triệu hồi ĐB" inside the body is a keyword too: coloured, with the same tooltip; axe checks its contrast. */
 export const SpecialSummonInText: Story = {
