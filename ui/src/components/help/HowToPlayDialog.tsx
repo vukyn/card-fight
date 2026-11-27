@@ -688,6 +688,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Cavalier (Kỵ Binh): Khi tấn công, quái bị tấn công mất 3 DEF trong trận đó, như Elf Archer.",
 							"Dragon Scale Armor (Giáp Vảy Rồng, Trang bị Phe Rồng): quái được gắn có thêm 1 lần Bất tử. Chỉ gắn được cho quái Phe Rồng.",
 							"Dragon Heart (Tim Rồng, lá Phép Dùng ngay): chọn 1 Dragon Whelp của bạn, +1 counter Trưởng thành. Chỉ dùng được khi có Dragon Whelp trên sân. Quyết định công khai, không có bỏ qua.",
+							"Dragon Tomb (Long Mộ, lá Phép Dùng ngay): trả 3 HP, rồi Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. Chỉ dùng được khi HP của bạn lớn hơn 3, mộ của bạn có quái Phe Rồng và còn ô trống. Hai bước công khai (chọn lá trong mộ, rồi ô và thế), không có bỏ qua.",
 							"Goblin Axe (Rìu Goblin, Trang bị Phe Goblin): quái được gắn +2 ATK. Chỉ gắn được cho quái Phe Goblin.",
 							"Goblin Rally (Hiệu Triệu Khẩn Cấp, lá Phép Dùng ngay): chỉ dùng được khi bạn không có quái nào trên sân. Tối đa hai bước riêng tư, mỗi bước chọn 1 quái Phe Goblin trong deck (trừ King, Queen), Triệu hồi ĐB ở thế Phòng thủ vào ô trống thấp nhất. Mỗi bước có thể Bỏ qua; bỏ qua bước đầu thì hiệu ứng kết thúc.",
 							"Knighting Ceremony (Lễ Phong Tước, lá Phép Dùng ngay): chọn Thiện hoặc Ác cho 1 Squire của bạn, +1 counter đó. Chỉ dùng được khi có Squire trên sân. Quyết định công khai, không có bỏ qua.",

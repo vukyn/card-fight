@@ -76,6 +76,8 @@ type recAPI struct {
 	ended      int      // EndAttacks calls
 
 	spellCards []engine.SpellRef // SpellCards' answer
+	graveCards []engine.Card     // GraveCards' answer
+	graveMatch []engine.Presence // the filter per GraveCards call
 	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
 	destroyErr error             // DestroySpell's error, when set
 }
@@ -161,6 +163,10 @@ func (a *recAPI) Discard(id string) error {
 }
 
 func (a *recAPI) SpellCards() []engine.SpellRef { return a.spellCards }
+func (a *recAPI) GraveCards(match engine.Presence) []engine.Card {
+	a.graveMatch = append(a.graveMatch, match)
+	return a.graveCards
+}
 
 func (a *recAPI) DestroySpell(p engine.PlayerID, zone string) error {
 	if a.destroyErr != nil {

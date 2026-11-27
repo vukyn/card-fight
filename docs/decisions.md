@@ -4,7 +4,7 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 ⚠️ Refer to items by CODE (`EFX-001`), never by line number. A closed item's record moves here in the same commit that closes it.
 
-## Faction cards progress (`EFX-032`..`EFX-035` still open)
+## Faction cards progress (`EFX-032` closed 2026-11-27; `EFX-033`..`EFX-035` still open)
 
 **The eight "ready" faction cards shipped 2026-11-27** (cards no 26-33; spec `docs/superpowers/specs/2026-11-27-ready-faction-cards-design.md`, plan `docs/superpowers/plans/2026-11-27-ready-faction-cards.md`): Dragon Matriarch and Fire Dragonkin (`EFX-032`), Goblin Elder (`EFX-033`), Forest Cleric, Thornbush and Forest Rain (`EFX-034`), Knight's Page and Cavalier (`EFX-035`). The four items stay open in `TODO.md`: their other cards still need `RUL-012`, `RUL-013`, `RUL-014`, `EFX-038`, `EFX-041`..`EFX-046` and the rest. Owner decisions:
 - **Names are English, with `name_vi`:** `Dragon Matriarch` (`Rồng Mẹ`, chosen 2026-11-27), `Fire Dragonkin`, `Goblin Elder`, `Forest Cleric`, `Thornbush`, `Forest Rain`, `Knight's Page`, `Cavalier`; the rules text stays Vietnamese and names a card by its English name.
@@ -29,7 +29,9 @@ Shipped under `EFX-032`, `EFX-033` and `EFX-035` (the items stay open): cards no
 
 The four faction entries in `TODO.md` still described the factions as of 2026-11-26. What follows is the text taken out of them, unchanged: the old titles, the "Nothing built" lines, the "why this faction was thin" analysis, the shipped card rows and the history of their decisions. The cards still to ship, and the decisions that bind them, stay in `TODO.md`.
 
-#### Phe Rồng (EFX-032, still open)
+#### Phe Rồng (EFX-032, closed 2026-11-27)
+
+**Closed 2026-11-27:** all eight approved cards shipped with art: Dragon Matriarch and Fire Dragonkin (no 26-27), Ancient Oath (no 35, `RUL-012`), Dragon Scale Armor (no 39), Dragon Heart (no 40), Celestial Dragonkin (no 44, `RUL-013`), Dragon Sanctuary (no 45, `RUL-014`) and Dragon Tomb (no 48, `EFX-049`, the last one, art `dragon_tomb.webp`). With Dragon Egg, Dragon Whelp and Legendary Dragon the faction has 11 cards.
 
 Old title: `EFX-032` **Phe Rồng is thin: Dragon Egg → Dragon Whelp → Legendary Dragon, 3 cards (9 copies).**
 
@@ -1014,3 +1016,16 @@ Raised 2026-11-27 for Thống Lĩnh Hiệp sĩ (`EFX-035`), closed 2026-11-27. N
 - **UI:** the cost reads `Hiến tế (1 đúng tên "A" + 1 đúng tên "B")`; the sacrifice step hint spells the requirements out; the engine lists only the legal pairs, so the step needs no other change.
 - **Card:** Knight Commander (no 46, `knight_commander`, Thống Lĩnh Hiệp Sĩ), legendary 9/8, Phe Hiệp sĩ: `sacrifice_all` Elite Swordsman + Dark Knight, `no_special_summon`; Khi tấn công the attacked monster −2 ATK / −2 DEF (Dark Knight's) and Trên sân +1 ATK to every other own monster (Elite's), texts identical to theirs. Art `knight_commander.webp` (normal, foil, fullart), record `data/cards/art/knight_commander.md`.
 - Guards: `TestSacrificeAllOnlyNamedPairs`, `TestSacrificeAllNeedsDistinctUnits`, `TestSacrificeAllEveryMatchingPair`, `TestSacrificeAllOverlappingRequirements`, `TestSacrificeAllIgnoresWeights`, `TestSacrificeAllSummonApplies`, `TestNoSpecialSummonRefusedBySummonCard` (`internal/engine/sacrifice_all_test.go`), `TestSacrificeAllParsed`, `TestSacrificeAllInvalid`, `TestNoSpecialSummonOnSpellRejected` (`internal/cards/sacrifice_all_test.go`), `TestKnightCommanderData`, `TestKnightCommanderSummonedOverEliteAndDarkKnight`, `TestKnightCommanderWeakensTarget` (`internal/effects/knight_commander_test.go`), `TestAPICardsRulesFields`, `TestPromptNamedSacrifice`, vitest `prints a named sacrifice one requirement each (RUL-016)`, stories `Card/RulesText` `NamedSacrificeNoSpecial` and `Pages/DuelPage` `SacrificeNamed`.
+
+## `EFX-049`
+
+**A script can read the owner's public graveyard in every hook (`ctx.grave_cards{}`, Lua API v22); Dragon Tomb / Long mộ ships with it.**
+
+Raised 2026-11-27 out of `EFX-042` for Long mộ (`EFX-032`), closed 2026-11-27.
+- **Owner decision (2026-11-27):** a new call `ctx.grave_cards{}`, not a wider `has_card("grave", ...)` (which takes only an id, so it cannot filter by faction). `has_card` and `hand_cards` keep their private-decision restriction. The owner also chose to ship Long mộ in the same change.
+- **Shape:** exactly one of `name` / `contains` / `faction` (the `hand_cards` filter; an empty table, another key or an unknown faction is a script error). Returns `{id, name}` for each matching **monster** in the owner's own graveyard (`Presence.Matches`, so never a spell or trap), one per distinct id, oldest first, as a fresh table. Read-only and allowed in every hook, gates included, because the graveyard is public. Engine side `EffectAPI.GraveCards(match)`.
+- **Dragon Tomb** (no 48, `dragon_tomb`, Long Mộ, rare instant spell, Phe Rồng): "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
+  - `can_cast`: HP above 3, a free slot (`#own_field() < max_field()`; `free_slots` raises in a gate) and a Phe Rồng monster in the graveyard, so it is never cast for nothing.
+  - `on_cast` pays 3 HP, then two **public** steps with no skip (the HP is already paid): `card` lists one option per distinct id (label = name), `place:<id>` lists `attack:<slot>` / `defense:<slot>` per free slot; `summon_card("grave", id, ...)` takes the oldest copy. Rulings (mine): rarity rare as proposed in the TODO, two printings (normal, foil) like the other faction instants, public steps since the graveyard and the slots are public.
+  - Art `dragon_tomb.webp` (normal, foil), record `data/cards/art/dragon_tomb.md`; it closed `EFX-032`.
+- Guards: `TestGraveCardsEveryHook`, `TestGraveCardsArgsValidated` (`internal/effects/grave_cards_test.go`), `TestGraveCardsOwnMatchingMonsters` (`internal/engine/grave_cards_test.go`), `TestDragonTombData`, `TestDragonTombGate`, `TestDragonTombRevivesFromGraveyard` (`internal/effects/dragon_tomb_test.go`), `TestPromptDragonTomb` (`internal/agent`).

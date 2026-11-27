@@ -67,6 +67,9 @@ import (
 // hooks as own_field), an attack_locked flag on every own_field / opp_field entry, and
 // ctx.lock_attack(slot) (EFX-046; on_choice of a cast decision only): the opponent's unit in slot
 // cannot attack until the end of its owner's next turn.
+// Lua API v22: v21 plus the read-only ctx.grave_cards{ name | contains | faction } (EFX-049; every
+// hook, can_cast included, since the graveyard is public): the monsters in the owner's own
+// graveyard that match, one {id, name} per distinct id, oldest first.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -262,6 +265,30 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			e.RawSetString("name", lua.LString(r.Name))
 			e.RawSetString("face_down", lua.LBool(r.FaceDown))
 			out.Append(e)
+		}
+		L.Push(out)
+		return 1
+	}))
+	ctx.RawSetString("grave_cards", L.NewFunction(func(L *lua.LState) int {
+		// EFX-049: the graveyard is public, so this read is allowed in every hook (can_cast too).
+		argCount(L, "grave_cards({name|contains|faction})", 1)
+		t, ok := L.Get(1).(*lua.LTable)
+		if !ok {
+			L.RaiseError("grave_cards: filter must be a table, got %s", L.Get(1).Type().String())
+		}
+		t.ForEach(func(k, _ lua.LValue) {
+			key, isString := k.(lua.LString)
+			if !isString || (key != "name" && key != "contains" && key != "faction") {
+				L.RaiseError("grave_cards: unknown key %s (allowed: name, contains, faction)", k.String())
+			}
+		})
+		match := filterArg(L, "grave_cards", t)
+		out := L.NewTable()
+		for _, c := range api.GraveCards(match) {
+			card := L.NewTable()
+			card.RawSetString("id", lua.LString(c.ID))
+			card.RawSetString("name", lua.LString(c.Name))
+			out.Append(card)
 		}
 		L.Push(out)
 		return 1

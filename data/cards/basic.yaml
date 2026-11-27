@@ -912,6 +912,24 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+  - id: dragon_tomb
+    no: 48
+    name: Dragon Tomb
+    name_vi: Long Mộ
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: dragon
+    printings:
+      - style: normal
+        image: dragon_tomb.webp
+      - style: foil
+        image: dragon_tomb.webp
+    effects:
+      script: dragon_tomb.lua
+      list:
+        - trigger: cast
+          text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
 tokens:
   - id: slime_token
     name: Baby Slime
