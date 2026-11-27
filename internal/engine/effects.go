@@ -177,8 +177,8 @@ type EffectAPI interface {
 	// the cast gate (CanCast); elsewhere it returns nil.
 	OwnField() []FieldUnit
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
-	// máu. It works only inside OnActivate or OnCast and only while the owner's HP is above n, so it never
-	// ends the game; anything else is an error and pays nothing.
+	// máu. It works only inside OnActivate or OnCast and only while the owner's HP is above n,
+	// so it never ends the game; anything else is an error and pays nothing.
 	PayHP(n int) error
 	// GrantExtraAttack gives the field unit running a per_turn activation one more attack this
 	// turn (Unit.ExtraAttacks). Anywhere else, or once the unit has left the field, it is an
@@ -284,15 +284,15 @@ const (
 	hookDestroyed hookKind = iota // may draw, summon tokens and offer
 	hookGraveyard                 // may draw, summon tokens and offer
 	hookOptions                   // read-only: may only look at free slots and, when private, the owner's own hand/deck
-	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard), summon a Dưới mộ source (SummonSelf) and offer the next step
+	hookChoice                    // may draw, summon tokens, summon a card from the owner's hand/deck (SummonCard), summon a Dưới mộ source (SummonSelf), offer the next step and, in a cast choice, add a counter to a chosen unit (AddCounterAt)
 	hookKill                      // may draw, summon tokens, raise its own unit's ATK and add counters to it
 	hookActivate                  // may draw, summon tokens and offer; a field source may also raise its ATK, a graveyard source summon itself (SummonSelf)
 	hookField                     // read-only: may only count the owner's own field (CountOwnField)
 	hookTurnEnd                   // may draw, summon tokens and add counters to its own unit; no offer
 	hookGate                      // read-only: may only read its own unit's counters (Counter) and Attacked
 	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
-	hookCast                      // an instant spell's cast: may draw, summon tokens, heal and offer
-	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP)
+	hookCast                      // an instant spell's cast: may draw, summon tokens, heal, pay HP (PayHP) and offer
+	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP) and the owner's own field (OwnField)
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a

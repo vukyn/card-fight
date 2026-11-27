@@ -52,7 +52,7 @@ func TestOwnFieldListsOwnUnits(t *testing.T) {
 	}
 }
 
-// Outside the three hooks the engine answers nil.
+// Outside the four hooks (choice options, on_choice, can_activate, can_cast) the engine answers nil.
 func TestOwnFieldNilElsewhere(t *testing.T) {
 	var got []FieldUnit
 	called := false

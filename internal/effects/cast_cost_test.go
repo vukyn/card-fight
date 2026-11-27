@@ -50,7 +50,7 @@ func TestAddCounterSlotInCastChoice(t *testing.T) {
 	if l.text() != "" || len(api.counterAt) != 1 || api.counterAt[0] != "growth:0" {
 		t.Fatalf("counterAt %v, log %q", api.counterAt, l.text())
 	}
-	// The one-arg form never reaches the slot path.
+	// The two-arg form never reached the source-unit AddCounter path.
 	if len(api.counters) != 0 {
 		t.Fatalf("counters %v", api.counters)
 	}
