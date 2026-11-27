@@ -4,6 +4,18 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 ⚠️ Refer to items by CODE (`EFX-001`), never by line number. A closed item's record moves here in the same commit that closes it.
 
+## Faction cards progress (`EFX-032`..`EFX-035` still open)
+
+**The eight "ready" faction cards shipped 2026-11-27** (cards no 26-33; spec `docs/superpowers/specs/2026-11-27-ready-faction-cards-design.md`, plan `docs/superpowers/plans/2026-11-27-ready-faction-cards.md`): Dragon Matriarch and Fire Dragonkin (`EFX-032`), Goblin Elder (`EFX-033`), Forest Cleric, Thornbush and Forest Rain (`EFX-034`), Knight's Page and Cavalier (`EFX-035`). The four items stay open in `TODO.md`: their other cards still need `RUL-012`, `RUL-013`, `RUL-014`, `EFX-038`, `EFX-041`..`EFX-046` and the rest. Owner decisions:
+- **Names are English, with `name_vi`:** `Dragon Matriarch` (`Rồng Mẹ`, chosen 2026-11-27), `Fire Dragonkin`, `Goblin Elder`, `Forest Cleric`, `Thornbush`, `Forest Rain`, `Knight's Page`, `Cavalier`; the rules text stays Vietnamese and names a card by its English name.
+- **`ctx.own_field()` carries `faction` (option (a), Lua API v14):** `""` for a card without a faction and always for a token. Goblin Elder needs it to tell a Goblin from a token or any other unit.
+- **Dragon Matriarch has no `can_activate` gate (ruling 2026-11-27):** the spec asked for "the owner has a free slot", but `free_slots` raises inside a gate and Lua has no field-size API, so the gate cannot be written. Activating with a full field is legal, spends the once-per-turn use and offers nothing (the Dark Elf precedent). `on_activate` offers only when a slot is free and `choice_options` re-checks. The owner has been told; `ctx.max_field()` (Lua API v15) is the possible follow-up.
+- **Goblin Elder's gate needs more than one own Goblin:** `own_field` lists the Elder itself and `can_activate` has no `self_slot`.
+- **Forest Rain's `can_cast` is HP below the maximum** (a ruling, by analogy with the healers).
+- Existing API only apart from `faction`; the pool grew from 25 to 33 cards (`TestBasicPoolHasThirtyThreeCardsNormalFirst`), none is in a shipped deck, and pack rolls take the new cards automatically.
+
+Shipped: `data/cards/basic.yaml`, `data/cards/effects/{dragon_matriarch,fire_dragonkin,goblin_elder,forest_cleric,thornbush,forest_rain,knights_page,cavalier}.lua`, `FieldUnit.Faction` + the `own_field` entry, the agent prompt (`TestPromptReadyFactionCards`), the rules guide (`docs/HowToPlay.md` + `HowToPlayDialog`).
+
 ## `EFX-037`
 
 **Lua calls are bounded by a VM instruction budget, not a 50 ms wall-clock deadline.** ~~Effect and engine tests fail under heavy machine load: the 50 ms per-call Lua deadline expires and the effect is dropped.~~

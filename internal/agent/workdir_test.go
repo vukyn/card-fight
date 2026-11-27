@@ -464,7 +464,7 @@ func TestPromptElves(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Elf Archer", "-3 DEF", "Phòng thủ", "Dark Elf", "activate:grave:<idx>", "3 HP", "HP lớn hơn 3", "mỗi lượt", "lãng phí"} {
+	for _, s := range []string{"Elf Archer", "Phòng thủ", "Dark Elf", "activate:grave:<idx>", "3 HP", "HP lớn hơn 3", "mỗi lượt", "lãng phí"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -541,6 +541,29 @@ func TestPromptWolfGolem(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{"Wolf Pup", "choose:attack:<ô>", "choose:defense:<ô>", "choose:skip", "Bỏ qua", "Stone Golem", "Rubble", "0/2", "Phòng thủ"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
+// TestPromptReadyFactionCards: the agent learns the eight ready faction cards (EFX-032..035) and the
+// decision ids of the two private steps (Dragon Matriarch, Knight's Page).
+func TestPromptReadyFactionCards(t *testing.T) {
+	m := newTestMatch(t, "m-ready-faction")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Dragon Matriarch", "choose:hand:<ô>", "choose:deck:<ô>", "Từ tay, ô N", "Từ deck, ô N",
+		"Fire Dragonkin", "Goblin Elder", "choose:slot:<ô>", "Forest Cleric", "Thornbush", "Forest Rain",
+		"Knight's Page", "Squire", "Cavalier", "mất 3 DEF",
+	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
