@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "@/types";
 import { card, FACTIONS, KEYWORDS } from "@/fixtures";
-import { costParts, hasRules, rulesLines } from "./rulesLines";
+import { costParts, flagLines, hasRules, rulesLines } from "./rulesLines";
 
 const vanilla: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
 const full: Card = {
@@ -39,6 +39,16 @@ describe("rulesLines", () => {
 		]);
 		expect(rulesLines({ ...vanilla, undying: 2 }, undefined)).toEqual(["Bất tử (2)"]);
 		expect(rulesLines({ ...vanilla, recall: true }, undefined)).toEqual(["Thu hồi"]);
+	});
+	it("puts Bay right after taunt", () => {
+		expect(rulesLines({ ...full, taunt: true, flying: true, undying: 1 }, KEYWORDS).slice(0, 4)).toEqual([
+			"Hiến tế (2) · Trả máu (3)",
+			"Khiêu khích",
+			"Bay",
+			"Bất tử (1)",
+		]);
+		expect(flagLines({ ...vanilla, flying: true }, undefined)).toEqual([{ id: "flying", text: "Bay" }]);
+		expect(hasRules({ ...vanilla, flying: true })).toBe(true);
 	});
 	it("gives nothing for a vanilla card", () => {
 		expect(rulesLines(vanilla, KEYWORDS)).toEqual([]);

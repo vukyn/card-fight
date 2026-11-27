@@ -9,6 +9,7 @@ const FALLBACK_LABEL: Record<string, string> = {
 	blood: "Trả máu",
 	self_destruct: "Tự huỷ",
 	taunt: "Khiêu khích",
+	flying: "Bay",
 	undying: "Bất tử",
 	recall: "Thu hồi",
 };
@@ -58,6 +59,7 @@ export function costSuffix(part: CostPart): string {
 export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: string; text: string }[] {
 	const out: { id: string; text: string }[] = [];
 	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
+	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
 	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
 	if (card.recall) out.push({ id: "recall", text: keywordLabel("recall", keywords) });
 	return out;
@@ -92,6 +94,7 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 export function hasRules(card: Card): boolean {
 	return (
 		!!card.taunt ||
+		!!card.flying ||
 		!!card.undying ||
 		!!card.recall ||
 		costParts(card).length > 0 ||

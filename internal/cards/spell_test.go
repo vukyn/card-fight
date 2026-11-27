@@ -50,6 +50,7 @@ func TestSpellRejectsMonsterKeys(t *testing.T) {
 		"    taunt: true\n",
 		"    undying: 1\n",
 		"    recall: true\n",
+		"    flying: true\n",
 	} {
 		_, _, _, err := LoadPool(tokenDir(t, spellCard(extra)))
 		if err == nil || !strings.Contains(err.Error(), `card "x"`) {

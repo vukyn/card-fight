@@ -209,6 +209,8 @@ const config = defineConfig({
 						blood: { text: { value: "#951f14" }, textOnDark: { value: "#ff8f80" } },
 						self_destruct: { text: { value: "#3f4653" }, textOnDark: { value: "#c4cad4" } },
 						taunt: { text: { value: "#1a4490" }, textOnDark: { value: "#8fb8ff" } },
+						// Bay: sky blue, apart from the azure of cast and the cyan of attack.
+						flying: { text: { value: "#3b5f8a" }, textOnDark: { value: "#b4cdea" } },
 						kill: { text: { value: "#8f0f3f" }, textOnDark: { value: "#ff80b0" } },
 						// Bất tử: phoenix flame orange; it also tints the field shield.
 						undying: { text: { value: "#9a3412" }, textOnDark: { value: "#fb923c" } },

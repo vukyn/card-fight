@@ -26,6 +26,8 @@ export interface Card {
   faction?: string;
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
   taunt?: boolean;
+  /** The monster flies (Bay): it may attack directly while the opponent has monsters but no taunt. Absent when false. */
+  flying?: boolean;
   /** Bất tử: how many times per turn the unit survives being destroyed in battle. Absent when 0. */
   undying?: number;
   /** Thu hồi: the unit returns to its owner's hand once its attack has resolved. Absent when false. */

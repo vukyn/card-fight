@@ -159,6 +159,7 @@ type cardYAML struct {
 	Taunt        bool           `yaml:"taunt"`
 	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-MaxUndying; 0 = none
 	Recall       bool           `yaml:"recall"`  // Thu hồi
+	Flying       bool           `yaml:"flying"`  // Bay
 	Faction      string         `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Text         string         `yaml:"text"`    // display text of an equip / environment spell
 	Equip        *equipYAML     `yaml:"equip"`
@@ -496,6 +497,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			card.Undying = c.Undying
 			card.Recall = c.Recall
+			card.Flying = c.Flying
 			if faction := strings.TrimSpace(c.Faction); faction != "" {
 				if !engine.ValidFaction(faction) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, faction)
@@ -582,6 +584,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "undying"
 	case c.Recall:
 		bad = "recall"
+	case c.Flying:
+		bad = "flying"
 	}
 	if bad != "" {
 		return false, fmt.Errorf("%s: card %q is a %s and cannot have %s", f, c.ID, kind, bad)

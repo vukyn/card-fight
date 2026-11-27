@@ -68,9 +68,10 @@ func TestTrapFactionLoaded(t *testing.T) {
 
 func TestTrapRejectsSpellAndCostKeys(t *testing.T) {
 	cases := map[string]string{
-		"cost":  "    cost: {hp: 2}\n",
-		"equip": "    equip: {atk: 1}\n",
-		"text":  "    text: \"Một dòng chữ.\"\n",
+		"cost":   "    cost: {hp: 2}\n",
+		"equip":  "    equip: {atk: 1}\n",
+		"text":   "    text: \"Một dòng chữ.\"\n",
+		"flying": "    flying: true\n",
 	}
 	for name, extra := range cases {
 		_, _, _, err := LoadPool(tokenDir(t, trapCard(extra)))

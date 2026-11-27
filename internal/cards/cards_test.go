@@ -643,6 +643,20 @@ func TestRecallParsed(t *testing.T) {
 	}
 }
 
+func TestFlyingParsed(t *testing.T) {
+	pool, _, err := poolWithCard(t, "    flying: true\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !pool["x"].Flying {
+		t.Fatal("Flying not set")
+	}
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    flying: true\n    printings: [{style: normal}]\n"
+	if _, _, err := poolWithCard(t, tok); err == nil {
+		t.Fatal("token with flying must be a load error")
+	}
+}
+
 // TestShippedUndyingRecall pins Bất tử and Thu hồi on the shipped cards (EFX-012, EFX-014).
 func TestShippedUndyingRecall(t *testing.T) {
 	pool, _, _, err := LoadPool("../../data/cards")

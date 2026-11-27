@@ -32,6 +32,12 @@ export const KEYWORDS: Keyword[] = [
     explain: "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.",
   },
   {
+    id: "flying",
+    label: "Bay",
+    color: "keyword.flying",
+    explain: "Khi đối phương có quái trên field nhưng không có quái Khiêu khích, quái này được tấn công thẳng vào HP đối phương, bỏ qua các quái đó.",
+  },
+  {
     id: "kill",
     label: "Tiêu diệt",
     color: "keyword.kill",

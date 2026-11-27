@@ -13,6 +13,7 @@ export function cardOf(info: CardInfo): Card {
 		...(info.text?.trim() && { text: info.text }),
 		...(info.cost && { cost: info.cost }),
 		...(info.taunt && { taunt: true }),
+		...(info.flying && { flying: true }),
 		...(info.undying && { undying: info.undying }),
 		...(info.recall && { recall: true }),
 		...(info.self_destruct && info.self_destruct.length > 0 && { self_destruct: info.self_destruct }),
