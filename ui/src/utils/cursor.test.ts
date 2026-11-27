@@ -477,6 +477,24 @@ describe("cursor", () => {
 			expect(back.state.mode.kind === "sacrifice" && back.state.mode.candidates).toEqual([0, 1, 2]);
 		});
 
+		it("a weighted unit completes the choice alone (RUL-014)", () => {
+			// Slot 1 counts as 2 sacrifices: {1} alone and {0,2} are the legal sets.
+			const weighted = { view: base.view, legal: [summon(1, [1]), summon(0, [0, 2]), summon(2, [0, 2])] };
+			const run = (...events: CursorEvent[]) =>
+				events.reduce(
+					(acc, e) => cursorReducer(acc.state, e, weighted),
+					{ state: cursorReducer(cursorReducer(hand0, "enter", weighted).state, "enter", weighted).state } as { state: CursorState; send?: string },
+				);
+			const start = run().state.mode;
+			expect(start.kind === "sacrifice" && start.candidates).toEqual([0, 1, 2]);
+			expect(run("right", "enter").send).toBe("summon:0:1:attack:1");
+			// Picking slot 0 rules the weighted unit out and waits for slot 2.
+			const afterZero = run("enter");
+			expect(afterZero.send).toBeUndefined();
+			expect(afterZero.state.mode.kind === "sacrifice" && afterZero.state.mode.candidates).toEqual([0, 2]);
+			expect(run("enter", "right", "enter").state.mode.kind).toBe("slot");
+		});
+
 		it("a summon with no sacrifice keeps the old flow", () => {
 			const plainCtx = { view: base.view, legal: base.legal };
 			const out = cursorReducer(cursorReducer(hand0, "enter", plainCtx).state, "enter", plainCtx);

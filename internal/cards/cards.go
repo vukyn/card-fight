@@ -175,8 +175,15 @@ type equipYAML struct {
 }
 
 type envYAML struct {
-	ATK     *int    `yaml:"atk"`
-	Faction *string `yaml:"faction"`
+	ATK             *int                 `yaml:"atk"`
+	Faction         *string              `yaml:"faction"`
+	SacrificeWeight *sacrificeWeightYAML `yaml:"sacrifice_weight"`
+}
+
+// sacrificeWeightYAML is an environment's `sacrifice_weight: {id, weight}` (RUL-014).
+type sacrificeWeightYAML struct {
+	ID     string `yaml:"id"`
+	Weight int    `yaml:"weight"`
 }
 
 // maxFieldText caps the display text of an equip / environment spell, in runes.
@@ -538,6 +545,14 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			return nil, nil, nil, fmt.Errorf("token id %q collides with a card id", id)
 		}
 	}
+	// An environment's sacrifice_weight must name a monster card of the pool (never a token).
+	for id, c := range pool {
+		if sw := c.Environment.SacrificeWeight; sw.ID != "" {
+			if target, ok := pool[sw.ID]; !ok || !target.IsMonster() {
+				return nil, nil, nil, fmt.Errorf("card %q environment.sacrifice_weight.id %q is not a monster card", id, sw.ID)
+			}
+		}
+	}
 	return pool, meta, tokens, nil
 }
 
@@ -676,6 +691,16 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 			return err
 		}
 		card.Environment.Faction = faction
+	}
+	if sw := c.Environment.SacrificeWeight; sw != nil {
+		id := strings.TrimSpace(sw.ID)
+		if id == "" {
+			return fmt.Errorf("%s: card %q environment.sacrifice_weight needs an id", f, c.ID)
+		}
+		if sw.Weight < 2 || sw.Weight > engine.MaxSacrificeWeight {
+			return fmt.Errorf("%s: card %q environment.sacrifice_weight.weight %d out of range 2-%d", f, c.ID, sw.Weight, engine.MaxSacrificeWeight)
+		}
+		card.Environment.SacrificeWeight = engine.SacrificeWeight{ID: id, Weight: sw.Weight}
 	}
 	return nil
 }

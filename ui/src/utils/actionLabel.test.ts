@@ -47,4 +47,10 @@ describe("actionLabel", () => {
 		expect(actionLabel(summon)).toBe("Summon (tấn công) (Hiến tế 2)");
 		expect(actionLabel(act("summon", { stance: "defense" }), { ...card, cost: { hp: 4 } })).toBe("Summon (phòng thủ) (Trả máu 4)");
 	});
+
+	it("a weighted sacrifice (RUL-014) still shows the card's Hiến tế cost, not the slot count", () => {
+		const summon = act("summon", { hand_idx: 0, stance: "attack", sacrifice: [1] });
+		const card = { id: "dragon", name: "Dragon", atk: 5, def: 5, cost: { sacrifice: 2 } };
+		expect(actionLabel(summon, card)).toBe("Summon (tấn công) (Hiến tế 2)");
+	});
 });

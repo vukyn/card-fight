@@ -39,7 +39,8 @@ export function actionLabel(a: Action, card?: Card): string {
 
 function costSuffix(a: Action, card?: Card): string {
 	const parts: string[] = [];
-	if (a.sacrifice && a.sacrifice.length > 0) parts.push(`Hiến tế ${a.sacrifice.length}`);
+	// The card's printed cost wins: a weighted unit (RUL-014) may pay it with fewer slots.
+	if (a.sacrifice && a.sacrifice.length > 0) parts.push(`Hiến tế ${card?.cost?.sacrifice ?? a.sacrifice.length}`);
 	if (card?.cost?.hp) parts.push(`Trả máu ${card.cost.hp}`);
 	return parts.length > 0 ? ` (${parts.join(" · ")})` : "";
 }

@@ -194,9 +194,9 @@ func (g *Game) activate(p PlayerID, act *Action) {
 
 // summonActions lists every summon p may make this turn: nil once the turn's summon is used.
 // A spell is never summoned.
-// A card's HP cost needs more HP than it costs; its sacrifice cost needs that many of p's
-// monsters (tokens count), and the card may then take any slot empty once they are gone.
-// Order: hand index, sacrifice set (lexicographic over ascending slots), slot, stance, so a
+// A card's HP cost needs more HP than it costs; its sacrifice cost needs p's monsters whose weights
+// (sacrificeWeight; tokens count 1) add up to it, and the card may then take any slot empty once they are gone.
+// Order: hand index, sacrifice set (minimal sets by size, then lexicographic), slot, stance, so a
 // free card lists exactly as before costs existed.
 func (g *Game) summonActions(p PlayerID) []Action {
 	if g.summoned {
@@ -234,7 +234,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 				}
 			}
 		}
-		for _, set := range combinations(candidates, c.Cost.Sacrifice) {
+		for _, set := range g.sacrificeSets(p, candidates, c.Cost.Sacrifice) {
 			// A sacrifice set must leave a matching monster on the field.
 			if len(matching) > 0 && !slices.ContainsFunc(matching, func(s int) bool { return !slices.Contains(set, s) }) {
 				continue
@@ -256,6 +256,44 @@ func (g *Game) summonActions(p PlayerID) []Action {
 		}
 	}
 	return acts
+}
+
+// sacrificeWeight is how many sacrifices p's unit in slot counts toward a Hiến tế cost: the
+// Weight of p's own environment when its SacrificeWeight names the unit's card (never a token),
+// else 1 (RUL-014).
+func (g *Game) sacrificeWeight(p PlayerID, slot int) int {
+	u := g.fields[p][slot]
+	if env := g.envs[p]; env != nil && u != nil && !u.Card.Token {
+		if sw := env.Environment.SacrificeWeight; sw.Weight > 1 && sw.ID == u.Card.ID {
+			return sw.Weight
+		}
+	}
+	return 1
+}
+
+// sacrificeSets lists the sets of candidate slots that pay a Hiến tế cost of n: total weight
+// >= n with no spare unit (dropping any one leaves less than n), so a weight-2 unit may pay
+// a cost of 1 alone and the listing never grows past the minimal sets. Order: by size, then
+// lexicographic; with every weight 1 it is exactly combinations(candidates, n).
+func (g *Game) sacrificeSets(p PlayerID, candidates []int, n int) [][]int {
+	if n <= 0 {
+		return [][]int{nil}
+	}
+	var out [][]int
+	for k := 1; k <= min(n, len(candidates)); k++ {
+		for _, set := range combinations(candidates, k) {
+			total, least := 0, MaxSacrificeWeight
+			for _, s := range set {
+				w := g.sacrificeWeight(p, s)
+				total += w
+				least = min(least, w)
+			}
+			if total >= n && total-least < n {
+				out = append(out, set)
+			}
+		}
+	}
+	return out
 }
 
 // combinations lists every k-element subset of the ascending slots, each ascending, in

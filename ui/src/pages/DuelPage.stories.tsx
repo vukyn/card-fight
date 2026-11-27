@@ -357,6 +357,26 @@ export const SacrificeSummon: Story = {
 	},
 };
 
+/**
+ * A unit that counts as 2 sacrifices (`RUL-014`, a Dragon Egg under Dragon Sanctuary): slot 1 pays
+ * Hiến tế 2 alone, so the hint names the cost instead of a count, and one Enter on it sends.
+ */
+export const SacrificeWeighted: Story = {
+	play: async ({ canvasElement }) => {
+		const hand = costly.me.hand?.map((card, i) => (i === 0 ? { ...card, cost: { sacrifice: 2 } } : card));
+		await connect(snapshot({ ...costly, me: { ...costly.me, hand } }, [costlySummon(1, [1]), costlySummon(0, [0, 2]), costlySummon(2, [0, 2])]));
+		const canvas = within(canvasElement);
+
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await expect(within(menu).getAllByText(/Hiến tế 2/).length).toBeGreaterThan(0);
+		await userEvent.keyboard("{Enter}");
+		await canvas.findByText(/Chọn quái để hiến tế \(cần 2 vật hiến tế\)/);
+		await userEvent.keyboard("{ArrowRight}{Enter}");
+		await waitFor(() => expect(plays()).toEqual(["summon:0:1:attack:1"]));
+	},
+};
+
 /** Esc in the sacrifice step sends nothing and shows the stance menu again. */
 export const SacrificeEscape: Story = {
 	play: async ({ canvasElement }) => {

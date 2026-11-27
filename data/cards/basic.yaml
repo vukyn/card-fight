@@ -849,6 +849,26 @@ cards:
         image: celestial_dragonkin.webp
       - style: foil
         image: celestial_dragonkin.webp
+  - id: dragon_sanctuary
+    no: 45
+    name: Dragon Sanctuary
+    name_vi: Thánh Địa Loài Rồng
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: dragon
+    environment:
+      atk: 1
+      faction: dragon
+      sacrifice_weight: { id: dragon_egg, weight: 2 }
+    text: "Mọi quái Phe Rồng trên sân +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế."
+    printings:
+      - style: normal
+        image: dragon_sanctuary.webp
+      - style: foil
+        image: dragon_sanctuary.webp
+      - style: fullart
+        image: dragon_sanctuary.webp
 tokens:
   - id: slime_token
     name: Baby Slime

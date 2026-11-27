@@ -36,6 +36,7 @@ func TestFactionLoaded(t *testing.T) {
 		// the five ready cards' instants (EFX-032, EFX-033, EFX-035)
 		"dragon_heart": "dragon", "goblin_rally": "goblin", "knighting_ceremony": "knight",
 		"celestial_dragonkin": "dragon", // Bay (RUL-013)
+		"dragon_sanctuary":    "dragon", // an environment with a sacrifice weight (RUL-014)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

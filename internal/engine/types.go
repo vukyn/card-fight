@@ -74,7 +74,20 @@ type EquipStats struct {
 type EnvStats struct {
 	ATK     int    `json:"atk"`
 	Faction string `json:"faction,omitempty"`
+	// SacrificeWeight makes the env owner's monsters of one card id count more than 1 toward a
+	// Hiến tế cost (RUL-014); zero = none.
+	SacrificeWeight SacrificeWeight `json:"sacrifice_weight,omitzero"`
 }
+
+// SacrificeWeight: each of the env owner's field monsters whose card id is ID (never a token)
+// counts Weight sacrifices toward a Hiến tế cost.
+type SacrificeWeight struct {
+	ID     string `json:"id"`
+	Weight int    `json:"weight"`
+}
+
+// MaxSacrificeWeight caps SacrificeWeight.Weight.
+const MaxSacrificeWeight = 3
 
 // Card types and spell kinds.
 const (

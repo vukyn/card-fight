@@ -390,14 +390,14 @@ export function cursorReducer(
 			if (!step || step.mode.kind !== "sacrifice") return { state: browse(anchor(mode.menuAt, stops)) };
 			const slot = mode.candidates[mode.idx];
 			const has = mode.chosen.includes(slot);
-			if (!has && mode.chosen.length >= step.mode.need) return { state: s };
 			const chosen = has ? mode.chosen.filter((x) => x !== slot) : uniqueSorted([...mode.chosen, slot]);
 			const grown = sacrificeStep(mode.handIdx, mode.stance, mode.menuAt, chosen, ctx.legal);
 			// No legal set holds this choice: ignore the pick rather than stall on a full selection.
 			if (!grown || grown.mode.kind !== "sacrifice") return { state: has ? browse(anchor(mode.menuAt, stops)) : s };
 			const at = Math.max(grown.mode.candidates.indexOf(slot), 0);
 			const next: CursorState = { pos: { row: "myField", idx: grown.mode.candidates[at] }, mode: { ...grown.mode, idx: at, chosen } };
-			if (chosen.length !== grown.mode.need) return { state: next };
+			// Complete once the choice is exactly a legal set: legal sets are minimal (RUL-014), so none
+			// holds another and a complete choice can never grow into a bigger legal one.
 			const matching = summonsOf(mode.handIdx, mode.stance, ctx.legal).filter((a) => sameSlots(a.sacrifice, chosen));
 			if (matching.length === 0) return { state: next };
 			if (matching.length === 1) return { state: browse(mode.menuAt), send: matching[0].id };

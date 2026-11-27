@@ -289,3 +289,47 @@ func TestEquipNeedsAGrant(t *testing.T) {
 		}
 	}
 }
+
+// sanctuaryYAML is a monster "egg" plus an environment "x" whose sacrifice_weight line is sw.
+func sanctuaryYAML(sw string) string {
+	return fieldSpell("environment", "    environment: {atk: 1"+sw+"}\n", textLine) + `  - id: egg
+    no: 2
+    name: Egg
+    atk: 0
+    def: 1
+    rarity: common
+    printings: [{style: normal}]
+`
+}
+
+func TestEnvironmentSacrificeWeightLoaded(t *testing.T) {
+	pool, _, _, err := LoadPool(tokenDir(t, sanctuaryYAML(", sacrifice_weight: {id: egg, weight: 2}")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["x"].Environment.SacrificeWeight; got != (engine.SacrificeWeight{ID: "egg", Weight: 2}) {
+		t.Fatalf("sacrifice_weight = %+v", got)
+	}
+}
+
+func TestEnvironmentSacrificeWeightValidated(t *testing.T) {
+	cases := map[string]string{
+		"weight 1":      ", sacrifice_weight: {id: egg, weight: 1}",
+		"weight 4":      ", sacrifice_weight: {id: egg, weight: 4}",
+		"no weight":     ", sacrifice_weight: {id: egg}",
+		"no id":         ", sacrifice_weight: {weight: 2}",
+		"unknown card":  ", sacrifice_weight: {id: nope, weight: 2}",
+		"names a spell": ", sacrifice_weight: {id: x, weight: 2}",
+		"names a token": ", sacrifice_weight: {id: slime_token, weight: 2}",
+	}
+	for name, sw := range cases {
+		_, _, _, err := LoadPool(tokenDir(t, sanctuaryYAML(sw)+slimeTokenYAML))
+		if err == nil || !strings.Contains(err.Error(), `"x"`) {
+			t.Errorf("%s: err = %v", name, err)
+		}
+	}
+	// strict decoding refuses an unknown key
+	if _, _, _, err := LoadPool(tokenDir(t, sanctuaryYAML(", sacrifice_weight: {id: egg, weight: 2, bogus: 1}"))); err == nil {
+		t.Error("unknown subkey loaded")
+	}
+}
