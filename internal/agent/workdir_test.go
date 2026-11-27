@@ -651,3 +651,23 @@ func TestPromptFieldSpells(t *testing.T) {
 		t.Error("prompt still says a spell never sits on the field")
 	}
 }
+
+func TestPromptTraps(t *testing.T) {
+	m := newTestMatch(t, "m-traps")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"`set:<hand>`", "Lá Bẫy", "Khi bị tấn công", "`choose:trap:<ô>`", "`choose:skip`", "không kích hoạt trong lượt úp",
+		"Ancient Oath", "`attacker_mod`", "wait_for_my_turn", "`cast:*`, `set:*`",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

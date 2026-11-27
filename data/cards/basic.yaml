@@ -671,6 +671,23 @@ cards:
         image: knights_shield.webp
       - style: foil
         image: knights_shield.webp
+  - id: ancient_oath
+    no: 35
+    name: Ancient Oath
+    name_vi: Lời Thề Cổ Xưa
+    type: trap
+    rarity: rare
+    faction: dragon
+    effects:
+      script: ancient_oath.lua
+      list:
+        - trigger: attacked
+          text: "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó."
+    printings:
+      - style: normal
+        image: ancient_oath.webp
+      - style: foil
+        image: ancient_oath.webp
 tokens:
   - id: slime_token
     name: Baby Slime

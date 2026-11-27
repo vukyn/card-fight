@@ -55,3 +55,27 @@ func TestTrapValidated(t *testing.T) {
 		t.Error("a token with type: trap loaded")
 	}
 }
+
+func TestTrapFactionLoaded(t *testing.T) {
+	pool, _, _, err := LoadPool(tokenDir(t, trapCard("    faction: dragon\n")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["x"].Faction; got != "dragon" {
+		t.Fatalf("faction = %q, want dragon", got)
+	}
+}
+
+func TestTrapRejectsSpellAndCostKeys(t *testing.T) {
+	cases := map[string]string{
+		"cost":  "    cost: {hp: 2}\n",
+		"equip": "    equip: {atk: 1}\n",
+		"text":  "    text: \"Một dòng chữ.\"\n",
+	}
+	for name, extra := range cases {
+		_, _, _, err := LoadPool(tokenDir(t, trapCard(extra)))
+		if err == nil || !strings.Contains(err.Error(), `card "x"`) {
+			t.Errorf("%s: err = %v, want a load error naming card \"x\"", name, err)
+		}
+	}
+}
