@@ -118,6 +118,10 @@ func (g *Game) answer(actionID string) {
 		g.answerTrap(id)
 		return
 	}
+	if g.pendingSummon != nil {
+		g.answerSummonTrap(id)
+		return
+	}
 	if g.effects != nil {
 		queued := g.offers
 		g.offers = nil

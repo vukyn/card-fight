@@ -80,6 +80,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerAttack:        hookAttack,
 	cards.TriggerCast:          hookCast,
 	cards.TriggerAttacked:      hookTrap,
+	cards.TriggerOppSummon:     hookTrap,
 	cards.TriggerHeal:          hookHeal,
 }
 
@@ -221,8 +222,8 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
 	}
-	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) {
-		return fmt.Errorf("script defines %s but the card lists no %s effect", hookTrapGate, cards.TriggerAttacked)
+	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) {
+		return fmt.Errorf("script defines %s but the card lists no %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -475,7 +476,65 @@ func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card eng
 	return mod
 }
 
+// CanTriggerSummon runs an opp_summon trap's optional can_trigger gate for the opponent's Triệu
+// hồi thường (EFX-033), with the same rules as CanTrigger: no hook is open, an error or a
+// non-boolean is closed. ctx.event is { summoned = {slot, id, name, faction, atk} }.
+func (r *Runner) CanTriggerSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.SummonInfo) bool {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return true
+	}
+	open := false
+	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.tokens, hookTrapGate, cards.TriggerOppSummon, api, owner, card)
+		setSummonEvent(L, ctx, ev)
+		return []lua.LValue{ctx}
+	}, func(L *lua.LState) error {
+		v, ok := L.Get(-1).(lua.LBool)
+		if !ok {
+			return fmt.Errorf("must return a boolean, got %s", L.Get(-1).String())
+		}
+		open = bool(v)
+		return nil
+	})
+	if errors.Is(err, errNoHook) {
+		return true
+	}
+	if err != nil {
+		r.logLimitedErr(card, s, hookTrapGate, err)
+		return false
+	}
+	return open
+}
+
+// OnTriggerSummon runs an opp_summon trap's on_trigger hook and returns what happens to the
+// summoned monster: { summoned = "return" | "destroy" }, or {} for nothing. Any other result, a
+// script error or the deadline is logged (rate-limited) and does nothing. It is read-only: the
+// engine applies the result.
+func (r *Runner) OnTriggerSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.SummonInfo) engine.SummonTrapResult {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return engine.SummonTrapResult{}
+	}
+	var res engine.SummonTrapResult
+	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerOppSummon, api, owner, card)
+		setSummonEvent(L, ctx, ev)
+		return []lua.LValue{ctx}
+	}, func(L *lua.LState) error {
+		v, err := summonTrapResult(L.Get(-1))
+		res = v
+		return err
+	})
+	if err != nil {
+		r.logLimitedErr(card, s, hookTrap, err)
+		return engine.SummonTrapResult{}
+	}
+	return res
+}
+
 var _ engine.TrapEffects = (*Runner)(nil)
+var _ engine.SummonTrapEffects = (*Runner)(nil)
 var _ engine.SummonEffects = (*Runner)(nil)
 
 // OnHeal runs the card's on_heal hook after its owner gained amount HP (engine.HealEffects),

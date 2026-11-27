@@ -20,7 +20,7 @@ func TestKeywordsEndpoint(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		t.Fatal(err)
 	}
-	if resp.StatusCode != 200 || len(out) != 22 || out[0]["label"] != "Bị phá" || out[1]["label"] != "Xuống mộ" {
+	if resp.StatusCode != 200 || len(out) != 23 || out[0]["label"] != "Bị phá" || out[1]["label"] != "Xuống mộ" {
 		t.Fatalf("status=%d out=%v", resp.StatusCode, out)
 	}
 	for _, k := range out {

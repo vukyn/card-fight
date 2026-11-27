@@ -4,7 +4,7 @@ The full record of every finished item in [`TODO.md`](../TODO.md): what shipped,
 
 ⚠️ Refer to items by CODE (`EFX-001`), never by line number. A closed item's record moves here in the same commit that closes it.
 
-## Faction cards progress (`EFX-032` closed 2026-11-27; `EFX-033`..`EFX-035` still open)
+## Faction cards progress (`EFX-032`, `EFX-033` closed 2026-11-27; `EFX-034`, `EFX-035` still open)
 
 **The eight "ready" faction cards shipped 2026-11-27** (cards no 26-33; spec `docs/superpowers/specs/2026-11-27-ready-faction-cards-design.md`, plan `docs/superpowers/plans/2026-11-27-ready-faction-cards.md`): Dragon Matriarch and Fire Dragonkin (`EFX-032`), Goblin Elder (`EFX-033`), Forest Cleric, Thornbush and Forest Rain (`EFX-034`), Knight's Page and Cavalier (`EFX-035`). The four items stay open in `TODO.md`: their other cards still need `RUL-012`, `RUL-013`, `RUL-014`, `EFX-038`, `EFX-041`..`EFX-046` and the rest. Owner decisions:
 - **Names are English, with `name_vi`:** `Dragon Matriarch` (`Rồng Mẹ`, chosen 2026-11-27), `Fire Dragonkin`, `Goblin Elder`, `Forest Cleric`, `Thornbush`, `Forest Rain`, `Knight's Page`, `Cavalier`; the rules text stays Vietnamese and names a card by its English name.
@@ -61,7 +61,14 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Then Tim rồng (`EFX-042` shipped; Shipped 2026-11-27, no 40), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped; Shipped 2026-11-27, no 39) and `RUL-014` (Thánh địa loài rồng).
 3. Lời thề cổ xưa shipped as Ancient Oath (2026-11-27, `RUL-012`).
 
-#### Phe Goblin (EFX-033, still open)
+#### Phe Goblin (EFX-033, closed 2026-11-27)
+
+**The summon trap window and Goblin Trap (2026-11-27, Lua API v23).** Bẫy goblin shipped as Goblin Trap (no 49, `goblin_trap`, Bẫy Goblin, rare trap, Phe Goblin), the last of the six approved Goblin cards; its art `goblin_trap.webp` (normal, foil, record `data/cards/art/goblin_trap.md`) closed the item on 2026-11-27.
+- **New trap trigger** `opp_summon` = "Khi đối thủ Triệu hồi thường" (keyword plum `keyword.opp_summon`). Right after a Triệu hồi thường (cost paid, sacrifices in the graveyard), the opponent's firable `opp_summon` traps open the same private window as an attack trap (`window: "trap"`, `trap:<zone>` / `skip`, 45 s human timeout); Triệu hồi ĐB, tokens and effect placements never open it. Engine: `pendingSummon`, `openSummonWindow`, `answerSummonTrap`, optional interface `SummonTrapEffects`.
+- **Owner decisions (2026-11-27):** the window comes **before** the summoned monster's own Khi được Triệu hồi thường (a returned or destroyed Baby Goblin calls nothing); a returned monster goes to a **random hand position like Thu hồi** (`returnToHand`, now shared with `recall`, `hand_idx` for the owner only). Earlier decisions stand: any monster, any ATK; any deck may run it; destroy instead of return only beside a Phe Goblin monster of the trap's owner; the turn's summon stays used.
+- **Lua:** `ctx.event = { summoned = {slot, id, name, faction, atk} }`; `on_trigger` returns `{ summoned = "return" | "destroy" }` or `{}` (anything else is logged, nothing happens); the engine applies it only if the same unit is still in its slot and the game is not over. A destroy goes through `destroy` (Bị phá, graveyard, Xuống mộ; Bất tử does not stop it).
+- **Rulings (mine):** `ctx.own_field()` / `ctx.opp_field()` now answer in both trap hooks (the field is public; Goblin Trap reads its owner's Goblins; `TestTrapHooksGettersAnswer` used to assert the refusal and was changed); a token never counts as a Goblin (it has no faction); the summon window emits no `declare` (the `summon` event already names the monster; the dialog reads it); rarity rare and two printings (normal, foil) like Ancient Oath; keyword colour plum, a darker neighbour of the trap tone.
+- Guards: `internal/engine/summon_trap_test.go`, `internal/effects/summon_trap_test.go`, `internal/effects/goblin_trap_test.go`, `TestPromptTraps`, stories `Duel/DecisionDialog` `SummonTrapWindow`, `Help/HowToPlayDialog` `Keywords`.
 
 Old title: `EFX-033` **Phe Goblin: Scout, Warrior, Queen, King, 4 cards (12 copies).**
 

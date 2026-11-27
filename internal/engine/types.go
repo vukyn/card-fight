@@ -221,6 +221,7 @@ const (
 	TriggerAttacked      = "attacked"       // Khi bị tấn công: a set trap, when the opponent attacks
 	TriggerSummoned      = "summoned"       // Khi được Triệu hồi thường: a monster placed by a normal summon
 	TriggerHeal          = "heal"           // Khi hồi máu: a field monster, whenever its owner heals
+	TriggerOppSummon     = "opp_summon"     // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
 )
 
 // SelfDestructConditions lists every valid condition.

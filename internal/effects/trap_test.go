@@ -119,7 +119,6 @@ func TestTrapHooksReadOnly(t *testing.T) {
 func TestTrapHooksGettersAnswer(t *testing.T) {
 	const body = `local n = ctx.owner_hp() + ctx.max_hp() + ctx.max_field() + #ctx.spell_cards() + ctx.hand_count()
   if n ~= 7 + 30 + 4 + 1 + 2 then error("sum " .. n) end
-  if ctx.own_field ~= nil and pcall(ctx.own_field) then error("own_field answered") end
   if pcall(ctx.has_card, "hand", "x") then error("has_card answered") end
   if pcall(ctx.hand_cards, {}) then error("hand_cards answered") end`
 	r, l := loadTrap(t, "function can_trigger(ctx)\n  "+body+"\n  return true\nend\nfunction on_trigger(ctx)\n  "+body+"\n  return {attacker_atk = -1}\nend")

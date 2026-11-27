@@ -70,7 +70,7 @@ func matchID(r *http.Request) string {
 type noInput struct{}
 
 type playInput struct {
-	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:1:attack (hand card 0 into field slot 1, which is empty or freed by a sacrifice), cast:<hand> (cast a spell card from your hand), cast:<hand>:<slot> (cast an equip spell onto your monster in that slot), set:<hand> (set a trap card face down in your lowest free Phép/Bẫy zone), choose:trap:<zone> / choose:skip (answer a trap window) or end_turn"`
+	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:1:attack (hand card 0 into field slot 1, which is empty or freed by a sacrifice), cast:<hand> (cast a spell card from your hand), cast:<hand>:<slot> (cast an equip spell onto your monster in that slot), set:<hand> (set a trap card face down in your lowest free Phép/Bẫy zone), choose:trap:<zone> / choose:skip (answer a trap window: an attack on you, or the opponent's normal summon) or end_turn"`
 	Reason   string `json:"reason" jsonschema:"one sentence explaining why you chose this action"`
 }
 

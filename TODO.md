@@ -58,7 +58,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-030` | done | Wolf Pup: Bị phá, special-summon another Wolf Pup from the deck in one private step (Lua only) |
 | `EFX-031` | done | Stone Golem: Bị phá, special-summon 2 "Đá vụn" 0/2 tokens in defense (Lua + token data; no token art yet) |
 | `EFX-032` | done | Phe Rồng: all 8 approved cards shipped with art (11 cards in the faction), closed 2026-11-27 |
-| `EFX-033` | open | Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window) |
+| `EFX-033` | done | Phe Goblin: all 6 approved cards shipped with art, the last being Goblin Trap with a summon trap window (Lua API v23), closed 2026-11-27 |
 | `EFX-034` | open | Phe Rừng: 3 of 8 approved cards still to ship (Mê cung rừng rậm `RUL-015` + `EFX-046`, Hạt giống sự sống `EFX-048`, Bẫy dây leo needs cancel-attack and stance effects); Rễ quấn shipped as Binding Roots (no 47) |
 | `EFX-035` | open | Phe Hiệp sĩ: 1 of 6 approved cards still to ship (Lời thách đấu needs attack redirection) |
 | `EFX-036` | done | Umbrella for the effect-API gaps left from `EFX-002`, closed 2026-11-26: split into `EFX-038`, `EFX-039`, `EFX-040` |
@@ -157,7 +157,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **Spell cards (Lá Phép).** A spell is cast from the hand in Main 1 / Main 2 (`cast:<hand>`), uses no summon and has no per-turn limit, and each side has a row of 3 Phép/Bẫy zones plus one environment zone. An instant spell runs a Lua `on_cast` and goes to the graveyard (Lục túi discards then draws 2; Gió lốc destroys any spell on the field through a public choice); an equip (Kiếm sắt, +2 ATK) sits in a zone tied to one of your monsters and goes to the graveyard when that monster leaves the field; an environment (Rừng cổ thụ, +1 ATK to Rừng monsters) takes the side's environment zone and replaces the old one. The bonuses are part of every ATK the engine reads. The UI draws the zones as strips, the equip is cast through a target step, and the agent prompt and `play` description cover it all (`RUL-011`).
 
-**Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. The agent prompt and the `play` description cover it (`RUL-012`).
+**Trap cards (Lá Bẫy).** A trap is set face down from the hand in Main 1 / Main 2 (`set:<hand>`) into the lowest free Phép/Bẫy zone; the opponent sees only a blank face-down card, in the views, the `set` event and Gió lốc's choice. When the opponent declares an attack on you and a set trap (not set this turn) can answer it, the engine pauses before the battle and asks you privately whether to fire it (`choose:trap:<zone>` or `skip`); a human that does not answer in 45 s skips. One trap per attack, no chains; a fired trap goes to the graveyard and the attack resumes with its effect. Ancient Oath (Lời Thề Cổ Xưa) is the first: an attack on your Rồng monster loses 3 ATK for that battle. A trap can also answer the opponent's Triệu hồi thường, before that monster's own effect: Goblin Trap sends it back to the hand, or destroys it beside a Goblin (`EFX-033`). The agent prompt and the `play` description cover it (`RUL-012`).
 
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
@@ -188,26 +188,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Partly shipped by `RUL-012` (2026-11-27):** a trap response window already auto-skips after 45 s for the human seat (`match.TrapWindowTimeout`); every other decision still waits forever.
       **Open question:** a decision with no `Bỏ qua` option (Dark Elf's slot step, the stance steps). Pick its first option, or never time it out? Needs an owner answer before it is built.
       → `internal/engine/effects.go`, `internal/match`, `ui/src/components/DecisionDialog`.
-
-- [ ] `EFX-033` **Phe Goblin: 1 of 6 approved cards still to ship (Bẫy goblin needs a summon window).**
-      Goblin già làng (Goblin Elder) shipped 2026-11-27 with the ready faction cards (`EFX-033`), Làng goblin (Goblin Village, no 36) with `EFX-044` and Baby Goblin (no 37) with `EFX-039` / `EFX-043`; Rìu Goblin (Goblin Axe, no 41) and Hiệu triệu khẩn cấp (Goblin Rally, no 42) shipped on 2026-11-27 as well; the rest of the history is in `docs/decisions.md`.
-
-      **Still to ship (owner-approved 2026-11-27, all `faction: goblin`; stats and rarities are my proposal):**
-
-      | card | type | stats / rarity | text | engine |
-      | --- | --- | --- | --- | --- |
-      | **Bẫy goblin** | trap | rare | Khi đối thủ Triệu hồi thường một quái: quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay. | the trap machinery shipped (`RUL-012`) but only for an attack declared on you: needs a **summon window** (a response window on a Triệu hồi thường, not built; `EFX-039`'s `summoned` trigger fires after the summon and cannot answer it) (`EFX-043`, the term, shipped) |
-
-      **Owner decisions (2026-11-27):**
-      - **Bẫy goblin blocks any monster, with no ATK limit.**
-        - It is tagged Phe Goblin, but **any deck may run it**: a faction never limits deck building.
-        - Only a deck with a Phe Goblin monster on the field gets "destroyed" instead of "back to hand".
-        - "The summon is still used up" is not written on the card: a Triệu hồi thường always uses it.
-
-      **Build order of what remains:**
-      1. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
-
-      Each new card needs art and its prompt record.
 
 - [ ] `EFX-034` **Phe Rừng: 3 of 8 approved cards still to ship (Mê cung rừng rậm waits on `RUL-015` + `EFX-046`, Hạt giống sự sống on `EFX-048`, Bẫy dây leo on cancel-attack and stance effects).**
       Tu sĩ rừng (Forest Cleric), Bụi gai (Thornbush) and Mưa rừng (Forest Rain) shipped 2026-11-27 with the ready faction cards (`EFX-034`), Thần rừng as Sylvan Sovereign (no 38) with `EFX-045`, and Rễ quấn as Binding Roots (no 47) with `EFX-038`; the rest of the history is in `docs/decisions.md`.

@@ -16,7 +16,8 @@ export interface DecisionDialogProps {
 	onChoose(id: string): void;
 	/** Where focus goes when the dialog closes (the table root). */
 	finalFocusEl?: () => HTMLElement | null;
-	/** A trap window: the `declare` event of the attack it answers, named in one line. */
+	/** A trap window: the event it answers, named in one line: the `declare` of an attack, or the `summon` of a
+	 * Triệu hồi thường when the window's trigger is `opp_summon` (EFX-033). */
 	declare?: GameEvent;
 	/** A trap window: when the server skips it for you (unix ms); no countdown when absent. */
 	deadline?: number;
@@ -69,6 +70,8 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 	// The option holding focus; a trap window shows the card it fires.
 	const [focusedId, setFocusedId] = useState<string>();
 	const trapWindow = shown?.window === "trap";
+	// A summon trap's window (EFX-033) answers a Triệu hồi thường, not an attack.
+	const summonWindow = trapWindow && shown?.trigger === "opp_summon";
 	const firstTrap = shown?.options.find((option) => option.id.startsWith("trap:"))?.id;
 	const detailCard = trapWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : shown?.card;
 
@@ -106,11 +109,13 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
 							<Dialog.Title>
-								{shown && (trapWindow ? "Phản hồi đòn tấn công" : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+								{shown && (summonWindow ? "Phản hồi Triệu hồi thường" : trapWindow ? "Phản hồi đòn tấn công" : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
 							</Dialog.Title>
 							{trapWindow && declare?.card && (
 								<Text data-declare fontSize="sm" color="panel.muted">
-									{declare.card.name} → {declare.target ? declare.target.name : "bạn (tấn công trực tiếp)"}
+									{summonWindow
+										? `${declare.card.name} được Triệu hồi thường`
+										: `${declare.card.name} → ${declare.target ? declare.target.name : "bạn (tấn công trực tiếp)"}`}
 								</Text>
 							)}
 						</Dialog.Header>

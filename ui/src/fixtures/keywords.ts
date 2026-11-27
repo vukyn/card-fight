@@ -93,4 +93,10 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.attacked",
     explain: "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
   },
+  {
+    id: "opp_summon",
+    label: "Khi đối thủ Triệu hồi thường",
+    color: "keyword.opp_summon",
+    explain: "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
+  },
 ];
