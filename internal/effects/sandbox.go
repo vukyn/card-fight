@@ -84,6 +84,9 @@ import (
 // Lua API v27: v26 plus two keys of an attacked trap's on_trigger result (EFX-034): cancel = true
 // cancels the attack (it counts as made, nothing of it runs) and attacker_stance = "defense",
 // only with cancel, sends the attacker to Phòng thủ. A cancel takes no attacker_atk and no redirect.
+// Lua API v30: v29 plus ctx.destroy_all_monsters() in on_cast (EFX-055, Cataclysm: every unit on
+// both fields, the caster's side first, by effect, so an Arcane Ward unit stays) and an
+// effect_immune flag on every own_field / opp_field entry.
 // Lua API v28: the on_turn_start hook (EFX-050).
 // Lua API v29: v28 plus ctx.sacrifice_self() in on_activate as per_turn (EFX-055, Wandering
 // Scholar): the activating field unit sacrifices itself directly, once, with no decision.
@@ -555,6 +558,19 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		L.Push(lua.LNumber(api.MaxField()))
 		return 1
 	}))
+	// destroy_all_monsters (v30, EFX-055 Cataclysm): only in on_cast; returns the number destroyed.
+	ctx.RawSetString("destroy_all_monsters", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "destroy_all_monsters()", 0)
+		if hook != hookCast {
+			L.RaiseError("destroy_all_monsters is only allowed in %s, not in %s", hookCast, shown)
+		}
+		n, err := api.DestroyAllMonsters()
+		if err != nil {
+			L.RaiseError("destroy_all_monsters: %v", err)
+		}
+		L.Push(lua.LNumber(n))
+		return 1
+	}))
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)
 		// on_activate as per_turn too (EFX-055, Wandering Scholar): the source is on the field.
@@ -583,6 +599,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 				e.RawSetString("def", lua.LNumber(u.DEF))
 				e.RawSetString("faction", lua.LString(u.Faction))
 				e.RawSetString("attack_locked", lua.LBool(u.AttackLocked))
+				e.RawSetString("effect_immune", lua.LBool(u.EffectImmune))
 				out.Append(e)
 			}
 			L.Push(out)

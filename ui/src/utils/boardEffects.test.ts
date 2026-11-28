@@ -171,6 +171,19 @@ describe("boardEffects", () => {
 			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") },
 		]);
 	});
+	it("an Arcane Ward save marks the warded slot (EFX-055)", () => {
+		const before = view({ field: [unit("knight")] }, { field: [null, unit("archer")] });
+		const step: Step = {
+			entries: [ev(1, { type: "ward", player: 1, card: card("archer"), slot: 1 }), ev(2, { type: "ward", player: 0, card: card("knight"), slot: 0 })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "ward", at: { row: "oppField", idx: 1 } },
+			{ kind: "ward", at: { row: "myField", idx: 0 } },
+		]);
+	});
 	it("a return carries the hand index its owner was told; without it the field is absent", () => {
 		const before = view({ field: [unit("knight")] }, { field: [] });
 		const make = (extra: Partial<GameEvent>): Step => ({

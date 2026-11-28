@@ -81,6 +81,8 @@ type EquipStats struct {
 	Undying int    `json:"undying,omitempty"`
 	Taunt   bool   `json:"taunt,omitempty"`
 	Faction string `json:"faction,omitempty"`
+	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055, Arcane Ward).
+	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
 }
 
 // EnvStats is the data of an environment spell: +ATK to every unit on both fields that
@@ -292,6 +294,9 @@ type Unit struct {
 	// TauntGranted marks a unit whose Khiêu khích comes only from an equip (not printed), set
 	// only on view copies like UndyingBonus.
 	TauntGranted bool `json:"taunt_granted,omitempty"`
+	// EffectImmune marks a unit an attached equip keeps from being destroyed by effects
+	// (EFX-055, Arcane Ward), set only on view copies like TauntGranted.
+	EffectImmune bool `json:"effect_immune,omitempty"`
 	// Activated marks a unit whose Mỗi lượt effect was activated this turn; reset at its
 	// owner's turn start.
 	Activated bool `json:"activated,omitempty"`
@@ -396,6 +401,7 @@ const (
 	EvGameOver     EventType = "game_over"
 	EvShuffle      EventType = "shuffle"       // a player's deck was shuffled; no card
 	EvProtect      EventType = "protect"       // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
+	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand; Slot the slot it left
 	EvCoinToss     EventType = "coin_toss"     // player = the toss winner, who chooses the order
 	EvOrder        EventType = "order"         // the toss winner chose; Detail "first" or "second"

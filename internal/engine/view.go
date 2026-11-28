@@ -70,6 +70,7 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 			c.ATKAura = min(g.atkAura(p, i), max(MaxATK-u.EffectiveATK(), 0))
 			c.UndyingBonus = g.effectiveUndying(p, i) - u.Card.Undying
 			c.TauntGranted = !u.Card.Taunt && g.effectiveTaunt(p, i)
+			c.EffectImmune = g.effectImmune(p, i)
 			c.AttackLocked = g.attackLocked(u)
 			c.Counters = nil
 			c.CounterView = counterViews(u.Counters)

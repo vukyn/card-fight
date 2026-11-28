@@ -153,6 +153,39 @@ export const AttackLocked: Story = {
 	},
 };
 
+/** EFX-055: a unit wearing Arcane Ward shows a "Miễn phá" pill; one also locked shows both. */
+export const EffectImmune: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), effect_immune: true },
+			{ ...unit("wolf_pup", "defense"), effect_immune: true, attack_locked: true },
+			unit("archer", "attack"),
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-effect-immune]")).toHaveLength(2);
+		// The ward shield sits beside the Bất tử one: one per warded slot, none on the third.
+		await expect(canvasElement.querySelectorAll("[data-ward-shield]")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 1, Knight.*Miễn phá: không bị phá huỷ bởi hiệu ứng/)).toBeInTheDocument();
+		await expect(canvas.queryByText(/Ô 3, Archer.*Miễn phá/)).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
+/** EFX-055: a warded unit that also has a Bất tử save shows both shields; a ward save in this step flashes the ward one. */
+export const WardAndUndying: Story = {
+	args: {
+		units: [{ ...unit("knight", "attack"), card: { ...unit("knight", "attack").card, undying: 1 }, effect_immune: true }, unit("archer", "attack"), null],
+		wardingIdxs: [0],
+	},
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelectorAll("[data-shield]")).toHaveLength(1);
+		await expect(canvasElement.querySelectorAll("[data-ward-shield]")).toHaveLength(1);
+		await expect(canvasElement.querySelectorAll("[data-ward-flash]")).toHaveLength(1);
+	},
+};
+
 /**
  * The widest realistic pill rows: a locked Dark Knight that paid for its extra attack, and a locked
  * Squire with a Thiện and an Ác counter. The pills stay inside their zone, in either stance.

@@ -40,6 +40,8 @@ export type BoardEffect =
 	| { kind: "shuffle"; owner: EffectOwner }
 	/** Bất tử kept the unit in slot `at`: its shield flashes, or breaks when that was the last save (FieldZone, not EffectsLayer). */
 	| { kind: "protect"; at: CursorPos }
+	/** An equip (Arcane Ward) kept the unit from an effect destroy (EFX-055): its ward shield flashes. */
+	| { kind: "ward"; at: CursorPos }
 	/**
 	 * Thu hồi: a unit went back from the field slot `from` to its owner's hand; public, so face up.
 	 * `handIdx` is where it was inserted in the hand, sent only to the card's owner (absent: the end).
@@ -132,6 +134,10 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 			case "protect":
 				// Bất tử kept the unit: the slot's own shield plays it (the attack already shakes the target).
 				if (entry.slot !== undefined) effects.push({ kind: "protect", at: { row: FIELD_ROW[owner], idx: entry.slot } });
+				break;
+			case "ward":
+				// An equip kept the unit from an effect destroy: the slot's ward shield plays it (EFX-055).
+				if (entry.slot !== undefined) effects.push({ kind: "ward", at: { row: FIELD_ROW[owner], idx: entry.slot } });
 				break;
 			case "return":
 				if (entry.slot !== undefined && entry.card) effects.push({ kind: "return", owner, from: { row: FIELD_ROW[owner], idx: entry.slot }, card: entry.card, handIdx: entry.hand_idx });

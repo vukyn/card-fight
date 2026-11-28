@@ -147,6 +147,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(" hiến tế "), name);
 		case "protect":
 			return line(name, plain(" Bất tử: không bị phá"));
+		case "ward":
+			// An attached equip (Arcane Ward) kept the unit from an effect destroy (EFX-055); `player` is its owner.
+			return line(name, plain(" miễn phá huỷ bởi hiệu ứng: không bị phá"));
 		case "lock":
 			// An effect locked the unit out of attacking (EFX-046); `player` is its owner.
 			return line(name, plain(" bị trói: không tấn công được lượt tới"));

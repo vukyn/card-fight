@@ -185,6 +185,35 @@ func (g *Game) effectiveTaunt(p PlayerID, slot int) bool {
 	return false
 }
 
+// effectImmune reports whether p's unit in slot wears an equip that keeps it from being destroyed
+// by effects (EFX-055, Arcane Ward). False for an empty slot. Read from the zones, never stored.
+func (g *Game) effectImmune(p PlayerID, slot int) bool {
+	if g.fields[p][slot] == nil {
+		return false
+	}
+	for _, s := range g.spells[p] {
+		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip && s.Card.Equip.ImmuneEffectDestroy {
+			return true
+		}
+	}
+	return false
+}
+
+// destroyByEffect is the one path for an effect destroying a monster (EFX-055): Cataclysm and
+// Goblin Trap's destroy result. A unit an equip makes immune stays, with a ward event; any other
+// goes through destroy. It reports whether the unit was destroyed. Battle, Tự huỷ and sacrifice
+// never come here.
+func (g *Game) destroyByEffect(p PlayerID, slot int) bool {
+	if g.effectImmune(p, slot) {
+		c := g.fields[p][slot].Card
+		s := slot
+		g.emit(Event{Player: p, Type: EvWard, Card: &c, Slot: &s})
+		return false
+	}
+	g.destroy(p, slot)
+	return true
+}
+
 // fieldCastActions lists the casts of hand card h, an equip or environment spell: an
 // environment is always "cast:<h>"; an equip is "cast:<h>:<slot>" for each of p's monsters
 // while a Phép/Bẫy slot is free.

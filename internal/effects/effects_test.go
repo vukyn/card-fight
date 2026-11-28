@@ -49,6 +49,7 @@ type recAPI struct {
 	oppField      []engine.FieldUnit // OppField's answer
 	locked        []int              // LockAttack slots, in call order
 	lockErr       error              // LockAttack's error, when set
+	destroyAll    int                // DestroyAllMonsters calls (EFX-055)
 
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
@@ -235,6 +236,12 @@ func (a *recAPI) OwnField() []engine.FieldUnit {
 }
 
 func (a *recAPI) OppField() []engine.FieldUnit { return a.oppField }
+
+// DestroyAllMonsters records the call and answers 3 (EFX-055).
+func (a *recAPI) DestroyAllMonsters() (int, error) {
+	a.destroyAll++
+	return 3, nil
+}
 
 func (a *recAPI) LockAttack(slot int) error {
 	if a.lockErr != nil {
