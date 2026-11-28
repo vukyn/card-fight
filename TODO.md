@@ -92,7 +92,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-002` | done | The `AGT-001` fix measured on two real matches (2026-11-28): 0 calls to the non-existent `end_turn` tool in 31 turns, against 5 in 8 before |
 | `AGT-003` | refused | No startup check or fallback for `--append-system-prompt-file`; reopen as a new item if a CLI upgrade drops it |
 | `AGT-004` | done | Stopping `claude` kills its whole process tree (process group / Job Object) and `Wait` no longer hangs on an inherited stdout |
-| `AGT-005` | open | A crashed post-game review cannot be restarted |
+| `AGT-005` | done | A post-game review that ends without saving lessons reports stopped and Restart re-runs it, closed 2026-11-29 |
 | `AGT-006` | open | Per-turn agent timeout (spec §9) is not configurable |
 | `AGT-007` | done | The agent prompt renders its rule numbers (deck, hand, field, spell slots, turn-1 rules) from the match's `Ruleset` |
 | `CRD-002` | done | YAML loader rejects unknown fields (since COL-001) and card names outside 1-30 characters |
@@ -118,6 +118,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-010` | done | The agent's hidden card names (hand, face-down) are masked as `[lá ẩn]` in everything the human reads (reasons, the agent panel, the chat prompt), and the prompt rule is tightened, closed 2026-11-28 |
 | `AGT-011` | done | The agent's `legal` names the hand card of every hand action, and `play` takes a `card` guard that refuses a stale hand index, closed 2026-11-28 |
 | `AGT-012` | done | Hidden-card mask loose ends from the `AGT-010`/`AGT-011` review: the card guard runs under the match lock, public names stay readable, 3-letter words are masked, the agent reads its own reasons as written, closed 2026-11-28 |
+| `AGT-013` | done | Panel items and reasons are re-masked against the current state: a hidden name the agent wrote shows once the card is public, and every name after game over, closed 2026-11-29 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -246,9 +247,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
-
-- [ ] `AGT-005` **After game over `Restart` returns "game is over", so a post-game review that crashed cannot be re-run from the UI; that match's lessons are lost.**
-      Raised 2026-11-19 (controller ruling R12, kept by R14 for the post-game case). Next match is unaffected.
 
 - [ ] `AGT-006` **Spec §9 asks for a configurable per-turn agent timeout; only "unlimited" exists.**
       Raised 2026-11-19 in the final review. `wait_for_my_turn` already returns every 45s; the missing part is a limit on the agent's own thinking time.

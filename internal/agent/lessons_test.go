@@ -132,7 +132,7 @@ func TestReviewSpawnedOnGameOver(t *testing.T) {
 	if err := l.Start(m); err != nil {
 		t.Fatal(err)
 	}
-	c.waitStopped(t, 1) // play process exits by itself (game still on)
+	c.waitStopped(t, 1)  // play process exits by itself (game still on)
 	m.MarkLessonsSaved() // what the review's submit_lessons does; the fake cannot call MCP
 	playToEnd(t, m)
 	st := c.waitStopped(t, 2)

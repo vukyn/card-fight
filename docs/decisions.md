@@ -184,6 +184,25 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `AGT-013`
+
+**What the human already read is re-masked against the current state: a hidden card name the agent wrote is shown once that card is public, and every name after game over.** Raised and closed 2026-11-29 from the owner: "việc ẩn tên lá bài trên panel đang quá chặt kể cả lá dc public ra sân nhưng xem thì vẫn ẩn". Spec `docs/superpowers/specs/2026-11-29-review-restart-remask-design.md`, plan `docs/superpowers/plans/2026-11-29-review-restart-remask.md`.
+
+- **The defect.** `AGT-010` masked each panel item when it was published and each `play` reason when it was stored, and never again. The agent writes "Gọi Dark Knight" (text, or the `reason` of its `tool_use`) before its `play` applies, so the line read "Gọi [lá ẩn]" with Dark Knight on the field a second later, and after game over too.
+- **⚠️ Not the cause:** the masking rules. The one masked reason in the owner's latest match (`runs/20261128-192710`, "Chuẩn bị vật hiến tế cho [lá ẩn] lượt sau") named a Dark Knight that was drawn and never played, so it was correctly hidden. The complaint is the panel's stale lines, not a wrong word rule.
+- **The fix.** The match keeps the raw text: `Entry.raw` (plus `Entry.forced`, the cards a `set:` reason masks while they stay face down) and, per agent item that still hides a name, its render function (`PublishAgentMasked`). After every `playLocked` it re-masks those against the view now (`remaskLocked`, `currentMaskLocked`), patches `m.entries` and the backlog (replaced, never mutated), and broadcasts `entry_patch` / `agent_patch {index}`. The WS forwards them (`patchMsg`); the UI reducer replaces that reason / item. `log.jsonl` keeps the reason as written then (append-only).
+- **Accepted trade-off.** An old "để dành X" shows X once X is public: the human learns the agent held X then.
+- **Guards:** `internal/match/remask_test.go` (`TestReasonUnmaskedOnceSummoned`, `TestRemaskNoPatchWhenUnchanged`, `TestReasonUnmaskedAtGameOver`, `TestSetReasonStaysMaskedWhileFaceDown`, `TestAgentItemUnmaskedOnceSummoned`), `TestPatchMessages` (`internal/server`), the `matchState` `agent_patch` / `entry_patch` cases.
+
+## `AGT-005`
+
+**A post-game review that ends without saving lessons can be restarted from the panel.** ~~After game over `Restart` returns "game is over", so a review that crashed loses that match's lessons.~~ Raised 2026-11-19, closed 2026-11-29.
+
+- `submit_lessons` marks the match after a successful write (`Match.MarkLessonsSaved` / `LessonsSaved`).
+- A review process that ends while the lessons are not saved reports `stopped`, its `stderr_tail` ending "review ended without submit_lessons: lessons not saved", instead of `done`; the panel already offers Restart for every `stopped`.
+- `Restart` after game over (`restartReviewLocked`) resumes the session with the review prompt as a review run. It refuses after Stop, while a process or the automatic review runs, without a session id ("no session to review", as the automatic review), and once the lessons are saved.
+- **Guards:** `TestRestartAfterGameOverRerunsReview`, `TestRestartAfterGameOverWithoutSessionRefused`, `TestReviewSpawnedOnGameOver` (`done` once saved), `TestSubmitLessonsTooLong` (the mark).
+
 ## `WEB-021`
 
 **The shop screen is redesigned around picking a pack: a shelf, the price up front, the details in a dialog.** ~~The shop shows every pack's odds table and card list on the screen, under small tiles.~~
