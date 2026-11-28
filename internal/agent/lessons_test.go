@@ -132,7 +132,8 @@ func TestReviewSpawnedOnGameOver(t *testing.T) {
 	if err := l.Start(m); err != nil {
 		t.Fatal(err)
 	}
-	c.waitStopped(t, 1) // play process exits by itself (game still on)
+	c.waitStopped(t, 1)  // play process exits by itself (game still on)
+	m.MarkLessonsSaved() // what the review's submit_lessons does; the fake cannot call MCP
 	playToEnd(t, m)
 	st := c.waitStopped(t, 2)
 	if st.State != "done" || st.ExitCode != 0 {
@@ -155,6 +156,82 @@ func TestReviewSpawnedOnGameOver(t *testing.T) {
 	}
 	if !strings.Contains(p, "thắng") && !strings.Contains(p, "thua") {
 		t.Errorf("prompt has no outcome: %s", p)
+	}
+}
+
+// AGT-005: a review that ends without saving lessons reports stopped, and Restart re-runs the
+// review (resume + review prompt) until the lessons are saved.
+func TestRestartAfterGameOverRerunsReview(t *testing.T) {
+	l, argsLog := newTestLauncher(t)
+	m := newShortMatch(t, "m-rerun")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1)
+	playToEnd(t, m)
+	st := c.waitStopped(t, 2)
+	if st.State != "stopped" || !strings.Contains(st.StderrTail, "lessons") {
+		t.Fatalf("review without lessons: %+v, want stopped naming the lessons", st)
+	}
+	if err := l.Restart(m); err != nil {
+		t.Fatalf("Restart after a lessons-less review: %v", err)
+	}
+	if st := c.waitStopped(t, 3); st.State != "stopped" {
+		t.Fatalf("second review without lessons: %+v", st)
+	}
+	runs := readArgsLog(t, argsLog)
+	if len(runs) != 3 {
+		t.Fatalf("runs = %d, want 3", len(runs))
+	}
+	i := slices.Index(runs[2].Args, "--resume")
+	k := slices.Index(runs[2].Args, "-p")
+	if i < 0 || runs[2].Args[i+1] != "sess-fake" || k < 0 || !strings.Contains(runs[2].Args[k+1], "submit_lessons") {
+		t.Fatalf("restart must resume with the review prompt: %q", runs[2].Args)
+	}
+	m.MarkLessonsSaved() // a later review saved them (TestReviewSpawnedOnGameOver: then "done")
+	if err := l.Restart(m); err == nil {
+		t.Fatal("Restart once the lessons are saved should fail")
+	}
+}
+
+// Restart in the window between game over and the automatic review taking l.mu must not spawn a
+// review of its own: review() would then wait for it as the play process and spawn a second one.
+func TestRestartBeforeAutomaticReviewRefused(t *testing.T) {
+	l, argsLog := newTestLauncher(t)
+	m := newShortMatch(t, "m-window")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1) // agent stopped mid-game (the panel shows Restart)
+	l.mu.Lock()
+	playToEnd(t, m) // the review goroutine starts and blocks on l.mu
+	err := l.restartReviewLocked(m)
+	l.mu.Unlock()
+	if err == nil {
+		t.Fatal("Restart before the automatic review ran must be refused")
+	}
+	c.waitStopped(t, 2) // the automatic review
+	time.Sleep(300 * time.Millisecond)
+	if runs := readArgsLog(t, argsLog); len(runs) != 2 {
+		t.Fatalf("runs = %d, want 2 (play + one review)", len(runs))
+	}
+}
+
+func TestRestartAfterGameOverWithoutSessionRefused(t *testing.T) {
+	t.Setenv("FAKECLAUDE_SESSION", "none")
+	l, _ := newTestLauncher(t)
+	m := newShortMatch(t, "m-nosess2")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1)
+	playToEnd(t, m)
+	c.waitStopped(t, 2)
+	if err := l.Restart(m); err == nil {
+		t.Fatal("Restart after game over without a session should fail")
 	}
 }
 

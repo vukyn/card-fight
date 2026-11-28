@@ -2,6 +2,7 @@
 package match
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -26,6 +27,7 @@ type Entry struct {
 	engine.Event
 	Reason string `json:"reason,omitempty"`
 	raw    string
+	forced []engine.Card // cards a set: reason masks despite a public copy, while still face down (AGT-013)
 }
 
 // seatReason is the reason p reads for e: the agent reads its own reasons as written.
@@ -84,9 +86,10 @@ type ChatLine struct {
 
 // Update is a broadcast message. Entries are unfiltered; consumers filter per seat.
 type Update struct {
-	Kind    string          `json:"kind"` // "entries" | "agent" | "agent_status" | "chat" | "chat_status"
+	Kind    string          `json:"kind"` // "entries" | "entry_patch" | "agent" | "agent_patch" | "agent_status" | "chat" | "chat_status"
 	Entries []Entry         `json:"entries,omitempty"`
 	Agent   json.RawMessage `json:"agent,omitempty"`
+	Index   int             `json:"index,omitempty"`       // kind "agent_patch": the item's position among agent items
 	Chat    *ChatLine       `json:"chat,omitempty"`        // kind "chat"
 	Status  *ChatStatus     `json:"chat_status,omitempty"` // kind "chat_status"
 }
@@ -120,6 +123,10 @@ type Match struct {
 	onOver   []func()
 	overDone bool // game-over callbacks already fired
 	closed   bool // Close ran: plays and chat are refused
+	lessons  bool // submit_lessons saved this match's lessons (AGT-005)
+
+	agentCount int         // agent panel items published so far
+	agentItems []agentItem // published items that still hide a name (AGT-013)
 
 	mcpToken string // per-match secret the agent sends on /mcp/{id}; never logged
 
@@ -413,11 +420,13 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 		es[0].Reason = m.maskLocked(reason, set...)
 		if es[0].Reason != reason {
 			es[0].raw = reason
+			es[0].forced = set
 		}
 	}
 	m.entries = append(m.entries, es...)
 	r := played{es: es, werr: m.writeLocked(es)}
 	m.broadcastLocked(Update{Kind: "entries", Entries: append([]Entry(nil), es...)})
+	m.remaskLocked()
 	m.notifyLocked()
 	m.syncTrapTimerLocked(es)
 	if _, over := m.g.Winner(); over && !m.overDone {
@@ -526,6 +535,21 @@ func (m *Match) History(p engine.PlayerID, sinceTurn int) []Entry {
 	return m.filterLocked(sel, p)
 }
 
+// MarkLessonsSaved records that submit_lessons saved this match's lessons (AGT-005): a post-game
+// review that ends without it can be restarted.
+func (m *Match) MarkLessonsSaved() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.lessons = true
+}
+
+// LessonsSaved reports whether submit_lessons saved this match's lessons.
+func (m *Match) LessonsSaved() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.lessons
+}
+
 // MaxHP is the game's HP cap (Ruleset.StartHP); it never changes during a match.
 func (m *Match) MaxHP() int { return m.g.MaxHP() }
 
@@ -568,7 +592,42 @@ func (m *Match) PublishAgent(kind string, payload any) {
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if kind == "agent" {
+		m.agentCount++ // keeps agent_patch indexes aligned with the UI's item list
+	}
 	m.broadcastLocked(Update{Kind: kind, Agent: b})
+}
+
+// agentItem is one published agent panel item that still hides a name: upd is its index in
+// m.updates, index its position among agent items, render rebuilds it from a mask (AGT-013).
+type agentItem struct {
+	upd    int
+	index  int
+	render func(mask func(string) string) any
+}
+
+// PublishAgentMasked broadcasts an agent panel item (kind "agent") built by render with the agent's
+// hidden cards masked against the state now. An item that hides a name is re-rendered after every
+// play and patched as "agent_patch" once a hidden name in it is public, or the game is over (AGT-013).
+// render runs under the match lock and must not call back into the match.
+func (m *Match) PublishAgentMasked(render func(mask func(string) string) any) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	mask := m.currentMaskLocked()
+	b := marshalItem(render(func(s string) string { return mask(s, nil) }))
+	if bytes.Contains(b, []byte(HiddenMark)) {
+		m.agentItems = append(m.agentItems, agentItem{upd: len(m.updates), index: m.agentCount, render: render})
+	}
+	m.agentCount++
+	m.broadcastLocked(Update{Kind: "agent", Agent: b})
+}
+
+func marshalItem(v any) json.RawMessage {
+	b, err := json.Marshal(v)
+	if err != nil {
+		b, _ = json.Marshal(map[string]string{"error": err.Error()})
+	}
+	return b
 }
 
 // OnGameOver registers fn to run once, outside the lock, after the game ends.

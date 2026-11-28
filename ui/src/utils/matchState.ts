@@ -49,6 +49,11 @@ export function reduceMatch(state: MatchState, message: ServerMsg): MatchState {
 			return { ...state, log: [...state.log, ...message.entries], error: undefined };
 		case "agent":
 			return { ...state, agentItems: [...state.agentItems, message.item] };
+		case "agent_patch":
+			if (message.index < 0 || message.index >= state.agentItems.length) return state;
+			return { ...state, agentItems: state.agentItems.map((it, i) => (i === message.index ? message.item : it)) };
+		case "entry_patch":
+			return { ...state, log: state.log.map((e) => (e.seq === message.seq ? { ...e, reason: message.reason } : e)) };
 		case "agent_status":
 			return { ...state, agent: message.status };
 		case "chat":

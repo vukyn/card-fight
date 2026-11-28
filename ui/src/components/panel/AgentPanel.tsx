@@ -11,7 +11,7 @@ export interface AgentPanelProps {
 	stderr?: string;
 	/** Exit code of a stopped or finished agent. */
 	exitCode?: number;
-	/** Offered only for a stopped agent; the caller omits it once the match is over. */
+	/** Offered only for a stopped agent; after game over a stopped agent is a review that saved no lessons, and Restart re-runs it (AGT-005). */
 	onRestart?: () => void;
 	onNewGame?: () => void;
 	/** Opens the rules guide; the button is hidden when absent. */
