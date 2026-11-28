@@ -196,6 +196,11 @@ const config = defineConfig({
 					// "Miễn phá": an equip keeps the unit from effect destroys (EFX-055); the azure spell tone.
 					immune: { bg: { value: "#1e3a8a" }, fg: { value: "#dbeafe" } },
 				},
+				// The Arcane Ward shield around a slot (EFX-055): an azure ring outside Bất tử's orange one.
+				ward: {
+					ring: { value: "#60a5fa" },
+					badge: { value: "#1e3a8a" },
+				},
 				stat: {
 					atk: { value: "#ff7a7a" },
 					def: { value: "#7ab8ff" },

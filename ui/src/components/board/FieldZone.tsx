@@ -22,6 +22,8 @@ export interface FieldZoneProps {
 	arriving?: boolean;
 	/** Bất tử just saved this unit in this step: its shield flashes, or breaks and fades when that was the last save. */
 	protecting?: boolean;
+	/** An equip just kept this unit from an effect destroy in this step: its ward shield flashes (EFX-055). */
+	warding?: boolean;
 	/** An empty slot the summon being placed may land in (the slot step of the keyboard). */
 	pickable?: boolean;
 	/** The summon being placed gives this unit up: `offered` may be toggled, `chosen` is picked. */
@@ -97,10 +99,69 @@ function Shield({ motion }: { motion?: "flash" | "break" }) {
 }
 
 /**
+ * The Arcane Ward shield over a slot (EFX-055), beside Bất tử's: an azure ring just outside the
+ * orange one and a hexagon badge in the opposite (top-left) corner, so both read at once. Shown while
+ * an attached equip keeps the unit from effect destroys; a ward save in this step (`flash`) flares it
+ * once, like Bất tử's flash. It never breaks: it leaves with the equip.
+ */
+function WardShield({ flash }: { flash: boolean }) {
+	return (
+		<Box
+			aria-hidden
+			position="absolute"
+			inset="0"
+			pointerEvents="none"
+			zIndex="1"
+			data-ward-shield
+			{...(flash && {
+				"data-ward-flash": true,
+				animationName: "shieldFlash",
+				animationDuration: `${EFFECT_MS}ms`,
+				animationTimingFunction: "ease-out",
+				animationFillMode: "forwards",
+			})}
+		>
+			<Box
+				position="absolute"
+				inset="-6px"
+				rounded="xl"
+				borderWidth="2px"
+				borderStyle="dashed"
+				borderColor="ward.ring"
+				boxShadow="0 0 14px {colors.ward.ring}"
+				opacity={0.85}
+				pointerEvents="none"
+			/>
+			<Flex
+				position="absolute"
+				top="-8px"
+				left="-8px"
+				w="22px"
+				h="22px"
+				rounded="full"
+				align="center"
+				justify="center"
+				bg="ward.badge"
+				borderWidth="1.5px"
+				borderColor="ward.ring"
+				color="ward.ring"
+				boxShadow="0 0 8px {colors.ward.ring}"
+				pointerEvents="none"
+				zIndex="2"
+			>
+				<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+					<path d="M12 2 21 7v10l-9 5-9-5V7z" />
+				</svg>
+			</Flex>
+		</Box>
+	);
+}
+
+/**
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, pickable = false, sacrifice, equips = [], equipTarget = false, sideLock }: FieldZoneProps) {
+export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, warding = false, pickable = false, sacrifice, equips = [], equipTarget = false, sideLock }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit)) : "trống"];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
@@ -183,6 +244,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				</Flex>
 			)}
 			{shielded ? <Shield motion={protecting ? "flash" : undefined} /> : unit && protecting ? <Shield motion="break" /> : null}
+			{immune && <WardShield flash={warding} />}
 			{unit ? (
 				<Box
 					aria-hidden

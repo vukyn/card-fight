@@ -377,6 +377,9 @@ export function DuelTable({
 	// Slots Bất tử saved in this step: their shield flashes or breaks; nothing under reduced motion.
 	const protecting = (row: "myField" | "oppField") =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "protect" && effect.at.row === row ? [effect.at.idx] : []));
+	// Slots an equip kept from an effect destroy in this step: their ward shield flashes (EFX-055); nothing under reduced motion.
+	const warding = (row: "myField" | "oppField") =>
+		reduced ? [] : (effects ?? []).flatMap((effect) => (effect.kind === "ward" && effect.at.row === row ? [effect.at.idx] : []));
 	const arriving = (row: CursorPos["row"]) =>
 		reduced ? [] : (effects ?? []).flatMap((effect) => ((effect.kind === "summon" || effect.kind === "cast" || effect.kind === "set") && effect.to.row === row ? [effect.to.idx] : []));
 
@@ -475,6 +478,7 @@ export function DuelTable({
 							usedIdxs={usedTheirs}
 							arrivingIdxs={arriving("oppField")}
 							protectingIdxs={protecting("oppField")}
+							wardingIdxs={warding("oppField")}
 						/>
 					</Box>
 					<Box gridColumn="4" gridRow="1 / span 2">
@@ -537,6 +541,7 @@ export function DuelTable({
 							actionableIdxs={equipping ? equipping.slots : actionableMine}
 							arrivingIdxs={arriving("myField")}
 							protectingIdxs={protecting("myField")}
+							wardingIdxs={warding("myField")}
 							pickableIdxs={slotPicking?.slots}
 							equipTargetIdxs={equipping?.slots}
 							sacrifice={
