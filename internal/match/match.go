@@ -19,10 +19,30 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// Entry is one engine event plus the reason the acting seat gave for it.
+// Entry is one engine event plus the reason the acting seat gave for it. Reason is masked for
+// the human (AGT-010); raw keeps the agent's reason as written, for the agent's own seat only
+// (AGT-012). It is unexported, so it never reaches JSON: not the WS, not log.jsonl.
 type Entry struct {
 	engine.Event
 	Reason string `json:"reason,omitempty"`
+	raw    string
+}
+
+// seatReason is the reason p reads for e: the agent reads its own reasons as written.
+func (m *Match) seatReason(p engine.PlayerID, e Entry) string {
+	if p == m.Agent && e.raw != "" {
+		return e.raw
+	}
+	return e.Reason
+}
+
+// seatEntries returns copies of es as p reads their reasons.
+func (m *Match) seatEntries(p engine.PlayerID, es []Entry) []Entry {
+	out := make([]Entry, len(es))
+	for i, e := range es {
+		out[i] = Entry{Event: e.Event, Reason: m.seatReason(p, e)}
+	}
+	return out
 }
 
 // StripPrintingEntries returns copies of es with every card's Printing cleared;
@@ -336,7 +356,8 @@ func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error
 	if err != nil {
 		return nil, err
 	}
-	return r.finish()
+	es, err := r.finish()
+	return m.seatEntries(p, es), err
 }
 
 // PlayGuarded is Play with guard run under the match lock, on p's view and legal actions at the
@@ -353,7 +374,8 @@ func (m *Match) PlayGuarded(p engine.PlayerID, actionID, reason string, guard fu
 	if err != nil {
 		return nil, err
 	}
-	return r.finish()
+	es, err := r.finish()
+	return m.seatEntries(p, es), err
 }
 
 // played is what a successful apply leaves to do once the match lock is released.
@@ -389,6 +411,9 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 			}
 		}
 		es[0].Reason = m.maskLocked(reason, set...)
+		if es[0].Reason != reason {
+			es[0].raw = reason
+		}
 	}
 	m.entries = append(m.entries, es...)
 	r := played{es: es, werr: m.writeLocked(es)}
@@ -425,7 +450,7 @@ func (m *Match) filterLocked(es []Entry, p engine.PlayerID) []Entry {
 	vs := engine.ViewEvents(evts, p)
 	out := make([]Entry, len(es))
 	for i := range es {
-		out[i] = Entry{Event: vs[i], Reason: es[i].Reason}
+		out[i] = Entry{Event: vs[i], Reason: m.seatReason(p, es[i])}
 	}
 	return out
 }
