@@ -3,11 +3,22 @@ import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useReducedMotion } from "@/hooks";
 import type { PackInfo } from "@/types";
 import { wrapIndex, type ShowcaseCard } from "@/utils";
+import { PackWrapper } from "./PackWrapper";
 
-/** A pack's cover: its art, or a pattern from tokens with the series code and name when it has none. */
+/**
+ * The selected pack's width: at most 18rem, shrunk with the window height so the whole shop fits one
+ * screen (about 480px of header, info and key hints around it), never below 9rem.
+ */
+export const PACK_W = "max(9rem, min(18rem, calc((100dvh - 480px) * 63 / 88)))";
+
+/**
+ * A pack's cover inside its drawn wrapper (`PackWrapper`): its art full bleed, or a pattern from
+ * tokens with the series code and name when it has none.
+ */
 export function PackCover({ pack, w }: { pack: Pick<PackInfo, "name" | "series" | "image">; w: string }) {
 	return (
-		<Box position="relative" w={w} aspectRatio="63 / 88" rounded="xl" overflow="hidden" bg="cardBack.bg" color="cardBack.fg">
+		<Box position="relative" w={w} aspectRatio="63 / 88" bg="cardBack.bg" color="cardBack.fg" style={{ clipPath: "inherit" }}>
+			<PackWrapper>
 			{pack.image ? (
 				<Image src={pack.image} alt="" w="full" h="full" objectFit="cover" />
 			) : (
@@ -23,16 +34,17 @@ export function PackCover({ pack, w }: { pack: Pick<PackInfo, "name" | "series" 
 					</Flex>
 				</>
 			)}
+			</PackWrapper>
 		</Box>
 	);
 }
 
-/** Where each of the (up to four) showcase cards fans out behind the pack. */
+/** Where each of the (up to four) showcase cards fans out behind the pack: a shift in card widths and a tilt. */
 const FAN = [
-	{ x: -120, r: -22 },
-	{ x: -44, r: -8 },
-	{ x: 44, r: 8 },
-	{ x: 120, r: 22 },
+	{ x: -100, r: -22 },
+	{ x: -37, r: -8 },
+	{ x: 37, r: 8 },
+	{ x: 100, r: 22 },
 ];
 
 export interface PackShelfProps {
@@ -66,10 +78,10 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 				)}
 				{many && (
 					<Box aria-hidden opacity="0.4" filter="saturate(0.6)" display={{ base: "none", md: "block" }} data-part="side-pack">
-						<PackCover pack={side(-1)} w="36" />
+						<PackCover pack={side(-1)} w={`calc(${PACK_W} / 2)`} />
 					</Box>
 				)}
-				<Box position="relative" w={{ base: "56", md: "72" }} aspectRatio="63 / 88" mt="10" data-part="selected-pack">
+				<Box position="relative" w={PACK_W} aspectRatio="63 / 88" mt="8" data-part="selected-pack">
 					<Box aria-hidden position="absolute" inset="0" display="flex" justifyContent="center" alignItems="flex-start">
 						{showcase.map((card, at) => {
 							const fan = FAN[at] ?? FAN[FAN.length - 1];
@@ -81,8 +93,8 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 									title={card.name}
 									data-part="showcase-card"
 									position="absolute"
-									top="-10"
-									w="120px"
+									top="-9%"
+									w="40%"
 									h="auto"
 									aspectRatio="63 / 88"
 									objectFit="cover"
@@ -91,19 +103,24 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 									borderColor="cardBack.edge"
 									boxShadow="0 10px 24px rgba(0, 0, 0, 0.55)"
 									transformOrigin="50% 120%"
-									transform={`translateX(${fan.x}px) rotate(${fan.r}deg)`}
+									transform={`translateX(${fan.x}%) rotate(${fan.r}deg)`}
 								/>
 							);
 						})}
 					</Box>
-					<Box position="absolute" inset="0" rounded="xl" borderWidth="3px" borderColor="cursor.ring" boxShadow="0 0 0 6px rgba(255, 210, 63, 0.12), 0 24px 60px rgba(0, 0, 0, 0.6)" overflow="hidden" {...bob}>
+					<Box
+						position="absolute"
+						inset="0"
+						filter="drop-shadow(0 0 1.5px #ffd23f) drop-shadow(0 0 10px rgba(255, 210, 63, 0.45)) drop-shadow(0 22px 30px rgba(0, 0, 0, 0.6))"
+						{...bob}
+					>
 						<PackCover pack={selected} w="full" />
 						<Text srOnly>{selected.name}</Text>
 					</Box>
 				</Box>
 				{many && (
 					<Box aria-hidden opacity="0.4" filter="saturate(0.6)" display={{ base: "none", md: "block" }} data-part="side-pack">
-						<PackCover pack={side(1)} w="36" />
+						<PackCover pack={side(1)} w={`calc(${PACK_W} / 2)`} />
 					</Box>
 				)}
 				{many && (

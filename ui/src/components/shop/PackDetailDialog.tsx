@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Dialog, HStack, IconButton, Kbd, Portal, Tabs, Text } from "@chakra-ui/react";
 import { LuX } from "react-icons/lu";
 import type { CardInfo, PackInfo, Rarity } from "@/types";
@@ -20,9 +21,10 @@ export interface PackDetailDialogProps {
 
 /**
  * A pack's details, kept off the shop screen: its published odds and every card it can hold, in two
- * tabs (←/→ on the tab list switch them). Esc, `I` or the close button closes it.
+ * tabs (←/→ on the tab list switch them; ↑/↓ and PageUp/PageDown scroll it). Esc, `I` or the close button closes it.
  */
 export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDetailDialogProps) {
+	const body = useRef<HTMLDivElement>(null);
 	const total = RARITIES.reduce((sum, rarity) => sum + (pack.cards[rarity]?.length ?? 0), 0);
 	return (
 		<Dialog.Root open={open} placement="center" lazyMount unmountOnExit scrollBehavior="inside" onOpenChange={(details) => !details.open && onClose()}>
@@ -38,10 +40,18 @@ export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDe
 						rounded="2xl"
 						maxW="3xl"
 						onKeyDown={(event) => {
-							// `I` closes as it opened; the tabs keep their own arrows.
+							// `I` closes as it opened; the tabs keep their own ←/→.
 							if ((event.key === "i" || event.key === "I") && !event.repeat) {
 								event.preventDefault();
 								onClose();
+								return;
+							}
+							// ↑/↓ and PageUp/PageDown scroll the body (the card list is long) wherever focus sits in the dialog.
+							const step = { ArrowUp: -60, ArrowDown: 60, PageUp: -0.9, PageDown: 0.9 }[event.key];
+							if (step !== undefined && body.current) {
+								event.preventDefault();
+								const by = Math.abs(step) < 1 ? step * body.current.clientHeight : step;
+								body.current.scrollBy({ top: by, behavior: "smooth" });
 							}
 						}}
 					>
@@ -57,7 +67,7 @@ export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDe
 								</Dialog.CloseTrigger>
 							</HStack>
 						</Dialog.Header>
-						<Dialog.Body>
+						<Dialog.Body ref={body}>
 							<Text fontSize="sm" color="panel.muted" mb="4">
 								{pack.series.name} ({pack.series.code}) · {pack.size} lá mỗi gói · {pack.price} vàng
 							</Text>
@@ -76,7 +86,7 @@ export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDe
 						</Dialog.Body>
 						<Dialog.Footer justifyContent="flex-start">
 							<Text fontSize="xs" color="panel.muted">
-								<Kbd size="sm">←</Kbd> <Kbd size="sm">→</Kbd> đổi tab · <Kbd size="sm">Esc</Kbd> hoặc <Kbd size="sm">I</Kbd> đóng
+								<Kbd size="sm">←</Kbd> <Kbd size="sm">→</Kbd> đổi tab · <Kbd size="sm">↑</Kbd> <Kbd size="sm">↓</Kbd> cuộn · <Kbd size="sm">Esc</Kbd> hoặc <Kbd size="sm">I</Kbd> đóng
 							</Text>
 						</Dialog.Footer>
 					</Dialog.Content>

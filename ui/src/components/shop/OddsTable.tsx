@@ -23,7 +23,7 @@ export interface OddsTableProps {
 }
 
 /**
- * The published odds: one table per slot group (rarity rows in rank order), then the printing table and its rule.
+ * The published odds: one table per slot group (rarity rows in rank order), then the printing table.
  * Each row is label, a bar of its share (rarity colour; gold for printings) and the percent.
  */
 export function OddsTable({ pack }: OddsTableProps) {
@@ -72,9 +72,6 @@ export function OddsTable({ pack }: OddsTableProps) {
 					))}
 				</tbody>
 			</Box>
-			<Text fontSize="sm" color="panel.muted">
-				Lá không có bản in nào thì phần tỉ lệ đó chia đều cho các bản in đặc biệt lá có; tỉ lệ bản thường không đổi.
-			</Text>
 		</Stack>
 	);
 }
