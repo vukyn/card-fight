@@ -1,6 +1,6 @@
 # The agent's hidden cards stay hidden, and its hand indexes stay right (`AGT-010`, `AGT-011`) — design
 
-Date: 2026-11-28. Status: proposed. The owner asked for both fixes on 2026-11-28 ("làm cả 3").
+Date: 2026-11-28. Status: approved by the owner ("duyệt", 2026-11-28). The owner asked for both fixes on 2026-11-28 ("làm cả 3").
 
 ## Intent
 
