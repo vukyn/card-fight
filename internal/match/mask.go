@@ -3,6 +3,7 @@ package match
 import (
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -18,14 +19,14 @@ const HiddenMark = "[lá ẩn]"
 // "Vào [lá ẩn] đánh thẳng" names a hidden Battle Mage).
 var genericNameWords = map[string]bool{
 	"dragon": true, "goblin": true, "forest": true, "knight": true,
-	"rồng": true, "rừng": true, "hiệp": true,
 	"battle": true, "trap": true, "attack": true, "defense": true, "direct": true, "summon": true,
 	"cast": true, "spell": true, "phase": true, "turn": true, "card": true, "deck": true,
 	"hand": true, "field": true, "grave": true, "main": true,
 }
 
-// minMaskedWord is the shortest name word masked on its own ("Archer" for Elf Archer).
-const minMaskedWord = 4
+// minMaskedWord is the shortest name word masked on its own ("Archer" for Elf Archer, "Pup" for
+// Wolf Pup; AGT-012 lowered it from 4, since the agent writes "Pup" alone).
+const minMaskedWord = 3
 
 var nameWord = regexp.MustCompile(`\p{L}+`)
 
@@ -115,12 +116,37 @@ func maskCards(text string, hidden, public, forced []engine.Card) string {
 	for _, c := range forced {
 		add(c, true)
 	}
+	// A public name is set aside first, so a hidden name inside it stays readable there: hidden
+	// "Slime" must not turn a public "Baby Slime" into "Baby [lá ẩn]" (AGT-012).
+	// A forced card is masked even where its name is public, so it is never set aside.
+	forcedNames := map[string]bool{}
+	for _, c := range forced {
+		forcedNames[strings.ToLower(strings.TrimSpace(c.Name))] = true
+	}
+	var kept []string
+	for name := range publicNames {
+		if name == "" || forcedNames[name] {
+			continue
+		}
+		text = wordPattern(name).ReplaceAllStringFunc(text, func(m string) string {
+			kept = append(kept, m)
+			return "\x00" + strconv.Itoa(len(kept)-1) + "\x00"
+		})
+	}
 	slices.SortFunc(tokens, func(a, b string) int { return len(b) - len(a) })
 	for _, s := range tokens {
-		text = regexp.MustCompile(`(?i)\b`+regexp.QuoteMeta(s)+`\b`).ReplaceAllLiteralString(text, HiddenMark)
+		text = wordPattern(s).ReplaceAllLiteralString(text, HiddenMark)
 	}
 	for w := range words {
-		text = regexp.MustCompile(`(?i)\b`+regexp.QuoteMeta(w)+`\b`).ReplaceAllLiteralString(text, HiddenMark)
+		text = wordPattern(w).ReplaceAllLiteralString(text, HiddenMark)
+	}
+	for i, m := range kept {
+		text = strings.Replace(text, "\x00"+strconv.Itoa(i)+"\x00", m, 1)
 	}
 	return text
+}
+
+// wordPattern matches s as a whole token, case-insensitive.
+func wordPattern(s string) *regexp.Regexp {
+	return regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(s) + `\b`)
 }

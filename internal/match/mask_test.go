@@ -81,7 +81,7 @@ func TestMaskHiddenKeepsPublicAndGeneric(t *testing.T) {
 		"Warrior đánh":               "Warrior đánh",               // a word of a public name
 		"Wolf Pup làm mồi":           "[lá ẩn] làm mồi",
 		"Wolf chờ":                   "[lá ẩn] chờ", // 4 letters, distinctive
-		"Pup chờ":                    "Pup chờ",     // 3 letters
+		"Pup chờ":                    "[lá ẩn] chờ", // 3 letters count since AGT-012
 	} {
 		if got := m.MaskHidden(in); got != want {
 			t.Errorf("MaskHidden(%q) = %q, want %q", in, got, want)
@@ -215,10 +215,22 @@ func TestMaskHiddenOffAfterGameOver(t *testing.T) {
 	m := newTestMatch(t, false)
 	v, _ := m.View(m.Agent)
 	name := v.Me.Hand[0].Name
-	before := m.MaskHidden(name)
+	if before := m.MaskHidden(name); before != HiddenMark {
+		t.Fatalf("before game over %q became %q, want it masked", name, before)
+	}
 	first := m.Agent
 	driveToLethal(t, m, first)
 	if got := m.MaskHidden(name); got != name {
-		t.Fatalf("after game over %q became %q (before it was %q)", name, got, before)
+		t.Fatalf("after game over %q became %q", name, got)
+	}
+}
+
+// TestMaskCardsKeepsLongerPublicName (AGT-012): a hidden name inside a longer public name stays
+// readable there ("Baby Slime" on the table while a Slime is in hand), and is masked elsewhere.
+func TestMaskCardsKeepsLongerPublicName(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	baby := engine.Card{ID: "slime_token", Name: "Baby Slime"}
+	if got, want := maskCards("Baby Slime chết, Slime chờ", []engine.Card{slime}, []engine.Card{baby}, nil), "Baby Slime chết, [lá ẩn] chờ"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
 	}
 }
