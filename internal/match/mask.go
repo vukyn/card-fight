@@ -1,6 +1,7 @@
 package match
 
 import (
+	"bytes"
 	"regexp"
 	"slices"
 	"strconv"
@@ -165,6 +166,18 @@ func (m *Match) remaskLocked() {
 		m.patchBacklogEntryLocked(e.Seq, r)
 		m.broadcastLocked(Update{Kind: "entry_patch", Entries: []Entry{{Event: e.Event, Reason: r}}})
 	}
+	kept := m.agentItems[:0]
+	for _, it := range m.agentItems {
+		b := marshalItem(it.render(func(s string) string { return mask(s, nil) }))
+		if !bytes.Equal(b, m.updates[it.upd].Agent) {
+			m.updates[it.upd].Agent = b // a new slice: subscribers may still hold the old one
+			m.broadcastLocked(Update{Kind: "agent_patch", Index: it.index, Agent: b})
+		}
+		if bytes.Contains(b, []byte(HiddenMark)) {
+			kept = append(kept, it)
+		}
+	}
+	m.agentItems = kept
 }
 
 // currentMaskLocked returns a mask against the state now, the view read once. A forced card stays

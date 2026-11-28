@@ -283,8 +283,8 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, tree *proctree.Tr
 				l.mu.Unlock()
 			}
 			// The raw line is already in agent-stream.jsonl; the panel gets the agent's hidden
-			// card names masked (AGT-010).
-			m.PublishAgent("agent", maskItem(it, m.MaskHidden))
+			// card names masked (AGT-010), re-masked once a name is public (AGT-013).
+			m.PublishAgentMasked(func(mask func(string) string) any { return maskItem(it, mask) })
 		}
 	}
 	if err := sc.Err(); err != nil {
