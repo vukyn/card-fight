@@ -50,6 +50,11 @@ type recAPI struct {
 	locked        []int              // LockAttack slots, in call order
 	lockErr       error              // LockAttack's error, when set
 	destroyAll    int                // DestroyAllMonsters calls (EFX-055)
+	deck          []engine.Card      // what DeckCards answers (EFX-055)
+	deckKinds     []string           // DeckCards calls' kinds
+	milled        []string           // Mill calls
+	searched      []string           // Search calls
+	deckErr       error              // Mill's and Search's error, when set
 
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
@@ -236,6 +241,22 @@ func (a *recAPI) OwnField() []engine.FieldUnit {
 }
 
 func (a *recAPI) OppField() []engine.FieldUnit { return a.oppField }
+
+// DeckCards answers deck for any kind (EFX-055); Mill and Search record the ids they get.
+func (a *recAPI) DeckCards(kind string) []engine.Card {
+	a.deckKinds = append(a.deckKinds, kind)
+	return a.deck
+}
+
+func (a *recAPI) Mill(id string) error {
+	a.milled = append(a.milled, id)
+	return a.deckErr
+}
+
+func (a *recAPI) Search(id string) error {
+	a.searched = append(a.searched, id)
+	return a.deckErr
+}
 
 // DestroyAllMonsters records the call and answers 3 (EFX-055).
 func (a *recAPI) DestroyAllMonsters() (int, error) {
