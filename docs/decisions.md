@@ -196,6 +196,15 @@ Raised 2026-11-28 by the owner ("series bài mới, về các chủ đề cổ t
 - **UI.** `ComingSoonBadge` ("Sắp ra mắt", `data-coming-soon`) on the shelf's selected pack and under its name; `Mở gói` and Enter are off for it whatever the balance (`canOpen`); the details' card list reads "Chưa có lá nào".
 - **Tests:** `TestLoadSeriesShipped`, `TestLoadSeriesRefusesDuplicateCode`, `TestLoadSeriesRefusesMissingName`, `TestEmptySeriesFileLoadsInPool` (`internal/cards/series_test.go`); `TestComingSoonPackLoadsWithoutCards`, `TestComingSoonKeepsOtherChecks`, `TestSeriesWithoutCardsStillNeedsCardsOnSale`, and `TestLoadBasBooster` now pins both shipped packs (`internal/shop`); `TestComingSoonPackListedNotForSale`, `TestOnSalePackOmitsComingSoon` (`internal/server`); story `Pages/ShopPage` `ComingSoon`, checked by mutation (it fails with the `coming_soon` gate dropped from `canOpen`).
 
+## `EFX-055`
+
+**Progress record of the faction-less cards; the item stays open.** Card 10 shipped 2026-11-29 as **Wandering Scholar** (`wandering_scholar`, no 56, Học Giả Lang Thang, quái 1/1 common, no faction): "Mỗi lượt: Hiến tế quái này, rút 2 lá."
+
+- **Owner decisions 2026-11-29:** only card 10 this round ("chọn các lá làm ngay dc"); the name, stats and rarity as proposed; **no confirm step**: activating it sacrifices and draws at once.
+- **⚠️ "Buildable today" needed one widening.** The TODO had card 10 as needing no engine change, but `ctx.sacrifice_self()` was `on_choice` only; that is why the entry assumed a confirm decision (Forest Guardian's shape). With no confirm step the API widened: **Lua API v29** allows `sacrifice_self()` in `on_activate` as `per_turn` (the sandbox gate and `effectAPI.sacrificeActivatingUnit`: only a field unit's `per_turn` activation, only while that very unit is still in its slot, so a second call is refused; `from_graveyard` still raises). Cost if wrong: a later per_turn card can sacrifice itself without asking, which is what an activation already means.
+- The sacrifice goes through `sacrificeUnit` + `toGraveyard`: Xuống mộ fires, no `destroy`, no Bị phá, Bất tử does not stop it.
+- **Guards:** `TestWanderingScholarData`, `TestWanderingScholarSacrificesAndDraws` (`internal/effects/wandering_scholar_test.go`), `TestSacrificeSelfInPerTurnActivate` (`internal/engine/selfsac_test.go`), `TestSacrificeSelfOnlyInOnChoice` (now: per_turn allowed, from_graveyard raises), `TestPromptWanderingScholar`, the pool pins `TestShippedDataLoads` / `TestBasicPoolHasFiftySixCardsNormalFirst` (56 cards).
+
 ## `AGT-014`
 
 **The panel item of a `set:` `tool_use` masks the card being set even where a copy of its name is public, as the stored `set:` reason already did.** ~~The panel shows the `reason` of the agent's `set:` `tool_use` unmasked when a copy of the set card is public.~~ Raised in the `AGT-013` self-review, closed 2026-11-29; pre-existing since `AGT-010`, never seen in a real match.

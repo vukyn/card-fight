@@ -109,11 +109,17 @@ func TestSacrificeSelfOnlyInOnChoice(t *testing.T) {
 function choice_options(ctx) return {} end
 function on_choice(ctx, id) ctx.sacrifice_self() end
 `
-	r, l := loadTriggers(t, src, cards.TriggerPerTurn)
+	r, l := loadTriggers(t, src, cards.TriggerPerTurn, cards.TriggerFromGraveyard)
 	api := &recAPI{}
+	// EFX-055: a per_turn activation may sacrifice its unit directly; a graveyard activation may not.
 	r.OnActivate(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn)
+	if l.text() != "" || api.sacrificed != 1 {
+		t.Fatalf("per_turn: log %q sacrificed %d", l.text(), api.sacrificed)
+	}
+	api = &recAPI{}
+	r.OnActivate(api, 0, probeAs(cards.TriggerFromGraveyard), cards.TriggerFromGraveyard)
 	if !strings.Contains(l.text(), "sacrifice_self is only allowed") || api.sacrificed != 0 {
-		t.Fatalf("log %q sacrificed %d", l.text(), api.sacrificed)
+		t.Fatalf("from_graveyard: log %q sacrificed %d", l.text(), api.sacrificed)
 	}
 	l.lines = nil
 	r.OnChoice(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")

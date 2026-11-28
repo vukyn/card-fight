@@ -739,6 +739,9 @@ func (a effectAPI) SelfSlot() int {
 
 func (a effectAPI) SacrificeSelf() error {
 	g := a.g
+	if a.hook == hookActivate {
+		return a.sacrificeActivatingUnit()
+	}
 	switch {
 	case a.hook != hookChoice:
 		return fmt.Errorf("%w: only allowed in on_choice", ErrBadSacrifice)
@@ -753,6 +756,26 @@ func (a effectAPI) SacrificeSelf() error {
 	}
 	a.src.sacrificed = true
 	c := g.sacrificeUnit(a.owner, a.src.slot)
+	if !c.Token {
+		g.toGraveyard(a.owner, c)
+	}
+	return nil
+}
+
+// sacrificeActivatingUnit is SacrificeSelf in on_activate (EFX-055, Wandering Scholar): only a
+// field unit's per_turn activation, and only while that very unit is still in its slot, so a
+// second call is refused.
+func (a effectAPI) sacrificeActivatingUnit() error {
+	g := a.g
+	switch {
+	case a.trigger != TriggerPerTurn || a.unit == nil || a.slot < 0:
+		return fmt.Errorf("%w: only a field unit's per_turn activation sacrifices itself", ErrBadSacrifice)
+	case g.over:
+		return fmt.Errorf("%w: game over", ErrBadSacrifice)
+	case !validPlayer(a.owner) || a.slot >= len(g.fields[a.owner]) || g.fields[a.owner][a.slot] != a.unit:
+		return fmt.Errorf("%w: the unit left slot %d", ErrBadSacrifice, a.slot)
+	}
+	c := g.sacrificeUnit(a.owner, a.slot)
 	if !c.Token {
 		g.toGraveyard(a.owner, c)
 	}

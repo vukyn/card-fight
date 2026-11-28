@@ -84,6 +84,9 @@ import (
 // Lua API v27: v26 plus two keys of an attacked trap's on_trigger result (EFX-034): cancel = true
 // cancels the attack (it counts as made, nothing of it runs) and attacker_stance = "defense",
 // only with cancel, sends the attacker to Phòng thủ. A cancel takes no attacker_atk and no redirect.
+// Lua API v28: the on_turn_start hook (EFX-050).
+// Lua API v29: v28 plus ctx.sacrifice_self() in on_activate as per_turn (EFX-055, Wandering
+// Scholar): the activating field unit sacrifices itself directly, once, with no decision.
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -554,8 +557,9 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)
-		if hook != hookChoice {
-			L.RaiseError("sacrifice_self is only allowed in %s, not in %s", hookChoice, shown)
+		// on_activate as per_turn too (EFX-055, Wandering Scholar): the source is on the field.
+		if hook != hookChoice && (hook != hookActivate || trigger != cards.TriggerPerTurn) {
+			L.RaiseError("sacrifice_self is only allowed in %s or a per_turn %s, not in %s", hookChoice, hookActivate, shown)
 		}
 		if err := api.SacrificeSelf(); err != nil {
 			L.RaiseError("sacrifice_self: %v", err)

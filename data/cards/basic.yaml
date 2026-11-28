@@ -1086,6 +1086,21 @@ cards:
         image: goblin_drummer.webp
       - style: foil
         image: goblin_drummer.webp
+  - id: wandering_scholar
+    no: 56
+    name: Wandering Scholar
+    name_vi: Học Giả Lang Thang
+    atk: 1
+    def: 1
+    rarity: common
+    effects:
+      script: wandering_scholar.lua
+      list:
+        - trigger: per_turn
+          text: "Hiến tế quái này, rút 2 lá."
+    printings:
+      - style: normal
+      - style: foil
 tokens:
   - id: slime_token
     name: Baby Slime

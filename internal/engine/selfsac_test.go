@@ -201,32 +201,37 @@ func TestSacrificeSelfUnitGone(t *testing.T) {
 	}
 }
 
-func TestSacrificeSelfOutsideChoice(t *testing.T) {
+// EFX-055 (Wandering Scholar): a field unit's per_turn activation may sacrifice itself directly,
+// once; Xuống mộ fires, no destroy.
+func TestSacrificeSelfInPerTurnActivate(t *testing.T) {
 	var errs []error
 	f := &gateFake{hookFake: &hookFake{}}
-	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { errs = append(errs, api.SacrificeSelf()) }
+	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { errs = append(errs, api.SacrificeSelf(), api.SacrificeSelf()) }
 	g := setup(t)
 	g.effects = f
 	g.setField(0, perTurnUnit())
+	discard := len(g.discard[0])
 	evs := mustApply(t, g, 0, "activate:field:0")
-	if len(errs) != 1 || !errors.Is(errs[0], ErrBadSacrifice) {
+	if len(errs) != 2 || errs[0] != nil || !errors.Is(errs[1], ErrBadSacrifice) {
 		t.Fatalf("errs %v", errs)
 	}
-	if g.fields[0][0] == nil || typesOf(evs, EvSacrifice) != nil {
-		t.Fatalf("unit left: %+v", g.fields[0][0])
+	if g.fields[0][0] != nil || len(typesOf(evs, EvSacrifice)) != 1 || typesOf(evs, EvDestroy) != nil || len(g.discard[0]) != discard+1 {
+		t.Fatalf("field %+v events %v discard %d", g.fields[0][0], typesOf(evs, EvSacrifice, EvDestroy), len(g.discard[0]))
 	}
+}
 
+func TestSacrificeSelfOutsideChoice(t *testing.T) {
 	// A second SacrificeSelf in the same answer is refused.
-	errs = nil
-	f = &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+	var errs []error
+	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
 	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 		errs = append(errs, api.SacrificeSelf(), api.SacrificeSelf())
 	}
-	g = setup(t)
+	g := setup(t)
 	g.effects = f
 	g.setField(0, perTurnUnit())
-	evs = mustApply(t, g, 0, "activate:field:0")
+	evs := mustApply(t, g, 0, "activate:field:0")
 	evs = append(evs, mustApply(t, g, 0, "choose:go")...)
 	if errs[0] != nil || !errors.Is(errs[1], ErrBadSacrifice) || len(typesOf(evs, EvSacrifice)) != 1 {
 		t.Fatalf("errs %v sacrifices %v", errs, typesOf(evs, EvSacrifice))
