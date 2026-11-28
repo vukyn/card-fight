@@ -106,7 +106,7 @@ func (l *Launcher) Start(m *match.Match) error {
 
 // Restart resumes the agent's session (fresh start if no session id was captured).
 // A still-running play process is killed and reaped first (ruling R14). After the
-// game is over it refuses: the post-game review owns the session then.
+// game is over it re-runs a post-game review that ended without saving lessons (AGT-005).
 func (l *Launcher) Restart(m *match.Match) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -115,7 +115,7 @@ func (l *Launcher) Restart(m *match.Match) error {
 			return errors.New("launcher closed")
 		}
 		if v, _ := m.View(m.Agent); v.Over {
-			return errors.New("game is over")
+			return l.restartReviewLocked(m)
 		}
 		r := l.runs[m.ID]
 		if r != nil && r.stopped {
@@ -156,6 +156,31 @@ func (l *Launcher) Restart(m *match.Match) error {
 		prompt = resumePrompt(m)
 	}
 	return l.spawnLocked(m, r, prompt, r.sessionID, false)
+}
+
+// restartReviewLocked resumes m's session with the review prompt after game over (AGT-005). It
+// refuses while a process or the automatic review runs, after Stop, without a session id, and once
+// submit_lessons has saved this match's lessons.
+func (l *Launcher) restartReviewLocked(m *match.Match) error {
+	r := l.runs[m.ID]
+	switch {
+	case r == nil:
+		return errors.New("game is over")
+	case r.stopped:
+		return errors.New("agent was stopped")
+	case r.cmd != nil || r.reviewing:
+		return errors.New("post-game review is running")
+	case m.LessonsSaved():
+		return errors.New("lessons already saved")
+	case r.sessionID == "":
+		return errors.New("no session to review")
+	}
+	r.reviewing = true
+	if err := l.spawnLocked(m, r, l.reviewPrompt(m), r.sessionID, true); err != nil {
+		r.reviewing = false
+		return err
+	}
+	return nil
 }
 
 // Stop kills m's agent process (play or review), waits (bounded) for it to be reaped,
@@ -314,7 +339,13 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, tree *proctree.Tr
 		r.reviewEnd = true
 	}
 	close(r.done)
-	m.PublishAgent("agent_status", Status{State: statusState(code, v.Over), ExitCode: code, StderrTail: tail.String()})
+	state, stderr := statusState(code, v.Over), tail.String()
+	if review && !m.LessonsSaved() {
+		// AGT-005: no lessons saved, so the panel offers Restart, which re-runs the review.
+		state = "stopped"
+		stderr += "review ended without submit_lessons: lessons not saved"
+	}
+	m.PublishAgent("agent_status", Status{State: state, ExitCode: code, StderrTail: stderr})
 }
 
 // reviewPrompt builds the post-game review prompt from the final view.
