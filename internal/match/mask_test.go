@@ -1,8 +1,10 @@
 package match
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/engine"
@@ -81,7 +83,7 @@ func TestMaskHiddenKeepsPublicAndGeneric(t *testing.T) {
 		"Warrior đánh":               "Warrior đánh",               // a word of a public name
 		"Wolf Pup làm mồi":           "[lá ẩn] làm mồi",
 		"Wolf chờ":                   "[lá ẩn] chờ", // 4 letters, distinctive
-		"Pup chờ":                    "Pup chờ",     // 3 letters
+		"Pup chờ":                    "[lá ẩn] chờ", // 3 letters count since AGT-012
 	} {
 		if got := m.MaskHidden(in); got != want {
 			t.Errorf("MaskHidden(%q) = %q, want %q", in, got, want)
@@ -91,12 +93,8 @@ func TestMaskHiddenKeepsPublicAndGeneric(t *testing.T) {
 
 func TestMaskHiddenFaceDown(t *testing.T) {
 	m := maskMatch(t)
-	es, err := m.Play(m.Agent, "set:"+itoa(handIdx(m, m.Agent, "vine_trap")), "úp Vine Trap chờ Warrior")
-	if err != nil {
+	if _, err := m.Play(m.Agent, "set:"+itoa(handIdx(m, m.Agent, "vine_trap")), "úp Vine Trap chờ Warrior"); err != nil {
 		t.Fatal(err)
-	}
-	if es[0].Reason != "úp [lá ẩn] chờ Warrior" {
-		t.Fatalf("stored reason %q", es[0].Reason)
 	}
 	var seen bool
 	for _, e := range m.History(m.Human, 0) {
@@ -110,12 +108,18 @@ func TestMaskHiddenFaceDown(t *testing.T) {
 	if !seen {
 		t.Fatal("no set entry in the human's history")
 	}
-	es, err = m.Play(m.Agent, "summon:"+itoa(handIdx(m, m.Agent, "elf_archer"))+":0:attack", "Elf Archer ra sân")
-	if err != nil {
+	if _, err := m.Play(m.Agent, "summon:"+itoa(handIdx(m, m.Agent, "elf_archer"))+":0:attack", "Elf Archer ra sân"); err != nil {
 		t.Fatal(err)
 	}
-	if es[0].Reason != "Elf Archer ra sân" {
-		t.Fatalf("the summoned card was masked: %q", es[0].Reason)
+	h := m.History(m.Human, 0)
+	var summoned string
+	for _, e := range h {
+		if e.Reason != "" && e.Type != engine.EvSet {
+			summoned = e.Reason
+		}
+	}
+	if summoned != "Elf Archer ra sân" {
+		t.Fatalf("the summoned card was masked for the human: %q", summoned)
 	}
 }
 
@@ -198,27 +202,73 @@ func TestSetReasonMaskedWithPublicCopy(t *testing.T) {
 			m.Close()
 			continue
 		}
-		es, err := m.Play(m.Agent, "set:"+itoa(v), "úp Vine Trap")
-		m.Close()
-		if err != nil {
+		if _, err := m.Play(m.Agent, "set:"+itoa(v), "úp Vine Trap"); err != nil {
 			t.Fatal(err)
 		}
-		if es[0].Reason != "úp [lá ẩn]" {
-			t.Fatalf("set reason %q, want the set card masked despite the public twin", es[0].Reason)
+		hist := m.History(m.Human, 0)
+		m.Close()
+		for _, e := range hist {
+			if e.Type == engine.EvSet && e.Reason != "úp [lá ẩn]" {
+				t.Fatalf("set reason %q, want the set card masked despite the public twin", e.Reason)
+			}
 		}
 		return
 	}
 	t.Fatal("no seed deals the scenario")
 }
 
+// TestAgentReadsOwnReasonRaw (AGT-012): the agent's own seat reads its reasons as written (its
+// History and the entries Play returns to it), while the human's History and the log hold the
+// masked text.
+func TestAgentReadsOwnReasonRaw(t *testing.T) {
+	m := maskMatch(t)
+	es, err := m.Play(m.Agent, "set:"+itoa(handIdx(m, m.Agent, "vine_trap")), "úp Vine Trap")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if es[0].Reason != "úp Vine Trap" {
+		t.Fatalf("Play returned %q to the agent", es[0].Reason)
+	}
+	reasonOf := func(p engine.PlayerID) string {
+		for _, e := range m.History(p, 0) {
+			if e.Type == engine.EvSet {
+				return e.Reason
+			}
+		}
+		return "<none>"
+	}
+	if got := reasonOf(m.Agent); got != "úp Vine Trap" {
+		t.Fatalf("agent history %q", got)
+	}
+	if got := reasonOf(m.Human); got != "úp [lá ẩn]" {
+		t.Fatalf("human history %q", got)
+	}
+	raw, err := os.ReadFile(filepath.Join(m.RunDir, "log.jsonl"))
+	if err != nil || strings.Contains(string(raw), `"reason":"úp Vine Trap"`) || !strings.Contains(string(raw), `"reason":"úp [lá ẩn]"`) {
+		t.Fatalf("log.jsonl must hold only the masked reason: %v", err)
+	}
+}
+
 func TestMaskHiddenOffAfterGameOver(t *testing.T) {
 	m := newTestMatch(t, false)
 	v, _ := m.View(m.Agent)
 	name := v.Me.Hand[0].Name
-	before := m.MaskHidden(name)
+	if before := m.MaskHidden(name); before != HiddenMark {
+		t.Fatalf("before game over %q became %q, want it masked", name, before)
+	}
 	first := m.Agent
 	driveToLethal(t, m, first)
 	if got := m.MaskHidden(name); got != name {
-		t.Fatalf("after game over %q became %q (before it was %q)", name, got, before)
+		t.Fatalf("after game over %q became %q", name, got)
+	}
+}
+
+// TestMaskCardsKeepsLongerPublicName (AGT-012): a hidden name inside a longer public name stays
+// readable there ("Baby Slime" on the table while a Slime is in hand), and is masked elsewhere.
+func TestMaskCardsKeepsLongerPublicName(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	baby := engine.Card{ID: "slime_token", Name: "Baby Slime"}
+	if got, want := maskCards("Baby Slime chết, Slime chờ", []engine.Card{slime}, []engine.Card{baby}, nil), "Baby Slime chết, [lá ẩn] chờ"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
 	}
 }

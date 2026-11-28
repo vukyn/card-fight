@@ -18,6 +18,30 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
+// TestPlayGuardedRefusesAndChangesNothing (AGT-012): the guard runs under the lock on p's view
+// and legal actions at apply time; an error refuses the play and records nothing.
+func TestPlayGuardedRefusesAndChangesNothing(t *testing.T) {
+	m := newTestMatch(t, false)
+	before := len(m.History(m.Human, 0))
+	var sawLegal bool
+	refuse := errors.New("refused")
+	_, err := m.PlayGuarded(m.Agent, "end_turn", "r", func(v engine.PlayerView, legal []engine.Action) error {
+		for _, a := range legal {
+			sawLegal = sawLegal || (a.ID == "end_turn" && v.You == m.Agent)
+		}
+		return refuse
+	})
+	if !errors.Is(err, refuse) || !sawLegal {
+		t.Fatalf("err %v, guard saw legal %v", err, sawLegal)
+	}
+	if got := len(m.History(m.Human, 0)); got != before {
+		t.Fatalf("history grew from %d to %d", before, got)
+	}
+	if _, err := m.PlayGuarded(m.Agent, "end_turn", "r", func(engine.PlayerView, []engine.Action) error { return nil }); err != nil {
+		t.Fatalf("a passing guard refused: %v", err)
+	}
+}
+
 func smallRules() engine.Ruleset {
 	return engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
 }

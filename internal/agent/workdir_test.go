@@ -863,7 +863,7 @@ func TestPromptHandCard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"`card`", "`name`", "luôn truyền `card`"} {
+	for _, s := range []string{"`card`", "`name`", "luôn truyền `card`", "`hand_idx` ≥ 0"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
