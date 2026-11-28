@@ -1103,6 +1103,36 @@ cards:
         image: wandering_scholar.webp
       - style: foil
         image: wandering_scholar.webp
+  - id: cataclysm
+    no: 57
+    name: Cataclysm
+    name_vi: Đại Thảm Hoạ
+    type: spell
+    spell: instant
+    rarity: epic
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
+    effects:
+      script: cataclysm.lua
+      list:
+        - trigger: cast
+          text: "Phá huỷ toàn bộ quái trên sân."
+  - id: arcane_ward
+    no: 58
+    name: Arcane Ward
+    name_vi: Khiên Phép
+    type: spell
+    spell: equip
+    rarity: rare
+    equip:
+      immune_effect_destroy: true
+    text: "Quái được gắn không bị phá huỷ bởi hiệu ứng."
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
 tokens:
   - id: slime_token
     name: Baby Slime
