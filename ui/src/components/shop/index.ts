@@ -1,4 +1,5 @@
-export * from "./PackTile";
+export * from "./PackShelf";
+export * from "./PackDetailDialog";
 export * from "./OddsTable";
 export * from "./PackCardList";
 export * from "./PackOpening";

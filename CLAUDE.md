@@ -582,9 +582,16 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   in a form field it blurs, else an open detail closes, else it leaves to the start screen. While `SourceDialog` is open, Esc closes only it and every catalog key stands down (`sourceOpen`). A filter
   change re-clamps the cursor and the detail follows it (closed when nothing matches). The grid is
   `sortCatalog(filterCatalog(...))`; the count is shown over all cards, tokens included. The `Sở hữu` select (`Tất cả` / `Đã có` / `Chưa có`, left column) filters by `GET /api/collection`, tiles show `×N` and the detail `Đang có: N` / `Chưa có` per printing; when the collection fails to load the select is disabled with the note `Không tải được bộ sưu tập` and no counts show.
-- **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): Tab moves between the pack tiles and `Mở gói`;
-  Enter on a tile picks that pack and opens it at once (`PackTile` `onOpen`, a held Enter never repeats; a click only
-  picks it, `WEB-015`), Enter on `Mở gói` opens the picked one, Esc leaves the shop. In the opening, Enter tears the pack (click or a 40px drag too),
+- **Shop screen** (`#shop`, `ShopPage`, `WEB-021`, design approved 2026-11-28): a shelf (`PackShelf`) shows the selected
+  pack large with up to four of its rarest cards with art fanned out behind it (`packShowcase`, `ui/src/utils/packShowcase.ts`),
+  its neighbours dimmed, arrows and one dot per pack; below, only the series, the name, the size, the price and `Mở gói` /
+  `Chi tiết`. The odds (tables with a bar per row) and the card list live in `PackDetailDialog` (two tabs); a listed card the
+  catalogue holds shows its face on hover or keyboard focus (`HoverCard`, `data-card-preview`). A balance below the price disables `Mở gói`
+  and shows `Thiếu N vàng để mở gói này`.
+- **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): `←`/`→` change the pack from anywhere on the page, wrapping;
+  Enter opens the selected pack unless focus is on a button or link (which keeps its own click), and never while the
+  balance is short; `I` opens the details (`I` or Esc closes them, `←`/`→` switch their tabs); Esc leaves the shop. A held
+  Enter, `I` or Esc never repeats; typing in a field acts on nothing. Tab still walks every button. In the opening, Enter tears the pack (click or a 40px drag too),
   Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật
   hết`) flips the rest; in the overview (a grid of `OVERVIEW_COLUMNS` = 3) the detail panel always shows
   the highlighted card (hidden until the grid has settled and the last flip's reveal, legendary beat
