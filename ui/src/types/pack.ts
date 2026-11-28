@@ -29,6 +29,8 @@ export interface PackInfo {
 	 */
 	printing: Partial<Record<PrintingStyle, number>>;
 	cards: Partial<Record<Rarity, PackCardInfo[]>>;
+	/** On the shelf but not for sale yet (CRD-006): `Mở gói` stays disabled and the server answers 409. */
+	coming_soon?: boolean;
 }
 
 /** One card pulled by POST /api/packs/{id}/open, in reveal order. */

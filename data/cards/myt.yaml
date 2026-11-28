@@ -1,0 +1,5 @@
+# Series MYT "Miền Cổ Tích" (CRD-006): fairy tales and legends. Its cards arrive one faction at a
+# time (CRD-010 Lạc Hồng, CRD-011 Cổ Tích, CRD-012 Nghìn Lẻ Một Đêm, CRD-013 Tây Du); until then
+# the file declares only the series, and its pack (data/packs/myt_booster.yaml) is coming soon.
+series: { code: MYT, name: Miền Cổ Tích }
+cards: []

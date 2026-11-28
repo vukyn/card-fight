@@ -238,6 +238,35 @@ export const NotEnoughGold: Story = {
 	},
 };
 
+const COMING_SOON = { ...PACK_BASE, id: "myt_booster", name: "Gói Miền Cổ Tích", series: { code: "MYT", name: "Miền Cổ Tích" }, image: undefined, price: 100, cards: {}, coming_soon: true };
+
+/**
+ * A coming-soon pack (CRD-006): on the shelf with a "Sắp ra mắt" badge, its price shown, `Mở gói`
+ * disabled even with gold to spare, Enter opens nothing, and its card list says it has no card yet.
+ */
+export const ComingSoon: Story = {
+	args: {
+		api: {
+			getPacks: () => Promise.resolve([COMING_SOON]),
+			getCollection: () => Promise.resolve({ balance: 1000, cards: [] }),
+		},
+		renderOpening: (pack) => <p>opening {pack.id}</p>,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(canvas.getByRole("button", { name: "Mở gói" })).toBeDisabled());
+		await expect(canvas.getAllByText("Sắp ra mắt").length).toBeGreaterThan(0);
+		await expect(canvasElement.querySelector("[data-coming-soon]")).not.toBeNull();
+		await expect(canvas.getByLabelText("Giá: 100 vàng")).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		await expect(canvas.queryByText("opening myt_booster")).toBeNull();
+		await userEvent.keyboard("i");
+		const dialog = await screen.findByRole("dialog");
+		await userEvent.click(within(dialog).getByRole("tab", { name: /Lá trong gói/ }));
+		await waitFor(() => expect(within(dialog).getByText("Chưa có lá nào")).toBeVisible());
+	},
+};
+
 /** With the catalogue, the pack's rarest cards with art fan out behind it. */
 export const Showcase: Story = {
 	args: {

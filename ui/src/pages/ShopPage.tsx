@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { LuInfo } from "react-icons/lu";
-import { PackDetailDialog, PackOpening, PackShelf } from "@/components/shop";
+import { ComingSoonBadge, PackDetailDialog, PackOpening, PackShelf } from "@/components/shop";
 import { packShowcase, wrapIndex } from "@/utils";
 import { getCards, getCollection, getFactions, getKeywords, getPacks, openPack } from "@/apis";
 import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
@@ -138,7 +138,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const selected = packs[index];
 	const showcase = useMemo(() => (selected ? packShowcase(selected, catalog) : []), [selected, catalog]);
 	const short = selected && balance !== undefined ? selected.price - balance : 0;
-	const canOpen = !!selected && short <= 0;
+	const canOpen = !!selected && short <= 0 && !selected.coming_soon;
 
 	// The shop's keys: ←/→ change the pack (wrapping), ↑/↓ and PageUp/PageDown scroll the page, Enter opens
 	// the pack, I shows its details, Esc leaves.
@@ -300,6 +300,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 						<Heading as="h2" size="3xl" fontWeight="800">
 							{selected.name}
 						</Heading>
+						{selected.coming_soon && <ComingSoonBadge />}
 						<Text color="panel.muted">{selected.size} lá mỗi gói</Text>
 						<HStack aria-label={`Giá: ${selected.price} vàng`} gap="2" align="center">
 							<Coin size={26} />

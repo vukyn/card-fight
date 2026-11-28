@@ -79,15 +79,27 @@ func TestLoadBasBooster(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := LoadPacks(filepath.Join("..", "..", "data", "packs"), meta)
+	series, err := cards.LoadSeries(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := LoadPacks(filepath.Join("..", "..", "data", "packs"), meta, series...)
 	if err != nil {
 		t.Fatal(err)
 	}
 	packs := c.Packs()
-	if len(packs) != 1 {
-		t.Fatalf("want 1 pack, got %d", len(packs))
+	if len(packs) != 2 {
+		t.Fatalf("want 2 packs, got %d", len(packs))
+	}
+	// MYT's pack is on the shelf but not for sale yet (CRD-006).
+	if m := packs[1]; m.ID != "myt_booster" || m.Series != "MYT" || m.SeriesName != "Miền Cổ Tích" ||
+		!m.ComingSoon || m.Price != 100 || m.Size != 5 {
+		t.Fatalf("myt pack = %+v", m)
 	}
 	p := packs[0]
+	if p.ComingSoon {
+		t.Fatal("bas_booster must be on sale")
+	}
 	if p.ID != "bas_booster" || p.Name != "Gói Thế giới Huyền ảo" || p.Series != "BAS" || p.SeriesName != "Thế giới Huyền ảo" ||
 		p.Size != 5 || p.Image != "pack_bas_booster.webp" || p.Price != 100 ||
 		!reflect.DeepEqual(p.Printing, map[string]int{"normal": 55, "foil": 33, "fullart": 11, "manga": 1}) {
@@ -115,8 +127,14 @@ func TestLoadBasBooster(t *testing.T) {
 	for _, list := range c.Cards("bas_booster") {
 		total += len(list)
 	}
-	if total != len(meta) {
-		t.Fatalf("pack lists %d cards, pool has %d", total, len(meta))
+	bas := 0
+	for _, m := range meta {
+		if m.Series.Code == "BAS" {
+			bas++
+		}
+	}
+	if total != bas {
+		t.Fatalf("pack lists %d cards, BAS has %d", total, bas)
 	}
 }
 
@@ -345,12 +363,19 @@ func TestPackNeverRollsToken(t *testing.T) {
 	if len(tokens) == 0 {
 		t.Fatal("shipped data declares no token; test vacuous")
 	}
-	c, err := LoadPacks(filepath.Join("..", "..", "data", "packs"), meta)
+	series, err := cards.LoadSeries(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := LoadPacks(filepath.Join("..", "..", "data", "packs"), meta, series...)
 	if err != nil {
 		t.Fatal(err)
 	}
 	rng := rand.New(rand.NewPCG(3, 4))
 	for _, p := range c.Packs() {
+		if p.ComingSoon {
+			continue // never opens
+		}
 		for i := 0; i < 500; i++ {
 			pulls, err := c.Open(p.ID, rng)
 			if err != nil {
@@ -383,5 +408,38 @@ func TestPriceOptional(t *testing.T) {
 	}
 	if p := c.Packs()[0]; p.Price != 7 {
 		t.Fatalf("price = %d, want 7", p.Price)
+	}
+}
+
+// A coming-soon pack of a series with no cards yet loads (its name comes from the series list),
+// keeps its other checks, and never opens (CRD-006).
+func TestComingSoonPackLoadsWithoutCards(t *testing.T) {
+	body := strings.Replace(validBody, "series: FIX", "series: NEW", 1) + "price: 100\ncoming_soon: true\n"
+	c, err := LoadPacks(writePack(t, body), fixtureMeta(), cards.Series{Code: "NEW", Name: "New Series"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := c.Packs()[0]
+	if !p.ComingSoon || p.SeriesName != "New Series" || p.Price != 100 {
+		t.Fatalf("pack = %+v", p)
+	}
+	if len(c.Cards("fix")) != 0 {
+		t.Fatalf("cards = %v", c.Cards("fix"))
+	}
+	if _, err := c.Open("fix", rand.New(rand.NewPCG(1, 1))); err != ErrComingSoon {
+		t.Fatalf("open err = %v, want ErrComingSoon", err)
+	}
+}
+
+func TestComingSoonKeepsOtherChecks(t *testing.T) {
+	body := strings.Replace(validBody, "common: 60", "common: 61", 1) + "coming_soon: true\n"
+	wantLoadErr(t, body, "sum to 101", fixtureMeta())
+}
+
+func TestSeriesWithoutCardsStillNeedsCardsOnSale(t *testing.T) {
+	body := strings.Replace(validBody, "series: FIX", "series: NEW", 1)
+	_, err := LoadPacks(writePack(t, body), fixtureMeta(), cards.Series{Code: "NEW", Name: "New Series"})
+	if err == nil || !strings.Contains(err.Error(), "series NEW has no") {
+		t.Fatalf("err = %v", err)
 	}
 }

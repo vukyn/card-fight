@@ -37,6 +37,14 @@ function CardPreview({ info, rarity, children }: { info: CardInfo; rarity: Rarit
 
 /** Every card the pack can hold, grouped by rarity, each with its printings. */
 export function PackCardList({ cards, names = {}, catalog = {} }: PackCardListProps) {
+	if (!RANK.some((rarity) => cards[rarity]?.length)) {
+		// A coming-soon pack (CRD-006) lists no card yet.
+		return (
+			<Text fontSize="sm" color="panel.muted">
+				Chưa có lá nào
+			</Text>
+		);
+	}
 	return (
 		<Stack gap="3" aria-label="Các lá có thể ra">
 			{RANK.filter((rarity) => cards[rarity]?.length).map((rarity) => (

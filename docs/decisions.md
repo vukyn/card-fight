@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-006`
+
+**A second series, `MYT` "Miền Cổ Tích", is declared with no card yet; its pack is on the shelf as "Sắp ra mắt" and cannot be bought.** ~~There is one card series; the owner wants a second, on fairy-tale and legend themes, one of them Vietnamese.~~
+
+Raised 2026-11-28 by the owner ("series bài mới, về các chủ đề cổ tích huyền thoại", "tôi muốn có chủ đề lấy cảm hứng từ việt nam"), closed 2026-11-29. Spec `docs/superpowers/specs/2026-11-29-myt-series-design.md`.
+
+- **Owner decisions (2026-11-29):** code and name `MYT` "Miền Cổ Tích"; four factions, Lạc Hồng, Fairy Tale (Cổ Tích), Nghìn Lẻ Một Đêm, Tây Du; its own pack, 5 cards at 100 vàng with BAS's tables; the series frame first, the factions and their cards as one TODO item each (`CRD-010`..`CRD-013`) plus the launch (`CRD-014`); the pack on the shelf now, marked "Sắp ra mắt", not for sale. Earlier (2026-11-28): about 55 cards, decks may mix series.
+- **Series without cards.** `data/cards/myt.yaml` declares the series with `cards: []`. The shop used to learn series names only from card metadata, so an empty series was "unknown series". `cards.LoadSeries(dir)` reads every card file's `series:` header (code and name present, each code once, as `LoadPool`), and `shop.LoadPacks(dir, meta, series...)` takes them (`cmd/arena` passes them). Rejected: a `series_name` in the pack YAML (the name in two places) and a placeholder card (it would show in the catalog and could be pulled).
+- **Coming-soon packs.** Pack YAML `coming_soon: true` (`Pack.ComingSoon`) keeps every check except "each weighted rarity has a card in the series"; `Catalog.Open` returns `shop.ErrComingSoon` before any roll. `GET /api/packs` carries `coming_soon` (omitted when false) and `cards: {}`; `POST /api/packs/{id}/open` answers 409 `{"error":"Gói sắp ra mắt"}`, charging and saving nothing.
+- **UI.** `ComingSoonBadge` ("Sắp ra mắt", `data-coming-soon`) on the shelf's selected pack and under its name; `Mở gói` and Enter are off for it whatever the balance (`canOpen`); the details' card list reads "Chưa có lá nào".
+- **Tests:** `TestLoadSeriesShipped`, `TestLoadSeriesRefusesDuplicateCode`, `TestLoadSeriesRefusesMissingName`, `TestEmptySeriesFileLoadsInPool` (`internal/cards/series_test.go`); `TestComingSoonPackLoadsWithoutCards`, `TestComingSoonKeepsOtherChecks`, `TestSeriesWithoutCardsStillNeedsCardsOnSale`, and `TestLoadBasBooster` now pins both shipped packs (`internal/shop`); `TestComingSoonPackListedNotForSale`, `TestOnSalePackOmitsComingSoon` (`internal/server`); story `Pages/ShopPage` `ComingSoon`, checked by mutation (it fails with the `coming_soon` gate dropped from `canOpen`).
+
 ## `AGT-014`
 
 **The panel item of a `set:` `tool_use` masks the card being set even where a copy of its name is public, as the stored `set:` reason already did.** ~~The panel shows the `reason` of the agent's `set:` `tool_use` unmasked when a copy of the set card is public.~~ Raised in the `AGT-013` self-review, closed 2026-11-29; pre-existing since `AGT-010`, never seen in a real match.
