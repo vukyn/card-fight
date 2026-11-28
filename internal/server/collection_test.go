@@ -35,6 +35,16 @@ type collectionBody struct {
 // fixture pack's price; the returned clients are logged in as two accounts.
 func collectionServer(t *testing.T, price int) (db *bun.DB, ts *httptest.Server, alice, bob *http.Client, aliceID int64) {
 	t.Helper()
+	yaml := packYAML
+	if price > 0 {
+		yaml += "price: " + string(rune('0'+price)) + "\n"
+	}
+	return collectionServerWith(t, yaml)
+}
+
+// collectionServerWith is collectionServer with the pack file's text given whole.
+func collectionServerWith(t *testing.T, yaml string) (db *bun.DB, ts *httptest.Server, alice, bob *http.Client, aliceID int64) {
+	t.Helper()
 	var err error
 	db, err = store.Open(t.TempDir())
 	if err != nil {
@@ -42,10 +52,6 @@ func collectionServer(t *testing.T, price int) (db *bun.DB, ts *httptest.Server,
 	}
 	t.Cleanup(func() { db.Close() })
 	dir := t.TempDir()
-	yaml := packYAML
-	if price > 0 {
-		yaml += "price: " + string(rune('0'+price)) + "\n"
-	}
 	if err := os.WriteFile(filepath.Join(dir, "fix.yaml"), []byte(yaml), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -214,5 +220,49 @@ func TestPacksCarryPrice(t *testing.T) {
 	json.NewDecoder(resp.Body).Decode(&got)
 	if len(got) != 1 || got[0].Price == nil || *got[0].Price != 2 {
 		t.Fatalf("packs = %+v", got)
+	}
+}
+
+// A coming-soon pack is listed with `coming_soon` and refuses to open with 409, charging
+// nothing and saving nothing, even when called directly (CRD-006).
+func TestComingSoonPackListedNotForSale(t *testing.T) {
+	db, ts, alice, _, id := collectionServerWith(t, packYAML+"price: 2\ncoming_soon: true\n")
+	if _, err := db.Exec(`INSERT INTO wallets (user_id, balance) VALUES (?, 5)`, id); err != nil {
+		t.Fatal(err)
+	}
+	resp, err := alice.Get(ts.URL + "/api/packs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var listed []struct {
+		ComingSoon bool `json:"coming_soon"`
+	}
+	json.NewDecoder(resp.Body).Decode(&listed)
+	resp.Body.Close()
+	if len(listed) != 1 || !listed[0].ComingSoon {
+		t.Fatalf("packs = %+v", listed)
+	}
+	r, body := openAs(t, alice, ts)
+	if r.StatusCode != http.StatusConflict || !strings.Contains(string(body), "Gói sắp ra mắt") {
+		t.Fatalf("open = %d %s", r.StatusCode, body)
+	}
+	_, got := getCollection(t, alice, ts)
+	if got.Balance != 5 || len(got.Cards) != 0 {
+		t.Fatalf("collection = %+v", got)
+	}
+}
+
+// A pack on sale omits the field.
+func TestOnSalePackOmitsComingSoon(t *testing.T) {
+	_, ts, alice, _, _ := collectionServer(t, 0)
+	resp, err := alice.Get(ts.URL + "/api/packs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var raw bytes.Buffer
+	raw.ReadFrom(resp.Body)
+	if strings.Contains(raw.String(), "coming_soon") {
+		t.Fatalf("body = %s", raw.String())
 	}
 }

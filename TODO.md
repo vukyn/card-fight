@@ -99,10 +99,15 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-003` | done | Bat Swarm, Shield Bearer and Iron Fortress replaced by Elf Archer, Dark Elf and Treant (same numbers, stats, rarity) |
 | `CRD-004` | done | The `undying` load error said "out of range 1-9" for a negative value, though 0 is valid; it now says "out of range 0-9 (0 = none)" |
 | `CRD-005` | done | Cards carry one faction (Phe) (Rồng, Goblin, Rừng, Hiệp sĩ; a card may have none) that effects, the catalog and deck building read; series renamed "Thế giới Huyền ảo" |
-| `CRD-006` | open | A second card series on fairy-tale and legend themes, one Vietnamese; same size and price as BAS, decks may mix series |
+| `CRD-006` | done | Series `MYT` "Miền Cổ Tích" declared with no card yet; its pack `myt_booster` is on the shelf as "Sắp ra mắt" and cannot be bought; factions and cards split into `CRD-010`..`CRD-014`, closed 2026-11-29 |
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
-| `CRD-008` | open | New factions for the new series, and a monster may belong to several factions (overturns `CRD-005`'s one-faction rule) |
+| `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
+| `CRD-010` | open | MYT faction Lạc Hồng (Vietnamese legends) and its cards |
+| `CRD-011` | open | MYT faction Fairy Tale / Cổ Tích (European fairy tales) and its cards |
+| `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
+| `CRD-013` | open | MYT faction Tây Du (Journey to the West) and its cards |
+| `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -221,27 +226,32 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **Design questions for the owner:** which actions open a chain window (activations, casts, trap fires, all of them); how deep a chain may go and in what order links resolve (Yu-Gi-Oh! resolves last in, first out); what "negate" undoes (the effect only, or the activation and its cost too); and how the window stays hidden (`RUL-012` accepted that opening a window tells the opponent a set card can fire).
       → `internal/engine/trap.go`, `summon_trap.go`, `decision.go`, `internal/match` (the decision timeout), `internal/mcpserver` (`wait_for_my_turn`), `internal/agent/claude.md.tmpl`, `ui/src` (`DecisionDialog`).
 
-- [ ] `CRD-006` **There is one card series; the owner wants a second, on fairy-tale and legend themes, one of them Vietnamese.**
-      Raised 2026-11-28 by the owner: "series bài mới, về các chủ đề cổ tích huyền thoại", then "tôi muốn có chủ đề lấy cảm hứng từ việt nam". Nothing designed, nothing built.
-      **Today.** `data/cards/basic.yaml` holds the only series, `BAS` "Thế giới Huyền ảo" (55 cards, numbered 1-55), and the shop sells one pack, `bas_booster` (100 vàng). `cards.LoadPool` reads every `*.yaml` in `data/cards`, and each file declares its own `series`, so a second file is the expected shape (unverified with two series: no test loads two).
-      **Owner decisions (2026-11-28):** the same size and price as BAS (about 55 cards, a pack of 100 vàng); a deck may mix series.
-      **Proposals (mine, for the owner to pick):**
-      - Code and name: `MYT` "Miền Cổ Tích", `LGD` "Huyền Thoại Muôn Phương", or `FBL` "Truyện Cổ Muôn Phương".
-      - Themes, each a candidate faction (`CRD-008`):
-        - **Lạc Hồng** (Vietnamese legends): Lạc Long Quân and Âu Cơ, Thánh Gióng, Sơn Tinh, Thạch Sanh, An Dương Vương with the crossbow and Kim Quy, Tấm Cám, Sọ Dừa, Chú Cuội.
-        - **Thủy Phủ** (Vietnamese water spirits, the rival of Lạc Hồng): Thủy Tinh, Chằn Tinh, Mãng Xà, the river demons.
-        - **Rừng Cổ Tích** (European fairy tales): the Big Bad Wolf, the witch of the gingerbread house, the woodcutter, the frog prince, the glass slipper.
-        - **Nghìn Lẻ Một Đêm** (Arabian Nights): the lamp djinn, the flying carpet (Bay), the forty thieves, the roc.
-        - **Tây Du** (Chinese legend): the Monkey King, the heavenly court, the cave demons.
-      ⚠️ **Still the owner's to decide:** the code and name; which themes (how many); its pack (its own, or mixed with BAS).
-      → `data/cards/` (a new file), `data/packs/`, `internal/cards` (the pool pins count BAS: `TestBasicPoolHas…`), `data/cards/art/`.
+- [ ] `CRD-010` **MYT has no Lạc Hồng faction or cards yet.**
+      Raised 2026-11-29 out of `CRD-006`. Theme: Vietnamese legends, e.g. Lạc Long Quân and Âu Cơ, Thánh Gióng, Sơn Tinh, Thạch Sanh, An Dương Vương with the crossbow and Kim Quy, Tấm Cám, Sọ Dừa, Chú Cuội (proposals, not decided). About 12-13 cards.
+      Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
 
-- [ ] `CRD-008` **A new series has no factions of its own, and a card can hold only one faction.**
-      Raised 2026-11-28 by the owner: "các phe mới cho series mới", then "1 quái thuộc nhiều phe được". Needs `CRD-006`'s themes first.
+- [ ] `CRD-011` **MYT has no Fairy Tale (Cổ Tích) faction or cards yet.**
+      Raised 2026-11-29 out of `CRD-006`. Owner named it 2026-11-29: "Fairy Tale - Cổ Tích" (written "fairy tail"; read as Fairy Tale, the English for cổ tích; proposed id `fairytale`, label "Cổ Tích", so it never reads as BAS's Rừng). Theme: European fairy tales, e.g. the Big Bad Wolf, the gingerbread witch, the woodcutter, the frog prince, the glass slipper (proposals). About 12-13 cards.
+      Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
+
+- [ ] `CRD-012` **MYT has no Nghìn Lẻ Một Đêm faction or cards yet.**
+      Raised 2026-11-29 out of `CRD-006`. Theme: Arabian Nights, e.g. the lamp djinn, the flying carpet (Bay), the forty thieves, the roc (proposals). About 12-13 cards.
+      Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
+
+- [ ] `CRD-013` **MYT has no Tây Du faction or cards yet.**
+      Raised 2026-11-29 out of `CRD-006`. Theme: Journey to the West, e.g. the Monkey King, the heavenly court, the cave demons (proposals). About 12-13 cards.
+      Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
+
+- [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
+      Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch, once `CRD-010`..`CRD-013` are done: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS), and a few faction-less cards if the four factions fall short of about 55. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
+      → `data/packs/myt_booster.yaml`, `data/cards/myt.yaml`, `internal/shop` (`TestLoadBasBooster` pins the MYT pack as coming soon), `internal/cards`.
+
+- [ ] `CRD-008` **A card can hold only one faction.**
+      Raised 2026-11-28 by the owner: "các phe mới cho series mới", then "1 quái thuộc nhiều phe được". The new factions themselves moved to `CRD-010`..`CRD-013` on 2026-11-29 (`CRD-006`); what stays here is a monster in several factions.
       **Today.** The factions are Go data, `engine.Factions` (`dragon` Rồng, `goblin` Goblin, `forest` Rừng, `knight` Hiệp sĩ). A new one needs its id and label there, a theme token `faction.<id>` in `ui/src/theme`, and the agent prompt lists it from the same slice (`TestPromptFactions`).
       **Owner decision (2026-11-28): a monster may belong to several factions.** This overturns the `CRD-005` rule "one faction per card" (`faction: <id>`, a single value).
       ⚠️ **It is a sweep, not a data change.** `Card.Faction` is one string everywhere it is read: `Presence.Matches` (Hiện diện, `sacrifice_match`, `sacrifice_all`, `count_own_field`, `hand_cards`), the equip and environment limits (`equip.faction`, `environment.faction`), `own_field()` / `opp_field()` / `ctx.event` in Lua (scripts compare `.faction == "goblin"`, Goblin Trap and Knight's Challenge among them), the views and MCP results, `GET /api/cards`, the catalog and deck-builder filters, `FactionLine`, and the agent prompt. A list needs a rule for each ("matches if any of its factions matches" is the obvious one), a YAML shape (`faction: [a, b]` beside the single form), and a Lua shape that keeps the shipped scripts working.
-      ⚠️ **Still the owner's to decide:** how many factions and their names (`CRD-006` proposes Lạc Hồng, Thủy Phủ, Rừng Cổ Tích, Nghìn Lẻ Một Đêm, Tây Du); whether BAS cards may join them.
+      ⚠️ **Still the owner's to decide:** whether BAS cards may join the MYT factions. The factions were chosen 2026-11-29: Lạc Hồng, Fairy Tale (Cổ Tích), Nghìn Lẻ Một Đêm, Tây Du (`CRD-010`..`CRD-013`).
       → `internal/engine/types.go` (`Factions`, `Card.Faction`, `Presence`), `internal/cards`, `internal/effects` (ctx tables), `data/cards/effects/*.lua`, `ui/src` (filters, `FactionLine`), `internal/agent/claude.md.tmpl`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**

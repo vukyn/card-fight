@@ -20,6 +20,10 @@ import (
 // ErrUnknownPack is returned by Open for an id the catalog does not hold.
 var ErrUnknownPack = errors.New("shop: unknown pack")
 
+// ErrComingSoon is returned by Open for a pack marked `coming_soon`: it is on the shelf but
+// cannot be bought yet (CRD-006).
+var ErrComingSoon = errors.New("shop: pack coming soon")
+
 const normalStyle = "normal"
 
 // printingOrder fixes the order the printing table is walked in, so a seed gives one result.
@@ -56,7 +60,8 @@ type Pack struct {
 	Size       int
 	Slots      []Slot
 	Printing   map[string]int
-	Price      int // cost to open, 0 when the YAML has no price
+	Price      int  // cost to open, 0 when the YAML has no price
+	ComingSoon bool // on the shelf, not for sale: Open refuses it and its series may have no cards yet
 }
 
 // Pull is one rolled card.
@@ -81,6 +86,7 @@ type packYAML struct {
 	Slots    []Slot         `yaml:"slots"`
 	Printing map[string]int `yaml:"printing"`
 	Price    int            `yaml:"price"`
+	Coming   bool           `yaml:"coming_soon"`
 }
 
 // Catalog holds the validated packs and the cards each can contain.
@@ -92,8 +98,9 @@ type Catalog struct {
 }
 
 // LoadPacks reads every *.yaml in dir against the card metadata. Any problem is
-// an error naming the file.
-func LoadPacks(dir string, meta map[string]cards.CardMeta) (*Catalog, error) {
+// an error naming the file. series adds series that may hold no card yet (cards.LoadSeries),
+// so a coming-soon pack can name one; a series' name otherwise comes from its cards.
+func LoadPacks(dir string, meta map[string]cards.CardMeta, series ...cards.Series) (*Catalog, error) {
 	files, err := filepath.Glob(filepath.Join(dir, "*.yaml"))
 	if err != nil {
 		return nil, err
@@ -102,6 +109,9 @@ func LoadPacks(dir string, meta map[string]cards.CardMeta) (*Catalog, error) {
 
 	c := &Catalog{byID: map[string]int{}, cards: map[string]map[string][]CardChoice{}, rarity: map[string]string{}}
 	seriesName := map[string]string{}
+	for _, s := range series {
+		seriesName[s.Code] = s.Name
+	}
 	ids := make([]string, 0, len(meta))
 	for id := range meta {
 		ids = append(ids, id)
@@ -182,7 +192,7 @@ func (c *Catalog) loadFile(f string, seriesName map[string]string) (Pack, error)
 			if w < 0 {
 				return Pack{}, fmt.Errorf("slot %d: negative weight for %q", i+1, r)
 			}
-			if w > 0 && len(c.cards[y.Series][r]) == 0 {
+			if w > 0 && !y.Coming && len(c.cards[y.Series][r]) == 0 {
 				return Pack{}, fmt.Errorf("slot %d: series %s has no %s card", i+1, y.Series, r)
 			}
 			sum += w
@@ -214,7 +224,7 @@ func (c *Catalog) loadFile(f string, seriesName map[string]string) (Pack, error)
 		}
 	}
 	return Pack{ID: y.ID, Name: y.Name, Series: y.Series, SeriesName: name, Image: y.Image,
-		Size: y.Size, Slots: y.Slots, Printing: y.Printing, Price: y.Price}, nil
+		Size: y.Size, Slots: y.Slots, Printing: y.Printing, Price: y.Price, ComingSoon: y.Coming}, nil
 }
 
 // checkPrinting validates the printing table: known styles, no negative weight, a
@@ -263,6 +273,9 @@ func (c *Catalog) Open(packID string, rng *rand.Rand) ([]Pull, error) {
 		return nil, ErrUnknownPack
 	}
 	p := c.packs[i]
+	if p.ComingSoon {
+		return nil, ErrComingSoon
+	}
 	pulls := make([]Pull, 0, p.Size)
 	for _, slot := range p.Slots {
 		for n := 0; n < slot.Count; n++ {

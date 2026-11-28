@@ -592,6 +592,11 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   crimped zigzag top and bottom with ridged seal strips, darker sides, a sheen) on the shelf and in `TornPack`, and the
   selected pack's gold glow is a `drop-shadow` so it follows the zigzag. The selected pack keeps its full size
   (`PACK_W`: 18rem, at most 70vw; neighbours 9rem) with rounded corners; on a short window the page scrolls (`↑`/`↓`) rather than shrink it.
+  **Coming-soon packs** (`CRD-006`): pack YAML `coming_soon: true` puts a pack on the shelf with a "Sắp ra mắt" badge (`ComingSoonBadge`,
+  `data-coming-soon`), `Mở gói` and Enter off whatever the balance, and `POST /api/packs/{id}/open` answers 409 `Gói sắp ra mắt`
+  (`shop.ErrComingSoon`, nothing charged). Its series may have no card yet: `cards.LoadSeries` reads every card file's `series:`
+  header and `shop.LoadPacks(dir, meta, series...)` takes them. `MYT` "Miền Cổ Tích" (`data/cards/myt.yaml`, `cards: []`) and
+  `myt_booster` are the first; its factions and cards are `CRD-010`..`CRD-013`, the launch `CRD-014`.
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): `←`/`→` change the pack from anywhere on the page, wrapping;
   Enter opens the selected pack unless focus is on a button or link (which keeps its own click), and never while the
   balance is short; `↑`/`↓` and PageUp/PageDown scroll the page, or the details body while they are open (focus on a tab

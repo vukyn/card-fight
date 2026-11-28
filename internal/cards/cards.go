@@ -334,6 +334,40 @@ func decodeStrict(b []byte, out any) error {
 	return nil
 }
 
+// LoadSeries returns the series every card file in dir declares, in file-name order, with the
+// same series checks as LoadPool (code and name present, each code once). A series whose file
+// has no card yet is listed too, so a coming-soon pack can name it (CRD-006).
+func LoadSeries(dir string) ([]Series, error) {
+	files, err := yamlFiles(dir)
+	if err != nil {
+		return nil, err
+	}
+	var out []Series
+	seen := map[string]string{}
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			return nil, err
+		}
+		var head struct {
+			Series Series `yaml:"series"`
+		}
+		if err := yaml.Unmarshal(b, &head); err != nil {
+			return nil, fmt.Errorf("%s: %w", f, err)
+		}
+		s := head.Series
+		if s.Code == "" || s.Name == "" {
+			return nil, fmt.Errorf("%s: missing series (need series.code and series.name)", f)
+		}
+		if prev, dup := seen[s.Code]; dup {
+			return nil, fmt.Errorf("%s: series code %q already declared in %s", f, s.Code, prev)
+		}
+		seen[s.Code] = f
+		out = append(out, s)
+	}
+	return out, nil
+}
+
 // LoadPool reads every *.yaml in dir and returns cards and their metadata keyed
 // by id, plus the tokens the files declare (never part of the pool). A card in the
 // pool carries its default printing. The pre-series list format is refused.

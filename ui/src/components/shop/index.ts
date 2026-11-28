@@ -1,3 +1,4 @@
+export * from "./ComingSoonBadge";
 export * from "./PackShelf";
 export * from "./PackDetailDialog";
 export * from "./OddsTable";

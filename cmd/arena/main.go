@@ -80,7 +80,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	packs, err := shop.LoadPacks(filepath.Join(*data, "packs"), meta)
+	series, err := cards.LoadSeries(filepath.Join(*data, "cards"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	packs, err := shop.LoadPacks(filepath.Join(*data, "packs"), meta, series...)
 	if err != nil {
 		log.Fatal(err)
 	}

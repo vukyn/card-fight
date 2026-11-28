@@ -27,12 +27,18 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 		Slots    []shop.Slot                  `json:"slots"`
 		Printing map[string]int               `json:"printing"`
 		Cards    map[string][]shop.CardChoice `json:"cards"`
+		// ComingSoon: on the shelf, not for sale yet (CRD-006); opening it answers 409.
+		ComingSoon bool `json:"coming_soon,omitempty"`
 	}
 	out := []item{}
 	if s.cfg.Packs != nil {
 		for _, p := range s.cfg.Packs.Packs() {
 			it := item{ID: p.ID, Name: p.Name, Series: cards.Series{Code: p.Series, Name: p.SeriesName},
-				Size: p.Size, Price: p.Price, Slots: p.Slots, Printing: p.Printing, Cards: s.cfg.Packs.Cards(p.ID)}
+				Size: p.Size, Price: p.Price, Slots: p.Slots, Printing: p.Printing, Cards: s.cfg.Packs.Cards(p.ID),
+				ComingSoon: p.ComingSoon}
+			if it.Cards == nil {
+				it.Cards = map[string][]shop.CardChoice{}
+			}
 			if p.Image != "" {
 				it.Image = imageURLPrefix + url.PathEscape(p.Image)
 			}
@@ -75,6 +81,10 @@ func (s *Server) handleOpenPack(w http.ResponseWriter, r *http.Request) {
 	s.packMu.Unlock()
 	if errors.Is(err, shop.ErrUnknownPack) {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "unknown pack"})
+		return
+	}
+	if errors.Is(err, shop.ErrComingSoon) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Gói sắp ra mắt"})
 		return
 	}
 	if err != nil {

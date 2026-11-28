@@ -3,6 +3,7 @@ import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useReducedMotion } from "@/hooks";
 import type { PackInfo } from "@/types";
 import { wrapIndex, type ShowcaseCard } from "@/utils";
+import { ComingSoonBadge } from "./ComingSoonBadge";
 import { PackWrapper } from "./PackWrapper";
 
 /** The selected pack's width (owner 2026-11-28: full size, the page scrolls rather than shrink it). */
@@ -117,6 +118,11 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 						<PackCover pack={selected} w="full" />
 						<Text srOnly>{selected.name}</Text>
 					</Box>
+					{selected.coming_soon && (
+						<Box aria-hidden position="absolute" top="14%" left="50%" transform="translateX(-50%) rotate(-6deg)" data-part="coming-soon-ribbon">
+							<ComingSoonBadge />
+						</Box>
+					)}
 				</Box>
 				{many && (
 					<Box aria-hidden opacity="0.4" filter="saturate(0.6)" display={{ base: "none", md: "block" }} data-part="side-pack">
