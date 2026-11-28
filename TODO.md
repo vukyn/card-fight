@@ -89,7 +89,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-001` | done | Agent called a non-existent `end_turn` tool — DONE: template now says action ids are not tools (unverified against a real run) |
 | `WEB-002` | done | `reason` was stamped on every event of an apply (log.jsonl, WS, get_history), not only over WS — DONE: only the action's own event carries it |
 | `WEB-003` | done | UI checked end to end in a real browser by the owner (2026-11-25) |
-| `AGT-002` | open | `AGT-001` fix not yet measured in a real match |
+| `AGT-002` | done | The `AGT-001` fix measured on two real matches (2026-11-28): 0 calls to the non-existent `end_turn` tool in 31 turns, against 5 in 8 before |
 | `AGT-003` | refused | No startup check or fallback for `--append-system-prompt-file`; reopen as a new item if a CLI upgrade drops it |
 | `AGT-004` | done | Stopping `claude` kills its whole process tree (process group / Job Object) and `Wait` no longer hangs on an inherited stdout |
 | `AGT-005` | open | A crashed post-game review cannot be restarted |
@@ -115,6 +115,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-007` | done | Agent panel: persistent model badge + basic/advanced view modes |
 | `AGT-008` | done | Banter chat between agent and player, no effect on strategy |
 | `AGT-009` | done | The prompt's side-lock (`attacks_locked`) sentence now warns that activating Dark Knight there wastes 2 HP, closed 2026-11-28 |
+| `AGT-010` | open | The agent names its own hand cards and face-down trap in text the human reads: 3 leaks in two matches (Vine Trap before it was set, Elf Archer, Slime) |
+| `AGT-011` | open | The agent plays by a stale hand index: one illegal `set:3` and one wrong summon (Cavalier for Slime) in two matches |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -243,8 +245,16 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
 
-- [ ] `AGT-002` **The `AGT-001` template fix is unmeasured.**
-      Raised 2026-11-19. Baseline: 5 calls to the non-existent `mcp__cardfight__end_turn` in E2E 1 (8 turns). Re-run one real match and count; target 0. Still unmeasured as of 2026-11-27; no real match has been counted.
+- [ ] `AGT-010` **The agent names its own hidden cards (hand, face-down trap) in text the human reads.**
+      Raised 2026-11-28 by the owner after two real matches ("claude lại nói lên lá trên tay mình, hay là lá bẫy mình set là gì"). Measured by replaying `log.jsonl` (the agent's hand and face-down zones over time) against every agent text block and `play` reason in `agent-stream.jsonl`: **3 leaks in 31 turns**. In `runs/20261128-033522`: turn 12, "Mình úp Vine Trap để huỷ đòn đánh của Warrior…", written before the set; turn 14, "giữ Archer trong tay". In `runs/20261128-032359`: turn 4, "Cavalier vừa vào sân … thay vì Slime". Naming the card the very next `play` uses is not counted.
+      ⚠️ **The prompt rule is a request, not a guarantee.** It already forbids naming unplayed hand cards and one's own set trap, yet the loop section asks for 1–3 sentences before every `play`, which invites a plan that names the card.
+      **Owner decision (2026-11-28):** two layers. The server masks hidden names in everything the human sees, and the prompt rule is tightened. Design: `docs/superpowers/specs/2026-11-28-agent-hidden-cards-design.md`.
+      → `internal/match` (`playLocked`, `PublishAgent`), `internal/agent` (`pump`, `claude.md.tmpl`), `internal/chat` (reads masked reasons).
+
+- [ ] `AGT-011` **The agent plays by a stale hand index.**
+      Raised 2026-11-28 from the same two matches. In `runs/20261128-032359`: one tool error, `illegal action: "set:3"`, and one legal but wrong summon, turn 4, where `summon:3:1:defense` placed Cavalier where the agent meant Slime ("Mình nhầm chỉ số"). The agent's own lessons now say "hand_idx đổi sau mỗi lá chơi/rút".
+      **Proposal (same spec):** the agent's `legal` names the card on every hand action (`card`, `name`), and `play` takes an optional `card` guard that refuses a mismatch.
+      → `internal/mcpserver/tools.go`, `internal/agent/claude.md.tmpl`.
 
 - [ ] `AGT-005` **After game over `Restart` returns "game is over", so a post-game review that crashed cannot be re-run from the UI; that match's lessons are lost.**
       Raised 2026-11-19 (controller ruling R12, kept by R14 for the post-game case). Next match is unaffected.

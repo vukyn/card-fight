@@ -287,6 +287,14 @@ Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. None chan
 
 **`attackLocked` answered true at turn 0 for a unit that was never locked.** Raised 2026-11-27 by the final review of `EFX-038`, closed 2026-11-28. `g.turn <= u.AttackLockTurn` was `0 <= 0` in `PhaseSetup`; unreachable (no unit exists before turn 1). Now `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`. `TestAttackLockedNeverAtTurnZero`, RED then GREEN.
 
+## `AGT-002`
+
+**The `AGT-001` template fix, measured: the agent no longer calls a non-existent `end_turn` tool.** Raised 2026-11-19, closed 2026-11-28.
+
+- **Baseline (2026-11-19, E2E 1):** 5 calls to `mcp__cardfight__end_turn`, a tool that does not exist, in 8 turns.
+- **Measured (2026-11-28):** the owner's two real matches, `runs/20261128-032359` (12 turns, won by the agent) and `runs/20261128-033522` (19 turns, lost). Counted from the `tool_use` blocks of `agent-stream.jsonl`: every call names a real tool (`wait_for_my_turn` 15 + 18, `play` 30 + 26, `submit_lessons` 2 + 2, `get_history` 1 + 1). **0 calls to a non-existent tool in 31 turns.** Target met.
+- **What the count found instead:** one tool error, `illegal action: "set:3"` (match 1), and one legal but wrong summon (match 1, turn 4: `summon:3:1:defense` placed Cavalier where the agent meant Slime). Both are stale hand indexes, filed as `AGT-011`. The same two matches showed the agent naming its own hidden cards, filed as `AGT-010`.
+
 ## `EFX-054`
 
 **Cancelled attacks shipped with small loose ends the `EFX-034` review found.** Raised 2026-11-28 by the final review of `EFX-034` (deferred minors), closed 2026-11-28. None changed play: Vine Trap returns a fixed result.
