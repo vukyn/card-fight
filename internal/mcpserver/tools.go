@@ -5,6 +5,7 @@ package mcpserver
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -131,6 +132,17 @@ func cardMismatch(v engine.PlayerView, legal []engine.Action, actionID, card str
 	return ""
 }
 
+// cardMismatchError refuses a play whose card guard does not match. The card details come after
+// " Legal:", which the agent panel cuts off (errorSummary): the human never reads the agent's
+// hand cards (AGT-010 review C1).
+type cardMismatchError struct {
+	action, legal, detail string
+}
+
+func (e *cardMismatchError) Error() string {
+	return "card does not match the hand card of " + e.action + ". Legal: " + e.legal + ". " + e.detail
+}
+
 // Output shapes (all returned as JSON text content). Decision is the open decision when
 // the agent must answer it; view.decision shows any open decision, since they are public.
 type turnOut struct {
@@ -238,14 +250,24 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 			_, legal := m.View(me)
 			return errResult("reason is required. Legal: " + ids(legal)), nil, nil
 		}
-		if before, legal := m.View(me); in.Card != "" {
-			if why := cardMismatch(before, legal, in.ActionID, in.Card); why != "" {
-				// The card details come after " Legal:", which the agent panel cuts off
-				// (errorSummary): the human never reads the agent's hand cards (review C1).
-				return errResult("card does not match the hand card of " + in.ActionID + ". Legal: " + ids(legal) + ". " + why), nil, nil
-			}
+		var es []match.Entry
+		var err error
+		if in.Card == "" {
+			es, err = m.Play(me, in.ActionID, in.Reason)
+		} else {
+			// The guard runs under the match lock at apply time, so the hand cannot move between
+			// the check and the play (AGT-012).
+			es, err = m.PlayGuarded(me, in.ActionID, in.Reason, func(before engine.PlayerView, legal []engine.Action) error {
+				if why := cardMismatch(before, legal, in.ActionID, in.Card); why != "" {
+					return &cardMismatchError{action: in.ActionID, legal: ids(legal), detail: why}
+				}
+				return nil
+			})
 		}
-		es, err := m.Play(me, in.ActionID, in.Reason)
+		var mismatch *cardMismatchError
+		if errors.As(err, &mismatch) {
+			return errResult(mismatch.Error()), nil, nil
+		}
 		v, legal := m.View(me)
 		opponentDeciding := v.Decision != nil && v.Decision.Decider != me && !v.Over
 		if err != nil && es == nil {

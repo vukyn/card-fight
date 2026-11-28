@@ -339,6 +339,23 @@ func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error
 	return r.finish()
 }
 
+// PlayGuarded is Play with guard run under the match lock, on p's view and legal actions at the
+// moment of the apply, so nothing can change in between (AGT-012: the agent's card guard). A
+// non-nil error from guard refuses the play: it is returned as is and nothing is recorded.
+func (m *Match) PlayGuarded(p engine.PlayerID, actionID, reason string, guard func(engine.PlayerView, []engine.Action) error) ([]Entry, error) {
+	m.mu.Lock()
+	if err := guard(m.g.View(p), m.g.LegalActions(p)); err != nil {
+		m.mu.Unlock()
+		return nil, err
+	}
+	r, err := m.playLocked(p, actionID, reason)
+	m.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	return r.finish()
+}
+
 // played is what a successful apply leaves to do once the match lock is released.
 type played struct {
 	es       []Entry
