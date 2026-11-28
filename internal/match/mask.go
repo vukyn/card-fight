@@ -105,10 +105,10 @@ func maskNames(text string, hidden, public []string) string {
 	}
 	slices.SortFunc(names, func(a, b string) int { return len(b) - len(a) })
 	for _, n := range names {
-		text = regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(n) + `\b`).ReplaceAllLiteralString(text, HiddenMark)
+		text = regexp.MustCompile(`(?i)\b`+regexp.QuoteMeta(n)+`\b`).ReplaceAllLiteralString(text, HiddenMark)
 	}
 	for w := range words {
-		text = regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(w) + `\b`).ReplaceAllLiteralString(text, HiddenMark)
+		text = regexp.MustCompile(`(?i)\b`+regexp.QuoteMeta(w)+`\b`).ReplaceAllLiteralString(text, HiddenMark)
 	}
 	return text
 }
