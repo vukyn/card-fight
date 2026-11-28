@@ -317,6 +317,14 @@ Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. None chan
   - Agent text written before its `play` is masked against the state then, so "Mình summon X…" reads "Mình summon [lá ẩn]…" until the summon lands. That is the price of the guarantee; the prompt makes it rare.
   - Own face-down cards are found by side, not by a non-nil hand: an empty hand let a face-down name through, caught by `TestHiddenFaceDownWithEmptyHand`.
   - The deck's contents are not masked (non-goal).
+- **Fixed after the final review (one pass, each RED then GREEN):**
+  - C1: the card guard's refusal named the agent's hand card ids before " Legal:", which the panel keeps. The details now come after it (`TestPlayCardGuardRefusesMismatch`).
+  - C2: `maskItem` kept a `tool_use` input's `card` field, so every guarded `set:` sent the face-down trap's id to the browser. It is now dropped (`TestMaskItemDropsCardGuard`).
+  - C1/M3: hidden card ids are masked as whole tokens (`TestMaskCardsIDs`).
+  - I1: masking an everyday word that is also a name word pointed at the card ("Vào battle đánh thẳng", 5 times in the two runs, would read "Vào [lá ẩn] đánh thẳng" beside a hidden Battle Mage). Game vocabulary joined the stoplist (`TestMaskCardsKeepsGameWords`).
+  - I2: a `set:` reason naming the set card was readable when another copy was public. The set card is now forced (`TestSetReasonMaskedWithPublicCopy`, `TestMaskCardsForcedOverPublic`).
+  - I3: the pump wiring had no test. Added `TestPumpMasksHiddenCardsKeepsRawLog`, with `FAKECLAUDE_TEXT` in the fake CLI; it fails with the wiring removed.
+  - The deferred minors became `AGT-012`.
 - Guards: `TestMaskHiddenHandNamesAndWords`, `TestMaskHiddenKeepsPublicAndGeneric`, `TestMaskHiddenFaceDown`, `TestMaskHiddenOffAfterGameOver`, `TestHiddenFaceDownWithEmptyHand`, `TestMaskItemText`, `TestMaskItemToolUseReason`, `TestPromptHiddenCards`, `TestChatPromptMasksAgentReason`.
 
 ## `AGT-002`

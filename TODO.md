@@ -117,6 +117,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-009` | done | The prompt's side-lock (`attacks_locked`) sentence now warns that activating Dark Knight there wastes 2 HP, closed 2026-11-28 |
 | `AGT-010` | done | The agent's hidden card names (hand, face-down) are masked as `[lá ẩn]` in everything the human reads (reasons, the agent panel, the chat prompt), and the prompt rule is tightened, closed 2026-11-28 |
 | `AGT-011` | done | The agent's `legal` names the hand card of every hand action, and `play` takes a `card` guard that refuses a stale hand index, closed 2026-11-28 |
+| `AGT-012` | open | Hidden-card mask loose ends from the `AGT-010`/`AGT-011` review: a guard bypass outside `legal`, masking inside longer public names, short words, a weak test, the agent's own reasons masked |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -244,6 +245,19 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
+
+- [ ] `AGT-012` **The hidden-card mask and the hand-card guard shipped with small loose ends the `AGT-010`/`AGT-011` review found.**
+      Raised 2026-11-28 by the final review (deferred minors). None leaks today's shipped cards in a likely play. Unmeasured beyond reading the code and the two real runs.
+      - **The guard can be bypassed.** `cardMismatch` skips an action id that is not in `legal`, and the check and `m.Play` take the match lock separately. If a summon window answer moves the hand between them, `set:2` plays another card. Refuse an id not in `legal`, or check under the lock.
+      - **A hidden full name is masked inside a longer public name.** Hidden "Slime" turns public "Baby Slime" into "Baby [lá ẩn]".
+      - **Short words get through.** The 4-letter cut lets "Pup" (Wolf Pup), "Elf", "Egg" and "Axe" pass; the real reasons use "Pup" alone.
+      - **`TestMaskHiddenOffAfterGameOver` is weak.** It never asserts the name was masked before game over.
+      - **The agent reads its own reasons masked.** Reasons are stored masked, so `get_history`, MCP results and the post-game review show `[lá ẩn]` in the agent's own moves.
+      - **Dead stoplist entries.** `rồng`, `rừng` and `hiệp` can never match: names are ASCII English.
+      - **Per-item cost.** Each stream item builds a full engine view (running Trên sân Lua) and compiles one regex per name; a `tool_use` does it twice. Negligible today.
+      - **Prompt wording.** "action … có `hand_idx`": every action has the key (-1 when none); say `hand_idx` ≥ 0.
+      - **`agent/lessons.md` slips** (model-written): item 3 lists Squire as a Bị phá summon (Knight's Page fetches it), item 12's formula is garbled, no trailing newline, item 1 is now mostly covered by `AGT-011`.
+      → `internal/match/mask.go`, `internal/mcpserver/tools.go`, `internal/match/mask_test.go`, `internal/agent/claude.md.tmpl`, `agent/lessons.md`.
 
 - [ ] `AGT-005` **After game over `Restart` returns "game is over", so a post-game review that crashed cannot be re-run from the UI; that match's lessons are lost.**
       Raised 2026-11-19 (controller ruling R12, kept by R14 for the post-game case). Next match is unaffected.
