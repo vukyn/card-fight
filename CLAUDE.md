@@ -589,8 +589,8 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   catalogue holds shows its face on hover or keyboard focus (`HoverCard`, `data-card-preview`). A balance below the price disables `Mở gói`
   (no shortfall line, owner 2026-11-28). The pack art is full bleed; `PackWrapper` draws the wrapper around it (a
   crimped zigzag top and bottom with ridged seal strips, darker sides, a sheen) on the shelf and in `TornPack`, and the
-  selected pack's gold glow is a `drop-shadow` so it follows the zigzag. The pack is sized from the window height
-  (`PACK_W`), so the shop fits one screen down to 1366×768.
+  selected pack's gold glow is a `drop-shadow` so it follows the zigzag. The selected pack keeps its full size
+  (`PACK_W`: 18rem, at most 70vw; neighbours 9rem) with rounded corners; on a short window the page scrolls (`↑`/`↓`) rather than shrink it.
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): `←`/`→` change the pack from anywhere on the page, wrapping;
   Enter opens the selected pack unless focus is on a button or link (which keeps its own click), and never while the
   balance is short; `↑`/`↓` and PageUp/PageDown scroll the page, or the details body while they are open (focus on a tab

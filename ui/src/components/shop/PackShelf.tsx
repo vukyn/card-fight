@@ -5,11 +5,11 @@ import type { PackInfo } from "@/types";
 import { wrapIndex, type ShowcaseCard } from "@/utils";
 import { PackWrapper } from "./PackWrapper";
 
-/**
- * The selected pack's width: at most 18rem, shrunk with the window height so the whole shop fits one
- * screen (about 480px of header, info and key hints around it), never below 9rem.
- */
-export const PACK_W = "max(9rem, min(18rem, calc((100dvh - 480px) * 63 / 88)))";
+/** The selected pack's width (owner 2026-11-28: full size, the page scrolls rather than shrink it). */
+export const PACK_W = "min(18rem, 70vw)";
+
+/** A neighbour pack's width beside the selected one. */
+const SIDE_W = "9rem";
 
 /**
  * A pack's cover inside its drawn wrapper (`PackWrapper`): its art full bleed, or a pattern from
@@ -17,7 +17,7 @@ export const PACK_W = "max(9rem, min(18rem, calc((100dvh - 480px) * 63 / 88)))";
  */
 export function PackCover({ pack, w }: { pack: Pick<PackInfo, "name" | "series" | "image">; w: string }) {
 	return (
-		<Box position="relative" w={w} aspectRatio="63 / 88" bg="cardBack.bg" color="cardBack.fg" style={{ clipPath: "inherit" }}>
+		<Box position="relative" w={w} aspectRatio="63 / 88" rounded="xl" overflow="hidden" bg="cardBack.bg" color="cardBack.fg" style={{ clipPath: "inherit" }}>
 			<PackWrapper>
 			{pack.image ? (
 				<Image src={pack.image} alt="" w="full" h="full" objectFit="cover" />
@@ -78,10 +78,10 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 				)}
 				{many && (
 					<Box aria-hidden opacity="0.4" filter="saturate(0.6)" display={{ base: "none", md: "block" }} data-part="side-pack">
-						<PackCover pack={side(-1)} w={`calc(${PACK_W} / 2)`} />
+						<PackCover pack={side(-1)} w={SIDE_W} />
 					</Box>
 				)}
-				<Box position="relative" w={PACK_W} aspectRatio="63 / 88" mt="8" data-part="selected-pack">
+				<Box position="relative" w={PACK_W} aspectRatio="63 / 88" mt="10" data-part="selected-pack">
 					<Box aria-hidden position="absolute" inset="0" display="flex" justifyContent="center" alignItems="flex-start">
 						{showcase.map((card, at) => {
 							const fan = FAN[at] ?? FAN[FAN.length - 1];
@@ -120,7 +120,7 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 				</Box>
 				{many && (
 					<Box aria-hidden opacity="0.4" filter="saturate(0.6)" display={{ base: "none", md: "block" }} data-part="side-pack">
-						<PackCover pack={side(1)} w={`calc(${PACK_W} / 2)`} />
+						<PackCover pack={side(1)} w={SIDE_W} />
 					</Box>
 				)}
 				{many && (

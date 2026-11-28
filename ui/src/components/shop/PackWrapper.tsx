@@ -32,11 +32,12 @@ export interface PackWrapperProps {
 /**
  * The foil wrapper drawn around a pack's art: a crimped zigzag top and bottom with ridged seal
  * strips, darker sides and a soft diagonal sheen. The art itself is full bleed and frameless; this
- * is the only outline, so a glow belongs on a parent as a `drop-shadow` (it follows the zigzag).
+ * is the only outline (its corners rounded), so a glow belongs on a parent as a `drop-shadow` (it follows the zigzag).
  */
 export function PackWrapper({ children }: PackWrapperProps) {
 	return (
-		<Box data-part="pack-wrapper" position="relative" w="full" h="full" overflow="hidden" style={{ clipPath: OUTLINE }}>
+		<Box data-part="pack-wrapper" w="full" h="full" rounded="xl" overflow="hidden">
+		<Box position="relative" w="full" h="full" overflow="hidden" style={{ clipPath: OUTLINE }}>
 			{children}
 			<Box aria-hidden position="absolute" insetX="0" top="0" h="5.5%" bgImage={CRIMP} borderBottom="1px solid rgba(255, 255, 255, 0.12)" />
 			<Box aria-hidden position="absolute" insetX="0" bottom="0" h="5.5%" bgImage={CRIMP} borderTop="1px solid rgba(255, 255, 255, 0.12)" />
@@ -48,6 +49,7 @@ export function PackWrapper({ children }: PackWrapperProps) {
 				bgImage="linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.14) 45%, transparent 58%)"
 				boxShadow="inset 10px 0 14px -10px rgba(0, 0, 0, 0.7), inset -10px 0 14px -10px rgba(0, 0, 0, 0.7)"
 			/>
+		</Box>
 		</Box>
 	);
 }
