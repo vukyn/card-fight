@@ -1139,6 +1139,38 @@ cards:
         image: arcane_ward.webp
       - style: fullart
         image: arcane_ward.webp
+  - id: grave_calling
+    no: 59
+    name: Grave Calling
+    name_vi: Tiếng Gọi Mộ Phần
+    type: spell
+    spell: instant
+    rarity: common
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
+    effects:
+      script: grave_calling.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 quái trong deck của bạn, đưa xuống mộ."
+  - id: wayfinding
+    no: 60
+    name: Wayfinding
+    name_vi: Dò Đường
+    type: spell
+    spell: instant
+    rarity: common
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
+    effects:
+      script: wayfinding.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
 tokens:
   - id: slime_token
     name: Baby Slime
