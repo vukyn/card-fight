@@ -93,7 +93,7 @@ func (g *Game) answerSummonTrap(id string) {
 		case SummonTrapReturn:
 			g.returnToHand(ps.player, ps.slot)
 		case SummonTrapDestroy:
-			g.destroy(ps.player, ps.slot)
+			g.destroyByEffect(ps.player, ps.slot)
 		}
 	}
 	g.fireSummoned(ps.player, ps.slot, ps.unit)

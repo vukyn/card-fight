@@ -248,9 +248,9 @@ func TestEquipGrantsLoaded(t *testing.T) {
 
 func TestEquipGrantsValidated(t *testing.T) {
 	cases := map[string]string{
-		"    equip: {}\n":                           "needs equip: {atk}, {undying} or {taunt: true}",
-		"    equip: {taunt: false}\n":               "needs equip: {atk}, {undying} or {taunt: true}",
-		"    equip: {faction: knight}\n":            "needs equip: {atk}, {undying} or {taunt: true}",
+		"    equip: {}\n":                           "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}",
+		"    equip: {taunt: false}\n":               "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}",
+		"    equip: {faction: knight}\n":            "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}",
 		"    equip: {undying: 0}\n":                 "equip.undying 0 out of range 1-9",
 		"    equip: {undying: 10}\n":                "equip.undying 10 out of range 1-9",
 		"    equip: {undying: 1, faction: elves}\n": `equip.faction "elves" is not a known faction`,
@@ -281,11 +281,22 @@ func TestEquipTauntLoaded(t *testing.T) {
 	}
 }
 
-// TestEquipNeedsAGrant: an equip with no atk, undying or taunt: true is refused.
+// TestEquipImmuneLoaded (EFX-055, Arcane Ward): immune_effect_destroy: true is a grant on its own.
+func TestEquipImmuneLoaded(t *testing.T) {
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", "    equip: {immune_effect_destroy: true}\n", textLine)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["x"].Equip; got != (engine.EquipStats{ImmuneEffectDestroy: true}) {
+		t.Fatalf("equip = %+v", got)
+	}
+}
+
+// TestEquipNeedsAGrant: an equip with no atk, undying, taunt: true or immune_effect_destroy: true is refused.
 func TestEquipNeedsAGrant(t *testing.T) {
-	for _, data := range []string{"    equip: {}\n", "    equip: {taunt: false}\n", "    equip: {faction: knight}\n"} {
+	for _, data := range []string{"    equip: {}\n", "    equip: {taunt: false}\n", "    equip: {faction: knight}\n", "    equip: {immune_effect_destroy: false}\n"} {
 		_, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", data, textLine)))
-		if err == nil || !strings.Contains(err.Error(), "needs equip: {atk}, {undying} or {taunt: true}") {
+		if err == nil || !strings.Contains(err.Error(), "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}") {
 			t.Errorf("%q: err = %v", data, err)
 		}
 	}

@@ -194,6 +194,8 @@ type equipYAML struct {
 	Undying *int    `yaml:"undying"`
 	Taunt   *bool   `yaml:"taunt"`
 	Faction *string `yaml:"faction"`
+	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055).
+	ImmuneEffectDestroy *bool `yaml:"immune_effect_destroy"`
 }
 
 type envYAML struct {
@@ -743,8 +745,9 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	if c.Spell == engine.SpellEquip {
 		// An equip with an effect (equip_destroyed, EFX-048) may grant nothing, as an environment
 		// with an effect may leave out its ATK; without one it needs a grant.
-		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && (c.Equip.Taunt == nil || !*c.Equip.Taunt))) {
-			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying} or {taunt: true}", f, c.ID)
+		isTrue := func(b *bool) bool { return b != nil && *b }
+		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.ImmuneEffectDestroy))) {
+			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}", f, c.ID)
 		}
 		if c.Equip == nil {
 			return nil
@@ -761,9 +764,10 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 			}
 			card.Equip.Undying = *c.Equip.Undying
 		}
-		if c.Equip.Taunt != nil && *c.Equip.Taunt {
+		if isTrue(c.Equip.Taunt) {
 			card.Equip.Taunt = true
 		}
+		card.Equip.ImmuneEffectDestroy = isTrue(c.Equip.ImmuneEffectDestroy)
 		if c.Equip.Faction != nil {
 			faction, err := parseFaction(f, c.ID, "equip.faction", *c.Equip.Faction)
 			if err != nil {

@@ -109,6 +109,12 @@ type EffectAPI interface {
 	// decision a cast offered; anywhere else, a bad player or zone, or an empty zone is an error
 	// and moves nothing.
 	DestroySpell(p PlayerID, zone string) error
+	// DestroyAllMonsters destroys, by effect, every unit on both fields (EFX-055, Cataclysm): a
+	// snapshot taken first, the owner's side then the opponent's, each in slot order, each unit
+	// only while it is still in its slot, stopping at game over. An effect-immune unit stays (a
+	// ward event). Only in on_cast; anywhere else it is an error and destroys nothing. It returns
+	// the number destroyed.
+	DestroyAllMonsters() (int, error)
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
 	HandCount() int
 	// FreeSlots lists p's empty field slots in ascending order.
@@ -590,6 +596,39 @@ func (a effectAPI) SpellCards() []SpellRef {
 	return out
 }
 
+// ErrBadDestroyMonsters is returned by DestroyAllMonsters outside on_cast; nothing moves.
+var ErrBadDestroyMonsters = errors.New("bad destroy_all_monsters")
+
+func (a effectAPI) DestroyAllMonsters() (int, error) {
+	g := a.g
+	if a.hook != hookCast || !validPlayer(a.owner) {
+		return 0, fmt.Errorf("%w: only allowed in on_cast", ErrBadDestroyMonsters)
+	}
+	type target struct {
+		p    PlayerID
+		slot int
+		u    *Unit
+	}
+	var snap []target
+	for _, p := range []PlayerID{a.owner, other(a.owner)} {
+		for slot, u := range g.fields[p] {
+			if u != nil {
+				snap = append(snap, target{p, slot, u})
+			}
+		}
+	}
+	n := 0
+	for _, t := range snap {
+		if g.over {
+			break
+		}
+		if g.fields[t.p][t.slot] == t.u && g.destroyByEffect(t.p, t.slot) {
+			n++
+		}
+	}
+	return n, nil
+}
+
 // ErrBadDestroySpell is returned by DestroySpell when the rules do not allow it; nothing moves.
 var ErrBadDestroySpell = errors.New("bad destroy_spell")
 
@@ -814,6 +853,7 @@ type FieldUnit struct {
 	DEF          int
 	Faction      string
 	AttackLocked bool
+	EffectImmune bool // an equip keeps it from effect destroys (EFX-055)
 }
 
 func (a effectAPI) OwnField() []FieldUnit { return a.fieldUnits(a.owner) }
@@ -832,7 +872,7 @@ func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
 			if u.Card.Token {
 				faction = ""
 			}
-			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u)})
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u), EffectImmune: a.g.effectImmune(p, slot)})
 		}
 	}
 	return out
