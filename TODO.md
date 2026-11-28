@@ -83,7 +83,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; one is buildable today, the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
-| `CRD-001` | open | Tool converting `cards.cdb` to YAML |
+| `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
 | `WEB-001` | done | React UI |
 | `RPL-001` | open | Replay a match from `log.jsonl` |
 | `AGT-001` | done | Agent called a non-existent `end_turn` tool — DONE: template now says action ids are not tools (unverified against a real run) |
@@ -218,9 +218,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **Design questions for the owner:** which actions open a chain window (activations, casts, trap fires, all of them); how deep a chain may go and in what order links resolve (Yu-Gi-Oh! resolves last in, first out); what "negate" undoes (the effect only, or the activation and its cost too); and how the window stays hidden (`RUL-012` accepted that opening a window tells the opponent a set card can fire).
       → `internal/engine/trap.go`, `summon_trap.go`, `decision.go`, `internal/match` (the decision timeout), `internal/mcpserver` (`wait_for_my_turn`), `internal/agent/claude.md.tmpl`, `ui/src` (`DecisionDialog`).
 
-- [ ] `CRD-001` **No tool turns `cards.cdb` into the YAML card format.**
-      Raised 2026-11-19 out of spec section 10. Cards are hand-written YAML until it exists.
-
 - [ ] `CRD-006` **There is one card series; the owner wants a second, on fairy-tale and legend themes, one of them Vietnamese.**
       Raised 2026-11-28 by the owner: "series bài mới, về các chủ đề cổ tích huyền thoại", then "tôi muốn có chủ đề lấy cảm hứng từ việt nam". Nothing designed, nothing built.
       **Today.** `data/cards/basic.yaml` holds the only series, `BAS` "Thế giới Huyền ảo" (55 cards, numbered 1-55), and the shop sells one pack, `bas_booster` (100 vàng). `cards.LoadPool` reads every `*.yaml` in `data/cards`, and each file declares its own `series`, so a second file is the expected shape (unverified with two series: no test loads two).
@@ -287,6 +284,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/collection` (`Buy`, new listing / purchase transactions), `internal/store` (migrations for listings), `internal/server` (gated routes), `ui/src` (`#market`, the `#cards` detail).
 
 ## Decided against — do not re-raise
+
+- `CRD-001` **No tool turns `cards.cdb` into the YAML card format. Refused 2026-11-29 by the owner.**
+      Raised 2026-11-19 out of spec section 10 (`docs/superpowers/specs/2026-11-18-agent-arena-design.md`, which already listed the `cards.cdb` import as a non-goal). `cards.cdb` is YGOPro's SQLite database of about 10,000 Yu-Gi-Oh cards (count from the spec, not re-measured); the idea dates from when the game started from Yu-Gi-Oh's rules.
+      **Why refused:** the game now has its own pool (series `BAS`, 55 cards in `data/cards/basic.yaml`), its own rules and its own Lua effect API (v28). YGOPro's effect scripts target a different engine and cannot run here, so an import would bring names and stats only. Importing another game's card set also runs against the owner's own series (`CRD-006`).
+      **Reopen as a new item (a new code, not this one) when:** the owner wants a bulk import from a card database whose content the project may use, in a format this engine's rules can express.
 
 - `AGT-003` **No startup check or fallback for `--append-system-prompt-file`. Refused 2026-11-25 by the owner.**
       Raised 2026-11-19 in Task 10. It works (Task 10 smoke run and E2E 1 in `docs/notes/claude-cli-spike.md`, and every match since), but a CLI upgrade could drop it. ~~silently~~ — corrected 2026-11-25: a dropped flag would most likely make the CLI refuse to start (`unknown option`), which the UI shows as `stopped` with the stderr, so the failure would be loud, not silent (inferred, not tried with a fake flag).
