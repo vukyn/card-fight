@@ -282,7 +282,9 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, tree *proctree.Tr
 				r.sessionID = it.SessionID
 				l.mu.Unlock()
 			}
-			m.PublishAgent("agent", it)
+			// The raw line is already in agent-stream.jsonl; the panel gets the agent's hidden
+			// card names masked (AGT-010).
+			m.PublishAgent("agent", maskItem(it, m.MaskHidden))
 		}
 	}
 	if err := sc.Err(); err != nil {

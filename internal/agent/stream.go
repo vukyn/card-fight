@@ -20,6 +20,29 @@ type StreamItem struct {
 	SessionID string          `json:"session_id,omitempty"`
 }
 
+// maskItem returns it with the human-visible text passed through mask (AGT-010): Text for every
+// kind, and the string "reason" of a tool_use input object. Every other input field is kept; an
+// input that is not a JSON object, or has no string reason, is left as it was.
+func maskItem(it StreamItem, mask func(string) string) StreamItem {
+	it.Text = mask(it.Text)
+	if it.Kind != "tool_use" || len(it.Input) == 0 {
+		return it
+	}
+	var in map[string]any
+	if err := json.Unmarshal(it.Input, &in); err != nil {
+		return it
+	}
+	reason, ok := in["reason"].(string)
+	if !ok {
+		return it
+	}
+	in["reason"] = mask(reason)
+	if b, err := json.Marshal(in); err == nil {
+		it.Input = b
+	}
+	return it
+}
+
 // maxResultRunes caps the final result text sent to the UI.
 const maxResultRunes = 500
 

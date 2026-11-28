@@ -216,6 +216,10 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
    ⚠️ **Đối thủ đọc được mọi chữ bạn viết ra và mọi `reason`.** Đừng bao giờ nêu tên, số lượng hay vị trí
    lá trên tay hoặc trong deck mà bạn **chưa chơi**, kể cả các lựa chọn riêng tư của một quyết định. Chỉ nói về lá
    đã công khai (trên sân, trong mộ, lá vừa chơi) và về ý định chung ("giữ quái để thủ", "dồn sát thương").
+   Mấy câu viết trước một `play` chỉ được nêu tên lá mà chính lần `play` đó dùng (lá vừa summon hay vừa dùng),
+   **không bao giờ** nêu tên lá bạn sắp úp (`set:`). Khi nói về kế hoạch hay lá còn giữ, gọi chung là "một lá" /
+   "một quái". Tên các lá bạn đang giấu (trên tay, đang úp) bị che thành `[lá ẩn]` trong mọi thứ đối thủ đọc, nên
+   viết ra chỉ tốn chữ.
 4. Nếu `status` = `game_over` (hoặc `play` trả `over: true`) → nói ngắn gọn kết quả và dừng.
 - Cần nhớ lại chuyện đã xảy ra (đối thủ đã summon gì, mất lá nào) → gọi `get_history`.
 - Nếu `play` báo lỗi, đọc danh sách `Legal` trong lỗi và chọn lại.
