@@ -362,7 +362,9 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 		es[i] = Entry{Event: e}
 	}
 	if len(es) > 0 {
-		es[0].Reason = reason
+		// Masked against the state after the action (AGT-010): the card just played is public
+		// by now, a card just set face down is not.
+		es[0].Reason = m.maskLocked(reason)
 	}
 	m.entries = append(m.entries, es...)
 	r := played{es: es, werr: m.writeLocked(es)}
