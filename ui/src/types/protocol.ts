@@ -18,6 +18,9 @@ export type ServerMsg =
 	| { type: "state"; view: PlayerView; legal: Action[]; decision_deadline?: number }
 	| { type: "entries"; entries: GameEvent[] }
 	| { type: "agent"; item: AgentItem }
+	// AGT-013: an earlier reason / agent item re-masked once a hidden card name became public.
+	| { type: "entry_patch"; seq: number; reason: string }
+	| { type: "agent_patch"; index: number; item: AgentItem }
 	| { type: "agent_status"; status: AgentState }
 	| { type: "chat"; line: ChatLine }
 	| ({ type: "chat_status" } & ChatStatus)

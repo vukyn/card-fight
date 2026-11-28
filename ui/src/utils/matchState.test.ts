@@ -67,6 +67,22 @@ describe("reduceMatch", () => {
 		expect(next.agentItems).toEqual([item("a"), item("b")]);
 	});
 
+	it("agent_patch replaces one item and ignores an index out of range (AGT-013)", () => {
+		const start = { ...initialMatchState, agentItems: [item("a"), item("Gọi [lá ẩn]")] };
+		const next = reduceMatch(start, { type: "agent_patch", index: 1, item: item("Gọi Elf Archer") });
+		expect(next.agentItems).toEqual([item("a"), item("Gọi Elf Archer")]);
+		expect(reduceMatch(start, { type: "agent_patch", index: 5, item: item("x") }).agentItems).toEqual(start.agentItems);
+	});
+
+	it("entry_patch replaces the reason of the entry with that seq (AGT-013)", () => {
+		const start = { ...withLog(3), error: "keep" };
+		start.log[1] = { ...start.log[1], reason: "giữ [lá ẩn]" };
+		const next = reduceMatch(start, { type: "entry_patch", seq: 1, reason: "giữ Elf Archer" });
+		expect(next.log[1].reason).toBe("giữ Elf Archer");
+		expect(next.log[0]).toBe(start.log[0]);
+		expect(next.error).toBe("keep");
+	});
+
 	it("agent_status replaces the agent state", () => {
 		const next = reduceMatch(initialMatchState, { type: "agent_status", status: { state: "stopped", exit_code: 1 } });
 		expect(next.agent).toEqual({ state: "stopped", exit_code: 1 });

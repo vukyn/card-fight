@@ -58,6 +58,19 @@ func stateMsg(m *match.Match) map[string]any {
 	return msg
 }
 
+// patchMsg is the UI message of a re-masked reason or agent item (AGT-013): the reason of the log
+// entry with that seq, or the agent item at that index, is replaced. A snapshot needs none: the
+// match patches its backlog too.
+func patchMsg(u match.Update) (map[string]any, bool) {
+	switch {
+	case u.Kind == "entry_patch" && len(u.Entries) == 1:
+		return map[string]any{"type": "entry_patch", "seq": u.Entries[0].Seq, "reason": u.Entries[0].Reason}, true
+	case u.Kind == "agent_patch":
+		return map[string]any{"type": "agent_patch", "index": u.Index, "item": u.Agent}, true
+	}
+	return nil, false
+}
+
 func snapshotMsg(m *match.Match, backlog []match.Update) map[string]any {
 	entries := []match.Entry{}
 	agent := []json.RawMessage{}
@@ -190,6 +203,10 @@ func pump(ctx context.Context, conn *wsConn, m *match.Match, ch <-chan match.Upd
 				err = conn.send(map[string]any{"type": "chat", "line": u.Chat})
 			case "chat_status":
 				err = conn.send(chatStatusMsg(*u.Status))
+			case "entry_patch", "agent_patch":
+				if msg, ok := patchMsg(u); ok {
+					err = conn.send(msg)
+				}
 			}
 			if err != nil {
 				return false
