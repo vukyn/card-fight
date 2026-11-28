@@ -631,6 +631,24 @@ func TestPromptWanderingScholar(t *testing.T) {
 	}
 }
 
+// TestPromptCataclysmWard (EFX-055): the agent learns Cataclysm hits both sides and Arcane Ward survives it.
+func TestPromptCataclysmWard(t *testing.T) {
+	m := newTestMatch(t, "m-cataclysm")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Cataclysm", "cả hai bên", "Arcane Ward", "`effect_immune`", "sự kiện `ward`"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFlying: the agent learns Bay (direct attack past monsters, capped by Khiêu khích)
 // and the Celestial Dragonkin line (RUL-013).
 func TestPromptFlying(t *testing.T) {
