@@ -322,6 +322,24 @@ Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. None chan
 
 **`attackLocked` answered true at turn 0 for a unit that was never locked.** Raised 2026-11-27 by the final review of `EFX-038`, closed 2026-11-28. `g.turn <= u.AttackLockTurn` was `0 <= 0` in `PhaseSetup`; unreachable (no unit exists before turn 1). Now `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`. `TestAttackLockedNeverAtTurnZero`, RED then GREEN.
 
+## `AGT-012`
+
+**The hidden-card mask and the hand-card guard shipped with small loose ends the `AGT-010`/`AGT-011` review found.** Raised and closed 2026-11-28.
+
+- **The guard could be bypassed.** `cardMismatch` skipped an action id not in `legal`, and the check and `m.Play` took the lock separately, so a summon window answer could move the hand in between. `match.PlayGuarded` now runs the guard under the lock on the view and `legal` at apply time. An id not legal then is refused by `Apply` as before (`TestPlayGuardedRefusesAndChangesNothing`, RED then GREEN). The race itself has no deterministic test.
+- **A hidden name was masked inside a longer public name.** Hidden "Slime" turned a public "Baby Slime" into "Baby [lá ẩn]". Public names are now set aside before masking and restored after; a forced card (the one a `set:` sets) is never set aside (`TestMaskCardsKeepsLongerPublicName`, RED then GREEN; the forced tests caught the first version).
+- **Short words got through.** The cut went from 4 to 3 letters, so "Pup" (Wolf Pup), "Elf", "Egg", "Axe" and "War" are masked as name words. The 3-letter words in names are exactly those five. `TestMaskHiddenKeepsPublicAndGeneric` changed its "Pup" case accordingly.
+- **A weak test.** `TestMaskHiddenOffAfterGameOver` now asserts the name was masked before game over.
+- **The agent read its own reasons masked.** `Entry` keeps the raw reason in an unexported field. `seatReason` hands it to the agent's seat: its `History`, `WaitForTurn` events, and the entries `Play`/`PlayGuarded` return to it. The human's `History`, WS entries, `log.jsonl` and the chat prompt stay masked (`TestAgentReadsOwnReasonRaw`, RED then GREEN). `TestMaskHiddenFaceDown` and `TestSetReasonMaskedWithPublicCopy` now read the human's `History` instead of the agent's `Play` result.
+- **Dead stoplist entries** `rồng`, `rừng`, `hiệp` were removed: names are ASCII English.
+- **Prompt wording:** `hand_idx` ≥ 0, with -1 for actions that use no hand card (`TestPromptHandCard`).
+- **`agent/lessons.md`:**
+  - item 1 now points at `card`/`name` and the guard;
+  - item 3 names Knight's Page instead of Squire;
+  - item 12's formula is spelled out;
+  - a trailing newline was added (956 words, under the cap).
+- **Ruling (mine), no change:** the per-item cost. `MaskHidden` returns before building a view when the text is blank, so a `tool_use` item builds it once, not twice. One regex per name per call stays; it is negligible at a few items per turn.
+
 ## `AGT-011`
 
 **The agent played by a stale hand index; its `legal` now names the card and `play` can guard it.** Raised and closed 2026-11-28 (spec `docs/superpowers/specs/2026-11-28-agent-hidden-cards-design.md`, plan `docs/superpowers/plans/2026-11-28-agent-hidden-cards.md`).
