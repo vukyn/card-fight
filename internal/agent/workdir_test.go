@@ -649,6 +649,24 @@ func TestPromptCataclysmWard(t *testing.T) {
 	}
 }
 
+// TestPromptDeckSpells (EFX-055): the agent learns Grave Calling and Wayfinding read its own deck privately.
+func TestPromptDeckSpells(t *testing.T) {
+	m := newTestMatch(t, "m-deck-spells")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Grave Calling", "Wayfinding", "`choose:card:<id>`", "sự kiện `search`", "sự kiện `mill`"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFlying: the agent learns Bay (direct attack past monsters, capped by Khiêu khích)
 // and the Celestial Dragonkin line (RUL-013).
 func TestPromptFlying(t *testing.T) {

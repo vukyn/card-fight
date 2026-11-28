@@ -89,6 +89,12 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(e.detail === "second" ? " chọn đi sau" : " chọn đi trước"));
 		case "draw":
 			return line(who, plain(" rút "), e.card ? card(e.card.name) : plain("1 lá"));
+		case "mill":
+			// An effect sent a monster from the deck to the graveyard (EFX-055, Grave Calling); public.
+			return line(who, plain(" đưa "), name, plain(" từ deck xuống mộ"));
+		case "search":
+			// An effect put a card from the deck into the hand, shown to both seats (EFX-055, Wayfinding).
+			return line(who, plain(" lấy "), name, plain(" từ deck lên tay"));
 		case "turn_start":
 			return line(plain(`Lượt ${e.turn} - `), who);
 		case "summon":
