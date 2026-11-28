@@ -146,6 +146,72 @@ func maskCards(text string, hidden, public, forced []engine.Card) string {
 	return text
 }
 
+// remaskLocked re-masks, against the state now, every reason that still hides a name (AGT-013):
+// a card the agent named while it was in its hand reads plainly once it is public, and everything
+// reads plainly after game over. Each changed reason is patched in m.entries and in the backlog
+// (replaced, never mutated: subscribers may hold the old slice) and broadcast as "entry_patch".
+func (m *Match) remaskLocked() {
+	mask := m.currentMaskLocked()
+	for i := range m.entries {
+		e := &m.entries[i]
+		if e.raw == "" || !strings.Contains(e.Reason, HiddenMark) {
+			continue
+		}
+		r := mask(e.raw, e.forced)
+		if r == e.Reason {
+			continue
+		}
+		e.Reason = r
+		m.patchBacklogEntryLocked(e.Seq, r)
+		m.broadcastLocked(Update{Kind: "entry_patch", Entries: []Entry{{Event: e.Event, Reason: r}}})
+	}
+}
+
+// currentMaskLocked returns a mask against the state now, the view read once. A forced card stays
+// forced only while it is still one of the agent's face-down cards; after game over it masks nothing.
+func (m *Match) currentMaskLocked() func(text string, forced []engine.Card) string {
+	v := m.g.View(m.Agent)
+	if v.Over {
+		return func(text string, _ []engine.Card) string { return text }
+	}
+	hidden, public := hiddenAndPublic(v)
+	faceDown := map[string]bool{}
+	for _, s := range v.Me.Spells {
+		if s != nil && s.FaceDown {
+			faceDown[s.Card.ID] = true
+		}
+	}
+	return func(text string, forced []engine.Card) string {
+		if strings.TrimSpace(text) == "" {
+			return text
+		}
+		var still []engine.Card
+		for _, c := range forced {
+			if faceDown[c.ID] {
+				still = append(still, c)
+			}
+		}
+		return maskCards(text, hidden, public, still)
+	}
+}
+
+// patchBacklogEntryLocked sets the reason of entry seq in the backlog's "entries" updates.
+func (m *Match) patchBacklogEntryLocked(seq int, reason string) {
+	for i, u := range m.updates {
+		if u.Kind != "entries" {
+			continue
+		}
+		for j, e := range u.Entries {
+			if e.Seq == seq {
+				es := slices.Clone(u.Entries)
+				es[j].Reason = reason
+				m.updates[i].Entries = es
+				return
+			}
+		}
+	}
+}
+
 // wordPattern matches s as a whole token, case-insensitive.
 func wordPattern(s string) *regexp.Regexp {
 	return regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(s) + `\b`)

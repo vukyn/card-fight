@@ -357,12 +357,15 @@ func TestSubmitLessonsTooLong(t *testing.T) {
 	m, cs, l := setup(t, true)
 	toGameOver(t, m)
 	_, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1501)})
-	if !isErr || l.text != "" {
-		t.Fatalf("isErr=%v", isErr)
+	if !isErr || l.text != "" || m.LessonsSaved() {
+		t.Fatalf("isErr=%v saved=%v", isErr, m.LessonsSaved())
 	}
 	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1500)})
 	if isErr || txt != "saved" || l.id != "m1" {
 		t.Fatalf("isErr=%v txt=%q id=%q", isErr, txt, l.id)
+	}
+	if !m.LessonsSaved() {
+		t.Fatal("a saved submit_lessons must mark the match (AGT-005)")
 	}
 }
 

@@ -313,6 +313,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		if err := lessons.Write(m.ID, in.Text); err != nil {
 			return errResult(err.Error()), nil, nil
 		}
+		m.MarkLessonsSaved() // a review that ends without this can be restarted (AGT-005)
 		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "saved"}}}, nil, nil
 	})
 
