@@ -81,6 +81,18 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
 | `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1 and 2 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60), the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
+| `EFX-056` | open | Trên sân auras and granted keywords that pick their targets by faction, token or name; `count_own_field` counting tokens (Lạc Long Quân, Mị Nương, Lạc Tướng, Bồ Chính) |
+| `EFX-057` | open | A token with its own Đầu lượt effect that turns into other cards (Bọc Trăm Trứng hatching) |
+| `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) |
+| `EFX-059` | open | DEF changes, and ATK/DEF changes that last until a set end of turn (50 Lên Non 50 Xuống Biển, Núi Dâng, Thánh Gióng, Tre Đằng Ngà, Đền Hùng) |
+| `EFX-060` | open | Return a monster to its owner's hand by effect, and Thu hồi as an in-text term (Sóng Thần, the water level) |
+| `EFX-061` | open | Equip triggers on attach, and an equip that grants Bay (Voi Chín Ngà..., Ngựa Sắt) |
+| `EFX-062` | open | A continuous spell with counters, its own per-turn activation and direct damage; one copy per field (Nỏ Thần, Thần Kim Quy, Mị Châu, An Dương Vương) |
+| `EFX-063` | open | Show a player's face-down cards to the opponent (Mị Châu) |
+| `EFX-064` | open | A trap that destroys one monster by effect (Lời Hẹn Ước); the effect-destroy path exists since `EFX-055` (v30) |
+| `EFX-065` | open | Put a card that is not in the deck into the hand (Lang Liêu makes a Bánh Chưng) |
+| `EFX-066` | open | Shuffle a graveyard card back into the deck (Đền Hùng) |
+| `EFX-067` | open | A monster's own Khi bị tấn công: redirect the attack to another own monster (Chú Cuội) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -103,11 +115,12 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
-| `CRD-010` | open | MYT faction Lạc Hồng (Vietnamese legends) and its cards |
+| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; most wait on `EFX-056`..`EFX-067` and `RUL-019`..`RUL-022`, the buildable ones are `CRD-015` |
 | `CRD-011` | open | MYT faction Fairy Tale / Cổ Tích (European fairy tales) and its cards |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
 | `CRD-013` | open | MYT faction Tây Du (Journey to the West) and its cards |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
+| `CRD-015` | open | First Lạc Hồng wave, the cards today's engine can build: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (and the `lac_hong` faction) |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -165,6 +178,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-016` | done | A Hiến tế cost naming each sacrificed monster (`sacrifice_all`, a distinct unit per requirement) and a `no_special_summon` flag ("Chỉ Triệu hồi thường"), closed 2026-11-27; Knight Commander (no 46) |
 | `RUL-017` | done | Continuous-spell polish from the `RUL-015` review: upkeep `cost` `detail` `upkeep`, End-pause and Gust tests, wording, closed 2026-11-28 |
 | `RUL-018` | open | Chains: an effect, a cast or a trap may be answered by a trap (owner wants them, 2026-11-28; overturns `RUL-012`'s "no chains"); nothing designed |
+| `RUL-019` | open | A Hiến tế that costs less when the sacrificed monster matches a faction (Lạc Long Quân: Hiến tế 2, or 1 with a Phe Lạc Hồng monster) |
+| `RUL-020` | open | Mực nước, a water level 0-5 shared by the whole table, that cards raise and lower and that returns low-DEF monsters to the hand (Thủy Tinh, Sơn Tinh, Sóng Thần, Văn Lang, Lạc Hầu) |
+| `RUL-021` | open | Summon a monster onto the opponent's field under their control, and take a random card from the opponent's hand (Trọng Thủy) |
+| `RUL-022` | open | Merge two monsters into one slot, ATK and DEF added (Cây Tre Trăm Đốt, "khắc nhập") |
 
 ## Done
 
@@ -224,6 +241,54 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Each card needs a name (English, with `name_vi`), stats or rarity, art and its prompt record.
       → `internal/effects/sandbox.go` (the `ctx` API), `internal/engine` (`trap.go`, `phase.go`, `battle.go`), `data/cards/basic.yaml`, `data/cards/effects/`.
 
+- [ ] `EFX-056` **A Trên sân aura gives `others` to every other own unit; it cannot pick a faction, tokens or a name, cannot grant a keyword, and `count_own_field` cannot count tokens.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Needs a target filter on the aura (faction / tokens / name), a granted Bất tử from an aura (Mị Nương gives Sơn Tinh / Thủy Tinh +3 ATK and Bất tử (1)), and a token filter for `count_own_field` (Lạc Tướng: +1 ATK per own token). Bồ Chính: own tokens +1 ATK. Unmeasured; nothing designed beyond this line.
+      → `internal/effects` (`on_field`, `count_own_field`), `internal/engine` (`atk_aura`, Bất tử sum).
+
+- [ ] `EFX-057` **A token has no effect: it cannot fire Đầu lượt or turn into other cards.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Bọc Trăm Trứng (0/3, from Âu Cơ): at its owner's turn start +1 Trứng counter; at 2 it leaves and 2 Con Lạc Việt tokens (1/1) take free slots (its own slot counts). Needs token scripts (a token-level `turn_start`) and a counter on a token, or an engine "hatch" rule in data. Unmeasured; nothing designed beyond this line.
+      → `internal/cards` (tokens), `internal/engine` (`hookTurnStart` skips tokens today).
+
+- [ ] `EFX-058` **The deck search filters only by `monster` / `environment` and runs only from a spell; the Lạc Hồng searches need more.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Since Lua API v31 (`EFX-055` cards 1 and 2, shipped while this was written) `ctx.deck_cards{ kind = "monster" | "environment" }` lists the owner's deck in a private step or a cast gate and `ctx.search(id)` moves one card to the hand. Missing: filters `name` / `contains` / `faction` and the kinds `spell` / `trap` (or a named set, the "Lễ vật" cards), and the private steps offered from monster triggers (Xuống mộ, Bị phá, Khi được Triệu hồi thường, Mỗi lượt). Users: Âu Cơ (Xuống mộ: a Phe Lạc Hồng spell or trap), Kinh Dương Vương (Bị phá: Lạc Long Quân), Vua Hùng Thứ 18 (Mỗi lượt, pay 2 HP: a Lễ vật card), Cao Lỗ (Khi được Triệu hồi thường: Nỏ Thần). Unmeasured; nothing designed beyond this line.
+      → `internal/effects` (a new call), `internal/engine` (deck moves, `shuffle` event), the private-decision guards.
+
+- [ ] `EFX-059` **DEF never changes, and no ATK change ends at a set turn.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Needs DEF bonuses (permanent and temporary) read by battle and the views, and ATK/DEF changes that end "this turn" or "at the end of the opponent's next turn". Users: 50 Lên Non 50 Xuống Biển (split own monsters in two groups: one to defence +3 DEF until the end of the opponent's turn, one +2 ATK this turn), Núi Dâng (the attacked monster +3 DEF in that battle), Thánh Gióng (Đầu lượt: +2 ATK +2 DEF, at most +8), Tre Đằng Ngà, Đền Hùng (+1 DEF to Phe Lạc Hồng). Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`Unit`, battle, views), `internal/effects`.
+
+- [ ] `EFX-060` **Only Thu hồi (after attacking) and Goblin Trap return a monster to the hand; no effect can, and Thu hồi cannot be written in an effect body.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). A `return_to_hand(player, slot)` through `returnToHand` (random hand position, `return` event), and Thu hồi as an in-text term meaning "to its owner's hand at a random position", so Sóng Thần reads "Nâng Mực nước 2, rồi Thu hồi mọi quái có DEF thấp hơn Mực nước (trừ Thủy Tinh)." ⚠️ Shadow Assassin's chip `Thu hồi` means "after it attacks" today: generalising the term means its rule reads "Sau khi tấn công: Thu hồi.". Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`returnToHand`), `internal/cards/keywords.go` (in-text term), `ui/src/utils` (`effectTerms`).
+
+- [ ] `EFX-061` **An equip only adds stats and taunt; it has no trigger when attached and cannot grant Bay.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Voi Chín Ngà, Gà Chín Cựa, Ngựa Chín Hồng Mao: +2 ATK +2 DEF to a Phe Lạc Hồng monster; nếu là Sơn Tinh hoặc Thủy Tinh, Triệu hồi ĐB Mị Nương từ tay hoặc deck (an on-attach trigger, a private step for the hand/deck source). Ngựa Sắt: +2 ATK and Bay (an equip grant, read by `attackActions` as Khiêu khích grants are). Unmeasured; nothing designed beyond this line.
+      → `internal/cards` (`equip:`), `internal/engine` (`cast:<h>:<slot>`, `attackActions`), `internal/effects`.
+
+- [ ] `EFX-062` **A continuous spell cannot hold counters, be activated or deal damage, and nothing limits a card to one copy on a field.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Nỏ Thần (phép Liên tục, no expiry): Đầu lượt của bạn +1 Lẫy (max 5); Mỗi lượt: gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1. Only one Nỏ Thần on a player's field (owner asked 2026-11-29; so Thần Kim Quy's "+1 Lẫy" has one target). Thần Kim Quy (Mỗi lượt +1 Lẫy), Mị Châu and An Dương Vương (Trên sân: Nỏ Thần +2 damage) read it. Needs counters on a spell zone, `activate:zone:<n>`, `damage` from a spell, a per-field uniqueness rule. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`SpellSlot`, `activate`), `internal/effects`, `ui` (spell strip counters).
+
+- [ ] `EFX-063` **A face-down card is never shown to the opponent before it fires or leaves.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Mị Châu (Trên sân): the opponent sees her owner's face-down cards. ⚠️ It touches the hidden-information invariant (`RUL-012` redaction points, `TestTrapFaceDownNoLeakToAgent`): the reveal must be an explicit, logged, public state of that card, never a side door. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`View`, `ViewEvents`), `internal/mcpserver`, CLAUDE.md **Hidden information**.
+
+- [ ] `EFX-064` **A trap cannot destroy a monster.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Lời Hẹn Ước: khi quái của bạn bị phá trong chiến đấu, quái đã phá nó cũng bị phá. Needs a trap trigger on an own monster's battle destroy and a single-target effect destroy; the effect-destroy path (`destroyByEffect`, Arcane Ward's immunity) exists since `EFX-055` (Lua API v30). Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (trap windows, `resolveAttack`), `internal/effects`.
+
+- [ ] `EFX-065` **No effect puts a card that is not in a deck into a hand.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Lang Liêu (Khi được Triệu hồi thường): thêm 1 lá Bánh Chưng vào tay. A created card is not owned in the collection; it must vanish (not reach the graveyard?) or go to the graveyard like any card: to decide. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (hand), `internal/effects`.
+
+- [ ] `EFX-066` **No effect moves a graveyard card back into the deck.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Đền Hùng – Cội Nguồn Đất Việt (môi trường, Mỗi lượt): xáo 1 quái Phe Lạc Hồng trong mộ của bạn vào deck, rồi hồi 2 HP. Needs a grave → deck move, a shuffle and the `Dưới mộ` marks kept aligned (`dropGraveMark`). Unmeasured; nothing designed beyond this line.
+      → `internal/engine`, `internal/effects`.
+
+- [ ] `EFX-067` **A monster has no Khi bị tấn công of its own; only traps redirect an attack.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Chú Cuội (thường, 4/2, Thu hồi; reworked 2026-11-29 because 2/2 Thu hồi was weaker than Shadow Assassin, 5/2 Thu hồi): Khi bị tấn công lần đầu mỗi lượt: chuyển đòn tấn công sang 1 quái khác của bạn. Reuses the redirect machinery (`EFX-035`, `retarget`), from a monster trigger instead of a trap. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`retarget`, attack declaration), `internal/effects`.
+
 - [ ] `RUL-018` **There are no chains: nothing can answer an effect, and a trap cannot answer a trap.**
       Raised 2026-11-28 by the owner ("bổ sung chain"), out of `EFX-055`. This overturns the `RUL-012` owner decision "one trap per attack, no chains". Nothing designed.
       **Today.** A trap fires only in two engine-built windows, `attacked` (before the attack resolves) and `opp_summon` (after a Triệu hồi thường). Each is one private decision for the defender, `trap:<zone>` or `skip`, with a 45 s human timeout and `wait_for_my_turn` for the agent. Nothing opens a window on an activation (`activate:*`), a cast (`cast:*`), a set trap firing, or an effect's damage or destroy.
@@ -231,9 +296,79 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **Design questions for the owner:** which actions open a chain window (activations, casts, trap fires, all of them); how deep a chain may go and in what order links resolve (Yu-Gi-Oh! resolves last in, first out); what "negate" undoes (the effect only, or the activation and its cost too); and how the window stays hidden (`RUL-012` accepted that opening a window tells the opponent a set card can fire).
       → `internal/engine/trap.go`, `summon_trap.go`, `decision.go`, `internal/match` (the decision timeout), `internal/mcpserver` (`wait_for_my_turn`), `internal/agent/claude.md.tmpl`, `ui/src` (`DecisionDialog`).
 
-- [ ] `CRD-010` **MYT has no Lạc Hồng faction or cards yet.**
-      Raised 2026-11-29 out of `CRD-006`. Theme: Vietnamese legends, e.g. Lạc Long Quân and Âu Cơ, Thánh Gióng, Sơn Tinh, Thạch Sanh, An Dương Vương with the crossbow and Kim Quy, Tấm Cám, Sọ Dừa, Chú Cuội (proposals, not decided). About 12-13 cards.
-      Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
+- [ ] `RUL-019` **A Hiến tế cost is fixed; it cannot drop when the sacrificed monster matches.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Lạc Long Quân: Hiến tế 2, or Hiến tế 1 when the sacrificed monster is Phe Lạc Hồng. Close to sacrifice weight (`RUL-014`), which today comes only from an environment and a card id. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`sacrificeSets`, `sacrificeWeight`), `internal/cards` (`cost:`), the UI cost line.
+
+- [ ] `RUL-020` **The table has no shared state such as a water level.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Mực nước, 0-5, shared by both players and public. Thủy Tinh (Đầu lượt của bạn: nâng Mực nước 1; never returned by it), Sơn Tinh (Khiêu khích; Mỗi lượt: hạ Mực nước 1; +1 DEF per level), Sóng Thần (nâng Mực nước 2, rồi Thu hồi mọi quái có DEF thấp hơn Mực nước, trừ Thủy Tinh), Văn Lang (môi trường: +1 ATK Phe Lạc Hồng; Mỗi lượt: nâng hoặc hạ Mực nước 1), Lạc Hầu (Khi được Triệu hồi thường: nâng hoặc hạ Mực nước 1). To design: whether a level on its own ever returns monsters (or only Sóng Thần), its view, its log line, the agent prompt. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`Game`, views), `internal/effects`, `ui` (a table marker), `internal/agent/claude.md.tmpl`.
+
+- [ ] `RUL-021` **A player only ever summons onto their own field and never takes the opponent's hand cards.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Trọng Thủy (sử thi, 4/3): Chỉ Triệu hồi thường lên sân đối thủ; đối thủ điều khiển. Đầu lượt của bạn: lấy ngẫu nhiên 1 lá trên tay đối thủ về tay bạn. Rời sân: bạn rút 1 lá. The opponent controls him, so they can attack with him or pay a Hiến tế with him to be rid of him; both make him leave, and his owner draws. ⚠️ Ownership vs control (graveyard, collection, decks) and hidden information (the taken card) need a spec. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (summon, `Unit` owner), `internal/match` (hidden info), CLAUDE.md **Hidden information**.
+
+- [ ] `RUL-022` **Two monsters can never share a slot.**
+      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Cây Tre Trăm Đốt (phép tức thời, sử thi, "khắc nhập"): gộp 2 quái của bạn thành 1 trong ô của quái thứ nhất, ATK và DEF cộng lại; the other slot empties. Proposed rules, for the owner: the merged unit keeps both cards' effects and keywords and the first one's stance; it counts as one monster (one Hiến tế, one attack); destroyed, both cards go to the graveyard and each runs its own Bị phá / Xuống mộ; Thu hồi returns both; its equips stay on it. Unmeasured; nothing designed beyond this line.
+      → `internal/engine` (`Unit`, `leaveField`), views, `ui` (a stacked slot).
+
+- [ ] `CRD-010` **MYT has no Lạc Hồng faction or cards yet; the 34 cards and their effects are fixed.**
+      Raised 2026-11-29 out of `CRD-006`. Owner decisions 2026-11-29: the names below, then every effect, stat and cost below (approved the same day); effects designed for the legend first, beyond today's engine where it fits, with the missing engine work filed as its own items; four play styles so one faction builds several decks; more cards than other factions; a rarity skew is fine; four legendaries; MYT may grow past 55 and split into MYT-1 and MYT-2. Faction id `lac_hong`, label "Lạc Hồng". The cards today's engine can build ship first as `CRD-015`, in parallel with the engine items.
+
+      **1. Con Rồng Cháu Tiên** (eggs that hatch into a swarm, then split onto the mountain or into the sea)
+      | card | type · rarity · ATK/DEF · cost | effect | needs |
+      | --- | --- | --- | --- |
+      | Lac Long Quan / Lạc Long Quân | monster · legendary · 8/7 · Hiến tế 2 (1 if the sacrifice is Phe Lạc Hồng) | Trên sân: mọi quái Phe Lạc Hồng khác +1 ATK. | `RUL-019`, `EFX-056` |
+      | Au Co / Âu Cơ | monster · epic · 2/5 · Hiến tế 1 | Khi được Triệu hồi thường: đặt token Bọc Trăm Trứng (0/3) vào một ô trống. Xuống mộ: lấy 1 lá Phép/Bẫy Phe Lạc Hồng từ deck lên tay. | `EFX-057`, `EFX-058` |
+      | Hundred-Egg Sac / Bọc Trăm Trứng | token 0/3 | Đầu lượt của bạn: +1 Trứng; đủ 2 Trứng thì nở thành 2 token Con Lạc Việt (Lac Viet Child, 1/1). | `EFX-057` |
+      | Kinh Duong Vuong / Kinh Dương Vương | monster · rare · 3/4 | Bị phá: lấy Lạc Long Quân từ deck lên tay. | `EFX-058` |
+      | Lac Lord / Lạc Tướng | monster · common · 2/3 | Trên sân: +1 ATK cho mỗi token trên sân của bạn. | `EFX-056` |
+      | Fifty Up the Mountains, Fifty Down to the Sea / 50 Lên Non, 50 Xuống Biển | instant · epic | Chia quái của bạn làm 2 nhóm: nhóm lên non chuyển thế Phòng thủ, +3 DEF đến hết lượt đối thủ; nhóm xuống biển +2 ATK lượt này. | `EFX-059` |
+      | Lac Viet Warrior / Chiến Binh Lạc Việt | monster · common · 4/2 · Hiện diện (Phe Lạc Hồng) | — | `CRD-015` |
+      | Bo Chinh / Bồ Chính | monster · common · 1/2 | Trên sân: token của bạn +1 ATK. (support) | `EFX-056` |
+
+      **2. Kén Rể** (Sơn Tinh against Thủy Tinh: the water level and the wedding gifts)
+      | card | type · rarity · ATK/DEF · cost | effect | needs |
+      | --- | --- | --- | --- |
+      | Hung King XVIII / Vua Hùng Thứ 18 | monster · legendary · 4/6 · Hiến tế 1 | Mỗi lượt: trả 2 HP, lấy 1 lá "Lễ vật" từ deck lên tay. | `EFX-058` |
+      | Mi Nuong / Mị Nương | monster · epic · 2/2 · Chỉ Triệu hồi ĐB | Chỉ lên sân bằng sính lễ. Trên sân: Sơn Tinh / Thủy Tinh của bạn +3 ATK và Bất tử (1). | `EFX-056`, `EFX-061` |
+      | Son Tinh / Sơn Tinh | monster · epic · 3/7 | Khiêu khích. Mỗi lượt: hạ Mực nước 1. +1 DEF cho mỗi mức Mực nước. | `RUL-020`, `EFX-059` |
+      | Thuy Tinh / Thủy Tinh | monster · epic · 6/3 · Hiến tế 1 | Đầu lượt của bạn: nâng Mực nước 1. Không bị Mực nước Thu hồi. | `RUL-020` |
+      | Nine-Tusk Elephant, Nine-Spur Rooster, Nine-Mane Horse / Voi Chín Ngà, Gà Chín Cựa, Ngựa Chín Hồng Mao | equip · epic | +2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck. (a Lễ vật) | `EFX-059`, `EFX-061` |
+      | Hung King's Offering / Lễ Vật Vua Hùng | instant · rare | Rút 1 lá. Có Vua Hùng trên sân: hồi 3 HP và rút thêm 1. (a Lễ vật) | `CRD-015` |
+      | Tsunami / Sóng Thần | instant · epic | Nâng Mực nước 2, rồi Thu hồi mọi quái có DEF thấp hơn Mực nước (trừ Thủy Tinh). | `RUL-020`, `EFX-060` |
+      | Rising Mountain / Núi Dâng | trap · rare | Khi quái của bạn bị tấn công: quái đó +3 DEF trong trận. Nếu là Sơn Tinh: huỷ đòn tấn công. | `EFX-059` |
+      | Van Lang / Văn Lang | environment · epic | Nền văn minh Lạc Việt. +1 ATK cho quái Phe Lạc Hồng. Mỗi lượt: nâng hoặc hạ Mực nước 1. | `RUL-020` |
+      | Hung Temple, Root of the Viet Land / Đền Hùng – Cội Nguồn Đất Việt | environment · epic | +1 DEF cho quái Phe Lạc Hồng. Mỗi lượt: xáo 1 quái Phe Lạc Hồng trong mộ của bạn vào deck, rồi hồi 2 HP. | `EFX-059`, `EFX-066` |
+      | Lac Hau / Lạc Hầu | monster · common · 1/2 | Khi được Triệu hồi thường: nâng hoặc hạ Mực nước 1. (support) | `RUL-020` |
+
+      **3. Cổ Loa** (Nỏ Thần's direct damage grows each turn; Mị Châu and Trọng Thủy bring the betrayal)
+      | card | type · rarity · ATK/DEF · cost | effect | needs |
+      | --- | --- | --- | --- |
+      | Divine Crossbow / Nỏ Thần | continuous spell · epic | Không hết hạn; chỉ 1 Nỏ Thần trên sân của bạn. Đầu lượt của bạn: +1 Lẫy (tối đa 5). Mỗi lượt: gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1. | `EFX-062` |
+      | An Duong Vuong / An Dương Vương | monster · legendary · 6/6 · Hiến tế 2 | Trên sân: Nỏ Thần gây thêm 2 sát thương. Bị phá: Triệu hồi ĐB Thần Kim Quy từ deck. | `EFX-062` |
+      | Golden Turtle / Thần Kim Quy | monster · rare · 2/5 | Khiêu khích. Mỗi lượt: +1 Lẫy cho Nỏ Thần của bạn. | `EFX-062` |
+      | Cao Lo / Cao Lỗ | monster · rare · 3/3 | Khi được Triệu hồi thường: lấy Nỏ Thần từ deck lên tay. | `EFX-058` |
+      | My Chau / Mị Châu | monster · rare · 1/4 | Trên sân: Nỏ Thần gây thêm 2 sát thương, nhưng đối thủ được xem các lá úp của bạn. Bị phá: để lại token Ngọc Trai (Pearl, 0/2). | `EFX-062`, `EFX-063` |
+      | Trong Thuy / Trọng Thủy | monster · epic · 4/3 | Chỉ Triệu hồi thường lên sân đối thủ; đối thủ điều khiển. Đầu lượt của bạn: lấy ngẫu nhiên 1 lá trên tay đối thủ về tay bạn. Rời sân: bạn rút 1 lá. | `RUL-021` |
+      | Promise / Lời Hẹn Ước | trap · rare | Khi quái của bạn bị phá trong chiến đấu: quái đã phá nó cũng bị phá. | `EFX-064` |
+
+      **4. Phù Đổng** (monsters that grow turn by turn)
+      | card | type · rarity · ATK/DEF · cost | effect | needs |
+      | --- | --- | --- | --- |
+      | Saint Giong / Thánh Gióng | monster · legendary · 1/1 | Đầu lượt của bạn: +2 ATK, +2 DEF (tối đa +8). | `EFX-059` |
+      | Iron Horse / Ngựa Sắt | equip · rare | +2 ATK và Bay. | `EFX-061` |
+      | Golden Bamboo / Tre Đằng Ngà | instant · common | Một quái Phe Lạc Hồng của bạn +3 ATK lượt này; +5 thay vì +3 nếu quái đó không có trang bị (Gióng's iron staff broke; he pulled up bamboo). | `EFX-059` |
+      | Hundred-Knot Bamboo / Cây Tre Trăm Đốt | instant · epic | Khắc nhập: gộp 2 quái của bạn thành 1 trong một ô, ATK và DEF cộng lại. | `RUL-022` |
+      | Lang Lieu / Lang Liêu | monster · common · 2/3 | Khi được Triệu hồi thường: thêm 1 lá Bánh Chưng vào tay. | `EFX-065` |
+      | Square Rice Cake / Bánh Chưng | instant · common | Hồi 3 HP, rút 1 lá; chỉ dùng khi chưa đầy máu. | `CRD-015` |
+      | Coconut Boy / Sọ Dừa | monster · common · 0/4 | Bị phá: rút 1 lá. | `CRD-015` |
+      | Cuoi / Chú Cuội | monster · common · 4/2 | Thu hồi. Khi bị tấn công lần đầu mỗi lượt: chuyển đòn tấn công sang 1 quái khác của bạn. | `EFX-067` |
+      | Mai An Tiem / Mai An Tiêm | monster · common · 1/3 | Cuối lượt: nếu không tấn công lượt này, rút 1 lá. (support) | `CRD-015` |
+
+      Counts: 34 collectable cards (3 tokens not counted): 10 common, 8 rare, 12 epic, 4 legendary; 21 monsters, 13 spells and traps. Thạch Sanh dropped (owner 2026-11-29). "Lễ vật" cards: Lễ Vật Vua Hùng and Voi Chín Ngà... (Vua Hùng's search reads that list).
+      **Approved by the owner 2026-11-29**, the whole list including these calls of mine: Mị Nương grants Bất tử (1), not "never destroyed in battle" (unlimited, it would lock the opponent's battles behind Sơn Tinh's Khiêu khích: Sơn Tinh could not die in battle and Mị Nương, 2/2, could not be attacked; Bất tử (N) saves N times a turn and resets every turn); Nỏ Thần is one per field; Đền Hùng's +1 DEF; Chú Cuội's redirect; Trọng Thủy's "Rời sân: bạn rút 1".
+      → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.lac_hong`).
 
 - [ ] `CRD-011` **MYT has no Fairy Tale (Cổ Tích) faction or cards yet.**
       Raised 2026-11-29 out of `CRD-006`. Owner named it 2026-11-29: "Fairy Tale - Cổ Tích" (written "fairy tail"; read as Fairy Tale, the English for cổ tích; proposed id `fairytale`, label "Cổ Tích", so it never reads as BAS's Rừng). Theme: European fairy tales, e.g. the Big Bad Wolf, the gingerbread witch, the woodcutter, the frog prince, the glass slipper (proposals). About 12-13 cards.
@@ -250,6 +385,12 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
       Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch, once `CRD-010`..`CRD-013` are done: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS), and a few faction-less cards if the four factions fall short of about 55. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
       → `data/packs/myt_booster.yaml`, `data/cards/myt.yaml`, `internal/shop` (`TestLoadBasBooster` pins the MYT pack as coming soon), `internal/cards`.
+
+- [ ] `CRD-015` **None of the Lạc Hồng cards today's engine can build exists yet.**
+      Raised 2026-11-29 out of `CRD-010`, in parallel with the engine items. The wave: Lac Viet Warrior (common 4/2, Hiện diện Phe Lạc Hồng), Coconut Boy (common 0/4, Bị phá: rút 1 lá), Mai An Tiem (common 1/3, Cuối lượt: nếu không tấn công lượt này, rút 1 lá; `ctx.attacked` in `on_turn_end`), Square Rice Cake (common instant: hồi 3 HP, rút 1 lá; `can_cast` HP below the maximum), Hung King's Offering (rare instant: rút 1 lá; có Vua Hùng trên sân thì hồi 3 HP và rút thêm 1). Also the faction: `lac_hong` "Lạc Hồng" in `engine.Factions`, its theme token, the prompt list.
+      ⚠️ Hung King's Offering reads the own field in `on_cast`, where `own_field()` is not allowed today (only choice hooks and the gates): the one API widening this wave needs. Vua Hùng is not built yet, so until `CRD-010` ships him the card only draws 1.
+      ⚠️ MYT's pack stays `coming_soon` (`CRD-014`); these cards show in the catalog and decks only.
+      → `data/cards/myt.yaml`, `data/cards/effects/`, `internal/engine` (`Factions`), `internal/effects` (`own_field` in `on_cast`), `data/cards/art/` (art prompts per card).
 
 - [ ] `CRD-008` **A card can hold only one faction.**
       Raised 2026-11-28 by the owner: "các phe mới cho series mới", then "1 quái thuộc nhiều phe được". The new factions themselves moved to `CRD-010`..`CRD-013` on 2026-11-29 (`CRD-006`); what stays here is a monster in several factions.
