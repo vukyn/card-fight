@@ -80,7 +80,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-052` | done | `attackLocked` no longer reads a never-locked unit as locked in turn 0, closed 2026-11-28 |
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
-| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; one is buildable today, the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
+| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; card 10 shipped 2026-11-29 (Wandering Scholar, no 56), the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -187,8 +187,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 ## Not done
 
-- [ ] `EFX-055` **Eleven faction-less cards the owner wants; only one can be built with today's engine.**
-      Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). Nothing designed or built. Names, stats and rarities are not given yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
+- [ ] `EFX-055` **Eleven faction-less cards the owner wants; card 10 shipped, the other ten need engine work.**
+      Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). **Card 10 shipped 2026-11-29** as Wandering Scholar (`wandering_scholar`, no 56, Học Giả Lang Thang, 1/1 common): the owner chose no confirm step, which took one API widening, `sacrifice_self()` in `on_activate` as `per_turn` (Lua API v29); record in `docs/decisions.md` under `EFX-055`. Names, stats and rarities of the other ten are not given yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
 
       | # | type | owner's text | engine today |
       | --- | --- | --- | --- |
@@ -201,7 +201,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | 7 | spell | phá huỷ toàn bộ quái trên sân | needs an effect destroy of field monsters (only Goblin Trap's engine result destroys today) |
       | 8 | spell (equip) | khiên phép vô hiệu hiệu ứng đối thủ lên quái | needs an equip grant "not destroyed by effects" (data, like `taunt`), read by every effect-destroy path |
       | 9 | trap | vô hiệu eff của 1 lá bất kỳ, xong đối phương được rút 1 lá | needs chains (`RUL-018`) and negation of any card's effect |
-      | 10 | monster | hy sinh bản thân, rút 2 lá | **buildable today:** `per_turn` → a public confirm decision → `sacrifice_self()` + `draw(owner, 2)`, as Forest Guardian |
+      | 10 | monster | hy sinh bản thân, rút 2 lá | **shipped 2026-11-29:** Wandering Scholar, `per_turn` → `sacrifice_self()` + `draw(owner, 2)` with no decision (Lua API v29) |
       | 11 | spell | show 3 lá top deck cho bản thân và đối phương xem, chọn 1 (public), và bỏ 2 lá vào deck xào lại | needs a public read of the deck's top cards, a deck → hand move by position, a shuffle, and a deck count for `can_cast` |
 
       **Owner decisions (2026-11-28):**
@@ -214,7 +214,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Card 8:** an equip; the equipped monster is not destroyed by **destroy** effects, whoever plays them: card 7 spares it even when its own controller casts card 7 ("bảo vệ dc lá 7 dù ai dùng").
       - **Card 11:** not castable with fewer than 3 cards in the deck.
 
-      **Proposed build order (mine):** 10 (ready); then 6 and 7 (one engine rule each); then 8 (it guards 7's destroy path); then 1, 2 and 11 (they share one deck-read API, private for 1, public for 2 and 11); then 3 and 4 in the attack window; last 5 and 9, and 3 and 4 against effects, after `RUL-018`.
+      **Proposed build order (mine):** 10 (shipped); then 6 and 7 (one engine rule each); then 8 (it guards 7's destroy path); then 1, 2 and 11 (they share one deck-read API, private for 1, public for 2 and 11); then 3 and 4 in the attack window; last 5 and 9, and 3 and 4 against effects, after `RUL-018`.
       ⚠️ **Card 6 in Main 2 after a battle phase with no attack.** The owner's rule bars Main 2 only once the turn has battled. A turn that enters the battle phase, attacks with nothing and casts card 6 in Main 2 loses nothing. Confirm when it is built, if that reading holds.
       Each card needs a name (English, with `name_vi`), stats or rarity, art and its prompt record.
       → `internal/effects/sandbox.go` (the `ctx` API), `internal/engine` (`trap.go`, `phase.go`, `battle.go`), `data/cards/basic.yaml`, `data/cards/effects/`.

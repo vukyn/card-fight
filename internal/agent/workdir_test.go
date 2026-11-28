@@ -613,6 +613,24 @@ func TestPromptTurnStart(t *testing.T) {
 	}
 }
 
+// TestPromptWanderingScholar (EFX-055): the agent learns the Scholar activates with no decision.
+func TestPromptWanderingScholar(t *testing.T) {
+	m := newTestMatch(t, "m-scholar")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Wandering Scholar", "Hiến tế quái này, rút 2 lá.", "không mở quyết định"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFlying: the agent learns Bay (direct attack past monsters, capped by Khiêu khích)
 // and the Celestial Dragonkin line (RUL-013).
 func TestPromptFlying(t *testing.T) {
