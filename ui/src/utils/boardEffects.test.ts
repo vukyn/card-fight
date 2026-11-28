@@ -171,6 +171,23 @@ describe("boardEffects", () => {
 			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") },
 		]);
 	});
+	it("a search flies into the hand like a draw, face up for both seats; a mill flies nothing (EFX-055)", () => {
+		const before = view({ field: [] }, { field: [] });
+		const step: Step = {
+			entries: [
+				ev(1, { type: "search", player: 1, card: card("archer") }),
+				ev(2, { type: "mill", player: 0, card: card("knight") }),
+				ev(3, { type: "search", player: 0, card: card("knight") }),
+			],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "draw", owner: "opponent", card: card("archer") },
+			{ kind: "draw", owner: "me", card: card("knight") },
+		]);
+	});
 	it("an Arcane Ward save marks the warded slot (EFX-055)", () => {
 		const before = view({ field: [unit("knight")] }, { field: [null, unit("archer")] });
 		const step: Step = {

@@ -115,6 +115,15 @@ type EffectAPI interface {
 	// ward event). Only in on_cast; anywhere else it is an error and destroys nothing. It returns
 	// the number destroyed.
 	DestroyAllMonsters() (int, error)
+	// DeckCards lists the owner's own deck cards of kind ("monster" or "environment"), one per
+	// distinct id, sorted by name (never deck order). Only in a cast gate and the choice hooks of a
+	// private decision; nil elsewhere (EFX-055).
+	DeckCards(kind string) []Card
+	// Mill sends the first monster with id from the owner's deck to their graveyard (Xuống mộ fires);
+	// Search puts the first environment with id into their hand, shown to both. Each shuffles the
+	// deck. Only in on_choice of a cast decision; anything else moves nothing and is an error.
+	Mill(id string) error
+	Search(id string) error
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
 	HandCount() int
 	// FreeSlots lists p's empty field slots in ascending order.

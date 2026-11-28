@@ -128,6 +128,10 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 			case "draw":
 				effects.push({ kind: "draw", owner, card: owner === "me" ? entry.card : undefined });
 				break;
+			case "search":
+				// A searched card flies into the hand like a draw, face up for both: the event shows it (EFX-055).
+				effects.push({ kind: "draw", owner, card: entry.card });
+				break;
 			case "shuffle":
 				effects.push({ kind: "shuffle", owner });
 				break;

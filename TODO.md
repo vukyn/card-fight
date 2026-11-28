@@ -80,7 +80,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-052` | done | `attackLocked` no longer reads a never-locked unit as locked in turn 0, closed 2026-11-28 |
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
-| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7 and 8 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58), the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
+| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1 and 2 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60), the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -192,13 +192,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-29 while building `EFX-055` cards 7 and 8. Measured: `npx vitest run --project storybook src/components/duel/EffectsLayer.stories.tsx` gives 1 failed / 19 passed, three runs in a row, on `64a4c1f` (main, before the branch's UI changes) and on the branch alike, so not flaky and not caused by it. The failing assertion is a `not.toBeNull()` on a query (`EffectsLayer.stories.tsx`, the `TrapSet` story). Not investigated: which change on main broke it, and whether the story or the layer is wrong.
       → `ui/src/components/duel/EffectsLayer.stories.tsx` `TrapSet`, `ui/src/components/duel/EffectsLayer.tsx`.
 
-- [ ] `EFX-055` **Eleven faction-less cards the owner wants; cards 10, 7 and 8 shipped, the other eight need engine work.**
+- [ ] `EFX-055` **Eleven faction-less cards the owner wants; cards 10, 7, 8, 1 and 2 shipped, the other six need engine work.**
       Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). **Card 10 shipped 2026-11-29** as Wandering Scholar (`wandering_scholar`, no 56, Học Giả Lang Thang, 1/1 common): the owner chose no confirm step, which took one API widening, `sacrifice_self()` in `on_activate` as `per_turn` (Lua API v29); record in `docs/decisions.md` under `EFX-055`. Names, stats and rarities of the other ten are not given yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
 
       | # | type | owner's text | engine today |
       | --- | --- | --- | --- |
-      | 1 | spell | bỏ 1 quái trong deck xuống mộ | needs a private deck listing (as `hand_cards`) and a deck → graveyard move |
-      | 2 | spell | lấy 1 lá môi trường trong deck lên tay | needs the deck listing and a deck → hand move (then a shuffle) |
+      | 1 | spell | bỏ 1 quái trong deck xuống mộ | **shipped 2026-11-29:** Grave Calling (no 59), `ctx.deck_cards` + `ctx.mill` (Lua API v31) |
+      | 2 | spell | lấy 1 lá môi trường trong deck lên tay | **shipped 2026-11-29:** Wayfinding (no 60), `ctx.deck_cards` + `ctx.search` (Lua API v31) |
       | 3 | trap | ngăn quái bị huỷ trong lượt | needs a turn-wide "cannot be destroyed" flag on the owner's side, battle and effects |
       | 4 | trap | ngăn mọi thiệt hại vào bản thân trong lượt | needs a turn-wide "takes no damage" flag, battle and `ctx.damage` |
       | 5 | trap (counter) | khi quái đối phương kích hoạt hiệu ứng thì vô hiệu | needs chains (`RUL-018`): a trap window on the opponent's activation, and negation |
@@ -219,7 +219,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Card 8:** an equip; the equipped monster is not destroyed by **destroy** effects, whoever plays them: card 7 spares it even when its own controller casts card 7 ("bảo vệ dc lá 7 dù ai dùng").
       - **Card 11:** not castable with fewer than 3 cards in the deck.
 
-      **Proposed build order (mine):** 10, 7 and 8 (shipped); then 6 (one engine rule); then 1, 2 and 11 (they share one deck-read API, private for 1, public for 2 and 11); then 3 and 4 in the attack window; last 5 and 9, and 3 and 4 against effects, after `RUL-018`.
+      **Proposed build order (mine):** 10, 7, 8, 1 and 2 (shipped); then 6 (one engine rule); then 11 (a public read of the deck's top cards on top of the v31 deck API); then 3 and 4 in the attack window; last 5 and 9, and 3 and 4 against effects, after `RUL-018`.
       ⚠️ **Card 6 in Main 2 after a battle phase with no attack.** The owner's rule bars Main 2 only once the turn has battled. A turn that enters the battle phase, attacks with nothing and casts card 6 in Main 2 loses nothing. Confirm when it is built, if that reading holds.
       Each card needs a name (English, with `name_vi`), stats or rarity, art and its prompt record.
       → `internal/effects/sandbox.go` (the `ctx` API), `internal/engine` (`trap.go`, `phase.go`, `battle.go`), `data/cards/basic.yaml`, `data/cards/effects/`.

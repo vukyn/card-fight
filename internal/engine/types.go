@@ -402,6 +402,8 @@ const (
 	EvShuffle      EventType = "shuffle"       // a player's deck was shuffled; no card
 	EvProtect      EventType = "protect"       // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
 	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
+	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
+	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand; Slot the slot it left
 	EvCoinToss     EventType = "coin_toss"     // player = the toss winner, who chooses the order
 	EvOrder        EventType = "order"         // the toss winner chose; Detail "first" or "second"

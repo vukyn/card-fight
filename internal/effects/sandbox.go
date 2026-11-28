@@ -84,6 +84,9 @@ import (
 // Lua API v27: v26 plus two keys of an attacked trap's on_trigger result (EFX-034): cancel = true
 // cancels the attack (it counts as made, nothing of it runs) and attacker_stance = "defense",
 // only with cancel, sends the attacker to Phòng thủ. A cancel takes no attacker_atk and no redirect.
+// Lua API v31: v30 plus ctx.deck_cards{kind = "monster" | "environment"} (can_cast and private
+// choice hooks; the owner's deck, distinct ids sorted by name), ctx.mill(id) and ctx.search(id)
+// (on_choice of a cast decision; EFX-055 Grave Calling and Wayfinding).
 // Lua API v30: v29 plus ctx.destroy_all_monsters() in on_cast (EFX-055, Cataclysm: every unit on
 // both fields, the caster's side first, by effect, so an Arcane Ward unit stays) and an
 // effect_immune flag on every own_field / opp_field entry.
@@ -558,6 +561,55 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		L.Push(lua.LNumber(api.MaxField()))
 		return 1
 	}))
+	// deck_cards{kind} (v31, EFX-055 Grave Calling / Wayfinding): the owner's own deck, one {id, name}
+	// per distinct id, sorted by name. Only in can_cast and the choice hooks of a private decision.
+	ctx.RawSetString("deck_cards", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "deck_cards({kind})", 1)
+		if hook != hookCastGate && ((hook != hookOptions && hook != hookChoice) || !api.Private()) {
+			L.RaiseError("deck_cards is only allowed in %s, or in %s or %s of a private decision, not in %s", hookCastGate, hookOptions, hookChoice, shown)
+		}
+		t, ok := L.Get(1).(*lua.LTable)
+		if !ok {
+			L.RaiseError("deck_cards: filter must be a table, got %s", L.Get(1).Type().String())
+		}
+		t.ForEach(func(k, _ lua.LValue) {
+			if key, isString := k.(lua.LString); !isString || key != "kind" {
+				L.RaiseError("deck_cards: unknown key %s (allowed: kind)", k.String())
+			}
+		})
+		kind, isString := t.RawGetString("kind").(lua.LString)
+		if !isString || (kind != "monster" && kind != "environment") {
+			L.RaiseError("deck_cards: kind must be \"monster\" or \"environment\", got %s", t.RawGetString("kind").String())
+		}
+		out := L.NewTable()
+		for _, c := range api.DeckCards(string(kind)) {
+			e := L.NewTable()
+			e.RawSetString("id", lua.LString(c.ID))
+			e.RawSetString("name", lua.LString(c.Name))
+			out.Append(e)
+		}
+		L.Push(out)
+		return 1
+	}))
+	// mill(id) / search(id) (v31): deck to graveyard / deck to hand, only in on_choice of a cast decision.
+	deckMove := func(name string, move func(string) error) *lua.LFunction {
+		return L.NewFunction(func(L *lua.LState) int {
+			argCount(L, name+"(id)", 1)
+			if hook != hookChoice || trigger != cards.TriggerCast {
+				L.RaiseError("%s is only allowed in %s of a cast decision, not in %s", name, hookChoice, shown)
+			}
+			id, ok := L.Get(1).(lua.LString)
+			if !ok || id == "" {
+				L.RaiseError("%s: id must be a non-empty string, got %s", name, L.Get(1).String())
+			}
+			if err := move(string(id)); err != nil {
+				L.RaiseError("%s: %v", name, err)
+			}
+			return 0
+		})
+	}
+	ctx.RawSetString("mill", deckMove("mill", api.Mill))
+	ctx.RawSetString("search", deckMove("search", api.Search))
 	// destroy_all_monsters (v30, EFX-055 Cataclysm): only in on_cast; returns the number destroyed.
 	ctx.RawSetString("destroy_all_monsters", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "destroy_all_monsters()", 0)
