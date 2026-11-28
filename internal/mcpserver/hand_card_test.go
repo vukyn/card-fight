@@ -81,6 +81,14 @@ func TestPlayCardGuardRefusesMismatch(t *testing.T) {
 	if handIdxOf(g, 1, "dragonling") != wall || g.View(1).Me.Field[0] != nil {
 		t.Fatal("the refused play changed the game")
 	}
+	// The agent panel shows only the part before " Legal:" (errorSummary): it must name no
+	// hand card, since the human reads it.
+	shown := strings.SplitN(txt, " Legal:", 2)[0]
+	for _, hidden := range []string{"dragonling", "Dragonling", "ancient_oath", "Ancient Oath"} {
+		if strings.Contains(shown, hidden) {
+			t.Fatalf("the panel part %q names %s", shown, hidden)
+		}
+	}
 }
 
 func TestPlayCardGuardMatchPlays(t *testing.T) {

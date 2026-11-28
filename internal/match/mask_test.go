@@ -127,9 +127,88 @@ func TestHiddenFaceDownWithEmptyHand(t *testing.T) {
 		Opponent: engine.SideView{Spells: []*engine.SpellSlot{{Card: engine.Card{Type: engine.CardTypeTrap}, EquipTo: -1, FaceDown: true}, nil, nil}},
 	}
 	hidden, public := hiddenAndPublic(v)
-	if !slices.Equal(hidden, []string{"Vine Trap"}) || len(public) != 0 {
+	if len(hidden) != 1 || hidden[0].ID != "vine_trap" || len(public) != 0 {
 		t.Fatalf("hidden %v public %v", hidden, public)
 	}
+}
+
+// TestMaskCardsIDs (review C1, M3): a hidden card's id is masked as a whole token too.
+func TestMaskCardsIDs(t *testing.T) {
+	if got := maskCards("card vine_trap ở ô 2", []engine.Card{maskVine}, nil, nil); got != "card [lá ẩn] ở ô 2" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+// TestMaskCardsKeepsGameWords (review I1): a name word that is everyday game vocabulary stays
+// readable ("Vào battle đánh thẳng" must not point at a hidden Battle Mage); the rest still masks.
+func TestMaskCardsKeepsGameWords(t *testing.T) {
+	mage := engine.Card{ID: "battle_mage", Name: "Battle Mage"}
+	for in, want := range map[string]string{
+		"Vào battle đánh thẳng": "Vào battle đánh thẳng",
+		"Mage chờ":              "[lá ẩn] chờ",
+		"giữ Battle Mage":       "giữ [lá ẩn]",
+	} {
+		if got := maskCards(in, []engine.Card{mage}, nil, nil); got != want {
+			t.Errorf("maskCards(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// TestMaskCardsForcedOverPublic (review I2): the card a set: reason sets face down is masked even
+// when another copy is public; without forcing, a public name stays readable.
+func TestMaskCardsForcedOverPublic(t *testing.T) {
+	if got := maskCards("úp Vine Trap", []engine.Card{maskVine}, []engine.Card{maskVine}, nil); got != "úp Vine Trap" {
+		t.Fatalf("unforced public copy masked: %q", got)
+	}
+	if got := maskCards("úp Vine Trap", []engine.Card{maskVine}, []engine.Card{maskVine}, []engine.Card{maskVine}); got != "úp [lá ẩn]" {
+		t.Fatalf("forced: %q", got)
+	}
+}
+
+// TestSetReasonMaskedWithPublicCopy (review I2): the human shows a card named "Vine Trap" on its
+// field, so the name is public; the agent's set: reason naming the trap it sets is still masked.
+func TestSetReasonMaskedWithPublicCopy(t *testing.T) {
+	twin := engine.Card{ID: "vine_twin", Name: "Vine Trap", ATK: 1, DEF: 1}
+	rules := engine.DefaultRuleset()
+	rules.StartHand, rules.MaxHand, rules.DeckSize = 5, 7, 8
+	human := []engine.Card{twin, twin, twin, twin, maskPad, maskPad, maskPad, maskPad}
+	agent := []engine.Card{maskVine, maskVine, maskVine, maskPad, maskPad, maskPad, maskPad, maskPad}
+	for seed := int64(1); seed < 3000; seed++ {
+		g, err := engine.New(rules, [2][]engine.Card{slices.Clone(human), slices.Clone(agent)}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		if g.Current() != 0 {
+			continue
+		}
+		m, err := New("m-twin", g, 0, filepath.Join(t.TempDir(), "run"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := handIdx(m, 0, "vine_twin")
+		if w < 0 {
+			m.Close()
+			continue
+		}
+		mustPlay(t, m, 0, "summon:"+itoa(w)+":0:attack")
+		mustPlay(t, m, 0, "end_turn")
+		v := handIdx(m, m.Agent, "vine_trap")
+		if v < 0 {
+			m.Close()
+			continue
+		}
+		es, err := m.Play(m.Agent, "set:"+itoa(v), "úp Vine Trap")
+		m.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if es[0].Reason != "úp [lá ẩn]" {
+			t.Fatalf("set reason %q, want the set card masked despite the public twin", es[0].Reason)
+		}
+		return
+	}
+	t.Fatal("no seed deals the scenario")
 }
 
 func TestMaskHiddenOffAfterGameOver(t *testing.T) {

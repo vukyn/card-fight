@@ -240,7 +240,9 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		}
 		if before, legal := m.View(me); in.Card != "" {
 			if why := cardMismatch(before, legal, in.ActionID, in.Card); why != "" {
-				return errResult(why + ". Legal: " + ids(legal)), nil, nil
+				// The card details come after " Legal:", which the agent panel cuts off
+				// (errorSummary): the human never reads the agent's hand cards (review C1).
+				return errResult("card does not match the hand card of " + in.ActionID + ". Legal: " + ids(legal) + ". " + why), nil, nil
 			}
 		}
 		es, err := m.Play(me, in.ActionID, in.Reason)

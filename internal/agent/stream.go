@@ -21,8 +21,8 @@ type StreamItem struct {
 }
 
 // maskItem returns it with the human-visible text passed through mask (AGT-010): Text for every
-// kind, and the string "reason" of a tool_use input object. Every other input field is kept; an
-// input that is not a JSON object, or has no string reason, is left as it was.
+// kind, and the string "reason" of a tool_use input object, whose "card" guard is dropped. Every
+// other input field is kept; an input that is not a JSON object is left as it was.
 func maskItem(it StreamItem, mask func(string) string) StreamItem {
 	it.Text = mask(it.Text)
 	if it.Kind != "tool_use" || len(it.Input) == 0 {
@@ -32,11 +32,17 @@ func maskItem(it StreamItem, mask func(string) string) StreamItem {
 	if err := json.Unmarshal(it.Input, &in); err != nil {
 		return it
 	}
+	_, guard := in["card"]
 	reason, ok := in["reason"].(string)
-	if !ok {
+	if !ok && !guard {
 		return it
 	}
-	in["reason"] = mask(reason)
+	if ok {
+		in["reason"] = mask(reason)
+	}
+	// A play's card guard names the hand card it uses, a face-down trap's for set: (AGT-011);
+	// the panel never needs it (review C2).
+	delete(in, "card")
 	if b, err := json.Marshal(in); err == nil {
 		it.Input = b
 	}

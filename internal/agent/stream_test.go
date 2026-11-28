@@ -36,6 +36,19 @@ func TestMaskItemToolUseReason(t *testing.T) {
 	}
 }
 
+// TestMaskItemDropsCardGuard (AGT-010, review C2): a play's card guard names the hand card it
+// uses, a face-down trap's for set:, so the panel never receives it.
+func TestMaskItemDropsCardGuard(t *testing.T) {
+	got := maskItem(StreamItem{Kind: "tool_use", Input: json.RawMessage(`{"action_id":"set:2","card":"vine_trap","reason":"x"}`)}, vineMask)
+	var in map[string]string
+	if err := json.Unmarshal(got.Input, &in); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := in["card"]; ok || in["action_id"] != "set:2" {
+		t.Fatalf("input %v", in)
+	}
+}
+
 func parseFile(t *testing.T, path string) []StreamItem {
 	t.Helper()
 	f, err := os.Open(path)
