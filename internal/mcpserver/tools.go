@@ -72,6 +72,9 @@ type noInput struct{}
 type playInput struct {
 	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:1:attack (hand card 0 into field slot 1, which is empty or freed by a sacrifice), cast:<hand> (cast a spell card from your hand), cast:<hand>:<slot> (cast an equip spell onto your monster in that slot), set:<hand> (set a trap card face down in your lowest free Phép/Bẫy zone), choose:trap:<zone> / choose:skip (answer a trap window: an attack on you, or the opponent's normal summon) or end_turn"`
 	Reason   string `json:"reason" jsonschema:"one sentence explaining why you chose this action"`
+	// Card guards a hand action (AGT-011): when set and the action has a hand index, play is
+	// refused unless that hand card has this id.
+	Card string `json:"card,omitempty" jsonschema:"id of the hand card this action uses (summon, cast, set, discard); play is refused if that hand index holds another card"`
 }
 
 type historyInput struct {
@@ -82,31 +85,77 @@ type lessonsInput struct {
 	Text string `json:"text" jsonschema:"your lessons, at most 1500 words"`
 }
 
+// agentAction is a legal action as the agent sees it: an action with a hand index also names
+// that hand card (AGT-011), so a stale index is visible in the list the agent picks from.
+type agentAction struct {
+	engine.Action
+	Card string `json:"card,omitempty"`
+	Name string `json:"name,omitempty"`
+}
+
+// withCards decorates legal with the hand card of every action that has a hand index in range.
+func withCards(v engine.PlayerView, legal []engine.Action) []agentAction {
+	out := make([]agentAction, 0, len(legal))
+	for _, a := range legal {
+		x := agentAction{Action: a}
+		if a.HandIdx >= 0 && a.HandIdx < len(v.Me.Hand) {
+			x.Card, x.Name = v.Me.Hand[a.HandIdx].ID, v.Me.Hand[a.HandIdx].Name
+		}
+		out = append(out, x)
+	}
+	return out
+}
+
+// cardMismatch reports why play must refuse actionID for a card guard, or "" when it may go on:
+// no guard, an unknown action, an action with no hand index, or the right card at that index.
+func cardMismatch(v engine.PlayerView, legal []engine.Action, actionID, card string) string {
+	if card == "" {
+		return ""
+	}
+	for _, a := range legal {
+		if a.ID != actionID || a.HandIdx < 0 || a.HandIdx >= len(v.Me.Hand) {
+			continue
+		}
+		held := v.Me.Hand[a.HandIdx].ID
+		if held == card {
+			return ""
+		}
+		var mine []string
+		for _, b := range legal {
+			if b.HandIdx >= 0 && b.HandIdx < len(v.Me.Hand) && v.Me.Hand[b.HandIdx].ID == card {
+				mine = append(mine, b.ID)
+			}
+		}
+		return fmt.Sprintf("hand card %d is %s, not %s. Actions for %s: %s", a.HandIdx, held, card, card, strings.Join(mine, ","))
+	}
+	return ""
+}
+
 // Output shapes (all returned as JSON text content). Decision is the open decision when
 // the agent must answer it; view.decision shows any open decision, since they are public.
 type turnOut struct {
 	Status    string            `json:"status"`
 	View      engine.PlayerView `json:"view"`
-	Legal     []engine.Action   `json:"legal"`
+	Legal     []agentAction     `json:"legal"`
 	Decision  *engine.Decision  `json:"decision,omitempty"`
 	NewEvents []match.Entry     `json:"new_events"`
 }
 
 type stateOut struct {
 	View     engine.PlayerView `json:"view"`
-	Legal    []engine.Action   `json:"legal"`
+	Legal    []agentAction     `json:"legal"`
 	Decision *engine.Decision  `json:"decision,omitempty"`
 }
 
 type legalOut struct {
-	Legal    []engine.Action  `json:"legal"`
+	Legal    []agentAction    `json:"legal"`
 	Decision *engine.Decision `json:"decision,omitempty"`
 }
 
 type playOut struct {
-	NewEvents []match.Entry   `json:"new_events"`
-	Over      bool            `json:"over"`
-	Legal     []engine.Action `json:"legal"`
+	NewEvents []match.Entry `json:"new_events"`
+	Over      bool          `json:"over"`
+	Legal     []agentAction `json:"legal"`
 	// Decision and Hint are set only while the opponent is answering a decision.
 	Decision *engine.Decision `json:"decision,omitempty"`
 	Hint     string           `json:"hint,omitempty"`
@@ -161,7 +210,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 			return errResult("wait cancelled: " + err.Error()), nil, nil
 		}
 		v := engine.StripPrinting(ti.View)
-		return textResult(turnOut{Status: ti.Status, View: v, Legal: nonNil(ti.Legal), Decision: myDecision(v, me), NewEvents: nonNil(match.StripPrintingEntries(ti.NewEvents))}), nil, nil
+		return textResult(turnOut{Status: ti.Status, View: v, Legal: withCards(v, ti.Legal), Decision: myDecision(v, me), NewEvents: nonNil(match.StripPrintingEntries(ti.NewEvents))}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -170,7 +219,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
 		v, legal := m.View(me)
 		v = engine.StripPrinting(v)
-		return textResult(stateOut{View: v, Legal: nonNil(legal), Decision: myDecision(v, me)}), nil, nil
+		return textResult(stateOut{View: v, Legal: withCards(v, legal), Decision: myDecision(v, me)}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -178,7 +227,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		Description: "Your legal actions (empty when you need not act or the game is over), plus the decision you must answer, if any.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
 		v, legal := m.View(me)
-		return textResult(legalOut{Legal: nonNil(legal), Decision: myDecision(engine.StripPrinting(v), me)}), nil, nil
+		return textResult(legalOut{Legal: withCards(v, legal), Decision: myDecision(engine.StripPrinting(v), me)}), nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -188,6 +237,13 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		if strings.TrimSpace(in.Reason) == "" {
 			_, legal := m.View(me)
 			return errResult("reason is required. Legal: " + ids(legal)), nil, nil
+		}
+		if before, legal := m.View(me); in.Card != "" {
+			if why := cardMismatch(before, legal, in.ActionID, in.Card); why != "" {
+				// The card details come after " Legal:", which the agent panel cuts off
+				// (errorSummary): the human never reads the agent's hand cards (review C1).
+				return errResult("card does not match the hand card of " + in.ActionID + ". Legal: " + ids(legal) + ". " + why), nil, nil
+			}
 		}
 		es, err := m.Play(me, in.ActionID, in.Reason)
 		v, legal := m.View(me)
@@ -201,7 +257,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		if err != nil { // action applied but log write failed; still report it
 			return errResult(err.Error()), nil, nil
 		}
-		out := playOut{NewEvents: nonNil(viewEntries(m, es)), Over: v.Over, Legal: nonNil(legal)}
+		out := playOut{NewEvents: nonNil(viewEntries(m, es)), Over: v.Over, Legal: withCards(v, legal)}
 		if opponentDeciding {
 			out.Decision = engine.StripPrinting(v).Decision
 			out.Hint = "Your opponent is answering a decision; call wait_for_my_turn."

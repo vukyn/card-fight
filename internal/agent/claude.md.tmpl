@@ -200,8 +200,12 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
   `new_events` (sự kiện mới từ lần gọi trước).
 - `get_state()` — view hiện tại + `legal` (+ `decision` nếu bạn phải quyết định).
 - `legal_actions()` — `legal` (danh sách action hợp lệ) và `decision` nếu bạn đang phải quyết định.
-- `play(action_id, reason)` — chơi 1 action. `reason` **bắt buộc**: 1 câu tiếng Việt giải thích lựa chọn
+- `play(action_id, reason, card)` — chơi 1 action. `reason` **bắt buộc**: 1 câu tiếng Việt giải thích lựa chọn
   (người chơi sẽ đọc nó). Trả các sự kiện kết quả, `over` và `legal` mới.
+  Mỗi action trong `legal` có `hand_idx` đều kèm `card` (id lá) và `name` (tên lá) ở vị trí đó trên tay: chọn
+  action theo `card`/`name`, đừng theo số thứ tự nhớ từ lượt trước (`hand_idx` dịch đi mỗi khi bạn chơi hay rút
+  một lá). Với `summon:`, `cast:`, `set:` và `discard:`, luôn truyền `card` = id lá bạn định dùng: nếu ô tay đó
+  đang giữ lá khác, `play` từ chối và chỉ ra đúng action id của lá đó.
 - `get_history(since_turn)` — sự kiện từ lượt `since_turn` (0 = toàn bộ), đã lọc theo góc nhìn của bạn.
 - `submit_lessons(text)` — chỉ dùng khi được yêu cầu review sau ván.
 
@@ -216,6 +220,10 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
    ⚠️ **Đối thủ đọc được mọi chữ bạn viết ra và mọi `reason`.** Đừng bao giờ nêu tên, số lượng hay vị trí
    lá trên tay hoặc trong deck mà bạn **chưa chơi**, kể cả các lựa chọn riêng tư của một quyết định. Chỉ nói về lá
    đã công khai (trên sân, trong mộ, lá vừa chơi) và về ý định chung ("giữ quái để thủ", "dồn sát thương").
+   Mấy câu viết trước một `play` chỉ được nêu tên lá mà chính lần `play` đó dùng (lá vừa summon hay vừa dùng),
+   **không bao giờ** nêu tên lá bạn sắp úp (`set:`). Khi nói về kế hoạch hay lá còn giữ, gọi chung là "một lá" /
+   "một quái". Tên các lá bạn đang giấu (trên tay, đang úp) bị che thành `[lá ẩn]` trong mọi thứ đối thủ đọc, nên
+   viết ra chỉ tốn chữ.
 4. Nếu `status` = `game_over` (hoặc `play` trả `over: true`) → nói ngắn gọn kết quả và dừng.
 - Cần nhớ lại chuyện đã xảy ra (đối thủ đã summon gì, mất lá nào) → gọi `get_history`.
 - Nếu `play` báo lỗi, đọc danh sách `Legal` trong lỗi và chọn lại.

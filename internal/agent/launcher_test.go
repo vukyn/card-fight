@@ -133,6 +133,34 @@ func newTestLauncher(t *testing.T) (*Launcher, string) {
 	return l, argsLog
 }
 
+// TestPumpMasksHiddenCardsKeepsRawLog (AGT-010): the agent's text naming a card in its hand
+// reaches the panel masked, while agent-stream.jsonl keeps the raw line.
+func TestPumpMasksHiddenCardsKeepsRawLog(t *testing.T) {
+	m := newTestMatch(t, "m-mask")
+	v, _ := m.View(m.Agent)
+	name := v.Me.Hand[0].Name
+	t.Setenv("FAKECLAUDE_TEXT", "giữ "+name+" cho sau")
+	l, _ := newTestLauncher(t)
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1)
+	var got string
+	for _, it := range c.items {
+		if it.Kind == "text" {
+			got = it.Text
+		}
+	}
+	if got != "giữ "+match.HiddenMark+" cho sau" {
+		t.Fatalf("panel text %q, want the hand card masked", got)
+	}
+	raw, err := os.ReadFile(filepath.Join(m.RunDir, "agent-stream.jsonl"))
+	if err != nil || !strings.Contains(string(raw), name) {
+		t.Fatalf("agent-stream.jsonl lost the raw text: %q, %v", raw, err)
+	}
+}
+
 func TestLauncherReportsStop(t *testing.T) {
 	t.Setenv("FAKECLAUDE_EXIT", "3")
 	t.Setenv("FAKECLAUDE_SESSION", "sess-1")

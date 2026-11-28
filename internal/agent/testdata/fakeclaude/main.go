@@ -4,7 +4,8 @@
 // $FAKECLAUDE_EXIT (default 0). FAKECLAUDE_SESSION=none suppresses the init line;
 // $FAKECLAUDE_SLEEP_MS delays the exit. $FAKECLAUDE_GRANDCHILD=<file> first starts
 // `sleep 30` sharing this process's stdout and writes its pid to <file>, like a CLI
-// wrapper whose child keeps the pipe open (AGT-004).
+// wrapper whose child keeps the pipe open (AGT-004). $FAKECLAUDE_TEXT replaces the assistant
+// text line ("xin chào").
 //
 // With `--output-format text` (the chat Claude) it reads the prompt from stdin, records
 // it as "stdin" in the args line, sleeps $FAKECLAUDE_SLEEP_MS, then prints
@@ -78,7 +79,12 @@ func main() {
 	if sid != "none" { // "none": no init line, so the launcher captures no session id
 		fmt.Printf(`{"type":"system","subtype":"init","session_id":%q,"model":"fake-model","tools":["mcp__cardfight__play"]}`+"\n", sid)
 	}
-	fmt.Printf(`{"type":"assistant","message":{"content":[{"type":"text","text":"xin chào"}]},"session_id":%q}`+"\n", sid)
+	line := os.Getenv("FAKECLAUDE_TEXT") // the assistant text line; default "xin chào"
+	if line == "" {
+		line = "xin chào"
+	}
+	tb, _ := json.Marshal(line)
+	fmt.Printf(`{"type":"assistant","message":{"content":[{"type":"text","text":%s}]},"session_id":%q}`+"\n", tb, sid)
 	fmt.Fprintln(os.Stderr, "fake stderr line")
 	sleep()
 	os.Exit(code)

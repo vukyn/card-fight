@@ -362,7 +362,16 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 		es[i] = Entry{Event: e}
 	}
 	if len(es) > 0 {
-		es[0].Reason = reason
+		// Masked against the state after the action (AGT-010): the card just played is public
+		// by now, a card just set face down is not, and stays masked even when a copy of it is
+		// public (review I2).
+		var set []engine.Card
+		for _, e := range evts {
+			if e.Type == engine.EvSet && e.Player == m.Agent && e.Card != nil {
+				set = append(set, *e.Card)
+			}
+		}
+		es[0].Reason = m.maskLocked(reason, set...)
 	}
 	m.entries = append(m.entries, es...)
 	r := played{es: es, werr: m.writeLocked(es)}
