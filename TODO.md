@@ -141,6 +141,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-019` | done | `CounterPills`' doc comment names all three pills it draws (counters, extra attacks, Bị trói), closed 2026-11-28 |
 | `WEB-020` | done | Continuous-spell UI gaps: `sideLockName` vitest cases and a side-neutral fallback, the detail panel countdown, closed 2026-11-28 |
 | `WEB-021` | done | Shop screen redesign: a pack shelf with a card showcase, the price up front, odds and card list in a details dialog, ←/→/Enter/I keys, closed 2026-11-28 |
+| `WEB-022` | open | Story `Duel/EffectsLayer` `TrapSet` fails on main (an expected element is missing) |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -186,6 +187,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
+
+- [ ] `WEB-022` **Story `Duel/EffectsLayer` `TrapSet` fails on main: an element its play function expects is not in the DOM.**
+      Raised 2026-11-29 while building `EFX-055` cards 7 and 8. Measured: `npx vitest run --project storybook src/components/duel/EffectsLayer.stories.tsx` gives 1 failed / 19 passed, three runs in a row, on `64a4c1f` (main, before the branch's UI changes) and on the branch alike, so not flaky and not caused by it. The failing assertion is a `not.toBeNull()` on a query (`EffectsLayer.stories.tsx`, the `TrapSet` story). Not investigated: which change on main broke it, and whether the story or the layer is wrong.
+      → `ui/src/components/duel/EffectsLayer.stories.tsx` `TrapSet`, `ui/src/components/duel/EffectsLayer.tsx`.
 
 - [ ] `EFX-055` **Eleven faction-less cards the owner wants; cards 10, 7 and 8 shipped, the other eight need engine work.**
       Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). **Card 10 shipped 2026-11-29** as Wandering Scholar (`wandering_scholar`, no 56, Học Giả Lang Thang, 1/1 common): the owner chose no confirm step, which took one API widening, `sacrifice_self()` in `on_activate` as `per_turn` (Lua API v29); record in `docs/decisions.md` under `EFX-055`. Names, stats and rarities of the other ten are not given yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
