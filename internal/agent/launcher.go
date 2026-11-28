@@ -311,7 +311,8 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, tree *proctree.Tr
 			}
 			// The raw line is already in agent-stream.jsonl; the panel gets the agent's hidden
 			// card names masked (AGT-010), re-masked once a name is public (AGT-013).
-			m.PublishAgentMasked(func(mask func(string) string) any { return maskItem(it, mask) })
+			// A set: play's card stays masked even where a copy is public (AGT-014).
+			m.PublishAgentMasked(func(mask func(string) string) any { return maskItem(it, mask) }, setCardOf(it)...)
 		}
 	}
 	if err := sc.Err(); err != nil {

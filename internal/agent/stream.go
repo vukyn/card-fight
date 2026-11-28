@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 // StreamItem is one UI-facing piece of the agent's stream-json output.
@@ -18,6 +21,31 @@ type StreamItem struct {
 	Tool      string          `json:"tool,omitempty"`
 	Input     json.RawMessage `json:"input,omitempty"`
 	SessionID string          `json:"session_id,omitempty"`
+}
+
+// setCardOf returns the card a play tool_use sets face down (AGT-014): its card guard id, and the
+// hand index of its set:<hand> action; nil for any other item. The panel masks that card's name
+// even where a copy of it is public, as a set: reason is (review I2 of AGT-010).
+func setCardOf(it StreamItem) []match.SetCard {
+	if it.Kind != "tool_use" || (it.Tool != "play" && !strings.HasSuffix(it.Tool, "__play")) {
+		return nil
+	}
+	var in struct {
+		ActionID string `json:"action_id"`
+		Card     string `json:"card"`
+	}
+	if json.Unmarshal(it.Input, &in) != nil {
+		return nil
+	}
+	h, ok := strings.CutPrefix(in.ActionID, "set:")
+	if !ok {
+		return nil
+	}
+	n, err := strconv.Atoi(h)
+	if err != nil || n < 0 {
+		return nil
+	}
+	return []match.SetCard{{ID: in.Card, Hand: n}}
 }
 
 // maskItem returns it with the human-visible text passed through mask (AGT-010): Text for every
