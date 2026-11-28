@@ -119,6 +119,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-011` | done | The agent's `legal` names the hand card of every hand action, and `play` takes a `card` guard that refuses a stale hand index, closed 2026-11-28 |
 | `AGT-012` | done | Hidden-card mask loose ends from the `AGT-010`/`AGT-011` review: the card guard runs under the match lock, public names stay readable, 3-letter words are masked, the agent reads its own reasons as written, closed 2026-11-28 |
 | `AGT-013` | done | Panel items and reasons are re-masked against the current state: a hidden name the agent wrote shows once the card is public, and every name after game over, closed 2026-11-29 |
+| `AGT-014` | open | The panel shows a `set:` tool_use reason unmasked when a copy of the set card is public |
+| `AGT-015` | open | Re-masking compiles regexps for every masked panel item after every play (unmeasured) |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -250,6 +252,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `AGT-006` **Spec §9 asks for a configurable per-turn agent timeout; only "unlimited" exists.**
       Raised 2026-11-19 in the final review. `wait_for_my_turn` already returns every 45s; the missing part is a limit on the agent's own thinking time.
+
+- [ ] `AGT-014` ⚠️ **The panel shows the `reason` of the agent's `set:` `tool_use` unmasked when a copy of the set card is public.** Raised 2026-11-29 in the `AGT-013` self-review; pre-existing since `AGT-010`, unmeasured on a real match.
+      The stored reason forces the set card's mask (review I2 of `AGT-010`, `Entry.forced`), but the panel item is masked by `maskItem` with no forced cards, so "úp Vine Trap" stays readable while a Vine Trap sits in either graveyard. Fix direction: `maskItem` (or the pump) forces the card named by the `set:` action's hand index, read under the lock like `PlayGuarded`.
+      → `internal/agent/stream.go` `maskItem`, `internal/match/mask.go` `currentMaskLocked`.
+
+- [ ] `AGT-015` **Re-masking runs every panel item that still hides a name through `maskCards` after every play, compiling one regexp per name and word each time.** Raised 2026-11-29 in the `AGT-013` self-review. Unmeasured: no match has been timed; a long match may hold a few hundred such items. Measure `playLocked` on a recorded `agent-stream.jsonl` before optimising (cache the compiled patterns per view).
+      → `internal/match/mask.go` `remaskLocked`, `wordPattern`.
 
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, and there is no pity or duplicate rule.** Pack prices and the starter wallet were split off on 2026-11-26 and shipped as `COL-007`.
