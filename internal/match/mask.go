@@ -168,7 +168,7 @@ func (m *Match) remaskLocked() {
 	}
 	kept := m.agentItems[:0]
 	for _, it := range m.agentItems {
-		b := marshalItem(it.render(func(s string) string { return mask(s, nil) }))
+		b := marshalItem(it.render(func(s string) string { return mask(s, it.forced) }))
 		if !bytes.Equal(b, m.updates[it.upd].Agent) {
 			m.updates[it.upd].Agent = b // a new slice: subscribers may still hold the old one
 			m.broadcastLocked(Update{Kind: "agent_patch", Index: it.index, Agent: b})
@@ -181,18 +181,17 @@ func (m *Match) remaskLocked() {
 }
 
 // currentMaskLocked returns a mask against the state now, the view read once. A forced card stays
-// forced only while it is still one of the agent's face-down cards; after game over it masks nothing.
+// forced only while the agent still hides a card with its id (in hand or face down; AGT-014: a set:
+// tool_use is published before its set applies); after game over it masks nothing.
 func (m *Match) currentMaskLocked() func(text string, forced []engine.Card) string {
 	v := m.g.View(m.Agent)
 	if v.Over {
 		return func(text string, _ []engine.Card) string { return text }
 	}
 	hidden, public := hiddenAndPublic(v)
-	faceDown := map[string]bool{}
-	for _, s := range v.Me.Spells {
-		if s != nil && s.FaceDown {
-			faceDown[s.Card.ID] = true
-		}
+	hiddenIDs := map[string]bool{} // the agent's hand and face-down cards: a set card before and after its set
+	for _, c := range hidden {
+		hiddenIDs[c.ID] = true
 	}
 	return func(text string, forced []engine.Card) string {
 		if strings.TrimSpace(text) == "" {
@@ -200,7 +199,7 @@ func (m *Match) currentMaskLocked() func(text string, forced []engine.Card) stri
 		}
 		var still []engine.Card
 		for _, c := range forced {
-			if faceDown[c.ID] {
+			if hiddenIDs[c.ID] {
 				still = append(still, c)
 			}
 		}

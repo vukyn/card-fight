@@ -4,9 +4,12 @@ import (
 	"bufio"
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 // vineMask masks "Vine Trap" the way match.MaskHidden would for a hidden Vine Trap.
@@ -46,6 +49,31 @@ func TestMaskItemDropsCardGuard(t *testing.T) {
 	}
 	if _, ok := in["card"]; ok || in["action_id"] != "set:2" {
 		t.Fatalf("input %v", in)
+	}
+}
+
+// TestSetCardOf (AGT-014): a set: play's tool_use names the card it sets, by its card guard or,
+// without one, its hand index; any other item names none.
+func TestSetCardOf(t *testing.T) {
+	tool := func(in string) StreamItem {
+		return StreamItem{Kind: "tool_use", Tool: "mcp__cardfight__play", Input: json.RawMessage(in)}
+	}
+	cases := []struct {
+		name string
+		it   StreamItem
+		want []match.SetCard
+	}{
+		{"guard", tool(`{"action_id":"set:2","card":"vine_trap","reason":"x"}`), []match.SetCard{{ID: "vine_trap", Hand: 2}}},
+		{"index", tool(`{"action_id":"set:3","reason":"x"}`), []match.SetCard{{Hand: 3}}},
+		{"summon", tool(`{"action_id":"summon:0:1:attack","card":"x"}`), nil},
+		{"bad index", tool(`{"action_id":"set:x"}`), nil},
+		{"text", StreamItem{Kind: "text", Text: "set:1"}, nil},
+		{"other tool", StreamItem{Kind: "tool_use", Tool: "mcp__cardfight__legal_actions", Input: json.RawMessage(`{"action_id":"set:1"}`)}, nil},
+	}
+	for _, c := range cases {
+		if got := setCardOf(c.it); !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %+v, want %+v", c.name, got, c.want)
+		}
 	}
 }
 

@@ -184,6 +184,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `AGT-014`
+
+**The panel item of a `set:` `tool_use` masks the card being set even where a copy of its name is public, as the stored `set:` reason already did.** ~~The panel shows the `reason` of the agent's `set:` `tool_use` unmasked when a copy of the set card is public.~~ Raised in the `AGT-013` self-review, closed 2026-11-29; pre-existing since `AGT-010`, never seen in a real match.
+
+- `setCardOf` (`internal/agent/stream.go`) reads a play `tool_use` with `action_id` `set:<hand>`: its card guard id, and the hand index. `pump` passes it to `PublishAgentMasked(render, set ...SetCard)`, which resolves it under the match lock to the agent's hidden card (by id among its hand and face-down cards; with no id, the hand card at that index) and forces that card's mask for the item, on publish and on every re-mask.
+- **The forced rule changed for reasons too:** a forced card now stays forced while the agent still hides a card with its id, in hand **or** face down (it was face down only). The item is published before the `set:` applies, when the card is still in hand; a reason is masked after, when it is face down, so for reasons nothing changes except that a fired trap with another copy still in hand keeps it masked.
+- ⚠️ **Fallback limit:** without a card guard the hand index is read when the stream line arrives. If the `play` has already applied by then, the index may name a different card (over-masking, harmless) and the set card is not forced. The prompt asks the agent to always pass `card` (`AGT-011`), so the guard path is the normal one.
+- **Guards:** `TestSetItemMaskedWithPublicCopy` (by card guard, by hand index), `TestPlainItemKeepsPublicName` (`internal/match/set_item_test.go`), `TestSetCardOf` (`internal/agent/stream_test.go`), and the `AGT-013` re-mask tests (`TestSetReasonStaysMaskedWhileFaceDown`).
+
 ## `AGT-013`
 
 **What the human already read is re-masked against the current state: a hidden card name the agent wrote is shown once that card is public, and every name after game over.** Raised and closed 2026-11-29 from the owner: "việc ẩn tên lá bài trên panel đang quá chặt kể cả lá dc public ra sân nhưng xem thì vẫn ẩn". Spec `docs/superpowers/specs/2026-11-29-review-restart-remask-design.md`, plan `docs/superpowers/plans/2026-11-29-review-restart-remask.md`.

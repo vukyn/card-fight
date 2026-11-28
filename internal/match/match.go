@@ -604,19 +604,51 @@ type agentItem struct {
 	upd    int
 	index  int
 	render func(mask func(string) string) any
+	forced []engine.Card // the card a set: tool_use sets, masked despite a public copy (AGT-014)
+}
+
+// SetCard names the card a set: tool_use sets face down (AGT-014): its id (the play's card guard)
+// or, with no id, its index in the agent's hand. Hand < 0 and no id names nothing.
+type SetCard struct {
+	ID   string
+	Hand int
+}
+
+// resolveSetLocked returns the agent's hidden card a SetCard names: by id, a hand or face-down card
+// with that id; else the hand card at Hand. An id or index that names nothing gives nil.
+func (m *Match) resolveSetLocked(s SetCard) []engine.Card {
+	hidden, _ := hiddenAndPublic(m.g.View(m.Agent))
+	if s.ID != "" {
+		for _, c := range hidden {
+			if c.ID == s.ID {
+				return []engine.Card{c}
+			}
+		}
+		return nil
+	}
+	if hand := m.g.View(m.Agent).Me.Hand; s.Hand >= 0 && s.Hand < len(hand) {
+		return []engine.Card{hand[s.Hand]}
+	}
+	return nil
 }
 
 // PublishAgentMasked broadcasts an agent panel item (kind "agent") built by render with the agent's
 // hidden cards masked against the state now. An item that hides a name is re-rendered after every
 // play and patched as "agent_patch" once a hidden name in it is public, or the game is over (AGT-013).
 // render runs under the match lock and must not call back into the match.
-func (m *Match) PublishAgentMasked(render func(mask func(string) string) any) {
+// set, for the item of a set: tool_use, names the card being set, which stays masked even where a
+// copy of its name is public (AGT-014; as a set: reason, review I2 of AGT-010).
+func (m *Match) PublishAgentMasked(render func(mask func(string) string) any, set ...SetCard) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	var forced []engine.Card
+	for _, s := range set {
+		forced = append(forced, m.resolveSetLocked(s)...)
+	}
 	mask := m.currentMaskLocked()
-	b := marshalItem(render(func(s string) string { return mask(s, nil) }))
+	b := marshalItem(render(func(s string) string { return mask(s, forced) }))
 	if bytes.Contains(b, []byte(HiddenMark)) {
-		m.agentItems = append(m.agentItems, agentItem{upd: len(m.updates), index: m.agentCount, render: render})
+		m.agentItems = append(m.agentItems, agentItem{upd: len(m.updates), index: m.agentCount, render: render, forced: forced})
 	}
 	m.agentCount++
 	m.broadcastLocked(Update{Kind: "agent", Agent: b})
