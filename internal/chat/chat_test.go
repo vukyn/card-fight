@@ -724,6 +724,55 @@ func TestChatSpeaksOnNotableEventOncePerTurn(t *testing.T) {
 	}
 }
 
+// TestChatPromptMasksAgentReason (AGT-010): a reason naming a card still in the agent's hand
+// reaches the banter chat's prompt masked, since the chat reads the masked History.
+func TestChatPromptMasksAgentReason(t *testing.T) {
+	ogre, wyrm := engine.Card{ID: "ogre", Name: "Ogre", ATK: 3, DEF: 2}, engine.Card{ID: "wyrm", Name: "Hidden Wyrm", ATK: 3, DEF: 2}
+	agentDeck := make([]engine.Card, 30)
+	for i := range agentDeck {
+		agentDeck[i] = ogre
+		if i%2 == 1 {
+			agentDeck[i] = wyrm
+		}
+	}
+	has := func(m *match.Match, id string) int {
+		v, _ := m.View(m.Agent)
+		return slices.IndexFunc(v.Me.Hand, func(c engine.Card) bool { return c.ID == id })
+	}
+	for seed := int64(1); seed < 500; seed++ {
+		g, err := engine.New(engine.DefaultRuleset(), [2][]engine.Card{deckOf("grunt", "Grunt"), slices.Clone(agentDeck)}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		if g.Current() != 0 {
+			continue
+		}
+		m, err := match.New("m-chat-mask", g, 0, filepath.Join(t.TempDir(), "run"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := m.Play(0, "end_turn", ""); err != nil {
+			t.Fatal(err)
+		}
+		o := has(m, "ogre")
+		if o < 0 || has(m, "wyrm") < 0 {
+			m.Close()
+			continue
+		}
+		if _, err := m.Play(m.Agent, "summon:"+strconv.Itoa(o)+":0:attack", "Ogre ra trước, giữ Hidden Wyrm cho sau"); err != nil {
+			t.Fatal(err)
+		}
+		p := BuildPrompt(m, Trigger{Event: "Claude summon Ogre"})
+		m.Close()
+		if strings.Contains(p, "Hidden Wyrm") || !strings.Contains(p, match.HiddenMark) {
+			t.Fatalf("prompt leaks or lacks the mark:\n%s", p)
+		}
+		return
+	}
+	t.Fatal("no seed deals the scenario")
+}
+
 func TestDescribeProtectReturn(t *testing.T) {
 	m := defaultMatch(t)
 	phoenix, assassin := engine.Card{Name: "Phoenix Warrior"}, engine.Card{Name: "Shadow Assassin"}

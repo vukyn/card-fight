@@ -189,6 +189,12 @@ hand). A private step always opens while a slot is free, even with nothing to pi
 list then holds only `Bỏ qua`), so opening it tells the opponent nothing about hand or deck.
 `TestPrivateDecisionNoHandLeak` (`internal/mcpserver`), `TestPrivateDecisionHiddenFromOpponent`,
 `TestAnswerEventCarriesLabel`, `TestHandReadsOnlyInPrivateChoice`, `TestHandCardsDedupKeepsFirstOrder`, `TestEndPhaseMultiStepDecision` and `TestPrivateOfferDropsWhenFieldFilledMeanwhile` (`internal/engine`; the last runs the shipped scripts: the first step re-checks `free_slots`, so an offer whose field filled while queued drops) guard it. `TestGoblinQueenSoldierIDsFitStepCap` (`internal/effects`) guards the 23-char soldier id limit.
+**The agent's own hidden cards are masked in what the human reads** (`AGT-010`, spec `docs/superpowers/specs/2026-11-28-agent-hidden-cards-design.md`). The prompt asks the agent never to name its unplayed hand cards or its face-down trap, but that is a request. So `match.(*Match).MaskHidden` replaces, while the game is not over, every hidden name of the agent with `[lá ẩn]` (`match.HiddenMark`):
+- **what is hidden:** the agent's hand and its face-down Phép/Bẫy cards, minus every name public on the table (both fields, graveyards, face-up zones, environments);
+- **what is masked:** each such full name, case-insensitive, and each distinctive word of it (4+ letters, not a generic faction word `Dragon`/`Goblin`/`Forest`/`Knight`/`Rồng`/`Rừng`/`Hiệp`, not a word of a public name: "Archer" for Elf Archer);
+- **where:** `playLocked` stores each `play` reason masked against the state **after** the action (the card just summoned is public by then, a card just set is not), so WS entries, `History`, `log.jsonl` and the banter chat's prompt read it masked; `Launcher.pump` publishes each stream item through `maskItem` (the text, and the `reason` of a `tool_use` input). `runs/<id>/agent-stream.jsonl` keeps the raw line.
+
+The agent's own MCP `legal` also names the hand card of every action with a `hand_idx` (`card`, `name`), and `play` takes an optional `card` guard that refuses a hand index holding another card (`AGT-011`); the human's `legal` is unchanged. Guards: `TestMaskHidden*`, `TestHiddenFaceDownWithEmptyHand` (`internal/match/mask_test.go`), `TestMaskItem*` (`internal/agent/stream_test.go`), `TestPromptHiddenCards`, `TestPromptHandCard`, `TestChatPromptMasksAgentReason` (`internal/chat`), `TestLegalNamesHandCard`, `TestHumanLegalHasNoCardField`, `TestPlayCardGuard*` (`internal/mcpserver/hand_card_test.go`).
 
 **`agent/lessons.md` is written at runtime and read back into the next prompt.** After game over
 the launcher resumes the session with a review prompt; the agent calls `submit_lessons`, which
@@ -621,7 +627,7 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   result holds the agent's hand and its private decision options; an error keeps only its message before
   ". Legal:", with `choose:` ids masked (`errorSummary`, 200 runes). `runs/<id>/agent-stream.jsonl` keeps the full
   stream. The agent's own text and `reason`s are still shown; the prompt tells it never to name unplayed hand or deck
-  cards (a request, not a guarantee). `TestParseLineToolResultHidesPayload` guards the filter.
+  cards (a request; since `AGT-010` the server masks those names anyway, see **Hidden information**). `TestParseLineToolResultHidesPayload` guards the filter.
 - Killing `claude` kills its whole process tree (`AGT-004`, `internal/proctree`), and `WaitDelay` (2 s)
   stops `Wait` hanging on a stdout a survivor still holds. A wrapper install (`claude.cmd` -> node, a shell
   script) would otherwise orphan the real process and make `Stop` wait its full 10 s.

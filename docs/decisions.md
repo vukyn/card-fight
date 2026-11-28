@@ -287,6 +287,38 @@ Raised 2026-11-28 by the final review of `RUL-015`, closed 2026-11-28. None chan
 
 **`attackLocked` answered true at turn 0 for a unit that was never locked.** Raised 2026-11-27 by the final review of `EFX-038`, closed 2026-11-28. `g.turn <= u.AttackLockTurn` was `0 <= 0` in `PhaseSetup`; unreachable (no unit exists before turn 1). Now `u.AttackLockTurn > 0 && g.turn <= u.AttackLockTurn`. `TestAttackLockedNeverAtTurnZero`, RED then GREEN.
 
+## `AGT-011`
+
+**The agent played by a stale hand index; its `legal` now names the card and `play` can guard it.** Raised and closed 2026-11-28 (spec `docs/superpowers/specs/2026-11-28-agent-hidden-cards-design.md`, plan `docs/superpowers/plans/2026-11-28-agent-hidden-cards.md`).
+
+- **Measured:** in `runs/20261128-032359`, one tool error (`illegal action: "set:3"`) and one legal but wrong summon: turn 4, `summon:3:1:defense` placed Cavalier where the agent meant Slime. The agent's own lessons note "hand_idx đổi sau mỗi lá chơi/rút".
+- **Shipped (MCP only; engine and UI unchanged):**
+  - Every action with a `hand_idx` in the agent's `legal` (`wait_for_my_turn`, `get_state`, `legal_actions`, `play`) carries `card` and `name` (`agentAction`, `withCards`).
+  - `play` takes an optional `card`. With a hand action, a different card at that index is refused before anything is applied. The error names the card held and the legal ids for the card meant (`cardMismatch`). An action with no hand index ignores it.
+  - The prompt says to pick by `card` / `name` and to always pass `card` with `summon:`, `cast:`, `set:` and `discard:`.
+- Guards: `TestLegalNamesHandCard`, `TestHumanLegalHasNoCardField` (a regression pin; it passed before the change), `TestPlayCardGuardRefusesMismatch`, `TestPlayCardGuardMatchPlays`, `TestPlayCardGuardIgnoredWithoutHandIdx`, `TestPromptHandCard`.
+
+## `AGT-010`
+
+**The agent named its own hidden cards in text the human reads; the server now masks them.** Raised and closed 2026-11-28 (same spec and plan).
+
+- **Measured:** 3 leaks in 31 turns over the owner's two matches, found by replaying `log.jsonl` against every agent text and reason in `agent-stream.jsonl`:
+  - "Mình úp Vine Trap để huỷ đòn đánh của Warrior…" (written before the set);
+  - "giữ Archer trong tay";
+  - "Cavalier vừa vào sân … thay vì Slime".
+  Naming the card the very next `play` uses was not counted.
+- **Owner decision:** two layers, a server-side mask and a tighter prompt.
+- **Shipped:**
+  - `match.MaskHidden` / `maskLocked` (`internal/match/mask.go`) mask hidden full names and distinctive words with `[lá ẩn]`, keeping public names and generic faction words, and stop at game over.
+  - `playLocked` masks each reason after `Apply`.
+  - `pump` publishes stream items through `maskItem`.
+  - The loop section of the prompt now limits the sentences before a `play` to the card that play uses, never a card being set, and says hidden names are masked.
+- **Rulings (mine):**
+  - Agent text written before its `play` is masked against the state then, so "Mình summon X…" reads "Mình summon [lá ẩn]…" until the summon lands. That is the price of the guarantee; the prompt makes it rare.
+  - Own face-down cards are found by side, not by a non-nil hand: an empty hand let a face-down name through, caught by `TestHiddenFaceDownWithEmptyHand`.
+  - The deck's contents are not masked (non-goal).
+- Guards: `TestMaskHiddenHandNamesAndWords`, `TestMaskHiddenKeepsPublicAndGeneric`, `TestMaskHiddenFaceDown`, `TestMaskHiddenOffAfterGameOver`, `TestHiddenFaceDownWithEmptyHand`, `TestMaskItemText`, `TestMaskItemToolUseReason`, `TestPromptHiddenCards`, `TestChatPromptMasksAgentReason`.
+
 ## `AGT-002`
 
 **The `AGT-001` template fix, measured: the agent no longer calls a non-existent `end_turn` tool.** Raised 2026-11-19, closed 2026-11-28.
