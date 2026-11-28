@@ -200,8 +200,12 @@ Không có tool `end_turn` (hay `mcp__cardfight__end_turn`). Luôn gọi `play(a
   `new_events` (sự kiện mới từ lần gọi trước).
 - `get_state()` — view hiện tại + `legal` (+ `decision` nếu bạn phải quyết định).
 - `legal_actions()` — `legal` (danh sách action hợp lệ) và `decision` nếu bạn đang phải quyết định.
-- `play(action_id, reason)` — chơi 1 action. `reason` **bắt buộc**: 1 câu tiếng Việt giải thích lựa chọn
+- `play(action_id, reason, card)` — chơi 1 action. `reason` **bắt buộc**: 1 câu tiếng Việt giải thích lựa chọn
   (người chơi sẽ đọc nó). Trả các sự kiện kết quả, `over` và `legal` mới.
+  Mỗi action trong `legal` có `hand_idx` đều kèm `card` (id lá) và `name` (tên lá) ở vị trí đó trên tay: chọn
+  action theo `card`/`name`, đừng theo số thứ tự nhớ từ lượt trước (`hand_idx` dịch đi mỗi khi bạn chơi hay rút
+  một lá). Với `summon:`, `cast:`, `set:` và `discard:`, luôn truyền `card` = id lá bạn định dùng: nếu ô tay đó
+  đang giữ lá khác, `play` từ chối và chỉ ra đúng action id của lá đó.
 - `get_history(since_turn)` — sự kiện từ lượt `since_turn` (0 = toàn bộ), đã lọc theo góc nhìn của bạn.
 - `submit_lessons(text)` — chỉ dùng khi được yêu cầu review sau ván.
 

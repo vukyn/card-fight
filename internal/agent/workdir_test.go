@@ -851,6 +851,25 @@ func TestPromptHiddenCards(t *testing.T) {
 	}
 }
 
+// TestPromptHandCard (AGT-011): the prompt tells the agent that legal names hand cards and to
+// pass card with every hand action.
+func TestPromptHandCard(t *testing.T) {
+	m := newTestMatch(t, "m-handcard")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"`card`", "`name`", "luôn truyền `card`"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 func TestPromptTraps(t *testing.T) {
 	m := newTestMatch(t, "m-traps")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
