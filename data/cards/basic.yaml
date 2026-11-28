@@ -1112,8 +1112,11 @@ cards:
     rarity: epic
     printings:
       - style: normal
+        image: cataclysm.webp
       - style: foil
+        image: cataclysm.webp
       - style: fullart
+        image: cataclysm.webp
     effects:
       script: cataclysm.lua
       list:
@@ -1131,8 +1134,11 @@ cards:
     text: "Quái được gắn không bị phá huỷ bởi hiệu ứng."
     printings:
       - style: normal
+        image: arcane_ward.webp
       - style: foil
+        image: arcane_ward.webp
       - style: fullart
+        image: arcane_ward.webp
 tokens:
   - id: slime_token
     name: Baby Slime
