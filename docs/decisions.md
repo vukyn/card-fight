@@ -184,6 +184,41 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `WEB-021`
+
+**The shop screen is redesigned around picking a pack: a shelf, the price up front, the details in a dialog.** ~~The shop shows every pack's odds table and card list on the screen, under small tiles.~~
+
+Raised and closed 2026-11-28 by the owner: "tối giản lại thông tin, thiết kế trông bắt mắt hơn, trình bày thoáng và rộng hơn", the card details on demand in a popup or tooltip, the focus on choosing a pack, its showcase and its price, and arrow keys plus Enter. Design canvas approved the same day (https://claude.ai/artifact/KWuph2KNYAbCKn6stjJujQ: the shelf, the details dialog, the short-balance state).
+
+- **Shelf** (`PackShelf`, replaces `PackTile`):
+  - the selected pack large with a gold ring and a slow bob (none under reduced motion);
+  - up to four of its rarest cards with art fanned out behind it (`packShowcase`: legendary first, pack order, only cards with a normal-printing image);
+  - its neighbours dimmed on either side (hidden on a narrow screen);
+  - `Gói trước` / `Gói sau` buttons and one dot per pack (a button named after the pack).
+- **Info:** series chip, pack name, size, the price with a coin (labelled `Giá: N vàng`), `Mở gói` and `Chi tiết`. The balance is a pill in the header (labelled `Số dư: N vàng`, red when short), and a short balance disables `Mở gói` with `Thiếu N vàng để mở gói này`.
+- **Details** (`PackDetailDialog`): two tabs, `Tỉ lệ ra bài` and `Lá trong gói (N)`.
+  - `OddsTable` keeps its accessible tables and adds a decorative bar per row: the rarity colour, gold for printings, `data-odds-bar`.
+  - In `PackCardList`, a card the catalogue holds shows its face (normal printing) beside its name on hover or keyboard focus: an Ark `HoverCard`, `data-card-preview`, the name `tabIndex=0`. A card the catalogue lacks stays plain text.
+- **Keys** (`ShopPage`):
+  - `←`/`→` wrap through the packs;
+  - Enter opens the selected pack, but not on a focused button or link, a repeat, or a short balance;
+  - `I` opens the details, and `I` or Esc closes them;
+  - Esc leaves the shop.
+
+  While the details or the opening are up, they own the keys.
+- **Rulings (mine):**
+  - the bars sit inside the existing tables, so the percentages stay table cells;
+  - the rarity headings stay panel text with a colour dot, because coloured headings failed axe contrast;
+  - the page background is the canvas's near-black `#0b0c11` with a faint gold glow behind the shelf.
+- **Guards:** vitest `packShowcase` / `wrapIndex` (`ui/src/utils/packShowcase.test.ts`); stories `Pages/ShopPage`:
+  - `OnePack`: the details hold the odds and the card list, and Esc closes the dialog before leaving;
+  - `DetailsByKey`, `TwoPacks`, `ArrowsAndEnter`, `EnterOnButtonKeepsItsClick`, `NotEnoughGold`, `Showcase`;
+  - `CardPreviewInDetails`: the odds bars, the face on hover, and only catalogued names focusable. Closing on pointer leave was checked with a real mouse (Playwright), since user-event's synthetic hover does not close an Ark hover card inside a modal;
+  - `BasPackLook`: the shipped art, and the four legendaries fanned out;
+  - the earlier opening, price and balance stories.
+
+  `PackTile` and its stories are gone (`WEB-015`'s Enter-on-a-tile is replaced by the page-wide keys).
+
 ## `CRD-009`
 
 **The shipped decks are now one per faction, Rồng, Goblin, Rừng and Hiệp sĩ, built from the current pool.** ~~The shipped decks are stale: both predate factions, spells and traps.~~

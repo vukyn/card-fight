@@ -1,0 +1,87 @@
+"use client";
+
+import { Dialog, HStack, IconButton, Kbd, Portal, Tabs, Text } from "@chakra-ui/react";
+import { LuX } from "react-icons/lu";
+import type { CardInfo, PackInfo, Rarity } from "@/types";
+import { OddsTable } from "./OddsTable";
+import { PackCardList } from "./PackCardList";
+
+const RARITIES: Rarity[] = ["common", "rare", "epic", "legendary"];
+
+export interface PackDetailDialogProps {
+	pack: PackInfo;
+	open: boolean;
+	onClose(): void;
+	/** Card names by id, for the card list; a card missing here shows its id. */
+	names?: Record<string, string>;
+	/** The card catalogue, for the face shown when a listed card is hovered or focused. */
+	catalog?: Record<string, CardInfo>;
+}
+
+/**
+ * A pack's details, kept off the shop screen: its published odds and every card it can hold, in two
+ * tabs (←/→ on the tab list switch them). Esc, `I` or the close button closes it.
+ */
+export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDetailDialogProps) {
+	const total = RARITIES.reduce((sum, rarity) => sum + (pack.cards[rarity]?.length ?? 0), 0);
+	return (
+		<Dialog.Root open={open} placement="center" lazyMount unmountOnExit scrollBehavior="inside" onOpenChange={(details) => !details.open && onClose()}>
+			<Portal>
+				<Dialog.Backdrop />
+				<Dialog.Positioner>
+					<Dialog.Content
+						data-pack-detail
+						bg="panel.bg"
+						color="panel.fg"
+						borderWidth="1px"
+						borderColor="table.zoneLine"
+						rounded="2xl"
+						maxW="3xl"
+						onKeyDown={(event) => {
+							// `I` closes as it opened; the tabs keep their own arrows.
+							if ((event.key === "i" || event.key === "I") && !event.repeat) {
+								event.preventDefault();
+								onClose();
+							}
+						}}
+					>
+						<Dialog.Header>
+							<HStack justify="space-between" w="full" align="start" gap="4">
+								<Dialog.Title fontSize="xl" fontWeight="800">
+									{pack.name}
+								</Dialog.Title>
+								<Dialog.CloseTrigger asChild position="static">
+									<IconButton aria-label="Đóng" variant="ghost" size="sm" color="panel.muted" _hover={{ color: "panel.fg", bg: "whiteAlpha.100" }}>
+										<LuX />
+									</IconButton>
+								</Dialog.CloseTrigger>
+							</HStack>
+						</Dialog.Header>
+						<Dialog.Body>
+							<Text fontSize="sm" color="panel.muted" mb="4">
+								{pack.series.name} ({pack.series.code}) · {pack.size} lá mỗi gói · {pack.price} vàng
+							</Text>
+							<Tabs.Root defaultValue="odds" variant="enclosed" lazyMount>
+								<Tabs.List aria-label="Chi tiết gói">
+									<Tabs.Trigger value="odds">Tỉ lệ ra bài</Tabs.Trigger>
+									<Tabs.Trigger value="cards">Lá trong gói ({total})</Tabs.Trigger>
+								</Tabs.List>
+								<Tabs.Content value="odds">
+									<OddsTable pack={pack} />
+								</Tabs.Content>
+								<Tabs.Content value="cards">
+									<PackCardList cards={pack.cards} names={names} catalog={catalog} />
+								</Tabs.Content>
+							</Tabs.Root>
+						</Dialog.Body>
+						<Dialog.Footer justifyContent="flex-start">
+							<Text fontSize="xs" color="panel.muted">
+								<Kbd size="sm">←</Kbd> <Kbd size="sm">→</Kbd> đổi tab · <Kbd size="sm">Esc</Kbd> hoặc <Kbd size="sm">I</Kbd> đóng
+							</Text>
+						</Dialog.Footer>
+					</Dialog.Content>
+				</Dialog.Positioner>
+			</Portal>
+		</Dialog.Root>
+	);
+}

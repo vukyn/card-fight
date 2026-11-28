@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { CardInfo } from "@/types";
 import { CATALOG } from "@/fixtures/cards";
 import { PACK_BASE, PACK_SECOND } from "@/fixtures/packs";
@@ -20,19 +20,44 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One pack: odds, card list and the open button. Esc goes back to the start screen. */
+/**
+ * One pack: the screen shows only its name, size, price and the two buttons; the odds and the card
+ * list wait in the details dialog. Esc closes the dialog first, then goes back to the start screen.
+ */
 export const OnePack: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
 		await expect(canvas.getByRole("button", { name: "Mở gói" })).toBeVisible();
-		await expect(canvas.getByText(/chia đều cho các bản in đặc biệt/)).toBeVisible();
+		await expect(canvas.queryByText(/chia đều cho các bản in đặc biệt/)).toBeNull();
+		await expect(canvas.queryByRole("button", { name: "Gói sau" })).toBeNull();
+		await userEvent.click(canvas.getByRole("button", { name: "Chi tiết" }));
+		const dialog = await screen.findByRole("dialog", { name: "Gói Khởi Đầu" });
+		await waitFor(() => expect(within(dialog).getByText(/chia đều cho các bản in đặc biệt/)).toBeVisible());
 		// Names come from the catalogue; a card it lacks (bas-002) falls back to its id.
-		await expect(await canvas.findByText("Rồng Lửa")).toBeVisible();
-		await expect(canvas.queryByText("bas-030")).toBeNull();
-		await expect(canvas.getByText("bas-002")).toBeVisible();
+		await userEvent.click(within(dialog).getByRole("tab", { name: /Lá trong gói/ }));
+		await waitFor(() => expect(within(dialog).getByText("Rồng Lửa")).toBeVisible());
+		await expect(within(dialog).queryByText("bas-030")).toBeNull();
+		await expect(within(dialog).getByText("bas-002")).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		await expect(onBack).not.toHaveBeenCalled();
 		await userEvent.keyboard("{Escape}");
 		await expect(onBack).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** `I` opens the details and `I` closes them again, without leaving the shop. */
+export const DetailsByKey: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
+		await userEvent.keyboard("i");
+		const dialog = await screen.findByRole("dialog", { name: "Gói Khởi Đầu" });
+		await waitFor(() => expect(within(dialog).getByRole("table", { name: /4 lá/ })).toBeVisible());
+		await userEvent.keyboard("i");
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		await expect(onBack).not.toHaveBeenCalled();
 	},
 };
 
@@ -40,24 +65,49 @@ export const OnePack: Story = {
 export const OddsFromApi: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const table = await canvas.findByRole("table", { name: /4 lá/ });
+		await userEvent.click(await canvas.findByRole("button", { name: "Chi tiết" }));
+		const dialog = await screen.findByRole("dialog");
+		const table = await within(dialog).findByRole("table", { name: /4 lá/ });
 		await expect(within(table).getByRole("row", { name: /Thường/ })).toHaveTextContent("61%");
 		await expect(within(table).getByRole("row", { name: /Huyền thoại/ })).toHaveTextContent("2%");
 		// The printing table is the fixture's too (foil 34), in the server's order.
-		const printing = canvas.getByRole("table", { name: "Bản in" });
+		const printing = within(dialog).getByRole("table", { name: "Bản in" });
 		await expect(within(printing).getByRole("row", { name: /Foil/ })).toHaveTextContent("34%");
 		await expect(within(printing).getAllByRole("row").map((row) => row.textContent)).toEqual(["Thường54%", "Foil34%", "Tràn viền11%", "Manga1%"]);
 	},
 };
 
-/** Two packs: choosing another swaps the odds. */
+/** Two packs: a dot picks one, the arrows step (and wrap); the details follow the selected pack. */
 export const TwoPacks: Story = {
 	args: { api: { getPacks: () => Promise.resolve([PACK_BASE, PACK_SECOND]) } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(await canvas.findByRole("button", { name: /Gói Tàn Lửa/ }));
 		await canvas.findByRole("heading", { name: "Gói Tàn Lửa" });
-		await expect(canvas.getByRole("table", { name: /3 lá/ })).toHaveTextContent("80%");
+		await userEvent.click(canvas.getByRole("button", { name: "Gói sau" }));
+		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
+		await userEvent.click(canvas.getByRole("button", { name: "Gói trước" }));
+		await canvas.findByRole("heading", { name: "Gói Tàn Lửa" });
+		await userEvent.click(canvas.getByRole("button", { name: "Chi tiết" }));
+		await expect(within(await screen.findByRole("dialog")).getByRole("table", { name: /3 lá/ })).toHaveTextContent("80%");
+	},
+};
+
+/** ←/→ change the pack from anywhere on the page, wrapping; Enter then opens the one shown. */
+export const ArrowsAndEnter: Story = {
+	args: { api: { getPacks: () => Promise.resolve([PACK_BASE, PACK_SECOND]) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
+		await userEvent.keyboard("{ArrowLeft}");
+		await canvas.findByRole("heading", { name: "Gói Tàn Lửa" });
+		await userEvent.keyboard("{ArrowRight}");
+		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
+		await userEvent.keyboard("{ArrowRight}");
+		await canvas.findByRole("heading", { name: "Gói Tàn Lửa" });
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(canvas.getByRole("main", { name: "Mở gói" })).toHaveTextContent("Gói Tàn Lửa"));
+		await expect(onBack).not.toHaveBeenCalled();
 	},
 };
 
@@ -91,18 +141,16 @@ export const KeyboardOnly: Story = {
 	},
 };
 
-/** Enter on a pack tile picks that pack and opens it at once; a click on a tile only picks it. */
-export const EnterOnTileOpens: Story = {
+/** Enter on the `Chi tiết` button opens the details, not the pack: a focused button keeps its own Enter. */
+export const EnterOnButtonKeepsItsClick: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const group = await canvas.findByRole("group", { name: "Các gói bài" });
-		const tile = within(group).getAllByRole("button")[0];
-		await userEvent.click(tile);
-		await expect(canvas.getByRole("main", { name: "Cửa hàng" })).toBeVisible();
-		await expect(tile).toHaveFocus();
+		const details = await canvas.findByRole("button", { name: "Chi tiết" });
+		details.focus();
 		await userEvent.keyboard("{Enter}");
-		await waitFor(() => expect(canvas.getByRole("main", { name: "Mở gói" })).toHaveTextContent("Gói Khởi Đầu"));
-		await expect(onBack).not.toHaveBeenCalled();
+		await screen.findByRole("dialog", { name: "Gói Khởi Đầu" });
+		// The dialog hides the page from assistive tech, so look the shop up by its attribute.
+		await expect(canvasElement.querySelector('main[aria-label="Cửa hàng"]')).not.toBeNull();
 	},
 };
 
@@ -160,13 +208,109 @@ export const PriceAndBalance: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Giá: 0 vàng")).toBeVisible();
-		await expect(await canvas.findByText("Số dư: 0 vàng")).toBeVisible();
+		await expect(await canvas.findByLabelText("Giá: 0 vàng")).toBeVisible();
+		await expect(await canvas.findByLabelText("Số dư: 0 vàng")).toBeVisible();
 		await userEvent.click(canvas.getByRole("button", { name: "Mở gói" }));
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(canvasElement.querySelector("main")).toHaveAttribute("data-step", "revealing"), { timeout: 3000 });
 		await userEvent.keyboard("a");
 		await userEvent.click(canvas.getByRole("button", { name: "Về shop" }));
-		await expect(await canvas.findByText("Số dư: 5 vàng")).toBeVisible();
+		await expect(await canvas.findByLabelText("Số dư: 5 vàng")).toBeVisible();
+	},
+};
+
+/** A balance below the price: the button is disabled, the shortfall shows, and Enter opens nothing. */
+export const NotEnoughGold: Story = {
+	args: {
+		api: {
+			getPacks: () => Promise.resolve([{ ...PACK_BASE, price: 100 }]),
+			getCollection: () => Promise.resolve({ balance: 60, cards: [] }),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Thiếu 40 vàng để mở gói này")).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Mở gói" })).toBeDisabled();
+		await userEvent.keyboard("{Enter}");
+		await expect(canvas.getByRole("main", { name: "Cửa hàng" })).toBeInTheDocument();
+	},
+};
+
+/** With the catalogue, the pack's rarest cards with art fan out behind it. */
+export const Showcase: Story = {
+	args: {
+		api: {
+			getPacks: () => Promise.resolve([PACK_BASE]),
+			getCards: () =>
+				Promise.resolve({
+					"bas-030": { ...CATALOG.goblin_scout, id: "bas-030", name: "Rồng Lửa", printings: [{ style: "normal" as const, image: "/fixtures/goblin.svg" }] },
+				} as Record<string, CardInfo>),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("heading", { name: "Gói Khởi Đầu" });
+		await waitFor(() => expect(canvasElement.querySelectorAll('[data-part="showcase-card"]').length).toBeGreaterThan(0));
+	},
+};
+
+const BAS_LEGENDS = ["legendary_dragon", "goblin_king", "knight_commander", "sylvan_sovereign"];
+
+/** The shipped BAS pack with its own art and its four legendaries fanned out (art from `data/cards/images`), beside a pack with no art. */
+export const BasPackLook: Story = {
+	args: {
+		api: {
+			getPacks: () =>
+				Promise.resolve([
+					{
+						...PACK_BASE,
+						id: "bas_booster",
+						name: "Gói Thế giới Huyền ảo",
+						series: { code: "BAS", name: "Thế giới Huyền ảo" },
+						price: 100,
+						image: "/cards/img/pack_bas_booster.webp",
+						cards: { ...PACK_BASE.cards, legendary: BAS_LEGENDS.map((id) => ({ id, printings: ["normal" as const] })) },
+					},
+					PACK_SECOND,
+				]),
+			getCards: () =>
+				Promise.resolve(
+					Object.fromEntries(
+						BAS_LEGENDS.map((id) => [id, { ...CATALOG.goblin_scout, id, name: id, printings: [{ style: "normal" as const, image: `/cards/img/${id}.webp` }] }]),
+					) as Record<string, CardInfo>,
+				),
+			getCollection: () => Promise.resolve({ balance: 1000, cards: [] }),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByRole("heading", { name: "Gói Thế giới Huyền ảo" });
+		await waitFor(() => expect(canvasElement.querySelectorAll('[data-part="showcase-card"]')).toHaveLength(4));
+	},
+};
+
+/** In the details, hovering (or focusing) a card in the list shows its face; the odds rows carry a bar. */
+export const CardPreviewInDetails: Story = {
+	args: {
+		api: {
+			getPacks: () => Promise.resolve([PACK_BASE]),
+			getCards: () =>
+				Promise.resolve({
+					"bas-030": { ...CATALOG.goblin_scout, id: "bas-030", name: "Rồng Lửa", printings: [{ style: "normal" as const, image: "/fixtures/goblin.svg" }] },
+				} as Record<string, CardInfo>),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Chi tiết" }));
+		const dialog = await screen.findByRole("dialog");
+		await waitFor(() => expect(dialog.querySelectorAll("[data-odds-bar]").length).toBeGreaterThan(0));
+		await userEvent.click(within(dialog).getByRole("tab", { name: /Lá trong gói/ }));
+		const name = await within(dialog).findByText("Rồng Lửa");
+		await userEvent.hover(name);
+		await waitFor(() => expect(document.querySelector("[data-card-preview] img")).not.toBeNull());
+		// Closing on pointer leave is Ark's HoverCard: user-event's synthetic hover does not trigger it inside a modal, so
+		// it was checked with a real mouse (Playwright, 2026-11-28: open on hover, closed after moving away).
+		// A card the catalogue lacks (bas-002) has no preview to show: plain text, nothing to focus.
+		await expect(within(dialog).getByText("bas-002")).not.toHaveAttribute("tabindex");
+		await expect(name).toHaveAttribute("tabindex", "0");
 	},
 };
