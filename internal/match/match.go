@@ -592,6 +592,9 @@ func (m *Match) PublishAgent(kind string, payload any) {
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if kind == "agent" {
+		m.agentCount++ // keeps agent_patch indexes aligned with the UI's item list
+	}
 	m.broadcastLocked(Update{Kind: kind, Agent: b})
 }
 

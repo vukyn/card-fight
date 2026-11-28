@@ -201,7 +201,8 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - `submit_lessons` marks the match after a successful write (`Match.MarkLessonsSaved` / `LessonsSaved`).
 - A review process that ends while the lessons are not saved reports `stopped`, its `stderr_tail` ending "review ended without submit_lessons: lessons not saved", instead of `done`; the panel already offers Restart for every `stopped`.
 - `Restart` after game over (`restartReviewLocked`) resumes the session with the review prompt as a review run. It refuses after Stop, while a process or the automatic review runs, without a session id ("no session to review", as the automatic review), and once the lessons are saved.
-- **Guards:** `TestRestartAfterGameOverRerunsReview`, `TestRestartAfterGameOverWithoutSessionRefused`, `TestReviewSpawnedOnGameOver` (`done` once saved), `TestSubmitLessonsTooLong` (the mark).
+- Self-review (the opus reviewer could not be dispatched: auto mode refused a hook-rewritten `Agent` call) found that a Restart between game over and the automatic review taking `l.mu` spawned a review that `review()` then waited for as the play process before spawning a second one: `restartReviewLocked` now also needs `reviewEnd` (`TestRestartBeforeAutomaticReviewRefused`).
+- **Guards:** `TestRestartAfterGameOverRerunsReview`, `TestRestartBeforeAutomaticReviewRefused`, `TestRestartAfterGameOverWithoutSessionRefused`, `TestReviewSpawnedOnGameOver` (`done` once saved), `TestSubmitLessonsTooLong` (the mark).
 
 ## `WEB-021`
 

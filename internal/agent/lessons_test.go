@@ -195,6 +195,30 @@ func TestRestartAfterGameOverRerunsReview(t *testing.T) {
 	}
 }
 
+// Restart in the window between game over and the automatic review taking l.mu must not spawn a
+// review of its own: review() would then wait for it as the play process and spawn a second one.
+func TestRestartBeforeAutomaticReviewRefused(t *testing.T) {
+	l, argsLog := newTestLauncher(t)
+	m := newShortMatch(t, "m-window")
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1) // agent stopped mid-game (the panel shows Restart)
+	l.mu.Lock()
+	playToEnd(t, m) // the review goroutine starts and blocks on l.mu
+	err := l.restartReviewLocked(m)
+	l.mu.Unlock()
+	if err == nil {
+		t.Fatal("Restart before the automatic review ran must be refused")
+	}
+	c.waitStopped(t, 2) // the automatic review
+	time.Sleep(300 * time.Millisecond)
+	if runs := readArgsLog(t, argsLog); len(runs) != 2 {
+		t.Fatalf("runs = %d, want 2 (play + one review)", len(runs))
+	}
+}
+
 func TestRestartAfterGameOverWithoutSessionRefused(t *testing.T) {
 	t.Setenv("FAKECLAUDE_SESSION", "none")
 	l, _ := newTestLauncher(t)

@@ -168,7 +168,9 @@ func (l *Launcher) restartReviewLocked(m *match.Match) error {
 		return errors.New("game is over")
 	case r.stopped:
 		return errors.New("agent was stopped")
-	case r.cmd != nil || r.reviewing:
+	case r.cmd != nil || r.reviewing || !r.reviewEnd:
+		// !reviewEnd: game over but the automatic review has not taken l.mu yet; spawning here
+		// would make it wait for this process as the play process and spawn a second review.
 		return errors.New("post-game review is running")
 	case m.LessonsSaved():
 		return errors.New("lessons already saved")

@@ -180,20 +180,21 @@ func TestAgentItemUnmaskedOnceSummoned(t *testing.T) {
 	render := func(text string) func(func(string) string) any {
 		return func(mask func(string) string) any { return item{Text: mask(text)} }
 	}
+	m.PublishAgent("agent", item{Text: "thô"}) // a plain agent item still counts toward the index
 	m.PublishAgentMasked(render("mở đầu"))
 	m.PublishAgent("agent_status", map[string]string{"state": "running"}) // must not shift the index
 	m.PublishAgentMasked(render("Gọi Elf Archer"))
-	items := kindUpdates(m, "agent")
+	items := kindUpdates(m, "agent")[1:]
 	if len(items) != 2 || string(items[1].Agent) != `{"text":"Gọi [lá ẩn]"}` {
 		t.Fatalf("published items: %+v", items)
 	}
 	mustPlay(t, m, m.Agent, "summon:"+itoa(handIdx(m, m.Agent, "elf_archer"))+":0:attack")
-	items = kindUpdates(m, "agent")
+	items = kindUpdates(m, "agent")[1:]
 	if string(items[1].Agent) != `{"text":"Gọi Elf Archer"}` || string(items[0].Agent) != `{"text":"mở đầu"}` {
 		t.Fatalf("backlog after the summon: %s / %s", items[0].Agent, items[1].Agent)
 	}
 	patches := kindUpdates(m, "agent_patch")
-	if len(patches) != 1 || patches[0].Index != 1 || string(patches[0].Agent) != `{"text":"Gọi Elf Archer"}` {
+	if len(patches) != 1 || patches[0].Index != 2 || string(patches[0].Agent) != `{"text":"Gọi Elf Archer"}` {
 		t.Fatalf("agent_patch updates: %+v", patches)
 	}
 	mustPlay(t, m, m.Agent, "end_turn")
