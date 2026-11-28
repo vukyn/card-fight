@@ -7,6 +7,8 @@ export interface CounterPillsProps {
 	extraAttacks?: number;
 	/** The unit's attack lock is active (EFX-046); shown as a "Bị trói" pill in the same row. */
 	attackLocked?: boolean;
+	/** An equip keeps the unit from effect destroys (EFX-055); shown as a "Miễn phá" pill. */
+	effectImmune?: boolean;
 	/** Small pills for a board slot; the default reads at detail size. */
 	compact?: boolean;
 }
@@ -23,8 +25,8 @@ type Kind = keyof typeof PILL;
  * A unit's pills in one row: a "label count" pill per counter, then "+N lượt đánh" (extra attacks)
  * and "Bị trói" (an attack lock, per unit or for its whole side). Draws nothing when the unit has none of the three.
  */
-export function CounterPills({ counters, extraAttacks = 0, attackLocked = false, compact = false }: CounterPillsProps) {
-	if ((!counters || counters.length === 0) && extraAttacks <= 0 && !attackLocked) return null;
+export function CounterPills({ counters, extraAttacks = 0, attackLocked = false, effectImmune = false, compact = false }: CounterPillsProps) {
+	if ((!counters || counters.length === 0) && extraAttacks <= 0 && !attackLocked && !effectImmune) return null;
 	return (
 		<Flex data-counters wrap="nowrap" gap="1" justify="center" maxW="full">
 			{(counters ?? []).map((counter) => {
@@ -80,6 +82,23 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					flexShrink={0}
 				>
 					Bị trói
+				</Flex>
+			)}
+			{effectImmune && (
+				<Flex
+					data-effect-immune
+					align="center"
+					px={compact ? "1" : "2"}
+					rounded="full"
+					bg="counter.immune.bg"
+					color="counter.immune.fg"
+					fontSize={compact ? "2xs" : "xs"}
+					fontWeight="700"
+					lineHeight={compact ? "1.4" : "1.5"}
+					whiteSpace="nowrap"
+					flexShrink={0}
+				>
+					Miễn phá
 				</Flex>
 			)}
 		</Flex>

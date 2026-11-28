@@ -153,6 +153,24 @@ export const AttackLocked: Story = {
 	},
 };
 
+/** EFX-055: a unit wearing Arcane Ward shows a "Miễn phá" pill; one also locked shows both. */
+export const EffectImmune: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), effect_immune: true },
+			{ ...unit("wolf_pup", "defense"), effect_immune: true, attack_locked: true },
+			unit("archer", "attack"),
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-effect-immune]")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 1, Knight.*Miễn phá: không bị phá huỷ bởi hiệu ứng/)).toBeInTheDocument();
+		await expect(canvas.queryByText(/Ô 3, Archer.*Miễn phá/)).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /**
  * The widest realistic pill rows: a locked Dark Knight that paid for its extra attack, and a locked
  * Squire with a Thiện and an Ác counter. The pills stay inside their zone, in either stance.
