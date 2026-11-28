@@ -6,7 +6,7 @@ monster fires its Xuống mộ; card 2's searched environment is shown to the op
 
 ## Cards
 
-- **Grave Calling** (`grave_calling`, no 59, Tiếng Gọi Mộ Phần): instant spell, common, no faction, trigger
+- **Grave Calling** (`grave_calling`, no 59, Chiêu Hồn): instant spell, common, no faction, trigger
   `cast`, text "Chọn 1 quái trong deck của bạn, đưa xuống mộ."
 - **Wayfinding** (`wayfinding`, no 60, Dò Đường): instant spell, common, no faction, trigger `cast`, text
   "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."

@@ -1142,14 +1142,17 @@ cards:
   - id: grave_calling
     no: 59
     name: Grave Calling
-    name_vi: Tiếng Gọi Mộ Phần
+    name_vi: Chiêu Hồn
     type: spell
     spell: instant
     rarity: common
     printings:
       - style: normal
+        image: grave_calling.webp
       - style: foil
+        image: grave_calling.webp
       - style: fullart
+        image: grave_calling.webp
     effects:
       script: grave_calling.lua
       list:
@@ -1164,8 +1167,11 @@ cards:
     rarity: common
     printings:
       - style: normal
+        image: wayfinding.webp
       - style: foil
+        image: wayfinding.webp
       - style: fullart
+        image: wayfinding.webp
     effects:
       script: wayfinding.lua
       list:
