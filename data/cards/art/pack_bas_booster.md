@@ -1,13 +1,32 @@
 # Gói Thế giới Huyền ảo (`bas_booster`, ảnh gói trong shop)
 
-Ảnh bao gói `bas_booster` của series `BAS`, hiện trên ô gói trong shop (`PackTile`) và trong animation mở gói (`TornPack`: gói nguyên và hai nửa khi xé), thay cho mặt sau sọc mặc định (`CRD-007`). Không phải ảnh lá bài: pack YAML khai báo nó bằng `image:` (`data/packs/bas_booster.yaml`), server phục vụ từ `/cards/img/`.
+Ảnh của gói `bas_booster` (series `BAS`), hiện trên kệ gói trong shop (`PackShelf`) và trong animation mở gói (`TornPack`: gói nguyên và hai nửa khi xé). Ảnh là một tranh tràn viền, **không có bao gói**: viền bao gói (mép răng cưa, dải gân, bóng giấy bạc) do UI vẽ (`PackWrapper`, `WEB-021`).
 
 Khi vẽ lại, giữ các đặc điểm:
-- bao gói giấy bạc kín, nhìn thẳng, mép trên và dưới gấp răng cưa có rãnh;
+- tranh tràn kín khung, không viền, không nền trắng, không bao gói;
 - bốn phe quanh một vòng ma pháp vàng ở nửa trên: rồng đỏ vàng dang cánh phun lửa (Rồng), tù trưởng goblin đội vương miện cầm chuỳ gai (Goblin), người cây mắt xanh (Rừng), hiệp sĩ giáp bạc giơ kiếm, khiên xanh (Hiệp sĩ);
-- trời tím chàm, ánh vàng; nửa dưới tan vào sương tím, vì dải chữ của ô gói che phần đó.
+- trời tím chàm, ánh vàng; nửa dưới tan vào sương tím.
 
 ## `pack_bas_booster.webp`
+
+- **Dùng cho:** `data/packs/bas_booster.yaml` (`image:`)
+- **Công cụ:** Gemini
+- **Ngày vẽ:** 2026-11-28
+- **Ảnh tham chiếu:** `legendary_dragon.webp`, `goblin_king.webp`, `knight_commander.webp`, đính kèm để cùng nét vẽ
+- **Chuyển đổi:** ảnh gốc 845×1184. ffmpeg `delogo=x=664:y=1006:w=98:h=100` xoá dấu ✦ của Gemini (nó nằm trong sương tím; khung nhỏ hơn để lại vệt chữ thập), rồi `crop=845:1180:0:0` về đúng 63:88 (bỏ 4px dưới). libwebp `-quality 88` (176 KB, 844×1180 do yuv420 làm tròn chiều rộng chẵn).
+
+```
+Fantasy trading card key art for the series "Thế giới Huyền ảo" (a high-fantasy world), painted as one full-bleed illustration that fills the entire canvas edge to edge. The four factions of this world gather around a glowing ancient rune circle in the upper half: a great red-gold dragon with spread wings coiling across the top and breathing fire, a grinning green goblin chieftain with a crown and a spiked club on the left, a towering ancient treant with glowing green eyes on the right, and an armored knight with a raised sword and a crested blue shield in the center front. Golden magical light bursts from the rune circle behind them; drifting embers, leaves and sparks. Rich purple and deep indigo night sky, warm gold accents. Keep every character and the brightest detail in the upper 55% of the image; let the lower part fade into dark purple mist with no important detail. The painting continues all the way to every edge: no white background, no margin, no outline, no packaging, no wrapper, no crimped or torn edges, no seams, no vignette border. Painterly fantasy trading card illustration, match the painting style of the attached images, vertical portrait composition close to 5:7. No text, no letters, no logo, no title, no numbers, no border, no frame, no watermark.
+```
+
+**Ghi chú:**
+- Prompt bỏ mọi chi tiết về bao gói, vì bản trước xin "foil booster pack" nên Gemini vẽ cả bao gói lẫn nền trắng quanh nó.
+
+## Đã thay
+
+Lý do thay: ảnh vẽ sẵn bao gói và nền trắng (phải loang trong suốt), còn chủ dự án muốn UI tự vẽ viền bao gói (2026-11-28).
+
+### `pack_bas_booster.webp` (bao gói vẽ sẵn, 2026-11-28)
 
 - **Dùng cho:** `data/packs/bas_booster.yaml` (`image:`)
 - **Công cụ:** Gemini
@@ -21,7 +40,3 @@ Fantasy trading card booster pack illustration for the series "Thế giới Huy�
 
 **Ghi chú:**
 - Gemini trả về nền trắng quanh bao gói dù prompt không xin; lần sau có thể thêm "on a transparent or dark background" để khỏi phải xử lý.
-
-## Đã thay
-
-Chưa có.

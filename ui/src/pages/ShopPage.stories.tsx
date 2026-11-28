@@ -29,11 +29,13 @@ export const OnePack: Story = {
 		const canvas = within(canvasElement);
 		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
 		await expect(canvas.getByRole("button", { name: "Mở gói" })).toBeVisible();
-		await expect(canvas.queryByText(/chia đều cho các bản in đặc biệt/)).toBeNull();
+		await expect(canvas.queryByRole("table", { name: /4 lá/ })).toBeNull();
 		await expect(canvas.queryByRole("button", { name: "Gói sau" })).toBeNull();
 		await userEvent.click(canvas.getByRole("button", { name: "Chi tiết" }));
 		const dialog = await screen.findByRole("dialog", { name: "Gói Khởi Đầu" });
-		await waitFor(() => expect(within(dialog).getByText(/chia đều cho các bản in đặc biệt/)).toBeVisible());
+		await waitFor(() => expect(within(dialog).getByRole("table", { name: /4 lá/ })).toBeVisible());
+		// The printing rule line was dropped (owner, 2026-11-28).
+		await expect(within(dialog).queryByText(/chia đều cho các bản in đặc biệt/)).toBeNull();
 		// Names come from the catalogue; a card it lacks (bas-002) falls back to its id.
 		await userEvent.click(within(dialog).getByRole("tab", { name: /Lá trong gói/ }));
 		await waitFor(() => expect(within(dialog).getByText("Rồng Lửa")).toBeVisible());
@@ -219,7 +221,7 @@ export const PriceAndBalance: Story = {
 	},
 };
 
-/** A balance below the price: the button is disabled, the shortfall shows, and Enter opens nothing. */
+/** A balance below the price: the button is disabled (no shortfall line: owner, 2026-11-28), and Enter opens nothing. */
 export const NotEnoughGold: Story = {
 	args: {
 		api: {
@@ -229,8 +231,8 @@ export const NotEnoughGold: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Thiếu 40 vàng để mở gói này")).toBeVisible();
-		await expect(canvas.getByRole("button", { name: "Mở gói" })).toBeDisabled();
+		await waitFor(() => expect(canvas.getByRole("button", { name: "Mở gói" })).toBeDisabled());
+		await expect(canvas.queryByText(/Thiếu .* vàng/)).toBeNull();
 		await userEvent.keyboard("{Enter}");
 		await expect(canvas.getByRole("main", { name: "Cửa hàng" })).toBeInTheDocument();
 	},
@@ -312,5 +314,29 @@ export const CardPreviewInDetails: Story = {
 		// A card the catalogue lacks (bas-002) has no preview to show: plain text, nothing to focus.
 		await expect(within(dialog).getByText("bas-002")).not.toHaveAttribute("tabindex");
 		await expect(name).toHaveAttribute("tabindex", "0");
+	},
+};
+
+const MANY_CARDS = Array.from({ length: 48 }, (_, at) => ({ id: `long-${at}`, printings: ["normal" as const] }));
+
+/** A long card list scrolls with ↓ / ↑ and PageDown while focus is on the tab, not only with the mouse wheel. */
+export const DetailsScrollByKeys: Story = {
+	args: { api: { getPacks: () => Promise.resolve([{ ...PACK_BASE, cards: { common: MANY_CARDS } }]) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Chi tiết" }));
+		const dialog = await screen.findByRole("dialog");
+		const tab = within(dialog).getByRole("tab", { name: /Lá trong gói/ });
+		await userEvent.click(tab);
+		await within(dialog).findByText("long-47");
+		const body = dialog.querySelector<HTMLElement>(".chakra-dialog__body") ?? within(dialog).getByText("long-0").closest<HTMLElement>("[data-scope=dialog][data-part=body]");
+		await expect(body).not.toBeNull();
+		await expect(body!.scrollTop).toBe(0);
+		tab.focus();
+		await userEvent.keyboard("{PageDown}");
+		await waitFor(() => expect(body!.scrollTop).toBeGreaterThan(0));
+		const after = body!.scrollTop;
+		await userEvent.keyboard("{ArrowUp}");
+		await waitFor(() => expect(body!.scrollTop).toBeLessThan(after));
 	},
 };

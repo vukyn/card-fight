@@ -2,6 +2,7 @@ import { useRef, type PointerEvent } from "react";
 import { Box, chakra, Image, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { PackInfo } from "@/types";
 import { motion, MOTION_MS, TEAR_DRAG_PX } from "./motion";
+import { PackWrapper } from "./PackWrapper";
 
 const PACK_W = 200;
 
@@ -12,13 +13,15 @@ interface PackArtProps {
 /** The pack itself: its art, or a pattern from tokens with the series code and name. */
 function PackArt({ pack }: PackArtProps) {
 	return (
-		<Box position="relative" w="full" h="full" bg="cardBack.bg" color="cardBack.fg" rounded="xl" overflow="hidden" borderWidth="3px" borderColor="cardBack.edge">
+		<Box position="relative" w="full" h="full" bg="cardBack.bg" color="cardBack.fg">
+			<PackWrapper>
 			{pack.image ? (
 				<Image src={pack.image} alt="" w="full" h="full" objectFit="cover" />
 			) : (
 				<Box aria-hidden position="absolute" inset="0" bgImage="repeating-linear-gradient(45deg, {colors.cardBack.pattern} 0 8px, transparent 8px 16px)" />
 			)}
-			<Box position="absolute" insetX="0" bottom="0" p="3" bg="blackAlpha.700" textAlign="center">
+			</PackWrapper>
+			<Box position="absolute" insetX="0" bottom="5.5%" p="3" bg="blackAlpha.700" textAlign="center">
 				<Text fontSize="sm" fontWeight="800" letterSpacing="widest" color="cardBack.edge">
 					{pack.series.code}
 				</Text>

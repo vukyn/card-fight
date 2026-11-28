@@ -587,10 +587,14 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   its neighbours dimmed, arrows and one dot per pack; below, only the series, the name, the size, the price and `Mở gói` /
   `Chi tiết`. The odds (tables with a bar per row) and the card list live in `PackDetailDialog` (two tabs); a listed card the
   catalogue holds shows its face on hover or keyboard focus (`HoverCard`, `data-card-preview`). A balance below the price disables `Mở gói`
-  and shows `Thiếu N vàng để mở gói này`.
+  (no shortfall line, owner 2026-11-28). The pack art is full bleed; `PackWrapper` draws the wrapper around it (a
+  crimped zigzag top and bottom with ridged seal strips, darker sides, a sheen) on the shelf and in `TornPack`, and the
+  selected pack's gold glow is a `drop-shadow` so it follows the zigzag. The pack is sized from the window height
+  (`PACK_W`), so the shop fits one screen down to 1366×768.
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): `←`/`→` change the pack from anywhere on the page, wrapping;
   Enter opens the selected pack unless focus is on a button or link (which keeps its own click), and never while the
-  balance is short; `I` opens the details (`I` or Esc closes them, `←`/`→` switch their tabs); Esc leaves the shop. A held
+  balance is short; `↑`/`↓` and PageUp/PageDown scroll the page, or the details body while they are open (focus on a tab
+  never blocked it, `DetailsScrollByKeys`); `I` opens the details (`I` or Esc closes them, `←`/`→` switch their tabs); Esc leaves the shop. A held
   Enter, `I` or Esc never repeats; typing in a field acts on nothing. Tab still walks every button. In the opening, Enter tears the pack (click or a 40px drag too),
   Space flips the next face-down card, `←`/`→` move the cursor and Enter flips it (or the next face-down card when the highlighted one is already face up), `A` (or `Lật
   hết`) flips the rest; in the overview (a grid of `OVERVIEW_COLUMNS` = 3) the detail panel always shows

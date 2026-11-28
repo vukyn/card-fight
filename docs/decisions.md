@@ -219,6 +219,11 @@ Raised and closed 2026-11-28 by the owner: "tối giản lại thông tin, thi�
 
   `PackTile` and its stories are gone (`WEB-015`'s Enter-on-a-tile is replaced by the page-wide keys).
 
+- **Follow-up the same day (owner):**
+  - **New art and a drawn wrapper.** The art is now a full-bleed painting with no packaging (record `data/cards/art/pack_bas_booster.md`, the old one under "Đã thay"). `PackWrapper` draws the wrapper in the UI, on the shelf and in `TornPack`: a clip-path zigzag crimp top and bottom, ridged seal strips, darker sides and a sheen. The selected pack's gold ring became a `drop-shadow`, so it follows the zigzag.
+  - **Removed:** the printing rule line under the odds, and the `Thiếu N vàng để mở gói này` line. The disabled `Mở gói` is enough.
+  - **Keyboard scrolling:** `↑`/`↓` and PageUp/PageDown now scroll the page, and the details body while they are open. Focus on a tab used to swallow them, which story `DetailsScrollByKeys` showed: it failed with the handler disabled.
+  - **Fits one screen:** the pack size follows the window height (`PACK_W`); measured with Playwright, the page has no vertical overflow at 1440×900 or 1366×768.
 ## `CRD-009`
 
 **The shipped decks are now one per faction, Rồng, Goblin, Rừng and Hiệp sĩ, built from the current pool.** ~~The shipped decks are stale: both predate factions, spells and traps.~~

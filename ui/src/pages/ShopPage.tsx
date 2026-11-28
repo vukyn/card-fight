@@ -140,7 +140,8 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const short = selected && balance !== undefined ? selected.price - balance : 0;
 	const canOpen = !!selected && short <= 0;
 
-	// The shop's keys: ←/→ change the pack (wrapping), Enter opens it, I shows its details, Esc leaves.
+	// The shop's keys: ←/→ change the pack (wrapping), ↑/↓ and PageUp/PageDown scroll the page, Enter opens
+	// the pack, I shows its details, Esc leaves.
 	// While a pack is opening, the opening owns the keys; while the details are open, the dialog does.
 	const keys = useRef({ packs, index, canOpen, onBack });
 	keys.current = { packs, index, canOpen, onBack };
@@ -163,6 +164,16 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 					event.preventDefault();
 					setSelectedId(list[wrapIndex(at + (event.key === "ArrowLeft" ? -1 : 1), list.length)].id);
 					return;
+				case "ArrowUp":
+				case "ArrowDown":
+				case "PageUp":
+				case "PageDown": {
+					// Scrolled here so a short window reaches the info and buttons from the keyboard alone, wherever focus is.
+					event.preventDefault();
+					const page = event.key.startsWith("Page") ? window.innerHeight * 0.9 : 80;
+					window.scrollBy({ top: event.key === "ArrowUp" || event.key === "PageUp" ? -page : page, behavior: "smooth" });
+					return;
+				}
 				case "Enter":
 					if (native || event.repeat || !open) return;
 					event.preventDefault();
@@ -308,7 +319,6 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 								fontWeight="800"
 								_hover={{ filter: "brightness(1.06)" }}
 								disabled={!canOpen}
-								aria-describedby={short > 0 ? "shop-short" : undefined}
 								onClick={() => setOpening(true)}
 							>
 								Mở gói
@@ -317,11 +327,6 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 								<LuInfo /> Chi tiết
 							</Button>
 						</HStack>
-						{short > 0 && (
-							<Text id="shop-short" color="stat.atk" fontWeight="600" fontSize="sm">
-								Thiếu {short} vàng để mở gói này
-							</Text>
-						)}
 					</Stack>
 
 					<PackDetailDialog pack={selected} open={detailOpen} onClose={() => setDetailOpen(false)} names={names} catalog={catalog} />
@@ -334,6 +339,9 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 				</Text>
 				<Text as="span">
 					<Kbd size="sm">Enter</Kbd> mở gói
+				</Text>
+				<Text as="span">
+					<Kbd size="sm">↑</Kbd> <Kbd size="sm">↓</Kbd> cuộn
 				</Text>
 				<Text as="span">
 					<Kbd size="sm">I</Kbd> chi tiết
