@@ -127,7 +127,8 @@ type EffectAPI interface {
 	// private decision; nil elsewhere (EFX-055).
 	DeckCards(kind string) []Card
 	// Mill sends the first monster with id from the owner's deck to their graveyard (Xuống mộ fires);
-	// Search puts the first environment with id into their hand, shown to both. Each shuffles the
+	// Search puts the first environment with id at a random position of their hand, shown to both
+	// (the hand index only to the owner). Each shuffles the
 	// deck. Only in on_choice of a cast decision; anything else moves nothing and is an error.
 	Mill(id string) error
 	Search(id string) error
@@ -142,8 +143,8 @@ type EffectAPI interface {
 	// Revealed lists the revealed cards still in place, by position at reveal time, in the choice
 	// hooks of a decision whose source card made the reveal; nil anywhere else (v33).
 	Revealed() []RevealedCard
-	// TakeRevealed moves the card revealed at pos to the end of the owner's hand with a search
-	// event both seats see. Only in on_choice of a cast decision of the revealing card, once per
+	// TakeRevealed moves the card revealed at pos to a random position of the owner's hand with a
+	// search event both seats see (its hand index only the owner). Only in on_choice of a cast decision of the revealing card, once per
 	// reveal; anything else is an error wrapping ErrBadReveal and moves nothing (v33).
 	TakeRevealed(pos int) error
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.

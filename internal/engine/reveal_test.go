@@ -3,6 +3,8 @@ package engine
 import (
 	"errors"
 	"fmt"
+	"math/rand/v2"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -189,7 +191,7 @@ func TestRevealedDropsEntriesNoLongerInPlace(t *testing.T) {
 	}
 }
 
-func TestTakeRevealedMovesToHandEnd(t *testing.T) {
+func TestTakeRevealedMovesToHand(t *testing.T) {
 	g := revealGame(t)
 	g.hands[0] = []Card{revE}
 	if err := revealAPI(g, hookCast, TriggerCast).RevealTop(3); err != nil {
@@ -200,15 +202,15 @@ func TestTakeRevealedMovesToHandEnd(t *testing.T) {
 	if err := api.TakeRevealed(1); err != nil {
 		t.Fatal(err)
 	}
-	if got := ids(g.hands[0]); !slices.Equal(got, []string{"rev_e", "rev_b"}) {
-		t.Fatalf("hand %v", got)
+	if len(g.hands[0]) != 2 || countID(g.hands[0], "rev_b") != 1 || countID(g.hands[0], "rev_e") != 1 {
+		t.Fatalf("hand %v", ids(g.hands[0]))
 	}
 	if got := ids(g.decks[0]); !slices.Equal(got, []string{"rev_a", "rev_c", "rev_d", "rev_e"}) {
 		t.Fatalf("deck %v (no shuffle before the reveal ends)", got)
 	}
 	evs := g.log[start:]
-	if len(evs) != 1 || evs[0].Type != EvSearch || evs[0].Player != 0 || evs[0].Card == nil || evs[0].Card.ID != "rev_b" {
-		t.Fatalf("events %+v, want one search of rev_b", evs)
+	if len(evs) != 1 || evs[0].Type != EvSearch || evs[0].Player != 0 || evs[0].Card == nil || evs[0].Card.ID != "rev_b" || evs[0].HandIdx == nil {
+		t.Fatalf("events %+v, want one search of rev_b with a hand_idx", evs)
 	}
 	if got := revealedIDs(api.Revealed()); got != "0:rev_a,2:rev_c" {
 		t.Fatalf("revealed after take %q", got)
@@ -221,6 +223,90 @@ func TestTakeRevealedMovesToHandEnd(t *testing.T) {
 	}
 	if len(g.log) != before || len(g.hands[0]) != 2 {
 		t.Fatal("a refused take moved a card")
+	}
+}
+
+// takeIdx reveals the top 3 of a game seeded with seed whose owner holds n cards, takes pos 1 and
+// returns the search event's hand_idx, the hand after and the hand before.
+func takeIdx(t *testing.T, seed uint64, n int) (idx int, hand, before []Card, evs []Event) {
+	t.Helper()
+	g := revealGame(t)
+	g.rng = rand.New(rand.NewPCG(seed, seed))
+	g.hands[0] = deckOf(n, 1, 1)
+	before = slices.Clone(g.hands[0])
+	if err := revealAPI(g, hookCast, TriggerCast).RevealTop(3); err != nil {
+		t.Fatal(err)
+	}
+	start := len(g.log)
+	if err := revealAPI(g, hookChoice, TriggerCast).TakeRevealed(1); err != nil {
+		t.Fatal(err)
+	}
+	evs = slices.Clone(g.log[start:])
+	if len(evs) != 1 || evs[0].Type != EvSearch || evs[0].HandIdx == nil {
+		t.Fatalf("events %+v, want one search with a hand_idx", evs)
+	}
+	return *evs[0].HandIdx, g.hands[0], before, evs
+}
+
+// EFX-021 precedent: a card that becomes publicly known in hand lands at a random position.
+func TestTakeRevealedInsertsAtHandIdxKeepingOrder(t *testing.T) {
+	landedBeforeEnd := false
+	for seed := uint64(1); seed <= 40; seed++ {
+		idx, hand, before, _ := takeIdx(t, seed, 4)
+		if hand[idx].ID != "rev_b" {
+			t.Fatalf("seed %d: hand %v idx %d", seed, ids(hand), idx)
+		}
+		rest := slices.Delete(slices.Clone(hand), idx, idx+1)
+		if !reflect.DeepEqual(rest, before) {
+			t.Fatalf("seed %d: order changed %v vs %v", seed, ids(rest), ids(before))
+		}
+		if idx < len(before) {
+			landedBeforeEnd = true
+		}
+	}
+	if !landedBeforeEnd {
+		t.Fatal("every take landed at the end")
+	}
+}
+
+func TestTakeRevealedIdxDeterministicPerSeed(t *testing.T) {
+	for seed := uint64(1); seed <= 10; seed++ {
+		a, _, _, _ := takeIdx(t, seed, 4)
+		b, _, _, _ := takeIdx(t, seed, 4)
+		if a != b {
+			t.Fatalf("seed %d: %d != %d", seed, a, b)
+		}
+	}
+}
+
+func TestTakeRevealedHandIdxOwnerOnly(t *testing.T) {
+	_, _, _, evs := takeIdx(t, 5, 3)
+	if ViewEvents(evs, 0)[0].HandIdx == nil {
+		t.Fatal("owner lost the hand_idx")
+	}
+	other := ViewEvents(evs, 1)[0]
+	if other.HandIdx != nil || other.Card == nil || other.Card.ID != "rev_b" {
+		t.Fatalf("other seat's search %+v: want the card, no hand_idx", other)
+	}
+	if evs[0].HandIdx == nil {
+		t.Fatal("ViewEvents changed the log's event")
+	}
+}
+
+// The take's insert index is drawn before the end-of-effect shuffle: same seed, same hand and deck.
+func TestRevealTakeThenShuffleDeterministic(t *testing.T) {
+	run := func() ([]string, []string) {
+		g := revealGame(t, revA, revB, revC, revD, revE, revA, revB, revC)
+		g.rng = rand.New(rand.NewPCG(9, 9))
+		g.hands[0] = deckOf(4, 1, 1)
+		castFortune(t, g, newRevealFake())
+		mustChoose(t, g, "top:2")
+		return ids(g.hands[0]), ids(g.decks[0])
+	}
+	h1, d1 := run()
+	h2, d2 := run()
+	if !slices.Equal(h1, h2) || !slices.Equal(d1, d2) {
+		t.Fatalf("same seed, different result: %v %v vs %v %v", h1, d1, h2, d2)
 	}
 }
 

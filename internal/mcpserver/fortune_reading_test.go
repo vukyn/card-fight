@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
@@ -76,10 +77,76 @@ func TestFortuneReadingAgentCastsThroughMCP(t *testing.T) {
 		if av.Decision != nil || av.Me.Revealed != nil || hv.Opponent.Revealed != nil {
 			t.Errorf("reveal or decision left: %+v %+v %+v", av.Decision, av.Me.Revealed, hv.Opponent.Revealed)
 		}
-		if len(av.Me.Hand) != handBefore+1 || av.Me.Hand[len(av.Me.Hand)-1].ID != picked.Card.ID {
-			t.Errorf("agent hand %d (was %d), last %+v, want %q", len(av.Me.Hand), handBefore, av.Me.Hand[len(av.Me.Hand)-1], picked.Card.ID)
+		// The taken card lands at a random hand position (EFX-021 precedent), not at the end.
+		if len(av.Me.Hand) != handBefore+1 || !slices.ContainsFunc(av.Me.Hand, func(c engine.Card) bool { return c.ID == picked.Card.ID }) {
+			t.Errorf("agent hand %d (was %d), want %q in it", len(av.Me.Hand), handBefore, picked.Card.ID)
 		}
 		return
 	}
 	t.Fatal("no seed puts Fortune Reading in the agent's opening hand")
+}
+
+// TestSearchHandIdxHiddenFromAgent: the human casts Fortune Reading and takes a revealed card. The
+// search event names the card to both seats, but its hand_idx (where the card landed) stays out of
+// every MCP result the agent reads (EFX-021 precedent, as TestRecallHandIdxHiddenFromAgent).
+func TestSearchHandIdxHiddenFromAgent(t *testing.T) {
+	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rs := engine.DefaultRuleset()
+	rs.StartHand = 5
+	rs.MaxHand = 10
+	humanDeck := []engine.Card{pool["fortune_reading"]}
+	for i := 1; i <= 9; i++ {
+		humanDeck = append(humanDeck, engine.Card{ID: fmt.Sprintf("hcard%d", i), Name: fmt.Sprintf("Hname%d", i), ATK: 1, DEF: 1})
+	}
+	rs.DeckSize = len(humanDeck)
+	agentDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(humanDeck))
+	for seed := int64(1); seed < 20000; seed++ {
+		g, err := engine.New(rs, [2][]engine.Card{humanDeck, agentDeck}, seed, engine.WithEffects(runner))
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		i := slices.IndexFunc(g.View(0).Me.Hand, func(c engine.Card) bool { return c.ID == "fortune_reading" })
+		if g.Current() != 0 || i < 0 {
+			continue
+		}
+		if _, err := g.Apply(0, fmt.Sprintf("cast:%d", i)); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := g.Apply(0, "choose:top:0"); err != nil {
+			t.Fatal(err)
+		}
+		searched := false
+		for _, e := range g.Log() {
+			if e.Type == engine.EvSearch && e.HandIdx != nil {
+				searched = true
+			}
+		}
+		if !searched {
+			t.Fatal("setup: no search event with hand_idx in the engine log")
+		}
+		_, cs, _ := connect(t, g)
+		for _, tool := range []string{"get_state", "get_history"} {
+			var args map[string]any
+			if tool == "get_history" {
+				args = map[string]any{"since_turn": 0}
+			}
+			txt, _ := call(t, cs, tool, args)
+			if strings.Contains(txt, "hand_idx") {
+				t.Errorf("%s leaks hand_idx: %s", tool, txt)
+			}
+			if tool == "get_history" && !strings.Contains(txt, `"search"`) {
+				t.Errorf("get_history lost the public search event: %s", txt)
+			}
+		}
+		return
+	}
+	t.Fatal("no seed puts Fortune Reading in the human's opening hand with seat 0 first")
 }

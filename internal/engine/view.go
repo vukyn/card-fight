@@ -131,7 +131,7 @@ func cloneEvent(e Event) Event {
 	return e
 }
 
-// ViewEvents returns deep copies of evts with the other player's drawn card, returned hand index and set card hidden.
+// ViewEvents returns deep copies of evts with the other player's drawn card, returned or searched hand index and set card hidden.
 func ViewEvents(evts []Event, viewer PlayerID) []Event {
 	out := make([]Event, len(evts))
 	for i, e := range evts {
@@ -143,7 +143,7 @@ func ViewEvents(evts []Event, viewer PlayerID) []Event {
 			c := blankTrap()
 			e.Card = &c
 		}
-		if e.Type == EvReturn && e.Player != viewer {
+		if (e.Type == EvReturn || e.Type == EvSearch) && e.Player != viewer {
 			e.HandIdx = nil
 		}
 		out[i] = e

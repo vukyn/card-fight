@@ -82,16 +82,18 @@ func (a effectAPI) Mill(id string) error {
 	return nil
 }
 
-// Search puts an environment spell from the owner's deck at the end of their hand (Wayfinding): a
-// search event the opponent sees in full (owner decision 2026-11-28), then the shuffle.
+// Search puts an environment spell from the owner's deck at a random position of their hand
+// (Wayfinding; EFX-021, the card is public): a search event the opponent sees in full (owner
+// decision 2026-11-28) whose hand_idx only the owner keeps, then the shuffle. RNG order: the
+// deck shuffle, then the insert index.
 func (a effectAPI) Search(id string) error {
 	c, err := a.takeFromDeck("environment", id)
 	if err != nil {
 		return err
 	}
 	g := a.g
-	g.hands[a.owner] = append(g.hands[a.owner], c)
-	g.emit(Event{Player: a.owner, Type: EvSearch, Card: &c})
+	handIdx := g.insertInHand(a.owner, c)
+	g.emit(Event{Player: a.owner, Type: EvSearch, Card: &c, HandIdx: &handIdx})
 	g.emit(Event{Player: a.owner, Type: EvShuffle})
 	return nil
 }

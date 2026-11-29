@@ -153,9 +153,9 @@ func TestFortuneReadingTake(t *testing.T) {
 	}
 	evs := mustApply(t, g, 0, "choose:top:1")
 	after := g.View(0)
-	// The spell left the hand (-1), the picked card joined it (+1).
-	if len(after.Me.Hand) != handBefore || after.Me.Hand[len(after.Me.Hand)-1].ID != picked.ID {
-		t.Errorf("hand %d (was %d), last %+v, want %q", len(after.Me.Hand), handBefore, after.Me.Hand[len(after.Me.Hand)-1], picked.ID)
+	// The spell left the hand (-1), the picked card joined it (+1) at a random position (EFX-021).
+	if len(after.Me.Hand) != handBefore || !slices.ContainsFunc(after.Me.Hand, func(c engine.Card) bool { return c.ID == picked.ID }) {
+		t.Errorf("hand %d (was %d), want %q in it", len(after.Me.Hand), handBefore, picked.ID)
 	}
 	if after.Me.DeckCount != deckBefore-1 {
 		t.Errorf("deck %d, was %d", after.Me.DeckCount, deckBefore)

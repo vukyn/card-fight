@@ -133,8 +133,11 @@ func (a effectAPI) Revealed() []RevealedCard {
 	return a.g.revealEntries()
 }
 
-// TakeRevealed moves the card revealed at pos to the end of the owner's hand, with a search event
-// both seats see. Only in on_choice of a cast decision of the revealing card, once per reveal.
+// TakeRevealed moves the card revealed at pos to a random position of the owner's hand (EFX-021:
+// the card is public), with a search event both seats see; its hand_idx only the owner keeps. Only
+// in on_choice of a cast decision of the revealing card, once per reveal. The insert index is drawn
+// now, before the end-of-effect shuffle (endRevealIfDone), so the RNG order is take-insert, then
+// shuffle.
 func (a effectAPI) TakeRevealed(pos int) error {
 	g := a.g
 	switch {
@@ -155,8 +158,8 @@ func (a effectAPI) TakeRevealed(pos int) error {
 	c := g.decks[r.owner][i]
 	g.decks[r.owner] = slices.Delete(g.decks[r.owner], i, i+1)
 	r.taken = pos
-	g.hands[r.owner] = append(g.hands[r.owner], c)
-	g.emit(Event{Player: r.owner, Type: EvSearch, Card: &c})
+	handIdx := g.insertInHand(r.owner, c)
+	g.emit(Event{Player: r.owner, Type: EvSearch, Card: &c, HandIdx: &handIdx})
 	return nil
 }
 

@@ -54,8 +54,11 @@ caster may take one.
 - `ctx.revealed()`: in `choice_options` / `on_choice` of a decision whose source card is the one that revealed:
   a fresh array of `{pos, id, name}` for the revealed cards still in place (nil elsewhere / when nothing is revealed).
 - `ctx.take_revealed(pos)`: only in `on_choice` with `ctx.trigger == "cast"` while a reveal is active; moves that
-  revealed card to the end of the owner's hand, emitting `search` `{player, card}` (both seats see it, as
-  Wayfinding). A bad pos, a pos already taken or no active reveal is a script error and moves nothing. At most one
+  revealed card to a random position of the owner's hand (`g.rng.IntN(len(hand)+1)`, as Thu hồi; EFX-021
+  precedent: a card that becomes publicly known in hand must not be trackable by index), emitting `search`
+  `{player, card, hand_idx}` (both seats see the card, as Wayfinding, whose `search` lands the same way; `hand_idx`
+  only the owner, `ViewEvents` clears it for the other seat). The insert index is drawn at the take, before the
+  end-of-effect shuffle, so the RNG order is take-insert then shuffle. A bad pos, a pos already taken or no active reveal is a script error and moves nothing. At most one
   take per reveal.
 - **The reveal ends** when the effect that made it is done: after the cast if it offered no decision, or when its
   decision (and any follow-up step) closes for any reason: answered, skipped, timed out, dropped by an empty option
