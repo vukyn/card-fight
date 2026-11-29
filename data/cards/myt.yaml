@@ -95,3 +95,37 @@ cards:
         image: hung_kings_offering.webp
       - style: fullart
         image: hung_kings_offering.webp
+tokens:
+  # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
+  # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
+  # art 2026-11-30, records in data/cards/art/.
+  - id: egg_sac_token
+    name: Hundred-Egg Sac
+    name_vi: Bọc Trăm Trứng
+    atk: 0
+    def: 3
+    printings:
+      - style: normal
+        image: egg_sac_token.webp
+      - style: fullart
+        image: egg_sac_token.webp
+  - id: lac_viet_child_token
+    name: Lac Viet Child
+    name_vi: Con Lạc Việt
+    atk: 1
+    def: 1
+    printings:
+      - style: normal
+        image: lac_viet_child_token.webp
+      - style: fullart
+        image: lac_viet_child_token.webp
+  - id: pearl_token
+    name: Pearl
+    name_vi: Ngọc Trai
+    atk: 0
+    def: 2
+    printings:
+      - style: normal
+        image: pearl_token.webp
+      - style: fullart
+        image: pearl_token.webp
