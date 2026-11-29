@@ -91,7 +91,7 @@ func TestSummonSelfOnlyFromGraveyard(t *testing.T) {
 // engine is never called; an engine refusal (a full slot) is a script error too.
 func TestSummonSelfArgsValidated(t *testing.T) {
 	for name, call := range map[string]string{
-		"no args":      `ctx.summon_self()`,
+		"bad options":  `ctx.summon_self({stance = "sideways"})`,
 		"one arg":      `ctx.summon_self(1)`,
 		"three args":   `ctx.summon_self(1, "attack", 2)`,
 		"slot -1":      `ctx.summon_self(-1, "attack")`,

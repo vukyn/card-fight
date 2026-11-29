@@ -160,10 +160,11 @@ func TestBloodResurrectionRevivesTwo(t *testing.T) {
 		t.Fatalf("card1 options %v, want %v (no skip)", got, want)
 	}
 	mustApply(t, g, 0, "choose:sprout")
-	if got, want := decisionIDs(g), []string{"attack:0", "defense:0", "attack:1", "defense:1", "attack:2", "defense:2"}; !slices.Equal(got, want) {
+	// WEB-023: the 5 HP are paid at the pick, then the engine asks for the slot and the stance.
+	if got, want := decisionIDs(g), []string{"slot:0", "slot:1", "slot:2"}; !slices.Equal(got, want) {
 		t.Fatalf("place1 options %v, want %v", got, want)
 	}
-	events = mustApply(t, g, 0, "choose:attack:1")
+	events = answerPlace(t, g, 0, 1, engine.StanceAttack)
 	if !slices.ContainsFunc(events, func(e engine.Event) bool { return e.Type == engine.EvSummon && e.From == "grave" }) {
 		t.Errorf("no summon from the grave in %+v", events)
 	}
@@ -174,10 +175,10 @@ func TestBloodResurrectionRevivesTwo(t *testing.T) {
 		t.Fatalf("card2 options %v, want %v", got, want)
 	}
 	mustApply(t, g, 0, "choose:pad")
-	if got, want := decisionIDs(g), []string{"attack:0", "defense:0", "attack:2", "defense:2"}; !slices.Equal(got, want) {
+	if got, want := decisionIDs(g), []string{"slot:0", "slot:2"}; !slices.Equal(got, want) {
 		t.Fatalf("place2 options %v, want %v", got, want)
 	}
-	mustApply(t, g, 0, "choose:defense:2")
+	answerPlace(t, g, 0, 2, engine.StanceDefense)
 	v := g.View(0)
 	if v.Me.HP != 20 {
 		t.Fatalf("HP %d, want 20", v.Me.HP)
@@ -197,7 +198,7 @@ func TestBloodResurrectionSkipSecond(t *testing.T) {
 	g := bloodDuel(t, 30, 3)
 	playHand(t, g, 0, "blood_resurrection", "cast:%d")
 	mustApply(t, g, 0, "choose:sprout")
-	mustApply(t, g, 0, "choose:attack:0")
+	answerPlace(t, g, 0, 0, engine.StanceAttack)
 	mustApply(t, g, 0, "choose:skip")
 	v := g.View(0)
 	if v.Me.HP != 25 {
@@ -215,7 +216,7 @@ func TestBloodResurrectionHP10NoSecondStep(t *testing.T) {
 	g := bloodDuel(t, 10, 3)
 	playHand(t, g, 0, "blood_resurrection", "cast:%d")
 	mustApply(t, g, 0, "choose:sprout")
-	mustApply(t, g, 0, "choose:attack:0")
+	answerPlace(t, g, 0, 0, engine.StanceAttack)
 	v := g.View(0)
 	if v.Me.HP != 5 {
 		t.Fatalf("HP %d, want 5", v.Me.HP)
@@ -232,10 +233,11 @@ func TestBloodResurrectionOneSlotNoSecondStep(t *testing.T) {
 	playHand(t, g, 0, "pad", "summon:%d:0:attack")
 	playHand(t, g, 0, "blood_resurrection", "cast:%d")
 	mustApply(t, g, 0, "choose:sprout")
-	if got, want := decisionIDs(g), []string{"attack:1", "defense:1"}; !slices.Equal(got, want) {
+	// One free slot: the engine skips the slot step and asks only for the stance.
+	if got, want := decisionIDs(g), []string{"attack", "defense"}; !slices.Equal(got, want) {
 		t.Fatalf("place1 options %v, want %v", got, want)
 	}
-	mustApply(t, g, 0, "choose:attack:1")
+	answerPlace(t, g, 0, 1, engine.StanceAttack)
 	v := g.View(0)
 	if v.Me.HP != 25 || v.Decision != nil {
 		t.Fatalf("HP %d decision %+v, want 25 and none", v.Me.HP, v.Decision)
@@ -253,7 +255,7 @@ func TestBloodResurrectionNeverOffersNoSpecialSummon(t *testing.T) {
 		t.Fatalf("card1 options %v, want %v", got, want)
 	}
 	mustApply(t, g, 0, "choose:pad")
-	mustApply(t, g, 0, "choose:attack:0")
+	answerPlace(t, g, 0, 0, engine.StanceAttack)
 	// Only the locked monster remains, so there is no second step.
 	if g.View(0).Decision != nil {
 		t.Fatalf("a second step opened: %+v", g.View(0).Decision)
@@ -274,7 +276,7 @@ func TestBloodResurrectionBattleBackNextTurn(t *testing.T) {
 	}
 	playHand(t, g, 0, "blood_resurrection", "cast:%d")
 	mustApply(t, g, 0, "choose:sprout")
-	mustApply(t, g, 0, "choose:attack:0")
+	answerPlace(t, g, 0, 0, engine.StanceAttack)
 	mustApply(t, g, 0, "choose:skip")
 	if legalHas(g, "to_battle") {
 		t.Fatal("to_battle legal in the cast turn")
@@ -301,12 +303,12 @@ func TestBloodResurrectionTwoCopiesOfOneMonster(t *testing.T) {
 		t.Fatalf("card1 options %v, want %v", got, want)
 	}
 	mustApply(t, g, 0, "choose:sprout")
-	mustApply(t, g, 0, "choose:attack:0")
+	answerPlace(t, g, 0, 0, engine.StanceAttack)
 	if got, want := decisionIDs(g), []string{"sprout", "skip"}; !slices.Equal(got, want) {
 		t.Fatalf("card2 options %v, want %v", got, want)
 	}
 	mustApply(t, g, 0, "choose:sprout")
-	mustApply(t, g, 0, "choose:attack:1")
+	answerPlace(t, g, 0, 1, engine.StanceAttack)
 	v := g.View(0)
 	if v.Me.HP != 20 {
 		t.Fatalf("HP %d, want 20", v.Me.HP)

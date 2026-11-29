@@ -200,13 +200,13 @@ func TestSquireEvolvesToDarkKnight(t *testing.T) {
 	})
 	knights := count(g, "dark_knight")
 	mustApply(t, g, 0, "activate:field:0")
-	mustApply(t, g, 0, "choose:knight:hand")
+	pre := mustApply(t, g, 0, "choose:knight:hand") // the sacrifice happens here (WEB-023)
 	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
 	if o := options(g, 0); !reflect.DeepEqual(o, want) {
 		t.Fatalf("slot options %+v", o)
 	}
-	mustApply(t, g, 0, "choose:slot:0")
-	evs := mustApply(t, g, 0, "choose:attack")
+	pre = append(pre, mustApply(t, g, 0, "choose:slot:0")...)
+	evs := append(pre, mustApply(t, g, 0, "choose:attack")...)
 	v := g.View(0)
 	if u := v.Me.Field[0]; u == nil || u.Card.ID != "dark_knight" || u.Stance != engine.StanceAttack || u.CounterView != nil {
 		t.Fatalf("slot 0 = %+v", u)
@@ -237,9 +237,9 @@ func TestSquireEvolvesToEliteSwordsman(t *testing.T) {
 	})
 	swordsmen := count(g, "elite_swordsman")
 	mustApply(t, g, 0, "activate:field:0")
-	mustApply(t, g, 0, "choose:elite:hand")
-	mustApply(t, g, 0, "choose:slot:1")
-	evs := mustApply(t, g, 0, "choose:defense")
+	evs := mustApply(t, g, 0, "choose:elite:hand") // the sacrifice happens here (WEB-023)
+	evs = append(evs, mustApply(t, g, 0, "choose:slot:1")...)
+	evs = append(evs, mustApply(t, g, 0, "choose:defense")...)
 	v := g.View(0)
 	if u := v.Me.Field[1]; u == nil || u.Card.ID != "elite_swordsman" || u.Stance != engine.StanceDefense || u.CounterView != nil {
 		t.Fatalf("slot 1 = %+v", u)

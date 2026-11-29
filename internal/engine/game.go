@@ -41,6 +41,8 @@ type Game struct {
 	decisionSrc *selfSource
 	// decisionGrave is the graveyard card whose Dưới mộ activation offered the open decision, or nil.
 	decisionGrave *graveSource
+	// decisionPlace is the placement whose step the open decision is (WEB-023), nil otherwise.
+	decisionPlace *placement
 	// pendingAttack is the attack paused by an open trap window, nil otherwise.
 	pendingAttack *pendingAttack
 	// pendingSummon is the Triệu hồi thường paused by an open summon trap window (EFX-033), nil otherwise.

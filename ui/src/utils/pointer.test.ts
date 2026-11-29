@@ -17,7 +17,9 @@ describe("pointerStep", () => {
 
 	it("a click on a menu row sends that row's action", () => {
 		const open = pointerStep(initialCursor(main1.view, main1.legal), { row: "hand", idx: 1 }, ctxOf(main1)).state;
-		const r = pointerStep(open, { row: "menu", idx: 1 }, ctxOf(main1));
+		// The summon entry (one empty slot) opens the stance pick; a click on its row sends that summon (WEB-023).
+		const pick = pointerStep(open, { row: "menu", idx: 0 }, ctxOf(main1)).state;
+		const r = pointerStep(pick, { row: "menu", idx: 1 }, ctxOf(main1));
 		expect(r.send).toBe("summon:1:2:defense");
 		expect(r.state.mode.kind).toBe("browse");
 	});
@@ -55,14 +57,17 @@ describe("pointerStep", () => {
 		const gap = SCENARIOS.fieldGap;
 		const ctx = ctxOf(gap);
 		let s = pointerStep(initialCursor(gap.view, gap.legal), { row: "hand", idx: 0 }, ctx).state;
-		// Choosing the stance by mouse enters the same slot step as the keyboard.
+		// The summon entry by mouse enters the same slot step as the keyboard.
 		s = pointerStep(s, { row: "menu", idx: 0 }, ctx).state;
 		expect(s.mode.kind).toBe("slot");
 		// The occupied middle slot is not a choice: it cancels the step and does what a normal click does.
 		expect(pointerStep(s, { row: "myField", idx: 1 }, ctx)).toEqual(
 			pointerStep({ pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } }, { row: "myField", idx: 1 }, ctx),
 		);
-		const r = pointerStep(s, { row: "myField", idx: 2 }, ctx);
+		// A click on a lit slot opens its stance pick (WEB-023), then a row click summons.
+		const pick = pointerStep(s, { row: "myField", idx: 2 }, ctx);
+		expect(pick.send).toBeUndefined();
+		const r = pointerStep(pick.state, { row: "menu", idx: 0 }, ctx);
 		expect(r.send).toBe("summon:0:2:attack");
 		expect(r.state).toEqual({ pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } });
 	});

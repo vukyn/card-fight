@@ -122,12 +122,12 @@ func TestWolfPupAgentSeesOwnPrivateStep(t *testing.T) {
 	}
 	state, _ := call(t, cs, "get_state", nil)
 	legal, _ := call(t, cs, "legal_actions", nil)
-	for _, want := range []string{"Tấn công, ô 1", "Bỏ qua"} {
+	for _, want := range []string{"Triệu hồi Wolf Pup từ deck", "Bỏ qua"} {
 		if !strings.Contains(state, want) {
 			t.Errorf("agent get_state lacks its own option %q: %s", want, state)
 		}
 	}
-	if !strings.Contains(legal, "choose:attack:0") || !strings.Contains(legal, "choose:skip") {
+	if !strings.Contains(legal, "choose:summon") || !strings.Contains(legal, "choose:skip") {
 		t.Errorf("agent legal_actions lack its choices: %s", legal)
 	}
 }

@@ -179,6 +179,14 @@ type EffectAPI interface {
 	// that is no longer in the graveyard, a full or out-of-range slot or a bad stance is an
 	// error and moves nothing; another copy is never taken instead.
 	SummonSelf(slot int, stance Stance) error
+	// PlaceCard, PlaceSelf and PlaceToken are the short forms of SummonCard, SummonSelf and
+	// SummonToken (WEB-023): they queue a placement whose slot (then stance, unless given) the
+	// engine asks the owner for in public steps with no skip; the card leaves its zone only when
+	// it lands. They work where an offer may open (PlaceSelf: a from_graveyard activation or its
+	// on_choice); PlaceToken only on the owner's own field.
+	PlaceCard(zone Zone, id string, stance Stance) error
+	PlaceSelf(stance Stance) error
+	PlaceToken(p PlayerID, c Card, stance Stance) error
 	// CountOwnField counts the monsters and tokens on the owner's own field, either stance,
 	// that match; excludeSelf leaves out the unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(match Presence, excludeSelf bool) int
