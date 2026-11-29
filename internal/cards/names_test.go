@@ -67,7 +67,7 @@ func TestNameVIValidated(t *testing.T) {
 		t.Fatalf("name %q, meta name_vi %q, token name_vi %q", pool["slime"].Name, meta["slime"].NameVI, tokens["slime_token"].NameVI)
 	}
 	long := replaceOnce(t, slimeYAML, "    name_vi: Slime\n", "    name_vi: "+strings.Repeat("a", 31)+"\n")
-	if _, _, _, err := LoadPool(tokenDir(t, long)); err == nil || !strings.Contains(err.Error(), "name_vi must be 1-30 characters") {
+	if _, _, _, err := LoadPool(tokenDir(t, long)); err == nil || !strings.Contains(err.Error(), "name_vi must be at most 30 characters") {
 		t.Fatalf("31-char name_vi: err = %v", err)
 	}
 	blank := replaceOnce(t, slimeTokenYAML, "    name_vi: Slime Con\n", "    name_vi: \"   \"\n")

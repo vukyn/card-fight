@@ -314,7 +314,7 @@ func checkNameVI(file, kind, id, nameVI string) error {
 		return fmt.Errorf("%s: %s %q name_vi is required", file, kind, id)
 	}
 	if n := len([]rune(strings.TrimSpace(nameVI))); n > 30 {
-		return fmt.Errorf("%s: %s %q name_vi must be 1-30 characters", file, kind, id)
+		return fmt.Errorf("%s: %s %q name_vi must be at most 30 characters", file, kind, id)
 	}
 	return nil
 }

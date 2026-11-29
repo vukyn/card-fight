@@ -452,7 +452,7 @@ func TestEffectsInvalid(t *testing.T) {
 		{"bad script name", "    effects: { script: ../a.lua, list: [{ trigger: kill, text: A., text_en: en }] }\n", []string{`"x"`, "script"}},
 		{"empty text", "    effects: { script: a.lua, list: [{ trigger: kill, text: \"  \", text_en: en }] }\n", []string{`"x"`, "text"}},
 		{"old effect key", "    effect: { trigger: kill, script: a.lua, text: A., text_en: en }\n", []string{"x.yaml", "effect"}},
-		{"unknown key in entry", "    effects: { script: a.lua, list: [{ trigger: kill, text: A., extra: 1 }] }\n", []string{"x.yaml"}},
+		{"unknown key in entry", "    effects: { script: a.lua, list: [{ trigger: kill, text: A., text_en: en, extra: 1 }] }\n", []string{"x.yaml", "field extra not found"}},
 	} {
 		_, _, err := poolWithCard(t, c.yml)
 		if err == nil {
