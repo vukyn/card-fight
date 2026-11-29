@@ -124,14 +124,15 @@ func (c Card) IsTrap() bool { return c.Type == CardTypeTrap }
 // IsMonster reports whether the card is a monster: the default type, or "monster".
 func (c Card) IsMonster() bool { return c.Type == "" || c.Type == "monster" }
 
-// Faction is one faction with its Vietnamese label.
+// Faction is one faction with its Vietnamese label and its English twin (data/cards/GLOSSARY.md).
 type Faction struct {
-	ID    string `json:"id"`
-	Label string `json:"label"`
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	LabelEN string `json:"label_en"`
 }
 
 // Factions lists every faction in display order.
-var Factions = []Faction{{"dragon", "Rồng"}, {"goblin", "Goblin"}, {"forest", "Rừng"}, {"knight", "Hiệp sĩ"}}
+var Factions = []Faction{{"dragon", "Rồng", "Dragon"}, {"goblin", "Goblin", "Goblin"}, {"forest", "Rừng", "Forest"}, {"knight", "Hiệp sĩ", "Knight"}}
 
 // ValidFaction reports whether id names a faction.
 func ValidFaction(id string) bool {
@@ -322,14 +323,16 @@ type Unit struct {
 	CounterView []UnitCounter `json:"counters,omitempty"`
 }
 
-// CounterKind is one kind of counter a unit can carry.
+// CounterKind is one kind of counter a unit can carry; LabelEN is the English twin of Label
+// (data/cards/GLOSSARY.md), for the UI only.
 type CounterKind struct {
-	ID    string
-	Label string
+	ID      string
+	Label   string
+	LabelEN string
 }
 
 // CounterKinds lists every counter kind, in the order views show them.
-var CounterKinds = []CounterKind{{"growth", "Trưởng thành"}, {"good", "Thiện"}, {"evil", "Ác"}}
+var CounterKinds = []CounterKind{{"growth", "Trưởng thành", "Growth"}, {"good", "Thiện", "Good"}, {"evil", "Ác", "Evil"}}
 
 // MaxCounters caps how many counters of one kind a unit can carry.
 const MaxCounters = 2

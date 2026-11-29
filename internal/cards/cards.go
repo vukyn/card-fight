@@ -146,6 +146,19 @@ func bodyRepeatsKeyword(text string) bool {
 	return false
 }
 
+// bodyRepeatsKeywordEN reports whether an English text starts with a keyword's English label
+// followed by ":" (case-insensitive), the twin of bodyRepeatsKeyword.
+func bodyRepeatsKeywordEN(text string) bool {
+	lower := strings.ToLower(strings.TrimSpace(text))
+	for _, keyword := range keywords {
+		rest, ok := strings.CutPrefix(lower, strings.ToLower(keyword.LabelEN))
+		if ok && strings.HasPrefix(strings.TrimSpace(rest), ":") {
+			return true
+		}
+	}
+	return false
+}
+
 type printingYAML struct {
 	Style  string `yaml:"style"`
 	Image  string `yaml:"image"`

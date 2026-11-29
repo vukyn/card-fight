@@ -44,7 +44,7 @@ func resolveCardRefs(text string, names map[string]string) string {
 }
 
 // parseLocalText pairs a Vietnamese text with its optional English twin (nil = absent). A twin
-// that is blank, or that opens with a keyword label, is a load error.
+// that is blank, or that opens with an English keyword label (LabelEN), is a load error.
 func parseLocalText(file, id, what, vi string, en *string) (LocalText, error) {
 	local := LocalText{VI: vi}
 	if en == nil {
@@ -54,8 +54,7 @@ func parseLocalText(file, id, what, vi string, en *string) (LocalText, error) {
 	if trimmed == "" {
 		return LocalText{}, fmt.Errorf("%s: card %q %s text_en must not be empty", file, id, what)
 	}
-	// Until English labels exist (Task 3) the Vietnamese ones are checked.
-	if bodyRepeatsKeyword(trimmed) {
+	if bodyRepeatsKeywordEN(trimmed) {
 		return LocalText{}, fmt.Errorf("%s: card %q %s text_en must not start with a keyword label; set trigger instead", file, id, what)
 	}
 	local.EN = *en

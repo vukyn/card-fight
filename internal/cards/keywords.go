@@ -1,19 +1,24 @@
 package cards
 
-// Condition is one self-destruct condition with its Vietnamese label.
+// Condition is one self-destruct condition with its Vietnamese label and its English twin.
 type Condition struct {
-	ID    string `json:"id"`
-	Label string `json:"label"`
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	LabelEN string `json:"label_en"`
 }
 
 // Keyword is a named effect keyword shown by the UI and explained to the agent.
 // Live marks keywords that exist in play today; only those are published.
+// Label and Explain are what the agent reads; LabelEN and ExplainEN are their English twins for
+// the UI only. data/cards/GLOSSARY.md is the source of every English value.
 type Keyword struct {
-	ID      string `json:"id"`
-	Label   string `json:"label"`
-	Color   string `json:"color"` // theme token name
-	Explain string `json:"explain"`
-	Live    bool   `json:"-"`
+	ID        string `json:"id"`
+	Label     string `json:"label"`
+	LabelEN   string `json:"label_en"`
+	Color     string `json:"color"` // theme token name
+	Explain   string `json:"explain"`
+	ExplainEN string `json:"explain_en"`
+	Live      bool   `json:"-"`
 	// InText marks a term used inside an effect's text rather than as its trigger or a card field;
 	// the UI colours its label wherever it appears in an effect body.
 	InText bool `json:"in_text,omitempty"`
@@ -22,45 +27,45 @@ type Keyword struct {
 }
 
 var keywords = []Keyword{
-	{ID: "destroyed", Label: "Bị phá", Color: "keyword.destroyed", Explain: "Kích hoạt khi quái này bị phá trên field.", Live: true},
-	{ID: "graveyard", Label: "Xuống mộ", Color: "keyword.graveyard", Explain: "Kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lucky Rummage).", Live: true},
-	{ID: "presence", Label: "Hiện diện", Color: "keyword.presence", Explain: "Chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi (đúng tên, tên có chữ, hoặc cùng Phe; quái hoặc token, nhưng token không thuộc Phe nào). Quái đó không bị tiêu hao.", Live: true},
-	{ID: "sacrifice", Label: "Hiến tế", Color: "keyword.sacrifice", Explain: "Muốn summon lá này, phải đưa X quái của bạn trên field vào mộ. Có ghi điều kiện thì chỉ quái khớp mới được hiến tế, ví dụ Hiến tế (1 Phe Goblin) hay Hiến tế (1 \"X\").", Live: true},
-	{ID: "blood", Label: "Trả máu", Color: "keyword.blood", Explain: "Muốn summon lá này, phải trả X HP. Không được trả khi HP còn bằng hoặc ít hơn X.", Live: true},
-	{ID: "self_destruct", Label: "Tự huỷ", Color: "keyword.self_destruct", Explain: "Quái này tự vào mộ khi điều kiện xảy ra; tính là bị phá.", Live: true, Conditions: []Condition{
-		{ID: "after_attack", Label: "sau khi đánh"},
-		{ID: "own_turn_end", Label: "cuối lượt của mình"},
-		{ID: "opponent_turn_end", Label: "cuối lượt đối phương"},
-		{ID: "hand_empty", Label: "khi hết bài trên tay"},
-		{ID: "targeted", Label: "khi bị nhắm đến"},
+	{ID: "destroyed", Label: "Bị phá", LabelEN: "Destroyed", Color: "keyword.destroyed", Explain: "Kích hoạt khi quái này bị phá trên field.", ExplainEN: "Triggers when this monster is destroyed on the field.", Live: true},
+	{ID: "graveyard", Label: "Xuống mộ", LabelEN: "To Graveyard", Color: "keyword.graveyard", Explain: "Kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lucky Rummage).", ExplainEN: "Triggers when this card goes to the graveyard: destroyed, discarded from the hand in the End phase, or discarded by an effect (such as Lucky Rummage).", Live: true},
+	{ID: "presence", Label: "Hiện diện", LabelEN: "Presence", Color: "keyword.presence", Explain: "Chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi (đúng tên, tên có chữ, hoặc cùng Phe; quái hoặc token, nhưng token không thuộc Phe nào). Quái đó không bị tiêu hao.", ExplainEN: "You can summon this card only while your field has a monster that meets the stated condition (the exact name, a name containing the text, or the same faction; a monster or a token, but tokens belong to no faction). That monster is not used up.", Live: true},
+	{ID: "sacrifice", Label: "Hiến tế", LabelEN: "Sacrifice", Color: "keyword.sacrifice", Explain: "Muốn summon lá này, phải đưa X quái của bạn trên field vào mộ. Có ghi điều kiện thì chỉ quái khớp mới được hiến tế, ví dụ Hiến tế (1 Phe Goblin) hay Hiến tế (1 \"X\").", ExplainEN: `To summon this card, you must send X of your monsters on the field to the graveyard. If a condition is stated, only matching monsters can be sacrificed, for example Sacrifice (1 Goblin faction) or Sacrifice (1 "X").`, Live: true},
+	{ID: "blood", Label: "Trả máu", LabelEN: "Pay Life", Color: "keyword.blood", Explain: "Muốn summon lá này, phải trả X HP. Không được trả khi HP còn bằng hoặc ít hơn X.", ExplainEN: "To summon this card, you must pay X HP. You cannot pay while your HP is X or less.", Live: true},
+	{ID: "self_destruct", Label: "Tự huỷ", LabelEN: "Self-Destruct", Color: "keyword.self_destruct", Explain: "Quái này tự vào mộ khi điều kiện xảy ra; tính là bị phá.", ExplainEN: "This monster sends itself to the graveyard when the condition happens; this counts as being destroyed.", Live: true, Conditions: []Condition{
+		{ID: "after_attack", Label: "sau khi đánh", LabelEN: "after attacking"},
+		{ID: "own_turn_end", Label: "cuối lượt của mình", LabelEN: "at the end of your turn"},
+		{ID: "opponent_turn_end", Label: "cuối lượt đối phương", LabelEN: "at the end of the opponent's turn"},
+		{ID: "hand_empty", Label: "khi hết bài trên tay", LabelEN: "when your hand is empty"},
+		{ID: "targeted", Label: "khi bị nhắm đến", LabelEN: "when targeted"},
 	}},
-	{ID: "taunt", Label: "Khiêu khích", Color: "keyword.taunt", Explain: "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.", Live: true},
+	{ID: "taunt", Label: "Khiêu khích", LabelEN: "Taunt", Color: "keyword.taunt", Explain: "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.", ExplainEN: "While this monster is on the field, the opponent can only choose monsters with Taunt as attack targets.", Live: true},
 	// Bay is an engine rule set in the card data (`flying: true`); no script.
-	{ID: "flying", Label: "Bay", Color: "keyword.flying", Explain: "Khi đối phương có quái trên field nhưng không có quái Khiêu khích, quái này được tấn công thẳng vào HP đối phương, bỏ qua các quái đó.", Live: true},
-	{ID: "kill", Label: "Tiêu diệt", Color: "keyword.kill", Explain: "Kích hoạt khi quái này tấn công và phá được một quái của đối phương.", Live: true},
-	{ID: "per_turn", Label: "Mỗi lượt", Color: "keyword.per_turn", Explain: "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2.", Live: true},
-	{ID: "from_graveyard", Label: "Dưới mộ", Color: "keyword.from_graveyard", Explain: "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ.", Live: true},
-	{ID: "on_field", Label: "Trên sân", Color: "keyword.on_field", Explain: `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").`, Live: true},
-	{ID: "special_summon", Label: "Triệu hồi ĐB", Color: "keyword.special_summon", Explain: "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, chỉ khi còn ô trống. Không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện). Quái tấn công được ngay trong lượt đó nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.", Live: true, InText: true},
-	{ID: "normal_summon", Label: "Triệu hồi thường", Color: "keyword.normal_summon", Explain: "Đưa quái từ tay lên field bằng lượt summon của lượt, trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.", Live: true, InText: true},
+	{ID: "flying", Label: "Bay", LabelEN: "Flying", Color: "keyword.flying", Explain: "Khi đối phương có quái trên field nhưng không có quái Khiêu khích, quái này được tấn công thẳng vào HP đối phương, bỏ qua các quái đó.", ExplainEN: "When the opponent has monsters on the field but none with Taunt, this monster can attack the opponent's HP directly, bypassing those monsters.", Live: true},
+	{ID: "kill", Label: "Tiêu diệt", LabelEN: "Slay", Color: "keyword.kill", Explain: "Kích hoạt khi quái này tấn công và phá được một quái của đối phương.", ExplainEN: "Triggers when this monster attacks and destroys one of the opponent's monsters.", Live: true},
+	{ID: "per_turn", Label: "Mỗi lượt", LabelEN: "Once per Turn", Color: "keyword.per_turn", Explain: "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2.", ExplainEN: "While this monster is on the field, its owner can activate the effect once per turn, in Main 1 or Main 2.", Live: true},
+	{ID: "from_graveyard", Label: "Dưới mộ", LabelEN: "In Graveyard", Color: "keyword.from_graveyard", Explain: "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ.", ExplainEN: "While this card is in the graveyard, its owner can activate the effect once per turn, in Main 1 or Main 2. The card stays in the graveyard.", Live: true},
+	{ID: "on_field", Label: "Trên sân", LabelEN: "On Field", Color: "keyword.on_field", Explain: `Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi "khác" (hoặc "ngoại trừ bản thân").`, ExplainEN: `Continuous effect: it works only while this monster is on your field. An effect that counts cards counts this monster too, unless it says "other" (or "except itself").`, Live: true},
+	{ID: "special_summon", Label: "Triệu hồi ĐB", LabelEN: "Special Summon", Color: "keyword.special_summon", Explain: "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, chỉ khi còn ô trống. Không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện). Quái tấn công được ngay trong lượt đó nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.", ExplainEN: "Summoning by an effect: put a monster onto the field with an effect, only while a slot is free. It does not use the turn's summon and pays no cost (Sacrifice, Pay Life, Presence). The monster can attack in that turn but cannot change stance in that turn. If no stance is stated, its owner chooses.", Live: true, InText: true},
+	{ID: "normal_summon", Label: "Triệu hồi thường", LabelEN: "Normal Summon", Color: "keyword.normal_summon", Explain: "Đưa quái từ tay lên field bằng lượt summon của lượt, trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.", ExplainEN: "Put a monster from your hand onto the field with the turn's summon, paying its cost (Sacrifice, Pay Life, Presence). A Special Summon, a token appearing, or a monster placed by an effect is not a Normal Summon.", Live: true, InText: true},
 	// Khi được Triệu hồi thường (EFX-039) is a monster trigger, fired only by a Triệu hồi thường.
-	{ID: "summoned", Label: "Khi được Triệu hồi thường", Color: "keyword.summoned", Explain: "Kích hoạt khi quái này được Triệu hồi thường từ tay lên field. Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên không kích hoạt hiệu ứng này.", Live: true},
-	{ID: "turn_start", Label: "Đầu lượt", Color: "keyword.turn_start", Explain: "Kích hoạt ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái này còn trên field.", Live: true},
-	{ID: "turn_end", Label: "Cuối lượt", Color: "keyword.turn_end", Explain: "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field.", Live: true},
-	{ID: "attack", Label: "Khi tấn công", Color: "keyword.attack", Explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận.", Live: true},
-	{ID: "heal", Label: "Khi hồi máu", Color: "keyword.heal", Explain: "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn.", Live: true},
+	{ID: "summoned", Label: "Khi được Triệu hồi thường", LabelEN: "On Normal Summon", Color: "keyword.summoned", Explain: "Kích hoạt khi quái này được Triệu hồi thường từ tay lên field. Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên không kích hoạt hiệu ứng này.", ExplainEN: "Triggers when this monster is Normal Summoned from the hand onto the field. A Special Summon, a token appearing, or a monster placed by an effect does not trigger this effect.", Live: true},
+	{ID: "turn_start", Label: "Đầu lượt", LabelEN: "Turn Start", Color: "keyword.turn_start", Explain: "Kích hoạt ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái này còn trên field.", ExplainEN: "Triggers at the start of its owner's turn, after the draw and before Main 1, while this monster is on the field.", Live: true},
+	{ID: "turn_end", Label: "Cuối lượt", LabelEN: "Turn End", Color: "keyword.turn_end", Explain: "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field.", ExplainEN: "Triggers at the start of the End phase of its owner's turn, while this monster is on the field.", Live: true},
+	{ID: "attack", Label: "Khi tấn công", LabelEN: "On Attack", Color: "keyword.attack", Explain: "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận.", ExplainEN: "Triggers when this monster attacks one of the opponent's monsters, before the battle is resolved.", Live: true},
+	{ID: "heal", Label: "Khi hồi máu", LabelEN: "On Heal", Color: "keyword.heal", Explain: "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn.", ExplainEN: "Each time you heal (gain at least 1 HP) while this monster is on your field.", Live: true},
 	// Khi quái được gắn bị phá (EFX-048) is an equip's trigger: the monster it is attached to is destroyed.
-	{ID: "equip_destroyed", Label: "Khi quái được gắn bị phá", Color: "keyword.equip_destroyed", Explain: "Lá Trang bị: kích hoạt khi quái được gắn lá này bị phá (trong battle mà không được Bất tử cứu, do Tự huỷ, hoặc do hiệu ứng phá), trước khi lá này vào mộ. Hiến tế, Thu hồi hay trả quái về tay không phải bị phá; lá này tự rời sân (bị Gust phá) cũng không kích hoạt.", Live: true},
+	{ID: "equip_destroyed", Label: "Khi quái được gắn bị phá", LabelEN: "Equipped Monster Destroyed", Color: "keyword.equip_destroyed", Explain: "Lá Trang bị: kích hoạt khi quái được gắn lá này bị phá (trong battle mà không được Bất tử cứu, do Tự huỷ, hoặc do hiệu ứng phá), trước khi lá này vào mộ. Hiến tế, Thu hồi hay trả quái về tay không phải bị phá; lá này tự rời sân (bị Gust phá) cũng không kích hoạt.", ExplainEN: "Equip Spell: triggers when the monster this card is attached to is destroyed (in battle without an Undying save, by Self-Destruct, or by a destroying effect), before this card goes to the graveyard. Sacrifice, Recall or returning the monster to the hand is not being destroyed; this card leaving the field on its own (destroyed by Gust) does not trigger it either.", Live: true},
 	// Bất tử (EFX-012) and Thu hồi (EFX-014) are engine rules set in the card data (`undying: N`,
 	// `recall: true`), like Khiêu khích; no script.
-	{ID: "undying", Label: "Bất tử", Color: "keyword.undying", Explain: "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá.", Live: true},
-	{ID: "recall", Label: "Thu hồi", Color: "keyword.recall", Explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.", Live: true},
+	{ID: "undying", Label: "Bất tử", LabelEN: "Undying", Color: "keyword.undying", Explain: "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá.", ExplainEN: "Each turn, the first N times this monster would be destroyed in battle (attacking or attacked), it stays on the field. Damage still applies. It does not stop Self-Destruct, Sacrifice or destroying effects.", Live: true},
+	{ID: "recall", Label: "Thu hồi", LabelEN: "Recall", Color: "keyword.recall", Explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.", ExplainEN: "After this monster finishes its attack (damage dealt) and is still on the field, it returns to its owner's hand. This does not count as being destroyed.", Live: true},
 	// Kích hoạt (RUL-011) is the trigger of an instant spell; only spells carry it.
-	{ID: "cast", Label: "Kích hoạt", Color: "keyword.cast", Explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.", Live: true},
+	{ID: "cast", Label: "Kích hoạt", LabelEN: "Cast", Color: "keyword.cast", Explain: "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.", ExplainEN: "Spell: used from your hand in your Main 1 / Main 2; the effect resolves at once, then the card goes to the graveyard.", Live: true},
 	// Khi bị tấn công (RUL-012) is the trigger of a trap; only traps carry it.
-	{ID: "attacked", Label: "Khi bị tấn công", Color: "keyword.attacked", Explain: "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", Live: true},
+	{ID: "attacked", Label: "Khi bị tấn công", LabelEN: "When Attacked", Color: "keyword.attacked", Explain: "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", ExplainEN: "Trap: set face down on the field, triggers when the opponent attacks you. Only one trap per attack, and a trap cannot trigger in the turn it was set.", Live: true},
 	// Khi đối thủ Triệu hồi thường (EFX-033) is the other trigger of a trap: after the opponent's Triệu hồi thường.
-	{ID: "opp_summon", Label: "Khi đối thủ Triệu hồi thường", Color: "keyword.opp_summon", Explain: "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", Live: true},
+	{ID: "opp_summon", Label: "Khi đối thủ Triệu hồi thường", LabelEN: "On Opponent's Normal Summon", Color: "keyword.opp_summon", Explain: "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", ExplainEN: "Trap: set face down on the field, triggers right after the opponent Normal Summons a monster, before that monster's On Normal Summon effect. A Special Summon cannot open it. Only one trap per summon, and a trap cannot trigger in the turn it was set.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

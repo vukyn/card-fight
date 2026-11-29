@@ -33,11 +33,11 @@ func TestKeywordsAllLive(t *testing.T) {
 		}
 	}
 	wantConds := []Condition{
-		{"after_attack", "sau khi đánh"},
-		{"own_turn_end", "cuối lượt của mình"},
-		{"opponent_turn_end", "cuối lượt đối phương"},
-		{"hand_empty", "khi hết bài trên tay"},
-		{"targeted", "khi bị nhắm đến"},
+		{"after_attack", "sau khi đánh", "after attacking"},
+		{"own_turn_end", "cuối lượt của mình", "at the end of your turn"},
+		{"opponent_turn_end", "cuối lượt đối phương", "at the end of the opponent's turn"},
+		{"hand_empty", "khi hết bài trên tay", "when your hand is empty"},
+		{"targeted", "khi bị nhắm đến", "when targeted"},
 	}
 	pr := live[2]
 	if pr.Label != "Hiện diện" || pr.Color != "keyword.presence" || len(pr.Conditions) != 0 ||

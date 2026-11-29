@@ -1,0 +1,102 @@
+# Glossary: Vietnamese and English game terms
+
+The single source for the English name of every keyword, self-destruct condition, faction and
+counter kind. The Go values match this file exactly:
+
+- keywords and conditions: `internal/cards/keywords.go` (`Label` / `LabelEN`, `Explain` / `ExplainEN`);
+- factions and counter kinds: `internal/engine/types.go` (`Faction`, `CounterKind`).
+
+The Vietnamese labels and explanations are what the agent reads and must not change (they are
+pinned by `TestAgentTextUnchanged`). The English ones are for players who pick English card text
+in the settings. Change a name here first, then in Go, in the same commit.
+
+English style: standard card-game English, title case for labels, condition labels lower case
+because they follow "Self-Destruct" in a sentence. An explanation is a faithful translation of the
+Vietnamese one, not a summary.
+
+## Keywords
+
+| id | Vietnamese | English |
+|---|---|---|
+| `destroyed` | Bị phá | Destroyed |
+| `graveyard` | Xuống mộ | To Graveyard |
+| `presence` | Hiện diện | Presence |
+| `sacrifice` | Hiến tế | Sacrifice |
+| `blood` | Trả máu | Pay Life |
+| `self_destruct` | Tự huỷ | Self-Destruct |
+| `taunt` | Khiêu khích | Taunt |
+| `flying` | Bay | Flying |
+| `kill` | Tiêu diệt | Slay |
+| `per_turn` | Mỗi lượt | Once per Turn |
+| `from_graveyard` | Dưới mộ | In Graveyard |
+| `on_field` | Trên sân | On Field |
+| `special_summon` | Triệu hồi ĐB | Special Summon |
+| `normal_summon` | Triệu hồi thường | Normal Summon |
+| `summoned` | Khi được Triệu hồi thường | On Normal Summon |
+| `turn_start` | Đầu lượt | Turn Start |
+| `turn_end` | Cuối lượt | Turn End |
+| `attack` | Khi tấn công | On Attack |
+| `heal` | Khi hồi máu | On Heal |
+| `equip_destroyed` | Khi quái được gắn bị phá | Equipped Monster Destroyed |
+| `undying` | Bất tử | Undying |
+| `recall` | Thu hồi | Recall |
+| `cast` | Kích hoạt | Cast |
+| `attacked` | Khi bị tấn công | When Attacked |
+| `opp_summon` | Khi đối thủ Triệu hồi thường | On Opponent's Normal Summon |
+
+## Keyword explanations (English)
+
+| id | English explanation |
+|---|---|
+| `destroyed` | Triggers when this monster is destroyed on the field. |
+| `graveyard` | Triggers when this card goes to the graveyard: destroyed, discarded from the hand in the End phase, or discarded by an effect (such as Lucky Rummage). |
+| `presence` | You can summon this card only while your field has a monster that meets the stated condition (the exact name, a name containing the text, or the same faction; a monster or a token, but tokens belong to no faction). That monster is not used up. |
+| `sacrifice` | To summon this card, you must send X of your monsters on the field to the graveyard. If a condition is stated, only matching monsters can be sacrificed, for example Sacrifice (1 Goblin faction) or Sacrifice (1 "X"). |
+| `blood` | To summon this card, you must pay X HP. You cannot pay while your HP is X or less. |
+| `self_destruct` | This monster sends itself to the graveyard when the condition happens; this counts as being destroyed. |
+| `taunt` | While this monster is on the field, the opponent can only choose monsters with Taunt as attack targets. |
+| `flying` | When the opponent has monsters on the field but none with Taunt, this monster can attack the opponent's HP directly, bypassing those monsters. |
+| `kill` | Triggers when this monster attacks and destroys one of the opponent's monsters. |
+| `per_turn` | While this monster is on the field, its owner can activate the effect once per turn, in Main 1 or Main 2. |
+| `from_graveyard` | While this card is in the graveyard, its owner can activate the effect once per turn, in Main 1 or Main 2. The card stays in the graveyard. |
+| `on_field` | Continuous effect: it works only while this monster is on your field. An effect that counts cards counts this monster too, unless it says "other" (or "except itself"). |
+| `special_summon` | Summoning by an effect: put a monster onto the field with an effect, only while a slot is free. It does not use the turn's summon and pays no cost (Sacrifice, Pay Life, Presence). The monster can attack in that turn but cannot change stance in that turn. If no stance is stated, its owner chooses. |
+| `normal_summon` | Put a monster from your hand onto the field with the turn's summon, paying its cost (Sacrifice, Pay Life, Presence). A Special Summon, a token appearing, or a monster placed by an effect is not a Normal Summon. |
+| `summoned` | Triggers when this monster is Normal Summoned from the hand onto the field. A Special Summon, a token appearing, or a monster placed by an effect does not trigger this effect. |
+| `turn_start` | Triggers at the start of its owner's turn, after the draw and before Main 1, while this monster is on the field. |
+| `turn_end` | Triggers at the start of the End phase of its owner's turn, while this monster is on the field. |
+| `attack` | Triggers when this monster attacks one of the opponent's monsters, before the battle is resolved. |
+| `heal` | Each time you heal (gain at least 1 HP) while this monster is on your field. |
+| `equip_destroyed` | Equip Spell: triggers when the monster this card is attached to is destroyed (in battle without an Undying save, by Self-Destruct, or by a destroying effect), before this card goes to the graveyard. Sacrifice, Recall or returning the monster to the hand is not being destroyed; this card leaving the field on its own (destroyed by Gust) does not trigger it either. |
+| `undying` | Each turn, the first N times this monster would be destroyed in battle (attacking or attacked), it stays on the field. Damage still applies. It does not stop Self-Destruct, Sacrifice or destroying effects. |
+| `recall` | After this monster finishes its attack (damage dealt) and is still on the field, it returns to its owner's hand. This does not count as being destroyed. |
+| `cast` | Spell: used from your hand in your Main 1 / Main 2; the effect resolves at once, then the card goes to the graveyard. |
+| `attacked` | Trap: set face down on the field, triggers when the opponent attacks you. Only one trap per attack, and a trap cannot trigger in the turn it was set. |
+| `opp_summon` | Trap: set face down on the field, triggers right after the opponent Normal Summons a monster, before that monster's On Normal Summon effect. A Special Summon cannot open it. Only one trap per summon, and a trap cannot trigger in the turn it was set. |
+
+## Self-destruct conditions
+
+| id | Vietnamese | English |
+|---|---|---|
+| `after_attack` | sau khi đánh | after attacking |
+| `own_turn_end` | cuối lượt của mình | at the end of your turn |
+| `opponent_turn_end` | cuối lượt đối phương | at the end of the opponent's turn |
+| `hand_empty` | khi hết bài trên tay | when your hand is empty |
+| `targeted` | khi bị nhắm đến | when targeted |
+
+## Factions (Phe)
+
+| id | Vietnamese | English |
+|---|---|---|
+| `dragon` | Rồng | Dragon |
+| `goblin` | Goblin | Goblin |
+| `forest` | Rừng | Forest |
+| `knight` | Hiệp sĩ | Knight |
+
+## Counter kinds
+
+| id | Vietnamese | English |
+|---|---|---|
+| `growth` | Trưởng thành | Growth |
+| `good` | Thiện | Good |
+| `evil` | Ác | Evil |

@@ -62,7 +62,8 @@ func TestTextENParsedWhenPresent(t *testing.T) {
 	}
 	for name, enLine := range map[string]string{
 		"blank":         "          text_en: '   '\n",
-		"keyword label": "          text_en: 'Bị phá: draw 1 card'\n",
+		"keyword label": "          text_en: 'Destroyed: draw 1 card'\n",
+		"lower case":    "          text_en: 'on attack : draw 1 card'\n",
 	} {
 		_, _, _, err := LoadPool(tokenDir(t, effectCardYAML("          text: rút 1 lá\n"+enLine)))
 		if err == nil || !strings.Contains(err.Error(), "text_en") {
