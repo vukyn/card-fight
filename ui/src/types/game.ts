@@ -160,6 +160,8 @@ export interface SideView {
   attacks_locked?: boolean;
   /** Only present on the viewer's own side. */
   hand?: Card[];
+  /** Top deck cards a spell turned face up for both seats, top first, while the reveal is open (EFX-055); absent when none. */
+  revealed?: { pos: number; card: Card }[];
 }
 
 /** One answer to an open decision; `choose:<id>` is its legal action. */

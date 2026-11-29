@@ -905,6 +905,25 @@ func TestPromptBloodResurrection(t *testing.T) {
 	}
 }
 
+// TestPromptFortuneReading (EFX-055 card 11): the prompt names the three-card gate, that both
+// players see the three, the public decision ids and the shuffle.
+func TestPromptFortuneReading(t *testing.T) {
+	m := newTestMatch(t, "m-fortune-reading")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Fortune Reading", "ít nhất 3 lá", "cả hai người chơi", "`choose:top:<vị trí>`", "`choose:skip`", "xáo"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptHiddenCards (AGT-010): the loop section limits the sentences before a play to the card
 // that play uses, never a card being set, and says hidden names are masked for the opponent.
 func TestPromptHiddenCards(t *testing.T) {

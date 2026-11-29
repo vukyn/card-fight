@@ -98,6 +98,12 @@ import (
 // ctx.pay_hp(n) also in on_choice of a cast decision, and ctx.grave_cards{} with an empty table
 // listing every monster in the graveyard; each grave_cards entry also carries no_special_summon
 // (EFX-055 card 6, Blood Resurrection).
+// Lua API v33: v32 plus ctx.deck_count() (read-only, every hook, can_cast included: the owner's deck
+// size), ctx.reveal_top(n) (on_cast only, n 1-5 and at most the deck: the owner's top n cards shown
+// to both players, in place), ctx.revealed() (the choice hooks of a decision of the revealing card: a
+// fresh array of {pos, id, name}, nil elsewhere) and ctx.take_revealed(pos) (on_choice of a cast
+// decision, once per reveal: that card to a random position of the hand; nothing after game over).
+// The reveal ends, with a shuffle of the whole deck, once no decision of the revealing card is left (EFX-055 card 11, Fortune Reading).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -637,6 +643,60 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}
 	ctx.RawSetString("mill", deckMove("mill", api.Mill))
 	ctx.RawSetString("search", deckMove("search", api.Search))
+	// deck_count() (v33): the owner's deck size, read-only, every hook.
+	ctx.RawSetString("deck_count", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "deck_count()", 0)
+		L.Push(lua.LNumber(api.DeckCount()))
+		return 1
+	}))
+	// reveal_top(n) (v33, EFX-055 Fortune Reading): only in on_cast; the owner's top n cards shown to both.
+	ctx.RawSetString("reveal_top", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "reveal_top(n)", 1)
+		if hook != hookCast {
+			L.RaiseError("reveal_top is only allowed in %s, not in %s", hookCast, shown)
+		}
+		n := intArg(L, "reveal_top", 1, "n", 1, engine.MaxReveal)
+		if err := api.RevealTop(n); err != nil {
+			L.RaiseError("reveal_top: %v", err)
+		}
+		return 0
+	}))
+	// revealed() (v33): the revealed cards still in place, {pos, id, name}, in the choice hooks of a
+	// decision of the revealing card; nil elsewhere.
+	ctx.RawSetString("revealed", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "revealed()", 0)
+		if hook != hookOptions && hook != hookChoice {
+			L.Push(lua.LNil)
+			return 1
+		}
+		rs := api.Revealed()
+		if rs == nil {
+			L.Push(lua.LNil)
+			return 1
+		}
+		out := L.NewTable()
+		for _, r := range rs {
+			e := L.NewTable()
+			e.RawSetString("pos", lua.LNumber(r.Pos))
+			e.RawSetString("id", lua.LString(r.Card.ID))
+			e.RawSetString("name", lua.LString(r.Card.Name))
+			out.Append(e)
+		}
+		L.Push(out)
+		return 1
+	}))
+	// take_revealed(pos) (v33): only in on_choice of a cast decision; that revealed card to the hand.
+	ctx.RawSetString("take_revealed", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "take_revealed(pos)", 1)
+		if hook != hookChoice || trigger != cards.TriggerCast {
+			L.RaiseError("take_revealed is only allowed in %s of a cast decision, not in %s", hookChoice, shown)
+		}
+		pos := intArg(L, "take_revealed", 1, "pos", 0, engine.MaxReveal-1)
+		if err := api.TakeRevealed(pos); err != nil {
+			L.RaiseError("take_revealed: %v", err)
+		}
+		return 0
+	}))
 	// destroy_all_monsters (v30, EFX-055 Cataclysm): only in on_cast; returns the number destroyed.
 	ctx.RawSetString("destroy_all_monsters", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "destroy_all_monsters()", 0)

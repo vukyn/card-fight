@@ -19,8 +19,11 @@ export type BoardEffect =
 	/** The owner's HP rose by `amount` (an effect): a `+N` rises from their HP box. */
 	| { kind: "heal"; at: HpAnchor; amount: number }
 	| { kind: "destroy"; from: CursorPos; owner: EffectOwner; card: Card }
-	/** `card` is set only for your own draw; the opponent's stays face down. */
-	| { kind: "draw"; owner: EffectOwner; card?: Card }
+	/**
+	 * `card` is set only for your own draw; the opponent's stays face down. A searched card (EFX-055) is a draw
+	 * face up for both, and `handIdx` is where it was inserted in the hand, sent only to its owner (absent: the end).
+	 */
+	| { kind: "draw"; owner: EffectOwner; card?: Card; handIdx?: number }
 	/**
 	 * A card summoned from its owner's hand into the field slot `to`. `handIdx` / `handCount`
 	 * (its place in your hand before the summon) are set only for your own summon.
@@ -130,7 +133,8 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				break;
 			case "search":
 				// A searched card flies into the hand like a draw, face up for both: the event shows it (EFX-055).
-				effects.push({ kind: "draw", owner, card: entry.card });
+				// It lands at a random place, like a Thu hồi return: `hand_idx`, sent only to its owner (EFX-021).
+				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx });
 				break;
 			case "shuffle":
 				effects.push({ kind: "shuffle", owner });
@@ -218,7 +222,7 @@ interface Arrival {
 
 /**
  * The arrivals of `owner`'s hand in effect order. A draw takes the end of the hand; a Thu hồi
- * return goes to its `handIdx` (the end when unknown) and pushes every earlier arrival at or
+ * return or a searched card goes to its `handIdx` (the end when unknown) and pushes every earlier arrival at or
  * after that place one to the right. The hand starts as `handLength - arrivals` cards. The i-th
  * draw of the step, either seat, waits i × DRAW_STAGGER_MS; a return leaves at once.
  */
@@ -238,7 +242,8 @@ function arrivalsOf(effects: BoardEffect[], owner: EffectOwner, handLength: numb
 	const start = handLength - arrivals.length;
 	arrivals.forEach((arrival, order) => {
 		const end = start + order;
-		const at = arrival.effect.kind === "return" && arrival.effect.handIdx !== undefined ? Math.min(Math.max(arrival.effect.handIdx, 0), end) : end;
+		const placed = arrival.effect.kind === "return" || arrival.effect.kind === "draw" ? arrival.effect.handIdx : undefined;
+		const at = placed !== undefined ? Math.min(Math.max(placed, 0), end) : end;
 		for (let earlier = 0; earlier < order; earlier++) if (arrivals[earlier].idx >= at) arrivals[earlier].idx++;
 		arrival.idx = at;
 	});
