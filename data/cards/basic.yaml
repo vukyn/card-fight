@@ -38,7 +38,7 @@ cards:
       script: slime.lua
       list:
         - trigger: destroyed
-          text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
+          text: "có thể Triệu hồi ĐB 1 {card:slime_token} (ATK 1 / DEF 1)."
   - id: wolf_pup
     no: 3
     name: Wolf Pup
@@ -58,7 +58,7 @@ cards:
       script: wolf_pup.lua
       list:
         - trigger: destroyed
-          text: "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
+          text: "Triệu hồi ĐB 1 {card:wolf_pup} khác từ deck."
   - id: elf_archer
     no: 4
     name: Elf Archer
@@ -140,7 +140,7 @@ cards:
         - trigger: kill
           text: "+1 counter Ác (tối đa 2)."
         - trigger: per_turn
-          text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck."
+          text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB {card:elite_swordsman} (Thiện) hoặc {card:dark_knight} (Ác) từ tay hoặc deck."
   - id: shadow_assassin
     no: 8
     name: Shadow Assassin
@@ -175,7 +175,7 @@ cards:
       script: stone_golem.lua
       list:
         - trigger: destroyed
-          text: "Triệu hồi ĐB 2 token \"Rubble\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+          text: "Triệu hồi ĐB 2 token \"{card:rubble_token}\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
   - id: forest_guardian
     no: 10
     name: Forest Guardian
@@ -208,7 +208,7 @@ cards:
       script: dragon_egg.lua
       list:
         - trigger: destroyed
-          text: "Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."
+          text: "Triệu hồi ĐB {card:dragon_whelp} từ tay hoặc deck."
     printings:
       - style: normal
         image: dragon_egg.webp
@@ -293,7 +293,7 @@ cards:
       script: elite_swordsman.lua
       list:
         - trigger: destroyed
-          text: "Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck."
+          text: "Triệu hồi ĐB 1 {card:squire} từ tay, mộ hoặc deck."
         - trigger: on_field
           text: "+1 ATK cho mọi quái khác của bạn."
     printings:
@@ -327,7 +327,7 @@ cards:
         - trigger: kill
           text: "+1 counter Trưởng thành (tối đa 2)."
         - trigger: per_turn
-          text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck."
+          text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB {card:legendary_dragon} từ tay hoặc deck."
   - id: dark_knight
     no: 17
     name: Dark Knight
@@ -522,7 +522,7 @@ cards:
       script: dragon_matriarch.lua
       list:
         - trigger: per_turn
-          text: "Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ."
+          text: "Triệu hồi ĐB 1 {card:dragon_egg} từ tay hoặc deck ở thế Phòng thủ."
     printings:
       - style: normal
         image: dragon_matriarch.webp
@@ -632,7 +632,7 @@ cards:
       script: knights_page.lua
       list:
         - trigger: destroyed
-          text: "Triệu hồi ĐB 1 Squire từ deck."
+          text: "Triệu hồi ĐB 1 {card:squire} từ deck."
     printings:
       - style: normal
         image: knights_page.webp
@@ -727,7 +727,7 @@ cards:
       script: baby_goblin.lua
       list:
         - trigger: summoned
-          text: "Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck."
+          text: "Triệu hồi ĐB 1 {card:baby_goblin} khác từ tay hoặc deck."
     printings:
       - style: normal
         image: baby_goblin.webp
@@ -791,7 +791,7 @@ cards:
       script: dragon_heart.lua
       list:
         - trigger: cast
-          text: "Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành."
+          text: "Chọn 1 {card:dragon_whelp} của bạn: +1 Trưởng thành."
   - id: goblin_axe
     no: 41
     name: Goblin Axe
@@ -850,7 +850,7 @@ cards:
       script: knighting_ceremony.lua
       list:
         - trigger: cast
-          text: "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác."
+          text: "Chọn 1 {card:squire} của bạn: +1 counter Thiện hoặc Ác."
   - id: celestial_dragonkin
     no: 44
     name: Celestial Dragonkin
@@ -879,7 +879,7 @@ cards:
       atk: 1
       faction: dragon
       sacrifice_weight: { id: dragon_egg, weight: 2 }
-    text: "Mọi quái Phe Rồng trên sân +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế."
+    text: "Mọi quái Phe Rồng trên sân +1 ATK. {card:dragon_egg} của bạn tính là 2 vật hiến tế."
     printings:
       - style: normal
         image: dragon_sanctuary.webp
