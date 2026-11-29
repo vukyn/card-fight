@@ -95,6 +95,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "search":
 			// An effect put a card from the deck into the hand, shown to both seats (EFX-055, Wayfinding).
 			return line(who, plain(" lấy "), name, plain(" từ deck lên tay"));
+		case "reveal":
+			// An effect turned a deck card face up for both seats (EFX-055, Fortune Reading); `detail` is its position.
+			return line(who, plain(" lật lá đầu deck: "), name);
 		case "turn_start":
 			return line(plain(`Lượt ${e.turn} - `), who);
 		case "summon":

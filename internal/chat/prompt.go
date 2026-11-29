@@ -50,6 +50,7 @@ func who(m *match.Match, p engine.PlayerID) string {
 
 var eventVerbs = map[engine.EventType]string{
 	engine.EvShuffle:      "xào bài",
+	engine.EvReveal:       "lật lá đầu deck",
 	engine.EvCoinToss:     "thắng tung đồng xu",
 	engine.EvOrder:        "chọn thứ tự",
 	engine.EvFirstPlayer:  "đi trước",

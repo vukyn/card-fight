@@ -59,6 +59,8 @@ describe("describeEvent", () => {
 		["return", ev({ type: "return", card: slime, slot: 1 }), 0, "Slime trở về tay"],
 		["lock", ev({ type: "lock", player: 1, card: slime, slot: 0, detail: "attack" }), 0, "Slime bị trói: không tấn công được lượt tới"],
 		["mill (EFX-055)", ev({ type: "mill", player: 1, card: slime }), 0, "Claude đưa Slime từ deck xuống mộ"],
+		["reveal mine (EFX-055)", ev({ type: "reveal", player: 0, card: slime, detail: "0" }), 0, "Bạn lật lá đầu deck: Slime"],
+		["reveal theirs (EFX-055)", ev({ type: "reveal", player: 1, card: slime, detail: "1" }), 0, "Claude lật lá đầu deck: Slime"],
 		["search (EFX-055)", ev({ type: "search", player: 0, card: slime }), 0, "Bạn lấy Slime từ deck lên tay"],
 		["ward (EFX-055)", ev({ type: "ward", player: 1, card: slime, slot: 0 }), 0, "Slime miễn phá huỷ bởi hiệu ứng: không bị phá"],
 		["game_start", ev({ type: "game_start" }), 0, "Bắt đầu ván"],

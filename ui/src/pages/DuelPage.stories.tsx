@@ -1793,3 +1793,44 @@ export const FullSpellRow: Story = {
 	},
 };
 
+
+/**
+ * Claude casts Fortune Reading (EFX-055): the top three cards of its deck are shown to both seats while
+ * its choice is open (`revealed`, the `reveal` log lines), then the answer takes one and the overlay is gone.
+ */
+export const FortuneReadingReveal: Story = {
+	play: async ({ canvasElement }) => {
+		const reading: Card = { id: "fortune_reading", name: "Fortune Reading", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Lật 3 lá đầu deck của bạn, lấy 1 lá Môi trường trong đó lên tay." }] };
+		const top = [card("slime"), card("wolf_pup"), card("slime")];
+		const revealing: PlayerView = {
+			...claudeSummoned,
+			actor: 1,
+			decision: { decider: 1, card: reading, trigger: "cast", options: [{ id: "top:1", label: "Wolf Pup" }, { id: "skip", label: "Bỏ qua" }] },
+			opponent: { ...claudeSummoned.opponent, revealed: top.map((revealed, pos) => ({ pos, card: revealed })) },
+		};
+		const answered: PlayerView = { ...claudeSummoned, opponent: { ...claudeSummoned.opponent, revealed: undefined } };
+		await connect(snapshot(claudeSummoned, []));
+		step(
+			[
+				ev(90, { turn: 4, player: 1, type: "cast", card: reading, detail: "instant" }),
+				ev(91, { turn: 4, player: 1, type: "effect", detail: "cast", card: reading }),
+				...top.map((revealed, pos) => ev(92 + pos, { turn: 4, player: 1, type: "reveal", card: revealed, detail: String(pos) })),
+			],
+			revealing,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		const overlay = () => canvasElement.ownerDocument.querySelector<HTMLElement>("[data-reveal-overlay]");
+		await waitFor(() => expect(overlay()).not.toBeNull());
+		await expect(overlay()).toHaveAttribute("data-reveal-who", "opponent");
+		await expect(overlay()).toHaveAttribute("data-reveal-count", "3");
+		await expect(overlay()).toHaveTextContent("Claude lật 3 lá đầu deck");
+		await expect([...overlay()!.querySelectorAll("[data-reveal-pos]")].map((element) => element.getAttribute("data-reveal-pos"))).toEqual(["0", "1", "2"]);
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Claude lật lá đầu deck: Wolf Pup"));
+
+		step([ev(95, { turn: 4, player: 1, type: "search", card: top[1] })], answered, []);
+		await userEvent.keyboard(" ");
+		await waitFor(() => expect(overlay()).toBeNull());
+	},
+};
