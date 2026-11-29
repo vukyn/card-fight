@@ -81,7 +81,8 @@ func TestEquipTriggerFiresOnBattleDestroy(t *testing.T) {
 			got = append(got, string(e.Type)+":"+e.Card.ID+":"+e.Zone+":"+e.Detail)
 		}
 	}
-	want := []string{"destroy:u::", "effect:seed0:0:equip_destroyed", "heal:seed0::", "destroy:seed0:0:"}
+	// The equip's destroy comes before its effect event (RUL-018 OC5).
+	want := []string{"destroy:u::", "destroy:seed0:0:", "effect:seed0:0:equip_destroyed", "heal:seed0::"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("events %v, want %v", got, want)
 	}
@@ -117,6 +118,7 @@ func TestEquipTriggerNotOnSacrificeOrReturn(t *testing.T) {
 func TestEquipTriggerSelfDestructAndDirectDestroy(t *testing.T) {
 	g, fx := equipDuel(t, 9, 0, nil, 0)
 	g.selfDestruct(1, 0, SDOwnTurnEnd)
+	g.resolveQueued() // outside Apply, the raised trigger resolves at an explicit checkpoint
 	if len(fx.calls) != 1 {
 		t.Fatalf("self-destruct calls %+v", fx.calls)
 	}
@@ -125,6 +127,7 @@ func TestEquipTriggerSelfDestructAndDirectDestroy(t *testing.T) {
 	g.spells[1][2] = &SpellSlot{Card: seedCard("seed2"), EquipTo: 0}
 	fx.handled["seed2"] = true
 	g.destroy(1, 0)
+	g.resolveQueued()
 	if len(fx.calls) != 2 || fx.calls[1].equip != "seed2" {
 		t.Fatalf("destroy calls %+v", fx.calls)
 	}
@@ -151,7 +154,8 @@ func TestTwoEquipTriggersInZoneOrder(t *testing.T) {
 			got = append(got, string(e.Type)+":"+e.Zone)
 		}
 	}
-	if !slices.Equal(got, []string{"effect:0", "destroy:0", "effect:2", "destroy:2"}) {
+	// Both equips leave first, then their hooks run in zone order (RUL-018 OC5).
+	if !slices.Equal(got, []string{"destroy:0", "destroy:2", "effect:0", "effect:2"}) {
 		t.Fatalf("order %v", got)
 	}
 }
@@ -186,7 +190,8 @@ func TestEquipHookSeesNoLaterEquipOnTheSlot(t *testing.T) {
 }
 
 // TestEquipTriggerBeforeMonsterEffects (EFX-053): order step 3, the destroyed monster's own Bị phá
-// and Xuống mộ run after its equips' hooks and their destroy events.
+// and Xuống mộ run after its equips' hooks and their destroy events. Since RUL-018 (OC5) every
+// destroy event comes before the first effect event.
 func TestEquipTriggerBeforeMonsterEffects(t *testing.T) {
 	defender := unit(0, 0, StanceAttack, 1)
 	defender.Card.Effects = []Effect{{Trigger: "destroyed", Text: "x"}, {Trigger: "graveyard", Text: "y"}}
@@ -200,7 +205,7 @@ func TestEquipTriggerBeforeMonsterEffects(t *testing.T) {
 			got = append(got, string(e.Type)+":"+e.Card.ID+":"+e.Zone+":"+e.Detail)
 		}
 	}
-	want := []string{"destroy:u::", "effect:seed0:0:equip_destroyed", "destroy:seed0:0:", "effect:u::destroyed", "effect:u::graveyard"}
+	want := []string{"destroy:u::", "destroy:seed0:0:", "effect:seed0:0:equip_destroyed", "effect:u::destroyed", "effect:u::graveyard"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("events %v, want %v", got, want)
 	}

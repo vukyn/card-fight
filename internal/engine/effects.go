@@ -1240,25 +1240,26 @@ func (a effectAPI) Heal(n int) int {
 	return gained
 }
 
-// onHealTriggers runs the heal effect of each of owner's field monsters with trigger heal, in
-// slot order, tokens skipped. A unit that left the field meanwhile is skipped, and game over
-// stops it. Nothing runs, and no effect event is logged, unless Effects implements HealEffects.
+// onHealTriggers raises the heal effect of each of owner's field monsters with trigger heal, in
+// slot order, tokens skipped; they resolve at the next checkpoint, after the effect that healed
+// (OC1). A unit that left its slot by then is skipped, and game over stops it. Nothing runs, and no effect event is logged, unless Effects implements HealEffects.
 func (g *Game) onHealTriggers(owner PlayerID, amount int) {
 	h, ok := g.effects.(HealEffects)
-	if !ok {
+	if !ok || g.over {
 		return
 	}
-	units := slices.Clone(g.fields[owner])
-	for slot, u := range units {
-		if g.over {
-			return
-		}
-		if u == nil || g.fields[owner][slot] != u || u.Card.Token || !u.Card.HasTrigger(TriggerHeal) || !g.effects.Handles(u.Card.ID) {
+	for slot, u := range g.fields[owner] {
+		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerHeal) || !g.effects.Handles(u.Card.ID) {
 			continue
 		}
-		c, s := u.Card, slot
-		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Slot: &s, Detail: TriggerHeal})
-		h.OnHeal(effectAPI{g: g, hook: hookHeal, owner: owner, card: c, slot: slot, unit: u, trigger: TriggerHeal}, owner, c, amount)
+		c, s, u := u.Card, slot, u
+		g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: TriggerHeal, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
+			if g.over || g.fields[owner][s] != u {
+				return
+			}
+			g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Slot: &s, Detail: TriggerHeal})
+			h.OnHeal(effectAPI{g: g, hook: hookHeal, owner: owner, card: c, slot: s, unit: u, trigger: TriggerHeal}, owner, c, amount)
+		}})
 	}
 }
 

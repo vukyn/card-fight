@@ -244,7 +244,8 @@ func TestBattleLossFiresDestroyedThenGraveyard(t *testing.T) {
 			seq = append(seq, e.Detail+" "+e.Card.ID)
 		}
 	}
-	want := []string{"destroy b_graveyard", "graveyard b_graveyard", "destroy a_destroyed", "destroyed a_destroyed"}
+	// A tie: both leave the field before either's effects run, the defender's first (RUL-018 OC3).
+	want := []string{"destroy b_graveyard", "destroy a_destroyed", "graveyard b_graveyard", "destroyed a_destroyed"}
 	if !reflect.DeepEqual(seq, want) {
 		t.Fatalf("log %v, want %v", seq, want)
 	}

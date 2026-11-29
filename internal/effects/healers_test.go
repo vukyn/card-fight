@@ -233,8 +233,8 @@ func TestTreantSacrificesToken(t *testing.T) {
 	}
 }
 
-// The sacrificed Goblin Scout's Xuống mộ fires before the Treant heals: sacrifice, then its
-// effect and draw, then the heal. (No shipped Xuống mộ offers a decision, so the "decision opens
+// The sacrificed Goblin Scout's Xuống mộ fires once the Treant's hook has finished (RUL-018 OC1):
+// sacrifice, then the heal, then its effect and draw. (No shipped Xuống mộ offers a decision, so the "decision opens
 // after the Treant decision closes" case has no real card to run on.)
 func TestTreantSacrificedGraveyardEffectFires(t *testing.T) {
 	pool, r := loadReal(t)
@@ -251,7 +251,7 @@ func TestTreantSacrificedGraveyardEffectFires(t *testing.T) {
 	iEff := index(func(e engine.Event) bool { return e.Type == engine.EvEffect && e.Detail == "graveyard" })
 	iDraw := index(func(e engine.Event) bool { return e.Type == engine.EvDraw })
 	iHeal := index(func(e engine.Event) bool { return e.Type == engine.EvHeal })
-	if iSac < 0 || iEff < 0 || iDraw < 0 || iHeal < 0 || !(iSac < iEff && iEff < iDraw && iDraw < iHeal) {
+	if iSac < 0 || iEff < 0 || iDraw < 0 || iHeal < 0 || !(iSac < iHeal && iHeal < iEff && iEff < iDraw) {
 		t.Fatalf("order sacrifice %d, effect %d, draw %d, heal %d in %v", iSac, iEff, iDraw, iHeal, eventTypes(evs))
 	}
 	v := g.View(0)

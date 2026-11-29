@@ -177,7 +177,7 @@ func (g *Game) answerTrap(id string) {
 	if len(redirect) == 1 && !g.over {
 		retarget(pa, redirect[0], g.fields[owner][redirect[0]])
 	}
-	g.resumeAttack(pa)
+	g.then(func(g *Game) { g.resumeAttack(pa) })
 }
 
 // cancelAttack ends the paused attack without resolving it (EFX-034): the attacker, if it is still
@@ -240,7 +240,7 @@ func (g *Game) answerRedirect(id string) {
 			retarget(pa, s, u)
 		}
 	}
-	g.resumeAttack(pa)
+	g.then(func(g *Game) { g.resumeAttack(pa) })
 }
 
 // retarget makes the paused attack hit the defender's unit u in slot s instead.
@@ -250,7 +250,7 @@ func retarget(pa *pendingAttack, s int, u *Unit) {
 
 // resumeAttack resolves the paused attack with the trap's modifier if the units it names are
 // still in their slots and the game is not over; otherwise it is dropped and the attacker keeps
-// its attack.
+// its attack. The answers schedule it as a step, so it runs with the rest of the action.
 func (g *Game) resumeAttack(pa *pendingAttack) {
 	opp := other(pa.player)
 	if g.over || g.fields[pa.player][pa.ai] != pa.atk || (!pa.direct && g.fields[opp][pa.ti] != pa.def) {

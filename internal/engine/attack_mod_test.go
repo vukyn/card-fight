@@ -126,8 +126,9 @@ func TestAttackModNotStored(t *testing.T) {
 	}
 }
 
-// TestAttackModEvents: the attack event carries the modifier, the Khi tấn công effect event
-// follows it, and both come before the battle's damage and destroy.
+// TestAttackModEvents: the Khi tấn công effect event follows the attack event and carries the
+// modifier (RUL-018 OC4, Ruling 5: the attack event no longer does), and both come before the
+// battle's damage and destroy.
 func TestAttackModEvents(t *testing.T) {
 	g, _ := knightDuel(t, AttackMod{TargetATK: -2, TargetDEF: -2}, unit(6, 4, StanceAttack, 1))
 	before := len(g.log)
@@ -137,14 +138,14 @@ func TestAttackModEvents(t *testing.T) {
 	for _, e := range evts {
 		got = append(got, e.Type)
 	}
-	if len(evts) < 4 || evts[0].Type != EvAttack || evts[0].Mod != "-2/-2" || !isAttackEffect(evts[1]) || evts[2].Type != EvDamage || evts[3].Type != EvDestroy {
-		t.Fatalf("events %v (%+v), want attack (mod -2/-2), effect attack, damage, destroy ...", got, evts)
+	if len(evts) < 4 || evts[0].Type != EvAttack || evts[0].Mod != "" || !isAttackEffect(evts[1]) || evts[1].Mod != "-2/-2" || evts[2].Type != EvDamage || evts[3].Type != EvDestroy {
+		t.Fatalf("events %v (%+v), want attack, effect attack (mod -2/-2), damage, destroy ...", got, evts)
 	}
 	// A zero modifier fires the effect but leaves no mod.
 	g, _ = knightDuel(t, AttackMod{}, unit(6, 4, StanceAttack, 1))
 	before = len(g.log)
 	mustApply(t, g, agent, "attack:0:0")
-	if e := g.log[before]; e.Type != EvAttack || e.Mod != "" || !isAttackEffect(g.log[before+1]) {
+	if e := g.log[before]; e.Type != EvAttack || e.Mod != "" || !isAttackEffect(g.log[before+1]) || g.log[before+1].Mod != "" {
 		t.Fatalf("zero modifier: %+v", g.log[before:])
 	}
 }

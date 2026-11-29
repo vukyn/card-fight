@@ -49,6 +49,15 @@ type Game struct {
 	// activation's. An activation is legal only with no decision open or queued, so every older
 	// source is spent by then and is dropped.
 	graveSrcs []*graveSource
+	// pending is the rest of the current action, front first (steps.go); it waits while a
+	// decision is open and goes on after the answer.
+	pending []step
+	// triggers are the raised triggered effects waiting for the next checkpoint, front first.
+	triggers []*link
+	// chain is the open chain, bottom first.
+	chain []*link
+	// collect is non-nil while a chain resolves: links raised meanwhile go there.
+	collect *[]*link
 
 	rng *rand.Rand
 	log []Event

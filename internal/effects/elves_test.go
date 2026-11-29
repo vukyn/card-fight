@@ -107,7 +107,7 @@ func TestElfArcherBreaksDefenseWall(t *testing.T) {
 	evs := mustApply(t, g, 0, "attack:0:0")
 	var mod string
 	for _, e := range evs {
-		if e.Type == engine.EvAttack {
+		if e.Type == engine.EvEffect && e.Detail == engine.TriggerAttack { // RUL-018 OC4: the mod rides on effect(attack)
 			mod = e.Mod
 		}
 	}

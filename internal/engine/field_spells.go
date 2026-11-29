@@ -13,7 +13,8 @@ const ZoneEnv = "env"
 // detaches the unit's equips, cause before effect: all of them are detached at once, then each
 // goes to its owner's graveyard with a destroy event, in ascending spell slot order. onEquip, when
 // not nil, runs for each such equip just before it leaves (destroy passes it to fire Khi quái được
-// gắn bị phá, EFX-048). It returns the unit that left.
+// gắn bị phá, EFX-048: it raises the trigger, which resolves at the next checkpoint). It returns
+// the unit that left.
 func (g *Game) leaveField(p PlayerID, slot int, announce func(), onEquip func(z int, equip Card)) *Unit {
 	u := g.fields[p][slot]
 	g.fields[p][slot] = nil
@@ -36,17 +37,23 @@ func (g *Game) leaveField(p PlayerID, slot int, announce func(), onEquip func(z 
 	return u
 }
 
-// fireEquipDestroyed runs an equip's Khi quái được gắn bị phá effect (EFX-048) when it lists the
-// trigger, its script is loaded and the game is not over: an effect event with its zone, then
-// EquipEffects.OnEquipDestroyed with a Bị phá API and no source unit.
+// fireEquipDestroyed raises an equip's Khi quái được gắn bị phá effect (EFX-048) when it lists
+// the trigger, its script is loaded and the game is not over. When it resolves (game not over) it
+// emits an effect event with its zone, then runs EquipEffects.OnEquipDestroyed with a Bị phá API
+// and no source unit. The equip has already left its zone by then (OC5).
 func (g *Game) fireEquipDestroyed(owner PlayerID, z int, equip Card) {
 	ee, ok := g.effects.(EquipEffects)
 	if !ok || g.over || !equip.HasTrigger(TriggerEquipDestroyed) || !g.effects.Handles(equip.ID) {
 		return
 	}
 	c := equip
-	g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Zone: strconv.Itoa(z), Detail: TriggerEquipDestroyed})
-	ee.OnEquipDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c, slot: -1, trigger: TriggerEquipDestroyed}, owner, c)
+	g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: TriggerEquipDestroyed, slot: -1, zone: z, resolve: func(g *Game) {
+		if g.over {
+			return
+		}
+		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Zone: strconv.Itoa(z), Detail: TriggerEquipDestroyed})
+		ee.OnEquipDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c, slot: -1, trigger: TriggerEquipDestroyed}, owner, c)
+	}})
 }
 
 // destroySpellZone is the one path that removes a spell card from p's Phép/Bẫy slot z (a zone

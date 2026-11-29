@@ -88,6 +88,14 @@ func (g *Game) answerSummonTrap(id string) {
 		g.spells[owner][z] = nil
 		g.toGraveyard(owner, c)
 	}
+	g.then(func(g *Game) { g.resumeSummon(ps, result) })
+}
+
+// resumeSummon is the rest of a paused Triệu hồi thường, run as a step after the window's answer:
+// the trap's result applies to the summoned unit if it is still in its slot and the game is not
+// over, its effects resolve (checkpoint), and a unit still on the field gets its Khi được Triệu
+// hồi thường.
+func (g *Game) resumeSummon(ps *pendingSummon, result SummonTrapResult) {
 	if !g.over && g.fields[ps.player][ps.slot] == ps.unit {
 		switch result.Action {
 		case SummonTrapReturn:
@@ -96,7 +104,7 @@ func (g *Game) answerSummonTrap(id string) {
 			g.destroyByEffect(ps.player, ps.slot)
 		}
 	}
-	g.fireSummoned(ps.player, ps.slot, ps.unit)
+	g.then(stepCheckpoint, func(g *Game) { g.fireSummoned(ps.player, ps.slot, ps.unit) })
 }
 
 // returnToHand sends p's unit in slot to a random position of p's hand: not a destroy (no Bị

@@ -152,7 +152,8 @@ func TestSacrificeSelfThenSummonSameSlot(t *testing.T) {
 	if len(errs) != 2 || errs[0] != nil || errs[1] != nil {
 		t.Fatalf("errs %v", errs)
 	}
-	want := []string{"sacrifice", "effect(graveyard)", "summon(attack)"}
+	// The answer hook finishes (the summon) before the Xuống mộ it caused (RUL-018 OC1).
+	want := []string{"sacrifice", "summon(attack)", "effect(graveyard)"}
 	if got := typesOf(evs, EvSacrifice, EvEffect, EvSummon, EvDestroy); !reflect.DeepEqual(got, want) {
 		t.Fatalf("events %v, want %v", got, want)
 	}

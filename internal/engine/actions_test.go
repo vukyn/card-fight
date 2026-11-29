@@ -14,6 +14,14 @@ func mustApply(t *testing.T, g *Game, p PlayerID, id string) []Event {
 	if err != nil {
 		t.Fatalf("Apply(%s): %v", id, err)
 	}
+	// Between actions nothing is left half done (RUL-018): pending steps only wait on an open
+	// decision, and a chain is open only while a decision is.
+	if len(g.pending) != 0 && g.decision == nil && !g.over {
+		t.Fatalf("Apply(%s): %d steps pending with no decision open", id, len(g.pending))
+	}
+	if len(g.chain) != 0 && g.decision == nil {
+		t.Fatalf("Apply(%s): chain of %d open with no decision", id, len(g.chain))
+	}
 	return ev
 }
 
