@@ -15,7 +15,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - Một lượt có 5 phase theo thứ tự: `draw → main1 → battle → main2 → end`. Phase hiện tại nằm ở `view.phase`.
 - **Draw** (engine tự chạy): rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
   {{if .Rules.FirstPlayerDrawsTurn1}}**Người đi trước cũng rút ở lượt 1.**{{else}}**Người đi trước không rút ở lượt 1.**{{end}} Tự sang Main 1.
-- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `set:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
+- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `set:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle` (và không có sau khi bạn dùng Blood Resurrection trong lượt đó).**
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
     {{if .Rules.SummonedCanAttack}}**Lá vừa summon ở thế Tấn công được tấn công ngay**{{else}}**Lá vừa summon không tấn công được trong lượt đó**{{end}} (lượt 1 không có Battle).
@@ -155,6 +155,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
   - Gust (tức thì): chỉ tung được khi trên sân có bất kỳ lá Phép/Bẫy hoặc Môi trường nào. Nó mở quyết định **công khai** liệt kê mọi lá đó (`choose:p<người>:<ô>`, nhãn "(của bạn)" / "(đối thủ)"; nhãn của mọi quyết định luôn viết từ góc nhìn của người quyết định, nên "(của bạn)" trong câu trả lời của người chơi là lá của người chơi), không có bỏ qua; lá được chọn bị phá, có thể là lá của chính bạn. Sự kiện `destroy` của lá Phép mang `zone` ("0"-"2" hoặc "env").
   - Lucky Rummage (`lucky_rummage`, "Bỏ 1 lá trên tay, rồi rút 2 lá."): chỉ tung được khi trên tay còn ít nhất 1 lá khác. Nó mở một quyết định **riêng tư** liệt kê các lá trên tay bạn (`choose:<id lá>`); lá bạn chọn bị bỏ, rồi bạn rút 2 lá. Không có lựa chọn bỏ qua.
   - Dragon Tomb (`dragon_tomb`, Long Mộ, "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."): chỉ tung được khi HP của bạn lớn hơn 3, mộ của bạn có quái Phe Rồng và field của bạn còn ô trống. Tung là trả 3 HP ngay, rồi mở hai bước **công khai** (mộ là công khai), không có bỏ qua: chọn lá trong mộ (`choose:<id lá>`, mỗi tên một lựa chọn), rồi chọn ô và thế (`choose:attack:<ô>` hoặc `choose:defense:<ô>`). Lá đó lên field theo luật Triệu hồi ĐB.
+  - Blood Resurrection (`blood_resurrection`, Huyết Tế Hồi Sinh, lá Phép Dùng ngay): chỉ dùng được trong Main 1, khi HP của bạn lớn hơn 5, field còn ô trống và mộ của bạn có quái Triệu hồi ĐB được (lá `Chỉ Triệu hồi thường` thì không). Tung xong, `to_battle` biến mất khỏi `legal` cho đến hết lượt này (bạn vẫn đổi thế, kích hoạt và `end_turn` được). Các bước đều **công khai**, bước đầu không có bỏ qua: chọn lá trong mộ (`choose:<id lá>`), rồi ô và thế (`choose:attack:<ô>` hoặc `choose:defense:<ô>`); mỗi lần hồi sinh trả 5 HP lúc đặt quái xuống. Sau lá đầu, nếu HP vẫn lớn hơn 5, còn ô trống và còn quái trong mộ, bạn được hỏi lá thứ hai là tuỳ chọn (có `choose:skip`).
   - Quy ước chữ: "trên sân" là field của cả hai người chơi; chỉ "trên sân của bạn" mới là phía của chủ lá.
   - Vẫn giữ nguyên quy tắc: không nêu tên lá chưa chơi trên tay hay trong deck, kể cả lá bị bỏ bởi Lucky Rummage.
 - **Lá Bẫy**: lá có `type: trap`, không phải quái. Úp xuống, nằm trong ô Phép/Bẫy cho tới khi kích hoạt. `trigger` của nó là `attacked` (Khi bị tấn công) hoặc `opp_summon` (Khi đối thủ Triệu hồi thường).
@@ -187,7 +188,7 @@ Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt 
 - `stance:<field>` — đổi stance lá ở ô `<field>` trên field của bạn.
 - `attack:<a>:<t>` — lá ở ô `<a>` của bạn tấn công lá ở ô `<t>` của đối thủ.
 - `attack:<a>:direct` — lá ở ô `<a>` đánh thẳng vào HP đối thủ (khi field đối thủ không còn lá nào; quái Bay còn được đánh thẳng khi đối thủ có quái nhưng không có quái Khiêu khích).
-- `to_battle` — từ Main 1 sang Battle (không có ở lượt 1 của ván).
+- `to_battle` — từ Main 1 sang Battle (không có ở lượt 1 của ván, và không có sau khi bạn dùng Blood Resurrection).
 - `end_battle` — kết thúc Battle, sang Main 2 (vẫn summon/đổi stance được).
 - `end_turn` — kết thúc lượt (từ Main 1 / Battle / Main 2), sang End.
 - `discard:<hand>` — chỉ ở End khi tay > 5: bỏ lá thứ `<hand>` trên tay vào mộ.

@@ -25,6 +25,9 @@ type Game struct {
 	current  PlayerID
 	phase    Phase // empty only while the turn passes or before the game starts
 	summoned bool  // current player already summoned this turn
+	// noBattle is set by a spell that skips the Battle phase (SkipBattle): to_battle is not legal
+	// for the rest of the turn. drawPhase clears it at every turn start.
+	noBattle bool
 	// graveUsed holds, per player, the graveyard indices whose Dưới mộ effect was activated
 	// this turn; reset at that player's turn start.
 	graveUsed [2]map[int]bool

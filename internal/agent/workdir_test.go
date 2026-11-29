@@ -886,6 +886,25 @@ func TestPromptDragonTomb(t *testing.T) {
 	}
 }
 
+// TestPromptBloodResurrection (EFX-055 card 6): the prompt names the Main 1 only gate, the lost
+// to_battle action, the public steps and the 5 HP price per revive.
+func TestPromptBloodResurrection(t *testing.T) {
+	m := newTestMatch(t, "m-blood-resurrection")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Blood Resurrection", "Main 1", "`to_battle` biến mất khỏi `legal`", "5 HP", "lá thứ hai là tuỳ chọn"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptHiddenCards (AGT-010): the loop section limits the sentences before a play to the card
 // that play uses, never a card being set, and says hidden names are masked for the opponent.
 func TestPromptHiddenCards(t *testing.T) {

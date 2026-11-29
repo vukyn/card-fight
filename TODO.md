@@ -80,7 +80,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-052` | done | `attackLocked` no longer reads a never-locked unit as locked in turn 0, closed 2026-11-28 |
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
-| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1 and 2 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60), the rest need deck reads, field destroys, turn-wide protections, a battle-phase skip, destroy immunity or chains (`RUL-018`) |
+| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1, 2 and 6 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60, Blood Resurrection no 61), the other five need turn-wide protections, a public read of the deck's top cards or chains (`RUL-018`) |
 | `EFX-056` | open | Trên sân auras and granted keywords that pick their targets by faction, token or name; `count_own_field` counting tokens (Lạc Long Quân, Mị Nương, Lạc Tướng, Bồ Chính) |
 | `EFX-057` | open | A token with its own Đầu lượt effect that turns into other cards (Bọc Trăm Trứng hatching) |
 | `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) |
@@ -219,8 +219,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **To design:** an optional `card` (card id) on an option, set by the script (`{id, label, card}`) and validated against the pool, so `DecisionDialog` draws the face (the catalog's `CardFace`, a hover or a thumbnail per row) and the detail on focus. ⚠️ A private option's card is hidden information: the field must follow the same rule as the options (only the decider's view carries it), and `TestPrivateDecisionNoHandLeak` must cover it.
       → `internal/engine` (`ChoiceOption`, `ValidateOptions`), `internal/effects` (option tables), `ui/src/components/duel/DecisionDialog.tsx`.
 
-- [ ] `EFX-055` **Eleven faction-less cards the owner wants; cards 10, 7, 8, 1 and 2 shipped, the other six need engine work.**
-      Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). **Card 10 shipped 2026-11-29** as Wandering Scholar (`wandering_scholar`, no 56, Học Giả Lang Thang, 1/1 common): the owner chose no confirm step, which took one API widening, `sacrifice_self()` in `on_activate` as `per_turn` (Lua API v29); record in `docs/decisions.md` under `EFX-055`. Names, stats and rarities of the other ten are not given yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
+- [ ] `EFX-055` **Eleven faction-less cards the owner wants; cards 10, 7, 8, 1, 2 and 6 shipped, the other five need engine work.**
+      Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). **Card 10 shipped 2026-11-29** as Wandering Scholar (`wandering_scholar`, no 56, Học Giả Lang Thang, 1/1 common): the owner chose no confirm step, which took one API widening, `sacrifice_self()` in `on_activate` as `per_turn` (Lua API v29); record in `docs/decisions.md` under `EFX-055`. **Card 6 shipped 2026-11-29** as Blood Resurrection (`blood_resurrection`, no 61, Huyết Tế Hồi Sinh, epic, limit 1; Lua API v32); record in `docs/decisions.md` under `EFX-055`. Names, stats and rarities of the other five are not given yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
 
       | # | type | owner's text | engine today |
       | --- | --- | --- | --- |
@@ -229,7 +229,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | 3 | trap | ngăn quái bị huỷ trong lượt | needs a turn-wide "cannot be destroyed" flag on the owner's side, battle and effects |
       | 4 | trap | ngăn mọi thiệt hại vào bản thân trong lượt | needs a turn-wide "takes no damage" flag, battle and `ctx.damage` |
       | 5 | trap (counter) | khi quái đối phương kích hoạt hiệu ứng thì vô hiệu | needs chains (`RUL-018`): a trap window on the opponent's activation, and negation |
-      | 6 | spell | hiến 5 máu kéo 1 quái trong mộ lên sân (tối đa 2), nhưng sẽ mất battle phase trong lượt này | `pay_hp` in `on_cast`, `grave_cards` and `summon_card("grave", …)` exist (Dragon Tomb); needs "no battle phase this turn", `pay_hp` in `on_choice` (today only in `on_activate` and `on_cast`), and a read-only "did my side attack this turn" for `can_cast` |
+      | 6 | spell | hiến 5 máu kéo 1 quái trong mộ lên sân (tối đa 2), nhưng sẽ mất battle phase trong lượt này | **shipped 2026-11-29:** Blood Resurrection (no 61), `ctx.phase()`, `ctx.skip_battle()`, `pay_hp` in a cast choice and `grave_cards{}` (Lua API v32) |
       | 7 | spell | phá huỷ toàn bộ quái trên sân | **shipped 2026-11-29:** Cataclysm (no 57), `ctx.destroy_all_monsters()` through the effect-destroy path (Lua API v30) |
       | 8 | spell (equip) | khiên phép vô hiệu hiệu ứng đối thủ lên quái | **shipped 2026-11-29:** Arcane Ward (no 58), equip `immune_effect_destroy: true`, read by `destroyByEffect` |
       | 9 | trap | vô hiệu eff của 1 lá bất kỳ, xong đối phương được rút 1 lá | needs chains (`RUL-018`) and negation of any card's effect |
@@ -238,7 +238,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Owner decisions (2026-11-28):**
       - **Chains are wanted** ("bổ sung chain"), filed as `RUL-018`. Cards 5 and 9 need them, and so do cards 3 and 4 against an effect.
-      - **Card 6:** revive **up to 2** monsters from the graveyard, **any monster** (no faction or name filter), paying **5 HP as each one is picked** (at most 10); the battle phase is lost this turn. It cannot be cast in Main 2 once the turn has battled ("vào battle phase mà battle rồi thì ko dc kích nữa ở main 2").
+      - **Card 6:** revive **up to 2** monsters from the graveyard, **any monster** (no faction or name filter), paying **5 HP as each one is picked** (at most 10); the battle phase is lost this turn. It cannot be cast in Main 2 once the turn has battled ("vào battle phase mà battle rồi thì ko dc kích nữa ở main 2"). (superseded 2026-11-29: Main 1 only, below)
+      - **Card 6, Main 1 only (owner 2026-11-29):** it cannot be cast in Main 2 at all, so the open question of a battle phase entered with no attack is closed.
       - **Card 1:** the milled monster's Xuống mộ fires (it reaches the graveyard through `toGraveyard`).
       - **Card 2:** the searched environment is shown to the opponent.
       - **Cards 3 and 4:** they cover effects as well as battle. During a battle they must fire before the damage is computed (the owner cites Yu-Gi-Oh!'s Waboku); the `attacked` window already opens before anything of the attack. Against an effect they need a chain window (`RUL-018`).
@@ -246,8 +247,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **Card 8:** an equip; the equipped monster is not destroyed by **destroy** effects, whoever plays them: card 7 spares it even when its own controller casts card 7 ("bảo vệ dc lá 7 dù ai dùng").
       - **Card 11:** not castable with fewer than 3 cards in the deck.
 
-      **Proposed build order (mine):** 10, 7, 8, 1 and 2 (shipped); then 6 (one engine rule); then 11 (a public read of the deck's top cards on top of the v31 deck API); then 3 and 4 in the attack window; last 5 and 9, and 3 and 4 against effects, after `RUL-018`.
-      ⚠️ **Card 6 in Main 2 after a battle phase with no attack.** The owner's rule bars Main 2 only once the turn has battled. A turn that enters the battle phase, attacks with nothing and casts card 6 in Main 2 loses nothing. Confirm when it is built, if that reading holds.
+      **Proposed build order (mine):** 10, 7, 8, 1, 2 and 6 (shipped); then 11 (a public read of the deck's top cards on top of the v31 deck API); then 3 and 4 in the attack window; last 5 and 9, and 3 and 4 against effects, after `RUL-018`.
       Each card needs a name (English, with `name_vi`), stats or rarity, art and its prompt record.
       → `internal/effects/sandbox.go` (the `ctx` API), `internal/engine` (`trap.go`, `phase.go`, `battle.go`), `data/cards/basic.yaml`, `data/cards/effects/`.
 

@@ -78,6 +78,9 @@ type recAPI struct {
 	maxHP      int   // MaxHP's answer
 	maxField   int   // MaxField's answer
 
+	phase   engine.Phase // Phase's answer
+	skipped int          // SkipBattle calls
+
 	discarded  []string // id per Discard call that succeeded
 	discardErr error    // Discard's error, when set
 	damaged    []int    // n per Damage call
@@ -88,6 +91,13 @@ type recAPI struct {
 	graveMatch []engine.Presence // the filter per GraveCards call
 	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
 	destroyErr error             // DestroySpell's error, when set
+}
+
+func (a *recAPI) Phase() engine.Phase { return a.phase }
+
+func (a *recAPI) SkipBattle() error {
+	a.skipped++
+	return nil
 }
 
 func (a *recAPI) PayHP(n int) error {

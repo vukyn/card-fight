@@ -84,15 +84,20 @@ import (
 // Lua API v27: v26 plus two keys of an attacked trap's on_trigger result (EFX-034): cancel = true
 // cancels the attack (it counts as made, nothing of it runs) and attacker_stance = "defense",
 // only with cancel, sends the attacker to Phòng thủ. A cancel takes no attacker_atk and no redirect.
-// Lua API v31: v30 plus ctx.deck_cards{kind = "monster" | "environment"} (can_cast and private
-// choice hooks; the owner's deck, distinct ids sorted by name), ctx.mill(id) and ctx.search(id)
-// (on_choice of a cast decision; EFX-055 Grave Calling and Wayfinding).
-// Lua API v30: v29 plus ctx.destroy_all_monsters() in on_cast (EFX-055, Cataclysm: every unit on
-// both fields, the caster's side first, by effect, so an Arcane Ward unit stays) and an
-// effect_immune flag on every own_field / opp_field entry.
 // Lua API v28: the on_turn_start hook (EFX-050).
 // Lua API v29: v28 plus ctx.sacrifice_self() in on_activate as per_turn (EFX-055, Wandering
 // Scholar): the activating field unit sacrifices itself directly, once, with no decision.
+// Lua API v30: v29 plus ctx.destroy_all_monsters() in on_cast (EFX-055, Cataclysm: every unit on
+// both fields, the caster's side first, by effect, so an Arcane Ward unit stays) and an
+// effect_immune flag on every own_field / opp_field entry.
+// Lua API v31: v30 plus ctx.deck_cards{kind = "monster" | "environment"} (can_cast and private
+// choice hooks; the owner's deck, distinct ids sorted by name), ctx.mill(id) and ctx.search(id)
+// (on_choice of a cast decision; EFX-055 Grave Calling and Wayfinding).
+// Lua API v32: v31 plus the read-only ctx.phase() (every hook, can_cast included: the current phase
+// id such as "main1"), ctx.skip_battle() (on_cast only: no Battle phase for the rest of the turn),
+// ctx.pay_hp(n) also in on_choice of a cast decision, and ctx.grave_cards{} with an empty table
+// listing every monster in the graveyard; each grave_cards entry also carries no_special_summon
+// (EFX-055 card 6, Blood Resurrection).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -311,12 +316,17 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 				L.RaiseError("grave_cards: unknown key %s (allowed: name, contains, faction)", k.String())
 			}
 		})
-		match := filterArg(L, "grave_cards", t)
+		// v32: an empty table is every monster; otherwise exactly one filter key.
+		var match engine.Presence
+		if k, _ := t.Next(lua.LNil); k != lua.LNil {
+			match = filterArg(L, "grave_cards", t)
+		}
 		out := L.NewTable()
 		for _, c := range api.GraveCards(match) {
 			card := L.NewTable()
 			card.RawSetString("id", lua.LString(c.ID))
 			card.RawSetString("name", lua.LString(c.Name))
+			card.RawSetString("no_special_summon", lua.LBool(c.NoSpecialSummon))
 			out.Append(card)
 		}
 		L.Push(out)
@@ -482,8 +492,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "pay_hp(n)", 1)
-		if hook != hookActivate && hook != hookCast {
-			L.RaiseError("pay_hp is only allowed in %s or %s, not in %s", hookActivate, hookCast, shown)
+		if hook != hookActivate && hook != hookCast && !(hook == hookChoice && trigger == cards.TriggerCast) {
+			L.RaiseError("pay_hp is only allowed in %s, %s or %s of a cast, not in %s (trigger %s)", hookActivate, hookCast, hookChoice, shown, trigger)
 		}
 		n := intArg(L, "pay_hp", 1, "n", 1, maxHPPayment)
 		if err := api.PayHP(n); err != nil {
@@ -555,6 +565,23 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		argCount(L, "max_hp()", 0)
 		L.Push(lua.LNumber(api.MaxHP()))
 		return 1
+	}))
+	// phase() (v32): the current phase id, read-only, every hook.
+	ctx.RawSetString("phase", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "phase()", 0)
+		L.Push(lua.LString(string(api.Phase())))
+		return 1
+	}))
+	// skip_battle() (v32): only in on_cast; the caster has no Battle phase this turn.
+	ctx.RawSetString("skip_battle", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "skip_battle()", 0)
+		if hook != hookCast {
+			L.RaiseError("skip_battle is only allowed in %s, not in %s", hookCast, shown)
+		}
+		if err := api.SkipBattle(); err != nil {
+			L.RaiseError("skip_battle: %v", err)
+		}
+		return 0
 	}))
 	ctx.RawSetString("max_field", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "max_field()", 0)

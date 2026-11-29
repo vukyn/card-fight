@@ -219,6 +219,25 @@ func TestGoblinQueenSoldierIDsFitStepCap(t *testing.T) {
 	}
 }
 
+// TestMonsterIDsFitPlaceStepCap: Blood Resurrection's place1:<id> and Dragon Tomb's place:<id> must
+// fit the 32-char step cap, so every monster id in the shipped pool is at most 25 characters.
+func TestMonsterIDsFitPlaceStepCap(t *testing.T) {
+	pool, _ := loadReal(t)
+	n := 0
+	for id, c := range pool {
+		if !c.IsMonster() {
+			continue
+		}
+		n++
+		if len(id) > 25 {
+			t.Errorf("monster id %q is %d chars, want at most 25", id, len(id))
+		}
+	}
+	if n == 0 {
+		t.Fatal("no monster in the pool")
+	}
+}
+
 // TestGoblinQueenDuplicateSoldiersOneOption: two Goblin Scouts in hand give one card option.
 func TestGoblinQueenDuplicateSoldiersOneOption(t *testing.T) {
 	pool, r := loadReal(t)
