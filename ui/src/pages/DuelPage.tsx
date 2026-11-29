@@ -267,7 +267,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					}}
 				/>
 			)}
-				<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
+			<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
 			<DecisionDialog
 				decision={myDecision}
 				catalog={catalog}

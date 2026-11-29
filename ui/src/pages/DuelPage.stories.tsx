@@ -1793,7 +1793,6 @@ export const FullSpellRow: Story = {
 	},
 };
 
-
 /**
  * Claude casts Fortune Reading (EFX-055): the top three cards of its deck are shown to both seats while
  * its choice is open (`revealed`, the `reveal` log lines), then the answer takes one and the overlay is gone.

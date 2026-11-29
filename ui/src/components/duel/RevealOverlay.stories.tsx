@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
+import { page } from "vitest/browser";
 import { CATALOG, card } from "@/fixtures";
-import { RevealOverlay } from "@/components/duel";
+import { DecisionDialog, RevealOverlay } from "@/components/duel";
 
 const reveal = (...ids: string[]) => ids.map((id, pos) => ({ pos, card: card(id) }));
 
@@ -85,5 +86,45 @@ export const FullMotionStagger: Story = {
 export const NothingRevealed: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(overlay(canvasElement)).toBeNull();
+	},
+};
+
+/**
+ * You are the caster and the pick dialog is open, on a short window (1024x600): the dialog sits above the
+ * overlay, so every option is visible and the point at an option's centre hits the option, not a card.
+ */
+export const BesideDecisionDialog: Story = {
+	args: { me: { revealed: reveal("slime", "wolf_pup", "knight") } },
+	render: (args) => (
+		<>
+			<RevealOverlay {...args} />
+			<DecisionDialog
+				decision={{
+					decider: 0,
+					card: card("slime"),
+					trigger: "cast",
+					options: [
+						{ id: "top:0", label: "Slime" },
+						{ id: "top:1", label: "Wolf Pup" },
+						{ id: "top:2", label: "Knight" },
+						{ id: "skip", label: "Bỏ qua" },
+					],
+				}}
+				catalog={CATALOG}
+				onChoose={() => undefined}
+			/>
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		await page.viewport(1024, 600);
+		const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog");
+		await waitFor(() => expect(overlay(canvasElement)).not.toBeNull());
+		for (const button of within(dialog).getAllByRole("button")) {
+			const box = button.getBoundingClientRect();
+			await expect(box.height).toBeGreaterThan(0);
+			const hit = canvasElement.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+			await expect(button.contains(hit)).toBe(true);
+		}
+		await expect(overlay(canvasElement)!.contains(canvasElement.ownerDocument.elementFromPoint(512, 300))).toBe(false);
 	},
 };

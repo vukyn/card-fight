@@ -96,7 +96,8 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 	if e.Amount != 0 {
 		fmt.Fprintf(&b, " (%d)", e.Amount)
 	}
-	if e.Detail != "" {
+	// A reveal's detail is its deck position, which the line does not need.
+	if e.Detail != "" && e.Type != engine.EvReveal {
 		b.WriteString(" [" + neutralise(e.Detail) + "]")
 	}
 	if e.Reason != "" && e.Player == m.Agent {

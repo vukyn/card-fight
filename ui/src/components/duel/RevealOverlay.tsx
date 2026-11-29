@@ -21,7 +21,7 @@ const STAGGER_MS = 120;
 /**
  * The top deck cards a spell turned face up for both seats (EFX-055, Fortune Reading), shown while the
  * caster's choice is open. Pure display and never interactive: no buttons, no focus, `pointer-events` off, and
- * it sits at the top edge so the caster's decision dialog (centred) stays fully usable. Renders nothing when
+ * it sits at the top edge, on a layer under the modal dialogs, so the caster's decision dialog (centred) always wins. Renders nothing when
  * neither side has a reveal.
  */
 export function RevealOverlay({ me, opponent, catalog, reducedMotion }: RevealOverlayProps) {
@@ -37,13 +37,12 @@ export function RevealOverlay({ me, opponent, catalog, reducedMotion }: RevealOv
 			top="3"
 			left="50%"
 			transform="translateX(-50%)"
-			zIndex="toast"
+			zIndex="banner"
 			pointerEvents="none"
 			data-reveal-overlay
 			data-reveal-who={mine ? "me" : "opponent"}
 			data-reveal-count={revealed.length}
 			role="status"
-			aria-label={`${who} lật ${revealed.length} lá đầu deck`}
 			animationName="fadeIn"
 			animationDuration={`${FADE_MS}ms`}
 			animationFillMode="both"
