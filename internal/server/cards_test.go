@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
@@ -537,5 +538,51 @@ func TestAPICardsSpellFields(t *testing.T) {
 	}
 	if _, has := byID["lucky_rummage"]["text"]; has {
 		t.Fatalf("instant spell without text carries one: %v", byID["lucky_rummage"])
+	}
+}
+
+func TestAPICardsLoc(t *testing.T) {
+	pool := map[string]engine.Card{
+		"elite": {ID: "elite", Name: "Elite", Effects: []engine.Effect{{Trigger: "destroyed", Text: "Summon Squire."}}},
+		"gust":  {ID: "gust", Name: "Gust", Spell: engine.SpellEquip, Text: "Plain."},
+		"plain": {ID: "plain", Name: "Plain"},
+	}
+	eliteMeta := bas(1, "common", cards.Printing{Style: "normal"})
+	eliteMeta.Loc = cards.CardLoc{Effects: []cards.LocalText{{VI: "Triệu hồi {card:squire}.", EN: "Summon {card:squire}."}}}
+	gustMeta := bas(2, "common", cards.Printing{Style: "normal"})
+	gustMeta.Loc = cards.CardLoc{Text: &cards.LocalText{VI: "Thường.", EN: "Plain."}}
+	s := New(Config{
+		RunsDir: t.TempDir(),
+		Meta:    map[string]cards.CardMeta{"elite": eliteMeta, "gust": gustMeta, "plain": bas(3, "common", cards.Printing{Style: "normal"})},
+		Tokens:  map[string]cards.Token{"rubble_token": {ID: "rubble_token", Name: "Rubble", DEF: 2, Printings: []cards.Printing{{Style: "normal"}}}},
+	}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]map[string]any{}
+	for _, c := range out {
+		byID[c["id"].(string)] = c
+	}
+	loc := byID["elite"]["loc"].(map[string]any)
+	effects := loc["effects"].([]any)
+	first := effects[0].(map[string]any)
+	if !strings.Contains(first["vi"].(string), "{card:") || first["en"].(string) == "" || len(effects) != len(byID["elite"]["effects"].([]any)) {
+		t.Fatalf("elite loc = %v", loc)
+	}
+	if text := byID["gust"]["loc"].(map[string]any)["text"].(map[string]any); text["en"].(string) == "" {
+		t.Fatalf("gust loc text = %v", text)
+	}
+	for _, id := range []string{"plain", "rubble_token"} {
+		if _, has := byID[id]["loc"]; has {
+			t.Fatalf("%s must omit loc, got %v", id, byID[id]["loc"])
+		}
 	}
 }
