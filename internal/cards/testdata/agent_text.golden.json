@@ -1,0 +1,828 @@
+{
+  "cards": [
+    {
+      "id": "ancient_forest",
+      "name": "Ancient Forest",
+      "effects": [],
+      "text": "Mọi quái Phe Rừng trên sân +1 ATK."
+    },
+    {
+      "id": "ancient_guardian",
+      "name": "Ancient Guardian",
+      "effects": [],
+      "text": ""
+    },
+    {
+      "id": "ancient_oath",
+      "name": "Ancient Oath",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "arcane_ward",
+      "name": "Arcane Ward",
+      "effects": [],
+      "text": "Quái được gắn không bị phá huỷ bởi hiệu ứng."
+    },
+    {
+      "id": "baby_goblin",
+      "name": "Baby Goblin",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "battle_mage",
+      "name": "Battle Mage",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "binding_roots",
+      "name": "Binding Roots",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "cataclysm",
+      "name": "Cataclysm",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Phá huỷ toàn bộ quái trên sân."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "cavalier",
+      "name": "Cavalier",
+      "effects": [
+        {
+          "trigger": "attack",
+          "text": "quái bị tấn công −3 DEF trong trận đó."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "celestial_dragonkin",
+      "name": "Celestial Dragonkin",
+      "effects": [],
+      "text": ""
+    },
+    {
+      "id": "dark_elf",
+      "name": "Dark Elf",
+      "effects": [
+        {
+          "trigger": "from_graveyard",
+          "text": "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "dark_knight",
+      "name": "Dark Knight",
+      "effects": [
+        {
+          "trigger": "attack",
+          "text": "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+        },
+        {
+          "trigger": "per_turn",
+          "text": "trả 2 HP: được tấn công thêm 1 lần."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "declaration_of_war",
+      "name": "Declaration of War",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "dragon_egg",
+      "name": "Dragon Egg",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "dragon_heart",
+      "name": "Dragon Heart",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "dragon_matriarch",
+      "name": "Dragon Matriarch",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "dragon_sanctuary",
+      "name": "Dragon Sanctuary",
+      "effects": [],
+      "text": "Mọi quái Phe Rồng trên sân +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế."
+    },
+    {
+      "id": "dragon_scale_armor",
+      "name": "Dragon Scale Armor",
+      "effects": [],
+      "text": "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
+    },
+    {
+      "id": "dragon_tomb",
+      "name": "Dragon Tomb",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "dragon_whelp",
+      "name": "Dragon Whelp",
+      "effects": [
+        {
+          "trigger": "kill",
+          "text": "+1 counter Trưởng thành (tối đa 2)."
+        },
+        {
+          "trigger": "per_turn",
+          "text": "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "elf_archer",
+      "name": "Elf Archer",
+      "effects": [
+        {
+          "trigger": "attack",
+          "text": "quái bị tấn công −3 DEF trong trận này."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "elite_swordsman",
+      "name": "Elite Swordsman",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck."
+        },
+        {
+          "trigger": "on_field",
+          "text": "+1 ATK cho mọi quái khác của bạn."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "fire_dragonkin",
+      "name": "Fire Dragonkin",
+      "effects": [
+        {
+          "trigger": "kill",
+          "text": "gây 2 sát thương cho đối thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "forest_cleric",
+      "name": "Forest Cleric",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "hồi 2 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "forest_guardian",
+      "name": "Forest Guardian",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "hiến tế lá này, hồi 4 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "forest_labyrinth",
+      "name": "Forest Labyrinth",
+      "effects": [],
+      "text": "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
+    },
+    {
+      "id": "forest_rain",
+      "name": "Forest Rain",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Hồi 4 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_axe",
+      "name": "Goblin Axe",
+      "effects": [],
+      "text": "Chỉ gắn cho quái Phe Goblin. +2 ATK."
+    },
+    {
+      "id": "goblin_drummer",
+      "name": "Goblin Drummer",
+      "effects": [
+        {
+          "trigger": "turn_start",
+          "text": "Gây 1 sát thương cho đối thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_elder",
+      "name": "Goblin Elder",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_king",
+      "name": "Goblin King",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_queen",
+      "name": "Goblin Queen",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_rally",
+      "name": "Goblin Rally",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_scout",
+      "name": "Goblin Scout",
+      "effects": [
+        {
+          "trigger": "graveyard",
+          "text": "rút 1 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_trap",
+      "name": "Goblin Trap",
+      "effects": [
+        {
+          "trigger": "opp_summon",
+          "text": "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "goblin_village",
+      "name": "Goblin Village",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+        }
+      ],
+      "text": "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+    },
+    {
+      "id": "goblin_warrior",
+      "name": "Goblin Warrior",
+      "effects": [],
+      "text": ""
+    },
+    {
+      "id": "grave_calling",
+      "name": "Grave Calling",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chọn 1 quái trong deck của bạn, đưa xuống mộ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "gust",
+      "name": "Gust",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Phá 1 lá Phép/Bẫy trên sân."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "iron_sword",
+      "name": "Iron Sword",
+      "effects": [],
+      "text": "Quái được trang bị +2 ATK."
+    },
+    {
+      "id": "knight_commander",
+      "name": "Knight Commander",
+      "effects": [
+        {
+          "trigger": "attack",
+          "text": "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+        },
+        {
+          "trigger": "on_field",
+          "text": "+1 ATK cho mọi quái khác của bạn."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "knighting_ceremony",
+      "name": "Knighting Ceremony",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "knights_challenge",
+      "name": "Knight's Challenge",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó (kể cả khi đối thủ đánh thẳng)."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "knights_page",
+      "name": "Knight's Page",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Triệu hồi ĐB 1 Squire từ deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "knights_shield",
+      "name": "Knight's Shield",
+      "effects": [],
+      "text": "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
+    },
+    {
+      "id": "legendary_dragon",
+      "name": "Legendary Dragon",
+      "effects": [
+        {
+          "trigger": "kill",
+          "text": "+1 ATK."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "lucky_rummage",
+      "name": "Lucky Rummage",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Bỏ 1 lá trên tay, rồi rút 2 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "phoenix_warrior",
+      "name": "Phoenix Warrior",
+      "effects": [],
+      "text": ""
+    },
+    {
+      "id": "seed_of_life",
+      "name": "Seed of Life",
+      "effects": [
+        {
+          "trigger": "equip_destroyed",
+          "text": "hồi 4 HP."
+        }
+      ],
+      "text": "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
+    },
+    {
+      "id": "shadow_assassin",
+      "name": "Shadow Assassin",
+      "effects": [],
+      "text": ""
+    },
+    {
+      "id": "slime",
+      "name": "Slime",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "squire",
+      "name": "Squire",
+      "effects": [
+        {
+          "trigger": "turn_end",
+          "text": "Nếu lượt này không tấn công: +1 counter Thiện (tối đa 2)."
+        },
+        {
+          "trigger": "kill",
+          "text": "+1 counter Ác (tối đa 2)."
+        },
+        {
+          "trigger": "per_turn",
+          "text": "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "stone_golem",
+      "name": "Stone Golem",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Triệu hồi ĐB 2 token \"Rubble\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "sylvan_sovereign",
+      "name": "Sylvan Sovereign",
+      "effects": [
+        {
+          "trigger": "heal",
+          "text": "đối thủ mất số HP bằng số HP bạn vừa hồi."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "thornbush",
+      "name": "Thornbush",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "đối thủ mất 2 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "treant",
+      "name": "Treant",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "vine_trap",
+      "name": "Vine Trap",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "wandering_scholar",
+      "name": "Wandering Scholar",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Hiến tế quái này, rút 2 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "wayfinding",
+      "name": "Wayfinding",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "wolf_pup",
+      "name": "Wolf Pup",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
+        }
+      ],
+      "text": ""
+    }
+  ],
+  "keywords": [
+    {
+      "id": "destroyed",
+      "label": "Bị phá",
+      "explain": "Kích hoạt khi quái này bị phá trên field.",
+      "conditions": []
+    },
+    {
+      "id": "graveyard",
+      "label": "Xuống mộ",
+      "explain": "Kích hoạt khi lá này vào mộ: bị phá, bị bỏ từ tay ở phase End, hoặc bị bỏ bởi một hiệu ứng (như Lucky Rummage).",
+      "conditions": []
+    },
+    {
+      "id": "presence",
+      "label": "Hiện diện",
+      "explain": "Chỉ summon được lá này khi trên field của bạn có quái khớp điều kiện đã ghi (đúng tên, tên có chữ, hoặc cùng Phe; quái hoặc token, nhưng token không thuộc Phe nào). Quái đó không bị tiêu hao.",
+      "conditions": []
+    },
+    {
+      "id": "sacrifice",
+      "label": "Hiến tế",
+      "explain": "Muốn summon lá này, phải đưa X quái của bạn trên field vào mộ. Có ghi điều kiện thì chỉ quái khớp mới được hiến tế, ví dụ Hiến tế (1 Phe Goblin) hay Hiến tế (1 \"X\").",
+      "conditions": []
+    },
+    {
+      "id": "blood",
+      "label": "Trả máu",
+      "explain": "Muốn summon lá này, phải trả X HP. Không được trả khi HP còn bằng hoặc ít hơn X.",
+      "conditions": []
+    },
+    {
+      "id": "self_destruct",
+      "label": "Tự huỷ",
+      "explain": "Quái này tự vào mộ khi điều kiện xảy ra; tính là bị phá.",
+      "conditions": [
+        {
+          "id": "after_attack",
+          "label": "sau khi đánh"
+        },
+        {
+          "id": "own_turn_end",
+          "label": "cuối lượt của mình"
+        },
+        {
+          "id": "opponent_turn_end",
+          "label": "cuối lượt đối phương"
+        },
+        {
+          "id": "hand_empty",
+          "label": "khi hết bài trên tay"
+        },
+        {
+          "id": "targeted",
+          "label": "khi bị nhắm đến"
+        }
+      ]
+    },
+    {
+      "id": "taunt",
+      "label": "Khiêu khích",
+      "explain": "Khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.",
+      "conditions": []
+    },
+    {
+      "id": "flying",
+      "label": "Bay",
+      "explain": "Khi đối phương có quái trên field nhưng không có quái Khiêu khích, quái này được tấn công thẳng vào HP đối phương, bỏ qua các quái đó.",
+      "conditions": []
+    },
+    {
+      "id": "kill",
+      "label": "Tiêu diệt",
+      "explain": "Kích hoạt khi quái này tấn công và phá được một quái của đối phương.",
+      "conditions": []
+    },
+    {
+      "id": "per_turn",
+      "label": "Mỗi lượt",
+      "explain": "Khi quái này ở trên field, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2.",
+      "conditions": []
+    },
+    {
+      "id": "from_graveyard",
+      "label": "Dưới mộ",
+      "explain": "Khi lá này nằm trong mộ, người sở hữu được kích hoạt hiệu ứng một lần mỗi lượt, trong Main 1 hoặc Main 2. Lá vẫn nằm lại trong mộ.",
+      "conditions": []
+    },
+    {
+      "id": "on_field",
+      "label": "Trên sân",
+      "explain": "Hiệu ứng liên tục: chỉ có tác dụng khi quái này ở trên field của bạn. Hiệu ứng đếm lá thì tính cả chính quái này, trừ khi ghi \"khác\" (hoặc \"ngoại trừ bản thân\").",
+      "conditions": []
+    },
+    {
+      "id": "special_summon",
+      "label": "Triệu hồi ĐB",
+      "explain": "Triệu hồi đặc biệt: đưa quái lên field bằng hiệu ứng, chỉ khi còn ô trống. Không dùng lượt summon, không trả giá (Hiến tế, Trả máu, Hiện diện). Quái tấn công được ngay trong lượt đó nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.",
+      "conditions": []
+    },
+    {
+      "id": "normal_summon",
+      "label": "Triệu hồi thường",
+      "explain": "Đưa quái từ tay lên field bằng lượt summon của lượt, trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.",
+      "conditions": []
+    },
+    {
+      "id": "summoned",
+      "label": "Khi được Triệu hồi thường",
+      "explain": "Kích hoạt khi quái này được Triệu hồi thường từ tay lên field. Triệu hồi ĐB, token xuất hiện, hay quái do hiệu ứng đưa lên không kích hoạt hiệu ứng này.",
+      "conditions": []
+    },
+    {
+      "id": "turn_start",
+      "label": "Đầu lượt",
+      "explain": "Kích hoạt ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái này còn trên field.",
+      "conditions": []
+    },
+    {
+      "id": "turn_end",
+      "label": "Cuối lượt",
+      "explain": "Kích hoạt ở đầu phase End của lượt người sở hữu, khi quái này còn trên field.",
+      "conditions": []
+    },
+    {
+      "id": "attack",
+      "label": "Khi tấn công",
+      "explain": "Kích hoạt khi quái này tấn công một quái của đối phương, trước khi tính trận.",
+      "conditions": []
+    },
+    {
+      "id": "heal",
+      "label": "Khi hồi máu",
+      "explain": "Mỗi khi bạn hồi máu (hồi được ít nhất 1 HP) trong lúc quái này ở trên field của bạn.",
+      "conditions": []
+    },
+    {
+      "id": "equip_destroyed",
+      "label": "Khi quái được gắn bị phá",
+      "explain": "Lá Trang bị: kích hoạt khi quái được gắn lá này bị phá (trong battle mà không được Bất tử cứu, do Tự huỷ, hoặc do hiệu ứng phá), trước khi lá này vào mộ. Hiến tế, Thu hồi hay trả quái về tay không phải bị phá; lá này tự rời sân (bị Gust phá) cũng không kích hoạt.",
+      "conditions": []
+    },
+    {
+      "id": "undying",
+      "label": "Bất tử",
+      "explain": "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá.",
+      "conditions": []
+    },
+    {
+      "id": "recall",
+      "label": "Thu hồi",
+      "explain": "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.",
+      "conditions": []
+    },
+    {
+      "id": "cast",
+      "label": "Kích hoạt",
+      "explain": "Lá Phép: dùng từ tay trong Main 1 / Main 2 của bạn, hiệu ứng chạy ngay rồi lá xuống mộ.",
+      "conditions": []
+    },
+    {
+      "id": "attacked",
+      "label": "Khi bị tấn công",
+      "explain": "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
+      "conditions": []
+    },
+    {
+      "id": "opp_summon",
+      "label": "Khi đối thủ Triệu hồi thường",
+      "explain": "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
+      "conditions": []
+    }
+  ],
+  "factions": [
+    {
+      "id": "dragon",
+      "label": "Rồng"
+    },
+    {
+      "id": "goblin",
+      "label": "Goblin"
+    },
+    {
+      "id": "forest",
+      "label": "Rừng"
+    },
+    {
+      "id": "knight",
+      "label": "Hiệp sĩ"
+    }
+  ],
+  "counter_kinds": [
+    {
+      "id": "growth",
+      "label": "Trưởng thành"
+    },
+    {
+      "id": "good",
+      "label": "Thiện"
+    },
+    {
+      "id": "evil",
+      "label": "Ác"
+    }
+  ]
+}
