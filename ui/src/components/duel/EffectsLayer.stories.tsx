@@ -415,11 +415,15 @@ export const TrapSet: Story = {
 		await expect(runs(query('[data-region="mySpells"] [data-spell-zone="0"]'), "boardLand")).toBe(true);
 		const theirs = '[data-effect="set"][data-owner="opponent"]';
 		await waitFor(() => expect(query(theirs)).not.toBeNull());
-		await expect(query(theirs)).toHaveAttribute("data-face-down", "true");
-		// Past the point where a cast turns face up, the set is still a back.
-		await new Promise((resolve) => setTimeout(resolve, EFFECT_MS * 0.75));
-		await expect(query(`${theirs} [data-card]`)).toBeNull();
-		await expect(query(`${theirs} [data-testid="card-back"]`)).not.toBeNull();
+		// Hold the element and read the flight's own clock: a wall-clock wait counted from when the query first
+		// saw it overshoots the 350 ms flight whenever the play function starts late, and the flight is gone.
+		const flight = query(theirs)!;
+		const clock = flight.getAnimations()[0];
+		await expect(flight).toHaveAttribute("data-face-down", "true");
+		// Past the point where a cast turns face up (EFFECT_MS / 2), the set is still a back.
+		await waitFor(() => expect(Number(clock.currentTime)).toBeGreaterThanOrEqual(EFFECT_MS * 0.75));
+		await expect(flight.querySelector("[data-card]")).toBeNull();
+		await expect(flight.querySelector('[data-testid="card-back"]')).not.toBeNull();
 		await expect(query('[data-region="oppSpells"] [data-spell-zone="2"]')).toHaveTextContent("Phép 3, Lá úp");
 	},
 };

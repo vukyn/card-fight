@@ -184,7 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
-## `CRD-006`
+## `WEB-022`
+
+**The story `Duel/EffectsLayer` `TrapSet` failed only when its play function started late; nothing on main broke it, and the story now reads the flight's own clock.** ~~Story `Duel/EffectsLayer` `TrapSet` fails on main: an element its play function expects is not in the DOM.~~
+
+Raised 2026-11-29 while building `EFX-055` cards 7 and 8, closed 2026-11-29.
+
+- **The first reading was wrong.** It was recorded as "1 failed / 19 passed, three runs in a row, on `64a4c1f` and on the branch alike, so not flaky". On 2026-11-29 the same command passed every time: 3 runs at `64a4c1f` (fresh `npm ci`), 2 at `6a734e4`, 3 with all 8 cores busy (`yes` × 8), and 2 runs of the whole storybook project (443/443). Neither `EffectsLayer.tsx` nor the story changed between the two commits. So it was a race, not a regression; the tell was that the code under test had not moved.
+- **The race.** The opponent's face-down `set` flight lives `EFFECT_MS` (350 ms) from its mount. The play function found it with `waitFor`, then slept `EFFECT_MS * 0.75` of wall clock and queried it again. That sleep counted from when the query first saw the flight, not from its start, so whenever the play function began more than about 90 ms after the mount (a cold run, Vite still optimising deps) the flight was already unmounted and `card-back` was `null`. Reproduced deterministically by adding a `EFFECT_MS * 0.3` sleep at the start of the play function: the same `not.toBeNull()` failure.
+- **The fix (story only).** Hold the flight element, wait on its own `CSSAnimation.currentTime` reaching `EFFECT_MS * 0.75`, and assert on the held element (`data-face-down`, no `[data-card]`, a `card-back`). With the injected `0.3` and `0.6` start delays it passes; the full file passes 20/20. The layer was right: a face-down set carries no card and never flips.
+- ⚠️ **The other flight stories share the pattern** (`waitFor` on an element that lives 350 ms). They only find the element, never re-query it after a wall-clock sleep, so they fail only if the play function starts after the flight has ended; not changed here.
 
 **A second series, `MYT` "Miền Cổ Tích", is declared with no card yet; its pack is on the shelf as "Sắp ra mắt" and cannot be bought.** ~~There is one card series; the owner wants a second, on fairy-tale and legend themes, one of them Vietnamese.~~
 
