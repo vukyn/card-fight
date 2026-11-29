@@ -131,7 +131,7 @@ type Faction struct {
 }
 
 // Factions lists every faction in display order.
-var Factions = []Faction{{"dragon", "Rồng"}, {"goblin", "Goblin"}, {"forest", "Rừng"}, {"knight", "Hiệp sĩ"}}
+var Factions = []Faction{{"dragon", "Rồng"}, {"goblin", "Goblin"}, {"forest", "Rừng"}, {"knight", "Hiệp sĩ"}, {"lac_hong", "Lạc Hồng"}}
 
 // ValidFaction reports whether id names a faction.
 func ValidFaction(id string) bool {

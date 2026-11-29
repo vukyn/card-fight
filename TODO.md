@@ -115,12 +115,12 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
-| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; most wait on `EFX-056`..`EFX-067` and `RUL-019`..`RUL-022`, the buildable ones are `CRD-015` |
+| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 5 shipped (`CRD-015`), the other 29 wait on `EFX-056`..`EFX-067`, `RUL-019`..`RUL-022` and `WEB-023` |
 | `CRD-011` | open | MYT faction Fairy Tale / Cổ Tích (European fairy tales) and its cards |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
 | `CRD-013` | open | MYT faction Tây Du (Journey to the West) and its cards |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
-| `CRD-015` | open | First Lạc Hồng wave, the cards today's engine can build: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (and the `lac_hong` faction) |
+| `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -400,12 +400,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
       Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch, once `CRD-010`..`CRD-013` are done: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS), and a few faction-less cards if the four factions fall short of about 55. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
       → `data/packs/myt_booster.yaml`, `data/cards/myt.yaml`, `internal/shop` (`TestLoadBasBooster` pins the MYT pack as coming soon), `internal/cards`.
-
-- [ ] `CRD-015` **None of the Lạc Hồng cards today's engine can build exists yet.**
-      Raised 2026-11-29 out of `CRD-010`, in parallel with the engine items. The wave: Lac Viet Warrior (common 4/2, Hiện diện Phe Lạc Hồng), Coconut Boy (common 0/4, Bị phá: rút 1 lá), Mai An Tiem (common 1/3, Cuối lượt: nếu không tấn công lượt này, rút 1 lá; `ctx.attacked` in `on_turn_end`), Square Rice Cake (common instant: hồi 3 HP, rút 1 lá; `can_cast` HP below the maximum), Hung King's Offering (rare instant: rút 1 lá; có Vua Hùng trên sân thì hồi 3 HP và rút thêm 1). Also the faction: `lac_hong` "Lạc Hồng" in `engine.Factions`, its theme token, the prompt list.
-      ⚠️ Hung King's Offering reads the own field in `on_cast`, where `own_field()` is not allowed today (only choice hooks and the gates): the one API widening this wave needs. Vua Hùng is not built yet, so until `CRD-010` ships him the card only draws 1.
-      ⚠️ MYT's pack stays `coming_soon` (`CRD-014`); these cards show in the catalog and decks only.
-      → `data/cards/myt.yaml`, `data/cards/effects/`, `internal/engine` (`Factions`), `internal/effects` (`own_field` in `on_cast`), `data/cards/art/` (art prompts per card).
 
 - [ ] `CRD-008` **A card can hold only one faction.**
       Raised 2026-11-28 by the owner: "các phe mới cho series mới", then "1 quái thuộc nhiều phe được". The new factions themselves moved to `CRD-010`..`CRD-013` on 2026-11-29 (`CRD-006`); what stays here is a monster in several factions.
