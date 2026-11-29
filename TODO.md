@@ -238,7 +238,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **Owner decisions (2026-11-28):**
       - **Chains are wanted** ("bổ sung chain"), filed as `RUL-018`. Cards 5 and 9 need them, and so do cards 3 and 4 against an effect.
-      - **Card 6:** revive **up to 2** monsters from the graveyard, **any monster** (no faction or name filter), paying **5 HP as each one is picked** (at most 10); the battle phase is lost this turn. It cannot be cast in Main 2 once the turn has battled ("vào battle phase mà battle rồi thì ko dc kích nữa ở main 2").
+      - **Card 6:** revive **up to 2** monsters from the graveyard, **any monster** (no faction or name filter), paying **5 HP as each one is picked** (at most 10); the battle phase is lost this turn. It cannot be cast in Main 2 once the turn has battled ("vào battle phase mà battle rồi thì ko dc kích nữa ở main 2"). (superseded 2026-11-29: Main 1 only, below)
       - **Card 6, Main 1 only (owner 2026-11-29):** it cannot be cast in Main 2 at all, so the open question of a battle phase entered with no attack is closed.
       - **Card 1:** the milled monster's Xuống mộ fires (it reaches the graveyard through `toGraveyard`).
       - **Card 2:** the searched environment is shown to the opponent.

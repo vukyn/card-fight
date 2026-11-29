@@ -71,6 +71,13 @@ func bloodDuel(t *testing.T, hp, maxField int) *engine.Game {
 // bloodDuelWith is bloodDuel with summoned as the monster that Cataclysm sends to the graveyard.
 func bloodDuelWith(t *testing.T, hp, maxField int, summoned engine.Card) *engine.Game {
 	t.Helper()
+	return bloodDuelMilling(t, hp, maxField, summoned, nil, "pad")
+}
+
+// bloodDuelMilling is bloodDuelWith where Grave Calling mills the card with id mill, and the cards
+// in deckOnly are shuffled into the deck and must stay out of the opening hand.
+func bloodDuelMilling(t *testing.T, hp, maxField int, summoned engine.Card, deckOnly []engine.Card, mill string) *engine.Game {
+	t.Helper()
 	_, r := loadReal(t)
 	const deckSize = 14
 	rules := engine.DefaultRuleset()
@@ -80,11 +87,12 @@ func bloodDuelWith(t *testing.T, hp, maxField int, summoned engine.Card) *engine
 	rules.StartHP = hp
 	rules.MaxField = maxField
 	d0 := append(shipped(t, "blood_resurrection", "cataclysm", "grave_calling"), summoned)
+	deckCards := append(slices.Clone(d0), deckOnly...)
 	padTo := func(d []engine.Card) []engine.Card {
 		return append(slices.Clone(d), slices.Repeat([]engine.Card{pad}, deckSize-len(d))...)
 	}
 	for seed := int64(1); seed < 5000; seed++ {
-		g, err := engine.New(rules, [2][]engine.Card{padTo(d0), padTo(nil)}, seed, engine.WithEffects(r))
+		g, err := engine.New(rules, [2][]engine.Card{padTo(deckCards), padTo(nil)}, seed, engine.WithEffects(r))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -99,13 +107,18 @@ func bloodDuelWith(t *testing.T, hp, maxField int, summoned engine.Card) *engine
 				ok = false
 			}
 		}
+		for _, c := range deckOnly {
+			if countID(hand, c.ID) != countID(d0, c.ID) {
+				ok = false
+			}
+		}
 		if !ok {
 			continue
 		}
 		playHand(t, g, 0, summoned.ID, "summon:%d:0:attack")
 		playHand(t, g, 0, "cataclysm", "cast:%d")
 		playHand(t, g, 0, "grave_calling", "cast:%d")
-		mustApply(t, g, 0, "choose:card:pad")
+		mustApply(t, g, 0, "choose:card:"+mill)
 		if grave := g.View(0).Me.Discard; len(grave) < 3 {
 			t.Fatalf("graveyard %+v, want sprout, pad and the spells", grave)
 		}
@@ -178,9 +191,6 @@ func TestBloodResurrectionRevivesTwo(t *testing.T) {
 	if v.Decision != nil {
 		t.Errorf("decision still open: %+v", v.Decision)
 	}
-	if legalHas(g, "to_battle") {
-		t.Error("to_battle is legal after Blood Resurrection")
-	}
 }
 
 func TestBloodResurrectionSkipSecond(t *testing.T) {
@@ -250,9 +260,18 @@ func TestBloodResurrectionNeverOffersNoSpecialSummon(t *testing.T) {
 	}
 }
 
-// TestBloodResurrectionBattleBackNextTurn: the lost Battle phase lasts this turn only.
+// TestBloodResurrectionBattleBackNextTurn: the lost Battle phase lasts this turn only. It runs in
+// turn 3, the first turn where to_battle is legal for the caster at all (never in turn 1).
 func TestBloodResurrectionBattleBackNextTurn(t *testing.T) {
 	g := bloodDuel(t, 30, 3)
+	mustApply(t, g, 0, "end_turn")
+	if !slices.Contains(actionIDs(g.LegalActions(1)), "to_battle") {
+		t.Fatalf("to_battle missing on the opponent's turn: %v", actionIDs(g.LegalActions(1)))
+	}
+	mustApply(t, g, 1, "end_turn")
+	if !legalHas(g, "to_battle") {
+		t.Fatalf("to_battle missing before the cast: %v", actionIDs(g.LegalActions(0)))
+	}
 	playHand(t, g, 0, "blood_resurrection", "cast:%d")
 	mustApply(t, g, 0, "choose:sprout")
 	mustApply(t, g, 0, "choose:attack:0")
@@ -261,8 +280,43 @@ func TestBloodResurrectionBattleBackNextTurn(t *testing.T) {
 		t.Fatal("to_battle legal in the cast turn")
 	}
 	mustApply(t, g, 0, "end_turn")
+	if !slices.Contains(actionIDs(g.LegalActions(1)), "to_battle") {
+		t.Fatalf("to_battle missing on the opponent's turn after the cast: %v", actionIDs(g.LegalActions(1)))
+	}
 	mustApply(t, g, 1, "end_turn")
 	if !legalHas(g, "to_battle") {
 		t.Fatalf("to_battle missing next turn: %v", actionIDs(g.LegalActions(0)))
+	}
+}
+
+// TestBloodResurrectionTwoCopiesOfOneMonster: the graveyard holds two Sprouts; each step offers the
+// id once, and both end on the field.
+func TestBloodResurrectionTwoCopiesOfOneMonster(t *testing.T) {
+	g := bloodDuelMilling(t, 30, 3, sprout, []engine.Card{sprout}, "sprout")
+	if n := countID(g.View(0).Me.Discard, "sprout"); n != 2 {
+		t.Fatalf("setup: %d sprouts in the graveyard, want 2", n)
+	}
+	playHand(t, g, 0, "blood_resurrection", "cast:%d")
+	if got, want := decisionIDs(g), []string{"sprout"}; !slices.Equal(got, want) {
+		t.Fatalf("card1 options %v, want %v", got, want)
+	}
+	mustApply(t, g, 0, "choose:sprout")
+	mustApply(t, g, 0, "choose:attack:0")
+	if got, want := decisionIDs(g), []string{"sprout", "skip"}; !slices.Equal(got, want) {
+		t.Fatalf("card2 options %v, want %v", got, want)
+	}
+	mustApply(t, g, 0, "choose:sprout")
+	mustApply(t, g, 0, "choose:attack:1")
+	v := g.View(0)
+	if v.Me.HP != 20 {
+		t.Fatalf("HP %d, want 20", v.Me.HP)
+	}
+	for slot := 0; slot < 2; slot++ {
+		if u := v.Me.Field[slot]; u == nil || u.Card.ID != "sprout" {
+			t.Errorf("slot %d %+v, want Sprout", slot, u)
+		}
+	}
+	if n := countID(v.Me.Discard, "sprout"); n != 0 {
+		t.Errorf("%d sprouts left in the graveyard", n)
 	}
 }

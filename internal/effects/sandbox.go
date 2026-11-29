@@ -84,20 +84,20 @@ import (
 // Lua API v27: v26 plus two keys of an attacked trap's on_trigger result (EFX-034): cancel = true
 // cancels the attack (it counts as made, nothing of it runs) and attacker_stance = "defense",
 // only with cancel, sends the attacker to Phòng thủ. A cancel takes no attacker_atk and no redirect.
-// Lua API v31: v30 plus ctx.deck_cards{kind = "monster" | "environment"} (can_cast and private
-// choice hooks; the owner's deck, distinct ids sorted by name), ctx.mill(id) and ctx.search(id)
-// (on_choice of a cast decision; EFX-055 Grave Calling and Wayfinding).
+// Lua API v28: the on_turn_start hook (EFX-050).
+// Lua API v29: v28 plus ctx.sacrifice_self() in on_activate as per_turn (EFX-055, Wandering
+// Scholar): the activating field unit sacrifices itself directly, once, with no decision.
 // Lua API v30: v29 plus ctx.destroy_all_monsters() in on_cast (EFX-055, Cataclysm: every unit on
 // both fields, the caster's side first, by effect, so an Arcane Ward unit stays) and an
 // effect_immune flag on every own_field / opp_field entry.
+// Lua API v31: v30 plus ctx.deck_cards{kind = "monster" | "environment"} (can_cast and private
+// choice hooks; the owner's deck, distinct ids sorted by name), ctx.mill(id) and ctx.search(id)
+// (on_choice of a cast decision; EFX-055 Grave Calling and Wayfinding).
 // Lua API v32: v31 plus the read-only ctx.phase() (every hook, can_cast included: the current phase
 // id such as "main1"), ctx.skip_battle() (on_cast only: no Battle phase for the rest of the turn),
 // ctx.pay_hp(n) also in on_choice of a cast decision, and ctx.grave_cards{} with an empty table
 // listing every monster in the graveyard; each grave_cards entry also carries no_special_summon
-// (EFX-056, Blood Resurrection).
-// Lua API v28: the on_turn_start hook (EFX-050).
-// Lua API v29: v28 plus ctx.sacrifice_self() in on_activate as per_turn (EFX-055, Wandering
-// Scholar): the activating field unit sacrifices itself directly, once, with no decision.
+// (EFX-055 card 6, Blood Resurrection).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.

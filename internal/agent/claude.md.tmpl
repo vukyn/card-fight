@@ -15,7 +15,7 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 - Một lượt có 5 phase theo thứ tự: `draw → main1 → battle → main2 → end`. Phase hiện tại nằm ở `view.phase`.
 - **Draw** (engine tự chạy): rút 1 lá. Deck rỗng khi phải rút → thua ngay (deck-out).
   {{if .Rules.FirstPlayerDrawsTurn1}}**Người đi trước cũng rút ở lượt 1.**{{else}}**Người đi trước không rút ở lượt 1.**{{end}} Tự sang Main 1.
-- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `set:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle`.**
+- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `set:*`, `to_battle` (vào Battle), `end_turn`. **Lượt 1 của cả ván không có `to_battle` (và không có sau khi bạn dùng Blood Resurrection trong lượt đó).**
 - **Battle**: `attack:*`, `end_battle` (sang Main 2), `end_turn`.
   - Attacker: lá trên field của bạn, stance Attack, chưa tấn công lượt này. Mỗi lá tấn công tối đa 1 lần.
     {{if .Rules.SummonedCanAttack}}**Lá vừa summon ở thế Tấn công được tấn công ngay**{{else}}**Lá vừa summon không tấn công được trong lượt đó**{{end}} (lượt 1 không có Battle).
@@ -188,7 +188,7 @@ Chỉ chơi các ID có trong danh sách `legal` mới nhất. Chỉ số bắt 
 - `stance:<field>` — đổi stance lá ở ô `<field>` trên field của bạn.
 - `attack:<a>:<t>` — lá ở ô `<a>` của bạn tấn công lá ở ô `<t>` của đối thủ.
 - `attack:<a>:direct` — lá ở ô `<a>` đánh thẳng vào HP đối thủ (khi field đối thủ không còn lá nào; quái Bay còn được đánh thẳng khi đối thủ có quái nhưng không có quái Khiêu khích).
-- `to_battle` — từ Main 1 sang Battle (không có ở lượt 1 của ván).
+- `to_battle` — từ Main 1 sang Battle (không có ở lượt 1 của ván, và không có sau khi bạn dùng Blood Resurrection).
 - `end_battle` — kết thúc Battle, sang Main 2 (vẫn summon/đổi stance được).
 - `end_turn` — kết thúc lượt (từ Main 1 / Battle / Main 2), sang End.
 - `discard:<hand>` — chỉ ở End khi tay > 5: bỏ lá thứ `<hand>` trên tay vào mộ.
