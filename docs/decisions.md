@@ -237,6 +237,12 @@ Raised 2026-11-28 by the owner ("series bài mới, về các chủ đề cổ t
 - **Lua API v32:** `ctx.phase()` (read-only, every hook), `ctx.skip_battle()` (`on_cast` only; sets the per-turn engine flag `noBattle`; public event `battle_skip` {player, card}), `pay_hp` also in `on_choice` when the trigger is `cast`, and `ctx.grave_cards{}` with no key lists every graveyard monster (entries carry `no_special_summon`). The old rules "`pay_hp` never in `on_choice`" and "an empty `grave_cards` table is a script error" are gone.
 - **Guards:** `internal/engine/battle_skip_test.go`, `TestPayHPInCastChoice` (`internal/engine`), `internal/effects/v32_api_test.go` (incl. `TestPayHPInCastChoiceSandbox`), `internal/effects/blood_resurrection_test.go` (`TestBloodResurrection*`), `TestBasicPoolHasSixtyOneCardsNormalFirst` (`internal/cards`), `TestPromptBloodResurrection` (`internal/agent`), `TestDescribeTrapEvents` (`internal/chat`, the `battle_skip` line), the vitest `describeEvent` `battle_skip` cases.
 
+**Card 11 shipped 2026-11-29** as **Fortune Reading** (`fortune_reading`, no 62, Bói Vận Mệnh, common instant, no faction). Spec `docs/superpowers/specs/2026-11-29-fortune-reading-design.md`.
+
+- **Owner decisions 2026-11-29:** name Fortune Reading / Bói Vận Mệnh, common; not castable with fewer than 3 cards in the deck; **both players see** the three cards; the pick is **public**; it is skippable with `Bỏ qua` (the human timeout picks skip); the UI is an **overlay** (option b), not a dialog.
+- **Lua API v33:** `ctx.deck_count()`, `ctx.reveal_top(n)`, `ctx.revealed()`, `ctx.take_revealed(pos)`. The engine shuffles the owner's deck once when the decision chain of the revealing card closes, so a script cannot forget it.
+- **Guards:** `internal/engine/reveal_test.go`, `internal/effects/v33_api_test.go`, `internal/effects/fortune_reading_test.go`, `TestFortuneReadingAgentCastsThroughMCP` (`internal/mcpserver`), `TestPromptFortuneReading` (`internal/agent`), `RevealOverlay` stories and the vitest `describeEvent` reveal cases. Four cards (3, 4, 5, 9) remain.
+
 ## `AGT-014`
 
 **The panel item of a `set:` `tool_use` masks the card being set even where a copy of its name is public, as the stored `set:` reason already did.** ~~The panel shows the `reason` of the agent's `set:` `tool_use` unmasked when a copy of the set card is public.~~ Raised in the `AGT-013` self-review, closed 2026-11-29; pre-existing since `AGT-010`, never seen in a real match.
