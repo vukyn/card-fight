@@ -16,7 +16,10 @@ func TestDeckSpellsData(t *testing.T) {
 		t.Fatal(err)
 	}
 	pool, r := loadReal(t)
-	for _, c := range []struct{ id, name, vi, text string; no int }{
+	for _, c := range []struct {
+		id, name, vi, text string
+		no                 int
+	}{
 		{"grave_calling", "Grave Calling", "Chiêu Hồn", "Chọn 1 quái trong deck của bạn, đưa xuống mộ.", 59},
 		{"wayfinding", "Wayfinding", "Dò Đường", "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay.", 60},
 	} {

@@ -65,7 +65,7 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 		return []Action{newAction("order:first", ActOrder), newAction("order:second", ActOrder)}
 	case PhaseMain1, PhaseMain2:
 		acts = append(acts, g.mainActions(p)...)
-		if g.phase == PhaseMain1 && g.turn > 1 {
+		if g.phase == PhaseMain1 && g.turn > 1 && !g.noBattle {
 			acts = append(acts, newAction("to_battle", ActToBattle))
 		}
 	case PhaseBattle:

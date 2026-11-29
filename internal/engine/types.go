@@ -413,6 +413,7 @@ const (
 	EvTrap         EventType = "trap"          // a set trap fired; Card is the trap (now revealed), Zone the zone it left
 	EvAttackCancel EventType = "attack_cancel" // a trap cancelled an attack (EFX-034); Player the attacker's owner, Card + Slot the attacker, Detail "defense" when it was sent to defense
 	EvLock         EventType = "lock"          // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
+	EvBattleSkip   EventType = "battle_skip"   // a cast spell took away its caster's Battle phase for the turn; Player the caster, Card the spell
 )
 
 // ChoiceOption is one answer to a pending decision.

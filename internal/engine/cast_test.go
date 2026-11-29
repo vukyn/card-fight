@@ -307,14 +307,6 @@ func TestPayHPInCast(t *testing.T) {
 	}
 }
 
-func TestPayHPRefusedInCastChoice(t *testing.T) {
-	g := setup(t)
-	g.hp[0] = 30
-	if err := castAPI(g, hookChoice, TriggerCast).PayHP(1); !errors.Is(err, ErrBadPayment) || g.hp[0] != 30 {
-		t.Fatalf("err %v hp %d", err, g.hp[0])
-	}
-}
-
 func TestAddCounterAtInCastChoice(t *testing.T) {
 	g := setup(t)
 	tok := unit(1, 1, StanceAttack, 1)

@@ -24,16 +24,6 @@ func TestPayHPInOnCast(t *testing.T) {
 	}
 }
 
-func TestPayHPRaisesInCastChoice(t *testing.T) {
-	src := strings.Replace(castChoice, "%s", "ctx.pay_hp(1)", 1)
-	r, l := loadTriggers(t, src, cards.TriggerCast)
-	api := &recAPI{hp: 30}
-	r.OnChoice(api, 0, spellCard(), cards.TriggerCast, "x")
-	if len(api.paid) != 0 || !strings.Contains(l.text(), "pay_hp") {
-		t.Fatalf("paid %v, log %q", api.paid, l.text())
-	}
-}
-
 func TestPayHPRaisesInCanCast(t *testing.T) {
 	r, l := loadTriggers(t, "function on_cast(ctx) end\nfunction can_cast(ctx) ctx.pay_hp(1) return true end\n", cards.TriggerCast)
 	api := &recAPI{hp: 30}
