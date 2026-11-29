@@ -1,0 +1,84 @@
+export type AgentView = "basic" | "advanced";
+export type Lang = "en" | "vi";
+export type PanelId = "bubble" | "agent" | "chat" | "log";
+
+export interface Settings {
+	version: 1;
+	cardNameLang: Lang;
+	cardTextLang: Lang;
+	panels: Record<PanelId, boolean>;
+	agentView: AgentView;
+}
+
+export const SETTINGS_STORAGE_KEY = "cardfight.settings";
+// The pre-settings key of the agent panel's view; read once as a migration fallback.
+const LEGACY_AGENT_VIEW_KEY = "cardfight.agentView";
+
+export const DEFAULT_SETTINGS: Settings = {
+	version: 1,
+	cardNameLang: "en",
+	cardTextLang: "vi",
+	panels: { bubble: true, agent: true, chat: true, log: true },
+	agentView: "basic",
+};
+
+const PANEL_IDS: PanelId[] = ["bubble", "agent", "chat", "log"];
+
+function isLang(value: unknown): value is Lang {
+	return value === "en" || value === "vi";
+}
+
+function isAgentView(value: unknown): value is AgentView {
+	return value === "basic" || value === "advanced";
+}
+
+// Reaching window.localStorage can itself throw (blocked site data, sandboxed
+// frames), so the lookup lives inside the same try as the read or write.
+function resolveStorage(storage?: Storage): Storage | undefined {
+	if (storage) return storage;
+	return typeof window === "undefined" ? undefined : window.localStorage;
+}
+
+function defaults(): Settings {
+	return { ...DEFAULT_SETTINGS, panels: { ...DEFAULT_SETTINGS.panels } };
+}
+
+function parseStored(raw: string): Settings {
+	const parsed: unknown = JSON.parse(raw);
+	const source = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : {};
+	const storedPanels =
+		typeof source.panels === "object" && source.panels !== null ? (source.panels as Record<string, unknown>) : {};
+	const panels = { ...DEFAULT_SETTINGS.panels };
+	for (const id of PANEL_IDS) {
+		if (typeof storedPanels[id] === "boolean") panels[id] = storedPanels[id];
+	}
+	return {
+		version: 1,
+		cardNameLang: isLang(source.cardNameLang) ? source.cardNameLang : DEFAULT_SETTINGS.cardNameLang,
+		cardTextLang: isLang(source.cardTextLang) ? source.cardTextLang : DEFAULT_SETTINGS.cardTextLang,
+		panels,
+		agentView: isAgentView(source.agentView) ? source.agentView : DEFAULT_SETTINGS.agentView,
+	};
+}
+
+/** The saved settings; any missing or invalid field, or a storage failure, falls back to its default. */
+export function readSettings(storage?: Storage): Settings {
+	try {
+		const resolved = resolveStorage(storage);
+		const raw = resolved?.getItem(SETTINGS_STORAGE_KEY);
+		if (raw) return parseStored(raw);
+		const legacy = resolved?.getItem(LEGACY_AGENT_VIEW_KEY);
+		return isAgentView(legacy) ? { ...defaults(), agentView: legacy } : defaults();
+	} catch {
+		return defaults();
+	}
+}
+
+/** Saves the settings; a storage failure is ignored (the choices then last one session). */
+export function writeSettings(settings: Settings, storage?: Storage): void {
+	try {
+		resolveStorage(storage)?.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+	} catch {
+		// Persistence is a convenience; never break the game over it.
+	}
+}

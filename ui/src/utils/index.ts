@@ -5,7 +5,7 @@ export * from "./effectiveTaunt";
 export * from "./unitBonus";
 export * from "./cardArt";
 export * from "./cardLabels";
-export * from "./agentViewStorage";
+export * from "./settingsStorage";
 export * from "./agentModel";
 export * from "./describeEvent";
 export * from "./matchState";
