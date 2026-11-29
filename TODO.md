@@ -81,22 +81,24 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
 | `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1, 2, 6 and 11 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60, Blood Resurrection no 61, Fortune Reading no 62), the other four (3, 4, 5, 9) need turn-wide protections or chains (`RUL-018`) |
-| `EFX-056` | open | Trên sân auras and granted keywords that pick their targets by faction, token or name; `count_own_field` counting tokens (Lạc Long Quân, Mị Nương, Lạc Tướng, Bồ Chính) |
+| `EFX-056` | open | Trên sân auras and granted keywords that pick their targets by faction, token or name; `count_own_field` counting tokens (Lạc Long Quân, Mị Nương, Lạc Tướng, Bồ Chính; Đường Tăng, Như Ý Kim Cô Bổng, Ngưu Ma Vương; Giày Thuỷ Tinh) |
 | `EFX-057` | open | A token with its own Đầu lượt effect that turns into other cards (Bọc Trăm Trứng hatching) |
 | `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) |
-| `EFX-059` | open | DEF changes, and ATK/DEF changes that last until a set end of turn (50 Lên Non 50 Xuống Biển, Núi Dâng, Thánh Gióng, Tre Đằng Ngà, Đền Hùng) |
+| `EFX-059` | open | DEF changes, and ATK/DEF changes that last until a set end of turn (50 Lên Non 50 Xuống Biển, Núi Dâng, Thánh Gióng, Tre Đằng Ngà, Đền Hùng; Lò Luyện Đan; Lâu Đài Phép) |
 | `EFX-060` | open | Return a monster to its owner's hand by effect, and Thu hồi as an in-text term (Sóng Thần, the water level) |
 | `EFX-061` | open | Equip triggers on attach, and an equip that grants Bay (Voi Chín Ngà..., Ngựa Sắt) |
 | `EFX-062` | open | A continuous spell with counters, its own per-turn activation and direct damage; one copy per field (Nỏ Thần, Thần Kim Quy, Mị Châu, An Dương Vương) |
-| `EFX-063` | open | Show a player's face-down cards to the opponent (Mị Châu) |
-| `EFX-064` | open | A trap that destroys one monster by effect (Lời Hẹn Ước); the effect-destroy path exists since `EFX-055` (v30) |
+| `EFX-063` | open | Show a player's face-down cards to the opponent (Mị Châu; Hoả Nhãn Kim Tinh) |
+| `EFX-064` | open | A trap that destroys one monster by effect (Lời Hẹn Ước; Táo Độc; Thiên La Địa Võng against Bay, which also needs `flying` on `ctx.event.attacker`); the effect-destroy path exists since `EFX-055` (v30) |
 | `EFX-065` | open | Put a card that is not in the deck into the hand (Lang Liêu makes a Bánh Chưng) |
 | `EFX-066` | open | Shuffle a graveyard card back into the deck (Đền Hùng) |
 | `EFX-067` | open | A monster's own Khi bị tấn công: redirect the attack to another own monster (Chú Cuội) |
 | `EFX-068` | open | An equip cast on an opponent's monster, with a negative ATK grant floored at 0 and a lock while a named card is on the caster's field (Vòng Kim Cô) |
 | `EFX-069` | open | A continuous spell that counts its owner's own monsters destroyed and acts at a threshold (81 Kiếp Nạn) |
-| `EFX-070` | open | A trap that acts after it fires: place a token, lock the attacker (72 Phép Thần Thông, Tơ Nhện) |
+| `EFX-070` | open | A trap that acts after it fires: place a token, lock the attacker, summon then redirect, put a summoned monster to sleep (72 Phép Thần Thông, Tơ Nhện; Bức Tường Gạch, Con Thoi Nguyền Rủa) |
 | `EFX-071` | open | An environment with a Đầu lượt effect, including at the opponent's turn start (Hoả Diệm Sơn) |
+| `EFX-072` | open | A monster that cannot attack unless a named card is on its owner's field (Sleeping Beauty) |
+| `EFX-073` | open | Thu hồi a monster to its owner's deck by effect, then shuffle (Bình Hồ Lô) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -120,12 +122,13 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
 | `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 5 shipped (`CRD-015`), the other 29 wait on `EFX-056`..`EFX-067`, `RUL-019`..`RUL-022` and `WEB-023` |
-| `CRD-011` | open | MYT faction Fairy Tale / Cổ Tích (European fairy tales) and its cards |
+| `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 16 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-059`, `EFX-064`, `EFX-070`, `EFX-072` |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30; 22 buildable today, 3 of them partly (`CRD-016`), the rest wait on `EFX-056`, `EFX-058`..`EFX-060`, `EFX-062`, `EFX-064`, `EFX-068`..`EFX-071` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 20 buildable today, 3 of them partly (`CRD-016`), the rest wait on `EFX-056`, `EFX-058`..`EFX-060`, `EFX-062`..`EFX-064`, `EFX-068`..`EFX-071`, `EFX-073` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
-| `CRD-016` | open | First Tây Du wave, the 22 cards today's engine can build (3 partly) and the `tay_du` faction |
+| `CRD-016` | open | First Tây Du wave, the 20 cards today's engine can build (3 partly) and the `tay_du` faction |
+| `CRD-017` | open | First Cổ Tích wave, the 16 cards today's engine can build (1 partly) and the `fairytale` faction |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -320,6 +323,14 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-071` **Only monsters have Đầu lượt.**
       Raised 2026-11-30 out of `CRD-013` (Hoả Diệm Sơn: at the opponent's turn start, the opponent loses 1 HP). Needs an environment trigger at a turn start, its owner's or the opponent's, with `damage`. Unmeasured.
       → `internal/engine` (`hookTurnStart`), `internal/effects`.
+
+- [ ] `EFX-072` **A monster cannot make its own attack depend on another card being on the field.**
+      Raised 2026-11-30 out of `CRD-011` (Sleeping Beauty: "không tấn công được khi chưa có Hoàng Tử của bạn trên sân"). Needs a card-data rule or a read-only gate on the unit's attacks (like `can_activate` for activations), read by `attackActions`. Unmeasured.
+      → `internal/engine` (`attackActions`), `internal/cards` or `internal/effects`.
+
+- [ ] `EFX-073` **No effect sends a monster back into a deck.**
+      Raised 2026-11-30 out of `CRD-013` (Bình Hồ Lô: "Thu hồi quái tấn công về deck của chủ nó"; owner: the text says Thu hồi về deck, never "hút"). Needs a move of a field monster (either side) into its owner's deck, then a shuffle with the match RNG; not a destroy (no Bị phá, no Xuống mộ, the graveyard is untouched), equips detach through `leaveField`. Ties in with `EFX-060` (Thu hồi as an in-text term) for the wording. Unmeasured.
+      → `internal/engine` (`leaveField`, deck shuffle), `internal/effects`.
 - [ ] `RUL-018` **There are no chains: nothing can answer an effect, and a trap cannot answer a trap.**
       Raised 2026-11-28 by the owner ("bổ sung chain"), out of `EFX-055`. This overturns the `RUL-012` owner decision "one trap per attack, no chains". Nothing designed.
       **Today.** A trap fires only in two engine-built windows, `attacked` (before the attack resolves) and `opp_summon` (after a Triệu hồi thường). Each is one private decision for the defender, `trap:<zone>` or `skip`, with a 45 s human timeout and `wait_for_my_turn` for the agent. Nothing opens a window on an activation (`activate:*`), a cast (`cast:*`), a set trap firing, or an effect's damage or destroy.
@@ -406,10 +417,41 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Approved by the owner 2026-11-29**, the whole list including these calls of mine: Mị Nương grants Bất tử (1), not "never destroyed in battle" (unlimited, it would lock the opponent's battles behind Sơn Tinh's Khiêu khích: Sơn Tinh could not die in battle and Mị Nương, 2/2, could not be attacked; Bất tử (N) saves N times a turn and resets every turn); Nỏ Thần is one per field; Đền Hùng's +1 DEF; Chú Cuội's redirect; Trọng Thủy's "Rời sân: bạn rút 1".
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.lac_hong`).
 
-- [ ] `CRD-011` **MYT has no Fairy Tale (Cổ Tích) faction or cards yet.**
-      Raised 2026-11-29 out of `CRD-006`. Owner named it 2026-11-29: "Fairy Tale - Cổ Tích" (written "fairy tail"; read as Fairy Tale, the English for cổ tích; proposed id `fairytale`, label "Cổ Tích", so it never reads as BAS's Rừng). Theme: European fairy tales, e.g. the Big Bad Wolf, the gingerbread witch, the woodcutter, the frog prince, the glass slipper (proposals). About 12-13 cards.
-      Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
+- [ ] `CRD-011` **MYT has no Cổ Tích (Fairy Tale) faction or cards yet; the 21 cards and their effects are fixed.**
+      Raised 2026-11-29 out of `CRD-006`. Owner decisions 2026-11-30: effects designed for the story first, as Tây Du (`CRD-013`), with the missing engine work filed as its own items; **two play styles only** (a third, Phù thuỷ và phép lạ, was proposed and dropped); environments each with their own mechanic, not one shared shape; no trap may repeat another trap's mechanic, in this faction or in the game, and the traps lean on the faction. Faction id `fairytale`, label "Cổ Tích" (so it never reads as BAS's Rừng). The cards today's engine can build ship first as `CRD-017`.
 
+      **1. Rừng sâu** (Cô Bé Quàng Khăn Đỏ and Ba Chú Heo Con: chains of summons, a hard wall)
+      | card | type · rarity · ATK/DEF · cost | effect | needs |
+      | --- | --- | --- | --- |
+      | Big Bad Wolf / Sói Già | monster · legendary · 7/4 · Hiến tế 2 | Khi tấn công: quái bị tấn công −4 DEF (thổi bay nhà). Tiêu diệt: hồi 2 HP (nuốt chửng). | `CRD-017` |
+      | Little Red Riding Hood / Cô Bé Quàng Khăn Đỏ | monster · rare · 1/3 | Bị phá: có thể Triệu hồi ĐB Người Thợ Săn từ tay hoặc deck. | `CRD-017` |
+      | The Huntsman / Người Thợ Săn | monster · rare · 4/3 | Khi tấn công: quái bị tấn công −2 ATK, −2 DEF. | `CRD-017` |
+      | Grandmother / Bà Ngoại | monster · common · 0/3 | Bị phá: hồi 3 HP. | `CRD-017` |
+      | Straw House Pig / Heo Nhà Rơm | monster · common · 1/1 | Bị phá: có thể Triệu hồi ĐB Heo Nhà Gỗ từ deck. | `CRD-017` |
+      | Wood House Pig / Heo Nhà Gỗ | monster · common · 1/3 | Bị phá: có thể Triệu hồi ĐB Heo Nhà Gạch từ deck. | `CRD-017` |
+      | Brick House Pig / Heo Nhà Gạch | monster · common · 1/6 | Khiêu khích. | `CRD-017` |
+      | Brick Wall / Bức Tường Gạch | trap · rare | Khi bị tấn công: Triệu hồi ĐB Heo Nhà Gạch từ tay hoặc deck, rồi chuyển đòn sang nó. | `EFX-070` |
+      | Dark Forest / Khu Rừng Tối | environment · epic | Bầy sói rình rập: Mỗi lượt, đặt 1 token Sói Con (Wolf Cub, 2/1) vào ô trống. | `CRD-017` |
+
+      **2. Cung điện và lời nguyền** (the princesses call the Prince, the Prince wakes them; the Evil Queen and her mirror)
+      | card | type · rarity · ATK/DEF · cost | effect | needs |
+      | --- | --- | --- | --- |
+      | Fairy Godmother / Bà Tiên Đỡ Đầu | monster · legendary · 2/6 · Hiến tế 1 | Phép màu: Mỗi lượt, Triệu hồi ĐB 1 nàng công chúa (Lọ Lem, Bạch Tuyết hoặc Người Đẹp Ngủ Trong Rừng) từ tay. | `CRD-017` |
+      | Evil Queen / Hoàng Hậu Độc Ác | monster · legendary · 5/6 · Hiến tế 2 | Gương thần: Mỗi lượt, trả 2 HP, đối thủ mất 3 HP. | `CRD-017` |
+      | Cinderella / Lọ Lem | monster · epic · 3/4 | Khi được Triệu hồi thường: Triệu hồi ĐB Hoàng Tử từ tay hoặc deck. | `CRD-017` |
+      | Prince Charming / Hoàng Tử | monster · rare · 4/4 | Nụ hôn: Mỗi lượt, Triệu hồi ĐB Người Đẹp Ngủ Trong Rừng hoặc Bạch Tuyết từ mộ của bạn. | `CRD-017` |
+      | Sleeping Beauty / Người Đẹp Ngủ Trong Rừng | monster · epic · 6/6 · Hiến tế 1 | Ngủ: không tấn công được khi chưa có Hoàng Tử của bạn trên sân. | `EFX-072` |
+      | Snow White / Bạch Tuyết | monster · rare · 2/4 | Khi được Triệu hồi thường: đặt token Chú Lùn (Dwarf, 1/1) vào mọi ô trống. | `CRD-017` |
+      | Frog Prince / Hoàng Tử Ếch | monster · common · 1/1 | Nụ hôn: Mỗi lượt, hiến tế nó, Triệu hồi ĐB Hoàng Tử từ tay hoặc deck. | `CRD-017` |
+      | Glass Slipper / Giày Thuỷ Tinh | equip · rare | Chỉ gắn cho quái Phe Cổ Tích: Bất tử (1); gắn cho Lọ Lem thì thêm +3 ATK. | `CRD-017` (the Bất tử), `EFX-056` (the +3 by name) |
+      | Poisoned Apple / Táo Độc | trap · rare | Khi bị tấn công: nếu Hoàng Hậu Độc Ác của bạn trên sân, phá huỷ quái tấn công. | `EFX-064` |
+      | Cursed Spindle / Con Thoi Nguyền Rủa | trap · epic | Khi đối thủ Triệu hồi thường: quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau. | `EFX-070` (a summon trap that acts) |
+      | Magic Mirror / Gương Thần | trap · rare | Khi bị tấn công: quái tấn công −1 ATK cho mỗi quái Phe Cổ Tích của bạn trên sân. | `CRD-017` |
+      | Enchanted Castle / Lâu Đài Phép | environment · epic | Tường gai hoa hồng: quái Phòng thủ của bạn +2 DEF. | `EFX-059` |
+
+      Counts: 21 collectable cards (2 tokens not counted: Sói Con, whose English name Wolf Cub stays distinct from BAS's Wolf Pup, and Chú Lùn): 5 common, 8 rare, 5 epic, 3 legendary; 13 monsters, 8 spells and traps (4 traps, 2 environments, 1 equip).
+      **Approved by the owner 2026-11-30**, including: Fairy Godmother summons only the three princesses (a Triệu hồi ĐB ignores every cost, so an open "any Phe Cổ Tích from hand" would put the Evil Queen, Hiến tế 2, on the field for nothing; the costliest princess, Sleeping Beauty, is Hiến tế 1 and cannot attack without the Prince); the environments differ in kind (Dark Forest makes bodies, Enchanted Castle walls, no shared +1 ATK); the four traps each own a mechanic no other trap has: Brick Wall summons then redirects, Magic Mirror scales with the faction, Poisoned Apple destroys only with the Evil Queen, Cursed Spindle is the summon trap that puts to sleep (neither destroy nor return). The dropped style held Gingerbread Witch, Hansel & Gretel, Rapunzel, Jack, the Giant, the Pied Piper, Magic Beans, Breadcrumbs and Gingerbread House; Magic Mirror moved to the palace.
+      → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.fairytale`).
 - [ ] `CRD-012` **MYT has no Nghìn Lẻ Một Đêm faction or cards yet.**
       Raised 2026-11-29 out of `CRD-006`. Theme: Arabian Nights, e.g. the lamp djinn, the flying carpet (Bay), the forty thieves, the roc (proposals). About 12-13 cards.
       Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
@@ -443,8 +485,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | Peach of Immortality / Bàn Đào | instant · rare | Hồi 4 HP; có Tôn Ngộ Không trên sân thì rút thêm 2 lá. | `CRD-016` (`own_field()` in `on_cast` since `CRD-015`) |
       | Alchemy Furnace / Lò Luyện Đan | continuous spell · epic · 3 turns | Cuối lượt của bạn: +1 Kim Đan (tối đa 3). Mỗi lượt: dùng 1 Kim Đan, hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt. | `EFX-062`, `EFX-059` |
       | Heavenly Palace / Thiên Đình | environment · epic | +1 ATK cho quái Phe Tây Du. Mỗi lượt: đặt 1 token Thiên Binh Thủ Vệ (Heavenly Guard, 1/2) vào ô trống. | `CRD-016` |
-      | Heaven's Net / Thiên La Địa Võng | trap · rare | Khi đối thủ Triệu hồi thường: đưa quái đó về tay chủ nó. | `CRD-016` (text becomes "Thu hồi quái đó" with `EFX-060`) |
-      | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | trap · rare | Khi đối thủ Triệu hồi thường: phá huỷ quái đó nếu bạn có Tôn Ngộ Không trên sân, không thì đưa nó về tay chủ nó. | `CRD-016` (text becomes "Thu hồi" with `EFX-060`) |
+      | Heaven's Net / Thiên La Địa Võng | trap · rare | Khi đối thủ đánh thẳng vào bạn: huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó. | `CRD-016` (the cancel), `EFX-064` + `flying` on `ctx.event.attacker` (the destroy) |
+      | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | trap · rare | Khi đối thủ Triệu hồi thường: lật ngửa mọi lá úp của đối thủ (nhìn thấu yêu quái). | `EFX-063` |
       | 72 Transformations / 72 Phép Thần Thông | trap · rare | Khi quái Phe Tây Du của bạn bị tấn công: huỷ đòn. Nếu là Tôn Ngộ Không: đặt thêm 1 token Khỉ Phân Thân. | `CRD-016` (the cancel), `EFX-070` (the token) |
 
       **3. Yêu quái động** (fast hitters, direct damage, disruption)
@@ -456,16 +498,21 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | Golden & Silver Horn Kings / Kim Giác Ngân Giác | monster · epic · 4/4 · Hiến tế 1 | Khi được Triệu hồi thường: lấy Bình Hồ Lô từ deck lên tay. | `EFX-058` |
       | White Bone Demon / Bạch Cốt Tinh | monster · common · 2/2 | Bị phá: có thể Triệu hồi ĐB 1 Bạch Cốt Tinh từ deck. | `CRD-016` |
       | Minor Demon / Tiểu Yêu | monster · common · 2/1 | Xuống mộ: rút 1 lá. | `CRD-016` |
-      | Purple-Gold Gourd / Bình Hồ Lô | trap · epic | Khi bị tấn công: phá huỷ quái tấn công bằng hiệu ứng. Có Kim Giác Ngân Giác trên sân: rút 1 lá. | `EFX-064` |
-      | Spider Web / Tơ Nhện | trap · common | Khi bị tấn công: quái tấn công −3 ATK trong trận, và bị trói đến hết lượt sau. | `CRD-016` (the −3), `EFX-070` (the lock) |
+      | Purple-Gold Gourd / Bình Hồ Lô | trap · epic | Khi bị tấn công: Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá. | `EFX-073` |
+      | Spider Web / Tơ Nhện | trap · common | Khi bị tấn công: huỷ đòn, và quái tấn công bị trói đến hết lượt sau. | `EFX-070` |
       | Flower-Fruit Mountain / Hoa Quả Sơn | environment · rare | +1 ATK cho quái Phe Tây Du. Mỗi lượt: hồi 2 HP. | `CRD-016` |
       | Flaming Mountains / Hoả Diệm Sơn | environment · epic | +1 ATK cho quái Phe Tây Du. Đầu lượt của đối thủ: đối thủ mất 1 HP. | `EFX-071` |
 
       Counts: 32 collectable cards (3 tokens not counted: Khỉ Phân Thân, Hao Thiên Khuyển, Thiên Binh Thủ Vệ): 6 common, 13 rare, 10 epic, 3 legendary; 16 monsters, 16 spells and traps (7 traps, 3 environments).
-      **Approved by the owner 2026-11-30**, including these rulings: Kim Đan caps at 3; the three environments share one shape, +1 ATK for Phe Tây Du plus one perk, and none costs its owner (Hoả Diệm Sơn burns only the opponent); Sa Tăng has no Khiêu khích, so Lưu Sa Hà is not dead (Đường Tăng's Khiêu khích pulls an attack, the trap moves it onto Sa Tăng); every ATK/DEF reduction floors at 0, never negative (`EFX-068` pins it for its negative equip); Heaven's Net and Hoả Nhãn Kim Tinh say "về tay chủ nó" until `EFX-060` makes Thu hồi an in-text term, then read "Thu hồi quái đó".
+      **Approved by the owner 2026-11-30**, including these rulings: Kim Đan caps at 3; the three environments share one shape, +1 ATK for Phe Tây Du plus one perk, and none costs its owner (Hoả Diệm Sơn burns only the opponent); Sa Tăng has no Khiêu khích, so Lưu Sa Hà is not dead (Đường Tăng's Khiêu khích pulls an attack, the trap moves it onto Sa Tăng); every ATK/DEF reduction floors at 0, never negative (`EFX-068` pins it for its negative equip); Heaven's Net and Hoả Nhãn Kim Tinh say "về tay chủ nó" until `EFX-060` makes Thu hồi an in-text term, then read "Thu hồi quái đó" (superseded the same day by the trap rework below).
+      **Trap rework, owner-approved 2026-11-30** ("đảm bảo các bẫy mới đừng bị trùng lập tính năng"): every trap in the game now has its own mechanic. Heaven's Net was a summon trap that returned the monster (Goblin Trap's shape); it is now the only trap on a direct attack, with a Bay bonus (owner: a trap only against Bay would be dead against a deck without Bay; the cancel works against every deck). Hoả Nhãn Kim Tinh was Goblin Trap's destroy-or-return; it now reveals the opponent's face-down cards. Bình Hồ Lô destroyed the attacker like Cổ Tích's Táo Độc; it now Thu hồi the attacker to its owner's deck (owner: the text says "Thu hồi về deck", never "hút"). Tơ Nhện lost its −3 ATK (Ancient Oath's) and cancels the attack, then locks the attacker.
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.tay_du`).
 - [ ] `CRD-016` **None of the Tây Du cards today's engine can build exists yet.**
-      Raised 2026-11-30 out of `CRD-013`: the 22 cards marked `CRD-016` there, 3 of them with part of their effect (Tôn Ngộ Không, Trư Bát Giới, Sa Tăng, Bạch Long Mã, Lưu Sa Hà, Ngọc Hoàng, Nhị Lang Thần, Na Tra, Thái Thượng Lão Quân without its search, Quan Âm Bồ Tát, Thiên Binh, Ngũ Hành Sơn, Bàn Đào, Thiên Đình, Thiên La Địa Võng, Hoả Nhãn Kim Tinh, 72 Phép Thần Thông with the cancel only, Hồng Hài Nhi, Bạch Cốt Tinh, Tiểu Yêu, Tơ Nhện with the −3 only, Hoa Quả Sơn), plus the `tay_du` faction (id, label "Tây Du", theme token `faction.tay_du`) and the three tokens. Each card needs art and an art record. ⚠️ A card shipped with part of its effect prints only the part it does; its text grows when its engine item lands.
+      Raised 2026-11-30 out of `CRD-013`: the 20 cards marked `CRD-016` there, 3 of them with part of their effect (Tôn Ngộ Không, Trư Bát Giới, Sa Tăng, Bạch Long Mã, Lưu Sa Hà, Ngọc Hoàng, Nhị Lang Thần, Na Tra, Thái Thượng Lão Quân without its search, Quan Âm Bồ Tát, Thiên Binh, Ngũ Hành Sơn, Bàn Đào, Thiên Đình, Thiên La Địa Võng with the direct-attack cancel only, 72 Phép Thần Thông with the cancel only, Hồng Hài Nhi, Bạch Cốt Tinh, Tiểu Yêu, Hoa Quả Sơn; Hoả Nhãn Kim Tinh and Tơ Nhện left it with the trap rework), plus the `tay_du` faction (id, label "Tây Du", theme token `faction.tay_du`) and the three tokens. Each card needs art and an art record. ⚠️ A card shipped with part of its effect prints only the part it does; its text grows when its engine item lands.
+      → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`.
+
+- [ ] `CRD-017` **None of the Cổ Tích cards today's engine can build exists yet.**
+      Raised 2026-11-30 out of `CRD-011`: the 16 cards marked `CRD-017` there, 1 of them with part of its effect (Sói Già, Cô Bé Quàng Khăn Đỏ, Người Thợ Săn, Bà Ngoại, Heo Nhà Rơm, Heo Nhà Gỗ, Heo Nhà Gạch, Khu Rừng Tối, Bà Tiên Đỡ Đầu, Hoàng Hậu Độc Ác, Lọ Lem, Hoàng Tử, Bạch Tuyết, Hoàng Tử Ếch, Gương Thần, Giày Thuỷ Tinh with the Bất tử only), plus the `fairytale` faction (id, label "Cổ Tích", theme token `faction.fairytale`) and the tokens Sói Con and Chú Lùn. Each card needs art and an art record. ⚠️ Bà Tiên Đỡ Đầu's pick is a private step over the hand (`hand_cards` by name); a card shipped with part of its effect prints only the part it does.
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`.
 
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
