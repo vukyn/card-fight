@@ -19,7 +19,7 @@ Vietnamese one, not a summary.
 | id | Vietnamese | English |
 |---|---|---|
 | `destroyed` | Bị phá | Destroyed |
-| `graveyard` | Xuống mộ | To Graveyard |
+| `graveyard` | Xuống mộ | Sent to Graveyard |
 | `presence` | Hiện diện | Presence |
 | `sacrifice` | Hiến tế | Sacrifice |
 | `blood` | Trả máu | Pay Life |
@@ -33,8 +33,8 @@ Vietnamese one, not a summary.
 | `special_summon` | Triệu hồi ĐB | Special Summon |
 | `normal_summon` | Triệu hồi thường | Normal Summon |
 | `summoned` | Khi được Triệu hồi thường | On Normal Summon |
-| `turn_start` | Đầu lượt | Turn Start |
-| `turn_end` | Cuối lượt | Turn End |
+| `turn_start` | Đầu lượt | Start of Turn |
+| `turn_end` | Cuối lượt | End of Turn |
 | `attack` | Khi tấn công | On Attack |
 | `heal` | Khi hồi máu | On Heal |
 | `equip_destroyed` | Khi quái được gắn bị phá | Equipped Monster Destroyed |
@@ -66,7 +66,7 @@ Vietnamese one, not a summary.
 | `turn_start` | Triggers at the start of its owner's turn, after the draw and before Main 1, while this monster is on the field. |
 | `turn_end` | Triggers at the start of the End phase of its owner's turn, while this monster is on the field. |
 | `attack` | Triggers when this monster attacks one of the opponent's monsters, before the battle is resolved. |
-| `heal` | Each time you heal (gain at least 1 HP) while this monster is on your field. |
+| `heal` | Triggers each time you heal (gain at least 1 HP) while this monster is on your field. |
 | `equip_destroyed` | Equip Spell: triggers when the monster this card is attached to is destroyed (in battle without an Undying save, by Self-Destruct, or by a destroying effect), before this card goes to the graveyard. Sacrifice, Recall or returning the monster to the hand is not being destroyed; this card leaving the field on its own (destroyed by Gust) does not trigger it either. |
 | `undying` | Each turn, the first N times this monster would be destroyed in battle (attacking or attacked), it stays on the field. Damage still applies. It does not stop Self-Destruct, Sacrifice or destroying effects. |
 | `recall` | After this monster finishes its attack (damage dealt) and is still on the field, it returns to its owner's hand. This does not count as being destroyed. |
