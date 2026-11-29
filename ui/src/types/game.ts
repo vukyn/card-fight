@@ -96,6 +96,11 @@ export type CardInfo = Card & {
   name_vi?: string;
   /** Copies a deck may hold when `data/limits.yaml` lowers it below 3 (0 = banned); absent otherwise (`catalogLimit`). */
   limit?: number;
+  /**
+   * Raw bilingual text templates (`{card:<id>}` placeholders kept): `effects[i]` parallels `effects[i]`, `text` the
+   * field spell's display text. Absent on tokens and on cards with no text (`localizeCard`).
+   */
+  loc?: { effects?: { vi: string; en: string }[]; text?: { vi: string; en: string } };
 } & (
     | {
         token?: false;

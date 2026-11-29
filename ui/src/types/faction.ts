@@ -2,5 +2,7 @@
 export interface Faction {
   id: string;
   label: string;
+  /** English label (`label_en`); absent from older servers. */
+  label_en?: string;
   color: string;
 }
