@@ -135,16 +135,16 @@ func (a effectAPI) Revealed() []RevealedCard {
 
 // TakeRevealed moves the card revealed at pos to a random position of the owner's hand (EFX-021:
 // the card is public), with a search event both seats see; its hand_idx only the owner keeps. Only
-// in on_choice of a cast decision of the revealing card, once per reveal. The insert index is drawn
-// now, before the end-of-effect shuffle (endRevealIfDone), so the RNG order is take-insert, then
-// shuffle.
+// in on_choice of a cast decision of the revealing card, once per reveal. After game over it does
+// nothing. The insert index is drawn now, before the end-of-effect shuffle (endRevealIfDone), so
+// the RNG order is take-insert, then shuffle.
 func (a effectAPI) TakeRevealed(pos int) error {
 	g := a.g
 	switch {
 	case a.hook != hookChoice || a.trigger != TriggerCast:
 		return fmt.Errorf("%w: take_revealed only allowed in on_choice of a cast decision", ErrBadReveal)
 	case g.over:
-		return fmt.Errorf("%w: game over", ErrBadReveal)
+		return nil
 	case !a.revealOf():
 		return fmt.Errorf("%w: no active reveal of this card", ErrBadReveal)
 	case g.reveal.taken >= 0:
@@ -166,6 +166,12 @@ func (a effectAPI) TakeRevealed(pos int) error {
 // endRevealIfDone ends the active reveal once its effect is done: no open or queued decision of
 // the revealing card for its owner is left. The owner's deck is then shuffled with the match RNG
 // (a shuffle event) and the reveal cleared. After game over it is only cleared.
+//
+// The end check keys on the source card id + owner, not on a decision token. That is safe because
+// reveal_top refuses while a reveal is active, and the revealing card is an instant with a single
+// cast trigger, so no other decision of the same card for the same owner can be open or queued. A
+// card with a second offering trigger would need a decision token to tell its reveal's decisions
+// from the others.
 func (g *Game) endRevealIfDone() {
 	r := g.reveal
 	if r == nil {

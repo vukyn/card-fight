@@ -144,8 +144,9 @@ type EffectAPI interface {
 	// hooks of a decision whose source card made the reveal; nil anywhere else (v33).
 	Revealed() []RevealedCard
 	// TakeRevealed moves the card revealed at pos to a random position of the owner's hand with a
-	// search event both seats see (its hand index only the owner). Only in on_choice of a cast decision of the revealing card, once per
-	// reveal; anything else is an error wrapping ErrBadReveal and moves nothing (v33).
+	// search event both seats see (its hand index only the owner). Only in on_choice of a cast
+	// decision of the revealing card, once per reveal; after game over it does nothing and answers
+	// nil; anything else is an error wrapping ErrBadReveal and moves nothing (v33).
 	TakeRevealed(pos int) error
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
 	HandCount() int

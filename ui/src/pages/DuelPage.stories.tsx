@@ -1823,7 +1823,7 @@ export const FortuneReadingReveal: Story = {
 		await waitFor(() => expect(overlay()).not.toBeNull());
 		await expect(overlay()).toHaveAttribute("data-reveal-who", "opponent");
 		await expect(overlay()).toHaveAttribute("data-reveal-count", "3");
-		await expect(overlay()).toHaveTextContent("Claude lật 3 lá đầu deck");
+		await expect(overlay()).toHaveTextContent("Claude lật lá đầu deck");
 		await expect([...overlay()!.querySelectorAll("[data-reveal-pos]")].map((element) => element.getAttribute("data-reveal-pos"))).toEqual(["0", "1", "2"]);
 		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
 		await waitFor(() => expect(log).toHaveTextContent("Claude lật lá đầu deck: Wolf Pup"));

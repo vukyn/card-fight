@@ -25,7 +25,7 @@ export const CasterYou: Story = {
 		await waitFor(() => expect(overlay(canvasElement)).not.toBeNull());
 		await expect(overlay(canvasElement)).toHaveAttribute("data-reveal-who", "me");
 		await expect(overlay(canvasElement)).toHaveAttribute("data-reveal-count", "3");
-		await expect(body.getByText("Bạn lật 3 lá đầu deck")).toBeInTheDocument();
+		await expect(body.getByText("Bạn lật lá đầu deck")).toBeInTheDocument();
 		await expect(overlay(canvasElement)!.querySelectorAll("[data-reveal-pos]")).toHaveLength(3);
 		await expect(body.queryByRole("button")).toBeNull();
 		await expect(getComputedStyle(overlay(canvasElement)!).pointerEvents).toBe("none");
@@ -38,7 +38,7 @@ export const CasterClaude: Story = {
 	play: async ({ canvasElement }) => {
 		await waitFor(() => expect(overlay(canvasElement)).not.toBeNull());
 		await expect(overlay(canvasElement)).toHaveAttribute("data-reveal-who", "opponent");
-		await expect(overlay(canvasElement)).toHaveTextContent("Claude lật 3 lá đầu deck");
+		await expect(overlay(canvasElement)).toHaveTextContent("Claude lật lá đầu deck");
 	},
 };
 
@@ -52,13 +52,13 @@ export const TwoCopies: Story = {
 	},
 };
 
-/** A deck of two cards reveals only two; the title counts what is shown. */
+/** Two cards shown (e.g. one taken): the title carries no count, so it still reads right. */
 export const TwoCardsOnly: Story = {
 	args: { me: { revealed: reveal("slime", "wolf_pup") } },
 	play: async ({ canvasElement }) => {
 		await waitFor(() => expect(overlay(canvasElement)).not.toBeNull());
 		await expect(overlay(canvasElement)).toHaveAttribute("data-reveal-count", "2");
-		await expect(overlay(canvasElement)).toHaveTextContent("Bạn lật 2 lá đầu deck");
+		await expect(overlay(canvasElement)).toHaveTextContent("Bạn lật lá đầu deck");
 	},
 };
 
@@ -89,9 +89,19 @@ export const NothingRevealed: Story = {
 	},
 };
 
+/** The z-index of the nearest element at or above el that carries one (not `auto`), or null. */
+const stackingZ = (el: Element | null): number | null => {
+	for (let node = el; node; node = node.parentElement) {
+		const z = getComputedStyle(node).zIndex;
+		if (z !== "auto") return Number(z);
+	}
+	return null;
+};
+
 /**
- * You are the caster and the pick dialog is open, on a short window (1024x600): the dialog sits above the
- * overlay, so every option is visible and the point at an option's centre hits the option, not a card.
+ * You are the caster and the pick dialog is open, on a short window (1024x600): every option is visible, and the
+ * overlay sits on a lower stacking layer than the dialog (its positioner and its backdrop), so the dialog is
+ * drawn on top. A hit test cannot prove that: the overlay is `pointer-events: none`, so it never wins one.
  */
 export const BesideDecisionDialog: Story = {
 	args: { me: { revealed: reveal("slime", "wolf_pup", "knight") } },
@@ -116,15 +126,26 @@ export const BesideDecisionDialog: Story = {
 		</>
 	),
 	play: async ({ canvasElement }) => {
+		const view = canvasElement.ownerDocument.defaultView ?? window;
+		const before = { width: view.innerWidth, height: view.innerHeight };
 		await page.viewport(1024, 600);
-		const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog");
-		await waitFor(() => expect(overlay(canvasElement)).not.toBeNull());
-		for (const button of within(dialog).getAllByRole("button")) {
-			const box = button.getBoundingClientRect();
-			await expect(box.height).toBeGreaterThan(0);
-			const hit = canvasElement.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-			await expect(button.contains(hit)).toBe(true);
+		try {
+			const doc = canvasElement.ownerDocument;
+			const dialog = await within(doc.body).findByRole("dialog");
+			await waitFor(() => expect(overlay(canvasElement)).not.toBeNull());
+			for (const button of within(dialog).getAllByRole("button")) {
+				await expect(button.getBoundingClientRect().height).toBeGreaterThan(0);
+			}
+			const overlayZ = Number(getComputedStyle(overlay(canvasElement)!).zIndex);
+			await expect(Number.isFinite(overlayZ)).toBe(true);
+			const dialogZ = stackingZ(dialog);
+			await expect(dialogZ).not.toBeNull();
+			await expect(overlayZ).toBeLessThan(dialogZ!);
+			const backdrop = doc.querySelector('[data-scope="dialog"][data-part="backdrop"]');
+			await expect(backdrop).not.toBeNull();
+			await expect(overlayZ).toBeLessThan(stackingZ(backdrop)!);
+		} finally {
+			await page.viewport(before.width, before.height);
 		}
-		await expect(overlay(canvasElement)!.contains(canvasElement.ownerDocument.elementFromPoint(512, 300))).toBe(false);
 	},
 };

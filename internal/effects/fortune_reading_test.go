@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 
@@ -207,31 +208,80 @@ func TestFortuneReadingNotCastableAtTwo(t *testing.T) {
 	}
 }
 
-// Duplicates keep their own option: a deck whose top three are one card shows it three times.
+// Duplicates keep their own option: a deck whose top three are two copies of one card and another
+// card offers the copy twice, and taking top:0 moves one copy only.
 func TestFortuneReadingDuplicatesOfferedTwice(t *testing.T) {
 	_, r := loadReal(t)
+	twin := engine.Card{ID: "twin", Name: "Twin", ATK: 1, DEF: 1}
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	deck := append(shipped(t, "fortune_reading"), slices.Repeat([]engine.Card{pad}, 11)...)
+	deck := append(shipped(t, "fortune_reading"), twin, twin)
+	for i := 1; len(deck) < 15; i++ {
+		deck = append(deck, engine.Card{ID: fmt.Sprintf("solo%d", i), Name: fmt.Sprintf("Solo %d", i), ATK: 1, DEF: 1})
+	}
 	rules.DeckSize = len(deck)
-	var g *engine.Game
-	for seed := int64(1); seed < 5000 && g == nil; seed++ {
-		cand, err := engine.New(rules, [2][]engine.Card{slices.Clone(deck), slices.Clone(deck)}, seed, engine.WithEffects(r))
+	// inDeck counts id in seat 0's deck: the deck list minus the hand, the graveyard and the field.
+	inDeck := func(g *engine.Game, id string) int {
+		v := g.View(0).Me
+		n := countIDs(deck, id) - countIDs(v.Hand, id) - countIDs(v.Discard, id)
+		for _, u := range v.Field {
+			if u != nil && u.Card.ID == id {
+				n--
+			}
+		}
+		return n
+	}
+	for seed := int64(1); seed < 20000; seed++ {
+		g, err := engine.New(rules, [2][]engine.Card{slices.Clone(deck), slices.Clone(deck)}, seed, engine.WithEffects(r))
 		if err != nil {
 			t.Fatal(err)
 		}
-		enginetest.Start(t, cand)
-		if cand.Current() == 0 && handOf(cand, 0, "fortune_reading") >= 0 {
-			g = cand
+		enginetest.Start(t, g)
+		if g.Current() != 0 || handOf(g, 0, "fortune_reading") < 0 {
+			continue
+		}
+		playHand(t, g, 0, "fortune_reading", "cast:%d")
+		rev := g.View(0).Me.Revealed
+		if len(rev) != 3 || rev[0].Card.ID != "twin" || (rev[1].Card.ID == "twin") == (rev[2].Card.ID == "twin") {
+			continue // want the top three to be twin, then one twin and one other card
+		}
+		opts := g.View(0).Decision.Options
+		if len(opts) != 4 || countLabel(opts, "Twin") != 2 {
+			t.Fatalf("options %+v, want Twin twice, another card, then skip", opts)
+		}
+		handBefore, deckBefore := countIDs(g.View(0).Me.Hand, "twin"), inDeck(g, "twin")
+		if deckBefore != 2 {
+			t.Fatalf("setup: %d twins in the deck, want 2", deckBefore)
+		}
+		mustApply(t, g, 0, "choose:top:0")
+		if got := countIDs(g.View(0).Me.Hand, "twin"); got != handBefore+1 {
+			t.Errorf("twins in hand %d, want %d", got, handBefore+1)
+		}
+		if got := inDeck(g, "twin"); got != 1 {
+			t.Errorf("twins in the deck %d, want the other copy still there", got)
+		}
+		return
+	}
+	t.Fatal("no seed puts two copies and another card on top with the spell in hand")
+}
+
+func countIDs(cs []engine.Card, id string) int {
+	n := 0
+	for _, c := range cs {
+		if c.ID == id {
+			n++
 		}
 	}
-	if g == nil {
-		t.Fatal("no seed deals the spell to the first player")
+	return n
+}
+
+func countLabel(opts []engine.ChoiceOption, label string) int {
+	n := 0
+	for _, o := range opts {
+		if o.Label == label {
+			n++
+		}
 	}
-	playHand(t, g, 0, "fortune_reading", "cast:%d")
-	opts := g.View(0).Decision.Options
-	if len(opts) != 4 || opts[0].Label != opts[1].Label {
-		t.Errorf("options %+v, want three identical labels then skip", opts)
-	}
+	return n
 }

@@ -58,7 +58,7 @@ caster may take one.
   precedent: a card that becomes publicly known in hand must not be trackable by index), emitting `search`
   `{player, card, hand_idx}` (both seats see the card, as Wayfinding, whose `search` lands the same way; `hand_idx`
   only the owner, `ViewEvents` clears it for the other seat). The insert index is drawn at the take, before the
-  end-of-effect shuffle, so the RNG order is take-insert then shuffle. A bad pos, a pos already taken or no active reveal is a script error and moves nothing. At most one
+  end-of-effect shuffle, so the RNG order is take-insert then shuffle. After game over it does nothing. A bad pos, a pos already taken or no active reveal is a script error and moves nothing. At most one
   take per reveal.
 - **The reveal ends** when the effect that made it is done: after the cast if it offered no decision, or when its
   decision (and any follow-up step) closes for any reason: answered, skipped, timed out, dropped by an empty option
@@ -70,7 +70,8 @@ caster may take one.
 ## UI
 
 - **Overlay** (`RevealOverlay` or similar, Storybook story first): while either side's `revealed` is non-empty,
-  show the revealed faces (normal printing) with "<who> lật 3 lá đầu deck" for both players; it never blocks the
+  show the revealed faces (the card's own printing) with "<who> lật lá đầu deck" for both players (no count: it would
+  read wrong once a card is taken); it never blocks the
   caster's `DecisionDialog` (the caster still answers there) and closes when `revealed` empties. Reduced motion:
   fade only.
 - Log line per `reveal` event or grouped: "<who> lật lá đầu deck: <card>" (builder's choice of grouping); `search`

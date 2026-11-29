@@ -310,6 +310,21 @@ func TestRevealTakeThenShuffleDeterministic(t *testing.T) {
 	}
 }
 
+func TestTakeRevealedAfterGameOverDoesNothing(t *testing.T) {
+	g := revealGame(t)
+	if err := revealAPI(g, hookCast, TriggerCast).RevealTop(3); err != nil {
+		t.Fatal(err)
+	}
+	g.ForceGameOverForTest(1)
+	before := len(g.log)
+	if err := revealAPI(g, hookChoice, TriggerCast).TakeRevealed(0); err != nil {
+		t.Fatalf("err %v, want a silent no-op", err)
+	}
+	if len(g.log) != before || len(g.hands[0]) != 0 || len(g.decks[0]) != 5 {
+		t.Fatalf("events %d hand %v deck %v", len(g.log)-before, ids(g.hands[0]), ids(g.decks[0]))
+	}
+}
+
 func TestTakeRevealedRefused(t *testing.T) {
 	g := revealGame(t)
 	if err := revealAPI(g, hookChoice, TriggerCast).TakeRevealed(0); !errors.Is(err, ErrBadReveal) {
@@ -364,8 +379,12 @@ type revealFake struct {
 	empty    bool // ChoiceOptions answers nothing
 	followUp bool // the pick offers a confirm step
 	damage   int  // on_choice deals this much to the opponent first
-	err      error
-	seen     []string // Revealed() as seen by each ChoiceOptions call
+	// optionsErr is the step whose ChoiceOptions fails like a script error (the runner then answers
+	// nil); choiceErr makes OnChoice stop like a script error: "before" the take, "after" it.
+	optionsErr string
+	choiceErr  string
+	err        error
+	seen       []string // Revealed() as seen by each ChoiceOptions call
 }
 
 func newRevealFake() *revealFake {
@@ -385,7 +404,7 @@ func (f *revealFake) OnCast(api EffectAPI, _ PlayerID, _ Card) {
 func (f *revealFake) ChoiceOptions(api EffectAPI, _ PlayerID, _ Card, _ string) []ChoiceOption {
 	rs := api.Revealed()
 	f.seen = append(f.seen, revealedIDs(rs))
-	if f.empty {
+	if f.empty || (f.optionsErr != "" && api.Step() == f.optionsErr) {
 		return nil
 	}
 	if api.Step() == "confirm" {
@@ -402,11 +421,17 @@ func (f *revealFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, _ string, id st
 	if f.damage > 0 {
 		api.Damage(f.damage)
 	}
+	if f.choiceErr == "before" {
+		return
+	}
 	if pos, ok := strings.CutPrefix(id, "top:"); ok {
 		n, _ := strconv.Atoi(pos)
 		if err := api.TakeRevealed(n); err != nil {
 			f.err = err
 		}
+	}
+	if f.choiceErr == "after" {
+		return
 	}
 	if f.followUp && api.Step() == "pick" {
 		api.Offer("confirm", false)
@@ -582,5 +607,91 @@ func TestRevealShuffleDeterministic(t *testing.T) {
 	}
 	if a, b := run(), run(); !slices.Equal(a, b) {
 		t.Fatalf("same seed, different decks: %v vs %v", a, b)
+	}
+}
+
+// A script error inside the reveal's decision still ends the reveal, with exactly one shuffle.
+func TestRevealChoiceOptionsErrorEndsWithOneShuffle(t *testing.T) {
+	t.Run("first step", func(t *testing.T) {
+		g := revealGame(t)
+		f := newRevealFake()
+		f.optionsErr = "pick"
+		evs := castFortune(t, g, f)
+		if g.decision != nil {
+			t.Fatalf("decision %+v opened", g.decision)
+		}
+		assertRevealEnded(t, g, evs)
+	})
+	t.Run("follow-up step", func(t *testing.T) {
+		g := revealGame(t)
+		f := newRevealFake()
+		f.followUp = true
+		f.optionsErr = "confirm"
+		start := len(g.log)
+		castFortune(t, g, f)
+		evs := mustChoose(t, g, "top:0")
+		if g.decision != nil || countEvents(evs, EvSearch) != 1 {
+			t.Fatalf("decision %+v events %+v", g.decision, evs)
+		}
+		assertRevealEnded(t, g, evs)
+		if n := countEvents(g.log[start:], EvShuffle); n != 1 {
+			t.Fatalf("%d shuffles since the cast, want 1", n)
+		}
+	})
+}
+
+func TestRevealOnChoiceErrorEndsWithOneShuffle(t *testing.T) {
+	for _, when := range []string{"before", "after"} {
+		t.Run(when, func(t *testing.T) {
+			g := revealGame(t)
+			f := newRevealFake()
+			f.followUp = true // an error stops the script before its follow-up offer
+			f.choiceErr = when
+			castFortune(t, g, f)
+			evs := mustChoose(t, g, "top:0")
+			if g.decision != nil {
+				t.Fatalf("decision %+v left open", g.decision)
+			}
+			wantTaken := 0
+			if when == "after" {
+				wantTaken = 1
+			}
+			if countEvents(evs, EvSearch) != wantTaken || len(g.hands[0]) != wantTaken {
+				t.Fatalf("events %+v hand %v", evs, ids(g.hands[0]))
+			}
+			assertRevealEnded(t, g, evs)
+			if len(g.decks[0])+len(g.hands[0]) != 5 {
+				t.Fatalf("deck %v hand %v", ids(g.decks[0]), ids(g.hands[0]))
+			}
+		})
+	}
+}
+
+// A second reveal in the same turn, after the first ended, reveals the new top 3 and ends on its own.
+func TestRevealTwiceInOneTurn(t *testing.T) {
+	g := revealGame(t, revA, revB, revC, revD, revE, revA, revB, revC)
+	start := len(g.log)
+	castFortune(t, g, newRevealFake())
+	mustChoose(t, g, "top:0")
+	if g.reveal != nil {
+		t.Fatal("first reveal still active")
+	}
+	top := slices.Clone(g.decks[0][:3])
+	evs := castFortune(t, g, newRevealFake())
+	var revealed []string
+	for _, e := range evs {
+		if e.Type == EvReveal {
+			revealed = append(revealed, e.Card.ID)
+		}
+	}
+	if !slices.Equal(revealed, ids(top)) {
+		t.Fatalf("second reveal showed %v, want the new top %v", revealed, ids(top))
+	}
+	mustChoose(t, g, "skip")
+	if n := countEvents(g.log[start:], EvShuffle); n != 2 {
+		t.Fatalf("%d shuffle events, want 2", n)
+	}
+	if g.reveal != nil {
+		t.Fatal("reveal not cleared after the second")
 	}
 }

@@ -102,8 +102,8 @@ import (
 // size), ctx.reveal_top(n) (on_cast only, n 1-5 and at most the deck: the owner's top n cards shown
 // to both players, in place), ctx.revealed() (the choice hooks of a decision of the revealing card: a
 // fresh array of {pos, id, name}, nil elsewhere) and ctx.take_revealed(pos) (on_choice of a cast
-// decision, once per reveal: that card to a random position of the hand). The reveal ends, with a
-// shuffle of the whole deck, once no decision of the revealing card is left (EFX-055 card 11, Fortune Reading).
+// decision, once per reveal: that card to a random position of the hand; nothing after game over).
+// The reveal ends, with a shuffle of the whole deck, once no decision of the revealing card is left (EFX-055 card 11, Fortune Reading).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.

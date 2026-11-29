@@ -49,7 +49,7 @@ export function RevealOverlay({ me, opponent, catalog, reducedMotion }: RevealOv
 		>
 			<Box px="4" py="3" rounded="xl" bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" boxShadow="0 12px 40px rgba(0, 0, 0, 0.6)">
 				<Text fontWeight="700" fontSize="sm" textAlign="center" mb="2">
-					{who} lật {revealed.length} lá đầu deck
+					{who} lật lá đầu deck
 				</Text>
 				<HStack gap="3" justify="center" align="flex-start">
 					{revealed.map(({ pos, card }, index) => {
