@@ -154,7 +154,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-019` | done | `CounterPills`' doc comment names all three pills it draws (counters, extra attacks, Bị trói), closed 2026-11-28 |
 | `WEB-020` | done | Continuous-spell UI gaps: `sideLockName` vitest cases and a side-neutral fallback, the detail panel countdown, closed 2026-11-28 |
 | `WEB-021` | done | Shop screen redesign: a pack shelf with a card showcase, the price up front, odds and card list in a details dialog, ←/→/Enter/I keys, closed 2026-11-28 |
-| `WEB-022` | open | Story `Duel/EffectsLayer` `TrapSet` fails on main (an expected element is missing) |
+| `WEB-022` | done | Story `Duel/EffectsLayer` `TrapSet` failed only when its play function started late: a wall-clock wait outlived the 350 ms flight. Nothing on main broke it; the story now reads the flight's own clock, closed 2026-11-29 |
 | `WEB-023` | open | Slot first, then stance, everywhere: the engine owns the placement steps (scripts stop building `attack:<slot>` lists), and the hand summon flips to the same order |
 | `WEB-024` | open | A decision option that names a card shows only its name; the owner wants the card's face beside it |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
@@ -207,10 +207,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
-
-- [ ] `WEB-022` **Story `Duel/EffectsLayer` `TrapSet` fails on main: an element its play function expects is not in the DOM.**
-      Raised 2026-11-29 while building `EFX-055` cards 7 and 8. Measured: `npx vitest run --project storybook src/components/duel/EffectsLayer.stories.tsx` gives 1 failed / 19 passed, three runs in a row, on `64a4c1f` (main, before the branch's UI changes) and on the branch alike, so not flaky and not caused by it. The failing assertion is a `not.toBeNull()` on a query (`EffectsLayer.stories.tsx`, the `TrapSet` story). Not investigated: which change on main broke it, and whether the story or the layer is wrong.
-      → `ui/src/components/duel/EffectsLayer.stories.tsx` `TrapSet`, `ui/src/components/duel/EffectsLayer.tsx`.
 
 - [ ] `WEB-023` **An effect that places a monster offers one combined list of stance and slot ("Tấn công, ô 2" among up to 2 × free slots options), and the hand summon picks stance before slot; the owner wants slot first, then stance, everywhere.**
       Raised 2026-11-29 by the owner: "trong màn chơi đổi lại chọn riêng ô trước rồi stance sau, ko chọn kết hợp như hiện tại", then "đổi thành ô trước cho đồng nhất". Today 11 scripts build their own `attack:<slot>` / `defense:<slot>` options, with ids that differ per card (Slime, Wolf Pup, Knight's Page, Dragon Tomb, Dragon Egg, Baby Goblin, Goblin Queen, Elite Swordsman, Squire, Dragon Whelp, Goblin Village, by `grep` 2026-11-29; Dragon Egg's `stance:<id>:<n>`, Dragon Matriarch's `hand:<ô>` / `deck:<ô>`).
