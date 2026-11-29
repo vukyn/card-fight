@@ -768,7 +768,7 @@ func TestPromptFactions(t *testing.T) {
 	}
 	prompt := string(md)
 	for _, s := range []string{
-		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ",
+		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng",
 		`{"faction": "goblin"}`, "quái Phe Goblin",
 	} {
 		if !strings.Contains(prompt, s) {

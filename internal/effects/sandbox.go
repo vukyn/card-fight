@@ -104,6 +104,8 @@ import (
 // fresh array of {pos, id, name}, nil elsewhere) and ctx.take_revealed(pos) (on_choice of a cast
 // decision, once per reveal: that card to a random position of the hand; nothing after game over).
 // The reveal ends, with a shuffle of the whole deck, once no decision of the revealing card is left (EFX-055 card 11, Fortune Reading).
+// Lua API v34: v33 plus ctx.own_field() / ctx.opp_field() in on_cast (CRD-015, Hung King's Offering reads its
+// own field; both fields are public).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
@@ -722,12 +724,12 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return 0
 	}))
 	// fieldRead builds own_field / opp_field: a fresh array of {slot, id, name, def, faction,
-	// attack_locked}, only in the choice hooks and the gates.
+	// attack_locked}, only in the choice hooks, the gates and (v34, CRD-015) on_cast.
 	fieldRead := func(name string, read func() []engine.FieldUnit) *lua.LFunction {
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"()", 0)
-			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap {
-				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, shown)
+			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap && hook != hookCast {
+				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, hookCast, shown)
 			}
 			out := L.NewTable()
 			for _, u := range read() {

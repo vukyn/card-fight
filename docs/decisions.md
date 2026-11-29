@@ -184,6 +184,17 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-015`
+
+**The first Lạc Hồng wave shipped: five MYT cards, the `lac_hong` faction, and `own_field()` in `on_cast`.** ~~None of the Lạc Hồng cards today's engine can build exists yet.~~ Raised and closed 2026-11-29, out of `CRD-010` (effects owner-approved that day).
+
+- **Cards** (`data/cards/myt.yaml`, MYT 1-5, Phe Lạc Hồng, `normal` + `foil`, the two spells also `fullart`; art `<id>.webp` on every printing, painted with Gemini 2026-11-29, records in `data/cards/art/`; Lac Viet Warrior's first prompt was refused by Gemini as unsafe, so the redrawn one is fully clothed): Lac Viet Warrior (common 4/2, Hiện diện Phe Lạc Hồng, no script), Coconut Boy (common 0/4, Bị phá: rút 1 lá), Mai An Tiem (common 1/3, Cuối lượt: rút 1 lá nếu không tấn công lượt này, `ctx.attacked`), Square Rice Cake (common instant: hồi 3 HP, rút 1 lá; `can_cast` HP below the maximum, as Forest Rain), Hung King's Offering (rare instant: rút 1 lá; with `hung_king_xviii` on its owner's field, hồi 3 HP and rút thêm 1; the King is a `CRD-010` card not built yet, so it only draws 1 until then).
+- **Faction.** `lac_hong` "Lạc Hồng" joins `engine.Factions` (so the catalog / deck filters, `GET /api/factions` and the agent prompt list it), theme token `faction.lac_hong` (`#fcd34d` on dark), and `lac` joins the mask's generic name words (`genericNameWords`), since Lac Long Quan, Lac Viet Warrior, Lac Lord and Lac Hau share it as BAS factions share `Dragon` or `Goblin`.
+- **Lua API v34.** `ctx.own_field()` and `ctx.opp_field()` answer in `on_cast` too (the engine's `fieldUnits` and the sandbox's `fieldRead` both admit `hookCast`); both fields are public, so nothing hidden is exposed. The pins that refused them there (`TestOwnFieldOnlyInChoiceAndGate`, `TestOppFieldInChoiceAndGates`, `TestOppFieldListsOpponentUnits`) now expect an answer.
+- **Pins.** `TestShippedDataLoads` counts 67 (BAS 62 + MYT 5); `TestBasicPoolHasSixtyTwoCardsNormalFirst` counts BAS only and accepts both series; `TestFactionLoaded` and `TestShippedCardPrices` list the new cards; the catalog story `FactionFilter` lists Lạc Hồng.
+- **Tests:** `TestLacHongWaveData` (`internal/cards/lac_hong_test.go`), `TestCoconutBoyDrawsWhenDestroyed`, `TestMaiAnTiemDrawsOnlyWhenItDidNotAttack` (checked by mutation: it fails when the `ctx.attacked` test is dropped), `TestSquareRiceCakeGateHealAndDraw`, `TestHungKingsOfferingWithAndWithoutTheKing`, `TestHungKingsOfferingInGame` (`internal/effects/lac_hong_test.go`), `TestOwnFieldInOnCast` (`internal/engine`).
+- **Left:** MYT's pack stays `coming_soon` (`CRD-014`).
+
 ## `WEB-022`
 
 **The story `Duel/EffectsLayer` `TrapSet` failed only when its play function started late; nothing on main broke it, and the story now reads the flight's own clock.** ~~Story `Duel/EffectsLayer` `TrapSet` fails on main: an element its play function expects is not in the DOM.~~

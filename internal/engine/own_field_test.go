@@ -92,3 +92,28 @@ func TestOwnFieldFaction(t *testing.T) {
 		}
 	}
 }
+
+// castFieldFake records what OwnField / OppField answer inside OnCast.
+type castFieldFake struct {
+	*castFake
+	own, opp []FieldUnit
+}
+
+func (f *castFieldFake) OnCast(api EffectAPI, p PlayerID, c Card) {
+	f.own, f.opp = api.OwnField(), api.OppField()
+	f.castFake.OnCast(api, p, c)
+}
+
+// Since Lua API v34 (CRD-015) a spell's on_cast reads both fields, which are public.
+func TestOwnFieldInOnCast(t *testing.T) {
+	f := &castFieldFake{castFake: newCastFake("bolt")}
+	g := setup(t)
+	g.effects = f
+	g.setField(0, unit(2, 6, StanceAttack, 1))
+	g.setField(1, unit(3, 3, StanceAttack, 2), unit(1, 1, StanceDefense, 3))
+	g.hands[0] = []Card{instant("bolt", "Bolt")}
+	mustApply(t, g, 0, "cast:0")
+	if len(f.own) != 1 || len(f.opp) != 2 {
+		t.Fatalf("own %+v opp %+v", f.own, f.opp)
+	}
+}

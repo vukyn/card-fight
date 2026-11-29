@@ -203,12 +203,13 @@ func TestOppFieldListsOpponentUnits(t *testing.T) {
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("opp field %+v, want %+v", got, want)
 	}
-	for _, h := range []hookKind{hookChoice, hookGate, hookCastGate} {
+	// hookCast since Lua API v34 (CRD-015): on_cast reads both public fields.
+	for _, h := range []hookKind{hookChoice, hookGate, hookCastGate, hookCast} {
 		if len(castAPI(g, h, TriggerCast).OppField()) != 2 {
 			t.Errorf("hook %v: no entries", h)
 		}
 	}
-	for _, h := range []hookKind{hookCast, hookField} {
+	for _, h := range []hookKind{hookField} {
 		if castAPI(g, h, TriggerCast).OppField() != nil {
 			t.Errorf("hook %v: entries outside the allowed hooks", h)
 		}

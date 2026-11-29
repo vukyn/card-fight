@@ -919,7 +919,7 @@ func (a effectAPI) OppField() []FieldUnit { return a.fieldUnits(other(a.owner)) 
 
 // fieldUnits lists p's field units for OwnField / OppField, only in the hooks those allow.
 func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
-	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate && a.hook != hookTrapGate && a.hook != hookTrap) || !validPlayer(a.owner) {
+	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate && a.hook != hookTrapGate && a.hook != hookTrap && a.hook != hookCast) || !validPlayer(a.owner) {
 		return nil
 	}
 	var out []FieldUnit
