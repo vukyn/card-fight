@@ -13,7 +13,7 @@ type NamePart = { name?: string; contains?: string; faction?: string };
 
 const CARD_REF = /\{card:([a-z0-9_]+)\}/g;
 
-/** English name -> card id, built once per catalogue object. */
+/** English name -> card id, built once per catalogue object; assumes English card names are unique (the first wins). */
 const nameIndexes = new WeakMap<Record<string, CardInfo>, Map<string, string>>();
 
 function nameIndex(catalog: Record<string, CardInfo>): Map<string, string> {
@@ -104,7 +104,7 @@ export function localizeKeywords(list: Keyword[], lang: Lang): Keyword[] {
 				return conditionLabel === condition.label ? condition : { ...condition, label: conditionLabel };
 			});
 		if (label === keyword.label && explain === keyword.explain && conditions === keyword.conditions) return keyword;
-		return { ...keyword, label, explain, conditions };
+		return { ...keyword, label, explain, ...(conditions && { conditions }) };
 	});
 }
 
@@ -128,7 +128,7 @@ function localizeUnit(unit: Unit | null, ctx: LocaleContext): Unit | null {
 	const card = localizeCard(unit.card, ctx);
 	const counters = unit.counters && mapSame(unit.counters, (counter) => localizeCounter(counter, ctx));
 	if (card === unit.card && counters === unit.counters) return unit;
-	return { ...unit, card, counters };
+	return { ...unit, card, ...(counters && { counters }) };
 }
 
 function localizeSpellSlot(slot: SpellSlot | null, ctx: LocaleContext): SpellSlot | null {
@@ -144,7 +144,7 @@ function localizeSide(side: SideView, ctx: LocaleContext): SideView {
 	const env = side.env && localizeCard(side.env, ctx);
 	const hand = side.hand && mapSame(side.hand, (card) => localizeCard(card, ctx));
 	if (field === side.field && discard === side.discard && spells === side.spells && env === side.env && hand === side.hand) return side;
-	return { ...side, field, discard, spells, env, hand };
+	return { ...side, field, discard, spells, ...(env && { env }), ...(hand && { hand }) };
 }
 
 function localizeDecision(decision: Decision | undefined, ctx: LocaleContext): Decision | undefined {
@@ -163,7 +163,7 @@ export function localizeView(view: PlayerView, ctx: LocaleContext): PlayerView {
 	const opponent = localizeSide(view.opponent, ctx);
 	const decision = localizeDecision(view.decision, ctx);
 	if (me === view.me && opponent === view.opponent && decision === view.decision) return view;
-	return { ...view, me, opponent, decision };
+	return { ...view, me, opponent, ...(decision && { decision }) };
 }
 
 /** Renders the `card` and `target` of each event; the same list (and the same events) when nothing changes. */
@@ -172,6 +172,6 @@ export function localizeEvents(events: GameEvent[], ctx: LocaleContext): GameEve
 		const card = event.card && localizeCard(event.card, ctx);
 		const target = event.target && localizeCard(event.target, ctx);
 		if (card === event.card && target === event.target) return event;
-		return { ...event, card, target };
+		return { ...event, ...(card && { card }), ...(target && { target }) };
 	});
 }

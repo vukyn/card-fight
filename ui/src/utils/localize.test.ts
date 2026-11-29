@@ -194,6 +194,29 @@ describe("localizeView", () => {
 		expect(out.opponent.spells[0]?.card).toBe(input.opponent.spells[0]?.card);
 		expect(input).toEqual(before);
 	});
+	it("keeps absent fields absent when it rebuilds a view", () => {
+		const input: PlayerView = {
+			...view(),
+			opponent: side({ field: [{ card: viewPup(), stance: "defense", summoned_turn: 1, attacked: false, stance_changed: false }, null, null] }),
+		};
+		const out = localizeView(input, ctx("vi", "vi"));
+		expect(out.opponent).not.toBe(input.opponent);
+		expect(out).toStrictEqual({
+			...input,
+			me: {
+				...input.me,
+				hand: [{ ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] }],
+				field: [{ ...input.me.field[0]!, card: { ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] } }, null, null],
+				discard: [{ ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] }],
+			},
+			opponent: side({
+				field: [{ card: { ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] }, stance: "defense", summoned_turn: 1, attacked: false, stance_changed: false }, null, null],
+			}),
+		});
+		expect("hand" in out.opponent).toBe(false);
+		expect("counters" in out.opponent.field[0]!).toBe(false);
+		expect("decision" in out).toBe(false);
+	});
 	it("returns the same view in today's look", () => {
 		const input = view();
 		expect(localizeView(input, ctx("en", "vi"))).toBe(input);
@@ -217,5 +240,11 @@ describe("localizeEvents", () => {
 		expect(out[1]).toBe(events[1]);
 		expect(events[0].card?.name).toBe("Wolf Pup");
 		expect(localizeEvents(events, ctx("en", "vi"))).toBe(events);
+	});
+	it("renames an event's target and keeps absent fields absent", () => {
+		const events: GameEvent[] = [{ seq: 3, turn: 2, player: 1, type: "attack", target: viewPup() }];
+		const out = localizeEvents(events, ctx("vi", "vi"));
+		expect(out[0].target?.name).toBe("Sói Con");
+		expect("card" in out[0]).toBe(false);
 	});
 });
