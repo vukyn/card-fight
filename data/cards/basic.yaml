@@ -1177,6 +1177,22 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
+  - id: blood_resurrection
+    no: 61
+    name: Blood Resurrection
+    name_vi: Huyết Tế Hồi Sinh
+    type: spell
+    spell: instant
+    rarity: epic
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
+    effects:
+      script: blood_resurrection.lua
+      list:
+        - trigger: cast
+          text: "Chỉ dùng trong Main 1. Trả 5 HP: Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái. Lượt này bạn không được vào Battle phase."
 tokens:
   - id: slime_token
     name: Baby Slime
