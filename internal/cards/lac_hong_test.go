@@ -40,6 +40,24 @@ func TestLacHongWaveData(t *testing.T) {
 		t.Errorf("Lac Viet Warrior presence %+v", p)
 	}
 
+	_, _, tokens, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, w := range map[string][3]any{
+		"egg_sac_token":        {"Hundred-Egg Sac", 0, 3},
+		"lac_viet_child_token": {"Lac Viet Child", 1, 1},
+		"pearl_token":          {"Pearl", 0, 2},
+	} {
+		tk, ok := tokens[id]
+		if !ok || tk.Name != w[0] || tk.ATK != w[1] || tk.DEF != w[2] || len(tk.Printings) == 0 || tk.Printings[0].Style != "normal" {
+			t.Errorf("token %s = %+v (found %v)", id, tk, ok)
+		}
+		if _, inPool := pool[id]; inPool {
+			t.Errorf("token %s is in the pool", id)
+		}
+	}
+
 	raw, err := os.ReadFile("../../data/cards/myt.yaml")
 	if err != nil {
 		t.Fatal(err)

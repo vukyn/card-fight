@@ -629,7 +629,9 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   is in `myt.yaml`, numbered 1-5, art on every printing (records in `data/cards/art/`): Lac Viet Warrior (4/2, Hiện diện Phe Lạc Hồng), Coconut Boy (0/4, Bị phá: rút 1),
   Mai An Tiem (1/3, Cuối lượt: rút 1 nếu không tấn công), Square Rice Cake (instant: hồi 3, rút 1; not at full HP) and
   Hung King's Offering (instant: rút 1; with Hung King XVIII, id `hung_king_xviii`, on the field also hồi 3 and rút 1);
-  guards `TestLacHongWaveData` (`internal/cards`), `internal/effects/lac_hong_test.go`, `TestOwnFieldInOnCast`.
+  guards `TestLacHongWaveData` (`internal/cards`), `internal/effects/lac_hong_test.go`, `TestOwnFieldInOnCast`. Its three tokens are
+  declared ahead of their sources, with art on `normal` + `fullart`: `egg_sac_token` (Hundred-Egg Sac 0/3, from Âu Cơ),
+  `lac_viet_child_token` (Lac Viet Child 1/1, hatched from the egg sac, `EFX-057`) and `pearl_token` (Pearl 0/2, from Mị Châu).
 - **Shop keyboard** (`#shop`, `PackOpening` + `usePackKeys`): `←`/`→` change the pack from anywhere on the page, wrapping;
   Enter opens the selected pack unless focus is on a button or link (which keeps its own click), and never while the
   balance is short; `↑`/`↓` and PageUp/PageDown scroll the page, or the details body while they are open (focus on a tab

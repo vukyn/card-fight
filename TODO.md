@@ -381,7 +381,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       | Cuoi / Chú Cuội | monster · common · 4/2 | Thu hồi. Khi bị tấn công lần đầu mỗi lượt: chuyển đòn tấn công sang 1 quái khác của bạn. | `EFX-067` |
       | Mai An Tiem / Mai An Tiêm | monster · common · 1/3 | Cuối lượt: nếu không tấn công lượt này, rút 1 lá. (support) | `CRD-015` |
 
-      Counts: 34 collectable cards (3 tokens not counted): 10 common, 8 rare, 12 epic, 4 legendary; 21 monsters, 13 spells and traps. Thạch Sanh dropped (owner 2026-11-29). "Lễ vật" cards: Lễ Vật Vua Hùng and Voi Chín Ngà... (Vua Hùng's search reads that list).
+      Counts: 34 collectable cards (3 tokens not counted): 10 common, 8 rare, 12 epic, 4 legendary; 21 monsters, 13 spells and traps. Thạch Sanh dropped (owner 2026-11-29). The three tokens (Bọc Trăm Trứng `egg_sac_token`, Con Lạc Việt `lac_viet_child_token`, Ngọc Trai `pearl_token`) are declared in `myt.yaml` with art since 2026-11-30, ahead of the cards that summon them. "Lễ vật" cards: Lễ Vật Vua Hùng and Voi Chín Ngà... (Vua Hùng's search reads that list).
       **Approved by the owner 2026-11-29**, the whole list including these calls of mine: Mị Nương grants Bất tử (1), not "never destroyed in battle" (unlimited, it would lock the opponent's battles behind Sơn Tinh's Khiêu khích: Sơn Tinh could not die in battle and Mị Nương, 2/2, could not be attacked; Bất tử (N) saves N times a turn and resets every turn); Nỏ Thần is one per field; Đền Hùng's +1 DEF; Chú Cuội's redirect; Trọng Thủy's "Rời sân: bạn rút 1".
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.lac_hong`).
 
