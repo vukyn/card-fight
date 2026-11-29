@@ -1186,8 +1186,11 @@ cards:
     rarity: epic
     printings:
       - style: normal
+        image: blood_resurrection.webp
       - style: foil
+        image: blood_resurrection.webp
       - style: fullart
+        image: blood_resurrection.webp
     effects:
       script: blood_resurrection.lua
       list:

@@ -473,7 +473,7 @@ a keyword by adding it here, never in the UI. `GET /api/cards` and the views car
 
 **Blood Resurrection** (`EFX-055` card 6, Lua API v32; spec `docs/superpowers/specs/2026-11-29-blood-resurrection-design.md`, record in `docs/decisions.md` under `EFX-055`).
 
-- **Data.** `blood_resurrection`, no 61, Huyết Tế Hồi Sinh, epic instant, no faction, `data/limits.yaml` `blood_resurrection: 1`; script `data/cards/effects/blood_resurrection.lua`. No art yet.
+- **Data.** `blood_resurrection`, no 61, Huyết Tế Hồi Sinh, epic instant, no faction, `data/limits.yaml` `blood_resurrection: 1`; script `data/cards/effects/blood_resurrection.lua`. Art `blood_resurrection.webp` on `normal` + `foil` + `fullart` (record in `data/cards/art/`).
 - **Gate.** `can_cast` needs `ctx.phase() == "main1"`, HP above 5, a free slot (`#own_field() < max_field()`) and a graveyard monster without `no_special_summon`, so it is never cast for nothing.
 - **Steps.** `on_cast` calls `skip_battle()` then opens public steps: `card1` (no skip), `place1:<id>` (`attack:<slot>` / `defense:<slot>`), then `card2` (+ `skip`) and `place2:<id>` only while HP stays above 5, a slot is free and a monster remains. Each placement pays 5 HP (`pay_hp` in the cast choice) then `summon_card("grave", ...)`.
 - **Owner decisions 2026-11-29:** Main 1 only; any monster, up to 2; 5 HP each at placement; the first revive has no skip; epic, limit 1; the Battle phase is lost for the turn.
