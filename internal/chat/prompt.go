@@ -62,6 +62,7 @@ var eventVerbs = map[engine.EventType]string{
 	engine.EvDeclare:      "tuyên bố tấn công",
 	engine.EvTrap:         "kích hoạt bẫy",
 	engine.EvAttackCancel: "bị huỷ đòn tấn công của",
+	engine.EvBattleSkip:   "bỏ Battle phase lượt này bằng",
 	engine.EvActivate:     "kích hoạt hiệu ứng",
 	engine.EvDamage:       "mất HP",
 	engine.EvDestroy:      "bị phá quái",

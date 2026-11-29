@@ -124,6 +124,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// A trap cancelled the declared attack (EFX-034): no `attack` line follows. `detail` "defense" = the
 			// attacker was sent to Phòng thủ.
 			return line(plain("Đòn tấn công của "), name, plain(" bị huỷ"), ...(e.detail === "defense" ? [plain("; "), name, plain(" chuyển sang thế Phòng thủ")] : []));
+		case "battle_skip":
+			// A spell took away its caster's Battle phase for the turn (EFX-055, Blood Resurrection); public.
+			return line(who, plain(" bỏ Battle phase lượt này"), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "damage":
 			// e.player is the victim. A `card` marks effect damage (battle damage has none): its owner, the other seat, deals it.
 			if (e.card) {

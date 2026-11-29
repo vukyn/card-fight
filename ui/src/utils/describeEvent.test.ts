@@ -43,6 +43,8 @@ describe("describeEvent", () => {
 		["trap fired, theirs", ev({ type: "trap", player: 1, card: oath, zone: "2" }), 0, "Claude kích hoạt bẫy Ancient Oath"],
 		["attack under a trap", ev({ type: "attack", player: 1, card: wolf, target: slime, attacker_mod: -3 }), 0, "Claude: Wolf Pup tấn công Slime (ATK −3 do bẫy)"],
 		["attack cancelled to defense", ev({ type: "attack_cancel", player: 1, card: wolf, slot: 0, detail: "defense" }), 0, "Đòn tấn công của Wolf Pup bị huỷ; Wolf Pup chuyển sang thế Phòng thủ"],
+		["battle phase skipped, mine", ev({ type: "battle_skip", card: slime }), 0, "Bạn bỏ Battle phase lượt này (Slime)"],
+		["battle phase skipped, theirs", ev({ type: "battle_skip", player: 1, card: slime }), 0, "Claude bỏ Battle phase lượt này (Slime)"],
 		["attack cancelled", ev({ type: "attack_cancel", card: slime, slot: 1 }), 0, "Đòn tấn công của Slime bị huỷ"],
 		["trap window opens", ev({ type: "decision", card: { type: "trap" } as Card, detail: "open", trigger: "attacked" }), 0, "Chờ Bạn phản hồi đòn tấn công"],
 		["trap window answered", ev({ type: "decision", card: { type: "trap" } as Card, detail: "trap:0", trigger: "attacked", label: "Ancient Oath" }), 0, "Bạn chọn: Ancient Oath"],
