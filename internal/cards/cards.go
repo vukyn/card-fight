@@ -64,6 +64,9 @@ type CardMeta struct {
 	Rarity    string
 	Printings []Printing
 	Effects   *EffectsMeta // nil when the card has none
+	// Loc holds the raw bilingual texts, {card:<id>} placeholders kept; engine.Card carries the
+	// Vietnamese text with placeholders resolved to English names.
+	Loc CardLoc
 }
 
 var (
@@ -88,8 +91,9 @@ type effectsYAML struct {
 }
 
 type effectYAML struct {
-	Trigger string `yaml:"trigger"`
-	Text    string `yaml:"text"`
+	Trigger string  `yaml:"trigger"`
+	Text    string  `yaml:"text"`
+	TextEN  *string `yaml:"text_en"` // English twin of Text; pointer tells absent from blank
 }
 
 // Effect triggers a card may declare.
@@ -170,6 +174,7 @@ type cardYAML struct {
 	NoSpecialSummon bool            `yaml:"no_special_summon"`
 	Faction         string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Text            string          `yaml:"text"`    // display text of an equip / environment / continuous spell
+	TextEN          *string         `yaml:"text_en"` // English twin of Text; same rules
 	Equip           *equipYAML      `yaml:"equip"`
 	Environment     *envYAML        `yaml:"environment"`
 	Continuous      *continuousYAML `yaml:"continuous"`
@@ -383,6 +388,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 	tokens := map[string]Token{}
 	seriesFile := map[string]string{}        // series code -> file that declared it
 	seriesNos := map[string]map[int]string{} // series code -> no -> card id
+	var refSources []refSource               // every card's raw texts, resolved once all names are known
 	for _, f := range files {
 		b, err := os.ReadFile(f)
 		if err != nil {
@@ -453,6 +459,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if err != nil {
 				return nil, nil, nil, err
 			}
+			var loc CardLoc
 			card := engine.Card{ID: c.ID, Name: c.Name, ATK: atk, DEF: def, Printing: printings[0].Style}
 			trap := c.Type == engine.CardTypeTrap
 			if spell {
@@ -513,6 +520,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					if bodyRepeatsKeyword(e.Text) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q effect text must not start with a keyword label; set trigger instead", f, c.ID)
 					}
+					localText, err := parseLocalText(f, c.ID, fmt.Sprintf("effect %q", e.Trigger), e.Text, e.TextEN)
+					if err != nil {
+						return nil, nil, nil, err
+					}
+					loc.Effects = append(loc.Effects, localText)
 					effectsMeta.Triggers = append(effectsMeta.Triggers, e.Trigger)
 					card.Effects = append(card.Effects, engine.Effect{Trigger: e.Trigger, Text: e.Text})
 				}
@@ -587,6 +599,19 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if err := parseFieldSpell(f, c, &card); err != nil {
 				return nil, nil, nil, err
 			}
+			if c.TextEN != nil && card.Text == "" {
+				return nil, nil, nil, fmt.Errorf("%s: card %q has text_en but no text", f, c.ID)
+			}
+			if card.Text != "" {
+				localText, err := parseLocalText(f, c.ID, "text", card.Text, c.TextEN)
+				if err != nil {
+					return nil, nil, nil, err
+				}
+				if n := utf8.RuneCountInString(localText.EN); n > maxFieldText {
+					return nil, nil, nil, fmt.Errorf("%s: card %q text_en needs 1-%d characters", f, c.ID, maxFieldText)
+				}
+				loc.Text = &localText
+			}
 			card.Taunt = c.Taunt
 			if c.Undying < 0 || c.Undying > engine.MaxUndying {
 				return nil, nil, nil, fmt.Errorf("%s: card %q undying %d out of range 0-%d (0 = none)", f, c.ID, c.Undying, engine.MaxUndying)
@@ -602,7 +627,8 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				card.Faction = faction
 			}
 			pool[c.ID] = card
-			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}
+			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Loc: loc}
+			refSources = append(refSources, refSource{file: f, kind: "card", id: c.ID, loc: loc})
 		}
 		for _, t := range file.Tokens {
 			if !strings.HasSuffix(t.ID, TokenIDSuffix) || len(t.ID) == len(TokenIDSuffix) {
@@ -642,6 +668,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, fmt.Errorf("card %q environment.sacrifice_weight.id %q is not a monster card", id, sw.ID)
 			}
 		}
+	}
+	if err := resolveLoadedRefs(pool, meta, tokens, refSources); err != nil {
+		return nil, nil, nil, err
 	}
 	return pool, meta, tokens, nil
 }
