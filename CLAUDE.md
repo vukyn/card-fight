@@ -9,7 +9,9 @@ Read first: `README.md` (run, flags, where files live; Vietnamese), `docs/TECHNI
 (packages, data flow, MCP tools, exact CLI invocation), `docs/HowToPlay.md` (rules), `TODO.md`
 (open work, plus one line per finished item; the full record of a finished item is in
 `docs/decisions.md` under the same code). Design spec + plan: `docs/superpowers/`. CLI behaviour notes:
-`docs/notes/claude-cli-spike.md`.
+`docs/notes/claude-cli-spike.md`. Designing new cards: `docs/card-design.md` (method, checklist, the register
+of every mechanic in use; update the register whenever a card list is fixed or a card ships), driven by the
+project skill `.claude/skills/card-design`.
 
 ## What it is / isn't
 
