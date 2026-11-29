@@ -32,12 +32,13 @@ func TestContinuousValidated(t *testing.T) {
 	monster := spellHeader + `  - id: x
     no: 1
     name: Quái thử
+    name_vi: Quái thử
     atk: 1
     def: 1
     rarity: common
     printings: [{style: normal}]
 ` + continuousData
-	effects := "    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"Rút 1 lá.\"}]\n"
+	effects := "    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"Rút 1 lá.\", text_en: en}]\n"
 	for name, yml := range map[string]string{
 		"no continuous": fieldSpell("continuous", "", textLine),
 		"turns 0":       fieldSpell("continuous", "    continuous: {turns: 0, lock_opponent_attacks: true}\n", textLine),

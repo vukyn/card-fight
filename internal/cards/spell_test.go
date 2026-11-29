@@ -14,13 +14,14 @@ func spellCard(extra string) string {
 	return spellHeader + `  - id: x
     no: 1
     name: Phép thử
+    name_vi: Phép thử
     type: spell
     spell: instant
     rarity: common
     printings: [{style: normal}]
     effects:
       script: x.lua
-      list: [{trigger: cast, text: "Rút 1 lá."}]
+      list: [{trigger: cast, text: "Rút 1 lá.", text_en: en}]
 ` + extra
 }
 
@@ -62,6 +63,7 @@ func TestSpellRejectsMonsterKeys(t *testing.T) {
 const monsterBody = `  - id: x
     no: 1
     name: Quái
+    name_vi: Quái
     atk: 1
     def: 1
     rarity: common
@@ -78,8 +80,8 @@ func TestSpellKindValidated(t *testing.T) {
 		"spell on monster": {spellHeader + monsterBody + "    spell: instant\n", "not a spell"},
 		"bogus type":       {spellHeader + monsterBody + "    type: bogus\n", "bogus"},
 		"non-cast trigger": {strings.Replace(spellCard(""), "trigger: cast", "trigger: kill", 1), "spells only"},
-		"cast on monster":  {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\"}]\n", "spells only"},
-		"no effects":       {strings.Replace(spellCard(""), "    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"Rút 1 lá.\"}]\n", "", 1), "needs effects"},
+		"cast on monster":  {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\", text_en: en}]\n", "spells only"},
+		"no effects":       {strings.Replace(spellCard(""), "    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"Rút 1 lá.\", text_en: en}]\n", "", 1), "needs effects"},
 	}
 	for name, c := range cases {
 		_, _, _, err := LoadPool(tokenDir(t, c.yml))
@@ -113,6 +115,7 @@ func fieldSpell(kind, data, extra string) string {
 	return spellHeader + `  - id: x
     no: 1
     name: Phép thử
+    name_vi: Phép thử
     type: spell
     spell: ` + kind + `
     rarity: common
@@ -123,7 +126,7 @@ func fieldSpell(kind, data, extra string) string {
 const (
 	equipData = "    equip: {atk: 2}\n"
 	envData   = "    environment: {atk: 1, faction: forest}\n"
-	textLine  = "    text: \"Quái được trang bị +2 ATK.\"\n"
+	textLine  = "    text: \"Quái được trang bị +2 ATK.\"\n    text_en: en\n"
 )
 
 func TestEquipLoaded(t *testing.T) {
@@ -152,7 +155,7 @@ func TestEnvironmentLoaded(t *testing.T) {
 	}
 }
 
-const perTurnEffects = "    effects:\n      script: x.lua\n      list: [{trigger: per_turn, text: \"Rút 1 lá.\"}]\n"
+const perTurnEffects = "    effects:\n      script: x.lua\n      list: [{trigger: per_turn, text: \"Rút 1 lá.\", text_en: en}]\n"
 
 func TestEnvironmentWithEffectLoaded(t *testing.T) {
 	// per_turn effect, no environment block at all
@@ -191,7 +194,7 @@ func TestEnvironmentEffectsValidated(t *testing.T) {
 }
 
 func TestFieldSpellValidated(t *testing.T) {
-	long := "    text: \"" + strings.Repeat("a", 201) + "\"\n"
+	long := "    text: \"" + strings.Repeat("a", 201) + "\"\n    text_en: en\n"
 	cases := map[string]string{
 		"equip without data":      fieldSpell("equip", "", textLine),
 		"equip atk 0":             fieldSpell("equip", "    equip: {atk: 0}\n", textLine),
@@ -206,11 +209,11 @@ func TestFieldSpellValidated(t *testing.T) {
 		"env unknown faction":     fieldSpell("environment", "    environment: {atk: 1, faction: nope}\n", textLine),
 		"environment on instant":  spellCard(envData),
 		"environment on monster":  spellHeader + monsterBody + envData,
-		"equip with effects":      fieldSpell("equip", equipData, textLine+"    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\"}]\n"),
-		"env with effects":        fieldSpell("environment", envData, textLine+"    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\"}]\n"),
+		"equip with effects":      fieldSpell("equip", equipData, textLine+"    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\", text_en: en}]\n"),
+		"env with effects":        fieldSpell("environment", envData, textLine+"    effects:\n      script: x.lua\n      list: [{trigger: cast, text: \"x\", text_en: en}]\n"),
 		"equip without text":      fieldSpell("equip", equipData, ""),
 		"env without text":        fieldSpell("environment", envData, ""),
-		"equip blank text":        fieldSpell("equip", equipData, "    text: \"   \"\n"),
+		"equip blank text":        fieldSpell("equip", equipData, "    text: \"   \"\n    text_en: en\n"),
 		"text on monster":         spellHeader + monsterBody + textLine,
 		"text on instant":         spellCard(textLine),
 		"text over 200 runes":     fieldSpell("equip", equipData, long),
@@ -223,7 +226,7 @@ func TestFieldSpellValidated(t *testing.T) {
 		}
 	}
 	// exactly 200 runes passes
-	ok := "    text: \"" + strings.Repeat("ă", 200) + "\"\n"
+	ok := "    text: \"" + strings.Repeat("ă", 200) + "\"\n    text_en: en\n"
 	if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", equipData, ok))); err != nil {
 		t.Errorf("200 runes: %v", err)
 	}
@@ -307,6 +310,7 @@ func sanctuaryYAML(sw string) string {
 	return fieldSpell("environment", "    environment: {atk: 1"+sw+"}\n", textLine) + `  - id: egg
     no: 2
     name: Egg
+    name_vi: Egg
     atk: 0
     def: 1
     rarity: common

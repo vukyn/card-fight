@@ -10,6 +10,7 @@ import (
 const slimeTokenYAML = `tokens:
   - id: slime_token
     name: Baby Slime
+    name_vi: Slime Con
     atk: 1
     def: 1
     printings:
@@ -53,7 +54,7 @@ func TestTokenIDMustEndToken(t *testing.T) {
 }
 
 func TestTokenIDCollidesWithCardRejected(t *testing.T) {
-	yml := slimeYAML + "  - { id: slime_token, no: 2, name: S, atk: 1, def: 1, rarity: common, printings: [{style: normal}] }\n" + slimeTokenYAML
+	yml := slimeYAML + "  - { id: slime_token, no: 2, name: S, name_vi: S, atk: 1, def: 1, rarity: common, printings: [{style: normal}] }\n" + slimeTokenYAML
 	_, _, _, err := LoadPool(tokenDir(t, yml))
 	wantErr(t, err, "slime_token", "collides")
 	// Two tokens with one id too.
@@ -68,7 +69,7 @@ func TestTokenFirstPrintingNormal(t *testing.T) {
 }
 
 func TestTokenUnknownKeyRejected(t *testing.T) {
-	for _, key := range []string{"rarity: common", "no: 3", "effects: { script: x.lua, list: [{ trigger: kill, text: t }] }"} {
+	for _, key := range []string{"rarity: common", "no: 3", "effects: { script: x.lua, list: [{ trigger: kill, text: t, text_en: en }] }"} {
 		yml := strings.Replace(slimeTokenYAML, "    def: 1\n", "    def: 1\n    "+key+"\n", 1)
 		_, _, _, err := LoadPool(tokenDir(t, slimeYAML+yml))
 		wantErr(t, err, "a.yaml")

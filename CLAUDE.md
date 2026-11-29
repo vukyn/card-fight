@@ -544,13 +544,28 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   `series`, `no` or `rarity`.
   **Card names are English** (owner decision 2026-11-27): every card and token `name` is ASCII English, and its
   Vietnamese name is declared beside it as `name_vi`, every word capitalised (`Hiệp Sĩ Bóng Tối`; the shipped-data
-  test checks it) (optional to the loader, 1-30 characters when present,
-  `checkNameVI`). `name_vi` is **catalog display only**: it lives in `CardMeta` / `Token`, never in `engine.Card`,
-  so no match view, MCP result or prompt carries it; `GET /api/cards` serves it as `name_vi` (omitted when
-  empty) and only the `#cards` detail shows it, under the English name (`CatalogDetail`, `data-name-vi`, story
-  `Components/Catalog` `DetailNameVI`). Name matching (Hiện diện, `sacrifice_match`, `count_own_field`,
-  `hand_cards`) reads `name`. `TestShippedNamesEnglishWithVietnamese`, `TestNameVIValidated`
-  (`internal/cards/names_test.go`) and `TestAPICardsNameVI` guard it.
+  test checks it) (**required by the loader** for every card and token since 2026-11-29: missing or blank is
+  `name_vi is required`, 1-30 characters, `checkNameVI`). `name_vi` is **for display only**: it lives in
+  `CardMeta` / `Token`, never in `engine.Card`, so no match view, MCP result or prompt carries it; `GET /api/cards`
+  serves it as `name_vi` and the `#cards` detail shows it, under the English name (`CatalogDetail`,
+  `data-name-vi`, story `Components/Catalog` `DetailNameVI`). Name matching (Hiện diện, `sacrifice_match`,
+  `count_own_field`, `hand_cards`) reads `name`. `TestShippedNamesEnglishWithVietnamese`, `TestNameVIValidated`,
+  `TestNameVIRequired` (`internal/cards/names_test.go`) and `TestAPICardsNameVI` guard it.
+  **Bilingual card data** (rule since 2026-11-29): **every new card ships `name_vi` and a `text_en` beside every
+  `text`** (each `effects.list` entry and a field spell's `text:`), and names other cards and tokens inside a text
+  only through `{card:<id>}`, never literally (faction words and partial names such as "King, Queen" stay
+  words). The loader refuses a `text` without `text_en` (`text_en is required`), a blank `text_en`, one that opens
+  with an English keyword label + ":" (set `trigger`), a field spell's `text_en` over 200 runes, and a placeholder
+  naming no card or token of any file of the directory (`internal/cards/i18n.go`). The engine copies
+  (`Effect.Text`, `Card.Text`) get each placeholder resolved to the English `name`, so the agent reads exactly
+  what it read before (`TestAgentTextUnchanged`, golden `internal/cards/testdata/agent_text.golden.json`: never
+  regenerate it; a failure means the data changed the agent's text); `CardMeta.Loc` keeps both languages raw.
+  English terms come from `data/cards/GLOSSARY.md` (keyword, faction and counter labels, written exactly and
+  case-matched, because the UI highlights in-text terms by exact label). Guards: `TestShippedTextsBilingual`
+  (every shipped text has an ASCII-English `text_en` naming the same placeholders), `TestTextENRequired`,
+  `TestTextENParsedWhenPresent`, `TestFieldSpellTextEN`, `TestPlaceholderResolvedForEngine`,
+  `TestPlaceholderInFieldSpellText`, `TestPlaceholderNamesCardOfAnotherFile`, `TestUnknownCardRefRejected`
+  (`internal/cards/i18n_test.go`).
   Every art file has its prompt recorded in `data/cards/art/<card_id>.md` (rules in
   `data/cards/art/README.md`): add or update that entry in the same commit as the image.
   `GET /api/cards` also carries `script` (the card's `effects.script` file name, only a card with an effect) and `art_record` (true when `data/cards/art/<id>.md` is a regular file, tokens included; `Config.ArtDir`), and `limit` (copies a deck may hold, only for a card `data/limits.yaml` lowers, 0 = banned; `Config.Limits`, `TestAPICardsLimit`; the deck builder reads it, story `Decks/DeckEditor` `CapByServerLimit`).

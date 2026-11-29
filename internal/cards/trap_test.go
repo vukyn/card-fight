@@ -10,12 +10,13 @@ func trapCard(extra string) string {
 	return spellHeader + `  - id: x
     no: 1
     name: Bẫy thử
+    name_vi: Bẫy thử
     type: trap
     rarity: common
     printings: [{style: normal}]
     effects:
       script: x.lua
-      list: [{trigger: attacked, text: "Phá quái tấn công."}]
+      list: [{trigger: attacked, text: "Phá quái tấn công.", text_en: en}]
 ` + extra
 }
 
@@ -34,15 +35,15 @@ func TestTrapLoaded(t *testing.T) {
 }
 
 func TestTrapValidated(t *testing.T) {
-	noEffects := strings.Replace(trapCard(""), "    effects:\n      script: x.lua\n      list: [{trigger: attacked, text: \"Phá quái tấn công.\"}]\n", "", 1)
+	noEffects := strings.Replace(trapCard(""), "    effects:\n      script: x.lua\n      list: [{trigger: attacked, text: \"Phá quái tấn công.\", text_en: en}]\n", "", 1)
 	cases := map[string]struct{ yml, want string }{
 		"atk":          {trapCard("    atk: 1\n"), "trap"},
 		"def":          {trapCard("    def: 1\n"), "trap"},
 		"spell kind":   {trapCard("    spell: instant\n"), "trap"},
 		"no effects":   {noEffects, "trap"},
 		"cast trigger": {strings.Replace(trapCard(""), "trigger: attacked", "trigger: cast", 1), "spells only"},
-		"two effects":  {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\"}]", "list: [{trigger: attacked, text: \"a\"}, {trigger: kill, text: \"b\"}]", 1), "trap"},
-		"monster":      {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: attacked, text: \"x\"}]\n", "traps only"},
+		"two effects":  {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\", text_en: en}]", "list: [{trigger: attacked, text: \"a\", text_en: en}, {trigger: kill, text: \"b\", text_en: en}]", 1), "trap"},
+		"monster":      {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: attacked, text: \"x\", text_en: en}]\n", "traps only"},
 		"spell":        {strings.Replace(spellCard(""), "trigger: cast", "trigger: attacked", 1), "lists only it"},
 	}
 	for name, c := range cases {
@@ -70,7 +71,7 @@ func TestTrapRejectsSpellAndCostKeys(t *testing.T) {
 	cases := map[string]string{
 		"cost":   "    cost: {hp: 2}\n",
 		"equip":  "    equip: {atk: 1}\n",
-		"text":   "    text: \"Một dòng chữ.\"\n",
+		"text":   "    text: \"Một dòng chữ.\"\n    text_en: en\n",
 		"flying": "    flying: true\n",
 	}
 	for name, extra := range cases {
@@ -83,7 +84,7 @@ func TestTrapRejectsSpellAndCostKeys(t *testing.T) {
 
 // heal (Khi hồi máu) is a monster-only trigger.
 func TestHealTriggerMonsterOnly(t *testing.T) {
-	ok := spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: heal, text: \"x\"}]\n"
+	ok := spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: heal, text: \"x\", text_en: en}]\n"
 	_, meta, _, err := LoadPool(tokenDir(t, ok))
 	if err != nil {
 		t.Fatal(err)

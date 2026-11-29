@@ -20,6 +20,7 @@ cards:
       list:
         - trigger: graveyard
           text: "rút 1 lá."
+          text_en: "draw 1 card."
   - id: slime
     no: 2
     name: Slime
@@ -39,6 +40,7 @@ cards:
       list:
         - trigger: destroyed
           text: "có thể Triệu hồi ĐB 1 {card:slime_token} (ATK 1 / DEF 1)."
+          text_en: "you may Special Summon 1 {card:slime_token} (ATK 1 / DEF 1)."
   - id: wolf_pup
     no: 3
     name: Wolf Pup
@@ -59,6 +61,7 @@ cards:
       list:
         - trigger: destroyed
           text: "Triệu hồi ĐB 1 {card:wolf_pup} khác từ deck."
+          text_en: "Special Summon another {card:wolf_pup} from your deck."
   - id: elf_archer
     no: 4
     name: Elf Archer
@@ -79,6 +82,7 @@ cards:
       list:
         - trigger: attack
           text: "quái bị tấn công −3 DEF trong trận này."
+          text_en: "the attacked monster gets −3 DEF for this battle."
   - id: goblin_warrior
     no: 5
     name: Goblin Warrior
@@ -115,6 +119,7 @@ cards:
       list:
         - trigger: from_graveyard
           text: "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ."
+          text_en: "pay 3 HP, Special Summon this card from your graveyard in defense stance."
   - id: squire
     no: 7
     name: Squire
@@ -137,10 +142,13 @@ cards:
       list:
         - trigger: turn_end
           text: "Nếu lượt này không tấn công: +1 counter Thiện (tối đa 2)."
+          text_en: "If it did not attack this turn: +1 Good counter (max 2)."
         - trigger: kill
           text: "+1 counter Ác (tối đa 2)."
+          text_en: "+1 Evil counter (max 2)."
         - trigger: per_turn
           text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB {card:elite_swordsman} (Thiện) hoặc {card:dark_knight} (Ác) từ tay hoặc deck."
+          text_en: "With 2 Good or 2 Evil counters: sacrifice this card, Special Summon {card:elite_swordsman} (Good) or {card:dark_knight} (Evil) from your hand or deck."
   - id: shadow_assassin
     no: 8
     name: Shadow Assassin
@@ -176,6 +184,7 @@ cards:
       list:
         - trigger: destroyed
           text: "Triệu hồi ĐB 2 token \"{card:rubble_token}\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+          text_en: "Special Summon 2 \"{card:rubble_token}\" tokens (0/2) in defense stance (if slots are free)."
   - id: forest_guardian
     no: 10
     name: Forest Guardian
@@ -189,6 +198,7 @@ cards:
       list:
         - trigger: per_turn
           text: "hiến tế lá này, hồi 4 HP."
+          text_en: "sacrifice this card, heal 4 HP."
     printings:
       - style: normal
         image: forest_guardian.webp
@@ -209,6 +219,7 @@ cards:
       list:
         - trigger: destroyed
           text: "Triệu hồi ĐB {card:dragon_whelp} từ tay hoặc deck."
+          text_en: "Special Summon {card:dragon_whelp} from your hand or deck."
     printings:
       - style: normal
         image: dragon_egg.webp
@@ -232,6 +243,7 @@ cards:
       list:
         - trigger: per_turn
           text: 'Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.'
+          text_en: "Special Summon 1 Goblin monster (except King, Queen) from your hand."
     printings:
       - style: normal
         image: goblin_queen.webp
@@ -253,6 +265,7 @@ cards:
       list:
         - trigger: per_turn
           text: "gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
+          text_en: "deal 2 damage to the opponent; this monster cannot attack that turn."
     printings:
       - style: normal
         image: battle_mage.webp
@@ -273,6 +286,7 @@ cards:
       list:
         - trigger: per_turn
           text: "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+          text_en: "sacrifice 1 of your other monsters, heal HP equal to its DEF."
     printings:
       - style: normal
         image: treant.webp
@@ -294,8 +308,10 @@ cards:
       list:
         - trigger: destroyed
           text: "Triệu hồi ĐB 1 {card:squire} từ tay, mộ hoặc deck."
+          text_en: "Special Summon 1 {card:squire} from your hand, graveyard or deck."
         - trigger: on_field
           text: "+1 ATK cho mọi quái khác của bạn."
+          text_en: "+1 ATK to all your other monsters."
     printings:
       - style: normal
         image: elite_swordsman.webp
@@ -326,8 +342,10 @@ cards:
       list:
         - trigger: kill
           text: "+1 counter Trưởng thành (tối đa 2)."
+          text_en: "+1 Growth counter (max 2)."
         - trigger: per_turn
           text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB {card:legendary_dragon} từ tay hoặc deck."
+          text_en: "With 2 Growth counters: sacrifice this card, Special Summon {card:legendary_dragon} from your hand or deck."
   - id: dark_knight
     no: 17
     name: Dark Knight
@@ -349,8 +367,10 @@ cards:
       list:
         - trigger: attack
           text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+          text_en: "the attacked monster gets −2 ATK / −2 DEF for that battle."
         - trigger: per_turn
           text: "trả 2 HP: được tấn công thêm 1 lần."
+          text_en: "pay 2 HP: it can attack 1 more time."
   - id: ancient_guardian
     no: 18
     name: Ancient Guardian
@@ -410,6 +430,7 @@ cards:
       list:
         - trigger: kill
           text: "+1 ATK."
+          text_en: "+1 ATK."
   - id: goblin_king
     no: 21
     name: Goblin King
@@ -425,6 +446,7 @@ cards:
       list:
         - trigger: on_field
           text: '+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn.'
+          text_en: "+1 ATK for each other Goblin monster on your field."
     printings:
       - style: normal
         image: goblin_king.webp
@@ -453,6 +475,7 @@ cards:
       list:
         - trigger: cast
           text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
+          text_en: "Discard 1 card from your hand, then draw 2 cards."
   - id: iron_sword
     no: 23
     name: Iron Sword
@@ -463,6 +486,7 @@ cards:
     equip:
       atk: 2
     text: "Quái được trang bị +2 ATK."
+    text_en: "The equipped monster gets +2 ATK."
     printings:
       - style: normal
         image: iron_sword.webp
@@ -482,6 +506,7 @@ cards:
       atk: 1
       faction: forest
     text: "Mọi quái Phe Rừng trên sân +1 ATK."
+    text_en: "All Forest monsters on the field get +1 ATK."
     printings:
       - style: normal
         image: ancient_forest.webp
@@ -508,6 +533,7 @@ cards:
       list:
         - trigger: cast
           text: "Phá 1 lá Phép/Bẫy trên sân."
+          text_en: "Destroy 1 Spell/Trap on the field."
   - id: dragon_matriarch
     no: 26
     name: Dragon Matriarch
@@ -523,6 +549,7 @@ cards:
       list:
         - trigger: per_turn
           text: "Triệu hồi ĐB 1 {card:dragon_egg} từ tay hoặc deck ở thế Phòng thủ."
+          text_en: "Special Summon 1 {card:dragon_egg} from your hand or deck in defense stance."
     printings:
       - style: normal
         image: dragon_matriarch.webp
@@ -541,6 +568,7 @@ cards:
       list:
         - trigger: kill
           text: "gây 2 sát thương cho đối thủ."
+          text_en: "deal 2 damage to the opponent."
     printings:
       - style: normal
         image: fire_dragonkin.webp
@@ -559,6 +587,7 @@ cards:
       list:
         - trigger: per_turn
           text: "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
+          text_en: "sacrifice 1 of your other Goblin monsters, draw 1 card."
     printings:
       - style: normal
         image: goblin_elder.webp
@@ -577,6 +606,7 @@ cards:
       list:
         - trigger: per_turn
           text: "hồi 2 HP."
+          text_en: "heal 2 HP."
     printings:
       - style: normal
         image: forest_cleric.webp
@@ -595,6 +625,7 @@ cards:
       list:
         - trigger: destroyed
           text: "đối thủ mất 2 HP."
+          text_en: "the opponent loses 2 HP."
     printings:
       - style: normal
         image: thornbush.webp
@@ -620,6 +651,7 @@ cards:
       list:
         - trigger: cast
           text: "Hồi 4 HP."
+          text_en: "Heal 4 HP."
   - id: knights_page
     no: 32
     name: Knight's Page
@@ -633,6 +665,7 @@ cards:
       list:
         - trigger: destroyed
           text: "Triệu hồi ĐB 1 {card:squire} từ deck."
+          text_en: "Special Summon 1 {card:squire} from your deck."
     printings:
       - style: normal
         image: knights_page.webp
@@ -651,6 +684,7 @@ cards:
       list:
         - trigger: attack
           text: "quái bị tấn công −3 DEF trong trận đó."
+          text_en: "the attacked monster gets −3 DEF for that battle."
     printings:
       - style: normal
         image: cavalier.webp
@@ -668,6 +702,7 @@ cards:
       taunt: true
       faction: knight
     text: "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
+    text_en: "Equip only to a Knight monster. The equipped monster has Taunt."
     printings:
       - style: normal
         image: knights_shield.webp
@@ -687,6 +722,7 @@ cards:
       list:
         - trigger: attacked
           text: "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó."
+          text_en: "If the target is one of your Dragon monsters, the attacking monster gets −3 ATK for that battle."
     printings:
       - style: normal
         image: ancient_oath.webp
@@ -703,11 +739,13 @@ cards:
     rarity: epic
     faction: goblin
     text: "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+    text_en: "Once per turn, choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
     effects:
       script: goblin_village.lua
       list:
         - trigger: per_turn
           text: "Chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+          text_en: "Choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
     printings:
       - style: normal
         image: goblin_village.webp
@@ -728,6 +766,7 @@ cards:
       list:
         - trigger: summoned
           text: "Triệu hồi ĐB 1 {card:baby_goblin} khác từ tay hoặc deck."
+          text_en: "Special Summon another {card:baby_goblin} from your hand or deck."
     printings:
       - style: normal
         image: baby_goblin.webp
@@ -753,6 +792,7 @@ cards:
       list:
         - trigger: heal
           text: "đối thủ mất số HP bằng số HP bạn vừa hồi."
+          text_en: "the opponent loses HP equal to the HP you just healed."
   - id: dragon_scale_armor
     no: 39
     name: Dragon Scale Armor
@@ -765,6 +805,7 @@ cards:
       undying: 1
       faction: dragon
     text: "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
+    text_en: "Equip only to a Dragon monster. The equipped monster has Undying (1)."
     printings:
       - style: normal
         image: dragon_scale_armor.webp
@@ -792,6 +833,7 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 {card:dragon_whelp} của bạn: +1 Trưởng thành."
+          text_en: "Choose 1 {card:dragon_whelp} you control: +1 Growth counter."
   - id: goblin_axe
     no: 41
     name: Goblin Axe
@@ -804,6 +846,7 @@ cards:
       atk: 2
       faction: goblin
     text: "Chỉ gắn cho quái Phe Goblin. +2 ATK."
+    text_en: "Equip only to a Goblin monster. +2 ATK."
     printings:
       - style: normal
         image: goblin_axe.webp
@@ -831,6 +874,7 @@ cards:
       list:
         - trigger: cast
           text: "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ."
+          text_en: "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance."
   - id: knighting_ceremony
     no: 43
     name: Knighting Ceremony
@@ -851,6 +895,7 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 {card:squire} của bạn: +1 counter Thiện hoặc Ác."
+          text_en: "Choose 1 {card:squire} you control: +1 Good or Evil counter."
   - id: celestial_dragonkin
     no: 44
     name: Celestial Dragonkin
@@ -880,6 +925,7 @@ cards:
       faction: dragon
       sacrifice_weight: { id: dragon_egg, weight: 2 }
     text: "Mọi quái Phe Rồng trên sân +1 ATK. {card:dragon_egg} của bạn tính là 2 vật hiến tế."
+    text_en: "All Dragon monsters on the field get +1 ATK. Your {card:dragon_egg} counts as 2 sacrifices."
     printings:
       - style: normal
         image: dragon_sanctuary.webp
@@ -910,8 +956,10 @@ cards:
       list:
         - trigger: attack
           text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+          text_en: "the attacked monster gets −2 ATK / −2 DEF for that battle."
         - trigger: on_field
           text: "+1 ATK cho mọi quái khác của bạn."
+          text_en: "+1 ATK to all your other monsters."
   - id: binding_roots
     no: 47
     name: Binding Roots
@@ -932,6 +980,7 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+          text_en: "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
   - id: dragon_tomb
     no: 48
     name: Dragon Tomb
@@ -952,6 +1001,7 @@ cards:
       list:
         - trigger: cast
           text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
+          text_en: "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."
   - id: goblin_trap
     no: 49
     name: Goblin Trap
@@ -964,6 +1014,7 @@ cards:
       list:
         - trigger: opp_summon
           text: "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay."
+          text_en: "that monster returns to its owner's hand. If you have a Goblin monster on the field, destroy it instead of returning it."
     printings:
       - style: normal
         image: goblin_trap.webp
@@ -981,6 +1032,7 @@ cards:
     faction: forest
     continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }
     text: "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
+    text_en: "Lasts up to 3 turns. While this card is on the field, the opponent's monsters cannot attack. Each of your End phases: lose 3 HP."
     printings:
       - style: normal
         image: forest_labyrinth.webp
@@ -1000,6 +1052,7 @@ cards:
       list:
         - trigger: attacked
           text: "chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó (kể cả khi đối thủ đánh thẳng)."
+          text_en: "choose 1 of your other Knight monsters as the new target of that attack (even when the opponent attacks directly)."
     printings:
       - style: normal
         image: knights_challenge.webp
@@ -1027,6 +1080,7 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
+          text_en: "Choose 1 of your Knight monsters: it can attack 1 more time this turn."
   - id: seed_of_life
     no: 53
     name: Seed of Life
@@ -1037,6 +1091,7 @@ cards:
     faction: forest
     equip: { faction: forest }
     text: "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
+    text_en: "Equip only to a Forest monster. When the equipped monster is destroyed: heal 4 HP."
     printings:
       - style: normal
         image: seed_of_life.webp
@@ -1049,6 +1104,7 @@ cards:
       list:
         - trigger: equip_destroyed
           text: "hồi 4 HP."
+          text_en: "heal 4 HP."
   - id: vine_trap
     no: 54
     name: Vine Trap
@@ -1061,6 +1117,7 @@ cards:
       list:
         - trigger: attacked
           text: "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ."
+          text_en: "cancel that attack; the attacking monster switches to defense stance."
     printings:
       - style: normal
         image: vine_trap.webp
@@ -1081,6 +1138,7 @@ cards:
       list:
         - trigger: turn_start
           text: "Gây 1 sát thương cho đối thủ."
+          text_en: "Deal 1 damage to the opponent."
     printings:
       - style: normal
         image: goblin_drummer.webp
@@ -1098,6 +1156,7 @@ cards:
       list:
         - trigger: per_turn
           text: "Hiến tế quái này, rút 2 lá."
+          text_en: "Sacrifice this monster, draw 2 cards."
     printings:
       - style: normal
         image: wandering_scholar.webp
@@ -1122,6 +1181,7 @@ cards:
       list:
         - trigger: cast
           text: "Phá huỷ toàn bộ quái trên sân."
+          text_en: "Destroy all monsters on the field."
   - id: arcane_ward
     no: 58
     name: Arcane Ward
@@ -1132,6 +1192,7 @@ cards:
     equip:
       immune_effect_destroy: true
     text: "Quái được gắn không bị phá huỷ bởi hiệu ứng."
+    text_en: "The equipped monster cannot be destroyed by effects."
     printings:
       - style: normal
         image: arcane_ward.webp
@@ -1158,6 +1219,7 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 quái trong deck của bạn, đưa xuống mộ."
+          text_en: "Choose 1 monster in your deck and send it to the graveyard."
   - id: wayfinding
     no: 60
     name: Wayfinding
@@ -1177,6 +1239,7 @@ cards:
       list:
         - trigger: cast
           text: "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
+          text_en: "Choose 1 Environment card in your deck and add it to your hand."
 tokens:
   - id: slime_token
     name: Baby Slime

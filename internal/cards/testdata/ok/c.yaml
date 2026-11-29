@@ -1,4 +1,4 @@
 series: { code: TST, name: Test }
 cards:
-  - { id: a, no: 1, name: A, atk: 2, def: 1, rarity: common, printings: [{ style: normal }] }
-  - { id: b, no: 2, name: B, atk: 3, def: 4, rarity: rare, printings: [{ style: normal }] }
+  - { id: a, no: 1, name: A, name_vi: A, atk: 2, def: 1, rarity: common, printings: [{ style: normal }] }
+  - { id: b, no: 2, name: B, name_vi: B, atk: 3, def: 4, rarity: rare, printings: [{ style: normal }] }

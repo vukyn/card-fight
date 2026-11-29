@@ -47,7 +47,7 @@ type Printing struct {
 // a deck, a pack or the collection. Printings[0] is always "normal".
 type Token struct {
 	ID, Name  string
-	NameVI    string // Vietnamese name (`name_vi`), catalog display only; may be empty
+	NameVI    string // Vietnamese name (`name_vi`), catalog display only; required (checkNameVI)
 	ATK, DEF  int
 	Printings []Printing
 }
@@ -58,7 +58,7 @@ const TokenIDSuffix = "_token"
 // CardMeta is what the collection needs to know about a card; the rules never
 // read it. Printings[0] is the card's default printing.
 type CardMeta struct {
-	NameVI    string // Vietnamese name (`name_vi`), catalog display only; may be empty
+	NameVI    string // Vietnamese name (`name_vi`), catalog display only; required (checkNameVI)
 	Series    Series
 	No        int
 	Rarity    string
@@ -169,7 +169,7 @@ type cardYAML struct {
 	ID           string         `yaml:"id"`
 	No           int            `yaml:"no"`
 	Name         string         `yaml:"name"`
-	NameVI       string         `yaml:"name_vi"` // Vietnamese name: data only, never shown or served (checkNameVI)
+	NameVI       string         `yaml:"name_vi"` // Vietnamese name: required, catalog display only, never in engine.Card (checkNameVI)
 	Type         string         `yaml:"type"`    // "" = monster, "spell", "trap"
 	Spell        string         `yaml:"spell"`   // spell kind; spells only
 	ATK          *int           `yaml:"atk"`     // pointers: a spell must not carry the keys, even as 0
@@ -306,14 +306,14 @@ type tokenYAML struct {
 	Printings []printingYAML `yaml:"printings"`
 }
 
-// checkNameVI validates the optional Vietnamese name (`name_vi`): 1-30 characters once trimmed
-// when present. It never reaches engine.Card, so no match view, MCP result or prompt carries it;
-// only CardMeta / Token keep it, for the catalog's `name_vi` in GET /api/cards.
+// checkNameVI validates the required Vietnamese name (`name_vi`): 1-30 characters once trimmed.
+// It never reaches engine.Card, so no match view, MCP result or prompt carries it; only CardMeta /
+// Token keep it, for the catalog's `name_vi` in GET /api/cards.
 func checkNameVI(file, kind, id, nameVI string) error {
-	if nameVI == "" {
-		return nil
+	if strings.TrimSpace(nameVI) == "" {
+		return fmt.Errorf("%s: %s %q name_vi is required", file, kind, id)
 	}
-	if n := len([]rune(strings.TrimSpace(nameVI))); n < 1 || n > 30 {
+	if n := len([]rune(strings.TrimSpace(nameVI))); n > 30 {
 		return fmt.Errorf("%s: %s %q name_vi must be 1-30 characters", file, kind, id)
 	}
 	return nil

@@ -8,8 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// LocalText is one text in both languages, raw: {card:<id>} placeholders are kept. EN is empty
-// while a card has no English twin.
+// LocalText is one text in both languages, raw: {card:<id>} placeholders are kept.
 type LocalText struct {
 	VI string `json:"vi"`
 	EN string `json:"en"`
@@ -43,12 +42,12 @@ func resolveCardRefs(text string, names map[string]string) string {
 	})
 }
 
-// parseLocalText pairs a Vietnamese text with its optional English twin (nil = absent). A twin
-// that is blank, or that opens with an English keyword label (LabelEN), is a load error.
+// parseLocalText pairs a Vietnamese text with its required English twin (nil = absent). A missing
+// or blank twin, or one that opens with an English keyword label (LabelEN), is a load error.
 func parseLocalText(file, id, what, vi string, en *string) (LocalText, error) {
 	local := LocalText{VI: vi}
 	if en == nil {
-		return local, nil
+		return LocalText{}, fmt.Errorf("%s: card %q %s text_en is required", file, id, what)
 	}
 	trimmed := strings.TrimSpace(*en)
 	if trimmed == "" {
