@@ -21,7 +21,7 @@ monster fires its Xuống mộ; card 2's searched environment is shown to the op
   owner's deck (nearest the top; a monster), shuffles the deck with the match RNG, emits `mill` {player,
   card} (public) and `shuffle`, then sends the card to the graveyard through `toGraveyard` (Xuống mộ fires).
 - `ctx.search(id)`: only `on_choice` with `ctx.trigger == "cast"`. Takes the first environment spell with
-  that id from the deck into the end of the owner's hand, emits `search` {player, card} (public in both
+  that id from the deck into the owner's hand (superseded 2026-11-29: a random position, `hand_idx` owner-only, see the Fortune Reading spec), emits `search` {player, card} (public in both
   views: the opponent sees the card), shuffles, emits `shuffle`.
 - A missing card, a wrong kind, a bad id or any other hook is a script error and moves nothing.
 
