@@ -8,7 +8,7 @@ import { ChatPanel } from "@/components/panel";
 import { getCards, getCounters, getFactions, getKeywords } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { duelKeysEnabled, useDuelCursor, useDuelKeys, useLocale, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
-import type { Action, CardInfo, CounterKindInfo, Faction, Keyword } from "@/types";
+import type { Action, CardInfo, CounterKindInfo, Faction, Keyword, PlayerId } from "@/types";
 import { boardEffects, chatInputLock, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
 
 export interface DuelPageProps {
@@ -154,14 +154,18 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// One effects array per applied step (by reference), so each step plays once. Claude's
 	// attack arrows keep their own path (`replayMarks`, with its ring); yours come from here.
 	const you = view?.you;
+	// The cards in them follow the language settings as they were when the step applied: a later language switch (or
+	// a late catalogue) must not make a new array, which would play the step again.
 	const lastApplied = replay.lastApplied;
-	const effects = useMemo(
-		() =>
+	const [effectsOf, setEffectsOf] = useState<{ step: Step | undefined; you: PlayerId | undefined; effects: BoardEffect[] }>({ step: undefined, you: undefined, effects: NO_EFFECTS });
+	let effects = effectsOf.effects;
+	if (effectsOf.step !== lastApplied || effectsOf.you !== you) {
+		effects =
 			lastApplied && you !== undefined
 				? boardEffects(localizeStep(lastApplied, ctx), you).filter((effect) => effect.kind !== "arrow" || effect.from.row === "myField")
-				: NO_EFFECTS,
-		[lastApplied, you, ctx],
-	);
+				: NO_EFFECTS;
+		setEffectsOf({ step: lastApplied, you, effects });
+	}
 
 	useDuelKeys(
 		{

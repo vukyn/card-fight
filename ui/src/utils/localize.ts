@@ -101,6 +101,21 @@ export function localizeCatalog(catalog: Record<string, CardInfo>, ctx: LocaleCo
 	return out ?? catalog;
 }
 
+/**
+ * A localized catalogue that a name search (`filterCatalog`, which reads `name` and `name_vi`) still finds by the
+ * server's name: an entry whose display name differs from the raw one carries the raw name in `name_vi`. For search
+ * only (a component that shows `name_vi` would show it); the same record when no name changed.
+ */
+export function searchableCatalog(localized: Record<string, CardInfo>, raw: Record<string, CardInfo>): Record<string, CardInfo> {
+	let out: Record<string, CardInfo> | undefined;
+	for (const [id, info] of Object.entries(localized)) {
+		const rawName = raw[id]?.name;
+		if (rawName === undefined || rawName === info.name || info.name_vi === rawName) continue;
+		(out ??= { ...localized })[id] = { ...info, name_vi: rawName };
+	}
+	return out ?? localized;
+}
+
 /** Keyword labels, explanations and condition labels in `lang`; the same array in Vietnamese (the server's language). */
 export function localizeKeywords(list: Keyword[], lang: Lang): Keyword[] {
 	if (lang === "vi") return list;

@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { DecksPageApi } from "@/pages";
 import { DecksPage } from "@/pages";
-import { CATALOG } from "@/fixtures/cards";
+import { CATALOG, CATALOG_VI } from "@/fixtures/cards";
+import { updateSettings } from "@/hooks";
 import { KEYWORDS } from "@/fixtures/keywords";
 import type { MyDeckSummary } from "@/types";
 
@@ -47,6 +48,9 @@ const meta = {
 	beforeEach: () => {
 		onBack.mockClear();
 		deleteMyDeck.mockClear();
+		// The settings store is shared by every story: each one starts, and leaves, at the defaults.
+		updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
+		return () => updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
 	},
 } satisfies Meta<typeof DecksPage>;
 
@@ -81,6 +85,36 @@ export const Empty: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "Tạo deck" }));
 		await expect(await canvas.findByRole("heading", { name: "Tạo deck" })).toBeVisible();
 		await expect(canvas.getByText("0 / 30")).toBeVisible();
+	},
+};
+
+/**
+ * Card names in Vietnamese: the editor's tiles show `name_vi`, and its search still finds a card by its English name
+ * ("wolf pup") as well as by its Vietnamese one.
+ */
+export const VietnameseNamesSearch: Story = {
+	// The editor lists owned cards only, so the collection holds the wolf pup.
+	args: {
+		api: {
+			...api([]),
+			getCards: () => Promise.resolve(CATALOG_VI),
+			getCollection: () => Promise.resolve({ balance: 5, cards: [{ card_id: "archer", printing: "normal", count: 3 }, { card_id: "wolf_pup", printing: "normal", count: 2 }] }),
+		},
+	},
+	beforeEach: () => {
+		updateSettings({ cardNameLang: "vi" });
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Tạo deck" }));
+		const tileIds = () => Array.from(canvasElement.querySelectorAll<HTMLElement>("[data-catalog-tile]")).map((tile) => tile.getAttribute("data-catalog-tile"));
+		const search = await canvas.findByLabelText("Tìm lá bài");
+		await userEvent.type(search, "wolf pup");
+		await waitFor(() => expect(tileIds()).toEqual(["wolf_pup"]));
+		await expect(canvasElement.querySelector('[data-catalog-tile="wolf_pup"]')).toHaveTextContent("Sói Con");
+		await userEvent.clear(search);
+		await userEvent.type(search, "sói con");
+		await waitFor(() => expect(tileIds()).toEqual(["wolf_pup"]));
 	},
 };
 

@@ -276,6 +276,45 @@ export const LanguageSwitchMidMatch: Story = {
 	},
 };
 
+/**
+ * A language switch after a step has applied re-renders the board in the new names but never plays that step's
+ * effects again (one effects array per applied step).
+ */
+export const LanguageSwitchNeverReplaysEffects: Story = {
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards: () => Promise.resolve(CATALOG_VI), getKeywords, getCounters, stepMs: 700, checkSession }} />,
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(claudeSummoned, []));
+		const effectNodes = () => document.querySelectorAll("[data-effects-layer] [data-effect]");
+		step(
+			[
+				ev(22, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup") }),
+				ev(23, { turn: 4, player: 0, type: "destroy", card: card("wolf_pup") }),
+			],
+			claudeAttacked,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		await waitFor(() => expect(effectNodes().length).toBeGreaterThan(0));
+		await waitFor(() => expect(effectNodes()).toHaveLength(0), { timeout: 2000 });
+
+		let replayed = 0;
+		const observer = new MutationObserver(() => {
+			replayed += effectNodes().length;
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
+		try {
+			updateSettings({ cardNameLang: "vi" });
+			await waitFor(() => expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="1"]')).toHaveTextContent("Cung Thủ"));
+			// Long enough for a replayed flight to have mounted.
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			await expect(replayed).toBe(0);
+			await expect(effectNodes()).toHaveLength(0);
+		} finally {
+			observer.disconnect();
+		}
+	},
+};
+
 const gap = SCENARIOS.fieldGap;
 
 /**

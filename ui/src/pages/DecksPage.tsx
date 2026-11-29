@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { DeckEditor, DeckList } from "@/components/decks";
 import { ConfirmDialog } from "@/components/duel";
 import { createMyDeck, deleteMyDeck, getCards, getCollection, getFactions, getKeywords, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
 import { isTyping, useLocale } from "@/hooks";
-import { clearDeckDraft, deckDraftKey, ownedCounts, type OwnedCounts } from "@/utils";
+import { clearDeckDraft, deckDraftKey, ownedCounts, searchableCatalog, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Faction, Keyword, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
 
 export interface DecksPageApi {
@@ -105,8 +105,10 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 		};
 	}, []);
 
-	// The editor draws the catalogue in the language settings (its search also matches `name_vi`).
-	const { keywords, factions, cards } = useLocale(load.state === "ready" ? load.cards : NO_CARDS, rawKeywords, rawFactions);
+	// The editor draws the catalogue in the language settings; its search still finds a card by its English name.
+	const rawCards = load.state === "ready" ? load.cards : NO_CARDS;
+	const { keywords, factions, cards: shownCards } = useLocale(rawCards, rawKeywords, rawFactions);
+	const cards = useMemo(() => searchableCatalog(shownCards, rawCards), [shownCards, rawCards]);
 
 	const refreshList = () => {
 		apiRef.current.getMyDecks().then(

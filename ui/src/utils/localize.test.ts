@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Card, CardInfo, CounterKindInfo, Faction, GameEvent, Keyword, PlayerView, SideView } from "@/types";
 import type { Lang } from "./settingsStorage";
-import { cardName, localizeCard, localizeCatalog, localizeEvents, localizeFactions, localizeKeywords, localizeView, resolveCardRefs, type LocaleContext } from "./localize";
+import { DEFAULT_FILTER, filterCatalog } from "./catalog";
+import { cardName, localizeCard, localizeCatalog, localizeEvents, searchableCatalog, localizeFactions, localizeKeywords, localizeView, resolveCardRefs, type LocaleContext } from "./localize";
 
 const WOLF_PUP: CardInfo = {
 	id: "wolf_pup",
@@ -258,5 +259,20 @@ describe("localizeCatalog", () => {
 		expect(out.wolf_pup.printings).toBe(WOLF_PUP.printings);
 		expect(out.goblin_queen.name).toBe("Nữ Hoàng Goblin");
 		expect(CATALOG.wolf_pup.name).toBe("Wolf Pup");
+	});
+});
+
+describe("searchableCatalog", () => {
+	it("keeps the English name searchable while names are Vietnamese", () => {
+		const shown = searchableCatalog(localizeCatalog(CATALOG, ctx("vi", "vi")), CATALOG);
+		expect(shown.wolf_pup.name).toBe("Sói Con");
+		const found = (query: string) => filterCatalog(Object.values(shown), { ...DEFAULT_FILTER, query }).map((info) => info.id);
+		expect(found("wolf pup")).toEqual(["wolf_pup"]);
+		expect(found("soi con")).toEqual(["wolf_pup"]);
+		expect(found("goblin queen")).toEqual(["goblin_queen"]);
+	});
+	it("returns the same record when no name changed", () => {
+		const shown = localizeCatalog(CATALOG, ctx("en", "en"));
+		expect(searchableCatalog(shown, CATALOG)).toBe(shown);
 	});
 });
