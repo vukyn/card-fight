@@ -157,16 +157,20 @@ func (g *Game) activatable(c Card, trigger string) bool {
 	return !c.Token && c.HasTrigger(trigger) && g.effects.Handles(c.ID)
 }
 
-// activate runs an activation: it marks the unit, the environment or the graveyard index used, emits activate
-// then effect, and calls OnActivate. A graveyard card stays where it is.
+// activate starts an activation: it marks the unit, the environment or the graveyard index used
+// and emits activate, then the activation enters a chain as link 1 (RUL-018). When the link
+// resolves it emits effect and calls OnActivate; a negated one runs nothing and keeps the mark.
+// A graveyard card stays where it is.
 func (g *Game) activate(p PlayerID, act *Action) {
 	if act.ID == "activate:env" {
 		// The environment has no unit: slot -1, no unit, so unit-bound API calls refuse.
 		g.envUsed[p] = true
 		c := *g.envs[p]
 		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Zone: ZoneEnv})
-		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
-		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerPerTurn, slot: -1, zone: -1, resolve: func(g *Game) {
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
+			g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		}})
 		return
 	}
 	if act.FieldIdx >= 0 {
@@ -174,8 +178,10 @@ func (g *Game) activate(p PlayerID, act *Action) {
 		u.Activated = true
 		c, s := u.Card, act.FieldIdx
 		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Slot: &s})
-		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
-		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerPerTurn, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
+			g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		}})
 		return
 	}
 	if g.graveUsed[p] == nil {
@@ -189,8 +195,10 @@ func (g *Game) activate(p PlayerID, act *Action) {
 	gs := &graveSource{owner: p, idx: act.GraveIdx, card: c}
 	g.graveSrcs = append(g.liveGraveSrcs(), gs)
 	g.emit(Event{Player: p, Type: EvActivate, Card: &c, Detail: fmt.Sprintf("grave:%d", act.GraveIdx)})
-	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
-	g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard, grave: gs}, p, c, TriggerFromGraveyard)
+	g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerFromGraveyard, slot: -1, zone: -1, grave: gs, resolve: func(g *Game) {
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
+		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard, grave: gs}, p, c, TriggerFromGraveyard)
+	}})
 }
 
 // summonActions lists every summon p may make this turn: nil once the turn's summon is used.

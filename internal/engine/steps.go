@@ -91,11 +91,9 @@ func (g *Game) advance() {
 	}
 }
 
-// startChain opens a chain on l and resolves it.
-func (g *Game) startChain(l *link) {
-	g.chain = append(g.chain, l)
-	g.resolveChain()
-}
+// startChain opens a chain on l: it is pushed as link 1 (push), which opens a response window or
+// resolves the chain at once.
+func (g *Game) startChain(l *link) { g.push(l) }
 
 // resolveChain resolves the open chain from the top down. Links raised meanwhile are collected
 // and, once the chain is empty, go to the front of the trigger queue in the order raised.
@@ -106,6 +104,8 @@ func (g *Game) resolveChain() {
 		l := g.chain[len(g.chain)-1]
 		g.chain = g.chain[:len(g.chain)-1]
 		if l.negated {
+			c := l.card
+			g.emit(Event{Player: l.controller, Type: EvNegate, Card: &c, Link: len(g.chain) + 1})
 			if l.onNegate != nil {
 				l.onNegate(g)
 			}

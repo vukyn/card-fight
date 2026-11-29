@@ -238,6 +238,7 @@ const (
 	TriggerHeal           = "heal"            // Khi hồi máu: a field monster, whenever its owner heals
 	TriggerEquipDestroyed = "equip_destroyed" // Khi quái được gắn bị phá: an equip, when its monster is destroyed (EFX-048)
 	TriggerOppSummon      = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
+	TriggerOppEffect      = "opp_effect"      // Khi đối thủ kích hoạt hiệu ứng: a set trap, answering an opponent's link in a chain (RUL-018)
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -274,6 +275,9 @@ type SpellSlot struct {
 	// TurnsLeft is a continuous spell's remaining lifetime in its owner's End phases (RUL-015);
 	// 0 on every other slot.
 	TurnsLeft int `json:"turns_left,omitempty"`
+	// Pending marks a field spell whose cast is a link still in the chain (RUL-018): it holds the
+	// zone but grants nothing (EquipTo -1, no lock, no upkeep) until the link resolves.
+	Pending bool `json:"pending,omitempty"`
 }
 
 type Unit struct {
@@ -414,6 +418,8 @@ const (
 	EvAttackCancel EventType = "attack_cancel" // a trap cancelled an attack (EFX-034); Player the attacker's owner, Card + Slot the attacker, Detail "defense" when it was sent to defense
 	EvLock         EventType = "lock"          // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
 	EvBattleSkip   EventType = "battle_skip"   // a cast spell took away its caster's Battle phase for the turn; Player the caster, Card the spell
+	EvChain        EventType = "chain"         // a link entered a chain that a window opened on (RUL-018); Player its controller, Card, Detail the link kind, Trigger, Link its depth
+	EvNegate       EventType = "negate"        // a link was negated and resolved as nothing (RUL-018); Player its controller, Card, Link its depth
 )
 
 // ChoiceOption is one answer to a pending decision.
@@ -476,6 +482,8 @@ type Event struct {
 	// AttackerMod is what a trap changed the attacker's ATK by for this battle, on the attack
 	// event only; omitted when 0.
 	AttackerMod int `json:"attacker_mod,omitempty"`
+	// Link is a chain link's 1-based depth on a chain or negate event (RUL-018); omitted elsewhere.
+	Link int `json:"link,omitempty"`
 }
 
 var (

@@ -63,7 +63,8 @@ func (g *Game) fireEquipDestroyed(owner PlayerID, z int, equip Card) {
 func (g *Game) destroySpellZone(p PlayerID, z int) { g.destroySpellZoneDetail(p, z, "") }
 
 // destroySpellZoneDetail is destroySpellZone with a detail on the destroy event: "upkeep" or
-// "expired" for a continuous spell leaving at its owner's End phase (RUL-015).
+// "expired" for a continuous spell leaving at its owner's End phase (RUL-015), "negated" or
+// "no_target" for a field spell whose cast link was negated or whose equip target left (RUL-018).
 func (g *Game) destroySpellZoneDetail(p PlayerID, z int, detail string) {
 	var c Card
 	zone := ZoneEnv
@@ -85,10 +86,11 @@ func (g *Game) destroySpellZoneDetail(p PlayerID, z int, detail string) {
 }
 
 // attacksLocked reports whether p's units cannot attack: the other side has a continuous spell
-// with the side attack lock in a Phép/Bẫy zone (RUL-015, EFX-046). Read live, never stored.
+// with the side attack lock in a Phép/Bẫy zone (RUL-015, EFX-046), its cast resolved (a Pending
+// one grants nothing yet, RUL-018). Read live, never stored.
 func (g *Game) attacksLocked(p PlayerID) bool {
 	for _, s := range g.spells[other(p)] {
-		if s != nil && s.Card.Spell == SpellContinuous && s.Card.Continuous.LockOpponentAttacks {
+		if s != nil && !s.Pending && s.Card.Spell == SpellContinuous && s.Card.Continuous.LockOpponentAttacks {
 			return true
 		}
 	}
@@ -104,7 +106,7 @@ func (g *Game) continuousUpkeep(p PlayerID) {
 		if g.over {
 			return
 		}
-		if s == nil || s.Card.Spell != SpellContinuous {
+		if s == nil || s.Pending || s.Card.Spell != SpellContinuous {
 			continue
 		}
 		if cost := s.Card.Continuous.UpkeepHP; cost > 0 {
@@ -255,27 +257,65 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 	return nil
 }
 
-// castField places an equip or environment spell that has left p's hand. An equip takes the
-// lowest free Phép/Bẫy slot, attached to the monster in act.FieldIdx; an environment takes p's
-// zone, and the environment already there goes to the graveyard (destroy event). No script runs.
+// castField casts an equip, continuous or environment spell that has left p's hand. The cast
+// event goes out at once and the cast enters a chain as link 1 (RUL-018); the spell takes effect
+// when the link resolves. An equip or continuous spell reserves p's lowest free Phép/Bẫy slot at
+// once (Pending: it grants nothing yet); on resolution the equip attaches to the monster in
+// act.FieldIdx if that same unit is still there (else it is destroyed, "no_target") and the
+// continuous spell starts its turns. An environment reserves nothing: on resolution it takes p's
+// zone and the environment already there goes to the graveyard (destroy event). A negated field
+// spell leaves for the graveyard with a destroy event "negated". No script runs.
 func (g *Game) castField(p PlayerID, act *Action, c Card) {
-	if c.Spell == SpellEquip {
-		z, target := g.freeSpellSlot(p), act.FieldIdx
-		// Target names the equipped monster (public: it is on the field), for the log line.
-		monster := g.fields[p][target].Card
-		g.emit(Event{Player: p, Type: EvCast, Card: &c, Target: &monster, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z)})
-		g.spells[p][z] = &SpellSlot{Card: c, EquipTo: target}
-		return
-	}
-	if c.Spell == SpellContinuous {
-		// The lowest free zone, attached to no unit, with its lifetime (RUL-015).
+	if c.Spell == SpellEquip || c.Spell == SpellContinuous {
 		z := g.freeSpellSlot(p)
-		g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: strconv.Itoa(z)})
-		g.spells[p][z] = &SpellSlot{Card: c, EquipTo: -1, TurnsLeft: c.Continuous.Turns}
+		slot := &SpellSlot{Card: c, EquipTo: -1, Pending: true}
+		g.spells[p][z] = slot
+		l := &link{kind: linkCast, controller: p, card: c, trigger: TriggerCast, slot: -1, zone: z,
+			onNegate: func(g *Game) {
+				if g.spells[p][z] == slot {
+					g.destroySpellZoneDetail(p, z, "negated")
+				}
+			},
+		}
+		if c.Spell == SpellEquip {
+			target := act.FieldIdx
+			tu := g.fields[p][target]
+			// Target names the equipped monster (public: it is on the field), for the log line.
+			monster := tu.Card
+			g.emit(Event{Player: p, Type: EvCast, Card: &c, Target: &monster, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z)})
+			l.slot, l.unit = target, tu
+			l.resolve = func(g *Game) {
+				if g.spells[p][z] != slot {
+					return
+				}
+				if g.fields[p][target] != tu {
+					g.destroySpellZoneDetail(p, z, "no_target")
+					return
+				}
+				slot.Pending, slot.EquipTo = false, target
+			}
+		} else {
+			// The lowest free zone, attached to no unit; its lifetime starts on resolution (RUL-015).
+			g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: strconv.Itoa(z)})
+			l.resolve = func(g *Game) {
+				if g.spells[p][z] == slot {
+					slot.Pending, slot.TurnsLeft = false, c.Continuous.Turns
+				}
+			}
+		}
+		g.startChain(l)
 		return
 	}
 	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: ZoneEnv})
-	g.destroySpellZone(p, -1)
-	g.envs[p] = &c
-	g.envUsed[p] = false
+	g.startChain(&link{kind: linkCast, controller: p, card: c, trigger: TriggerCast, slot: -1, zone: -1,
+		resolve: func(g *Game) {
+			g.destroySpellZone(p, -1)
+			g.envs[p] = &c
+			g.envUsed[p] = false
+		},
+		onNegate: func(g *Game) {
+			g.emit(Event{Player: p, Type: EvDestroy, Card: &c, Zone: ZoneEnv, Detail: "negated"})
+			g.toGraveyard(p, c)
+		},
+	})
 }
