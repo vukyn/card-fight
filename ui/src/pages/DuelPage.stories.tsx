@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Action, Card, ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
-import { CATALOG, card, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
+import { CATALOG, CATALOG_VI, card, COUNTERS, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import type { createMatchSocket } from "@/utils";
+import { updateSettings } from "@/hooks";
 import { DuelPage } from "@/pages";
 
 /**
@@ -33,6 +34,7 @@ const onLeave = fn();
 const checkSession = fn(() => Promise.resolve(true as boolean | null));
 const getCards = () => Promise.resolve(CATALOG);
 const getKeywords = () => Promise.resolve(KEYWORDS);
+const getCounters = () => Promise.resolve(COUNTERS);
 
 const plays = () => transport.sent.flatMap((command) => (command.type === "play" ? [command.action_id] : []));
 const chats = () => transport.sent.flatMap((command) => (command.type === "chat" ? [command.text] : []));
@@ -87,8 +89,11 @@ const meta = {
 		transport = fakeTransport();
 		onLeave.mockClear();
 		checkSession.mockClear();
+		// The settings store is shared by every story: each one starts, and leaves, at the defaults.
+		updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
+		return () => updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
 	},
-	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, stepMs: 700, checkSession }} />,
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, getCounters, stepMs: 700, checkSession }} />,
 } satisfies Meta<typeof DuelPage>;
 
 export default meta;
@@ -240,6 +245,34 @@ export const HowToPlay: Story = {
 
 		await userEvent.click(canvas.getByRole("button", { name: "Cách chơi" }));
 		await screen.findByRole("dialog", { name: "Cách chơi" });
+	},
+};
+
+const handItems = () => Array.from(document.querySelectorAll<HTMLElement>('[aria-label="Tay bài"] [role="listitem"]'));
+
+/**
+ * The card-name language switched to Vietnamese in the middle of a match: the hand, the field and the detail panel
+ * read each card's `name_vi` at once, with no new message from the server; switching back restores the English names.
+ */
+export const LanguageSwitchMidMatch: Story = {
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards: () => Promise.resolve(CATALOG_VI), getKeywords, getCounters, stepMs: 700, checkSession }} />,
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		await waitFor(() => expect(handItems()[0]).toHaveTextContent("Goblin Scout"));
+		const myField = () => canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="0"]')!;
+		await expect(myField()).toHaveTextContent("Wolf Pup");
+
+		updateSettings({ cardNameLang: "vi" });
+		await waitFor(() => expect(handItems()[0]).toHaveTextContent("Goblin Trinh Sát"));
+		await expect(handItems()[1]).toHaveTextContent("Hiệp Sĩ");
+		await expect(handItems()[0]).not.toHaveTextContent("Goblin Scout");
+		await waitFor(() => expect(myField()).toHaveTextContent("Sói Con"));
+		// A card with no `name_vi` keeps its English name.
+		await expect(canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="1"]')!).toHaveTextContent("Stone Golem");
+		await expect(plays()).toEqual([]);
+
+		updateSettings({ cardNameLang: "en" });
+		await waitFor(() => expect(handItems()[0]).toHaveTextContent("Goblin Scout"));
 	},
 };
 

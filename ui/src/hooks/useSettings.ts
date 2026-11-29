@@ -24,7 +24,8 @@ function applySettings(next: Settings): void {
 	listeners.forEach((listener) => listener());
 }
 
-function updateSettings(patch: Partial<Omit<Settings, "version">>): void {
+/** Applies a settings patch outside React (stories, tests); `useSettings().update` is the same call. */
+export function updateSettings(patch: Partial<Omit<Settings, "version">>): void {
 	const settings = getSettings();
 	const next = mergeSettings(settings, patch);
 	if (next === settings) return;

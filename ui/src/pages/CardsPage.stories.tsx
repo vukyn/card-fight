@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { CardInfo } from "@/types";
-import { CATALOG } from "@/fixtures/cards";
+import { CATALOG, CATALOG_VI } from "@/fixtures/cards";
 import { FACTIONS } from "@/fixtures/factions";
 import { KEYWORDS } from "@/fixtures/keywords";
+import { updateSettings } from "@/hooks";
 import { CardsPage } from "@/pages";
 
 const onBack = fn();
@@ -19,7 +20,12 @@ const meta = {
 	title: "Pages/CardsPage",
 	component: CardsPage,
 	args: { onBack, api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getFactions: () => Promise.resolve(FACTIONS) } },
-	beforeEach: () => onBack.mockClear(),
+	beforeEach: () => {
+		onBack.mockClear();
+		// The settings store is shared by every story: each one starts, and leaves, at the defaults.
+		updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
+		return () => updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
+	},
 } satisfies Meta<typeof CardsPage>;
 
 export default meta;
@@ -316,5 +322,30 @@ export const FactionsFail: Story = {
 	play: async ({ canvasElement }) => {
 		const select = await within(canvasElement).findByLabelText("Phe");
 		await expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả"]);
+	},
+};
+
+/**
+ * Card names in Vietnamese (`cardNameLang: "vi"`): tiles and the detail show `name_vi` (a card without one keeps its
+ * English name), the detail drops its second-name line, and the search still finds a card by its English name.
+ */
+export const VietnameseNames: Story = {
+	args: { api: { getCards: () => Promise.resolve(CATALOG_VI), getKeywords: () => Promise.resolve(KEYWORDS), getFactions: () => Promise.resolve(FACTIONS) } },
+	beforeEach: () => {
+		updateSettings({ cardNameLang: "vi" });
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const tile = (id: string) => canvasElement.querySelector<HTMLElement>(`[data-catalog-tile="${id}"]`);
+		await waitFor(() => expect(tile("wolf_pup")).toHaveTextContent("Sói Con"));
+		await expect(tile("wolf_pup")).not.toHaveTextContent("Wolf Pup");
+		await expect(tile("slime")).toHaveTextContent("Slime");
+
+		await userEvent.type(canvas.getByLabelText("Tìm lá bài"), "Wolf");
+		await waitFor(() => expect(tiles(canvasElement).map((entry) => entry.getAttribute("data-catalog-tile"))).toEqual(["wolf_pup"]));
+		await userEvent.click(tile("wolf_pup")!);
+		const detail = await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
+		await expect(detail).toHaveTextContent("Sói Con");
+		await expect(detail.querySelector("[data-name-vi]")).toBeNull();
 	},
 };

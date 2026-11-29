@@ -91,6 +91,16 @@ export function localizeCard<T extends Card>(card: T, ctx: LocaleContext): T {
 	return { ...card, name, ...(effects && { effects }), ...(text !== undefined && { text }), ...(cost && { cost }) };
 }
 
+/** Renders every entry of a catalogue through `localizeCard`; the same record when no entry changes. */
+export function localizeCatalog(catalog: Record<string, CardInfo>, ctx: LocaleContext): Record<string, CardInfo> {
+	let out: Record<string, CardInfo> | undefined;
+	for (const [id, info] of Object.entries(catalog)) {
+		const next = localizeCard(info, ctx);
+		if (next !== info) (out ??= { ...catalog })[id] = next;
+	}
+	return out ?? catalog;
+}
+
 /** Keyword labels, explanations and condition labels in `lang`; the same array in Vietnamese (the server's language). */
 export function localizeKeywords(list: Keyword[], lang: Lang): Keyword[] {
 	if (lang === "vi") return list;

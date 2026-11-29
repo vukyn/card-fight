@@ -4,6 +4,7 @@ export * from "./useMatch";
 export * from "./useDuelCursor";
 export * from "./useAgentView";
 export * from "./useSettings";
+export * from "./useLocale";
 export * from "./useReducedMotion";
 export * from "./useDrawsInFlight";
 export * from "./usePackKeys";

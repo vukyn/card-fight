@@ -80,7 +80,7 @@ export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: Owned
 		if (f.effect === "no" && !missingEffect(card)) return false;
 		if (owned && f.owned === "yes" && ownedTotal(owned[card.id]) < 1) return false;
 		if (owned && f.owned === "no" && ownedTotal(owned[card.id]) >= 1) return false;
-		if (query && !foldText(card.name).includes(query) && !foldText(card.id).includes(query)) return false;
+		if (query && !foldText(card.name).includes(query) && !foldText(card.name_vi ?? "").includes(query) && !foldText(card.id).includes(query)) return false;
 		return true;
 	});
 }

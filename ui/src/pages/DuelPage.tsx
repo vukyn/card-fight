@@ -5,24 +5,38 @@ import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
-import { getCards, getFactions, getKeywords } from "@/apis";
+import { getCards, getCounters, getFactions, getKeywords } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
-import { duelKeysEnabled, useDuelCursor, useDuelKeys, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
-import type { Action, CardInfo, Faction, Keyword } from "@/types";
-import { boardEffects, chatInputLock, openingFrom, replayMarks, toTableProps, type BoardEffect } from "@/utils";
+import { duelKeysEnabled, useDuelCursor, useDuelKeys, useLocale, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
+import type { Action, CardInfo, CounterKindInfo, Faction, Keyword } from "@/types";
+import { boardEffects, chatInputLock, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
 
 export interface DuelPageProps {
 	matchId: string;
 	/** Back to the start screen; `force` when the player agreed to drop an unfinished match. */
 	onLeave: (options: { force: boolean }) => void;
 	/** Fakes for stories: the socket factory, the card catalogue and the replay pace. */
-	deps?: UseMatchDeps & { getCards?: () => Promise<Record<string, CardInfo>>; getKeywords?: () => Promise<Keyword[]>; getFactions?: () => Promise<Faction[]> };
+	deps?: UseMatchDeps & {
+		getCards?: () => Promise<Record<string, CardInfo>>;
+		getKeywords?: () => Promise<Keyword[]>;
+		getFactions?: () => Promise<Faction[]>;
+		getCounters?: () => Promise<CounterKindInfo[]>;
+	};
 }
 
 const SHORTCUT_ACTION: Partial<Record<DuelShortcut, Action["type"]>> = { B: "to_battle", E: "end_battle", T: "end_turn" };
 
 const NO_LEGAL: Action[] = [];
 const NO_EFFECTS: BoardEffect[] = [];
+
+/** A replay step with its cards (entries, view, the view before it) in the language settings; the same step when nothing changes. */
+function localizeStep(step: Step, ctx: LocaleContext): Step {
+	const entries = localizeEvents(step.entries, ctx);
+	const view = localizeView(step.view, ctx);
+	const before = step.before && localizeView(step.before, ctx);
+	if (entries === step.entries && view === step.view && before === step.before) return step;
+	return { ...step, entries, view, ...(before && { before }) };
+}
 
 /** True for `ms` after `key` last changed. */
 function useFresh(key: unknown, ms: number): boolean {
@@ -42,14 +56,14 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	useEffect(() => {
 		let alive = true;
 		// Without the catalogue the cards still render, from the names in the view.
-		loadCards().then((cards) => alive && setCatalog(cards), () => undefined);
+		loadCards().then((cards) => alive && typeof cards === "object" && cards !== null && setCatalog(cards), () => undefined);
 		return () => {
 			alive = false;
 		};
 	}, [loadCards]);
 
 	const loadKeywords = deps?.getKeywords ?? getKeywords;
-	const [keywords, setKeywords] = useState<Keyword[]>();
+	const [rawKeywords, setKeywords] = useState<Keyword[]>();
 	useEffect(() => {
 		let alive = true;
 		// Without the keywords effects show their body only.
@@ -60,7 +74,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	}, [loadKeywords]);
 
 	const loadFactions = deps?.getFactions ?? getFactions;
-	const [factions, setFactions] = useState<Faction[]>();
+	const [rawFactions, setFactions] = useState<Faction[]>();
 	useEffect(() => {
 		let alive = true;
 		// Without the factions the detail's `Phe` line shows the id.
@@ -70,8 +84,25 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 		};
 	}, [loadFactions]);
 
+	const loadCounters = deps?.getCounters ?? getCounters;
+	const [counters, setCounters] = useState<CounterKindInfo[]>();
+	useEffect(() => {
+		let alive = true;
+		// Without the counter kinds the counter labels stay as the server sent them.
+		loadCounters().then((list) => alive && Array.isArray(list) && setCounters(list), () => undefined);
+		return () => {
+			alive = false;
+		};
+	}, [loadCounters]);
+
+	// Cards, keywords, factions and counters follow the language settings; `legal` and the agent's text do not.
+	const { keywords, factions, ctx } = useLocale(catalog, rawKeywords, rawFactions, counters);
+
 	const { state, play, restart, sendChat, setChatEnabled, link, gone, replay } = useMatch(matchId, deps);
-	const { view, log } = replay.shown;
+	const shownView = replay.shown.view;
+	const shownLog = replay.shown.log;
+	const view = useMemo(() => shownView && localizeView(shownView, ctx), [shownView, ctx]);
+	const log = useMemo(() => localizeEvents(shownLog, ctx), [shownLog, ctx]);
 	// While Claude's moves are still being shown, the server's latest `legal` is already empty
 	// (it is Claude's turn); the shown one is stale, so nothing on the table may act on it.
 	const legal = replay.replaying ? NO_LEGAL : replay.shown.legal;
@@ -123,12 +154,13 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// One effects array per applied step (by reference), so each step plays once. Claude's
 	// attack arrows keep their own path (`replayMarks`, with its ring); yours come from here.
 	const you = view?.you;
+	const lastApplied = replay.lastApplied;
 	const effects = useMemo(
 		() =>
-			replay.lastApplied && you !== undefined
-				? boardEffects(replay.lastApplied, you).filter((effect) => effect.kind !== "arrow" || effect.from.row === "myField")
+			lastApplied && you !== undefined
+				? boardEffects(localizeStep(lastApplied, ctx), you).filter((effect) => effect.kind !== "arrow" || effect.from.row === "myField")
 				: NO_EFFECTS,
-		[replay.lastApplied, you],
+		[lastApplied, you, ctx],
 	);
 
 	useDuelKeys(
@@ -193,7 +225,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 		);
 	}
 
-	const marks = replay.current ? replayMarks(replay.current) : undefined;
+	const marks = replay.current ? replayMarks(localizeStep(replay.current, ctx)) : undefined;
 	// A trap window answers the attack declared last, or (Khi đối thủ Triệu hồi thường, EFX-033) the last summon.
 	const answered = myDecision?.trigger === "opp_summon" ? "summon" : "declare";
 	const declare = myDecision?.window === "trap" ? [...log].reverse().find((entry) => entry.type === answered) : undefined;
@@ -308,7 +340,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				onCancel={() => setConfirmNew(false)}
 				finalFocusEl={() => tableRef.current}
 			/>
-			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} keywords={keywords} finalFocusEl={() => tableRef.current} />
+			{/* The rules guide stays Vietnamese: it gets the server's keywords, not the localized ones. */}
+			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} keywords={rawKeywords} finalFocusEl={() => tableRef.current} />
 		</Box>
 	);
 }

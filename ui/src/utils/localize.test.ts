@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card, CardInfo, CounterKindInfo, Faction, GameEvent, Keyword, PlayerView, SideView } from "@/types";
 import type { Lang } from "./settingsStorage";
-import { cardName, localizeCard, localizeEvents, localizeFactions, localizeKeywords, localizeView, resolveCardRefs, type LocaleContext } from "./localize";
+import { cardName, localizeCard, localizeCatalog, localizeEvents, localizeFactions, localizeKeywords, localizeView, resolveCardRefs, type LocaleContext } from "./localize";
 
 const WOLF_PUP: CardInfo = {
 	id: "wolf_pup",
@@ -246,5 +246,17 @@ describe("localizeEvents", () => {
 		const out = localizeEvents(events, ctx("vi", "vi"));
 		expect(out[0].target?.name).toBe("Sói Con");
 		expect("card" in out[0]).toBe(false);
+	});
+});
+
+describe("localizeCatalog", () => {
+	it("renders every entry and keeps the catalogue by reference when nothing changes", () => {
+		expect(localizeCatalog(CATALOG, ctx("en", "vi"))).toBe(CATALOG);
+		const out = localizeCatalog(CATALOG, ctx("vi", "en"));
+		expect(out.wolf_pup.name).toBe("Sói Con");
+		expect(out.wolf_pup.effects?.[0].text).toBe("Special Summon another Sói Con");
+		expect(out.wolf_pup.printings).toBe(WOLF_PUP.printings);
+		expect(out.goblin_queen.name).toBe("Nữ Hoàng Goblin");
+		expect(CATALOG.wolf_pup.name).toBe("Wolf Pup");
 	});
 });

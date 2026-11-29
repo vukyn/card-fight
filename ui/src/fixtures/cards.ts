@@ -210,3 +210,18 @@ function restyleSide(side: SideView, printing: PrintingStyle): SideView {
 export function restyleView(view: PlayerView, printing: PrintingStyle): PlayerView {
   return { ...view, me: restyleSide(view.me, printing), opponent: restyleSide(view.opponent, printing) };
 }
+
+/** Vietnamese names (`name_vi`) for a few fixture cards, as the real data declares them. */
+export const NAME_VI: Record<string, string> = {
+  wolf_pup: "Sói Con",
+  goblin_scout: "Goblin Trinh Sát",
+  knight: "Hiệp Sĩ",
+  long_name_hero: "Hiệp Sĩ Rồng Lửa",
+  shield_bearer: "Lính Mang Khiên",
+  archer: "Cung Thủ",
+};
+
+/** `CATALOG` with `name_vi` on the cards of `NAME_VI`: for stories of the card-name language setting. */
+export const CATALOG_VI: Record<string, CardInfo> = Object.fromEntries(
+  Object.values(CATALOG).map((c) => [c.id, NAME_VI[c.id] ? { ...c, name_vi: NAME_VI[c.id] } : c]),
+);

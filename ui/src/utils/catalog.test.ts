@@ -87,6 +87,12 @@ describe("filterCatalog", () => {
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "baby slime" })).toEqual([slime]);
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, query: "hiep si" })).toEqual([knight]);
 	});
+	it("filterCatalog matches the Vietnamese name", () => {
+		const wolf: CardInfo = { id: "wolf_pup", name: "Wolf Pup", name_vi: "Sói Con", atk: 2, def: 2, series, no: 3, rarity: "common", printings: [art()] };
+		expect(filterCatalog([...all, wolf], { ...DEFAULT_FILTER, query: "Sói" })).toEqual([wolf]);
+		expect(filterCatalog([...all, wolf], { ...DEFAULT_FILTER, query: "soi con" })).toEqual([wolf]);
+		expect(filterCatalog([...all, wolf], { ...DEFAULT_FILTER, query: "wolf pup" })).toEqual([wolf]);
+	});
 	it("rarity excludes tokens", () => {
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, rarity: "common" })).toEqual([goblin]);
 	});

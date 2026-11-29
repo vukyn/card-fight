@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
 import { fetchCardArt, fetchCardScript, getCards, getCollection, getFactions, getKeywords } from "@/apis";
-import { useCatalogKeys } from "@/hooks";
+import { useCatalogKeys, useLocale } from "@/hooks";
 import { clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Faction, Keyword } from "@/types";
 
@@ -40,8 +40,8 @@ type Load = { state: "loading" } | { state: "error"; message: string } | { state
 export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
-	const [keywords, setKeywords] = useState<Keyword[]>();
-	const [factions, setFactions] = useState<Faction[]>();
+	const [rawKeywords, setKeywords] = useState<Keyword[]>();
+	const [rawFactions, setFactions] = useState<Faction[]>();
 	const [owned, setOwned] = useState<OwnedCounts>();
 	const [collectionFailed, setCollectionFailed] = useState(false);
 	const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER);
@@ -129,10 +129,15 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	}, []);
 
 	const all = useMemo(() => (load.state === "ready" ? load.cards : []), [load]);
-	const visible = useMemo(() => sortCatalog(filterCatalog(all, filter, owned)), [all, filter, owned]);
+	const catalog = useMemo(() => Object.fromEntries(all.map((info) => [info.id, info])), [all]);
+	// The search reads the server's cards (both names); what is drawn follows the language settings.
+	const { keywords, factions, cards: shownCatalog, ctx } = useLocale(catalog, rawKeywords, rawFactions);
+	const visible = useMemo(() => sortCatalog(filterCatalog(all, filter, owned)).map((info) => shownCatalog[info.id] ?? info), [all, filter, owned, shownCatalog]);
 	const index = clampCursor(cursor, visible.length);
 	// The detail follows the cursor; an empty result closes it.
-	const selected = detailOpen && index >= 0 ? visible[index] : undefined;
+	const shown = detailOpen && index >= 0 ? visible[index] : undefined;
+	// With Vietnamese names the detail's name already is `name_vi`, so its second-name line would repeat it.
+	const selected = useMemo(() => (shown && ctx.nameLang === "vi" ? { ...shown, name_vi: undefined } : shown), [shown, ctx.nameLang]);
 
 	const changeFilter = (next: CatalogFilter) => {
 		setFilter(next);
@@ -149,7 +154,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	};
 	const openScript = () => selected?.script && showSource({ kind: "script", id: selected.id });
 	const openPrompt = () => selected?.art_record && showSource({ kind: "record", id: selected.id });
-	const sourceCard = source ? all.find((card) => card.id === source.id) : undefined;
+	const sourceCard = source ? shownCatalog[source.id] : undefined;
 	const sourceId = source?.id;
 	const sourceKind = source?.kind;
 	const loadSource = useCallback(() => {
