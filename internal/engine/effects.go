@@ -131,6 +131,21 @@ type EffectAPI interface {
 	// deck. Only in on_choice of a cast decision; anything else moves nothing and is an error.
 	Mill(id string) error
 	Search(id string) error
+	// DeckCount is the owner's own deck size; public, every hook (v33).
+	DeckCount() int
+	// RevealTop reveals the owner's top n cards (1..MaxReveal, at most the deck size) to both
+	// players, in place: one public reveal event per card, top first. Only in on_cast, and only
+	// while no reveal is active; anything else is an error wrapping ErrBadReveal and reveals
+	// nothing. After game over it does nothing. The reveal ends (a shuffle of the whole deck, then
+	// cleared) once no decision of the revealing card is left (v33).
+	RevealTop(n int) error
+	// Revealed lists the revealed cards still in place, by position at reveal time, in the choice
+	// hooks of a decision whose source card made the reveal; nil anywhere else (v33).
+	Revealed() []RevealedCard
+	// TakeRevealed moves the card revealed at pos to the end of the owner's hand with a search
+	// event both seats see. Only in on_choice of a cast decision of the revealing card, once per
+	// reveal; anything else is an error wrapping ErrBadReveal and moves nothing (v33).
+	TakeRevealed(pos int) error
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
 	HandCount() int
 	// FreeSlots lists p's empty field slots in ascending order.

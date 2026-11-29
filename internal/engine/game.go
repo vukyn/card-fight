@@ -49,6 +49,8 @@ type Game struct {
 	// activation's. An activation is legal only with no decision open or queued, so every older
 	// source is spent by then and is dropped.
 	graveSrcs []*graveSource
+	// reveal is the active public deck reveal (RevealTop), nil when none; endRevealIfDone ends it.
+	reveal *activeReveal
 
 	rng *rand.Rand
 	log []Event

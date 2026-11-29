@@ -20,6 +20,9 @@ type SideView struct {
 	// AttacksLocked is true while the other side has a continuous spell that locks this side's
 	// attacks (RUL-015, EFX-046): no unit of this side has an attack action. Public.
 	AttacksLocked bool `json:"attacks_locked,omitempty"`
+	// Revealed is this side's active deck reveal (RevealTop): the revealed cards still in place,
+	// by position at reveal time. Public, so both seats see it; omitted when none.
+	Revealed []RevealedCard `json:"revealed,omitempty"`
 }
 
 // PlayerView is everything a player is allowed to know about the game.
@@ -48,6 +51,7 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 		Spells:    make([]*SpellSlot, len(g.spells[p])),
 		// Read live from the other side's continuous spells (RUL-015, EFX-046).
 		AttacksLocked: g.attacksLocked(p),
+		Revealed:      g.sideRevealed(p),
 	}
 	for z, sp := range g.spells[p] {
 		if sp != nil {
@@ -177,6 +181,12 @@ func stripSide(s SideView) SideView {
 	}
 	s.Discard = stripCards(s.Discard)
 	s.Hand = stripCards(s.Hand)
+	if s.Revealed != nil {
+		s.Revealed = slices.Clone(s.Revealed)
+		for i := range s.Revealed {
+			s.Revealed[i].Card.Printing = ""
+		}
+	}
 	return s
 }
 
