@@ -182,9 +182,11 @@ export interface Decision {
   private?: boolean;
   /**
    * An engine-built response window instead of a card's effect: `trap` asks the defender whether to fire a set
-   * trap against the attack just declared (`card` is then a blank `{type: "trap"}`). Absent for an effect's decision.
+   * trap against the attack just declared (`card` is then a blank `{type: "trap"}`); `redirect` picks a redirected
+   * attack's new target; `place` (WEB-023) asks where an effect's summon lands, the slot (`slot:<n>`) then the stance
+   * (`attack` / `defense`), with `card` the card being placed. Absent for an effect's decision.
    */
-  window?: "trap";
+  window?: "trap" | "redirect" | "place";
 }
 
 export interface PlayerView {

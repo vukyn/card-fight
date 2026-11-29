@@ -81,14 +81,12 @@ func TestDragonTombRevivesFromGraveyard(t *testing.T) {
 		t.Fatalf("opponent's view %+v", o)
 	}
 	mustApply(t, g, 0, "choose:dragon_egg")
-	want := []engine.ChoiceOption{
-		{ID: "attack:1", Label: "Tấn công, ô 2"}, {ID: "defense:1", Label: "Phòng thủ, ô 2"},
-		{ID: "attack:2", Label: "Tấn công, ô 3"}, {ID: "defense:2", Label: "Phòng thủ, ô 3"},
-	}
-	if d := g.View(0).Decision; d == nil || !reflect.DeepEqual(d.Options, want) {
+	// WEB-023: the engine asks for the slot (1 and 2 free), then the stance, in public steps.
+	want := []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("place step %+v, want %+v", d, want)
 	}
-	mustApply(t, g, 0, "choose:defense:2")
+	answerPlace(t, g, 0, 2, engine.StanceDefense)
 	v = g.View(0)
 	if u := v.Me.Field[2]; u == nil || u.Card.ID != "dragon_egg" || u.Stance != engine.StanceDefense {
 		t.Fatalf("slot 2 %+v, want the Egg in defense", u)

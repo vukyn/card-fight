@@ -13,7 +13,8 @@ import (
 // TestPrivateOfferDropsWhenFieldFilledMeanwhile: two offers of one shipped card are queued for
 // one owner while a slot is free; answering the first fills the last slot, so the second finds
 // the field full when its first (private) step would open. It must not open at all: nothing
-// to answer publicly, no open event, so the opponent learns nothing about hand or deck.
+// to answer publicly, no open event, so the opponent learns nothing about hand or deck. With one
+// slot the engine's placement (WEB-023) skips the slot step and asks only for the stance.
 func TestPrivateOfferDropsWhenFieldFilledMeanwhile(t *testing.T) {
 	pool, meta, tokens, err := cards.LoadPool("../../data/cards")
 	if err != nil {
@@ -28,9 +29,9 @@ func TestPrivateOfferDropsWhenFieldFilledMeanwhile(t *testing.T) {
 		answers                         []string
 	}{
 		{"dragon egg", "dragon_egg", "destroyed", "source", "dragon_whelp",
-			[]string{"choose:hand", "choose:slot:0", "choose:attack"}},
+			[]string{"choose:hand", "choose:attack"}},
 		{"goblin queen", "goblin_queen", "per_turn", "card", "goblin_warrior",
-			[]string{"choose:card:goblin_warrior", "choose:slot:0", "choose:attack"}},
+			[]string{"choose:card:goblin_warrior", "choose:attack"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			rules := engine.DefaultRuleset()

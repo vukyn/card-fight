@@ -1,19 +1,21 @@
+-- Slime, Bị phá: its owner may Triệu hồi ĐB a Baby Slime token. A public yes / skip step; on
+-- yes the engine asks for the slot, then the stance (WEB-023).
 function on_destroyed(ctx)
-  ctx.offer()
+  if #ctx.free_slots(ctx.owner) > 0 then
+    ctx.offer()
+  end
 end
 
 function choice_options(ctx)
-  local opts = {}
-  for _, slot in ipairs(ctx.free_slots(ctx.owner)) do
-    table.insert(opts, { id = "attack:" .. slot,  label = "Tấn công, ô " .. (slot + 1) })
-    table.insert(opts, { id = "defense:" .. slot, label = "Phòng thủ, ô " .. (slot + 1) })
-  end
-  if #opts > 0 then table.insert(opts, { id = "skip", label = "Bỏ qua" }) end
-  return opts
+  if #ctx.free_slots(ctx.owner) == 0 then return {} end
+  return {
+    { id = "summon", label = "Triệu hồi Baby Slime" },
+    { id = "skip", label = "Bỏ qua" },
+  }
 end
 
 function on_choice(ctx, id)
-  if id == "skip" then return end
-  local stance, slot = id:match("^(%a+):(%d+)$")
-  ctx.summon_token(ctx.owner, tonumber(slot), stance, { id = "slime_token" })
+  if id == "summon" then
+    ctx.summon_token(ctx.owner, { id = "slime_token" })
+  end
 end

@@ -121,7 +121,8 @@ func TestSeedOfLifeOnlyOnForest(t *testing.T) {
 	// EFX-053: the Slime dies on the Ogre and leaves a token in slot 0, which is never a target.
 	mustApply(t, g, 0, "to_battle")
 	mustApply(t, g, 0, "attack:0:0")
-	mustApply(t, g, 0, "choose:defense:0")
+	mustApply(t, g, 0, "choose:summon")
+	answerPlace(t, g, 0, 0, engine.StanceDefense)
 	if u := g.View(0).Me.Field[0]; u == nil || !u.Card.Token {
 		t.Fatalf("slot 0 %+v, want the Slime token", u)
 	}

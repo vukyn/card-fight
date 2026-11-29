@@ -38,7 +38,7 @@ export interface DuelTableProps {
 	fieldSlots?: number;
 	cursor?: CursorPos;
 	/** The open action menu, already filtered to the card under the cursor. */
-	menu?: { actions: Action[]; focusedIdx: number };
+	menu?: { actions: Action[]; focusedIdx: number; stancePick?: boolean };
 	/**
 	 * Picking a target for an attack: your attacker, the opponent slots it may hit, and whether
 	 * a direct attack on the opponent's HP is legal (copied from `legal`, never inferred).
@@ -395,7 +395,7 @@ export function DuelTable({
 	const pointed: { card?: Card; note?: string; atkBonus?: number; counters?: Counter[]; extraAttacks?: number } = placing
 		? {
 				card: view.me.hand?.[placing.handIdx],
-				note: `Chọn ô để summon (${placing.stance === "attack" ? "Tấn công" : "Phòng thủ"})`,
+				note: "Chọn ô để summon", // WEB-023: the stance comes after the slot
 			}
 		: equipping
 			? { card: view.me.hand?.[equipping.handIdx], note: "Chọn quái để trang bị" }
@@ -606,7 +606,7 @@ export function DuelTable({
 			{effects && <EffectsLayer effects={effects} handLength={me.hand?.length ?? 0} reducedMotion={reducedMotion} catalog={catalog} />}
 			{menu && rects.cursor && rects.table && (
 				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
-					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} card={pointed.card} />
+					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} card={pointed.card} stancePick={menu.stancePick} />
 				</MenuAnchor>
 			)}
 		</Grid>

@@ -93,18 +93,17 @@ func TestWolfPupSummonsFromDeck(t *testing.T) {
 	mustApply(t, g, 1, "attack:0:0")
 
 	v := g.View(0)
-	var want []engine.ChoiceOption
-	for slot := 0; slot < 3; slot++ {
-		want = append(want,
-			engine.ChoiceOption{ID: fmt.Sprintf("attack:%d", slot), Label: fmt.Sprintf("Tấn công, ô %d", slot+1)},
-			engine.ChoiceOption{ID: fmt.Sprintf("defense:%d", slot), Label: fmt.Sprintf("Phòng thủ, ô %d", slot+1)})
-	}
-	want = append(want, engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"})
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Wolf Pup từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
 	if d := v.Decision; d == nil || !d.Private || d.Decider != 0 || d.Card.ID != "wolf_pup" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}
 	deckNow := v.Me.DeckCount
-	evts := mustApply(t, g, 0, "choose:defense:2")
+	mustApply(t, g, 0, "choose:summon")
+	// WEB-023: the engine asks for the slot (every slot is free), then the stance.
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || len(d.Options) != 3 {
+		t.Fatalf("slot step %+v", d)
+	}
+	evts := answerPlace(t, g, 0, 2, engine.StanceDefense)
 	after := g.View(0)
 	u := after.Me.Field[2]
 	if u == nil || u.Card.ID != "wolf_pup" || u.Stance != engine.StanceDefense {
@@ -164,11 +163,14 @@ func TestWolfPupOwnSlotCountsFree(t *testing.T) {
 	pool, r := loadReal(t)
 	g := pupGame(t, r, deckOf(pool["wolf_pup"]))
 	killLast(t, g, 2)
-	want := []engine.ChoiceOption{
-		{ID: "attack:0", Label: "Tấn công, ô 1"}, {ID: "defense:0", Label: "Phòng thủ, ô 1"}, {ID: "skip", Label: "Bỏ qua"},
-	}
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Wolf Pup từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
 	if d := g.View(0).Decision; d == nil || !d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
+	}
+	// The dead pup's own slot is the only free one: the engine skips the slot step.
+	mustApply(t, g, 0, "choose:summon")
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || !hasOption(d, "attack") {
+		t.Fatalf("stance step %+v", d)
 	}
 }
 
@@ -251,6 +253,15 @@ func TestStoneGolemTwoRubbleTokens(t *testing.T) {
 	r.logf = l.logf
 	g := pupGame(t, r, deckOf(pool["stone_golem"]))
 	killLast(t, g, 0)
+	// WEB-023 (owner decision 2026-11-30): each token asks for its slot; the stance is fixed.
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || d.Card.ID != "rubble_token" || len(d.Options) != 3 || hasOption(d, "attack") {
+		t.Fatalf("first token %+v", d)
+	}
+	mustApply(t, g, 0, "choose:slot:0")
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || len(d.Options) != 2 {
+		t.Fatalf("second token %+v", d)
+	}
+	mustApply(t, g, 0, "choose:slot:1")
 	v := g.View(0)
 	if v.Decision != nil || l.text() != "" {
 		t.Fatalf("decision %+v log %q", v.Decision, l.text())
@@ -302,12 +313,16 @@ func TestStoneGolemSacrificedNoTokens(t *testing.T) {
 	}
 }
 
-// TestStoneGolemTokensLowestFreeSlotsWithGap: a unit in slot 1 splits the free slots, so the
-// two tokens land in the two lowest free ones (0 and 2).
-func TestStoneGolemTokensLowestFreeSlotsWithGap(t *testing.T) {
+// TestStoneGolemTokensAskForTheSlot: a unit in slot 1 splits the free slots; the first token asks
+// between 0 and 2, and the second takes the one left without asking (WEB-023).
+func TestStoneGolemTokensAskForTheSlot(t *testing.T) {
 	pool, r := loadReal(t)
 	g := pupGame(t, r, deckOf(pool["stone_golem"]))
 	killLast(t, g, 1)
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || len(d.Options) != 2 || !hasOption(d, "slot:2") {
+		t.Fatalf("first token %+v", d)
+	}
+	mustApply(t, g, 0, "choose:slot:2")
 	v := g.View(0)
 	for _, slot := range []int{0, 2} {
 		if u := v.Me.Field[slot]; u == nil || u.Card.ID != "rubble_token" || u.Stance != engine.StanceDefense {

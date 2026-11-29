@@ -46,11 +46,9 @@ func realSlimeGame(t *testing.T) (*engine.Game, *logs, []engine.Event) {
 	return g, l, duel(t, g)
 }
 
-// slimeOptionIDs are the shipped script's options when every slot is empty.
-var slimeOptionIDs = []string{
-	"choose:attack:0", "choose:defense:0", "choose:attack:1", "choose:defense:1",
-	"choose:attack:2", "choose:defense:2", "choose:skip",
-}
+// slimeOptionIDs are the shipped script's options while a slot is free: summon or skip; the engine
+// then asks for the slot and the stance (WEB-023).
+var slimeOptionIDs = []string{"choose:summon", "choose:skip"}
 
 func TestSlimeOffersAndSummons(t *testing.T) {
 	for _, tc := range []struct {
@@ -58,8 +56,8 @@ func TestSlimeOffersAndSummons(t *testing.T) {
 		slot   int
 		stance engine.Stance
 	}{
-		{"attack:1", 1, engine.StanceAttack},
-		{"defense:2", 2, engine.StanceDefense},
+		{"", 1, engine.StanceAttack},
+		{"", 2, engine.StanceDefense},
 	} {
 		t.Run(string(tc.stance), func(t *testing.T) {
 			g, l, evts := realSlimeGame(t)
@@ -78,10 +76,15 @@ func TestSlimeOffersAndSummons(t *testing.T) {
 				t.Fatalf("owner legal %v, want %v", got, slimeOptionIDs)
 			}
 			d := g.View(1).Decision
-			if d == nil || d.Decider != 0 || d.Card.ID != "slime" || d.Options[0].Label != "Tấn công, ô 1" || d.Options[6].Label != "Bỏ qua" {
+			if d == nil || d.Decider != 0 || d.Card.ID != "slime" || len(d.Options) != 2 || d.Options[1].Label != "Bỏ qua" {
 				t.Fatalf("decision %+v", d)
 			}
-			mustApply(t, g, 0, "choose:"+tc.choice)
+			mustApply(t, g, 0, "choose:summon")
+			// WEB-023: the engine asks for the slot, then the stance, in public steps.
+			if d := g.View(1).Decision; d == nil || d.Window != "place" || d.Card.ID != slimeToken.ID {
+				t.Fatalf("placement %+v", d)
+			}
+			answerPlace(t, g, 0, tc.slot, tc.stance)
 			u := g.View(0).Me.Field[tc.slot]
 			if u == nil || !reflect.DeepEqual(u.Card, slimeToken) || u.Stance != tc.stance || u.Attacked || !u.StanceChanged {
 				t.Fatalf("slot %d = %+v, want the token in %s that may attack but keeps its stance", tc.slot, u, tc.stance)
@@ -125,7 +128,7 @@ func TestSlimeNoSlotNoDecision(t *testing.T) {
 	if opts := r.ChoiceOptions(&recAPI{}, 0, slime, "destroyed"); len(opts) != 0 {
 		t.Fatalf("options %+v with no empty slot", opts)
 	}
-	if opts := r.ChoiceOptions(&recAPI{free: []int{2}}, 0, slime, "destroyed"); len(opts) != 3 {
+	if opts := r.ChoiceOptions(&recAPI{free: []int{2}}, 0, slime, "destroyed"); len(opts) != 2 {
 		t.Fatalf("options %+v with slot 2 empty; the check above would be vacuous", opts)
 	}
 	if l.text() != "" {
@@ -347,12 +350,20 @@ func TestSlimeTextMatchesBehaviour(t *testing.T) {
 		t.Fatal("the token has an effect: it could trigger itself")
 	}
 	g, l, _ := realSlimeGame(t)
-	// "có thể": a skip option; the convention: exactly the empty slots, both stances for each.
+	// "có thể": a skip option; the convention (WEB-023): the engine offers exactly the empty slots, then both stances.
 	if got := actionIDs(g.LegalActions(0)); !reflect.DeepEqual(got, slimeOptionIDs) {
 		t.Fatalf("options %v, want %v", got, slimeOptionIDs)
 	}
+	mustApply(t, g, 0, "choose:summon")
+	if got := legalChoose(g, 0); !reflect.DeepEqual(got, []string{"choose:slot:0", "choose:slot:1", "choose:slot:2"}) {
+		t.Fatalf("slot step %v, want every empty slot", got)
+	}
+	mustApply(t, g, 0, "choose:slot:0")
+	if got := legalChoose(g, 0); !reflect.DeepEqual(got, []string{"choose:attack", "choose:defense"}) {
+		t.Fatalf("stance step %v, want both stances", got)
+	}
 	// "1 Baby Slime (ATK 1 / DEF 1)": exactly one token with those stats.
-	mustApply(t, g, 0, "choose:attack:0")
+	mustApply(t, g, 0, "choose:attack")
 	tokens := 0
 	for _, u := range g.View(0).Me.Field {
 		if u != nil {
@@ -374,7 +385,8 @@ func TestSlimeReplayDeterministic(t *testing.T) {
 	play := func() []engine.Event {
 		g := newGame(t, r, deckOf(pool["slime"]), deckOf(ogre))
 		duel(t, g)
-		mustApply(t, g, 0, "choose:defense:1")
+		mustApply(t, g, 0, "choose:summon")
+		answerPlace(t, g, 0, 1, engine.StanceDefense)
 		mustApply(t, g, 1, "end_turn")
 		v := g.View(0)
 		if v.Me.Field[1] == nil || !v.Me.Field[1].Card.Token {
@@ -394,8 +406,8 @@ func TestSlimeReplayDeterministic(t *testing.T) {
 			decisions++
 		}
 	}
-	if decisions != 2 {
-		t.Fatalf("%d decision events, want open + answer", decisions)
+	if decisions != 6 { // the Slime's step, then the engine's slot and stance steps (WEB-023), each open + answer
+		t.Fatalf("%d decision events, want 3 x (open + answer)", decisions)
 	}
 }
 

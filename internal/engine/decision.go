@@ -31,6 +31,8 @@ type offer struct {
 	src *selfSource
 	// grave is the graveyard card whose Dưới mộ activation offered it, nil when none (see EffectAPI.SummonSelf).
 	grave *graveSource
+	// place makes it an engine-built placement (WEB-023) instead of an effect's decision.
+	place *placement
 }
 
 // openNextDecision opens the next queued offer when no decision is open. An offer whose
@@ -43,6 +45,10 @@ func (g *Game) openNextDecision() {
 		}
 		o := g.offers[0]
 		g.offers = g.offers[1:]
+		if o.place != nil {
+			g.openPlacement(o.place)
+			continue
+		}
 		api := effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger, step: o.step, private: o.private, src: o.src, grave: o.grave}
 		opts := g.effects.ChoiceOptions(api, o.owner, o.card, o.trigger)
 		if len(opts) == 0 || ValidateOptions(opts) != nil {
@@ -124,6 +130,10 @@ func (g *Game) answer(actionID string) {
 	}
 	if g.pendingSummon != nil {
 		g.answerSummonTrap(id)
+		return
+	}
+	if d.Window == placeWindow && g.decisionPlace != nil {
+		g.answerPlace(id)
 		return
 	}
 	if g.effects != nil {

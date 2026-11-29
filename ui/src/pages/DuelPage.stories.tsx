@@ -126,10 +126,11 @@ export const Interactive: Story = {
 		await userEvent.unhover(foe);
 
 		// Enter opens the menu of the card under the cursor (Knight, from the arrow above); a
-		// second Enter plays its first row once.
+		// second Enter opens its summon's stance pick (one empty slot, WEB-023); a third plays its
+		// first row once.
 		await userEvent.keyboard("{Enter}");
 		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
-		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{Enter}{Enter}");
 		await expect(plays()).toEqual(["summon:1:2:attack"]);
 		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
 
@@ -137,7 +138,7 @@ export const Interactive: Story = {
 		// `repeat`, so the repeats a held key fires are dispatched by hand.
 		await userEvent.keyboard("{Enter}");
 		await canvas.findByRole("listbox");
-		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{Enter}{Enter}"); // the summon entry, then its stance pick (WEB-023)
 		for (let i = 0; i < 3; i++) {
 			document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true, cancelable: true }));
 		}
@@ -258,17 +259,18 @@ export const SummonPicksSlot: Story = {
 
 		await userEvent.keyboard("{Enter}");
 		const menu = await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
-		await expect(within(menu).getAllByRole("option")).toHaveLength(2);
+		// WEB-023: one summon entry; the slot comes first, the stance last.
+		await expect(within(menu).getAllByRole("option").filter((option) => option.textContent?.includes("Summon"))).toHaveLength(1);
 		await userEvent.keyboard("{Enter}");
 		await waitFor(() => expect(cursorZone()).toBe("0"));
 		await expect(canvas.queryByRole("listbox")).toBeNull();
 		await expect(plays()).toEqual([]);
 		// The cursor is on an empty slot; the detail panel shows the card being summoned.
-		const note = canvas.getByText(/Chọn ô để summon \(Tấn công\)/);
+		const note = canvas.getByText("Chọn ô để summon");
 		await expect(within(note.parentElement as HTMLElement).getByText("Goblin Scout")).toBeInTheDocument();
 		await expect([...canvasElement.querySelectorAll('[data-region="myField"] [data-pickable]')].map((zone) => zone.getAttribute("data-zone"))).toEqual(["0", "2"]);
 
-		// Esc steps back to the stance menu; Enter picks the stance again.
+		// Esc steps back to the card's menu; Enter opens the slot step again.
 		await userEvent.keyboard("{Escape}");
 		await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
 		await userEvent.keyboard("{Enter}");
@@ -277,12 +279,17 @@ export const SummonPicksSlot: Story = {
 		await userEvent.keyboard("{ArrowRight}");
 		await waitFor(() => expect(cursorZone()).toBe("2"));
 		await userEvent.keyboard("{Enter}");
+		// The stance pick: Tấn công / Phòng thủ.
+		const pick = await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await expect(within(pick).getAllByRole("option").map((option) => option.textContent?.replace("▸", ""))).toEqual(["Tấn công", "Phòng thủ"]);
+		await expect(plays()).toEqual([]);
+		await userEvent.keyboard("{Enter}");
 		await expect(plays()).toEqual(["summon:0:2:attack"]);
 		await waitFor(() => expect(canvasElement.querySelector('[data-region="myField"] [data-pickable]')).toBeNull());
 	},
 };
 
-/** One empty slot: the stance menu summons at once, with no slot step. */
+/** One empty slot: the summon entry goes straight to the stance pick, with no slot step (WEB-023). */
 export const SummonSingleSlot: Story = {
 	play: async ({ canvasElement }) => {
 		await connect(snapshot(main1.view));
@@ -290,6 +297,8 @@ export const SummonSingleSlot: Story = {
 		await expect(main1.view.me.field.filter((entry) => entry === null)).toHaveLength(1);
 		await userEvent.keyboard("{Enter}");
 		await canvas.findByRole("listbox", { name: /Hành động: Goblin Scout/ });
+		await userEvent.keyboard("{Enter}");
+		await expect(canvasElement.querySelector("[data-pickable]")).toBeNull();
 		await userEvent.keyboard("{ArrowDown}{Enter}");
 		await expect(plays()).toEqual(["summon:0:2:defense"]);
 		await waitFor(() => expect(canvas.queryByRole("listbox")).toBeNull());
@@ -459,7 +468,7 @@ export const AgentSwitchClickKeepsTableKeys: Story = {
 
 		await userEvent.keyboard("{ArrowRight}{Enter}");
 		await expect(await canvas.findByRole("listbox", { name: /Hành động: Knight/ })).toBeInTheDocument();
-		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{Enter}{Enter}"); // the summon entry, then its stance pick (WEB-023)
 		await expect(plays()).toEqual(["summon:1:2:attack"]);
 		await expect(agentSwitch).toHaveAttribute("aria-checked", "true");
 	},
