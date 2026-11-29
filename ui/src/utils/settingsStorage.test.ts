@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	DEFAULT_SETTINGS,
+	mergeSettings,
 	readSettings,
 	SETTINGS_STORAGE_KEY,
 	type Settings,
@@ -93,5 +94,24 @@ describe("settingsStorage", () => {
 	it("survives a missing localStorage", () => {
 		expect(readSettings()).toEqual(DEFAULT_SETTINGS);
 		expect(() => writeSettings(DEFAULT_SETTINGS)).not.toThrow();
+	});
+});
+
+describe("mergeSettings", () => {
+	it("returns the same object for a no-op patch", () => {
+		expect(mergeSettings(DEFAULT_SETTINGS, {})).toBe(DEFAULT_SETTINGS);
+		expect(mergeSettings(DEFAULT_SETTINGS, { cardNameLang: "en", agentView: "basic" })).toBe(DEFAULT_SETTINGS);
+		expect(mergeSettings(DEFAULT_SETTINGS, { panels: { ...DEFAULT_SETTINGS.panels } })).toBe(DEFAULT_SETTINGS);
+	});
+
+	it("ignores undefined values", () => {
+		expect(mergeSettings(DEFAULT_SETTINGS, { cardNameLang: undefined, panels: undefined })).toBe(DEFAULT_SETTINGS);
+	});
+
+	it("applies a real change without mutating the input", () => {
+		const next = mergeSettings(DEFAULT_SETTINGS, { cardTextLang: "en", panels: { ...DEFAULT_SETTINGS.panels, log: false } });
+		expect(next).toEqual({ ...DEFAULT_SETTINGS, cardTextLang: "en", panels: { ...DEFAULT_SETTINGS.panels, log: false } });
+		expect(DEFAULT_SETTINGS.cardTextLang).toBe("vi");
+		expect(DEFAULT_SETTINGS.panels.log).toBe(true);
 	});
 });

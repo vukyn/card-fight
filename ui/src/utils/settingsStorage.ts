@@ -82,3 +82,34 @@ export function writeSettings(settings: Settings, storage?: Storage): void {
 		// Persistence is a convenience; never break the game over it.
 	}
 }
+
+/**
+ * Applies a patch, ignoring keys whose value is undefined. Returns the same object
+ * when nothing actually changes, so callers can skip writing and notifying.
+ */
+export function mergeSettings(settings: Settings, patch: Partial<Omit<Settings, "version">>): Settings {
+	const next: Settings = { ...settings, panels: { ...settings.panels } };
+	let changed = false;
+	if (patch.cardNameLang !== undefined && patch.cardNameLang !== settings.cardNameLang) {
+		next.cardNameLang = patch.cardNameLang;
+		changed = true;
+	}
+	if (patch.cardTextLang !== undefined && patch.cardTextLang !== settings.cardTextLang) {
+		next.cardTextLang = patch.cardTextLang;
+		changed = true;
+	}
+	if (patch.agentView !== undefined && patch.agentView !== settings.agentView) {
+		next.agentView = patch.agentView;
+		changed = true;
+	}
+	if (patch.panels !== undefined) {
+		for (const id of PANEL_IDS) {
+			const shown = patch.panels[id];
+			if (typeof shown === "boolean" && shown !== settings.panels[id]) {
+				next.panels[id] = shown;
+				changed = true;
+			}
+		}
+	}
+	return changed ? next : settings;
+}

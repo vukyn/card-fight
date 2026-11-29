@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import type { PanelId, Settings } from "@/utils";
-import { readSettings, writeSettings } from "@/utils";
+import { mergeSettings, readSettings, writeSettings } from "@/utils";
 
 // One shared value for the page, persisted in localStorage (a shared external store).
 let current: Settings | undefined;
@@ -25,7 +25,10 @@ function applySettings(next: Settings): void {
 }
 
 function updateSettings(patch: Partial<Omit<Settings, "version">>): void {
-	applySettings({ ...getSettings(), ...patch });
+	const settings = getSettings();
+	const next = mergeSettings(settings, patch);
+	if (next === settings) return;
+	applySettings(next);
 }
 
 function setPanelShown(id: PanelId, shown: boolean): void {
