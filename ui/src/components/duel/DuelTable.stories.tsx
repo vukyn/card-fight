@@ -1,9 +1,13 @@
+import type { ReactElement } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Box } from "@chakra-ui/react";
 import { expect, fn, waitFor, within } from "storybook/test";
 import type { Action, Card, GameEvent, Scenario, Stance, Unit } from "@/types";
 import { card, KEYWORDS, restyleView, SCENARIOS, SLIME_TOKEN, withSlot } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 import { actionsAt } from "@/utils";
+// TODO(coder): the toolbar becomes a real `SidePanel` row; drop this mock import with `withHiddenPanels`.
+import { MockDuelToolbar } from "@/stories/settings/MockSettings";
 
 /** A scenario's data as DuelTable props. */
 function fromScenario(scenario: Scenario): DuelTableProps {
@@ -590,7 +594,7 @@ export const TokenOnBoard: Story = {
 			expect(image!.naturalWidth).toBeGreaterThan(0);
 		});
 		await expect(face).toHaveTextContent("Baby Slime");
-		const log = within(canvasElement).getByRole("log", { name: "Log ván" });
+		const log = within(canvasElement).getByRole("log", { name: "Log ván", hidden: true });
 		await expect(log).toHaveTextContent("Hiệu ứng Slime: chờ Bạn quyết định");
 		// The decision closed before this view, so its label is unknown here: the raw id stands in.
 		await expect(log).toHaveTextContent("Bạn chọn: attack:2");
@@ -791,3 +795,92 @@ export const EquipTargetStep: Story = {
 	},
 };
 
+
+/*
+ * Settings: hidden side-panel blocks (Task 9 design, spec 2026-11-29-settings-design.md).
+ *
+ * TODO(coder): `SidePanel` has no `panels` prop yet, and `DuelTable` builds the bubble, agent and log
+ * itself (only `chat` is a prop). Land:
+ *   - `DuelTableProps.panels?: Record<PanelId, boolean>` (default: all true; `PanelId` from `@/utils`),
+ *     passed down as `SidePanelProps.panels`; a hidden block is not rendered at all (not display:none),
+ *     and the blocks that remain take its height (the log, the last block, grows to fill).
+ *   - `SidePanelProps.actions?: ReactNode`: an always-visible top row (`MockDuelToolbar`) with
+ *     `Cách chơi`, `Ván mới` (moved out of `AgentPanel`) and `Cài đặt` (`DuelTableProps.onSettings`).
+ *   - `L` does nothing while the log is hidden (and its key hint is dropped); `C` likewise for the chat.
+ * Until then these stories fake the hiding with CSS and overlay the mock toolbar; replace both with
+ * `args: { panels: {...}, onSettings: fn() }` and drop `withHiddenPanels`.
+ */
+type HideablePanel = "bubble" | "agent" | "log";
+
+const PANEL_SELECTOR: Record<HideablePanel, string> = {
+	// The bubble has no label of its own: it is the block right after the card detail, unless that is the agent.
+	bubble: '> :nth-child(2):not(:has([aria-label="Luồng của agent"]))',
+	agent: '> :has([aria-label="Luồng của agent"])',
+	log: '> :has([aria-label="Log ván"])',
+};
+
+function withHiddenPanels(hidden: HideablePanel[]) {
+	const aside = 'aside[aria-label="Bảng bên phải"]';
+	const css: Record<string, object> = {
+		// Room for the toolbar row at the top of the side panel.
+		[`& ${aside}`]: { paddingTop: "3rem" },
+		// Cách chơi / Ván mới move from the agent panel into the toolbar.
+		[`& ${aside} > :has([aria-label="Luồng của agent"]) > :first-child button`]: { display: "none" },
+	};
+	for (const id of hidden) css[`& ${aside} ${PANEL_SELECTOR[id]}`] = { display: "none" };
+	return (Story: () => ReactElement) => (
+		<Box position="relative" css={css}>
+			<Story />
+			<Box position="absolute" top="3" right="3" w="calc(18rem - 1.5rem)">
+				<MockDuelToolbar onHelp={fn()} onNewGame={fn()} onSettings={fn()} />
+			</Box>
+		</Box>
+	);
+}
+
+/**
+ * Log hidden: the bubble and the agent stay, the panel ends after the agent with no empty box.
+ * `L` does nothing in this state (picked over "show it temporarily": a key that summons a block the
+ * player chose to hide surprises more than it helps; the setting is one `S` away).
+ */
+export const PanelsLogHidden: Story = {
+	args: fromScenario(main1),
+	decorators: [withHiddenPanels(["log"])],
+	parameters: {
+		docs: {
+			description: {
+				story: "Log hidden via settings. `L` is inert while hidden and its key hint disappears. TODO(coder): `panels={{ ...all, log: false }}`.",
+			},
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("log", { name: "Log ván", hidden: true })).not.toBeVisible();
+		await expect(canvas.getByRole("group", { name: "Luồng của agent" })).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Cài đặt" })).toBeVisible();
+	},
+};
+
+/**
+ * Every optional block hidden: only the card detail is left under the toolbar row, which keeps
+ * `Cách chơi`, `Ván mới` and `Cài đặt` reachable. The calmest table the owner can get.
+ */
+export const PanelsAllHidden: Story = {
+	args: fromScenario(main1),
+	decorators: [withHiddenPanels(["bubble", "agent", "log"])],
+	parameters: {
+		docs: {
+			description: {
+				story: "Bubble, agent, chat and log hidden; card detail always stays. TODO(coder): `panels={{ bubble: false, agent: false, chat: false, log: false }}`.",
+			},
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("log", { name: "Log ván", hidden: true })).not.toBeVisible();
+		await expect(canvas.getByRole("group", { name: "Luồng của agent", hidden: true })).not.toBeVisible();
+		for (const name of ["Cách chơi", "Ván mới", "Cài đặt"]) await expect(canvas.getByRole("button", { name })).toBeVisible();
+	},
+};
