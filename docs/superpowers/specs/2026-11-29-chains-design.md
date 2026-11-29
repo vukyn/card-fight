@@ -183,6 +183,7 @@ What may move compared with today, and nothing else:
 3. **A tie in battle**: both monsters leave the field before either's Bị phá / Xuống mộ runs (today the defender's effects run before the attacker is destroyed). Relative order of the effects is kept (defender's first).
 4. **Khi tấn công**: its `effect` event comes after the `attack` event and before the battle values are read (today the hook runs before the `attack` event and the `effect` event after it).
 5. **A destroyed card is in the graveyard before its effects run**, and an equip's `destroy` event comes before its `equip_destroyed` `effect` event (today the reverse). `TestEquipTriggerBeforeMonsterEffects`, `TestTwoEquipTriggersInZoneOrder` and `TestEquipHookSeesNoLaterEquipOnTheSlot` change for this reason only; the relative order of the hooks (equips by zone, then Bị phá, then Xuống mộ) is kept.
+6. **Tự huỷ khi hết bài trên tay (`hand_empty`)** runs once the action's own windows have been answered, not while one is open (the end-of-action check is a step of the action). No shipped card uses `hand_empty`.
 
 The builder lists every existing test whose expectations change, with the reason from this list. A test that changes for a reason not on this list is a bug.
 

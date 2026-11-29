@@ -231,3 +231,28 @@ func TestDiscardGraveyardDrainsBeforeTurnPasses(t *testing.T) {
 		t.Fatal("discard not legal again")
 	}
 }
+
+// TestHandEmptyCheckAfterSummonWindow (RUL-018 Order change 6): the end-of-action hand_empty
+// check is a step of the action, so it runs once the action's window has been answered, after
+// the summon's own Khi được Triệu hồi thường, never while the window is open.
+func TestHandEmptyCheckAfterSummonWindow(t *testing.T) {
+	g, f := summonTrapGame(t, true, "")
+	last := pup()
+	last.SelfDestruct = []string{SDHandEmpty}
+	g.hands[0] = []Card{last}
+	evs := mustApply(t, g, 0, "summon:0:0:attack")
+	if g.decision == nil || g.decision.Window != trapWindow {
+		t.Fatalf("decision %+v, want the summon trap window", g.decision)
+	}
+	if got := typesOf(evs, EvSelfDestruct, EvDestroy); len(got) != 0 {
+		t.Fatalf("while the window is open: %v", got)
+	}
+	evs = mustApply(t, g, 1, "choose:skip")
+	got := typesOf(evs, EvEffect, EvSelfDestruct, EvDestroy)
+	if want := []string{"effect(summoned)", "self_destruct(hand_empty)", "destroy"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("after the answer %v, want %v", got, want)
+	}
+	if !slices.Equal(f.summoned, []string{"pup"}) || g.fields[0][0] != nil {
+		t.Fatalf("summoned %v field %+v", f.summoned, g.fields[0][0])
+	}
+}
