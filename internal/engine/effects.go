@@ -305,8 +305,8 @@ type EffectAPI interface {
 	// once the spell left, it does nothing.
 	AddZoneCounter(kind string) error
 	// UseZoneCounter removes one counter of kind from that zone (counter event with the new count)
-	// and reports true; false when it has none. Only in a zone's activation or choice hook (false
-	// anywhere else, after game over or once the spell left).
+	// and reports true; false when it has none. Only in a zone's cost, activation or choice hook, and
+	// only for a zone kind (false anywhere else, after game over or once the spell left).
 	UseZoneCounter(kind string) bool
 	// SetZoneCounter sets that zone's count of kind to n (0..counterMax(kind)), with a counter event
 	// when it changes. Only in a zone's per_turn activation or its choice; anything else is an error.
@@ -986,18 +986,24 @@ func (a effectAPI) Bonus() (atk, def int, err error) {
 
 func (a effectAPI) Turn() int { return a.g.turn }
 
-// ownUnitAtForCast checks the shared rules of Boost and SetStanceDefense (cast on_choice only,
-// an own unit in slot) and returns the unit; nil unit with nil error means the game is over.
-func (a effectAPI) ownUnitAtForCast(slot int) (*Unit, error) {
+// ownUnitAt returns the owner's unit in slot (no hook rule); nil unit with nil error means the game
+// is over.
+func (a effectAPI) ownUnitAt(slot int) (*Unit, error) {
 	switch {
-	case a.hook != hookChoice || a.trigger != TriggerCast:
-		return nil, fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadBoost)
 	case a.g.over:
 		return nil, nil
 	case !validPlayer(a.owner) || slot < 0 || slot >= len(a.g.fields[a.owner]) || a.g.fields[a.owner][slot] == nil:
 		return nil, fmt.Errorf("%w: no own unit in slot %d", ErrBadBoost, slot)
 	}
 	return a.g.fields[a.owner][slot], nil
+}
+
+// ownUnitAtForCast is ownUnitAt behind SetStanceDefense's hook rule (a cast spell's choice only).
+func (a effectAPI) ownUnitAtForCast(slot int) (*Unit, error) {
+	if a.hook != hookChoice || a.trigger != TriggerCast {
+		return nil, fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadBoost)
+	}
+	return a.ownUnitAt(slot)
 }
 
 func (a effectAPI) Boost(slot, atk, def, untilTurn int) error {
@@ -1009,10 +1015,7 @@ func (a effectAPI) Boost(slot, atk, def, untilTurn int) error {
 	case untilTurn < a.g.turn:
 		return fmt.Errorf("%w: until_turn %d is before turn %d", ErrBadBoost, untilTurn, a.g.turn)
 	}
-	// ownUnitAtForCast's hook rule is the cast-only one of SetStanceDefense; Boost checked its own.
-	check := a
-	check.trigger = TriggerCast
-	u, err := check.ownUnitAtForCast(slot)
+	u, err := a.ownUnitAt(slot)
 	if err != nil || u == nil {
 		return err
 	}
@@ -1214,8 +1217,8 @@ func (a effectAPI) AddCounter(kind string) error {
 	switch {
 	case a.hook != hookKill && a.hook != hookTurnEnd && a.hook != hookTurnStart:
 		return fmt.Errorf("%w: only allowed in a kill, turn_end or turn_start effect", ErrBadCounter)
-	case !validCounterKind(kind):
-		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	case !unitCounterKind(kind):
+		return fmt.Errorf("%w: unknown unit counter kind %q", ErrBadCounter, kind)
 	case a.hook == hookTurnStart && a.unit == nil:
 		return fmt.Errorf("%w: an environment has no unit to count on", ErrBadCounter)
 	}
@@ -1230,8 +1233,8 @@ func (a effectAPI) AddCounterAt(kind string, slot int) error {
 	switch {
 	case a.hook != hookChoice || a.trigger != TriggerCast:
 		return fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadCounter)
-	case !validCounterKind(kind):
-		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	case !unitCounterKind(kind):
+		return fmt.Errorf("%w: unknown unit counter kind %q", ErrBadCounter, kind)
 	case a.g.over:
 		return nil
 	case !validPlayer(a.owner) || slot < 0 || slot >= len(a.g.fields[a.owner]) || a.g.fields[a.owner][slot] == nil:

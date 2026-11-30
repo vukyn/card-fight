@@ -118,12 +118,14 @@ func TestBoostOnlyInCastChoice(t *testing.T) {
 	if len(apic.boosts) != 0 || !strings.Contains(lc.text(), "boost is only allowed") {
 		t.Errorf("on_cast: %v log %q", apic.boosts, lc.text())
 	}
-	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.boost(1, {atk = 1, lasts = \"turn\"}) end\n"
-	rp, lp := loadTriggers(t, src, cards.TriggerPerTurn)
+	// Since v45 (EFX-062) a per_turn choice may boost too (TestBoostInPerTurnChoiceSandbox); any
+	// other trigger's choice still refuses.
+	src := "function on_destroyed(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.boost(1, {atk = 1, lasts = \"turn\"}) end\n"
+	rp, lp := loadTriggers(t, src, cards.TriggerDestroyed)
 	apip := &recAPI{}
-	rp.OnChoice(apip, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")
+	rp.OnChoice(apip, 0, probe, cards.TriggerDestroyed, "x")
 	if len(apip.boosts) != 0 || !strings.Contains(lp.text(), "boost is only allowed") {
-		t.Errorf("per_turn choice: %v log %q", apip.boosts, lp.text())
+		t.Errorf("destroyed choice: %v log %q", apip.boosts, lp.text())
 	}
 }
 

@@ -57,7 +57,7 @@ func (g *Game) cast(p PlayerID, act *Action) {
 		return
 	}
 	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell})
-	if !g.payCost(p, c, -1, nil, TriggerCast, nil) {
+	if !g.payCost(p, c, -1, nil, TriggerCast, nil, nil) {
 		g.toGraveyard(p, c) // no link: the spell is spent and goes to the graveyard
 		return
 	}

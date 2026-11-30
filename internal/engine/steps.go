@@ -180,12 +180,13 @@ func (g *Game) liveGraveSrcs() []*graveSource {
 
 // payCost runs the cost of an activation or a cast, after its activate / cast event and before
 // its link: true when the link may be built. A failed cost, a script error or game over stops it.
-// Triggers the cost raises wait in the queue, so they drain after that link's chain.
-func (g *Game) payCost(p PlayerID, c Card, slot int, u *Unit, trigger string, gs *graveSource) bool {
+// Triggers the cost raises wait in the queue, so they drain after that link's chain. zs is the
+// continuous spell's zone for a zone activation (nil otherwise), so its cost reads its own counters.
+func (g *Game) payCost(p PlayerID, c Card, slot int, u *Unit, trigger string, gs *graveSource, zs *zoneSource) bool {
 	ce, ok := g.effects.(CostEffects)
 	if !ok {
 		return true
 	}
-	ok = ce.Cost(effectAPI{g: g, hook: hookCost, owner: p, card: c, slot: slot, unit: u, trigger: trigger, grave: gs}, p, c, trigger)
+	ok = ce.Cost(effectAPI{g: g, hook: hookCost, owner: p, card: c, slot: slot, unit: u, trigger: trigger, grave: gs, zone: zs}, p, c, trigger)
 	return ok && !g.over
 }

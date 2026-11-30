@@ -103,7 +103,7 @@ func (g *Game) activateZone(p PlayerID, z int) {
 	c, src := s.Card, &zoneSource{owner: p, zone: z, slot: s}
 	zone := strconv.Itoa(z)
 	g.emit(Event{Player: p, Type: EvActivate, Card: &c, Zone: zone})
-	if !g.payCost(p, c, -1, nil, TriggerPerTurn, nil) {
+	if !g.payCost(p, c, -1, nil, TriggerPerTurn, nil, src) {
 		return
 	}
 	g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerPerTurn, slot: -1, zone: z, resolve: func(g *Game) {
@@ -214,8 +214,8 @@ func (a effectAPI) AddZoneCounter(kind string) error {
 	switch {
 	case !a.zoneHookIs(hookTurnStart, hookTurnEnd, hookActivate, hookChoice):
 		return fmt.Errorf("%w: only allowed in a continuous spell's turn_start, turn_end, activation or choice", ErrBadZoneCounter)
-	case !validCounterKind(kind):
-		return fmt.Errorf("%w: unknown kind %q", ErrBadZoneCounter, kind)
+	case !zoneCounterKind(kind):
+		return fmt.Errorf("%w: unknown zone counter kind %q", ErrBadZoneCounter, kind)
 	case a.g.over || !a.zone.live(a.g):
 		return nil
 	}
@@ -227,7 +227,7 @@ func (a effectAPI) AddZoneCounter(kind string) error {
 }
 
 func (a effectAPI) UseZoneCounter(kind string) bool {
-	if !a.zoneHookIs(hookActivate, hookChoice) || a.g.over || !a.zone.live(a.g) {
+	if !a.zoneHookIs(hookCost, hookActivate, hookChoice) || !zoneCounterKind(kind) || a.g.over || !a.zone.live(a.g) {
 		return false
 	}
 	s := a.zone.slot
@@ -243,8 +243,8 @@ func (a effectAPI) SetZoneCounter(kind string, n int) error {
 	switch {
 	case !a.zoneHookIs(hookActivate, hookChoice) || a.trigger != TriggerPerTurn:
 		return fmt.Errorf("%w: only allowed in a continuous spell's per_turn activation or its choice", ErrBadZoneCounter)
-	case !validCounterKind(kind):
-		return fmt.Errorf("%w: unknown kind %q", ErrBadZoneCounter, kind)
+	case !zoneCounterKind(kind):
+		return fmt.Errorf("%w: unknown zone counter kind %q", ErrBadZoneCounter, kind)
 	case n < 0 || n > counterMax(kind):
 		return fmt.Errorf("%w: %s count %d outside 0-%d", ErrBadZoneCounter, kind, n, counterMax(kind))
 	case a.g.over || !a.zone.live(a.g):
@@ -255,7 +255,7 @@ func (a effectAPI) SetZoneCounter(kind string, n int) error {
 }
 
 func (a effectAPI) AddSpellCounter(name, kind string) bool {
-	if a.hook != hookActivate || a.trigger != TriggerPerTurn || a.unit == nil || a.g.over || !validCounterKind(kind) {
+	if a.hook != hookActivate || a.trigger != TriggerPerTurn || a.unit == nil || a.g.over || !zoneCounterKind(kind) {
 		return false
 	}
 	z, s := a.g.ownSpellNamed(a.owner, name)

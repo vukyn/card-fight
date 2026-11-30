@@ -450,12 +450,30 @@ func counterViews(counts map[string]int) []UnitCounter {
 
 // validCounterKind reports whether kind is one of CounterKinds.
 func validCounterKind(kind string) bool {
+	_, ok := LookupCounterKind(kind)
+	return ok
+}
+
+// LookupCounterKind returns the CounterKinds entry of kind, ok false for an unknown kind.
+func LookupCounterKind(kind string) (CounterKind, bool) {
 	for _, k := range CounterKinds {
 		if k.ID == kind {
-			return true
+			return k, true
 		}
 	}
-	return false
+	return CounterKind{}, false
+}
+
+// unitCounterKind reports whether kind is a known kind a unit may carry (Zone false).
+func unitCounterKind(kind string) bool {
+	k, ok := LookupCounterKind(kind)
+	return ok && !k.Zone
+}
+
+// zoneCounterKind reports whether kind is a known kind a spell's zone may carry (Zone true).
+func zoneCounterKind(kind string) bool {
+	k, ok := LookupCounterKind(kind)
+	return ok && k.Zone
 }
 
 // MaxATK caps a monster's effective ATK.
