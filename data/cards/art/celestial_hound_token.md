@@ -12,10 +12,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `fullart`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** `erlang_shen.webp` khi đã vẽ (để con chó giữ dáng); trước đó `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (111 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of a token: "Celestial Hound", the loyal hound of the three-eyed warrior god Erlang Shen, from the classic Chinese tale Journey to the West, exactly matching the hound in the attached image: a sleek, lean black hound with bright golden eyes, a silver collar and a faint silvery celestial glow along its fur. It bounds forward across a field of clouds, ears pricked, teeth lightly bared, leaving a trail of silver light. Far behind, a faint silhouette of a warrior with a glowing third eye watches. Swift, loyal, fierce mood. Character centered, full body, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.

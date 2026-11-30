@@ -12,10 +12,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (162 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of a trap card: "Heaven's Net", the great net Heaven casts to catch any intruder, from the classic Chinese tale Journey to the West. A vast net woven from strands of glowing golden light is flung across a stormy sky, anchored to banks of cloud. A demon warrior in dark armour, swooping down on a black storm cloud to strike, is caught mid-dive as the net snaps shut around him, his weapon tangled in the glowing mesh, his flight halted. Tiny silhouettes of armoured heavenly soldiers haul the net's ropes at the cloud edges. Lightning flickers behind. Sudden, sweeping, triumphant mood, no injury shown. The net and the caught flyer centered and filling most of the frame, storm clouds and taut ropes filling the corners to suit a cut-corner trap art window. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.

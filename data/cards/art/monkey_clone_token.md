@@ -12,10 +12,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `fullart`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (bắt buộc, để bản sao giống hệt); trước đó `lac_viet_warrior.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (146 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of a token: "Monkey Clone", a copy of the Monkey King conjured from one of his golden hairs, from the classic Chinese tale Journey to the West. The moment of the spell: a puff of golden hairs bursts across the frame, and each strand is turning into a small monkey. The clones are compact, simplified little monkeys with the same heart-shaped face, golden-brown fur and fiery golden eyes as the attached image, but wearing only a plain red tunic and carrying a short red staff: no feathered cap, no golden armour, no cape, no cloud. Their bodies are made of golden light, half translucent, their edges unravelling into drifting hair strands. The nearest clone tumbles toward the viewer in a playful somersault with a cheeky grin, staff spinning; around him several more clones are still half-formed, mid-transformation from hair into monkey. Soft pale golden sky behind. Do not repeat the composition of the attached image: no single armoured hero standing on a cloud. Playful, quick, magical mood. Main clone centered, full body, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.
