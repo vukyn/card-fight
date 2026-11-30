@@ -200,6 +200,205 @@ cards:
         image: promise.webp
       - style: fullart
         image: promise.webp
+  - id: sun_wukong
+    no: 11
+    name: Sun Wukong
+    name_vi: Tôn Ngộ Không
+    atk: 7
+    def: 5
+    rarity: legendary
+    faction: tay_du
+    flying: true
+    undying: 2
+    cost: { sacrifice: 2 }
+    effects:
+      script: sun_wukong.lua
+      list:
+        - trigger: per_turn
+          text: "Đặt 1 token {card:monkey_clone_token} vào ô trống."
+          text_en: "Place 1 {card:monkey_clone_token} token on an empty slot."
+    printings:
+      - style: normal
+        image: sun_wukong.webp
+      - style: foil
+        image: sun_wukong.webp
+  - id: zhu_bajie
+    no: 12
+    name: Zhu Bajie
+    name_vi: Trư Bát Giới
+    atk: 5
+    def: 6
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: zhu_bajie.lua
+      list:
+        - trigger: turn_end
+          text: "Nếu quái này không tấn công lượt này, hồi 2 HP."
+          text_en: "If this monster did not attack this turn, heal 2 HP."
+    printings:
+      - style: normal
+        image: zhu_bajie.webp
+      - style: foil
+        image: zhu_bajie.webp
+  - id: sha_wujing
+    no: 13
+    name: Sha Wujing
+    name_vi: Sa Tăng
+    atk: 2
+    def: 5
+    rarity: common
+    faction: tay_du
+    effects:
+      script: sha_wujing.lua
+      list:
+        - trigger: destroyed
+          text: "Rút 1 lá."
+          text_en: "Draw 1 card."
+    printings:
+      - style: normal
+        image: sha_wujing.webp
+      - style: foil
+        image: sha_wujing.webp
+  - id: erlang_shen
+    no: 16
+    name: Erlang Shen
+    name_vi: Nhị Lang Thần
+    atk: 6
+    def: 4
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: erlang_shen.lua
+      list:
+        - trigger: summoned
+          text: "Đặt 1 token {card:celestial_hound_token} vào ô trống."
+          text_en: "Place 1 {card:celestial_hound_token} token on an empty slot."
+        - trigger: attack
+          text: "Quái bị tấn công −3 DEF trong trận đó."
+          text_en: "The attacked monster gets −3 DEF for that battle."
+    printings:
+      - style: normal
+        image: erlang_shen.webp
+      - style: foil
+        image: erlang_shen.webp
+  - id: nezha
+    no: 17
+    name: Nezha
+    name_vi: Na Tra
+    atk: 4
+    def: 2
+    rarity: rare
+    faction: tay_du
+    flying: true
+    effects:
+      script: nezha.lua
+      list:
+        - trigger: per_turn
+          text: "Trả 2 HP, đánh thêm 1 lần."
+          text_en: "Pay 2 HP to attack one more time."
+    printings:
+      - style: normal
+        image: nezha.webp
+      - style: foil
+        image: nezha.webp
+  - id: heavenly_soldier
+    no: 20
+    name: Heavenly Soldier
+    name_vi: Thiên Binh
+    atk: 4
+    def: 2
+    rarity: common
+    faction: tay_du
+    cost:
+      presence: { faction: tay_du }
+    printings:
+      - style: normal
+        image: heavenly_soldier.webp
+      - style: foil
+        image: heavenly_soldier.webp
+  - id: five_elements_mountain
+    no: 21
+    name: Five Elements Mountain
+    name_vi: Ngũ Hành Sơn
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: five_elements_mountain.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+          text_en: "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
+    printings:
+      - style: normal
+        image: five_elements_mountain.webp
+      - style: foil
+        image: five_elements_mountain.webp
+      - style: fullart
+        image: five_elements_mountain.webp
+  - id: peach_of_immortality
+    no: 22
+    name: Peach of Immortality
+    name_vi: Bàn Đào
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: peach_of_immortality.lua
+      list:
+        - trigger: cast
+          text: "Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá."
+          text_en: "Heal 4 HP. If {card:sun_wukong} is on your field: draw 2 cards."
+    printings:
+      - style: normal
+        image: peach_of_immortality.webp
+      - style: foil
+        image: peach_of_immortality.webp
+      - style: fullart
+        image: peach_of_immortality.webp
+  - id: red_boy
+    no: 26
+    name: Red Boy
+    name_vi: Hồng Hài Nhi
+    atk: 4
+    def: 1
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: red_boy.lua
+      list:
+        - trigger: kill
+          text: "Gây 2 sát thương cho đối thủ."
+          text_en: "Deal 2 damage to the opponent."
+    printings:
+      - style: normal
+        image: red_boy.webp
+      - style: foil
+        image: red_boy.webp
+  - id: minor_demon
+    no: 28
+    name: Minor Demon
+    name_vi: Tiểu Yêu
+    atk: 2
+    def: 1
+    rarity: common
+    faction: tay_du
+    effects:
+      script: minor_demon.lua
+      list:
+        - trigger: graveyard
+          text: "Rút 1 lá."
+          text_en: "Draw 1 card."
+    printings:
+      - style: normal
+        image: minor_demon.webp
+      - style: foil
+        image: minor_demon.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
@@ -234,3 +433,25 @@ tokens:
         image: pearl_token.webp
       - style: fullart
         image: pearl_token.webp
+  # Tây Du tokens (CRD-016): Sun Wukong places the Monkey Clone each turn, Erlang Shen the Celestial
+  # Hound on its Normal Summon; art 2026-11-30, records in data/cards/art/.
+  - id: monkey_clone_token
+    name: Monkey Clone
+    name_vi: Khỉ Phân Thân
+    atk: 2
+    def: 1
+    printings:
+      - style: normal
+        image: monkey_clone_token.webp
+      - style: fullart
+        image: monkey_clone_token.webp
+  - id: celestial_hound_token
+    name: Celestial Hound
+    name_vi: Hao Thiên Khuyển
+    atk: 2
+    def: 1
+    printings:
+      - style: normal
+        image: celestial_hound_token.webp
+      - style: fullart
+        image: celestial_hound_token.webp

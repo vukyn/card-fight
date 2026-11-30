@@ -247,6 +247,21 @@
       "text": ""
     },
     {
+      "id": "erlang_shen",
+      "name": "Erlang Shen",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "Đặt 1 token Celestial Hound vào ô trống."
+        },
+        {
+          "trigger": "attack",
+          "text": "Quái bị tấn công −3 DEF trong trận đó."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "fifty_mountains_fifty_sea",
       "name": "Fifty Up, Fifty Down",
       "effects": [
@@ -264,6 +279,17 @@
         {
           "trigger": "kill",
           "text": "gây 2 sát thương cho đối thủ."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "five_elements_mountain",
+      "name": "Five Elements Mountain",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
         }
       ],
       "text": ""
@@ -452,6 +478,12 @@
       "text": ""
     },
     {
+      "id": "heavenly_soldier",
+      "name": "Heavenly Soldier",
+      "effects": [],
+      "text": ""
+    },
+    {
       "id": "hung_kings_offering",
       "name": "Hung King's Offering",
       "effects": [
@@ -562,6 +594,39 @@
       "text": ""
     },
     {
+      "id": "minor_demon",
+      "name": "Minor Demon",
+      "effects": [
+        {
+          "trigger": "graveyard",
+          "text": "Rút 1 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "nezha",
+      "name": "Nezha",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Trả 2 HP, đánh thêm 1 lần."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "peach_of_immortality",
+      "name": "Peach of Immortality",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Hồi 4 HP. Nếu Sun Wukong có trên sân của bạn: rút 2 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "phoenix_warrior",
       "name": "Phoenix Warrior",
       "effects": [],
@@ -574,6 +639,17 @@
         {
           "trigger": "ally_battle_destroyed",
           "text": "quái đã phá nó cũng bị phá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "red_boy",
+      "name": "Red Boy",
+      "effects": [
+        {
+          "trigger": "kill",
+          "text": "Gây 2 sát thương cho đối thủ."
         }
       ],
       "text": ""
@@ -621,6 +697,17 @@
         }
       ],
       "text": "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
+    },
+    {
+      "id": "sha_wujing",
+      "name": "Sha Wujing",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Rút 1 lá."
+        }
+      ],
+      "text": ""
     },
     {
       "id": "shadow_assassin",
@@ -676,6 +763,17 @@
         {
           "trigger": "destroyed",
           "text": "Triệu hồi ĐB 2 token \"Rubble\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "sun_wukong",
+      "name": "Sun Wukong",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Đặt 1 token Monkey Clone vào ô trống."
         }
       ],
       "text": ""
@@ -753,6 +851,17 @@
         {
           "trigger": "destroyed",
           "text": "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "zhu_bajie",
+      "name": "Zhu Bajie",
+      "effects": [
+        {
+          "trigger": "turn_end",
+          "text": "Nếu quái này không tấn công lượt này, hồi 2 HP."
         }
       ],
       "text": ""

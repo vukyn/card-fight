@@ -53,6 +53,10 @@ func TestFactionLoaded(t *testing.T) {
 		// the DEF-mod cards (EFX-059)
 		"saint_giong": "lac_hong", "golden_bamboo": "lac_hong", "fifty_mountains_fifty_sea": "lac_hong", "rising_mountain": "lac_hong",
 		"promise": "lac_hong", // the first ally_battle_destroyed trap (EFX-064)
+		// the first Tây Du wave (CRD-016), plain cards
+		"sun_wukong": "tay_du", "zhu_bajie": "tay_du", "sha_wujing": "tay_du", "erlang_shen": "tay_du", "nezha": "tay_du",
+		"heavenly_soldier": "tay_du", "five_elements_mountain": "tay_du", "peach_of_immortality": "tay_du",
+		"red_boy": "tay_du", "minor_demon": "tay_du",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

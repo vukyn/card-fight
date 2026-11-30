@@ -66,9 +66,16 @@ func TestLacHongWaveData(t *testing.T) {
 	if err := yaml.Unmarshal(raw, &file); err != nil {
 		t.Fatal(err)
 	}
-	for i, c := range file.Cards {
-		if c.No != i+1 {
-			t.Errorf("myt card %d (%s) no %d, want %d", i, c.ID, c.No, i+1)
+	// The Lạc Hồng cards are MYT nos 1-9 in file order; later factions follow with gaps allowed
+	// while their wave is built (TestTayDuWaveData pins their order).
+	i := 0
+	for _, c := range file.Cards {
+		if c.Faction != "lac_hong" {
+			continue
+		}
+		i++
+		if c.No != i {
+			t.Errorf("lac_hong card %s no %d, want %d", c.ID, c.No, i)
 		}
 	}
 }
