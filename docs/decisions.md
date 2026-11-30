@@ -184,6 +184,31 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `AGT-016`
+
+**The Claude agent reads and writes English only; Vietnamese stays for the human player.** Raised 2026-11-30 out of `WEB-025`, closed 2026-11-30. Spec `docs/superpowers/specs/2026-11-30-agent-english-design.md`, plan `docs/superpowers/plans/2026-11-30-agent-english.md`. It closes `EFX-074` as superseded: that item wanted scripts to return ids the client resolves; the owner chose a twin label instead.
+
+- **Owner decisions 2026-11-30:**
+  1. Every `choice_options` entry gets a `label_en` twin beside `label` (closes `EFX-074`).
+  2. The engine card copy (`name`, effect text, card text) is English.
+  3. The player reads the agent's own words (`reason`s, panel text, lessons) in English; the hidden-card mark `[lá ẩn]` and the banter chat stay Vietnamese.
+- **Builder calls:**
+  - `label_en` was optional in Task 1 (so the engine and the scripts could change in separate steps) and became required once every script had one; a missing or empty one is now the same script error as a missing `label`.
+  - The golden `agent_text.golden.json` pins `LabelEN`, the English keyword labels and the English card copy, so a wording change moves it on purpose.
+  - The Lua API version is **v43** (main took v42 for `EFX-060`).
+  - The prompt no longer quotes the `[lá ẩn]` literal; it talks about "a hidden-card mark".
+  - `agent/lessons.md` was left untouched: the next review rewrites it in English, and the prompt tells the agent that old lessons may be Vietnamese ("read them, but write in English").
+  - The UI counter labels stay Vietnamese: views carry English labels and the UI maps them back by id from `/api/counters`.
+- **How the agent is served:** `engine.StripPrinting` / `StripPrintingEvents` (the agent seam) put `label_en` into `label` and drop the twin, for options, the open decision and decision events, so no MCP result carries `label_en` or a Vietnamese label. The human's WebSocket view keeps both.
+- **UI:** `DecisionDialog` (rows, countdown) and `describeEvent` (`mergeOptionLabels`, answer lines) choose `label_en` when `cardTextLang` is `en`; `swapSides` flips "(yours)" / "(opponent)" as it flips "(của bạn)" / "(đối thủ)".
+- **Guards:**
+  - `TestAgentFacingTextHasNoVietnamese` (`internal/mcpserver`): real matches through a placement, a trap window and Gust's Vietnamese-labelled choice, scanning view, legal, play results, `wait_for_my_turn` and history for Vietnamese-only letters, and for the hidden mark;
+  - `TestAgentSeesEnglishOptionLabels`, `TestToolDescriptionsEnglish`;
+  - `TestPromptIsEnglish`, `TestReviewPromptIsEnglish`, `TestPromptLessonsLanguageAndTurnOne` (`internal/agent`);
+  - `internal/cards/english_test.go` (keywords and cards);
+  - the vitest `English labels` cases and story `Duel/DecisionDialog` `EnglishMode`.
+- **Review cleanups in the last task:** negative prompt guards that quoted stale Vietnamese translations were dropped (they could no longer fail); `TestPromptHeal` pins "a public `heal` event"; the tool descriptions use the prompt's "Spell/Trap slot" and `choose:trap:<slot>`; the Turn 1 `to_battle` sentence was reworded.
+
 ## `AGT-006`
 
 **The agent has a configurable per-turn time limit.** ~~Spec section 9 asks for a configurable per-turn agent timeout; only "unlimited" exists.~~ Raised 2026-11-19 in the final review, closed 2026-11-30. Spec `docs/superpowers/specs/2026-11-30-agent-turn-timeout-design.md`.
@@ -1723,28 +1748,3 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **Builder calls, awaiting the owner:** a tie where Bất tử saved one side opens the window for the side that died (it was really destroyed by a surviving monster; pinned by `TestBattleDestroyTieWithSaveOpensForTheDead`, revert if Q1 meant any tie); `destroy = "attacker"` against Arcane Ward lets the attack resolve; the attacked-trap destroy runs in the follow-up step after the cancel, so the cancel comes first; `agent_text.golden.json` was regenerated twice (the keyword, then the card), each diff adding only that.
 - **UI and agent.** `DecisionDialog` titled "Phản hồi quái bị phá", naming "<victim> bị <killer> phá" from the last attack and the last own destroy event (an equip's destroy, which has a zone, is skipped); the table hint names no card. The prompt and the `play` description cover the window, including in the agent's own turn.
 - **Guards:** listed in CLAUDE.md under **Battle-destroy traps and Lời Hẹn Ước**.
-
-## `AGT-016`
-
-**The Claude agent reads and writes English only; Vietnamese stays for the human player.** Raised 2026-11-30 out of `WEB-025`, closed 2026-11-30. Spec `docs/superpowers/specs/2026-11-30-agent-english-design.md`, plan `docs/superpowers/plans/2026-11-30-agent-english.md`. It closes `EFX-074` as superseded: that item wanted scripts to return ids the client resolves; the owner chose a twin label instead.
-
-- **Owner decisions 2026-11-30:**
-  1. Every `choice_options` entry gets a `label_en` twin beside `label` (closes `EFX-074`).
-  2. The engine card copy (`name`, effect text, card text) is English.
-  3. The player reads the agent's own words (`reason`s, panel text, lessons) in English; the hidden-card mark `[lá ẩn]` and the banter chat stay Vietnamese.
-- **Builder calls:**
-  - `label_en` was optional in Task 1 (so the engine and the scripts could change in separate steps) and became required once every script had one; a missing or empty one is now the same script error as a missing `label`.
-  - The golden `agent_text.golden.json` pins `LabelEN`, the English keyword labels and the English card copy, so a wording change moves it on purpose.
-  - The Lua API version is **v43** (main took v42 for `EFX-060`).
-  - The prompt no longer quotes the `[lá ẩn]` literal; it talks about "a hidden-card mark".
-  - `agent/lessons.md` was left untouched: the next review rewrites it in English, and the prompt tells the agent that old lessons may be Vietnamese ("read them, but write in English").
-  - The UI counter labels stay Vietnamese: views carry English labels and the UI maps them back by id from `/api/counters`.
-- **How the agent is served:** `engine.StripPrinting` / `StripPrintingEvents` (the agent seam) put `label_en` into `label` and drop the twin, for options, the open decision and decision events, so no MCP result carries `label_en` or a Vietnamese label. The human's WebSocket view keeps both.
-- **UI:** `DecisionDialog` (rows, countdown) and `describeEvent` (`mergeOptionLabels`, answer lines) choose `label_en` when `cardTextLang` is `en`; `swapSides` flips "(yours)" / "(opponent)" as it flips "(của bạn)" / "(đối thủ)".
-- **Guards:**
-  - `TestAgentFacingTextHasNoVietnamese` (`internal/mcpserver`): real matches through a placement, a trap window and Gust's Vietnamese-labelled choice, scanning view, legal, play results, `wait_for_my_turn` and history for Vietnamese-only letters, and for the hidden mark;
-  - `TestAgentSeesEnglishOptionLabels`, `TestToolDescriptionsEnglish`;
-  - `TestPromptIsEnglish`, `TestReviewPromptIsEnglish`, `TestPromptLessonsLanguageAndTurnOne` (`internal/agent`);
-  - `internal/cards/english_test.go` (keywords and cards);
-  - the vitest `English labels` cases and story `Duel/DecisionDialog` `EnglishMode`.
-- **Review cleanups in the last task:** negative prompt guards that quoted stale Vietnamese translations were dropped (they could no longer fail); `TestPromptHeal` pins "a public `heal` event"; the tool descriptions use the prompt's "Spell/Trap slot" and `choose:trap:<slot>`; the Turn 1 `to_battle` sentence was reworded.
