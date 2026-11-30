@@ -87,9 +87,9 @@ func TestFactionTrimmed(t *testing.T) {
 
 func TestLiveFactions(t *testing.T) {
 	got := LiveFactions()
-	ids := []string{"dragon", "goblin", "forest", "knight", "lac_hong"}
-	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng"}
-	if len(got) != 5 {
+	ids := []string{"dragon", "goblin", "forest", "knight", "lac_hong", "tay_du"}
+	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng", "Tây Du"}
+	if len(got) != 6 {
 		t.Fatalf("got %+v", got)
 	}
 	for i, f := range got {

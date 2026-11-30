@@ -963,6 +963,10 @@
     {
       "id": "lac_hong",
       "label": "Lạc Hồng"
+    },
+    {
+      "id": "tay_du",
+      "label": "Tây Du"
     }
   ],
   "counter_kinds": [

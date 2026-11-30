@@ -97,6 +97,7 @@ Vietnamese one, not a summary.
 | `forest` | Rừng | Forest |
 | `knight` | Hiệp sĩ | Knight |
 | `lac_hong` | Lạc Hồng | Lac Hong |
+| `tay_du` | Tây Du | Journey West |
 
 ## Counter kinds
 

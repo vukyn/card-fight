@@ -7,4 +7,5 @@ export const FACTIONS: Faction[] = [
   { id: "forest", label: "Rừng", color: "faction.forest" },
   { id: "knight", label: "Hiệp sĩ", color: "faction.knight" },
   { id: "lac_hong", label: "Lạc Hồng", color: "faction.lac_hong" },
+  { id: "tay_du", label: "Tây Du", color: "faction.tay_du" },
 ];
