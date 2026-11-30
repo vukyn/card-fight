@@ -31,6 +31,27 @@ describe("rulesLines", () => {
 		expect(rulesLines(axe, KEYWORDS, FACTIONS)).toEqual(["Chỉ gắn cho quái Phe Goblin. +2 ATK."]);
 	});
 
+	it("shows an environment's ATK bonus beside its effect (CRD-016)", () => {
+		const palace: Card = {
+			id: "heavenly_palace",
+			name: "Heavenly Palace",
+			atk: 0,
+			def: 0,
+			type: "spell",
+			spell: "environment",
+			environment: { atk: 1, faction: "tay_du" },
+			text: "+1 ATK cho quái Phe Tây Du. Mỗi lượt: rút 1 lá.",
+			effects: [{ trigger: "per_turn", text: "rút 1 lá." }],
+		};
+		expect(rulesLines(palace, KEYWORDS, FACTIONS)).toEqual(["+1 ATK cho quái Phe Tây Du.", "Mỗi lượt: rút 1 lá."]);
+		expect(rulesLines({ ...palace, environment: { atk: 2 } }, KEYWORDS, FACTIONS)[0]).toBe("+2 ATK cho mọi quái.");
+		// A passive environment draws its text as is; one without a bonus (Goblin Village shape) gets no line.
+		const passive: Card = { ...palace, effects: undefined, text: "+1 ATK cho quái Phe Tây Du." };
+		expect(rulesLines(passive, KEYWORDS, FACTIONS)).toEqual(["+1 ATK cho quái Phe Tây Du."]);
+		const village: Card = { ...palace, environment: undefined };
+		expect(rulesLines(village, KEYWORDS, FACTIONS)).toEqual(["Mỗi lượt: rút 1 lá."]);
+	});
+
 	it("gives cost, self-destruct and effect lines in order", () => {
 		expect(rulesLines(full, KEYWORDS)).toEqual([
 			"Hiến tế (2) · Trả máu (3)",
