@@ -98,7 +98,7 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 					)}
 					{counters && counters.length > 0 && (
 						// Under the strip's bottom edge, centred, so the name keeps the strip's width.
-						<Box aria-hidden data-zone-counters position="absolute" bottom="-9px" left="0" right="0" zIndex="1" pointerEvents="none">
+						<Box aria-hidden data-zone-counters position="absolute" bottom="-7px" left="0" right="0" zIndex="1" pointerEvents="none">
 							<CounterPills counters={counters} compact />
 						</Box>
 					)}

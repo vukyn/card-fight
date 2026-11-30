@@ -58,6 +58,8 @@ describe("describeEvent", () => {
 		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lucky Rummage: Bỏ 1 lá trên tay, rồi rút 2 lá."],
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
 		["activate from the field", ev({ type: "activate", card: slime, slot: 1 }), 0, "Bạn kích hoạt Slime"],
+		["activate a spell zone", ev({ type: "activate", card: slime, zone: "1" }), 0, "Bạn kích hoạt Slime"],
+		["activate a spell zone, theirs", ev({ type: "activate", player: 1, card: slime, zone: "0" }), 0, "Claude kích hoạt Slime"],
 		["activate an environment", ev({ type: "activate", card: slime, zone: "env" }), 0, "Bạn kích hoạt Slime"],
 		["activate from the graveyard", ev({ type: "activate", player: 1, card: slime, detail: "grave:0" }), 0, "Claude kích hoạt Slime từ mộ"],
 		["heal, mine", ev({ type: "heal", card: slime, amount: 4 }), 0, "Bạn hồi 4 HP (Slime)"],

@@ -810,6 +810,8 @@ export const CrossbowFires: Story = {
 		await connect(snapshot(crossbowView, [activateZoneZero]));
 		const canvas = within(canvasElement);
 		await expect(canvasElement.querySelector("[data-zone-counters]")).toHaveTextContent("Lẫy 3");
+		// The cursor rests on the zone, so the detail panel lists its counters too (a second pill row).
+		await waitFor(() => expect(canvasElement.querySelectorAll("[data-counters]").length).toBeGreaterThanOrEqual(2));
 		await userEvent.keyboard("{Enter}");
 		const menu = await canvas.findByRole("listbox", { name: /Hành động: Nỏ Thần/ });
 		await expect(within(menu).getByText("Kích hoạt")).toBeInTheDocument();
