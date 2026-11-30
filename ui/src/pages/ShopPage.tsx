@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { LuInfo } from "react-icons/lu";
 import { ComingSoonBadge, PackDetailDialog, PackOpening, PackShelf } from "@/components/shop";
+import { useLocale } from "@/hooks";
 import { packShowcase, wrapIndex } from "@/utils";
 import { getCards, getCollection, getFactions, getKeywords, getPacks, openPack } from "@/apis";
 import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
@@ -49,10 +50,12 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const [selectedId, setSelectedId] = useState<string>();
 	const [opening, setOpening] = useState(false);
 	const [detailOpen, setDetailOpen] = useState(false);
-	const [catalog, setCatalog] = useState<Record<string, CardInfo>>({});
-	const [keywords, setKeywords] = useState<Keyword[]>();
-	const [factions, setFactions] = useState<Faction[]>();
+	const [rawCatalog, setCatalog] = useState<Record<string, CardInfo>>({});
+	const [rawKeywords, setKeywords] = useState<Keyword[]>();
+	const [rawFactions, setFactions] = useState<Faction[]>();
 	const [balance, setBalance] = useState<number>();
+	// Names, texts, keywords and factions follow the language settings.
+	const { keywords, factions, cards: catalog } = useLocale(rawCatalog, rawKeywords, rawFactions);
 	const names = useMemo(() => Object.fromEntries(Object.values(catalog).map((card) => [card.id, card.name])), [catalog]);
 	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
 	const apiRef = useRef(api);

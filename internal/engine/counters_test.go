@@ -154,7 +154,15 @@ func TestCounterViewOrder(t *testing.T) {
 	if got := g.View(0).Me.Field[0].CounterView; !reflect.DeepEqual(got, want) {
 		t.Fatalf("view counters %+v, want %+v", got, want)
 	}
-	if !reflect.DeepEqual(CounterKinds, []CounterKind{{"growth", "Trưởng thành"}, {"good", "Thiện"}, {"evil", "Ác"}}) {
+	if !reflect.DeepEqual(CounterKinds, []CounterKind{{"growth", "Trưởng thành", "Growth"}, {"good", "Thiện", "Good"}, {"evil", "Ác", "Evil"}}) {
 		t.Fatalf("CounterKinds %+v", CounterKinds)
+	}
+}
+
+func TestEveryCounterKindHasEnglish(t *testing.T) {
+	for _, kind := range CounterKinds {
+		if kind.LabelEN == "" {
+			t.Errorf("counter kind %s has no LabelEN", kind.ID)
+		}
 	}
 }

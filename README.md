@@ -19,7 +19,7 @@ make build-web && make run
 
 Dev UI: chạy `make run` ở một terminal và `make web` ở terminal khác (Vite trên http://127.0.0.1:5173, proxy `/api`, `/ws`, `/cards` sang server Go; không proxy `/mcp`). Hoặc dùng `mprocs` (proc `ui` không tự chạy).
 
-Mở http://127.0.0.1:8080, đăng ký một tài khoản (tên đăng nhập + mật khẩu) hoặc đăng nhập, rồi chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude". Nút "Bộ deck" (`#decks`) để tự xây deck 30 lá từ những lá bạn đã mở được ở "Cửa hàng"; deck tự xây chỉ dùng cho bạn, Claude luôn dùng deck có sẵn.
+Mở http://127.0.0.1:8080, đăng ký một tài khoản (tên đăng nhập + mật khẩu) hoặc đăng nhập, rồi chọn deck của bạn và deck của Claude, bấm "Bắt đầu đấu với Claude". Nút "Bộ deck" (`#decks`) để tự xây deck 30 lá từ những lá bạn đã mở được ở "Cửa hàng"; deck tự xây chỉ dùng cho bạn, Claude luôn dùng deck có sẵn. Nút "Cài đặt" (`#settings`, hoặc phím `S` trong ván) chọn ngôn ngữ tên và nội dung lá bài (Anh/Việt) và ẩn/hiện bong bóng lý do, panel Claude, chat, nhật ký; lựa chọn lưu trong trình duyệt.
 
 Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng Host.
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Box, Button, Flex, HStack, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { AgentItem, AgentStatus } from "@/types";
 import { useAgentView } from "@/hooks";
 import { agentModel } from "@/utils";
@@ -13,9 +13,6 @@ export interface AgentPanelProps {
 	exitCode?: number;
 	/** Offered only for a stopped agent; after game over a stopped agent is a review that saved no lessons, and Restart re-runs it (AGT-005). */
 	onRestart?: () => void;
-	onNewGame?: () => void;
-	/** Opens the rules guide; the button is hidden when absent. */
-	onHelp?: () => void;
 }
 
 const STATE_LABEL: Record<AgentStatus, string> = {
@@ -128,8 +125,11 @@ function AgentLine({ item }: { item: AgentItem }) {
 	}
 }
 
-/** The Claude agent's live stream, its process status and the restart / new-game controls. */
-export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGame, onHelp }: AgentPanelProps) {
+/**
+ * The Claude agent's live stream, its process status and the restart control. `Cách chơi` and
+ * `Ván mới` live in the side panel's action row, so hiding this panel never takes them away.
+ */
+export function AgentPanel({ status, items, stderr, exitCode, onRestart }: AgentPanelProps) {
 	const streamRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		const node = streamRef.current;
@@ -145,23 +145,9 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart, onNewGa
 
 	return (
 		<Stack gap="2" bg="panel.bg" color="panel.fg" rounded="md" p="3">
-			<Flex justify="space-between" align="center" gap="2">
-				<Text role="status" aria-live="polite" fontSize="sm" fontWeight="600">
-					{statusText}
-				</Text>
-				<HStack gap="1">
-					{onHelp && (
-						<Button size="xs" variant="outline" colorPalette="gray" onClick={onHelp}>
-							Cách chơi
-						</Button>
-					)}
-					{onNewGame && (
-						<Button size="xs" variant="outline" colorPalette="gray" onClick={onNewGame}>
-							Ván mới
-						</Button>
-					)}
-				</HStack>
-			</Flex>
+			<Text role="status" aria-live="polite" fontSize="sm" fontWeight="600">
+				{statusText}
+			</Text>
 			<Flex justify="space-between" align="center" gap="2">
 				{model ? (
 					<Text fontSize="xs" fontFamily="mono" color="panel.muted" aria-label="Model của agent" wordBreak="break-all">

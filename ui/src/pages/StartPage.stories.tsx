@@ -117,6 +117,21 @@ export const CardsEntry: Story = {
 	},
 };
 
+/** The settings entry asks the app to move to `#settings`; with all five entries the fifth wraps onto its own row. */
+export const SettingsEntry: Story = {
+	args: { onShop: fn(), onDecks: fn(), onCards: fn(), onSettings: fn() },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Cài đặt" }));
+		await expect(args.onSettings).toHaveBeenCalledTimes(1);
+		// No entry squeezes its label: each keeps at least its own width.
+		for (const name of ["Cách chơi", "Cửa hàng", "Bộ deck", "Tra cứu bài", "Cài đặt"]) {
+			const button = canvas.getByRole("button", { name });
+			await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+		}
+	},
+};
+
 /** `Cách chơi` opens the rules guide; its example cards borrow art from the catalogue. */
 export const HowToPlay: Story = {
 	args: { api: { ...api, getCards: () => Promise.resolve(CATALOG) } },

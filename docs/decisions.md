@@ -184,6 +184,32 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `WEB-025`
+
+**Settings shipped 2026-11-30: card name and text language, panel visibility, agent view.**
+
+Spec `docs/superpowers/specs/2026-11-29-settings-design.md`, plan `docs/superpowers/plans/2026-11-29-settings.md`; the bilingual data half is `CRD-018`. Owner decisions:
+- **One versioned store.** `cardfight.settings` in `localStorage` (`ui/src/utils/settingsStorage.ts`, `useSettings`), every access in try/catch: a failure means defaults, never a crash. It replaced the old `cardfight.agentView` key (read once as a legacy value). Defaults are today's look: `cardNameLang` `en`, `cardTextLang` `vi`, all four panels shown, `agentView` `basic`.
+- **Scope.** Card names and card text follow the language (`localizeCard`, `ui/src/utils/localize.ts`, from the catalogue's `loc`, the keywords' `label_en` / `explain_en`, the factions' and the counters' `label_en`). The card detail panel is always shown. Toggleable: the reason bubble, agent panel, chat and log. A hidden block is not rendered at all, and `L` / `C` do nothing while theirs is hidden (`shortcutShown`).
+- **Where.** A start-screen page (`#settings`) and, in a match, a dialog on **S** (not the plan's key; `K` is not a shortcut and `S` was free) or the `Cài đặt` button. A toolbar row (`Cách chơi`, `Ván mới`, `Cài đặt`) moved out of `AgentPanel` to the top of the side column, outside every hideable block.
+- **`writeSettings` returns a boolean** and the form shows `persisted` (a note when the browser refused to save): the choices still apply for the session.
+- **The agent is untouched.** `engine.Card.Name`, `Effect.Text`, `Card.Text`, keyword and faction labels and counter labels stay byte-identical, and `name_vi` never enters `engine.Card` or a view (`TestAgentTextUnchanged`, the Task 1 golden).
+- **Left Vietnamese on purpose:** UI chrome, log sentences, the type/kind line, status pills, the `Chỉ Triệu hồi thường` chip, `DecisionDialog` options and titles, HowToPlay. Opened as `WEB-026` (full English UI), `EFX-074` (decision options) and `AGT-016` (agent card language). Inside English card text the cost-line connectives ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice explanation's example stay Vietnamese-structured (`WEB-026`).
+- **Known edge, unreachable today:** `DeckEditor`'s dirty snapshot sorts by display name, so switching language with the editor open would mark it dirty (the settings open only from the start screen and the duel). Noted in `WEB-026`.
+- **A language switch never replays board effects** (`1730cac`); a story pins it.
+- Guards: `settingsStorage.test.ts`, `localize.test.ts`, `useDuelKeys.test.ts` (`shortcutShown`, `settingsOpen`), stories `Settings/*`, `Components/SettingsDialog` `HidesPanelBehind`, `Duel/DuelTable` `PanelsLogHidden` / `PanelsAllHidden`, `Pages/DuelPage` `SettingsShortcut` / `HiddenPanelKeysInert`.
+- **Smoke (2026-11-30):** built binary on a scratch `-state`, register, `/api/cards` (`loc`, `name_vi`), `/api/keywords` and `/api/factions` (`label_en`), `/api/counters` (3 entries) and the SPA path `/settings`-style fallback. No match was started (it spawns the owner's `claude` CLI and spends quota); in-match behaviour is covered by the stories.
+
+## `CRD-018`
+
+**Every card is bilingual in data, 2026-11-29/30.**
+
+- **Rule:** every card and token ships `name_vi` (required by the loader) and a `text_en` beside each `text` (each `effects.list` entry and a field spell's `text:`); a text names another card only through `{card:<id>}`. Loader checks and guards are in `CLAUDE.md` ("Bilingual card data").
+- **The agent's text is unchanged:** the engine copies get each placeholder resolved to the English name; `CardMeta.Loc` keeps both languages raw and is served as `loc` by `GET /api/cards`. `TestAgentTextUnchanged` and `internal/cards/testdata/agent_text.golden.json` guard it: never regenerate the golden.
+- **Labels:** keywords carry `label_en` and `explain_en`, factions and counter kinds `label_en`; `GET /api/counters` (new, session-gated) serves the counter kinds `[{id, label, label_en}]`.
+- **Glossary:** `data/cards/GLOSSARY.md` fixes the English terms, case-matched because the UI highlights in-text terms by exact label.
+- ⚠️ **Owner review wanted:** the English wording the glossary chose (Slay, Sent to Graveyard, In Graveyard, Good / Evil and the like) was my choice, not yet read by the owner. Changing a term means editing the glossary, the labels and every `text_en` that uses it together.
+
 ## `RUL-018`
 
 **Chains shipped 2026-11-29 (branch `rul-018-chains`), with Sealing Rune (no 63).** Spec `docs/superpowers/specs/2026-11-29-chains-design.md`, plan `docs/superpowers/plans/2026-11-29-chains.md`. Overturns the `RUL-012` decision "one trap per attack, no chains".

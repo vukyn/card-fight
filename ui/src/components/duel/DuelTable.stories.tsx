@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Action, Card, GameEvent, Scenario, Stance, Unit } from "@/types";
 import { card, KEYWORDS, restyleView, SCENARIOS, SLIME_TOKEN, withSlot } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
+import { ChatPanel } from "@/components/panel";
 import { actionsAt } from "@/utils";
 
 /** A scenario's data as DuelTable props. */
@@ -590,7 +591,7 @@ export const TokenOnBoard: Story = {
 			expect(image!.naturalWidth).toBeGreaterThan(0);
 		});
 		await expect(face).toHaveTextContent("Baby Slime");
-		const log = within(canvasElement).getByRole("log", { name: "Log ván" });
+		const log = within(canvasElement).getByRole("log", { name: "Log ván", hidden: true });
 		await expect(log).toHaveTextContent("Hiệu ứng Slime: chờ Bạn quyết định");
 		// The decision closed before this view, so its label is unknown here: the raw id stands in.
 		await expect(log).toHaveTextContent("Bạn chọn: attack:2");
@@ -791,3 +792,72 @@ export const EquipTargetStep: Story = {
 	},
 };
 
+
+/*
+ * Settings: hidden side-panel blocks (spec 2026-11-29-settings-design.md). A hidden block is not
+ * rendered at all, the blocks left take its room, and the card detail always stays. The action row
+ * at the top (`Cách chơi`, `Ván mới`, `Cài đặt`) sits outside every hideable block.
+ */
+const ALL_SHOWN = { bubble: true, agent: true, chat: true, log: true };
+
+/** A live chat panel, so hiding the chat removes a real block. */
+const CHAT = <ChatPanel lines={[]} status={{ on: true, busy: false, left: 3 }} onSend={fn()} onToggle={fn()} />;
+
+/**
+ * Log hidden: the bubble, the agent and the chat stay, and the panel ends after the chat with no
+ * empty box. `L` does nothing in this state and its key hint goes (picked over "show it
+ * temporarily": a key that summons a block the player chose to hide surprises more than it helps;
+ * the setting is one `S` away).
+ */
+export const PanelsLogHidden: Story = {
+	args: { ...fromScenario(main1), chat: CHAT, onHelp: fn(), onSettings: fn(), panels: { ...ALL_SHOWN, log: false } },
+	parameters: {
+		docs: {
+			description: {
+				story: "Log hidden via settings. `L` is inert while hidden and its key hint disappears.",
+			},
+		},
+	},
+	play: async ({ args, canvasElement }) => {
+		await expectNoPageScroll();
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("log", { name: "Log ván", hidden: true })).toBeNull();
+		await expect(canvas.getByRole("group", { name: "Luồng của agent" })).toBeVisible();
+		await expect(canvas.getByRole("log", { name: "Tin chat" })).toBeVisible();
+		// The key hints no longer offer `L`.
+		const me = canvas.getByRole("region", { name: "Bạn" });
+		await expect(within(me).getByText("Esc", { selector: "kbd" })).toBeInTheDocument();
+		await expect(within(me).queryByText("L", { selector: "kbd" })).toBeNull();
+		await userEvent.click(canvas.getByRole("button", { name: "Cài đặt" }));
+		await expect(args.onSettings).toHaveBeenCalledTimes(1);
+	},
+};
+
+/**
+ * Every optional block hidden: only the card detail is left under the action row, which keeps
+ * `Cách chơi`, `Ván mới` and `Cài đặt` reachable. The calmest table the owner can get.
+ */
+export const PanelsAllHidden: Story = {
+	args: { ...fromScenario(main1), chat: CHAT, onHelp: fn(), onSettings: fn(), panels: { bubble: false, agent: false, chat: false, log: false } },
+	parameters: {
+		docs: {
+			description: {
+				story: "Bubble, agent, chat and log hidden; card detail always stays.",
+			},
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("log", { name: "Log ván", hidden: true })).toBeNull();
+		await expect(canvas.queryByRole("group", { name: "Luồng của agent", hidden: true })).toBeNull();
+		await expect(canvas.queryByRole("log", { name: "Tin chat", hidden: true })).toBeNull();
+		const aside = canvas.getByRole("complementary", { name: "Bảng bên phải" });
+		// The action row and the card detail are all that is left.
+		await expect(aside.children).toHaveLength(2);
+		await expect(aside.querySelector("[data-card-detail]")).not.toBeNull();
+		for (const name of ["Cách chơi", "Ván mới", "Cài đặt"]) await expect(within(aside).getByRole("button", { name })).toBeVisible();
+		// The side column still scrolls on its own.
+		await expect(getComputedStyle(aside.parentElement as HTMLElement).overflowY).toBe("auto");
+	},
+};

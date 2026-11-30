@@ -17,7 +17,7 @@ const meta = {
 				{...args}
 				detail={<CardDetail card={card("knight")} art={cardArt(CATALOG, card("knight"))} note="Thế tấn công" />}
 				bubble={<ReasonBubble actionText="Claude summon Shield Bearer (defense)" reason="Phòng thủ chắc trước đã." />}
-				agent={<AgentPanel status={scenario.agent.state} items={scenario.agentItems} onNewGame={() => {}} />}
+				agent={<AgentPanel status={scenario.agent.state} items={scenario.agentItems} />}
 				log={<GameLog events={scenario.log} you={0} focused={false} />}
 			/>
 		</Flex>

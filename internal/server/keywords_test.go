@@ -86,3 +86,33 @@ func TestCardsEndpointTrigger(t *testing.T) {
 		}
 	}
 }
+
+func TestKeywordsRouteServesEnglish(t *testing.T) {
+	ts := cardsServer(t, t.TempDir(), nil)
+	resp, err := ts.Client().Get(ts.URL + "/api/keywords")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out) == 0 || out[0]["label_en"] != "Destroyed" {
+		t.Fatalf("out = %v", out)
+	}
+	for _, keyword := range out {
+		for _, key := range []string{"label_en", "explain_en"} {
+			if value, ok := keyword[key].(string); !ok || value == "" {
+				t.Errorf("keyword %v has no %s", keyword["id"], key)
+			}
+		}
+		if conditions, ok := keyword["conditions"].([]any); ok {
+			for _, condition := range conditions {
+				if value, _ := condition.(map[string]any)["label_en"].(string); value == "" {
+					t.Errorf("condition %v has no label_en", condition)
+				}
+			}
+		}
+	}
+}

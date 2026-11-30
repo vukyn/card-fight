@@ -1,8 +1,10 @@
 package cards
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"unicode"
@@ -53,26 +55,75 @@ func TestShippedNamesEnglishWithVietnamese(t *testing.T) {
 	}
 }
 
-// TestNameVIValidated: name_vi is optional, 1-30 characters when present, trimmed into CardMeta /
-// Token (the catalog's only source), while the engine card keeps the English name.
+// TestNameVIValidated: name_vi is 1-30 characters, trimmed into CardMeta / Token (the catalog's
+// only source), while the engine card keeps the English name.
 func TestNameVIValidated(t *testing.T) {
-	ok := strings.Replace(slimeYAML, "name: Slime\n", "name: Slime\n    name_vi: \" Quái nhầy \"\n", 1)
-	if ok == slimeYAML {
-		t.Fatal("fixture has no `name: Slime` line")
-	}
-	pool, meta, tokens, err := LoadPool(tokenDir(t, ok+strings.Replace(slimeTokenYAML, "name: Baby Slime\n", "name: Baby Slime\n    name_vi: Slime con\n", 1)))
+	ok := replaceOnce(t, slimeYAML, "    name_vi: Slime\n", "    name_vi: \" Quái nhầy \"\n")
+	pool, meta, tokens, err := LoadPool(tokenDir(t, ok+replaceOnce(t, slimeTokenYAML, "    name_vi: Slime Con\n", "    name_vi: Slime con\n")))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if pool["slime"].Name != "Slime" || meta["slime"].NameVI != "Quái nhầy" || tokens["slime_token"].NameVI != "Slime con" {
 		t.Fatalf("name %q, meta name_vi %q, token name_vi %q", pool["slime"].Name, meta["slime"].NameVI, tokens["slime_token"].NameVI)
 	}
-	long := strings.Replace(slimeYAML, "name: Slime\n", "name: Slime\n    name_vi: "+strings.Repeat("a", 31)+"\n", 1)
-	if _, _, _, err := LoadPool(tokenDir(t, long)); err == nil || !strings.Contains(err.Error(), "name_vi must be 1-30 characters") {
+	long := replaceOnce(t, slimeYAML, "    name_vi: Slime\n", "    name_vi: "+strings.Repeat("a", 31)+"\n")
+	if _, _, _, err := LoadPool(tokenDir(t, long)); err == nil || !strings.Contains(err.Error(), "name_vi must be at most 30 characters") {
 		t.Fatalf("31-char name_vi: err = %v", err)
 	}
-	blank := strings.Replace(slimeTokenYAML, "name: Baby Slime\n", "name: Baby Slime\n    name_vi: \"   \"\n", 1)
-	if _, _, _, err := LoadPool(tokenDir(t, slimeYAML+blank)); err == nil || !strings.Contains(err.Error(), `token "slime_token" name_vi`) {
+	blank := replaceOnce(t, slimeTokenYAML, "    name_vi: Slime Con\n", "    name_vi: \"   \"\n")
+	if _, _, _, err := LoadPool(tokenDir(t, slimeYAML+blank)); err == nil || !strings.Contains(err.Error(), `token "slime_token" name_vi is required`) {
 		t.Fatalf("blank token name_vi: err = %v", err)
 	}
+}
+
+// TestNameVIRequired: a card or a token without name_vi does not load.
+func TestNameVIRequired(t *testing.T) {
+	_, _, _, err := LoadPool(tokenDir(t, replaceOnce(t, slimeYAML, "    name_vi: Slime\n", "")))
+	wantErr(t, err, `card "slime" name_vi is required`)
+	_, _, _, err = LoadPool(tokenDir(t, slimeYAML+replaceOnce(t, slimeTokenYAML, "    name_vi: Slime Con\n", "")))
+	wantErr(t, err, `token "slime_token" name_vi is required`)
+}
+
+// TestShippedTextsBilingual: every effect text and every spell text of the shipped pool has an
+// English twin, written in English, naming the same cards through the same placeholders.
+func TestShippedTextsBilingual(t *testing.T) {
+	_, meta, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(id, what string, text LocalText) {
+		if strings.TrimSpace(text.EN) == "" {
+			t.Errorf("%s %s: no text_en", id, what)
+			return
+		}
+		for _, r := range text.EN {
+			if r > 0x7f && r != '−' {
+				t.Errorf("%s %s: text_en %q is not English (non-ASCII %q)", id, what, text.EN, r)
+				break
+			}
+		}
+		vi, en := cardRefs(text.VI), cardRefs(text.EN)
+		slices.Sort(vi)
+		slices.Sort(en)
+		if !slices.Equal(vi, en) {
+			t.Errorf("%s %s: text names %v, text_en names %v", id, what, vi, en)
+		}
+	}
+	for id, m := range meta {
+		for i, effect := range m.Loc.Effects {
+			check(id, fmt.Sprintf("effect %d", i), effect)
+		}
+		if m.Loc.Text != nil {
+			check(id, "text", *m.Loc.Text)
+		}
+	}
+}
+
+// replaceOnce replaces old with new in s and fails when s has no old.
+func replaceOnce(t *testing.T, s, old, replacement string) string {
+	t.Helper()
+	if !strings.Contains(s, old) {
+		t.Fatalf("fixture has no %q", old)
+	}
+	return strings.Replace(s, old, replacement, 1)
 }

@@ -10,7 +10,7 @@ import (
 
 const (
 	forestEquip       = "    equip: {faction: forest}\n"
-	equipTriggerLines = "    effects:\n      script: x.lua\n      list: [{trigger: equip_destroyed, text: \"hồi 4 HP.\"}]\n"
+	equipTriggerLines = "    effects:\n      script: x.lua\n      list: [{trigger: equip_destroyed, text: \"hồi 4 HP.\", text_en: en}]\n"
 )
 
 func TestEquipWithTriggerLoaded(t *testing.T) {
@@ -28,6 +28,7 @@ func TestEquipTriggerValidated(t *testing.T) {
 	monster := spellHeader + `  - id: x
     no: 1
     name: Quái thử
+    name_vi: Quái thử
     atk: 1
     def: 1
     rarity: common
@@ -40,9 +41,9 @@ func TestEquipTriggerValidated(t *testing.T) {
 		"destroyed on an equip": {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "destroyed", 1)), onEquip + `, not "destroyed"`},
 		// EFX-053: a cast effect on an equip used to read "trigger cast is for equips only".
 		"cast on an equip":  {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "cast", 1)), onEquip + `, not "cast"`},
-		"two effects":       {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "]\n", ", {trigger: kill, text: \"x\"}]\n", 1)), "may list exactly one equip_destroyed effect"},
+		"two effects":       {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "]\n", ", {trigger: kill, text: \"x\", text_en: en}]\n", 1)), "may list exactly one equip_destroyed effect"},
 		"on a monster":      {monster, forEquips},
-		"on an instant":     {strings.Replace(spellCard(""), "{trigger: cast, text: \"Rút 1 lá.\"}", "{trigger: equip_destroyed, text: \"Rút 1 lá.\"}", 1), forEquips},
+		"on an instant":     {strings.Replace(spellCard(""), "{trigger: cast, text: \"Rút 1 lá.\", text_en: en}", "{trigger: equip_destroyed, text: \"Rút 1 lá.\", text_en: en}", 1), forEquips},
 		"on an environment": {fieldSpell("environment", envData, textLine+equipTriggerLines), forEquips},
 	} {
 		_, _, _, err := LoadPool(tokenDir(t, tc.yml))

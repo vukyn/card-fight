@@ -99,6 +99,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-071` | open | An environment with a Đầu lượt effect, including at the opponent's turn start (Hoả Diệm Sơn) |
 | `EFX-072` | open | A monster that cannot attack unless a named card is on its owner's field (Sleeping Beauty) |
 | `EFX-073` | open | Thu hồi a monster to its owner's deck by effect, then shuffle (Bình Hồ Lô) |
+| `EFX-074` | open | Decision options and titles follow the language: Lua labels become ids the client resolves (needs an owner decision on the Lua API) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -129,6 +130,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | open | First Tây Du wave, the 20 cards today's engine can build (3 partly) and the `tay_du` faction |
 | `CRD-017` | open | First Cổ Tích wave, the 16 cards today's engine can build (1 partly) and the `fairytale` faction |
+| `CRD-018` | done | Bilingual card data: every card keeps `name_vi` and a `text_en` beside each `text`; keyword, faction and counter labels carry `label_en`; `GET /api/counters`; `data/cards/GLOSSARY.md`, closed 2026-11-30 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -147,6 +149,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-013` | done | Panel items and reasons are re-masked against the current state: a hidden name the agent wrote shows once the card is public, and every name after game over, closed 2026-11-29 |
 | `AGT-014` | done | The panel item of a `set:` tool_use masks the card being set even when a copy of its name is public, closed 2026-11-29 |
 | `AGT-015` | open | Re-masking compiles regexps for every masked panel item after every play (unmeasured) |
+| `AGT-016` | open | The agent's card names and texts stay English and Vietnamese-structured as today; the player's card language setting does not reach the agent |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -165,6 +168,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-022` | done | Story `Duel/EffectsLayer` `TrapSet` failed only when its play function started late: a wall-clock wait outlived the 350 ms flight. Nothing on main broke it; the story now reads the flight's own clock, closed 2026-11-29 |
 | `WEB-023` | done | Slot first, then stance, everywhere: the engine owns the placement steps (Lua API v35 short forms, 16 scripts migrated), and the hand summon picks the slot, then the stance |
 | `WEB-024` | open | A decision option that names a card shows only its name; the owner wants the card's face beside it |
+| `WEB-025` | done | Settings: card name language (EN/VI), card text language (EN/VI), show or hide the reason bubble, agent panel, chat and log, agent view; one versioned `localStorage` store, a start-screen page and an in-match dialog (`S`), closed 2026-11-30 |
+| `WEB-026` | open | A full English UI: chrome, log sentences, type line, pills, chips, cost-line connectives and the Sacrifice explanation follow the language |
 | `WEB-027` | open | Chain UI follow-ups from `RUL-018`: a fired trap flies to the graveyard before its link resolves, a negated environment's flight reads like the old one leaving, a noisy live region, owner-less negate lines |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
@@ -590,6 +595,19 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **This is not `COL-006`.** `COL-006` keeps earning vàng from play (a match win, a daily grant), pity, and whether the agent has a collection. A market moves vàng between players but creates none, so the economy still needs `COL-006`.
 
       → `internal/collection` (`Buy`, new listing / purchase transactions), `internal/store` (migrations for listings), `internal/server` (gated routes), `ui/src` (`#market`, the `#cards` detail).
+
+- [ ] `AGT-016` **The agent's card language is not a setting: the agent reads English names and the Vietnamese-structured effect text it always read.**
+      Raised 2026-11-30 out of `WEB-025`. `WEB-025` changes only what the player sees; `engine.Card.Name`, `Effect.Text`, `Card.Text` and every keyword label stay byte-identical for the agent (the `TestAgentTextUnchanged` golden). **To decide:** whether the agent should read the `text_en` of each card (placeholders already resolve to English names), and what that does to its prompt, `agent/strategy.md` and the lessons it wrote against the Vietnamese wording. A change moves the golden on purpose, so it needs an owner decision first.
+      → `internal/cards` (engine copies), `internal/agent` (prompt template), `agent/strategy.md`.
+
+- [ ] `WEB-026` **The UI is English only where `WEB-025` put it: card names and card text. Everything else stays Vietnamese.**
+      Raised 2026-11-30 out of `WEB-025` (owner scope: cards first). Still Vietnamese by design: UI chrome, log sentences, the type/kind line, status pills, the "Chỉ Triệu hồi thường" chip, HowToPlay. Also Vietnamese-structured inside English card text: the cost-line connective words ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice keyword's English explanation example.
+      ⚠️ `DeckEditor`'s dirty snapshot sorts by display name, so a language switch with the editor open would mark it dirty. Unreachable today (the settings open from the start screen and the duel only), but a full EN UI that adds a switch inside the editor must sort the snapshot by card id first.
+      → `ui/src` (every component with a Vietnamese literal, `describeEvent`, `rulesLines`, `HowToPlayDialog`), `internal/cards/keywords.go` (`explain_en`).
+
+- [ ] `EFX-074` **A decision's options and title are Vietnamese text a Lua script wrote, so they cannot follow the language setting.**
+      Raised 2026-11-30 out of `WEB-025`. `choice_options` returns `{id, label}` with a Vietnamese `label` (and `DecisionDialog` titles are Vietnamese strings), so the cards are bilingual but the picks are not. **Needs an owner decision on the Lua API:** scripts return only ids (plus the card id or slot an option names) and the client builds the label in the player's language; labels in `ValidateOptions` (1-60 chars) and the agent's `legal` text would be derived from the same ids. Related: `WEB-024` (an option that names a card).
+      → `internal/engine` (`ChoiceOption`, `ValidateOptions`), `internal/effects` (option tables, every shipped script), `ui/src/components/duel/DecisionDialog.tsx`.
 
 ## Decided against — do not re-raise
 

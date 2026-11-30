@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Box, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
+import { LuSettings } from "react-icons/lu";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView } from "@/types";
 import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect } from "@/utils";
+import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
@@ -95,11 +96,44 @@ export interface DuelTableProps {
 	 */
 	onPointer?: (target: TablePointer) => void;
 	onRestart?: () => void;
+	/** `Ván mới` in the side panel's action row. */
 	onNewGame?: () => void;
-	/** Opens the rules guide (the agent panel's `Cách chơi`). */
+	/** Opens the rules guide (`Cách chơi` in the side panel's action row). */
 	onHelp?: () => void;
+	/** Opens the settings (`Cài đặt` in the side panel's action row, also the `S` key). */
+	onSettings?: () => void;
+	/** Which side-panel blocks are shown (the settings); default all. The card detail is always shown. */
+	panels?: Record<PanelId, boolean>;
 	/** A click on a graveyard pile: opens that player's graveyard viewer. */
 	onOpenGraveyard?: (owner: "me" | "opponent") => void;
+}
+
+/**
+ * The side panel's always-visible top row: `Cách chơi`, `Ván mới` and `Cài đặt`, each shown when its
+ * handler is given. It sits outside every block the settings can hide, so the three stay reachable.
+ */
+function PanelActions({ onHelp, onNewGame, onSettings }: { onHelp?: () => void; onNewGame?: () => void; onSettings?: () => void }) {
+	if (!onHelp && !onNewGame && !onSettings) return null;
+	return (
+		<HStack gap="1" justify="flex-end">
+			{onHelp && (
+				<Button size="xs" variant="outline" colorPalette="gray" onClick={onHelp} aria-keyshortcuts="H">
+					Cách chơi
+				</Button>
+			)}
+			{onNewGame && (
+				<Button size="xs" variant="outline" colorPalette="gray" onClick={onNewGame}>
+					Ván mới
+				</Button>
+			)}
+			{onSettings && (
+				<Button size="xs" variant="outline" colorPalette="gray" onClick={onSettings} aria-keyshortcuts="S">
+					<LuSettings aria-hidden />
+					Cài đặt
+				</Button>
+			)}
+		</HStack>
+	);
 }
 
 /** Phase buttons in display order; `type` is matched against `legal`, never inferred. */
@@ -335,6 +369,8 @@ export function DuelTable({
 	onRestart,
 	onNewGame,
 	onHelp,
+	onSettings,
+	panels = DEFAULT_SETTINGS.panels,
 	onOpenGraveyard,
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -573,11 +609,13 @@ export function DuelTable({
 					/>
 				</Box>
 
-				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} />
+				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} logKey={panels.log} />
 			</Flex>
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
+					actions={<PanelActions onHelp={onHelp} onNewGame={onNewGame} onSettings={onSettings} />}
+					panels={panels}
 					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} factions={factions} />}
 					bubble={
 						<ReasonBubble
@@ -592,8 +630,6 @@ export function DuelTable({
 							stderr={agent.stderr_tail}
 							exitCode={agent.exit_code}
 							onRestart={view.over ? undefined : onRestart}
-							onNewGame={onNewGame}
-							onHelp={onHelp}
 						/>
 					}
 					chat={chat}

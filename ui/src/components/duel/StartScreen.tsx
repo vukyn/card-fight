@@ -43,6 +43,8 @@ export interface StartScreenProps {
 	onCards?: () => void;
 	/** Opens the deck builder (`Bộ deck`); the entry is hidden when absent. */
 	onDecks?: () => void;
+	/** Opens the settings page (`Cài đặt`); the entry is hidden when absent. */
+	onSettings?: () => void;
 	/** Open the rules guide; the entry is hidden when absent. */
 	onHelp?: () => void;
 	/** The signed-in name, shown under the title. */
@@ -52,7 +54,7 @@ export interface StartScreenProps {
 }
 
 /** The deck picker shown before a match: your deck (shipped, then your own), Claude's deck (shipped only), then start. */
-export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onDecks, onHelp, username, onLogout }: StartScreenProps) {
+export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onDecks, onSettings, onHelp, username, onLogout }: StartScreenProps) {
 	// Claude plays shipped decks only: an account deck is offered for your seat alone.
 	const seatDecks: Record<DeckSeat, DeckOption[]> = { human: decks, agent: decks.filter((deck) => !deck.mine) };
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -184,26 +186,32 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 					Bắt đầu đấu với Claude
 				</Button>
 
-				{(onShop || onCards || onDecks || onHelp) && (
-					<HStack gap="3">
+				{(onShop || onCards || onDecks || onSettings || onHelp) && (
+					// Four entries share one row; a fifth wraps onto its own full-width row rather than squeezing the labels.
+					<HStack gap="3" flexWrap="wrap">
 						{onHelp && (
-							<Button flex="1" variant="outline" onClick={onHelp} color="panel.fg">
+							<Button flex="1 1 6rem" variant="outline" onClick={onHelp} color="panel.fg">
 								Cách chơi
 							</Button>
 						)}
 						{onShop && (
-							<Button flex="1" variant="outline" onClick={onShop} color="panel.fg">
+							<Button flex="1 1 6rem" variant="outline" onClick={onShop} color="panel.fg">
 								Cửa hàng
 							</Button>
 						)}
 						{onDecks && (
-							<Button flex="1" variant="outline" onClick={onDecks} color="panel.fg">
+							<Button flex="1 1 6rem" variant="outline" onClick={onDecks} color="panel.fg">
 								Bộ deck
 							</Button>
 						)}
 						{onCards && (
-							<Button flex="1" variant="outline" onClick={onCards} color="panel.fg">
+							<Button flex="1 1 6rem" variant="outline" onClick={onCards} color="panel.fg">
 								Tra cứu bài
+							</Button>
+						)}
+						{onSettings && (
+							<Button flex="1 1 6rem" variant="outline" onClick={onSettings} color="panel.fg">
+								Cài đặt
 							</Button>
 						)}
 					</HStack>

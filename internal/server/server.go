@@ -154,6 +154,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/cards", s.handleCards)
 	mux.HandleFunc("GET /api/keywords", s.handleKeywords)
 	mux.HandleFunc("GET /api/factions", s.handleFactions)
+	mux.HandleFunc("GET /api/counters", s.handleCounters)
 	mux.HandleFunc("GET /api/cards/{id}/script", s.handleCardScript)
 	mux.HandleFunc("GET /api/cards/{id}/art", s.handleCardArt)
 	mux.HandleFunc("GET /cards/img/{file}", s.handleCardImage)

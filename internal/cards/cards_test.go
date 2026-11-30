@@ -128,6 +128,7 @@ cards:
   - id: slime
     no: 1
     name: Slime
+    name_vi: Slime
     atk: 1
     def: 2
     rarity: common
@@ -198,7 +199,7 @@ func TestUnknownCardFieldRejected(t *testing.T) {
 }
 
 func TestDuplicateNoInSeriesRejected(t *testing.T) {
-	yml := slimeYAML + "  - { id: other, no: 1, name: O, atk: 1, def: 1, rarity: rare, printings: [{style: normal}] }\n"
+	yml := slimeYAML + "  - { id: other, no: 1, name: O, name_vi: O, atk: 1, def: 1, rarity: rare, printings: [{style: normal}] }\n"
 	_, _, err := poolFrom(t, yml)
 	wantErr(t, err, "duplicate", "no")
 }
@@ -372,7 +373,7 @@ func TestBasicPoolHasSixtyThreeCardsNormalFirst(t *testing.T) {
 
 func TestCardLevelImageRejected(t *testing.T) {
 	dir := t.TempDir()
-	body := "series: { code: TST, name: Test }\ncards:\n  - { id: a, no: 1, name: A, atk: 1, def: 1, rarity: common, image: a.png, printings: [{ style: normal }] }\n"
+	body := "series: { code: TST, name: Test }\ncards:\n  - { id: a, no: 1, name: A, name_vi: A, atk: 1, def: 1, rarity: common, image: a.png, printings: [{ style: normal }] }\n"
 	if err := os.WriteFile(filepath.Join(dir, "bad.yaml"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -401,7 +402,7 @@ func TestDeckUnknownKeyRejected(t *testing.T) {
 func poolWithCard(t *testing.T, extra string) (map[string]engine.Card, map[string]CardMeta, error) {
 	t.Helper()
 	dir := t.TempDir()
-	body := "series: { code: TST, name: Test }\ncards:\n  - id: x\n    no: 1\n    name: X\n    atk: 1\n    def: 1\n    rarity: common\n    printings: [{ style: normal }]\n" + extra
+	body := "series: { code: TST, name: Test }\ncards:\n  - id: x\n    no: 1\n    name: X\n    name_vi: X\n    atk: 1\n    def: 1\n    rarity: common\n    printings: [{ style: normal }]\n" + extra
 	if err := os.WriteFile(filepath.Join(dir, "x.yaml"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -410,7 +411,7 @@ func poolWithCard(t *testing.T, extra string) (map[string]engine.Card, map[strin
 }
 
 func TestEffectLoaded(t *testing.T) {
-	pool, meta, err := poolWithCard(t, "    effects: { script: draw.lua, list: [{ trigger: destroyed, text: Draw a card. }] }\n")
+	pool, meta, err := poolWithCard(t, "    effects: { script: draw.lua, list: [{ trigger: destroyed, text: Draw a card., text_en: en }] }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -423,7 +424,7 @@ func TestEffectLoaded(t *testing.T) {
 }
 
 func TestEffectsListParsed(t *testing.T) {
-	pool, meta, err := poolWithCard(t, "    effects:\n      script: multi.lua\n      list:\n        - { trigger: destroyed, text: A. }\n        - { trigger: graveyard, text: B. }\n        - { trigger: kill, text: C. }\n")
+	pool, meta, err := poolWithCard(t, "    effects:\n      script: multi.lua\n      list:\n        - { trigger: destroyed, text: A., text_en: en }\n        - { trigger: graveyard, text: B., text_en: en }\n        - { trigger: kill, text: C., text_en: en }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -448,16 +449,16 @@ func TestEffectsInvalid(t *testing.T) {
 		name, yml string
 		want      []string
 	}{
-		{"duplicate trigger", "    effects: { script: a.lua, list: [{ trigger: kill, text: A. }, { trigger: kill, text: B. }] }\n", []string{`"x"`, "kill"}},
-		{"unknown trigger", "    effects: { script: a.lua, list: [{ trigger: exploded, text: A. }] }\n", []string{`"x"`, "exploded"}},
-		{"missing trigger", "    effects: { script: a.lua, list: [{ text: A. }] }\n", []string{`"x"`, "trigger"}},
+		{"duplicate trigger", "    effects: { script: a.lua, list: [{ trigger: kill, text: A., text_en: en }, { trigger: kill, text: B., text_en: en }] }\n", []string{`"x"`, "kill"}},
+		{"unknown trigger", "    effects: { script: a.lua, list: [{ trigger: exploded, text: A., text_en: en }] }\n", []string{`"x"`, "exploded"}},
+		{"missing trigger", "    effects: { script: a.lua, list: [{ text: A., text_en: en }] }\n", []string{`"x"`, "trigger"}},
 		{"empty list", "    effects: { script: a.lua, list: [] }\n", []string{`"x"`, "list"}},
 		{"no list", "    effects: { script: a.lua }\n", []string{`"x"`, "list"}},
-		{"missing script", "    effects: { list: [{ trigger: kill, text: A. }] }\n", []string{`"x"`, "script"}},
-		{"bad script name", "    effects: { script: ../a.lua, list: [{ trigger: kill, text: A. }] }\n", []string{`"x"`, "script"}},
-		{"empty text", "    effects: { script: a.lua, list: [{ trigger: kill, text: \"  \" }] }\n", []string{`"x"`, "text"}},
-		{"old effect key", "    effect: { trigger: kill, script: a.lua, text: A. }\n", []string{"x.yaml", "effect"}},
-		{"unknown key in entry", "    effects: { script: a.lua, list: [{ trigger: kill, text: A., extra: 1 }] }\n", []string{"x.yaml"}},
+		{"missing script", "    effects: { list: [{ trigger: kill, text: A., text_en: en }] }\n", []string{`"x"`, "script"}},
+		{"bad script name", "    effects: { script: ../a.lua, list: [{ trigger: kill, text: A., text_en: en }] }\n", []string{`"x"`, "script"}},
+		{"empty text", "    effects: { script: a.lua, list: [{ trigger: kill, text: \"  \", text_en: en }] }\n", []string{`"x"`, "text"}},
+		{"old effect key", "    effect: { trigger: kill, script: a.lua, text: A., text_en: en }\n", []string{"x.yaml", "effect"}},
+		{"unknown key in entry", "    effects: { script: a.lua, list: [{ trigger: kill, text: A., text_en: en, extra: 1 }] }\n", []string{"x.yaml", "field extra not found"}},
 	} {
 		_, _, err := poolWithCard(t, c.yml)
 		if err == nil {
@@ -474,7 +475,7 @@ func TestEffectsInvalid(t *testing.T) {
 
 func TestEffectBodyStartsWithKeyword(t *testing.T) {
 	for _, text := range []string{"Xuống mộ: rút 1 lá.", "bị phá: rút 1 lá.", "Khi bị phá rút 1 lá.", "Hiến tế : x"} {
-		if _, _, err := poolWithCard(t, "    effects: { script: draw.lua, list: [{ trigger: graveyard, text: \""+text+"\" }] }\n"); err == nil {
+		if _, _, err := poolWithCard(t, "    effects: { script: draw.lua, list: [{ trigger: graveyard, text: \""+text+"\", text_en: en }] }\n"); err == nil {
 			t.Errorf("%q accepted", text)
 		}
 	}
@@ -544,7 +545,7 @@ func TestSelfDestructInvalid(t *testing.T) {
 }
 
 func TestTokenRejectsCostAndSelfDestruct(t *testing.T) {
-	tok := "tokens:\n  - id: x_token\n    name: X\n    atk: 1\n    def: 1\n    printings: [{style: normal}]\n"
+	tok := "tokens:\n  - id: x_token\n    name: X\n    name_vi: X\n    atk: 1\n    def: 1\n    printings: [{style: normal}]\n"
 	_, _, err := poolFrom(t, slimeYAML+tok+"    cost: { hp: 1 }\n")
 	wantErr(t, err, "cost")
 	_, _, err = poolFrom(t, slimeYAML+tok+"    self_destruct: [hand_empty]\n")
@@ -616,7 +617,7 @@ func TestTauntParsed(t *testing.T) {
 	if err != nil || pool["x"].Taunt {
 		t.Fatalf("err=%v taunt=%v", err, pool["x"].Taunt)
 	}
-	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    taunt: true\n    printings: [{style: normal}]\n"
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    name_vi: Y\n    atk: 1\n    def: 1\n    taunt: true\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with taunt must be a load error")
 	}
@@ -635,7 +636,7 @@ func TestUndyingParsed(t *testing.T) {
 			t.Fatalf("%q: err = %v", bad, err)
 		}
 	}
-	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    undying: 1\n    printings: [{style: normal}]\n"
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    name_vi: Y\n    atk: 1\n    def: 1\n    undying: 1\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with undying must be a load error")
 	}
@@ -649,7 +650,7 @@ func TestRecallParsed(t *testing.T) {
 	if !pool["x"].Recall {
 		t.Fatal("Recall not set")
 	}
-	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    recall: true\n    printings: [{style: normal}]\n"
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    name_vi: Y\n    atk: 1\n    def: 1\n    recall: true\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with recall must be a load error")
 	}
@@ -663,7 +664,7 @@ func TestFlyingParsed(t *testing.T) {
 	if !pool["x"].Flying {
 		t.Fatal("Flying not set")
 	}
-	tok := "tokens:\n  - id: y_token\n    name: Y\n    atk: 1\n    def: 1\n    flying: true\n    printings: [{style: normal}]\n"
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    name_vi: Y\n    atk: 1\n    def: 1\n    flying: true\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with flying must be a load error")
 	}
@@ -707,7 +708,7 @@ func TestLegendaryDragonData(t *testing.T) {
 }
 
 func TestKillTriggerParsed(t *testing.T) {
-	pool, _, err := poolWithCard(t, "    effects: { script: k.lua, list: [{ trigger: kill, text: +1 ATK. }] }\n")
+	pool, _, err := poolWithCard(t, "    effects: { script: k.lua, list: [{ trigger: kill, text: +1 ATK., text_en: en }] }\n")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -718,7 +719,7 @@ func TestKillTriggerParsed(t *testing.T) {
 
 func TestActivatedTriggersParsed(t *testing.T) {
 	for _, trigger := range []string{TriggerPerTurn, TriggerFromGraveyard} {
-		pool, _, err := poolWithCard(t, "    effects: { script: a.lua, list: [{ trigger: "+trigger+", text: rút 1 lá. }] }\n")
+		pool, _, err := poolWithCard(t, "    effects: { script: a.lua, list: [{ trigger: "+trigger+", text: rút 1 lá., text_en: en }] }\n")
 		if err != nil {
 			t.Fatalf("%s: %v", trigger, err)
 		}

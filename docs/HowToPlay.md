@@ -226,7 +226,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 2. Chọn deck của bạn (deck có sẵn, hoặc deck bạn tự xây, ghi "của tôi") và deck của Claude (chỉ deck có sẵn), bấm "Bắt đầu đấu với Claude".
 3. Bàn: field và thông tin Claude ở trên, field và tay bạn ở dưới. Chỉ hành động nằm trong danh sách hợp lệ do engine gửi mới chơi được; giao diện không tự tính luật.
 4. Panel phải: luồng suy nghĩ/tool call của agent kèm lý do mỗi nước đi. Tải lại trang giữa ván vẫn khôi phục đủ trạng thái. Nước đi của Claude được phát lại lần lượt; Space để bỏ qua.
-5. Luật kèm hình minh hoạ có ngay trong game: nút "Cách chơi" ở màn hình chính, nút "Cách chơi" ở panel agent hoặc phím `H` trong trận.
+5. Luật kèm hình minh hoạ có ngay trong game: nút "Cách chơi" ở màn hình chính, nút "Cách chơi" ở hàng nút trên cùng của panel phải hoặc phím `H` trong trận.
 6. Nếu agent bị dừng, bấm "Khởi động lại agent". Hết ván, agent tự review và cập nhật `agent/lessons.md`.
 
 **Bàn phím**
@@ -239,10 +239,11 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 | `B` | vào battle |
 | `E` | kết thúc battle |
 | `T` | kết thúc lượt |
-| `L` | mở / đóng log |
+| `L` | mở / đóng log; không có tác dụng khi Log bị ẩn trong Cài đặt |
 | `H` | mở hướng dẫn "Cách chơi" |
 | `G` | mở mộ của bạn: `↑` `↓` chọn lá, `Enter` kích hoạt lá Dưới mộ, `Esc` đóng; phím đấu bài tắt khi mộ mở |
-| `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng |
+| `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng; không có tác dụng khi Chat bị ẩn trong Cài đặt |
+| `S` | mở Cài đặt (cũng là nút "Cài đặt" ở hàng nút trên cùng của panel phải): ngôn ngữ lá bài, ẩn / hiện các khung bên phải; `Esc` đóng; phím đấu bài tắt khi Cài đặt mở |
 | `Space` | bỏ qua phát lại nước đi của Claude |
 | bước hiến tế (khi summon lá có giá hiến tế) | chọn thế, rồi `←` `→` trỏ quái và `Enter` bật/tắt chọn, rồi chọn ô; `Esc` lùi một bước (về bước chọn quái với lựa chọn được giữ; ở bước chọn quái thì về menu thế) |
 | bước trang bị (khi Dùng lá Trang bị) | `←` `→` đổi quái được trang bị, `Enter` trang bị, `Esc` về menu của lá |

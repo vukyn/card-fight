@@ -377,7 +377,7 @@ func TestWSSnapshotOnConnect(t *testing.T) {
 func TestWSHumanSeesPrinting(t *testing.T) {
 	cardsDir := t.TempDir()
 	decksDir := t.TempDir()
-	cardYAML := "series: { code: TST, name: Test }\ncards:\n  - { id: grunt, no: 1, name: Grunt, atk: 3, def: 2, rarity: common, printings: [{ style: normal }, { style: foil }] }\n"
+	cardYAML := "series: { code: TST, name: Test }\ncards:\n  - { id: grunt, no: 1, name: Grunt, name_vi: Grunt, atk: 3, def: 2, rarity: common, printings: [{ style: normal }, { style: foil }] }\n"
 	if err := os.WriteFile(filepath.Join(cardsDir, "t.yaml"), []byte(cardYAML), 0o600); err != nil {
 		t.Fatal(err)
 	}

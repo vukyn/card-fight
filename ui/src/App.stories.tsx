@@ -49,6 +49,31 @@ export const StartToShop: Story = {
 	},
 };
 
+/** The start screen's `Cài đặt` button is wired in the real App: click it, land on `#settings`; Esc goes back. */
+export const StartToSettings: Story = {
+	beforeEach: () => serve(""),
+	render: () => <App key="start-settings" />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Cài đặt" }));
+		await expect(await canvas.findByRole("main", { name: "Cài đặt" })).toBeVisible();
+		await waitFor(() => expect(location.hash).toBe("#settings"));
+		await userEvent.keyboard("{Escape}");
+		await expect(await canvas.findByRole("button", { name: "Cài đặt" })).toBeVisible();
+		await expect(location.hash).toBe("");
+	},
+};
+
+/** `#settings` is the settings page, never a match id, and a reload keeps it. */
+export const SettingsHash: Story = {
+	beforeEach: () => serve("#settings"),
+	render: () => <App key="settings" />,
+	play: async ({ canvasElement }) => {
+		await expect(await within(canvasElement).findByRole("main", { name: "Cài đặt" })).toBeVisible();
+		await expect(location.hash).toBe("#settings");
+	},
+};
+
 /** No session: the login screen, not the start screen. */
 export const LoggedOut: Story = {
 	beforeEach: () => serve("", false),

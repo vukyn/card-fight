@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCardsHash, isDecksHash, isShopHash, parseMatchHash } from "./matchHash";
+import { isCardsHash, isDecksHash, isSettingsHash, isShopHash, parseMatchHash } from "./matchHash";
 
 describe("parseMatchHash", () => {
 	it("decodes the match id", () => {
@@ -44,5 +44,19 @@ describe("cards hash", () => {
 		expect(isDecksHash("#decks2")).toBe(false);
 		expect(isDecksHash("decks")).toBe(false);
 		expect(parseMatchHash("#decks")).toBeUndefined();
+	});
+});
+
+describe("settings hash", () => {
+	it("isSettingsHash is true only for #settings, which is never a match id", () => {
+		expect(isSettingsHash("#settings")).toBe(true);
+		expect(isSettingsHash("#cards")).toBe(false);
+		expect(isSettingsHash("#Settings")).toBe(false);
+		expect(isSettingsHash("settings")).toBe(false);
+		expect(parseMatchHash("#settings")).toBeUndefined();
+	});
+	it("a malformed hash is still no match", () => {
+		expect(isSettingsHash("#%")).toBe(false);
+		expect(parseMatchHash("#%")).toBeUndefined();
 	});
 });

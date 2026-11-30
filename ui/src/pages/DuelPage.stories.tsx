@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Action, Card, ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
-import { CATALOG, card, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
-import type { createMatchSocket } from "@/utils";
+import { CATALOG, CATALOG_VI, card, COUNTERS, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
+import { DEFAULT_SETTINGS, type createMatchSocket } from "@/utils";
+import { updateSettings } from "@/hooks";
 import { DuelPage } from "@/pages";
 
 /**
@@ -33,6 +34,7 @@ const onLeave = fn();
 const checkSession = fn(() => Promise.resolve(true as boolean | null));
 const getCards = () => Promise.resolve(CATALOG);
 const getKeywords = () => Promise.resolve(KEYWORDS);
+const getCounters = () => Promise.resolve(COUNTERS);
 
 const plays = () => transport.sent.flatMap((command) => (command.type === "play" ? [command.action_id] : []));
 const chats = () => transport.sent.flatMap((command) => (command.type === "chat" ? [command.text] : []));
@@ -87,8 +89,11 @@ const meta = {
 		transport = fakeTransport();
 		onLeave.mockClear();
 		checkSession.mockClear();
+		// The settings store is shared by every story: each one starts, and leaves, at the defaults.
+		updateSettings({ cardNameLang: "en", cardTextLang: "vi", panels: DEFAULT_SETTINGS.panels });
+		return () => updateSettings({ cardNameLang: "en", cardTextLang: "vi", panels: DEFAULT_SETTINGS.panels });
 	},
-	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, stepMs: 700, checkSession }} />,
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, getCounters, stepMs: 700, checkSession }} />,
 } satisfies Meta<typeof DuelPage>;
 
 export default meta;
@@ -113,7 +118,7 @@ export const Interactive: Story = {
 
 		// The detail panel follows the most recent input: the hovered card, until a table key
 		// hands it back to the keyboard cursor; hovering again shows the hovered card again.
-		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"] [data-card-detail]')!;
 		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
 		await userEvent.hover(foe);
 		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
@@ -223,7 +228,57 @@ export const Interactive: Story = {
 };
 
 /**
- * `H` (or `Cách chơi` in the agent panel) opens the rules guide. While it is open the duel keys
+ * `S` (or `Cài đặt` in the side panel's action row) opens the settings. While the dialog is open the
+ * duel keys are off, so `T` ends no turn; Esc closes it and the table has the keyboard again. A
+ * panel hidden from the dialog leaves the table at once.
+ */
+export const SettingsShortcut: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("s");
+		const dialog = await screen.findByRole("dialog", { name: "Cài đặt" });
+		await waitFor(() => expect(dialog).toBeVisible());
+		await userEvent.keyboard("t");
+		await expect(plays()).toEqual([]);
+		await userEvent.click(within(dialog).getByRole("checkbox", { name: /^Agent/ }));
+		await waitFor(() => expect(canvas.queryByRole("group", { name: "Luồng của agent" })).toBeNull());
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cài đặt" })).toBeNull());
+		await waitFor(() => expect(document.activeElement).toBe(canvasElement.querySelector("[data-duel-root]")));
+
+		// The button in the action row opens it too, and closing still hands the keyboard to the table.
+		await userEvent.click(canvas.getByRole("button", { name: "Cài đặt" }));
+		await screen.findByRole("dialog", { name: "Cài đặt" });
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(document.activeElement).toBe(canvasElement.querySelector("[data-duel-root]")));
+		await userEvent.keyboard("t");
+		await expect(plays().at(-1)).toBe("end_turn");
+	},
+};
+
+/**
+ * With the log and the chat hidden, `L` and `C` do nothing: neither takes the keyboard, so `T`
+ * right after still ends the turn (log mode would have turned the duel keys off; the chat input
+ * would have typed the "t").
+ */
+export const HiddenPanelKeysInert: Story = {
+	play: async ({ canvasElement }) => {
+		updateSettings({ panels: { ...DEFAULT_SETTINGS.panels, log: false, chat: false } });
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("log", { name: "Log ván" })).toBeNull();
+		await expect(canvas.queryByRole("textbox", { name: "Tin nhắn chat" })).toBeNull();
+		await userEvent.keyboard("l");
+		await userEvent.keyboard("c");
+		await expect(document.activeElement).not.toBeInstanceOf(HTMLInputElement);
+		await userEvent.keyboard("t");
+		await expect(plays().at(-1)).toBe("end_turn");
+	},
+};
+
+/**
+ * `H` (or `Cách chơi` in the side panel's action row) opens the rules guide. While it is open the duel keys
  * are off, so `T` ends no turn; Esc closes it and the table has the keyboard again.
  */
 export const HowToPlay: Story = {
@@ -241,6 +296,73 @@ export const HowToPlay: Story = {
 
 		await userEvent.click(canvas.getByRole("button", { name: "Cách chơi" }));
 		await screen.findByRole("dialog", { name: "Cách chơi" });
+	},
+};
+
+const handItems = () => Array.from(document.querySelectorAll<HTMLElement>('[aria-label="Tay bài"] [role="listitem"]'));
+
+/**
+ * The card-name language switched to Vietnamese in the middle of a match: the hand, the field and the detail panel
+ * read each card's `name_vi` at once, with no new message from the server; switching back restores the English names.
+ */
+export const LanguageSwitchMidMatch: Story = {
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards: () => Promise.resolve(CATALOG_VI), getKeywords, getCounters, stepMs: 700, checkSession }} />,
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		await waitFor(() => expect(handItems()[0]).toHaveTextContent("Goblin Scout"));
+		const myField = () => canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="0"]')!;
+		await expect(myField()).toHaveTextContent("Wolf Pup");
+
+		updateSettings({ cardNameLang: "vi" });
+		await waitFor(() => expect(handItems()[0]).toHaveTextContent("Goblin Trinh Sát"));
+		await expect(handItems()[1]).toHaveTextContent("Hiệp Sĩ");
+		await expect(handItems()[0]).not.toHaveTextContent("Goblin Scout");
+		await waitFor(() => expect(myField()).toHaveTextContent("Sói Con"));
+		// A card with no `name_vi` keeps its English name.
+		await expect(canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="1"]')!).toHaveTextContent("Stone Golem");
+		await expect(plays()).toEqual([]);
+
+		updateSettings({ cardNameLang: "en" });
+		await waitFor(() => expect(handItems()[0]).toHaveTextContent("Goblin Scout"));
+	},
+};
+
+/**
+ * A language switch after a step has applied re-renders the board in the new names but never plays that step's
+ * effects again (one effects array per applied step).
+ */
+export const LanguageSwitchNeverReplaysEffects: Story = {
+	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards: () => Promise.resolve(CATALOG_VI), getKeywords, getCounters, stepMs: 700, checkSession }} />,
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(claudeSummoned, []));
+		const effectNodes = () => document.querySelectorAll("[data-effects-layer] [data-effect]");
+		step(
+			[
+				ev(22, { turn: 4, player: 1, type: "attack", card: card("archer"), target: card("wolf_pup") }),
+				ev(23, { turn: 4, player: 0, type: "destroy", card: card("wolf_pup") }),
+			],
+			claudeAttacked,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		await waitFor(() => expect(effectNodes().length).toBeGreaterThan(0));
+		await waitFor(() => expect(effectNodes()).toHaveLength(0), { timeout: 2000 });
+
+		let replayed = 0;
+		const observer = new MutationObserver(() => {
+			replayed += effectNodes().length;
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
+		try {
+			updateSettings({ cardNameLang: "vi" });
+			await waitFor(() => expect(canvasElement.querySelector('[data-region="oppField"] [data-zone="1"]')).toHaveTextContent("Cung Thủ"));
+			// Long enough for a replayed flight to have mounted.
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			await expect(replayed).toBe(0);
+			await expect(effectNodes()).toHaveLength(0);
+		} finally {
+			observer.disconnect();
+		}
 	},
 };
 
@@ -432,7 +554,7 @@ export const ViewModeInspectsOpponent: Story = {
 	play: async ({ canvasElement }) => {
 		await connect(snapshot(main1.view));
 		const canvas = within(canvasElement);
-		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"] [data-card-detail]')!;
 		await expect(canvasElement).not.toHaveTextContent("Đang xem bài");
 
 		await userEvent.keyboard("v");
@@ -512,7 +634,7 @@ export const ChatTypingKeepsTableKeysOff: Story = {
 		await connect(snapshot(main1.view));
 		const canvas = within(canvasElement);
 		// Typing is not a table key, so it never takes the detail panel off the hovered card.
-		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"] [data-card-detail]')!;
 		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
 		await userEvent.hover(foe);
 		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));

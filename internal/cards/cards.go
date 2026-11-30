@@ -47,7 +47,7 @@ type Printing struct {
 // a deck, a pack or the collection. Printings[0] is always "normal".
 type Token struct {
 	ID, Name  string
-	NameVI    string // Vietnamese name (`name_vi`), catalog display only; may be empty
+	NameVI    string // Vietnamese name (`name_vi`), catalog display only; required (checkNameVI)
 	ATK, DEF  int
 	Printings []Printing
 }
@@ -58,12 +58,15 @@ const TokenIDSuffix = "_token"
 // CardMeta is what the collection needs to know about a card; the rules never
 // read it. Printings[0] is the card's default printing.
 type CardMeta struct {
-	NameVI    string // Vietnamese name (`name_vi`), catalog display only; may be empty
+	NameVI    string // Vietnamese name (`name_vi`), catalog display only; required (checkNameVI)
 	Series    Series
 	No        int
 	Rarity    string
 	Printings []Printing
 	Effects   *EffectsMeta // nil when the card has none
+	// Loc holds the raw bilingual texts, {card:<id>} placeholders kept; engine.Card carries the
+	// Vietnamese text with placeholders resolved to English names.
+	Loc CardLoc
 }
 
 var (
@@ -88,8 +91,9 @@ type effectsYAML struct {
 }
 
 type effectYAML struct {
-	Trigger string `yaml:"trigger"`
-	Text    string `yaml:"text"`
+	Trigger string  `yaml:"trigger"`
+	Text    string  `yaml:"text"`
+	TextEN  *string `yaml:"text_en"` // English twin of Text; pointer tells absent from blank
 }
 
 // Effect triggers a card may declare.
@@ -144,6 +148,19 @@ func bodyRepeatsKeyword(text string) bool {
 	return false
 }
 
+// bodyRepeatsKeywordEN reports whether an English text starts with a keyword's English label
+// followed by ":" (case-insensitive), the twin of bodyRepeatsKeyword.
+func bodyRepeatsKeywordEN(text string) bool {
+	lower := strings.ToLower(strings.TrimSpace(text))
+	for _, keyword := range keywords {
+		rest, ok := strings.CutPrefix(lower, strings.ToLower(keyword.LabelEN))
+		if ok && strings.HasPrefix(strings.TrimSpace(rest), ":") {
+			return true
+		}
+	}
+	return false
+}
+
 type printingYAML struct {
 	Style  string `yaml:"style"`
 	Image  string `yaml:"image"`
@@ -154,7 +171,7 @@ type cardYAML struct {
 	ID           string         `yaml:"id"`
 	No           int            `yaml:"no"`
 	Name         string         `yaml:"name"`
-	NameVI       string         `yaml:"name_vi"` // Vietnamese name: data only, never shown or served (checkNameVI)
+	NameVI       string         `yaml:"name_vi"` // Vietnamese name: required, catalog display only, never in engine.Card (checkNameVI)
 	Type         string         `yaml:"type"`    // "" = monster, "spell", "trap"
 	Spell        string         `yaml:"spell"`   // spell kind; spells only
 	ATK          *int           `yaml:"atk"`     // pointers: a spell must not carry the keys, even as 0
@@ -172,6 +189,7 @@ type cardYAML struct {
 	NoSpecialSummon bool            `yaml:"no_special_summon"`
 	Faction         string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Text            string          `yaml:"text"`    // display text of an equip / environment / continuous spell
+	TextEN          *string         `yaml:"text_en"` // English twin of Text; same rules
 	Equip           *equipYAML      `yaml:"equip"`
 	Environment     *envYAML        `yaml:"environment"`
 	Continuous      *continuousYAML `yaml:"continuous"`
@@ -290,15 +308,15 @@ type tokenYAML struct {
 	Printings []printingYAML `yaml:"printings"`
 }
 
-// checkNameVI validates the optional Vietnamese name (`name_vi`): 1-30 characters once trimmed
-// when present. It never reaches engine.Card, so no match view, MCP result or prompt carries it;
-// only CardMeta / Token keep it, for the catalog's `name_vi` in GET /api/cards.
+// checkNameVI validates the required Vietnamese name (`name_vi`): 1-30 characters once trimmed.
+// It never reaches engine.Card, so no match view, MCP result or prompt carries it; only CardMeta /
+// Token keep it, for the catalog's `name_vi` in GET /api/cards.
 func checkNameVI(file, kind, id, nameVI string) error {
-	if nameVI == "" {
-		return nil
+	if strings.TrimSpace(nameVI) == "" {
+		return fmt.Errorf("%s: %s %q name_vi is required", file, kind, id)
 	}
-	if n := len([]rune(strings.TrimSpace(nameVI))); n < 1 || n > 30 {
-		return fmt.Errorf("%s: %s %q name_vi must be 1-30 characters", file, kind, id)
+	if n := len([]rune(strings.TrimSpace(nameVI))); n > 30 {
+		return fmt.Errorf("%s: %s %q name_vi must be at most 30 characters", file, kind, id)
 	}
 	return nil
 }
@@ -385,6 +403,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 	tokens := map[string]Token{}
 	seriesFile := map[string]string{}        // series code -> file that declared it
 	seriesNos := map[string]map[int]string{} // series code -> no -> card id
+	var refSources []refSource               // every card's raw texts, resolved once all names are known
 	for _, f := range files {
 		b, err := os.ReadFile(f)
 		if err != nil {
@@ -455,6 +474,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if err != nil {
 				return nil, nil, nil, err
 			}
+			var loc CardLoc
 			card := engine.Card{ID: c.ID, Name: c.Name, ATK: atk, DEF: def, Printing: printings[0].Style}
 			trap := c.Type == engine.CardTypeTrap
 			if spell {
@@ -515,6 +535,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					if bodyRepeatsKeyword(e.Text) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q effect text must not start with a keyword label; set trigger instead", f, c.ID)
 					}
+					localText, err := parseLocalText(f, c.ID, fmt.Sprintf("effect %q", e.Trigger), e.Text, e.TextEN)
+					if err != nil {
+						return nil, nil, nil, err
+					}
+					loc.Effects = append(loc.Effects, localText)
 					effectsMeta.Triggers = append(effectsMeta.Triggers, e.Trigger)
 					card.Effects = append(card.Effects, engine.Effect{Trigger: e.Trigger, Text: e.Text})
 				}
@@ -589,6 +614,19 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if err := parseFieldSpell(f, c, &card); err != nil {
 				return nil, nil, nil, err
 			}
+			if c.TextEN != nil && card.Text == "" {
+				return nil, nil, nil, fmt.Errorf("%s: card %q has text_en but no text", f, c.ID)
+			}
+			if card.Text != "" {
+				localText, err := parseLocalText(f, c.ID, "text", card.Text, c.TextEN)
+				if err != nil {
+					return nil, nil, nil, err
+				}
+				if n := utf8.RuneCountInString(localText.EN); n > maxFieldText {
+					return nil, nil, nil, fmt.Errorf("%s: card %q text_en needs 1-%d characters", f, c.ID, maxFieldText)
+				}
+				loc.Text = &localText
+			}
 			card.Taunt = c.Taunt
 			if c.Undying < 0 || c.Undying > engine.MaxUndying {
 				return nil, nil, nil, fmt.Errorf("%s: card %q undying %d out of range 0-%d (0 = none)", f, c.ID, c.Undying, engine.MaxUndying)
@@ -604,7 +642,8 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				card.Faction = faction
 			}
 			pool[c.ID] = card
-			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta}
+			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Loc: loc}
+			refSources = append(refSources, refSource{file: f, kind: "card", id: c.ID, loc: loc})
 		}
 		for _, t := range file.Tokens {
 			if !strings.HasSuffix(t.ID, TokenIDSuffix) || len(t.ID) == len(TokenIDSuffix) {
@@ -644,6 +683,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, fmt.Errorf("card %q environment.sacrifice_weight.id %q is not a monster card", id, sw.ID)
 			}
 		}
+	}
+	if err := resolveLoadedRefs(pool, meta, tokens, refSources); err != nil {
+		return nil, nil, nil, err
 	}
 	return pool, meta, tokens, nil
 }

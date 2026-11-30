@@ -23,6 +23,8 @@ export interface PlayerStripProps {
 	hpTarget?: boolean;
 	/** The keyboard cursor stands on the HP box. */
 	hpCursor?: boolean;
+	/** Whether `L` opens the log; its key hint goes while the log is hidden (settings). Default true. */
+	logKey?: boolean;
 }
 
 const KEY_HINTS: { keys: string; text: string }[] = [
@@ -33,7 +35,8 @@ const KEY_HINTS: { keys: string; text: string }[] = [
 ];
 
 /** A player's row: HP, whose turn it is, and either the opponent's hand count or your key hints and phase buttons. */
-export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false }: PlayerStripProps) {
+export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false, logKey = true }: PlayerStripProps) {
+	const hints = logKey ? KEY_HINTS : KEY_HINTS.filter((hint) => hint.keys !== "L");
 	return (
 		<Flex
 			as="section"
@@ -104,7 +107,7 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 					{/* Below xl the buttons leave the hint a sliver: it wraps a word per line, grows the
 					    strip and pushes the opponent's HP box (a direct-attack target) off the top. */}
 					<Text as="p" fontSize="xs" color="panel.muted" display={{ base: "none", xl: "block" }}>
-						{KEY_HINTS.map((hint, index) => (
+						{hints.map((hint, index) => (
 							<Fragment key={hint.keys}>
 								{index > 0 && " · "}
 								<Kbd size="sm">{hint.keys}</Kbd> {hint.text}

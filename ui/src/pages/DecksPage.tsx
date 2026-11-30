@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { DeckEditor, DeckList } from "@/components/decks";
 import { ConfirmDialog } from "@/components/duel";
 import { createMyDeck, deleteMyDeck, getCards, getCollection, getFactions, getKeywords, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
-import { isTyping } from "@/hooks";
-import { clearDeckDraft, deckDraftKey, ownedCounts, type OwnedCounts } from "@/utils";
+import { isTyping, useLocale } from "@/hooks";
+import { clearDeckDraft, deckDraftKey, ownedCounts, searchableCatalog, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Faction, Keyword, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
 
 export interface DecksPageApi {
@@ -39,14 +39,16 @@ const REAL_API: DecksPageApi = { getCards, getKeywords, getFactions, getCollecti
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; decks: MyDeckSummary[]; cards: Record<string, CardInfo>; owned: OwnedCounts };
+const NO_CARDS: Record<string, CardInfo> = {};
+
 type View = { kind: "list" } | { kind: "opening"; id: number } | { kind: "edit"; deck?: MyDeck };
 
 /** `Bộ deck`: the account's decks, and the editor for a new or an existing one. */
 export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: DecksPageProps) {
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
-	const [keywords, setKeywords] = useState<Keyword[]>();
-	const [factions, setFactions] = useState<Faction[]>();
+	const [rawKeywords, setKeywords] = useState<Keyword[]>();
+	const [rawFactions, setFactions] = useState<Faction[]>();
 	const [view, setView] = useState<View>({ kind: "list" });
 	const [deleting, setDeleting] = useState<MyDeckSummary>();
 	const [error, setError] = useState<string>();
@@ -102,6 +104,11 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 			alive = false;
 		};
 	}, []);
+
+	// The editor draws the catalogue in the language settings; its search still finds a card by its English name.
+	const rawCards = load.state === "ready" ? load.cards : NO_CARDS;
+	const { keywords, factions, cards: shownCards } = useLocale(rawCards, rawKeywords, rawFactions);
+	const cards = useMemo(() => searchableCatalog(shownCards, rawCards), [shownCards, rawCards]);
 
 	const refreshList = () => {
 		apiRef.current.getMyDecks().then(
@@ -215,7 +222,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 				{load.state === "ready" && view.kind === "edit" && (
 					<DeckEditor
 						key={view.deck?.id ?? "new"}
-						cards={load.cards}
+						cards={cards}
 						owned={load.owned}
 						keywords={keywords}
 						factions={factions}

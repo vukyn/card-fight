@@ -6,7 +6,7 @@ import (
 )
 
 func summonedMonster(trigger string) string {
-	return spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: " + trigger + ", text: \"Rút 1 lá.\"}]\n"
+	return spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: " + trigger + ", text: \"Rút 1 lá.\", text_en: en}]\n"
 }
 
 func TestSummonedLoadsOnMonsterOnly(t *testing.T) {

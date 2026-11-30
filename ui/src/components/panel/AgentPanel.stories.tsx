@@ -5,7 +5,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { SCENARIOS } from "@/fixtures";
 import { AgentPanel } from "@/components/panel";
 import { useAgentView } from "@/hooks";
-import type { AgentView } from "@/utils";
+import { SETTINGS_STORAGE_KEY, type AgentView } from "@/utils";
 import type { AgentItem } from "@/types";
 
 /** Pins the persisted view for a story so stories do not leak into each other. */
@@ -23,7 +23,7 @@ const STREAM = [
 const meta = {
 	title: "Panel/AgentPanel",
 	component: AgentPanel,
-	args: { status: "running", items: STREAM, onNewGame: fn(), onRestart: fn() },
+	args: { status: "running", items: STREAM, onRestart: fn() },
 	render: (args, context) => (
 		<ForceView view={(context.parameters.agentView as AgentView | undefined) ?? "advanced"}>
 			<Box w="72" p="3" bg="blackAlpha.500">
@@ -145,7 +145,8 @@ export const Toggle: Story = {
 		await expect(await canvas.findByText(/kết quả/)).toBeInTheDocument();
 		await expect(toggle).toHaveAttribute("aria-checked", "true");
 		try {
-			await expect(window.localStorage.getItem("cardfight.agentView")).toBe("advanced");
+			// The view persists inside the shared settings object.
+			await expect(JSON.parse(window.localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "{}").agentView).toBe("advanced");
 		} catch (error) {
 			if (error instanceof DOMException) return; // storage blocked: persistence is optional
 			throw error;

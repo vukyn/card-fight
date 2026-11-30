@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { duelKeyDown, duelKeysEnabled, type DuelKeyHandlers } from "./useDuelKeys";
+import { duelKeyDown, duelKeysEnabled, shortcutShown, type DuelKeyHandlers } from "./useDuelKeys";
 
 const press = (key: string, extra: Partial<KeyboardEvent> = {}) =>
 	({ key, repeat: false, defaultPrevented: false, ctrlKey: false, metaKey: false, altKey: false, target: null, preventDefault() {}, ...extra }) as unknown as KeyboardEvent;
@@ -48,6 +48,28 @@ describe("useDuelKeys", () => {
 		expect(handlers.onCursor).not.toHaveBeenCalled();
 	});
 
+	it("S opens the settings once while held", () => {
+		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
+		duelKeyDown(press("s"), handlers);
+		duelKeyDown(press("S", { repeat: true }), handlers);
+		duelKeyDown(press("s", { metaKey: true }), handlers);
+		expect(handlers.onShortcut).toHaveBeenCalledTimes(1);
+		expect(handlers.onShortcut).toHaveBeenCalledWith("S");
+		expect(handlers.onCursor).not.toHaveBeenCalled();
+	});
+
+	it("L and C do nothing while their panel is hidden", () => {
+		const all = { bubble: true, agent: true, chat: true, log: true };
+		expect(shortcutShown("L", all)).toBe(true);
+		expect(shortcutShown("C", all)).toBe(true);
+		expect(shortcutShown("L", { ...all, log: false })).toBe(false);
+		expect(shortcutShown("C", { ...all, chat: false })).toBe(false);
+		// Hiding the other panels leaves L and C alone, and no other key depends on a panel.
+		expect(shortcutShown("L", { ...all, chat: false, bubble: false, agent: false })).toBe(true);
+		expect(shortcutShown("C", { ...all, log: false })).toBe(true);
+		for (const key of ["B", "E", "T", "H", "G", "S", "Space"] as const) expect(shortcutShown(key, { bubble: false, agent: false, chat: false, log: false })).toBe(true);
+	});
+
 	it("K is not a shortcut", () => {
 		const handlers: DuelKeyHandlers = { onCursor: vi.fn(), onShortcut: vi.fn() };
 		duelKeyDown(press("k"), handlers);
@@ -72,5 +94,11 @@ describe("useDuelKeys", () => {
 		const idle = { ready: true, gone: false, confirmOpen: false, logMode: false, decisionOpen: false };
 		expect(duelKeysEnabled({ ...idle, openingOpen: true })).toBe(false);
 		expect(duelKeysEnabled({ ...idle, openingOpen: false })).toBe(true);
+	});
+
+	it("disabled while the settings dialog is open", () => {
+		const idle = { ready: true, gone: false, confirmOpen: false, logMode: false, decisionOpen: false };
+		expect(duelKeysEnabled({ ...idle, settingsOpen: true })).toBe(false);
+		expect(duelKeysEnabled({ ...idle, settingsOpen: false })).toBe(true);
 	});
 });
