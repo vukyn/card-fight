@@ -261,6 +261,26 @@ cards:
         image: sha_wujing.webp
       - style: foil
         image: sha_wujing.webp
+  - id: jade_emperor
+    no: 15
+    name: Jade Emperor
+    name_vi: Ngọc Hoàng
+    atk: 4
+    def: 8
+    rarity: legendary
+    faction: tay_du
+    cost: { sacrifice: 2 }
+    effects:
+      script: jade_emperor.lua
+      list:
+        - trigger: summoned
+          text: "có thể Triệu hồi ĐB {card:erlang_shen} hoặc {card:nezha} từ tay hoặc deck."
+          text_en: "you may Special Summon {card:erlang_shen} or {card:nezha} from your hand or deck."
+    printings:
+      - style: normal
+        image: jade_emperor.webp
+      - style: foil
+        image: jade_emperor.webp
   - id: erlang_shen
     no: 16
     name: Erlang Shen
@@ -304,6 +324,45 @@ cards:
         image: nezha.webp
       - style: foil
         image: nezha.webp
+  - id: taishang_laojun
+    no: 18
+    name: Taishang Laojun
+    name_vi: Thái Thượng Lão Quân
+    atk: 1
+    def: 4
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: taishang_laojun.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế 1 quái khác của bạn, rút 2 lá."
+          text_en: "sacrifice 1 of your other monsters, draw 2 cards."
+    printings:
+      - style: normal
+        image: taishang_laojun.webp
+      - style: foil
+        image: taishang_laojun.webp
+  - id: guanyin
+    no: 19
+    name: Guanyin
+    name_vi: Quan Âm Bồ Tát
+    atk: 2
+    def: 6
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: guanyin.lua
+      list:
+        - trigger: per_turn
+          text: "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn."
+          text_en: "Special Summon 1 Journey West monster from your graveyard."
+    printings:
+      - style: normal
+        image: guanyin.webp
+      - style: foil
+        image: guanyin.webp
   - id: heavenly_soldier
     no: 20
     name: Heavenly Soldier
@@ -380,6 +439,25 @@ cards:
         image: red_boy.webp
       - style: foil
         image: red_boy.webp
+  - id: white_bone_demon
+    no: 27
+    name: White Bone Demon
+    name_vi: Bạch Cốt Tinh
+    atk: 2
+    def: 2
+    rarity: common
+    faction: tay_du
+    effects:
+      script: white_bone_demon.lua
+      list:
+        - trigger: destroyed
+          text: "có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck."
+          text_en: "you may Special Summon 1 {card:white_bone_demon} from your deck."
+    printings:
+      - style: normal
+        image: white_bone_demon.webp
+      - style: foil
+        image: white_bone_demon.webp
   - id: minor_demon
     no: 28
     name: Minor Demon

@@ -25,12 +25,16 @@ var (
 		"sun_wukong":             {11, 7, 5, "legendary", "", true, 2, tayDuMonster},
 		"zhu_bajie":              {12, 5, 6, "epic", "", false, 0, tayDuMonster},
 		"sha_wujing":             {13, 2, 5, "common", "", false, 0, tayDuMonster},
+		"jade_emperor":           {15, 4, 8, "legendary", "", false, 0, tayDuMonster},
 		"erlang_shen":            {16, 6, 4, "epic", "", false, 0, tayDuMonster},
 		"nezha":                  {17, 4, 2, "rare", "", true, 0, tayDuMonster},
+		"taishang_laojun":        {18, 1, 4, "rare", "", false, 0, tayDuMonster},
+		"guanyin":                {19, 2, 6, "epic", "", false, 0, tayDuMonster},
 		"heavenly_soldier":       {20, 4, 2, "common", "", false, 0, tayDuMonster},
 		"five_elements_mountain": {21, 0, 0, "rare", engine.CardTypeSpell, false, 0, tayDuSpell},
 		"peach_of_immortality":   {22, 0, 0, "rare", engine.CardTypeSpell, false, 0, tayDuSpell},
 		"red_boy":                {26, 4, 1, "rare", "", false, 0, tayDuMonster},
+		"white_bone_demon":       {27, 2, 2, "common", "", false, 0, tayDuMonster},
 		"minor_demon":            {28, 2, 1, "common", "", false, 0, tayDuMonster},
 	}
 	// tayDuTokens: id -> name, ATK, DEF (printings normal + fullart).
@@ -71,6 +75,7 @@ func TestTayDuWaveData(t *testing.T) {
 	// Prices: Hiến tế on the three heavy cards, Hiện diện on the Heavenly Soldier, nothing else.
 	for id, want := range map[string]engine.Cost{
 		"sun_wukong": {Sacrifice: 2}, "zhu_bajie": {Sacrifice: 1}, "erlang_shen": {Sacrifice: 1},
+		"jade_emperor": {Sacrifice: 2}, "guanyin": {Sacrifice: 1},
 	} {
 		if pool[id].Cost != want {
 			t.Errorf("%s cost %+v, want %+v", id, pool[id].Cost, want)

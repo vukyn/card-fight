@@ -467,6 +467,17 @@
       "text": ""
     },
     {
+      "id": "guanyin",
+      "name": "Guanyin",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "gust",
       "name": "Gust",
       "effects": [
@@ -499,6 +510,17 @@
       "name": "Iron Sword",
       "effects": [],
       "text": "Quái được trang bị +2 ATK."
+    },
+    {
+      "id": "jade_emperor",
+      "name": "Jade Emperor",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "có thể Triệu hồi ĐB Erlang Shen hoặc Nezha từ tay hoặc deck."
+        }
+      ],
+      "text": ""
     },
     {
       "id": "knight_commander",
@@ -790,6 +812,17 @@
       "text": ""
     },
     {
+      "id": "taishang_laojun",
+      "name": "Taishang Laojun",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "hiến tế 1 quái khác của bạn, rút 2 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "thornbush",
       "name": "Thornbush",
       "effects": [
@@ -840,6 +873,17 @@
         {
           "trigger": "cast",
           "text": "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "white_bone_demon",
+      "name": "White Bone Demon",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "có thể Triệu hồi ĐB 1 White Bone Demon từ deck."
         }
       ],
       "text": ""

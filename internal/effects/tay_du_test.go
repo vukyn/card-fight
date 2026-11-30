@@ -64,6 +64,14 @@ func TestTayDuTextMatchesData(t *testing.T) {
 			{cards.TriggerCast, "Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá.", "Heal 4 HP. If {card:sun_wukong} is on your field: draw 2 cards."}}},
 		"red_boy": {"Red Boy", "Hồng Hài Nhi", "red_boy.lua", []eff{
 			{cards.TriggerKill, "Gây 2 sát thương cho đối thủ.", "Deal 2 damage to the opponent."}}},
+		"jade_emperor": {"Jade Emperor", "Ngọc Hoàng", "jade_emperor.lua", []eff{
+			{cards.TriggerSummoned, "có thể Triệu hồi ĐB {card:erlang_shen} hoặc {card:nezha} từ tay hoặc deck.", "you may Special Summon {card:erlang_shen} or {card:nezha} from your hand or deck."}}},
+		"taishang_laojun": {"Taishang Laojun", "Thái Thượng Lão Quân", "taishang_laojun.lua", []eff{
+			{cards.TriggerPerTurn, "hiến tế 1 quái khác của bạn, rút 2 lá.", "sacrifice 1 of your other monsters, draw 2 cards."}}},
+		"guanyin": {"Guanyin", "Quan Âm Bồ Tát", "guanyin.lua", []eff{
+			{cards.TriggerPerTurn, "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn.", "Special Summon 1 Journey West monster from your graveyard."}}},
+		"white_bone_demon": {"White Bone Demon", "Bạch Cốt Tinh", "white_bone_demon.lua", []eff{
+			{cards.TriggerDestroyed, "có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck.", "you may Special Summon 1 {card:white_bone_demon} from your deck."}}},
 		"minor_demon": {"Minor Demon", "Tiểu Yêu", "minor_demon.lua", []eff{
 			{cards.TriggerGraveyard, "Rút 1 lá.", "Draw 1 card."}}},
 	}
@@ -325,17 +333,22 @@ func TestErlangShenAttackLowersDEF(t *testing.T) {
 	if mod != (engine.AttackMod{TargetDEF: -3}) {
 		t.Fatalf("mod %+v, want TargetDEF -3 only", mod)
 	}
-	// In a game, the effect event carries the modifier and the Victim (DEF 1, floored at 0) dies.
+	// In a game, the effect event carries the modifier. A Wall in defense (DEF 8) beats Erlang Shen's
+	// ATK 6 on its own; it is destroyed only because the attack takes 3 off its DEF.
+	wall := engine.Card{ID: "wall", Name: "Wall", ATK: 1, DEF: 8}
 	deck := append([]engine.Card{free(pool, "erlang_shen")}, cardsOf(ogre, 9)...)
-	g := elfGame(t, r, deck, cardsOf(victim, 10), 30, func(p *play) {
+	g := elfGame(t, r, deck, cardsOf(wall, 10), 30, func(p *play) {
 		p.summon(0, "erlang_shen", 0)
 		p.place(0, 1, engine.StanceAttack)
 		p.do(0, "end_turn")
-		p.summonAs(1, "victim", 0, engine.StanceDefense)
+		p.summonAs(1, "wall", 0, engine.StanceDefense)
 		p.do(1, "end_turn")
 		p.do(0, "to_battle")
 		p.do(0, "attack:0:0")
 	}, func(g *engine.Game) bool { return g.View(1).Me.Field[0] == nil })
+	if d := g.View(1).Me.Discard; len(d) != 1 || d[0].ID != "wall" {
+		t.Fatalf("seat 1 graveyard %+v, want the destroyed Wall", d)
+	}
 	found := false
 	for _, e := range g.Log() {
 		if e.Type == engine.EvEffect && e.Detail == cards.TriggerAttack && strings.Contains(e.Mod, "-3") {
@@ -480,5 +493,311 @@ func TestPeachGate(t *testing.T) {
 	}
 	if draws != 2 {
 		t.Fatalf("draws %d, want 2", draws)
+	}
+}
+
+// Task 4: the decision cards (Jade Emperor, Taishang Laojun, Guanyin, White Bone Demon).
+
+// restOf is deck with the first copy of card in front and n copies of filler after it.
+func restOf(card, filler engine.Card, n int) []engine.Card {
+	return append([]engine.Card{card}, cardsOf(filler, n)...)
+}
+
+func optionIDs(g *engine.Game, seat engine.PlayerID) []string {
+	var out []string
+	for _, o := range options(g, seat) {
+		out = append(out, o.ID)
+	}
+	return out
+}
+
+// Jade Emperor, Khi được Triệu hồi thường: a private step names each card (hand or deck) that holds Erlang Shen or Nezha.
+func TestJadeEmperorSummonsFromHandOrDeck(t *testing.T) {
+	pool, r := loadReal(t)
+	jade := free(pool, "jade_emperor")
+	// Only Nezha copies besides the Emperor: one in hand, one in the deck, no Erlang Shen anywhere.
+	run := func(pick string) (*engine.Game, int, int) {
+		var handBefore, deckBefore int
+		g := elfGame(t, r, restOf(jade, pool["nezha"], 9), cardsOf(ogre, 10), 30, func(p *play) {
+			p.summon(0, "jade_emperor", 0)
+			handBefore, deckBefore = len(p.g.View(0).Me.Hand), p.g.View(0).Me.DeckCount
+		}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
+		want := []engine.ChoiceOption{{ID: "hand:nezha", Label: "Nezha từ tay"}, {ID: "deck:nezha", Label: "Nezha từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+		if d := g.View(0).Decision; !d.Private || d.Decider != 0 || d.Card.ID != "jade_emperor" || !reflect.DeepEqual(d.Options, want) {
+			t.Fatalf("decision %+v, want the Emperor's private step %+v", d, want)
+		}
+		mustApply(t, g, 0, "choose:"+pick)
+		if d := g.View(0).Decision; d == nil || d.Window != "place" || d.Card.ID != "nezha" {
+			t.Fatalf("after %s: %+v, want the engine's placement of Nezha", pick, d)
+		}
+		answerPlace(t, g, 0, 1, engine.StanceAttack)
+		if u := g.View(0).Me.Field[1]; u == nil || u.Card.ID != "nezha" || g.View(0).Decision != nil {
+			t.Fatalf("slot 1 = %+v decision %+v, want Nezha placed", u, g.View(0).Decision)
+		}
+		return g, handBefore, deckBefore
+	}
+	g, handBefore, deckBefore := run("hand:nezha")
+	if v := g.View(0); len(v.Me.Hand) != handBefore-1 || v.Me.DeckCount != deckBefore {
+		t.Fatalf("from hand: hand %d deck %d, was %d / %d", len(v.Me.Hand), v.Me.DeckCount, handBefore, deckBefore)
+	}
+	g, handBefore, deckBefore = run("deck:nezha")
+	if v := g.View(0); len(v.Me.Hand) != handBefore || v.Me.DeckCount != deckBefore-1 {
+		t.Fatalf("from deck: hand %d deck %d, was %d / %d", len(v.Me.Hand), v.Me.DeckCount, handBefore, deckBefore)
+	}
+
+	// Both targets in both zones: four picks and a skip; skip places nothing.
+	mixed := append([]engine.Card{jade}, append(cardsOf(pool["erlang_shen"], 4), cardsOf(pool["nezha"], 5)...)...)
+	g = elfGame(t, r, mixed, cardsOf(ogre, 10), 30, func(p *play) { p.summon(0, "jade_emperor", 0) },
+		func(g *engine.Game) bool { return len(optionIDs(g, 0)) == 5 })
+	want := []string{"hand:erlang_shen", "deck:erlang_shen", "hand:nezha", "deck:nezha", "skip"}
+	if got := optionIDs(g, 0); !slices.Equal(got, want) {
+		t.Fatalf("options %v, want %v", got, want)
+	}
+	mustApply(t, g, 0, "choose:skip")
+	if g.View(0).Decision != nil || g.View(0).Me.Field[1] != nil {
+		t.Fatalf("skip left decision %+v / slot 1 %+v", g.View(0).Decision, g.View(0).Me.Field[1])
+	}
+}
+
+// Ruling 4: Erlang Shen placed by the Emperor is a Special Summon, so no Celestial Hound appears.
+func TestJadeEmperorErlangShenBringsNoHound(t *testing.T) {
+	pool, r := loadReal(t)
+	g := elfGame(t, r, restOf(free(pool, "jade_emperor"), pool["erlang_shen"], 9), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "jade_emperor", 0)
+		p.do(0, "choose:hand:erlang_shen")
+		p.place(0, 1, engine.StanceAttack)
+	}, func(g *engine.Game) bool { return true })
+	units := 0
+	for i, u := range g.View(0).Me.Field {
+		if u == nil {
+			continue
+		}
+		units++
+		if u.Card.Token {
+			t.Errorf("slot %d holds token %s", i, u.Card.ID)
+		}
+	}
+	if u := g.View(0).Me.Field[1]; units != 2 || u == nil || u.Card.ID != "erlang_shen" || g.View(0).Decision != nil {
+		t.Fatalf("units %d slot 1 %+v decision %+v, want the Emperor and Erlang Shen only", units, u, g.View(0).Decision)
+	}
+}
+
+// Review Focus 2: with no Erlang Shen or Nezha anywhere the step still opens, with Bỏ qua alone.
+func TestJadeEmperorNoTargetOnlySkip(t *testing.T) {
+	pool, r := loadReal(t)
+	g := elfGame(t, r, restOf(free(pool, "jade_emperor"), ogre, 9), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "jade_emperor", 0)
+	}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
+	if d := g.View(0).Decision; !d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+		t.Fatalf("decision %+v, want a private step holding only skip", d)
+	}
+	mustApply(t, g, 0, "choose:skip")
+	if g.View(0).Decision != nil {
+		t.Fatal("decision still open after skip")
+	}
+}
+
+// Review Focus 2: a full field opens no step at all, even with targets in hand and deck.
+func TestJadeEmperorNoSlotNoStep(t *testing.T) {
+	pool, r := loadReal(t)
+	g := elfGame(t, r, restOf(free(pool, "jade_emperor"), pool["nezha"], 9), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "nezha", 0)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "nezha", 1)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "jade_emperor", 2)
+	}, func(g *engine.Game) bool { return true })
+	v := g.View(0)
+	if v.Decision != nil || v.Me.Field[2] == nil || v.Me.Field[2].Card.ID != "jade_emperor" {
+		t.Fatalf("decision %+v slot 2 %+v, want a full field and no step", v.Decision, v.Me.Field[2])
+	}
+}
+
+// Taishang Laojun, Mỗi lượt: a public pick over every other own unit (a token counts) then skip; the unit goes, 2 cards are drawn.
+func TestTaishangLaojunSacrificesAndDraws2(t *testing.T) {
+	pool, r := loadReal(t)
+	laojun := pool["taishang_laojun"]
+
+	// A Celestial Hound token (from a free Erlang Shen) is a valid victim.
+	erlang := free(pool, "erlang_shen")
+	var handBefore int
+	g := elfGame(t, r, append([]engine.Card{laojun}, cardsOf(erlang, 9)...), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "erlang_shen", 0)
+		p.place(0, 1, engine.StanceDefense)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "taishang_laojun", 2)
+		handBefore = len(p.g.View(0).Me.Hand)
+		p.do(0, "activate:field:2")
+	}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
+	d := g.View(0).Decision
+	want := []string{"slot:0", "slot:1", "skip"}
+	if d.Private || d.Decider != 0 || d.Card.ID != "taishang_laojun" || !slices.Equal(optionIDs(g, 0), want) {
+		t.Fatalf("decision %+v options %v, want a public pick %v (no slot:2, the Laojun itself)", d, optionIDs(g, 0), want)
+	}
+	mustApply(t, g, 0, "choose:slot:1")
+	v := g.View(0)
+	if v.Me.Field[1] != nil || v.Me.Field[0] == nil || len(v.Me.Hand) != handBefore+2 || len(v.Me.Discard) != 0 {
+		t.Fatalf("slot 1 %+v slot 0 %+v hand %d (was %d) discard %d, want the token gone, 2 drawn, no graveyard card",
+			v.Me.Field[1], v.Me.Field[0], len(v.Me.Hand), handBefore, len(v.Me.Discard))
+	}
+	if legalHas(g, "activate:field:2") {
+		t.Fatal("Taishang Laojun activates twice in a turn")
+	}
+
+	// A sacrificed Minor Demon's Xuống mộ draws too: 2 + 1.
+	g = elfGame(t, r, append([]engine.Card{laojun}, cardsOf(pool["minor_demon"], 9)...), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "minor_demon", 0)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "taishang_laojun", 1)
+		handBefore = len(p.g.View(0).Me.Hand)
+		p.do(0, "activate:field:1")
+		p.do(0, "choose:slot:0")
+	}, func(g *engine.Game) bool { return true })
+	if v := g.View(0); len(v.Me.Hand) != handBefore+3 || len(v.Me.Discard) != 1 || v.Decision != nil {
+		t.Fatalf("hand %d (was %d) discard %d decision %+v, want 3 drawn and the Demon in the graveyard", len(v.Me.Hand), handBefore, len(v.Me.Discard), v.Decision)
+	}
+}
+
+// Taishang Laojun alone on the field cannot activate: the once-per-turn use is never wasted.
+func TestTaishangLaojunAloneNotActivatable(t *testing.T) {
+	pool, r := loadReal(t)
+	g := elfGame(t, r, restOf(pool["taishang_laojun"], ogre, 9), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "taishang_laojun", 0)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+	}, func(g *engine.Game) bool { return true })
+	if legalHas(g, "activate:field:0") {
+		t.Fatal("a lone Taishang Laojun can activate")
+	}
+}
+
+// Guanyin, Mỗi lượt: a public pick, one option per distinct Phe Tây Du id in the graveyard, no skip; the engine places it.
+func TestGuanyinRevivesTayDu(t *testing.T) {
+	pool, r := loadReal(t)
+	g := elfGame(t, r, restOf(free(pool, "guanyin"), pool["nezha"], 9), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "nezha", 0)
+		p.do(0, "end_turn")
+		p.summon(1, "ogre", 0)
+		p.do(1, "to_battle")
+		p.do(1, "attack:0:0") // Nezha 4/2 dies
+		p.do(1, "end_turn")
+		p.summon(0, "guanyin", 1)
+		p.do(0, "activate:field:1")
+	}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
+	d := g.View(0).Decision
+	want := []engine.ChoiceOption{{ID: "nezha", Label: "Nezha"}}
+	if d.Private || d.Decider != 0 || d.Card.ID != "guanyin" || !reflect.DeepEqual(d.Options, want) {
+		t.Fatalf("decision %+v, want a public pick %+v with no skip", d, want)
+	}
+	mustApply(t, g, 0, "choose:nezha")
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || d.Card.ID != "nezha" {
+		t.Fatalf("after the pick: %+v, want the engine's placement of Nezha", d)
+	}
+	answerPlace(t, g, 0, 2, engine.StanceAttack)
+	v := g.View(0)
+	if u := v.Me.Field[2]; u == nil || u.Card.ID != "nezha" || len(v.Me.Discard) != 0 || v.Decision != nil {
+		t.Fatalf("slot 2 %+v graveyard %d decision %+v, want Nezha revived from the graveyard", u, len(v.Me.Discard), v.Decision)
+	}
+	if legalHas(g, "activate:field:1") {
+		t.Fatal("Guanyin activates twice in a turn")
+	}
+}
+
+// Review Focus 5: no activation for nothing, with a non-Tây Du monster alone in the graveyard, or with a full field.
+func TestGuanyinGateNeedsTayDuInGrave(t *testing.T) {
+	pool, r := loadReal(t)
+	guanyin := free(pool, "guanyin")
+
+	// An Ogre (no faction) in the graveyard is no target: both Ogres die in the tie.
+	g := elfGame(t, r, restOf(guanyin, ogre, 9), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "ogre", 0)
+		p.do(0, "end_turn")
+		p.summon(1, "ogre", 0)
+		p.do(1, "to_battle")
+		p.do(1, "attack:0:0")
+		p.do(1, "end_turn")
+		p.summon(0, "guanyin", 1)
+	}, func(g *engine.Game) bool { return len(g.View(0).Me.Discard) == 1 })
+	if legalHas(g, "activate:field:1") {
+		t.Fatal("Guanyin activates with only a non-Tây Du monster in the graveyard")
+	}
+
+	// A Nezha in the graveyard but every slot taken (two Nezha and Guanyin).
+	g = elfGame(t, r, restOf(guanyin, pool["nezha"], 9), cardsOf(ogre, 10), 30, func(p *play) {
+		p.summon(0, "nezha", 0)
+		p.do(0, "end_turn")
+		p.summon(1, "ogre", 0)
+		p.do(1, "to_battle")
+		p.do(1, "attack:0:0") // the first Nezha dies
+		p.do(1, "end_turn")
+		p.summon(0, "nezha", 0)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "nezha", 1)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "guanyin", 2)
+	}, func(g *engine.Game) bool { return len(g.View(0).Me.Discard) == 1 })
+	if legalHas(g, "activate:field:2") {
+		t.Fatal("Guanyin activates with a full field")
+	}
+}
+
+// White Bone Demon, Bị phá: Wolf Pup's private summon / skip step; the copy comes from the deck.
+func TestWhiteBoneDemonSummonsCopyFromDeck(t *testing.T) {
+	pool, r := loadReal(t)
+	g := pupGame(t, r, deckOf(pool["white_bone_demon"]))
+	killLast(t, g, 0)
+	v := g.View(0)
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi White Bone Demon từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	if d := v.Decision; d == nil || !d.Private || d.Decider != 0 || d.Card.ID != "white_bone_demon" || !reflect.DeepEqual(d.Options, want) {
+		t.Fatalf("decision %+v, want the private step %+v", d, want)
+	}
+	deckBefore := v.Me.DeckCount
+	mustApply(t, g, 0, "choose:summon")
+	evs := answerPlace(t, g, 0, 0, engine.StanceDefense)
+	after := g.View(0)
+	if u := after.Me.Field[0]; u == nil || u.Card.ID != "white_bone_demon" || u.Stance != engine.StanceDefense || after.Me.DeckCount != deckBefore-1 {
+		t.Fatalf("slot 0 %+v deck %d (was %d), want a Demon from the deck", after.Me.Field[0], after.Me.DeckCount, deckBefore)
+	}
+	if i := slices.IndexFunc(evs, func(e engine.Event) bool { return e.Type == engine.EvSummon }); i < 0 || evs[i].From != "deck" {
+		t.Fatalf("events %+v, want a summon from the deck", evs)
+	}
+}
+
+// With no copy left in the deck the step still opens, holding only Bỏ qua.
+func TestWhiteBoneDemonNoCopyOnlySkip(t *testing.T) {
+	pool, r := loadReal(t)
+	d := deckOf(ogre)
+	d[7] = pool["white_bone_demon"]
+	var g *engine.Game
+	for seed := int64(1); seed < 2000 && g == nil; seed++ {
+		cand, err := engine.New(engine.DefaultRuleset(), [2][]engine.Card{d, deckOf(ogre)}, seed, engine.WithEffects(r))
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, cand)
+		if cand.Current() == 0 && handIndex(cand, "white_bone_demon") >= 0 {
+			g = cand
+		}
+	}
+	if g == nil {
+		t.Fatal("no seed with seat 0 first holding the Demon")
+	}
+	mustApply(t, g, 0, fmt.Sprintf("summon:%d:0:attack", handIndex(g, "white_bone_demon")))
+	settle(t, g, 0)
+	mustApply(t, g, 1, "summon:0:0:attack")
+	mustApply(t, g, 1, "to_battle")
+	mustApply(t, g, 1, "attack:0:0")
+	if dec := g.View(0).Decision; dec == nil || !dec.Private || !reflect.DeepEqual(dec.Options, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+		t.Fatalf("decision %+v, want a private step holding only skip", dec)
+	}
+	mustApply(t, g, 0, "choose:skip")
+	if g.View(0).Decision != nil {
+		t.Fatal("decision still open after skip")
 	}
 }

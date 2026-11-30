@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 83 { // BAS 63 + MYT 10 (CRD-015, EFX-059, EFX-064) + 10 Tây Du (CRD-016 task 3)
+	if len(pool) != 87 { // BAS 63 + MYT 10 (CRD-015, EFX-059, EFX-064) + 14 Tây Du (CRD-016 tasks 3-4)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -568,8 +568,8 @@ func TestShippedCardPrices(t *testing.T) {
 		"lac_viet_warrior":    true, // CRD-015: TestLacHongWaveData (internal/cards) pins it
 		"heavenly_soldier":    true, // CRD-016: TestTayDuWaveData pins it (Hiện diện Phe Tây Du)
 	}
-	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true, "zhu_bajie": true, "erlang_shen": true} // EFX-015; Zhu Bajie, Erlang Shen CRD-016; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
-	sacrificeTwo := map[string]bool{"sylvan_sovereign": true, "sun_wukong": true}                                                                                                                   // CRD-016: Sun Wukong;                                                                                              // EFX-045
+	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true, "zhu_bajie": true, "erlang_shen": true, "guanyin": true} // EFX-015; Zhu Bajie, Erlang Shen, Guanyin CRD-016; Dragon Whelp by own
+	sacrificeTwo := map[string]bool{"sylvan_sovereign": true, "sun_wukong": true, "jade_emperor": true}                                                                                                              // EFX-045; Sun Wukong, Jade Emperor CRD-016
 	for id, card := range pool {
 		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
 			continue
