@@ -295,6 +295,17 @@
       "text": ""
     },
     {
+      "id": "flower_fruit_mountain",
+      "name": "Flower-Fruit Mountain",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Hồi 2 HP."
+        }
+      ],
+      "text": "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: hồi 2 HP."
+    },
+    {
       "id": "flowing_sand_river",
       "name": "Flowing Sand River",
       "effects": [
@@ -498,6 +509,17 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "heavenly_palace",
+      "name": "Heavenly Palace",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Đặt 1 token Heavenly Guard vào ô trống."
+        }
+      ],
+      "text": "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: đặt 1 token Heavenly Guard vào ô trống."
     },
     {
       "id": "heavenly_soldier",

@@ -440,6 +440,32 @@ cards:
         image: peach_of_immortality.webp
       - style: fullart
         image: peach_of_immortality.webp
+  - id: heavenly_palace
+    no: 23
+    name: Heavenly Palace
+    name_vi: Thiên Đình
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: tay_du
+    environment:
+      atk: 1
+      faction: tay_du
+    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: đặt 1 token {card:heavenly_guard_token} vào ô trống."
+    text_en: "All Journey West monsters on the field get +1 ATK. Once per Turn: place 1 {card:heavenly_guard_token} token on an empty slot."
+    effects:
+      script: heavenly_palace.lua
+      list:
+        - trigger: per_turn
+          text: "Đặt 1 token {card:heavenly_guard_token} vào ô trống."
+          text_en: "Place 1 {card:heavenly_guard_token} token on an empty slot."
+    printings:
+      - style: normal
+        image: heavenly_palace.webp
+      - style: foil
+        image: heavenly_palace.webp
+      - style: fullart
+        image: heavenly_palace.webp
   - id: heavens_net
     no: 24
     name: Heaven's Net
@@ -537,6 +563,32 @@ cards:
         image: minor_demon.webp
       - style: foil
         image: minor_demon.webp
+  - id: flower_fruit_mountain
+    no: 29
+    name: Flower-Fruit Mountain
+    name_vi: Hoa Quả Sơn
+    type: spell
+    spell: environment
+    rarity: rare
+    faction: tay_du
+    environment:
+      atk: 1
+      faction: tay_du
+    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: hồi 2 HP."
+    text_en: "All Journey West monsters on the field get +1 ATK. Once per Turn: heal 2 HP."
+    effects:
+      script: flower_fruit_mountain.lua
+      list:
+        - trigger: per_turn
+          text: "Hồi 2 HP."
+          text_en: "Heal 2 HP."
+    printings:
+      - style: normal
+        image: flower_fruit_mountain.webp
+      - style: foil
+        image: flower_fruit_mountain.webp
+      - style: fullart
+        image: flower_fruit_mountain.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
@@ -593,3 +645,13 @@ tokens:
         image: celestial_hound_token.webp
       - style: fullart
         image: celestial_hound_token.webp
+  - id: heavenly_guard_token
+    name: Heavenly Guard
+    name_vi: Thiên Binh Thủ Vệ
+    atk: 1
+    def: 2
+    printings:
+      - style: normal
+        image: heavenly_guard_token.webp
+      - style: fullart
+        image: heavenly_guard_token.webp

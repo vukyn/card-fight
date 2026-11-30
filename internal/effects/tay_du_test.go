@@ -79,6 +79,10 @@ func TestTayDuTextMatchesData(t *testing.T) {
 				"if the opponent attacks you directly, cancel the attack. If the attacking monster has Flying, destroy it."}}},
 		"seventy_two_transformations": {"72 Transformations", "72 Phép Thần Thông", "seventy_two_transformations.lua", []eff{
 			{cards.TriggerAttacked, "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn.", "if the attacked monster is a Journey West monster, cancel the attack."}}},
+		"heavenly_palace": {"Heavenly Palace", "Thiên Đình", "heavenly_palace.lua", []eff{
+			{cards.TriggerPerTurn, "Đặt 1 token {card:heavenly_guard_token} vào ô trống.", "Place 1 {card:heavenly_guard_token} token on an empty slot."}}},
+		"flower_fruit_mountain": {"Flower-Fruit Mountain", "Hoa Quả Sơn", "flower_fruit_mountain.lua", []eff{
+			{cards.TriggerPerTurn, "Hồi 2 HP.", "Heal 2 HP."}}},
 		"minor_demon": {"Minor Demon", "Tiểu Yêu", "minor_demon.lua", []eff{
 			{cards.TriggerGraveyard, "Rút 1 lá.", "Draw 1 card."}}},
 	}
@@ -829,5 +833,117 @@ func TestWhiteBoneDemonNoCopyOnlySkip(t *testing.T) {
 	mustApply(t, g, 0, "choose:skip")
 	if g.View(0).Decision != nil {
 		t.Fatal("decision still open after skip")
+	}
+}
+
+// ---- Environments (task 6) ----
+
+// TestHeavenlyPalaceAuraAndToken: +1 ATK to both sides' Tây Du monsters (never a token), and Mỗi lượt
+// places a Heavenly Guard through the engine's placement steps; the token wears the environment's printing.
+func TestHeavenlyPalaceAuraAndToken(t *testing.T) {
+	pool, r := loadReal(t)
+	for _, tc := range []struct{ printing, want string }{{"fullart", "fullart"}, {"foil", "normal"}, {"normal", "normal"}} {
+		t.Run(tc.printing, func(t *testing.T) {
+			palace := pool["heavenly_palace"]
+			palace.Printing = tc.printing
+			soldier := free(pool, "heavenly_soldier")
+			g := elfGame(t, r, append([]engine.Card{palace, soldier}, cardsOf(ogre, 10)...), append([]engine.Card{free(pool, "red_boy")}, cardsOf(ogre, 11)...), 30, func(p *play) {
+				needHand(p, "heavenly_palace", "heavenly_soldier")
+				p.summon(0, "heavenly_soldier", 0)
+				p.cast(0, "heavenly_palace")
+				p.do(0, "end_turn")
+				p.summon(1, "red_boy", 0)
+				p.do(1, "end_turn")
+			}, always)
+			v := g.View(0)
+			if u := v.Me.Field[0]; u == nil || u.ATKAura != 1 {
+				t.Fatalf("own Tây Du soldier %+v, want aura 1", u)
+			}
+			if u := v.Opponent.Field[0]; u == nil || u.ATKAura != 1 {
+				t.Fatalf("opponent's Red Boy %+v, want aura 1", u)
+			}
+			mustApply(t, g, 0, "activate:env")
+			if d := g.View(0).Decision; d == nil || d.Window != "place" || d.Card.ID != "heavenly_guard_token" {
+				t.Fatalf("decision %+v, want the Heavenly Guard's placement", g.View(0).Decision)
+			}
+			answerPlace(t, g, 0, 2, engine.StanceDefense)
+			u := g.View(0).Me.Field[2]
+			if u == nil || u.Card.ID != "heavenly_guard_token" || !u.Card.Token || u.Card.ATK != 1 || u.Card.DEF != 2 ||
+				u.Stance != engine.StanceDefense || u.ATKAura != 0 || u.Card.Printing != tc.want {
+				t.Fatalf("slot 2 = %+v, want a Heavenly Guard 1/2 in defense, no aura, printing %q", u, tc.want)
+			}
+			if legalHas(g, "activate:env") || !g.View(0).Me.EnvActivated {
+				t.Fatal("the Palace activates twice in a turn")
+			}
+		})
+	}
+}
+
+// Review Focus 3: with a full field the activation is not listed, so a use is never wasted.
+func TestHeavenlyPalaceFullFieldNotActivatable(t *testing.T) {
+	pool, r := loadReal(t)
+	card := pool["heavenly_palace"]
+	if !r.CanActivate(&recAPI{maxField: 3, ownField: make([]engine.FieldUnit, 2)}, 0, card) {
+		t.Fatal("gate closed with a free slot")
+	}
+	if r.CanActivate(&recAPI{maxField: 3, ownField: make([]engine.FieldUnit, 3)}, 0, card) {
+		t.Fatal("gate open with a full field")
+	}
+	g := elfGame(t, r, append([]engine.Card{pool["heavenly_palace"]}, cardsOf(ogre, 10)...), cardsOf(ogre, 11), 30, func(p *play) {
+		needHand(p, "heavenly_palace")
+		p.summon(0, "ogre", 0)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "ogre", 1)
+		p.do(0, "end_turn")
+		p.do(1, "end_turn")
+		p.summon(0, "ogre", 2)
+		p.cast(0, "heavenly_palace")
+	}, always)
+	if legalHas(g, "activate:env") {
+		t.Fatal("activation legal with a full field")
+	}
+}
+
+func TestFlowerFruitMountainHeals2(t *testing.T) {
+	pool, r := loadReal(t)
+	card := pool["flower_fruit_mountain"]
+	api := &recAPI{}
+	r.OnActivate(api, 0, card, "per_turn")
+	if !slices.Equal(api.healed, []int{2}) || api.offers != 0 {
+		t.Fatalf("healed %v offers %d, want [2] and no decision", api.healed, api.offers)
+	}
+	g := elfGame(t, r, append([]engine.Card{pool["flower_fruit_mountain"]}, cardsOf(ogre, 10)...), append([]engine.Card{brute}, cardsOf(ogre, 10)...), 30, func(p *play) {
+		needHand(p, "flower_fruit_mountain")
+		p.do(0, "end_turn")
+		p.summon(1, "brute", 0)
+		p.do(1, "to_battle")
+		p.do(1, "attack:0:direct")
+		p.do(1, "end_turn")
+		p.cast(0, "flower_fruit_mountain")
+	}, always)
+	hp := hpOf(g)
+	if hp >= 30 {
+		t.Fatalf("hp %d, want a wounded seat", hp)
+	}
+	evs := mustApply(t, g, 0, "activate:env")
+	if n, ok := healAmount(evs); !ok || n != 2 || hpOf(g) != hp+2 || g.View(0).Decision != nil {
+		t.Fatalf("heal %d (%v), hp %d from %d, decision %+v", n, ok, hpOf(g), hp, g.View(0).Decision)
+	}
+}
+
+// The gate: at full HP the activation is not listed (a use is never wasted).
+func TestFlowerFruitMountainGateAtFullHP(t *testing.T) {
+	pool, r := loadReal(t)
+	card := pool["flower_fruit_mountain"]
+	if r.CanActivate(&recAPI{hp: 30, maxHP: 30}, 0, card) || !r.CanActivate(&recAPI{hp: 29, maxHP: 30}, 0, card) {
+		t.Fatal("gate must be closed at full HP and open with 1 HP missing")
+	}
+	g := elfGame(t, r, append([]engine.Card{pool["flower_fruit_mountain"]}, cardsOf(ogre, 10)...), cardsOf(ogre, 11), 30, func(p *play) {
+		needHand(p, "flower_fruit_mountain")
+		p.cast(0, "flower_fruit_mountain")
+	}, always)
+	if legalHas(g, "activate:env") {
+		t.Fatal("activation listed at full HP")
 	}
 }

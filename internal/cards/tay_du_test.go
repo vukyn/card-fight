@@ -34,8 +34,10 @@ var (
 		"heavenly_soldier":            {20, 4, 2, "common", "", false, 0, tayDuMonster},
 		"five_elements_mountain":      {21, 0, 0, "rare", engine.CardTypeSpell, false, 0, tayDuSpell},
 		"peach_of_immortality":        {22, 0, 0, "rare", engine.CardTypeSpell, false, 0, tayDuSpell},
+		"heavenly_palace":             {23, 0, 0, "epic", engine.CardTypeSpell, false, 0, tayDuSpell},
 		"heavens_net":                 {24, 0, 0, "rare", engine.CardTypeTrap, false, 0, tayDuSpell},
 		"seventy_two_transformations": {25, 0, 0, "rare", engine.CardTypeTrap, false, 0, tayDuSpell},
+		"flower_fruit_mountain":       {29, 0, 0, "rare", engine.CardTypeSpell, false, 0, tayDuSpell},
 		"red_boy":                     {26, 4, 1, "rare", "", false, 0, tayDuMonster},
 		"white_bone_demon":            {27, 2, 2, "common", "", false, 0, tayDuMonster},
 		"minor_demon":                 {28, 2, 1, "common", "", false, 0, tayDuMonster},
@@ -44,6 +46,7 @@ var (
 	tayDuTokens = map[string][3]any{
 		"monkey_clone_token":    {"Monkey Clone", 2, 1},
 		"celestial_hound_token": {"Celestial Hound", 2, 1},
+		"heavenly_guard_token":  {"Heavenly Guard", 1, 2},
 	}
 )
 
@@ -95,6 +98,15 @@ func TestTayDuWaveData(t *testing.T) {
 		}
 		if _, inPool := pool[id]; inPool {
 			t.Errorf("token %s is in the pool", id)
+		}
+	}
+
+	// Both environments: +1 ATK to Tây Du monsters, one Mỗi lượt effect, and the token sits in tokens.
+	for _, id := range []string{"heavenly_palace", "flower_fruit_mountain"} {
+		c := pool[id]
+		if c.Spell != engine.SpellEnvironment || c.Environment.ATK != 1 || c.Environment.Faction != "tay_du" ||
+			len(c.Effects) != 1 || c.Effects[0].Trigger != TriggerPerTurn {
+			t.Errorf("%s environment %+v effects %+v", id, c.Environment, c.Effects)
 		}
 	}
 

@@ -59,6 +59,7 @@ func TestFactionLoaded(t *testing.T) {
 		"red_boy": "tay_du", "minor_demon": "tay_du",
 		"jade_emperor": "tay_du", "taishang_laojun": "tay_du", "guanyin": "tay_du", "white_bone_demon": "tay_du",
 		"flowing_sand_river": "tay_du", "heavens_net": "tay_du", "seventy_two_transformations": "tay_du", // the traps
+		"heavenly_palace": "tay_du", "flower_fruit_mountain": "tay_du", // the environments
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {
