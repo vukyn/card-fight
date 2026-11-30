@@ -59,11 +59,8 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 **3. Cổ Loa** (Nỏ Thần's direct damage grows each turn; Mị Châu and Trọng Thủy bring the betrayal)
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Divine Crossbow / Nỏ Thần | continuous spell · epic | Không hết hạn; chỉ 1 Nỏ Thần trên sân của bạn. Đầu lượt của bạn: +1 Lẫy (tối đa 5). Mỗi lượt: gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1. | `EFX-062` |
-| An Duong Vuong / An Dương Vương | monster · legendary · 6/6 · Hiến tế 2 | Trên sân: Nỏ Thần gây thêm 2 sát thương. Bị phá: Triệu hồi ĐB Thần Kim Quy từ deck. | `EFX-062` |
-| Golden Turtle / Thần Kim Quy | monster · rare · 2/5 | Khiêu khích. Mỗi lượt: +1 Lẫy cho Nỏ Thần của bạn. | `EFX-062` |
 | Cao Lo / Cao Lỗ | monster · rare · 3/3 | Khi được Triệu hồi thường: lấy Nỏ Thần từ deck lên tay. | `EFX-058` |
-| My Chau / Mị Châu | monster · rare · 1/4 | Trên sân: Nỏ Thần gây thêm 2 sát thương, nhưng đối thủ được xem các lá úp của bạn. Bị phá: để lại token Ngọc Trai (Pearl, 0/2). | `EFX-062`, `EFX-063` |
+| My Chau / Mị Châu | monster · rare · 1/4 | Trên sân: Nỏ Thần gây thêm 2 sát thương, nhưng đối thủ được xem các lá úp của bạn. Bị phá: để lại token Ngọc Trai (Pearl, 0/2). | `EFX-063` |
 | Trong Thuy / Trọng Thủy | monster · epic · 4/3 | Chỉ Triệu hồi thường lên sân đối thủ; đối thủ điều khiển. Đầu lượt của bạn: lấy ngẫu nhiên 1 lá trên tay đối thủ về tay bạn. Rời sân: bạn rút 1 lá. | `RUL-021` |
 
 **4. Phù Đổng** (monsters that grow turn by turn)

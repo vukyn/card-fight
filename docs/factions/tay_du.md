@@ -52,13 +52,12 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 | White Dragon Horse / Bạch Long Mã | monster · rare · 3/2 · Hiện diện ("Tang Sanzang") | Bay. | `EFX-056` (deferred out of `CRD-016`: its Hiện diện names Tang Sanzang) |
 | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | equip · epic | Chỉ gắn cho quái Phe Tây Du: +2 ATK; gắn cho Tôn Ngộ Không thì +4. | `EFX-056` |
 | Golden Headband / Vòng Kim Cô | equip · rare | Gắn lên 1 quái đối thủ: −2 ATK (không dưới 0). Khi bạn có Đường Tăng trên sân, quái đó không tấn công được. | `EFX-068` |
-| Eighty-One Tribulations / 81 Kiếp Nạn | continuous spell · epic | Mỗi khi 1 quái Phe Tây Du của bạn bị phá: +1 Nạn. Đủ 9 Nạn: rút 3 lá, rồi phép này vào mộ. | `EFX-062`, `EFX-069` |
+| Eighty-One Tribulations / 81 Kiếp Nạn | continuous spell · epic | Mỗi khi 1 quái Phe Tây Du của bạn bị phá: +1 Nạn. Đủ 9 Nạn: rút 3 lá, rồi phép này vào mộ. | `EFX-069` |
 
 **2. Thiên Đình** (strong monsters, costly, lock the opponent)
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
 | Taishang Laojun / Thái Thượng Lão Quân | monster · rare · 1/4 | Khi được Triệu hồi thường: lấy Lò Luyện Đan từ deck lên tay. (Mỗi lượt: hiến tế 1 quái khác của bạn, rút 2 lá: shipped, `CRD-016`, MYT 18.) | `EFX-058` (the search only) |
-| Alchemy Furnace / Lò Luyện Đan | continuous spell · epic · 3 turns | Cuối lượt của bạn: +1 Kim Đan (tối đa 3). Mỗi lượt: dùng 1 Kim Đan, hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt. | `EFX-062` (incl. a timed +ATK from an activation) |
 | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | trap · rare | Khi đối thủ Triệu hồi thường: lật ngửa mọi lá úp của đối thủ (nhìn thấu yêu quái). | `EFX-063` |
 | 72 Transformations / 72 Phép Thần Thông | trap · rare | Nếu là Tôn Ngộ Không: đặt thêm 1 token Khỉ Phân Thân. (The cancel for a Phe Tây Du target shipped, `CRD-016`, MYT 25.) | `EFX-070` (the token only) |
 
