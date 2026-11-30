@@ -113,6 +113,9 @@ first: those are where repeats were found.
 | Thu hồi the attacker to its owner's deck | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | planned `CRD-013` |
 | when your monster dies in battle, destroy its killer (trap on an own battle destroy, window before Bị phá) | Promise / Lời Hẹn Ước | Lạc Hồng | shipped (`EFX-064`) |
 | a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`; Heaven's Net `CRD-016`), Poisoned Apple planned |
+| one trap answering an attack and any opponent chain link (`attacked` + `opp_effect`, one script) | Guardian Veil, Warding Charm | — | shipped (`EFX-055`) |
+| turn ward: your monsters cannot be destroyed this turn (battle and effects; the attack still happens; Hiến tế, Tự huỷ, Thu hồi still remove) | Guardian Veil / Màn Chắn Thiêng | — | shipped (`EFX-055`) |
+| turn ward: you take no damage this turn (battle and effects; HP costs are not damage) | Warding Charm / Bùa Hộ Thân | — | shipped (`EFX-055`) |
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
 | summon trap: put to sleep (Phòng thủ + lock) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | planned `CRD-011` |
 | summon trap: reveal the opponent's face-down cards | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | planned `CRD-013` |
