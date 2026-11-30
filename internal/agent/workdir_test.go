@@ -1124,3 +1124,25 @@ func TestPromptTayDu(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptWards (EFX-055 cards 3 and 4): the agent learns both ward traps, that they fire from
+// either window, how long they last and what they do not block.
+func TestPromptWards(t *testing.T) {
+	m := newTestMatch(t, "m-wards")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Guardian Veil", "`guardian_veil`", "Warding Charm", "`warding_charm`", "cả hai cửa sổ", "hết lượt đó",
+		"Lượt này, quái của bạn không bị phá huỷ.", "Lượt này, bạn không nhận sát thương.", "phí HP tự trả", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

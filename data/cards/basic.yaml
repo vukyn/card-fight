@@ -1299,6 +1299,50 @@ cards:
         image: sealing_rune.webp
       - style: fullart
         image: sealing_rune.webp
+  - id: guardian_veil
+    no: 64
+    name: Guardian Veil
+    name_vi: Màn Chắn Thiêng
+    type: trap
+    rarity: rare
+    effects:
+      script: guardian_veil.lua
+      list:
+        - trigger: attacked
+          text: "Lượt này, quái của bạn không bị phá huỷ."
+          text_en: "This turn, your monsters cannot be destroyed."
+        - trigger: opp_effect
+          text: "Lượt này, quái của bạn không bị phá huỷ."
+          text_en: "This turn, your monsters cannot be destroyed."
+    printings:
+      - style: normal
+        image: guardian_veil.webp
+      - style: foil
+        image: guardian_veil.webp
+      - style: fullart
+        image: guardian_veil.webp
+  - id: warding_charm
+    no: 65
+    name: Warding Charm
+    name_vi: Bùa Hộ Thân
+    type: trap
+    rarity: rare
+    effects:
+      script: warding_charm.lua
+      list:
+        - trigger: attacked
+          text: "Lượt này, bạn không nhận sát thương."
+          text_en: "This turn, you take no damage."
+        - trigger: opp_effect
+          text: "Lượt này, bạn không nhận sát thương."
+          text_en: "This turn, you take no damage."
+    printings:
+      - style: normal
+        image: warding_charm.webp
+      - style: foil
+        image: warding_charm.webp
+      - style: fullart
+        image: warding_charm.webp
 tokens:
   - id: slime_token
     name: Baby Slime
