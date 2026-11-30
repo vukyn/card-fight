@@ -153,6 +153,20 @@ export const AttackLocked: Story = {
 	},
 };
 
+/** EFX-072: a unit whose attack condition is unmet shows a "Đang ngủ" pill and says so to a screen reader. */
+export const AttackAsleep: Story = {
+	args: {
+		units: [{ ...unit("knight", "attack"), attack_asleep: true }, unit("archer", "attack")],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-attack-asleep]")).toHaveLength(1);
+		await expect(canvas.getByText("Đang ngủ")).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 1, Knight.*Đang ngủ: chưa tấn công được/)).toBeInTheDocument();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /** EFX-055: a unit wearing Arcane Ward shows a "Miễn phá" pill; one also locked shows both. */
 export const EffectImmune: Story = {
 	args: {

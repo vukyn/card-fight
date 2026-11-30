@@ -73,6 +73,7 @@ describe("describeEvent", () => {
 		["reveal mine (EFX-055)", ev({ type: "reveal", player: 0, card: slime, detail: "0" }), 0, "Bạn lật lá đầu deck: Slime"],
 		["reveal theirs (EFX-055)", ev({ type: "reveal", player: 1, card: slime, detail: "1" }), 0, "Claude lật lá đầu deck: Slime"],
 		["search (EFX-055)", ev({ type: "search", player: 0, card: slime }), 0, "Bạn lấy Slime từ deck lên tay"],
+		["create (EFX-065)", ev({ type: "create", player: 0, card: slime }), 0, "Bạn tạo 1 lá Slime trên tay"],
 		["ward (EFX-055)", ev({ type: "ward", player: 1, card: slime, slot: 0 }), 0, "Slime miễn phá huỷ bởi hiệu ứng: không bị phá"],
 		["turn ward keeps a unit", ev({ type: "ward", player: 1, card: slime, slot: 0, detail: "turn" }), 0, "Slime không bị phá (lượt này)"],
 		["turn ward on damage, mine", ev({ type: "ward", player: 0, amount: 4, detail: "damage" }), 0, "Bạn không nhận 4 sát thương"],

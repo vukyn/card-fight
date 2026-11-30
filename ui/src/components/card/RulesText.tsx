@@ -41,7 +41,7 @@ export function RulesText({ card, keywords, factions, tone = "dark" }: RulesText
 		const label = `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`;
 		items.push(keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label);
 	}
-	for (const flag of flagLines(card, keywords)) {
+	for (const flag of flagLines(card, keywords, factions)) {
 		const keyword = find(flag.id);
 		items.push(keyword ? <KeywordChip keyword={keyword}>{flag.text}</KeywordChip> : flag.text);
 	}

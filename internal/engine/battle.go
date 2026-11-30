@@ -180,8 +180,8 @@ func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
 	g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
-	if c.Token {
-		return
+	if c.Token || c.Created {
+		return // a token or a created card (EFX-065) vanishes
 	}
 	g.discard[owner] = append(g.discard[owner], c)
 	if g.effects != nil && !g.over && c.HasTrigger("destroyed") && g.effects.Handles(c.ID) {
@@ -216,6 +216,9 @@ func (g *Game) kill(p PlayerID, ai int, atkUnit *Unit) {
 // trigger is "graveyard". Every route to the graveyard goes through here (destroy appends and
 // raises itself, to raise Bị phá in between).
 func (g *Game) toGraveyard(owner PlayerID, c Card) {
+	if c.Created {
+		return // a created card (EFX-065) vanishes instead: no discard, no Xuống mộ
+	}
 	g.discard[owner] = append(g.discard[owner], c)
 	g.raiseGraveyard(owner, c)
 }

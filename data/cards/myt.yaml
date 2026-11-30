@@ -882,6 +882,25 @@ cards:
         image: alchemy_furnace.webp
       - style: fullart
         image: alchemy_furnace.webp
+  - id: lang_lieu
+    no: 43
+    name: Lang Lieu
+    name_vi: Lang Liêu
+    atk: 2
+    def: 3
+    rarity: common
+    faction: lac_hong
+    effects:
+      script: lang_lieu.lua
+      list:
+        - trigger: summoned
+          text: "Thêm 1 lá {card:square_rice_cake} vào tay. Lá này biến mất khi rời tay."
+          text_en: "Add 1 {card:square_rice_cake} to your hand. It vanishes when it leaves your hand."
+    printings:
+      - style: normal
+        image: lang_lieu.webp
+      - style: foil
+        image: lang_lieu.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

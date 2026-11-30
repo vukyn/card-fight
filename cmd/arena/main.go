@@ -94,6 +94,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	runner.SetCards(pool) // ctx.create_card copies from the pool (EFX-065)
 	series, err := cards.LoadSeries(filepath.Join(*data, "cards"))
 	if err != nil {
 		log.Fatal(err)

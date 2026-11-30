@@ -34,6 +34,9 @@ type Card struct {
 	// Token marks a card an effect created. A destroyed token vanishes instead of going to
 	// the discard, and it never triggers an effect.
 	Token bool `json:"token,omitempty"`
+	// Created marks a card an effect created into a hand (EFX-065, ctx.create_card). It never
+	// reaches the graveyard or a deck: wherever it would, it vanishes, like a token.
+	Created bool `json:"created,omitempty"`
 	// Cost is what summoning the card costs besides the summon itself (zero: free).
 	Cost Cost `json:"cost,omitzero"`
 	// SelfDestruct lists the conditions that destroy the card on the field, in data order.
@@ -50,6 +53,9 @@ type Card struct {
 	// NoSpecialSummon (RUL-016) keeps the card out of every Triệu hồi ĐB (summon_card,
 	// summon_self): it reaches the field only by a Triệu hồi thường, its cost paid.
 	NoSpecialSummon bool `json:"no_special_summon,omitempty"`
+	// AttackNeeds (EFX-072) lets the unit attack only while another unit on its owner's field
+	// matches (Presence.Matches, as Hiện diện); nil = no condition.
+	AttackNeeds *Presence `json:"attack_needs,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
 	// Text is the display rules text of an equip or environment spell (they have no effects).
@@ -383,6 +389,8 @@ type Unit struct {
 	AttackLockTurn int `json:"-"`
 	// AttackLocked marks a unit whose attack lock is active, set only on view copies (Game.side).
 	AttackLocked bool `json:"attack_locked,omitempty"`
+	// AttackAsleep marks a unit whose AttackNeeds is unmet (EFX-072), set only on view copies.
+	AttackAsleep bool `json:"attack_asleep,omitempty"`
 	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like
 	// ATKBonus they belong to the unit and are lost when it leaves the field.
 	Counters map[string]int `json:"-"`
@@ -539,6 +547,7 @@ const (
 	EvProtect      EventType = "protect"       // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
 	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
+	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
 	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
 	EvReveal       EventType = "reveal"        // an effect revealed one of the player's top deck cards to both (EFX-055); Detail its position, 0 = top
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand, or into its owner's deck (Detail "deck", followed by a shuffle); a token vanishes (Detail "token"); Slot the slot it left

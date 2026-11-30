@@ -262,6 +262,24 @@ Raised 2026-11-29 (`EFX-060`) and 2026-11-30 (`EFX-073`) out of `CRD-010` and `C
 - **Builder calls.** The cards were renumbered MYT 39-42 because `EFX-071` took 38; Nỏ Thần's +2 from An Dương Vương is read from the owner's own units by name (not through a spell hook); An Dương Vương's Trên sân hook returns 0 (the bonus is only read by the crossbow); damage from a zone hook is capped at 99 (9 elsewhere); Lò Luyện Đan's builder text is "Tồn tại tối đa 3 lượt."; one activation per zone per turn (a second copy of a spell has its own mark). Mị Châu still waits on `EFX-063`, 81 Kiếp Nạn on `EFX-069`.
 - **Guards.** `internal/engine/spell_counters_test.go`, `internal/engine/zone_review_test.go`, `internal/effects/v45_api_test.go`, `internal/effects/spell_counter_cards_test.go`, `internal/cards/continuous_effects_test.go`, `TestZoneCountersInAgentView` (`internal/mcpserver`), `TestPromptSpellCounters` (`internal/agent`), the vitest zone cases and the `Board/SpellZone` stories.
 
+## `EFX-065`
+
+**An effect can create a card into a hand, and a created card vanishes instead of reaching the graveyard or a deck: Lua API v46 and Lang Lieu.** Raised 2026-11-29 out of `CRD-010` (Lang Liêu makes a Bánh Chưng), built and closed 2026-12-01 together with `EFX-072` (spec `docs/superpowers/specs/2026-11-30-created-cards-attack-needs-design.md`, plan `docs/superpowers/plans/2026-11-30-created-cards-attack-needs.md`).
+
+- **What shipped.** `ctx.create_card(id)` (hooks where `draw` is allowed), `EffectAPI.CreateInHand`, `Card.Created`, the public `create` event (hand_idx owner-only), the vanish in `toGraveyard`, `destroy` and a Thu hồi to the deck, `Runner.SetCards`. Lang Lieu (`lang_lieu`, MYT 43, common 2/3 Phe Lạc Hồng), art on `normal` + `foil`. UI badge "Tạo ra", log line, hand flight; prompt; HowToPlay.
+- **Owner decisions.** A created card vanishes like a token (2026-11-30: "biến mất"); the card text reads "Lá này biến mất khi rời tay".
+- **Builder calls.** The created copy is placed at a random hand position (Wayfinding's rule) and is public through the event; the copy carries no printing of its own (the default look). The "Tạo ra" badge reuses the "Đang ngủ" pill colours.
+- **Guards.** `internal/engine/created_test.go`, `internal/effects/create_card_test.go`, `TestLangLieuCreatesCakeThatVanishes`, `TestPromptCreatedAndAsleep`, the vitest `create` cases, story `Board/Hand` `CreatedCard`.
+
+## `EFX-072`
+
+**A monster can be kept from attacking until a matching card stands on its owner's field (`attack_needs`, card data).** Raised 2026-11-30 out of `CRD-011` (Sleeping Beauty), built and closed 2026-12-01 with `EFX-065` (same spec).
+
+- **What shipped.** Monster YAML `attack_needs: {name | contains | faction}` (Hiện diện's parser and matcher), `Card.AttackNeeds`, `attackAsleep` read by `attackActions`, the view flag `attack_asleep`, `/api/cards` `attack_needs`; UI "Đang ngủ" pill and the chip "Chỉ tấn công khi có X trên sân của bạn"; prompt; HowToPlay.
+- **Owner decisions.** Card data, not a Lua gate (2026-11-30); Sleeping Beauty ships with `CRD-017`, not here.
+- **Builder calls.** The unit never satisfies its own condition; a token counts by name, as Hiện diện. `parsePresence`'s messages now name the full key (`cost.presence`, `attack_needs`).
+- **Guards.** `internal/cards/attack_needs_test.go`, `internal/engine/attack_needs_test.go`, the `rulesLines` case, story `Board/FieldRow` `AttackAsleep`.
+
 ## `EFX-071`
 
 **An environment can carry a turn-start effect, at its owner's turn start (`turn_start`) or the opponent's (`opp_turn_start`, Đầu lượt của đối thủ): Lua API v43 and Flaming Mountains.** Raised 2026-11-30 out of `CRD-013` (Hoả Diệm Sơn), built and closed 2026-11-30 (spec `docs/superpowers/specs/2026-11-30-env-turn-start-design.md`, plan `docs/superpowers/plans/2026-11-30-env-turn-start.md`).

@@ -73,7 +73,7 @@ export function costSuffix(part: CostPart): string {
 const afterAttackPrefix = (label: string): string => (label === "Recall" ? "After attacking: " : "Sau khi tấn công: ");
 
 /** The engine-rule keywords a card carries as data, in display order: Khiêu khích, Bất tử (N), Thu hồi. */
-export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: string; text: string }[] {
+export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): { id: string; text: string }[] {
 	const out: { id: string; text: string }[] = [];
 	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
 	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
@@ -81,6 +81,9 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
 	if (card.recall) out.push({ id: "recall", text: `${afterAttackPrefix(keywordLabel("recall", keywords))}${keywordLabel("recall", keywords)}` });
 	// RUL-016: no keyword of its own; the Triệu hồi thường term explains it.
 	if (card.no_special_summon) out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
+	// EFX-072: no keyword of its own.
+	const needs = matchText(card.attack_needs, factions);
+	if (needs) out.push({ id: "attack_needs", text: `Chỉ tấn công khi có ${needs} trên sân của bạn` });
 	return out;
 }
 
@@ -116,7 +119,7 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 	if (parts.length > 0) {
 		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`).join(" · "));
 	}
-	lines.push(...flagLines(card, keywords).map((flag) => flag.text));
+	lines.push(...flagLines(card, keywords, factions).map((flag) => flag.text));
 	if (card.self_destruct && card.self_destruct.length > 0) {
 		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");
 		lines.push(`${keywordLabel("self_destruct", keywords)}: ${conditions}`);
@@ -142,6 +145,7 @@ export function hasRules(card: Card): boolean {
 		!!card.undying ||
 		!!card.recall ||
 		!!card.no_special_summon ||
+		!!card.attack_needs ||
 		costParts(card).length > 0 ||
 		!!card.self_destruct?.length ||
 		hasEffectBody(card) ||

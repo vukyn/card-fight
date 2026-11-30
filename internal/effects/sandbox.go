@@ -161,6 +161,11 @@ import (
 // decision 2026-12-01: a monster's per_turn / from_graveyard, an environment's and a spell zone's).
 // ctx.boost also works in on_choice of a per_turn decision.
 
+// Lua API v46 (EFX-065): v45 plus ctx.create_card(id), in every hook where draw is allowed: a
+// Created copy of the pool card id (never a token) lands at a random position of the owner's hand
+// (a public create event, hand_idx owner-only); a created card vanishes wherever it would reach
+// the graveyard or a deck. Returns the hand index.
+
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
 // on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of
@@ -252,7 +257,7 @@ func newState() *lua.LState {
 // through api; the ones a hook may not use raise a script error. trigger is the effect the
 // call runs for (for a choice hook, the effect that offered): it sets ctx.trigger and keys the
 // permissions that depend on the effect rather than the hook.
-func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
+func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card) *lua.LTable {
 	c := L.NewTable()
 	c.RawSetString("id", lua.LString(card.ID))
 	c.RawSetString("name", lua.LString(card.Name))
@@ -483,7 +488,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 				L.RaiseError("summon_token: card must be a table {id}, got %s", L.Get(2).Type().String())
 			}
 			id := stringField(L, "summon_token", t, "id")
-			def, known := tokens[id]
+			def, known := lib.tokens[id]
 			if !known {
 				L.RaiseError("summon_token: unknown token id %q", id)
 			}
@@ -508,7 +513,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		}
 		// Only id is read: the name, stats and look come from the token data.
 		id := stringField(L, "summon_token", t, "id")
-		def, known := tokens[id]
+		def, known := lib.tokens[id]
 		if !known {
 			L.RaiseError("summon_token: unknown token id %q", id)
 		}
@@ -935,6 +940,27 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}
 	ctx.RawSetString("mill", deckMove("mill", api.Mill))
 	ctx.RawSetString("search", deckMove("search", api.Search))
+	// create_card(id) (v46, EFX-065): a Created copy of a pool card into the owner's hand, where draw is allowed.
+	ctx.RawSetString("create_card", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "create_card(id)", 1)
+		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {
+			L.RaiseError("create_card is not allowed in %s", shown)
+		}
+		id, ok := L.Get(1).(lua.LString)
+		if !ok {
+			L.RaiseError("create_card: id must be a string")
+		}
+		c, known := lib.cards[string(id)]
+		if !known || c.Token {
+			L.RaiseError("create_card: %q is not a card of the pool", string(id))
+		}
+		idx, err := api.CreateInHand(c)
+		if err != nil {
+			L.RaiseError("create_card: %v", err)
+		}
+		L.Push(lua.LNumber(idx))
+		return 1
+	}))
 	// deck_count() (v33): the owner's deck size, read-only, every hook.
 	ctx.RawSetString("deck_count", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "deck_count()", 0)

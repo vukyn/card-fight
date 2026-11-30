@@ -133,6 +133,8 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				effects.push({ kind: "draw", owner, card: owner === "me" ? entry.card : undefined });
 				break;
 			case "search":
+			case "create":
+				// A created card (EFX-065) flies in like a searched one.
 				// A searched card flies into the hand like a draw, face up for both: the event shows it (EFX-055).
 				// It lands at a random place, like a Thu hồi return: `hand_idx`, sent only to its owner (EFX-021).
 				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx });

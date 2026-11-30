@@ -92,6 +92,7 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 			c.TauntGranted = !u.Card.Taunt && g.effectiveTaunt(p, i)
 			c.EffectImmune = g.effectImmune(p, i)
 			c.AttackLocked = g.attackLocked(u)
+			c.AttackAsleep = g.attackAsleep(p, i)
 			c.Counters = nil
 			c.CounterView = counterViews(u.Counters)
 			s.Field[i] = &c
@@ -160,7 +161,7 @@ func ViewEvents(evts []Event, viewer PlayerID) []Event {
 			c := blankTrap()
 			e.Card = &c
 		}
-		if (e.Type == EvReturn || e.Type == EvSearch) && e.Player != viewer {
+		if (e.Type == EvReturn || e.Type == EvSearch || e.Type == EvCreate) && e.Player != viewer {
 			e.HandIdx = nil
 		}
 		out[i] = e
