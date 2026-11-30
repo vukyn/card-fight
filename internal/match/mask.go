@@ -2,6 +2,8 @@ package match
 
 import (
 	"bytes"
+	"cmp"
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -127,6 +129,12 @@ func maskCards(text string, hidden, public, forced []engine.Card, namesVI map[st
 		forcedNames[strings.ToLower(strings.TrimSpace(c.Name))] = true
 	}
 	var kept []string
+	// Public Vietnamese names are set aside the same way, before the English pass can touch them.
+	for _, sp := range publicVISpans(text, public, forced, namesVI) {
+		r := []rune(text)
+		kept = append(kept, string(r[sp[0]:sp[1]]))
+		text = string(slices.Concat(r[:sp[0]], []rune("\x00"+strconv.Itoa(len(kept)-1)+"\x00"), r[sp[1]:]))
+	}
 	for name := range publicNames {
 		if name == "" || forcedNames[name] {
 			continue
@@ -154,7 +162,7 @@ func maskCards(text string, hidden, public, forced []engine.Card, namesVI map[st
 func (m *Match) SetNamesVI(names map[string]string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.namesVI = names
+	m.namesVI = maps.Clone(names)
 }
 
 // foldRunes folds s one rune at a time (diacritics stripped, lowercased), so the result has
@@ -172,7 +180,77 @@ func foldRunes(s string) []rune {
 }
 
 func isWordRune(r rune) bool {
-	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' || unicode.Is(unicode.Mn, r)
+	return unicode.IsLetter(r) || unicode.IsNumber(r)
+}
+
+// viFind lists the whole-token matches of the folded name that touch no blocked rune.
+func viFind(orig, folded []rune, name string, blocked []bool) [][2]int {
+	n := []rune(name)
+	var spans [][2]int
+	for i := 0; i+len(n) <= len(folded); i++ {
+		if !slices.Equal(folded[i:i+len(n)], n) {
+			continue
+		}
+		if i > 0 && isWordRune(orig[i-1]) || i+len(n) < len(orig) && isWordRune(orig[i+len(n)]) {
+			continue
+		}
+		if slices.Contains(blocked[i:i+len(n)], true) {
+			continue
+		}
+		spans = append(spans, [2]int{i, i + len(n)})
+		i += len(n) - 1
+	}
+	return spans
+}
+
+func viBlock(blocked []bool, spans [][2]int) {
+	for _, sp := range spans {
+		for k := sp[0]; k < sp[1]; k++ {
+			blocked[k] = true
+		}
+	}
+}
+
+// viLonger orders folded names longest first, ties by string, so output is deterministic.
+func viLonger(a, b string) int {
+	return cmp.Or(utf8.RuneCountInString(b)-utf8.RuneCountInString(a), cmp.Compare(a, b))
+}
+
+// viNames folds the Vietnamese names of cards into a set (empty names dropped).
+func viNames(cards []engine.Card, namesVI map[string]string) map[string]bool {
+	out := map[string]bool{}
+	for _, c := range cards {
+		if n := string(foldRunes(strings.TrimSpace(namesVI[c.ID]))); n != "" {
+			out[n] = true
+		}
+	}
+	return out
+}
+
+// publicVISpans returns the rune spans of in holding a public card's Vietnamese name (a forced
+// card's name is never set aside), longer names first, sorted right to left.
+func publicVISpans(in string, public, forced []engine.Card, namesVI map[string]string) [][2]int {
+	if len(namesVI) == 0 {
+		return nil
+	}
+	forcedNames := viNames(forced, namesVI)
+	var names []string
+	for n := range viNames(public, namesVI) {
+		if !forcedNames[n] {
+			names = append(names, n)
+		}
+	}
+	slices.SortFunc(names, viLonger)
+	orig, folded := []rune(in), foldRunes(in)
+	blocked := make([]bool, len(orig))
+	var spans [][2]int
+	for _, n := range names {
+		found := viFind(orig, folded, n, blocked)
+		viBlock(blocked, found)
+		spans = append(spans, found...)
+	}
+	slices.SortFunc(spans, func(a, b [2]int) int { return b[0] - a[0] })
+	return spans
 }
 
 // maskVietnamese hides the full Vietnamese names of hidden and forced cards, matched on folded
@@ -182,75 +260,29 @@ func maskVietnamese(in string, hidden, public, forced []engine.Card, namesVI map
 	if len(namesVI) == 0 {
 		return in
 	}
-	fold := func(c engine.Card) string {
-		return string(foldRunes(strings.TrimSpace(namesVI[c.ID])))
-	}
-	publicNames, forcedNames := map[string]bool{}, map[string]bool{}
-	for _, c := range public {
-		if n := fold(c); n != "" {
-			publicNames[n] = true
-		}
-	}
-	for _, c := range forced {
-		if n := fold(c); n != "" {
-			forcedNames[n] = true
-		}
-	}
+	publicNames, forcedNames := viNames(public, namesVI), viNames(forced, namesVI)
 	var targets []string
-	add := func(n string) {
-		if n != "" && !slices.Contains(targets, n) {
+	for n := range viNames(hidden, namesVI) {
+		if !publicNames[n] {
 			targets = append(targets, n)
 		}
 	}
-	for _, c := range hidden {
-		if n := fold(c); !publicNames[n] {
-			add(n)
-		}
-	}
 	for n := range forcedNames {
-		add(n)
+		if !slices.Contains(targets, n) {
+			targets = append(targets, n)
+		}
 	}
 	if len(targets) == 0 {
 		return in
 	}
 	orig, folded := []rune(in), foldRunes(in)
 	blocked := make([]bool, len(orig))
-	// find lists the whole-token matches of name that touch no blocked rune.
-	find := func(name string) [][2]int {
-		n := []rune(name)
-		var spans [][2]int
-		for i := 0; i+len(n) <= len(folded); i++ {
-			if !slices.Equal(folded[i:i+len(n)], n) {
-				continue
-			}
-			if i > 0 && isWordRune(orig[i-1]) || i+len(n) < len(orig) && isWordRune(orig[i+len(n)]) {
-				continue
-			}
-			if slices.Contains(blocked[i:i+len(n)], true) {
-				continue
-			}
-			spans = append(spans, [2]int{i, i + len(n)})
-			i += len(n) - 1
-		}
-		return spans
-	}
-	block := func(spans [][2]int) {
-		for _, sp := range spans {
-			for k := sp[0]; k < sp[1]; k++ {
-				blocked[k] = true
-			}
-		}
-	}
-	for n := range publicNames {
-		if !forcedNames[n] {
-			block(find(n))
-		}
-	}
-	slices.SortFunc(targets, func(a, b string) int { return utf8.RuneCountInString(b) - utf8.RuneCountInString(a) })
+	viBlock(blocked, publicVISpans(in, public, forced, namesVI))
+	slices.SortFunc(targets, viLonger)
 	var masks [][2]int
 	for _, n := range targets {
-		spans := find(n)
-		block(spans)
+		spans := viFind(orig, folded, n, blocked)
+		viBlock(blocked, spans)
 		masks = append(masks, spans...)
 	}
 	slices.SortFunc(masks, func(a, b [2]int) int { return b[0] - a[0] })

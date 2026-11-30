@@ -276,7 +276,7 @@ func TestMaskCardsKeepsLongerPublicName(t *testing.T) {
 // Vietnamese full-name masking (name_vi).
 var (
 	viPromise = engine.Card{ID: "promise", Name: "Promise", Type: engine.CardTypeTrap}
-	viTable   = map[string]string{"promise": "Lời Hẹn Ước", "rising_mountain": "Núi Dâng", "gel": "Slime", "baby_slime": "Slime Con"}
+	viTable   = map[string]string{"promise": "Lời Hẹn Ước", "rising_mountain": "Núi Dâng", "slime": "Slime", "baby_slime": "Slime Con"}
 )
 
 func viMask(text string, hidden, public, forced []engine.Card) string {
@@ -308,6 +308,7 @@ func TestMaskCardsVietnameseBoundary(t *testing.T) {
 		"Lời Hẹn Ướcx":    "Lời Hẹn Ướcx",
 		"(Lời Hẹn Ước)":   "([lá ẩn])",
 		"Ước Lời Hẹn Ước": "Ước [lá ẩn]",
+		"x_Lời Hẹn Ước_y": "x_[lá ẩn]_y",
 	} {
 		if got := viMask(in, h, nil, nil); got != want {
 			t.Errorf("%q: got %q, want %q", in, got, want)
@@ -325,7 +326,7 @@ func TestMaskCardsVietnameseBoundary(t *testing.T) {
 }
 
 func TestMaskCardsVietnamesePublicKept(t *testing.T) {
-	gel := engine.Card{ID: "gel", Name: "Gel"} // English name differs, so only the Vietnamese pass acts
+	gel := engine.Card{ID: "slime", Name: "Slime"}
 	baby := engine.Card{ID: "baby_slime", Name: "Baby Slime"}
 	if got := viMask("Slime Con chặn", []engine.Card{gel}, []engine.Card{baby}, nil); got != "Slime Con chặn" {
 		t.Errorf("public name masked: %q", got)
@@ -334,7 +335,7 @@ func TestMaskCardsVietnamesePublicKept(t *testing.T) {
 		t.Errorf("hidden name kept: %q", got)
 	}
 	twin := engine.Card{ID: "gel_twin", Name: "Twin"}
-	table := map[string]string{"gel": "Slime", "gel_twin": "Slime"}
+	table := map[string]string{"slime": "Slime", "gel_twin": "Slime"}
 	if got := maskCards("Slime chặn", []engine.Card{gel}, []engine.Card{twin}, nil, table); got != "Slime chặn" {
 		t.Errorf("name shared with a public card masked: %q", got)
 	}
@@ -395,6 +396,26 @@ func TestMaskHiddenUsesNamesVI(t *testing.T) {
 	t.Cleanup(func() { m.Close() })
 	m.SetNamesVI(map[string]string{"promise": "Lời Hẹn Ước"})
 	if got := m.MaskHidden("giữ Lời Hẹn Ước"); got != "giữ [lá ẩn]" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestMaskCardsVietnameseTieOrderDeterministic(t *testing.T) {
+	table := map[string]string{"a": "Núi Cao", "b": "Núi Dâng"}
+	h := []engine.Card{{ID: "a", Name: "Aa"}, {ID: "b", Name: "Bb"}}
+	for i := 0; i < 20; i++ {
+		if got := maskCards("Núi Cao Núi Dâng", h, nil, nil, table); got != "[lá ẩn] [lá ẩn]" {
+			t.Fatalf("got %q", got)
+		}
+	}
+}
+
+func TestSetNamesVICopiesTable(t *testing.T) {
+	m := maskMatch(t)
+	table := map[string]string{"elf_archer": "Cung Thủ"}
+	m.SetNamesVI(table)
+	table["elf_archer"] = "Khác"
+	if got := m.MaskHidden("Cung Thủ"); got != "[lá ẩn]" {
 		t.Fatalf("got %q", got)
 	}
 }
