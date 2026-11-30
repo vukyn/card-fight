@@ -99,6 +99,76 @@ cards:
         image: hung_kings_offering.webp
       - style: fullart
         image: hung_kings_offering.webp
+  - id: saint_giong
+    no: 6
+    name: Saint Giong
+    name_vi: Thánh Gióng
+    atk: 1
+    def: 1
+    rarity: legendary
+    faction: lac_hong
+    effects:
+      script: saint_giong.lua
+      list:
+        - trigger: turn_start
+          text: "+2 ATK, +2 DEF (tối đa +8)."
+          text_en: "+2 ATK, +2 DEF (up to +8)."
+    printings:
+      - style: normal
+      - style: foil
+  - id: golden_bamboo
+    no: 7
+    name: Golden Bamboo
+    name_vi: Tre Đằng Ngà
+    type: spell
+    spell: instant
+    rarity: common
+    faction: lac_hong
+    effects:
+      script: golden_bamboo.lua
+      list:
+        - trigger: cast
+          text: "Một quái Phe Lạc Hồng của bạn +3 ATK lượt này; +5 thay vì +3 nếu quái đó không có trang bị."
+          text_en: "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment."
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
+  - id: fifty_mountains_fifty_sea
+    no: 8
+    name: Fifty Up, Fifty Down
+    name_vi: 50 Lên Non, 50 Xuống Biển
+    type: spell
+    spell: instant
+    rarity: epic
+    faction: lac_hong
+    effects:
+      script: fifty_mountains_fifty_sea.lua
+      list:
+        - trigger: cast
+          text: "Chia quái của bạn làm 2 nhóm: nhóm lên non chuyển thế Phòng thủ, +3 DEF đến hết lượt đối thủ; nhóm xuống biển +2 ATK lượt này."
+          text_en: "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn."
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
+  - id: rising_mountain
+    no: 9
+    name: Rising Mountain
+    name_vi: Núi Dâng
+    type: trap
+    rarity: rare
+    faction: lac_hong
+    effects:
+      script: rising_mountain.lua
+      list:
+        - trigger: attacked
+          text: "Khi quái của bạn bị tấn công: quái đó +3 DEF trong trận. Nếu là Sơn Tinh: huỷ đòn tấn công."
+          text_en: "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack."
+    printings:
+      - style: normal
+      - style: foil
+      - style: fullart
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

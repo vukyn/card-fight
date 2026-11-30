@@ -613,6 +613,28 @@ func TestPromptTurnStart(t *testing.T) {
 	}
 }
 
+// TestPromptDefMods (EFX-059): the agent learns DEF buffs and the four Lạc Hồng cards that use them.
+func TestPromptDefMods(t *testing.T) {
+	m := newTestMatch(t, "m-def-mods")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"`def_bonus`", "`def_aura`", "`mods`", "`card.def + def_bonus + def_aura`",
+		"Saint Giong", "tối đa +8", "Golden Bamboo", "+5 ATK lượt này", "Fifty Up, Fifty Down", "`choose:up`", "`choose:sea`",
+		"Rising Mountain", "+3 DEF trong trận", "Sơn Tinh",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptWanderingScholar (EFX-055): the agent learns the Scholar activates with no decision.
 func TestPromptWanderingScholar(t *testing.T) {
 	m := newTestMatch(t, "m-scholar")
