@@ -164,7 +164,13 @@ func TestAgentTurnTimeoutAnswersOpenDecision(t *testing.T) {
 		t.Fatal(err)
 	}
 	rs := bigHandRules()
-	m, c := agentClockMatch(t, rs, twigDecks(rs, []engine.Card{pool["fortune_reading"]}, nil), 1, func(g *engine.Game) bool {
+	// The revealed cards become option cards, which must be real pool cards, so the deck is padded
+	// with a shipped card instead of the fake filler.
+	decks := twigDecks(rs, []engine.Card{pool["fortune_reading"]}, nil)
+	for i := 1; i < len(decks[0]); i++ {
+		decks[0][i] = pool["shadow_assassin"]
+	}
+	m, c := agentClockMatch(t, rs, decks, 1, func(g *engine.Game) bool {
 		return slices.ContainsFunc(g.View(0).Me.Hand, func(c engine.Card) bool { return c.ID == "fortune_reading" })
 	})
 	m.SetAgentTurnTimeout(agentLimit)
