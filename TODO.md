@@ -205,7 +205,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip (the two weak tests were tightened 2026-11-30) |
 | `RUL-025` | done | Small engine follow-ups of `RUL-018`, all five settled 2026-11-30: the reveal ends before a chain window, one hand_empty check per action, two top-level runs at load, a const `maxWait`, and the spec (not the code) now lists `free_slots` in `cost` |
 | `RUL-026` | open | Attacking a monster in Defense deals no HP damage to its owner (owner 2026-12-01); today the winner's excess ATK over DEF hits the owner |
-| `RUL-027` | open | Redraw (mulligan) of the whole opening hand at the start of a match, for a hand that bricks (owner 2026-12-01) |
+| `RUL-027` | open | Redraw (mulligan) of the whole opening hand, once, free, at the start of the match only, the opponent told (owner 2026-12-01) |
 | `RUL-028` | open | The opening hand grows from 3 to 4 cards (`Ruleset.StartHand`; owner 2026-12-01) |
 
 ## Done
@@ -354,11 +354,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `RUL-027` **There is no redraw: a player keeps whatever opening hand the deal gives, however bad.**
       Raised 2026-12-01 by the owner: "tính năng redraw đầu trận, trong trường hợp tay brick khá nặng đầu game". The lessons record it as a real loss cause: "Sacrifice-hand lock: a hand full of sacrifice cards with an empty field means death" (D32), "going first with an opening hand of only defensive / weak cards is very unfavourable" (game 5).
-      **Owner decisions 2026-12-01:** the **whole hand** goes back and is redrawn, same size; no measurement needed (a bricked opening is the owner's own play experience).
+      **Owner decisions 2026-12-01:** the **whole hand** goes back and is redrawn, same size; **once per player, free, only at the start of the match** (before turn 1's first action); **the opponent learns that you redrew** (never which cards); no measurement needed (a bricked opening is the owner's own play experience).
       **To design:**
-      - how many times (once is the obvious reading) and whether it is free;
-      - when: after the coin toss and `order`, both seats, the first player first (each decision a legal action through `Apply`, so seed + log still replay; the shuffle uses `g.rng` after the deal, so a seed's RNG order changes from the first redraw on);
-      - hidden information: what the other seat sees (only "redrew N cards", never the cards), the human's 45 s timeout (keep the hand), the agent's prompt (when a hand is a brick: no monster it can summon without a sacrifice, no ATK ≥ 4 in the first turns).
+      - when exactly: after the coin toss and `order`, both seats, the first player first (each decision a legal action, `redraw` / `keep`, through `Apply`, so seed + log still replay; the shuffle uses `g.rng` after the deal, so a seed's RNG order changes from the first redraw on);
+      - what is public: a `redraw` event {player} both seats see, no cards; the human's 45 s timeout keeps the hand; the agent's prompt says when a hand is a brick (no monster it can summon without a sacrifice, no ATK ≥ 4 in the first turns).
       → `internal/engine` (`PhaseSetup`, the deal in `New` / `order`), `internal/match` (timeout), `ui` (`CoinToss` or a new opening dialog), `internal/agent/claude.md.tmpl`.
 
 - [ ] `RUL-028` **Each player opens with 3 cards; the owner wants 4.**
