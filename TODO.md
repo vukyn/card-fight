@@ -152,6 +152,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-015` | done | Re-masking after every play measured at 33 ms for 300 masked items (> 2 ms), so `maskCards` became a `masker` built once per pass: 1.9 ms, output byte-identical, closed 2026-11-30 |
 | `AGT-016` | done | The agent reads and writes English only (card copy, option labels via a required `label_en`, counter labels, prompt, strategy, review, its own words); Vietnamese stays for the player; closed 2026-11-30 |
 | `AGT-017` | done | The hidden-card mask also hides a hidden card's whole `name_vi` (diacritic- and case-insensitive), wired from the server's meta, closed 2026-11-30 |
+| `AGT-018` | open | The post-game review lost 10 games of merged lessons: its merge hit the 1500-word cap and the retry kept only the new game |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -203,6 +204,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-023` | open | Neither seat can concede a lost match early; it has to be played out (owner: both the human and the agent may concede) |
 | `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip (the two weak tests were tightened 2026-11-30) |
 | `RUL-025` | done | Small engine follow-ups of `RUL-018`, all five settled 2026-11-30: the reveal ends before a chain window, one hand_empty check per action, two top-level runs at load, a const `maxWait`, and the spec (not the code) now lists `free_slots` in `cost` |
+| `RUL-026` | open | Attacking a monster in Defense deals no HP damage to its owner (owner 2026-12-01); today the winner's excess ATK over DEF hits the owner |
+| `RUL-027` | open | Redraw (mulligan) of the whole opening hand at the start of a match, for a hand that bricks (owner 2026-12-01) |
+| `RUL-028` | open | The opening hand grows from 3 to 4 cards (`Ruleset.StartHand`; owner 2026-12-01) |
 
 ## Done
 
@@ -341,6 +345,31 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RUL-022` **Two monsters can never share a slot.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Cây Tre Trăm Đốt (phép tức thời, sử thi, "khắc nhập"): gộp 2 quái của bạn thành 1 trong ô của quái thứ nhất, ATK và DEF cộng lại; the other slot empties. Proposed rules, for the owner: the merged unit keeps both cards' effects and keywords and the first one's stance; it counts as one monster (one Hiến tế, one attack); destroyed, both cards go to the graveyard and each runs its own Bị phá / Xuống mộ; Thu hồi returns both; its equips stay on it. Unmeasured; nothing designed beyond this line.
       → `internal/engine` (`Unit`, `leaveField`), views, `ui` (a stacked slot).
+
+- [ ] `RUL-026` **A battle against a monster in Defense still damages its owner: the winner's ATK above the DEF comes off the defender's HP.**
+      Raised 2026-12-01 by the owner: "đổi luật là tấn công thế thủ ko trừ máu nữa". Today `resolveBattle` (`internal/engine/battle.go`) applies `diff = ATK − DEF` to the defender's owner for a Defense target exactly as for an Attack target (`case diff > 0: g.damage(opp, diff)`), and the rules text and the agent's lessons rely on it ("Losing a battle costs (ATK-DEF) HP even in Defense", lesson A4; "Excess ATK over a target's ATK/DEF is damage", A10).
+      **To build:** no HP damage when the attacker beats a Defense monster; the monster is still destroyed (Bất tử, wards as today). **Owner decision 2026-12-01:** the attacker's owner still loses `DEF − ATK` when the attack bounces off a higher DEF (today's `case diff < 0: g.damage(p, -diff)` stays); only the defender's side changes.
+      **What moves with it:** Elf Archer, Cavalier, Erlang Shen and Huntsman's −DEF on attack lose their damage value and keep only the kill (their texts say nothing about damage, so no text changes, but their worth drops); Defense becomes a real wall, so Stone Golem / Thornbush / Treant decks gain; the agent prompt, `docs/HowToPlay.md` + `HowToPlayDialog` (edit both), the battle tests that pin the damage, the card-design register's note on −DEF cards, and the merged lessons (A4, A10) need rewording. Unmeasured.
+      → `internal/engine/battle.go` (`resolveBattle`), `internal/agent/claude.md.tmpl`, `docs/HowToPlay.md`, `ui/src/components/help/HowToPlayDialog.tsx`.
+
+- [ ] `RUL-027` **There is no redraw: a player keeps whatever opening hand the deal gives, however bad.**
+      Raised 2026-12-01 by the owner: "tính năng redraw đầu trận, trong trường hợp tay brick khá nặng đầu game". The lessons record it as a real loss cause: "Sacrifice-hand lock: a hand full of sacrifice cards with an empty field means death" (D32), "going first with an opening hand of only defensive / weak cards is very unfavourable" (game 5).
+      **Owner decisions 2026-12-01:** the **whole hand** goes back and is redrawn, same size; no measurement needed (a bricked opening is the owner's own play experience).
+      **To design:**
+      - how many times (once is the obvious reading) and whether it is free;
+      - when: after the coin toss and `order`, both seats, the first player first (each decision a legal action through `Apply`, so seed + log still replay; the shuffle uses `g.rng` after the deal, so a seed's RNG order changes from the first redraw on);
+      - hidden information: what the other seat sees (only "redrew N cards", never the cards), the human's 45 s timeout (keep the hand), the agent's prompt (when a hand is a brick: no monster it can summon without a sacrifice, no ATK ≥ 4 in the first turns).
+      → `internal/engine` (`PhaseSetup`, the deal in `New` / `order`), `internal/match` (timeout), `ui` (`CoinToss` or a new opening dialog), `internal/agent/claude.md.tmpl`.
+
+- [ ] `RUL-028` **Each player opens with 3 cards; the owner wants 4.**
+      Raised 2026-12-01 by the owner: "nâng số lá ban đầu là 4". `DefaultRuleset` (`internal/engine/types.go`) sets `StartHand: 3`; the deal alternates from the first player (`RUL-008`). Raising it changes every seed's draws, so the tests that pick a seed for a known hand (about 50 read `StartHand`) and the docs that say 3 (`docs/HowToPlay.md` + `HowToPlayDialog`, the agent prompt) move with it; the hand limit (`MaxHand` 5) leaves one free slot after the turn-1 draw. Builds with `RUL-027` (a redraw redraws 4). Unmeasured.
+      → `internal/engine/types.go` (`DefaultRuleset`), the seeded tests, `docs/HowToPlay.md`, `ui/src/components/help/HowToPlayDialog.tsx`, `internal/agent/claude.md.tmpl`.
+
+- [ ] `AGT-018` **The post-game review replaced ten games of merged lessons with one game's notes.**
+      Raised 2026-12-01 in a lessons review. `agent/lessons.history/20261201-015830.md` holds the merged lessons of 10 games (1445 words, sections A-D, 37 points); the review of the next game (game 11, `runs/20261201-015830/agent-stream.jsonl`) first submitted a merge of 1537 words, which `submit_lessons` refused ("too long: 1537 words (max 1500)"), and the retry submitted only game 11's notes (338 words). The committed file then still held the 5-game merge.
+      **The trap:** the review prompt (`reviewPrompt`, `internal/agent/launcher.go`) asks for one merged set within 1500 words, but says nothing about what to do when the merge is too long, so the shortest way to pass the cap was to drop the old lessons. Fix candidates: the refusal text and the prompt say to compress or drop the weakest old points, never all of them; or the server refuses a submission that loses most of the old text; the caps (`maxLessonsWords`, `maxLessonsBytes`) stay (CLAUDE.md invariant).
+      **Repaired 2026-12-01:** the merged lessons of all 11 games (1436 words, 39 points) were rebuilt from the 10-game file and game 11's notes and committed with this entry; the prompt fix is still open.
+      → `internal/agent/launcher.go` (`reviewPrompt`), `internal/mcpserver/tools.go` (`submit_lessons`), `agent/lessons.md`.
 
 - [ ] `RUL-023` **A match can only end by HP or an empty deck; the human cannot concede when the game is lost.**
       Raised 2026-11-29 by the owner: "cơ chế đầu hàng sớm, khi bị bất lợi ko thể lật kèo". Nothing designed.
