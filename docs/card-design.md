@@ -38,7 +38,7 @@ One table per play style, a one-line description of the style in its heading:
 | lá | loại · độ hiếm · ATK/DEF · cost | hiệu ứng | cần |
 |---|---|---|---|
 | Sun Wukong / Tôn Ngộ Không | quái · legendary · 7/5 · Hiến tế 2 | Bay (Cân Đẩu Vân). Bất tử (2). Mỗi lượt: ... | ✓ |
-| Tang Sanzang / Đường Tăng | quái · rare · 0/4 | Khiêu khích. Trên sân: ... | `EFX-056` |
+| Tang Sanzang / Đường Tăng | quái · rare · 0/4 | Khiêu khích. Trên sân: +2 ATK cho Sun Wukong, Zhu Bajie, Sha Wujing | shipped (`EFX-056`, MYT 30) |
 ```
 
 - **Name:** English `name` (ASCII) / Vietnamese `name_vi` (every word capitalised, at most 30 characters).
@@ -148,7 +148,7 @@ should not copy it.
 | grants Bất tử | Dragon Scale Armor; Glass Slipper / Giày Thuỷ Tinh (+3 ATK on Lọ Lem) | Rồng; Cổ Tích | shipped; planned `CRD-011` |
 | immune to effect destroys | Arcane Ward | — | shipped |
 | heal when the monster dies | Seed of Life | Rừng | shipped |
-| +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | planned `CRD-013` |
+| +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | shipped (`EFX-056`, MYT 33) |
 | on an opponent's monster: −ATK, lock while a named card stands | Golden Headband / Vòng Kim Cô | Tây Du | planned `CRD-013` |
 | +2/+2, special-summons a named card on attach | Voi Chín Ngà... (3 cards) | Lạc Hồng | planned `CRD-010` |
 | +ATK and Bay | Iron Horse / Ngựa Sắt | Lạc Hồng | planned `CRD-010` |
@@ -182,11 +182,11 @@ Common and fine to reuse with a different twist; listed so a faction does not le
   planned Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick).
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; planned Grandmother.
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; planned Big Bad Wolf (−4 DEF), Huntsman.
-- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); planned Big Bad Wolf (heal), Bull Demon King.
+- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); planned Big Bad Wolf (heal).
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha).
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen; planned Cinderella, Snow White (tokens).
 - **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal).
-- **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; name- or faction-targeted auras wait on `EFX-056`.
+- **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; targeted grants by name, token or faction (`EFX-056`): Tang Sanzang, Bull Demon King (names), Bo Chinh (own tokens); token count: Lac Lord. Hiện diện by name: White Dragon Horse (needs Tang Sanzang, also Bay).
 
 ## Mistakes caught (log)
 
