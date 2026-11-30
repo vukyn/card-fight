@@ -2,6 +2,7 @@ package engine
 
 import (
 	"errors"
+	"slices"
 	"strings"
 )
 
@@ -83,6 +84,14 @@ type EquipStats struct {
 	Faction string `json:"faction,omitempty"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055, Arcane Ward).
 	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
+	// Bonus: extra ATK when the equipped unit's card has exactly this name (EFX-056).
+	Bonus *EquipBonus `json:"bonus,omitempty"`
+}
+
+// EquipBonus is an equip's name-matched ATK bonus, on top of its base grant.
+type EquipBonus struct {
+	Name string `json:"name"`
+	ATK  int    `json:"atk"`
 }
 
 // EnvStats is the data of an environment spell: +ATK to every unit on both fields that
@@ -214,6 +223,33 @@ func (pr Presence) Matches(c Card) bool {
 		return !c.Token && c.Faction == pr.Faction
 	}
 	return pr.Contains != "" && strings.Contains(c.Name, pr.Contains)
+}
+
+// AuraTarget picks the units a Trên sân grant reaches (EFX-056). Token true matches tokens only;
+// Names matches a card whose name equals any entry, tokens included; otherwise the embedded
+// Presence (Name, Faction) decides, and tokens never match a faction.
+type AuraTarget struct {
+	Presence
+	Token bool
+	Names []string
+}
+
+// Matches reports whether c is a target.
+func (t AuraTarget) Matches(c Card) bool {
+	switch {
+	case t.Token:
+		return c.Token
+	case len(t.Names) > 0:
+		return slices.Contains(t.Names, c.Name)
+	}
+	return t.Presence.Matches(c)
+}
+
+// AuraGrant is a targeted gift of a Trên sân effect: ATK and Bất tử saves to every matching
+// other unit on the owner's field.
+type AuraGrant struct {
+	To           AuraTarget
+	ATK, Undying int
 }
 
 // Self-destruct conditions a card may declare.

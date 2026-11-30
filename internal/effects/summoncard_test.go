@@ -147,8 +147,8 @@ func TestHasCardRaisesOutsidePrivateChoice(t *testing.T) {
 	})
 	t.Run("on_field", func(t *testing.T) {
 		r, l := loadField(t, fieldScript(`if `+call+` then return 7 end`))
-		if got := r.OnField(&recAPI{private: true, has: has}, 0, fieldCard); got != (engine.FieldBonus{}) || !strings.Contains(l.text(), "has_card") {
-			t.Fatalf("OnField = %d, log %q", got, l.text())
+		if got := r.OnField(&recAPI{private: true, has: has}, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{}) || !strings.Contains(l.text(), "has_card") {
+			t.Fatalf("OnField = %+v, log %q", got, l.text())
 		}
 	})
 }

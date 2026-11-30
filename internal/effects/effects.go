@@ -797,8 +797,10 @@ func (r *Runner) CanCast(api engine.EffectAPI, owner engine.PlayerID, card engin
 
 // OnField runs the card's on_field hook and returns the unit's Trên sân ATK bonuses. The hook
 // returns an integer from 0 to engine.MaxATK (its own bonus) or a table { self = n, others = m }
-// with both integers in that range (others go to every other unit on the owner's field); any
-// other result, a script error or the deadline is logged with the card id and counts as 0. It
+// with both integers in that range (others go to every other unit on the owner's field), or since
+// Lua API v40 (EFX-056) a table with a grants list of 1-4 targeted { to, atk, undying } gifts to
+// matching other units, beside optional self / others; any other result, a script error or the
+// deadline is logged with the card id and counts as 0. It
 // is read-only: draw, offer, summon_token, summon_card and add_atk raise there.
 func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engine.Card) engine.FieldBonus {
 	s, ok := r.script(card.ID)

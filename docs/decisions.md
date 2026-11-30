@@ -184,6 +184,28 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-056`
+
+**A Trên sân aura can pick its targets and grant Bất tử, `count_own_field` counts tokens, and an equip can add ATK by name: Lua API v40 and six MYT cards.**
+
+Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/specs/2026-11-30-aura-targets-design.md`). Closed 2026-11-30.
+
+- **What shipped.**
+  - Engine: `AuraTarget{Presence; Token; Names}`, `AuraGrant{To, ATK, Undying}` and `FieldBonus.Grants`; `grantsFor` is read in `atkAura` (granted ATK lands in `atk_aura`) and `effectiveUndying` (granted Bất tử lands in `undying_bonus`). `EffectAPI.CountOwnTokens()`.
+  - Lua: `on_field` may return `grants` (1-4; `to` is a faction, `token = true`, `names` (1-6) or `name`; `atk` and/or `undying`; only other own units; any invalid entry makes the whole result 0). `ctx.count_own_field{ token = true }`.
+  - Equip YAML `bonus: { name, atk }` (`EquipStats.Bonus`), read in `spellBonus`.
+  - Cards, `data/cards/myt.yaml`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang (MYT 30-33, Tây Du), Lac Lord, Bo Chinh (MYT 34-35, Lạc Hồng).
+  - Every legendary has a `fullart` printing: `sylvan_sovereign`, `saint_giong`, `sun_wukong` and `jade_emperor` gained one.
+  - Prompt paragraph in `claude.md.tmpl` (`TestPromptAuraGrants`).
+- **Owner decisions.** Approach A (grants on the `on_field` result), 2026-11-30; ship the six cards; fullart for every legendary, existing and coming ("bổ sung thêm fullart cho các lá huyền thoại đã có và sắp làm").
+- **Builder calls.**
+  - A granted Bất tử is read live: it follows its source, so removing the source takes it away at once, with no stored state.
+  - `self` and `others` are each optional beside `grants`, but without `grants` both stay required (`{self}` or `{others}` alone is invalid, as before); an empty `grants` list is invalid.
+  - Ruyi Jingu Bang's card faction is `tay_du` (the equip is limited to Phe Tây Du); awaiting the owner's confirmation.
+  - Bull Demon King names Princess Iron Fan, who is not shipped: the name simply matches nothing until she is.
+  - No art files exist yet for the six cards: the loader logs the missing images until the art ships.
+- **Guards.** `internal/engine/aura_grants_test.go` (`TestGrant*`), `internal/effects/aura_grants_test.go` (`TestFieldGrantsParsed`, `TestFieldGrantsInvalid`, `TestFieldOldShapesUnchanged`, `TestCountOwnFieldToken`), `TestCountOwnTokensOnlyInOnField` (`internal/engine/aura_test.go`), `internal/cards/equip_bonus_test.go` and `internal/engine/equip_bonus_test.go`, `internal/effects/aura_cards_test.go`, `TestAuraGrantInAgentView` (`internal/mcpserver/aura_cards_test.go`), `TestLegendaryHasFullart` (`internal/cards/legendary_fullart_test.go`), `TestPromptAuraGrants` (`internal/agent`).
+
 ## `AGT-017`
 
 **The hidden-card mask also hides a hidden card's whole `name_vi`.** ~~`match.MaskHidden` masks a hidden card's English name and id but not its `name_vi`, while the agent prompt names some cards in Vietnamese.~~ Raised 2026-11-30 in the `EFX-064` final review, closed 2026-11-30: a Vietnamese name in a `set:` reason reached the human while the trap was face down.

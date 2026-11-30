@@ -1115,8 +1115,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 22 {
-		t.Fatalf("found %d Tây Du Vietnamese names, want 22 (19 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 26 {
+		t.Fatalf("found %d Tây Du Vietnamese names, want 26 (23 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {
@@ -1142,6 +1142,26 @@ func TestPromptWards(t *testing.T) {
 		"Lượt này, quái của bạn không bị phá huỷ.", "Lượt này, bạn không nhận sát thương.", "phí HP tự trả", "Thu hồi (trả về tay)", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
 	} {
 		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
+// TestPromptAuraGrants (EFX-056): the agent learns that a Trên sân aura can grant ATK / Bất tử to
+// named cards, tokens or a faction, and that the Ruyi equip adds more on Sun Wukong.
+func TestPromptAuraGrants(t *testing.T) {
+	m := newTestMatch(t, "m-aura-grants")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{"Tang Sanzang", "Bull Demon King", "Lac Lord", "Bo Chinh", "Ruyi Jingu Bang"} {
+		if !strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}

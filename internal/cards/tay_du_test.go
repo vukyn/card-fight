@@ -21,12 +21,14 @@ type tayDuRow struct {
 var (
 	tayDuMonster = []string{"normal", "foil"}
 	tayDuSpell   = []string{"normal", "foil", "fullart"}
-	tayDuWave    = map[string]tayDuRow{
-		"sun_wukong":                  {11, 7, 5, "legendary", "", true, 2, tayDuMonster},
+	// A legendary also gets fullart (owner 2026-11-30).
+	tayDuLegendary = tayDuSpell
+	tayDuWave      = map[string]tayDuRow{
+		"sun_wukong":                  {11, 7, 5, "legendary", "", true, 2, tayDuLegendary},
 		"zhu_bajie":                   {12, 5, 6, "epic", "", false, 0, tayDuMonster},
 		"sha_wujing":                  {13, 2, 5, "common", "", false, 0, tayDuMonster},
 		"flowing_sand_river":          {14, 0, 0, "common", engine.CardTypeTrap, false, 0, tayDuSpell},
-		"jade_emperor":                {15, 4, 8, "legendary", "", false, 0, tayDuMonster},
+		"jade_emperor":                {15, 4, 8, "legendary", "", false, 0, tayDuLegendary},
 		"erlang_shen":                 {16, 6, 4, "epic", "", false, 0, tayDuMonster},
 		"nezha":                       {17, 4, 2, "rare", "", true, 0, tayDuMonster},
 		"taishang_laojun":             {18, 1, 4, "rare", "", false, 0, tayDuMonster},
@@ -41,6 +43,10 @@ var (
 		"red_boy":                     {26, 4, 1, "rare", "", false, 0, tayDuMonster},
 		"white_bone_demon":            {27, 2, 2, "common", "", false, 0, tayDuMonster},
 		"minor_demon":                 {28, 2, 1, "common", "", false, 0, tayDuMonster},
+		"tang_sanzang":                {30, 0, 4, "rare", "", false, 0, tayDuMonster},
+		"white_dragon_horse":          {31, 3, 2, "rare", "", true, 0, tayDuMonster},
+		"bull_demon_king":             {32, 7, 6, "legendary", "", false, 0, tayDuLegendary},
+		"ruyi_jingu_bang":             {33, 0, 0, "epic", engine.CardTypeSpell, false, 0, tayDuSpell},
 	}
 	// tayDuTokens: id -> name, ATK, DEF (printings normal + fullart).
 	tayDuTokens = map[string][3]any{
@@ -89,6 +95,12 @@ func TestTayDuWaveData(t *testing.T) {
 	}
 	if p := pool["heavenly_soldier"].Cost.Presence; p == nil || p.Faction != "tay_du" || len(pool["heavenly_soldier"].Effects) != 0 {
 		t.Errorf("Heavenly Soldier presence %+v effects %+v", p, pool["heavenly_soldier"].Effects)
+	}
+	if p := pool["white_dragon_horse"].Cost.Presence; p == nil || p.Name != "Tang Sanzang" || len(pool["white_dragon_horse"].Effects) != 0 {
+		t.Errorf("White Dragon Horse presence %+v effects %+v", p, pool["white_dragon_horse"].Effects)
+	}
+	if !pool["tang_sanzang"].Taunt || pool["bull_demon_king"].Cost != (engine.Cost{Sacrifice: 2}) {
+		t.Errorf("Tang taunt %v, Bull cost %+v", pool["tang_sanzang"].Taunt, pool["bull_demon_king"].Cost)
 	}
 	for id, w := range tayDuTokens {
 		tk, ok := tokens[id]

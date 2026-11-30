@@ -22,8 +22,8 @@ func TestGoblinKingTextMatchesBehaviour(t *testing.T) {
 		t.Fatalf("goblin_king effects %+v handled %v", k.Effects, r.Handles("goblin_king"))
 	}
 	api := &recAPI{count: 3}
-	if got := r.OnField(api, 0, k); got != (engine.FieldBonus{Self: 3}) || l.text() != "" {
-		t.Fatalf("OnField = %d, log %q", got, l.text())
+	if got := r.OnField(api, 0, k); !reflect.DeepEqual(got, engine.FieldBonus{Self: 3}) || l.text() != "" {
+		t.Fatalf("OnField = %+v, log %q", got, l.text())
 	}
 	if want := []string{"faction=goblin|true"}; !reflect.DeepEqual(api.countArgs, want) {
 		t.Fatalf("count args %v, want %v", api.countArgs, want)

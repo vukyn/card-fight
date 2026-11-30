@@ -147,6 +147,9 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 	for _, s := range g.spells[p] {
 		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
 			total += s.Card.Equip.ATK
+			if b := s.Card.Equip.Bonus; b != nil && b.Name == u.Card.Name {
+				total += b.ATK
+			}
 		}
 	}
 	for _, env := range g.envs {
@@ -173,7 +176,8 @@ func (g *Game) effectiveUndying(p PlayerID, slot int) int {
 			total += s.Card.Equip.Undying
 		}
 	}
-	return min(total, MaxUndying)
+	_, granted := g.grantsFor(p, slot)
+	return min(total+granted, MaxUndying)
 }
 
 // effectiveTaunt reports whether p's unit in slot has Khiêu khích: printed on its card or

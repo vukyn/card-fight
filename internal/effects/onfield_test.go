@@ -33,16 +33,16 @@ func fieldScript(body string) string {
 func TestOnFieldReturnsBonus(t *testing.T) {
 	r, l := loadField(t, fieldScript(`return ctx.count_own_field({ contains = "Goblin", exclude_self = true })`))
 	api := &recAPI{count: 2}
-	if got := r.OnField(api, 0, fieldCard); got != (engine.FieldBonus{Self: 2}) || l.text() != "" {
-		t.Fatalf("OnField = %d, log %q", got, l.text())
+	if got := r.OnField(api, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{Self: 2}) || l.text() != "" {
+		t.Fatalf("OnField = %+v, log %q", got, l.text())
 	}
 	if want := []string{"|Goblin|true"}; !reflect.DeepEqual(api.countArgs, want) {
 		t.Fatalf("count args %v, want %v", api.countArgs, want)
 	}
 	r, _ = loadField(t, fieldScript(`return ctx.count_own_field({ name = "Goblin Queen" })`))
 	api = &recAPI{count: 1}
-	if got := r.OnField(api, 0, fieldCard); got != (engine.FieldBonus{Self: 1}) || api.countArgs[0] != "Goblin Queen||false" {
-		t.Fatalf("OnField = %d, args %v (exclude_self must default to false)", got, api.countArgs)
+	if got := r.OnField(api, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{Self: 1}) || api.countArgs[0] != "Goblin Queen||false" {
+		t.Fatalf("OnField = %+v, args %v (exclude_self must default to false)", got, api.countArgs)
 	}
 }
 
@@ -59,8 +59,8 @@ func TestOnFieldErrorCountsZero(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			r, l := loadField(t, fieldScript(body))
-			if got := r.OnField(&recAPI{count: 3}, 0, fieldCard); got != (engine.FieldBonus{}) || !strings.Contains(l.text(), "probe") {
-				t.Fatalf("OnField = %d, log %q", got, l.text())
+			if got := r.OnField(&recAPI{count: 3}, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{}) || !strings.Contains(l.text(), "probe") {
+				t.Fatalf("OnField = %+v, log %q", got, l.text())
 			}
 		})
 	}
@@ -78,8 +78,8 @@ func TestOnFieldReadOnly(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			r, l := loadField(t, fieldScript(call+"\n  return 5"))
 			api := &recAPI{}
-			if got := r.OnField(api, 0, fieldCard); got != (engine.FieldBonus{}) || api.offers != 0 || len(api.calls) != 0 || len(api.summons) != 0 || !strings.Contains(l.text(), name) {
-				t.Fatalf("OnField = %d, api %+v, log %q", got, api, l.text())
+			if got := r.OnField(api, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{}) || api.offers != 0 || len(api.calls) != 0 || len(api.summons) != 0 || !strings.Contains(l.text(), name) {
+				t.Fatalf("OnField = %+v, api %+v, log %q", got, api, l.text())
 			}
 		})
 	}
@@ -102,8 +102,8 @@ func TestCountOwnFieldArgsValidated(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			r, l := loadField(t, fieldScript("return "+call))
 			api := &recAPI{count: 2}
-			if got := r.OnField(api, 0, fieldCard); got != (engine.FieldBonus{}) || len(api.countArgs) != 0 || !strings.Contains(l.text(), "count_own_field") {
-				t.Fatalf("OnField = %d, args %v, log %q", got, api.countArgs, l.text())
+			if got := r.OnField(api, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{}) || len(api.countArgs) != 0 || !strings.Contains(l.text(), "count_own_field") {
+				t.Fatalf("OnField = %+v, args %v, log %q", got, api.countArgs, l.text())
 			}
 		})
 	}
@@ -117,8 +117,8 @@ func TestCountOwnFieldArgsValidated(t *testing.T) {
 	t.Run("faction alone is valid", func(t *testing.T) {
 		r, l := loadField(t, fieldScript(`return ctx.count_own_field({ faction = "goblin" })`))
 		api := &recAPI{count: 2}
-		if got := r.OnField(api, 0, fieldCard); got != (engine.FieldBonus{Self: 2}) || l.text() != "" || len(api.countArgs) != 1 {
-			t.Fatalf("OnField = %d, args %v, log %q", got, api.countArgs, l.text())
+		if got := r.OnField(api, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{Self: 2}) || l.text() != "" || len(api.countArgs) != 1 {
+			t.Fatalf("OnField = %+v, args %v, log %q", got, api.countArgs, l.text())
 		}
 	})
 	t.Run("outside on_field", func(t *testing.T) {
@@ -151,8 +151,8 @@ func TestOnFieldErrorLogRateLimited(t *testing.T) {
 	now := time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC)
 	r.now = func() time.Time { return now }
 	for range 5 {
-		if got := r.OnField(&recAPI{}, 0, fieldCard); got != (engine.FieldBonus{}) {
-			t.Fatalf("OnField = %d", got)
+		if got := r.OnField(&recAPI{}, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{}) {
+			t.Fatalf("OnField = %+v", got)
 		}
 	}
 	if n := strings.Count(l.text(), "broken"); n != 1 {
@@ -182,11 +182,11 @@ func TestOnFieldErrorLogRateLimited(t *testing.T) {
 // any other table shape counts 0 and is logged with the card id.
 func TestOnFieldTableReturn(t *testing.T) {
 	r, l := loadField(t, fieldScript(`return { self = 1, others = 2 }`))
-	if got := r.OnField(&recAPI{}, 0, fieldCard); got != (engine.FieldBonus{Self: 1, Others: 2}) || l.text() != "" {
+	if got := r.OnField(&recAPI{}, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{Self: 1, Others: 2}) || l.text() != "" {
 		t.Fatalf("OnField = %+v, log %q", got, l.text())
 	}
 	r, l = loadField(t, fieldScript(`return { self = 0, others = 99 }`))
-	if got := r.OnField(&recAPI{}, 0, fieldCard); got != (engine.FieldBonus{Others: 99}) || l.text() != "" {
+	if got := r.OnField(&recAPI{}, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{Others: 99}) || l.text() != "" {
 		t.Fatalf("OnField = %+v, log %q", got, l.text())
 	}
 	for name, body := range map[string]string{
@@ -202,7 +202,7 @@ func TestOnFieldTableReturn(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			r, l := loadField(t, fieldScript(body))
-			if got := r.OnField(&recAPI{}, 0, fieldCard); got != (engine.FieldBonus{}) || !strings.Contains(l.text(), "probe") {
+			if got := r.OnField(&recAPI{}, 0, fieldCard); !reflect.DeepEqual(got, engine.FieldBonus{}) || !strings.Contains(l.text(), "probe") {
 				t.Fatalf("OnField = %+v, log %q", got, l.text())
 			}
 		})
