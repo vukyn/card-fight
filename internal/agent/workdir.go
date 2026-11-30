@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"text/template"
+	"time"
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
@@ -89,6 +90,7 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 		"Seat": int(m.Agent), "Opponent": int(m.Human), "Strategy": strategy, "Lessons": lessons,
 		"Keywords": cards.LiveKeywords(), "Factions": engine.Factions, "StartHP": m.MaxHP(),
 		"Rules": rules, "SlotIDs": strings.Join(slotIDs, ", "),
+		"TurnSeconds": int(m.AgentTurnTimeout() / time.Second),
 	}); err != nil {
 		return "", err
 	}

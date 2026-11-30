@@ -82,6 +82,8 @@ type Config struct {
 	Seed func() int64
 	// Ruleset is used for new matches; the zero value means engine.DefaultRuleset().
 	Ruleset engine.Ruleset
+	// AgentTurnTimeout is the agent's per-turn time limit (AGT-006); 0 = unlimited.
+	AgentTurnTimeout time.Duration
 	// Chat is the banter chat; nil switches chat off for every match.
 	Chat ChatService
 	// Packs is the pack catalog; nil means no packs (the list is empty, opening is 404).
@@ -317,6 +319,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m.SetNamesVI(s.namesVI())
+	m.SetAgentTurnTimeout(s.cfg.AgentTurnTimeout)
 	if err := s.launcher.Start(m); err != nil {
 		m.Close()
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "start agent: " + err.Error()})

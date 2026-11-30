@@ -37,6 +37,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 | `-effort` | `high` | effort của agent (cần `high` để có khối thinking) |
 | `-chat` | `true` | khung chat vui với một "chat Claude" riêng (không tool, không đọc được bài, không bao giờ nói chuyện với Claude đánh bài); `-chat=false` để tắt hẳn |
 | `-chat-model` | `haiku` | model của chat Claude |
+| `-agent-turn-timeout` | `0` | giới hạn thời gian cho mỗi lượt của agent (ví dụ `90s`); `0` = không giới hạn, số âm bị từ chối (thoát mã 2). Hết giờ, server tự đánh thay agent: trả lời quyết định đang mở, rồi kết thúc lượt; không có đồng hồ đếm ngược trên UI |
 
 ## File nằm ở đâu
 

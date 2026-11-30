@@ -481,6 +481,40 @@ func TestAgentCoinTossTimesOut(t *testing.T) {
 	}
 }
 
+// TestAgentCoinTossZeroLimitArmsNothing: with limit 0 and the agent holding the coin toss,
+// nothing is armed and the match waits for the agent.
+func TestAgentCoinTossZeroLimitArmsNothing(t *testing.T) {
+	rs := bigHandRules()
+	decks := twigDecks(rs, nil, nil)
+	_, meta, tokens, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, err := engine.New(rs, decks, 1, engine.WithEffects(runner))
+	if err != nil {
+		t.Fatal(err)
+	}
+	agent := g.Actor()
+	m, err := New("m1", g, 1-agent, filepath.Join(t.TempDir(), "run"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { m.Close() })
+	c := &fakeClock{}
+	c.install(m)
+	m.SetAgentTurnTimeout(0)
+	if n := len(agentTimers(c)); n != 0 {
+		t.Fatalf("limit 0 armed %d agent timers at the coin toss", n)
+	}
+	if p, turn := current(m); p != agent || turn != 0 {
+		t.Fatalf("match moved: current %d turn %d", p, turn)
+	}
+}
+
 // TestAgentAutoPlayGameOverDisarms: the timeout's end_turn hands the turn to a human with an
 // empty deck, who loses at the draw: the clocks are disarmed and the game-over callbacks run once.
 func TestAgentAutoPlayGameOverDisarms(t *testing.T) {

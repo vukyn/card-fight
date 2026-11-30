@@ -150,8 +150,8 @@ type Match struct {
 	// The agent's time limit (AGT-006, agent_timeout.go); agentLimit <= 0 arms nothing.
 	agentLimit     time.Duration
 	agentTurnTimer stopper
-	agentTurnKey   int // the agent turn the turn clock was armed for; 0 when none
-	agentExpired   int // the agent turn whose clock ran out; 0 when none
+	agentTurnKey   int // the agent turn the turn clock was armed for; noTurn when none
+	agentExpired   int // the agent turn whose clock ran out; noTurn when none
 	agentDecTimer  stopper
 	agentDecKey    int
 }

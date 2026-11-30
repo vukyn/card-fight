@@ -263,6 +263,19 @@ func TestCreateMatchStartsAgent(t *testing.T) {
 	}
 }
 
+// TestCreateMatchSetsAgentTurnTimeout (AGT-006): the match gets Config.AgentTurnTimeout.
+func TestCreateMatchSetsAgentTurnTimeout(t *testing.T) {
+	pool, decks := testDecks()
+	seed := humanFirstSeed(t)
+	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI(), AgentTurnTimeout: 75 * time.Second}, pool, decks, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	_, id := createMatch(t, ts)
+	if got := s.Match(id).AgentTurnTimeout(); got != 75*time.Second {
+		t.Fatalf("AgentTurnTimeout = %v", got)
+	}
+}
+
 func TestCreateMatchConflict(t *testing.T) {
 	_, ts, _ := newTestServer(t)
 	createMatch(t, ts)

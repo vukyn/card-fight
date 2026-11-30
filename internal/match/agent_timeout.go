@@ -10,7 +10,8 @@ import (
 //
 // Two clocks, each keyed so a timer that fires late finds a different key and does nothing:
 //   - the turn clock starts with each agent turn (and with the agent's order choice after it won
-//     the coin toss, turn 0) and never resets on actions; it is keyed by the turn number. On expiry the turn is marked expired and caught up (see catchUpLocked).
+//     the coin toss, turn 0) and never resets on actions; it is keyed by the turn number. On
+//     expiry the turn is marked expired and caught up (see catchUpLocked).
 //   - the decision clock starts when an agent decision opens outside the agent's turn; it is
 //     keyed, like the human timer, by the index in entries of that decision's open event.
 
@@ -29,6 +30,13 @@ func (m *Match) SetAgentTurnTimeout(d time.Duration) {
 	m.agentExpired = noTurn
 	m.agentLimit = max(d, 0)
 	m.syncAgentTimerLocked(nil)
+}
+
+// AgentTurnTimeout is the limit set by SetAgentTurnTimeout; 0 means unlimited.
+func (m *Match) AgentTurnTimeout() time.Duration {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.agentLimit
 }
 
 // disarmAgentLocked stops both agent clocks.

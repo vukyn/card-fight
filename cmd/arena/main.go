@@ -45,6 +45,14 @@ func loopbackURL(addr string) (string, error) {
 	return "http://" + net.JoinHostPort(host, port), nil
 }
 
+// checkAgentTurnTimeout refuses a negative -agent-turn-timeout (0 = unlimited).
+func checkAgentTurnTimeout(d time.Duration) error {
+	if d < 0 {
+		return fmt.Errorf("-agent-turn-timeout must not be negative, got %v", d)
+	}
+	return nil
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	data := flag.String("data", "data", "data directory (cards/, decks/, packs/)")
@@ -56,7 +64,12 @@ func main() {
 	chatOn := flag.Bool("chat", true, "banter chat with a separate, sandboxed chat Claude (one haiku call per reply)")
 	chatModel := flag.String("chat-model", "haiku", "chat Claude model")
 	state := flag.String("state", "state", "directory for the SQLite database (accounts and sessions)")
+	agentTurnTimeout := flag.Duration("agent-turn-timeout", 0, "per-turn time limit for the agent, 0 = unlimited")
 	flag.Parse()
+	if err := checkAgentTurnTimeout(*agentTurnTimeout); err != nil {
+		fmt.Fprintln(os.Stderr, "arena:", err)
+		os.Exit(2)
+	}
 
 	url, err := loopbackURL(*addr)
 	if err != nil {
@@ -101,19 +114,20 @@ func main() {
 	authSvc := auth.New(db)
 	authSvc.OnRegister = col.GrantStarter // a new account starts with collection.StarterBalance (COL-007)
 	cfg := server.Config{
-		RunsDir:    *runs,
-		ImagesDir:  filepath.Join(*data, "cards", "images"),
-		ArtDir:     filepath.Join(*data, "cards", "art"),
-		EffectsDir: filepath.Join(*data, "cards", "effects"),
-		Meta:       meta,
-		Limits:     limits,
-		Tokens:     tokens,
-		Packs:      packs,
-		UI:         web.FS(),
-		Effects:    runner,
-		Auth:       authSvc,
-		Collection: col,
-		Decks:      decks.New(db, pool, meta, limits, col),
+		RunsDir:          *runs,
+		AgentTurnTimeout: *agentTurnTimeout,
+		ImagesDir:        filepath.Join(*data, "cards", "images"),
+		ArtDir:           filepath.Join(*data, "cards", "art"),
+		EffectsDir:       filepath.Join(*data, "cards", "effects"),
+		Meta:             meta,
+		Limits:           limits,
+		Tokens:           tokens,
+		Packs:            packs,
+		UI:               web.FS(),
+		Effects:          runner,
+		Auth:             authSvc,
+		Collection:       col,
+		Decks:            decks.New(db, pool, meta, limits, col),
 	}
 	var chatService *chat.Service
 	if *chatOn {
