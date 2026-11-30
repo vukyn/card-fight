@@ -3,6 +3,8 @@
 # card, and Goblin Queen (Hiến tế 1 Goblin) then Goblin King (needs a Queen on the field) close.
 # The situational cards (Goblin King, Goblin Rally: only with an empty field, Goblin Village) are
 # single copies so a hand does not brick on them. Mercenaries (no faction) fill the curve.
+# The shared cards (EFX-055, 2026-12-01): Cataclysm empties both fields, then Goblin Rally (castable
+# only with no own monster) brings two Goblins back; Sealing Rune stops a growing monster's effect.
 name: Goblin
 cards:
   - { id: goblin_scout, count: 3 }
@@ -16,10 +18,10 @@ cards:
   - { id: goblin_rally, count: 1 }
   - { id: goblin_village, count: 1 }
   - { id: goblin_trap, count: 2 }
+  - { id: cataclysm, count: 1 }
+  - { id: sealing_rune, count: 1 }
   # mercenaries
   - { id: shadow_assassin, count: 2 }
   - { id: battle_mage, count: 2 }
-  - { id: slime, count: 1 }
   - { id: lucky_rummage, count: 1 }
   - { id: gust, count: 1 }
-  - { id: iron_sword, count: 1 }

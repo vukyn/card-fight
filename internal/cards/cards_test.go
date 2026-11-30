@@ -296,12 +296,13 @@ func TestDeckDefaultPrinting(t *testing.T) {
 }
 
 // Expanded id order of the shipped decks (CRD-009): a deck expands in file order, each line its
-// count times, and a seed replays a match only while that order holds.
+// count times, and a seed replays a match only while that order holds. Re-pinned 2026-12-01 when the
+// shared EFX-055 cards joined the four decks (owner-approved).
 const (
-	dragonOrder = "dragon_egg,dragon_egg,dragon_egg,dragon_matriarch,dragon_matriarch,fire_dragonkin,fire_dragonkin,fire_dragonkin,celestial_dragonkin,celestial_dragonkin,dragon_whelp,dragon_whelp,legendary_dragon,dragon_scale_armor,dragon_heart,dragon_sanctuary,dragon_tomb,ancient_oath,ancient_oath,slime,slime,shadow_assassin,shadow_assassin,shadow_assassin,battle_mage,battle_mage,ancient_guardian,lucky_rummage,gust,iron_sword"
-	forestOrder = "wolf_pup,wolf_pup,wolf_pup,elf_archer,elf_archer,dark_elf,dark_elf,stone_golem,stone_golem,forest_guardian,forest_guardian,treant,forest_cleric,forest_cleric,thornbush,thornbush,sylvan_sovereign,ancient_forest,forest_rain,binding_roots,forest_labyrinth,seed_of_life,vine_trap,vine_trap,shadow_assassin,shadow_assassin,slime,battle_mage,lucky_rummage,gust"
-	goblinOrder = "goblin_scout,goblin_scout,goblin_scout,goblin_warrior,goblin_warrior,goblin_warrior,baby_goblin,baby_goblin,baby_goblin,goblin_drummer,goblin_drummer,goblin_elder,goblin_elder,goblin_queen,goblin_queen,goblin_king,goblin_axe,goblin_axe,goblin_rally,goblin_village,goblin_trap,goblin_trap,shadow_assassin,shadow_assassin,battle_mage,battle_mage,slime,lucky_rummage,gust,iron_sword"
-	knightOrder = "squire,squire,squire,knights_page,knights_page,knights_page,cavalier,cavalier,cavalier,elite_swordsman,elite_swordsman,dark_knight,dark_knight,knight_commander,knights_shield,knighting_ceremony,knights_challenge,knights_challenge,declaration_of_war,shadow_assassin,shadow_assassin,shadow_assassin,slime,slime,slime,battle_mage,battle_mage,lucky_rummage,iron_sword,gust"
+	dragonOrder = "dragon_egg,dragon_egg,dragon_egg,dragon_matriarch,dragon_matriarch,fire_dragonkin,fire_dragonkin,fire_dragonkin,celestial_dragonkin,celestial_dragonkin,dragon_whelp,dragon_whelp,legendary_dragon,dragon_scale_armor,dragon_heart,dragon_sanctuary,dragon_tomb,ancient_oath,ancient_oath,shadow_assassin,shadow_assassin,shadow_assassin,battle_mage,battle_mage,ancient_guardian,lucky_rummage,gust,grave_calling,wayfinding,arcane_ward"
+	forestOrder = "wolf_pup,wolf_pup,wolf_pup,elf_archer,elf_archer,dark_elf,dark_elf,stone_golem,stone_golem,forest_guardian,forest_guardian,treant,forest_cleric,sylvan_sovereign,ancient_forest,forest_rain,binding_roots,forest_labyrinth,seed_of_life,vine_trap,vine_trap,cataclysm,warding_charm,grave_calling,shadow_assassin,shadow_assassin,shadow_assassin,battle_mage,lucky_rummage,gust"
+	goblinOrder = "goblin_scout,goblin_scout,goblin_scout,goblin_warrior,goblin_warrior,goblin_warrior,baby_goblin,baby_goblin,baby_goblin,goblin_drummer,goblin_drummer,goblin_elder,goblin_elder,goblin_queen,goblin_queen,goblin_king,goblin_axe,goblin_axe,goblin_rally,goblin_village,goblin_trap,goblin_trap,cataclysm,sealing_rune,shadow_assassin,shadow_assassin,battle_mage,battle_mage,lucky_rummage,gust"
+	knightOrder = "squire,squire,squire,knights_page,knights_page,knights_page,cavalier,cavalier,cavalier,elite_swordsman,elite_swordsman,dark_knight,dark_knight,knight_commander,knights_shield,knighting_ceremony,knights_challenge,knights_challenge,declaration_of_war,blood_resurrection,arcane_ward,fortune_reading,guardian_veil,shadow_assassin,shadow_assassin,shadow_assassin,slime,battle_mage,battle_mage,gust"
 )
 
 func TestDeckExpansionOrderUnchanged(t *testing.T) {
