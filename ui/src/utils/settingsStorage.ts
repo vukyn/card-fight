@@ -74,12 +74,19 @@ export function readSettings(storage?: Storage): Settings {
 	}
 }
 
-/** Saves the settings; a storage failure is ignored (the choices then last one session). */
-export function writeSettings(settings: Settings, storage?: Storage): void {
+/**
+ * Saves the settings. Returns false when they could not be stored (no storage, or it refused the write): the
+ * choices then last one session. A storage failure never throws.
+ */
+export function writeSettings(settings: Settings, storage?: Storage): boolean {
 	try {
-		resolveStorage(storage)?.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+		const resolved = resolveStorage(storage);
+		if (!resolved) return false;
+		resolved.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+		return true;
 	} catch {
 		// Persistence is a convenience; never break the game over it.
+		return false;
 	}
 }
 

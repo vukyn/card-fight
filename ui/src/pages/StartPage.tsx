@@ -26,6 +26,8 @@ export interface StartPageProps {
 	onCards?: () => void;
 	/** The `Bộ deck` entry was chosen; the app moves to the deck builder (`location.hash = "decks"`). */
 	onDecks?: () => void;
+	/** The `Cài đặt` entry was chosen; the app moves to the settings page (`location.hash = "settings"`). */
+	onSettings?: () => void;
 	/** The signed-in name, shown on the start screen. */
 	username?: string;
 	/** `Đăng xuất` was chosen; the app ends the session. */
@@ -39,7 +41,7 @@ const REAL_API: StartPageApi = { getDecks, createMatch, getCards, getKeywords };
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Deck choice and match creation; a 409 asks before stopping the unfinished match. */
-export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, username, onLogout, api = REAL_API }: StartPageProps) {
+export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, onSettings, username, onLogout, api = REAL_API }: StartPageProps) {
 	const [decks, setDecks] = useState<DeckOption[]>([]);
 	const [picked, setPicked] = useState<Record<DeckSeat, string>>({ human: "", agent: "" });
 	const [focused, setFocused] = useState<StartFocus>("human");
@@ -117,6 +119,7 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 				onShop={onShop}
 				onCards={onCards}
 				onDecks={onDecks}
+				onSettings={onSettings}
 				onHelp={() => setHelp(true)}
 				username={username}
 				onLogout={onLogout}

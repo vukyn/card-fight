@@ -2,13 +2,12 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { SettingsForm, type SettingsFormProps } from "@/components/settings";
+import { SETTINGS_CATALOG, SETTINGS_KEYWORDS } from "@/fixtures";
 import { DEFAULT_SETTINGS, mergeSettings, type Settings } from "@/utils";
-// TODO(coder): replace with `import { SettingsForm } from "@/components/settings"` once it exists
-// (same props: settings, onChange, persisted) and delete `@/stories/settings/MockSettings`.
-import { MockSettingsForm as SettingsForm, type MockSettingsFormProps } from "@/stories/settings/MockSettings";
 
 /** Keeps the form live in the story: every change is applied locally and still reported to `onChange`. */
-function LiveForm(props: MockSettingsFormProps) {
+function LiveForm(props: SettingsFormProps) {
 	const [settings, setSettings] = useState<Settings>(props.settings);
 	return (
 		<SettingsForm
@@ -33,7 +32,7 @@ const CUSTOMISED: Settings = {
 const meta = {
 	title: "Settings/SettingsForm",
 	component: SettingsForm,
-	args: { settings: DEFAULT_SETTINGS, onChange: fn(), persisted: true },
+	args: { settings: DEFAULT_SETTINGS, onChange: fn(), persisted: true, catalog: SETTINGS_CATALOG, keywords: SETTINGS_KEYWORDS },
 	render: (args) => (
 		<Box maxW="xl" mx="auto" my="8" p="6" bg="panel.bg" rounded="md" borderWidth="1px" borderColor="table.zoneLine">
 			<LiveForm {...args} />
@@ -48,7 +47,7 @@ const meta = {
 					"Three groups: **Ngôn ngữ lá bài** (two EN/VI segmented choices, with a live preview of a real card),",
 					"**Bảng trong trận** (Chi tiết bài is listed but always on; four switches), **Agent** (Cơ bản / Nâng cao).",
 					"Keyboard: Tab walks the controls; in a segmented choice the arrows move and select; Space toggles a switch.",
-					"TODO(coder): this story renders a story-local mock until `components/settings/SettingsForm.tsx` exists.",
+					"The preview renders the catalogue's Goblin Scout through the localizer; it is hidden when the card is missing.",
 				].join(" "),
 			},
 		},
@@ -62,6 +61,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelector("[data-language-preview]")).toHaveTextContent("Goblin Scout · Xuống mộ: rút 1 lá.");
 		await expect(canvas.getByRole("heading", { name: "Ngôn ngữ lá bài" })).toBeInTheDocument();
 		await expect(canvas.getByRole("heading", { name: "Bảng trong trận" })).toBeInTheDocument();
 		await expect(canvas.getByRole("heading", { name: "Agent" })).toBeInTheDocument();
@@ -124,5 +124,16 @@ export const LongLabels: Story = {
 	play: async ({ canvasElement }) => {
 		const box = canvasElement.querySelector<HTMLElement>("[data-narrow]")!;
 		await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+	},
+};
+
+/** The catalogue has not loaded (or lacks Goblin Scout): the preview is hidden, every control still works. */
+export const NoCatalogue: Story = {
+	args: { catalog: undefined, keywords: undefined },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelector("[data-language-preview]")).toBeNull();
+		await userEvent.click(canvas.getByRole("checkbox", { name: /^Chat/ }));
+		await expect(args.onChange).toHaveBeenCalledWith({ panels: { ...DEFAULT_SETTINGS.panels, chat: false } });
 	},
 };

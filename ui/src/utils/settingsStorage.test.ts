@@ -55,7 +55,7 @@ describe("settingsStorage", () => {
 			panels: { bubble: false, agent: true, chat: false, log: true },
 			agentView: "advanced",
 		};
-		writeSettings(saved, storage);
+		expect(writeSettings(saved, storage)).toBe(true);
 		expect(readSettings(storage)).toEqual(saved);
 	});
 
@@ -89,6 +89,10 @@ describe("settingsStorage", () => {
 		const storage = throwingStorage();
 		expect(readSettings(storage)).toEqual(DEFAULT_SETTINGS);
 		expect(() => writeSettings(DEFAULT_SETTINGS, storage)).not.toThrow();
+	});
+
+	it("reports a refused write as not persisted", () => {
+		expect(writeSettings(DEFAULT_SETTINGS, throwingStorage())).toBe(false);
 	});
 
 	it("survives a missing localStorage", () => {
