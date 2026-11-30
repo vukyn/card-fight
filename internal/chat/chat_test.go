@@ -828,3 +828,22 @@ func TestDescribeTrapEvents(t *testing.T) {
 		}
 	}
 }
+
+// TestDescribeChainEvents: the banter chat reads a chain link as a sentence (RUL-018).
+func TestDescribeChainEvents(t *testing.T) {
+	m := defaultMatch(t)
+	mage, seal := engine.Card{Name: "Battle Mage"}, engine.Card{Name: "Sealing Rune"}
+	for _, c := range []struct {
+		e    match.Entry
+		want string
+	}{
+		{match.Entry{Event: engine.Event{Type: engine.EvChain, Player: m.Agent, Turn: 4, Card: &mage, Link: 1}}, "lượt 4 · Battle Mage vào chuỗi (mắt 1)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvChain, Player: m.Human, Turn: 4, Card: &seal, Link: 2}}, "lượt 4 · Sealing Rune vào chuỗi (mắt 2)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvNegate, Player: m.Agent, Turn: 4, Card: &mage, Link: 1}}, "lượt 4 · Mắt 1 (Battle Mage) bị vô hiệu"},
+	} {
+		got, ok := describeEvent(m, c.e)
+		if !ok || got != c.want {
+			t.Errorf("%s: got %q ok=%v, want %q", c.e.Type, got, ok, c.want)
+		}
+	}
+}

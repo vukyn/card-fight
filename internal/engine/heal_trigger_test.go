@@ -54,6 +54,7 @@ func TestHealTriggerFiresPerOwnUnit(t *testing.T) {
 	if got := healAPI(g, human).Heal(3); got != 3 {
 		t.Fatalf("Heal %d", got)
 	}
+	g.resolveQueued() // outside Apply, the raised triggers resolve at an explicit checkpoint
 	if !slices.Equal(f.calls, []string{"A", "B"}) {
 		t.Fatalf("calls %v, want slot order A, B (the opponent's unit never)", f.calls)
 	}
@@ -64,6 +65,7 @@ func TestHealTriggerNotOnZero(t *testing.T) {
 	g := healTriggerGame(t, f, healOnUnit("A", false))
 	g.hp[human] = g.rules.StartHP
 	healAPI(g, human).Heal(3)
+	g.resolveQueued()
 	if len(f.calls) != 0 || len(typesOf(g.log, EvEffect)) != 0 {
 		t.Fatalf("fired at the cap: %v", f.calls)
 	}
@@ -73,6 +75,7 @@ func TestHealTriggerNotForOpponentHeal(t *testing.T) {
 	f := &healTriggerFake{}
 	g := healTriggerGame(t, f, healOnUnit("A", false))
 	healAPI(g, agent).Heal(3) // the agent's own Foe fires, the human's A does not
+	g.resolveQueued()
 	if !slices.Equal(f.calls, []string{"Foe"}) {
 		t.Fatalf("calls %v", f.calls)
 	}
@@ -82,6 +85,7 @@ func TestHealTriggerTokensNever(t *testing.T) {
 	f := &healTriggerFake{}
 	g := healTriggerGame(t, f, healOnUnit("T", true))
 	healAPI(g, human).Heal(3)
+	g.resolveQueued()
 	if len(f.calls) != 0 {
 		t.Fatalf("a token fired: %v", f.calls)
 	}
@@ -92,6 +96,7 @@ func TestHealTriggerStopsAtGameOver(t *testing.T) {
 	g := healTriggerGame(t, f, healOnUnit("A", false), healOnUnit("B", false))
 	g.hp[agent] = 1
 	healAPI(g, human).Heal(3)
+	g.resolveQueued()
 	if _, over := g.Winner(); !over {
 		t.Fatal("game not over")
 	}
@@ -104,6 +109,7 @@ func TestHealTriggerEventOrder(t *testing.T) {
 	f := &healTriggerFake{}
 	g := healTriggerGame(t, f, healOnUnit("A", false))
 	healAPI(g, human).Heal(3)
+	g.resolveQueued()
 	got := typesOf(g.log, EvHeal, EvEffect)
 	if !equalStrings(got, []string{"heal", "effect(heal)"}) {
 		t.Fatalf("events %v", got)
@@ -114,6 +120,7 @@ func TestHealTriggerEventOrder(t *testing.T) {
 func TestHealTriggerNeedsInterface(t *testing.T) {
 	g := healTriggerGame(t, &plainEffects{}, healOnUnit("A", false))
 	healAPI(g, human).Heal(3)
+	g.resolveQueued()
 	if got := typesOf(g.log, EvEffect); len(got) != 0 {
 		t.Fatalf("effect event without the interface: %v", got)
 	}
@@ -143,6 +150,7 @@ func TestHealTriggerHookIsRestricted(t *testing.T) {
 	g := healTriggerGame(t, f, healOnUnit("A", false))
 	hand := len(g.hands[human])
 	healAPI(g, human).Heal(3)
+	g.resolveQueued()
 	if healed != 0 || drawn != 0 || dmg != 2 {
 		t.Fatalf("healed %d drawn %d dmg %d", healed, drawn, dmg)
 	}

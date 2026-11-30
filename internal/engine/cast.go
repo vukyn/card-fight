@@ -45,9 +45,10 @@ func (g *Game) castGateOpen(p PlayerID, c Card) bool {
 	return gate.CanCast(effectAPI{g: g, hook: hookCastGate, owner: p, card: c, slot: -1, trigger: TriggerCast}, p, c)
 }
 
-// cast resolves a spell. It leaves the hand; an equip or environment is placed on the field
-// (castField). An instant emits cast then effect, runs OnCast and then reaches the graveyard
-// (no destroy, no discard event).
+// cast starts a spell's cast (RUL-018): it leaves the hand; an equip, continuous or environment
+// spell is cast through castField. An instant emits cast and enters a chain as link 1; when the
+// link resolves it emits effect, runs OnCast and then reaches the graveyard (no destroy, no
+// discard event). A negated instant reaches the graveyard without running.
 func (g *Game) cast(p PlayerID, act *Action) {
 	c := g.hands[p][act.HandIdx]
 	g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
@@ -56,7 +57,16 @@ func (g *Game) cast(p PlayerID, act *Action) {
 		return
 	}
 	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell})
-	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerCast})
-	g.effects.OnCast(effectAPI{g: g, hook: hookCast, owner: p, card: c, slot: -1, trigger: TriggerCast}, p, c)
-	g.toGraveyard(p, c)
+	if !g.payCost(p, c, -1, nil, TriggerCast, nil) {
+		g.toGraveyard(p, c) // no link: the spell is spent and goes to the graveyard
+		return
+	}
+	g.startChain(&link{kind: linkCast, controller: p, card: c, trigger: TriggerCast, slot: -1, zone: -1,
+		resolve: func(g *Game) {
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerCast})
+			g.effects.OnCast(effectAPI{g: g, hook: hookCast, owner: p, card: c, slot: -1, trigger: TriggerCast}, p, c)
+			g.toGraveyard(p, c)
+		},
+		onNegate: func(g *Game) { g.toGraveyard(p, c) },
+	})
 }

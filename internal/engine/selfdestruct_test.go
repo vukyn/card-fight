@@ -38,6 +38,20 @@ type hookFake struct {
 	onChoice    func(api EffectAPI, owner PlayerID, c Card, id string)
 	onTurnEnd   func(api EffectAPI, owner PlayerID, c Card)
 	options     []ChoiceOption
+	// canTriggerChain and onTriggerChain run opp_effect traps (RUL-018); nil = never fires / no result.
+	canTriggerChain func(api EffectAPI, owner PlayerID, c Card, ev LinkInfo) bool
+	onTriggerChain  func(api EffectAPI, owner PlayerID, c Card, ev LinkInfo) ChainTrapResult
+}
+
+func (f *hookFake) CanTriggerChain(api EffectAPI, owner PlayerID, c Card, ev LinkInfo) bool {
+	return f.canTriggerChain != nil && f.canTriggerChain(api, owner, c, ev)
+}
+
+func (f *hookFake) OnTriggerChain(api EffectAPI, owner PlayerID, c Card, ev LinkInfo) ChainTrapResult {
+	if f.onTriggerChain == nil {
+		return ChainTrapResult{}
+	}
+	return f.onTriggerChain(api, owner, c, ev)
 }
 
 func (f *hookFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod { return AttackMod{} }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Button, Dialog, Flex, Portal, Stack, Text } from "@chakra-ui/react";
-import type { Card, CardInfo, Decision, Faction, GameEvent, Keyword, SpellSlot } from "@/types";
+import type { Card, CardInfo, ChainLink, Decision, Faction, GameEvent, Keyword, SpellSlot } from "@/types";
 import { CardDetail } from "@/components/panel";
 import { cardArt, keywordLabel } from "@/utils";
 
@@ -23,6 +23,8 @@ export interface DecisionDialogProps {
 	deadline?: number;
 	/** A trap window: your own Phép/Bẫy zones, so a `trap:<zone>` option shows its card. */
 	spells?: (SpellSlot | null)[];
+	/** A chain window (RUL-018): the open chain, whose newest link the window answers; it names the subtitle. */
+	chain?: ChainLink[];
 }
 
 /** The card a trap window's `trap:<zone>` option fires, read from your own zones. */
@@ -61,7 +63,7 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * A trap window (`window: "trap"`) names the declared attack instead, shows the trap the focused
  * option fires, and counts down to the server's automatic skip.
  */
-export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl, declare, deadline, spells }: DecisionDialogProps) {
+export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl, declare, deadline, spells, chain }: DecisionDialogProps) {
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
 	const answered = useRef<Decision | undefined>(undefined);
@@ -70,11 +72,14 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 	if (decision && decision !== shown) setShown(decision);
 	// The option holding focus; a trap window shows the card it fires.
 	const [focusedId, setFocusedId] = useState<string>();
+	// A chain window (RUL-018) fires a set trap like a trap window does, so it shares the card detail.
+	const chainWindow = shown?.window === "chain";
+	const newestLink = chain?.at(-1);
 	const trapWindow = shown?.window === "trap";
 	// A summon trap's window (EFX-033) answers a Triệu hồi thường, not an attack.
 	const summonWindow = trapWindow && shown?.trigger === "opp_summon";
 	const firstTrap = shown?.options.find((option) => option.id.startsWith("trap:"))?.id;
-	const detailCard = trapWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : shown?.card;
+	const detailCard = trapWindow || chainWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : shown?.card;
 
 	// On the whole dialog: after a click elsewhere in it, an arrow brings the keyboard back to the options.
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -110,8 +115,13 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
 							<Dialog.Title>
-								{shown && (summonWindow ? "Phản hồi Triệu hồi thường" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+								{shown && (chainWindow ? "Phản hồi hiệu ứng" : summonWindow ? "Phản hồi Triệu hồi thường" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
 							</Dialog.Title>
+							{chainWindow && newestLink && (
+								<Text data-chain-subtitle fontSize="sm" color="panel.muted">
+									{`${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords)}` : ""} (${newestLink.player === shown?.decider ? "Bạn" : "Claude"})`}
+								</Text>
+							)}
 							{trapWindow && declare?.card && (
 								<Text data-declare fontSize="sm" color="panel.muted">
 									{summonWindow

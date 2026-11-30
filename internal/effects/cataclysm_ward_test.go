@@ -71,6 +71,43 @@ func TestCataclysmDestroysBothSides(t *testing.T) {
 	}
 }
 
+// TestCataclysmStoneGolemFindsEmptyField (RUL-018 OC1, owner choice A 2026-11-29): Cataclysm
+// destroys every monster before any Bị phá runs, so a Stone Golem on a full field finds it empty
+// and places 2 Rubble (inline it found one free slot and placed 1). Since WEB-023 the owner
+// picks each Rubble's slot: the first step offers all three slots, which is the empty field.
+func TestCataclysmStoneGolemFindsEmptyField(t *testing.T) {
+	g := spellDuel(t, shipped(t, "cataclysm"), shipped(t, "stone_golem"))
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "stone_golem", "summon:%d:0:attack")
+	for _, slot := range []int{1, 2} {
+		mustApply(t, g, 1, "end_turn")
+		mustApply(t, g, 0, "end_turn")
+		playHand(t, g, 1, "pad", fmt.Sprintf("summon:%%d:%d:attack", slot))
+	}
+	mustApply(t, g, 1, "end_turn")
+	for s, u := range g.View(1).Me.Field {
+		if u == nil {
+			t.Fatalf("slot %d empty before Cataclysm: %+v", s, g.View(1).Me.Field)
+		}
+	}
+	playHand(t, g, 0, "cataclysm", "cast:%d")
+	if d := g.View(1).Decision; d == nil || d.Window != "place" || d.Card.ID != "rubble_token" || len(d.Options) != 3 {
+		t.Fatalf("first Rubble step = %+v, want a place step over all 3 slots", d)
+	}
+	answerPlace(t, g, 1, 0, engine.StanceDefense)
+	answerPlace(t, g, 1, 1, engine.StanceDefense)
+	f := g.View(1).Me.Field
+	for s, want := range []bool{true, true, false} {
+		u := f[s]
+		if got := u != nil; got != want {
+			t.Fatalf("slot %d holds %v, want rubble %v: %+v", s, got, want, f)
+		}
+		if u != nil && (u.Card.ID != "rubble_token" || u.Stance != engine.StanceDefense) {
+			t.Fatalf("slot %d: %+v, want rubble_token in defense", s, u)
+		}
+	}
+}
+
 func TestArcaneWardSurvivesCataclysm(t *testing.T) {
 	g := cataclysmBoard(t, true)
 	if !g.View(1).Opponent.Field[0].EffectImmune {

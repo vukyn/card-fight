@@ -1,7 +1,5 @@
 package engine
 
-import "slices"
-
 type Phase string
 
 const (
@@ -43,59 +41,67 @@ func (g *Game) enterPhase(next Phase) {
 		// (resumeEnd) skips this End's checks; no shipped summon target has a self_destruct
 		// condition. A Lua destroy, or a summon target with own_turn_end / opponent_turn_end,
 		// must revisit this.
-		g.selfDestructAll(SDOwnTurnEnd, g.current)
-		g.selfDestructAll(SDOpponentTurnEnd, other(g.current))
-		g.turnEnd()
-		// Continuous spells pay their upkeep and tick after the Cuối lượt effects, before the
-		// discard (RUL-015); this runs once, on entering End, not on resumeEnd.
-		g.continuousUpkeep(g.current)
-		g.endPhase()
+		cur := g.current
+		g.then(
+			func(g *Game) { g.selfDestructAll(SDOwnTurnEnd, cur) },
+			func(g *Game) { g.selfDestructAll(SDOpponentTurnEnd, other(cur)) },
+			(*Game).turnEnd,
+			stepCheckpoint,
+			// Continuous spells pay their upkeep and tick after the Cuối lượt effects, before the
+			// discard (RUL-015); this runs once, on entering End, not on resumeEnd.
+			func(g *Game) { g.continuousUpkeep(cur) },
+			stepCheckpoint,
+			(*Game).endPhase,
+		)
 	}
 }
 
-// turnEnd fires the Cuối lượt effect of each of the current player's field monsters with
-// trigger turn_end, in slot order, after the End-phase self-destructs. A unit an earlier hook
-// removed is skipped. Game over stops it.
+// turnEnd raises the Cuối lượt effect of each of the current player's field monsters with
+// trigger turn_end, in slot order, after the End-phase self-destructs; they resolve at the next
+// checkpoint. A unit an earlier hook removed is skipped. Game over stops it.
 func (g *Game) turnEnd() {
-	if g.effects == nil {
+	if g.effects == nil || g.over {
 		return
 	}
 	p := g.current
-	units := slices.Clone(g.fields[p])
-	for slot, u := range units {
-		if g.over {
-			return
-		}
-		if u == nil || g.fields[p][slot] != u || u.Card.Token || !u.Card.HasTrigger(TriggerTurnEnd) || !g.effects.Handles(u.Card.ID) {
+	for slot, u := range g.fields[p] {
+		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerTurnEnd) || !g.effects.Handles(u.Card.ID) {
 			continue
 		}
-		c := u.Card
-		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnEnd})
-		g.effects.OnTurnEnd(effectAPI{g: g, hook: hookTurnEnd, owner: p, card: c, slot: slot, unit: u, trigger: TriggerTurnEnd}, p, c)
+		c, s, u := u.Card, slot, u
+		g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerTurnEnd, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
+			if g.over || g.fields[p][s] != u {
+				return
+			}
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnEnd})
+			g.effects.OnTurnEnd(effectAPI{g: g, hook: hookTurnEnd, owner: p, card: c, slot: s, unit: u, trigger: TriggerTurnEnd}, p, c)
+		}})
 	}
 }
 
-// turnStart fires the Đầu lượt effect (EFX-050) of each of the current player's field monsters
-// with trigger turn_start, in slot order, after the draw and before Main 1. Tokens never fire, a
-// unit an earlier hook removed is skipped, and game over stops it. Nothing runs, and no effect
-// event is logged, unless Effects implements TurnStartEffects.
+// turnStart raises the Đầu lượt effect (EFX-050) of each of the current player's field monsters
+// with trigger turn_start, in slot order, after the draw and before Main 1; they resolve at the
+// checkpoint before Main 1. Tokens never fire, a unit an earlier hook removed is skipped, and
+// game over stops it. Nothing runs, and no effect event is logged, unless Effects implements
+// TurnStartEffects.
 func (g *Game) turnStart() {
 	ts, ok := g.effects.(TurnStartEffects)
-	if !ok {
+	if !ok || g.over {
 		return
 	}
 	p := g.current
-	units := slices.Clone(g.fields[p])
-	for slot, u := range units {
-		if g.over {
-			return
-		}
-		if u == nil || g.fields[p][slot] != u || u.Card.Token || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) {
+	for slot, u := range g.fields[p] {
+		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) {
 			continue
 		}
-		c := u.Card
-		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnStart})
-		ts.OnTurnStart(effectAPI{g: g, hook: hookTurnStart, owner: p, card: c, slot: slot, unit: u, trigger: TriggerTurnStart}, p, c)
+		c, s, u := u.Card, slot, u
+		g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerTurnStart, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
+			if g.over || g.fields[p][s] != u {
+				return
+			}
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnStart})
+			ts.OnTurnStart(effectAPI{g: g, hook: hookTurnStart, owner: p, card: c, slot: s, unit: u, trigger: TriggerTurnStart}, p, c)
+		}})
 	}
 }
 
@@ -129,33 +135,39 @@ func (g *Game) drawPhase() {
 		}
 	}
 	g.turnStart()
+	// The Đầu lượt effects resolve (checkpoint) before Main 1 opens.
+	g.then(stepCheckpoint, (*Game).enterMain1)
+}
+
+// enterMain1 opens Main 1 after the Draw phase, unless the game is over.
+func (g *Game) enterMain1() {
 	if g.over {
 		return
 	}
 	g.enterPhase(PhaseMain1)
 }
 
-// endPhase pauses while a decision is open or queued, then waits for discards while the
-// hand is over the limit, then finishes the turn. Game over stops it.
+// endPhase pauses while a decision is open or queued or a triggered effect waits, then waits
+// for discards while the hand is over the limit, then finishes the turn. Game over stops it. It
+// runs as a step of the End phase, so what is still pending then is the rest of the action,
+// which today runs after the turn pass; resumeEnd waits for pending steps too.
 func (g *Game) endPhase() {
-	if g.over || g.decision != nil || len(g.offers) > 0 || g.mustDiscard() {
+	if g.over || g.decision != nil || len(g.offers) > 0 || len(g.triggers) > 0 || len(g.chain) > 0 || g.mustDiscard() {
 		return
 	}
 	g.enterPhase(PhaseDraw)
 }
 
-// resumeEnd continues a paused End phase once no decision is open or queued: it reruns
-// endPhase and opens whatever that offered, until the phase moves on or waits again.
-// Game over stops it.
-func (g *Game) resumeEnd() {
-	for g.phase == PhaseEnd && g.decision == nil && len(g.offers) == 0 && !g.over {
-		turn := g.turn
-		g.endPhase()
-		g.openNextDecision()
-		if g.turn == turn && g.decision == nil && len(g.offers) == 0 {
-			return // still in End, waiting for a discard
-		}
+// resumeEnd continues a paused End phase once no decision is open or queued and nothing is
+// pending, queued or chained: it reruns endPhase and reports whether the turn passed (settle
+// then runs the new turn's steps and opens what they offered). Game over stops it.
+func (g *Game) resumeEnd() bool {
+	if g.phase != PhaseEnd || g.over || g.decision != nil || len(g.offers) > 0 || len(g.pending) > 0 || len(g.triggers) > 0 || len(g.chain) > 0 {
+		return false
 	}
+	turn := g.turn
+	g.endPhase()
+	return g.turn != turn
 }
 
 // mustDiscard reports whether the current player holds more cards than the hand limit; 0 means no limit.

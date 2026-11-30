@@ -1,6 +1,7 @@
 -- Blood Resurrection / Huyết Tế Hồi Sinh (instant spell, EFX-055 card 6). Cast in Main 1 only: Triệu hồi ĐB
 -- one monster from your graveyard for 5 HP, then optionally a second for another 5 HP; the Battle phase
--- is lost for the turn (ctx.skip_battle). The gate needs HP above 5, a free slot and a revivable monster
+-- is lost for the turn (ctx.skip_battle, in the `cost` hook, RUL-018: paid before the link, so a negated cast
+-- still loses it). The gate needs HP above 5, a free slot and a revivable monster
 -- (grave_cards{} minus no_special_summon), so it is never cast for nothing. The graveyard is public, so
 -- every step is a public decision: card1 (no skip, the gate guarantees it), then card2 (+ skip) only while
 -- HP stays above 5, a slot is free and a monster remains. Each pick pays 5 HP, then the engine asks for
@@ -20,8 +21,11 @@ function can_cast(ctx)
   return ctx.phase() == "main1" and ctx.owner_hp() > COST and #ctx.own_field() < ctx.max_field() and #revivable(ctx) > 0
 end
 
-function on_cast(ctx)
+function cost(ctx)
   ctx.skip_battle()
+end
+
+function on_cast(ctx)
   ctx.offer{ step = "card1" }
 end
 

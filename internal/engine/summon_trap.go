@@ -66,28 +66,46 @@ func (g *Game) openSummonWindow(p PlayerID, slot int, u *Unit) bool {
 }
 
 // answerSummonTrap closes the open summon window with the trap owner's answer id ("trap:<zone>"
-// or "skip"). A fired trap is revealed, runs its hook and goes to the graveyard (as an attack
-// trap does); its result then applies to the summoned unit if that same unit is still in its
-// slot and the game is not over: "return" sends it to a random position of its owner's hand
-// (as Thu hồi), "destroy" destroys it (Bị phá, graveyard, Xuống mộ; Bất tử does not stop it).
-// A unit still on the field afterwards gets its Khi được Triệu hồi thường.
+// or "skip"). A fired trap is revealed (it stays in its zone face up) and enters a chain as link 1
+// (RUL-018), which the summoner may answer. When its link resolves it runs its hook and goes to
+// the graveyard (as an attack trap does); a negated one only goes to the graveyard, and the summon
+// goes on as if skipped. Its result then applies to the summoned unit if that same unit is still
+// in its slot and the game is not over: "return" sends it to a random position of its owner's
+// hand (as Thu hồi), "destroy" destroys it (Bị phá, graveyard, Xuống mộ; Bất tử does not stop
+// it). A unit still on the field afterwards gets its Khi được Triệu hồi thường.
 func (g *Game) answerSummonTrap(id string) {
 	ps := g.pendingSummon
 	g.pendingSummon = nil
 	g.decision = nil
 	owner := other(ps.player)
 	result := SummonTrapResult{}
-	if zs, ok := strings.CutPrefix(id, "trap:"); ok {
-		z, _ := strconv.Atoi(zs)
-		c := g.spells[owner][z].Card
-		g.emit(Event{Player: owner, Type: EvTrap, Card: &c, Zone: zs})
-		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: TriggerOppSummon})
-		if te, ok := g.effects.(SummonTrapEffects); ok {
-			result = te.OnTriggerSummon(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerOppSummon}, owner, c, ps.info)
-		}
-		g.spells[owner][z] = nil
-		g.toGraveyard(owner, c)
+	g.then(func(g *Game) { g.resumeSummon(ps, result) })
+	zs, ok := strings.CutPrefix(id, "trap:")
+	if !ok {
+		return
 	}
+	z, _ := strconv.Atoi(zs)
+	s := g.spells[owner][z]
+	s.FaceDown = false
+	c := s.Card
+	g.emit(Event{Player: owner, Type: EvTrap, Card: &c, Zone: zs})
+	g.startChain(&link{kind: linkTrap, controller: owner, card: c, trigger: TriggerOppSummon, slot: -1, zone: z,
+		resolve: func(g *Game) {
+			g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: TriggerOppSummon})
+			if te, ok := g.effects.(SummonTrapEffects); ok {
+				result = te.OnTriggerSummon(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerOppSummon}, owner, c, ps.info)
+			}
+			g.spendFiredTrap(owner, z, s)
+		},
+		onNegate: func(g *Game) { g.spendFiredTrap(owner, z, s) },
+	})
+}
+
+// resumeSummon is the rest of a paused Triệu hồi thường, run as a step after the window's answer:
+// the trap's result applies to the summoned unit if it is still in its slot and the game is not
+// over, its effects resolve (checkpoint), and a unit still on the field gets its Khi được Triệu
+// hồi thường.
+func (g *Game) resumeSummon(ps *pendingSummon, result SummonTrapResult) {
 	if !g.over && g.fields[ps.player][ps.slot] == ps.unit {
 		switch result.Action {
 		case SummonTrapReturn:
@@ -96,7 +114,7 @@ func (g *Game) answerSummonTrap(id string) {
 			g.destroyByEffect(ps.player, ps.slot)
 		}
 	}
-	g.fireSummoned(ps.player, ps.slot, ps.unit)
+	g.then(stepCheckpoint, func(g *Game) { g.fireSummoned(ps.player, ps.slot, ps.unit) })
 }
 
 // insertInHand puts c at a random position of p's hand, drawn with the match RNG, and returns

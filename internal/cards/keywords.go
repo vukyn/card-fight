@@ -61,6 +61,7 @@ var keywords = []Keyword{
 	{ID: "attacked", Label: "Khi bị tấn công", Color: "keyword.attacked", Explain: "Lá Bẫy: úp trên field, kích hoạt khi đối phương tấn công bạn. Mỗi đòn tấn công chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", Live: true},
 	// Khi đối thủ Triệu hồi thường (EFX-033) is the other trigger of a trap: after the opponent's Triệu hồi thường.
 	{ID: "opp_summon", Label: "Khi đối thủ Triệu hồi thường", Color: "keyword.opp_summon", Explain: "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.", Live: true},
+	{ID: "opp_effect", Label: "Khi đối thủ kích hoạt hiệu ứng", Color: "keyword.opp_effect", Explain: "Lá Bẫy úp: kích hoạt khi đối thủ đưa một hiệu ứng vào chuỗi. Bẫy giải quyết trước hiệu ứng nó đáp lại.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

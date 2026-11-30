@@ -1011,3 +1011,24 @@ func TestPromptPlacementWindow(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptChains: the prompt teaches the chain window (RUL-018) and keeps the hidden-trap rule.
+func TestPromptChains(t *testing.T) {
+	m := newTestMatch(t, "m-chains")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		`window: "chain"`, "`choose:trap:<ô>`", "`choose:skip`", "Sealing Rune", "`opp_effect`",
+		"last-in-first-out", "vẫn mất phí đã trả", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("prompt lacks %q", s)
+		}
+	}
+}

@@ -109,8 +109,8 @@ func (g *Game) choiceActions() []Action {
 }
 
 // answer applies the decider's choice: it logs it with the chosen option's label, runs the
-// answer hook and closes the decision. Offers made by the answer hook are the next steps: they
-// go ahead of every offer already queued, in the order they were made.
+// answer hook and closes the decision. Offers made by the answer hook, and by the triggers it
+// raised, are the next steps: they go ahead of every offer already queued, in the order made.
 func (g *Game) answer(actionID string) {
 	d := g.decision
 	id := strings.TrimPrefix(actionID, "choose:")
@@ -120,6 +120,10 @@ func (g *Game) answer(actionID string) {
 	}
 	c := d.Card
 	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger, Label: label})
+	if d.Window == chainWindow {
+		g.answerChain(id)
+		return
+	}
 	if g.pendingAttack != nil {
 		if d.Window == redirectWindow {
 			g.answerRedirect(id)
@@ -140,7 +144,9 @@ func (g *Game) answer(actionID string) {
 		queued := g.offers
 		g.offers = nil
 		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger, step: d.Step, private: d.Private, src: g.decisionSrc, grave: g.decisionGrave}, d.Decider, d.Card, d.Trigger, id)
-		g.offers = append(g.offers, queued...)
+		// The triggers the answer hook raised resolve first (a hook finishes before them), and the
+		// offers they make still go ahead of the older queued ones.
+		g.then(stepCheckpoint, func(g *Game) { g.offers = append(g.offers, queued...) })
 	}
 	g.decision = nil
 	g.decisionSrc = nil
