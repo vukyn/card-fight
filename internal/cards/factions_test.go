@@ -65,6 +65,7 @@ func TestFactionLoaded(t *testing.T) {
 		"lac_lord": "lac_hong", "bo_chinh": "lac_hong",
 		// the first Thu hồi cards (EFX-060, EFX-073)
 		"princess_iron_fan": "tay_du", "purple_gold_gourd": "tay_du",
+		"flaming_mountains": "tay_du", // the environment turn-start trigger (EFX-071)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

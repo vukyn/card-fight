@@ -321,6 +321,17 @@
       "text": ""
     },
     {
+      "id": "flaming_mountains",
+      "name": "Flaming Mountains",
+      "effects": [
+        {
+          "trigger": "opp_turn_start",
+          "text": "Gây 1 sát thương cho đối thủ."
+        }
+      ],
+      "text": "Mọi quái Phe Tây Du trên sân +1 ATK. Đầu lượt của đối thủ: gây 1 sát thương cho đối thủ."
+    },
+    {
       "id": "flower_fruit_mountain",
       "name": "Flower-Fruit Mountain",
       "effects": [
