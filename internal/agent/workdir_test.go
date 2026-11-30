@@ -1077,6 +1077,35 @@ func TestPromptChains(t *testing.T) {
 	}
 }
 
+// TestPromptRecall (EFX-060, EFX-073): the agent learns Thu hồi as one general term (hand or deck),
+// Princess Iron Fan's Mỗi lượt and the Purple-Gold Gourd's trap window, names both cards in English
+// only, and still never names its own face-down trap.
+func TestPromptRecall(t *testing.T) {
+	m := newTestMatch(t, "m-recall")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{
+		"về deck", "không phải bị phá", "Princess Iron Fan", "Purple-Gold Gourd",
+		"deck của chủ nó", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+	} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	for _, s := range []string{"Thiết Phiến Công Chúa", "Bình Hồ Lô"} {
+		if strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md names a card in Vietnamese: %q", s)
+		}
+	}
+}
+
 // TestPromptTayDu (CRD-016): the agent learns the Tây Du cards that open decisions, names them in
 // English only, and no longer reads that Celestial Dragonkin is the only Bay card.
 func TestPromptTayDu(t *testing.T) {
@@ -1115,8 +1144,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 26 {
-		t.Fatalf("found %d Tây Du Vietnamese names, want 26 (23 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 28 {
+		t.Fatalf("found %d Tây Du Vietnamese names, want 28 (25 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

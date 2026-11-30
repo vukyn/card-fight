@@ -134,6 +134,10 @@ type EffectAPI interface {
 	// (the hand index only to the owner). Each shuffles the
 	// deck. Only in on_choice of a cast decision; anything else moves nothing and is an error.
 	Mill(id string) error
+	// Recall sends the unit of player in slot back to its owner's hand or deck (Thu hồi, EFX-060):
+	// not a destroy. Only in OnChoice of a per_turn or cast decision (ErrBadRecall elsewhere, for
+	// a bad player or destination, or an empty slot); after game over it does nothing.
+	Recall(player PlayerID, slot int, to RecallTo) error
 	Search(id string) error
 	// DeckCount is the owner's own deck size; public, every hook (v33).
 	DeckCount() int
@@ -448,6 +452,12 @@ type TrapResult struct {
 	// WardDestroy or WardDamage, "" = none. Alone or with AttackerATK; ignored with Cancel,
 	// Redirect, TargetDEF or DestroyAttacker.
 	Ward string
+	// AttackerTo (EFX-060) is Thu hồi of the attacker, to RecallHand or RecallDeck, "" = none; the
+	// attack is then not resumed. Invalid with Cancel, Redirect, AttackerATK, TargetDEF,
+	// DestroyAttacker or Ward (the Lua side rejects those).
+	AttackerTo RecallTo
+	// Draw (EFX-073, 1..2) is how many cards the trap's owner draws once the result is applied.
+	Draw int
 }
 
 // SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its

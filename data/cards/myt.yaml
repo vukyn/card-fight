@@ -715,6 +715,45 @@ cards:
         image: bo_chinh.webp
       - style: foil
         image: bo_chinh.webp
+  - id: princess_iron_fan
+    no: 36
+    name: Princess Iron Fan
+    name_vi: Thiết Phiến Công Chúa
+    atk: 3
+    def: 3
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: princess_iron_fan.lua
+      list:
+        - trigger: per_turn
+          text: "Thu hồi 1 quái đối thủ (Quạt Ba Tiêu)."
+          text_en: "Recall 1 opponent monster (Banana Leaf Fan)."
+    printings:
+      - style: normal
+        image: princess_iron_fan.webp
+      - style: foil
+        image: princess_iron_fan.webp
+  - id: purple_gold_gourd
+    no: 37
+    name: Purple-Gold Gourd
+    name_vi: Bình Hồ Lô
+    type: trap
+    rarity: epic
+    faction: tay_du
+    effects:
+      script: purple_gold_gourd.lua
+      list:
+        - trigger: attacked
+          text: "Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá."
+          text_en: "Recall the attacking monster to its owner's deck. If you have Golden & Silver Horn Kings on the field: draw 1 card."
+    printings:
+      - style: normal
+        image: purple_gold_gourd.webp
+      - style: foil
+        image: purple_gold_gourd.webp
+      - style: fullart
+        image: purple_gold_gourd.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

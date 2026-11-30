@@ -135,8 +135,10 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 - `recall` runs last in `resolveAttack`, after a direct attack or a resolved battle: after Tiêu diệt and `after_attack`, never in the `targeted` branch, never after game over.
 - If the same `*Unit` is still in its slot, the card is inserted at a random position of its owner's hand (`g.rng.IntN(len(hand)+1)`, one draw per return) and the engine logs `return` (player = owner, card, slot, `hand_idx`). The event is public, but `hand_idx` stays only in the owner's own view (`ViewEvents` clears it for the other seat; `log.jsonl` keeps it).
 
+**Thu hồi by effect (`EFX-060`, `EFX-073`, Lua API v42):** Thu hồi is one general term, a monster leaving the field to its owner's hand (random position) or, when the text says "về deck", into its owner's deck. `Game.recall(p, slot, to)` (`RecallHand` or `RecallDeck`) goes through `leaveField` and is not a destroy (no Bị phá, no Xuống mộ; Bất tử and wards do not stop it); a deck return adds the card and shuffles (events `return` detail `deck`, then `shuffle`), a token vanishes (`return` detail `token`). The after-attack recall above is `recallAfterAttack`, same path with `to = hand`. Scripts: `ctx.recall(player, slot, "hand"|"deck")` only in `on_choice` of `per_turn` or `cast` (Princess Iron Fan), and an `attacked` trap result `attacker = "hand"|"deck"` plus `draw = 1..2` (Purple-Gold Gourd); invalid combinations void the result. Spec `docs/superpowers/specs/2026-11-30-recall-design.md`.
+
 **UI:**
-- Chips `Bất tử (N)` / `Thu hồi` (`flagLines`).
+- Chips `Bất tử (N)` / `Sau khi tấn công: Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.
 - `return` flies the card to the hand. Each own-hand flight aims at its arrival index from `handArrivals` (draw = end, return = insert at `hand_idx`), and the hand hides the card until it lands (`EFX-021`, `WEB-017`).
 

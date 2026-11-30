@@ -482,7 +482,7 @@ const (
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
 	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
 	EvReveal       EventType = "reveal"        // an effect revealed one of the player's top deck cards to both (EFX-055); Detail its position, 0 = top
-	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand; Slot the slot it left
+	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand, or into its owner's deck (Detail "deck", followed by a shuffle); a token vanishes (Detail "token"); Slot the slot it left
 	EvCoinToss     EventType = "coin_toss"     // player = the toss winner, who chooses the order
 	EvOrder        EventType = "order"         // the toss winner chose; Detail "first" or "second"
 	EvCast         EventType = "cast"          // a player cast a spell from the hand; Detail is the spell kind

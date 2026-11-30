@@ -27,7 +27,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod, t
 	spendAttack(atkUnit)
 	atk := atkUnit.Card
 	afterAttack := func(g *Game) { g.afterAttack(p, ai, atkUnit) }
-	recall := func(g *Game) { g.recall(p, ai, atkUnit) }
+	recall := func(g *Game) { g.recallAfterAttack(p, ai, atkUnit) }
 	if direct {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct", AttackerMod: attackerMod})
 		g.damage(opp, max(g.effectiveATK(p, ai)+attackerMod, 0))
@@ -106,11 +106,11 @@ func (b *battle) values(g *Game) {
 	}
 }
 
-// recall returns a Thu hồi attacker to a random position of its owner's hand once its battle or direct
+// recallAfterAttack returns a Thu hồi attacker to a random position of its owner's hand once its battle or direct
 // attack has resolved, if that same unit is still in its slot and the game is not over. It is
 // not a destroy: no Bị phá, no Xuống mộ; what the unit gained on the field is lost. A targeted
 // self-destruct is no battle, so that branch never calls it.
-func (g *Game) recall(p PlayerID, ai int, atkUnit *Unit) {
+func (g *Game) recallAfterAttack(p PlayerID, ai int, atkUnit *Unit) {
 	if g.over || g.fields[p][ai] != atkUnit || !atkUnit.Card.Recall {
 		return
 	}

@@ -115,6 +115,15 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 		default:
 			suffix = " (đến hết lượt đối thủ)"
 		}
+	case e.Type == engine.EvReturn:
+		// Thu hồi into the deck or a vanished token reads differently from a return to hand (EFX-060).
+		switch e.Detail {
+		case "deck":
+			verb = "thu hồi về deck"
+		case "token":
+			verb = "mất token"
+		}
+		detail = ""
 	case e.Type == engine.EvChangeStance && e.Detail == "effect":
 		verb = "bị hiệu ứng chuyển sang thế Phòng thủ:"
 		detail = ""

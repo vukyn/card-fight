@@ -46,7 +46,7 @@ Battle:
 - Quái có **Bay** có thêm một lựa chọn: khi field đối phương còn quái nhưng không có quái Khiêu khích, nó được đánh thẳng vào HP (trừ HP bằng ATK), bỏ qua các quái đó. Còn quái Khiêu khích thì quái Bay cũng chỉ được chọn quái Khiêu khích.
 - Quái **bị trói** (nhãn Bị trói trên ô) không tấn công được đến hết lượt tới của chủ nó: không đánh quái, không đánh thẳng, kể cả đòn đánh thêm hay đòn thẳng nhờ Bay. Nó vẫn đổi thế và kích hoạt hiệu ứng được. Rời sân thì hết trói; được Bất tử cứu thì vẫn bị trói. Khi lá Phép Liên tục của đối phương khoá tấn công (Forest Labyrinth), mọi quái của bạn đều bị trói cho đến khi lá đó rời sân.
 - Quái có **Bất tử (N)** còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính, và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.
-- Quái có **Thu hồi** sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về.
+- Quái có **Thu hồi** sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về. **Thu hồi** nói chung: quái rời field về tay người sở hữu (vị trí ngẫu nhiên) hoặc, khi lá ghi "về deck", vào deck của người sở hữu (deck được xáo); token bị Thu hồi thì biến mất. Không phải bị phá: Bất tử, Arcane Ward hay Màn Chắn Thiêng không cản, và không chạy Bị phá, Xuống mộ.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
 ### Bảng battle
@@ -86,7 +86,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Khiêu khích**: khi quái này còn trên field, đối phương chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công.
 - **Bay**: khi đối phương có quái trên field nhưng không có quái Khiêu khích, quái này được tấn công thẳng vào HP đối phương, bỏ qua các quái đó.
 - **Bất tử (N)**: mỗi lượt, N lần đầu quái này bị phá trong battle thì nó ở lại trên field (khiên trên ô cho biết còn lượt). Sát thương vẫn tính.
-- **Thu hồi**: sau khi quái này đánh xong mà vẫn còn trên field, nó trở về một vị trí ngẫu nhiên trên tay người sở hữu.
+- **Thu hồi**: quái rời field về một vị trí ngẫu nhiên trên tay người sở hữu, hoặc về deck (được xáo) khi lá ghi "về deck". Quái có Thu hồi (Shadow Assassin, chip "Sau khi tấn công: Thu hồi") tự trở về tay sau khi đánh xong mà vẫn còn trên field. Không tính là bị phá.
 - **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
 - **Đầu lượt**: kích hoạt tự động ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái còn trên field.
 - **Cuối lượt**: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.

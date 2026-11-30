@@ -47,6 +47,8 @@ var (
 		"white_dragon_horse":          {31, 3, 2, "rare", "", true, 0, tayDuMonster},
 		"bull_demon_king":             {32, 7, 6, "legendary", "", false, 0, tayDuLegendary},
 		"ruyi_jingu_bang":             {33, 0, 0, "epic", engine.CardTypeSpell, false, 0, tayDuSpell},
+		"princess_iron_fan":           {36, 3, 3, "rare", "", false, 0, tayDuMonster},
+		"purple_gold_gourd":           {37, 0, 0, "epic", engine.CardTypeTrap, false, 0, tayDuSpell},
 	}
 	// tayDuTokens: id -> name, ATK, DEF (printings normal + fullart).
 	tayDuTokens = map[string][3]any{

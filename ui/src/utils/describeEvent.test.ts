@@ -64,6 +64,8 @@ describe("describeEvent", () => {
 		["heal, theirs", ev({ type: "heal", player: 1, card: slime, amount: 2 }), 0, "Claude hồi 2 HP (Slime)"],
 		["protect", ev({ type: "protect", player: 1, card: slime, slot: 0 }), 0, "Slime Bất tử: không bị phá"],
 		["return", ev({ type: "return", card: slime, slot: 1 }), 0, "Slime trở về tay"],
+		["recall to the deck (EFX-073)", ev({ type: "return", card: slime, slot: 1, detail: "deck" }), 0, "Slime bị Thu hồi về deck"],
+		["recall of a token (EFX-073)", ev({ type: "return", card: slime, slot: 1, detail: "token" }), 0, "Slime bị Thu hồi và biến mất"],
 		["lock", ev({ type: "lock", player: 1, card: slime, slot: 0, detail: "attack" }), 0, "Slime bị trói: không tấn công được lượt tới"],
 		["mill (EFX-055)", ev({ type: "mill", player: 1, card: slime }), 0, "Claude đưa Slime từ deck xuống mộ"],
 		["reveal mine (EFX-055)", ev({ type: "reveal", player: 0, card: slime, detail: "0" }), 0, "Bạn lật lá đầu deck: Slime"],

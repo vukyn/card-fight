@@ -110,9 +110,12 @@ function place(effects: BoardEffect[], root: Element, handLength: number): Place
 				break;
 			}
 			case "return": {
-				// Thu hồi: from the slot it left to its owner's hand (its index in your hand, or Claude's counter).
+				// Thu hồi: from the slot it left to its owner's hand (its index in your hand, or Claude's counter), or to the deck pile.
 				const from = rect(targetSelector(effect.from));
-				const to = (effect.owner === "me" ? handTarget(effect) : undefined) ?? rect(ANCHOR.hand(effect.owner));
+				const to =
+					effect.to === "deck"
+						? rect(ANCHOR.pile(effect.owner, "deck"))
+						: ((effect.owner === "me" ? handTarget(effect) : undefined) ?? rect(ANCHOR.hand(effect.owner)));
 				if (from && to) placed.push({ kind: "return", owner: effect.owner, from, to, card: effect.card, delay: 0 });
 				break;
 			}

@@ -160,6 +160,17 @@ func (g *Game) answerTrap(id string) {
 	var redirect []int
 	var redirectTo *Unit
 	g.then(func(g *Game) {
+		// Order: the trap has left its zone; Thu hồi of the attacker, then the draw, then the
+		// attack goes on only if the attacker is still there (the resume guard).
+		if res.AttackerTo != "" && g.fields[pa.player][pa.ai] == pa.atk {
+			g.recall(pa.player, pa.ai, res.AttackerTo)
+		}
+		// A trap draws at most 2, whatever the effects layer returned (as AttackerATK is clamped).
+		for range min(res.Draw, 2) {
+			if g.over || !g.draw(owner) {
+				break
+			}
+		}
 		if res.Cancel {
 			g.cancelAttack(pa, res.AttackerStance)
 			if res.DestroyAttacker {
@@ -189,6 +200,11 @@ func (g *Game) answerTrap(id string) {
 				// A second guard behind the Lua side: a destroy with a modifier or a redirect is
 				// invalid, and the whole result then counts as nothing (EFX-064).
 				if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
+					res = TrapResult{}
+				}
+				// And a recall of the attacker is about an attack that no longer goes on: with a cancel, a
+				// redirect, a modifier, a destroy or a ward the whole result counts as nothing (EFX-060).
+				if res.AttackerTo != "" && (res.Cancel || len(res.Redirect) > 0 || res.AttackerATK != 0 || res.TargetDEF != 0 || res.DestroyAttacker || res.Ward != "") {
 					res = TrapResult{}
 				}
 				if !res.Cancel {

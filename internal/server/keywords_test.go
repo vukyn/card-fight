@@ -27,8 +27,8 @@ func TestKeywordsEndpoint(t *testing.T) {
 		if _, has := k["live"]; has {
 			t.Fatalf("live must not be serialised: %v", k)
 		}
-		// in_text is sent only for an in-text term (special_summon, normal_summon), omitted elsewhere.
-		if inText, has := k["in_text"]; has != (k["id"] == "special_summon" || k["id"] == "normal_summon") || (has && inText != true) {
+		// in_text is sent only for an in-text term (special_summon, normal_summon, recall), omitted elsewhere.
+		if inText, has := k["in_text"]; has != (k["id"] == "special_summon" || k["id"] == "normal_summon" || k["id"] == "recall") || (has && inText != true) {
 			t.Fatalf("in_text on %v", k)
 		}
 	}

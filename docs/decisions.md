@@ -184,6 +184,32 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-060`
+
+**Thu hồi is one general effect, a monster leaving the field to its owner's hand or deck, and two Tây Du cards use it: Lua API v42, Princess Iron Fan and Purple-Gold Gourd.**
+
+Raised 2026-11-29 (`EFX-060`) and 2026-11-30 (`EFX-073`) out of `CRD-010` and `CRD-013`, built and closed 2026-11-30 (spec `docs/superpowers/specs/2026-11-30-recall-design.md`).
+
+- **What shipped.**
+  - Engine: `RecallTo` (`RecallHand`, `RecallDeck`) and `Game.recall(p, slot, to)` through `leaveField` (not a destroy: no Bị phá, no Xuống mộ; equips detach; Bất tử and wards do not stop it). `hand` is the old `returnToHand` (random position, `return` with `hand_idx`); `deck` adds the card to its owner's deck and shuffles it, events `return` (detail `deck`) then `shuffle`; a token vanishes (`return`, detail `token`). Shadow Assassin's old function is now `recallAfterAttack` and calls the same path. `EffectAPI.Recall`; `TrapResult.AttackerTo` and `Draw`, applied in the attacked-trap answer.
+  - Lua API v42 (v41 is `WEB-024`'s option `card`): `ctx.recall(player, slot, "hand" or "deck")`, only in `on_choice` of `per_turn` or `cast`; an `attacked` trap result may carry `attacker = "hand" | "deck"` and `draw = 1..2`.
+  - Keyword `recall` "Thu hồi" is general and `InText`, coloured in effect bodies; Shadow Assassin's chip reads "Sau khi tấn công: Thu hồi"; log lines "<card> bị Thu hồi về deck" and "<card> bị Thu hồi và biến mất"; a deck return flies to the deck pile.
+  - Cards: MYT 36 Princess Iron Fan / Thiết Phiến Công Chúa (rare 3/3, Mỗi lượt: Thu hồi 1 quái đối thủ; its options carry `card`) and MYT 37 Purple-Gold Gourd / Bình Hồ Lô (epic trap, attacked: the attacker goes to its owner's deck; draw 1 with Golden & Silver Horn Kings on the field, which is not shipped, `EFX-058`). Owner art with prompt records.
+  - Prompt paragraph in `claude.md.tmpl` (`TestPromptRecall`).
+- **Owner decisions 2026-11-30.** Thu hồi becomes one general term, to the owner's hand or, when the text says "về deck", into the deck (shuffled), never a destroy; Princess Iron Fan's text uses Thu hồi; the spec was approved ("duyệt").
+- **Builder calls.**
+  - A token that is recalled vanishes instead of going to a deck.
+  - `ctx.recall` may target either side.
+  - `draw` is capped at 2.
+  - Princess Iron Fan's step has no skip: activating is already a choice.
+  - The API took the number v42 after `WEB-024` landed first as v41.
+  - `text_en` of both cards is builder-written, awaiting the owner's confirmation.
+- **Guards.** The engine drops an invalid `attacker` combination (with `cancel`, a non-empty `redirect`, a non-zero `attacker_atk`, `target_def`, `destroy` or `ward`) as a whole bad result, and a negated trap applies neither key. Tests: `internal/engine/recall_efx_test.go` and `recall_test.go`, `internal/effects/v42_api_test.go`, `internal/effects/recall_cards_test.go`, `internal/mcpserver/recall_cards_test.go`, `TestPromptRecall` (`internal/agent`).
+
+## `EFX-073`
+
+**A monster can be sent into its owner's deck by effect, then the deck is shuffled.** Raised 2026-11-30 out of `CRD-013` (Bình Hồ Lô), built and closed 2026-11-30 together with `EFX-060`, whose record above holds the whole design, the owner decisions and the builder calls (`Game.recall(p, slot, RecallDeck)`, a token vanishes, the trap result `attacker = "deck"`). Purple-Gold Gourd ships with it; its `draw` clause waits on Golden & Silver Horn Kings (`EFX-058`).
+
 ## `EFX-056`
 
 **A Trên sân aura can pick its targets and grant Bất tử, `count_own_field` counts tokens, and an equip can add ATK by name: Lua API v40 and six MYT cards.**
