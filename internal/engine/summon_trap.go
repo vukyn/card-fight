@@ -109,7 +109,7 @@ func (g *Game) resumeSummon(ps *pendingSummon, result SummonTrapResult) {
 	if !g.over && g.fields[ps.player][ps.slot] == ps.unit {
 		switch result.Action {
 		case SummonTrapReturn:
-			g.returnToHand(ps.player, ps.slot)
+			g.recall(ps.player, ps.slot, RecallHand)
 		case SummonTrapDestroy:
 			g.destroyByEffect(ps.player, ps.slot)
 		}
@@ -127,8 +127,8 @@ func (g *Game) insertInHand(p PlayerID, c Card) int {
 }
 
 // returnToHand sends p's unit in slot to a random position of p's hand: not a destroy (no Bị
-// phá, no Xuống mộ) and what it gained on the field is lost. Only cards come here (a Thu hồi
-// card, a normally summoned monster), never a token. The return event carries the insert index,
+// phá, no Xuống mộ) and what it gained on the field is lost. Only cards come here (recall
+// routes a token elsewhere). The return event carries the insert index,
 // which only the owner sees (ViewEvents).
 func (g *Game) returnToHand(p PlayerID, slot int) {
 	c := g.fields[p][slot].Card

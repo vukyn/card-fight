@@ -1155,3 +1155,5 @@ func TestOfferStillForbiddenInOnKill(t *testing.T) {
 		t.Fatalf("offers %d log %q", api.offers, l.text())
 	}
 }
+
+func (a *recAPI) Recall(player engine.PlayerID, slot int, to engine.RecallTo) error { return nil }

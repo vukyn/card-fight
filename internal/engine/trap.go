@@ -160,6 +160,16 @@ func (g *Game) answerTrap(id string) {
 	var redirect []int
 	var redirectTo *Unit
 	g.then(func(g *Game) {
+		// Order: the trap has left its zone; Thu hồi of the attacker, then the draw, then the
+		// attack goes on only if the attacker is still there (the resume guard).
+		if res.AttackerTo != "" && g.fields[pa.player][pa.ai] == pa.atk {
+			g.recall(pa.player, pa.ai, res.AttackerTo)
+		}
+		for range res.Draw {
+			if g.over || !g.draw(owner) {
+				break
+			}
+		}
 		if res.Cancel {
 			g.cancelAttack(pa, res.AttackerStance)
 			if res.DestroyAttacker {
