@@ -68,3 +68,14 @@ export const BothSides: Story = {
 		</Stack>
 	),
 };
+
+export const Wards: Story = {
+	args: { wards: ["destroy", "damage"] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Không bị phá")).toBeInTheDocument();
+		await expect(canvas.getByText("Không nhận sát thương")).toBeInTheDocument();
+		await expect(canvas.getByText(": Lượt này quái không bị phá")).toBeInTheDocument();
+		await expect(canvas.getByText(": Lượt này không nhận sát thương")).toBeInTheDocument();
+	},
+};

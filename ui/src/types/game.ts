@@ -177,6 +177,8 @@ export interface SideView {
   env_activated?: boolean;
   /** The other side's continuous spell locks this side's attacks (RUL-015, EFX-046): no unit here has an attack in `legal`. Absent when false. */
   attacks_locked?: boolean;
+  /** Turn wards a trap set on this side, one entry per kind: "destroy" (units are not destroyed this turn) or "damage" (no damage this turn). Absent when none. */
+  wards?: ("destroy" | "damage")[];
   /** Only present on the viewer's own side. */
   hand?: Card[];
   /** Top deck cards a spell turned face up for both seats, top first, while the reveal is open (EFX-055); absent when none. */

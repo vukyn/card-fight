@@ -489,6 +489,7 @@ export function DuelTable({
 					isTurn={!view.over && view.current !== view.you}
 					status={<AgentChip status={agentStatus} />}
 					hpTarget={targeting?.direct === true}
+					wards={opponent.wards}
 					hpCursor={cursor?.row === "oppHp"}
 				/>
 
@@ -611,7 +612,7 @@ export function DuelTable({
 					/>
 				</Box>
 
-				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} logKey={panels.log} />
+				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} logKey={panels.log} wards={me.wards} />
 			</Flex>
 
 			<Box h="100dvh" minH="0" overflowY="auto">

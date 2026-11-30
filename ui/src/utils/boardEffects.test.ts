@@ -223,6 +223,16 @@ describe("boardEffects", () => {
 			{ kind: "ward", at: { row: "myField", idx: 0 } },
 		]);
 	});
+	it("a damage ward has no card or slot and plays nothing; a turn ward flashes its slot", () => {
+		const before = view({ field: [unit("knight")] }, { field: [] });
+		const step: Step = {
+			entries: [ev(1, { type: "ward", player: 0, amount: 4, detail: "damage" }), ev(2, { type: "ward", player: 0, card: card("knight"), slot: 0, detail: "turn" })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([{ kind: "ward", at: { row: "myField", idx: 0 } }]);
+	});
 	it("a return carries the hand index its owner was told; without it the field is absent", () => {
 		const before = view({ field: [unit("knight")] }, { field: [] });
 		const make = (extra: Partial<GameEvent>): Step => ({
