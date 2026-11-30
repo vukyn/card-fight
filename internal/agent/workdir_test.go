@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
@@ -1193,5 +1194,29 @@ func TestPromptAuraGrants(t *testing.T) {
 		if !strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
+	}
+}
+
+// TestPromptTurnTimeout (AGT-006): the prompt names the per-turn limit only when one is set.
+func TestPromptTurnTimeout(t *testing.T) {
+	read := func(limit time.Duration) string {
+		m := newTestMatch(t, fmt.Sprintf("m-tt-%d", limit))
+		m.SetAgentTurnTimeout(limit)
+		dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(md)
+	}
+	const sentence = "Bạn có 45 giây cho mỗi lượt của mình (tính cả lúc chọn `order:*` khi thắng xu) và 45 giây cho mỗi quyết định phải trả lời trong lượt đối thủ. Hết giờ server tự chơi thay: trả lời quyết định đang mở (Bỏ qua nếu có, không thì lựa chọn đầu tiên); không có quyết định thì kết thúc lượt (ở End phase thì bỏ lá đầu tiên; lúc chọn thứ tự thì chọn `order:first`). Lệnh bạn gửi sau đó bị từ chối."
+	if !strings.Contains(read(45*time.Second), sentence) {
+		t.Errorf("CLAUDE.md missing %q", sentence)
+	}
+	if md := read(0); strings.Contains(md, "hết giờ server") {
+		t.Error("limit 0 still mentions the time limit")
 	}
 }

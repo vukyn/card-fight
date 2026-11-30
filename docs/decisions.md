@@ -184,6 +184,23 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `AGT-006`
+
+**The agent has a configurable per-turn time limit.** ~~Spec section 9 asks for a configurable per-turn agent timeout; only "unlimited" exists.~~ Raised 2026-11-19 in the final review, closed 2026-11-30. Spec `docs/superpowers/specs/2026-11-30-agent-turn-timeout-design.md`.
+
+- **Owner decisions 2026-11-30:** (2a) the server plays for the agent on expiry, like it does for the human; (3) the clock counts the whole turn from its start, it does not reset on plays.
+- **How.** Flag `-agent-turn-timeout` (default `0` = unlimited; a negative value exits 2) reaches `Config.AgentTurnTimeout`; the server calls `(*Match).SetAgentTurnTimeout` right after `match.New` and the prompt names the limit (`TurnSeconds`) only when set. Two clocks live in `internal/match/agent_timeout.go`: the turn clock and a decision clock for an agent decision opened outside its turn.
+- **Builder calls (accepted in review).**
+  - The clock also times the coin toss: if the agent won the toss and stalls, expiry plays `order:first`.
+  - Auto-play order on expiry: open agent decision (`timeoutAnswer`); else `end_turn`; in the End phase, when only discards are legal, the first legal `discard:*`; else the first legal `order:*`; else the turn is marked expired and the match plays for the agent right after the next play that leaves the agent to act.
+  - An agent decision in the human turn gets the same limit from when it opens.
+  - A late agent play is refused with `engine.ErrNotYourTurn` (MCP adds the Legal list) and records nothing.
+  - Auto-plays are recorded as separate plays (broadcast, `log.jsonl`, callbacks) with reason `timeout`.
+  - No UI countdown for the agent.
+  - The clock covers the whole turn: the coin toss before the CLI is even up, and the human's own trap windows inside the agent's turn. Pick a generous value (for example 60s or more).
+  - A value below 1s is refused (exit 2) rather than rounded, as is a negative one; the prompt counts whole seconds. The match exposes the limit through `Match.AgentTurnTimeout()`, which the prompt and tests read.
+- **Guards:** `internal/match/agent_timeout_test.go` (`TestAgentTurnTimeoutEndsTurn`, `TestAgentTurnTimeoutAnswersOpenDecision`, `TestAgentTurnClockDoesNotReset`, `TestAgentCoinTossTimesOut`, `TestAgentCoinTossZeroLimitArmsNothing`, `TestAgentLatePlayGetsLegalError`, `TestAgentTurnTimeoutZeroArmsNothing`), `TestAgentTurnTimeoutFlag` (`cmd/arena`), `TestCreateMatchSetsAgentTurnTimeout` (`internal/server`), `TestPromptTurnTimeout` (`internal/agent`).
+
 ## `EFX-060`
 
 **Thu hồi is one general effect, a monster leaving the field to its owner's hand or deck, and two Tây Du cards use it: Lua API v42, Princess Iron Fan and Purple-Gold Gourd.**

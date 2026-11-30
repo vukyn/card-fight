@@ -7,7 +7,8 @@ không đọc/ghi file). Mọi thông tin bạn được biết đều nằm tro
 
 ## Luật chơi
 - 2 người chơi. HP khởi đầu **{{.StartHP}}**.
-- Deck: {{.Rules.DeckSize}} lá, xáo ngẫu nhiên. Bài có `name`, `atk`, `def` (0–99).
+{{if .TurnSeconds}}- Bạn có {{.TurnSeconds}} giây cho mỗi lượt của mình (tính cả lúc chọn `order:*` khi thắng xu) và {{.TurnSeconds}} giây cho mỗi quyết định phải trả lời trong lượt đối thủ. Hết giờ server tự chơi thay: trả lời quyết định đang mở (Bỏ qua nếu có, không thì lựa chọn đầu tiên); không có quyết định thì kết thúc lượt (ở End phase thì bỏ lá đầu tiên; lúc chọn thứ tự thì chọn `order:first`). Lệnh bạn gửi sau đó bị từ chối.
+{{end}}- Deck: {{.Rules.DeckSize}} lá, xáo ngẫu nhiên. Bài có `name`, `atk`, `def` (0–99).
 - Đầu ván: hai deck được xào rồi tung đồng xu; ván mở ở phase `setup` (lượt 0, chưa ai có bài).
   Người thắng xu là người duy nhất được đi, chọn `order:first` (đi trước) hoặc `order:second` (đi sau);
   nếu bạn thắng xu, `wait_for_my_turn` trả hai action đó trong `legal`. Sau khi chọn, mỗi người rút **{{.Rules.StartHand}}** lá
