@@ -102,7 +102,7 @@ func TestHealTriggerMonsterOnly(t *testing.T) {
 	}
 }
 
-// TestOppEffectTrapOnly: opp_effect (RUL-018) is a trap trigger, alone or paired only with attacked (EFX-065).
+// TestOppEffectTrapOnly: opp_effect (RUL-018) is a trap trigger, alone or paired only with attacked (EFX-055).
 func TestOppEffectTrapOnly(t *testing.T) {
 	ok := strings.Replace(trapCard(""), "trigger: attacked", "trigger: opp_effect", 1)
 	if _, meta, _, err := LoadPool(tokenDir(t, ok)); err != nil {
@@ -154,7 +154,7 @@ func trapWithList(list string) string {
 	return strings.Replace(trapCard(""), trapListOne, "list: "+list, 1)
 }
 
-// TestTrapTwoTriggersAttackedAndOppEffect: a trap may list exactly attacked + opp_effect (EFX-065).
+// TestTrapTwoTriggersAttackedAndOppEffect: a trap may list exactly attacked + opp_effect (EFX-055).
 func TestTrapTwoTriggersAttackedAndOppEffect(t *testing.T) {
 	for _, list := range []string{
 		`[{trigger: attacked, text: "a", text_en: en}, {trigger: opp_effect, text: "a", text_en: en}]`,

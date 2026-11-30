@@ -1138,7 +1138,7 @@ func TestPromptWards(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Guardian Veil", "`guardian_veil`", "Warding Charm", "`warding_charm`", "cả hai cửa sổ", "hết lượt đó",
+		"Guardian Veil", "`guardian_veil`", "Warding Charm", "`warding_charm`", "cả hai cửa sổ", "hết lượt đó", "lượt đang diễn ra", "field `wards`", "\"destroy\" và/hoặc \"damage\"",
 		"Lượt này, quái của bạn không bị phá huỷ.", "Lượt này, bạn không nhận sát thương.", "phí HP tự trả", "Thu hồi (trả về tay)", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
 	} {
 		if !strings.Contains(string(md), s) {

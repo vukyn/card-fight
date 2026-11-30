@@ -223,7 +223,7 @@ describe("boardEffects", () => {
 			{ kind: "ward", at: { row: "myField", idx: 0 } },
 		]);
 	});
-	it("a damage ward has no card or slot and plays nothing; a turn ward flashes its slot", () => {
+	it("a damage ward has no card or slot and plays nothing; a turn ward still yields its ward effect entry", () => {
 		const before = view({ field: [unit("knight")] }, { field: [] });
 		const step: Step = {
 			entries: [ev(1, { type: "ward", player: 0, amount: 4, detail: "damage" }), ev(2, { type: "ward", player: 0, card: card("knight"), slot: 0, detail: "turn" })],

@@ -1033,7 +1033,7 @@ func ValidScriptName(name string) bool {
 }
 
 // isWardPair reports whether a trap's effect list is exactly the two triggers attacked and
-// opp_effect, each once, in either order (the only two-effect trap, EFX-065).
+// opp_effect, each once, in either order (the only two-effect trap, EFX-055).
 func isWardPair(list []effectYAML) bool {
 	if len(list) != 2 {
 		return false

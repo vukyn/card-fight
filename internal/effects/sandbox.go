@@ -1353,11 +1353,7 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
 		valid = false
 	}
-	// v39 (EFX-065): a ward stands alone or with attacker_atk; the other results change or end the attack.
-	if res.Ward != "" && (res.Cancel || res.DestroyAttacker || res.TargetDEF != 0 || len(res.Redirect) > 0) {
-		valid = false
-	}
-	// v39 (EFX-065): a ward stands alone or with attacker_atk; the other results change or end the attack.
+	// v39 (EFX-055): a ward stands alone or with attacker_atk; the other results change or end the attack.
 	if res.Ward != "" && (res.Cancel || res.DestroyAttacker || res.TargetDEF != 0 || len(res.Redirect) > 0) {
 		valid = false
 	}

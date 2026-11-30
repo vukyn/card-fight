@@ -12,7 +12,7 @@ import (
 var wardBoth = []string{cards.TriggerAttacked, cards.TriggerOppEffect}
 
 // TestWardScriptServesBothTriggers: one on_trigger / can_trigger serves attacked and opp_effect,
-// ctx.trigger tells which (EFX-065).
+// ctx.trigger tells which (EFX-055).
 func TestWardScriptServesBothTriggers(t *testing.T) {
 	r, l := loadTrap(t, `function can_trigger(ctx) return ctx.trigger == "attacked" or ctx.trigger == "opp_effect" end
 function on_trigger(ctx)
