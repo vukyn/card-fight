@@ -2,6 +2,7 @@ package cards
 
 import (
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/engine"
@@ -68,17 +69,16 @@ func TestLacHongWaveData(t *testing.T) {
 	if err := yaml.Unmarshal(raw, &file); err != nil {
 		t.Fatal(err)
 	}
-	// The Lạc Hồng cards are MYT nos 1-10 in file order; later factions follow with gaps allowed
-	// while their wave is built (TestTayDuWaveData pins their order). Nos 34 and 35 are the two
-	// Trên sân cards of EFX-056, numbered after the Tây Du wave.
-	i := 0
+	// The Lạc Hồng cards in file order: nos 1-10, then 34 (lac_lord) and 35 (bo_chinh), the two Trên sân
+	// cards of EFX-056 numbered after the Tây Du wave.
+	wantNos := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 34, 35}
+	var gotNos []int
 	for _, c := range file.Cards {
-		if c.Faction != "lac_hong" || c.No > 33 {
-			continue
+		if c.Faction == "lac_hong" {
+			gotNos = append(gotNos, c.No)
 		}
-		i++
-		if c.No != i {
-			t.Errorf("lac_hong card %s no %d, want %d", c.ID, c.No, i)
-		}
+	}
+	if !slices.Equal(gotNos, wantNos) {
+		t.Errorf("lac_hong card nos %v, want %v", gotNos, wantNos)
 	}
 }

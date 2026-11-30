@@ -176,33 +176,35 @@ func TestBullDemonKingAuraAndKill(t *testing.T) {
 
 func TestRuyiOnSunWukong(t *testing.T) {
 	pool, r := loadReal(t)
+	// ruyiGame fields Sun Wukong (slot 0), Zhu Bajie (slot 1) and an Ogre (slot 2), Ruyi still in hand.
+	ruyiGame := func(t *testing.T) *engine.Game {
+		return auraGame(t, r, auraDeck(pool, "sun_wukong", "zhu_bajie", "ruyi_jingu_bang"), func(p *play) {
+			needHand(p, "sun_wukong", "zhu_bajie", "ruyi_jingu_bang", "ogre")
+			p.summon(0, "sun_wukong", 0)
+			p.nextTurn()
+			p.summon(0, "zhu_bajie", 1)
+			p.nextTurn()
+			p.summon(0, "ogre", 2)
+		})
+	}
 	castable := func(g *engine.Game, slot int) bool {
 		return slices.ContainsFunc(g.LegalActions(0), func(a engine.Action) bool {
 			return a.ID == fmt.Sprintf("cast:%d:%d", handIndex(g, "ruyi_jingu_bang"), slot)
 		})
 	}
-	g := auraGame(t, r, auraDeck(pool, "sun_wukong", "zhu_bajie", "ruyi_jingu_bang", "ruyi_jingu_bang"), func(p *play) {
-		needHand(p, "sun_wukong", "zhu_bajie", "ruyi_jingu_bang")
-		p.summon(0, "sun_wukong", 0)
-		p.nextTurn()
-		p.summon(0, "zhu_bajie", 1)
-		p.nextTurn()
-		p.summon(0, "ogre", 2)
-	})
-	if !castable(g, 0) || !castable(g, 1) || castable(g, 2) {
-		t.Fatalf("Ruyi targets wrong: %v", g.LegalActions(0))
-	}
-	if _, err := g.Apply(0, fmt.Sprintf("cast:%d:0", handIndex(g, "ruyi_jingu_bang"))); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := g.Apply(0, fmt.Sprintf("cast:%d:1", handIndex(g, "ruyi_jingu_bang"))); err != nil {
-		t.Skipf("no second Ruyi in hand: %v", err)
-	}
-	if got := auraAt(g, 0); got != 4 {
-		t.Errorf("Sun Wukong atk_aura = %d, want 4", got)
-	}
-	if got := auraAt(g, 1); got != 2 {
-		t.Errorf("Zhu Bajie atk_aura = %d, want 2", got)
+	for name, c := range map[string]struct{ slot, want int }{"on Sun Wukong": {0, 4}, "on another Tay Du monster": {1, 2}} {
+		t.Run(name, func(t *testing.T) {
+			g := ruyiGame(t)
+			if !castable(g, 0) || !castable(g, 1) || castable(g, 2) {
+				t.Fatalf("Ruyi targets wrong (want slots 0 and 1, not the Ogre in 2): %v", g.LegalActions(0))
+			}
+			if _, err := g.Apply(0, fmt.Sprintf("cast:%d:%d", handIndex(g, "ruyi_jingu_bang"), c.slot)); err != nil {
+				t.Fatal(err)
+			}
+			if got := auraAt(g, c.slot); got != c.want {
+				t.Fatalf("slot %d atk_aura = %d, want %d", c.slot, got, c.want)
+			}
+		})
 	}
 }
 
