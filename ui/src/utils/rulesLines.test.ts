@@ -73,12 +73,14 @@ describe("rulesLines", () => {
 			"Hiến tế (2) · Trả máu (3)",
 			"Khiêu khích",
 			"Bất tử (1)",
-			"Thu hồi",
+			"Sau khi tấn công: Thu hồi",
 			"Tự huỷ: sau khi đánh, khi bị nhắm đến",
 			"Xuống mộ: rút 1 lá.",
 		]);
 		expect(rulesLines({ ...vanilla, undying: 2 }, undefined)).toEqual(["Bất tử (2)"]);
-		expect(rulesLines({ ...vanilla, recall: true }, undefined)).toEqual(["Thu hồi"]);
+		expect(rulesLines({ ...vanilla, recall: true }, undefined)).toEqual(["Sau khi tấn công: Thu hồi"]);
+		const english = KEYWORDS.map((keyword) => (keyword.id === "recall" ? { ...keyword, label: "Recall" } : keyword));
+		expect(rulesLines({ ...vanilla, recall: true }, english)).toEqual(["After attacking: Recall"]);
 	});
 	it("puts Bay right after taunt", () => {
 		expect(rulesLines({ ...full, taunt: true, flying: true, undying: 1 }, KEYWORDS).slice(0, 4)).toEqual([

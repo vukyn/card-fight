@@ -48,8 +48,9 @@ export type BoardEffect =
 	/**
 	 * Thu hồi: a unit went back from the field slot `from` to its owner's hand; public, so face up.
 	 * `handIdx` is where it was inserted in the hand, sent only to the card's owner (absent: the end).
+	 * `to: "deck"` (EFX-073): it went into its owner's deck instead, so it flies to the deck pile and is no hand arrival.
 	 */
-	| { kind: "return"; owner: EffectOwner; from: CursorPos; card: Card; handIdx?: number };
+	| { kind: "return"; owner: EffectOwner; from: CursorPos; card: Card; handIdx?: number; to?: "deck" };
 
 const FIELD_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "myField", opponent: "oppField" };
 const SPELL_ROW: Record<EffectOwner, CursorPos["row"]> = { me: "mySpells", opponent: "oppSpells" };
@@ -148,7 +149,16 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				if (entry.slot !== undefined) effects.push({ kind: "ward", at: { row: FIELD_ROW[owner], idx: entry.slot } });
 				break;
 			case "return":
-				if (entry.slot !== undefined && entry.card) effects.push({ kind: "return", owner, from: { row: FIELD_ROW[owner], idx: entry.slot }, card: entry.card, handIdx: entry.hand_idx });
+				// A token Thu hồi vanishes (EFX-073): nothing flies.
+				if (entry.detail === "token") break;
+				if (entry.slot !== undefined && entry.card) {
+					const from = { row: FIELD_ROW[owner], idx: entry.slot };
+					effects.push(
+						entry.detail === "deck"
+							? { kind: "return", owner, from, card: entry.card, to: "deck" }
+							: { kind: "return", owner, from, card: entry.card, handIdx: entry.hand_idx },
+					);
+				}
 				break;
 			case "cast": {
 				// Only a field spell names a zone; an instant goes straight to the graveyard and flies nowhere.
@@ -233,7 +243,7 @@ function arrivalsOf(effects: BoardEffect[], owner: EffectOwner, handLength: numb
 		if (effect.kind === "draw") {
 			if (effect.owner === owner) arrivals.push({ effect, idx: -1, delay: draws * DRAW_STAGGER_MS });
 			draws++;
-		} else if (effect.kind === "return" && effect.owner === owner) {
+		} else if (effect.kind === "return" && effect.to !== "deck" && effect.owner === owner) {
 			arrivals.push({ effect, idx: -1, delay: 0 });
 		}
 	}

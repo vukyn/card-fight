@@ -129,8 +129,8 @@ func TestKeywordsAllLive(t *testing.T) {
 		ud.Explain != "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá." {
 		t.Errorf("undying = %+v", ud)
 	}
-	if rc.ID != "recall" || rc.Label != "Thu hồi" || rc.Color != "keyword.recall" || rc.InText || !rc.Live ||
-		rc.Explain != "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá." {
+	if rc.ID != "recall" || rc.Label != "Thu hồi" || rc.Color != "keyword.recall" || !rc.InText || !rc.Live ||
+		rc.Explain != "Quái rời field về tay người sở hữu (vị trí ngẫu nhiên), hoặc về deck của người sở hữu (deck được xáo) khi hiệu ứng ghi \"về deck\". Không tính là bị phá: Bất tử, Arcane Ward hay Màn Chắn Thiêng đều không cản. Quái có từ khoá Thu hồi tự trở về tay sau khi đánh xong (đã tính sát thương) mà vẫn còn trên field." {
 		t.Errorf("recall = %+v", rc)
 	}
 	got := live[5].Conditions

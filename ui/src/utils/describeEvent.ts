@@ -174,6 +174,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// An effect locked the unit out of attacking (EFX-046); `player` is its owner.
 			return line(name, plain(" bị trói: không tấn công được lượt tới"));
 		case "return":
+			// Thu hồi to the deck or of a token (EFX-073); a plain return is the hand.
+			if (e.detail === "deck") return line(name, plain(" bị Thu hồi về deck"));
+			if (e.detail === "token") return line(name, plain(" bị Thu hồi và biến mất"));
 			return line(name, plain(" trở về tay"));
 		case "self_destruct": {
 			const id = e.detail ?? "";

@@ -87,7 +87,8 @@ export const KEYWORDS: Keyword[] = [
     id: "recall",
     label: "Thu hồi",
     color: "keyword.recall",
-    explain: "Sau khi quái này đánh xong (đã tính sát thương) mà vẫn còn trên field, nó trở về tay người sở hữu. Không tính là bị phá.",
+    explain: "Quái rời field về tay người sở hữu (vị trí ngẫu nhiên), hoặc về deck của người sở hữu (deck được xáo) khi hiệu ứng ghi \"về deck\". Không tính là bị phá: Bất tử, Arcane Ward hay Màn Chắn Thiêng đều không cản. Quái có từ khoá Thu hồi tự trở về tay sau khi đánh xong (đã tính sát thương) mà vẫn còn trên field.",
+    in_text: true,
   },
   {
     id: "cast",

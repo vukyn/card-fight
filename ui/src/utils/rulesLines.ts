@@ -69,13 +69,16 @@ export function costSuffix(part: CostPart): string {
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
 
+/** "Sau khi tấn công: " in front of the Shadow Assassin chip (Thu hồi is also the general effect term); English when the catalogue is. */
+const afterAttackPrefix = (label: string): string => (label === "Recall" ? "After attacking: " : "Sau khi tấn công: ");
+
 /** The engine-rule keywords a card carries as data, in display order: Khiêu khích, Bất tử (N), Thu hồi. */
 export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: string; text: string }[] {
 	const out: { id: string; text: string }[] = [];
 	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
 	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
 	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
-	if (card.recall) out.push({ id: "recall", text: keywordLabel("recall", keywords) });
+	if (card.recall) out.push({ id: "recall", text: `${afterAttackPrefix(keywordLabel("recall", keywords))}${keywordLabel("recall", keywords)}` });
 	// RUL-016: no keyword of its own; the Triệu hồi thường term explains it.
 	if (card.no_special_summon) out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
 	return out;

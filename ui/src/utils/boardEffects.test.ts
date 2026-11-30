@@ -188,6 +188,20 @@ describe("boardEffects", () => {
 			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") },
 		]);
 	});
+	it("a Thu hồi to the deck flies to the deck pile then shuffles; a token vanishes without a flight (EFX-073)", () => {
+		const before = view({ field: [unit("knight")] }, { field: [] });
+		const base = { view: before, legal: [], before };
+		const deck: Step = {
+			...base,
+			entries: [ev(1, { type: "return", player: 0, card: card("knight"), slot: 0, detail: "deck" }), ev(2, { type: "shuffle", player: 0 })],
+		};
+		expect(boardEffects(deck, 0)).toEqual([
+			{ kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight"), to: "deck" },
+			{ kind: "shuffle", owner: "me" },
+		]);
+		const token: Step = { ...base, entries: [ev(1, { type: "return", player: 0, card: card("knight"), slot: 0, detail: "token" })] };
+		expect(boardEffects(token, 0)).toEqual([]);
+	});
 	it("a search flies into the hand like a draw, face up for both seats; a mill flies nothing (EFX-055)", () => {
 		const before = view({ field: [] }, { field: [] });
 		const step: Step = {
@@ -489,6 +503,12 @@ describe("handArrivals", () => {
 		const back: BoardEffect = { kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight") };
 		expect(handArrivals([back], 3)).toEqual([{ idx: 2, delay: 0 }]);
 		expect(drawDelays([{ ...back, owner: "opponent" }], "opponent")).toEqual([0]);
+	});
+
+	it("does not count a Thu hồi to the deck as a hand arrival (EFX-073)", () => {
+		const toDeck: BoardEffect = { kind: "return", owner: "me", from: { row: "myField", idx: 0 }, card: card("knight"), to: "deck" };
+		expect(handArrivals([toDeck], 3)).toEqual([]);
+		expect(drawDelays([toDeck], "me")).toEqual([]);
 	});
 
 	it("is empty without a draw of yours", () => {

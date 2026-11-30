@@ -104,11 +104,11 @@ export const UndyingRecall: Story = {
 	args: { card: { ...base, taunt: true, undying: 1, recall: true } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvasElement.textContent).toMatch(/Khiêu khích · Bất tử \(1\) · Thu hồi/);
+		await expect(canvasElement.textContent).toMatch(/Khiêu khích · Bất tử \(1\) · Sau khi tấn công: Thu hồi/);
 		await userEvent.hover(canvas.getByText("Bất tử (1)"));
 		await waitFor(() => expect(screen.getByText(explain("undying"))).toBeVisible());
 		await userEvent.unhover(canvas.getByText("Bất tử (1)"));
-		await userEvent.hover(canvas.getByText("Thu hồi"));
+		await userEvent.hover(canvas.getByText("Sau khi tấn công: Thu hồi"));
 		await waitFor(() => expect(screen.getByText(explain("recall"))).toBeVisible());
 	},
 };

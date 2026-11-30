@@ -7,6 +7,10 @@ const special = KEYWORDS.find((keyword) => keyword.id === "special_summon");
 const normal = KEYWORDS.find((keyword) => keyword.id === "normal_summon");
 
 describe("effectTerms", () => {
+	it("colours Thu hồi in an effect body (EFX-073)", () => {
+		const parts = effectTerms("Thu hồi 1 quái của đối thủ về deck.", KEYWORDS);
+		expect(parts[0]).toMatchObject({ text: "Thu hồi", keyword: { id: "recall" } });
+	});
 	it("colours Triệu hồi thường and Triệu hồi ĐB in one body", () => {
 		const parts = effectTerms("Sau Triệu hồi thường, có thể Triệu hồi ĐB 1 Baby Slime.", KEYWORDS);
 		expect(parts.filter((part) => part.keyword).map((part) => part.text)).toEqual(["Triệu hồi thường", "Triệu hồi ĐB"]);
