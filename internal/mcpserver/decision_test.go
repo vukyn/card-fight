@@ -344,6 +344,9 @@ func TestPrivateDecisionNoHandLeak(t *testing.T) {
 		if strings.Contains(txt, "card:goblin") {
 			t.Errorf("%s leaks a card option id", label)
 		}
+		if strings.Contains(txt, `"card":"goblin_`) {
+			t.Errorf("%s leaks a card id while the private step is open", label)
+		}
 	}
 	state, _ := call(t, cs, "get_state", nil)
 	if !strings.Contains(state, `"options":[]`) {
