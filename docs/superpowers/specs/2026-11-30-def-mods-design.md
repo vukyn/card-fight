@@ -63,9 +63,9 @@ cards that need nothing else.
   `turn_start`.
 - `ctx.bonus()`: read-only, `{atk = ATKBonus, def = DEFBonus}` of the source unit (stored gains only,
   timed changes excluded); a script error where the call has no source unit.
-- `ctx.boost(slot, {atk = a, def = d, until = "turn" | "opp_turn"})`: only in `on_choice` with
+- `ctx.boost(slot, {atk = a, def = d, lasts = "turn" | "opp_turn"})`: only in `on_choice` with
   `ctx.trigger == "cast"`. An own unit in `slot` (tokens included); `a`, `d` integers 0..9, at least
-  one above 0, `until` required: `"turn"` lasts to the end of this turn, `"opp_turn"` to the end of
+  one above 0, `lasts` required (not `until`: a Lua keyword): `"turn"` lasts to the end of this turn, `"opp_turn"` to the end of
   the opponent's next turn. Any other key, value or an empty slot is a script error, nothing changes.
   After game over it does nothing.
 - `ctx.set_stance(slot, "defense")`: same hook rule, an own unit; only `"defense"`.
@@ -87,11 +87,11 @@ Behaviour (owner answers 2026-11-30):
   Each stat gains `min(2, 8 - bonus)`; nothing at +8. Permanent, lost on leave.
 - **Tre Đằng Ngà.** Gate: an own Phe Lạc Hồng unit (a token never counts). One public step, no skip:
   `slot:<n>` "<name> (ô n+1)" per own Lạc Hồng unit. Then `boost(slot, {atk = equipped and 3 or 5,
-  until = "turn"})`.
+  lasts = "turn"})`.
 - **50 Lên Non.** Gate: at least one own unit. One public step per own unit in slot order (tokens
   included), no skip, options `up` "<name> (ô n+1): Lên non" / `sea` "<name> (ô n+1): Xuống biển".
-  `up`: `set_stance(slot, "defense")` then `boost(slot, {def = 3, until = "opp_turn"})`; `sea`:
-  `boost(slot, {atk = 2, until = "turn"})`. Each answer applies at once, then the next occupied slot
+  `up`: `set_stance(slot, "defense")` then `boost(slot, {def = 3, lasts = "opp_turn"})`; `sea`:
+  `boost(slot, {atk = 2, lasts = "turn"})`. Each answer applies at once, then the next occupied slot
   is asked; a slot emptied meanwhile is skipped.
 - **Núi Dâng.** Trigger `attacked`; `can_trigger` needs a target (a direct attack opens no window).
   `on_trigger`: target id `son_tinh` returns `{cancel = true}`, else `{target_def = 3}`. Sơn Tinh does
