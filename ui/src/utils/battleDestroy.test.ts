@@ -25,6 +25,15 @@ describe("battleDestroyLine", () => {
 		];
 		expect(battleDestroyLine(log, 0)).toBe("Dragon Whelp bị Berserker phá");
 	});
+	it("an equipped victim: the equip's own destroy (a zone) is skipped", () => {
+		const sword = named("iron_sword", "Iron Sword");
+		const log = [
+			ev({ type: "attack", player: 1, card: berserker, target: whelp }),
+			ev({ type: "destroy", player: 0, card: whelp }),
+			ev({ type: "destroy", player: 0, card: sword, zone: "0" }),
+		];
+		expect(battleDestroyLine(log, 0)).toBe("Dragon Whelp bị Berserker phá");
+	});
 	it("is undefined without the events", () => {
 		expect(battleDestroyLine([], 0)).toBeUndefined();
 	});

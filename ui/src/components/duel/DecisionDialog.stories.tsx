@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CATALOG, KEYWORDS, card, slimeDecision } from "@/fixtures";
 import { DecisionDialog, type DecisionDialogProps } from "@/components/duel";
+import { battleDestroyLine } from "@/utils";
 import type { Card, ChainLink, Decision, GameEvent, SpellSlot } from "@/types";
 
 const meta = {
@@ -193,12 +194,27 @@ export const SummonTrapWindow: Story = {
 	},
 };
 
+const promiseTrap: Card = {
+	id: "promise_trap",
+	name: "Lời Hẹn Ước",
+	atk: 0,
+	def: 0,
+	type: "trap",
+	effects: [{ trigger: "ally_battle_destroyed", text: "phá huỷ quái đã phá quái của bạn." }],
+};
+// The events as the engine emits them for an equipped victim: the attack, the monster's destroy, then its equip's destroy (a zone).
+const battleLog: GameEvent[] = [
+	{ seq: 50, turn: 4, player: 1, type: "attack", card: card("berserker"), slot: 0, target: card("dragon_whelp"), target_slot: 1 },
+	{ seq: 51, turn: 4, player: 0, type: "destroy", card: card("dragon_whelp"), slot: 1 },
+	{ seq: 52, turn: 4, player: 0, type: "destroy", card: card("slime"), zone: "0" },
+];
+
 /** Your monster died in battle and a set trap answers (EFX-064): titled "Phản hồi quái bị phá", the line names victim and killer. */
 export const BattleDestroyWindow: Story = {
 	args: {
 		decision: { ...trapWindow, trigger: "ally_battle_destroyed", options: [{ id: "trap:0", label: "Lời Hẹn Ước" }, { id: "skip", label: "Bỏ qua" }] },
-		battleLine: "Dragon Whelp bị Berserker phá",
-		spells: [{ card: card("ancient_oath"), equip_to: -1, face_down: true }, null, null],
+		battleLine: battleDestroyLine(battleLog, 0),
+		spells: [{ card: promiseTrap, equip_to: -1, face_down: true }, null, null],
 	},
 	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
 	play: async ({ args }) => {
