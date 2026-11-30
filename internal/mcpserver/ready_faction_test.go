@@ -21,7 +21,7 @@ import (
 // fixtureCards makes the synthetic cards the tests deal known to the runner: an option naming a card
 // that is in neither the pool nor the tokens is dropped (WEB-024).
 func fixtureCards(meta map[string]cards.CardMeta) {
-	for _, id := range []string{"bruiser", "zqsecret1", "zqsecret2", "zqsecret3", "zqsecret4", "zqsecret5", "zqsecret6", "zqsecret7", "zqsecret8", "zqsecret9", "hcard1", "hcard2", "hcard3", "hcard4", "hcard5", "hcard6", "hcard7", "hcard8", "hcard9"} {
+	for _, id := range []string{"bruiser", "twig", "zqsecret1", "zqsecret2", "zqsecret3", "zqsecret4", "zqsecret5", "zqsecret6", "zqsecret7", "zqsecret8", "zqsecret9", "hcard1", "hcard2", "hcard3", "hcard4", "hcard5", "hcard6", "hcard7", "hcard8", "hcard9"} {
 		meta[id] = cards.CardMeta{}
 	}
 }

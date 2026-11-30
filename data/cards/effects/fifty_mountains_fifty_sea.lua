@@ -68,8 +68,8 @@ function choice_options(ctx)
   local unit = stepUnit(ctx)
   if not unit then return {} end
   return {
-    { id = "up", label = label(unit, "Lên non") },
-    { id = "sea", label = label(unit, "Xuống biển") },
+    { id = "up", label = label(unit, "Lên non"), card = unit.id },
+    { id = "sea", label = label(unit, "Xuống biển"), card = unit.id },
   }
 end
 
