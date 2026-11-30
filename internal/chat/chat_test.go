@@ -823,7 +823,7 @@ func TestDescribeTrapEvents(t *testing.T) {
 		{match.Entry{Event: engine.Event{Type: engine.EvBattleSkip, Player: m.Agent, Turn: 4, Card: &vine}}, "lượt 4 · Claude bỏ Battle phase lượt này bằng Vine Trap"},
 		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Agent, Turn: 4, Card: &whelp}}, "lượt 4 · Claude thu hồi về tay Dragon Whelp"},
 		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Agent, Turn: 4, Card: &whelp, Detail: "deck"}}, "lượt 4 · Claude thu hồi về deck Dragon Whelp"},
-		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Agent, Turn: 4, Card: &whelp, Detail: "token"}}, "lượt 4 · Claude thu hồi, biến mất Dragon Whelp"},
+		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Agent, Turn: 4, Card: &whelp, Detail: "token"}}, "lượt 4 · Claude mất token Dragon Whelp"},
 	} {
 		got, ok := describeEvent(m, c.e)
 		if !ok || got != c.want {

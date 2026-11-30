@@ -121,7 +121,7 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 		case "deck":
 			verb = "thu hồi về deck"
 		case "token":
-			verb = "thu hồi, biến mất"
+			verb = "mất token"
 		}
 		detail = ""
 	case e.Type == engine.EvChangeStance && e.Detail == "effect":
