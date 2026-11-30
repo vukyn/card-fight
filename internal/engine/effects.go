@@ -209,6 +209,9 @@ type EffectAPI interface {
 	// CountOwnField counts the monsters and tokens on the owner's own field, either stance,
 	// that match; excludeSelf leaves out the unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(match Presence, excludeSelf bool) int
+	// CountOwnTokens counts the tokens on the owner's own field, either stance (EFX-056); only
+	// in on_field, like CountOwnField.
+	CountOwnTokens() int
 	// Counter is how many counters of kind the unit running the effect carries; in
 	// ChoiceOptions / OnChoice, the unit whose activation offered the decision (see SelfSlot),
 	// while it is still in its slot. 0 for an unknown kind or when there is no such unit.
@@ -1202,6 +1205,19 @@ func (a effectAPI) CountOwnField(match Presence, excludeSelf bool) int {
 			continue
 		}
 		n++
+	}
+	return n
+}
+
+func (a effectAPI) CountOwnTokens() int {
+	if a.hook != hookField || !validPlayer(a.owner) {
+		return 0
+	}
+	n := 0
+	for _, u := range a.g.fields[a.owner] {
+		if u != nil && u.Card.Token {
+			n++
+		}
 	}
 	return n
 }

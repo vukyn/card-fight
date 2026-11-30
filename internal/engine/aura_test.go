@@ -239,3 +239,16 @@ func TestAuraOthersCap(t *testing.T) {
 		t.Fatalf("view aura %d, sum %d, want aura 2 and sum %d", u.ATKAura, sum, MaxATK)
 	}
 }
+
+func TestCountOwnTokensOnlyInOnField(t *testing.T) {
+	tok := &Unit{Card: Card{ID: "x_token", Name: "X", ATK: 1, DEF: 1, Token: true}, Stance: StanceAttack}
+	g := auraGame(t, &kingFake{}, nil, []*Unit{king(8, StanceAttack), tok, tok, goblinUnit(StanceDefense)})
+	field := effectAPI{g: g, hook: hookField, owner: human, card: g.fields[human][0].Card, slot: 0, unit: g.fields[human][0]}
+	if got := field.CountOwnTokens(); got != 2 {
+		t.Fatalf("CountOwnTokens in on_field = %d, want 2", got)
+	}
+	choice := effectAPI{g: g, hook: hookChoice, owner: human, slot: -1}
+	if got := choice.CountOwnTokens(); got != 0 {
+		t.Fatalf("CountOwnTokens outside on_field = %d, want 0", got)
+	}
+}

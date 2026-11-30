@@ -134,6 +134,14 @@ import (
 // with attacker_atk (invalid with cancel, a non-empty redirect, target_def or destroy), and for
 // opp_effect alone or with negate. Any other value or combination is logged and counts as {}.
 
+// Lua API v40 (EFX-056): v39 plus targeted Trên sân grants. on_field may return
+// { self = n, others = m, grants = { { to = T, atk = a, undying = u }, ... } }: 1-4 grants, T exactly
+// one of name / faction / token = true / names (1-6 names, 1-40 characters each), atk 1..99 and
+// undying 1..9 (at least one of them), no other key; self / others default to 0 beside grants, and
+// { self } or { others } alone stays invalid. A grant reaches matching other units on the owner's
+// field. ctx.count_own_field also takes { token = true } (tokens on the owner's field, either stance).
+// Invalid anything counts as 0 and is logged.
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -446,13 +454,26 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return 0
 	}))
 	ctx.RawSetString("count_own_field", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "count_own_field({name|contains|faction, exclude_self})", 1)
+		argCount(L, "count_own_field({name|contains|faction|token, exclude_self})", 1)
 		if hook != hookField {
 			L.RaiseError("count_own_field is only allowed in %s, not in %s", hookField, shown)
 		}
 		t, ok := L.Get(1).(*lua.LTable)
 		if !ok {
 			L.RaiseError("count_own_field: filter must be a table, got %s", L.Get(1).Type().String())
+		}
+		if tok := t.RawGetString("token"); tok != lua.LNil {
+			// token is the fourth exclusive key; hand_cards never gets it.
+			if tok != lua.LTrue {
+				L.RaiseError("count_own_field: token must be true, got %s", tok.String())
+			}
+			for _, key := range []string{"name", "contains", "faction"} {
+				if t.RawGetString(key) != lua.LNil {
+					L.RaiseError("count_own_field: give exactly one of name, contains, faction or token")
+				}
+			}
+			L.Push(lua.LNumber(api.CountOwnTokens()))
+			return 1
 		}
 		match := filterArg(L, "count_own_field", t)
 		exclude := false
@@ -1107,16 +1128,26 @@ func stringField(L *lua.LState, fn string, t *lua.LTable, key string) string {
 	return string(v)
 }
 
+// Limits of a Trên sân grants list (EFX-056).
+const (
+	maxGrants     = 4
+	maxGrantNames = 6
+)
+
 // fieldResult reads what on_field returned: an integer from 0 to engine.MaxATK (the unit's own
-// bonus) or a table holding exactly the keys self and others, each such an integer.
+// bonus), a table holding exactly the keys self and others, each such an integer, or a table with a
+// grants list (EFX-056) and optionally self and others.
 func fieldResult(v lua.LValue) (engine.FieldBonus, error) {
 	if n, ok := fieldInt(v); ok {
 		return engine.FieldBonus{Self: n}, nil
 	}
-	bad := fmt.Errorf("must return an integer from 0 to %d or { self = n, others = m }, got %s", engine.MaxATK, v.String())
+	bad := fmt.Errorf("must return an integer from 0 to %d or { self = n, others = m } or { grants = {...} }, got %s", engine.MaxATK, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.FieldBonus{}, bad
+	}
+	if t.RawGetString("grants") != lua.LNil {
+		return grantsResult(t)
 	}
 	keys := 0
 	t.ForEach(func(lua.LValue, lua.LValue) { keys++ })
@@ -1126,6 +1157,173 @@ func fieldResult(v lua.LValue) (engine.FieldBonus, error) {
 		return engine.FieldBonus{}, bad
 	}
 	return engine.FieldBonus{Self: self, Others: others}, nil
+}
+
+// grantsResult reads the table form with grants: keys grants, self and others only.
+func grantsResult(t *lua.LTable) (engine.FieldBonus, error) {
+	var out engine.FieldBonus
+	var err error
+	t.ForEach(func(k, val lua.LValue) {
+		if err != nil {
+			return
+		}
+		switch k {
+		case lua.LString("self"), lua.LString("others"):
+			n, ok := fieldInt(val)
+			if !ok {
+				err = fmt.Errorf("%s must be an integer from 0 to %d, got %s", k.String(), engine.MaxATK, val.String())
+			} else if k == lua.LString("self") {
+				out.Self = n
+			} else {
+				out.Others = n
+			}
+		case lua.LString("grants"):
+			out.Grants, err = grantList(val)
+		default:
+			err = fmt.Errorf("unknown key %s beside grants", k.String())
+		}
+	})
+	if err != nil {
+		return engine.FieldBonus{}, err
+	}
+	return out, nil
+}
+
+// grantList reads the array of grant entries: 1-maxGrants of them.
+func grantList(v lua.LValue) ([]engine.AuraGrant, error) {
+	items, err := luaArray(v, "grants", maxGrants)
+	if err != nil {
+		return nil, err
+	}
+	grants := make([]engine.AuraGrant, 0, len(items))
+	for _, item := range items {
+		g, err := grantEntry(item)
+		if err != nil {
+			return nil, err
+		}
+		grants = append(grants, g)
+	}
+	return grants, nil
+}
+
+// grantEntry reads one { to = T, atk = a, undying = u } entry.
+func grantEntry(v lua.LValue) (engine.AuraGrant, error) {
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.AuraGrant{}, fmt.Errorf("a grant must be a table, got %s", v.String())
+	}
+	var g engine.AuraGrant
+	var err error
+	hasTo := false
+	t.ForEach(func(k, val lua.LValue) {
+		if err != nil {
+			return
+		}
+		switch k {
+		case lua.LString("to"):
+			hasTo = true
+			g.To, err = grantTarget(val)
+		case lua.LString("atk"):
+			g.ATK, err = grantAmount("atk", val, engine.MaxATK)
+		case lua.LString("undying"):
+			g.Undying, err = grantAmount("undying", val, engine.MaxUndying)
+		default:
+			err = fmt.Errorf("unknown grant key %s", k.String())
+		}
+	})
+	switch {
+	case err != nil:
+		return engine.AuraGrant{}, err
+	case !hasTo:
+		return engine.AuraGrant{}, fmt.Errorf("a grant needs to")
+	case g.ATK == 0 && g.Undying == 0:
+		return engine.AuraGrant{}, fmt.Errorf("a grant needs atk or undying")
+	}
+	return g, nil
+}
+
+// grantAmount reads an integer from 1 to max.
+func grantAmount(key string, v lua.LValue, max int) (int, error) {
+	n, ok := v.(lua.LNumber)
+	f := float64(n)
+	if !ok || f != math.Trunc(f) || f < 1 || f > float64(max) {
+		return 0, fmt.Errorf("grant %s must be an integer from 1 to %d, got %s", key, max, v.String())
+	}
+	return int(f), nil
+}
+
+// grantTarget reads the to table: exactly one of name, faction, token = true or names.
+func grantTarget(v lua.LValue) (engine.AuraTarget, error) {
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.AuraTarget{}, fmt.Errorf("grant to must be a table, got %s", v.String())
+	}
+	keys := 0
+	t.ForEach(func(lua.LValue, lua.LValue) { keys++ })
+	if keys != 1 {
+		return engine.AuraTarget{}, fmt.Errorf("grant to needs exactly one of name, faction, token or names")
+	}
+	if name := t.RawGetString("name"); name != lua.LNil {
+		s, err := grantName(name)
+		return engine.AuraTarget{Presence: engine.Presence{Name: s}}, err
+	}
+	if f := t.RawGetString("faction"); f != lua.LNil {
+		s, ok := f.(lua.LString)
+		if !ok || !engine.ValidFaction(string(s)) {
+			return engine.AuraTarget{}, fmt.Errorf("grant to faction %s is not a faction id", f.String())
+		}
+		return engine.AuraTarget{Presence: engine.Presence{Faction: string(s)}}, nil
+	}
+	if tok := t.RawGetString("token"); tok != lua.LNil {
+		if tok != lua.LTrue {
+			return engine.AuraTarget{}, fmt.Errorf("grant to token must be true, got %s", tok.String())
+		}
+		return engine.AuraTarget{Token: true}, nil
+	}
+	if names := t.RawGetString("names"); names != lua.LNil {
+		items, err := luaArray(names, "names", maxGrantNames)
+		if err != nil {
+			return engine.AuraTarget{}, err
+		}
+		out := make([]string, 0, len(items))
+		for _, item := range items {
+			s, err := grantName(item)
+			if err != nil {
+				return engine.AuraTarget{}, err
+			}
+			out = append(out, s)
+		}
+		return engine.AuraTarget{Names: out}, nil
+	}
+	return engine.AuraTarget{}, fmt.Errorf("grant to needs exactly one of name, faction, token or names")
+}
+
+// grantName reads a card name of 1-maxFilterText characters.
+func grantName(v lua.LValue) (string, error) {
+	s, ok := v.(lua.LString)
+	if n := utf8.RuneCountInString(string(s)); !ok || n < 1 || n > maxFilterText {
+		return "", fmt.Errorf("a grant name must be 1-%d characters of text, got %s", maxFilterText, v.String())
+	}
+	return string(s), nil
+}
+
+// luaArray returns the elements of a plain Lua array of 1..max entries (keys exactly 1..n).
+func luaArray(v lua.LValue, what string, max int) ([]lua.LValue, error) {
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return nil, fmt.Errorf("%s must be a list, got %s", what, v.String())
+	}
+	n := t.Len()
+	keys := 0
+	t.ForEach(func(lua.LValue, lua.LValue) { keys++ })
+	if n < 1 || n > max || keys != n {
+		return nil, fmt.Errorf("%s must be a list of 1-%d entries", what, max)
+	}
+	items := make([]lua.LValue, n)
+	for i := range items {
+		items[i] = t.RawGetInt(i + 1)
+	}
+	return items, nil
 }
 
 // fieldInt reports whether v is an integer from 0 to engine.MaxATK, and returns it.

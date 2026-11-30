@@ -84,6 +84,7 @@ type recAPI struct {
 
 	handMatches []engine.Presence // filter per HandCards call
 	count       int               // CountOwnField's answer
+	tokens      int               // CountOwnTokens' answer
 	countArgs   []string          // "<name>|<contains>|<excludeSelf>" ("faction=<id>|<excludeSelf>" for a faction filter) per CountOwnField call
 
 	paid       []int // n per PayHP call
@@ -172,6 +173,8 @@ func (a *recAPI) CountOwnField(match engine.Presence, excludeSelf bool) int {
 	a.countArgs = append(a.countArgs, fmt.Sprintf("%s|%s|%v", match.Name, match.Contains, excludeSelf))
 	return a.count
 }
+
+func (a *recAPI) CountOwnTokens() int { return a.tokens }
 
 func (a *recAPI) Draw(p engine.PlayerID, n int) int {
 	a.calls = append(a.calls, [2]int{int(p), n})
