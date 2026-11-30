@@ -111,6 +111,8 @@ describe("describeEvent", () => {
 		["counter growth", ev({ type: "counter", card: slime, slot: 0, detail: "growth", amount: 1 }), 0, "Slime: +1 counter Trưởng thành (1)"],
 		["counter good", ev({ type: "counter", card: slime, slot: 0, detail: "good", amount: 2 }), 0, "Slime: +1 counter Thiện (2)"],
 		["counter evil, theirs", ev({ type: "counter", player: 1, card: slime, slot: 0, detail: "evil", amount: 1 }), 0, "Slime: +1 counter Ác (1)"],
+		["zone counter", ev({ type: "counter", card: slime, zone: "1", detail: "bolt", amount: 3 }), 0, "Slime: Lẫy 3"],
+		["zone counter elixir", ev({ type: "counter", card: slime, zone: "0", detail: "elixir", amount: 1 }), 0, "Slime: Kim Đan 1"],
 		["counter unknown kind falls back to its id", ev({ type: "counter", card: slime, slot: 0, detail: "mystery", amount: 1 }), 0, "Slime: +1 counter mystery (1)"],
 		["to_battle", ev({ type: "to_battle" }), 0, "Bạn vào battle"],
 		["end_battle", ev({ type: "end_battle", player: 1 }), 0, "Claude kết thúc battle"],

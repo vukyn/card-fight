@@ -6,6 +6,7 @@ import {
 	cursorReducer,
 	cursorStops,
 	initialCursor,
+	isZoneActivation,
 	toTableProps,
 	type CursorEvent,
 	type CursorState,
@@ -114,6 +115,19 @@ describe("cursor", () => {
 		const legal = [activateField(slot)];
 		expect(cursorStops(view, legal).myField).toEqual([slot]);
 		expect(actionsAt({ row: "myField", idx: slot }, legal).map((a) => a.id)).toEqual([`activate:field:${slot}`]);
+	});
+
+	it("a continuous spell zone is a stop with an activation only while activate:zone:<n> is legal", () => {
+		const base = SCENARIOS.myMain1.view;
+		const spell = base.me.hand![0];
+		const view = { ...base, me: { ...base.me, spells: [null, { card: spell, equip_to: -1 }, null] } };
+		const legal = [{ ...activateField(-1), id: "activate:zone:1" }];
+		expect(cursorStops(view, legal).mySpells).toEqual([1]);
+		expect(actionsAt({ row: "mySpells", idx: 1 }, legal).map((a) => a.id)).toEqual(["activate:zone:1"]);
+		expect(actionsAt({ row: "mySpells", idx: 0 }, legal)).toEqual([]);
+		expect(cursorStops(view, SCENARIOS.myMain1.legal).mySpells).toEqual([]);
+		expect(isZoneActivation(legal[0])).toBe(true);
+		expect(isZoneActivation({ ...legal[0], id: "activate:env" })).toBe(false);
 	});
 
 	it("your environment is a stop with an activation only while activate:env is legal", () => {

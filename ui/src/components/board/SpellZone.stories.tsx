@@ -39,6 +39,22 @@ export const Continuous: Story = {
 	},
 };
 
+const CROSSBOW = { id: "magic_crossbow", name: "Nỏ Thần", atk: 0, def: 0, type: "spell", spell: "continuous", text: "Lẫy.", continuous: { upkeep_hp: 0 } } as unknown as Card;
+
+/** A continuous spell holding counters (EFX-062): the "Lẫy 3" pill under the strip, and the strip dimmed once its activation is used. */
+export const ZoneCounters: Story = {
+	args: {
+		index: 1,
+		slot: { card: CROSSBOW, equip_to: -1, counters: [{ kind: "bolt", label: "Lẫy", count: 3 }], activated: true },
+	},
+	play: async ({ canvasElement }) => {
+		const zone = within(canvasElement).getByRole("listitem");
+		await expect(zone.querySelector("[data-zone-counters]")).toHaveTextContent("Lẫy 3");
+		await expect(zone).toHaveAttribute("data-activated", "true");
+		await expect(zone).toHaveTextContent("đã kích hoạt lượt này");
+	},
+};
+
 /** Your own set trap: its name, a small "úp" marker, and a name that says it is face down. */
 export const FaceDownOwn: Story = {
 	args: { index: 0, slot: { card: card("ancient_oath"), equip_to: -1, face_down: true } },

@@ -61,7 +61,7 @@ const column = (pos: CursorPos) => (pos.row === "myEnv" || pos.row === "oppEnv" 
 const BUTTON_TYPES: Action["type"][] = ["to_battle", "end_battle", "end_turn"];
 
 /** Rows tried first when there is no previous position to keep. */
-const START_ROWS: Row[] = ["hand", "myField", "buttons", "myEnv", "oppField"];
+const START_ROWS: Row[] = ["hand", "myField", "buttons", "myEnv", "mySpells", "oppField"];
 
 /** Slot ids holding a unit; empty slots are never a stop of their own. */
 const filled = (field: PlayerView["me"]["field"]) =>
@@ -75,7 +75,7 @@ const uniqueSorted = (xs: number[]) => [...new Set(xs)].sort((a, b) => a - b);
 /**
  * The stops of each row. With an empty `legal` (not your turn, or the game is over) every
  * visible card is a stop so it can be inspected (the spell and environment zones included);
- * otherwise only places that hold a legal action, and a spell zone never holds one.
+ * otherwise only places that hold a legal action (a spell zone only for a continuous spell's activation).
  */
 export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, number[]> {
 	if (legal.length === 0) {
@@ -95,8 +95,10 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 	const myField: number[] = [];
 	const buttons: number[] = [];
 	let myEnv: number[] = [];
+	const mySpells: number[] = [];
 	for (const a of legal) {
 		if (isEnvActivation(a)) myEnv = [0];
+		else if (isZoneActivation(a)) mySpells.push(zoneOf(a));
 		else if (a.type === "summon" || a.type === "discard" || a.type === "cast" || a.type === "set") hand.push(a.hand_idx);
 		else if (a.type === "change_stance" || (a.type === "activate" && a.field_idx >= 0)) myField.push(a.field_idx);
 		else if (a.type === "attack") myField.push(a.attacker_idx);
@@ -108,7 +110,7 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 		oppField: [],
 		oppHp: [],
 		buttons: uniqueSorted(buttons.filter((i) => i >= 0)),
-		mySpells: [],
+		mySpells: uniqueSorted(mySpells),
 		oppSpells: [],
 		myEnv,
 		oppEnv: [],
@@ -117,6 +119,11 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 
 /** The activation of your own environment's "Mỗi lượt" effect (`activate:env`), offered from its zone. */
 export const isEnvActivation = (a: Action) => a.type === "activate" && a.id === "activate:env";
+
+/** The activation of a continuous spell's "Mỗi lượt" effect (`activate:zone:<n>`), offered from its zone. */
+export const isZoneActivation = (a: Action) => a.type === "activate" && a.id.startsWith("activate:zone:");
+/** The Phép/Bẫy zone a zone activation names. */
+const zoneOf = (a: Action) => Number(a.id.slice("activate:zone:".length));
 
 /**
  * The menu entries of one stop, in `legal` order. All attacks of one attacker collapse into a
@@ -155,6 +162,8 @@ export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 		}
 		case "myEnv":
 			return legal.filter(isEnvActivation);
+		case "mySpells":
+			return legal.filter((a) => isZoneActivation(a) && zoneOf(a) === pos.idx);
 		case "buttons":
 			return legal.filter((a) => a.type === BUTTON_TYPES[pos.idx]);
 		default:

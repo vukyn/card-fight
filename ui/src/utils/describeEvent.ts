@@ -166,7 +166,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "buff":
 			return line(name, plain(` được +${e.amount ?? 0} ${e.detail === "def" ? "DEF" : "ATK"}${e.until_turn !== undefined ? ` (${modDuration(e.until_turn, e.turn)})` : ""}`));
 		case "counter":
-			// `detail` is the counter kind, `amount` the new count.
+			// `detail` is the counter kind, `amount` the new count. A spell zone's pile (`zone`) reads as its total.
+			if (e.zone) return line(name, plain(`: ${COUNTER_LABEL[e.detail ?? ""] ?? e.detail ?? ""} ${e.amount ?? 0}`));
 			return line(name, plain(`: +1 counter ${COUNTER_LABEL[e.detail ?? ""] ?? e.detail ?? ""} (${e.amount ?? 0})`));
 		case "cost":
 			// A continuous spell's upkeep carries the spell (RUL-015); a summon's HP cost carries none.

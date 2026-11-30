@@ -797,6 +797,28 @@ export const EnvironmentActivate: Story = {
 	},
 };
 
+const crossbow = { id: "magic_crossbow", name: "Nỏ Thần", atk: 0, def: 0, type: "spell", spell: "continuous", text: "Lẫy.", continuous: { upkeep_hp: 0 } } as unknown as Card;
+const crossbowView: PlayerView = {
+	...main1.view,
+	me: { ...main1.view.me, spells: [{ card: crossbow, equip_to: -1, counters: [{ kind: "bolt", label: "Lẫy", count: 3 }] }, null, null] },
+};
+const activateZoneZero: Action = { ...activateFieldOne, id: "activate:zone:0", field_idx: -1 };
+
+/** A continuous spell with a legal `activate:zone:0` shows its Lẫy pill and is a cursor stop; its menu reads "Kích hoạt" and Enter sends it once. */
+export const CrossbowFires: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(crossbowView, [activateZoneZero]));
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelector("[data-zone-counters]")).toHaveTextContent("Lẫy 3");
+		await userEvent.keyboard("{Enter}");
+		const menu = await canvas.findByRole("listbox", { name: /Hành động: Nỏ Thần/ });
+		await expect(within(menu).getByText("Kích hoạt")).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		repeatKey(document.body, "Enter");
+		await expect(plays()).toEqual(["activate:zone:0"]);
+	},
+};
+
 /** Once used this turn the environment is dimmed and offers nothing. */
 export const EnvironmentActivated: Story = {
 	play: async ({ canvasElement }) => {

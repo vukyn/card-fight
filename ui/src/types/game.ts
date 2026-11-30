@@ -76,6 +76,10 @@ export interface SpellSlot {
   face_down?: true;
   /** A continuous spell's remaining lifetime in its owner's End phases (RUL-015); absent on every other card. */
   turns_left?: number;
+  /** A continuous spell's counters (Lẫy, Kim Đan), public; absent when none (EFX-062). */
+  counters?: Counter[];
+  /** The spell's "Mỗi lượt" effect was used this turn (display only); absent when false (EFX-062). */
+  activated?: boolean;
 }
 
 /**
