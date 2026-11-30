@@ -14,7 +14,7 @@ text says "về deck", into its owner's deck, which is shuffled; it is not a des
 ## Goals
 
 1. One engine path `recall(p, slot, to)` with `to` = `hand` | `deck`.
-2. Lua API v41: `ctx.recall(player, slot, to)` and two new `attacked` trap result keys.
+2. Lua API v42: `ctx.recall(player, slot, to)` and two new `attacked` trap result keys.
 3. Thu hồi as a general keyword, coloured in effect text; Shadow Assassin's chip reads
    "Sau khi tấn công: Thu hồi".
 4. Ship Princess Iron Fan (MYT 36) and Purple-Gold Gourd (MYT 37) with the owner's art.
@@ -45,7 +45,7 @@ Sóng Thần (needs `RUL-020`); Golden & Silver Horn Kings (needs `EFX-058`); B�
 - The existing Shadow Assassin recall and Goblin Trap `return` go through the same function
   (`to = hand`); their behaviour is unchanged (pinned by their current tests).
 
-### Lua API v41
+### Lua API v42
 
 - `ctx.recall(player, slot, to)`: `player` 0/1, `slot` a 0-based occupied slot, `to` `"hand"` or
   `"deck"`. Allowed only in `on_choice` with `ctx.trigger` `per_turn` or `cast`; a script error
@@ -89,7 +89,7 @@ Art: owner-made, saved at the scratchpad and converted `cwebp -q 88 -crop 0 0 89
 ### Agent and docs
 
 Prompt (`claude.md.tmpl`): Thu hồi general meaning, Princess Iron Fan, the gourd's window;
-`TestPromptRecall`. CLAUDE.md (v41 bullet, Bất tử and Thu hồi section), TECHNICAL_OVERVIEW,
+`TestPromptRecall`. CLAUDE.md (v42 bullet, Bất tử and Thu hồi section), TECHNICAL_OVERVIEW,
 card-design register, TODO (`EFX-060`, `EFX-073` done; `CRD-013` count 25), decisions record.
 
 ## Builder calls

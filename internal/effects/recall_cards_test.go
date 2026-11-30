@@ -94,7 +94,7 @@ func TestPrincessIronFanRecallsOpponent(t *testing.T) {
 		if d == nil || d.Private || d.Decider != 0 {
 			t.Fatalf("seat %d decision %+v, want a public one decided by seat 0", seat, d)
 		}
-		want := fmt.Sprint([]engine.ChoiceOption{{ID: "slot:0", Label: "Sun Wukong (ô 1)"}, {ID: "slot:1", Label: "Monkey Clone (ô 2)"}})
+		want := fmt.Sprint([]engine.ChoiceOption{{ID: "slot:0", Label: "Sun Wukong (ô 1)", Card: "sun_wukong"}, {ID: "slot:1", Label: "Monkey Clone (ô 2)", Card: "monkey_clone_token"}})
 		if fmt.Sprint(d.Options) != want {
 			t.Fatalf("seat %d options %v, want %s (every opponent unit, token included, no skip)", seat, d.Options, want)
 		}

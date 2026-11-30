@@ -1502,7 +1502,7 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // (EFX-034: only true) and attacker_stance (only "defense", and only with cancel). A cancel takes
 // no ATK change and no redirect. v37 adds target_def (integer 1..9, alone or with attacker_atk;
 // invalid with cancel or a non-empty redirect). v39 adds ward = "destroy" | "damage" (alone or
-// with attacker_atk; invalid with cancel, a non-empty redirect, target_def or destroy). v41 adds
+// with attacker_atk; invalid with cancel, a non-empty redirect, target_def or destroy). v42 adds
 // attacker = "hand" | "deck" (invalid with cancel, a non-empty redirect, a non-zero attacker_atk,
 // target_def, destroy or ward) and draw, an integer 1..2 (valid alone or with any valid result).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
@@ -1601,7 +1601,7 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
 		valid = false
 	}
-	// v41 (EFX-060): attacker = "hand" | "deck" recalls the attacker, so a result that cancels,
+	// v42 (EFX-060): attacker = "hand" | "deck" recalls the attacker, so a result that cancels,
 	// redirects, changes the battle or destroys the attacker is about an attack that no longer goes on.
 	if res.AttackerTo != "" && (res.Cancel || len(res.Redirect) > 0 || res.AttackerATK != 0 || res.TargetDEF != 0 || res.DestroyAttacker || res.Ward != "") {
 		valid = false
