@@ -112,7 +112,7 @@ import (
 
 // Lua API v36: v35 plus the opp_effect trap trigger (RUL-018): can_trigger / on_trigger with
 // ctx.event.link = {kind, trigger, controller, card = {id, name, type, faction}}, on_trigger returning
-// { negate = true } or {}; and the optional cost(ctx) hook of Task 3 (chain costs).
+// { negate = true } or {}; and the optional cost(ctx) hook (chain costs).
 
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.

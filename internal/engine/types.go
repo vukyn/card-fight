@@ -467,7 +467,7 @@ type Event struct {
 	// Normal is set only on a normal summon from the hand (`summon:*`); no effect summon sets it.
 	Normal bool `json:"normal,omitempty"`
 	// Mod is the Khi tấn công modifier the attacked monster fights at, "<atk>/<def>" (e.g.
-	// "-2/-2"), on the attack event of a battle whose attacker's on_attack changed it; empty
+	// "-2/-2"), on the effect event (Detail "attack") of a battle whose attacker's on_attack changed it; empty
 	// everywhere else.
 	Mod string `json:"mod,omitempty"`
 	// HandIdx is the hand position a card entered, on the `return` event (Thu hồi) and the `search`
