@@ -148,9 +148,9 @@ import (
 
 // Lua API v45 (EFX-062, spell zone hooks): v44 plus a continuous spell's on_turn_start /
 // on_turn_end / on_activate (per_turn) / can_activate / cost / choice hooks, run with no source unit
-// and ctx.zone (its 0-based zone; nil in every other hook). There ctx.counter(kind) reads and
-// ctx.add_counter(kind) adds 1 (up to the kind's max) on the zone itself (not in the gates or
-// cost); ctx.use_counter(kind) removes 1 and returns false at 0 (on_activate, on_choice and cost of
+// and ctx.zone (its 0-based zone; nil in every other hook). There ctx.counter(kind) reads (every zone hook, gates
+// included) and ctx.add_counter(kind) adds 1 (up to the kind's max) on the zone itself (not in the
+// gates or cost); ctx.use_counter(kind) removes 1 and returns false at 0 (on_activate, on_choice and cost of
 // per_turn only); ctx.set_counter(kind, n) sets it to 0..max (on_activate and on_choice of per_turn
 // only); ctx.damage(n) takes n up to 99; ctx.heal(n) as elsewhere. Zone kinds (bolt, elixir) only on
 // a zone, unit kinds (growth, good, evil) only on a unit: the other is a script error.

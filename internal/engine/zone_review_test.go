@@ -114,3 +114,30 @@ func TestZoneCallsRefuseUnitKinds(t *testing.T) {
 		t.Fatalf("AddZoneCounter(bolt): %v, %v", err, s.Counters)
 	}
 }
+
+// TestNegatedZoneActivationLosesCostCounter pins the owner decision (2026-11-30): a zone activation
+// that is negated has already paid its cost, so a counter spent there stays spent and the effect
+// does not run.
+func TestNegatedZoneActivationLosesCostCounter(t *testing.T) {
+	var calls []string
+	ran := false
+	g := setup(t)
+	f := &zoneCostFake{cost: func(api EffectAPI, _ Card, _ string) bool { return api.UseZoneCounter("elixir") }}
+	f.turnStartFake = turnStartFake{hookFake: *chainFake(&calls, true)}
+	f.onZoneActivate = func(EffectAPI, PlayerID, Card, int) { ran = true }
+	g.effects = f
+	s := placeZone(g, 0, 1, zoneSpell("furnace", 0, TriggerPerTurn))
+	s.Counters = map[string]int{"elixir": 2}
+	setChainTrap(g, 1, 0, chainTrap("t1"))
+	mustApply(t, g, 0, "activate:zone:1")
+	mustApply(t, g, 1, "choose:trap:0")
+	if s.Counters["elixir"] != 1 {
+		t.Fatalf("elixir %d after a negated activation, want 1", s.Counters["elixir"])
+	}
+	if ran {
+		t.Fatal("the negated effect ran")
+	}
+	if !s.Activated {
+		t.Fatal("once-per-turn mark not kept")
+	}
+}
