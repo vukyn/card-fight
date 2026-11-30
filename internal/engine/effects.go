@@ -384,6 +384,8 @@ type AttackSide struct {
 	Slot              int
 	ID, Name, Faction string
 	ATK               int
+	// Flying is the card's Bay (EFX-064); a trap reads it on the attacker.
+	Flying bool
 }
 
 // AttackInfo is a declared attack: the attacker and the targeted monster, nil on a direct attack.
@@ -433,6 +435,10 @@ type TrapResult struct {
 	Redirect       []int
 	Cancel         bool
 	AttackerStance Stance
+	// DestroyAttacker (EFX-064) destroys the attacker by effect, alone or with Cancel (first the
+	// cancel, then the destroy). Invalid with a non-zero AttackerATK or TargetDEF or a non-empty
+	// Redirect: the engine then ignores the whole result.
+	DestroyAttacker bool
 }
 
 // SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its
@@ -461,6 +467,32 @@ type SummonTrapEffects interface {
 	// OnTriggerSummon runs when the owner fires the trap and returns what happens to the
 	// summoned monster. It must not change the game: the engine applies the result.
 	OnTriggerSummon(api EffectAPI, owner PlayerID, card Card, ev SummonInfo) SummonTrapResult
+}
+
+// BattleDestroyInfo is a battle destroy an ally_battle_destroyed trap may answer (EFX-064): the
+// owner's monster the battle destroyed (already in the graveyard; no ATK) and the monster that
+// destroyed it, still on the field, with its effective ATK. Only public data; a token never has a
+// faction.
+type BattleDestroyInfo struct {
+	Destroyed AttackSide
+	Killer    AttackSide
+}
+
+// BattleDestroyResult is what a fired ally_battle_destroyed trap does: DestroyKiller destroys the
+// killer by effect (Arcane Ward keeps it; Bất tử never saves). The zero value does nothing.
+type BattleDestroyResult struct {
+	DestroyKiller bool
+}
+
+// BattleDestroyTrapEffects is implemented by an Effects that runs ally_battle_destroyed traps
+// (EFX-064). The engine type-asserts it; without it no battle-destroy window ever opens.
+type BattleDestroyTrapEffects interface {
+	// CanTriggerBattleDestroyed reports whether the owner's face-down trap may answer this battle
+	// destroy. It must not change the game.
+	CanTriggerBattleDestroyed(api EffectAPI, owner PlayerID, card Card, ev BattleDestroyInfo) bool
+	// OnTriggerBattleDestroyed runs when the trap's link resolves and returns what it does. It
+	// must not change the game: the engine applies the result.
+	OnTriggerBattleDestroyed(api EffectAPI, owner PlayerID, card Card, ev BattleDestroyInfo) BattleDestroyResult
 }
 
 // MinAttackMod is the lowest value of an AttackMod field.

@@ -10,7 +10,7 @@ import { getCards, getCounters, getFactions, getKeywords } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { duelKeysEnabled, shortcutShown, useDuelCursor, useDuelKeys, useLocale, useMatch, useSettings, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo, CounterKindInfo, Faction, Keyword, PlayerId } from "@/types";
-import { boardEffects, chatInputLock, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
+import { battleDestroyLine, boardEffects, chatInputLock, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
 
 export interface DuelPageProps {
 	matchId: string;
@@ -247,6 +247,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// A trap window answers the attack declared last, or (Khi đối thủ Triệu hồi thường, EFX-033) the last summon.
 	const answered = myDecision?.trigger === "opp_summon" ? "summon" : "declare";
 	const declare = myDecision?.window === "trap" ? [...log].reverse().find((entry) => entry.type === answered) : undefined;
+	const battleLine = myDecision?.window === "trap" && myDecision.trigger === "ally_battle_destroyed" ? battleDestroyLine(log, myDecision.decider) : undefined;
 	const agent = state.agent ?? { state: "running" as const, exit_code: 0 };
 
 	return (
@@ -332,6 +333,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				}}
 				finalFocusEl={() => tableRef.current}
 				declare={declare}
+				battleLine={battleLine}
 				deadline={myDecision ? state.decisionDeadline : undefined}
 				spells={view.me.spells}
 				chain={view.chain}

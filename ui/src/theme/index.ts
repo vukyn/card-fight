@@ -250,6 +250,8 @@ const config = defineConfig({
 						// Khi đối thủ Triệu hồi thường (a trap's trigger, EFX-033): plum, a darker neighbour of the trap tone.
 						opp_summon: { text: { value: "#7a1f6e" }, textOnDark: { value: "#e3a2da" } },
 						opp_effect: { text: { value: "#4b2a7a" }, textOnDark: { value: "#c7b0ef" } },
+						// Khi quái của bạn bị phá trong chiến đấu (a trap's trigger, EFX-064): crimson-rose, the red end of the trap family.
+						ally_battle_destroyed: { text: { value: "#a32d3c" }, textOnDark: { value: "#f19aa5" } },
 					},
 					// Faction (Phe) text colours, same convention as `keyword` (the API names the pair). `textOnDark` is
 					// what `FactionLine` uses on the dark panel; `text` is for light surfaces and is currently unused.

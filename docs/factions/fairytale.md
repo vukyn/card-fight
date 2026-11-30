@@ -28,7 +28,7 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 | Snow White / Bạch Tuyết | monster · rare · 2/4 | Khi được Triệu hồi thường: đặt token Chú Lùn (Dwarf, 1/1) vào mọi ô trống. | `CRD-017` |
 | Frog Prince / Hoàng Tử Ếch | monster · common · 1/1 | Nụ hôn: Mỗi lượt, hiến tế nó, Triệu hồi ĐB Hoàng Tử từ tay hoặc deck. | `CRD-017` |
 | Glass Slipper / Giày Thuỷ Tinh | equip · rare | Chỉ gắn cho quái Phe Cổ Tích: Bất tử (1); gắn cho Lọ Lem thì thêm +3 ATK. | `CRD-017` (the Bất tử), `EFX-056` (the +3 by name) |
-| Poisoned Apple / Táo Độc | trap · rare | Khi bị tấn công: nếu Hoàng Hậu Độc Ác của bạn trên sân, phá huỷ quái tấn công. | `EFX-064` |
+| Poisoned Apple / Táo Độc | trap · rare | Khi bị tấn công: nếu Hoàng Hậu Độc Ác của bạn trên sân, phá huỷ quái tấn công. | `CRD-017` |
 | Cursed Spindle / Con Thoi Nguyền Rủa | trap · epic | Khi đối thủ Triệu hồi thường: quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau. | `EFX-070` (a summon trap that acts) |
 | Magic Mirror / Gương Thần | trap · rare | Khi bị tấn công: quái tấn công −1 ATK cho mỗi quái Phe Cổ Tích của bạn trên sân. | `CRD-017` |
 | Enchanted Castle / Lâu Đài Phép | environment · epic | Tường gai hoa hồng: quái Phòng thủ của bạn +2 DEF. | the Cổ Tích faction (`CRD-011`) and an environment DEF aura for Phòng thủ units |

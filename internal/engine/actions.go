@@ -610,6 +610,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.decisionGrave = nil
 	g.pendingAttack = nil
 	g.pendingSummon = nil
+	g.pendingBattleDestroy = nil
 	g.graveSrcs = nil
 	g.pending = nil
 	g.triggers = nil

@@ -635,6 +635,28 @@ func TestPromptDefMods(t *testing.T) {
 	}
 }
 
+// TestPromptBattleDestroyTrap (EFX-064): the agent learns the battle-destroy window (it can open in
+// its own turn), Promise, and still never names its own face-down trap.
+func TestPromptBattleDestroyTrap(t *testing.T) {
+	m := newTestMatch(t, "m-battle-destroy")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"`ally_battle_destroyed`", "`choose:trap:<ô>`", "`choose:skip`", "ngay trong lượt của bạn",
+		"Promise", "`promise`", "quái đã phá nó cũng bị phá", "`ward`", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptWanderingScholar (EFX-055): the agent learns the Scholar activates with no decision.
 func TestPromptWanderingScholar(t *testing.T) {
 	m := newTestMatch(t, "m-scholar")

@@ -120,6 +120,13 @@ import (
 // (on_choice of a cast decision only), an equipped flag on every own_field / opp_field entry, and
 // target_def = 1..9 in an attacked trap's on_trigger result.
 
+// Lua API v38 (EFX-064): v37 plus the trap trigger ally_battle_destroyed (can_trigger / on_trigger,
+// read-only like the other trap hooks) with ctx.event = { destroyed = {slot, id, name, faction},
+// killer = {slot, id, name, faction, atk} } and an on_trigger result of { destroy = "killer" } or {};
+// destroy = "attacker" in an attacked trap's result (alone or with cancel; invalid with a
+// non-empty redirect, a non-zero attacker_atk or a target_def); and the boolean
+// ctx.event.attacker.flying in attacked hooks.
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -1159,6 +1166,11 @@ func attackResult(v lua.LValue) (engine.AttackMod, error) {
 // attackSideTable is one side of a declared attack as a fresh Lua table; withATK adds the
 // effective ATK (the attacker has it, the target does not).
 func attackSideTable(L *lua.LState, s engine.AttackSide, withATK bool) *lua.LTable {
+	return sideTable(L, s, withATK, false)
+}
+
+// sideTable is attackSideTable with an optional flying flag (only the attacker of an attacked trap).
+func sideTable(L *lua.LState, s engine.AttackSide, withATK, withFlying bool) *lua.LTable {
 	t := L.NewTable()
 	t.RawSetString("slot", lua.LNumber(s.Slot))
 	t.RawSetString("id", lua.LString(s.ID))
@@ -1167,6 +1179,9 @@ func attackSideTable(L *lua.LState, s engine.AttackSide, withATK bool) *lua.LTab
 	if withATK {
 		t.RawSetString("atk", lua.LNumber(s.ATK))
 	}
+	if withFlying {
+		t.RawSetString("flying", lua.LBool(s.Flying))
+	}
 	return t
 }
 
@@ -1174,7 +1189,7 @@ func attackSideTable(L *lua.LState, s engine.AttackSide, withATK bool) *lua.LTab
 // nil on a direct attack. The table is fresh per call.
 func setEvent(L *lua.LState, ctx *lua.LTable, ev engine.AttackInfo) {
 	e := L.NewTable()
-	e.RawSetString("attacker", attackSideTable(L, ev.Attacker, true))
+	e.RawSetString("attacker", sideTable(L, ev.Attacker, true, true))
 	if ev.Target != nil {
 		e.RawSetString("target", attackSideTable(L, *ev.Target, false))
 	}
@@ -1187,6 +1202,38 @@ func setSummonEvent(L *lua.LState, ctx *lua.LTable, ev engine.SummonInfo) {
 	e := L.NewTable()
 	e.RawSetString("summoned", attackSideTable(L, ev.Summoned, true))
 	ctx.RawSetString("event", e)
+}
+
+// setBattleDestroyEvent puts the battle that destroyed an own monster on ctx.event: { destroyed =
+// {slot, id, name, faction}, killer = {slot, id, name, faction, atk} }. Fresh per call (EFX-064).
+func setBattleDestroyEvent(L *lua.LState, ctx *lua.LTable, ev engine.BattleDestroyInfo) {
+	e := L.NewTable()
+	e.RawSetString("destroyed", attackSideTable(L, ev.Destroyed, false))
+	e.RawSetString("killer", attackSideTable(L, ev.Killer, true))
+	ctx.RawSetString("event", e)
+}
+
+// battleDestroyResult reads what an ally_battle_destroyed trap's on_trigger returned: a table whose
+// only key is destroy = "killer"; an empty table does nothing.
+func battleDestroyResult(v lua.LValue) (engine.BattleDestroyResult, error) {
+	bad := fmt.Errorf(`must return { destroy = "killer" } or {}, got %s`, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.BattleDestroyResult{}, bad
+	}
+	var res engine.BattleDestroyResult
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		if k != lua.LString("destroy") || val != lua.LString("killer") {
+			valid = false
+			return
+		}
+		res.DestroyKiller = true
+	})
+	if !valid {
+		return engine.BattleDestroyResult{}, bad
+	}
+	return res, nil
 }
 
 // summonTrapResult reads what an opp_summon trap's on_trigger returned: a table whose only key
@@ -1220,7 +1267,7 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // no ATK change and no redirect. v37 adds target_def (integer 1..9, alone or with attacker_atk;
 // invalid with cancel or a non-empty redirect).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
-	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" } (target_def takes neither cancel nor redirect), got %s`, engine.MinAttackMod, maxDEFGain, v.String())
+	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" } (target_def takes neither cancel nor redirect); destroy = "attacker" may join cancel but takes no attacker_atk, target_def or redirect, got %s`, engine.MinAttackMod, maxDEFGain, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.TrapResult{}, bad
@@ -1258,6 +1305,12 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 				return
 			}
 			res.Cancel = true
+		case lua.LString("destroy"):
+			if val != lua.LString("attacker") {
+				valid = false
+				return
+			}
+			res.DestroyAttacker = true
 		case lua.LString("attacker_stance"):
 			if val != lua.LString(engine.StanceDefense) {
 				valid = false
@@ -1280,7 +1333,12 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	if res.TargetDEF != 0 && (res.Cancel || len(res.Redirect) > 0) {
 		valid = false
 	}
-	if res.Cancel {
+	// v38 (EFX-064): destroy = "attacker" stands alone or with cancel; the ATK change, a redirect and
+	// the DEF bonus are all about a battle that no longer happens.
+	if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
+		valid = false
+	}
+	if res.Cancel || (res.DestroyAttacker && len(res.Redirect) == 0) {
 		res.Redirect = nil
 	}
 	if !valid {

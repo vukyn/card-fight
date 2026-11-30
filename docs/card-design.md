@@ -111,7 +111,8 @@ first: those are where repeats were found.
 | cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | planned `CRD-013` |
 | destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | planned `CRD-011` |
 | Thu hồi the attacker to its owner's deck | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | planned `CRD-013` |
-| when your monster dies in battle, destroy its killer | Promise / Lời Hẹn Ước | Lạc Hồng | planned `CRD-010` |
+| when your monster dies in battle, destroy its killer (trap on an own battle destroy, window before Bị phá) | Promise / Lời Hẹn Ước | Lạc Hồng | shipped (`EFX-064`) |
+| a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`), the other two planned |
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
 | summon trap: put to sleep (Phòng thủ + lock) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | planned `CRD-011` |
 | summon trap: reveal the opponent's face-down cards | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | planned `CRD-013` |

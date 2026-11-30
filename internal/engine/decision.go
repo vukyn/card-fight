@@ -136,6 +136,10 @@ func (g *Game) answer(actionID string) {
 		g.answerSummonTrap(id)
 		return
 	}
+	if g.pendingBattleDestroy != nil {
+		g.answerBattleDestroyTrap(id)
+		return
+	}
 	if d.Window == placeWindow && g.decisionPlace != nil {
 		g.answerPlace(id)
 		return

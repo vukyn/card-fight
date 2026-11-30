@@ -212,7 +212,7 @@ func TestPlayDescriptionMentionsSet(t *testing.T) {
 	}
 	for _, tool := range res.Tools {
 		if tool.Name == "play" {
-			for _, want := range []string{"set:<hand>", "choose:trap:<zone>", "choose:skip", "wait_for_my_turn"} {
+			for _, want := range []string{"set:<hand>", "choose:trap:<zone>", "choose:skip", "wait_for_my_turn", "ally_battle_destroyed"} {
 				if !strings.Contains(tool.Description, want) {
 					t.Errorf("play description lacks %q", want)
 				}
