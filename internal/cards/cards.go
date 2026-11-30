@@ -200,6 +200,8 @@ type cardYAML struct {
 	Flying       bool           `yaml:"flying"`  // Bay
 	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
 	NoSpecialSummon bool            `yaml:"no_special_summon"`
+	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
+	AttackNeeds *presenceYAML `yaml:"attack_needs"`
 	Faction         string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Text            string          `yaml:"text"`    // display text of an equip / environment / continuous spell
 	TextEN          *string         `yaml:"text_en"` // English twin of Text; same rules
@@ -292,7 +294,7 @@ func parsePresence(file, id, field string, pr *presenceYAML) (*engine.Presence, 
 		}
 	}
 	if set != 1 {
-		return nil, fmt.Errorf("%s: card %q cost.%s needs exactly one of name, contains or faction", file, id, field)
+		return nil, fmt.Errorf("%s: card %q %s needs exactly one of name, contains or faction", file, id, field)
 	}
 	text, key := "", "name"
 	switch {
@@ -306,12 +308,12 @@ func parsePresence(file, id, field string, pr *presenceYAML) (*engine.Presence, 
 	text = strings.TrimSpace(text)
 	if key == "faction" {
 		if !engine.ValidFaction(text) {
-			return nil, fmt.Errorf("%s: card %q cost.%s.faction %q is not a known faction", file, id, field, text)
+			return nil, fmt.Errorf("%s: card %q %s.faction %q is not a known faction", file, id, field, text)
 		}
 		return &engine.Presence{Faction: text}, nil
 	}
 	if n := utf8.RuneCountInString(text); n < 1 || n > maxPresenceText {
-		return nil, fmt.Errorf("%s: card %q cost.%s.%s must be 1-%d characters", file, id, field, key, maxPresenceText)
+		return nil, fmt.Errorf("%s: card %q %s.%s must be 1-%d characters", file, id, field, key, maxPresenceText)
 	}
 	if key == "name" {
 		return &engine.Presence{Name: text}, nil
@@ -587,7 +589,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					}
 					reqs := make([]engine.Presence, 0, len(c.Cost.SacrificeAll))
 					for i := range c.Cost.SacrificeAll {
-						pr, err := parsePresence(f, c.ID, fmt.Sprintf("sacrifice_all[%d]", i), &c.Cost.SacrificeAll[i])
+						pr, err := parsePresence(f, c.ID, fmt.Sprintf("cost.sacrifice_all[%d]", i), &c.Cost.SacrificeAll[i])
 						if err != nil {
 							return nil, nil, nil, err
 						}
@@ -599,7 +601,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				if c.Cost.Sacrifice == nil && c.Cost.HP == nil && c.Cost.Presence == nil && c.Cost.SacrificeMatch == nil && c.Cost.SacrificeAll == nil {
 					return nil, nil, nil, fmt.Errorf("%s: card %q cost needs sacrifice, hp or presence", f, c.ID)
 				}
-				pr, err := parsePresence(f, c.ID, "presence", c.Cost.Presence)
+				pr, err := parsePresence(f, c.ID, "cost.presence", c.Cost.Presence)
 				if err != nil {
 					return nil, nil, nil, err
 				}
@@ -607,7 +609,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				if c.Cost.SacrificeMatch != nil && c.Cost.Sacrifice == nil {
 					return nil, nil, nil, fmt.Errorf("%s: card %q cost.sacrifice_match needs cost.sacrifice", f, c.ID)
 				}
-				sm, err := parsePresence(f, c.ID, "sacrifice_match", c.Cost.SacrificeMatch)
+				sm, err := parsePresence(f, c.ID, "cost.sacrifice_match", c.Cost.SacrificeMatch)
 				if err != nil {
 					return nil, nil, nil, err
 				}
@@ -668,6 +670,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			card.Recall = c.Recall
 			card.Flying = c.Flying
 			card.NoSpecialSummon = c.NoSpecialSummon
+			needs, err := parsePresence(f, c.ID, "attack_needs", c.AttackNeeds)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			card.AttackNeeds = needs
 			if faction := strings.TrimSpace(c.Faction); faction != "" {
 				if !engine.ValidFaction(faction) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, faction)
@@ -770,6 +777,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "flying"
 	case c.NoSpecialSummon:
 		bad = "no_special_summon"
+	case c.AttackNeeds != nil:
+		bad = "attack_needs"
 	}
 	if bad != "" {
 		return false, fmt.Errorf("%s: card %q is a %s and cannot have %s", f, c.ID, kind, bad)

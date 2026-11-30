@@ -53,6 +53,9 @@ type Card struct {
 	// NoSpecialSummon (RUL-016) keeps the card out of every Triệu hồi ĐB (summon_card,
 	// summon_self): it reaches the field only by a Triệu hồi thường, its cost paid.
 	NoSpecialSummon bool `json:"no_special_summon,omitempty"`
+	// AttackNeeds (EFX-072) lets the unit attack only while another unit on its owner's field
+	// matches (Presence.Matches, as Hiện diện); nil = no condition.
+	AttackNeeds *Presence `json:"attack_needs,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
 	// Text is the display rules text of an equip or environment spell (they have no effects).
@@ -386,6 +389,8 @@ type Unit struct {
 	AttackLockTurn int `json:"-"`
 	// AttackLocked marks a unit whose attack lock is active, set only on view copies (Game.side).
 	AttackLocked bool `json:"attack_locked,omitempty"`
+	// AttackAsleep marks a unit whose AttackNeeds is unmet (EFX-072), set only on view copies.
+	AttackAsleep bool `json:"attack_asleep,omitempty"`
 	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like
 	// ATKBonus they belong to the unit and are lost when it leaves the field.
 	Counters map[string]int `json:"-"`

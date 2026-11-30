@@ -423,7 +423,7 @@ func (g *Game) attackActions(p PlayerID) []Action {
 		}
 	}
 	for i, u := range g.fields[p] {
-		if u == nil || u.Stance != StanceAttack || (u.Attacked && u.ExtraAttacks == 0) || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) || g.attackLocked(u) {
+		if u == nil || u.Stance != StanceAttack || (u.Attacked && u.ExtraAttacks == 0) || (!g.rules.SummonedCanAttack && u.SummonedTurn >= g.turn) || g.attackLocked(u) || g.attackAsleep(p, i) {
 			continue
 		}
 		if direct {
@@ -624,4 +624,19 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.collect = nil
 	g.reveal = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
+}
+
+// attackAsleep reports whether p's unit in slot has an AttackNeeds no other unit on p's field
+// matches (EFX-072): it then gets no attack. Read live; the unit never counts for itself.
+func (g *Game) attackAsleep(p PlayerID, slot int) bool {
+	u := g.fields[p][slot]
+	if u == nil || u.Card.AttackNeeds == nil {
+		return false
+	}
+	for j, o := range g.fields[p] {
+		if j != slot && o != nil && u.Card.AttackNeeds.Matches(o.Card) {
+			return false
+		}
+	}
+	return true
 }
