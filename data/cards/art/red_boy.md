@@ -1,4 +1,4 @@
-# Hồng Hài Nhi (`red_boy`, `MYT`, số chưa gán)
+# Hồng Hài Nhi (`red_boy`, `MYT-026`)
 
 Tên: Red Boy / Hồng Hài Nhi. Red Boy là quái Phe Tây Du, độ hiếm Hiếm, 4/1. Hiệu ứng: "Tiêu diệt: gây 2 sát thương cho đối thủ." Yêu đồng con Ngưu Ma Vương, phun Tam Muội Chân Hoả; tinh nghịch, ngạo mạn chứ không đáng sợ.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (170 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

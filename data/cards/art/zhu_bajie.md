@@ -1,4 +1,4 @@
-# Trư Bát Giới (`zhu_bajie`, `MYT`, số chưa gán)
+# Trư Bát Giới (`zhu_bajie`, `MYT-012`)
 
 Tên: Zhu Bajie / Trư Bát Giới. Zhu Bajie là quái Phe Tây Du, độ hiếm Sử thi, 5/6, Hiến tế 1. Hiệu ứng: "Cuối lượt: nếu không tấn công, hồi 2 HP." Nhị đệ tham ăn ham ngủ nhưng khoẻ; hiệu ứng hồi máu khi nghỉ nên dáng là nghỉ ngơi bên đồ ăn mà vẫn cầm bừa.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (193 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

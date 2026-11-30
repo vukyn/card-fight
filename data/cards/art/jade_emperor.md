@@ -1,4 +1,4 @@
-# Ngọc Hoàng (`jade_emperor`, `MYT`, số chưa gán)
+# Ngọc Hoàng (`jade_emperor`, `MYT-015`)
 
 Tên: Jade Emperor / Ngọc Hoàng. Jade Emperor là quái Phe Tây Du, độ hiếm Huyền thoại, 4/8, Hiến tế 2. Hiệu ứng: "Khi được Triệu hồi thường: Triệu hồi ĐB Nhị Lang Thần hoặc Na Tra từ tay hoặc deck." Vua trời uy nghi, ra lệnh; hai thần tướng thoáng hiện phía sau.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (214 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

@@ -1,4 +1,4 @@
-# Quan Âm Bồ Tát (`guanyin`, `MYT`, số chưa gán)
+# Quan Âm Bồ Tát (`guanyin`, `MYT-019`)
 
 Tên: Guanyin / Quan Âm Bồ Tát. Guanyin là quái Phe Tây Du, độ hiếm Sử thi, 2/6, Hiến tế 1. Hiệu ứng: "Mỗi lượt: Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn." Vẽ trang nghiêm, từ bi, áo trắng kín người; không phong cách hoá thành chiến binh hay gợi cảm.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (117 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

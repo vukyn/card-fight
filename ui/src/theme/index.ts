@@ -263,7 +263,7 @@ const config = defineConfig({
 						knight: { text: { value: "#1d4ed8" }, textOnDark: { value: "#93c5fd" } },
 						// Lạc Hồng (MYT, CRD-015): bronze-drum gold, apart from the four BAS hues.
 						lac_hong: { text: { value: "#92400e" }, textOnDark: { value: "#fcd34d" } },
-						// Tây Du (MYT, CRD-016): monk-robe red ochre (cà sa).
+						// Tây Du (MYT, CRD-016): monk-robe red ochre (cà sa) on light, orange on dark.
 						tay_du: { text: { value: "#b91c1c" }, textOnDark: { value: "#fb923c" } },
 					},
 					parchment: {

@@ -1,4 +1,4 @@
-# Ngũ Hành Sơn (`five_elements_mountain`, `MYT`, số chưa gán)
+# Ngũ Hành Sơn (`five_elements_mountain`, `MYT-021`)
 
 Tên: Five Elements Mountain / Ngũ Hành Sơn. Five Elements Mountain là phép tức thời Phe Tây Du, độ hiếm Hiếm. Hiệu ứng: "Trói 1 quái đối thủ: không tấn công được đến hết lượt sau." Ngọn núi Phật Tổ dùng đè Tôn Ngộ Không; chủ thể là sự trói buộc, không bạo lực. Ảnh nằm trong khung Lá Phép, cửa sổ ảnh có đỉnh vòm.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ, để Ngộ Không giữ dáng; trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ, để Ngộ Không giữ dáng; trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (174 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

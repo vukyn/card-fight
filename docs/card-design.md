@@ -103,16 +103,16 @@ first: those are where repeats were found.
 | −ATK scaling with your faction's monsters | Magic Mirror / Gương Thần | Cổ Tích | planned `CRD-011` |
 | target +DEF in the battle, cancel when a named card is the target | Rising Mountain / Núi Dâng | Lạc Hồng | shipped (`EFX-059`) |
 | redirect to a faction monster | Knight's Challenge | Hiệp sĩ | shipped |
-| redirect to a named monster | Flowing Sand River / Lưu Sa Hà (to Sa Tăng) | Tây Du | planned `CRD-013` |
+| redirect to a named monster (also on a direct attack) | Flowing Sand River / Lưu Sa Hà (to Sa Tăng) | Tây Du | shipped (`CRD-016`) |
 | summon, then redirect onto it | Brick Wall / Bức Tường Gạch | Cổ Tích | planned `CRD-011` |
 | cancel + attacker to Phòng thủ | Vine Trap | Rừng | shipped |
 | cancel + lock the attacker | Spider Web / Tơ Nhện | Tây Du | planned `CRD-013` |
-| cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | planned `CRD-013` |
-| cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | planned `CRD-013` |
+| cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | cancel shipped (`CRD-016`), the token waits on `EFX-070` |
+| cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | shipped (`CRD-016`) |
 | destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | planned `CRD-011` |
 | Thu hồi the attacker to its owner's deck | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | planned `CRD-013` |
 | when your monster dies in battle, destroy its killer (trap on an own battle destroy, window before Bị phá) | Promise / Lời Hẹn Ước | Lạc Hồng | shipped (`EFX-064`) |
-| a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`), the other two planned |
+| a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`; Heaven's Net `CRD-016`), Poisoned Apple planned |
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
 | summon trap: put to sleep (Phòng thủ + lock) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | planned `CRD-011` |
 | summon trap: reveal the opponent's face-down cards | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | planned `CRD-013` |
@@ -126,8 +126,8 @@ first: those are where repeats were found.
 | Mỗi lượt: summon from hand, or sacrifice to destroy a spell | Goblin Village | Goblin | shipped |
 | +1 ATK, Mỗi lượt: raise or lower the water level | Van Lang / Văn Lang | Lạc Hồng | planned `CRD-010` |
 | +1 DEF, Mỗi lượt: shuffle a graveyard monster into the deck, heal 2 | Hung Temple / Đền Hùng | Lạc Hồng | planned `CRD-010` |
-| +1 ATK, Mỗi lượt: a token | Heavenly Palace / Thiên Đình | Tây Du | planned `CRD-013` |
-| +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | planned `CRD-013` |
+| +1 ATK, Mỗi lượt: a token | Heavenly Palace / Thiên Đình | Tây Du | shipped (`CRD-016`) |
+| +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, the opponent's turn start: they lose 1 HP | Flaming Mountains / Hoả Diệm Sơn | Tây Du | planned `CRD-013` |
 | Mỗi lượt: a token, no ATK bonus | Dark Forest / Khu Rừng Tối | Cổ Tích | planned `CRD-011` |
 | your Phòng thủ monsters +2 DEF | Enchanted Castle / Lâu Đài Phép | Cổ Tích | planned `CRD-011` |
@@ -158,7 +158,7 @@ should not copy it.
 | mechanic | cards |
 | --- | --- |
 | draw / discard-and-draw | Lucky Rummage; Hung King's Offering; Square Rice Cake (+heal) |
-| heal | Forest Rain; Peach of Immortality / Bàn Đào (planned) |
+| heal | Forest Rain; Peach of Immortality / Bàn Đào |
 | destroy a spell or trap | Gust |
 | destroy every monster | Cataclysm |
 | lock one opponent monster | Binding Roots; Five Elements Mountain / Ngũ Hành Sơn (planned) |
@@ -181,7 +181,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage); planned Red Boy (damage), Big Bad Wolf (heal), Bull Demon King.
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch; planned Fairy Godmother, Guanyin, Prince Charming), tokens (planned Sun Wukong), pay HP for an extra attack (Dark Knight; planned Nezha).
 - **Khi được Triệu hồi thường:** Baby Goblin; planned Cinderella, Snow White (tokens), Jade Emperor, Erlang Shen.
-- **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); planned Zhu Bajie (heal).
+- **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal).
 - **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; name- or faction-targeted auras wait on `EFX-056`.
 
 ## Mistakes caught (log)

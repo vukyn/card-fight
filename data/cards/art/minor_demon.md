@@ -1,4 +1,4 @@
-# Tiểu Yêu (`minor_demon`, `MYT`, số chưa gán)
+# Tiểu Yêu (`minor_demon`, `MYT-028`)
 
 Tên: Minor Demon / Tiểu Yêu. Minor Demon là quái Phe Tây Du, độ hiếm Thường, 2/1. Hiệu ứng: "Xuống mộ: rút 1 lá." Tiểu yêu đi tuần trong động; nhỏ, láu cá, buồn cười hơn là đáng sợ.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (136 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

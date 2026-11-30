@@ -1,4 +1,4 @@
-# Thiên Binh (`heavenly_soldier`, `MYT`, số chưa gán)
+# Thiên Binh (`heavenly_soldier`, `MYT-020`)
 
 Tên: Heavenly Soldier / Thiên Binh. Heavenly Soldier là quái Phe Tây Du, độ hiếm Thường, 4/2, Hiện diện (Phe Tây Du). Không hiệu ứng. Lính trời xung phong; giáp của nó là mẫu cho token Thiên Binh Thủ Vệ.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (184 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

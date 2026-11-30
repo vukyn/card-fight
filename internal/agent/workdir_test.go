@@ -1098,10 +1098,29 @@ func TestPromptTayDu(t *testing.T) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	if strings.Contains(md, "là lá Bay duy nhất") || strings.Contains(md, "is the only Bay card") {
-		t.Error("CLAUDE.md still says Celestial Dragonkin is the only Bay card")
+	// The agent calls cards by English name only: no Tây Du card or token may appear by name_vi.
+	pool, meta, tokens, err := cards.LoadPool(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if strings.Contains(md, "Thiên La Địa Võng") || strings.Contains(md, "Ngọc Hoàng") {
-		t.Error("CLAUDE.md names a Tây Du card in Vietnamese")
+	var namesVI []string
+	for id, card := range pool {
+		if card.Faction == "tay_du" {
+			namesVI = append(namesVI, meta[id].NameVI)
+		}
+	}
+	for id, token := range tokens {
+		switch id {
+		case "monkey_clone_token", "celestial_hound_token", "heavenly_guard_token":
+			namesVI = append(namesVI, token.NameVI)
+		}
+	}
+	if len(namesVI) != 22 {
+		t.Fatalf("found %d Tây Du Vietnamese names, want 22 (19 cards + 3 tokens)", len(namesVI))
+	}
+	for _, nameVI := range namesVI {
+		if strings.Contains(md, nameVI) {
+			t.Errorf("CLAUDE.md names a Tây Du card in Vietnamese: %q", nameVI)
+		}
 	}
 }

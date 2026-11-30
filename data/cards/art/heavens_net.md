@@ -1,4 +1,4 @@
-# Thiên La Địa Võng (`heavens_net`, `MYT`, số chưa gán)
+# Thiên La Địa Võng (`heavens_net`, `MYT-024`)
 
 Tên: Heaven's Net / Thiên La Địa Võng. Heaven's Net là Lá Bẫy Phe Tây Du, độ hiếm Hiếm. Hiệu ứng: "Khi đối thủ đánh thẳng vào bạn: huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó." Chủ thể là tấm lưới trời giăng ngang bầu trời, chụp một kẻ đang bay. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (162 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

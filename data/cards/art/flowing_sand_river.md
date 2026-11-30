@@ -1,4 +1,4 @@
-# Lưu Sa Hà (`flowing_sand_river`, `MYT`, số chưa gán)
+# Lưu Sa Hà (`flowing_sand_river`, `MYT-014`)
 
 Tên: Flowing Sand River / Lưu Sa Hà. Flowing Sand River là Lá Bẫy Phe Tây Du, độ hiếm Thường. Hiệu ứng: "Khi bị tấn công: chuyển đòn sang Sa Tăng của bạn." Chủ thể là đòn đánh bị dòng cát cuốn lệch sang Sa Tăng đang trồi lên đỡ. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sha_wujing.webp` khi đã vẽ, để Sa Tăng giữ dáng; trước đó `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sha_wujing.webp` khi đã vẽ, để Sa Tăng giữ dáng; trước đó `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (212 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

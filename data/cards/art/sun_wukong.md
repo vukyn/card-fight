@@ -1,4 +1,4 @@
-# Tôn Ngộ Không (`sun_wukong`, `MYT`, số chưa gán)
+# Tôn Ngộ Không (`sun_wukong`, `MYT-011`)
 
 Tên: Sun Wukong / Tôn Ngộ Không. Sun Wukong là quái Phe Tây Du, độ hiếm Huyền thoại, 7/5, Hiến tế 2. Hiệu ứng: Bay (Cân Đẩu Vân), Bất tử (2) (72 phép biến hoá), "Mỗi lượt: đặt token Khỉ Phân Thân vào 1 ô trống." Lá này đặt dáng Ngộ Không cho mọi lá khác (Khỉ Phân Thân, Ngũ Hành Sơn, 72 Phép Thần Thông).
 

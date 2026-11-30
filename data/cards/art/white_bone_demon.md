@@ -1,4 +1,4 @@
-# Bạch Cốt Tinh (`white_bone_demon`, `MYT`, số chưa gán)
+# Bạch Cốt Tinh (`white_bone_demon`, `MYT-027`)
 
 Tên: White Bone Demon / Bạch Cốt Tinh. White Bone Demon là quái Phe Tây Du, độ hiếm Thường, 2/2. Hiệu ứng: "Bị phá: có thể Triệu hồi ĐB 1 Bạch Cốt Tinh từ deck." Yêu nữ ba lần biến hoá lừa thầy trò. Vẽ rờn rợn, không máu me, áo kín người; hình thật chỉ gợi qua bóng.
 
@@ -15,7 +15,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (123 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

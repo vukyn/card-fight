@@ -1,4 +1,4 @@
-# Thái Thượng Lão Quân (`taishang_laojun`, `MYT`, số chưa gán)
+# Thái Thượng Lão Quân (`taishang_laojun`, `MYT-018`)
 
 Tên: Taishang Laojun / Thái Thượng Lão Quân. Taishang Laojun là quái Phe Tây Du, độ hiếm Hiếm, 1/4. Hiệu ứng: "Khi được Triệu hồi thường: lấy Lò Luyện Đan từ deck lên tay. Mỗi lượt: hiến tế 1 quái khác của bạn, rút 2 lá." Lão tiên luyện đan; lò bát quái là đạo cụ chính.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (187 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

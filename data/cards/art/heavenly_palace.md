@@ -1,4 +1,4 @@
-# Thiên Đình (`heavenly_palace`, `MYT`, số chưa gán)
+# Thiên Đình (`heavenly_palace`, `MYT-023`)
 
 Tên: Heavenly Palace / Thiên Đình. Heavenly Palace là Lá Phép Môi trường Phe Tây Du, độ hiếm Sử thi. Hiệu ứng: "+1 ATK cho quái Phe Tây Du. Mỗi lượt: đặt 1 token Thiên Binh Thủ Vệ vào ô trống." Phong cảnh, không lấy nhân vật làm trọng tâm. Ảnh nằm trong khung Lá Phép, cửa sổ ảnh có đỉnh vòm.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (132 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

@@ -1,4 +1,4 @@
-# Na Tra (`nezha`, `MYT`, số chưa gán)
+# Na Tra (`nezha`, `MYT-017`)
 
 Tên: Nezha / Na Tra. Nezha là quái Phe Tây Du, độ hiếm Hiếm, 4/2. Hiệu ứng: Bay, "Mỗi lượt: trả 2 HP, đánh thêm 1 lần." Thần đồng chiến đấu, bay trên Phong Hoả Luân; dáng lao tới liên tục, gợi đòn đánh thêm.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (179 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

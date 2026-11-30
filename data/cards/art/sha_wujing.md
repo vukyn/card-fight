@@ -1,4 +1,4 @@
-# Sa Tăng (`sha_wujing`, `MYT`, số chưa gán)
+# Sa Tăng (`sha_wujing`, `MYT-013`)
 
 Tên: Sha Wujing / Sa Tăng. Sha Wujing là quái Phe Tây Du, độ hiếm Thường, 2/5. Hiệu ứng: "Bị phá: rút 1 lá." Tam đệ, thuỷ quái sông Lưu Sa, trung thành, chịu đòn thay thầy (Lưu Sa Hà chuyển đòn sang anh). Dáng phải khớp với lá Lưu Sa Hà.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (160 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

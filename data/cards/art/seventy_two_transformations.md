@@ -1,4 +1,4 @@
-# 72 Phép Thần Thông (`seventy_two_transformations`, `MYT`, số chưa gán)
+# 72 Phép Thần Thông (`seventy_two_transformations`, `MYT-025`)
 
 Tên: 72 Transformations / 72 Phép Thần Thông. 72 Transformations là Lá Bẫy Phe Tây Du, độ hiếm Hiếm. Hiệu ứng: "Khi quái Phe Tây Du của bạn bị tấn công: huỷ đòn. Nếu là Tôn Ngộ Không: đặt thêm 1 token Khỉ Phân Thân." Chủ thể là đòn đánh chém trúng làn khói, Ngộ Không đã hoá thành nhiều dạng. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
 
@@ -14,7 +14,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ, để Ngộ Không giữ dáng; trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ, để Ngộ Không giữ dáng; trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (151 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```

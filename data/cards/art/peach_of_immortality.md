@@ -1,4 +1,4 @@
-# Bàn Đào (`peach_of_immortality`, `MYT`, số chưa gán)
+# Bàn Đào (`peach_of_immortality`, `MYT-022`)
 
 Tên: Peach of Immortality / Bàn Đào. Peach of Immortality là phép tức thời Phe Tây Du, độ hiếm Hiếm. Hiệu ứng: "Hồi 4 HP; có Tôn Ngộ Không trên sân thì rút thêm 2 lá." Đào tiên vườn Bàn Đào; đuôi khỉ lông vàng thoáng hiện gợi Ngộ Không trộm đào. Ảnh nằm trong khung Lá Phép, cửa sổ ảnh có đỉnh vòm.
 
@@ -13,7 +13,7 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Công cụ:** Gemini
 - **Trạng thái:** đã vẽ
 - **Ngày vẽ:** 2026-11-30
-- **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Ảnh tham chiếu:** ảnh đã vẽ 2026-11-30 theo prompt này; tham chiếu dự kiến lúc viết prompt: `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
 - **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (207 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
