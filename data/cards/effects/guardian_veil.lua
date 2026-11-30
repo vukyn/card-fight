@@ -1,0 +1,6 @@
+-- Guardian Veil / Màn Chắn Thiêng (trap, Khi bị tấn công or Khi đối thủ kích hoạt hiệu ứng, EFX-055). Either window: until the end of this turn your monsters cannot be destroyed (battle or effect).
+-- No can_trigger: either window opens once the trap was set in an earlier turn. The engine
+-- applies the ward (see TrapResult.Ward / ChainTrapResult.Ward) for the rest of the turn.
+function on_trigger(ctx)
+  return { ward = "destroy" }
+end

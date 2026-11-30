@@ -28,6 +28,10 @@ type Game struct {
 	// noBattle is set by a spell that skips the Battle phase (SkipBattle): to_battle is not legal
 	// for the rest of the turn. drawPhase clears it at every turn start.
 	noBattle bool
+	// wardDestroy and wardDamage are, per player, the last turn a trap's turn-wide ward lasts
+	// (EFX-055, wards.go); 0 = none. Active while turn <= value, so no reset.
+	wardDestroy [2]int
+	wardDamage  [2]int
 	// graveUsed holds, per player, the graveyard indices whose Dưới mộ effect was activated
 	// this turn; reset at that player's turn start.
 	graveUsed [2]map[int]bool

@@ -102,7 +102,7 @@ func TestHealTriggerMonsterOnly(t *testing.T) {
 	}
 }
 
-// TestOppEffectTrapOnly: opp_effect (RUL-018) is a trap trigger, one per trap.
+// TestOppEffectTrapOnly: opp_effect (RUL-018) is a trap trigger, alone or paired only with attacked (EFX-055).
 func TestOppEffectTrapOnly(t *testing.T) {
 	ok := strings.Replace(trapCard(""), "trigger: attacked", "trigger: opp_effect", 1)
 	if _, meta, _, err := LoadPool(tokenDir(t, ok)); err != nil {
@@ -113,7 +113,7 @@ func TestOppEffectTrapOnly(t *testing.T) {
 	cases := map[string]struct{ yml, want string }{
 		"monster": {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: opp_effect, text: \"x\"}]\n", "traps only"},
 		"spell":   {strings.Replace(spellCard(""), "trigger: cast", "trigger: opp_effect", 1), "lists only it"},
-		"two":     {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\", text_en: en}]", "list: [{trigger: attacked, text: \"a\", text_en: a}, {trigger: opp_effect, text: \"b\", text_en: b}]", 1), "needs effects with exactly one"},
+		"two":     {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\", text_en: en}]", "list: [{trigger: attacked, text: \"a\", text_en: a}, {trigger: opp_summon, text: \"b\", text_en: b}]", 1), "needs effects with exactly one"},
 	}
 	for name, c := range cases {
 		_, _, _, err := LoadPool(tokenDir(t, c.yml))
@@ -145,5 +145,46 @@ func TestAllyBattleDestroyedTrapOnly(t *testing.T) {
 	_, _, _, err := LoadPool(tokenDir(t, strings.Replace(trapCard(""), "trigger: attacked", "trigger: kill", 1)))
 	if err == nil || !strings.Contains(err.Error(), TriggerAllyBattleDestroyed) {
 		t.Errorf("trap trigger error = %v, want it to list %s", err, TriggerAllyBattleDestroyed)
+	}
+}
+
+const trapListOne = `list: [{trigger: attacked, text: "Phá quái tấn công.", text_en: en}]`
+
+func trapWithList(list string) string {
+	return strings.Replace(trapCard(""), trapListOne, "list: "+list, 1)
+}
+
+// TestTrapTwoTriggersAttackedAndOppEffect: a trap may list exactly attacked + opp_effect (EFX-055).
+func TestTrapTwoTriggersAttackedAndOppEffect(t *testing.T) {
+	for _, list := range []string{
+		`[{trigger: attacked, text: "a", text_en: en}, {trigger: opp_effect, text: "a", text_en: en}]`,
+		`[{trigger: opp_effect, text: "a", text_en: en}, {trigger: attacked, text: "a", text_en: en}]`,
+	} {
+		pool, meta, _, err := LoadPool(tokenDir(t, trapWithList(list)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := meta["x"].Effects
+		if !pool["x"].IsTrap() || m == nil || len(m.Triggers) != 2 || !pool["x"].HasTrigger(TriggerAttacked) || !pool["x"].HasTrigger(TriggerOppEffect) {
+			t.Fatalf("card %+v meta %+v", pool["x"], m)
+		}
+	}
+}
+
+// TestTrapOtherTriggerPairsRejected: every other multi-effect trap stays a load error.
+func TestTrapOtherTriggerPairsRejected(t *testing.T) {
+	e := func(trigger string) string { return `{trigger: ` + trigger + `, text: "a", text_en: en}` }
+	for name, list := range map[string]string{
+		"attacked+opp_summon":            "[" + e("attacked") + ", " + e("opp_summon") + "]",
+		"opp_effect+opp_summon":          "[" + e("opp_effect") + ", " + e("opp_summon") + "]",
+		"attacked+ally_battle_destroyed": "[" + e("attacked") + ", " + e("ally_battle_destroyed") + "]",
+		"attacked twice":                 "[" + e("attacked") + ", " + e("attacked") + "]",
+		"opp_effect twice":               "[" + e("opp_effect") + ", " + e("opp_effect") + "]",
+		"three":                          "[" + e("attacked") + ", " + e("opp_effect") + ", " + e("opp_summon") + "]",
+	} {
+		_, _, _, err := LoadPool(tokenDir(t, trapWithList(list)))
+		if err == nil || !strings.Contains(err.Error(), `card "x"`) {
+			t.Errorf("%s: err = %v", name, err)
+		}
 	}
 }

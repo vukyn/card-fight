@@ -484,8 +484,8 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			if trap {
 				card.Type = engine.CardTypeTrap
-				if c.Effects == nil || len(c.Effects.List) != 1 {
-					return nil, nil, nil, fmt.Errorf("%s: card %q is a trap and needs effects with exactly one %s, %s, %s or %s effect", f, c.ID, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed)
+				if c.Effects == nil || !(len(c.Effects.List) == 1 || isWardPair(c.Effects.List)) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q is a trap and needs effects with exactly one %s, %s, %s or %s effect (or the pair %s + %s)", f, c.ID, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed, TriggerAttacked, TriggerOppEffect)
 				}
 			}
 			var effectsMeta *EffectsMeta
@@ -1030,4 +1030,14 @@ func ValidScriptName(name string) bool {
 		return false
 	}
 	return strings.HasSuffix(name, ".lua") && len(name) > len(".lua")
+}
+
+// isWardPair reports whether a trap's effect list is exactly the two triggers attacked and
+// opp_effect, each once, in either order (the only two-effect trap, EFX-055).
+func isWardPair(list []effectYAML) bool {
+	if len(list) != 2 {
+		return false
+	}
+	return (list[0].Trigger == TriggerAttacked && list[1].Trigger == TriggerOppEffect) ||
+		(list[0].Trigger == TriggerOppEffect && list[1].Trigger == TriggerAttacked)
 }

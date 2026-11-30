@@ -745,7 +745,7 @@ func TestPromptEquipDestroyed(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Seed of Life", "Khi quái được gắn bị phá", "hồi 4 HP", "Hiến tế", "Thu hồi", "chỉ gắn được cho quái Phe Rừng",
+		"Seed of Life", "Khi quái được gắn bị phá", "hồi 4 HP", "Hiến tế", "Thu hồi (trả về tay)", "chỉ gắn được cho quái Phe Rừng",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -1121,6 +1121,28 @@ func TestPromptTayDu(t *testing.T) {
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {
 			t.Errorf("CLAUDE.md names a Tây Du card in Vietnamese: %q", nameVI)
+		}
+	}
+}
+
+// TestPromptWards (EFX-055 cards 3 and 4): the agent learns both ward traps, that they fire from
+// either window, how long they last and what they do not block.
+func TestPromptWards(t *testing.T) {
+	m := newTestMatch(t, "m-wards")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Guardian Veil", "`guardian_veil`", "Warding Charm", "`warding_charm`", "cả hai cửa sổ", "hết lượt đó", "lượt đang diễn ra", "field `wards`", "\"destroy\" và/hoặc \"damage\"",
+		"Lượt này, quái của bạn không bị phá huỷ.", "Lượt này, bạn không nhận sát thương.", "phí HP tự trả", "Thu hồi (trả về tay)", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
 }

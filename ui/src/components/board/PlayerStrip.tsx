@@ -23,6 +23,8 @@ export interface PlayerStripProps {
 	hpTarget?: boolean;
 	/** The keyboard cursor stands on the HP box. */
 	hpCursor?: boolean;
+	/** Turn wards active on this side (a trap's "no destroy" / "no damage" for the turn): one pill each. */
+	wards?: ("destroy" | "damage")[];
 	/** Whether `L` opens the log; its key hint goes while the log is hidden (settings). Default true. */
 	logKey?: boolean;
 }
@@ -35,7 +37,7 @@ const KEY_HINTS: { keys: string; text: string }[] = [
 ];
 
 /** A player's row: HP, whose turn it is, and either the opponent's hand count or your key hints and phase buttons. */
-export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false, logKey = true }: PlayerStripProps) {
+export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false, logKey = true, wards = [] }: PlayerStripProps) {
 	const hints = logKey ? KEY_HINTS : KEY_HINTS.filter((hint) => hint.keys !== "L");
 	return (
 		<Flex
@@ -95,6 +97,10 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 					</Text>
 				)}
 			</HStack>
+
+			{wards.map((ward) => (
+				<WardPill key={ward} ward={ward} />
+			))}
 
 			<Box flex="1" />
 
@@ -172,5 +178,36 @@ function HandCount({ count }: { count: number }) {
 				Tay: {count} lá
 			</Text>
 		</HStack>
+	);
+}
+
+const WARD_PILL = {
+	destroy: { label: "Không bị phá", hint: "Lượt này quái không bị phá" },
+	damage: { label: "Không nhận sát thương", hint: "Lượt này không nhận sát thương" },
+} as const;
+
+/** One turn ward as a pill; the hint is the tooltip and the accessible text. */
+function WardPill({ ward }: { ward: "destroy" | "damage" }) {
+	const { label, hint } = WARD_PILL[ward];
+	return (
+		<Flex
+			data-ward={ward}
+			title={hint}
+			align="center"
+			px="2"
+			py="0.5"
+			rounded="full"
+			bg="counter.ward.bg"
+			color="counter.ward.fg"
+			fontSize="xs"
+			fontWeight="700"
+			whiteSpace="nowrap"
+			flexShrink={0}
+		>
+			{label}
+			<Text as="span" srOnly>
+				{`: ${hint}`}
+			</Text>
+		</Flex>
 	);
 }

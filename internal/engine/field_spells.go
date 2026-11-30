@@ -209,14 +209,19 @@ func (g *Game) effectImmune(p PlayerID, slot int) bool {
 }
 
 // destroyByEffect is the one path for an effect destroying a monster (EFX-055): Cataclysm and
-// Goblin Trap's destroy result. A unit an equip makes immune stays, with a ward event; any other
-// goes through destroy. It reports whether the unit was destroyed. Battle, Tự huỷ and sacrifice
-// never come here.
+// Goblin Trap's destroy result. A unit an equip makes immune stays, with a ward event (no
+// detail); so does a unit whose side has a turn-wide destroy ward (detail "turn"); one event
+// either way. Any other goes through destroy. It reports whether the unit was destroyed. Battle,
+// Tự huỷ and sacrifice never come here.
 func (g *Game) destroyByEffect(p PlayerID, slot int) bool {
 	if g.effectImmune(p, slot) {
 		c := g.fields[p][slot].Card
 		s := slot
 		g.emit(Event{Player: p, Type: EvWard, Card: &c, Slot: &s})
+		return false
+	}
+	if g.destroyWarded(p) {
+		g.keepWarded(p, slot)
 		return false
 	}
 	g.destroy(p, slot)

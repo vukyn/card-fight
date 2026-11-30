@@ -149,12 +149,19 @@ func (g *Game) raiseAttack(b *battle) {
 	}})
 }
 
-// battleDestroy destroys a unit the battle table destroys, unless its Bất tử still has a save
-// this turn: then the unit stays, the save is counted and `protect` is emitted (no destroy,
-// no Bị phá, no Xuống mộ). Only battle goes through here; every other destroy cannot be stopped.
-// Once the battle's damage has ended the game, Bất tử no longer saves: the unit is destroyed.
+// battleDestroy destroys a unit the battle table destroys, unless its side has a turn-wide
+// destroy ward (EFX-055: the unit stays, `ward` with detail "turn", no Bất tử save spent) or its
+// Bất tử still has a save this turn (the unit stays, the save is counted and `protect` is
+// emitted). A kept unit is no destroy: no destroy event, no Bị phá, no Xuống mộ, no Tiêu diệt and
+// no battle-destroy window. Only battle goes through here; besides the destroy ward and an
+// equip's immunity (destroyByEffect), no other destroy can be stopped. Once the battle's damage
+// has ended the game, neither saves: the unit is destroyed.
 func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 	u := g.fields[owner][idx]
+	if !g.over && g.destroyWarded(owner) {
+		g.keepWarded(owner, idx)
+		return true
+	}
 	if !g.over && g.effectiveUndying(owner, idx) > u.UndyingUsed {
 		u.UndyingUsed++
 		c, slot := u.Card, idx
@@ -231,8 +238,15 @@ func (g *Game) damage(victim PlayerID, amt int) {
 	g.damageFrom(victim, amt, nil)
 }
 
-// damageFrom is damage with the card whose effect caused it; battle damage has none.
+// damageFrom is damage with the card whose effect caused it; battle damage has none. Battle and
+// effect damage both come here, HP costs never do. While the victim has a turn-wide damage ward
+// (EFX-055) a positive amount is prevented: no HP change, no damage event, no hp_zero; `ward` with
+// detail "damage" and Amount = the prevented damage is emitted instead.
 func (g *Game) damageFrom(victim PlayerID, amt int, source *Card) {
+	if amt > 0 && g.damageWarded(victim) {
+		g.emit(Event{Player: victim, Type: EvWard, Amount: amt, Detail: wardDetailDamage})
+		return
+	}
 	g.hp[victim] -= amt
 	if g.hp[victim] < 0 {
 		g.hp[victim] = 0

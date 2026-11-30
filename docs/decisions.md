@@ -331,6 +331,19 @@ Raised 2026-11-28 by the owner ("series bài mới, về các chủ đề cổ t
 
 **Card 5 shipped 2026-11-29** as **Sealing Rune** (`sealing_rune`, no 63, Bùa Phong Ấn, rare trap), together with chains; the record is under `RUL-018`. Cards 9 and 3 / 4 against effects are unblocked by chains: card 9 still needs its own effect (the opponent draws 1) and a gate that also answers a spell or trap link, cards 3 and 4 still need their turn-wide flags. Three cards (3, 4, 9) remain.
 
+**Cards 3 and 4 shipped 2026-11-30** as **Guardian Veil** (`guardian_veil`, no 64, Màn Chắn Thiêng) and **Warding Charm** (`warding_charm`, no 65, Bùa Hộ Thân), rare traps, no faction, no limit. Spec `docs/superpowers/specs/2026-11-30-turn-wards-design.md`. Card 9 is the only card left.
+
+- **Owner decisions 2026-11-30:**
+  - Q1: each card answers an attack and any opponent chain link, so a trap may list `attacked` and `opp_effect` together (one script for both).
+  - Q2: Guardian Veil covers battle and effect destroys; Warding Charm covers battle and effect damage; HP costs are not damage.
+  - Q3: the ward lasts until the end of the turn it fired in.
+  - Q4: with Guardian Veil the attack still happens (the unit stays, the damage applies); both cards together stop both.
+  - Q5: names Guardian Veil / Warding Charm, rare, no limit.
+- **Builder calls (mine):** a damage ward does nothing for an amount of 0 (the usual `damage` 0 event, no `ward` event); the damage-ward `ward` event carries no card and no slot (`detail` `damage`, `amount` prevented); the ward flags are set in the trap's link `resolve`, so a negated trap sets nothing; a result that also cancels, redirects, changes `target_def` or destroys makes `ward` invalid; the pills live on the `PlayerStrip` (the damage ward has no slot to mark); `agent_text.golden.json` was regenerated (+30 / -0, only the two cards).
+- **Lua API v39:** `ward` in `attacked` and `opp_effect` trap results, and the pair `attacked` + `opp_effect` on one trap. No `ctx` call was added.
+- **Where:** `battleDestroy` checks the destroy ward before Bất tử (a kept unit spends no save, fires no Bị phá / Xuống mộ / Tiêu diệt and opens no battle-destroy window), `destroyByEffect` after the equip immunity, `damageFrom` for damage. Tự huỷ, Hiến tế, Thu hồi and HP costs are untouched.
+- **Guards:** `internal/engine/wards_test.go`, `internal/effects/v39_api_test.go`, `internal/effects/wards_cards_test.go`, `TestTrapTwoTriggersAttackedAndOppEffect` / `TestTrapOtherTriggerPairsRejected` (`internal/cards`), `TestWardTrapNoLeakToAgent` (`internal/mcpserver`), `TestPromptWards` (`internal/agent`), `TestBasicPoolHasSixtyFiveCardsNormalFirst` (BAS 65) and `TestShippedDataLoads` 94 (after `CRD-016`), the vitest ward cases and story `Board/PlayerStrip` `Wards`.
+
 ## `AGT-014`
 
 **The panel item of a `set:` `tool_use` masks the card being set even where a copy of its name is public, as the stored `set:` reason already did.** ~~The panel shows the `reason` of the agent's `set:` `tool_use` unmasked when a copy of the set card is public.~~ Raised in the `AGT-013` self-review, closed 2026-11-29; pre-existing since `AGT-010`, never seen in a real match.
