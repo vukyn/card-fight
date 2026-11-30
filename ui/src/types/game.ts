@@ -31,6 +31,10 @@ export interface Card {
   };
   /** "Chỉ Triệu hồi thường": never Triệu hồi ĐB, only a normal summon with its cost paid (RUL-016). Absent when false. */
   no_special_summon?: boolean;
+  /** EFX-072: the unit attacks only while another unit on its owner's field matches (Hiện diện's matcher). */
+  attack_needs?: { name?: string; contains?: string; faction?: string };
+  /** EFX-065: an effect created this card into a hand; it vanishes instead of reaching the graveyard. */
+  created?: boolean;
   /** Faction (Phe) id from GET /api/factions; absent for a card with no faction and for tokens. */
   faction?: string;
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
@@ -164,6 +168,8 @@ export interface Unit {
   extra_attacks?: number;
   /** An effect locked the unit out of attacking until the end of its owner's next turn (EFX-046). Absent when false. */
   attack_locked?: boolean;
+  /** EFX-072: the card's `attack_needs` is unmet now, so it cannot attack ("Đang ngủ"). */
+  attack_asleep?: boolean;
 }
 
 export interface SideView {

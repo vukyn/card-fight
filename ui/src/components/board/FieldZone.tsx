@@ -170,6 +170,8 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	if (unit && sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
 	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const immune = unit?.effect_immune === true;
+	const asleep = unit?.attack_asleep === true;
+	if (asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
 	if (immune) parts.push("Miễn phá: không bị phá huỷ bởi hiệu ứng");
 	const attached = unit ? equips : [];
 	if (attached.length > 0) parts.push(`Trang bị: ${attached.map((equip) => equip.name).join(", ")}`);
@@ -219,7 +221,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
-			{unit?.counters?.length || unit?.extra_attacks || locked || immune ? (
+			{unit?.counters?.length || unit?.extra_attacks || locked || immune || asleep ? (
 				// Never over the stats row: an attack card (112 tall) takes the zone, so the pills sit over the top of its art;
 				// a defense card is turned sideways and leaves a band under it. The name above already says them: sight only.
 				<Box
@@ -232,7 +234,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 					zIndex="1"
 					pointerEvents="none"
 				>
-					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={locked} effectImmune={immune} compact />
+					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={locked} effectImmune={immune} asleep={asleep} compact />
 				</Box>
 			) : null}
 			{attached.length > 0 && (

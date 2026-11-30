@@ -20,7 +20,7 @@ owner 2026-11-30)**: what an effect creates leaves nothing behind.
   token; a Thu hồi to the deck drops it too. Views carry `created: true` on it.
 - UI: a "Tạo ra" pill on a created hand card, the log line "<ai> tạo 1 lá <lá>", the card flies into the hand at its
   `hand_idx` like a search.
-- **Lang Lieu** (`lang_lieu`, MYT 39, common 2/3, Phe Lạc Hồng): Khi được Triệu hồi thường, `create_card("square_rice_cake")`;
+- **Lang Lieu** (`lang_lieu`, MYT 43, common 2/3, Phe Lạc Hồng): Khi được Triệu hồi thường, `create_card("square_rice_cake")`;
   text "thêm 1 lá {card:square_rice_cake} vào tay. Lá này biến mất khi rời tay."; art on `normal` + `foil`.
 
 ## EFX-072: an attack that needs a card on the field
@@ -38,4 +38,4 @@ per card).
   Phe X, as Hiện diện).
 - No card ships with it here: Sleeping Beauty ships with `CRD-017`; the engine is proven with a test card.
 
-Lua API v45. Prompt, HowToPlay (md + dialog), docs.
+Lua API v46 (v45 went to EFX-062 first). Prompt, HowToPlay (md + dialog), docs.

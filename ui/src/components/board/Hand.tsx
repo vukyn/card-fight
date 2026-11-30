@@ -51,10 +51,32 @@ export function Hand({ cards, catalog, cursorIdx, actionableIdxs, arriving = [] 
 						transform={isCursor ? "translateY(-16px)" : "translateY(0)"}
 						transition="transform 120ms ease-out"
 					>
-						<VisuallyHidden>{cardLabel(card)}</VisuallyHidden>
+						<VisuallyHidden>{card.created ? `${cardLabel(card)}, lá tạo ra, biến mất khi rời tay` : cardLabel(card)}</VisuallyHidden>
 						<Box aria-hidden boxShadow="-4px 0 10px rgba(0, 0, 0, 0.35)" rounded="7px">
 							<CardFace card={card} image={art.image} focusY={art.focusY} style={art.style} rarity={art.info?.rarity} size="hand" state={state} />
 						</Box>
+						{card.created && (
+							// EFX-065: a created card vanishes instead of reaching the graveyard; the badge says it is not a deck card.
+							<Box
+								aria-hidden
+								data-created
+								position="absolute"
+								top="-8px"
+								left="50%"
+								transform="translateX(-50%)"
+								px="1.5"
+								rounded="full"
+								bg="counter.asleep.bg"
+								color="counter.asleep.fg"
+								fontSize="2xs"
+								fontWeight="700"
+								lineHeight="1.5"
+								whiteSpace="nowrap"
+								pointerEvents="none"
+							>
+								Tạo ra
+							</Box>
+						)}
 					</Box>
 				);
 			})}

@@ -76,3 +76,14 @@ export const EveryPrinting: Story = {
 		await expect(styles).toEqual(["normal", "fullart", "foil", "colorless", "manga"]);
 	},
 };
+
+/** EFX-065: a card an effect created carries a "Tạo ra" badge, and a screen reader hears it. */
+export const CreatedCard: Story = {
+	args: { cards: [card("knight"), { ...card("slime"), created: true }, card("goblin_scout")] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-created]")).toHaveLength(1);
+		await expect(canvasElement.querySelector('[data-hand-idx="1"] [data-created]')).not.toBeNull();
+		await expect(canvas.getByText(/Slime.*lá tạo ra, biến mất khi rời tay/)).toBeInTheDocument();
+	},
+};

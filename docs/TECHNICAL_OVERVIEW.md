@@ -142,6 +142,8 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Environment turn starts (`EFX-071`, Lua API v44):** an environment may list `turn_start` (its owner's turn start) and `opp_turn_start` (Đầu lượt của đối thủ, the opponent's; environments only). `turnStart` raises the current player's monster Đầu lượt links, then its environment's `turn_start`, then the opponent's environment's `opp_turn_start` (`raiseEnvTurnStart`); a link is skipped once the zone holds another card or the game is over, and its `effect` event carries `zone` `env`. Lua `on_opp_turn_start` (`engine.OppTurnStartEffects`) has Đầu lượt's powers with no unit. Flaming Mountains (MYT 38) burns the opponent for 1. Spec `docs/superpowers/specs/2026-11-30-env-turn-start-design.md`.
 
+**Created cards and attack conditions (`EFX-065`, `EFX-072`, Lua API v46):** `ctx.create_card(id)` copies a pool card (`Runner.SetCards`) into the owner's hand at a random position with `Card.Created` set (public `create` event, `hand_idx` owner-only); a created card never reaches the graveyard or a deck (`toGraveyard`, `destroy` and a Thu hồi to the deck drop it). Card data `attack_needs: {name|contains|faction}` keeps a monster out of `attackActions` until another unit on its owner's field matches (`attack_asleep` in the views). Lang Lieu (MYT 43) creates a Square Rice Cake. Spec `docs/superpowers/specs/2026-11-30-created-cards-attack-needs-design.md`.
+
 **UI:**
 - Chips `Bất tử (N)` / `Sau khi tấn công: Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.

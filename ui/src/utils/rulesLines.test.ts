@@ -131,6 +131,15 @@ describe("rulesLines", () => {
 		expect(hasRules({ ...vanilla, no_special_summon: true })).toBe(true);
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_all: [{ faction: "knight" }] } }, KEYWORDS, FACTIONS)).toEqual(["Hiến tế (1 Phe Hiệp sĩ)"]);
 	});
+	it("prints an attack condition chip (EFX-072)", () => {
+		expect(flagLines({ ...vanilla, attack_needs: { name: "Prince Charming" } }, undefined)).toEqual([
+			{ id: "attack_needs", text: 'Chỉ tấn công khi có "Prince Charming" trên sân của bạn' },
+		]);
+		expect(flagLines({ ...vanilla, attack_needs: { faction: "knight" } }, undefined, FACTIONS)).toEqual([
+			{ id: "attack_needs", text: "Chỉ tấn công khi có Phe Hiệp sĩ trên sân của bạn" },
+		]);
+		expect(hasRules({ ...vanilla, attack_needs: { contains: "Prince" } })).toBe(true);
+	});
 	it("prints a faction match by the faction's label", () => {
 		const presence: Card = { ...vanilla, cost: { presence: { faction: "goblin" } } };
 		const sacrifice: Card = { ...vanilla, cost: { sacrifice: 1, sacrifice_match: { faction: "goblin" } } };

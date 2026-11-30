@@ -107,6 +107,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "search":
 			// An effect put a card from the deck into the hand, shown to both seats (EFX-055, Wayfinding).
 			return line(who, plain(" lấy "), name, plain(" từ deck lên tay"));
+		case "create":
+			// An effect created a card into the hand (EFX-065, Lang Liêu); the card is public.
+			return line(who, plain(" tạo 1 lá "), name, plain(" trên tay"));
 		case "reveal":
 			// An effect turned a deck card face up for both seats (EFX-055, Fortune Reading); `detail` is its position.
 			return line(who, plain(" lật lá đầu deck: "), name);

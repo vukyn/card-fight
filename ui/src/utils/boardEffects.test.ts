@@ -224,6 +224,19 @@ describe("boardEffects", () => {
 		const step: Step = { entries: [ev(1, { type: "search", player: 0, card: card("knight"), hand_idx: 1 })], view: before, legal: [], before };
 		expect(boardEffects(step, 0)).toEqual([{ kind: "draw", owner: "me", card: card("knight"), handIdx: 1 }]);
 	});
+	it("a created card flies into the hand like a search, at its hand_idx (EFX-065)", () => {
+		const before = view({ field: [] }, { field: [] });
+		const step: Step = {
+			entries: [ev(1, { type: "create", player: 0, card: card("knight"), hand_idx: 2 }), ev(2, { type: "create", player: 1, card: card("archer") })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "draw", owner: "me", card: card("knight"), handIdx: 2 },
+			{ kind: "draw", owner: "opponent", card: card("archer"), handIdx: undefined },
+		]);
+	});
 	it("an Arcane Ward save marks the warded slot (EFX-055)", () => {
 		const before = view({ field: [unit("knight")] }, { field: [null, unit("archer")] });
 		const step: Step = {

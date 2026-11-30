@@ -940,7 +940,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}
 	ctx.RawSetString("mill", deckMove("mill", api.Mill))
 	ctx.RawSetString("search", deckMove("search", api.Search))
-	// create_card(id) (v45, EFX-065): a Created copy of a pool card into the owner's hand, where draw is allowed.
+	// create_card(id) (v46, EFX-065): a Created copy of a pool card into the owner's hand, where draw is allowed.
 	ctx.RawSetString("create_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "create_card(id)", 1)
 		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {

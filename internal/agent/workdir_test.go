@@ -583,6 +583,24 @@ func TestPromptBabyGoblin(t *testing.T) {
 }
 
 // TestPromptTurnStart: the agent learns Đầu lượt (EFX-050) and the Goblin Drummer line.
+// TestPromptCreatedAndAsleep: the agent learns created cards (EFX-065, Lang Lieu) and attack_needs (EFX-072).
+func TestPromptCreatedAndAsleep(t *testing.T) {
+	m := newTestMatch(t, "m-created")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Lang Lieu (`lang_lieu`", "`created`", "`create` event", "`attack_needs`", "`attack_asleep`"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 func TestPromptTurnStart(t *testing.T) {
 	m := newTestMatch(t, "m-turn-start")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
