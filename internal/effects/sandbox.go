@@ -127,6 +127,13 @@ import (
 // non-empty redirect, a non-zero attacker_atk or a target_def); and the boolean
 // ctx.event.attacker.flying in attacked hooks.
 
+// Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
+// together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
+// on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of
+// the turn) or "damage" (the owner takes no damage for the rest of the turn): for attacked alone or
+// with attacker_atk (invalid with cancel, a non-empty redirect, target_def or destroy), and for
+// opp_effect alone or with negate. Any other value or combination is logged and counts as {}.
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -1265,7 +1272,8 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // integer slots, passed through in order for the engine to filter; empty = no redirect), cancel
 // (EFX-034: only true) and attacker_stance (only "defense", and only with cancel). A cancel takes
 // no ATK change and no redirect. v37 adds target_def (integer 1..9, alone or with attacker_atk;
-// invalid with cancel or a non-empty redirect).
+// invalid with cancel or a non-empty redirect). v39 adds ward = "destroy" | "damage" (alone or
+// with attacker_atk; invalid with cancel, a non-empty redirect, target_def or destroy).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" } (target_def takes neither cancel nor redirect); destroy = "attacker" may join cancel but takes no attacker_atk, target_def or redirect, got %s`, engine.MinAttackMod, maxDEFGain, v.String())
 	t, ok := v.(*lua.LTable)
@@ -1311,6 +1319,13 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 				return
 			}
 			res.DestroyAttacker = true
+		case lua.LString("ward"):
+			w, isStr := val.(lua.LString)
+			if !isStr || (string(w) != engine.WardDestroy && string(w) != engine.WardDamage) {
+				valid = false
+				return
+			}
+			res.Ward = string(w)
 		case lua.LString("attacker_stance"):
 			if val != lua.LString(engine.StanceDefense) {
 				valid = false
@@ -1336,6 +1351,14 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	// v38 (EFX-064): destroy = "attacker" stands alone or with cancel; the ATK change, a redirect and
 	// the DEF bonus are all about a battle that no longer happens.
 	if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
+		valid = false
+	}
+	// v39 (EFX-065): a ward stands alone or with attacker_atk; the other results change or end the attack.
+	if res.Ward != "" && (res.Cancel || res.DestroyAttacker || res.TargetDEF != 0 || len(res.Redirect) > 0) {
+		valid = false
+	}
+	// v39 (EFX-065): a ward stands alone or with attacker_atk; the other results change or end the attack.
+	if res.Ward != "" && (res.Cancel || res.DestroyAttacker || res.TargetDEF != 0 || len(res.Redirect) > 0) {
 		valid = false
 	}
 	if res.Cancel || (res.DestroyAttacker && len(res.Redirect) == 0) {
@@ -1392,9 +1415,9 @@ func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
 }
 
 // chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is
-// negate = true, or an empty table; anything else is an error.
+// negate = true, a ward ("destroy" or "damage", v39), both, or an empty table; anything else is an error.
 func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
-	bad := fmt.Errorf("must return { negate = true } or {}, got %s", v.String())
+	bad := fmt.Errorf(`must return { negate = true }, { ward = "destroy" | "damage" }, both or {}, got %s`, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.ChainTrapResult{}, bad
@@ -1402,11 +1425,23 @@ func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
 	var res engine.ChainTrapResult
 	valid := true
 	t.ForEach(func(k, val lua.LValue) {
-		if k != lua.LString("negate") || val != lua.LTrue {
+		switch k {
+		case lua.LString("negate"):
+			if val != lua.LTrue {
+				valid = false
+				return
+			}
+			res.Negate = true
+		case lua.LString("ward"):
+			w, isStr := val.(lua.LString)
+			if !isStr || (string(w) != engine.WardDestroy && string(w) != engine.WardDamage) {
+				valid = false
+				return
+			}
+			res.Ward = string(w)
+		default:
 			valid = false
-			return
 		}
-		res.Negate = true
 	})
 	if !valid {
 		return engine.ChainTrapResult{}, bad
