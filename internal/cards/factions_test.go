@@ -58,6 +58,7 @@ func TestFactionLoaded(t *testing.T) {
 		"heavenly_soldier": "tay_du", "five_elements_mountain": "tay_du", "peach_of_immortality": "tay_du",
 		"red_boy": "tay_du", "minor_demon": "tay_du",
 		"jade_emperor": "tay_du", "taishang_laojun": "tay_du", "guanyin": "tay_du", "white_bone_demon": "tay_du",
+		"flowing_sand_river": "tay_du", "heavens_net": "tay_du", "seventy_two_transformations": "tay_du", // the traps
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

@@ -295,6 +295,17 @@
       "text": ""
     },
     {
+      "id": "flowing_sand_river",
+      "name": "Flowing Sand River",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "chuyển đòn sang Sha Wujing của bạn."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "forest_cleric",
       "name": "Forest Cleric",
       "effects": [
@@ -492,6 +503,17 @@
       "id": "heavenly_soldier",
       "name": "Heavenly Soldier",
       "effects": [],
+      "text": ""
+    },
+    {
+      "id": "heavens_net",
+      "name": "Heaven's Net",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "nếu đối thủ đánh thẳng vào bạn, huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó."
+        }
+      ],
       "text": ""
     },
     {
@@ -719,6 +741,17 @@
         }
       ],
       "text": "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
+    },
+    {
+      "id": "seventy_two_transformations",
+      "name": "72 Transformations",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn."
+        }
+      ],
+      "text": ""
     },
     {
       "id": "sha_wujing",

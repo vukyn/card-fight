@@ -72,6 +72,13 @@ func TestTayDuTextMatchesData(t *testing.T) {
 			{cards.TriggerPerTurn, "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn.", "Special Summon 1 Journey West monster from your graveyard."}}},
 		"white_bone_demon": {"White Bone Demon", "Bạch Cốt Tinh", "white_bone_demon.lua", []eff{
 			{cards.TriggerDestroyed, "có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck.", "you may Special Summon 1 {card:white_bone_demon} from your deck."}}},
+		"flowing_sand_river": {"Flowing Sand River", "Lưu Sa Hà", "flowing_sand_river.lua", []eff{
+			{cards.TriggerAttacked, "chuyển đòn sang {card:sha_wujing} của bạn.", "move the attack to your {card:sha_wujing}."}}},
+		"heavens_net": {"Heaven's Net", "Thiên La Địa Võng", "heavens_net.lua", []eff{
+			{cards.TriggerAttacked, "nếu đối thủ đánh thẳng vào bạn, huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó.",
+				"if the opponent attacks you directly, cancel the attack. If the attacking monster has Flying, destroy it."}}},
+		"seventy_two_transformations": {"72 Transformations", "72 Phép Thần Thông", "seventy_two_transformations.lua", []eff{
+			{cards.TriggerAttacked, "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn.", "if the attacked monster is a Journey West monster, cancel the attack."}}},
 		"minor_demon": {"Minor Demon", "Tiểu Yêu", "minor_demon.lua", []eff{
 			{cards.TriggerGraveyard, "Rút 1 lá.", "Draw 1 card."}}},
 	}
@@ -744,6 +751,29 @@ func TestGuanyinGateNeedsTayDuInGrave(t *testing.T) {
 	}, func(g *engine.Game) bool { return len(g.View(0).Me.Discard) == 1 })
 	if legalHas(g, "activate:field:2") {
 		t.Fatal("Guanyin activates with a full field")
+	}
+}
+
+// A graveyard monster that refuses a Triệu hồi ĐB is no target: Guanyin's gate stays closed while it
+// is the only one, and opens for the same game with the plain card (the control).
+func TestGuanyinSkipsNoSpecialSummonMonster(t *testing.T) {
+	pool, r := loadReal(t)
+	guanyin := free(pool, "guanyin")
+	for _, refuses := range []bool{true, false} {
+		nezha := pool["nezha"]
+		nezha.NoSpecialSummon = refuses
+		g := elfGame(t, r, restOf(guanyin, nezha, 9), cardsOf(ogre, 10), 30, func(p *play) {
+			p.summon(0, "nezha", 0)
+			p.do(0, "end_turn")
+			p.summon(1, "ogre", 0)
+			p.do(1, "to_battle")
+			p.do(1, "attack:0:0") // Nezha 4/2 dies
+			p.do(1, "end_turn")
+			p.summon(0, "guanyin", 1)
+		}, func(g *engine.Game) bool { return len(g.View(0).Me.Discard) == 1 })
+		if got := legalHas(g, "activate:field:1"); got == refuses {
+			t.Fatalf("refuses=%v: Guanyin activatable = %v", refuses, got)
+		}
 	}
 }
 

@@ -261,6 +261,26 @@ cards:
         image: sha_wujing.webp
       - style: foil
         image: sha_wujing.webp
+  - id: flowing_sand_river
+    no: 14
+    name: Flowing Sand River
+    name_vi: Lưu Sa Hà
+    type: trap
+    rarity: common
+    faction: tay_du
+    effects:
+      script: flowing_sand_river.lua
+      list:
+        - trigger: attacked
+          text: "chuyển đòn sang {card:sha_wujing} của bạn."
+          text_en: "move the attack to your {card:sha_wujing}."
+    printings:
+      - style: normal
+        image: flowing_sand_river.webp
+      - style: foil
+        image: flowing_sand_river.webp
+      - style: fullart
+        image: flowing_sand_river.webp
   - id: jade_emperor
     no: 15
     name: Jade Emperor
@@ -420,6 +440,46 @@ cards:
         image: peach_of_immortality.webp
       - style: fullart
         image: peach_of_immortality.webp
+  - id: heavens_net
+    no: 24
+    name: Heaven's Net
+    name_vi: Thiên La Địa Võng
+    type: trap
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: heavens_net.lua
+      list:
+        - trigger: attacked
+          text: "nếu đối thủ đánh thẳng vào bạn, huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó."
+          text_en: "if the opponent attacks you directly, cancel the attack. If the attacking monster has Flying, destroy it."
+    printings:
+      - style: normal
+        image: heavens_net.webp
+      - style: foil
+        image: heavens_net.webp
+      - style: fullart
+        image: heavens_net.webp
+  - id: seventy_two_transformations
+    no: 25
+    name: 72 Transformations
+    name_vi: 72 Phép Thần Thông
+    type: trap
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: seventy_two_transformations.lua
+      list:
+        - trigger: attacked
+          text: "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn."
+          text_en: "if the attacked monster is a Journey West monster, cancel the attack."
+    printings:
+      - style: normal
+        image: seventy_two_transformations.webp
+      - style: foil
+        image: seventy_two_transformations.webp
+      - style: fullart
+        image: seventy_two_transformations.webp
   - id: red_boy
     no: 26
     name: Red Boy
