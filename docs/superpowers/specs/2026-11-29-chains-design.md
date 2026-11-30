@@ -114,7 +114,7 @@ Because a checkpoint can pause on a response window, the engine resolution betwe
 
 ### Costs
 
-A new optional hook, `cost(ctx)`, runs when a link is created and before it enters the chain. Only one of: `on_activate` (`per_turn`, `from_graveyard`, an environment `per_turn`), `on_cast`. It may call only the paying calls: `pay_hp`, `sacrifice_self`, `end_attacks`, `skip_battle`, plus the read-only getters. A script error in `cost` stops the link: no link, the once-per-turn mark stays used, a spell still goes to the graveyard (as a script error does today).
+A new optional hook, `cost(ctx)`, runs when a link is created and before it enters the chain. Only one of: `on_activate` (`per_turn`, `from_graveyard`, an environment `per_turn`), `on_cast`. It may call only the paying calls: `pay_hp`, `sacrifice_self`, `end_attacks`, `skip_battle`, plus the read-only getters and `free_slots` (read-only and public; Dark Elf's cost refuses with no free slot. Added by `RUL-025`: the code allowed it from the start). A script error in `cost` stops the link: no link, the once-per-turn mark stays used, a spell still goes to the graveyard (as a script error does today).
 
 Shipped scripts move their direct cost into it (from the 2026-11-29 sweep; the builder re-checks the list):
 

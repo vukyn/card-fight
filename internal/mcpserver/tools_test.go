@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -88,6 +89,12 @@ func setupToss(t *testing.T, agentWins bool) (*match.Match, *mcp.ClientSession, 
 // connect wraps g in a match (human seat 0) and an MCP client session for the agent seat.
 func connect(t *testing.T, g *engine.Game) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
+	return connectWait(t, g, maxWait)
+}
+
+// connectWait is connect with wait_for_my_turn blocking at most wait.
+func connectWait(t *testing.T, g *engine.Game, wait time.Duration) (*match.Match, *mcp.ClientSession, *fakeLessons) {
+	t.Helper()
 	m, err := match.New("m1", g, 0, filepath.Join(t.TempDir(), "run"))
 	if err != nil {
 		t.Fatal(err)
@@ -96,7 +103,7 @@ func connect(t *testing.T, g *engine.Game) (*match.Match, *mcp.ClientSession, *f
 	l := &fakeLessons{}
 	ct, st := mcp.NewInMemoryTransports()
 	ctx := context.Background()
-	ss, err := newServer(m, l).Connect(ctx, st, nil)
+	ss, err := newServer(m, l, wait).Connect(ctx, st, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

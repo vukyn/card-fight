@@ -23,8 +23,9 @@ type Lessons interface {
 	Write(matchID, text string) error
 }
 
-// maxWait is how long wait_for_my_turn blocks; a variable so a test can shorten it.
-var maxWait = 45 * time.Second
+// maxWait is how long wait_for_my_turn blocks; newServer takes it as a parameter, so a test
+// shortens its own server's wait without touching shared state.
+const maxWait = 45 * time.Second
 
 const (
 	maxLessonsWords = 1500
@@ -44,7 +45,7 @@ func Handler(lookup func(matchID string) *match.Match, lessons Lessons) http.Han
 		if m == nil {
 			return nil
 		}
-		return newServer(m, lessons)
+		return newServer(m, lessons, maxWait)
 	}, &mcp.StreamableHTTPOptions{Stateless: true})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := matchID(r)
@@ -211,7 +212,7 @@ func nonNil[T any](s []T) []T {
 	return s
 }
 
-func newServer(m *match.Match, lessons Lessons) *mcp.Server {
+func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server {
 	me := m.Agent
 	s := mcp.NewServer(&mcp.Implementation{Name: "cardfight", Version: "1.0.0"}, nil)
 
@@ -219,7 +220,7 @@ func newServer(m *match.Match, lessons Lessons) *mcp.Server {
 		Name:        "wait_for_my_turn",
 		Description: "Block (up to 45s) until you must act (your turn, or a decision you must answer, even on the opponent's turn) or the game ends. Returns status (your_turn | still_waiting | game_over), your view, legal actions, the decision you must answer if any, and new events. If still_waiting, call it again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
-		ti, err := m.WaitForTurn(ctx, me, maxWait)
+		ti, err := m.WaitForTurn(ctx, me, wait)
 		if err != nil {
 			return errResult("wait cancelled: " + err.Error()), nil, nil
 		}

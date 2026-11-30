@@ -220,13 +220,11 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 			want[hook] = trigger
 		}
 	}
-	have, gate, castGate, trapGate, err := triggerHooksDefined(proto)
+	have, gate, castGate, trapGate, hasCost, err := triggerHooksDefined(proto)
 	if err != nil {
 		return err
 	}
-	if hasCost, err := definesCost(proto); err != nil {
-		return err
-	} else if hasCost && !slices.Contains(triggers, cards.TriggerPerTurn) && !slices.Contains(triggers, cards.TriggerFromGraveyard) && !slices.Contains(triggers, cards.TriggerCast) {
+	if hasCost && !slices.Contains(triggers, cards.TriggerPerTurn) && !slices.Contains(triggers, cards.TriggerFromGraveyard) && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s, %s or %s effect", hookCost, cards.TriggerPerTurn, cards.TriggerFromGraveyard, cards.TriggerCast)
 	}
 	if gate && !slices.Contains(triggers, cards.TriggerPerTurn) {
@@ -256,28 +254,18 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 }
 
 // triggerHooksDefined returns the trigger hooks the script defines, and whether it defines
-// the activation gate, the cast gate and the trap gate.
-func triggerHooksDefined(proto *lua.FunctionProto) ([]string, bool, bool, bool, error) {
+// the activation gate, the cast gate, the trap gate and the cost hook, from one run of its top level.
+func triggerHooksDefined(proto *lua.FunctionProto) (hooks []string, gate, castGate, trapGate, cost bool, err error) {
 	L, cancel := start(proto)
 	defer cancel()
 	if err := L.PCall(0, 0, nil); err != nil {
-		return nil, false, false, false, err
+		return nil, false, false, false, false, err
 	}
-	_, gate := L.GetGlobal(hookGate).(*lua.LFunction)
-	_, castGate := L.GetGlobal(hookCastGate).(*lua.LFunction)
-	_, trapGate := L.GetGlobal(hookTrapGate).(*lua.LFunction)
-	return definedTriggerHooks(L), gate, castGate, trapGate, nil
-}
-
-// definesCost reports whether the script defines the cost hook.
-func definesCost(proto *lua.FunctionProto) (bool, error) {
-	L, cancel := start(proto)
-	defer cancel()
-	if err := L.PCall(0, 0, nil); err != nil {
-		return false, err
-	}
-	_, ok := L.GetGlobal(hookCost).(*lua.LFunction)
-	return ok, nil
+	_, gate = L.GetGlobal(hookGate).(*lua.LFunction)
+	_, castGate = L.GetGlobal(hookCastGate).(*lua.LFunction)
+	_, trapGate = L.GetGlobal(hookTrapGate).(*lua.LFunction)
+	_, cost = L.GetGlobal(hookCost).(*lua.LFunction)
+	return definedTriggerHooks(L), gate, castGate, trapGate, cost, nil
 }
 
 // definedTriggerHooks lists the trigger hooks the script defines.

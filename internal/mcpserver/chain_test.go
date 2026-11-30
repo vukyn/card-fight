@@ -14,7 +14,7 @@ import (
 // trap event does.
 func TestChainWindowNoLeakToAgent(t *testing.T) {
 	g := trapGameWith(t, "sealing_rune", 0, "battle_mage")
-	m, cs, _ := connect(t, g)
+	m, cs, _ := connectWait(t, g, 50*time.Millisecond)
 	secrets := []string{"sealing_rune", "Sealing Rune", "Bùa Phong Ấn"}
 	check := func(when, txt string) {
 		t.Helper()
@@ -58,9 +58,6 @@ func TestChainWindowNoLeakToAgent(t *testing.T) {
 	}
 	sweep("during the chain window")
 	// The agent is not the decider, so wait_for_my_turn runs out its (shortened) wait.
-	old := maxWait
-	maxWait = 50 * time.Millisecond
-	defer func() { maxWait = old }()
 	txt, isErr = call(t, cs, "wait_for_my_turn", nil)
 	if isErr {
 		t.Fatalf("wait_for_my_turn returned an error result: %s", txt)

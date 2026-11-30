@@ -200,7 +200,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-022` | open | Merge two monsters into one slot, ATK and DEF added (Cây Tre Trăm Đốt, "khắc nhập") |
 | `RUL-023` | open | Neither seat can concede a lost match early; it has to be played out (owner: both the human and the agent may concede) |
 | `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip, and two tests that cannot fail |
-| `RUL-025` | open | Small engine follow-ups of `RUL-018`: a reveal shuffle one answer late under a chain window, a double hand_empty check, a third script run at load, a test-writable `maxWait`, `free_slots` in `cost` beyond the spec list |
+| `RUL-025` | done | Small engine follow-ups of `RUL-018`, all five settled 2026-11-30: the reveal ends before a chain window, one hand_empty check per action, two top-level runs at load, a const `maxWait`, and the spec (not the code) now lists `free_slots` in `cost` |
 
 ## Done
 
@@ -236,16 +236,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       ⚠️ Add them with card 9 at the latest: it is the first card that negates a spell or a trap, so the two untested paths become live then.
       → `internal/engine/chain_test.go`, `internal/engine/summon_trap.go`, `ui/src/utils/boardEffects.test.ts`, `internal/effects/chain_trap_test.go`, `internal/cards/trap_test.go`.
-
-- [ ] `RUL-025` **Five small engine and test-harness leftovers of `RUL-018`; none changes a game today.**
-      Raised 2026-11-30 out of the `RUL-018` reviews (read, not measured).
-
-      - **A Fortune Reading reveal can shuffle one answer late.** When a chain window opens as the last step of the action that ended the reveal's decision, `endRevealIfDone` (now inside `settle`) runs only on the next answer, so the revealed cards stay on screen through the window. Deterministic, still before any new action. From the merge of main into the branch (`219f5fe`); untested.
-      - **The end-of-action `hand_empty` check runs twice after a window answer**; the second finds nothing (Order change 6 kept the timing).
-      - **`definesCost` re-runs a script's top level a third time at load** (`internal/effects/effects.go`): load time only.
-      - **`maxWait` in `internal/mcpserver/tools.go` became a `var`** so a test can shorten it; a future `t.Parallel` test writing it would race.
-      - **`cost(ctx)` may also call `free_slots`**, which the spec's list (`pay_hp`, `sacrifice_self`, `end_attacks`, `skip_battle`, getters) does not name. It is read-only and public, and CLAUDE.md documents it: a widening, not a leak. Decide whether the spec or the code moves.
-      → `internal/engine/steps.go` (`settle`), `internal/effects/effects.go`, `internal/mcpserver/tools.go`, `docs/superpowers/specs/2026-11-29-chains-design.md` § Costs.
 
 - [ ] `WEB-027` **Four chain UI details from `RUL-018` are slightly off; none hides or leaks information.**
       Raised 2026-11-30 out of the `RUL-018` final review and the Task 7 review (read, not measured).

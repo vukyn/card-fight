@@ -132,13 +132,13 @@ func (g *Game) settle() {
 			g.then(stepCheckpoint)
 		}
 		g.advance()
+		// A reveal whose effect is done (no decision of its card open, queued or held) shuffles
+		// and ends, also when the action stops on another decision, such as a chain window.
 		if g.over || g.decision != nil || len(g.pending) > 0 {
+			g.endRevealIfDone()
 			return
 		}
 		g.openNextDecision()
-		// A reveal whose effect is done (no decision of its card open or queued) shuffles and
-		// ends. Only here, with nothing of the action left: while a step waits, an answer may
-		// still hold older queued offers aside.
 		g.endRevealIfDone()
 		if g.decision != nil || !g.resumeEnd() {
 			return
@@ -147,7 +147,7 @@ func (g *Game) settle() {
 }
 
 // liveGraveSrcs is the Dưới mộ sources something can still use: a queued or open link, the
-// open decision or a queued offer. dropGraveMark keeps those aligned; the rest are spent.
+// open decision or a queued or held offer. dropGraveMark keeps those aligned; the rest are spent.
 func (g *Game) liveGraveSrcs() []*graveSource {
 	var out []*graveSource
 	keep := func(gs *graveSource) {
@@ -169,6 +169,11 @@ func (g *Game) liveGraveSrcs() []*graveSource {
 	keep(g.decisionGrave)
 	for _, o := range g.offers {
 		keep(o.grave)
+	}
+	for _, h := range g.held {
+		for _, o := range h {
+			keep(o.grave)
+		}
 	}
 	return out
 }

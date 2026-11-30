@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-025`
+
+**Five small engine and test-harness leftovers of `RUL-018`, closed 2026-11-30.** Raised out of the `RUL-018` reviews (read, not measured). None changed a game a player could see before, apart from the first.
+
+- **A reveal's shuffle ran one answer late under a chain window.** `settle` ended a reveal only once nothing of the action was left, because an answer may hold the older queued offers aside (in a closure) while its hook's triggers go first, and the reveal must not end while one of its card's offers is held. So when the pick that closed Fortune Reading's decision raised a trigger that opened a chain window, the revealed cards stayed on the table through the window and the deck shuffled on the next answer. Fixed by keeping the held offers on `Game.held` (`answer` pushes, `restoreHeld` pops), checking them in `endRevealIfDone`, and calling `endRevealIfDone` also when `settle` stops on a decision. The held offers also feed `liveGraveSrcs` for completeness; it was not a reachable bug there, because only a new graveyard activation prunes the sources, and no new action is legal while an answer holds offers. ⚠️ The shuffle now draws the RNG before the window's link resolves rather than after, so an old log with that shape would replay differently (no replay feature yet, `RPL-001`).
+- **The `hand_empty` check ran twice after a window answer.** Every `Apply` appended the end-of-action tail (checkpoint, check, checkpoint), even an answer that resumed a paused action whose tail was already pending; the second check found nothing. Now `Apply` appends the tail only when `pending` was empty when it started. The count is visible to tests through `Game.handEmptyChecks`.
+- **`definesCost` ran a script's top level a third time at load.** It is folded into `triggerHooksDefined`, which now also reports the cost hook; the load runs the top level twice (`checkHooks`, then `triggerHooksDefined`). No new test: the cost load rules keep theirs.
+- **`maxWait` was a test-writable `var`** (`internal/mcpserver/tools.go`). It is a `const` again; `newServer` takes the wait, and tests shorten it through `connectWait`, so a parallel test cannot race on it.
+- **`cost(ctx)` calling `free_slots`:** the spec moved, not the code. Dark Elf's `cost` refuses with no free slot through it, and it is read-only and public; the chains spec § Costs now names it.
+
+Guards: `TestRevealEndsBeforeChainWindowAfterPick`, `TestRevealKeptWhileItsOfferIsHeld`, `TestHandEmptyCheckOncePerWindowAnswer` (`internal/engine/rul25_test.go`; each fails with its fix removed), `TestChainWindowNoLeakToAgent` (`internal/mcpserver`, now through `connectWait`).
+
 ## `WEB-025`
 
 **Settings shipped 2026-11-30: card name and text language, panel visibility, agent view.**
