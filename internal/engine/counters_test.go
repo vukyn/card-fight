@@ -154,7 +154,7 @@ func TestCounterViewOrder(t *testing.T) {
 	if got := g.View(0).Me.Field[0].CounterView; !reflect.DeepEqual(got, want) {
 		t.Fatalf("view counters %+v, want %+v", got, want)
 	}
-	if !reflect.DeepEqual(CounterKinds, []CounterKind{{"growth", "Trưởng thành", "Growth", 2}, {"good", "Thiện", "Good", 2}, {"evil", "Ác", "Evil", 2}, {"bolt", "Lẫy", "Bolt", 5}, {"elixir", "Kim Đan", "Elixir", 3}}) {
+	if !reflect.DeepEqual(CounterKinds, []CounterKind{{"growth", "Trưởng thành", "Growth", 2, false}, {"good", "Thiện", "Good", 2, false}, {"evil", "Ác", "Evil", 2, false}, {"bolt", "Lẫy", "Bolt", 5, true}, {"elixir", "Kim Đan", "Elixir", 3, true}}) {
 		t.Fatalf("CounterKinds %+v", CounterKinds)
 	}
 }
