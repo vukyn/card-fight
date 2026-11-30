@@ -217,6 +217,9 @@ func factionDocEffectCell(card engine.Card) string {
 	if len(card.Effects) == 0 && card.Text != "" {
 		parts = append(parts, card.Text)
 	}
+	if len(parts) == 0 {
+		return "—"
+	}
 	return strings.Join(parts, " ")
 }
 
