@@ -88,7 +88,8 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **Bất tử (N)**: mỗi lượt, N lần đầu quái này bị phá trong battle thì nó ở lại trên field (khiên trên ô cho biết còn lượt). Sát thương vẫn tính.
 - **Thu hồi**: quái rời field về một vị trí ngẫu nhiên trên tay người sở hữu, hoặc về deck (được xáo) khi lá ghi "về deck". Quái có Thu hồi (Shadow Assassin, chip "Sau khi tấn công: Thu hồi") tự trở về tay sau khi đánh xong mà vẫn còn trên field. Không tính là bị phá.
 - **Tiêu diệt**: kích hoạt khi quái này tấn công và phá được một quái của đối phương.
-- **Đầu lượt**: kích hoạt tự động ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái còn trên field.
+- **Đầu lượt**: kích hoạt tự động ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái còn trên field (hoặc lá Môi trường còn trong ô Môi trường).
+- **Đầu lượt của đối thủ**: của lá Môi trường; kích hoạt tự động ở đầu lượt của đối thủ, sau khi đối thủ rút bài và trước Main 1 của họ.
 - **Cuối lượt**: kích hoạt tự động ở đầu phase End của lượt người sở hữu, khi quái còn trên field.
 - **Mỗi lượt**: hiệu ứng chủ động của quái đang trên field, kích hoạt một lần mỗi lượt.
 - **Dưới mộ**: hiệu ứng chủ động của lá đang nằm trong mộ, kích hoạt một lần mỗi lượt.
@@ -174,6 +175,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Knighting Ceremony (Lễ Phong Tước, lá Phép Dùng ngay): chọn Thiện hoặc Ác cho 1 Squire của bạn, +1 counter đó. Chỉ dùng được khi có Squire trên sân. Quyết định công khai, không có bỏ qua.
 - Baby Goblin (Goblin Con): Khi được Triệu hồi thường, Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck (chọn nguồn, ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi không còn Baby Goblin nào. Baby Goblin được đưa vào bằng Triệu hồi ĐB thì không kích hoạt tiếp.
 - Goblin Drummer (Goblin Đánh Trống): Đầu lượt, gây 1 sát thương cho đối thủ, trừ thẳng vào HP và có thể kết thúc ván. Đầu lượt kích hoạt tự động ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái còn trên field.
+- Flaming Mountains (Hoả Diệm Sơn, lá Phép Môi trường Phe Tây Du): +1 ATK cho quái Phe Tây Du. Đầu lượt của đối thủ: gây 1 sát thương cho đối thủ. Lá Môi trường có Đầu lượt kích hoạt ở đầu lượt của người sở hữu; có Đầu lượt của đối thủ thì kích hoạt ở đầu lượt của đối thủ, sau khi đối thủ rút bài, sau Đầu lượt của quái, khi lá còn trong ô Môi trường.
 - Wandering Scholar (Học Giả Lang Thang, quái không phe): Mỗi lượt, hiến tế chính nó và rút 2 lá ngay, không hỏi thêm. Hiến tế không phải bị phá: Bị phá không chạy và Bất tử không cản.
 - Cataclysm (Đại Thảm Hoạ, lá Phép Dùng ngay, tối đa 1 bản mỗi deck): phá huỷ toàn bộ quái của cả hai bên, quái của người dùng trước, mỗi bên theo thứ tự ô. Bị phá và Xuống mộ vẫn chạy, Bất tử không cứu. Chỉ dùng được khi trên sân có quái mà nó phá được.
 - Arcane Ward (Khiên Phép, lá Phép Trang bị): quái được gắn không bị phá huỷ bởi hiệu ứng của bất kỳ ai (Cataclysm, Goblin Trap); trên sân nó có nhãn "Miễn phá". Battle, Tự huỷ và hiến tế vẫn làm nó rời sân.

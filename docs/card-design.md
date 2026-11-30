@@ -133,7 +133,7 @@ first: those are where repeats were found.
 | +1 DEF, Mỗi lượt: shuffle a graveyard monster into the deck, heal 2 | Hung Temple / Đền Hùng | Lạc Hồng | planned `CRD-010` |
 | +1 ATK, Mỗi lượt: a token | Heavenly Palace / Thiên Đình | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | shipped (`CRD-016`) |
-| +1 ATK, the opponent's turn start: they lose 1 HP | Flaming Mountains / Hoả Diệm Sơn | Tây Du | planned `CRD-013` |
+| +1 ATK, the opponent's turn start (`opp_turn_start`): 1 damage to them | Flaming Mountains / Hoả Diệm Sơn | Tây Du | shipped (`EFX-071`) |
 | Mỗi lượt: a token, no ATK bonus | Dark Forest / Khu Rừng Tối | Cổ Tích | planned `CRD-011` |
 | your Phòng thủ monsters +2 DEF | Enchanted Castle / Lâu Đài Phép | Cổ Tích | planned `CRD-011` |
 
@@ -187,7 +187,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
 - **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); planned Sóng Thần (`RUL-020`).
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen; planned Cinderella, Snow White (tokens).
-- **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal).
+- **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal). An environment may carry Đầu lượt or Đầu lượt của đối thủ (`EFX-071`): Flaming Mountains (damage at the opponent's turn start).
 - **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; targeted grants by name, token or faction (`EFX-056`): Tang Sanzang, Bull Demon King (names), Bo Chinh (own tokens); token count: Lac Lord. Hiện diện by name: White Dragon Horse (needs Tang Sanzang, also Bay).
 
 ## Mistakes caught (log)

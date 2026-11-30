@@ -595,6 +595,8 @@ func TestPromptTurnStart(t *testing.T) {
 	}
 	for _, s := range []string{
 		`**Start of Turn** (id "turn_start")`, "after the draw, before Main 1", "Goblin Drummer", "Deal 1 damage to the opponent.",
+		// EFX-071: an Environment's Start of Turn and Start of Opponent's Turn, and Flaming Mountains.
+		`**Start of Opponent's Turn** (id "opp_turn_start")`, "Flaming Mountains", "`zone` `env`",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

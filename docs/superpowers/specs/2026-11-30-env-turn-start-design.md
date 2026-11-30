@@ -30,7 +30,7 @@ opponent at the start of **their** turn. Give environments a turn-start trigger,
   `owner` is the environment's owner: in `opp_turn_start`, `ctx.damage` hits the player whose turn starts, through the
   normal damage path (a damage ward stops it; it can end the game).
 - **Lua.** `on_opp_turn_start(ctx)` runs with `ctx.trigger == "opp_turn_start"` and Đầu lượt's permissions (the runner
-  builds its ctx as `on_turn_start`, the `on_equip_destroyed` precedent). Lua API v43.
+  builds its ctx as `on_turn_start`, the `on_equip_destroyed` precedent). Lua API v44 (v43 went to AGT-016 first).
 - **Keyword.** `opp_turn_start` "Đầu lượt của đối thủ" / "Start of Opponent's Turn", its own colour token. The
   `turn_start` explain mentions an environment.
 

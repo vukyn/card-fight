@@ -15,7 +15,7 @@ the current player's environment (`turn_start`) and one for the opponent's (`opp
 ## Global Constraints
 
 - Trigger id `opp_turn_start`, label "Đầu lượt của đối thủ", EN "Start of Opponent's Turn", colour `keyword.opp_turn_start`.
-- Lua API v43. Card `flaming_mountains`, MYT no 38, epic, `tay_du`, `environment: {atk: 1, faction: tay_du}`.
+- Lua API v44. Card `flaming_mountains`, MYT no 38, epic, `tay_du`, `environment: {atk: 1, faction: tay_du}`.
 
 ## Review Focus
 
@@ -46,7 +46,7 @@ the current player's environment (`turn_start`) and one for the opponent's (`opp
 **Files:** `internal/effects/{effects.go,sandbox.go}`, test `internal/effects/env_turn_start_test.go`.
 - [ ] Tests: script with `on_opp_turn_start` loads only with the trigger; `ctx.trigger == "opp_turn_start"`;
       `damage`/`draw`/`heal` allowed, `offer`/`add_atk` raise.
-- [ ] Run, FAIL. Implement (hook name, trigger map, `OnOppTurnStart`, v43 comment). PASS. Commit.
+- [ ] Run, FAIL. Implement (hook name, trigger map, `OnOppTurnStart`, v44 comment). PASS. Commit.
 
 ### Task 4: Flaming Mountains
 **Files:** `data/cards/myt.yaml`, `data/cards/effects/flaming_mountains.lua`, `data/cards/art/flaming_mountains.md`,

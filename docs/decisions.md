@@ -253,6 +253,15 @@ Raised 2026-11-29 (`EFX-060`) and 2026-11-30 (`EFX-073`) out of `CRD-010` and `C
 
 **A monster can be sent into its owner's deck by effect, then the deck is shuffled.** Raised 2026-11-30 out of `CRD-013` (Bình Hồ Lô), built and closed 2026-11-30 together with `EFX-060`, whose record above holds the whole design, the owner decisions and the builder calls (`Game.recall(p, slot, RecallDeck)`, a token vanishes, the trap result `attacker = "deck"`). Purple-Gold Gourd ships with it; its `draw` clause waits on Golden & Silver Horn Kings (`EFX-058`).
 
+## `EFX-071`
+
+**An environment can carry a turn-start effect, at its owner's turn start (`turn_start`) or the opponent's (`opp_turn_start`, Đầu lượt của đối thủ): Lua API v43 and Flaming Mountains.** Raised 2026-11-30 out of `CRD-013` (Hoả Diệm Sơn), built and closed 2026-11-30 (spec `docs/superpowers/specs/2026-11-30-env-turn-start-design.md`, plan `docs/superpowers/plans/2026-11-30-env-turn-start.md`).
+
+- **What shipped.** The trigger `opp_turn_start` (environments only, keyword "Đầu lượt của đối thủ", ember red); environments may also list `turn_start`. `turnStart` raises the current player's monsters' Đầu lượt, then its environment's `turn_start`, then the opponent's environment's `opp_turn_start`; each link is skipped once the zone holds another card or the game is over, and its `effect` event carries `zone` `env`. `engine.OppTurnStartEffects`, Lua `on_opp_turn_start` with Đầu lượt's powers (the ctx built as `on_turn_start`'s). With no unit, `add_atk`, `add_def` and `add_counter(kind)` refuse. Flaming Mountains (`flaming_mountains`, MYT 38, epic environment, Phe Tây Du: +1 ATK to Phe Tây Du, Đầu lượt của đối thủ `ctx.damage(1)`), art on three printings. Prompt and HowToPlay text.
+- **Owner decisions.** Two triggers, not one trigger with a `ctx.turn_player` branch (2026-11-30); ship the card in the same change, with art.
+- **Builder calls.** The printed "đối thủ mất 1 HP" reads "gây 1 sát thương cho đối thủ" (the Goblin Drummer wording), since the effect goes through the damage path and a damage ward stops it. Order: monsters first, then the owner's environment, then the opponent's. The prompt names the card in English only (`TestPromptTayDu`).
+- **Guards.** `internal/cards/env_turn_start_test.go`, `internal/engine/env_turn_start_test.go` (`TestEnvTurnStartOrder`, `TestOppTurnStartDamagesPlayerWhoseTurnStarts`, `TestEnvTurnStartSkipsLeftEnvironment`, `TestEnvTurnStartStopsAtGameOver`, `TestEnvTurnStartUnitCallsRefused`), `internal/effects/env_turn_start_test.go`, `TestFlamingMountainsBurnsAtOpponentsTurnStart`, `TestPromptTurnStart`, the keyword pins and the HowToPlay `Keywords` story.
+
 ## `EFX-056`
 
 **A Trên sân aura can pick its targets and grant Bất tử, `count_own_field` counts tokens, and an equip can add ATK by name: Lua API v40 and six MYT cards.**
