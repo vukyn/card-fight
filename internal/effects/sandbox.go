@@ -157,6 +157,8 @@ import (
 // ctx.add_spell_counter(name, kind) adds 1 to the owner's continuous spell of that exact English
 // name and returns whether it did (on_activate of a monster's per_turn only);
 // ctx.spell_counter(name, kind) reads it (0 when absent) in every hook, gates included.
+// ctx.own_field() / ctx.opp_field() (public, read-only) also answer in every on_activate (owner
+// decision 2026-12-01: a monster's per_turn / from_graveyard, an environment's and a spell zone's).
 // ctx.boost also works in on_choice of a per_turn decision.
 
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
@@ -1016,8 +1018,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	fieldRead := func(name string, read func() []engine.FieldUnit) *lua.LFunction {
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"()", 0)
-			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap && hook != hookCast {
-				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, hookCast, shown)
+			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap && hook != hookCast && hook != hookActivate {
+				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, hookCast, hookActivate, shown)
 			}
 			out := L.NewTable()
 			for _, u := range read() {

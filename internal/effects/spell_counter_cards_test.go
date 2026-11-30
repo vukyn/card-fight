@@ -220,10 +220,9 @@ func TestCrossbowFiresAndResets(t *testing.T) {
 	}
 	hp := g.View(0).Opponent.HP
 	mustApply(t, g, 0, "activate:zone:0")
-	if d := g.View(0).Decision; d == nil || d.Private || len(d.Options) != 1 || d.Options[0].ID != "fire" {
-		t.Fatalf("decision %+v, want one public fire option", d)
+	if d := g.View(0).Decision; d != nil {
+		t.Fatalf("decision %+v, want the shot to fire at once", d)
 	}
-	mustApply(t, g, 0, "choose:fire")
 	if got := g.View(0).Opponent.HP; got != hp-2 {
 		t.Fatalf("opponent HP %d, want %d (damage = bolts)", got, hp-2)
 	}
@@ -249,7 +248,6 @@ func TestCrossbowBonusFromKingAndMyChau(t *testing.T) {
 	passTurn(t, g, 1)
 	hp := g.View(0).Opponent.HP
 	mustApply(t, g, 0, "activate:zone:0")
-	mustApply(t, g, 0, "choose:fire")
 	if got, want := g.View(0).Opponent.HP, hp-(3+2*2); got != want {
 		t.Fatalf("opponent HP %d, want %d (3 bolts + 2 each for the king and My Chau)", got, want)
 	}
@@ -274,7 +272,6 @@ func TestCrossbowLethalShot(t *testing.T) {
 	passTurn(t, g, 0)
 	passTurn(t, g, 1)
 	mustApply(t, g, 0, "activate:zone:0")
-	mustApply(t, g, 0, "choose:fire")
 	v := g.View(0)
 	if !v.Over || v.Winner == nil || *v.Winner != 0 || v.Opponent.HP != 0 {
 		t.Fatalf("over %v winner %v opponent HP %d, want seat 0 winning at 0 HP", v.Over, v.Winner, v.Opponent.HP)

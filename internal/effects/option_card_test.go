@@ -120,7 +120,7 @@ var optionTable = regexp.MustCompile(`\{\s*id\s*=\s*([^,}]*)`)
 // the skip, Goblin Village's summon / destroy choice, and Dragon Matriarch's hand / deck source choice. The face-down branch is not listed here:
 // it sets `card` to nil in the script, and the guard below insists on the face-up check.
 var labelOnlyOptions = map[string]bool{`"skip"`: true, `"summon"`: true, `"destroy"`: true, `"hand"`: true, `"deck"`: true,
-	`"heal"`: true, `"atk"`: true, `"fire"`: true} // EFX-062: Alchemy Furnace's mode step and Divine Crossbow's single fire step
+	`"heal"`: true, `"atk"`: true} // EFX-062: Alchemy Furnace's mode step
 
 // TestEveryNamedOptionHasCard guards the scripts structurally: in any script that reads own_field,
 // opp_field, hand_cards, deck_cards, grave_cards, revealed or spell_cards, every option table

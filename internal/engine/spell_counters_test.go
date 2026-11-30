@@ -360,6 +360,38 @@ func TestNegatedZoneActivationKeepsMark(t *testing.T) {
 	}
 }
 
+// TestNegatedZoneShotKeepsBoltsAndDealsNothing (EFX-062): a Crossbow-shaped activation that is
+// negated deals no damage and leaves the counters as they were; unanswered, it fires and resets.
+func TestNegatedZoneShotKeepsBoltsAndDealsNothing(t *testing.T) {
+	shot := func(api EffectAPI, _ PlayerID, _ Card, _ int) {
+		api.Damage(api.ZoneCounter("bolt"))
+		_ = api.SetZoneCounter("bolt", 1)
+	}
+	build := func(calls *[]string, negate bool) (*Game, *SpellSlot) {
+		g := setup(t)
+		g.effects = &zoneFake{turnStartFake: turnStartFake{hookFake: *chainFake(calls, negate)}, onZoneActivate: shot}
+		s := placeZone(g, 0, 0, zoneSpell("bow", 0, TriggerPerTurn))
+		s.Counters = map[string]int{"bolt": 3}
+		setChainTrap(g, 1, 0, chainTrap("t1"))
+		return g, s
+	}
+	var calls []string
+	g, s := build(&calls, true)
+	hp := g.hp[1]
+	mustApply(t, g, 0, "activate:zone:0")
+	mustApply(t, g, 1, "choose:trap:0")
+	if g.hp[1] != hp || s.Counters["bolt"] != 3 {
+		t.Fatalf("negated shot: HP %d (was %d) bolts %d, want untouched and 3", g.hp[1], hp, s.Counters["bolt"])
+	}
+	g, s = build(&calls, false)
+	hp = g.hp[1]
+	mustApply(t, g, 0, "activate:zone:0")
+	mustApply(t, g, 1, "choose:skip")
+	if g.hp[1] != hp-3 || s.Counters["bolt"] != 1 {
+		t.Fatalf("unanswered shot: HP %d (was %d) bolts %d, want -3 and 1", g.hp[1], hp, s.Counters["bolt"])
+	}
+}
+
 func TestZoneStateClearedOnLeave(t *testing.T) {
 	g := setup(t)
 	g.effects = &zoneFake{}
