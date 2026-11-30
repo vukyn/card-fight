@@ -11,7 +11,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const goblinVillageText = "Chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+const goblinVillageText = "Choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
 
 var (
 	villageSummon  = engine.ChoiceOption{ID: "summon", Label: "Triệu hồi Goblin từ tay", LabelEN: "Summon Goblin from hand"}

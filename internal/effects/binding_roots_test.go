@@ -11,7 +11,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const bindingRootsText = "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+const bindingRootsText = "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
 
 func TestBindingRootsTextMatchesData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")

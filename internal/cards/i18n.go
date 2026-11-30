@@ -67,7 +67,7 @@ type refSource struct {
 }
 
 // resolveLoadedRefs runs after every file is read, because a placeholder may name a card or token
-// of another file: it rejects an unknown id and rewrites the engine copies with English names.
+// of another file: it rejects an unknown id and rewrites the engine copies (what the agent reads, AGT-016) with the English twin and English names.
 func resolveLoadedRefs(pool map[string]engine.Card, meta map[string]CardMeta, tokens map[string]Token, sources []refSource) error {
 	names := make(map[string]string, len(pool)+len(tokens))
 	for id, card := range pool {
@@ -94,14 +94,26 @@ func resolveLoadedRefs(pool map[string]engine.Card, meta map[string]CardMeta, to
 		card := pool[source.id]
 		effects := make([]engine.Effect, len(card.Effects))
 		for i, effect := range card.Effects {
-			effect.Text = resolveCardRefs(effect.Text, names)
+			effect.Text = resolveCardRefs(source.loc.Effects[i].EN, names)
 			effects[i] = effect
 		}
 		if card.Effects != nil {
 			card.Effects = effects
 		}
-		card.Text = resolveCardRefs(card.Text, names)
+		if source.loc.Text != nil {
+			card.Text = resolveCardRefs(source.loc.Text.EN, names)
+		}
 		pool[source.id] = card
+		resolved := ResolvedVI{}
+		for _, text := range source.loc.Effects {
+			resolved.Effects = append(resolved.Effects, resolveCardRefs(text.VI, names))
+		}
+		if source.loc.Text != nil {
+			resolved.Text = resolveCardRefs(source.loc.Text.VI, names)
+		}
+		entry := meta[source.id]
+		entry.ViResolved = resolved
+		meta[source.id] = entry
 	}
 	return nil
 }

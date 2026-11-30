@@ -89,7 +89,7 @@ func whelpGame(t *testing.T) (*match.Match, *mcp.ClientSession) {
 func TestCountersInAgentView(t *testing.T) {
 	_, cs := whelpGame(t)
 	state, _ := call(t, cs, "get_state", nil)
-	want := `"counters":[{"kind":"growth","label":"Trưởng thành","count":2}]`
+	want := `"counters":[{"kind":"growth","label":"Growth","count":2}]`
 	if !strings.Contains(state, want) {
 		t.Fatalf("get_state lacks %s:\n%s", want, state)
 	}
@@ -104,7 +104,7 @@ func TestWhelpPrivateStepNoLeak(t *testing.T) {
 	if hv.Decision == nil || !hv.Decision.Private || hv.Decision.Decider != 0 {
 		t.Fatalf("decision %+v, want the human's private step", hv.Decision)
 	}
-	publicText := "Legendary Dragon từ tay hoặc deck"
+	publicText := "Legendary Dragon from your hand or deck"
 	results := func() map[string]string {
 		out := map[string]string{}
 		for _, tool := range []string{"get_state", "legal_actions"} {

@@ -8,7 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const battleMageText = "gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
+const battleMageText = "deal 2 damage to the opponent; this monster cannot attack that turn."
 
 // mageGame searches seeds for a game, seat 0 first with startHP life points, in which seat 0
 // summons the Battle Mage in slot 0 in stance (turn 1), seat 1 passes (turn 2), and the game

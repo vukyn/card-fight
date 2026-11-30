@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const slimeText = "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
+const slimeText = "you may Special Summon 1 Baby Slime (ATK 1 / DEF 1)."
 
 var ogre = engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5}
 

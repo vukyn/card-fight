@@ -41,7 +41,7 @@ func TestPlaceholderResolvedForEngine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := pool["slime"].Effects[0].Text, "rút 1 lá rồi Baby Slime"; got != want {
+	if got, want := pool["slime"].Effects[0].Text, "draw 1 card, then Baby Slime"; got != want {
 		t.Fatalf("engine text = %q, want %q", got, want)
 	}
 	if got, want := meta["slime"].Loc.Effects[0].VI, "rút 1 lá rồi {card:slime_token}"; got != want {
@@ -119,7 +119,7 @@ func TestPlaceholderInFieldSpellText(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := pool["blade"].Text, "+2 ATK cho Slime."; got != want {
+	if got, want := pool["blade"].Text, "+2 ATK for Slime."; got != want {
 		t.Fatalf("engine text = %q, want %q", got, want)
 	}
 	want := LocalText{VI: "+2 ATK cho {card:slime}.", EN: "+2 ATK for {card:slime}."}
@@ -155,7 +155,7 @@ tokens:
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := pool["slime"].Effects[0].Text, "Rock và Pebble"; got != want {
+	if got, want := pool["slime"].Effects[0].Text, "Rock and Pebble"; got != want {
 		t.Fatalf("engine text = %q, want %q", got, want)
 	}
 	if got, want := meta["slime"].Loc.Effects[0].EN, "{card:rock} and {card:pebble_token}"; got != want {

@@ -98,9 +98,9 @@ func TestFieldSpellCardsTextMatchesData(t *testing.T) {
 		no                       int
 	}
 	table := map[string]want{
-		"iron_sword":     {"Iron Sword", "common", "Quái được trang bị +2 ATK.", engine.SpellEquip, 23},
-		"ancient_forest": {"Ancient Forest", "rare", "Mọi quái Phe Rừng trên sân +1 ATK.", engine.SpellEnvironment, 24},
-		"gust":           {"Gust", "rare", "Phá 1 lá Phép/Bẫy trên sân.", engine.SpellInstant, 25},
+		"iron_sword":     {"Iron Sword", "common", "The equipped monster gets +2 ATK.", engine.SpellEquip, 23},
+		"ancient_forest": {"Ancient Forest", "rare", "All Forest monsters on the field get +1 ATK.", engine.SpellEnvironment, 24},
+		"gust":           {"Gust", "rare", "Destroy 1 Spell/Trap on the field.", engine.SpellInstant, 25},
 	}
 	for id, w := range table {
 		c, ok := pool[id]
@@ -277,7 +277,7 @@ func TestKnightsShieldShipped(t *testing.T) {
 	if !ok {
 		t.Fatal("knights_shield is not in the pool")
 	}
-	const text = "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
+	const text = "Equip only to a Knight monster. The equipped monster has Taunt."
 	m := meta["knights_shield"]
 	if c.Name != "Knight's Shield" || m.NameVI != "Khiên Hiệp Sĩ" || m.No != 34 || m.Rarity != "rare" || c.Faction != "knight" {
 		t.Fatalf("card %+v meta %+v", c, m)

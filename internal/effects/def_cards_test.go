@@ -29,16 +29,16 @@ func TestDefCardsTextMatchesData(t *testing.T) {
 	}
 	cases := map[string]want{
 		"saint_giong": {no: 6, name: "Saint Giong", nameVI: "Thánh Gióng", rarity: "legendary", trigger: cards.TriggerTurnStart, monster: true,
-			textVI: "+2 ATK, +2 DEF (tối đa +8).", textEN: "+2 ATK, +2 DEF (up to +8).", script: "saint_giong.lua"},
+			textVI: "+2 ATK, +2 DEF (up to +8).", textEN: "+2 ATK, +2 DEF (up to +8).", script: "saint_giong.lua"},
 		"golden_bamboo": {no: 7, name: "Golden Bamboo", nameVI: "Tre Đằng Ngà", rarity: "common", trigger: cards.TriggerCast,
-			textVI: "Một quái Phe Lạc Hồng của bạn +3 ATK lượt này; +5 thay vì +3 nếu quái đó không có trang bị.",
+			textVI: "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment.",
 			textEN: "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment.", script: "golden_bamboo.lua"},
 		"fifty_mountains_fifty_sea": {no: 8, name: "Fifty Up, Fifty Down", nameVI: "50 Lên Non, 50 Xuống Biển", rarity: "epic", trigger: cards.TriggerCast,
-			textVI: "Chia quái của bạn làm 2 nhóm: nhóm lên non chuyển thế Phòng thủ, +3 DEF đến hết lượt đối thủ; nhóm xuống biển +2 ATK lượt này.",
+			textVI: "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn.",
 			textEN: "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn.",
 			script: "fifty_mountains_fifty_sea.lua"},
 		"rising_mountain": {no: 9, name: "Rising Mountain", nameVI: "Núi Dâng", rarity: "rare", trigger: cards.TriggerAttacked, isTrap: true,
-			textVI: "Khi quái của bạn bị tấn công: quái đó +3 DEF trong trận. Nếu là Sơn Tinh: huỷ đòn tấn công.",
+			textVI: "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack.",
 			textEN: "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack.", script: "rising_mountain.lua"},
 	}
 	for id, w := range cases {

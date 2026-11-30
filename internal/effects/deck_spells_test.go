@@ -20,8 +20,8 @@ func TestDeckSpellsData(t *testing.T) {
 		id, name, vi, text string
 		no                 int
 	}{
-		{"grave_calling", "Grave Calling", "Chiêu Hồn", "Chọn 1 quái trong deck của bạn, đưa xuống mộ.", 59},
-		{"wayfinding", "Wayfinding", "Dò Đường", "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay.", 60},
+		{"grave_calling", "Grave Calling", "Chiêu Hồn", "Choose 1 monster in your deck and send it to the graveyard.", 59},
+		{"wayfinding", "Wayfinding", "Dò Đường", "Choose 1 Environment card in your deck and add it to your hand.", 60},
 	} {
 		card, m := pool[c.id], meta[c.id]
 		if card.Name != c.name || m.NameVI != c.vi || m.No != c.no || m.Rarity != "common" || card.Faction != "" ||

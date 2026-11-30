@@ -22,7 +22,7 @@ func TestGoblinDrummerData(t *testing.T) {
 		c.ATK != 1 || c.DEF != 2 || c.Cost != (engine.Cost{}) || !r.Handles("goblin_drummer") {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerTurnStart, Text: "Gây 1 sát thương cho đối thủ."}}
+	want := []engine.Effect{{Trigger: cards.TriggerTurnStart, Text: "Deal 1 damage to the opponent."}}
 	if len(c.Effects) != 1 || c.Effects[0] != want[0] {
 		t.Fatalf("effects %+v, want %+v", c.Effects, want)
 	}

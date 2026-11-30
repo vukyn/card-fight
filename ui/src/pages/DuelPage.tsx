@@ -97,7 +97,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	}, [loadCounters]);
 
 	// Cards, keywords, factions and counters follow the language settings; `legal` and the agent's text do not.
-	const { keywords, factions, ctx } = useLocale(catalog, rawKeywords, rawFactions, counters);
+	const { keywords, factions, ctx, cards: shownCatalog } = useLocale(catalog, rawKeywords, rawFactions, counters);
 
 	const { state, play, restart, sendChat, setChatEnabled, link, gone, replay } = useMatch(matchId, deps);
 	const shownView = replay.shown.view;
@@ -323,7 +323,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
 			<DecisionDialog
 				decision={myDecision}
-				catalog={catalog}
+				catalog={shownCatalog}
 				keywords={keywords}
 				factions={factions}
 				onChoose={(id) => {

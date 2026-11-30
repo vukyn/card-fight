@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	wolfPupText    = "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
-	stoneGolemText = `Triệu hồi ĐB 2 token "Rubble" 0/2 ở thế Phòng thủ (nếu còn ô trống).`
+	wolfPupText    = "Special Summon another Wolf Pup from your deck."
+	stoneGolemText = `Special Summon 2 "Rubble" tokens (0/2) in defense stance (if slots are free).`
 )
 
 // TestWolfGolemTextMatchesData is the anti-drift guard for the card data: one Bị phá effect

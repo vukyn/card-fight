@@ -23,12 +23,12 @@ func TestLacHongWaveData(t *testing.T) {
 	}
 	cases := map[string]want{
 		"lac_viet_warrior":    {1, 4, 2, "common", "", ""},
-		"coconut_boy":         {2, 0, 4, "common", "Rút 1 lá.", ""},
-		"mai_an_tiem":         {3, 1, 3, "common", "Nếu lượt này không tấn công, rút 1 lá.", ""},
-		"square_rice_cake":    {4, 0, 0, "common", "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu.", engine.CardTypeSpell},
-		"hung_kings_offering": {5, 0, 0, "rare", "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá.", engine.CardTypeSpell},
-		"lac_lord":            {34, 2, 3, "common", "+1 ATK cho mỗi token trên sân của bạn.", ""},
-		"bo_chinh":            {35, 1, 2, "common", "Token của bạn +1 ATK.", ""},
+		"coconut_boy":         {2, 0, 4, "common", "Draw 1 card.", ""},
+		"mai_an_tiem":         {3, 1, 3, "common", "If it did not attack this turn, draw 1 card.", ""},
+		"square_rice_cake":    {4, 0, 0, "common", "Heal 3 HP, draw 1 card. Use only while you are below full HP.", engine.CardTypeSpell},
+		"hung_kings_offering": {5, 0, 0, "rare", "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card.", engine.CardTypeSpell},
+		"lac_lord":            {34, 2, 3, "common", "+1 ATK for each token on your field.", ""},
+		"bo_chinh":            {35, 1, 2, "common", "Your tokens get +1 ATK.", ""},
 	}
 	for id, w := range cases {
 		c, m := pool[id], meta[id]

@@ -11,7 +11,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const goblinQueenText = `Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.`
+const goblinQueenText = `Special Summon 1 Goblin monster (except King, Queen) from your hand.`
 
 // queenFillers is how many Ogres sit at the bottom of the Queen deck: one for each draw of
 // turns 3, 5 and 7.

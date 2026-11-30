@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	archerAttackText = "quái bị tấn công −3 DEF trong trận này."
-	darkElfGraveText = "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ."
+	archerAttackText = "the attacked monster gets −3 DEF for this battle."
+	darkElfGraveText = "pay 3 HP, Special Summon this card from your graveyard in defense stance."
 )
 
 // elfGame searches seeds for a game, seat 0 first with startHP life points, whose moves all

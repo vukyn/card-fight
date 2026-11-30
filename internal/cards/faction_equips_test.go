@@ -32,12 +32,12 @@ func shippedEquip(t *testing.T, id, name, nameVI, rarity, text string, no int, e
 
 func TestDragonScaleArmorLoaded(t *testing.T) {
 	shippedEquip(t, "dragon_scale_armor", "Dragon Scale Armor", "Giáp Vảy Rồng", "rare",
-		"Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1).", 39,
+		"Equip only to a Dragon monster. The equipped monster has Undying (1).", 39,
 		engine.EquipStats{Undying: 1, Faction: "dragon"})
 }
 
 func TestGoblinAxeLoaded(t *testing.T) {
 	shippedEquip(t, "goblin_axe", "Goblin Axe", "Rìu Goblin", "common",
-		"Chỉ gắn cho quái Phe Goblin. +2 ATK.", 41,
+		"Equip only to a Goblin monster. +2 ATK.", 41,
 		engine.EquipStats{ATK: 2, Faction: "goblin"})
 }

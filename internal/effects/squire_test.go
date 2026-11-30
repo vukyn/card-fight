@@ -9,9 +9,9 @@ import (
 )
 
 const (
-	squireTurnEndText = "Nếu lượt này không tấn công: +1 counter Thiện (tối đa 2)."
-	squireKillText    = "+1 counter Ác (tối đa 2)."
-	squirePerTurnText = "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck."
+	squireTurnEndText = "If it did not attack this turn: +1 Good counter (max 2)."
+	squireKillText    = "+1 Evil counter (max 2)."
+	squirePerTurnText = "With 2 Good or 2 Evil counters: sacrifice this card, Special Summon Elite Swordsman (Good) or Dark Knight (Evil) from your hand or deck."
 )
 
 // squireDeck is seat 0's deck: a Squire, two Elite Swordsmen, two Dark Knights and Ogres to

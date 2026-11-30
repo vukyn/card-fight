@@ -19,7 +19,7 @@ func TestDeclarationOfWarData(t *testing.T) {
 	if c.Name != "Declaration of War" || m.NameVI != "Lời Tuyên Chiến" || m.No != 52 || m.Rarity != "rare" || c.Faction != "knight" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."}}
+	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: "Choose 1 of your Knight monsters: it can attack 1 more time this turn."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "declaration_of_war.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

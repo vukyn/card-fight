@@ -17,7 +17,7 @@ import (
 	"github.com/vukyn/card-fight/internal/match"
 )
 
-const slimeText = "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
+const slimeText = "you may Special Summon 1 Baby Slime (ATK 1 / DEF 1)."
 
 // slimeDecks returns a match with the real Slime script: slimeSeat's deck is Slimes, the
 // other seat's is Ogres. Every card has its own plain name (JSON escapes "<" and ">",

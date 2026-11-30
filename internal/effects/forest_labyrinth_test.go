@@ -7,7 +7,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const forestLabyrinthText = "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
+const forestLabyrinthText = "Lasts up to 3 turns. While this card is on the field, the opponent's monsters cannot attack. Each of your End phases: lose 3 HP."
 
 func TestForestLabyrinthData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")

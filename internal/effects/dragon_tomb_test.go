@@ -19,7 +19,7 @@ func TestDragonTombData(t *testing.T) {
 	if c.Name != "Dragon Tomb" || m.NameVI != "Long Mộ" || m.No != 48 || m.Rarity != "rare" || c.Faction != "dragon" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
-	want := []engine.Effect{{Trigger: "cast", Text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."}}
+	want := []engine.Effect{{Trigger: "cast", Text: "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "dragon_tomb.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

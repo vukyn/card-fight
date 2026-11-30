@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	knightAttackText  = "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
-	knightPerTurnText = "trả 2 HP: được tấn công thêm 1 lần."
+	knightAttackText  = "the attacked monster gets −2 ATK / −2 DEF for that battle."
+	knightPerTurnText = "pay 2 HP: it can attack 1 more time."
 )
 
 var (

@@ -102,7 +102,7 @@ func TestAuraCardsTextMatchesData(t *testing.T) {
 			}
 		}
 	}
-	if c := pool["ruyi_jingu_bang"]; c.Text != "Chỉ gắn cho quái Phe Tây Du: +2 ATK; gắn cho Tôn Ngộ Không thì +4 ATK." ||
+	if c := pool["ruyi_jingu_bang"]; c.Text != "Only for Journey West monsters: +2 ATK; on Sun Wukong, +4 ATK." ||
 		c.Equip.Bonus == nil || c.Equip.Bonus.Name != "Sun Wukong" || c.Equip.Bonus.ATK != 2 {
 		t.Errorf("ruyi text %q equip %+v", c.Text, c.Equip)
 	}

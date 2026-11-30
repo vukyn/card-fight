@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	whelpKillText    = "+1 counter Trưởng thành (tối đa 2)."
-	whelpPerTurnText = "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck."
+	whelpKillText    = "+1 Growth counter (max 2)."
+	whelpPerTurnText = "With 2 Growth counters: sacrifice this card, Special Summon Legendary Dragon from your hand or deck."
 )
 
 // victim is seat 1's whole deck in the counter games: a 1/1 that any attacker kills.
@@ -161,7 +161,7 @@ func TestWhelpCountersFromKills(t *testing.T) {
 		t.Fatalf("after 3 kills %v", got)
 	}
 	u := g.View(0).Me.Field[0]
-	if u.CounterView[0].Label != "Trưởng thành" {
+	if u.CounterView[0].Label != "Growth" {
 		t.Fatalf("label %q", u.CounterView[0].Label)
 	}
 	if l.text() != "" {

@@ -19,7 +19,7 @@ func TestEquipWithTriggerLoaded(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := pool["x"]
-	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: TriggerEquipDestroyed, Text: "hồi 4 HP."}}) || c.Equip.Faction != "forest" || c.Equip.ATK != 0 {
+	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: TriggerEquipDestroyed, Text: "en"}}) || c.Equip.Faction != "forest" || c.Equip.ATK != 0 {
 		t.Fatalf("card = %+v", c)
 	}
 }

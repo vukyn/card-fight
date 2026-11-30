@@ -4,7 +4,7 @@
       "id": "ancient_forest",
       "name": "Ancient Forest",
       "effects": [],
-      "text": "Mọi quái Phe Rừng trên sân +1 ATK."
+      "text": "All Forest monsters on the field get +1 ATK."
     },
     {
       "id": "ancient_guardian",
@@ -18,7 +18,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó."
+          "text": "If the target is one of your Dragon monsters, the attacking monster gets −3 ATK for that battle."
         }
       ],
       "text": ""
@@ -27,7 +27,7 @@
       "id": "arcane_ward",
       "name": "Arcane Ward",
       "effects": [],
-      "text": "Quái được gắn không bị phá huỷ bởi hiệu ứng."
+      "text": "The equipped monster cannot be destroyed by effects."
     },
     {
       "id": "baby_goblin",
@@ -35,7 +35,7 @@
       "effects": [
         {
           "trigger": "summoned",
-          "text": "Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck."
+          "text": "Special Summon another Baby Goblin from your hand or deck."
         }
       ],
       "text": ""
@@ -46,7 +46,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
+          "text": "deal 2 damage to the opponent; this monster cannot attack that turn."
         }
       ],
       "text": ""
@@ -57,7 +57,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+          "text": "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
         }
       ],
       "text": ""
@@ -68,7 +68,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chỉ dùng trong Main 1. Trả 5 HP: Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái. Lượt này bạn không được vào Battle phase."
+          "text": "Use only in Main 1. Pay 5 HP: Special Summon 1 monster from your graveyard; then you may pay 5 more HP to Special Summon 1 more monster. You cannot enter the Battle phase this turn."
         }
       ],
       "text": ""
@@ -79,7 +79,7 @@
       "effects": [
         {
           "trigger": "on_field",
-          "text": "Token của bạn +1 ATK."
+          "text": "Your tokens get +1 ATK."
         }
       ],
       "text": ""
@@ -94,7 +94,7 @@
         },
         {
           "trigger": "on_field",
-          "text": "Thiết Phiến Công Chúa và Hồng Hài Nhi của bạn +2 ATK."
+          "text": "Your Princess Iron Fan and Red Boy get +2 ATK."
         }
       ],
       "text": ""
@@ -105,7 +105,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Phá huỷ toàn bộ quái trên sân."
+          "text": "Destroy all monsters on the field."
         }
       ],
       "text": ""
@@ -116,7 +116,7 @@
       "effects": [
         {
           "trigger": "attack",
-          "text": "quái bị tấn công −3 DEF trong trận đó."
+          "text": "the attacked monster gets −3 DEF for that battle."
         }
       ],
       "text": ""
@@ -133,7 +133,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "Rút 1 lá."
+          "text": "Draw 1 card."
         }
       ],
       "text": ""
@@ -144,7 +144,7 @@
       "effects": [
         {
           "trigger": "from_graveyard",
-          "text": "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ."
+          "text": "pay 3 HP, Special Summon this card from your graveyard in defense stance."
         }
       ],
       "text": ""
@@ -155,11 +155,11 @@
       "effects": [
         {
           "trigger": "attack",
-          "text": "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+          "text": "the attacked monster gets −2 ATK / −2 DEF for that battle."
         },
         {
           "trigger": "per_turn",
-          "text": "trả 2 HP: được tấn công thêm 1 lần."
+          "text": "pay 2 HP: it can attack 1 more time."
         }
       ],
       "text": ""
@@ -170,7 +170,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
+          "text": "Choose 1 of your Knight monsters: it can attack 1 more time this turn."
         }
       ],
       "text": ""
@@ -181,7 +181,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "Triệu hồi ĐB Dragon Whelp từ tay hoặc deck."
+          "text": "Special Summon Dragon Whelp from your hand or deck."
         }
       ],
       "text": ""
@@ -192,7 +192,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chọn 1 Dragon Whelp của bạn: +1 Trưởng thành."
+          "text": "Choose 1 Dragon Whelp you control: +1 Growth counter."
         }
       ],
       "text": ""
@@ -203,7 +203,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ."
+          "text": "Special Summon 1 Dragon Egg from your hand or deck in defense stance."
         }
       ],
       "text": ""
@@ -212,13 +212,13 @@
       "id": "dragon_sanctuary",
       "name": "Dragon Sanctuary",
       "effects": [],
-      "text": "Mọi quái Phe Rồng trên sân +1 ATK. Dragon Egg của bạn tính là 2 vật hiến tế."
+      "text": "All Dragon monsters on the field get +1 ATK. Your Dragon Egg counts as 2 sacrifices."
     },
     {
       "id": "dragon_scale_armor",
       "name": "Dragon Scale Armor",
       "effects": [],
-      "text": "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
+      "text": "Equip only to a Dragon monster. The equipped monster has Undying (1)."
     },
     {
       "id": "dragon_tomb",
@@ -226,7 +226,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
+          "text": "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."
         }
       ],
       "text": ""
@@ -237,11 +237,11 @@
       "effects": [
         {
           "trigger": "kill",
-          "text": "+1 counter Trưởng thành (tối đa 2)."
+          "text": "+1 Growth counter (max 2)."
         },
         {
           "trigger": "per_turn",
-          "text": "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck."
+          "text": "With 2 Growth counters: sacrifice this card, Special Summon Legendary Dragon from your hand or deck."
         }
       ],
       "text": ""
@@ -252,7 +252,7 @@
       "effects": [
         {
           "trigger": "attack",
-          "text": "quái bị tấn công −3 DEF trong trận này."
+          "text": "the attacked monster gets −3 DEF for this battle."
         }
       ],
       "text": ""
@@ -263,11 +263,11 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck."
+          "text": "Special Summon 1 Squire from your hand, graveyard or deck."
         },
         {
           "trigger": "on_field",
-          "text": "+1 ATK cho mọi quái khác của bạn."
+          "text": "+1 ATK to all your other monsters."
         }
       ],
       "text": ""
@@ -278,11 +278,11 @@
       "effects": [
         {
           "trigger": "summoned",
-          "text": "Đặt 1 token Celestial Hound vào ô trống."
+          "text": "Place 1 Celestial Hound token on an empty slot."
         },
         {
           "trigger": "attack",
-          "text": "Quái bị tấn công −3 DEF trong trận đó."
+          "text": "The attacked monster gets −3 DEF for that battle."
         }
       ],
       "text": ""
@@ -293,7 +293,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chia quái của bạn làm 2 nhóm: nhóm lên non chuyển thế Phòng thủ, +3 DEF đến hết lượt đối thủ; nhóm xuống biển +2 ATK lượt này."
+          "text": "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn."
         }
       ],
       "text": ""
@@ -304,7 +304,7 @@
       "effects": [
         {
           "trigger": "kill",
-          "text": "gây 2 sát thương cho đối thủ."
+          "text": "deal 2 damage to the opponent."
         }
       ],
       "text": ""
@@ -315,7 +315,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+          "text": "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
         }
       ],
       "text": ""
@@ -326,10 +326,10 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Hồi 2 HP."
+          "text": "Heal 2 HP."
         }
       ],
-      "text": "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: hồi 2 HP."
+      "text": "All Journey West monsters on the field get +1 ATK. Once per Turn: heal 2 HP."
     },
     {
       "id": "flowing_sand_river",
@@ -337,7 +337,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "chuyển đòn sang Sha Wujing của bạn."
+          "text": "move the attack to your Sha Wujing."
         }
       ],
       "text": ""
@@ -348,7 +348,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "hồi 2 HP."
+          "text": "heal 2 HP."
         }
       ],
       "text": ""
@@ -359,7 +359,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "hiến tế lá này, hồi 4 HP."
+          "text": "sacrifice this card, heal 4 HP."
         }
       ],
       "text": ""
@@ -368,7 +368,7 @@
       "id": "forest_labyrinth",
       "name": "Forest Labyrinth",
       "effects": [],
-      "text": "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
+      "text": "Lasts up to 3 turns. While this card is on the field, the opponent's monsters cannot attack. Each of your End phases: lose 3 HP."
     },
     {
       "id": "forest_rain",
@@ -376,7 +376,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Hồi 4 HP."
+          "text": "Heal 4 HP."
         }
       ],
       "text": ""
@@ -387,7 +387,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Lật 3 lá trên cùng deck của bạn cho cả hai bên xem. Bạn có thể chọn 1 lá trong đó đưa lên tay; xào các lá còn lại vào deck."
+          "text": "Reveal the top 3 cards of your deck to both players. You may add 1 of them to your hand; shuffle the rest into your deck."
         }
       ],
       "text": ""
@@ -396,7 +396,7 @@
       "id": "goblin_axe",
       "name": "Goblin Axe",
       "effects": [],
-      "text": "Chỉ gắn cho quái Phe Goblin. +2 ATK."
+      "text": "Equip only to a Goblin monster. +2 ATK."
     },
     {
       "id": "goblin_drummer",
@@ -404,7 +404,7 @@
       "effects": [
         {
           "trigger": "turn_start",
-          "text": "Gây 1 sát thương cho đối thủ."
+          "text": "Deal 1 damage to the opponent."
         }
       ],
       "text": ""
@@ -415,7 +415,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
+          "text": "sacrifice 1 of your other Goblin monsters, draw 1 card."
         }
       ],
       "text": ""
@@ -426,7 +426,7 @@
       "effects": [
         {
           "trigger": "on_field",
-          "text": "+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn."
+          "text": "+1 ATK for each other Goblin monster on your field."
         }
       ],
       "text": ""
@@ -437,7 +437,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay."
+          "text": "Special Summon 1 Goblin monster (except King, Queen) from your hand."
         }
       ],
       "text": ""
@@ -448,7 +448,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ."
+          "text": "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance."
         }
       ],
       "text": ""
@@ -459,7 +459,7 @@
       "effects": [
         {
           "trigger": "graveyard",
-          "text": "rút 1 lá."
+          "text": "draw 1 card."
         }
       ],
       "text": ""
@@ -470,7 +470,7 @@
       "effects": [
         {
           "trigger": "opp_summon",
-          "text": "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay."
+          "text": "that monster returns to its owner's hand. If you have a Goblin monster on the field, destroy it instead of returning it."
         }
       ],
       "text": ""
@@ -481,10 +481,10 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+          "text": "Choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
         }
       ],
-      "text": "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+      "text": "Once per Turn, choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
     },
     {
       "id": "goblin_warrior",
@@ -498,7 +498,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Một quái Phe Lạc Hồng của bạn +3 ATK lượt này; +5 thay vì +3 nếu quái đó không có trang bị."
+          "text": "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment."
         }
       ],
       "text": ""
@@ -509,7 +509,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chọn 1 quái trong deck của bạn, đưa xuống mộ."
+          "text": "Choose 1 monster in your deck and send it to the graveyard."
         }
       ],
       "text": ""
@@ -520,7 +520,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn."
+          "text": "Special Summon 1 Journey West monster from your graveyard."
         }
       ],
       "text": ""
@@ -531,11 +531,11 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "Lượt này, quái của bạn không bị phá huỷ."
+          "text": "This turn, your monsters cannot be destroyed."
         },
         {
           "trigger": "opp_effect",
-          "text": "Lượt này, quái của bạn không bị phá huỷ."
+          "text": "This turn, your monsters cannot be destroyed."
         }
       ],
       "text": ""
@@ -546,7 +546,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Phá 1 lá Phép/Bẫy trên sân."
+          "text": "Destroy 1 Spell/Trap on the field."
         }
       ],
       "text": ""
@@ -557,10 +557,10 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Đặt 1 token Heavenly Guard vào ô trống."
+          "text": "Place 1 Heavenly Guard token on an empty slot."
         }
       ],
-      "text": "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: đặt 1 token Heavenly Guard vào ô trống."
+      "text": "All Journey West monsters on the field get +1 ATK. Once per Turn: place 1 Heavenly Guard token on an empty slot."
     },
     {
       "id": "heavenly_soldier",
@@ -574,7 +574,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "nếu đối thủ đánh thẳng vào bạn, huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó."
+          "text": "if the opponent attacks you directly, cancel the attack. If the attacking monster has Flying, destroy it."
         }
       ],
       "text": ""
@@ -585,7 +585,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá."
+          "text": "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card."
         }
       ],
       "text": ""
@@ -594,7 +594,7 @@
       "id": "iron_sword",
       "name": "Iron Sword",
       "effects": [],
-      "text": "Quái được trang bị +2 ATK."
+      "text": "The equipped monster gets +2 ATK."
     },
     {
       "id": "jade_emperor",
@@ -602,7 +602,7 @@
       "effects": [
         {
           "trigger": "summoned",
-          "text": "có thể Triệu hồi ĐB Erlang Shen hoặc Nezha từ tay hoặc deck."
+          "text": "you may Special Summon Erlang Shen or Nezha from your hand or deck."
         }
       ],
       "text": ""
@@ -613,11 +613,11 @@
       "effects": [
         {
           "trigger": "attack",
-          "text": "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
+          "text": "the attacked monster gets −2 ATK / −2 DEF for that battle."
         },
         {
           "trigger": "on_field",
-          "text": "+1 ATK cho mọi quái khác của bạn."
+          "text": "+1 ATK to all your other monsters."
         }
       ],
       "text": ""
@@ -628,7 +628,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chọn 1 Squire của bạn: +1 counter Thiện hoặc Ác."
+          "text": "Choose 1 Squire you control: +1 Good or Evil counter."
         }
       ],
       "text": ""
@@ -639,7 +639,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó (kể cả khi đối thủ đánh thẳng)."
+          "text": "choose 1 of your other Knight monsters as the new target of that attack (even when the opponent attacks directly)."
         }
       ],
       "text": ""
@@ -650,7 +650,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "Triệu hồi ĐB 1 Squire từ deck."
+          "text": "Special Summon 1 Squire from your deck."
         }
       ],
       "text": ""
@@ -659,7 +659,7 @@
       "id": "knights_shield",
       "name": "Knight's Shield",
       "effects": [],
-      "text": "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
+      "text": "Equip only to a Knight monster. The equipped monster has Taunt."
     },
     {
       "id": "lac_lord",
@@ -667,7 +667,7 @@
       "effects": [
         {
           "trigger": "on_field",
-          "text": "+1 ATK cho mỗi token trên sân của bạn."
+          "text": "+1 ATK for each token on your field."
         }
       ],
       "text": ""
@@ -695,7 +695,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Bỏ 1 lá trên tay, rồi rút 2 lá."
+          "text": "Discard 1 card from your hand, then draw 2 cards."
         }
       ],
       "text": ""
@@ -706,7 +706,7 @@
       "effects": [
         {
           "trigger": "turn_end",
-          "text": "Nếu lượt này không tấn công, rút 1 lá."
+          "text": "If it did not attack this turn, draw 1 card."
         }
       ],
       "text": ""
@@ -717,7 +717,7 @@
       "effects": [
         {
           "trigger": "graveyard",
-          "text": "Rút 1 lá."
+          "text": "Draw 1 card."
         }
       ],
       "text": ""
@@ -728,7 +728,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Trả 2 HP, đánh thêm 1 lần."
+          "text": "Pay 2 HP to attack one more time."
         }
       ],
       "text": ""
@@ -739,7 +739,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Hồi 4 HP. Nếu Sun Wukong có trên sân của bạn: rút 2 lá."
+          "text": "Heal 4 HP. If Sun Wukong is on your field: draw 2 cards."
         }
       ],
       "text": ""
@@ -767,7 +767,7 @@
       "effects": [
         {
           "trigger": "ally_battle_destroyed",
-          "text": "quái đã phá nó cũng bị phá."
+          "text": "the monster that destroyed it is destroyed too."
         }
       ],
       "text": ""
@@ -789,7 +789,7 @@
       "effects": [
         {
           "trigger": "kill",
-          "text": "Gây 2 sát thương cho đối thủ."
+          "text": "Deal 2 damage to the opponent."
         }
       ],
       "text": ""
@@ -800,7 +800,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "Khi quái của bạn bị tấn công: quái đó +3 DEF trong trận. Nếu là Sơn Tinh: huỷ đòn tấn công."
+          "text": "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack."
         }
       ],
       "text": ""
@@ -809,7 +809,7 @@
       "id": "ruyi_jingu_bang",
       "name": "Ruyi Jingu Bang",
       "effects": [],
-      "text": "Chỉ gắn cho quái Phe Tây Du: +2 ATK; gắn cho Tôn Ngộ Không thì +4 ATK."
+      "text": "Only for Journey West monsters: +2 ATK; on Sun Wukong, +4 ATK."
     },
     {
       "id": "saint_giong",
@@ -817,7 +817,7 @@
       "effects": [
         {
           "trigger": "turn_start",
-          "text": "+2 ATK, +2 DEF (tối đa +8)."
+          "text": "+2 ATK, +2 DEF (up to +8)."
         }
       ],
       "text": ""
@@ -828,7 +828,7 @@
       "effects": [
         {
           "trigger": "opp_effect",
-          "text": "nếu đó là quái, vô hiệu hoá."
+          "text": "if it is a monster, negate it."
         }
       ],
       "text": ""
@@ -839,10 +839,10 @@
       "effects": [
         {
           "trigger": "equip_destroyed",
-          "text": "hồi 4 HP."
+          "text": "heal 4 HP."
         }
       ],
-      "text": "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
+      "text": "Equip only to a Forest monster. When the equipped monster is destroyed: heal 4 HP."
     },
     {
       "id": "seventy_two_transformations",
@@ -850,7 +850,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn."
+          "text": "if the attacked monster is a Journey West monster, cancel the attack."
         }
       ],
       "text": ""
@@ -861,7 +861,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "Rút 1 lá."
+          "text": "Draw 1 card."
         }
       ],
       "text": ""
@@ -878,7 +878,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
+          "text": "you may Special Summon 1 Baby Slime (ATK 1 / DEF 1)."
         }
       ],
       "text": ""
@@ -889,7 +889,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu."
+          "text": "Heal 3 HP, draw 1 card. Use only while you are below full HP."
         }
       ],
       "text": ""
@@ -900,15 +900,15 @@
       "effects": [
         {
           "trigger": "turn_end",
-          "text": "Nếu lượt này không tấn công: +1 counter Thiện (tối đa 2)."
+          "text": "If it did not attack this turn: +1 Good counter (max 2)."
         },
         {
           "trigger": "kill",
-          "text": "+1 counter Ác (tối đa 2)."
+          "text": "+1 Evil counter (max 2)."
         },
         {
           "trigger": "per_turn",
-          "text": "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck."
+          "text": "With 2 Good or 2 Evil counters: sacrifice this card, Special Summon Elite Swordsman (Good) or Dark Knight (Evil) from your hand or deck."
         }
       ],
       "text": ""
@@ -919,7 +919,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "Triệu hồi ĐB 2 token \"Rubble\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+          "text": "Special Summon 2 \"Rubble\" tokens (0/2) in defense stance (if slots are free)."
         }
       ],
       "text": ""
@@ -930,7 +930,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Đặt 1 token Monkey Clone vào ô trống."
+          "text": "Place 1 Monkey Clone token on an empty slot."
         }
       ],
       "text": ""
@@ -941,7 +941,7 @@
       "effects": [
         {
           "trigger": "heal",
-          "text": "đối thủ mất số HP bằng số HP bạn vừa hồi."
+          "text": "the opponent loses HP equal to the HP you just healed."
         }
       ],
       "text": ""
@@ -952,7 +952,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "hiến tế 1 quái khác của bạn, rút 2 lá."
+          "text": "sacrifice 1 of your other monsters, draw 2 cards."
         }
       ],
       "text": ""
@@ -963,7 +963,7 @@
       "effects": [
         {
           "trigger": "on_field",
-          "text": "Tôn Ngộ Không, Trư Bát Giới, Sa Tăng của bạn +2 ATK."
+          "text": "Your Sun Wukong, Zhu Bajie and Sha Wujing get +2 ATK."
         }
       ],
       "text": ""
@@ -974,7 +974,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "đối thủ mất 2 HP."
+          "text": "the opponent loses 2 HP."
         }
       ],
       "text": ""
@@ -985,7 +985,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+          "text": "sacrifice 1 of your other monsters, heal HP equal to its DEF."
         }
       ],
       "text": ""
@@ -996,7 +996,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ."
+          "text": "cancel that attack; the attacking monster switches to defense stance."
         }
       ],
       "text": ""
@@ -1007,7 +1007,7 @@
       "effects": [
         {
           "trigger": "per_turn",
-          "text": "Hiến tế quái này, rút 2 lá."
+          "text": "Sacrifice this monster, draw 2 cards."
         }
       ],
       "text": ""
@@ -1018,11 +1018,11 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "Lượt này, bạn không nhận sát thương."
+          "text": "This turn, you take no damage."
         },
         {
           "trigger": "opp_effect",
-          "text": "Lượt này, bạn không nhận sát thương."
+          "text": "This turn, you take no damage."
         }
       ],
       "text": ""
@@ -1033,7 +1033,7 @@
       "effects": [
         {
           "trigger": "cast",
-          "text": "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
+          "text": "Choose 1 Environment card in your deck and add it to your hand."
         }
       ],
       "text": ""
@@ -1044,7 +1044,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "có thể Triệu hồi ĐB 1 White Bone Demon từ deck."
+          "text": "you may Special Summon 1 White Bone Demon from your deck."
         }
       ],
       "text": ""
@@ -1061,7 +1061,7 @@
       "effects": [
         {
           "trigger": "destroyed",
-          "text": "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
+          "text": "Special Summon another Wolf Pup from your deck."
         }
       ],
       "text": ""
@@ -1072,7 +1072,7 @@
       "effects": [
         {
           "trigger": "turn_end",
-          "text": "Nếu lượt này không tấn công, hồi 2 HP."
+          "text": "If it did not attack this turn, heal 2 HP."
         }
       ],
       "text": ""

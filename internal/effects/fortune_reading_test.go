@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const fortuneReadingText = "Lật 3 lá trên cùng deck của bạn cho cả hai bên xem. Bạn có thể chọn 1 lá trong đó đưa lên tay; xào các lá còn lại vào deck."
+const fortuneReadingText = "Reveal the top 3 cards of your deck to both players. You may add 1 of them to your hand; shuffle the rest into your deck."
 
 // TestFortuneReadingData pins Fortune Reading / Bói Vận Mệnh (EFX-055 card 11).
 func TestFortuneReadingData(t *testing.T) {

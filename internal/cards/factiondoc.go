@@ -92,7 +92,7 @@ func renderFactionBlock(cards []engine.Card, pool map[string]engine.Card, meta m
 			fmt.Fprintf(&out, "| %d | %s | %s | %s |\n", cardMeta.No,
 				escapeCell(fmt.Sprintf("%s / %s (`%s`)", card.Name, cardMeta.NameVI, card.ID)),
 				escapeCell(factionDocTypeCell(card, cardMeta)),
-				escapeCell(factionDocEffectCell(card)))
+				escapeCell(factionDocEffectCell(card, cardMeta)))
 		}
 		out.WriteString("\n" + factionDocCounts(list, meta) + "\n")
 	}
@@ -187,7 +187,9 @@ func conditionLabel(id string) string {
 	return id
 }
 
-func factionDocEffectCell(card engine.Card) string {
+// factionDocEffectCell reads the Vietnamese twin (AGT-016: the engine copy is English); a card
+// without one keeps its engine text.
+func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	var parts []string
 	if card.Taunt {
 		parts = append(parts, keywordLabel("taunt")+".")
@@ -225,11 +227,19 @@ func factionDocEffectCell(card engine.Card) string {
 		}
 		parts = append(parts, fmt.Sprintf("+%d ATK cho %s.", card.Environment.ATK, target))
 	}
-	for _, effect := range card.Effects {
-		parts = append(parts, keywordLabel(effect.Trigger)+": "+effect.Text)
+	for i, effect := range card.Effects {
+		text := effect.Text
+		if len(meta.ViResolved.Effects) == len(card.Effects) {
+			text = meta.ViResolved.Effects[i]
+		}
+		parts = append(parts, keywordLabel(effect.Trigger)+": "+text)
 	}
 	if len(card.Effects) == 0 && card.Text != "" {
-		parts = append(parts, card.Text)
+		text := card.Text
+		if meta.ViResolved.Text != "" {
+			text = meta.ViResolved.Text
+		}
+		parts = append(parts, text)
 	}
 	if len(parts) == 0 {
 		return "—"

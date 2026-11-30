@@ -8,7 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const ancientOathText = "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó."
+const ancientOathText = "If the target is one of your Dragon monsters, the attacking monster gets −3 ATK for that battle."
 
 var (
 	// dragonling is a Dragon wall: a 4 ATK raider beats its 3 DEF, a 1 ATK one does not.

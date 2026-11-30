@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	eliteDestroyedText = "Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck."
-	eliteOnFieldText   = "+1 ATK cho mọi quái khác của bạn."
+	eliteDestroyedText = "Special Summon 1 Squire from your hand, graveyard or deck."
+	eliteOnFieldText   = "+1 ATK to all your other monsters."
 )
 
 // brute is seat 1's card in the Elite games: a 9/9 that beats the 6 ATK Elite.

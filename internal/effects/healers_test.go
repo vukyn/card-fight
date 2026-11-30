@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	forestGuardianText = "hiến tế lá này, hồi 4 HP."
-	treantText         = "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+	forestGuardianText = "sacrifice this card, heal 4 HP."
+	treantText         = "sacrifice 1 of your other monsters, heal HP equal to its DEF."
 )
 
 // payer is a plain unit that costs hp HP to summon, so a game reaches seat 0's Main 1 with its

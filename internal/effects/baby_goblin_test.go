@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const babyGoblinText = "Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck."
+const babyGoblinText = "Special Summon another Baby Goblin from your hand or deck."
 
 // TestBabyGoblinTextMatchesData is the anti-drift guard for the card's data (EFX-039).
 func TestBabyGoblinTextMatchesData(t *testing.T) {

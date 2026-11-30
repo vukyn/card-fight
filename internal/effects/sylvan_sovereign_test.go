@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const sylvanSovereignText = "đối thủ mất số HP bằng số HP bạn vừa hồi."
+const sylvanSovereignText = "the opponent loses HP equal to the HP you just healed."
 
 // sovereign is the shipped Sylvan Sovereign with its Hiến tế 2 swapped for an HP cost (0 = free),
 // so a game reaches the scenario without two sacrifices first. The script is the shipped one.

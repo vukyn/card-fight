@@ -1,4 +1,5 @@
 import type { Card, CardInfo, Counter, CounterKindInfo, Decision, Faction, GameEvent, Keyword, PlayerView, SideView, SpellSlot, Unit } from "@/types";
+import { COUNTER_LABEL } from "@/consts";
 import type { Lang } from "./settingsStorage";
 
 /** What the localizer reads: the card catalogue (GET /api/cards), the two language settings and the counter kinds. */
@@ -142,10 +143,11 @@ export function localizeFactions(list: Faction[], lang: Lang): Faction[] {
 	});
 }
 
+/** The server sends the English label (the agent reads English); the text language picks the label to show, by kind id. */
 function localizeCounter(counter: Counter, ctx: LocaleContext): Counter {
-	if (ctx.textLang !== "en") return counter;
-	const label = ctx.counters?.find((kind) => kind.id === counter.kind)?.label_en;
-	return label === undefined || label === counter.label ? counter : { ...counter, label };
+	const kind = ctx.counters?.find((item) => item.id === counter.kind);
+	const label = ctx.textLang === "en" ? (kind?.label_en ?? counter.label) : (kind?.label ?? COUNTER_LABEL[counter.kind] ?? counter.label);
+	return label === counter.label ? counter : { ...counter, label };
 }
 
 function localizeUnit(unit: Unit | null, ctx: LocaleContext): Unit | null {

@@ -18,7 +18,7 @@ func TestPromiseTextMatchesData(t *testing.T) {
 	if c.Name != "Promise" || m.NameVI != "Lời Hẹn Ước" || m.No != 10 || m.Rarity != "rare" || c.Faction != "lac_hong" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerAllyBattleDestroyed, Text: "quái đã phá nó cũng bị phá."}}
+	want := []engine.Effect{{Trigger: cards.TriggerAllyBattleDestroyed, Text: "the monster that destroyed it is destroyed too."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "promise.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

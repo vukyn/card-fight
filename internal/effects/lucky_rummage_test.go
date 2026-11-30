@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const luckyRummageText = "Bỏ 1 lá trên tay, rồi rút 2 lá."
+const luckyRummageText = "Discard 1 card from your hand, then draw 2 cards."
 
 // fillers returns n distinct vanilla cards f1..fn.
 func fillers(n int) []engine.Card {

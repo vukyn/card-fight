@@ -376,7 +376,7 @@ type Unit struct {
 }
 
 // CounterKind is one kind of counter a unit can carry; LabelEN is the English twin of Label
-// (data/cards/GLOSSARY.md), for the UI only.
+// (data/cards/GLOSSARY.md). Views carry LabelEN (the agent reads English, AGT-016); the UI maps back by kind id.
 type CounterKind struct {
 	ID      string
 	Label   string
@@ -401,7 +401,7 @@ func counterViews(counts map[string]int) []UnitCounter {
 	var out []UnitCounter
 	for _, k := range CounterKinds {
 		if n := counts[k.ID]; n > 0 {
-			out = append(out, UnitCounter{Kind: k.ID, Label: k.Label, Count: n})
+			out = append(out, UnitCounter{Kind: k.ID, Label: k.LabelEN, Count: n})
 		}
 	}
 	return out
