@@ -286,14 +286,19 @@ func TestTrapSummonKeepsAttackerMod(t *testing.T) {
 	g, f := summonGame(t, true, false)
 	f.mod = -3
 	f.targetDEF = 2
+	g.fields[0][0].Card.ATK = 14                             // 14-3 = 11 beats the Pig's DEF 9, ties DEF 9+2
 	g.setField(1, nil, g.fields[1][1], knightUnit("Gawain")) // one free slot
 	apply(t, g, 0, "attack:0:1")
 	apply(t, g, 1, "choose:trap:0")
 	answerSource(t, g, "hand", "hand")
-	evs := apply(t, g, 1, "choose:attack")
+	evs := apply(t, g, 1, "choose:defense")
 	att := eventsOf(evs, EvAttack)
 	if len(att) != 1 || att[0].Target.Name != "Pig" || att[0].AttackerMod != -3 {
 		t.Fatalf("attack %+v", att)
+	}
+	// The trap's +2 DEF was for the old target: the Pig fights on its own DEF 9, so 11-9 = 2 lands.
+	if g.hp[1] != 28 {
+		t.Fatalf("hp %v, want 28: the Pig must not carry the trap's target_def", g.hp)
 	}
 }
 
@@ -552,5 +557,16 @@ func TestHasCardInTrapGate(t *testing.T) {
 	}
 	if (effectAPI{g: g, hook: hookTrap, owner: 1}).HasCard(ZoneHand, "pig") {
 		t.Fatal("on_trigger is not a private decision: HasCard answers false")
+	}
+}
+
+// A shorter lock never replaces a longer one already on the unit.
+func TestLockUnitKeepsLongerLock(t *testing.T) {
+	g, _ := summonGame(t, false, false)
+	u := g.fields[1][1]
+	g.lockUnit(1, 1, g.turn+2)
+	g.lockUnit(1, 1, g.turn+1)
+	if u.AttackLockTurn != g.turn+2 {
+		t.Fatalf("lock through %d, want %d", u.AttackLockTurn, g.turn+2)
 	}
 }

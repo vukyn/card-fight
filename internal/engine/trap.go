@@ -65,7 +65,8 @@ const trapWindow = "trap"
 const redirectWindow = "redirect"
 
 // summonSourceWindow is the Window of the private step that picks where a trap's summon (EFX-070)
-// comes from, when both the hand and the deck hold a copy. Its placement steps use placeWindow.
+// comes from. It opens whenever the summon applies and at least one copy exists, listing only the
+// zones that hold one, so opening it tells the attacker nothing. Its placement steps use placeWindow.
 const summonSourceWindow = "summon_source"
 
 // skipLabel is the label of the option that declines a response window.
