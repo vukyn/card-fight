@@ -22,7 +22,7 @@ function choice_options(ctx)
   if #ctx.free_slots(ctx.owner) == 0 then return {} end
   local options = {}
   for _, card in ipairs(ctx.grave_cards(DRAGONS)) do
-    options[#options + 1] = { id = card.id, label = card.name }
+    options[#options + 1] = { id = card.id, label = card.name, card = card.id }
   end
   return options
 end

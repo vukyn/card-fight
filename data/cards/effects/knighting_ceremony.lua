@@ -18,8 +18,8 @@ function choice_options(ctx)
   for _, unit in ipairs(ctx.own_field()) do
     if unit.id == SQUIRE then
       local where = unit.name .. " (ô " .. (unit.slot + 1) .. ")"
-      options[#options + 1] = { id = "good:" .. unit.slot, label = "Thiện: " .. where }
-      options[#options + 1] = { id = "evil:" .. unit.slot, label = "Ác: " .. where }
+      options[#options + 1] = { id = "good:" .. unit.slot, label = "Thiện: " .. where, card = unit.id }
+      options[#options + 1] = { id = "evil:" .. unit.slot, label = "Ác: " .. where, card = unit.id }
     end
   end
   return options

@@ -25,7 +25,7 @@ function choice_options(ctx)
   local options = {}
   for _, unit in ipairs(unlocked(ctx)) do
     if #options >= MAX_OPTIONS then break end
-    options[#options + 1] = { id = "slot:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")" }
+    options[#options + 1] = { id = "slot:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", card = unit.id }
   end
   return options
 end

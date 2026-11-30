@@ -141,8 +141,8 @@ func TestTreantOptionsListOtherUnits(t *testing.T) {
 	}}
 	got := r.ChoiceOptions(api, 0, card, "per_turn")
 	want := []engine.ChoiceOption{
-		{ID: "slot:0", Label: "Alpha (DEF 3)"},
-		{ID: "slot:2", Label: "Baby Slime (DEF 1)"},
+		{ID: "slot:0", Label: "Alpha (DEF 3)", Card: "a"},
+		{ID: "slot:2", Label: "Baby Slime (DEF 1)", Card: "slime_token"},
 		{ID: "skip", Label: "Bỏ qua"},
 	}
 	if !reflect.DeepEqual(got, want) {

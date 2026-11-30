@@ -18,12 +18,21 @@ import (
 // readyGame builds seat 0 (the human) with deck0 and seat 1 with a Bruiser deck, over a seed
 // where seat 0 starts and ok holds for its opening hand, runs moves, and connects the MCP
 // client. It reports the match and the agent's session.
+// fixtureCards makes the synthetic cards the tests deal known to the runner: an option naming a card
+// that is in neither the pool nor the tokens is dropped (WEB-024).
+func fixtureCards(meta map[string]cards.CardMeta) {
+	for _, id := range []string{"bruiser", "zqsecret1", "zqsecret2", "zqsecret3", "zqsecret4", "zqsecret5", "zqsecret6", "zqsecret7", "zqsecret8", "zqsecret9", "hcard1", "hcard2", "hcard3", "hcard4", "hcard5", "hcard6", "hcard7", "hcard8", "hcard9"} {
+		meta[id] = cards.CardMeta{}
+	}
+}
+
 func readyGame(t *testing.T, deck0 []engine.Card, ok func(g *engine.Game) bool, moves func(g *engine.Game, do func(seat engine.PlayerID, id string))) (*match.Match, *mcp.ClientSession) {
 	t.Helper()
 	_, meta, tokens, err := cards.LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
+	fixtureCards(meta)
 	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
 	if err != nil {
 		t.Fatal(err)

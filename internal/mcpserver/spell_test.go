@@ -20,6 +20,7 @@ func TestLuckyRummagePrivateNoLeak(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	fixtureCards(meta)
 	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
 	if err != nil {
 		t.Fatal(err)
@@ -86,6 +87,7 @@ func TestLuckyRummageAgentCastsThroughMCP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	fixtureCards(meta)
 	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
 	if err != nil {
 		t.Fatal(err)
@@ -157,6 +159,7 @@ func agentFieldSpellGame(t *testing.T, ids ...string) *engine.Game {
 	if err != nil {
 		t.Fatal(err)
 	}
+	fixtureCards(meta)
 	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
 	if err != nil {
 		t.Fatal(err)

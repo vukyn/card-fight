@@ -127,7 +127,7 @@ func TestGoldenBambooGateNeedsLacHong(t *testing.T) {
 	if len(api.offered) != 1 || api.offered[0].private {
 		t.Fatalf("offers %+v, want one public decision", api.offered)
 	}
-	want := []engine.ChoiceOption{{ID: "slot:2", Label: "Coconut Boy (ô 3)"}}
+	want := []engine.ChoiceOption{{ID: "slot:2", Label: "Coconut Boy (ô 3)", Card: "coconut_boy"}}
 	if got := r.ChoiceOptions(api, 0, bamboo, cards.TriggerCast); !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no skip, no token, no other faction)", got, want)
 	}

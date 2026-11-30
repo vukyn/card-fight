@@ -25,7 +25,7 @@ function choice_options(ctx)
   local opts = {}
   for _, unit in ipairs(goblins(ctx)) do
     if unit.slot ~= ctx.self_slot then
-      table.insert(opts, { id = "slot:" .. unit.slot, label = unit.name })
+      table.insert(opts, { id = "slot:" .. unit.slot, label = unit.name, card = unit.id })
     end
   end
   if #opts == 0 then return {} end

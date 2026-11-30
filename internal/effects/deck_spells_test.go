@@ -58,7 +58,7 @@ func TestDeckSpellsScripts(t *testing.T) {
 			t.Errorf("%s: offers %+v, want one private step", c.id, cast.offered)
 		}
 		opts := r.ChoiceOptions(&recAPI{deck: deck, private: true}, 0, card, cards.TriggerCast)
-		want := []engine.ChoiceOption{{ID: "card:x_one", Label: "One"}, {ID: "card:x_two", Label: "Two"}, {ID: "skip", Label: "Bỏ qua"}}
+		want := []engine.ChoiceOption{{ID: "card:x_one", Label: "One", Card: "x_one"}, {ID: "card:x_two", Label: "Two", Card: "x_two"}, {ID: "skip", Label: "Bỏ qua"}}
 		if !slices.Equal(opts, want) {
 			t.Errorf("%s: options %+v", c.id, opts)
 		}

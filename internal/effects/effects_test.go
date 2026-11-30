@@ -785,6 +785,11 @@ func loadReal(t *testing.T) (map[string]engine.Card, *Runner) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Many tests play the shipped scripts over synthetic fixture cards ("solo1", "ogre", ...) that are
+	// not in the pool. The known-card check on an option's `card` (WEB-024) would drop those offers, so it
+	// is off here; TestOptionCard* (v40_api_test.go) pins the check itself and option_card_test.go asserts
+	// the shipped ids against the pool.
+	r.known = nil
 	return pool, r
 }
 
