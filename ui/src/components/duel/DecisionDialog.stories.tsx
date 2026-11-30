@@ -287,6 +287,29 @@ export const PlaceWindow: Story = {
 	},
 };
 
+/** EFX-070: a summon trap's private source step; titled with the trap, options hand / deck. */
+export const SummonSourceWindow: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: { id: "brick_wall", name: "Brick Wall", atk: 0, def: 0, type: "trap" },
+			window: "summon_source",
+			private: true,
+			options: [
+				{ id: "hand", label: "Từ tay" },
+				{ id: "deck", label: "Từ deck" },
+			],
+		},
+	},
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Triệu hồi từ Brick Wall" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Từ tay", "Từ deck"]);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("deck");
+	},
+};
+
 const sealingRune: Card = {
 	id: "sealing_rune",
 	name: "Sealing Rune",
