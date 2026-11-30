@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship faction `tay_du`, 19 Tây Du cards (MYT 10–28) and 3 tokens, with scripts, pins, docs and one UI fix.
+**Goal:** Ship faction `tay_du`, 19 Tây Du cards (MYT 11–29) and 3 tokens, with scripts, pins, docs and one UI fix.
 
 **Architecture:** Data in `data/cards/myt.yaml`, one Lua script per card copied from a shipped precedent (the spec's
 table names each), no engine or Lua API change (stays v37). One UI helper draws an environment's ATK bonus when
@@ -17,7 +17,7 @@ and the builder's calls are binding).
 
 - Work in `/Users/vuky10/vukyn/repo/pet-platform/card-fight-crd016`, branch `feat/crd-016`. Stage explicit paths, never `git add -A`. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Faction: id `tay_du`, label `Tây Du`, `LabelEN` `Journey West`, theme `faction.tay_du` red ochre (cà sa, `#f87171`–`#fb923c` range).
-- MYT numbers 10–28 in the spec table's order; cards appended to `myt.yaml` in number order, tokens in its `tokens:` section.
+- MYT numbers 11–29 in the spec table's order; cards appended to `myt.yaml` in number order, tokens in its `tokens:` section.
 - Printings: monsters `normal` + `foil`; spells, traps, environments `normal` + `foil` + `fullart`; tokens `normal` + `fullart`. `image: <id>.webp` on every printing (the files exist).
 - Every card and token has `name_vi`; every `text` has a `text_en` using `data/cards/GLOSSARY.md` EN labels verbatim; a card named in a text is `{card:<id>}`.
 - A body never starts with a keyword label plus ":"; effect text ≤ 200 runes.
@@ -73,9 +73,9 @@ and the builder's calls are binding).
 
 ### Task 3: Plain cards and tokens (no decision)
 
-Cards: `sun_wukong` (10), `zhu_bajie` (11), `sha_wujing` (12), `erlang_shen` (15), `nezha` (16), `heavenly_soldier` (19), `five_elements_mountain` (20), `peach_of_immortality` (21), `red_boy` (25), `minor_demon` (27); tokens `monkey_clone_token`, `celestial_hound_token`.
+Cards: `sun_wukong` (11), `zhu_bajie` (12), `sha_wujing` (13), `erlang_shen` (16), `nezha` (17), `heavenly_soldier` (20), `five_elements_mountain` (21), `peach_of_immortality` (22), `red_boy` (26), `minor_demon` (28); tokens `monkey_clone_token`, `celestial_hound_token`.
 
-Numbers 13, 14, 17, 18, 22–24, 26, 28 come in Tasks 4–6; append in number order per task (gaps in the file are fine until then; if a loader or pin demands contiguous numbers, add Tasks 3–6's YAML together in this task and their scripts in theirs — report it).
+Numbers 14, 15, 18, 19, 23–25, 27, 29 come in Tasks 4–6; append in number order per task (gaps in the file are fine until then; if a loader or pin demands contiguous numbers, add Tasks 3–6's YAML together in this task and their scripts in theirs — report it).
 
 **Files:**
 - Modify: `data/cards/myt.yaml`
@@ -105,7 +105,7 @@ Numbers 13, 14, 17, 18, 22–24, 26, 28 come in Tasks 4–6; append in number or
 
 ### Task 4: Decision cards
 
-Cards: `jade_emperor` (14), `taishang_laojun` (17), `guanyin` (18), `white_bone_demon` (26).
+Cards: `jade_emperor` (15), `taishang_laojun` (18), `guanyin` (19), `white_bone_demon` (27).
 
 **Files:**
 - Modify: `data/cards/myt.yaml`; Create: `data/cards/effects/{jade_emperor,taishang_laojun,guanyin,white_bone_demon}.lua`
@@ -130,7 +130,7 @@ Cards: `jade_emperor` (14), `taishang_laojun` (17), `guanyin` (18), `white_bone_
 
 ### Task 5: Traps
 
-Cards: `flowing_sand_river` (13), `heavens_net` (23), `seventy_two_transformations` (24).
+Cards: `flowing_sand_river` (14), `heavens_net` (24), `seventy_two_transformations` (25).
 
 **Files:** `data/cards/myt.yaml`; Create `data/cards/effects/{flowing_sand_river,heavens_net,seventy_two_transformations}.lua`; Modify `internal/cards/tay_du_test.go`, `cards_test.go` (count += 3), `factions_test.go`, `internal/effects/tay_du_test.go`, golden.
 
@@ -145,15 +145,15 @@ Cards: `flowing_sand_river` (13), `heavens_net` (23), `seventy_two_transformatio
 
 ### Task 6: Environments
 
-Cards: `heavenly_palace` (22) with token `heavenly_guard_token` (1/2), `flower_fruit_mountain` (28).
+Cards: `heavenly_palace` (23) with token `heavenly_guard_token` (1/2), `flower_fruit_mountain` (29).
 
-**Files:** `data/cards/myt.yaml`; Create `data/cards/effects/{heavenly_palace,flower_fruit_mountain}.lua`; Modify `internal/cards/tay_du_test.go`, `cards_test.go` (count += 2; total 91), `factions_test.go`, `internal/effects/tay_du_test.go`, golden.
+**Files:** `data/cards/myt.yaml`; Create `data/cards/effects/{heavenly_palace,flower_fruit_mountain}.lua`; Modify `internal/cards/tay_du_test.go`, `cards_test.go` (count += 2; total 92), `factions_test.go`, `internal/effects/tay_du_test.go`, golden.
 
 - [ ] **Step 1: Tests.**
   - `TestHeavenlyPalaceAuraAndToken`: +1 ATK to own and opponent Tây Du monsters (not tokens); `activate:env` → engine slot/stance steps → `heavenly_guard_token` placed (first environment that places a token); token printing follows the environment printing (`fullart` → `fullart`).
   - `TestHeavenlyPalaceFullFieldNotActivatable` (Review Focus 3).
   - `TestFlowerFruitMountainHeals2` and its gate at full HP.
-  - `TestShippedDataLoads` reads 91.
+  - `TestShippedDataLoads` reads 92.
 - [ ] **Step 2:** Run — FAIL.
 - [ ] **Step 3:** YAML (`environment: {atk: 1, faction: tay_du}` + one `per_turn` effect + `text`) and scripts.
 - [ ] **Step 4:** Golden (zero removed); `go test ./cmd/... ./internal/... -race` passes.

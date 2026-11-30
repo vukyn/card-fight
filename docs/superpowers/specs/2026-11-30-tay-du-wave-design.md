@@ -12,7 +12,7 @@ plus the faction itself, so the second MYT faction is playable. The art is alrea
 
 - Faction `tay_du`: label "Tây Du", `LabelEN` **"Journey West"**, theme token `faction.tay_du` in red ochre
   (cà sa, around `#f87171`–`#fb923c`, a `text` and a `textOnDark` value like `faction.lac_hong`).
-- 19 cards, MYT numbers 10–28 in the order of the table below, and 3 tokens, in `data/cards/myt.yaml`.
+- 19 cards, MYT numbers 11–29 in the order of the table below, and 3 tokens, in `data/cards/myt.yaml`.
 - Every card bilingual (`name_vi`, `text_en`, GLOSSARY EN labels verbatim, `{card:<id>}` for a card named in a text).
 - The UI shows an environment's ATK bonus even when the environment has an effect (GAP B below).
 
@@ -54,25 +54,25 @@ environments `normal` + `foil` + `fullart`; tokens `normal` + `fullart` (MYT tok
 
 | no | id | card | type · rarity · stats · cost | effect (shipped wording) | precedent |
 |---|---|---|---|---|---|
-| 10 | `sun_wukong` | Sun Wukong / Tôn Ngộ Không | monster · legendary · 7/5 · Hiến tế 2 · `flying` · `undying: 2` | Mỗi lượt: đặt 1 token {card:monkey_clone_token} vào ô trống. | Phoenix Warrior data, Celestial Dragonkin Bay, Stone Golem token, Dragon Matriarch gate |
-| 11 | `zhu_bajie` | Zhu Bajie / Trư Bát Giới | monster · epic · 5/6 · Hiến tế 1 | Cuối lượt: nếu không tấn công, hồi 2 HP. | `mai_an_tiem.lua` |
-| 12 | `sha_wujing` | Sha Wujing / Sa Tăng | monster · common · 2/5 | Bị phá: rút 1 lá. | `coconut_boy.lua` |
-| 13 | `flowing_sand_river` | Flowing Sand River / Lưu Sa Hà | trap · common | Khi bị tấn công: chuyển đòn sang {card:sha_wujing} của bạn. | `knights_challenge.lua` |
-| 14 | `jade_emperor` | Jade Emperor / Ngọc Hoàng | monster · legendary · 4/8 · Hiến tế 2 | Khi được Triệu hồi thường: có thể Triệu hồi ĐB {card:erlang_shen} hoặc {card:nezha} từ tay hoặc deck. | `baby_goblin.lua`, `dragon_matriarch.lua` |
-| 15 | `erlang_shen` | Erlang Shen / Nhị Lang Thần | monster · epic · 6/4 · Hiến tế 1 | Khi được Triệu hồi thường: đặt 1 token {card:celestial_hound_token}. Khi tấn công: quái bị tấn công −3 DEF. | Stone Golem token, `cavalier.lua` |
-| 16 | `nezha` | Nezha / Na Tra | monster · rare · 4/2 · `flying` | Mỗi lượt: trả 2 HP, đánh thêm 1 lần. | `dark_knight.lua` (incl. its `cost` hook) |
-| 17 | `taishang_laojun` | Taishang Laojun / Thái Thượng Lão Quân | monster · rare · 1/4 | Mỗi lượt: hiến tế 1 quái khác của bạn, rút 2 lá. | `goblin_elder.lua` without the faction filter (`treant.lua`: any own unit, tokens count) |
-| 18 | `guanyin` | Guanyin / Quan Âm Bồ Tát | monster · epic · 2/6 · Hiến tế 1 | Mỗi lượt: Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn. | `dragon_tomb.lua` as a Mỗi lượt |
-| 19 | `heavenly_soldier` | Heavenly Soldier / Thiên Binh | monster · common · 4/2 · Hiện diện (Phe Tây Du) | — (no effect) | `lac_viet_warrior` |
-| 20 | `five_elements_mountain` | Five Elements Mountain / Ngũ Hành Sơn | instant · rare | Trói 1 quái đối thủ: không tấn công được đến hết lượt sau. | `binding_roots.lua` (same script) |
-| 21 | `peach_of_immortality` | Peach of Immortality / Bàn Đào | instant · rare | Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá. | `forest_rain.lua`, `hung_kings_offering.lua` (`own_field()` in `on_cast`) |
-| 22 | `heavenly_palace` | Heavenly Palace / Thiên Đình | environment · epic · `environment: {atk: 1, faction: tay_du}` | Mỗi lượt: đặt 1 token {card:heavenly_guard_token} vào ô trống. | Ancient Forest data, Goblin Village env `per_turn` |
-| 23 | `heavens_net` | Heaven's Net / Thiên La Địa Võng | trap · rare | Khi bị tấn công: nếu đối thủ đánh thẳng vào bạn, huỷ đòn. | `vine_trap.lua` without the stance |
-| 24 | `seventy_two_transformations` | 72 Transformations / 72 Phép Thần Thông | trap · rare | Khi bị tấn công: nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn. | `vine_trap.lua`, `ancient_oath.lua` gate |
-| 25 | `red_boy` | Red Boy / Hồng Hài Nhi | monster · rare · 4/1 | Tiêu diệt: gây 2 sát thương cho đối thủ. | `fire_dragonkin.lua` |
-| 26 | `white_bone_demon` | White Bone Demon / Bạch Cốt Tinh | monster · common · 2/2 | Bị phá: có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck. | `wolf_pup.lua` |
-| 27 | `minor_demon` | Minor Demon / Tiểu Yêu | monster · common · 2/1 | Xuống mộ: rút 1 lá. | `goblin_scout.lua` |
-| 28 | `flower_fruit_mountain` | Flower-Fruit Mountain / Hoa Quả Sơn | environment · rare · `environment: {atk: 1, faction: tay_du}` | Mỗi lượt: hồi 2 HP. | Ancient Forest data, `forest_cleric.lua` |
+| 11 | `sun_wukong` | Sun Wukong / Tôn Ngộ Không | monster · legendary · 7/5 · Hiến tế 2 · `flying` · `undying: 2` | Mỗi lượt: đặt 1 token {card:monkey_clone_token} vào ô trống. | Phoenix Warrior data, Celestial Dragonkin Bay, Stone Golem token, Dragon Matriarch gate |
+| 12 | `zhu_bajie` | Zhu Bajie / Trư Bát Giới | monster · epic · 5/6 · Hiến tế 1 | Cuối lượt: nếu không tấn công, hồi 2 HP. | `mai_an_tiem.lua` |
+| 13 | `sha_wujing` | Sha Wujing / Sa Tăng | monster · common · 2/5 | Bị phá: rút 1 lá. | `coconut_boy.lua` |
+| 14 | `flowing_sand_river` | Flowing Sand River / Lưu Sa Hà | trap · common | Khi bị tấn công: chuyển đòn sang {card:sha_wujing} của bạn. | `knights_challenge.lua` |
+| 15 | `jade_emperor` | Jade Emperor / Ngọc Hoàng | monster · legendary · 4/8 · Hiến tế 2 | Khi được Triệu hồi thường: có thể Triệu hồi ĐB {card:erlang_shen} hoặc {card:nezha} từ tay hoặc deck. | `baby_goblin.lua`, `dragon_matriarch.lua` |
+| 16 | `erlang_shen` | Erlang Shen / Nhị Lang Thần | monster · epic · 6/4 · Hiến tế 1 | Khi được Triệu hồi thường: đặt 1 token {card:celestial_hound_token}. Khi tấn công: quái bị tấn công −3 DEF. | Stone Golem token, `cavalier.lua` |
+| 17 | `nezha` | Nezha / Na Tra | monster · rare · 4/2 · `flying` | Mỗi lượt: trả 2 HP, đánh thêm 1 lần. | `dark_knight.lua` (incl. its `cost` hook) |
+| 18 | `taishang_laojun` | Taishang Laojun / Thái Thượng Lão Quân | monster · rare · 1/4 | Mỗi lượt: hiến tế 1 quái khác của bạn, rút 2 lá. | `goblin_elder.lua` without the faction filter (`treant.lua`: any own unit, tokens count) |
+| 19 | `guanyin` | Guanyin / Quan Âm Bồ Tát | monster · epic · 2/6 · Hiến tế 1 | Mỗi lượt: Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn. | `dragon_tomb.lua` as a Mỗi lượt |
+| 20 | `heavenly_soldier` | Heavenly Soldier / Thiên Binh | monster · common · 4/2 · Hiện diện (Phe Tây Du) | — (no effect) | `lac_viet_warrior` |
+| 21 | `five_elements_mountain` | Five Elements Mountain / Ngũ Hành Sơn | instant · rare | Trói 1 quái đối thủ: không tấn công được đến hết lượt sau. | `binding_roots.lua` (same script) |
+| 22 | `peach_of_immortality` | Peach of Immortality / Bàn Đào | instant · rare | Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá. | `forest_rain.lua`, `hung_kings_offering.lua` (`own_field()` in `on_cast`) |
+| 23 | `heavenly_palace` | Heavenly Palace / Thiên Đình | environment · epic · `environment: {atk: 1, faction: tay_du}` | Mỗi lượt: đặt 1 token {card:heavenly_guard_token} vào ô trống. | Ancient Forest data, Goblin Village env `per_turn` |
+| 24 | `heavens_net` | Heaven's Net / Thiên La Địa Võng | trap · rare | Khi bị tấn công: nếu đối thủ đánh thẳng vào bạn, huỷ đòn. | `vine_trap.lua` without the stance |
+| 25 | `seventy_two_transformations` | 72 Transformations / 72 Phép Thần Thông | trap · rare | Khi bị tấn công: nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn. | `vine_trap.lua`, `ancient_oath.lua` gate |
+| 26 | `red_boy` | Red Boy / Hồng Hài Nhi | monster · rare · 4/1 | Tiêu diệt: gây 2 sát thương cho đối thủ. | `fire_dragonkin.lua` |
+| 27 | `white_bone_demon` | White Bone Demon / Bạch Cốt Tinh | monster · common · 2/2 | Bị phá: có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck. | `wolf_pup.lua` |
+| 28 | `minor_demon` | Minor Demon / Tiểu Yêu | monster · common · 2/1 | Xuống mộ: rút 1 lá. | `goblin_scout.lua` |
+| 29 | `flower_fruit_mountain` | Flower-Fruit Mountain / Hoa Quả Sơn | environment · rare · `environment: {atk: 1, faction: tay_du}` | Mỗi lượt: hồi 2 HP. | Ancient Forest data, `forest_cleric.lua` |
 
 The wording column is the builder's starting point, written from the `tay_du.md` sentences; the exact Vietnamese
 may change to pass the loader (a body never starts with a keyword label plus ":", at most 200 runes) as long as
@@ -137,7 +137,7 @@ Thiên Binh Thủ Vệ 1/2. Each declared under the card that places it (`tokens
   `CardsPage.stories.tsx`, `TestPromptFactions`).
 - `data/cards/myt.yaml` (19 cards + 3 tokens) and 17 new scripts in `data/cards/effects/` (Heavenly Soldier has
   none; Five Elements Mountain is a copy of `binding_roots.lua` under its own name).
-- Card pins: `TestShippedDataLoads` 72 → 91; `TestShippedCardPrices` (`sacrificeOne` += zhu_bajie, erlang_shen,
+- Card pins: `TestShippedDataLoads` 73 → 92; `TestShippedCardPrices` (`sacrificeOne` += zhu_bajie, erlang_shen,
   guanyin; `sacrificeTwo` += sun_wukong, jade_emperor; `priced` += heavenly_soldier); `TestShippedUndyingRecall`
   += sun_wukong 2; `TestFactionLoaded` += all 19; a new `internal/cards/tay_du_test.go` like
   `lac_hong_test.go` (no, stats, rarity, kind, faction, tokens, printings).
