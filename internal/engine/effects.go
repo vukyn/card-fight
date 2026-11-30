@@ -300,6 +300,8 @@ type ActivationGate interface {
 // other unit on its owner's field, tokens included.
 type FieldBonus struct {
 	Self, Others int
+	// Grants are targeted ATK / Bất tử gifts to other units on the owner's field (EFX-056).
+	Grants []AuraGrant
 }
 
 // FieldEffects is implemented by an Effects that runs continuous Trên sân (on_field)
@@ -1222,10 +1224,47 @@ func (g *Game) atkAura(p PlayerID, slot int) int {
 			total += max(b.Self, 0)
 		} else {
 			total += max(b.Others, 0)
+			total += grantATK(b, g.fields[p][slot].Card)
 		}
 		total = min(total, MaxATK)
 	}
 	return min(total+g.spellBonus(p, slot), MaxATK)
+}
+
+// grantsFor sums the targeted grants (EFX-056) every other aura source on p's field gives the
+// unit in slot: ATK and Bất tử saves. A source never grants to itself; 0, 0 for an empty slot.
+func (g *Game) grantsFor(p PlayerID, slot int) (atk, undying int) {
+	u := g.fields[p][slot]
+	if u == nil {
+		return 0, 0
+	}
+	for s := range g.fields[p] {
+		if s == slot {
+			continue
+		}
+		b, ok := g.fieldBonus(p, s)
+		if !ok {
+			continue
+		}
+		for _, gr := range b.Grants {
+			if gr.To.Matches(u.Card) {
+				atk += gr.ATK
+				undying += gr.Undying
+			}
+		}
+	}
+	return atk, undying
+}
+
+// grantATK is the ATK the grants of one source b give a card.
+func grantATK(b FieldBonus, c Card) int {
+	n := 0
+	for _, gr := range b.Grants {
+		if gr.To.Matches(c) {
+			n += gr.ATK
+		}
+	}
+	return n
 }
 
 // fieldBonus runs the on_field effect of p's unit in slot; false for an empty slot, a token, a

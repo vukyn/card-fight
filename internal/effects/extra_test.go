@@ -139,7 +139,7 @@ func TestOwnerHPReadable(t *testing.T) {
 		t.Fatalf("gate on owner_hp wrong, log %q", l.text())
 	}
 	r, l = loadTriggers(t, "function on_field(ctx) return ctx.owner_hp() end\n", cards.TriggerOnField)
-	if got := r.OnField(&recAPI{hp: 7}, 0, probeAs(cards.TriggerOnField)); got != (engine.FieldBonus{Self: 7}) || l.text() != "" {
+	if got := r.OnField(&recAPI{hp: 7}, 0, probeAs(cards.TriggerOnField)); !reflect.DeepEqual(got, engine.FieldBonus{Self: 7}) || l.text() != "" {
 		t.Fatalf("on_field owner_hp = %+v, log %q", got, l.text())
 	}
 	r, l = loadTriggers(t, activateScript(`ctx.owner_hp(1)`), cards.TriggerPerTurn)

@@ -173,7 +173,8 @@ func (g *Game) effectiveUndying(p PlayerID, slot int) int {
 			total += s.Card.Equip.Undying
 		}
 	}
-	return min(total, MaxUndying)
+	_, granted := g.grantsFor(p, slot)
+	return min(total+granted, MaxUndying)
 }
 
 // effectiveTaunt reports whether p's unit in slot has Khiêu khích: printed on its card or
