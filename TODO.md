@@ -129,7 +129,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun and 72 Transformations partly), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
-| `CRD-017` | open | First Cổ Tích wave, the 17 cards today's engine can build (1 partly) and the `fairytale` faction |
+| `CRD-017` | open | First Cổ Tích wave, the 17 cards today's engine can build (1 partly) and the `fairy_tale` faction |
 | `CRD-018` | done | Bilingual card data: every card keeps `name_vi` and a `text_en` beside each `text`; keyword, faction and counter labels carry `label_en`; `GET /api/counters`; `data/cards/GLOSSARY.md`, closed 2026-11-30 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
@@ -361,11 +361,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.lac_hong`).
 
 - [ ] `CRD-011` **MYT has no Cổ Tích (Fairy Tale) faction or cards yet; the 21 cards and their effects are fixed.**
-      Raised 2026-11-29 out of `CRD-006`. Owner decisions 2026-11-30: effects designed for the story first, as Tây Du (`CRD-013`), with the missing engine work filed as its own items; **two play styles only** (a third, Phù thuỷ và phép lạ, was proposed and dropped); environments each with their own mechanic, not one shared shape; no trap may repeat another trap's mechanic, in this faction or in the game, and the traps lean on the faction. Faction id `fairytale`, label "Cổ Tích" (so it never reads as BAS's Rừng). The cards today's engine can build ship first as `CRD-017`.
+      Raised 2026-11-29 out of `CRD-006`. Owner decisions 2026-11-30: effects designed for the story first, as Tây Du (`CRD-013`), with the missing engine work filed as its own items; **two play styles only** (a third, Phù thuỷ và phép lạ, was proposed and dropped); environments each with their own mechanic, not one shared shape; no trap may repeat another trap's mechanic, in this faction or in the game, and the traps lean on the faction. Faction id `fairy_tale`, label "Cổ Tích" (so it never reads as BAS's Rừng). The cards today's engine can build ship first as `CRD-017`.
 
       **The card list** (sections, cards, effects, what each waits on, counts, the owner's approval) is in `docs/factions/fairy_tale.md`.
 
-      → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.fairytale`).
+      → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.fairy_tale`).
 - [ ] `CRD-012` **MYT has no Nghìn Lẻ Một Đêm faction or cards yet.**
       Raised 2026-11-29 out of `CRD-006`. Theme: Arabian Nights, e.g. the lamp djinn, the flying carpet (Bay), the forty thieves, the roc (proposals). About 12-13 cards.
       Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
@@ -377,7 +377,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.tay_du`).
 - [ ] `CRD-017` **None of the Cổ Tích cards today's engine can build exists yet.**
-      Raised 2026-11-30 out of `CRD-011`: the 17 cards marked `CRD-017` there, 1 of them with part of its effect (Sói Già, Cô Bé Quàng Khăn Đỏ, Người Thợ Săn, Bà Ngoại, Heo Nhà Rơm, Heo Nhà Gỗ, Heo Nhà Gạch, Khu Rừng Tối, Bà Tiên Đỡ Đầu, Hoàng Hậu Độc Ác, Lọ Lem, Hoàng Tử, Bạch Tuyết, Hoàng Tử Ếch, Gương Thần, Táo Độc (destroys the attacker while Hoàng Hậu Độc Ác is on the field, `destroy = "attacker"`, `EFX-064`), Giày Thuỷ Tinh with the Bất tử only), plus the `fairytale` faction (id, label "Cổ Tích", theme token `faction.fairytale`) and the tokens Sói Con and Chú Lùn. Each card needs art and an art record. ⚠️ Bà Tiên Đỡ Đầu's pick is a private step over the hand (`hand_cards` by name); a card shipped with part of its effect prints only the part it does.
+      Raised 2026-11-30 out of `CRD-011`: the 17 cards marked `CRD-017` there, 1 of them with part of its effect (Sói Già, Cô Bé Quàng Khăn Đỏ, Người Thợ Săn, Bà Ngoại, Heo Nhà Rơm, Heo Nhà Gỗ, Heo Nhà Gạch, Khu Rừng Tối, Bà Tiên Đỡ Đầu, Hoàng Hậu Độc Ác, Lọ Lem, Hoàng Tử, Bạch Tuyết, Hoàng Tử Ếch, Gương Thần, Táo Độc (destroys the attacker while Hoàng Hậu Độc Ác is on the field, `destroy = "attacker"`, `EFX-064`), Giày Thuỷ Tinh with the Bất tử only), plus the `fairy_tale` faction (id, label "Cổ Tích", theme token `faction.fairy_tale`) and the tokens Sói Con and Chú Lùn. Each card needs art and an art record. ⚠️ Bà Tiên Đỡ Đầu's pick is a private step over the hand (`hand_cards` by name); a card shipped with part of its effect prints only the part it does.
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`.
 
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**

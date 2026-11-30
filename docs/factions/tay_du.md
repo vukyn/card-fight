@@ -60,7 +60,6 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 | --- | --- | --- | --- |
 | Taishang Laojun / Thái Thượng Lão Quân | monster · rare · 1/4 | Khi được Triệu hồi thường: lấy Lò Luyện Đan từ deck lên tay. (Mỗi lượt: hiến tế 1 quái khác của bạn, rút 2 lá: shipped, `CRD-016`, MYT 18.) | `EFX-058` (the search only) |
 | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | trap · rare | Khi đối thủ Triệu hồi thường: lật ngửa mọi lá úp của đối thủ (nhìn thấu yêu quái). | `EFX-063` |
-| 72 Transformations / 72 Phép Thần Thông | trap · rare | Nếu là Tôn Ngộ Không: đặt thêm 1 token Khỉ Phân Thân. (The cancel for a Phe Tây Du target shipped, `CRD-016`, MYT 25.) | `EFX-070` (the token only) |
 
 **3. Yêu quái động** (fast hitters, direct damage, disruption)
 | card | type · rarity · ATK/DEF · cost | effect | needs |
@@ -69,9 +68,8 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 | Princess Iron Fan / Thiết Phiến Công Chúa | monster · rare · 3/3 | Mỗi lượt: đưa 1 quái đối thủ về tay chủ nó (Quạt Ba Tiêu). | `EFX-060` |
 | Golden & Silver Horn Kings / Kim Giác Ngân Giác | monster · epic · 4/4 · Hiến tế 1 | Khi được Triệu hồi thường: lấy Bình Hồ Lô từ deck lên tay. | `EFX-058` |
 | Purple-Gold Gourd / Bình Hồ Lô | trap · epic | Khi bị tấn công: Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá. | `EFX-073` |
-| Spider Web / Tơ Nhện | trap · common | Khi bị tấn công: huỷ đòn, và quái tấn công bị trói đến hết lượt sau. | `EFX-070` |
 | Flaming Mountains / Hoả Diệm Sơn | environment · epic | +1 ATK cho quái Phe Tây Du. Đầu lượt của đối thủ: đối thủ mất 1 HP. | `EFX-071` |
 
-Counts: 32 collectable cards (3 tokens not counted: Khỉ Phân Thân, Hao Thiên Khuyển, Thiên Binh Thủ Vệ): 6 common, 13 rare, 10 epic, 3 legendary; 16 monsters, 16 spells and traps (7 traps, 3 environments).
+Counts (the whole approved list, the shipped cards included; their rows moved to **Shipped cards** above): 32 collectable cards (3 tokens not counted: Khỉ Phân Thân, Hao Thiên Khuyển, Thiên Binh Thủ Vệ): 6 common, 13 rare, 10 epic, 3 legendary; 16 monsters, 16 spells and traps (7 traps, 3 environments).
 **Approved by the owner 2026-11-30**, including these rulings: Kim Đan caps at 3; the three environments share one shape, +1 ATK for Phe Tây Du plus one perk, and none costs its owner (Hoả Diệm Sơn burns only the opponent); Sa Tăng has no Khiêu khích, so Lưu Sa Hà is not dead (Đường Tăng's Khiêu khích pulls an attack, the trap moves it onto Sa Tăng); every ATK/DEF reduction floors at 0, never negative (`EFX-068` pins it for its negative equip); Heaven's Net and Hoả Nhãn Kim Tinh say "về tay chủ nó" until `EFX-060` makes Thu hồi an in-text term, then read "Thu hồi quái đó" (superseded the same day by the trap rework below).
 **Trap rework, owner-approved 2026-11-30** ("đảm bảo các bẫy mới đừng bị trùng lập tính năng"): every trap in the game now has its own mechanic. Heaven's Net was a summon trap that returned the monster (Goblin Trap's shape); it is now the only trap on a direct attack, with a Bay bonus (owner: a trap only against Bay would be dead against a deck without Bay; the cancel works against every deck). Hoả Nhãn Kim Tinh was Goblin Trap's destroy-or-return; it now reveals the opponent's face-down cards. Bình Hồ Lô destroyed the attacker like Cổ Tích's Táo Độc; it now Thu hồi the attacker to its owner's deck (owner: the text says "Thu hồi về deck", never "hút"). Tơ Nhện lost its −3 ATK (Ancient Oath's) and cancels the attack, then locks the attacker.

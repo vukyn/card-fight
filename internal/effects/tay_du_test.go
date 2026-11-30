@@ -79,7 +79,7 @@ func TestTayDuTextMatchesData(t *testing.T) {
 				"if the opponent attacks you directly, cancel the attack. If the attacking monster has Flying, destroy it."}}},
 		"seventy_two_transformations": {"72 Transformations", "72 Phép Thần Thông", "seventy_two_transformations.lua", []eff{
 			{cards.TriggerAttacked, "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn. Nếu đó là {card:sun_wukong}, đặt thêm 1 token {card:monkey_clone_token}.",
-					"if the attacked monster is a Journey West monster, cancel the attack. If it is {card:sun_wukong}, also place 1 {card:monkey_clone_token} token."}}},
+				"if the attacked monster is a Journey West monster, cancel the attack. If it is {card:sun_wukong}, also place 1 {card:monkey_clone_token} token."}}},
 		"heavenly_palace": {"Heavenly Palace", "Thiên Đình", "heavenly_palace.lua", []eff{
 			{cards.TriggerPerTurn, "Đặt 1 token {card:heavenly_guard_token} vào ô trống.", "Place 1 {card:heavenly_guard_token} token on an empty slot."}}},
 		"flower_fruit_mountain": {"Flower-Fruit Mountain", "Hoa Quả Sơn", "flower_fruit_mountain.lua", []eff{

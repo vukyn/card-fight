@@ -7,6 +7,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
 // EFX-070 task 3: the cards that use the trap aftermath keys (token, lock_attacker, summon, sleep).
@@ -15,6 +16,14 @@ import (
 // seat 1 the trap, the defenders (one per turn, slots 0, 1, 2, all in defense) and extras that stay
 // in hand. It stops in seat 0's Battle phase, the turn after the last defender.
 func aftermathDuel(t *testing.T, trapID string, attacker engine.Card, defenders []engine.Card, extras ...string) *engine.Game {
+	t.Helper()
+	g := aftermathSetup(t, trapID, attacker, defenders, extras...)
+	mustApply(t, g, 0, "to_battle")
+	return g
+}
+
+// aftermathSetup is aftermathDuel stopped in seat 0's Main 1, before the Battle phase.
+func aftermathSetup(t *testing.T, trapID string, attacker engine.Card, defenders []engine.Card, extras ...string) *engine.Game {
 	t.Helper()
 	d1 := append(shipped(t, trapID), defenders...)
 	d1 = append(d1, shipped(t, extras...)...)
@@ -30,7 +39,6 @@ func aftermathDuel(t *testing.T, trapID string, attacker engine.Card, defenders 
 		playHand(t, g, 1, c.ID, fmt.Sprintf("summon:%%d:%d:defense", i))
 	}
 	mustApply(t, g, 1, "end_turn")
-	mustApply(t, g, 0, "to_battle")
 	return g
 }
 
@@ -111,17 +119,95 @@ func TestSpiderWebCancelsAndLocks(t *testing.T) {
 	if u := g.View(0).Me.Field[0]; u == nil || !u.AttackLocked {
 		t.Fatalf("attacker %+v, want it locked", u)
 	}
-	// Locked through its owner's next turn (turn 3 here, the lock runs to the end of turn 3 + 2).
+	// Locked through its owner's next turn, free again the turn after.
 	mustApply(t, g, 0, "end_turn")
 	mustApply(t, g, 1, "end_turn")
 	mustApply(t, g, 0, "to_battle")
-	if g.View(0).Me.Field[0] == nil || !g.View(0).Me.Field[0].AttackLocked {
-		t.Fatal("not locked in the attacker's next turn")
+	if u := g.View(0).Me.Field[0]; u == nil || !u.AttackLocked || len(attackIDs(g, 0)) != 0 {
+		t.Fatalf("not locked in the attacker's next turn: %+v %v", u, attackIDs(g, 0))
 	}
-	for _, a := range g.LegalActions(0) {
-		if len(a.ID) > 7 && a.ID[:7] == "attack:" {
-			t.Fatalf("locked unit can attack: %s", a.ID)
+	mustApply(t, g, 0, "end_turn")
+	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "to_battle")
+	if u := g.View(0).Me.Field[0]; u == nil || u.AttackLocked || len(attackIDs(g, 0)) == 0 {
+		t.Fatalf("still locked two turns on: %+v %v", u, attackIDs(g, 0))
+	}
+}
+
+// A cancelled first attack with an extra attack in hand: the lock takes the extra one too.
+func TestSpiderWebLocksExtraAttack(t *testing.T) {
+	pool, _ := loadReal(t)
+	g := aftermathSetup(t, "spider_web", free(pool, "dark_knight"), shipped(t, "bulwark"))
+	mustApply(t, g, 0, "activate:field:0")
+	mustApply(t, g, 0, "to_battle")
+	if u := g.View(0).Me.Field[0]; u == nil || u.ExtraAttacks != 1 {
+		t.Fatalf("attacker %+v, want one extra attack", u)
+	}
+	mustApply(t, g, 0, "attack:0:0")
+	id := trapWindow(t, g, "Spider Web")
+	mustApply(t, g, 1, "choose:"+id)
+	if u := g.View(0).Me.Field[0]; u == nil || !u.AttackLocked {
+		t.Fatalf("attacker %+v, want it locked", u)
+	}
+	if got := attackIDs(g, 0); len(got) != 0 {
+		t.Fatalf("the locked unit still attacks: %v", got)
+	}
+}
+
+// Brick House Pig in hand and in deck: the owner picks the source in a private step and the
+// opponent sees neither option.
+func TestBrickWallHandAndDeckSources(t *testing.T) {
+	_, r := loadReal(t)
+	rules := engine.DefaultRuleset()
+	rules.StartHand = 9
+	rules.MaxHand = 12
+	rules.DeckSize = 14
+	base := append(shipped(t, "brick_wall", "bulwark", "brick_house_pig", "brick_house_pig"), slices.Repeat([]engine.Card{pad}, 10)...)
+	var g *engine.Game
+	for seed := int64(1); seed < 5000 && g == nil; seed++ {
+		c, err := engine.New(rules, [2][]engine.Card{slices.Repeat([]engine.Card{bulwark}, 14), slices.Clone(base)}, seed, engine.WithEffects(r))
+		if err != nil {
+			t.Fatal(err)
 		}
+		enginetest.Start(t, c)
+		h := c.View(1).Me.Hand
+		if c.Current() == 0 && countID(h, "brick_house_pig") == 1 && countID(h, "brick_wall") == 1 && countID(h, "bulwark") == 1 {
+			g = c
+		}
+	}
+	if g == nil {
+		t.Fatal("no seed splits the pigs between hand and deck")
+	}
+	mustApply(t, g, 0, "summon:0:0:attack")
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "brick_wall", "set:%d")
+	playHand(t, g, 1, "bulwark", "summon:%d:0:defense")
+	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "to_battle")
+	mustApply(t, g, 0, "attack:0:0")
+	id := trapWindow(t, g, "Brick Wall")
+	mustApply(t, g, 1, "choose:"+id)
+	d := g.View(1).Decision
+	if d == nil || !d.Private || d.Decider != 1 {
+		t.Fatalf("decision %+v, want the private source step", d)
+	}
+	if got := legalChoose(g, 1); !slices.Contains(got, "choose:hand") || !slices.Contains(got, "choose:deck") {
+		t.Fatalf("owner's options %v, want hand and deck", got)
+	}
+	ov := g.View(0).Decision
+	if ov == nil || !ov.Private || ov.Options == nil || len(ov.Options) != 0 {
+		t.Fatalf("opponent's view %+v, want the private step with options: []", ov)
+	}
+	if len(g.LegalActions(0)) != 0 {
+		t.Fatalf("the attacker can act: %v", g.LegalActions(0))
+	}
+	mustApply(t, g, 1, "choose:deck")
+	answerPlace(t, g, 1, 1, engine.StanceDefense)
+	if got := fieldIDs(g, 1); !slices.Equal(got, []string{"bulwark", "brick_house_pig", ""}) {
+		t.Fatalf("field %v", got)
+	}
+	if countID(g.View(1).Me.Hand, "brick_house_pig") != 1 {
+		t.Fatalf("the hand pig should stay: %+v", g.View(1).Me.Hand)
 	}
 }
 
