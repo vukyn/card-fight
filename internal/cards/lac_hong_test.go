@@ -26,6 +26,8 @@ func TestLacHongWaveData(t *testing.T) {
 		"mai_an_tiem":         {3, 1, 3, "common", "Nếu lượt này không tấn công, rút 1 lá.", ""},
 		"square_rice_cake":    {4, 0, 0, "common", "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu.", engine.CardTypeSpell},
 		"hung_kings_offering": {5, 0, 0, "rare", "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá.", engine.CardTypeSpell},
+		"lac_lord":            {34, 2, 3, "common", "+1 ATK cho mỗi token trên sân của bạn.", ""},
+		"bo_chinh":            {35, 1, 2, "common", "Token của bạn +1 ATK.", ""},
 	}
 	for id, w := range cases {
 		c, m := pool[id], meta[id]
@@ -67,10 +69,11 @@ func TestLacHongWaveData(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The Lạc Hồng cards are MYT nos 1-10 in file order; later factions follow with gaps allowed
-	// while their wave is built (TestTayDuWaveData pins their order).
+	// while their wave is built (TestTayDuWaveData pins their order). Nos 34 and 35 are the two
+	// Trên sân cards of EFX-056, numbered after the Tây Du wave.
 	i := 0
 	for _, c := range file.Cards {
-		if c.Faction != "lac_hong" {
+		if c.Faction != "lac_hong" || c.No > 33 {
 			continue
 		}
 		i++

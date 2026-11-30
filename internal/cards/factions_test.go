@@ -60,6 +60,9 @@ func TestFactionLoaded(t *testing.T) {
 		"jade_emperor": "tay_du", "taishang_laojun": "tay_du", "guanyin": "tay_du", "white_bone_demon": "tay_du",
 		"flowing_sand_river": "tay_du", "heavens_net": "tay_du", "seventy_two_transformations": "tay_du", // the traps
 		"heavenly_palace": "tay_du", "flower_fruit_mountain": "tay_du", // the environments
+		// targeted Trên sân grants (EFX-056)
+		"tang_sanzang": "tay_du", "white_dragon_horse": "tay_du", "bull_demon_king": "tay_du", "ruyi_jingu_bang": "tay_du",
+		"lac_lord": "lac_hong", "bo_chinh": "lac_hong",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

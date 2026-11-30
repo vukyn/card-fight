@@ -74,6 +74,32 @@
       "text": ""
     },
     {
+      "id": "bo_chinh",
+      "name": "Bo Chinh",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "Token của bạn +1 ATK."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "bull_demon_king",
+      "name": "Bull Demon King",
+      "effects": [
+        {
+          "trigger": "kill",
+          "text": "+1 ATK."
+        },
+        {
+          "trigger": "on_field",
+          "text": "Thiết Phiến Công Chúa và Hồng Hài Nhi của bạn +2 ATK."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "cataclysm",
       "name": "Cataclysm",
       "effects": [
@@ -636,6 +662,17 @@
       "text": "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
     },
     {
+      "id": "lac_lord",
+      "name": "Lac Lord",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "+1 ATK cho mỗi token trên sân của bạn."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "lac_viet_warrior",
       "name": "Lac Viet Warrior",
       "effects": [],
@@ -745,6 +782,12 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "ruyi_jingu_bang",
+      "name": "Ruyi Jingu Bang",
+      "effects": [],
+      "text": "Chỉ gắn cho quái Phe Tây Du: +2 ATK; gắn cho Tôn Ngộ Không thì +4 ATK."
     },
     {
       "id": "saint_giong",
@@ -893,6 +936,17 @@
       "text": ""
     },
     {
+      "id": "tang_sanzang",
+      "name": "Tang Sanzang",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "Tôn Ngộ Không, Trư Bát Giới, Sa Tăng của bạn +2 ATK."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "thornbush",
       "name": "Thornbush",
       "effects": [
@@ -971,6 +1025,12 @@
           "text": "có thể Triệu hồi ĐB 1 White Bone Demon từ deck."
         }
       ],
+      "text": ""
+    },
+    {
+      "id": "white_dragon_horse",
+      "name": "White Dragon Horse",
+      "effects": [],
       "text": ""
     },
     {
