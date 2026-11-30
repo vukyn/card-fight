@@ -44,6 +44,7 @@ Vietnamese one, not a summary.
 | `attacked` | Khi bị tấn công | When Attacked |
 | `opp_summon` | Khi đối thủ Triệu hồi thường | On Opponent's Normal Summon |
 | `opp_effect` | Khi đối thủ kích hoạt hiệu ứng | On Opponent's Effect |
+| `ally_battle_destroyed` | Khi quái của bạn bị phá trong chiến đấu | When Your Monster Is Destroyed in Battle |
 
 ## Keyword explanations (English)
 
@@ -75,6 +76,7 @@ Vietnamese one, not a summary.
 | `attacked` | Trap: set face down on the field, triggers when the opponent attacks you. Only one trap per attack, and a trap cannot trigger in the turn it was set. |
 | `opp_summon` | Trap: set face down on the field, triggers right after the opponent Normal Summons a monster, before that monster's On Normal Summon effect. A Special Summon cannot open it. Only one trap per summon, and a trap cannot trigger in the turn it was set. |
 | `opp_effect` | Face-down Trap: triggers when the opponent adds an effect to the chain. The trap resolves before the effect it answers. |
+| `ally_battle_destroyed` | Trap: set face down on the field, triggers when one of your monsters is destroyed in battle (attacking or defending) and the monster that destroyed it is still on the field. It opens in either player's turn, before the destroyed monster's Destroyed / Sent to Graveyard effects. A tie (both destroyed) or a monster saved by Undying does not open it. Only one trap per battle, and a trap cannot trigger in the turn it was set. |
 
 ## Self-destruct conditions
 

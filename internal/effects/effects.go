@@ -78,18 +78,19 @@ var triggerHooks = map[string]string{
 	cards.TriggerKill:      hookKill,
 	cards.TriggerSummoned:  hookSummoned,
 	// Both activated triggers run the same hook; the trigger decides what it may do.
-	cards.TriggerPerTurn:        hookActivate,
-	cards.TriggerFromGraveyard:  hookActivate,
-	cards.TriggerOnField:        hookField,
-	cards.TriggerTurnEnd:        hookTurnEnd,
-	cards.TriggerTurnStart:      hookTurnStart,
-	cards.TriggerAttack:         hookAttack,
-	cards.TriggerCast:           hookCast,
-	cards.TriggerAttacked:       hookTrap,
-	cards.TriggerOppSummon:      hookTrap,
-	cards.TriggerOppEffect:      hookTrap,
-	cards.TriggerHeal:           hookHeal,
-	cards.TriggerEquipDestroyed: hookEquipDestroyed,
+	cards.TriggerPerTurn:             hookActivate,
+	cards.TriggerFromGraveyard:       hookActivate,
+	cards.TriggerOnField:             hookField,
+	cards.TriggerTurnEnd:             hookTurnEnd,
+	cards.TriggerTurnStart:           hookTurnStart,
+	cards.TriggerAttack:              hookAttack,
+	cards.TriggerCast:                hookCast,
+	cards.TriggerAttacked:            hookTrap,
+	cards.TriggerOppSummon:           hookTrap,
+	cards.TriggerOppEffect:           hookTrap,
+	cards.TriggerAllyBattleDestroyed: hookTrap,
+	cards.TriggerHeal:                hookHeal,
+	cards.TriggerEquipDestroyed:      hookEquipDestroyed,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -233,8 +234,8 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
 	}
-	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) {
-		return fmt.Errorf("script defines %s but the card lists no %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect)
+	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) {
+		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -556,6 +557,64 @@ func (r *Runner) OnTriggerSummon(api engine.EffectAPI, owner engine.PlayerID, ca
 	if err != nil {
 		r.logLimitedErr(card, s, hookTrap, err)
 		return engine.SummonTrapResult{}
+	}
+	return res
+}
+
+// CanTriggerBattleDestroyed runs an ally_battle_destroyed trap's optional can_trigger gate for a
+// battle that destroyed one of its owner's monsters (EFX-064), with the same rules as
+// CanTriggerSummon. ctx.event is { destroyed = {slot, id, name, faction}, killer = {slot, id, name,
+// faction, atk} }.
+func (r *Runner) CanTriggerBattleDestroyed(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.BattleDestroyInfo) bool {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return true
+	}
+	open := false
+	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.tokens, hookTrapGate, cards.TriggerAllyBattleDestroyed, api, owner, card)
+		setBattleDestroyEvent(L, ctx, ev)
+		return []lua.LValue{ctx}
+	}, func(L *lua.LState) error {
+		v, ok := L.Get(-1).(lua.LBool)
+		if !ok {
+			return fmt.Errorf("must return a boolean, got %s", L.Get(-1).String())
+		}
+		open = bool(v)
+		return nil
+	})
+	if errors.Is(err, errNoHook) {
+		return true
+	}
+	if err != nil {
+		r.logLimitedErr(card, s, hookTrapGate, err)
+		return false
+	}
+	return open
+}
+
+// OnTriggerBattleDestroyed runs an ally_battle_destroyed trap's on_trigger hook and returns
+// whether it destroys the killer: { destroy = "killer" }, or {} for nothing. Any other result, a
+// script error or the deadline is logged (rate-limited) and counts as {}. It is read-only: the
+// engine applies the result.
+func (r *Runner) OnTriggerBattleDestroyed(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.BattleDestroyInfo) engine.BattleDestroyResult {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return engine.BattleDestroyResult{}
+	}
+	var res engine.BattleDestroyResult
+	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerAllyBattleDestroyed, api, owner, card)
+		setBattleDestroyEvent(L, ctx, ev)
+		return []lua.LValue{ctx}
+	}, func(L *lua.LState) error {
+		v, err := battleDestroyResult(L.Get(-1))
+		res = v
+		return err
+	})
+	if err != nil {
+		r.logLimitedErr(card, s, hookTrap, err)
+		return engine.BattleDestroyResult{}
 	}
 	return res
 }
