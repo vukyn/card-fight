@@ -23,11 +23,11 @@ func TestAttackNeedsParsed(t *testing.T) {
 
 func TestAttackNeedsInvalid(t *testing.T) {
 	for name, yml := range map[string]string{
-		"two keys":   spellHeader + monsterBody + "    attack_needs: {name: A, contains: B}\n",
-		"empty":      spellHeader + monsterBody + "    attack_needs: {}\n",
+		"two keys":    spellHeader + monsterBody + "    attack_needs: {name: A, contains: B}\n",
+		"empty":       spellHeader + monsterBody + "    attack_needs: {}\n",
 		"bad faction": spellHeader + monsterBody + "    attack_needs: {faction: nope}\n",
-		"on a spell": spellCard("    attack_needs: {name: A}\n"),
-		"on a trap":  trapCard("    attack_needs: {name: A}\n"),
+		"on a spell":  spellCard("    attack_needs: {name: A}\n"),
+		"on a trap":   trapCard("    attack_needs: {name: A}\n"),
 	} {
 		if _, _, _, err := LoadPool(tokenDir(t, yml)); err == nil || !strings.Contains(err.Error(), `"x"`) {
 			t.Errorf("%s: err %v", name, err)

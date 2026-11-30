@@ -200,15 +200,15 @@ type cardYAML struct {
 	Recall       bool           `yaml:"recall"`  // Thu hồi
 	Flying       bool           `yaml:"flying"`  // Bay
 	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
-	NoSpecialSummon bool            `yaml:"no_special_summon"`
+	NoSpecialSummon bool `yaml:"no_special_summon"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
-	AttackNeeds *presenceYAML `yaml:"attack_needs"`
-	Faction         string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
-	Text            string          `yaml:"text"`    // display text of an equip / environment / continuous spell
-	TextEN          *string         `yaml:"text_en"` // English twin of Text; same rules
-	Equip           *equipYAML      `yaml:"equip"`
-	Environment     *envYAML        `yaml:"environment"`
-	Continuous      *continuousYAML `yaml:"continuous"`
+	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
+	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
+	Text        string          `yaml:"text"`    // display text of an equip / environment / continuous spell
+	TextEN      *string         `yaml:"text_en"` // English twin of Text; same rules
+	Equip       *equipYAML      `yaml:"equip"`
+	Environment *envYAML        `yaml:"environment"`
+	Continuous  *continuousYAML `yaml:"continuous"`
 	// OnePerField and CountersStart belong to a continuous spell with effects (EFX-062).
 	OnePerField   bool           `yaml:"one_per_field"`
 	CountersStart map[string]int `yaml:"counters_start"`
