@@ -81,7 +81,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
 | `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1, 2, 6, 11 and 5 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60, Blood Resurrection no 61, Fortune Reading no 62, Sealing Rune no 63), cards 3 and 4 shipped 2026-11-30 (Guardian Veil no 64, Warding Charm no 65); only card 9 is left: negation of any card (chains exist since `RUL-018`) |
-| `EFX-056` | open | Trên sân auras and granted keywords that pick their targets by faction, token or name; `count_own_field` counting tokens (Lạc Long Quân, Mị Nương, Lạc Tướng, Bồ Chính; Đường Tăng, Như Ý Kim Cô Bổng, Ngưu Ma Vương; Giày Thuỷ Tinh) (Bạch Long Mã waits here too: the shipped Tây Du wave left it out) |
+| `EFX-056` | done | Targeted Trên sân auras (`grants`: ATK and Bất tử to named cards, tokens or a faction), `count_own_field{ token = true }` and an equip name bonus (Lua API v40), closed 2026-11-30; Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang (MYT 30-33), Lac Lord, Bo Chinh (MYT 34-35); every legendary now has a `fullart` printing; Mị Nương, Lạc Long Quân and Giày Thuỷ Tinh stay with their own items |
 | `EFX-057` | open | A token with its own Đầu lượt effect that turns into other cards (Bọc Trăm Trứng hatching) |
 | `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) (Taishang Laojun ships without its search) |
 | `EFX-059` | done | DEF bonuses and timed ATK/DEF mods (`ctx.add_def`, `bonus`, `boost` with `lasts`, `set_stance`, trap `target_def`; Lua API v37), closed 2026-11-30; Saint Giong, Golden Bamboo, Fifty Up Fifty Down, Rising Mountain (MYT 6-9); environment and equip DEF moved to `EFX-066`, `EFX-061`, `EFX-062`, `CRD-011` |
@@ -122,10 +122,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
-| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 10 shipped (`CRD-015`, `EFX-059`, `EFX-064`), the other 24 wait on `EFX-056`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30) |
+| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 12 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh), the other 22 wait on `EFX-057`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30) |
 | `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 17 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 19 shipped (`CRD-016`; 2 of them partly), the other 13 wait on `EFX-056` (Bạch Long Mã too), `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 23 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; 2 of the earlier ones partly), the other 9 wait on `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun and 72 Transformations partly), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
@@ -225,6 +225,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
+**Targeted Trên sân auras.** A Trên sân script may return `grants` that give ATK and/or Bất tử to other own units picked by faction, tokens or name, read live by `atk_aura` / `undying_bonus`; `count_own_field{ token = true }` counts own tokens, and an equip's `bonus: { name, atk }` adds ATK on one named unit (Lua API v40, `EFX-056`).
+
 ## Not done
 
 - [ ] `RUL-024` **The chain work left two test gaps; the code behind them was read and judged right, but no test would catch a regression.**
@@ -283,11 +285,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Proposed build order (mine):** 10, 7, 8, 1, 2, 6, 11, 5, 3 and 4 (shipped); last 9.
       Each card needs a name (English, with `name_vi`), stats or rarity, art and its prompt record.
       → `internal/effects/sandbox.go` (the `ctx` API), `internal/engine` (`trap.go`, `phase.go`, `battle.go`), `data/cards/basic.yaml`, `data/cards/effects/`.
-
-- [ ] `EFX-056` **A Trên sân aura gives `others` to every other own unit; it cannot pick a faction, tokens or a name, cannot grant a keyword, and `count_own_field` cannot count tokens.**
-      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Needs a target filter on the aura (faction / tokens / name), a granted Bất tử from an aura (Mị Nương gives Sơn Tinh / Thủy Tinh +3 ATK and Bất tử (1)), and a token filter for `count_own_field` (Lạc Tướng: +1 ATK per own token). Bồ Chính: own tokens +1 ATK. Unmeasured; nothing designed beyond this line.
-      ⚠️ A Tây Du card deferred from `CRD-016` waits on this: White Dragon Horse / Bạch Long Mã (its Hiện diện names Tang Sanzang, not built), deferred out of `CRD-016`.
-      → `internal/effects` (`on_field`, `count_own_field`), `internal/engine` (`atk_aura`, Bất tử sum).
 
 - [ ] `EFX-057` **A token has no effect: it cannot fire Đầu lượt or turn into other cards.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Bọc Trăm Trứng (0/3, from Âu Cơ): at its owner's turn start +1 Trứng counter; at 2 it leaves and 2 Con Lạc Việt tokens (1/1) take free slots (its own slot counts). Needs token scripts (a token-level `turn_start`) and a counter on a token, or an engine "hatch" rule in data. Unmeasured; nothing designed beyond this line.
