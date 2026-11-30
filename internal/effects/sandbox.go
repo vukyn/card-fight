@@ -141,6 +141,11 @@ import (
 // the English twin of label for the agent seat; same rules as label (1-60 characters). A missing or empty
 // label_en is a script error, like a missing label.
 
+// Lua API v44 (EFX-071): v43 plus an environment may define on_turn_start (trigger turn_start, its
+// owner's turn start) and on_opp_turn_start (trigger opp_turn_start, the opponent's turn start, a
+// ctx built as on_turn_start's). Both have Đầu lượt's powers; with no unit, add_atk, add_def and
+// the one-argument add_counter raise.
+
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
 // on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of
