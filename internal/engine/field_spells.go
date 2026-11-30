@@ -147,6 +147,9 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 	for _, s := range g.spells[p] {
 		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
 			total += s.Card.Equip.ATK
+			if b := s.Card.Equip.Bonus; b != nil && b.Name == u.Card.Name {
+				total += b.ATK
+			}
 		}
 	}
 	for _, env := range g.envs {

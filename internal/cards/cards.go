@@ -218,6 +218,13 @@ type equipYAML struct {
 	Faction *string `yaml:"faction"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055).
 	ImmuneEffectDestroy *bool `yaml:"immune_effect_destroy"`
+	// Bonus: name-matched extra ATK on top of the base grant (EFX-056).
+	Bonus *equipBonusYAML `yaml:"bonus"`
+}
+
+type equipBonusYAML struct {
+	Name *string `yaml:"name"`
+	ATK  *int    `yaml:"atk"`
 }
 
 type envYAML struct {
@@ -814,6 +821,19 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 			card.Equip.Taunt = true
 		}
 		card.Equip.ImmuneEffectDestroy = isTrue(c.Equip.ImmuneEffectDestroy)
+		if b := c.Equip.Bonus; b != nil {
+			if b.Name == nil || b.ATK == nil {
+				return fmt.Errorf("%s: card %q equip.bonus needs name and atk", f, c.ID)
+			}
+			name := strings.TrimSpace(*b.Name)
+			if n := utf8.RuneCountInString(name); n < 1 || n > 40 {
+				return fmt.Errorf("%s: card %q equip.bonus.name needs 1-40 characters", f, c.ID)
+			}
+			if v := *b.ATK; v < 1 || v > maxEffect {
+				return fmt.Errorf("%s: card %q equip.bonus.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+			}
+			card.Equip.Bonus = &engine.EquipBonus{Name: name, ATK: *b.ATK}
+		}
 		if c.Equip.Faction != nil {
 			faction, err := parseFaction(f, c.ID, "equip.faction", *c.Equip.Faction)
 			if err != nil {

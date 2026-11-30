@@ -84,6 +84,14 @@ type EquipStats struct {
 	Faction string `json:"faction,omitempty"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055, Arcane Ward).
 	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
+	// Bonus: extra ATK when the equipped unit's card has exactly this name (EFX-056).
+	Bonus *EquipBonus `json:"bonus,omitempty"`
+}
+
+// EquipBonus is an equip's name-matched ATK bonus, on top of its base grant.
+type EquipBonus struct {
+	Name string `json:"name"`
+	ATK  int    `json:"atk"`
 }
 
 // EnvStats is the data of an environment spell: +ATK to every unit on both fields that
