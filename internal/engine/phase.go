@@ -82,14 +82,44 @@ func (g *Game) turnEnd() {
 // turnStart raises the Đầu lượt effect (EFX-050) of each of the current player's field monsters
 // with trigger turn_start, in slot order, after the draw and before Main 1; they resolve at the
 // checkpoint before Main 1. Tokens never fire, a unit an earlier hook removed is skipped, and
-// game over stops it. Nothing runs, and no effect event is logged, unless Effects implements
-// TurnStartEffects.
+// game over stops it. Then (EFX-071) the current player's environment with turn_start and the
+// opponent's with opp_turn_start, in that order. Nothing runs, and no effect event is logged,
+// unless Effects implements TurnStartEffects (OppTurnStartEffects for the last).
 func (g *Game) turnStart() {
-	ts, ok := g.effects.(TurnStartEffects)
-	if !ok || g.over {
+	if g.over || g.effects == nil {
 		return
 	}
 	p := g.current
+	ts, ok := g.effects.(TurnStartEffects)
+	if ok {
+		g.raiseTurnStartUnits(ts, p)
+		g.raiseEnvTurnStart(p, TriggerTurnStart, ts.OnTurnStart)
+	}
+	if ots, ok := g.effects.(OppTurnStartEffects); ok {
+		g.raiseEnvTurnStart(other(p), TriggerOppTurnStart, ots.OnOppTurnStart)
+	}
+}
+
+// raiseEnvTurnStart raises owner's environment's trigger (turn_start or opp_turn_start, EFX-071)
+// when it lists it. On resolve it is skipped once that zone no longer holds the same card or the
+// game is over; else it emits effect (Zone env) and runs hook with no unit (slot -1).
+func (g *Game) raiseEnvTurnStart(owner PlayerID, trigger string, hook func(EffectAPI, PlayerID, Card)) {
+	env := g.envs[owner]
+	if env == nil || !g.activatable(*env, trigger) {
+		return
+	}
+	c := *env
+	g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: trigger, slot: -1, zone: -1, resolve: func(g *Game) {
+		if g.over || g.envs[owner] != env {
+			return
+		}
+		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: trigger, Zone: ZoneEnv})
+		hook(effectAPI{g: g, hook: hookTurnStart, owner: owner, card: c, slot: -1, trigger: trigger}, owner, c)
+	}})
+}
+
+// raiseTurnStartUnits raises the Đầu lượt links of p's field monsters, in slot order.
+func (g *Game) raiseTurnStartUnits(ts TurnStartEffects, p PlayerID) {
 	for slot, u := range g.fields[p] {
 		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) {
 			continue
