@@ -17,7 +17,7 @@ Flow: design cards -> write the planned list in `<id>.md` outside the markers (`
 | Hiệp sĩ (`knight`) | `BAS` | [knight.md](knight.md) | shipped |
 | Lạc Hồng (`lac_hong`) | `MYT` | [lac_hong.md](lac_hong.md) | partly shipped, rest planned (`CRD-010`) |
 | Cổ Tích (`fairytale`, not in `engine.Factions` yet) | `MYT` | [fairytale.md](fairytale.md) | planned only (`CRD-011`) |
-| Tây Du (`tay_du`, not in `engine.Factions` yet) | `MYT` | [tay_du.md](tay_du.md) | planned only (`CRD-013`) |
+| Tây Du (`tay_du`) | `MYT` | [tay_du.md](tay_du.md) | wave 1 shipped (`CRD-016`, 19 cards), rest planned (`CRD-013`) |
 | Dùng chung (no faction) | all | [shared.md](shared.md) | shipped |
 
-`fairytale.md` and `tay_du.md` have no generated block: the generator only writes the factions in `engine.Factions`. When a faction id is added there, the next `make faction-docs` inserts the block right after the file's `# ` title.
+`fairytale.md` has no generated block: the generator only writes the factions in `engine.Factions`. When a faction id is added there, the next `make faction-docs` inserts the block right after the file's `# ` title.

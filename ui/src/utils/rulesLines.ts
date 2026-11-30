@@ -82,7 +82,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined): { id: st
 }
 
 /** Whether an effect carries a body: then the card's `text` repeats it (an environment's loader-required text) and is not drawn.
- * An environment with an effect must therefore put its whole rules sentence (an ATK bonus included) in the effect body. */
+ * An environment's ATK bonus is therefore drawn from `environment` data (`envBonusLine`), not from the effect body. */
 export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effect) => effect.text.trim());
 
 /**
@@ -93,6 +93,17 @@ export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effe
 export function equipLimitLine(card: Card, factions: Faction[] | undefined): string | undefined {
 	if (card.spell !== "equip" || !card.equip?.faction || !hasEffectBody(card)) return undefined;
 	return `Chỉ gắn cho quái Phe ${factionLabel(card.equip.faction, factions)}.`;
+}
+
+/**
+ * The ATK bonus of an environment whose rules are an effect (CRD-016): its `text` ("+N ATK cho quái Phe X. …") is replaced by
+ * the effect body, so the bonus is drawn from `environment` instead. Undefined for every other card, for an environment
+ * without a bonus, and for one whose `text` is drawn (that sentence already names the bonus).
+ */
+export function envBonusLine(card: Card, factions: Faction[] | undefined): string | undefined {
+	if (card.spell !== "environment" || !card.environment?.atk || !hasEffectBody(card)) return undefined;
+	const { atk, faction } = card.environment;
+	return `+${atk} ATK cho ${faction ? `quái Phe ${factionLabel(faction, factions)}` : "mọi quái"}.`;
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bay, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
@@ -109,6 +120,8 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 	}
 	const limit = equipLimitLine(card, factions);
 	if (limit) lines.push(limit);
+	const bonus = envBonusLine(card, factions);
+	if (bonus) lines.push(bonus);
 	for (const effect of card.effects ?? []) {
 		const body = effect.text.trim();
 		if (body) lines.push(effectLine(effect.trigger, body, keywords));

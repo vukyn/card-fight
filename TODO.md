@@ -81,9 +81,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
 | `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1, 2, 6, 11 and 5 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60, Blood Resurrection no 61, Fortune Reading no 62, Sealing Rune no 63), cards 3 and 4 need turn-wide protections and card 9 negation of any card (chains exist since `RUL-018`) |
-| `EFX-056` | open | Trên sân auras and granted keywords that pick their targets by faction, token or name; `count_own_field` counting tokens (Lạc Long Quân, Mị Nương, Lạc Tướng, Bồ Chính; Đường Tăng, Như Ý Kim Cô Bổng, Ngưu Ma Vương; Giày Thuỷ Tinh) |
+| `EFX-056` | open | Trên sân auras and granted keywords that pick their targets by faction, token or name; `count_own_field` counting tokens (Lạc Long Quân, Mị Nương, Lạc Tướng, Bồ Chính; Đường Tăng, Như Ý Kim Cô Bổng, Ngưu Ma Vương; Giày Thuỷ Tinh) (Bạch Long Mã waits here too: the shipped Tây Du wave left it out) |
 | `EFX-057` | open | A token with its own Đầu lượt effect that turns into other cards (Bọc Trăm Trứng hatching) |
-| `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) |
+| `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) (Taishang Laojun ships without its search) |
 | `EFX-059` | done | DEF bonuses and timed ATK/DEF mods (`ctx.add_def`, `bonus`, `boost` with `lasts`, `set_stance`, trap `target_def`; Lua API v37), closed 2026-11-30; Saint Giong, Golden Bamboo, Fifty Up Fifty Down, Rising Mountain (MYT 6-9); environment and equip DEF moved to `EFX-066`, `EFX-061`, `EFX-062`, `CRD-011` |
 | `EFX-060` | open | Return a monster to its owner's hand by effect, and Thu hồi as an in-text term (Sóng Thần, the water level) |
 | `EFX-061` | open | Equip triggers on attach, and an equip that grants Bay (Voi Chín Ngà..., Ngựa Sắt) |
@@ -95,7 +95,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-067` | open | A monster's own Khi bị tấn công: redirect the attack to another own monster (Chú Cuội) |
 | `EFX-068` | open | An equip cast on an opponent's monster, with a negative ATK grant floored at 0 and a lock while a named card is on the caster's field (Vòng Kim Cô) |
 | `EFX-069` | open | A continuous spell that counts its owner's own monsters destroyed and acts at a threshold (81 Kiếp Nạn) |
-| `EFX-070` | open | A trap that acts after it fires: place a token, lock the attacker, summon then redirect, put a summoned monster to sleep (72 Phép Thần Thông, Tơ Nhện; Bức Tường Gạch, Con Thoi Nguyền Rủa) |
+| `EFX-070` | open | A trap that acts after it fires: place a token, lock the attacker, summon then redirect, put a summoned monster to sleep (72 Phép Thần Thông, Tơ Nhện; Bức Tường Gạch, Con Thoi Nguyền Rủa) (72 Phép Thần Thông ships without its token) |
 | `EFX-071` | open | An environment with a Đầu lượt effect, including at the opponent's turn start (Hoả Diệm Sơn) |
 | `EFX-072` | open | A monster that cannot attack unless a named card is on its owner's field (Sleeping Beauty) |
 | `EFX-073` | open | Thu hồi a monster to its owner's deck by effect, then shuffle (Bình Hồ Lô) |
@@ -125,10 +125,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 10 shipped (`CRD-015`, `EFX-059`, `EFX-064`), the other 24 wait on `EFX-056`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30) |
 | `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 17 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 20 buildable today, 2 of them partly (`CRD-016`), the rest wait on `EFX-056`, `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 19 shipped (`CRD-016`; 2 of them partly), the other 13 wait on `EFX-056` (Bạch Long Mã too), `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
-| `CRD-016` | open | First Tây Du wave, the 20 cards today's engine can build (2 partly) and the `tay_du` faction |
+| `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun and 72 Transformations partly), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
 | `CRD-017` | open | First Cổ Tích wave, the 17 cards today's engine can build (1 partly) and the `fairytale` faction |
 | `CRD-018` | done | Bilingual card data: every card keeps `name_vi` and a `text_en` beside each `text`; keyword, faction and counter labels carry `label_en`; `GET /api/counters`; `data/cards/GLOSSARY.md`, closed 2026-11-30 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
@@ -286,6 +286,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-056` **A Trên sân aura gives `others` to every other own unit; it cannot pick a faction, tokens or a name, cannot grant a keyword, and `count_own_field` cannot count tokens.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Needs a target filter on the aura (faction / tokens / name), a granted Bất tử from an aura (Mị Nương gives Sơn Tinh / Thủy Tinh +3 ATK and Bất tử (1)), and a token filter for `count_own_field` (Lạc Tướng: +1 ATK per own token). Bồ Chính: own tokens +1 ATK. Unmeasured; nothing designed beyond this line.
+      ⚠️ A Tây Du card deferred from `CRD-016` waits on this: White Dragon Horse / Bạch Long Mã (its Hiện diện names Tang Sanzang, not built), deferred out of `CRD-016`.
       → `internal/effects` (`on_field`, `count_own_field`), `internal/engine` (`atk_aura`, Bất tử sum).
 
 - [ ] `EFX-057` **A token has no effect: it cannot fire Đầu lượt or turn into other cards.**
@@ -294,6 +295,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-058` **The deck search filters only by `monster` / `environment` and runs only from a spell; the Lạc Hồng searches need more.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Since Lua API v31 (`EFX-055` cards 1 and 2, shipped while this was written) `ctx.deck_cards{ kind = "monster" | "environment" }` lists the owner's deck in a private step or a cast gate and `ctx.search(id)` moves one card to the hand. Missing: filters `name` / `contains` / `faction` and the kinds `spell` / `trap` (or a named set, the "Lễ vật" cards), and the private steps offered from monster triggers (Xuống mộ, Bị phá, Khi được Triệu hồi thường, Mỗi lượt). Users: Âu Cơ (Xuống mộ: a Phe Lạc Hồng spell or trap), Kinh Dương Vương (Bị phá: Lạc Long Quân), Vua Hùng Thứ 18 (Mỗi lượt, pay 2 HP: a Lễ vật card), Cao Lỗ (Khi được Triệu hồi thường: Nỏ Thần). Unmeasured; nothing designed beyond this line.
+      ⚠️ A shipped Tây Du card waits on this: Taishang Laojun prints only its sacrifice and draw; the summon search for Lò Luyện Đan joins its text when this lands (`CRD-016`).
       → `internal/effects` (a new call), `internal/engine` (deck moves, `shuffle` event), the private-decision guards.
 
 
@@ -339,6 +341,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-070` **A trap's `on_trigger` is read-only: it can change the attack but cannot act.**
       Raised 2026-11-30 out of `CRD-013` (72 Phép Thần Thông places a Khỉ Phân Thân token; Tơ Nhện locks the attacker until the end of its owner's next turn). Needs a step after the trap resolves where its script may place a token or lock the attacker (today `lock_attack` is only `on_choice` of a cast). Unmeasured.
+      ⚠️ A shipped Tây Du card waits on this: 72 Phép Thần Thông prints only the cancel; the extra Khỉ Phân Thân token joins its text when this lands (`CRD-016`).
       → `internal/engine/trap.go`, `internal/effects/sandbox.go`.
 
 - [ ] `EFX-071` **Only monsters have Đầu lượt.**
@@ -391,15 +394,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Its cards go in `data/cards/myt.yaml` (series `MYT`, numbered from 1), with art and an art record each (`data/cards/art/`), names in English with `name_vi`. The faction id and label join `engine.Factions` with this wave's first card, with a theme token `faction.<id>` (`ui/src/theme`); the agent prompt lists it from the same slice (`TestPromptFactions`). Each card needing an engine capability the Lua API lacks gets its own item rather than blocking the wave. Owner decisions 2026-11-29: series `MYT` "Miền Cổ Tích", four factions (this one among them), one faction per wave, about 55 cards over the series, its own pack at 100 vàng. ⚠️ **Still the owner's to decide:** the card list (names, stats, rarities, effects), proposed and approved per wave before anything is built.
 
 - [ ] `CRD-013` **MYT has no Tây Du faction or cards yet; the 32 cards and their effects are fixed.**
-      Raised 2026-11-29 out of `CRD-006`. Owner decisions 2026-11-30: effects designed for the story first ("muốn hiệu ứng theo truyện hơn"), beyond today's engine where it fits, with the missing engine work filed as its own items; added at the owner's request the gourd, the 72 transformations, the alchemy furnace, environments such as the Heavenly Palace, and more traps. Faction id `tay_du`, label "Tây Du". The cards today's engine can build ship first as `CRD-016`.
+      Raised 2026-11-29 out of `CRD-006`. Owner decisions 2026-11-30: effects designed for the story first ("muốn hiệu ứng theo truyện hơn"), beyond today's engine where it fits, with the missing engine work filed as its own items; added at the owner's request the gourd, the 72 transformations, the alchemy furnace, environments such as the Heavenly Palace, and more traps. Faction id `tay_du`, label "Tây Du". The cards today's engine can build shipped first as `CRD-016` (19 cards, 2026-11-30).
 
       **The card list** (sections, cards, effects, what each waits on, counts, the owner's approval) is in `docs/factions/tay_du.md`.
 
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.tay_du`).
-- [ ] `CRD-016` **None of the Tây Du cards today's engine can build exists yet.**
-      Raised 2026-11-30 out of `CRD-013`: the 20 cards marked `CRD-016` there, 2 of them with part of their effect (Tôn Ngộ Không, Trư Bát Giới, Sa Tăng, Bạch Long Mã, Lưu Sa Hà, Ngọc Hoàng, Nhị Lang Thần, Na Tra, Thái Thượng Lão Quân without its search, Quan Âm Bồ Tát, Thiên Binh, Ngũ Hành Sơn, Bàn Đào, Thiên Đình, Thiên La Địa Võng (the direct-attack cancel and the destroy of a Bay attacker, `{cancel = true, destroy = "attacker"}` gated on `ctx.event.attacker.flying`, `EFX-064`), 72 Phép Thần Thông with the cancel only, Hồng Hài Nhi, Bạch Cốt Tinh, Tiểu Yêu, Hoa Quả Sơn; Hoả Nhãn Kim Tinh and Tơ Nhện left it with the trap rework), plus the `tay_du` faction (id, label "Tây Du", theme token `faction.tay_du`) and the three tokens. Each card needs art and an art record. ⚠️ A card shipped with part of its effect prints only the part it does; its text grows when its engine item lands.
-      → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`.
-
 - [ ] `CRD-017` **None of the Cổ Tích cards today's engine can build exists yet.**
       Raised 2026-11-30 out of `CRD-011`: the 17 cards marked `CRD-017` there, 1 of them with part of its effect (Sói Già, Cô Bé Quàng Khăn Đỏ, Người Thợ Săn, Bà Ngoại, Heo Nhà Rơm, Heo Nhà Gỗ, Heo Nhà Gạch, Khu Rừng Tối, Bà Tiên Đỡ Đầu, Hoàng Hậu Độc Ác, Lọ Lem, Hoàng Tử, Bạch Tuyết, Hoàng Tử Ếch, Gương Thần, Táo Độc (destroys the attacker while Hoàng Hậu Độc Ác is on the field, `destroy = "attacker"`, `EFX-064`), Giày Thuỷ Tinh with the Bất tử only), plus the `fairytale` faction (id, label "Cổ Tích", theme token `faction.fairytale`) and the tokens Sói Con and Chú Lùn. Each card needs art and an art record. ⚠️ Bà Tiên Đỡ Đầu's pick is a private step over the hand (`hand_cards` by name); a card shipped with part of its effect prints only the part it does.
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`.

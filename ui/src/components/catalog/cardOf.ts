@@ -13,6 +13,8 @@ export function cardOf(info: CardInfo): Card {
 		...(info.text?.trim() && { text: info.text }),
 		// An equip's data: its faction limit is printed when its rules are an effect (EFX-048).
 		...(info.equip && { equip: info.equip }),
+		// An environment's ATK bonus: printed as its own line when its rules are an effect (CRD-016).
+		...(info.environment && { environment: info.environment }),
 		...(info.cost && { cost: info.cost }),
 		...(info.taunt && { taunt: true }),
 		...(info.flying && { flying: true }),

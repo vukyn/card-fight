@@ -812,7 +812,7 @@ func TestPromptFactions(t *testing.T) {
 	}
 	prompt := string(md)
 	for _, s := range []string{
-		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng",
+		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng", "Tây Du",
 		`{"faction": "goblin"}`, "quái Phe Goblin",
 	} {
 		if !strings.Contains(prompt, s) {
@@ -1073,6 +1073,54 @@ func TestPromptChains(t *testing.T) {
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("prompt lacks %q", s)
+		}
+	}
+}
+
+// TestPromptTayDu (CRD-016): the agent learns the Tây Du cards that open decisions, names them in
+// English only, and no longer reads that Celestial Dragonkin is the only Bay card.
+func TestPromptTayDu(t *testing.T) {
+	m := newTestMatch(t, "m-tay-du")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{
+		"Jade Emperor", "Erlang Shen", "Nezha", "Flowing Sand River", "Sha Wujing", "Guanyin",
+		"Heaven's Net", "White Bone Demon", "Sun Wukong",
+	} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	// The agent calls cards by English name only: no Tây Du card or token may appear by name_vi.
+	pool, meta, tokens, err := cards.LoadPool(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var namesVI []string
+	for id, card := range pool {
+		if card.Faction == "tay_du" {
+			namesVI = append(namesVI, meta[id].NameVI)
+		}
+	}
+	for id, token := range tokens {
+		switch id {
+		case "monkey_clone_token", "celestial_hound_token", "heavenly_guard_token":
+			namesVI = append(namesVI, token.NameVI)
+		}
+	}
+	if len(namesVI) != 22 {
+		t.Fatalf("found %d Tây Du Vietnamese names, want 22 (19 cards + 3 tokens)", len(namesVI))
+	}
+	for _, nameVI := range namesVI {
+		if strings.Contains(md, nameVI) {
+			t.Errorf("CLAUDE.md names a Tây Du card in Vietnamese: %q", nameVI)
 		}
 	}
 }

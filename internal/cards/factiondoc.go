@@ -211,6 +211,20 @@ func factionDocEffectCell(card engine.Card) string {
 		}
 		parts = append(parts, fmt.Sprintf("%s (%s).", keywordLabel("self_destruct"), strings.Join(labels, ", ")))
 	}
+	// An environment's rules text (with its ATK bonus) is replaced by its effects, so the bonus is
+	// printed on its own, as the UI does (CRD-016).
+	if card.Spell == engine.SpellEnvironment && card.Environment.ATK > 0 && len(card.Effects) > 0 {
+		target := "mọi quái"
+		if card.Environment.Faction != "" {
+			target = "quái Phe " + card.Environment.Faction
+			for _, faction := range engine.Factions {
+				if faction.ID == card.Environment.Faction {
+					target = "quái Phe " + faction.Label
+				}
+			}
+		}
+		parts = append(parts, fmt.Sprintf("+%d ATK cho %s.", card.Environment.ATK, target))
+	}
 	for _, effect := range card.Effects {
 		parts = append(parts, keywordLabel(effect.Trigger)+": "+effect.Text)
 	}

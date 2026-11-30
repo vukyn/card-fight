@@ -53,6 +53,13 @@ func TestFactionLoaded(t *testing.T) {
 		// the DEF-mod cards (EFX-059)
 		"saint_giong": "lac_hong", "golden_bamboo": "lac_hong", "fifty_mountains_fifty_sea": "lac_hong", "rising_mountain": "lac_hong",
 		"promise": "lac_hong", // the first ally_battle_destroyed trap (EFX-064)
+		// the first Tây Du wave (CRD-016), plain cards
+		"sun_wukong": "tay_du", "zhu_bajie": "tay_du", "sha_wujing": "tay_du", "erlang_shen": "tay_du", "nezha": "tay_du",
+		"heavenly_soldier": "tay_du", "five_elements_mountain": "tay_du", "peach_of_immortality": "tay_du",
+		"red_boy": "tay_du", "minor_demon": "tay_du",
+		"jade_emperor": "tay_du", "taishang_laojun": "tay_du", "guanyin": "tay_du", "white_bone_demon": "tay_du",
+		"flowing_sand_river": "tay_du", "heavens_net": "tay_du", "seventy_two_transformations": "tay_du", // the traps
+		"heavenly_palace": "tay_du", "flower_fruit_mountain": "tay_du", // the environments
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {
@@ -87,9 +94,9 @@ func TestFactionTrimmed(t *testing.T) {
 
 func TestLiveFactions(t *testing.T) {
 	got := LiveFactions()
-	ids := []string{"dragon", "goblin", "forest", "knight", "lac_hong"}
-	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng"}
-	if len(got) != 5 {
+	ids := []string{"dragon", "goblin", "forest", "knight", "lac_hong", "tay_du"}
+	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng", "Tây Du"}
+	if len(got) != 6 {
 		t.Fatalf("got %+v", got)
 	}
 	for i, f := range got {

@@ -59,6 +59,27 @@ export const EquipTrigger: Story = {
 	},
 };
 
+export const EnvironmentBonusWithEffect: Story = {
+	args: {
+		factions: FACTIONS,
+		card: {
+			id: "heavenly_palace",
+			name: "Heavenly Palace",
+			atk: 0,
+			def: 0,
+			type: "spell",
+			spell: "environment",
+			environment: { atk: 1, faction: "tay_du" },
+			text: "+1 ATK cho quái Phe Tây Du. Mỗi lượt: rút 1 lá.",
+			effects: [{ trigger: "per_turn", text: "rút 1 lá." }],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		// The bonus comes from environment data (the effect replaces `text`), then the effect.
+		await expect(canvasElement).toHaveTextContent("+1 ATK cho quái Phe Tây Du. · Mỗi lượt: rút 1 lá.");
+	},
+};
+
 export const SelfDestructOnly: Story = {
 	args: { card: { ...base, self_destruct: ["after_attack", "targeted"] } },
 	play: async ({ canvasElement }) => {

@@ -93,3 +93,22 @@ func TestRenderFactionDocCase(t *testing.T) {
 		t.Error("rows not sorted by no")
 	}
 }
+
+// TestFactionDocEnvironmentATKLine: an environment whose rules are an effect still lists its ATK bonus
+// in the shipped-cards table (CRD-016), with the faction label or "mọi quái".
+func TestFactionDocEnvironmentATKLine(t *testing.T) {
+	effects := []engine.Effect{{Trigger: engine.TriggerPerTurn, Text: "làm gì đó."}}
+	faction := engine.Card{Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Environment: engine.EnvStats{ATK: 1, Faction: "tay_du"}, Text: "x", Effects: effects}
+	got := factionDocEffectCell(faction)
+	if !strings.HasPrefix(got, "+1 ATK cho quái Phe Tây Du. ") || !strings.Contains(got, "làm gì đó.") {
+		t.Fatalf("faction env cell = %q", got)
+	}
+	any := engine.Card{Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Environment: engine.EnvStats{ATK: 2}, Text: "x", Effects: effects}
+	if got := factionDocEffectCell(any); !strings.HasPrefix(got, "+2 ATK cho mọi quái. ") {
+		t.Fatalf("any env cell = %q", got)
+	}
+	plain := engine.Card{Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Environment: engine.EnvStats{ATK: 1}, Text: "Mọi quái +1 ATK."}
+	if got := factionDocEffectCell(plain); got != "Mọi quái +1 ATK." {
+		t.Fatalf("text-only env cell = %q", got)
+	}
+}
