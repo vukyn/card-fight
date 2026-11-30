@@ -343,8 +343,9 @@ func trapSummonable(c Card, id string) bool {
 }
 
 // startTrapSummon runs a trap's summon (EFX-070) while the attack stays paused: with no copy left
-// or no free slot the attack resumes as if the trap had no summon; with a copy in both the hand
-// and the deck the owner first picks the source in a private step (summonSourceWindow); then the
+// or no free slot the attack resumes as if the trap had no summon. Otherwise the owner first picks
+// the source in a private step (summonSourceWindow) listing only the zones that hold a copy; it
+// opens even with one, so its opening tells the attacker nothing about hand or deck. Then the
 // placement steps open, and once the unit lands the attack moves onto it and resumes.
 func (g *Game) startTrapSummon(owner PlayerID, pa *pendingAttack, trap Card, id string) {
 	zones := g.trapSummonZones(owner, id)
@@ -352,13 +353,16 @@ func (g *Game) startTrapSummon(owner PlayerID, pa *pendingAttack, trap Card, id 
 		g.resumeAttack(pa)
 		return
 	}
-	if len(zones) == 1 {
-		g.placeTrapSummon(owner, pa, zones[0], id)
-		return
-	}
 	pa.summonID = id
 	g.pendingAttack = pa
-	opts := []ChoiceOption{{ID: string(ZoneHand), Label: "Từ tay", LabelEN: "From hand"}, {ID: string(ZoneDeck), Label: "Từ deck", LabelEN: "From deck"}}
+	opts := make([]ChoiceOption, 0, len(zones))
+	for _, z := range zones {
+		if z == ZoneHand {
+			opts = append(opts, ChoiceOption{ID: string(ZoneHand), Label: "Từ tay", LabelEN: "From hand"})
+		} else {
+			opts = append(opts, ChoiceOption{ID: string(ZoneDeck), Label: "Từ deck", LabelEN: "From deck"})
+		}
+	}
 	g.decision = &Decision{Decider: owner, Card: trap, Trigger: TriggerAttacked, Options: opts, Private: true, Window: summonSourceWindow}
 	g.emit(Event{Player: owner, Type: EvDecision, Card: &trap, Detail: "open", Trigger: TriggerAttacked})
 }

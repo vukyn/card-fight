@@ -36,8 +36,10 @@ Non-goals: an acting `after_trigger` hook (approach B, refused); the rest of `CR
   monster with that id from their hand or deck, then the attack moves onto it (as a one-slot
   redirect: a battle with the new unit even on a direct attack; Khiêu khích is ignored; the trap's
   `attacker_atk` still applies). Steps, all opened while the attack stays paused:
-  1. **source**: a **private** step (as Elite Swordsman's) `hand` "Từ tay" / `deck` "Từ deck", only
-     when both hold a copy; otherwise the one that does;
+  1. **source**: a **private** step (as Elite Swordsman's) listing `hand` "Từ tay" / `deck` "Từ deck"
+     for each zone that holds a copy. It always opens when a copy exists, even with one option, so
+     opening it tells the attacker nothing about hand or deck (CLAUDE.md private-step rule; the
+     `summon` event's `from` then reveals only where the card came from);
   2. the engine placement steps (slot when several are free, then stance);
   3. the card lands (`summon` event, `from: "deck"` with a `shuffle` for a deck take), the attack is
      retargeted to the new unit and resumes under the usual resume guard.

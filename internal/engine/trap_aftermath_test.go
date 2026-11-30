@@ -37,6 +37,30 @@ func summonGame(t *testing.T, inHand, inDeck bool) (*Game, *trapFake) {
 	return g, f
 }
 
+// answerSource checks the private source step lists exactly ids for the owner and nothing for the
+// attacker, then picks pick.
+func answerSource(t *testing.T, g *Game, pick string, ids ...string) {
+	t.Helper()
+	d := g.decision
+	if d == nil || d.Window != summonSourceWindow || !d.Private || d.Decider != 1 || d.Card.ID != "oath" {
+		t.Fatalf("decision %+v, want the private source step", d)
+	}
+	var got []string
+	for _, o := range g.View(1).Decision.Options {
+		got = append(got, o.ID)
+	}
+	if !reflect.DeepEqual(got, ids) {
+		t.Fatalf("owner's options %v, want %v", got, ids)
+	}
+	if v := g.View(0).Decision; v == nil || v.Options == nil || len(v.Options) != 0 || !v.Private || v.Window != summonSourceWindow {
+		t.Fatalf("attacker's view %+v, want the decision with options: []", v)
+	}
+	if len(g.LegalActions(0)) != 0 {
+		t.Fatalf("the attacker can act: %v", g.LegalActions(0))
+	}
+	apply(t, g, 1, "choose:"+pick)
+}
+
 func TestTrapTokenPlacedAfterCancel(t *testing.T) {
 	g, f := trapGame(t, true, 0)
 	f.cancel = true
@@ -195,6 +219,7 @@ func TestTrapSummonRedirectsFromHand(t *testing.T) {
 	if len(eventsOf(evs, EvAttack)) != 0 {
 		t.Fatalf("the attack resolved before the summon: %+v", evs)
 	}
+	answerSource(t, g, "hand", "hand")
 	d := g.decision
 	if d == nil || d.Window != placeWindow || d.Decider != 1 || d.Private || d.Card.ID != "pig" || g.pendingAttack == nil {
 		t.Fatalf("decision %+v, want the pig's slot step with the attack paused", d)
@@ -224,6 +249,7 @@ func TestTrapSummonFromDeckShuffles(t *testing.T) {
 	g.fields[1][0] = knightUnit("Lancelot") // one free slot left: only the stance step
 	apply(t, g, 0, "attack:0:1")
 	apply(t, g, 1, "choose:trap:0")
+	answerSource(t, g, "deck", "deck")
 	if d := g.decision; d == nil || d.Window != placeWindow || d.Options[0].ID != "attack" {
 		t.Fatalf("decision %+v, want the stance step", d)
 	}
@@ -245,6 +271,7 @@ func TestTrapSummonDirectAttackBecomesBattle(t *testing.T) {
 	g.setField(1)
 	apply(t, g, 0, "attack:0:direct")
 	apply(t, g, 1, "choose:trap:0")
+	answerSource(t, g, "hand", "hand")
 	apply(t, g, 1, "choose:slot:0")
 	evs := apply(t, g, 1, "choose:defense")
 	if got := attackTarget(t, evs); got != "Pig" {
@@ -262,6 +289,7 @@ func TestTrapSummonKeepsAttackerMod(t *testing.T) {
 	g.setField(1, nil, g.fields[1][1], knightUnit("Gawain")) // one free slot
 	apply(t, g, 0, "attack:0:1")
 	apply(t, g, 1, "choose:trap:0")
+	answerSource(t, g, "hand", "hand")
 	evs := apply(t, g, 1, "choose:attack")
 	att := eventsOf(evs, EvAttack)
 	if len(att) != 1 || att[0].Target.Name != "Pig" || att[0].AttackerMod != -3 {
@@ -273,21 +301,11 @@ func TestTrapSummonSourceStepPrivate(t *testing.T) {
 	g, _ := summonGame(t, true, true)
 	apply(t, g, 0, "attack:0:1")
 	apply(t, g, 1, "choose:trap:0")
-	d := g.decision
-	if d == nil || d.Window != summonSourceWindow || !d.Private || d.Decider != 1 || d.Card.ID != "oath" {
-		t.Fatalf("decision %+v", d)
-	}
 	want := []ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "deck", Label: "Từ deck", LabelEN: "From deck"}}
 	if v := g.View(1).Decision; v == nil || !reflect.DeepEqual(v.Options, want) {
 		t.Fatalf("owner's view %+v", v)
 	}
-	if v := g.View(0).Decision; v == nil || v.Options == nil || len(v.Options) != 0 || !v.Private {
-		t.Fatalf("attacker's view %+v, want options: []", v)
-	}
-	if len(g.LegalActions(0)) != 0 {
-		t.Fatalf("the attacker can act: %v", g.LegalActions(0))
-	}
-	apply(t, g, 1, "choose:deck")
+	answerSource(t, g, "deck", "hand", "deck")
 	if d := g.decision; d == nil || d.Window != placeWindow || d.Private {
 		t.Fatalf("decision %+v, want the public slot step", d)
 	}
@@ -301,6 +319,65 @@ func TestTrapSummonSourceStepPrivate(t *testing.T) {
 	}
 	if got := attackTarget(t, evs); got != "Pig" {
 		t.Fatalf("attack hit %s", got)
+	}
+}
+
+// The step opens with a single source too, so its opening says nothing about hand or deck.
+func TestTrapSummonSourceStepOpensWithOneSource(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		inHand, inDeck bool
+		want           string
+	}{
+		{"hand only", true, false, "hand"},
+		{"deck only", false, true, "deck"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, _ := summonGame(t, tc.inHand, tc.inDeck)
+			apply(t, g, 0, "attack:0:1")
+			apply(t, g, 1, "choose:trap:0")
+			answerSource(t, g, tc.want, tc.want)
+			apply(t, g, 1, "choose:slot:0")
+			evs := apply(t, g, 1, "choose:attack")
+			if got := attackTarget(t, evs); got != "Pig" {
+				t.Fatalf("attack hit %s", got)
+			}
+		})
+	}
+}
+
+func TestTrapSummonWithToken(t *testing.T) {
+	g, f := summonGame(t, true, false)
+	f.after.Token, f.after.TokenCard = "brick_token", brickToken()
+	g.setField(1) // three free slots: the pig takes one, the token another
+	apply(t, g, 0, "attack:0:direct")
+	apply(t, g, 1, "choose:trap:0")
+	answerSource(t, g, "hand", "hand")
+	if d := g.decision; d == nil || d.Card.ID != "pig" {
+		t.Fatalf("decision %+v: the summon's steps come before the token's", d)
+	}
+	apply(t, g, 1, "choose:slot:0")
+	evs := apply(t, g, 1, "choose:defense")
+	if got := attackTarget(t, evs); got != "Pig" {
+		t.Fatalf("attack hit %s", got)
+	}
+	ia := slices.IndexFunc(evs, func(e Event) bool { return e.Type == EvAttack })
+	io := slices.IndexFunc(evs, func(e Event) bool { return e.Type == EvDecision && e.Detail == "open" && e.Card.ID == "brick_token" })
+	if io < 0 || io < ia {
+		t.Fatalf("token step must open after the attack: attack %d, open %d", ia, io)
+	}
+	d := g.decision
+	if d == nil || d.Window != placeWindow || d.Card.ID != "brick_token" || g.pendingAttack != nil {
+		t.Fatalf("decision %+v, want the token's placement", d)
+	}
+	want := []ChoiceOption{{ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
+	if !reflect.DeepEqual(d.Options, want) {
+		t.Fatalf("options %+v", d.Options)
+	}
+	apply(t, g, 1, "choose:slot:1")
+	apply(t, g, 1, "choose:attack")
+	if u := g.fields[1][1]; u == nil || u.Card.ID != "brick_token" || g.fields[1][0] == nil || g.fields[1][0].Card.ID != "pig" {
+		t.Fatalf("field %+v", g.fields[1])
 	}
 }
 
