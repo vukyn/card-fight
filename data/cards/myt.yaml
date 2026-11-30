@@ -32,6 +32,7 @@ cards:
       list:
         - trigger: destroyed
           text: "Rút 1 lá."
+          text_en: "Draw 1 card."
     printings:
       - style: normal
         image: coconut_boy.webp
@@ -50,6 +51,7 @@ cards:
       list:
         - trigger: turn_end
           text: "Nếu quái này không tấn công lượt này, rút 1 lá."
+          text_en: "If this monster did not attack this turn, draw 1 card."
     printings:
       - style: normal
         image: mai_an_tiem.webp
@@ -68,6 +70,7 @@ cards:
       list:
         - trigger: cast
           text: "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu."
+          text_en: "Heal 3 HP, draw 1 card. Use only while you are below full HP."
     printings:
       - style: normal
         image: square_rice_cake.webp
@@ -88,6 +91,7 @@ cards:
       list:
         - trigger: cast
           text: "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá."
+          text_en: "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card."
     printings:
       - style: normal
         image: hung_kings_offering.webp

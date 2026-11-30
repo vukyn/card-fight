@@ -63,6 +63,17 @@
       "text": ""
     },
     {
+      "id": "blood_resurrection",
+      "name": "Blood Resurrection",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Chỉ dùng trong Main 1. Trả 5 HP: Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái. Lượt này bạn không được vào Battle phase."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "cataclysm",
       "name": "Cataclysm",
       "effects": [
@@ -88,6 +99,17 @@
       "id": "celestial_dragonkin",
       "name": "Celestial Dragonkin",
       "effects": [],
+      "text": ""
+    },
+    {
+      "id": "coconut_boy",
+      "name": "Coconut Boy",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Rút 1 lá."
+        }
+      ],
       "text": ""
     },
     {
@@ -275,6 +297,17 @@
       "text": ""
     },
     {
+      "id": "fortune_reading",
+      "name": "Fortune Reading",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Lật 3 lá trên cùng deck của bạn cho cả hai bên xem. Bạn có thể chọn 1 lá trong đó đưa lên tay; xào các lá còn lại vào deck."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "goblin_axe",
       "name": "Goblin Axe",
       "effects": [],
@@ -397,6 +430,17 @@
       "text": ""
     },
     {
+      "id": "hung_kings_offering",
+      "name": "Hung King's Offering",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "iron_sword",
       "name": "Iron Sword",
       "effects": [],
@@ -457,6 +501,12 @@
       "text": "Chỉ gắn cho quái Phe Hiệp sĩ. Quái được gắn có Khiêu khích."
     },
     {
+      "id": "lac_viet_warrior",
+      "name": "Lac Viet Warrior",
+      "effects": [],
+      "text": ""
+    },
+    {
       "id": "legendary_dragon",
       "name": "Legendary Dragon",
       "effects": [
@@ -474,6 +524,17 @@
         {
           "trigger": "cast",
           "text": "Bỏ 1 lá trên tay, rồi rút 2 lá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "mai_an_tiem",
+      "name": "Mai An Tiem",
+      "effects": [
+        {
+          "trigger": "turn_end",
+          "text": "Nếu quái này không tấn công lượt này, rút 1 lá."
         }
       ],
       "text": ""
@@ -508,6 +569,17 @@
         {
           "trigger": "destroyed",
           "text": "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "square_rice_cake",
+      "name": "Square Rice Cake",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu."
         }
       ],
       "text": ""
@@ -809,6 +881,10 @@
     {
       "id": "knight",
       "label": "Hiệp sĩ"
+    },
+    {
+      "id": "lac_hong",
+      "label": "Lạc Hồng"
     }
   ],
   "counter_kinds": [

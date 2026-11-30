@@ -1259,6 +1259,7 @@ cards:
       list:
         - trigger: cast
           text: "Chỉ dùng trong Main 1. Trả 5 HP: Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái. Lượt này bạn không được vào Battle phase."
+          text_en: "Use only in Main 1. Pay 5 HP: Special Summon 1 monster from your graveyard; then you may pay 5 more HP to Special Summon 1 more monster. You cannot enter the Battle phase this turn."
   - id: fortune_reading
     no: 62
     name: Fortune Reading
@@ -1278,6 +1279,7 @@ cards:
       list:
         - trigger: cast
           text: "Lật 3 lá trên cùng deck của bạn cho cả hai bên xem. Bạn có thể chọn 1 lá trong đó đưa lên tay; xào các lá còn lại vào deck."
+          text_en: "Reveal the top 3 cards of your deck to both players. You may add 1 of them to your hand; shuffle the rest into your deck."
 tokens:
   - id: slime_token
     name: Baby Slime
