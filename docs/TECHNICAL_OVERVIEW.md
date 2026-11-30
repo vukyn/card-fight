@@ -144,6 +144,8 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Created cards and attack conditions (`EFX-065`, `EFX-072`, Lua API v46):** `ctx.create_card(id)` copies a pool card (`Runner.SetCards`) into the owner's hand at a random position with `Card.Created` set (public `create` event, `hand_idx` owner-only); a created card never reaches the graveyard or a deck (`toGraveyard`, `destroy` and a Thu hồi to the deck drop it). Card data `attack_needs: {name|contains|faction}` keeps a monster out of `attackActions` until another unit on its owner's field matches (`attack_asleep` in the views). Lang Lieu (MYT 43) creates a Square Rice Cake. Spec `docs/superpowers/specs/2026-11-30-created-cards-attack-needs-design.md`.
 
+**Trap aftermath (`EFX-070`, Lua API v47):** an `attacked` trap's `on_trigger` result may carry `token = "<token id>"` (the owner places it through the engine placement steps after the attack's own steps), `lock_attacker = true` (locks the attacker through its owner's next turn, `AttackLockTurn = turn + 2`, event `lock`) and `summon = {id}` (Triệu hồi ĐB that monster from hand or deck, then the attack moves onto it; a private `summon_source` step `hand` / `deck` always opens when a copy exists). An `opp_summon` result may carry `summoned = "sleep"` (Phòng thủ, then the same lock). `ctx.has_card("hand" | "deck", id)` answers in a trap's `can_trigger`. Cards: Spider Web, Brick House Pig, Brick Wall, Cursed Spindle; faction `fairy_tale`.
+
 **UI:**
 - Chips `Bất tử (N)` / `Sau khi tấn công: Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.
