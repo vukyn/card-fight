@@ -12,7 +12,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `sealing_rune.webp`
 
-- **Bản in dùng ảnh này:** chưa gắn (lá được thêm cùng `RUL-018`; dự kiến `normal`, `foil`, `fullart` như mọi Lá Bẫy)
+- **Bản in dùng ảnh này:** `normal`, `foil`, `fullart` (gắn 2026-11-29, `RUL-018`)
 - **Công cụ:** Gemini
 - **Ngày vẽ:** 2026-11-29
 - **Ảnh tham chiếu:** `arcane_ward.webp`, đính kèm để cùng tông với các lá dùng chung
