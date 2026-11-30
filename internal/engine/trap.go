@@ -201,6 +201,11 @@ func (g *Game) answerTrap(id string) {
 				if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
 					res = TrapResult{}
 				}
+				// And a recall of the attacker is about an attack that no longer goes on: with a cancel, a
+				// redirect, a modifier, a destroy or a ward the whole result counts as nothing (EFX-060).
+				if res.AttackerTo != "" && (res.Cancel || len(res.Redirect) > 0 || res.AttackerATK != 0 || res.TargetDEF != 0 || res.DestroyAttacker || res.Ward != "") {
+					res = TrapResult{}
+				}
 				if !res.Cancel {
 					// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
 					pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)

@@ -130,6 +130,13 @@ import (
 // Lua API v41 (option card face): v39 plus a choice_options entry may carry card = <card or token
 // id>, the card the option names, so the UI can show it; the id must be a loaded card or token.
 
+// Lua API v42 (EFX-060, EFX-073, Thu hồi to hand or deck): v41 plus ctx.recall(player, slot, to) in
+// on_choice of a per_turn or cast decision only (the unit in that slot returns to its owner's "hand"
+// or "deck", by the engine's Thu hồi rules: no destroy, equips detach), and two keys of an attacked
+// trap's on_trigger result: attacker = "hand" | "deck" (Thu hồi of the attacking unit; invalid with
+// cancel, a non-empty redirect, a non-zero attacker_atk, target_def, destroy or ward) and
+// draw = 1..2 (the trap's owner draws; valid alone or with any valid result).
+
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
 // on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of
@@ -396,6 +403,27 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		}
 		if err := api.DestroySpell(engine.PlayerID(player), zone); err != nil {
 			L.RaiseError("destroy_spell: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("recall", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "recall(player, slot, to)", 3)
+		if hook != hookChoice || (trigger != cards.TriggerCast && trigger != cards.TriggerPerTurn) {
+			L.RaiseError("recall is only allowed in %s of a %s or %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, cards.TriggerPerTurn, shown, trigger)
+		}
+		player := intArg(L, "recall", 1, "player", 0, 1)
+		slot := intArg(L, "recall", 2, "slot", 0, math.MaxInt32)
+		var to engine.RecallTo
+		switch dest := stringArg(L, "recall", 3, "to"); dest {
+		case "hand":
+			to = engine.RecallHand
+		case "deck":
+			to = engine.RecallDeck
+		default:
+			L.RaiseError("recall: to must be \"hand\" or \"deck\", got %q", dest)
+		}
+		if err := api.Recall(engine.PlayerID(player), slot, to); err != nil {
+			L.RaiseError("recall: %v", err)
 		}
 		return 0
 	}))
@@ -1474,7 +1502,9 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // (EFX-034: only true) and attacker_stance (only "defense", and only with cancel). A cancel takes
 // no ATK change and no redirect. v37 adds target_def (integer 1..9, alone or with attacker_atk;
 // invalid with cancel or a non-empty redirect). v39 adds ward = "destroy" | "damage" (alone or
-// with attacker_atk; invalid with cancel, a non-empty redirect, target_def or destroy).
+// with attacker_atk; invalid with cancel, a non-empty redirect, target_def or destroy). v41 adds
+// attacker = "hand" | "deck" (invalid with cancel, a non-empty redirect, a non-zero attacker_atk,
+// target_def, destroy or ward) and draw, an integer 1..2 (valid alone or with any valid result).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" } (target_def takes neither cancel nor redirect); destroy = "attacker" may join cancel but takes no attacker_atk, target_def or redirect, got %s`, engine.MinAttackMod, maxDEFGain, v.String())
 	t, ok := v.(*lua.LTable)
@@ -1527,6 +1557,23 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 				return
 			}
 			res.Ward = string(w)
+		case lua.LString("attacker"):
+			switch val {
+			case lua.LString("hand"):
+				res.AttackerTo = engine.RecallHand
+			case lua.LString("deck"):
+				res.AttackerTo = engine.RecallDeck
+			default:
+				valid = false
+			}
+		case lua.LString("draw"):
+			n, isNum := val.(lua.LNumber)
+			f := float64(n)
+			if !isNum || f != math.Trunc(f) || f < 1 || f > 2 {
+				valid = false
+				return
+			}
+			res.Draw = int(f)
 		case lua.LString("attacker_stance"):
 			if val != lua.LString(engine.StanceDefense) {
 				valid = false
@@ -1552,6 +1599,11 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	// v38 (EFX-064): destroy = "attacker" stands alone or with cancel; the ATK change, a redirect and
 	// the DEF bonus are all about a battle that no longer happens.
 	if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
+		valid = false
+	}
+	// v41 (EFX-060): attacker = "hand" | "deck" recalls the attacker, so a result that cancels,
+	// redirects, changes the battle or destroys the attacker is about an attack that no longer goes on.
+	if res.AttackerTo != "" && (res.Cancel || len(res.Redirect) > 0 || res.AttackerATK != 0 || res.TargetDEF != 0 || res.DestroyAttacker || res.Ward != "") {
 		valid = false
 	}
 	// v39 (EFX-055): a ward stands alone or with attacker_atk; the other results change or end the attack.

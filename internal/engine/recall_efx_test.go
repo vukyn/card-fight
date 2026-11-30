@@ -220,13 +220,32 @@ func TestTrapDrawAlone(t *testing.T) {
 	}
 }
 
+// TestTrapRecallInvalidCombos: the engine guard behind the Lua side. AttackerTo with a cancel, a
+// redirect, a modifier, a destroy or a ward voids the whole result, draw included.
+func TestTrapRecallInvalidCombos(t *testing.T) {
+	for name, set := range map[string]func(f *trapFake){
+		"cancel":       func(f *trapFake) { f.cancel = true },
+		"redirect":     func(f *trapFake) { f.redirect = []int{0} },
+		"attacker_atk": func(f *trapFake) { f.mod = -1 },
+		"target_def":   func(f *trapFake) { f.targetDEF = 2 },
+		"destroy":      func(f *trapFake) { f.destroyAttacker = true },
+		"ward":         func(f *trapFake) { f.ward = WardDamage },
+	} {
+		g, f := trapRecallGame(t, RecallHand, 1)
+		set(f)
+		apply(t, g, 0, "attack:0:1")
+		evs := apply(t, g, 1, "choose:trap:0")
+		if len(eventsOf(evs, EvReturn)) != 0 || countID(g.hands[0], "striker") != 0 || len(g.hands[1]) != 0 || len(g.decks[1]) != 3 {
+			t.Fatalf("%s: an invalid result still acted: hand0 %v hand1 %v", name, g.hands[0], g.hands[1])
+		}
+	}
+}
+
 func TestTrapRecallAttackerGone(t *testing.T) {
 	g, _ := trapRecallGame(t, RecallHand, 1)
 	apply(t, g, 0, "attack:0:1")
 	g.fields[0][0] = nil // gone before the answer
-	n := len(g.log)
 	evs := apply(t, g, 1, "choose:trap:0")
-	_ = n
 	if len(eventsOf(evs, EvReturn)) != 0 || countID(g.hands[0], "striker") != 0 || len(g.decks[0]) != 2 {
 		t.Fatal("recalled a unit that left")
 	}

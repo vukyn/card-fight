@@ -110,6 +110,7 @@ type recAPI struct {
 	graveCards []engine.Card     // GraveCards' answer
 	graveMatch []engine.Presence // the filter per GraveCards call
 	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
+	recalled   []string          // "<player>:<slot>:<to>" per Recall call
 	destroyErr error             // DestroySpell's error, when set
 }
 
@@ -1156,4 +1157,7 @@ func TestOfferStillForbiddenInOnKill(t *testing.T) {
 	}
 }
 
-func (a *recAPI) Recall(player engine.PlayerID, slot int, to engine.RecallTo) error { return nil }
+func (a *recAPI) Recall(player engine.PlayerID, slot int, to engine.RecallTo) error {
+	a.recalled = append(a.recalled, fmt.Sprintf("%d:%d:%s", player, slot, to))
+	return nil
+}
