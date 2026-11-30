@@ -165,7 +165,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "protect":
 			return line(name, plain(" Bất tử: không bị phá"));
 		case "ward":
-			// A trap's turn ward (EFX-056): a unit kept from being destroyed, or damage kept off the player this turn.
+			// A trap's turn ward (EFX-055): a unit kept from being destroyed, or damage kept off the player this turn.
 			if (e.detail === "turn") return line(name, plain(" không bị phá (lượt này)"));
 			if (e.detail === "damage") return line(who, plain(` không nhận ${e.amount ?? 0} sát thương`));
 			// An attached equip (Arcane Ward) kept the unit from an effect destroy (EFX-055); `player` is its owner.
