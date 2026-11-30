@@ -751,12 +751,34 @@
       "text": ""
     },
     {
+      "id": "princess_iron_fan",
+      "name": "Princess Iron Fan",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Thu hồi 1 quái đối thủ (Quạt Ba Tiêu)."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "promise",
       "name": "Promise",
       "effects": [
         {
           "trigger": "ally_battle_destroyed",
           "text": "quái đã phá nó cũng bị phá."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "purple_gold_gourd",
+      "name": "Purple-Gold Gourd",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá."
         }
       ],
       "text": ""

@@ -63,6 +63,8 @@ func TestFactionLoaded(t *testing.T) {
 		// targeted Trên sân grants (EFX-056)
 		"tang_sanzang": "tay_du", "white_dragon_horse": "tay_du", "bull_demon_king": "tay_du", "ruyi_jingu_bang": "tay_du",
 		"lac_lord": "lac_hong", "bo_chinh": "lac_hong",
+		// the first Thu hồi cards (EFX-060, EFX-073)
+		"princess_iron_fan": "tay_du", "purple_gold_gourd": "tay_du",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

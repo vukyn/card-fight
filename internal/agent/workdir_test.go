@@ -1115,8 +1115,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 26 {
-		t.Fatalf("found %d Tây Du Vietnamese names, want 26 (23 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 28 {
+		t.Fatalf("found %d Tây Du Vietnamese names, want 28 (25 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {
