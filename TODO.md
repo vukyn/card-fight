@@ -286,7 +286,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-056` **A Trên sân aura gives `others` to every other own unit; it cannot pick a faction, tokens or a name, cannot grant a keyword, and `count_own_field` cannot count tokens.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Needs a target filter on the aura (faction / tokens / name), a granted Bất tử from an aura (Mị Nương gives Sơn Tinh / Thủy Tinh +3 ATK and Bất tử (1)), and a token filter for `count_own_field` (Lạc Tướng: +1 ATK per own token). Bồ Chính: own tokens +1 ATK. Unmeasured; nothing designed beyond this line.
-      ⚠️ A shipped Tây Du card waits on this: White Dragon Horse / Bạch Long Mã (its Hiện diện names Tang Sanzang, not built), deferred out of `CRD-016`.
+      ⚠️ A Tây Du card deferred from `CRD-016` waits on this: White Dragon Horse / Bạch Long Mã (its Hiện diện names Tang Sanzang, not built), deferred out of `CRD-016`.
       → `internal/effects` (`on_field`, `count_own_field`), `internal/engine` (`atk_aura`, Bất tử sum).
 
 - [ ] `EFX-057` **A token has no effect: it cannot fire Đầu lượt or turn into other cards.**

@@ -161,7 +161,7 @@ should not copy it.
 | heal | Forest Rain; Peach of Immortality / Bàn Đào |
 | destroy a spell or trap | Gust |
 | destroy every monster | Cataclysm |
-| lock one opponent monster | Binding Roots; Five Elements Mountain / Ngũ Hành Sơn (planned) |
+| lock one opponent monster | Binding Roots; Five Elements Mountain / Ngũ Hành Sơn |
 | extra attack | Declaration of War |
 | counters on a named unit | Dragon Heart, Knighting Ceremony |
 | revive from the graveyard | Dragon Tomb (faction, HP); Blood Resurrection (any, HP, no battle) |
@@ -174,13 +174,13 @@ should not copy it.
 
 Common and fine to reuse with a different twist; listed so a faction does not lean on one alone.
 
-- **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman;
-  planned Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick), White Bone Demon.
-- **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy; planned Grandmother, Sa Tăng, Minor Demon.
-- **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2); planned Big Bad Wolf (−4 DEF), Huntsman, Erlang Shen.
-- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage); planned Red Boy (damage), Big Bad Wolf (heal), Bull Demon King.
-- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch; planned Fairy Godmother, Guanyin, Prince Charming), tokens (planned Sun Wukong), pay HP for an extra attack (Dark Knight; planned Nezha).
-- **Khi được Triệu hồi thường:** Baby Goblin; planned Cinderella, Snow White (tokens), Jade Emperor, Erlang Shen.
+- **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman, White Bone Demon;
+  planned Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick).
+- **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; planned Grandmother.
+- **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; planned Big Bad Wolf (−4 DEF), Huntsman.
+- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); planned Big Bad Wolf (heal), Bull Demon King.
+- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha).
+- **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen; planned Cinderella, Snow White (tokens).
 - **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal).
 - **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; name- or faction-targeted auras wait on `EFX-056`.
 
