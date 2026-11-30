@@ -316,6 +316,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
+	m.SetNamesVI(s.namesVI())
 	if err := s.launcher.Start(m); err != nil {
 		m.Close()
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "start agent: " + err.Error()})
@@ -406,4 +407,16 @@ func hostAllowList(next http.Handler) http.Handler {
 			http.Error(w, "forbidden host", http.StatusForbidden)
 		}
 	})
+}
+
+// namesVI maps each card id to its Vietnamese name, so a match hides a hidden card's name_vi
+// like its English one (AGT-017). Cards without one are left out.
+func (s *Server) namesVI() map[string]string {
+	names := make(map[string]string, len(s.cfg.Meta))
+	for id, meta := range s.cfg.Meta {
+		if meta.NameVI != "" {
+			names[id] = meta.NameVI
+		}
+	}
+	return names
 }

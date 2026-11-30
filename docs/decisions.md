@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `AGT-017`
+
+**The hidden-card mask also hides a hidden card's whole `name_vi`.** ~~`match.MaskHidden` masks a hidden card's English name and id but not its `name_vi`, while the agent prompt names some cards in Vietnamese.~~ Raised 2026-11-30 in the `EFX-064` final review, closed 2026-11-30: a Vietnamese name in a `set:` reason reached the human while the trap was face down.
+
+- **Owner decisions 2026-11-30:** (1) the one mask covers `name_vi`, the prompt stays unchanged; (2) the full name only, not its words; (3) diacritic- and case-insensitive; (4) a test pins it.
+- **How.** `(*Match).SetNamesVI(map[string]string)` stores a clone under the match lock (nil = English-only); `maskCards` masks a hidden card's `name_vi` on Unicode token boundaries, keeps a public `name_vi` readable, and masks the `name_vi` of a forced `set:` card. The server builds the table once from `Config.Meta` (`namesVI`, empty names skipped) and sets it right after `match.New`.
+- **Accepted cost:** a name that is also an everyday phrase ("Dò Đường", "Gió Lốc") is over-masked while the card is hidden.
+- **Known limits, deferred:** a name written NFD-decomposed, and a double space or NBSP between the words of a name, are not matched.
+- **Guards:** `TestMaskCardsVietnamese*`, `TestMaskHiddenUsesNamesVI` and `TestSetNamesVICopiesTable` (`internal/match/mask_test.go`), and `TestMatchMasksVietnameseName` (`internal/server/mask_vi_test.go`).
+
 ## `RUL-025`
 
 **Five small engine and test-harness leftovers of `RUL-018`, closed 2026-11-30.** Raised out of the `RUL-018` reviews (read, not measured). None changed a game a player could see before, apart from the first.
