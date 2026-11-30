@@ -118,6 +118,8 @@ cards:
         image: saint_giong.webp
       - style: foil
         image: saint_giong.webp
+      - style: fullart
+        image: saint_giong.webp
   - id: golden_bamboo
     no: 7
     name: Golden Bamboo
@@ -222,6 +224,8 @@ cards:
         image: sun_wukong.webp
       - style: foil
         image: sun_wukong.webp
+      - style: fullart
+        image: sun_wukong.webp
   - id: zhu_bajie
     no: 12
     name: Zhu Bajie
@@ -300,6 +304,8 @@ cards:
       - style: normal
         image: jade_emperor.webp
       - style: foil
+        image: jade_emperor.webp
+      - style: fullart
         image: jade_emperor.webp
   - id: erlang_shen
     no: 16

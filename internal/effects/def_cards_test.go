@@ -60,7 +60,7 @@ func TestDefCardsTextMatchesData(t *testing.T) {
 			styles = append(styles, p.Style)
 		}
 		wantStyles := []string{"normal", "foil", "fullart"}
-		if w.monster {
+		if w.monster && w.rarity != "legendary" {
 			wantStyles = wantStyles[:2]
 		}
 		if !slices.Equal(styles, wantStyles) {

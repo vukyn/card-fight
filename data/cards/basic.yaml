@@ -785,6 +785,8 @@ cards:
         image: sylvan_sovereign.webp
       - style: foil
         image: sylvan_sovereign.webp
+      - style: fullart
+        image: sylvan_sovereign.webp
     cost:
       sacrifice: 2
     effects:

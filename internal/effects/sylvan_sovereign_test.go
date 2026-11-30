@@ -65,8 +65,8 @@ func TestSylvanSovereignTextMatchesData(t *testing.T) {
 	if m.Effects == nil || m.Effects.Script != "sylvan_sovereign.lua" {
 		t.Errorf("script %+v", m.Effects)
 	}
-	if len(m.Printings) != 2 || m.Printings[0] != (cards.Printing{Style: "normal", Image: "sylvan_sovereign.webp"}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: "sylvan_sovereign.webp"}) {
-		t.Errorf("printings %+v, want normal and foil with sylvan_sovereign.webp", m.Printings)
+	if len(m.Printings) != 3 || m.Printings[0] != (cards.Printing{Style: "normal", Image: "sylvan_sovereign.webp"}) || m.Printings[1] != (cards.Printing{Style: "foil", Image: "sylvan_sovereign.webp"}) || m.Printings[2] != (cards.Printing{Style: "fullart", Image: "sylvan_sovereign.webp"}) {
+		t.Errorf("printings %+v, want normal, foil and fullart with sylvan_sovereign.webp", m.Printings)
 	}
 }
 

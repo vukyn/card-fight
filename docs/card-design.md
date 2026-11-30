@@ -88,6 +88,7 @@ Each rule comes from a mistake caught in review (see the log below).
       card to the opponent is its own engine item (`EFX-063`), never a side effect.
 - [ ] **Never cast for nothing.** A spell or activation gets a gate (`can_cast` / `can_activate`) so it is not
       listed when it would do nothing.
+- [ ] **A legendary always has a `fullart` printing** (same image as `normal`, after `foil`).
 
 ## Register of mechanics
 

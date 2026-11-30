@@ -24,11 +24,11 @@ var (
 	// A legendary also gets fullart (owner 2026-11-30).
 	tayDuLegendary = tayDuSpell
 	tayDuWave      = map[string]tayDuRow{
-		"sun_wukong":                  {11, 7, 5, "legendary", "", true, 2, tayDuMonster},
+		"sun_wukong":                  {11, 7, 5, "legendary", "", true, 2, tayDuLegendary},
 		"zhu_bajie":                   {12, 5, 6, "epic", "", false, 0, tayDuMonster},
 		"sha_wujing":                  {13, 2, 5, "common", "", false, 0, tayDuMonster},
 		"flowing_sand_river":          {14, 0, 0, "common", engine.CardTypeTrap, false, 0, tayDuSpell},
-		"jade_emperor":                {15, 4, 8, "legendary", "", false, 0, tayDuMonster},
+		"jade_emperor":                {15, 4, 8, "legendary", "", false, 0, tayDuLegendary},
 		"erlang_shen":                 {16, 6, 4, "epic", "", false, 0, tayDuMonster},
 		"nezha":                       {17, 4, 2, "rare", "", true, 0, tayDuMonster},
 		"taishang_laojun":             {18, 1, 4, "rare", "", false, 0, tayDuMonster},

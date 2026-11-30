@@ -20,7 +20,8 @@
 - Equip `bonus: { name, atk }`: both required, `atk` 1..9, `name` 1-40 chars; equip still needs its base grant.
 - `on_field` stays read-only and never reads hidden info.
 - Lua API version comment becomes v40 (`internal/effects/sandbox.go` header comment, CLAUDE.md, TECHNICAL_OVERVIEW).
-- Cards MYT 30-35 exactly as the spec's table; monsters `normal` + `foil`, the equip `normal` + `foil` + `fullart`; no art files, no limits entry.
+- Cards MYT 30-35 exactly as the spec's table; monsters `normal` + `foil` (Bull Demon King, legendary: `normal` + `foil` + `fullart`), the equip `normal` + `foil` + `fullart`; no art files, no limits entry.
+- Every legendary card has a `fullart` printing (owner 2026-11-30), same image as its `normal`.
 - Commit trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; stage explicit paths only; never commit `agent/lessons.md` or `.superpowers/`.
 
 ## Review Focus
@@ -129,3 +130,17 @@ Card data, scripts and texts: the spec's table, verbatim. Effect text strings (`
 - [ ] **Step 2: Edit the template and docs.**
 - [ ] **Step 3: Run** `go test ./cmd/... ./internal/... -race` and `python3 <writing-todo>/todo.py audit TODO.md` → PASS / no errors.
 - [ ] **Step 4: Commit** `docs: EFX-056 aura targets shipped`.
+
+### Task 6: Fullart for every legendary
+
+Owner request 2026-11-30: "bổ sung thêm fullart cho các lá huyền thoại đã có và sắp làm".
+
+**Files:**
+- Modify: `data/cards/basic.yaml` (`sylvan_sovereign`), `data/cards/myt.yaml` (`saint_giong`, `sun_wukong`, `jade_emperor`): add `- style: fullart` with the same `image:` as `normal`, placed after `foil` (before `manga` if any), as `knight_commander` does. `docs/card-design.md` checklist: one line "a legendary always has a `fullart` printing". Any pin that lists these cards' printings (`internal/cards/tay_du_test.go` row printings for `sun_wukong` / `jade_emperor`, other tests the suite names), `docs/factions/*.md` via `make faction-docs` if the generated block changes.
+- Test: `internal/cards/legendary_fullart_test.go` (new)
+
+- [ ] **Step 1: Failing test** `TestLegendaryHasFullart`: load the shipped pool (`data/cards`); every card with rarity `legendary` has a printing with style `fullart`; the failure message lists the ids missing it.
+- [ ] **Step 2: Run** `go test ./internal/cards/ -run TestLegendaryHasFullart -race` → FAIL listing `sylvan_sovereign`, `saint_giong`, `sun_wukong`, `jade_emperor` (and `bull_demon_king` if Task 4 shipped it without fullart).
+- [ ] **Step 3: Add the printings and the checklist line.**
+- [ ] **Step 4: Run** `go test ./cmd/... ./internal/... -race` → PASS.
+- [ ] **Step 5: Commit** `feat(cards): fullart printing for every legendary`.

@@ -121,7 +121,16 @@ unit's `Card.Name` equals `Bonus.Name`. An equip with `bonus` still needs its ba
 
 Card texts are the owner's from `docs/factions/*.md`, with the English names in the scripts.
 Printings follow the Tây Du wave (`internal/cards/tay_du_test.go`): monsters `normal` + `foil`,
-spells `normal` + `foil` + `fullart`. No `data/limits.yaml` entry. Names in `name` match the shipped English
+spells `normal` + `foil` + `fullart`, **except a legendary**, which also gets `fullart`
+(owner 2026-11-30: "bổ sung thêm fullart cho các lá huyền thoại đã có và sắp làm"), so Bull Demon
+King is `normal` + `foil` + `fullart`.
+
+### Fullart for every legendary (owner request 2026-11-30)
+
+Every legendary card carries a `fullart` printing (same image as `normal`). Shipped legendaries
+missing it get one: `sylvan_sovereign`, `saint_giong`, `sun_wukong`, `jade_emperor`. The rule is
+written into `docs/card-design.md` (checklist) and pinned by a test over the whole pool
+(`TestLegendaryHasFullart`, `internal/cards`). No `data/limits.yaml` entry. Names in `name` match the shipped English
 names (`Sun Wukong`, `Zhu Bajie`, `Sha Wujing`, `Red Boy`); `Princess Iron Fan` is not shipped
 and simply matches nothing until it is.
 
