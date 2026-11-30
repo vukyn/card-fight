@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import type { Lang } from "@/utils";
 import { Button, Dialog, Flex, Image, Portal, Stack, Text } from "@chakra-ui/react";
 import type { Card, CardInfo, ChainLink, ChoiceOption, Decision, Faction, GameEvent, Keyword, SpellSlot } from "@/types";
 import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
-import { cardArt, keywordLabel } from "@/utils";
+import { useSettings } from "@/hooks";
+import { cardArt, keywordLabel, optionLabel } from "@/utils";
 
 export interface DecisionDialogProps {
 	/** The open decision when it is yours to answer and the replay is idle; absent, the dialog is closed. */
@@ -44,7 +46,7 @@ function optionCard(catalog: Record<string, CardInfo>, option: ChoiceOption | un
 
 /** "Tự bỏ qua sau Ns" until `deadline` ("Tự chọn "<first>" sau Ns" when there is no Bỏ qua, EFX-040); it ticks on its
  * own, so the dialog and the page around it do not re-render. */
-function Countdown({ deadline, pick }: { deadline: number; pick?: string }) {
+function Countdown({ deadline, pick, lang }: { deadline: number; pick?: string; lang: Lang }) {
 	const [now, setNow] = useState(() => Date.now());
 	useEffect(() => {
 		const timer = setInterval(() => setNow(Date.now()), 250);
@@ -53,7 +55,13 @@ function Countdown({ deadline, pick }: { deadline: number; pick?: string }) {
 	const left = Math.max(0, Math.ceil((deadline - now) / 1000));
 	return (
 		<Text data-countdown={left} fontSize="sm" color="panel.muted" fontVariantNumeric="tabular-nums">
-			{pick === undefined ? `Tự bỏ qua sau ${left}s` : `Tự chọn "${pick}" sau ${left}s`}
+			{lang === "en"
+				? pick === undefined
+					? `Auto-skip in ${left}s`
+					: `Auto-picks "${pick}" in ${left}s`
+				: pick === undefined
+					? `Tự bỏ qua sau ${left}s`
+					: `Tự chọn "${pick}" sau ${left}s`}
 		</Text>
 	);
 }
@@ -73,6 +81,7 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * option fires, and counts down to the server's automatic skip.
  */
 export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl, declare, battleLine, deadline, spells, chain }: DecisionDialogProps) {
+	const lang = useSettings().settings.cardTextLang;
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
 	const answered = useRef<Decision | undefined>(undefined);
@@ -174,12 +183,12 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 												{thumb?.image && (
 													<Image src={thumb.image} alt="" aria-hidden="true" boxSize="8" rounded="sm" objectFit="cover" objectPosition={`center ${thumb.focusY ?? 50}%`} flexShrink={0} />
 												)}
-												{option.label}
+												{optionLabel(option, lang)}
 											</Button>
 											);
 										})}
 										{deadline !== undefined && (
-											<Countdown deadline={deadline} pick={shown.options.some((option) => option.id === "skip") ? undefined : shown.options[0]?.label} />
+											<Countdown deadline={deadline} lang={lang} pick={shown.options.some((option) => option.id === "skip") ? undefined : shown.options[0] && optionLabel(shown.options[0], lang)} />
 										)}
 									</Stack>
 								</Flex>

@@ -239,6 +239,35 @@ describe("describeEvent", () => {
 		expect(describeEvent(ev({ type: "destroy", card: token }), 0).text).toBe("Baby Slime biến mất");
 	});
 
+	describe("English labels (AGT-016)", () => {
+		const gust: Card = { id: "gust", name: "Gust", atk: 0, def: 0 };
+		const decision = {
+			decider: 0 as const,
+			card: gust,
+			trigger: "cast",
+			options: [{ id: "p0:env", label: "Ancient Forest (của bạn)", label_en: "Ancient Forest (yours)" }],
+		};
+		it("mergeOptionLabels stores label_en for English and label otherwise", () => {
+			expect(Object.values(mergeOptionLabels({}, decision, "en"))).toEqual(["Ancient Forest (yours)"]);
+			expect(Object.values(mergeOptionLabels({}, decision, "vi"))).toEqual(["Ancient Forest (của bạn)"]);
+			expect(Object.values(mergeOptionLabels({}, { ...decision, options: [{ id: "x", label: "Bỏ qua" }] }, "en"))).toEqual(["Bỏ qua"]);
+		});
+		it("mergeOptionLabels refreshes a label when the language changes", () => {
+			const vi = mergeOptionLabels({}, decision, "vi");
+			expect(mergeOptionLabels(vi, decision, "en")).not.toBe(vi);
+		});
+		it("swapSides flips the English suffixes too", () => {
+			expect(swapSides("Ancient Forest (yours)")).toBe("Ancient Forest (opponent)");
+			expect(swapSides("Iron Sword (opponent)")).toBe("Iron Sword (yours)");
+		});
+		it("an answer line reads label_en, flipped for the other seat", () => {
+			const answer = ev({ type: "decision", card: gust, detail: "p0:env", label: "Ancient Forest (của bạn)", label_en: "Ancient Forest (yours)" });
+			expect(describeEvent(answer, 0, {}, undefined, "en").text).toBe("Bạn chọn: Ancient Forest (yours)");
+			expect(describeEvent({ ...answer, player: 1 }, 0, {}, undefined, "en").text).toBe("Claude chọn: Ancient Forest (opponent)");
+			expect(describeEvent(answer, 0, {}, undefined, "vi").text).toBe("Bạn chọn: Ancient Forest (của bạn)");
+		});
+	});
+
 	it("mergeOptionLabels keeps the same object when nothing is new", () => {
 		const decision = { decider: 0 as const, card: slime, options: [{ id: "skip", label: "Bỏ qua" }] };
 		const labels = mergeOptionLabels({}, decision);

@@ -189,6 +189,8 @@ export interface SideView {
 export interface ChoiceOption {
   id: string;
   label: string;
+  /** English twin of `label` (AGT-016); shown when the text language is English. */
+  label_en?: string;
   /** The card id this option names (a catalogue or token id); absent on Bỏ qua, step labels and a face-down card. */
   card?: string;
 }
@@ -289,6 +291,8 @@ export interface GameEvent {
   trigger?: string;
   /** Decision answers: label of the chosen option, sent by the server (the open event has none). */
   label?: string;
+  /** English twin of `label` (AGT-016). */
+  label_en?: string;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;
   /** `return` events: where the card went in its owner's hand; sent only to that owner (EFX-021). */

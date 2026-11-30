@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CATALOG, KEYWORDS, card, slimeDecision } from "@/fixtures";
 import { DecisionDialog, type DecisionDialogProps } from "@/components/duel";
+import { updateSettings } from "@/hooks";
 import { battleDestroyLine } from "@/utils";
 import type { Card, ChainLink, Decision, GameEvent, SpellSlot } from "@/types";
 
@@ -408,5 +409,30 @@ export const FaceDownOptionNoThumb: Story = {
 		const dialog = await within(document.body).findByRole("dialog");
 		await waitFor(() => expect(dialog.querySelector('button[data-option="p0:0"] img')).not.toBeNull());
 		await expect(dialog.querySelector('button[data-option="p1:1"] img')).toBeNull();
+	},
+};
+
+/** AGT-016: with the text language English the options read `label_en` (an option without one keeps `label`), and the countdown names the first option in English. */
+export const EnglishMode: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: card("slime"),
+			options: [
+				{ id: "attack:0", label: "Tấn công, ô 1", label_en: "Attack, slot 1" },
+				{ id: "defense:0", label: "Phòng thủ, ô 1", label_en: "Defense, slot 1" },
+				{ id: "legacy", label: "Không có bản dịch" },
+			],
+		},
+	},
+	beforeEach: () => {
+		updateSettings({ cardTextLang: "en" });
+		return () => updateSettings({ cardTextLang: "vi" });
+	},
+	render: (args) => <TrapWindowNow {...args} inMs={30000} />,
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Attack, slot 1", "Defense, slot 1", "Không có bản dịch"]);
+		await expect(dialog).toHaveTextContent(/Auto-picks "Attack, slot 1" in \d+s/);
 	},
 };
