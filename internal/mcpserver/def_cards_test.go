@@ -26,12 +26,12 @@ func TestFiftyPublicDecisionInAgentView(t *testing.T) {
 	if av == nil || hv == nil || av.Private || hv.Private || av.Decider != 1 || hv.Decider != 1 {
 		t.Fatalf("agent %+v human %+v, want one public decision decided by seat 1", av, hv)
 	}
-	want := fmt.Sprint([]engine.ChoiceOption{{ID: "up", Label: "Twig (ô 1): Lên non", Card: "twig"}, {ID: "sea", Label: "Twig (ô 1): Xuống biển", Card: "twig"}})
+	want := fmt.Sprint([]engine.ChoiceOption{{ID: "up", Label: "Twig (ô 1): Lên non", LabelEN: "Twig (slot 1): Up the mountain", Card: "twig"}, {ID: "sea", Label: "Twig (ô 1): Xuống biển", LabelEN: "Twig (slot 1): Down to the sea", Card: "twig"}})
 	if fmt.Sprint(av.Options) != want || fmt.Sprint(hv.Options) != want {
 		t.Fatalf("agent options %+v human %+v, want %s", av.Options, hv.Options, want)
 	}
 	state, _ := call(t, cs, "get_state", nil)
-	if !strings.Contains(state, "Twig (ô 1): Lên non") || !strings.Contains(state, "Twig (ô 1): Xuống biển") {
+	if !strings.Contains(state, "Twig (slot 1): Up the mountain") || !strings.Contains(state, "Twig (slot 1): Down to the sea") {
 		t.Fatalf("get_state lacks the decision options: %s", state)
 	}
 	legal, _ := call(t, cs, "legal_actions", nil)

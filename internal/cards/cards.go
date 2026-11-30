@@ -65,8 +65,17 @@ type CardMeta struct {
 	Printings []Printing
 	Effects   *EffectsMeta // nil when the card has none
 	// Loc holds the raw bilingual texts, {card:<id>} placeholders kept; engine.Card carries the
-	// Vietnamese text with placeholders resolved to English names.
+	// English text with placeholders resolved to English names (AGT-016).
 	Loc CardLoc
+	// ViResolved is the Vietnamese twin with placeholders resolved to English names (what the
+	// engine copy held before AGT-016), for the generated faction docs. Never serialised.
+	ViResolved ResolvedVI
+}
+
+// ResolvedVI parallels a card's effects (Effects[i]) and carries its display text.
+type ResolvedVI struct {
+	Effects []string
+	Text    string
 }
 
 var (

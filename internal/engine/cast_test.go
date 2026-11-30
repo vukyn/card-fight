@@ -90,7 +90,7 @@ func TestCastLegalOnlyInMain(t *testing.T) {
 	}
 	g.offers = nil
 
-	g.decision = &Decision{Decider: 0, Card: instant("bolt", "Bolt"), Options: []ChoiceOption{{ID: "a", Label: "A"}}}
+	g.decision = &Decision{Decider: 0, Card: instant("bolt", "Bolt"), Options: []ChoiceOption{{ID: "a", Label: "A", LabelEN: "A"}}}
 	if hasPrefixID(g, 0, "cast:") {
 		t.Fatal("cast listed while a decision is open")
 	}

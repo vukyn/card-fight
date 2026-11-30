@@ -1,31 +1,31 @@
-Mẹo nền (viết từ luật; bài học thực chiến nằm ở phần "Bài học"):
+Basic tips (written from the rules; lessons from real games are in the "Lessons" section):
 
-- **Tung đồng xu**: thắng xu thì chọn `order:first` hoặc `order:second`. Đi trước: summon trước nhưng lượt 1 không rút, không Battle. Đi sau: thêm 1 lá và được tấn công trước.
-- **Giữ field đầy.** Summon mỗi lượt nếu field còn chỗ (tối đa 3). Không còn lá nào trên field thì đối thủ đánh thẳng vào HP.
-- **Quái Bay của đối thủ đánh thẳng vào HP của bạn qua đầu quái của bạn**, trừ khi bạn có quái Khiêu khích.
-- **Chọn ô khi summon**: vị trí ô sẽ có ý nghĩa với hiệu ứng sau này; hiện tại ô trống nào cũng như nhau.
-- **Cân nhắc Hiến tế**: mỗi quái đưa vào mộ là một lá bạn mất trên field (Xuống mộ của nó vẫn chạy, Bị phá thì không); chỉ hiến tế khi lá mới mạnh hơn rõ rệt so với những gì bạn bỏ, và nhớ Trả máu cần HP còn lớn hơn chi phí.
-- **Lá vừa summon ở thế Tấn công được tấn công ngay từ lượt 2** (lượt 1 không có Battle); chọn stance theo việc nó cần sống sót qua lượt đối thủ.
-- **Defense cho lá DEF cao** khi đối thủ có lá ATK mạnh hơn ATK của lá đó: đang Defense, attacker có ATK < DEF sẽ tự mất HP và lá của bạn sống.
-  Nhưng lá Defense vẫn bị phá nếu ATK đối thủ > DEF của nó.
-- **Tính trước mỗi đòn tấn công**: `diff = ATK của bạn − (DEF nếu mục tiêu đang Defense, ngược lại ATK)`.
-  - `diff > 0`: đối thủ mất `diff` HP và mục tiêu bị phá — tốt.
-  - `diff < 0`: bạn mất `−diff` HP; nếu mục tiêu đang Attack thì lá của bạn còn bị phá — **đừng tấn công khi thua chỉ số**.
-  - Cả 2 Attack và ATK bằng nhau: cả 2 bị phá — chỉ đáng khi lá đối thủ quý hơn lá của bạn.
-  - `diff = 0` khi mục tiêu Defense: phí lượt tấn công nhưng không mất gì.
-- **Đánh thẳng khi đối thủ không còn lá nào trên field**: mất đúng ATK HP — ưu tiên lá ATK cao nhất.
-- **Thứ tự trong lượt**: Main 1 (summon; đổi stance cho lá có sẵn sẽ tấn công; lá vừa summon không đổi stance được nhưng tấn công được ngay) → `to_battle` (không có ở lượt 1) → tấn công, phá các lá đe dọa → `end_battle` → Main 2 (summon, và chỉ đổi stance lá chưa tấn công). Lá đã tấn công không đổi stance được nữa; muốn đổi thì đổi ở Main 1 trước khi vào battle.
-- **Đổi stance** lá đang Attack yếu sang Defense nếu đối thủ sắp đánh được nó; đổi lá Defense sang Attack khi bạn thắng chỉ số và muốn tấn công lượt này (đổi stance trước rồi tấn công).
-- **Đếm deck**: theo dõi `deck_count` của 2 bên. Ai rút khi deck rỗng sẽ thua; khi deck đối thủ ít hơn của bạn, chơi phòng thủ kéo dài có thể thắng bằng deck-out.
-- **Theo dõi HP**: khi HP đối thủ ≤ tổng ATK các lá có thể đánh thẳng, dồn đánh để kết thúc; khi HP mình thấp, tránh mọi đòn có `diff < 0`.
-- **Summon ở Main 2** sau khi thấy kết quả battle: biết lá nào còn sống rồi mới chọn lá và stance.
-- **Lá không tấn công** lượt này (đã tấn công thì không đổi stance được): nếu đang Attack mà yếu, cân nhắc đổi sang Defense ở Main 2.
-- **Khi phải bỏ bài** (tay > 5 ở End): giữ các lá ATK/DEF cao nhất, bỏ lá yếu nhất.
-- Luôn gọi `end_turn` khi không còn action có lợi (đừng `end_turn` ở Main 1 nếu còn đòn đáng đánh: hãy `to_battle` trước).
-- **Goblin Scout** bị bỏ ở phase End (tay > 5) vẫn rút 1 lá nhờ Xuống mộ: ưu tiên bỏ nó.
-- Hiệu ứng Mỗi lượt / Dưới mộ miễn phí và không tốn summon: nếu có `activate:*` trong `legal`, thường nên dùng mỗi lượt (một lần mỗi quái / mỗi lá trong mộ) trước khi kết thúc lượt, nhớ kiểm tra trước khi `end_turn`.
-- Legendary Dragon (Tiêu diệt: +1 ATK) cộng `atk_bonus` mỗi khi nó phá được một quái bằng đòn tấn công, nên cho nó đánh những mục tiêu nó thắng chắc để lớn dần; ATK thực tế là `card.atk` + `atk_bonus`, và mất khi nó rời field.
-- **Khiêu khích** (`taunt`) bảo vệ cả field: còn quái Khiêu khích thì chỉ đánh được chúng, nên phá chúng trước, và giữ quái Khiêu khích của bạn sống để che các lá quý.
-- **Bất tử** (`undying`): còn lượt (`undying_used` < `undying`) thì đánh nó chỉ gây sát thương, không phá được; muốn phá thì đánh nó nhiều lần trong cùng lượt, hoặc đánh quái khác trước.
-- **Thu hồi** (`recall`): quái của bạn về tay sau khi đánh, nên lượt sau phải summon lại (tốn lượt summon); dùng nó để đánh rồi rút về an toàn.
-- **Hiện diện** (`presence`): lá có Hiện diện chỉ summon được khi field của bạn có quái đúng tên (hoặc tên có chứa chữ) ghi trên lá, nên giữ quái XXX đó trên field trước khi định summon lá này; phá quái XXX của đối phương để chặn lá Hiện diện của họ.
+- **Coin toss**: if you win the toss, choose `order:first` or `order:second`. Going first: you summon first, but in turn 1 you do not draw and there is no Battle. Going second: one more card, and you get to attack first.
+- **Keep the field full.** Summon every turn while the field has room (at most 3). With no card left on your field, the opponent attacks your HP directly.
+- **The opponent's Flying monsters attack your HP directly, over your monsters**, unless you have a Taunt monster.
+- **Choosing the slot on summon**: slot position will matter for effects later; for now every empty slot is the same.
+- **Weigh Sacrifice**: each monster sent to the graveyard is a card you lose from the field (its Sent to Graveyard still runs, its Destroyed does not); only sacrifice when the new card is clearly stronger than what you give up, and remember Pay Life needs your HP to stay above the cost.
+- **A card just summoned in Attack stance can attack right away from turn 2** (turn 1 has no Battle); choose its stance by whether it needs to survive the opponent's turn.
+- **Defense for high-DEF cards** when the opponent has a card whose ATK beats that card's ATK: in Defense, an attacker with ATK < DEF loses HP itself and your card survives.
+  But a Defense card is still destroyed if the opponent's ATK > its DEF.
+- **Work out every attack first**: `diff = your ATK − (DEF if the target is in Defense, otherwise ATK)`.
+  - `diff > 0`: the opponent loses `diff` HP and the target is destroyed — good.
+  - `diff < 0`: you lose `−diff` HP; if the target is in Attack, your card is destroyed too — **do not attack when your stats lose**.
+  - Both in Attack with equal ATK: both are destroyed — only worth it when the opponent's card is worth more than yours.
+  - `diff = 0` against a Defense target: the attack is wasted but you lose nothing.
+- **Attack directly when the opponent has no card left on the field**: they lose exactly the ATK in HP — use your highest-ATK card first.
+- **Order within a turn**: Main 1 (summon; change the stance of cards already in play that will attack; a card just summoned cannot change stance but can attack right away) → `to_battle` (not in turn 1) → attack, destroying the threatening cards → `end_battle` → Main 2 (summon, and change stance only for cards that did not attack). A card that attacked cannot change stance any more; to change it, do so in Main 1 before entering battle.
+- **Change stance** of a weak Attack card to Defense if the opponent is about to be able to hit it; change a Defense card to Attack when your stats win and you want to attack this turn (change stance first, then attack).
+- **Count decks**: track both sides' `deck_count`. Whoever must draw from an empty deck loses; when the opponent's deck is smaller than yours, a long defensive game can win by deck-out.
+- **Track HP**: when the opponent's HP ≤ the total ATK of the cards that can attack directly, go all in to finish; when your own HP is low, avoid every attack with `diff < 0`.
+- **Summon in Main 2** after seeing the battle result: know which cards survived before choosing the card and stance.
+- **A card that does not attack** this turn (a card that attacked cannot change stance): if it is in Attack and weak, consider switching it to Defense in Main 2.
+- **When you must discard** (hand > 5 in End): keep the cards with the highest ATK/DEF, discard the weakest.
+- Always call `end_turn` when no useful action remains (do not `end_turn` in Main 1 while an attack is worth making: `to_battle` first).
+- **Goblin Scout** discarded in the End phase (hand > 5) still draws 1 card through Sent to Graveyard: discard it first.
+- Once per Turn / In Graveyard effects are free and use no summon: if `legal` has an `activate:*`, it is usually worth using every turn (once per monster / per graveyard card) before ending the turn; check before `end_turn`.
+- Legendary Dragon (Slay: +1 ATK) adds to `atk_bonus` each time its attack destroys a monster, so let it attack targets it surely beats to grow it; its real ATK is `card.atk` + `atk_bonus`, lost when it leaves the field.
+- **Taunt** (`taunt`) protects the whole field: while a Taunt monster stands, only Taunt monsters can be attacked, so destroy them first, and keep your own Taunt monster alive to cover your valuable cards.
+- **Undying** (`undying`): while it has saves left (`undying_used` < `undying`), attacking it only deals damage and does not destroy it; to destroy it, attack it several times in the same turn, or attack another monster first.
+- **Recall** (`recall`): your monster returns to your hand after attacking, so next turn you must summon it again (using your summon); use it to attack and then pull back to safety.
+- **Presence** (`presence`): a card with Presence can only be summoned while your field has a monster with the exact name (or a name containing the text) written on the card, so keep that XXX monster on the field before you plan to summon the card; destroy the opponent's XXX monster to block their Presence card.

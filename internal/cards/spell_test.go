@@ -135,7 +135,7 @@ func TestEquipLoaded(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := pool["x"]
-	if !c.IsSpell() || c.Spell != engine.SpellEquip || c.Equip.ATK != 2 || c.Text != "Quái được trang bị +2 ATK." {
+	if !c.IsSpell() || c.Spell != engine.SpellEquip || c.Equip.ATK != 2 || c.Text != "en" {
 		t.Fatalf("card = %+v", c)
 	}
 }

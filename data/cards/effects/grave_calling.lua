@@ -16,9 +16,9 @@ function choice_options(ctx)
   local out = {}
   for _, c in ipairs(ctx.deck_cards{ kind = KIND }) do
     if #out >= MAX then break end
-    out[#out + 1] = { id = "card:" .. c.id, label = c.name, card = c.id }
+    out[#out + 1] = { id = "card:" .. c.id, label = c.name, label_en = c.name, card = c.id }
   end
-  out[#out + 1] = { id = "skip", label = "Bỏ qua" }
+  out[#out + 1] = { id = "skip", label = "Bỏ qua", label_en = "Skip" }
   return out
 end
 

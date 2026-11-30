@@ -41,7 +41,7 @@ func TestAddCounterViaKill(t *testing.T) {
 	if e.Player != 0 || e.Card == nil || e.Card.ID != "whelp" || e.Slot == nil || *e.Slot != 0 || e.Detail != "growth" || e.Amount != 1 {
 		t.Fatalf("counter event %+v", e)
 	}
-	want := []UnitCounter{{Kind: "growth", Label: "Trưởng thành", Count: 1}}
+	want := []UnitCounter{{Kind: "growth", Label: "Growth", Count: 1}}
 	for _, p := range []PlayerID{0, 1} {
 		v := g.View(p)
 		side := v.Me
@@ -150,7 +150,7 @@ func TestCounterViewOrder(t *testing.T) {
 	if err := api.AddCounter("good"); err != nil {
 		t.Fatal(err)
 	}
-	want := []UnitCounter{{Kind: "good", Label: "Thiện", Count: 1}, {Kind: "evil", Label: "Ác", Count: 1}}
+	want := []UnitCounter{{Kind: "good", Label: "Good", Count: 1}, {Kind: "evil", Label: "Evil", Count: 1}}
 	if got := g.View(0).Me.Field[0].CounterView; !reflect.DeepEqual(got, want) {
 		t.Fatalf("view counters %+v, want %+v", got, want)
 	}

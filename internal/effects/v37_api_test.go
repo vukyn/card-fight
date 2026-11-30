@@ -100,7 +100,7 @@ func TestBonusReadsStoredGains(t *testing.T) {
 
 // v37ChoiceScript casts with a public decision whose answer runs body.
 func v37ChoiceScript(body string) string {
-	return "function on_cast(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) " + body + " end\n"
+	return "function on_cast(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) " + body + " end\n"
 }
 
 func TestBoostOnlyInCastChoice(t *testing.T) {
@@ -118,7 +118,7 @@ func TestBoostOnlyInCastChoice(t *testing.T) {
 	if len(apic.boosts) != 0 || !strings.Contains(lc.text(), "boost is only allowed") {
 		t.Errorf("on_cast: %v log %q", apic.boosts, lc.text())
 	}
-	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) ctx.boost(1, {atk = 1, lasts = \"turn\"}) end\n"
+	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.boost(1, {atk = 1, lasts = \"turn\"}) end\n"
 	rp, lp := loadTriggers(t, src, cards.TriggerPerTurn)
 	apip := &recAPI{}
 	rp.OnChoice(apip, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")
@@ -179,7 +179,7 @@ func TestSetStanceOnlyInCastChoice(t *testing.T) {
 	if len(apic.stances) != 0 || !strings.Contains(lc.text(), "set_stance is only allowed") {
 		t.Errorf("on_cast: %v log %q", apic.stances, lc.text())
 	}
-	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) ctx.set_stance(1, \"defense\") end\n"
+	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.set_stance(1, \"defense\") end\n"
 	rp, lp := loadTriggers(t, src, cards.TriggerPerTurn)
 	apip := &recAPI{}
 	rp.OnChoice(apip, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")

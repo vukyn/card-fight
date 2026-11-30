@@ -21,12 +21,12 @@ func TestCataclysmWardData(t *testing.T) {
 	mc, mw := meta["cataclysm"], meta["arcane_ward"]
 	if c.Name != "Cataclysm" || mc.NameVI != "Đại Thảm Hoạ" || mc.No != 57 || mc.Rarity != "epic" || c.Faction != "" ||
 		c.Spell != engine.SpellInstant || !r.Handles("cataclysm") ||
-		len(c.Effects) != 1 || c.Effects[0] != (engine.Effect{Trigger: cards.TriggerCast, Text: "Phá huỷ toàn bộ quái trên sân."}) {
+		len(c.Effects) != 1 || c.Effects[0] != (engine.Effect{Trigger: cards.TriggerCast, Text: "Destroy all monsters on the field."}) {
 		t.Fatalf("cataclysm %+v meta %+v", c, mc)
 	}
 	if w.Name != "Arcane Ward" || mw.NameVI != "Khiên Phép" || mw.No != 58 || mw.Rarity != "rare" || w.Faction != "" ||
 		w.Spell != engine.SpellEquip || w.Equip != (engine.EquipStats{ImmuneEffectDestroy: true}) ||
-		w.Text != "Quái được gắn không bị phá huỷ bởi hiệu ứng." {
+		w.Text != "The equipped monster cannot be destroyed by effects." {
 		t.Fatalf("arcane_ward %+v meta %+v", w, mw)
 	}
 	limits, err := cards.LoadLimits("../../data/limits.yaml", pool)

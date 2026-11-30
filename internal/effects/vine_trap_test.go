@@ -19,7 +19,7 @@ func TestVineTrapData(t *testing.T) {
 	if c.Name != "Vine Trap" || m.NameVI != "Bẫy Dây Leo" || m.No != 54 || m.Rarity != "rare" || c.Faction != "forest" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerAttacked, Text: "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ."}}
+	want := []engine.Effect{{Trigger: cards.TriggerAttacked, Text: "cancel that attack; the attacking monster switches to defense stance."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "vine_trap.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

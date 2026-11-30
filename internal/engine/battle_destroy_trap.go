@@ -68,9 +68,9 @@ func (g *Game) openBattleDestroyWindow(victim PlayerID, slot int, c Card, killer
 	}
 	opts := make([]ChoiceOption, 0, len(zones)+1)
 	for _, z := range zones {
-		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[victim][z].Card.Name})
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[victim][z].Card.Name, LabelEN: g.spells[victim][z].Card.Name})
 	}
-	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel})
+	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel, LabelEN: skipLabelEN})
 	g.pendingBattleDestroy = &pendingBattleDestroy{owner: victim, killerSlot: killerSlot, killer: killer, info: info}
 	g.decision = &Decision{Decider: victim, Card: blankTrap(), Trigger: TriggerAllyBattleDestroyed, Options: opts, Private: true, Window: trapWindow}
 	blank := blankTrap()

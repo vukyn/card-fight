@@ -15,7 +15,7 @@ import (
 // TestEffectDrawHiddenFromOpponentMCP: the agent destroys the human's Goblin Scout with
 // the real runner; the agent learns that the human drew, never which card.
 func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
-	const text = "rút 1 lá."
+	const text = "draw 1 card."
 	runner, err := effects.Load("../../data/cards/effects", map[string]cards.CardMeta{
 		"goblin_scout": {Effects: &cards.EffectsMeta{Script: "goblin_scout.lua", Triggers: []string{cards.TriggerGraveyard}}},
 	}, nil)

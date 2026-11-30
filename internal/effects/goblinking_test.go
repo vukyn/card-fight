@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const goblinKingText = `+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn.`
+const goblinKingText = `+1 ATK for each other Goblin monster on your field.`
 
 // TestGoblinKingTextMatchesBehaviour is the anti-drift guard: "Trên sân", +1 per Goblin on
 // your own field, the King itself left out.

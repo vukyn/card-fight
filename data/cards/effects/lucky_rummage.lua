@@ -16,7 +16,7 @@ function choice_options(ctx)
   local options = {}
   for _, card in ipairs(ctx.hand_cards{}) do
     if #options >= MAX_OPTIONS then break end
-    options[#options + 1] = { id = card.id, label = card.name, card = card.id }
+    options[#options + 1] = { id = card.id, label = card.name, label_en = card.name, card = card.id }
   end
   return options
 end

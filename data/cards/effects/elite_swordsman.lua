@@ -15,9 +15,9 @@ function on_field(ctx)
 end
 
 local sources = {
-  { id = "hand", label = "Từ tay" },
-  { id = "grave", label = "Từ mộ" },
-  { id = "deck", label = "Từ deck" },
+  { id = "hand", label = "Từ tay", label_en = "From hand" },
+  { id = "grave", label = "Từ mộ", label_en = "From graveyard" },
+  { id = "deck", label = "Từ deck", label_en = "From deck" },
 }
 
 function choice_options(ctx)
@@ -26,9 +26,9 @@ function choice_options(ctx)
   if #ctx.free_slots(ctx.owner) == 0 then return {} end
   local opts = {}
   for _, s in ipairs(sources) do
-    if ctx.has_card(s.id, "squire") then table.insert(opts, { id = s.id, label = s.label }) end
+    if ctx.has_card(s.id, "squire") then table.insert(opts, { id = s.id, label = s.label, label_en = s.label_en }) end
   end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 

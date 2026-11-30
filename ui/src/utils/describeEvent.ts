@@ -1,6 +1,7 @@
-import type { Decision, GameEvent, Keyword, PlayerId } from "@/types";
+import type { ChoiceOption, Decision, GameEvent, Keyword, PlayerId } from "@/types";
 import { COUNTER_LABEL, PHASE_LABEL } from "@/consts";
 import { effectLine } from "./effectLine";
+import type { Lang } from "./settingsStorage";
 import { modDuration } from "./unitMods";
 
 export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage" | "heal";
@@ -28,23 +29,33 @@ export type OptionLabels = Readonly<Record<string, string>>;
 const labelKey = (cardId: string, trigger: string | undefined, optionId: string) => `${cardId}|${trigger ?? ""}|${optionId}`;
 
 /** Adds the options of `decision` to `labels`; returns `labels` itself when nothing is new. */
-export function mergeOptionLabels(labels: OptionLabels, decision: Decision | undefined): OptionLabels {
+export function mergeOptionLabels(labels: OptionLabels, decision: Decision | undefined, lang: Lang = "vi"): OptionLabels {
 	if (!decision) return labels;
-	const fresh = decision.options.filter((option) => labels[labelKey(decision.card.id, decision.trigger, option.id)] !== option.label);
+	const shown = (option: ChoiceOption) => optionLabel(option, lang);
+	const fresh = decision.options.filter((option) => labels[labelKey(decision.card.id, decision.trigger, option.id)] !== shown(option));
 	if (fresh.length === 0) return labels;
-	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, decision.trigger, option.id), option.label])) };
+	return { ...labels, ...Object.fromEntries(fresh.map((option) => [labelKey(decision.card.id, decision.trigger, option.id), shown(option)])) };
 }
 
-const OWN_SUFFIX = "(của bạn)";
-const OTHER_SUFFIX = "(đối thủ)";
+/** The label of an option in the text language: `label_en` for English when the server sent it, else `label`. */
+export function optionLabel(option: { label: string; label_en?: string }, lang: Lang): string {
+	return lang === "en" && option.label_en ? option.label_en : option.label;
+}
+
+const OWN_SUFFIXES = ["(của bạn)", "(yours)"];
+const OTHER_SUFFIXES = ["(đối thủ)", "(opponent)"];
 
 /**
  * Option labels are written once, from the deciding seat's view ("(của bạn)" = the decider's own). Swaps those
  * two suffixes so the other seat reads them from its own side; a label without them is unchanged.
  */
 export function swapSides(label: string): string {
-	if (label.endsWith(OWN_SUFFIX)) return label.slice(0, -OWN_SUFFIX.length) + OTHER_SUFFIX;
-	if (label.endsWith(OTHER_SUFFIX)) return label.slice(0, -OTHER_SUFFIX.length) + OWN_SUFFIX;
+	for (const [at, own] of OWN_SUFFIXES.entries()) {
+		if (label.endsWith(own)) return label.slice(0, -own.length) + OTHER_SUFFIXES[at];
+	}
+	for (const [at, other] of OTHER_SUFFIXES.entries()) {
+		if (label.endsWith(other)) return label.slice(0, -other.length) + OWN_SUFFIXES[at];
+	}
 	return label;
 }
 
@@ -67,7 +78,7 @@ const heal = (text: string): Segment => ({ text, kind: "heal" });
  * the options of decision answers; an unknown option shows its raw id. `keywords` names an
  * effect line's trigger; without it the line shows the body alone.
  */
-export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels = {}, keywords?: Keyword[]): EventLine {
+export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels = {}, keywords?: Keyword[], lang: Lang = "vi"): EventLine {
 	const mine = e.player === you;
 	const who: Segment = { text: mine ? "Bạn" : "Claude", kind: mine ? "me" : "opponent" };
 	const name = card(e.card?.name ?? "?");
@@ -190,7 +201,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			if (e.detail === "open" && e.trigger === "opp_effect") return line(plain("Chờ "), who, plain(" phản hồi hiệu ứng "), name);
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
-			const written = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
+			const written = (lang === "en" && e.label_en) || e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
 			// Labels are written from the decider's view; the other seat reads them flipped.
 			const label = mine ? written : swapSides(written);
 			return line(who, plain(` chọn: ${label}`));

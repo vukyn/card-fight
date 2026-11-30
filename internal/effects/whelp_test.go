@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	whelpKillText    = "+1 counter Trưởng thành (tối đa 2)."
-	whelpPerTurnText = "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB Legendary Dragon từ tay hoặc deck."
+	whelpKillText    = "+1 Growth counter (max 2)."
+	whelpPerTurnText = "With 2 Growth counters: sacrifice this card, Special Summon Legendary Dragon from your hand or deck."
 )
 
 // victim is seat 1's whole deck in the counter games: a 1/1 that any attacker kills.
@@ -161,7 +161,7 @@ func TestWhelpCountersFromKills(t *testing.T) {
 		t.Fatalf("after 3 kills %v", got)
 	}
 	u := g.View(0).Me.Field[0]
-	if u.CounterView[0].Label != "Trưởng thành" {
+	if u.CounterView[0].Label != "Growth" {
 		t.Fatalf("label %q", u.CounterView[0].Label)
 	}
 	if l.text() != "" {
@@ -205,7 +205,7 @@ func TestWhelpEvolvesFromDeck(t *testing.T) {
 	})
 	mustApply(t, g, 0, "activate:field:0")
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "deck", Label: "Từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d == nil || !d.Private || d.Decider != 0 || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("source decision %+v", d)
 	}
@@ -214,12 +214,12 @@ func TestWhelpEvolvesFromDeck(t *testing.T) {
 	}
 
 	pre := mustApply(t, g, 0, "choose:deck") // the sacrifice happens here (WEB-023)
-	want = []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want = []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1", LabelEN: "Slot 1"}, {ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if d = g.View(0).Decision; d == nil || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("slot decision %+v", d)
 	}
 	pre = append(pre, mustApply(t, g, 0, "choose:slot:0")...)
-	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
+	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}}
 	if d = g.View(0).Decision; d == nil || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("stance decision %+v", d)
 	}
@@ -259,7 +259,7 @@ func TestWhelpEvolvesFromHand(t *testing.T) {
 		return inHand(g, "legendary_dragon")
 	})
 	mustApply(t, g, 0, "activate:field:0")
-	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if o := options(g, 0); !reflect.DeepEqual(o, want) {
 		t.Fatalf("source options %+v", o)
 	}
@@ -293,7 +293,7 @@ func TestWhelpNoDragonOnlySkip(t *testing.T) {
 	pool, r := loadReal(t)
 	g := counterGame(t, r, whelpDeck(pool, 0), 3, whelpKills(2), always)
 	mustApply(t, g, 0, "activate:field:0")
-	if o := options(g, 0); !reflect.DeepEqual(o, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if o := options(g, 0); !reflect.DeepEqual(o, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("options %+v", o)
 	}
 }

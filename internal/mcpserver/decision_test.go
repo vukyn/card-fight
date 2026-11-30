@@ -17,7 +17,7 @@ import (
 	"github.com/vukyn/card-fight/internal/match"
 )
 
-const slimeText = "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."
+const slimeText = "you may Special Summon 1 Baby Slime (ATK 1 / DEF 1)."
 
 // slimeDecks returns a match with the real Slime script: slimeSeat's deck is Slimes, the
 // other seat's is Ogres. Every card has its own plain name (JSON escapes "<" and ">",
@@ -109,7 +109,7 @@ func TestDecisionInToolResults(t *testing.T) {
 			t.Fatalf("%s status %q, want your_turn during the human's turn", label, out.Status)
 		}
 		d := out.Decision
-		if d == nil || d.Decider != 1 || d.Card.ID != "slime" || len(d.Options) != 2 || d.Options[1] != (engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}) {
+		if d == nil || d.Decider != 1 || d.Card.ID != "slime" || len(d.Options) != 2 || d.Options[1] != (engine.ChoiceOption{ID: "skip", Label: "Skip"}) {
 			t.Fatalf("%s decision %+v", label, d)
 		}
 		if len(out.Legal) != 2 || out.Legal[0].ID != "choose:summon" {

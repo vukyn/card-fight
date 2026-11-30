@@ -26,7 +26,7 @@ function choice_options(ctx)
   if #ctx.free_slots(ctx.owner) == 0 then return {} end
   local options = {}
   for _, card in ipairs(revivable(ctx)) do
-    options[#options + 1] = { id = card.id, label = card.name, card = card.id }
+    options[#options + 1] = { id = card.id, label = card.name, label_en = card.name, card = card.id }
     -- engine.ValidateOptions allows at most 16 options: cap the (sorted) list.
     if #options == 16 then break end
   end

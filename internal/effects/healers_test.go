@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	forestGuardianText = "hiến tế lá này, hồi 4 HP."
-	treantText         = "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+	forestGuardianText = "sacrifice this card, heal 4 HP."
+	treantText         = "sacrifice 1 of your other monsters, heal HP equal to its DEF."
 )
 
 // payer is a plain unit that costs hp HP to summon, so a game reaches seat 0's Main 1 with its
@@ -82,7 +82,7 @@ func TestForestGuardianHeals4(t *testing.T) {
 	}
 	mustApply(t, g, 0, "activate:field:1")
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "heal", Label: "Hiến tế, hồi 4 HP"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "heal", Label: "Hiến tế, hồi 4 HP", LabelEN: "Sacrifice, heal 4 HP"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}
@@ -141,9 +141,9 @@ func TestTreantOptionsListOtherUnits(t *testing.T) {
 	}}
 	got := r.ChoiceOptions(api, 0, card, "per_turn")
 	want := []engine.ChoiceOption{
-		{ID: "slot:0", Label: "Alpha (DEF 3)", Card: "a"},
-		{ID: "slot:2", Label: "Baby Slime (DEF 1)", Card: "slime_token"},
-		{ID: "skip", Label: "Bỏ qua"},
+		{ID: "slot:0", Label: "Alpha (DEF 3)", LabelEN: "Alpha (DEF 3)", Card: "a"},
+		{ID: "slot:2", Label: "Baby Slime (DEF 1)", LabelEN: "Baby Slime (DEF 1)", Card: "slime_token"},
+		{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)

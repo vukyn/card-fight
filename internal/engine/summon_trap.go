@@ -55,9 +55,9 @@ func (g *Game) openSummonWindow(p PlayerID, slot int, u *Unit) bool {
 	}
 	opts := make([]ChoiceOption, 0, len(zones)+1)
 	for _, z := range zones {
-		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[opp][z].Card.Name})
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[opp][z].Card.Name, LabelEN: g.spells[opp][z].Card.Name})
 	}
-	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel})
+	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel, LabelEN: skipLabelEN})
 	g.pendingSummon = &pendingSummon{player: p, slot: slot, unit: u, info: info}
 	g.decision = &Decision{Decider: opp, Card: blankTrap(), Trigger: TriggerOppSummon, Options: opts, Private: true, Window: trapWindow}
 	blank := blankTrap()

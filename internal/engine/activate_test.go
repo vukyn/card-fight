@@ -197,7 +197,7 @@ func TestActivateTiming(t *testing.T) {
 			t.Fatal("seat 0 activated on the opponent's turn")
 		}
 		// Seat 0 deciding on the opponent's turn may still only answer.
-		g.decision = &Decision{Decider: 0, Card: graveCard("ghost"), Options: []ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}}
+		g.decision = &Decision{Decider: 0, Card: graveCard("ghost"), Options: []ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}}
 		for _, a := range g.LegalActions(0) {
 			if a.Type != ActChoose {
 				t.Fatalf("seat 0 got %s while deciding", a.ID)
@@ -206,7 +206,7 @@ func TestActivateTiming(t *testing.T) {
 	})
 	t.Run("decision open", func(t *testing.T) {
 		g := ready(t)
-		g.decision = &Decision{Decider: 0, Card: graveCard("ghost"), Options: []ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}}
+		g.decision = &Decision{Decider: 0, Card: graveCard("ghost"), Options: []ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}}
 		if got := activateIDs(g, 0); len(got) != 0 {
 			t.Fatalf("ids %v", got)
 		}
@@ -288,7 +288,7 @@ func TestActivateOfferOpensDecision(t *testing.T) {
 	var chosen []string
 	f := &hookFake{
 		onActivate: func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) },
-		options:    []ChoiceOption{{ID: "go", Label: "Đi"}, {ID: "skip", Label: "Bỏ qua"}},
+		options:    []ChoiceOption{{ID: "go", Label: "Đi", LabelEN: "Đi"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}},
 		onChoice:   func(_ EffectAPI, _ PlayerID, _ Card, id string) { chosen = append(chosen, id) },
 	}
 	g := activateDuel(t, f)

@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const bloodResurrectionText = "Chỉ dùng trong Main 1. Trả 5 HP: Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái. Lượt này bạn không được vào Battle phase."
+const bloodResurrectionText = "Use only in Main 1. Pay 5 HP: Special Summon 1 monster from your graveyard; then you may pay 5 more HP to Special Summon 1 more monster. You cannot enter the Battle phase this turn."
 
 // TestBloodResurrectionData pins Blood Resurrection / Huyết Tế Hồi Sinh (EFX-055 card 6).
 func TestBloodResurrectionData(t *testing.T) {

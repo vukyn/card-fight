@@ -137,6 +137,10 @@ import (
 // cancel, a non-empty redirect, a non-zero attacker_atk, target_def, destroy or ward) and
 // draw = 1..2 (the trap's owner draws; valid alone or with any valid result).
 
+// Lua API v43 (English option labels, AGT-016): v42 plus every choice_options entry must carry label_en,
+// the English twin of label for the agent seat; same rules as label (1-60 characters). A missing or empty
+// label_en is a script error, like a missing label.
+
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
 // on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of

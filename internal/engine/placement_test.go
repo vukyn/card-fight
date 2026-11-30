@@ -48,6 +48,9 @@ func TestPlaceCardSlotThenStance(t *testing.T) {
 	if d == nil || d.Window != placeWindow || d.Card.ID != "pup" || d.Private || !slices.Equal(optionIDs(d), []string{"slot:1", "slot:2"}) {
 		t.Fatalf("slot step %+v", d)
 	}
+	if d.Options[0].Label != "Ô 2" || d.Options[0].LabelEN != "Slot 2" || d.Options[1].LabelEN != "Slot 3" {
+		t.Fatalf("slot labels %+v", d.Options)
+	}
 	if v := g.View(1).Decision; v == nil || len(v.Options) != 2 {
 		t.Fatalf("the opponent sees %+v, want the public slot step", v)
 	}
@@ -55,6 +58,9 @@ func TestPlaceCardSlotThenStance(t *testing.T) {
 	d = g.decision
 	if d == nil || d.Window != placeWindow || !slices.Equal(optionIDs(d), []string{"attack", "defense"}) {
 		t.Fatalf("stance step %+v", d)
+	}
+	if d.Options[0].LabelEN != "Attack" || d.Options[1].LabelEN != "Defense" || d.Options[1].Label != "Phòng thủ" {
+		t.Fatalf("stance labels %+v", d.Options)
 	}
 	evs := mustApply(t, g, 0, "choose:defense")
 	u := g.fields[0][2]

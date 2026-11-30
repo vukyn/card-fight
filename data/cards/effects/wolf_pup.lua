@@ -15,9 +15,9 @@ function choice_options(ctx)
   if #ctx.free_slots(ctx.owner) == 0 then return {} end
   local opts = {}
   if ctx.has_card("deck", "wolf_pup") then
-    table.insert(opts, { id = "summon", label = "Triệu hồi Wolf Pup từ deck" })
+    table.insert(opts, { id = "summon", label = "Triệu hồi Wolf Pup từ deck", label_en = "Summon Wolf Pup from deck" })
   end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 

@@ -19,7 +19,7 @@ func TestDragonTombData(t *testing.T) {
 	if c.Name != "Dragon Tomb" || m.NameVI != "Long Mộ" || m.No != 48 || m.Rarity != "rare" || c.Faction != "dragon" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
-	want := []engine.Effect{{Trigger: "cast", Text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."}}
+	want := []engine.Effect{{Trigger: "cast", Text: "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "dragon_tomb.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}
@@ -73,7 +73,7 @@ func TestDragonTombRevivesFromGraveyard(t *testing.T) {
 	if v.Decision == nil || v.Decision.Private {
 		t.Fatalf("decision %+v, want a public one", v.Decision)
 	}
-	if want := []engine.ChoiceOption{{ID: "dragon_egg", Label: "Dragon Egg", Card: "dragon_egg"}}; !reflect.DeepEqual(v.Decision.Options, want) {
+	if want := []engine.ChoiceOption{{ID: "dragon_egg", Label: "Dragon Egg", LabelEN: "Dragon Egg", Card: "dragon_egg"}}; !reflect.DeepEqual(v.Decision.Options, want) {
 		t.Fatalf("card step %+v, want %+v (no skip)", v.Decision.Options, want)
 	}
 	// The opponent sees the same public options.
@@ -82,7 +82,7 @@ func TestDragonTombRevivesFromGraveyard(t *testing.T) {
 	}
 	mustApply(t, g, 0, "choose:dragon_egg")
 	// WEB-023: the engine asks for the slot (1 and 2 free), then the stance, in public steps.
-	want := []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want := []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if d := g.View(0).Decision; d == nil || d.Window != "place" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("place step %+v, want %+v", d, want)
 	}

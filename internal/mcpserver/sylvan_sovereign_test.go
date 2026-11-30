@@ -36,7 +36,7 @@ func TestSovereignDamageInAgentView(t *testing.T) {
 	for i := range human {
 		human[i] = engine.Card{ID: "sovereign", Name: "SovereignCard", ATK: 7, DEF: 7, Effects: []engine.Effect{
 			{Trigger: cards.TriggerPerTurn, Text: "hồi máu"},
-			{Trigger: cards.TriggerHeal, Text: "đối thủ mất số HP bằng số HP bạn vừa hồi."},
+			{Trigger: cards.TriggerHeal, Text: "the opponent loses HP equal to the HP you just healed."},
 		}}
 	}
 	m, cs, _ := setupGame(t, rs, [2][]engine.Card{human, namedDeck(rs.DeckSize, "Agent%02d", "a")}, true, engine.WithEffects(runner))

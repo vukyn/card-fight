@@ -20,8 +20,8 @@ func TestDeckSpellsData(t *testing.T) {
 		id, name, vi, text string
 		no                 int
 	}{
-		{"grave_calling", "Grave Calling", "Chiêu Hồn", "Chọn 1 quái trong deck của bạn, đưa xuống mộ.", 59},
-		{"wayfinding", "Wayfinding", "Dò Đường", "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay.", 60},
+		{"grave_calling", "Grave Calling", "Chiêu Hồn", "Choose 1 monster in your deck and send it to the graveyard.", 59},
+		{"wayfinding", "Wayfinding", "Dò Đường", "Choose 1 Environment card in your deck and add it to your hand.", 60},
 	} {
 		card, m := pool[c.id], meta[c.id]
 		if card.Name != c.name || m.NameVI != c.vi || m.No != c.no || m.Rarity != "common" || card.Faction != "" ||
@@ -58,7 +58,7 @@ func TestDeckSpellsScripts(t *testing.T) {
 			t.Errorf("%s: offers %+v, want one private step", c.id, cast.offered)
 		}
 		opts := r.ChoiceOptions(&recAPI{deck: deck, private: true}, 0, card, cards.TriggerCast)
-		want := []engine.ChoiceOption{{ID: "card:x_one", Label: "One", Card: "x_one"}, {ID: "card:x_two", Label: "Two", Card: "x_two"}, {ID: "skip", Label: "Bỏ qua"}}
+		want := []engine.ChoiceOption{{ID: "card:x_one", Label: "One", LabelEN: "One", Card: "x_one"}, {ID: "card:x_two", Label: "Two", LabelEN: "Two", Card: "x_two"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 		if !slices.Equal(opts, want) {
 			t.Errorf("%s: options %+v", c.id, opts)
 		}

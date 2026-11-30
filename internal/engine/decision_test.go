@@ -54,11 +54,11 @@ func (f *slimeFake) ChoiceOptions(api EffectAPI, owner PlayerID, card Card, _ st
 	var opts []ChoiceOption
 	for _, s := range api.FreeSlots(owner) {
 		opts = append(opts,
-			ChoiceOption{ID: fmt.Sprintf("attack:%d", s), Label: fmt.Sprintf("Tấn công, ô %d", s+1)},
-			ChoiceOption{ID: fmt.Sprintf("defense:%d", s), Label: fmt.Sprintf("Phòng thủ, ô %d", s+1)})
+			ChoiceOption{ID: fmt.Sprintf("attack:%d", s), Label: fmt.Sprintf("Tấn công, ô %d", s+1), LabelEN: fmt.Sprintf("Attack, slot %d", s+1)},
+			ChoiceOption{ID: fmt.Sprintf("defense:%d", s), Label: fmt.Sprintf("Phòng thủ, ô %d", s+1), LabelEN: fmt.Sprintf("Defense, slot %d", s+1)})
 	}
 	if len(opts) > 0 {
-		opts = append(opts, ChoiceOption{ID: "skip", Label: "Bỏ qua"})
+		opts = append(opts, ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"})
 	}
 	return opts
 }
@@ -398,20 +398,20 @@ func TestGameOverClearsOffers(t *testing.T) {
 }
 
 func TestInvalidOptionsDropOffer(t *testing.T) {
-	ok := ChoiceOption{ID: "skip", Label: "Bỏ qua"}
+	ok := ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}
 	many := make([]ChoiceOption, 17)
 	for i := range many {
-		many[i] = ChoiceOption{ID: fmt.Sprintf("o%d", i), Label: "x"}
+		many[i] = ChoiceOption{ID: fmt.Sprintf("o%d", i), Label: "x", LabelEN: "x"}
 	}
 	cases := map[string][]ChoiceOption{
 		"duplicate ids": {ok, ok},
-		"bad id char":   {{ID: "Attack:0", Label: "x"}},
-		"space in id":   {{ID: "a b", Label: "x"}},
-		"empty id":      {{ID: "", Label: "x"}},
-		"33-char id":    {{ID: strings.Repeat("a", 33), Label: "x"}},
+		"bad id char":   {{ID: "Attack:0", Label: "x", LabelEN: "x"}},
+		"space in id":   {{ID: "a b", Label: "x", LabelEN: "x"}},
+		"empty id":      {{ID: "", Label: "x", LabelEN: "x"}},
+		"33-char id":    {{ID: strings.Repeat("a", 33), Label: "x", LabelEN: "x"}},
 		"17 options":    many,
-		"empty label":   {{ID: "skip", Label: ""}},
-		"61-rune label": {{ID: "skip", Label: strings.Repeat("ô", 61)}},
+		"empty label":   {{ID: "skip", Label: "", LabelEN: ""}},
+		"61-rune label": {{ID: "skip", Label: strings.Repeat("ô", 61), LabelEN: "x"}},
 		"empty list":    {},
 	}
 	for name, opts := range cases {
@@ -426,7 +426,7 @@ func TestInvalidOptionsDropOffer(t *testing.T) {
 		})
 	}
 	t.Run("limits are inclusive", func(t *testing.T) {
-		valid := append([]ChoiceOption{{ID: strings.Repeat("a", 32), Label: strings.Repeat("ô", 60)}, {ID: "a-b_c:9", Label: "y"}}, many[:14]...)
+		valid := append([]ChoiceOption{{ID: strings.Repeat("a", 32), Label: strings.Repeat("ô", 60), LabelEN: strings.Repeat("e", 60)}, {ID: "a-b_c:9", Label: "y", LabelEN: "y"}}, many[:14]...)
 		g, _ := humanSlimeKilled(t, &slimeFake{options: valid})
 		if g.decision == nil || len(g.decision.Options) != 16 {
 			t.Fatalf("decision %+v", g.decision)

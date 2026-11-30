@@ -16,14 +16,14 @@ var readyFactionData = []struct {
 	id, name, nameVI, rarity, faction, trigger, text string
 	no, atk, def                                     int
 }{
-	{"dragon_matriarch", "Dragon Matriarch", "Rồng Mẹ", "epic", "dragon", "per_turn", "Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ.", 26, 6, 7},
-	{"fire_dragonkin", "Fire Dragonkin", "Hoả Long Nhân", "common", "dragon", "kill", "gây 2 sát thương cho đối thủ.", 27, 5, 2},
-	{"goblin_elder", "Goblin Elder", "Goblin Già Làng", "rare", "goblin", "per_turn", "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá.", 28, 2, 4},
-	{"forest_cleric", "Forest Cleric", "Tu Sĩ Rừng", "common", "forest", "per_turn", "hồi 2 HP.", 29, 2, 3},
-	{"thornbush", "Thornbush", "Bụi Gai", "common", "forest", "destroyed", "đối thủ mất 2 HP.", 30, 0, 5},
-	{"forest_rain", "Forest Rain", "Mưa Rừng", "common", "forest", "cast", "Hồi 4 HP.", 31, 0, 0},
-	{"knights_page", "Knight's Page", "Thị Đồng", "common", "knight", "destroyed", "Triệu hồi ĐB 1 Squire từ deck.", 32, 2, 2},
-	{"cavalier", "Cavalier", "Kỵ Binh", "rare", "knight", "attack", "quái bị tấn công −3 DEF trong trận đó.", 33, 5, 3},
+	{"dragon_matriarch", "Dragon Matriarch", "Rồng Mẹ", "epic", "dragon", "per_turn", "Special Summon 1 Dragon Egg from your hand or deck in defense stance.", 26, 6, 7},
+	{"fire_dragonkin", "Fire Dragonkin", "Hoả Long Nhân", "common", "dragon", "kill", "deal 2 damage to the opponent.", 27, 5, 2},
+	{"goblin_elder", "Goblin Elder", "Goblin Già Làng", "rare", "goblin", "per_turn", "sacrifice 1 of your other Goblin monsters, draw 1 card.", 28, 2, 4},
+	{"forest_cleric", "Forest Cleric", "Tu Sĩ Rừng", "common", "forest", "per_turn", "heal 2 HP.", 29, 2, 3},
+	{"thornbush", "Thornbush", "Bụi Gai", "common", "forest", "destroyed", "the opponent loses 2 HP.", 30, 0, 5},
+	{"forest_rain", "Forest Rain", "Mưa Rừng", "common", "forest", "cast", "Heal 4 HP.", 31, 0, 0},
+	{"knights_page", "Knight's Page", "Thị Đồng", "common", "knight", "destroyed", "Special Summon 1 Squire from your deck.", 32, 2, 2},
+	{"cavalier", "Cavalier", "Kỵ Binh", "rare", "knight", "attack", "the attacked monster gets −3 DEF for that battle.", 33, 5, 3},
 }
 
 // TestReadyFactionTextMatchesData is the anti-drift guard for the eight cards' data.
@@ -79,7 +79,7 @@ func TestDragonMatriarchOptions(t *testing.T) {
 	api := &recAPI{private: true, free: []int{0, 2}, has: map[string]bool{"hand:dragon_egg": true, "deck:dragon_egg": true}}
 	got := r.ChoiceOptions(api, 0, card, "per_turn")
 	// WEB-023: the step picks only the source; the engine asks for the slot afterwards.
-	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -91,7 +91,7 @@ func TestDragonMatriarchOptions(t *testing.T) {
 	}
 	api.has = nil
 	got = r.ChoiceOptions(api, 0, card, "per_turn")
-	if !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("no-egg options %+v, want only skip", got)
 	}
 	// A slot filled since the offer was queued drops the offer.
@@ -247,7 +247,7 @@ func TestGoblinElderOptionsListOnlyOtherGoblins(t *testing.T) {
 		{Slot: 2, ID: "slime_token", Name: "Baby Slime", DEF: 1},
 	}}
 	got := r.ChoiceOptions(api, 0, pool["goblin_elder"], "per_turn")
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", LabelEN: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -290,7 +290,7 @@ func TestGoblinElderInGame(t *testing.T) {
 	}, always)
 	mustApply(t, g, 0, "activate:field:1")
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", LabelEN: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}
@@ -421,12 +421,12 @@ func TestKnightsPageOptions(t *testing.T) {
 	api := &recAPI{private: true, free: []int{0, 2}, has: map[string]bool{"deck:squire": true}}
 	got := r.ChoiceOptions(api, 0, card, "destroyed")
 	// WEB-023: one summon / skip step; the engine asks for the slot and the stance.
-	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Squire từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Squire từ deck", LabelEN: "Summon Squire from deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
 	api.has = nil
-	if got := r.ChoiceOptions(api, 0, card, "destroyed"); !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if got := r.ChoiceOptions(api, 0, card, "destroyed"); !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("no-squire options %+v, want only skip", got)
 	}
 	api.free = nil

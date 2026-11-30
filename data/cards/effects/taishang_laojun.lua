@@ -15,11 +15,11 @@ function choice_options(ctx)
   local opts = {}
   for _, unit in ipairs(ctx.own_field()) do
     if unit.slot ~= ctx.self_slot then
-      table.insert(opts, { id = "slot:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", card = unit.id })
+      table.insert(opts, { id = "slot:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", label_en = unit.name .. " (slot " .. (unit.slot + 1) .. ")", card = unit.id })
     end
   end
   if #opts == 0 then return {} end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 

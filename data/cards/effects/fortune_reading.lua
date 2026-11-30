@@ -15,10 +15,10 @@ end
 function choice_options(ctx)
   local out = {}
   for _, c in ipairs(ctx.revealed()) do
-    out[#out + 1] = { id = "top:" .. c.pos, label = c.name, card = c.id }
+    out[#out + 1] = { id = "top:" .. c.pos, label = c.name, label_en = c.name, card = c.id }
   end
   if #out == 0 then return {} end
-  out[#out + 1] = { id = "skip", label = "Bỏ qua" }
+  out[#out + 1] = { id = "skip", label = "Bỏ qua", label_en = "Skip" }
   return out
 end
 

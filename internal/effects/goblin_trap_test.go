@@ -18,7 +18,7 @@ func TestGoblinTrapData(t *testing.T) {
 	if c.Name != "Goblin Trap" || m.NameVI != "Bẫy Goblin" || m.No != 49 || m.Rarity != "rare" || c.Faction != "goblin" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerOppSummon, Text: "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay."}}
+	want := []engine.Effect{{Trigger: cards.TriggerOppSummon, Text: "that monster returns to its owner's hand. If you have a Goblin monster on the field, destroy it instead of returning it."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "goblin_trap.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

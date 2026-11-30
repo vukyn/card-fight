@@ -9,9 +9,9 @@ import (
 )
 
 const (
-	squireTurnEndText = "Nếu lượt này không tấn công: +1 counter Thiện (tối đa 2)."
-	squireKillText    = "+1 counter Ác (tối đa 2)."
-	squirePerTurnText = "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB Elite Swordsman (Thiện) hoặc Dark Knight (Ác) từ tay hoặc deck."
+	squireTurnEndText = "If it did not attack this turn: +1 Good counter (max 2)."
+	squireKillText    = "+1 Evil counter (max 2)."
+	squirePerTurnText = "With 2 Good or 2 Evil counters: sacrifice this card, Special Summon Elite Swordsman (Good) or Dark Knight (Evil) from your hand or deck."
 )
 
 // squireDeck is seat 0's deck: a Squire, two Elite Swordsmen, two Dark Knights and Ogres to
@@ -149,11 +149,11 @@ func TestSquireGate(t *testing.T) {
 }
 
 var (
-	eliteHand  = engine.ChoiceOption{ID: "elite:hand", Label: "Elite Swordsman, từ tay", Card: "elite_swordsman"}
-	eliteDeck  = engine.ChoiceOption{ID: "elite:deck", Label: "Elite Swordsman, từ deck", Card: "elite_swordsman"}
-	knightHand = engine.ChoiceOption{ID: "knight:hand", Label: "Dark Knight, từ tay", Card: "dark_knight"}
-	knightDeck = engine.ChoiceOption{ID: "knight:deck", Label: "Dark Knight, từ deck", Card: "dark_knight"}
-	skip       = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
+	eliteHand  = engine.ChoiceOption{ID: "elite:hand", Label: "Elite Swordsman, từ tay", LabelEN: "Elite Swordsman, from hand", Card: "elite_swordsman"}
+	eliteDeck  = engine.ChoiceOption{ID: "elite:deck", Label: "Elite Swordsman, từ deck", LabelEN: "Elite Swordsman, from deck", Card: "elite_swordsman"}
+	knightHand = engine.ChoiceOption{ID: "knight:hand", Label: "Dark Knight, từ tay", LabelEN: "Dark Knight, from hand", Card: "dark_knight"}
+	knightDeck = engine.ChoiceOption{ID: "knight:deck", Label: "Dark Knight, từ deck", LabelEN: "Dark Knight, from deck", Card: "dark_knight"}
+	skip       = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}
 )
 
 func TestSquirePickOptions(t *testing.T) {
@@ -201,7 +201,7 @@ func TestSquireEvolvesToDarkKnight(t *testing.T) {
 	knights := count(g, "dark_knight")
 	mustApply(t, g, 0, "activate:field:0")
 	pre := mustApply(t, g, 0, "choose:knight:hand") // the sacrifice happens here (WEB-023)
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1", LabelEN: "Slot 1"}, {ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if o := options(g, 0); !reflect.DeepEqual(o, want) {
 		t.Fatalf("slot options %+v", o)
 	}

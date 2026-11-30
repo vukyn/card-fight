@@ -8,7 +8,7 @@ import (
 
 // slotSacFake activates a per_turn unit by offering, and answers by sacrificing slot target.
 func slotSacFake(target int, defs *[]int, errs *[]error) *gateFake {
-	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}}}
 	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 		def, err := api.Sacrifice(target)
@@ -117,7 +117,7 @@ func TestSacrificeSlotRefusesSelfEmptyOutOfRange(t *testing.T) {
 
 	// Outside a per_turn choice (here: a Bị phá decision) it is refused.
 	var errs []error
-	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}}}
 	f.onDestroyed = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 		_, err := api.Sacrifice(1)
@@ -141,7 +141,7 @@ func TestSacrificeSlotRefusesSelfEmptyOutOfRange(t *testing.T) {
 // opens only after the answering decision has closed.
 func TestSacrificeSlotThenHealOrderWithOfferingVictim(t *testing.T) {
 	g := setup(t)
-	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}}}
 	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.onGraveyard = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	var sacErr error

@@ -207,7 +207,7 @@ func TestEnvActivatedInView(t *testing.T) {
 // runs choice on the answer.
 func envChoiceFake(onActivate func(api EffectAPI), choice func(api EffectAPI)) *hookFake {
 	return &hookFake{
-		options: []ChoiceOption{{ID: "go", Label: "Go"}},
+		options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}},
 		onActivate: func(api EffectAPI, _ PlayerID, _ Card) {
 			if onActivate != nil {
 				onActivate(api)

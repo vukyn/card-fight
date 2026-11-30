@@ -11,7 +11,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-const bindingRootsText = "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+const bindingRootsText = "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
 
 func TestBindingRootsTextMatchesData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")
@@ -62,7 +62,7 @@ func TestBindingRootsOptions(t *testing.T) {
 		t.Fatalf("offers %+v, want one public decision", api.offered)
 	}
 	got := r.ChoiceOptions(api, 0, roots, cards.TriggerCast)
-	want := []engine.ChoiceOption{{ID: "slot:2", Label: "Bruiser (ô 3)", Card: "bruiser"}, {ID: "slot:3", Label: "Baby Slime (ô 4)", Card: "slime_token"}}
+	want := []engine.ChoiceOption{{ID: "slot:2", Label: "Bruiser (ô 3)", LabelEN: "Bruiser (slot 3)", Card: "bruiser"}, {ID: "slot:3", Label: "Baby Slime (ô 4)", LabelEN: "Baby Slime (slot 4)", Card: "slime_token"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no skip, no locked unit)", got, want)
 	}
@@ -83,7 +83,7 @@ func TestBindingRootsInGame(t *testing.T) {
 
 	playHand(t, g, 0, "binding_roots", "cast:%d")
 	d := g.View(0).Decision
-	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:0", Label: "Ogre (ô 1)", Card: "ogre"}}) {
+	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:0", Label: "Ogre (ô 1)", LabelEN: "Ogre (slot 1)", Card: "ogre"}}) {
 		t.Fatalf("decision %+v", d)
 	}
 	evs := mustApply(t, g, 0, "choose:slot:0")

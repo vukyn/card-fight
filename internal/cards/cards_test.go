@@ -415,7 +415,7 @@ func TestEffectLoaded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := pool["x"].Effects; len(got) != 1 || got[0] != (engine.Effect{Trigger: TriggerDestroyed, Text: "Draw a card."}) {
+	if got := pool["x"].Effects; len(got) != 1 || got[0] != (engine.Effect{Trigger: TriggerDestroyed, Text: "en"}) {
 		t.Fatalf("effects %+v", got)
 	}
 	if e := meta["x"].Effects; e == nil || e.Script != "draw.lua" || !slices.Equal(e.Triggers, []string{TriggerDestroyed}) {
@@ -428,7 +428,7 @@ func TestEffectsListParsed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []engine.Effect{{Trigger: "destroyed", Text: "A."}, {Trigger: "graveyard", Text: "B."}, {Trigger: "kill", Text: "C."}}
+	want := []engine.Effect{{Trigger: "destroyed", Text: "en"}, {Trigger: "graveyard", Text: "en"}, {Trigger: "kill", Text: "en"}}
 	if !slices.Equal(pool["x"].Effects, want) {
 		t.Fatalf("effects %+v, want %+v", pool["x"].Effects, want)
 	}
@@ -486,10 +486,10 @@ func TestShippedEffectTriggers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c := pool["goblin_scout"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "graveyard", Text: "rút 1 lá."}}) {
+	if c := pool["goblin_scout"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "graveyard", Text: "draw 1 card."}}) {
 		t.Fatalf("goblin %+v", c.Effects)
 	}
-	if c := pool["slime"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "destroyed", Text: "có thể Triệu hồi ĐB 1 Baby Slime (ATK 1 / DEF 1)."}}) {
+	if c := pool["slime"]; !slices.Equal(c.Effects, []engine.Effect{{Trigger: "destroyed", Text: "you may Special Summon 1 Baby Slime (ATK 1 / DEF 1)."}}) {
 		t.Fatalf("slime %+v", c.Effects)
 	}
 }

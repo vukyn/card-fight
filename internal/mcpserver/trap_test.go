@@ -212,7 +212,7 @@ func TestPlayDescriptionMentionsSet(t *testing.T) {
 	}
 	for _, tool := range res.Tools {
 		if tool.Name == "play" {
-			for _, want := range []string{"set:<hand>", "choose:trap:<zone>", "choose:skip", "wait_for_my_turn", "ally_battle_destroyed"} {
+			for _, want := range []string{"set:<hand>", "choose:trap:<slot>", "choose:skip", "wait_for_my_turn", "ally_battle_destroyed"} {
 				if !strings.Contains(tool.Description, want) {
 					t.Errorf("play description lacks %q", want)
 				}
@@ -258,8 +258,8 @@ func TestGustLabelsFaceDownTrapWithoutName(t *testing.T) {
 		}
 		txt, isErr := call(t, cs, tool, args)
 		check(tool, txt, isErr)
-		if tool == "legal_actions" && !strings.Contains(txt, "Lá úp") {
-			t.Errorf("legal_actions lacks the Lá úp label: %s", txt)
+		if tool == "legal_actions" && !strings.Contains(txt, "Face-down") {
+			t.Errorf("legal_actions lacks the Face-down label: %s", txt)
 		}
 	}
 }

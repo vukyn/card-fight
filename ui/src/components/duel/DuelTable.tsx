@@ -5,7 +5,7 @@ import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counte
 import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
-import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
+import { useDrawsInFlight, useOptionLabels, useReducedMotion, useSettings } from "@/hooks";
 import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
@@ -386,7 +386,8 @@ export function DuelTable({
 	const isMyTurn = view.current === view.you && !view.over;
 	// Who may act now; differs from the turn while an effect's decision is open.
 	const myMove = view.actor === view.you && !view.over;
-	const labels = useOptionLabels(view.decision);
+	const textLang = useSettings().settings.cardTextLang;
+	const labels = useOptionLabels(view.decision, textLang);
 	const discardOnly = legal.length > 0 && legal.every((action) => action.type === "discard");
 
 	const rects = useAnchorRects(rootRef, {
@@ -623,7 +624,7 @@ export function DuelTable({
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}
-							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you, labels, keywords).text : undefined}
+							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you, labels, keywords, textLang).text : undefined}
 						/>
 					}
 					agent={
@@ -636,7 +637,7 @@ export function DuelTable({
 						/>
 					}
 					chat={chat}
-					log={<GameLog events={log} you={view.you} focused={logFocused} labels={labels} keywords={keywords} />}
+					log={<GameLog events={log} you={view.you} focused={logFocused} labels={labels} keywords={keywords} lang={textLang} />}
 				/>
 			</Box>
 

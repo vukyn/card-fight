@@ -21,10 +21,10 @@ func TestSeedOfLifeData(t *testing.T) {
 	m := meta["seed_of_life"]
 	if c.Name != "Seed of Life" || m.NameVI != "Hạt Giống Sự Sống" || m.No != 53 || m.Rarity != "rare" || c.Faction != "forest" ||
 		c.Spell != engine.SpellEquip || c.Equip != (engine.EquipStats{Faction: "forest"}) ||
-		c.Text != "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP." {
+		c.Text != "Equip only to a Forest monster. When the equipped monster is destroyed: heal 4 HP." {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}
-	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: cards.TriggerEquipDestroyed, Text: "hồi 4 HP."}}) || !r.Handles("seed_of_life") {
+	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: cards.TriggerEquipDestroyed, Text: "heal 4 HP."}}) || !r.Handles("seed_of_life") {
 		t.Fatalf("effects %+v handled %v", c.Effects, r.Handles("seed_of_life"))
 	}
 }

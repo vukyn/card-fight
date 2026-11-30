@@ -174,7 +174,7 @@ function view(): PlayerView {
 		me: side({
 			hand: [viewPup()],
 			hand_count: 1,
-			field: [{ card: viewPup(), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false, counters: [{ kind: "good", label: "Thiện", count: 1 }] }, null, null],
+			field: [{ card: viewPup(), stance: "attack", summoned_turn: 1, attacked: false, stance_changed: false, counters: [{ kind: "good", label: "Good", count: 1 }] }, null, null],
 			discard: [viewPup()],
 		}),
 		opponent: side({ spells: [{ card: { type: "trap" } as Card, equip_to: -1, face_down: true }, null, null] }),
@@ -195,6 +195,14 @@ describe("localizeView", () => {
 		expect(out.opponent.spells[0]?.card).toBe(input.opponent.spells[0]?.card);
 		expect(input).toEqual(before);
 	});
+	it("maps the server's English counter labels back to Vietnamese by kind id", () => {
+		const input = view();
+		expect(localizeView(input, ctx("en", "vi")).me.field[0]?.counters?.[0].label).toBe("Thiện");
+		// Before GET /api/counters answers, the built-in Vietnamese table still serves.
+		expect(localizeView(input, { ...ctx("en", "vi"), counters: undefined }).me.field[0]?.counters?.[0].label).toBe("Thiện");
+		// English text keeps what the server sent.
+		expect(localizeView(input, ctx("en", "en")).me.field[0]?.counters?.[0].label).toBe("Good");
+	});
 	it("keeps absent fields absent when it rebuilds a view", () => {
 		const input: PlayerView = {
 			...view(),
@@ -207,7 +215,7 @@ describe("localizeView", () => {
 			me: {
 				...input.me,
 				hand: [{ ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] }],
-				field: [{ ...input.me.field[0]!, card: { ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] } }, null, null],
+				field: [{ ...input.me.field[0]!, counters: [{ kind: "good", label: "Thiện", count: 1 }], card: { ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] } }, null, null],
 				discard: [{ ...viewPup(), name: "Sói Con", effects: [{ trigger: "destroyed", text: "Triệu hồi ĐB 1 Sói Con khác" }] }],
 			},
 			opponent: side({
@@ -219,7 +227,9 @@ describe("localizeView", () => {
 		expect("decision" in out).toBe(false);
 	});
 	it("returns the same view in today's look", () => {
-		const input = view();
+		// The server's counter labels are English, so a view with counters changes in Vietnamese; this one has none.
+		const base = view();
+		const input: PlayerView = { ...base, me: { ...base.me, field: [{ ...base.me.field[0]!, counters: undefined }, null, null] } };
 		expect(localizeView(input, ctx("en", "vi"))).toBe(input);
 	});
 	it("renames the open decision's source card", () => {

@@ -11,7 +11,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-const goblinQueenText = `Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.`
+const goblinQueenText = `Special Summon 1 Goblin monster (except King, Queen) from your hand.`
 
 // queenFillers is how many Ogres sit at the bottom of the Queen deck: one for each draw of
 // turns 3, 5 and 7.
@@ -105,13 +105,13 @@ func TestGoblinQueenFlow(t *testing.T) {
 		t.Fatalf("decision %+v, want a private one for seat 0", d)
 	}
 	// The options follow the hand's first-appearance order, labelled with the card names.
-	scout := engine.ChoiceOption{ID: "card:goblin_scout", Label: "Goblin Scout", Card: "goblin_scout"}
-	warrior := engine.ChoiceOption{ID: "card:goblin_warrior", Label: "Goblin Warrior", Card: "goblin_warrior"}
+	scout := engine.ChoiceOption{ID: "card:goblin_scout", Label: "Goblin Scout", LabelEN: "Goblin Scout", Card: "goblin_scout"}
+	warrior := engine.ChoiceOption{ID: "card:goblin_warrior", Label: "Goblin Warrior", LabelEN: "Goblin Warrior", Card: "goblin_warrior"}
 	want := []engine.ChoiceOption{scout, warrior}
 	if handIndex(g, "goblin_warrior") < handIndex(g, "goblin_scout") {
 		want = []engine.ChoiceOption{warrior, scout}
 	}
-	want = append(want, engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"})
+	want = append(want, engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"})
 	if !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("card options %+v, want %+v", d.Options, want)
 	}
@@ -122,13 +122,13 @@ func TestGoblinQueenFlow(t *testing.T) {
 
 	mustApply(t, g, 0, "choose:card:goblin_warrior")
 	d = g.View(0).Decision
-	want = []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want = []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if d == nil || d.Private || !reflect.DeepEqual(d.Options, want) || !reflect.DeepEqual(options(g, 1), want) {
 		t.Fatalf("slot decision %+v", d)
 	}
 
 	mustApply(t, g, 0, "choose:slot:2")
-	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
+	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}}
 	if d = g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("stance decision %+v", d)
 	}
@@ -154,7 +154,7 @@ func TestGoblinQueenNoSoldier(t *testing.T) {
 	pool, r := loadReal(t)
 	g := queenOnField(t, r, pool, "goblin_king", "slime")
 	mustApply(t, g, 0, "activate:field:0")
-	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d := g.View(0).Decision; d == nil || !d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}

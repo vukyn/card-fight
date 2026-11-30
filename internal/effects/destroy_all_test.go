@@ -17,7 +17,7 @@ func TestDestroyAllMonstersOnlyInOnCast(t *testing.T) {
 		t.Fatalf("on_cast: calls %d log %q", api.destroyAll, l.text())
 	}
 
-	src := "function on_cast(ctx) ctx.offer() end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) ctx.destroy_all_monsters() end\n"
+	src := "function on_cast(ctx) ctx.offer() end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.destroy_all_monsters() end\n"
 	rc, lc := loadTriggers(t, src, cards.TriggerCast)
 	apic := &recAPI{}
 	rc.OnChoice(apic, 0, spellCard(), cards.TriggerCast, "x")

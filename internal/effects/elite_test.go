@@ -11,18 +11,18 @@ import (
 )
 
 const (
-	eliteDestroyedText = "Triệu hồi ĐB 1 Squire từ tay, mộ hoặc deck."
-	eliteOnFieldText   = "+1 ATK cho mọi quái khác của bạn."
+	eliteDestroyedText = "Special Summon 1 Squire from your hand, graveyard or deck."
+	eliteOnFieldText   = "+1 ATK to all your other monsters."
 )
 
 // brute is seat 1's card in the Elite games: a 9/9 that beats the 6 ATK Elite.
 var brute = engine.Card{ID: "brute", Name: "Brute", ATK: 9, DEF: 9}
 
 var (
-	eliteSkip    = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
-	eliteFromHnd = engine.ChoiceOption{ID: "hand", Label: "Từ tay"}
-	eliteFromGrv = engine.ChoiceOption{ID: "grave", Label: "Từ mộ"}
-	eliteFromDck = engine.ChoiceOption{ID: "deck", Label: "Từ deck"}
+	eliteSkip    = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}
+	eliteFromHnd = engine.ChoiceOption{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}
+	eliteFromGrv = engine.ChoiceOption{ID: "grave", Label: "Từ mộ", LabelEN: "From graveyard"}
+	eliteFromDck = engine.ChoiceOption{ID: "deck", Label: "Từ deck", LabelEN: "From deck"}
 )
 
 // duelGame searches seeds for a game, seat 0 first, opening with startHand cards from d0 and
@@ -136,12 +136,12 @@ func TestEliteTexts(t *testing.T) {
 func eliteFlow(t *testing.T, g *engine.Game, zone, from string) []engine.Event {
 	t.Helper()
 	mustApply(t, g, 0, "choose:"+zone)
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1", LabelEN: "Slot 1"}, {ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("slot decision %+v", d)
 	}
 	mustApply(t, g, 0, "choose:slot:1")
-	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
+	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}}
 	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("stance decision %+v", d)
 	}

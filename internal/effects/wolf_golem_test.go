@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	wolfPupText    = "Triệu hồi ĐB 1 Wolf Pup khác từ deck."
-	stoneGolemText = `Triệu hồi ĐB 2 token "Rubble" 0/2 ở thế Phòng thủ (nếu còn ô trống).`
+	wolfPupText    = "Special Summon another Wolf Pup from your deck."
+	stoneGolemText = `Special Summon 2 "Rubble" tokens (0/2) in defense stance (if slots are free).`
 )
 
 // TestWolfGolemTextMatchesData is the anti-drift guard for the card data: one Bị phá effect
@@ -93,7 +93,7 @@ func TestWolfPupSummonsFromDeck(t *testing.T) {
 	mustApply(t, g, 1, "attack:0:0")
 
 	v := g.View(0)
-	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Wolf Pup từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Wolf Pup từ deck", LabelEN: "Summon Wolf Pup from deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d := v.Decision; d == nil || !d.Private || d.Decider != 0 || d.Card.ID != "wolf_pup" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}
@@ -149,7 +149,7 @@ func TestWolfPupNoPupInDeckOnlySkip(t *testing.T) {
 	mustApply(t, g, 1, "summon:0:0:attack")
 	mustApply(t, g, 1, "to_battle")
 	mustApply(t, g, 1, "attack:0:0")
-	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d := g.View(0).Decision; d == nil || !d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}
@@ -163,7 +163,7 @@ func TestWolfPupOwnSlotCountsFree(t *testing.T) {
 	pool, r := loadReal(t)
 	g := pupGame(t, r, deckOf(pool["wolf_pup"]))
 	killLast(t, g, 2)
-	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Wolf Pup từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Wolf Pup từ deck", LabelEN: "Summon Wolf Pup from deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d := g.View(0).Decision; d == nil || !d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}

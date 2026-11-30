@@ -44,6 +44,12 @@ local function label(unit, suffix)
   return fit(unit.name, MAX_LABEL - charCount(tail)) .. tail
 end
 
+-- labelEN is label's English twin for the agent seat: the same fit, the English wording.
+local function labelEN(unit, suffix)
+  local tail = " (slot " .. (unit.slot + 1) .. "): " .. suffix
+  return fit(unit.name, MAX_LABEL - charCount(tail)) .. tail
+end
+
 local function slotOf(step)
   return tonumber(step:match("^u:(%d+)$"))
 end
@@ -68,8 +74,8 @@ function choice_options(ctx)
   local unit = stepUnit(ctx)
   if not unit then return {} end
   return {
-    { id = "up", label = label(unit, "Lên non"), card = unit.id },
-    { id = "sea", label = label(unit, "Xuống biển"), card = unit.id },
+    { id = "up", label = label(unit, "Lên non"), label_en = labelEN(unit, "Up the mountain"), card = unit.id },
+    { id = "sea", label = label(unit, "Xuống biển"), label_en = labelEN(unit, "Down to the sea"), card = unit.id },
   }
 end
 

@@ -42,7 +42,8 @@ type agentTextSnapshot struct {
 	CounterKinds []goldenLabel   `json:"counter_kinds"`
 }
 
-// TestAgentTextUnchanged pins every card, keyword, faction and counter text the agent reads.
+// TestAgentTextUnchanged pins every card, keyword, faction and counter text the agent reads:
+// the English labels and explains (AGT-016), since the agent reads English only.
 // Regenerate with UPDATE_GOLDEN=1 only with the owner's approval.
 func TestAgentTextUnchanged(t *testing.T) {
 	pool, _, _, err := LoadPool("../../data/cards")
@@ -68,15 +69,15 @@ func TestAgentTextUnchanged(t *testing.T) {
 	for _, keyword := range Keywords() {
 		conditions := []goldenLabel{}
 		for _, condition := range keyword.Conditions {
-			conditions = append(conditions, goldenLabel{ID: condition.ID, Label: condition.Label})
+			conditions = append(conditions, goldenLabel{ID: condition.ID, Label: condition.LabelEN})
 		}
-		snapshot.Keywords = append(snapshot.Keywords, goldenKeyword{ID: keyword.ID, Label: keyword.Label, Explain: keyword.Explain, Conditions: conditions})
+		snapshot.Keywords = append(snapshot.Keywords, goldenKeyword{ID: keyword.ID, Label: keyword.LabelEN, Explain: keyword.ExplainEN, Conditions: conditions})
 	}
 	for _, faction := range engine.Factions {
-		snapshot.Factions = append(snapshot.Factions, goldenLabel{ID: faction.ID, Label: faction.Label})
+		snapshot.Factions = append(snapshot.Factions, goldenLabel{ID: faction.ID, Label: faction.LabelEN})
 	}
 	for _, kind := range engine.CounterKinds {
-		snapshot.CounterKinds = append(snapshot.CounterKinds, goldenLabel{ID: kind.ID, Label: kind.Label})
+		snapshot.CounterKinds = append(snapshot.CounterKinds, goldenLabel{ID: kind.ID, Label: kind.LabelEN})
 	}
 
 	got, err := json.MarshalIndent(snapshot, "", "  ")

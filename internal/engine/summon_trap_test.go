@@ -77,7 +77,7 @@ func TestSummonTrapWindowOpensAfterNormalSummon(t *testing.T) {
 	if d == nil || d.Decider != 1 || d.Window != "trap" || !d.Private || d.Trigger != TriggerOppSummon {
 		t.Fatalf("decision %+v", d)
 	}
-	if want := []ChoiceOption{{ID: "trap:0", Label: "Goblin Trap"}, {ID: "skip", Label: "Bỏ qua"}}; !reflect.DeepEqual(d.Options, want) {
+	if want := []ChoiceOption{{ID: "trap:0", Label: "Goblin Trap", LabelEN: "Goblin Trap"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}; !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("options %+v", d.Options)
 	}
 	if len(g.LegalActions(0)) != 0 {

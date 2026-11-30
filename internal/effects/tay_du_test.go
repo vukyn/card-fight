@@ -413,7 +413,7 @@ func TestFiveElementsMountainLocks(t *testing.T) {
 
 	playHand(t, g, 0, "five_elements_mountain", "cast:%d")
 	d := g.View(0).Decision
-	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:0", Label: "Ogre (ô 1)", Card: "ogre"}}) {
+	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:0", Label: "Ogre (ô 1)", LabelEN: "Ogre (slot 1)", Card: "ogre"}}) {
 		t.Fatalf("decision %+v", d)
 	}
 	evs := mustApply(t, g, 0, "choose:slot:0")
@@ -533,7 +533,7 @@ func TestJadeEmperorSummonsFromHandOrDeck(t *testing.T) {
 			p.summon(0, "jade_emperor", 0)
 			handBefore, deckBefore = len(p.g.View(0).Me.Hand), p.g.View(0).Me.DeckCount
 		}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
-		want := []engine.ChoiceOption{{ID: "hand:nezha", Label: "Nezha từ tay", Card: "nezha"}, {ID: "deck:nezha", Label: "Nezha từ deck", Card: "nezha"}, {ID: "skip", Label: "Bỏ qua"}}
+		want := []engine.ChoiceOption{{ID: "hand:nezha", Label: "Nezha từ tay", LabelEN: "Nezha from hand", Card: "nezha"}, {ID: "deck:nezha", Label: "Nezha từ deck", LabelEN: "Nezha from deck", Card: "nezha"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 		if d := g.View(0).Decision; !d.Private || d.Decider != 0 || d.Card.ID != "jade_emperor" || !reflect.DeepEqual(d.Options, want) {
 			t.Fatalf("decision %+v, want the Emperor's private step %+v", d, want)
 		}
@@ -599,7 +599,7 @@ func TestJadeEmperorNoTargetOnlySkip(t *testing.T) {
 	g := elfGame(t, r, restOf(free(pool, "jade_emperor"), ogre, 9), cardsOf(ogre, 10), 30, func(p *play) {
 		p.summon(0, "jade_emperor", 0)
 	}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
-	if d := g.View(0).Decision; !d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if d := g.View(0).Decision; !d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("decision %+v, want a private step holding only skip", d)
 	}
 	mustApply(t, g, 0, "choose:skip")
@@ -706,7 +706,7 @@ func TestGuanyinRevivesTayDu(t *testing.T) {
 		p.do(0, "activate:field:1")
 	}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "nezha", Label: "Nezha", Card: "nezha"}}
+	want := []engine.ChoiceOption{{ID: "nezha", Label: "Nezha", LabelEN: "Nezha", Card: "nezha"}}
 	if d.Private || d.Decider != 0 || d.Card.ID != "guanyin" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v, want a public pick %+v with no skip", d, want)
 	}
@@ -793,7 +793,7 @@ func TestWhiteBoneDemonSummonsCopyFromDeck(t *testing.T) {
 	g := pupGame(t, r, deckOf(pool["white_bone_demon"]))
 	killLast(t, g, 0)
 	v := g.View(0)
-	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi White Bone Demon từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi White Bone Demon từ deck", LabelEN: "Summon White Bone Demon from deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d := v.Decision; d == nil || !d.Private || d.Decider != 0 || d.Card.ID != "white_bone_demon" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v, want the private step %+v", d, want)
 	}
@@ -833,7 +833,7 @@ func TestWhiteBoneDemonNoCopyOnlySkip(t *testing.T) {
 	mustApply(t, g, 1, "summon:0:0:attack")
 	mustApply(t, g, 1, "to_battle")
 	mustApply(t, g, 1, "attack:0:0")
-	if dec := g.View(0).Decision; dec == nil || !dec.Private || !reflect.DeepEqual(dec.Options, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if dec := g.View(0).Decision; dec == nil || !dec.Private || !reflect.DeepEqual(dec.Options, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("decision %+v, want a private step holding only skip", dec)
 	}
 	mustApply(t, g, 0, "choose:skip")

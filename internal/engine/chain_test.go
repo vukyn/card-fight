@@ -160,7 +160,7 @@ func TestChainWindowPrivate(t *testing.T) {
 	setChainTrap(g, 1, 2, secret)
 	evs := mustApply(t, g, 0, "activate:field:0")
 	d1 := g.View(1).Decision
-	if d1 == nil || !reflect.DeepEqual(d1.Options, []ChoiceOption{{ID: "trap:2", Label: "Bí Ẩn"}, {ID: "skip", Label: skipLabel}}) {
+	if d1 == nil || !reflect.DeepEqual(d1.Options, []ChoiceOption{{ID: "trap:2", Label: "Bí Ẩn", LabelEN: "Bí Ẩn"}, {ID: "skip", Label: skipLabel, LabelEN: skipLabelEN}}) {
 		t.Fatalf("decider's view %+v", d1)
 	}
 	d0 := g.View(0).Decision
@@ -582,7 +582,7 @@ func TestOfferOpensAfterChainResolves(t *testing.T) {
 		calls = append(calls, "activate:"+c.ID)
 		api.Offer("", false)
 	}
-	f.options = []ChoiceOption{{ID: "yes", Label: "Có"}}
+	f.options = []ChoiceOption{{ID: "yes", Label: "Có", LabelEN: "Có"}}
 	g.effects = f
 	g.setField(0, &Unit{Card: perTurnCard("owl"), Stance: StanceDefense, SummonedTurn: 1})
 	setChainTrap(g, 1, 0, chainTrap("t1"))

@@ -39,7 +39,7 @@ func TestRecallCardsTextMatchesData(t *testing.T) {
 		if c.IsTrap() != w.trap || (!w.trap && (c.ATK != 3 || c.DEF != 3 || c.Cost != (engine.Cost{}))) {
 			t.Errorf("%s type: trap %v atk %d def %d cost %+v", w.id, c.IsTrap(), c.ATK, c.DEF, c.Cost)
 		}
-		if len(c.Effects) != 1 || c.Effects[0].Trigger != w.trigger || c.Effects[0].Text != w.vi || len(m.Loc.Effects) != 1 || m.Loc.Effects[0].EN != w.en {
+		if len(c.Effects) != 1 || c.Effects[0].Trigger != w.trigger || c.Effects[0].Text != w.en || m.Loc.Effects[0].VI != w.vi || len(m.Loc.Effects) != 1 || m.Loc.Effects[0].EN != w.en {
 			t.Errorf("%s effects %+v loc %+v", w.id, c.Effects, m.Loc.Effects)
 		}
 		var styles []string
@@ -94,7 +94,7 @@ func TestPrincessIronFanRecallsOpponent(t *testing.T) {
 		if d == nil || d.Private || d.Decider != 0 {
 			t.Fatalf("seat %d decision %+v, want a public one decided by seat 0", seat, d)
 		}
-		want := fmt.Sprint([]engine.ChoiceOption{{ID: "slot:0", Label: "Sun Wukong (ô 1)", Card: "sun_wukong"}, {ID: "slot:1", Label: "Monkey Clone (ô 2)", Card: "monkey_clone_token"}})
+		want := fmt.Sprint([]engine.ChoiceOption{{ID: "slot:0", Label: "Sun Wukong (ô 1)", LabelEN: "Sun Wukong (slot 1)", Card: "sun_wukong"}, {ID: "slot:1", Label: "Monkey Clone (ô 2)", LabelEN: "Monkey Clone (slot 2)", Card: "monkey_clone_token"}})
 		if fmt.Sprint(d.Options) != want {
 			t.Fatalf("seat %d options %v, want %s (every opponent unit, token included, no skip)", seat, d.Options, want)
 		}

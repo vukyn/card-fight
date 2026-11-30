@@ -19,7 +19,7 @@ func TestDeclarationOfWarData(t *testing.T) {
 	if c.Name != "Declaration of War" || m.NameVI != "Lời Tuyên Chiến" || m.No != 52 || m.Rarity != "rare" || c.Faction != "knight" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."}}
+	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: "Choose 1 of your Knight monsters: it can attack 1 more time this turn."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "declaration_of_war.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}
@@ -43,7 +43,7 @@ func TestDeclarationOfWarGateAndOptions(t *testing.T) {
 	if len(api.offered) != 1 || api.offered[0].private {
 		t.Fatalf("offers %+v, want one public decision", api.offered)
 	}
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Cavalier (ô 1)", Card: "cavalier"}, {ID: "slot:2", Label: "Squire (ô 3)", Card: "squire"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Cavalier (ô 1)", LabelEN: "Cavalier (slot 1)", Card: "cavalier"}, {ID: "slot:2", Label: "Squire (ô 3)", LabelEN: "Squire (slot 3)", Card: "squire"}}
 	if got := r.ChoiceOptions(api, 0, decl, cards.TriggerCast); !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no skip)", got, want)
 	}

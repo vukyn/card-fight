@@ -72,7 +72,7 @@ func TestOfferAllowedInOnChoice(t *testing.T) {
 
 func TestStepVisibleInChoiceHooks(t *testing.T) {
 	src := "function on_destroyed(ctx) ctx.offer() end\n" +
-		"function choice_options(ctx) return { { id = \"s\", label = ctx.step } } end\n" +
+		"function choice_options(ctx) return { { id = \"s\", label = ctx.step, label_en = ctx.step } } end\n" +
 		"function on_choice(ctx, id) end\n"
 	r, l := load(t, writeScript(t, "s.lua", src), "s.lua")
 	opts := r.ChoiceOptions(&recAPI{step: "slot:goblin_scout"}, 0, probe, "destroyed")

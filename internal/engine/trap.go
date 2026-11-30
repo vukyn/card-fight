@@ -60,7 +60,10 @@ const trapWindow = "trap"
 const redirectWindow = "redirect"
 
 // skipLabel is the label of the option that declines a response window.
-const skipLabel = "Bỏ qua"
+const (
+	skipLabel   = "Bỏ qua"
+	skipLabelEN = "Skip"
+)
 
 // attackSide describes p's unit in slot for a trap; a token never has a faction.
 func (g *Game) attackSide(p PlayerID, slot int) AttackSide {
@@ -108,9 +111,9 @@ func (g *Game) openTrapWindow(p PlayerID, ai, ti int, direct bool) bool {
 	pa.info = info
 	opts := make([]ChoiceOption, 0, len(zones)+1)
 	for _, z := range zones {
-		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[opp][z].Card.Name})
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[opp][z].Card.Name, LabelEN: g.spells[opp][z].Card.Name})
 	}
-	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel})
+	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel, LabelEN: skipLabelEN})
 
 	atk, slot := pa.atk.Card, ai
 	e := Event{Player: p, Type: EvDeclare, Card: &atk, Slot: &slot}
@@ -280,7 +283,7 @@ func (g *Game) openRedirect(owner PlayerID, pa *pendingAttack, trap Card, slots 
 	for _, s := range slots {
 		u := g.fields[owner][s]
 		pa.candidates[s] = u
-		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("slot:%d", s), Label: fmt.Sprintf("%s (ô %d)", u.Card.Name, s+1), Card: u.Card.ID})
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("slot:%d", s), Label: fmt.Sprintf("%s (ô %d)", u.Card.Name, s+1), LabelEN: fmt.Sprintf("%s (slot %d)", u.Card.Name, s+1), Card: u.Card.ID})
 	}
 	g.decision = &Decision{Decider: owner, Card: trap, Trigger: TriggerAttacked, Options: opts, Window: redirectWindow}
 	g.emit(Event{Player: owner, Type: EvDecision, Card: &trap, Detail: "open", Trigger: TriggerAttacked})
