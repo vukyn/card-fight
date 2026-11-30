@@ -19,6 +19,8 @@ export interface DecisionDialogProps {
 	/** A trap window: the event it answers, named in one line: the `declare` of an attack, or the `summon` of a
 	 * Triệu hồi thường when the window's trigger is `opp_summon` (EFX-033). */
 	declare?: GameEvent;
+	/** A battle-destroy trap window (EFX-064): the line naming the destroyed monster and its killer. */
+	battleLine?: string;
 	/** When the server answers the decision for you (unix ms; EFX-040: Bỏ qua, else the first option); no countdown when absent. */
 	deadline?: number;
 	/** A trap window: your own Phép/Bẫy zones, so a `trap:<zone>` option shows its card. */
@@ -63,7 +65,7 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * A trap window (`window: "trap"`) names the declared attack instead, shows the trap the focused
  * option fires, and counts down to the server's automatic skip.
  */
-export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl, declare, deadline, spells, chain }: DecisionDialogProps) {
+export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl, declare, battleLine, deadline, spells, chain }: DecisionDialogProps) {
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
 	const answered = useRef<Decision | undefined>(undefined);
@@ -78,6 +80,8 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 	const trapWindow = shown?.window === "trap";
 	// A summon trap's window (EFX-033) answers a Triệu hồi thường, not an attack.
 	const summonWindow = trapWindow && shown?.trigger === "opp_summon";
+	// A battle-destroy trap's window (EFX-064) answers the decider's own monster dying in battle.
+	const battleWindow = trapWindow && shown?.trigger === "ally_battle_destroyed";
 	const firstTrap = shown?.options.find((option) => option.id.startsWith("trap:"))?.id;
 	const detailCard = trapWindow || chainWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : shown?.card;
 
@@ -115,14 +119,19 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
 							<Dialog.Title>
-								{shown && (chainWindow ? "Phản hồi hiệu ứng" : summonWindow ? "Phản hồi Triệu hồi thường" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+								{shown && (chainWindow ? "Phản hồi hiệu ứng" : summonWindow ? "Phản hồi Triệu hồi thường" : battleWindow ? "Phản hồi quái bị phá" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
 							</Dialog.Title>
 							{chainWindow && newestLink && (
 								<Text data-chain-subtitle fontSize="sm" color="panel.muted">
 									{`${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords)}` : ""} (${newestLink.player === shown?.decider ? "Bạn" : "Claude"})`}
 								</Text>
 							)}
-							{trapWindow && declare?.card && (
+							{battleWindow && battleLine && (
+								<Text data-declare fontSize="sm" color="panel.muted">
+									{battleLine}
+								</Text>
+							)}
+							{trapWindow && !battleWindow && declare?.card && (
 								<Text data-declare fontSize="sm" color="panel.muted">
 									{summonWindow
 										? `${declare.card.name} được Triệu hồi thường`

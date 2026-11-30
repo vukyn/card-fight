@@ -797,7 +797,7 @@ function TableHint({
 			decision.window === "chain"
 				? "Phản hồi hiệu ứng: chọn trong hộp thoại"
 				: decision.window === "trap"
-					? `${decision.trigger === "opp_summon" ? "Phản hồi Triệu hồi thường" : "Phản hồi đòn tấn công"}: chọn trong hộp thoại`
+					? `${decision.trigger === "opp_summon" ? "Phản hồi Triệu hồi thường" : decision.trigger === "ally_battle_destroyed" ? "Phản hồi quái bị phá" : "Phản hồi đòn tấn công"}: chọn trong hộp thoại`
 					: `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
 	} else if (!myMove) {
 		content = "Claude đang suy nghĩ…";

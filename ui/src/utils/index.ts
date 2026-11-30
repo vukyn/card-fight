@@ -1,3 +1,4 @@
+export * from "./battleDestroy";
 export * from "./actionLabel";
 export * from "./cardLabel";
 export * from "./effectiveUndying";

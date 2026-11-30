@@ -113,4 +113,10 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.opp_effect",
     explain: "Lá Bẫy úp: kích hoạt khi đối thủ đưa một hiệu ứng vào chuỗi. Bẫy giải quyết trước hiệu ứng nó đáp lại.",
   },
+  {
+    id: "ally_battle_destroyed",
+    label: "Khi quái của bạn bị phá trong chiến đấu",
+    color: "keyword.ally_battle_destroyed",
+    explain: "Lá Bẫy: úp trên field, kích hoạt khi một quái của bạn bị phá trong battle (tấn công hoặc bị tấn công) và quái đã phá nó vẫn còn trên field. Mở ở lượt của cả hai bên, trước Bị phá / Xuống mộ của quái bị phá. Hoà (cả hai cùng bị phá) và quái được Bất tử giữ lại thì không mở. Mỗi trận đánh chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
+  },
 ];

@@ -193,6 +193,24 @@ export const SummonTrapWindow: Story = {
 	},
 };
 
+/** Your monster died in battle and a set trap answers (EFX-064): titled "Phản hồi quái bị phá", the line names victim and killer. */
+export const BattleDestroyWindow: Story = {
+	args: {
+		decision: { ...trapWindow, trigger: "ally_battle_destroyed", options: [{ id: "trap:0", label: "Lời Hẹn Ước" }, { id: "skip", label: "Bỏ qua" }] },
+		battleLine: "Dragon Whelp bị Berserker phá",
+		spells: [{ card: card("ancient_oath"), equip_to: -1, face_down: true }, null, null],
+	},
+	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi quái bị phá" });
+		await expect(dialog.querySelector("[data-declare]")).toHaveTextContent("Dragon Whelp bị Berserker phá");
+		await expect(dialog).toHaveTextContent(/Tự bỏ qua sau (19|20)s/);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("trap:0");
+	},
+};
+
 /** An effect's decision is timed too (EFX-040): Slime has Bỏ qua, so the countdown reads "Tự bỏ qua". */
 export const PlainDecisionCountdown: Story = {
 	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
