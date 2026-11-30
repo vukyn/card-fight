@@ -78,7 +78,7 @@ cards that need nothing else.
 |---|---|---|---|
 | `saint_giong` | Saint Giong / Thánh Gióng | monster · legendary · 1/1, no cost, no limit | Đầu lượt: +2 ATK, +2 DEF (tối đa +8). |
 | `golden_bamboo` | Golden Bamboo / Tre Đằng Ngà | instant · common | Một quái Phe Lạc Hồng của bạn +3 ATK lượt này; +5 thay vì +3 nếu quái đó không có trang bị. |
-| `fifty_mountains_fifty_sea` | Fifty Up the Mountains, Fifty Down to the Sea / 50 Lên Non, 50 Xuống Biển | instant · epic | Chia quái của bạn làm 2 nhóm: nhóm lên non chuyển thế Phòng thủ, +3 DEF đến hết lượt đối thủ; nhóm xuống biển +2 ATK lượt này. |
+| `fifty_mountains_fifty_sea` | Fifty Up, Fifty Down (name cap 30) / 50 Lên Non, 50 Xuống Biển | instant · epic | Chia quái của bạn làm 2 nhóm: nhóm lên non chuyển thế Phòng thủ, +3 DEF đến hết lượt đối thủ; nhóm xuống biển +2 ATK lượt này. |
 | `rising_mountain` | Rising Mountain / Núi Dâng | trap · rare | Khi quái của bạn bị tấn công: quái đó +3 DEF trong trận. Nếu là Sơn Tinh: huỷ đòn tấn công. |
 
 Behaviour (owner answers 2026-11-30):
