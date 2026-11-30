@@ -101,7 +101,7 @@ first: those are where repeats were found.
 | --- | --- | --- | --- |
 | −ATK, fixed, on a condition | Ancient Oath (−3 when the target is Phe Rồng) | Rồng | shipped |
 | −ATK scaling with your faction's monsters | Magic Mirror / Gương Thần | Cổ Tích | planned `CRD-011` |
-| target +DEF, cancel when a named card is the target | Rising Mountain / Núi Dâng | Lạc Hồng | planned `CRD-010` |
+| target +DEF in the battle, cancel when a named card is the target | Rising Mountain / Núi Dâng | Lạc Hồng | shipped (`EFX-059`) |
 | redirect to a faction monster | Knight's Challenge | Hiệp sĩ | shipped |
 | redirect to a named monster | Flowing Sand River / Lưu Sa Hà (to Sa Tăng) | Tây Du | planned `CRD-013` |
 | summon, then redirect onto it | Brick Wall / Bức Tường Gạch | Cổ Tích | planned `CRD-011` |
@@ -165,6 +165,8 @@ should not copy it.
 | counters on a named unit | Dragon Heart, Knighting Ceremony |
 | revive from the graveyard | Dragon Tomb (faction, HP); Blood Resurrection (any, HP, no battle) |
 | summon from the deck | Goblin Rally (empty field only) |
+| timed buff: +ATK this turn (more with no equip) | Golden Bamboo / Tre Đằng Ngà | shipped (`EFX-059`) |
+| DEF buff until the end of the opponent's turn, with a stance change by effect (one choice per unit) | Fifty Up, Fifty Down / 50 Lên Non, 50 Xuống Biển | shipped (`EFX-059`) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
 
 ### Monster patterns
@@ -178,7 +180,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage); planned Red Boy (damage), Big Bad Wolf (heal), Bull Demon King.
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch; planned Fairy Godmother, Guanyin, Prince Charming), tokens (planned Sun Wukong), pay HP for an extra attack (Dark Knight; planned Nezha).
 - **Khi được Triệu hồi thường:** Baby Goblin; planned Cinderella, Snow White (tokens), Jade Emperor, Erlang Shen.
-- **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw); planned Zhu Bajie (heal).
+- **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); planned Zhu Bajie (heal).
 - **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; name- or faction-targeted auras wait on `EFX-056`.
 
 ## Mistakes caught (log)

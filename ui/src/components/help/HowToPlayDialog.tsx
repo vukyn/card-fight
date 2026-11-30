@@ -565,6 +565,7 @@ function BattleSection({ catalog }: CatalogProps) {
 						"Quái có Thu hồi sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về.",
 						"Quái bị phá vào mộ của người sở hữu nó (trừ token như Baby Slime và Rubble: chúng biến mất).",
 						"Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.",
+						"DEF cũng có thể thay đổi: DEF dùng khi quái đang Phòng thủ là DEF trên lá cộng phần thưởng, tối đa 99. Phần thưởng ATK hoặc DEF có thể kéo dài \"lượt này\" hoặc \"đến hết lượt đối thủ\"; hạn ghi trong chi tiết lá và phần thưởng tự mất khi hết hạn. Phần thưởng không hạn mất khi quái rời field. Một hiệu ứng cũng có thể chuyển quái của bạn sang thế Phòng thủ; việc đó không tính là lần đổi thế của lượt.",
 					]}
 				/>
 			</Stack>
@@ -696,6 +697,10 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Fortune Reading (Bói Vận Mệnh, lá Phép Dùng ngay): lật 3 lá trên cùng deck của bạn cho cả hai người chơi xem, chọn công khai 1 lá lấy lên tay (hoặc Bỏ qua), rồi deck được xáo lại. Chỉ dùng được khi deck còn ít nhất 3 lá.",
 							"Declaration of War (Lời Tuyên Chiến, lá Phép Dùng ngay): chọn 1 quái Phe Hiệp sĩ của bạn, nó được tấn công thêm 1 lần trong lượt này. Chỉ dùng được khi có quái Phe Hiệp sĩ (token không tính) của bạn trên sân. Lựa chọn công khai, không có Bỏ qua. Dùng ở Main 1, trước battle.",
 							"Goblin Axe (Rìu Goblin, Trang bị Phe Goblin): quái được gắn +2 ATK. Chỉ gắn được cho quái Phe Goblin.",
+							"Thánh Gióng (Saint Giong): Đầu lượt của bạn, +2 ATK và +2 DEF cho chính nó; mỗi chỉ số cộng tối đa +8 tổng cộng.",
+							"Tre Đằng Ngà (Golden Bamboo, lá Phép Dùng ngay): chọn 1 quái Phe Lạc Hồng của bạn, +3 ATK trong lượt này; +5 nếu quái đó không có trang bị. Quyết định công khai. Chỉ dùng được khi bạn có quái Phe Lạc Hồng.",
+							"50 Lên Non, 50 Xuống Biển (lá Phép Dùng ngay): lần lượt từng quái của bạn (token cũng vậy), chọn Lên non (chuyển sang Phòng thủ, +3 DEF đến hết lượt đối thủ) hoặc Xuống biển (+2 ATK trong lượt này). Quyết định công khai, không có bỏ qua.",
+							"Núi Dâng (Rising Mountain, lá Bẫy): Khi quái của bạn bị tấn công: quái đó +3 DEF trong trận đó. Nếu là Sơn Tinh: huỷ đòn tấn công. Không dùng được khi đối phương đánh thẳng vào HP.",
 							"Goblin Rally (Hiệu Triệu Khẩn Cấp, lá Phép Dùng ngay): chỉ dùng được khi bạn không có quái nào trên sân. Tối đa hai bước riêng tư, mỗi bước chọn 1 quái Phe Goblin trong deck (trừ King, Queen), Triệu hồi ĐB ở thế Phòng thủ vào ô bạn chọn. Mỗi bước có thể Bỏ qua; bỏ qua bước đầu thì hiệu ứng kết thúc.",
 							"Knighting Ceremony (Lễ Phong Tước, lá Phép Dùng ngay): chọn Thiện hoặc Ác cho 1 Squire của bạn, +1 counter đó. Chỉ dùng được khi có Squire trên sân. Quyết định công khai, không có bỏ qua.",
 							"Baby Goblin (Goblin Con): Khi được Triệu hồi thường, Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck (chọn nguồn, ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi không còn Baby Goblin nào. Baby Goblin được đưa vào bằng Triệu hồi ĐB thì không kích hoạt tiếp.",
