@@ -404,3 +404,96 @@ func TestBattleDestroyTrapLinkCanBeNegated(t *testing.T) {
 		t.Fatalf("order %v", inner.order)
 	}
 }
+
+// withGraveyard adds a Xuống mộ effect to u's card.
+func withGraveyard(u *Unit) *Unit {
+	u.Card.Effects = append(u.Card.Effects, Effect{Trigger: "graveyard", Text: "x"})
+	return u
+}
+
+func TestBattleDestroyTrapXuongMoOrder(t *testing.T) {
+	g, f := battleDestroyGame(t, true, true)
+	withGraveyard(g.fields[0][0])
+	withGraveyard(g.fields[1][1])
+	apply(t, g, 0, "attack:0:1")
+	apply(t, g, 1, "choose:trap:0")
+	want := []string{"trap", "destroyed:striker", "graveyard:striker", "destroyed:victim", "graveyard:victim"}
+	if !slices.Equal(f.order, want) {
+		t.Fatalf("order %v, want %v", f.order, want)
+	}
+}
+
+func TestBattleDestroyMirrorTieWithSaveOpensForDefender(t *testing.T) {
+	g, f := battleDestroyGame(t, true, true)
+	g.fields[0][0] = bdMonster("striker", 3, 3)
+	g.fields[0][0].Card.Undying = 1 // the attacker survives the tie; the victim does not
+	apply(t, g, 0, "attack:0:1")
+	if d := g.decision; d == nil || d.Decider != 1 || len(f.gates) != 1 || f.gates[0].Killer.ID != "striker" || f.gates[0].Destroyed.ID != "victim" {
+		t.Fatalf("decision %+v gates %+v", d, f.gates)
+	}
+}
+
+func TestTrapDestroyAttackerWarded(t *testing.T) {
+	g, f := trapGame(t, true, 0)
+	f.destroyAttacker = true
+	g.spells[0][0] = &SpellSlot{Card: wardEquip(), EquipTo: 0}
+	apply(t, g, 0, "attack:0:1")
+	evs := apply(t, g, 1, "choose:trap:0")
+	if w := eventsOf(evs, EvWard); len(w) != 1 || w[0].Card.ID != "striker" {
+		t.Fatalf("ward events %+v", w)
+	}
+	if g.fields[0][0] == nil || g.spells[1][0] != nil {
+		t.Fatalf("attacker %+v trap zone %+v", g.fields[0][0], g.spells[1][0])
+	}
+	if a := eventsOf(evs, EvAttack); len(a) != 1 || a[0].Target == nil || a[0].Target.ID != "wall" {
+		t.Fatalf("attack %+v, want the warded attacker's attack to resolve", a)
+	}
+}
+
+func TestTrapDestroyAttackerRunsBiPha(t *testing.T) {
+	g, f := trapGame(t, true, 0)
+	f.destroyAttacker = true
+	f.handled["striker"] = true
+	g.fields[0][0].Card.Effects = []Effect{{Trigger: "destroyed", Text: "x"}}
+	apply(t, g, 0, "attack:0:1")
+	evs := apply(t, g, 1, "choose:trap:0")
+	var got []string
+	for _, e := range evs {
+		if e.Type == EvDestroy || e.Type == EvEffect {
+			got = append(got, string(e.Type)+":"+e.Card.ID+":"+e.Detail)
+		}
+	}
+	want := []string{"effect:oath:attacked", "destroy:striker:", "effect:striker:destroyed"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
+	}
+	if len(g.discard[0]) != 1 || g.discard[0][0].ID != "striker" {
+		t.Fatalf("graveyard %+v", g.discard[0])
+	}
+}
+
+func TestBattleDestroySkipStillRunsAfterAttack(t *testing.T) {
+	g, f := battleDestroyGame(t, true, true)
+	g.fields[0][0].Card.SelfDestruct = []string{SDAfterAttack}
+	apply(t, g, 0, "attack:0:1")
+	evs := apply(t, g, 1, "choose:skip")
+	if sd := eventsOf(evs, EvSelfDestruct); len(sd) != 1 || sd[0].Detail != SDAfterAttack || g.fields[0][0] != nil {
+		t.Fatalf("self-destruct %+v slot %+v", sd, g.fields[0][0])
+	}
+	if !slices.Equal(f.order, []string{"destroyed:victim", "kill:striker", "destroyed:striker"}) {
+		t.Fatalf("order %v", f.order)
+	}
+}
+
+func TestBattleDestroySkipStillRunsRecall(t *testing.T) {
+	g, f := battleDestroyGame(t, true, true)
+	g.fields[0][0].Card.Recall = true
+	apply(t, g, 0, "attack:0:1")
+	evs := apply(t, g, 1, "choose:skip")
+	if r := eventsOf(evs, EvReturn); len(r) != 1 || g.fields[0][0] != nil || len(g.hands[0]) != 1 || g.hands[0][0].ID != "striker" {
+		t.Fatalf("return %+v slot %+v hand %+v", r, g.fields[0][0], g.hands[0])
+	}
+	if !slices.Equal(f.order, []string{"destroyed:victim", "kill:striker"}) {
+		t.Fatalf("order %v", f.order)
+	}
+}
