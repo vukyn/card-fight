@@ -131,6 +131,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun partly, 72 Transformations without its token until `EFX-070`), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
 | `CRD-017` | open | First Cổ Tích wave, the 17 cards today's engine can build (1 partly) and the `fairy_tale` faction |
 | `CRD-018` | done | Bilingual card data: every card keeps `name_vi` and a `text_en` beside each `text`; keyword, faction and counter labels carry `label_en`; `GET /api/counters`; `data/cards/GLOSSARY.md`, closed 2026-11-30 |
+| `CRD-019` | done | The four shipped decks take the shared `EFX-055` cards for their play styles (Rồng: Grave Calling, Wayfinding, Arcane Ward; Rừng: Cataclysm, Warding Charm, Grave Calling; Goblin: Cataclysm, Sealing Rune; Hiệp sĩ: Blood Resurrection, Arcane Ward, Fortune Reading, Guardian Veil), closed 2026-12-01; unmeasured in play |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |

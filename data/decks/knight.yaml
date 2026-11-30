@@ -3,6 +3,9 @@
 # so those stay in the deck as targets. Knight Commander (needs one Elite Swordsman and one Dark Knight
 # sacrificed, never Triệu hồi ĐB), Knighting Ceremony (needs a Squire) and Declaration of War are single
 # copies so a hand does not brick on them. Mercenaries (no faction) fill the curve.
+# The shared cards (EFX-055, 2026-12-01): Blood Resurrection brings back Elite Swordsman and Dark Knight
+# together (Knight Commander's two sacrifices), Arcane Ward guards Dark Knight, Fortune Reading digs
+# without a discard, Guardian Veil keeps a Squire alive until it grows.
 name: Hiệp sĩ
 cards:
   - { id: squire, count: 3 }
@@ -15,10 +18,12 @@ cards:
   - { id: knighting_ceremony, count: 1 }
   - { id: knights_challenge, count: 2 }
   - { id: declaration_of_war, count: 1 }
+  - { id: blood_resurrection, count: 1 }
+  - { id: arcane_ward, count: 1 }
+  - { id: fortune_reading, count: 1 }
+  - { id: guardian_veil, count: 1 }
   # mercenaries
   - { id: shadow_assassin, count: 3 }
-  - { id: slime, count: 3 }
+  - { id: slime, count: 1 }
   - { id: battle_mage, count: 2 }
-  - { id: lucky_rummage, count: 1 }
-  - { id: iron_sword, count: 1 }
   - { id: gust, count: 1 }

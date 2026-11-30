@@ -3,6 +3,9 @@
 # Sovereign's damage, and Binding Roots / Forest Labyrinth / Vine Trap to stop attacks. Sylvan Sovereign
 # (Hiến tế 2), Forest Rain (only castable below full HP) and the control spells are single copies so a
 # hand does not brick on them; Forest Labyrinth is limited to 1 anyway. Mercenaries (no faction) fill.
+# The shared cards (EFX-055, 2026-12-01): Cataclysm resets a board the deck cannot hold (it rebuilds
+# from Wolf Pup, Dark Elf and Stone Golem), Warding Charm survives one burst turn, Grave Calling puts
+# Dark Elf in the graveyard early; a third Shadow Assassin adds pressure.
 name: Rừng
 cards:
   - { id: wolf_pup, count: 3 }
@@ -11,8 +14,7 @@ cards:
   - { id: stone_golem, count: 2 }
   - { id: forest_guardian, count: 2 }
   - { id: treant, count: 1 }
-  - { id: forest_cleric, count: 2 }
-  - { id: thornbush, count: 2 }
+  - { id: forest_cleric, count: 1 }
   - { id: sylvan_sovereign, count: 1 }
   - { id: ancient_forest, count: 1 }
   - { id: forest_rain, count: 1 }
@@ -20,9 +22,11 @@ cards:
   - { id: forest_labyrinth, count: 1 }
   - { id: seed_of_life, count: 1 }
   - { id: vine_trap, count: 2 }
+  - { id: cataclysm, count: 1 }
+  - { id: warding_charm, count: 1 }
+  - { id: grave_calling, count: 1 }
   # mercenaries
-  - { id: shadow_assassin, count: 2 }
-  - { id: slime, count: 1 }
+  - { id: shadow_assassin, count: 3 }
   - { id: battle_mage, count: 1 }
   - { id: lucky_rummage, count: 1 }
   - { id: gust, count: 1 }
