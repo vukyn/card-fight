@@ -43,7 +43,7 @@ only print a name.
 - `readOptions` reads an optional string `card`; a non-string is an error naming the option.
 - The runner rejects a `card` that is neither a card in the loaded pool (`meta`) nor a token id; the decision is
   dropped like any invalid option list (logged).
-- Lua API version bumps by one (next free number on main at merge time; v40 if nothing else lands first).
+- Lua API version bumps by one (next free number on main at merge time; v41 after EFX-056 took v40).
 
 **Scripts** — every `choice_options` whose option names a card sets `card`:
 - hand / deck / graveyard / revealed picks: `c.id` (Goblin Queen, Goblin Village, Grave Calling, Wayfinding, Dragon

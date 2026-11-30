@@ -127,7 +127,7 @@ import (
 // non-empty redirect, a non-zero attacker_atk or a target_def); and the boolean
 // ctx.event.attacker.flying in attacked hooks.
 
-// Lua API v40 (option card face): v39 plus a choice_options entry may carry card = <card or token
+// Lua API v41 (option card face): v39 plus a choice_options entry may carry card = <card or token
 // id>, the card the option names, so the UI can show it; the id must be a loaded card or token.
 
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect

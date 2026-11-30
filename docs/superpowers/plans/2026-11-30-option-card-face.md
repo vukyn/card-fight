@@ -16,7 +16,7 @@
 - **Card id format:** same charset `[a-z0-9_:-]` and max length (`maxOptionID` = 32) as option ids.
 - **Pool:** a `card` that names neither a card in the loaded pool (`meta`) nor a token id is invalid. The offer is then dropped and logged, like any invalid option list.
 - **Face-down cards:** a face-down spell/trap option never carries `card`.
-- **Lua API:** bumps v39 → v40. If main moved past v39 before merge, take the next free number and update every mention.
+- **Lua API:** bumps to v41 (EFX-056 took v40). If main moves past v40 before merge, take the next free number and update every mention.
 - **Unchanged:** the agent prompt, `agent_text.golden.json` and the `legal` text. Never regenerate the golden.
 - **Staging:** explicit paths, never `git add -A`. Commits stay on branch `feat/web-024`.
 - **Copy:** Vietnamese UI copy; English identifiers.
@@ -53,15 +53,15 @@
 - [ ] **Step 4:** Run the same command and expect PASS. Then run `go test ./internal/engine/ ./internal/mcpserver/`.
 - [ ] **Step 5:** Commit: `feat(engine): optional card on a decision option (WEB-024)`.
 
-### Task 2: Lua reads `card`, pool check, API v40
+### Task 2: Lua reads `card`, pool check, API v41
 
 **Files:**
 - Modify: `internal/effects/effects.go`:
   - `readOptions` (~l.950): optional `card`; a non-string is an error naming the option.
   - `Runner`: a known-id set built in `Load` from `meta` keys plus `tokens` keys.
   - Where `ValidateOptions` is called (~l.875): reject an unknown `card`, with the error naming the option and the id.
-- Modify: `internal/effects/sandbox.go` (the API version comment block, v40 line).
-- Test: new `internal/effects/v40_api_test.go`.
+- Modify: `internal/effects/sandbox.go` (the API version comment block, v41 line).
+- Test: new `internal/effects/v41_api_test.go`.
 
 **Interfaces:**
 - Consumes: `engine.ChoiceOption.Card` (Task 1).
@@ -75,7 +75,7 @@
 - [ ] **Step 2:** `go test ./internal/effects/ -run OptionCard`. Expect FAIL.
 - [ ] **Step 3: Implement.** Keep `readOptions` pure. Do the pool check in the runner, next to `ValidateOptions`, so the error path, log and drop stay the same.
 - [ ] **Step 4:** `go test ./internal/effects/`. Expect PASS.
-- [ ] **Step 5:** Commit: `feat(effects): scripts may name an option's card (Lua API v40, WEB-024)`.
+- [ ] **Step 5:** Commit: `feat(effects): scripts may name an option's card (Lua API v41, WEB-024)`.
 
 ### Task 3: Every script that names a card sets `card`
 
@@ -146,9 +146,9 @@
 
 **Files:**
 - `CLAUDE.md`:
-  - the "Narrow API (v39)" heading becomes v40, plus one bullet: the optional `card` on an option, pool-checked, never on a face-down card;
+  - the "Narrow API (v39)" heading becomes v41, plus one bullet: the optional `card` on an option, pool-checked, never on a face-down card;
   - the `choice_options` bullet becomes `{id, label, card?}`.
-- `docs/TECHNICAL_OVERVIEW.md`: one line on WEB-024 / v40.
+- `docs/TECHNICAL_OVERVIEW.md`: one line on WEB-024 / v41.
 - `docs/decisions.md`: a `WEB-024` record with:
   - the owner approval of 2026-11-30;
   - the approaches;
