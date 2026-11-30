@@ -18,8 +18,9 @@ This file does not repeat them; it says how to use them when designing.
 3. **Iterate on the owner's answers.** Expect rounds: names, balance, repeats, scope. Each round, answer every
    point, show only what changed, and re-count.
 4. **Write it to `TODO.md`** once approved, in one commit:
-   - the faction entry (`CRD-0xx`): every card with type, rarity, ATK/DEF, cost, effect and what it needs,
-     the counts, and the owner's decisions with their reasons;
+   - the faction's card list in `docs/factions/<faction>.md`: every card with type, rarity, ATK/DEF, cost,
+     effect and what it needs, the counts, and the owner's decisions with their reasons; the faction entry
+     (`CRD-0xx`) in `TODO.md` keeps only its status and points at that file;
    - a **wave item** for the cards today's engine can build (`CRD-0yy`), listing them, including the ones that
      ship with part of their effect;
    - one **engine item** per missing capability (`EFX-*` / `RUL-*`), naming the cards that wait on it; when a card
@@ -90,7 +91,7 @@ Each rule comes from a mistake caught in review (see the log below).
 
 ## Register of mechanics
 
-Shipped cards (BAS, MYT) and cards fixed in `TODO.md` but not built yet (marked *planned*, with the faction
+Shipped cards (BAS, MYT) and cards fixed in `docs/factions/` but not built yet (marked *planned*, with the faction
 item). Update it whenever a list is fixed or a card ships. Check new traps, environments and equips against it
 first: those are where repeats were found.
 

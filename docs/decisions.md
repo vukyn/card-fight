@@ -29,7 +29,7 @@ Shipped under `EFX-032`, `EFX-033` and `EFX-035` (the items stay open): cards no
 
 The four faction entries in `TODO.md` still described the factions as of 2026-11-26. What follows is the text taken out of them, unchanged: the old titles, the "Nothing built" lines, the "why this faction was thin" analysis, the shipped card rows and the history of their decisions. The cards still to ship, and the decisions that bind them, stay in `TODO.md`.
 
-#### Phe Rồng (EFX-032, closed 2026-11-27)
+#### `EFX-032` Phe Rồng (closed 2026-11-27)
 
 **Closed 2026-11-27:** all eight approved cards shipped with art: Dragon Matriarch and Fire Dragonkin (no 26-27), Ancient Oath (no 35, `RUL-012`), Dragon Scale Armor (no 39), Dragon Heart (no 40), Celestial Dragonkin (no 44, `RUL-013`), Dragon Sanctuary (no 45, `RUL-014`) and Dragon Tomb (no 48, `EFX-049`, the last one, art `dragon_tomb.webp`). With Dragon Egg, Dragon Whelp and Legendary Dragon the faction has 11 cards.
 
@@ -61,7 +61,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Then Tim rồng (`EFX-042` shipped; Shipped 2026-11-27, no 40), Long mộ (`EFX-042` shipped; gate needs `EFX-049`), `RUL-013` (Thiên long nhân), Giáp vảy rồng (`EFX-041` shipped; Shipped 2026-11-27, no 39) and `RUL-014` (Thánh địa loài rồng).
 3. Lời thề cổ xưa shipped as Ancient Oath (2026-11-27, `RUL-012`).
 
-#### Phe Goblin (EFX-033, closed 2026-11-27)
+#### `EFX-033` Phe Goblin (closed 2026-11-27)
 
 **The summon trap window and Goblin Trap (2026-11-27, Lua API v23).** Bẫy goblin shipped as Goblin Trap (no 49, `goblin_trap`, Bẫy Goblin, rare trap, Phe Goblin), the last of the six approved Goblin cards; its art `goblin_trap.webp` (normal, foil, record `data/cards/art/goblin_trap.md`) closed the item on 2026-11-27.
 - **New trap trigger** `opp_summon` = "Khi đối thủ Triệu hồi thường" (keyword plum `keyword.opp_summon`). Right after a Triệu hồi thường (cost paid, sacrifices in the graveyard), the opponent's firable `opp_summon` traps open the same private window as an attack trap (`window: "trap"`, `trap:<zone>` / `skip`, 45 s human timeout); Triệu hồi ĐB, tokens and effect placements never open it. Engine: `pendingSummon`, `openSummonWindow`, `answerSummonTrap`, optional interface `SummonTrapEffects`.
@@ -100,7 +100,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 3. Rìu Goblin (`EFX-041` shipped; Shipped 2026-11-27, no 41), Làng goblin (`EFX-044` shipped; no 36, 2026-11-27), Baby Goblin (`EFX-039` shipped; no 37, 2026-11-27).
 4. Bẫy goblin needs a summon window on top of the shipped trap machinery (`RUL-012`).
 
-#### Phe Rừng (EFX-034, closed 2026-11-28)
+#### `EFX-034` Phe Rừng (closed 2026-11-28)
 
 **Cancelled attacks and Vine Trap (2026-11-28, Lua API v27).** Bẫy dây leo shipped as Vine Trap (no 54, `vine_trap`, Bẫy Dây Leo, rare trap, Phe Rừng), the last of the eight approved Rừng cards, with art `vine_trap.webp` (normal, foil, record `data/cards/art/vine_trap.md`). Spec `docs/superpowers/specs/2026-11-28-vine-trap-design.md`, plan `docs/superpowers/plans/2026-11-28-vine-trap.md`.
 - **Lua:** an `attacked` trap's `on_trigger` may return `{ cancel = true }`, optionally with `attacker_stance = "defense"`. A cancel takes no `attacker_atk` and no `redirect`; `attacker_stance` needs `cancel`. Anything else is logged and counts as `{}` (the trap is still spent). Engine: `TrapResult{Cancel, AttackerStance}`; the engine ignores the modifier and the redirect with a cancel, and the stance without one.
@@ -145,7 +145,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 
 `CRD-005` shipped (`faction = "forest"`). `EFX-024` shipped (`ctx.heal`, `ctx.max_hp`). `EFX-022` (Elf Archer) and `EFX-023` (Dark Elf) shipped: the Rừng line had two scripted cards. `EFX-025` (Forest Guardian) and `EFX-026` (Treant) shipped: four scripted Rừng cards; Treant can now sacrifice tokens through `ctx.sacrifice(slot)`. `EFX-030` (Wolf Pup) and `EFX-031` (Stone Golem) shipped: all six Rừng cards are scripted.
 
-#### Phe Hiệp sĩ (EFX-035, closed 2026-11-28)
+#### `EFX-035` Phe Hiệp sĩ (closed 2026-11-28)
 
 **Attack redirection and Knight's Challenge (2026-11-28, Lua API v24).** Lời thách đấu shipped as Knight's Challenge (no 51, `knights_challenge`, Lời Thách Đấu, rare trap, Phe Hiệp sĩ), the last of the six approved Hiệp sĩ cards, with art `knights_challenge.webp` (normal, foil, record `data/cards/art/knights_challenge.md`).
 - **Engine:** `TrapEffects.OnTrigger` now returns `TrapResult{AttackerATK, Redirect}`. The engine keeps the trap owner's slots that hold a unit other than the original target (ascending, once each); one moves the paused attack at once, several open a **public** decision for the trap's owner (`window: "redirect"`, the revealed trap as its card, `slot:<n>` options, no skip). The trap's `attacker_atk` still applies; the attack becomes a battle with the new target even when it was direct, and Khiêu khích does not apply.
@@ -246,6 +246,8 @@ Raised 2026-11-29 while building `EFX-055` cards 7 and 8, closed 2026-11-29.
 - **The race.** The opponent's face-down `set` flight lives `EFFECT_MS` (350 ms) from its mount. The play function found it with `waitFor`, then slept `EFFECT_MS * 0.75` of wall clock and queried it again. That sleep counted from when the query first saw the flight, not from its start, so whenever the play function began more than about 90 ms after the mount (a cold run, Vite still optimising deps) the flight was already unmounted and `card-back` was `null`. Reproduced deterministically by adding a `EFFECT_MS * 0.3` sleep at the start of the play function: the same `not.toBeNull()` failure.
 - **The fix (story only).** Hold the flight element, wait on its own `CSSAnimation.currentTime` reaching `EFFECT_MS * 0.75`, and assert on the held element (`data-face-down`, no `[data-card]`, a `card-back`). With the injected `0.3` and `0.6` start delays it passes; the full file passes 20/20. The layer was right: a face-down set carries no card and never flips.
 - ⚠️ **The other flight stories share the pattern** (`waitFor` on an element that lives 350 ms). They only find the element, never re-query it after a wall-clock sleep, so they fail only if the play function starts after the flight has ended; not changed here.
+
+## `CRD-006`
 
 **A second series, `MYT` "Miền Cổ Tích", is declared with no card yet; its pack is on the shelf as "Sắp ra mắt" and cannot be bought.** ~~There is one card series; the owner wants a second, on fairy-tale and legend themes, one of them Vietnamese.~~
 
