@@ -23,7 +23,6 @@ plus the faction itself, so the second MYT faction is playable. The art is alrea
 - The parts of three cards that need other engine items (they print only the part that works; their text grows
   when the item lands, `TODO.md` `CRD-016`):
   - Taishang Laojun: the summon search for Lò Luyện Đan (`EFX-058`);
-  - Heaven's Net: destroying a Bay attacker (`EFX-064` + `flying` on `ctx.event.attacker`);
   - 72 Transformations: the extra Monkey Clone (`EFX-070`).
 - New Lua API, new keywords, new counters.
 - Flavour in brackets ("(Cân Đẩu Vân)", "(72 phép biến hoá)"): Bay and Bất tử are flag chips, not text, so it
@@ -67,7 +66,7 @@ environments `normal` + `foil` + `fullart`; tokens `normal` + `fullart` (MYT tok
 | 21 | `five_elements_mountain` | Five Elements Mountain / Ngũ Hành Sơn | instant · rare | Trói 1 quái đối thủ: không tấn công được đến hết lượt sau. | `binding_roots.lua` (same script) |
 | 22 | `peach_of_immortality` | Peach of Immortality / Bàn Đào | instant · rare | Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá. | `forest_rain.lua`, `hung_kings_offering.lua` (`own_field()` in `on_cast`) |
 | 23 | `heavenly_palace` | Heavenly Palace / Thiên Đình | environment · epic · `environment: {atk: 1, faction: tay_du}` | Mỗi lượt: đặt 1 token {card:heavenly_guard_token} vào ô trống. | Ancient Forest data, Goblin Village env `per_turn` |
-| 24 | `heavens_net` | Heaven's Net / Thiên La Địa Võng | trap · rare | Khi bị tấn công: nếu đối thủ đánh thẳng vào bạn, huỷ đòn. | `vine_trap.lua` without the stance |
+| 24 | `heavens_net` | Heaven's Net / Thiên La Địa Võng | trap · rare | Khi bị tấn công: nếu đối thủ đánh thẳng vào bạn, huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó. | `vine_trap.lua` + v38 `{cancel = true, destroy = "attacker"}` (amended 2026-11-30: `EFX-064` merged, owner decision Q5 ships it with the faction) |
 | 25 | `seventy_two_transformations` | 72 Transformations / 72 Phép Thần Thông | trap · rare | Khi bị tấn công: nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn. | `vine_trap.lua`, `ancient_oath.lua` gate |
 | 26 | `red_boy` | Red Boy / Hồng Hài Nhi | monster · rare · 4/1 | Tiêu diệt: gây 2 sát thương cho đối thủ. | `fire_dragonkin.lua` |
 | 27 | `white_bone_demon` | White Bone Demon / Bạch Cốt Tinh | monster · common · 2/2 | Bị phá: có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck. | `wolf_pup.lua` |
