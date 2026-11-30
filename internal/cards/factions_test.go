@@ -66,6 +66,8 @@ func TestFactionLoaded(t *testing.T) {
 		// the first Thu hồi cards (EFX-060, EFX-073)
 		"princess_iron_fan": "tay_du", "purple_gold_gourd": "tay_du",
 		"flaming_mountains": "tay_du", // the environment turn-start trigger (EFX-071)
+		// the first continuous spells with counters (EFX-062)
+		"divine_crossbow": "lac_hong", "golden_turtle": "lac_hong", "an_duong_vuong": "lac_hong", "alchemy_furnace": "tay_du",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

@@ -50,6 +50,7 @@ var (
 		"princess_iron_fan":           {36, 3, 3, "rare", "", false, 0, tayDuMonster},
 		"purple_gold_gourd":           {37, 0, 0, "epic", engine.CardTypeTrap, false, 0, tayDuSpell},
 		"flaming_mountains":           {38, 0, 0, "epic", engine.CardTypeSpell, false, 0, tayDuSpell},
+		"alchemy_furnace":             {42, 0, 0, "epic", engine.CardTypeSpell, false, 0, tayDuSpell}, // EFX-062
 	}
 	// tayDuTokens: id -> name, ATK, DEF (printings normal + fullart).
 	tayDuTokens = map[string][3]any{

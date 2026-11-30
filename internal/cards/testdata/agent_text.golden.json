@@ -1,6 +1,36 @@
 {
   "cards": [
     {
+      "id": "alchemy_furnace",
+      "name": "Alchemy Furnace",
+      "effects": [
+        {
+          "trigger": "turn_end",
+          "text": "+1 Elixir (up to 3)."
+        },
+        {
+          "trigger": "per_turn",
+          "text": "Spend 1 Elixir: heal 3 HP or give 1 monster +2 ATK until end of turn."
+        }
+      ],
+      "text": "Lasts up to 3 turns."
+    },
+    {
+      "id": "an_duong_vuong",
+      "name": "An Duong Vuong",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "Divine Crossbow deals 2 more damage."
+        },
+        {
+          "trigger": "destroyed",
+          "text": "Special Summon Golden Turtle from the deck."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "ancient_forest",
       "name": "Ancient Forest",
       "effects": [],
@@ -174,6 +204,21 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "divine_crossbow",
+      "name": "Divine Crossbow",
+      "effects": [
+        {
+          "trigger": "turn_start",
+          "text": "+1 Bolt (up to 5)."
+        },
+        {
+          "trigger": "per_turn",
+          "text": "Deal damage equal to the Bolt counters to the opponent, then reset Bolt to 1."
+        }
+      ],
+      "text": "Never expires; only 1 Divine Crossbow on your field."
     },
     {
       "id": "dragon_egg",
@@ -510,6 +555,17 @@
         {
           "trigger": "cast",
           "text": "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "golden_turtle",
+      "name": "Golden Turtle",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "+1 Bolt on your Divine Crossbow."
         }
       ],
       "text": ""
