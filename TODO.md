@@ -99,7 +99,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-071` | open | An environment with a Đầu lượt effect, including at the opponent's turn start (Hoả Diệm Sơn) |
 | `EFX-072` | open | A monster that cannot attack unless a named card is on its owner's field (Sleeping Beauty) |
 | `EFX-073` | done | Thu hồi a monster to its owner's deck by effect, then shuffle (a token vanishes), shipped with `EFX-060`, closed 2026-11-30; Purple-Gold Gourd (its draw clause waits on Golden & Silver Horn Kings, `EFX-058`) |
-| `EFX-074` | open | Decision options and titles follow the language: Lua labels become ids the client resolves (needs an owner decision on the Lua API) |
+| `EFX-074` | done | Decision options follow the language, superseded by `AGT-016` (a required `label_en` twin on every option, Lua API v43) rather than ids the client resolves; closed 2026-11-30 |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -149,7 +149,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-013` | done | Panel items and reasons are re-masked against the current state: a hidden name the agent wrote shows once the card is public, and every name after game over, closed 2026-11-29 |
 | `AGT-014` | done | The panel item of a `set:` tool_use masks the card being set even when a copy of its name is public, closed 2026-11-29 |
 | `AGT-015` | done | Re-masking after every play measured at 33 ms for 300 masked items (> 2 ms), so `maskCards` became a `masker` built once per pass: 1.9 ms, output byte-identical, closed 2026-11-30 |
-| `AGT-016` | open | The agent's card names and texts stay English and Vietnamese-structured as today; the player's card language setting does not reach the agent |
+| `AGT-016` | done | The agent reads and writes English only (card copy, option labels via a required `label_en`, counter labels, prompt, strategy, review, its own words); Vietnamese stays for the player; closed 2026-11-30 |
 | `AGT-017` | done | The hidden-card mask also hides a hidden card's whole `name_vi` (diacritic- and case-insensitive), wired from the server's meta, closed 2026-11-30 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
@@ -227,6 +227,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 **Targeted Trên sân auras.** A Trên sân script may return `grants` that give ATK and/or Bất tử to other own units picked by faction, tokens or name, read live by `atk_aura` / `undying_bonus`; `count_own_field{ token = true }` counts own tokens, and an equip's `bonus: { name, atk }` adds ATK on one named unit (Lua API v40, `EFX-056`).
 **Option card faces.** A decision option that names a card carries an optional `card` id (`engine.ChoiceOption.Card`, Lua API v41): the script sets it, the engine validates it like an option id, the loader drops an offer whose card is not in the pool, and `DecisionDialog` shows the focused option's card in `CardDetail` plus a thumbnail per carded row; a face-down spell never carries one (`WEB-024`).
+
+**The agent reads English.** The Claude agent reads and writes English only: the engine card copy and the counter labels in views are English, every `choice_options` entry carries a required `label_en` that the agent seam serves as its `label` (Lua API v43), and the prompt, strategy, tool descriptions and review prompt are English, so its reasons, panel text and lessons are too. The player keeps Vietnamese, the UI picks each option label by the text language, and `[lá ẩn]` and the banter chat stay Vietnamese (`AGT-016`, `EFX-074`).
 
 ## Not done
 
@@ -441,18 +443,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       → `internal/collection` (`Buy`, new listing / purchase transactions), `internal/store` (migrations for listings), `internal/server` (gated routes), `ui/src` (`#market`, the `#cards` detail).
 
-- [ ] `AGT-016` **The agent's card language is not a setting: the agent reads English names and the Vietnamese-structured effect text it always read.**
-      Raised 2026-11-30 out of `WEB-025`. `WEB-025` changes only what the player sees; `engine.Card.Name`, `Effect.Text`, `Card.Text` and every keyword label stay byte-identical for the agent (the `TestAgentTextUnchanged` golden). **To decide:** whether the agent should read the `text_en` of each card (placeholders already resolve to English names), and what that does to its prompt, `agent/strategy.md` and the lessons it wrote against the Vietnamese wording. A change moves the golden on purpose, so it needs an owner decision first.
-      → `internal/cards` (engine copies), `internal/agent` (prompt template), `agent/strategy.md`.
-
 - [ ] `WEB-026` **The UI is English only where `WEB-025` put it: card names and card text. Everything else stays Vietnamese.**
       Raised 2026-11-30 out of `WEB-025` (owner scope: cards first). Still Vietnamese by design: UI chrome, log sentences, the type/kind line, status pills, the "Chỉ Triệu hồi thường" chip, HowToPlay. Also Vietnamese-structured inside English card text: the cost-line connective words ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice keyword's English explanation example.
       ⚠️ `DeckEditor`'s dirty snapshot sorts by display name, so a language switch with the editor open would mark it dirty. Unreachable today (the settings open from the start screen and the duel only), but a full EN UI that adds a switch inside the editor must sort the snapshot by card id first.
       → `ui/src` (every component with a Vietnamese literal, `describeEvent`, `rulesLines`, `HowToPlayDialog`), `internal/cards/keywords.go` (`explain_en`).
-
-- [ ] `EFX-074` **A decision's options and title are Vietnamese text a Lua script wrote, so they cannot follow the language setting.**
-      Raised 2026-11-30 out of `WEB-025`. `choice_options` returns `{id, label}` with a Vietnamese `label` (and `DecisionDialog` titles are Vietnamese strings), so the cards are bilingual but the picks are not. **Needs an owner decision on the Lua API:** scripts return only ids (plus the card id or slot an option names) and the client builds the label in the player's language; labels in `ValidateOptions` (1-60 chars) and the agent's `legal` text would be derived from the same ids. Related: `WEB-024` (shipped: an option now carries the card it names as a separate `card` id, so only the label is left to localise).
-      → `internal/engine` (`ChoiceOption`, `ValidateOptions`), `internal/effects` (option tables, every shipped script), `ui/src/components/duel/DecisionDialog.tsx`.
 
 ## Decided against — do not re-raise
 

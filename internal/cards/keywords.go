@@ -9,8 +9,8 @@ type Condition struct {
 
 // Keyword is a named effect keyword shown by the UI and explained to the agent.
 // Live marks keywords that exist in play today; only those are published.
-// Label and Explain are what the agent reads; LabelEN and ExplainEN are their English twins for
-// the UI only. data/cards/GLOSSARY.md is the source of every English value.
+// Label and Explain are for the UI (Vietnamese); LabelEN and ExplainEN are their English twins, which
+// the agent prompt reads (AGT-016). data/cards/GLOSSARY.md is the source of every English value.
 type Keyword struct {
 	ID        string `json:"id"`
 	Label     string `json:"label"`

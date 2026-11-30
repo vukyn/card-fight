@@ -86,6 +86,7 @@ Each rule comes from a mistake caught in review (see the log below).
       "gọi ra"). A word that is not yet an in-text keyword is fine if its engine item makes it one.
 - [ ] **Hidden information.** An effect that reads a hand or a deck is a private step; one that shows a hidden
       card to the opponent is its own engine item (`EFX-063`), never a side effect.
+- [ ] **Every `choice_options` entry has a `label_en`** (the agent reads English only, `AGT-016`; a missing one is a script error). Build it from the English card name: `label = name .. " (ô 1)"`, `label_en = name .. " (slot 1)"`.
 - [ ] **Never cast for nothing.** A spell or activation gets a gate (`can_cast` / `can_activate`) so it is not
       listed when it would do nothing.
 - [ ] **A legendary always has a `fullart` printing** (same image as `normal`, after `foil`).
