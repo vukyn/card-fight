@@ -44,9 +44,20 @@ func TestEventLinkNilElsewhere(t *testing.T) {
 
 // TestChainTrapHooksReadOnly: acting calls raise in both hooks; the public getters answer.
 func TestChainTrapHooksReadOnly(t *testing.T) {
-	const body = `for _, name in ipairs({"draw", "offer", "damage", "heal", "pay_hp"}) do
-    local ok = pcall(function() ctx[name](0, 1) end)
+	// Valid arguments, so only the hook refusal can raise, and the error must be that refusal.
+	const body = `local calls = {
+    draw = function() ctx.draw(0, 1) end,
+    offer = function() ctx.offer() end,
+    damage = function() ctx.damage(1) end,
+    heal = function() ctx.heal(1) end,
+    pay_hp = function() ctx.pay_hp(1) end,
+  }
+  for _, name in ipairs({"draw", "offer", "damage", "heal", "pay_hp"}) do
+    local ok, err = pcall(calls[name])
     if ok then error(name .. " did not raise") end
+    if not string.find(tostring(err), name .. " is ", 1, true) or not string.find(tostring(err), "allowed", 1, true) then
+      error(name .. " raised something else: " .. tostring(err))
+    end
   end
   ctx.own_field()
   ctx.opp_field()

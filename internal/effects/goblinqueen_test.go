@@ -200,41 +200,18 @@ func TestGoblinQueenOncePerTurn(t *testing.T) {
 	}
 }
 
-// TestGoblinQueenSoldierIDsFitStepCap: stance:<id>:<n> must fit the 32-char step cap, so every
-// soldier id in the shipped pool is at most 23 characters.
-func TestGoblinQueenSoldierIDsFitStepCap(t *testing.T) {
+// TestCardIDsFitOptionIDCap: scripts build option ids as card:<id> (Goblin Queen, Grave Calling,
+// Wayfinding, Dragon Tomb, Blood Resurrection), and an option id is at most 32 characters, so every
+// card id in the shipped pool is at most 27.
+func TestCardIDsFitOptionIDCap(t *testing.T) {
 	pool, _ := loadReal(t)
-	n := 0
-	for id, c := range pool {
-		if !strings.Contains(c.Name, "Goblin") || c.Name == "Goblin King" || c.Name == "Goblin Queen" {
-			continue
-		}
-		n++
-		if len(id) > 23 {
-			t.Errorf("soldier id %q is %d chars, want at most 23", id, len(id))
-		}
+	if len(pool) == 0 {
+		t.Fatal("empty pool")
 	}
-	if n == 0 {
-		t.Fatal("no soldier in the pool")
-	}
-}
-
-// TestMonsterIDsFitPlaceStepCap: Blood Resurrection's place1:<id> and Dragon Tomb's place:<id> must
-// fit the 32-char step cap, so every monster id in the shipped pool is at most 25 characters.
-func TestMonsterIDsFitPlaceStepCap(t *testing.T) {
-	pool, _ := loadReal(t)
-	n := 0
-	for id, c := range pool {
-		if !c.IsMonster() {
-			continue
+	for id := range pool {
+		if len("card:"+id) > 32 {
+			t.Errorf("card id %q is %d chars, want at most 27", id, len(id))
 		}
-		n++
-		if len(id) > 25 {
-			t.Errorf("monster id %q is %d chars, want at most 25", id, len(id))
-		}
-	}
-	if n == 0 {
-		t.Fatal("no monster in the pool")
 	}
 }
 

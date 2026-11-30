@@ -199,7 +199,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-021` | open | Summon a monster onto the opponent's field under their control, and take a random card from the opponent's hand (Trọng Thủy) |
 | `RUL-022` | open | Merge two monsters into one slot, ATK and DEF added (Cây Tre Trăm Đốt, "khắc nhập") |
 | `RUL-023` | open | Neither seat can concede a lost match early; it has to be played out (owner: both the human and the agent may concede) |
-| `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip, and two tests that cannot fail |
+| `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip (the two weak tests were tightened 2026-11-30) |
 | `RUL-025` | done | Small engine follow-ups of `RUL-018`, all five settled 2026-11-30: the reveal ends before a chain window, one hand_empty check per action, two top-level runs at load, a const `maxWait`, and the spec (not the code) now lists `free_slots` in `cost` |
 
 ## Done
@@ -226,16 +226,16 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 ## Not done
 
-- [ ] `RUL-024` **The chain work left four test gaps; the code behind them was read and judged right, but no test would catch a regression.**
+- [ ] `RUL-024` **The chain work left two test gaps; the code behind them was read and judged right, but no test would catch a regression.**
       Raised 2026-11-30 out of the `RUL-018` reviews (task reviews and the final whole-branch review, by reading; nothing measured, no run failed).
 
       - **A negated `opp_summon` window trap has no test.** The path (`answerSummonTrap` with an empty result, then `resumeSummon`) leaves the summoned monster and still runs its Khi được Triệu hồi thường; only the attack case is pinned (`TestNegatedWindowTrapAttackAsSkipped`). No shipped card reaches it: only card 9 (`EFX-055`) can negate a trap.
       - **No test flies a negated or targetless equip / continuous spell** (`destroy` with `detail` `negated` / `no_target`) through `boardEffects`; only the negated environment case exists.
-      - **`TestChainTrapHooksReadOnly` passes even without the raising stubs**: it checks that the calls raise, but would also pass if the functions were missing from `ctx`.
-      - **`TestOppEffectTrapOnly`'s "two effects" case asserts only the substring "trap"** in the load error, not which rule refused it.
+
+      Two more were raised with these and fixed 2026-11-30, in the same commit as a test cleanup: `TestChainTrapHooksReadOnly` called each refused function with bad arguments, so an argument error passed it even if the call had been allowed (it now uses valid arguments and requires the refusal message; it fails when the `heal` refusal is removed), and `TestOppEffectTrapOnly`'s "two effects" case asserted only the substring "trap" (it now asserts "needs effects with exactly one").
 
       ⚠️ Add them with card 9 at the latest: it is the first card that negates a spell or a trap, so the two untested paths become live then.
-      → `internal/engine/chain_test.go`, `internal/engine/summon_trap.go`, `ui/src/utils/boardEffects.test.ts`, `internal/effects/chain_trap_test.go`, `internal/cards/trap_test.go`.
+      → `internal/engine/chain_test.go`, `internal/engine/summon_trap.go`, `ui/src/utils/boardEffects.test.ts`.
 
 - [ ] `WEB-027` **Four chain UI details from `RUL-018` are slightly off; none hides or leaks information.**
       Raised 2026-11-30 out of the `RUL-018` final review and the Task 7 review (read, not measured).
