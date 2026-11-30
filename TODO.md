@@ -96,7 +96,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-068` | open | An equip cast on an opponent's monster, with a negative ATK grant floored at 0 and a lock while a named card is on the caster's field (Vòng Kim Cô) |
 | `EFX-069` | open | A continuous spell that counts its owner's own monsters destroyed and acts at a threshold (81 Kiếp Nạn) |
 | `EFX-070` | open | A trap that acts after it fires: place a token, lock the attacker, summon then redirect, put a summoned monster to sleep (72 Phép Thần Thông, Tơ Nhện; Bức Tường Gạch, Con Thoi Nguyền Rủa) (72 Phép Thần Thông ships without its token) |
-| `EFX-071` | open | An environment with a Đầu lượt effect, including at the opponent's turn start (Hoả Diệm Sơn) |
+| `EFX-071` | done | An environment may carry Đầu lượt (`turn_start`) and the new Đầu lượt của đối thủ (`opp_turn_start`), Lua API v44, closed 2026-11-30; Flaming Mountains (MYT 38) |
 | `EFX-072` | open | A monster that cannot attack unless a named card is on its owner's field (Sleeping Beauty) |
 | `EFX-073` | done | Thu hồi a monster to its owner's deck by effect, then shuffle (a token vanishes), shipped with `EFX-060`, closed 2026-11-30; Purple-Gold Gourd (its draw clause waits on Golden & Silver Horn Kings, `EFX-058`) |
 | `EFX-074` | done | Decision options follow the language, superseded by `AGT-016` (a required `label_en` twin on every option, Lua API v43) rather than ids the client resolves; the dialog window titles and log sentences stay Vietnamese on purpose (UI chrome, `WEB-026`), only option labels follow the language; closed 2026-11-30 |
@@ -125,7 +125,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 12 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh), the other 22 wait on `EFX-057`, `EFX-058`, `EFX-061`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30, `EFX-060` done 2026-11-30: Sóng Thần now waits on `RUL-020` only) |
 | `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 17 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 25 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; 2 of the earlier ones partly), the other 7 wait on `EFX-058`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 26 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; `EFX-071`: Flaming Mountains; 2 of the earlier ones partly), the other 6 wait on `EFX-058`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-070` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun and 72 Transformations partly), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
@@ -336,10 +336,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-30 out of `CRD-013` (72 Phép Thần Thông places a Khỉ Phân Thân token; Tơ Nhện locks the attacker until the end of its owner's next turn). Needs a step after the trap resolves where its script may place a token or lock the attacker (today `lock_attack` is only `on_choice` of a cast). Unmeasured.
       ⚠️ A shipped Tây Du card waits on this: 72 Phép Thần Thông prints only the cancel; the extra Khỉ Phân Thân token joins its text when this lands (`CRD-016`).
       → `internal/engine/trap.go`, `internal/effects/sandbox.go`.
-
-- [ ] `EFX-071` **Only monsters have Đầu lượt.**
-      Raised 2026-11-30 out of `CRD-013` (Hoả Diệm Sơn: at the opponent's turn start, the opponent loses 1 HP). Needs an environment trigger at a turn start, its owner's or the opponent's, with `damage`. Unmeasured.
-      → `internal/engine` (`hookTurnStart`), `internal/effects`.
 
 - [ ] `EFX-072` **A monster cannot make its own attack depend on another card being on the field.**
       Raised 2026-11-30 out of `CRD-011` (Sleeping Beauty: "không tấn công được khi chưa có Hoàng Tử của bạn trên sân"). Needs a card-data rule or a read-only gate on the unit's attacks (like `can_activate` for activations), read by `attackActions`. Unmeasured.

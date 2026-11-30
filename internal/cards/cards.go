@@ -120,6 +120,8 @@ const (
 	TriggerTurnEnd = engine.TriggerTurnEnd
 	// TriggerTurnStart: runs at the owner's turn start, after the draw, while the monster is on the field (EFX-050).
 	TriggerTurnStart = engine.TriggerTurnStart
+	// TriggerOppTurnStart: runs at the opponent's turn start, after the draw, while the environment is in its zone (EFX-071). Environments only.
+	TriggerOppTurnStart = engine.TriggerOppTurnStart
 	// TriggerAttack: runs when the monster attacks a monster, before the battle.
 	TriggerAttack = engine.TriggerAttack
 	// TriggerCast: the effect of an instant spell, run when it is cast. Spells only.
@@ -141,7 +143,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerAllyBattleDestroyed}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerAllyBattleDestroyed}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -534,9 +536,15 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					if equip && len(c.Effects.List) != 1 {
 						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and may list exactly one %s effect", f, c.ID, TriggerEquipDestroyed)
 					}
-					if spell && c.Spell == engine.SpellEnvironment {
-						if e.Trigger != TriggerPerTurn {
-							return nil, nil, nil, fmt.Errorf("%s: card %q is an environment spell and its effects may only use trigger %q, not %q", f, c.ID, TriggerPerTurn, e.Trigger)
+					env := spell && c.Spell == engine.SpellEnvironment
+					// An environment may list per_turn (EFX-044), turn_start and opp_turn_start (EFX-071);
+					// opp_turn_start belongs to environments only.
+					if e.Trigger == TriggerOppTurnStart && !env {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for environments only", f, c.ID, e.Trigger)
+					}
+					if env {
+						if e.Trigger != TriggerPerTurn && e.Trigger != TriggerTurnStart && e.Trigger != TriggerOppTurnStart {
+							return nil, nil, nil, fmt.Errorf("%s: card %q is an environment spell and its effects may only use trigger %q, %q or %q, not %q", f, c.ID, TriggerPerTurn, TriggerTurnStart, TriggerOppTurnStart, e.Trigger)
 						}
 					} else if !equip && (e.Trigger == TriggerCast) != spell {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for spells only, and a spell lists only it", f, c.ID, e.Trigger)

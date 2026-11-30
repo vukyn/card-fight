@@ -49,6 +49,7 @@ var (
 		"ruyi_jingu_bang":             {33, 0, 0, "epic", engine.CardTypeSpell, false, 0, tayDuSpell},
 		"princess_iron_fan":           {36, 3, 3, "rare", "", false, 0, tayDuMonster},
 		"purple_gold_gourd":           {37, 0, 0, "epic", engine.CardTypeTrap, false, 0, tayDuSpell},
+		"flaming_mountains":           {38, 0, 0, "epic", engine.CardTypeSpell, false, 0, tayDuSpell},
 	}
 	// tayDuTokens: id -> name, ATK, DEF (printings normal + fullart).
 	tayDuTokens = map[string][3]any{
@@ -122,6 +123,11 @@ func TestTayDuWaveData(t *testing.T) {
 			len(c.Effects) != 1 || c.Effects[0].Trigger != TriggerPerTurn {
 			t.Errorf("%s environment %+v effects %+v", id, c.Environment, c.Effects)
 		}
+	}
+	// Flaming Mountains (EFX-071): the same +1 ATK, and Đầu lượt của đối thủ in place of Mỗi lượt.
+	if c := pool["flaming_mountains"]; c.Spell != engine.SpellEnvironment || c.Environment.ATK != 1 || c.Environment.Faction != "tay_du" ||
+		len(c.Effects) != 1 || c.Effects[0].Trigger != TriggerOppTurnStart {
+		t.Errorf("flaming_mountains environment %+v effects %+v", c.Environment, c.Effects)
 	}
 
 	// File order is number order (gaps are fine while the wave is built task by task).

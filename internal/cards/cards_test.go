@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 102 { // BAS 65 (EFX-055 cards 3, 4) + MYT 37 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073)
+	if len(pool) != 103 { // BAS 65 (EFX-055 cards 3, 4) + MYT 38 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)

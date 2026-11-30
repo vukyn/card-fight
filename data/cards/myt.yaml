@@ -754,6 +754,32 @@ cards:
         image: purple_gold_gourd.webp
       - style: fullart
         image: purple_gold_gourd.webp
+  - id: flaming_mountains
+    no: 38
+    name: Flaming Mountains
+    name_vi: Hoả Diệm Sơn
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: tay_du
+    environment:
+      atk: 1
+      faction: tay_du
+    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Đầu lượt của đối thủ: gây 1 sát thương cho đối thủ."
+    text_en: "All Journey West monsters on the field get +1 ATK. Start of Opponent's Turn: deal 1 damage to the opponent."
+    effects:
+      script: flaming_mountains.lua
+      list:
+        - trigger: opp_turn_start
+          text: "Gây 1 sát thương cho đối thủ."
+          text_en: "Deal 1 damage to the opponent."
+    printings:
+      - style: normal
+        image: flaming_mountains.webp
+      - style: foil
+        image: flaming_mountains.webp
+      - style: fullart
+        image: flaming_mountains.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

@@ -234,6 +234,8 @@ const config = defineConfig({
 						turn_end: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						// Đầu lượt (EFX-050): dawn amber-orange, the start of the turn opposite Cuối lượt's lime; warmer than Trên sân's amber.
 						turn_start: { text: { value: "#9a4a0a" }, textOnDark: { value: "#fdba74" } },
+						// Đầu lượt của đối thủ (EFX-071): ember red, Đầu lượt's dawn turned against the other side.
+						opp_turn_start: { text: { value: "#a12a12" }, textOnDark: { value: "#fca48a" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },

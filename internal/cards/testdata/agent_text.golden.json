@@ -321,6 +321,17 @@
       "text": ""
     },
     {
+      "id": "flaming_mountains",
+      "name": "Flaming Mountains",
+      "effects": [
+        {
+          "trigger": "opp_turn_start",
+          "text": "Deal 1 damage to the opponent."
+        }
+      ],
+      "text": "All Journey West monsters on the field get +1 ATK. Start of Opponent's Turn: deal 1 damage to the opponent."
+    },
+    {
       "id": "flower_fruit_mountain",
       "name": "Flower-Fruit Mountain",
       "effects": [
@@ -1193,7 +1204,13 @@
     {
       "id": "turn_start",
       "label": "Start of Turn",
-      "explain": "Triggers at the start of its owner's turn, after the draw and before Main 1, while this monster is on the field.",
+      "explain": "Triggers at the start of its owner's turn, after the draw and before Main 1, while this card is on the field (a monster, or an Environment in its zone).",
+      "conditions": []
+    },
+    {
+      "id": "opp_turn_start",
+      "label": "Start of Opponent's Turn",
+      "explain": "Environment Spell: triggers at the start of the opponent's turn, after they draw and before their Main 1, while this card is in its Environment zone.",
       "conditions": []
     },
     {

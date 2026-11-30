@@ -414,8 +414,17 @@ type SummonEffects interface {
 // EFX-050). The engine type-asserts it, as for CastGate; without it that trigger never fires.
 type TurnStartEffects interface {
 	// OnTurnStart runs at its owner's turn start, after the draw and before Main 1, for each of the
-	// owner's field monsters that lists turn_start. It has OnTurnEnd's powers: no offer.
+	// owner's field monsters that lists turn_start, then for the owner's environment if it lists it
+	// (EFX-071; no unit there). It has OnTurnEnd's powers: no offer.
 	OnTurnStart(api EffectAPI, owner PlayerID, card Card)
+}
+
+// OppTurnStartEffects is implemented by an Effects that runs the opp_turn_start trigger (Đầu lượt
+// của đối thủ, EFX-071), asserted like TurnStartEffects; without it that trigger never fires.
+type OppTurnStartEffects interface {
+	// OnOppTurnStart runs for an environment at its owner's opponent's turn start, after that
+	// player's own Đầu lượt effects. owner is the environment's owner. Đầu lượt's powers, no unit.
+	OnOppTurnStart(api EffectAPI, owner PlayerID, card Card)
 }
 
 // TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
@@ -871,6 +880,8 @@ func (a effectAPI) AddATK(n int) error {
 		return fmt.Errorf("%w: only allowed in a kill, turn_start or field activation effect", ErrBadBuff)
 	case a.hook == hookActivate && (a.unit == nil || a.slot < 0):
 		return fmt.Errorf("%w: a graveyard activation has no unit to raise", ErrBadBuff)
+	case a.hook == hookTurnStart && a.unit == nil:
+		return fmt.Errorf("%w: an environment has no unit to raise", ErrBadBuff)
 	case n < 1 || n > maxATKGain:
 		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadBuff, maxATKGain, n)
 	}
@@ -896,6 +907,8 @@ func (a effectAPI) AddDEF(n int) error {
 		return fmt.Errorf("%w: only allowed in a kill, turn_start or field activation effect", ErrBadBuff)
 	case a.hook == hookActivate && (a.unit == nil || a.slot < 0):
 		return fmt.Errorf("%w: a graveyard activation has no unit to raise", ErrBadBuff)
+	case a.hook == hookTurnStart && a.unit == nil:
+		return fmt.Errorf("%w: an environment has no unit to raise", ErrBadBuff)
 	case n < 1 || n > maxATKGain:
 		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadBuff, maxATKGain, n)
 	}
@@ -1155,6 +1168,8 @@ func (a effectAPI) AddCounter(kind string) error {
 		return fmt.Errorf("%w: only allowed in a kill, turn_end or turn_start effect", ErrBadCounter)
 	case !validCounterKind(kind):
 		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	case a.hook == hookTurnStart && a.unit == nil:
+		return fmt.Errorf("%w: an environment has no unit to count on", ErrBadCounter)
 	}
 	if a.g.over || !a.onField() {
 		return nil // the unit left the field

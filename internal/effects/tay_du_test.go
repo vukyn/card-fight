@@ -83,6 +83,8 @@ func TestTayDuTextMatchesData(t *testing.T) {
 			{cards.TriggerPerTurn, "Đặt 1 token {card:heavenly_guard_token} vào ô trống.", "Place 1 {card:heavenly_guard_token} token on an empty slot."}}},
 		"flower_fruit_mountain": {"Flower-Fruit Mountain", "Hoa Quả Sơn", "flower_fruit_mountain.lua", []eff{
 			{cards.TriggerPerTurn, "Hồi 2 HP.", "Heal 2 HP."}}},
+		"flaming_mountains": {"Flaming Mountains", "Hoả Diệm Sơn", "flaming_mountains.lua", []eff{
+			{cards.TriggerOppTurnStart, "Gây 1 sát thương cho đối thủ.", "Deal 1 damage to the opponent."}}},
 		"minor_demon": {"Minor Demon", "Tiểu Yêu", "minor_demon.lua", []eff{
 			{cards.TriggerGraveyard, "Rút 1 lá.", "Draw 1 card."}}},
 	}
@@ -951,5 +953,36 @@ func TestFlowerFruitMountainGateAtFullHP(t *testing.T) {
 	}, always)
 	if legalHas(g, "activate:env") {
 		t.Fatal("activation listed at full HP")
+	}
+}
+
+// Flaming Mountains (EFX-071): cast in seat 0's turn 1, it burns seat 1 for 1 at the start of each
+// of seat 1's turns, never seat 0 at its own.
+func TestFlamingMountainsBurnsAtOpponentsTurnStart(t *testing.T) {
+	pool, r := loadReal(t)
+	g := elfGame(t, r, append([]engine.Card{pool["flaming_mountains"]}, cardsOf(ogre, 10)...), cardsOf(ogre, 11), 30, func(p *play) {
+		needHand(p, "flaming_mountains")
+		p.cast(0, "flaming_mountains")
+	}, always)
+	evs := mustApply(t, g, 0, "end_turn")
+	if hp := g.View(1).Me.HP; hp != 29 {
+		t.Fatalf("seat 1 hp %d at its turn start, want 29", hp)
+	}
+	var burned bool
+	for _, e := range evs {
+		if e.Type == engine.EvEffect && e.Detail == cards.TriggerOppTurnStart && e.Zone == engine.ZoneEnv && e.Player == 0 && e.Card != nil && e.Card.ID == "flaming_mountains" {
+			burned = true
+		}
+	}
+	if !burned {
+		t.Fatalf("no opp_turn_start effect event: %+v", evs)
+	}
+	mustApply(t, g, 1, "end_turn")
+	if hp0, hp1 := g.View(0).Me.HP, g.View(1).Me.HP; hp0 != 30 || hp1 != 29 {
+		t.Fatalf("after seat 0's own turn start hp %d/%d, want 30/29", hp0, hp1)
+	}
+	mustApply(t, g, 0, "end_turn")
+	if hp := g.View(1).Me.HP; hp != 28 {
+		t.Fatalf("seat 1 hp %d at its second turn start, want 28", hp)
 	}
 }
