@@ -188,19 +188,19 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 
 **Settings shipped 2026-11-30: card name and text language, panel visibility, agent view.**
 
-Spec `docs/superpowers/specs/2026-11-29-settings-design.md`, plan `docs/superpowers/plans/2026-11-29-settings.md`; the bilingual data half is `CRD-016`. Owner decisions:
+Spec `docs/superpowers/specs/2026-11-29-settings-design.md`, plan `docs/superpowers/plans/2026-11-29-settings.md`; the bilingual data half is `CRD-018`. Owner decisions:
 - **One versioned store.** `cardfight.settings` in `localStorage` (`ui/src/utils/settingsStorage.ts`, `useSettings`), every access in try/catch: a failure means defaults, never a crash. It replaced the old `cardfight.agentView` key (read once as a legacy value). Defaults are today's look: `cardNameLang` `en`, `cardTextLang` `vi`, all four panels shown, `agentView` `basic`.
 - **Scope.** Card names and card text follow the language (`localizeCard`, `ui/src/utils/localize.ts`, from the catalogue's `loc`, the keywords' `label_en` / `explain_en`, the factions' and the counters' `label_en`). The card detail panel is always shown. Toggleable: the reason bubble, agent panel, chat and log. A hidden block is not rendered at all, and `L` / `C` do nothing while theirs is hidden (`shortcutShown`).
 - **Where.** A start-screen page (`#settings`) and, in a match, a dialog on **S** (not the plan's key; `K` is not a shortcut and `S` was free) or the `Cài đặt` button. A toolbar row (`Cách chơi`, `Ván mới`, `Cài đặt`) moved out of `AgentPanel` to the top of the side column, outside every hideable block.
 - **`writeSettings` returns a boolean** and the form shows `persisted` (a note when the browser refused to save): the choices still apply for the session.
 - **The agent is untouched.** `engine.Card.Name`, `Effect.Text`, `Card.Text`, keyword and faction labels and counter labels stay byte-identical, and `name_vi` never enters `engine.Card` or a view (`TestAgentTextUnchanged`, the Task 1 golden).
-- **Left Vietnamese on purpose:** UI chrome, log sentences, the type/kind line, status pills, the `Chỉ Triệu hồi thường` chip, `DecisionDialog` options and titles, HowToPlay. Opened as `WEB-026` (full English UI), `EFX-068` (decision options) and `AGT-016` (agent card language). Inside English card text the cost-line connectives ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice explanation's example stay Vietnamese-structured (`WEB-026`).
+- **Left Vietnamese on purpose:** UI chrome, log sentences, the type/kind line, status pills, the `Chỉ Triệu hồi thường` chip, `DecisionDialog` options and titles, HowToPlay. Opened as `WEB-026` (full English UI), `EFX-074` (decision options) and `AGT-016` (agent card language). Inside English card text the cost-line connectives ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice explanation's example stay Vietnamese-structured (`WEB-026`).
 - **Known edge, unreachable today:** `DeckEditor`'s dirty snapshot sorts by display name, so switching language with the editor open would mark it dirty (the settings open only from the start screen and the duel). Noted in `WEB-026`.
 - **A language switch never replays board effects** (`1730cac`); a story pins it.
 - Guards: `settingsStorage.test.ts`, `localize.test.ts`, `useDuelKeys.test.ts` (`shortcutShown`, `settingsOpen`), stories `Settings/*`, `Components/SettingsDialog` `HidesPanelBehind`, `Duel/DuelTable` `PanelsLogHidden` / `PanelsAllHidden`, `Pages/DuelPage` `SettingsShortcut` / `HiddenPanelKeysInert`.
 - **Smoke (2026-11-30):** built binary on a scratch `-state`, register, `/api/cards` (`loc`, `name_vi`), `/api/keywords` and `/api/factions` (`label_en`), `/api/counters` (3 entries) and the SPA path `/settings`-style fallback. No match was started (it spawns the owner's `claude` CLI and spends quota); in-match behaviour is covered by the stories.
 
-## `CRD-016`
+## `CRD-018`
 
 **Every card is bilingual in data, 2026-11-29/30.**
 
