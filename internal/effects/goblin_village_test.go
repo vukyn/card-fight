@@ -150,7 +150,7 @@ func TestGoblinVillageSacrificeOptions(t *testing.T) {
 	}
 	api := &recAPI{step: "sac", ownField: field, spellCards: []engine.SpellRef{ownSpell, enemySpell}}
 	got := r.ChoiceOptions(api, 0, card, cards.TriggerPerTurn)
-	want := []engine.ChoiceOption{{ID: "sac:1", Label: "Goblin Warrior (ô 2)"}, villageSkip}
+	want := []engine.ChoiceOption{{ID: "sac:1", Label: "Goblin Warrior (ô 2)", Card: "goblin_warrior"}, villageSkip}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -178,13 +178,13 @@ func TestGoblinVillageSpellOptions(t *testing.T) {
 	field := withGoblin(villageField, 1)
 	api := &recAPI{step: "spell:1", ownField: field, spellCards: []engine.SpellRef{ownSpell, {Player: 0, Zone: "0", ID: "iron_sword", Name: "Iron Sword"}, enemySpell, enemyEnv}}
 	got := r.ChoiceOptions(api, 0, card, cards.TriggerPerTurn)
-	want := []engine.ChoiceOption{{ID: "p1:1", Label: "Iron Sword (đối thủ)"}, {ID: "p1:env", Label: "Ancient Forest (đối thủ)"}, villageSkip}
+	want := []engine.ChoiceOption{{ID: "p1:1", Label: "Iron Sword (đối thủ)", Card: "iron_sword"}, {ID: "p1:env", Label: "Ancient Forest (đối thủ)", Card: "ancient_forest"}, villageSkip}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
 	// Seat 1 owning the village: seat 0's spells are the enemy ones.
 	got = r.ChoiceOptions(api, 1, card, cards.TriggerPerTurn)
-	want = []engine.ChoiceOption{{ID: "p0:env", Label: "Goblin Village (đối thủ)"}, {ID: "p0:0", Label: "Iron Sword (đối thủ)"}, villageSkip}
+	want = []engine.ChoiceOption{{ID: "p0:env", Label: "Goblin Village (đối thủ)", Card: "goblin_village"}, {ID: "p0:0", Label: "Iron Sword (đối thủ)", Card: "iron_sword"}, villageSkip}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("seat 1: options %+v, want %+v", got, want)
 	}
@@ -206,7 +206,7 @@ func TestGoblinVillageLabelsFaceDownTrapWithoutName(t *testing.T) {
 	faceDown := engine.SpellRef{Player: 1, Zone: "2", FaceDown: true}
 	api := &recAPI{step: "spell:1", ownField: withGoblin(villageField, 1), spellCards: []engine.SpellRef{enemySpell, faceDown}}
 	got := r.ChoiceOptions(api, 0, card, cards.TriggerPerTurn)
-	want := []engine.ChoiceOption{{ID: "p1:1", Label: "Iron Sword (đối thủ)"}, {ID: "p1:2", Label: "Lá úp (ô 3) (đối thủ)"}, villageSkip}
+	want := []engine.ChoiceOption{{ID: "p1:1", Label: "Iron Sword (đối thủ)", Card: "iron_sword"}, {ID: "p1:2", Label: "Lá úp (ô 3) (đối thủ)"}, villageSkip}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -251,7 +251,7 @@ func TestGoblinVillageCardStepRechecksRoom(t *testing.T) {
 	}
 	api.free = []int{2}
 	got := r.ChoiceOptions(api, 0, pool["goblin_village"], cards.TriggerPerTurn)
-	want := []engine.ChoiceOption{{ID: "card:goblin_scout", Label: "Goblin Scout"}, villageSkip}
+	want := []engine.ChoiceOption{{ID: "card:goblin_scout", Label: "Goblin Scout", Card: "goblin_scout"}, villageSkip}
 	if !reflect.DeepEqual(got, want) || len(api.handMatches) != 1 || api.handMatches[0] != (engine.Presence{Faction: "goblin"}) {
 		t.Fatalf("options %+v matches %+v", got, api.handMatches)
 	}
@@ -315,7 +315,7 @@ func TestGoblinVillageSummonInGame(t *testing.T) {
 	}
 	mustApply(t, g, 0, "choose:summon")
 	d = g.View(0).Decision
-	if d == nil || !d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "card:goblin_scout", Label: "Goblin Scout"}, villageSkip}) {
+	if d == nil || !d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "card:goblin_scout", Label: "Goblin Scout", Card: "goblin_scout"}, villageSkip}) {
 		t.Fatalf("card decision %+v", d)
 	}
 	mustApply(t, g, 0, "choose:card:goblin_scout")
@@ -376,12 +376,12 @@ func TestGoblinVillageDestroyInGame(t *testing.T) {
 		t.Fatalf("pick decision %+v", d)
 	}
 	mustApply(t, g, 0, "choose:destroy")
-	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "sac:0", Label: "Goblin Warrior (ô 1)"}, villageSkip}) {
+	if d := g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "sac:0", Label: "Goblin Warrior (ô 1)", Card: "goblin_warrior"}, villageSkip}) {
 		t.Fatalf("sac decision %+v", d)
 	}
 	mustApply(t, g, 0, "choose:sac:0")
 	d = g.View(0).Decision
-	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "p1:env", Label: "Ancient Forest (đối thủ)"}, villageSkip}) {
+	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "p1:env", Label: "Ancient Forest (đối thủ)", Card: "ancient_forest"}, villageSkip}) {
 		t.Fatalf("spell decision %+v", d)
 	}
 	if g.View(0).Me.Field[0] == nil {

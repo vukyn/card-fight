@@ -78,7 +78,7 @@ func TestFortuneReadingOptions(t *testing.T) {
 	}}
 	got := r.ChoiceOptions(api, 0, spell, cards.TriggerCast)
 	want := []engine.ChoiceOption{
-		{ID: "top:0", Label: "Alpha"}, {ID: "top:1", Label: "Beta"}, {ID: "top:2", Label: "Alpha"},
+		{ID: "top:0", Label: "Alpha", Card: "a"}, {ID: "top:1", Label: "Beta", Card: "b"}, {ID: "top:2", Label: "Alpha", Card: "a"},
 		{ID: "skip", Label: "Bỏ qua"},
 	}
 	if !slices.Equal(got, want) {

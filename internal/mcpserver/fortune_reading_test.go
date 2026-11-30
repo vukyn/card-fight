@@ -20,6 +20,7 @@ func TestFortuneReadingAgentCastsThroughMCP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	fixtureCards(meta)
 	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
 	if err != nil {
 		t.Fatal(err)
@@ -94,6 +95,7 @@ func TestSearchHandIdxHiddenFromAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	fixtureCards(meta)
 	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
 	if err != nil {
 		t.Fatal(err)

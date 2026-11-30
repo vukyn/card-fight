@@ -22,10 +22,10 @@ function choice_options(ctx)
   local opts = {}
   for _, target in ipairs(TARGETS) do
     if ctx.has_card("hand", target.id) then
-      table.insert(opts, { id = "hand:" .. target.id, label = target.name .. " từ tay" })
+      table.insert(opts, { id = "hand:" .. target.id, label = target.name .. " từ tay", card = target.id })
     end
     if ctx.has_card("deck", target.id) then
-      table.insert(opts, { id = "deck:" .. target.id, label = target.name .. " từ deck" })
+      table.insert(opts, { id = "deck:" .. target.id, label = target.name .. " từ deck", card = target.id })
     end
   end
   table.insert(opts, { id = "skip", label = "Bỏ qua" })

@@ -215,6 +215,20 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **Accepted cost:** a name that is also an everyday phrase ("Dò Đường", "Gió Lốc") is over-masked while the card is hidden.
 - **Known limits, deferred:** a name written NFD-decomposed, and a double space or NBSP between the words of a name, are not matched.
 - **Guards:** `TestMaskCardsVietnamese*`, `TestMaskHiddenUsesNamesVI` and `TestSetNamesVICopiesTable`, `TestMaskCardsVietnameseBeforeEnglishWords` (the Vietnamese pass runs before the English word pass) and `TestMaskCardsVietnameseTokenNameKept` (`internal/match/mask_test.go`), and `TestMatchMasksVietnameseName` and `TestNamesVIIncludesTokens` (`internal/server/mask_vi_test.go`). The table also carries each token's `name_vi`, so a public token's name stays readable.
+## `WEB-024`
+
+**A decision option can name the card it is about; the dialog shows it. Shipped 2026-11-30.**
+
+Raised 2026-11-29 by the owner ("khi chọn bài trong danh sách thì hiện cả ảnh bài luôn, hiện tại chỉ có tên nên hơi khó hình dung"). Spec `docs/superpowers/specs/2026-11-30-option-card-face-design.md`. Owner approval 2026-11-30, in chat: "có gán, duyệt", covering the design and the board-unit picks.
+
+- **Approaches.** (1) Parse the card id out of the option id (Goblin Queen's `card:<id>`): rejected, it is a convention only some scripts follow and the UI would guess. (2) An optional `card` field on the option, set by the script and validated: chosen. It is separate from `id`, so the id stays the answer and the card is display only.
+- **Engine.** `engine.ChoiceOption.Card` (`json:"card,omitempty"`); `ValidateOptions` applies the option-id rules (`[a-z0-9_:-]`, at most 32) to a non-empty card. The engine-built redirect `slot:` options set `Card`.
+- **Effects (Lua API v41).** `readOptions` reads an optional string `card`; a non-string drops the offer, logged. `Runner.known` (pool meta and token ids, built in `Load`) drops an offer whose card is unknown, logged (`checkOptionCards`).
+- **Scripts.** 23 scripts set `card` on options that name a hand, deck, grave, revealed, board-unit or face-up spell card. Gust and Goblin Village set it only when `not spell.face_down`, so a face-down card's identity never leaks.
+- **UI.** `DecisionDialog` shows the focused option's card in `CardDetail` (falling back to the source card) and a thumbnail per carded row. Trap and chain windows are unchanged.
+- **Hidden information.** The card rides with the options, so a private decision's cards are hidden from the other seat with them.
+- **Not done here.** The option `label` stays Vietnamese (`WEB-026`).
+- Guards: `internal/engine/option_card_test.go` (`TestValidateOptionsCard`, `TestChoiceOptionCardOmitEmpty`), `TestRedirectSeveralCandidatesAsks`, `internal/effects/v41_api_test.go` (`TestOptionCardRead`, `TestOptionCardNonString`, `TestOptionCardUnknownDropped`, `TestOptionCardTokenAccepted`), `internal/effects/option_card_test.go` (`TestOptionsNameTheirCard`, `TestGustFaceDownOptionHasNoCard`, `TestEveryNamedOptionHasCard`), `TestPrivateDecisionNoHandLeak` (`internal/mcpserver`, asserts no `"card":"goblin_`), stories `Duel/DecisionDialog` `OptionCardsFollowFocus`, `BoardUnitPick`, `FaceDownOptionNoThumb`, `GoblinQueenCardStep`.
 
 ## `RUL-025`
 

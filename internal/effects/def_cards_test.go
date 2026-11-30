@@ -127,7 +127,7 @@ func TestGoldenBambooGateNeedsLacHong(t *testing.T) {
 	if len(api.offered) != 1 || api.offered[0].private {
 		t.Fatalf("offers %+v, want one public decision", api.offered)
 	}
-	want := []engine.ChoiceOption{{ID: "slot:2", Label: "Coconut Boy (ô 3)"}}
+	want := []engine.ChoiceOption{{ID: "slot:2", Label: "Coconut Boy (ô 3)", Card: "coconut_boy"}}
 	if got := r.ChoiceOptions(api, 0, bamboo, cards.TriggerCast); !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no skip, no token, no other faction)", got, want)
 	}
@@ -242,7 +242,7 @@ func TestFiftyLabelFitsLimit(t *testing.T) {
 		}
 	}
 	short := &recAPI{step: "u:0", ownField: []engine.FieldUnit{{Slot: 0, ID: "u", Name: "Wolf Pup"}}}
-	want := []engine.ChoiceOption{{ID: "up", Label: "Wolf Pup (ô 1): Lên non"}, {ID: "sea", Label: "Wolf Pup (ô 1): Xuống biển"}}
+	want := []engine.ChoiceOption{{ID: "up", Label: "Wolf Pup (ô 1): Lên non", Card: "u"}, {ID: "sea", Label: "Wolf Pup (ô 1): Xuống biển", Card: "u"}}
 	if got := r.ChoiceOptions(short, 0, fifty, cards.TriggerCast); !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -268,7 +268,8 @@ func TestFiftyStepsPerUnit(t *testing.T) {
 		if d == nil || d.Decider != 0 || d.Private || len(d.Options) != 2 {
 			t.Fatalf("step %d: decision %+v", slot, d)
 		}
-		want := []engine.ChoiceOption{{ID: "up", Label: name + " (ô " + string(rune('1'+slot)) + "): Lên non"}, {ID: "sea", Label: name + " (ô " + string(rune('1'+slot)) + "): Xuống biển"}}
+		cardID := strings.ToLower(strings.ReplaceAll(name, " ", "_"))
+		want := []engine.ChoiceOption{{ID: "up", Label: name + " (ô " + string(rune('1'+slot)) + "): Lên non", Card: cardID}, {ID: "sea", Label: name + " (ô " + string(rune('1'+slot)) + "): Xuống biển", Card: cardID}}
 		if !reflect.DeepEqual(d.Options, want) {
 			t.Fatalf("step %d options %+v, want %+v", slot, d.Options, want)
 		}
@@ -446,7 +447,7 @@ func TestFiftyStaleStepResolvesToNextOccupied(t *testing.T) {
 	pool, r := loadReal(t)
 	fifty := pool["fifty_mountains_fifty_sea"]
 	api := &recAPI{turn: 5, step: "u:1", ownField: fiftyField(0, 2)}
-	want := []engine.ChoiceOption{{ID: "up", Label: "UnitC (ô 3): Lên non"}, {ID: "sea", Label: "UnitC (ô 3): Xuống biển"}}
+	want := []engine.ChoiceOption{{ID: "up", Label: "UnitC (ô 3): Lên non", Card: "u"}, {ID: "sea", Label: "UnitC (ô 3): Xuống biển", Card: "u"}}
 	if got := r.ChoiceOptions(api, 0, fifty, cards.TriggerCast); !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}

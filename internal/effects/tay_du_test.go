@@ -413,7 +413,7 @@ func TestFiveElementsMountainLocks(t *testing.T) {
 
 	playHand(t, g, 0, "five_elements_mountain", "cast:%d")
 	d := g.View(0).Decision
-	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:0", Label: "Ogre (ô 1)"}}) {
+	if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:0", Label: "Ogre (ô 1)", Card: "ogre"}}) {
 		t.Fatalf("decision %+v", d)
 	}
 	evs := mustApply(t, g, 0, "choose:slot:0")
@@ -533,7 +533,7 @@ func TestJadeEmperorSummonsFromHandOrDeck(t *testing.T) {
 			p.summon(0, "jade_emperor", 0)
 			handBefore, deckBefore = len(p.g.View(0).Me.Hand), p.g.View(0).Me.DeckCount
 		}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
-		want := []engine.ChoiceOption{{ID: "hand:nezha", Label: "Nezha từ tay"}, {ID: "deck:nezha", Label: "Nezha từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+		want := []engine.ChoiceOption{{ID: "hand:nezha", Label: "Nezha từ tay", Card: "nezha"}, {ID: "deck:nezha", Label: "Nezha từ deck", Card: "nezha"}, {ID: "skip", Label: "Bỏ qua"}}
 		if d := g.View(0).Decision; !d.Private || d.Decider != 0 || d.Card.ID != "jade_emperor" || !reflect.DeepEqual(d.Options, want) {
 			t.Fatalf("decision %+v, want the Emperor's private step %+v", d, want)
 		}
@@ -706,7 +706,7 @@ func TestGuanyinRevivesTayDu(t *testing.T) {
 		p.do(0, "activate:field:1")
 	}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "nezha", Label: "Nezha"}}
+	want := []engine.ChoiceOption{{ID: "nezha", Label: "Nezha", Card: "nezha"}}
 	if d.Private || d.Decider != 0 || d.Card.ID != "guanyin" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v, want a public pick %+v with no skip", d, want)
 	}

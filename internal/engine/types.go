@@ -500,6 +500,8 @@ const (
 type ChoiceOption struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
+	// Card is an optional card id the option names, so the UI can show its face; empty when none.
+	Card string `json:"card,omitempty"`
 }
 
 // Decision is an open choice an effect asked a player to make. It is public unless Private: then the seat that does not decide sees no options.

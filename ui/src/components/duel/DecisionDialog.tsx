@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { Button, Dialog, Flex, Portal, Stack, Text } from "@chakra-ui/react";
-import type { Card, CardInfo, ChainLink, Decision, Faction, GameEvent, Keyword, SpellSlot } from "@/types";
+import { Button, Dialog, Flex, Image, Portal, Stack, Text } from "@chakra-ui/react";
+import type { Card, CardInfo, ChainLink, ChoiceOption, Decision, Faction, GameEvent, Keyword, SpellSlot } from "@/types";
+import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
 import { cardArt, keywordLabel } from "@/utils";
 
@@ -33,6 +34,12 @@ export interface DecisionDialogProps {
 function trapCard(spells: (SpellSlot | null)[] | undefined, optionId: string | undefined): Card | undefined {
 	const zone = optionId?.match(/^trap:(\d+)$/)?.[1];
 	return zone === undefined ? undefined : (spells?.[Number(zone)]?.card ?? undefined);
+}
+
+/** The card an option names, built from the catalogue; absent when the option names none or the catalogue lacks it. */
+function optionCard(catalog: Record<string, CardInfo>, option: ChoiceOption | undefined): Card | undefined {
+	const info = option?.card === undefined ? undefined : catalog[option.card];
+	return info && cardOf(info);
 }
 
 /** "Tự bỏ qua sau Ns" until `deadline` ("Tự chọn "<first>" sau Ns" when there is no Bỏ qua, EFX-040); it ticks on its
@@ -83,7 +90,10 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 	// A battle-destroy trap's window (EFX-064) answers the decider's own monster dying in battle.
 	const battleWindow = trapWindow && shown?.trigger === "ally_battle_destroyed";
 	const firstTrap = shown?.options.find((option) => option.id.startsWith("trap:"))?.id;
-	const detailCard = trapWindow || chainWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : shown?.card;
+	// Any other window: the focused option's card when it names one, else (before any focus) the first such card, else the source card.
+	const focusedOption = shown?.options.find((option) => option.id === focusedId);
+	const namedOption = focusedOption ?? (focusedId === undefined ? shown?.options.find((option) => option.card !== undefined) : undefined);
+	const detailCard = trapWindow || chainWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : (optionCard(catalog, namedOption) ?? shown?.card);
 
 	// On the whole dialog: after a click elsewhere in it, an arrow brings the keyboard back to the options.
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -144,7 +154,10 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 								<Flex gap="5" align="center" direction={{ base: "column", sm: "row" }}>
 									{detailCard && <CardDetail card={detailCard} art={cardArt(catalog, detailCard)} keywords={keywords} factions={factions} />}
 									<Stack ref={groupRef} role="group" aria-label="Lựa chọn" gap="2" flex="1" w="full">
-										{shown.options.map((option) => (
+										{shown.options.map((option) => {
+												const optionFace = optionCard(catalog, option);
+												const thumb = optionFace && cardArt(catalog, optionFace);
+												return (
 											<Button
 												key={option.id}
 												data-option={option.id}
@@ -156,10 +169,15 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 												_focus={{ bg: "cursor.ring", color: "cursor.ink", borderColor: "cursor.ring" }}
 												onClick={() => pick(option.id)}
 												onFocus={() => setFocusedId(option.id)}
+													onMouseEnter={() => setFocusedId(option.id)}
 											>
+												{thumb?.image && (
+													<Image src={thumb.image} alt="" aria-hidden="true" boxSize="8" rounded="sm" objectFit="cover" objectPosition={`center ${thumb.focusY ?? 50}%`} flexShrink={0} />
+												)}
 												{option.label}
 											</Button>
-										))}
+											);
+										})}
 										{deadline !== undefined && (
 											<Countdown deadline={deadline} pick={shown.options.some((option) => option.id === "skip") ? undefined : shown.options[0]?.label} />
 										)}

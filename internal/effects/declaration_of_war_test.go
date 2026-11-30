@@ -43,7 +43,7 @@ func TestDeclarationOfWarGateAndOptions(t *testing.T) {
 	if len(api.offered) != 1 || api.offered[0].private {
 		t.Fatalf("offers %+v, want one public decision", api.offered)
 	}
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Cavalier (ô 1)"}, {ID: "slot:2", Label: "Squire (ô 3)"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Cavalier (ô 1)", Card: "cavalier"}, {ID: "slot:2", Label: "Squire (ô 3)", Card: "squire"}}
 	if got := r.ChoiceOptions(api, 0, decl, cards.TriggerCast); !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no skip)", got, want)
 	}

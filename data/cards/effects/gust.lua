@@ -20,6 +20,8 @@ function choice_options(ctx)
     options[#options + 1] = {
       id = "p" .. spell.player .. ":" .. spell.zone,
       label = name .. " (" .. side .. ")",
+      -- A face-down trap names no card (its id is hidden): only a face-up spell sets `card`.
+      card = (not spell.face_down) and spell.id or nil,
     }
   end
   return options

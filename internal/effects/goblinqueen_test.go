@@ -105,8 +105,8 @@ func TestGoblinQueenFlow(t *testing.T) {
 		t.Fatalf("decision %+v, want a private one for seat 0", d)
 	}
 	// The options follow the hand's first-appearance order, labelled with the card names.
-	scout := engine.ChoiceOption{ID: "card:goblin_scout", Label: "Goblin Scout"}
-	warrior := engine.ChoiceOption{ID: "card:goblin_warrior", Label: "Goblin Warrior"}
+	scout := engine.ChoiceOption{ID: "card:goblin_scout", Label: "Goblin Scout", Card: "goblin_scout"}
+	warrior := engine.ChoiceOption{ID: "card:goblin_warrior", Label: "Goblin Warrior", Card: "goblin_warrior"}
 	want := []engine.ChoiceOption{scout, warrior}
 	if handIndex(g, "goblin_warrior") < handIndex(g, "goblin_scout") {
 		want = []engine.ChoiceOption{warrior, scout}

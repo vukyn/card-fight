@@ -149,10 +149,10 @@ func TestSquireGate(t *testing.T) {
 }
 
 var (
-	eliteHand  = engine.ChoiceOption{ID: "elite:hand", Label: "Elite Swordsman, từ tay"}
-	eliteDeck  = engine.ChoiceOption{ID: "elite:deck", Label: "Elite Swordsman, từ deck"}
-	knightHand = engine.ChoiceOption{ID: "knight:hand", Label: "Dark Knight, từ tay"}
-	knightDeck = engine.ChoiceOption{ID: "knight:deck", Label: "Dark Knight, từ deck"}
+	eliteHand  = engine.ChoiceOption{ID: "elite:hand", Label: "Elite Swordsman, từ tay", Card: "elite_swordsman"}
+	eliteDeck  = engine.ChoiceOption{ID: "elite:deck", Label: "Elite Swordsman, từ deck", Card: "elite_swordsman"}
+	knightHand = engine.ChoiceOption{ID: "knight:hand", Label: "Dark Knight, từ tay", Card: "dark_knight"}
+	knightDeck = engine.ChoiceOption{ID: "knight:deck", Label: "Dark Knight, từ deck", Card: "dark_knight"}
 	skip       = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
 )
 

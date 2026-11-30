@@ -38,7 +38,7 @@ function choice_options(ctx)
     if ctx.counter(t.counter) >= 2 then
       for _, z in ipairs(ZONES) do
         if ctx.has_card(z.id, t.id) then
-          table.insert(opts, { id = t.key .. ":" .. z.id, label = t.name .. ", " .. z.label })
+          table.insert(opts, { id = t.key .. ":" .. z.id, label = t.name .. ", " .. z.label, card = t.id })
         end
       end
     end

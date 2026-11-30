@@ -338,3 +338,75 @@ export const ChainWindowNoDeadline: Story = {
 		await expect(dialog.querySelector("[data-countdown]")).toBeNull();
 	},
 };
+
+const detailText = () => document.querySelector("[data-card-detail]")?.textContent ?? "";
+
+/** WEB-024: a hand pick shows a thumbnail per card, and the detail follows the focused option; Bỏ qua goes back to the source card. */
+export const OptionCardsFollowFocus: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: card("goblin_queen"),
+			trigger: "per_turn",
+			private: true,
+			options: [
+				{ id: "card:goblin_scout", label: "Goblin Scout", card: "goblin_scout" },
+				{ id: "card:wolf_pup", label: "Wolf Pup", card: "wolf_pup" },
+				{ id: "skip", label: "Bỏ qua" },
+			],
+		},
+	},
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Goblin Queen/ });
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await waitFor(() => expect(detailText()).toContain("Goblin Scout"));
+		await expect(dialog.querySelectorAll("button[data-option] img").length).toBe(2);
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() => expect(detailText()).toContain("Wolf Pup"));
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() => expect(detailText()).toContain("Goblin Queen"));
+		await expect(dialog.querySelector('button[data-option="skip"] img')).toBeNull();
+	},
+};
+
+/** A board-unit pick (`slot:N`): each option names the unit's card and shows its thumbnail. */
+export const BoardUnitPick: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: card("goblin_queen"),
+			trigger: "per_turn",
+			options: [
+				{ id: "slot:0", label: "Knight (ô 1)", card: "knight" },
+				{ id: "slot:1", label: "Baby Slime (ô 2)", card: "slime_token" },
+			],
+		},
+	},
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Goblin Queen/ });
+		await waitFor(() => expect(dialog.querySelectorAll("button[data-option] img").length).toBe(2));
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await waitFor(() => expect(detailText()).toContain("Knight"));
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() => expect(detailText()).toContain("Baby Slime"));
+	},
+};
+
+/** A face-down spell has no card: its row has no thumbnail and no empty box. */
+export const FaceDownOptionNoThumb: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: card("gust"),
+			options: [
+				{ id: "p0:0", label: "Iron Sword (ô 1)", card: "knight" },
+				{ id: "p1:1", label: "Lá úp (ô 2)" },
+			],
+		},
+	},
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog.querySelector('button[data-option="p0:0"] img')).not.toBeNull());
+		await expect(dialog.querySelector('button[data-option="p1:1"] img')).toBeNull();
+	},
+};

@@ -79,6 +79,9 @@ func ValidateOptions(opts []ChoiceOption) error {
 		if seen[o.ID] {
 			return fmt.Errorf("%w: duplicate id %q", ErrBadOptions, o.ID)
 		}
+		if o.Card != "" && !validOptionID(o.Card) {
+			return fmt.Errorf("%w: card of %q", ErrBadOptions, o.ID)
+		}
 		seen[o.ID] = true
 		if n := utf8.RuneCountInString(o.Label); n == 0 || n > maxOptionLabel || !utf8.ValidString(o.Label) {
 			return fmt.Errorf("%w: label of %q", ErrBadOptions, o.ID)

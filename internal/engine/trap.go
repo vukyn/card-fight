@@ -264,7 +264,7 @@ func (g *Game) openRedirect(owner PlayerID, pa *pendingAttack, trap Card, slots 
 	for _, s := range slots {
 		u := g.fields[owner][s]
 		pa.candidates[s] = u
-		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("slot:%d", s), Label: fmt.Sprintf("%s (ô %d)", u.Card.Name, s+1)})
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("slot:%d", s), Label: fmt.Sprintf("%s (ô %d)", u.Card.Name, s+1), Card: u.Card.ID})
 	}
 	g.decision = &Decision{Decider: owner, Card: trap, Trigger: TriggerAttacked, Options: opts, Window: redirectWindow}
 	g.emit(Event{Player: owner, Type: EvDecision, Card: &trap, Detail: "open", Trigger: TriggerAttacked})

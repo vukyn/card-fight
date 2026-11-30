@@ -247,7 +247,7 @@ func TestGoblinElderOptionsListOnlyOtherGoblins(t *testing.T) {
 		{Slot: 2, ID: "slime_token", Name: "Baby Slime", DEF: 1},
 	}}
 	got := r.ChoiceOptions(api, 0, pool["goblin_elder"], "per_turn")
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -290,7 +290,7 @@ func TestGoblinElderInGame(t *testing.T) {
 	}, always)
 	mustApply(t, g, 0, "activate:field:1")
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua"}}
 	if d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}

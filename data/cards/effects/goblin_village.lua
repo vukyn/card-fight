@@ -65,7 +65,7 @@ local function sacrifice_options(ctx)
   if #enemy_spells(ctx) == 0 then return {} end
   local opts = {}
   for _, unit in ipairs(goblins(ctx)) do
-    table.insert(opts, { id = "sac:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")" })
+    table.insert(opts, { id = "sac:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", card = unit.id })
   end
   if #opts == 0 then return {} end
   table.insert(opts, { id = "skip", label = "Bỏ qua" })
@@ -82,7 +82,12 @@ local function spell_options(ctx, slot)
   for _, spell in ipairs(enemy_spells(ctx)) do
     -- A face-down trap has no name to show: name the zone (players count them from 1), as Gust does.
     local name = spell.face_down and ("Lá úp (ô " .. (tonumber(spell.zone) + 1) .. ")") or spell.name
-    table.insert(opts, { id = "p" .. spell.player .. ":" .. spell.zone, label = name .. " (đối thủ)" })
+    -- A face-down trap names no card: its id is hidden, so only a face-up spell sets `card`.
+    table.insert(opts, {
+      id = "p" .. spell.player .. ":" .. spell.zone,
+      label = name .. " (đối thủ)",
+      card = (not spell.face_down) and spell.id or nil,
+    })
   end
   if #opts == 0 then return {} end
   table.insert(opts, { id = "skip", label = "Bỏ qua" })
@@ -100,7 +105,7 @@ function choice_options(ctx)
   if step == "card" then
     if #ctx.free_slots(ctx.owner) == 0 then return {} end
     for _, c in ipairs(ctx.hand_cards(soldiers)) do
-      table.insert(opts, { id = "card:" .. c.id, label = c.name })
+      table.insert(opts, { id = "card:" .. c.id, label = c.name, card = c.id })
     end
     table.insert(opts, { id = "skip", label = "Bỏ qua" })
   end

@@ -52,7 +52,7 @@ func TestRedirectSeveralCandidatesAsks(t *testing.T) {
 	if d == nil || d.Decider != 1 || d.Window != redirectWindow || d.Private || d.Card.ID != "oath" {
 		t.Fatalf("decision %+v", d)
 	}
-	want := []ChoiceOption{{ID: "slot:0", Label: "Lancelot (ô 1)"}, {ID: "slot:2", Label: "Gawain (ô 3)"}}
+	want := []ChoiceOption{{ID: "slot:0", Label: "Lancelot (ô 1)", Card: "k_Lancelot"}, {ID: "slot:2", Label: "Gawain (ô 3)", Card: "k_Gawain"}}
 	if !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("options %+v, want %+v (no skip)", d.Options, want)
 	}
