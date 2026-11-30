@@ -85,7 +85,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-057` | open | A token with its own Đầu lượt effect that turns into other cards (Bọc Trăm Trứng hatching) |
 | `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) (Taishang Laojun ships without its search) |
 | `EFX-059` | done | DEF bonuses and timed ATK/DEF mods (`ctx.add_def`, `bonus`, `boost` with `lasts`, `set_stance`, trap `target_def`; Lua API v37), closed 2026-11-30; Saint Giong, Golden Bamboo, Fifty Up Fifty Down, Rising Mountain (MYT 6-9); environment and equip DEF moved to `EFX-066`, `EFX-061`, `EFX-062`, `CRD-011` |
-| `EFX-060` | open | Return a monster to its owner's hand by effect, and Thu hồi as an in-text term (Sóng Thần, the water level) |
+| `EFX-060` | done | Thu hồi by effect, to hand or deck: `ctx.recall(player, slot, to)` and the attacked-trap results `attacker` / `draw` (Lua API v42), Thu hồi a general in-text keyword, Shadow Assassin's chip reads "Sau khi tấn công: Thu hồi", closed 2026-11-30; Princess Iron Fan, Purple-Gold Gourd (MYT 36-37); ready for Sóng Thần (waits on `RUL-020`) |
 | `EFX-061` | open | Equip triggers on attach, and an equip that grants Bay (Voi Chín Ngà..., Ngựa Sắt) |
 | `EFX-062` | open | A continuous spell with counters, its own per-turn activation and direct damage; one copy per field (Nỏ Thần, Thần Kim Quy, Mị Châu, An Dương Vương) |
 | `EFX-063` | open | Show a player's face-down cards to the opponent (Mị Châu; Hoả Nhãn Kim Tinh) |
@@ -98,7 +98,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-070` | open | A trap that acts after it fires: place a token, lock the attacker, summon then redirect, put a summoned monster to sleep (72 Phép Thần Thông, Tơ Nhện; Bức Tường Gạch, Con Thoi Nguyền Rủa) (72 Phép Thần Thông ships without its token) |
 | `EFX-071` | open | An environment with a Đầu lượt effect, including at the opponent's turn start (Hoả Diệm Sơn) |
 | `EFX-072` | open | A monster that cannot attack unless a named card is on its owner's field (Sleeping Beauty) |
-| `EFX-073` | open | Thu hồi a monster to its owner's deck by effect, then shuffle (Bình Hồ Lô) |
+| `EFX-073` | done | Thu hồi a monster to its owner's deck by effect, then shuffle (a token vanishes), shipped with `EFX-060`, closed 2026-11-30; Purple-Gold Gourd (its draw clause waits on Golden & Silver Horn Kings, `EFX-058`) |
 | `EFX-074` | open | Decision options and titles follow the language: Lua labels become ids the client resolves (needs an owner decision on the Lua API) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
@@ -122,10 +122,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
-| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 12 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh), the other 22 wait on `EFX-057`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30) |
+| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 12 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh), the other 22 wait on `EFX-057`..`EFX-059`, `EFX-061`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30, `EFX-060` done 2026-11-30: Sóng Thần now waits on `RUL-020` only) |
 | `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 17 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 23 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; 2 of the earlier ones partly), the other 9 wait on `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 25 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; 2 of the earlier ones partly), the other 7 wait on `EFX-058`, `EFX-059`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun and 72 Transformations partly), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
@@ -289,12 +289,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-058` **The deck search filters only by `monster` / `environment` and runs only from a spell; the Lạc Hồng searches need more.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Since Lua API v31 (`EFX-055` cards 1 and 2, shipped while this was written) `ctx.deck_cards{ kind = "monster" | "environment" }` lists the owner's deck in a private step or a cast gate and `ctx.search(id)` moves one card to the hand. Missing: filters `name` / `contains` / `faction` and the kinds `spell` / `trap` (or a named set, the "Lễ vật" cards), and the private steps offered from monster triggers (Xuống mộ, Bị phá, Khi được Triệu hồi thường, Mỗi lượt). Users: Âu Cơ (Xuống mộ: a Phe Lạc Hồng spell or trap), Kinh Dương Vương (Bị phá: Lạc Long Quân), Vua Hùng Thứ 18 (Mỗi lượt, pay 2 HP: a Lễ vật card), Cao Lỗ (Khi được Triệu hồi thường: Nỏ Thần). Unmeasured; nothing designed beyond this line.
       ⚠️ A shipped Tây Du card waits on this: Taishang Laojun prints only its sacrifice and draw; the summon search for Lò Luyện Đan joins its text when this lands (`CRD-016`).
+      ⚠️ Purple-Gold Gourd's "rút 1 lá" clause (`draw = 1` when Golden & Silver Horn Kings is on the field, `EFX-060`) is built and matches nothing until that card ships.
       → `internal/effects` (a new call), `internal/engine` (deck moves, `shuffle` event), the private-decision guards.
 
 
-- [ ] `EFX-060` **Only Thu hồi (after attacking) and Goblin Trap return a monster to the hand; no effect can, and Thu hồi cannot be written in an effect body.**
-      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). A `return_to_hand(player, slot)` through `returnToHand` (random hand position, `return` event), and Thu hồi as an in-text term meaning "to its owner's hand at a random position", so Sóng Thần reads "Nâng Mực nước 2, rồi Thu hồi mọi quái có DEF thấp hơn Mực nước (trừ Thủy Tinh)." ⚠️ Shadow Assassin's chip `Thu hồi` means "after it attacks" today: generalising the term means its rule reads "Sau khi tấn công: Thu hồi.". Unmeasured; nothing designed beyond this line.
-      → `internal/engine` (`returnToHand`), `internal/cards/keywords.go` (in-text term), `ui/src/utils` (`effectTerms`).
 
 - [ ] `EFX-061` **An equip only adds stats and taunt; it has no trigger when attached and cannot grant Bay.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Voi Chín Ngà, Gà Chín Cựa, Ngựa Chín Hồng Mao: +2 ATK +2 DEF to a Phe Lạc Hồng monster; nếu là Sơn Tinh hoặc Thủy Tinh, Triệu hồi ĐB Mị Nương từ tay hoặc deck (an on-attach trigger, a private step for the hand/deck source). Ngựa Sắt: +2 ATK and Bay (an equip grant, read by `attackActions` as Khiêu khích grants are). Unmeasured; nothing designed beyond this line.
@@ -345,9 +343,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-11-30 out of `CRD-011` (Sleeping Beauty: "không tấn công được khi chưa có Hoàng Tử của bạn trên sân"). Needs a card-data rule or a read-only gate on the unit's attacks (like `can_activate` for activations), read by `attackActions`. Unmeasured.
       → `internal/engine` (`attackActions`), `internal/cards` or `internal/effects`.
 
-- [ ] `EFX-073` **No effect sends a monster back into a deck.**
-      Raised 2026-11-30 out of `CRD-013` (Bình Hồ Lô: "Thu hồi quái tấn công về deck của chủ nó"; owner: the text says Thu hồi về deck, never "hút"). Needs a move of a field monster (either side) into its owner's deck, then a shuffle with the match RNG; not a destroy (no Bị phá, no Xuống mộ, the graveyard is untouched), equips detach through `leaveField`. Ties in with `EFX-060` (Thu hồi as an in-text term) for the wording. Unmeasured.
-      → `internal/engine` (`leaveField`, deck shuffle), `internal/effects`.
 - [ ] `RUL-019` **A Hiến tế cost is fixed; it cannot drop when the sacrificed monster matches.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Lạc Long Quân: Hiến tế 2, or Hiến tế 1 when the sacrificed monster is Phe Lạc Hồng. Close to sacrifice weight (`RUL-014`), which today comes only from an environment and a card id. Unmeasured; nothing designed beyond this line.
       → `internal/engine` (`sacrificeSets`, `sacrificeWeight`), `internal/cards` (`cost:`), the UI cost line.

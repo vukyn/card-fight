@@ -111,7 +111,7 @@ first: those are where repeats were found.
 | cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | cancel shipped (`CRD-016`), the token waits on `EFX-070` |
 | cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | shipped (`CRD-016`) |
 | destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | planned `CRD-011` |
-| Thu hồi the attacker to its owner's deck | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | planned `CRD-013` |
+| Thu hồi the attacker to its owner's deck (`attacker = "deck"`, + `draw = 1` with a named card on your field) | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | shipped (`EFX-073`; the draw clause matches nothing until Golden & Silver Horn Kings, `EFX-058`) |
 | when your monster dies in battle, destroy its killer (trap on an own battle destroy, window before Bị phá) | Promise / Lời Hẹn Ước | Lạc Hồng | shipped (`EFX-064`) |
 | a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`; Heaven's Net `CRD-016`), Poisoned Apple planned |
 | one trap answering an attack and any opponent chain link (`attacked` + `opp_effect`, one script) | Guardian Veil, Warding Charm | — | shipped (`EFX-055`) |
@@ -183,7 +183,8 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; planned Grandmother.
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; planned Big Bad Wolf (−4 DEF), Huntsman.
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); planned Big Bad Wolf (heal).
-- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha).
+- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
+- **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); planned Sóng Thần (`RUL-020`).
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen; planned Cinderella, Snow White (tokens).
 - **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal).
 - **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; targeted grants by name, token or faction (`EFX-056`): Tang Sanzang, Bull Demon King (names), Bo Chinh (own tokens); token count: Lac Lord. Hiện diện by name: White Dragon Horse (needs Tang Sanzang, also Bay).
