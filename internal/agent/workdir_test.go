@@ -1054,6 +1054,9 @@ func TestPromptTraps(t *testing.T) {
 		"Declaration of War", "attack 1 more time this turn", "Main 1",
 		// EFX-034: a cancelled attack.
 		"Vine Trap", "`vine_trap`", "`attack_cancel`", "cancel that attack", "still counts as having attacked",
+		// EFX-070: traps that act after firing.
+		"Traps that act after firing", "place a token after it fires", "locks the attacker through its owner's next turn",
+		"`summon_source`", "`choose:hand`", "`choose:deck`", "Cursed Spindle", "sends the monster just Normal Summoned to Defense",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
