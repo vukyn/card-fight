@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestChainWindowNoLeakToAgent: the human sets Sealing Rune, the agent activates a monster effect;
@@ -56,6 +57,18 @@ func TestChainWindowNoLeakToAgent(t *testing.T) {
 		t.Fatalf("agent sees decision %+v, want a private window with no options", av)
 	}
 	sweep("during the chain window")
+	// The agent is not the decider, so wait_for_my_turn runs out its (shortened) wait.
+	old := maxWait
+	maxWait = 50 * time.Millisecond
+	defer func() { maxWait = old }()
+	txt, isErr = call(t, cs, "wait_for_my_turn", nil)
+	if isErr {
+		t.Fatalf("wait_for_my_turn returned an error result: %s", txt)
+	}
+	if !strings.Contains(txt, "still_waiting") {
+		t.Errorf("wait_for_my_turn did not report still_waiting: %s", txt)
+	}
+	check("during the chain window wait_for_my_turn", txt)
 	mustPlay(t, m, 0, "choose:trap:0")
 	txt, _ = call(t, cs, "get_history", map[string]any{"since_turn": 0})
 	if !strings.Contains(txt, "Sealing Rune") && !strings.Contains(txt, "sealing_rune") {

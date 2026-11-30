@@ -23,8 +23,10 @@ type Lessons interface {
 	Write(matchID, text string) error
 }
 
+// maxWait is how long wait_for_my_turn blocks; a variable so a test can shorten it.
+var maxWait = 45 * time.Second
+
 const (
-	maxWait         = 45 * time.Second
 	maxLessonsWords = 1500
 	// maxLessonsBytes caps the raw text too: the word limit alone admits huge words.
 	maxLessonsBytes = 16 << 10
