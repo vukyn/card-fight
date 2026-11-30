@@ -34,6 +34,7 @@ Vietnamese one, not a summary.
 | `normal_summon` | Triệu hồi thường | Normal Summon |
 | `summoned` | Khi được Triệu hồi thường | On Normal Summon |
 | `turn_start` | Đầu lượt | Start of Turn |
+| `opp_turn_start` | Đầu lượt của đối thủ | Start of Opponent's Turn |
 | `turn_end` | Cuối lượt | End of Turn |
 | `attack` | Khi tấn công | On Attack |
 | `heal` | Khi hồi máu | On Heal |
@@ -65,7 +66,8 @@ Vietnamese one, not a summary.
 | `special_summon` | Summoning by an effect: put a monster onto the field with an effect, only while a slot is free. It does not use the turn's summon and pays no cost (Sacrifice, Pay Life, Presence). The monster can attack in that turn but cannot change stance in that turn. If no stance is stated, its owner chooses. |
 | `normal_summon` | Put a monster from your hand onto the field with the turn's summon, paying its cost (Sacrifice, Pay Life, Presence). A Special Summon, a token appearing, or a monster placed by an effect is not a Normal Summon. |
 | `summoned` | Triggers when this monster is Normal Summoned from the hand onto the field. A Special Summon, a token appearing, or a monster placed by an effect does not trigger this effect. |
-| `turn_start` | Triggers at the start of its owner's turn, after the draw and before Main 1, while this monster is on the field. |
+| `turn_start` | Triggers at the start of its owner's turn, after the draw and before Main 1, while this card is on the field (a monster, or an Environment in its zone). |
+| `opp_turn_start` | Environment Spell: triggers at the start of the opponent's turn, after they draw and before their Main 1, while this card is in its Environment zone. |
 | `turn_end` | Triggers at the start of the End phase of its owner's turn, while this monster is on the field. |
 | `attack` | Triggers when this monster attacks one of the opponent's monsters, before the battle is resolved. |
 | `heal` | Triggers each time you heal (gain at least 1 HP) while this monster is on your field. |
