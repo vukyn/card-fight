@@ -81,6 +81,18 @@ var eventVerbs = map[engine.EventType]string{
 // describeEvent renders one event from the human's point of view. Draws and phase
 // bookkeeping are skipped: a drawn card is never named, whoever drew it.
 func describeEvent(m *match.Match, e match.Entry) (string, bool) {
+	// A chain link reads as a sentence of its own (RUL-018): "<card> vào chuỗi (mắt N)" and
+	// "Mắt N (<card>) bị vô hiệu"; the link number is public.
+	if e.Type == engine.EvChain || e.Type == engine.EvNegate {
+		name := "một lá"
+		if e.Card != nil {
+			name = neutralise(e.Card.Name)
+		}
+		if e.Type == engine.EvChain {
+			return fmt.Sprintf("lượt %d · %s vào chuỗi (mắt %d)", e.Turn, name, e.Link), true
+		}
+		return fmt.Sprintf("lượt %d · Mắt %d (%s) bị vô hiệu", e.Turn, e.Link, name), true
+	}
 	verb, ok := eventVerbs[e.Type]
 	if !ok {
 		return "", false
