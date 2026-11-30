@@ -116,7 +116,7 @@ import (
 
 // Lua API v37 (EFX-059): v36 plus ctx.add_def(n) (kill, per_turn and turn_start, as add_atk, which is
 // now also allowed in turn_start), the read-only ctx.bonus() = {atk, def} (the source unit's stored
-// gains), ctx.boost(slot, {atk, def, until = "turn" | "opp_turn"}) and ctx.set_stance(slot, "defense")
+// gains), ctx.boost(slot, {atk, def, lasts = "turn" | "opp_turn"}) and ctx.set_stance(slot, "defense")
 // (on_choice of a cast decision only), an equipped flag on every own_field / opp_field entry, and
 // target_def = 1..9 in an attacked trap's on_trigger result.
 
@@ -546,39 +546,43 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		return 1
 	}))
 	ctx.RawSetString("boost", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "boost(slot, {atk, def, until})", 2)
+		argCount(L, "boost(slot, {atk, def, lasts})", 2)
 		if hook != hookChoice || trigger != cards.TriggerCast {
 			L.RaiseError("boost is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
 		}
 		slot := intArg(L, "boost", 1, "slot", 0, maxSlot)
 		t, ok := L.Get(2).(*lua.LTable)
 		if !ok {
-			L.RaiseError("boost: options must be a table {atk, def, until}, got %s", L.Get(2).Type().String())
+			L.RaiseError("boost: options must be a table {atk, def, lasts}, got %s", L.Get(2).Type().String())
 		}
-		var atk, def, until int
-		untilSet := false
-		t.ForEach(func(k, v lua.LValue) {
-			switch k {
-			case lua.LString("atk"):
-				atk = intValue(L, "boost", v, "atk", 0, maxBoost)
-			case lua.LString("def"):
-				def = intValue(L, "boost", v, "def", 0, maxBoost)
-			case lua.LString("until"):
-				switch v {
-				case lua.LString("turn"):
-					until = api.Turn()
-				case lua.LString("opp_turn"):
-					until = api.Turn() + 1
-				default:
-					L.RaiseError("boost: until must be \"turn\" or \"opp_turn\", got %s", v.String())
-				}
-				untilSet = true
-			default:
-				L.RaiseError("boost: unknown key %s (allowed: atk, def, until)", k.String())
+		// Unknown keys first, in sorted order, so the error never depends on table iteration order.
+		var unknown []string
+		t.ForEach(func(k, _ lua.LValue) {
+			if k != lua.LString("atk") && k != lua.LString("def") && k != lua.LString("lasts") {
+				unknown = append(unknown, k.String())
 			}
 		})
-		if !untilSet {
-			L.RaiseError("boost: until is required (\"turn\" or \"opp_turn\")")
+		if len(unknown) > 0 {
+			slices.Sort(unknown)
+			L.RaiseError("boost: unknown key %s (allowed: atk, def, lasts)", unknown[0])
+		}
+		var atk, def int
+		if v := t.RawGetString("atk"); v != lua.LNil {
+			atk = intValue(L, "boost", v, "atk", 0, maxBoost)
+		}
+		if v := t.RawGetString("def"); v != lua.LNil {
+			def = intValue(L, "boost", v, "def", 0, maxBoost)
+		}
+		var until int
+		switch v := t.RawGetString("lasts"); v {
+		case lua.LNil:
+			L.RaiseError("boost: lasts is required (\"turn\" or \"opp_turn\")")
+		case lua.LString("turn"):
+			until = api.Turn()
+		case lua.LString("opp_turn"):
+			until = api.Turn() + 1
+		default:
+			L.RaiseError("boost: lasts must be \"turn\" or \"opp_turn\", got %s", v.String())
 		}
 		if atk == 0 && def == 0 {
 			L.RaiseError("boost: atk or def must be above 0")
@@ -1216,7 +1220,7 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // no ATK change and no redirect. v37 adds target_def (integer 1..9, alone or with attacker_atk;
 // invalid with cancel or a non-empty redirect).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
-	bad := fmt.Errorf(`must return { attacker_atk = n, redirect = {slots} } with n an integer from %d to 0 and integer slots, or { cancel = true, attacker_stance = "defense" }, got %s`, engine.MinAttackMod, v.String())
+	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" } (target_def takes neither cancel nor redirect), got %s`, engine.MinAttackMod, maxDEFGain, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.TrapResult{}, bad

@@ -104,7 +104,7 @@ func v37ChoiceScript(body string) string {
 }
 
 func TestBoostOnlyInCastChoice(t *testing.T) {
-	r, l := loadTriggers(t, v37ChoiceScript(`ctx.boost(1, {atk = 3, ['until'] = "turn"}) ctx.boost(2, {def = 2, atk = 1, ['until'] = "opp_turn"})`), cards.TriggerCast)
+	r, l := loadTriggers(t, v37ChoiceScript(`ctx.boost(1, {atk = 3, lasts = "turn"}) ctx.boost(2, {def = 2, atk = 1, lasts = "opp_turn"})`), cards.TriggerCast)
 	api := &recAPI{turn: 5}
 	r.OnChoice(api, 0, spellCard(), cards.TriggerCast, "x")
 	want := [][4]int{{1, 3, 0, 5}, {2, 1, 2, 6}}
@@ -112,13 +112,13 @@ func TestBoostOnlyInCastChoice(t *testing.T) {
 		t.Fatalf("boosts %v log %q", api.boosts, l.text())
 	}
 
-	rc, lc := loadTriggers(t, `function on_cast(ctx) ctx.boost(1, {atk = 1, ['until'] = "turn"}) end`, cards.TriggerCast)
+	rc, lc := loadTriggers(t, `function on_cast(ctx) ctx.boost(1, {atk = 1, lasts = "turn"}) end`, cards.TriggerCast)
 	apic := &recAPI{}
 	rc.OnCast(apic, 0, spellCard())
 	if len(apic.boosts) != 0 || !strings.Contains(lc.text(), "boost is only allowed") {
 		t.Errorf("on_cast: %v log %q", apic.boosts, lc.text())
 	}
-	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) ctx.boost(1, {atk = 1, ['until'] = \"turn\"}) end\n"
+	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) ctx.boost(1, {atk = 1, lasts = \"turn\"}) end\n"
 	rp, lp := loadTriggers(t, src, cards.TriggerPerTurn)
 	apip := &recAPI{}
 	rp.OnChoice(apip, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")
@@ -129,20 +129,21 @@ func TestBoostOnlyInCastChoice(t *testing.T) {
 
 func TestBoostArgsValidated(t *testing.T) {
 	for name, call := range map[string]string{
-		"unknown key":   `ctx.boost(1, {atk = 1, ['until'] = "turn", hp = 2})`,
-		"zero zero":     `ctx.boost(1, {atk = 0, def = 0, ['until'] = "turn"})`,
-		"nothing":       `ctx.boost(1, {['until'] = "turn"})`,
-		"ten":           `ctx.boost(1, {atk = 10, ['until'] = "turn"})`,
-		"negative":      `ctx.boost(1, {atk = -1, ['until'] = "turn"})`,
-		"fraction":      `ctx.boost(1, {def = 1.5, ['until'] = "turn"})`,
-		"string amount": `ctx.boost(1, {atk = "2", ['until'] = "turn"})`,
-		"bad until":     `ctx.boost(1, {atk = 1, ['until'] = "forever"})`,
-		"until number":  `ctx.boost(1, {atk = 1, ['until'] = 2})`,
-		"missing until": `ctx.boost(1, {atk = 1})`,
+		"old until key": `ctx.boost(1, {atk = 1, ["until"] = "turn"})`,
+		"unknown key":   `ctx.boost(1, {atk = 1, lasts = "turn", hp = 2})`,
+		"zero zero":     `ctx.boost(1, {atk = 0, def = 0, lasts = "turn"})`,
+		"nothing":       `ctx.boost(1, {lasts = "turn"})`,
+		"ten":           `ctx.boost(1, {atk = 10, lasts = "turn"})`,
+		"negative":      `ctx.boost(1, {atk = -1, lasts = "turn"})`,
+		"fraction":      `ctx.boost(1, {def = 1.5, lasts = "turn"})`,
+		"string amount": `ctx.boost(1, {atk = "2", lasts = "turn"})`,
+		"bad lasts":     `ctx.boost(1, {atk = 1, lasts = "forever"})`,
+		"lasts number":  `ctx.boost(1, {atk = 1, lasts = 2})`,
+		"missing lasts": `ctx.boost(1, {atk = 1})`,
 		"no table":      `ctx.boost(1, 3)`,
 		"one arg":       `ctx.boost(1)`,
-		"bad slot":      `ctx.boost(-1, {atk = 1, ['until'] = "turn"})`,
-		"string slot":   `ctx.boost("1", {atk = 1, ['until'] = "turn"})`,
+		"bad slot":      `ctx.boost(-1, {atk = 1, lasts = "turn"})`,
+		"string slot":   `ctx.boost("1", {atk = 1, lasts = "turn"})`,
 	} {
 		r, l := loadTriggers(t, v37ChoiceScript(call), cards.TriggerCast)
 		api := &recAPI{}
@@ -152,13 +153,13 @@ func TestBoostArgsValidated(t *testing.T) {
 		}
 	}
 	// 9 is the top of the range.
-	r, l := loadTriggers(t, v37ChoiceScript(`ctx.boost(1, {atk = 9, def = 9, ['until'] = "turn"})`), cards.TriggerCast)
+	r, l := loadTriggers(t, v37ChoiceScript(`ctx.boost(1, {atk = 9, def = 9, lasts = "turn"})`), cards.TriggerCast)
 	api := &recAPI{}
 	r.OnChoice(api, 0, spellCard(), cards.TriggerCast, "x")
 	if len(api.boosts) != 1 || l.text() != "" {
 		t.Errorf("nine: %v log %q", api.boosts, l.text())
 	}
-	r, l = loadTriggers(t, v37ChoiceScript(`ctx.boost(1, {atk = 1, ['until'] = "turn"})`), cards.TriggerCast)
+	r, l = loadTriggers(t, v37ChoiceScript(`ctx.boost(1, {atk = 1, lasts = "turn"})`), cards.TriggerCast)
 	r.OnChoice(&recAPI{boostErr: errors.New("no own unit in slot 1")}, 0, spellCard(), cards.TriggerCast, "x")
 	if !strings.Contains(l.text(), "no own unit in slot 1") {
 		t.Errorf("engine error not raised: log %q", l.text())
