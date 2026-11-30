@@ -92,6 +92,7 @@ Vietnamese one, not a summary.
 | `goblin` | Goblin | Goblin |
 | `forest` | Rừng | Forest |
 | `knight` | Hiệp sĩ | Knight |
+| `lac_hong` | Lạc Hồng | Lac Hong |
 
 ## Counter kinds
 

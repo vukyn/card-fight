@@ -65,7 +65,7 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 		return []Action{newAction("order:first", ActOrder), newAction("order:second", ActOrder)}
 	case PhaseMain1, PhaseMain2:
 		acts = append(acts, g.mainActions(p)...)
-		if g.phase == PhaseMain1 && g.turn > 1 {
+		if g.phase == PhaseMain1 && g.turn > 1 && !g.noBattle {
 			acts = append(acts, newAction("to_battle", ActToBattle))
 		}
 	case PhaseBattle:
@@ -499,6 +499,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	g.checkHandEmpty()
 	// Then open what effects offered.
 	g.openNextDecision()
+	// A reveal whose effect is done (no decision of its card left) shuffles and ends.
+	g.endRevealIfDone()
 	// A paused End phase goes on once the last decision has closed.
 	g.resumeEnd()
 	out := make([]Event, 0, len(g.log)-start)
@@ -580,5 +582,6 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.pendingAttack = nil
 	g.pendingSummon = nil
 	g.graveSrcs = nil
+	g.reveal = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

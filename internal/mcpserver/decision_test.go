@@ -109,10 +109,10 @@ func TestDecisionInToolResults(t *testing.T) {
 			t.Fatalf("%s status %q, want your_turn during the human's turn", label, out.Status)
 		}
 		d := out.Decision
-		if d == nil || d.Decider != 1 || d.Card.ID != "slime" || len(d.Options) != 7 || d.Options[6] != (engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}) {
+		if d == nil || d.Decider != 1 || d.Card.ID != "slime" || len(d.Options) != 2 || d.Options[1] != (engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}) {
 			t.Fatalf("%s decision %+v", label, d)
 		}
-		if len(out.Legal) != 7 || out.Legal[0].ID != "choose:attack:0" {
+		if len(out.Legal) != 2 || out.Legal[0].ID != "choose:summon" {
 			t.Fatalf("%s legal %+v, want only the choices", label, out.Legal)
 		}
 		if strings.Contains(txt, "printing") || strings.Contains(txt, "foil") {
@@ -132,10 +132,15 @@ func TestPlayChooseOverMCP(t *testing.T) {
 	if _, err := m.Play(0, "end_battle", "r"); !errors.Is(err, engine.ErrNotYourTurn) {
 		t.Fatalf("human (turn player) play during the agent's decision: %v, want ErrNotYourTurn", err)
 	}
-	txt := playMCP(t, cs, "choose:defense:1")
-	if !strings.Contains(txt, `"type":"decision"`) || !strings.Contains(txt, `"detail":"defense:1"`) {
+	txt := playMCP(t, cs, "choose:summon")
+	if !strings.Contains(txt, `"type":"decision"`) || !strings.Contains(txt, `"detail":"summon"`) {
 		t.Fatalf("play result lacks the answer: %s", txt)
 	}
+	// WEB-023: the engine's placement steps (window "place") answer through play too.
+	if txt = playMCP(t, cs, "choose:slot:1"); !strings.Contains(txt, `"detail":"slot:1"`) {
+		t.Fatalf("slot answer: %s", txt)
+	}
+	playMCP(t, cs, "choose:defense")
 	v, _ := m.View(1)
 	u := v.Me.Field[1]
 	if u == nil || !u.Card.Token || u.Card.ID != "slime_token" || u.Stance != engine.StanceDefense {

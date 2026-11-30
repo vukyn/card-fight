@@ -102,6 +102,7 @@ func (g *Game) turnStart() {
 // drawPhase resets per-turn flags, draws one card and moves to main1; an empty deck loses.
 func (g *Game) drawPhase() {
 	g.summoned = false
+	g.noBattle = false
 	g.graveUsed[g.current] = nil
 	g.envUsed[g.current] = false
 	for _, u := range g.fields[g.current] {

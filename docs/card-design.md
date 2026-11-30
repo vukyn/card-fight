@@ -1,0 +1,196 @@
+# Designing cards
+
+How to design new cards for card-fight: a faction, a wave, or one card. It records the method the owner
+approved while fixing the MYT factions (Lạc Hồng `CRD-010`, Tây Du `CRD-013`, Cổ Tích `CRD-011`, 2026-11-29/30),
+the mistakes caught on the way, and a **register of every mechanic in use**, so a new card can be checked for
+repeats before it is proposed.
+
+The card rules themselves live in `CLAUDE.md` (the Lua API, keywords, engine invariants) and `docs/HowToPlay.md`.
+This file does not repeat them; it says how to use them when designing.
+
+## The process
+
+1. **Read first.** The faction's TODO entry (its theme and any owner decisions), the register below, and the
+   open engine items in `TODO.md` (`EFX-*`, `RUL-*`), so a proposal reuses a filed capability instead of filing
+   a second one.
+2. **Propose the whole list in one message**, as tables grouped by play style (format below), with the
+   rarity and type counts and the number buildable today. Ask the owner to approve or change.
+3. **Iterate on the owner's answers.** Expect rounds: names, balance, repeats, scope. Each round, answer every
+   point, show only what changed, and re-count.
+4. **Write it to `TODO.md`** once approved, in one commit:
+   - the faction entry (`CRD-0xx`): every card with type, rarity, ATK/DEF, cost, effect and what it needs,
+     the counts, and the owner's decisions with their reasons;
+   - a **wave item** for the cards today's engine can build (`CRD-0yy`), listing them, including the ones that
+     ship with part of their effect;
+   - one **engine item** per missing capability (`EFX-*` / `RUL-*`), naming the cards that wait on it; when a card
+     reuses an existing item, add its name to that item's row;
+   - update the register in this file in the same commit.
+5. **Build the wave** (spec, plan, TDD as usual), then the art: one prompt per card, the owner generates the
+   image, the art record goes in `data/cards/art/<id>.md` (`data/cards/art/README.md`).
+
+### Proposal table
+
+One table per play style, a one-line description of the style in its heading:
+
+```
+**1. Thầy trò thỉnh kinh** (Đường Tăng draws the attacks, the disciples each have a role)
+| lá | loại · độ hiếm · ATK/DEF · cost | hiệu ứng | cần |
+|---|---|---|---|
+| Sun Wukong / Tôn Ngộ Không | quái · legendary · 7/5 · Hiến tế 2 | Bay (Cân Đẩu Vân). Bất tử (2). Mỗi lượt: ... | ✓ |
+| Tang Sanzang / Đường Tăng | quái · rare · 0/4 | Khiêu khích. Trên sân: ... | `EFX-056` |
+```
+
+- **Name:** English `name` (ASCII) / Vietnamese `name_vi` (every word capitalised, at most 30 characters).
+- **Effect:** the Vietnamese card text, keywords spelled exactly as the engine labels them (Bị phá, Xuống mộ,
+  Mỗi lượt, Khi tấn công, Tiêu diệt, Trên sân, Triệu hồi ĐB, Triệu hồi thường, Khiêu khích, Bất tử, Bay, Thu hồi...).
+  A short story hint in the text is welcome ("Quạt Ba Tiêu", "Cân Đẩu Vân").
+- **Needs:** ✓ (today's Lua API builds it), an engine item code, or "mới" with what is missing.
+  A card buildable only in part says which part (`✓ (the cancel), EFX-070 (the token)`).
+- **After the tables:** counts by rarity (legendary / epic / rare / common), monsters vs spells and traps
+  (traps and environments counted), the tokens, and the list of ✓ cards.
+
+## Design principles
+
+- **Story first, engine second.** Write the effect the legend asks for. If the engine cannot do it, keep the
+  effect and file the capability as its own item; do not shrink the card to fit the engine. A card may ship
+  with the part the engine can do and grow later (its printed text says only what it does).
+- **One role per card.** Every card answers "what does this one do that no other card does?" Two cards with the
+  same mechanic and a different number are one card twice.
+- **Play styles.** A faction has two to four styles, each a deck on its own (Lạc Hồng four, Tây Du three,
+  Cổ Tích two by owner decision). Fewer, sharper styles beat many thin ones.
+- **Cards that lean on each other.** Prefer synergy by name or faction inside a style (Lọ Lem calls Hoàng Tử,
+  Hoàng Tử wakes Người Đẹp; Đường Tăng's Khiêu khích pulls an attack, Lưu Sa Hà moves it onto Sa Tăng).
+- **Rarity.** About 3-4 legendaries per faction, a skew is fine; commons are the plain bodies and the
+  enablers. Owner: more cards per faction are fine, MYT may grow past 55.
+- **Faction text.** A faction-limited card says so in the text ("Phe Tây Du", "quái Phe Cổ Tích của bạn").
+
+## Checklist before proposing
+
+Each rule comes from a mistake caught in review (see the log below).
+
+- [ ] **No repeated mechanic.** Look the card up in the register. A trap, environment or equip that does what
+      another already does is replaced or given a twist that changes how it plays, not only its number.
+- [ ] **No dead card.** A conditional card needs a base effect that works in every match; the condition only
+      adds to it (Thiên La Địa Võng cancels every direct attack, and destroys only a Bay attacker).
+- [ ] **No card that makes another useless.** Check pairs inside the faction (Sa Tăng with Khiêu khích made
+      Lưu Sa Hà, which redirects onto him, pointless).
+- [ ] **Free summons are bounded.** A Triệu hồi ĐB ignores every cost (Hiến tế, HP, Hiện diện). A card that
+      special-summons "any" card can cheat out the faction's most expensive one; name the targets or exclude
+      the costly ones (Bà Tiên Đỡ Đầu summons only the three princesses).
+- [ ] **Counters have a cap** (Kim Đan at most 3; unit counters are capped at `engine.MaxCounters`).
+- [ ] **No ATK or DEF below 0.** Every reduction floors at 0; a negative grant says so in its engine item.
+- [ ] **Environments differ in kind**, not "+1 ATK plus a perk" each (token maker, defensive wall, card draw
+      for HP...). An environment never costs its owner more than it gives without a choice.
+- [ ] **Words match the engine.** Use the keyword the engine defines ("Thu hồi", not "hút"; "Triệu hồi ĐB", not
+      "gọi ra"). A word that is not yet an in-text keyword is fine if its engine item makes it one.
+- [ ] **Hidden information.** An effect that reads a hand or a deck is a private step; one that shows a hidden
+      card to the opponent is its own engine item (`EFX-063`), never a side effect.
+- [ ] **Never cast for nothing.** A spell or activation gets a gate (`can_cast` / `can_activate`) so it is not
+      listed when it would do nothing.
+
+## Register of mechanics
+
+Shipped cards (BAS, MYT) and cards fixed in `TODO.md` but not built yet (marked *planned*, with the faction
+item). Update it whenever a list is fixed or a card ships. Check new traps, environments and equips against it
+first: those are where repeats were found.
+
+### Traps
+
+| mechanic | card | faction | status |
+| --- | --- | --- | --- |
+| −ATK, fixed, on a condition | Ancient Oath (−3 when the target is Phe Rồng) | Rồng | shipped |
+| −ATK scaling with your faction's monsters | Magic Mirror / Gương Thần | Cổ Tích | planned `CRD-011` |
+| target +DEF, cancel when a named card is the target | Rising Mountain / Núi Dâng | Lạc Hồng | planned `CRD-010` |
+| redirect to a faction monster | Knight's Challenge | Hiệp sĩ | shipped |
+| redirect to a named monster | Flowing Sand River / Lưu Sa Hà (to Sa Tăng) | Tây Du | planned `CRD-013` |
+| summon, then redirect onto it | Brick Wall / Bức Tường Gạch | Cổ Tích | planned `CRD-011` |
+| cancel + attacker to Phòng thủ | Vine Trap | Rừng | shipped |
+| cancel + lock the attacker | Spider Web / Tơ Nhện | Tây Du | planned `CRD-013` |
+| cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | planned `CRD-013` |
+| cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | planned `CRD-013` |
+| destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | planned `CRD-011` |
+| Thu hồi the attacker to its owner's deck | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | planned `CRD-013` |
+| when your monster dies in battle, destroy its killer | Promise / Lời Hẹn Ước | Lạc Hồng | planned `CRD-010` |
+| summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
+| summon trap: put to sleep (Phòng thủ + lock) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | planned `CRD-011` |
+| summon trap: reveal the opponent's face-down cards | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | planned `CRD-013` |
+
+### Environments
+
+| mechanic | card | faction | status |
+| --- | --- | --- | --- |
+| +1 ATK to a faction | Ancient Forest | Rừng | shipped |
+| +1 ATK to a faction, a monster weighs 2 as a sacrifice | Dragon Sanctuary | Rồng | shipped |
+| Mỗi lượt: summon from hand, or sacrifice to destroy a spell | Goblin Village | Goblin | shipped |
+| +1 ATK, Mỗi lượt: raise or lower the water level | Van Lang / Văn Lang | Lạc Hồng | planned `CRD-010` |
+| +1 DEF, Mỗi lượt: shuffle a graveyard monster into the deck, heal 2 | Hung Temple / Đền Hùng | Lạc Hồng | planned `CRD-010` |
+| +1 ATK, Mỗi lượt: a token | Heavenly Palace / Thiên Đình | Tây Du | planned `CRD-013` |
+| +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | planned `CRD-013` |
+| +1 ATK, the opponent's turn start: they lose 1 HP | Flaming Mountains / Hoả Diệm Sơn | Tây Du | planned `CRD-013` |
+| Mỗi lượt: a token, no ATK bonus | Dark Forest / Khu Rừng Tối | Cổ Tích | planned `CRD-011` |
+| your Phòng thủ monsters +2 DEF | Enchanted Castle / Lâu Đài Phép | Cổ Tích | planned `CRD-011` |
+
+⚠️ The three Tây Du environments share one shape (approved before the "differ in kind" rule). A new faction
+should not copy it.
+
+### Equips and continuous spells
+
+| mechanic | card | faction | status |
+| --- | --- | --- | --- |
+| +ATK | Iron Sword, Goblin Axe (faction) | —, Goblin | shipped |
+| grants Khiêu khích | Knight's Shield | Hiệp sĩ | shipped |
+| grants Bất tử | Dragon Scale Armor; Glass Slipper / Giày Thuỷ Tinh (+3 ATK on Lọ Lem) | Rồng; Cổ Tích | shipped; planned `CRD-011` |
+| immune to effect destroys | Arcane Ward | — | shipped |
+| heal when the monster dies | Seed of Life | Rừng | shipped |
+| +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | planned `CRD-013` |
+| on an opponent's monster: −ATK, lock while a named card stands | Golden Headband / Vòng Kim Cô | Tây Du | planned `CRD-013` |
+| +2/+2, special-summons a named card on attach | Voi Chín Ngà... (3 cards) | Lạc Hồng | planned `CRD-010` |
+| +ATK and Bay | Iron Horse / Ngựa Sắt | Lạc Hồng | planned `CRD-010` |
+| continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |
+| continuous: counters, direct damage each turn | Divine Crossbow / Nỏ Thần | Lạc Hồng | planned `CRD-010` |
+| continuous: counters, heal or +ATK | Alchemy Furnace / Lò Luyện Đan | Tây Du | planned `CRD-013` |
+| continuous: count your monsters destroyed, draw at a threshold | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | planned `CRD-013` |
+
+### Instant spells
+
+| mechanic | cards |
+| --- | --- |
+| draw / discard-and-draw | Lucky Rummage; Hung King's Offering; Square Rice Cake (+heal) |
+| heal | Forest Rain; Peach of Immortality / Bàn Đào (planned) |
+| destroy a spell or trap | Gust |
+| destroy every monster | Cataclysm |
+| lock one opponent monster | Binding Roots; Five Elements Mountain / Ngũ Hành Sơn (planned) |
+| extra attack | Declaration of War |
+| counters on a named unit | Dragon Heart, Knighting Ceremony |
+| revive from the graveyard | Dragon Tomb (faction, HP); Blood Resurrection (any, HP, no battle) |
+| summon from the deck | Goblin Rally (empty field only) |
+| deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
+
+### Monster patterns
+
+Common and fine to reuse with a different twist; listed so a faction does not lean on one alone.
+
+- **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman;
+  planned Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick), White Bone Demon.
+- **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy; planned Grandmother, Sa Tăng, Minor Demon.
+- **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2); planned Big Bad Wolf (−4 DEF), Huntsman, Erlang Shen.
+- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage); planned Red Boy (damage), Big Bad Wolf (heal), Bull Demon King.
+- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch; planned Fairy Godmother, Guanyin, Prince Charming), tokens (planned Sun Wukong), pay HP for an extra attack (Dark Knight; planned Nezha).
+- **Khi được Triệu hồi thường:** Baby Goblin; planned Cinderella, Snow White (tokens), Jade Emperor, Erlang Shen.
+- **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw); planned Zhu Bajie (heal).
+- **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; name- or faction-targeted auras wait on `EFX-056`.
+
+## Mistakes caught (log)
+
+| date | mistake | rule it produced |
+| --- | --- | --- |
+| 2026-11-30 | Tây Du's first list fitted the engine and lost the story; the owner asked for effects from the legend | Story first, engine second |
+| 2026-11-30 | Hoả Diệm Sơn hurt both players while the other two environments were free | An environment never costs its owner without a choice |
+| 2026-11-30 | Kim Đan had no cap | Counters have a cap |
+| 2026-11-30 | Sa Tăng had Khiêu khích, so Lưu Sa Hà (redirect onto Sa Tăng) was dead | No card that makes another useless |
+| 2026-11-30 | Fairy Godmother could special-summon the Evil Queen (Hiến tế 2) for free | Free summons are bounded |
+| 2026-11-30 | Táo Độc copied Vine Trap; Bức Tường Gạch copied Ancient Oath; Bình Hồ Lô copied Táo Độc; Heaven's Net and Hoả Nhãn copied Goblin Trap | No repeated mechanic; the register |
+| 2026-11-30 | Heaven's Net only stopped Bay monsters, about four in the whole game | No dead card |
+| 2026-11-30 | The Cổ Tích environments copied Tây Du's "+1 ATK + a perk" shape | Environments differ in kind |
+| 2026-11-30 | "Hút" (suck in) used for Bình Hồ Lô | Words match the engine: "Thu hồi về deck" |
+| 2026-11-29 | Card 10 of `EFX-055` was called buildable but `sacrifice_self` was choice-only | Check the hook permissions in `CLAUDE.md` before marking ✓ |

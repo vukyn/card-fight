@@ -41,7 +41,8 @@ func TestFactionEquipsTarget(t *testing.T) {
 	// The Slime dies on the Ogre and leaves a token in slot 0; a Goblin joins it in slot 1.
 	mustApply(t, g, 0, "to_battle")
 	mustApply(t, g, 0, "attack:0:0")
-	mustApply(t, g, 0, "choose:defense:0")
+	mustApply(t, g, 0, "choose:summon")
+	answerPlace(t, g, 0, 0, engine.StanceDefense)
 	if u := g.View(0).Me.Field[0]; u == nil || !u.Card.Token {
 		t.Fatalf("slot 0 %+v, want the Slime token", u)
 	}
@@ -302,19 +303,20 @@ func TestGoblinRallyChoices(t *testing.T) {
 	}
 	api = &recAPI{step: "pick:1", free: []int{2, 4}}
 	r.OnChoice(api, 0, rally, cards.TriggerCast, "goblin_warrior")
-	if !slices.Equal(api.summons, []string{"deck:goblin_warrior:2:defense"}) || !reflect.DeepEqual(api.offered, []offerRec{{"pick:2", true}}) {
-		t.Fatalf("summons %v offers %+v", api.summons, api.offered)
+	// WEB-023: the engine asks for the slot; the stance is fixed in defense.
+	if !slices.Equal(api.placed, []string{"card:deck:goblin_warrior:defense"}) || !reflect.DeepEqual(api.offered, []offerRec{{"pick:2", true}}) {
+		t.Fatalf("placed %v offers %+v", api.placed, api.offered)
 	}
 	api = &recAPI{step: "pick:2", free: []int{3}}
 	r.OnChoice(api, 0, rally, cards.TriggerCast, "goblin_scout")
-	if !slices.Equal(api.summons, []string{"deck:goblin_scout:3:defense"}) || len(api.offered) != 0 {
-		t.Fatalf("second pick: summons %v offers %+v", api.summons, api.offered)
+	if !slices.Equal(api.placed, []string{"card:deck:goblin_scout:defense"}) || len(api.offered) != 0 {
+		t.Fatalf("second pick: placed %v offers %+v", api.placed, api.offered)
 	}
 	for _, step := range []string{"pick:1", "pick:2"} {
 		api = &recAPI{step: step, free: []int{0, 1}}
 		r.OnChoice(api, 0, rally, cards.TriggerCast, "skip")
-		if len(api.summons)+len(api.offered) != 0 {
-			t.Fatalf("%s skip: summons %v offers %+v", step, api.summons, api.offered)
+		if len(api.placed)+len(api.offered) != 0 {
+			t.Fatalf("%s skip: placed %v offers %+v", step, api.placed, api.offered)
 		}
 	}
 	if l.text() != "" {
@@ -330,7 +332,7 @@ func rallyGame(t *testing.T, r *Runner, d0 []engine.Card, ok func(g *engine.Game
 }
 
 // TestGoblinRallySummonsTwoFromDeckInDefense: two private picks, each a deck take that reshuffles,
-// both in defense in the lowest free slots; the opponent sees the steps without options.
+// both in defense in the slot the owner picks (WEB-023); the opponent sees the picks without options.
 func TestGoblinRallySummonsTwoFromDeckInDefense(t *testing.T) {
 	pool, r := loadReal(t)
 	l := &logs{}
@@ -356,6 +358,10 @@ func TestGoblinRallySummonsTwoFromDeckInDefense(t *testing.T) {
 		}
 		deckBefore := g.View(0).Me.DeckCount
 		evs := mustApply(t, g, 0, "choose:"+pick)
+		if d := g.View(0).Decision; d == nil || d.Window != "place" || hasOption(d, "attack") {
+			t.Fatalf("pick %d: placement %+v, want a slot step with the stance fixed", i, d)
+		}
+		evs = append(evs, answerPlace(t, g, 0, i, engine.StanceDefense)...)
 		si := slices.IndexFunc(evs, func(e engine.Event) bool { return e.Type == engine.EvSummon })
 		if si < 0 || evs[si].From != "deck" || !slices.ContainsFunc(evs[si:], func(e engine.Event) bool { return e.Type == engine.EvShuffle && e.Player == 0 }) {
 			t.Fatalf("pick %d: events %v, want a deck summon then a shuffle", i, eventTypes(evs))
@@ -396,6 +402,7 @@ func TestGoblinRallyOneGoblinThenOnlySkip(t *testing.T) {
 		t.Fatalf("first step %+v, want the Scout and Bỏ qua (never King or Queen)", d)
 	}
 	mustApply(t, g, 0, "choose:goblin_scout")
+	answerPlace(t, g, 0, 0, engine.StanceDefense)
 	d := g.View(0).Decision
 	if d == nil || !d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{rallySkip}) {
 		t.Fatalf("second step %+v, want a private step with only Bỏ qua", d)

@@ -42,6 +42,14 @@ end
 		t.Fatalf("can_cast: log %q calls %d", lc.text(), apic.ownFieldCalls)
 	}
 
+	// on_cast answers too since v34 (CRD-015, Hung King's Offering reads its own field).
+	ro, lo := loadTriggers(t, "function on_cast(ctx) if #ctx.own_field() ~= 1 or #ctx.opp_field() ~= 0 then error(\"cast\") end end\n", cards.TriggerCast)
+	apio := &recAPI{ownField: []engine.FieldUnit{{Slot: 2, ID: "x", Name: "X", DEF: 1}}}
+	ro.OnCast(apio, 0, spellCard())
+	if lo.text() != "" || apio.ownFieldCalls != 1 {
+		t.Fatalf("on_cast: log %q calls %d", lo.text(), apio.ownFieldCalls)
+	}
+
 	call := "ctx.own_field()"
 	card := func(trs ...string) engine.Card { return probeAs(trs...) }
 	cases := map[string]struct {
@@ -65,8 +73,6 @@ end
 			func(r *Runner, api *recAPI) { r.OnField(api, 0, card(cards.TriggerOnField)) }},
 		"on_attack": {"function on_attack(ctx) " + call + " return {} end\n", []string{cards.TriggerAttack},
 			func(r *Runner, api *recAPI) { r.OnAttack(api, 0, card(cards.TriggerAttack)) }},
-		"on_cast": {"function on_cast(ctx) " + call + " end\n", []string{cards.TriggerCast},
-			func(r *Runner, api *recAPI) { r.OnCast(api, 0, spellCard()) }},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

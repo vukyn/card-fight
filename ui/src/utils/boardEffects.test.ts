@@ -188,6 +188,11 @@ describe("boardEffects", () => {
 			{ kind: "draw", owner: "me", card: card("knight") },
 		]);
 	});
+	it("a search carries its hand_idx, sent to its owner only (EFX-021 precedent)", () => {
+		const before = view({ field: [] }, { field: [] });
+		const step: Step = { entries: [ev(1, { type: "search", player: 0, card: card("knight"), hand_idx: 1 })], view: before, legal: [], before };
+		expect(boardEffects(step, 0)).toEqual([{ kind: "draw", owner: "me", card: card("knight"), handIdx: 1 }]);
+	});
 	it("an Arcane Ward save marks the warded slot (EFX-055)", () => {
 		const before = view({ field: [unit("knight")] }, { field: [null, unit("archer")] });
 		const step: Step = {
@@ -506,6 +511,17 @@ describe("handArrivals with a Thu hồi at a hand index", () => {
 		expect(handArrivals(effects, 3)).toEqual([
 			{ idx: 2, delay: DRAW_STAGGER_MS },
 			{ idx: 0, delay: 0 },
+		]);
+	});
+
+	it("lands a searched card at its hand_idx like a return, keeping the draw stagger (EFX-021 precedent)", () => {
+		const searched: BoardEffect = { kind: "draw", owner: "me", card: card("knight"), handIdx: 0 };
+		expect(handArrivals([searched], 3)).toEqual([{ idx: 0, delay: 0 }]);
+		const effects: BoardEffect[] = [draw("slime"), { ...searched, handIdx: 1 }];
+		// Hand of 4 after the step: the plain draw takes 2, the search inserted at 1 pushes it to 3.
+		expect(handArrivals(effects, 4)).toEqual([
+			{ idx: 3, delay: 0 },
+			{ idx: 1, delay: DRAW_STAGGER_MS },
 		]);
 	});
 

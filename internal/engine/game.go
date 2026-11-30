@@ -25,6 +25,9 @@ type Game struct {
 	current  PlayerID
 	phase    Phase // empty only while the turn passes or before the game starts
 	summoned bool  // current player already summoned this turn
+	// noBattle is set by a spell that skips the Battle phase (SkipBattle): to_battle is not legal
+	// for the rest of the turn. drawPhase clears it at every turn start.
+	noBattle bool
 	// graveUsed holds, per player, the graveyard indices whose Dưới mộ effect was activated
 	// this turn; reset at that player's turn start.
 	graveUsed [2]map[int]bool
@@ -38,6 +41,8 @@ type Game struct {
 	decisionSrc *selfSource
 	// decisionGrave is the graveyard card whose Dưới mộ activation offered the open decision, or nil.
 	decisionGrave *graveSource
+	// decisionPlace is the placement whose step the open decision is (WEB-023), nil otherwise.
+	decisionPlace *placement
 	// pendingAttack is the attack paused by an open trap window, nil otherwise.
 	pendingAttack *pendingAttack
 	// pendingSummon is the Triệu hồi thường paused by an open summon trap window (EFX-033), nil otherwise.
@@ -46,6 +51,8 @@ type Game struct {
 	// activation's. An activation is legal only with no decision open or queued, so every older
 	// source is spent by then and is dropped.
 	graveSrcs []*graveSource
+	// reveal is the active public deck reveal (RevealTop), nil when none; endRevealIfDone ends it.
+	reveal *activeReveal
 
 	rng *rand.Rand
 	log []Event

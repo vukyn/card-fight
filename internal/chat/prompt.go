@@ -50,6 +50,7 @@ func who(m *match.Match, p engine.PlayerID) string {
 
 var eventVerbs = map[engine.EventType]string{
 	engine.EvShuffle:      "xào bài",
+	engine.EvReveal:       "lật lá đầu deck",
 	engine.EvCoinToss:     "thắng tung đồng xu",
 	engine.EvOrder:        "chọn thứ tự",
 	engine.EvFirstPlayer:  "đi trước",
@@ -62,6 +63,7 @@ var eventVerbs = map[engine.EventType]string{
 	engine.EvDeclare:      "tuyên bố tấn công",
 	engine.EvTrap:         "kích hoạt bẫy",
 	engine.EvAttackCancel: "bị huỷ đòn tấn công của",
+	engine.EvBattleSkip:   "bỏ Battle phase lượt này bằng",
 	engine.EvActivate:     "kích hoạt hiệu ứng",
 	engine.EvDamage:       "mất HP",
 	engine.EvDestroy:      "bị phá quái",
@@ -94,7 +96,8 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 	if e.Amount != 0 {
 		fmt.Fprintf(&b, " (%d)", e.Amount)
 	}
-	if e.Detail != "" {
+	// A reveal's detail is its deck position, which the line does not need.
+	if e.Detail != "" && e.Type != engine.EvReveal {
 		b.WriteString(" [" + neutralise(e.Detail) + "]")
 	}
 	if e.Reason != "" && e.Player == m.Agent {

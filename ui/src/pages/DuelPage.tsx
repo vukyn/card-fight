@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
-import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog } from "@/components/duel";
+import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog, RevealOverlay } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
 import { SettingsDialog } from "@/components/settings";
@@ -319,6 +319,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					}}
 				/>
 			)}
+			<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
 			<DecisionDialog
 				decision={myDecision}
 				catalog={catalog}

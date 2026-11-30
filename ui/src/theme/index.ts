@@ -252,12 +252,14 @@ const config = defineConfig({
 					},
 					// Faction (Phe) text colours, same convention as `keyword` (the API names the pair). `textOnDark` is
 					// what `FactionLine` uses on the dark panel; `text` is for light surfaces and is currently unused.
-					// Four hues far apart (red, lime, teal, blue); `textOnDark` clears 4.5:1 on the panel.
+					// Hues far apart (red, lime, teal, blue, gold); `textOnDark` clears 4.5:1 on the panel.
 					faction: {
 						dragon: { text: { value: "#9b1c1c" }, textOnDark: { value: "#ff8a8a" } },
 						goblin: { text: { value: "#3f6212" }, textOnDark: { value: "#bef264" } },
 						forest: { text: { value: "#0b5f59" }, textOnDark: { value: "#5eead4" } },
 						knight: { text: { value: "#1d4ed8" }, textOnDark: { value: "#93c5fd" } },
+						// Lạc Hồng (MYT, CRD-015): bronze-drum gold, apart from the four BAS hues.
+						lac_hong: { text: { value: "#92400e" }, textOnDark: { value: "#fcd34d" } },
 					},
 					parchment: {
 					bg: { value: "#f1e4c3" },

@@ -132,7 +132,7 @@ type Faction struct {
 }
 
 // Factions lists every faction in display order.
-var Factions = []Faction{{"dragon", "Rồng", "Dragon"}, {"goblin", "Goblin", "Goblin"}, {"forest", "Rừng", "Forest"}, {"knight", "Hiệp sĩ", "Knight"}}
+var Factions = []Faction{{"dragon", "Rồng", "Dragon"}, {"goblin", "Goblin", "Goblin"}, {"forest", "Rừng", "Forest"}, {"knight", "Hiệp sĩ", "Knight"}, {"lac_hong", "Lạc Hồng", "Lac Hong"}}
 
 // ValidFaction reports whether id names a faction.
 func ValidFaction(id string) bool {
@@ -407,6 +407,7 @@ const (
 	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
 	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
+	EvReveal       EventType = "reveal"        // an effect revealed one of the player's top deck cards to both (EFX-055); Detail its position, 0 = top
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand; Slot the slot it left
 	EvCoinToss     EventType = "coin_toss"     // player = the toss winner, who chooses the order
 	EvOrder        EventType = "order"         // the toss winner chose; Detail "first" or "second"
@@ -416,6 +417,7 @@ const (
 	EvTrap         EventType = "trap"          // a set trap fired; Card is the trap (now revealed), Zone the zone it left
 	EvAttackCancel EventType = "attack_cancel" // a trap cancelled an attack (EFX-034); Player the attacker's owner, Card + Slot the attacker, Detail "defense" when it was sent to defense
 	EvLock         EventType = "lock"          // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
+	EvBattleSkip   EventType = "battle_skip"   // a cast spell took away its caster's Battle phase for the turn; Player the caster, Card the spell
 )
 
 // ChoiceOption is one answer to a pending decision.
@@ -465,8 +467,8 @@ type Event struct {
 	// "-2/-2"), on the attack event of a battle whose attacker's on_attack changed it; empty
 	// everywhere else.
 	Mod string `json:"mod,omitempty"`
-	// HandIdx is the hand position a Thu hồi card went back to, on the `return` event only; a
-	// pointer so index 0 still serialises. Only the owner's seat keeps it (ViewEvents), so the
+	// HandIdx is the hand position a card entered, on the `return` event (Thu hồi) and the `search`
+	// event (a searched or taken deck card) only; a pointer so index 0 still serialises. Only the owner's seat keeps it (ViewEvents), so the
 	// opponent cannot track the card in the hand.
 	HandIdx *int `json:"hand_idx,omitempty"`
 	// Zone is the spell zone of a field spell's cast or destroy event: a Phép/Bẫy slot "0".."2"

@@ -56,7 +56,6 @@ func TestGraveCardsArgsValidated(t *testing.T) {
 	for _, call := range []string{
 		`ctx.grave_cards()`,
 		`ctx.grave_cards("dragon")`,
-		`ctx.grave_cards{}`,
 		`ctx.grave_cards{ name = "A", faction = "dragon" }`,
 		`ctx.grave_cards{ faction = "nope" }`,
 		`ctx.grave_cards{ except = {"A"} }`,

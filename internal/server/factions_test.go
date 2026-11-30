@@ -5,6 +5,8 @@ import (
 	"io"
 	"net/http"
 	"testing"
+
+	"github.com/vukyn/card-fight/internal/engine"
 )
 
 func TestFactionsRoute(t *testing.T) {
@@ -15,7 +17,7 @@ func TestFactionsRoute(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(resp.Body)
-	want := `[{"id":"dragon","label":"Rồng","label_en":"Dragon","color":"faction.dragon"},{"id":"goblin","label":"Goblin","label_en":"Goblin","color":"faction.goblin"},{"id":"forest","label":"Rừng","label_en":"Forest","color":"faction.forest"},{"id":"knight","label":"Hiệp sĩ","label_en":"Knight","color":"faction.knight"}]`
+	want := `[{"id":"dragon","label":"Rồng","label_en":"Dragon","color":"faction.dragon"},{"id":"goblin","label":"Goblin","label_en":"Goblin","color":"faction.goblin"},{"id":"forest","label":"Rừng","label_en":"Forest","color":"faction.forest"},{"id":"knight","label":"Hiệp sĩ","label_en":"Knight","color":"faction.knight"},{"id":"lac_hong","label":"Lạc Hồng","label_en":"Lac Hong","color":"faction.lac_hong"}]`
 	if resp.StatusCode != 200 || string(body) != want+"\n" && string(body) != want {
 		t.Fatalf("status=%d body=%s", resp.StatusCode, body)
 	}
@@ -44,7 +46,7 @@ func TestFactionsRouteServesEnglish(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		t.Fatal(err)
 	}
-	if len(out) != 4 {
+	if len(out) != len(engine.Factions) {
 		t.Fatalf("factions = %v", out)
 	}
 	for _, faction := range out {

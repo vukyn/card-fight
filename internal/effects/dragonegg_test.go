@@ -57,34 +57,15 @@ func TestDragonEggStepOptions(t *testing.T) {
 		}
 	}
 
+	// WEB-023: picking the source queues the placement; the engine asks for the slot and stance.
 	api = &recAPI{step: "source", private: true}
 	r.OnChoice(api, 0, egg, "destroyed", "deck")
-	if want := []offerRec{{"slot:deck", false}}; !reflect.DeepEqual(api.offered, want) {
-		t.Fatalf("offered %+v, want %+v", api.offered, want)
+	if want := []string{"card:deck:dragon_whelp:"}; !reflect.DeepEqual(api.placed, want) || api.offers != 0 {
+		t.Fatalf("placed %v offers %d", api.placed, api.offers)
 	}
 	api = &recAPI{step: "source", private: true}
-	if r.OnChoice(api, 0, egg, "destroyed", "skip"); api.offers != 0 || len(api.summons) != 0 {
-		t.Fatalf("skip offered %+v summoned %v", api.offered, api.summons)
-	}
-
-	api = &recAPI{step: "slot:deck", free: []int{0, 2}}
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:2", Label: "Ô 3"}}
-	if got := r.ChoiceOptions(api, 0, egg, "destroyed"); !reflect.DeepEqual(got, want) {
-		t.Fatalf("slot options %+v", got)
-	}
-	r.OnChoice(api, 0, egg, "destroyed", "slot:2")
-	if want := []offerRec{{"stance:deck:2", false}}; !reflect.DeepEqual(api.offered, want) {
-		t.Fatalf("offered %+v, want %+v", api.offered, want)
-	}
-
-	api = &recAPI{step: "stance:deck:2"}
-	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
-	if got := r.ChoiceOptions(api, 0, egg, "destroyed"); !reflect.DeepEqual(got, want) {
-		t.Fatalf("stance options %+v", got)
-	}
-	r.OnChoice(api, 0, egg, "destroyed", "defense")
-	if want := []string{"deck:dragon_whelp:2:defense"}; !reflect.DeepEqual(api.summons, want) || api.offers != 0 {
-		t.Fatalf("summons %v offers %d", api.summons, api.offers)
+	if r.OnChoice(api, 0, egg, "destroyed", "skip"); api.offers != 0 || len(api.placed) != 0 {
+		t.Fatalf("skip offered %+v placed %v", api.offered, api.placed)
 	}
 	if l.text() != "" {
 		t.Fatalf("log %q", l.text())

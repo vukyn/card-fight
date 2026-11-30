@@ -5,7 +5,7 @@
 -- Step "pick" (public): summon / destroy / skip, each branch listed only while it can run.
 -- Summon branch: Goblin Queen's steps. "card" is private (it names hand cards) and opens whenever
 -- a slot is free, even with no Goblin in hand (then only skip), so opening it tells the opponent
--- nothing; then "slot:<id>" and "stance:<id>:<slot>".
+-- nothing; then the engine asks for the slot and the stance (WEB-023).
 -- Destroy branch: "sac" (public) picks the Goblin, "spell:<slot>" (public) picks the opponent's
 -- spell. Nothing is paid until the spell is chosen: the answer sacrifices the Goblin, then
 -- destroys the spell, so skipping or a dropped step costs nothing.
@@ -103,13 +103,6 @@ function choice_options(ctx)
       table.insert(opts, { id = "card:" .. c.id, label = c.name })
     end
     table.insert(opts, { id = "skip", label = "Bỏ qua" })
-  elseif step:match("^slot:") then
-    for _, free in ipairs(ctx.free_slots(ctx.owner)) do
-      table.insert(opts, { id = "slot:" .. free, label = "Ô " .. (free + 1) })
-    end
-  elseif step:match("^stance:") then
-    table.insert(opts, { id = "attack", label = "Tấn công" })
-    table.insert(opts, { id = "defense", label = "Phòng thủ" })
   end
   return opts
 end
@@ -134,13 +127,6 @@ function on_choice(ctx, id)
     end
   elseif step == "card" then
     local card = id:match("^card:(.+)$")
-    if card then ctx.offer{ step = "slot:" .. card } end
-  elseif step:match("^slot:") then
-    local card = step:match("^slot:(.+)$")
-    local slot = id:match("^slot:(%d+)$")
-    ctx.offer{ step = "stance:" .. card .. ":" .. slot }
-  elseif step:match("^stance:") then
-    local card, slot = step:match("^stance:(.+):(%d+)$")
-    ctx.summon_card("hand", card, tonumber(slot), id)
+    if card then ctx.summon_card("hand", card) end
   end
 end

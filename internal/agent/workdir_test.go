@@ -541,7 +541,7 @@ func TestPromptWolfGolem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Wolf Pup", "choose:attack:<ô>", "choose:defense:<ô>", "choose:skip", "Bỏ qua", "Stone Golem", "Rubble", "0/2", "Phòng thủ"} {
+	for _, s := range []string{"Wolf Pup", "choose:summon", "choose:skip", "Bỏ qua", "Stone Golem", "Rubble", "0/2", "Phòng thủ"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -561,7 +561,7 @@ func TestPromptReadyFactionCards(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Dragon Matriarch", "choose:hand:<ô>", "choose:deck:<ô>", "Từ tay, ô N", "Từ deck, ô N",
+		"Dragon Matriarch", "choose:hand", "choose:deck", "rồi engine hỏi ô",
 		"Fire Dragonkin", "Goblin Elder", "choose:slot:<ô>", "Forest Cleric", "Thornbush", "Forest Rain",
 		"Knight's Page", "Squire", "Cavalier", "mất 3 DEF",
 		"Dragon Scale Armor", "Dragon Heart", "Goblin Axe", "Goblin Rally", "Knighting Ceremony",
@@ -768,7 +768,7 @@ func TestPromptFactions(t *testing.T) {
 	}
 	prompt := string(md)
 	for _, s := range []string{
-		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ",
+		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng",
 		`{"faction": "goblin"}`, "quái Phe Goblin",
 	} {
 		if !strings.Contains(prompt, s) {
@@ -879,7 +879,45 @@ func TestPromptDragonTomb(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Dragon Tomb", "`choose:<id lá>`", "`choose:defense:<ô>`", "mộ của bạn có quái Phe Rồng"} {
+	for _, s := range []string{"Dragon Tomb", "`choose:<id lá>`", "engine hỏi ô và thế", "mộ của bạn có quái Phe Rồng"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
+// TestPromptBloodResurrection (EFX-055 card 6): the prompt names the Main 1 only gate, the lost
+// to_battle action, the public steps and the 5 HP price per revive.
+func TestPromptBloodResurrection(t *testing.T) {
+	m := newTestMatch(t, "m-blood-resurrection")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Blood Resurrection", "Main 1", "`to_battle` biến mất khỏi `legal`", "5 HP", "lá thứ hai là tuỳ chọn"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
+// TestPromptFortuneReading (EFX-055 card 11): the prompt names the three-card gate, that both
+// players see the three, the public decision ids and the shuffle.
+func TestPromptFortuneReading(t *testing.T) {
+	m := newTestMatch(t, "m-fortune-reading")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Fortune Reading", "ít nhất 3 lá", "cả hai người chơi", "`choose:top:<vị trí>`", "`choose:skip`", "xáo"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -953,5 +991,23 @@ func TestPromptTraps(t *testing.T) {
 	// A trap may now cancel the attack, so the prompt must not promise that it always goes on.
 	if strings.Contains(string(md), "Đòn tấn công vẫn diễn ra, chỉ với ATK thấp hơn") {
 		t.Error("CLAUDE.md still says every trapped attack goes on")
+	}
+}
+
+// WEB-023: the prompt explains the engine's public placement steps: window "place", the slot then the stance.
+func TestPromptPlacementWindow(t *testing.T) {
+	m := newTestMatch(t, "m-place")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"**Đặt quái bằng hiệu ứng**", "`\"place\"`", "`choose:slot:<ô>`", "`choose:attack`", "`choose:defense`", "không có `Bỏ qua`"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
 	}
 }

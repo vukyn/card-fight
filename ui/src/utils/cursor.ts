@@ -13,7 +13,14 @@ type Row = CursorPos["row"];
  */
 export type CursorMode =
 	| { kind: "browse" }
-	| { kind: "menu"; at: CursorPos; actions: Action[]; focusedIdx: number }
+	| {
+			kind: "menu";
+			at: CursorPos;
+			actions: Action[];
+			focusedIdx: number;
+			/** WEB-023: the stance pick of a hand summon, after its slot: the entries are that slot's summons, sent as is. */
+			pick?: { handIdx: number; slot: number; chosen?: number[]; slots: number[] };
+	  }
 	| { kind: "target"; attackerIdx: number; targets: CursorPos[]; idx: number }
 	| { kind: "slot"; handIdx: number; stance: string; slots: number[]; idx: number; menuAt: CursorPos; chosen?: number[] }
 	| {
@@ -114,15 +121,16 @@ export const isEnvActivation = (a: Action) => a.type === "activate" && a.id === 
 /**
  * The menu entries of one stop, in `legal` order. All attacks of one attacker collapse into a
  * single entry (its first attack), which opens target picking instead of being sent. Likewise
- * the summons of one hand card collapse into one entry per stance (its first summon), which
- * opens slot picking when there is more than one empty slot. The casts of one equip spell (one
+ * the summons of one hand card collapse into one entry (its first summon), which opens the
+ * sacrifice step (when it costs monsters), then the slot step (when more than one slot is empty),
+ * then the stance pick (WEB-023: slot first, then stance). The casts of one equip spell (one
  * per target monster) collapse into one entry, which opens the target step when there is more
  * than one target. A discard, a set or any other cast is one entry, sent as is.
  */
 export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 	switch (pos.row) {
 		case "hand": {
-			const stances = new Set<string>();
+			let summonSeen = false;
 			let equipSeen = false;
 			return legal.filter((a) => {
 				if (a.type === "cast" && a.field_idx >= 0) {
@@ -131,8 +139,8 @@ export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 					return true;
 				}
 				if (a.type === "discard" || a.type === "cast" || a.type === "set") return a.hand_idx === pos.idx;
-				if (a.type !== "summon" || a.hand_idx !== pos.idx || stances.has(a.stance)) return false;
-				stances.add(a.stance);
+				if (a.type !== "summon" || a.hand_idx !== pos.idx || summonSeen) return false;
+				summonSeen = true;
 				return true;
 			});
 		}
@@ -200,14 +208,32 @@ function sacrificeStep(handIdx: number, stance: string, menuAt: CursorPos, chose
 	};
 }
 
-/** The hand card's menu again, focused on the entry of `stance` (or the first entry). */
-function menuAtStance(at: CursorPos, stance: string, legal: Action[]): CursorState {
+/** The hand card's menu again, focused on its summon entry (or the first entry). */
+function menuAtStance(at: CursorPos, _stance: string, legal: Action[]): CursorState {
 	const actions = actionsAt(at, legal);
 	const focusedIdx = Math.max(
-		actions.findIndex((a) => a.type === "summon" && a.stance === stance),
+		actions.findIndex((a) => a.type === "summon"),
 		0,
 	);
 	return { pos: at, mode: { kind: "menu", at, actions, focusedIdx } };
+}
+
+/** Every summon of one hand card that lands in `slot`, either stance, keeping the sacrifice `chosen`. */
+function summonsAtSlot(handIdx: number, slot: number, chosen: number[] | undefined, legal: Action[]): Action[] {
+	return legal.filter(
+		(a) => a.type === "summon" && a.hand_idx === handIdx && a.field_idx === slot && (chosen === undefined || sameSlots(a.sacrifice, chosen)),
+	);
+}
+
+/**
+ * After the slot (WEB-023): the stance pick, a menu at the hand card with that slot's summons, or the
+ * summon itself when only one stance is legal. `slots` is the slot step to go back to (one slot: none).
+ */
+function afterSlot(handIdx: number, slot: number, chosen: number[] | undefined, slots: number[], menuAt: CursorPos, legal: Action[]): { state: CursorState; send?: string } | undefined {
+	const summons = summonsAtSlot(handIdx, slot, chosen, legal);
+	if (summons.length === 0) return undefined;
+	if (summons.length === 1) return { state: browse(menuAt), send: summons[0].id };
+	return { state: { pos: menuAt, mode: { kind: "menu", at: menuAt, actions: summons, focusedIdx: 0, pick: { handIdx, slot, chosen, slots } } } };
 }
 
 /** Nearest value of `stops` to `idx`; ties go to the lower one. */
@@ -310,6 +336,15 @@ export function cursorReducer(
 			return { state: { pos: moveBrowse(s.pos, e, viewStops), mode } };
 		}
 		case "menu": {
+			if (e === "esc" && mode.pick) {
+				const { handIdx, slot, chosen, slots } = mode.pick;
+				const stance = mode.actions[0]?.stance ?? "attack";
+				if (slots.length > 1) {
+					return { state: { pos: { row: "myField", idx: slot }, mode: { kind: "slot", handIdx, stance, slots, idx: Math.max(slots.indexOf(slot), 0), menuAt: mode.at, ...(chosen && { chosen }) } } };
+				}
+				if (chosen) return { state: sacrificeStep(handIdx, stance, mode.at, chosen, ctx.legal) ?? browse(anchor(mode.at, stops)) };
+				return { state: menuAtStance(mode.at, stance, ctx.legal) };
+			}
 			if (e === "esc") return { state: browse(mode.at) };
 			if (e === "up" || e === "down") {
 				const focusedIdx = Math.min(
@@ -324,14 +359,20 @@ export function cursorReducer(
 			// rather than send an action that is no longer legal.
 			const stale = { state: browse(anchor(mode.at, stops)) };
 			if (!action) return stale;
+			if (mode.pick) {
+				// The stance pick: its entries are final summons.
+				if (!ctx.legal.some((a) => a.id === action.id)) return stale;
+				return { state: browse(mode.at), send: action.id };
+			}
 			if (action.type === "summon") {
-				// The entry stands for every summon of its stance; the empty slots come from `legal`.
-				const summons = summonsOf(action.hand_idx, action.stance, ctx.legal);
+				// The entry stands for every summon of the card; slots and stances come from `legal` (WEB-023:
+				// sacrifice step, then slot step, then stance pick).
+				const summons = ctx.legal.filter((a) => a.type === "summon" && a.hand_idx === action.hand_idx);
 				if (summons.length === 0) return stale;
 				const sacrifice = sacrificeStep(action.hand_idx, action.stance, mode.at, [], ctx.legal);
 				if (sacrifice) return { state: sacrifice };
-				if (summons.length === 1) return { state: browse(mode.at), send: summons[0].id };
-				const slots = summons.map((a) => a.field_idx);
+				const slots = uniqueSorted(summons.map((a) => a.field_idx));
+				if (slots.length === 1) return afterSlot(action.hand_idx, slots[0], undefined, slots, mode.at, ctx.legal) ?? stale;
 				return {
 					state: {
 						pos: { row: "myField", idx: slots[0] },
@@ -400,8 +441,8 @@ export function cursorReducer(
 			// holds another and a complete choice can never grow into a bigger legal one.
 			const matching = summonsOf(mode.handIdx, mode.stance, ctx.legal).filter((a) => sameSlots(a.sacrifice, chosen));
 			if (matching.length === 0) return { state: next };
-			if (matching.length === 1) return { state: browse(mode.menuAt), send: matching[0].id };
 			const slots = uniqueSorted(matching.map((a) => a.field_idx));
+			if (slots.length === 1) return afterSlot(mode.handIdx, slots[0], chosen, slots, mode.menuAt, ctx.legal) ?? { state: next };
 			return {
 				state: {
 					pos: { row: "myField", idx: slots[0] },
@@ -432,12 +473,8 @@ export function cursorReducer(
 				return { state: { pos: { row: "myField", idx: mode.slots[idx] }, mode: { ...mode, idx } } };
 			}
 			if (e !== "enter") return { state: s };
-			// The step is a snapshot of `legal`, like a menu: a summon that left it is dropped.
-			const chosen = summonsOf(mode.handIdx, mode.stance, ctx.legal).find(
-				(a) => a.field_idx === mode.slots[mode.idx] && (mode.chosen === undefined || sameSlots(a.sacrifice, mode.chosen)),
-			);
-			if (!chosen) return { state: browse(anchor(mode.menuAt, stops)) };
-			return { state: browse(mode.menuAt), send: chosen.id };
+			// The step is a snapshot of `legal`, like a menu: a slot whose summons left it is dropped.
+			return afterSlot(mode.handIdx, mode.slots[mode.idx], mode.chosen, mode.slots, mode.menuAt, ctx.legal) ?? { state: browse(anchor(mode.menuAt, stops)) };
 		}
 	}
 }
@@ -445,7 +482,7 @@ export function cursorReducer(
 /** The `DuelTable` props (`cursor`, `menu`, `targeting`, `slotPicking`, `sacrificing`, `equipping`) for one cursor state. */
 export function toTableProps(s: CursorState): {
 	cursor: CursorPos;
-	menu?: { actions: Action[]; focusedIdx: number };
+	menu?: { actions: Action[]; focusedIdx: number; stancePick?: boolean };
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
 	slotPicking?: { slots: number[]; handIdx: number; stance: string; chosen?: number[] };
 	sacrificing?: { need: number; candidates: number[]; chosen: number[]; handIdx: number; stance: string };
@@ -462,7 +499,9 @@ export function toTableProps(s: CursorState): {
 		const { need, candidates, chosen, handIdx, stance } = mode;
 		return { cursor: s.pos, sacrificing: { need, candidates, chosen, handIdx, stance }, viewing: false };
 	}
-	if (mode.kind === "menu") return { cursor: mode.at, menu: { actions: mode.actions, focusedIdx: mode.focusedIdx }, viewing: false };
+	if (mode.kind === "menu") {
+		return { cursor: mode.at, menu: { actions: mode.actions, focusedIdx: mode.focusedIdx, ...(mode.pick && { stancePick: true }) }, viewing: false };
+	}
 	if (mode.kind === "target") {
 		return {
 			cursor: s.pos,
