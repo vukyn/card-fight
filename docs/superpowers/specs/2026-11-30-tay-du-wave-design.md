@@ -20,7 +20,7 @@ plus the faction itself, so the second MYT faction is playable. The art is alrea
 
 - **White Dragon Horse / Bạch Long Mã:** deferred to `EFX-056` (its Hiện diện names Tang Sanzang, not built).
   The TODO counts "20 … 3 partly" become 19.
-- The parts of three cards that need other engine items (they print only the part that works; their text grows
+- The parts of two cards that need other engine items (they print only the part that works; their text grows
   when the item lands, `TODO.md` `CRD-016`):
   - Taishang Laojun: the summon search for Lò Luyện Đan (`EFX-058`);
   - 72 Transformations: the extra Monkey Clone (`EFX-070`).
