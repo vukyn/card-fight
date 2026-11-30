@@ -48,7 +48,7 @@ func TestTayDuTextMatchesData(t *testing.T) {
 		"sun_wukong": {"Sun Wukong", "Tôn Ngộ Không", "sun_wukong.lua", []eff{
 			{cards.TriggerPerTurn, "Đặt 1 token {card:monkey_clone_token} vào ô trống.", "Place 1 {card:monkey_clone_token} token on an empty slot."}}},
 		"zhu_bajie": {"Zhu Bajie", "Trư Bát Giới", "zhu_bajie.lua", []eff{
-			{cards.TriggerTurnEnd, "Nếu quái này không tấn công lượt này, hồi 2 HP.", "If this monster did not attack this turn, heal 2 HP."}}},
+			{cards.TriggerTurnEnd, "Nếu lượt này không tấn công, hồi 2 HP.", "If it did not attack this turn, heal 2 HP."}}},
 		"sha_wujing": {"Sha Wujing", "Sa Tăng", "sha_wujing.lua", []eff{
 			{cards.TriggerDestroyed, "Rút 1 lá.", "Draw 1 card."}}},
 		"erlang_shen": {"Erlang Shen", "Nhị Lang Thần", "erlang_shen.lua", []eff{

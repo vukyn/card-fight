@@ -1290,8 +1290,8 @@ cards:
       script: sealing_rune.lua
       list:
         - trigger: opp_effect
-          text: "nếu đó là hiệu ứng của một quái, vô hiệu hiệu ứng đó."
-          text_en: "if it is a monster's effect, negate that effect."
+          text: "nếu đó là quái, vô hiệu hoá."
+          text_en: "if it is a monster, negate it."
     printings:
       - style: normal
         image: sealing_rune.webp
@@ -1317,10 +1317,13 @@ cards:
     printings:
       - style: normal
         image: guardian_veil.webp
+        focus_y: 80
       - style: foil
         image: guardian_veil.webp
+        focus_y: 80
       - style: fullart
         image: guardian_veil.webp
+        focus_y: 80
   - id: warding_charm
     no: 65
     name: Warding Charm

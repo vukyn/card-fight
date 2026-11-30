@@ -23,7 +23,7 @@ func TestLacHongWaveData(t *testing.T) {
 	cases := map[string]want{
 		"lac_viet_warrior":    {1, 4, 2, "common", "", ""},
 		"coconut_boy":         {2, 0, 4, "common", "Rút 1 lá.", ""},
-		"mai_an_tiem":         {3, 1, 3, "common", "Nếu quái này không tấn công lượt này, rút 1 lá.", ""},
+		"mai_an_tiem":         {3, 1, 3, "common", "Nếu lượt này không tấn công, rút 1 lá.", ""},
 		"square_rice_cake":    {4, 0, 0, "common", "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu.", engine.CardTypeSpell},
 		"hung_kings_offering": {5, 0, 0, "rare", "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá.", engine.CardTypeSpell},
 	}

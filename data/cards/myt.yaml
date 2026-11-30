@@ -50,8 +50,8 @@ cards:
       script: mai_an_tiem.lua
       list:
         - trigger: turn_end
-          text: "Nếu quái này không tấn công lượt này, rút 1 lá."
-          text_en: "If this monster did not attack this turn, draw 1 card."
+          text: "Nếu lượt này không tấn công, rút 1 lá."
+          text_en: "If it did not attack this turn, draw 1 card."
     printings:
       - style: normal
         image: mai_an_tiem.webp
@@ -235,8 +235,8 @@ cards:
       script: zhu_bajie.lua
       list:
         - trigger: turn_end
-          text: "Nếu quái này không tấn công lượt này, hồi 2 HP."
-          text_en: "If this monster did not attack this turn, heal 2 HP."
+          text: "Nếu lượt này không tấn công, hồi 2 HP."
+          text_en: "If it did not attack this turn, heal 2 HP."
     printings:
       - style: normal
         image: zhu_bajie.webp

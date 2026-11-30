@@ -20,7 +20,7 @@ Khi vẽ lại, giữ các đặc điểm:
 Fantasy trading card illustration of "Guardian Veil", a sacred protective barrier in a high-fantasy world. A shimmering dome of translucent golden light, woven with glowing runic sigils, rises over a small group of battered warriors and creatures: a knight, a goblin and a young dragon huddled together. A massive enemy blade and a burst of crimson fire strike the dome from outside and shatter into sparks against it, leaving the defenders untouched. Ancient stone ruins and a stormy violet sky behind, fragments of light drifting like falling petals. Steadfast, holy, defiant mood. The glowing dome is the clear focus, centered and filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.
 ```
 
-**Ghi chú:** Lần đầu đạt.
+**Ghi chú:** Lần đầu đạt. Nhân vật nằm ở nửa dưới ảnh nên mọi printing đặt `focus_y: 80` (2026-11-30): khung mặc định 20% cắt mất hiệp sĩ, chỉ còn trời.
 
 ## Đã thay
 
