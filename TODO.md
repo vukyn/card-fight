@@ -89,7 +89,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-061` | open | Equip triggers on attach, and an equip that grants Bay (Voi Chín Ngà..., Ngựa Sắt) |
 | `EFX-062` | open | A continuous spell with counters, its own per-turn activation and direct damage; one copy per field (Nỏ Thần, Thần Kim Quy, Mị Châu, An Dương Vương) |
 | `EFX-063` | open | Show a player's face-down cards to the opponent (Mị Châu; Hoả Nhãn Kim Tinh) |
-| `EFX-064` | open | A trap that destroys one monster by effect (Lời Hẹn Ước; Táo Độc; Thiên La Địa Võng against Bay, which also needs `flying` on `ctx.event.attacker`); the effect-destroy path exists since `EFX-055` (v30) |
+| `EFX-064` | done | A trap window when an own monster is destroyed in battle (`ally_battle_destroyed`) and trap results that destroy a monster by effect (`destroy = "killer"` / `"attacker"`), `flying` on `ctx.event.attacker` (Lua API v38), closed 2026-11-30; Lời Hẹn Ước (MYT 10); Táo Độc and Thiên La Địa Võng ship with `CRD-017` / `CRD-016` |
 | `EFX-065` | open | Put a card that is not in the deck into the hand (Lang Liêu makes a Bánh Chưng) |
 | `EFX-066` | open | Shuffle a graveyard card back into the deck (Đền Hùng) |
 | `EFX-067` | open | A monster's own Khi bị tấn công: redirect the attack to another own monster (Chú Cuội) |
@@ -122,10 +122,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
-| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 9 shipped (`CRD-015`, `EFX-059`), the other 25 wait on `EFX-056`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30) |
-| `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 16 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-064`, `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
+| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 10 shipped (`CRD-015`, `EFX-059`, `EFX-064`), the other 24 wait on `EFX-056`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30) |
+| `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 16 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 20 buildable today, 3 of them partly (`CRD-016`), the rest wait on `EFX-056`, `EFX-058`..`EFX-060`, `EFX-062`..`EFX-064`, `EFX-068`..`EFX-071`, `EFX-073` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 20 buildable today, 3 of them partly (`CRD-016`), the rest wait on `EFX-056`, `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | open | First Tây Du wave, the 20 cards today's engine can build (3 partly) and the `tay_du` faction |
@@ -313,10 +313,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-063` **A face-down card is never shown to the opponent before it fires or leaves.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Mị Châu (Trên sân): the opponent sees her owner's face-down cards. ⚠️ It touches the hidden-information invariant (`RUL-012` redaction points, `TestTrapFaceDownNoLeakToAgent`): the reveal must be an explicit, logged, public state of that card, never a side door. Unmeasured; nothing designed beyond this line.
       → `internal/engine` (`View`, `ViewEvents`), `internal/mcpserver`, CLAUDE.md **Hidden information**.
-
-- [ ] `EFX-064` **A trap cannot destroy a monster.**
-      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Lời Hẹn Ước: khi quái của bạn bị phá trong chiến đấu, quái đã phá nó cũng bị phá. Needs a trap trigger on an own monster's battle destroy and a single-target effect destroy; the effect-destroy path (`destroyByEffect`, Arcane Ward's immunity) exists since `EFX-055` (Lua API v30). Unmeasured; nothing designed beyond this line.
-      → `internal/engine` (trap windows, `resolveAttack`), `internal/effects`.
 
 - [ ] `EFX-065` **No effect puts a card that is not in a deck into a hand.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Lang Liêu (Khi được Triệu hồi thường): thêm 1 lá Bánh Chưng vào tay. A created card is not owned in the collection; it must vanish (not reach the graveyard?) or go to the graveyard like any card: to decide. Unmeasured; nothing designed beyond this line.
