@@ -74,3 +74,25 @@ func TestReviewPromptIsEnglish(t *testing.T) {
 		t.Errorf("review prompt does not ask for English lessons:\n%s", review)
 	}
 }
+
+// TestPromptLessonsLanguageAndTurnOne (AGT-016): the prompt tells the agent that old lessons may be
+// Vietnamese while it writes English, and states the no-`to_battle` rule in one clear sentence.
+func TestPromptLessonsLanguageAndTurnOne(t *testing.T) {
+	m := newTestMatch(t, "m-lessons-lang")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"Lessons written before may be in Vietnamese; read them, but write in English.",
+		"**Turn 1 of the game has no `to_battle` (nor does any turn once you have cast Blood Resurrection in it).**",
+	} {
+		if !strings.Contains(string(md), want) {
+			t.Errorf("prompt missing %q", want)
+		}
+	}
+}

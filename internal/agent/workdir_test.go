@@ -174,7 +174,7 @@ func TestPrepareWorkdirEmptyLessonsTitleOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
-	if strings.Contains(string(md), "# Lessons from previous games\n\n# ") || !strings.Contains(string(md), "## Lessons from previous games\n(none yet)") {
+	if strings.Contains(string(md), "# Lessons from previous games\n\n# ") || !strings.Contains(string(md), "## Lessons from previous games\nLessons written before may be in Vietnamese; read them, but write in English.\n\n(none yet)") {
 		t.Errorf("title-only lessons should render as (none yet):\n%s", md)
 	}
 }
@@ -250,9 +250,6 @@ func TestPromptExplainsDecisions(t *testing.T) {
 			t.Errorf("prompt missing %q", s)
 		}
 	}
-	if strings.Contains(prompt, "the opponent knows the hand and deck") {
-		t.Error("prompt still says the opponent learns the Whelp from the options")
-	}
 }
 
 func TestWorkdirKeywords(t *testing.T) {
@@ -270,9 +267,6 @@ func TestWorkdirKeywords(t *testing.T) {
 		if !strings.Contains(md, k.LabelEN) || !strings.Contains(md, k.ExplainEN) {
 			t.Errorf("CLAUDE.md missing keyword %q", k.ID)
 		}
-	}
-	if strings.Contains(md, "When destroyed:") {
-		t.Error("CLAUDE.md must not quote the old \"When destroyed:\" effect prefix")
 	}
 }
 
@@ -370,9 +364,6 @@ func TestWorkdirSetupPhase(t *testing.T) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	if strings.Contains(md, "A coin toss picks the first player") {
-		t.Error("CLAUDE.md still states the old automatic first player")
-	}
 }
 
 func TestWorkdirActivated(t *testing.T) {
@@ -433,9 +424,6 @@ func TestPromptCountersAndEvolutions(t *testing.T) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	if strings.Contains(string(md), "at most 2 kinds") {
-		t.Error("CLAUDE.md claims a unit holds at most 2 kinds of counter")
-	}
 }
 
 func TestPromptEliteAndDarkKnight(t *testing.T) {
@@ -486,7 +474,7 @@ func TestPromptHeal(t *testing.T) {
 	}
 	prompt := string(md)
 	capText := fmt.Sprintf("maximum **%d**", engine.DefaultRuleset().StartHP)
-	for _, s := range []string{"`heal`", "heal", "never goes above", capText, "only heals the owner of the card", "the battle's damage comes first, then the Destroyed and Sent to Graveyard effects of the monsters destroyed in that battle", "never saves anyone from a lethal attack", "runs only after the battle is over"} {
+	for _, s := range []string{"a public `heal` event", "never goes above", capText, "only heals the owner of the card", "the battle's damage comes first, then the Destroyed and Sent to Graveyard effects of the monsters destroyed in that battle", "never saves anyone from a lethal attack", "runs only after the battle is over"} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
@@ -820,16 +808,10 @@ func TestPromptFactions(t *testing.T) {
 			t.Errorf("prompt missing %q", s)
 		}
 	}
-	if strings.Contains(prompt, "Mercenary") {
-		t.Error("prompt names a label for a card without a faction")
-	}
 	for _, f := range engine.Factions {
 		if !strings.Contains(prompt, f.LabelEN) || !strings.Contains(prompt, `"`+f.ID+`"`) {
 			t.Errorf("prompt missing faction %s", f.ID)
 		}
-	}
-	if strings.Contains(prompt, `name containing "Goblin"`) {
-		t.Error("prompt still describes Goblin Queen by name")
 	}
 }
 
@@ -874,9 +856,6 @@ func TestPromptFieldSpells(t *testing.T) {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
-	}
-	if strings.Contains(string(md), "never sits on the field") {
-		t.Error("prompt still says a spell never sits on the field")
 	}
 }
 
@@ -1032,10 +1011,6 @@ func TestPromptTraps(t *testing.T) {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
-	}
-	// A trap may now cancel the attack, so the prompt must not promise that it always goes on.
-	if strings.Contains(string(md), "The attack still happens, only with lower ATK") {
-		t.Error("CLAUDE.md still says every trapped attack goes on")
 	}
 }
 

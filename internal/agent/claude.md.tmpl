@@ -19,7 +19,7 @@ is English too; card names are their English names.
 - A turn has 5 phases in order: `draw → main1 → battle → main2 → end`. The current phase is in `view.phase`.
 - **Draw** (the engine runs it): draw 1 card. An empty deck when you must draw → you lose at once (deck-out).
   {{if .Rules.FirstPlayerDrawsTurn1}}**The first player also draws in turn 1.**{{else}}**The first player does not draw in turn 1.**{{end}} Then on to Main 1 automatically.
-- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `set:*`, `to_battle` (enter Battle), `end_turn`. **Turn 1 of the game has no `to_battle` (and neither does a turn after you used Blood Resurrection in it).**
+- **Main 1**: `summon:*`, `stance:*`, `activate:*`, `cast:*`, `set:*`, `to_battle` (enter Battle), `end_turn`. **Turn 1 of the game has no `to_battle` (nor does any turn once you have cast Blood Resurrection in it).**
 - **Battle**: `attack:*`, `end_battle` (on to Main 2), `end_turn`.
   - Attacker: a card on your field, in Attack stance, that has not attacked this turn. Each card attacks at most once.
     {{if .Rules.SummonedCanAttack}}**A card just summoned in Attack stance can attack right away**{{else}}**A card just summoned cannot attack in that turn**{{end}} (turn 1 has no Battle).
@@ -264,4 +264,6 @@ There is no `end_turn` tool (nor `mcp__cardfight__end_turn`). Always call `play(
 {{.Strategy}}
 
 ## Lessons from previous games
+Lessons written before may be in Vietnamese; read them, but write in English.
+
 {{.Lessons}}
