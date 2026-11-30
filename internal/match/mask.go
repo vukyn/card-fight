@@ -2,13 +2,17 @@ package match
 
 import (
 	"bytes"
+	"cmp"
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/kuery/text"
 )
 
 // HiddenMark replaces a hidden card's name in text the human reads (AGT-010).
@@ -52,7 +56,7 @@ func (m *Match) maskLocked(text string, forced ...engine.Card) string {
 		return text
 	}
 	hidden, public := hiddenAndPublic(v)
-	return maskCards(text, hidden, public, forced)
+	return maskCards(text, hidden, public, forced, m.namesVI)
 }
 
 // hiddenAndPublic lists the cards in the agent's hand and face-down zones, and every card the
@@ -86,7 +90,8 @@ func hiddenAndPublic(v engine.PlayerView) (hidden, public []engine.Card) {
 // maskCards masks the full name and the id of every hidden card that is not also public, every
 // forced card's name and id regardless, then every distinctive word of those names: at least
 // minMaskedWord letters, not generic, and not a word of any public name.
-func maskCards(text string, hidden, public, forced []engine.Card) string {
+func maskCards(text string, hidden, public, forced []engine.Card, namesVI map[string]string) string {
+	text = strings.ReplaceAll(text, "\x00", "") // NUL delimits the placeholders below
 	publicNames, publicIDs, publicWords := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, c := range public {
 		publicNames[strings.ToLower(c.Name)] = true
@@ -125,6 +130,12 @@ func maskCards(text string, hidden, public, forced []engine.Card) string {
 		forcedNames[strings.ToLower(strings.TrimSpace(c.Name))] = true
 	}
 	var kept []string
+	// Public Vietnamese names are set aside the same way, before the English pass can touch them.
+	for _, sp := range publicVISpans(text, public, forced, namesVI) {
+		r := []rune(text)
+		kept = append(kept, string(r[sp[0]:sp[1]]))
+		text = string(slices.Concat(r[:sp[0]], []rune("\x00"+strconv.Itoa(len(kept)-1)+"\x00"), r[sp[1]:]))
+	}
 	for name := range publicNames {
 		if name == "" || forcedNames[name] {
 			continue
@@ -134,6 +145,10 @@ func maskCards(text string, hidden, public, forced []engine.Card) string {
 			return "\x00" + strconv.Itoa(len(kept)-1) + "\x00"
 		})
 	}
+	// The Vietnamese pass runs after both set-asides and before the English token and word
+	// passes, which would otherwise break a name_vi sharing a word with an English name ("Mai"
+	// in "Mai An Tiêm"). The placeholders stand, and NUL is not a word rune, so no match crosses one.
+	text = maskVietnamese(text, hidden, public, forced, namesVI)
 	slices.SortFunc(tokens, func(a, b string) int { return len(b) - len(a) })
 	for _, s := range tokens {
 		text = wordPattern(s).ReplaceAllLiteralString(text, HiddenMark)
@@ -145,6 +160,141 @@ func maskCards(text string, hidden, public, forced []engine.Card) string {
 		text = strings.Replace(text, "\x00"+strconv.Itoa(i)+"\x00", m, 1)
 	}
 	return text
+}
+
+// SetNamesVI stores the id -> Vietnamese name table the mask also hides. It is set once before
+// play starts; a nil or empty table means English-only masking.
+func (m *Match) SetNamesVI(names map[string]string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.namesVI = maps.Clone(names)
+}
+
+// foldRunes folds s one rune at a time (diacritics stripped, lowercased), so the result has
+// exactly one rune per input rune and its offsets match the original text.
+func foldRunes(s string) []rune {
+	out := make([]rune, 0, len(s))
+	for _, r := range s {
+		if f := []rune(text.FoldVN(string(r))); len(f) == 1 {
+			out = append(out, f[0])
+		} else {
+			out = append(out, unicode.ToLower(r))
+		}
+	}
+	return out
+}
+
+func isWordRune(r rune) bool {
+	return unicode.IsLetter(r) || unicode.IsNumber(r)
+}
+
+// viFind lists the whole-token matches of the folded name that touch no blocked rune.
+func viFind(orig, folded []rune, name string, blocked []bool) [][2]int {
+	n := []rune(name)
+	var spans [][2]int
+	for i := 0; i+len(n) <= len(folded); i++ {
+		if !slices.Equal(folded[i:i+len(n)], n) {
+			continue
+		}
+		if i > 0 && isWordRune(orig[i-1]) || i+len(n) < len(orig) && isWordRune(orig[i+len(n)]) {
+			continue
+		}
+		if slices.Contains(blocked[i:i+len(n)], true) {
+			continue
+		}
+		spans = append(spans, [2]int{i, i + len(n)})
+		i += len(n) - 1
+	}
+	return spans
+}
+
+func viBlock(blocked []bool, spans [][2]int) {
+	for _, sp := range spans {
+		for k := sp[0]; k < sp[1]; k++ {
+			blocked[k] = true
+		}
+	}
+}
+
+// viLonger orders folded names longest first, ties by string, so output is deterministic.
+func viLonger(a, b string) int {
+	return cmp.Or(utf8.RuneCountInString(b)-utf8.RuneCountInString(a), cmp.Compare(a, b))
+}
+
+// viNames folds the Vietnamese names of cards into a set (empty names dropped).
+func viNames(cards []engine.Card, namesVI map[string]string) map[string]bool {
+	out := map[string]bool{}
+	for _, c := range cards {
+		if n := string(foldRunes(strings.TrimSpace(namesVI[c.ID]))); n != "" {
+			out[n] = true
+		}
+	}
+	return out
+}
+
+// publicVISpans returns the rune spans of in holding a public card's Vietnamese name (a forced
+// card's name is never set aside), longer names first, sorted right to left.
+func publicVISpans(in string, public, forced []engine.Card, namesVI map[string]string) [][2]int {
+	if len(namesVI) == 0 {
+		return nil
+	}
+	forcedNames := viNames(forced, namesVI)
+	var names []string
+	for n := range viNames(public, namesVI) {
+		if !forcedNames[n] {
+			names = append(names, n)
+		}
+	}
+	slices.SortFunc(names, viLonger)
+	orig, folded := []rune(in), foldRunes(in)
+	blocked := make([]bool, len(orig))
+	var spans [][2]int
+	for _, n := range names {
+		found := viFind(orig, folded, n, blocked)
+		viBlock(blocked, found)
+		spans = append(spans, found...)
+	}
+	slices.SortFunc(spans, func(a, b [2]int) int { return b[0] - a[0] })
+	return spans
+}
+
+// maskVietnamese hides the full Vietnamese names of hidden and forced cards, matched on folded
+// text (case and diacritics ignored) as whole tokens. A public card's name is set aside first,
+// and longer names win over shorter ones.
+func maskVietnamese(in string, hidden, public, forced []engine.Card, namesVI map[string]string) string {
+	if len(namesVI) == 0 {
+		return in
+	}
+	publicNames, forcedNames := viNames(public, namesVI), viNames(forced, namesVI)
+	var targets []string
+	for n := range viNames(hidden, namesVI) {
+		if !publicNames[n] {
+			targets = append(targets, n)
+		}
+	}
+	for n := range forcedNames {
+		if !slices.Contains(targets, n) {
+			targets = append(targets, n)
+		}
+	}
+	if len(targets) == 0 {
+		return in
+	}
+	orig, folded := []rune(in), foldRunes(in)
+	blocked := make([]bool, len(orig))
+	viBlock(blocked, publicVISpans(in, public, forced, namesVI))
+	slices.SortFunc(targets, viLonger)
+	var masks [][2]int
+	for _, n := range targets {
+		spans := viFind(orig, folded, n, blocked)
+		viBlock(blocked, spans)
+		masks = append(masks, spans...)
+	}
+	slices.SortFunc(masks, func(a, b [2]int) int { return b[0] - a[0] })
+	for _, sp := range masks { // right to left keeps the earlier indexes valid
+		orig = slices.Concat(orig[:sp[0]], []rune(HiddenMark), orig[sp[1]:])
+	}
+	return string(orig)
 }
 
 // remaskLocked re-masks, against the state now, every reason that still hides a name (AGT-013):
@@ -189,6 +339,7 @@ func (m *Match) currentMaskLocked() func(text string, forced []engine.Card) stri
 		return func(text string, _ []engine.Card) string { return text }
 	}
 	hidden, public := hiddenAndPublic(v)
+	namesVI := m.namesVI
 	hiddenIDs := map[string]bool{} // the agent's hand and face-down cards: a set card before and after its set
 	for _, c := range hidden {
 		hiddenIDs[c.ID] = true
@@ -203,7 +354,7 @@ func (m *Match) currentMaskLocked() func(text string, forced []engine.Card) stri
 				still = append(still, c)
 			}
 		}
-		return maskCards(text, hidden, public, still)
+		return maskCards(text, hidden, public, still, namesVI)
 	}
 }
 

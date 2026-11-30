@@ -138,7 +138,7 @@ func TestHiddenFaceDownWithEmptyHand(t *testing.T) {
 
 // TestMaskCardsIDs (review C1, M3): a hidden card's id is masked as a whole token too.
 func TestMaskCardsIDs(t *testing.T) {
-	if got := maskCards("card vine_trap ở ô 2", []engine.Card{maskVine}, nil, nil); got != "card [lá ẩn] ở ô 2" {
+	if got := maskCards("card vine_trap ở ô 2", []engine.Card{maskVine}, nil, nil, nil); got != "card [lá ẩn] ở ô 2" {
 		t.Fatalf("got %q", got)
 	}
 }
@@ -152,7 +152,7 @@ func TestMaskCardsKeepsGameWords(t *testing.T) {
 		"Mage chờ":              "[lá ẩn] chờ",
 		"giữ Battle Mage":       "giữ [lá ẩn]",
 	} {
-		if got := maskCards(in, []engine.Card{mage}, nil, nil); got != want {
+		if got := maskCards(in, []engine.Card{mage}, nil, nil, nil); got != want {
 			t.Errorf("maskCards(%q) = %q, want %q", in, got, want)
 		}
 	}
@@ -161,10 +161,10 @@ func TestMaskCardsKeepsGameWords(t *testing.T) {
 // TestMaskCardsForcedOverPublic (review I2): the card a set: reason sets face down is masked even
 // when another copy is public; without forcing, a public name stays readable.
 func TestMaskCardsForcedOverPublic(t *testing.T) {
-	if got := maskCards("úp Vine Trap", []engine.Card{maskVine}, []engine.Card{maskVine}, nil); got != "úp Vine Trap" {
+	if got := maskCards("úp Vine Trap", []engine.Card{maskVine}, []engine.Card{maskVine}, nil, nil); got != "úp Vine Trap" {
 		t.Fatalf("unforced public copy masked: %q", got)
 	}
-	if got := maskCards("úp Vine Trap", []engine.Card{maskVine}, []engine.Card{maskVine}, []engine.Card{maskVine}); got != "úp [lá ẩn]" {
+	if got := maskCards("úp Vine Trap", []engine.Card{maskVine}, []engine.Card{maskVine}, []engine.Card{maskVine}, nil); got != "úp [lá ẩn]" {
 		t.Fatalf("forced: %q", got)
 	}
 }
@@ -268,7 +268,192 @@ func TestMaskHiddenOffAfterGameOver(t *testing.T) {
 func TestMaskCardsKeepsLongerPublicName(t *testing.T) {
 	slime := engine.Card{ID: "slime", Name: "Slime"}
 	baby := engine.Card{ID: "slime_token", Name: "Baby Slime"}
-	if got, want := maskCards("Baby Slime chết, Slime chờ", []engine.Card{slime}, []engine.Card{baby}, nil), "Baby Slime chết, [lá ẩn] chờ"; got != want {
+	if got, want := maskCards("Baby Slime chết, Slime chờ", []engine.Card{slime}, []engine.Card{baby}, nil, nil), "Baby Slime chết, [lá ẩn] chờ"; got != want {
 		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+// Vietnamese full-name masking (name_vi).
+var (
+	viPromise = engine.Card{ID: "promise", Name: "Promise", Type: engine.CardTypeTrap}
+	viTable   = map[string]string{"promise": "Lời Hẹn Ước", "rising_mountain": "Núi Dâng", "slime": "Slime", "baby_slime": "Slime Con"}
+)
+
+func viMask(text string, hidden, public, forced []engine.Card) string {
+	return maskCards(text, hidden, public, forced, viTable)
+}
+
+func TestMaskCardsVietnameseName(t *testing.T) {
+	got := viMask("Úp Lời Hẹn Ước chờ đòn", []engine.Card{viPromise}, nil, nil)
+	if want := "Úp [lá ẩn] chờ đòn"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestMaskCardsVietnameseNameFolded(t *testing.T) {
+	for in, want := range map[string]string{
+		"loi hen uoc":  "[lá ẩn]",
+		"LỜI HẸN ƯỚC":  "[lá ẩn]",
+		"Lời hẹn ước!": "[lá ẩn]!",
+	} {
+		if got := viMask(in, []engine.Card{viPromise}, nil, nil); got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestMaskCardsVietnameseBoundary(t *testing.T) {
+	h := []engine.Card{viPromise}
+	for in, want := range map[string]string{
+		"Lời Hẹn Ướcx":    "Lời Hẹn Ướcx",
+		"(Lời Hẹn Ước)":   "([lá ẩn])",
+		"Ước Lời Hẹn Ước": "Ước [lá ẩn]",
+		"x_Lời Hẹn Ước_y": "x_[lá ẩn]_y",
+	} {
+		if got := viMask(in, h, nil, nil); got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
+		}
+	}
+	rising := engine.Card{ID: "rising_mountain", Name: "Rising Mountain"}
+	for in, want := range map[string]string{
+		"núi dâng":     "[lá ẩn]",
+		"gọi Núi Dâng": "gọi [lá ẩn]",
+	} {
+		if got := viMask(in, []engine.Card{rising}, nil, nil); got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestMaskCardsVietnamesePublicKept(t *testing.T) {
+	gel := engine.Card{ID: "slime", Name: "Slime"}
+	baby := engine.Card{ID: "baby_slime", Name: "Baby Slime"}
+	if got := viMask("Slime Con chặn", []engine.Card{gel}, []engine.Card{baby}, nil); got != "Slime Con chặn" {
+		t.Errorf("public name masked: %q", got)
+	}
+	if got := viMask("Slime chặn", []engine.Card{gel}, []engine.Card{baby}, nil); got != "[lá ẩn] chặn" {
+		t.Errorf("hidden name kept: %q", got)
+	}
+	twin := engine.Card{ID: "gel_twin", Name: "Twin"}
+	table := map[string]string{"slime": "Slime", "gel_twin": "Slime"}
+	if got := maskCards("Slime chặn", []engine.Card{gel}, []engine.Card{twin}, nil, table); got != "Slime chặn" {
+		t.Errorf("name shared with a public card masked: %q", got)
+	}
+}
+
+func TestMaskCardsVietnameseForced(t *testing.T) {
+	got := viMask("úp Lời Hẹn Ước", nil, []engine.Card{viPromise}, []engine.Card{viPromise})
+	if got != "úp [lá ẩn]" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestMaskCardsNoTableUnchanged(t *testing.T) {
+	in := "Promise và Lời Hẹn Ước"
+	h := []engine.Card{viPromise}
+	english := maskCards(in, h, nil, nil, nil)
+	if english != "[lá ẩn] và Lời Hẹn Ước" {
+		t.Fatalf("english only: %q", english)
+	}
+	if got := maskCards(in, h, nil, nil, map[string]string{}); got != english {
+		t.Fatalf("empty table: %q", got)
+	}
+}
+
+func TestMaskCardsVietnameseOddRunes(t *testing.T) {
+	in := "😀 ß U\u031b Lời Hẹn Ước 😀ß"
+	got := viMask(in, []engine.Card{viPromise}, nil, nil)
+	if want := "😀 ß U\u031b [lá ẩn] 😀ß"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestMaskHiddenUsesNamesVI(t *testing.T) {
+	rules := engine.DefaultRuleset()
+	rules.StartHand, rules.MaxHand, rules.DeckSize = 5, 7, 8
+	deck := []engine.Card{viPromise, maskPad, maskPad, maskPad, maskPad, maskPad, maskPad, maskPad}
+	var m *Match
+	for seed := int64(1); seed < 3000 && m == nil; seed++ {
+		g, err := engine.New(rules, [2][]engine.Card{slices.Clone(deck), slices.Clone(deck)}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		cand, err := New("m-vi", g, g.Current(), filepath.Join(t.TempDir(), "run"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		mustPlay(t, cand, cand.Human, "end_turn")
+		if handIdx(cand, cand.Agent, "promise") >= 0 {
+			m = cand
+		} else {
+			cand.Close()
+		}
+	}
+	if m == nil {
+		t.Fatal("no seed gives the agent a Promise")
+	}
+	t.Cleanup(func() { m.Close() })
+	m.SetNamesVI(map[string]string{"promise": "Lời Hẹn Ước"})
+	if got := m.MaskHidden("giữ Lời Hẹn Ước"); got != "giữ [lá ẩn]" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestMaskCardsVietnameseTieOrderDeterministic(t *testing.T) {
+	table := map[string]string{"a": "Núi Cao", "b": "Núi Dâng"}
+	h := []engine.Card{{ID: "a", Name: "Aa"}, {ID: "b", Name: "Bb"}}
+	for i := 0; i < 20; i++ {
+		if got := maskCards("Núi Cao Núi Dâng", h, nil, nil, table); got != "[lá ẩn] [lá ẩn]" {
+			t.Fatalf("got %q", got)
+		}
+	}
+}
+
+func TestSetNamesVICopiesTable(t *testing.T) {
+	m := maskMatch(t)
+	table := map[string]string{"elf_archer": "Cung Thủ"}
+	m.SetNamesVI(table)
+	table["elf_archer"] = "Khác"
+	if got := m.MaskHidden("Cung Thủ"); got != "[lá ẩn]" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestMaskCardsVietnameseKeepsPublicEnglishName(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	baby := engine.Card{ID: "baby_slime", Name: "Baby Slime"}
+	h, pub := []engine.Card{slime}, []engine.Card{baby}
+	if got, want := maskCards("Baby Slime và Slime Con và slime", h, pub, nil, viTable), "Baby Slime và Slime Con và [lá ẩn]"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if got := maskCards("Baby Slime tấn công", h, pub, nil, viTable); got != "Baby Slime tấn công" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestMaskCardsNULInputKeepsKeptText(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	baby := engine.Card{ID: "baby_slime", Name: "Baby Slime"}
+	got := maskCards("a\x000\x00b Slime Con Baby Slime", []engine.Card{slime}, []engine.Card{baby}, nil, viTable)
+	if want := "a0b Slime Con Baby Slime"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestMaskCardsVietnameseBeforeEnglishWords(t *testing.T) {
+	mai := engine.Card{ID: "mai_an_tiem", Name: "Mai An Tiem"}
+	table := map[string]string{"mai_an_tiem": "Mai An Tiêm"}
+	if got, want := maskCards("Úp Mai An Tiêm ngay", []engine.Card{mai}, nil, nil, table), "Úp [lá ẩn] ngay"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestMaskCardsVietnameseTokenNameKept(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	token := engine.Card{ID: "slime_token", Name: "Slime Token"}
+	table := map[string]string{"slime": "Slime", "slime_token": "Slime Con"}
+	if got := maskCards("Slime Con chặn", []engine.Card{slime}, []engine.Card{token}, nil, table); got != "Slime Con chặn" {
+		t.Fatalf("got %q", got)
 	}
 }

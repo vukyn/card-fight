@@ -128,6 +128,8 @@ type Match struct {
 	agentCount int         // agent panel items published so far
 	agentItems []agentItem // published items that still hide a name (AGT-013)
 
+	namesVI map[string]string // id -> Vietnamese name, masked like the English one (SetNamesVI)
+
 	mcpToken string // per-match secret the agent sends on /mcp/{id}; never logged
 
 	chat      []ChatLine

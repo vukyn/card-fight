@@ -150,7 +150,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-014` | done | The panel item of a `set:` tool_use masks the card being set even when a copy of its name is public, closed 2026-11-29 |
 | `AGT-015` | open | Re-masking compiles regexps for every masked panel item after every play (unmeasured) |
 | `AGT-016` | open | The agent's card names and texts stay English and Vietnamese-structured as today; the player's card language setting does not reach the agent |
-| `AGT-017` | open | The hidden-card mask leaves a hidden card's `name_vi` readable, so a Vietnamese name in a `set:` reason reaches the human while the trap is face down (unmeasured) |
+| `AGT-017` | done | The hidden-card mask also hides a hidden card's whole `name_vi` (diacritic- and case-insensitive), wired from the server's meta, closed 2026-11-30 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -460,10 +460,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `AGT-016` **The agent's card language is not a setting: the agent reads English names and the Vietnamese-structured effect text it always read.**
       Raised 2026-11-30 out of `WEB-025`. `WEB-025` changes only what the player sees; `engine.Card.Name`, `Effect.Text`, `Card.Text` and every keyword label stay byte-identical for the agent (the `TestAgentTextUnchanged` golden). **To decide:** whether the agent should read the `text_en` of each card (placeholders already resolve to English names), and what that does to its prompt, `agent/strategy.md` and the lessons it wrote against the Vietnamese wording. A change moves the golden on purpose, so it needs an owner decision first.
       → `internal/cards` (engine copies), `internal/agent` (prompt template), `agent/strategy.md`.
-
-- [ ] `AGT-017` **The hidden-card mask hides a card's English name and id but not its `name_vi`, while the agent prompt names some cards in Vietnamese.**
-      Raised 2026-11-30 in the `EFX-064` final review. `match.MaskHidden` (`AGT-010`) masks each hidden card's full name, id and distinctive name words, never `name_vi`; the prompt names some cards in Vietnamese (Lời Hẹn Ước, Núi Dâng), so a Vietnamese name in a `set:` reason reaches the human unmasked while the trap is face down. Unmeasured: no recorded match has been checked for it, and nothing is designed. To decide first: whether the mask should also cover `name_vi` (and its words), or whether the prompt should stop naming cards in Vietnamese.
-      → `internal/match/mask.go`, `internal/agent` (prompt template).
 
 - [ ] `WEB-026` **The UI is English only where `WEB-025` put it: card names and card text. Everything else stays Vietnamese.**
       Raised 2026-11-30 out of `WEB-025` (owner scope: cards first). Still Vietnamese by design: UI chrome, log sentences, the type/kind line, status pills, the "Chỉ Triệu hồi thường" chip, HowToPlay. Also Vietnamese-structured inside English card text: the cost-line connective words ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice keyword's English explanation example.
