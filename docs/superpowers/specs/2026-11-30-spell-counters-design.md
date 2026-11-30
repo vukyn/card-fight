@@ -55,7 +55,9 @@ the four cards differ in every step, which is what scripts are for.
 
 Allowed in a continuous spell's `on_turn_start` / `on_turn_end` / `on_activate` / its choice hooks:
 - `ctx.counter(kind)` (read, own zone), `ctx.add_counter(kind)` (own zone, +1 to its max), and
-  `ctx.use_counter(kind)` (−1, returns false when 0; only `on_activate` / `on_choice`).
+  `ctx.use_counter(kind)` (−1, returns false when 0; only `on_activate` / `on_choice` / the zone's
+  `cost`; owner decision 2026-11-30: a counter spent in `cost` stays spent when the activation is
+  negated, like every chain cost).
 - `ctx.set_counter(kind, n)` (`on_activate` / `on_choice` of `per_turn` only; 0..max), for "về 1".
 - `ctx.damage(n)` and `ctx.heal(n)` as today (now also in these hooks); `damage` n up to 99 when
   called from a spell zone hook (Nỏ Thần can reach 5 + 4 = 9 today; cap 99 keeps it simple).
@@ -71,10 +73,10 @@ Allowed in a continuous spell's `on_turn_start` / `on_turn_end` / `on_activate` 
 
 | no | id | name / name_vi | type | data | effects |
 |---|---|---|---|---|---|
-| 38 | `divine_crossbow` | Divine Crossbow / Nỏ Thần | continuous spell, epic, Lạc Hồng | no `turns`, `one_per_field`, `counters_start: {bolt: 1}`, `normal`+`foil`+`fullart`, text "Không hết hạn; chỉ 1 Nỏ Thần trên sân của bạn." | `turn_start` "+1 Lẫy (tối đa 5)."; `per_turn` "gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1." — gate: Lẫy ≥ 1; damage = Lẫy + 2 × (own units named "An Duong Vuong" or "My Chau"); then `set_counter(bolt, 1)` |
-| 39 | `golden_turtle` | Golden Turtle / Thần Kim Quy | monster, rare, 2/5, Lạc Hồng, `taunt` | `normal`+`foil` | `per_turn` "+1 Lẫy cho Nỏ Thần của bạn." — gate: `spell_counter("Divine Crossbow", "bolt")` between 1 and 4 (a Nỏ Thần exists and is below 5) |
-| 40 | `an_duong_vuong` | An Duong Vuong / An Dương Vương | monster, legendary, 6/6, Hiến tế 2, Lạc Hồng | `normal`+`foil`+`fullart` | `on_field` "Nỏ Thần gây thêm 2 sát thương." (hook returns 0: the bonus is read by Nỏ Thần); `destroyed` "Triệu hồi ĐB Thần Kim Quy từ deck." (`summon_card("deck", "golden_turtle")`, engine placement) |
-| 41 | `alchemy_furnace` | Alchemy Furnace / Lò Luyện Đan | continuous spell, epic, Tây Du | `turns: 3`, `normal`+`foil`+`fullart` | `turn_end` "+1 Kim Đan (tối đa 3)."; `per_turn` "dùng 1 Kim Đan: hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt." — gate: Kim Đan ≥ 1; public step `heal` / `atk` (no skip; `atk` only with an own unit), `atk` then a public `slot:<n>` pick over own units (tokens included), `boost(slot, {atk = 2, lasts = "turn"})` |
+| 39 | `divine_crossbow` | Divine Crossbow / Nỏ Thần | continuous spell, epic, Lạc Hồng | no `turns`, `one_per_field`, `counters_start: {bolt: 1}`, `normal`+`foil`+`fullart`, text "Không hết hạn; chỉ 1 Nỏ Thần trên sân của bạn." | `turn_start` "+1 Lẫy (tối đa 5)."; `per_turn` "gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1." — gate: Lẫy ≥ 1; damage = Lẫy + 2 × (own units named "An Duong Vuong" or "My Chau"); then `set_counter(bolt, 1)` |
+| 40 | `golden_turtle` | Golden Turtle / Thần Kim Quy | monster, rare, 2/5, Lạc Hồng, `taunt` | `normal`+`foil` | `per_turn` "+1 Lẫy cho Nỏ Thần của bạn." — gate: `spell_counter("Divine Crossbow", "bolt")` between 1 and 4 (a Nỏ Thần exists and is below 5) |
+| 41 | `an_duong_vuong` | An Duong Vuong / An Dương Vương | monster, legendary, 6/6, Hiến tế 2, Lạc Hồng | `normal`+`foil`+`fullart` | `on_field` "Nỏ Thần gây thêm 2 sát thương." (hook returns 0: the bonus is read by Nỏ Thần); `destroyed` "Triệu hồi ĐB Thần Kim Quy từ deck." (`summon_card("deck", "golden_turtle")`, engine placement) |
+| 42 | `alchemy_furnace` | Alchemy Furnace / Lò Luyện Đan | continuous spell, epic, Tây Du | `turns: 3`, `normal`+`foil`+`fullart` | `turn_end` "+1 Kim Đan (tối đa 3)."; `per_turn` "dùng 1 Kim Đan: hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt." — gate: Kim Đan ≥ 1; `cost(ctx)` spends the Kim Đan (`use_counter("elixir")`); public step `heal` / `atk` (no skip; `atk` only with an own unit), `atk` then a public `slot:<n>` pick over own units (tokens included), `boost(slot, {atk = 2, lasts = "turn"})` |
 
 Art: owner-made, prompts in § Art prompts; no art = the loader logs until it lands.
 

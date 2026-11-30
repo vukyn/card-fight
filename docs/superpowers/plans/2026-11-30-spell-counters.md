@@ -19,7 +19,7 @@
 - `activate:zone:<n>`: owner's Main 1 / Main 2, no decision open, once per turn per zone, optional `can_activate`; a chain link (`RUL-018`).
 - Continuous spell with effects: triggers only `turn_start`, `turn_end`, `per_turn`; `turns` optional (absent = never expires); no lasting data needed. Without effects: old rules unchanged.
 - `one_per_field: true` blocks a cast while the caster's own zones hold the same id. `counters_start` only on a continuous spell with effects.
-- Lua API v45 (v43 = AGT-016, v44 = EFX-071). Cards MYT 38-41 exactly as the spec table (texts verbatim). Nỏ Thần enters with 1 Lẫy (owner).
+- Lua API v45 (v43 = AGT-016, v44 = EFX-071). Cards MYT 39-42 exactly as the spec table (texts verbatim). Nỏ Thần enters with 1 Lẫy (owner).
 - Hidden info: nothing new is hidden; zone counters are public. Determinism: no RNG.
 - ⚠️ Another branch (`AGT-016`, English agent prompt) rewrites `internal/agent/claude.md.tmpl`; keep prompt edits to one paragraph.
 - Commit trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; stage explicit paths; never commit `agent/lessons.md` or `.superpowers/`.
@@ -70,7 +70,7 @@
 
 ### Task 5: Four cards
 
-**Files:** `data/cards/myt.yaml` (MYT 38-41), scripts `data/cards/effects/{divine_crossbow,golden_turtle,an_duong_vuong,alchemy_furnace}.lua`, pins (pool 102 → 106, Lạc Hồng / Tây Du test rows, prompt counts), golden regen (diff = four cards), `make faction-docs`, `data/cards/art/<id>.md` records with the spec's prompts (status "chưa vẽ"; no image yet; printings name `<id>.webp`); tests `internal/effects/spell_counter_cards_test.go`, `internal/mcpserver/spell_counter_cards_test.go`.
+**Files:** `data/cards/myt.yaml` (MYT 39-42), scripts `data/cards/effects/{divine_crossbow,golden_turtle,an_duong_vuong,alchemy_furnace}.lua`, pins (pool 102 → 106, Lạc Hồng / Tây Du test rows, prompt counts), golden regen (diff = four cards), `make faction-docs`, `data/cards/art/<id>.md` records with the spec's prompts (status "chưa vẽ"; no image yet; printings name `<id>.webp`); tests `internal/effects/spell_counter_cards_test.go`, `internal/mcpserver/spell_counter_cards_test.go`.
 
 - [ ] Step 1: failing tests `TestSpellCounterCardsTextMatchesData`, `TestCrossbowEntersWithOneBolt`, `TestCrossbowTurnStartAddsUpToFive`, `TestCrossbowFiresAndResets`, `TestCrossbowBonusFromKingAndMyChau` (fake unit named "My Chau"), `TestCrossbowOnePerField`, `TestCrossbowLethalShot`, `TestTurtleAddsBolt` (gate false without Nỏ Thần / at 5), `TestAnDuongVuongSummonsTurtleFromDeck`, `TestFurnaceTurnEndAddsElixir`, `TestFurnaceHealOrBoost`, `TestFurnaceExpiresAfterThreeTurns`, mcpserver `TestZoneCountersInAgentView`.
 - [ ] Step 2-5: RED, data + scripts + pins, PASS, commit `feat(cards): Divine Crossbow, Golden Turtle, An Duong Vuong, Alchemy Furnace (EFX-062)`.
