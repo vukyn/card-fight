@@ -6,7 +6,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
-import { cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect, type PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { EffectsLayer } from "./EffectsLayer";
 
@@ -106,8 +106,6 @@ export interface DuelTableProps {
 	/** A click on a graveyard pile: opens that player's graveyard viewer. */
 	onOpenGraveyard?: (owner: "me" | "opponent") => void;
 }
-
-const ALL_PANELS: Record<PanelId, boolean> = { bubble: true, agent: true, chat: true, log: true };
 
 /**
  * The side panel's always-visible top row: `Cách chơi`, `Ván mới` and `Cài đặt`, each shown when its
@@ -371,7 +369,7 @@ export function DuelTable({
 	onNewGame,
 	onHelp,
 	onSettings,
-	panels = ALL_PANELS,
+	panels = DEFAULT_SETTINGS.panels,
 	onOpenGraveyard,
 }: DuelTableProps) {
 	const rootRef = useRef<HTMLDivElement>(null);

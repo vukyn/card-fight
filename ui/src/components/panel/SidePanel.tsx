@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Stack } from "@chakra-ui/react";
-import type { PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, type PanelId } from "@/utils";
 
 export interface SidePanelProps {
 	/** An always-visible row at the top (Cách chơi, Ván mới, Cài đặt); none when absent. */
@@ -15,14 +15,12 @@ export interface SidePanelProps {
 	panels?: Record<PanelId, boolean>;
 }
 
-const ALL_PANELS: Record<PanelId, boolean> = { bubble: true, agent: true, chat: true, log: true };
-
 /**
  * The right-hand column: the action row, card detail, then the reason bubble, the agent, the chat
  * and the log. A hidden block is not rendered at all, so the blocks left take its room.
  * `data-native-keys`: its buttons keep their own Enter/Space (see `useDuelKeys`).
  */
-export function SidePanel({ actions, detail, bubble, agent, chat, log, panels = ALL_PANELS }: SidePanelProps) {
+export function SidePanel({ actions, detail, bubble, agent, chat, log, panels = DEFAULT_SETTINGS.panels }: SidePanelProps) {
 	return (
 		<Stack as="aside" data-native-keys aria-label="Bảng bên phải" gap="3" w="72" minW="72" minH="full" p="3" bg="blackAlpha.500">
 			{actions}
