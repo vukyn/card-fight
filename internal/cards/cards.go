@@ -206,6 +206,9 @@ type cardYAML struct {
 	Equip           *equipYAML      `yaml:"equip"`
 	Environment     *envYAML        `yaml:"environment"`
 	Continuous      *continuousYAML `yaml:"continuous"`
+	// OnePerField and CountersStart belong to a continuous spell with effects (EFX-062).
+	OnePerField   bool           `yaml:"one_per_field"`
+	CountersStart map[string]int `yaml:"counters_start"`
 }
 
 // continuousYAML is a continuous spell's `continuous:` (RUL-015); pointers tell an absent key from 0.
@@ -542,7 +545,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					if e.Trigger == TriggerOppTurnStart && !env {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for environments only", f, c.ID, e.Trigger)
 					}
-					if env {
+					if spell && c.Spell == engine.SpellContinuous {
+						if !slices.Contains(continuousTriggers, e.Trigger) {
+							return nil, nil, nil, fmt.Errorf("%s: card %q is a continuous spell and its effects may only use %s, not %q", f, c.ID, strings.Join(continuousTriggers, ", "), e.Trigger)
+						}
+					} else if env {
 						if e.Trigger != TriggerPerTurn && e.Trigger != TriggerTurnStart && e.Trigger != TriggerOppTurnStart {
 							return nil, nil, nil, fmt.Errorf("%s: card %q is an environment spell and its effects may only use trigger %q, %q or %q, not %q", f, c.ID, TriggerPerTurn, TriggerTurnStart, TriggerOppTurnStart, e.Trigger)
 						}
@@ -786,6 +793,9 @@ func checkSpellKind(f string, c cardYAML) error {
 // keys belong to field spells only, which carry data and text; only an environment may carry
 // effects (per_turn).
 func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
+	if (c.OnePerField || c.CountersStart != nil) && (c.Spell != engine.SpellContinuous || c.Effects == nil) {
+		return fmt.Errorf("%s: card %q has one_per_field or counters_start but is not a continuous spell with effects", f, c.ID)
+	}
 	field := c.Spell == engine.SpellEquip || c.Spell == engine.SpellEnvironment || c.Spell == engine.SpellContinuous
 	switch {
 	case c.Equip != nil && c.Spell != engine.SpellEquip:
@@ -801,7 +811,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		return nil
 	}
 	// An environment may carry a per_turn effect, an equip one equip_destroyed effect (EFX-048).
-	if c.Effects != nil && c.Spell != engine.SpellEnvironment && c.Spell != engine.SpellEquip {
+	if c.Effects != nil && c.Spell != engine.SpellEnvironment && c.Spell != engine.SpellEquip && c.Spell != engine.SpellContinuous {
 		return fmt.Errorf("%s: card %q is a %s spell and cannot have effects", f, c.ID, c.Spell)
 	}
 	text := strings.TrimSpace(c.Text)
@@ -899,6 +909,9 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 // spell expires at the End of T, before the opponent's turn (RUL-017).
 func parseContinuous(f string, c cardYAML, card *engine.Card) error {
 	k := c.Continuous
+	if c.Effects != nil {
+		return parseContinuousEffects(f, c, card)
+	}
 	if k == nil || k.Turns == nil || k.LockOpponentAttacks == nil || !*k.LockOpponentAttacks {
 		return fmt.Errorf("%s: card %q is a continuous spell and needs continuous: {turns, lock_opponent_attacks: true}", f, c.ID)
 	}
@@ -911,6 +924,53 @@ func parseContinuous(f string, c cardYAML, card *engine.Card) error {
 			return fmt.Errorf("%s: card %q continuous.upkeep_hp %d out of range 1-%d", f, c.ID, v, maxUpkeepHP)
 		}
 		card.Continuous.UpkeepHP = *k.UpkeepHP
+	}
+	return nil
+}
+
+// continuousTriggers are the only triggers a continuous spell's effects may use (EFX-062).
+var continuousTriggers = []string{TriggerTurnStart, TriggerTurnEnd, TriggerPerTurn}
+
+// zoneCounterKinds are the counter kinds a spell's zone may carry (EFX-062).
+var zoneCounterKinds = []string{"bolt", "elixir"}
+
+// parseContinuousEffects fills a continuous spell that carries effects: `continuous:` is optional
+// and needs no lasting data; an absent turns means the spell never expires. It also reads
+// one_per_field and counters_start (kinds in zoneCounterKinds, each 1..the kind's max).
+func parseContinuousEffects(f string, c cardYAML, card *engine.Card) error {
+	if k := c.Continuous; k != nil {
+		if k.Turns != nil {
+			if v := *k.Turns; v < 1 || v > maxContinuousTurns {
+				return fmt.Errorf("%s: card %q continuous.turns %d out of range 1-%d", f, c.ID, v, maxContinuousTurns)
+			}
+			card.Continuous.Turns = *k.Turns
+		}
+		if k.UpkeepHP != nil {
+			if v := *k.UpkeepHP; v < 1 || v > maxUpkeepHP {
+				return fmt.Errorf("%s: card %q continuous.upkeep_hp %d out of range 1-%d", f, c.ID, v, maxUpkeepHP)
+			}
+			card.Continuous.UpkeepHP = *k.UpkeepHP
+		}
+		card.Continuous.LockOpponentAttacks = k.LockOpponentAttacks != nil && *k.LockOpponentAttacks
+	}
+	card.OnePerField = c.OnePerField
+	for kind, n := range c.CountersStart {
+		if !slices.Contains(zoneCounterKinds, kind) {
+			return fmt.Errorf("%s: card %q counters_start kind %q must be one of %s", f, c.ID, kind, strings.Join(zoneCounterKinds, ", "))
+		}
+		maxCount := 0
+		for _, ck := range engine.CounterKinds {
+			if ck.ID == kind {
+				maxCount = ck.Max
+			}
+		}
+		if n < 1 || n > maxCount {
+			return fmt.Errorf("%s: card %q counters_start %s %d out of range 1-%d", f, c.ID, kind, n, maxCount)
+		}
+		if card.CountersStart == nil {
+			card.CountersStart = map[string]int{}
+		}
+		card.CountersStart[kind] = n
 	}
 	return nil
 }
