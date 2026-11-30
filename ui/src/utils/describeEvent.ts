@@ -1,6 +1,7 @@
 import type { Decision, GameEvent, Keyword, PlayerId } from "@/types";
 import { COUNTER_LABEL, PHASE_LABEL } from "@/consts";
 import { effectLine } from "./effectLine";
+import { modDuration } from "./unitMods";
 
 export type SegmentKind = "plain" | "card" | "me" | "opponent" | "damage" | "heal";
 
@@ -104,6 +105,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// Slots are shown 1-based.
 			return line(who, plain(" summon "), name, ...(e.from === "grave" ? [plain(" từ mộ")] : []), ...(e.slot !== undefined ? [plain(` vào ô ${e.slot + 1}`)] : []), ...detail(" ("));
 		case "change_stance":
+			// An effect's stance change (EFX-059) always goes to defense and carries no stance in `detail`.
+			if (e.detail === "effect") return line(name, plain(" chuyển sang thế Phòng thủ (hiệu ứng)"));
 			return line(who, plain(" đổi "), name, plain(` sang ${e.detail ?? ""}`));
 		case "attack":
 			return line(
@@ -150,7 +153,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			if (e.zone) return line(name, plain(` ${mine ? "của bạn" : "của Claude"} bị phá`));
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
 		case "buff":
-			return line(name, plain(` được +${e.amount ?? 0} ATK`));
+			return line(name, plain(` được +${e.amount ?? 0} ${e.detail === "def" ? "DEF" : "ATK"}${e.until_turn !== undefined ? ` (${modDuration(e.until_turn, e.turn)})` : ""}`));
 		case "counter":
 			// `detail` is the counter kind, `amount` the new count.
 			return line(name, plain(`: +1 counter ${COUNTER_LABEL[e.detail ?? ""] ?? e.detail ?? ""} (${e.amount ?? 0})`));

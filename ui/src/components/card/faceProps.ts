@@ -14,6 +14,8 @@ export interface FaceProps {
 	size: CardSize;
 	/** ATK a unit gained from effects (display only): the table face adds it, the detail face shows it beside the base. */
 	atkBonus?: number;
+	/** DEF a unit gained from effects, shown like `atkBonus` (EFX-059). */
+	defBonus?: number;
 	/** Keyword catalogue the card's cost, self-destruct and trigger are looked up in; without it the rules show plain labels. */
 	keywords?: Keyword[];
 	/** Faction catalogue for the faction names in the cost; without it the id shows. */

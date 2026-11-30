@@ -119,6 +119,13 @@ export interface Counter {
   count: number;
 }
 
+/** A timed ATK/DEF change on a unit; active through `until_turn` (EFX-059). */
+export interface UnitMod {
+  atk?: number;
+  def?: number;
+  until_turn: number;
+}
+
 export interface Unit {
   card: Card;
   stance: Stance;
@@ -140,6 +147,13 @@ export interface Unit {
   /** Trên sân ATK bonus, computed by the server from the field for this view. Absent when 0.
    * Effective ATK = `card.atk` + `atk_bonus` + `atk_aura`, max 99 (see `unitBonus`). */
   atk_aura?: number;
+  /** DEF gained by effects (EFX-059); kept while the unit stays on the field. Absent when 0. */
+  def_bonus?: number;
+  /** Active timed DEF, computed by the server for this view. Absent when 0.
+   * Effective DEF = `card.def` + `def_bonus` + `def_aura` (see `unitDefBonus`). */
+  def_aura?: number;
+  /** Active timed ATK/DEF changes (their ATK is already inside `atk_aura`, their DEF inside `def_aura`); absent when none. */
+  mods?: UnitMod[];
   /** Counters on this unit; absent when it has none. */
   counters?: Counter[];
   /** Extra attacks the unit may make this turn; absent when 0. */
@@ -289,6 +303,8 @@ export interface GameEvent {
   target_slot?: number;
   /** `attack` events: what a trap changed the attacker's ATK by for this battle (negative); absent when 0. */
   attacker_mod?: number;
+  /** `buff` events of a timed change: the last turn it is active (EFX-059); absent for a permanent one. */
+  until_turn?: number;
   reason?: string;
 }
 

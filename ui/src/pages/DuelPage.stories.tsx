@@ -1070,6 +1070,42 @@ export const BindingRootsLock: Story = {
 };
 
 /**
+ * You cast Fifty Up, Fifty Down on your Knight (EFX-059): the mountain pick switches it to Defense with +3 DEF until
+ * the end of the opponent's turn. The log names the DEF buff with its duration and the effect's stance change; the
+ * slot shows the DEF pill, the Defense stance and the detail note "+3 DEF (đến hết lượt đối thủ)".
+ */
+export const FiftyMountainsFiftySea: Story = {
+	play: async ({ canvasElement }) => {
+		const spell: Card = { id: "fifty_mountains_fifty_sea", name: "Fifty Up, Fifty Down", atk: 0, def: 0, type: "spell", spell: "instant", faction: "lac_hong", effects: [{ trigger: "cast", text: "Chia quái của bạn làm 2 nhóm: nhóm lên non chuyển thế Phòng thủ, +3 DEF đến hết lượt đối thủ; nhóm xuống biển +2 ATK lượt này." }] };
+		const knight = afterSummon.me.field[2]!;
+		const buffed: PlayerView = {
+			...afterSummon,
+			me: { ...afterSummon.me, field: withSlot(afterSummon.me.field, 2, { ...knight, stance: "defense", def_aura: 3, mods: [{ def: 3, until_turn: afterSummon.turn + 1 }] }) },
+		};
+		await connect(snapshot(afterSummon, []));
+		step(
+			[
+				ev(90, { type: "cast", card: spell, detail: "instant" }),
+				ev(91, { type: "effect", detail: "cast", card: spell }),
+				ev(92, { type: "change_stance", card: knight.card, slot: 2, detail: "effect" }),
+				ev(93, { type: "buff", card: knight.card, slot: 2, amount: 3, detail: "def", until_turn: afterSummon.turn + 1 }),
+			],
+			buffed,
+			[],
+		);
+		await userEvent.keyboard(" ");
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Knight chuyển sang thế Phòng thủ (hiệu ứng)"));
+		await waitFor(() => expect(log).toHaveTextContent("Knight được +3 DEF (đến hết lượt đối thủ)"));
+		const slot = canvasElement.querySelector<HTMLElement>('[data-region="myField"] [data-zone="2"]')!;
+		await waitFor(() => expect(slot.querySelector("[data-def-bonus]")?.textContent).toBe("+3"));
+		// Pointing at the slot puts its timed changes in the detail panel's note.
+		await userEvent.hover(slot);
+		await waitFor(() => expect(canvasElement.querySelector("[data-card-detail]")).toHaveTextContent("+3 DEF (đến hết lượt đối thủ)"));
+	},
+};
+
+/**
  * Claude's Forest Labyrinth (RUL-015, EFX-046): the cast puts it in Claude's zone 0 with a "3 lượt" pill
  * and locks your side (every unit of yours shows "Bị trói"); its upkeep then shows as a cost line
  * naming the card, and its expiry as "hết hạn", after which your side is free again.

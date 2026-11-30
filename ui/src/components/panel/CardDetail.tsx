@@ -12,6 +12,8 @@ export interface CardDetailProps {
 	note?: string;
 	/** ATK the unit gained from effects, when the card is a field unit (display only). */
 	atkBonus?: number;
+	/** DEF the unit gained from effects (display only). */
+	defBonus?: number;
 	/** Counters on the unit (display only). */
 	counters?: Counter[];
 	/** Extra attacks the unit has this turn (display only). */
@@ -26,7 +28,7 @@ export interface CardDetailProps {
  * The card under the cursor at reading size, with its collector's code (a token says `Token` instead)
  * and, for a spell or trap, its type in words; a hint when there is none.
  */
-export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, keywords, factions }: CardDetailProps) {
+export function CardDetail({ card, art, note, atkBonus, defBonus, counters, extraAttacks, keywords, factions }: CardDetailProps) {
 	if (!card) {
 		return (
 			<Flex data-card-detail align="center" justify="center" minH="40" px="4" textAlign="center">
@@ -45,7 +47,7 @@ export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, 
 	return (
 		<Stack data-card-detail gap="2" align="center">
 			<Box w="full" maxW="56">
-				<CardFace card={card} image={art?.image} focusY={art?.focusY} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} keywords={keywords} factions={factions} />
+				<CardFace card={card} image={art?.image} focusY={art?.focusY} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} defBonus={defBonus} keywords={keywords} factions={factions} />
 			</Box>
 			{/* A token has no collector's code and no rarity: its line just says what it is. */}
 			{collectorLine && (

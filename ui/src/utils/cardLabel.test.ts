@@ -18,6 +18,10 @@ describe("cardLabel", () => {
 		expect(cardLabel(wolf, undefined, 0)).toBe("Wolf, ATK 5 DEF 2");
 	});
 
+	it("reads the effective DEF and the bonus", () => {
+		expect(cardLabel(wolf, "defense", 0, 3)).toBe("Wolf, ATK 5 DEF 5, cộng 3 DEF, phòng thủ");
+	});
+
 	it("says a token is a token, so it is never heard as a real card", () => {
 		const token = { id: "slime_token", name: "Baby Slime", atk: 1, def: 1, token: true };
 		expect(cardLabel(token, "attack")).toBe("Baby Slime (token), ATK 1 DEF 1, tấn công");

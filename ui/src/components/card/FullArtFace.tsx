@@ -49,7 +49,7 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
  * shape (arched top / cut corners, the tone showing around it) and a thin tone strip in place of the
  * stat chips.
  */
-export function FullArtFace({ card, image, focusY, rarity, size, atkBonus, keywords, factions }: FaceProps) {
+export function FullArtFace({ card, image, focusY, rarity, size, atkBonus, defBonus, keywords, factions }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -135,7 +135,7 @@ export function FullArtFace({ card, image, focusY, rarity, size, atkBonus, keywo
 							<StatValue label="ATK" value={card.atk} size={size} bonus={atkBonus} />
 						</Box>
 						<Box as="span" px={spec.chipX} rounded={spec.chipRadius} bg="fullart.def">
-							<StatValue label="DEF" value={card.def} size={size} />
+							<StatValue label="DEF" value={card.def} size={size} bonus={defBonus} />
 						</Box>
 					</Flex>
 				)}
