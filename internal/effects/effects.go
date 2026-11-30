@@ -99,6 +99,7 @@ var triggerHooks = map[string]string{
 type Runner struct {
 	scripts map[string]script // card id -> its script
 	tokens  map[string]cards.Token
+	known   map[string]bool // card and token ids an option's card may name; nil = unchecked
 	logf    func(format string, args ...any)
 
 	// on_field runs on every ATK read, so its errors are rate-limited per card: now is the
@@ -143,6 +144,13 @@ type script struct {
 // tokens are the cards summon_token may place, by id; nil means none.
 func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.Token) (*Runner, error) {
 	r := &Runner{scripts: map[string]script{}, tokens: tokens, logf: log.Printf, now: time.Now}
+	r.known = make(map[string]bool, len(meta)+len(tokens))
+	for id := range meta {
+		r.known[id] = true
+	}
+	for id := range tokens {
+		r.known[id] = true
+	}
 	ids := make([]string, 0, len(meta))
 	for id, m := range meta {
 		if m.Effects != nil {
@@ -875,12 +883,29 @@ func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card
 	}
 	if err == nil && len(opts) > 0 {
 		err = engine.ValidateOptions(opts)
+		if err == nil {
+			err = r.checkOptionCards(opts)
+		}
 	}
 	if err != nil {
 		r.logErr(card, s, hookOptions, err)
 		return nil
 	}
 	return opts
+}
+
+// checkOptionCards refuses an option whose card is not a known card or token id, so the UI
+// is never asked to show a face that does not exist. A Runner without a known set skips it.
+func (r *Runner) checkOptionCards(opts []engine.ChoiceOption) error {
+	if r.known == nil {
+		return nil
+	}
+	for _, o := range opts {
+		if o.Card != "" && !r.known[o.Card] {
+			return fmt.Errorf("option %q: card %q is not a known card or token", o.ID, o.Card)
+		}
+	}
+	return nil
 }
 
 // OnChoice runs on_choice with the chosen id. A script error or the deadline stops it;
@@ -947,7 +972,7 @@ func (r *Runner) call(s script, hook string, nret int, mkArgs func(*lua.LState) 
 }
 
 // readOptions converts choice_options' result, an array of {id = string, label = string},
-// into options. The engine's rules on ids and labels are checked by the caller.
+// (plus an optional card = string) into options. The engine's rules on ids and labels are checked by the caller.
 func readOptions(v lua.LValue) ([]engine.ChoiceOption, error) {
 	t, ok := v.(*lua.LTable)
 	if !ok {
@@ -968,7 +993,15 @@ func readOptions(v lua.LValue) ([]engine.ChoiceOption, error) {
 		if !okID || !okLabel {
 			return nil, fmt.Errorf("option %d: id and label must be strings", i)
 		}
-		opts = append(opts, engine.ChoiceOption{ID: string(id), Label: string(label)})
+		option := engine.ChoiceOption{ID: string(id), Label: string(label)}
+		if cv := e.RawGetString("card"); cv != lua.LNil {
+			card, okCard := cv.(lua.LString)
+			if !okCard {
+				return nil, fmt.Errorf("option %d: card must be a string, got %s", i, cv.Type().String())
+			}
+			option.Card = string(card)
+		}
+		opts = append(opts, option)
 	}
 	return opts, nil
 }
