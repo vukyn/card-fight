@@ -376,9 +376,13 @@ func TestRisingMountainControl(t *testing.T) {
 // changes nothing: Hitter (5) still destroys it.
 func TestRisingMountainAttackStanceNoChange(t *testing.T) {
 	g := risingDuel(t, wallCard, "attack")
+	hp := g.View(1).Me.HP
 	fireRising(t, g, "attack:0:1")
 	if u := g.View(1).Me.Field[1]; u != nil {
 		t.Fatalf("attack-stance wall %+v survived", u)
+	}
+	if got := g.View(1).Me.HP; got != hp-(5-wallCard.ATK) {
+		t.Fatalf("HP %d, want %d: battle by ATK 5 vs 1, no +3 anywhere", got, hp-(5-wallCard.ATK))
 	}
 }
 
@@ -433,5 +437,73 @@ func TestRisingMountainScript(t *testing.T) {
 	}
 	if got := r.OnTrigger(&recAPI{}, 1, trap, onSon); !reflect.DeepEqual(got, engine.TrapResult{Cancel: true}) {
 		t.Fatalf("on Son Tinh: %+v", got)
+	}
+}
+
+// TestFiftyStaleStepResolvesToNextOccupied: when the asked slot is empty as its step opens, the
+// step is asked of the next occupied slot (options and answer alike) instead of dropping the offer.
+func TestFiftyStaleStepResolvesToNextOccupied(t *testing.T) {
+	pool, r := loadReal(t)
+	fifty := pool["fifty_mountains_fifty_sea"]
+	api := &recAPI{turn: 5, step: "u:1", ownField: fiftyField(0, 2)}
+	want := []engine.ChoiceOption{{ID: "up", Label: "UnitC (ô 3): Lên non"}, {ID: "sea", Label: "UnitC (ô 3): Xuống biển"}}
+	if got := r.ChoiceOptions(api, 0, fifty, cards.TriggerCast); !reflect.DeepEqual(got, want) {
+		t.Fatalf("options %+v, want %+v", got, want)
+	}
+	r.OnChoice(api, 0, fifty, cards.TriggerCast, "sea")
+	if !slices.Equal(api.boosts, [][4]int{{2, 2, 0, 5}}) || len(api.offered) != 0 {
+		t.Fatalf("boosts %v offers %+v, want slot 2 boosted and no next step", api.boosts, api.offered)
+	}
+	api.step = "u:3"
+	if got := r.ChoiceOptions(api, 0, fifty, cards.TriggerCast); len(got) != 0 {
+		t.Fatalf("options %+v with no occupied slot left, want the offer dropped", got)
+	}
+}
+
+// fiftyTokenGame leaves seat 0 holding Fifty Up, Fifty Down and a Coconut Boy, with two Rubble
+// tokens in slots 1 and 2 (slot 0 empty): seat 0's Stone Golem was destroyed by seat 1's Ogre.
+func fiftyTokenGame(t *testing.T) *engine.Game {
+	t.Helper()
+	ogre := engine.Card{ID: "big_ogre", Name: "Big Ogre", ATK: 9, DEF: 9}
+	g := spellDuel(t, shipped(t, "stone_golem", "coconut_boy", "fifty_mountains_fifty_sea"), []engine.Card{ogre})
+	playHand(t, g, 0, "stone_golem", "summon:%d:0:attack")
+	passTurn(t, g, 0)
+	playHand(t, g, 1, "big_ogre", "summon:%d:0:attack")
+	mustApply(t, g, 1, "to_battle")
+	mustApply(t, g, 1, "attack:0:0")
+	answerPlace(t, g, 0, 1, engine.StanceDefense)
+	answerPlace(t, g, 0, 2, engine.StanceDefense)
+	if d := g.View(0).Decision; d != nil {
+		t.Fatalf("decision still open: %+v", d)
+	}
+	passTurn(t, g, 1)
+	return g
+}
+
+// TestFiftyTokenGetsItsOwnStep: a token is asked like any unit, its choice applies, and a first
+// occupied slot other than 0 is where the walk starts (real engine).
+func TestFiftyTokenGetsItsOwnStep(t *testing.T) {
+	g := fiftyTokenGame(t)
+	f := g.View(0).Me.Field
+	if f[0] != nil || f[1] == nil || !f[1].Card.Token || f[2] == nil || !f[2].Card.Token {
+		t.Fatalf("field %+v %+v %+v", f[0], f[1], f[2])
+	}
+	playHand(t, g, 0, "fifty_mountains_fifty_sea", "cast:%d")
+	d := g.View(0).Decision
+	if d == nil || len(d.Options) != 2 || d.Options[0].Label != "Rubble (ô 2): Lên non" || d.Options[1].Label != "Rubble (ô 2): Xuống biển" {
+		t.Fatalf("first step %+v, want the token in slot 2 (the empty slot 1 skipped)", d)
+	}
+	mustApply(t, g, 0, "choose:sea")
+	d = g.View(0).Decision
+	if d == nil || d.Options[0].Label != "Rubble (ô 3): Lên non" {
+		t.Fatalf("second step %+v", d)
+	}
+	mustApply(t, g, 0, "choose:up")
+	if g.View(0).Decision != nil {
+		t.Fatalf("a third step %+v", g.View(0).Decision)
+	}
+	f = g.View(0).Me.Field
+	if effATK(f[1]) != 2 || f[1].Stance != engine.StanceDefense || effDEF(f[2]) != 2+3 || f[2].Stance != engine.StanceDefense {
+		t.Fatalf("tokens %+v %+v, want +2 ATK on slot 2 and +3 DEF on slot 3", f[1], f[2])
 	}
 }

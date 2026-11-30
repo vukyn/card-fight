@@ -57,8 +57,15 @@ function on_cast(ctx)
   if first then ctx.offer{ step = "u:" .. first } end
 end
 
+-- stepUnit is the unit this step asks: the one in the step's slot, or, when that slot emptied
+-- meanwhile, the next occupied slot after it (nil when none is left).
+local function stepUnit(ctx)
+  local slot = firstFrom(ctx, slotOf(ctx.step))
+  return slot and unitAt(ctx, slot)
+end
+
 function choice_options(ctx)
-  local unit = unitAt(ctx, slotOf(ctx.step))
+  local unit = stepUnit(ctx)
   if not unit then return {} end
   return {
     { id = "up", label = label(unit, "Lên non") },
@@ -67,14 +74,14 @@ function choice_options(ctx)
 end
 
 function on_choice(ctx, id)
-  local slot = slotOf(ctx.step)
-  if unitAt(ctx, slot) then
-    if id == "up" then
-      ctx.set_stance(slot, "defense")
-      ctx.boost(slot, { def = 3, lasts = "opp_turn" })
-    else
-      ctx.boost(slot, { atk = 2, lasts = "turn" })
-    end
+  local unit = stepUnit(ctx)
+  if not unit then return end
+  local slot = unit.slot
+  if id == "up" then
+    ctx.set_stance(slot, "defense")
+    ctx.boost(slot, { def = 3, lasts = "opp_turn" })
+  else
+    ctx.boost(slot, { atk = 2, lasts = "turn" })
   end
   local nextSlot = firstFrom(ctx, slot + 1)
   if nextSlot then ctx.offer{ step = "u:" .. nextSlot } end
