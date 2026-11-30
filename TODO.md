@@ -87,7 +87,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-059` | done | DEF bonuses and timed ATK/DEF mods (`ctx.add_def`, `bonus`, `boost` with `lasts`, `set_stance`, trap `target_def`; Lua API v37), closed 2026-11-30; Saint Giong, Golden Bamboo, Fifty Up Fifty Down, Rising Mountain (MYT 6-9); environment and equip DEF moved to `EFX-066`, `EFX-061`, `EFX-062`, `CRD-011` |
 | `EFX-060` | done | Thu hồi by effect, to hand or deck: `ctx.recall(player, slot, to)` and the attacked-trap results `attacker` / `draw` (Lua API v42), Thu hồi a general in-text keyword, Shadow Assassin's chip reads "Sau khi tấn công: Thu hồi", closed 2026-11-30; Princess Iron Fan, Purple-Gold Gourd (MYT 36-37); ready for Sóng Thần (waits on `RUL-020`) |
 | `EFX-061` | open | Equip triggers on attach, and an equip that grants Bay (Voi Chín Ngà..., Ngựa Sắt) |
-| `EFX-062` | open | A continuous spell with counters, its own per-turn activation and direct damage; one copy per field (Nỏ Thần, Thần Kim Quy, Mị Châu, An Dương Vương) |
+| `EFX-062` | done | A continuous spell may carry a script, zone counters (Lẫy, Kim Đan), its own Mỗi lượt activation and a one-per-field rule, Lua API v45, closed 2026-12-01; Divine Crossbow, Golden Turtle, An Duong Vuong, Alchemy Furnace (MYT 39-42); Mị Châu still waits on `EFX-063` |
 | `EFX-063` | open | Show a player's face-down cards to the opponent (Mị Châu; Hoả Nhãn Kim Tinh) |
 | `EFX-064` | done | A trap window when an own monster is destroyed in battle (`ally_battle_destroyed`) and trap results that destroy a monster by effect (`destroy = "killer"` / `"attacker"`), `flying` on `ctx.event.attacker` (Lua API v38), closed 2026-11-30; Lời Hẹn Ước (MYT 10); Táo Độc and Thiên La Địa Võng ship with `CRD-017` / `CRD-016` |
 | `EFX-065` | open | Put a card that is not in the deck into the hand (Lang Liêu makes a Bánh Chưng) |
@@ -122,10 +122,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
-| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 12 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh), the other 22 wait on `EFX-057`, `EFX-058`, `EFX-061`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30, `EFX-060` done 2026-11-30: Sóng Thần now waits on `RUL-020` only) |
+| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 15 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh; `EFX-062`: Divine Crossbow, Golden Turtle, An Duong Vuong), the other 19 wait on `EFX-057`, `EFX-058`, `EFX-061`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30, `EFX-060` done 2026-11-30: Sóng Thần now waits on `RUL-020` only) |
 | `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 17 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 26 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; `EFX-071`: Flaming Mountains; 2 of the earlier ones partly), the other 6 wait on `EFX-058`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-070` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 27 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; `EFX-071`: Flaming Mountains; `EFX-062`: Alchemy Furnace; 2 of the earlier ones partly), the other 5 wait on `EFX-058`, `EFX-063`, `EFX-068`..`EFX-070` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun and 72 Transformations partly), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
@@ -228,6 +228,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Targeted Trên sân auras.** A Trên sân script may return `grants` that give ATK and/or Bất tử to other own units picked by faction, tokens or name, read live by `atk_aura` / `undying_bonus`; `count_own_field{ token = true }` counts own tokens, and an equip's `bonus: { name, atk }` adds ATK on one named unit (Lua API v40, `EFX-056`).
 **Option card faces.** A decision option that names a card carries an optional `card` id (`engine.ChoiceOption.Card`, Lua API v41): the script sets it, the engine validates it like an option id, the loader drops an offer whose card is not in the pool, and `DecisionDialog` shows the focused option's card in `CardDetail` plus a thumbnail per carded row; a face-down spell never carries one (`WEB-024`).
 
+**Continuous spells with scripts and counters.** A continuous spell may carry a script with Đầu lượt (after the monsters' and the environment's), Cuối lượt (before the upkeep tick) and Mỗi lượt effects, may omit `turns` (it never expires), may be limited to one copy on a field (`one_per_field`), and its zone holds counters of its own, Lẫy (max 5) and Kim Đan (max 3). The owner activates a zone with `activate:zone:<n>`, once per turn, as a chain link; the UI shows the counters as pills and a "Kích hoạt" cursor stop (Lua API v45, `EFX-062`). Divine Crossbow, Golden Turtle, An Duong Vuong and Alchemy Furnace use it.
+
 **The agent reads English.** The Claude agent reads and writes English only: the engine card copy and the counter labels in views are English, every `choice_options` entry carries a required `label_en` that the agent seam serves as its `label` (Lua API v43), and the prompt, strategy, tool descriptions and review prompt are English, so its reasons, panel text and lessons are too. The player keeps Vietnamese, the UI picks each option label by the text language, and `[lá ẩn]` and the banter chat stay Vietnamese (`AGT-016`, `EFX-074`).
 
 ## Not done
@@ -301,11 +303,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Also owns the +2 DEF of the Nine-* equips: an equip's `equip:` data has no DEF grant (`EFX-059` built DEF bonuses on a unit, not from an equip).
       → `internal/cards` (`equip:`), `internal/engine` (`cast:<h>:<slot>`, `attackActions`), `internal/effects`.
 
-- [ ] `EFX-062` **A continuous spell cannot hold counters, be activated or deal damage, and nothing limits a card to one copy on a field.**
-      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Nỏ Thần (phép Liên tục, no expiry): Đầu lượt của bạn +1 Lẫy (max 5); Mỗi lượt: gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1. Only one Nỏ Thần on a player's field (owner asked 2026-11-29; so Thần Kim Quy's "+1 Lẫy" has one target). Thần Kim Quy (Mỗi lượt +1 Lẫy), Mị Châu and An Dương Vương (Trên sân: Nỏ Thần +2 damage) read it. Needs counters on a spell zone, `activate:zone:<n>`, `damage` from a spell, a per-field uniqueness rule. Unmeasured; nothing designed beyond this line.
-      Also owns Lò Luyện Đan's "+2 ATK to 1 monster until the end of the turn" from an activation: `ctx.boost` (`EFX-059`) works only in `on_choice` of a cast, so an activated spell needs it widened.
-      → `internal/engine` (`SpellSlot`, `activate`), `internal/effects`, `ui` (spell strip counters).
-
 - [ ] `EFX-063` **A face-down card is never shown to the opponent before it fires or leaves.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Mị Châu (Trên sân): the opponent sees her owner's face-down cards. ⚠️ It touches the hidden-information invariant (`RUL-012` redaction points, `TestTrapFaceDownNoLeakToAgent`): the reveal must be an explicit, logged, public state of that card, never a side door. Unmeasured; nothing designed beyond this line.
       → `internal/engine` (`View`, `ViewEvents`), `internal/mcpserver`, CLAUDE.md **Hidden information**.
@@ -329,7 +326,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/engine` (`fieldCastActions`, `EffectiveATK`, `attackActions`), `internal/cards` (equip data).
 
 - [ ] `EFX-069` **Nothing counts a player's own monsters as they are destroyed.**
-      Raised 2026-11-30 out of `CRD-013` (81 Kiếp Nạn: +1 Nạn per Phe Tây Du monster of yours destroyed; at 9, draw 3 and the spell goes to the graveyard). Needs a trigger on a continuous spell when its owner's monster is destroyed (after Bị phá / Xuống mộ, any destroy route), on top of `EFX-062`'s counters on a spell. Unmeasured.
+      Raised 2026-11-30 out of `CRD-013` (81 Kiếp Nạn: +1 Nạn per Phe Tây Du monster of yours destroyed; at 9, draw 3 and the spell goes to the graveyard). Needs a trigger on a continuous spell when its owner's monster is destroyed (after Bị phá / Xuống mộ, any destroy route), on top of the zone counters on a spell that `EFX-062` shipped. Unmeasured.
       → `internal/engine` (`destroy`, continuous spells), `internal/effects`.
 
 - [ ] `EFX-070` **A trap's `on_trigger` is read-only: it can change the attack but cannot act.**

@@ -221,7 +221,7 @@ type EffectAPI interface {
 	// while it is still in its slot. 0 for an unknown kind or when there is no such unit.
 	Counter(kind string) int
 	// AddCounter gives the unit running the effect one counter of kind (one of CounterKinds),
-	// up to MaxCounters; a gain at the cap changes nothing. It works only inside OnKill and
+	// up to counterMax(kind); a gain at the cap changes nothing. It works only inside OnKill and
 	// OnTurnEnd; an unknown kind or any other hook gets an error. A unit that left the field gains nothing,
 	// without an error.
 	AddCounter(kind string) error
@@ -293,6 +293,31 @@ type EffectAPI interface {
 	// rest of the turn (Unit.Attacked set, Unit.ExtraAttacks cleared). Anywhere else it is an
 	// error; after game over or once the unit left the field it does nothing.
 	EndAttacks() error
+	// Zone is the Phép/Bẫy zone of the continuous spell whose zone hook runs this call or offered the
+	// decision (EFX-062); -1 anywhere else.
+	Zone() int
+	// ZoneCounter is how many counters of kind that zone carries while the same spell is still in it;
+	// 0 otherwise or for an unknown kind.
+	ZoneCounter(kind string) int
+	// AddZoneCounter adds one counter of kind to that zone, up to counterMax(kind) (a gain at the cap
+	// changes nothing), with a counter event carrying the zone. Only in a zone's turn_start, turn_end,
+	// activation or choice hook; an unknown kind or any other hook is an error. After game over, or
+	// once the spell left, it does nothing.
+	AddZoneCounter(kind string) error
+	// UseZoneCounter removes one counter of kind from that zone (counter event with the new count)
+	// and reports true; false when it has none. Only in a zone's cost, activation or choice hook, and
+	// only for a zone kind (false anywhere else, after game over or once the spell left).
+	UseZoneCounter(kind string) bool
+	// SetZoneCounter sets that zone's count of kind to n (0..counterMax(kind)), with a counter event
+	// when it changes. Only in a zone's per_turn activation or its choice; anything else is an error.
+	SetZoneCounter(kind string, n int) error
+	// AddSpellCounter adds one counter of kind to the owner's own continuous spell named name (exact
+	// English name; the lowest zone when several), up to its max. Only in a field monster's per_turn
+	// activation; false there when no such spell or at the max, and anywhere else.
+	AddSpellCounter(name, kind string) bool
+	// SpellCounter is the count of kind on the owner's own continuous spell named name (the lowest
+	// zone), 0 when absent. Read-only, every hook.
+	SpellCounter(name, kind string) int
 }
 
 // ActivationGate is implemented by an Effects that can keep a Mỗi lượt (per_turn) activation
@@ -425,6 +450,23 @@ type OppTurnStartEffects interface {
 	// OnOppTurnStart runs for an environment at its owner's opponent's turn start, after that
 	// player's own Đầu lượt effects. owner is the environment's owner. Đầu lượt's powers, no unit.
 	OnOppTurnStart(api EffectAPI, owner PlayerID, card Card)
+}
+
+// ZoneEffects is implemented by an Effects that runs the effects of a continuous spell in a
+// Phép/Bẫy zone (EFX-062). The engine type-asserts it, as for TurnStartEffects; without it no zone
+// hook runs and no zone activates. Its hooks have no source unit; api.Zone() names the zone.
+type ZoneEffects interface {
+	// OnZoneTurnStart runs at the owner's turn start, after the monsters' and the environments' Đầu lượt
+	// hooks (EFX-071), for each own
+	// continuous spell that lists turn_start, in zone order. No offer.
+	OnZoneTurnStart(api EffectAPI, owner PlayerID, card Card, zone int)
+	// OnZoneTurnEnd runs in the owner's End phase, after the monsters' Cuối lượt hooks and before the
+	// upkeep tick, for each own continuous spell that lists turn_end, in zone order. No offer.
+	OnZoneTurnEnd(api EffectAPI, owner PlayerID, card Card, zone int)
+	// OnZoneActivate runs when the owner activates the zone's per_turn effect (activate:zone:<n>).
+	OnZoneActivate(api EffectAPI, owner PlayerID, card Card, zone int)
+	// CanActivateZone is the optional read-only gate of that activation (no gate = true).
+	CanActivateZone(api EffectAPI, owner PlayerID, card Card, zone int) bool
 }
 
 // TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
@@ -577,6 +619,9 @@ type effectAPI struct {
 	// grave is the graveyard card whose Dưới mộ activation runs this call or offered the
 	// decision (nil when none): set by a from_graveyard activation, inherited by its offers.
 	grave *graveSource
+	// zone is the continuous spell whose zone hook runs this call or offered the decision (nil when
+	// none, EFX-062); its offers inherit it.
+	zone *zoneSource
 }
 
 // graveSource is the graveyard card a Dưới mộ activation runs for: its index in its owner's
@@ -622,7 +667,7 @@ func (a effectAPI) Offer(step string, private bool) {
 	if a.hook == hookActivate && a.unit != nil && a.slot >= 0 {
 		src = &selfSource{unit: a.unit, slot: a.slot}
 	}
-	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src, grave: a.grave})
+	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src, grave: a.grave, zone: a.zone})
 }
 
 func (a effectAPI) Step() string {
@@ -941,12 +986,10 @@ func (a effectAPI) Bonus() (atk, def int, err error) {
 
 func (a effectAPI) Turn() int { return a.g.turn }
 
-// ownUnitAtForCast checks the shared rules of Boost and SetStanceDefense (cast on_choice only,
-// an own unit in slot) and returns the unit; nil unit with nil error means the game is over.
-func (a effectAPI) ownUnitAtForCast(slot int) (*Unit, error) {
+// ownUnitAt returns the owner's unit in slot (no hook rule); nil unit with nil error means the game
+// is over.
+func (a effectAPI) ownUnitAt(slot int) (*Unit, error) {
 	switch {
-	case a.hook != hookChoice || a.trigger != TriggerCast:
-		return nil, fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadBoost)
 	case a.g.over:
 		return nil, nil
 	case !validPlayer(a.owner) || slot < 0 || slot >= len(a.g.fields[a.owner]) || a.g.fields[a.owner][slot] == nil:
@@ -955,16 +998,24 @@ func (a effectAPI) ownUnitAtForCast(slot int) (*Unit, error) {
 	return a.g.fields[a.owner][slot], nil
 }
 
+// ownUnitAtForCast is ownUnitAt behind SetStanceDefense's hook rule (a cast spell's choice only).
+func (a effectAPI) ownUnitAtForCast(slot int) (*Unit, error) {
+	if a.hook != hookChoice || a.trigger != TriggerCast {
+		return nil, fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadBoost)
+	}
+	return a.ownUnitAt(slot)
+}
+
 func (a effectAPI) Boost(slot, atk, def, untilTurn int) error {
 	switch {
-	case a.hook != hookChoice || a.trigger != TriggerCast:
-		return fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadBoost)
+	case a.hook != hookChoice || (a.trigger != TriggerCast && a.trigger != TriggerPerTurn):
+		return fmt.Errorf("%w: only allowed in a cast spell's or a per_turn effect's choice", ErrBadBoost)
 	case atk < 0 || atk > maxATKGain || def < 0 || def > maxATKGain || atk+def == 0:
 		return fmt.Errorf("%w: atk and def must be 0-%d, at least one above 0", ErrBadBoost, maxATKGain)
 	case untilTurn < a.g.turn:
 		return fmt.Errorf("%w: until_turn %d is before turn %d", ErrBadBoost, untilTurn, a.g.turn)
 	}
-	u, err := a.ownUnitAtForCast(slot)
+	u, err := a.ownUnitAt(slot)
 	if err != nil || u == nil {
 		return err
 	}
@@ -1118,7 +1169,7 @@ func (a effectAPI) OppField() []FieldUnit { return a.fieldUnits(other(a.owner)) 
 
 // fieldUnits lists p's field units for OwnField / OppField, only in the hooks those allow.
 func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
-	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate && a.hook != hookTrapGate && a.hook != hookTrap && a.hook != hookCast) || !validPlayer(a.owner) {
+	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate && a.hook != hookTrapGate && a.hook != hookTrap && a.hook != hookCast && a.hook != hookActivate) || !validPlayer(a.owner) {
 		return nil
 	}
 	var out []FieldUnit
@@ -1166,8 +1217,8 @@ func (a effectAPI) AddCounter(kind string) error {
 	switch {
 	case a.hook != hookKill && a.hook != hookTurnEnd && a.hook != hookTurnStart:
 		return fmt.Errorf("%w: only allowed in a kill, turn_end or turn_start effect", ErrBadCounter)
-	case !validCounterKind(kind):
-		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	case !unitCounterKind(kind):
+		return fmt.Errorf("%w: unknown unit counter kind %q", ErrBadCounter, kind)
 	case a.hook == hookTurnStart && a.unit == nil:
 		return fmt.Errorf("%w: an environment has no unit to count on", ErrBadCounter)
 	}
@@ -1182,8 +1233,8 @@ func (a effectAPI) AddCounterAt(kind string, slot int) error {
 	switch {
 	case a.hook != hookChoice || a.trigger != TriggerCast:
 		return fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadCounter)
-	case !validCounterKind(kind):
-		return fmt.Errorf("%w: unknown kind %q", ErrBadCounter, kind)
+	case !unitCounterKind(kind):
+		return fmt.Errorf("%w: unknown unit counter kind %q", ErrBadCounter, kind)
 	case a.g.over:
 		return nil
 	case !validPlayer(a.owner) || slot < 0 || slot >= len(a.g.fields[a.owner]) || a.g.fields[a.owner][slot] == nil:
@@ -1193,10 +1244,10 @@ func (a effectAPI) AddCounterAt(kind string, slot int) error {
 	return nil
 }
 
-// bumpCounter adds one counter of kind to u (in slot) up to MaxCounters and logs it; a gain at
+// bumpCounter adds one counter of kind to u (in slot) up to counterMax(kind) and logs it; a gain at
 // the cap changes nothing.
 func (a effectAPI) bumpCounter(u *Unit, slot int, kind string) {
-	if u.Counters[kind] >= MaxCounters {
+	if u.Counters[kind] >= counterMax(kind) {
 		return
 	}
 	if u.Counters == nil {
@@ -1581,7 +1632,11 @@ func (a effectAPI) Damage(n int) int {
 	default:
 		return 0
 	}
-	if n < 1 || n > MaxEffectDamage || g.over || !validPlayer(a.owner) {
+	limit := MaxEffectDamage
+	if a.zone != nil {
+		limit = maxZoneDamage
+	}
+	if n < 1 || n > limit || g.over || !validPlayer(a.owner) {
 		return 0
 	}
 	victim := other(a.owner)

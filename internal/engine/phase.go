@@ -64,6 +64,8 @@ func (g *Game) turnEnd() {
 		return
 	}
 	p := g.current
+	// The continuous spells' Cuối lượt run after the monsters' (EFX-062).
+	defer g.raiseZoneHooks(p, TriggerTurnEnd)
 	for slot, u := range g.fields[p] {
 		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerTurnEnd) || !g.effects.Handles(u.Card.ID) {
 			continue
@@ -84,8 +86,11 @@ func (g *Game) turnEnd() {
 // checkpoint before Main 1. Tokens never fire, a unit an earlier hook removed is skipped, and
 // game over stops it. Then (EFX-071) the current player's environment with turn_start and the
 // opponent's with opp_turn_start, in that order. Nothing runs, and no effect event is logged,
-// unless Effects implements TurnStartEffects (OppTurnStartEffects for the last).
+// unless Effects implements TurnStartEffects (OppTurnStartEffects for the last). Last (EFX-062),
+// the current player's continuous spells with turn_start, in zone order (ZoneEffects).
 func (g *Game) turnStart() {
+	// The continuous spells' Đầu lượt run after the monsters' and the environments' (EFX-062).
+	defer g.raiseZoneHooks(g.current, TriggerTurnStart)
 	if g.over || g.effects == nil {
 		return
 	}
@@ -141,6 +146,11 @@ func (g *Game) drawPhase() {
 	g.noBattle = false
 	g.graveUsed[g.current] = nil
 	g.envUsed[g.current] = false
+	for _, s := range g.spells[g.current] {
+		if s != nil {
+			s.Activated = false
+		}
+	}
 	for _, u := range g.fields[g.current] {
 		if u != nil {
 			u.Attacked = false

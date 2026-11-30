@@ -70,8 +70,9 @@ func TestLacHongWaveData(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The Lạc Hồng cards in file order: nos 1-10, then 34 (lac_lord) and 35 (bo_chinh), the two Trên sân
-	// cards of EFX-056 numbered after the Tây Du wave.
-	wantNos := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 34, 35}
+	// cards of EFX-056 numbered after the Tây Du wave, then 39-41 (EFX-062: Nỏ Thần, Thần Kim Quy,
+	// An Dương Vương).
+	wantNos := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 34, 35, 39, 40, 41}
 	var gotNos []int
 	for _, c := range file.Cards {
 		if c.Faction == "lac_hong" {

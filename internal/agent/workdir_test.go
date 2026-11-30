@@ -767,6 +767,33 @@ func TestPromptContinuousSpells(t *testing.T) {
 	}
 }
 
+// TestPromptSpellCounters (EFX-062): the agent learns that a Continuous Spell may hold zone
+// counters (Bolt, Elixir), be activated with `activate:zone:<n>`, and the four cards, by English name.
+func TestPromptSpellCounters(t *testing.T) {
+	m := newTestMatch(t, "m-spell-counters")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"`activate:zone:<n>`", "Bolt", "Elixir", "Divine Crossbow", "Golden Turtle", "An Duong Vuong", "Alchemy Furnace",
+		"once per turn", "negated",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	for _, s := range []string{"Nỏ Thần", "Thần Kim Quy", "An Dương Vương", "Lò Luyện Đan", "Lẫy", "Kim Đan"} {
+		if strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md names a card or counter in Vietnamese: %q", s)
+		}
+	}
+}
+
 // TestPromptBindingRoots: the agent learns Binding Roots and the attack lock (EFX-038, EFX-046):
 // what attack_locked means, when it ends, what a locked unit still may do, and the Dark Knight waste.
 func TestPromptBindingRoots(t *testing.T) {
@@ -1122,8 +1149,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 29 {
-		t.Fatalf("found %d Tây Du Vietnamese names, want 29 (26 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 30 { // EFX-062: Alchemy Furnace
+		t.Fatalf("found %d Tây Du Vietnamese names, want 30 (27 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

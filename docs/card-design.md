@@ -154,8 +154,9 @@ should not copy it.
 | +2/+2, special-summons a named card on attach | Voi Chín Ngà... (3 cards) | Lạc Hồng | planned `CRD-010` |
 | +ATK and Bay | Iron Horse / Ngựa Sắt | Lạc Hồng | planned `CRD-010` |
 | continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |
-| continuous: counters, direct damage each turn | Divine Crossbow / Nỏ Thần | Lạc Hồng | planned `CRD-010` |
-| continuous: counters, heal or +ATK | Alchemy Furnace / Lò Luyện Đan | Tây Du | planned `CRD-013` |
+| continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 39) |
+| a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 40-41) |
+| continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 42) |
 | continuous: count your monsters destroyed, draw at a threshold | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | planned `CRD-013` |
 
 ### Instant spells

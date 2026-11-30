@@ -3,6 +3,7 @@ import type { SpellSlot } from "@/types";
 import { TypeEmblem, typeTone } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
 import { cardLabel, frameType } from "@/utils";
+import { CounterPills } from "./CounterPills";
 import { EquipMark } from "./EquipMark";
 import { SPELL_ZONE } from "./zone";
 
@@ -40,6 +41,10 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 	const turnsLeft = card ? (slot?.turns_left ?? 0) : 0;
 	if (turnsLeft > 0) parts.push(`còn ${turnsLeft} lượt`);
 	// A spell or trap (the row is the Phép/Bẫy row); its frame tone colours the strip.
+	const counters = card ? slot?.counters : undefined;
+	const activated = card !== undefined && slot?.activated === true;
+	if (counters && counters.length > 0) parts.push(counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
+	if (activated) parts.push("đã kích hoạt lượt này");
 	const type = card ? (frameType(card) ?? "spell") : "spell";
 
 	return (
@@ -63,6 +68,9 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 					? { bg: typeTone(type, "band"), borderWidth: "1.5px", borderColor: typeTone(type, "edge"), boxShadow: "0 2px 8px rgba(0, 0, 0, 0.45)" }
 					: { borderWidth: "1px", borderStyle: "dashed", borderColor: "table.zoneLine", opacity: 0.55 })}
 			{...(cursor && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
+			// Spent this turn: desaturated rather than faded, so the name keeps its contrast.
+			{...(activated && { filter: "saturate(0.3) brightness(0.85)" })}
+			data-activated={activated ? true : undefined}
 			{...(arriving && { animationName: "boardLand", animationDuration: `${EFFECT_MS}ms`, animationTimingFunction: "ease-out" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
@@ -87,6 +95,12 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 						<Text aria-hidden data-turns-left={turnsLeft} flexShrink={0} px="1" rounded="sm" fontSize="2xs" fontWeight="800" lineHeight="1.4" whiteSpace="nowrap" bg={typeTone(type, "edge")} color={typeTone(type, "ink")}>
 							{`${turnsLeft} lượt`}
 						</Text>
+					)}
+					{counters && counters.length > 0 && (
+						// Under the strip's bottom edge, centred, so the name keeps the strip's width.
+						<Box aria-hidden data-zone-counters position="absolute" bottom="-7px" left="0" right="0" zIndex="1" pointerEvents="none">
+							<CounterPills counters={counters} compact />
+						</Box>
 					)}
 					{equipped && (
 						// On the zone's corner, as on its monster's, so the name keeps the strip's width.

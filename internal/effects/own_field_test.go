@@ -57,10 +57,6 @@ end
 		triggers []string
 		run      func(r *Runner, api *recAPI)
 	}{
-		"on_activate": {"function on_activate(ctx) " + call + " end\n", []string{cards.TriggerPerTurn},
-			func(r *Runner, api *recAPI) {
-				r.OnActivate(api, 0, card(cards.TriggerPerTurn), cards.TriggerPerTurn)
-			}},
 		"on_destroyed": {"function on_destroyed(ctx) " + call + " end\n", []string{cards.TriggerDestroyed},
 			func(r *Runner, api *recAPI) { r.OnDestroyed(api, 0, card(cards.TriggerDestroyed)) }},
 		"on_graveyard": {"function on_graveyard(ctx) " + call + " end\n", []string{cards.TriggerGraveyard},
@@ -134,5 +130,23 @@ function on_choice(ctx, id) end
 	r.ChoiceOptions(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn)
 	if l.text() != "" {
 		t.Fatalf("log %q", l.text())
+	}
+}
+
+// TestFieldReadsInOnActivate (EFX-062, owner decision 2026-12-01): own_field / opp_field answer in
+// every on_activate (per_turn, from_graveyard and a spell zone); the hooks that refuse them still do.
+func TestFieldReadsInOnActivate(t *testing.T) {
+	src := "function on_activate(ctx)\n  if #ctx.own_field() ~= 1 or #ctx.opp_field() ~= 1 then error(\"field\") end\nend\n"
+	for _, trigger := range []string{cards.TriggerPerTurn, cards.TriggerFromGraveyard} {
+		r, l := loadTriggers(t, src, trigger)
+		api := &recAPI{ownField: []engine.FieldUnit{{Slot: 0, ID: "x", Name: "X", DEF: 1}}, oppField: []engine.FieldUnit{{Slot: 0, ID: "y", Name: "Y", DEF: 1}}}
+		r.OnActivate(api, 0, probeAs(trigger), trigger)
+		if l.text() != "" || api.ownFieldCalls != 1 {
+			t.Errorf("%s: log %q calls %d", trigger, l.text(), api.ownFieldCalls)
+		}
+	}
+	zone := newZoneAPI(0)
+	if log := runZoneHook(t, "on_activate", "if #ctx.own_field() ~= 0 or #ctx.opp_field() ~= 0 then error(\"zone\") end", zone); log != "" {
+		t.Errorf("spell zone on_activate: log %q", log)
 	}
 }

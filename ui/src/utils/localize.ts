@@ -161,7 +161,10 @@ function localizeUnit(unit: Unit | null, ctx: LocaleContext): Unit | null {
 function localizeSpellSlot(slot: SpellSlot | null, ctx: LocaleContext): SpellSlot | null {
 	if (!slot) return slot;
 	const card = localizeCard(slot.card, ctx);
-	return card === slot.card ? slot : { ...slot, card };
+	// A continuous spell's zone counters (EFX-062) come English like a unit's.
+	const counters = slot.counters && mapSame(slot.counters, (counter) => localizeCounter(counter, ctx));
+	if (card === slot.card && counters === slot.counters) return slot;
+	return { ...slot, card, ...(counters && { counters }) };
 }
 
 function localizeSide(side: SideView, ctx: LocaleContext): SideView {

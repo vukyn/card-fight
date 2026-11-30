@@ -52,8 +52,8 @@ func TestOwnFieldListsOwnUnits(t *testing.T) {
 	}
 }
 
-// Outside the four hooks (choice options, on_choice, can_activate, can_cast) the engine answers nil.
-func TestOwnFieldNilElsewhere(t *testing.T) {
+// on_activate answers too (EFX-062, owner decision 2026-12-01).
+func TestOwnFieldInOnActivate(t *testing.T) {
 	var got []FieldUnit
 	called := false
 	f := &gateFake{hookFake: &hookFake{}}
@@ -62,8 +62,8 @@ func TestOwnFieldNilElsewhere(t *testing.T) {
 	g.effects = f
 	g.setField(0, perTurnUnit(), unit(2, 6, StanceAttack, 1))
 	mustApply(t, g, 0, "activate:field:0")
-	if !called || got != nil {
-		t.Fatalf("on_activate own_field = %+v (called %v), want nil", got, called)
+	if !called || len(got) != 2 {
+		t.Fatalf("on_activate own_field = %+v (called %v), want the two own units", got, called)
 	}
 }
 

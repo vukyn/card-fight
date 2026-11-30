@@ -66,6 +66,8 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 			if sp.FaceDown && p != viewer {
 				c.Card = blankTrap()
 			}
+			c.Counters = nil
+			c.CounterView = counterViews(sp.Counters)
 			s.Spells[z] = &c
 		}
 	}

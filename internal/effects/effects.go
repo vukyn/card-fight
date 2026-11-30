@@ -50,7 +50,7 @@ const (
 	// hookOppTurnStart: an environment's Đầu lượt của đối thủ (EFX-071); its ctx carries on_turn_start's
 	// permissions (see OnOppTurnStart).
 	hookOppTurnStart = "on_opp_turn_start"
-	hookAttack    = "on_attack"     // Khi tấn công: returns the attacked monster's battle modifier; read-only
+	hookAttack       = "on_attack" // Khi tấn công: returns the attacked monster's battle modifier; read-only
 	// hookGate is the optional activation gate of a per_turn effect: it returns whether the
 	// unit may activate now. It is read-only: only counter works there.
 	hookGate     = "can_activate"
@@ -792,6 +792,31 @@ func (r *Runner) Cost(api engine.EffectAPI, owner engine.PlayerID, card engine.C
 }
 
 var _ engine.CostEffects = (*Runner)(nil)
+
+// OnZoneTurnStart runs a continuous spell's on_turn_start (EFX-062, Lua API v45). The engine's api
+// carries the zone, so the sandbox gives the hook the zone calls (counters, ctx.zone, damage up
+// to 99) in place of the unit ones.
+func (r *Runner) OnZoneTurnStart(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int) {
+	r.OnTurnStart(api, owner, card)
+}
+
+// OnZoneTurnEnd runs a continuous spell's on_turn_end, as OnZoneTurnStart.
+func (r *Runner) OnZoneTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int) {
+	r.OnTurnEnd(api, owner, card)
+}
+
+// OnZoneActivate runs a continuous spell's on_activate for its per_turn effect (activate:zone:<n>).
+func (r *Runner) OnZoneActivate(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int) {
+	r.OnActivate(api, owner, card, cards.TriggerPerTurn)
+}
+
+// CanActivateZone runs a continuous spell's can_activate gate, with CanActivate's rules (no gate =
+// open; an error or a non-boolean counts as false).
+func (r *Runner) CanActivateZone(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int) bool {
+	return r.CanActivate(api, owner, card)
+}
+
+var _ engine.ZoneEffects = (*Runner)(nil)
 
 // CanCast runs the spell's can_cast hook, the gate of its cast (engine.CastGate); a spell
 // without one may always be cast. The hook must return a boolean; any other result, a script

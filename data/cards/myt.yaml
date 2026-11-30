@@ -780,6 +780,108 @@ cards:
         image: flaming_mountains.webp
       - style: fullart
         image: flaming_mountains.webp
+  # Spell counters (EFX-062): continuous spells that carry scripts and counters. Nỏ Thần enters with
+  # 1 Lẫy; Thần Kim Quy and An Dương Vương feed it. Art 2026-11-30, records in data/cards/art/.
+  - id: divine_crossbow
+    no: 39
+    name: Divine Crossbow
+    name_vi: Nỏ Thần
+    type: spell
+    spell: continuous
+    rarity: epic
+    faction: lac_hong
+    one_per_field: true
+    counters_start: { bolt: 1 }
+    text: "Không hết hạn; chỉ 1 Nỏ Thần trên sân của bạn."
+    text_en: "Never expires; only 1 Divine Crossbow on your field."
+    effects:
+      script: divine_crossbow.lua
+      list:
+        - trigger: turn_start
+          text: "+1 Lẫy (tối đa 5)."
+          text_en: "+1 Bolt (up to 5)."
+        - trigger: per_turn
+          text: "Gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1."
+          text_en: "Deal damage equal to the Bolt counters to the opponent, then reset Bolt to 1."
+    printings:
+      - style: normal
+        image: divine_crossbow.webp
+      - style: foil
+        image: divine_crossbow.webp
+      - style: fullart
+        image: divine_crossbow.webp
+  - id: golden_turtle
+    no: 40
+    name: Golden Turtle
+    name_vi: Thần Kim Quy
+    atk: 2
+    def: 5
+    rarity: rare
+    faction: lac_hong
+    taunt: true
+    effects:
+      script: golden_turtle.lua
+      list:
+        - trigger: per_turn
+          text: "+1 Lẫy cho Nỏ Thần của bạn."
+          text_en: "+1 Bolt on your Divine Crossbow."
+    printings:
+      - style: normal
+        image: golden_turtle.webp
+      - style: foil
+        image: golden_turtle.webp
+  - id: an_duong_vuong
+    no: 41
+    name: An Duong Vuong
+    name_vi: An Dương Vương
+    atk: 6
+    def: 6
+    rarity: legendary
+    faction: lac_hong
+    cost: { sacrifice: 2 }
+    effects:
+      script: an_duong_vuong.lua
+      list:
+        - trigger: on_field
+          text: "Nỏ Thần gây thêm 2 sát thương."
+          text_en: "Divine Crossbow deals 2 more damage."
+        - trigger: destroyed
+          text: "Triệu hồi ĐB Thần Kim Quy từ deck."
+          text_en: "Special Summon Golden Turtle from the deck."
+    printings:
+      - style: normal
+        image: an_duong_vuong.webp
+      - style: foil
+        image: an_duong_vuong.webp
+      - style: fullart
+        image: an_duong_vuong.webp
+  - id: alchemy_furnace
+    no: 42
+    name: Alchemy Furnace
+    name_vi: Lò Luyện Đan
+    type: spell
+    spell: continuous
+    rarity: epic
+    faction: tay_du
+    continuous: { turns: 3 }
+    text: "Tồn tại tối đa 3 lượt."
+    text_en: "Lasts up to 3 turns."
+    effects:
+      script: alchemy_furnace.lua
+      list:
+        - trigger: turn_end
+          text: "+1 Kim Đan (tối đa 3)."
+          text_en: "+1 Elixir (up to 3)."
+        - trigger: per_turn
+          text: "Dùng 1 Kim Đan: hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt."
+          text_en: "Spend 1 Elixir: heal 3 HP or give 1 monster +2 ATK until end of turn."
+    printings:
+      - style: normal
+        image: alchemy_furnace.webp
+      - style: foil
+        image: alchemy_furnace.webp
+      - style: fullart
+        image: alchemy_furnace.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

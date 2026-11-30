@@ -146,6 +146,21 @@ import (
 // ctx built as on_turn_start's). Both have Đầu lượt's powers; with no unit, add_atk, add_def and
 // the one-argument add_counter raise.
 
+// Lua API v45 (EFX-062, spell zone hooks): v44 plus a continuous spell's on_turn_start /
+// on_turn_end / on_activate (per_turn) / can_activate / cost / choice hooks, run with no source unit
+// and ctx.zone (its 0-based zone; nil in every other hook). There ctx.counter(kind) reads (every zone hook, gates
+// included) and ctx.add_counter(kind) adds 1 (up to the kind's max) on the zone itself (not in the
+// gates or cost); ctx.use_counter(kind) removes 1 and returns false at 0 (on_activate, on_choice and cost of
+// per_turn only); ctx.set_counter(kind, n) sets it to 0..max (on_activate and on_choice of per_turn
+// only); ctx.damage(n) takes n up to 99; ctx.heal(n) as elsewhere. Zone kinds (bolt, elixir) only on
+// a zone, unit kinds (growth, good, evil) only on a unit: the other is a script error.
+// ctx.add_spell_counter(name, kind) adds 1 to the owner's continuous spell of that exact English
+// name and returns whether it did (on_activate of a monster's per_turn only);
+// ctx.spell_counter(name, kind) reads it (0 when absent) in every hook, gates included.
+// ctx.own_field() / ctx.opp_field() (public, read-only) also answer in every on_activate (owner
+// decision 2026-12-01: a monster's per_turn / from_graveyard, an environment's and a spell zone's).
+// ctx.boost also works in on_choice of a per_turn decision.
+
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
 // on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of
@@ -208,6 +223,9 @@ var offerTriggers = map[string]bool{
 	cards.TriggerSummoned: true, cards.TriggerEquipDestroyed: true,
 }
 
+// maxZoneDamage caps ctx.damage(n) from a continuous spell's zone hook (EFX-062; 9 elsewhere).
+const maxZoneDamage = 99
+
 // maxSlot bounds the slot an integer check accepts; the engine checks the real range.
 const maxSlot = 99
 
@@ -251,6 +269,13 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("owner", lua.LNumber(owner))
 	ctx.RawSetString("card", c)
 	ctx.RawSetString("trigger", lua.LString(trigger))
+	// A continuous spell's zone hooks (EFX-062) run with the zone and no source unit: the counter
+	// calls act on the zone there.
+	zone := api.Zone()
+	inZone := zone >= 0
+	if inZone {
+		ctx.RawSetString("zone", lua.LNumber(zone))
+	}
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
 		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {
@@ -622,8 +647,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("boost", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "boost(slot, {atk, def, lasts})", 2)
-		if hook != hookChoice || trigger != cards.TriggerCast {
-			L.RaiseError("boost is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
+		if hook != hookChoice || (trigger != cards.TriggerCast && trigger != cards.TriggerPerTurn) {
+			L.RaiseError("boost is only allowed in %s of a %s or %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, cards.TriggerPerTurn, shown, trigger)
 		}
 		slot := intArg(L, "boost", 1, "slot", 0, maxSlot)
 		t, ok := L.Get(2).(*lua.LTable)
@@ -683,23 +708,38 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("counter", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "counter(kind)", 1)
-		L.Push(lua.LNumber(api.Counter(counterKindArg(L, "counter"))))
+		if inZone {
+			L.Push(lua.LNumber(api.ZoneCounter(counterKindArg(L, "counter", 1, true))))
+			return 1
+		}
+		L.Push(lua.LNumber(api.Counter(counterKindArg(L, "counter", 1, false))))
 		return 1
 	}))
 	ctx.RawSetString("add_counter", L.NewFunction(func(L *lua.LState) int {
+		switch {
+		case inZone:
+			argCount(L, "add_counter(kind)", 1)
+			if hook != hookTurnStart && hook != hookTurnEnd && hook != hookActivate && hook != hookChoice {
+				L.RaiseError("add_counter on a spell zone is only allowed in %s, %s, %s or %s, not in %s", hookTurnStart, hookTurnEnd, hookActivate, hookChoice, shown)
+			}
+			if err := api.AddZoneCounter(counterKindArg(L, "add_counter", 1, true)); err != nil {
+				L.RaiseError("add_counter: %v", err)
+			}
+			return 0
+		}
 		switch L.GetTop() {
 		case 1:
 			if (hook != hookKill && hook != hookTurnEnd && hook != hookTurnStart) || (trigger != cards.TriggerKill && trigger != cards.TriggerTurnEnd && trigger != cards.TriggerTurnStart) {
 				L.RaiseError("add_counter is only allowed for a %s, %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerTurnEnd, cards.TriggerTurnStart, shown, trigger)
 			}
-			if err := api.AddCounter(counterKindArg(L, "add_counter")); err != nil {
+			if err := api.AddCounter(counterKindArg(L, "add_counter", 1, false)); err != nil {
 				L.RaiseError("add_counter: %v", err)
 			}
 		case 2:
 			if hook != hookChoice || trigger != cards.TriggerCast {
 				L.RaiseError("add_counter(kind, slot) is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
 			}
-			kind := counterKindArg(L, "add_counter")
+			kind := counterKindArg(L, "add_counter", 1, false)
 			slot := intArg(L, "add_counter", 2, "slot", 0, maxSlot)
 			if err := api.AddCounterAt(kind, slot); err != nil {
 				L.RaiseError("add_counter: %v", err)
@@ -708,6 +748,41 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			L.RaiseError("add_counter(kind) or add_counter(kind, slot) takes 1 or 2 arguments, got %d", L.GetTop())
 		}
 		return 0
+	}))
+	ctx.RawSetString("use_counter", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "use_counter(kind)", 1)
+		if !inZone || (hook != hookActivate && hook != hookChoice && hook != hookCost) || trigger != cards.TriggerPerTurn {
+			L.RaiseError("use_counter is only allowed in a continuous spell's %s, %s or %s of its %s effect, not in %s (trigger %s)", hookCost, hookActivate, hookChoice, cards.TriggerPerTurn, shown, trigger)
+		}
+		L.Push(lua.LBool(api.UseZoneCounter(counterKindArg(L, "use_counter", 1, true))))
+		return 1
+	}))
+	ctx.RawSetString("set_counter", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "set_counter(kind, n)", 2)
+		if !inZone || (hook != hookActivate && hook != hookChoice) || trigger != cards.TriggerPerTurn {
+			L.RaiseError("set_counter is only allowed in a continuous spell's %s or %s of its %s effect, not in %s (trigger %s)", hookActivate, hookChoice, cards.TriggerPerTurn, shown, trigger)
+		}
+		kind := counterKindArg(L, "set_counter", 1, true)
+		n := intArg(L, "set_counter", 2, "n", 0, engine.CounterMax(kind))
+		if err := api.SetZoneCounter(kind, n); err != nil {
+			L.RaiseError("set_counter: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("add_spell_counter", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "add_spell_counter(name, kind)", 2)
+		if inZone || hook != hookActivate || trigger != cards.TriggerPerTurn {
+			L.RaiseError("add_spell_counter is only allowed in %s of a monster's %s effect, not in %s (trigger %s)", hookActivate, cards.TriggerPerTurn, shown, trigger)
+		}
+		name := spellNameArg(L, "add_spell_counter")
+		L.Push(lua.LBool(api.AddSpellCounter(name, counterKindArg(L, "add_spell_counter", 2, true))))
+		return 1
+	}))
+	ctx.RawSetString("spell_counter", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "spell_counter(name, kind)", 2)
+		name := spellNameArg(L, "spell_counter")
+		L.Push(lua.LNumber(api.SpellCounter(name, counterKindArg(L, "spell_counter", 2, true))))
+		return 1
 	}))
 	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "pay_hp(n)", 1)
@@ -766,7 +841,11 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 		default:
 			L.RaiseError("damage is not allowed in %s", shown)
 		}
-		n := intArg(L, "damage", 1, "n", 1, engine.MaxEffectDamage)
+		limit := engine.MaxEffectDamage
+		if inZone {
+			limit = maxZoneDamage
+		}
+		n := intArg(L, "damage", 1, "n", 1, limit)
 		L.Push(lua.LNumber(api.Damage(n)))
 		return 1
 	}))
@@ -939,8 +1018,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	fieldRead := func(name string, read func() []engine.FieldUnit) *lua.LFunction {
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"()", 0)
-			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap && hook != hookCast {
-				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, hookCast, shown)
+			if hook != hookOptions && hook != hookChoice && hook != hookGate && hook != hookCastGate && hook != hookTrapGate && hook != hookTrap && hook != hookCast && hook != hookActivate {
+				L.RaiseError("%s is only allowed in %s, %s, %s, %s, %s, %s, %s or %s, not in %s", name, hookOptions, hookChoice, hookGate, hookCastGate, hookTrapGate, hookTrap, hookCast, hookActivate, shown)
 			}
 			out := L.NewTable()
 			for _, u := range read() {
@@ -988,16 +1067,32 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	return ctx
 }
 
-// counterKindArg returns argument 1 of fn as a counter kind id (engine.CounterKinds), or
-// raises a script error.
-func counterKindArg(L *lua.LState, fn string) string {
-	s, ok := L.Get(1).(lua.LString)
-	if !ok || !slices.ContainsFunc(engine.CounterKinds, func(k engine.CounterKind) bool { return k.ID == string(s) }) {
-		ids := make([]string, len(engine.CounterKinds))
-		for i, k := range engine.CounterKinds {
-			ids[i] = k.ID
+// counterKindArg returns argument i of fn as a counter kind id (engine.CounterKinds) a unit may
+// carry (zone false) or a spell's zone may carry (zone true, EFX-062), or raises a script error.
+func counterKindArg(L *lua.LState, fn string, i int, zone bool) string {
+	s, ok := L.Get(i).(lua.LString)
+	if k, known := engine.LookupCounterKind(string(s)); !ok || !known || k.Zone != zone {
+		var ids []string
+		for _, k := range engine.CounterKinds {
+			if k.Zone == zone {
+				ids = append(ids, k.ID)
+			}
 		}
-		L.RaiseError("%s: kind must be one of %s, got %s", fn, strings.Join(ids, ", "), L.Get(1).String())
+		where := "a unit"
+		if zone {
+			where = "a spell zone"
+		}
+		L.RaiseError("%s: kind on %s must be one of %s, got %s", fn, where, strings.Join(ids, ", "), L.Get(i).String())
+	}
+	return string(s)
+}
+
+// spellNameArg returns argument 1 of fn as a card name (1-maxFilterText characters), or raises a
+// script error.
+func spellNameArg(L *lua.LState, fn string) string {
+	s, ok := L.Get(1).(lua.LString)
+	if !ok || s == "" || utf8.RuneCountInString(string(s)) > maxFilterText {
+		L.RaiseError("%s: name must be a string of 1-%d characters, got %s", fn, maxFilterText, L.Get(1).String())
 	}
 	return string(s)
 }
