@@ -195,8 +195,11 @@ cards:
           text_en: "the monster that destroyed it is destroyed too."
     printings:
       - style: normal
+        image: promise.webp
       - style: foil
+        image: promise.webp
       - style: fullart
+        image: promise.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
