@@ -648,6 +648,12 @@ func TestTaishangLaojunSacrificesAndDraws2(t *testing.T) {
 	if d.Private || d.Decider != 0 || d.Card.ID != "taishang_laojun" || !slices.Equal(optionIDs(g, 0), want) {
 		t.Fatalf("decision %+v options %v, want a public pick %v (no slot:2, the Laojun itself)", d, optionIDs(g, 0), want)
 	}
+	// Labels carry the slot, so several units of one name stay distinguishable.
+	for i, suffix := range []string{" (ô 1)", " (ô 2)"} {
+		if !strings.HasSuffix(d.Options[i].Label, suffix) {
+			t.Fatalf("option %d label %q, want the suffix %q", i, d.Options[i].Label, suffix)
+		}
+	}
 	mustApply(t, g, 0, "choose:slot:1")
 	v := g.View(0)
 	if v.Me.Field[1] != nil || v.Me.Field[0] == nil || len(v.Me.Hand) != handBefore+2 || len(v.Me.Discard) != 0 {

@@ -624,7 +624,7 @@ tokens:
       - style: fullart
         image: pearl_token.webp
   # Tây Du tokens (CRD-016): Sun Wukong places the Monkey Clone each turn, Erlang Shen the Celestial
-  # Hound on its Normal Summon; art 2026-11-30, records in data/cards/art/.
+  # Hound on its Normal Summon, Heavenly Palace the Heavenly Guard each turn; art 2026-11-30, records in data/cards/art/.
   - id: monkey_clone_token
     name: Monkey Clone
     name_vi: Khỉ Phân Thân

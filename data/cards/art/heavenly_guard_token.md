@@ -1,6 +1,6 @@
 # Thiên Binh Thủ Vệ (`heavenly_guard_token`, token, không có mã)
 
-Tên: Heavenly Guard / Thiên Binh Thủ Vệ. Token Phe Tây Du, 1/2. Thiên Đình đặt nó mỗi lượt (Mỗi lượt): lính gác cổng trời, thủ hơn công. Giáp giống lá `heavenly_soldier`.
+Tên: Heavenly Guard / Thiên Binh Thủ Vệ. Token (không thuộc phe) do Thiên Đình đặt, 1/2. Thiên Đình đặt nó mỗi lượt (Mỗi lượt): lính gác cổng trời, thủ hơn công. Giáp giống lá `heavenly_soldier`.
 
 Khi vẽ lại, giữ các đặc điểm:
 - lính trời trẻ, giáp vảy vàng và đỏ thẫm, mũ có tua đỏ (như Thiên Binh);

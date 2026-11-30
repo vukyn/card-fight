@@ -1,6 +1,6 @@
 # Hao Thiên Khuyển (`celestial_hound_token`, token, không có mã)
 
-Tên: Celestial Hound / Hao Thiên Khuyển. Token Phe Tây Du, 2/1. Nhị Lang Thần đặt nó khi được Triệu hồi thường: con chó thần của Nhị Lang. Dáng phải khớp với con chó trong lá `erlang_shen`.
+Tên: Celestial Hound / Hao Thiên Khuyển. Token (không thuộc phe) do Nhị Lang Thần đặt, 2/1. Nhị Lang Thần đặt nó khi được Triệu hồi thường: con chó thần của Nhị Lang. Dáng phải khớp với con chó trong lá `erlang_shen`.
 
 Khi vẽ lại, giữ các đặc điểm:
 - chó đen thon dài, mắt vàng sáng, vòng cổ bạc, ánh bạc mờ dọc bộ lông;

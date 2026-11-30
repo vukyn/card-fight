@@ -33,6 +33,21 @@ describe("cardOf", () => {
 		expect(cardOf({ ...base, id: "knight", name: "Knight" }).equip).toBeUndefined();
 	});
 
+	it("keeps an environment's data, so an environment with an effect still prints its ATK line (CRD-016)", () => {
+		const palace: CardInfo = {
+			...base,
+			id: "heavenly_palace",
+			name: "Heavenly Palace",
+			type: "spell",
+			spell: "environment",
+			environment: { atk: 1, faction: "tay_du" },
+			text: "x",
+			effects: [{ trigger: "per_turn", text: "làm gì đó." }],
+		};
+		expect(cardOf(palace).environment).toEqual({ atk: 1, faction: "tay_du" });
+		expect(cardOf({ ...base, id: "knight", name: "Knight" }).environment).toBeUndefined();
+	});
+
 	it("keeps a trap's type", () => {
 		const net: CardInfo = { ...base, id: "thorn_net", name: "Lưới gai", type: "trap" };
 		expect(cardOf(net).type).toBe("trap");

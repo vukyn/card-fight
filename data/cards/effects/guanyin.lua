@@ -27,6 +27,8 @@ function choice_options(ctx)
   local options = {}
   for _, card in ipairs(revivable(ctx)) do
     options[#options + 1] = { id = card.id, label = card.name }
+    -- engine.ValidateOptions allows at most 16 options: cap the (sorted) list.
+    if #options == 16 then break end
   end
   return options
 end

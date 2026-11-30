@@ -1,6 +1,6 @@
 # First Tây Du wave (CRD-016) — design
 
-Owner approval 2026-11-30 (answers to the proposal, in chat: "duyệt"). Lua API stays v37: no new Lua call.
+Owner approval 2026-11-30 (answers to the proposal, in chat: "duyệt"). Lua API stays v38: no new Lua call.
 
 ## Why
 
@@ -134,7 +134,7 @@ Thiên Binh Thủ Vệ 1/2. Each declared under the card that places it (`tokens
 - `internal/engine/types.go` `Factions`; `data/cards/GLOSSARY.md` faction row; `ui/src/theme` token; the faction
   pins (`TestLiveFactions`, `internal/server/factions_test.go`, `ui/src/fixtures/factions.ts`,
   `CardsPage.stories.tsx`, `TestPromptFactions`).
-- `data/cards/myt.yaml` (19 cards + 3 tokens) and 17 new scripts in `data/cards/effects/` (Heavenly Soldier has
+- `data/cards/myt.yaml` (19 cards + 3 tokens) and 18 new scripts in `data/cards/effects/` (Heavenly Soldier has
   none; Five Elements Mountain is a copy of `binding_roots.lua` under its own name).
 - Card pins: `TestShippedDataLoads` 73 → 92; `TestShippedCardPrices` (`sacrificeOne` += zhu_bajie, erlang_shen,
   guanyin; `sacrificeTwo` += sun_wukong, jade_emperor; `priced` += heavenly_soldier); `TestShippedUndyingRecall`

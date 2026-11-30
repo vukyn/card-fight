@@ -53,6 +53,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		ArtRecord    bool               `json:"art_record,omitempty"`        // true when ArtDir holds <id>.md
 		Limit        *int               `json:"limit,omitempty"`             // copies a deck may hold when data/limits.yaml lowers it (0 = banned); omitted otherwise
 		Equip        *engine.EquipStats `json:"equip,omitempty"`             // an equip spell's data (grants, faction limit); omitted on every other card (EFX-048)
+		Environment  *engine.EnvStats   `json:"environment,omitempty"`       // an environment spell's data (ATK bonus, faction); omitted on every other card (CRD-016)
 		Loc          *cards.CardLoc     `json:"loc,omitempty"`               // raw bilingual text templates ({card:<id>} placeholders); omitted when the card has no text and for tokens
 	}
 	toPrintings := func(in []cards.Printing) []printing {
@@ -94,11 +95,16 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 			e := c.Equip
 			equip = &e
 		}
+		var environment *engine.EnvStats
+		if c.Spell == engine.SpellEnvironment {
+			e := c.Environment
+			environment = &e
+		}
 		var loc *cards.CardLoc
 		if len(m.Loc.Effects) > 0 || m.Loc.Text != nil {
 			loc = &m.Loc
 		}
-		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id), Limit: limit, Equip: equip, Loc: loc})
+		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Script: script, ArtRecord: hasArtRecord(id), Limit: limit, Equip: equip, Environment: environment, Loc: loc})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, NameVI: t.NameVI, ATK: t.ATK, DEF: t.DEF, Type: typeMonster, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id)})

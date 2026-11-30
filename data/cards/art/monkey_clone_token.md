@@ -1,6 +1,6 @@
 # Khỉ Phân Thân (`monkey_clone_token`, token, không có mã)
 
-Tên: Monkey Clone / Khỉ Phân Thân. Token Phe Tây Du, 2/1. Tôn Ngộ Không đặt nó mỗi lượt (Mỗi lượt), và 72 Phép Thần Thông có thể đặt thêm: bản sao hoá từ sợi lông của Ngộ Không. Nhận ra là Ngộ Không qua mặt và màu, nhưng bố cục phải khác hẳn lá `sun_wukong` để không lẫn token với lá gốc.
+Tên: Monkey Clone / Khỉ Phân Thân. Token (không thuộc phe) do Tôn Ngộ Không đặt, 2/1. Ngộ Không đặt nó mỗi lượt (Mỗi lượt), và 72 Phép Thần Thông có thể đặt thêm: bản sao hoá từ sợi lông của Ngộ Không. Nhận ra là Ngộ Không qua mặt và màu, nhưng bố cục phải khác hẳn lá `sun_wukong` để không lẫn token với lá gốc.
 
 Khi vẽ lại, giữ các đặc điểm:
 - khoảnh khắc phép phân thân: một nắm lông vàng thổi tung, mỗi sợi đang hoá thành một chú khỉ nhỏ;

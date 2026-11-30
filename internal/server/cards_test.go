@@ -494,6 +494,42 @@ func TestAPICardsEquipData(t *testing.T) {
 	}
 }
 
+// TestAPICardsEnvironmentData: an environment carries its `environment` data (the ATK bonus a face must
+// print when its rules are an effect, CRD-016); no other card does.
+func TestAPICardsEnvironmentData(t *testing.T) {
+	pool := map[string]engine.Card{
+		"heavenly_palace": {ID: "heavenly_palace", Name: "Heavenly Palace", Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Faction: "tay_du", Environment: engine.EnvStats{ATK: 1, Faction: "tay_du"}, Text: "x",
+			Effects: []engine.Effect{{Trigger: engine.TriggerPerTurn, Text: "làm gì đó."}}},
+		"slime": {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
+	}
+	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
+		"heavenly_palace": bas(51, "rare", cards.Printing{Style: "normal"}),
+		"slime":           bas(2, "common", cards.Printing{Style: "normal"}),
+	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]map[string]any{}
+	for _, c := range out {
+		byID[c["id"].(string)] = c
+	}
+	env, ok := byID["heavenly_palace"]["environment"].(map[string]any)
+	if !ok || env["atk"] != float64(1) || env["faction"] != "tay_du" {
+		t.Fatalf("heavenly_palace environment = %v", byID["heavenly_palace"]["environment"])
+	}
+	if _, has := byID["slime"]["environment"]; has {
+		t.Fatalf("monster has environment: %v", byID["slime"])
+	}
+}
+
 func TestAPICardsSpellFields(t *testing.T) {
 	pool := map[string]engine.Card{
 		"lucky_rummage": {ID: "lucky_rummage", Name: "Lucky Rummage", Type: engine.CardTypeSpell, Spell: engine.SpellInstant},
