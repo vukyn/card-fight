@@ -24,7 +24,7 @@ func TestPromiseWindowNoLeakToAgent(t *testing.T) {
 
 	t.Run("human trap", func(t *testing.T) {
 		g := trapGameWith(t, "promise", 0)
-		m, cs, _ := connect(t, g)
+		m, cs, _ := connectWait(t, g, 50*time.Millisecond)
 		sweep := func(when string) {
 			t.Helper()
 			for _, tool := range []string{"get_state", "legal_actions", "get_history"} {
@@ -62,9 +62,6 @@ func TestPromiseWindowNoLeakToAgent(t *testing.T) {
 			t.Fatalf("agent sees decision %+v, want a private blank window with no options", av)
 		}
 		sweep("during the window")
-		old := maxWait
-		maxWait = 50 * time.Millisecond
-		defer func() { maxWait = old }()
 		txt, isErr = call(t, cs, "wait_for_my_turn", nil)
 		if isErr || !strings.Contains(txt, "still_waiting") {
 			t.Fatalf("wait_for_my_turn: %v %s", isErr, txt)
