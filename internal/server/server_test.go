@@ -59,7 +59,9 @@ type fakeLauncher struct {
 	starts   []*match.Match
 	restarts []*match.Match
 	stops    []*match.Match
-	busy     map[*match.Match]bool
+	// startTimeout records m.AgentTurnTimeout() as Start saw it.
+	startTimeout []time.Duration
+	busy         map[*match.Match]bool
 	// onStop, when set, runs after Stop is recorded (outside f.mu) and is Stop's result.
 	onStop func(*match.Match) error
 }
@@ -101,6 +103,7 @@ func (f *fakeLauncher) Start(m *match.Match) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.starts = append(f.starts, m)
+	f.startTimeout = append(f.startTimeout, m.AgentTurnTimeout())
 	return nil
 }
 
@@ -267,12 +270,18 @@ func TestCreateMatchStartsAgent(t *testing.T) {
 func TestCreateMatchSetsAgentTurnTimeout(t *testing.T) {
 	pool, decks := testDecks()
 	seed := humanFirstSeed(t)
-	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI(), AgentTurnTimeout: 75 * time.Second}, pool, decks, &fakeLauncher{})
+	l := &fakeLauncher{}
+	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI(), AgentTurnTimeout: 75 * time.Second}, pool, decks, l)
 	ts := serve(t, s)
 	t.Cleanup(s.Close)
 	_, id := createMatch(t, ts)
 	if got := s.Match(id).AgentTurnTimeout(); got != 75*time.Second {
 		t.Fatalf("AgentTurnTimeout = %v", got)
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if len(l.startTimeout) != 1 || l.startTimeout[0] != 75*time.Second {
+		t.Fatalf("the launcher saw %v at Start, want 75s (set before Start)", l.startTimeout)
 	}
 }
 

@@ -30,7 +30,7 @@ func TestAgentTurnTimeoutFlag(t *testing.T) {
 			t.Errorf("checkAgentTurnTimeout(%v) = %v", d, err)
 		}
 	}
-	for _, d := range []time.Duration{-1, -time.Second} {
+	for _, d := range []time.Duration{-1, -time.Second, 500 * time.Millisecond, 999 * time.Millisecond} {
 		if err := checkAgentTurnTimeout(d); err == nil {
 			t.Errorf("checkAgentTurnTimeout(%v) accepted", d)
 		}

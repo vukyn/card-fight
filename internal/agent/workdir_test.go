@@ -1212,7 +1212,7 @@ func TestPromptTurnTimeout(t *testing.T) {
 		}
 		return string(md)
 	}
-	const sentence = "Mỗi lượt của bạn có 45 giây; hết giờ server tự kết thúc lượt (hoặc tự bỏ qua quyết định đang mở)."
+	const sentence = "Bạn có 45 giây cho mỗi lượt của mình (tính cả lúc chọn `order:*` khi thắng xu) và 45 giây cho mỗi quyết định phải trả lời trong lượt đối thủ. Hết giờ server tự chơi thay: trả lời quyết định đang mở (Bỏ qua nếu có, không thì lựa chọn đầu tiên); không có quyết định thì kết thúc lượt (ở End phase thì bỏ lá đầu tiên; lúc chọn thứ tự thì chọn `order:first`). Lệnh bạn gửi sau đó bị từ chối."
 	if !strings.Contains(read(45*time.Second), sentence) {
 		t.Errorf("CLAUDE.md missing %q", sentence)
 	}

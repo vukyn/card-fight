@@ -45,10 +45,11 @@ func loopbackURL(addr string) (string, error) {
 	return "http://" + net.JoinHostPort(host, port), nil
 }
 
-// checkAgentTurnTimeout refuses a negative -agent-turn-timeout (0 = unlimited).
+// checkAgentTurnTimeout refuses a negative or sub-second -agent-turn-timeout (0 = unlimited);
+// a sub-second value is refused rather than rounded, since the prompt counts whole seconds.
 func checkAgentTurnTimeout(d time.Duration) error {
-	if d < 0 {
-		return fmt.Errorf("-agent-turn-timeout must not be negative, got %v", d)
+	if d < 0 || (d > 0 && d < time.Second) {
+		return fmt.Errorf("-agent-turn-timeout must be 0 (unlimited) or at least 1s, got %v", d)
 	}
 	return nil
 }

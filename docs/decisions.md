@@ -197,6 +197,8 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
   - A late agent play is refused with `engine.ErrNotYourTurn` (MCP adds the Legal list) and records nothing.
   - Auto-plays are recorded as separate plays (broadcast, `log.jsonl`, callbacks) with reason `timeout`.
   - No UI countdown for the agent.
+  - The clock covers the whole turn: the coin toss before the CLI is even up, and the human's own trap windows inside the agent's turn. Pick a generous value (for example 60s or more).
+  - A value below 1s is refused (exit 2) rather than rounded, as is a negative one; the prompt counts whole seconds. The match exposes the limit through `Match.AgentTurnTimeout()`, which the prompt and tests read.
 - **Guards:** `internal/match/agent_timeout_test.go` (`TestAgentTurnTimeoutEndsTurn`, `TestAgentTurnTimeoutAnswersOpenDecision`, `TestAgentTurnClockDoesNotReset`, `TestAgentCoinTossTimesOut`, `TestAgentCoinTossZeroLimitArmsNothing`, `TestAgentLatePlayGetsLegalError`, `TestAgentTurnTimeoutZeroArmsNothing`), `TestAgentTurnTimeoutFlag` (`cmd/arena`), `TestCreateMatchSetsAgentTurnTimeout` (`internal/server`), `TestPromptTurnTimeout` (`internal/agent`).
 
 ## `EFX-060`
