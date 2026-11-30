@@ -17,7 +17,7 @@ func TestFactionsRoute(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(resp.Body)
-	want := `[{"id":"dragon","label":"Rồng","label_en":"Dragon","color":"faction.dragon"},{"id":"goblin","label":"Goblin","label_en":"Goblin","color":"faction.goblin"},{"id":"forest","label":"Rừng","label_en":"Forest","color":"faction.forest"},{"id":"knight","label":"Hiệp sĩ","label_en":"Knight","color":"faction.knight"},{"id":"lac_hong","label":"Lạc Hồng","label_en":"Lac Hong","color":"faction.lac_hong"},{"id":"tay_du","label":"Tây Du","label_en":"Journey West","color":"faction.tay_du"}]`
+	want := `[{"id":"dragon","label":"Rồng","label_en":"Dragon","color":"faction.dragon"},{"id":"goblin","label":"Goblin","label_en":"Goblin","color":"faction.goblin"},{"id":"forest","label":"Rừng","label_en":"Forest","color":"faction.forest"},{"id":"knight","label":"Hiệp sĩ","label_en":"Knight","color":"faction.knight"},{"id":"lac_hong","label":"Lạc Hồng","label_en":"Lac Hong","color":"faction.lac_hong"},{"id":"tay_du","label":"Tây Du","label_en":"Journey West","color":"faction.tay_du"},{"id":"fairy_tale","label":"Cổ Tích","label_en":"Fairy Tale","color":"faction.fairy_tale"}]`
 	if resp.StatusCode != 200 || string(body) != want+"\n" && string(body) != want {
 		t.Fatalf("status=%d body=%s", resp.StatusCode, body)
 	}

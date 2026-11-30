@@ -363,7 +363,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `CRD-011` **MYT has no Cổ Tích (Fairy Tale) faction or cards yet; the 21 cards and their effects are fixed.**
       Raised 2026-11-29 out of `CRD-006`. Owner decisions 2026-11-30: effects designed for the story first, as Tây Du (`CRD-013`), with the missing engine work filed as its own items; **two play styles only** (a third, Phù thuỷ và phép lạ, was proposed and dropped); environments each with their own mechanic, not one shared shape; no trap may repeat another trap's mechanic, in this faction or in the game, and the traps lean on the faction. Faction id `fairytale`, label "Cổ Tích" (so it never reads as BAS's Rừng). The cards today's engine can build ship first as `CRD-017`.
 
-      **The card list** (sections, cards, effects, what each waits on, counts, the owner's approval) is in `docs/factions/fairytale.md`.
+      **The card list** (sections, cards, effects, what each waits on, counts, the owner's approval) is in `docs/factions/fairy_tale.md`.
 
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.fairytale`).
 - [ ] `CRD-012` **MYT has no Nghìn Lẻ Một Đêm faction or cards yet.**

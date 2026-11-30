@@ -270,6 +270,8 @@ const config = defineConfig({
 						lac_hong: { text: { value: "#92400e" }, textOnDark: { value: "#fcd34d" } },
 						// Tây Du (MYT, CRD-016): monk-robe red ochre (cà sa) on light, orange on dark.
 						tay_du: { text: { value: "#b91c1c" }, textOnDark: { value: "#fb923c" } },
+						// Cổ Tích (MYT, CRD-011): storybook rose.
+						fairy_tale: { text: { value: "#be185d" }, textOnDark: { value: "#f9a8d4" } },
 					},
 					parchment: {
 					bg: { value: "#f1e4c3" },

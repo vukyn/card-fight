@@ -69,6 +69,8 @@ func TestFactionLoaded(t *testing.T) {
 		"flaming_mountains": "tay_du", // the environment turn-start trigger (EFX-071)
 		// the first continuous spells with counters (EFX-062)
 		"divine_crossbow": "lac_hong", "golden_turtle": "lac_hong", "an_duong_vuong": "lac_hong", "alchemy_furnace": "tay_du",
+		// the trap aftermath cards (EFX-070) and the first Cổ Tích cards
+		"spider_web": "tay_du", "brick_house_pig": "fairy_tale", "brick_wall": "fairy_tale", "cursed_spindle": "fairy_tale",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {
@@ -103,9 +105,9 @@ func TestFactionTrimmed(t *testing.T) {
 
 func TestLiveFactions(t *testing.T) {
 	got := LiveFactions()
-	ids := []string{"dragon", "goblin", "forest", "knight", "lac_hong", "tay_du"}
-	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng", "Tây Du"}
-	if len(got) != 6 {
+	ids := []string{"dragon", "goblin", "forest", "knight", "lac_hong", "tay_du", "fairy_tale"}
+	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng", "Tây Du", "Cổ Tích"}
+	if len(got) != 7 {
 		t.Fatalf("got %+v", got)
 	}
 	for i, f := range got {

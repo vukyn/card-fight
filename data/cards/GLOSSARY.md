@@ -100,6 +100,7 @@ Vietnamese one, not a summary.
 | `knight` | Hiệp sĩ | Knight |
 | `lac_hong` | Lạc Hồng | Lac Hong |
 | `tay_du` | Tây Du | Journey West |
+| `fairy_tale` | Cổ Tích | Fairy Tale |
 
 ## Counter kinds
 
