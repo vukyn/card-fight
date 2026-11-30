@@ -167,7 +167,8 @@ func ViewEvents(evts []Event, viewer PlayerID) []Event {
 }
 
 // StripPrinting returns a deep copy of v with every card's Printing cleared (the decision's card too). The
-// agent must not learn how a card looks, so every view it receives goes through it.
+// agent must not learn how a card looks, so every view it receives goes through it. It is the agent-facing
+// seam, so the decision's options also read in English there (AGT-016).
 func StripPrinting(v PlayerView) PlayerView {
 	v.Me = stripSide(v.Me)
 	v.Opponent = stripSide(v.Opponent)
@@ -178,7 +179,7 @@ func StripPrinting(v PlayerView) PlayerView {
 	if v.Decision != nil {
 		d := *v.Decision
 		d.Card.Printing = ""
-		d.Options = slices.Clone(d.Options)
+		d.Options = englishOptions(d.Options)
 		v.Decision = &d
 	}
 	if v.Chain != nil {
@@ -223,7 +224,8 @@ func stripCards(cs []Card) []Card {
 	return out
 }
 
-// StripPrintingEvents returns deep copies of evts with every card's Printing cleared.
+// StripPrintingEvents returns deep copies of evts with every card's Printing cleared and a decision
+// answer's label in English (AGT-016); it is the agent-facing seam for events.
 func StripPrintingEvents(evts []Event) []Event {
 	out := make([]Event, len(evts))
 	for i, e := range evts {
@@ -234,7 +236,24 @@ func StripPrintingEvents(evts []Event) []Event {
 		if e.Target != nil {
 			e.Target.Printing = ""
 		}
+		if e.LabelEN != "" {
+			e.Label = e.LabelEN
+		}
+		e.LabelEN = ""
 		out[i] = e
+	}
+	return out
+}
+
+// englishOptions returns a copy of opts as the agent reads them (AGT-016): the label is the
+// English twin when there is one, and the twin field is cleared.
+func englishOptions(opts []ChoiceOption) []ChoiceOption {
+	out := slices.Clone(opts)
+	for i := range out {
+		if out[i].LabelEN != "" {
+			out[i].Label = out[i].LabelEN
+		}
+		out[i].LabelEN = ""
 	}
 	return out
 }

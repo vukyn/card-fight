@@ -160,7 +160,7 @@ func TestChainWindowPrivate(t *testing.T) {
 	setChainTrap(g, 1, 2, secret)
 	evs := mustApply(t, g, 0, "activate:field:0")
 	d1 := g.View(1).Decision
-	if d1 == nil || !reflect.DeepEqual(d1.Options, []ChoiceOption{{ID: "trap:2", Label: "Bí Ẩn"}, {ID: "skip", Label: skipLabel}}) {
+	if d1 == nil || !reflect.DeepEqual(d1.Options, []ChoiceOption{{ID: "trap:2", Label: "Bí Ẩn", LabelEN: "Bí Ẩn"}, {ID: "skip", Label: skipLabel, LabelEN: skipLabelEN}}) {
 		t.Fatalf("decider's view %+v", d1)
 	}
 	d0 := g.View(0).Decision

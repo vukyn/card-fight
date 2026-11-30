@@ -201,7 +201,7 @@ func TestSquireEvolvesToDarkKnight(t *testing.T) {
 	knights := count(g, "dark_knight")
 	mustApply(t, g, 0, "activate:field:0")
 	pre := mustApply(t, g, 0, "choose:knight:hand") // the sacrifice happens here (WEB-023)
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1", LabelEN: "Slot 1"}, {ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if o := options(g, 0); !reflect.DeepEqual(o, want) {
 		t.Fatalf("slot options %+v", o)
 	}

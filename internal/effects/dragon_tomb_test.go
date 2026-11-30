@@ -82,7 +82,7 @@ func TestDragonTombRevivesFromGraveyard(t *testing.T) {
 	}
 	mustApply(t, g, 0, "choose:dragon_egg")
 	// WEB-023: the engine asks for the slot (1 and 2 free), then the stance, in public steps.
-	want := []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want := []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if d := g.View(0).Decision; d == nil || d.Window != "place" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("place step %+v, want %+v", d, want)
 	}

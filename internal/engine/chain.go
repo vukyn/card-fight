@@ -99,9 +99,9 @@ func (g *Game) push(l *link) {
 	}
 	opts := make([]ChoiceOption, 0, len(zones)+1)
 	for _, z := range zones {
-		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[answerer][z].Card.Name})
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[answerer][z].Card.Name, LabelEN: g.spells[answerer][z].Card.Name})
 	}
-	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel})
+	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel, LabelEN: skipLabelEN})
 	// The decision card is the link being answered: it is public, unlike the traps that may answer.
 	c := l.card
 	g.decision = &Decision{Decider: answerer, Card: c, Trigger: TriggerOppEffect, Options: opts, Private: true, Window: chainWindow}

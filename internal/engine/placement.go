@@ -128,14 +128,14 @@ func (g *Game) openPlacement(pl *placement) bool {
 		default:
 			opts := make([]ChoiceOption, 0, len(free))
 			for _, s := range free {
-				opts = append(opts, ChoiceOption{ID: "slot:" + strconv.Itoa(s), Label: "Ô " + strconv.Itoa(s+1)})
+				opts = append(opts, ChoiceOption{ID: "slot:" + strconv.Itoa(s), Label: "Ô " + strconv.Itoa(s+1), LabelEN: "Slot " + strconv.Itoa(s+1)})
 			}
 			g.openPlaceDecision(pl, opts)
 			return true
 		}
 	}
 	if pl.stance == "" {
-		g.openPlaceDecision(pl, []ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}})
+		g.openPlaceDecision(pl, []ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}})
 		return true
 	}
 	g.landPlacement(pl)

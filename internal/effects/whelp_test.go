@@ -214,12 +214,12 @@ func TestWhelpEvolvesFromDeck(t *testing.T) {
 	}
 
 	pre := mustApply(t, g, 0, "choose:deck") // the sacrifice happens here (WEB-023)
-	want = []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want = []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1", LabelEN: "Slot 1"}, {ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if d = g.View(0).Decision; d == nil || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("slot decision %+v", d)
 	}
 	pre = append(pre, mustApply(t, g, 0, "choose:slot:0")...)
-	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
+	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}}
 	if d = g.View(0).Decision; d == nil || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("stance decision %+v", d)
 	}

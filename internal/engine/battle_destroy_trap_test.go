@@ -95,7 +95,7 @@ func TestBattleDestroyWindowOpensForDefenderOwner(t *testing.T) {
 	if d == nil || d.Decider != 1 || d.Window != "trap" || !d.Private || d.Trigger != TriggerAllyBattleDestroyed {
 		t.Fatalf("decision %+v", d)
 	}
-	if want := []ChoiceOption{{ID: "trap:0", Label: "Promise"}, {ID: "skip", Label: "Bỏ qua"}}; !reflect.DeepEqual(d.Options, want) {
+	if want := []ChoiceOption{{ID: "trap:0", Label: "Promise", LabelEN: "Promise"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}; !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("options %+v", d.Options)
 	}
 	if g.fields[1][1] != nil || len(g.discard[1]) != 1 || g.discard[1][0].ID != "victim" {

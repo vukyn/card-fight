@@ -86,6 +86,11 @@ func ValidateOptions(opts []ChoiceOption) error {
 		if n := utf8.RuneCountInString(o.Label); n == 0 || n > maxOptionLabel || !utf8.ValidString(o.Label) {
 			return fmt.Errorf("%w: label of %q", ErrBadOptions, o.ID)
 		}
+		if o.LabelEN != "" {
+			if n := utf8.RuneCountInString(o.LabelEN); n > maxOptionLabel || !utf8.ValidString(o.LabelEN) {
+				return fmt.Errorf("%w: label_en of %q", ErrBadOptions, o.ID)
+			}
+		}
 	}
 	return nil
 }
@@ -117,12 +122,12 @@ func (g *Game) choiceActions() []Action {
 func (g *Game) answer(actionID string) {
 	d := g.decision
 	id := strings.TrimPrefix(actionID, "choose:")
-	label := ""
+	label, labelEN := "", ""
 	if i := slices.IndexFunc(d.Options, func(o ChoiceOption) bool { return o.ID == id }); i >= 0 {
-		label = d.Options[i].Label
+		label, labelEN = d.Options[i].Label, d.Options[i].LabelEN
 	}
 	c := d.Card
-	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger, Label: label})
+	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger, Label: label, LabelEN: labelEN})
 	if d.Window == chainWindow {
 		g.answerChain(id)
 		return

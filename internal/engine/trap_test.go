@@ -289,7 +289,7 @@ func TestTrapWindowOpensOnAttack(t *testing.T) {
 	if d == nil || d.Decider != 1 || d.Window != "trap" || !d.Private || d.Trigger != TriggerAttacked || !reflect.DeepEqual(d.Card, blankTrap()) {
 		t.Fatalf("decision %+v", d)
 	}
-	want := []ChoiceOption{{ID: "trap:0", Label: "Oath"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []ChoiceOption{{ID: "trap:0", Label: "Oath", LabelEN: "Oath"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("options %+v", d.Options)
 	}

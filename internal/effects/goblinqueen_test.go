@@ -122,13 +122,13 @@ func TestGoblinQueenFlow(t *testing.T) {
 
 	mustApply(t, g, 0, "choose:card:goblin_warrior")
 	d = g.View(0).Decision
-	want = []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want = []engine.ChoiceOption{{ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	if d == nil || d.Private || !reflect.DeepEqual(d.Options, want) || !reflect.DeepEqual(options(g, 1), want) {
 		t.Fatalf("slot decision %+v", d)
 	}
 
 	mustApply(t, g, 0, "choose:slot:2")
-	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công"}, {ID: "defense", Label: "Phòng thủ"}}
+	want = []engine.ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}}
 	if d = g.View(0).Decision; d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("stance decision %+v", d)
 	}

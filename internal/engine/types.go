@@ -500,6 +500,9 @@ const (
 type ChoiceOption struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
+	// LabelEN is the English twin of Label, for the agent seat (AGT-016); the MCP layer serves
+	// it as the label. Empty means no twin yet, and the agent then reads Label.
+	LabelEN string `json:"label_en,omitempty"`
 	// Card is an optional card id the option names, so the UI can show its face; empty when none.
 	Card string `json:"card,omitempty"`
 }
@@ -535,6 +538,8 @@ type Event struct {
 	// Label is the chosen option's label, on a decision answer event only, so both seats can
 	// name the choice even when the options were private.
 	Label string `json:"label,omitempty"`
+	// LabelEN is the chosen option's English twin (AGT-016), carried beside Label.
+	LabelEN string `json:"label_en,omitempty"`
 	// From is "deck" or "grave" on the summon event of a card an effect took from the deck
 	// (EFX-006) or the graveyard (EFX-018), so the UI flies it from that pile; empty everywhere
 	// else.

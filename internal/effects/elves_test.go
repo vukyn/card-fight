@@ -177,7 +177,7 @@ func TestDarkElfRevivesChoosesSlot(t *testing.T) {
 	g := elfGame(t, r, elfDeck(pool), cardsOf(brute, 10), 30, elfDies, elfInGrave)
 	hp := g.View(0).Me.HP
 	mustApply(t, g, 0, "activate:grave:0")
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:1", Label: "Ô 2"}, {ID: "slot:2", Label: "Ô 3"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1", LabelEN: "Slot 1"}, {ID: "slot:1", Label: "Ô 2", LabelEN: "Slot 2"}, {ID: "slot:2", Label: "Ô 3", LabelEN: "Slot 3"}}
 	d := g.View(0).Decision
 	if d == nil || d.Private || d.Decider != 0 || d.Card.ID != "dark_elf" || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
