@@ -119,4 +119,12 @@ describe("replayMarks", () => {
 		expect(replayMarks(step)).toMatchObject({ from: undefined, to: undefined });
 		expect(replayMarks({ entries: [], view: view([], []), legal: [] })).toBeUndefined();
 	});
+
+	it("an effect stance change is not an agent move: no mark on its unit", () => {
+		const eff = ev(1, { type: "change_stance", card: card("archer"), detail: "effect" });
+		const step: Step = { entries: [eff], view: view([], ["archer"]), legal: [], before: view([], ["archer"]) };
+		expect(replayMarks(step)).toEqual({ event: undefined, usedCard: undefined, from: undefined });
+		const own = ev(1, { type: "change_stance", card: card("archer") });
+		expect(replayMarks({ ...step, entries: [own] })).toMatchObject({ event: own, usedCard: card("archer"), from: { row: "oppField", idx: 0 } });
+	});
 });

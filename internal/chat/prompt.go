@@ -97,6 +97,28 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 	if !ok {
 		return "", false
 	}
+	// A buff names its stat and a timed one its duration (EFX-059); an effect stance change is a
+	// switch to defence the effect made, not a choice of the player.
+	detail := e.Detail
+	suffix := ""
+	switch {
+	case e.Type == engine.EvBuff:
+		verb = "quái được cộng " + strings.ToUpper(e.Detail)
+		if e.Detail != "atk" && e.Detail != "def" {
+			verb = eventVerbs[engine.EvBuff]
+		}
+		detail = ""
+		switch {
+		case e.UntilTurn == 0:
+		case e.UntilTurn <= e.Turn:
+			suffix = " (lượt này)"
+		default:
+			suffix = " (đến hết lượt đối thủ)"
+		}
+	case e.Type == engine.EvChangeStance && e.Detail == "effect":
+		verb = "bị hiệu ứng chuyển sang thế Phòng thủ:"
+		detail = ""
+	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "lượt %d · %s %s", e.Turn, who(m, e.Player), verb)
 	if e.Card != nil {
@@ -108,9 +130,10 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 	if e.Amount != 0 {
 		fmt.Fprintf(&b, " (%d)", e.Amount)
 	}
+	b.WriteString(suffix)
 	// A reveal's detail is its deck position, which the line does not need.
-	if e.Detail != "" && e.Type != engine.EvReveal {
-		b.WriteString(" [" + neutralise(e.Detail) + "]")
+	if detail != "" && e.Type != engine.EvReveal {
+		b.WriteString(" [" + neutralise(detail) + "]")
 	}
 	if e.Reason != "" && e.Player == m.Agent {
 		b.WriteString(` — Claude đánh bài giải thích: "` + truncateRunes(neutralise(e.Reason), maxReasonChars) + `"`)

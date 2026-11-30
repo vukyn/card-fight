@@ -904,13 +904,15 @@ func (a effectAPI) Boost(slot, atk, def, untilTurn int) error {
 	if err != nil || u == nil {
 		return err
 	}
+	beforeATK, beforeDEF := a.g.effectiveATK(a.owner, slot), a.g.effectiveDEF(a.owner, slot)
 	u.Mods = append(u.Mods, StatMod{ATK: atk, DEF: def, UntilTurn: untilTurn})
 	c, s := u.Card, slot
-	if atk > 0 {
-		a.g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: atk, Detail: "atk", UntilTurn: untilTurn})
+	// Like AddATK / AddDEF: report only what the 99 cap let through, and nothing for a stat that gained 0.
+	if gained := a.g.effectiveATK(a.owner, slot) - beforeATK; gained > 0 {
+		a.g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "atk", UntilTurn: untilTurn})
 	}
-	if def > 0 {
-		a.g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: def, Detail: "def", UntilTurn: untilTurn})
+	if gained := a.g.effectiveDEF(a.owner, slot) - beforeDEF; gained > 0 {
+		a.g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "def", UntilTurn: untilTurn})
 	}
 	return nil
 }

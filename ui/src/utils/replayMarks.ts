@@ -1,7 +1,7 @@
 import type { CursorPos } from "@/components/duel";
 import type { Card, GameEvent, Unit } from "@/types";
 import { zonePos } from "./boardEffects";
-import { AGENT_MOVES, type Step } from "./replay";
+import { isAgentMove, type Step } from "./replay";
 
 export interface ReplayMarks {
 	/**
@@ -33,7 +33,7 @@ export function replayMarks(step: Step): ReplayMarks | undefined {
 	const you = step.view.you;
 	const byAgent = (entry: GameEvent) => entry.player !== you;
 	const event =
-		step.entries.find((entry) => byAgent(entry) && (AGENT_MOVES.has(entry.type) || entry.type === "end_turn")) ??
+		step.entries.find((entry) => byAgent(entry) && (isAgentMove(entry) || entry.type === "end_turn")) ??
 		[...step.entries].reverse().find((entry) => byAgent(entry) && !!entry.reason);
 
 	// A declared attack (paused for your trap window) points the same way as the battle that may follow.
@@ -57,7 +57,7 @@ export function replayMarks(step: Step): ReplayMarks | undefined {
 	const set = step.entries.find((entry) => entry.type === "set" && byAgent(entry) && zonePos("opponent", entry.zone) !== undefined);
 	if (set) return { event, usedCard: undefined, from: zonePos("opponent", set.zone) };
 
-	const used = step.entries.find((entry) => (entry.type === "summon" || entry.type === "change_stance") && byAgent(entry));
+	const used = step.entries.find((entry) => (entry.type === "summon" || (entry.type === "change_stance" && entry.detail !== "effect")) && byAgent(entry));
 	// A summon names its slot; a stance change is found by card id.
 	const usedIdx = used?.type === "summon" && used.slot !== undefined ? used.slot : slotOf(step.view.opponent.field, used?.card?.id);
 	return {

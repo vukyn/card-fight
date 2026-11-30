@@ -319,3 +319,21 @@ func TestFieldUnitEquipped(t *testing.T) {
 		t.Fatalf("%+v", fu)
 	}
 }
+
+// A boost reports only what the 99 cap let through, and nothing for a stat that gained 0.
+func TestBoostEmitsOnlyAmountGainedUnderCap(t *testing.T) {
+	g := setup(t)
+	g.setField(0, &Unit{Card: Card{ID: "own", Name: "Own", ATK: 98, DEF: 99}, Stance: StanceAttack, SummonedTurn: 1})
+	if err := castAPI(g, hookChoice, TriggerCast).Boost(0, 5, 4, g.turn); err != nil {
+		t.Fatal(err)
+	}
+	var buffs []Event
+	for _, e := range g.log {
+		if e.Type == EvBuff {
+			buffs = append(buffs, e)
+		}
+	}
+	if len(buffs) != 1 || buffs[0].Detail != "atk" || buffs[0].Amount != 1 {
+		t.Fatalf("buff events %+v, want one atk event of 1", buffs)
+	}
+}

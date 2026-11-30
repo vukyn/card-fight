@@ -847,3 +847,24 @@ func TestDescribeChainEvents(t *testing.T) {
 		}
 	}
 }
+
+// TestDescribeDefBuffs: a DEF buff reads as a DEF gain, a timed one names its duration, and an
+// effect stance change reads as a switch to defence by an effect (EFX-059).
+func TestDescribeDefBuffs(t *testing.T) {
+	m := defaultMatch(t)
+	wall := engine.Card{Name: "Wall"}
+	for _, c := range []struct {
+		e    match.Entry
+		want string
+	}{
+		{match.Entry{Event: engine.Event{Type: engine.EvBuff, Player: m.Agent, Turn: 4, Card: &wall, Amount: 2, Detail: "def"}}, "lượt 4 · Claude quái được cộng DEF Wall (2)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvBuff, Player: m.Agent, Turn: 4, Card: &wall, Amount: 3, Detail: "atk", UntilTurn: 4}}, "lượt 4 · Claude quái được cộng ATK Wall (3) (lượt này)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvBuff, Player: m.Agent, Turn: 4, Card: &wall, Amount: 3, Detail: "def", UntilTurn: 5}}, "lượt 4 · Claude quái được cộng DEF Wall (3) (đến hết lượt đối thủ)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvChangeStance, Player: m.Agent, Turn: 4, Card: &wall, Detail: "effect"}}, "lượt 4 · Claude bị hiệu ứng chuyển sang thế Phòng thủ: Wall"},
+	} {
+		got, ok := describeEvent(m, c.e)
+		if !ok || got != c.want {
+			t.Errorf("%s: got %q ok=%v, want %q", c.e.Type, got, ok, c.want)
+		}
+	}
+}
