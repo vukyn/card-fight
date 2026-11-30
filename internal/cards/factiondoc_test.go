@@ -1,0 +1,95 @@
+package cards
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/vukyn/card-fight/internal/engine"
+)
+
+func TestFactionDocsUpToDate(t *testing.T) {
+	docs, err := LoadFactionDocs(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, doc := range docs {
+		existing, err := os.ReadFile(filepath.Join("..", "..", "docs", "factions", doc.File))
+		if err != nil {
+			t.Errorf("docs/factions/%s is stale: run make faction-docs (%v)", doc.File, err)
+			continue
+		}
+		if block, ok := FactionDocBlock(existing); !ok || block != doc.Block {
+			t.Errorf("docs/factions/%s is stale: run make faction-docs", doc.File)
+		}
+	}
+}
+
+func TestUpdateFactionDocReplaces(t *testing.T) {
+	doc := FactionDoc{Title: "Phe X", Block: FactionDocBegin + "\nnew\n" + FactionDocEnd}
+	existing := "# Phe X\n\nintro\n\n" + FactionDocBegin + "\nold\n" + FactionDocEnd + "\n\n## Planned\nkeep\n"
+	got := string(UpdateFactionDoc([]byte(existing), doc))
+	want := "# Phe X\n\nintro\n\n" + doc.Block + "\n\n## Planned\nkeep\n"
+	if got != want {
+		t.Fatalf("got %q want %q", got, want)
+	}
+	if again := string(UpdateFactionDoc([]byte(got), doc)); again != got {
+		t.Fatal("not idempotent")
+	}
+}
+
+func TestUpdateFactionDocInsertsAfterTitle(t *testing.T) {
+	doc := FactionDoc{Title: "Phe X", Block: FactionDocBegin + "\nnew\n" + FactionDocEnd}
+	got := string(UpdateFactionDoc([]byte("# Phe X\n\nhand written\n"), doc))
+	want := "# Phe X\n\n" + doc.Block + "\n\nhand written\n"
+	if got != want {
+		t.Fatalf("got %q want %q", got, want)
+	}
+	if again := string(UpdateFactionDoc([]byte(got), doc)); again != got {
+		t.Fatal("not idempotent")
+	}
+}
+
+func TestUpdateFactionDocCreates(t *testing.T) {
+	doc := FactionDoc{Title: "Phe X", Block: FactionDocBegin + "\nnew\n" + FactionDocEnd}
+	got := string(UpdateFactionDoc(nil, doc))
+	if got != "# Phe X\n\n"+doc.Block+"\n" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestRenderFactionDocCase(t *testing.T) {
+	pool := map[string]engine.Card{
+		"a_card": {
+			ID: "a_card", Name: "Alpha", Faction: "dragon", ATK: 3, DEF: 3, Taunt: true, Undying: 2,
+			Cost:         engine.Cost{Sacrifice: 1, SacrificeMatch: &engine.Presence{Faction: "goblin"}, HP: 2},
+			SelfDestruct: []string{"after_attack"},
+			Effects:      []engine.Effect{{Trigger: "destroyed", Text: "Summon Beta | now."}},
+		},
+		"b_spell": {ID: "b_spell", Name: "Beta", Faction: "dragon", Type: engine.CardTypeSpell, Spell: engine.SpellEquip, Text: "Plain text."},
+	}
+	series := Series{Code: "TST", Name: "Test"}
+	meta := map[string]CardMeta{
+		"a_card":  {NameVI: "Một", Series: series, No: 2, Rarity: "rare"},
+		"b_spell": {NameVI: "Hai", Series: series, No: 1, Rarity: "common"},
+	}
+	docs := RenderFactionDocs(pool, meta)
+	if len(docs) != len(engine.Factions)+1 || docs[0].File != "dragon.md" || docs[len(docs)-1].File != SharedDocFile {
+		t.Fatalf("unexpected docs %v", docs)
+	}
+	block := docs[0].Block
+	for _, want := range []string{
+		"### TST · Test",
+		"| 1 | Beta / Hai (`b_spell`) | equip spell · common | Plain text. |",
+		`| 2 | Alpha / Một (` + "`a_card`" + `) | monster · rare · 3/3 · Hiến tế (1 Phe Goblin), Trả máu 2 | Khiêu khích. Bất tử 2. Tự huỷ (sau khi đánh). Bị phá: Summon Beta \| now. |`,
+		"2 cards · by rarity: common 1, rare 1 · by kind: monster 1, spell 1",
+	} {
+		if !strings.Contains(block, want) {
+			t.Errorf("block lacks %q:\n%s", want, block)
+		}
+	}
+	if strings.Index(block, "Beta / Hai") > strings.Index(block, "Alpha / Một") {
+		t.Error("rows not sorted by no")
+	}
+}

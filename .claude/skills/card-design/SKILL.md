@@ -10,7 +10,7 @@ The method, the checklist, the proposal format and the **register of every mecha
 
 ## Steps
 
-1. **Read** `docs/card-design.md`, the faction's entry in `TODO.md` (theme, owner decisions), the open engine
+1. **Read** `docs/card-design.md`, the faction's entry in `TODO.md` and its card list in `docs/factions/` (theme, owner decisions), the open engine
    items in `TODO.md` (`EFX-*`, `RUL-*`), and the Lua API section of `CLAUDE.md` (what each hook may call).
 2. **Draft from the story.** Pick two to four play styles, then cards that carry the legend's best-known
    moments. Write each effect as the legend asks, then mark it ✓ only after checking the exact hook
@@ -19,7 +19,7 @@ The method, the checklist, the proposal format and the **register of every mecha
    in the register. Fix repeats and dead cards before showing the list, not after the owner finds them.
 4. **Propose** in the table format of `docs/card-design.md`: one table per style, the counts, the ✓ list. Ask
    the owner to approve or change; answer every point of each round and re-count.
-5. **On approval, write `TODO.md`** in one commit with the register update: the faction entry, the wave item
+5. **On approval, write the planned list to `docs/factions/<faction id>.md` (outside the `<!-- cards:begin/end -->` markers, under `## Planned cards`) and `TODO.md`** in one commit with the register update: the card list, the faction entry, the wave item
    for the ✓ cards, one engine item per new capability, the new card names added to reused engine items.
    Run the writing-todo audit. Add any new mistake the owner caught to the log in `docs/card-design.md`.
 
