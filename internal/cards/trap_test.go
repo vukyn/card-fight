@@ -113,7 +113,7 @@ func TestOppEffectTrapOnly(t *testing.T) {
 	cases := map[string]struct{ yml, want string }{
 		"monster": {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: opp_effect, text: \"x\"}]\n", "traps only"},
 		"spell":   {strings.Replace(spellCard(""), "trigger: cast", "trigger: opp_effect", 1), "lists only it"},
-		"two":     {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\", text_en: en}]", "list: [{trigger: attacked, text: \"a\", text_en: a}, {trigger: opp_effect, text: \"b\", text_en: b}]", 1), "trap"},
+		"two":     {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\", text_en: en}]", "list: [{trigger: attacked, text: \"a\", text_en: a}, {trigger: opp_effect, text: \"b\", text_en: b}]", 1), "needs effects with exactly one"},
 	}
 	for name, c := range cases {
 		_, _, _, err := LoadPool(tokenDir(t, c.yml))
