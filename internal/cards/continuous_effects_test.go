@@ -14,6 +14,15 @@ func effectsOf(triggers ...string) string {
 	return "    effects:\n      script: x.lua\n      list: [" + strings.Join(list, ", ") + "]\n"
 }
 
+// wantLoadError loads yml and checks the error names card x and holds substr.
+func wantLoadError(t *testing.T, name, yml, substr string) {
+	t.Helper()
+	_, _, _, err := LoadPool(tokenDir(t, yml))
+	if err == nil || !strings.Contains(err.Error(), `"x"`) || !strings.Contains(err.Error(), substr) {
+		t.Errorf("%s: err %v, want a load error naming card x with %q", name, err, substr)
+	}
+}
+
 func TestContinuousWithEffectsLoads(t *testing.T) {
 	yml := fieldSpell("continuous", "", textLine+effectsOf("turn_start", "turn_end", "per_turn"))
 	pool, meta, _, err := LoadPool(tokenDir(t, yml))
@@ -35,40 +44,42 @@ func TestContinuousWithEffectsLoads(t *testing.T) {
 	}
 }
 
-func TestContinuousEffectTriggersValidated(t *testing.T) {
-	for name, effects := range map[string]string{
-		"cast":      effectsOf("cast"),
-		"attacked":  effectsOf("attacked"),
-		"kill":      effectsOf("kill"),
-		"mixed":     effectsOf("per_turn", "cast"),
-		"duplicate": effectsOf("turn_end", "turn_end"),
+func TestContinuousEffectsNoTurnsMeansZero(t *testing.T) {
+	for name, data := range map[string]string{
+		"no block":        "",
+		"block, no turns": "    continuous: {upkeep_hp: 2}\n",
 	} {
-		_, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", "", textLine+effects)))
-		if err == nil || !strings.Contains(err.Error(), `"x"`) {
-			t.Errorf("%s: err %v, want a load error naming card x", name, err)
+		pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", data, textLine+effectsOf("per_turn"))))
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
 		}
-	}
-	// script is required
-	noScript := "    effects:\n      list: [{trigger: per_turn, text: \"Hiệu ứng.\", text_en: en}]\n"
-	if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", "", textLine+noScript))); err == nil {
-		t.Error("no script: want a load error")
+		if got := pool["x"].Continuous.Turns; got != 0 {
+			t.Errorf("%s: Turns = %d, want 0 (never expires)", name, got)
+		}
 	}
 }
 
-func TestContinuousNoTurnsOnlyWithEffects(t *testing.T) {
-	for name, data := range map[string]string{
-		"no continuous": "",
-		"no turns":      "    continuous: {upkeep_hp: 3, lock_opponent_attacks: true}\n",
-		"no lasting":    "    continuous: {turns: 3}\n",
+func TestContinuousEffectTriggersValidated(t *testing.T) {
+	for name, effects := range map[string]string{
+		"cast":     effectsOf("cast"),
+		"attacked": effectsOf("attacked"),
+		"kill":     effectsOf("kill"),
+		"mixed":    effectsOf("per_turn", "cast"),
 	} {
-		if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", data, textLine))); err == nil {
-			t.Errorf("%s without effects: want a load error", name)
-		}
+		wantLoadError(t, name, fieldSpell("continuous", "", textLine+effects), "may only use")
 	}
-	// with effects, an out-of-range turns is still refused
-	if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", "    continuous: {turns: 10}\n", textLine+effectsOf("per_turn")))); err == nil {
-		t.Error("turns 10 with effects: want a load error")
-	}
+	wantLoadError(t, "duplicate", fieldSpell("continuous", "", textLine+effectsOf("turn_end", "turn_end")), "twice")
+	noScript := "    effects:\n      list: [{trigger: per_turn, text: \"Hiệu ứng.\", text_en: en}]\n"
+	wantLoadError(t, "no script", fieldSpell("continuous", "", textLine+noScript), "needs a script")
+}
+
+func TestContinuousNoTurnsOnlyWithEffects(t *testing.T) {
+	wantLoadError(t, "no continuous", fieldSpell("continuous", "", textLine), "needs continuous")
+	wantLoadError(t, "no turns", fieldSpell("continuous", "    continuous: {upkeep_hp: 3, lock_opponent_attacks: true}\n", textLine), "needs continuous")
+	wantLoadError(t, "no lasting", fieldSpell("continuous", "    continuous: {turns: 3}\n", textLine), "needs continuous")
+	// with effects, an out-of-range value is still refused
+	wantLoadError(t, "turns 10", fieldSpell("continuous", "    continuous: {turns: 10}\n", textLine+effectsOf("per_turn")), "out of range 1-9")
+	wantLoadError(t, "upkeep 100", fieldSpell("continuous", "    continuous: {upkeep_hp: 100}\n", textLine+effectsOf("per_turn")), "out of range 1-99")
 }
 
 func TestOnePerFieldParsed(t *testing.T) {
@@ -86,6 +97,28 @@ func TestOnePerFieldParsed(t *testing.T) {
 	}
 }
 
+func TestOnePerFieldRefused(t *testing.T) {
+	const key = "one_per_field: true\n"
+	monster := spellHeader + `  - id: x
+    no: 1
+    name: Quái thử
+    name_vi: Quái thử
+    atk: 1
+    def: 1
+    rarity: common
+    printings: [{style: normal}]
+    ` + key
+	for name, yml := range map[string]string{
+		"continuous without effects": fieldSpell("continuous", continuousData+"    "+key, textLine),
+		"instant":                    spellCard("    " + key),
+		"equip":                      fieldSpell("equip", equipData+"    "+key, textLine),
+		"monster":                    monster,
+		"trap":                       trapCard("    " + key),
+	} {
+		wantLoadError(t, name, yml, "has one_per_field but is not a continuous spell with effects")
+	}
+}
+
 func TestCountersStartValidated(t *testing.T) {
 	with := func(counters string) string {
 		return fieldSpell("continuous", "    counters_start: "+counters+"\n", textLine+effectsOf("per_turn"))
@@ -97,19 +130,17 @@ func TestCountersStartValidated(t *testing.T) {
 	if got := pool["x"].CountersStart; len(got) != 2 || got["bolt"] != 5 || got["elixir"] != 1 {
 		t.Fatalf("counters_start = %v", got)
 	}
-	for name, yml := range map[string]string{
-		"unknown kind":               with("{rage: 1}"),
-		"unit kind":                  with("{growth: 1}"),
-		"zero":                       with("{bolt: 0}"),
-		"above bolt max":             with("{bolt: 6}"),
-		"above elixir max":           with("{elixir: 4}"),
-		"continuous without effects": fieldSpell("continuous", continuousData+"    counters_start: {bolt: 1}\n", textLine),
-		"instant":                    spellCard("    counters_start: {bolt: 1}\n"),
-		"equip":                      fieldSpell("equip", equipData+"    counters_start: {bolt: 1}\n", textLine),
+	const notContinuous = "has counters_start but is not a continuous spell with effects"
+	for name, c := range map[string]struct{ yml, want string }{
+		"unknown kind":               {with("{rage: 1}"), "must be one of bolt, elixir"},
+		"unit kind":                  {with("{growth: 1}"), "must be one of bolt, elixir"},
+		"zero":                       {with("{bolt: 0}"), "out of range 1-5"},
+		"above bolt max":             {with("{bolt: 6}"), "out of range 1-5"},
+		"above elixir max":           {with("{elixir: 4}"), "out of range 1-3"},
+		"continuous without effects": {fieldSpell("continuous", continuousData+"    counters_start: {bolt: 1}\n", textLine), notContinuous},
+		"instant":                    {spellCard("    counters_start: {bolt: 1}\n"), notContinuous},
+		"equip":                      {fieldSpell("equip", equipData+"    counters_start: {bolt: 1}\n", textLine), notContinuous},
 	} {
-		_, _, _, err := LoadPool(tokenDir(t, yml))
-		if err == nil || !strings.Contains(err.Error(), `"x"`) {
-			t.Errorf("%s: err %v, want a load error naming card x", name, err)
-		}
+		wantLoadError(t, name, c.yml, c.want)
 	}
 }

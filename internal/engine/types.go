@@ -400,23 +400,28 @@ type CounterKind struct {
 	Label   string
 	LabelEN string
 	Max     int
+	// Zone marks a kind a spell's zone may carry (EFX-062: bolt, elixir).
+	Zone bool
 }
 
 // CounterKinds lists every counter kind, in the order views show them.
 var CounterKinds = []CounterKind{
-	{"growth", "Trưởng thành", "Growth", MaxCounters},
-	{"good", "Thiện", "Good", MaxCounters},
-	{"evil", "Ác", "Evil", MaxCounters},
-	{"bolt", "Lẫy", "Bolt", 5},
-	{"elixir", "Kim Đan", "Elixir", 3},
+	{"growth", "Trưởng thành", "Growth", MaxCounters, false},
+	{"good", "Thiện", "Good", MaxCounters, false},
+	{"evil", "Ác", "Evil", MaxCounters, false},
+	{"bolt", "Lẫy", "Bolt", 5, true},
+	{"elixir", "Kim Đan", "Elixir", 3, true},
 }
 
 // MaxCounters is the cap of the unit counter kinds (growth, good, evil); see counterMax for the
 // cap of any kind.
 const MaxCounters = 2
 
-// counterMax is the cap of kind, 0 for an unknown kind.
-func counterMax(kind string) int {
+// counterMax is CounterMax for the engine's own callers.
+func counterMax(kind string) int { return CounterMax(kind) }
+
+// CounterMax is the cap of kind, 0 for an unknown kind.
+func CounterMax(kind string) int {
 	for _, k := range CounterKinds {
 		if k.ID == kind {
 			return k.Max

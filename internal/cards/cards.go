@@ -793,8 +793,13 @@ func checkSpellKind(f string, c cardYAML) error {
 // keys belong to field spells only, which carry data and text; only an environment may carry
 // effects (per_turn).
 func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
-	if (c.OnePerField || c.CountersStart != nil) && (c.Spell != engine.SpellContinuous || c.Effects == nil) {
-		return fmt.Errorf("%s: card %q has one_per_field or counters_start but is not a continuous spell with effects", f, c.ID)
+	if c.Spell != engine.SpellContinuous || c.Effects == nil {
+		if c.OnePerField {
+			return fmt.Errorf("%s: card %q has one_per_field but is not a continuous spell with effects", f, c.ID)
+		}
+		if c.CountersStart != nil {
+			return fmt.Errorf("%s: card %q has counters_start but is not a continuous spell with effects", f, c.ID)
+		}
 	}
 	field := c.Spell == engine.SpellEquip || c.Spell == engine.SpellEnvironment || c.Spell == engine.SpellContinuous
 	switch {
@@ -903,7 +908,9 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	return nil
 }
 
-// parseContinuous validates a continuous spell's `continuous:` and fills card.Continuous: turns
+// parseContinuous validates a continuous spell's `continuous:` and fills card.Continuous. A spell
+// with effects goes to parseContinuousEffects instead (optional block, no lasting data). Without
+// effects: turns
 // 1-maxContinuousTurns, an optional upkeep_hp 1-maxUpkeepHP, and a lasting effect, today only
 // lock_opponent_attacks: true (RUL-015). turns: 1 loads but locks nothing: cast in turn T, the
 // spell expires at the End of T, before the opponent's turn (RUL-017).
@@ -931,8 +938,16 @@ func parseContinuous(f string, c cardYAML, card *engine.Card) error {
 // continuousTriggers are the only triggers a continuous spell's effects may use (EFX-062).
 var continuousTriggers = []string{TriggerTurnStart, TriggerTurnEnd, TriggerPerTurn}
 
-// zoneCounterKinds are the counter kinds a spell's zone may carry (EFX-062).
-var zoneCounterKinds = []string{"bolt", "elixir"}
+// zoneCounterKinds lists the counter kinds a spell's zone may carry, from the engine table.
+func zoneCounterKinds() []string {
+	var kinds []string
+	for _, k := range engine.CounterKinds {
+		if k.Zone {
+			kinds = append(kinds, k.ID)
+		}
+	}
+	return kinds
+}
 
 // parseContinuousEffects fills a continuous spell that carries effects: `continuous:` is optional
 // and needs no lasting data; an absent turns means the spell never expires. It also reads
@@ -954,17 +969,12 @@ func parseContinuousEffects(f string, c cardYAML, card *engine.Card) error {
 		card.Continuous.LockOpponentAttacks = k.LockOpponentAttacks != nil && *k.LockOpponentAttacks
 	}
 	card.OnePerField = c.OnePerField
+	zoneKinds := zoneCounterKinds()
 	for kind, n := range c.CountersStart {
-		if !slices.Contains(zoneCounterKinds, kind) {
-			return fmt.Errorf("%s: card %q counters_start kind %q must be one of %s", f, c.ID, kind, strings.Join(zoneCounterKinds, ", "))
+		if !slices.Contains(zoneKinds, kind) {
+			return fmt.Errorf("%s: card %q counters_start kind %q must be one of %s", f, c.ID, kind, strings.Join(zoneKinds, ", "))
 		}
-		maxCount := 0
-		for _, ck := range engine.CounterKinds {
-			if ck.ID == kind {
-				maxCount = ck.Max
-			}
-		}
-		if n < 1 || n > maxCount {
+		if maxCount := engine.CounterMax(kind); n < 1 || n > maxCount {
 			return fmt.Errorf("%s: card %q counters_start %s %d out of range 1-%d", f, c.ID, kind, n, maxCount)
 		}
 		if card.CountersStart == nil {
