@@ -110,6 +110,10 @@ import (
 // summon_token(player, {id} [, {stance}]) (WEB-023): the engine asks the owner for the slot, then the
 // stance unless given, in public steps with no skip; they work where an offer may open.
 
+// Lua API v36: v35 plus the opp_effect trap trigger (RUL-018): can_trigger / on_trigger with
+// ctx.event.link = {kind, trigger, controller, card = {id, name, type, faction}}, on_trigger returning
+// { negate = true } or {}; and the optional cost(ctx) hook of Task 3 (chain costs).
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -1198,4 +1202,46 @@ func intArray(v lua.LValue) ([]int, bool) {
 		out = append(out, int(f))
 	}
 	return out, valid
+}
+
+// setLinkEvent puts the chain link being answered on ctx.event: { link = {kind, trigger,
+// controller, card = {id, name, type, faction}} }. Public data only; the table is fresh per call
+// (RUL-018).
+func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
+	card := L.NewTable()
+	card.RawSetString("id", lua.LString(ev.Card.ID))
+	card.RawSetString("name", lua.LString(ev.Card.Name))
+	card.RawSetString("type", lua.LString(ev.Card.Type))
+	card.RawSetString("faction", lua.LString(ev.Card.Faction))
+	link := L.NewTable()
+	link.RawSetString("kind", lua.LString(ev.Kind))
+	link.RawSetString("trigger", lua.LString(ev.Trigger))
+	link.RawSetString("controller", lua.LNumber(ev.Controller))
+	link.RawSetString("card", card)
+	e := L.NewTable()
+	e.RawSetString("link", link)
+	ctx.RawSetString("event", e)
+}
+
+// chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is
+// negate = true, or an empty table; anything else is an error.
+func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
+	bad := fmt.Errorf("must return { negate = true } or {}, got %s", v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.ChainTrapResult{}, bad
+	}
+	var res engine.ChainTrapResult
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		if k != lua.LString("negate") || val != lua.LTrue {
+			valid = false
+			return
+		}
+		res.Negate = true
+	})
+	if !valid {
+		return engine.ChainTrapResult{}, bad
+	}
+	return res, nil
 }
