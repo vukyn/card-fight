@@ -99,7 +99,7 @@ func TestAgentFacingTextHasNoVietnamese(t *testing.T) {
 		mustPlay(t, m, 0, "attack:0:0")
 		s.sweep("trap window open", true)
 		s.play("choose:trap:0")
-		s.sweep("after the trap", true)
+		s.sweep("after the trap", false)
 	})
 
 	t.Run("script choice", func(t *testing.T) {

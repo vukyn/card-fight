@@ -198,6 +198,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
   - The Lua API version is **v43** (main took v42 for `EFX-060`).
   - The prompt no longer quotes the `[lá ẩn]` literal; it talks about "a hidden-card mark".
   - `agent/lessons.md` was left untouched: the next review rewrites it in English, and the prompt tells the agent that old lessons may be Vietnamese ("read them, but write in English").
+  - `DecisionDialog` window titles and log sentences stay Vietnamese on purpose (UI chrome, `WEB-026`); only option labels follow the language.
   - The UI counter labels stay Vietnamese: views carry English labels and the UI maps them back by id from `/api/counters`.
 - **How the agent is served:** `engine.StripPrinting` / `StripPrintingEvents` (the agent seam) put `label_en` into `label` and drop the twin, for options, the open decision and decision events, so no MCP result carries `label_en` or a Vietnamese label. The human's WebSocket view keeps both.
 - **UI:** `DecisionDialog` (rows, countdown) and `describeEvent` (`mergeOptionLabels`, answer lines) choose `label_en` when `cardTextLang` is `en`; `swapSides` flips "(yours)" / "(opponent)" as it flips "(của bạn)" / "(đối thủ)".
