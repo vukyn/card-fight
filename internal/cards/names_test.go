@@ -14,7 +14,7 @@ import (
 )
 
 // TestShippedNamesEnglishWithVietnamese: every shipped card and token is named in English (ASCII
-// only) and declares its Vietnamese name in name_vi, every word capitalised ("Hiệp Sĩ Bóng Tối",
+// only) and declares its Vietnamese name in name_vi, every word capitalised or a number ("Hiệp Sĩ Bóng Tối", "50 Lên Non",
 // owner rule 2026-11-27); name_vi never reaches a match view.
 func TestShippedNamesEnglishWithVietnamese(t *testing.T) {
 	files, err := filepath.Glob("../../data/cards/*.yaml")
@@ -32,7 +32,7 @@ func TestShippedNamesEnglishWithVietnamese(t *testing.T) {
 			t.Errorf("%s: %q has no name_vi", f, id)
 		}
 		for _, word := range strings.Fields(nameVI) {
-			if first, _ := utf8.DecodeRuneInString(word); !unicode.IsUpper(first) {
+			if first, _ := utf8.DecodeRuneInString(word); !unicode.IsUpper(first) && !unicode.IsDigit(first) {
 				t.Errorf("%s: %q name_vi %q: word %q must start with a capital letter", f, id, nameVI, word)
 			}
 		}

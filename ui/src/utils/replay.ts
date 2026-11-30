@@ -33,10 +33,15 @@ function apply(shown: ReplayState["shown"], step: Step): ReplayState["shown"] {
 /** Event types that are a real move of the agent (ending the turn is not one). */
 export const AGENT_MOVES: ReadonlySet<string> = new Set(["summon", "change_stance", "attack", "to_battle", "end_battle", "discard", "cast", "set"]);
 
+/** A real agent move: an effect stance change (`detail` "effect", e.g. Fifty Up, Fifty Down) is the spell's, not a move. */
+export function isAgentMove(entry: GameEvent): boolean {
+	return AGENT_MOVES.has(entry.type) && !(entry.type === "change_stance" && entry.detail === "effect");
+}
+
 /** Applies every step at once; `current` becomes the last flushed step holding a real agent move. */
 function flush(state: ReplayState, steps: Step[], agentSeat: PlayerId): ReplayState {
 	const last = [...steps].reverse().find((step) =>
-		step.entries.some((entry) => entry.player === agentSeat && AGENT_MOVES.has(entry.type)),
+		step.entries.some((entry) => entry.player === agentSeat && isAgentMove(entry)),
 	);
 	return { shown: steps.reduce(apply, state.shown), queue: [], current: last ?? state.current, lastApplied: steps.at(-1) };
 }

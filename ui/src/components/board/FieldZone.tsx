@@ -2,7 +2,7 @@ import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Unit } from "@/types";
 import { CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
-import { cardLabel, effectiveUndying, unitBonus, type CardArtResult } from "@/utils";
+import { cardLabel, effectiveUndying, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
 import { CounterPills } from "./CounterPills";
 import { EquipMark } from "./EquipMark";
 import { ZONE_SIZE } from "./zone";
@@ -162,7 +162,7 @@ function WardShield({ flash }: { flash: boolean }) {
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
 export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, warding = false, pickable = false, sacrifice, equips = [], equipTarget = false, sideLock }: FieldZoneProps) {
-	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit)) : "trống"];
+	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit), unitDefBonus(unit)) : "trống"];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
 	// Worded so it holds in both turns the lock covers: the caster's (ends after the owner's next turn) and the owner's (ends with it).
@@ -258,6 +258,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 						rarity={art?.info?.rarity}
 						size="board"
 						atkBonus={unitBonus(unit)}
+						defBonus={unitDefBonus(unit)}
 						stance={unit.stance}
 						state={cursor ? "cursor" : used ? "used" : inactive ? "dimmed" : "idle"}
 					/>

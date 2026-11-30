@@ -74,7 +74,6 @@ func TestTurnStartHookPermissions(t *testing.T) {
 	}
 	for name, body := range map[string]string{
 		"offer":              `ctx.offer()`,
-		"add_atk":            `ctx.add_atk(1)`,
 		"pay_hp":             `ctx.pay_hp(1)`,
 		"sacrifice":          `ctx.sacrifice(0)`,
 		"sacrifice_self":     `ctx.sacrifice_self()`,

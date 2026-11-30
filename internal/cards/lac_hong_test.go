@@ -8,7 +8,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// The first Lạc Hồng wave (CRD-015): five MYT cards, numbered 1-5 in file order, Phe Lạc Hồng,
+// The first Lạc Hồng wave (CRD-015, five cards) and the DEF-mod four (EFX-059, nos 6-9): MYT cards in file order, Phe Lạc Hồng,
 // with the stats, rarities and texts the owner approved for CRD-010 on 2026-11-29.
 func TestLacHongWaveData(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")

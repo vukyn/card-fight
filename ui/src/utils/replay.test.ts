@@ -15,10 +15,22 @@ const event = (seq: number, player: 0 | 1) =>
 const agentStep = (n: number): Step => ({ entries: [event(n, 1)], view: view(n), legal: [] });
 const mine = (n: number): Step => ({ entries: [event(n, 0)], view: view(n), legal: [action("a")] });
 
+const stanceStep = (n: number, detail?: string): Step => ({
+	entries: [{ seq: n, turn: 1, player: 1, type: "change_stance", detail } as GameEvent],
+	view: view(n),
+	legal: [],
+});
+
 const push = (s: ReplayState, step: Step) =>
 	replayReducer(s, { type: "step", step, agentSeat: 1 });
 
 describe("replayReducer", () => {
+	it("an effect stance change is not paced as an agent move", () => {
+		const flushed = (step: Step) => replayReducer(push(initialReplayState, step), { type: "skip" });
+		expect(flushed(stanceStep(1, "effect")).current).toBeUndefined();
+		expect(flushed(stanceStep(2)).current?.entries[0].seq).toBe(2);
+	});
+
 	it("shows the agent's steps one per tick with only replayed log", () => {
 		let s = initialReplayState;
 		for (const n of [1, 2, 3]) s = push(s, agentStep(n));

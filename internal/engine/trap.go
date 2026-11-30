@@ -48,6 +48,7 @@ type pendingAttack struct {
 	// mod is the fired trap's attacker modifier; candidates are the trap owner's units the
 	// attack may be moved to while the redirect decision is open (EFX-035), by slot.
 	mod        int
+	targetDEF  int // the fired trap's DEF bonus for the target, this battle only
 	candidates map[int]*Unit
 }
 
@@ -186,6 +187,10 @@ func (g *Game) answerTrap(id string) {
 					// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
 					pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
 					redirect = g.redirectSlots(owner, pa, res.Redirect)
+					// Ignored with a redirect (the Lua side rejects that combination); only a battle reads it, so a direct attack never does.
+					if res.TargetDEF >= 1 && res.TargetDEF <= maxATKGain && len(res.Redirect) == 0 {
+						pa.targetDEF = res.TargetDEF
+					}
 					if len(redirect) == 1 {
 						redirectTo = g.fields[owner][redirect[0]]
 					}
@@ -273,5 +278,5 @@ func (g *Game) resumeAttack(pa *pendingAttack) {
 	if g.over || g.fields[pa.player][pa.ai] != pa.atk || (!pa.direct && g.fields[opp][pa.ti] != pa.def) {
 		return
 	}
-	g.resolveAttack(pa.player, pa.ai, pa.ti, pa.direct, pa.mod)
+	g.resolveAttack(pa.player, pa.ai, pa.ti, pa.direct, pa.mod, pa.targetDEF)
 }

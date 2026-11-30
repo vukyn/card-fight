@@ -50,6 +50,8 @@ func TestFactionLoaded(t *testing.T) {
 		// MYT, the first Lạc Hồng wave (CRD-015)
 		"lac_viet_warrior": "lac_hong", "coconut_boy": "lac_hong", "mai_an_tiem": "lac_hong",
 		"square_rice_cake": "lac_hong", "hung_kings_offering": "lac_hong",
+		// the DEF-mod cards (EFX-059)
+		"saint_giong": "lac_hong", "golden_bamboo": "lac_hong", "fifty_mountains_fifty_sea": "lac_hong", "rising_mountain": "lac_hong",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

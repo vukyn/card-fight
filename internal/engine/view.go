@@ -74,7 +74,14 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 		if u != nil {
 			c := *u
 			// Only the part of the aura that fits under MaxATK, so the view's sum is what battle uses.
-			c.ATKAura = min(g.atkAura(p, i), max(MaxATK-u.EffectiveATK(), 0))
+			c.ATKAura = min(g.atkAura(p, i)+g.modsATK(u), max(MaxATK-u.EffectiveATK(), 0))
+			c.DEFAura = min(g.modsDEF(u), max(MaxDEF-u.EffectiveDEF(), 0))
+			c.Mods = nil
+			for _, m := range u.Mods {
+				if g.turn <= m.UntilTurn {
+					c.ModView = append(c.ModView, StatModView{ATK: m.ATK, DEF: m.DEF, UntilTurn: m.UntilTurn})
+				}
+			}
 			c.UndyingBonus = g.effectiveUndying(p, i) - u.Card.Undying
 			c.TauntGranted = !u.Card.Taunt && g.effectiveTaunt(p, i)
 			c.EffectImmune = g.effectImmune(p, i)

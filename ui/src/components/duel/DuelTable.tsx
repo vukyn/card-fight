@@ -6,7 +6,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
-import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect, type PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
@@ -297,7 +297,7 @@ function Ring({ rect, color, dashed = false }: { rect: DOMRect; color: string; d
 }
 
 /** The card a cursor position points at, read straight from the view. */
-function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string; atkBonus?: number; counters?: Counter[]; extraAttacks?: number } {
+function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } {
 	if (!cursor) return {};
 	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
 	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
@@ -321,10 +321,11 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (unit.attack_locked) parts.push("Bị trói: không tấn công được cho đến khi lượt của chủ nó kết thúc");
 	const sideLock = sideLockName(side, side === view.me ? view.opponent : view.me);
 	if (sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
+	parts.push(...modNotes(unit, view.turn));
 	const undying = effectiveUndying(unit);
 	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
 	const taunt = effectiveTaunt(unit);
-	return { card: undying > 0 || taunt ? { ...unit.card, ...(undying > 0 ? { undying } : {}), ...(taunt ? { taunt } : {}) } : unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
+	return { card: undying > 0 || taunt ? { ...unit.card, ...(undying > 0 ? { undying } : {}), ...(taunt ? { taunt } : {}) } : unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), defBonus: unitDefBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
 }
 
 /** The latest event of the other seat that carries a reason. */
@@ -429,7 +430,7 @@ export function DuelTable({
 
 	// While picking a summon slot the cursor sits on an empty slot, so the panel shows the hand card being summoned.
 	const placing = slotPicking ?? sacrificing;
-	const pointed: { card?: Card; note?: string; atkBonus?: number; counters?: Counter[]; extraAttacks?: number } = placing
+	const pointed: { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } = placing
 		? {
 				card: view.me.hand?.[placing.handIdx],
 				note: "Chọn ô để summon", // WEB-023: the stance comes after the slot
@@ -440,6 +441,7 @@ export function DuelTable({
 	const hover = cardAt(view, hovered);
 	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
 	const detailBonus = detail ? undefined : hover.card ? hover.atkBonus : pointed.atkBonus;
+	const detailDefBonus = detail ? undefined : hover.card ? hover.defBonus : pointed.defBonus;
 	const detailCounters = detail ? undefined : hover.card ? hover.counters : pointed.counters;
 	const detailExtra = detail ? undefined : hover.card ? hover.extraAttacks : pointed.extraAttacks;
 	const detailNote = detail ? undefined : hover.card ? hover.note : pointed.note;
@@ -616,7 +618,7 @@ export function DuelTable({
 				<SidePanel
 					actions={<PanelActions onHelp={onHelp} onNewGame={onNewGame} onSettings={onSettings} />}
 					panels={panels}
-					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} factions={factions} />}
+					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} defBonus={detailDefBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} factions={factions} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}

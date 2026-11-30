@@ -233,6 +233,40 @@ export const AtkBonus: Story = {
 	},
 };
 
+/**
+ * DEF mirrors ATK (EFX-059): a permanent DEF bonus plus an active timed DEF share one "+N" pill (2+3 = +5), the
+ * effective DEF is drawn, and a timed ATK shows on the ATK pill; the name says both. A plain unit carries no mark.
+ */
+export const DefBuffs: Story = {
+	args: {
+		units: [
+			{
+				...unit("knight", "defense"),
+				card: { id: "saint_giong", name: "Saint Giong", atk: 1, def: 1, faction: "lac_hong" },
+				def_bonus: 2,
+				def_aura: 3,
+				atk_aura: 2,
+				mods: [
+					{ atk: 2, until_turn: 5 },
+					{ def: 3, until_turn: 6 },
+				],
+			},
+			unit("wolf_pup", "attack"),
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const buffed = canvasElement.querySelector<HTMLElement>('[data-zone="0"]')!;
+		await expect(buffed.querySelector("[data-def-value]")?.textContent).toContain("6");
+		await expect(buffed.querySelector("[data-def-bonus]")?.textContent).toBe("+5");
+		await expect(buffed.querySelector("[data-def-value]")?.textContent).toContain("cộng 5 DEF");
+		await expect(buffed.querySelector("[data-atk-bonus]")?.textContent).toBe("+2");
+		await expect(canvas.getByText(/Ô 1, Saint Giong, ATK 3, cộng 2 ATK DEF 6, cộng 5 DEF/)).toBeInTheDocument();
+		await expect(canvasElement.querySelector('[data-zone="1"] [data-def-bonus]')).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 export const Full: Story = {
 	args: {
 		units: [unit("knight", "attack"), unit("shield_bearer", "defense"), unit("long_name_hero", "attack")],

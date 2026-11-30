@@ -28,7 +28,7 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 | Heavenly Soldier / Thiên Binh | monster · common · 4/2 · Hiện diện (Phe Tây Du) | — | `CRD-016` |
 | Five Elements Mountain / Ngũ Hành Sơn | instant · rare | Trói 1 quái đối thủ: không tấn công được đến hết lượt sau. | `CRD-016` |
 | Peach of Immortality / Bàn Đào | instant · rare | Hồi 4 HP; có Tôn Ngộ Không trên sân thì rút thêm 2 lá. | `CRD-016` (`own_field()` in `on_cast` since `CRD-015`) |
-| Alchemy Furnace / Lò Luyện Đan | continuous spell · epic · 3 turns | Cuối lượt của bạn: +1 Kim Đan (tối đa 3). Mỗi lượt: dùng 1 Kim Đan, hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt. | `EFX-062`, `EFX-059` |
+| Alchemy Furnace / Lò Luyện Đan | continuous spell · epic · 3 turns | Cuối lượt của bạn: +1 Kim Đan (tối đa 3). Mỗi lượt: dùng 1 Kim Đan, hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt. | `EFX-062` (incl. a timed +ATK from an activation) |
 | Heavenly Palace / Thiên Đình | environment · epic | +1 ATK cho quái Phe Tây Du. Mỗi lượt: đặt 1 token Thiên Binh Thủ Vệ (Heavenly Guard, 1/2) vào ô trống. | `CRD-016` |
 | Heaven's Net / Thiên La Địa Võng | trap · rare | Khi đối thủ đánh thẳng vào bạn: huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó. | `CRD-016` (the cancel), `EFX-064` + `flying` on `ctx.event.attacker` (the destroy) |
 | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | trap · rare | Khi đối thủ Triệu hồi thường: lật ngửa mọi lá úp của đối thủ (nhìn thấu yêu quái). | `EFX-063` |

@@ -31,6 +31,16 @@ type recAPI struct {
 	free     []int
 	atk      []int
 
+	def                []int    // AddDEF calls
+	defErr             error    // AddDEF's error
+	bonusATK, bonusDEF int      // Bonus's answer
+	bonusErr           error    // Bonus's error
+	turn               int      // Turn's answer
+	boosts             [][4]int // Boost calls: slot, atk, def, untilTurn
+	boostErr           error
+	stances            []int // SetStanceDefense slots
+	stanceErr          error
+
 	counters   map[string]int // Counter's answers; AddCounter adds one
 	attacked   bool           // Attacked's answer
 	selfSlot   int            // SelfSlot's answer
@@ -359,6 +369,28 @@ func (a *recAPI) AddCounter(kind string) error {
 
 func (a *recAPI) AddATK(n int) error {
 	a.atk = append(a.atk, n)
+	return nil
+}
+
+// EFX-059 methods: the sandbox side (Task 2) records them; for now they are inert.
+func (a *recAPI) AddDEF(n int) error {
+	a.def = append(a.def, n)
+	return a.defErr
+}
+func (a *recAPI) Bonus() (int, int, error) { return a.bonusATK, a.bonusDEF, a.bonusErr }
+func (a *recAPI) Turn() int                { return a.turn }
+func (a *recAPI) Boost(slot, atk, def, until int) error {
+	if a.boostErr != nil {
+		return a.boostErr
+	}
+	a.boosts = append(a.boosts, [4]int{slot, atk, def, until})
+	return nil
+}
+func (a *recAPI) SetStanceDefense(slot int) error {
+	if a.stanceErr != nil {
+		return a.stanceErr
+	}
+	a.stances = append(a.stances, slot)
 	return nil
 }
 

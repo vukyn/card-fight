@@ -114,6 +114,12 @@ import (
 // ctx.event.link = {kind, trigger, controller, card = {id, name, type, faction}}, on_trigger returning
 // { negate = true } or {}; and the optional cost(ctx) hook (chain costs).
 
+// Lua API v37 (EFX-059): v36 plus ctx.add_def(n) (kill, per_turn and turn_start, as add_atk, which is
+// now also allowed in turn_start), the read-only ctx.bonus() = {atk, def} (the source unit's stored
+// gains), ctx.boost(slot, {atk, def, lasts = "turn" | "opp_turn"}) and ctx.set_stance(slot, "defense")
+// (on_choice of a cast decision only), an equipped flag on every own_field / opp_field entry, and
+// target_def = 1..9 in an attacked trap's on_trigger result.
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -141,6 +147,12 @@ const maxDraw = 5
 
 // maxATKGain caps one add_atk call.
 const maxATKGain = 9
+
+// maxDEFGain caps one add_def call and a trap's target_def.
+const maxDEFGain = 9
+
+// maxBoost caps each of a boost's atk and def.
+const maxBoost = 9
 
 // maxHPPayment caps one pay_hp call; the engine refuses anything not below the owner's HP.
 const maxHPPayment = 99
@@ -501,12 +513,96 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("add_atk", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "add_atk(n)", 1)
-		if (hook != hookKill && hook != hookActivate) || (trigger != cards.TriggerKill && trigger != cards.TriggerPerTurn) {
-			L.RaiseError("add_atk is only allowed for a %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerPerTurn, shown, trigger)
+		if (hook != hookKill && hook != hookActivate && hook != hookTurnStart) || (trigger != cards.TriggerKill && trigger != cards.TriggerPerTurn && trigger != cards.TriggerTurnStart) {
+			L.RaiseError("add_atk is only allowed for a %s, %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerPerTurn, cards.TriggerTurnStart, shown, trigger)
 		}
 		n := intArg(L, "add_atk", 1, "n", 1, maxATKGain)
 		if err := api.AddATK(n); err != nil {
 			L.RaiseError("add_atk: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("add_def", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "add_def(n)", 1)
+		if (hook != hookKill && hook != hookActivate && hook != hookTurnStart) || (trigger != cards.TriggerKill && trigger != cards.TriggerPerTurn && trigger != cards.TriggerTurnStart) {
+			L.RaiseError("add_def is only allowed for a %s, %s or %s effect, not in %s (trigger %s)", cards.TriggerKill, cards.TriggerPerTurn, cards.TriggerTurnStart, shown, trigger)
+		}
+		n := intArg(L, "add_def", 1, "n", 1, maxDEFGain)
+		if err := api.AddDEF(n); err != nil {
+			L.RaiseError("add_def: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("bonus", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "bonus()", 0)
+		atk, def, err := api.Bonus()
+		if err != nil {
+			L.RaiseError("bonus: %v", err)
+		}
+		t := L.NewTable()
+		t.RawSetString("atk", lua.LNumber(atk))
+		t.RawSetString("def", lua.LNumber(def))
+		L.Push(t)
+		return 1
+	}))
+	ctx.RawSetString("boost", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "boost(slot, {atk, def, lasts})", 2)
+		if hook != hookChoice || trigger != cards.TriggerCast {
+			L.RaiseError("boost is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
+		}
+		slot := intArg(L, "boost", 1, "slot", 0, maxSlot)
+		t, ok := L.Get(2).(*lua.LTable)
+		if !ok {
+			L.RaiseError("boost: options must be a table {atk, def, lasts}, got %s", L.Get(2).Type().String())
+		}
+		// Unknown keys first, in sorted order, so the error never depends on table iteration order.
+		var unknown []string
+		t.ForEach(func(k, _ lua.LValue) {
+			if k != lua.LString("atk") && k != lua.LString("def") && k != lua.LString("lasts") {
+				unknown = append(unknown, k.String())
+			}
+		})
+		if len(unknown) > 0 {
+			slices.Sort(unknown)
+			L.RaiseError("boost: unknown key %s (allowed: atk, def, lasts)", unknown[0])
+		}
+		var atk, def int
+		if v := t.RawGetString("atk"); v != lua.LNil {
+			atk = intValue(L, "boost", v, "atk", 0, maxBoost)
+		}
+		if v := t.RawGetString("def"); v != lua.LNil {
+			def = intValue(L, "boost", v, "def", 0, maxBoost)
+		}
+		var until int
+		switch v := t.RawGetString("lasts"); v {
+		case lua.LNil:
+			L.RaiseError("boost: lasts is required (\"turn\" or \"opp_turn\")")
+		case lua.LString("turn"):
+			until = api.Turn()
+		case lua.LString("opp_turn"):
+			until = api.Turn() + 1
+		default:
+			L.RaiseError("boost: lasts must be \"turn\" or \"opp_turn\", got %s", v.String())
+		}
+		if atk == 0 && def == 0 {
+			L.RaiseError("boost: atk or def must be above 0")
+		}
+		if err := api.Boost(slot, atk, def, until); err != nil {
+			L.RaiseError("boost: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("set_stance", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "set_stance(slot, \"defense\")", 2)
+		if hook != hookChoice || trigger != cards.TriggerCast {
+			L.RaiseError("set_stance is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
+		}
+		slot := intArg(L, "set_stance", 1, "slot", 0, maxSlot)
+		if L.Get(2) != lua.LString(engine.StanceDefense) {
+			L.RaiseError("set_stance: stance must be %q, got %s", engine.StanceDefense, L.Get(2).String())
+		}
+		if err := api.SetStanceDefense(slot); err != nil {
+			L.RaiseError("set_stance: %v", err)
 		}
 		return 0
 	}))
@@ -781,6 +877,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 				e.RawSetString("faction", lua.LString(u.Faction))
 				e.RawSetString("attack_locked", lua.LBool(u.AttackLocked))
 				e.RawSetString("effect_immune", lua.LBool(u.EffectImmune))
+				e.RawSetString("equipped", lua.LBool(u.Equipped))
 				out.Append(e)
 			}
 			L.Push(out)
@@ -1120,9 +1217,10 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // integer from engine.MinAttackMod to 0; missing = 0), redirect (EFX-035: an array of
 // integer slots, passed through in order for the engine to filter; empty = no redirect), cancel
 // (EFX-034: only true) and attacker_stance (only "defense", and only with cancel). A cancel takes
-// no ATK change and no redirect.
+// no ATK change and no redirect. v37 adds target_def (integer 1..9, alone or with attacker_atk;
+// invalid with cancel or a non-empty redirect).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
-	bad := fmt.Errorf(`must return { attacker_atk = n, redirect = {slots} } with n an integer from %d to 0 and integer slots, or { cancel = true, attacker_stance = "defense" }, got %s`, engine.MinAttackMod, v.String())
+	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" } (target_def takes neither cancel nor redirect), got %s`, engine.MinAttackMod, maxDEFGain, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.TrapResult{}, bad
@@ -1139,6 +1237,14 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 				return
 			}
 			res.AttackerATK = int(f)
+		case lua.LString("target_def"):
+			n, isNum := val.(lua.LNumber)
+			f := float64(n)
+			if !isNum || f != math.Trunc(f) || f < 1 || f > maxDEFGain {
+				valid = false
+				return
+			}
+			res.TargetDEF = int(f)
 		case lua.LString("redirect"):
 			slots, ok := intArray(val)
 			if !ok {
@@ -1168,6 +1274,10 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	// An empty redirect is no redirect (EFX-054), as attacker_atk = 0 is no change: neither voids
 	// a cancel. The cancel then carries no redirect at all.
 	if res.Cancel && (res.AttackerATK != 0 || len(res.Redirect) > 0) {
+		valid = false
+	}
+	// v37 (EFX-059): target_def is a bonus to the attacked monster, so a cancel or a redirect voids it.
+	if res.TargetDEF != 0 && (res.Cancel || len(res.Redirect) > 0) {
 		valid = false
 	}
 	if res.Cancel {
