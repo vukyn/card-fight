@@ -220,6 +220,15 @@ func TestTrapDrawAlone(t *testing.T) {
 	}
 }
 
+func TestTrapDrawClampedToTwo(t *testing.T) {
+	g, _ := trapRecallGame(t, "", 5)
+	apply(t, g, 0, "attack:0:1")
+	apply(t, g, 1, "choose:trap:0")
+	if len(g.hands[1]) != 2 {
+		t.Fatalf("hand %d, want 2", len(g.hands[1]))
+	}
+}
+
 // TestTrapRecallInvalidCombos: the engine guard behind the Lua side. AttackerTo with a cancel, a
 // redirect, a modifier, a destroy or a ward voids the whole result, draw included.
 func TestTrapRecallInvalidCombos(t *testing.T) {

@@ -165,7 +165,8 @@ func (g *Game) answerTrap(id string) {
 		if res.AttackerTo != "" && g.fields[pa.player][pa.ai] == pa.atk {
 			g.recall(pa.player, pa.ai, res.AttackerTo)
 		}
-		for range res.Draw {
+		// A trap draws at most 2, whatever the effects layer returned (as AttackerATK is clamped).
+		for range min(res.Draw, 2) {
 			if g.over || !g.draw(owner) {
 				break
 			}

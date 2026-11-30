@@ -1506,7 +1506,7 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // attacker = "hand" | "deck" (invalid with cancel, a non-empty redirect, a non-zero attacker_atk,
 // target_def, destroy or ward) and draw, an integer 1..2 (valid alone or with any valid result).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
-	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" } (target_def takes neither cancel nor redirect); destroy = "attacker" may join cancel but takes no attacker_atk, target_def or redirect, got %s`, engine.MinAttackMod, maxDEFGain, v.String())
+	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" }, plus attacker = "hand" | "deck" and draw = 1..2 (target_def takes neither cancel nor redirect); destroy = "attacker" may join cancel but takes no attacker_atk, target_def or redirect, got %s`, engine.MinAttackMod, maxDEFGain, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.TrapResult{}, bad
