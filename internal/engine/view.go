@@ -23,6 +23,9 @@ type SideView struct {
 	// Revealed is this side's active deck reveal (RevealTop): the revealed cards still in place,
 	// by position at reveal time. Public, so both seats see it; omitted when none.
 	Revealed []RevealedCard `json:"revealed,omitempty"`
+	// Wards are this side's active turn-wide wards (EFX-055): "destroy" and/or "damage", destroy
+	// first. Public; omitted when none.
+	Wards []string `json:"wards,omitempty"`
 }
 
 // PlayerView is everything a player is allowed to know about the game.
@@ -55,6 +58,7 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 		// Read live from the other side's continuous spells (RUL-015, EFX-046).
 		AttacksLocked: g.attacksLocked(p),
 		Revealed:      g.sideRevealed(p),
+		Wards:         g.activeWards(p),
 	}
 	for z, sp := range g.spells[p] {
 		if sp != nil {

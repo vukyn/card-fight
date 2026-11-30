@@ -203,6 +203,8 @@ func (g *Game) answerTrap(id string) {
 						redirectTo = g.fields[owner][redirect[0]]
 					}
 				}
+				// Set now, before the attack goes on, so it covers this battle (EFX-055).
+				g.setWard(owner, trapWard(res))
 			}
 			g.spendFiredTrap(owner, z, s)
 		},

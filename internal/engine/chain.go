@@ -31,9 +31,12 @@ type LinkInfo struct {
 	Card       LinkCard
 }
 
-// ChainTrapResult is what a fired opp_effect trap does: Negate negates the link it answered.
+// ChainTrapResult is what a fired opp_effect trap does: Negate negates the link it answered;
+// Ward (EFX-055, WardDestroy or WardDamage, "" = none) sets the trap owner's turn-wide ward when
+// the trap's link resolves, alone or with Negate.
 type ChainTrapResult struct {
 	Negate bool
+	Ward   string
 }
 
 // ChainTrapEffects is implemented by an Effects that runs opp_effect traps (RUL-018). The engine
@@ -157,9 +160,12 @@ func (g *Game) answerChain(id string) {
 			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerOppEffect})
 			if ce, ok := g.effects.(ChainTrapEffects); ok {
 				api := effectAPI{g: g, hook: hookTrap, owner: answerer, card: c, slot: -1, trigger: TriggerOppEffect}
-				if ce.OnTriggerChain(api, answerer, c, below.info()).Negate {
+				res := ce.OnTriggerChain(api, answerer, c, below.info())
+				if res.Negate {
 					below.negated = true
 				}
+				// Set before the answered link resolves, so it covers what that link does (EFX-055).
+				g.setWard(answerer, res.Ward)
 			}
 			g.spendFiredTrap(answerer, z, s)
 		},

@@ -439,6 +439,10 @@ type TrapResult struct {
 	// cancel, then the destroy). Invalid with a non-zero AttackerATK or TargetDEF or a non-empty
 	// Redirect: the engine then ignores the whole result.
 	DestroyAttacker bool
+	// Ward (EFX-055) sets the trap owner's turn-wide ward when the trap's link resolves:
+	// WardDestroy or WardDamage, "" = none. Alone or with AttackerATK; ignored with Cancel,
+	// Redirect, TargetDEF or DestroyAttacker.
+	Ward string
 }
 
 // SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its
