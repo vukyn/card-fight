@@ -10,7 +10,7 @@ Khi vẽ lại, giữ các đặc điểm:
 
 ## `monkey_clone_token.webp`
 
-- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Bản in dùng ảnh này:** `normal`, `fullart`
 - **Công cụ:** Gemini
 - **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
 - **Ngày vẽ:** chưa vẽ
