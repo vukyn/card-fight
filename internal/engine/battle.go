@@ -80,19 +80,28 @@ func (b *battle) values(g *Game) {
 	switch {
 	case !defDefending && diff == 0:
 		// Both leave the field before either's effects run (OC3); the defender's resolve first.
-		g.battleDestroy(opp, b.ti)
-		g.battleDestroy(p, b.ai)
+		// A tie where both leave opens no battle-destroy window: no killer survives (EFX-064). When
+		// Bất tử saved one side, the other side's owner gets it (the guard checks the killer).
+		defSaved := g.battleDestroy(opp, b.ti)
+		if !g.battleDestroy(p, b.ai) {
+			g.openBattleDestroyWindow(p, b.ai, b.atk.Card, b.ti, b.def)
+		}
+		if !defSaved {
+			g.openBattleDestroyWindow(opp, b.ti, b.def.Card, b.ai, b.atk)
+		}
 	case diff > 0:
 		// HP damage is applied first; the destroyed monster's Bị phá / Xuống mộ run after it.
 		g.damage(opp, diff)
 		saved := g.battleDestroy(opp, b.ti)
 		if !saved { // Tiêu diệt needs the defender really destroyed
 			g.kill(p, b.ai, b.atk)
+			// The window comes after the destroy and before the queued triggers drain (EFX-064).
+			g.openBattleDestroyWindow(opp, b.ti, b.def.Card, b.ai, b.atk)
 		}
 	case diff < 0:
 		g.damage(p, -diff)
-		if !defDefending {
-			g.battleDestroy(p, b.ai)
+		if !defDefending && !g.battleDestroy(p, b.ai) {
+			g.openBattleDestroyWindow(p, b.ai, b.atk.Card, b.ti, b.def)
 		}
 	}
 }

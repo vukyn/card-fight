@@ -64,12 +64,7 @@ const skipLabel = "Bỏ qua"
 
 // attackSide describes p's unit in slot for a trap; a token never has a faction.
 func (g *Game) attackSide(p PlayerID, slot int) AttackSide {
-	c := g.fields[p][slot].Card
-	s := AttackSide{Slot: slot, ID: c.ID, Name: c.Name, Faction: c.Faction}
-	if c.Token {
-		s.Faction = ""
-	}
-	return s
+	return sideOf(g.fields[p][slot].Card, slot)
 }
 
 // firableTraps lists, in ascending zone order, the defender's set traps that may answer this
@@ -143,7 +138,8 @@ func (g *Game) openTrapWindow(p PlayerID, ai, ti int, direct bool) bool {
 // A trap that redirects (EFX-035) moves the attack to one of its owner's units first: the only
 // valid slot at once, several through a public decision (redirectWindow, answerRedirect).
 // A trap that cancels (EFX-034) ends the attack there instead (cancelAttack); its modifier and
-// redirect are ignored.
+// redirect are ignored. A trap that destroys the attacker (EFX-064) does so by effect after the
+// cancel, if any; without a cancel the resume guard then drops the attack.
 func (g *Game) answerTrap(id string) {
 	pa := g.pendingAttack
 	g.pendingAttack = nil
@@ -166,7 +162,14 @@ func (g *Game) answerTrap(id string) {
 	g.then(func(g *Game) {
 		if res.Cancel {
 			g.cancelAttack(pa, res.AttackerStance)
+			if res.DestroyAttacker {
+				g.destroyAttacker(pa)
+			}
 			return
+		}
+		if res.DestroyAttacker {
+			// Alone: the attacker is destroyed, and the resume guard drops the attack when it left.
+			g.destroyAttacker(pa)
 		}
 		if len(redirect) > 1 {
 			g.pendingAttack = pa
@@ -183,6 +186,11 @@ func (g *Game) answerTrap(id string) {
 			g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: TriggerAttacked})
 			if te, ok := g.effects.(TrapEffects); ok {
 				res = te.OnTrigger(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerAttacked}, owner, c, pa.info)
+				// A second guard behind the Lua side: a destroy with a modifier or a redirect is
+				// invalid, and the whole result then counts as nothing (EFX-064).
+				if res.DestroyAttacker && (res.AttackerATK != 0 || res.TargetDEF != 0 || len(res.Redirect) > 0) {
+					res = TrapResult{}
+				}
 				if !res.Cancel {
 					// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
 					pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
@@ -220,6 +228,16 @@ func (g *Game) cancelAttack(pa *pendingAttack, stance Stance) {
 		e.Detail = string(StanceDefense)
 	}
 	g.emit(e)
+}
+
+// destroyAttacker destroys the paused attack's attacker by effect (EFX-064), if it is still the
+// same unit in its slot and the game is not over: Arcane Ward keeps it (ward event), Bất tử never
+// saves it.
+func (g *Game) destroyAttacker(pa *pendingAttack) {
+	if g.over || g.fields[pa.player][pa.ai] != pa.atk {
+		return
+	}
+	g.destroyByEffect(pa.player, pa.ai)
 }
 
 // redirectSlots keeps, in ascending order and once each, the slots of owner's field that hold a

@@ -240,6 +240,9 @@ const (
 	TriggerEquipDestroyed = "equip_destroyed" // Khi quái được gắn bị phá: an equip, when its monster is destroyed (EFX-048)
 	TriggerOppSummon      = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
 	TriggerOppEffect      = "opp_effect"      // Khi đối thủ kích hoạt hiệu ứng: a set trap, answering an opponent's link in a chain (RUL-018)
+	// TriggerAllyBattleDestroyed (Khi quái của bạn bị phá trong chiến đấu) is a set trap, after one of
+	// its owner's monsters was destroyed in battle by a monster that survived (EFX-064).
+	TriggerAllyBattleDestroyed = "ally_battle_destroyed"
 )
 
 // SelfDestructConditions lists every valid condition.
