@@ -12,10 +12,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `foil`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** chưa có. Vẽ `sun_wukong.webp` trước, đính kèm `lac_viet_warrior.webp` để cùng tông với series MYT; các lá Tây Du sau đính kèm `sun_wukong.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (164 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of "Sun Wukong", the Monkey King from the classic Chinese tale Journey to the West. Depict a lean, agile monkey king with golden-brown fur, a pale heart-shaped face with bright fiery golden eyes, a thin golden circlet on his brow, a golden cap with two long red pheasant plumes, golden chain-mail armour over a red tunic, a flowing red cape, a tiger-striped kilt and black cloud-stepping boots, holding a long red staff banded with gold at both ends. He rides a swirling golden-white somersault cloud high above a sea of clouds, one foot forward, staff spun behind his shoulders, grinning with fearless confidence. A few golden hairs drift from his arm on the wind, glowing faintly, hinting at his power to conjure copies of himself. Far below, misty mountain peaks; above, a bright sky with streaks of gold. Heroic, playful, unstoppable mood, fully armoured, dignified, not cartoonish. Character centered, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.

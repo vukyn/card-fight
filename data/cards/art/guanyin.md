@@ -12,10 +12,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `foil`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 864 1000` (117 KB). Ảnh gốc 864×1152; cắt bỏ 152px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of "Guanyin", the compassionate bodhisattva from the classic Chinese tale Journey to the West, depicted with reverence. A serene, gentle figure in flowing white robes that cover her fully from head to feet, a white hood draped over her hair, a soft golden halo behind her head, eyes half closed in compassion. She stands on a large pink lotus floating on a calm sea, holding a small white porcelain vase with a willow branch, sprinkling water with the branch; drops of glowing water fall and bloom into small lotus flowers on the water, a sign of life restored. Soft dawn light, mist over the sea, distant rocky island. Peaceful, sacred, merciful mood, respectful and modest. Character centered, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.
