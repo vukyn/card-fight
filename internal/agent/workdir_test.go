@@ -1076,3 +1076,32 @@ func TestPromptChains(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptTayDu (CRD-016): the agent learns the Tây Du cards that open decisions, names them in
+// English only, and no longer reads that Celestial Dragonkin is the only Bay card.
+func TestPromptTayDu(t *testing.T) {
+	m := newTestMatch(t, "m-tay-du")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{
+		"Jade Emperor", "Erlang Shen", "Nezha", "Flowing Sand River", "Sha Wujing", "Guanyin",
+		"Heaven's Net", "White Bone Demon", "Sun Wukong",
+	} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	if strings.Contains(md, "là lá Bay duy nhất") || strings.Contains(md, "is the only Bay card") {
+		t.Error("CLAUDE.md still says Celestial Dragonkin is the only Bay card")
+	}
+	if strings.Contains(md, "Thiên La Địa Võng") || strings.Contains(md, "Ngọc Hoàng") {
+		t.Error("CLAUDE.md names a Tây Du card in Vietnamese")
+	}
+}
