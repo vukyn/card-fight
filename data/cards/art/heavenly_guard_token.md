@@ -1,0 +1,28 @@
+# Thiên Binh Thủ Vệ (`heavenly_guard_token`, token, không có mã)
+
+Tên: Heavenly Guard / Thiên Binh Thủ Vệ. Token Phe Tây Du, 1/2. Thiên Đình đặt nó mỗi lượt (Mỗi lượt): lính gác cổng trời, thủ hơn công. Giáp giống lá `heavenly_soldier`.
+
+Khi vẽ lại, giữ các đặc điểm:
+- lính trời trẻ, giáp vảy vàng và đỏ thẫm, mũ có tua đỏ (như Thiên Binh);
+- khiên cao hình chữ nhật hoạ tiết mây, giáo dựng thẳng, thế thủ;
+- đứng gác trước cổng vàng của Thiên Đình, mây dưới chân.
+
+## `heavenly_guard_token.webp`
+
+- **Bản in dùng ảnh này:** `normal`, `foil`
+- **Công cụ:** Gemini
+- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
+- **Ngày vẽ:** chưa vẽ
+- **Ảnh tham chiếu:** `heavenly_soldier.webp` khi đã vẽ (để giáp giống); trước đó `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
+- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+
+```
+Fantasy trading card illustration of a token: "Heavenly Guard", a sentry of Heaven's palace from the classic Chinese tale Journey to the West. A young celestial guard in gold-and-crimson lamellar armour, a helmet with a red tassel, matching the soldier in the attached image, standing firm in a defensive stance before a towering golden palace gate, a tall rectangular shield painted with a cloud motif held in front, a spear held upright. Clouds swirl at his feet, golden light from the gate behind. Steadfast, watchful, protective mood. Character centered, full body, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.
+```
+
+**Ghi chú:**
+- Prompt viết trước khi có ảnh (`CRD-016`).
+
+## Đã thay
+
+Chưa có.
