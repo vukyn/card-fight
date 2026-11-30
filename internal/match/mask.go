@@ -145,6 +145,10 @@ func maskCards(text string, hidden, public, forced []engine.Card, namesVI map[st
 			return "\x00" + strconv.Itoa(len(kept)-1) + "\x00"
 		})
 	}
+	// The Vietnamese pass runs after both set-asides and before the English token and word
+	// passes, which would otherwise break a name_vi sharing a word with an English name ("Mai"
+	// in "Mai An Tiêm"). The placeholders stand, and NUL is not a word rune, so no match crosses one.
+	text = maskVietnamese(text, hidden, public, forced, namesVI)
 	slices.SortFunc(tokens, func(a, b string) int { return len(b) - len(a) })
 	for _, s := range tokens {
 		text = wordPattern(s).ReplaceAllLiteralString(text, HiddenMark)
@@ -152,9 +156,6 @@ func maskCards(text string, hidden, public, forced []engine.Card, namesVI map[st
 	for w := range words {
 		text = wordPattern(w).ReplaceAllLiteralString(text, HiddenMark)
 	}
-	// The Vietnamese pass runs while the placeholders still stand, so it never reads inside a
-	// public name set aside above (NUL is not a word rune, no match crosses one).
-	text = maskVietnamese(text, hidden, public, forced, namesVI)
 	for i, m := range kept {
 		text = strings.Replace(text, "\x00"+strconv.Itoa(i)+"\x00", m, 1)
 	}

@@ -192,7 +192,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **How.** `(*Match).SetNamesVI(map[string]string)` stores a clone under the match lock (nil = English-only); `maskCards` masks a hidden card's `name_vi` on Unicode token boundaries, keeps a public `name_vi` readable, and masks the `name_vi` of a forced `set:` card. The server builds the table once from `Config.Meta` (`namesVI`, empty names skipped) and sets it right after `match.New`.
 - **Accepted cost:** a name that is also an everyday phrase ("Dò Đường", "Gió Lốc") is over-masked while the card is hidden.
 - **Known limits, deferred:** a name written NFD-decomposed, and a double space or NBSP between the words of a name, are not matched.
-- **Guards:** `TestMaskCardsVietnamese*`, `TestMaskHiddenUsesNamesVI` and `TestSetNamesVICopiesTable` (`internal/match/mask_test.go`), and `TestMatchMasksVietnameseName` (`internal/server/mask_vi_test.go`).
+- **Guards:** `TestMaskCardsVietnamese*`, `TestMaskHiddenUsesNamesVI` and `TestSetNamesVICopiesTable`, `TestMaskCardsVietnameseBeforeEnglishWords` (the Vietnamese pass runs before the English word pass) and `TestMaskCardsVietnameseTokenNameKept` (`internal/match/mask_test.go`), and `TestMatchMasksVietnameseName` and `TestNamesVIIncludesTokens` (`internal/server/mask_vi_test.go`). The table also carries each token's `name_vi`, so a public token's name stays readable.
 
 ## `RUL-025`
 

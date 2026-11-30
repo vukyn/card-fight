@@ -440,3 +440,20 @@ func TestMaskCardsNULInputKeepsKeptText(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+func TestMaskCardsVietnameseBeforeEnglishWords(t *testing.T) {
+	mai := engine.Card{ID: "mai_an_tiem", Name: "Mai An Tiem"}
+	table := map[string]string{"mai_an_tiem": "Mai An Tiêm"}
+	if got, want := maskCards("Úp Mai An Tiêm ngay", []engine.Card{mai}, nil, nil, table), "Úp [lá ẩn] ngay"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestMaskCardsVietnameseTokenNameKept(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	token := engine.Card{ID: "slime_token", Name: "Slime Token"}
+	table := map[string]string{"slime": "Slime", "slime_token": "Slime Con"}
+	if got := maskCards("Slime Con chặn", []engine.Card{slime}, []engine.Card{token}, nil, table); got != "Slime Con chặn" {
+		t.Fatalf("got %q", got)
+	}
+}

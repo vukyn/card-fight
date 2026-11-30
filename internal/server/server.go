@@ -410,12 +410,17 @@ func hostAllowList(next http.Handler) http.Handler {
 }
 
 // namesVI maps each card id to its Vietnamese name, so a match hides a hidden card's name_vi
-// like its English one (AGT-017). Cards without one are left out.
+// like its English one (AGT-017). Cards and tokens without one are left out.
 func (s *Server) namesVI() map[string]string {
-	names := make(map[string]string, len(s.cfg.Meta))
+	names := make(map[string]string, len(s.cfg.Meta)+len(s.cfg.Tokens))
 	for id, meta := range s.cfg.Meta {
 		if meta.NameVI != "" {
 			names[id] = meta.NameVI
+		}
+	}
+	for id, token := range s.cfg.Tokens { // a token on the field is public: its name must stay readable
+		if token.NameVI != "" {
+			names[id] = token.NameVI
 		}
 	}
 	return names

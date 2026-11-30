@@ -31,3 +31,16 @@ func TestMatchMasksVietnameseName(t *testing.T) {
 		t.Fatalf("MaskHidden = %q, want %q", got, want)
 	}
 }
+
+// TestNamesVIIncludesTokens pins that the table carries a token's name_vi too, so a public token's
+// Vietnamese name can be set aside by the mask.
+func TestNamesVIIncludesTokens(t *testing.T) {
+	s := &Server{cfg: Config{
+		Meta:   map[string]cards.CardMeta{"slime": {NameVI: "Slime"}, "plain": {}},
+		Tokens: map[string]cards.Token{"slime_token": {NameVI: "Slime Con"}},
+	}}
+	got := s.namesVI()
+	if got["slime"] != "Slime" || got["slime_token"] != "Slime Con" || len(got) != 2 {
+		t.Fatalf("namesVI = %v", got)
+	}
+}
