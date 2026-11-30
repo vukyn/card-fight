@@ -362,6 +362,13 @@ func (a *recAPI) AddATK(n int) error {
 	return nil
 }
 
+// EFX-059 methods: the sandbox side (Task 2) records them; for now they are inert.
+func (a *recAPI) AddDEF(int) error           { return nil }
+func (a *recAPI) Bonus() (int, int, error)   { return 0, 0, nil }
+func (a *recAPI) Turn() int                  { return 0 }
+func (a *recAPI) Boost(_, _, _, _ int) error { return nil }
+func (a *recAPI) SetStanceDefense(int) error { return nil }
+
 // logs collects the runner's log lines.
 type logs struct {
 	mu    sync.Mutex

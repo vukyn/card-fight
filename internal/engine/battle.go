@@ -21,7 +21,7 @@ func spendAttack(u *Unit) {
 // The rest of the attack runs as steps (RUL-018): the Khi tấn công trigger resolves at a
 // checkpoint before the values are read; the battle's destroys and Tiêu diệt are queued and
 // resolve at the checkpoint before after_attack; Thu hồi comes last.
-func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod int) {
+func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod, trapTargetDEF int) {
 	opp := other(p)
 	atkUnit := g.fields[p][ai]
 	spendAttack(atkUnit)
@@ -42,7 +42,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod in
 		g.then(stepCheckpoint, afterAttack, stepCheckpoint)
 		return
 	}
-	b := &battle{p: p, ai: ai, ti: ti, atk: atkUnit, def: defUnit, attackerMod: attackerMod}
+	b := &battle{p: p, ai: ai, ti: ti, atk: atkUnit, def: defUnit, attackerMod: attackerMod, trapTargetDEF: trapTargetDEF}
 	def := defUnit.Card
 	g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def, AttackerMod: attackerMod})
 	// Khi tấn công is a link: its modifier is stored on the battle when it resolves (OC4).
@@ -56,7 +56,9 @@ type battle struct {
 	ai, ti      int
 	atk, def    *Unit
 	attackerMod int
-	mod         AttackMod // the attacker's Khi tấn công modifier, set when that link resolves
+	// trapTargetDEF is the fired trap's DEF bonus for the attacked monster, this battle only (EFX-059).
+	trapTargetDEF int
+	mod           AttackMod // the attacker's Khi tấn công modifier, set when that link resolves
 }
 
 // values reads both values, deals the damage and destroys what the battle table destroys; the
@@ -72,7 +74,7 @@ func (b *battle) values(g *Game) {
 	// stands at the battle. The modifier applies to this battle only; nothing is stored.
 	defVal, defDefending := max(g.effectiveATK(opp, b.ti)+mod.TargetATK, 0), b.def.Stance == StanceDefense
 	if defDefending {
-		defVal = max(b.def.Card.DEF+mod.TargetDEF, 0)
+		defVal = max(g.effectiveDEF(opp, b.ti)+mod.TargetDEF+b.trapTargetDEF, 0)
 	}
 	diff := max(g.effectiveATK(p, b.ai)+b.attackerMod, 0) - defVal
 	switch {

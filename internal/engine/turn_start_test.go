@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"errors"
 	"reflect"
 	"testing"
 )
@@ -74,7 +73,8 @@ func TestTurnStartLikeTurnEnd(t *testing.T) {
 	if drawn != 1 || healed != 2 || dealt != 1 || g.hp[1] != 22 || g.hp[0] != 29 {
 		t.Fatalf("drawn %d healed %d dealt %d hp %v", drawn, healed, dealt, g.hp)
 	}
-	if !errors.Is(atkErr, ErrBadBuff) {
+	// EFX-059: AddATK is now allowed in turn_start.
+	if atkErr != nil {
 		t.Fatalf("AddATK in turn_start: %v", atkErr)
 	}
 	if u := g.fields[1][0]; u == nil || u.Counters["good"] != 1 {

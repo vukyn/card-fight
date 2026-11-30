@@ -33,6 +33,9 @@ const maxHeal = 99
 // ErrBadBuff is returned by AddATK for a gain the rules do not allow.
 var ErrBadBuff = errors.New("bad atk gain")
 
+// ErrBadBoost is returned by Boost and SetStanceDefense for a call the rules do not allow.
+var ErrBadBoost = errors.New("bad boost")
+
 // ErrBadCounter is returned by AddCounter for a gain the rules do not allow.
 var ErrBadCounter = errors.New("bad counter")
 
@@ -160,6 +163,22 @@ type EffectAPI interface {
 	// field monster (per_turn); a graveyard activation gets an error. A unit that left the
 	// field gains nothing, without an error.
 	AddATK(n int) error
+	// AddDEF raises the DEF bonus of the unit that runs the effect by n (1-9), keeping its
+	// effective DEF at most MaxDEF; event buff, detail "def". Works inside OnKill, a field
+	// activation (per_turn) and OnTurnStart, like AddATK; a unit that left gains nothing.
+	AddDEF(n int) error
+	// Bonus is the stored ATK and DEF gains (ATKBonus, DEFBonus) of the unit running the effect (in a
+	// choice hook, the decision's source unit); timed changes are excluded. An error when there is no such unit.
+	Bonus() (atk, def int, err error)
+	// Turn is the current game turn number, so a script can name an absolute last turn for Boost.
+	Turn() int
+	// Boost gives the owner's own unit in slot a timed +atk/+def (each 0-9, at least one above 0),
+	// active while Turn() <= untilTurn (untilTurn >= Turn()). Only in OnChoice of a cast spell; one
+	// buff event per non-zero stat carries until_turn. A finished game changes nothing.
+	Boost(slot, atk, def, untilTurn int) error
+	// SetStanceDefense puts the owner's own unit in slot in defence (no StanceChanged flag); same hook
+	// rule as Boost. A unit already in defence: nothing, no event.
+	SetStanceDefense(slot int) error
 	// HasCard reports whether the owner's own hand, deck or graveyard holds a monster with this id
 	// (a spell is never found). It
 	// never looks at the opponent's cards and tells nothing about order or count; an unknown
@@ -407,7 +426,10 @@ type TrapEffects interface {
 // it happens; AttackerATK and Redirect are then ignored. AttackerStance, read only with Cancel,
 // sends the attacker to that stance (StanceDefense; empty = no change).
 type TrapResult struct {
-	AttackerATK    int
+	AttackerATK int
+	// TargetDEF (1..9) is added to the attacked monster's DEF in that battle only; ignored on a
+	// direct attack, invalid with Cancel or Redirect (EFX-059).
+	TargetDEF      int
 	Redirect       []int
 	Cancel         bool
 	AttackerStance Stance
@@ -794,8 +816,8 @@ func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from
 
 func (a effectAPI) AddATK(n int) error {
 	switch {
-	case a.hook != hookKill && a.hook != hookActivate:
-		return fmt.Errorf("%w: only allowed in a kill effect or a field activation", ErrBadBuff)
+	case a.hook != hookKill && a.hook != hookActivate && a.hook != hookTurnStart:
+		return fmt.Errorf("%w: only allowed in a kill, turn_start or field activation effect", ErrBadBuff)
 	case a.hook == hookActivate && (a.unit == nil || a.slot < 0):
 		return fmt.Errorf("%w: a graveyard activation has no unit to raise", ErrBadBuff)
 	case n < 1 || n > maxATKGain:
@@ -814,6 +836,96 @@ func (a effectAPI) AddATK(n int) error {
 	}
 	c, s := u.Card, a.slot
 	g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "atk"})
+	return nil
+}
+
+func (a effectAPI) AddDEF(n int) error {
+	switch {
+	case a.hook != hookKill && a.hook != hookActivate && a.hook != hookTurnStart:
+		return fmt.Errorf("%w: only allowed in a kill, turn_start or field activation effect", ErrBadBuff)
+	case a.hook == hookActivate && (a.unit == nil || a.slot < 0):
+		return fmt.Errorf("%w: a graveyard activation has no unit to raise", ErrBadBuff)
+	case n < 1 || n > maxATKGain:
+		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadBuff, maxATKGain, n)
+	}
+	g := a.g
+	if g.over || a.unit == nil || a.slot < 0 || a.slot >= len(g.fields[a.owner]) || g.fields[a.owner][a.slot] != a.unit {
+		return nil // the unit left the field
+	}
+	u := a.unit
+	before := u.EffectiveDEF()
+	u.DEFBonus = max(min(u.DEFBonus+n, MaxDEF-u.Card.DEF), u.DEFBonus)
+	gained := u.EffectiveDEF() - before
+	if gained <= 0 {
+		return nil
+	}
+	c, s := u.Card, a.slot
+	g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: gained, Detail: "def"})
+	return nil
+}
+
+func (a effectAPI) Bonus() (atk, def int, err error) {
+	u := a.unit
+	if u == nil && a.src != nil {
+		u = a.src.unit
+	}
+	if u == nil {
+		return 0, 0, fmt.Errorf("%w: no source unit", ErrBadBuff)
+	}
+	return u.ATKBonus, u.DEFBonus, nil
+}
+
+func (a effectAPI) Turn() int { return a.g.turn }
+
+// ownUnitAtForCast checks the shared rules of Boost and SetStanceDefense (cast on_choice only,
+// an own unit in slot) and returns the unit; nil unit with nil error means the game is over.
+func (a effectAPI) ownUnitAtForCast(slot int) (*Unit, error) {
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return nil, fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadBoost)
+	case a.g.over:
+		return nil, nil
+	case !validPlayer(a.owner) || slot < 0 || slot >= len(a.g.fields[a.owner]) || a.g.fields[a.owner][slot] == nil:
+		return nil, fmt.Errorf("%w: no own unit in slot %d", ErrBadBoost, slot)
+	}
+	return a.g.fields[a.owner][slot], nil
+}
+
+func (a effectAPI) Boost(slot, atk, def, untilTurn int) error {
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerCast:
+		return fmt.Errorf("%w: only allowed in a cast spell's choice", ErrBadBoost)
+	case atk < 0 || atk > maxATKGain || def < 0 || def > maxATKGain || atk+def == 0:
+		return fmt.Errorf("%w: atk and def must be 0-%d, at least one above 0", ErrBadBoost, maxATKGain)
+	case untilTurn < a.g.turn:
+		return fmt.Errorf("%w: until_turn %d is before turn %d", ErrBadBoost, untilTurn, a.g.turn)
+	}
+	u, err := a.ownUnitAtForCast(slot)
+	if err != nil || u == nil {
+		return err
+	}
+	u.Mods = append(u.Mods, StatMod{ATK: atk, DEF: def, UntilTurn: untilTurn})
+	c, s := u.Card, slot
+	if atk > 0 {
+		a.g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: atk, Detail: "atk", UntilTurn: untilTurn})
+	}
+	if def > 0 {
+		a.g.emit(Event{Player: a.owner, Type: EvBuff, Card: &c, Slot: &s, Amount: def, Detail: "def", UntilTurn: untilTurn})
+	}
+	return nil
+}
+
+func (a effectAPI) SetStanceDefense(slot int) error {
+	u, err := a.ownUnitAtForCast(slot)
+	if err != nil || u == nil {
+		return err
+	}
+	if u.Stance == StanceDefense {
+		return nil
+	}
+	u.Stance = StanceDefense
+	c, s := u.Card, slot
+	a.g.emit(Event{Player: a.owner, Type: EvChangeStance, Card: &c, Slot: &s, Detail: "effect"})
 	return nil
 }
 
@@ -931,6 +1043,7 @@ type FieldUnit struct {
 	Faction      string
 	AttackLocked bool
 	EffectImmune bool // an equip keeps it from effect destroys (EFX-055)
+	Equipped     bool // an equip is attached to it (EFX-059)
 }
 
 func (a effectAPI) OwnField() []FieldUnit { return a.fieldUnits(a.owner) }
@@ -949,7 +1062,7 @@ func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
 			if u.Card.Token {
 				faction = ""
 			}
-			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u), EffectImmune: a.g.effectImmune(p, slot)})
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u), EffectImmune: a.g.effectImmune(p, slot), Equipped: a.g.equipped(p, slot)})
 		}
 	}
 	return out
@@ -1095,7 +1208,46 @@ func (g *Game) fieldBonus(p PlayerID, slot int) (FieldBonus, bool) {
 // effectiveATK is the ATK p's unit in slot fights with: the card's ATK, its ATKBonus and its
 // continuous bonus (Trên sân aura and field spells, atkAura), capped at MaxATK. It is read live, so the aura always follows the field.
 func (g *Game) effectiveATK(p PlayerID, slot int) int {
-	return min(g.fields[p][slot].EffectiveATK()+g.atkAura(p, slot), MaxATK)
+	u := g.fields[p][slot]
+	return min(u.EffectiveATK()+g.atkAura(p, slot)+g.modsATK(u), MaxATK)
+}
+
+// modsATK / modsDEF sum the active timed mods of u (EFX-059): a mod is active while g.turn <= UntilTurn.
+func (g *Game) modsATK(u *Unit) int {
+	n := 0
+	for _, m := range u.Mods {
+		if g.turn <= m.UntilTurn {
+			n += m.ATK
+		}
+	}
+	return n
+}
+
+func (g *Game) modsDEF(u *Unit) int {
+	n := 0
+	for _, m := range u.Mods {
+		if g.turn <= m.UntilTurn {
+			n += m.DEF
+		}
+	}
+	return n
+}
+
+// effectiveDEF is the DEF p's unit in slot defends with: the card's DEF, its DEFBonus and its
+// active timed mods, capped at MaxDEF.
+func (g *Game) effectiveDEF(p PlayerID, slot int) int {
+	u := g.fields[p][slot]
+	return min(u.EffectiveDEF()+g.modsDEF(u), MaxDEF)
+}
+
+// equipped reports whether an equip is attached to p's unit in slot.
+func (g *Game) equipped(p PlayerID, slot int) bool {
+	for _, sp := range g.spells[p] {
+		if sp != nil && !sp.Pending && sp.EquipTo == slot && sp.Card.Spell == SpellEquip {
+			return true
+		}
+	}
+	return false
 }
 
 func (a effectAPI) HasCard(zone Zone, id string) bool {

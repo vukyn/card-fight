@@ -290,6 +290,15 @@ type Unit struct {
 	// ATKBonus is ATK the unit gained on the field. It belongs to the unit, not the card,
 	// so it is lost when the unit leaves the field.
 	ATKBonus int `json:"atk_bonus,omitempty"`
+	// DEFBonus is DEF the unit gained on the field (EFX-059), like ATKBonus: lost on leave.
+	DEFBonus int `json:"def_bonus,omitempty"`
+	// Mods are the unit's timed ATK/DEF changes (EFX-059). Never serialised; they belong to the
+	// *Unit like AttackLockTurn, so any leave drops them and a Bất tử save keeps them.
+	Mods []StatMod `json:"-"`
+	// DEFAura and ModView are set only on view copies (Game.side): the active mods' DEF, and the
+	// active mods themselves.
+	DEFAura int           `json:"def_aura,omitempty"`
+	ModView []StatModView `json:"mods,omitempty"`
 	// ATKAura is the unit's Trên sân ATK bonus, set only on view copies (Game.side): the
 	// engine computes it live from the field and never stores it on the game's own units.
 	ATKAura int `json:"atk_aura,omitempty"`
@@ -371,6 +380,28 @@ func validCounterKind(kind string) bool {
 
 // MaxATK caps a monster's effective ATK.
 const MaxATK = 99
+
+// MaxDEF caps a monster's effective DEF.
+const MaxDEF = 99
+
+// StatMod is a timed ATK/DEF change on a unit (EFX-059): active while the game turn is at most
+// UntilTurn.
+type StatMod struct {
+	ATK, DEF, UntilTurn int
+}
+
+// StatModView is one active StatMod as views show it.
+type StatModView struct {
+	ATK       int `json:"atk,omitempty"`
+	DEF       int `json:"def,omitempty"`
+	UntilTurn int `json:"until_turn"`
+}
+
+// EffectiveDEF is the card's DEF plus the unit's stored bonus, capped at MaxDEF. Battle uses
+// Game.effectiveDEF, which adds the active timed mods on top.
+func (u *Unit) EffectiveDEF() int {
+	return min(u.Card.DEF+u.DEFBonus, MaxDEF)
+}
 
 // EffectiveATK is the card's ATK plus the unit's stored bonus, capped at MaxATK. Battle uses
 // Game.effectiveATK, which adds the Trên sân aura on top.
@@ -486,6 +517,8 @@ type Event struct {
 	// AttackerMod is what a trap changed the attacker's ATK by for this battle, on the attack
 	// event only; omitted when 0.
 	AttackerMod int `json:"attacker_mod,omitempty"`
+	// UntilTurn is the last turn a timed buff lasts, on a buff event from Boost (EFX-059).
+	UntilTurn int `json:"until_turn,omitempty"`
 	// Link is a chain link's 1-based depth on a chain or negate event (RUL-018); omitted elsewhere.
 	Link int `json:"link,omitempty"`
 }
