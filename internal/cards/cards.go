@@ -64,6 +64,7 @@ type CardMeta struct {
 	Rarity    string
 	Printings []Printing
 	Effects   *EffectsMeta // nil when the card has none
+	Type      string       // "" = monster, "spell" or "trap" (the card's engine type)
 	// Loc holds the raw bilingual texts, {card:<id>} placeholders kept; engine.Card carries the
 	// English text with placeholders resolved to English names (AGT-016).
 	Loc CardLoc
@@ -199,15 +200,15 @@ type cardYAML struct {
 	Recall       bool           `yaml:"recall"`  // Thu hồi
 	Flying       bool           `yaml:"flying"`  // Bay
 	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
-	NoSpecialSummon bool            `yaml:"no_special_summon"`
+	NoSpecialSummon bool `yaml:"no_special_summon"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
-	AttackNeeds *presenceYAML `yaml:"attack_needs"`
-	Faction         string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
-	Text            string          `yaml:"text"`    // display text of an equip / environment / continuous spell
-	TextEN          *string         `yaml:"text_en"` // English twin of Text; same rules
-	Equip           *equipYAML      `yaml:"equip"`
-	Environment     *envYAML        `yaml:"environment"`
-	Continuous      *continuousYAML `yaml:"continuous"`
+	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
+	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
+	Text        string          `yaml:"text"`    // display text of an equip / environment / continuous spell
+	TextEN      *string         `yaml:"text_en"` // English twin of Text; same rules
+	Equip       *equipYAML      `yaml:"equip"`
+	Environment *envYAML        `yaml:"environment"`
+	Continuous  *continuousYAML `yaml:"continuous"`
 	// OnePerField and CountersStart belong to a continuous spell with effects (EFX-062).
 	OnePerField   bool           `yaml:"one_per_field"`
 	CountersStart map[string]int `yaml:"counters_start"`
@@ -682,7 +683,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				card.Faction = faction
 			}
 			pool[c.ID] = card
-			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Loc: loc}
+			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Type: card.Type, Loc: loc}
 			refSources = append(refSources, refSource{file: f, kind: "card", id: c.ID, loc: loc})
 		}
 		for _, t := range file.Tokens {

@@ -212,9 +212,11 @@ type trapFake struct {
 	// attackerTo and draw are the TrapResult.AttackerTo / Draw OnTrigger returns (EFX-060, EFX-073).
 	attackerTo RecallTo
 	draw       int
-	attacks    int
-	gates      []AttackInfo
-	fires      []AttackInfo
+	// after holds the EFX-070 keys OnTrigger returns (Token, TokenCard, LockAttacker, Summon).
+	after   TrapResult
+	attacks int
+	gates   []AttackInfo
+	fires   []AttackInfo
 }
 
 func (f *trapFake) CanTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) bool {
@@ -224,7 +226,8 @@ func (f *trapFake) CanTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) bo
 
 func (f *trapFake) OnTrigger(_ EffectAPI, _ PlayerID, _ Card, ev AttackInfo) TrapResult {
 	f.fires = append(f.fires, ev)
-	return TrapResult{AttackerATK: f.mod, Redirect: f.redirect, Cancel: f.cancel, AttackerStance: f.stance, TargetDEF: f.targetDEF, DestroyAttacker: f.destroyAttacker, Ward: f.ward, AttackerTo: f.attackerTo, Draw: f.draw}
+	return TrapResult{AttackerATK: f.mod, Redirect: f.redirect, Cancel: f.cancel, AttackerStance: f.stance, TargetDEF: f.targetDEF, DestroyAttacker: f.destroyAttacker, Ward: f.ward, AttackerTo: f.attackerTo, Draw: f.draw,
+		Token: f.after.Token, TokenCard: f.after.TokenCard, LockAttacker: f.after.LockAttacker, Summon: f.after.Summon}
 }
 
 func (f *trapFake) OnAttack(EffectAPI, PlayerID, Card) AttackMod {

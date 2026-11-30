@@ -1054,6 +1054,9 @@ func TestPromptTraps(t *testing.T) {
 		"Declaration of War", "attack 1 more time this turn", "Main 1",
 		// EFX-034: a cancelled attack.
 		"Vine Trap", "`vine_trap`", "`attack_cancel`", "cancel that attack", "still counts as having attacked",
+		// EFX-070: traps that act after firing.
+		"Traps that act after firing", "place a token after it fires", "locks the attacker through its owner's next turn",
+		"`summon_source`", "`choose:hand`", "`choose:deck`", "Cursed Spindle", "sends the monster just Normal Summoned to Defense",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -1167,8 +1170,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 30 { // EFX-062: Alchemy Furnace
-		t.Fatalf("found %d Tây Du Vietnamese names, want 30 (27 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 31 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web
+		t.Fatalf("found %d Tây Du Vietnamese names, want 31 (28 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

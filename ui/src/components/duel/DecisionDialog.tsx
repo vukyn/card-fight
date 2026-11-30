@@ -138,7 +138,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
 							<Dialog.Title>
-								{shown && (chainWindow ? "Phản hồi hiệu ứng" : summonWindow ? "Phản hồi Triệu hồi thường" : battleWindow ? "Phản hồi quái bị phá" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+								{shown && (chainWindow ? "Phản hồi hiệu ứng" : summonWindow ? "Phản hồi Triệu hồi thường" : battleWindow ? "Phản hồi quái bị phá" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : shown.window === "summon_source" ? `Triệu hồi từ ${shown.card.name}` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
 							</Dialog.Title>
 							{chainWindow && newestLink && (
 								<Text data-chain-subtitle fontSize="sm" color="panel.muted">

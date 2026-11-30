@@ -792,7 +792,7 @@ function TableHint({
 	} else if (decision && decision.decider !== view.you) {
 		hint = "deciding";
 		// A trap window names no card: whether Claude holds a trap at all stays hidden.
-		content = decision.window === "trap" || decision.window === "chain" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
+		content = decision.window === "trap" || decision.window === "chain" || decision.window === "summon_source" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
 	} else if (decision) {
 		hint = "decide";
 		strong = true;

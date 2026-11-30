@@ -115,6 +115,23 @@
       "text": ""
     },
     {
+      "id": "brick_house_pig",
+      "name": "Brick House Pig",
+      "effects": [],
+      "text": ""
+    },
+    {
+      "id": "brick_wall",
+      "name": "Brick Wall",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "Special Summon Brick House Pig from your hand or deck, then move the attack to it."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "bull_demon_king",
       "name": "Bull Demon King",
       "effects": [
@@ -164,6 +181,17 @@
         {
           "trigger": "destroyed",
           "text": "Draw 1 card."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "cursed_spindle",
+      "name": "Cursed Spindle",
+      "effects": [
+        {
+          "trigger": "opp_summon",
+          "text": "that monster falls asleep: it switches to defense stance and cannot attack until the end of its owner's next turn."
         }
       ],
       "text": ""
@@ -928,7 +956,7 @@
       "effects": [
         {
           "trigger": "attacked",
-          "text": "if the attacked monster is a Journey West monster, cancel the attack."
+          "text": "if the attacked monster is a Journey West monster, cancel the attack. If it is Sun Wukong, also place 1 Monkey Clone token."
         }
       ],
       "text": ""
@@ -957,6 +985,17 @@
         {
           "trigger": "destroyed",
           "text": "you may Special Summon 1 Baby Slime (ATK 1 / DEF 1)."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "spider_web",
+      "name": "Spider Web",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "cancel the attack, and the attacking monster cannot attack until the end of its owner's next turn."
         }
       ],
       "text": ""
@@ -1371,6 +1410,10 @@
     {
       "id": "tay_du",
       "label": "Journey West"
+    },
+    {
+      "id": "fairy_tale",
+      "label": "Fairy Tale"
     }
   ],
   "counter_kinds": [

@@ -106,10 +106,10 @@ first: those are where repeats were found.
 | target +DEF in the battle, cancel when a named card is the target | Rising Mountain / Núi Dâng | Lạc Hồng | shipped (`EFX-059`) |
 | redirect to a faction monster | Knight's Challenge | Hiệp sĩ | shipped |
 | redirect to a named monster (also on a direct attack) | Flowing Sand River / Lưu Sa Hà (to Sa Tăng) | Tây Du | shipped (`CRD-016`) |
-| summon, then redirect onto it | Brick Wall / Bức Tường Gạch | Cổ Tích | planned `CRD-011` |
+| summon, then redirect onto it | Brick Wall / Bức Tường Gạch | Cổ Tích | shipped (`EFX-070`) |
 | cancel + attacker to Phòng thủ | Vine Trap | Rừng | shipped |
-| cancel + lock the attacker | Spider Web / Tơ Nhện | Tây Du | planned `CRD-013` |
-| cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | cancel shipped (`CRD-016`), the token waits on `EFX-070` |
+| cancel + lock the attacker through its owner's next turn | Spider Web / Tơ Nhện | Tây Du | shipped (`EFX-070`) |
+| cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | cancel shipped (`CRD-016`), the Monkey Clone token on a Sun Wukong target shipped (`EFX-070`) |
 | cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | shipped (`CRD-016`) |
 | destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | planned `CRD-011` |
 | Thu hồi the attacker to its owner's deck (`attacker = "deck"`, + `draw = 1` with a named card on your field) | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | shipped (`EFX-073`; the draw clause matches nothing until Golden & Silver Horn Kings, `EFX-058`) |
@@ -119,7 +119,7 @@ first: those are where repeats were found.
 | turn ward: your monsters cannot be destroyed this turn (battle and effects; the attack still happens; Hiến tế, Tự huỷ, Thu hồi still remove) | Guardian Veil / Màn Chắn Thiêng | — | shipped (`EFX-055`) |
 | turn ward: you take no damage this turn (battle and effects; HP costs are not damage) | Warding Charm / Bùa Hộ Thân | — | shipped (`EFX-055`) |
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
-| summon trap: put to sleep (Phòng thủ + lock) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | planned `CRD-011` |
+| summon trap: put to sleep (Phòng thủ + lock through its owner's next turn) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | shipped (`EFX-070`) |
 | summon trap: reveal the opponent's face-down cards | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | planned `CRD-013` |
 
 ### Environments

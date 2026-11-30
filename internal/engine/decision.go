@@ -134,9 +134,14 @@ func (g *Game) answer(actionID string) {
 		return
 	}
 	if g.pendingAttack != nil {
-		if d.Window == redirectWindow {
+		switch d.Window {
+		case redirectWindow:
 			g.answerRedirect(id)
-		} else {
+		case summonSourceWindow:
+			g.answerSummonSource(id)
+		case placeWindow:
+			g.answerTrapPlace(id)
+		default:
 			g.answerTrap(id)
 		}
 		return

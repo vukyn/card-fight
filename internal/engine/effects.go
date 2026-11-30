@@ -513,6 +513,20 @@ type TrapResult struct {
 	AttackerTo RecallTo
 	// Draw (EFX-073, 1..2) is how many cards the trap's owner draws once the result is applied.
 	Draw int
+	// Token (EFX-070) is a declared token id the trap's owner places once the result is applied,
+	// through the engine placement steps (queued like any placement, so it opens after the
+	// attack's own steps); "" = none. TokenCard is that token as the effects layer built it from
+	// the token data (name, ATK/DEF, printing); its ID must equal Token.
+	Token     string
+	TokenCard Card
+	// LockAttacker (EFX-070) locks the attacker out of attacking through the end of its owner's
+	// next turn (AttackLockTurn = turn + 2), after the cancel, if it is still the same unit in its
+	// slot. Invalid with AttackerTo or DestroyAttacker: the engine then ignores the whole result.
+	LockAttacker bool
+	// Summon (EFX-070) is the id of a monster the trap's owner Triệu hồi ĐB from hand or deck; the
+	// paused attack then moves onto it. "" = none. Invalid with Cancel, Redirect, AttackerTo,
+	// DestroyAttacker or Ward: the engine then ignores the whole result.
+	Summon string
 }
 
 // SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its
@@ -525,6 +539,9 @@ type SummonInfo struct {
 const (
 	SummonTrapReturn  = "return"  // back to its owner's hand, at a random position (as Thu hồi)
 	SummonTrapDestroy = "destroy" // destroyed: Bị phá, then the graveyard and Xuống mộ
+	// SummonTrapSleep (EFX-070): to Phòng thủ and locked out of attacking through the end of its
+	// owner's next turn (AttackLockTurn = turn + 2).
+	SummonTrapSleep = "sleep"
 )
 
 // SummonTrapResult is what a fired summon trap does; an empty Action does nothing.
@@ -1205,12 +1222,18 @@ func (a effectAPI) LockAttack(slot int) error {
 	if slot < 0 || slot >= len(a.g.fields[opp]) || a.g.fields[opp][slot] == nil {
 		return fmt.Errorf("%w: no opponent unit in slot %d", ErrBadLock, slot)
 	}
-	u := a.g.fields[opp][slot]
 	// A cast happens only in the caster's own turn, so turn+1 is the unit owner's next turn.
-	u.AttackLockTurn = a.g.turn + 1
-	c, s := u.Card, slot
-	a.g.emit(Event{Player: opp, Type: EvLock, Card: &c, Slot: &s, Detail: "attack"})
+	a.g.lockUnit(opp, slot, a.g.turn+1)
 	return nil
+}
+
+// lockUnit locks p's unit in slot out of attacking through turn until (a longer lock it already
+// has stays) and emits the public lock event. The caller checks the slot holds a unit.
+func (g *Game) lockUnit(p PlayerID, slot, until int) {
+	u := g.fields[p][slot]
+	u.AttackLockTurn = max(u.AttackLockTurn, until)
+	c, s := u.Card, slot
+	g.emit(Event{Player: p, Type: EvLock, Card: &c, Slot: &s, Detail: "attack"})
 }
 
 // attackLocked reports whether u's attack lock (EffectAPI.LockAttack) is active this turn. A lock
@@ -1424,8 +1447,10 @@ func (g *Game) equipped(p PlayerID, slot int) bool {
 }
 
 func (a effectAPI) HasCard(zone Zone, id string) bool {
-	if !a.Private() {
-		return false // only a private decision's options are hidden from the opponent
+	// Only a private decision's options are hidden from the opponent; a trap's gate (EFX-070) may
+	// also ask, since it only decides whether its owner's private window opens.
+	if !a.Private() && a.hook != hookTrapGate {
+		return false
 	}
 	pile := a.pile(zone)
 	return pile != nil && slices.ContainsFunc(*pile, func(c Card) bool { return c.ID == id && c.IsMonster() })

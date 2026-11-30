@@ -503,8 +503,8 @@ cards:
       script: seventy_two_transformations.lua
       list:
         - trigger: attacked
-          text: "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn."
-          text_en: "if the attacked monster is a Journey West monster, cancel the attack."
+          text: "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn. Nếu đó là {card:sun_wukong}, đặt thêm 1 token {card:monkey_clone_token}."
+          text_en: "if the attacked monster is a Journey West monster, cancel the attack. If it is {card:sun_wukong}, also place 1 {card:monkey_clone_token} token."
     printings:
       - style: normal
         image: seventy_two_transformations.webp
@@ -901,6 +901,80 @@ cards:
         image: lang_lieu.webp
       - style: foil
         image: lang_lieu.webp
+  - id: spider_web
+    no: 44
+    name: Spider Web
+    name_vi: Tơ Nhện
+    type: trap
+    rarity: common
+    faction: tay_du
+    effects:
+      script: spider_web.lua
+      list:
+        - trigger: attacked
+          text: "huỷ đòn, và quái tấn công bị trói đến hết lượt sau."
+          text_en: "cancel the attack, and the attacking monster cannot attack until the end of its owner's next turn."
+    printings:
+      - style: normal
+        image: spider_web.webp
+      - style: foil
+        image: spider_web.webp
+      - style: fullart
+        image: spider_web.webp
+  - id: brick_house_pig
+    no: 45
+    name: Brick House Pig
+    name_vi: Heo Nhà Gạch
+    atk: 1
+    def: 6
+    rarity: common
+    faction: fairy_tale
+    taunt: true
+    printings:
+      - style: normal
+        image: brick_house_pig.webp
+      - style: foil
+        image: brick_house_pig.webp
+  - id: brick_wall
+    no: 46
+    name: Brick Wall
+    name_vi: Bức Tường Gạch
+    type: trap
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: brick_wall.lua
+      list:
+        - trigger: attacked
+          text: "Triệu hồi ĐB {card:brick_house_pig} từ tay hoặc deck, rồi chuyển đòn sang nó."
+          text_en: "Special Summon {card:brick_house_pig} from your hand or deck, then move the attack to it."
+    printings:
+      - style: normal
+        image: brick_wall.webp
+      - style: foil
+        image: brick_wall.webp
+      - style: fullart
+        image: brick_wall.webp
+  - id: cursed_spindle
+    no: 47
+    name: Cursed Spindle
+    name_vi: Con Thoi Nguyền Rủa
+    type: trap
+    rarity: epic
+    faction: fairy_tale
+    effects:
+      script: cursed_spindle.lua
+      list:
+        - trigger: opp_summon
+          text: "quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau."
+          text_en: "that monster falls asleep: it switches to defense stance and cannot attack until the end of its owner's next turn."
+    printings:
+      - style: normal
+        image: cursed_spindle.webp
+      - style: foil
+        image: cursed_spindle.webp
+      - style: fullart
+        image: cursed_spindle.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

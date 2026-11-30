@@ -126,20 +126,47 @@ func (g *Game) openPlacement(pl *placement) bool {
 		case 1:
 			pl.slot = free[0]
 		default:
-			opts := make([]ChoiceOption, 0, len(free))
-			for _, s := range free {
-				opts = append(opts, ChoiceOption{ID: "slot:" + strconv.Itoa(s), Label: "Ô " + strconv.Itoa(s+1), LabelEN: "Slot " + strconv.Itoa(s+1)})
-			}
-			g.openPlaceDecision(pl, opts)
+			g.openPlaceDecision(pl, placeSlotOptions(free))
 			return true
 		}
 	}
 	if pl.stance == "" {
-		g.openPlaceDecision(pl, []ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}})
+		g.openPlaceDecision(pl, placeStanceOptions())
 		return true
 	}
 	g.landPlacement(pl)
 	return false
+}
+
+// placeSlotOptions is a placement's slot step: "slot:<n>" "Ô n+1" per free slot.
+func placeSlotOptions(free []int) []ChoiceOption {
+	opts := make([]ChoiceOption, 0, len(free))
+	for _, s := range free {
+		opts = append(opts, ChoiceOption{ID: "slot:" + strconv.Itoa(s), Label: "Ô " + strconv.Itoa(s+1), LabelEN: "Slot " + strconv.Itoa(s+1)})
+	}
+	return opts
+}
+
+// placeStanceOptions is a placement's stance step.
+func placeStanceOptions() []ChoiceOption {
+	return []ChoiceOption{{ID: "attack", Label: "Tấn công", LabelEN: "Attack"}, {ID: "defense", Label: "Phòng thủ", LabelEN: "Defense"}}
+}
+
+// pickPlace records a slot or stance answer on pl and reports whether id was one.
+func pickPlace(pl *placement, id string) bool {
+	switch {
+	case strings.HasPrefix(id, "slot:"):
+		s, err := strconv.Atoi(strings.TrimPrefix(id, "slot:"))
+		if err != nil {
+			return false
+		}
+		pl.slot = s
+	case id == string(StanceAttack) || id == string(StanceDefense):
+		pl.stance = Stance(id)
+	default:
+		return false
+	}
+	return true
 }
 
 func (g *Game) openPlaceDecision(pl *placement, opts []ChoiceOption) {
@@ -153,16 +180,7 @@ func (g *Game) openPlaceDecision(pl *placement, opts []ChoiceOption) {
 func (g *Game) answerPlace(id string) {
 	pl := *g.decisionPlace
 	g.decision, g.decisionPlace = nil, nil
-	switch {
-	case strings.HasPrefix(id, "slot:"):
-		s, err := strconv.Atoi(strings.TrimPrefix(id, "slot:"))
-		if err != nil {
-			return
-		}
-		pl.slot = s
-	case id == string(StanceAttack) || id == string(StanceDefense):
-		pl.stance = Stance(id)
-	default:
+	if !pickPlace(&pl, id) {
 		return
 	}
 	g.offers = append([]offer{{owner: pl.owner, card: pl.card, place: &pl}}, g.offers...)

@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // blankTrap is what the other seat sees in place of a face-down card: a trap with nothing else.
@@ -50,6 +51,10 @@ type pendingAttack struct {
 	mod        int
 	targetDEF  int // the fired trap's DEF bonus for the target, this battle only
 	candidates map[int]*Unit
+	// summonID and summon are a trap's Triệu hồi ĐB (EFX-070) while its source and placement
+	// steps are open: the card id, then the placement once the source is known.
+	summonID string
+	summon   *placement
 }
 
 // trapWindow is the Window of a decision that answers a declared attack.
@@ -58,6 +63,11 @@ const trapWindow = "trap"
 // redirectWindow is the Window of the public decision that picks the new target of a redirected
 // attack (EFX-035).
 const redirectWindow = "redirect"
+
+// summonSourceWindow is the Window of the private step that picks where a trap's summon (EFX-070)
+// comes from. It opens whenever the summon applies and at least one copy exists, listing only the
+// zones that hold one, so opening it tells the attacker nothing. Its placement steps use placeWindow.
+const summonSourceWindow = "summon_source"
 
 // skipLabel is the label of the option that declines a response window.
 const (
@@ -142,7 +152,10 @@ func (g *Game) openTrapWindow(p PlayerID, ai, ti int, direct bool) bool {
 // valid slot at once, several through a public decision (redirectWindow, answerRedirect).
 // A trap that cancels (EFX-034) ends the attack there instead (cancelAttack); its modifier and
 // redirect are ignored. A trap that destroys the attacker (EFX-064) does so by effect after the
-// cancel, if any; without a cancel the resume guard then drops the attack.
+// cancel, if any; without a cancel the resume guard then drops the attack. After the cancel or
+// destroy (EFX-070) the attacker may be locked (lockAttacker) and a token queued for the trap's
+// owner (queueTrapToken); a summon then moves the attack onto a monster the owner Triệu hồi ĐB
+// (startTrapSummon) before it resumes.
 func (g *Game) answerTrap(id string) {
 	pa := g.pendingAttack
 	g.pendingAttack = nil
@@ -179,11 +192,20 @@ func (g *Game) answerTrap(id string) {
 			if res.DestroyAttacker {
 				g.destroyAttacker(pa)
 			}
+			g.lockAttacker(pa, res.LockAttacker)
+			g.queueTrapToken(owner, res)
 			return
 		}
 		if res.DestroyAttacker {
 			// Alone: the attacker is destroyed, and the resume guard drops the attack when it left.
 			g.destroyAttacker(pa)
+		}
+		g.lockAttacker(pa, res.LockAttacker)
+		// Queued now, it opens only once the attack's own steps (a summon's included) are done.
+		g.queueTrapToken(owner, res)
+		if res.Summon != "" {
+			g.startTrapSummon(owner, pa, c, res.Summon)
+			return
 		}
 		if len(redirect) > 1 {
 			g.pendingAttack = pa
@@ -208,6 +230,18 @@ func (g *Game) answerTrap(id string) {
 				// And a recall of the attacker is about an attack that no longer goes on: with a cancel, a
 				// redirect, a modifier, a destroy or a ward the whole result counts as nothing (EFX-060).
 				if res.AttackerTo != "" && (res.Cancel || len(res.Redirect) > 0 || res.AttackerATK != 0 || res.TargetDEF != 0 || res.DestroyAttacker || res.Ward != "") {
+					res = TrapResult{}
+				}
+				// EFX-070: no unit is left to lock after a Thu hồi or a destroy; a summon moves an
+				// attack that goes on, so it is invalid with what ends or moves it otherwise; a token
+				// must be the token card the effects layer handed over.
+				if res.LockAttacker && (res.AttackerTo != "" || res.DestroyAttacker) {
+					res = TrapResult{}
+				}
+				if res.Summon != "" && (res.Cancel || len(res.Redirect) > 0 || res.AttackerTo != "" || res.DestroyAttacker || res.Ward != "") {
+					res = TrapResult{}
+				}
+				if res.Token != "" && !validTrapToken(res) {
 					res = TrapResult{}
 				}
 				if !res.Cancel {
@@ -259,6 +293,150 @@ func (g *Game) destroyAttacker(pa *pendingAttack) {
 		return
 	}
 	g.destroyByEffect(pa.player, pa.ai)
+}
+
+// lockAttacker locks the paused attack's attacker through the end of its owner's next turn
+// (EFX-070) when lock is set, if it is still the same unit in its slot and the game is not over.
+// The attack was declared in its owner's turn, so turn+2 is that owner's next turn.
+func (g *Game) lockAttacker(pa *pendingAttack, lock bool) {
+	if !lock || g.over || g.fields[pa.player][pa.ai] != pa.atk {
+		return
+	}
+	g.lockUnit(pa.player, pa.ai, g.turn+2)
+}
+
+// validTrapToken reports whether a trap result's TokenCard is the token it names.
+func validTrapToken(res TrapResult) bool {
+	c := res.TokenCard
+	n := utf8.RuneCountInString(c.Name)
+	return c.ID == res.Token && len(c.ID) > len(tokenIDSuffix) && strings.HasSuffix(c.ID, tokenIDSuffix) &&
+		n > 0 && n <= maxTokenName && c.ATK >= 0 && c.ATK <= 99 && c.DEF >= 0 && c.DEF <= 99
+}
+
+// queueTrapToken queues the placement of a trap result's token (EFX-070) for the trap's owner,
+// like any placement: slot and stance steps, no skip, dropped when no slot is free as it opens.
+func (g *Game) queueTrapToken(owner PlayerID, res TrapResult) {
+	if res.Token == "" || g.over {
+		return
+	}
+	c := res.TokenCard
+	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true}
+	g.offers = append(g.offers, offer{owner: owner, card: tok, place: &placement{owner: owner, card: tok, token: true, slot: -1}})
+}
+
+// trapSummonZones lists, hand first, the zones of owner's that hold a monster with id a trap may
+// Triệu hồi ĐB (not a token, not one that cannot be special-summoned).
+func (g *Game) trapSummonZones(owner PlayerID, id string) []Zone {
+	if strings.HasSuffix(id, tokenIDSuffix) {
+		return nil
+	}
+	var zones []Zone
+	for _, z := range []Zone{ZoneHand, ZoneDeck} {
+		if pile := (effectAPI{g: g, owner: owner}).pile(z); slices.ContainsFunc(*pile, func(c Card) bool { return trapSummonable(c, id) }) {
+			zones = append(zones, z)
+		}
+	}
+	return zones
+}
+
+func trapSummonable(c Card, id string) bool {
+	return c.ID == id && !c.Token && c.IsMonster() && !c.NoSpecialSummon
+}
+
+// startTrapSummon runs a trap's summon (EFX-070) while the attack stays paused: with no copy left
+// or no free slot the attack resumes as if the trap had no summon. Otherwise the owner first picks
+// the source in a private step (summonSourceWindow) listing only the zones that hold a copy; it
+// opens even with one, so its opening tells the attacker nothing about hand or deck. Then the
+// placement steps open, and once the unit lands the attack moves onto it and resumes.
+func (g *Game) startTrapSummon(owner PlayerID, pa *pendingAttack, trap Card, id string) {
+	zones := g.trapSummonZones(owner, id)
+	if g.over || len(zones) == 0 || len(g.freeSlots(owner)) == 0 {
+		g.resumeAttack(pa)
+		return
+	}
+	pa.summonID = id
+	g.pendingAttack = pa
+	opts := make([]ChoiceOption, 0, len(zones))
+	for _, z := range zones {
+		if z == ZoneHand {
+			opts = append(opts, ChoiceOption{ID: string(ZoneHand), Label: "Từ tay", LabelEN: "From hand"})
+		} else {
+			opts = append(opts, ChoiceOption{ID: string(ZoneDeck), Label: "Từ deck", LabelEN: "From deck"})
+		}
+	}
+	g.decision = &Decision{Decider: owner, Card: trap, Trigger: TriggerAttacked, Options: opts, Private: true, Window: summonSourceWindow}
+	g.emit(Event{Player: owner, Type: EvDecision, Card: &trap, Detail: "open", Trigger: TriggerAttacked})
+}
+
+// answerSummonSource takes the picked source and goes on with the placement steps.
+func (g *Game) answerSummonSource(id string) {
+	pa := g.pendingAttack
+	g.pendingAttack = nil
+	g.decision = nil
+	zone := ZoneDeck
+	if id == string(ZoneHand) {
+		zone = ZoneHand
+	}
+	g.then(func(g *Game) { g.placeTrapSummon(other(pa.player), pa, zone, pa.summonID) })
+}
+
+// placeTrapSummon starts the placement of the first summonable copy of id in zone; the card
+// stays there until it lands. Nothing to place resumes the attack unchanged.
+func (g *Game) placeTrapSummon(owner PlayerID, pa *pendingAttack, zone Zone, id string) {
+	pile := (effectAPI{g: g, owner: owner}).pile(zone)
+	i := slices.IndexFunc(*pile, func(c Card) bool { return trapSummonable(c, id) })
+	if i < 0 {
+		g.resumeAttack(pa)
+		return
+	}
+	pa.summon = &placement{owner: owner, card: (*pile)[i], zone: zone, slot: -1}
+	g.stepTrapSummon(pa)
+}
+
+// stepTrapSummon opens the next placement step of the trap's summon (slot when several are free,
+// then stance; public, no skip), or lands it and moves the attack onto the new unit at once,
+// before anything queued: the attack resumes right after the unit lands.
+func (g *Game) stepTrapSummon(pa *pendingAttack) {
+	pl := pa.summon
+	if pl.slot < 0 {
+		free := g.freeSlots(pl.owner)
+		switch len(free) {
+		case 0:
+			pa.summon = nil
+			g.resumeAttack(pa)
+			return
+		case 1:
+			pl.slot = free[0]
+		default:
+			g.pendingAttack = pa
+			g.openPlaceDecision(pl, placeSlotOptions(free))
+			return
+		}
+	}
+	if pl.stance == "" {
+		g.pendingAttack = pa
+		g.openPlaceDecision(pl, placeStanceOptions())
+		return
+	}
+	pa.summon = nil
+	if s := pl.slot; !g.over && s < len(g.fields[pl.owner]) && g.fields[pl.owner][s] == nil {
+		g.landPlacement(pl)
+		if u := g.fields[pl.owner][s]; u != nil {
+			// The trap's DEF bonus was for the original target; the new unit fights unchanged.
+			retarget(pa, s, u)
+			pa.targetDEF = 0
+		}
+	}
+	g.resumeAttack(pa)
+}
+
+// answerTrapPlace records the summon's picked slot or stance and goes on with its next step.
+func (g *Game) answerTrapPlace(id string) {
+	pa := g.pendingAttack
+	g.pendingAttack = nil
+	g.decision, g.decisionPlace = nil, nil
+	pickPlace(pa.summon, id)
+	g.then(func(g *Game) { g.stepTrapSummon(pa) })
 }
 
 // redirectSlots keeps, in ascending order and once each, the slots of owner's field that hold a

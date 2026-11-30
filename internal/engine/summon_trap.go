@@ -72,7 +72,8 @@ func (g *Game) openSummonWindow(p PlayerID, slot int, u *Unit) bool {
 // goes on as if skipped. Its result then applies to the summoned unit if that same unit is still
 // in its slot and the game is not over: "return" sends it to a random position of its owner's
 // hand (as Thu hồi), "destroy" destroys it (Bị phá, graveyard, Xuống mộ; Bất tử does not stop
-// it). A unit still on the field afterwards gets its Khi được Triệu hồi thường.
+// it), "sleep" (EFX-070) puts it to Phòng thủ and locks its attacks through its owner's next turn.
+// A unit still on the field afterwards gets its Khi được Triệu hồi thường.
 func (g *Game) answerSummonTrap(id string) {
 	ps := g.pendingSummon
 	g.pendingSummon = nil
@@ -112,9 +113,24 @@ func (g *Game) resumeSummon(ps *pendingSummon, result SummonTrapResult) {
 			g.recall(ps.player, ps.slot, RecallHand)
 		case SummonTrapDestroy:
 			g.destroyByEffect(ps.player, ps.slot)
+		case SummonTrapSleep:
+			g.sleepUnit(ps.player, ps.slot)
 		}
 	}
 	g.then(stepCheckpoint, func(g *Game) { g.fireSummoned(ps.player, ps.slot, ps.unit) })
+}
+
+// sleepUnit puts p's unit in slot to Phòng thủ (change_stance with detail effect, none when it is
+// already there; StanceChanged is not set) and locks it out of attacking through the end of its
+// owner's next turn (EFX-070). A summon trap answers in the summoner's turn, so that is turn+2.
+func (g *Game) sleepUnit(p PlayerID, slot int) {
+	u := g.fields[p][slot]
+	if u.Stance != StanceDefense {
+		u.Stance = StanceDefense
+		c, s := u.Card, slot
+		g.emit(Event{Player: p, Type: EvChangeStance, Card: &c, Slot: &s, Detail: "effect"})
+	}
+	g.lockUnit(p, slot, g.turn+2)
 }
 
 // insertInHand puts c at a random position of p's hand, drawn with the match RNG, and returns

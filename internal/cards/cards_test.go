@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 108 { // BAS 65 (EFX-055 cards 3, 4) + MYT 43 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065)
+	if len(pool) != 112 { // BAS 65 (EFX-055 cards 3, 4) + MYT 47 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -601,7 +601,7 @@ func TestShippedTaunt(t *testing.T) {
 		t.Fatal(err)
 	}
 	for id, card := range pool {
-		if want := id == "goblin_warrior" || id == "ancient_guardian" || id == "tang_sanzang" || id == "golden_turtle"; card.Taunt != want { // EFX-013, EFX-027, EFX-056, EFX-062
+		if want := id == "goblin_warrior" || id == "ancient_guardian" || id == "tang_sanzang" || id == "golden_turtle" || id == "brick_house_pig"; card.Taunt != want { // EFX-013, EFX-027, EFX-056, EFX-062, EFX-070
 			t.Errorf("card %q taunt %v, want %v", id, card.Taunt, want)
 		}
 	}
