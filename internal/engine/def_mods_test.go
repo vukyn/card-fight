@@ -71,7 +71,10 @@ func TestBonusReadsStoredGains(t *testing.T) {
 	g := defGame(t)
 	u := g.fields[1][1]
 	u.ATKBonus, u.DEFBonus = 2, 3
-	_ = castAPI(g, hookChoice, TriggerCast).Boost(0, 0, 0, 0) // refused, only to prove mods are not in Bonus
+	u.Mods = []StatMod{{ATK: 4, DEF: 5, UntilTurn: g.turn}} // active, yet Bonus must not count it
+	if g.effectiveDEF(1, 1) == u.Card.DEF+3 {
+		t.Fatal("fixture: the mod is not active")
+	}
 	api := killAPI(g, 1, 1)
 	atk, def, err := api.Bonus()
 	if err != nil || atk != 2 || def != 3 {
@@ -142,10 +145,53 @@ func TestBoostOppTurnLastsThroughOpponentTurn(t *testing.T) {
 func TestModsLostOnLeave(t *testing.T) {
 	g := setup(t)
 	boostWall(t, g, 3, 3, g.turn+1)
+	g.fields[0][0].DEFBonus = 2
 	g.destroy(0, 0)
-	g.fields[0][0] = &Unit{Card: Card{ID: "new", Name: "New", ATK: 1, DEF: 1}, Stance: StanceAttack}
-	if g.effectiveATK(0, 0) != 1 || g.effectiveDEF(0, 0) != 1 || len(g.View(0).Me.Field[0].ModView) != 0 {
+	if g.fields[0][0] != nil {
+		t.Fatal("unit still there")
+	}
+	// The slot is refilled through the engine's own placement path.
+	g.placeEffectUnit(0, 0, StanceAttack, Card{ID: "new", Name: "New", ATK: 1, DEF: 1}, "")
+	if g.effectiveATK(0, 0) != 1 || g.effectiveDEF(0, 0) != 1 || len(g.View(0).Me.Field[0].ModView) != 0 || g.fields[0][0].DEFBonus != 0 {
 		t.Fatalf("the mod followed the slot: atk %d def %d", g.effectiveATK(0, 0), g.effectiveDEF(0, 0))
+	}
+}
+
+// A Bất tử save is no leave: the same *Unit stays, so its DEF bonus and active mods stay.
+func TestUndyingSaveKeepsDEFBonusAndMods(t *testing.T) {
+	g := defGame(t)
+	wall := g.fields[1][1]
+	wall.Card.Undying = 1
+	wall.DEFBonus = 1
+	wall.Mods = []StatMod{{ATK: 1, UntilTurn: g.turn + 1}}
+	mustApply(t, g, 0, "attack:0:1") // 8 ATK against DEF 7 would destroy it
+	if g.fields[1][1] != wall || wall.UndyingUsed != 1 {
+		t.Fatalf("no Bất tử save: wall %v", g.fields[1][1])
+	}
+	if wall.DEFBonus != 1 || len(wall.Mods) != 1 || g.effectiveATK(1, 1) != 1 {
+		t.Fatalf("save lost the gains: bonus %d mods %v", wall.DEFBonus, wall.Mods)
+	}
+}
+
+func TestTrapTargetDEFIgnoredWithRedirect(t *testing.T) {
+	g, f := redirectGame(t, 0, 2)
+	f.targetDEF = 3
+	g.fields[1][2].Card.DEF = 5
+	apply(t, g, 0, "attack:0:1")
+	apply(t, g, 1, "choose:trap:0")
+	// Gawain keeps DEF 5 (no +3): 8 against 5 deals 3 and destroys it.
+	if g.hp[1] != 27 || g.fields[1][2] != nil {
+		t.Fatalf("hp %v gawain %v", g.hp, g.fields[1][2])
+	}
+}
+
+func TestTrapTargetDEFIgnoredWithCancel(t *testing.T) {
+	g, f := trapGame(t, true, 0)
+	f.targetDEF, f.cancel = 3, true
+	apply(t, g, 0, "attack:0:1")
+	apply(t, g, 1, "choose:trap:0")
+	if g.hp[0] != 30 || g.hp[1] != 30 || g.fields[1][1] == nil || !g.fields[0][0].Attacked {
+		t.Fatalf("a cancelled attack must fight nothing: hp %v", g.hp)
 	}
 }
 

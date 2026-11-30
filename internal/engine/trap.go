@@ -187,7 +187,7 @@ func (g *Game) answerTrap(id string) {
 					// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
 					pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
 					redirect = g.redirectSlots(owner, pa, res.Redirect)
-					// Invalid with a redirect (counts as {}); a direct attack ignores it at battle time.
+					// Ignored with a redirect (the Lua side rejects that combination); only a battle reads it, so a direct attack never does.
 					if res.TargetDEF >= 1 && res.TargetDEF <= maxATKGain && len(res.Redirect) == 0 {
 						pa.targetDEF = res.TargetDEF
 					}
