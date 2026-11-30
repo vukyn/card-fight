@@ -419,3 +419,24 @@ func TestSetNamesVICopiesTable(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+func TestMaskCardsVietnameseKeepsPublicEnglishName(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	baby := engine.Card{ID: "baby_slime", Name: "Baby Slime"}
+	h, pub := []engine.Card{slime}, []engine.Card{baby}
+	if got, want := maskCards("Baby Slime và Slime Con và slime", h, pub, nil, viTable), "Baby Slime và Slime Con và [lá ẩn]"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if got := maskCards("Baby Slime tấn công", h, pub, nil, viTable); got != "Baby Slime tấn công" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestMaskCardsNULInputKeepsKeptText(t *testing.T) {
+	slime := engine.Card{ID: "slime", Name: "Slime"}
+	baby := engine.Card{ID: "baby_slime", Name: "Baby Slime"}
+	got := maskCards("a\x000\x00b Slime Con Baby Slime", []engine.Card{slime}, []engine.Card{baby}, nil, viTable)
+	if want := "a0b Slime Con Baby Slime"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

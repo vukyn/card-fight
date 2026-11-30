@@ -91,6 +91,7 @@ func hiddenAndPublic(v engine.PlayerView) (hidden, public []engine.Card) {
 // forced card's name and id regardless, then every distinctive word of those names: at least
 // minMaskedWord letters, not generic, and not a word of any public name.
 func maskCards(text string, hidden, public, forced []engine.Card, namesVI map[string]string) string {
+	text = strings.ReplaceAll(text, "\x00", "") // NUL delimits the placeholders below
 	publicNames, publicIDs, publicWords := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, c := range public {
 		publicNames[strings.ToLower(c.Name)] = true
@@ -151,10 +152,13 @@ func maskCards(text string, hidden, public, forced []engine.Card, namesVI map[st
 	for w := range words {
 		text = wordPattern(w).ReplaceAllLiteralString(text, HiddenMark)
 	}
+	// The Vietnamese pass runs while the placeholders still stand, so it never reads inside a
+	// public name set aside above (NUL is not a word rune, no match crosses one).
+	text = maskVietnamese(text, hidden, public, forced, namesVI)
 	for i, m := range kept {
 		text = strings.Replace(text, "\x00"+strconv.Itoa(i)+"\x00", m, 1)
 	}
-	return maskVietnamese(text, hidden, public, forced, namesVI)
+	return text
 }
 
 // SetNamesVI stores the id -> Vietnamese name table the mask also hides. It is set once before
