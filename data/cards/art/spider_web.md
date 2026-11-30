@@ -1,4 +1,4 @@
-# Tơ Nhện (`spider_web`, `MYT-039`)
+# Tơ Nhện (`spider_web`, `MYT-044`)
 
 Tên: Spider Web / Tơ Nhện. Spider Web là Lá Bẫy Phe Tây Du, độ hiếm Thường. Hiệu ứng: "Khi bị tấn công: huỷ đòn, và quái tấn công bị trói đến hết lượt sau." Chủ thể là lưới tơ của các nữ yêu nhện trói một yêu tướng đang lao tới. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
 

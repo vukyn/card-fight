@@ -1,4 +1,4 @@
-# Bức Tường Gạch (`brick_wall`, `MYT-041`)
+# Bức Tường Gạch (`brick_wall`, `MYT-046`)
 
 Tên: Brick Wall / Bức Tường Gạch. Brick Wall là Lá Bẫy Phe Cổ Tích, độ hiếm Hiếm. Hiệu ứng: "Khi bị tấn công: Triệu hồi ĐB Heo Nhà Gạch từ tay hoặc deck, rồi chuyển đòn sang nó." Chủ thể là bức tường gạch tự dựng lên chặn con sói đang vồ. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
 

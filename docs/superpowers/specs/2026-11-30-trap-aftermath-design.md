@@ -1,6 +1,6 @@
 # Traps that act after they fire (`EFX-070`)
 
-Date 2026-11-30. Lua API v45. Owner answers 2026-11-30: approach A (new result keys, the hooks stay
+Date 2026-11-30. Lua API v47 (renumbered from v45 at rebase: EFX-062 took v45, EFX-065 v46). Owner answers 2026-11-30: approach A (new result keys, the hooks stay
 read-only), scope b (the engine plus four cards, the Cổ Tích faction id with them), "hết lượt sau" =
 through the end of the locked monster's owner's next turn, 72 Transformations follows its card text,
 art supplied for the four new cards.
@@ -56,7 +56,7 @@ Non-goals: an acting `after_trigger` hook (approach B, refused); the rest of `CR
 
 A negated trap applies none of these.
 
-## Sandbox (v45)
+## Sandbox (v47)
 
 - The `on_trigger` result parser accepts the three new keys with the rules above; `summoned` accepts
   `"sleep"`.
@@ -69,14 +69,14 @@ A negated trap applies none of these.
 | card | data | script |
 | --- | --- | --- |
 | 72 Transformations (MYT 25, shipped) | text gains "Nếu đó là Tôn Ngộ Không, đặt thêm 1 token Khỉ Phân Thân." / "If it is Sun Wukong, also place 1 Monkey Clone token." | `{cancel = true}` plus `token = "monkey_clone_token"` when `ctx.event.target.id == "sun_wukong"` |
-| Spider Web / Tơ Nhện (`spider_web`, MYT 39, common trap, Phe Tây Du) | "Khi bị tấn công: huỷ đòn, và quái tấn công bị trói đến hết lượt sau." | no gate (any attack, direct included); `{cancel = true, lock_attacker = true}` |
-| Brick House Pig / Heo Nhà Gạch (`brick_house_pig`, MYT 40, common monster 1/6, Phe Cổ Tích) | `taunt: true`, no effect | none |
-| Brick Wall / Bức Tường Gạch (`brick_wall`, MYT 41, rare trap, Phe Cổ Tích) | "Khi bị tấn công: Triệu hồi ĐB Heo Nhà Gạch từ tay hoặc deck, rồi chuyển đòn sang nó." | gate: a free slot (`#own_field() < max_field()`) and `has_card` hand or deck; `{summon = {id = "brick_house_pig"}}` |
-| Cursed Spindle / Con Thoi Nguyền Rủa (`cursed_spindle`, MYT 42, epic trap, Phe Cổ Tích) | trigger `opp_summon`: "quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau." | no gate; `{summoned = "sleep"}` |
+| Spider Web / Tơ Nhện (`spider_web`, MYT 44, common trap, Phe Tây Du) | "Khi bị tấn công: huỷ đòn, và quái tấn công bị trói đến hết lượt sau." | no gate (any attack, direct included); `{cancel = true, lock_attacker = true}` |
+| Brick House Pig / Heo Nhà Gạch (`brick_house_pig`, MYT 45, common monster 1/6, Phe Cổ Tích) | `taunt: true`, no effect | none |
+| Brick Wall / Bức Tường Gạch (`brick_wall`, MYT 46, rare trap, Phe Cổ Tích) | "Khi bị tấn công: Triệu hồi ĐB Heo Nhà Gạch từ tay hoặc deck, rồi chuyển đòn sang nó." | gate: a free slot (`#own_field() < max_field()`) and `has_card` hand or deck; `{summon = {id = "brick_house_pig"}}` |
+| Cursed Spindle / Con Thoi Nguyền Rủa (`cursed_spindle`, MYT 47, epic trap, Phe Cổ Tích) | trigger `opp_summon`: "quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau." | no gate; `{summoned = "sleep"}` |
 
 English texts follow `data/cards/GLOSSARY.md`. Art (owner, 2026-11-30): `<id>.webp` on `normal` +
-`foil`, the three traps also `fullart`; records in `data/cards/art/`. MYT numbers 39-42 may be
-renumbered at rebase if another branch takes them.
+`foil`, the three traps also `fullart`; records in `data/cards/art/`. MYT numbers 44-47 (were 39-42; renumbered at
+the rebase onto EFX-062 and EFX-065, which took 39-43).
 
 **Phe Cổ Tích**: `engine.Factions` gains `fairy_tale` "Cổ Tích" / "Fairy Tale"; theme token
 `faction.fairy_tale` (text and textOnDark); the UI fixture and `docs/factions/fairytale.md` (shipped
@@ -88,7 +88,7 @@ block, `make faction-docs`) follow. Nothing else of `CRD-011`.
   redirect, sleep), English.
 - UI: no new component; existing log lines (`lock`, `change_stance`, `summon`, placement window). The
   `lock` line for a two-turn lock reads as today.
-- `docs/HowToPlay.md` + `HowToPlayDialog`: a line under traps. `CLAUDE.md` API bullet v45,
+- `docs/HowToPlay.md` + `HowToPlayDialog`: a line under traps. `CLAUDE.md` API bullet v47,
   `docs/decisions.md` record, `TODO.md` closes `EFX-070`, `docs/card-design.md` register, faction docs
   "needs" columns.
 

@@ -1,4 +1,4 @@
-# Con Thoi Nguyền Rủa (`cursed_spindle`, `MYT-042`)
+# Con Thoi Nguyền Rủa (`cursed_spindle`, `MYT-047`)
 
 Tên: Cursed Spindle / Con Thoi Nguyền Rủa. Cursed Spindle là Lá Bẫy Phe Cổ Tích, độ hiếm Sử thi. Hiệu ứng: "Khi đối thủ Triệu hồi thường: quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau." Chủ thể là guồng quay sợi bị nguyền trong Người Đẹp Ngủ Trong Rừng, làm một hiệp sĩ chìm vào giấc ngủ. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
 

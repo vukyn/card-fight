@@ -1,4 +1,4 @@
-# Heo Nhà Gạch (`brick_house_pig`, `MYT-040`)
+# Heo Nhà Gạch (`brick_house_pig`, `MYT-045`)
 
 Tên: Brick House Pig / Heo Nhà Gạch. Brick House Pig là quái Phe Cổ Tích, độ hiếm Thường, 1/6, Khiêu khích. Chủ thể là chú heo con thứ ba trong Ba Chú Heo Con, đứng vững trước căn nhà gạch.
 

@@ -4,7 +4,7 @@
 
 **Goal:** Traps can place a token, lock the attacker, summon a monster and move the attack onto it, or put a summoned monster to sleep, through new `on_trigger` result keys; four cards use them.
 
-**Architecture:** New fields on `engine.TrapResult` / a new `SummonTrapResult` action, applied by `answerTrap` / `resumeSummon` after the trap leaves its zone; the Lua result parsers accept the keys (API v45). The hooks stay read-only.
+**Architecture:** New fields on `engine.TrapResult` / a new `SummonTrapResult` action, applied by `answerTrap` / `resumeSummon` after the trap leaves its zone; the Lua result parsers accept the keys (API v47). The hooks stay read-only.
 
 **Tech Stack:** Go 1.27.4, gopher-lua, YAML card data, React/Chakra UI (theme token only).
 
@@ -12,12 +12,12 @@
 
 ## Global Constraints
 
-- Lua API version becomes **v45**; the `sandbox.go` version comment and the `CLAUDE.md` "Narrow API (v45)" line say so.
+- Lua API version becomes **v47** (planned as v45; renumbered at the rebase onto EFX-062 v45 and EFX-065 v46); the `sandbox.go` version comment and the `CLAUDE.md` "Narrow API (v47)" line say so.
 - Lock through the locked unit's owner's next turn: `AttackLockTurn = g.turn + 2`, for both the attacker lock and `sleep`. Spell `lock_attack` stays `turn + 1`.
 - New result keys: `token = "<token id>"`, `lock_attacker = true`, `summon = { id = "<card id>" }` (attacked traps); `summoned = "sleep"` (opp_summon traps).
 - Invalid combinations make the whole result `{}` (logged), Lua side and engine guard both: `lock_attacker` with `attacker` or `destroy`; `summon` with `cancel`, non-empty `redirect`, `attacker`, `destroy` or `ward`.
 - Every `choice_options`-style engine option carries `label` and `label_en` (`AGT-016`). Source step: `hand` "Từ tay" / "From hand", `deck` "Từ deck" / "From deck", private.
-- Card ids / numbers: `spider_web` MYT 39, `brick_house_pig` MYT 40, `brick_wall` MYT 41, `cursed_spindle` MYT 42. Faction `fairy_tale` "Cổ Tích" / "Fairy Tale".
+- Card ids / numbers: `spider_web` MYT 44, `brick_house_pig` MYT 45, `brick_wall` MYT 46, `cursed_spindle` MYT 47 (planned as 39-42; renumbered at the rebase, main took 39-43). Faction `fairy_tale` "Cổ Tích" / "Fairy Tale".
 - Images already converted: `data/cards/images/{spider_web,brick_house_pig,brick_wall,cursed_spindle}.webp` (from `cwebp -q 88 -crop 0 0 896 1040`); printings `normal` + `foil`, traps also `fullart`.
 - Gates: `go test ./cmd/... ./internal/... -race` (never `./...`), `gofmt -l internal cmd` empty, `cd ui && npx tsc -b && npx eslint .` (2 known errors: CardArt.tsx, ShopPage.tsx), `npx vitest run --project unit`, `make build`.
 - Never `git add -A`; stage explicit paths. Commit trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never touch `agent/lessons.md`.
@@ -60,11 +60,11 @@
 - [ ] **Step 4: Run** the tests — PASS; then `go test ./internal/engine -race`.
 - [ ] **Step 5: Commit** `feat(engine): trap results that act after firing (EFX-070)`.
 
-### Task 2: Sandbox v45
+### Task 2: Sandbox v47
 
 **Files:**
-- Modify: `internal/effects/effects.go` (result parsers, `OnTrigger` / `OnTriggerSummon`), `internal/effects/sandbox.go` (v45 comment, `has_card` in `can_trigger`)
-- Test: `internal/effects/v45_api_test.go`
+- Modify: `internal/effects/effects.go` (result parsers, `OnTrigger` / `OnTriggerSummon`), `internal/effects/sandbox.go` (v47 comment, `has_card` in `can_trigger`)
+- Test: `internal/effects/v47_api_test.go`
 
 **Interfaces:**
 - Consumes: Task 1 fields.
@@ -72,7 +72,7 @@
 
 - [ ] **Step 1: Failing tests**: `TestOnTriggerToken` (known token ok; unknown id, non-string → `{}`), `TestOnTriggerLockAttacker` (true ok; non-true or with `attacker` / `destroy` → `{}`), `TestOnTriggerSummon` (known monster ok; token id, unknown id, missing `id`, extra key, with `cancel` / `redirect` / `attacker` / `destroy` / `ward` → `{}`), `TestOnTriggerSummonSleep`, `TestHasCardInCanTrigger` (answers; still raises/false in other non-private hooks).
 - [ ] **Step 2: Run** `go test ./internal/effects -run 'TestOnTrigger(Token|LockAttacker|Summon)|TestHasCardInCanTrigger'` — FAIL.
-- [ ] **Step 3: Implement** in the parsers next to `cancel` / `attacker` handling; update the `sandbox.go` version history comment (v45).
+- [ ] **Step 3: Implement** in the parsers next to `cancel` / `attacker` handling; update the `sandbox.go` version history comment (v47).
 - [ ] **Step 4: Run** `go test ./internal/effects -race` — PASS.
 - [ ] **Step 5: Commit** `feat(effects): Lua API v45 trap aftermath keys (EFX-070)`.
 
@@ -92,7 +92,7 @@
 ### Task 4: Agent, rules text, docs
 
 **Files:**
-- Modify: `internal/agent/claude.md.tmpl` (+ `TestPromptTraps` assertions), `docs/HowToPlay.md`, the `HowToPlayDialog` traps section, `CLAUDE.md` (API v45 bullet, card mentions), `docs/decisions.md` (record `EFX-070` at the top), `TODO.md` (close `EFX-070`; `CRD-011` / `CRD-013` / `CRD-016` lines), `docs/card-design.md` (mechanic register), `docs/TECHNICAL_OVERVIEW.md` if it lists API versions
+- Modify: `internal/agent/claude.md.tmpl` (+ `TestPromptTraps` assertions), `docs/HowToPlay.md`, the `HowToPlayDialog` traps section, `CLAUDE.md` (API v47 bullet, card mentions), `docs/decisions.md` (record `EFX-070` at the top), `TODO.md` (close `EFX-070`; `CRD-011` / `CRD-013` / `CRD-016` lines), `docs/card-design.md` (mechanic register), `docs/TECHNICAL_OVERVIEW.md` if it lists API versions
 
 - [ ] **Step 1:** Add the prompt lines and their `TestPromptTraps` asserts; run `go test ./internal/agent -run TestPrompt` — FAIL then PASS after the edit.
 - [ ] **Step 2:** Docs edits; `python3 "$HOME/Library/Application Support/orca/claude-profiles/6aa261f5-8328-4d74-91e7-6af54b3c282f/home/skills/writing-todo/todo.py" audit TODO.md` → 0 errors.
