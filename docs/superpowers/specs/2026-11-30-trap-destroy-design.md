@@ -60,7 +60,7 @@ one card whose faction exists: Lời Hẹn Ước.
   nothing. Any other shape: logged, counts as `{}`.
 - **Attacked traps, result `destroy = "attacker"`:** alone, or with `cancel = true` (and optionally
   `attacker_stance`, though a destroyed attacker has no stance); invalid with a non-empty `redirect`,
-  `attacker_atk` or `target_def` (logged, whole result `{}`). Order: the cancel (if any) first, then
+  non-zero `attacker_atk` or `target_def` (logged, whole result `{}`). Order: the cancel (if any) first, then
   the attacker is destroyed by effect if still in its slot; without `cancel` the attack is not resumed
   when the attacker is gone (existing resume guard).
 - `ctx.event.attacker.flying` (boolean) in `attacked` hooks.

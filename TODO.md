@@ -123,13 +123,13 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
 | `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 10 shipped (`CRD-015`, `EFX-059`, `EFX-064`), the other 24 wait on `EFX-056`..`EFX-067`, `RUL-019`..`RUL-022` (`WEB-023` done 2026-11-30) |
-| `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 16 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
+| `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 17 buildable today, 1 of them partly (`CRD-017`), the rest wait on `EFX-070`, `EFX-072`; Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 20 buildable today, 3 of them partly (`CRD-016`), the rest wait on `EFX-056`, `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 20 buildable today, 2 of them partly (`CRD-016`), the rest wait on `EFX-056`, `EFX-058`..`EFX-060`, `EFX-062`, `EFX-063`, `EFX-068`..`EFX-071`, `EFX-073` |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
-| `CRD-016` | open | First Tây Du wave, the 20 cards today's engine can build (3 partly) and the `tay_du` faction |
-| `CRD-017` | open | First Cổ Tích wave, the 16 cards today's engine can build (1 partly) and the `fairytale` faction |
+| `CRD-016` | open | First Tây Du wave, the 20 cards today's engine can build (2 partly) and the `tay_du` faction |
+| `CRD-017` | open | First Cổ Tích wave, the 17 cards today's engine can build (1 partly) and the `fairytale` faction |
 | `CRD-018` | done | Bilingual card data: every card keeps `name_vi` and a `text_en` beside each `text`; keyword, faction and counter labels carry `label_en`; `GET /api/counters`; `data/cards/GLOSSARY.md`, closed 2026-11-30 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
@@ -150,6 +150,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-014` | done | The panel item of a `set:` tool_use masks the card being set even when a copy of its name is public, closed 2026-11-29 |
 | `AGT-015` | open | Re-masking compiles regexps for every masked panel item after every play (unmeasured) |
 | `AGT-016` | open | The agent's card names and texts stay English and Vietnamese-structured as today; the player's card language setting does not reach the agent |
+| `AGT-017` | open | The hidden-card mask leaves a hidden card's `name_vi` readable, so a Vietnamese name in a `set:` reason reaches the human while the trap is face down (unmeasured) |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -396,11 +397,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.tay_du`).
 - [ ] `CRD-016` **None of the Tây Du cards today's engine can build exists yet.**
-      Raised 2026-11-30 out of `CRD-013`: the 20 cards marked `CRD-016` there, 3 of them with part of their effect (Tôn Ngộ Không, Trư Bát Giới, Sa Tăng, Bạch Long Mã, Lưu Sa Hà, Ngọc Hoàng, Nhị Lang Thần, Na Tra, Thái Thượng Lão Quân without its search, Quan Âm Bồ Tát, Thiên Binh, Ngũ Hành Sơn, Bàn Đào, Thiên Đình, Thiên La Địa Võng with the direct-attack cancel only, 72 Phép Thần Thông with the cancel only, Hồng Hài Nhi, Bạch Cốt Tinh, Tiểu Yêu, Hoa Quả Sơn; Hoả Nhãn Kim Tinh and Tơ Nhện left it with the trap rework), plus the `tay_du` faction (id, label "Tây Du", theme token `faction.tay_du`) and the three tokens. Each card needs art and an art record. ⚠️ A card shipped with part of its effect prints only the part it does; its text grows when its engine item lands.
+      Raised 2026-11-30 out of `CRD-013`: the 20 cards marked `CRD-016` there, 2 of them with part of their effect (Tôn Ngộ Không, Trư Bát Giới, Sa Tăng, Bạch Long Mã, Lưu Sa Hà, Ngọc Hoàng, Nhị Lang Thần, Na Tra, Thái Thượng Lão Quân without its search, Quan Âm Bồ Tát, Thiên Binh, Ngũ Hành Sơn, Bàn Đào, Thiên Đình, Thiên La Địa Võng (the direct-attack cancel and the destroy of a Bay attacker, `{cancel = true, destroy = "attacker"}` gated on `ctx.event.attacker.flying`, `EFX-064`), 72 Phép Thần Thông with the cancel only, Hồng Hài Nhi, Bạch Cốt Tinh, Tiểu Yêu, Hoa Quả Sơn; Hoả Nhãn Kim Tinh and Tơ Nhện left it with the trap rework), plus the `tay_du` faction (id, label "Tây Du", theme token `faction.tay_du`) and the three tokens. Each card needs art and an art record. ⚠️ A card shipped with part of its effect prints only the part it does; its text grows when its engine item lands.
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`.
 
 - [ ] `CRD-017` **None of the Cổ Tích cards today's engine can build exists yet.**
-      Raised 2026-11-30 out of `CRD-011`: the 16 cards marked `CRD-017` there, 1 of them with part of its effect (Sói Già, Cô Bé Quàng Khăn Đỏ, Người Thợ Săn, Bà Ngoại, Heo Nhà Rơm, Heo Nhà Gỗ, Heo Nhà Gạch, Khu Rừng Tối, Bà Tiên Đỡ Đầu, Hoàng Hậu Độc Ác, Lọ Lem, Hoàng Tử, Bạch Tuyết, Hoàng Tử Ếch, Gương Thần, Giày Thuỷ Tinh with the Bất tử only), plus the `fairytale` faction (id, label "Cổ Tích", theme token `faction.fairytale`) and the tokens Sói Con and Chú Lùn. Each card needs art and an art record. ⚠️ Bà Tiên Đỡ Đầu's pick is a private step over the hand (`hand_cards` by name); a card shipped with part of its effect prints only the part it does.
+      Raised 2026-11-30 out of `CRD-011`: the 17 cards marked `CRD-017` there, 1 of them with part of its effect (Sói Già, Cô Bé Quàng Khăn Đỏ, Người Thợ Săn, Bà Ngoại, Heo Nhà Rơm, Heo Nhà Gỗ, Heo Nhà Gạch, Khu Rừng Tối, Bà Tiên Đỡ Đầu, Hoàng Hậu Độc Ác, Lọ Lem, Hoàng Tử, Bạch Tuyết, Hoàng Tử Ếch, Gương Thần, Táo Độc (destroys the attacker while Hoàng Hậu Độc Ác is on the field, `destroy = "attacker"`, `EFX-064`), Giày Thuỷ Tinh with the Bất tử only), plus the `fairytale` faction (id, label "Cổ Tích", theme token `faction.fairytale`) and the tokens Sói Con and Chú Lùn. Each card needs art and an art record. ⚠️ Bà Tiên Đỡ Đầu's pick is a private step over the hand (`hand_cards` by name); a card shipped with part of its effect prints only the part it does.
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`.
 
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
@@ -460,6 +461,10 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `AGT-016` **The agent's card language is not a setting: the agent reads English names and the Vietnamese-structured effect text it always read.**
       Raised 2026-11-30 out of `WEB-025`. `WEB-025` changes only what the player sees; `engine.Card.Name`, `Effect.Text`, `Card.Text` and every keyword label stay byte-identical for the agent (the `TestAgentTextUnchanged` golden). **To decide:** whether the agent should read the `text_en` of each card (placeholders already resolve to English names), and what that does to its prompt, `agent/strategy.md` and the lessons it wrote against the Vietnamese wording. A change moves the golden on purpose, so it needs an owner decision first.
       → `internal/cards` (engine copies), `internal/agent` (prompt template), `agent/strategy.md`.
+
+- [ ] `AGT-017` **The hidden-card mask hides a card's English name and id but not its `name_vi`, while the agent prompt names some cards in Vietnamese.**
+      Raised 2026-11-30 in the `EFX-064` final review. `match.MaskHidden` (`AGT-010`) masks each hidden card's full name, id and distinctive name words, never `name_vi`; the prompt names some cards in Vietnamese (Lời Hẹn Ước, Núi Dâng), so a Vietnamese name in a `set:` reason reaches the human unmasked while the trap is face down. Unmeasured: no recorded match has been checked for it, and nothing is designed. To decide first: whether the mask should also cover `name_vi` (and its words), or whether the prompt should stop naming cards in Vietnamese.
+      → `internal/match/mask.go`, `internal/agent` (prompt template).
 
 - [ ] `WEB-026` **The UI is English only where `WEB-025` put it: card names and card text. Everything else stays Vietnamese.**
       Raised 2026-11-30 out of `WEB-025` (owner scope: cards first). Still Vietnamese by design: UI chrome, log sentences, the type/kind line, status pills, the "Chỉ Triệu hồi thường" chip, HowToPlay. Also Vietnamese-structured inside English card text: the cost-line connective words ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice keyword's English explanation example.

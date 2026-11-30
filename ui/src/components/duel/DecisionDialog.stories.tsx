@@ -206,7 +206,7 @@ const promiseTrap: Card = {
 const battleLog: GameEvent[] = [
 	{ seq: 50, turn: 4, player: 1, type: "attack", card: card("berserker"), slot: 0, target: card("dragon_whelp"), target_slot: 1 },
 	{ seq: 51, turn: 4, player: 0, type: "destroy", card: card("dragon_whelp"), slot: 1 },
-	{ seq: 52, turn: 4, player: 0, type: "destroy", card: card("slime"), zone: "0" },
+	{ seq: 52, turn: 4, player: 0, type: "destroy", card: card("iron_sword"), zone: "0" },
 ];
 
 /** Your monster died in battle and a set trap answers (EFX-064): titled "Phản hồi quái bị phá", the line names victim and killer. */

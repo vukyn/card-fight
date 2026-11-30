@@ -767,7 +767,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 			</Stack>
 			<Stack gap="3" data-testid="traps">
 				<SectionTitle>Lá Bẫy</SectionTitle>
-				<Text>Lá Bẫy không phải quái và không dùng ngay: bạn úp nó xuống một ô Phép/Bẫy, và nó chờ đối phương tấn công, Triệu hồi thường hoặc kích hoạt hiệu ứng. Khung lá màu hồng-đỏ, khung ảnh vát góc, và đầu dòng tên có huy hiệu vuông.</Text>
+				<Text>Lá Bẫy không phải quái và không dùng ngay: bạn úp nó xuống một ô Phép/Bẫy, và nó chờ đối phương tấn công, Triệu hồi thường hoặc kích hoạt hiệu ứng, hoặc chờ một quái của bạn bị phá trong chiến đấu. Khung lá màu hồng-đỏ, khung ảnh vát góc, và đầu dòng tên có huy hiệu vuông.</Text>
 				<Bullets
 					items={[
 						"Úp bẫy: chọn Lá Bẫy trên tay rồi chọn Úp trong menu. Chỉ úp được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở và còn một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Úp bẫy không tốn lượt summon.",

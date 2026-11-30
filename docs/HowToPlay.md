@@ -209,7 +209,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - ATK hiển thị đã gồm bonus trang bị và môi trường, và battle dùng đúng con số đó.
 - Gust (Dùng ngay): Kích hoạt, phá 1 lá Phép/Bẫy trên sân, của bên nào cũng được, kể cả lá Môi trường. Chỉ dùng được khi trên sân có ít nhất 1 lá như vậy. Lựa chọn công khai: hộp thoại hiệu ứng liệt kê các lá đó, không có Bỏ qua.
 
-**Lá Bẫy.** Lá Bẫy không phải quái và không dùng ngay: bạn úp nó xuống một ô Phép/Bẫy, và nó chờ đối phương tấn công, Triệu hồi thường hoặc kích hoạt hiệu ứng. Khung lá màu hồng-đỏ, khung ảnh vát góc, và đầu dòng tên có huy hiệu vuông.
+**Lá Bẫy.** Lá Bẫy không phải quái và không dùng ngay: bạn úp nó xuống một ô Phép/Bẫy, và nó chờ đối phương tấn công, Triệu hồi thường hoặc kích hoạt hiệu ứng, hoặc chờ một quái của bạn bị phá trong chiến đấu. Khung lá màu hồng-đỏ, khung ảnh vát góc, và đầu dòng tên có huy hiệu vuông.
 - Úp bẫy: chọn Lá Bẫy trên tay rồi chọn Úp trong menu. Chỉ úp được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở và còn một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Úp bẫy không tốn lượt summon.
 - Lá úp: bạn thấy tên lá của mình (có đánh dấu úp). Đối phương chỉ thấy một lá úp trống, không tên, không nội dung.
 - Không kích hoạt trong lượt úp: bẫy chỉ bật được từ lượt sau của đối phương.
