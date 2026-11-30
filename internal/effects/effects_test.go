@@ -66,6 +66,7 @@ type recAPI struct {
 	deckKinds     []string              // DeckCards calls' kinds
 	milled        []string              // Mill calls
 	searched      []string              // Search calls
+	created       []string              // CreateInHand calls (EFX-065)
 	deckErr       error                 // Mill's and Search's error, when set
 	deckCount     int                   // DeckCount's answer (v33)
 	revealN       []int                 // n per RevealTop call that succeeded
@@ -791,6 +792,7 @@ func loadReal(t *testing.T) (map[string]engine.Card, *Runner) {
 	// is off here; TestOptionCard* (v41_api_test.go) pins the check itself and option_card_test.go asserts
 	// the shipped ids against the pool.
 	r.known = nil
+	r.SetCards(pool)
 	return pool, r
 }
 

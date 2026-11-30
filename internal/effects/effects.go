@@ -103,6 +103,7 @@ var triggerHooks = map[string]string{
 type Runner struct {
 	scripts map[string]script // card id -> its script
 	tokens  map[string]cards.Token
+	cards   map[string]engine.Card // the pool create_card may copy (EFX-065); nil = none (SetCards)
 	known   map[string]bool // card and token ids an option's card may name; nil = unchecked
 	logf    func(format string, args ...any)
 
@@ -369,7 +370,7 @@ func (r *Runner) OnDestroyed(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookDestroyed, r.call(s, hookDestroyed, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, cards.TriggerDestroyed, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookDestroyed, cards.TriggerDestroyed, api, owner, card)}
 	}, nil))
 }
 
@@ -380,7 +381,7 @@ func (r *Runner) OnGraveyard(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookGraveyard, r.call(s, hookGraveyard, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookGraveyard, cards.TriggerGraveyard, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookGraveyard, cards.TriggerGraveyard, api, owner, card)}
 	}, nil))
 }
 
@@ -391,7 +392,7 @@ func (r *Runner) OnKill(api engine.EffectAPI, owner engine.PlayerID, card engine
 		return
 	}
 	r.logErr(card, s, hookKill, r.call(s, hookKill, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookKill, cards.TriggerKill, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookKill, cards.TriggerKill, api, owner, card)}
 	}, nil))
 }
 
@@ -403,7 +404,7 @@ func (r *Runner) OnSummoned(api engine.EffectAPI, owner engine.PlayerID, card en
 		return
 	}
 	r.logErr(card, s, hookSummoned, r.call(s, hookSummoned, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookSummoned, cards.TriggerSummoned, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookSummoned, cards.TriggerSummoned, api, owner, card)}
 	}, nil))
 }
 
@@ -414,7 +415,7 @@ func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card eng
 		return
 	}
 	r.logErr(card, s, hookTurnEnd, r.call(s, hookTurnEnd, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookTurnEnd, cards.TriggerTurnEnd, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookTurnEnd, cards.TriggerTurnEnd, api, owner, card)}
 	}, nil))
 }
 
@@ -426,7 +427,7 @@ func (r *Runner) OnTurnStart(api engine.EffectAPI, owner engine.PlayerID, card e
 		return
 	}
 	r.logErr(card, s, hookTurnStart, r.call(s, hookTurnStart, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookTurnStart, cards.TriggerTurnStart, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookTurnStart, cards.TriggerTurnStart, api, owner, card)}
 	}, nil))
 }
 
@@ -440,7 +441,7 @@ func (r *Runner) OnOppTurnStart(api engine.EffectAPI, owner engine.PlayerID, car
 		return
 	}
 	r.logErr(card, s, hookOppTurnStart, r.call(s, hookOppTurnStart, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookTurnStart, cards.TriggerOppTurnStart, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookTurnStart, cards.TriggerOppTurnStart, api, owner, card)}
 	}, nil))
 }
 
@@ -458,7 +459,7 @@ func (r *Runner) OnAttack(api engine.EffectAPI, owner engine.PlayerID, card engi
 	}
 	var mod engine.AttackMod
 	err := r.call(s, hookAttack, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookAttack, cards.TriggerAttack, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookAttack, cards.TriggerAttack, api, owner, card)}
 	}, func(L *lua.LState) error {
 		m, err := attackResult(L.Get(-1))
 		mod = m
@@ -482,7 +483,7 @@ func (r *Runner) CanTrigger(api engine.EffectAPI, owner engine.PlayerID, card en
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrapGate, cards.TriggerAttacked, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrapGate, cards.TriggerAttacked, api, owner, card)
 		setEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -517,7 +518,7 @@ func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card eng
 	}
 	var mod engine.TrapResult
 	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerAttacked, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrap, cards.TriggerAttacked, api, owner, card)
 		setEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -542,7 +543,7 @@ func (r *Runner) CanTriggerSummon(api engine.EffectAPI, owner engine.PlayerID, c
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrapGate, cards.TriggerOppSummon, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrapGate, cards.TriggerOppSummon, api, owner, card)
 		setSummonEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -574,7 +575,7 @@ func (r *Runner) OnTriggerSummon(api engine.EffectAPI, owner engine.PlayerID, ca
 	}
 	var res engine.SummonTrapResult
 	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerOppSummon, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrap, cards.TriggerOppSummon, api, owner, card)
 		setSummonEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -600,7 +601,7 @@ func (r *Runner) CanTriggerBattleDestroyed(api engine.EffectAPI, owner engine.Pl
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrapGate, cards.TriggerAllyBattleDestroyed, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrapGate, cards.TriggerAllyBattleDestroyed, api, owner, card)
 		setBattleDestroyEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -632,7 +633,7 @@ func (r *Runner) OnTriggerBattleDestroyed(api engine.EffectAPI, owner engine.Pla
 	}
 	var res engine.BattleDestroyResult
 	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerAllyBattleDestroyed, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrap, cards.TriggerAllyBattleDestroyed, api, owner, card)
 		setBattleDestroyEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -656,7 +657,7 @@ func (r *Runner) CanTriggerChain(api engine.EffectAPI, owner engine.PlayerID, ca
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrapGate, cards.TriggerOppEffect, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrapGate, cards.TriggerOppEffect, api, owner, card)
 		setLinkEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -687,7 +688,7 @@ func (r *Runner) OnTriggerChain(api engine.EffectAPI, owner engine.PlayerID, car
 	}
 	var res engine.ChainTrapResult
 	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.tokens, hookTrap, cards.TriggerOppEffect, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrap, cards.TriggerOppEffect, api, owner, card)
 		setLinkEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -716,7 +717,7 @@ func (r *Runner) OnHeal(api engine.EffectAPI, owner engine.PlayerID, card engine
 		return
 	}
 	r.logErr(card, s, hookHeal, r.call(s, hookHeal, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookHeal, cards.TriggerHeal, api, owner, card), lua.LNumber(amount)}
+		return []lua.LValue{newCtx(L, r.lib(), hookHeal, cards.TriggerHeal, api, owner, card), lua.LNumber(amount)}
 	}, nil))
 }
 
@@ -732,7 +733,7 @@ func (r *Runner) OnEquipDestroyed(api engine.EffectAPI, owner engine.PlayerID, e
 		return
 	}
 	r.logErr(equip, s, hookEquipDestroyed, r.call(s, hookEquipDestroyed, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookDestroyed, cards.TriggerEquipDestroyed, api, owner, equip)}
+		return []lua.LValue{newCtx(L, r.lib(), hookDestroyed, cards.TriggerEquipDestroyed, api, owner, equip)}
 	}, nil))
 }
 
@@ -746,7 +747,7 @@ func (r *Runner) OnActivate(api engine.EffectAPI, owner engine.PlayerID, card en
 		return
 	}
 	r.logErr(card, s, hookActivate, r.call(s, hookActivate, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookActivate, trigger, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookActivate, trigger, api, owner, card)}
 	}, nil))
 }
 
@@ -758,7 +759,7 @@ func (r *Runner) OnCast(api engine.EffectAPI, owner engine.PlayerID, card engine
 		return
 	}
 	r.logErr(card, s, hookCast, r.call(s, hookCast, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookCast, cards.TriggerCast, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookCast, cards.TriggerCast, api, owner, card)}
 	}, nil))
 }
 
@@ -774,7 +775,7 @@ func (r *Runner) Cost(api engine.EffectAPI, owner engine.PlayerID, card engine.C
 	}
 	proceed := true
 	err := r.call(s, hookCost, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookCost, trigger, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookCost, trigger, api, owner, card)}
 	}, func(L *lua.LState) error {
 		if v, isBool := L.Get(-1).(lua.LBool); isBool && !bool(v) {
 			proceed = false
@@ -829,7 +830,7 @@ func (r *Runner) CanCast(api engine.EffectAPI, owner engine.PlayerID, card engin
 	}
 	open := false
 	err := r.call(s, hookCastGate, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookCastGate, cards.TriggerCast, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookCastGate, cards.TriggerCast, api, owner, card)}
 	}, func(L *lua.LState) error {
 		v, ok := L.Get(-1).(lua.LBool)
 		if !ok {
@@ -862,7 +863,7 @@ func (r *Runner) OnField(api engine.EffectAPI, owner engine.PlayerID, card engin
 	}
 	var bonus engine.FieldBonus
 	err := r.call(s, hookField, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookField, cards.TriggerOnField, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookField, cards.TriggerOnField, api, owner, card)}
 	}, func(L *lua.LState) error {
 		b, err := fieldResult(L.Get(-1))
 		bonus = b
@@ -887,7 +888,7 @@ func (r *Runner) CanActivate(api engine.EffectAPI, owner engine.PlayerID, card e
 	}
 	open := false
 	err := r.call(s, hookGate, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookGate, cards.TriggerPerTurn, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookGate, cards.TriggerPerTurn, api, owner, card)}
 	}, func(L *lua.LState) error {
 		v, ok := L.Get(-1).(lua.LBool)
 		if !ok {
@@ -917,7 +918,7 @@ func (r *Runner) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, card
 	}
 	var opts []engine.ChoiceOption
 	err := r.call(s, hookOptions, 1, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookOptions, trigger, api, owner, card)}
+		return []lua.LValue{newCtx(L, r.lib(), hookOptions, trigger, api, owner, card)}
 	}, func(L *lua.LState) error {
 		var err error
 		opts, err = readOptions(L.Get(-1))
@@ -962,7 +963,7 @@ func (r *Runner) OnChoice(api engine.EffectAPI, owner engine.PlayerID, card engi
 		return
 	}
 	r.logErr(card, s, hookChoice, r.call(s, hookChoice, 0, func(L *lua.LState) []lua.LValue {
-		return []lua.LValue{newCtx(L, r.tokens, hookChoice, trigger, api, owner, card), lua.LString(id)}
+		return []lua.LValue{newCtx(L, r.lib(), hookChoice, trigger, api, owner, card), lua.LString(id)}
 	}, nil))
 }
 
@@ -1079,3 +1080,16 @@ func tokenCard(t cards.Token, sourcePrinting string) engine.Card {
 	}
 	return engine.Card{ID: t.ID, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Printing: want}
 }
+
+// SetCards gives the Runner the card pool ctx.create_card copies from (EFX-065). Without it
+// create_card refuses every id.
+func (r *Runner) SetCards(pool map[string]engine.Card) { r.cards = pool }
+
+// library is what a ctx may hand to the engine by id: tokens for summon_token, pool cards for
+// create_card.
+type library struct {
+	tokens map[string]cards.Token
+	cards  map[string]engine.Card
+}
+
+func (r *Runner) lib() library { return library{tokens: r.tokens, cards: r.cards} }
