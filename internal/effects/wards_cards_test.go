@@ -154,3 +154,49 @@ func TestWardingCharmInAttackWindow(t *testing.T) {
 		t.Fatalf("HP %d -> %d after the second attack", hp, got)
 	}
 }
+
+// TestWardExpiresWithTheTurn: a ward fired in the opponent's turn 3 no longer protects in the
+// owner's next turn (turn 4, reached by a real end_turn).
+func TestWardExpiresWithTheTurn(t *testing.T) {
+	// Guardian Veil: the sprout survives turn 3's lost battle, then dies attacking in turn 4.
+	g := spellDuel(t, shipped(t, "squire"), shipped(t, "guardian_veil", "sprout"))
+	playHand(t, g, 0, "squire", "summon:%d:0:attack")
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "guardian_veil", "set:%d")
+	playHand(t, g, 1, "sprout", "summon:%d:0:attack")
+	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "to_battle")
+	mustApply(t, g, 0, "attack:0:0")
+	wardWindow(t, g, 1, "trap", "Guardian Veil")
+	mustApply(t, g, 0, "end_turn")
+	if g.View(1).Me.Field[0] == nil {
+		t.Fatal("sprout lost in turn 3")
+	}
+	mustApply(t, g, 1, "to_battle")
+	mustApply(t, g, 1, "attack:0:0")
+	if g.View(1).Me.Field[0] != nil {
+		t.Fatal("the ward still protects in the owner's next turn")
+	}
+
+	// Warding Charm: a direct hit in turn 3 is prevented, the same hit in turn 5 is not.
+	g = spellDuel(t, shipped(t, "squire"), shipped(t, "warding_charm", "sprout"))
+	playHand(t, g, 0, "squire", "summon:%d:0:attack")
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "warding_charm", "set:%d")
+	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "to_battle")
+	hp := g.View(1).Me.HP
+	mustApply(t, g, 0, "attack:0:direct")
+	wardWindow(t, g, 1, "trap", "Warding Charm")
+	if g.View(1).Me.HP != hp {
+		t.Fatal("charm did not prevent the damage")
+	}
+	mustApply(t, g, 0, "end_turn")
+	// Seat 1 passes turn 4; the same hit in turn 5 lands.
+	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "to_battle")
+	mustApply(t, g, 0, "attack:0:direct")
+	if got := g.View(1).Me.HP; got != hp-3 {
+		t.Fatalf("HP %d -> %d, want the turn 5 hit of 3 to land", hp, got)
+	}
+}

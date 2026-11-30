@@ -745,7 +745,7 @@ func TestPromptEquipDestroyed(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Seed of Life", "Khi quái được gắn bị phá", "hồi 4 HP", "Hiến tế", "Thu hồi", "chỉ gắn được cho quái Phe Rừng",
+		"Seed of Life", "Khi quái được gắn bị phá", "hồi 4 HP", "Hiến tế", "Thu hồi (trả về tay)", "chỉ gắn được cho quái Phe Rừng",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -1139,7 +1139,7 @@ func TestPromptWards(t *testing.T) {
 	}
 	for _, s := range []string{
 		"Guardian Veil", "`guardian_veil`", "Warding Charm", "`warding_charm`", "cả hai cửa sổ", "hết lượt đó",
-		"Lượt này, quái của bạn không bị phá huỷ.", "Lượt này, bạn không nhận sát thương.", "phí HP tự trả", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+		"Lượt này, quái của bạn không bị phá huỷ.", "Lượt này, bạn không nhận sát thương.", "phí HP tự trả", "Thu hồi (trả về tay)", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
