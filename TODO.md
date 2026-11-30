@@ -185,6 +185,11 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-021` | open | Summon a monster onto the opponent's field under their control, and take a random card from the opponent's hand (Trọng Thủy) |
 | `RUL-022` | open | Merge two monsters into one slot, ATK and DEF added (Cây Tre Trăm Đốt, "khắc nhập") |
 | `RUL-023` | open | Neither seat can concede a lost match early; it has to be played out (owner: both the human and the agent may concede) |
+| `WEB-025` | done | Settings: card name language (EN/VI), card text language (EN/VI), show or hide the reason bubble, agent panel, chat and log, agent view; one versioned `localStorage` store, a start-screen page and an in-match dialog (`S`) |
+| `CRD-016` | done | Bilingual card data: every card keeps `name_vi` and a `text_en` beside each `text`; keyword, faction and counter labels carry `label_en`; `GET /api/counters`; `data/cards/GLOSSARY.md` |
+| `AGT-016` | open | The agent's card names and texts stay English and Vietnamese-structured as today; the player's card language setting does not reach the agent |
+| `WEB-026` | open | A full English UI: chrome, log sentences, type line, pills, chips, cost-line connectives and the Sacrifice explanation follow the language |
+| `EFX-068` | open | Decision options and titles follow the language: Lua labels become ids the client resolves (needs an owner decision on the Lua API) |
 
 ## Done
 
@@ -456,6 +461,19 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **This is not `COL-006`.** `COL-006` keeps earning vàng from play (a match win, a daily grant), pity, and whether the agent has a collection. A market moves vàng between players but creates none, so the economy still needs `COL-006`.
 
       → `internal/collection` (`Buy`, new listing / purchase transactions), `internal/store` (migrations for listings), `internal/server` (gated routes), `ui/src` (`#market`, the `#cards` detail).
+
+- [ ] `AGT-016` **The agent's card language is not a setting: the agent reads English names and the Vietnamese-structured effect text it always read.**
+      Raised 2026-11-30 out of `WEB-025`. `WEB-025` changes only what the player sees; `engine.Card.Name`, `Effect.Text`, `Card.Text` and every keyword label stay byte-identical for the agent (the `TestAgentTextUnchanged` golden). **To decide:** whether the agent should read the `text_en` of each card (placeholders already resolve to English names), and what that does to its prompt, `agent/strategy.md` and the lessons it wrote against the Vietnamese wording. A change moves the golden on purpose, so it needs an owner decision first.
+      → `internal/cards` (engine copies), `internal/agent` (prompt template), `agent/strategy.md`.
+
+- [ ] `WEB-026` **The UI is English only where `WEB-025` put it: card names and card text. Everything else stays Vietnamese.**
+      Raised 2026-11-30 out of `WEB-025` (owner scope: cards first). Still Vietnamese by design: UI chrome, log sentences, the type/kind line, status pills, the "Chỉ Triệu hồi thường" chip, HowToPlay. Also Vietnamese-structured inside English card text: the cost-line connective words ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice keyword's English explanation example.
+      ⚠️ `DeckEditor`'s dirty snapshot sorts by display name, so a language switch with the editor open would mark it dirty. Unreachable today (the settings open from the start screen and the duel only), but a full EN UI that adds a switch inside the editor must sort the snapshot by card id first.
+      → `ui/src` (every component with a Vietnamese literal, `describeEvent`, `rulesLines`, `HowToPlayDialog`), `internal/cards/keywords.go` (`explain_en`).
+
+- [ ] `EFX-068` **A decision's options and title are Vietnamese text a Lua script wrote, so they cannot follow the language setting.**
+      Raised 2026-11-30 out of `WEB-025`. `choice_options` returns `{id, label}` with a Vietnamese `label` (and `DecisionDialog` titles are Vietnamese strings), so the cards are bilingual but the picks are not. **Needs an owner decision on the Lua API:** scripts return only ids (plus the card id or slot an option names) and the client builds the label in the player's language; labels in `ValidateOptions` (1-60 chars) and the agent's `legal` text would be derived from the same ids. Related: `WEB-024` (an option that names a card).
+      → `internal/engine` (`ChoiceOption`, `ValidateOptions`), `internal/effects` (option tables, every shipped script), `ui/src/components/duel/DecisionDialog.tsx`.
 
 ## Decided against — do not re-raise
 
