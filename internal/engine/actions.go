@@ -157,16 +157,23 @@ func (g *Game) activatable(c Card, trigger string) bool {
 	return !c.Token && c.HasTrigger(trigger) && g.effects.Handles(c.ID)
 }
 
-// activate runs an activation: it marks the unit, the environment or the graveyard index used, emits activate
-// then effect, and calls OnActivate. A graveyard card stays where it is.
+// activate starts an activation: it marks the unit, the environment or the graveyard index used
+// and emits activate, then the activation enters a chain as link 1 (RUL-018). When the link
+// resolves it emits effect and calls OnActivate; a negated one runs nothing and keeps the mark.
+// A graveyard card stays where it is.
 func (g *Game) activate(p PlayerID, act *Action) {
 	if act.ID == "activate:env" {
 		// The environment has no unit: slot -1, no unit, so unit-bound API calls refuse.
 		g.envUsed[p] = true
 		c := *g.envs[p]
 		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Zone: ZoneEnv})
-		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
-		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		if !g.payCost(p, c, -1, nil, TriggerPerTurn, nil) {
+			return
+		}
+		g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerPerTurn, slot: -1, zone: -1, resolve: func(g *Game) {
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
+			g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		}})
 		return
 	}
 	if act.FieldIdx >= 0 {
@@ -174,8 +181,13 @@ func (g *Game) activate(p PlayerID, act *Action) {
 		u.Activated = true
 		c, s := u.Card, act.FieldIdx
 		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Slot: &s})
-		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
-		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		if !g.payCost(p, c, s, u, TriggerPerTurn, nil) {
+			return
+		}
+		g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerPerTurn, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
+			g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
+		}})
 		return
 	}
 	if g.graveUsed[p] == nil {
@@ -184,12 +196,18 @@ func (g *Game) activate(p PlayerID, act *Action) {
 	g.graveUsed[p][act.GraveIdx] = true
 	c := g.discard[p][act.GraveIdx]
 	// The activated card is remembered by index, kept aligned by dropGraveMark, so SummonSelf
-	// takes exactly this copy. No decision is open or queued here, so older sources are spent.
+	// takes exactly this copy. Older sources stay aligned only while a link, the open decision
+	// or a queued offer still holds them (liveGraveSrcs); the rest are spent.
 	gs := &graveSource{owner: p, idx: act.GraveIdx, card: c}
-	g.graveSrcs = []*graveSource{gs}
+	g.graveSrcs = append(g.liveGraveSrcs(), gs)
 	g.emit(Event{Player: p, Type: EvActivate, Card: &c, Detail: fmt.Sprintf("grave:%d", act.GraveIdx)})
-	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
-	g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard, grave: gs}, p, c, TriggerFromGraveyard)
+	if !g.payCost(p, c, -1, nil, TriggerFromGraveyard, gs) {
+		return
+	}
+	g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerFromGraveyard, slot: -1, zone: -1, grave: gs, resolve: func(g *Game) {
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
+		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard, grave: gs}, p, c, TriggerFromGraveyard)
+	}})
 }
 
 // summonActions lists every summon p may make this turn: nil once the turn's summon is used.
@@ -484,7 +502,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
 		g.emit(Event{Player: p, Type: EvDiscard, Card: &c})
 		g.toGraveyard(p, c)
-		g.endPhase()
+		// Its Xuống mộ resolves before the End phase goes on (it may draw past the limit again).
+		g.then(stepCheckpoint, (*Game).endPhase)
 	case ActChoose:
 		g.answer(act.ID)
 	case ActActivate:
@@ -494,15 +513,15 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	case ActSet:
 		g.setTrap(p, act.HandIdx)
 	}
-	// The action has fully resolved (a sacrifice's effects included): run the hand_empty check
-	// once, before decisions open.
-	g.checkHandEmpty()
-	// Then open what effects offered.
-	g.openNextDecision()
-	// A reveal whose effect is done (no decision of its card left) shuffles and ends.
-	g.endRevealIfDone()
-	// A paused End phase goes on once the last decision has closed.
-	g.resumeEnd()
+	// The rest of the action: its triggered effects resolve, then the hand_empty check runs once
+	// and its own effects resolve, all before decisions open. Appended even when the action
+	// resumed a paused one, so every action keeps its check (a second check finds nothing new).
+	if !g.over {
+		g.pending = append(g.pending, stepCheckpoint, (*Game).checkHandEmpty, stepCheckpoint)
+	}
+	// Then open what effects offered; a reveal whose effect is done ends, and a paused End phase
+	// goes on once the last decision has closed (settle).
+	g.settle()
 	out := make([]Event, 0, len(g.log)-start)
 	for _, e := range g.log[start:] {
 		out = append(out, cloneEvent(e))
@@ -547,18 +566,20 @@ func (g *Game) summon(p PlayerID, act *Action) {
 		}
 		g.toGraveyard(p, sc)
 	}
-	// A summon trap answers before the summoned monster's own Khi được Triệu hồi thường (owner
-	// decision 2026-11-27); the answer runs it (answerSummonTrap).
-	if g.openSummonWindow(p, act.FieldIdx, placed) {
-		return
-	}
-	g.fireSummoned(p, act.FieldIdx, placed)
+	// The sacrificed cards' Xuống mộ resolve first (checkpoint). A summon trap then answers before
+	// the summoned monster's own Khi được Triệu hồi thường (owner decision 2026-11-27); the answer
+	// raises it (answerSummonTrap).
+	g.then(stepCheckpoint, func(g *Game) {
+		if !g.openSummonWindow(p, slot, placed) {
+			g.fireSummoned(p, slot, placed)
+		}
+	})
 }
 
-// fireSummoned runs the summoned trigger of the unit a normal summon placed in slot: the effect
-// event, then the hook. It stays quiet after game over, without the optional SummonEffects, for
-// a card without the trigger or a script, and when the unit already left its slot (a sacrificed
-// card's Xuống mộ may have moved it).
+// fireSummoned raises the summoned trigger of the unit a normal summon placed in slot; when it
+// resolves it emits the effect event, then runs the hook. It stays quiet after game over, without
+// the optional SummonEffects, for a card without the trigger or a script, and when the unit
+// already left its slot (a sacrificed card's Xuống mộ may have moved it).
 func (g *Game) fireSummoned(p PlayerID, slot int, u *Unit) {
 	se, ok := g.effects.(SummonEffects)
 	if !ok || g.over || u == nil || g.fields[p][slot] != u {
@@ -568,8 +589,13 @@ func (g *Game) fireSummoned(p PlayerID, slot int, u *Unit) {
 	if c.Token || !c.HasTrigger(TriggerSummoned) || !g.effects.Handles(c.ID) {
 		return
 	}
-	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerSummoned})
-	se.OnSummoned(effectAPI{g: g, hook: hookSummoned, owner: p, card: c, slot: slot, unit: u, trigger: TriggerSummoned}, p, c)
+	g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerSummoned, slot: slot, unit: u, zone: -1, resolve: func(g *Game) {
+		if g.over || g.fields[p][slot] != u {
+			return
+		}
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerSummoned})
+		se.OnSummoned(effectAPI{g: g, hook: hookSummoned, owner: p, card: c, slot: slot, unit: u, trigger: TriggerSummoned}, p, c)
+	}})
 }
 
 func (g *Game) gameOver(winner PlayerID, detail string) {
@@ -582,6 +608,10 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.pendingAttack = nil
 	g.pendingSummon = nil
 	g.graveSrcs = nil
+	g.pending = nil
+	g.triggers = nil
+	g.chain = nil
+	g.collect = nil
 	g.reveal = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

@@ -43,6 +43,7 @@ Vietnamese one, not a summary.
 | `cast` | Kích hoạt | Cast |
 | `attacked` | Khi bị tấn công | When Attacked |
 | `opp_summon` | Khi đối thủ Triệu hồi thường | On Opponent's Normal Summon |
+| `opp_effect` | Khi đối thủ kích hoạt hiệu ứng | On Opponent's Effect |
 
 ## Keyword explanations (English)
 
@@ -73,6 +74,7 @@ Vietnamese one, not a summary.
 | `cast` | Spell: used from your hand in your Main 1 / Main 2; the effect resolves at once, then the card goes to the graveyard. |
 | `attacked` | Trap: set face down on the field, triggers when the opponent attacks you. Only one trap per attack, and a trap cannot trigger in the turn it was set. |
 | `opp_summon` | Trap: set face down on the field, triggers right after the opponent Normal Summons a monster, before that monster's On Normal Summon effect. A Special Summon cannot open it. Only one trap per summon, and a trap cannot trigger in the turn it was set. |
+| `opp_effect` | Face-down Trap: triggers when the opponent adds an effect to the chain. The trap resolves before the effect it answers. |
 
 ## Self-destruct conditions
 

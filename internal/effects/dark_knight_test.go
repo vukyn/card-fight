@@ -86,7 +86,7 @@ func TestDarkKnightWeakensTarget(t *testing.T) {
 	}
 	var mod string
 	for _, e := range evs {
-		if e.Type == engine.EvAttack {
+		if e.Type == engine.EvEffect && e.Detail == engine.TriggerAttack { // RUL-018 OC4: the mod rides on effect(attack)
 			mod = e.Mod
 		}
 	}

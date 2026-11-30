@@ -83,6 +83,23 @@ describe("boardEffects", () => {
 			expect(boardEffects(step, 0)).toEqual([{ kind: "cast", owner: "opponent", to: { row: "oppEnv", idx: 0 }, card: forest }]);
 		});
 
+		it("a negated environment flies to the graveyard from its zone and leaves the old environment shown (RUL-018)", () => {
+			const before = view({}, { env: card("ancient_oath") });
+			const step: Step = {
+				entries: [
+					ev(1, { type: "cast", player: 1, card: forest, zone: "env", detail: "environment" }),
+					ev(2, { type: "destroy", player: 1, card: forest, zone: "env", detail: "negated" }),
+				],
+				view: view({}, { env: card("ancient_oath") }),
+				legal: [],
+				before,
+			};
+			expect(boardEffects(step, 0)).toEqual([
+				{ kind: "cast", owner: "opponent", to: { row: "oppEnv", idx: 0 }, card: forest },
+				{ kind: "destroy", from: { row: "oppEnv", idx: 0 }, owner: "opponent", card: forest },
+			]);
+		});
+
 		it("a spell destroyed in its zone flies from that zone to its owner's graveyard, after its monster's own flight", () => {
 			const before = view({}, { field: [unit("knight")], spells: [{ card: sword, equip_to: 0 }, null, null], env: forest });
 			const step: Step = {

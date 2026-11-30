@@ -107,7 +107,7 @@ func TestElfArcherBreaksDefenseWall(t *testing.T) {
 	evs := mustApply(t, g, 0, "attack:0:0")
 	var mod string
 	for _, e := range evs {
-		if e.Type == engine.EvAttack {
+		if e.Type == engine.EvEffect && e.Detail == engine.TriggerAttack { // RUL-018 OC4: the mod rides on effect(attack)
 			mod = e.Mod
 		}
 	}
@@ -203,16 +203,21 @@ func TestDarkElfNoSlotNoPay(t *testing.T) {
 	pool, r := loadReal(t)
 	l := &logs{}
 	r.logf = l.logf
+	// RUL-018 (Costs): the HP is paid by `cost`, which returns false with a full field, so no link
+	// is built and on_activate never runs: nothing is paid, no effect event.
 	api := &recAPI{hp: 20}
-	r.OnActivate(api, 0, pool["dark_elf"], "from_graveyard")
-	if len(api.paid) != 0 || len(api.selfSummons) != 0 || api.offers != 0 || l.text() != "" {
+	if r.Cost(api, 0, pool["dark_elf"], "from_graveyard") || len(api.paid) != 0 || len(api.selfSummons) != 0 || api.offers != 0 || l.text() != "" {
 		t.Fatalf("paid %v, summons %v, offers %d, log %q with a full field", api.paid, api.selfSummons, api.offers, l.text())
 	}
-	// A free slot: pays, then queues the placement in defense; the engine asks for the slot (WEB-023).
+	// A free slot: the cost pays, then the link's on_activate queues the placement in defense; the
+	// engine asks for the slot (WEB-023).
 	api = &recAPI{hp: 20, free: []int{0, 2}}
+	if !r.Cost(api, 0, pool["dark_elf"], "from_graveyard") || !reflect.DeepEqual(api.paid, []int{3}) {
+		t.Fatalf("free slots: paid %v", api.paid)
+	}
 	r.OnActivate(api, 0, pool["dark_elf"], "from_graveyard")
-	if !reflect.DeepEqual(api.paid, []int{3}) || !reflect.DeepEqual(api.placed, []string{"self:defense"}) || api.offers != 0 {
-		t.Fatalf("free slots: paid %v, placed %v, offers %d", api.paid, api.placed, api.offers)
+	if !reflect.DeepEqual(api.placed, []string{"self:defense"}) || api.offers != 0 {
+		t.Fatalf("free slots: placed %v, offers %d", api.placed, api.offers)
 	}
 }
 

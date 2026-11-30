@@ -18,62 +18,81 @@ func spendAttack(u *Unit) {
 // that destroys the defender in battle and survives fires its Tiêu diệt effect after the
 // defender's own effects and before the after_attack check. attackerMod (MinAttackMod..0, from a
 // trap) lowers the attacker's effective ATK for this attack only, floored at 0.
+// The rest of the attack runs as steps (RUL-018): the Khi tấn công trigger resolves at a
+// checkpoint before the values are read; the battle's destroys and Tiêu diệt are queued and
+// resolve at the checkpoint before after_attack; Thu hồi comes last.
 func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod int) {
 	opp := other(p)
 	atkUnit := g.fields[p][ai]
 	spendAttack(atkUnit)
 	atk := atkUnit.Card
+	afterAttack := func(g *Game) { g.afterAttack(p, ai, atkUnit) }
+	recall := func(g *Game) { g.recall(p, ai, atkUnit) }
 	if direct {
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Detail: "direct", AttackerMod: attackerMod})
 		g.damage(opp, max(g.effectiveATK(p, ai)+attackerMod, 0))
-		g.afterAttack(p, ai, atkUnit)
-		g.recall(p, ai, atkUnit)
+		g.then(stepCheckpoint, afterAttack, stepCheckpoint, recall)
 		return
 	}
-	def := *g.fields[opp][ti]
-	if g.hasSD(g.fields[opp][ti], SDTargeted) {
-		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card})
+	defUnit := g.fields[opp][ti]
+	if g.hasSD(defUnit, SDTargeted) {
+		def := defUnit.Card
+		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def})
 		g.selfDestruct(opp, ti, SDTargeted)
-		g.afterAttack(p, ai, atkUnit)
+		g.then(stepCheckpoint, afterAttack, stepCheckpoint)
 		return
 	}
-	// The Khi tấn công hook is read-only, so it runs before the attack event that carries its
-	// modifier; its effect event follows that attack event.
-	mod, fires := g.attackMod(p, ai, atkUnit)
-	e := Event{Player: p, Type: EvAttack, Card: &atk, Target: &def.Card, AttackerMod: attackerMod}
-	if mod != (AttackMod{}) {
-		e.Mod = fmt.Sprintf("%d/%d", mod.TargetATK, mod.TargetDEF)
+	b := &battle{p: p, ai: ai, ti: ti, atk: atkUnit, def: defUnit, attackerMod: attackerMod}
+	def := defUnit.Card
+	g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def, AttackerMod: attackerMod})
+	// Khi tấn công is a link: its modifier is stored on the battle when it resolves (OC4).
+	g.raiseAttack(b)
+	g.then(stepCheckpoint, b.values, stepCheckpoint, afterAttack, stepCheckpoint, recall)
+}
+
+// battle is a battle between two units, carried across the steps of its attack.
+type battle struct {
+	p           PlayerID
+	ai, ti      int
+	atk, def    *Unit
+	attackerMod int
+	mod         AttackMod // the attacker's Khi tấn công modifier, set when that link resolves
+}
+
+// values reads both values, deals the damage and destroys what the battle table destroys; the
+// destroyed cards' effects and the attacker's Tiêu diệt are raised for the next checkpoint.
+// Nothing happens when the game is over or either unit left its slot meanwhile.
+func (b *battle) values(g *Game) {
+	p, opp := b.p, other(b.p)
+	if g.over || g.fields[p][b.ai] != b.atk || g.fields[opp][b.ti] != b.def {
+		return
 	}
-	g.emit(e)
-	if fires {
-		g.emit(Event{Player: p, Type: EvEffect, Card: &atk, Detail: TriggerAttack})
-	}
+	mod := b.mod
 	// Both values are read before anything is destroyed, so each aura sees the field as it
 	// stands at the battle. The modifier applies to this battle only; nothing is stored.
-	defVal, defDefending := max(g.effectiveATK(opp, ti)+mod.TargetATK, 0), def.Stance == StanceDefense
+	defVal, defDefending := max(g.effectiveATK(opp, b.ti)+mod.TargetATK, 0), b.def.Stance == StanceDefense
 	if defDefending {
-		defVal = max(def.Card.DEF+mod.TargetDEF, 0)
+		defVal = max(b.def.Card.DEF+mod.TargetDEF, 0)
 	}
-	diff := max(g.effectiveATK(p, ai)+attackerMod, 0) - defVal
+	diff := max(g.effectiveATK(p, b.ai)+b.attackerMod, 0) - defVal
 	switch {
 	case !defDefending && diff == 0:
-		g.battleDestroy(opp, ti)
-		g.battleDestroy(p, ai)
+		// Both leave the field before either's effects run (OC3); the defender's resolve first.
+		g.battleDestroy(opp, b.ti)
+		g.battleDestroy(p, b.ai)
 	case diff > 0:
 		// HP damage is applied first; the destroyed monster's Bị phá / Xuống mộ run after it.
 		g.damage(opp, diff)
-		saved := g.battleDestroy(opp, ti)
+		saved := g.battleDestroy(opp, b.ti)
 		if !saved { // Tiêu diệt needs the defender really destroyed
-			g.kill(p, ai, atkUnit)
+			g.kill(p, b.ai, b.atk)
 		}
 	case diff < 0:
 		g.damage(p, -diff)
 		if !defDefending {
-			g.battleDestroy(p, ai)
+			g.battleDestroy(p, b.ai)
 		}
 	}
-	g.afterAttack(p, ai, atkUnit)
-	g.recall(p, ai, atkUnit)
 }
 
 // recall returns a Thu hồi attacker to a random position of its owner's hand once its battle or direct
@@ -87,23 +106,36 @@ func (g *Game) recall(p PlayerID, ai int, atkUnit *Unit) {
 	g.returnToHand(p, ai)
 }
 
-// attackMod runs the attacker's Khi tấn công hook when its card has an attack effect and the
-// game is not over; fires reports whether it ran. A value outside MinAttackMod..0 counts as 0.
-func (g *Game) attackMod(p PlayerID, ai int, atkUnit *Unit) (mod AttackMod, fires bool) {
+// raiseAttack raises the attacker's Khi tấn công when its card has an attack effect and the
+// game is not over. When it resolves (same unit in its slot, game not over) it runs the read-only
+// hook, stores the modifier on the battle and emits the effect event carrying it (Ruling 5). A
+// value outside MinAttackMod..0 counts as 0.
+func (g *Game) raiseAttack(b *battle) {
+	p, ai, atkUnit := b.p, b.ai, b.atk
 	c := atkUnit.Card
 	if g.effects == nil || g.over || c.Token || !c.HasTrigger(TriggerAttack) || !g.effects.Handles(c.ID) {
-		return AttackMod{}, false
+		return
 	}
-	mod = g.effects.OnAttack(effectAPI{g: g, hook: hookAttack, owner: p, card: c, slot: ai, unit: atkUnit, trigger: TriggerAttack}, p, c)
-	// Each field is clamped on its own here, a second guard behind the Lua side, which rejects
-	// the whole result when any value is out of range.
-	clamp := func(n int) int {
-		if n < MinAttackMod || n > 0 {
-			return 0
+	g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerAttack, slot: ai, unit: atkUnit, zone: -1, resolve: func(g *Game) {
+		if g.over || g.fields[p][ai] != atkUnit {
+			return
 		}
-		return n
-	}
-	return AttackMod{TargetATK: clamp(mod.TargetATK), TargetDEF: clamp(mod.TargetDEF)}, true
+		mod := g.effects.OnAttack(effectAPI{g: g, hook: hookAttack, owner: p, card: c, slot: ai, unit: atkUnit, trigger: TriggerAttack}, p, c)
+		// Each field is clamped on its own here, a second guard behind the Lua side, which rejects
+		// the whole result when any value is out of range.
+		clamp := func(n int) int {
+			if n < MinAttackMod || n > 0 {
+				return 0
+			}
+			return n
+		}
+		b.mod = AttackMod{TargetATK: clamp(mod.TargetATK), TargetDEF: clamp(mod.TargetDEF)}
+		e := Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerAttack}
+		if b.mod != (AttackMod{}) {
+			e.Mod = fmt.Sprintf("%d/%d", b.mod.TargetATK, b.mod.TargetDEF)
+		}
+		g.emit(e)
+	}})
 }
 
 // battleDestroy destroys a unit the battle table destroys, unless its Bất tử still has a save
@@ -122,42 +154,66 @@ func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 	return false
 }
 
-// destroy empties a field slot (no other unit moves) and fires the card's Bị phá effect when
-// its trigger is "destroyed"; the card then reaches the graveyard. A token vanishes
-// instead: it never reaches the discard and never triggers an effect.
+// destroy empties a field slot (no other unit moves): the slot empties with the destroy event,
+// the unit's equips detach and leave (each raising its Khi quái được gắn bị phá, zone order), and
+// the card reaches the graveyard at once (OC5). Its Bị phá, then its Xuống mộ, are raised after
+// the equips', so they resolve at the next checkpoint with the card already in the graveyard. A
+// token vanishes instead: it never reaches the discard and never triggers an effect.
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
-	// Each attached equip with Khi quái được gắn bị phá runs before it goes to the graveyard (EFX-048).
 	g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
 	if c.Token {
 		return
 	}
+	g.discard[owner] = append(g.discard[owner], c)
 	if g.effects != nil && !g.over && c.HasTrigger("destroyed") && g.effects.Handles(c.ID) {
-		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "destroyed"})
-		g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c, trigger: "destroyed"}, owner, c)
+		g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: "destroyed", slot: idx, zone: -1, resolve: func(g *Game) {
+			if g.over {
+				return
+			}
+			g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "destroyed"})
+			g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c, trigger: "destroyed"}, owner, c)
+		}})
 	}
-	g.toGraveyard(owner, c)
+	g.raiseGraveyard(owner, c)
 }
 
-// kill fires the attacker's Tiêu diệt effect when its trigger is "kill", if that same unit
-// is still in its slot and the game is not over.
+// kill raises the attacker's Tiêu diệt effect when its trigger is "kill"; it resolves only if
+// that same unit is still in its slot and the game is not over.
 func (g *Game) kill(p PlayerID, ai int, atkUnit *Unit) {
 	c := atkUnit.Card
-	if g.effects == nil || g.over || g.fields[p][ai] != atkUnit || !c.HasTrigger("kill") || !g.effects.Handles(c.ID) {
+	if g.effects == nil || g.over || !c.HasTrigger("kill") || !g.effects.Handles(c.ID) {
 		return
 	}
-	g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: "kill"})
-	g.effects.OnKill(effectAPI{g: g, hook: hookKill, owner: p, card: c, slot: ai, unit: atkUnit, trigger: "kill"}, p, c)
+	g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: "kill", slot: ai, unit: atkUnit, zone: -1, resolve: func(g *Game) {
+		if g.over || g.fields[p][ai] != atkUnit {
+			return
+		}
+		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: "kill"})
+		g.effects.OnKill(effectAPI{g: g, hook: hookKill, owner: p, card: c, slot: ai, unit: atkUnit, trigger: "kill"}, p, c)
+	}})
 }
 
-// toGraveyard puts a card into its owner's discard and fires its Xuống mộ effect when
-// its trigger is "graveyard". Every route to the graveyard goes through here.
+// toGraveyard puts a card into its owner's discard and raises its Xuống mộ effect when its
+// trigger is "graveyard". Every route to the graveyard goes through here (destroy appends and
+// raises itself, to raise Bị phá in between).
 func (g *Game) toGraveyard(owner PlayerID, c Card) {
 	g.discard[owner] = append(g.discard[owner], c)
-	if g.effects != nil && !g.over && !c.Token && c.HasTrigger("graveyard") && g.effects.Handles(c.ID) {
+	g.raiseGraveyard(owner, c)
+}
+
+// raiseGraveyard raises c's Xuống mộ when it has one; it resolves unless the game is over.
+func (g *Game) raiseGraveyard(owner PlayerID, c Card) {
+	if g.effects == nil || g.over || c.Token || !c.HasTrigger("graveyard") || !g.effects.Handles(c.ID) {
+		return
+	}
+	g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: "graveyard", slot: -1, zone: -1, resolve: func(g *Game) {
+		if g.over {
+			return
+		}
 		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "graveyard"})
 		g.effects.OnGraveyard(effectAPI{g: g, hook: hookGraveyard, owner: owner, card: c, trigger: "graveyard"}, owner, c)
-	}
+	}})
 }
 
 func (g *Game) damage(victim PlayerID, amt int) {

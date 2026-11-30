@@ -546,6 +546,17 @@
       "text": ""
     },
     {
+      "id": "sealing_rune",
+      "name": "Sealing Rune",
+      "effects": [
+        {
+          "trigger": "opp_effect",
+          "text": "nếu đó là hiệu ứng của một quái, vô hiệu hiệu ứng đó."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "seed_of_life",
       "name": "Seed of Life",
       "effects": [
@@ -862,6 +873,12 @@
       "id": "opp_summon",
       "label": "Khi đối thủ Triệu hồi thường",
       "explain": "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
+      "conditions": []
+    },
+    {
+      "id": "opp_effect",
+      "label": "Khi đối thủ kích hoạt hiệu ứng",
+      "explain": "Lá Bẫy úp: kích hoạt khi đối thủ đưa một hiệu ứng vào chuỗi. Bẫy giải quyết trước hiệu ứng nó đáp lại.",
       "conditions": []
     }
   ],

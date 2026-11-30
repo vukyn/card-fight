@@ -107,4 +107,10 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.opp_summon",
     explain: "Lá Bẫy: úp trên field, kích hoạt ngay sau khi đối phương Triệu hồi thường một quái, trước hiệu ứng Khi được Triệu hồi thường của quái đó. Triệu hồi ĐB không mở được. Mỗi lần summon chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
   },
+  {
+    id: "opp_effect",
+    label: "Khi đối thủ kích hoạt hiệu ứng",
+    color: "keyword.opp_effect",
+    explain: "Lá Bẫy úp: kích hoạt khi đối thủ đưa một hiệu ứng vào chuỗi. Bẫy giải quyết trước hiệu ứng nó đáp lại.",
+  },
 ];

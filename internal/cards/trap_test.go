@@ -101,3 +101,24 @@ func TestHealTriggerMonsterOnly(t *testing.T) {
 		}
 	}
 }
+
+// TestOppEffectTrapOnly: opp_effect (RUL-018) is a trap trigger, one per trap.
+func TestOppEffectTrapOnly(t *testing.T) {
+	ok := strings.Replace(trapCard(""), "trigger: attacked", "trigger: opp_effect", 1)
+	if _, meta, _, err := LoadPool(tokenDir(t, ok)); err != nil {
+		t.Fatal(err)
+	} else if m := meta["x"].Effects; m == nil || len(m.Triggers) != 1 || m.Triggers[0] != TriggerOppEffect {
+		t.Fatalf("effects meta = %+v", m)
+	}
+	cases := map[string]struct{ yml, want string }{
+		"monster": {spellHeader + monsterBody + "    effects:\n      script: x.lua\n      list: [{trigger: opp_effect, text: \"x\"}]\n", "traps only"},
+		"spell":   {strings.Replace(spellCard(""), "trigger: cast", "trigger: opp_effect", 1), "lists only it"},
+		"two":     {strings.Replace(trapCard(""), "list: [{trigger: attacked, text: \"Phá quái tấn công.\", text_en: en}]", "list: [{trigger: attacked, text: \"a\", text_en: a}, {trigger: opp_effect, text: \"b\", text_en: b}]", 1), "trap"},
+	}
+	for name, c := range cases {
+		_, _, _, err := LoadPool(tokenDir(t, c.yml))
+		if err == nil || !strings.Contains(err.Error(), `card "x"`) || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, c.want)
+		}
+	}
+}

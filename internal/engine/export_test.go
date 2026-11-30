@@ -64,6 +64,13 @@ func occupied(g *Game, p PlayerID) int {
 	return n
 }
 
+// resolveQueued resolves what an engine call made outside Apply raised, as the checkpoint at the
+// end of an action would (RUL-018: triggered effects are queued, never run inline).
+func (g *Game) resolveQueued() {
+	g.then(stepCheckpoint)
+	g.advance()
+}
+
 // ForceGameOverForTest ends the game with winner, as a real game over would.
 func (g *Game) ForceGameOverForTest(winner PlayerID) { g.gameOver(winner, "test") }
 

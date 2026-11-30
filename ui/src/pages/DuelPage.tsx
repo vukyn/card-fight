@@ -334,6 +334,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				declare={declare}
 				deadline={myDecision ? state.decisionDeadline : undefined}
 				spells={view.me.spells}
+				chain={view.chain}
 			/>
 			<GraveyardDialog
 				open={graveyardOpen}

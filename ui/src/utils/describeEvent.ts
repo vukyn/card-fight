@@ -112,7 +112,6 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 				name,
 				plain(" tấn công "),
 				e.target ? card(e.target.name) : plain("trực tiếp"),
-				...(e.mod ? [plain(` (với ${e.mod.replaceAll("-", "−")})`)] : []),
 				...(e.attacker_mod ? [plain(` (ATK ${String(e.attacker_mod).replace("-", "−")} do bẫy)`)] : []),
 			);
 		case "declare":
@@ -141,6 +140,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// e.player is the one healed; `card` is the source.
 			return line(who, plain(" hồi "), heal(`${e.amount ?? 0} HP`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "destroy":
+			// A negated or targetless field spell never took effect (RUL-018); a negated environment leaves the old one in place.
+			if (e.detail === "negated") return line(name, plain(" bị vô hiệu"));
+			if (e.detail === "no_target") return line(name, plain(" không còn mục tiêu"));
 			// A continuous spell leaving at its owner's End phase (RUL-015): its lifetime ran out, or its upkeep was not paid.
 			if (e.detail === "expired") return line(name, plain(" hết hạn"));
 			if (e.detail === "upkeep") return line(name, plain(" bị phá: không đủ HP trả phí duy trì"));
@@ -175,6 +177,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "decision": {
 			// A trap window's card is blank: the line names the window, never a card.
 			if (e.detail === "open" && e.trigger === "attacked" && !e.card?.name) return line(plain("Chờ "), who, plain(" phản hồi đòn tấn công"));
+			// A chain window (RUL-018) answers the newest link's effect.
+			if (e.detail === "open" && e.trigger === "opp_effect") return line(plain("Chờ "), who, plain(" phản hồi hiệu ứng "), name);
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
 			const written = e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;
@@ -192,7 +196,13 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			if (e.detail === "environment") return line(who, plain(" đặt môi trường "), name);
 			return line(who, plain(" dùng "), name);
 		case "effect":
-			return line(plain("Hiệu ứng "), name, ...effectParts(e, keywords));
+			// Khi tấn công's modifier rides on its own `effect` event (RUL-018).
+			return line(plain("Hiệu ứng "), name, ...effectParts(e, keywords), ...(e.detail === "attack" && e.mod ? [plain(` (với ${e.mod.replaceAll("-", "−")})`)] : []));
+		case "chain":
+			// A link entered a chain a window opened on; `link` is its 1-based depth.
+			return line(name, plain(` vào chuỗi (mắt ${e.link ?? "?"})`));
+		case "negate":
+			return line(plain(`Mắt ${e.link ?? "?"} (`), name, plain(") bị vô hiệu"));
 		case "to_battle":
 			return line(who, plain(" vào battle"));
 		case "discard":

@@ -1280,6 +1280,25 @@ cards:
         - trigger: cast
           text: "Lật 3 lá trên cùng deck của bạn cho cả hai bên xem. Bạn có thể chọn 1 lá trong đó đưa lên tay; xào các lá còn lại vào deck."
           text_en: "Reveal the top 3 cards of your deck to both players. You may add 1 of them to your hand; shuffle the rest into your deck."
+  - id: sealing_rune
+    no: 63
+    name: Sealing Rune
+    name_vi: Bùa Phong Ấn
+    type: trap
+    rarity: rare
+    effects:
+      script: sealing_rune.lua
+      list:
+        - trigger: opp_effect
+          text: "nếu đó là hiệu ứng của một quái, vô hiệu hiệu ứng đó."
+          text_en: "if it is a monster's effect, negate that effect."
+    printings:
+      - style: normal
+        image: sealing_rune.webp
+      - style: foil
+        image: sealing_rune.webp
+      - style: fullart
+        image: sealing_rune.webp
 tokens:
   - id: slime_token
     name: Baby Slime

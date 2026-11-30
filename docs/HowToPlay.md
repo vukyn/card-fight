@@ -203,12 +203,12 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - ATK hiển thị đã gồm bonus trang bị và môi trường, và battle dùng đúng con số đó.
 - Gust (Dùng ngay): Kích hoạt, phá 1 lá Phép/Bẫy trên sân, của bên nào cũng được, kể cả lá Môi trường. Chỉ dùng được khi trên sân có ít nhất 1 lá như vậy. Lựa chọn công khai: hộp thoại hiệu ứng liệt kê các lá đó, không có Bỏ qua.
 
-**Lá Bẫy.** Lá Bẫy không phải quái và không dùng ngay: bạn úp nó xuống một ô Phép/Bẫy, và nó chờ đối phương tấn công hoặc Triệu hồi thường. Khung lá màu hồng-đỏ, khung ảnh vát góc, và đầu dòng tên có huy hiệu vuông.
+**Lá Bẫy.** Lá Bẫy không phải quái và không dùng ngay: bạn úp nó xuống một ô Phép/Bẫy, và nó chờ đối phương tấn công, Triệu hồi thường hoặc kích hoạt hiệu ứng. Khung lá màu hồng-đỏ, khung ảnh vát góc, và đầu dòng tên có huy hiệu vuông.
 - Úp bẫy: chọn Lá Bẫy trên tay rồi chọn Úp trong menu. Chỉ úp được trong Main 1 hoặc Main 2 của lượt bạn, khi không có lựa chọn nào đang mở và còn một ô Phép/Bẫy trống; lá vào ô trống thấp nhất. Úp bẫy không tốn lượt summon.
 - Lá úp: bạn thấy tên lá của mình (có đánh dấu úp). Đối phương chỉ thấy một lá úp trống, không tên, không nội dung.
 - Không kích hoạt trong lượt úp: bẫy chỉ bật được từ lượt sau của đối phương.
 - Kích hoạt: khi đối phương tuyên bố một đòn tấn công và một bẫy của bạn dùng được cho đòn đó, trận đánh tạm dừng và bạn được hỏi có kích hoạt không. Chọn một bẫy, hoặc Bỏ qua. Nếu bạn không chọn trong 45 giây thì tự Bỏ qua. Nếu không bẫy nào dùng được, đòn tấn công diễn ra bình thường và bạn không bị hỏi.
-- Mỗi đòn tấn công chỉ kích hoạt được một bẫy, và không có bẫy đáp lại bẫy.
+- Bẫy đáp lại bẫy bằng chuỗi, xem bên dưới.
 - Bẫy đã kích hoạt được lật ra, chạy hiệu ứng rồi vào mộ; sau đó đòn tấn công tiếp tục với hiệu ứng của nó, trừ khi bẫy huỷ đòn đó. Đòn bị huỷ không giao chiến, không gây sát thương, không kích hoạt hiệu ứng nào của đòn đánh, nhưng quái tấn công vẫn tính là đã tấn công lượt đó.
 - Gust phá được lá úp: nó hiện là "Lá úp (ô N)" cho tới khi bị phá, lúc đó lá được lật ra và vào mộ.
 - Ancient Oath (Lời Thề Cổ Xưa): Khi bị tấn công: nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công -3 ATK trong trận đó. Không dùng được khi đối phương đánh thẳng vào HP hoặc đánh quái Phe khác.
@@ -216,6 +216,9 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 - Goblin Trap (Bẫy Goblin): Khi đối thủ Triệu hồi thường: quái đó trở về tay chủ nó (vị trí ngẫu nhiên, như Thu hồi). Nếu bạn có quái Phe Goblin trên sân (token không tính), quái đó bị phá thay vì trả về tay. Chặn mọi quái, không kể ATK; deck nào cũng dùng được.
 - Knight's Challenge (Lời Thách Đấu): Khi bị tấn công: chọn 1 quái Phe Hiệp sĩ khác của bạn làm mục tiêu mới của đòn đánh đó, kể cả khi đối phương đánh thẳng vào HP. Chỉ dùng được khi bạn có một quái Phe Hiệp sĩ (token không tính) khác quái đang bị tấn công. Có một hiệp sĩ như vậy thì đòn đánh chuyển sang nó ngay; có nhiều thì bạn chọn (lựa chọn công khai, không có Bỏ qua). Trận đánh tính với mục tiêu mới, bỏ qua Khiêu khích.
 - Vine Trap (Bẫy Dây Leo): Khi bị tấn công: huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ. Dùng được với mọi đòn tấn công, kể cả khi đối phương đánh thẳng vào HP. Quái tấn công mất lượt đánh đó (kể cả lượt đánh thêm), và chủ nó đổi lại thế Tấn công được từ lượt sau của họ.
+- Chuỗi: mọi lần kích hoạt hiệu ứng (Mỗi lượt, Dưới mộ, Môi trường), mọi lần dùng lá Phép, mọi bẫy được kích hoạt và mọi hiệu ứng tự chạy (Bị phá, Xuống mộ, Tiêu diệt, Cuối lượt, Đầu lượt, Khi được Triệu hồi thường, Khi hồi máu, Khi quái được gắn bị phá, Khi tấn công) là một mắt của chuỗi. Bên đối diện với mắt mới nhất được đáp lại bằng một bẫy Khi đối thủ kích hoạt hiệu ứng: bẫy úp từ lượt trước, dùng được cho mắt đó. Chỉ khi có bẫy như vậy bạn mới bị hỏi (riêng tư, 45 giây, Bỏ qua), nên ván không có bẫy này không bị dừng. Bẫy bạn chọn là mắt mới, và bên kia có thể đáp lại nó; bạn không đáp lại mắt của chính mình.
+- Khi chuỗi đóng (bên được hỏi bỏ qua hoặc không có bẫy dùng được), các mắt chạy từ mắt mới nhất về mắt đầu tiên: vào sau, ra trước. Mắt bị vô hiệu không chạy hiệu ứng, nhưng cái đã trả để kích hoạt vẫn mất: máu đã trả, lượt Mỗi lượt đã dùng, lá Phép hoặc lá Bẫy vẫn vào mộ.
+- Sealing Rune (Bùa Phong Ấn): Khi đối thủ kích hoạt hiệu ứng: vô hiệu hiệu ứng của một quái đối phương, dù là Mỗi lượt, Dưới mộ hay hiệu ứng tự chạy như Bị phá và Tiêu diệt. Không đáp lại lá Phép, lá Bẫy hay quái của chính bạn.
 
 ### Chơi trong giao diện
 

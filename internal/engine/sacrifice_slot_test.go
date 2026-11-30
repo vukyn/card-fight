@@ -136,8 +136,9 @@ func TestSacrificeSlotRefusesSelfEmptyOutOfRange(t *testing.T) {
 }
 
 // TestSacrificeSlotThenHealOrderWithOfferingVictim: a per_turn choice sacrifices a unit whose
-// Xuong mo offers a decision, then heals. The events run sacrifice, effect(graveyard), heal, and
-// the victim's offered decision opens only after the answering decision has closed.
+// Xuong mo offers a decision, then heals. The events run sacrifice, heal, effect(graveyard) (the
+// hook finishes before the Xuống mộ it caused, RUL-018 OC1), and the victim's offered decision
+// opens only after the answering decision has closed.
 func TestSacrificeSlotThenHealOrderWithOfferingVictim(t *testing.T) {
 	g := setup(t)
 	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
@@ -164,7 +165,7 @@ func TestSacrificeSlotThenHealOrderWithOfferingVictim(t *testing.T) {
 	if sacErr != nil || healed != 3 || g.hp[0] != 23 {
 		t.Fatalf("err %v healed %d hp %d", sacErr, healed, g.hp[0])
 	}
-	want := []string{"sacrifice", "effect(graveyard)", "heal"}
+	want := []string{"sacrifice", "heal", "effect(graveyard)"}
 	if got := typesOf(evs, EvSacrifice, EvEffect, EvHeal, EvDestroy); !reflect.DeepEqual(got, want) {
 		t.Fatalf("events %v, want %v", got, want)
 	}

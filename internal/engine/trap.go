@@ -133,51 +133,68 @@ func (g *Game) openTrapWindow(p PlayerID, ai, ti int, direct bool) bool {
 }
 
 // answerTrap closes the open trap window with the defender's answer id ("trap:<zone>" or
-// "skip") and resumes the paused attack. A fired trap is revealed, runs its hook and goes to
-// the graveyard as an instant spell does (no destroy, no discard event). The attack then
-// resolves with the trap's modifier only if the units it named are still in their slots and
-// the game is not over; otherwise it is dropped and the attacker keeps its attack.
+// "skip") and resumes the paused attack. A fired trap is revealed (it stays in its zone face up)
+// and enters a chain as link 1 (RUL-018), which the attacker may answer. When its link resolves
+// it runs its hook and goes to the graveyard as an instant spell does (no destroy, no discard
+// event); a negated one only goes to the graveyard, and the attack goes on as if skipped. The
+// attack then resolves with the trap's modifier only if the units it named are still in their
+// slots and the game is not over; otherwise it is dropped and the attacker keeps its attack.
 // A trap that redirects (EFX-035) moves the attack to one of its owner's units first: the only
 // valid slot at once, several through a public decision (redirectWindow, answerRedirect).
 // A trap that cancels (EFX-034) ends the attack there instead (cancelAttack); its modifier and
 // redirect are ignored.
 func (g *Game) answerTrap(id string) {
 	pa := g.pendingAttack
+	g.pendingAttack = nil
 	g.decision = nil
 	owner := other(pa.player)
-	var redirect []int
+	zs, ok := strings.CutPrefix(id, "trap:")
+	if !ok {
+		g.then(func(g *Game) { g.resumeAttack(pa) })
+		return
+	}
+	z, _ := strconv.Atoi(zs)
+	s := g.spells[owner][z]
+	s.FaceDown = false
+	c := s.Card
+	g.emit(Event{Player: owner, Type: EvTrap, Card: &c, Zone: zs})
+	// What the trap's link sets when it resolves; zero when it was negated.
 	var res TrapResult
-	if zs, ok := strings.CutPrefix(id, "trap:"); ok {
-		z, _ := strconv.Atoi(zs)
-		s := g.spells[owner][z]
-		c := s.Card
-		g.emit(Event{Player: owner, Type: EvTrap, Card: &c, Zone: zs})
-		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: TriggerAttacked})
-		if te, ok := g.effects.(TrapEffects); ok {
-			res = te.OnTrigger(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerAttacked}, owner, c, pa.info)
-			if !res.Cancel {
-				// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
-				pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
-				redirect = g.redirectSlots(owner, pa, res.Redirect)
-			}
-		}
-		g.spells[owner][z] = nil
-		g.toGraveyard(owner, c)
+	var redirect []int
+	var redirectTo *Unit
+	g.then(func(g *Game) {
 		if res.Cancel {
-			g.pendingAttack = nil
 			g.cancelAttack(pa, res.AttackerStance)
 			return
 		}
-		if len(redirect) > 1 && !g.over {
+		if len(redirect) > 1 {
+			g.pendingAttack = pa
 			g.openRedirect(owner, pa, c, redirect)
 			return
 		}
-	}
-	g.pendingAttack = nil
-	if len(redirect) == 1 && !g.over {
-		retarget(pa, redirect[0], g.fields[owner][redirect[0]])
-	}
-	g.resumeAttack(pa)
+		if len(redirect) == 1 {
+			retarget(pa, redirect[0], redirectTo)
+		}
+		g.resumeAttack(pa)
+	})
+	g.startChain(&link{kind: linkTrap, controller: owner, card: c, trigger: TriggerAttacked, slot: -1, zone: z,
+		resolve: func(g *Game) {
+			g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: TriggerAttacked})
+			if te, ok := g.effects.(TrapEffects); ok {
+				res = te.OnTrigger(effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: TriggerAttacked}, owner, c, pa.info)
+				if !res.Cancel {
+					// A second guard behind the Lua side: below the floor clamps, above 0 counts as 0.
+					pa.mod = min(max(res.AttackerATK, MinAttackMod), 0)
+					redirect = g.redirectSlots(owner, pa, res.Redirect)
+					if len(redirect) == 1 {
+						redirectTo = g.fields[owner][redirect[0]]
+					}
+				}
+			}
+			g.spendFiredTrap(owner, z, s)
+		},
+		onNegate: func(g *Game) { g.spendFiredTrap(owner, z, s) },
+	})
 }
 
 // cancelAttack ends the paused attack without resolving it (EFX-034): the attacker, if it is still
@@ -240,7 +257,7 @@ func (g *Game) answerRedirect(id string) {
 			retarget(pa, s, u)
 		}
 	}
-	g.resumeAttack(pa)
+	g.then(func(g *Game) { g.resumeAttack(pa) })
 }
 
 // retarget makes the paused attack hit the defender's unit u in slot s instead.
@@ -250,7 +267,7 @@ func retarget(pa *pendingAttack, s int, u *Unit) {
 
 // resumeAttack resolves the paused attack with the trap's modifier if the units it names are
 // still in their slots and the game is not over; otherwise it is dropped and the attacker keeps
-// its attack.
+// its attack. The answers schedule it as a step, so it runs with the rest of the action.
 func (g *Game) resumeAttack(pa *pendingAttack) {
 	opp := other(pa.player)
 	if g.over || g.fields[pa.player][pa.ai] != pa.atk || (!pa.direct && g.fields[opp][pa.ti] != pa.def) {

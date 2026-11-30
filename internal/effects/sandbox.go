@@ -110,6 +110,10 @@ import (
 // summon_token(player, {id} [, {stance}]) (WEB-023): the engine asks the owner for the slot, then the
 // stance unless given, in public steps with no skip; they work where an offer may open.
 
+// Lua API v36: v35 plus the opp_effect trap trigger (RUL-018): can_trigger / on_trigger with
+// ctx.event.link = {kind, trigger, controller, card = {id, name, type, faction}}, on_trigger returning
+// { negate = true } or {}; and the optional cost(ctx) hook (chain costs).
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -196,7 +200,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
+		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {
 			L.RaiseError("draw is not allowed in %s", shown)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
@@ -390,7 +394,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			return 0
 		}
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
-		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
+		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {
 			L.RaiseError("summon_token is not allowed in %s", shown)
 		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
@@ -536,8 +540,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "pay_hp(n)", 1)
-		if hook != hookActivate && hook != hookCast && !(hook == hookChoice && trigger == cards.TriggerCast) {
-			L.RaiseError("pay_hp is only allowed in %s, %s or %s of a cast, not in %s (trigger %s)", hookActivate, hookCast, hookChoice, shown, trigger)
+		if hook != hookActivate && hook != hookCast && hook != hookCost && !(hook == hookChoice && trigger == cards.TriggerCast) {
+			L.RaiseError("pay_hp is only allowed in %s, %s, %s or %s of a cast, not in %s (trigger %s)", hookActivate, hookCast, hookCost, hookChoice, shown, trigger)
 		}
 		n := intArg(L, "pay_hp", 1, "n", 1, maxHPPayment)
 		if err := api.PayHP(n); err != nil {
@@ -597,7 +601,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("end_attacks", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "end_attacks()", 0)
-		if hook != hookActivate || trigger != cards.TriggerPerTurn {
+		if (hook != hookActivate && hook != hookCost) || trigger != cards.TriggerPerTurn {
 			L.RaiseError("end_attacks is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, shown, trigger)
 		}
 		if err := api.EndAttacks(); err != nil {
@@ -619,8 +623,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	// skip_battle() (v32): only in on_cast; the caster has no Battle phase this turn.
 	ctx.RawSetString("skip_battle", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "skip_battle()", 0)
-		if hook != hookCast {
-			L.RaiseError("skip_battle is only allowed in %s, not in %s", hookCast, shown)
+		if hook != hookCast && !(hook == hookCost && trigger == cards.TriggerCast) {
+			L.RaiseError("skip_battle is only allowed in %s or the %s of a cast, not in %s (trigger %s)", hookCast, hookCost, shown, trigger)
 		}
 		if err := api.SkipBattle(); err != nil {
 			L.RaiseError("skip_battle: %v", err)
@@ -751,8 +755,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)
 		// on_activate as per_turn too (EFX-055, Wandering Scholar): the source is on the field.
-		if hook != hookChoice && (hook != hookActivate || trigger != cards.TriggerPerTurn) {
-			L.RaiseError("sacrifice_self is only allowed in %s or a per_turn %s, not in %s", hookChoice, hookActivate, shown)
+		if hook != hookChoice && ((hook != hookActivate && hook != hookCost) || trigger != cards.TriggerPerTurn) {
+			L.RaiseError("sacrifice_self is only allowed in %s or a per_turn %s or %s, not in %s", hookChoice, hookActivate, hookCost, shown)
 		}
 		if err := api.SacrificeSelf(); err != nil {
 			L.RaiseError("sacrifice_self: %v", err)
@@ -1198,4 +1202,46 @@ func intArray(v lua.LValue) ([]int, bool) {
 		out = append(out, int(f))
 	}
 	return out, valid
+}
+
+// setLinkEvent puts the chain link being answered on ctx.event: { link = {kind, trigger,
+// controller, card = {id, name, type, faction}} }. Public data only; the table is fresh per call
+// (RUL-018).
+func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
+	card := L.NewTable()
+	card.RawSetString("id", lua.LString(ev.Card.ID))
+	card.RawSetString("name", lua.LString(ev.Card.Name))
+	card.RawSetString("type", lua.LString(ev.Card.Type))
+	card.RawSetString("faction", lua.LString(ev.Card.Faction))
+	link := L.NewTable()
+	link.RawSetString("kind", lua.LString(ev.Kind))
+	link.RawSetString("trigger", lua.LString(ev.Trigger))
+	link.RawSetString("controller", lua.LNumber(ev.Controller))
+	link.RawSetString("card", card)
+	e := L.NewTable()
+	e.RawSetString("link", link)
+	ctx.RawSetString("event", e)
+}
+
+// chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is
+// negate = true, or an empty table; anything else is an error.
+func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
+	bad := fmt.Errorf("must return { negate = true } or {}, got %s", v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.ChainTrapResult{}, bad
+	}
+	var res engine.ChainTrapResult
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		if k != lua.LString("negate") || val != lua.LTrue {
+			valid = false
+			return
+		}
+		res.Negate = true
+	})
+	if !valid {
+		return engine.ChainTrapResult{}, bad
+	}
+	return res, nil
 }

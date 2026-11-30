@@ -10,7 +10,8 @@ func (g *Game) hasSD(u *Unit, cond string) bool {
 // selfDestructAll fixes one snapshot of the owners' monsters that carry cond (owners in the
 // given order, slot 0 first within a field), then destroys them in that order. Nothing is
 // re-checked: an effect run by one of them neither saves nor adds another. Game over stops
-// the rest.
+// the rest. The destroys run as steps at the front of pending, each one's effects resolving at
+// a checkpoint before the next.
 func (g *Game) selfDestructAll(cond string, owners ...PlayerID) {
 	if g.over {
 		return
@@ -28,15 +29,18 @@ func (g *Game) selfDestructAll(cond string, owners ...PlayerID) {
 			}
 		}
 	}
+	// Each destroy is a step followed by a checkpoint, so its effects resolve before the next
+	// destroy, as they did inline.
+	steps := make([]step, 0, 2*len(hits))
 	for _, h := range hits {
-		if g.over {
-			return
-		}
-		if g.fields[h.owner][h.slot] != h.unit { // already left the field
-			continue
-		}
-		g.selfDestruct(h.owner, h.slot, cond)
+		steps = append(steps, func(g *Game) {
+			if g.over || g.fields[h.owner][h.slot] != h.unit { // already left the field
+				return
+			}
+			g.selfDestruct(h.owner, h.slot, cond)
+		}, stepCheckpoint)
 	}
+	g.then(steps...)
 }
 
 // selfDestruct emits the reason, then destroys the monster like any other destroy
