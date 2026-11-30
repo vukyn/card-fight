@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Box, Flex, Kbd, Stack, Text } from "@chakra-ui/react";
 import type { Action, Card } from "@/types";
-import { actionLabel } from "@/utils";
+import { actionLabel, stancePickLabel, summonEntryLabel } from "@/utils";
 
 export interface ActionMenuProps {
 	/** Legal actions for the card under the cursor, already filtered from `legal`. */
@@ -11,6 +11,8 @@ export interface ActionMenuProps {
 	card?: Card;
 	/** Usually the card's name. */
 	title: string;
+	/** WEB-023: the menu is a summon's stance pick (after its slot); otherwise a summon entry shows no stance. */
+	stancePick?: boolean;
 }
 
 /**
@@ -18,7 +20,7 @@ export interface ActionMenuProps {
  * A listbox driven by `aria-activedescendant`: the table keeps DOM focus and moves a virtual cursor,
  * so the listbox is not a tab stop of its own (`tabIndex={-1}`).
  */
-export function ActionMenu({ actions, focusedIdx, title, card }: ActionMenuProps) {
+export function ActionMenu({ actions, focusedIdx, title, card, stancePick }: ActionMenuProps) {
 	const baseId = useId();
 	const optionId = (index: number) => `${baseId}-option-${index}`;
 	const focusedAction = actions[focusedIdx];
@@ -72,7 +74,7 @@ export function ActionMenu({ actions, focusedIdx, title, card }: ActionMenuProps
 							<Box as="span" aria-hidden w="3" textAlign="center">
 								{focused ? "▸" : ""}
 							</Box>
-							{actionLabel(action, card)}
+							{action.type !== "summon" ? actionLabel(action, card) : stancePick ? stancePickLabel(action) : summonEntryLabel(action, card)}
 						</Flex>
 					);
 				})}

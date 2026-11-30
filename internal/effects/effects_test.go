@@ -20,14 +20,16 @@ const goblinText = "rút 1 lá."
 // recAPI records every Draw call and draws nothing, counts offers and reports free as
 // every player's empty slots.
 type recAPI struct {
-	calls   [][2]int
-	offers  int
-	offered []offerRec // every Offer call
-	step    string
-	private bool
-	hand    []engine.Card
-	free    []int
-	atk     []int
+	placed   []string // every short-form placement (WEB-023): "card:<zone>:<id>:<stance>", "self:<stance>", "token:<id>:<stance>"
+	placeErr error    // answer of the Place* calls
+	calls    [][2]int
+	offers   int
+	offered  []offerRec // every Offer call
+	step     string
+	private  bool
+	hand     []engine.Card
+	free     []int
+	atk      []int
 
 	counters   map[string]int // Counter's answers; AddCounter adds one
 	attacked   bool           // Attacked's answer
@@ -46,15 +48,22 @@ type recAPI struct {
 
 	ownField      []engine.FieldUnit // OwnField's answer
 	ownFieldCalls int
-	oppField      []engine.FieldUnit // OppField's answer
-	locked        []int              // LockAttack slots, in call order
-	lockErr       error              // LockAttack's error, when set
-	destroyAll    int                // DestroyAllMonsters calls (EFX-055)
-	deck          []engine.Card      // what DeckCards answers (EFX-055)
-	deckKinds     []string           // DeckCards calls' kinds
-	milled        []string           // Mill calls
-	searched      []string           // Search calls
-	deckErr       error              // Mill's and Search's error, when set
+	oppField      []engine.FieldUnit    // OppField's answer
+	locked        []int                 // LockAttack slots, in call order
+	lockErr       error                 // LockAttack's error, when set
+	destroyAll    int                   // DestroyAllMonsters calls (EFX-055)
+	deck          []engine.Card         // what DeckCards answers (EFX-055)
+	deckKinds     []string              // DeckCards calls' kinds
+	milled        []string              // Mill calls
+	searched      []string              // Search calls
+	deckErr       error                 // Mill's and Search's error, when set
+	deckCount     int                   // DeckCount's answer (v33)
+	revealN       []int                 // n per RevealTop call that succeeded
+	revealErr     error                 // RevealTop's error, when set
+	revealed      []engine.RevealedCard // Revealed's answer
+	revealedCalls int                   // Revealed calls
+	taken         []int                 // pos per TakeRevealed call that succeeded
+	takeErr       error                 // TakeRevealed's error, when set
 
 	has       map[string]bool // "<zone>:<id>" -> HasCard
 	summons   []string        // "<zone>:<id>:<slot>:<stance>" per SummonCard call
@@ -223,6 +232,30 @@ func (a *recAPI) SummonSelf(slot int, stance engine.Stance) error {
 	return nil
 }
 
+func (a *recAPI) PlaceCard(zone engine.Zone, id string, stance engine.Stance) error {
+	if a.placeErr != nil {
+		return a.placeErr
+	}
+	a.placed = append(a.placed, fmt.Sprintf("card:%s:%s:%s", zone, id, stance))
+	return nil
+}
+
+func (a *recAPI) PlaceSelf(stance engine.Stance) error {
+	if a.placeErr != nil {
+		return a.placeErr
+	}
+	a.placed = append(a.placed, fmt.Sprintf("self:%s", stance))
+	return nil
+}
+
+func (a *recAPI) PlaceToken(p engine.PlayerID, c engine.Card, stance engine.Stance) error {
+	if a.placeErr != nil {
+		return a.placeErr
+	}
+	a.placed = append(a.placed, fmt.Sprintf("token:%s:%s", c.ID, stance))
+	return nil
+}
+
 func (a *recAPI) Counter(kind string) int { return a.counters[kind] }
 
 func (a *recAPI) Attacked() bool { return a.attacked }
@@ -266,6 +299,29 @@ func (a *recAPI) Mill(id string) error {
 func (a *recAPI) Search(id string) error {
 	a.searched = append(a.searched, id)
 	return a.deckErr
+}
+
+func (a *recAPI) DeckCount() int { return a.deckCount }
+
+func (a *recAPI) RevealTop(n int) error {
+	if a.revealErr != nil {
+		return a.revealErr
+	}
+	a.revealN = append(a.revealN, n)
+	return nil
+}
+
+func (a *recAPI) Revealed() []engine.RevealedCard {
+	a.revealedCalls++
+	return a.revealed
+}
+
+func (a *recAPI) TakeRevealed(pos int) error {
+	if a.takeErr != nil {
+		return a.takeErr
+	}
+	a.taken = append(a.taken, pos)
+	return nil
 }
 
 // DestroyAllMonsters records the call and answers 3 (EFX-055).

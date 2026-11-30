@@ -47,6 +47,9 @@ func TestFactionLoaded(t *testing.T) {
 		"seed_of_life":        "forest", // the first equip with a trigger (EFX-048)
 		"vine_trap":           "forest", // a trap that cancels an attack (EFX-034)
 		"goblin_drummer":      "goblin", // Đầu lượt (EFX-050)
+		// MYT, the first Lạc Hồng wave (CRD-015)
+		"lac_viet_warrior": "lac_hong", "coconut_boy": "lac_hong", "mai_an_tiem": "lac_hong",
+		"square_rice_cake": "lac_hong", "hung_kings_offering": "lac_hong",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {
@@ -81,9 +84,9 @@ func TestFactionTrimmed(t *testing.T) {
 
 func TestLiveFactions(t *testing.T) {
 	got := LiveFactions()
-	ids := []string{"dragon", "goblin", "forest", "knight"}
-	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ"}
-	if len(got) != 4 {
+	ids := []string{"dragon", "goblin", "forest", "knight", "lac_hong"}
+	labels := []string{"Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng"}
+	if len(got) != 5 {
 		t.Fatalf("got %+v", got)
 	}
 	for i, f := range got {

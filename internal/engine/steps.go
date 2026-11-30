@@ -136,6 +136,10 @@ func (g *Game) settle() {
 			return
 		}
 		g.openNextDecision()
+		// A reveal whose effect is done (no decision of its card open or queued) shuffles and
+		// ends. Only here, with nothing of the action left: while a step waits, an answer may
+		// still hold older queued offers aside.
+		g.endRevealIfDone()
 		if g.decision != nil || !g.resumeEnd() {
 			return
 		}

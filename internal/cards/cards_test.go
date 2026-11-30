@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 61 {
+	if len(pool) != 67 { // BAS 62 + MYT 5 (CRD-015)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -323,13 +323,19 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasSixtyOneCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasSixtyTwoCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 61 || len(meta) != 61 {
-		t.Fatalf("pool=%d meta=%d", len(pool), len(meta))
+	bas := 0
+	for id := range pool {
+		if meta[id].Series.Code == "BAS" {
+			bas++
+		}
+	}
+	if bas != 62 || len(pool) != len(meta) {
+		t.Fatalf("BAS=%d pool=%d meta=%d", bas, len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")
 	if err != nil {
@@ -358,7 +364,7 @@ func TestBasicPoolHasSixtyOneCardsNormalFirst(t *testing.T) {
 		if !validRarity(m.Rarity) {
 			t.Errorf("%s rarity %q", id, m.Rarity)
 		}
-		if m.Series.Code != "BAS" {
+		if m.Series.Code != "BAS" && m.Series.Code != "MYT" {
 			t.Errorf("%s series %+v", id, m.Series)
 		}
 	}
@@ -558,6 +564,7 @@ func TestShippedCardPrices(t *testing.T) {
 		"celestial_dragonkin": true, // RUL-013: TestCelestialDragonkinData (internal/effects) pins it
 		"goblin_queen":        true, // EFX-008: TestGoblinQueenTextAndCost (internal/effects) pins it
 		"knight_commander":    true, // RUL-016: TestKnightCommanderData (internal/effects) pins it
+		"lac_viet_warrior":    true, // CRD-015: TestLacHongWaveData (internal/cards) pins it
 	}
 	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true} // EFX-015; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
 	sacrificeTwo := map[string]bool{"sylvan_sovereign": true}                                                                                               // EFX-045

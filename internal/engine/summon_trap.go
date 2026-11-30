@@ -117,6 +117,15 @@ func (g *Game) resumeSummon(ps *pendingSummon, result SummonTrapResult) {
 	g.then(stepCheckpoint, func(g *Game) { g.fireSummoned(ps.player, ps.slot, ps.unit) })
 }
 
+// insertInHand puts c at a random position of p's hand, drawn with the match RNG, and returns
+// that index; the rest of the hand keeps its order. A card that becomes known while it enters the
+// hand lands this way, so the opponent cannot track it by position (EFX-021).
+func (g *Game) insertInHand(p PlayerID, c Card) int {
+	handIdx := g.rng.IntN(len(g.hands[p]) + 1)
+	g.hands[p] = slices.Insert(g.hands[p], handIdx, c)
+	return handIdx
+}
+
 // returnToHand sends p's unit in slot to a random position of p's hand: not a destroy (no Bị
 // phá, no Xuống mộ) and what it gained on the field is lost. Only cards come here (a Thu hồi
 // card, a normally summoned monster), never a token. The return event carries the insert index,
@@ -126,8 +135,7 @@ func (g *Game) returnToHand(p PlayerID, slot int) {
 	g.leaveField(p, slot, func() {
 		// The index is drawn after the slot empties and before the insert; the rest of the hand
 		// keeps its order.
-		handIdx := g.rng.IntN(len(g.hands[p]) + 1)
-		g.hands[p] = slices.Insert(g.hands[p], handIdx, c)
+		handIdx := g.insertInHand(p, c)
 		g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, HandIdx: &handIdx})
 	}, nil)
 }

@@ -23,13 +23,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** A summon's stance pick (WEB-023: after the slot), its rows are the stances. */
 export const Summon: Story = {
-	args: { focusedIdx: 1 },
+	args: { focusedIdx: 1, stancePick: true },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const listbox = canvas.getByRole("listbox", { name: "Hành động: Goblin Scout" });
 		const options = canvas.getAllByRole("option");
-		await expect(options.map((option) => option.textContent)).toEqual(["Summon (tấn công)", "▸Summon (phòng thủ)"]);
+		await expect(options.map((option) => option.textContent)).toEqual(["Tấn công", "▸Phòng thủ"]);
 		await expect(options[1]).toHaveAttribute("aria-selected", "true");
 		await expect(options[0]).toHaveAttribute("aria-selected", "false");
 		await expect(listbox).toHaveAttribute("aria-activedescendant", options[1].id);

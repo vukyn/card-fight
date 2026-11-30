@@ -297,7 +297,7 @@ export const FactionFilter: Story = {
 		const canvas = within(canvasElement);
 		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
 		const select = canvas.getByLabelText("Phe");
-		await waitFor(() => expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả", "Rồng", "Goblin", "Rừng", "Hiệp sĩ"]));
+		await waitFor(() => expect(Array.from(select.querySelectorAll("option")).map((option) => option.textContent)).toEqual(["Tất cả", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng"]));
 		await userEvent.selectOptions(select, "forest");
 		await waitFor(() => expect(tiles(canvasElement)).toHaveLength(7));
 		await userEvent.selectOptions(select, "goblin");

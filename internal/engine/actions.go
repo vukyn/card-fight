@@ -510,8 +510,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	if !g.over {
 		g.pending = append(g.pending, stepCheckpoint, (*Game).checkHandEmpty, stepCheckpoint)
 	}
-	// Then open what effects offered; a paused End phase goes on once the last decision has
-	// closed (settle).
+	// Then open what effects offered; a reveal whose effect is done ends, and a paused End phase
+	// goes on once the last decision has closed (settle).
 	g.settle()
 	out := make([]Event, 0, len(g.log)-start)
 	for _, e := range g.log[start:] {
@@ -603,5 +603,6 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.triggers = nil
 	g.chain = nil
 	g.collect = nil
+	g.reveal = nil
 	g.emit(Event{Player: winner, Type: EvGameOver, Detail: detail})
 }

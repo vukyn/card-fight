@@ -208,21 +208,11 @@ func TestDarkElfNoSlotNoPay(t *testing.T) {
 	if len(api.paid) != 0 || len(api.selfSummons) != 0 || api.offers != 0 || l.text() != "" {
 		t.Fatalf("paid %v, summons %v, offers %d, log %q with a full field", api.paid, api.selfSummons, api.offers, l.text())
 	}
-	// One slot: pays and summons at once; several: pays and offers.
-	api = &recAPI{hp: 20, free: []int{2}}
+	// A free slot: pays, then queues the placement in defense; the engine asks for the slot (WEB-023).
+	api = &recAPI{hp: 20, free: []int{0, 2}}
 	r.OnActivate(api, 0, pool["dark_elf"], "from_graveyard")
-	if !reflect.DeepEqual(api.paid, []int{3}) || !reflect.DeepEqual(api.selfSummons, []string{"2:defense"}) || api.offers != 0 {
-		t.Fatalf("one slot: paid %v, summons %v, offers %d", api.paid, api.selfSummons, api.offers)
-	}
-	// choice_options drops the offer when the field filled meanwhile, and has no skip.
-	api = &recAPI{free: []int{0, 2}}
-	opts := r.ChoiceOptions(api, 0, pool["dark_elf"], "from_graveyard")
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Ô 1"}, {ID: "slot:2", Label: "Ô 3"}}
-	if !reflect.DeepEqual(opts, want) {
-		t.Fatalf("options %+v, want %+v", opts, want)
-	}
-	if opts := r.ChoiceOptions(&recAPI{}, 0, pool["dark_elf"], "from_graveyard"); len(opts) != 0 {
-		t.Fatalf("options %+v with no free slot", opts)
+	if !reflect.DeepEqual(api.paid, []int{3}) || !reflect.DeepEqual(api.placed, []string{"self:defense"}) || api.offers != 0 {
+		t.Fatalf("free slots: paid %v, placed %v, offers %d", api.paid, api.placed, api.offers)
 	}
 }
 

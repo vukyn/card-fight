@@ -1,5 +1,131 @@
 # Series MYT "Miền Cổ Tích" (CRD-006): fairy tales and legends. Its cards arrive one faction at a
-# time (CRD-010 Lạc Hồng, CRD-011 Cổ Tích, CRD-012 Nghìn Lẻ Một Đêm, CRD-013 Tây Du); until then
-# the file declares only the series, and its pack (data/packs/myt_booster.yaml) is coming soon.
+# time (CRD-010 Lạc Hồng, CRD-011 Cổ Tích, CRD-012 Nghìn Lẻ Một Đêm, CRD-013 Tây Du); its pack
+# (data/packs/myt_booster.yaml) stays coming soon until CRD-014. The first Lạc Hồng wave is
+# CRD-015: the five cards today's engine builds (art 2026-11-29, records in data/cards/art/).
 series: { code: MYT, name: Miền Cổ Tích }
-cards: []
+cards:
+  - id: lac_viet_warrior
+    no: 1
+    name: Lac Viet Warrior
+    name_vi: Chiến Binh Lạc Việt
+    atk: 4
+    def: 2
+    rarity: common
+    faction: lac_hong
+    cost:
+      presence: { faction: lac_hong }
+    printings:
+      - style: normal
+        image: lac_viet_warrior.webp
+      - style: foil
+        image: lac_viet_warrior.webp
+  - id: coconut_boy
+    no: 2
+    name: Coconut Boy
+    name_vi: Sọ Dừa
+    atk: 0
+    def: 4
+    rarity: common
+    faction: lac_hong
+    effects:
+      script: coconut_boy.lua
+      list:
+        - trigger: destroyed
+          text: "Rút 1 lá."
+    printings:
+      - style: normal
+        image: coconut_boy.webp
+      - style: foil
+        image: coconut_boy.webp
+  - id: mai_an_tiem
+    no: 3
+    name: Mai An Tiem
+    name_vi: Mai An Tiêm
+    atk: 1
+    def: 3
+    rarity: common
+    faction: lac_hong
+    effects:
+      script: mai_an_tiem.lua
+      list:
+        - trigger: turn_end
+          text: "Nếu quái này không tấn công lượt này, rút 1 lá."
+    printings:
+      - style: normal
+        image: mai_an_tiem.webp
+      - style: foil
+        image: mai_an_tiem.webp
+  - id: square_rice_cake
+    no: 4
+    name: Square Rice Cake
+    name_vi: Bánh Chưng
+    type: spell
+    spell: instant
+    rarity: common
+    faction: lac_hong
+    effects:
+      script: square_rice_cake.lua
+      list:
+        - trigger: cast
+          text: "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu."
+    printings:
+      - style: normal
+        image: square_rice_cake.webp
+      - style: foil
+        image: square_rice_cake.webp
+      - style: fullart
+        image: square_rice_cake.webp
+  - id: hung_kings_offering
+    no: 5
+    name: Hung King's Offering
+    name_vi: Lễ Vật Vua Hùng
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: lac_hong
+    effects:
+      script: hung_kings_offering.lua
+      list:
+        - trigger: cast
+          text: "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá."
+    printings:
+      - style: normal
+        image: hung_kings_offering.webp
+      - style: foil
+        image: hung_kings_offering.webp
+      - style: fullart
+        image: hung_kings_offering.webp
+tokens:
+  # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
+  # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
+  # art 2026-11-30, records in data/cards/art/.
+  - id: egg_sac_token
+    name: Hundred-Egg Sac
+    name_vi: Bọc Trăm Trứng
+    atk: 0
+    def: 3
+    printings:
+      - style: normal
+        image: egg_sac_token.webp
+      - style: fullart
+        image: egg_sac_token.webp
+  - id: lac_viet_child_token
+    name: Lac Viet Child
+    name_vi: Con Lạc Việt
+    atk: 1
+    def: 1
+    printings:
+      - style: normal
+        image: lac_viet_child_token.webp
+      - style: fullart
+        image: lac_viet_child_token.webp
+  - id: pearl_token
+    name: Pearl
+    name_vi: Ngọc Trai
+    atk: 0
+    def: 2
+    printings:
+      - style: normal
+        image: pearl_token.webp
+      - style: fullart
+        image: pearl_token.webp

@@ -19,7 +19,7 @@ const HiddenMark = "[lá ẩn]"
 // vocabulary, whose masking would itself point at the card ("Vào battle đánh thẳng" read as
 // "Vào [lá ẩn] đánh thẳng" names a hidden Battle Mage).
 var genericNameWords = map[string]bool{
-	"dragon": true, "goblin": true, "forest": true, "knight": true,
+	"dragon": true, "goblin": true, "forest": true, "knight": true, "lac": true,
 	"battle": true, "trap": true, "attack": true, "defense": true, "direct": true, "summon": true,
 	"cast": true, "spell": true, "phase": true, "turn": true, "card": true, "deck": true,
 	"hand": true, "field": true, "grave": true, "main": true,

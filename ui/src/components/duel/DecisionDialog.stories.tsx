@@ -229,3 +229,25 @@ export const TrapWindowNoDeadline: Story = {
 		await expect(dialog.querySelector("[data-countdown]")).toBeNull();
 	},
 };
+
+/** WEB-023: the engine's placement steps (`window: "place"`) are titled with the card being placed; no Bỏ qua. */
+export const PlaceWindow: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: { id: "slime_token", name: "Baby Slime", atk: 1, def: 1, token: true },
+			window: "place",
+			options: [
+				{ id: "slot:0", label: "Ô 1" },
+				{ id: "slot:2", label: "Ô 3" },
+			],
+		},
+	},
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Đặt Baby Slime" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Ô 1", "Ô 3"]);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("slot:2");
+	},
+};

@@ -78,18 +78,15 @@ func TestDragonMatriarchOptions(t *testing.T) {
 	card := pool["dragon_matriarch"]
 	api := &recAPI{private: true, free: []int{0, 2}, has: map[string]bool{"hand:dragon_egg": true, "deck:dragon_egg": true}}
 	got := r.ChoiceOptions(api, 0, card, "per_turn")
-	want := []engine.ChoiceOption{
-		{ID: "hand:0", Label: "Từ tay, ô 1"}, {ID: "deck:0", Label: "Từ deck, ô 1"},
-		{ID: "hand:2", Label: "Từ tay, ô 3"}, {ID: "deck:2", Label: "Từ deck, ô 3"},
-		{ID: "skip", Label: "Bỏ qua"},
-	}
+	// WEB-023: the step picks only the source; the engine asks for the slot afterwards.
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
 	// Only the zone that holds an Egg is offered; with none anywhere the step is just Bỏ qua.
 	api.has = map[string]bool{"deck:dragon_egg": true}
 	got = r.ChoiceOptions(api, 0, card, "per_turn")
-	if len(got) != 3 || got[0].ID != "deck:0" || got[1].ID != "deck:2" || got[2].ID != "skip" {
+	if len(got) != 2 || got[0].ID != "deck" || got[1].ID != "skip" {
 		t.Fatalf("deck-only options %+v", got)
 	}
 	api.has = nil
@@ -120,11 +117,11 @@ func TestDragonMatriarchOfferAndChoice(t *testing.T) {
 		t.Fatalf("offers %d on a full field, want none", api.offers)
 	}
 	api = &recAPI{}
-	r.OnChoice(api, 0, card, "per_turn", "deck:2")
-	r.OnChoice(api, 0, card, "per_turn", "hand:1")
+	r.OnChoice(api, 0, card, "per_turn", "deck")
+	r.OnChoice(api, 0, card, "per_turn", "hand")
 	r.OnChoice(api, 0, card, "per_turn", "skip")
-	if want := []string{"deck:dragon_egg:2:defense", "hand:dragon_egg:1:defense"}; !slices.Equal(api.summons, want) {
-		t.Fatalf("summons %v, want %v", api.summons, want)
+	if want := []string{"card:deck:dragon_egg:defense", "card:hand:dragon_egg:defense"}; !slices.Equal(api.placed, want) {
+		t.Fatalf("placed %v, want %v", api.placed, want)
 	}
 	if l.text() != "" {
 		t.Fatalf("log %q", l.text())
@@ -162,14 +159,19 @@ func TestDragonMatriarchSummonsEggInDefense(t *testing.T) {
 	for i, o := range d.Options {
 		ids[i] = o.ID
 	}
-	if !slices.Contains(ids, "hand:1") || !slices.Contains(ids, "deck:1") || ids[len(ids)-1] != "skip" {
+	if !slices.Contains(ids, "hand") || !slices.Contains(ids, "deck") || ids[len(ids)-1] != "skip" {
 		t.Fatalf("option ids %v", ids)
 	}
 	if opp := g.View(1).Decision; opp == nil || len(opp.Options) != 0 {
 		t.Fatalf("the opponent sees %+v, want no options", opp)
 	}
 	deckBefore := g.View(0).Me.DeckCount
-	evs := mustApply(t, g, 0, "choose:deck:1")
+	evs := mustApply(t, g, 0, "choose:deck")
+	// The engine asks for the slot (1 and 2 free); the stance is fixed in defense, so no stance step.
+	if d := g.View(0).Decision; d == nil || d.Window != "place" || hasOption(d, "attack") {
+		t.Fatalf("placement %+v", d)
+	}
+	evs = append(evs, answerPlace(t, g, 0, 1, engine.StanceDefense)...)
 	v := g.View(0)
 	if u := v.Me.Field[1]; u == nil || u.Card.ID != "dragon_egg" || u.Stance != engine.StanceDefense || v.Me.DeckCount != deckBefore-1 {
 		t.Fatalf("slot 1 %+v, deck %d -> %d", v.Me.Field[1], deckBefore, v.Me.DeckCount)
@@ -418,11 +420,8 @@ func TestKnightsPageOptions(t *testing.T) {
 	card := pool["knights_page"]
 	api := &recAPI{private: true, free: []int{0, 2}, has: map[string]bool{"deck:squire": true}}
 	got := r.ChoiceOptions(api, 0, card, "destroyed")
-	want := []engine.ChoiceOption{
-		{ID: "attack:0", Label: "Tấn công, ô 1"}, {ID: "defense:0", Label: "Phòng thủ, ô 1"},
-		{ID: "attack:2", Label: "Tấn công, ô 3"}, {ID: "defense:2", Label: "Phòng thủ, ô 3"},
-		{ID: "skip", Label: "Bỏ qua"},
-	}
+	// WEB-023: one summon / skip step; the engine asks for the slot and the stance.
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Squire từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -445,10 +444,10 @@ func TestKnightsPageOptions(t *testing.T) {
 		t.Fatalf("offers %d on a full field", api.offers)
 	}
 	api = &recAPI{}
-	r.OnChoice(api, 0, card, "destroyed", "defense:2")
+	r.OnChoice(api, 0, card, "destroyed", "summon")
 	r.OnChoice(api, 0, card, "destroyed", "skip")
-	if !slices.Equal(api.summons, []string{"deck:squire:2:defense"}) {
-		t.Fatalf("summons %v", api.summons)
+	if !slices.Equal(api.placed, []string{"card:deck:squire:"}) {
+		t.Fatalf("placed %v", api.placed)
 	}
 }
 
@@ -468,13 +467,14 @@ func TestKnightsPageSummonsSquireFromDeck(t *testing.T) {
 		p.do(1, "attack:0:0")
 	}, func(g *engine.Game) bool { return handIndex(g, "squire") < 0 }) // the one Squire is in the deck
 	d := g.View(0).Decision
-	if d == nil || !d.Private || d.Decider != 0 || d.Card.ID != "knights_page" || len(d.Options) != 7 {
+	if d == nil || !d.Private || d.Decider != 0 || d.Card.ID != "knights_page" || len(d.Options) != 2 {
 		t.Fatalf("decision %+v", d)
 	}
 	if opp := g.View(1).Decision; opp == nil || len(opp.Options) != 0 {
 		t.Fatalf("the opponent sees %+v, want no options", opp)
 	}
-	evs := mustApply(t, g, 0, "choose:defense:0")
+	evs := mustApply(t, g, 0, "choose:summon")
+	evs = append(evs, answerPlace(t, g, 0, 0, engine.StanceDefense)...)
 	v := g.View(0)
 	if u := v.Me.Field[0]; u == nil || u.Card.ID != "squire" || u.Stance != engine.StanceDefense || l.text() != "" {
 		t.Fatalf("slot 0 %+v log %q", v.Me.Field[0], l.text())
@@ -648,7 +648,8 @@ func TestGoblinElderBesideTokenNotActivatable(t *testing.T) {
 		p.summon(1, "brute", 0)
 		p.do(1, "to_battle")
 		p.do(1, "attack:0:0")
-		p.do(0, "choose:attack:0")
+		p.do(0, "choose:summon")
+		p.place(0, 0, engine.StanceAttack)
 		p.do(1, "end_turn")
 		p.summon(0, "goblin_elder", 1)
 	}, always)

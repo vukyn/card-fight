@@ -127,10 +127,27 @@ type EffectAPI interface {
 	// private decision; nil elsewhere (EFX-055).
 	DeckCards(kind string) []Card
 	// Mill sends the first monster with id from the owner's deck to their graveyard (Xuống mộ fires);
-	// Search puts the first environment with id into their hand, shown to both. Each shuffles the
+	// Search puts the first environment with id at a random position of their hand, shown to both
+	// (the hand index only to the owner). Each shuffles the
 	// deck. Only in on_choice of a cast decision; anything else moves nothing and is an error.
 	Mill(id string) error
 	Search(id string) error
+	// DeckCount is the owner's own deck size; public, every hook (v33).
+	DeckCount() int
+	// RevealTop reveals the owner's top n cards (1..MaxReveal, at most the deck size) to both
+	// players, in place: one public reveal event per card, top first. Only in on_cast, and only
+	// while no reveal is active; anything else is an error wrapping ErrBadReveal and reveals
+	// nothing. After game over it does nothing. The reveal ends (a shuffle of the whole deck, then
+	// cleared) once no decision of the revealing card is left (v33).
+	RevealTop(n int) error
+	// Revealed lists the revealed cards still in place, by position at reveal time, in the choice
+	// hooks of a decision whose source card made the reveal; nil anywhere else (v33).
+	Revealed() []RevealedCard
+	// TakeRevealed moves the card revealed at pos to a random position of the owner's hand with a
+	// search event both seats see (its hand index only the owner). Only in on_choice of a cast
+	// decision of the revealing card, once per reveal; after game over it does nothing and answers
+	// nil; anything else is an error wrapping ErrBadReveal and moves nothing (v33).
+	TakeRevealed(pos int) error
 	// HandCount is the size of the owner's own hand. It is public, so every hook may read it.
 	HandCount() int
 	// FreeSlots lists p's empty field slots in ascending order.
@@ -162,6 +179,14 @@ type EffectAPI interface {
 	// that is no longer in the graveyard, a full or out-of-range slot or a bad stance is an
 	// error and moves nothing; another copy is never taken instead.
 	SummonSelf(slot int, stance Stance) error
+	// PlaceCard, PlaceSelf and PlaceToken are the short forms of SummonCard, SummonSelf and
+	// SummonToken (WEB-023): they queue a placement whose slot (then stance, unless given) the
+	// engine asks the owner for in public steps with no skip; the card leaves its zone only when
+	// it lands. They work where an offer may open (PlaceSelf: a from_graveyard activation or its
+	// on_choice); PlaceToken only on the owner's own field.
+	PlaceCard(zone Zone, id string, stance Stance) error
+	PlaceSelf(stance Stance) error
+	PlaceToken(p PlayerID, c Card, stance Stance) error
 	// CountOwnField counts the monsters and tokens on the owner's own field, either stance,
 	// that match; excludeSelf leaves out the unit running the hook. It works only inside OnField; elsewhere it returns 0.
 	CountOwnField(match Presence, excludeSelf bool) int
@@ -902,7 +927,7 @@ func (a effectAPI) OppField() []FieldUnit { return a.fieldUnits(other(a.owner)) 
 
 // fieldUnits lists p's field units for OwnField / OppField, only in the hooks those allow.
 func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
-	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate && a.hook != hookTrapGate && a.hook != hookTrap) || !validPlayer(a.owner) {
+	if (a.hook != hookOptions && a.hook != hookChoice && a.hook != hookGate && a.hook != hookCastGate && a.hook != hookTrapGate && a.hook != hookTrap && a.hook != hookCast) || !validPlayer(a.owner) {
 		return nil
 	}
 	var out []FieldUnit

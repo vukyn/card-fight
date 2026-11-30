@@ -5,3 +5,4 @@ export * from "./EffectsLayer";
 export * from "./DecisionDialog";
 export * from "./GraveyardDialog";
 export * from "./CoinToss";
+export * from "./RevealOverlay";

@@ -2,6 +2,8 @@ package engine
 
 import (
 	"errors"
+	"math/rand/v2"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -105,9 +107,61 @@ func TestSearchMovesEnvToHandPublicly(t *testing.T) {
 	if len(evs) != 2 || evs[0].Type != EvSearch || evs[1].Type != EvShuffle {
 		t.Fatalf("events %+v", evs)
 	}
-	// The opponent sees the searched card (owner decision 2026-11-28).
-	if v := ViewEvents(evs, 1); v[0].Card == nil || v[0].Card.ID != "env_z" {
+	// The opponent sees the searched card (owner decision 2026-11-28), not where it landed.
+	if v := ViewEvents(evs, 1); v[0].Card == nil || v[0].Card.ID != "env_z" || v[0].HandIdx != nil {
 		t.Fatalf("opponent's view of search: %+v", v[0])
+	}
+	if v := ViewEvents(evs, 0); v[0].HandIdx == nil || *v[0].HandIdx != hand {
+		t.Fatalf("owner's view of search: %+v", v[0])
+	}
+}
+
+// searchIdx searches env_z on a game seeded with seed whose owner holds n cards.
+func searchIdx(t *testing.T, seed uint64, n int) (idx int, hand, before []Card) {
+	t.Helper()
+	g := deckGame(t)
+	g.rng = rand.New(rand.NewPCG(seed, seed))
+	g.hands[0] = deckOf(n, 1, 1)
+	before = slices.Clone(g.hands[0])
+	start := len(g.log)
+	if err := privateChoice(g).Search("env_z"); err != nil {
+		t.Fatal(err)
+	}
+	e := g.log[start]
+	if e.Type != EvSearch || e.HandIdx == nil {
+		t.Fatalf("event %+v, want a search with a hand_idx", e)
+	}
+	return *e.HandIdx, g.hands[0], before
+}
+
+// EFX-021 precedent: the searched card is public, so it lands at a random position of the hand.
+func TestSearchInsertsAtHandIdxKeepingOrder(t *testing.T) {
+	landedBeforeEnd := false
+	for seed := uint64(1); seed <= 40; seed++ {
+		idx, hand, before := searchIdx(t, seed, 4)
+		if hand[idx].ID != "env_z" {
+			t.Fatalf("seed %d: hand %v idx %d", seed, ids(hand), idx)
+		}
+		rest := slices.Delete(slices.Clone(hand), idx, idx+1)
+		if !reflect.DeepEqual(rest, before) {
+			t.Fatalf("seed %d: order changed %v vs %v", seed, ids(rest), ids(before))
+		}
+		if idx < len(before) {
+			landedBeforeEnd = true
+		}
+	}
+	if !landedBeforeEnd {
+		t.Fatal("every search landed at the end")
+	}
+}
+
+func TestSearchIdxDeterministicPerSeed(t *testing.T) {
+	for seed := uint64(1); seed <= 10; seed++ {
+		a, _, _ := searchIdx(t, seed, 4)
+		b, _, _ := searchIdx(t, seed, 4)
+		if a != b {
+			t.Fatalf("seed %d: %d != %d", seed, a, b)
+		}
 	}
 }
 

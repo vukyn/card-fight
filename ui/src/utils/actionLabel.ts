@@ -36,6 +36,18 @@ export function actionLabel(a: Action, card?: Card): string {
 	}
 }
 
+/**
+ * The label of a summon in a hand card's menu, which stands for every summon of the card: the stance
+ * comes last (WEB-023), so it shows only the cost.
+ */
+export function summonEntryLabel(a: Action, card?: Card): string {
+	return `Summon${costSuffix(a, card)}`;
+}
+
+/** The label of one entry of a summon's stance pick (WEB-023). */
+export function stancePickLabel(a: Action): string {
+	return a.stance === "defense" ? "Phòng thủ" : "Tấn công";
+}
 
 function costSuffix(a: Action, card?: Card): string {
 	const parts: string[] = [];

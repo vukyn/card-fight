@@ -300,24 +300,26 @@ describe("cursor", () => {
 			return cursorReducer(state, "enter", ctx);
 		};
 
-		it("stance menu has one entry per stance", () => {
+		it("a hand card has one summon entry; the stance comes last (WEB-023)", () => {
 			const empty = SCENARIOS.fieldEmpty;
-			// Three empty slots, so six summons of card 0, but only two menu entries.
+			// Three empty slots, so six summons of card 0, but only one menu entry.
 			expect(empty.legal.filter((a) => a.type === "summon" && a.hand_idx === 0)).toHaveLength(6);
-			expect(actionsAt({ row: "hand", idx: 0 }, empty.legal).map((a) => a.stance)).toEqual(["attack", "defense"]);
-			const opened = cursorReducer(hand0, "enter", { view: empty.view, legal: empty.legal }).state;
-			expect(opened.mode.kind === "menu" && opened.mode.actions.map((a) => a.stance)).toEqual(["attack", "defense"]);
+			expect(actionsAt({ row: "hand", idx: 0 }, empty.legal).filter((a) => a.type === "summon")).toHaveLength(1);
 			// Discard (end phase) keeps one entry per card.
 			const end = SCENARIOS.myEndDiscard;
 			expect(actionsAt({ row: "hand", idx: 1 }, end.legal).map((a) => a.id)).toEqual(["discard:1"]);
 		});
 
-		it("single empty slot summons at once", () => {
+		it("a single empty slot goes straight to the stance pick", () => {
 			const s = SCENARIOS.myMain1;
 			const ctx = { view: s.view, legal: s.legal };
-			let state = cursorReducer({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } }, "enter", ctx).state;
-			state = cursorReducer(state, "down", ctx).state;
-			const out = cursorReducer(state, "enter", ctx);
+			const menu = cursorReducer({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } }, "enter", ctx).state;
+			const pick = cursorReducer(menu, "enter", ctx);
+			expect(pick.send).toBeUndefined();
+			expect(pick.state.mode.kind === "menu" && pick.state.mode.pick?.slot).toBe(2);
+			expect(toTableProps(pick.state).menu?.stancePick).toBe(true);
+			expect(pick.state.mode.kind === "menu" && pick.state.mode.actions.map((a) => a.stance)).toEqual(["attack", "defense"]);
+			const out = cursorReducer(cursorReducer(pick.state, "down", ctx).state, "enter", ctx);
 			expect(out.send).toBe("summon:1:2:defense");
 			expect(out.state).toEqual({ pos: { row: "hand", idx: 1 }, mode: { kind: "browse" } });
 		});
@@ -337,23 +339,29 @@ describe("cursor", () => {
 			expect(cursorReducer(state, "left", gapCtx).state.pos).toEqual({ row: "myField", idx: 0 });
 		});
 
-		it("enter in slot picking sends that slot's summon", () => {
-			let state = pickStance(0).state;
-			expect(cursorReducer(state, "enter", gapCtx).send).toBe("summon:0:0:attack");
-			state = cursorReducer(state, "right", gapCtx).state;
+		it("enter in slot picking opens that slot's stance pick", () => {
+			let state = cursorReducer(pickStance(0).state, "right", gapCtx).state;
+			const pick = cursorReducer(state, "enter", gapCtx);
+			expect(pick.send).toBeUndefined();
+			expect(pick.state.mode.kind === "menu" && pick.state.mode.actions.map((a) => a.id)).toEqual(["summon:0:2:attack", "summon:0:2:defense"]);
+			expect(cursorReducer(pick.state, "enter", gapCtx).send).toBe("summon:0:2:attack");
+			state = cursorReducer(pick.state, "down", gapCtx).state;
 			const out = cursorReducer(state, "enter", gapCtx);
-			expect(out.send).toBe("summon:0:2:attack");
+			expect(out.send).toBe("summon:0:2:defense");
 			expect(out.state).toEqual(hand0);
-			expect(cursorReducer(cursorReducer(pickStance(1).state, "right", gapCtx).state, "enter", gapCtx).send).toBe("summon:0:2:defense");
 		});
 
-		it("esc in slot picking returns to the stance menu", () => {
-			const picking = pickStance(1).state;
-			const back = cursorReducer(picking, "esc", gapCtx).state;
+		it("esc steps back: stance pick to slot step, slot step to the menu", () => {
+			const picking = cursorReducer(pickStance(0).state, "right", gapCtx).state;
+			const pick = cursorReducer(picking, "enter", gapCtx).state;
+			const backToSlot = cursorReducer(pick, "esc", gapCtx).state;
+			expect(backToSlot.mode.kind).toBe("slot");
+			expect(backToSlot.pos).toEqual({ row: "myField", idx: 2 });
+			const back = cursorReducer(backToSlot, "esc", gapCtx).state;
 			expect(back.pos).toEqual({ row: "hand", idx: 0 });
 			expect(back.mode.kind).toBe("menu");
 			if (back.mode.kind !== "menu") return;
-			expect(back.mode.actions[back.mode.focusedIdx].stance).toBe("defense");
+			expect(back.mode.actions[back.mode.focusedIdx].type).toBe("summon");
 			expect(cursorReducer(back, "esc", gapCtx).state).toEqual(hand0);
 			// V from the slot step remembers the hand card.
 			const viewing = cursorReducer(picking, "view", gapCtx).state;
@@ -362,7 +370,7 @@ describe("cursor", () => {
 
 		it("stale slot action is dropped", () => {
 			const picking = cursorReducer(pickStance(0).state, "right", gapCtx).state;
-			const legal = gap.legal.filter((a) => a.id !== "summon:0:2:attack");
+			const legal = gap.legal.filter((a) => !(a.type === "summon" && a.field_idx === 2));
 			const out = cursorReducer(picking, "enter", { view: gap.view, legal });
 			expect(out.send).toBeUndefined();
 			expect(out.state.mode.kind).toBe("browse");

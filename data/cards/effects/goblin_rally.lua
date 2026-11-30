@@ -1,6 +1,7 @@
 -- Goblin Rally (instant spell). Castable only with no monster of yours on the field. Cast: summon
 -- up to two Goblin-faction monsters (not a King or a Queen) from the deck, in defense, one per
--- private step (pick:1, then pick:2); each step may be skipped.
+-- private step (pick:1, then pick:2); each step may be skipped. The engine asks for each one's
+-- slot (owner decision 2026-11-30, WEB-023).
 -- The deck cannot be listed, only probed per id in a private step, so the ids live here; a test
 -- pins the list to every Goblin-faction monster of the pool except King and Queen.
 -- A step opens whenever a slot is free, even with no Goblin left in the deck (then only Bỏ qua),
@@ -36,9 +37,9 @@ end
 
 function on_choice(ctx, id)
   if id == "skip" then return end
-  local slot = ctx.free_slots(ctx.owner)[1]
-  ctx.summon_card("deck", id, slot, "defense")
-  if ctx.step == "pick:1" and #ctx.free_slots(ctx.owner) > 0 then
+  -- The placement is queued first, so it lands before pick:2 opens (and pick:2 sees the slot taken).
+  ctx.summon_card("deck", id, { stance = "defense" })
+  if ctx.step == "pick:1" then
     ctx.offer{ step = "pick:2", private = true }
   end
 end

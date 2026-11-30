@@ -110,7 +110,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
 							<Dialog.Title>
-								{shown && (summonWindow ? "Phản hồi Triệu hồi thường" : trapWindow ? "Phản hồi đòn tấn công" : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+								{shown && (summonWindow ? "Phản hồi Triệu hồi thường" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
 							</Dialog.Title>
 							{trapWindow && declare?.card && (
 								<Text data-declare fontSize="sm" color="panel.muted">

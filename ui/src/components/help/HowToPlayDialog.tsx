@@ -397,7 +397,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 						<>
 							Tối đa <b>1 lần mỗi lượt</b> (tính chung Main 1 và Main 2).
 						</>,
-						"Chọn một lá trên tay, chọn thế Tấn công hoặc Phòng thủ, rồi chọn một ô trống trên field, hoặc một ô vừa trống sau khi hiến tế.",
+						"Chọn một lá trên tay, chọn một ô trống trên field (hoặc một ô vừa trống sau khi hiến tế), rồi chọn thế Tấn công hoặc Phòng thủ. Còn đúng 1 ô thì đi thẳng tới bước chọn thế.",
 						"Field đủ 3 quái thì không summon được nữa, trừ lá có Hiến tế (hiến tế xong thì có ô trống).",
 						<>
 							Quái vừa summon ở thế Tấn công <b>đánh được ngay</b> trong lượt đó.
@@ -607,7 +607,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					</Text>
 					<Bullets
 						items={[
-							"Triệu hồi ĐB (Triệu hồi đặc biệt): hiệu ứng đưa quái lên field, chỉ khi còn ô trống; không dùng lượt summon, không trả giá, tấn công được ngay nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn.",
+							"Triệu hồi ĐB (Triệu hồi đặc biệt): hiệu ứng đưa quái lên field, chỉ khi còn ô trống; không dùng lượt summon, không trả giá, tấn công được ngay nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn. Hiệu ứng nào đưa quái lên cũng hỏi chọn ô trước (còn đúng 1 ô thì bỏ qua), rồi chọn thế (lá ghi sẵn thế thì bỏ qua); hai bước này công khai và không có Bỏ qua.",
 							"Triệu hồi thường: đưa quái từ tay lên field bằng lượt summon của lượt và trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.",
 							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
 							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
@@ -626,7 +626,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 					<SectionTitle>Hiệu ứng cần chọn</SectionTitle>
 					<Bullets
 						items={[
-							"Lựa chọn đến sau khi đòn đánh xong. Khi Slime bị phá, người sở hữu chọn ô và tư thế cho Baby Slime, hoặc chọn Bỏ qua.",
+							"Lựa chọn đến sau khi đòn đánh xong. Khi Slime bị phá, người sở hữu chọn Triệu hồi Baby Slime hoặc Bỏ qua, rồi chọn ô và thế cho nó.",
 							"Trong lúc ai đó đang chọn, không ai khác làm được gì, kể cả người đang có lượt.",
 							"Lựa chọn thường công khai: cả hai bên thấy ai đang chọn và đã chọn gì. Claude chọn thì bàn hiện Claude đang quyết định hiệu ứng.",
 							"Lựa chọn riêng tư: khi đối thủ chọn nguồn là lá trên tay, bạn chỉ thấy họ đang quyết định, không thấy các lựa chọn. Khi họ chọn xong, bạn thấy nhãn đã chọn.",
@@ -675,7 +675,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Treant: Mỗi lượt, hiến tế 1 quái khác của bạn rồi hồi HP bằng DEF in trên lá đó; chỉ kích hoạt được khi bạn có quái khác và HP chưa đầy. Chọn quái cần hiến tế hoặc bỏ qua. Hiến tế được cả token và quái Bất tử (Bất tử không cản hiến tế); token biến mất, quái thường vào mộ và Xuống mộ của nó chạy trước khi hồi.",
 							"Battle Mage: Mỗi lượt, gây 2 sát thương cho đối thủ, luôn trừ thẳng vào HP và có thể kết thúc trận; sau đó nó không thể tấn công nữa trong lượt đó (kể cả đòn đánh thêm). Chỉ dùng được khi nó chưa tấn công lượt đó, ở thế Tấn công hay Phòng thủ, kể cả lượt đầu.",
 							"Wolf Pup: Bị phá, bạn có thể Triệu hồi ĐB 1 Wolf Pup khác từ deck (chọn ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi deck không còn Wolf Pup, nên đối thủ không biết deck của bạn có hay không. Lấy từ deck thì deck được xáo lại. Bị hiến tế hay bị bỏ từ tay thì không kích hoạt.",
-							"Stone Golem: Bị phá, Triệu hồi ĐB 2 token \"Rubble\" (ATK 0 / DEF 2) ở thế Phòng thủ vào các ô trống thấp nhất (ô của Golem tính là trống). Bắt buộc, không có lựa chọn; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Rubble biến mất khi bị phá, như Baby Slime.",
+							"Stone Golem: Bị phá, Triệu hồi ĐB 2 token \"Rubble\" (ATK 0 / DEF 2) ở thế Phòng thủ; bạn chọn ô cho từng token (ô của Golem tính là trống, còn 1 ô thì lên ngay). Bắt buộc, không có Bỏ qua; còn 1 ô thì chỉ ra 1 token, hết ô thì không có gì. Rubble biến mất khi bị phá, như Baby Slime.",
 							"Dragon Matriarch (Rồng Mẹ, Hiến tế 1): Mỗi lượt, Triệu hồi ĐB 1 Dragon Egg từ tay hoặc deck ở thế Phòng thủ (chọn nguồn và ô, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi không có Egg, nên đối thủ không biết tay và deck của bạn. Chỉ kích hoạt được khi còn ô trống. Lấy từ deck thì deck được xáo lại.",
 							"Fire Dragonkin (Hoả Long Nhân): Tiêu diệt, gây 2 sát thương cho đối thủ, trừ thẳng vào HP. Không chạy khi đòn đánh đã kết thúc trận.",
 							"Goblin Elder (Goblin Già Làng): Mỗi lượt, hiến tế 1 quái Phe Goblin khác của bạn rồi rút 1 lá; chỉ kích hoạt được khi bạn có quái Phe Goblin khác (token không tính). Chọn quái hoặc bỏ qua. Xuống mộ của quái bị hiến tế chạy trước khi rút.",
@@ -693,9 +693,10 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Dragon Heart (Tim Rồng, lá Phép Dùng ngay): chọn 1 Dragon Whelp của bạn, +1 counter Trưởng thành. Chỉ dùng được khi có Dragon Whelp trên sân. Quyết định công khai, không có bỏ qua.",
 							"Dragon Tomb (Long Mộ, lá Phép Dùng ngay): trả 3 HP, rồi Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. Chỉ dùng được khi HP của bạn lớn hơn 3, mộ của bạn có quái Phe Rồng và còn ô trống. Hai bước công khai (chọn lá trong mộ, rồi ô và thế), không có bỏ qua.",
 							"Blood Resurrection (Huyết Tế Hồi Sinh, lá Phép Dùng ngay): trả 5 HP, Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái (lá thứ hai tuỳ chọn). Chỉ dùng được trong Main 1, khi HP của bạn lớn hơn 5, còn ô trống và mộ có quái hồi sinh được (lá Chỉ Triệu hồi thường thì không). Lượt này bạn không được vào Battle phase. Các bước đều công khai.",
+							"Fortune Reading (Bói Vận Mệnh, lá Phép Dùng ngay): lật 3 lá trên cùng deck của bạn cho cả hai người chơi xem, chọn công khai 1 lá lấy lên tay (hoặc Bỏ qua), rồi deck được xáo lại. Chỉ dùng được khi deck còn ít nhất 3 lá.",
 							"Declaration of War (Lời Tuyên Chiến, lá Phép Dùng ngay): chọn 1 quái Phe Hiệp sĩ của bạn, nó được tấn công thêm 1 lần trong lượt này. Chỉ dùng được khi có quái Phe Hiệp sĩ (token không tính) của bạn trên sân. Lựa chọn công khai, không có Bỏ qua. Dùng ở Main 1, trước battle.",
 							"Goblin Axe (Rìu Goblin, Trang bị Phe Goblin): quái được gắn +2 ATK. Chỉ gắn được cho quái Phe Goblin.",
-							"Goblin Rally (Hiệu Triệu Khẩn Cấp, lá Phép Dùng ngay): chỉ dùng được khi bạn không có quái nào trên sân. Tối đa hai bước riêng tư, mỗi bước chọn 1 quái Phe Goblin trong deck (trừ King, Queen), Triệu hồi ĐB ở thế Phòng thủ vào ô trống thấp nhất. Mỗi bước có thể Bỏ qua; bỏ qua bước đầu thì hiệu ứng kết thúc.",
+							"Goblin Rally (Hiệu Triệu Khẩn Cấp, lá Phép Dùng ngay): chỉ dùng được khi bạn không có quái nào trên sân. Tối đa hai bước riêng tư, mỗi bước chọn 1 quái Phe Goblin trong deck (trừ King, Queen), Triệu hồi ĐB ở thế Phòng thủ vào ô bạn chọn. Mỗi bước có thể Bỏ qua; bỏ qua bước đầu thì hiệu ứng kết thúc.",
 							"Knighting Ceremony (Lễ Phong Tước, lá Phép Dùng ngay): chọn Thiện hoặc Ác cho 1 Squire của bạn, +1 counter đó. Chỉ dùng được khi có Squire trên sân. Quyết định công khai, không có bỏ qua.",
 							"Baby Goblin (Goblin Con): Khi được Triệu hồi thường, Triệu hồi ĐB 1 Baby Goblin khác từ tay hoặc deck (chọn nguồn, ô và thế, hoặc Bỏ qua). Bước chọn là riêng tư và luôn mở khi còn ô trống, kể cả khi không còn Baby Goblin nào. Baby Goblin được đưa vào bằng Triệu hồi ĐB thì không kích hoạt tiếp.",
 							"Goblin Drummer (Goblin Đánh Trống): Đầu lượt, gây 1 sát thương cho đối thủ, trừ thẳng vào HP và có thể kết thúc ván. Đầu lượt kích hoạt tự động ở đầu lượt của người sở hữu, sau khi rút bài và trước Main 1, khi quái còn trên field.",

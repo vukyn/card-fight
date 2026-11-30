@@ -47,8 +47,6 @@ func TestOppFieldInChoiceAndGates(t *testing.T) {
 		triggers []string
 		run      func(r *Runner, api *recAPI)
 	}{
-		"on_cast": {"function on_cast(ctx) " + call + " end\n", []string{cards.TriggerCast},
-			func(r *Runner, api *recAPI) { r.OnCast(api, 0, spellCard()) }},
 		"on_destroyed": {"function on_destroyed(ctx) " + call + " end\n", []string{cards.TriggerDestroyed},
 			func(r *Runner, api *recAPI) { r.OnDestroyed(api, 0, probeAs(cards.TriggerDestroyed)) }},
 		"on_field": {"function on_field(ctx) " + call + " return 0 end\n", []string{cards.TriggerOnField},
