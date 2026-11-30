@@ -8,9 +8,11 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/kuery/text"
 )
 
 // AGT-015: the masker must produce exactly what maskCards produced before it. maskCardsReference
@@ -95,7 +97,7 @@ func maskCardsReference(text string, hidden, public, forced []engine.Card, names
 func refViNames(cards []engine.Card, namesVI map[string]string) map[string]bool {
 	out := map[string]bool{}
 	for _, c := range cards {
-		if n := string(foldRunes(strings.TrimSpace(namesVI[c.ID]))); n != "" {
+		if n := string(refFoldRunes(strings.TrimSpace(namesVI[c.ID]))); n != "" {
 			out[n] = true
 		}
 	}
@@ -116,7 +118,7 @@ func refPublicVISpans(in string, public, forced []engine.Card, namesVI map[strin
 		}
 	}
 	slices.SortFunc(names, viLonger)
-	orig, folded := []rune(in), foldRunes(in)
+	orig, folded := []rune(in), refFoldRunes(in)
 	blocked := make([]bool, len(orig))
 	var spans [][2]int
 	for _, n := range names {
@@ -150,7 +152,7 @@ func refMaskVietnamese(in string, hidden, public, forced []engine.Card, namesVI 
 	if len(targets) == 0 {
 		return in
 	}
-	orig, folded := []rune(in), foldRunes(in)
+	orig, folded := []rune(in), refFoldRunes(in)
 	blocked := make([]bool, len(orig))
 	viBlock(blocked, refPublicVISpans(in, public, forced, namesVI))
 	slices.SortFunc(targets, viLonger)
@@ -291,5 +293,59 @@ func TestMaskerMatchesOnEdgeCases(t *testing.T) {
 				t.Errorf("state %d, text %q:\n got  %q\n want %q", si, text, got, want)
 			}
 		}
+	}
+}
+
+// refFoldRunes is the frozen pre-AGT-015 foldRunes: one rune at a time through FoldVN.
+func refFoldRunes(s string) []rune {
+	out := make([]rune, 0, len(s))
+	for _, r := range s {
+		if f := []rune(text.FoldVN(string(r))); len(f) == 1 {
+			out = append(out, f[0])
+		} else {
+			out = append(out, unicode.ToLower(r))
+		}
+	}
+	return out
+}
+
+// TestMaskerFoldsInsideTokens: Go's (?i) matches U+017F as s and U+212A as k inside a name, so the
+// shortcuts must not skip such a text. Expected outputs are asserted, not only equality.
+func TestMaskerFoldsInsideTokens(t *testing.T) {
+	kess := engine.Card{ID: "kess", Name: "Kess Sky"}
+	bakk := engine.Card{ID: "bakk", Name: "Bakk"}
+	cases := []struct {
+		hidden engine.Card
+		text   string
+		want   string
+	}{
+		{kess, "keſs sky", HiddenMark},
+		{kess, "Keſs", HiddenMark},
+		{kess, "the keſs ſky", "the " + HiddenMark},
+		{kess, "KEſS SKY", HiddenMark},
+		{bakk, "baKK", HiddenMark},
+		{bakk, "a baKK b", "a " + HiddenMark + " b"},
+	}
+	for _, c := range cases {
+		hidden := []engine.Card{c.hidden}
+		if ref := maskCardsReference(c.text, hidden, nil, nil, nil); ref != c.want {
+			t.Errorf("%q: reference gives %q, test expects %q", c.text, ref, c.want)
+		}
+		if got := maskCards(c.text, hidden, nil, nil, nil); got != c.want {
+			t.Errorf("%q: got %q, want %q", c.text, got, c.want)
+		}
+	}
+}
+
+// TestMaskCardsPublicNamesOrder pins the new output where the old one depended on map order:
+// hidden "King", public "Baby Slime" and "Slime King". The old code gave "baby slime [lá ẩn]" or
+// "baby slime king" depending on which public name it set aside first; the masker sets them aside
+// in sorted order, one of those two outcomes.
+func TestMaskCardsPublicNamesOrder(t *testing.T) {
+	hidden := []engine.Card{{ID: "king", Name: "King"}}
+	public := []engine.Card{{ID: "baby_slime", Name: "Baby Slime"}, {ID: "slime_king", Name: "Slime King"}}
+	got := maskCards("baby slime king", hidden, public, nil, nil)
+	if got != "baby slime [lá ẩn]" {
+		t.Fatalf("got %q", got)
 	}
 }

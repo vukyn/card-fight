@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"unicode"
 	"unicode/utf8"
 
@@ -385,20 +384,35 @@ func foldRunes(s string) []rune {
 	return out
 }
 
-// foldCache memoises foldRune: folding a rune goes through a string and allocates, and the same
-// few runes recur in every text (AGT-015).
-var foldCache sync.Map // rune -> rune
+// foldLow and foldMid are fixed tables of foldRuneSlow for the runes texts really hold: Basic
+// Latin through Latin Extended-B (U+0000-U+024F) and Latin Extended Additional (U+1E00-U+1EFF,
+// the Vietnamese letters). They are built once at start-up and never written again; any other
+// rune folds the slow way.
+var foldLow, foldMid = buildFoldTable(0, 0x250), buildFoldTable(0x1E00, 0x1F00)
+
+func buildFoldTable(from, to rune) []rune {
+	t := make([]rune, to-from)
+	for r := from; r < to; r++ {
+		t[r-from] = foldRuneSlow(r)
+	}
+	return t
+}
 
 func foldRune(r rune) rune {
-	if v, ok := foldCache.Load(r); ok {
-		return v.(rune)
+	switch {
+	case r >= 0 && r < 0x250:
+		return foldLow[r]
+	case r >= 0x1E00 && r < 0x1F00:
+		return foldMid[r-0x1E00]
 	}
-	folded := unicode.ToLower(r)
+	return foldRuneSlow(r)
+}
+
+func foldRuneSlow(r rune) rune {
 	if f := []rune(text.FoldVN(string(r))); len(f) == 1 {
-		folded = f[0]
+		return f[0]
 	}
-	foldCache.Store(r, folded)
-	return folded
+	return unicode.ToLower(r)
 }
 
 func isWordRune(r rune) bool {
@@ -500,6 +514,7 @@ func (m *Match) currentMaskLocked() func(text string, forced []engine.Card) stri
 				key.WriteString(c.ID + "\x00")
 			}
 		}
+		// The key is the ids only: it relies on a card id fixing its name in the card data.
 		k := maskers[key.String()]
 		if k == nil {
 			k = newMasker(hidden, public, still, namesVI)
