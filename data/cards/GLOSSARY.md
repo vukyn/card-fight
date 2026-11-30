@@ -108,3 +108,5 @@ Vietnamese one, not a summary.
 | `growth` | Trưởng thành | Growth |
 | `good` | Thiện | Good |
 | `evil` | Ác | Evil |
+| `bolt` | Lẫy | Bolt |
+| `elixir` | Kim Đan | Elixir |

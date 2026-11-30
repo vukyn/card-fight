@@ -265,7 +265,7 @@ func TestBoostRefused(t *testing.T) {
 		"negative":    api.Boost(0, -1, 3, g.turn),
 		"past turn":   api.Boost(0, 1, 0, g.turn-1),
 		"wrong hook":  castAPI(g, hookActivate, TriggerCast).Boost(0, 1, 0, g.turn),
-		"wrong trig":  castAPI(g, hookChoice, TriggerPerTurn).Boost(0, 1, 0, g.turn),
+		"wrong trig":  castAPI(g, hookChoice, TriggerTurnEnd).Boost(0, 1, 0, g.turn), // per_turn is allowed since EFX-062
 		"stance hook": castAPI(g, hookChoice, TriggerPerTurn).SetStanceDefense(0),
 	} {
 		if !errors.Is(err, ErrBadBoost) {

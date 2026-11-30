@@ -99,8 +99,8 @@ func (g *Game) attacksLocked(p PlayerID) bool {
 
 // continuousUpkeep runs p's continuous spells at p's End phase, in ascending zone order: each
 // pays its HP upkeep (cost event) when p's HP is above it, else it is destroyed ("upkeep") with no
-// HP lost and no tick; a paid one ticks down and goes to the graveyard at 0 ("expired"). Game over
-// stops it.
+// HP lost and no tick; a paid one ticks down and goes to the graveyard at 0 ("expired"), unless its
+// card has no turns (EFX-062: it never expires). Game over stops it.
 func (g *Game) continuousUpkeep(p PlayerID) {
 	for z, s := range g.spells[p] {
 		if g.over {
@@ -117,6 +117,9 @@ func (g *Game) continuousUpkeep(p PlayerID) {
 			g.hp[p] -= cost
 			c := s.Card
 			g.emit(Event{Player: p, Type: EvCost, Card: &c, Amount: cost, Detail: "upkeep", Zone: strconv.Itoa(z)})
+		}
+		if s.Card.Continuous.Turns == 0 {
+			continue // no turns: it never expires (EFX-062)
 		}
 		s.TurnsLeft--
 		if s.TurnsLeft <= 0 {
@@ -234,8 +237,12 @@ func (g *Game) destroyByEffect(p PlayerID, slot int) bool {
 
 // fieldCastActions lists the casts of hand card h, an equip or environment spell: an
 // environment is always "cast:<h>"; an equip is "cast:<h>:<slot>" for each of p's monsters
-// while a Phép/Bẫy slot is free.
+// while a Phép/Bẫy slot is free. A one-per-field card (EFX-062) lists nothing while p's own zones
+// hold its id.
 func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
+	if g.onePerFieldBlocked(p, c) {
+		return nil
+	}
 	switch c.Spell {
 	case SpellEnvironment:
 		a := newAction(fmt.Sprintf("cast:%d", h), ActCast)
@@ -271,7 +278,7 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 // when the link resolves. An equip or continuous spell reserves p's lowest free Phép/Bẫy slot at
 // once (Pending: it grants nothing yet); on resolution the equip attaches to the monster in
 // act.FieldIdx if that same unit is still there (else it is destroyed, "no_target") and the
-// continuous spell starts its turns. An environment reserves nothing: on resolution it takes p's
+// continuous spell starts its turns and gets its starting zone counters (EFX-062). An environment reserves nothing: on resolution it takes p's
 // zone and the environment already there goes to the graveyard (destroy event). A negated field
 // spell leaves for the graveyard with a destroy event "negated". No script runs.
 func (g *Game) castField(p PlayerID, act *Action, c Card) {
@@ -309,6 +316,7 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 			l.resolve = func(g *Game) {
 				if g.spells[p][z] == slot {
 					slot.Pending, slot.TurnsLeft = false, c.Continuous.Turns
+					g.startZoneCounters(p, z, slot)
 				}
 			}
 		}

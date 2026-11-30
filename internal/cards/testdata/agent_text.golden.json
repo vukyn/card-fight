@@ -1318,6 +1318,14 @@
     {
       "id": "evil",
       "label": "Evil"
+    },
+    {
+      "id": "bolt",
+      "label": "Bolt"
+    },
+    {
+      "id": "elixir",
+      "label": "Elixir"
     }
   ]
 }

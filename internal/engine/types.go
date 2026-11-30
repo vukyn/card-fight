@@ -61,6 +61,12 @@ type Card struct {
 	Environment EnvStats `json:"environment,omitzero"`
 	// Continuous is the data of a continuous (Liên tục) spell (RUL-015); zero on every other card.
 	Continuous ContinuousStats `json:"continuous,omitzero"`
+	// OnePerField (EFX-062) keeps the card from being cast while its caster's own zones already hold
+	// a card with the same id.
+	OnePerField bool `json:"one_per_field,omitempty"`
+	// CountersStart (EFX-062) is the counters, by kind, a continuous spell's zone gets when the spell
+	// lands; nil on every other card.
+	CountersStart map[string]int `json:"counters_start,omitempty"`
 }
 
 // ContinuousStats is the data of a continuous spell: how many of its owner's turns it lives
@@ -319,6 +325,15 @@ type SpellSlot struct {
 	// Pending marks a field spell whose cast is a link still in the chain (RUL-018): it holds the
 	// zone but grants nothing (EquipTo -1, no lock, no upkeep) until the link resolves.
 	Pending bool `json:"pending,omitempty"`
+	// Counters holds a continuous spell's zone counters by kind (EFX-062), each 1..counterMax(kind).
+	// They belong to the slot, so they are lost when the spell leaves. Public.
+	Counters map[string]int `json:"-"`
+	// CounterView lists the zone counters in CounterKinds order, set only on view copies (Game.side);
+	// omitted when the zone has none.
+	CounterView []UnitCounter `json:"counters,omitempty"`
+	// Activated marks a zone whose Mỗi lượt (per_turn) effect was activated this turn (EFX-062); reset
+	// at its owner's turn start and gone with the slot when the spell leaves.
+	Activated bool `json:"activated,omitempty"`
 }
 
 type Unit struct {
@@ -376,19 +391,39 @@ type Unit struct {
 	CounterView []UnitCounter `json:"counters,omitempty"`
 }
 
-// CounterKind is one kind of counter a unit can carry; LabelEN is the English twin of Label
-// (data/cards/GLOSSARY.md). Views carry LabelEN (the agent reads English, AGT-016); the UI maps back by kind id.
+// CounterKind is one kind of counter a unit or a continuous spell's zone can carry; LabelEN is the
+// English twin of Label (data/cards/GLOSSARY.md). Views carry LabelEN (the agent reads English,
+// AGT-016); the UI maps back by kind id. Max caps how many of the kind one unit or zone carries
+// (EFX-062: each kind has its own).
 type CounterKind struct {
 	ID      string
 	Label   string
 	LabelEN string
+	Max     int
 }
 
 // CounterKinds lists every counter kind, in the order views show them.
-var CounterKinds = []CounterKind{{"growth", "Trưởng thành", "Growth"}, {"good", "Thiện", "Good"}, {"evil", "Ác", "Evil"}}
+var CounterKinds = []CounterKind{
+	{"growth", "Trưởng thành", "Growth", MaxCounters},
+	{"good", "Thiện", "Good", MaxCounters},
+	{"evil", "Ác", "Evil", MaxCounters},
+	{"bolt", "Lẫy", "Bolt", 5},
+	{"elixir", "Kim Đan", "Elixir", 3},
+}
 
-// MaxCounters caps how many counters of one kind a unit can carry.
+// MaxCounters is the cap of the unit counter kinds (growth, good, evil); see counterMax for the
+// cap of any kind.
 const MaxCounters = 2
+
+// counterMax is the cap of kind, 0 for an unknown kind.
+func counterMax(kind string) int {
+	for _, k := range CounterKinds {
+		if k.ID == kind {
+			return k.Max
+		}
+	}
+	return 0
+}
 
 // UnitCounter is one counter kind on a unit, as views show it.
 type UnitCounter struct {

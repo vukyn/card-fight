@@ -14,7 +14,7 @@ func TestCountersRoute(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(resp.Body)
-	want := `[{"id":"growth","label":"Trưởng thành","label_en":"Growth"},{"id":"good","label":"Thiện","label_en":"Good"},{"id":"evil","label":"Ác","label_en":"Evil"}]`
+	want := `[{"id":"growth","label":"Trưởng thành","label_en":"Growth"},{"id":"good","label":"Thiện","label_en":"Good"},{"id":"evil","label":"Ác","label_en":"Evil"},{"id":"bolt","label":"Lẫy","label_en":"Bolt"},{"id":"elixir","label":"Kim Đan","label_en":"Elixir"}]`
 	if resp.StatusCode != http.StatusOK || string(body) != want+"\n" && string(body) != want {
 		t.Fatalf("status=%d body=%s", resp.StatusCode, body)
 	}

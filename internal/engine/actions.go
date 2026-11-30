@@ -18,7 +18,7 @@ const (
 	ActEndTurn      ActionType = "end_turn"
 	ActDiscard      ActionType = "discard"
 	ActChoose       ActionType = "choose" // answers the open decision; id "choose:<option id>"
-	// ActActivate activates a Mỗi lượt or Dưới mộ effect: "activate:field:<slot>", "activate:grave:<idx>" or "activate:env".
+	// ActActivate activates a Mỗi lượt or Dưới mộ effect: "activate:field:<slot>", "activate:grave:<idx>", "activate:env" or "activate:zone:<n>" (a continuous spell, EFX-062).
 	ActActivate ActionType = "activate"
 	// ActOrder is the coin-toss winner's choice in the setup phase: "order:first" or "order:second".
 	ActOrder ActionType = "order"
@@ -97,8 +97,8 @@ func (g *Game) mainActions(p PlayerID) []Action {
 	return append(acts, g.setActions(p)...)
 }
 
-// activateActions lists the effects p may activate: field monsters with trigger per_turn not
-// yet activated, in slot order, then graveyard cards with trigger from_graveyard whose index
+// activateActions lists the effects p may activate: the environment, the continuous spells in
+// zone order (EFX-062), field monsters with trigger per_turn not yet activated, in slot order, then graveyard cards with trigger from_graveyard whose index
 // was not used this turn, in index order. Only with effects on and no decision open or
 // queued; tokens never activate. No summon is used and nothing is paid.
 func (g *Game) activateActions(p PlayerID) []Action {
@@ -109,6 +109,7 @@ func (g *Game) activateActions(p PlayerID) []Action {
 	if g.envActivatable(p) {
 		acts = append(acts, newAction("activate:env", ActActivate))
 	}
+	acts = append(acts, g.zoneActions(p)...)
 	for i, u := range g.fields[p] {
 		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) || !g.gateOpen(p, i, u) {
 			continue
@@ -162,6 +163,10 @@ func (g *Game) activatable(c Card, trigger string) bool {
 // resolves it emits effect and calls OnActivate; a negated one runs nothing and keeps the mark.
 // A graveyard card stays where it is.
 func (g *Game) activate(p PlayerID, act *Action) {
+	if z, ok := zoneOfAction(act.ID); ok {
+		g.activateZone(p, z)
+		return
+	}
 	if act.ID == "activate:env" {
 		// The environment has no unit: slot -1, no unit, so unit-bound API calls refuse.
 		g.envUsed[p] = true
@@ -608,6 +613,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.decision = nil
 	g.decisionSrc = nil
 	g.decisionGrave = nil
+	g.decisionZone = nil
 	g.pendingAttack = nil
 	g.pendingSummon = nil
 	g.pendingBattleDestroy = nil
