@@ -189,6 +189,8 @@ export interface SideView {
 export interface ChoiceOption {
   id: string;
   label: string;
+  /** The card id this option names (a catalogue or token id); absent on Bỏ qua, step labels and a face-down card. */
+  card?: string;
 }
 
 /** A choice a card effect asked a player to make. Public: both seats see the same one. */
