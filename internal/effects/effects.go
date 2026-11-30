@@ -52,6 +52,7 @@ const (
 	// unit may activate now. It is read-only: only counter works there.
 	hookGate     = "can_activate"
 	hookCast     = "on_cast"    // an instant spell's cast
+	hookCost     = "cost"       // optional: pays an activation's or cast's cost before its link (RUL-018); false stops the link
 	hookCastGate = "can_cast"   // optional, read-only gate on casting an instant spell
 	hookTrap     = "on_trigger" // a set trap's answer to an attack; returns its modifier; read-only
 	hookHeal     = "on_heal"    // Khi hồi máu: runs after the owner healed; may only damage
@@ -222,6 +223,11 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if err != nil {
 		return err
 	}
+	if hasCost, err := definesCost(proto); err != nil {
+		return err
+	} else if hasCost && !slices.Contains(triggers, cards.TriggerPerTurn) && !slices.Contains(triggers, cards.TriggerFromGraveyard) && !slices.Contains(triggers, cards.TriggerCast) {
+		return fmt.Errorf("script defines %s but the card lists no %s, %s or %s effect", hookCost, cards.TriggerPerTurn, cards.TriggerFromGraveyard, cards.TriggerCast)
+	}
 	if gate && !slices.Contains(triggers, cards.TriggerPerTurn) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookGate, cards.TriggerPerTurn)
 	}
@@ -260,6 +266,17 @@ func triggerHooksDefined(proto *lua.FunctionProto) ([]string, bool, bool, bool, 
 	_, castGate := L.GetGlobal(hookCastGate).(*lua.LFunction)
 	_, trapGate := L.GetGlobal(hookTrapGate).(*lua.LFunction)
 	return definedTriggerHooks(L), gate, castGate, trapGate, nil
+}
+
+// definesCost reports whether the script defines the cost hook.
+func definesCost(proto *lua.FunctionProto) (bool, error) {
+	L, cancel := start(proto)
+	defer cancel()
+	if err := L.PCall(0, 0, nil); err != nil {
+		return false, err
+	}
+	_, ok := L.GetGlobal(hookCost).(*lua.LFunction)
+	return ok, nil
 }
 
 // definedTriggerHooks lists the trigger hooks the script defines.
@@ -303,7 +320,7 @@ func checkHooks(proto *lua.FunctionProto) error {
 	if err != nil {
 		return err
 	}
-	for _, gate := range []string{hookGate, hookCastGate, hookTrapGate} {
+	for _, gate := range []string{hookGate, hookCastGate, hookTrapGate, hookCost} {
 		if v := L.GetGlobal(gate); v != lua.LNil {
 			if _, isFn := v.(*lua.LFunction); !isFn {
 				return fmt.Errorf("%s must be a function", gate)
@@ -611,6 +628,37 @@ func (r *Runner) OnCast(api engine.EffectAPI, owner engine.PlayerID, card engine
 		return []lua.LValue{newCtx(L, r.tokens, hookCast, cards.TriggerCast, api, owner, card)}
 	}, nil))
 }
+
+// Cost runs the card's cost hook for the trigger that started an activation or a cast
+// (engine.CostEffects, RUL-018). True when the script has no cost, or it ran and did not return
+// false; false on a script error, the budget or an explicit `return false`, which stops the link
+// (a plain false is no error and logs nothing). Only pay_hp, sacrifice_self, end_attacks and
+// skip_battle act there, plus the read-only getters.
+func (r *Runner) Cost(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, trigger string) bool {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return true
+	}
+	proceed := true
+	err := r.call(s, hookCost, 1, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.tokens, hookCost, trigger, api, owner, card)}
+	}, func(L *lua.LState) error {
+		if v, isBool := L.Get(-1).(lua.LBool); isBool && !bool(v) {
+			proceed = false
+		}
+		return nil
+	})
+	if errors.Is(err, errNoHook) {
+		return true
+	}
+	if err != nil {
+		r.logErr(card, s, hookCost, err)
+		return false
+	}
+	return proceed
+}
+
+var _ engine.CostEffects = (*Runner)(nil)
 
 // CanCast runs the spell's can_cast hook, the gate of its cast (engine.CastGate); a spell
 // without one may always be cast. The hook must return a boolean; any other result, a script

@@ -196,7 +196,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("trigger", lua.LString(trigger))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
-		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
+		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {
 			L.RaiseError("draw is not allowed in %s", shown)
 		}
 		p := intArg(L, "draw", 1, "player", 0, 1)
@@ -390,7 +390,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 			return 0
 		}
 		argCount(L, "summon_token(player, slot, stance, {id})", 4)
-		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal {
+		if hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {
 			L.RaiseError("summon_token is not allowed in %s", shown)
 		}
 		p := intArg(L, "summon_token", 1, "player", 0, 1)
@@ -536,8 +536,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("pay_hp", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "pay_hp(n)", 1)
-		if hook != hookActivate && hook != hookCast && !(hook == hookChoice && trigger == cards.TriggerCast) {
-			L.RaiseError("pay_hp is only allowed in %s, %s or %s of a cast, not in %s (trigger %s)", hookActivate, hookCast, hookChoice, shown, trigger)
+		if hook != hookActivate && hook != hookCast && hook != hookCost && !(hook == hookChoice && trigger == cards.TriggerCast) {
+			L.RaiseError("pay_hp is only allowed in %s, %s, %s or %s of a cast, not in %s (trigger %s)", hookActivate, hookCast, hookCost, hookChoice, shown, trigger)
 		}
 		n := intArg(L, "pay_hp", 1, "n", 1, maxHPPayment)
 		if err := api.PayHP(n); err != nil {
@@ -597,7 +597,7 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	}))
 	ctx.RawSetString("end_attacks", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "end_attacks()", 0)
-		if hook != hookActivate || trigger != cards.TriggerPerTurn {
+		if (hook != hookActivate && hook != hookCost) || trigger != cards.TriggerPerTurn {
 			L.RaiseError("end_attacks is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, shown, trigger)
 		}
 		if err := api.EndAttacks(); err != nil {
@@ -619,8 +619,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	// skip_battle() (v32): only in on_cast; the caster has no Battle phase this turn.
 	ctx.RawSetString("skip_battle", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "skip_battle()", 0)
-		if hook != hookCast {
-			L.RaiseError("skip_battle is only allowed in %s, not in %s", hookCast, shown)
+		if hook != hookCast && !(hook == hookCost && trigger == cards.TriggerCast) {
+			L.RaiseError("skip_battle is only allowed in %s or the %s of a cast, not in %s (trigger %s)", hookCast, hookCost, shown, trigger)
 		}
 		if err := api.SkipBattle(); err != nil {
 			L.RaiseError("skip_battle: %v", err)
@@ -751,8 +751,8 @@ func newCtx(L *lua.LState, tokens map[string]cards.Token, hook, trigger string, 
 	ctx.RawSetString("sacrifice_self", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice_self()", 0)
 		// on_activate as per_turn too (EFX-055, Wandering Scholar): the source is on the field.
-		if hook != hookChoice && (hook != hookActivate || trigger != cards.TriggerPerTurn) {
-			L.RaiseError("sacrifice_self is only allowed in %s or a per_turn %s, not in %s", hookChoice, hookActivate, shown)
+		if hook != hookChoice && ((hook != hookActivate && hook != hookCost) || trigger != cards.TriggerPerTurn) {
+			L.RaiseError("sacrifice_self is only allowed in %s or a per_turn %s or %s, not in %s", hookChoice, hookActivate, hookCost, shown)
 		}
 		if err := api.SacrificeSelf(); err != nil {
 			L.RaiseError("sacrifice_self: %v", err)

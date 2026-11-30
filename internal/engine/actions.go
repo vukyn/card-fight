@@ -167,6 +167,9 @@ func (g *Game) activate(p PlayerID, act *Action) {
 		g.envUsed[p] = true
 		c := *g.envs[p]
 		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Zone: ZoneEnv})
+		if !g.payCost(p, c, -1, nil, TriggerPerTurn, nil) {
+			return
+		}
 		g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerPerTurn, slot: -1, zone: -1, resolve: func(g *Game) {
 			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
 			g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
@@ -178,6 +181,9 @@ func (g *Game) activate(p PlayerID, act *Action) {
 		u.Activated = true
 		c, s := u.Card, act.FieldIdx
 		g.emit(Event{Player: p, Type: EvActivate, Card: &c, Slot: &s})
+		if !g.payCost(p, c, s, u, TriggerPerTurn, nil) {
+			return
+		}
 		g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerPerTurn, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
 			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerPerTurn})
 			g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: s, unit: u, trigger: TriggerPerTurn}, p, c, TriggerPerTurn)
@@ -195,6 +201,9 @@ func (g *Game) activate(p PlayerID, act *Action) {
 	gs := &graveSource{owner: p, idx: act.GraveIdx, card: c}
 	g.graveSrcs = append(g.liveGraveSrcs(), gs)
 	g.emit(Event{Player: p, Type: EvActivate, Card: &c, Detail: fmt.Sprintf("grave:%d", act.GraveIdx)})
+	if !g.payCost(p, c, -1, nil, TriggerFromGraveyard, gs) {
+		return
+	}
 	g.startChain(&link{kind: linkActivate, controller: p, card: c, trigger: TriggerFromGraveyard, slot: -1, zone: -1, grave: gs, resolve: func(g *Game) {
 		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerFromGraveyard})
 		g.effects.OnActivate(effectAPI{g: g, hook: hookActivate, owner: p, card: c, slot: -1, trigger: TriggerFromGraveyard, grave: gs}, p, c, TriggerFromGraveyard)

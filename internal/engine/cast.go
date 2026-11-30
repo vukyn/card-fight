@@ -57,6 +57,10 @@ func (g *Game) cast(p PlayerID, act *Action) {
 		return
 	}
 	g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell})
+	if !g.payCost(p, c, -1, nil, TriggerCast, nil) {
+		g.toGraveyard(p, c) // no link: the spell is spent and goes to the graveyard
+		return
+	}
 	g.startChain(&link{kind: linkCast, controller: p, card: c, trigger: TriggerCast, slot: -1, zone: -1,
 		resolve: func(g *Game) {
 			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerCast})

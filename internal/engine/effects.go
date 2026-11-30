@@ -291,6 +291,15 @@ type FieldEffects interface {
 	OnField(api EffectAPI, owner PlayerID, card Card) FieldBonus
 }
 
+// CostEffects is implemented by an Effects that runs a cost hook (RUL-018). The engine
+// type-asserts it; without it every activation and cast links at once.
+type CostEffects interface {
+	// Cost pays the cost of an activation or cast after its activate / cast event and before its
+	// link is built, for the trigger that started it. False stops the link: nothing resolves and the
+	// mark of an activation stays used, as after a script error. A card without a cost hook returns true.
+	Cost(api EffectAPI, owner PlayerID, card Card, trigger string) bool
+}
+
 // HealEffects is implemented by an Effects that runs Khi hồi máu (heal) effects. The engine
 // type-asserts it; without it no heal effect event is logged and no hook runs.
 type HealEffects interface {
@@ -462,6 +471,7 @@ const (
 	hookSummoned                  // a normal summon's trigger: may draw, summon tokens, heal, damage and offer
 	hookHeal                      // a monster's reaction to its owner's healing: may only Damage; Heal is refused (loop guard)
 	hookTurnStart                 // Đầu lượt (EFX-050): the powers of hookTurnEnd (draw, summon tokens, add counters to its own unit, heal, damage); no offer
+	hookCost                      // an effect's cost, paid before its link (RUL-018): may pay HP (PayHP), sacrifice itself (SacrificeSelf), end its attacks (EndAttacks), skip the battle (SkipBattle, a cast) and read; nothing else acts
 )
 
 // effectAPI is the EffectAPI handed to one hook call, with the card that runs it. For a
@@ -509,7 +519,7 @@ type selfSource struct {
 func validPlayer(p PlayerID) bool { return p == 0 || p == 1 }
 
 func (a effectAPI) Draw(p PlayerID, n int) int {
-	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate || a.hook == hookTrap || a.hook == hookTrapGate || a.hook == hookHeal {
+	if !validPlayer(p) || a.hook == hookOptions || a.hook == hookField || a.hook == hookGate || a.hook == hookAttack || a.hook == hookCastGate || a.hook == hookTrap || a.hook == hookTrapGate || a.hook == hookHeal || a.hook == hookCost {
 		return 0
 	}
 	n = min(max(n, 0), maxEffectDraw)
@@ -650,8 +660,8 @@ var ErrBadSkipBattle = errors.New("bad skip_battle")
 func (a effectAPI) SkipBattle() error {
 	g := a.g
 	switch {
-	case a.hook != hookCast:
-		return fmt.Errorf("%w: only allowed in on_cast", ErrBadSkipBattle)
+	case a.hook != hookCast && !(a.hook == hookCost && a.trigger == TriggerCast):
+		return fmt.Errorf("%w: only allowed in on_cast or the cost of a cast", ErrBadSkipBattle)
 	case g.over || !validPlayer(a.owner):
 		return nil
 	}
@@ -751,6 +761,8 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: not allowed in a trap hook", ErrBadToken)
 	case a.hook == hookHeal:
 		return fmt.Errorf("%w: not allowed in a heal effect", ErrBadToken)
+	case a.hook == hookCost:
+		return fmt.Errorf("%w: not allowed in a cost", ErrBadToken)
 	case a.g.over:
 		return fmt.Errorf("%w: game over", ErrBadToken)
 	case !validPlayer(p):
@@ -843,7 +855,7 @@ func (a effectAPI) SelfSlot() int {
 
 func (a effectAPI) SacrificeSelf() error {
 	g := a.g
-	if a.hook == hookActivate {
+	if a.hook == hookActivate || a.hook == hookCost {
 		return a.sacrificeActivatingUnit()
 	}
 	switch {
@@ -1197,8 +1209,8 @@ func (g *Game) dropGraveMark(p PlayerID, i int) {
 func (a effectAPI) PayHP(n int) error {
 	g := a.g
 	switch {
-	case a.hook != hookActivate && a.hook != hookCast && !(a.hook == hookChoice && a.trigger == TriggerCast):
-		return fmt.Errorf("%w: only allowed in on_activate, on_cast or on_choice of a cast", ErrBadPayment)
+	case a.hook != hookActivate && a.hook != hookCast && a.hook != hookCost && !(a.hook == hookChoice && a.trigger == TriggerCast):
+		return fmt.Errorf("%w: only allowed in on_activate, on_cast, cost or on_choice of a cast", ErrBadPayment)
 	case n < 1 || n > maxHPPayment:
 		return fmt.Errorf("%w: n must be 1-%d, got %d", ErrBadPayment, maxHPPayment, n)
 	case g.over || !validPlayer(a.owner):
@@ -1311,7 +1323,7 @@ func (a effectAPI) Damage(n int) int {
 
 func (a effectAPI) EndAttacks() error {
 	switch {
-	case a.hook != hookActivate || a.trigger != TriggerPerTurn:
+	case (a.hook != hookActivate && a.hook != hookCost) || a.trigger != TriggerPerTurn:
 		return fmt.Errorf("%w: only allowed in a per_turn activation", ErrBadEndAttacks)
 	case a.g.over || !a.onField():
 		return nil
