@@ -64,6 +64,7 @@ type CardMeta struct {
 	Rarity    string
 	Printings []Printing
 	Effects   *EffectsMeta // nil when the card has none
+	Type      string       // "" = monster, "spell" or "trap" (the card's engine type)
 	// Loc holds the raw bilingual texts, {card:<id>} placeholders kept; engine.Card carries the
 	// English text with placeholders resolved to English names (AGT-016).
 	Loc CardLoc
@@ -682,7 +683,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				card.Faction = faction
 			}
 			pool[c.ID] = card
-			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Loc: loc}
+			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Type: card.Type, Loc: loc}
 			refSources = append(refSources, refSource{file: f, kind: "card", id: c.ID, loc: loc})
 		}
 		for _, t := range file.Tokens {

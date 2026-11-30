@@ -101,11 +101,12 @@ var triggerHooks = map[string]string{
 // Lua state: each call gets a fresh one, so nothing leaks between calls or matches,
 // and one Runner serves every match.
 type Runner struct {
-	scripts map[string]script // card id -> its script
-	tokens  map[string]cards.Token
-	cards   map[string]engine.Card // the pool create_card may copy (EFX-065); nil = none (SetCards)
-	known   map[string]bool // card and token ids an option's card may name; nil = unchecked
-	logf    func(format string, args ...any)
+	scripts  map[string]script // card id -> its script
+	tokens   map[string]cards.Token
+	cards    map[string]engine.Card // the pool create_card may copy (EFX-065); nil = none (SetCards)
+	known    map[string]bool        // card and token ids an option's card may name; nil = unchecked
+	monsters map[string]bool        // ids of the non-token monster cards in the pool (a trap's summon may name one)
+	logf     func(format string, args ...any)
 
 	// on_field runs on every ATK read, so its errors are rate-limited per card: now is the
 	// clock (time.Now; tests replace it) and fieldLogged the last time each card logged one.
@@ -150,8 +151,12 @@ type script struct {
 func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.Token) (*Runner, error) {
 	r := &Runner{scripts: map[string]script{}, tokens: tokens, logf: log.Printf, now: time.Now}
 	r.known = make(map[string]bool, len(meta)+len(tokens))
-	for id := range meta {
+	r.monsters = map[string]bool{}
+	for id, m := range meta {
 		r.known[id] = true
+		if m.Type == "" {
+			r.monsters[id] = true
+		}
 	}
 	for id := range tokens {
 		r.known[id] = true
@@ -523,6 +528,9 @@ func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card eng
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
 		m, err := triggerResult(L.Get(-1))
+		if err == nil {
+			m, err = r.trapAftermath(m, card)
+		}
 		mod = m
 		return err
 	})
@@ -531,6 +539,24 @@ func (r *Runner) OnTrigger(api engine.EffectAPI, owner engine.PlayerID, card eng
 		return engine.TrapResult{}
 	}
 	return mod
+}
+
+// trapAftermath checks the data-bound v47 keys of a parsed attacked-trap result (EFX-070): token
+// must be a declared token id, and the engine gets that token built from its data (printing
+// following the trap's); summon must be a known non-token monster card id. Anything else makes
+// the whole result invalid.
+func (r *Runner) trapAftermath(res engine.TrapResult, card engine.Card) (engine.TrapResult, error) {
+	if res.Token != "" {
+		def, ok := r.tokens[res.Token]
+		if !ok {
+			return engine.TrapResult{}, fmt.Errorf("token %q is not a declared token id", res.Token)
+		}
+		res.TokenCard = tokenCard(def, card.Printing)
+	}
+	if res.Summon != "" && !r.monsters[res.Summon] {
+		return engine.TrapResult{}, fmt.Errorf("summon id %q is not a known monster card", res.Summon)
+	}
+	return res, nil
 }
 
 // CanTriggerSummon runs an opp_summon trap's optional can_trigger gate for the opponent's Triệu

@@ -121,9 +121,11 @@ func TestTrapHooksReadOnly(t *testing.T) {
 func TestTrapHooksGettersAnswer(t *testing.T) {
 	const body = `local n = ctx.owner_hp() + ctx.max_hp() + ctx.max_field() + #ctx.spell_cards() + ctx.hand_count()
   if n ~= 7 + 30 + 4 + 1 + 2 then error("sum " .. n) end
-  if pcall(ctx.has_card, "hand", "x") then error("has_card answered") end
   if pcall(ctx.hand_cards, {}) then error("hand_cards answered") end`
-	r, l := loadTrap(t, "function can_trigger(ctx)\n  "+body+"\n  return true\nend\nfunction on_trigger(ctx)\n  "+body+"\n  return {attacker_atk = -1}\nend")
+	// v47 (EFX-070): has_card answers in can_trigger only; on_trigger still refuses it.
+	const gate = body + "\n  if not pcall(ctx.has_card, \"hand\", \"x\") then error(\"has_card refused\") end"
+	const hook = body + "\n  if pcall(ctx.has_card, \"hand\", \"x\") then error(\"has_card answered\") end"
+	r, l := loadTrap(t, "function can_trigger(ctx)\n  "+gate+"\n  return true\nend\nfunction on_trigger(ctx)\n  "+hook+"\n  return {attacker_atk = -1}\nend")
 	api := &recAPI{hp: 7, maxHP: 30, maxField: 4, hand: []engine.Card{{}, {}},
 		spellCards: []engine.SpellRef{{Player: 1, Zone: "0", FaceDown: true}}}
 	if !r.CanTrigger(api, 0, trapCard, trapEvent) || r.OnTrigger(api, 0, trapCard, trapEvent).AttackerATK != -1 || l.text() != "" {

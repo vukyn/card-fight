@@ -166,6 +166,15 @@ import (
 // (a public create event, hand_idx owner-only); a created card vanishes wherever it would reach
 // the graveyard or a deck. Returns the hand index.
 
+// Lua API v47 (EFX-070): v46 plus three keys of an attacked trap's on_trigger result: token = "<token
+// id>" (a declared token; the owner places it after the result, through the engine placement steps),
+// lock_attacker = true (the attacker is locked through the end of its owner's next turn; invalid with
+// attacker or destroy) and summon = { id = "<card id>" } (a known non-token monster the owner Triệu hồi
+// ĐB from hand or deck, then the attack moves onto it; invalid with cancel, a non-empty redirect,
+// attacker, destroy or ward); an opp_summon trap's summoned also takes "sleep". ctx.has_card answers
+// in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
+// result counts as {} and is logged.
+
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
 // on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of
@@ -559,9 +568,10 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}))
 	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "has_card(zone, id)", 2)
-		if (hook != hookOptions && hook != hookChoice) || !api.Private() {
-			// It reads hidden cards: only a private decision keeps its options from the opponent.
-			L.RaiseError("has_card is only allowed in %s or %s of a private decision, not in %s", hookOptions, hookChoice, shown)
+		if hook != hookTrapGate && ((hook != hookOptions && hook != hookChoice) || !api.Private()) {
+			// It reads hidden cards: only a private decision keeps its options from the opponent;
+			// a trap's can_trigger (v47) is the other exception, its owner alone sees the gate's answer.
+			L.RaiseError("has_card is only allowed in %s, or in %s or %s of a private decision, not in %s", hookTrapGate, hookOptions, hookChoice, shown)
 		}
 		zone := zoneArg(L, "has_card", 1)
 		id := stringArg(L, "has_card", 2, "id")
@@ -1603,9 +1613,9 @@ func battleDestroyResult(v lua.LValue) (engine.BattleDestroyResult, error) {
 }
 
 // summonTrapResult reads what an opp_summon trap's on_trigger returned: a table whose only key
-// is summoned, "return" or "destroy"; an empty table does nothing.
+// is summoned, "return", "destroy" or "sleep"; an empty table does nothing.
 func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
-	bad := fmt.Errorf(`must return { summoned = "return" | "destroy" } or {}, got %s`, v.String())
+	bad := fmt.Errorf(`must return { summoned = "return" | "destroy" | "sleep" } or {}, got %s`, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.SummonTrapResult{}, bad
@@ -1614,7 +1624,7 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 	valid := true
 	t.ForEach(func(k, val lua.LValue) {
 		s, isString := val.(lua.LString)
-		if k != lua.LString("summoned") || !isString || (s != engine.SummonTrapReturn && s != engine.SummonTrapDestroy) {
+		if k != lua.LString("summoned") || !isString || (s != engine.SummonTrapReturn && s != engine.SummonTrapDestroy && s != engine.SummonTrapSleep) {
 			valid = false
 			return
 		}
@@ -1636,7 +1646,7 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 // attacker = "hand" | "deck" (invalid with cancel, a non-empty redirect, a non-zero attacker_atk,
 // target_def, destroy or ward) and draw, an integer 1..2 (valid alone or with any valid result).
 func triggerResult(v lua.LValue) (engine.TrapResult, error) {
-	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" }, plus attacker = "hand" | "deck" and draw = 1..2 (target_def takes neither cancel nor redirect); destroy = "attacker" may join cancel but takes no attacker_atk, target_def or redirect, got %s`, engine.MinAttackMod, maxDEFGain, v.String())
+	bad := fmt.Errorf(`must return { attacker_atk = n, target_def = d, redirect = {slots} } with n an integer from %d to 0, d an integer from 1 to %d and integer slots, or { cancel = true, attacker_stance = "defense" }, plus attacker = "hand" | "deck", draw = 1..2, token = "<id>", lock_attacker = true and summon = {id = "<id>"} (target_def takes neither cancel nor redirect); destroy = "attacker" may join cancel but takes no attacker_atk, target_def or redirect, got %s`, engine.MinAttackMod, maxDEFGain, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.TrapResult{}, bad
@@ -1704,6 +1714,36 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 				return
 			}
 			res.Draw = int(f)
+		case lua.LString("token"):
+			id, isStr := val.(lua.LString)
+			if !isStr || id == "" {
+				valid = false
+				return
+			}
+			res.Token = string(id)
+		case lua.LString("lock_attacker"):
+			if val != lua.LTrue {
+				valid = false
+				return
+			}
+			res.LockAttacker = true
+		case lua.LString("summon"):
+			st, isTable := val.(*lua.LTable)
+			idv, isStr := lua.LValue(lua.LNil), false
+			if isTable {
+				idv = st.RawGetString("id")
+				_, isStr = idv.(lua.LString)
+				n := 0
+				st.ForEach(func(_, _ lua.LValue) { n++ })
+				if n != 1 {
+					isStr = false
+				}
+			}
+			if !isStr || idv.String() == "" {
+				valid = false
+				return
+			}
+			res.Summon = idv.String()
 		case lua.LString("attacker_stance"):
 			if val != lua.LString(engine.StanceDefense) {
 				valid = false
@@ -1738,6 +1778,13 @@ func triggerResult(v lua.LValue) (engine.TrapResult, error) {
 	}
 	// v39 (EFX-055): a ward stands alone or with attacker_atk; the other results change or end the attack.
 	if res.Ward != "" && (res.Cancel || res.DestroyAttacker || res.TargetDEF != 0 || len(res.Redirect) > 0) {
+		valid = false
+	}
+	// v47 (EFX-070): a lock needs a unit left to lock; a summon moves the attack onto the new unit.
+	if res.LockAttacker && (res.AttackerTo != "" || res.DestroyAttacker) {
+		valid = false
+	}
+	if res.Summon != "" && (res.Cancel || len(res.Redirect) > 0 || res.AttackerTo != "" || res.DestroyAttacker || res.Ward != "") {
 		valid = false
 	}
 	if res.Cancel || (res.DestroyAttacker && len(res.Redirect) == 0) {
