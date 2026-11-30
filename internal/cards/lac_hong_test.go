@@ -29,6 +29,7 @@ func TestLacHongWaveData(t *testing.T) {
 		"hung_kings_offering": {5, 0, 0, "rare", "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card.", engine.CardTypeSpell},
 		"lac_lord":            {34, 2, 3, "common", "+1 ATK for each token on your field.", ""},
 		"bo_chinh":            {35, 1, 2, "common", "Your tokens get +1 ATK.", ""},
+		"lang_lieu":           {43, 2, 3, "common", "Add 1 Square Rice Cake to your hand. It vanishes when it leaves your hand.", ""},
 	}
 	for id, w := range cases {
 		c, m := pool[id], meta[id]
@@ -71,8 +72,8 @@ func TestLacHongWaveData(t *testing.T) {
 	}
 	// The Lạc Hồng cards in file order: nos 1-10, then 34 (lac_lord) and 35 (bo_chinh), the two Trên sân
 	// cards of EFX-056 numbered after the Tây Du wave, then 39-41 (EFX-062: Nỏ Thần, Thần Kim Quy,
-	// An Dương Vương).
-	wantNos := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 34, 35, 39, 40, 41}
+	// An Dương Vương), 43 (EFX-065: Lang Liêu).
+	wantNos := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 34, 35, 39, 40, 41, 43}
 	var gotNos []int
 	for _, c := range file.Cards {
 		if c.Faction == "lac_hong" {

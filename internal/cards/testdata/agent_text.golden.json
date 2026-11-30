@@ -746,6 +746,17 @@
       "text": ""
     },
     {
+      "id": "lang_lieu",
+      "name": "Lang Lieu",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "Add 1 Square Rice Cake to your hand. It vanishes when it leaves your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "legendary_dragon",
       "name": "Legendary Dragon",
       "effects": [

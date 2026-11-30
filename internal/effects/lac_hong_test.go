@@ -83,3 +83,35 @@ func TestHungKingsOfferingInGame(t *testing.T) {
 		t.Fatalf("draws %d hand %d (was %d) discard %+v", draws, len(v.Me.Hand), hand, v.Me.Discard)
 	}
 }
+
+// Lang Lieu (EFX-065): its Triệu hồi thường creates a Square Rice Cake in the hand; once cast,
+// the created cake vanishes instead of reaching the graveyard.
+func TestLangLieuCreatesCakeThatVanishes(t *testing.T) {
+	pool, r := loadReal(t)
+	g := elfGame(t, r, append([]engine.Card{pool["lang_lieu"]}, cardsOf(ogre, 10)...), append([]engine.Card{brute}, cardsOf(ogre, 10)...), 30, func(p *play) {
+		needHand(p, "lang_lieu")
+		p.summon(0, "lang_lieu", 0)
+	}, always)
+	i := slices.IndexFunc(g.View(0).Me.Hand, func(c engine.Card) bool { return c.ID == "square_rice_cake" })
+	if i < 0 || !g.View(0).Me.Hand[i].Created {
+		t.Fatalf("no created cake in hand: %+v", g.View(0).Me.Hand)
+	}
+	p := &play{g: g}
+	p.do(0, "end_turn")
+	p.summon(1, "brute", 0)
+	p.do(1, "to_battle")
+	p.do(1, "attack:0:0")
+	p.do(1, "end_turn")
+	p.cast(0, "square_rice_cake")
+	if p.err != nil {
+		t.Fatal(p.err)
+	}
+	for _, c := range g.View(0).Me.Discard {
+		if c.ID == "square_rice_cake" {
+			t.Fatalf("the created cake reached the graveyard: %+v", g.View(0).Me.Discard)
+		}
+	}
+	if slices.ContainsFunc(g.View(0).Me.Hand, func(c engine.Card) bool { return c.ID == "square_rice_cake" }) {
+		t.Fatal("the cake is still in hand")
+	}
+}
