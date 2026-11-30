@@ -139,7 +139,7 @@ func TestPumpMasksHiddenCardsKeepsRawLog(t *testing.T) {
 	m := newTestMatch(t, "m-mask")
 	v, _ := m.View(m.Agent)
 	name := v.Me.Hand[0].Name
-	t.Setenv("FAKECLAUDE_TEXT", "giữ "+name+" cho sau")
+	t.Setenv("FAKECLAUDE_TEXT", "keep "+name+" for later")
 	l, _ := newTestLauncher(t)
 	c := subscribe(t, m)
 	if err := l.Start(m); err != nil {
@@ -152,7 +152,7 @@ func TestPumpMasksHiddenCardsKeepsRawLog(t *testing.T) {
 			got = it.Text
 		}
 	}
-	if got != "giữ "+match.HiddenMark+" cho sau" {
+	if got != "keep "+match.HiddenMark+" for later" {
 		t.Fatalf("panel text %q, want the hand card masked", got)
 	}
 	raw, err := os.ReadFile(filepath.Join(m.RunDir, "agent-stream.jsonl"))
@@ -183,7 +183,7 @@ func TestLauncherReportsStop(t *testing.T) {
 	var sawInit, sawText bool
 	for _, it := range c.items {
 		sawInit = sawInit || (it.Kind == "init" && it.SessionID == "sess-1")
-		sawText = sawText || (it.Kind == "text" && it.Text == "xin chào")
+		sawText = sawText || (it.Kind == "text" && it.Text == "hello")
 	}
 	if !sawInit || !sawText {
 		t.Errorf("items = %+v", c.items)
@@ -221,7 +221,7 @@ func TestLauncherReportsStop(t *testing.T) {
 		t.Errorf("--settings JSON mangled: %q", runs[0].Args)
 	}
 	k := slices.Index(runs[0].Args, "-p")
-	if k < 0 || !strings.HasPrefix(runs[0].Args[k+1], "Bạn là người chơi 1.") {
+	if k < 0 || !strings.HasPrefix(runs[0].Args[k+1], "You are player 1.") {
 		t.Errorf("prompt: %q", runs[0].Args)
 	}
 }

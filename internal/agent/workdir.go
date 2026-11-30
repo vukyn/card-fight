@@ -74,10 +74,10 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 		return "", err
 	}
 	if strategy == "" {
-		strategy = "(chưa có)"
+		strategy = "(none yet)"
 	}
 	if lessons == "" {
-		lessons = "(chưa có)"
+		lessons = "(none yet)"
 	}
 	// The rule numbers come from the match's Ruleset, never fixed text (AGT-007).
 	rules := m.Rules()

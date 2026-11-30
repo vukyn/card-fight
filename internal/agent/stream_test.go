@@ -17,8 +17,8 @@ func vineMask(s string) string { return strings.ReplaceAll(s, "Vine Trap", "[lá
 
 // TestMaskItemText (AGT-010): a text item reaches the panel masked.
 func TestMaskItemText(t *testing.T) {
-	got := maskItem(StreamItem{Kind: "text", Text: "Mình úp Vine Trap"}, vineMask)
-	if got.Text != "Mình úp [lá ẩn]" {
+	got := maskItem(StreamItem{Kind: "text", Text: "I set Vine Trap"}, vineMask)
+	if got.Text != "I set [lá ẩn]" {
 		t.Fatalf("text %q", got.Text)
 	}
 }
@@ -26,12 +26,12 @@ func TestMaskItemText(t *testing.T) {
 // TestMaskItemToolUseReason (AGT-010): only the reason inside a tool_use input is masked; the
 // action id and other fields survive, and an input that is not an object is left alone.
 func TestMaskItemToolUseReason(t *testing.T) {
-	got := maskItem(StreamItem{Kind: "tool_use", Tool: "mcp__cardfight__play", Input: json.RawMessage(`{"action_id":"set:2","reason":"úp Vine Trap"}`)}, vineMask)
+	got := maskItem(StreamItem{Kind: "tool_use", Tool: "mcp__cardfight__play", Input: json.RawMessage(`{"action_id":"set:2","reason":"set Vine Trap"}`)}, vineMask)
 	var in map[string]string
 	if err := json.Unmarshal(got.Input, &in); err != nil {
 		t.Fatal(err)
 	}
-	if in["action_id"] != "set:2" || in["reason"] != "úp [lá ẩn]" || got.Tool != "mcp__cardfight__play" {
+	if in["action_id"] != "set:2" || in["reason"] != "set [lá ẩn]" || got.Tool != "mcp__cardfight__play" {
 		t.Fatalf("item %+v input %v", got, in)
 	}
 	if got := maskItem(StreamItem{Kind: "tool_use", Input: json.RawMessage(`"x"`)}, vineMask); string(got.Input) != `"x"` {

@@ -23,22 +23,22 @@ func TestDefCardsTextMatchesData(t *testing.T) {
 		no              int
 		name, nameVI    string
 		rarity, trigger string
-		textVI, textEN  string
+		text, textEN    string
 		script          string
 		monster, isTrap bool
 	}
 	cases := map[string]want{
 		"saint_giong": {no: 6, name: "Saint Giong", nameVI: "Thánh Gióng", rarity: "legendary", trigger: cards.TriggerTurnStart, monster: true,
-			textVI: "+2 ATK, +2 DEF (up to +8).", textEN: "+2 ATK, +2 DEF (up to +8).", script: "saint_giong.lua"},
+			text: "+2 ATK, +2 DEF (up to +8).", textEN: "+2 ATK, +2 DEF (up to +8).", script: "saint_giong.lua"},
 		"golden_bamboo": {no: 7, name: "Golden Bamboo", nameVI: "Tre Đằng Ngà", rarity: "common", trigger: cards.TriggerCast,
-			textVI: "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment.",
+			text:   "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment.",
 			textEN: "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment.", script: "golden_bamboo.lua"},
 		"fifty_mountains_fifty_sea": {no: 8, name: "Fifty Up, Fifty Down", nameVI: "50 Lên Non, 50 Xuống Biển", rarity: "epic", trigger: cards.TriggerCast,
-			textVI: "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn.",
+			text:   "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn.",
 			textEN: "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn.",
 			script: "fifty_mountains_fifty_sea.lua"},
 		"rising_mountain": {no: 9, name: "Rising Mountain", nameVI: "Núi Dâng", rarity: "rare", trigger: cards.TriggerAttacked, isTrap: true,
-			textVI: "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack.",
+			text:   "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack.",
 			textEN: "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack.", script: "rising_mountain.lua"},
 	}
 	for id, w := range cases {
@@ -46,7 +46,7 @@ func TestDefCardsTextMatchesData(t *testing.T) {
 		if c.Name != w.name || m.NameVI != w.nameVI || m.No != w.no || m.Rarity != w.rarity || c.Faction != "lac_hong" || m.Series.Code != "MYT" || !r.Handles(id) {
 			t.Errorf("%s identity: %q %q no %d %q faction %q", id, c.Name, m.NameVI, m.No, m.Rarity, c.Faction)
 		}
-		if len(c.Effects) != 1 || c.Effects[0].Trigger != w.trigger || c.Effects[0].Text != w.textVI || m.Effects == nil || m.Effects.Script != w.script {
+		if len(c.Effects) != 1 || c.Effects[0].Trigger != w.trigger || c.Effects[0].Text != w.text || m.Effects == nil || m.Effects.Script != w.script {
 			t.Errorf("%s effects %+v meta %+v", id, c.Effects, m.Effects)
 		}
 		if len(m.Loc.Effects) != 1 || m.Loc.Effects[0].EN != w.textEN {

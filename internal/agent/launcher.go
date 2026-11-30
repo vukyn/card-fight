@@ -72,11 +72,11 @@ func NewLauncher(cfg Config) *Launcher {
 }
 
 func startPrompt(m *match.Match) string {
-	return fmt.Sprintf("Bạn là người chơi %d. Gọi wait_for_my_turn và chơi tới hết ván.", m.Agent)
+	return fmt.Sprintf("You are player %d. Call wait_for_my_turn and play until the game is over. Write in English.", m.Agent)
 }
 
 func resumePrompt(m *match.Match) string {
-	return fmt.Sprintf("Phiên của bạn bị gián đoạn. Bạn vẫn là người chơi %d. Gọi wait_for_my_turn và chơi tiếp tới hết ván.", m.Agent)
+	return fmt.Sprintf("Your session was interrupted. You are still player %d. Call wait_for_my_turn and keep playing until the game is over. Write in English.", m.Agent)
 }
 
 // Start prepares the workdir and spawns the agent for a new match.
@@ -355,11 +355,11 @@ func (l *Launcher) pump(m *match.Match, r *run, cmd *exec.Cmd, tree *proctree.Tr
 func (l *Launcher) reviewPrompt(m *match.Match) string {
 	pv, _ := m.View(m.Agent)
 	v := engine.StripPrinting(pv)
-	outcome := "thua"
+	outcome := "lost"
 	if v.Winner != nil && *v.Winner == m.Agent {
-		outcome = "thắng"
+		outcome = "won"
 	}
-	reason := "không rõ"
+	reason := "unknown"
 	for _, e := range match.StripPrintingEntries(m.History(m.Agent, 0)) {
 		if e.Type == engine.EvGameOver && e.Detail != "" {
 			reason = e.Detail
@@ -367,9 +367,9 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 	}
 	lessons, _ := FileLessons{Dir: l.cfg.AgentDir}.Read()
 	if lessons == "" {
-		lessons = "(chưa có)"
+		lessons = "(none yet)"
 	}
-	return fmt.Sprintf("Ván đã kết thúc, bạn %s (%s). Gọi get_history, rút ra bài học, rồi gọi submit_lessons với bản lessons HỢP NHẤT MỚI (viết lại toàn bộ, tối đa 1500 từ) gồm bài học cũ còn đúng + bài học mới. Lessons hiện tại:\n%s", outcome, reason, lessons)
+	return fmt.Sprintf("The game is over, you %s (%s). Call get_history, draw lessons from it, then call submit_lessons with ONE NEW MERGED set of lessons (rewrite it all, at most 1500 words, in English) holding the old lessons that still hold + the new ones. Current lessons:\n%s", outcome, reason, lessons)
 }
 
 // review runs after the game ends: it waits for the play process to exit (killing it

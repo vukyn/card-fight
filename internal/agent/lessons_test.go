@@ -154,7 +154,7 @@ func TestReviewSpawnedOnGameOver(t *testing.T) {
 			t.Errorf("prompt missing %q: %s", s, p)
 		}
 	}
-	if !strings.Contains(p, "thắng") && !strings.Contains(p, "thua") {
+	if !strings.Contains(p, "won") && !strings.Contains(p, "lost") {
 		t.Errorf("prompt has no outcome: %s", p)
 	}
 }

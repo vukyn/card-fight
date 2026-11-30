@@ -65,8 +65,8 @@ func TestPrepareWorkdirFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"STRAT-MARK", "LESSON-MARK", "## Chiến thuật", "## Bài học từ các ván trước",
-		"wait_for_my_turn", "summon:<hand>:<slot>:<attack|defense>", "attack:<a>:direct", "end_turn", "người chơi 1"} {
+	for _, s := range []string{"STRAT-MARK", "LESSON-MARK", "## Strategy", "## Lessons from previous games",
+		"wait_for_my_turn", "summon:<hand>:<slot>:<attack|defense>", "attack:<a>:direct", "end_turn", "player 1"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -168,14 +168,14 @@ func TestBuildArgsResume(t *testing.T) {
 func TestPrepareWorkdirEmptyLessonsTitleOnly(t *testing.T) {
 	m := newTestMatch(t, "m-3")
 	ad := t.TempDir()
-	os.WriteFile(filepath.Join(ad, "lessons.md"), []byte("# Bài học từ các ván trước\n\n"), 0o644)
+	os.WriteFile(filepath.Join(ad, "lessons.md"), []byte("# Lessons from previous games\n\n"), 0o644)
 	dir, err := PrepareWorkdir(Config{AgentDir: ad, ServerURL: "http://x"}, m)
 	if err != nil {
 		t.Fatal(err)
 	}
 	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
-	if strings.Contains(string(md), "# Bài học từ các ván trước\n\n# ") || !strings.Contains(string(md), "## Bài học từ các ván trước\n(chưa có)") {
-		t.Errorf("title-only lessons should render as (chưa có):\n%s", md)
+	if strings.Contains(string(md), "# Lessons from previous games\n\n# ") || !strings.Contains(string(md), "## Lessons from previous games\n(none yet)") {
+		t.Errorf("title-only lessons should render as (none yet):\n%s", md)
 	}
 }
 
@@ -192,12 +192,12 @@ func TestPromptExplainsCardText(t *testing.T) {
 		t.Fatal(err)
 	}
 	rules := string(md)
-	if i, j := strings.Index(rules, "## Luật chơi"), strings.Index(rules, "## Field trong `view`"); i < 0 || j < i {
+	if i, j := strings.Index(rules, "## Game rules"), strings.Index(rules, "## Field in `view`"); i < 0 || j < i {
 		t.Fatal("rules section not found")
 	} else {
 		rules = rules[i:j]
 	}
-	for _, s := range []string{"`effects`", "`trigger`", "`text`", "nhiều hiệu ứng", "rút 1 lá.", "engine tự áp dụng", "deck rỗng", "không thua"} {
+	for _, s := range []string{"`effects`", "`trigger`", "`text`", "several effects", "draw 1 card.", "applied by the engine automatically", "the deck is empty", "does not lose"} {
 		if !strings.Contains(rules, s) {
 			t.Errorf("rules section missing %q", s)
 		}
@@ -222,35 +222,35 @@ func TestPromptExplainsDecisions(t *testing.T) {
 	for _, s := range []string{
 		"`choose:<id>`",
 		"`your_turn`",
-		"lượt của đối thủ",
+		"the opponent's turn",
 		"`play(action_id=\"choose:",
 		"`view.decision`",
 		"`decision`",
-		"không phải người quyết định",
-		"`legal` rỗng mà ván chưa kết thúc",
-		"Đối thủ đọc được mọi chữ bạn viết ra và mọi `reason`",
-		"lá trên tay hoặc trong deck mà bạn **chưa chơi**",
-		"gọi `wait_for_my_turn`",
-		"**không** `end_turn`",
+		"not the one deciding",
+		"`legal` is empty while the game is not over",
+		"The opponent reads every word you write and every `reason`",
+		"cards in your hand or deck that you have **not played**",
+		"call `wait_for_my_turn`",
+		"**do not** `end_turn`",
 		"Baby Slime",
 		"Dragon Egg",
 		// Special summon rules are stated once, in the keyword's explain.
-		"Triệu hồi ĐB",
-		"Triệu hồi thường",
-		"tấn công được ngay trong lượt đó",
-		"không trả giá",
-		"Không dùng lượt summon",
-		"`Từ tay`",
+		"Special Summon",
+		"Normal Summon",
+		"can attack in that turn",
+		"pays no cost",
+		"does not use the turn's summon",
+		"`From hand`",
 		"`private`",
-		"từng bước",
+		"step by step",
 		"Goblin Queen",
-		`Hiến tế (1 Phe Goblin)`,
+		`Sacrifice (1 Goblin)`,
 	} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
 	}
-	if strings.Contains(prompt, "đối thủ biết tay và deck") {
+	if strings.Contains(prompt, "the opponent knows the hand and deck") {
 		t.Error("prompt still says the opponent learns the Whelp from the options")
 	}
 }
@@ -267,12 +267,12 @@ func TestWorkdirKeywords(t *testing.T) {
 	}
 	md := string(b)
 	for _, k := range cards.LiveKeywords() {
-		if !strings.Contains(md, k.Label) || !strings.Contains(md, k.Explain) {
+		if !strings.Contains(md, k.LabelEN) || !strings.Contains(md, k.ExplainEN) {
 			t.Errorf("CLAUDE.md missing keyword %q", k.ID)
 		}
 	}
-	if strings.Contains(md, "Khi bị phá") {
-		t.Error("CLAUDE.md must not quote the old \"Khi bị phá:\" effect prefix")
+	if strings.Contains(md, "When destroyed:") {
+		t.Error("CLAUDE.md must not quote the old \"When destroyed:\" effect prefix")
 	}
 }
 
@@ -287,7 +287,7 @@ func TestWorkdirUndyingRecall(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"**Bất tử**", "`undying`", "`undying_used`", "**Thu hồi**", "`recall`"} {
+	for _, s := range []string{"**Undying**", "`undying`", "`undying_used`", "**Recall**", "`recall`"} {
 		if !strings.Contains(string(b), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -306,7 +306,7 @@ func TestPromptRecallPosition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"vị trí ngẫu nhiên trên tay", "`hand_idx`"} {
+	for _, s := range []string{"random position in its owner's hand", "`hand_idx`"} {
 		if !strings.Contains(string(b), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -339,15 +339,15 @@ func TestWorkdirRulesFromRuleset(t *testing.T) {
 	}
 	md := string(b)
 	for _, s := range []string{
-		"HP khởi đầu **25**", "Deck: 20 lá", "mỗi người rút **4** lá", "tay > **6** lá", "tay còn 6",
-		"đúng **4** ô cố định (id ô 0, 1, 2, 3)", "**2 ô Phép/Bẫy**", "Tay tối đa 6 lá",
-		"**Người đi trước cũng rút ở lượt 1.**", "**Lá vừa summon không tấn công được trong lượt đó**",
+		"Starting HP **25**", "Deck: 20 cards", "each player draws **4** cards", "more than **6** cards", "the hand holds 6",
+		"exactly **4** fixed slots (slot ids 0, 1, 2, 3)", "**2 Spell/Trap slots**", "At most 6 cards in hand",
+		"**The first player also draws in turn 1.**", "**A card just summoned cannot attack in that turn**",
 	} {
 		if !strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	for _, s := range []string{"Deck: 30 lá", "đúng **3** ô", "**3 ô Phép/Bẫy**", "tay > **5**", "Người đi trước không rút ở lượt 1", "được tấn công ngay"} {
+	for _, s := range []string{"Deck: 30 cards", "exactly **3** fixed slots", "**3 Spell/Trap slots**", "more than **5**", "The first player does not draw in turn 1", "can attack right away"} {
 		if strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md still states the fixed rule %q", s)
 		}
@@ -365,12 +365,12 @@ func TestWorkdirSetupPhase(t *testing.T) {
 		t.Fatal(err)
 	}
 	md := string(b)
-	for _, s := range []string{"`setup`", "order:first", "order:second", "thắng xu"} {
+	for _, s := range []string{"`setup`", "order:first", "order:second", "win the toss"} {
 		if !strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	if strings.Contains(md, "Tung đồng xu chọn người đi trước") {
+	if strings.Contains(md, "A coin toss picks the first player") {
 		t.Error("CLAUDE.md still states the old automatic first player")
 	}
 }
@@ -386,7 +386,7 @@ func TestWorkdirActivated(t *testing.T) {
 		t.Fatal(err)
 	}
 	md := string(b)
-	for _, s := range []string{"Mỗi lượt", "Dưới mộ", "activate:field:<slot>", "activate:grave:<idx>", "Main 1", "Main 2", "một lần mỗi lượt", "vẫn nằm lại trong mộ", "`activated`"} {
+	for _, s := range []string{"Once per Turn", "In Graveyard", "activate:field:<slot>", "activate:grave:<idx>", "Main 1", "Main 2", "once per turn", "stays in the graveyard", "`activated`"} {
 		if !strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -404,10 +404,10 @@ func TestWorkdirCosts(t *testing.T) {
 		t.Fatal(err)
 	}
 	md := string(b)
-	wants := []string{"Hiến tế", "Trả máu", "Hiện diện", "`presence`", "ít nhất một quái khớp điều kiện", "Tự huỷ", "Khiêu khích", "chỉ được chọn quái có Khiêu khích", "trường `taunt`", "Tiêu diệt", "atk_bonus", "`card.atk` + `atk_bonus` + `atk_aura`", "Trên sân", "ngoại trừ bản thân", "summon:<hand>:<slot>:<stance>:<s1>,<s2>", "vừa trống sau khi hiến tế"}
+	wants := []string{"Sacrifice", "Pay Life", "Presence", "`presence`", "at least one matching monster", "Self-Destruct", "Taunt", "may only target Taunt monsters", "a `taunt` field", "Slay", "atk_bonus", "`card.atk` + `atk_bonus` + `atk_aura`", "On Field", "except itself", "summon:<hand>:<slot>:<stance>:<s1>,<s2>", "just freed by the sacrifice"}
 	for _, c := range cards.LiveKeywords() {
 		for _, cond := range c.Conditions {
-			wants = append(wants, cond.Label)
+			wants = append(wants, cond.LabelEN)
 		}
 	}
 	for _, w := range wants {
@@ -427,13 +427,13 @@ func TestPromptCountersAndEvolutions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"counters", "Cuối lượt", "turn_end", "Trưởng thành", "Thiện", "Ác", "Dragon Whelp", "Squire",
+	for _, s := range []string{"counters", "End of Turn", "turn_end", "Growth", "Good", "Evil", "Dragon Whelp", "Squire",
 		"Legendary Dragon", "Elite Swordsman", "Dark Knight"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	if strings.Contains(string(md), "mỗi quái tối đa 2 loại") {
+	if strings.Contains(string(md), "at most 2 kinds") {
 		t.Error("CLAUDE.md claims a unit holds at most 2 kinds of counter")
 	}
 }
@@ -448,7 +448,7 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Khi tấn công", "extra_attacks", "Elite Swordsman", "Dark Knight", "Từ mộ", "mọi quái khác", "phí mất 2 HP"} {
+	for _, s := range []string{"On Attack", "extra_attacks", "Elite Swordsman", "Dark Knight", "From graveyard", "all your other monsters", "wastes 2 HP"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -466,7 +466,7 @@ func TestPromptElves(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Elf Archer", "-3 DEF", "Phòng thủ", "Dark Elf", "activate:grave:<idx>", "3 HP", "HP lớn hơn 3", "mỗi lượt", "lãng phí"} {
+	for _, s := range []string{"Elf Archer", "-3 DEF", "Defense", "Dark Elf", "activate:grave:<idx>", "3 HP", "HP is above 3", "every turn", "wasting"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -485,8 +485,8 @@ func TestPromptHeal(t *testing.T) {
 		t.Fatal(err)
 	}
 	prompt := string(md)
-	capText := fmt.Sprintf("tối đa **%d**", engine.DefaultRuleset().StartHP)
-	for _, s := range []string{"`heal`", "hồi máu", "không bao giờ vượt", capText, "chỉ hồi HP cho chủ lá", "sát thương của trận được tính trước, rồi mới tới hiệu ứng Bị phá và Xuống mộ của quái bị phá trong trận đó", "không bao giờ cứu được ai khỏi một đòn chí mạng", "chỉ chạy sau khi trận đã xong"} {
+	capText := fmt.Sprintf("maximum **%d**", engine.DefaultRuleset().StartHP)
+	for _, s := range []string{"`heal`", "heal", "never goes above", capText, "only heals the owner of the card", "the battle's damage comes first, then the Destroyed and Sent to Graveyard effects of the monsters destroyed in that battle", "never saves anyone from a lethal attack", "runs only after the battle is over"} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
@@ -504,7 +504,7 @@ func TestPromptHealers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Sylvan Sovereign", "Khi hồi máu", "hai con cộng lại", "HP đã đầy không gây gì", "Forest Guardian", "Treant", "choose:heal", "choose:skip", "choose:slot:<ô>", "HP đã đầy", "hiến tế chính nó", "DEF in trên lá", "quân bài token", "Bất tử"} {
+	for _, s := range []string{"Sylvan Sovereign", "On Heal", "two of them add up", "Healing at full HP deals nothing", "Forest Guardian", "Treant", "choose:heal", "choose:skip", "choose:slot:<slot>", "at full HP", "sacrifice itself", "DEF printed on the card", "sacrifice a token", "Undying"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -523,7 +523,7 @@ func TestPromptBattleMage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Battle Mage", "chưa tấn công", "2 sát thương", "kết thúc trận", "không thể tấn công nữa", "đòn đánh thêm", "`damage` có `card`", "`player` vẫn là bên mất HP", "Mỗi lượt: gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."} {
+	for _, s := range []string{"Battle Mage", "has not attacked", "2 damage", "end the game", "cannot attack any more", "extra attacks", "`damage` event with `card`", "`player` is still the side losing HP", "Once per Turn: deal 2 damage to the opponent; this monster cannot attack that turn."} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -542,7 +542,7 @@ func TestPromptWolfGolem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Wolf Pup", "choose:summon", "choose:skip", "Bỏ qua", "Stone Golem", "Rubble", "0/2", "Phòng thủ"} {
+	for _, s := range []string{"Wolf Pup", "choose:summon", "choose:skip", "Skip", "Stone Golem", "Rubble", "0/2", "Defense"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -562,9 +562,9 @@ func TestPromptReadyFactionCards(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Dragon Matriarch", "choose:hand", "choose:deck", "rồi engine hỏi ô",
-		"Fire Dragonkin", "Goblin Elder", "choose:slot:<ô>", "Forest Cleric", "Thornbush", "Forest Rain",
-		"Knight's Page", "Squire", "Cavalier", "mất 3 DEF",
+		"Dragon Matriarch", "choose:hand", "choose:deck", "then the engine asks for the slot",
+		"Fire Dragonkin", "Goblin Elder", "choose:slot:<slot>", "Forest Cleric", "Thornbush", "Forest Rain",
+		"Knight's Page", "Squire", "Cavalier", "−3 DEF",
 		"Dragon Scale Armor", "Dragon Heart", "Goblin Axe", "Goblin Rally", "Knighting Ceremony",
 	} {
 		if !strings.Contains(string(md), s) {
@@ -586,7 +586,7 @@ func TestPromptBabyGoblin(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Baby Goblin", "Khi được Triệu hồi thường", "choose:hand", "choose:deck", "choose:slot:<ô>", "không có dây chuyền",
+		"Baby Goblin", "On Normal Summon", "choose:hand", "choose:deck", "choose:slot:<slot>", "no chain reaction",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -606,7 +606,7 @@ func TestPromptTurnStart(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		`**Đầu lượt** (id "turn_start")`, "sau khi rút bài, trước Main 1", "Goblin Drummer", "Gây 1 sát thương cho đối thủ.",
+		`**Start of Turn** (id "turn_start")`, "after the draw, before Main 1", "Goblin Drummer", "Deal 1 damage to the opponent.",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -627,8 +627,8 @@ func TestPromptDefMods(t *testing.T) {
 	}
 	for _, s := range []string{
 		"`def_bonus`", "`def_aura`", "`mods`", "`card.def + def_bonus + def_aura`",
-		"Saint Giong", "tối đa +8", "Golden Bamboo", "+5 ATK lượt này", "Fifty Up, Fifty Down", "`choose:up`", "`choose:sea`",
-		"Rising Mountain", "+3 DEF trong trận", "Sơn Tinh",
+		"Saint Giong", "up to +8", "Golden Bamboo", "+5 ATK this turn", "Fifty Up, Fifty Down", "`choose:up`", "`choose:sea`",
+		"Rising Mountain", "+3 DEF for the battle", "Son Tinh",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -649,8 +649,8 @@ func TestPromptBattleDestroyTrap(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"`ally_battle_destroyed`", "`choose:trap:<ô>`", "`choose:skip`", "ngay trong lượt của bạn",
-		"Promise", "`promise`", "quái đã phá nó cũng bị phá", "`ward`", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+		"`ally_battle_destroyed`", "`choose:trap:<slot>`", "`choose:skip`", "right in your own turn",
+		"Promise", "`promise`", "the monster that destroyed it is destroyed too", "`ward`", "Never name your own face-down Trap card",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -669,7 +669,7 @@ func TestPromptWanderingScholar(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Wandering Scholar", "Hiến tế quái này, rút 2 lá.", "không mở quyết định"} {
+	for _, s := range []string{"Wandering Scholar", "Sacrifice this monster, draw 2 cards.", "with no decision"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -687,7 +687,7 @@ func TestPromptCataclysmWard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Cataclysm", "cả hai bên", "Arcane Ward", "`effect_immune`", "sự kiện `ward`"} {
+	for _, s := range []string{"Cataclysm", "both sides", "Arcane Ward", "`effect_immune`", "`ward` event"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -705,7 +705,7 @@ func TestPromptDeckSpells(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Grave Calling", "Wayfinding", "`choose:card:<id>`", "sự kiện `search`", "sự kiện `mill`"} {
+	for _, s := range []string{"Grave Calling", "Wayfinding", "`choose:card:<id>`", "a `search` event", "a public `mill` event"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -725,7 +725,7 @@ func TestPromptFlying(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"**Bay**", "`flying`", "attack:<i>:direct", "không có quái Khiêu khích nào", "Celestial Dragonkin", "Hiện diện Phe Rồng", "trừ quái Bay", "quái Bay còn được đánh thẳng",
+		"**Flying**", "`flying`", "attack:<i>:direct", "no Taunt monster", "Celestial Dragonkin", "Presence Dragon", "except Flying monsters", "a Flying monster may also attack directly",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -746,7 +746,7 @@ func TestPromptEquipDestroyed(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Seed of Life", "Khi quái được gắn bị phá", "hồi 4 HP", "Hiến tế", "Thu hồi (trả về tay)", "chỉ gắn được cho quái Phe Rừng",
+		"Seed of Life", "Equipped Monster Destroyed", "heal 4 HP", "Sacrifice", "Recall (return to hand)", "can only be attached to your Forest monsters",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -767,9 +767,9 @@ func TestPromptContinuousSpells(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"**Liên tục**", "`turns_left`", "`attacks_locked`", "Forest Labyrinth", "mất 3 HP", "HP ≤ 3", "Gust", "Goblin Village",
+		"**Continuous**", "`turns_left`", "`attacks_locked`", "Forest Labyrinth", "loses 3 HP", "HP ≤ 3", "Gust", "Goblin Village",
 		// AGT-009: the side lock carries the same Dark Knight warning as Bị trói.
-		"kích hoạt Dark Knight khi bên bạn đang `attacks_locked` là phí 2 HP",
+		"activating Dark Knight while your side is `attacks_locked` wastes 2 HP",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -790,7 +790,7 @@ func TestPromptBindingRoots(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Binding Roots", "`attack_locked`", "không tấn công được", "lượt tới", "lượt của chủ nó kết thúc", "vẫn đổi thế", "phí 2 HP", "choose:slot:<ô>",
+		"Binding Roots", "`attack_locked`", "cannot attack", "next turn", "its owner's turn ends", "still changes stance", "wastes 2 HP", "choose:slot:<slot>",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -813,29 +813,29 @@ func TestPromptFactions(t *testing.T) {
 	}
 	prompt := string(md)
 	for _, s := range []string{
-		"`faction`", "Rồng", "Goblin", "Rừng", "Hiệp sĩ", "Lạc Hồng", "Tây Du",
-		`{"faction": "goblin"}`, "quái Phe Goblin",
+		"`faction`", "Dragon", "Goblin", "Forest", "Knight", "Lac Hong", "Journey West",
+		`{"faction": "goblin"}`, "Goblin monster",
 	} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
 	}
-	if strings.Contains(prompt, "Đánh thuê") {
+	if strings.Contains(prompt, "Mercenary") {
 		t.Error("prompt names a label for a card without a faction")
 	}
 	for _, f := range engine.Factions {
-		if !strings.Contains(prompt, f.Label) || !strings.Contains(prompt, `"`+f.ID+`"`) {
+		if !strings.Contains(prompt, f.LabelEN) || !strings.Contains(prompt, `"`+f.ID+`"`) {
 			t.Errorf("prompt missing faction %s", f.ID)
 		}
 	}
-	if strings.Contains(prompt, `tên có chữ "Goblin"`) {
+	if strings.Contains(prompt, `name containing "Goblin"`) {
 		t.Error("prompt still describes Goblin Queen by name")
 	}
 }
 
 // TestPromptSpells: the agent learns spell cards, the cast action, when it is legal,
 // that it uses no summon, the graveyard rule, Lucky Rummage's private choice and the
-// "trên sân" wording.
+// "on the field" wording.
 func TestPromptSpells(t *testing.T) {
 	m := newTestMatch(t, "m-spells")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -846,7 +846,7 @@ func TestPromptSpells(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"cast:<hand>", "Lá Phép", "Main 1", "không dùng lượt triệu hồi", "xuống mộ", "Lucky Rummage", "trên sân của bạn"} {
+	for _, s := range []string{"cast:<hand>", "Spell card", "Main 1", "uses no summon", "to the graveyard", "Lucky Rummage", "on your field"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -854,7 +854,7 @@ func TestPromptSpells(t *testing.T) {
 }
 
 // TestPromptFieldSpells: equip and environment spells, the Phép/Bẫy row in the view,
-// Gust's public choice and the "trên sân" wording.
+// Gust's public choice and the "on the field" wording.
 func TestPromptFieldSpells(t *testing.T) {
 	m := newTestMatch(t, "m-field-spells")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -866,16 +866,16 @@ func TestPromptFieldSpells(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"cast:<hand>:<ô>", "Trang bị", "Môi trường", "ô Phép/Bẫy", "`spells`", "`env`", "`equip_to`",
-		"Gust", "Iron Sword", "Ancient Forest", "trên sân", "`atk_aura`", "`undying_bonus`", "Phe", "`taunt_granted`", "Knight's Shield", "Trang bị Khiêu khích",
-		"`activate:env`", "`env_activated`", "Goblin Village", "`sac:<ô>`",
-		"góc nhìn của người quyết định", "chỉ lá Phép Trang bị / Môi trường mới có `zone`",
+		"cast:<hand>:<slot>", "Equip", "Environment", "Spell/Trap slot", "`spells`", "`env`", "`equip_to`",
+		"Gust", "Iron Sword", "Ancient Forest", "on the field", "`atk_aura`", "`undying_bonus`", "faction", "`taunt_granted`", "Knight's Shield", "Equip Taunt",
+		"`activate:env`", "`env_activated`", "Goblin Village", "`sac:<slot>`",
+		"the decider's point of view", "only an Equip / Environment Spell has `zone`",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	if strings.Contains(string(md), "Không bao giờ nằm trên field") {
+	if strings.Contains(string(md), "never sits on the field") {
 		t.Error("prompt still says a spell never sits on the field")
 	}
 }
@@ -890,7 +890,7 @@ func TestPromptSacrificeWeight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Dragon Sanctuary", "tính là 2 vật hiến tế", "`sacrifice_weight`", "không thừa quái nào"} {
+	for _, s := range []string{"Dragon Sanctuary", "count as 2 sacrifices", "`sacrifice_weight`", "without any spare monster"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -907,7 +907,7 @@ func TestPromptNamedSacrifice(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"`sacrifice_all`", "`no_special_summon`", "Knight Commander", "mỗi yêu cầu một quái khác nhau", "Chỉ Triệu hồi thường"} {
+	for _, s := range []string{"`sacrifice_all`", "`no_special_summon`", "Knight Commander", "each requirement is paid by a different monster", "Normal Summon only"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -924,7 +924,7 @@ func TestPromptDragonTomb(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Dragon Tomb", "`choose:<id lá>`", "engine hỏi ô và thế", "mộ của bạn có quái Phe Rồng"} {
+	for _, s := range []string{"Dragon Tomb", "`choose:<card id>`", "the engine asks for the slot and stance", "your graveyard holds a Dragon monster"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -943,7 +943,7 @@ func TestPromptBloodResurrection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Blood Resurrection", "Main 1", "`to_battle` biến mất khỏi `legal`", "5 HP", "lá thứ hai là tuỳ chọn"} {
+	for _, s := range []string{"Blood Resurrection", "Main 1", "`to_battle` disappears from `legal`", "5 HP", "optional second card"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -962,7 +962,7 @@ func TestPromptFortuneReading(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Fortune Reading", "ít nhất 3 lá", "cả hai người chơi", "`choose:top:<vị trí>`", "`choose:skip`", "xáo"} {
+	for _, s := range []string{"Fortune Reading", "at least 3 cards", "both players", "`choose:top:<position>`", "`choose:skip`", "reshuffled"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -981,7 +981,7 @@ func TestPromptHiddenCards(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"`[lá ẩn]`", "chỉ được nêu tên lá mà chính lần `play` đó dùng", "\"một lá\""} {
+	for _, s := range []string{"masked by a hidden-card mark", "may only name the card that very `play` uses", "\"a card\""} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -1000,7 +1000,7 @@ func TestPromptHandCard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"`card`", "`name`", "luôn truyền `card`", "`hand_idx` ≥ 0"} {
+	for _, s := range []string{"`card`", "`name`", "always pass `card`", "`hand_idx` ≥ 0"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -1018,23 +1018,23 @@ func TestPromptTraps(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"`set:<hand>`", "Lá Bẫy", "Khi bị tấn công", "`choose:trap:<ô>`", "`choose:skip`", "không kích hoạt trong lượt úp",
-		"Ancient Oath", "`attacker_mod`", "wait_for_my_turn", "`cast:*`, `set:*`", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+		"`set:<hand>`", "Trap card", "When Attacked", "`choose:trap:<slot>`", "`choose:skip`", "does not fire in the turn it was set",
+		"Ancient Oath", "`attacker_mod`", "wait_for_my_turn", "`cast:*`, `set:*`", "Never name your own face-down Trap card",
 		// EFX-033: the summon window.
-		"`opp_summon`", "Khi đối thủ Triệu hồi thường", "Goblin Trap", "khi bạn Triệu hồi thường mà đối thủ dừng lại quyết định",
+		"`opp_summon`", "On Opponent's Normal Summon", "Goblin Trap", "when you Normal Summon and the opponent stops to decide",
 		// EFX-035: a redirected attack.
-		"Knight's Challenge", "`window` `redirect`", "`choose:slot:<ô>`", "mục tiêu mới",
+		"Knight's Challenge", "`window` `redirect`", "`choose:slot:<slot>`", "new target",
 		// EFX-035: the extra-attack spell.
-		"Declaration of War", "tấn công thêm 1 lần lượt này", "Main 1",
+		"Declaration of War", "attack 1 more time this turn", "Main 1",
 		// EFX-034: a cancelled attack.
-		"Vine Trap", "`vine_trap`", "`attack_cancel`", "huỷ đòn tấn công", "vẫn tính là đã tấn công",
+		"Vine Trap", "`vine_trap`", "`attack_cancel`", "cancel that attack", "still counts as having attacked",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
 	// A trap may now cancel the attack, so the prompt must not promise that it always goes on.
-	if strings.Contains(string(md), "Đòn tấn công vẫn diễn ra, chỉ với ATK thấp hơn") {
+	if strings.Contains(string(md), "The attack still happens, only with lower ATK") {
 		t.Error("CLAUDE.md still says every trapped attack goes on")
 	}
 }
@@ -1050,7 +1050,7 @@ func TestPromptPlacementWindow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"**Đặt quái bằng hiệu ứng**", "`\"place\"`", "`choose:slot:<ô>`", "`choose:attack`", "`choose:defense`", "không có `Bỏ qua`"} {
+	for _, s := range []string{"**Placing monsters by effect**", "`\"place\"`", "`choose:slot:<slot>`", "`choose:attack`", "`choose:defense`", "with no `Skip`"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -1069,8 +1069,8 @@ func TestPromptChains(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		`window: "chain"`, "`choose:trap:<ô>`", "`choose:skip`", "Sealing Rune", "`opp_effect`",
-		"last-in-first-out", "vẫn mất phí đã trả", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+		`window: "chain"`, "`choose:trap:<slot>`", "`choose:skip`", "Sealing Rune", "`opp_effect`",
+		"last in, first out", "still loses the cost it paid", "Never name your own face-down Trap card",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("prompt lacks %q", s)
@@ -1168,8 +1168,8 @@ func TestPromptWards(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Guardian Veil", "`guardian_veil`", "Warding Charm", "`warding_charm`", "cả hai cửa sổ", "hết lượt đó", "lượt đang diễn ra", "field `wards`", "\"destroy\" và/hoặc \"damage\"",
-		"Lượt này, quái của bạn không bị phá huỷ.", "Lượt này, bạn không nhận sát thương.", "phí HP tự trả", "Thu hồi (trả về tay)", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+		"Guardian Veil", "`guardian_veil`", "Warding Charm", "`warding_charm`", "both windows", "end of that turn", "turn in progress", "field `wards`", "\"destroy\" and/or \"damage\"",
+		"This turn, your monsters cannot be destroyed.", "This turn, you take no damage.", "HP costs you pay yourself", "Recall (return to hand)", "Never name your own face-down Trap card",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
