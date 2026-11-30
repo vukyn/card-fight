@@ -1,21 +1,18 @@
 import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
-import { SCENARIOS } from "@/fixtures";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+import { SCENARIOS, SETTINGS_CATALOG, SETTINGS_KEYWORDS } from "@/fixtures";
 import { DuelTable } from "@/components/duel";
+import { SettingsDialog, type SettingsDialogProps } from "@/components/settings";
 import { DEFAULT_SETTINGS, mergeSettings, type Settings } from "@/utils";
-// TODO(coder): replace with `import { SettingsDialog } from "@/components/settings"` once it exists
-// (same props: open, onClose, settings, onChange, persisted) and delete `@/stories/settings/MockSettings`.
-import { MockSettingsDialog as SettingsDialog, type MockSettingsDialogProps } from "@/stories/settings/MockSettings";
 
 const main1 = SCENARIOS.myMain1;
 
 /**
- * The dialog over a live duel table. `S` reopens it after Esc, the way the duel shortcut will.
- * TODO(coder): in `DuelPage` the `S` shortcut belongs in `useDuelKeys` (`DuelShortcut` "S"), not in a
- * window listener like this story's.
+ * The dialog over a duel table, the table following the settings. `S` reopens it after Esc; in
+ * `DuelPage` that key is `useDuelKeys`' `S` shortcut, here a window listener stands in for it.
  */
-function InMatch(props: MockSettingsDialogProps) {
+function InMatch(props: SettingsDialogProps) {
 	const [open, setOpen] = useState(props.open);
 	const [settings, setSettings] = useState<Settings>(props.settings);
 	useEffect(() => {
@@ -27,7 +24,7 @@ function InMatch(props: MockSettingsDialogProps) {
 	}, [open]);
 	return (
 		<>
-			<DuelTable view={main1.view} legal={main1.legal} catalog={main1.catalog} fieldSlots={3} log={main1.log} agent={main1.agent} agentItems={main1.agentItems} />
+			<DuelTable view={main1.view} legal={main1.legal} catalog={main1.catalog} fieldSlots={3} log={main1.log} agent={main1.agent} agentItems={main1.agentItems} panels={settings.panels} onSettings={() => setOpen(true)} />
 			<SettingsDialog
 				{...props}
 				open={open}
@@ -48,7 +45,7 @@ function InMatch(props: MockSettingsDialogProps) {
 const meta = {
 	title: "Settings/SettingsDialog",
 	component: SettingsDialog,
-	args: { open: true, settings: DEFAULT_SETTINGS, onChange: fn(), onClose: fn(), persisted: true },
+	args: { open: true, settings: DEFAULT_SETTINGS, onChange: fn(), onClose: fn(), persisted: true, catalog: SETTINGS_CATALOG, keywords: SETTINGS_KEYWORDS },
 	render: (args) => <InMatch {...args} />,
 	parameters: {
 		docs: {
@@ -58,7 +55,6 @@ const meta = {
 					"Opened by **S** or the `Cài đặt` button in the side panel's top row; **Esc**, the close button or a click outside close it.",
 					"Changes apply to the table behind at once (a language switch re-renders the cards, a hidden panel gives its height back).",
 					"While it is open no duel key acts; on close the keyboard returns to the table.",
-					"TODO(coder): this story renders a story-local mock until `components/settings/SettingsDialog.tsx` exists.",
 				].join(" "),
 			},
 		},
@@ -80,6 +76,18 @@ export const Default: Story = {
 		await userEvent.keyboard("s");
 		const reopened = await screen.findByRole("dialog", { name: "Cài đặt" });
 		await waitFor(() => expect(reopened).toBeVisible());
+	},
+};
+
+/** Hiding the log in the dialog takes it off the table behind at once: the block leaves the DOM. */
+export const HidesPanelBehind: Story = {
+	play: async ({ args, canvasElement }) => {
+		const dialog = await screen.findByRole("dialog", { name: "Cài đặt" });
+		await waitFor(() => expect(dialog).toBeVisible());
+		await expect(canvasElement.querySelector('[aria-label="Log ván"]')).not.toBeNull();
+		await userEvent.click(within(dialog).getByRole("checkbox", { name: /^Log/ }));
+		await expect(args.onChange).toHaveBeenCalledWith({ panels: { ...DEFAULT_SETTINGS.panels, log: false } });
+		await waitFor(() => expect(canvasElement.querySelector('[aria-label="Log ván"]')).toBeNull());
 	},
 };
 

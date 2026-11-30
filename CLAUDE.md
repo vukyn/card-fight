@@ -583,11 +583,16 @@ directories and `0o600` for files, `state/cardfight.db` included (chmod after op
   slot: choose N monsters with `←`/`→` + Enter to toggle (a click toggles a candidate); Esc there goes back to the
   stance menu, Esc in the slot step goes back to the sacrifice step with the choice kept; one legal slot sends at once. `V` view mode (the cursor reaches
   every visible card, yours and Claude's, on any turn; Enter does nothing, Esc/V go back), `B` enter battle,
-  `E` end battle, `T` end turn, `L` open/close the log, **spell and environment zones** (`RUL-011`) are cursor stops only when nothing is legal and in `V` mode (the rule for Claude's monsters), except your own environment, which is also a stop while `activate:env` is legal (`isEnvActivation`, menu entry `Kích hoạt`); an equip's casts collapse into one `Dùng` entry in the hand menu, then an **equip target step** like the summon slot step (`←`/`→` over the monsters that are legal targets, Enter casts, Esc returns to the menu; one target casts at once), `G` the graveyard viewer (yours; a click on either pile opens that one, the opponent's read-only): arrows move, Enter activates a lit `Dưới mộ` card (once per `legal`, a held Enter never repeats), Esc closes and returns the keyboard to the table; `duelKeysEnabled` keeps the duel keys off while it is open, `H` the rules guide (`HowToPlayDialog`,
-  also `Cách chơi` on the start screen and in the agent panel; it repeats `docs/HowToPlay.md`, so a rule
-  change edits both), Space skips the replay of
+  `E` end battle, `T` end turn, `L` open/close the log (inert while the settings hide the log, and the
+  `PlayerStrip` `L` hint goes), **spell and environment zones** (`RUL-011`) are cursor stops only when nothing is legal and in `V` mode (the rule for Claude's monsters), except your own environment, which is also a stop while `activate:env` is legal (`isEnvActivation`, menu entry `Kích hoạt`); an equip's casts collapse into one `Dùng` entry in the hand menu, then an **equip target step** like the summon slot step (`←`/`→` over the monsters that are legal targets, Enter casts, Esc returns to the menu; one target casts at once), `G` the graveyard viewer (yours; a click on either pile opens that one, the opponent's read-only): arrows move, Enter activates a lit `Dưới mộ` card (once per `legal`, a held Enter never repeats), Esc closes and returns the keyboard to the table; `duelKeysEnabled` keeps the duel keys off while it is open, `H` the rules guide (`HowToPlayDialog`,
+  also `Cách chơi` on the start screen and in the side panel's action row; it repeats `docs/HowToPlay.md`, so a rule
+  change edits both), `S` the settings (`SettingsDialog` around `SettingsForm`, also `Cài đặt` in the side panel's
+  action row: card languages, panel show/hide, agent view; `useSettings` in `DuelPage`; `duelKeysEnabled` takes
+  `settingsOpen`, so no duel key acts while it is open; Esc closes it and focus returns to `data-duel-root`; a hidden
+  block (`DuelTable` `panels` -> `SidePanel`) is not rendered at all, the card detail always is, and the action row
+  `Cách chơi` / `Ván mới` / `Cài đặt` sits outside every hideable block), Space skips the replay of
   Claude's moves, `C` focuses the chat input (without typing a "c"; nothing while the chat is
-  locked), where Enter sends and Esc returns focus to the table (`data-duel-root`). `useDuelKeys`
+  locked or hidden by the settings; `shortcutShown` in `useDuelKeys` is the one rule for `L` / `C`), where Enter sends and Esc returns focus to the table (`data-duel-root`). `useDuelKeys`
   ignores typing in form fields, so no duel key acts while you type in the chat, and is disabled
   during dialogs and in the log, so those keep Enter/Space. **Decision dialog** (`EFX-002`,
   `DecisionDialog`): opens when `view.decision.decider` is you **and** the replay is idle (so

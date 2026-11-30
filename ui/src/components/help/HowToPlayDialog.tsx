@@ -869,14 +869,15 @@ const KEY_ROWS: { keys: string[]; what: string }[] = [
 	{ keys: ["B"], what: "Vào Battle" },
 	{ keys: ["E"], what: "Kết thúc Battle" },
 	{ keys: ["T"], what: "Kết thúc lượt" },
-	{ keys: ["L"], what: "Mở / đóng nhật ký" },
-	{ keys: ["C"], what: "Vào ô chat (Enter gửi, Esc về bàn đấu)" },
+	{ keys: ["L"], what: "Mở / đóng nhật ký (không có tác dụng khi Log bị ẩn trong Cài đặt)" },
+	{ keys: ["C"], what: "Vào ô chat (Enter gửi, Esc về bàn đấu; không có tác dụng khi Chat bị ẩn trong Cài đặt)" },
 	{ keys: ["←", "↑", "→", "↓", "Enter"], what: "Hộp thoại hiệu ứng: mũi tên đổi lựa chọn, Enter chọn. Esc không làm gì; muốn từ chối thì chọn Bỏ qua" },
 	{ keys: ["←", "→", "Enter"], what: "Bước hiến tế (lá có giá Hiến tế, sau khi chọn thế): ← → trỏ quái, Enter bật/tắt chọn, rồi chọn ô. Esc lùi một bước" },
 	{ keys: ["←", "→", "Enter"], what: "Bước trang bị (khi Dùng lá Trang bị): ← → đổi quái được trang bị, Enter trang bị, Esc về menu của lá" },
 	{ keys: ["Space"], what: "Bỏ qua phát lại nước đi của đối phương" },
 	{ keys: ["G"], what: "Mở mộ của bạn: ↑ ↓ chọn lá, Enter kích hoạt lá Dưới mộ, Esc đóng" },
 	{ keys: ["H"], what: "Mở hướng dẫn này" },
+	{ keys: ["S"], what: "Mở Cài đặt: ngôn ngữ lá bài, ẩn / hiện các khung bên phải. Esc đóng" },
 ];
 
 function KeysSection() {

@@ -5,9 +5,10 @@ import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
+import { SettingsDialog } from "@/components/settings";
 import { getCards, getCounters, getFactions, getKeywords } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
-import { duelKeysEnabled, useDuelCursor, useDuelKeys, useLocale, useMatch, type DuelShortcut, type UseMatchDeps } from "@/hooks";
+import { duelKeysEnabled, shortcutShown, useDuelCursor, useDuelKeys, useLocale, useMatch, useSettings, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo, CounterKindInfo, Faction, Keyword, PlayerId } from "@/types";
 import { boardEffects, chatInputLock, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
 
@@ -109,8 +110,17 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const { cursor, step, point } = useDuelCursor(view, legal);
 	const [logMode, setLogMode] = useState(false);
 	const [confirmNew, setConfirmNew] = useState(false);
-	// The rules guide (`H`, or `Cách chơi` in the agent panel); the duel keys are off while it is open.
+	// The rules guide (`H`, or `Cách chơi` in the side panel); the duel keys are off while it is open.
 	const [help, setHelp] = useState(false);
+	// The settings (`S`, or `Cài đặt` in the side panel); the duel keys are off while it is open.
+	const { settings, persisted, update: updateSettings } = useSettings();
+	const panels = settings.panels;
+	const [settingsOpen, setSettingsOpen] = useState(false);
+	const openSettings = () => {
+		// The log could be hidden from the dialog, and log mode would then hold a keyboard with no log.
+		setLogMode(false);
+		setSettingsOpen(true);
+	};
 	// Whose graveyard is open (`G` opens yours, a click on a pile either); the duel keys are off while it is.
 	const [graveyard, setGraveyard] = useState<"me" | "opponent">();
 	// The last owner shown, so the title does not flip while the dialog animates closed.
@@ -149,6 +159,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 		if (decisionOpen) {
 			setLogMode(false);
 			setGraveyard(undefined);
+			setSettingsOpen(false);
 		}
 	}
 	// One effects array per applied step (by reference), so each step plays once. Claude's
@@ -174,8 +185,11 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (send) play(send);
 			},
 			onShortcut(key) {
+				// `L` / `C` do nothing while the settings hide the log / the chat.
+				if (!shortcutShown(key, panels)) return;
 				if (key === "L") return setLogMode(true);
 				if (key === "H") return setHelp(true);
+				if (key === "S") return openSettings();
 				if (key === "G") {
 					setLogMode(false);
 					return openGraveyard("me");
@@ -189,7 +203,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (action) play(action.id);
 			},
 		},
-		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined, graveyardOpen, openingOpen }) && !help,
+		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined, graveyardOpen, openingOpen, settingsOpen }) && !help,
 	);
 
 	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
@@ -270,6 +284,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				onRestart={agent.state === "stopped" ? restart : undefined}
 				onNewGame={() => (view.over ? onLeave({ force: false }) : setConfirmNew(true))}
 				onHelp={() => setHelp(true)}
+				onSettings={openSettings}
+				panels={panels}
 				onOpenGraveyard={(owner) => {
 					setLogMode(false);
 					openGraveyard(owner);
@@ -346,6 +362,17 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			/>
 			{/* The rules guide stays Vietnamese: it gets the server's keywords, not the localized ones. */}
 			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} keywords={rawKeywords} finalFocusEl={() => tableRef.current} />
+			{/* The form localizes its preview itself, so it gets the server's keywords. */}
+			<SettingsDialog
+				open={settingsOpen}
+				onClose={() => setSettingsOpen(false)}
+				settings={settings}
+				onChange={updateSettings}
+				persisted={persisted}
+				catalog={catalog}
+				keywords={rawKeywords}
+				finalFocusEl={() => tableRef.current}
+			/>
 		</Box>
 	);
 }

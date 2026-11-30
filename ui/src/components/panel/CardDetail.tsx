@@ -29,7 +29,7 @@ export interface CardDetailProps {
 export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, keywords, factions }: CardDetailProps) {
 	if (!card) {
 		return (
-			<Flex align="center" justify="center" minH="40" px="4" textAlign="center">
+			<Flex data-card-detail align="center" justify="center" minH="40" px="4" textAlign="center">
 				<Text fontSize="sm" color="panel.muted">
 					Di chuyển con trỏ tới một lá để xem
 				</Text>
@@ -43,7 +43,7 @@ export function CardDetail({ card, art, note, atkBonus, counters, extraAttacks, 
 			? `Token · ${PRINTING_LABEL[style]}`
 			: info && `${collectorCode(info)} · ${RARITY_LABEL[info.rarity]} · ${PRINTING_LABEL[style]}`;
 	return (
-		<Stack gap="2" align="center">
+		<Stack data-card-detail gap="2" align="center">
 			<Box w="full" maxW="56">
 				<CardFace card={card} image={art?.image} focusY={art?.focusY} style={style} rarity={info?.rarity} size="detail" atkBonus={atkBonus} keywords={keywords} factions={factions} />
 			</Box>

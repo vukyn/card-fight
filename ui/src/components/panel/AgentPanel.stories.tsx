@@ -23,7 +23,7 @@ const STREAM = [
 const meta = {
 	title: "Panel/AgentPanel",
 	component: AgentPanel,
-	args: { status: "running", items: STREAM, onNewGame: fn(), onRestart: fn() },
+	args: { status: "running", items: STREAM, onRestart: fn() },
 	render: (args, context) => (
 		<ForceView view={(context.parameters.agentView as AgentView | undefined) ?? "advanced"}>
 			<Box w="72" p="3" bg="blackAlpha.500">

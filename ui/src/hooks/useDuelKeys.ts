@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import type { CursorEvent } from "@/utils";
+import type { CursorEvent, PanelId } from "@/utils";
 
-export type DuelShortcut = "B" | "E" | "T" | "L" | "C" | "H" | "G" | "Space";
+export type DuelShortcut = "B" | "E" | "T" | "L" | "C" | "H" | "G" | "S" | "Space";
 
 export interface DuelKeyHandlers {
 	onCursor(e: CursorEvent): void;
@@ -17,13 +17,22 @@ const CURSOR_KEYS: Record<string, CursorEvent> = {
 	Escape: "esc",
 };
 
-const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "L", "C", "H", "G"]);
+const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "L", "C", "H", "G", "S"]);
 
 /** The letter that moves focus into the chat input. */
 const CHAT_KEY = "C";
 
 /** The letter that toggles view mode: a cursor event, not a shortcut. */
 const VIEW_KEY = "V";
+
+/** The side-panel block a shortcut acts on: the key does nothing while that block is hidden. */
+const SHORTCUT_PANEL: Partial<Record<DuelShortcut, PanelId>> = { L: "log", C: "chat" };
+
+/** Whether a shortcut acts with these panels shown; `L` and `C` are inert while the log / chat is hidden. */
+export function shortcutShown(key: DuelShortcut, panels: Record<PanelId, boolean>): boolean {
+	const panel = SHORTCUT_PANEL[key];
+	return panel === undefined || panels[panel];
+}
 
 /** True when the key belongs to a form field the user is typing in. */
 function isTyping(target: EventTarget | null): boolean {
@@ -81,8 +90,10 @@ export function duelKeysEnabled(state: {
 	graveyardOpen?: boolean;
 	/** The coin toss / first-second choice is on screen (CoinToss). */
 	openingOpen?: boolean;
+	/** The settings dialog (`S`) is open. */
+	settingsOpen?: boolean;
 }): boolean {
-	return state.ready && !state.gone && !state.confirmOpen && !state.logMode && !state.decisionOpen && !state.graveyardOpen && !state.openingOpen;
+	return state.ready && !state.gone && !state.confirmOpen && !state.logMode && !state.decisionOpen && !state.graveyardOpen && !state.openingOpen && !state.settingsOpen;
 }
 
 /**

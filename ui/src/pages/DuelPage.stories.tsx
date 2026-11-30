@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Action, Card, ClientMsg, Connection, GameEvent, PlayerView, ServerMsg, Unit } from "@/types";
 import { CATALOG, CATALOG_VI, card, COUNTERS, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
-import type { createMatchSocket } from "@/utils";
+import { DEFAULT_SETTINGS, type createMatchSocket } from "@/utils";
 import { updateSettings } from "@/hooks";
 import { DuelPage } from "@/pages";
 
@@ -90,8 +90,8 @@ const meta = {
 		onLeave.mockClear();
 		checkSession.mockClear();
 		// The settings store is shared by every story: each one starts, and leaves, at the defaults.
-		updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
-		return () => updateSettings({ cardNameLang: "en", cardTextLang: "vi" });
+		updateSettings({ cardNameLang: "en", cardTextLang: "vi", panels: DEFAULT_SETTINGS.panels });
+		return () => updateSettings({ cardNameLang: "en", cardTextLang: "vi", panels: DEFAULT_SETTINGS.panels });
 	},
 	render: (args) => <DuelPage {...args} deps={{ socket: transport.factory, getCards, getKeywords, getCounters, stepMs: 700, checkSession }} />,
 } satisfies Meta<typeof DuelPage>;
@@ -118,7 +118,7 @@ export const Interactive: Story = {
 
 		// The detail panel follows the most recent input: the hovered card, until a table key
 		// hands it back to the keyboard cursor; hovering again shows the hovered card again.
-		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"] [data-card-detail]')!;
 		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
 		await userEvent.hover(foe);
 		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
@@ -227,7 +227,57 @@ export const Interactive: Story = {
 };
 
 /**
- * `H` (or `Cách chơi` in the agent panel) opens the rules guide. While it is open the duel keys
+ * `S` (or `Cài đặt` in the side panel's action row) opens the settings. While the dialog is open the
+ * duel keys are off, so `T` ends no turn; Esc closes it and the table has the keyboard again. A
+ * panel hidden from the dialog leaves the table at once.
+ */
+export const SettingsShortcut: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("s");
+		const dialog = await screen.findByRole("dialog", { name: "Cài đặt" });
+		await waitFor(() => expect(dialog).toBeVisible());
+		await userEvent.keyboard("t");
+		await expect(plays()).toEqual([]);
+		await userEvent.click(within(dialog).getByRole("checkbox", { name: /^Agent/ }));
+		await waitFor(() => expect(canvas.queryByRole("group", { name: "Luồng của agent" })).toBeNull());
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cài đặt" })).toBeNull());
+		await waitFor(() => expect(document.activeElement).toBe(canvasElement.querySelector("[data-duel-root]")));
+
+		// The button in the action row opens it too, and closing still hands the keyboard to the table.
+		await userEvent.click(canvas.getByRole("button", { name: "Cài đặt" }));
+		await screen.findByRole("dialog", { name: "Cài đặt" });
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(document.activeElement).toBe(canvasElement.querySelector("[data-duel-root]")));
+		await userEvent.keyboard("t");
+		await expect(plays().at(-1)).toBe("end_turn");
+	},
+};
+
+/**
+ * With the log and the chat hidden, `L` and `C` do nothing: neither takes the keyboard, so `T`
+ * right after still ends the turn (log mode would have turned the duel keys off; the chat input
+ * would have typed the "t").
+ */
+export const HiddenPanelKeysInert: Story = {
+	play: async ({ canvasElement }) => {
+		updateSettings({ panels: { ...DEFAULT_SETTINGS.panels, log: false, chat: false } });
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("log", { name: "Log ván" })).toBeNull();
+		await expect(canvas.queryByRole("textbox", { name: "Tin nhắn chat" })).toBeNull();
+		await userEvent.keyboard("l");
+		await userEvent.keyboard("c");
+		await expect(document.activeElement).not.toBeInstanceOf(HTMLInputElement);
+		await userEvent.keyboard("t");
+		await expect(plays().at(-1)).toBe("end_turn");
+	},
+};
+
+/**
+ * `H` (or `Cách chơi` in the side panel's action row) opens the rules guide. While it is open the duel keys
  * are off, so `T` ends no turn; Esc closes it and the table has the keyboard again.
  */
 export const HowToPlay: Story = {
@@ -495,7 +545,7 @@ export const ViewModeInspectsOpponent: Story = {
 	play: async ({ canvasElement }) => {
 		await connect(snapshot(main1.view));
 		const canvas = within(canvasElement);
-		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"] [data-card-detail]')!;
 		await expect(canvasElement).not.toHaveTextContent("Đang xem bài");
 
 		await userEvent.keyboard("v");
@@ -575,7 +625,7 @@ export const ChatTypingKeepsTableKeysOff: Story = {
 		await connect(snapshot(main1.view));
 		const canvas = within(canvasElement);
 		// Typing is not a table key, so it never takes the detail panel off the hovered card.
-		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"]')!.firstElementChild!;
+		const detailPanel = () => document.querySelector('aside[aria-label="Bảng bên phải"] [data-card-detail]')!;
 		const foe = canvasElement.querySelector<HTMLElement>('[data-region="oppField"] [data-zone="0"]')!;
 		await userEvent.hover(foe);
 		await waitFor(() => expect(detailPanel()).toHaveTextContent("Shield Bearer"));
