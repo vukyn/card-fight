@@ -115,7 +115,9 @@ cards:
           text_en: "+2 ATK, +2 DEF (up to +8)."
     printings:
       - style: normal
+        image: saint_giong.webp
       - style: foil
+        image: saint_giong.webp
   - id: golden_bamboo
     no: 7
     name: Golden Bamboo
@@ -132,8 +134,11 @@ cards:
           text_en: "One of your Lac Hong monsters gets +3 ATK this turn; +5 instead of +3 if it has no equipment."
     printings:
       - style: normal
+        image: golden_bamboo.webp
       - style: foil
+        image: golden_bamboo.webp
       - style: fullart
+        image: golden_bamboo.webp
   - id: fifty_mountains_fifty_sea
     no: 8
     name: Fifty Up, Fifty Down
@@ -150,8 +155,11 @@ cards:
           text_en: "Split your monsters into 2 groups: the mountain group switches to Defense and gets +3 DEF until the end of your opponent's turn; the sea group gets +2 ATK this turn."
     printings:
       - style: normal
+        image: fifty_mountains_fifty_sea.webp
       - style: foil
+        image: fifty_mountains_fifty_sea.webp
       - style: fullart
+        image: fifty_mountains_fifty_sea.webp
   - id: rising_mountain
     no: 9
     name: Rising Mountain
@@ -167,8 +175,11 @@ cards:
           text_en: "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack."
     printings:
       - style: normal
+        image: rising_mountain.webp
       - style: foil
+        image: rising_mountain.webp
       - style: fullart
+        image: rising_mountain.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
