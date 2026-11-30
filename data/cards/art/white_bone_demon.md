@@ -13,10 +13,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `foil`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (123 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of "White Bone Demon", the shape-shifting demoness from the classic Chinese tale Journey to the West. An elegant, pale young woman with long black hair and a cold, knowing smile, fully dressed in layered white and silver robes from neck to ankles, carrying a small bamboo basket as if she were a harmless villager. She stands on a misty mountain path; cold bluish fog curls around her feet. Her shadow cast on the rock wall behind her is the thin silhouette of a skeleton, hinting at her true form, just a shadow, no gore. Two faint, ghostly copies of her linger in the mist behind, as if she keeps coming back. Eerie, deceptive, chilling mood, beautiful rather than horrifying, no blood. Character centered, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.

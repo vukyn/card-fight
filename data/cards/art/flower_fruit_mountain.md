@@ -12,10 +12,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ (đính kèm để cùng tông Phe Tây Du); trước đó `lac_viet_warrior.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (250 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of an environment spell: "Flower-Fruit Mountain", the Monkey King's home from the classic Chinese tale Journey to the West. A lush, joyful landscape: a green mountain of mossy stone where a broad waterfall falls like a shimmering curtain, the mouth of a hidden cave glowing softly behind the falling water. Peach and fruit trees heavy with ripe fruit and blossoms line the cliffs, a small rainbow arcs through the spray, and a troop of small monkeys plays among the branches and rocks, tiny and not in focus. Warm sunlight, drifting mist and petals. Abundant, lively, restorative mood. The waterfall and mountain stand centered and fill most of the frame, with fruit-laden branches curving across the top to suit an arched art window. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.

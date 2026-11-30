@@ -1,12 +1,12 @@
 # Khỉ Phân Thân (`monkey_clone_token`, token, không có mã)
 
-Tên: Monkey Clone / Khỉ Phân Thân. Token Phe Tây Du, 2/1. Tôn Ngộ Không đặt nó mỗi lượt (Mỗi lượt), và 72 Phép Thần Thông có thể đặt thêm: bản sao hoá từ sợi lông của Ngộ Không. Dáng phải giống hệt lá `sun_wukong`, nhỏ hơn và hơi trong suốt.
+Tên: Monkey Clone / Khỉ Phân Thân. Token Phe Tây Du, 2/1. Tôn Ngộ Không đặt nó mỗi lượt (Mỗi lượt), và 72 Phép Thần Thông có thể đặt thêm: bản sao hoá từ sợi lông của Ngộ Không. Nhận ra là Ngộ Không qua mặt và màu, nhưng bố cục phải khác hẳn lá `sun_wukong` để không lẫn token với lá gốc.
 
 Khi vẽ lại, giữ các đặc điểm:
-- giống hệt Ngộ Không (lông vàng nâu, mũ lông trĩ đỏ, giáp xích vàng, áo choàng đỏ, gậy đỏ bịt vàng) nhưng nhỏ hơn;
-- viền người ánh vàng, hơi trong suốt, sợi lông vàng tan ra ở mép;
-- cười láu lỉnh, dáng nhảy ra chiến đấu;
-- vài bản sao khác mờ phía sau, nền mây.
+- khoảnh khắc phép phân thân: một nắm lông vàng thổi tung, mỗi sợi đang hoá thành một chú khỉ nhỏ;
+- các bản sao nhỏ, gọn: mặt khỉ trái tim, áo đỏ đơn giản, gậy đỏ ngắn, **không** mũ lông trĩ, **không** giáp vàng, **không** áo choàng, **không** mây Cân Đẩu;
+- thân làm bằng ánh vàng, nửa trong suốt, mép tan thành sợi lông;
+- một bản sao gần nhất nhào lộn ra trước, cười láu lỉnh; vài bản khác đang hiện hình dở quanh nó; nền trời vàng nhạt.
 
 ## `monkey_clone_token.webp`
 
@@ -18,11 +18,12 @@ Khi vẽ lại, giữ các đặc điểm:
 - **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
 
 ```
-Fantasy trading card illustration of a token: "Monkey Clone", a copy of the Monkey King conjured from one of his golden hairs, from the classic Chinese tale Journey to the West. A smaller duplicate of the Monkey King, exactly matching the attached image: a lean, agile monkey king with golden-brown fur, a pale heart-shaped face with bright fiery golden eyes, a thin golden circlet on his brow, a golden cap with two long red pheasant plumes, golden chain-mail armour over a red tunic, a flowing red cape, a tiger-striped kilt and black cloud-stepping boots, holding a long red staff banded with gold at both ends. His outline shimmers with golden light and is slightly translucent, and strands of golden hair unravel and drift from his edges, showing he is magic. He leaps forward with a mischievous grin, staff ready. Behind him, two or three fainter clones bounce among the clouds. Playful, quick, magical mood. Character centered, full body, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.
+Fantasy trading card illustration of a token: "Monkey Clone", a copy of the Monkey King conjured from one of his golden hairs, from the classic Chinese tale Journey to the West. The moment of the spell: a puff of golden hairs bursts across the frame, and each strand is turning into a small monkey. The clones are compact, simplified little monkeys with the same heart-shaped face, golden-brown fur and fiery golden eyes as the attached image, but wearing only a plain red tunic and carrying a short red staff: no feathered cap, no golden armour, no cape, no cloud. Their bodies are made of golden light, half translucent, their edges unravelling into drifting hair strands. The nearest clone tumbles toward the viewer in a playful somersault with a cheeky grin, staff spinning; around him several more clones are still half-formed, mid-transformation from hair into monkey. Soft pale golden sky behind. Do not repeat the composition of the attached image: no single armoured hero standing on a cloud. Playful, quick, magical mood. Main clone centered, full body, filling most of the frame. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.
 ```
 
 **Ghi chú:**
 - Prompt viết trước khi có ảnh (`CRD-016`).
+- Bản đầu (2026-11-30) bị loại, không lưu: gần như chép lại ảnh `sun_wukong` (cùng dáng, cùng mây, chỉ thêm bóng mờ phía sau), không phân biệt được token với lá gốc. Prompt viết lại: bỏ giáp, mũ và mây, vẽ khoảnh khắc sợi lông hoá khỉ.
 
 ## Đã thay
 

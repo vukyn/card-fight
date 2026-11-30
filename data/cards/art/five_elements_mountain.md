@@ -12,10 +12,10 @@ Khi vẽ lại, giữ các đặc điểm:
 
 - **Bản in dùng ảnh này:** `normal`, `foil`, `fullart`
 - **Công cụ:** Gemini
-- **Trạng thái:** chưa vẽ — chờ chủ dự án vẽ
-- **Ngày vẽ:** chưa vẽ
+- **Trạng thái:** đã vẽ
+- **Ngày vẽ:** 2026-11-30
 - **Ảnh tham chiếu:** `sun_wukong.webp` khi đã vẽ, để Ngộ Không giữ dáng; trước đó `lac_viet_warrior.webp`
-- **Chuyển đổi:** `cwebp -q 88` (cắt bỏ dấu ✦ của Gemini nếu có, như các lá MYT)
+- **Chuyển đổi:** `cwebp -q 88 -crop 0 0 896 1040` (174 KB). Ảnh gốc 896×1200; cắt bỏ 160px phía dưới để bỏ dấu ✦ của Gemini.
 
 ```
 Fantasy trading card illustration of an instant spell: "Five Elements Mountain", the mountain that held the Monkey King captive in the classic Chinese tale Journey to the West. A colossal mountain with five peaks, each hinting at one element: a peak glinting with metal ore, a peak covered in green trees, a peak with a falling stream, a peak glowing ember-red and a peak of golden earth. At its base, trapped but unharmed, the Monkey King peers out, only his head and one arm free of the rock, scowling in frustration; he is a lean, agile monkey king with golden-brown fur, a pale heart-shaped face with bright fiery golden eyes, a thin golden circlet on his brow, a golden cap with two long red pheasant plumes, golden chain-mail armour over a red tunic, a flowing red cape, a tiger-striped kilt and black cloud-stepping boots. On the highest peak a plain golden paper talisman glows with an abstract seal symbol, no writing, sending bands of golden light down the slopes that hold the mountain fast. Grass and vines grow over the stone. Solemn, binding, unshakeable mood, no injury. Composition centered on the mountain, with its five peaks and the talisman's glow curving across the top to suit an arched art window. Painterly fantasy trading card illustration, match the painting style of the attached image, vertical 3:4 portrait composition, leave some empty space at the bottom. No text, no letters, no border, no card frame, no watermark.
