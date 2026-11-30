@@ -63,6 +63,7 @@ func (g *Game) afterAttack(p PlayerID, ai int, atkUnit *Unit) {
 // checkHandEmpty runs the hand_empty check once: every monster with that condition whose
 // owner's hand is empty right now, the current player's field first.
 func (g *Game) checkHandEmpty() {
+	g.handEmptyChecks++
 	var owners []PlayerID
 	for _, p := range []PlayerID{g.current, other(g.current)} {
 		if len(g.hands[p]) == 0 {

@@ -164,7 +164,7 @@ func (a effectAPI) TakeRevealed(pos int) error {
 }
 
 // endRevealIfDone ends the active reveal once its effect is done: no open or queued decision of
-// the revealing card for its owner is left. The owner's deck is then shuffled with the match RNG
+// the revealing card for its owner is left, queued or held aside by an answer. The owner's deck is then shuffled with the match RNG
 // (a shuffle event) and the reveal cleared. After game over it is only cleared.
 //
 // The end check keys on the source card id + owner, not on a decision token. That is safe because
@@ -184,8 +184,14 @@ func (g *Game) endRevealIfDone() {
 	if d := g.decision; d != nil && d.Decider == r.owner && d.Card.ID == r.source {
 		return
 	}
-	if slices.ContainsFunc(g.offers, func(o offer) bool { return o.owner == r.owner && o.card.ID == r.source }) {
+	ofReveal := func(o offer) bool { return o.owner == r.owner && o.card.ID == r.source }
+	if slices.ContainsFunc(g.offers, ofReveal) {
 		return
+	}
+	for _, h := range g.held {
+		if slices.ContainsFunc(h, ofReveal) {
+			return
+		}
 	}
 	g.reveal = nil
 	d := g.decks[r.owner]

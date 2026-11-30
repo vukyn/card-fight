@@ -141,16 +141,30 @@ func (g *Game) answer(actionID string) {
 		return
 	}
 	if g.effects != nil {
-		queued := g.offers
+		g.held = append(g.held, g.offers)
 		g.offers = nil
 		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger, step: d.Step, private: d.Private, src: g.decisionSrc, grave: g.decisionGrave}, d.Decider, d.Card, d.Trigger, id)
 		// The triggers the answer hook raised resolve first (a hook finishes before them), and the
-		// offers they make still go ahead of the older queued ones.
-		g.then(stepCheckpoint, func(g *Game) { g.offers = append(g.offers, queued...) })
+		// offers they make still go ahead of the older queued ones, held meanwhile on g.held so the
+		// reveal end and the Dưới mộ marks still see them.
+		g.then(stepCheckpoint, (*Game).restoreHeld)
 	}
 	g.decision = nil
 	g.decisionSrc = nil
 	g.decisionGrave = nil
+}
+
+// restoreHeld puts the offers the last answer set aside back behind the ones queued since.
+func (g *Game) restoreHeld() {
+	n := len(g.held) - 1
+	if n < 0 {
+		return
+	}
+	g.offers = append(g.offers, g.held[n]...)
+	g.held = g.held[:n]
+	if n == 0 {
+		g.held = nil
+	}
 }
 
 // viewDecision returns a deep copy of the open decision as seat sees it, or nil. A private

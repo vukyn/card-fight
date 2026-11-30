@@ -468,6 +468,9 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		return nil, fmt.Errorf("%w: %q", ErrIllegalAction, actionID)
 	}
 	start := len(g.log)
+	// An answer to a window resumes a paused action whose tail already holds the end-of-action
+	// checks, so they are appended only for a new action.
+	resumed := len(g.pending) > 0
 	switch act.Type {
 	case ActOrder:
 		g.chooseOrder(p, act.ID == "order:first")
@@ -514,9 +517,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.setTrap(p, act.HandIdx)
 	}
 	// The rest of the action: its triggered effects resolve, then the hand_empty check runs once
-	// and its own effects resolve, all before decisions open. Appended even when the action
-	// resumed a paused one, so every action keeps its check (a second check finds nothing new).
-	if !g.over {
+	// and its own effects resolve, all before decisions open. A resumed action already has them.
+	if !g.over && !resumed {
 		g.pending = append(g.pending, stepCheckpoint, (*Game).checkHandEmpty, stepCheckpoint)
 	}
 	// Then open what effects offered; a reveal whose effect is done ends, and a paused End phase
@@ -602,6 +604,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.over = true
 	g.winner = winner
 	g.offers = nil
+	g.held = nil
 	g.decision = nil
 	g.decisionSrc = nil
 	g.decisionGrave = nil

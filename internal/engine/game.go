@@ -34,9 +34,14 @@ type Game struct {
 	over      bool
 	winner    PlayerID
 
-	effects  Effects   // nil = no card effects
-	offers   []offer   // decisions effects asked for, FIFO, not yet open
-	decision *Decision // the open decision; while set only its decider may act
+	effects Effects // nil = no card effects
+	offers  []offer // decisions effects asked for, FIFO, not yet open
+	// held is the queued offers an answer set aside while its hook's own triggers and offers go
+	// first (answer); the last entry goes back into offers once they have.
+	held [][]offer
+	// handEmptyChecks counts the hand_empty checks run; tests read it (one per action).
+	handEmptyChecks int
+	decision        *Decision // the open decision; while set only its decider may act
 	// decisionSrc is the field unit whose activation offered the open decision, or nil.
 	decisionSrc *selfSource
 	// decisionGrave is the graveyard card whose Dưới mộ activation offered the open decision, or nil.
