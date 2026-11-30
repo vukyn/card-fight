@@ -73,7 +73,7 @@ func TestDragonTombRevivesFromGraveyard(t *testing.T) {
 	if v.Decision == nil || v.Decision.Private {
 		t.Fatalf("decision %+v, want a public one", v.Decision)
 	}
-	if want := []engine.ChoiceOption{{ID: "dragon_egg", Label: "Dragon Egg", Card: "dragon_egg"}}; !reflect.DeepEqual(v.Decision.Options, want) {
+	if want := []engine.ChoiceOption{{ID: "dragon_egg", Label: "Dragon Egg", LabelEN: "Dragon Egg", Card: "dragon_egg"}}; !reflect.DeepEqual(v.Decision.Options, want) {
 		t.Fatalf("card step %+v, want %+v (no skip)", v.Decision.Options, want)
 	}
 	// The opponent sees the same public options.

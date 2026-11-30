@@ -17,7 +17,7 @@ func TestOwnFieldListsOwnUnits(t *testing.T) {
 	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.optsFor = func(api EffectAPI) []ChoiceOption {
 		opts = append(opts, api.OwnField())
-		return []ChoiceOption{{ID: "go", Label: "Go"}}
+		return []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}
 	}
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) { choice = append(choice, api.OwnField()) }
 

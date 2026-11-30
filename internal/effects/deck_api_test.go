@@ -34,7 +34,7 @@ func TestDeckCardsArgsValidated(t *testing.T) {
 	}
 }
 
-const deckMoveScript = "function on_cast(ctx) ctx.offer{ private = true } end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) ctx.mill(\"m\") ctx.search(\"e\") end\n"
+const deckMoveScript = "function on_cast(ctx) ctx.offer{ private = true } end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.mill(\"m\") ctx.search(\"e\") end\n"
 
 func TestMillSearchOnlyInCastChoice(t *testing.T) {
 	r, l := loadTriggers(t, deckMoveScript, cards.TriggerCast)

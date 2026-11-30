@@ -12,8 +12,8 @@ end
 
 function choice_options(ctx)
   return {
-    { id = "heal", label = "Hiến tế, hồi " .. HEAL .. " HP" },
-    { id = "skip", label = "Bỏ qua" },
+    { id = "heal", label = "Hiến tế, hồi " .. HEAL .. " HP", label_en = "Sacrifice, heal " .. HEAL .. " HP" },
+    { id = "skip", label = "Bỏ qua", label_en = "Skip" },
   }
 end
 

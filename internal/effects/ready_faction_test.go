@@ -79,7 +79,7 @@ func TestDragonMatriarchOptions(t *testing.T) {
 	api := &recAPI{private: true, free: []int{0, 2}, has: map[string]bool{"hand:dragon_egg": true, "deck:dragon_egg": true}}
 	got := r.ChoiceOptions(api, 0, card, "per_turn")
 	// WEB-023: the step picks only the source; the engine asks for the slot afterwards.
-	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -91,7 +91,7 @@ func TestDragonMatriarchOptions(t *testing.T) {
 	}
 	api.has = nil
 	got = r.ChoiceOptions(api, 0, card, "per_turn")
-	if !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("no-egg options %+v, want only skip", got)
 	}
 	// A slot filled since the offer was queued drops the offer.
@@ -247,7 +247,7 @@ func TestGoblinElderOptionsListOnlyOtherGoblins(t *testing.T) {
 		{Slot: 2, ID: "slime_token", Name: "Baby Slime", DEF: 1},
 	}}
 	got := r.ChoiceOptions(api, 0, pool["goblin_elder"], "per_turn")
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", LabelEN: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
@@ -290,7 +290,7 @@ func TestGoblinElderInGame(t *testing.T) {
 	}, always)
 	mustApply(t, g, 0, "activate:field:1")
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Goblin Scout", LabelEN: "Goblin Scout", Card: "goblin_scout"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d == nil || d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}
@@ -421,12 +421,12 @@ func TestKnightsPageOptions(t *testing.T) {
 	api := &recAPI{private: true, free: []int{0, 2}, has: map[string]bool{"deck:squire": true}}
 	got := r.ChoiceOptions(api, 0, card, "destroyed")
 	// WEB-023: one summon / skip step; the engine asks for the slot and the stance.
-	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Squire từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "summon", Label: "Triệu hồi Squire từ deck", LabelEN: "Summon Squire from deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
 	api.has = nil
-	if got := r.ChoiceOptions(api, 0, card, "destroyed"); !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if got := r.ChoiceOptions(api, 0, card, "destroyed"); !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("no-squire options %+v, want only skip", got)
 	}
 	api.free = nil

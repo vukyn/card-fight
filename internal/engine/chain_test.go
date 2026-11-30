@@ -582,7 +582,7 @@ func TestOfferOpensAfterChainResolves(t *testing.T) {
 		calls = append(calls, "activate:"+c.ID)
 		api.Offer("", false)
 	}
-	f.options = []ChoiceOption{{ID: "yes", Label: "Có"}}
+	f.options = []ChoiceOption{{ID: "yes", Label: "Có", LabelEN: "Có"}}
 	g.effects = f
 	g.setField(0, &Unit{Card: perTurnCard("owl"), Stance: StanceDefense, SummonedTurn: 1})
 	setChainTrap(g, 1, 0, chainTrap("t1"))

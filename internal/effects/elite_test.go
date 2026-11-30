@@ -19,10 +19,10 @@ const (
 var brute = engine.Card{ID: "brute", Name: "Brute", ATK: 9, DEF: 9}
 
 var (
-	eliteSkip    = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
-	eliteFromHnd = engine.ChoiceOption{ID: "hand", Label: "Từ tay"}
-	eliteFromGrv = engine.ChoiceOption{ID: "grave", Label: "Từ mộ"}
-	eliteFromDck = engine.ChoiceOption{ID: "deck", Label: "Từ deck"}
+	eliteSkip    = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}
+	eliteFromHnd = engine.ChoiceOption{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}
+	eliteFromGrv = engine.ChoiceOption{ID: "grave", Label: "Từ mộ", LabelEN: "From graveyard"}
+	eliteFromDck = engine.ChoiceOption{ID: "deck", Label: "Từ deck", LabelEN: "From deck"}
 )
 
 // duelGame searches seeds for a game, seat 0 first, opening with startHand cards from d0 and

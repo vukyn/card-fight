@@ -1023,7 +1023,7 @@ func TestAddATKOutsideOnKillErrors(t *testing.T) {
 		})
 	}
 	t.Run("on_choice", func(t *testing.T) {
-		src := "function on_kill(ctx)\nend\nfunction choice_options(ctx)\n  return {{id = \"go\", label = \"Go\"}}\nend\n" +
+		src := "function on_kill(ctx)\nend\nfunction choice_options(ctx)\n  return {{id = \"go\", label = \"Go\", label_en = \"Go\"}}\nend\n" +
 			"function on_choice(ctx, id)\n  ctx.add_atk(1)\nend\n"
 		r, err := Load(writeScript(t, "c.lua", src), triggerMeta("c.lua", cards.TriggerKill), nil)
 		if err != nil {

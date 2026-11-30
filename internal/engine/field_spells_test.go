@@ -315,7 +315,7 @@ func TestEquipDetachesOnEveryLeave(t *testing.T) {
 		}, 0},
 		{"sacrifice_self", 0, 0, func(t *testing.T) (*Game, []Event) {
 			g := setup(t)
-			f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+			f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}}}
 			f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 			f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 				if err := api.SacrificeSelf(); err != nil {

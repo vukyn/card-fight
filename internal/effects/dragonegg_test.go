@@ -41,14 +41,14 @@ func TestDragonEggStepOptions(t *testing.T) {
 		t.Fatalf("offered %+v with no free slot", full.offered)
 	}
 
-	skip := engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
+	skip := engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}
 	for _, c := range []struct {
 		has  map[string]bool
 		want []engine.ChoiceOption
 	}{
 		{map[string]bool{"hand:dragon_whelp": true, "deck:dragon_whelp": true},
-			[]engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, skip}},
-		{map[string]bool{"deck:dragon_whelp": true}, []engine.ChoiceOption{{ID: "deck", Label: "Từ deck"}, skip}},
+			[]engine.ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, skip}},
+		{map[string]bool{"deck:dragon_whelp": true}, []engine.ChoiceOption{{ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, skip}},
 		{nil, []engine.ChoiceOption{skip}},
 	} {
 		api := &recAPI{step: "source", private: true, free: []int{0, 2}, has: c.has}
@@ -131,8 +131,8 @@ func TestDragonEggSteps(t *testing.T) {
 	if v.Me.Field[0] != nil {
 		t.Fatalf("egg still on the field: %+v", v.Me.Field[0])
 	}
-	skip := engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
-	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, skip}
+	skip := engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, skip}
 	if d := v.Decision; d == nil || !d.Private || d.Decider != 0 || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("source decision %+v", d)
 	}
@@ -175,7 +175,7 @@ func TestDragonEggSteps(t *testing.T) {
 func TestDragonEggNoWhelpStillAsks(t *testing.T) {
 	pool, r := loadReal(t)
 	g := eggKilledFrom(t, r, newGame(t, r, deckOf(pool["dragon_egg"]), deckOf(ogre)))
-	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d := g.View(0).Decision; d == nil || !d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}

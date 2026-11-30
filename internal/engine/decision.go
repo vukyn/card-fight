@@ -86,10 +86,8 @@ func ValidateOptions(opts []ChoiceOption) error {
 		if n := utf8.RuneCountInString(o.Label); n == 0 || n > maxOptionLabel || !utf8.ValidString(o.Label) {
 			return fmt.Errorf("%w: label of %q", ErrBadOptions, o.ID)
 		}
-		if o.LabelEN != "" {
-			if n := utf8.RuneCountInString(o.LabelEN); n > maxOptionLabel || !utf8.ValidString(o.LabelEN) {
-				return fmt.Errorf("%w: label_en of %q", ErrBadOptions, o.ID)
-			}
+		if n := utf8.RuneCountInString(o.LabelEN); n == 0 || n > maxOptionLabel || !utf8.ValidString(o.LabelEN) {
+			return fmt.Errorf("%w: label_en of %q", ErrBadOptions, o.ID)
 		}
 	}
 	return nil

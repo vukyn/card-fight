@@ -37,11 +37,11 @@ func (f *eggFake) ChoiceOptions(api EffectAPI, owner PlayerID, _ Card, _ string)
 		}
 		for _, s := range api.FreeSlots(owner) {
 			id := fmt.Sprintf("%s:attack:%d", z, s)
-			opts = append(opts, ChoiceOption{ID: id, Label: id})
+			opts = append(opts, ChoiceOption{ID: id, Label: id, LabelEN: id})
 		}
 	}
 	if len(opts) > 0 {
-		opts = append(opts, ChoiceOption{ID: "skip", Label: "Bỏ qua"})
+		opts = append(opts, ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"})
 	}
 	return opts
 }

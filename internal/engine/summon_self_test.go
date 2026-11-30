@@ -56,7 +56,7 @@ func TestSummonSelfMovesActivatedCopy(t *testing.T) {
 func TestSummonSelfFromChoiceAfterGraveShift(t *testing.T) {
 	var errs []error
 	f := &hookFake{
-		options: []ChoiceOption{{ID: "go", Label: "Go"}},
+		options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}},
 		onActivate: func(api EffectAPI, _ PlayerID, _ Card) {
 			api.Offer("take", false)
 			api.Offer("self", false)
@@ -153,7 +153,7 @@ func TestSummonSelfArgsValidated(t *testing.T) {
 func TestSummonSelfCardGone(t *testing.T) {
 	var errs []error
 	f := &hookFake{
-		options: []ChoiceOption{{ID: "go", Label: "Go"}},
+		options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}},
 		onActivate: func(api EffectAPI, _ PlayerID, _ Card) {
 			api.Offer("take", false)
 			api.Offer("self", false)

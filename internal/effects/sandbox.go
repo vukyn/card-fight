@@ -127,9 +127,9 @@ import (
 // non-empty redirect, a non-zero attacker_atk or a target_def); and the boolean
 // ctx.event.attacker.flying in attacked hooks.
 
-// Lua API v42 (English option labels, AGT-016): v41 plus a choice_options entry may carry label_en,
-// the English twin of label for the agent seat; same rules as label (1-60 characters). It is optional
-// until every shipped script has one.
+// Lua API v42 (English option labels, AGT-016): v41 plus every choice_options entry must carry label_en,
+// the English twin of label for the agent seat; same rules as label (1-60 characters). A missing or empty
+// label_en is a script error, like a missing label.
 
 // Lua API v41 (option card face): v39 plus a choice_options entry may carry card = <card or token
 // id>, the card the option names, so the UI can show it; the id must be a loaded card or token.

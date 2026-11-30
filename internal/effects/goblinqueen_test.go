@@ -105,13 +105,13 @@ func TestGoblinQueenFlow(t *testing.T) {
 		t.Fatalf("decision %+v, want a private one for seat 0", d)
 	}
 	// The options follow the hand's first-appearance order, labelled with the card names.
-	scout := engine.ChoiceOption{ID: "card:goblin_scout", Label: "Goblin Scout", Card: "goblin_scout"}
-	warrior := engine.ChoiceOption{ID: "card:goblin_warrior", Label: "Goblin Warrior", Card: "goblin_warrior"}
+	scout := engine.ChoiceOption{ID: "card:goblin_scout", Label: "Goblin Scout", LabelEN: "Goblin Scout", Card: "goblin_scout"}
+	warrior := engine.ChoiceOption{ID: "card:goblin_warrior", Label: "Goblin Warrior", LabelEN: "Goblin Warrior", Card: "goblin_warrior"}
 	want := []engine.ChoiceOption{scout, warrior}
 	if handIndex(g, "goblin_warrior") < handIndex(g, "goblin_scout") {
 		want = []engine.ChoiceOption{warrior, scout}
 	}
-	want = append(want, engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"})
+	want = append(want, engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"})
 	if !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("card options %+v, want %+v", d.Options, want)
 	}
@@ -154,7 +154,7 @@ func TestGoblinQueenNoSoldier(t *testing.T) {
 	pool, r := loadReal(t)
 	g := queenOnField(t, r, pool, "goblin_king", "slime")
 	mustApply(t, g, 0, "activate:field:0")
-	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d := g.View(0).Decision; d == nil || !d.Private || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("decision %+v", d)
 	}

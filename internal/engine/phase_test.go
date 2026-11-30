@@ -277,7 +277,7 @@ type graveFake struct {
 func (f *graveFake) Handles(cardID string) bool            { return cardID == "omen" }
 func (f *graveFake) OnDestroyed(EffectAPI, PlayerID, Card) {}
 func (f *graveFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption {
-	return []ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}
+	return []ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 }
 
 func (f *graveFake) OnKill(EffectAPI, PlayerID, Card)             {}

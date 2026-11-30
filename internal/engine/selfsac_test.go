@@ -87,7 +87,7 @@ func TestSelfSlotThroughSteps(t *testing.T) {
 	}
 	f.optsFor = func(api EffectAPI) []ChoiceOption {
 		seen = append(seen, api.SelfSlot())
-		return []ChoiceOption{{ID: "go", Label: "Go"}}
+		return []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}
 	}
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 		seen = append(seen, api.SelfSlot())
@@ -129,7 +129,7 @@ func TestSelfSlotThroughSteps(t *testing.T) {
 // sacSummonFake activates by offering, and answers with SacrificeSelf then SummonCard of
 // "big" from the hand into SelfSlot.
 func sacSummonFake(errs *[]error) *gateFake {
-	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}}}
 	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 		*errs = append(*errs, api.SacrificeSelf())
@@ -224,7 +224,7 @@ func TestSacrificeSelfInPerTurnActivate(t *testing.T) {
 func TestSacrificeSelfOutsideChoice(t *testing.T) {
 	// A second SacrificeSelf in the same answer is refused.
 	var errs []error
-	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go"}}}}
+	f := &gateFake{hookFake: &hookFake{options: []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}}}
 	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 		errs = append(errs, api.SacrificeSelf(), api.SacrificeSelf())
@@ -247,7 +247,7 @@ func TestCounterInChoiceHooksReadsSource(t *testing.T) {
 	f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
 	f.optsFor = func(api EffectAPI) []ChoiceOption {
 		seen = append(seen, api.Counter("good"))
-		return []ChoiceOption{{ID: "go", Label: "Go"}}
+		return []ChoiceOption{{ID: "go", Label: "Go", LabelEN: "Go"}}
 	}
 	f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 		seen = append(seen, api.Counter("good"))

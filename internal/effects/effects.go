@@ -972,7 +972,7 @@ func (r *Runner) call(s script, hook string, nret int, mkArgs func(*lua.LState) 
 }
 
 // readOptions converts choice_options' result, an array of {id = string, label = string},
-// (plus an optional label_en and card = string) into options. The engine's rules on ids and labels are checked by the caller.
+// (plus a required label_en and an optional card = string) into options. The engine's rules on ids and labels are checked by the caller.
 func readOptions(v lua.LValue) ([]engine.ChoiceOption, error) {
 	t, ok := v.(*lua.LTable)
 	if !ok {
@@ -994,14 +994,12 @@ func readOptions(v lua.LValue) ([]engine.ChoiceOption, error) {
 			return nil, fmt.Errorf("option %d: id and label must be strings", i)
 		}
 		option := engine.ChoiceOption{ID: string(id), Label: string(label)}
-		// label_en is optional while the shipped scripts gain it (AGT-016); the engine checks its length.
-		if lv := e.RawGetString("label_en"); lv != lua.LNil {
-			labelEN, okEN := lv.(lua.LString)
-			if !okEN {
-				return nil, fmt.Errorf("option %d: label_en must be a string, got %s", i, lv.Type().String())
-			}
-			option.LabelEN = string(labelEN)
+		// label_en is the English twin the agent seat reads (AGT-016); a script that omits it is an error.
+		labelEN, okEN := e.RawGetString("label_en").(lua.LString)
+		if !okEN || labelEN == "" {
+			return nil, fmt.Errorf("option %d: label_en must be a non-empty string", i)
 		}
+		option.LabelEN = string(labelEN)
 		if cv := e.RawGetString("card"); cv != lua.LNil {
 			card, okCard := cv.(lua.LString)
 			if !okCard {

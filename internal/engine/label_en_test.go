@@ -6,10 +6,10 @@ import (
 	"testing"
 )
 
-// TestChoiceOptionLabelEN: label_en is optional; when set it follows label's length rule.
+// TestChoiceOptionLabelEN: label_en is required and follows label's length rule.
 func TestChoiceOptionLabelEN(t *testing.T) {
-	if err := ValidateOptions([]ChoiceOption{{ID: "a", Label: "Ex"}}); err != nil {
-		t.Fatalf("no label_en: %v", err)
+	if err := ValidateOptions([]ChoiceOption{{ID: "a", Label: "Ex"}}); err == nil {
+		t.Fatal("a missing label_en was accepted")
 	}
 	if err := ValidateOptions([]ChoiceOption{{ID: "a", Label: "Ex", LabelEN: strings.Repeat("e", 60)}}); err != nil {
 		t.Fatalf("60 chars: %v", err)
@@ -40,7 +40,7 @@ func TestAnswerEventCarriesLabelEN(t *testing.T) {
 // TestAgentSeamSwapsLabels: the agent-facing strip reads English and drops the twin; the
 // human views keep both.
 func TestAgentSeamSwapsLabels(t *testing.T) {
-	f := &stepFake{opts: map[string][]ChoiceOption{"": {{ID: "x", Label: "Ê", LabelEN: "Ex"}, {ID: "y", Label: "Why"}}}}
+	f := &stepFake{opts: map[string][]ChoiceOption{"": {{ID: "x", Label: "Ê", LabelEN: "Ex"}, {ID: "y", Label: "Why", LabelEN: "Why"}}}}
 	g := decisionGame(t, f, offer{owner: agent, card: Card{ID: "c", Name: "C"}, trigger: "destroyed"})
 	human := g.View(agent).Decision
 	if human.Options[0].Label != "Ê" || human.Options[0].LabelEN != "Ex" {

@@ -28,10 +28,10 @@ function choice_options(ctx)
   local options = {}
   for _, goblin in ipairs(GOBLINS) do
     if ctx.has_card("deck", goblin.id) then
-      options[#options + 1] = { id = goblin.id, label = goblin.name, card = goblin.id }
+      options[#options + 1] = { id = goblin.id, label = goblin.name, label_en = goblin.name, card = goblin.id }
     end
   end
-  options[#options + 1] = { id = "skip", label = "Bỏ qua" }
+  options[#options + 1] = { id = "skip", label = "Bỏ qua", label_en = "Skip" }
   return options
 end
 

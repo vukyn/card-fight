@@ -322,7 +322,7 @@ func (noSkipFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ eng
 		return nil
 	}
 	s := strconv.Itoa(free[0])
-	return []engine.ChoiceOption{{ID: "attack:" + s, Label: "Token"}, {ID: "defense:" + s, Label: "Token (thủ)"}}
+	return []engine.ChoiceOption{{ID: "attack:" + s, Label: "Token", LabelEN: "Token"}, {ID: "defense:" + s, Label: "Token (thủ)", LabelEN: "Token (thủ)"}}
 }
 
 // TestDecisionTimerNoSkipPicksFirst (EFX-040, owner decision 2026-11-28): a decision with no skip

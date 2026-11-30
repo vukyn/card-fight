@@ -23,7 +23,7 @@ func optionCardRunner(t *testing.T, opts string) (*Runner, *logs) {
 }
 
 func TestOptionCardRead(t *testing.T) {
-	r, l := optionCardRunner(t, `{ { id = "a", label = "A", card = "goblin_warrior" }, { id = "b", label = "B" } }`)
+	r, l := optionCardRunner(t, `{ { id = "a", label = "A", label_en = "A", card = "goblin_warrior" }, { id = "b", label = "B", label_en = "B" } }`)
 	got := r.ChoiceOptions(&recAPI{}, 0, probe, "destroyed")
 	if len(got) != 2 || got[0].Card != "goblin_warrior" || got[1].Card != "" || l.text() != "" {
 		t.Fatalf("options %+v, log %q", got, l.text())
@@ -31,7 +31,7 @@ func TestOptionCardRead(t *testing.T) {
 }
 
 func TestOptionCardNonString(t *testing.T) {
-	r, l := optionCardRunner(t, `{ { id = "a", label = "A", card = 3 } }`)
+	r, l := optionCardRunner(t, `{ { id = "a", label = "A", label_en = "A", card = 3 } }`)
 	if got := r.ChoiceOptions(&recAPI{}, 0, probe, "destroyed"); got != nil {
 		t.Fatalf("options %+v, want the offer dropped", got)
 	}
@@ -41,7 +41,7 @@ func TestOptionCardNonString(t *testing.T) {
 }
 
 func TestOptionCardUnknownDropped(t *testing.T) {
-	r, l := optionCardRunner(t, `{ { id = "a", label = "A", card = "no_such_card" } }`)
+	r, l := optionCardRunner(t, `{ { id = "a", label = "A", label_en = "A", card = "no_such_card" } }`)
 	if got := r.ChoiceOptions(&recAPI{}, 0, probe, "destroyed"); got != nil {
 		t.Fatalf("options %+v, want the offer dropped", got)
 	}
@@ -51,7 +51,7 @@ func TestOptionCardUnknownDropped(t *testing.T) {
 }
 
 func TestOptionCardTokenAccepted(t *testing.T) {
-	r, l := optionCardRunner(t, `{ { id = "a", label = "A", card = "probe_token" } }`)
+	r, l := optionCardRunner(t, `{ { id = "a", label = "A", label_en = "A", card = "probe_token" } }`)
 	got := r.ChoiceOptions(&recAPI{}, 0, probe, "destroyed")
 	if len(got) != 1 || got[0].Card != "probe_token" || l.text() != "" {
 		t.Fatalf("options %+v, log %q", got, l.text())

@@ -25,7 +25,7 @@ func choiceScript(opts, body string) string {
 		"function on_choice(ctx, id)\n  " + body + "\nend\n"
 }
 
-const goOption = `{ { id = "go", label = "Go" } }`
+const goOption = `{ { id = "go", label = "Go", label_en = "Go" } }`
 
 func actionIDs(acts []engine.Action) []string {
 	ids := make([]string, len(acts))
@@ -216,9 +216,9 @@ func TestChoiceOptionsErrorDropsOffer(t *testing.T) {
 		"deadline":      "(function() while true do end end)()",
 		"not a table":   `"go"`,
 		"bad element":   `{ "go" }`,
-		"bad id":        `{ { id = "Go Now", label = "Go" } }`,
-		"duplicate id":  `{ { id = "go", label = "A" }, { id = "go", label = "B" } }`,
-		"empty label":   `{ { id = "go", label = "" } }`,
+		"bad id":        `{ { id = "Go Now", label = "Go", label_en = "Go" } }`,
+		"duplicate id":  `{ { id = "go", label = "A", label_en = "A" }, { id = "go", label = "B", label_en = "B" } }`,
+		"empty label":   `{ { id = "go", label = "", label_en = "" } }`,
 		"label number":  `{ { id = "go", label = 1 } }`,
 		"draws":         "(function() ctx.draw(ctx.owner, 1) return " + goOption + " end)()",
 		"summons":       "(function() ctx.summon_token(ctx.owner, 1, 'attack', { id = 'probe_token', name = 'T', atk = 1, def = 1 }) return " + goOption + " end)()",

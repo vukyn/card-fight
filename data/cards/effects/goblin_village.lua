@@ -51,13 +51,13 @@ end
 local function pick_options(ctx)
   local opts = {}
   if room(ctx) then
-    table.insert(opts, { id = "summon", label = "Triệu hồi Goblin từ tay" })
+    table.insert(opts, { id = "summon", label = "Triệu hồi Goblin từ tay", label_en = "Summon Goblin from hand" })
   end
   if can_destroy(ctx) then
-    table.insert(opts, { id = "destroy", label = "Hiến tế Goblin, phá Phép/Bẫy" })
+    table.insert(opts, { id = "destroy", label = "Hiến tế Goblin, phá Phép/Bẫy", label_en = "Sacrifice Goblin, destroy Spell/Trap" })
   end
   if #opts == 0 then return {} end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 
@@ -65,10 +65,10 @@ local function sacrifice_options(ctx)
   if #enemy_spells(ctx) == 0 then return {} end
   local opts = {}
   for _, unit in ipairs(goblins(ctx)) do
-    table.insert(opts, { id = "sac:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", card = unit.id })
+    table.insert(opts, { id = "sac:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", label_en = unit.name .. " (slot " .. (unit.slot + 1) .. ")", card = unit.id })
   end
   if #opts == 0 then return {} end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 
@@ -82,15 +82,17 @@ local function spell_options(ctx, slot)
   for _, spell in ipairs(enemy_spells(ctx)) do
     -- A face-down trap has no name to show: name the zone (players count them from 1), as Gust does.
     local name = spell.face_down and ("Lá úp (ô " .. (tonumber(spell.zone) + 1) .. ")") or spell.name
+    local nameEN = spell.face_down and ("Face-down (slot " .. (tonumber(spell.zone) + 1) .. ")") or spell.name
     -- A face-down trap names no card: its id is hidden, so only a face-up spell sets `card`.
     table.insert(opts, {
       id = "p" .. spell.player .. ":" .. spell.zone,
       label = name .. " (đối thủ)",
+      label_en = nameEN .. " (opponent)",
       card = (not spell.face_down) and spell.id or nil,
     })
   end
   if #opts == 0 then return {} end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 
@@ -105,9 +107,9 @@ function choice_options(ctx)
   if step == "card" then
     if #ctx.free_slots(ctx.owner) == 0 then return {} end
     for _, c in ipairs(ctx.hand_cards(soldiers)) do
-      table.insert(opts, { id = "card:" .. c.id, label = c.name, card = c.id })
+      table.insert(opts, { id = "card:" .. c.id, label = c.name, label_en = c.name, card = c.id })
     end
-    table.insert(opts, { id = "skip", label = "Bỏ qua" })
+    table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   end
   return opts
 end

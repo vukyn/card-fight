@@ -18,7 +18,7 @@ function choice_options(ctx)
   local options = {}
   for _, unit in ipairs(ctx.own_field()) do
     if unit.id == WHELP then
-      options[#options + 1] = { id = "slot:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", card = unit.id }
+      options[#options + 1] = { id = "slot:" .. unit.slot, label = unit.name .. " (ô " .. (unit.slot + 1) .. ")", label_en = unit.name .. " (slot " .. (unit.slot + 1) .. ")", card = unit.id }
     end
   end
   return options

@@ -258,8 +258,8 @@ func TestGustLabelsFaceDownTrapWithoutName(t *testing.T) {
 		}
 		txt, isErr := call(t, cs, tool, args)
 		check(tool, txt, isErr)
-		if tool == "legal_actions" && !strings.Contains(txt, "Lá úp") {
-			t.Errorf("legal_actions lacks the Lá úp label: %s", txt)
+		if tool == "legal_actions" && !strings.Contains(txt, "Face-down") {
+			t.Errorf("legal_actions lacks the Face-down label: %s", txt)
 		}
 	}
 }

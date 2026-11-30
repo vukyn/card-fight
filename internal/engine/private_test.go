@@ -60,8 +60,8 @@ func decisionGame(t *testing.T, f *stepFake, offers ...offer) *Game {
 
 func TestFollowUpOfferOpensFirst(t *testing.T) {
 	f := &stepFake{opts: map[string][]ChoiceOption{
-		"":     {{ID: "go", Label: "Đi"}},
-		"next": {{ID: "done", Label: "Xong"}},
+		"":     {{ID: "go", Label: "Đi", LabelEN: "Đi"}},
+		"next": {{ID: "done", Label: "Xong", LabelEN: "Xong"}},
 	}}
 	g := decisionGame(t, f,
 		offer{owner: agent, card: Card{ID: "a", Name: "A"}, trigger: "destroyed"},
@@ -82,7 +82,7 @@ func TestFollowUpOfferOpensFirst(t *testing.T) {
 
 func TestPrivateDecisionHiddenFromOpponent(t *testing.T) {
 	f := &stepFake{opts: map[string][]ChoiceOption{
-		"secret": {{ID: "x", Label: "Ex"}, {ID: "y", Label: "Why"}},
+		"secret": {{ID: "x", Label: "Ex", LabelEN: "Ex"}, {ID: "y", Label: "Why", LabelEN: "Why"}},
 	}}
 	g := decisionGame(t, f, offer{owner: human, card: Card{ID: "c", Name: "C"}, trigger: "destroyed", step: "secret", private: true})
 
@@ -107,7 +107,7 @@ func TestPrivateDecisionHiddenFromOpponent(t *testing.T) {
 }
 
 func TestAnswerEventCarriesLabel(t *testing.T) {
-	f := &stepFake{opts: map[string][]ChoiceOption{"": {{ID: "x", Label: "Ex"}}}}
+	f := &stepFake{opts: map[string][]ChoiceOption{"": {{ID: "x", Label: "Ex", LabelEN: "Ex"}}}}
 	g := decisionGame(t, f, offer{owner: agent, card: Card{ID: "c", Name: "C"}, trigger: "destroyed"})
 	for _, e := range g.log {
 		if e.Type == EvDecision && e.Label != "" {
@@ -130,7 +130,7 @@ func TestAnswerEventCarriesLabel(t *testing.T) {
 }
 
 func TestHandReadsOnlyInPrivateChoice(t *testing.T) {
-	f := &stepFake{opts: map[string][]ChoiceOption{"": {{ID: "x", Label: "Ex"}}}}
+	f := &stepFake{opts: map[string][]ChoiceOption{"": {{ID: "x", Label: "Ex", LabelEN: "Ex"}}}}
 	g := newDefault(t, 1)
 	g.forceState(agent, 3)
 	g.effects = f
@@ -209,8 +209,8 @@ func TestHandCardsDedupKeepsFirstOrder(t *testing.T) {
 // holds the turn until the last step is answered.
 func TestEndPhaseMultiStepDecision(t *testing.T) {
 	f := &stepFake{opts: map[string][]ChoiceOption{
-		"":     {{ID: "go", Label: "Đi"}},
-		"next": {{ID: "done", Label: "Xong"}},
+		"":     {{ID: "go", Label: "Đi", LabelEN: "Đi"}},
+		"next": {{ID: "done", Label: "Xong", LabelEN: "Xong"}},
 	}}
 	g := setup(t)
 	g.effects = f

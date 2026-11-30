@@ -16,9 +16,9 @@ function choice_options(ctx)
   if #ctx.free_slots(ctx.owner) == 0 then return {} end
   local opts = {}
   for _, c in ipairs(ctx.hand_cards(soldiers)) do
-    table.insert(opts, { id = "card:" .. c.id, label = c.name, card = c.id })
+    table.insert(opts, { id = "card:" .. c.id, label = c.name, label_en = c.name, card = c.id })
   end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 

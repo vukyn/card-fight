@@ -408,13 +408,13 @@ func (f *revealFake) ChoiceOptions(api EffectAPI, _ PlayerID, _ Card, _ string) 
 		return nil
 	}
 	if api.Step() == "confirm" {
-		return []ChoiceOption{{ID: "ok", Label: "OK"}}
+		return []ChoiceOption{{ID: "ok", Label: "OK", LabelEN: "OK"}}
 	}
 	var opts []ChoiceOption
 	for _, r := range rs {
-		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("top:%d", r.Pos), Label: r.Card.Name})
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("top:%d", r.Pos), Label: r.Card.Name, LabelEN: r.Card.Name})
 	}
-	return append(opts, ChoiceOption{ID: "skip", Label: "Bỏ qua"})
+	return append(opts, ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"})
 }
 
 func (f *revealFake) OnChoice(api EffectAPI, _ PlayerID, _ Card, _ string, id string) {

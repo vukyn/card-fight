@@ -126,7 +126,7 @@ var (
 	scoutAt = func(slot int) engine.FieldUnit {
 		return engine.FieldUnit{Slot: slot, ID: "goblin_scout", Name: "Goblin Scout", DEF: 1, Faction: "goblin"}
 	}
-	rallySkip = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}
+	rallySkip = engine.ChoiceOption{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}
 )
 
 // ---- Dragon Heart ----
@@ -156,7 +156,7 @@ func TestDragonHeartPicksTheChosenWhelp(t *testing.T) {
 		t.Fatalf("offers %+v, want one public decision", api.offered)
 	}
 	got := r.ChoiceOptions(api, 0, heart, cards.TriggerCast)
-	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Dragon Whelp (ô 1)", Card: "dragon_whelp"}, {ID: "slot:3", Label: "Dragon Whelp (ô 4)", Card: "dragon_whelp"}}
+	want := []engine.ChoiceOption{{ID: "slot:0", Label: "Dragon Whelp (ô 1)", LabelEN: "Dragon Whelp (slot 1)", Card: "dragon_whelp"}, {ID: "slot:3", Label: "Dragon Whelp (ô 4)", LabelEN: "Dragon Whelp (slot 4)", Card: "dragon_whelp"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no skip)", got, want)
 	}
@@ -195,7 +195,7 @@ func TestDragonHeartGrowsUpToTheCap(t *testing.T) {
 	for i, wantCount := range []int{1, 2, 2} {
 		mustApply(t, g, 0, fmt.Sprintf("cast:%d", handIndex(g, "dragon_heart")))
 		d := g.View(0).Decision
-		if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:1", Label: "Dragon Whelp (ô 2)", Card: "dragon_whelp"}}) {
+		if d == nil || d.Private || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "slot:1", Label: "Dragon Whelp (ô 2)", LabelEN: "Dragon Whelp (slot 2)", Card: "dragon_whelp"}}) {
 			t.Fatalf("cast %d: decision %+v", i, d)
 		}
 		evs := mustApply(t, g, 0, "choose:slot:1")
@@ -277,7 +277,7 @@ func TestGoblinRallyOptionsFollowTheDeck(t *testing.T) {
 	api := &recAPI{step: "pick:1", private: true, free: []int{0, 1, 2, 3, 4},
 		has: map[string]bool{"deck:goblin_king": true, "deck:goblin_queen": true, "hand:goblin_scout": true, "deck:baby_goblin": true}}
 	got := r.ChoiceOptions(api, 0, rally, cards.TriggerCast)
-	if want := []engine.ChoiceOption{{ID: "baby_goblin", Label: "Baby Goblin", Card: "baby_goblin"}, rallySkip}; !reflect.DeepEqual(got, want) {
+	if want := []engine.ChoiceOption{{ID: "baby_goblin", Label: "Baby Goblin", LabelEN: "Baby Goblin", Card: "baby_goblin"}, rallySkip}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no King, Queen or hand card)", got, want)
 	}
 	api.has = map[string]bool{"deck:goblin_king": true}
@@ -349,7 +349,7 @@ func TestGoblinRallySummonsTwoFromDeckInDefense(t *testing.T) {
 	mustApply(t, g, 0, cast)
 	for i, pick := range []string{"goblin_warrior", "goblin_scout"} {
 		d := g.View(0).Decision
-		want := []engine.ChoiceOption{{ID: "goblin_scout", Label: "Goblin Scout"}, {ID: "goblin_warrior", Label: "Goblin Warrior"}, rallySkip}
+		want := []engine.ChoiceOption{{ID: "goblin_scout", Label: "Goblin Scout", LabelEN: "Goblin Scout"}, {ID: "goblin_warrior", Label: "Goblin Warrior", LabelEN: "Goblin Warrior"}, rallySkip}
 		if d == nil || !d.Private || d.Decider != 0 || d.Card.ID != "goblin_rally" || !sameOptions(d.Options, want) {
 			t.Fatalf("pick %d: decision %+v", i, d)
 		}
@@ -398,7 +398,7 @@ func TestGoblinRallyOneGoblinThenOnlySkip(t *testing.T) {
 	d0 := fill([]engine.Card{pool["goblin_rally"], pool["goblin_scout"], pool["goblin_king"], pool["goblin_queen"]}, ogre, 12)
 	g := rallyGame(t, r, d0, func(g *engine.Game) bool { return countID(g.View(0).Me.Hand, "goblin_scout") == 0 })
 	mustApply(t, g, 0, fmt.Sprintf("cast:%d", handIndex(g, "goblin_rally")))
-	if d := g.View(0).Decision; d == nil || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "goblin_scout", Label: "Goblin Scout", Card: "goblin_scout"}, rallySkip}) {
+	if d := g.View(0).Decision; d == nil || !reflect.DeepEqual(d.Options, []engine.ChoiceOption{{ID: "goblin_scout", Label: "Goblin Scout", LabelEN: "Goblin Scout", Card: "goblin_scout"}, rallySkip}) {
 		t.Fatalf("first step %+v, want the Scout and Bỏ qua (never King or Queen)", d)
 	}
 	mustApply(t, g, 0, "choose:goblin_scout")
@@ -472,8 +472,8 @@ func TestKnightingCeremonyOptionsAndChoice(t *testing.T) {
 	}
 	got := r.ChoiceOptions(api, 0, ceremony, cards.TriggerCast)
 	want := []engine.ChoiceOption{
-		{ID: "good:0", Label: "Thiện: Squire (ô 1)", Card: "squire"}, {ID: "evil:0", Label: "Ác: Squire (ô 1)", Card: "squire"},
-		{ID: "good:2", Label: "Thiện: Squire (ô 3)", Card: "squire"}, {ID: "evil:2", Label: "Ác: Squire (ô 3)", Card: "squire"},
+		{ID: "good:0", Label: "Thiện: Squire (ô 1)", LabelEN: "Good: Squire (slot 1)", Card: "squire"}, {ID: "evil:0", Label: "Ác: Squire (ô 1)", LabelEN: "Evil: Squire (slot 1)", Card: "squire"},
+		{ID: "good:2", Label: "Thiện: Squire (ô 3)", LabelEN: "Good: Squire (slot 3)", Card: "squire"}, {ID: "evil:2", Label: "Ác: Squire (ô 3)", LabelEN: "Evil: Squire (slot 3)", Card: "squire"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v (no skip)", got, want)

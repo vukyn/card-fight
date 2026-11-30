@@ -205,7 +205,7 @@ func TestWhelpEvolvesFromDeck(t *testing.T) {
 	})
 	mustApply(t, g, 0, "activate:field:0")
 	d := g.View(0).Decision
-	want := []engine.ChoiceOption{{ID: "deck", Label: "Từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if d == nil || !d.Private || d.Decider != 0 || !reflect.DeepEqual(d.Options, want) {
 		t.Fatalf("source decision %+v", d)
 	}
@@ -259,7 +259,7 @@ func TestWhelpEvolvesFromHand(t *testing.T) {
 		return inHand(g, "legendary_dragon")
 	})
 	mustApply(t, g, 0, "activate:field:0")
-	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if o := options(g, 0); !reflect.DeepEqual(o, want) {
 		t.Fatalf("source options %+v", o)
 	}
@@ -293,7 +293,7 @@ func TestWhelpNoDragonOnlySkip(t *testing.T) {
 	pool, r := loadReal(t)
 	g := counterGame(t, r, whelpDeck(pool, 0), 3, whelpKills(2), always)
 	mustApply(t, g, 0, "activate:field:0")
-	if o := options(g, 0); !reflect.DeepEqual(o, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if o := options(g, 0); !reflect.DeepEqual(o, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("options %+v", o)
 	}
 }

@@ -19,9 +19,9 @@ end
 
 function choice_options(ctx)
   local opts = {}
-  if ctx.has_card("hand", DRAGON) then table.insert(opts, { id = "hand", label = "Từ tay" }) end
-  if ctx.has_card("deck", DRAGON) then table.insert(opts, { id = "deck", label = "Từ deck" }) end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  if ctx.has_card("hand", DRAGON) then table.insert(opts, { id = "hand", label = "Từ tay", label_en = "From hand" }) end
+  if ctx.has_card("deck", DRAGON) then table.insert(opts, { id = "deck", label = "Từ deck", label_en = "From deck" }) end
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 

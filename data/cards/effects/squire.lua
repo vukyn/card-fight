@@ -8,7 +8,7 @@ local TARGETS = {
   { key = "elite", id = "elite_swordsman", name = "Elite Swordsman", counter = "good" },
   { key = "knight", id = "dark_knight", name = "Dark Knight", counter = "evil" },
 }
-local ZONES = { { id = "hand", label = "từ tay" }, { id = "deck", label = "từ deck" } }
+local ZONES = { { id = "hand", label = "từ tay", label_en = "from hand" }, { id = "deck", label = "từ deck", label_en = "from deck" } }
 
 local function target(key)
   for _, t in ipairs(TARGETS) do
@@ -38,12 +38,12 @@ function choice_options(ctx)
     if ctx.counter(t.counter) >= 2 then
       for _, z in ipairs(ZONES) do
         if ctx.has_card(z.id, t.id) then
-          table.insert(opts, { id = t.key .. ":" .. z.id, label = t.name .. ", " .. z.label, card = t.id })
+          table.insert(opts, { id = t.key .. ":" .. z.id, label = t.name .. ", " .. z.label, label_en = t.name .. ", " .. z.label_en, card = t.id })
         end
       end
     end
   end
-  table.insert(opts, { id = "skip", label = "Bỏ qua" })
+  table.insert(opts, { id = "skip", label = "Bỏ qua", label_en = "Skip" })
   return opts
 end
 

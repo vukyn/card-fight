@@ -46,7 +46,7 @@ func TestSetLegalOnlyInMain(t *testing.T) {
 		t.Fatal("set legal while a decision is queued")
 	}
 	g.offers = nil
-	g.decision = &Decision{Decider: 0, Options: []ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}}
+	g.decision = &Decision{Decider: 0, Options: []ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}}
 	if hasSet(g, 0, 0) || len(g.setActions(0)) != 0 {
 		t.Fatal("set legal while a decision is open")
 	}

@@ -38,7 +38,7 @@ func (offerFx) ChoiceOptions(api engine.EffectAPI, owner engine.PlayerID, _ engi
 	if len(free) == 0 {
 		return nil
 	}
-	return []engine.ChoiceOption{{ID: "attack:" + strconv.Itoa(free[0]), Label: "Token"}, {ID: "skip", Label: "Skip"}}
+	return []engine.ChoiceOption{{ID: "attack:" + strconv.Itoa(free[0]), Label: "Token", LabelEN: "Token"}, {ID: "skip", Label: "Skip", LabelEN: "Skip"}}
 }
 
 func (offerFx) OnChoice(api engine.EffectAPI, owner engine.PlayerID, _ engine.Card, _ string, id string) {

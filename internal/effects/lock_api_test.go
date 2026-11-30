@@ -77,7 +77,7 @@ end
 
 // lockScript casts with a public decision whose answer locks the slot it carries.
 const lockScript = `function on_cast(ctx) ctx.offer{} end
-function choice_options(ctx) return {{id = "x", label = "X"}} end
+function choice_options(ctx) return {{id = "x", label = "X", label_en = "X"}} end
 function on_choice(ctx, id) ctx.lock_attack(1) end
 `
 
@@ -96,7 +96,7 @@ func TestLockAttackOnlyInCastChoice(t *testing.T) {
 		t.Fatalf("on_cast: locked %v log %q", apic.locked, lc.text())
 	}
 
-	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\"}} end\nfunction on_choice(ctx, id) ctx.lock_attack(1) end\n"
+	src := "function on_activate(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.lock_attack(1) end\n"
 	rp, lp := loadTriggers(t, src, cards.TriggerPerTurn)
 	apip := &recAPI{}
 	rp.OnChoice(apip, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn, "x")

@@ -224,7 +224,7 @@ func (f *offerEquipFake) OnEquipDestroyed(api EffectAPI, owner PlayerID, equip C
 }
 
 func (f *offerEquipFake) ChoiceOptions(EffectAPI, PlayerID, Card, string) []ChoiceOption {
-	return []ChoiceOption{{ID: "heal", Label: "Hồi"}, {ID: "skip", Label: "Bỏ qua"}}
+	return []ChoiceOption{{ID: "heal", Label: "Hồi", LabelEN: "Hồi"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 }
 
 func (f *offerEquipFake) OnChoice(api EffectAPI, _ PlayerID, card Card, trigger, id string) {

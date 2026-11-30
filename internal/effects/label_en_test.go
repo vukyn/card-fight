@@ -7,7 +7,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
-// TestReadOptionsLabelEN: label_en is read when present and optional for now (AGT-016).
+// TestReadOptionsLabelEN: label_en is read, and required: a missing or empty one is an error (AGT-016).
 func TestReadOptionsLabelEN(t *testing.T) {
 	read := func(src string) ([]string, error) {
 		L := lua.NewState()
@@ -22,9 +22,15 @@ func TestReadOptionsLabelEN(t *testing.T) {
 		}
 		return out, err
 	}
-	got, err := read(`{ { id = "a", label = "Ê", label_en = "Ex" }, { id = "b", label = "Bê" } }`)
-	if err != nil || strings.Join(got, ",") != "Ê|Ex,Bê|" {
+	got, err := read(`{ { id = "a", label = "Ê", label_en = "Ex" }, { id = "b", label = "Bê", label_en = "Bee" } }`)
+	if err != nil || strings.Join(got, ",") != "Ê|Ex,Bê|Bee" {
 		t.Fatalf("got %v, %v", got, err)
+	}
+	if _, err := read(`{ { id = "b", label = "Bê" } }`); err == nil {
+		t.Fatal("a missing label_en was accepted")
+	}
+	if _, err := read(`{ { id = "b", label = "Bê", label_en = "" } }`); err == nil {
+		t.Fatal("an empty label_en was accepted")
 	}
 	if _, err := read(`{ { id = "a", label = "Ê", label_en = 1 } }`); err == nil {
 		t.Fatal("a non-string label_en was accepted")

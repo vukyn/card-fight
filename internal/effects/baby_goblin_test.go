@@ -34,12 +34,12 @@ func TestBabyGoblinStepsAndHook(t *testing.T) {
 	pool, r := loadReal(t)
 	card := pool["baby_goblin"]
 	api := &recAPI{private: true, step: "source", free: []int{1, 2}, has: map[string]bool{"hand:baby_goblin": true, "deck:baby_goblin": true}}
-	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay"}, {ID: "deck", Label: "Từ deck"}, {ID: "skip", Label: "Bỏ qua"}}
+	want := []engine.ChoiceOption{{ID: "hand", Label: "Từ tay", LabelEN: "From hand"}, {ID: "deck", Label: "Từ deck", LabelEN: "From deck"}, {ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}
 	if got := r.ChoiceOptions(api, 0, card, "summoned"); !reflect.DeepEqual(got, want) {
 		t.Fatalf("options %+v, want %+v", got, want)
 	}
 	api.has = nil
-	if got := r.ChoiceOptions(api, 0, card, "summoned"); !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua"}}) {
+	if got := r.ChoiceOptions(api, 0, card, "summoned"); !reflect.DeepEqual(got, []engine.ChoiceOption{{ID: "skip", Label: "Bỏ qua", LabelEN: "Skip"}}) {
 		t.Fatalf("none-left options %+v, want only skip", got)
 	}
 	api.free = nil

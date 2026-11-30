@@ -9,8 +9,8 @@ end
 function choice_options(ctx)
   if #ctx.free_slots(ctx.owner) == 0 then return {} end
   return {
-    { id = "summon", label = "Triệu hồi Baby Slime" },
-    { id = "skip", label = "Bỏ qua" },
+    { id = "summon", label = "Triệu hồi Baby Slime", label_en = "Summon Baby Slime" },
+    { id = "skip", label = "Bỏ qua", label_en = "Skip" },
   }
 end
 

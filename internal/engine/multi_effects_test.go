@@ -26,7 +26,7 @@ func (f *multiFake) OnTurnEnd(EffectAPI, PlayerID, Card)          {}
 func (f *multiFake) OnActivate(EffectAPI, PlayerID, Card, string) {}
 func (f *multiFake) ChoiceOptions(_ EffectAPI, _ PlayerID, _ Card, trigger string) []ChoiceOption {
 	f.options = append(f.options, trigger)
-	return []ChoiceOption{{ID: "ok", Label: "Ok"}}
+	return []ChoiceOption{{ID: "ok", Label: "Ok", LabelEN: "Ok"}}
 }
 func (f *multiFake) OnChoice(_ EffectAPI, _ PlayerID, _ Card, trigger, _ string) {
 	f.choices = append(f.choices, trigger)

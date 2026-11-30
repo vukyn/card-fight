@@ -109,7 +109,7 @@ func TestDecisionInToolResults(t *testing.T) {
 			t.Fatalf("%s status %q, want your_turn during the human's turn", label, out.Status)
 		}
 		d := out.Decision
-		if d == nil || d.Decider != 1 || d.Card.ID != "slime" || len(d.Options) != 2 || d.Options[1] != (engine.ChoiceOption{ID: "skip", Label: "Bỏ qua"}) {
+		if d == nil || d.Decider != 1 || d.Card.ID != "slime" || len(d.Options) != 2 || d.Options[1] != (engine.ChoiceOption{ID: "skip", Label: "Skip"}) {
 			t.Fatalf("%s decision %+v", label, d)
 		}
 		if len(out.Legal) != 2 || out.Legal[0].ID != "choose:summon" {

@@ -38,9 +38,9 @@ function choice_options(ctx)
   if ctx.step == "card2" then limit = MAX_OPTIONS - 1 end
   for _, card in ipairs(cards) do
     if #options >= limit then break end
-    options[#options + 1] = { id = card.id, label = card.name, card = card.id }
+    options[#options + 1] = { id = card.id, label = card.name, label_en = card.name, card = card.id }
   end
-  if ctx.step == "card2" then options[#options + 1] = { id = "skip", label = "Bỏ qua" } end
+  if ctx.step == "card2" then options[#options + 1] = { id = "skip", label = "Bỏ qua", label_en = "Skip" } end
   return options
 end
 

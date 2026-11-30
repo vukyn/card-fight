@@ -233,7 +233,7 @@ func TestSelfSlotInChoiceHooks(t *testing.T) {
   if ctx.self_slot ~= nil then error("self_slot in on_activate") end
 end
 function choice_options(ctx)
-  return {{ id = "s" .. tostring(ctx.self_slot), label = "x" }}
+  return {{ id = "s" .. tostring(ctx.self_slot), label = "x", label_en = "x" }}
 end
 function on_choice(ctx, id)
   if ctx.self_slot ~= 2 then error("self_slot " .. tostring(ctx.self_slot)) end
