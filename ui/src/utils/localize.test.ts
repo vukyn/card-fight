@@ -203,6 +203,16 @@ describe("localizeView", () => {
 		// English text keeps what the server sent.
 		expect(localizeView(input, ctx("en", "en")).me.field[0]?.counters?.[0].label).toBe("Good");
 	});
+	it("maps a continuous spell's zone counter labels back by kind id (EFX-062)", () => {
+		const base = view();
+		const zone = { card: { type: "spell" } as Card, equip_to: -1, counters: [{ kind: "bolt", label: "Bolt", count: 3 }] };
+		const input: PlayerView = { ...base, me: { ...base.me, spells: [zone, null, null] } };
+		const kinds = [...COUNTERS, { id: "bolt", label: "Lẫy", label_en: "Bolt" }];
+		expect(localizeView(input, { ...ctx("en", "vi"), counters: kinds }).me.spells[0]?.counters?.[0].label).toBe("Lẫy");
+		// Before GET /api/counters answers, the built-in Vietnamese table still serves.
+		expect(localizeView(input, { ...ctx("en", "vi"), counters: undefined }).me.spells[0]?.counters?.[0].label).toBe("Lẫy");
+		expect(localizeView(input, ctx("en", "en")).me.spells[0]).toBe(zone);
+	});
 	it("keeps absent fields absent when it rebuilds a view", () => {
 		const input: PlayerView = {
 			...view(),

@@ -51,7 +51,7 @@ the four cards differ in every step, which is what scripts are for.
   It is a chain link like every activation (`RUL-018`): an `opp_effect` trap may answer it.
 - A spell's hooks run with no source unit; `ctx.zone` is the source zone.
 
-### Lua API v43 (spell zone hooks)
+### Lua API v45 (spell zone hooks)
 
 Allowed in a continuous spell's `on_turn_start` / `on_turn_end` / `on_activate` / its choice hooks:
 - `ctx.counter(kind)` (read, own zone), `ctx.add_counter(kind)` (own zone, +1 to its max), and
@@ -91,7 +91,7 @@ Art: owner-made, prompts in § Art prompts; no art = the loader logs until it la
 
 Prompt (`claude.md.tmpl`): zone counters, `activate:zone:<n>`, the four cards; `TestPromptSpellCounters`.
 ⚠️ `AGT-016` (another branch) rewrites the prompt in English: whoever merges second rebases the
-paragraph. CLAUDE.md (v43 bullet), TECHNICAL_OVERVIEW, card-design register, TODO (`EFX-062` done;
+paragraph. CLAUDE.md (v45 bullet), TECHNICAL_OVERVIEW, card-design register, TODO (`EFX-062` done;
 `CRD-010`/`CRD-013` counts; `EFX-069` now waits only on its own trigger), decisions record.
 
 ## Builder calls

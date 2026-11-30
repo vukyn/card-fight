@@ -320,7 +320,7 @@ func TestActivateZoneOnlyInMain(t *testing.T) {
 	if hasActionID(g, 1, "activate:zone:0") {
 		t.Fatal("legal for the opponent")
 	}
-	g.effects.(*zoneFake).options = []ChoiceOption{{ID: "a", Label: "A"}}
+	g.effects.(*zoneFake).options = []ChoiceOption{{ID: "a", Label: "A", LabelEN: "A"}}
 	g.QueueStepOfferForTest(0, perTurnCard("owl"), TriggerPerTurn, "", false)
 	if g.decision == nil || hasActionID(g, 0, "activate:zone:0") {
 		t.Fatalf("legal with a decision open (%+v)", g.decision)
@@ -506,7 +506,7 @@ func TestZoneCountersInBothViews(t *testing.T) {
 	s := placeZone(g, 0, 1, crossbow())
 	s.Counters = map[string]int{"bolt": 2}
 	s.Activated = true
-	want := []UnitCounter{{Kind: "bolt", Label: "Lẫy", Count: 2}}
+	want := []UnitCounter{{Kind: "bolt", Label: "Bolt", Count: 2}}
 	for _, v := range []PlayerView{g.View(0), g.View(1)} {
 		side := v.Me
 		if v.You == 1 {
@@ -520,7 +520,7 @@ func TestZoneCountersInBothViews(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if js := string(b); !strings.Contains(js, `"counters":[{"kind":"bolt","label":"Lẫy","count":2}]`) || !strings.Contains(js, `"activated":true`) {
+		if js := string(b); !strings.Contains(js, `"counters":[{"kind":"bolt","label":"Bolt","count":2}]`) || !strings.Contains(js, `"activated":true`) {
 			t.Fatalf("seat %d json %s", v.You, js)
 		}
 	}
@@ -573,7 +573,7 @@ func TestBoostInPerTurnChoice(t *testing.T) {
 				onZoneActivate: func(api EffectAPI, _ PlayerID, _ Card, _ int) { api.Offer("", false) },
 			}
 			f.onActivate = func(api EffectAPI, _ PlayerID, _ Card) { api.Offer("", false) }
-			f.options = []ChoiceOption{{ID: "atk", Label: "ATK"}}
+			f.options = []ChoiceOption{{ID: "atk", Label: "ATK", LabelEN: "ATK"}}
 			f.onChoice = func(api EffectAPI, _ PlayerID, _ Card, _ string) {
 				zone = api.Zone()
 				boostErr = api.Boost(0, 2, 0, api.Turn())
@@ -599,5 +599,50 @@ func TestBoostInPerTurnChoice(t *testing.T) {
 	api := effectAPI{g: g, hook: hookChoice, owner: 0, slot: -1, trigger: "destroyed"}
 	if err := api.Boost(0, 2, 0, g.turn); err == nil {
 		t.Fatal("Boost accepted in a destroyed choice")
+	}
+}
+
+// envZoneFake runs monster and environment Đầu lượt, Đầu lượt của đối thủ and zone hooks together.
+type envZoneFake struct {
+	zoneFake
+	onOppTurnStart func(api EffectAPI, owner PlayerID, c Card)
+}
+
+func (f *envZoneFake) OnOppTurnStart(api EffectAPI, owner PlayerID, c Card) {
+	if f.onOppTurnStart != nil {
+		f.onOppTurnStart(api, owner, c)
+	}
+}
+
+// TestZoneTurnStartAfterEnvTurnStart: at a turn start the monsters' Đầu lượt run first, then the
+// environments' turn_start and opp_turn_start (EFX-071), then the continuous spells' turn_start
+// (EFX-062), all before Main 1.
+func TestZoneTurnStartAfterEnvTurnStart(t *testing.T) {
+	var ran []string
+	tag := func(owner PlayerID, id, what string) { ran = append(ran, string(rune('0'+owner))+":"+id+":"+what) }
+	g := setup(t)
+	g.effects = &envZoneFake{
+		zoneFake: zoneFake{
+			turnStartFake: turnStartFake{onTurnStart: func(_ EffectAPI, owner PlayerID, c Card) { tag(owner, c.ID, "turn_start") }},
+			onZoneStart:   func(_ EffectAPI, owner PlayerID, c Card, _ int) { tag(owner, c.ID, "zone_turn_start") },
+		},
+		onOppTurnStart: func(_ EffectAPI, owner PlayerID, c Card) { tag(owner, c.ID, "opp_turn_start") },
+	}
+	g.setField(1, turnStartUnit("m"))
+	g.envs[0] = turnEnv("env0", TriggerOppTurnStart)
+	g.envs[1] = turnEnv("env1", TriggerTurnStart)
+	placeZone(g, 1, 0, zoneSpell("bow", 0, TriggerTurnStart))
+	placeZone(g, 0, 0, zoneSpell("foe_bow", 0, TriggerTurnStart))
+	evs := mustApply(t, g, 0, "end_turn")
+	want := []string{"1:m:turn_start", "1:env1:turn_start", "0:env0:opp_turn_start", "1:bow:zone_turn_start"}
+	if !reflect.DeepEqual(ran, want) {
+		t.Fatalf("ran %v, want %v", ran, want)
+	}
+	if g.phase != PhaseMain1 {
+		t.Fatalf("phase %s, want main1", g.phase)
+	}
+	got := typesOf(evs, EvEffect, EvPhaseStart)
+	if want := []string{"phase_start(end)", "phase_start(draw)", "effect(turn_start)", "effect(turn_start)", "effect(opp_turn_start)", "effect(turn_start)", "phase_start(main1)"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("events %v, want %v", got, want)
 	}
 }

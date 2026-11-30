@@ -800,7 +800,7 @@ export const EnvironmentActivate: Story = {
 const crossbow = { id: "magic_crossbow", name: "Nỏ Thần", atk: 0, def: 0, type: "spell", spell: "continuous", text: "Lẫy.", continuous: { upkeep_hp: 0 } } as unknown as Card;
 const crossbowView: PlayerView = {
 	...main1.view,
-	me: { ...main1.view.me, spells: [{ card: crossbow, equip_to: -1, counters: [{ kind: "bolt", label: "Lẫy", count: 3 }] }, null, null] },
+	me: { ...main1.view.me, spells: [{ card: crossbow, equip_to: -1, counters: [{ kind: "bolt", label: "Bolt", count: 3 }] }, null, null] },
 };
 const activateZoneZero: Action = { ...activateFieldOne, id: "activate:zone:0", field_idx: -1 };
 

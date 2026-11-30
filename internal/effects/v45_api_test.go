@@ -11,7 +11,7 @@ import (
 )
 
 // zoneAPI is a recAPI whose zone calls record and answer like a continuous spell's zone (EFX-062,
-// Lua API v43). zone -1 answers as a call outside any zone hook (a monster's).
+// Lua API v45). zone -1 answers as a call outside any zone hook (a monster's).
 type zoneAPI struct {
 	*recAPI
 	zone       int

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** Continuous spells that run scripts at turn start / turn end, hold counters on their zone, and can be activated once per turn; Lua API v43; four MYT cards.
+**Goal:** Continuous spells that run scripts at turn start / turn end, hold counters on their zone, and can be activated once per turn; Lua API v45; four MYT cards.
 
 **Architecture:** The spell zone (`SpellSlot`) gains counters and an activation mark; the engine runs a continuous spell's `turn_start` / `turn_end` hooks after the monsters' and lists `activate:zone:<n>`; scripts reach zone counters through new `EffectAPI` calls.
 
@@ -19,7 +19,7 @@
 - `activate:zone:<n>`: owner's Main 1 / Main 2, no decision open, once per turn per zone, optional `can_activate`; a chain link (`RUL-018`).
 - Continuous spell with effects: triggers only `turn_start`, `turn_end`, `per_turn`; `turns` optional (absent = never expires); no lasting data needed. Without effects: old rules unchanged.
 - `one_per_field: true` blocks a cast while the caster's own zones hold the same id. `counters_start` only on a continuous spell with effects.
-- Lua API v43. Cards MYT 38-41 exactly as the spec table (texts verbatim). Nỏ Thần enters with 1 Lẫy (owner).
+- Lua API v45 (v43 = AGT-016, v44 = EFX-071). Cards MYT 38-41 exactly as the spec table (texts verbatim). Nỏ Thần enters with 1 Lẫy (owner).
 - Hidden info: nothing new is hidden; zone counters are public. Determinism: no RNG.
 - ⚠️ Another branch (`AGT-016`, English agent prompt) rewrites `internal/agent/claude.md.tmpl`; keep prompt edits to one paragraph.
 - Commit trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; stage explicit paths; never commit `agent/lessons.md` or `.superpowers/`.
@@ -55,12 +55,12 @@
 - [ ] Step 1: failing tests `TestContinuousWithEffectsLoads`, `TestContinuousEffectTriggersValidated` (cast / attacked / kill refused; duplicate trigger refused), `TestContinuousNoTurnsOnlyWithEffects`, `TestOnePerFieldParsed`, `TestCountersStartValidated` (unknown kind, 0, above max, on a non-continuous card).
 - [ ] Step 2-5: RED, implement, PASS, commit `feat(cards): continuous spells with effects (EFX-062)`.
 
-### Task 3: Lua API v43
+### Task 3: Lua API v45
 
-**Files:** `internal/effects/sandbox.go` (`ctx.counter` / `add_counter` / `use_counter` / `set_counter` in zone hooks; `ctx.add_spell_counter`, `ctx.spell_counter`; `ctx.damage` / `ctx.heal` in zone hooks, `damage` cap 99 there; `boost` in a `per_turn` choice; `ctx.zone`; header v43), `internal/effects/effects.go` (`Runner` implements `ZoneEffects`; load rules for zone hooks); test `internal/effects/v43_api_test.go`.
+**Files:** `internal/effects/sandbox.go` (`ctx.counter` / `add_counter` / `use_counter` / `set_counter` in zone hooks; `ctx.add_spell_counter`, `ctx.spell_counter`; `ctx.damage` / `ctx.heal` in zone hooks, `damage` cap 99 there; `boost` in a `per_turn` choice; `ctx.zone`; header v45), `internal/effects/effects.go` (`Runner` implements `ZoneEffects`; load rules for zone hooks); test `internal/effects/v45_api_test.go`.
 
 - [ ] Step 1: failing tests `TestZoneCounterCalls` (each allowed / refused hook), `TestSpellCounterByNameOnlyInMonsterPerTurn`, `TestDamageFromZoneHookCap`, `TestBoostInPerTurnChoiceSandbox`, `TestZoneHooksLoadRules`.
-- [ ] Step 2-5: RED, implement, PASS, commit `feat(effects): spell zone hooks and counters, Lua API v43 (EFX-062)`.
+- [ ] Step 2-5: RED, implement, PASS, commit `feat(effects): spell zone hooks and counters, Lua API v45 (EFX-062)`.
 
 ### Task 4: UI
 
@@ -77,6 +77,6 @@
 
 ### Task 6: Agent prompt and docs
 
-**Files:** `internal/agent/claude.md.tmpl` + `TestPromptSpellCounters`, `CLAUDE.md` (v43 bullet; Continuous spells section updated in place), `docs/TECHNICAL_OVERVIEW.md`, `docs/card-design.md` register, `TODO.md` (`EFX-062` done; `CRD-010` 15 shipped, `CRD-013` 26 shipped; `EFX-069` waits only on its own trigger), `docs/decisions.md` record.
+**Files:** `internal/agent/claude.md.tmpl` + `TestPromptSpellCounters`, `CLAUDE.md` (v45 bullet; Continuous spells section updated in place), `docs/TECHNICAL_OVERVIEW.md`, `docs/card-design.md` register, `TODO.md` (`EFX-062` done; `CRD-010` 15 shipped, `CRD-013` 26 shipped; `EFX-069` waits only on its own trigger), `docs/decisions.md` record.
 
 - [ ] Step 1: failing `TestPromptSpellCounters`. Step 2: edits. Step 3: full suite + TODO audit (errors []). Step 4: commit `docs: EFX-062 shipped`.
