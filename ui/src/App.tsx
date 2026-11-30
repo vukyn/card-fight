@@ -144,6 +144,9 @@ function Route({ username, onLogout }: { username: string; onLogout: () => void 
 			onDecks={() => {
 				location.hash = "decks";
 			}}
+			onSettings={() => {
+				location.hash = "settings";
+			}}
 			onStarted={(id) => {
 				setForce(false);
 				location.hash = encodeURIComponent(id);
