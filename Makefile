@@ -1,6 +1,6 @@
 # Makefile for card-fight
 
-.PHONY: run build-web build test web storybook build-storybook test-storybook test-web
+.PHONY: run faction-docs build-web build test web storybook build-storybook test-storybook test-web
 
 run:
 	go run ./cmd/arena
@@ -11,6 +11,11 @@ run:
 build-web:
 	cd ui && npm ci && npm run build
 	node -e "const fs=require('fs');fs.rmSync('internal/web/dist',{recursive:true,force:true});fs.renameSync('ui/dist','internal/web/dist');fs.writeFileSync('internal/web/dist/.gitkeep','')"
+
+# Regenerate the "Shipped cards" block of every docs/factions/<faction id>.md from data/cards/*.yaml
+# (hand-written text outside the markers is kept). TestFactionDocsUpToDate fails when they drift.
+faction-docs:
+	go run ./cmd/factiondoc -data data -out docs/factions
 
 build: build-web
 	go build -o bin/arena ./cmd/arena

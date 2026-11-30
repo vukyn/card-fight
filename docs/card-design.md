@@ -18,7 +18,7 @@ This file does not repeat them; it says how to use them when designing.
 3. **Iterate on the owner's answers.** Expect rounds: names, balance, repeats, scope. Each round, answer every
    point, show only what changed, and re-count.
 4. **Write it to `TODO.md`** once approved, in one commit:
-   - the faction's card list in `docs/factions/<faction>.md`: every card with type, rarity, ATK/DEF, cost,
+   - the faction's planned card list in `docs/factions/<faction id>.md`, outside the generated `<!-- cards:begin -->` block (when cards ship, run `make faction-docs` and delete their rows from the planned list): every card with type, rarity, ATK/DEF, cost,
      effect and what it needs, the counts, and the owner's decisions with their reasons; the faction entry
      (`CRD-0xx`) in `TODO.md` keeps only its status and points at that file;
    - a **wave item** for the cards today's engine can build (`CRD-0yy`), listing them, including the ones that

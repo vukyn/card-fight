@@ -1,5 +1,7 @@
 # Phe Cổ Tích (Fairy Tale) (`CRD-011`)
 
+## Planned cards (fixed, not built yet)
+
 The faction's fixed card list: sections, every card with its type, rarity, stats, cost and effect, what each card still waits on, the counts and the owner's approval. Moved out of `TODO.md` on 2026-11-30 (todo-audit); `TODO.md` keeps only the item's status. Update the "needs" column here when an engine item ships.
 
 **1. Rừng sâu** (Cô Bé Quàng Khăn Đỏ and Ba Chú Heo Con: chains of summons, a hard wall)

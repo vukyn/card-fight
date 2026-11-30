@@ -64,6 +64,7 @@ make build-web    # npm ci + vite build, moved to internal/web/dist (before go b
 make build        # build-web, then go build -o bin/arena ./cmd/arena
 make web          # Vite dev server on 127.0.0.1:5173; needs `make run` beside it
 make test         # go test ./cmd/... ./internal/...
+make faction-docs # regenerate the shipped-cards block of docs/factions/*.md from data/cards/*.yaml (TestFactionDocsUpToDate fails on drift)
 make test-web     # ui unit tests (vitest)
 make storybook    # Storybook on 127.0.0.1:6006
 make build-storybook  # tsc + build + every story rendered headless; first run needs
