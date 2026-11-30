@@ -323,8 +323,8 @@ func TestMaskerFoldsInsideTokens(t *testing.T) {
 		{kess, "Keſs", HiddenMark},
 		{kess, "the keſs ſky", "the " + HiddenMark},
 		{kess, "KEſS SKY", HiddenMark},
-		{bakk, "baKK", HiddenMark},
-		{bakk, "a baKK b", "a " + HiddenMark + " b"},
+		{bakk, "ba\u212aK", HiddenMark},
+		{bakk, "a ba\u212ak b", "a " + HiddenMark + " b"},
 	}
 	for _, c := range cases {
 		hidden := []engine.Card{c.hidden}
