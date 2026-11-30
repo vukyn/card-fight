@@ -1,6 +1,6 @@
 # Bùa Phong Ấn (`sealing_rune`)
 
-Sealing Rune là Lá Bẫy dùng chung (không phe), độ hiếm Hiếm, lá đầu tiên dùng chuỗi (`RUL-018`). Hiệu ứng: "Khi đối thủ kích hoạt hiệu ứng của một quái: vô hiệu hiệu ứng đó." Chủ thể là một quái thú vừa tung sức mạnh thì bị một ấn phong ấn khoá lại giữa chừng. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
+Sealing Rune là Lá Bẫy dùng chung (không phe), độ hiếm Hiếm, lá đầu tiên dùng chuỗi (`RUL-018`). Hiệu ứng: "Khi đối thủ kích hoạt hiệu ứng: nếu đó là quái, vô hiệu hoá." Chủ thể là một quái thú vừa tung sức mạnh thì bị một ấn phong ấn khoá lại giữa chừng. Ảnh nằm trong khung Lá Bẫy, cửa sổ ảnh cắt góc.
 
 Khi vẽ lại, giữ các đặc điểm:
 - một quái thú đầu bò sừng cong, lông nâu, giáp vai có gai, gầm lên, hai bàn tay vuốt bốc lửa đỏ;

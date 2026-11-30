@@ -18,7 +18,7 @@ func TestSealingRuneData(t *testing.T) {
 	if c.Name != "Sealing Rune" || m.NameVI != "Bùa Phong Ấn" || m.No != 63 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerOppEffect, Text: "nếu đó là hiệu ứng của một quái, vô hiệu hiệu ứng đó."}}
+	want := []engine.Effect{{Trigger: cards.TriggerOppEffect, Text: "nếu đó là quái, vô hiệu hoá."}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "sealing_rune.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

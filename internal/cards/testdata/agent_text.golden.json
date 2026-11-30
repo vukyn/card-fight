@@ -669,7 +669,7 @@
       "effects": [
         {
           "trigger": "turn_end",
-          "text": "Nếu quái này không tấn công lượt này, rút 1 lá."
+          "text": "Nếu lượt này không tấn công, rút 1 lá."
         }
       ],
       "text": ""
@@ -763,7 +763,7 @@
       "effects": [
         {
           "trigger": "opp_effect",
-          "text": "nếu đó là hiệu ứng của một quái, vô hiệu hiệu ứng đó."
+          "text": "nếu đó là quái, vô hiệu hoá."
         }
       ],
       "text": ""
@@ -990,7 +990,7 @@
       "effects": [
         {
           "trigger": "turn_end",
-          "text": "Nếu quái này không tấn công lượt này, hồi 2 HP."
+          "text": "Nếu lượt này không tấn công, hồi 2 HP."
         }
       ],
       "text": ""

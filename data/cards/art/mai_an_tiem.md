@@ -1,6 +1,6 @@
 # Mai An Tiêm (`mai_an_tiem`, `MYT-003`)
 
-Mai An Tiem là quái Phe Lạc Hồng, độ hiếm Thường, 1/3. Hiệu ứng: "Cuối lượt: Nếu quái này không tấn công lượt này, rút 1 lá." Sự tích dưa hấu: Mai An Tiêm bị đày ra đảo hoang, trồng dưa từ hạt chim mang tới.
+Mai An Tiem là quái Phe Lạc Hồng, độ hiếm Thường, 1/3. Hiệu ứng: "Cuối lượt: Nếu lượt này không tấn công, rút 1 lá." Sự tích dưa hấu: Mai An Tiêm bị đày ra đảo hoang, trồng dưa từ hạt chim mang tới.
 
 Khi vẽ lại, giữ các đặc điểm:
 - chàng trai búi tóc, áo vải sờn không tay, quần xắn, quỳ trên cát bổ quả dưa hấu ruột đỏ;
