@@ -7,6 +7,7 @@ import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion } from "@/hooks";
 import { cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, sideLockName, unitBonus, type BoardEffect } from "@/utils";
 import { ANCHOR } from "./anchors";
+import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
 
 /**
@@ -498,6 +499,7 @@ export function DuelTable({
 							{view.over ? "Hết ván" : isMyTurn ? "Lượt của bạn" : "Lượt của Claude"}
 						</Text>
 					</Flex>
+					{view.chain && view.chain.length > 0 && <ChainStrip chain={view.chain} me={view.you} keywords={keywords} />}
 					<Flex justify="center" align="center" gap="3" minH="7" mt="1.5">
 						<TableHint
 							viewing={viewing}
@@ -749,14 +751,16 @@ function TableHint({
 	} else if (decision && decision.decider !== view.you) {
 		hint = "deciding";
 		// A trap window names no card: whether Claude holds a trap at all stays hidden.
-		content = decision.window === "trap" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
+		content = decision.window === "trap" || decision.window === "chain" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
 	} else if (decision) {
 		hint = "decide";
 		strong = true;
 		content =
-			decision.window === "trap"
-				? `${decision.trigger === "opp_summon" ? "Phản hồi Triệu hồi thường" : "Phản hồi đòn tấn công"}: chọn trong hộp thoại`
-				: `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
+			decision.window === "chain"
+				? "Phản hồi hiệu ứng: chọn trong hộp thoại"
+				: decision.window === "trap"
+					? `${decision.trigger === "opp_summon" ? "Phản hồi Triệu hồi thường" : "Phản hồi đòn tấn công"}: chọn trong hộp thoại`
+					: `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
 	} else if (!myMove) {
 		content = "Claude đang suy nghĩ…";
 	} else {

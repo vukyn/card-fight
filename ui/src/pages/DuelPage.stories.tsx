@@ -1842,3 +1842,78 @@ export const FortuneReadingReveal: Story = {
 		await waitFor(() => expect(overlay()).toBeNull());
 	},
 };
+
+// Sealing Rune (RUL-018): your face-down Sealing Rune against Claude's Battle Mage activation.
+const sealingRune: Card = { id: "sealing_rune", name: "Sealing Rune", atk: 0, def: 0, type: "trap", effects: [{ trigger: "opp_effect", text: "vô hiệu hoá hiệu ứng đó." }] };
+const mageLink = { player: 1 as const, card: card("battle_mage"), kind: "activate", trigger: "per_turn" };
+const chainHome: PlayerView = {
+	...claudeTurn,
+	phase: "main1",
+	me: { ...claudeTurn.me, spells: [{ card: sealingRune, equip_to: -1, face_down: true }, null, null], discard: [] },
+	opponent: { ...claudeTurn.opponent, field: slots(unit("battle_mage", 2)), spells: [null, null, null] },
+};
+const chainWindowOpen: PlayerView = {
+	...chainHome,
+	actor: 0,
+	chain: [mageLink],
+	decision: {
+		decider: 0,
+		card: card("battle_mage"),
+		trigger: "opp_effect",
+		private: true,
+		window: "chain",
+		options: [
+			{ id: "trap:0", label: "Sealing Rune" },
+			{ id: "skip", label: "Bỏ qua" },
+		],
+	},
+};
+// The rune fired: Battle Mage's effect resolved as nothing, so you took no damage.
+const chainNegated: PlayerView = {
+	...chainHome,
+	me: { ...chainHome.me, spells: [null, null, null], discard: [sealingRune] },
+	opponent: { ...chainHome.opponent, field: slots({ ...unit("battle_mage", 2), activated: true }) },
+};
+const chainDialog = () => within(document.body).queryByRole("dialog", { name: "Phản hồi hiệu ứng" });
+
+/**
+ * Claude activates Battle Mage and you fire Sealing Rune (RUL-018): the chain strip shows Claude's link, the dialog
+ * answers it, then the rune's link negates it and the log reads "Mắt 1 (Battle Mage) bị vô hiệu".
+ */
+export const SealingRuneNegates: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(chainHome, []));
+		transport.emit({
+			type: "entries",
+			entries: [
+				ev(80, { turn: 4, player: 1, type: "activate", card: card("battle_mage"), slot: 0 }),
+				ev(81, { turn: 4, player: 1, type: "chain", card: card("battle_mage"), detail: "activate", trigger: "per_turn", link: 1 }),
+				ev(82, { turn: 4, player: 0, type: "decision", card: card("battle_mage"), detail: "open", trigger: "opp_effect" }),
+			],
+		});
+		transport.emit({ type: "state", view: chainWindowOpen, legal: legalFor(chainWindowOpen), decision_deadline: Date.now() + 45_000 });
+		const open = await within(document.body).findByRole("dialog", { name: "Phản hồi hiệu ứng" }, { timeout: 4000 });
+		await expect(open.querySelector("[data-chain-subtitle]")).toHaveTextContent("Battle Mage · Mỗi lượt (Claude)");
+		await expect(canvasElement.querySelectorAll("[data-chain-link]")).toHaveLength(1);
+		await expect(hint(canvasElement)).toHaveTextContent("Phản hồi hiệu ứng: chọn trong hộp thoại");
+		await waitFor(() => expect(within(open).getByRole("button", { name: "Sealing Rune" })).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(plays()).toEqual(["choose:trap:0"]);
+
+		step(
+			[
+				ev(83, { turn: 4, player: 0, type: "decision", card: card("battle_mage"), detail: "trap:0", trigger: "opp_effect", label: "Sealing Rune" }),
+				ev(84, { turn: 4, player: 0, type: "trap", card: sealingRune, zone: "0" }),
+				ev(85, { turn: 4, player: 0, type: "chain", card: sealingRune, detail: "trap", trigger: "opp_effect", link: 2 }),
+				ev(86, { turn: 4, player: 1, type: "negate", card: card("battle_mage"), link: 1 }),
+			],
+			chainNegated,
+			[],
+		);
+		await waitFor(() => expect(chainDialog()).toBeNull());
+		const log = canvasElement.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Mắt 1 (Battle Mage) bị vô hiệu"), { timeout: 4000 });
+		await expect(log).toHaveTextContent("Sealing Rune vào chuỗi (mắt 2)");
+		await expect(canvasElement.querySelector("[data-chain-strip]")).toBeNull();
+	},
+};

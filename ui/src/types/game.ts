@@ -184,9 +184,21 @@ export interface Decision {
    * An engine-built response window instead of a card's effect: `trap` asks the defender whether to fire a set
    * trap against the attack just declared (`card` is then a blank `{type: "trap"}`); `redirect` picks a redirected
    * attack's new target; `place` (WEB-023) asks where an effect's summon lands, the slot (`slot:<n>`) then the stance
-   * (`attack` / `defense`), with `card` the card being placed. Absent for an effect's decision.
+   * (`attack` / `defense`), with `card` the card being placed; `chain` (RUL-018, `trigger` `opp_effect`, private)
+   * asks whether to answer the chain's newest link with a set trap (`card` is that link's card). Absent for an
+   * effect's decision.
    */
-  window?: "trap" | "redirect" | "place";
+  window?: "trap" | "redirect" | "place" | "chain";
+}
+
+/** One link of the open chain (RUL-018); every link's card is public. */
+export interface ChainLink {
+  player: PlayerId;
+  card: Card;
+  /** What entered the chain, e.g. a cast spell, an activated effect or a trap. */
+  kind: string;
+  /** Keyword id of the effect that entered it. */
+  trigger?: string;
 }
 
 export interface PlayerView {
@@ -198,6 +210,8 @@ export interface PlayerView {
   actor: PlayerId;
   /** The open decision, if any. */
   decision?: Decision;
+  /** The open chain, bottom link first; absent when no chain is open (RUL-018). */
+  chain?: ChainLink[];
   phase: Phase;
   me: SideView;
   opponent: SideView;
@@ -260,7 +274,9 @@ export interface GameEvent {
   from?: "deck" | "grave";
   /** `summon` events of `summon:*`: true for a normal summon (hand, the turn's summon, cost paid); never for effect summons or tokens (EFX-043). */
   normal?: boolean;
-  /** Attack events: ATK/DEF change the target takes for this battle, e.g. "-2/-2" (Dark Knight). */
+  /** `chain` / `negate` events: the link's 1-based depth in the chain (RUL-018). */
+  link?: number;
+  /** `effect` events with `detail` "attack": ATK/DEF change the target takes for this battle, e.g. "-2/-2" (Dark Knight). */
   mod?: string;
   /** Spell zone of a field spell's `cast` / `destroy` event, a `set` or a fired `trap`: a Phép/Bẫy slot "0".."2" or "env"; absent everywhere else. */
   zone?: string;

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { CATALOG, KEYWORDS, card, slimeDecision } from "@/fixtures";
 import { DecisionDialog, type DecisionDialogProps } from "@/components/duel";
-import type { Card, Decision, GameEvent, SpellSlot } from "@/types";
+import type { Card, ChainLink, Decision, GameEvent, SpellSlot } from "@/types";
 
 const meta = {
 	title: "Duel/DecisionDialog",
@@ -249,5 +249,58 @@ export const PlaceWindow: Story = {
 		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
 		await userEvent.keyboard("{ArrowDown}{Enter}");
 		await expect(args.onChoose).toHaveBeenCalledWith("slot:2");
+	},
+};
+
+const sealingRune: Card = {
+	id: "sealing_rune",
+	name: "Sealing Rune",
+	atk: 0,
+	def: 0,
+	type: "trap",
+	effects: [{ trigger: "opp_effect", text: "vô hiệu hoá hiệu ứng đó." }],
+};
+// Claude's Battle Mage activated; its link is the newest and a set trap of yours may answer it (RUL-018).
+const chainWindow: Decision = {
+	decider: 0,
+	card: card("battle_mage"),
+	trigger: "opp_effect",
+	private: true,
+	window: "chain",
+	options: [
+		{ id: "trap:0", label: "Sealing Rune" },
+		{ id: "skip", label: "Bỏ qua" },
+	],
+};
+const openChain: ChainLink[] = [{ player: 1, card: card("battle_mage"), kind: "activate", trigger: "per_turn" }];
+const runeSpells: (SpellSlot | null)[] = [{ card: sealingRune, equip_to: -1, face_down: true }, null, null];
+
+/**
+ * Claude activated an effect and you hold a trap that answers it (RUL-018): titled "Phản hồi hiệu ứng", a subtitle
+ * naming the newest link, its trigger and who controls it, your trap's card beside the options, the same countdown.
+ */
+export const ChainWindow: Story = {
+	args: { decision: chainWindow, chain: openChain, spells: runeSpells },
+	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi hiệu ứng" });
+		await expect(dialog.querySelector("[data-chain-subtitle]")).toHaveTextContent("Battle Mage · Mỗi lượt (Claude)");
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Sealing Rune", "Bỏ qua"]);
+		await expect(dialog.querySelector('[data-card="sealing_rune"]')).toHaveAttribute("data-size", "detail");
+		await expect(dialog).toHaveTextContent(/Tự bỏ qua sau (19|20)s/);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{Enter}{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledOnce();
+		await expect(args.onChoose).toHaveBeenCalledWith("trap:0");
+	},
+};
+
+/** No deadline (an old server): no countdown at all. */
+export const ChainWindowNoDeadline: Story = {
+	args: { decision: chainWindow, chain: openChain, spells: runeSpells },
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi hiệu ứng" });
+		await expect(dialog.querySelector("[data-chain-subtitle]")).toHaveTextContent("Battle Mage · Mỗi lượt (Claude)");
+		await expect(dialog.querySelector("[data-countdown]")).toBeNull();
 	},
 };
