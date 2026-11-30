@@ -139,6 +139,10 @@ type EffectAPI interface {
 	// a bad player or destination, or an empty slot); after game over it does nothing.
 	Recall(player PlayerID, slot int, to RecallTo) error
 	Search(id string) error
+	// CreateInHand puts a copy of c, marked Created, at a random position of the owner's hand
+	// (EFX-065): a public create event whose hand_idx only the owner keeps. c must be a real card
+	// (ErrBadCreate for a token); after game over it does nothing and returns -1.
+	CreateInHand(c Card) (int, error)
 	// DeckCount is the owner's own deck size; public, every hook (v33).
 	DeckCount() int
 	// RevealTop reveals the owner's top n cards (1..MaxReveal, at most the deck size) to both

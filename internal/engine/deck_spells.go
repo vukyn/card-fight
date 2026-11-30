@@ -97,3 +97,23 @@ func (a effectAPI) Search(id string) error {
 	g.emit(Event{Player: a.owner, Type: EvShuffle})
 	return nil
 }
+
+// ErrBadCreate is CreateInHand's refusal (EFX-065).
+var ErrBadCreate = errors.New("bad create")
+
+// CreateInHand is ctx.create_card (EFX-065): a Created copy of c lands at a random hand position
+// (insertInHand, Wayfinding's rule); the create event shows the card to both seats, hand_idx to the
+// owner only. A created card vanishes wherever it would reach the graveyard or a deck.
+func (a effectAPI) CreateInHand(c Card) (int, error) {
+	if c.Token || c.ID == "" {
+		return -1, fmt.Errorf("%w: %q is not a card", ErrBadCreate, c.ID)
+	}
+	g := a.g
+	if g.over {
+		return -1, nil
+	}
+	c.Created = true
+	handIdx := g.insertInHand(a.owner, c)
+	g.emit(Event{Player: a.owner, Type: EvCreate, Card: &c, HandIdx: &handIdx})
+	return handIdx, nil
+}

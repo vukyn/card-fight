@@ -28,7 +28,7 @@ func (g *Game) recall(p PlayerID, slot int, to RecallTo) {
 	}
 	c := g.fields[p][slot].Card
 	switch {
-	case c.Token:
+	case c.Token || (c.Created && to == RecallDeck): // a created card never enters a deck (EFX-065)
 		g.leaveField(p, slot, func() {
 			g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, Detail: "token"})
 		}, nil)
