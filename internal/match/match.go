@@ -146,6 +146,14 @@ type Match struct {
 	trapTimer    stopper
 	trapKey      int
 	trapDeadline time.Time
+
+	// The agent's time limit (AGT-006, agent_timeout.go); agentLimit <= 0 arms nothing.
+	agentLimit     time.Duration
+	agentTurnTimer stopper
+	agentTurnKey   int // the agent turn the turn clock was armed for; 0 when none
+	agentExpired   int // the agent turn whose clock ran out; 0 when none
+	agentDecTimer  stopper
+	agentDecKey    int
 }
 
 // stopper is the part of *time.Timer the trap window timer needs.
@@ -153,7 +161,7 @@ type stopper interface{ Stop() bool }
 
 // DecisionTimeout is how long the human seat may leave any open decision (a trap response window,
 // an effect's choice) before the match answers it on their behalf (EFX-040): Bỏ qua when offered,
-// else the first option. The agent seat has no timeout.
+// else the first option. The agent seat has its own, optional limit (SetAgentTurnTimeout).
 const DecisionTimeout = 45 * time.Second
 
 // TrapWindowTimeout is DecisionTimeout, under the name the trap window shipped with (RUL-012).
@@ -247,6 +255,10 @@ func (m *Match) trapTimeout(key int) {
 		return
 	}
 	r, err := m.playLocked(m.Human, "choose:"+id, trapTimeoutReason)
+	var rs []played
+	if err == nil {
+		rs = m.catchUpLocked()
+	}
 	m.mu.Unlock()
 	if err != nil {
 		m.logger.Error("decision timeout: apply answer", "match", m.ID, "seat", int(m.Human), "answer", id, "err", err)
@@ -255,6 +267,7 @@ func (m *Match) trapTimeout(key int) {
 	if _, err := r.finish(); err != nil {
 		m.logger.Error("decision timeout: answer recorded with an error", "match", m.ID, "seat", int(m.Human), "err", err)
 	}
+	m.finishAll(rs)
 }
 
 // New wraps g, creates runDir and opens runDir/log.jsonl. Setup events already in
@@ -321,6 +334,7 @@ func (m *Match) Close() error {
 	}
 	m.closed = true
 	m.disarmTrapLocked()
+	m.disarmAgentLocked()
 	return errors.Join(m.file.Close(), m.chatFile.Close())
 }
 
@@ -361,11 +375,16 @@ func (m *Match) notifyLocked() {
 func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error) {
 	m.mu.Lock()
 	r, err := m.playLocked(p, actionID, reason)
+	var rs []played
+	if err == nil {
+		rs = m.catchUpLocked()
+	}
 	m.mu.Unlock()
 	if err != nil {
 		return nil, err
 	}
 	es, err := r.finish()
+	m.finishAll(rs)
 	return m.seatEntries(p, es), err
 }
 
@@ -379,11 +398,16 @@ func (m *Match) PlayGuarded(p engine.PlayerID, actionID, reason string, guard fu
 		return nil, err
 	}
 	r, err := m.playLocked(p, actionID, reason)
+	var rs []played
+	if err == nil {
+		rs = m.catchUpLocked()
+	}
 	m.mu.Unlock()
 	if err != nil {
 		return nil, err
 	}
 	es, err := r.finish()
+	m.finishAll(rs)
 	return m.seatEntries(p, es), err
 }
 
@@ -431,6 +455,7 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 	m.remaskLocked()
 	m.notifyLocked()
 	m.syncTrapTimerLocked(es)
+	m.syncAgentTimerLocked(es)
 	if _, over := m.g.Winner(); over && !m.overDone {
 		m.overDone = true
 		r.overCbs = m.onOver
