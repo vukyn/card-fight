@@ -1093,8 +1093,8 @@ func TestPromptRecall(t *testing.T) {
 	}
 	md := string(b)
 	for _, s := range []string{
-		"về deck", "không phải bị phá", "Princess Iron Fan", "Purple-Gold Gourd",
-		"deck của chủ nó", "Không bao giờ nêu tên lá Bẫy úp của chính bạn",
+		"to the deck", "it is not a destroy", "Princess Iron Fan", "Purple-Gold Gourd",
+		"to its owner's deck", "Never name your own face-down Trap card",
 	} {
 		if !strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -1212,7 +1212,7 @@ func TestPromptTurnTimeout(t *testing.T) {
 		}
 		return string(md)
 	}
-	const sentence = "Bạn có 45 giây cho mỗi lượt của mình (tính cả lúc chọn `order:*` khi thắng xu) và 45 giây cho mỗi quyết định phải trả lời trong lượt đối thủ. Hết giờ server tự chơi thay: trả lời quyết định đang mở (Bỏ qua nếu có, không thì lựa chọn đầu tiên); không có quyết định thì kết thúc lượt (ở End phase thì bỏ lá đầu tiên; lúc chọn thứ tự thì chọn `order:first`). Lệnh bạn gửi sau đó bị từ chối."
+	const sentence = "You have 45 seconds for each of your turns (including choosing `order:*` after winning the coin toss) and 45 seconds for each decision you must answer in the opponent's turn. When time runs out the server plays for you: it answers the open decision (Skip if there is one, otherwise the first option); with no decision it ends your turn (in the End phase it discards the first card; when choosing the order it picks `order:first`). Any command you send after that is refused."
 	if !strings.Contains(read(45*time.Second), sentence) {
 		t.Errorf("CLAUDE.md missing %q", sentence)
 	}

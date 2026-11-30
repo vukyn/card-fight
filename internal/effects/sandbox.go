@@ -127,10 +127,6 @@ import (
 // non-empty redirect, a non-zero attacker_atk or a target_def); and the boolean
 // ctx.event.attacker.flying in attacked hooks.
 
-// Lua API v42 (English option labels, AGT-016): v41 plus every choice_options entry must carry label_en,
-// the English twin of label for the agent seat; same rules as label (1-60 characters). A missing or empty
-// label_en is a script error, like a missing label.
-
 // Lua API v41 (option card face): v39 plus a choice_options entry may carry card = <card or token
 // id>, the card the option names, so the UI can show it; the id must be a loaded card or token.
 
@@ -140,6 +136,10 @@ import (
 // trap's on_trigger result: attacker = "hand" | "deck" (Thu hồi of the attacking unit; invalid with
 // cancel, a non-empty redirect, a non-zero attacker_atk, target_def, destroy or ward) and
 // draw = 1..2 (the trap's owner draws; valid alone or with any valid result).
+
+// Lua API v43 (English option labels, AGT-016): v42 plus every choice_options entry must carry label_en,
+// the English twin of label for the agent seat; same rules as label (1-60 characters). A missing or empty
+// label_en is a script error, like a missing label.
 
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.

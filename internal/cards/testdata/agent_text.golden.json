@@ -751,12 +751,34 @@
       "text": ""
     },
     {
+      "id": "princess_iron_fan",
+      "name": "Princess Iron Fan",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Recall 1 opponent monster (Banana Leaf Fan)."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "promise",
       "name": "Promise",
       "effects": [
         {
           "trigger": "ally_battle_destroyed",
           "text": "the monster that destroyed it is destroyed too."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "purple_gold_gourd",
+      "name": "Purple-Gold Gourd",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "Recall the attacking monster to its owner's deck. If you have Golden \u0026 Silver Horn Kings on the field: draw 1 card."
         }
       ],
       "text": ""
@@ -1207,7 +1229,7 @@
     {
       "id": "recall",
       "label": "Recall",
-      "explain": "After this monster finishes its attack (damage dealt) and is still on the field, it returns to its owner's hand. This does not count as being destroyed.",
+      "explain": "The monster leaves the field for its owner's hand at a random position, or, when the text says \"to the deck\", into its owner's deck, which is then shuffled. It is not a destroy: Undying, Arcane Ward and turn wards do not stop it. A monster with the Recall keyword returns to hand by itself after it finishes its attack (damage dealt) while still on the field.",
       "conditions": []
     },
     {

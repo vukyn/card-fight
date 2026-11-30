@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Lua API **v42**: `choice_options` entries `{id, label, label_en, card?}`. `label_en` is required and has the same rules as `label` (1-60 characters).
+- Lua API **v43**: `choice_options` entries `{id, label, label_en, card?}`. `label_en` is required and has the same rules as `label` (1-60 characters).
 - Engine-built English labels, verbatim:
   - "Skip" (VI "Bỏ qua")
   - "Slot n" ("Ô n")
@@ -38,7 +38,7 @@
 
 ### Task 1: `label_en` through engine, sandbox and MCP
 
-**Files:** `internal/engine/types.go` (`ChoiceOption.LabelEN`, `Event.LabelEN`), `internal/engine/decision.go` (the answer event carries both), the engine-built option sites (`placement.go`, `trap.go`, `chain.go`, `summon_trap.go`, `battle_destroy_trap.go`, `skipLabel` plus an English twin), `internal/engine` `ValidateOptions`, `internal/effects/effects.go` `readOptions` (read `label_en`; required), `internal/effects/sandbox.go` (v42 comment), `internal/mcpserver` (agent-facing marshalling swaps `label` to the English one and drops `label_en` for options and decision events).
+**Files:** `internal/engine/types.go` (`ChoiceOption.LabelEN`, `Event.LabelEN`), `internal/engine/decision.go` (the answer event carries both), the engine-built option sites (`placement.go`, `trap.go`, `chain.go`, `summon_trap.go`, `battle_destroy_trap.go`, `skipLabel` plus an English twin), `internal/engine` `ValidateOptions`, `internal/effects/effects.go` `readOptions` (read `label_en`; required), `internal/effects/sandbox.go` (v43 comment), `internal/mcpserver` (agent-facing marshalling swaps `label` to the English one and drops `label_en` for options and decision events).
 
 During this task `label_en` may be missing on shipped scripts. Make the Lua requirement a load-time flag that Task 2 turns on. Simpler alternative: accept an empty `label_en` in `readOptions` for now, with the MCP falling back to `label`. Task 2 then makes it required.
 
@@ -93,7 +93,7 @@ During this task `label_en` may be missing on shipped scripts. Make the Lua requ
 - Vitest cases and the stories `Duel/DecisionDialog` (an English-mode variant).
 - Go: `TestAgentFacingTextHasNoVietnamese` in `internal/mcpserver` (Review Focus 2).
 - Docs:
-  - `CLAUDE.md`: the `WEB-025` "agent text is unchanged" lines become the new rule. Lua API v42, the `choice_options` bullet, Hidden information, keywords: label for UI, `LabelEN` for the agent.
+  - `CLAUDE.md`: the `WEB-025` "agent text is unchanged" lines become the new rule. Lua API v43, the `choice_options` bullet, Hidden information, keywords: label for UI, `LabelEN` for the agent.
   - `docs/TECHNICAL_OVERVIEW.md`.
   - `docs/card-design.md`: the new-card checklist requires `label_en`.
   - `TODO.md`: close `AGT-016` done; close `EFX-074` as superseded by `AGT-016`.

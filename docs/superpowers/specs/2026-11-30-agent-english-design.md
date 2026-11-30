@@ -26,7 +26,7 @@ agent in **English only, reading and writing**, with Vietnamese kept for the hum
 
 ## What changes, by layer
 
-- **Lua API v42:** `choice_options` entries are `{id, label, label_en, card?}`. `label_en`
+- **Lua API v43:** `choice_options` entries are `{id, label, label_en, card?}`. `label_en`
   has the same rules as `label` (1-60 characters) and is **required**: a missing or empty one
   is the same script error as a missing `label`. Every shipped script (33 files) gets one.
   Labels built from card names use the English name in both, e.g. `label = "Goblin Queen (ô 1)"`,
