@@ -439,3 +439,151 @@ func TestAgentTurnTimeoutDiscardsInEndPhase(t *testing.T) {
 		t.Fatalf("the turn did not pass: current %d", p)
 	}
 }
+
+// TestAgentCoinTossTimesOut: the agent won the coin toss; its order choice is timed like a turn,
+// and on expiry the match plays order:first for it with reason timeout. Turn 1 then arms a
+// fresh turn clock.
+func TestAgentCoinTossTimesOut(t *testing.T) {
+	rs := bigHandRules()
+	decks := twigDecks(rs, nil, nil)
+	_, meta, tokens, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner, err := effects.Load("../../data/cards/effects", meta, tokens)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, err := engine.New(rs, decks, 1, engine.WithEffects(runner))
+	if err != nil {
+		t.Fatal(err)
+	}
+	agent := g.Actor()
+	m, err := New("m1", g, 1-agent, filepath.Join(t.TempDir(), "run"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { m.Close() })
+	c := &fakeClock{}
+	c.install(m)
+	m.SetAgentTurnTimeout(agentLimit)
+	toss := oneAgentTimer(t, c)
+	n := entryCount(m)
+
+	fire(toss)
+
+	assertTimeoutEntry(t, m, n, agent, engine.EvOrder, "first")
+	if p, turn := current(m); p != agent || turn != 1 {
+		t.Fatalf("after the order: current %d turn %d", p, turn)
+	}
+	if tm := oneAgentTimer(t, c); tm == toss {
+		t.Fatal("turn 1 did not arm its own clock")
+	}
+}
+
+// TestAgentAutoPlayGameOverDisarms: the timeout's end_turn hands the turn to a human with an
+// empty deck, who loses at the draw: the clocks are disarmed and the game-over callbacks run once.
+func TestAgentAutoPlayGameOverDisarms(t *testing.T) {
+	rs := bigHandRules()
+	rs.DeckSize = rs.StartHand
+	m, c := agentClockMatch(t, rs, twigDecks(rs, nil, nil), 1, nil)
+	overs := 0
+	m.OnGameOver(func() { overs++ })
+	m.SetAgentTurnTimeout(agentLimit)
+	n := entryCount(m)
+
+	fire(oneAgentTimer(t, c))
+
+	assertTimeoutEntry(t, m, n, 0, engine.EvEndTurn, "")
+	m.mu.Lock()
+	w, over := m.g.Winner()
+	turnTm, decTm := m.agentTurnTimer, m.agentDecTimer
+	m.mu.Unlock()
+	if !over || w != 0 {
+		t.Fatalf("over %v winner %d", over, w)
+	}
+	if turnTm != nil || decTm != nil || len(liveTimers(c)) != 0 {
+		t.Fatal("a clock is still armed after game over")
+	}
+	if overs != 1 {
+		t.Fatalf("game-over callbacks ran %d times", overs)
+	}
+	mustPlayErr := func() {
+		if _, err := m.Play(1, "end_turn", "x"); err == nil {
+			t.Fatal("a play after game over was accepted")
+		}
+	}
+	mustPlayErr()
+	if overs != 1 {
+		t.Fatalf("game-over callbacks ran %d times", overs)
+	}
+}
+
+// TestAgentDecisionClockDisarmedAtAgentTurn: the decision clock of an agent window in the human's
+// turn is gone once the agent's own turn starts; only the turn clock is live then.
+func TestAgentDecisionClockDisarmedAtAgentTurn(t *testing.T) {
+	m, c := trapTimeoutMatch(t, 1)
+	m.SetAgentTurnTimeout(agentLimit)
+	setTrapAndAttack(t, m)
+	dt := oneAgentTimer(t, c)
+	mustPlay(t, m, 0, "choose:skip")
+	mustPlay(t, m, 1, "end_turn")
+	if p, _ := current(m); p != 0 {
+		t.Fatalf("current %d", p)
+	}
+	if !dt.stopped {
+		t.Fatal("the decision clock is live in the agent's turn")
+	}
+	if tm := oneAgentTimer(t, c); tm == dt {
+		t.Fatal("the live clock is the decision clock")
+	}
+	m.mu.Lock()
+	dec := m.agentDecTimer
+	m.mu.Unlock()
+	if dec != nil {
+		t.Fatal("a decision clock is kept in the agent's turn")
+	}
+	n := entryCount(m)
+	dt.f()
+	if entryCount(m) != n {
+		t.Fatal("the old decision clock played in the agent's turn")
+	}
+}
+
+// TestAgentExpiredTurnAnswersLaterStep: the agent's turn expires while the human's summon trap
+// window is open; once the human skips, the summoned Baby Goblin opens a step for the agent,
+// which the catch-up answers before ending the turn, all with reason timeout.
+func TestAgentExpiredTurnAnswersLaterStep(t *testing.T) {
+	pool, _, _, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rs := bigHandRules()
+	inHand := func(g *engine.Game, p engine.PlayerID, id string) bool {
+		return slices.ContainsFunc(g.View(p).Me.Hand, func(c engine.Card) bool { return c.ID == id })
+	}
+	m, c := agentClockMatch(t, rs, twigDecks(rs, []engine.Card{pool["baby_goblin"]}, []engine.Card{pool["goblin_trap"]}), 1, func(g *engine.Game) bool {
+		return inHand(g, 0, "baby_goblin") && inHand(g, 1, "goblin_trap")
+	})
+	m.SetAgentTurnTimeout(agentLimit)
+	mustPlay(t, m, 0, "end_turn")
+	playCard(t, m, 1, "goblin_trap", "set:%d")
+	mustPlay(t, m, 1, "end_turn")
+	tm := oneAgentTimer(t, c)
+	playCard(t, m, 0, "baby_goblin", "summon:%d:0:attack")
+	assertTrapWindow(t, m, 1)
+	n := entryCount(m)
+
+	fire(tm)
+
+	if entryCount(m) != n {
+		t.Fatal("the expiry played while the human window was open")
+	}
+	mustPlay(t, m, 1, "choose:skip")
+
+	i := assertTimeoutEntry(t, m, n, 0, engine.EvDecision, "skip")
+	assertTimeoutEntry(t, m, i+1, 0, engine.EvEndTurn, "")
+	if p, _ := current(m); p != 1 {
+		t.Fatalf("the expired turn did not end: current %d", p)
+	}
+}

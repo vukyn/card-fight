@@ -9,13 +9,16 @@ import (
 // The agent's time limit (AGT-006). Off when agentLimit <= 0: nothing is ever armed.
 //
 // Two clocks, each keyed so a timer that fires late finds a different key and does nothing:
-//   - the turn clock starts with each agent turn and never resets on actions; it is keyed by the
-//     turn number. On expiry the turn is marked expired and caught up (see catchUpLocked).
+//   - the turn clock starts with each agent turn (and with the agent's order choice after it won
+//     the coin toss, turn 0) and never resets on actions; it is keyed by the turn number. On expiry the turn is marked expired and caught up (see catchUpLocked).
 //   - the decision clock starts when an agent decision opens outside the agent's turn; it is
 //     keyed, like the human timer, by the index in entries of that decision's open event.
 
 // maxCatchUp bounds the plays one catch-up makes; a turn needs far fewer to end.
 const maxCatchUp = 64
+
+// noTurn marks an agent clock key or expired turn as unset (turn 0 is the coin toss).
+const noTurn = -1
 
 // SetAgentTurnTimeout sets the agent's per-turn time limit; d <= 0 means unlimited. It is meant
 // to be called once, before play, and arms the clock at once when the agent is already to act.
@@ -23,6 +26,7 @@ func (m *Match) SetAgentTurnTimeout(d time.Duration) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.disarmAgentLocked()
+	m.agentExpired = noTurn
 	m.agentLimit = max(d, 0)
 	m.syncAgentTimerLocked(nil)
 }
@@ -38,7 +42,7 @@ func (m *Match) stopAgentTurnLocked() {
 		m.agentTurnTimer.Stop()
 	}
 	m.agentTurnTimer = nil
-	m.agentTurnKey = 0
+	m.agentTurnKey = noTurn
 }
 
 func (m *Match) stopAgentDecisionLocked() {
@@ -46,11 +50,16 @@ func (m *Match) stopAgentDecisionLocked() {
 		m.agentDecTimer.Stop()
 	}
 	m.agentDecTimer = nil
+	m.agentDecKey = noTurn
 }
 
-// agentTurnLocked reports whether a real turn (not the opening coin toss) of the agent is under way.
+// agentTurnLocked reports whether a turn of the agent is under way, counting the opening coin
+// toss (turn 0) as the agent's while it must choose the order.
 func (m *Match) agentTurnLocked() bool {
-	return m.g.Current() == m.Agent && m.g.Turn() >= 1
+	if m.g.Turn() == 0 {
+		return m.g.Actor() == m.Agent
+	}
+	return m.g.Current() == m.Agent
 }
 
 // agentDecisionLocked returns the open decision the agent must answer, or nil.
@@ -141,7 +150,8 @@ func (m *Match) agentDecisionTimeout(key int) {
 		m.mu.Unlock()
 		return
 	}
-	m.agentDecTimer = nil
+	// The timer stays set (fired) until the decision closes, so a sync while it is still open
+	// does not arm it again.
 	var rs []played
 	if id := timeoutAnswer(d.Options); id != "" {
 		r, err := m.playLocked(m.Agent, "choose:"+id, trapTimeoutReason)
@@ -157,13 +167,13 @@ func (m *Match) agentDecisionTimeout(key int) {
 }
 
 // catchUpLocked plays for the agent while its current turn is expired and it is the one to act:
-// its open decision gets timeoutAnswer, else end_turn when legal, else (an End-phase discard) the
-// first legal action. It stops when the turn changes, the game ends, the human must act or nothing
+// its open decision gets timeoutAnswer, else end_turn when legal, else the first legal discard
+// (End phase) or order choice (coin toss). It stops when the turn changes, the game ends, the human must act or nothing
 // can be played. The plays it returns must be finished once m.mu is released.
 func (m *Match) catchUpLocked() []played {
 	var rs []played
 	for range maxCatchUp {
-		if m.closed || m.agentExpired == 0 || m.agentExpired != m.g.Turn() || !m.agentTurnLocked() || m.g.Actor() != m.Agent {
+		if m.agentLimit <= 0 || m.closed || m.agentExpired == noTurn || m.agentExpired != m.g.Turn() || !m.agentTurnLocked() || m.g.Actor() != m.Agent {
 			return rs
 		}
 		if _, over := m.g.Winner(); over {
@@ -193,14 +203,11 @@ func (m *Match) agentTimeoutActionLocked() string {
 		return ""
 	}
 	legal := m.g.LegalActions(m.Agent)
-	for _, a := range legal {
-		if a.Type == engine.ActEndTurn {
-			return a.ID
-		}
-	}
-	for _, a := range legal {
-		if a.Type == engine.ActDiscard {
-			return a.ID
+	for _, t := range []engine.ActionType{engine.ActEndTurn, engine.ActDiscard, engine.ActOrder} {
+		for _, a := range legal {
+			if a.Type == t {
+				return a.ID
+			}
 		}
 	}
 	return ""
