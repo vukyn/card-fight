@@ -165,6 +165,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-022` | done | Story `Duel/EffectsLayer` `TrapSet` failed only when its play function started late: a wall-clock wait outlived the 350 ms flight. Nothing on main broke it; the story now reads the flight's own clock, closed 2026-11-29 |
 | `WEB-023` | done | Slot first, then stance, everywhere: the engine owns the placement steps (Lua API v35 short forms, 16 scripts migrated), and the hand summon picks the slot, then the stance |
 | `WEB-024` | open | A decision option that names a card shows only its name; the owner wants the card's face beside it |
+| `WEB-027` | open | Chain UI follow-ups from `RUL-018`: a fired trap flies to the graveyard before its link resolves, a negated environment's flight reads like the old one leaving, a noisy live region, owner-less negate lines |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -193,6 +194,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-021` | open | Summon a monster onto the opponent's field under their control, and take a random card from the opponent's hand (Trọng Thủy) |
 | `RUL-022` | open | Merge two monsters into one slot, ATK and DEF added (Cây Tre Trăm Đốt, "khắc nhập") |
 | `RUL-023` | open | Neither seat can concede a lost match early; it has to be played out (owner: both the human and the agent may concede) |
+| `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip, and two tests that cannot fail |
+| `RUL-025` | open | Small engine follow-ups of `RUL-018`: a reveal shuffle one answer late under a chain window, a double hand_empty check, a third script run at load, a test-writable `maxWait`, `free_slots` in `cost` beyond the spec list |
 
 ## Done
 
@@ -217,6 +220,36 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **Accounts, collection and decks.** Players register and log in; every API and WebSocket is gated by a session, and a session lost mid-match (another tab logged out, the 30 days ran out) drops to the login screen (`ACC-001`, `WEB-013`). Cards have a series, a collector number, a rarity and per-card printings (`COL-001`). The shop opens packs with published odds in a keyboard-playable animation (`COL-003`); opened cards are kept per account against a balance; the BAS pack costs 100 vàng and a new account starts with 1000, ten packs for a first deck (`COL-004`, `COL-007`). The catalog shows every card and token, what the account owns, and each card's Lua script (highlighted) and art prompt (rendered Markdown) with a copy icon per code box (`COL-005`, `WEB-014`, `WEB-018`). Each account builds named decks from the cards it owns and plays them (`COL-002`).
 
 ## Not done
+
+- [ ] `RUL-024` **The chain work left four test gaps; the code behind them was read and judged right, but no test would catch a regression.**
+      Raised 2026-11-30 out of the `RUL-018` reviews (task reviews and the final whole-branch review, by reading; nothing measured, no run failed).
+
+      - **A negated `opp_summon` window trap has no test.** The path (`answerSummonTrap` with an empty result, then `resumeSummon`) leaves the summoned monster and still runs its Khi được Triệu hồi thường; only the attack case is pinned (`TestNegatedWindowTrapAttackAsSkipped`). No shipped card reaches it: only card 9 (`EFX-055`) can negate a trap.
+      - **No test flies a negated or targetless equip / continuous spell** (`destroy` with `detail` `negated` / `no_target`) through `boardEffects`; only the negated environment case exists.
+      - **`TestChainTrapHooksReadOnly` passes even without the raising stubs**: it checks that the calls raise, but would also pass if the functions were missing from `ctx`.
+      - **`TestOppEffectTrapOnly`'s "two effects" case asserts only the substring "trap"** in the load error, not which rule refused it.
+
+      ⚠️ Add them with card 9 at the latest: it is the first card that negates a spell or a trap, so the two untested paths become live then.
+      → `internal/engine/chain_test.go`, `internal/engine/summon_trap.go`, `ui/src/utils/boardEffects.test.ts`, `internal/effects/chain_trap_test.go`, `internal/cards/trap_test.go`.
+
+- [ ] `RUL-025` **Five small engine and test-harness leftovers of `RUL-018`; none changes a game today.**
+      Raised 2026-11-30 out of the `RUL-018` reviews (read, not measured).
+
+      - **A Fortune Reading reveal can shuffle one answer late.** When a chain window opens as the last step of the action that ended the reveal's decision, `endRevealIfDone` (now inside `settle`) runs only on the next answer, so the revealed cards stay on screen through the window. Deterministic, still before any new action. From the merge of main into the branch (`219f5fe`); untested.
+      - **The end-of-action `hand_empty` check runs twice after a window answer**; the second finds nothing (Order change 6 kept the timing).
+      - **`definesCost` re-runs a script's top level a third time at load** (`internal/effects/effects.go`): load time only.
+      - **`maxWait` in `internal/mcpserver/tools.go` became a `var`** so a test can shorten it; a future `t.Parallel` test writing it would race.
+      - **`cost(ctx)` may also call `free_slots`**, which the spec's list (`pay_hp`, `sacrifice_self`, `end_attacks`, `skip_battle`, getters) does not name. It is read-only and public, and CLAUDE.md documents it: a widening, not a leak. Decide whether the spec or the code moves.
+      → `internal/engine/steps.go` (`settle`), `internal/effects/effects.go`, `internal/mcpserver/tools.go`, `docs/superpowers/specs/2026-11-29-chains-design.md` § Costs.
+
+- [ ] `WEB-027` **Four chain UI details from `RUL-018` are slightly off; none hides or leaks information.**
+      Raised 2026-11-30 out of the `RUL-018` final review and the Task 7 review (read, not measured).
+
+      - **A fired trap flies to the graveyard on its `trap` event** (`ui/src/utils/boardEffects.ts`), while the engine keeps it face up in its zone until its link resolves (plan Ruling 7). Today the two moments are the same unless the trap is answered, which only card 9 can do.
+      - **A negated environment flies from the environment zone to the graveyard** (`destroy{zone: env, detail: negated}`) while the old environment stays shown: the log line is right, the flight looks like the old one leaving.
+      - **The chain strip's `role="status"` live region** re-announces the whole chain on every change; screen readers hear it often.
+      - **The `negated` / `no_target` log lines omit the owner** ("<card> bị vô hiệu"), unlike the neighbouring lines.
+      → `ui/src/utils/boardEffects.ts`, `ui/src/utils/describeEvent.ts`, `ui/src/components/duel/ChainStrip.tsx`.
 
 - [ ] `WEB-024` **A decision option that names a card (a hand, deck or graveyard pick) shows only the name, so the player cannot picture the card.**
       Raised 2026-11-29 by the owner: "khi chọn bài trong danh sách thì hiện cả ảnh bài luôn, hiện tại chỉ có tên nên hơi khó hình dung". `engine.ChoiceOption` is `{id, label}`: the card is only inside the script's id and label (Goblin Queen's `card:<id>`, Dragon Tomb's card step, Chiêu Hồn / Wayfinding picks).
