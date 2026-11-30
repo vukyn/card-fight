@@ -568,6 +568,17 @@
       "text": ""
     },
     {
+      "id": "promise",
+      "name": "Promise",
+      "effects": [
+        {
+          "trigger": "ally_battle_destroyed",
+          "text": "quái đã phá nó cũng bị phá."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "rising_mountain",
       "name": "Rising Mountain",
       "effects": [

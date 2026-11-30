@@ -52,6 +52,7 @@ func TestFactionLoaded(t *testing.T) {
 		"square_rice_cake": "lac_hong", "hung_kings_offering": "lac_hong",
 		// the DEF-mod cards (EFX-059)
 		"saint_giong": "lac_hong", "golden_bamboo": "lac_hong", "fifty_mountains_fifty_sea": "lac_hong", "rising_mountain": "lac_hong",
+		"promise": "lac_hong", // the first ally_battle_destroyed trap (EFX-064)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {
