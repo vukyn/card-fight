@@ -152,7 +152,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-015` | done | Re-masking after every play measured at 33 ms for 300 masked items (> 2 ms), so `maskCards` became a `masker` built once per pass: 1.9 ms, output byte-identical, closed 2026-11-30 |
 | `AGT-016` | done | The agent reads and writes English only (card copy, option labels via a required `label_en`, counter labels, prompt, strategy, review, its own words); Vietnamese stays for the player; closed 2026-11-30 |
 | `AGT-017` | done | The hidden-card mask also hides a hidden card's whole `name_vi` (diacritic- and case-insensitive), wired from the server's meta, closed 2026-11-30 |
-| `AGT-018` | open | The post-game review lost 10 games of merged lessons: its merge hit the 1500-word cap and the retry kept only the new game |
+| `AGT-018` | done | The post-game review lost 10 games of merged lessons when its merge hit the 1500-word cap; the review prompt and the refusal now say to compress, never drop the old set, and `submit_lessons` refuses a text under 60% of the old word count (old file ≥ 500 words); closed 2026-12-01 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -363,12 +363,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RUL-028` **Each player opens with 3 cards; the owner wants 4.**
       Raised 2026-12-01 by the owner: "nâng số lá ban đầu là 4". `DefaultRuleset` (`internal/engine/types.go`) sets `StartHand: 3`; the deal alternates from the first player (`RUL-008`). Raising it changes every seed's draws, so the tests that pick a seed for a known hand (about 50 read `StartHand`) and the docs that say 3 (`docs/HowToPlay.md` + `HowToPlayDialog`, the agent prompt) move with it; the hand limit (`MaxHand` 5) leaves one free slot after the turn-1 draw. Builds with `RUL-027` (a redraw redraws 4). Unmeasured.
       → `internal/engine/types.go` (`DefaultRuleset`), the seeded tests, `docs/HowToPlay.md`, `ui/src/components/help/HowToPlayDialog.tsx`, `internal/agent/claude.md.tmpl`.
-
-- [ ] `AGT-018` **The post-game review replaced ten games of merged lessons with one game's notes.**
-      Raised 2026-12-01 in a lessons review. `agent/lessons.history/20261201-015830.md` holds the merged lessons of 10 games (1445 words, sections A-D, 37 points); the review of the next game (game 11, `runs/20261201-015830/agent-stream.jsonl`) first submitted a merge of 1537 words, which `submit_lessons` refused ("too long: 1537 words (max 1500)"), and the retry submitted only game 11's notes (338 words). The committed file then still held the 5-game merge.
-      **The trap:** the review prompt (`reviewPrompt`, `internal/agent/launcher.go`) asks for one merged set within 1500 words, but says nothing about what to do when the merge is too long, so the shortest way to pass the cap was to drop the old lessons. Fix candidates: the refusal text and the prompt say to compress or drop the weakest old points, never all of them; or the server refuses a submission that loses most of the old text; the caps (`maxLessonsWords`, `maxLessonsBytes`) stay (CLAUDE.md invariant).
-      **Repaired 2026-12-01:** the merged lessons of all 11 games (1436 words, 39 points) were rebuilt from the 10-game file and game 11's notes and committed with this entry; the prompt fix is still open.
-      → `internal/agent/launcher.go` (`reviewPrompt`), `internal/mcpserver/tools.go` (`submit_lessons`), `agent/lessons.md`.
 
 - [ ] `RUL-023` **A match can only end by HP or an empty deck; the human cannot concede when the game is lost.**
       Raised 2026-11-29 by the owner: "cơ chế đầu hàng sớm, khi bị bất lợi ko thể lật kèo". Nothing designed.
