@@ -50,6 +50,8 @@ type Token struct {
 	NameVI    string // Vietnamese name (`name_vi`), catalog display only; required (checkNameVI)
 	ATK, DEF  int
 	Printings []Printing
+	// Hatch (EFX-057): the token's hatching rule, its into token resolved at load; nil = none.
+	Hatch *engine.Hatch
 }
 
 // TokenIDSuffix ends every token id.
@@ -216,6 +218,8 @@ type cardYAML struct {
 	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
 	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down cards are visible.
 	ExposesSets bool `yaml:"exposes_sets"`
+	// Deflect (EFX-067, Chú Cuội): once per turn, its owner may move an attack on it to another own unit.
+	Deflect bool `yaml:"deflect"`
 	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Tags        []string        `yaml:"tags"`    // EFX-058: engine.Tags ids; cards only
 	Text        string          `yaml:"text"`    // display text of an equip / environment / continuous spell
@@ -377,6 +381,15 @@ type tokenYAML struct {
 	ATK       int            `yaml:"atk"`
 	DEF       int            `yaml:"def"`
 	Printings []printingYAML `yaml:"printings"`
+	Hatch     *hatchYAML     `yaml:"hatch"`
+}
+
+// hatchYAML is a token's `hatch: { at, into, count }` (EFX-057): at 1-9 egg counters (the egg
+// kind caps at 2, so at most 2 is reachable), into a declared token, count 1-3.
+type hatchYAML struct {
+	At    int    `yaml:"at"`
+	Into  string `yaml:"into"`
+	Count int    `yaml:"count"`
 }
 
 // checkNameVI validates the required Vietnamese name (`name_vi`): 1-30 characters once trimmed.
@@ -472,6 +485,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 	pool := map[string]engine.Card{}
 	meta := map[string]CardMeta{}
 	tokens := map[string]Token{}
+	hatches := map[string]fileHatch{} // EFX-057, resolved once every token is loaded
 	seriesFile := map[string]string{}        // series code -> file that declared it
 	seriesNos := map[string]map[int]string{} // series code -> no -> card id
 	var refSources []refSource               // every card's raw texts, resolved once all names are known
@@ -760,6 +774,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			}
 			card.AttackNeeds = needs
 			card.ExposesSets = c.ExposesSets
+			card.Deflect = c.Deflect
 			if faction := strings.TrimSpace(c.Faction); faction != "" {
 				if !engine.ValidFaction(faction) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, faction)
@@ -799,7 +814,25 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, fmt.Errorf("%s: token %q first printing must be normal, got %q", f, t.ID, printings[0].Style)
 			}
 			tokens[t.ID] = Token{ID: t.ID, Name: strings.TrimSpace(t.Name), NameVI: strings.TrimSpace(t.NameVI), ATK: t.ATK, DEF: t.DEF, Printings: printings}
+			if t.Hatch != nil {
+				hatches[t.ID] = fileHatch{file: f, h: *t.Hatch}
+			}
 		}
+	}
+	for id, fh := range hatches {
+		h := fh.h
+		into, ok := tokens[h.Into]
+		switch {
+		case h.At < 1 || h.At > engine.CounterMax("egg"):
+			return nil, nil, nil, fmt.Errorf("%s: token %q hatch.at %d out of range 1-%d", fh.file, id, h.At, engine.CounterMax("egg"))
+		case h.Count < 1 || h.Count > 3:
+			return nil, nil, nil, fmt.Errorf("%s: token %q hatch.count %d out of range 1-3", fh.file, id, h.Count)
+		case !ok || h.Into == id:
+			return nil, nil, nil, fmt.Errorf("%s: token %q hatch.into %q is not another token", fh.file, id, h.Into)
+		}
+		t := tokens[id]
+		t.Hatch = &engine.Hatch{At: h.At, Count: h.Count, Into: engine.Card{ID: into.ID, Name: into.Name, ATK: into.ATK, DEF: into.DEF, Printing: "normal", Token: true}}
+		tokens[id] = t
 	}
 	for id := range tokens {
 		if _, dup := pool[id]; dup {
@@ -877,6 +910,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "attack_needs"
 	case c.ExposesSets:
 		bad = "exposes_sets"
+	case c.Deflect:
+		bad = "deflect"
 	}
 	if bad != "" {
 		return false, fmt.Errorf("%s: card %q is a %s and cannot have %s", f, c.ID, kind, bad)
@@ -1288,4 +1323,10 @@ func isWardPair(list []effectYAML) bool {
 	}
 	return (list[0].Trigger == TriggerAttacked && list[1].Trigger == TriggerOppEffect) ||
 		(list[0].Trigger == TriggerOppEffect && list[1].Trigger == TriggerAttacked)
+}
+
+// fileHatch is a token's raw hatch rule and the file it came from, resolved after every token is loaded.
+type fileHatch struct {
+	file string
+	h    hatchYAML
 }

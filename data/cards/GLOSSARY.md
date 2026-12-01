@@ -121,3 +121,4 @@ Vietnamese one, not a summary.
 | `evil` | Ác | Evil |
 | `bolt` | Lẫy | Bolt |
 | `elixir` | Kim Đan | Elixir |
+| `egg` | Trứng | Egg |

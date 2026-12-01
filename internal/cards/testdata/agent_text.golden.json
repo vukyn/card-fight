@@ -1690,6 +1690,10 @@
     {
       "id": "elixir",
       "label": "Elixir"
+    },
+    {
+      "id": "egg",
+      "label": "Egg"
     }
   ]
 }
