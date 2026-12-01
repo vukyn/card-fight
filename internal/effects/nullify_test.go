@@ -36,8 +36,8 @@ func TestNullifyData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n, ok := limits["nullify"]; !ok || n != 1 {
-		t.Errorf("nullify limit %v %v, want 1", n, ok)
+	if n, ok := limits["nullify"]; !ok || n != 2 {
+		t.Errorf("nullify limit %v %v, want 2", n, ok)
 	}
 }
 

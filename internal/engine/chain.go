@@ -168,11 +168,26 @@ func (g *Game) answerChain(id string) {
 				}
 				// Set before the answered link resolves, so it covers what that link does (EFX-055).
 				g.setWard(answerer, res.Ward)
-				// After the negate; an empty deck draws nothing, and the engine caps the count.
-				for range min(res.OppDraw, 2) {
-					if g.over || !g.draw(1-answerer) {
-						break
+				// The opponent's draw comes after the negate (an empty deck draws nothing, the
+				// engine caps the count). With a negate it waits for the answered link's negate
+				// event, so the log reads negate first, then draw.
+				oppDraw := func(g *Game) {
+					for range min(res.OppDraw, 2) {
+						if g.over || !g.draw(1-answerer) {
+							break
+						}
 					}
+				}
+				if res.Negate && res.OppDraw > 0 {
+					prev := below.onNegate
+					below.onNegate = func(g *Game) {
+						if prev != nil {
+							prev(g)
+						}
+						oppDraw(g)
+					}
+				} else {
+					oppDraw(g)
 				}
 			}
 			g.spendFiredTrap(answerer, z, s)

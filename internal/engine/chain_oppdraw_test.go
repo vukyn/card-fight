@@ -53,6 +53,19 @@ func TestOppDrawAfterNegate(t *testing.T) {
 	if neg := eventsOf(evs, EvNegate); len(neg) != 1 {
 		t.Fatalf("negate events %+v", neg)
 	}
+	// The log reads negate first, then the opponent's draw.
+	negAt, drawAt := -1, -1
+	for i, e := range evs {
+		if e.Type == EvNegate && negAt < 0 {
+			negAt = i
+		}
+		if e.Type == EvDraw && e.Player == 1 && drawAt < 0 {
+			drawAt = i
+		}
+	}
+	if negAt < 0 || drawAt < negAt {
+		t.Fatalf("negate at %d, draw at %d: the draw must follow the negate", negAt, drawAt)
+	}
 }
 
 // TestOppDrawCappedAndEmptyDeck: more than 2 counts as 2; an empty deck draws nothing, no loss.
