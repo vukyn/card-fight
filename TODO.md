@@ -207,6 +207,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-026` | done | A battle won against a Defense monster destroys it but deals no HP damage to its owner; a higher DEF still costs the attacker `DEF − ATK` (owner 2026-12-01) |
 | `RUL-027` | done | Opening redraw: after `order`, both players answer `redraw` / `keep` at the same time, once, free; the other side learns only that you decided, then that you redrew (owner 2026-12-01) |
 | `RUL-028` | done | The opening hand is 4 cards (`DefaultRuleset.StartHand`; owner 2026-12-01) |
+| `RUL-029` | open | Small follow-ups of `RUL-026`/`RUL-027` left by the reviews: a missing Bất tử-in-Defense test, a few comments and fragile checks |
 
 ## Done
 
@@ -238,6 +239,15 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **The agent reads English.** The Claude agent reads and writes English only: the engine card copy and the counter labels in views are English, every `choice_options` entry carries a required `label_en` that the agent seam serves as its `label` (Lua API v43), and the prompt, strategy, tool descriptions and review prompt are English, so its reasons, panel text and lessons are too. The player keeps Vietnamese, the UI picks each option label by the text language, and `[lá ẩn]` and the banter chat stay Vietnamese (`AGT-016`, `EFX-074`).
 
 ## Not done
+
+- [ ] `RUL-029` **The `RUL-026`/`RUL-027` reviews left small gaps; none changes behaviour today.**
+      Raised 2026-12-01 out of the task and final reviews of the opening-hand branch (read, not measured).
+
+      - **No test for a Bất tử defender in Defense** losing a battle: it should be saved and its owner lose no HP (`RUL-026`).
+      - **Engine nits:** no blank line between `CanAct` and `Turn` (`internal/engine/game.go`); the `playOpening` doc says "answers" (`internal/engine/opening_test.go`); a check there tests that the substring `"redraw"` is absent, which is fragile.
+      - **The opening seal in `playLocked`** assumes `opening_choice` is `es[0]` (`internal/match/match.go`); true today, should search the events by type.
+      - **`redrawOpen`** in the UI matches the action id `keep` instead of the type `opening`.
+      → `internal/engine`, `internal/match/match.go`, `ui/src` (`redrawOpen`).
 
 - [ ] `RUL-024` **The chain work left two test gaps; the code behind them was read and judged right, but no test would catch a regression.**
       Raised 2026-11-30 out of the `RUL-018` reviews (task reviews and the final whole-branch review, by reading; nothing measured, no run failed).
