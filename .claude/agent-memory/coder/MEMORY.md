@@ -1,0 +1,1 @@
+- [Merge: vacuous Replace tests, moving main](merge-vacuous-replace-tests.md) — branch fixture edits make upstream Replace-built cases no-ops; re-check origin/main before committing
