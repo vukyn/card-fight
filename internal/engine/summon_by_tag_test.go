@@ -2,6 +2,7 @@ package engine
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -143,6 +144,14 @@ func TestMonsterOnePerField(t *testing.T) {
 		if err := api.SummonCard(zone, "solo", 1, StanceAttack); !errors.Is(err, ErrBadSummon) {
 			t.Errorf("SummonCard %s: %v", zone, err)
 		}
+	}
+	// A summon trap's source step does not open for a copy it could not place.
+	if zones := g.trapSummonZones(0, "solo"); len(zones) != 0 {
+		t.Errorf("trapSummonZones with a copy on the field = %v", zones)
+	}
+	g.setField(0)
+	if zones := g.trapSummonZones(0, "solo"); !slices.Equal(zones, []Zone{ZoneHand}) {
+		t.Errorf("trapSummonZones on an empty field = %v", zones)
 	}
 	// Once it is gone the placement works.
 	g.setField(0)

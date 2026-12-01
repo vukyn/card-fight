@@ -1,4 +1,4 @@
-import type { Card, Faction, Keyword, Rarity } from "@/types";
+import type { Card, Faction, Keyword, Rarity, Tag } from "@/types";
 
 export type CardSize = "board" | "hand" | "detail";
 export type CardState = "idle" | "cursor" | "selected" | "dimmed" | "used";
@@ -20,6 +20,8 @@ export interface FaceProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the faction names in the cost; without it the id shows. */
 	factions?: Faction[];
+	/** Tag catalogue for the Nhóm in a summon restriction; without it the line has no label. */
+	tags?: Tag[];
 }
 
 /** Fixed boxes for the table sizes, 63:88. `detail` fills its panel's width instead. */

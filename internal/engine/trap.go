@@ -334,7 +334,7 @@ func (g *Game) trapSummonZones(owner PlayerID, id string) []Zone {
 	}
 	var zones []Zone
 	for _, z := range []Zone{ZoneHand, ZoneDeck} {
-		if pile := (effectAPI{g: g, owner: owner}).pile(z); slices.ContainsFunc(*pile, func(c Card) bool { return trapSummonable(c, id) }) {
+		if pile := (effectAPI{g: g, owner: owner}).pile(z); slices.ContainsFunc(*pile, func(c Card) bool { return trapSummonable(c, id) && !g.fieldHoldsOnePer(owner, c) }) {
 			zones = append(zones, z)
 		}
 	}
@@ -386,7 +386,7 @@ func (g *Game) answerSummonSource(id string) {
 // stays there until it lands. Nothing to place resumes the attack unchanged.
 func (g *Game) placeTrapSummon(owner PlayerID, pa *pendingAttack, zone Zone, id string) {
 	pile := (effectAPI{g: g, owner: owner}).pile(zone)
-	i := slices.IndexFunc(*pile, func(c Card) bool { return trapSummonable(c, id) })
+	i := slices.IndexFunc(*pile, func(c Card) bool { return trapSummonable(c, id) && !g.fieldHoldsOnePer(owner, c) })
 	if i < 0 {
 		g.resumeAttack(pa)
 		return

@@ -92,9 +92,8 @@ export function costSuffix(part: CostPart, label?: string): string {
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
 
-/** The label of a tag id (Nhóm); without the catalogue the known id reads as its label and an unknown one as its id. */
-const knownTagLabels: Record<string, string> = { offering: "Lễ vật" };
-const tagLabel = (id: string, tags?: Tag[]): string => tags?.find((tag) => tag.id === id)?.label ?? knownTagLabels[id] ?? id;
+/** The label of a tag id (Nhóm) from the /api/tags catalogue; undefined without it, never the raw id. */
+const tagLabel = (id: string, tags?: Tag[]): string | undefined => tags?.find((tag) => tag.id === id)?.label;
 
 /** "Sau khi tấn công: " in front of the Shadow Assassin chip (Thu hồi is also the general effect term); English when the catalogue is. */
 const afterAttackPrefix = (label: string): string => (label === "Recall" ? "After attacking: " : "Sau khi tấn công: ");
@@ -117,7 +116,10 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	const needs = matchText(card.attack_needs, factions);
 	if (needs) out.push({ id: "attack_needs", text: `Chỉ tấn công khi có ${needs} trên sân của bạn` });
 	// EFX-061: a monster that enters only through a tagged card's effect, and one copy per field.
-	if (card.summon_by_tag) out.push({ id: "summon_by_tag", text: `Chỉ lên sân bằng hiệu ứng của lá ${tagLabel(card.summon_by_tag, tags)}` });
+	if (card.summon_by_tag) {
+		const label = tagLabel(card.summon_by_tag, tags);
+		out.push({ id: "summon_by_tag", text: label ? `Chỉ lên sân bằng hiệu ứng của lá ${label}` : "Chỉ lên sân bằng hiệu ứng của một lá cùng nhóm" });
+	}
 	if (card.one_per_field) out.push({ id: "one_per_field", text: "Mỗi sân 1 lá" });
 	return out;
 }

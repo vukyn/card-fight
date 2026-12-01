@@ -1568,6 +1568,7 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 
 func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 	g := a.g
+	var why string // set by the refusal case, read in its message
 	gs := a.grave
 	switch {
 	case (a.hook != hookActivate && a.hook != hookChoice) || a.trigger != TriggerFromGraveyard || gs == nil:
@@ -1580,8 +1581,8 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
 	case !gs.card.IsMonster():
 		return fmt.Errorf("%w: only a monster is summoned", ErrBadSummon)
-	case g.specialSummonRefusal(a.owner, gs.card, nil) != "":
-		return fmt.Errorf("%w: %q %s", ErrBadSummon, gs.card.ID, g.specialSummonRefusal(a.owner, gs.card, nil))
+	case func() bool { why = g.specialSummonRefusal(a.owner, gs.card, nil); return why != "" }():
+		return fmt.Errorf("%w: %q %s", ErrBadSummon, gs.card.ID, why)
 	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
 		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
 	}

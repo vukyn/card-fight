@@ -40,7 +40,7 @@ Vietnamese one, not a summary.
 | `heal` | Khi hồi máu | On Heal |
 | `leave` | Rời sân | On Leave |
 | `equip_destroyed` | Khi quái được gắn bị phá | Equipped Monster Destroyed |
-| `equip_attached` | Khi gắn | On Attach |
+| `equip_attached` | Khi gắn | When attached |
 | `undying` | Bất tử | Undying |
 | `recall` | Thu hồi | Recall |
 | `cast` | Kích hoạt | Cast |

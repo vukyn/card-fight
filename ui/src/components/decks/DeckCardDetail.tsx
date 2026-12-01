@@ -38,7 +38,7 @@ export function DeckCardDetail({ card, keywords, factions, tags, owned, printing
 			<TagLine tagIds={card.tags} tags={tags} />
 			<Flex justify="center">
 				<Box w="56">
-					<CardFace card={cardOf(card)} image={face?.image} focusY={face?.focus_y} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
+					<CardFace card={cardOf(card)} image={face?.image} focusY={face?.focus_y} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} tags={tags} />
 				</Box>
 			</Flex>
 			<Stack gap="1">
@@ -83,7 +83,7 @@ export function DeckCardDetail({ card, keywords, factions, tags, owned, printing
 				</Text>
 			)}
 			<Box fontSize="sm" color="panel.fg">
-				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} /> : <Text color="panel.muted">Chưa có hiệu ứng</Text>}
+				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} tags={tags} /> : <Text color="panel.muted">Chưa có hiệu ứng</Text>}
 			</Box>
 		</Stack>
 	);

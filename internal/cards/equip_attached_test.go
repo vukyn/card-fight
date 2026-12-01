@@ -65,7 +65,7 @@ func TestEquipAttachedValidated(t *testing.T) {
 func TestEquipAttachedKeywordLive(t *testing.T) {
 	for _, k := range LiveKeywords() {
 		if k.ID == TriggerEquipAttached {
-			if k.Label != "Khi gắn" || k.LabelEN != "On Attach" || k.Color != "keyword.equip_attached" || k.InText || !k.Live {
+			if k.Label != "Khi gắn" || k.LabelEN != "When attached" || k.Color != "keyword.equip_attached" || k.InText || !k.Live {
 				t.Fatalf("keyword %+v", k)
 			}
 			if !slices.Contains(Triggers, TriggerEquipAttached) {
