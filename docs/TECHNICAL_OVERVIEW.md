@@ -152,6 +152,8 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Equip attach and summon restrictions (`EFX-061`, Lua API v54):** an equip's trigger `equip_attached` ("Khi gắn", hook `on_attached`) runs once when its cast resolved onto the monster; `ctx.equipped()` returns `{id, name, faction, slot}` of that unit in the hook and in the choice hooks of the decision it opened (nil elsewhere, and once the unit left). Equip data gains `def` (added to the unit's effective DEF) and `flying: true` (Bay; the unit view carries `flying_granted`). A monster may carry `summon_by_tag` (enters only through a `summon_card` of a card with that tag) and `one_per_field`. Cards: Nine-Tusk Elephant, Nine-Spur Rooster, Nine-Mane Horse, Iron Horse, Mi Nuong (MYT 59-63). The full contract is in `CLAUDE.md` (Narrow API v52) and `docs/decisions.md` under `EFX-061`.
 
+**Exposed face-down cards (`EFX-063`, Lua API v55):** a face-down card is visible to the opponent while its zone is `Shown` (an `opp_summon` trap's `reveal_sets`, kept until the card leaves) or its side's field holds a unit with `exposes_sets` (My Chau, live). `Game.setVisible` drives the view (`exposed` on the slot, the full card for the opponent), `SpellCards` and the hidden-card mask; `logExposures` emits a public `expose` at the end of `Apply`. The card still fires. Spec `docs/superpowers/specs/2026-12-01-exposed-sets-design.md`.
+
 **UI:**
 - Chips `Bất tử (N)` / `Sau khi tấn công: Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.

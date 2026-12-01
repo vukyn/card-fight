@@ -120,6 +120,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			const from: Segment = { text: mine ? "Claude" : "bạn", kind: mine ? "opponent" : "me" };
 			return line(who, plain(" lấy "), name, plain(" từ tay "), from, ...(e.target ? [plain(" ("), card(e.target.name), plain(")")] : []));
 		}
+		case "expose":
+			// A face-down card became visible to the opponent (EFX-063); public.
+			return line(name, plain(" của "), who, plain(" bị lộ"));
 		case "create":
 			// An effect created a card into the hand (EFX-065, Lang Liêu); the card is public.
 			return line(who, plain(" tạo 1 lá "), name, plain(" trên tay"));
