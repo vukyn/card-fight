@@ -184,6 +184,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-029`
+
+**Small follow-ups of the `RUL-026` / `RUL-027` reviews, settled 2026-12-01; no behaviour changed.**
+
+- `TestDefenseUndyingSavedNoDamage` (`internal/engine/defense_battle_test.go`): a Defense monster with Bất tử beaten in battle is saved (`protect`) and its owner loses no HP.
+- The opening seal in `playLocked` (`internal/match/match.go`) now looks for an `opening_choice` among the play's events instead of assuming it is the first one.
+- `redrawOpen` (`ui/src/pages/DuelPage.tsx`) reads the legal action's type `opening` instead of the id `keep`.
+- `TestOpeningChoiceHiddenUntilBoth` checks the other seat's events (no `redraw`, no detail) instead of searching the JSON for the substring `redraw`; the `playOpening` doc comment and a missing blank line after `CanAct` are fixed.
+
 ## `RUL-026`, `RUL-027`, `RUL-028`
 
 **A battle won against a Defense monster deals no HP damage, the opening hand is four cards, and both players may redraw it once at the start (closed 2026-12-01, one PR, spec `docs/superpowers/specs/2026-12-01-opening-hand-design.md`).**

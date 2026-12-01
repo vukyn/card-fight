@@ -154,7 +154,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const choiceLost = openingState === "done" && canChooseOrder && legal !== orderSentWith;
 	const openingOpen = opening !== undefined && (openingState === "live" || choiceLost);
 	// The opening redraw (RUL-027) asks once the coin toss is over; `actor` is not reliable in this step, so it reads `opening` and `legal`.
-	const redrawOpen = view?.opening !== undefined && !view.opening.decided && !openingOpen && !replay.replaying && legal.some((entry) => entry.id === "keep");
+	const redrawOpen = view?.opening !== undefined && !view.opening.decided && !openingOpen && !replay.replaying && legal.some((entry) => entry.type === "opening");
 	const [decisionWasOpen, setDecisionWasOpen] = useState(false);
 	if (decisionOpen !== decisionWasOpen) {
 		setDecisionWasOpen(decisionOpen);

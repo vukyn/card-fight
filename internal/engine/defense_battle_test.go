@@ -24,3 +24,13 @@ func TestDefenseBounceStillHurtsAttacker(t *testing.T) {
 		t.Fatalf("hp=%v", g.hp)
 	}
 }
+
+// RUL-026 with Bất tử: a Defense monster with a save stays, and its owner still loses no HP.
+func TestDefenseUndyingSavedNoDamage(t *testing.T) {
+	g := duel(t, 5, 0, 3, StanceDefense)
+	g.fields[1][0].Card.Undying = 1
+	evs := mustApply(t, g, 0, "attack:0:0")
+	if g.hp[1] != 30 || occupied(g, 1) != 1 || len(eventsOf(evs, EvProtect)) != 1 || len(eventsOf(evs, EvDamage)) != 0 {
+		t.Fatalf("hp=%v occupied=%d events=%v", g.hp, occupied(g, 1), evs)
+	}
+}
