@@ -85,7 +85,9 @@ type Game struct {
 }
 
 // New validates decks, shuffles them and tosses a coin. The game starts in PhaseSetup (turn 0,
-// no hands): the toss winner is the current player and chooses the order (chooseOrder).
+// no hands yet): the toss winner is the current player and chooses the order (chooseOrder). The
+// hands are then dealt at turn 1 and the setup step goes on until both players answer redraw or
+// keep (the opening, RUL-027).
 func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) {
 	for p, d := range decks {
 		if len(d) != r.DeckSize {

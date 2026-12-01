@@ -323,19 +323,20 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				/>
 			)}
 			<OpeningDialog
-					open={redrawOpen}
-					hand={view.me.hand ?? []}
-					catalog={shownCatalog}
-					keywords={keywords}
-					factions={factions}
-					deadline={redrawOpen ? state.decisionDeadline : undefined}
-					onChoose={(choice) => {
-						// Only what the server offers is sent.
-						if (legal.some((entry) => entry.id === choice)) play(choice);
-					}}
-					finalFocusEl={() => tableRef.current}
-				/>
-				<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
+				open={redrawOpen}
+				legal={legal}
+				hand={view.me.hand ?? []}
+				catalog={shownCatalog}
+				keywords={keywords}
+				factions={factions}
+				deadline={redrawOpen ? state.decisionDeadline : undefined}
+				onChoose={(choice) => {
+					// Only what the server offers is sent.
+					if (legal.some((entry) => entry.id === choice)) play(choice);
+				}}
+				finalFocusEl={() => tableRef.current}
+			/>
+			<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
 			<DecisionDialog
 				decision={myDecision}
 				catalog={shownCatalog}

@@ -17,6 +17,8 @@ export interface OpeningDialogProps {
 	catalog: Record<string, CardInfo>;
 	keywords?: Keyword[];
 	factions?: Faction[];
+	/** The server's legal actions; a new array (a fresh snapshot) lets you answer again after a play that never landed. */
+	legal?: readonly unknown[];
 	/** Called once per opening with the legal action id (`keep` or `redraw`). */
 	onChoose(choice: OpeningChoice): void;
 	/** When the server plays `keep` for you (unix ms); no countdown when absent. */
@@ -52,14 +54,15 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * Claude. "Giữ bài" holds focus first; arrows move between the two buttons and Enter picks; Esc and a click outside do
  * nothing. The server keeps the hand for you when the countdown ends.
  */
-export function OpeningDialog({ open, hand, catalog, keywords, factions, onChoose, deadline, finalFocusEl }: OpeningDialogProps) {
+export function OpeningDialog({ open, hand, catalog, keywords, factions, onChoose, legal, deadline, finalFocusEl }: OpeningDialogProps) {
 	const english = useSettings().settings.cardTextLang === "en";
 	const groupRef = useRef<HTMLDivElement>(null);
-	// The answer already sent: a held Enter or a double click must not send twice. Reset when the dialog closes.
+	// The answer already sent: a held Enter or a double click must not send twice. Reset when the dialog closes and
+	// when `legal` is a new array: a play the socket dropped leaves the dialog open on a fresh snapshot, which asks again.
 	const answered = useRef(false);
 	useEffect(() => {
-		if (!open) answered.current = false;
-	}, [open]);
+		answered.current = false;
+	}, [open, legal]);
 	// While it closes, the dialog keeps the hand it had, so it never flashes empty.
 	const [shown, setShown] = useState(hand);
 	if (open && hand !== shown) setShown(hand);

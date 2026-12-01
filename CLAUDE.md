@@ -231,7 +231,7 @@ emits `opening_choice` {player} (no detail); when both are in, the first player'
 the whole hand back, shuffles with `g.rng`, draws the same number, emits `redraw`) and turn 1 starts. Views carry
 `opening {decided, opponent_decided}`. Timeouts play `keep` (human 45 s; agent only with `-agent-turn-timeout`).
 The choice is hidden until both answered: the other seat's entry reason is sealed and revealed after, and the agent
-panel shows the placeholder `[Claude đang chọn đổi bài]` meanwhile. Tests outside the engine start a fresh game with
+panel shows the placeholder `[Claude đang chọn ở bước mở màn]` meanwhile. Tests outside the engine start a fresh game with
 `enginetest.Start(t, g)` (`order:first` for the winner, then `keep` for both).
 The UI (`CoinToss`) reads `coin_toss` / `order` and `legal`; it never computes either. A first
 snapshot that already holds `order` opens no overlay.

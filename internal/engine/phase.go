@@ -3,8 +3,9 @@ package engine
 type Phase string
 
 const (
-	// PhaseSetup is the pre-game phase (turn 0): only the coin-toss winner acts, choosing
-	// order:first or order:second; no hand is dealt yet.
+	// PhaseSetup is the pre-game phase: first only the coin-toss winner acts, choosing
+	// order:first or order:second (turn 0, no hand dealt); then the hands are dealt at turn 1 and
+	// both players decide redraw or keep (the opening, RUL-027) before the first draw phase.
 	PhaseSetup  Phase = "setup"
 	PhaseDraw   Phase = "draw"
 	PhaseMain1  Phase = "main1"

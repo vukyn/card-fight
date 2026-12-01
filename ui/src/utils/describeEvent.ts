@@ -98,11 +98,11 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "coin_toss":
 			return line(who, plain(" thắng tung đồng xu"));
 		case "redraw":
-				// The opening redraw (RUL-027); `opening_choice` only says who answered, never what.
-				return line(who, plain(" đổi bài đầu trận"));
-			case "opening_choice":
-				return line(who, plain(" đã chọn"));
-			case "order":
+			// The opening redraw (RUL-027); `opening_choice` only says who answered, never what.
+			return line(who, plain(" đổi bài đầu trận"));
+		case "opening_choice":
+			return line(who, plain(" đã chọn"));
+		case "order":
 			return line(who, plain(e.detail === "second" ? " chọn đi sau" : " chọn đi trước"));
 		case "draw":
 			return line(who, plain(" rút "), e.card ? card(e.card.name) : plain("1 lá"));

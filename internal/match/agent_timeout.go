@@ -11,8 +11,8 @@ import (
 //
 // Two clocks, each keyed so a timer that fires late finds a different key and does nothing:
 //   - the turn clock starts with each agent turn (and with the agent's order choice after it won
-//     the coin toss, turn 0, and with its opening answer, RUL-027) and never resets on actions; it
-//     is keyed by the turn number (openingClock for the opening step). On expiry the turn is
+//     the coin toss, turn 0, and when the opening begins for an undecided agent, RUL-027) and
+//     never resets on actions; it is keyed by the turn number (openingClock for the opening step). On expiry the turn is
 //     marked expired and caught up (see catchUpLocked).
 //   - the decision clock starts when an agent decision opens outside the agent's turn; it is
 //     keyed, like the human timer, by the index in entries of that decision's open event.

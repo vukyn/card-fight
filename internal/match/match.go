@@ -700,7 +700,7 @@ type agentItem struct {
 // OpeningSealText is the text the human's agent panel shows for an item the agent published during
 // the opening step (RUL-027): its thinking and its play name its redraw or keep, which the human may
 // learn only once both have answered. The item is patched (agent_patch) when the step resolves.
-const OpeningSealText = "[Claude đang chọn đổi bài]"
+const OpeningSealText = "[Claude đang chọn ở bước mở màn]"
 
 // openingSealItem is the panel item shown in place of a sealed one (kind text, as the agent stream's).
 var openingSealItem = marshalItem(map[string]string{"kind": "text", "text": OpeningSealText})

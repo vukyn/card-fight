@@ -56,3 +56,27 @@ export const Countdown: Story = {
 		await waitFor(() => expect(timer).toHaveTextContent("Tự giữ bài sau 0s"), { timeout: 3000 });
 	},
 };
+
+function LostPlay(props: OpeningDialogProps) {
+	const [legal, setLegal] = useState<unknown[]>([]);
+	// The play is dropped; a fresh snapshot (a new `legal` array) follows a moment later.
+	const onChoose: OpeningDialogProps["onChoose"] = (choice) => {
+		props.onChoose(choice);
+		setTimeout(() => setLegal([]), 150);
+	};
+	return <OpeningDialog {...props} legal={legal} onChoose={onChoose} />;
+}
+
+/** A play the socket dropped: the dialog stays open, and once a fresh snapshot (a new `legal`) arrives, a second click sends again. */
+export const LostPlayAsksAgain: Story = {
+	render: (args) => <LostPlay {...args} />,
+	play: async ({ args }) => {
+		const redraw = within(await dialog()).getByRole("button", { name: "Đổi bài" });
+		await userEvent.click(redraw);
+		await userEvent.click(redraw);
+		await expect(args.onChoose).toHaveBeenCalledTimes(1);
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		await userEvent.click(redraw);
+		await expect(args.onChoose).toHaveBeenCalledTimes(2);
+	},
+};
