@@ -108,8 +108,8 @@ type effectYAML struct {
 
 // Effect triggers a card may declare.
 const (
-	TriggerDestroyed = "destroyed"
-	TriggerGraveyard = "graveyard"
+	TriggerDestroyed = engine.TriggerDestroyed
+	TriggerGraveyard = engine.TriggerGraveyard
 	TriggerKill      = "kill"
 	// TriggerPerTurn: the owner may activate the effect once per turn while the monster is on
 	// the field. TriggerFromGraveyard: once per turn while the card lies in the graveyard.

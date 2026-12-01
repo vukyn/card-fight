@@ -79,6 +79,31 @@ func TestDeckCardsRefusedInOtherHooks(t *testing.T) {
 	if len(api.deckKinds) != 0 || !strings.Contains(l.text(), "deck_cards is only allowed") {
 		t.Fatalf("on_cast: kinds %v log %q", api.deckKinds, l.text())
 	}
+	// A public on_choice (the recorder's decision is not private) is refused too.
+	src := "function on_cast(ctx) ctx.offer{} end\nfunction choice_options(ctx) return {{id = \"x\", label = \"X\", label_en = \"X\"}} end\nfunction on_choice(ctx, id) ctx.deck_cards{ kind = \"card\" } end\n"
+	r, l = loadTriggers(t, src, cards.TriggerCast)
+	api = &recAPI{private: false}
+	r.OnChoice(api, 0, probeAs(cards.TriggerCast), cards.TriggerCast, "x")
+	if len(api.deckKinds) != 0 || !strings.Contains(l.text(), "deck_cards is only allowed") {
+		t.Fatalf("public on_choice: kinds %v log %q", api.deckKinds, l.text())
+	}
+}
+
+func TestDeckCardsFilterLengthCountsRunes(t *testing.T) {
+	ok := strings.Repeat("ệ", 30) // 90 bytes, 30 characters
+	over := strings.Repeat("ệ", 41)
+	for _, key := range []string{"name", "contains"} {
+		r, l := loadTriggers(t, "function on_cast(ctx) end\nfunction can_cast(ctx) ctx.deck_cards{ "+key+` = "`+ok+"\" } return true end\n", cards.TriggerCast)
+		api := &recAPI{}
+		if !r.CanCast(api, 0, spellCard()) || l.text() != "" {
+			t.Errorf("%s 30 chars refused: log %q", key, l.text())
+		}
+		r, l = loadTriggers(t, "function on_cast(ctx) end\nfunction can_cast(ctx) ctx.deck_cards{ "+key+` = "`+over+"\" } return true end\n", cards.TriggerCast)
+		api = &recAPI{}
+		if r.CanCast(api, 0, spellCard()) || !strings.Contains(l.text(), "characters") {
+			t.Errorf("%s 41 chars accepted: log %q", key, l.text())
+		}
+	}
 }
 
 func searchChoiceScript(trigger string) (string, string) {

@@ -289,6 +289,8 @@ const (
 
 // Triggers of the effects a player activates.
 const (
+	TriggerDestroyed      = "destroyed"       // Bị phá (EFX-058 search allow-list)
+	TriggerGraveyard      = "graveyard"       // Xuống mộ (EFX-058 search allow-list)
 	TriggerPerTurn        = "per_turn"        // Mỗi lượt: a field monster, once per turn
 	TriggerFromGraveyard  = "from_graveyard"  // Dưới mộ: a graveyard card, once per turn per index
 	TriggerOnField        = "on_field"        // Trên sân: a continuous ATK bonus while on its owner's field

@@ -101,10 +101,11 @@ func (a effectAPI) DeckCards(kind string, filter DeckFilter) []Card {
 	return out
 }
 
-// searchTriggers are the triggers whose on_choice may search the deck (EFX-058).
-func searchTrigger(t string) bool {
+// SearchTrigger reports whether on_choice of a decision with trigger t may search the deck
+// (EFX-058). The sandbox gate uses the same list.
+func SearchTrigger(t string) bool {
 	switch t {
-	case TriggerCast, TriggerPerTurn, TriggerSummoned, "destroyed", "graveyard":
+	case TriggerCast, TriggerPerTurn, TriggerSummoned, TriggerDestroyed, TriggerGraveyard:
 		return true
 	}
 	return false
@@ -154,7 +155,7 @@ func (a effectAPI) Mill(id string) error {
 // decision 2026-11-28) whose hand_idx only the owner keeps, then the shuffle. RNG order: the
 // deck shuffle, then the insert index.
 func (a effectAPI) Search(id string) error {
-	c, err := a.takeFromDeck("card", id, searchTrigger)
+	c, err := a.takeFromDeck("card", id, SearchTrigger)
 	if err != nil {
 		return err
 	}

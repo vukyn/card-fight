@@ -946,13 +946,13 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 			}
 			switch key {
 			case "name":
-				if text == "" || len(text) > 40 {
-					L.RaiseError("deck_cards: name must be 1-40 characters")
+				if n := utf8.RuneCountInString(string(text)); n < 1 || n > maxFilterText {
+					L.RaiseError("deck_cards: name must be 1-%d characters, got %d", maxFilterText, n)
 				}
 				filter.Name = string(text)
 			case "contains":
-				if text == "" || len(text) > 40 {
-					L.RaiseError("deck_cards: contains must be 1-40 characters")
+				if n := utf8.RuneCountInString(string(text)); n < 1 || n > maxFilterText {
+					L.RaiseError("deck_cards: contains must be 1-%d characters, got %d", maxFilterText, n)
 				}
 				filter.Contains = string(text)
 			case "faction":
@@ -1015,8 +1015,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 			return 0
 		})
 	}
-	searchAllowed := trigger == cards.TriggerCast || trigger == cards.TriggerDestroyed || trigger == cards.TriggerGraveyard ||
-		trigger == cards.TriggerSummoned || trigger == cards.TriggerPerTurn
+	searchAllowed := engine.SearchTrigger(trigger)
 	ctx.RawSetString("mill", deckMove("mill", trigger == cards.TriggerCast, "a cast decision", api.Mill))
 	ctx.RawSetString("search", deckMove("search", searchAllowed, "a cast, destroyed, graveyard, summoned or per_turn decision", api.Search))
 	// create_card(id) (v46, EFX-065): a Created copy of a pool card into the owner's hand, where draw is allowed.
