@@ -8,7 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-061, Lua API v52: the equip trigger equip_attached (on_attached) and ctx.equipped().
+// EFX-061, Lua API v54: the equip trigger equip_attached (on_attached) and ctx.equipped().
 
 func TestOnAttachedPermissionsAndEquipped(t *testing.T) {
 	src := `function on_attached(ctx)

@@ -199,7 +199,7 @@ import (
 // { self_def = n } (0..99): DEF for the source unit only, alone or beside self / others (both
 // or neither) or grants; it is read live and battle uses it.
 
-// Lua API v52 (EFX-061): v51 plus the equip trigger equip_attached (Khi gắn): on_attached(ctx) runs once an
+// Lua API v54 (EFX-061): v53 plus the equip trigger equip_attached (Khi gắn): on_attached(ctx) runs once an
 // equip's cast resolves onto its monster, with on_destroyed's permissions (offer, draw, summon_card
 // short form, summon_token, heal, damage, the getters) and no source unit; a negated cast never runs it.
 // ctx.equipped() answers { id, name, faction, slot } of the unit the equip is attached to, in on_attached and
@@ -349,7 +349,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		api.Offer(step, private)
 		return 0
 	}))
-	// ctx.equipped() (v52, EFX-061): the unit an attaching equip sits on; nil when none or gone.
+	// ctx.equipped() (v54, EFX-061): the unit an attaching equip sits on; nil when none or gone.
 	ctx.RawSetString("equipped", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "equipped()", 0)
 		u := api.Equipped()

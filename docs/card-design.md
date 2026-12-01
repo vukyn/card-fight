@@ -156,8 +156,8 @@ should not copy it.
 | heal when the monster dies | Seed of Life | Rừng | shipped |
 | +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | shipped (`EFX-056`, MYT 33) |
 | on an opponent's monster: −ATK, lock while a named card stands | Golden Headband / Vòng Kim Cô | Tây Du | planned `CRD-013` |
-| +2/+2, special-summons a named card on attach (`equip_attached`, `ctx.equipped()`; private hand / deck / skip step, then placement; `offering` tag) | Nine-Tusk Elephant / Voi Chín Ngà, Nine-Spur Rooster / Gà Chín Cựa, Nine-Mane Horse / Ngựa Chín Hồng Mao | Lạc Hồng | shipped (`EFX-061`, MYT 59-61) |
-| +ATK and Bay (equip `flying: true`, `flying_granted`), no faction limit | Iron Horse / Ngựa Sắt | Lạc Hồng | shipped (`EFX-061`, MYT 62) |
+| +2/+2, special-summons a named card on attach (`equip_attached`, `ctx.equipped()`; private hand / deck / skip step, then placement; `offering` tag) | Nine-Tusk Elephant / Voi Chín Ngà, Nine-Spur Rooster / Gà Chín Cựa, Nine-Mane Horse / Ngựa Chín Hồng Mao | Lạc Hồng | shipped (`EFX-061`, MYT 61-63) |
+| +ATK and Bay (equip `flying: true`, `flying_granted`), no faction limit | Iron Horse / Ngựa Sắt | Lạc Hồng | shipped (`EFX-061`, MYT 64) |
 | continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |
 | continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 39) |
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 40-41) |

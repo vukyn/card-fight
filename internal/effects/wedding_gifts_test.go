@@ -27,19 +27,19 @@ func TestWeddingCardsData(t *testing.T) {
 	}
 	for i, id := range giftIDs {
 		c, m := pool[id], meta[id]
-		if c.Name != gifts[id][0] || m.NameVI != gifts[id][1] || m.No != 59+i || m.Rarity != "epic" || c.Faction != "lac_hong" ||
+		if c.Name != gifts[id][0] || m.NameVI != gifts[id][1] || m.No != 61+i || m.Rarity != "epic" || c.Faction != "lac_hong" ||
 			c.Equip != (engine.EquipStats{ATK: 2, DEF: 2, Faction: "lac_hong"}) || !slices.Equal(c.Tags, []string{"offering"}) || !r.Handles(id) ||
 			!slices.Equal(c.Effects, []engine.Effect{{Trigger: cards.TriggerEquipAttached, Text: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."}}) {
 			t.Errorf("%s: card %+v meta %+v", id, c, m)
 		}
 	}
 	h := pool["iron_horse"]
-	if h.Name != "Iron Horse" || meta["iron_horse"].NameVI != "Ngựa Sắt" || meta["iron_horse"].No != 62 || meta["iron_horse"].Rarity != "rare" ||
+	if h.Name != "Iron Horse" || meta["iron_horse"].NameVI != "Ngựa Sắt" || meta["iron_horse"].No != 64 || meta["iron_horse"].Rarity != "rare" ||
 		h.Equip != (engine.EquipStats{ATK: 2, Flying: true}) || r.Handles("iron_horse") {
 		t.Errorf("iron_horse: %+v", h)
 	}
 	n := pool["mi_nuong"]
-	if n.Name != "Mi Nuong" || meta["mi_nuong"].NameVI != "Mị Nương" || meta["mi_nuong"].No != 63 || meta["mi_nuong"].Rarity != "epic" ||
+	if n.Name != "Mi Nuong" || meta["mi_nuong"].NameVI != "Mị Nương" || meta["mi_nuong"].No != 65 || meta["mi_nuong"].Rarity != "epic" ||
 		n.ATK != 2 || n.DEF != 2 || n.SummonByTag != "offering" || !n.OnePerField || !r.Handles("mi_nuong") {
 		t.Errorf("mi_nuong: %+v", n)
 	}

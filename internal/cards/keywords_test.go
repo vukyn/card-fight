@@ -160,8 +160,8 @@ func TestAttackedKeyword(t *testing.T) {
 	if !found {
 		t.Fatal("attacked keyword is not live")
 	}
-	if n := len(LiveKeywords()); n != 29 {
-		t.Errorf("live keywords = %d, want 29", n)
+	if n := len(LiveKeywords()); n != 30 {
+		t.Errorf("live keywords = %d, want 30", n)
 	}
 }
 

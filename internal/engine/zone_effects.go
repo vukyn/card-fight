@@ -184,6 +184,15 @@ func (g *Game) fieldHoldsOnePer(p PlayerID, c Card) bool {
 	return false
 }
 
+// summonField is the field c lands on when p normal summons it: the opponent's for a card that
+// summons to the opponent (RUL-021), p's own otherwise. A one-per-field check reads that field.
+func summonField(p PlayerID, c Card) PlayerID {
+	if summonsToOpponent(c) {
+		return other(p)
+	}
+	return p
+}
+
 // specialSummonRefusal says why p may not Triệu hồi ĐB c, "" when it may (EFX-061): c cannot be
 // special-summoned at all, it needs a source card carrying its tag (source is nil for a trap or
 // summon_self, which never qualify), or it is one per field and p's field holds a copy.

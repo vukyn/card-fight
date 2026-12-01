@@ -785,6 +785,7 @@ func (r *Runner) OnLeave(api engine.EffectAPI, owner engine.PlayerID, card engin
 }
 
 var _ engine.LeaveEffects = (*Runner)(nil)
+
 // OnEquipAttached runs an equip's on_attached hook once its cast resolved onto its monster
 // (engine.EquipAttachEffects, EFX-061). The ctx is built as for on_destroyed (trigger
 // equip_attached), so the hook may offer, draw, summon_card (short form), summon_token, heal and
