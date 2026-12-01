@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Button, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import { LuSettings } from "react-icons/lu";
-import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView } from "@/types";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView, Tag } from "@/types";
 import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, WaterLevel, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
@@ -36,6 +36,8 @@ export interface DuelTableProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the detail panel's `Phe` line. */
 	factions?: Faction[];
+	/** Tag catalogue for the detail's `Nhóm` line. */
+	tags?: Tag[];
 	/** Monster slots per side; comes from the ruleset, default 3. */
 	fieldSlots?: number;
 	cursor?: CursorPos;
@@ -350,6 +352,7 @@ export function DuelTable({
 	catalog,
 	keywords,
 	factions,
+	tags,
 	fieldSlots = 3,
 	cursor,
 	menu,
@@ -623,7 +626,7 @@ export function DuelTable({
 				<SidePanel
 					actions={<PanelActions onHelp={onHelp} onNewGame={onNewGame} onSettings={onSettings} />}
 					panels={panels}
-					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} defBonus={detailDefBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} factions={factions} />}
+					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} defBonus={detailDefBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} factions={factions} tags={tags} />}
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}

@@ -1,6 +1,6 @@
 import { Box, Button, chakra, Flex, Stack, Text } from "@chakra-ui/react";
-import type { CardInfo, Faction, Keyword, PrintingStyle } from "@/types";
-import { CardFace, CardTypeText, FactionLine, RulesText } from "@/components/card";
+import type { CardInfo, Faction, Keyword, PrintingStyle, Tag } from "@/types";
+import { CardFace, CardTypeText, FactionLine, RulesText, TagLine } from "@/components/card";
 import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "@/components/catalog/cardOf";
 
@@ -8,6 +8,8 @@ export interface DeckCardDetailProps {
 	card: CardInfo;
 	keywords?: Keyword[];
 	factions?: Faction[];
+	/** Tag catalogue for the `Nhóm` line; without it the ids show. */
+	tags?: Tag[];
 	owned: OwnedCounts;
 	/** The printing Enter / `Thêm vào deck` adds. */
 	printing: PrintingStyle;
@@ -18,7 +20,7 @@ export interface DeckCardDetailProps {
 }
 
 /** The highlighted card in the editor: the chosen printing's face, every printing with its owned count to choose from, and the add button. */
-export function DeckCardDetail({ card, keywords, factions, owned, printing, onChoose, blocked, onAdd }: DeckCardDetailProps) {
+export function DeckCardDetail({ card, keywords, factions, tags, owned, printing, onChoose, blocked, onAdd }: DeckCardDetailProps) {
 	const face = card.printings.find((entry) => entry.style === printing) ?? card.printings[0];
 	const heading = card.series && card.no !== undefined ? `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${RARITY_LABEL[card.rarity]}` : ""}` : "";
 	return (
@@ -33,6 +35,7 @@ export function DeckCardDetail({ card, keywords, factions, owned, printing, onCh
 				<CardTypeText card={cardOf(card)} />
 			</Box>
 			<FactionLine faction={card.faction} factions={factions} />
+			<TagLine tagIds={card.tags} tags={tags} />
 			<Flex justify="center">
 				<Box w="56">
 					<CardFace card={cardOf(card)} image={face?.image} focusY={face?.focus_y} style={face?.style ?? "normal"} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />

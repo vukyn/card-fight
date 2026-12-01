@@ -102,6 +102,12 @@ Vietnamese one, not a summary.
 | `tay_du` | Tây Du | Journey West |
 | `fairy_tale` | Cổ Tích | Fairy Tale |
 
+## Card tags
+
+| id | Vietnamese | English |
+|---|---|---|
+| `offering` | Lễ vật | Offering |
+
 ## Counter kinds
 
 | id | Vietnamese | English |

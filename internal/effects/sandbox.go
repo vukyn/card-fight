@@ -202,7 +202,7 @@ import (
 // Lua API v49 (EFX-058): v48 plus filtered deck reads and monster searches. ctx.deck_cards{...} takes
 // kind (monster | environment | spell | trap | card; card = any non-token card, the default when only
 // a filter is given) and at most one of name, contains (1-40 characters), faction (an engine.Factions
-// id) or tag (an engine.KnownTags id); an empty table, an unknown key, two filters or a bad value is
+// id) or tag (an engine.Tags id); an empty table, an unknown key, two filters or a bad value is
 // a script error. It answers in can_cast, can_activate and the choice hooks of a private decision;
 // nil elsewhere. ctx.search(id) takes any non-token card from the owner's deck and is allowed in
 // on_choice when ctx.trigger is cast, destroyed, graveyard, summoned or per_turn (a script error

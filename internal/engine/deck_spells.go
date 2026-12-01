@@ -13,12 +13,21 @@ import (
 // ErrBadDeckMove is returned by Mill and Search when the rules do not allow the move; nothing moves.
 var ErrBadDeckMove = errors.New("bad deck move")
 
-// KnownTags lists the card tag ids a deck filter may name (EFX-058). The tag is data on the card
+// Tag is one card tag with its Vietnamese label and its English twin (data/cards/GLOSSARY.md).
+type Tag struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	LabelEN string `json:"label_en"`
+}
+
+// Tags lists the card tags a deck filter may name (EFX-058). The tag is data on the card
 // (Card.Tags); this is the one place that says which ids exist.
-var KnownTags = []string{"offering"}
+var Tags = []Tag{{"offering", "Lễ vật", "Offering"}}
 
 // ValidTag reports whether id is a known card tag.
-func ValidTag(id string) bool { return slices.Contains(KnownTags, id) }
+func ValidTag(id string) bool {
+	return slices.ContainsFunc(Tags, func(tag Tag) bool { return tag.ID == id })
+}
 
 // DeckKinds are the kinds DeckCards and the deck moves accept; "card" is any non-token card.
 var DeckKinds = []string{"monster", "environment", "spell", "trap", "card"}

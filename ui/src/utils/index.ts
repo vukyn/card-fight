@@ -25,6 +25,7 @@ export * from "./effectTerms";
 export * from "./catalog";
 export * from "./rulesLines";
 export * from "./faction";
+export * from "./tag";
 export * from "./opening";
 export * from "./highlight";
 export * from "./deckRules";

@@ -65,6 +65,7 @@ cards:
     spell: instant
     rarity: common
     faction: lac_hong
+    tags: [offering]
     effects:
       script: square_rice_cake.lua
       list:
@@ -86,6 +87,7 @@ cards:
     spell: instant
     rarity: rare
     faction: lac_hong
+    tags: [offering]
     effects:
       script: hung_kings_offering.lua
       list:

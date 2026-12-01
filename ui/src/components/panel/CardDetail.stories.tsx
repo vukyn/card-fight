@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import { card, CATALOG, FACTIONS, KEYWORDS, SLIME_TOKEN } from "@/fixtures";
+import { card, CATALOG, FACTIONS, KEYWORDS, SLIME_TOKEN, TAGS } from "@/fixtures";
 import { CardDetail } from "@/components/panel";
 import { cardArt } from "@/utils";
 
@@ -110,6 +110,29 @@ export const FactionNone: Story = {
 	args: { card: card("slime"), art: cardArt(CATALOG, card("slime")) },
 	play: async ({ canvasElement }) => {
 		await expect(canvasElement.querySelector("[data-faction]")).toBeNull();
+	},
+};
+
+/** A tagged card names its tag (Nhóm) under the Phe line, in the detail only; an untagged card has no line. */
+export const TagLineShown: Story = {
+	args: { card: { ...card("goblin_scout"), tags: ["offering"] }, art: cardArt(CATALOG, card("goblin_scout")), tags: TAGS },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-tags]")?.textContent).toBe("Nhóm: Lễ vật");
+	},
+};
+
+/** Without the catalogue the tag id shows, and an untagged card has no line. */
+export const TagLineWithoutCatalogue: Story = {
+	args: { card: { ...card("goblin_scout"), tags: ["offering"] }, art: cardArt(CATALOG, card("goblin_scout")) },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-tags]")?.textContent).toBe("Nhóm: offering");
+	},
+};
+
+export const TagLineNone: Story = {
+	args: { card: card("slime"), art: cardArt(CATALOG, card("slime")), tags: TAGS },
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[data-tags]")).toBeNull();
 	},
 };
 

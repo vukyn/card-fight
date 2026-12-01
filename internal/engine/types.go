@@ -60,7 +60,7 @@ type Card struct {
 	AttackNeeds *Presence `json:"attack_needs,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
-	// Tags are the card's tag ids from KnownTags (EFX-058); a deck search can filter on one.
+	// Tags are the card's tag ids from Tags (EFX-058); a deck search can filter on one.
 	Tags []string `json:"tags,omitempty"`
 	// Text is the display rules text of an equip or environment spell (they have no effects).
 	Text string `json:"text,omitempty"`

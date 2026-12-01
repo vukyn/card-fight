@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { Lang } from "@/utils";
 import { Button, Dialog, Flex, Image, Portal, Stack, Text } from "@chakra-ui/react";
-import type { Card, CardInfo, ChainLink, ChoiceOption, Decision, Faction, GameEvent, Keyword, SpellSlot } from "@/types";
+import type { Card, CardInfo, ChainLink, ChoiceOption, Decision, Faction, GameEvent, Keyword, SpellSlot, Tag } from "@/types";
 import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
 import { useSettings } from "@/hooks";
@@ -15,6 +15,8 @@ export interface DecisionDialogProps {
 	catalog: Record<string, CardInfo>;
 	keywords?: Keyword[];
 	factions?: Faction[];
+	/** Tag catalogue for the detail's `Nhóm` line. */
+	tags?: Tag[];
 	/** Called once per decision with the picked option id; the caller sends its `choose:<id>` legal action. */
 	onChoose(id: string): void;
 	/** Where focus goes when the dialog closes (the table root). */
@@ -80,7 +82,7 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * A trap window (`window: "trap"`) names the declared attack instead, shows the trap the focused
  * option fires, and counts down to the server's automatic skip.
  */
-export function DecisionDialog({ decision, catalog, keywords, factions, onChoose, finalFocusEl, declare, battleLine, deadline, spells, chain }: DecisionDialogProps) {
+export function DecisionDialog({ decision, catalog, keywords, factions, tags, onChoose, finalFocusEl, declare, battleLine, deadline, spells, chain }: DecisionDialogProps) {
 	const lang = useSettings().settings.cardTextLang;
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
@@ -161,7 +163,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, onChoose
 						<Dialog.Body>
 							{shown && (
 								<Flex gap="5" align="center" direction={{ base: "column", sm: "row" }}>
-									{detailCard && <CardDetail card={detailCard} art={cardArt(catalog, detailCard)} keywords={keywords} factions={factions} />}
+									{detailCard && <CardDetail card={detailCard} art={cardArt(catalog, detailCard)} keywords={keywords} factions={factions} tags={tags} />}
 									<Stack ref={groupRef} role="group" aria-label="Lựa chọn" gap="2" flex="1" w="full">
 										{shown.options.map((option) => {
 												const optionFace = optionCard(catalog, option);

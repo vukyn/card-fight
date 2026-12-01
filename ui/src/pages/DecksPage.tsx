@@ -4,10 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { DeckEditor, DeckList } from "@/components/decks";
 import { ConfirmDialog } from "@/components/duel";
-import { createMyDeck, deleteMyDeck, getCards, getCollection, getFactions, getKeywords, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
+import { createMyDeck, deleteMyDeck, getCards, getCollection, getFactions, getKeywords, getTags, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
 import { isTyping, useLocale } from "@/hooks";
 import { clearDeckDraft, deckDraftKey, ownedCounts, searchableCatalog, type OwnedCounts } from "@/utils";
-import type { CardInfo, Collection, Faction, Keyword, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
+import type { CardInfo, Collection, Faction, Keyword, Tag, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
 
 export interface DecksPageApi {
 	getCards: () => Promise<Record<string, CardInfo>>;
@@ -15,6 +15,8 @@ export interface DecksPageApi {
 	getKeywords?: () => Promise<Keyword[]>;
 	/** Factions for the filter; when absent or failing, the filter offers only `Tất cả`. */
 	getFactions?: () => Promise<Faction[]>;
+	/** Tags for the detail's `Nhóm` line; when absent or failing the ids show. */
+	getTags?: () => Promise<Tag[]>;
 	getCollection: () => Promise<Collection>;
 	getMyDecks: () => Promise<MyDeckSummary[]>;
 	getMyDeck: (id: number) => Promise<MyDeck>;
@@ -34,7 +36,7 @@ export interface DecksPageProps {
 	draftStorage?: Storage;
 }
 
-const REAL_API: DecksPageApi = { getCards, getKeywords, getFactions, getCollection, getMyDecks, getMyDeck, createMyDeck, updateMyDeck, deleteMyDeck };
+const REAL_API: DecksPageApi = { getCards, getKeywords, getFactions, getTags, getCollection, getMyDecks, getMyDeck, createMyDeck, updateMyDeck, deleteMyDeck };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -49,6 +51,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 	const [attempt, setAttempt] = useState(0);
 	const [rawKeywords, setKeywords] = useState<Keyword[]>();
 	const [rawFactions, setFactions] = useState<Faction[]>();
+	const [rawTags, setTags] = useState<Tag[]>();
 	const [view, setView] = useState<View>({ kind: "list" });
 	const [deleting, setDeleting] = useState<MyDeckSummary>();
 	const [error, setError] = useState<string>();
@@ -105,9 +108,23 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 		};
 	}, []);
 
+	useEffect(() => {
+		let alive = true;
+		// Optional: a failure leaves the detail's `Nhóm` line showing the tag ids.
+		Promise.resolve()
+			.then(() => apiRef.current.getTags?.())
+			.then(
+				(list) => alive && Array.isArray(list) && setTags(list),
+				() => undefined,
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
 	// The editor draws the catalogue in the language settings; its search still finds a card by its English name.
 	const rawCards = load.state === "ready" ? load.cards : NO_CARDS;
-	const { keywords, factions, cards: shownCards } = useLocale(rawCards, rawKeywords, rawFactions);
+	const { keywords, factions, tags, cards: shownCards } = useLocale(rawCards, rawKeywords, rawFactions, undefined, rawTags);
 	const cards = useMemo(() => searchableCatalog(shownCards, rawCards), [shownCards, rawCards]);
 
 	const refreshList = () => {
@@ -226,6 +243,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 						owned={load.owned}
 						keywords={keywords}
 						factions={factions}
+						tags={tags}
 						deck={view.deck}
 						draftOwner={username}
 						storage={draftStorage}

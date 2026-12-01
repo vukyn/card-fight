@@ -7,6 +7,7 @@ export const ENDPOINTS = {
 	collection: "/api/collection",
 	keywords: "/api/keywords",
 	factions: "/api/factions",
+	tags: "/api/tags",
 	counters: "/api/counters",
 	auth: "/api/auth",
 	matches: "/api/matches",

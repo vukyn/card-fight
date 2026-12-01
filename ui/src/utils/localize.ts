@@ -1,4 +1,4 @@
-import type { Card, CardInfo, Counter, CounterKindInfo, Decision, Faction, GameEvent, Keyword, PlayerView, SideView, SpellSlot, Unit } from "@/types";
+import type { Card, CardInfo, Counter, CounterKindInfo, Decision, Faction, GameEvent, Keyword, PlayerView, SideView, SpellSlot, Tag, Unit } from "@/types";
 import { COUNTER_LABEL } from "@/consts";
 import type { Lang } from "./settingsStorage";
 
@@ -148,6 +148,15 @@ export function localizeFactions(list: Faction[], lang: Lang): Faction[] {
 	return mapSame(list, (faction) => {
 		const label = faction.label_en ?? faction.label;
 		return label === faction.label ? faction : { ...faction, label };
+	});
+}
+
+/** Tag labels in `lang`; the same array in Vietnamese. */
+export function localizeTags(list: Tag[], lang: Lang): Tag[] {
+	if (lang === "vi") return list;
+	return mapSame(list, (tag) => {
+		const label = tag.label_en ?? tag.label;
+		return label === tag.label ? tag : { ...tag, label };
 	});
 }
 

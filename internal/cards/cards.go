@@ -206,6 +206,7 @@ type cardYAML struct {
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
 	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
 	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
+	Tags        []string        `yaml:"tags"`    // EFX-058: engine.Tags ids; cards only
 	Text        string          `yaml:"text"`    // display text of an equip / environment / continuous spell
 	TextEN      *string         `yaml:"text_en"` // English twin of Text; same rules
 	Equip       *equipYAML      `yaml:"equip"`
@@ -720,6 +721,11 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 				card.Faction = faction
 			}
+			tags, err := parseTags(f, c.ID, c.Tags)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			card.Tags = tags
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Type: card.Type, Loc: loc}
 			refSources = append(refSources, refSource{file: f, kind: "card", id: c.ID, loc: loc})
@@ -1033,6 +1039,22 @@ func parseContinuousEffects(f string, c cardYAML, card *engine.Card) error {
 		card.CountersStart[kind] = n
 	}
 	return nil
+}
+
+// parseTags checks a card's `tags` against engine.Tags: each id known, none twice.
+func parseTags(f, id string, raw []string) ([]string, error) {
+	var tags []string
+	for _, tag := range raw {
+		tag = strings.TrimSpace(tag)
+		if !engine.ValidTag(tag) {
+			return nil, fmt.Errorf("%s: card %q tag %q is not a known tag", f, id, tag)
+		}
+		if slices.Contains(tags, tag) {
+			return nil, fmt.Errorf("%s: card %q lists tag %q twice", f, id, tag)
+		}
+		tags = append(tags, tag)
+	}
+	return tags, nil
 }
 
 // parseFaction trims a faction id and checks it against engine.Factions; key only words the error.

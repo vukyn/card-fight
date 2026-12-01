@@ -10,5 +10,6 @@ export * from "./TypeFooter";
 export { typeTone } from "./typeTone";
 export * from "./EffectText";
 export * from "./FactionLine";
+export * from "./TagLine";
 export * from "./KeywordChip";
 export * from "./RulesText";

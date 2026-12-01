@@ -5,7 +5,7 @@ import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui
 import { CatalogFilters, CatalogGrid } from "@/components/catalog";
 import { ConfirmDialog } from "@/components/duel/ConfirmDialog";
 import { useDeckEditorKeys, type DeckEditorZone } from "@/hooks";
-import type { CardInfo, DeckCard, Faction, Keyword, MyDeck, PrintingStyle, SaveDeckRequest } from "@/types";
+import type { CardInfo, DeckCard, Faction, Keyword, MyDeck, PrintingStyle, SaveDeckRequest, Tag } from "@/types";
 import {
 	addBlock,
 	addCopy,
@@ -43,6 +43,8 @@ export interface DeckEditorProps {
 	keywords?: Keyword[];
 	/** Factions (Phe) for the filter and the faction names in costs. */
 	factions?: Faction[];
+	/** Tag catalogue for the detail's `Nhóm` line. */
+	tags?: Tag[];
 	/** The deck being edited; absent for a new deck. */
 	deck?: MyDeck;
 	/** Saves (POST for a new deck, PUT otherwise); rejects with the server's message. */
@@ -69,7 +71,7 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
  * The deck editor: catalog filters and grid, the highlighted card with its printing choice, and
  * the deck column. Only legal decks save; unsaved changes stay in a per-account draft.
  */
-export function DeckEditor({ cards, owned, keywords, factions, deck, onSave, onLeave, draftOwner, storage }: DeckEditorProps) {
+export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSave, onLeave, draftOwner, storage }: DeckEditorProps) {
 	const [deckId, setDeckId] = useState(deck?.id);
 	const draftKey = draftOwner !== undefined ? deckDraftKey(draftOwner, deckId) : undefined;
 	// A draft left for this deck wins over the saved lines, with a notice.
@@ -243,6 +245,7 @@ export function DeckEditor({ cards, owned, keywords, factions, deck, onSave, onL
 							card={highlighted}
 							keywords={keywords}
 							factions={factions}
+							tags={tags}
 							owned={owned}
 							printing={printingOf(highlighted)}
 							onChoose={(style) => setChosen((current) => ({ ...current, [highlighted.id]: style }))}
