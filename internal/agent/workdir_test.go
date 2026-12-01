@@ -1445,3 +1445,28 @@ func TestPromptWaterLevel(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptHungTemple (EFX-066): an Environment may give DEF, and Hung Temple's activation
+// shuffles a graveyard monster back into the deck.
+func TestPromptHungTemple(t *testing.T) {
+	m := newTestMatch(t, "m-hung-temple")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{
+		"Environment DEF bonus", "`environment.def`", "`def_aura`", "Hung Temple", "`grave_to_deck` event", "no skip", "heals 2 HP",
+	} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	if strings.Contains(md, "Đền Hùng") {
+		t.Error("CLAUDE.md names Hung Temple in Vietnamese")
+	}
+}

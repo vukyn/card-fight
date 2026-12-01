@@ -1230,6 +1230,30 @@ cards:
         image: trong_thuy.webp
       - style: foil
         image: trong_thuy.webp
+  - id: den_hung
+    no: 60
+    name: Hung Temple
+    name_vi: Đền Hùng
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: lac_hong
+    environment:
+      def: 1
+      faction: lac_hong
+    text: "+1 DEF cho quái Phe Lạc Hồng. Mỗi lượt: xáo 1 quái Phe Lạc Hồng trong mộ của bạn vào deck, rồi hồi 2 HP."
+    text_en: "Lac Hong monsters get +1 DEF. Once per Turn: shuffle 1 Lac Hong monster from your graveyard into your deck, then heal 2 HP."
+    effects:
+      script: den_hung.lua
+      list:
+        - trigger: per_turn
+          text: "Xáo 1 quái Phe Lạc Hồng trong mộ của bạn vào deck, rồi hồi 2 HP."
+          text_en: "Shuffle 1 Lac Hong monster from your graveyard into your deck, then heal 2 HP."
+    printings:
+      - style: normal
+        image: den_hung.webp
+      - style: foil
+        image: den_hung.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

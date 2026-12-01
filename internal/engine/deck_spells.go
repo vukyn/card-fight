@@ -150,6 +150,34 @@ func (a effectAPI) Mill(id string) error {
 	return nil
 }
 
+// GraveToDeck takes the oldest monster with id out of the owner's graveyard (the Dưới mộ marks
+// stay aligned, as for a grave summon) into their deck, shuffled with the match RNG: a public
+// grave_to_deck event, then shuffle (EFX-066).
+func (a effectAPI) GraveToDeck(id string) error {
+	g := a.g
+	switch {
+	case a.hook != hookChoice || a.trigger != TriggerPerTurn:
+		return fmt.Errorf("%w: only allowed in on_choice of a per_turn decision", ErrBadDeckMove)
+	case !validPlayer(a.owner):
+		return fmt.Errorf("%w: bad owner", ErrBadDeckMove)
+	case g.over:
+		return nil
+	}
+	i := slices.IndexFunc(g.discard[a.owner], func(c Card) bool { return c.ID == id && c.IsMonster() && !c.Token && !c.Created })
+	if i < 0 {
+		return fmt.Errorf("%w: no monster %q in the graveyard", ErrBadDeckMove, id)
+	}
+	c := g.discard[a.owner][i]
+	g.discard[a.owner] = slices.Delete(g.discard[a.owner], i, i+1)
+	g.dropGraveMark(a.owner, i)
+	d := append(g.decks[a.owner], c)
+	g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
+	g.decks[a.owner] = d
+	g.emit(Event{Player: a.owner, Type: EvGraveToDeck, Card: &c})
+	g.emit(Event{Player: a.owner, Type: EvShuffle})
+	return nil
+}
+
 // Search puts any non-token card from the owner's deck at a random position of their hand
 // (Wayfinding; EFX-021, the card is public): a search event the opponent sees in full (owner
 // decision 2026-11-28) whose hand_idx only the owner keeps, then the shuffle. RNG order: the

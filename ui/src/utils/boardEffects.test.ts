@@ -532,6 +532,21 @@ describe("handArrivals", () => {
 		]);
 	});
 
+	it("a graveyard card shuffled into the deck flies from the graveyard pile to the deck pile (EFX-066)", () => {
+		const before = view({ field: [] }, { field: [] });
+		const step: Step = {
+			entries: [ev(1, { type: "grave_to_deck", player: 1, card: card("archer") }), ev(2, { type: "shuffle", player: 1 })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "graveToDeck", owner: "opponent", card: card("archer") },
+			{ kind: "shuffle", owner: "opponent" },
+		]);
+		const flight: BoardEffect = { kind: "graveToDeck", owner: "me", card: card("archer") };
+		expect(handArrivals([flight], 3)).toEqual([]);
+	});
 	it("leaves the cards already in your hand alone", () => {
 		expect(handArrivals([{ kind: "draw", owner: "me", card: card("knight") }], 4)).toEqual([{ idx: 3, delay: 0 }]);
 	});

@@ -136,6 +136,11 @@ type EffectAPI interface {
 	// decision; Search in on_choice of a cast, destroyed, graveyard, summoned or per_turn decision
 	// (EFX-058); anything else moves nothing and is an error.
 	Mill(id string) error
+	// GraveToDeck shuffles the oldest monster with id from the owner's graveyard into their deck
+	// (EFX-066): a public grave_to_deck event, then shuffle. Only in on_choice of a per_turn
+	// decision; a missing card, a non-monster or any other hook moves nothing and is an error
+	// (ErrBadDeckMove). After game over it does nothing.
+	GraveToDeck(id string) error
 	// Recall sends the unit of player in slot back to its owner's hand or deck (Thu hồi, EFX-060):
 	// not a destroy. Only in OnChoice of a per_turn or cast decision (ErrBadRecall elsewhere, for
 	// a bad player or destination, or an empty slot); after game over it does nothing.
@@ -1450,13 +1455,14 @@ func (g *Game) effectiveDEF(p PlayerID, slot int) int {
 }
 
 // defAura is the continuous DEF the unit in slot gives itself through its on_field SelfDEF (RUL-020).
-// The material's printed DEF (RUL-022) is part of it, so battle, views and Mực nước agree.
+// The material's printed DEF (RUL-022) and the environments' DEF (EFX-066) are part of it, so
+// battle, views and Mực nước agree.
 func (g *Game) defAura(p PlayerID, slot int) int {
 	b, ok := g.fieldBonus(p, slot)
 	if !ok {
-		return g.materialDEF(p, slot)
+		return g.materialDEF(p, slot) + g.envDEF(p, slot)
 	}
-	return max(b.SelfDEF, 0) + g.materialDEF(p, slot)
+	return max(b.SelfDEF, 0) + g.materialDEF(p, slot) + g.envDEF(p, slot)
 }
 
 // equipped reports whether an equip is attached to p's unit in slot.

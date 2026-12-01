@@ -116,7 +116,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 }
 
 /** Whether an effect carries a body: then the card's `text` repeats it (an environment's loader-required text) and is not drawn.
- * An environment's ATK bonus is therefore drawn from `environment` data (`envBonusLine`), not from the effect body. */
+ * An environment's ATK / DEF bonus is therefore drawn from `environment` data (`envBonusLine`), not from the effect body. */
 export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effect) => effect.text.trim());
 
 /**
@@ -130,14 +130,16 @@ export function equipLimitLine(card: Card, factions: Faction[] | undefined): str
 }
 
 /**
- * The ATK bonus of an environment whose rules are an effect (CRD-016): its `text` ("+N ATK cho quái Phe X. …") is replaced by
- * the effect body, so the bonus is drawn from `environment` instead. Undefined for every other card, for an environment
- * without a bonus, and for one whose `text` is drawn (that sentence already names the bonus).
+ * The ATK / DEF bonus of an environment whose rules are an effect (CRD-016, EFX-066): its `text` ("+N ATK cho quái Phe X. …")
+ * is replaced by the effect body, so the bonus is drawn from `environment` instead. Undefined for every other card, for an
+ * environment without a bonus, and for one whose `text` is drawn (that sentence already names the bonus).
  */
 export function envBonusLine(card: Card, factions: Faction[] | undefined): string | undefined {
-	if (card.spell !== "environment" || !card.environment?.atk || !hasEffectBody(card)) return undefined;
-	const { atk, faction } = card.environment;
-	return `+${atk} ATK cho ${faction ? `quái Phe ${factionLabel(faction, factions)}` : "mọi quái"}.`;
+	if (card.spell !== "environment" || !card.environment || !hasEffectBody(card)) return undefined;
+	const { atk, def, faction } = card.environment;
+	const stats = [atk ? `+${atk} ATK` : "", def ? `+${def} DEF` : ""].filter(Boolean);
+	if (stats.length === 0) return undefined;
+	return `${stats.join(", ")} cho ${faction ? `quái Phe ${factionLabel(faction, factions)}` : "mọi quái"}.`;
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bay, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */

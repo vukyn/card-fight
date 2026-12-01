@@ -113,6 +113,19 @@ func TestFactionDocEnvironmentATKLine(t *testing.T) {
 	}
 }
 
+// TestFactionDocEnvironmentDEFLine: a DEF bonus (EFX-066) is listed the same way, beside ATK.
+func TestFactionDocEnvironmentDEFLine(t *testing.T) {
+	effects := []engine.Effect{{Trigger: engine.TriggerPerTurn, Text: "làm gì đó."}}
+	def := engine.Card{Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Environment: engine.EnvStats{DEF: 1, Faction: "lac_hong"}, Text: "x", Effects: effects}
+	if got := factionDocEffectCell(def, CardMeta{}); !strings.HasPrefix(got, "+1 DEF cho quái Phe Lạc Hồng. ") {
+		t.Fatalf("def env cell = %q", got)
+	}
+	both := engine.Card{Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Environment: engine.EnvStats{ATK: 2, DEF: 1}, Text: "x", Effects: effects}
+	if got := factionDocEffectCell(both, CardMeta{}); !strings.HasPrefix(got, "+2 ATK, +1 DEF cho mọi quái. ") {
+		t.Fatalf("both env cell = %q", got)
+	}
+}
+
 // TestFactionDocCostSacrificeWeight: a card-level sacrifice weight (RUL-019) reads after the count.
 func TestFactionDocCostSacrificeWeight(t *testing.T) {
 	for _, c := range []struct {

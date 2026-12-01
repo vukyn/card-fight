@@ -157,11 +157,33 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 		}
 	}
 	for _, env := range g.envs {
-		if env == nil {
-			continue
-		}
-		if env.Environment.Faction == "" || (Presence{Faction: env.Environment.Faction}).Matches(u.Card) {
+		if envReaches(env, u) {
 			total += env.Environment.ATK
+		}
+	}
+	return total
+}
+
+// envReaches reports whether the environment env gives its bonus to u: every unit, tokens
+// included, when it has no faction; otherwise a non-token monster of that faction.
+func envReaches(env *Card, u *Unit) bool {
+	if env == nil {
+		return false
+	}
+	return env.Environment.Faction == "" || (Presence{Faction: env.Environment.Faction}).Matches(u.Card)
+}
+
+// envDEF is the DEF every environment, on both sides, gives p's unit in slot (EFX-066), matched
+// as spellBonus matches the ATK. 0 for an empty slot.
+func (g *Game) envDEF(p PlayerID, slot int) int {
+	u := g.fields[p][slot]
+	if u == nil {
+		return 0
+	}
+	total := 0
+	for _, env := range g.envs {
+		if envReaches(env, u) {
+			total += env.Environment.DEF
 		}
 	}
 	return total

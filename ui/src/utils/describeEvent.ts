@@ -109,6 +109,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "mill":
 			// An effect sent a monster from the deck to the graveyard (EFX-055, Grave Calling); public.
 			return line(who, plain(" đưa "), name, plain(" từ deck xuống mộ"));
+		case "grave_to_deck":
+			// An effect shuffled a monster from the graveyard into its owner's deck (EFX-066, Hung Temple); public.
+			return line(who, plain(" xáo "), name, plain(" từ mộ vào deck"));
 		case "search":
 			// An effect put a card from the deck into the hand, shown to both seats (EFX-055, Wayfinding).
 			return line(who, plain(" lấy "), name, plain(" từ deck lên tay"));

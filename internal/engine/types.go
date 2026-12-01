@@ -113,10 +113,12 @@ type EquipBonus struct {
 	ATK  int    `json:"atk"`
 }
 
-// EnvStats is the data of an environment spell: +ATK to every unit on both fields that
+// EnvStats is the data of an environment spell: +ATK and +DEF to every unit on both fields that
 // matches Faction (every unit when Faction is empty).
 type EnvStats struct {
-	ATK     int    `json:"atk"`
+	ATK int `json:"atk"`
+	// DEF is added to the effective DEF of the same units the ATK reaches (EFX-066); zero = none.
+	DEF     int    `json:"def,omitempty"`
 	Faction string `json:"faction,omitempty"`
 	// SacrificeWeight makes the env owner's monsters of one card id count more than 1 toward a
 	// Hiến tế cost (RUL-014); zero = none.
@@ -578,6 +580,7 @@ const (
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
 	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
 	EvSteal        EventType = "steal"         // an effect moved a random card from the opponent's hand to the owner's, shown to both (RUL-021)
+	EvGraveToDeck  EventType = "grave_to_deck" // an effect shuffled a monster from the player's graveyard into their deck (EFX-066); public
 	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
 	EvReveal       EventType = "reveal"        // an effect revealed one of the player's top deck cards to both (EFX-055); Detail its position, 0 = top
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand, or into its owner's deck (Detail "deck", followed by a shuffle); a token vanishes (Detail "token"); Slot the slot it left

@@ -245,6 +245,17 @@
       "text": ""
     },
     {
+      "id": "den_hung",
+      "name": "Hung Temple",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Shuffle 1 Lac Hong monster from your graveyard into your deck, then heal 2 HP."
+        }
+      ],
+      "text": "Lac Hong monsters get +1 DEF. Once per Turn: shuffle 1 Lac Hong monster from your graveyard into your deck, then heal 2 HP."
+    },
+    {
       "id": "divine_crossbow",
       "name": "Divine Crossbow",
       "effects": [

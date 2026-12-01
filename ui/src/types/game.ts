@@ -74,8 +74,8 @@ export interface Card {
   text?: string;
   /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`) and/or `taunt` (Khiêu khích, see `Unit.taunt_granted`); `faction` limits which Phe it may go on. */
   equip?: { atk?: number; undying?: number; taunt?: boolean; faction?: string; immune_effect_destroy?: boolean };
-  /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`). */
-  environment?: { atk: number; faction?: string };
+  /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`) and `def` (EFX-066, already inside `def_aura`; absent when none). */
+  environment?: { atk: number; def?: number; faction?: string };
   /** A continuous (Liên tục) spell's data (RUL-015): it lives `turns` of its owner's turns, costs `upkeep_hp` at each own End phase, and with `lock_opponent_attacks` no unit of the other side can attack while it stands. */
   continuous?: { turns: number; upkeep_hp?: number; lock_opponent_attacks?: boolean };
 }
