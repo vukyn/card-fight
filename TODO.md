@@ -133,6 +133,11 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-018` | done | Bilingual card data: every card keeps `name_vi` and a `text_en` beside each `text`; keyword, faction and counter labels carry `label_en`; `GET /api/counters`; `data/cards/GLOSSARY.md`, closed 2026-11-30 |
 | `CRD-019` | done | The four shipped decks take the shared `EFX-055` cards for their play styles (Rồng: Grave Calling, Wayfinding, Arcane Ward; Rừng: Cataclysm, Warding Charm, Grave Calling; Goblin: Cataclysm, Sealing Rune; Hiệp sĩ: Blood Resurrection, Arcane Ward, Fortune Reading, Guardian Veil), closed 2026-12-01; unmeasured in play |
 | `CRD-020` | done | Four shipped Lạc Hồng decks, one per play style, with faction-less BAS cards as mercenaries (`lac_hong_swarm`, `lac_hong_water`, `lac_hong_crossbow`, `lac_hong_growth`), closed 2026-12-01; unmeasured in play |
+| `CRD-021` | open | Dark Knight (8/4, Hiến tế 1, −2/−2 on attack, 2 HP for a second attack) is too strong; rebalance it |
+| `CRD-022` | open | The three wedding gifts (Nine-Tusk Elephant, Nine-Spur Rooster, Nine-Mane Horse) are the same card three times and dead without Sơn Tinh / Thủy Tinh; give each one effect of its own |
+| `CRD-023` | open | The Lạc Hồng decks run too many Hiến tế monsters; cut Ancient Guardian |
+| `CRD-024` | open | Kén Rể (`lac_hong_water`) has one environment, easy to lose; add a second one |
+| `CRD-025` | open | Battle Mage's 2-damage ping beats wall decks with no answer (17 pings, 34 damage in one game); review it |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -305,6 +310,35 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **It is a sweep, not a data change.** `Card.Faction` is one string everywhere it is read: `Presence.Matches` (Hiện diện, `sacrifice_match`, `sacrifice_all`, `count_own_field`, `hand_cards`), the equip and environment limits (`equip.faction`, `environment.faction`), `own_field()` / `opp_field()` / `ctx.event` in Lua (scripts compare `.faction == "goblin"`, Goblin Trap and Knight's Challenge among them), the views and MCP results, `GET /api/cards`, the catalog and deck-builder filters, `FactionLine`, and the agent prompt. A list needs a rule for each ("matches if any of its factions matches" is the obvious one), a YAML shape (`faction: [a, b]` beside the single form), and a Lua shape that keeps the shipped scripts working.
       ⚠️ **Still the owner's to decide:** whether BAS cards may join the MYT factions. The factions were chosen 2026-11-29: Lạc Hồng, Fairy Tale (Cổ Tích), Nghìn Lẻ Một Đêm, Tây Du (`CRD-010`..`CRD-013`).
       → `internal/engine/types.go` (`Factions`, `Card.Faction`, `Presence`), `internal/cards`, `internal/effects` (ctx tables), `data/cards/effects/*.lua`, `ui/src` (filters, `FactionLine`), `internal/agent/claude.md.tmpl`.
+
+- [ ] `CRD-021` **Dark Knight is too strong for its cost.**
+      Raised 2026-12-01 by the owner ("cân bằng lại dark knight: khá mạnh"). Today: epic 8/4, Hiến tế 1, Khi tấn công the attacked monster gets −2 ATK / −2 DEF, Mỗi lượt pay 2 HP for one more attack. With Elite Swordsman's aura it attacks at 9 twice a turn.
+      **The evidence** (the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`, game 3): Claude won on turn 7 having taken 0 damage; the last turn was Dark Knight killing Coconut Boy (0/4) through the −2 DEF, then a second attack for 9 on 6 HP. Claude's own lessons call it the fastest line (Squire → Elite from the deck → Dark Knight, "win t7"). One game, not a measurement.
+      **Open:** which lever (Hiến tế 2, ATK, the extra attack's HP cost or a once-per-game limit, the −2 DEF). Knight Commander (`sacrifice_all` Elite + Dark Knight) and the Knight deck (2 copies) move with it; `agent_text.golden.json` changes with any text.
+      → `data/cards/basic.yaml` (`dark_knight`), `data/cards/effects/dark_knight.lua`, `data/decks/knight.yaml`, `internal/effects/dark_knight_test.go`.
+
+- [ ] `CRD-022` **The three wedding gifts are one card three times, and dead in most hands.**
+      Raised 2026-12-01 by the owner ("voi, gà, ngựa bổ sung thêm 1 hiệu ứng độc nhất mỗi lá, hiện tại 3 lá trùng nhau và khá vô dụng"). Today each is an epic equip, +2 ATK / +2 DEF to a Phe Lạc Hồng monster, Khi gắn on Sơn Tinh / Thủy Tinh calls Mị Nương (`EFX-061`).
+      **The evidence** (the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`, game 2, 26 turns): the human drew all three gifts and Mị Nương and cast none; three of the four were discarded at the End phase, since Sơn Tinh had been sacrificed and Thủy Tinh destroyed. Mị Nương in hand is a dead card (`summon_by_tag: offering`).
+      **Asked:** one extra effect per card, each different, from the legend (Voi: …, Gà: …, Ngựa: …), designed through the `card-design` skill; keep the shared Mị Nương clause. Re-check Mị Nương's two copies in `lac_hong_water` with it.
+      → `data/cards/myt.yaml` (MYT 61-63), `data/cards/effects/nine_gifts.lua`, `docs/factions/lac_hong.md`, `docs/card-design.md` register.
+
+- [ ] `CRD-023` **The Lạc Hồng decks hold too many Hiến tế monsters.**
+      Raised 2026-12-01 by the owner ("giảm ancient guardian trong deck, quá nhiều quái hiến tế"). Hiến tế monsters per deck: Kén Rể 4 (Thủy Tinh ×2, Hung King XVIII, Ancient Guardian), Cổ Loa 3 (An Dương Vương, Hiến tế 2; Ancient Guardian ×2), Con Rồng Cháu Tiên 4 (Âu Cơ ×3, Lạc Long Quân).
+      **The evidence** (the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`, game 2): the human paid Hiến tế with Sơn Tinh, Coconut Boy and Hung King XVIII, so the wall and the gift targets went first.
+      **Asked:** take Ancient Guardian out (or down to 1) and put in cost-free bodies; the owner did not name the deck, so all three with Ancient Guardian or many Hiến tế.
+      → `data/decks/lac_hong_water.yaml`, `data/decks/lac_hong_crossbow.yaml`, `data/decks/lac_hong_swarm.yaml`.
+
+- [ ] `CRD-024` **Kén Rể runs one environment, and losing it stops the water engine.**
+      Raised 2026-12-01 by the owner ("thêm lá môi trường deck kén rể, chỉ 1 lá môi trường dễ bị phá"). `lac_hong_water` has Văn Lang ×1 plus Wayfinding ×1; Claude's lessons name Gust on Văn Lang as the answer ("kill an Environment engine").
+      **Options:** a second Văn Lang, Đền Hùng (+1 DEF to Lạc Hồng, which also lifts the walls above the water), or a new Lạc Hồng environment (a card-design item then).
+      → `data/decks/lac_hong_water.yaml`.
+
+- [ ] `CRD-025` **Battle Mage's ping wins against a wall deck that has no answer to it.**
+      Raised 2026-12-01 from the review of the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`. Battle Mage (rare 4/5, no cost): Mỗi lượt, if it did not attack, 2 damage to the opponent.
+      **The evidence:** game 2, 26 turns: Claude never attacked past the Taunt walls and won on pings: 17 activations, 34 damage, the human dealt 0. At DEF 5 the Mage is also above the Mực nước until level 5. It sits in 5 of the 8 shipped decks (Knight 2, Dragon 2, Goblin 2, Forest 1, Cổ Loa 2). One game.
+      **Open:** whether to change the card (once per turn per player, a HP cost, a field requirement) or give stall decks an answer; the owner has not decided.
+      → `data/cards/basic.yaml` (`battle_mage`), `data/cards/effects/battle_mage.lua`, `data/decks/*.yaml`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
