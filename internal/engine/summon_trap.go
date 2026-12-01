@@ -111,6 +111,9 @@ func (g *Game) answerSummonTrap(id string) {
 // over, its effects resolve (checkpoint), and a unit still on the field gets its Khi được Triệu
 // hồi thường.
 func (g *Game) resumeSummon(ps *pendingSummon, result SummonTrapResult) {
+	if !g.over && result.Action == SummonTrapRevealSets {
+		g.showSets(ps.field)
+	}
 	if !g.over && g.fields[ps.field][ps.slot] == ps.unit {
 		switch result.Action {
 		case SummonTrapReturn:

@@ -65,6 +65,9 @@ type Card struct {
 	// AttackNeeds (EFX-072) lets the unit attack only while another unit on its owner's field
 	// matches (Presence.Matches, as Hiện diện); nil = no condition.
 	AttackNeeds *Presence `json:"attack_needs,omitempty"`
+	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down
+	// cards are visible to the opponent (read live; see Game.setVisible).
+	ExposesSets bool `json:"exposes_sets,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
 	// Tags are the card's tag ids from Tags (EFX-058); a deck search can filter on one.
@@ -356,6 +359,13 @@ type SpellSlot struct {
 	// set (engine-only).
 	FaceDown bool `json:"face_down,omitempty"`
 	SetTurn  int  `json:"-"`
+	// Shown (EFX-063, a summon trap's reveal_sets) keeps a face-down card visible to both seats until
+	// it leaves its zone; it still fires. ExposeLogged marks that its current stretch of visibility
+	// was logged (an expose event). Engine-only.
+	Shown        bool `json:"-"`
+	ExposeLogged bool `json:"-"`
+	// Exposed is set on view copies only: the card is face down but visible to the opponent.
+	Exposed bool `json:"exposed,omitempty"`
 	// TurnsLeft is a continuous spell's remaining lifetime in its owner's End phases (RUL-015);
 	// 0 on every other slot.
 	TurnsLeft int `json:"turns_left,omitempty"`
@@ -590,6 +600,7 @@ const (
 	EvProtect      EventType = "protect"       // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
 	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
+	EvExpose       EventType = "expose"        // a face-down card became visible to the opponent (EFX-063); public, Zone its zone
 	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
 	EvSteal        EventType = "steal"         // an effect moved a random card from the opponent's hand to the owner's, shown to both (RUL-021)
 	EvGraveToDeck  EventType = "grave_to_deck" // an effect shuffled a monster from the player's graveyard into their deck (EFX-066); public
