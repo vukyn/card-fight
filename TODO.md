@@ -159,6 +159,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-016` | done | The agent reads and writes English only (card copy, option labels via a required `label_en`, counter labels, prompt, strategy, review, its own words); Vietnamese stays for the player; closed 2026-11-30 |
 | `AGT-017` | done | The hidden-card mask also hides a hidden card's whole `name_vi` (diacritic- and case-insensitive), wired from the server's meta, closed 2026-11-30 |
 | `AGT-018` | done | The post-game review lost 10 games of merged lessons when its merge hit the 1500-word cap; the review prompt and the refusal now say to compress, never drop the old set, and `submit_lessons` refuses a text under 60% of the old word count (old file ≥ 500 words); closed 2026-12-01 |
+| `AGT-019` | open | `agent/lessons.md` is one file capped at 1500 words for every deck and matchup; split it by scope (general, as-deck, vs-faction) so lessons keep scaling past 100 or 1000 games, with an optional search tool |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -339,6 +340,17 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **The evidence:** game 2, 26 turns: Claude never attacked past the Taunt walls and won on pings: 17 activations, 34 damage, the human dealt 0. At DEF 5 the Mage is also above the Mực nước until level 5. It sits in 5 of the 8 shipped decks (Knight 2, Dragon 2, Goblin 2, Forest 1, Cổ Loa 2). One game.
       **Open:** whether to change the card (once per turn per player, a HP cost, a field requirement) or give stall decks an answer; the owner has not decided.
       → `data/cards/basic.yaml` (`battle_mage`), `data/cards/effects/battle_mage.lua`, `data/decks/*.yaml`.
+
+- [ ] `AGT-019` **All the agent's lessons live in one file with one 1500-word cap, so every new game crowds out an old lesson.**
+      Raised 2026-12-02 by the owner ("có cách nào chia nhỏ lession ra cho dù sau này 100, 1000 ván vẫn có thể tra cứu ko"). After 14 games `agent/lessons.md` holds 38 lessons at 1491 words, 9 under `maxLessonsWords`; the next review must compress, and `AGT-018`'s shrink guard only stops it dropping below 60%.
+      **Constraint.** The agent runs with `--tools ""`: it cannot read a file, so the server must pick which lessons go into the prompt, or a new MCP tool must serve them.
+      **Proposed (not yet designed or approved):**
+      - Split by scope: `agent/lessons/general.md` (rules, action syntax, habits; always in the prompt), `as-<deck>.md` (how to play the deck Claude holds), `vs-<faction>.md` (how the opponent's faction plays and how to beat it). The workdir builder knows `agent_deck` and `human_deck` at match start and merges `general` + `as-<agent deck>` + `vs-<human deck's faction>` only, so the prompt grows with decks and factions, not with games. A human `my:` deck has several factions or none: pick by its main faction, or `vs-mixed`.
+      - `submit_lessons` takes a `scope` (`general` / `as:<deck>` / `vs:<faction>`); the review rewrites only the files this game touched. Every cap applies per file: `maxLessonsWords`, `maxLessonsBytes`, `lessonsShrinkRefusal`, game over only; `lessons.history/<match-id>.md` keeps the old copy per file.
+      - Later, for lookup across many games: an MCP tool `search_lessons(query)` over the scope files plus a few lines per game (decks, winner, turn, deciding cards), so the agent can look up a deck it meets again without the prompt growing.
+      - Migration: split today's 38 lessons by hand once (1-22 general, 23-27 vs-faction, 28-38 as-deck or general).
+      ⚠️ **Lessons are model-written text fed back into a prompt** (see CLAUDE.md, "agent/lessons.md is written at runtime"): a new file or tool keeps that boundary, and `search_lessons` must return only lesson text, never logs (hidden information).
+      → `internal/agent` (workdir builder, review prompt, `FileLessons`), `internal/mcpserver/tools.go` (`submit_lessons`), `agent/lessons.md`, `internal/agent/claude.md.tmpl`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
