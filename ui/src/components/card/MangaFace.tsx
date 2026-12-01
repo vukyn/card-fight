@@ -45,7 +45,7 @@ const SPEC: Record<CardSize, {
  * its name with an ink type emblem, shapes its art window (arched / cut corners) and shows a thin
  * strip of its type's tone, the one spot of colour, in place of the stats.
  */
-export function MangaFace({ card, image, focusY, rarity, size, atkBonus, defBonus, keywords, factions }: FaceProps) {
+export function MangaFace({ card, image, focusY, rarity, size, atkBonus, defBonus, keywords, factions, tags }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -87,7 +87,7 @@ export function MangaFace({ card, image, focusY, rarity, size, atkBonus, defBonu
 			)}
 			{showRules && (
 				<FitText fontSize={spec.effect!} maxH={RULES_MAX_H} fontWeight="700">
-					<RulesText card={card} keywords={keywords} factions={factions} tone="light" />
+					<RulesText card={card} keywords={keywords} factions={factions} tags={tags} tone="light" />
 				</FitText>
 			)}
 			{type ? (

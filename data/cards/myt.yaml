@@ -1254,6 +1254,112 @@ cards:
         image: den_hung.webp
       - style: foil
         image: den_hung.webp
+  - id: nine_tusk_elephant
+    no: 61
+    name: Nine-Tusk Elephant
+    name_vi: Voi Chín Ngà
+    type: spell
+    spell: equip
+    rarity: epic
+    faction: lac_hong
+    tags: [offering]
+    equip: { atk: 2, def: 2, faction: lac_hong }
+    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+    text_en: "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    effects:
+      script: nine_gifts.lua
+      list:
+        - trigger: equip_attached
+          text: "Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+          text_en: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    printings:
+      - style: normal
+        image: nine_tusk_elephant.webp
+      - style: foil
+        image: nine_tusk_elephant.webp
+  - id: nine_spur_rooster
+    no: 62
+    name: Nine-Spur Rooster
+    name_vi: Gà Chín Cựa
+    type: spell
+    spell: equip
+    rarity: epic
+    faction: lac_hong
+    tags: [offering]
+    equip: { atk: 2, def: 2, faction: lac_hong }
+    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+    text_en: "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    effects:
+      script: nine_gifts.lua
+      list:
+        - trigger: equip_attached
+          text: "Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+          text_en: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    printings:
+      - style: normal
+        image: nine_spur_rooster.webp
+      - style: foil
+        image: nine_spur_rooster.webp
+  - id: nine_mane_horse
+    no: 63
+    name: Nine-Mane Horse
+    name_vi: Ngựa Chín Hồng Mao
+    type: spell
+    spell: equip
+    rarity: epic
+    faction: lac_hong
+    tags: [offering]
+    equip: { atk: 2, def: 2, faction: lac_hong }
+    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+    text_en: "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    effects:
+      script: nine_gifts.lua
+      list:
+        - trigger: equip_attached
+          text: "Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+          text_en: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    printings:
+      - style: normal
+        image: nine_mane_horse.webp
+      - style: foil
+        image: nine_mane_horse.webp
+  - id: iron_horse
+    no: 64
+    name: Iron Horse
+    name_vi: Ngựa Sắt
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: lac_hong
+    equip: { atk: 2, flying: true }
+    text: "+2 ATK và Bay."
+    text_en: "+2 ATK and Flying."
+    printings:
+      - style: normal
+        image: iron_horse.webp
+      - style: foil
+        image: iron_horse.webp
+  - id: mi_nuong
+    no: 65
+    name: Mi Nuong
+    name_vi: Mị Nương
+    atk: 2
+    def: 2
+    rarity: epic
+    faction: lac_hong
+    summon_by_tag: offering
+    one_per_field: true
+    effects:
+      script: mi_nuong.lua
+      list:
+        - trigger: on_field
+          text: "Sơn Tinh / Thủy Tinh của bạn +3 ATK và Bất tử (1)."
+          text_en: "Your Son Tinh / Thuy Tinh get +3 ATK and Undying (1)."
+    printings:
+      - style: normal
+        image: mi_nuong.webp
+      - style: foil
+        image: mi_nuong.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

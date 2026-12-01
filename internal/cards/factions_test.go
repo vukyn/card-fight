@@ -79,6 +79,8 @@ func TestFactionLoaded(t *testing.T) {
 		"kinh_duong_vuong": "lac_hong", "cao_lo": "lac_hong", "hung_king_xviii": "lac_hong", "golden_silver_horn_kings": "tay_du",
 		"trong_thuy": "lac_hong", // summon_to opponent (RUL-021)
 		"den_hung":   "lac_hong", // environment DEF, grave to deck (EFX-066)
+		// the wedding gifts, Iron Horse and Mi Nuong (EFX-061)
+		"nine_tusk_elephant": "lac_hong", "nine_spur_rooster": "lac_hong", "nine_mane_horse": "lac_hong", "iron_horse": "lac_hong", "mi_nuong": "lac_hong",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

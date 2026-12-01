@@ -77,7 +77,9 @@ const (
 
 // attackSide describes p's unit in slot for a trap; a token never has a faction.
 func (g *Game) attackSide(p PlayerID, slot int) AttackSide {
-	return sideOf(g.fields[p][slot].Card, slot)
+	s := sideOf(g.fields[p][slot].Card, slot)
+	s.Flying = g.effectiveFlying(p, slot)
+	return s
 }
 
 // firableTraps lists, in ascending zone order, the defender's set traps that may answer this
@@ -332,7 +334,7 @@ func (g *Game) trapSummonZones(owner PlayerID, id string) []Zone {
 	}
 	var zones []Zone
 	for _, z := range []Zone{ZoneHand, ZoneDeck} {
-		if pile := (effectAPI{g: g, owner: owner}).pile(z); slices.ContainsFunc(*pile, func(c Card) bool { return trapSummonable(c, id) }) {
+		if pile := (effectAPI{g: g, owner: owner}).pile(z); slices.ContainsFunc(*pile, func(c Card) bool { return trapSummonable(c, id) && !g.fieldHoldsOnePer(owner, c) }) {
 			zones = append(zones, z)
 		}
 	}
@@ -340,7 +342,7 @@ func (g *Game) trapSummonZones(owner PlayerID, id string) []Zone {
 }
 
 func trapSummonable(c Card, id string) bool {
-	return c.ID == id && !c.Token && c.IsMonster() && !c.NoSpecialSummon
+	return c.ID == id && !c.Token && c.IsMonster() && !c.NoSpecialSummon && c.SummonByTag == ""
 }
 
 // startTrapSummon runs a trap's summon (EFX-070) while the attack stays paused: with no copy left
@@ -384,7 +386,7 @@ func (g *Game) answerSummonSource(id string) {
 // stays there until it lands. Nothing to place resumes the attack unchanged.
 func (g *Game) placeTrapSummon(owner PlayerID, pa *pendingAttack, zone Zone, id string) {
 	pile := (effectAPI{g: g, owner: owner}).pile(zone)
-	i := slices.IndexFunc(*pile, func(c Card) bool { return trapSummonable(c, id) })
+	i := slices.IndexFunc(*pile, func(c Card) bool { return trapSummonable(c, id) && !g.fieldHoldsOnePer(owner, c) })
 	if i < 0 {
 		g.resumeAttack(pa)
 		return

@@ -43,7 +43,7 @@ export function CatalogDetail({ card, keywords, factions, tags, owned, onOpenScr
 			<Flex gap="4" wrap="wrap" align="flex-start">
 				{card.printings.map((printing) => (
 					<Flex key={printing.style} direction="column" align="center" gap="1" w="52">
-						<CardFace card={cardOf(card)} image={printing.image} focusY={printing.focus_y} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} />
+						<CardFace card={cardOf(card)} image={printing.image} focusY={printing.focus_y} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} tags={tags} />
 						<Text fontSize="xs" color="panel.fg">
 							{PRINTING_LABEL[printing.style]}
 						</Text>
@@ -63,7 +63,7 @@ export function CatalogDetail({ card, keywords, factions, tags, owned, onOpenScr
 			{!card.token && <FactionLine faction={card.faction} factions={factions} />}
 			{!card.token && <TagLine tagIds={card.tags} tags={tags} />}
 			<Box fontSize="sm" color="panel.fg">
-				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
+				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} tags={tags} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
 			</Box>
 			{card.script &&
 				(onOpenScript ? (

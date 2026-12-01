@@ -49,7 +49,7 @@ const TEXT_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.85)";
  * shape (arched top / cut corners, the tone showing around it) and a thin tone strip in place of the
  * stat chips.
  */
-export function FullArtFace({ card, image, focusY, rarity, size, atkBonus, defBonus, keywords, factions }: FaceProps) {
+export function FullArtFace({ card, image, focusY, rarity, size, atkBonus, defBonus, keywords, factions, tags }: FaceProps) {
 	const spec = SPEC[size];
 	const showRules = size === "detail" && hasRules(card);
 	const token = card.token === true;
@@ -124,7 +124,7 @@ export function FullArtFace({ card, image, focusY, rarity, size, atkBonus, defBo
 			>
 				{showRules && (
 					<FitText fontSize={spec.effect!} maxH={RULES_MAX_H} fontStyle="italic" textShadow={TEXT_SHADOW}>
-						<RulesText card={card} keywords={keywords} factions={factions} />
+						<RulesText card={card} keywords={keywords} factions={factions} tags={tags} />
 					</FitText>
 				)}
 				{type ? (

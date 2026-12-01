@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
-import type { Card, Faction, Keyword } from "@/types";
+import type { Card, Faction, Keyword, Tag } from "@/types";
 import { conditionLabel, costParts, costSuffix, envBonusLine, equipLimitLine, flagLines, hasEffectBody, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
@@ -11,6 +11,8 @@ export interface RulesTextProps {
 	keywords?: Keyword[];
 	/** Faction catalogue the faction names in the cost are looked up in; without it the faction id shows. */
 	factions?: Faction[];
+	/** Tag catalogue (`/api/tags`) the Nhóm in a summon restriction is looked up in; without it the line has no label. */
+	tags?: Tag[];
 	/** The surface the text sits on; `light` for parchment-like faces, `dark` (default) for panels and full art. */
 	tone?: KeywordTone;
 }
@@ -20,7 +22,7 @@ export interface RulesTextProps {
  * self-destruct conditions, one item per effect, then a field spell's `text` (plain: an equip or environment has no effects). Each keyword is coloured bold text with its tooltip; without the
  * keyword catalogue the same labels are plain text, and the effect body is always drawn.
  */
-export function RulesText({ card, keywords, factions, tone = "dark" }: RulesTextProps) {
+export function RulesText({ card, keywords, factions, tags, tone = "dark" }: RulesTextProps) {
 	const find = (id: string) => keywords?.find((keyword) => keyword.id === id);
 	const parts = costParts(card, factions);
 	const selfDestruct = find("self_destruct");
@@ -41,7 +43,7 @@ export function RulesText({ card, keywords, factions, tone = "dark" }: RulesText
 		const label = `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`;
 		items.push(keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label);
 	}
-	for (const flag of flagLines(card, keywords, factions)) {
+	for (const flag of flagLines(card, keywords, factions, tags)) {
 		const keyword = find(flag.id);
 		items.push(keyword ? <KeywordChip keyword={keyword}>{flag.text}</KeywordChip> : flag.text);
 	}

@@ -375,6 +375,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				legal={legal}
 				keywords={keywords}
 				factions={factions}
+				tags={tags}
 				onActivate={(id) => {
 					// Only what the server offers is sent.
 					if (legal.some((entry) => entry.id === id)) play(id);

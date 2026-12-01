@@ -239,7 +239,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for h, c := range g.hands[p] {
-		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
+		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) || c.SummonByTag != "" || g.fieldHoldsOnePer(summonField(p, c), c) {
 			continue
 		}
 		if summonsToOpponent(c) {
@@ -466,7 +466,7 @@ func (g *Game) attackActions(p PlayerID) []Action {
 			acts = append(acts, a)
 		}
 		// A flying unit may also go over the defender's monsters, unless one of them taunts.
-		if u.Card.Flying && !taunted {
+		if g.effectiveFlying(p, i) && !taunted {
 			a := newAction(fmt.Sprintf("attack:%d:direct", i), ActAttack)
 			a.AttackerIdx, a.Direct = i, true
 			acts = append(acts, a)
@@ -672,6 +672,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.decisionSrc = nil
 	g.decisionGrave = nil
 	g.decisionZone = nil
+	g.decisionEquip = nil
 	g.pendingAttack = nil
 	g.pendingSummon = nil
 	g.pendingBattleDestroy = nil

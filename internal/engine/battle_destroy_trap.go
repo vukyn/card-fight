@@ -19,6 +19,7 @@ type pendingBattleDestroy struct {
 }
 
 // sideOf describes card c, last seen in slot, as a trap reads it; a token never has a faction.
+// Flying is the printed value on purpose: the unit has already left, so its equips are gone.
 func sideOf(c Card, slot int) AttackSide {
 	s := AttackSide{Slot: slot, ID: c.ID, Name: c.Name, Faction: c.Faction, Flying: c.Flying}
 	if c.Token {
@@ -62,6 +63,7 @@ func (g *Game) openBattleDestroyWindow(victim PlayerID, slot int, c Card, killer
 	}
 	info := BattleDestroyInfo{Destroyed: sideOf(c, slot), Killer: sideOf(killer.Card, killerSlot)}
 	info.Killer.ATK = g.effectiveATK(kp, killerSlot)
+	info.Killer.Flying = g.effectiveFlying(kp, killerSlot)
 	zones := g.firableBattleDestroyTraps(victim, info)
 	if len(zones) == 0 {
 		return

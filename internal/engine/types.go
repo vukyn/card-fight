@@ -58,6 +58,10 @@ type Card struct {
 	// SummonTo names whose field the card's normal summon lands on (RUL-021): "opponent" puts it into
 	// an empty slot of the opponent's field, under the opponent's control; empty = the summoner's own.
 	SummonTo string `json:"summon_to,omitempty"`
+	// SummonByTag (EFX-061) names a tag id: the card is never normal summoned or set and reaches
+	// the field only through a summon_card run by a card carrying that tag. Every other
+	// special summon (trap, summon_self) refuses it.
+	SummonByTag string `json:"summon_by_tag,omitempty"`
 	// AttackNeeds (EFX-072) lets the unit attack only while another unit on its owner's field
 	// matches (Presence.Matches, as Hiện diện); nil = no condition.
 	AttackNeeds *Presence `json:"attack_needs,omitempty"`
@@ -97,9 +101,13 @@ const MaxUndying = 9
 // EquipStats is the data of an equip spell: ATK, Bất tử and Khiêu khích it gives its monster, and the
 // faction (empty = any) of the monsters it may be cast on.
 type EquipStats struct {
-	ATK     int    `json:"atk,omitempty"`
-	Undying int    `json:"undying,omitempty"`
-	Taunt   bool   `json:"taunt,omitempty"`
+	ATK     int  `json:"atk,omitempty"`
+	Undying int  `json:"undying,omitempty"`
+	Taunt   bool `json:"taunt,omitempty"`
+	// DEF is the DEF it gives (EFX-061), read live in defAura.
+	DEF int `json:"def,omitempty"`
+	// Flying grants Bay while attached (EFX-061).
+	Flying  bool   `json:"flying,omitempty"`
 	Faction string `json:"faction,omitempty"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055, Arcane Ward).
 	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
@@ -309,6 +317,7 @@ const (
 	TriggerHeal           = "heal"            // Khi hồi máu: a field monster, whenever its owner heals
 	TriggerLeave          = "leave"           // Rời sân: a monster, whenever it leaves the field by any path (RUL-021)
 	TriggerEquipDestroyed = "equip_destroyed" // Khi quái được gắn bị phá: an equip, when its monster is destroyed (EFX-048)
+	TriggerEquipAttached  = "equip_attached"  // Khi gắn: an equip, once its cast resolves onto its monster (EFX-061)
 	TriggerOppSummon      = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
 	TriggerOppEffect      = "opp_effect"      // Khi đối thủ kích hoạt hiệu ứng: a set trap, answering an opponent's link in a chain (RUL-018)
 	// TriggerAllyBattleDestroyed (Khi quái của bạn bị phá trong chiến đấu) is a set trap, after one of
@@ -392,6 +401,9 @@ type Unit struct {
 	// TauntGranted marks a unit whose Khiêu khích comes only from an equip (not printed), set
 	// only on view copies like UndyingBonus.
 	TauntGranted bool `json:"taunt_granted,omitempty"`
+	// FlyingGranted marks a unit whose Bay comes only from an equip (EFX-061), set only on view
+	// copies like TauntGranted.
+	FlyingGranted bool `json:"flying_granted,omitempty"`
 	// EffectImmune marks a unit an attached equip keeps from being destroyed by effects
 	// (EFX-055, Arcane Ward), set only on view copies like TauntGranted.
 	EffectImmune bool `json:"effect_immune,omitempty"`

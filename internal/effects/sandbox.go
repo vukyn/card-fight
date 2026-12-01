@@ -199,6 +199,14 @@ import (
 // { self_def = n } (0..99): DEF for the source unit only, alone or beside self / others (both
 // or neither) or grants; it is read live and battle uses it.
 
+// Lua API v54 (EFX-061): v53 plus the equip trigger equip_attached (Khi gắn): on_attached(ctx) runs once an
+// equip's cast resolves onto its monster, with on_destroyed's permissions (offer, draw, summon_card
+// short form, summon_token, heal, damage, the getters) and no source unit; a negated cast never runs it.
+// ctx.equipped() answers { id, name, faction, slot } of the unit the equip is attached to, in on_attached and
+// in the choice hooks of a decision it offered, and nil once that unit left and in every other hook.
+// Monster cards gain summon_by_tag (a card table field beside no_special_summon) and one_per_field
+// (summon_card refuses a monster whose owner's field already holds its id).
+
 // Lua API v51 (EFX-058): v50 (RUL-022 ctx.merge, EFX-055 opp_draw) plus filtered deck reads and monster searches. ctx.deck_cards{...} takes
 // kind (monster | environment | spell | trap | card; card = any non-token card, the default when only
 // a filter is given) and at most one of name, contains (1-40 characters), faction (an engine.Factions
@@ -252,7 +260,7 @@ const maxHeal = 99
 var offerTriggers = map[string]bool{
 	cards.TriggerDestroyed: true, cards.TriggerGraveyard: true,
 	cards.TriggerPerTurn: true, cards.TriggerFromGraveyard: true, cards.TriggerCast: true,
-	cards.TriggerSummoned: true, cards.TriggerEquipDestroyed: true,
+	cards.TriggerSummoned: true, cards.TriggerEquipDestroyed: true, cards.TriggerEquipAttached: true,
 }
 
 // maxZoneDamage caps ctx.damage(n) from a continuous spell's zone hook (EFX-062; 9 elsewhere).
@@ -300,6 +308,9 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	if hook == hookDestroyed && trigger == cards.TriggerLeave {
 		shown = hookLeave
 	}
+	if hook == hookDestroyed && trigger == cards.TriggerEquipAttached {
+		shown = hookEquipAttached
+	}
 	ctx := L.NewTable()
 	ctx.RawSetString("owner", lua.LNumber(owner))
 	ctx.RawSetString("card", c)
@@ -332,11 +343,27 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}
 	ctx.RawSetString("offer", L.NewFunction(func(L *lua.LState) int {
 		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate && hook != hookChoice && hook != hookCast && hook != hookSummoned) || !offerTriggers[trigger] {
-			L.RaiseError("offer is only allowed in %s, %s, %s, %s, %s, %s or %s of a destroyed, graveyard, per_turn, from_graveyard, cast, summoned or equip_destroyed effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hookCast, hookSummoned, hookEquipDestroyed, shown, trigger)
+			L.RaiseError("offer is only allowed in %s, %s, %s, %s, %s, %s or %s of a destroyed, graveyard, per_turn, from_graveyard, cast, summoned, equip_attached or equip_destroyed effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hookCast, hookSummoned, hookEquipDestroyed, shown, trigger)
 		}
 		step, private := offerArgs(L)
 		api.Offer(step, private)
 		return 0
+	}))
+	// ctx.equipped() (v54, EFX-061): the unit an attaching equip sits on; nil when none or gone.
+	ctx.RawSetString("equipped", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "equipped()", 0)
+		u := api.Equipped()
+		if u == nil {
+			L.Push(lua.LNil)
+			return 1
+		}
+		t := L.NewTable()
+		t.RawSetString("id", lua.LString(u.ID))
+		t.RawSetString("name", lua.LString(u.Name))
+		t.RawSetString("faction", lua.LString(u.Faction))
+		t.RawSetString("slot", lua.LNumber(u.Slot))
+		L.Push(t)
+		return 1
 	}))
 	ctx.RawSetString("hand_cards", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "hand_cards({name|contains|faction, except})", 1)
@@ -455,6 +482,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 			card.RawSetString("id", lua.LString(c.ID))
 			card.RawSetString("name", lua.LString(c.Name))
 			card.RawSetString("no_special_summon", lua.LBool(c.NoSpecialSummon))
+			card.RawSetString("summon_by_tag", lua.LString(c.SummonByTag))
 			out.Append(card)
 		}
 		L.Push(out)

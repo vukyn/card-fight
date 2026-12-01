@@ -40,6 +40,7 @@ Vietnamese one, not a summary.
 | `heal` | Khi hồi máu | On Heal |
 | `leave` | Rời sân | On Leave |
 | `equip_destroyed` | Khi quái được gắn bị phá | Equipped Monster Destroyed |
+| `equip_attached` | Khi gắn | When attached |
 | `undying` | Bất tử | Undying |
 | `recall` | Thu hồi | Recall |
 | `cast` | Kích hoạt | Cast |
@@ -73,6 +74,7 @@ Vietnamese one, not a summary.
 | `attack` | Triggers when this monster attacks one of the opponent's monsters, before the battle is resolved. |
 | `heal` | Triggers each time you heal (gain at least 1 HP) while this monster is on your field. |
 | `equip_destroyed` | Equip Spell: triggers when the monster this card is attached to is destroyed (in battle without an Undying save, by Self-Destruct, or by a destroying effect), before this card goes to the graveyard. Sacrifice, Recall or returning the monster to the hand is not being destroyed; this card leaving the field on its own (destroyed by Gust) does not trigger it either. |
+| `equip_attached` | Equip Spell: triggers once when this card finishes attaching to its monster, after its cast resolves (a negated cast never does). The equip is already attached when the effect runs. |
 | `undying` | Each turn, the first N times this monster would be destroyed in battle (attacking or attacked), it stays on the field. Damage still applies. It does not stop Self-Destruct, Sacrifice or destroying effects. |
 | `recall` | The monster leaves the field for its owner's hand at a random position, or, when the text says "to the deck", into its owner's deck, which is then shuffled. It is not a destroy: Undying, Arcane Ward and turn wards do not stop it. A monster with the Recall keyword returns to hand by itself after it finishes its attack (damage dealt) while still on the field. |
 | `cast` | Spell: used from your hand in your Main 1 / Main 2; the effect resolves at once, then the card goes to the graveyard. |

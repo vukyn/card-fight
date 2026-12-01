@@ -2,7 +2,7 @@
 
 import { useRef, type KeyboardEvent } from "react";
 import { Box, Button, chakra, Dialog, Flex, Portal, Text } from "@chakra-ui/react";
-import type { Action, Card, Faction, Keyword } from "@/types";
+import type { Action, Card, Faction, Keyword, Tag } from "@/types";
 import { RulesText } from "@/components/card";
 import { cardTypeLine } from "@/utils";
 
@@ -17,6 +17,7 @@ export interface GraveyardDialogProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the cost label; without it the id shows. */
 	factions?: Faction[];
+	tags?: Tag[];
 	/** Called with the legal action id; once per `legal` while it stays the same. */
 	onActivate(id: string): void;
 	onClose(): void;
@@ -31,7 +32,7 @@ const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * is lit with a "Kích hoạt" button. Arrows move between cards, Enter activates a lit one, Esc closes
  * (which gives the keyboard back to the table). The duel keys must be off while it is open.
  */
-export function GraveyardDialog({ open, owner, cards, legal, keywords, factions, onActivate, onClose, finalFocusEl }: GraveyardDialogProps) {
+export function GraveyardDialog({ open, owner, cards, legal, keywords, factions, tags, onActivate, onClose, finalFocusEl }: GraveyardDialogProps) {
 	const listRef = useRef<HTMLUListElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
 	// The `legal` an activation was already sent for: a held Enter or a double click must not send twice.
@@ -118,7 +119,7 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, factions,
 													{cardTypeLine(card) ?? `ATK ${card.atk} DEF ${card.def}`}
 												</Text>
 												<Box fontSize="sm" mt="1">
-													<RulesText card={card} keywords={keywords} factions={factions} />
+													<RulesText card={card} keywords={keywords} factions={factions} tags={tags} />
 												</Box>
 											</Box>
 											{lit(index) && (

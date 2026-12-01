@@ -494,6 +494,38 @@ func TestAPICardsEquipData(t *testing.T) {
 	}
 }
 
+// TestAPICardsEquipDEFAndFlying (EFX-061): an equip's def and flying grants reach /api/cards.
+func TestAPICardsEquipDEFAndFlying(t *testing.T) {
+	pool := map[string]engine.Card{
+		"wings": {ID: "wings", Name: "Wings", Type: engine.CardTypeSpell, Spell: engine.SpellEquip, Equip: engine.EquipStats{DEF: 3, Flying: true}, Text: "x"},
+	}
+	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
+		"wings": bas(1, "rare", cards.Printing{Style: "normal"}),
+	}}, pool, map[string]cards.Deck{}, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range out {
+		if c["id"] != "wings" {
+			continue
+		}
+		equip, ok := c["equip"].(map[string]any)
+		if !ok || equip["def"] != float64(3) || equip["flying"] != true {
+			t.Fatalf("wings equip = %v", c["equip"])
+		}
+		return
+	}
+	t.Fatal("wings missing")
+}
+
 // TestAPICardsEnvironmentData: an environment carries its `environment` data (the ATK bonus a face must
 // print when its rules are an effect, CRD-016); no other card does.
 func TestAPICardsEnvironmentData(t *testing.T) {

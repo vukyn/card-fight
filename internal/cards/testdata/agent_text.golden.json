@@ -741,6 +741,12 @@
       "text": ""
     },
     {
+      "id": "iron_horse",
+      "name": "Iron Horse",
+      "effects": [],
+      "text": "+2 ATK and Flying."
+    },
+    {
       "id": "iron_sword",
       "name": "Iron Sword",
       "effects": [],
@@ -906,6 +912,17 @@
       "text": ""
     },
     {
+      "id": "mi_nuong",
+      "name": "Mi Nuong",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "Your Son Tinh / Thuy Tinh get +3 ATK and Undying (1)."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "minor_demon",
       "name": "Minor Demon",
       "effects": [
@@ -926,6 +943,39 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "nine_mane_horse",
+      "name": "Nine-Mane Horse",
+      "effects": [
+        {
+          "trigger": "equip_attached",
+          "text": "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+        }
+      ],
+      "text": "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    },
+    {
+      "id": "nine_spur_rooster",
+      "name": "Nine-Spur Rooster",
+      "effects": [
+        {
+          "trigger": "equip_attached",
+          "text": "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+        }
+      ],
+      "text": "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    },
+    {
+      "id": "nine_tusk_elephant",
+      "name": "Nine-Tusk Elephant",
+      "effects": [
+        {
+          "trigger": "equip_attached",
+          "text": "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+        }
+      ],
+      "text": "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
     },
     {
       "id": "nullify",
@@ -1507,6 +1557,12 @@
       "id": "equip_destroyed",
       "label": "Equipped Monster Destroyed",
       "explain": "Equip Spell: triggers when the monster this card is attached to is destroyed (in battle without an Undying save, by Self-Destruct, or by a destroying effect), before this card goes to the graveyard. Sacrifice, Recall or returning the monster to the hand is not being destroyed; this card leaving the field on its own (destroyed by Gust) does not trigger it either.",
+      "conditions": []
+    },
+    {
+      "id": "equip_attached",
+      "label": "When attached",
+      "explain": "Equip Spell: triggers once when this card finishes attaching to its monster, after its cast resolves (a negated cast never does). The equip is already attached when the effect runs.",
       "conditions": []
     },
     {
