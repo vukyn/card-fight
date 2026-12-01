@@ -271,6 +271,10 @@ type EffectAPI interface {
 	// effects are off. Only inside OnChoice of a cast decision; both slots must hold a unit, differ
 	// and neither may be merged already, else an error and nothing moves.
 	Merge(topSlot, materialSlot int) error
+	// TakeRandomOppHand moves one uniformly random card of the opponent's hand to the owner's hand
+	// and emits the public `steal` event (RUL-021). Only inside the Đầu lượt of a unit; an empty
+	// hand (or any other hook) takes nothing and returns false.
+	TakeRandomOppHand() (Card, bool)
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
 	// máu. It works only inside OnActivate or OnCast and only while the owner's HP is above n,
 	// so it never ends the game; anything else is an error and pays nothing.

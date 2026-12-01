@@ -1226,6 +1226,21 @@
       "text": ""
     },
     {
+      "id": "trong_thuy",
+      "name": "Trong Thuy",
+      "effects": [
+        {
+          "trigger": "turn_start",
+          "text": "take 1 random card from your opponent's hand into your hand."
+        },
+        {
+          "trigger": "leave",
+          "text": "you draw 1 card."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "tsunami",
       "name": "Tsunami",
       "effects": [
@@ -1523,6 +1538,12 @@
       "id": "ally_battle_destroyed",
       "label": "When Your Monster Is Destroyed in Battle",
       "explain": "Trap: set face down on the field, triggers when one of your monsters is destroyed in battle (attacking or defending) and the monster that destroyed it is still on the field. It opens in either player's turn, before the destroyed monster's Destroyed / Sent to Graveyard effects. A tie (both destroyed) or a monster saved by Undying does not open it. Only one trap per battle, and a trap cannot trigger in the turn it was set.",
+      "conditions": []
+    },
+    {
+      "id": "leave",
+      "label": "On Leave",
+      "explain": "Triggers when this monster leaves the field by any route: destroyed, sacrificed, recalled, returned to hand or deck, or taken as merge material. A monster kept by Undying has not left. The effect runs for the card's owner.",
       "conditions": []
     }
   ],

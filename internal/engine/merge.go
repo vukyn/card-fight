@@ -97,6 +97,8 @@ func (a effectAPI) Merge(topSlot, materialSlot int) error {
 		return fmt.Errorf("%w: no unit in slot %d", ErrBadMerge, topSlot)
 	case !occupied(materialSlot):
 		return fmt.Errorf("%w: no unit in slot %d", ErrBadMerge, materialSlot)
+	case field[topSlot].Foreign || field[materialSlot].Foreign:
+		return fmt.Errorf("%w: a unit its controller does not own cannot be merged", ErrBadMerge)
 	case field[topSlot].Material != nil || field[materialSlot].Material != nil:
 		return fmt.Errorf("%w: a merged unit cannot be merged again", ErrBadMerge)
 	}

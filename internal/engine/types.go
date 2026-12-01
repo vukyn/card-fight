@@ -55,6 +55,9 @@ type Card struct {
 	// NoSpecialSummon (RUL-016) keeps the card out of every Triệu hồi ĐB (summon_card,
 	// summon_self): it reaches the field only by a Triệu hồi thường, its cost paid.
 	NoSpecialSummon bool `json:"no_special_summon,omitempty"`
+	// SummonTo names whose field the card's normal summon lands on (RUL-021): "opponent" puts it into
+	// an empty slot of the opponent's field, under the opponent's control; empty = the summoner's own.
+	SummonTo string `json:"summon_to,omitempty"`
 	// AttackNeeds (EFX-072) lets the unit attack only while another unit on its owner's field
 	// matches (Presence.Matches, as Hiện diện); nil = no condition.
 	AttackNeeds *Presence `json:"attack_needs,omitempty"`
@@ -302,6 +305,7 @@ const (
 	TriggerAttacked       = "attacked"        // Khi bị tấn công: a set trap, when the opponent attacks
 	TriggerSummoned       = "summoned"        // Khi được Triệu hồi thường: a monster placed by a normal summon
 	TriggerHeal           = "heal"            // Khi hồi máu: a field monster, whenever its owner heals
+	TriggerLeave          = "leave"           // Rời sân: a monster, whenever it leaves the field by any path (RUL-021)
 	TriggerEquipDestroyed = "equip_destroyed" // Khi quái được gắn bị phá: an equip, when its monster is destroyed (EFX-048)
 	TriggerOppSummon      = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
 	TriggerOppEffect      = "opp_effect"      // Khi đối thủ kích hoạt hiệu ứng: a set trap, answering an opponent's link in a chain (RUL-018)
@@ -418,6 +422,10 @@ type Unit struct {
 	// printed ATK and DEF to the unit and has no effects or keywords while it is material. It belongs
 	// to the unit and leaves with it. Public, nil when the slot holds one card.
 	Material *Card `json:"material,omitempty"`
+	// Foreign marks a unit controlled by the player whose field it sits on but owned by the other
+	// player (RUL-021): whenever it leaves the field its card goes to the owner's zones, and its
+	// turn-start and leave effects belong to the owner. Public.
+	Foreign bool `json:"foreign,omitempty"`
 }
 
 // CounterKind is one kind of counter a unit or a continuous spell's zone can carry; LabelEN is the
@@ -569,6 +577,7 @@ const (
 	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
 	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
+	EvSteal        EventType = "steal"         // an effect moved a random card from the opponent's hand to the owner's, shown to both (RUL-021)
 	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
 	EvReveal       EventType = "reveal"        // an effect revealed one of the player's top deck cards to both (EFX-055); Detail its position, 0 = top
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand, or into its owner's deck (Detail "deck", followed by a shuffle); a token vanishes (Detail "token"); Slot the slot it left
@@ -646,6 +655,12 @@ type Event struct {
 	From string `json:"from,omitempty"`
 	// Normal is set only on a normal summon from the hand (`summon:*`); no effect summon sets it.
 	Normal bool `json:"normal,omitempty"`
+	// Foreign marks an event about a foreign unit (RUL-021; controlled by one player, owned by the
+	// other). On `summon` the unit lands on the opponent's field: Player is the field's controller,
+	// the summoner is the other seat. On `return` Player is the owner (whose hand or deck gets the
+	// card) and Slot is on the OPPOSITE player's row. On `destroy` and `sacrifice` Player is the field
+	// side and the card goes to the OPPOSITE player's graveyard.
+	Foreign bool `json:"foreign,omitempty"`
 	// Mod is the Khi tấn công modifier the attacked monster fights at, "<atk>/<def>" (e.g.
 	// "-2/-2"), on the effect event (Detail "attack") of a battle whose attacker's on_attack changed it; empty
 	// everywhere else.

@@ -13,9 +13,12 @@ import (
 // only the summoned monster's Khi được Triệu hồi thường waits for the answer.
 type pendingSummon struct {
 	player PlayerID
-	slot   int
-	unit   *Unit
-	info   SummonInfo
+	// field is the player whose field the unit stands on: player, except for a monster that
+	// summons onto the opponent's field (RUL-021), where the summoner's opponent controls it.
+	field PlayerID
+	slot  int
+	unit  *Unit
+	info  SummonInfo
 }
 
 // firableSummonTraps lists, in ascending zone order, the owner's set traps that may answer the
@@ -39,16 +42,17 @@ func (g *Game) firableSummonTraps(owner PlayerID, info SummonInfo) []int {
 	return zones
 }
 
-// openSummonWindow pauses p's Triệu hồi thường of the unit in slot when the opponent has a
-// firable summon trap: it opens a private decision for the opponent (window "trap", as an
+// openSummonWindow pauses p's Triệu hồi thường of the unit u (in slot of field fp: p's own field,
+// or the opponent's for a summon-to-opponent card, RUL-021) when the opponent has a firable summon
+// trap; the summoner's opponent answers either way (it was their opponent's summon): it opens a private decision for the opponent (window "trap", as an
 // attack's) and reports whether it did. The answer resumes it (answerSummonTrap).
-func (g *Game) openSummonWindow(p PlayerID, slot int, u *Unit) bool {
-	if g.over || g.fields[p][slot] != u {
+func (g *Game) openSummonWindow(p, fp PlayerID, slot int, u *Unit) bool {
+	if g.over || g.fields[fp][slot] != u {
 		return false
 	}
 	opp := other(p)
-	info := SummonInfo{Summoned: g.attackSide(p, slot)}
-	info.Summoned.ATK = g.effectiveATK(p, slot)
+	info := SummonInfo{Summoned: g.attackSide(fp, slot)}
+	info.Summoned.ATK = g.effectiveATK(fp, slot)
 	zones := g.firableSummonTraps(opp, info)
 	if len(zones) == 0 {
 		return false
@@ -58,7 +62,7 @@ func (g *Game) openSummonWindow(p PlayerID, slot int, u *Unit) bool {
 		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[opp][z].Card.Name, LabelEN: g.spells[opp][z].Card.Name})
 	}
 	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel, LabelEN: skipLabelEN})
-	g.pendingSummon = &pendingSummon{player: p, slot: slot, unit: u, info: info}
+	g.pendingSummon = &pendingSummon{player: p, field: fp, slot: slot, unit: u, info: info}
 	g.decision = &Decision{Decider: opp, Card: blankTrap(), Trigger: TriggerOppSummon, Options: opts, Private: true, Window: trapWindow}
 	blank := blankTrap()
 	g.emit(Event{Player: opp, Type: EvDecision, Card: &blank, Detail: "open", Trigger: TriggerOppSummon})
@@ -107,17 +111,17 @@ func (g *Game) answerSummonTrap(id string) {
 // over, its effects resolve (checkpoint), and a unit still on the field gets its Khi được Triệu
 // hồi thường.
 func (g *Game) resumeSummon(ps *pendingSummon, result SummonTrapResult) {
-	if !g.over && g.fields[ps.player][ps.slot] == ps.unit {
+	if !g.over && g.fields[ps.field][ps.slot] == ps.unit {
 		switch result.Action {
 		case SummonTrapReturn:
-			g.recall(ps.player, ps.slot, RecallHand)
+			g.recall(ps.field, ps.slot, RecallHand)
 		case SummonTrapDestroy:
-			g.destroyByEffect(ps.player, ps.slot)
+			g.destroyByEffect(ps.field, ps.slot)
 		case SummonTrapSleep:
-			g.sleepUnit(ps.player, ps.slot)
+			g.sleepUnit(ps.field, ps.slot)
 		}
 	}
-	g.then(stepCheckpoint, func(g *Game) { g.fireSummoned(ps.player, ps.slot, ps.unit) })
+	g.then(stepCheckpoint, func(g *Game) { g.fireSummoned(ps.field, ps.slot, ps.unit) })
 }
 
 // sleepUnit puts p's unit in slot to Phòng thủ (change_stance with detail effect, none when it is
@@ -147,6 +151,10 @@ func (g *Game) insertInHand(p PlayerID, c Card) int {
 // routes a token elsewhere). The return event carries the insert index,
 // which only the owner sees (ViewEvents).
 func (g *Game) returnToHand(p PlayerID, slot int) {
+	if home := g.homeOf(p, g.fields[p][slot]); home != p {
+		g.recallForeign(p, slot, home, RecallHand) // a foreign unit returns to its owner's hand (RUL-021)
+		return
+	}
 	c := g.fields[p][slot].Card
 	mat := g.fields[p][slot].Material
 	g.leaveField(p, slot, func() {

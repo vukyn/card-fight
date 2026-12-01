@@ -1362,6 +1362,34 @@ func TestPromptStrategyStatesDefenseRule(t *testing.T) {
 	}
 }
 
+// TestPromptOwnership (RUL-021): the agent learns ownership vs control, Trong Thuy's summon, steal and
+// leave draw, in English only.
+func TestPromptOwnership(t *testing.T) {
+	m := newTestMatch(t, "m-ownership")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{
+		"**Ownership and control**", "`foreign: true`", "owner's** graveyard, hand or deck", "draws 1 card", "**Trong Thuy**", "`steal` event",
+		"public to both players", "opponent's** field", "on **your** field", "suicide-attack", "cannot be merged",
+	} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	for _, s := range []string{"Trọng Thủy", "Rời sân", "Phe Lạc Hồng"} {
+		if strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md names a card or term in Vietnamese: %q", s)
+		}
+	}
+}
+
 // TestPromptMerge (RUL-022): the agent learns the merge rules in English only: the view's material, the
 // printed stats, effects off, the event and both cards leaving together.
 func TestPromptMerge(t *testing.T) {

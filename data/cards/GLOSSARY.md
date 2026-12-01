@@ -38,6 +38,7 @@ Vietnamese one, not a summary.
 | `turn_end` | Cuối lượt | End of Turn |
 | `attack` | Khi tấn công | On Attack |
 | `heal` | Khi hồi máu | On Heal |
+| `leave` | Rời sân | On Leave |
 | `equip_destroyed` | Khi quái được gắn bị phá | Equipped Monster Destroyed |
 | `undying` | Bất tử | Undying |
 | `recall` | Thu hồi | Recall |
@@ -79,6 +80,7 @@ Vietnamese one, not a summary.
 | `opp_summon` | Trap: set face down on the field, triggers right after the opponent Normal Summons a monster, before that monster's On Normal Summon effect. A Special Summon cannot open it. Only one trap per summon, and a trap cannot trigger in the turn it was set. |
 | `opp_effect` | Face-down Trap: triggers when the opponent adds an effect to the chain. The trap resolves before the effect it answers. |
 | `ally_battle_destroyed` | Trap: set face down on the field, triggers when one of your monsters is destroyed in battle (attacking or defending) and the monster that destroyed it is still on the field. It opens in either player's turn, before the destroyed monster's Destroyed / Sent to Graveyard effects. A tie (both destroyed) or a monster saved by Undying does not open it. Only one trap per battle, and a trap cannot trigger in the turn it was set. |
+| `leave` | Triggers when this monster leaves the field by any route: destroyed, sacrificed, recalled, returned to hand or deck, or taken as merge material. A monster kept by Undying has not left. The effect runs for the card's owner. |
 
 ## Self-destruct conditions
 

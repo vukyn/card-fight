@@ -182,23 +182,24 @@ func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 // token vanishes instead: it never reaches the discard and never triggers an effect.
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
-	u := g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
+	home := g.homeOf(owner, g.fields[owner][idx]) // a foreign unit goes to its owner's graveyard (RUL-021)
+	u := g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c, Foreign: home != owner}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
 	g.announceMaterialDestroy(owner, idx, u)
 	if c.Token || c.Created {
 		g.materialToGraveyard(owner, u.Material)
 		return // a token or a created card (EFX-065) vanishes
 	}
-	g.discard[owner] = append(g.discard[owner], c)
+	g.discard[home] = append(g.discard[home], c)
 	if g.effects != nil && !g.over && c.HasTrigger("destroyed") && g.effects.Handles(c.ID) {
-		g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: "destroyed", slot: idx, zone: -1, resolve: func(g *Game) {
+		g.raise(&link{kind: linkTrigger, controller: home, card: c, trigger: "destroyed", slot: idx, zone: -1, resolve: func(g *Game) {
 			if g.over {
 				return
 			}
-			g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Detail: "destroyed"})
-			g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c, trigger: "destroyed"}, owner, c)
+			g.emit(Event{Player: home, Type: EvEffect, Card: &c, Detail: "destroyed"})
+			g.effects.OnDestroyed(effectAPI{g: g, hook: hookDestroyed, owner: home, card: c, trigger: "destroyed"}, home, c)
 		}})
 	}
-	g.raiseGraveyard(owner, c)
+	g.raiseGraveyard(home, c)
 	g.materialToGraveyard(owner, u.Material) // the material's own Xuống mộ comes after the top's (RUL-022)
 }
 

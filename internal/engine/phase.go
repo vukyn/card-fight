@@ -127,20 +127,28 @@ func (g *Game) raiseEnvTurnStart(owner PlayerID, trigger string, hook func(Effec
 	}})
 }
 
-// raiseTurnStartUnits raises the Đầu lượt links of p's field monsters, in slot order.
+// raiseTurnStartUnits raises the Đầu lượt links of p's monsters, in slot order: first the ones on
+// p's own field, then (RUL-021) the foreign ones p owns on the opponent's field. A foreign unit's
+// link has no slot or unit of the owner's field (it is not there).
 func (g *Game) raiseTurnStartUnits(ts TurnStartEffects, p PlayerID) {
-	for slot, u := range g.fields[p] {
-		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) {
-			continue
-		}
-		c, s, u := u.Card, slot, u
-		g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerTurnStart, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
-			if g.over || g.fields[p][s] != u {
-				return
+	for _, fp := range []PlayerID{p, other(p)} {
+		for slot, u := range g.fields[fp] {
+			if u == nil || u.Card.Token || g.homeOf(fp, u) != p || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) {
+				continue
 			}
-			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnStart})
-			ts.OnTurnStart(effectAPI{g: g, hook: hookTurnStart, owner: p, card: c, slot: s, unit: u, trigger: TriggerTurnStart}, p, c)
-		}})
+			c, s, u, fp := u.Card, slot, u, fp
+			g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerTurnStart, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
+				if g.over || g.fields[fp][s] != u {
+					return
+				}
+				g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerTurnStart})
+				api := effectAPI{g: g, hook: hookTurnStart, owner: p, card: c, slot: s, unit: u, trigger: TriggerTurnStart}
+				if fp != p {
+					api.slot, api.unit = -1, nil
+				}
+				ts.OnTurnStart(api, p, c)
+			}})
+		}
 	}
 }
 

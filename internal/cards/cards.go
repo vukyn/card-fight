@@ -137,6 +137,8 @@ const (
 	TriggerOppEffect = engine.TriggerOppEffect
 	// TriggerAllyBattleDestroyed: the effect of a trap set face down, run when one of its owner's monsters is destroyed in battle (EFX-064). Traps only.
 	TriggerAllyBattleDestroyed = engine.TriggerAllyBattleDestroyed
+	// TriggerLeave: runs when the monster leaves the field by any path (RUL-021). Monsters only.
+	TriggerLeave = engine.TriggerLeave
 	// TriggerHeal: runs whenever the owner heals while the monster is on the field. Monsters only.
 	TriggerHeal = engine.TriggerHeal
 	// TriggerEquipDestroyed: runs when the monster an equip is attached to is destroyed (EFX-048). Equips only.
@@ -144,7 +146,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerAllyBattleDestroyed}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerAllyBattleDestroyed, TriggerLeave}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -203,6 +205,9 @@ type cardYAML struct {
 	WaterImmune bool `yaml:"water_immune"`
 	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
 	NoSpecialSummon bool `yaml:"no_special_summon"`
+	// SummonTo: `opponent` puts the monster onto an empty slot of the opponent's field on its normal
+	// summon, under their control (RUL-021). Monsters only.
+	SummonTo string `yaml:"summon_to"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
 	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
 	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
@@ -710,6 +715,26 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			card.Flying = c.Flying
 			card.WaterImmune = c.WaterImmune
 			card.NoSpecialSummon = c.NoSpecialSummon
+			switch c.SummonTo {
+			case "":
+			case engine.SummonToOpponent:
+				// It is only ever Triệu hồi thường, so every Triệu hồi ĐB refuses it; nothing is
+				// sacrificed or required for it, and a Khi được Triệu hồi thường would run for the wrong seat.
+				if c.Cost != nil && ((c.Cost.Sacrifice != nil && *c.Cost.Sacrifice > 0) || c.Cost.Presence != nil || c.Cost.SacrificeMatch != nil || len(c.Cost.SacrificeAll) > 0) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q summons to the opponent and cannot have a Hiến tế or Hiện diện cost", f, c.ID)
+				}
+				if c.Effects != nil {
+					for _, e := range c.Effects.List {
+						if e.Trigger == TriggerSummoned {
+							return nil, nil, nil, fmt.Errorf("%s: card %q summons to the opponent and cannot have a %s effect", f, c.ID, TriggerSummoned)
+						}
+					}
+				}
+				card.SummonTo = c.SummonTo
+				card.NoSpecialSummon = true
+			default:
+				return nil, nil, nil, fmt.Errorf("%s: card %q summon_to %q must be %q", f, c.ID, c.SummonTo, engine.SummonToOpponent)
+			}
 			needs, err := parsePresence(f, c.ID, "attack_needs", c.AttackNeeds)
 			if err != nil {
 				return nil, nil, nil, err
@@ -824,6 +849,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "water_immune"
 	case c.NoSpecialSummon:
 		bad = "no_special_summon"
+	case c.SummonTo != "":
+		bad = "summon_to"
 	case c.AttackNeeds != nil:
 		bad = "attack_needs"
 	}

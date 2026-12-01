@@ -34,6 +34,8 @@ export interface FieldZoneProps {
 	equipTarget?: boolean;
 	/** Name of the other side's continuous spell that locks this side's attacks (RUL-015, EFX-046); the unit shows "Bị trói". */
 	sideLock?: string;
+	/** Which row the zone sits in; a foreign unit (RUL-021) names its owner as the other side. */
+	fieldOwner?: "me" | "opponent";
 }
 
 /**
@@ -161,7 +163,7 @@ function WardShield({ flash }: { flash: boolean }) {
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, warding = false, pickable = false, sacrifice, equips = [], equipTarget = false, sideLock }: FieldZoneProps) {
+export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, warding = false, pickable = false, sacrifice, equips = [], equipTarget = false, sideLock, fieldOwner }: FieldZoneProps) {
 	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit), unitDefBonus(unit)) : "trống"];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
@@ -171,6 +173,8 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const immune = unit?.effect_immune === true;
 	const asleep = unit?.attack_asleep === true;
+	const foreignLabel = unit?.foreign ? (fieldOwner === "opponent" ? "Của bạn" : "Của đối thủ") : undefined;
+	if (foreignLabel) parts.push(`${foreignLabel}: lá bài thuộc về ${fieldOwner === "opponent" ? "bạn" : "đối thủ"}, ${fieldOwner === "opponent" ? "đối thủ" : "bạn"} điều khiển`);
 	const material = unit?.material;
 	if (material) parts.push(`Khắc nhập: nguyên liệu ${material.name}`);
 	if (asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
@@ -223,7 +227,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
-			{unit?.counters?.length || unit?.extra_attacks || locked || immune || asleep || material ? (
+			{unit && (unit.counters?.length || unit.extra_attacks || locked || immune || asleep || material || foreignLabel) ? (
 				// Never over the stats row: an attack card (112 tall) takes the zone, so the pills sit over the top of its art;
 				// a defense card is turned sideways and leaves a band under it. The name above already says them: sight only.
 				<Box
@@ -236,7 +240,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 					zIndex="1"
 					pointerEvents="none"
 				>
-					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={locked} effectImmune={immune} asleep={asleep} merged={material !== undefined} compact />
+					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={locked} effectImmune={immune} asleep={asleep} merged={material !== undefined} foreign={foreignLabel} compact />
 				</Box>
 			) : null}
 			{attached.length > 0 && (

@@ -205,7 +205,9 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	if card.Recall {
 		parts = append(parts, keywordLabel("recall")+".")
 	}
-	if card.NoSpecialSummon {
+	if card.SummonTo == engine.SummonToOpponent {
+		parts = append(parts, "Chỉ "+keywordLabel("normal_summon")+" lên sân đối thủ; đối thủ điều khiển.")
+	} else if card.NoSpecialSummon {
 		parts = append(parts, "Chỉ "+keywordLabel("normal_summon")+".")
 	}
 	if len(card.SelfDestruct) > 0 {

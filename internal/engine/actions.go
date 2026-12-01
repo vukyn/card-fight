@@ -242,6 +242,17 @@ func (g *Game) summonActions(p PlayerID) []Action {
 		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
 			continue
 		}
+		if summonsToOpponent(c) {
+			// Only an empty slot of the opponent's field; nothing is sacrificed (RUL-021).
+			for _, s := range g.freeSlots(other(p)) {
+				for _, st := range []Stance{StanceAttack, StanceDefense} {
+					act := newAction(fmt.Sprintf("summon:%d:%d:%s", h, s, st), ActSummon)
+					act.HandIdx, act.FieldIdx, act.Stance = h, s, st
+					acts = append(acts, act)
+				}
+			}
+			continue
+		}
 		var matching []int // own slots holding a monster that satisfies the presence condition
 		if pr := c.Cost.Presence; pr != nil {
 			for _, s := range occupied {
@@ -565,16 +576,18 @@ func (g *Game) sacrificeUnit(p PlayerID, slot int) Card {
 func (g *Game) sacrificeUnitWithMaterial(p PlayerID, slot int) (Card, *Card) {
 	c := g.fields[p][slot].Card
 	s := slot
-	u := g.leaveField(p, slot, func() { g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s}) }, nil)
+	foreign := g.fields[p][slot].Foreign
+	u := g.leaveField(p, slot, func() { g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s, Foreign: foreign}) }, nil)
 	return c, u.Material
 }
 
 // sacrificeToGraveyard sacrifices p's unit in slot and sends its card (a token vanishes) and its
 // material to the graveyard, top first. It returns the top card.
 func (g *Game) sacrificeToGraveyard(p PlayerID, slot int) Card {
+	home := g.homeOf(p, g.fields[p][slot]) // a foreign unit goes to its owner's graveyard (RUL-021)
 	c, mat := g.sacrificeUnitWithMaterial(p, slot)
 	if !c.Token {
-		g.toGraveyard(p, c)
+		g.toGraveyard(home, c)
 	}
 	g.materialToGraveyard(p, mat)
 	return c
@@ -594,19 +607,27 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	}
 	sacrificed := make([]Card, 0, len(act.Sacrifice))
 	var materials []*Card
+	var homes []PlayerID
 	for _, s := range act.Sacrifice {
+		homes = append(homes, g.homeOf(p, g.fields[p][s]))
 		sc, mat := g.sacrificeUnitWithMaterial(p, s)
 		sacrificed = append(sacrificed, sc)
 		materials = append(materials, mat)
 	}
-	placed := &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
-	g.fields[p][act.FieldIdx] = placed
+	// A summon-to-opponent card (RUL-021) lands on the opponent's field, controlled by them but
+	// still owned by the summoner; the summon event names the field (Player) and marks it foreign.
+	fp := p
+	if summonsToOpponent(c) {
+		fp = other(p)
+	}
+	placed := &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn, Foreign: fp != p}
+	g.fields[fp][act.FieldIdx] = placed
 	g.summoned = true
 	slot := act.FieldIdx
-	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance), Normal: true})
+	g.emit(Event{Player: fp, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance), Normal: true, Foreign: placed.Foreign})
 	for i, sc := range sacrificed {
 		if !sc.Token {
-			g.toGraveyard(p, sc)
+			g.toGraveyard(homes[i], sc)
 		}
 		g.materialToGraveyard(p, materials[i])
 	}
@@ -614,8 +635,8 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	// the summoned monster's own Khi được Triệu hồi thường (owner decision 2026-11-27); the answer
 	// raises it (answerSummonTrap).
 	g.then(stepCheckpoint, func(g *Game) {
-		if !g.openSummonWindow(p, slot, placed) {
-			g.fireSummoned(p, slot, placed)
+		if !g.openSummonWindow(p, fp, slot, placed) {
+			g.fireSummoned(fp, slot, placed)
 		}
 	})
 }

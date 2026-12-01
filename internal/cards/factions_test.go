@@ -77,6 +77,7 @@ func TestFactionLoaded(t *testing.T) {
 		"hundred_knot_bamboo": "lac_hong", // Khắc nhập (RUL-022)
 		// the deck-search monsters (EFX-058)
 		"kinh_duong_vuong": "lac_hong", "cao_lo": "lac_hong", "hung_king_xviii": "lac_hong", "golden_silver_horn_kings": "tay_du",
+		"trong_thuy": "lac_hong", // summon_to opponent (RUL-021)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

@@ -129,6 +129,10 @@ describe("rulesLines", () => {
 		expect(rulesLines(commander, KEYWORDS)).toEqual(['Hiến tế (1 "Elite Swordsman" + 1 "Dark Knight")', "Chỉ Triệu hồi thường"]);
 		expect(flagLines({ ...vanilla, no_special_summon: true }, undefined)).toEqual([{ id: "normal_summon", text: "Chỉ Triệu hồi thường" }]);
 		expect(hasRules({ ...vanilla, no_special_summon: true })).toBe(true);
+		// RUL-021: a summon-to-opponent card names where it lands and who controls it.
+		expect(flagLines({ ...vanilla, no_special_summon: true, summon_to: "opponent" }, undefined)).toEqual([
+			{ id: "normal_summon", text: "Chỉ Triệu hồi thường lên sân đối thủ; đối thủ điều khiển" },
+		]);
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_all: [{ faction: "knight" }] } }, KEYWORDS, FACTIONS)).toEqual(["Hiến tế (1 Phe Hiệp sĩ)"]);
 	});
 	it("prints a card-level sacrifice weight (RUL-019)", () => {

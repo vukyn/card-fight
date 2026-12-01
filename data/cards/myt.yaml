@@ -1207,6 +1207,29 @@ cards:
         image: hung_king_xviii.webp
       - style: fullart
         image: hung_king_xviii.webp
+  - id: trong_thuy
+    no: 59
+    name: Trong Thuy
+    name_vi: Trọng Thủy
+    atk: 4
+    def: 3
+    rarity: epic
+    faction: lac_hong
+    summon_to: opponent
+    effects:
+      script: trong_thuy.lua
+      list:
+        - trigger: turn_start
+          text: "lấy ngẫu nhiên 1 lá trên tay đối thủ về tay bạn."
+          text_en: "take 1 random card from your opponent's hand into your hand."
+        - trigger: leave
+          text: "bạn rút 1 lá."
+          text_en: "you draw 1 card."
+    printings:
+      - style: normal
+        image: trong_thuy.webp
+      - style: foil
+        image: trong_thuy.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
