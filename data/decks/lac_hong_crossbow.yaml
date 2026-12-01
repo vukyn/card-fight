@@ -1,0 +1,26 @@
+# Phe Lạc Hồng, Cổ Loa (CRD-020): a stall deck that wins on Nỏ Thần. Cao Lỗ fetches the crossbow, Thần Kim
+# Quy (Khiêu khích) loads it each turn, An Dương Vương and Mị Châu add 2 each to a shot (Mị Châu shows the
+# opponent your set cards; they still fire). Walls (Coconut Boy, Sơn Tinh, Ancient Guardian) and the wards
+# buy the turns; Battle Mage burns. Trọng Thủy is the one betrayal: a body for the opponent that steals a
+# card every turn. Mercenaries: Ancient Guardian, Battle Mage, the wards, Nullify, Sealing Rune, Gust,
+# Lucky Rummage.
+name: Lạc Hồng · Cổ Loa
+cards:
+  - { id: divine_crossbow, count: 2 }
+  - { id: cao_lo, count: 3 }
+  - { id: golden_turtle, count: 3 }
+  - { id: an_duong_vuong, count: 1 }
+  - { id: my_chau, count: 2 }
+  - { id: trong_thuy, count: 1 }
+  - { id: coconut_boy, count: 3 }
+  - { id: son_tinh, count: 2 }
+  - { id: square_rice_cake, count: 2 }
+  # mercenaries
+  - { id: ancient_guardian, count: 2 }
+  - { id: battle_mage, count: 2 }
+  - { id: guardian_veil, count: 2 }
+  - { id: warding_charm, count: 1 }
+  - { id: nullify, count: 1 }
+  - { id: sealing_rune, count: 1 }
+  - { id: gust, count: 1 }
+  - { id: lucky_rummage, count: 1 }
