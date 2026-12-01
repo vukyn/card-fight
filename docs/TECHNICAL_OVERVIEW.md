@@ -154,6 +154,8 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Exposed face-down cards (`EFX-063`, Lua API v55):** a face-down card is visible to the opponent while its zone is `Shown` (an `opp_summon` trap's `reveal_sets`, kept until the card leaves) or its side's field holds a unit with `exposes_sets` (My Chau, live). `Game.setVisible` drives the view (`exposed` on the slot, the full card for the opponent), `SpellCards` and the hidden-card mask; `logExposures` emits a public `expose` at the end of `Apply`. The card still fires. Spec `docs/superpowers/specs/2026-12-01-exposed-sets-design.md`.
 
+**Hatching tokens and deflecting monsters (`EFX-057`, `EFX-067`, card data):** a token with `hatch` gains an `egg` counter at its owner's turn start (`hatchUnits`, before the Đầu lượt links) and at `at` leaves the field (`hatch` event) while its owner places `count` child tokens through the placement steps. A monster with `deflect` lets its owner, once per turn, move an attack about to resolve on it to another own unit (`openDeflect` in `resumeAttack`, window `deflect`, `slot:<n>` + `skip`). Spec `docs/superpowers/specs/2026-12-01-hatch-deflect-design.md`.
+
 **UI:**
 - Chips `Bất tử (N)` / `Sau khi tấn công: Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.

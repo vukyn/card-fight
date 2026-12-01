@@ -41,6 +41,10 @@ export interface Card {
   one_per_field?: boolean;
   /** EFX-072: the unit attacks only while another unit on its owner's field matches (Hiện diện's matcher). */
   attack_needs?: { name?: string; contains?: string; faction?: string };
+  /** EFX-067: once per turn, its owner may move an attack on it to another own monster. */
+  deflect?: boolean;
+  /** EFX-057: a token that gains an egg at its owner's turn start and hatches into `count` of `into` at `at`. */
+  hatch?: { at: number; count: number; into: { id: string; name: string; atk: number; def: number } };
   /** EFX-065: an effect created this card into a hand; it vanishes instead of reaching the graveyard. */
   created?: boolean;
   /** Faction (Phe) id from GET /api/factions; absent for a card with no faction and for tokens. */
@@ -243,7 +247,7 @@ export interface Decision {
    * asks whether to answer the chain's newest link with a set trap (`card` is that link's card); `summon_source` (EFX-070, private) asks the trap's owner where its summon comes from (`hand` / `deck`; `card` is the fired trap). Absent for an
    * effect's decision.
    */
-  window?: "trap" | "redirect" | "place" | "chain" | "summon_source";
+  window?: "trap" | "redirect" | "place" | "chain" | "summon_source" | "deflect";
 }
 
 /** One link of the open chain (RUL-018); every link's card is public. */

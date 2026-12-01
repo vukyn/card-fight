@@ -115,6 +115,9 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	// EFX-072: no keyword of its own.
 	const needs = matchText(card.attack_needs, factions);
 	if (needs) out.push({ id: "attack_needs", text: `Chỉ tấn công khi có ${needs} trên sân của bạn` });
+	// EFX-067 / EFX-057: engine rules in the card data, no keyword of their own.
+	if (card.deflect) out.push({ id: "deflect", text: "Khi bị tấn công lần đầu mỗi lượt: có thể chuyển đòn sang 1 quái khác của bạn" });
+	if (card.hatch) out.push({ id: "hatch", text: `Đầu lượt của bạn: +1 Trứng; đủ ${card.hatch.at} Trứng thì nở thành ${card.hatch.count} ${card.hatch.into.name}` });
 	// EFX-061: a monster that enters only through a tagged card's effect, and one copy per field.
 	if (card.summon_by_tag) {
 		const label = tagLabel(card.summon_by_tag, tags);
@@ -194,6 +197,8 @@ export function hasRules(card: Card): boolean {
 		!!card.summon_by_tag ||
 		!!card.one_per_field ||
 		!!card.attack_needs ||
+		!!card.deflect ||
+		!!card.hatch ||
 		costParts(card).length > 0 ||
 		!!card.self_destruct?.length ||
 		hasEffectBody(card) ||
