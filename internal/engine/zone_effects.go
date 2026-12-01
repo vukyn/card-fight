@@ -3,6 +3,7 @@ package engine
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -167,6 +168,35 @@ func (g *Game) onePerFieldBlocked(p PlayerID, c Card) bool {
 		}
 	}
 	return g.envs[p] != nil && g.envs[p].ID == c.ID
+}
+
+// fieldHoldsOnePer reports whether c is a one-per-field monster (EFX-061) and p's own field already
+// holds a unit with its id: it is then listed by no summon and refused by every placement.
+func (g *Game) fieldHoldsOnePer(p PlayerID, c Card) bool {
+	if !c.OnePerField || !c.IsMonster() {
+		return false
+	}
+	for _, u := range g.fields[p] {
+		if u != nil && u.Card.ID == c.ID {
+			return true
+		}
+	}
+	return false
+}
+
+// specialSummonRefusal says why p may not Triệu hồi ĐB c, "" when it may (EFX-061): c cannot be
+// special-summoned at all, it needs a source card carrying its tag (source is nil for a trap or
+// summon_self, which never qualify), or it is one per field and p's field holds a copy.
+func (g *Game) specialSummonRefusal(p PlayerID, c Card, source *Card) string {
+	switch {
+	case c.NoSpecialSummon:
+		return "cannot be special-summoned"
+	case c.SummonByTag != "" && (source == nil || !slices.Contains(source.Tags, c.SummonByTag)):
+		return "enters only through a card tagged " + c.SummonByTag
+	case g.fieldHoldsOnePer(p, c):
+		return "is one per field"
+	}
+	return ""
 }
 
 // ownSpellNamed is p's continuous spell named name in the lowest zone (resolved and face up), or

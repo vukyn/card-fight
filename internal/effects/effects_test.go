@@ -61,6 +61,7 @@ type recAPI struct {
 	ownField      []engine.FieldUnit // OwnField's answer
 	ownFieldCalls int
 	oppField      []engine.FieldUnit    // OppField's answer
+	equipped      *engine.FieldUnit     // Equipped's answer
 	locked        []int                 // LockAttack slots, in call order
 	lockErr       error                 // LockAttack's error, when set
 	destroyAll    int                   // DestroyAllMonsters calls (EFX-055)
@@ -307,6 +308,8 @@ func (a *recAPI) OwnField() []engine.FieldUnit {
 }
 
 func (a *recAPI) OppField() []engine.FieldUnit { return a.oppField }
+
+func (a *recAPI) Equipped() *engine.FieldUnit { return a.equipped }
 
 // DeckCards answers deck for any kind (EFX-055); Mill and Search record the ids they get.
 func (a *recAPI) DeckCards(kind string, filter engine.DeckFilter) []engine.Card {

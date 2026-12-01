@@ -34,14 +34,14 @@ func TestEquipTriggerValidated(t *testing.T) {
     rarity: common
     printings: [{style: normal}]
 ` + equipTriggerLines
-	onEquip := `is an equip spell and its effects may only use trigger "equip_destroyed"`
+	onEquip := `is an equip spell and its effects may only use triggers "equip_attached" and "equip_destroyed"`
 	forEquips := `trigger "equip_destroyed" is for equips only`
 	for name, tc := range map[string]struct{ yml, want string }{
 		"no effect, no grant":   {fieldSpell("equip", forestEquip, textLine), "needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}"},
 		"destroyed on an equip": {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "destroyed", 1)), onEquip + `, not "destroyed"`},
 		// EFX-053: a cast effect on an equip used to read "trigger cast is for equips only".
 		"cast on an equip":  {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "cast", 1)), onEquip + `, not "cast"`},
-		"two effects":       {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "]\n", ", {trigger: kill, text: \"x\", text_en: en}]\n", 1)), "may list exactly one equip_destroyed effect"},
+		"same effect twice": {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "]\n", ", {trigger: equip_destroyed, text: \"x\", text_en: en}]\n", 1)), "effect trigger \"equip_destroyed\" twice"},
 		"on a monster":      {monster, forEquips},
 		"on an instant":     {strings.Replace(spellCard(""), "{trigger: cast, text: \"Rút 1 lá.\", text_en: en}", "{trigger: equip_destroyed, text: \"Rút 1 lá.\", text_en: en}", 1), forEquips},
 		"on an environment": {fieldSpell("environment", envData, textLine+equipTriggerLines), forEquips},

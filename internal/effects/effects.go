@@ -64,6 +64,8 @@ const (
 	hookEquipDestroyed = "on_equip_destroyed"
 	// hookLeave: a monster's Rời sân (RUL-021); its ctx carries on_destroyed's permissions (see OnLeave).
 	hookLeave = "on_leave"
+	// hookEquipAttached: an equip's Khi gắn (EFX-061), run with on_destroyed's permissions too.
+	hookEquipAttached = "on_attached"
 	// hookTrapGate is the optional, read-only gate on a set trap answering an attack.
 	hookTrapGate = "can_trigger"
 	hookOptions  = "choice_options"
@@ -71,10 +73,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookLeave, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookLeave}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -98,6 +100,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerHeal:                hookHeal,
 	cards.TriggerEquipDestroyed:      hookEquipDestroyed,
 	cards.TriggerLeave:               hookLeave,
+	cards.TriggerEquipAttached:       hookEquipAttached,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -782,6 +785,21 @@ func (r *Runner) OnLeave(api engine.EffectAPI, owner engine.PlayerID, card engin
 }
 
 var _ engine.LeaveEffects = (*Runner)(nil)
+// OnEquipAttached runs an equip's on_attached hook once its cast resolved onto its monster
+// (engine.EquipAttachEffects, EFX-061). The ctx is built as for on_destroyed (trigger
+// equip_attached), so the hook may offer, draw, summon_card (short form), summon_token, heal and
+// damage; ctx.equipped() names the monster.
+func (r *Runner) OnEquipAttached(api engine.EffectAPI, owner engine.PlayerID, equip engine.Card) {
+	s, ok := r.script(equip.ID)
+	if !ok {
+		return
+	}
+	r.logErr(equip, s, hookEquipAttached, r.call(s, hookEquipAttached, 0, func(L *lua.LState) []lua.LValue {
+		return []lua.LValue{newCtx(L, r.lib(), hookDestroyed, cards.TriggerEquipAttached, api, owner, equip)}
+	}, nil))
+}
+
+var _ engine.EquipAttachEffects = (*Runner)(nil)
 
 // OnActivate runs the card's on_activate hook, with the same rules as OnDestroyed. trigger is
 // per_turn or from_graveyard; add_atk is allowed only for per_turn (the source is on the field).

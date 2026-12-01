@@ -1,4 +1,4 @@
-import type { Card, Faction, Keyword } from "@/types";
+import type { Card, Faction, Keyword, Tag } from "@/types";
 import { factionLabel } from "./faction";
 import { effectLine } from "./effectLine";
 
@@ -92,11 +92,15 @@ export function costSuffix(part: CostPart, label?: string): string {
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
 
+/** The label of a tag id (Nhóm); without the catalogue the known id reads as its label and an unknown one as its id. */
+const knownTagLabels: Record<string, string> = { offering: "Lễ vật" };
+const tagLabel = (id: string, tags?: Tag[]): string => tags?.find((tag) => tag.id === id)?.label ?? knownTagLabels[id] ?? id;
+
 /** "Sau khi tấn công: " in front of the Shadow Assassin chip (Thu hồi is also the general effect term); English when the catalogue is. */
 const afterAttackPrefix = (label: string): string => (label === "Recall" ? "After attacking: " : "Sau khi tấn công: ");
 
 /** The engine-rule keywords a card carries as data, in display order: Khiêu khích, Bất tử (N), Thu hồi. */
-export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): { id: string; text: string }[] {
+export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[]): { id: string; text: string }[] {
 	const out: { id: string; text: string }[] = [];
 	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
 	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
@@ -112,6 +116,9 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	// EFX-072: no keyword of its own.
 	const needs = matchText(card.attack_needs, factions);
 	if (needs) out.push({ id: "attack_needs", text: `Chỉ tấn công khi có ${needs} trên sân của bạn` });
+	// EFX-061: a monster that enters only through a tagged card's effect, and one copy per field.
+	if (card.summon_by_tag) out.push({ id: "summon_by_tag", text: `Chỉ lên sân bằng hiệu ứng của lá ${tagLabel(card.summon_by_tag, tags)}` });
+	if (card.one_per_field) out.push({ id: "one_per_field", text: "Mỗi sân 1 lá" });
 	return out;
 }
 
@@ -143,7 +150,7 @@ export function envBonusLine(card: Card, factions: Faction[] | undefined): strin
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bay, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
-export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[]): string[] {
+export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[]): string[] {
 	const lines: string[] = [];
 	const parts = costParts(card, factions);
 	if (parts.length > 0) {
@@ -156,7 +163,7 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 				.join(" · "),
 		);
 	}
-	lines.push(...flagLines(card, keywords, factions).map((flag) => flag.text));
+	lines.push(...flagLines(card, keywords, factions, tags).map((flag) => flag.text));
 	if (card.self_destruct && card.self_destruct.length > 0) {
 		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");
 		lines.push(`${keywordLabel("self_destruct", keywords)}: ${conditions}`);
@@ -182,6 +189,8 @@ export function hasRules(card: Card): boolean {
 		!!card.undying ||
 		!!card.recall ||
 		!!card.no_special_summon ||
+		!!card.summon_by_tag ||
+		!!card.one_per_field ||
 		!!card.attack_needs ||
 		costParts(card).length > 0 ||
 		!!card.self_destruct?.length ||

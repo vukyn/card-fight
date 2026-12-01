@@ -239,7 +239,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for h, c := range g.hands[p] {
-		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) {
+		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) || c.SummonByTag != "" || g.fieldHoldsOnePer(p, c) {
 			continue
 		}
 		if summonsToOpponent(c) {
@@ -672,6 +672,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.decisionSrc = nil
 	g.decisionGrave = nil
 	g.decisionZone = nil
+	g.decisionEquip = nil
 	g.pendingAttack = nil
 	g.pendingSummon = nil
 	g.pendingBattleDestroy = nil

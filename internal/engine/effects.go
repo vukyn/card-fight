@@ -267,6 +267,9 @@ type EffectAPI interface {
 	// OppField lists the opponent's field units like OwnField (public: every field unit is face
 	// up), with the same hook rule; elsewhere it returns nil (EFX-038).
 	OppField() []FieldUnit
+	// Equipped is the unit an attaching equip sits on (EFX-061): answers in an equip_attached
+	// hook and the choice hooks of a decision it offered, nil elsewhere or once the unit left.
+	Equipped() *FieldUnit
 	// LockAttack locks the opponent's unit in slot out of attacking until the end of its owner's
 	// next turn, with a lock event (EFX-046). Only inside OnChoice of a cast decision; an empty or
 	// out-of-range slot is an error and changes nothing; after game over it does nothing.
@@ -399,6 +402,14 @@ type EquipEffects interface {
 	// effect's destroy), before the equip goes to the graveyard. Its api has the permissions of a
 	// Bị phá hook and no source unit.
 	OnEquipDestroyed(api EffectAPI, owner PlayerID, equip Card)
+}
+
+// EquipAttachEffects is implemented by an Effects that runs Khi gắn (equip_attached) effects
+// (EFX-061). The engine type-asserts it; without it nothing fires.
+type EquipAttachEffects interface {
+	// OnEquipAttached runs for an equip whose cast resolved onto its monster. Its api has no source
+	// unit; Equipped answers the monster, in the hook and in the decisions it offers.
+	OnEquipAttached(api EffectAPI, owner PlayerID, equip Card)
 }
 
 // Effects runs card effects. The engine logs an effect event and calls a hook only for
@@ -669,6 +680,32 @@ type effectAPI struct {
 	// zone is the continuous spell whose zone hook runs this call or offered the decision (nil when
 	// none, EFX-062); its offers inherit it.
 	zone *zoneSource
+	// equip is the unit an equip_attached hook (or a decision it offered) is about (EFX-061).
+	equip *equipSource
+}
+
+// equipSource names the monster an attaching equip is on: identity, so a unit that left (or a
+// new one in its slot) answers nil.
+type equipSource struct {
+	owner PlayerID
+	slot  int
+	unit  *Unit
+}
+
+// Equipped answers the unit the equip being attached sits on (EFX-061), nil once it left.
+func (a effectAPI) Equipped() *FieldUnit {
+	e := a.equip
+	if e == nil || !validPlayer(e.owner) || e.slot < 0 || e.slot >= len(a.g.fields[e.owner]) || a.g.fields[e.owner][e.slot] != e.unit || e.unit == nil {
+		return nil
+	}
+	if a.hook != hookDestroyed && a.hook != hookOptions && a.hook != hookChoice {
+		return nil
+	}
+	faction := e.unit.Card.Faction
+	if e.unit.Card.Token {
+		faction = ""
+	}
+	return &FieldUnit{Slot: e.slot, ID: e.unit.Card.ID, Name: e.unit.Card.Name, DEF: e.unit.Card.DEF, Faction: faction}
 }
 
 // graveSource is the graveyard card a Dưới mộ activation runs for: its index in its owner's
@@ -714,7 +751,7 @@ func (a effectAPI) Offer(step string, private bool) {
 	if a.hook == hookActivate && a.unit != nil && a.slot >= 0 {
 		src = &selfSource{unit: a.unit, slot: a.slot}
 	}
-	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src, grave: a.grave, zone: a.zone})
+	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src, grave: a.grave, zone: a.zone, equip: a.equip})
 }
 
 func (a effectAPI) Step() string {
@@ -1507,8 +1544,8 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 		return fmt.Errorf("%w: no %q in the %s", ErrBadSummon, id, zone)
 	}
 	c := (*pile)[i]
-	if c.NoSpecialSummon {
-		return fmt.Errorf("%w: %q cannot be special-summoned", ErrBadSummon, id)
+	if why := g.specialSummonRefusal(a.owner, c, &a.card); why != "" {
+		return fmt.Errorf("%w: %q %s", ErrBadSummon, id, why)
 	}
 	*pile = slices.Delete(*pile, i, i+1)
 	from := ""
@@ -1543,8 +1580,8 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
 	case !gs.card.IsMonster():
 		return fmt.Errorf("%w: only a monster is summoned", ErrBadSummon)
-	case gs.card.NoSpecialSummon:
-		return fmt.Errorf("%w: %q cannot be special-summoned", ErrBadSummon, gs.card.ID)
+	case g.specialSummonRefusal(a.owner, gs.card, nil) != "":
+		return fmt.Errorf("%w: %q %s", ErrBadSummon, gs.card.ID, g.specialSummonRefusal(a.owner, gs.card, nil))
 	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
 		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
 	}

@@ -174,6 +174,18 @@ describe("rulesLines", () => {
 		]);
 		expect(hasRules({ ...vanilla, attack_needs: { contains: "Prince" } })).toBe(true);
 	});
+	it("prints the summon-by-tag and one-per-field chips (EFX-061)", () => {
+		const card: Card = { ...vanilla, summon_by_tag: "offering", one_per_field: true };
+		expect(flagLines(card, undefined)).toEqual([
+			{ id: "summon_by_tag", text: "Chỉ lên sân bằng hiệu ứng của lá Lễ vật" },
+			{ id: "one_per_field", text: "Mỗi sân 1 lá" },
+		]);
+		expect(flagLines(card, undefined, undefined, [{ id: "offering", label: "Tặng phẩm" }])[0].text).toBe("Chỉ lên sân bằng hiệu ứng của lá Tặng phẩm");
+		expect(rulesLines(card, undefined)).toEqual(["Chỉ lên sân bằng hiệu ứng của lá Lễ vật", "Mỗi sân 1 lá"]);
+		expect(hasRules({ ...vanilla, summon_by_tag: "offering" })).toBe(true);
+		expect(hasRules({ ...vanilla, one_per_field: true })).toBe(true);
+		expect(flagLines(vanilla, undefined)).toEqual([]);
+	});
 	it("prints a faction match by the faction's label", () => {
 		const presence: Card = { ...vanilla, cost: { presence: { faction: "goblin" } } };
 		const sacrifice: Card = { ...vanilla, cost: { sacrifice: 1, sacrifice_match: { faction: "goblin" } } };

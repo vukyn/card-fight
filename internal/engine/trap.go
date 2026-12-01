@@ -342,7 +342,7 @@ func (g *Game) trapSummonZones(owner PlayerID, id string) []Zone {
 }
 
 func trapSummonable(c Card, id string) bool {
-	return c.ID == id && !c.Token && c.IsMonster() && !c.NoSpecialSummon
+	return c.ID == id && !c.Token && c.IsMonster() && !c.NoSpecialSummon && c.SummonByTag == ""
 }
 
 // startTrapSummon runs a trap's summon (EFX-070) while the attack stays paused: with no copy left

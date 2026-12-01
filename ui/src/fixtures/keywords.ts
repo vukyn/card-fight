@@ -84,6 +84,13 @@ export const KEYWORDS: Keyword[] = [
       "Lá Trang bị: kích hoạt khi quái được gắn lá này bị phá (trong battle mà không được Bất tử cứu, do Tự huỷ, hoặc do hiệu ứng phá), trước khi lá này vào mộ. Hiến tế, Thu hồi hay trả quái về tay không phải bị phá; lá này tự rời sân (bị Gust phá) cũng không kích hoạt.",
   },
   {
+    id: "equip_attached",
+    label: "Khi gắn",
+    color: "keyword.equip_attached",
+    explain:
+      "Lá Trang bị: kích hoạt một lần khi lá này được gắn xong lên quái, sau khi lá này được kích hoạt thành công (không bị vô hiệu). Lá này gắn rồi mới chạy hiệu ứng.",
+  },
+  {
     id: "undying",
     label: "Bất tử",
     color: "keyword.undying",

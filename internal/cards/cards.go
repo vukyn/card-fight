@@ -143,10 +143,12 @@ const (
 	TriggerHeal = engine.TriggerHeal
 	// TriggerEquipDestroyed: runs when the monster an equip is attached to is destroyed (EFX-048). Equips only.
 	TriggerEquipDestroyed = engine.TriggerEquipDestroyed
+	// TriggerEquipAttached: runs once an equip's cast resolves onto its monster (EFX-061). Equips only.
+	TriggerEquipAttached = engine.TriggerEquipAttached
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerAllyBattleDestroyed, TriggerLeave}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerLeave}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -208,6 +210,8 @@ type cardYAML struct {
 	// SummonTo: `opponent` puts the monster onto an empty slot of the opponent's field on its normal
 	// summon, under their control (RUL-021). Monsters only.
 	SummonTo string `yaml:"summon_to"`
+	// SummonByTag (EFX-061): a tag id; the monster enters only through a summon_card of a card with it.
+	SummonByTag string `yaml:"summon_by_tag"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
 	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
 	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
@@ -572,14 +576,15 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					}
 					equip := spell && c.Spell == engine.SpellEquip
 					// Two messages (EFX-053): the equip trigger elsewhere, and another trigger on an equip.
-					if e.Trigger == TriggerEquipDestroyed && !equip {
+					if (e.Trigger == TriggerEquipDestroyed || e.Trigger == TriggerEquipAttached) && !equip {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for equips only", f, c.ID, e.Trigger)
 					}
-					if equip && e.Trigger != TriggerEquipDestroyed {
-						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and its effects may only use trigger %q, not %q", f, c.ID, TriggerEquipDestroyed, e.Trigger)
+					if equip && e.Trigger != TriggerEquipDestroyed && e.Trigger != TriggerEquipAttached {
+						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and its effects may only use triggers %q and %q, not %q", f, c.ID, TriggerEquipAttached, TriggerEquipDestroyed, e.Trigger)
 					}
-					if equip && len(c.Effects.List) != 1 {
-						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and may list exactly one %s effect", f, c.ID, TriggerEquipDestroyed)
+					// An equip lists equip_attached and/or equip_destroyed, each at most once (EFX-061).
+					if equip && len(c.Effects.List) > 2 {
+						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and may list at most one %s and one %s effect", f, c.ID, TriggerEquipAttached, TriggerEquipDestroyed)
 					}
 					env := spell && c.Spell == engine.SpellEnvironment
 					// An environment may list per_turn (EFX-044), turn_start and opp_turn_start (EFX-071);
@@ -738,6 +743,15 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			default:
 				return nil, nil, nil, fmt.Errorf("%s: card %q summon_to %q must be %q", f, c.ID, c.SummonTo, engine.SummonToOpponent)
 			}
+			if c.Type == "" {
+				card.OnePerField = c.OnePerField
+			}
+			if tag := strings.TrimSpace(c.SummonByTag); tag != "" {
+				if !engine.ValidTag(tag) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q summon_by_tag %q is not a known tag", f, c.ID, tag)
+				}
+				card.SummonByTag = tag
+			}
 			needs, err := parsePresence(f, c.ID, "attack_needs", c.AttackNeeds)
 			if err != nil {
 				return nil, nil, nil, err
@@ -854,6 +868,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "no_special_summon"
 	case c.SummonTo != "":
 		bad = "summon_to"
+	case c.SummonByTag != "":
+		bad = "summon_by_tag"
 	case c.AttackNeeds != nil:
 		bad = "attack_needs"
 	}
@@ -880,8 +896,9 @@ func checkSpellKind(f string, c cardYAML) error {
 // effects (per_turn).
 func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	if c.Spell != engine.SpellContinuous || c.Effects == nil {
-		if c.OnePerField {
-			return fmt.Errorf("%s: card %q has one_per_field but is not a continuous spell with effects", f, c.ID)
+		// one_per_field also belongs to a monster (EFX-061).
+		if c.OnePerField && c.Type != "" {
+			return fmt.Errorf("%s: card %q has one_per_field but is not a monster or a continuous spell with effects", f, c.ID)
 		}
 		if c.CountersStart != nil {
 			return fmt.Errorf("%s: card %q has counters_start but is not a continuous spell with effects", f, c.ID)

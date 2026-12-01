@@ -210,6 +210,19 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	} else if card.NoSpecialSummon {
 		parts = append(parts, "Chỉ "+keywordLabel("normal_summon")+".")
 	}
+	// EFX-061: the monster flags with no keyword of their own.
+	if card.SummonByTag != "" {
+		label := card.SummonByTag
+		for _, tag := range engine.Tags {
+			if tag.ID == card.SummonByTag {
+				label = tag.Label
+			}
+		}
+		parts = append(parts, "Chỉ lên sân bằng hiệu ứng của lá "+label+".")
+	}
+	if card.OnePerField && card.IsMonster() {
+		parts = append(parts, "Mỗi sân 1 lá.")
+	}
 	if len(card.SelfDestruct) > 0 {
 		labels := make([]string, len(card.SelfDestruct))
 		for i, id := range card.SelfDestruct {

@@ -63,8 +63,8 @@ func (a effectAPI) PlaceCard(zone Zone, id string, stance Stance) error {
 	if i < 0 {
 		return fmt.Errorf("%w: no %q in the %s", ErrBadSummon, id, zone)
 	}
-	if (*pile)[i].NoSpecialSummon {
-		return fmt.Errorf("%w: %q cannot be special-summoned", ErrBadSummon, id)
+	if why := g.specialSummonRefusal(a.owner, (*pile)[i], &a.card); why != "" {
+		return fmt.Errorf("%w: %q %s", ErrBadSummon, id, why)
 	}
 	a.queuePlacement(placement{card: (*pile)[i], zone: zone, stance: stance})
 	return nil
@@ -83,8 +83,8 @@ func (a effectAPI) PlaceSelf(stance Stance) error {
 		return fmt.Errorf("%w: stance %q", ErrBadSummon, stance)
 	case !gs.card.IsMonster():
 		return fmt.Errorf("%w: only a monster is summoned", ErrBadSummon)
-	case gs.card.NoSpecialSummon:
-		return fmt.Errorf("%w: %q cannot be special-summoned", ErrBadSummon, gs.card.ID)
+	case g.specialSummonRefusal(a.owner, gs.card, nil) != "":
+		return fmt.Errorf("%w: %q %s", ErrBadSummon, gs.card.ID, g.specialSummonRefusal(a.owner, gs.card, nil))
 	case gs.owner != a.owner || gs.idx < 0 || gs.idx >= len(g.discard[a.owner]) || g.discard[a.owner][gs.idx].ID != gs.card.ID:
 		return fmt.Errorf("%w: the activated card is no longer in the graveyard", ErrBadSummon)
 	}
@@ -203,6 +203,9 @@ func (g *Game) landPlacement(pl *placement) {
 		}
 		i := gs.idx
 		c := g.discard[p][i]
+		if g.fieldHoldsOnePer(p, c) {
+			return
+		}
 		g.discard[p] = slices.Delete(g.discard[p], i, i+1)
 		g.dropGraveMark(p, i)
 		g.placeEffectUnit(p, pl.slot, pl.stance, c, string(ZoneGrave))
@@ -217,6 +220,9 @@ func (g *Game) landPlacement(pl *placement) {
 			return
 		}
 		c := (*pile)[i]
+		if g.fieldHoldsOnePer(p, c) {
+			return
+		}
 		*pile = slices.Delete(*pile, i, i+1)
 		from := ""
 		switch pl.zone {

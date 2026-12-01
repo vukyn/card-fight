@@ -6,7 +6,7 @@ import (
 )
 
 func TestKeywordsOrderAndLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_start", "opp_turn_start", "turn_end", "attack", "heal", "equip_destroyed", "undying", "recall", "cast", "attacked", "opp_summon", "opp_effect", "ally_battle_destroyed", "leave"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_start", "opp_turn_start", "turn_end", "attack", "heal", "equip_destroyed", "equip_attached", "undying", "recall", "cast", "attacked", "opp_summon", "opp_effect", "ally_battle_destroyed", "leave"}
 	got := Keywords()
 	if len(got) != len(want) {
 		t.Fatalf("len = %d", len(got))
@@ -19,7 +19,7 @@ func TestKeywordsOrderAndLive(t *testing.T) {
 }
 
 func TestKeywordsAllLive(t *testing.T) {
-	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_start", "opp_turn_start", "turn_end", "attack", "heal", "equip_destroyed", "undying", "recall", "cast", "attacked", "opp_summon", "opp_effect", "ally_battle_destroyed", "leave"}
+	want := []string{"destroyed", "graveyard", "presence", "sacrifice", "blood", "self_destruct", "taunt", "flying", "kill", "per_turn", "from_graveyard", "on_field", "special_summon", "normal_summon", "summoned", "turn_start", "opp_turn_start", "turn_end", "attack", "heal", "equip_destroyed", "equip_attached", "undying", "recall", "cast", "attacked", "opp_summon", "opp_effect", "ally_battle_destroyed", "leave"}
 	live := LiveKeywords()
 	if len(live) != len(want) {
 		t.Fatalf("live = %v", live)
@@ -127,7 +127,7 @@ func TestKeywordsAllLive(t *testing.T) {
 	if !slices.Contains(Triggers, TriggerHeal) {
 		t.Errorf("heal is not a trigger: %v", Triggers)
 	}
-	ud, rc := live[21], live[22] // equip_destroyed (EFX-048) sits at 20
+	ud, rc := live[22], live[23] // equip_destroyed (EFX-048) sits at 20, equip_attached (EFX-061) at 21
 	if ud.ID != "undying" || ud.Label != "Bất tử" || ud.Color != "keyword.undying" || ud.InText || !ud.Live ||
 		ud.Explain != "Mỗi lượt, N lần đầu quái này bị phá trong battle (tấn công hoặc bị tấn công) thì nó ở lại trên field. Sát thương vẫn tính. Không cản Tự huỷ, Hiến tế hay hiệu ứng phá." {
 		t.Errorf("undying = %+v", ud)

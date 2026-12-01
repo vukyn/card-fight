@@ -35,6 +35,10 @@ export interface Card {
   no_special_summon?: boolean;
   /** RUL-021: "opponent" = the normal summon lands on the opponent's field, under their control. Absent otherwise. */
   summon_to?: "opponent";
+  /** Tag id: the card enters only through an effect of a card with this tag (EFX-061). */
+  summon_by_tag?: string;
+  /** One copy per field (EFX-061 monsters, EFX-062 continuous spells). */
+  one_per_field?: boolean;
   /** EFX-072: the unit attacks only while another unit on its owner's field matches (Hiện diện's matcher). */
   attack_needs?: { name?: string; contains?: string; faction?: string };
   /** EFX-065: an effect created this card into a hand; it vanishes instead of reaching the graveyard. */

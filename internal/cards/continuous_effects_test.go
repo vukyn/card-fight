@@ -112,10 +112,14 @@ func TestOnePerFieldRefused(t *testing.T) {
 		"continuous without effects": fieldSpell("continuous", continuousData+"    "+key, textLine),
 		"instant":                    spellCard("    " + key),
 		"equip":                      fieldSpell("equip", equipData+"    "+key, textLine),
-		"monster":                    monster,
 		"trap":                       trapCard("    " + key),
 	} {
-		wantLoadError(t, name, yml, "has one_per_field but is not a continuous spell with effects")
+		wantLoadError(t, name, yml, "has one_per_field but is not a monster or a continuous spell with effects")
+	}
+	// A monster may carry it (EFX-061).
+	pool, _, _, err := LoadPool(tokenDir(t, monster))
+	if err != nil || !pool["x"].OnePerField {
+		t.Fatalf("monster: err %v card %+v", err, pool["x"])
 	}
 }
 

@@ -33,6 +33,8 @@ type offer struct {
 	grave *graveSource
 	// zone is the continuous spell whose zone hook offered it, nil when none (EFX-062).
 	zone *zoneSource
+	// equip is the unit an equip_attached hook offered it for (EFX-061).
+	equip *equipSource
 	// place makes it an engine-built placement (WEB-023) instead of an effect's decision.
 	place *placement
 }
@@ -51,7 +53,7 @@ func (g *Game) openNextDecision() {
 			g.openPlacement(o.place)
 			continue
 		}
-		api := effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger, step: o.step, private: o.private, src: o.src, grave: o.grave, zone: o.zone}
+		api := effectAPI{g: g, hook: hookOptions, owner: o.owner, card: o.card, trigger: o.trigger, step: o.step, private: o.private, src: o.src, grave: o.grave, zone: o.zone, equip: o.equip}
 		opts := g.effects.ChoiceOptions(api, o.owner, o.card, o.trigger)
 		if len(opts) == 0 || ValidateOptions(opts) != nil {
 			continue
@@ -60,6 +62,7 @@ func (g *Game) openNextDecision() {
 		g.decisionSrc = o.src
 		g.decisionGrave = o.grave
 		g.decisionZone = o.zone
+		g.decisionEquip = o.equip
 		c := o.card
 		g.emit(Event{Player: o.owner, Type: EvDecision, Card: &c, Detail: "open", Trigger: o.trigger})
 	}
@@ -161,7 +164,7 @@ func (g *Game) answer(actionID string) {
 	if g.effects != nil {
 		g.held = append(g.held, g.offers)
 		g.offers = nil
-		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger, step: d.Step, private: d.Private, src: g.decisionSrc, grave: g.decisionGrave, zone: g.decisionZone}, d.Decider, d.Card, d.Trigger, id)
+		g.effects.OnChoice(effectAPI{g: g, hook: hookChoice, owner: d.Decider, card: d.Card, trigger: d.Trigger, step: d.Step, private: d.Private, src: g.decisionSrc, grave: g.decisionGrave, zone: g.decisionZone, equip: g.decisionEquip}, d.Decider, d.Card, d.Trigger, id)
 		// The triggers the answer hook raised resolve first (a hook finishes before them), and the
 		// offers they make still go ahead of the older queued ones, held meanwhile on g.held so the
 		// reveal end and the Dưới mộ marks still see them.
@@ -171,6 +174,7 @@ func (g *Game) answer(actionID string) {
 	g.decisionSrc = nil
 	g.decisionGrave = nil
 	g.decisionZone = nil
+	g.decisionEquip = nil
 }
 
 // restoreHeld puts the offers the last answer set aside back behind the ones queued since.

@@ -57,6 +57,25 @@ func (g *Game) fireEquipDestroyed(owner PlayerID, z int, equip Card) {
 	}})
 }
 
+// fireEquipAttached raises an equip's Khi gắn effect (EFX-061) once its cast resolved onto the unit
+// tu in slot target. Like fireEquipDestroyed: an effect event with the equip's zone, then the hook
+// with a Bị phá API, no source unit and the equipped unit named by Equipped. A negated cast never
+// reaches it; nothing runs after game over.
+func (g *Game) fireEquipAttached(owner PlayerID, z int, equip Card, target int, tu *Unit) {
+	ee, ok := g.effects.(EquipAttachEffects)
+	if !ok || g.over || !equip.HasTrigger(TriggerEquipAttached) || !g.effects.Handles(equip.ID) {
+		return
+	}
+	c := equip
+	g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: TriggerEquipAttached, slot: -1, zone: z, resolve: func(g *Game) {
+		if g.over {
+			return
+		}
+		g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Zone: strconv.Itoa(z), Detail: TriggerEquipAttached})
+		ee.OnEquipAttached(effectAPI{g: g, hook: hookDestroyed, owner: owner, card: c, slot: -1, trigger: TriggerEquipAttached, equip: &equipSource{owner: owner, slot: target, unit: tu}}, owner, c)
+	}})
+}
+
 // destroySpellZone is the one path that removes a spell card from p's Phép/Bẫy slot z (a zone
 // index) or from p's environment zone (z = -1): it empties the zone, emits a destroy event
 // carrying the zone, then sends the card to its owner's graveyard. Its ATK bonus goes with it,
@@ -364,6 +383,7 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 					return
 				}
 				slot.Pending, slot.EquipTo = false, target
+				g.fireEquipAttached(p, z, c, target, tu)
 			}
 		} else {
 			// The lowest free zone, attached to no unit; its lifetime starts on resolution (RUL-015).
