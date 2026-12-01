@@ -153,6 +153,26 @@ export const AttackLocked: Story = {
 	},
 };
 
+/** RUL-022: a merged slot shows the second card's edge behind the top, a "Khắc nhập" pill and says it to a screen reader. */
+export const MergedSlot: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), material: card("archer"), atk_aura: card("archer").atk, def_aura: card("archer").def },
+			{ ...unit("wolf_pup", "defense"), material: card("archer"), counters: [{ kind: "good", label: "Thiện", count: 1 }] },
+			unit("archer", "attack"),
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-merged]")).toHaveLength(2);
+		await expect(canvasElement.querySelectorAll("[data-material]")).toHaveLength(2);
+		await expect(canvas.getAllByText("Khắc nhập")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 1, Knight.*Khắc nhập: nguyên liệu Archer/)).toBeInTheDocument();
+		await expect(canvas.queryByText(/Ô 3, Archer.*Khắc nhập/)).toBeNull();
+		await expect(canvasElement.querySelector('[data-zone="2"] [data-material]')).toBeNull();
+	},
+};
+
 /** EFX-072: a unit whose attack condition is unmet shows a "Đang ngủ" pill and says so to a screen reader. */
 export const AttackAsleep: Story = {
 	args: {

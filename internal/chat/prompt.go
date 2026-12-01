@@ -74,6 +74,7 @@ var eventVerbs = map[engine.EventType]string{
 	engine.EvBuff:         "quái được cộng ATK",
 	engine.EvProtect:      "được Bất tử cứu quái",
 	engine.EvReturn:       "thu hồi về tay",
+	engine.EvMerge:        "khắc nhập",
 	engine.EvEndTurn:      "kết thúc lượt",
 	engine.EvGameOver:     "ván kết thúc",
 }
@@ -138,6 +139,10 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 		case "token":
 			verb = "mất token"
 		}
+		detail = ""
+	case e.Type == engine.EvDestroy && e.Detail == "material":
+		// The material of a merged slot leaves with its top (RUL-022).
+		verb = "mất nguyên liệu"
 		detail = ""
 	case e.Type == engine.EvChangeStance && e.Detail == "effect":
 		verb = "bị hiệu ứng chuyển sang thế Phòng thủ:"

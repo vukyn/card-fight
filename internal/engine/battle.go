@@ -182,8 +182,10 @@ func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 // token vanishes instead: it never reaches the discard and never triggers an effect.
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
-	g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
+	u := g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
+	g.announceMaterialDestroy(owner, idx, u)
 	if c.Token || c.Created {
+		g.materialToGraveyard(owner, u.Material)
 		return // a token or a created card (EFX-065) vanishes
 	}
 	g.discard[owner] = append(g.discard[owner], c)
@@ -197,6 +199,7 @@ func (g *Game) destroy(owner PlayerID, idx int) {
 		}})
 	}
 	g.raiseGraveyard(owner, c)
+	g.materialToGraveyard(owner, u.Material) // the material's own Xuống mộ comes after the top's (RUL-022)
 }
 
 // kill raises the attacker's Tiêu diệt effect when its trigger is "kill"; it resolves only if

@@ -410,6 +410,10 @@ type Unit struct {
 	// CounterView lists the unit's counters in CounterKinds order, set only on view copies
 	// (Game.side); omitted when the unit has none.
 	CounterView []UnitCounter `json:"counters,omitempty"`
+	// Material is the second card of a merged slot (RUL-022, Khắc nhập): it lies under Card, adds its
+	// printed ATK and DEF to the unit and has no effects or keywords while it is material. It belongs
+	// to the unit and leaves with it. Public, nil when the slot holds one card.
+	Material *Card `json:"material,omitempty"`
 }
 
 // CounterKind is one kind of counter a unit or a continuous spell's zone can carry; LabelEN is the

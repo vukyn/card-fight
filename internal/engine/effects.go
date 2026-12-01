@@ -264,6 +264,11 @@ type EffectAPI interface {
 	// next turn, with a lock event (EFX-046). Only inside OnChoice of a cast decision; an empty or
 	// out-of-range slot is an error and changes nothing; after game over it does nothing.
 	LockAttack(slot int) error
+	// Merge makes the owner's unit in materialSlot the material of the unit in topSlot (RUL-022,
+	// Khắc nhập): the top keeps everything, the material adds its printed ATK and DEF and its
+	// effects are off. Only inside OnChoice of a cast decision; both slots must hold a unit, differ
+	// and neither may be merged already, else an error and nothing moves.
+	Merge(topSlot, materialSlot int) error
 	// PayHP pays n HP (1-99) of the owner's as an effect's cost, with a cost event like Trả
 	// máu. It works only inside OnActivate or OnCast and only while the owner's HP is above n,
 	// so it never ends the game; anything else is an error and pays nothing.
@@ -1131,10 +1136,7 @@ func (a effectAPI) SacrificeSelf() error {
 		return fmt.Errorf("%w: the unit left slot %d", ErrBadSacrifice, a.src.slot)
 	}
 	a.src.sacrificed = true
-	c := g.sacrificeUnit(a.owner, a.src.slot)
-	if !c.Token {
-		g.toGraveyard(a.owner, c)
-	}
+	g.sacrificeToGraveyard(a.owner, a.src.slot)
 	return nil
 }
 
@@ -1151,10 +1153,7 @@ func (a effectAPI) sacrificeActivatingUnit() error {
 	case !validPlayer(a.owner) || a.slot >= len(g.fields[a.owner]) || g.fields[a.owner][a.slot] != a.unit:
 		return fmt.Errorf("%w: the unit left slot %d", ErrBadSacrifice, a.slot)
 	}
-	c := g.sacrificeUnit(a.owner, a.slot)
-	if !c.Token {
-		g.toGraveyard(a.owner, c)
-	}
+	g.sacrificeToGraveyard(a.owner, a.slot)
 	return nil
 }
 
@@ -1173,10 +1172,7 @@ func (a effectAPI) Sacrifice(slot int) (int, error) {
 	case g.fields[a.owner][slot] == nil:
 		return 0, fmt.Errorf("%w: slot %d is empty", ErrBadSacrifice, slot)
 	}
-	c := g.sacrificeUnit(a.owner, slot)
-	if !c.Token {
-		g.toGraveyard(a.owner, c)
-	}
+	c := g.sacrificeToGraveyard(a.owner, slot)
 	return c.DEF, nil
 }
 
@@ -1192,6 +1188,7 @@ type FieldUnit struct {
 	AttackLocked bool
 	EffectImmune bool // an equip keeps it from effect destroys (EFX-055)
 	Equipped     bool // an equip is attached to it (EFX-059)
+	Merged       bool // the unit holds a material card (RUL-022)
 }
 
 func (a effectAPI) OwnField() []FieldUnit { return a.fieldUnits(a.owner) }
@@ -1210,7 +1207,7 @@ func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
 			if u.Card.Token {
 				faction = ""
 			}
-			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u), EffectImmune: a.g.effectImmune(p, slot), Equipped: a.g.equipped(p, slot)})
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u), EffectImmune: a.g.effectImmune(p, slot), Equipped: a.g.equipped(p, slot), Merged: u.Material != nil})
 		}
 	}
 	return out
@@ -1357,7 +1354,7 @@ func (g *Game) atkAura(p PlayerID, slot int) int {
 		}
 		total = min(total, MaxATK)
 	}
-	return min(total+g.spellBonus(p, slot), MaxATK)
+	return min(total+g.spellBonus(p, slot)+g.materialATK(p, slot), MaxATK)
 }
 
 // grantsFor sums the targeted grants (EFX-056) every other aura source on p's field gives the
@@ -1447,12 +1444,13 @@ func (g *Game) effectiveDEF(p PlayerID, slot int) int {
 }
 
 // defAura is the continuous DEF the unit in slot gives itself through its on_field SelfDEF (RUL-020).
+// The material's printed DEF (RUL-022) is part of it, so battle, views and Mực nước agree.
 func (g *Game) defAura(p PlayerID, slot int) int {
 	b, ok := g.fieldBonus(p, slot)
 	if !ok {
-		return 0
+		return g.materialDEF(p, slot)
 	}
-	return max(b.SelfDEF, 0)
+	return max(b.SelfDEF, 0) + g.materialDEF(p, slot)
 }
 
 // equipped reports whether an equip is attached to p's unit in slot.

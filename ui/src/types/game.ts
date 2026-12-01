@@ -174,6 +174,8 @@ export interface Unit {
   attack_locked?: boolean;
   /** EFX-072: the card's `attack_needs` is unmet now, so it cannot attack ("Đang ngủ"). */
   attack_asleep?: boolean;
+  /** The second card of a merged slot (RUL-022, Khắc nhập): public, its printed ATK/DEF are inside `atk_aura` / `def_aura`, its effects are off. Absent when the slot holds one card. */
+  material?: Card;
 }
 
 export interface SideView {

@@ -148,10 +148,12 @@ func (g *Game) insertInHand(p PlayerID, c Card) int {
 // which only the owner sees (ViewEvents).
 func (g *Game) returnToHand(p PlayerID, slot int) {
 	c := g.fields[p][slot].Card
+	mat := g.fields[p][slot].Material
 	g.leaveField(p, slot, func() {
 		// The index is drawn after the slot empties and before the insert; the rest of the hand
 		// keeps its order.
 		handIdx := g.insertInHand(p, c)
 		g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, HandIdx: &handIdx})
+		g.materialHome(p, slot, mat, RecallHand)
 	}, nil)
 }

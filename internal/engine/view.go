@@ -107,6 +107,10 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 			c.AttackAsleep = g.attackAsleep(p, i)
 			c.Counters = nil
 			c.CounterView = counterViews(u.Counters)
+			if u.Material != nil {
+				m := *u.Material
+				c.Material = &m
+			}
 			s.Field[i] = &c
 		}
 	}
@@ -220,6 +224,11 @@ func stripSide(s SideView) SideView {
 		if u != nil {
 			c := *u
 			c.Card.Printing = ""
+			if c.Material != nil {
+				m := *c.Material
+				m.Printing = ""
+				c.Material = &m
+			}
 			c.CounterView = slices.Clone(c.CounterView)
 			s.Field[i] = &c
 		}

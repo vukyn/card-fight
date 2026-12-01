@@ -317,6 +317,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
 	const equips = side.spells.flatMap((zone) => (zone && zone.equip_to === cursor.idx ? [zone.card.name] : []));
 	if (equips.length > 0) parts.push(`Trang bị: ${equips.join(", ")}`);
+	if (unit.material) parts.push(`Nguyên liệu: ${unit.material.name} (ATK ${unit.material.atk} / DEF ${unit.material.def})`);
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
 	if (unit.attack_locked) parts.push("Bị trói: không tấn công được cho đến khi lượt của chủ nó kết thúc");
 	if (unit.attack_asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");

@@ -197,6 +197,8 @@ const config = defineConfig({
 					immune: { bg: { value: "#1e3a8a" }, fg: { value: "#dbeafe" } },
 					// "Đang ngủ": the unit's attack condition is unmet (EFX-072); a night lilac.
 					asleep: { bg: { value: "#4c1d95" }, fg: { value: "#ede9fe" } },
+					// "Khắc nhập": the unit holds a material card (RUL-022); a bamboo green.
+					merged: { bg: { value: "#3f6212" }, fg: { value: "#ecfccb" } },
 					ward: { bg: { value: "#134e4a" }, fg: { value: "#ccfbf1" } },
 				},
 				// The Mực nước marker on the table (RUL-020): a deep sea fill with sky-blue pips, lit up to the level.
