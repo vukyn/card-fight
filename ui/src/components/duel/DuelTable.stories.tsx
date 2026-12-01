@@ -228,6 +228,32 @@ export const EquipGrantsTaunt: Story = {
 	},
 };
 
+function flyingChip(canvasElement: HTMLElement): HTMLElement | null {
+	const panel = within(canvasElement).getByRole("complementary", { name: "Bảng bên phải" });
+	return panel.querySelector<HTMLElement>('[data-size="detail"] [data-keyword="flying"]');
+}
+
+/** Claude's first unit has no printed Bay; an attached equip grants it (EFX-061): the field detail shows the Bay chip. */
+export const EquipGrantsFlying: Story = {
+	args: {
+		...fromScenario(main1),
+		keywords: KEYWORDS,
+		view: {
+			...main1.view,
+			opponent: {
+				...main1.view.opponent,
+				field: withSlot(main1.view.opponent.field, 0, { ...(main1.view.opponent.field[0] as Unit), flying_granted: true }),
+				spells: [{ card: { ...card("iron_sword"), name: "Wings", text: "Quái được gắn có Bay.", equip: { flying: true } }, equip_to: 0 }, null, null],
+			},
+		},
+		cursor: { row: "oppField", idx: 0 },
+		viewing: true,
+	},
+	play: async ({ canvasElement }) => {
+		await expect(flyingChip(canvasElement)).not.toBeNull();
+	},
+};
+
 /** The same equip in your hand grants nothing yet: no Khiêu khích chip. */
 export const EquipTauntInHand: Story = {
 	args: {

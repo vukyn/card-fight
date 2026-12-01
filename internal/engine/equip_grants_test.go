@@ -123,3 +123,36 @@ func TestEquipFlyingGrantedInViews(t *testing.T) {
 		t.Fatal("printed Bay flagged as granted")
 	}
 }
+
+func TestEquipDEFStacksWithSelfDEFAndMaterial(t *testing.T) {
+	g := waterGame(t)
+	son := wUnit("son", 2)
+	son.Card.Effects = []Effect{{Trigger: TriggerOnField}}
+	son.Material = &Card{ID: "mat", Name: "Mat", DEF: 3}
+	g.setField(0, son)
+	g.water = 4
+	g.equipOn(0, 0, 0, defEquip(2))
+	// printed 2 + self_def 4 + material 3 + equip 2.
+	if got := g.effectiveDEF(0, 0); got != 11 {
+		t.Fatalf("def %d, want 11", got)
+	}
+	if v := g.View(0).Me.Field[0]; v.DEFAura != 9 {
+		t.Fatalf("def_aura %d, want 9", v.DEFAura)
+	}
+	g.equipOn(0, 1, 0, defEquip(9))
+	g.water = 5
+	g.fields[0][0].Card.DEF = 80
+	if got := g.effectiveDEF(0, 0); got != MaxDEF {
+		t.Fatalf("capped def %d, want %d", got, MaxDEF)
+	}
+}
+
+func TestEquipDEFKeepsUnitAboveRisingWater(t *testing.T) {
+	g := waterGame(t)
+	g.setField(0, wUnit("bare", 1), wUnit("worn", 1))
+	g.equipOn(0, 0, 1, defEquip(2))
+	g.raiseWater(3, waterSource, 0)
+	if got := fieldIDs(g, 0); !reflect.DeepEqual(got, []string{"-", "worn", "-"}) {
+		t.Fatalf("field %v", got)
+	}
+}

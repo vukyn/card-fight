@@ -918,7 +918,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		// with an effect may leave out its ATK; without one it needs a grant.
 		isTrue := func(b *bool) bool { return b != nil && *b }
 		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && c.Equip.DEF == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.Flying) && !isTrue(c.Equip.ImmuneEffectDestroy))) {
-			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}", f, c.ID)
+			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}", f, c.ID)
 		}
 		if c.Equip == nil {
 			return nil

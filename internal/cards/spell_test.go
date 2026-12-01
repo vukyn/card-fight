@@ -252,9 +252,9 @@ func TestEquipGrantsLoaded(t *testing.T) {
 
 func TestEquipGrantsValidated(t *testing.T) {
 	cases := map[string]string{
-		"    equip: {}\n":                           "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}",
-		"    equip: {taunt: false}\n":               "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}",
-		"    equip: {faction: knight}\n":            "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}",
+		"    equip: {}\n":                           "needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}",
+		"    equip: {taunt: false}\n":               "needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}",
+		"    equip: {faction: knight}\n":            "needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}",
 		"    equip: {undying: 0}\n":                 "equip.undying 0 out of range 1-9",
 		"    equip: {undying: 10}\n":                "equip.undying 10 out of range 1-9",
 		"    equip: {undying: 1, faction: elves}\n": `equip.faction "elves" is not a known faction`,
@@ -300,7 +300,7 @@ func TestEquipImmuneLoaded(t *testing.T) {
 func TestEquipNeedsAGrant(t *testing.T) {
 	for _, data := range []string{"    equip: {}\n", "    equip: {taunt: false}\n", "    equip: {faction: knight}\n", "    equip: {immune_effect_destroy: false}\n"} {
 		_, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", data, textLine)))
-		if err == nil || !strings.Contains(err.Error(), "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}") {
+		if err == nil || !strings.Contains(err.Error(), "needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}") {
 			t.Errorf("%q: err = %v", data, err)
 		}
 	}

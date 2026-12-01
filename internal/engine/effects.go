@@ -448,7 +448,7 @@ type AttackSide struct {
 	Slot              int
 	ID, Name, Faction string
 	ATK               int
-	// Flying is the card's Bay (EFX-064); a trap reads it on the attacker.
+	// Flying is the unit's effective Bay, an equip's grant included (EFX-064, EFX-061); a trap reads it on the attacker.
 	Flying bool
 }
 

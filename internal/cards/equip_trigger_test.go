@@ -37,7 +37,7 @@ func TestEquipTriggerValidated(t *testing.T) {
 	onEquip := `is an equip spell and its effects may only use trigger "equip_destroyed"`
 	forEquips := `trigger "equip_destroyed" is for equips only`
 	for name, tc := range map[string]struct{ yml, want string }{
-		"no effect, no grant":   {fieldSpell("equip", forestEquip, textLine), "needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}"},
+		"no effect, no grant":   {fieldSpell("equip", forestEquip, textLine), "needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}"},
 		"destroyed on an equip": {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "destroyed", 1)), onEquip + `, not "destroyed"`},
 		// EFX-053: a cast effect on an equip used to read "trigger cast is for equips only".
 		"cast on an equip":  {fieldSpell("equip", forestEquip, textLine+strings.Replace(equipTriggerLines, "equip_destroyed", "cast", 1)), onEquip + `, not "cast"`},
