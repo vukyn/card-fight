@@ -121,11 +121,11 @@ export const TagLineShown: Story = {
 	},
 };
 
-/** Without the catalogue the tag id shows, and an untagged card has no line. */
+/** Without the catalogue the line is skipped: a raw tag id is never printed. */
 export const TagLineWithoutCatalogue: Story = {
 	args: { card: { ...card("goblin_scout"), tags: ["offering"] }, art: cardArt(CATALOG, card("goblin_scout")) },
 	play: async ({ canvasElement }) => {
-		await expect(canvasElement.querySelector("[data-tags]")?.textContent).toBe("Nhóm: offering");
+		await expect(canvasElement.querySelector("[data-tags]")).toBeNull();
 	},
 };
 

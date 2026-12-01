@@ -22,7 +22,7 @@ export interface CardDetailProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the `Phe` line; without it the id shows. */
 	factions?: Faction[];
-	/** Tag catalogue for the `Nhóm` line; without it the ids show. */
+	/** Tag catalogue for the `Nhóm` line; without it the line is skipped. */
 	tags?: Tag[];
 }
 

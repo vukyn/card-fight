@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { CATALOG } from "@/fixtures/cards";
 import { KEYWORDS } from "@/fixtures/keywords";
+import { TAGS } from "@/fixtures/tags";
 import { PACK_BASE } from "@/fixtures/packs";
 import type { PackPull } from "@/types";
 import type { OpeningState } from "@/utils";
@@ -22,6 +23,35 @@ const state = (step: OpeningState["step"], flipped = PULLS.map(() => false), cur
 	flipped: step === "ready" || step === "tearing" ? [] : flipped,
 	cursor,
 });
+
+/** A pulled Lễ vật card names its tag in the detail, by label and never by id. */
+export const OverviewTag: Story = {
+	args: {
+		initialState: state("overview", PULLS.map(() => true)),
+		tags: TAGS,
+		catalog: { ...CATALOG, goblin_scout: { ...CATALOG.goblin_scout, tags: ["offering"] } },
+	},
+	play: async ({ canvasElement }) => {
+		const line = await waitFor(() => {
+			const found = canvasElement.querySelector('[data-part="detail"] [data-tags]');
+			expect(found).not.toBeNull();
+			return found as HTMLElement;
+		});
+		await expect(line).toHaveTextContent("Nhóm: Lễ vật");
+	},
+};
+
+/** Without the tag catalogue the detail skips the line instead of printing the id. */
+export const OverviewTagWithoutCatalogue: Story = {
+	args: {
+		initialState: state("overview", PULLS.map(() => true)),
+		catalog: { ...CATALOG, goblin_scout: { ...CATALOG.goblin_scout, tags: ["offering"] } },
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(canvasElement.querySelector('[data-part="detail"]')).toBeVisible(), { timeout: 4000 });
+		await expect(canvasElement.querySelector("[data-tags]")).toBeNull();
+	},
+};
 
 const onBack = fn();
 const open = fn(async (id: string) => {
