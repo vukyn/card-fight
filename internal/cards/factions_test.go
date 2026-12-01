@@ -71,6 +71,7 @@ func TestFactionLoaded(t *testing.T) {
 		"divine_crossbow": "lac_hong", "golden_turtle": "lac_hong", "an_duong_vuong": "lac_hong", "alchemy_furnace": "tay_du",
 		// the trap aftermath cards (EFX-070) and the first Cổ Tích cards
 		"spider_web": "tay_du", "brick_house_pig": "fairy_tale", "brick_wall": "fairy_tale", "cursed_spindle": "fairy_tale",
+		"lac_long_quan": "lac_hong", // the card-level sacrifice weight (RUL-019)
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

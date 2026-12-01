@@ -31,8 +31,14 @@ export function conditionLabel(id: string, keywords: Keyword[] | undefined): str
 	return known?.label ?? FALLBACK_CONDITION[id] ?? id;
 }
 
+/** A card-level sacrifice weight (RUL-019): the matched monster in each text language, and what it counts. */
+export type CostWeight = { vi: string; en: string; weight: number };
+
 /** One cost part: `presence` carries its already formatted condition text, the others an amount. */
-export type CostPart = { id: "presence"; text: string } | { id: "sacrifice"; amount: number; match?: string; all?: string[] } | { id: "blood"; amount: number };
+export type CostPart =
+	| { id: "presence"; text: string }
+	| { id: "sacrifice"; amount: number; match?: string; all?: string[]; weight?: CostWeight }
+	| { id: "blood"; amount: number };
 
 type Match = { name?: string; contains?: string; faction?: string };
 
@@ -42,6 +48,14 @@ function matchText(match: Match | undefined, factions?: Faction[]): string | und
 	if (match?.contains) return `tên có "${match.contains}"`;
 	if (match?.faction) return `Phe ${factionLabel(match.faction, factions)}`;
 	return undefined;
+}
+
+/** The monster a sacrifice weight names, Vietnamese and English: `quái "X"` / `a "X" monster`, and the name-part and faction forms. */
+function weightText(match: Match, factions?: Faction[]): Pick<CostWeight, "vi" | "en"> {
+	if (match.name) return { vi: `quái "${match.name}"`, en: `a "${match.name}" monster` };
+	if (match.contains) return { vi: `quái tên có "${match.contains}"`, en: `a monster with "${match.contains}" in its name` };
+	const label = factionLabel(match.faction ?? "", factions);
+	return { vi: `quái Phe ${label}`, en: `a ${label} faction monster` };
 }
 
 /** The cost parts of a card, in display order: presence first, then sacrifice, then blood. */
@@ -56,15 +70,24 @@ export function costParts(card: Card, factions?: Faction[]): CostPart[] {
 		parts.push({ id: "sacrifice", amount: all.length, all: all.map((req) => matchText(req, factions) ?? "") });
 	} else if (card.cost?.sacrifice) {
 		const text = matchText(card.cost.sacrifice_match, factions);
-		parts.push({ id: "sacrifice", amount: card.cost.sacrifice, ...(text && { match: text }) });
+		const sw = card.cost.sacrifice_weight;
+		const weight = sw && { ...weightText(sw.match, factions), weight: sw.weight };
+		parts.push({ id: "sacrifice", amount: card.cost.sacrifice, ...(text && { match: text }), ...(weight && { weight }) });
 	}
 	if (card.cost?.hp) parts.push({ id: "blood", amount: card.cost.hp });
 	return parts;
 }
 
-/** The text after a cost keyword: `(2)` for an amount (`(1 "Goblin")` when sacrifice names its victims), the condition for presence. */
-export function costSuffix(part: CostPart): string {
+/**
+ * The text after a cost keyword: `(2)` for an amount (`(1 "Goblin")` when sacrifice names its victims), the condition for presence,
+ * and `(2; quái Phe X tính 2)` for a card-level sacrifice weight (RUL-019), in English when `label` is the English keyword label.
+ */
+export function costSuffix(part: CostPart, label?: string): string {
 	if (part.id === "presence") return part.text;
+	if (part.id === "sacrifice" && part.weight) {
+		const { vi, en, weight } = part.weight;
+		return label === "Sacrifice" ? `(${part.amount}; ${en} counts ${weight})` : `(${part.amount}; ${vi} tính ${weight})`;
+	}
 	if (part.id === "sacrifice" && part.all) return `(${part.all.map((text) => `1 ${text}`).join(" + ")})`;
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
@@ -117,7 +140,14 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 	const lines: string[] = [];
 	const parts = costParts(card, factions);
 	if (parts.length > 0) {
-		lines.push(parts.map((part) => `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`).join(" · "));
+		lines.push(
+			parts
+				.map((part) => {
+					const label = keywordLabel(part.id, keywords);
+					return `${label} ${costSuffix(part, label)}`;
+				})
+				.join(" · "),
+		);
 	}
 	lines.push(...flagLines(card, keywords, factions).map((flag) => flag.text));
 	if (card.self_destruct && card.self_destruct.length > 0) {

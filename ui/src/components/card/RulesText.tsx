@@ -28,12 +28,12 @@ export function RulesText({ card, keywords, factions, tone = "dark" }: RulesText
 
 	for (const part of parts) {
 		const keyword = find(part.id);
-		// A long condition (Hiện diện, a named Hiến tế) stays outside the no-wrap chip so it can wrap.
-		if (part.id === "presence" || (part.id === "sacrifice" && part.all)) {
+		// A long condition (Hiện diện, a named or weighted Hiến tế) stays outside the no-wrap chip so it can wrap.
+		if (part.id === "presence" || (part.id === "sacrifice" && (part.all || part.weight))) {
 			const label = keywordLabel(part.id, keywords);
 			items.push(
 				<>
-					{keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label} {costSuffix(part)}
+					{keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label} {costSuffix(part, label)}
 				</>,
 			);
 			continue;

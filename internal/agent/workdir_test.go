@@ -1245,3 +1245,22 @@ func TestPromptTurnTimeout(t *testing.T) {
 		t.Error("limit 0 still mentions the time limit")
 	}
 }
+
+// TestPromptCardSacrificeWeight: the card-level sacrifice weight (RUL-019) is explained, and the
+// listed summons already include the cheaper sets.
+func TestPromptCardSacrificeWeight(t *testing.T) {
+	m := newTestMatch(t, "m-card-sacrifice-weight")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Lac Long Quan", "`cost` with `sacrifice_weight`", "for that card only", "already include the cheaper sets"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

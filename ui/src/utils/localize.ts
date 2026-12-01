@@ -63,8 +63,16 @@ function localizeCost(cost: NonNullable<Card["cost"]>, ctx: LocaleContext): NonN
 	const presence = cost.presence && localizeNamePart(cost.presence, ctx);
 	const match = cost.sacrifice_match && localizeNamePart(cost.sacrifice_match, ctx);
 	const all = cost.sacrifice_all && mapSame(cost.sacrifice_all, (part) => localizeNamePart(part, ctx));
-	if (presence === cost.presence && match === cost.sacrifice_match && all === cost.sacrifice_all) return cost;
-	return { ...cost, ...(presence && { presence }), ...(match && { sacrifice_match: match }), ...(all && { sacrifice_all: all }) };
+	const weightMatch = cost.sacrifice_weight && localizeNamePart(cost.sacrifice_weight.match, ctx);
+	const weight = weightMatch && weightMatch !== cost.sacrifice_weight?.match ? { ...cost.sacrifice_weight!, match: weightMatch } : cost.sacrifice_weight;
+	if (presence === cost.presence && match === cost.sacrifice_match && all === cost.sacrifice_all && weight === cost.sacrifice_weight) return cost;
+	return {
+		...cost,
+		...(presence && { presence }),
+		...(match && { sacrifice_match: match }),
+		...(all && { sacrifice_all: all }),
+		...(weight && { sacrifice_weight: weight }),
+	};
 }
 
 /**
