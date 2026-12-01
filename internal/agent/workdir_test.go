@@ -1264,3 +1264,28 @@ func TestPromptCardSacrificeWeight(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptOpeningAndDefense: RUL-026 (a won battle against a Defense monster deals no HP damage,
+// and the rule overrides older lessons), RUL-028 (four opening cards) and RUL-027 (opening redraw).
+func TestPromptOpeningAndDefense(t *testing.T) {
+	m := newTestMatch(t, "m-opening")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"deals **no** HP damage", "overrides any older lesson", "draws **4** cards",
+		"opening redraw", "`redraw`", "`keep`", "at the same time", "brick",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	if strings.Contains(string(md), "even when the defender is in Defense") {
+		t.Error("CLAUDE.md still says a win over Defense damages the owner")
+	}
+}
