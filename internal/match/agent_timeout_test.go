@@ -447,8 +447,8 @@ func TestAgentTurnTimeoutDiscardsInEndPhase(t *testing.T) {
 }
 
 // TestAgentCoinTossTimesOut: the agent won the coin toss; its order choice is timed like a turn,
-// and on expiry the match plays order:first for it with reason timeout. Turn 1 then arms a
-// fresh turn clock.
+// and on expiry the match plays order:first for it with reason timeout. The opening step
+// (RUL-027) then arms a fresh clock for the agent's opening answer.
 func TestAgentCoinTossTimesOut(t *testing.T) {
 	rs := bigHandRules()
 	decks := twigDecks(rs, nil, nil)
@@ -483,7 +483,7 @@ func TestAgentCoinTossTimesOut(t *testing.T) {
 		t.Fatalf("after the order: current %d turn %d", p, turn)
 	}
 	if tm := oneAgentTimer(t, c); tm == toss {
-		t.Fatal("turn 1 did not arm its own clock")
+		t.Fatal("the opening step did not arm its own clock")
 	}
 }
 

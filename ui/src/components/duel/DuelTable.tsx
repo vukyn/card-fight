@@ -789,6 +789,10 @@ function TableHint({
 	} else if (!myMove && agentStatus === "stopped") {
 		strong = true;
 		content = "Agent đã dừng — khởi động lại ở panel bên phải";
+	} else if (view.opening?.decided && !view.opening.opponent_decided) {
+		// The opening redraw (RUL-027): you answered, Claude has not; the hint names no card.
+		hint = "deciding";
+		content = "Claude đang cân nhắc đổi bài…";
 	} else if (decision && decision.decider !== view.you) {
 		hint = "deciding";
 		// A trap window names no card: whether Claude holds a trap at all stays hidden.

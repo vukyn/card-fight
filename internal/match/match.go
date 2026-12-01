@@ -28,10 +28,19 @@ type Entry struct {
 	Reason string `json:"reason,omitempty"`
 	raw    string
 	forced []engine.Card // cards a set: reason masks despite a public copy, while still face down (AGT-013)
+	// sealed marks an opening answer given while the other seat is still deciding (RUL-027): only
+	// the seat that played it reads its reason until the step resolves. held keeps the human-facing
+	// reason of a sealed agent answer, whose Reason stays empty until then.
+	sealed bool
+	held   string
 }
 
-// seatReason is the reason p reads for e: the agent reads its own reasons as written.
+// seatReason is the reason p reads for e: the agent reads its own reasons as written, and a sealed
+// opening answer's reason reaches only the seat that gave it.
 func (m *Match) seatReason(p engine.PlayerID, e Entry) string {
+	if e.sealed && e.Player != p {
+		return ""
+	}
 	if p == m.Agent && e.raw != "" {
 		return e.raw
 	}
@@ -126,7 +135,8 @@ type Match struct {
 	lessons  bool // submit_lessons saved this match's lessons (AGT-005)
 
 	agentCount int         // agent panel items published so far
-	agentItems []agentItem // published items that still hide a name (AGT-013)
+	agentItems []agentItem // published items that still hide a name (AGT-013) or are sealed (RUL-027)
+	sealed     []int       // indexes in entries of the sealed opening answers (RUL-027)
 
 	namesVI map[string]string // id -> Vietnamese name, masked like the English one (SetNamesVI)
 
@@ -182,14 +192,26 @@ func (m *Match) DecisionDeadline(p engine.PlayerID) time.Time {
 }
 
 // humanTrapWindowLocked reports whether a decision decided by the human is open (a trap response
-// window or, since EFX-040, any effect's decision).
+// window or, since EFX-040, any effect's decision), or the human still owes its opening answer
+// (RUL-027).
 func (m *Match) humanTrapWindowLocked() bool {
 	if _, over := m.g.Winner(); over || m.closed {
 		return false
 	}
-	d := m.g.View(m.Human).Decision
-	return d != nil && d.Decider == m.Human
+	v := m.g.View(m.Human)
+	if v.Opening != nil {
+		return !v.Opening.Decided
+	}
+	return v.Decision != nil && v.Decision.Decider == m.Human
 }
+
+// openingLocked reports whether the opening redraw step is under way (RUL-027).
+func (m *Match) openingLocked() bool {
+	return m.g.Phase() == engine.PhaseSetup && m.g.View(m.Human).Opening != nil
+}
+
+// openingKeep is the opening answer a timeout plays (RUL-027).
+const openingKeep = "keep"
 
 // timeoutAnswer is the option a timed-out decision takes (EFX-040, owner decision 2026-11-28):
 // skip when it is offered, else the first option; "" when there is none.
@@ -249,19 +271,23 @@ func (m *Match) trapTimeout(key int) {
 		m.mu.Unlock()
 		return
 	}
-	id := timeoutAnswer(m.g.View(m.Human).Decision.Options)
-	if id == "" {
-		m.mu.Unlock()
-		return
+	action := openingKeep // the opening answer (RUL-027)
+	if d := m.g.View(m.Human).Decision; d != nil {
+		id := timeoutAnswer(d.Options)
+		if id == "" {
+			m.mu.Unlock()
+			return
+		}
+		action = "choose:" + id
 	}
-	r, err := m.playLocked(m.Human, "choose:"+id, trapTimeoutReason)
+	r, err := m.playLocked(m.Human, action, trapTimeoutReason)
 	var rs []played
 	if err == nil {
 		rs = m.catchUpLocked()
 	}
 	m.mu.Unlock()
 	if err != nil {
-		m.logger.Error("decision timeout: apply answer", "match", m.ID, "seat", int(m.Human), "answer", id, "err", err)
+		m.logger.Error("decision timeout: apply answer", "match", m.ID, "seat", int(m.Human), "answer", action, "err", err)
 		return
 	}
 	if _, err := r.finish(); err != nil {
@@ -340,6 +366,9 @@ func (m *Match) Close() error {
 
 func (m *Match) writeLocked(es []Entry) error {
 	for _, e := range es {
+		if e.sealed && e.held != "" {
+			e.Reason = e.held // log.jsonl is server-side: it keeps a sealed answer's reason (RUL-027)
+		}
 		b, err := json.Marshal(e)
 		if err != nil {
 			return err
@@ -448,10 +477,23 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 			es[0].raw = reason
 			es[0].forced = set
 		}
+		// An opening answer given while the other seat still decides is sealed (RUL-027): the other
+		// seat learns only that an answer was made until the step resolves.
+		if es[0].Type == engine.EvOpeningChoice && m.openingLocked() {
+			es[0].sealed = true
+			if p == m.Agent {
+				if es[0].raw == "" {
+					es[0].raw = reason
+				}
+				es[0].held, es[0].Reason = es[0].Reason, ""
+			}
+			m.sealed = append(m.sealed, len(m.entries))
+		}
 	}
 	m.entries = append(m.entries, es...)
 	r := played{es: es, werr: m.writeLocked(es)}
 	m.broadcastLocked(Update{Kind: "entries", Entries: append([]Entry(nil), es...)})
+	m.unsealLocked()
 	m.remaskLocked()
 	m.notifyLocked()
 	m.syncTrapTimerLocked(es)
@@ -462,6 +504,25 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 	}
 	r.entryCbs = slices.Clone(m.onEntries)
 	return r, nil
+}
+
+// unsealLocked opens the sealed opening answers once the opening step has resolved (RUL-027): the
+// agent's reason goes out to the human as an entry_patch, and the backlog is patched like a re-mask.
+func (m *Match) unsealLocked() {
+	if len(m.sealed) == 0 || m.openingLocked() {
+		return
+	}
+	for _, i := range m.sealed {
+		e := &m.entries[i]
+		e.sealed = false
+		if e.held == "" {
+			continue
+		}
+		e.Reason, e.held = e.held, ""
+		m.patchBacklogEntryLocked(e.Seq, e.Reason)
+		m.broadcastLocked(Update{Kind: "entry_patch", Entries: []Entry{{Event: e.Event, Reason: e.Reason}}})
+	}
+	m.sealed = nil
 }
 
 // finish runs the callbacks of a play, without the match lock, and returns its result.
@@ -518,9 +579,10 @@ func (m *Match) WaitForTurn(ctx context.Context, p engine.PlayerID, maxWait time
 			m.mu.Unlock()
 			return ti, nil
 		}
-		// Actor, not Current: a seat that must answer a decision acts during the
-		// opponent's turn, and the turn player waits until it does.
-		if m.g.Actor() == p {
+		// CanAct, not Current: a seat that must answer a decision acts during the
+		// opponent's turn, and the turn player waits until it does. In the opening step
+		// (RUL-027) both undecided seats may act at once.
+		if m.g.CanAct(p) {
 			ti := m.infoLocked(p, "your_turn")
 			m.mu.Unlock()
 			return ti, nil
@@ -632,7 +694,16 @@ type agentItem struct {
 	index  int
 	render func(mask func(string) string) any
 	forced []engine.Card // the card a set: tool_use sets, masked despite a public copy (AGT-014)
+	sealed bool          // published during the opening step: shown as openingSealItem until it resolves (RUL-027)
 }
+
+// OpeningSealText is the text the human's agent panel shows for an item the agent published during
+// the opening step (RUL-027): its thinking and its play name its redraw or keep, which the human may
+// learn only once both have answered. The item is patched (agent_patch) when the step resolves.
+const OpeningSealText = "[Claude đang chọn ở bước mở màn]"
+
+// openingSealItem is the panel item shown in place of a sealed one (kind text, as the agent stream's).
+var openingSealItem = marshalItem(map[string]string{"kind": "text", "text": OpeningSealText})
 
 // SetCard names the card a set: tool_use sets face down (AGT-014): its id (the play's card guard)
 // or, with no id, its index in the agent's hand. Hand < 0 and no id names nothing.
@@ -671,6 +742,12 @@ func (m *Match) PublishAgentMasked(render func(mask func(string) string) any, se
 	var forced []engine.Card
 	for _, s := range set {
 		forced = append(forced, m.resolveSetLocked(s)...)
+	}
+	if m.openingLocked() {
+		m.agentItems = append(m.agentItems, agentItem{upd: len(m.updates), index: m.agentCount, render: render, forced: forced, sealed: true})
+		m.agentCount++
+		m.broadcastLocked(Update{Kind: "agent", Agent: openingSealItem})
+		return
 	}
 	mask := m.currentMaskLocked()
 	b := marshalItem(render(func(s string) string { return mask(s, forced) }))

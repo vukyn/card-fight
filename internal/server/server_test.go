@@ -163,12 +163,19 @@ func createMatch(t *testing.T, ts *httptest.Server) (int, string) {
 	return code, id
 }
 
-// startMatch plays order:first for the coin-toss winner of a match still in setup.
+// startMatch plays order:first for the coin-toss winner of a match still in setup, then keep
+// for both players in the opening step (RUL-027), so the match is in turn 1.
 func startMatch(t *testing.T, m *match.Match) {
 	t.Helper()
 	v, _ := m.View(humanSeat)
 	if _, err := m.Play(v.Actor, "order:first", "go first"); err != nil {
 		t.Fatal(err)
+	}
+	for range 2 {
+		v, _ = m.View(humanSeat)
+		if _, err := m.Play(v.Actor, "keep", ""); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 
@@ -187,7 +194,8 @@ func postMatch(t *testing.T, ts *httptest.Server, body string) (int, string, str
 	return resp.StatusCode, out.ID, out.Error
 }
 
-// finish plays end_turn for whoever is current until the match is over.
+// finish plays end_turn for whoever must act until the match is over (order:first and keep
+// while the match opens).
 func finish(t *testing.T, m *match.Match) {
 	t.Helper()
 	for i := 0; i < 200; i++ {
@@ -196,13 +204,13 @@ func finish(t *testing.T, m *match.Match) {
 			return
 		}
 		id := "end_turn"
-		_, legal := m.View(v.Current)
+		_, legal := m.View(v.Actor)
 		for _, a := range legal {
-			if a.ID == "discard:0" || a.ID == "order:first" {
+			if a.ID == "discard:0" || a.ID == "order:first" || a.ID == "keep" {
 				id = a.ID
 			}
 		}
-		if _, err := m.Play(v.Current, id, ""); err != nil {
+		if _, err := m.Play(v.Actor, id, ""); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -385,7 +393,7 @@ func TestWSSnapshotOnConnect(t *testing.T) {
 	}
 	var v engine.PlayerView
 	json.Unmarshal(m["view"], &v)
-	if len(v.Me.Hand) != 3 {
+	if len(v.Me.Hand) != 4 {
 		t.Fatalf("hand = %d", len(v.Me.Hand))
 	}
 	var legal []engine.Action

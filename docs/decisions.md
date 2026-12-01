@@ -184,6 +184,17 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-026`, `RUL-027`, `RUL-028`
+
+**A battle won against a Defense monster deals no HP damage, the opening hand is four cards, and both players may redraw it once at the start (closed 2026-12-01, one PR, spec `docs/superpowers/specs/2026-12-01-opening-hand-design.md`).**
+
+- **`RUL-026`.** `resolveBattle` skips `damage(opp, diff)` only when the target is in Defense; the monster is still destroyed (Bất tử, wards, every effect as before) and an Attack-stance target keeps today's damage. When the DEF is higher the attacker's owner still loses `DEF − ATK` (owner decision). Elf Archer, Cavalier, Erlang Shen and Huntsman (−DEF on attack) now only help kill (`docs/card-design.md`).
+- **`RUL-028`.** `DefaultRuleset.StartHand` is 4. Seeded tests that relied on the old deal pin `StartHand: 3` in their own Ruleset.
+- **`RUL-027`.** After `order` the game stays in `PhaseSetup` in an opening step. Each undecided player has exactly `redraw` and `keep` (type `opening`) through `Apply`; an answer emits `opening_choice` {player} (no detail). When both have answered the engine resolves them first player first: a redraw returns the whole hand to the deck, shuffles with `g.rng`, draws the same number and emits `redraw`. Then turn 1 starts. `Game.CanAct(p)` replaces `Actor()` for waits and `Apply`; views carry `opening {decided, opponent_decided}`. Timeouts play `keep` (human 45 s, agent only with `-agent-turn-timeout`). `enginetest.Start` plays `keep` for both.
+- **Owner answers 2026-12-01.** One PR for the three; `agent/lessons.md` is not edited and the prompt states the new Defense rule and that it overrides older lessons; the redraw is simultaneous; the dialog has two buttons.
+- **Controller rulings.** Resolution is first player first whatever the answer order; the choice stays hidden until both have answered and the reasons are revealed after (the agent panel shows the placeholder `[Claude đang chọn đổi bài]` during the step, `entry_patch` / `agent_patch` after); `enginetest.Start` plays `keep` for both.
+- **Replay note.** A seed's RNG order changes from the first redraw on; the deal itself differs only in size.
+
 ## `RUL-019`
 
 **A monster's own Hiến tế cost can make some of its owner's monsters count more than 1 sacrifice, for that card only; Lac Long Quan ships with it (closed 2026-12-01).**

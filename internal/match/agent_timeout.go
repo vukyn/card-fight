@@ -1,6 +1,7 @@
 package match
 
 import (
+	"slices"
 	"time"
 
 	"github.com/vukyn/card-fight/internal/engine"
@@ -10,8 +11,9 @@ import (
 //
 // Two clocks, each keyed so a timer that fires late finds a different key and does nothing:
 //   - the turn clock starts with each agent turn (and with the agent's order choice after it won
-//     the coin toss, turn 0) and never resets on actions; it is keyed by the turn number. On
-//     expiry the turn is marked expired and caught up (see catchUpLocked).
+//     the coin toss, turn 0, and when the opening begins for an undecided agent, RUL-027) and
+//     never resets on actions; it is keyed by the turn number (openingClock for the opening step). On expiry the turn is
+//     marked expired and caught up (see catchUpLocked).
 //   - the decision clock starts when an agent decision opens outside the agent's turn; it is
 //     keyed, like the human timer, by the index in entries of that decision's open event.
 
@@ -61,13 +63,28 @@ func (m *Match) stopAgentDecisionLocked() {
 	m.agentDecKey = noTurn
 }
 
-// agentTurnLocked reports whether a turn of the agent is under way, counting the opening coin
-// toss (turn 0) as the agent's while it must choose the order.
-func (m *Match) agentTurnLocked() bool {
-	if m.g.Turn() == 0 {
-		return m.g.Actor() == m.Agent
+// openingClock keys the agent's opening clock (RUL-027): the step runs at turn 1 in the setup
+// phase, so it needs a key of its own, and turn 1 then arms a fresh clock at its real start.
+const openingClock = -2
+
+// agentClockLocked returns the key of the agent's turn clock and whether a timed agent turn is
+// under way: the coin toss (turn 0) while the agent must choose the order, the opening step while
+// the agent has not answered (both seats answer at once, so CanAct, not Actor), else the agent's
+// own turns.
+func (m *Match) agentClockLocked() (int, bool) {
+	if m.g.Phase() == engine.PhaseSetup {
+		if m.openingLocked() {
+			return openingClock, m.g.CanAct(m.Agent)
+		}
+		return m.g.Turn(), m.g.CanAct(m.Agent)
 	}
-	return m.g.Current() == m.Agent
+	return m.g.Turn(), m.g.Current() == m.Agent
+}
+
+// agentTurnLocked reports whether a timed agent turn is under way (agentClockLocked).
+func (m *Match) agentTurnLocked() bool {
+	_, ok := m.agentClockLocked()
+	return ok
 }
 
 // agentDecisionLocked returns the open decision the agent must answer, or nil.
@@ -90,8 +107,8 @@ func (m *Match) syncAgentTimerLocked(es []Entry) {
 		m.disarmAgentLocked()
 		return
 	}
-	turn := m.g.Turn()
-	if !m.agentTurnLocked() {
+	turn, mine := m.agentClockLocked()
+	if !mine {
 		m.stopAgentTurnLocked()
 	} else if m.agentTurnKey != turn {
 		m.stopAgentTurnLocked()
@@ -126,7 +143,7 @@ func (m *Match) syncAgentTimerLocked(es []Entry) {
 // way, it is marked expired and the match plays for the agent as far as it can now.
 func (m *Match) agentTurnTimeout(turn int) {
 	m.mu.Lock()
-	if m.agentTurnTimer == nil || m.agentTurnKey != turn || m.closed || !m.agentTurnLocked() || m.g.Turn() != turn {
+	if key, mine := m.agentClockLocked(); m.agentTurnTimer == nil || m.agentTurnKey != turn || m.closed || !mine || key != turn {
 		m.mu.Unlock()
 		return
 	}
@@ -175,13 +192,14 @@ func (m *Match) agentDecisionTimeout(key int) {
 }
 
 // catchUpLocked plays for the agent while its current turn is expired and it is the one to act:
-// its open decision gets timeoutAnswer, else end_turn when legal, else the first legal discard
-// (End phase) or order choice (coin toss). It stops when the turn changes, the game ends, the human must act or nothing
+// its open decision gets timeoutAnswer, else keep in the opening step, else end_turn when legal,
+// else the first legal discard (End phase) or order choice (coin toss). It stops when the turn changes, the game ends, the human must act or nothing
 // can be played. The plays it returns must be finished once m.mu is released.
 func (m *Match) catchUpLocked() []played {
 	var rs []played
 	for range maxCatchUp {
-		if m.agentLimit <= 0 || m.closed || m.agentExpired == noTurn || m.agentExpired != m.g.Turn() || !m.agentTurnLocked() || m.g.Actor() != m.Agent {
+		key, mine := m.agentClockLocked()
+		if m.agentLimit <= 0 || m.closed || m.agentExpired == noTurn || m.agentExpired != key || !mine || !m.g.CanAct(m.Agent) {
 			return rs
 		}
 		if _, over := m.g.Winner(); over {
@@ -211,6 +229,9 @@ func (m *Match) agentTimeoutActionLocked() string {
 		return ""
 	}
 	legal := m.g.LegalActions(m.Agent)
+	if slices.ContainsFunc(legal, func(a engine.Action) bool { return a.ID == openingKeep }) {
+		return openingKeep // the opening step (RUL-027): keep, never the first listed (redraw)
+	}
 	for _, t := range []engine.ActionType{engine.ActEndTurn, engine.ActDiscard, engine.ActOrder} {
 		for _, a := range legal {
 			if a.Type == t {

@@ -22,6 +22,8 @@ const (
 	ActActivate ActionType = "activate"
 	// ActOrder is the coin-toss winner's choice in the setup phase: "order:first" or "order:second".
 	ActOrder ActionType = "order"
+	// ActionOpening is a player's opening answer after the deal (RUL-027): "redraw" or "keep".
+	ActionOpening ActionType = "opening"
 	// ActCast casts an instant spell from the hand: "cast:<hand>".
 	ActCast ActionType = "cast"
 	// ActSet sets a trap face down from the hand: "set:<hand>".
@@ -50,10 +52,10 @@ func newAction(id string, t ActionType) Action {
 
 func other(p PlayerID) PlayerID { return 1 - p }
 
-// LegalActions lists every legal action for p in stable order; nil if p is not the actor or
+// LegalActions lists every legal action for p in stable order; nil if p cannot act (CanAct) or
 // the game is over. While a decision is open only its decider acts, and only to answer it.
 func (g *Game) LegalActions(p PlayerID) []Action {
-	if g.over || p != g.Actor() {
+	if !g.CanAct(p) {
 		return nil
 	}
 	if g.decision != nil {
@@ -62,6 +64,9 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 	var acts []Action
 	switch g.phase {
 	case PhaseSetup:
+		if g.opening {
+			return []Action{newAction("redraw", ActionOpening), newAction("keep", ActionOpening)}
+		}
 		return []Action{newAction("order:first", ActOrder), newAction("order:second", ActOrder)}
 	case PhaseMain1, PhaseMain2:
 		acts = append(acts, g.mainActions(p)...)
@@ -459,7 +464,7 @@ func (g *Game) attackActions(p PlayerID) []Action {
 	return acts
 }
 
-// Apply executes the action with the given ID if currently legal for p (the actor), runs the
+// Apply executes the action with the given ID if currently legal for p (a player who CanAct), runs the
 // hand_empty self-destruct check once it has resolved, opens the next queued decision,
 // resumes a paused End phase once no decision is left, and returns deep copies of the events
 // it caused. State and log are untouched on error.
@@ -467,7 +472,7 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	if g.over {
 		return nil, ErrGameOver
 	}
-	if p != g.Actor() {
+	if !g.CanAct(p) {
 		return nil, ErrNotYourTurn
 	}
 	var act *Action
@@ -488,6 +493,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	switch act.Type {
 	case ActOrder:
 		g.chooseOrder(p, act.ID == "order:first")
+	case ActionOpening:
+		g.chooseOpening(p, act.ID)
 	case ActSummon:
 		g.summon(p, act)
 	case ActChangeStance:

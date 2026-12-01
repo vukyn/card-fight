@@ -247,6 +247,8 @@ export interface PlayerView {
   actor: PlayerId;
   /** The open decision, if any. */
   decision?: Decision;
+  /** The opening step (RUL-027): whether each side answered `redraw` / `keep`, never the answer. Absent outside the step; `actor` is not reliable during it. */
+  opening?: { decided: boolean; opponent_decided: boolean };
   /** The open chain, bottom link first; absent when no chain is open (RUL-018). */
   chain?: ChainLink[];
   phase: Phase;
@@ -271,7 +273,9 @@ export type ActionType =
   /** Set a trap face down from the hand (`set:<hand>`) in the lowest free Phép/Bẫy zone; no zone step. */
   | "set"
   /** The coin-toss winner's choice in the setup phase: `order:first` / `order:second`. */
-  | "order";
+  | "order"
+  /** The opening redraw (RUL-027): `redraw` / `keep`, both players at once. */
+  | "opening";
 
 /** One legal move; unused index fields are -1 (never omitted). */
 export interface Action {

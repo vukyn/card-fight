@@ -296,9 +296,10 @@ func TestTrapSummonKeepsAttackerMod(t *testing.T) {
 	if len(att) != 1 || att[0].Target.Name != "Pig" || att[0].AttackerMod != -3 {
 		t.Fatalf("attack %+v", att)
 	}
-	// The trap's +2 DEF was for the old target: the Pig fights on its own DEF 9, so 11-9 = 2 lands.
-	if g.hp[1] != 28 {
-		t.Fatalf("hp %v, want 28: the Pig must not carry the trap's target_def", g.hp)
+	// The trap's +2 DEF was for the old target: the Pig fights on its own DEF 9, so 11 beats it
+	// (with +2 it would tie and stay); a won Defense battle deals no HP damage (RUL-026).
+	if g.hp[1] != 30 || g.fields[1][0] != nil {
+		t.Fatalf("hp %v, pig %+v: the Pig must not carry the trap's target_def", g.hp, g.fields[1][0])
 	}
 }
 

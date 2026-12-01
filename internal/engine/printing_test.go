@@ -20,11 +20,11 @@ func printedDeck(style string) []Card {
 func playScripted(t *testing.T, g *Game, steps int) {
 	t.Helper()
 	for i := 0; i < steps && !g.over; i++ {
-		legal := g.LegalActions(g.Current())
+		legal := g.LegalActions(g.Actor())
 		if len(legal) == 0 {
 			t.Fatal("no legal actions")
 		}
-		if _, err := g.Apply(g.Current(), legal[0].ID); err != nil {
+		if _, err := g.Apply(g.Actor(), legal[0].ID); err != nil {
 			t.Fatal(err)
 		}
 	}

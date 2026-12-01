@@ -111,7 +111,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 ### Elf Archer and Dark Elf (`EFX-022`, `EFX-023`)
 
-- Elf Archer is `on_attack` returning `{ target_def = -3 }` (the Dark Knight pattern): the attacked monster fights at -3 DEF for that battle only, floor 0. It matters against a defense-stance target; a win still deals ATK-DEF to the target's owner.
+- Elf Archer is `on_attack` returning `{ target_def = -3 }` (the Dark Knight pattern): the attacked monster fights at -3 DEF for that battle only, floor 0. It matters against a defense-stance target; a win over a Defense monster only destroys it (no HP damage to its owner, `RUL-026`), so the −DEF only helps kill.
 - `ctx.summon_self(slot, stance)` (Lua API v9) moves exactly the activated graveyard card into an empty own slot: allowed in `on_activate` as `from_graveyard` and in `on_choice` of a decision that activation offered, a script error elsewhere. The engine tracks the card across graveyard shifts (`dropGraveMark`) and refuses when it already left. Placement is Triệu hồi ĐB (no cost, no turn summon, no stance change that turn); `summon` event `from: "grave"`, no shuffle.
 - Dark Elf (`from_graveyard`): pay 3 HP (needs HP > 3), then one free slot summons directly in defense, several open a public slot decision with no skip. A full field or HP <= 3 is a legal activation that pays nothing and still uses the once-per-turn mark. Both spams (copies each once; revive, Hiến tế, revive again) are legal by design, pinned by `TestDarkElfTwoCopiesEachOnce` and `TestDarkElfSacrificeLoop`.
 
@@ -128,7 +128,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Bất tử:**
 - Every battle destroy in `resolveAttack` goes through `battleDestroy`. While `Unit.UndyingUsed < Card.Undying`, the unit stays, `UndyingUsed` goes up by one, and the engine logs `protect` (player = owner, card, slot) instead of `destroy`.
-- HP damage still applies, and the attacker's Tiêu diệt does not fire on a saved defender.
+- HP damage still applies (except when the saved defender is in Defense: a win over a Defense monster deals none, `RUL-026`), and the attacker's Tiêu diệt does not fire on a saved defender.
 - `undying_used` resets for both seats at every turn start (`drawPhase`).
 - Self-destruct, sacrifice and effect destroys are never stopped.
 
@@ -154,7 +154,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 ### Match opening (`RUL-008`)
 
 - `engine.New` shuffles both decks, tosses the coin (`g.rng.IntN(2)`, the same draw that used to pick the first player, so a seed's old first player is its toss winner) and stops in phase `setup`, turn 0, no hands. Events: `game_start`, `shuffle` (seat 0), `shuffle` (seat 1), `coin_toss` (player = winner), `phase_start setup`. None carries a card.
-- In `setup` only the winner (`Actor()`) acts: exactly `order:first` and `order:second` (type `order`). `Apply` logs `order` (`detail` `first` / `second`) and `first_player`, sets turn 1, deals `StartHand` cards alternately from the first player (`draw` events, filtered per seat as always), then `turn_start` and the first Draw phase.
+- In `setup` only the winner (`Actor()`) acts: exactly `order:first` and `order:second` (type `order`). `Apply` logs `order` (`detail` `first` / `second`) and `first_player`, deals `StartHand` (4) cards alternately from the first player (`draw` events, filtered per seat as always), then the game stays in `setup` for the opening step (`RUL-027`): each undecided player has `redraw` / `keep` (type `opening`), `Game.CanAct(p)` says who may act, an answer emits `opening_choice` {player}, and once both answered the first player's resolves first (a redraw returns the hand, shuffles with `g.rng`, draws the same number, emits `redraw`), then `turn_start` and the first Draw phase. Views carry `opening {decided, opponent_decided}`; timeouts play `keep`.
 - `summon_card` from the deck reshuffles that deck and logs `shuffle` (player = owner) after the `summon`. From the owner's graveyard (`zone` `"grave"`, `has_card` too) it takes the oldest match from `discard` with no shuffle, the `summon` event carries `from: "grave"`, and the once-per-turn `Dưới mộ` marks shift with the discard (`dropGraveMark`).
 - MCP: Claude sees the two `order:*` actions in `legal` from `wait_for_my_turn` when it won the toss; the `play` description names them. UI: `CoinToss` overlay over the table, `shuffle` as a board effect on the deck pile, the draws of one step staggered by `DRAW_STAGGER_MS`.
 - Tests outside the engine start a fresh game with `enginetest.Start(t, g)` (plays `order:first` for the winner).

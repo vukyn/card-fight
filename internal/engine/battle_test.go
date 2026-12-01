@@ -67,7 +67,8 @@ func TestAttackVsDefenseLose(t *testing.T) {
 func TestAttackVsDefenseWinPierces(t *testing.T) {
 	g := duel(t, 7, 0, 4, StanceDefense)
 	mustApply(t, g, 0, "attack:0:0")
-	if g.hp[1] != 27 || occupied(g, 1) != 0 || len(g.discard[1]) != 1 {
+	// RUL-026: the win destroys the monster but no longer pierces to HP.
+	if g.hp[1] != 30 || occupied(g, 1) != 0 || len(g.discard[1]) != 1 {
 		t.Fatalf("hp=%d", g.hp[1])
 	}
 }

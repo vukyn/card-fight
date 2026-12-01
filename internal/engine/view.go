@@ -44,6 +44,16 @@ type PlayerView struct {
 	// Chain is the open chain, bottom first, omitted when none (RUL-018). Every link's card is
 	// public, so both seats see the same one.
 	Chain []ChainLinkView `json:"chain,omitempty"`
+	// Opening is the opening step's state (RUL-027), omitted outside it. Only whether each side
+	// has answered, never the answer.
+	Opening *OpeningView `json:"opening,omitempty"`
+}
+
+// OpeningView is what a seat knows of the opening step: whether it answered, and whether the
+// opponent did.
+type OpeningView struct {
+	Decided         bool `json:"decided"`
+	OpponentDecided bool `json:"opponent_decided"`
 }
 
 // side builds p's side of the table as seen by viewer: a face-down card is blank unless p is the viewer.
@@ -122,6 +132,9 @@ func (g *Game) View(p PlayerID) PlayerView {
 		w := g.winner
 		v.Winner = &w
 	}
+	if g.opening {
+		v.Opening = &OpeningView{Decided: g.openingChoice[p] != "", OpponentDecided: g.openingChoice[other(p)] != ""}
+	}
 	return v
 }
 
@@ -184,6 +197,10 @@ func StripPrinting(v PlayerView) PlayerView {
 		d.Card.Printing = ""
 		d.Options = englishOptions(d.Options)
 		v.Decision = &d
+	}
+	if v.Opening != nil {
+		o := *v.Opening
+		v.Opening = &o
 	}
 	if v.Chain != nil {
 		v.Chain = slices.Clone(v.Chain)

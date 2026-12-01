@@ -37,6 +37,10 @@ type Game struct {
 	graveUsed [2]map[int]bool
 	over      bool
 	winner    PlayerID
+	// opening is true during the opening step (RUL-027): PhaseSetup after the order and the deal,
+	// until both players answered. openingChoice holds each answer, "" while undecided.
+	opening       bool
+	openingChoice [2]string
 
 	effects Effects // nil = no card effects
 	offers  []offer // decisions effects asked for, FIFO, not yet open
@@ -81,7 +85,9 @@ type Game struct {
 }
 
 // New validates decks, shuffles them and tosses a coin. The game starts in PhaseSetup (turn 0,
-// no hands): the toss winner is the current player and chooses the order (chooseOrder).
+// no hands yet): the toss winner is the current player and chooses the order (chooseOrder). The
+// hands are then dealt at turn 1 and the setup step goes on until both players answer redraw or
+// keep (the opening, RUL-027).
 func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) {
 	for p, d := range decks {
 		if len(d) != r.DeckSize {
@@ -126,8 +132,8 @@ func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) 
 }
 
 // chooseOrder applies the toss winner's choice: it sets the first player, starts turn 1,
-// deals the opening hands one card at a time (alternating, first player first) and enters
-// the first Draw phase.
+// deals the opening hands one card at a time (alternating, first player first) and opens the
+// opening step (RUL-027), which enters the first Draw phase once both players answered.
 func (g *Game) chooseOrder(winner PlayerID, first bool) {
 	detail := "second"
 	g.current = other(winner)
@@ -142,8 +148,42 @@ func (g *Game) chooseOrder(winner PlayerID, first bool) {
 		g.draw(g.current)
 		g.draw(other(g.current))
 	}
+	g.opening = true
+}
+
+// chooseOpening records p's opening answer ("redraw" or "keep") and emits opening_choice with no
+// detail. Once both players answered it resolves them, the first player first whatever the answer
+// order, so seed + log replays and the RNG order does not depend on who answered first. A redraw
+// puts the whole hand back into the deck, shuffles it and draws the same count. Then turn 1 starts.
+func (g *Game) chooseOpening(p PlayerID, choice string) {
+	g.openingChoice[p] = choice
+	g.emit(Event{Player: p, Type: EvOpeningChoice})
+	if g.openingChoice[0] == "" || g.openingChoice[1] == "" {
+		return
+	}
+	for _, q := range []PlayerID{g.current, other(g.current)} {
+		if g.openingChoice[q] == "redraw" {
+			g.redraw(q)
+		}
+	}
+	g.opening = false
 	g.emit(Event{Player: g.current, Type: EvTurnStart})
 	g.enterPhase(PhaseDraw)
+}
+
+// redraw returns p's whole hand to the deck, shuffles the deck and draws as many cards: the
+// shuffle event, the draws (hidden from the other seat by ViewEvents), then the public redraw event.
+func (g *Game) redraw(p PlayerID) {
+	n := len(g.hands[p])
+	g.decks[p] = slices.Concat(g.hands[p], g.decks[p])
+	g.hands[p] = nil
+	d := g.decks[p]
+	g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
+	g.emit(Event{Player: p, Type: EvShuffle})
+	for range n {
+		g.draw(p)
+	}
+	g.emit(Event{Player: p, Type: EvRedraw})
 }
 
 func (g *Game) emit(e Event) {
@@ -193,13 +233,29 @@ func (g *Game) MaxHP() int { return g.rules.StartHP }
 // Rules returns the game's Ruleset (a copy; SpellSlots already defaulted by New).
 func (g *Game) Rules() Ruleset { return g.rules }
 
-// Actor is the player who must act now: the decider while a decision is open, otherwise
-// the current player.
+// Actor is the player who must act now: the decider while a decision is open; in the opening
+// step, where both players may act (CanAct), the first undecided one, the first player first;
+// otherwise the current player.
 func (g *Game) Actor() PlayerID {
 	if g.decision != nil {
 		return g.decision.Decider
 	}
+	if g.opening && g.openingChoice[g.current] != "" {
+		return other(g.current)
+	}
 	return g.current
+}
+
+// CanAct reports whether p may act now: in the opening step every player who has not answered
+// yet, otherwise only the Actor; nobody once the game is over.
+func (g *Game) CanAct(p PlayerID) bool {
+	if g.over {
+		return false
+	}
+	if g.opening {
+		return g.openingChoice[p] == ""
+	}
+	return p == g.Actor()
 }
 func (g *Game) Turn() int { return g.turn }
 

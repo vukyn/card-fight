@@ -115,11 +115,10 @@ func TestElfArcherBreaksDefenseWall(t *testing.T) {
 	if mod != "0/-3" || v.Opponent.Field[0] != nil || v.Me.Field[0] == nil {
 		t.Fatalf("mod %q, dark elf left %v, archer left %v", mod, v.Opponent.Field[0] != nil, v.Me.Field[0] != nil)
 	}
-	// 3 ATK against 5-3 = 2 DEF: the engine deals the 1 point of difference to the defender's
-	// owner (a win over defense pierces); without the effect the Archer would have lost and
-	// taken 2 itself.
-	if v.Me.HP != hp0 || v.Opponent.HP != hp1-1 {
-		t.Fatalf("hp %d/%d -> %d/%d, want only the defender's owner to lose 1", hp0, hp1, v.Me.HP, v.Opponent.HP)
+	// 3 ATK against 5-3 = 2 DEF: the Archer wins, and a win over a Defense monster deals no HP
+	// damage (RUL-026); without the effect the Archer would have lost and taken 2 itself.
+	if v.Me.HP != hp0 || v.Opponent.HP != hp1 {
+		t.Fatalf("hp %d/%d -> %d/%d, want neither side to lose HP", hp0, hp1, v.Me.HP, v.Opponent.HP)
 	}
 }
 

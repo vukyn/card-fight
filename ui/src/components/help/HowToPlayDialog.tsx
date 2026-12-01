@@ -271,7 +271,10 @@ function BasicsSection({ catalog }: CatalogProps) {
 							Deck của bạn (<b>Bộ deck</b>) chỉ dùng <b>lá bạn đang có</b>: mỗi bản in không quá số bản trong bộ sưu tập. Claude luôn dùng các deck có sẵn.
 						</>,
 						<>
-							Đầu ván xào deck rồi tung đồng xu; người thắng chọn <b>đi trước</b> hoặc <b>đi sau</b>, rồi mỗi người rút <b>3 lá</b>.
+							Đầu ván xào deck rồi tung đồng xu; người thắng chọn <b>đi trước</b> hoặc <b>đi sau</b>, rồi mỗi người rút <b>4 lá</b>.
+						</>,
+						<>
+							Sau khi rút bài đầu trận, trước lượt 1, cả hai người chơi cùng lúc chọn <b>Giữ bài</b> hoặc <b>Đổi bài</b> (một lần, miễn phí). Đổi bài là đưa cả tay về deck, xáo deck rồi rút lại đúng số lá đó. Bạn không thấy lựa chọn của đối phương cho đến khi cả hai đã trả lời; khi đó đổi bài được xử lý người đi trước trước, và đối phương chỉ biết bạn đã đổi chứ không thấy lá nào. Quá 45 giây không chọn thì tự Giữ bài. Lượt 1 bắt đầu khi cả hai đã chọn.
 						</>,
 						<>
 							Field có <b>3 ô</b> cố định; tay giữ tối đa <b>5 lá</b> lúc kết thúc lượt.
@@ -564,7 +567,7 @@ function BattleSection({ catalog }: CatalogProps) {
 						"Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.",
 						"Quái có Bay có thêm một lựa chọn: khi field đối phương còn quái nhưng không có quái Khiêu khích, nó được đánh thẳng vào HP (trừ HP bằng ATK), bỏ qua các quái đó. Còn quái Khiêu khích thì quái Bay cũng chỉ được chọn quái Khiêu khích.",
 						"Quái bị trói (nhãn Bị trói trên ô) không tấn công được đến hết lượt tới của chủ nó: không đánh quái, không đánh thẳng, kể cả đòn đánh thêm hay đòn thẳng nhờ Bay. Nó vẫn đổi thế và kích hoạt hiệu ứng được. Rời sân thì hết trói; được Bất tử cứu thì vẫn bị trói. Khi lá Phép Liên tục của đối phương khoá tấn công (Forest Labyrinth), mọi quái của bạn đều bị trói cho đến khi lá đó rời sân.",
-						"Quái có Bất tử (N) còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính, và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.",
+						"Quái có Bất tử (N) còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính (trừ khi quái bị đánh đang Phòng thủ: thắng quái Phòng thủ không gây sát thương HP), và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.",
 						"Quái có Thu hồi sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về. Thu hồi nói chung: quái rời field về tay người sở hữu (vị trí ngẫu nhiên) hoặc, khi lá ghi \"về deck\", vào deck của người sở hữu (deck được xáo); token bị Thu hồi thì biến mất. Không phải bị phá: Bất tử, Arcane Ward hay Màn Chắn Thiêng không cản, và không chạy Bị phá, Xuống mộ.",
 						"Quái bị phá vào mộ của người sở hữu nó (trừ token như Baby Slime và Rubble: chúng biến mất).",
 						"Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.",
@@ -578,7 +581,7 @@ function BattleSection({ catalog }: CatalogProps) {
 					chênh lệch = ATK quái tấn công − (DEF nếu mục tiêu đang Phòng thủ, ngược lại ATK)
 				</Text>
 				<Text fontSize="sm" color="panel.muted">
-					Dương: bên bị đánh mất HP bằng chênh lệch. Âm: bên tấn công mất HP. Quái đang Phòng thủ không bao giờ phá được quái tấn công.
+					Dương: quái bị đánh bị phá; nếu nó đang Tấn công thì chủ của nó mất HP bằng chênh lệch, còn nếu nó đang Phòng thủ thì chủ của nó không mất HP. Âm: bên tấn công mất HP (DEF − ATK khi đánh quái Phòng thủ). Quái đang Phòng thủ không bao giờ phá được quái tấn công.
 				</Text>
 			</Box>
 			<Stack as="ol" gap="3" listStyleType="none" aria-label="Ví dụ battle">

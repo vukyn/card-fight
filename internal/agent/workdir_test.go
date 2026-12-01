@@ -1237,7 +1237,7 @@ func TestPromptTurnTimeout(t *testing.T) {
 		}
 		return string(md)
 	}
-	const sentence = "You have 45 seconds for each of your turns (including choosing `order:*` after winning the coin toss) and 45 seconds for each decision you must answer in the opponent's turn. When time runs out the server plays for you: it answers the open decision (Skip if there is one, otherwise the first option); with no decision it ends your turn (in the End phase it discards the first card; when choosing the order it picks `order:first`). Any command you send after that is refused."
+	const sentence = "You have 45 seconds for each of your turns (including choosing `order:*` after winning the coin toss) and 45 seconds for each decision you must answer in the opponent's turn. When time runs out the server plays for you: it answers the open decision (Skip if there is one, otherwise the first option); with no decision it ends your turn (in the End phase it discards the first card; when choosing the order it picks `order:first`; in the opening redraw it plays `keep`). Any command you send after that is refused."
 	if !strings.Contains(read(45*time.Second), sentence) {
 		t.Errorf("CLAUDE.md missing %q", sentence)
 	}
@@ -1259,6 +1259,64 @@ func TestPromptCardSacrificeWeight(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{"Lac Long Quan", "`cost` with `sacrifice_weight`", "for that card only", "already include the cheaper sets"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
+// TestPromptOpeningAndDefense: RUL-026 (a won battle against a Defense monster deals no HP damage,
+// and the rule overrides older lessons), RUL-028 (four opening cards) and RUL-027 (opening redraw).
+func TestPromptOpeningAndDefense(t *testing.T) {
+	m := newTestMatch(t, "m-opening")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"deals **no** HP damage", "overrides any older lesson", "draws **4** cards",
+		"opening redraw", "`redraw`", "`keep`", "at the same time", "brick",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	if strings.Contains(string(md), "even when the defender is in Defense") {
+		t.Error("CLAUDE.md still says a win over Defense damages the owner")
+	}
+}
+
+// TestPromptStrategyStatesDefenseRule: the generated CLAUDE.md merges agent/strategy.md, so the
+// hand-written strategy must not still say a win over a Defense target damages its owner (RUL-026).
+func TestPromptStrategyStatesDefenseRule(t *testing.T) {
+	m := newTestMatch(t, "m-strategy-defense")
+	ad := t.TempDir()
+	strategy, err := os.ReadFile(filepath.Join("..", "..", "agent", "strategy.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(ad, "strategy.md"), strategy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(ad, "lessons.md"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	dir, err := PrepareWorkdir(Config{AgentDir: ad, ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(md), "`diff > 0`: the opponent loses `diff` HP and the target is destroyed") {
+		t.Error("strategy still says every diff > 0 win damages the opponent")
+	}
+	for _, s := range []string{"against an Attack target: the opponent loses `diff` HP", "against a Defense target: the target is destroyed but its owner loses **no** HP"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
