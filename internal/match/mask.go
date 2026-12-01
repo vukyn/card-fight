@@ -472,7 +472,15 @@ func (m *Match) remaskLocked() {
 		m.broadcastLocked(Update{Kind: "entry_patch", Entries: []Entry{{Event: e.Event, Reason: r}}})
 	}
 	kept := m.agentItems[:0]
+	opening := m.openingLocked()
 	for _, it := range m.agentItems {
+		if it.sealed {
+			if opening {
+				kept = append(kept, it)
+				continue
+			}
+			it.sealed = false // the opening step resolved: render it for real (RUL-027)
+		}
 		b := marshalItem(it.render(func(s string) string { return mask(s, it.forced) }))
 		if !bytes.Equal(b, m.updates[it.upd].Agent) {
 			m.updates[it.upd].Agent = b // a new slice: subscribers may still hold the old one
