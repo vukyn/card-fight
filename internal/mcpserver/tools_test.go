@@ -376,6 +376,53 @@ func TestSubmitLessonsTooLong(t *testing.T) {
 	}
 }
 
+// AGT-018: a merge over the cap must not be answered by dropping the old lessons.
+func TestSubmitLessonsTooLongSaysCompress(t *testing.T) {
+	m, cs, _ := setup(t, true)
+	toGameOver(t, m)
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1501)})
+	if !isErr || !strings.Contains(txt, "compress") || !strings.Contains(txt, "never drop all") {
+		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+}
+
+func TestSubmitLessonsRefusesLosingOldLessons(t *testing.T) {
+	m, cs, l := setup(t, true)
+	toGameOver(t, m)
+	old := strings.Repeat("o ", 1000)
+	l.text = old
+	// 599 words < 60% of 1000: refused, the old text stays.
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("n ", 599)})
+	if !isErr || l.text != old || m.LessonsSaved() || !strings.Contains(txt, "1000") {
+		t.Fatalf("isErr=%v txt=%q saved=%v", isErr, txt, m.LessonsSaved())
+	}
+	// 600 words = 60%: saved.
+	txt, isErr = call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("n ", 600)})
+	if isErr || txt != "saved" {
+		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+}
+
+func TestSubmitLessonsShrinkGuardNeedsOldText(t *testing.T) {
+	m, cs, l := setup(t, true)
+	toGameOver(t, m)
+	l.text = strings.Repeat("o ", minGuardedLessonsWords-1)
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": "one short lesson"})
+	if isErr || txt != "saved" {
+		t.Fatalf("a short old file must not guard: isErr=%v txt=%q", isErr, txt)
+	}
+}
+
+func TestSubmitLessonsShrinkFloorWithinCap(t *testing.T) {
+	m, cs, l := setup(t, true)
+	toGameOver(t, m)
+	l.text = strings.Repeat("o ", 4000) // over the cap: edited by hand
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("n ", 900)})
+	if isErr || txt != "saved" {
+		t.Fatalf("60%% of the cap must pass: isErr=%v txt=%q", isErr, txt)
+	}
+}
+
 func TestSubmitLessonsTooManyBytes(t *testing.T) {
 	m, cs, l := setup(t, true)
 	toGameOver(t, m)

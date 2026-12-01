@@ -369,7 +369,7 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 	if lessons == "" {
 		lessons = "(none yet)"
 	}
-	return fmt.Sprintf("The game is over, you %s (%s). Call get_history, draw lessons from it, then call submit_lessons with ONE NEW MERGED set of lessons (rewrite it all, at most 1500 words, in English) holding the old lessons that still hold + the new ones. Current lessons:\n%s", outcome, reason, lessons)
+	return fmt.Sprintf("The game is over, you %s (%s). Call get_history, draw lessons from it, then call submit_lessons with ONE NEW MERGED set of lessons (rewrite it all, at most 1500 words, in English) holding the old lessons that still hold + the new ones. If the merge runs over 1500 words, compress the old points and drop only the weakest or outdated ones until it fits. Never drop all the old lessons: a set holding only this game's notes is refused. Current lessons:\n%s", outcome, reason, lessons)
 }
 
 // review runs after the game ends: it waits for the play process to exit (killing it

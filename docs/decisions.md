@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `AGT-018`
+
+**The post-game review replaced ten games of merged lessons with one game's notes; the review prompt and `submit_lessons` now keep the old lessons (closed 2026-12-01).**
+
+- **What happened.** `agent/lessons.history/20261201-015830.md` held the merged lessons of 10 games (1445 words, sections A-D, 37 points). The review of game 11 (`runs/20261201-015830/agent-stream.jsonl`) first submitted a merge of 1537 words, which `submit_lessons` refused ("too long: 1537 words (max 1500)"); the retry submitted only game 11's notes (338 words). The committed file then still held the 5-game merge.
+- **The trap.** `reviewPrompt` asked for one merged set within 1500 words but said nothing about a merge that runs over, so the shortest way past the cap was to drop the old lessons. The refusal named only the count.
+- **Owner choice 2026-12-01: prompt + guard.** (1) `reviewPrompt` (`internal/agent/launcher.go`) now says: over 1500 words, compress the old points and drop only the weakest or outdated ones; never drop all the old lessons, a set holding only this game's notes is refused. (2) The "too long" refusal says the same. (3) `submit_lessons` refuses a text under `minKeptLessonsPercent` (60) of the old word count once the old file has at least `minGuardedLessonsWords` (500) words (`lessonsShrinkRefusal`, `internal/mcpserver/tools.go`); the refusal names both counts and the word floor. The old count is clamped to `maxLessonsWords`, so a hand-edited file over the cap cannot push the floor past it; an unreadable old file guards nothing. The caps (`maxLessonsWords`, `maxLessonsBytes`) are unchanged.
+- **Check against the incident.** 338 words against 1445 old is 23%: refused, with "at least 867 words". The first 1537-word merge is still refused by the cap and now told to compress.
+- **Not measured.** No live review has run against the new prompt yet; the guard is the backstop if the model still drops the old set.
+- **Repair.** The 11-game merge (1436 words, 39 points) was rebuilt by hand and committed with the entry that raised this item.
+- **Guards.** `TestSubmitLessonsTooLongSaysCompress`, `TestSubmitLessonsRefusesLosingOldLessons`, `TestSubmitLessonsShrinkGuardNeedsOldText`, `TestSubmitLessonsShrinkFloorWithinCap` (`internal/mcpserver/tools_test.go`), `TestReviewPromptKeepsOldLessons` (`internal/agent/english_test.go`).
+
 ## `EFX-070`
 
 **A trap can act after it fires: place a token, lock the attacker, summon a monster and move the attack onto it, put a summoned monster to sleep (Lua API v47).** Raised 2026-11-30 out of `CRD-013` / `CRD-011`, built and closed 2026-12-01 (spec `docs/superpowers/specs/2026-11-30-trap-aftermath-design.md`, plan `docs/superpowers/plans/2026-11-30-trap-aftermath.md`).

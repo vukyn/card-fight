@@ -210,7 +210,9 @@ the launcher resumes the session with a review prompt; the agent calls `submit_l
   committing; do not commit a play session's lessons by accident.
 - Its content is model-written text that becomes prompt input. `submit_lessons` caps it at
   1500 words and 16 KiB (`maxLessonsWords`, `maxLessonsBytes` in `internal/mcpserver/tools.go`)
-  and only accepts it after game over. Keep both caps.
+  and only accepts it after game over. Keep both caps. It also refuses a text under 60% of the
+  old word count once the old file has 500+ words (`lessonsShrinkRefusal`, `AGT-018`), so a review
+  that overran the cap cannot pass by dropping every old lesson; the review prompt says to compress.
 
 **Deterministic shuffle.** `internal/engine/game.go` seeds `math/rand/v2` PCG from the match
 seed on purpose: a seed reproduces a match, and tests pick seeds for a known first player. It is

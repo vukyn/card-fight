@@ -31,7 +31,12 @@ const (
 	maxLessonsWords = 1500
 	// maxLessonsBytes caps the raw text too: the word limit alone admits huge words.
 	maxLessonsBytes = 16 << 10
-	pathPrefix      = "/mcp/"
+	// minGuardedLessonsWords: below this the old lessons are too few to guard (AGT-018).
+	minGuardedLessonsWords = 500
+	// minKeptLessonsPercent: a new set must keep at least this share of the old word count, so a
+	// review that overran the cap cannot pass by dropping every old lesson (AGT-018).
+	minKeptLessonsPercent = 60
+	pathPrefix            = "/mcp/"
 )
 
 // Handler serves /mcp/{matchID}. Unknown match -> 404.
@@ -308,10 +313,13 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 			return errResult(fmt.Sprintf("too long: %d bytes (max %d)", n, maxLessonsBytes)), nil, nil
 		}
 		if n := len(strings.Fields(in.Text)); n > maxLessonsWords {
-			return errResult(fmt.Sprintf("too long: %d words (max %d)", n, maxLessonsWords)), nil, nil
+			return errResult(fmt.Sprintf("too long: %d words (max %d). Shorten the merged set: compress the old lessons and drop only the weakest or outdated points; never drop all the old lessons.", n, maxLessonsWords)), nil, nil
 		}
 		if lessons == nil {
 			return errResult("lessons not configured"), nil, nil
+		}
+		if msg := lessonsShrinkRefusal(lessons, in.Text); msg != "" {
+			return errResult(msg), nil, nil
 		}
 		if err := lessons.Write(m.ID, in.Text); err != nil {
 			return errResult(err.Error()), nil, nil
@@ -336,4 +344,26 @@ func viewEntries(m *match.Match, es []match.Entry) []match.Entry {
 		out[i] = match.Entry{Event: vs[i], Reason: es[i].Reason}
 	}
 	return match.StripPrintingEntries(out)
+}
+
+// lessonsShrinkRefusal refuses a new lessons text that keeps less than minKeptLessonsPercent of
+// the old word count, once the old text has at least minGuardedLessonsWords words (AGT-018).
+// An unreadable old file guards nothing; the old count is clamped to maxLessonsWords.
+func lessonsShrinkRefusal(lessons Lessons, text string) string {
+	old, err := lessons.Read()
+	if err != nil {
+		return ""
+	}
+	oldWords := len(strings.Fields(old))
+	if oldWords < minGuardedLessonsWords {
+		return ""
+	}
+	// An old file over the cap (edited by hand) must not push the floor past the cap.
+	oldWords = min(oldWords, maxLessonsWords)
+	n := len(strings.Fields(text))
+	if n*100 >= oldWords*minKeptLessonsPercent {
+		return ""
+	}
+	return fmt.Sprintf("refused: %d words would replace %d words of existing lessons. Submit ONE merged set that keeps the old lessons that still hold (compressed) plus the new ones, at least %d words and at most %d.",
+		n, oldWords, (oldWords*minKeptLessonsPercent+99)/100, maxLessonsWords)
 }
