@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 113 { // BAS 65 (EFX-055 cards 3, 4) + MYT 48 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019)
+	if len(pool) != 118 { // BAS 65 (EFX-055 cards 3, 4) + MYT 53 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019, RUL-020)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -571,8 +571,8 @@ func TestShippedCardPrices(t *testing.T) {
 		"white_dragon_horse":  true, // EFX-056: TestTayDuWaveData pins it (Hiện diện "Tang Sanzang")
 		"lac_long_quan":       true, // RUL-019: TestLacLongQuanData (internal/effects) pins it
 	}
-	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true, "zhu_bajie": true, "erlang_shen": true, "guanyin": true} // EFX-015; Zhu Bajie, Erlang Shen, Guanyin CRD-016; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
-	sacrificeTwo := map[string]bool{"sylvan_sovereign": true, "sun_wukong": true, "jade_emperor": true, "bull_demon_king": true, "an_duong_vuong": true}                                                             // EFX-045; Sun Wukong, Jade Emperor CRD-016; Bull Demon King EFX-056; An Duong Vuong EFX-062
+	sacrificeOne := map[string]bool{"elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true, "zhu_bajie": true, "erlang_shen": true, "guanyin": true, "thuy_tinh": true} // EFX-015; Thuy Tinh RUL-020; Zhu Bajie, Erlang Shen, Guanyin CRD-016; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
+	sacrificeTwo := map[string]bool{"sylvan_sovereign": true, "sun_wukong": true, "jade_emperor": true, "bull_demon_king": true, "an_duong_vuong": true}                                                                                // EFX-045; Sun Wukong, Jade Emperor CRD-016; Bull Demon King EFX-056; An Duong Vuong EFX-062
 	for id, card := range pool {
 		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
 			continue
@@ -603,7 +603,7 @@ func TestShippedTaunt(t *testing.T) {
 		t.Fatal(err)
 	}
 	for id, card := range pool {
-		if want := id == "goblin_warrior" || id == "ancient_guardian" || id == "tang_sanzang" || id == "golden_turtle" || id == "brick_house_pig"; card.Taunt != want { // EFX-013, EFX-027, EFX-056, EFX-062, EFX-070
+		if want := id == "goblin_warrior" || id == "ancient_guardian" || id == "tang_sanzang" || id == "golden_turtle" || id == "brick_house_pig" || id == "son_tinh"; card.Taunt != want { // EFX-013, EFX-027, EFX-056, EFX-062, EFX-070, RUL-020
 			t.Errorf("card %q taunt %v, want %v", id, card.Taunt, want)
 		}
 	}
@@ -671,6 +671,37 @@ func TestFlyingParsed(t *testing.T) {
 	tok := "tokens:\n  - id: y_token\n    name: Y\n    name_vi: Y\n    atk: 1\n    def: 1\n    flying: true\n    printings: [{style: normal}]\n"
 	if _, _, err := poolWithCard(t, tok); err == nil {
 		t.Fatal("token with flying must be a load error")
+	}
+}
+
+// TestWaterImmuneParsed (RUL-020): `water_immune` is a monster key; a token, a spell or a trap carrying it is a load error.
+func TestWaterImmuneParsed(t *testing.T) {
+	pool, _, err := poolWithCard(t, "    water_immune: true\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !pool["x"].WaterImmune {
+		t.Fatal("WaterImmune not set")
+	}
+	if pool, _, err = poolWithCard(t, ""); err != nil || pool["x"].WaterImmune {
+		t.Fatalf("err=%v immune=%v", err, pool["x"].WaterImmune)
+	}
+	tok := "tokens:\n  - id: y_token\n    name: Y\n    name_vi: Y\n    atk: 1\n    def: 1\n    water_immune: true\n    printings: [{style: normal}]\n"
+	if _, _, err := poolWithCard(t, tok); err == nil {
+		t.Fatal("token with water_immune must be a load error")
+	}
+}
+
+// TestShippedWaterImmune pins which shipped cards ignore the Mực nước's Thu hồi: only Thủy Tinh (RUL-020).
+func TestShippedWaterImmune(t *testing.T) {
+	pool, _, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, card := range pool {
+		if card.WaterImmune != (id == "thuy_tinh") {
+			t.Errorf("card %q water_immune %v", id, card.WaterImmune)
+		}
 	}
 }
 

@@ -47,6 +47,8 @@ type PlayerView struct {
 	// Opening is the opening step's state (RUL-027), omitted outside it. Only whether each side
 	// has answered, never the answer.
 	Opening *OpeningView `json:"opening,omitempty"`
+	// WaterLevel is the Mực nước 0..MaxWater, public and shared (RUL-020); omitted at 0.
+	WaterLevel int `json:"water_level,omitempty"`
 }
 
 // OpeningView is what a seat knows of the opening step: whether it answered, and whether the
@@ -91,7 +93,7 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 			c := *u
 			// Only the part of the aura that fits under MaxATK, so the view's sum is what battle uses.
 			c.ATKAura = min(g.atkAura(p, i)+g.modsATK(u), max(MaxATK-u.EffectiveATK(), 0))
-			c.DEFAura = min(g.modsDEF(u), max(MaxDEF-u.EffectiveDEF(), 0))
+			c.DEFAura = min(g.defAura(p, i)+g.modsDEF(u), max(MaxDEF-u.EffectiveDEF(), 0))
 			c.Mods = nil
 			for _, m := range u.Mods {
 				if g.turn <= m.UntilTurn {
@@ -117,16 +119,17 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 // View returns a deep copy of the game as seen by p; the opponent's hand is hidden.
 func (g *Game) View(p PlayerID) PlayerView {
 	v := PlayerView{
-		You:      p,
-		Turn:     g.turn,
-		Current:  g.current,
-		Actor:    g.Actor(),
-		Phase:    g.phase,
-		Me:       g.side(p, p, true),
-		Opponent: g.side(other(p), p, false),
-		Over:     g.over,
-		Decision: g.viewDecision(p),
-		Chain:    g.viewChain(),
+		You:        p,
+		Turn:       g.turn,
+		Current:    g.current,
+		Actor:      g.Actor(),
+		Phase:      g.phase,
+		Me:         g.side(p, p, true),
+		Opponent:   g.side(other(p), p, false),
+		Over:       g.over,
+		Decision:   g.viewDecision(p),
+		Chain:      g.viewChain(),
+		WaterLevel: g.water,
 	}
 	if g.over {
 		w := g.winner

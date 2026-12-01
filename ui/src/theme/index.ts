@@ -199,6 +199,13 @@ const config = defineConfig({
 					asleep: { bg: { value: "#4c1d95" }, fg: { value: "#ede9fe" } },
 					ward: { bg: { value: "#134e4a" }, fg: { value: "#ccfbf1" } },
 				},
+				// The Mực nước marker on the table (RUL-020): a deep sea fill with sky-blue pips, lit up to the level.
+				water: {
+					bg: { value: "#0c4a6e" },
+					fg: { value: "#e0f2fe" },
+					pipOn: { value: "#7dd3fc" },
+					pipOff: { value: "#075985" },
+				},
 				// The Arcane Ward shield around a slot (EFX-055): an azure ring outside Bất tử's orange one.
 				ward: {
 					ring: { value: "#60a5fa" },

@@ -129,7 +129,11 @@ first: those are where repeats were found.
 | +1 ATK to a faction | Ancient Forest | Rừng | shipped |
 | +1 ATK to a faction, a monster weighs 2 as a sacrifice | Dragon Sanctuary | Rồng | shipped |
 | Mỗi lượt: summon from hand, or sacrifice to destroy a spell | Goblin Village | Goblin | shipped |
-| +1 ATK, Mỗi lượt: raise or lower the water level | Van Lang / Văn Lang | Lạc Hồng | planned `CRD-010` |
+| +1 ATK, Mỗi lượt: raise or lower the water level (a public pick of the legal moves) | Van Lang / Văn Lang | Lạc Hồng | shipped (`RUL-020`) |
+| Đầu lượt: raise the water level 1; never recalled by it (`water_immune`) | Thuy Tinh / Thủy Tinh | Lạc Hồng | shipped (`RUL-020`) |
+| Khiêu khích, Mỗi lượt: lower the water level 1, Trên sân: +1 DEF per level (`self_def`) | Son Tinh / Sơn Tinh | Lạc Hồng | shipped (`RUL-020`) |
+| instant: raise the water level 2; the rise recalls every monster with DEF below the level | Tsunami / Sóng Thần | Lạc Hồng | shipped (`RUL-020`) |
+| Khi được Triệu hồi thường: raise or lower the water level 1 | Lac Hau / Lạc Hầu | Lạc Hồng | shipped (`RUL-020`) |
 | +1 DEF, Mỗi lượt: shuffle a graveyard monster into the deck, heal 2 | Hung Temple / Đền Hùng | Lạc Hồng | planned `CRD-010` |
 | +1 ATK, Mỗi lượt: a token | Heavenly Palace / Thiên Đình | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | shipped (`CRD-016`) |
@@ -186,7 +190,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; planned Big Bad Wolf (−4 DEF), Huntsman. Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); planned Big Bad Wolf (heal).
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
-- **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); planned Sóng Thần (`RUL-020`).
+- **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); Sóng Thần (`RUL-020`) and the Mực nước rule recall by the level (see the Mực nước row below).
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen, Lang Lieu (creates a Square Rice Cake that vanishes, `EFX-065`); planned Cinderella, Snow White (tokens).
 - **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal). An environment may carry Đầu lượt or Đầu lượt của đối thủ (`EFX-071`): Flaming Mountains (damage at the opponent's turn start).
 - **Hiến tế costs:** by count; filtered (`sacrifice_match`: Goblin Queen); named per monster (`sacrifice_all`, `RUL-016`: Knight Commander); weighted by an environment (`RUL-014`: Dragon Sanctuary) or by the card itself (`cost.sacrifice_weight`, `RUL-019`: Lac Long Quan, a Phe Lạc Hồng monster counts 2).

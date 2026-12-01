@@ -43,6 +43,8 @@ export interface Card {
   taunt?: boolean;
   /** The monster flies (Bay): it may attack directly while the opponent has monsters but no taunt. Absent when false. */
   flying?: boolean;
+  /** A rising Mực nước never recalls this monster (RUL-020). */
+  water_immune?: boolean;
   /** Bất tử: how many times per turn the unit survives being destroyed in battle. Absent when 0. */
   undying?: number;
   /** Thu hồi: the unit returns to its owner's hand once its attack has resolved. Absent when false. */
@@ -251,6 +253,8 @@ export interface PlayerView {
   opening?: { decided: boolean; opponent_decided: boolean };
   /** The open chain, bottom link first; absent when no chain is open (RUL-018). */
   chain?: ChainLink[];
+  /** The Mực nước, 0..5, one public level for both players (RUL-020); omitted at 0. */
+  water_level?: number;
   phase: Phase;
   me: SideView;
   opponent: SideView;

@@ -11,4 +11,5 @@ export * from "./PlayerStrip";
 export * from "./ReplayArrow";
 export * from "./SpellRow";
 export * from "./SpellZone";
+export * from "./WaterLevel";
 export { ENV_ZONE, SPELL_ZONE, ZONE_SIZE } from "./zone";

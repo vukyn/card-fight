@@ -46,6 +46,8 @@ type Card struct {
 	// Flying (Bay) lets the unit attack the opponent directly while their field holds monsters
 	// but none with taunt.
 	Flying bool `json:"flying,omitempty"`
+	// WaterImmune (RUL-020) keeps a rising Mực nước from recalling the unit.
+	WaterImmune bool `json:"water_immune,omitempty"`
 	// Undying (Bất tử) is how many times per turn the unit survives being destroyed in battle; 0 = none.
 	Undying int `json:"undying,omitempty"`
 	// Recall (Thu hồi) returns the unit to its owner's hand once its attack has resolved.
@@ -366,7 +368,8 @@ type Unit struct {
 	// Mods are the unit's timed ATK/DEF changes (EFX-059). Never serialised; they belong to the
 	// *Unit like AttackLockTurn, so any leave drops them and a Bất tử save keeps them.
 	Mods []StatMod `json:"-"`
-	// DEFAura and ModView are set only on view copies (Game.side): the active mods' DEF, and the
+	// DEFAura and ModView are set only on view copies (Game.side): the continuous DEF (the unit's own
+	// Trên sân self_def, RUL-020, and the active mods' DEF), and the
 	// active mods themselves.
 	DEFAura int           `json:"def_aura,omitempty"`
 	ModView []StatModView `json:"mods,omitempty"`
@@ -571,6 +574,7 @@ const (
 	EvLock         EventType = "lock"          // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
 	EvBattleSkip   EventType = "battle_skip"   // a cast spell took away its caster's Battle phase for the turn; Player the caster, Card the spell
 	EvChain        EventType = "chain"         // a link entered a chain that a window opened on (RUL-018); Player its controller, Card, Detail the link kind, Trigger, Link its depth
+	EvWater        EventType = "water"         // the Mực nước changed (RUL-020); Player the effect's owner, Card the source, Amount the new level, Detail "raise" or "lower"
 	EvNegate       EventType = "negate"        // a link was negated and resolved as nothing (RUL-018); Player its controller, Card, Link its depth
 )
 

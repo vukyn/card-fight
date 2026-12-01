@@ -997,6 +997,112 @@ cards:
         image: lac_long_quan.webp
       - style: fullart
         image: lac_long_quan.webp
+  - id: thuy_tinh
+    no: 49
+    name: Thuy Tinh
+    name_vi: Thủy Tinh
+    atk: 6
+    def: 3
+    rarity: epic
+    faction: lac_hong
+    cost: { sacrifice: 1 }
+    water_immune: true
+    effects:
+      script: thuy_tinh.lua
+      list:
+        - trigger: turn_start
+          text: "Nâng Mực nước 1. Không bị Mực nước Thu hồi."
+          text_en: "Raise the Water Level by 1. Is never Recalled by the Water Level."
+    printings:
+      - style: normal
+        image: thuy_tinh.webp
+      - style: foil
+        image: thuy_tinh.webp
+  - id: son_tinh
+    no: 50
+    name: Son Tinh
+    name_vi: Sơn Tinh
+    atk: 3
+    def: 7
+    rarity: epic
+    faction: lac_hong
+    taunt: true
+    effects:
+      script: son_tinh.lua
+      list:
+        - trigger: per_turn
+          text: "Hạ Mực nước 1."
+          text_en: "Lower the Water Level by 1."
+        - trigger: on_field
+          text: "+1 DEF cho mỗi mức Mực nước."
+          text_en: "+1 DEF for each Water Level."
+    printings:
+      - style: normal
+        image: son_tinh.webp
+      - style: foil
+        image: son_tinh.webp
+  - id: tsunami
+    no: 51
+    name: Tsunami
+    name_vi: Sóng Thần
+    type: spell
+    spell: instant
+    rarity: epic
+    faction: lac_hong
+    effects:
+      script: tsunami.lua
+      list:
+        - trigger: cast
+          text: "Nâng Mực nước 2. Khi Mực nước dâng, mọi quái có DEF thấp hơn Mực nước bị Thu hồi."
+          text_en: "Raise the Water Level by 2. When the Water Level rises, every monster with DEF lower than the Water Level is Recalled."
+    printings:
+      - style: normal
+        image: tsunami.webp
+      - style: foil
+        image: tsunami.webp
+  - id: van_lang
+    no: 52
+    name: Van Lang
+    name_vi: Văn Lang
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: lac_hong
+    environment:
+      atk: 1
+      faction: lac_hong
+    text: "Mọi quái Phe Lạc Hồng trên sân +1 ATK. Mỗi lượt: nâng hoặc hạ Mực nước 1."
+    text_en: "All Lac Hong monsters on the field get +1 ATK. Once per Turn: raise or lower the Water Level by 1."
+    effects:
+      script: van_lang.lua
+      list:
+        - trigger: per_turn
+          text: "Nâng hoặc hạ Mực nước 1."
+          text_en: "Raise or lower the Water Level by 1."
+    printings:
+      - style: normal
+        image: van_lang.webp
+      - style: foil
+        image: van_lang.webp
+  - id: lac_hau
+    no: 53
+    name: Lac Hau
+    name_vi: Lạc Hầu
+    atk: 1
+    def: 2
+    rarity: common
+    faction: lac_hong
+    effects:
+      script: lac_hau.lua
+      list:
+        - trigger: summoned
+          text: "Nâng hoặc hạ Mực nước 1."
+          text_en: "Raise or lower the Water Level by 1."
+    printings:
+      - style: normal
+        image: lac_hau.webp
+      - style: foil
+        image: lac_hau.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

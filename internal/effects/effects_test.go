@@ -113,6 +113,9 @@ type recAPI struct {
 	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
 	recalled   []string          // "<player>:<slot>:<to>" per Recall call
 	destroyErr error             // DestroySpell's error, when set
+
+	waterLevel int      // Water's answer (RUL-020)
+	waterCalls []string // "raise:<n>" / "lower:<n>" per RaiseWater / LowerWater call
 }
 
 func (a *recAPI) Phase() engine.Phase { return a.phase }

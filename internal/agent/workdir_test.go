@@ -1319,6 +1319,30 @@ func TestPromptStrategyStatesDefenseRule(t *testing.T) {
 	for _, s := range []string{"against an Attack target: the opponent loses `diff` HP", "against a Defense target: the target is destroyed but its owner loses **no** HP"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
+// TestPromptWaterLevel (RUL-020): the agent learns the shared Mực nước in English only: the view field,
+// the rise rule that recalls monsters of both fields, the immune card and Son Tinh's DEF.
+func TestPromptWaterLevel(t *testing.T) {
+	m := newTestMatch(t, "m-water")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	md := string(b)
+	for _, s := range []string{
+		"**Water Level**", "`water_level`", "starts at 0", "`water` event", "both** fields", "lower than the new level",
+		"`water_immune: true`", "Thuy Tinh", "Son Tinh's DEF", "`def_aura`", "Lowering moves nothing", "Tsunami",
+	} {
+		if !strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	for _, s := range []string{"Mực nước", "Thủy Tinh", "Sơn Tinh", "Sóng Thần", "Văn Lang", "Lạc Hầu"} {
+		if strings.Contains(md, s) {
+			t.Errorf("CLAUDE.md names a card or term in Vietnamese: %q", s)
 		}
 	}
 }

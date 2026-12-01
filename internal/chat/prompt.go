@@ -93,6 +93,18 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 		}
 		return fmt.Sprintf("lượt %d · Mắt %d (%s) bị vô hiệu", e.Turn, e.Link, name), true
 	}
+	// The Mực nước changing (RUL-020) reads as a sentence of its own: the new level is public.
+	if e.Type == engine.EvWater {
+		name := "một lá"
+		if e.Card != nil {
+			name = neutralise(e.Card.Name)
+		}
+		verb, direction := "nâng", "lên"
+		if e.Detail == "lower" {
+			verb, direction = "hạ", "xuống"
+		}
+		return fmt.Sprintf("lượt %d · %s %s Mực nước %s %d (%s)", e.Turn, who(m, e.Player), verb, direction, e.Amount, name), true
+	}
 	verb, ok := eventVerbs[e.Type]
 	if !ok {
 		return "", false

@@ -190,6 +190,15 @@ import (
 // field. ctx.count_own_field also takes { token = true } (tokens on the owner's field, either stance).
 // Invalid anything counts as 0 and is logged.
 
+// Lua API v48 (RUL-020): v47 plus the shared Mực nước (0..5, public, starts at 0). ctx.water_level()
+// reads it in every hook, gates included. ctx.raise_water(n) / ctx.lower_water(n), n an integer
+// 1..5, return the new level (clamped to 0..5) in every hook where draw is allowed (on_choice
+// included) and raise a script error in the read-only hooks (gates, choice_options, on_field,
+// on_attack, trap hooks, on_heal, cost). A real rise recalls every monster whose effective DEF is
+// below the new level (the engine rule; a WaterImmune card stays). on_field may return
+// { self_def = n } (0..99): DEF for the source unit only, alone or beside self / others (both
+// or neither) or grants; it is read live and battle uses it.
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -971,6 +980,30 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		L.Push(lua.LNumber(idx))
 		return 1
 	}))
+	// water_level() (v48, RUL-020): the Mực nước, public and read-only, every hook.
+	ctx.RawSetString("water_level", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "water_level()", 0)
+		L.Push(lua.LNumber(api.Water()))
+		return 1
+	}))
+	// raise_water(n) / lower_water(n) (v48): n 1..5, where draw is allowed; return the new level.
+	waterMove := func(name string, move func(int) (int, error)) *lua.LFunction {
+		return L.NewFunction(func(L *lua.LState) int {
+			argCount(L, name+"(n)", 1)
+			if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {
+				L.RaiseError("%s is not allowed in %s", name, shown)
+			}
+			n := intArg(L, name, 1, "n", 1, engine.MaxWater)
+			level, err := move(n)
+			if err != nil {
+				L.RaiseError("%s: %v", name, err)
+			}
+			L.Push(lua.LNumber(level))
+			return 1
+		})
+	}
+	ctx.RawSetString("raise_water", waterMove("raise_water", api.RaiseWater))
+	ctx.RawSetString("lower_water", waterMove("lower_water", api.LowerWater))
 	// deck_count() (v33): the owner's deck size, read-only, every hook.
 	ctx.RawSetString("deck_count", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "deck_count()", 0)
@@ -1312,22 +1345,45 @@ func fieldResult(v lua.LValue) (engine.FieldBonus, error) {
 	if n, ok := fieldInt(v); ok {
 		return engine.FieldBonus{Self: n}, nil
 	}
-	bad := fmt.Errorf("must return an integer from 0 to %d or { self = n, others = m } or { grants = {...} }, got %s", engine.MaxATK, v.String())
+	bad := fmt.Errorf("must return an integer from 0 to %d or { self = n, others = m } or { grants = {...} } or { self_def = n }, got %s", engine.MaxATK, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.FieldBonus{}, bad
 	}
+	selfDEF := 0
+	if raw := t.RawGetString("self_def"); raw != lua.LNil {
+		n, ok := fieldInt(raw)
+		if !ok {
+			return engine.FieldBonus{}, fmt.Errorf("self_def must be an integer from 0 to %d, got %s", engine.MaxDEF, raw.String())
+		}
+		selfDEF = n
+	}
+	var out engine.FieldBonus
+	var err error
 	if t.RawGetString("grants") != lua.LNil {
-		return grantsResult(t)
+		out, err = grantsResult(t)
+	} else {
+		keys := 0
+		t.ForEach(func(k, _ lua.LValue) {
+			if k != lua.LString("self_def") {
+				keys++
+			}
+		})
+		self, okSelf := fieldInt(t.RawGetString("self"))
+		others, okOthers := fieldInt(t.RawGetString("others"))
+		switch {
+		case keys == 0 && t.RawGetString("self_def") != lua.LNil:
+		case keys == 2 && okSelf && okOthers:
+			out = engine.FieldBonus{Self: self, Others: others}
+		default:
+			return engine.FieldBonus{}, bad
+		}
 	}
-	keys := 0
-	t.ForEach(func(lua.LValue, lua.LValue) { keys++ })
-	self, okSelf := fieldInt(t.RawGetString("self"))
-	others, okOthers := fieldInt(t.RawGetString("others"))
-	if keys != 2 || !okSelf || !okOthers {
-		return engine.FieldBonus{}, bad
+	if err != nil {
+		return engine.FieldBonus{}, err
 	}
-	return engine.FieldBonus{Self: self, Others: others}, nil
+	out.SelfDEF = selfDEF
+	return out, nil
 }
 
 // grantsResult reads the table form with grants: keys grants, self and others only.
@@ -1339,6 +1395,7 @@ func grantsResult(t *lua.LTable) (engine.FieldBonus, error) {
 			return
 		}
 		switch k {
+		case lua.LString("self_def"): // read by fieldResult
 		case lua.LString("self"), lua.LString("others"):
 			n, ok := fieldInt(val)
 			if !ok {
