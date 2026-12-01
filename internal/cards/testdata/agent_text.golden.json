@@ -383,6 +383,17 @@
       "text": ""
     },
     {
+      "id": "fiery_golden_eyes",
+      "name": "Fiery Golden Eyes",
+      "effects": [
+        {
+          "trigger": "opp_summon",
+          "text": "reveal every face-down card of the opponent: both players see them until they leave the field (they can still activate)."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "fifty_mountains_fifty_sea",
       "name": "Fifty Up, Fifty Down",
       "effects": [
@@ -929,6 +940,21 @@
         {
           "trigger": "graveyard",
           "text": "Draw 1 card."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "my_chau",
+      "name": "My Chau",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "Divine Crossbow deals 2 more damage, but the opponent sees your face-down cards."
+        },
+        {
+          "trigger": "destroyed",
+          "text": "Leave 1 Pearl token."
         }
       ],
       "text": ""
