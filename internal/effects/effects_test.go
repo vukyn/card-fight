@@ -111,6 +111,7 @@ type recAPI struct {
 	graveCards []engine.Card     // GraveCards' answer
 	graveMatch []engine.Presence // the filter per GraveCards call
 	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
+	merged     []string          // "<top>:<material>" per Merge call
 	recalled   []string          // "<player>:<slot>:<to>" per Recall call
 	destroyErr error             // DestroySpell's error, when set
 
@@ -1160,6 +1161,11 @@ func TestOfferStillForbiddenInOnKill(t *testing.T) {
 	if api.offers != 0 || !strings.Contains(l.text(), "offer") {
 		t.Fatalf("offers %d log %q", api.offers, l.text())
 	}
+}
+
+func (a *recAPI) Merge(topSlot, materialSlot int) error {
+	a.merged = append(a.merged, fmt.Sprintf("%d:%d", topSlot, materialSlot))
+	return nil
 }
 
 func (a *recAPI) Recall(player engine.PlayerID, slot int, to engine.RecallTo) error {

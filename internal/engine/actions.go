@@ -556,9 +556,27 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 // empties, the sacrifice event is emitted (no destroy, no Bị phá), then its equips detach. The
 // caller sends the returned card to the graveyard when its rules say so (a token vanishes).
 func (g *Game) sacrificeUnit(p PlayerID, slot int) Card {
+	c, _ := g.sacrificeUnitWithMaterial(p, slot)
+	return c
+}
+
+// sacrificeUnitWithMaterial is sacrificeUnit that also returns the unit's material (RUL-022): a
+// merged unit is one Hiến tế, and both cards go to the graveyard, each with its own Xuống mộ.
+func (g *Game) sacrificeUnitWithMaterial(p PlayerID, slot int) (Card, *Card) {
 	c := g.fields[p][slot].Card
 	s := slot
-	g.leaveField(p, slot, func() { g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s}) }, nil)
+	u := g.leaveField(p, slot, func() { g.emit(Event{Player: p, Type: EvSacrifice, Card: &c, Slot: &s}) }, nil)
+	return c, u.Material
+}
+
+// sacrificeToGraveyard sacrifices p's unit in slot and sends its card (a token vanishes) and its
+// material to the graveyard, top first. It returns the top card.
+func (g *Game) sacrificeToGraveyard(p PlayerID, slot int) Card {
+	c, mat := g.sacrificeUnitWithMaterial(p, slot)
+	if !c.Token {
+		g.toGraveyard(p, c)
+	}
+	g.materialToGraveyard(p, mat)
 	return c
 }
 
@@ -575,19 +593,22 @@ func (g *Game) summon(p PlayerID, act *Action) {
 		g.emit(Event{Player: p, Type: EvCost, Amount: c.Cost.HP, Detail: "hp"})
 	}
 	sacrificed := make([]Card, 0, len(act.Sacrifice))
+	var materials []*Card
 	for _, s := range act.Sacrifice {
-		sacrificed = append(sacrificed, g.sacrificeUnit(p, s))
+		sc, mat := g.sacrificeUnitWithMaterial(p, s)
+		sacrificed = append(sacrificed, sc)
+		materials = append(materials, mat)
 	}
 	placed := &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
 	g.fields[p][act.FieldIdx] = placed
 	g.summoned = true
 	slot := act.FieldIdx
 	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance), Normal: true})
-	for _, sc := range sacrificed {
-		if sc.Token {
-			continue
+	for i, sc := range sacrificed {
+		if !sc.Token {
+			g.toGraveyard(p, sc)
 		}
-		g.toGraveyard(p, sc)
+		g.materialToGraveyard(p, materials[i])
 	}
 	// The sacrificed cards' Xuống mộ resolve first (checkpoint). A summon trap then answers before
 	// the summoned monster's own Khi được Triệu hồi thường (owner decision 2026-11-27); the answer

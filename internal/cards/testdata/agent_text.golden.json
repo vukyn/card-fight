@@ -675,6 +675,17 @@
       "text": ""
     },
     {
+      "id": "hundred_knot_bamboo",
+      "name": "Hundred-Knot Bamboo",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Merge: combine 2 of your monsters into 1 in the first monster's slot, their ATK and DEF added together."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "hung_kings_offering",
       "name": "Hung King's Offering",
       "effects": [

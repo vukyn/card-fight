@@ -27,15 +27,22 @@ func (g *Game) recall(p PlayerID, slot int, to RecallTo) {
 		return
 	}
 	c := g.fields[p][slot].Card
+	mat := g.fields[p][slot].Material
 	switch {
 	case c.Token || (c.Created && to == RecallDeck): // a created card never enters a deck (EFX-065)
 		g.leaveField(p, slot, func() {
 			g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, Detail: "token"})
+			if g.materialHome(p, slot, mat, to) && to == RecallDeck {
+				d := g.decks[p]
+				g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
+				g.emit(Event{Player: p, Type: EvShuffle})
+			}
 		}, nil)
 	case to == RecallDeck:
 		g.leaveField(p, slot, func() {
 			g.decks[p] = append(g.decks[p], c)
 			g.emit(Event{Player: p, Type: EvReturn, Card: &c, Slot: &slot, Detail: string(RecallDeck)})
+			g.materialHome(p, slot, mat, RecallDeck) // both are shuffled in together
 			d := g.decks[p]
 			g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
 			g.emit(Event{Player: p, Type: EvShuffle})

@@ -1101,6 +1101,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 				e.RawSetString("attack_locked", lua.LBool(u.AttackLocked))
 				e.RawSetString("effect_immune", lua.LBool(u.EffectImmune))
 				e.RawSetString("equipped", lua.LBool(u.Equipped))
+				e.RawSetString("merged", lua.LBool(u.Merged))
 				out.Append(e)
 			}
 			L.Push(out)
@@ -1117,6 +1118,18 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		slot := intArg(L, "lock_attack", 1, "slot", 0, maxSlot)
 		if err := api.LockAttack(slot); err != nil {
 			L.RaiseError("lock_attack: %v", err)
+		}
+		return 0
+	}))
+	ctx.RawSetString("merge", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "merge(top_slot, material_slot)", 2)
+		if hook != hookChoice || trigger != cards.TriggerCast {
+			L.RaiseError("merge is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, shown, trigger)
+		}
+		topSlot := intArg(L, "merge", 1, "top_slot", 0, maxSlot)
+		materialSlot := intArg(L, "merge", 2, "material_slot", 0, maxSlot)
+		if err := api.Merge(topSlot, materialSlot); err != nil {
+			L.RaiseError("merge: %v", err)
 		}
 		return 0
 	}))

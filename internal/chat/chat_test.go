@@ -852,6 +852,16 @@ func TestDescribeWaterEvents(t *testing.T) {
 	}
 }
 
+// TestDescribeMergeEvent: a merge reads as a sentence naming the top and the material (RUL-022).
+func TestDescribeMergeEvent(t *testing.T) {
+	m := defaultMatch(t)
+	top, material := engine.Card{Name: "Goblin Scout"}, engine.Card{Name: "Slime"}
+	got, ok := describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvMerge, Player: m.Agent, Turn: 5, Card: &top, Target: &material}})
+	if want := "lượt 5 · Claude khắc nhập Goblin Scout → Slime"; !ok || got != want {
+		t.Fatalf("got %q ok=%v, want %q", got, ok, want)
+	}
+}
+
 // TestDescribeChainEvents: the banter chat reads a chain link as a sentence (RUL-018).
 func TestDescribeChainEvents(t *testing.T) {
 	m := defaultMatch(t)
@@ -889,5 +899,15 @@ func TestDescribeDefBuffs(t *testing.T) {
 		if !ok || got != c.want {
 			t.Errorf("%s: got %q ok=%v, want %q", c.e.Type, got, ok, c.want)
 		}
+	}
+}
+
+// TestDescribeMaterialDestroy: the material leaving with its top reads without a raw detail (RUL-022).
+func TestDescribeMaterialDestroy(t *testing.T) {
+	m := defaultMatch(t)
+	slime := engine.Card{Name: "Slime"}
+	got, ok := describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvDestroy, Player: m.Human, Turn: 4, Card: &slime, Detail: "material"}})
+	if want := "lượt 4 · người chơi mất nguyên liệu Slime"; !ok || got != want {
+		t.Errorf("got %q ok=%v, want %q", got, ok, want)
 	}
 }

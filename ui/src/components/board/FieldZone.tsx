@@ -1,6 +1,6 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Unit } from "@/types";
-import { CardFace } from "@/components/card";
+import { CARD_BOX, CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
 import { cardLabel, effectiveUndying, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
 import { CounterPills } from "./CounterPills";
@@ -171,6 +171,8 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const immune = unit?.effect_immune === true;
 	const asleep = unit?.attack_asleep === true;
+	const material = unit?.material;
+	if (material) parts.push(`Khắc nhập: nguyên liệu ${material.name}`);
 	if (asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
 	if (immune) parts.push("Miễn phá: không bị phá huỷ bởi hiệu ứng");
 	const attached = unit ? equips : [];
@@ -221,7 +223,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				!unit && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
 			<VisuallyHidden>{parts.join(", ")}</VisuallyHidden>
-			{unit?.counters?.length || unit?.extra_attacks || locked || immune || asleep ? (
+			{unit?.counters?.length || unit?.extra_attacks || locked || immune || asleep || material ? (
 				// Never over the stats row: an attack card (112 tall) takes the zone, so the pills sit over the top of its art;
 				// a defense card is turned sideways and leaves a band under it. The name above already says them: sight only.
 				<Box
@@ -234,7 +236,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 					zIndex="1"
 					pointerEvents="none"
 				>
-					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={locked} effectImmune={immune} asleep={asleep} compact />
+					<CounterPills counters={unit.counters} extraAttacks={unit.extra_attacks} attackLocked={locked} effectImmune={immune} asleep={asleep} merged={material !== undefined} compact />
 				</Box>
 			) : null}
 			{attached.length > 0 && (
@@ -247,6 +249,22 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 			)}
 			{shielded ? <Shield motion={protecting ? "flash" : undefined} /> : unit && protecting ? <Shield motion="break" /> : null}
 			{immune && <WardShield flash={warding} />}
+			{material && (
+				// The second card lies under the top: its edge peeks out behind the card's right and bottom sides.
+				<Box
+					aria-hidden
+					data-material={material.id}
+					position="absolute"
+					w={`${CARD_BOX.board.w}px`}
+					h={`${CARD_BOX.board.h}px`}
+					rounded="md"
+					bg="blackAlpha.700"
+					borderWidth="2px"
+					borderColor="counter.merged.fg"
+					transform="translate(7px, 6px)"
+					pointerEvents="none"
+				/>
+			)}
 			{unit ? (
 				<Box
 					aria-hidden

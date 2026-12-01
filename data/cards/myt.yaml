@@ -1103,6 +1103,25 @@ cards:
         image: lac_hau.webp
       - style: foil
         image: lac_hau.webp
+  - id: hundred_knot_bamboo
+    no: 54
+    name: Hundred-Knot Bamboo
+    name_vi: Cây Tre Trăm Đốt
+    type: spell
+    spell: instant
+    rarity: epic
+    faction: lac_hong
+    effects:
+      script: hundred_knot_bamboo.lua
+      list:
+        - trigger: cast
+          text: "Khắc nhập: gộp 2 quái của bạn thành 1 trong ô quái thứ nhất, ATK và DEF cộng lại."
+          text_en: "Merge: combine 2 of your monsters into 1 in the first monster's slot, their ATK and DEF added together."
+    printings:
+      - style: normal
+        image: hundred_knot_bamboo.webp
+      - style: foil
+        image: hundred_knot_bamboo.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

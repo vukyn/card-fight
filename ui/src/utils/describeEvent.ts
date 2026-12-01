@@ -168,6 +168,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// A continuous spell leaving at its owner's End phase (RUL-015): its lifetime ran out, or its upkeep was not paid.
 			if (e.detail === "expired") return line(name, plain(" hết hạn"));
 			if (e.detail === "upkeep") return line(name, plain(" bị phá: không đủ HP trả phí duy trì"));
+			// The material of a merged unit going to the graveyard with its top (RUL-022).
+			if (e.detail === "material") return line(plain("Nguyên liệu "), name, plain(e.card?.token ? " biến mất" : " cùng bị tiêu diệt"));
 			// A spell leaving its zone carries the zone; a token leaves no card behind.
 			if (e.zone) return line(name, plain(` ${mine ? "của bạn" : "của Claude"} bị phá`));
 			return line(name, plain(e.card?.token ? " biến mất" : " bị tiêu diệt"));
@@ -190,6 +192,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			if (e.detail === "damage") return line(who, plain(` không nhận ${e.amount ?? 0} sát thương`));
 			// An attached equip (Arcane Ward) kept the unit from an effect destroy (EFX-055); `player` is its owner.
 			return line(name, plain(" miễn phá huỷ bởi hiệu ứng: không bị phá"));
+		case "merge":
+			// Khắc nhập (RUL-022): `card` is the top that stays, `target` the material that lies under it.
+			return line(who, plain(" khắc nhập "), card(e.target?.name ?? "?"), plain(" vào "), name);
 		case "lock":
 			// An effect locked the unit out of attacking (EFX-046); `player` is its owner.
 			return line(name, plain(" bị trói: không tấn công được lượt tới"));
