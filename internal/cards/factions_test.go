@@ -75,6 +75,8 @@ func TestFactionLoaded(t *testing.T) {
 		// the Mực nước cards (RUL-020)
 		"thuy_tinh": "lac_hong", "son_tinh": "lac_hong", "tsunami": "lac_hong", "van_lang": "lac_hong", "lac_hau": "lac_hong",
 		"hundred_knot_bamboo": "lac_hong", // Khắc nhập (RUL-022)
+		// the deck-search monsters (EFX-058)
+		"kinh_duong_vuong": "lac_hong", "cao_lo": "lac_hong", "hung_king_xviii": "lac_hong", "golden_silver_horn_kings": "tay_du",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
-import { fetchCardArt, fetchCardScript, getCards, getCollection, getFactions, getKeywords } from "@/apis";
+import { fetchCardArt, fetchCardScript, getCards, getCollection, getFactions, getKeywords, getTags } from "@/apis";
 import { useCatalogKeys, useLocale } from "@/hooks";
 import { clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
-import type { CardInfo, Collection, Faction, Keyword } from "@/types";
+import type { CardInfo, Collection, Faction, Keyword, Tag } from "@/types";
 
 export interface CardsPageApi {
 	getCards: () => Promise<Record<string, CardInfo>>;
@@ -14,6 +14,8 @@ export interface CardsPageApi {
 	getKeywords?: () => Promise<Keyword[]>;
 	/** Factions for the filter and the `Phe` line; when absent or failing, the filter offers only `Tất cả`. */
 	getFactions?: () => Promise<Faction[]>;
+	/** Tags for the detail's `Nhóm` line; when absent or failing the ids show. */
+	getTags?: () => Promise<Tag[]>;
 	/** The account's owned printings; when absent or failing, counts are hidden and the `Sở hữu` filter is off. */
 	getCollection?: () => Promise<Collection>;
 	/** A card's Lua script / art prompt record as text; rejects when missing. */
@@ -30,7 +32,7 @@ export interface CardsPageProps {
 	api?: CardsPageApi;
 }
 
-const REAL_API: CardsPageApi = { getCards, getKeywords, getFactions, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
+const REAL_API: CardsPageApi = { getCards, getKeywords, getFactions, getTags, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -42,6 +44,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	const [attempt, setAttempt] = useState(0);
 	const [rawKeywords, setKeywords] = useState<Keyword[]>();
 	const [rawFactions, setFactions] = useState<Faction[]>();
+	const [rawTags, setTags] = useState<Tag[]>();
 	const [owned, setOwned] = useState<OwnedCounts>();
 	const [collectionFailed, setCollectionFailed] = useState(false);
 	const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER);
@@ -105,6 +108,20 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 		};
 	}, []);
 
+	useEffect(() => {
+		let alive = true;
+		// Optional: a failure leaves the detail's `Nhóm` line showing the tag ids.
+		Promise.resolve()
+			.then(() => apiRef.current.getTags?.())
+			.then(
+				(list) => alive && Array.isArray(list) && setTags(list),
+				() => undefined,
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
 	// A failed collection also drops the `Sở hữu` choice, so the disabled select never shows a stale value.
 	const failCollection = () => {
 		setCollectionFailed(true);
@@ -131,7 +148,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	const all = useMemo(() => (load.state === "ready" ? load.cards : []), [load]);
 	const catalog = useMemo(() => Object.fromEntries(all.map((info) => [info.id, info])), [all]);
 	// The search reads the server's cards (both names); what is drawn follows the language settings.
-	const { keywords, factions, cards: shownCatalog, ctx } = useLocale(catalog, rawKeywords, rawFactions);
+	const { keywords, factions, tags, cards: shownCatalog, ctx } = useLocale(catalog, rawKeywords, rawFactions, undefined, rawTags);
 	const visible = useMemo(() => sortCatalog(filterCatalog(all, filter, owned)).map((info) => shownCatalog[info.id] ?? info), [all, filter, owned, shownCatalog]);
 	const index = clampCursor(cursor, visible.length);
 	// The detail follows the cursor; an empty result closes it.
@@ -253,7 +270,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 						<Box w="28rem" flexShrink={0} position="sticky" top="4">
 							{selected ? (
 								<Box as="aside" aria-label="Chi tiết lá bài">
-									<CatalogDetail card={selected} keywords={keywords} factions={factions} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />
+									<CatalogDetail card={selected} keywords={keywords} factions={factions} tags={tags} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />
 								</Box>
 							) : (
 								<Flex align="center" justify="center" minH="40" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="whiteAlpha.300" rounded="md">

@@ -67,7 +67,8 @@ func TestTayDuTextMatchesData(t *testing.T) {
 		"jade_emperor": {"Jade Emperor", "Ngọc Hoàng", "jade_emperor.lua", []eff{
 			{cards.TriggerSummoned, "có thể Triệu hồi ĐB {card:erlang_shen} hoặc {card:nezha} từ tay hoặc deck.", "you may Special Summon {card:erlang_shen} or {card:nezha} from your hand or deck."}}},
 		"taishang_laojun": {"Taishang Laojun", "Thái Thượng Lão Quân", "taishang_laojun.lua", []eff{
-			{cards.TriggerPerTurn, "hiến tế 1 quái khác của bạn, rút 2 lá.", "sacrifice 1 of your other monsters, draw 2 cards."}}},
+			{cards.TriggerPerTurn, "hiến tế 1 quái khác của bạn, rút 2 lá.", "sacrifice 1 of your other monsters, draw 2 cards."},
+			{cards.TriggerSummoned, "lấy {card:alchemy_furnace} từ deck lên tay.", "take {card:alchemy_furnace} from your deck to your hand."}}},
 		"guanyin": {"Guanyin", "Quan Âm Bồ Tát", "guanyin.lua", []eff{
 			{cards.TriggerPerTurn, "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn.", "Special Summon 1 Journey West monster from your graveyard."}}},
 		"white_bone_demon": {"White Bone Demon", "Bạch Cốt Tinh", "white_bone_demon.lua", []eff{
@@ -643,6 +644,7 @@ func TestTaishangLaojunSacrificesAndDraws2(t *testing.T) {
 		p.do(0, "end_turn")
 		p.do(1, "end_turn")
 		p.summon(0, "taishang_laojun", 2)
+		p.do(0, "choose:skip") // EFX-058: the summon search step
 		handBefore = len(p.g.View(0).Me.Hand)
 		p.do(0, "activate:field:2")
 	}, func(g *engine.Game) bool { return g.View(0).Decision != nil })
@@ -673,6 +675,7 @@ func TestTaishangLaojunSacrificesAndDraws2(t *testing.T) {
 		p.do(0, "end_turn")
 		p.do(1, "end_turn")
 		p.summon(0, "taishang_laojun", 1)
+		p.do(0, "choose:skip") // EFX-058: the summon search step
 		handBefore = len(p.g.View(0).Me.Hand)
 		p.do(0, "activate:field:1")
 		p.do(0, "choose:slot:0")
@@ -687,6 +690,7 @@ func TestTaishangLaojunAloneNotActivatable(t *testing.T) {
 	pool, r := loadReal(t)
 	g := elfGame(t, r, restOf(pool["taishang_laojun"], ogre, 9), cardsOf(ogre, 10), 30, func(p *play) {
 		p.summon(0, "taishang_laojun", 0)
+		p.do(0, "choose:skip") // EFX-058: the summon search step
 		p.do(0, "end_turn")
 		p.do(1, "end_turn")
 	}, func(g *engine.Game) bool { return true })

@@ -6,8 +6,8 @@ import { LuInfo } from "react-icons/lu";
 import { ComingSoonBadge, PackDetailDialog, PackOpening, PackShelf } from "@/components/shop";
 import { useLocale } from "@/hooks";
 import { packShowcase, wrapIndex } from "@/utils";
-import { getCards, getCollection, getFactions, getKeywords, getPacks, openPack } from "@/apis";
-import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
+import { getCards, getCollection, getFactions, getKeywords, getPacks, getTags, openPack } from "@/apis";
+import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
 
 export interface ShopPageApi {
 	getPacks: () => Promise<PackInfo[]>;
@@ -16,6 +16,8 @@ export interface ShopPageApi {
 	/** Effect keywords for the card detail; when absent or failing, effects show their body only. */
 	getKeywords?: () => Promise<Keyword[]>;
 	getFactions?: () => Promise<Faction[]>;
+	/** Tags for the detail's `Nhóm` line; when absent or failing the line is skipped. */
+	getTags?: () => Promise<Tag[]>;
 	/** Opens a pack on the server; absent: the real `openPack`. */
 	openPack?: (id: string) => Promise<PackOpenResult | PackPull[]>;
 	/** The account's wallet; its balance shows beside the price. When absent or failing, no balance shows. */
@@ -34,7 +36,7 @@ export interface ShopPageProps {
 	api?: ShopPageApi;
 }
 
-const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, getFactions, openPack, getCollection };
+const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, getFactions, getTags, openPack, getCollection };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -53,9 +55,10 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	const [rawCatalog, setCatalog] = useState<Record<string, CardInfo>>({});
 	const [rawKeywords, setKeywords] = useState<Keyword[]>();
 	const [rawFactions, setFactions] = useState<Faction[]>();
+	const [rawTags, setTags] = useState<Tag[]>();
 	const [balance, setBalance] = useState<number>();
 	// Names, texts, keywords and factions follow the language settings.
-	const { keywords, factions, cards: catalog } = useLocale(rawCatalog, rawKeywords, rawFactions);
+	const { keywords, factions, tags, cards: catalog } = useLocale(rawCatalog, rawKeywords, rawFactions, undefined, rawTags);
 	const names = useMemo(() => Object.fromEntries(Object.values(catalog).map((card) => [card.id, card.name])), [catalog]);
 	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
 	const apiRef = useRef(api);
@@ -74,6 +77,20 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 					const cards = Object.values(catalogue).filter((card): card is CardInfo => !!card && typeof card.id === "string");
 					setCatalog(Object.fromEntries(cards.map((card) => [card.id, card])));
 				},
+				() => undefined,
+			);
+		return () => {
+			alive = false;
+		};
+	}, []);
+
+	useEffect(() => {
+		let alive = true;
+		// Optional: a failure leaves the detail without its `Nhóm` line.
+		Promise.resolve()
+			.then(() => apiRef.current.getTags?.())
+			.then(
+				(list) => alive && Array.isArray(list) && setTags(list),
 				() => undefined,
 			);
 		return () => {
@@ -203,6 +220,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 				catalog={catalog}
 				keywords={keywords}
 				factions={factions}
+				tags={tags}
 				onBack={back}
 				open={api.openPack}
 				onOpened={setBalance}

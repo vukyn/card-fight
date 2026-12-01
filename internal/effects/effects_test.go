@@ -64,6 +64,7 @@ type recAPI struct {
 	destroyAll    int                   // DestroyAllMonsters calls (EFX-055)
 	deck          []engine.Card         // what DeckCards answers (EFX-055)
 	deckKinds     []string              // DeckCards calls' kinds
+	deckFilters   []engine.DeckFilter   // DeckCards calls' filters (EFX-058)
 	milled        []string              // Mill calls
 	searched      []string              // Search calls
 	created       []string              // CreateInHand calls (EFX-065)
@@ -305,8 +306,9 @@ func (a *recAPI) OwnField() []engine.FieldUnit {
 func (a *recAPI) OppField() []engine.FieldUnit { return a.oppField }
 
 // DeckCards answers deck for any kind (EFX-055); Mill and Search record the ids they get.
-func (a *recAPI) DeckCards(kind string) []engine.Card {
+func (a *recAPI) DeckCards(kind string, filter engine.DeckFilter) []engine.Card {
 	a.deckKinds = append(a.deckKinds, kind)
+	a.deckFilters = append(a.deckFilters, filter)
 	return a.deck
 }
 

@@ -1,6 +1,6 @@
 import { Box, Flex, Stack, Text } from "@chakra-ui/react";
-import type { Card, Counter, Faction, Keyword } from "@/types";
-import { CardFace, CardTypeText, FactionLine } from "@/components/card";
+import type { Card, Counter, Faction, Keyword, Tag } from "@/types";
+import { CardFace, CardTypeText, FactionLine, TagLine } from "@/components/card";
 import { CounterPills } from "@/components/board";
 import { collectorCode, PRINTING_LABEL, RARITY_LABEL, type CardArtResult } from "@/utils";
 
@@ -22,13 +22,15 @@ export interface CardDetailProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the `Phe` line; without it the id shows. */
 	factions?: Faction[];
+	/** Tag catalogue for the `Nhóm` line; without it the line is skipped. */
+	tags?: Tag[];
 }
 
 /**
  * The card under the cursor at reading size, with its collector's code (a token says `Token` instead)
  * and, for a spell or trap, its type in words; a hint when there is none.
  */
-export function CardDetail({ card, art, note, atkBonus, defBonus, counters, extraAttacks, keywords, factions }: CardDetailProps) {
+export function CardDetail({ card, art, note, atkBonus, defBonus, counters, extraAttacks, keywords, factions, tags }: CardDetailProps) {
 	if (!card) {
 		return (
 			<Flex data-card-detail align="center" justify="center" minH="40" px="4" textAlign="center">
@@ -58,6 +60,7 @@ export function CardDetail({ card, art, note, atkBonus, defBonus, counters, extr
 			<CardTypeText card={card} textAlign="center" />
 			{/* A token has no faction line; the view's own faction wins, so the line survives a failed cards list. */}
 			{!info?.token && !card.token && <FactionLine faction={card.faction ?? info?.faction} factions={factions} />}
+			{!info?.token && !card.token && <TagLine tagIds={card.tags ?? info?.tags} tags={tags} />}
 			<CounterPills counters={counters} extraAttacks={extraAttacks} />
 			{note && (
 				<Text fontSize="sm" color="panel.muted" textAlign="center">

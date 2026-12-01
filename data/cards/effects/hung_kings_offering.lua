@@ -1,6 +1,6 @@
 -- Hung King's Offering (Lễ Vật Vua Hùng, MYT instant, Phe Lạc Hồng, CRD-015). Cast: draw 1; with
 -- Hung King XVIII on its owner's field, also heal 3 HP and draw 1 more. Reads the field in on_cast
--- (Lua API v34). Hung King XVIII is a CRD-010 card not built yet, so until then it only draws 1.
+-- (Lua API v34). Hung King XVIII shipped with EFX-058 (MYT 57); this checks its card id.
 local KING = "hung_king_xviii"
 
 function on_cast(ctx)

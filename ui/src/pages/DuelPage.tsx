@@ -6,10 +6,10 @@ import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog, Op
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
 import { SettingsDialog } from "@/components/settings";
-import { getCards, getCounters, getFactions, getKeywords } from "@/apis";
+import { getCards, getCounters, getFactions, getKeywords, getTags } from "@/apis";
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { duelKeysEnabled, shortcutShown, useDuelCursor, useDuelKeys, useLocale, useMatch, useSettings, type DuelShortcut, type UseMatchDeps } from "@/hooks";
-import type { Action, CardInfo, CounterKindInfo, Faction, Keyword, PlayerId } from "@/types";
+import type { Action, CardInfo, CounterKindInfo, Faction, Keyword, PlayerId, Tag } from "@/types";
 import { battleDestroyLine, boardEffects, chatInputLock, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
 
 export interface DuelPageProps {
@@ -21,6 +21,7 @@ export interface DuelPageProps {
 		getCards?: () => Promise<Record<string, CardInfo>>;
 		getKeywords?: () => Promise<Keyword[]>;
 		getFactions?: () => Promise<Faction[]>;
+		getTags?: () => Promise<Tag[]>;
 		getCounters?: () => Promise<CounterKindInfo[]>;
 	};
 }
@@ -85,6 +86,17 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 		};
 	}, [loadFactions]);
 
+	const loadTags = deps?.getTags ?? getTags;
+	const [rawTags, setTags] = useState<Tag[]>();
+	useEffect(() => {
+		let alive = true;
+		// Without the tags the detail's `Nhóm` line shows the ids.
+		loadTags().then((list) => alive && Array.isArray(list) && setTags(list), () => undefined);
+		return () => {
+			alive = false;
+		};
+	}, [loadTags]);
+
 	const loadCounters = deps?.getCounters ?? getCounters;
 	const [counters, setCounters] = useState<CounterKindInfo[]>();
 	useEffect(() => {
@@ -97,7 +109,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	}, [loadCounters]);
 
 	// Cards, keywords, factions and counters follow the language settings; `legal` and the agent's text do not.
-	const { keywords, factions, ctx, cards: shownCatalog } = useLocale(catalog, rawKeywords, rawFactions, counters);
+	const { keywords, factions, tags, ctx, cards: shownCatalog } = useLocale(catalog, rawKeywords, rawFactions, counters, rawTags);
 
 	const { state, play, restart, sendChat, setChatEnabled, link, gone, replay } = useMatch(matchId, deps);
 	const shownView = replay.shown.view;
@@ -260,6 +272,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				catalog={catalog}
 				keywords={keywords}
 				factions={factions}
+				tags={tags}
 				fieldSlots={FIELD_SLOTS}
 				{...toTableProps(cursor)}
 				replay={marks && { ...marks, from: arrowFresh ? marks.from : undefined, to: arrowFresh ? marks.to : undefined }}
@@ -342,6 +355,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				catalog={shownCatalog}
 				keywords={keywords}
 				factions={factions}
+				tags={tags}
 				onChoose={(id) => {
 					// Only what the server offers is sent; an option without its legal action does nothing.
 					const action = legal.find((entry) => entry.id === `choose:${id}`);

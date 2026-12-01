@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
-import type { CardInfo, Faction, Keyword } from "@/types";
-import { CardFace, CardTypeText, FactionLine, RulesText } from "@/components/card";
+import type { CardInfo, Faction, Keyword, Tag } from "@/types";
+import { CardFace, CardTypeText, FactionLine, RulesText, TagLine } from "@/components/card";
 import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
 import { cardOf } from "./cardOf";
 
@@ -9,6 +9,8 @@ export interface CatalogDetailProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the `Phe` line and the faction names in costs; without it the faction id shows, in no colour. */
 	factions?: Faction[];
+	/** Tag catalogue for the `Nhóm` line; without it the ids show. */
+	tags?: Tag[];
 	/** Owned copies per card and printing; absent (collection not loaded): no ownership line. */
 	owned?: OwnedCounts;
 	/** Open the script / art record viewer; without them the names are plain text. */
@@ -17,7 +19,7 @@ export interface CatalogDetailProps {
 }
 
 /** One card in full: every printing side by side, then effect, script file and art record. */
-export function CatalogDetail({ card, keywords, factions, owned, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
+export function CatalogDetail({ card, keywords, factions, tags, owned, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
 	const heading =
 		card.token || !card.series || card.no === undefined
 			? "Token"
@@ -59,6 +61,7 @@ export function CatalogDetail({ card, keywords, factions, owned, onOpenScript, o
 				))}
 			</Flex>
 			{!card.token && <FactionLine faction={card.faction} factions={factions} />}
+			{!card.token && <TagLine tagIds={card.tags} tags={tags} />}
 			<Box fontSize="sm" color="panel.fg">
 				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} /> : <Text color="panel.muted">{card.token ? "Token — không có hiệu ứng" : "Chưa có hiệu ứng"}</Text>}
 			</Box>

@@ -25,7 +25,7 @@ end`, cards.TriggerCast)
 }
 
 func TestDeckCardsArgsValidated(t *testing.T) {
-	for _, call := range []string{`ctx.deck_cards()`, `ctx.deck_cards{}`, `ctx.deck_cards{ kind = "spell" }`, `ctx.deck_cards{ kind = "monster", name = "x" }`, `ctx.deck_cards("monster")`} {
+	for _, call := range []string{`ctx.deck_cards()`, `ctx.deck_cards{}`, `ctx.deck_cards{ kind = "bogus" }`, `ctx.deck_cards{ kind = "monster", name = "x", tag = "offering" }`, `ctx.deck_cards("monster")`} {
 		r, l := loadTriggers(t, "function on_cast(ctx) end\nfunction can_cast(ctx) "+call+" return true end\n", cards.TriggerCast)
 		api := &recAPI{}
 		if r.CanCast(api, 0, spellCard()) || len(api.deckKinds) != 0 || !strings.Contains(l.text(), "deck_cards") {

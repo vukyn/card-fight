@@ -60,6 +60,8 @@ type Card struct {
 	AttackNeeds *Presence `json:"attack_needs,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
+	// Tags are the card's tag ids from Tags (EFX-058); a deck search can filter on one.
+	Tags []string `json:"tags,omitempty"`
 	// Text is the display rules text of an equip or environment spell (they have no effects).
 	Text string `json:"text,omitempty"`
 	// Equip is what an equip spell gives its monster (atk, undying) and the faction it is limited to
@@ -287,6 +289,8 @@ const (
 
 // Triggers of the effects a player activates.
 const (
+	TriggerDestroyed      = "destroyed"       // Bị phá (EFX-058 search allow-list)
+	TriggerGraveyard      = "graveyard"       // Xuống mộ (EFX-058 search allow-list)
 	TriggerPerTurn        = "per_turn"        // Mỗi lượt: a field monster, once per turn
 	TriggerFromGraveyard  = "from_graveyard"  // Dưới mộ: a graveyard card, once per turn per index
 	TriggerOnField        = "on_field"        // Trên sân: a continuous ATK bonus while on its owner's field

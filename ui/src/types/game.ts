@@ -39,6 +39,8 @@ export interface Card {
   created?: boolean;
   /** Faction (Phe) id from GET /api/factions; absent for a card with no faction and for tokens. */
   faction?: string;
+  /** Tag (Nhóm) ids from GET /api/tags, shown in the detail panel only; absent when the card has none (EFX-058). */
+  tags?: string[];
   /** The monster taunts: while it is on the field, only taunt monsters can be attacked. Absent when false. */
   taunt?: boolean;
   /** The monster flies (Bay): it may attack directly while the opponent has monsters but no taunt. Absent when false. */

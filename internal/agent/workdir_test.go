@@ -720,6 +720,25 @@ func TestPromptDeckSpells(t *testing.T) {
 	}
 }
 
+// TestPromptDeckSearchMonsters: the agent learns the monster searches (a private step from
+// Sent to Graveyard / Normal Summon / Once per Turn), the card tags and Hung King XVIII (EFX-058).
+func TestPromptDeckSearchMonsters(t *testing.T) {
+	m := newTestMatch(t, "m-deck-search")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Monster searches (EFX-058)", "when they are Destroyed", "`choose:skip`", "becomes public", "`tags`", "Offering", "Hung King XVIII", "pay 2 HP"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptFlying: the agent learns Bay (direct attack past monsters, capped by Khiêu khích)
 // and the Celestial Dragonkin line (RUL-013).
 func TestPromptFlying(t *testing.T) {
@@ -1190,8 +1209,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 31 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web
-		t.Fatalf("found %d Tây Du Vietnamese names, want 31 (28 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 32 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings
+		t.Fatalf("found %d Tây Du Vietnamese names, want 32 (29 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

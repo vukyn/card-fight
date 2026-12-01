@@ -4,7 +4,7 @@ import { openPack } from "@/apis";
 import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
-import type { Card, CardInfo, Faction, Keyword, PackInfo, PackOpenResult, PackPull } from "@/types";
+import type { Card, CardInfo, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
 import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS, revealMs } from "./motion";
 import { RevealCard } from "./RevealCard";
@@ -18,6 +18,8 @@ export interface PackOpeningProps {
 	keywords?: Keyword[];
 	/** Faction catalogue for the detail panel's `Phe` line. */
 	factions?: Faction[];
+	/** Tag catalogue for the detail's `Nhóm` line; without it the line is skipped. */
+	tags?: Tag[];
 	/** Back to the shop (`Về shop`, or Esc from ready, overview and error). */
 	onBack(): void;
 	/** Opens the pack on the server; defaults to `openPack`. Stories pass a fake. */
@@ -72,7 +74,7 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
  * once, then the overview grid, whose detail panel always shows the highlighted card. The server rolls; this only shows the pulls,
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
-export function PackOpening({ pack, catalog, keywords, factions, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING, canOpenAgain = true }: PackOpeningProps) {
+export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING, canOpenAgain = true }: PackOpeningProps) {
 	const { reducedMotion } = useReducedMotion();
 	// Read by `send`, which key handlers may hold from an earlier render.
 	const canOpenAgainRef = useRef(canOpenAgain);
@@ -308,7 +310,7 @@ export function PackOpening({ pack, catalog, keywords, factions, onBack, open = 
 							// Hidden, not removed, until the reveal ends: the layout does not jump when it appears.
 							visibility={overviewReady ? "visible" : "hidden"}
 						>
-							<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} keywords={keywords} factions={factions} />
+							<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} keywords={keywords} factions={factions} tags={tags} />
 						</Box>
 					)}
 				</Flex>

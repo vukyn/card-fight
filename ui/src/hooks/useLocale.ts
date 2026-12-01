@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import type { Card, CardInfo, CounterKindInfo, Faction, Keyword } from "@/types";
-import { localizeCard, localizeCatalog, localizeFactions, localizeKeywords, type LocaleContext } from "@/utils";
+import type { Card, CardInfo, CounterKindInfo, Faction, Keyword, Tag } from "@/types";
+import { localizeCard, localizeCatalog, localizeFactions, localizeKeywords, localizeTags, type LocaleContext } from "@/utils";
 import { useSettings } from "./useSettings";
 
 /**
@@ -15,10 +15,12 @@ export function useLocale(
 	keywords?: Keyword[],
 	factions?: Faction[],
 	counters?: CounterKindInfo[],
+	tags?: Tag[],
 ): {
 	ctx: LocaleContext;
 	keywords: Keyword[] | undefined;
 	factions: Faction[] | undefined;
+	tags: Tag[] | undefined;
 	cards: Record<string, CardInfo>;
 	card<T extends Card>(card: T): T;
 } {
@@ -28,7 +30,8 @@ export function useLocale(
 	const ctx = useMemo<LocaleContext>(() => ({ catalog, nameLang, textLang, ...(counters && { counters }) }), [catalog, nameLang, textLang, counters]);
 	const localKeywords = useMemo(() => keywords && localizeKeywords(keywords, textLang), [keywords, textLang]);
 	const localFactions = useMemo(() => factions && localizeFactions(factions, textLang), [factions, textLang]);
+	const localTags = useMemo(() => tags && localizeTags(tags, textLang), [tags, textLang]);
 	const cards = useMemo(() => localizeCatalog(catalog, ctx), [catalog, ctx]);
 	const card = useCallback(<T extends Card>(input: T): T => localizeCard(input, ctx), [ctx]);
-	return useMemo(() => ({ ctx, keywords: localKeywords, factions: localFactions, cards, card }), [ctx, localKeywords, localFactions, cards, card]);
+	return useMemo(() => ({ ctx, keywords: localKeywords, factions: localFactions, tags: localTags, cards, card }), [ctx, localKeywords, localFactions, localTags, cards, card]);
 }

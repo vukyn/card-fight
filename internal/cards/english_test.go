@@ -109,6 +109,9 @@ func TestGlossaryMatchesGo(t *testing.T) {
 	for _, faction := range engine.Factions {
 		check(faction.ID, faction.Label, faction.LabelEN)
 	}
+	for _, tag := range engine.Tags {
+		check(tag.ID, tag.Label, tag.LabelEN)
+	}
 	for _, kind := range engine.CounterKinds {
 		check(kind.ID, kind.Label, kind.LabelEN)
 	}

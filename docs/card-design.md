@@ -112,7 +112,7 @@ first: those are where repeats were found.
 | cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | cancel shipped (`CRD-016`), the Monkey Clone token on a Sun Wukong target shipped (`EFX-070`) |
 | cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | shipped (`CRD-016`) |
 | destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | planned `CRD-011` |
-| Thu hồi the attacker to its owner's deck (`attacker = "deck"`, + `draw = 1` with a named card on your field) | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | shipped (`EFX-073`; the draw clause matches nothing until Golden & Silver Horn Kings, `EFX-058`) |
+| Thu hồi the attacker to its owner's deck (`attacker = "deck"`, + `draw = 1` with a named card on your field) | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | shipped (`EFX-073`; the draw clause matches Golden & Silver Horn Kings since `EFX-058`) |
 | when your monster dies in battle, destroy its killer (trap on an own battle destroy, window before Bị phá) | Promise / Lời Hẹn Ước | Lạc Hồng | shipped (`EFX-064`) |
 | a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`; Heaven's Net `CRD-016`), Poisoned Apple planned |
 | one trap answering an attack and any opponent chain link (`attacked` + `opp_effect`, one script) | Guardian Veil, Warding Charm | — | shipped (`EFX-055`) |
@@ -181,6 +181,8 @@ should not copy it.
 | DEF buff until the end of the opponent's turn, with a stance change by effect (one choice per unit) | Fifty Up, Fifty Down / 50 Lên Non, 50 Xuống Biển (`EFX-059`) |
 | merge two own monsters into one slot, ATK and DEF added (Khắc nhập: the second card is material, its effects off; both leave together) | Hundred-Knot Bamboo / Cây Tre Trăm Đốt (`RUL-022`, MYT 54) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
+| deck search from a monster (Bị phá / Khi được Triệu hồi thường / Mỗi lượt; any card kind; a private step that always opens, card + skip; `EFX-058`) | Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun |
+| card tags (`tags`, `engine.Tags`; a group searched by `deck_cards{ tag }`; `EFX-058`) | Lễ vật: Hung King's Offering, Square Rice Cake |
 
 ### Monster patterns
 

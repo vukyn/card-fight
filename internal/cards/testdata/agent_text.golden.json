@@ -147,6 +147,17 @@
       "text": ""
     },
     {
+      "id": "cao_lo",
+      "name": "Cao Lo",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "take Divine Crossbow from your deck to your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "cataclysm",
       "name": "Cataclysm",
       "effects": [
@@ -588,6 +599,17 @@
       "text": ""
     },
     {
+      "id": "golden_silver_horn_kings",
+      "name": "Golden \u0026 Silver Horn Kings",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "take Purple-Gold Gourd from your deck to your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "golden_turtle",
       "name": "Golden Turtle",
       "effects": [
@@ -686,6 +708,17 @@
       "text": ""
     },
     {
+      "id": "hung_king_xviii",
+      "name": "Hung King XVIII",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "pay 2 HP, take 1 Offering card from your deck to your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "hung_kings_offering",
       "name": "Hung King's Offering",
       "effects": [
@@ -709,6 +742,17 @@
         {
           "trigger": "summoned",
           "text": "you may Special Summon Erlang Shen or Nezha from your hand or deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "kinh_duong_vuong",
+      "name": "Kinh Duong Vuong",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "take Lac Long Quan from your deck to your hand."
         }
       ],
       "text": ""
@@ -1129,6 +1173,10 @@
         {
           "trigger": "per_turn",
           "text": "sacrifice 1 of your other monsters, draw 2 cards."
+        },
+        {
+          "trigger": "summoned",
+          "text": "take Alchemy Furnace from your deck to your hand."
         }
       ],
       "text": ""
