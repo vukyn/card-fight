@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
-import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog, RevealOverlay } from "@/components/duel";
+import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog, OpeningDialog, RevealOverlay } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { ChatPanel } from "@/components/panel";
 import { SettingsDialog } from "@/components/settings";
@@ -153,6 +153,8 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const [orderSentWith, setOrderSentWith] = useState<Action[]>();
 	const choiceLost = openingState === "done" && canChooseOrder && legal !== orderSentWith;
 	const openingOpen = opening !== undefined && (openingState === "live" || choiceLost);
+	// The opening redraw (RUL-027) asks once the coin toss is over; `actor` is not reliable in this step, so it reads `opening` and `legal`.
+	const redrawOpen = view?.opening !== undefined && !view.opening.decided && !openingOpen && !replay.replaying && legal.some((entry) => entry.id === "keep");
 	const [decisionWasOpen, setDecisionWasOpen] = useState(false);
 	if (decisionOpen !== decisionWasOpen) {
 		setDecisionWasOpen(decisionOpen);
@@ -203,7 +205,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (action) play(action.id);
 			},
 		},
-		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined, graveyardOpen, openingOpen, settingsOpen }) && !help,
+		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined || redrawOpen, graveyardOpen, openingOpen, settingsOpen }) && !help,
 	);
 
 	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
@@ -320,7 +322,20 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					}}
 				/>
 			)}
-			<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
+			<OpeningDialog
+					open={redrawOpen}
+					hand={view.me.hand ?? []}
+					catalog={shownCatalog}
+					keywords={keywords}
+					factions={factions}
+					deadline={redrawOpen ? state.decisionDeadline : undefined}
+					onChoose={(choice) => {
+						// Only what the server offers is sent.
+						if (legal.some((entry) => entry.id === choice)) play(choice);
+					}}
+					finalFocusEl={() => tableRef.current}
+				/>
+				<RevealOverlay me={view.me} opponent={view.opponent} catalog={catalog} />
 			<DecisionDialog
 				decision={myDecision}
 				catalog={shownCatalog}

@@ -33,6 +33,9 @@ export function actionLabel(a: Action, card?: Card): string {
 		case "order":
 			// The setup choice carries no structured field; its two ids are fixed by the engine.
 			return a.id === "order:second" ? "Đi sau" : "Đi trước";
+		case "opening":
+			// Answered in the opening dialog, never from a card's menu.
+			return a.id === "redraw" ? "Đổi bài" : "Giữ bài";
 	}
 }
 

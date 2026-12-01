@@ -1750,6 +1750,57 @@ export const OpeningOrderInSnapshot: Story = {
 	},
 };
 
+const openingAction = (id: "keep" | "redraw"): Action => ({ id, type: "opening", hand_idx: -1, field_idx: -1, attacker_idx: -1, target_idx: -1, grave_idx: -1, direct: false, stance: "" });
+const openingLegal = [openingAction("redraw"), openingAction("keep")];
+
+/** The opening redraw (RUL-027): dealt, the order already chosen, `opening` carried by the view. */
+function openingStep(opening: PlayerView["opening"]) {
+	const setup = setupMatch(0);
+	const dealt = orderStep(0, "first");
+	return { log: [...setup.log, ...dealt.entries.slice(0, 8)], view: { ...dealt.view, turn: 0, phase: "setup" as const, opening } };
+}
+
+/**
+ * The redraw step: after the toss the dialog asks "Đổi bài đầu trận?" with your hand, and the table keys stay off. A
+ * reconnect snapshot mid-opening (still undecided, RF5) shows it again. "Đổi bài" sends `redraw` once; having answered
+ * while Claude has not, the dialog closes and the table says Claude is deliberating (no card named); Claude's answer
+ * clears the hint and the log tells both choices.
+ */
+export const OpeningRedraw: Story = {
+	play: async () => {
+		const asking = openingStep({ decided: false, opponent_decided: false });
+		await connect(setupSnapshot(asking.view, asking.log, openingLegal));
+		const dialog = () => within(document.body).queryByRole("dialog", { name: "Đổi bài đầu trận?" });
+		await waitFor(() => expect(dialog()).not.toBeNull());
+		await userEvent.keyboard("t");
+		await expect(plays()).toEqual([]);
+
+		// The socket dropped and came back mid-opening: the fresh snapshot is undecided, so the dialog is still (again) there.
+		transport.link("lost");
+		transport.link("open");
+		transport.emit(setupSnapshot(asking.view, asking.log, openingLegal));
+		await waitFor(() => expect(dialog()).not.toBeNull());
+		await waitFor(() => expect(within(dialog()!).getByRole("button", { name: "Giữ bài" })).toHaveFocus());
+
+		await userEvent.keyboard("{ArrowDown}{Enter}{Enter}");
+		await expect(plays()).toEqual(["redraw"]);
+
+		transport.emit({ type: "state", view: openingStep({ decided: true, opponent_decided: false }).view, legal: [] });
+		await waitFor(() => expect(dialog()).toBeNull());
+		await waitFor(() => expect(hint(document.body)).toHaveTextContent("Claude đang cân nhắc đổi bài…"));
+
+		const done = orderStep(0, "first");
+		step(
+			[ev(30, { turn: 0, player: 0, type: "opening_choice" }), ev(31, { turn: 0, player: 1, type: "opening_choice" }), ev(32, { turn: 0, player: 0, type: "redraw" })],
+			{ ...done.view, turn: 1 },
+			legalFor(done.view),
+		);
+		const log = document.querySelector<HTMLElement>('[role="log"][aria-label="Log ván"]')!;
+		await waitFor(() => expect(log).toHaveTextContent("Bạn đổi bài đầu trận"));
+		await waitFor(() => expect(within(document.body).queryByText("Claude đang cân nhắc đổi bài…")).toBeNull());
+	},
+};
+
 /** Claude's Dragon Egg hatches a Whelp from its deck: the summon flies, then Claude's deck shuffles. */
 export const DragonEggFromDeck: Story = {
 	play: async () => {
