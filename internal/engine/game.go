@@ -257,6 +257,7 @@ func (g *Game) CanAct(p PlayerID) bool {
 	}
 	return p == g.Actor()
 }
+
 func (g *Game) Turn() int { return g.turn }
 
 func (g *Game) Winner() (PlayerID, bool) { return g.winner, g.over }

@@ -135,7 +135,7 @@ func TestOpeningRedrawKeepsCounts(t *testing.T) {
 	}
 }
 
-// answers plays the opening answers in the given order and returns the game.
+// playOpening plays the opening answers in the given order and returns the game.
 func playOpening(t *testing.T, seed int64, order []PlayerID, choice map[PlayerID]string) *Game {
 	t.Helper()
 	g := openingGame(t, seed)
@@ -213,8 +213,13 @@ func TestOpeningChoiceHiddenUntilBoth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(b), "SECRET-") || strings.Contains(string(b), "redraw") {
-		t.Fatalf("seat 1 learns seat 0's choice or cards: %s", b)
+	if strings.Contains(string(b), "SECRET-") {
+		t.Fatalf("seat 1 learns seat 0's cards: %s", b)
+	}
+	for _, e := range ViewEvents(g.Log()[start:], 1) {
+		if e.Type == EvRedraw || e.Detail != "" {
+			t.Fatalf("seat 1 learns seat 0's choice: %+v", e)
+		}
 	}
 	if !strings.Contains(string(b), `"opponent_decided":true`) {
 		t.Fatalf("opening json %s", b)

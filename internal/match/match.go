@@ -479,7 +479,7 @@ func (m *Match) playLocked(p engine.PlayerID, actionID, reason string) (played, 
 		}
 		// An opening answer given while the other seat still decides is sealed (RUL-027): the other
 		// seat learns only that an answer was made until the step resolves.
-		if es[0].Type == engine.EvOpeningChoice && m.openingLocked() {
+		if slices.ContainsFunc(evts, func(e engine.Event) bool { return e.Type == engine.EvOpeningChoice }) && m.openingLocked() {
 			es[0].sealed = true
 			if p == m.Agent {
 				if es[0].raw == "" {
