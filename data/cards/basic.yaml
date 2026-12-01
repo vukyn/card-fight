@@ -1348,6 +1348,25 @@ cards:
         image: warding_charm.webp
       - style: fullart
         image: warding_charm.webp
+  - id: nullify
+    no: 66
+    name: Nullify
+    name_vi: Hư Không Hoá
+    type: trap
+    rarity: epic
+    effects:
+      script: nullify.lua
+      list:
+        - trigger: opp_effect
+          text: "vô hiệu hoá hiệu ứng đó, rồi đối thủ rút 1 lá."
+          text_en: "negate that effect, then your opponent draws 1 card."
+    printings:
+      - style: normal
+        image: nullify.webp
+      - style: foil
+        image: nullify.webp
+      - style: fullart
+        image: nullify.webp
 tokens:
   - id: slime_token
     name: Baby Slime

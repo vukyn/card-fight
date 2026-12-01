@@ -1911,9 +1911,9 @@ func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
 }
 
 // chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is
-// negate = true, a ward ("destroy" or "damage", v39), both, or an empty table; anything else is an error.
+// negate = true, a ward ("destroy" or "damage", v39), opp_draw = 1 or 2 (v50), any mix, or an empty table; anything else is an error.
 func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
-	bad := fmt.Errorf(`must return { negate = true }, { ward = "destroy" | "damage" }, both or {}, got %s`, v.String())
+	bad := fmt.Errorf(`must return { negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, a mix or {}, got %s`, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.ChainTrapResult{}, bad
@@ -1935,6 +1935,13 @@ func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
 				return
 			}
 			res.Ward = string(w)
+		case lua.LString("opp_draw"):
+			n, isNum := val.(lua.LNumber)
+			if !isNum || float64(n) != math.Trunc(float64(n)) || n < 1 || n > 2 {
+				valid = false
+				return
+			}
+			res.OppDraw = int(n)
 		default:
 			valid = false
 		}

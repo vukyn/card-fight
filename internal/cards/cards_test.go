@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 119 { // BAS 65 (EFX-055 cards 3, 4) + MYT 54 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019, RUL-020, RUL-022)
+	if len(pool) != 120 { // BAS 66 (EFX-055 cards 3, 4 and 9) + MYT 54 (CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019, RUL-020, RUL-022)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -325,7 +325,7 @@ func TestDeckExpansionOrderUnchanged(t *testing.T) {
 	}
 }
 
-func TestBasicPoolHasSixtyFiveCardsNormalFirst(t *testing.T) {
+func TestBasicPoolHasSixtySixCardsNormalFirst(t *testing.T) {
 	pool, meta, _, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
@@ -336,7 +336,7 @@ func TestBasicPoolHasSixtyFiveCardsNormalFirst(t *testing.T) {
 			bas++
 		}
 	}
-	if bas != 65 || len(pool) != len(meta) {
+	if bas != 66 || len(pool) != len(meta) {
 		t.Fatalf("BAS=%d pool=%d meta=%d", bas, len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")

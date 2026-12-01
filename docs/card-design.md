@@ -117,6 +117,7 @@ first: those are where repeats were found.
 | a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`; Heaven's Net `CRD-016`), Poisoned Apple planned |
 | one trap answering an attack and any opponent chain link (`attacked` + `opp_effect`, one script) | Guardian Veil, Warding Charm | — | shipped (`EFX-055`) |
 | turn ward: your monsters cannot be destroyed this turn (battle and effects; the attack still happens; Hiến tế, Tự huỷ, Thu hồi still remove) | Guardian Veil / Màn Chắn Thiêng | — | shipped (`EFX-055`) |
+| negate any link (monster, spell or trap), then the opponent draws 1 (`opp_draw`, resolves with the negate) | Nullify / Hư Không Hoá | — | shipped (`EFX-055`, limit 2) |
 | turn ward: you take no damage this turn (battle and effects; HP costs are not damage) | Warding Charm / Bùa Hộ Thân | — | shipped (`EFX-055`) |
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
 | summon trap: put to sleep (Phòng thủ + lock through its owner's next turn) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | shipped (`EFX-070`) |

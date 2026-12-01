@@ -1103,6 +1103,26 @@ func TestPromptChains(t *testing.T) {
 	}
 }
 
+// TestPromptNullify (EFX-055 card 9): the prompt names Nullify, its any-link window and its draw.
+func TestPromptNullify(t *testing.T) {
+	m := newTestMatch(t, "m-nullify")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Nullify (`nullify`", "answers any link", "`opp_draw`", "neither negates nor draws",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("prompt lacks %q", s)
+		}
+	}
+}
+
 // TestPromptRecall (EFX-060, EFX-073): the agent learns Thu hồi as one general term (hand or deck),
 // Princess Iron Fan's Mỗi lượt and the Purple-Gold Gourd's trap window, names both cards in English
 // only, and still never names its own face-down trap.

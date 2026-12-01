@@ -155,3 +155,47 @@ func TestPlayDescriptionMentionsChain(t *testing.T) {
 	}
 	t.Fatal("no play tool")
 }
+
+// TestNullifyNoHandLeak: the human sets Nullify; the agent's monster effect opens the human's
+// window with nothing named for the agent. Once it fires the agent draws 1 (the answered link's
+// controller).
+func TestNullifyNoHandLeak(t *testing.T) {
+	g := trapGameWith(t, "nullify", 0, "battle_mage")
+	m, cs, _ := connectWait(t, g, 50*time.Millisecond)
+	secrets := []string{"nullify", "Nullify", "Hư Không Hoá"}
+	sweep := func(when string) {
+		t.Helper()
+		for _, tool := range []string{"get_state", "legal_actions", "get_history"} {
+			var args map[string]any
+			if tool == "get_history" {
+				args = map[string]any{"since_turn": 0}
+			}
+			txt, isErr := call(t, cs, tool, args)
+			if isErr {
+				t.Fatalf("%s %s returned an error result: %s", when, tool, txt)
+			}
+			for _, s := range secrets {
+				if strings.Contains(txt, s) {
+					t.Errorf("%s %s names the face-down trap (%q): %s", when, tool, s, txt)
+				}
+			}
+		}
+	}
+	playSeat(t, m, g, 0, "dragonling", "summon:%d:0:defense")
+	playSeat(t, m, g, 0, "nullify", "set:%d")
+	mustPlay(t, m, 0, "end_turn")
+	playSeat(t, m, g, 1, "battle_mage", "summon:%d:0:attack")
+	txt, isErr := call(t, cs, "play", map[string]any{"action_id": "activate:field:0", "reason": "r"})
+	if isErr {
+		t.Fatalf("activation refused: %s", txt)
+	}
+	if av := g.View(1).Decision; av == nil || av.Window != "chain" || len(av.Options) != 0 || !av.Private {
+		t.Fatalf("agent sees decision %+v, want a private window with no options", av)
+	}
+	sweep("during the chain window")
+	hand, deck := len(g.View(1).Me.Hand), g.View(1).Me.DeckCount
+	mustPlay(t, m, 0, "choose:trap:0")
+	if got := len(g.View(1).Me.Hand); got != hand+1 || g.View(1).Me.DeckCount != deck-1 {
+		t.Fatalf("agent hand %d -> %d, deck %d -> %d: want one draw", hand, got, deck, g.View(1).Me.DeckCount)
+	}
+}
