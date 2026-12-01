@@ -136,6 +136,19 @@ func TestHiddenFaceDownWithEmptyHand(t *testing.T) {
 	}
 }
 
+// TestExposedFaceDownIsPublic (EFX-063): the agent's own face-down card that is exposed is public,
+// so its name is not masked; an opponent's exposed card is public too.
+func TestExposedFaceDownIsPublic(t *testing.T) {
+	v := engine.PlayerView{
+		Me:       engine.SideView{Spells: []*engine.SpellSlot{{Card: maskVine, EquipTo: -1, FaceDown: true, Exposed: true}, nil, nil}},
+		Opponent: engine.SideView{Spells: []*engine.SpellSlot{{Card: engine.Card{ID: "promise", Name: "Promise", Type: engine.CardTypeTrap}, EquipTo: -1, FaceDown: true, Exposed: true}, nil, nil}},
+	}
+	hidden, public := hiddenAndPublic(v)
+	if len(hidden) != 0 || len(public) != 2 {
+		t.Fatalf("hidden %v public %v", hidden, public)
+	}
+}
+
 // TestMaskCardsIDs (review C1, M3): a hidden card's id is masked as a whole token too.
 func TestMaskCardsIDs(t *testing.T) {
 	if got := maskCards("card vine_trap ở ô 2", []engine.Card{maskVine}, nil, nil, nil); got != "card [lá ẩn] ở ô 2" {

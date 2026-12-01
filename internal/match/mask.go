@@ -74,9 +74,9 @@ func hiddenAndPublic(v engine.PlayerView) (hidden, public []engine.Card) {
 		for _, s := range side.Spells {
 			switch {
 			case s == nil:
-			case s.FaceDown && own: // the agent's own face-down card; the opponent's is a blank card
+			case s.FaceDown && own && !s.Exposed: // the agent's own face-down card; the opponent's is a blank card
 				hidden = append(hidden, s.Card)
-			case !s.FaceDown:
+			case !s.FaceDown || s.Exposed: // an exposed face-down card is public (EFX-063)
 				public = append(public, s.Card)
 			}
 		}
