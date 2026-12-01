@@ -1319,6 +1319,10 @@ func TestPromptStrategyStatesDefenseRule(t *testing.T) {
 	for _, s := range []string{"against an Attack target: the opponent loses `diff` HP", "against a Defense target: the target is destroyed but its owner loses **no** HP"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptWaterLevel (RUL-020): the agent learns the shared Mực nước in English only: the view field,
 // the rise rule that recalls monsters of both fields, the immune card and Son Tinh's DEF.
 func TestPromptWaterLevel(t *testing.T) {
