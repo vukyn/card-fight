@@ -97,9 +97,13 @@ const MaxUndying = 9
 // EquipStats is the data of an equip spell: ATK, Bất tử and Khiêu khích it gives its monster, and the
 // faction (empty = any) of the monsters it may be cast on.
 type EquipStats struct {
-	ATK     int    `json:"atk,omitempty"`
-	Undying int    `json:"undying,omitempty"`
-	Taunt   bool   `json:"taunt,omitempty"`
+	ATK     int  `json:"atk,omitempty"`
+	Undying int  `json:"undying,omitempty"`
+	Taunt   bool `json:"taunt,omitempty"`
+	// DEF is the DEF it gives (EFX-061), read live in defAura.
+	DEF int `json:"def,omitempty"`
+	// Flying grants Bay while attached (EFX-061).
+	Flying  bool   `json:"flying,omitempty"`
 	Faction string `json:"faction,omitempty"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055, Arcane Ward).
 	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
@@ -392,6 +396,9 @@ type Unit struct {
 	// TauntGranted marks a unit whose Khiêu khích comes only from an equip (not printed), set
 	// only on view copies like UndyingBonus.
 	TauntGranted bool `json:"taunt_granted,omitempty"`
+	// FlyingGranted marks a unit whose Bay comes only from an equip (EFX-061), set only on view
+	// copies like TauntGranted.
+	FlyingGranted bool `json:"flying_granted,omitempty"`
 	// EffectImmune marks a unit an attached equip keeps from being destroyed by effects
 	// (EFX-055, Arcane Ward), set only on view copies like TauntGranted.
 	EffectImmune bool `json:"effect_immune,omitempty"`

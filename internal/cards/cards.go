@@ -240,6 +240,8 @@ type equipYAML struct {
 	ATK     *int    `yaml:"atk"`
 	Undying *int    `yaml:"undying"`
 	Taunt   *bool   `yaml:"taunt"`
+	DEF     *int    `yaml:"def"`    // DEF the equip gives, 1-maxEffect (EFX-061)
+	Flying  *bool   `yaml:"flying"` // grants Bay while attached (EFX-061)
 	Faction *string `yaml:"faction"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055).
 	ImmuneEffectDestroy *bool `yaml:"immune_effect_destroy"`
@@ -915,7 +917,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		// An equip with an effect (equip_destroyed, EFX-048) may grant nothing, as an environment
 		// with an effect may leave out its ATK; without one it needs a grant.
 		isTrue := func(b *bool) bool { return b != nil && *b }
-		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.ImmuneEffectDestroy))) {
+		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && c.Equip.DEF == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.Flying) && !isTrue(c.Equip.ImmuneEffectDestroy))) {
 			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying}, {taunt: true} or {immune_effect_destroy: true}", f, c.ID)
 		}
 		if c.Equip == nil {
@@ -936,6 +938,13 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		if isTrue(c.Equip.Taunt) {
 			card.Equip.Taunt = true
 		}
+		if c.Equip.DEF != nil {
+			if v := *c.Equip.DEF; v < 1 || v > maxEffect {
+				return fmt.Errorf("%s: card %q equip.def %d out of range 1-%d", f, c.ID, v, maxEffect)
+			}
+			card.Equip.DEF = *c.Equip.DEF
+		}
+		card.Equip.Flying = isTrue(c.Equip.Flying)
 		card.Equip.ImmuneEffectDestroy = isTrue(c.Equip.ImmuneEffectDestroy)
 		if b := c.Equip.Bonus; b != nil {
 			if b.Name == nil || b.ATK == nil {

@@ -224,6 +224,38 @@ func (g *Game) effectiveTaunt(p PlayerID, slot int) bool {
 	return false
 }
 
+// equipDEF is the DEF p's unit in slot gets from its attached equips (EFX-061). 0 for an empty slot.
+func (g *Game) equipDEF(p PlayerID, slot int) int {
+	if g.fields[p][slot] == nil {
+		return 0
+	}
+	total := 0
+	for _, s := range g.spells[p] {
+		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
+			total += s.Card.Equip.DEF
+		}
+	}
+	return total
+}
+
+// effectiveFlying reports whether p's unit in slot has Bay: printed on its card or granted by an
+// attached equip (EFX-061). False for an empty slot. Read from the zones, never stored.
+func (g *Game) effectiveFlying(p PlayerID, slot int) bool {
+	u := g.fields[p][slot]
+	if u == nil {
+		return false
+	}
+	if u.Card.Flying {
+		return true
+	}
+	for _, s := range g.spells[p] {
+		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip && s.Card.Equip.Flying {
+			return true
+		}
+	}
+	return false
+}
+
 // effectImmune reports whether p's unit in slot wears an equip that keeps it from being destroyed
 // by effects (EFX-055, Arcane Ward). False for an empty slot. Read from the zones, never stored.
 func (g *Game) effectImmune(p PlayerID, slot int) bool {

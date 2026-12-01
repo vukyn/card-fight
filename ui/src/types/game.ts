@@ -72,8 +72,8 @@ export interface Card {
   spell?: "instant" | "equip" | "environment" | "continuous";
   /** Display rules text of an equip or environment spell (they have no `effects`); plain text, no keywords. */
   text?: string;
-  /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`) and/or `taunt` (Khiêu khích, see `Unit.taunt_granted`); `faction` limits which Phe it may go on. */
-  equip?: { atk?: number; undying?: number; taunt?: boolean; faction?: string; immune_effect_destroy?: boolean };
+  /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`) and/or `taunt` (Khiêu khích, see `Unit.taunt_granted`) and/or `def` (already inside `def_aura`) and/or `flying` (Bay, see `Unit.flying_granted`); `faction` limits which Phe it may go on. */
+  equip?: { atk?: number; undying?: number; def?: number; taunt?: boolean; flying?: boolean; faction?: string; immune_effect_destroy?: boolean };
   /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`) and `def` (EFX-066, already inside `def_aura`; absent when none). */
   environment?: { atk: number; def?: number; faction?: string };
   /** A continuous (Liên tục) spell's data (RUL-015): it lives `turns` of its owner's turns, costs `upkeep_hp` at each own End phase, and with `lock_opponent_attacks` no unit of the other side can attack while it stands. */
@@ -155,6 +155,8 @@ export interface Unit {
   undying_bonus?: number;
   /** An attached equip makes this unit a Khiêu khích monster though its card has none (display only). Absent when false. */
   taunt_granted?: boolean;
+  /** True when the unit has Bay only through an attached equip (EFX-061), not printed. */
+  flying_granted?: boolean;
   /** An attached equip (Arcane Ward) keeps this unit from being destroyed by effects (EFX-055; display only). Absent when false. */
   effect_immune?: boolean;
   stance_changed: boolean;

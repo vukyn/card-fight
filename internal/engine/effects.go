@@ -1455,14 +1455,14 @@ func (g *Game) effectiveDEF(p PlayerID, slot int) int {
 }
 
 // defAura is the continuous DEF the unit in slot gives itself through its on_field SelfDEF (RUL-020).
-// The material's printed DEF (RUL-022) and the environments' DEF (EFX-066) are part of it, so
+// The material's printed DEF (RUL-022), the environments' DEF (EFX-066) and the DEF of attached equips (EFX-061) are part of it, so
 // battle, views and Mực nước agree.
 func (g *Game) defAura(p PlayerID, slot int) int {
 	b, ok := g.fieldBonus(p, slot)
 	if !ok {
-		return g.materialDEF(p, slot) + g.envDEF(p, slot)
+		return g.materialDEF(p, slot) + g.envDEF(p, slot) + g.equipDEF(p, slot)
 	}
-	return max(b.SelfDEF, 0) + g.materialDEF(p, slot) + g.envDEF(p, slot)
+	return max(b.SelfDEF, 0) + g.materialDEF(p, slot) + g.envDEF(p, slot) + g.equipDEF(p, slot)
 }
 
 // equipped reports whether an equip is attached to p's unit in slot.

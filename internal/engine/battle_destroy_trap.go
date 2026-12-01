@@ -62,6 +62,7 @@ func (g *Game) openBattleDestroyWindow(victim PlayerID, slot int, c Card, killer
 	}
 	info := BattleDestroyInfo{Destroyed: sideOf(c, slot), Killer: sideOf(killer.Card, killerSlot)}
 	info.Killer.ATK = g.effectiveATK(kp, killerSlot)
+	info.Killer.Flying = g.effectiveFlying(kp, killerSlot)
 	zones := g.firableBattleDestroyTraps(victim, info)
 	if len(zones) == 0 {
 		return

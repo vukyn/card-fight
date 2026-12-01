@@ -77,7 +77,9 @@ const (
 
 // attackSide describes p's unit in slot for a trap; a token never has a faction.
 func (g *Game) attackSide(p PlayerID, slot int) AttackSide {
-	return sideOf(g.fields[p][slot].Card, slot)
+	s := sideOf(g.fields[p][slot].Card, slot)
+	s.Flying = g.effectiveFlying(p, slot)
+	return s
 }
 
 // firableTraps lists, in ascending zone order, the defender's set traps that may answer this

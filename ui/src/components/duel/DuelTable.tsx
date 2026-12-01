@@ -6,7 +6,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion, useSettings } from "@/hooks";
-import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveTaunt, effectiveUndying, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
@@ -330,7 +330,8 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	const undying = effectiveUndying(unit);
 	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
 	const taunt = effectiveTaunt(unit);
-	return { card: undying > 0 || taunt ? { ...unit.card, ...(undying > 0 ? { undying } : {}), ...(taunt ? { taunt } : {}) } : unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), defBonus: unitDefBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
+	const flying = effectiveFlying(unit);
+	return { card: undying > 0 || taunt || flying ? { ...unit.card, ...(undying > 0 ? { undying } : {}), ...(taunt ? { taunt } : {}), ...(flying ? { flying } : {}) } : unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), defBonus: unitDefBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
 }
 
 /** The latest event of the other seat that carries a reason. */
