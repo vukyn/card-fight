@@ -156,8 +156,8 @@ should not copy it.
 | heal when the monster dies | Seed of Life | Rừng | shipped |
 | +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | shipped (`EFX-056`, MYT 33) |
 | on an opponent's monster: −ATK, lock while a named card stands | Golden Headband / Vòng Kim Cô | Tây Du | planned `CRD-013` |
-| +2/+2, special-summons a named card on attach | Voi Chín Ngà... (3 cards) | Lạc Hồng | planned `CRD-010` |
-| +ATK and Bay | Iron Horse / Ngựa Sắt | Lạc Hồng | planned `CRD-010` |
+| +2/+2, special-summons a named card on attach (`equip_attached`, `ctx.equipped()`; private hand / deck / skip step, then placement; `offering` tag) | Nine-Tusk Elephant / Voi Chín Ngà, Nine-Spur Rooster / Gà Chín Cựa, Nine-Mane Horse / Ngựa Chín Hồng Mao | Lạc Hồng | shipped (`EFX-061`, MYT 59-61) |
+| +ATK and Bay (equip `flying: true`, `flying_granted`), no faction limit | Iron Horse / Ngựa Sắt | Lạc Hồng | shipped (`EFX-061`, MYT 62) |
 | continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |
 | continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 39) |
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 40-41) |
@@ -199,7 +199,8 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen, Lang Lieu (creates a Square Rice Cake that vanishes, `EFX-065`); planned Cinderella, Snow White (tokens).
 - **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal). An environment may carry Đầu lượt or Đầu lượt của đối thủ (`EFX-071`): Flaming Mountains (damage at the opponent's turn start).
 - **Hiến tế costs:** by count; filtered (`sacrifice_match`: Goblin Queen); named per monster (`sacrifice_all`, `RUL-016`: Knight Commander); weighted by an environment (`RUL-014`: Dragon Sanctuary) or by the card itself (`cost.sacrifice_weight`, `RUL-019`: Lac Long Quan, a Phe Lạc Hồng monster counts 2).
-- **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; targeted grants by name, token or faction (`EFX-056`): Tang Sanzang, Bull Demon King (names), Bo Chinh (own tokens), Lac Long Quan (faction); token count: Lac Lord. Hiện diện by name: White Dragon Horse (needs Tang Sanzang, also Bay). Attack only with a named card on the field (`attack_needs`, `EFX-072`): planned Sleeping Beauty (Prince Charming).
+- **Trên sân auras:** Elite Swordsman, Goblin King, Knight Commander; targeted grants by name, token or faction (`EFX-056`): Tang Sanzang, Bull Demon King (names), Bo Chinh (own tokens), Lac Long Quan (faction); token count: Lac Lord. Hiện diện by name: White Dragon Horse (needs Tang Sanzang, also Bay). Attack only with a named card on the field (`attack_needs`, `EFX-072`): planned Sleeping Beauty (Prince Charming). Mi Nuong (`EFX-061`, names Son Tinh / Thuy Tinh: +3 ATK and Bất tử (1)).
+- **Summon restrictions (`EFX-061`):** `summon_by_tag` (the card enters only through a `summon_card` run by a card with that tag, never Normal Summoned, Set or any other special summon: Mi Nuong, summoned by the Nine-* gifts, tag `offering`) and `one_per_field` on a monster (Mi Nuong; a second copy is refused while one stands on the owner's field).
 
 ## Mistakes caught (log)
 

@@ -781,6 +781,28 @@ func TestPromptEquipDestroyed(t *testing.T) {
 	}
 }
 
+// TestPromptEquipAttach: the agent learns the equip DEF and Flying grants, When attached, the gift
+// step (private hand / deck / skip, then placement) and Mi Nuong's restriction (EFX-061).
+func TestPromptEquipAttach(t *testing.T) {
+	m := newTestMatch(t, "m-equip-attach")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Wedding gifts (EFX-061)", "When attached", "`flying_granted`", "adds DEF", "Nine-Tusk Elephant", "Iron Horse",
+		"`choose:hand`", "`choose:deck`", "`choose:skip`", "Mi Nuong", "only enters the field", "One copy per field",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptContinuousSpells: the agent learns the Liên tục kind (turns_left, the upkeep at its
 // own End phase), the side lock (attacks_locked) and Forest Labyrinth (RUL-015, EFX-046).
 func TestPromptContinuousSpells(t *testing.T) {

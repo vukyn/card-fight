@@ -86,7 +86,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-058` | done | Deck search widened (Lua API v51): `deck_cards` filters by name, contains, faction and tag and lists spells and traps, `search` runs from monster triggers, cards carry tags (Lễ vật); shipped Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII and Taishang Laojun's search, closed 2026-12-01 |
 | `EFX-059` | done | DEF bonuses and timed ATK/DEF mods (`ctx.add_def`, `bonus`, `boost` with `lasts`, `set_stance`, trap `target_def`; Lua API v37), closed 2026-11-30; Saint Giong, Golden Bamboo, Fifty Up Fifty Down, Rising Mountain (MYT 6-9); environment and equip DEF moved to `EFX-066`, `EFX-061`, `EFX-062`, `CRD-011` (environment DEF done with `EFX-066`, 2026-12-01) |
 | `EFX-060` | done | Thu hồi by effect, to hand or deck: `ctx.recall(player, slot, to)` and the attacked-trap results `attacker` / `draw` (Lua API v42), Thu hồi a general in-text keyword, Shadow Assassin's chip reads "Sau khi tấn công: Thu hồi", closed 2026-11-30; Princess Iron Fan, Purple-Gold Gourd (MYT 36-37); Sóng Thần shipped with `RUL-020` |
-| `EFX-061` | open | Equip triggers on attach, and an equip that grants Bay (Voi Chín Ngà..., Ngựa Sắt) |
+| `EFX-061` | done | Equip DEF and Bay grants, the equip trigger Khi gắn (`equip_attached`, `ctx.equipped()`), monster `summon_by_tag` and `one_per_field` (Lua API v52), closed 2026-12-01; Nine-Tusk Elephant, Nine-Spur Rooster, Nine-Mane Horse, Iron Horse and Mi Nuong (MYT 59-63) |
 | `EFX-062` | done | A continuous spell may carry a script, zone counters (Lẫy, Kim Đan), its own Mỗi lượt activation and a one-per-field rule, Lua API v45, closed 2026-12-01; Divine Crossbow, Golden Turtle, An Duong Vuong, Alchemy Furnace (MYT 39-42); Mị Châu still waits on `EFX-063` |
 | `EFX-063` | open | Show a player's face-down cards to the opponent (Mị Châu; Hoả Nhãn Kim Tinh) |
 | `EFX-064` | done | A trap window when an own monster is destroyed in battle (`ally_battle_destroyed`) and trap results that destroy a monster by effect (`destroy = "killer"` / `"attacker"`), `flying` on `ctx.event.attacker` (Lua API v38), closed 2026-11-30; Lời Hẹn Ước (MYT 10); Táo Độc and Thiên La Địa Võng ship with `CRD-017` / `CRD-016` |
@@ -122,7 +122,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
 | `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
-| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 28 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh; `EFX-058`: Kinh Duong Vuong, Cao Lo, Hung King XVIII; `EFX-062`: Divine Crossbow, Golden Turtle, An Duong Vuong; `EFX-065`: Lang Lieu; `RUL-019`: Lac Long Quan; `RUL-020`: Thuy Tinh, Son Tinh, Tsunami, Van Lang, Lac Hau; `RUL-022`: Hundred-Knot Bamboo; `RUL-021`: Trong Thuy; `EFX-066`: Hung Temple), the rest wait on `EFX-057` (Au Co now only), `EFX-061`, `EFX-063`, `EFX-067` (`WEB-023` done 2026-11-30, `EFX-060` done 2026-11-30, `RUL-020` done 2026-12-01, `RUL-022` done 2026-12-01, `RUL-021` done 2026-12-01, `EFX-066` done 2026-12-01) |
+| `CRD-010` | open | MYT faction Lạc Hồng: 34 cards in four play styles, effects fixed 2026-11-29; 33 shipped (`CRD-015`, `EFX-059`, `EFX-064`, `EFX-056`: Lac Lord, Bo Chinh; `EFX-058`: Kinh Duong Vuong, Cao Lo, Hung King XVIII; `EFX-062`: Divine Crossbow, Golden Turtle, An Duong Vuong; `EFX-065`: Lang Lieu; `RUL-019`: Lac Long Quan; `RUL-020`: Thuy Tinh, Son Tinh, Tsunami, Van Lang, Lac Hau; `RUL-022`: Hundred-Knot Bamboo; `RUL-021`: Trong Thuy; `EFX-066`: Hung Temple; `EFX-061`: Nine-Tusk Elephant, Nine-Spur Rooster, Nine-Mane Horse, Iron Horse, Mi Nuong), the rest wait on `EFX-057` (Au Co now only), `EFX-063`, `EFX-067` (`WEB-023` done 2026-11-30, `EFX-060` done 2026-11-30, `RUL-020` done 2026-12-01, `RUL-022` done 2026-12-01, `RUL-021` done 2026-12-01, `EFX-066` done 2026-12-01, `EFX-061` done 2026-12-01) |
 | `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 18 buildable today, 1 of them partly (`CRD-017`; Sleeping Beauty since `EFX-072`); Brick House Pig, Brick Wall and Cursed Spindle shipped with `EFX-070` (MYT 45-47, the `fairy_tale` faction id exists); Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
 | `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 29 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; `EFX-071`: Flaming Mountains; `EFX-062`, `EFX-058`: Alchemy Furnace, Taishang Laojun; `EFX-058`: Golden & Silver Horn Kings; `EFX-070`: Spider Web, and 72 Transformations is whole), the other 3 wait on `EFX-063`, `EFX-068`, `EFX-069` |
@@ -265,11 +265,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `internal/cards` (tokens), `internal/engine` (`hookTurnStart` skips tokens today).
 
 
-- [ ] `EFX-061` **An equip only adds stats and taunt; it has no trigger when attached and cannot grant Bay.**
-      Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Voi Chín Ngà, Gà Chín Cựa, Ngựa Chín Hồng Mao: +2 ATK +2 DEF to a Phe Lạc Hồng monster; nếu là Sơn Tinh hoặc Thủy Tinh, Triệu hồi ĐB Mị Nương từ tay hoặc deck (an on-attach trigger, a private step for the hand/deck source). Ngựa Sắt: +2 ATK and Bay (an equip grant, read by `attackActions` as Khiêu khích grants are). Unmeasured; nothing designed beyond this line.
-      Also owns the +2 DEF of the Nine-* equips: an equip's `equip:` data has no DEF grant (`EFX-059` built DEF bonuses on a unit, not from an equip).
-      → `internal/cards` (`equip:`), `internal/engine` (`cast:<h>:<slot>`, `attackActions`), `internal/effects`.
-
 - [ ] `EFX-063` **A face-down card is never shown to the opponent before it fires or leaves.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Mị Châu (Trên sân): the opponent sees her owner's face-down cards. ⚠️ It touches the hidden-information invariant (`RUL-012` redaction points, `TestTrapFaceDownNoLeakToAgent`): the reveal must be an explicit, logged, public state of that card, never a side door. Unmeasured; nothing designed beyond this line.
       → `internal/engine` (`View`, `ViewEvents`), `internal/mcpserver`, CLAUDE.md **Hidden information**.
@@ -297,7 +292,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       **The card list** (sections, cards, effects, what each waits on, counts, the owner's approval) is in `docs/factions/lac_hong.md`.
 
-      Mị Nương's +3 ATK and Bất tử (1) to Sơn Tinh / Thủy Tinh is buildable with the `EFX-056` grants; she waits only on `EFX-061` (the sính lễ summon).
+      Mị Nương, the three wedding gifts and Ngựa Sắt shipped with `EFX-061` (2026-12-01).
 
       → `data/cards/myt.yaml`, `data/cards/effects/`, `data/cards/art/`, `internal/engine` (`Factions`), `ui/src/theme` (`faction.lac_hong`).
 

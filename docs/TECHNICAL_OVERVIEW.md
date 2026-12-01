@@ -150,6 +150,8 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Deck search and tags (`EFX-058`, Lua API v51):** `ctx.deck_cards{ kind?, name | contains | faction | tag }` (`kind` `monster | environment | spell | trap | card`) answers in `can_cast`, `can_activate` and the choice hooks of a private decision; `ctx.search(id)` takes any non-token card from `on_choice` of `cast`, `destroyed`, `graveyard`, `summoned` or `per_turn`, always through a private step that opens even with nothing to take. Cards carry `tags` (ids from `engine.Tags`, today `offering` = Lễ vật) in `GET /api/cards`, the views and MCP results; `GET /api/tags` (session-gated) returns `[{id,label,label_en}]` and the UI prints a "Nhóm:" line from it, never a raw id.
 
+**Equip attach and summon restrictions (`EFX-061`, Lua API v52):** an equip's trigger `equip_attached` ("Khi gắn", hook `on_attached`) runs once when its cast resolved onto the monster; `ctx.equipped()` returns `{id, name, faction, slot}` of that unit in the hook and in the choice hooks of the decision it opened (nil elsewhere, and once the unit left). Equip data gains `def` (added to the unit's effective DEF) and `flying: true` (Bay; the unit view carries `flying_granted`). A monster may carry `summon_by_tag` (enters only through a `summon_card` of a card with that tag) and `one_per_field`. Cards: Nine-Tusk Elephant, Nine-Spur Rooster, Nine-Mane Horse, Iron Horse, Mi Nuong (MYT 59-63). The full contract is in `CLAUDE.md` (Narrow API v52) and `docs/decisions.md` under `EFX-061`.
+
 **UI:**
 - Chips `Bất tử (N)` / `Sau khi tấn công: Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.

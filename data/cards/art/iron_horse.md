@@ -1,6 +1,6 @@
 # Ngựa Sắt (`iron_horse`, `MYT-064`)
 
-Tên: Iron Horse / Ngựa Sắt. Iron Horse là lá Phép Trang bị, không phe, độ hiếm Hiếm. Hiệu ứng: "+2 ATK và Bay." Ngựa sắt phun lửa của Thánh Gióng.
+Tên: Iron Horse / Ngựa Sắt. Iron Horse là lá Phép Trang bị thuộc Phe Lạc Hồng (lá Trang bị này gắn được cho quái của mọi phe), độ hiếm Hiếm. Hiệu ứng: "+2 ATK và Bay." Ngựa sắt phun lửa của Thánh Gióng.
 
 Khi vẽ lại, giữ các đặc điểm:
 - ngựa khổng lồ bằng sắt đen, giáp ghép đinh tán, khe giáp cháy đỏ;
