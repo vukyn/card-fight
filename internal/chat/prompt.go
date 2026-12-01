@@ -95,6 +95,9 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 	}
 	// The Mực nước changing (RUL-020) reads as a sentence of its own: the new level is public.
 	if e.Type == engine.EvWater {
+		if e.Detail == "recede" {
+			return fmt.Sprintf("lượt %d · nước rút, Mực nước xuống %d", e.Turn, e.Amount), true
+		}
 		name := "một lá"
 		if e.Card != nil {
 			name = neutralise(e.Card.Name)

@@ -22,6 +22,8 @@ type Game struct {
 	hp      [2]int
 	// water is the Mực nước (RUL-020), shared by both players, 0..MaxWater.
 	water int
+	// waterRaised marks a raise call this turn; without one the water recedes 1 at the End phase.
+	waterRaised bool
 
 	turn     int
 	current  PlayerID

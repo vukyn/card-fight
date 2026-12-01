@@ -183,12 +183,13 @@ func TestThuyTinhRisesAtTurnStartAndStaysAbove(t *testing.T) {
 	if got := fieldCardIDs(g, 0)[0]; got != "thuy_tinh" {
 		t.Fatalf("own field %v", fieldCardIDs(g, 0))
 	}
-	// Four more rounds take the water to its top; Thủy Tinh (DEF 3, immune) never leaves.
+	// The water recedes on the opponent's turn, so Thủy Tinh alone only holds the level at 1
+	// (owner decision 2026-12-01); it never leaves the field.
 	for i := 0; i < 4; i++ {
 		mustApply(t, g, 0, "end_turn")
 		mustApply(t, g, 1, "end_turn")
 	}
-	if got := g.View(0).WaterLevel; got != 5 || fieldCardIDs(g, 0)[0] != "thuy_tinh" {
+	if got := g.View(0).WaterLevel; got != 1 || fieldCardIDs(g, 0)[0] != "thuy_tinh" {
 		t.Fatalf("water %d field %v", got, fieldCardIDs(g, 0))
 	}
 }

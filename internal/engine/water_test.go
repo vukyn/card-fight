@@ -365,3 +365,67 @@ func TestTurnStartRaiseRecallsAtTheOpponentsExpense(t *testing.T) {
 		t.Fatal("views disagree")
 	}
 }
+
+// The water recedes 1 at the End phase of a turn in which nothing raised it (owner decision 2026-12-01).
+func TestWaterRecedesAtEndWithoutRaise(t *testing.T) {
+	g := waterGame(t)
+	g.setField(0, wUnit("low", 0))
+	g.water = 3
+	g.log = nil
+	mustApply(t, g, 0, "end_turn")
+	if g.water != 2 {
+		t.Fatalf("water %d, want 2", g.water)
+	}
+	water, returns := waterEvents(g)
+	if len(water) != 1 || water[0].Detail != "recede" || water[0].Amount != 2 || water[0].Card != nil || water[0].Player != 0 {
+		t.Fatalf("water events %+v", water)
+	}
+	if len(returns) != 0 || fieldIDs(g, 0)[0] != "low" {
+		t.Fatalf("a receding water moved a card: %v %v", returns, fieldIDs(g, 0))
+	}
+}
+
+func TestWaterHoldsWhenRaisedThisTurn(t *testing.T) {
+	g := waterGame(t)
+	g.water = 2
+	g.raiseWater(1, waterSource, 0)
+	mustApply(t, g, 0, "end_turn")
+	if g.water != 3 {
+		t.Fatalf("water %d, want 3", g.water)
+	}
+}
+
+func TestClampedRaiseStillHoldsTheTop(t *testing.T) {
+	g := waterGame(t)
+	g.water = MaxWater
+	g.raiseWater(1, waterSource, 0)
+	mustApply(t, g, 0, "end_turn")
+	if g.water != MaxWater {
+		t.Fatalf("water %d, want %d", g.water, MaxWater)
+	}
+}
+
+func TestWaterAtZeroDoesNotRecede(t *testing.T) {
+	g := waterGame(t)
+	g.log = nil
+	mustApply(t, g, 0, "end_turn")
+	if water, _ := waterEvents(g); g.water != 0 || len(water) != 0 {
+		t.Fatalf("water %d events %+v", g.water, water)
+	}
+}
+
+// One Thủy Tinh only holds the level: it raises on its owner's turn, the water recedes on the other.
+func TestTideAloneHoldsTheLevel(t *testing.T) {
+	g := waterGame(t)
+	tide := &Unit{Card: Card{ID: "tide", Name: "Tide", ATK: 6, DEF: 3, WaterImmune: true, Effects: []Effect{{Trigger: TriggerTurnStart}}}, Stance: StanceAttack, SummonedTurn: 1}
+	g.setField(1, tide)
+	var levels []int
+	for _, p := range []PlayerID{0, 1, 0, 1} {
+		mustApply(t, g, p, "end_turn")
+		levels = append(levels, g.water)
+	}
+	// p0 ends at 0 -> p1 raises to 1; p1 ends (raised, holds) -> p0 turn; p0 ends: recede to 0 -> p1 raises to 1.
+	if want := []int{1, 1, 1, 1}; !reflect.DeepEqual(levels, want) {
+		t.Fatalf("levels %v, want %v", levels, want)
+	}
+}

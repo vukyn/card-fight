@@ -77,6 +77,7 @@ describe("describeEvent", () => {
 		["water rises, mine (RUL-020)", ev({ type: "water", player: 0, card: slime, amount: 2, detail: "raise" }), 0, "Bạn nâng Mực nước lên 2 (Slime)"],
 		["water rises, theirs", ev({ type: "water", player: 1, card: slime, amount: 5, detail: "raise" }), 0, "Claude nâng Mực nước lên 5 (Slime)"],
 		["water lowers (RUL-020)", ev({ type: "water", player: 0, card: slime, amount: 1, detail: "lower" }), 0, "Bạn hạ Mực nước xuống 1 (Slime)"],
+		["water recedes (RUL-020)", ev({ type: "water", player: 0, amount: 2, detail: "recede" }), 0, "Nước rút: Mực nước xuống 2"],
 		["water lowers to 0", ev({ type: "water", player: 1, card: slime, amount: 0, detail: "lower" }), 0, "Claude hạ Mực nước xuống 0 (Slime)"],
 		["ward (EFX-055)", ev({ type: "ward", player: 1, card: slime, slot: 0 }), 0, "Slime miễn phá huỷ bởi hiệu ứng: không bị phá"],
 		["turn ward keeps a unit", ev({ type: "ward", player: 1, card: slime, slot: 0, detail: "turn" }), 0, "Slime không bị phá (lượt này)"],

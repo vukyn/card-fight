@@ -574,7 +574,7 @@ const (
 	EvLock         EventType = "lock"          // an effect locked a unit out of attacking; Player its owner, Slot its slot, Detail "attack"
 	EvBattleSkip   EventType = "battle_skip"   // a cast spell took away its caster's Battle phase for the turn; Player the caster, Card the spell
 	EvChain        EventType = "chain"         // a link entered a chain that a window opened on (RUL-018); Player its controller, Card, Detail the link kind, Trigger, Link its depth
-	EvWater        EventType = "water"         // the Mực nước changed (RUL-020); Player the effect's owner, Card the source, Amount the new level, Detail "raise" or "lower"
+	EvWater        EventType = "water"         // the Mực nước changed (RUL-020); Player the effect's owner, Card the source, Amount the new level, Detail "raise", "lower" or "recede" (the End-phase drop, no card)
 	EvNegate       EventType = "negate"        // a link was negated and resolved as nothing (RUL-018); Player its controller, Card, Link its depth
 )
 

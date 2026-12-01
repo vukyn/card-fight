@@ -1333,7 +1333,7 @@ func TestPromptWaterLevel(t *testing.T) {
 	}
 	md := string(b)
 	for _, s := range []string{
-		"**Water Level**", "`water_level`", "starts at 0", "`water` event", "both** fields", "lower than the new level",
+		"**Water Level**", "`water_level`", "starts at 0", "`water` event", "both** fields", "lower than the new level", "The water recedes", "`recede`",
 		"`water_immune: true`", "Thuy Tinh", "Son Tinh's DEF", "`def_aura`", "Lowering moves nothing", "Tsunami",
 	} {
 		if !strings.Contains(md, s) {

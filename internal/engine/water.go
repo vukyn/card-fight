@@ -22,6 +22,8 @@ func (g *Game) raiseWater(n int, source Card, owner PlayerID) {
 	if g.over {
 		return
 	}
+	// Any raise call counts for the recede rule, a clamped one at the top included.
+	g.waterRaised = true
 	level := min(g.water+n, MaxWater)
 	if level == g.water {
 		return
@@ -43,6 +45,17 @@ func (g *Game) lowerWater(n int, source Card, owner PlayerID) {
 	}
 	g.water = level
 	g.emit(Event{Player: owner, Type: EvWater, Card: &source, Amount: level, Detail: "lower"})
+}
+
+// waterRecede is the End-phase step that lowers the water by 1 when no effect raised it this turn
+// (owner decision 2026-12-01: the water recedes on its own). It emits `water` with detail "recede"
+// and no card; like any lowering it moves nothing. Game over stops it.
+func (g *Game) waterRecede() {
+	if g.over || g.waterRaised || g.water == 0 {
+		return
+	}
+	g.water--
+	g.emit(Event{Player: g.current, Type: EvWater, Amount: g.water, Detail: "recede"})
 }
 
 // waterRecalls is the rule that follows a rise: every unit on both fields whose effective DEF is
