@@ -19,6 +19,7 @@ type pendingBattleDestroy struct {
 }
 
 // sideOf describes card c, last seen in slot, as a trap reads it; a token never has a faction.
+// Flying is the printed value on purpose: the unit has already left, so its equips are gone.
 func sideOf(c Card, slot int) AttackSide {
 	s := AttackSide{Slot: slot, ID: c.ID, Name: c.Name, Faction: c.Faction, Flying: c.Flying}
 	if c.Token {

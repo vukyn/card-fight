@@ -268,7 +268,7 @@ func TestMiNuongNeverSummonedByHand(t *testing.T) {
 	g := weddingDuel(t, []string{"nine_tusk_elephant"}, "hand", 3)
 	h := handOf(g, 0, "mi_nuong")
 	if h < 0 {
-		t.Skip("no Mi Nuong in hand")
+		t.Fatal("no Mi Nuong in hand")
 	}
 	for _, a := range g.LegalActions(0) {
 		if a.HandIdx == h && (a.Type == "summon" || a.Type == "set") {
