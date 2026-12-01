@@ -1,4 +1,4 @@
-# Mị Nương (`mi_nuong`, `MYT-063`)
+# Mị Nương (`mi_nuong`, `MYT-065`)
 
 Tên: Mi Nuong / Mị Nương. Mi Nuong là quái Phe Lạc Hồng, độ hiếm Sử thi, 2/2. Hiệu ứng: "Chỉ lên sân bằng sính lễ. Trên sân: Sơn Tinh / Thủy Tinh của bạn +3 ATK và Bất tử (1)." Công chúa con Vua Hùng thứ 18, người Sơn Tinh và Thủy Tinh cùng cầu hôn.
 

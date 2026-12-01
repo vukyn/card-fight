@@ -1,4 +1,4 @@
-# Voi Chín Ngà (`nine_tusk_elephant`, `MYT-059`)
+# Voi Chín Ngà (`nine_tusk_elephant`, `MYT-061`)
 
 Tên: Nine-Tusk Elephant / Voi Chín Ngà. Nine-Tusk Elephant là lá Phép Trang bị Phe Lạc Hồng, độ hiếm Sử thi. Hiệu ứng: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck." Sính lễ của Sơn Tinh dâng Vua Hùng: voi chín ngà.
 

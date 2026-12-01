@@ -1,4 +1,4 @@
-# Ngựa Sắt (`iron_horse`, `MYT-062`)
+# Ngựa Sắt (`iron_horse`, `MYT-064`)
 
 Tên: Iron Horse / Ngựa Sắt. Iron Horse là lá Phép Trang bị, không phe, độ hiếm Hiếm. Hiệu ứng: "+2 ATK và Bay." Ngựa sắt phun lửa của Thánh Gióng.
 

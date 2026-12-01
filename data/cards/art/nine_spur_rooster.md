@@ -1,4 +1,4 @@
-# Gà Chín Cựa (`nine_spur_rooster`, `MYT-060`)
+# Gà Chín Cựa (`nine_spur_rooster`, `MYT-062`)
 
 Tên: Nine-Spur Rooster / Gà Chín Cựa. Nine-Spur Rooster là lá Phép Trang bị Phe Lạc Hồng, độ hiếm Sử thi. Hiệu ứng: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck." Sính lễ của Sơn Tinh dâng Vua Hùng: gà chín cựa.
 

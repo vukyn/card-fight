@@ -1,4 +1,4 @@
-# Ngựa Chín Hồng Mao (`nine_mane_horse`, `MYT-061`)
+# Ngựa Chín Hồng Mao (`nine_mane_horse`, `MYT-063`)
 
 Tên: Nine-Mane Horse / Ngựa Chín Hồng Mao. Nine-Mane Horse là lá Phép Trang bị Phe Lạc Hồng, độ hiếm Sử thi. Hiệu ứng: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck." Sính lễ của Sơn Tinh dâng Vua Hùng: ngựa chín hồng mao.
 
