@@ -1141,7 +1141,7 @@ func tokenCard(t cards.Token, sourcePrinting string) engine.Card {
 	if !slices.ContainsFunc(t.Printings, func(p cards.Printing) bool { return p.Style == want }) {
 		want = "normal"
 	}
-	return engine.Card{ID: t.ID, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Printing: want}
+	return engine.Card{ID: t.ID, Name: t.Name, ATK: t.ATK, DEF: t.DEF, Printing: want, Hatch: t.Hatch}
 }
 
 // SetCards gives the Runner the card pool ctx.create_card copies from (EFX-065). Without it

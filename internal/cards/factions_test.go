@@ -82,6 +82,7 @@ func TestFactionLoaded(t *testing.T) {
 		// the wedding gifts, Iron Horse and Mi Nuong (EFX-061)
 		"nine_tusk_elephant": "lac_hong", "nine_spur_rooster": "lac_hong", "nine_mane_horse": "lac_hong", "iron_horse": "lac_hong", "mi_nuong": "lac_hong",
 		"my_chau": "lac_hong", "fiery_golden_eyes": "tay_du", // EFX-063
+		"au_co": "lac_hong", "cuoi": "lac_hong", // EFX-057, EFX-067
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

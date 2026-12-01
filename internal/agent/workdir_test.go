@@ -584,6 +584,24 @@ func TestPromptBabyGoblin(t *testing.T) {
 
 // TestPromptTurnStart: the agent learns Đầu lượt (EFX-050) and the Goblin Drummer line.
 // TestPromptCreatedAndAsleep: the agent learns created cards (EFX-065, Lang Lieu) and attack_needs (EFX-072).
+// TestPromptHatchDeflect (EFX-057, EFX-067): the agent learns the hatching egg sac and Cuoi's deflect.
+func TestPromptHatchDeflect(t *testing.T) {
+	m := newTestMatch(t, "m-hatch")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Au Co (`au_co`", "Hundred-Egg Sac", "`hatch` event", "Cuoi (`cuoi`", "`deflect` window"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptExposedSets (EFX-063): the agent learns that a face-down card can be exposed and still fires.
 func TestPromptExposedSets(t *testing.T) {
 	m := newTestMatch(t, "m-exposed")

@@ -140,6 +140,8 @@ func (g *Game) answer(actionID string) {
 		switch d.Window {
 		case redirectWindow:
 			g.answerRedirect(id)
+		case deflectWindow:
+			g.answerDeflect(id)
 		case summonSourceWindow:
 			g.answerSummonSource(id)
 		case placeWindow:

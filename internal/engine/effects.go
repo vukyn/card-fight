@@ -994,7 +994,7 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 	case c.Name == "" || utf8.RuneCountInString(c.Name) > maxTokenName:
 		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
 	}
-	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true} // Printing is display-only
+	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true, Hatch: c.Hatch} // Printing is display-only; Hatch (EFX-057) rides along
 	a.g.placeEffectUnit(p, slot, stance, tok, "")
 	return nil
 }

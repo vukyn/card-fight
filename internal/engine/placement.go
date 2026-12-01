@@ -114,7 +114,7 @@ func (a effectAPI) PlaceToken(p PlayerID, c Card, stance Stance) error {
 	case c.Name == "" || utf8.RuneCountInString(c.Name) > maxTokenName:
 		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
 	}
-	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true}
+	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true, Hatch: c.Hatch}
 	a.queuePlacement(placement{card: tok, token: true, stance: stance})
 	return nil
 }

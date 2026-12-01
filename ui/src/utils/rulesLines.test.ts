@@ -174,6 +174,17 @@ describe("rulesLines", () => {
 		]);
 		expect(hasRules({ ...vanilla, attack_needs: { contains: "Prince" } })).toBe(true);
 	});
+	it("prints the deflect and hatch chips (EFX-067, EFX-057)", () => {
+		expect(flagLines({ ...vanilla, deflect: true }, undefined)).toEqual([
+			{ id: "deflect", text: "Khi bị tấn công lần đầu mỗi lượt: có thể chuyển đòn sang 1 quái khác của bạn" },
+		]);
+		const sac: Card = { ...vanilla, token: true, hatch: { at: 2, count: 2, into: { id: "lac_viet_child_token", name: "Lac Viet Child", atk: 1, def: 1 } } };
+		expect(flagLines(sac, undefined)).toEqual([
+			{ id: "hatch", text: "Đầu lượt của bạn: +1 Trứng; đủ 2 Trứng thì nở thành 2 Lac Viet Child" },
+		]);
+		expect(hasRules({ ...vanilla, deflect: true })).toBe(true);
+		expect(hasRules(sac)).toBe(true);
+	});
 	it("prints the summon-by-tag and one-per-field chips (EFX-061)", () => {
 		const card: Card = { ...vanilla, summon_by_tag: "offering", one_per_field: true };
 		const tags = [{ id: "offering", label: "Lễ vật" }];

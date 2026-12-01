@@ -521,7 +521,11 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	case ActAttack:
 		// A firable trap pauses the attack before anything of it happens; the answer resumes it.
 		if !g.openTrapWindow(p, act.AttackerIdx, act.TargetIdx, act.Direct) {
-			g.resolveAttack(p, act.AttackerIdx, act.TargetIdx, act.Direct, 0, 0)
+			pa := &pendingAttack{player: p, ai: act.AttackerIdx, ti: act.TargetIdx, direct: act.Direct, atk: g.fields[p][act.AttackerIdx]}
+			if !act.Direct {
+				pa.def = g.fields[other(p)][act.TargetIdx]
+			}
+			g.resumeAttack(pa)
 		}
 	case ActToBattle:
 		g.emit(Event{Player: p, Type: EvToBattle})

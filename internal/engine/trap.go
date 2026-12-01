@@ -55,6 +55,8 @@ type pendingAttack struct {
 	// steps are open: the card id, then the placement once the source is known.
 	summonID string
 	summon   *placement
+	// deflected marks that a Deflect decision was already offered for this attack (EFX-067).
+	deflected bool
 }
 
 // trapWindow is the Window of a decision that answers a declared attack.
@@ -495,6 +497,9 @@ func retarget(pa *pendingAttack, s int, u *Unit) {
 func (g *Game) resumeAttack(pa *pendingAttack) {
 	opp := other(pa.player)
 	if g.over || g.fields[pa.player][pa.ai] != pa.atk || (!pa.direct && g.fields[opp][pa.ti] != pa.def) {
+		return
+	}
+	if g.openDeflect(pa) {
 		return
 	}
 	g.resolveAttack(pa.player, pa.ai, pa.ti, pa.direct, pa.mod, pa.targetDEF)

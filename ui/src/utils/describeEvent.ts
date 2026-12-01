@@ -120,6 +120,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			const from: Segment = { text: mine ? "Claude" : "bạn", kind: mine ? "opponent" : "me" };
 			return line(who, plain(" lấy "), name, plain(" từ tay "), from, ...(e.target ? [plain(" ("), card(e.target.name), plain(")")] : []));
 		}
+		case "hatch":
+			// A hatching token left the field to hatch (EFX-057); the placements follow.
+			return line(name, plain(" của "), who, plain(" nở"));
 		case "expose":
 			// A face-down card became visible to the opponent (EFX-063); public.
 			return line(name, plain(" của "), who, plain(" bị lộ"));

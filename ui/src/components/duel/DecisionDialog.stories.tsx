@@ -287,6 +287,28 @@ export const PlaceWindow: Story = {
 	},
 };
 
+/** EFX-067: Chú Cuội's deflect step: titled with the deflecting card, one row per other own monster plus Bỏ qua. */
+export const DeflectWindow: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: { id: "cuoi", name: "Cuoi", atk: 4, def: 2 },
+			window: "deflect",
+			options: [
+				{ id: "slot:1", label: "Wall (ô 2)" },
+				{ id: "skip", label: "Bỏ qua" },
+			],
+		},
+	},
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Chuyển đòn tấn công (Cuoi)" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Wall (ô 2)", "Bỏ qua"]);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("slot:1");
+	},
+};
+
 /** EFX-070: a summon trap's private source step; titled with the trap, options hand / deck. */
 export const SummonSourceWindow: Story = {
 	args: {

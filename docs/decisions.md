@@ -184,6 +184,24 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-057`
+
+**A token can hatch: card data `hatch`, an egg counter at its owner's turn start, then placements of the child token. Au Co ships with it.** Raised 2026-11-29 out of `CRD-010` (Bọc Trăm Trứng), built and closed 2026-12-01 with `EFX-067` (spec `docs/superpowers/specs/2026-12-01-hatch-deflect-design.md`, plan `docs/superpowers/plans/2026-12-01-hatch-deflect.md`).
+
+- **What shipped.** Token YAML `hatch: { at, into, count }` resolved at load (`engine.Hatch`), copied onto every placed token; the `egg` counter ("Trứng", unit kind, max 2); `hatchUnits` at the owner's turn start (before the Đầu lượt links): +1 egg, at `At` the token leaves (`hatch` event) and `Count` child placements are queued. Au Co (MYT 68) places the sac; the Hundred-Egg Sac token carries `hatch: { at: 2, into: lac_viet_child_token, count: 2 }`.
+- **Owner decisions 2026-12-01.** The owner places each child (slot and stance); Au Co and Cuoi ship with art.
+- **Builder calls.** A data rule, not token scripts (owner rule: same rule with another number = data); the hatch is not a chain link, so Sealing Rune cannot negate it. Au Co's search lists at most 15 distinct Lạc Hồng spells and traps.
+- **Guards.** `internal/engine/hatch_deflect_test.go` (`TestHatch*`), `internal/cards/hatch_deflect_test.go` (`TestTokenHatch*`), `TestAuCo*`, `TestCountersRoute`, `TestPromptHatchDeflect`.
+
+## `EFX-067`
+
+**A monster can deflect an attack once per turn: card data `deflect`, a public slot-or-skip decision. Cuoi ships with it.** Raised 2026-11-29 out of `CRD-010` (Chú Cuội), built and closed 2026-12-01 with `EFX-057` (same spec).
+
+- **What shipped.** `Card.Deflect`, `Unit.DeflectTurn`, `openDeflect` / `answerDeflect` in `resumeAttack` (the non-trap attack path now builds a `pendingAttack` and goes through `resumeAttack`), window `deflect`; `/api/cards` `deflect`; UI title and chip; prompt; HowToPlay. Cuoi (MYT 69, 4/2, Thu hồi).
+- **Owner decisions 2026-12-01.** Optional (Bỏ qua allowed, and it still uses the turn); the trap window comes first.
+- **Builder calls.** Not on a direct attack; tokens are valid new targets; Khiêu khích ignored as for a trap redirect; once per attack (a deflected attack never asks again).
+- **Guards.** `TestDeflect*` (`internal/engine/hatch_deflect_test.go`), `TestDeflectParsed`, `TestCuoiData`, `TestAPICardsRulesFields`, story `Duel/DecisionDialog` `DeflectWindow`.
+
 ## `EFX-063`
 
 **A face-down card can be exposed to the opponent, and still fires: Lua API v55, My Chau and Fiery Golden Eyes.** Raised 2026-11-29 out of `CRD-010` (Mị Châu), built and closed 2026-12-01 (spec `docs/superpowers/specs/2026-12-01-exposed-sets-design.md`, plan `docs/superpowers/plans/2026-12-01-exposed-sets.md`).
