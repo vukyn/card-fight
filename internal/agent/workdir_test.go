@@ -732,7 +732,7 @@ func TestPromptDeckSearchMonsters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Monster searches (EFX-058)", "`choose:skip`", "becomes public", "`tags`", "Offering", "Hung King XVIII", "pay 2 HP"} {
+	for _, s := range []string{"Monster searches (EFX-058)", "when they are Destroyed", "`choose:skip`", "becomes public", "`tags`", "Offering", "Hung King XVIII", "pay 2 HP"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
