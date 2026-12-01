@@ -60,6 +60,21 @@
       "text": "The equipped monster cannot be destroyed by effects."
     },
     {
+      "id": "au_co",
+      "name": "Au Co",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "Place 1 Hundred-Egg Sac token on an empty slot."
+        },
+        {
+          "trigger": "graveyard",
+          "text": "Take 1 Lac Hong Spell or Trap from your deck to your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "baby_goblin",
       "name": "Baby Goblin",
       "effects": [
@@ -194,6 +209,12 @@
           "text": "Draw 1 card."
         }
       ],
+      "text": ""
+    },
+    {
+      "id": "cuoi",
+      "name": "Cuoi",
+      "effects": [],
       "text": ""
     },
     {

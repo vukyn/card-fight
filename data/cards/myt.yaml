@@ -1404,15 +1404,54 @@ cards:
         image: fiery_golden_eyes.webp
       - style: fullart
         image: fiery_golden_eyes.webp
+  # EFX-057, EFX-067: Âu Cơ places the hatching egg sac; Chú Cuội deflects an attack. Art 2026-12-01.
+  - id: au_co
+    no: 68
+    name: Au Co
+    name_vi: Âu Cơ
+    atk: 2
+    def: 5
+    rarity: epic
+    faction: lac_hong
+    cost: { sacrifice: 1 }
+    effects:
+      script: au_co.lua
+      list:
+        - trigger: summoned
+          text: "Đặt 1 token {card:egg_sac_token} vào ô trống."
+          text_en: "Place 1 {card:egg_sac_token} token on an empty slot."
+        - trigger: graveyard
+          text: "Lấy 1 lá Phép hoặc Bẫy Phe Lạc Hồng từ deck lên tay."
+          text_en: "Take 1 Lac Hong Spell or Trap from your deck to your hand."
+    printings:
+      - style: normal
+        image: au_co.webp
+      - style: foil
+        image: au_co.webp
+  - id: cuoi
+    no: 69
+    name: Cuoi
+    name_vi: Chú Cuội
+    atk: 4
+    def: 2
+    rarity: common
+    faction: lac_hong
+    recall: true
+    deflect: true
+    printings:
+      - style: normal
+        image: cuoi.webp
+      - style: foil
+        image: cuoi.webp
 tokens:
-  # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
-  # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;
-  # art 2026-11-30, records in data/cards/art/.
+  # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
+  # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.
   - id: egg_sac_token
     name: Hundred-Egg Sac
     name_vi: Bọc Trăm Trứng
     atk: 0
     def: 3
+    hatch: { at: 2, into: lac_viet_child_token, count: 2 }
     printings:
       - style: normal
         image: egg_sac_token.webp
