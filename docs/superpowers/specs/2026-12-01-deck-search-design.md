@@ -1,6 +1,6 @@
 # Deck search from monsters, filters and the Lễ vật set (`EFX-058`)
 
-Date 2026-12-01. Lua API v49. Owner answers 2026-12-01: scope a (engine + Kinh Duong Vuong, Cao Lo,
+Date 2026-12-01. Lua API v51. Owner answers 2026-12-01: scope a (engine + Kinh Duong Vuong, Cao Lo,
 Golden & Silver Horn Kings, Hung King XVIII, and Taishang Laojun's Alchemy Furnace search; Âu Cơ waits
 on `EFX-057`); "lấy X từ deck lên tay" lets the player choose (take it or skip); Hung King XVIII's
 activation is gated (not legal with no Lễ vật in the deck); the Lễ vật set is Hung King's Offering,
@@ -12,7 +12,7 @@ Today `ctx.deck_cards{ kind = "monster" | "environment" }` lists the deck only i
 private choice, and `ctx.search(id)` takes only an environment and only in a cast's `on_choice`. Five
 cards need monster-triggered searches by name, faction, kind or a named set.
 
-## API (v49)
+## API (v51)
 
 - **`ctx.deck_cards{ ... }`** keeps `kind` and gains filters. Keys: `kind` one of `monster`,
   `environment`, `spell` (any spell), `trap`, `card` (any non-token card); at most one of `name`
@@ -40,10 +40,10 @@ detail (beside `Phe:`), never on the face. Tagged now: `hung_kings_offering`, `s
 
 | card | data | script |
 | --- | --- | --- |
-| Kinh Duong Vuong / Kinh Dương Vương (`kinh_duong_vuong`, MYT 54, rare 3/4, Lạc Hồng) | Bị phá: "lấy Lạc Long Quân từ deck lên tay." | `on_destroyed` offers a **private** step that always opens: `card:lac_long_quan` "Lấy Lạc Long Quân" when the deck has it, plus `skip`; `search` on pick |
-| Cao Lo / Cao Lỗ (`cao_lo`, MYT 55, rare 3/3, Lạc Hồng) | Khi được Triệu hồi thường: "lấy Nỏ Thần từ deck lên tay." | same shape with `divine_crossbow` from `on_summoned` |
-| Golden & Silver Horn Kings / Kim Giác Ngân Giác (`golden_silver_horn_kings`, MYT 56, epic 4/4, Hiến tế 1, Tây Du) | Khi được Triệu hồi thường: "lấy Bình Hồ Lô từ deck lên tay." | same with `purple_gold_gourd`; its English name must equal Purple-Gold Gourd's `HORN_KINGS` ("Golden & Silver Horn Kings") so the trap's draw clause finally matches |
-| Hung King XVIII / Vua Hùng Thứ 18 (`hung_king_xviii`, MYT 57, legendary 4/6, Hiến tế 1, Lạc Hồng; normal + foil + fullart) | Mỗi lượt: "trả 2 HP, lấy 1 lá Lễ vật từ deck lên tay." Its English name must equal what Hung King's Offering checks. | `can_activate`: HP > 2 and `#deck_cards{tag="offering"} > 0`; `cost`: `pay_hp(2)`; a private step `card:<id>` per Lễ vật in the deck (label = name) plus `skip`; `search` |
+| Kinh Duong Vuong / Kinh Dương Vương (`kinh_duong_vuong`, MYT 55, rare 3/4, Lạc Hồng) | Bị phá: "lấy Lạc Long Quân từ deck lên tay." | `on_destroyed` offers a **private** step that always opens: `card:lac_long_quan` "Lấy Lạc Long Quân" when the deck has it, plus `skip`; `search` on pick |
+| Cao Lo / Cao Lỗ (`cao_lo`, MYT 56, rare 3/3, Lạc Hồng) | Khi được Triệu hồi thường: "lấy Nỏ Thần từ deck lên tay." | same shape with `divine_crossbow` from `on_summoned` |
+| Golden & Silver Horn Kings / Kim Giác Ngân Giác (`golden_silver_horn_kings`, MYT 57, epic 4/4, Hiến tế 1, Tây Du) | Khi được Triệu hồi thường: "lấy Bình Hồ Lô từ deck lên tay." | same with `purple_gold_gourd`; its English name must equal Purple-Gold Gourd's `HORN_KINGS` ("Golden & Silver Horn Kings") so the trap's draw clause finally matches |
+| Hung King XVIII / Vua Hùng Thứ 18 (`hung_king_xviii`, MYT 58, legendary 4/6, Hiến tế 1, Lạc Hồng; normal + foil + fullart) | Mỗi lượt: "trả 2 HP, lấy 1 lá Lễ vật từ deck lên tay." Its English name must equal what Hung King's Offering checks. | `can_activate`: HP > 2 and `#deck_cards{tag="offering"} > 0`; `cost`: `pay_hp(2)`; a private step `card:<id>` per Lễ vật in the deck (label = name) plus `skip`; `search` |
 | Taishang Laojun (shipped, MYT 18) | gains Khi được Triệu hồi thường: "lấy Lò Luyện Đan từ deck lên tay." | `on_summoned` same shape with `alchemy_furnace` |
 
 The private step always opens (even when the named card is not in the deck: then only `skip`), so
@@ -53,7 +53,7 @@ Art (owner 2026-12-01): `<id>.webp`, records in `data/cards/art/`.
 ## Agent, UI, docs
 
 Prompt: the new searches (private step, `choose:card:<id>` / `choose:skip`) and the Lễ vật tag; UI:
-the tag line in the detail and the existing `search` log line; CLAUDE.md v49 bullet; decisions
+the tag line in the detail and the existing `search` log line; CLAUDE.md v51 bullet; decisions
 record; TODO closes `EFX-058` and updates `CRD-010`/`CRD-013`/`CRD-016` lines; faction docs via
 `make faction-docs`; card-design register.
 

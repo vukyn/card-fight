@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-058 (Lua API v49): filtered ctx.deck_cards, ctx.search of any card from more choices.
+// EFX-058 (Lua API v51): filtered ctx.deck_cards, ctx.search of any card from more choices.
 
 func TestDeckCardsFilterKeys(t *testing.T) {
 	for _, c := range []struct {

@@ -199,7 +199,7 @@ import (
 // { self_def = n } (0..99): DEF for the source unit only, alone or beside self / others (both
 // or neither) or grants; it is read live and battle uses it.
 
-// Lua API v49 (EFX-058): v48 plus filtered deck reads and monster searches. ctx.deck_cards{...} takes
+// Lua API v51 (EFX-058): v50 (RUL-022 ctx.merge, EFX-055 opp_draw) plus filtered deck reads and monster searches. ctx.deck_cards{...} takes
 // kind (monster | environment | spell | trap | card; card = any non-token card, the default when only
 // a filter is given) and at most one of name, contains (1-40 characters), faction (an engine.Factions
 // id) or tag (an engine.Tags id); an empty table, an unknown key, two filters or a bad value is
@@ -998,7 +998,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		return 1
 	}))
 	// mill(id) (monster, cast only) / search(id) (any non-token card; on_choice of cast, destroyed,
-	// graveyard, summoned or per_turn since v49): deck to graveyard / deck to hand.
+	// graveyard, summoned or per_turn since v51): deck to graveyard / deck to hand.
 	deckMove := func(name string, allowed bool, where string, move func(string) error) *lua.LFunction {
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"(id)", 1)
