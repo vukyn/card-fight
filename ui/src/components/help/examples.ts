@@ -61,9 +61,9 @@ export const BATTLE_EXAMPLES: BattleExample[] = [
 		attacker: EXAMPLE_CARDS.squire,
 		defender: { card: EXAMPLE_CARDS.slime, stance: "defense" },
 		math: "ATK 3 − DEF 2 = 1",
-		result: "Slime bị phá, đối phương vẫn mất 1 HP (Phòng thủ không chặn sát thương dư).",
+		result: "Slime bị phá, nhưng chủ của nó không mất HP (thắng quái Phòng thủ chỉ phá quái).",
 		destroyed: ["defender"],
-		loser: "claude",
+		loser: "none",
 	},
 	{
 		key: "lose-attack",

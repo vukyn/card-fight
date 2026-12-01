@@ -204,9 +204,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-023` | open | Neither seat can concede a lost match early; it has to be played out (owner: both the human and the agent may concede) |
 | `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip (the two weak tests were tightened 2026-11-30) |
 | `RUL-025` | done | Small engine follow-ups of `RUL-018`, all five settled 2026-11-30: the reveal ends before a chain window, one hand_empty check per action, two top-level runs at load, a const `maxWait`, and the spec (not the code) now lists `free_slots` in `cost` |
-| `RUL-026` | open | Attacking a monster in Defense deals no HP damage to its owner (owner 2026-12-01); today the winner's excess ATK over DEF hits the owner |
-| `RUL-027` | open | Redraw (mulligan) of the whole opening hand, once, free, at the start of the match only, the opponent told (owner 2026-12-01) |
-| `RUL-028` | open | The opening hand grows from 3 to 4 cards (`Ruleset.StartHand`; owner 2026-12-01) |
+| `RUL-026` | done | A battle won against a Defense monster destroys it but deals no HP damage to its owner; a higher DEF still costs the attacker `DEF − ATK` (owner 2026-12-01) |
+| `RUL-027` | done | Opening redraw: after `order`, both players answer `redraw` / `keep` at the same time, once, free; the other side learns only that you decided, then that you redrew (owner 2026-12-01) |
+| `RUL-028` | done | The opening hand is 4 cards (`DefaultRuleset.StartHand`; owner 2026-12-01) |
 
 ## Done
 
@@ -341,24 +341,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RUL-022` **Two monsters can never share a slot.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Cây Tre Trăm Đốt (phép tức thời, sử thi, "khắc nhập"): gộp 2 quái của bạn thành 1 trong ô của quái thứ nhất, ATK và DEF cộng lại; the other slot empties. Proposed rules, for the owner: the merged unit keeps both cards' effects and keywords and the first one's stance; it counts as one monster (one Hiến tế, one attack); destroyed, both cards go to the graveyard and each runs its own Bị phá / Xuống mộ; Thu hồi returns both; its equips stay on it. Unmeasured; nothing designed beyond this line.
       → `internal/engine` (`Unit`, `leaveField`), views, `ui` (a stacked slot).
-
-- [ ] `RUL-026` **A battle against a monster in Defense still damages its owner: the winner's ATK above the DEF comes off the defender's HP.**
-      Raised 2026-12-01 by the owner: "đổi luật là tấn công thế thủ ko trừ máu nữa". Today `resolveBattle` (`internal/engine/battle.go`) applies `diff = ATK − DEF` to the defender's owner for a Defense target exactly as for an Attack target (`case diff > 0: g.damage(opp, diff)`), and the rules text and the agent's lessons rely on it ("Losing a battle costs (ATK-DEF) HP even in Defense", lesson A4; "Excess ATK over a target's ATK/DEF is damage", A10).
-      **To build:** no HP damage when the attacker beats a Defense monster; the monster is still destroyed (Bất tử, wards as today). **Owner decision 2026-12-01:** the attacker's owner still loses `DEF − ATK` when the attack bounces off a higher DEF (today's `case diff < 0: g.damage(p, -diff)` stays); only the defender's side changes.
-      **What moves with it:** Elf Archer, Cavalier, Erlang Shen and Huntsman's −DEF on attack lose their damage value and keep only the kill (their texts say nothing about damage, so no text changes, but their worth drops); Defense becomes a real wall, so Stone Golem / Thornbush / Treant decks gain; the agent prompt, `docs/HowToPlay.md` + `HowToPlayDialog` (edit both), the battle tests that pin the damage, the card-design register's note on −DEF cards, and the merged lessons (A4, A10) need rewording. Unmeasured.
-      → `internal/engine/battle.go` (`resolveBattle`), `internal/agent/claude.md.tmpl`, `docs/HowToPlay.md`, `ui/src/components/help/HowToPlayDialog.tsx`.
-
-- [ ] `RUL-027` **There is no redraw: a player keeps whatever opening hand the deal gives, however bad.**
-      Raised 2026-12-01 by the owner: "tính năng redraw đầu trận, trong trường hợp tay brick khá nặng đầu game". The lessons record it as a real loss cause: "Sacrifice-hand lock: a hand full of sacrifice cards with an empty field means death" (D32), "going first with an opening hand of only defensive / weak cards is very unfavourable" (game 5).
-      **Owner decisions 2026-12-01:** the **whole hand** goes back and is redrawn, same size; **once per player, free, only at the start of the match** (before turn 1's first action); **the opponent learns that you redrew** (never which cards); no measurement needed (a bricked opening is the owner's own play experience).
-      **To design:**
-      - when exactly: after the coin toss and `order`, both seats, the first player first (each decision a legal action, `redraw` / `keep`, through `Apply`, so seed + log still replay; the shuffle uses `g.rng` after the deal, so a seed's RNG order changes from the first redraw on);
-      - what is public: a `redraw` event {player} both seats see, no cards; the human's 45 s timeout keeps the hand; the agent's prompt says when a hand is a brick (no monster it can summon without a sacrifice, no ATK ≥ 4 in the first turns).
-      → `internal/engine` (`PhaseSetup`, the deal in `New` / `order`), `internal/match` (timeout), `ui` (`CoinToss` or a new opening dialog), `internal/agent/claude.md.tmpl`.
-
-- [ ] `RUL-028` **Each player opens with 3 cards; the owner wants 4.**
-      Raised 2026-12-01 by the owner: "nâng số lá ban đầu là 4". `DefaultRuleset` (`internal/engine/types.go`) sets `StartHand: 3`; the deal alternates from the first player (`RUL-008`). Raising it changes every seed's draws, so the tests that pick a seed for a known hand (about 50 read `StartHand`) and the docs that say 3 (`docs/HowToPlay.md` + `HowToPlayDialog`, the agent prompt) move with it; the hand limit (`MaxHand` 5) leaves one free slot after the turn-1 draw. Builds with `RUL-027` (a redraw redraws 4). Unmeasured.
-      → `internal/engine/types.go` (`DefaultRuleset`), the seeded tests, `docs/HowToPlay.md`, `ui/src/components/help/HowToPlayDialog.tsx`, `internal/agent/claude.md.tmpl`.
 
 - [ ] `RUL-023` **A match can only end by HP or an empty deck; the human cannot concede when the game is lost.**
       Raised 2026-11-29 by the owner: "cơ chế đầu hàng sớm, khi bị bất lợi ko thể lật kèo". Nothing designed.

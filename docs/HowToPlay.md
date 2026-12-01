@@ -12,7 +12,8 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 - Mỗi lá tối đa **3** bản trong một deck (các bản in cộng chung). Danh sách giới hạn (`data/limits.yaml`) có thể hạ một lá xuống **2**, **1** bản, hoặc **cấm** hẳn.
 - Deck của bạn (mục "Bộ deck") chỉ dùng **lá bạn đang có**: mỗi bản in không quá số bản trong bộ sưu tập. Claude luôn dùng các deck có sẵn (Rồng, Goblin, Rừng, Hiệp sĩ).
 - Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
-- Đầu ván xào deck rồi tung đồng xu; người thắng chọn **đi trước** hoặc **đi sau**, rồi mỗi người rút **3** lá. Lượt đếm từ 1.
+- Đầu ván xào deck rồi tung đồng xu; người thắng chọn **đi trước** hoặc **đi sau**, rồi mỗi người rút **4** lá. Lượt đếm từ 1.
+- Sau khi rút bài đầu trận, trước lượt 1, cả hai người chơi cùng lúc chọn **Giữ bài** hoặc **Đổi bài** (một lần, miễn phí). Đổi bài là đưa cả tay về deck, xáo deck rồi rút lại đúng số lá đó. Bạn không thấy lựa chọn của đối phương cho đến khi cả hai đã trả lời; khi đó đổi bài được xử lý người đi trước trước, và đối phương chỉ biết bạn đã đổi chứ không thấy lá nào. Quá 45 giây không chọn thì tự Giữ bài. Lượt 1 bắt đầu khi cả hai đã chọn.
 
 ### Một lượt
 
@@ -46,7 +47,7 @@ Battle:
 - Khi field đối phương còn quái có Khiêu khích, bạn chỉ được chọn quái có Khiêu khích làm mục tiêu tấn công (có nhiều con thì chọn con nào cũng được); thế Tấn công hay Phòng thủ đều tính. Đánh thẳng vào HP không đổi.
 - Quái có **Bay** có thêm một lựa chọn: khi field đối phương còn quái nhưng không có quái Khiêu khích, nó được đánh thẳng vào HP (trừ HP bằng ATK), bỏ qua các quái đó. Còn quái Khiêu khích thì quái Bay cũng chỉ được chọn quái Khiêu khích.
 - Quái **bị trói** (nhãn Bị trói trên ô) không tấn công được đến hết lượt tới của chủ nó: không đánh quái, không đánh thẳng, kể cả đòn đánh thêm hay đòn thẳng nhờ Bay. Nó vẫn đổi thế và kích hoạt hiệu ứng được. Rời sân thì hết trói; được Bất tử cứu thì vẫn bị trói. Khi lá Phép Liên tục của đối phương khoá tấn công (Forest Labyrinth), mọi quái của bạn đều bị trói cho đến khi lá đó rời sân.
-- Quái có **Bất tử (N)** còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính, và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.
+- Quái có **Bất tử (N)** còn lượt (có khiên trên ô) thì khi bị phá trong battle, dù tấn công hay bị tấn công, nó ở lại trên field; sát thương vào HP vẫn tính (trừ khi quái bị đánh đang Phòng thủ: thắng quái Phòng thủ không gây sát thương HP), và quái đánh nó không được Tiêu diệt. Mỗi lượt cứu được N lần; hết lượt thì khiên biến mất và battle tiếp theo phá được nó. Lượt cứu hồi lại ở đầu mỗi lượt (của cả hai bên). Bất tử không cản Tự huỷ, Hiến tế hay hiệu ứng phá.
 - Quái có **Thu hồi** sau khi đánh xong (đánh thẳng, hoặc battle đã tính sát thương) mà vẫn còn trên field thì trở về một vị trí ngẫu nhiên trên tay người sở hữu: không tính là bị phá, mất ATK cộng thêm và counter, lá về tay tính vào giới hạn 5 lá. Hoà cả hai cùng bị phá, hoặc thua bị phá, thì không về. Mục tiêu tự huỷ vì bị nhắm đến thì không có battle, nên cũng không về. **Thu hồi** nói chung: quái rời field về tay người sở hữu (vị trí ngẫu nhiên) hoặc, khi lá ghi "về deck", vào deck của người sở hữu (deck được xáo); token bị Thu hồi thì biến mất. Không phải bị phá: Bất tử, Arcane Ward hay Màn Chắn Thiêng không cản, và không chạy Bị phá, Xuống mộ.
 - `end_battle` kết thúc Battle và sang Main 2 (vẫn summon/đổi stance được).
 
@@ -57,9 +58,10 @@ Battle:
 | tình huống | kết quả |
 |---|---|
 | cả 2 Attack và ATK bằng nhau | cả 2 bị phá, không ai mất HP |
-| `diff > 0` | đối phương mất `diff` HP; defender bị phá (kể cả khi đang Defense) |
+| `diff > 0`, defender đang Attack | chủ của defender mất `diff` HP; defender bị phá |
+| `diff > 0`, defender đang Defense | defender bị phá, chủ của nó **không mất HP** (thắng quái Phòng thủ chỉ phá quái) |
 | `diff < 0`, defender đang Attack | attacker mất `-diff` HP và bị phá |
-| `diff < 0`, defender đang Defense | attacker mất `-diff` HP nhưng sống |
+| `diff < 0`, defender đang Defense | attacker mất `-diff` HP (DEF − ATK) nhưng sống |
 | `diff = 0` (còn lại, tức defender đang Defense) | không có gì xảy ra |
 
 Một số hiệu ứng cộng thêm ATK cho quái. ATK dùng trong trận đánh là ATK trên lá cộng phần thưởng, tối đa 99. Phần thưởng gắn với quái đó và mất khi quái rời field.
