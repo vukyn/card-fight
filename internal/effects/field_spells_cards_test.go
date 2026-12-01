@@ -23,8 +23,13 @@ var (
 // vanilla cards so the turn draws never run dry.
 func spellDuel(t *testing.T, d0, d1 []engine.Card) *engine.Game {
 	t.Helper()
+	return spellDuelDeck(t, d0, d1, 14)
+}
+
+// spellDuelDeck is spellDuel with a chosen deck size, so a test can run a deck dry.
+func spellDuelDeck(t *testing.T, d0, d1 []engine.Card, deckSize int) *engine.Game {
+	t.Helper()
 	_, r := loadReal(t)
-	const deckSize = 14
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12

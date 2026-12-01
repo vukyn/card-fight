@@ -873,6 +873,17 @@
       "text": ""
     },
     {
+      "id": "nullify",
+      "name": "Nullify",
+      "effects": [
+        {
+          "trigger": "opp_effect",
+          "text": "negate that effect, then your opponent draws 1 card."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "peach_of_immortality",
       "name": "Peach of Immortality",
       "effects": [

@@ -80,7 +80,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-052` | done | `attackLocked` no longer reads a never-locked unit as locked in turn 0, closed 2026-11-28 |
 | `EFX-053` | done | Equip-trigger loose ends from the `EFX-048` review: the messages name the right hook and trigger, every equip is detached before the first hook, and the test gaps are filled, closed 2026-11-28 |
 | `EFX-054` | done | Cancelled-attack loose ends from the `EFX-034` review: an empty redirect no longer voids a cancel, an agent-view test, and the banter chat now sees `declare`, `trap` and `attack_cancel`, closed 2026-11-28 |
-| `EFX-055` | open | Eleven faction-less (dùng chung) cards approved 2026-11-28; cards 10, 7, 8, 1, 2, 6, 11 and 5 shipped 2026-11-29 (Wandering Scholar no 56, Cataclysm no 57, Arcane Ward no 58, Grave Calling no 59, Wayfinding no 60, Blood Resurrection no 61, Fortune Reading no 62, Sealing Rune no 63), cards 3 and 4 shipped 2026-11-30 (Guardian Veil no 64, Warding Charm no 65); only card 9 is left: negation of any card (chains exist since `RUL-018`) |
+| `EFX-055` | done | Eleven faction-less (dùng chung) cards approved 2026-11-28, all shipped: cards 10, 7, 8, 1, 2, 6, 11, 5 on 2026-11-29, 3 and 4 on 2026-11-30, and card 9 on 2026-12-01 as Nullify (no 66, Hư Không Hoá, epic trap, limit 1; Lua API v50 `opp_draw`) |
 | `EFX-056` | done | Targeted Trên sân auras (`grants`: ATK and Bất tử to named cards, tokens or a faction), `count_own_field{ token = true }` and an equip name bonus (Lua API v40), closed 2026-11-30; Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang (MYT 30-33), Lac Lord, Bo Chinh (MYT 34-35); every legendary now has a `fullart` printing; the grants and the token count are ready for Mị Nương (waits on `EFX-061`), Lạc Long Quân and Giày Thuỷ Tinh |
 | `EFX-057` | open | A token with its own Đầu lượt effect that turns into other cards (Bọc Trăm Trứng hatching) |
 | `EFX-058` | open | Widen the v31 deck search (`deck_cards` / `search`, `EFX-055`) to filters by name, faction and spell/trap, and to monster triggers (Âu Cơ, Kinh Dương Vương, Vua Hùng Thứ 18, Cao Lỗ) (Taishang Laojun ships without its search) |
@@ -259,38 +259,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **The chain strip's `role="status"` live region** re-announces the whole chain on every change; screen readers hear it often.
       - **The `negated` / `no_target` log lines omit the owner** ("<card> bị vô hiệu"), unlike the neighbouring lines.
       → `ui/src/utils/boardEffects.ts`, `ui/src/utils/describeEvent.ts`, `ui/src/components/duel/ChainStrip.tsx`.
-
-- [ ] `EFX-055` **Eleven faction-less cards the owner wants; ten shipped, only card 9 (negate any card) is left.**
-      Raised 2026-11-28 by the owner ("thêm vào todo các lá dùng chung sau đây"). "Dùng chung" = no `faction:` (owner decision 2026-11-26: a card may have none; there is no "Đánh thuê"). **Card 10 shipped 2026-11-29** as Wandering Scholar (`wandering_scholar`, no 56, Học Giả Lang Thang, 1/1 common): the owner chose no confirm step, which took one API widening, `sacrifice_self()` in `on_activate` as `per_turn` (Lua API v29); record in `docs/decisions.md` under `EFX-055`. **Card 6 shipped 2026-11-29** as Blood Resurrection (`blood_resurrection`, no 61, Huyết Tế Hồi Sinh, epic, limit 1; Lua API v32); record in `docs/decisions.md` under `EFX-055`. **Card 11 shipped 2026-11-29** as Fortune Reading (`fortune_reading`, no 62, Bói Vận Mệnh, common instant; Lua API v33); record in `docs/decisions.md` under `EFX-055`. **Card 5 shipped 2026-11-29** as Sealing Rune (`sealing_rune`, no 63, Bùa Phong Ấn, rare trap) with chains (`RUL-018`; Lua API v36); record in `docs/decisions.md` under `RUL-018`. **Cards 3 and 4 shipped 2026-11-30** as Guardian Veil (`guardian_veil`, no 64, Màn Chắn Thiêng) and Warding Charm (`warding_charm`, no 65, Bùa Hộ Thân), rare traps with no limit (turn-wide destroy and damage wards, a trap may list `attacked` + `opp_effect`; Lua API v39); record in `docs/decisions.md` under `EFX-055`. Card 9 has no name, stats or rarity yet. Checked against the Lua API on 2026-11-28: `ctx` has no deck read or deck move other than `has_card` / `summon_card`, no monster destroy, no negation, no damage or destroy prevention and no phase control. Traps fire only on `attacked` and `opp_summon`.
-
-      | # | type | owner's text | engine today |
-      | --- | --- | --- | --- |
-      | 1 | spell | bỏ 1 quái trong deck xuống mộ | **shipped 2026-11-29:** Grave Calling (no 59), `ctx.deck_cards` + `ctx.mill` (Lua API v31) |
-      | 2 | spell | lấy 1 lá môi trường trong deck lên tay | **shipped 2026-11-29:** Wayfinding (no 60), `ctx.deck_cards` + `ctx.search` (Lua API v31) |
-      | 3 | trap | ngăn quái bị huỷ trong lượt | **shipped 2026-11-30:** Guardian Veil (no 64), a turn-wide destroy ward set by a trap result `{ward = "destroy"}`, read by `battleDestroy` and `destroyByEffect` (Lua API v39) |
-      | 4 | trap | ngăn mọi thiệt hại vào bản thân trong lượt | **shipped 2026-11-30:** Warding Charm (no 65), a turn-wide damage ward `{ward = "damage"}`, read by `damageFrom` (Lua API v39) |
-      | 5 | trap (counter) | khi quái đối phương kích hoạt hiệu ứng thì vô hiệu | **shipped 2026-11-29:** Sealing Rune (no 63), trigger `opp_effect` on a chain link, `{ negate = true }` (Lua API v36, `RUL-018`) |
-      | 6 | spell | hiến 5 máu kéo 1 quái trong mộ lên sân (tối đa 2), nhưng sẽ mất battle phase trong lượt này | **shipped 2026-11-29:** Blood Resurrection (no 61), `ctx.phase()`, `ctx.skip_battle()`, `pay_hp` in a cast choice and `grave_cards{}` (Lua API v32) |
-      | 7 | spell | phá huỷ toàn bộ quái trên sân | **shipped 2026-11-29:** Cataclysm (no 57), `ctx.destroy_all_monsters()` through the effect-destroy path (Lua API v30) |
-      | 8 | spell (equip) | khiên phép vô hiệu hiệu ứng đối thủ lên quái | **shipped 2026-11-29:** Arcane Ward (no 58), equip `immune_effect_destroy: true`, read by `destroyByEffect` |
-      | 9 | trap | vô hiệu eff của 1 lá bất kỳ, xong đối phương được rút 1 lá | unblocked by chains (`RUL-018`): an `opp_effect` trap may answer a spell or trap link too (Sealing Rune's gate is monster-only); the opponent's draw is a new effect |
-      | 10 | monster | hy sinh bản thân, rút 2 lá | **shipped 2026-11-29:** Wandering Scholar, `per_turn` → `sacrifice_self()` + `draw(owner, 2)` with no decision (Lua API v29) |
-      | 11 | spell | show 3 lá top deck cho bản thân và đối phương xem, chọn 1 (public), và bỏ 2 lá vào deck xào lại | **shipped 2026-11-29:** Fortune Reading (no 62), `ctx.reveal_top` / `revealed` / `take_revealed` (Lua API v33) |
-
-      **Owner decisions (2026-11-28):**
-      - **Chains are wanted** ("bổ sung chain"), filed as `RUL-018`. Cards 5 and 9 need them, and so do cards 3 and 4 against an effect.
-      - **Card 6:** revive **up to 2** monsters from the graveyard, **any monster** (no faction or name filter), paying **5 HP as each one is picked** (at most 10); the battle phase is lost this turn. It cannot be cast in Main 2 once the turn has battled ("vào battle phase mà battle rồi thì ko dc kích nữa ở main 2"). (superseded 2026-11-29: Main 1 only, below)
-      - **Card 6, Main 1 only (owner 2026-11-29):** it cannot be cast in Main 2 at all, so the open question of a battle phase entered with no attack is closed.
-      - **Card 1:** the milled monster's Xuống mộ fires (it reaches the graveyard through `toGraveyard`).
-      - **Card 2:** the searched environment is shown to the opponent.
-      - **Cards 3 and 4:** they cover effects as well as battle. During a battle they must fire before the damage is computed (the owner cites Yu-Gi-Oh!'s Waboku); the `attacked` window already opens before anything of the attack. Against an effect the chain window exists since `RUL-018` (an `opp_effect` trap), so only the turn-wide flags were missing; they shipped 2026-11-30 (Q1-Q5 in `docs/decisions.md`).
-      - **Card 7:** destroys every monster on both sides. Bất tử does not save: it stops battle destroys only ("Only battle is stopped (never self-destruct, sacrifice or effect destroys)", `EFX-012`).
-      - **Card 8:** an equip; the equipped monster is not destroyed by **destroy** effects, whoever plays them: card 7 spares it even when its own controller casts card 7 ("bảo vệ dc lá 7 dù ai dùng").
-      - **Card 11:** not castable with fewer than 3 cards in the deck.
-
-      **Proposed build order (mine):** 10, 7, 8, 1, 2, 6, 11, 5, 3 and 4 (shipped); last 9.
-      Each card needs a name (English, with `name_vi`), stats or rarity, art and its prompt record.
-      → `internal/effects/sandbox.go` (the `ctx` API), `internal/engine` (`trap.go`, `phase.go`, `battle.go`), `data/cards/basic.yaml`, `data/cards/effects/`.
 
 - [ ] `EFX-057` **A token has no effect: it cannot fire Đầu lượt or turn into other cards.**
       Raised 2026-11-29 out of `CRD-010` (the Lạc Hồng card list, effects fixed that day). Bọc Trăm Trứng (0/3, from Âu Cơ): at its owner's turn start +1 Trứng counter; at 2 it leaves and 2 Con Lạc Việt tokens (1/1) take free slots (its own slot counts). Needs token scripts (a token-level `turn_start`) and a counter on a token, or an engine "hatch" rule in data. Unmeasured; nothing designed beyond this line.
