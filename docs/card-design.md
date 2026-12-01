@@ -181,6 +181,8 @@ should not copy it.
 | DEF buff until the end of the opponent's turn, with a stance change by effect (one choice per unit) | Fifty Up, Fifty Down / 50 Lên Non, 50 Xuống Biển (`EFX-059`) |
 | merge two own monsters into one slot, ATK and DEF added (Khắc nhập: the second card is material, its effects off; both leave together) | Hundred-Knot Bamboo / Cây Tre Trăm Đốt (`RUL-022`, MYT 54) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
+| deck search from a monster (Bị phá / Khi được Triệu hồi thường / Mỗi lượt; any card kind; a private step that always opens, card + skip; `EFX-058`) | Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun |
+| card tags (`tags`, `engine.Tags`; a group searched by `deck_cards{ tag }`; `EFX-058`) | Lễ vật: Hung King's Offering, Square Rice Cake |
 
 ### Monster patterns
 

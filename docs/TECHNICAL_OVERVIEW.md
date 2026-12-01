@@ -148,6 +148,8 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Mực nước (`RUL-020`, Lua API v48):** one shared level 0..5, public, starting at 0 (`Game.water`). The views carry top-level `water_level` (`omitempty`: missing = 0), the agent's `get_state` too; a `water` event {player, card = source, amount = the new level, detail `raise` / `lower`} reports each real change. Every real rise recalls each monster on both fields whose effective DEF (printed + bonus + timed mods + the unit's own Trên sân `self_def`) is below the new level, unless the card has `water_immune: true`; lowering moves nothing. Lua: `ctx.water_level()` (every hook), `ctx.raise_water(n)` / `ctx.lower_water(n)` (where `ctx.draw` is allowed), `on_field` result `{ self_def = n }`. Cards: Thuy Tinh, Son Tinh, Tsunami, Van Lang, Lac Hau (MYT 49-53). Record in `docs/decisions.md` under `RUL-020`.
 
+**Deck search and tags (`EFX-058`, Lua API v49):** `ctx.deck_cards{ kind?, name | contains | faction | tag }` (`kind` `monster | environment | spell | trap | card`) answers in `can_cast`, `can_activate` and the choice hooks of a private decision; `ctx.search(id)` takes any non-token card from `on_choice` of `cast`, `destroyed`, `graveyard`, `summoned` or `per_turn`, always through a private step that opens even with nothing to take. Cards carry `tags` (ids from `engine.Tags`, today `offering` = Lễ vật) in `GET /api/cards`, the views and MCP results; `GET /api/tags` (session-gated) returns `[{id,label,label_en}]` and the UI prints a "Nhóm:" line from it, never a raw id.
+
 **UI:**
 - Chips `Bất tử (N)` / `Sau khi tấn công: Thu hồi` (`flagLines`).
 - `FieldZone` draws a shield while a save is left. `protect` flashes it, or breaks it on the last save.
