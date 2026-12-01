@@ -199,6 +199,15 @@ import (
 // { self_def = n } (0..99): DEF for the source unit only, alone or beside self / others (both
 // or neither) or grants; it is read live and battle uses it.
 
+// Lua API v49 (EFX-058): v48 plus filtered deck reads and monster searches. ctx.deck_cards{...} takes
+// kind (monster | environment | spell | trap | card; card = any non-token card, the default when only
+// a filter is given) and at most one of name, contains (1-40 characters), faction (an engine.Factions
+// id) or tag (an engine.KnownTags id); an empty table, an unknown key, two filters or a bad value is
+// a script error. It answers in can_cast, can_activate and the choice hooks of a private decision;
+// nil elsewhere. ctx.search(id) takes any non-token card from the owner's deck and is allowed in
+// on_choice when ctx.trigger is cast, destroyed, graveyard, summoned or per_turn (a script error
+// elsewhere); ctx.mill keeps its rules (monster, cast only).
+
 // openLibs are the only libraries a script gets. os, io, package, debug, channel and
 // coroutine are never opened.
 var openLibs = []struct {
@@ -913,25 +922,73 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	// deck_cards{kind} (v31, EFX-055 Grave Calling / Wayfinding): the owner's own deck, one {id, name}
 	// per distinct id, sorted by name. Only in can_cast and the choice hooks of a private decision.
 	ctx.RawSetString("deck_cards", L.NewFunction(func(L *lua.LState) int {
-		argCount(L, "deck_cards({kind})", 1)
-		if hook != hookCastGate && ((hook != hookOptions && hook != hookChoice) || !api.Private()) {
-			L.RaiseError("deck_cards is only allowed in %s, or in %s or %s of a private decision, not in %s", hookCastGate, hookOptions, hookChoice, shown)
+		argCount(L, "deck_cards({kind, name|contains|faction|tag})", 1)
+		if hook != hookCastGate && hook != hookGate && ((hook != hookOptions && hook != hookChoice) || !api.Private()) {
+			L.RaiseError("deck_cards is only allowed in %s, %s, or in %s or %s of a private decision, not in %s", hookCastGate, hookGate, hookOptions, hookChoice, shown)
 		}
 		t, ok := L.Get(1).(*lua.LTable)
 		if !ok {
 			L.RaiseError("deck_cards: filter must be a table, got %s", L.Get(1).Type().String())
 		}
-		t.ForEach(func(k, _ lua.LValue) {
-			if key, isString := k.(lua.LString); !isString || key != "kind" {
-				L.RaiseError("deck_cards: unknown key %s (allowed: kind)", k.String())
+		var filter engine.DeckFilter
+		filters := 0
+		t.ForEach(func(k, v lua.LValue) {
+			key, isString := k.(lua.LString)
+			if !isString {
+				L.RaiseError("deck_cards: unknown key %s (allowed: kind, name, contains, faction, tag)", k.String())
 			}
+			if key == "kind" {
+				return
+			}
+			text, isText := v.(lua.LString)
+			if !isText {
+				L.RaiseError("deck_cards: %s must be a string, got %s", key, v.String())
+			}
+			switch key {
+			case "name":
+				if text == "" || len(text) > 40 {
+					L.RaiseError("deck_cards: name must be 1-40 characters")
+				}
+				filter.Name = string(text)
+			case "contains":
+				if text == "" || len(text) > 40 {
+					L.RaiseError("deck_cards: contains must be 1-40 characters")
+				}
+				filter.Contains = string(text)
+			case "faction":
+				if !engine.ValidFaction(string(text)) {
+					L.RaiseError("deck_cards: unknown faction %q", string(text))
+				}
+				filter.Faction = string(text)
+			case "tag":
+				if !engine.ValidTag(string(text)) {
+					L.RaiseError("deck_cards: unknown tag %q", string(text))
+				}
+				filter.Tag = string(text)
+			default:
+				L.RaiseError("deck_cards: unknown key %s (allowed: kind, name, contains, faction, tag)", k.String())
+			}
+			filters++
 		})
-		kind, isString := t.RawGetString("kind").(lua.LString)
-		if !isString || (kind != "monster" && kind != "environment") {
-			L.RaiseError("deck_cards: kind must be \"monster\" or \"environment\", got %s", t.RawGetString("kind").String())
+		if filters > 1 {
+			L.RaiseError("deck_cards: at most one of name, contains, faction, tag")
+		}
+		kind := "card"
+		switch kv := t.RawGetString("kind").(type) {
+		case lua.LString:
+			kind = string(kv)
+			if !slices.Contains(engine.DeckKinds, kind) {
+				L.RaiseError("deck_cards: kind must be one of %s, got %q", strings.Join(engine.DeckKinds, ", "), kind)
+			}
+		case *lua.LNilType:
+			if filters == 0 {
+				L.RaiseError("deck_cards: the table needs a kind or one filter")
+			}
+		default:
+			L.RaiseError("deck_cards: kind must be a string, got %s", kv.String())
 		}
 		out := L.NewTable()
-		for _, c := range api.DeckCards(string(kind)) {
+		for _, c := range api.DeckCards(kind, filter) {
 			e := L.NewTable()
 			e.RawSetString("id", lua.LString(c.ID))
 			e.RawSetString("name", lua.LString(c.Name))
@@ -940,12 +997,13 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		L.Push(out)
 		return 1
 	}))
-	// mill(id) / search(id) (v31): deck to graveyard / deck to hand, only in on_choice of a cast decision.
-	deckMove := func(name string, move func(string) error) *lua.LFunction {
+	// mill(id) (monster, cast only) / search(id) (any non-token card; on_choice of cast, destroyed,
+	// graveyard, summoned or per_turn since v49): deck to graveyard / deck to hand.
+	deckMove := func(name string, allowed bool, where string, move func(string) error) *lua.LFunction {
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"(id)", 1)
-			if hook != hookChoice || trigger != cards.TriggerCast {
-				L.RaiseError("%s is only allowed in %s of a cast decision, not in %s", name, hookChoice, shown)
+			if hook != hookChoice || !allowed {
+				L.RaiseError("%s is only allowed in %s of %s, not in %s", name, hookChoice, where, shown)
 			}
 			id, ok := L.Get(1).(lua.LString)
 			if !ok || id == "" {
@@ -957,8 +1015,10 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 			return 0
 		})
 	}
-	ctx.RawSetString("mill", deckMove("mill", api.Mill))
-	ctx.RawSetString("search", deckMove("search", api.Search))
+	searchAllowed := trigger == cards.TriggerCast || trigger == cards.TriggerDestroyed || trigger == cards.TriggerGraveyard ||
+		trigger == cards.TriggerSummoned || trigger == cards.TriggerPerTurn
+	ctx.RawSetString("mill", deckMove("mill", trigger == cards.TriggerCast, "a cast decision", api.Mill))
+	ctx.RawSetString("search", deckMove("search", searchAllowed, "a cast, destroyed, graveyard, summoned or per_turn decision", api.Search))
 	// create_card(id) (v46, EFX-065): a Created copy of a pool card into the owner's hand, where draw is allowed.
 	ctx.RawSetString("create_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "create_card(id)", 1)

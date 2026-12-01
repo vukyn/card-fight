@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // Deck reads and moves for EFX-055 cards 1 and 2 (Grave Calling, Wayfinding).
@@ -12,28 +13,75 @@ import (
 // ErrBadDeckMove is returned by Mill and Search when the rules do not allow the move; nothing moves.
 var ErrBadDeckMove = errors.New("bad deck move")
 
-// deckKindMatches reports whether c is of a DeckCards kind: "monster" (never a spell, trap or
-// token) or "environment" (an environment spell).
+// KnownTags lists the card tag ids a deck filter may name (EFX-058). The tag is data on the card
+// (Card.Tags); this is the one place that says which ids exist.
+var KnownTags = []string{"offering"}
+
+// ValidTag reports whether id is a known card tag.
+func ValidTag(id string) bool { return slices.Contains(KnownTags, id) }
+
+// DeckKinds are the kinds DeckCards and the deck moves accept; "card" is any non-token card.
+var DeckKinds = []string{"monster", "environment", "spell", "trap", "card"}
+
+// DeckFilter narrows a DeckCards read: at most one field is set. Name is an exact display name,
+// Contains a substring, Faction a faction id and Tag a known tag id.
+type DeckFilter struct {
+	Name     string
+	Contains string
+	Faction  string
+	Tag      string
+}
+
+// matches reports whether c satisfies the filter (an empty filter matches everything). A monster
+// goes through Presence, the one matcher; a spell or trap is matched on the card itself.
+func (f DeckFilter) matches(c Card) bool {
+	switch {
+	case f.Tag != "":
+		return slices.Contains(c.Tags, f.Tag)
+	case c.IsMonster() && (f.Name != "" || f.Contains != "" || f.Faction != ""):
+		return Presence{Name: f.Name, Contains: f.Contains, Faction: f.Faction}.Matches(c)
+	case f.Name != "":
+		return c.Name == f.Name
+	case f.Contains != "":
+		return strings.Contains(c.Name, f.Contains)
+	case f.Faction != "":
+		return c.Faction == f.Faction
+	}
+	return true
+}
+
+// deckKindMatches reports whether c is of a deck kind: "monster" (never a spell, trap or token),
+// "environment" (an environment spell), "spell" (any spell), "trap" or "card" (any non-token card).
 func deckKindMatches(kind string, c Card) bool {
 	switch kind {
 	case "monster":
 		return c.IsMonster() && !c.Token
 	case "environment":
 		return c.Spell == SpellEnvironment
+	case "spell":
+		return c.Type == "spell"
+	case "trap":
+		return c.Type == "trap"
+	case "card":
+		return !c.Token
 	}
 	return false
 }
 
-// DeckCards lists the owner's own deck cards of kind, one per distinct id, sorted by name then id,
-// never in deck order. It answers in a cast gate and in the choice hooks of a private decision
-// (the deck is the owner's hidden zone); elsewhere, or for an unknown kind, it is nil.
-func (a effectAPI) DeckCards(kind string) []Card {
-	if (a.hook != hookCastGate && !a.Private()) || !validPlayer(a.owner) || (kind != "monster" && kind != "environment") {
+// DeckCards lists the owner's own deck cards of kind that pass filter, one per distinct id, sorted
+// by name then id, never in deck order. It answers in a cast gate, in an activation gate and in the
+// choice hooks of a private decision (the deck is the owner's hidden zone); elsewhere, or for an
+// unknown kind or a bad filter, it is nil.
+func (a effectAPI) DeckCards(kind string, filter DeckFilter) []Card {
+	if (a.hook != hookCastGate && a.hook != hookGate && !a.Private()) || !validPlayer(a.owner) || !slices.Contains(DeckKinds, kind) {
+		return nil
+	}
+	if filter.Tag != "" && !ValidTag(filter.Tag) {
 		return nil
 	}
 	var out []Card
 	for _, c := range a.g.decks[a.owner] {
-		if deckKindMatches(kind, c) && !slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
+		if deckKindMatches(kind, c) && filter.matches(c) && !slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
 			out = append(out, c)
 		}
 	}
@@ -44,13 +92,23 @@ func (a effectAPI) DeckCards(kind string) []Card {
 	return out
 }
 
+// searchTriggers are the triggers whose on_choice may search the deck (EFX-058).
+func searchTrigger(t string) bool {
+	switch t {
+	case TriggerCast, TriggerPerTurn, TriggerSummoned, "destroyed", "graveyard":
+		return true
+	}
+	return false
+}
+
 // takeFromDeck removes the first card of kind with id from the owner's deck (nearest the top) and
-// shuffles what is left with the match RNG. It is only allowed in on_choice of a cast decision.
-func (a effectAPI) takeFromDeck(kind, id string) (Card, error) {
+// shuffles what is left with the match RNG. It is only allowed in on_choice of a decision whose
+// trigger allowed(trigger) accepts.
+func (a effectAPI) takeFromDeck(kind, id string, allowed func(string) bool) (Card, error) {
 	g := a.g
 	switch {
-	case a.hook != hookChoice || a.trigger != TriggerCast:
-		return Card{}, fmt.Errorf("%w: only allowed in on_choice of a cast decision", ErrBadDeckMove)
+	case a.hook != hookChoice || !allowed(a.trigger):
+		return Card{}, fmt.Errorf("%w: not allowed in this hook", ErrBadDeckMove)
 	case g.over:
 		return Card{}, fmt.Errorf("%w: game over", ErrBadDeckMove)
 	case !validPlayer(a.owner):
@@ -71,7 +129,7 @@ func (a effectAPI) takeFromDeck(kind, id string) (Card, error) {
 // Mill sends a monster from the owner's deck to their graveyard (Grave Calling): a public mill event,
 // the shuffle, then toGraveyard, so its Xuống mộ fires.
 func (a effectAPI) Mill(id string) error {
-	c, err := a.takeFromDeck("monster", id)
+	c, err := a.takeFromDeck("monster", id, func(t string) bool { return t == TriggerCast })
 	if err != nil {
 		return err
 	}
@@ -82,12 +140,12 @@ func (a effectAPI) Mill(id string) error {
 	return nil
 }
 
-// Search puts an environment spell from the owner's deck at a random position of their hand
+// Search puts any non-token card from the owner's deck at a random position of their hand
 // (Wayfinding; EFX-021, the card is public): a search event the opponent sees in full (owner
 // decision 2026-11-28) whose hand_idx only the owner keeps, then the shuffle. RNG order: the
 // deck shuffle, then the insert index.
 func (a effectAPI) Search(id string) error {
-	c, err := a.takeFromDeck("environment", id)
+	c, err := a.takeFromDeck("card", id, searchTrigger)
 	if err != nil {
 		return err
 	}

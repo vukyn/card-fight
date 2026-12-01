@@ -43,13 +43,13 @@ func privateChoice(g *Game) effectAPI {
 func TestDeckCardsKindsDistinctSortedByName(t *testing.T) {
 	g := deckGame(t)
 	api := privateChoice(g)
-	if got := ids(api.DeckCards("monster")); !slices.Equal(got, []string{"mon_a", "mon_b"}) {
+	if got := ids(api.DeckCards("monster", DeckFilter{})); !slices.Equal(got, []string{"mon_a", "mon_b"}) {
 		t.Fatalf("monsters %v", got)
 	}
-	if got := ids(api.DeckCards("environment")); !slices.Equal(got, []string{"env_a", "env_z"}) {
+	if got := ids(api.DeckCards("environment", DeckFilter{})); !slices.Equal(got, []string{"env_a", "env_z"}) {
 		t.Fatalf("environments %v", got)
 	}
-	if got := api.DeckCards("spell"); got != nil {
+	if got := api.DeckCards("bogus", DeckFilter{}); got != nil {
 		t.Fatalf("unknown kind %v", got)
 	}
 }
@@ -65,9 +65,10 @@ func TestDeckCardsOnlyPrivateChoiceOrCastGate(t *testing.T) {
 		{effectAPI{g: g, hook: hookCastGate, owner: 0, slot: -1, trigger: TriggerCast}, true},
 		{effectAPI{g: g, hook: hookChoice, owner: 0, slot: -1, trigger: TriggerCast}, false}, // a public decision
 		{effectAPI{g: g, hook: hookCast, owner: 0, slot: -1, trigger: TriggerCast}, false},
-		{effectAPI{g: g, hook: hookGate, owner: 0, slot: -1, trigger: TriggerPerTurn}, false},
+		{effectAPI{g: g, hook: hookGate, owner: 0, slot: -1, trigger: TriggerPerTurn}, true}, // can_activate (EFX-058)
+		{effectAPI{g: g, hook: hookField, owner: 0, slot: -1, trigger: TriggerOnField}, false},
 	} {
-		if got := c.api.DeckCards("monster") != nil; got != c.want {
+		if got := c.api.DeckCards("monster", DeckFilter{}) != nil; got != c.want {
 			t.Errorf("hook %v private %v: listed %v, want %v", c.api.hook, c.api.private, got, c.want)
 		}
 	}
@@ -178,8 +179,7 @@ func TestMillSearchRefused(t *testing.T) {
 		}},
 		{"mill a spell", func(g *Game) error { return privateChoice(g).Mill("env_a") }},
 		{"mill a missing card", func(g *Game) error { return privateChoice(g).Mill("nope") }},
-		{"search a monster", func(g *Game) error { return privateChoice(g).Search("mon_a") }},
-		{"search an instant", func(g *Game) error { return privateChoice(g).Search("inst") }},
+		{"search a missing card", func(g *Game) error { return privateChoice(g).Search("nope") }},
 		{"search outside on_choice", func(g *Game) error {
 			return effectAPI{g: g, hook: hookOptions, owner: 0, slot: -1, trigger: TriggerCast, private: true}.Search("env_a")
 		}},
