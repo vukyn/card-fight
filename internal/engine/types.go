@@ -323,7 +323,7 @@ type Ruleset struct {
 const DefaultSpellSlots = 3
 
 func DefaultRuleset() Ruleset {
-	return Ruleset{StartHP: 30, StartHand: 3, MaxField: 3, DeckSize: 30, MaxHand: 5, SummonedCanAttack: true, SpellSlots: DefaultSpellSlots}
+	return Ruleset{StartHP: 30, StartHand: 4, MaxField: 3, DeckSize: 30, MaxHand: 5, SummonedCanAttack: true, SpellSlots: DefaultSpellSlots}
 }
 
 // SpellSlot is one card in a Phép/Bẫy slot. EquipTo is the owner's monster slot an equip is

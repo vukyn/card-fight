@@ -42,8 +42,11 @@ func TestGoblinKingInGame(t *testing.T) {
 	idx := func(hand []engine.Card, id string) int {
 		return slices.IndexFunc(hand, func(c engine.Card) bool { return c.ID == id })
 	}
+	// The seed search below relies on the three-card deal, so pin it.
+	rules := engine.DefaultRuleset()
+	rules.StartHand = 3
 	for seed := int64(1); seed < 500; seed++ {
-		g, err := engine.New(engine.DefaultRuleset(), [2][]engine.Card{deck, deckOf(ogre)}, seed, engine.WithEffects(r))
+		g, err := engine.New(rules, [2][]engine.Card{deck, deckOf(ogre)}, seed, engine.WithEffects(r))
 		if err != nil {
 			t.Fatal(err)
 		}

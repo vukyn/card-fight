@@ -18,12 +18,26 @@ func newDefault(t *testing.T, seed int64) *Game {
 func TestOrderDealsStartingHands(t *testing.T) {
 	g := newDefault(t, 1)
 	for p := 0; p < 2; p++ {
-		if len(g.hands[p]) != 3 || len(g.decks[p]) != 27 || g.hp[p] != 30 {
+		if len(g.hands[p]) != 4 || len(g.decks[p]) != 26 || g.hp[p] != 30 {
 			t.Fatalf("p%d hand=%d deck=%d hp=%d", p, len(g.hands[p]), len(g.decks[p]), g.hp[p])
 		}
 	}
 	if g.Turn() != 1 {
 		t.Fatalf("turn=%d", g.Turn())
+	}
+}
+
+// TestDefaultStartHandIsFour: the default ruleset deals 4 cards each, and nobody has drawn
+// yet on turn 1 (the first player skips the Draw step), so every hand holds exactly 4.
+func TestDefaultStartHandIsFour(t *testing.T) {
+	if got := DefaultRuleset().StartHand; got != 4 {
+		t.Fatalf("StartHand=%d", got)
+	}
+	g := newDefault(t, 7)
+	for p := 0; p < 2; p++ {
+		if len(g.hands[p]) != 4 || len(g.decks[p]) != 26 {
+			t.Fatalf("p%d hand=%d deck=%d", p, len(g.hands[p]), len(g.decks[p]))
+		}
 	}
 }
 
@@ -79,13 +93,13 @@ func TestFirstPlayerNoDrawTurn1(t *testing.T) {
 			turnStart = &e
 		}
 	}
-	if first != 1 || draws != 6 || seq == 0 {
+	if first != 1 || draws != 8 || seq == 0 {
 		t.Fatalf("first=%d draws=%d", first, draws)
 	}
 	if turnStart == nil || turnStart.Player != g.Current() {
 		t.Fatal("bad turn_start")
 	}
-	if len(g.hands[g.Current()]) != 3 {
+	if len(g.hands[g.Current()]) != 4 {
 		t.Fatal("first player drew turn 1")
 	}
 }

@@ -103,7 +103,7 @@ func TestOrderFirst(t *testing.T) {
 	if g.Current() != w || g.Turn() != 1 || g.Phase() != PhaseMain1 {
 		t.Fatalf("current=%d turn=%d phase=%q", g.Current(), g.Turn(), g.Phase())
 	}
-	if len(g.hands[0]) != 3 || len(g.hands[1]) != 3 {
+	if len(g.hands[0]) != 4 || len(g.hands[1]) != 4 {
 		t.Fatalf("hands %d/%d", len(g.hands[0]), len(g.hands[1]))
 	}
 	evs := g.Log()[n:]
@@ -114,17 +114,17 @@ func TestOrderFirst(t *testing.T) {
 		t.Fatalf("first_player %+v", evs[1])
 	}
 	var drawers []PlayerID
-	for _, e := range evs[2:8] {
+	for _, e := range evs[2:10] {
 		if e.Type != EvDraw {
 			t.Fatalf("want draw, got %+v", e)
 		}
 		drawers = append(drawers, e.Player)
 	}
-	if !slices.Equal(drawers, []PlayerID{w, other(w), w, other(w), w, other(w)}) {
+	if !slices.Equal(drawers, []PlayerID{w, other(w), w, other(w), w, other(w), w, other(w)}) {
 		t.Fatalf("deal order %v", drawers)
 	}
-	if evs[8].Type != EvTurnStart || evs[8].Player != w {
-		t.Fatalf("turn_start %+v", evs[8])
+	if evs[10].Type != EvTurnStart || evs[10].Player != w {
+		t.Fatalf("turn_start %+v", evs[10])
 	}
 }
 
@@ -137,7 +137,7 @@ func TestOrderSecond(t *testing.T) {
 	if g.Current() != other(w) || g.Turn() != 1 || g.Phase() != PhaseMain1 {
 		t.Fatalf("current=%d turn=%d phase=%q", g.Current(), g.Turn(), g.Phase())
 	}
-	if len(g.hands[other(w)]) != 3 || len(g.hands[w]) != 3 {
+	if len(g.hands[other(w)]) != 4 || len(g.hands[w]) != 4 {
 		t.Fatalf("hands %d/%d", len(g.hands[0]), len(g.hands[1]))
 	}
 }

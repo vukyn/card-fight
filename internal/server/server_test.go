@@ -385,7 +385,7 @@ func TestWSSnapshotOnConnect(t *testing.T) {
 	}
 	var v engine.PlayerView
 	json.Unmarshal(m["view"], &v)
-	if len(v.Me.Hand) != 3 {
+	if len(v.Me.Hand) != 4 {
 		t.Fatalf("hand = %d", len(v.Me.Hand))
 	}
 	var legal []engine.Action

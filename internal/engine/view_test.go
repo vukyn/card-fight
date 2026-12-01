@@ -23,10 +23,10 @@ func secretGame(t *testing.T, seed int64) *Game {
 func TestViewHidesOpponentHand(t *testing.T) {
 	g := newDefault(t, 1)
 	v := g.View(1)
-	if v.Opponent.Hand != nil || v.Opponent.HandCount != 3 {
+	if v.Opponent.Hand != nil || v.Opponent.HandCount != 4 {
 		t.Fatalf("opp hand=%v count=%d", v.Opponent.Hand, v.Opponent.HandCount)
 	}
-	if len(v.Me.Hand) != 3 || v.Me.HandCount != 3 || v.Me.DeckCount != 27 || v.Me.HP != 30 {
+	if len(v.Me.Hand) != 4 || v.Me.HandCount != 4 || v.Me.DeckCount != 26 || v.Me.HP != 30 {
 		t.Fatalf("me=%+v", v.Me)
 	}
 	if v.You != 1 || v.Turn != 1 || v.Phase != PhaseMain1 || v.Over || v.Winner != nil {
