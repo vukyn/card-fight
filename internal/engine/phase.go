@@ -99,6 +99,10 @@ func (g *Game) turnStart() {
 		return
 	}
 	p := g.current
+	g.hatchUnits(p)
+	if g.over {
+		return
+	}
 	ts, ok := g.effects.(TurnStartEffects)
 	if ok {
 		g.raiseTurnStartUnits(ts, p)

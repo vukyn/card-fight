@@ -68,6 +68,12 @@ type Card struct {
 	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down
 	// cards are visible to the opponent (read live; see Game.setVisible).
 	ExposesSets bool `json:"exposes_sets,omitempty"`
+	// Hatch (EFX-057, a token such as the Hundred-Egg Sac): at its owner's turn start it gains an egg
+	// counter, and at At it leaves and Count placements of Into are queued for its owner.
+	Hatch *Hatch `json:"hatch,omitempty"`
+	// Deflect (EFX-067, Chú Cuội): once per turn, when an attack on the unit is about to resolve, its
+	// owner may move the attack to another own unit.
+	Deflect bool `json:"deflect,omitempty"`
 	// Faction (Phe) is the card's faction id from Factions; "" = none. Tokens never have one.
 	Faction string `json:"faction,omitempty"`
 	// Tags are the card's tag ids from Tags (EFX-058); a deck search can filter on one.
@@ -432,6 +438,8 @@ type Unit struct {
 	// EffectAPI.LockAttack); the lock is active while the turn is at most this, so it needs no
 	// reset. It belongs to the unit and is lost when the unit leaves the field.
 	AttackLockTurn int `json:"-"`
+	// DeflectTurn is the last turn the unit's Deflect was offered (EFX-067); once per turn.
+	DeflectTurn int `json:"-"`
 	// AttackLocked marks a unit whose attack lock is active, set only on view copies (Game.side).
 	AttackLocked bool `json:"attack_locked,omitempty"`
 	// AttackAsleep marks a unit whose AttackNeeds is unmet (EFX-072), set only on view copies.
@@ -472,6 +480,7 @@ var CounterKinds = []CounterKind{
 	{"evil", "Ác", "Evil", MaxCounters, false},
 	{"bolt", "Lẫy", "Bolt", 5, true},
 	{"elixir", "Kim Đan", "Elixir", 3, true},
+	{"egg", "Trứng", "Egg", 2, false}, // EFX-057: a hatching token's counter
 }
 
 // MaxCounters is the cap of the unit counter kinds (growth, good, evil); see counterMax for the
@@ -600,6 +609,7 @@ const (
 	EvProtect      EventType = "protect"       // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
 	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
+	EvHatch        EventType = "hatch"         // a hatching token left the field to hatch (EFX-057); Slot its slot
 	EvExpose       EventType = "expose"        // a face-down card became visible to the opponent (EFX-063); public, Zone its zone
 	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
 	EvSteal        EventType = "steal"         // an effect moved a random card from the opponent's hand to the owner's, shown to both (RUL-021)
