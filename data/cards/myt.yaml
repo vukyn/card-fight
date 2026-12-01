@@ -1360,6 +1360,50 @@ cards:
         image: mi_nuong.webp
       - style: foil
         image: mi_nuong.webp
+  # EFX-063: face-down cards shown to the opponent. Art 2026-12-01, records in data/cards/art/.
+  - id: my_chau
+    no: 66
+    name: My Chau
+    name_vi: Mị Châu
+    atk: 1
+    def: 4
+    rarity: rare
+    faction: lac_hong
+    exposes_sets: true
+    effects:
+      script: my_chau.lua
+      list:
+        - trigger: on_field
+          text: "{card:divine_crossbow} gây thêm 2 sát thương, nhưng đối thủ được xem các lá úp của bạn."
+          text_en: "{card:divine_crossbow} deals 2 more damage, but the opponent sees your face-down cards."
+        - trigger: destroyed
+          text: "Để lại 1 token {card:pearl_token}."
+          text_en: "Leave 1 {card:pearl_token} token."
+    printings:
+      - style: normal
+        image: my_chau.webp
+      - style: foil
+        image: my_chau.webp
+  - id: fiery_golden_eyes
+    no: 67
+    name: Fiery Golden Eyes
+    name_vi: Hoả Nhãn Kim Tinh
+    type: trap
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: fiery_golden_eyes.lua
+      list:
+        - trigger: opp_summon
+          text: "lật ngửa mọi lá úp của đối thủ: cả hai bên thấy chúng cho tới khi rời sân (chúng vẫn kích hoạt được)."
+          text_en: "reveal every face-down card of the opponent: both players see them until they leave the field (they can still activate)."
+    printings:
+      - style: normal
+        image: fiery_golden_eyes.webp
+      - style: foil
+        image: fiery_golden_eyes.webp
+      - style: fullart
+        image: fiery_golden_eyes.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

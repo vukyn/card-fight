@@ -90,6 +90,8 @@ export interface SpellSlot {
   equip_to: number;
   /** A set trap, face down: the owner's view still names it, the opponent's carries only `{type: "trap"}`. Absent when face up. */
   face_down?: true;
+  /** EFX-063: a face-down card shown to both seats (Mị Châu, Hoả Nhãn Kim Tinh); the opponent's copy then carries the card. */
+  exposed?: true;
   /** A continuous spell's remaining lifetime in its owner's End phases (RUL-015); absent on every other card. */
   turns_left?: number;
   /** A continuous spell's counters (Lẫy, Kim Đan), public; absent when none (EFX-062). */

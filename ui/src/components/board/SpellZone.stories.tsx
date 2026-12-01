@@ -78,3 +78,14 @@ export const FaceDownOpponent: Story = {
 		await expect(zone).not.toHaveTextContent("undefined");
 	},
 };
+
+/** EFX-063: an exposed face-down card (Mị Châu, Hoả Nhãn Kim Tinh) is named to both seats and carries a "Lộ" pill. */
+export const FaceDownExposed: Story = {
+	args: { index: 0, slot: { card: card("ancient_oath"), equip_to: -1, face_down: true, exposed: true } },
+	play: async ({ canvasElement }) => {
+		const zone = within(canvasElement).getByRole("listitem");
+		await expect(zone).toHaveAttribute("data-face-down", "exposed");
+		await expect(zone).toHaveTextContent(/Phép 1, .+, đang úp, đã bị lộ/);
+		await expect(within(zone).getByText("Lộ")).toBeVisible();
+	},
+};

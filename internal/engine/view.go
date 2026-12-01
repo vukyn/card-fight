@@ -75,9 +75,11 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 	for z, sp := range g.spells[p] {
 		if sp != nil {
 			c := *sp
-			if sp.FaceDown && p != viewer {
+			visible := g.setVisible(p, z)
+			if sp.FaceDown && p != viewer && !visible {
 				c.Card = blankTrap()
 			}
+			c.Exposed = sp.FaceDown && visible
 			c.Counters = nil
 			c.CounterView = counterViews(sp.Counters)
 			s.Spells[z] = &c

@@ -121,7 +121,7 @@ first: those are where repeats were found.
 | turn ward: you take no damage this turn (battle and effects; HP costs are not damage) | Warding Charm / Bùa Hộ Thân | — | shipped (`EFX-055`) |
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
 | summon trap: put to sleep (Phòng thủ + lock through its owner's next turn) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | shipped (`EFX-070`) |
-| summon trap: reveal the opponent's face-down cards | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | planned `CRD-013` |
+| summon trap: reveal the opponent's face-down cards (`reveal_sets`; they still fire) | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | shipped (`EFX-063`) |
 
 ### Environments
 

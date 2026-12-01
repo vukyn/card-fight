@@ -184,6 +184,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-063`
+
+**A face-down card can be exposed to the opponent, and still fires: Lua API v55, My Chau and Fiery Golden Eyes.** Raised 2026-11-29 out of `CRD-010` (Mị Châu), built and closed 2026-12-01 (spec `docs/superpowers/specs/2026-12-01-exposed-sets-design.md`, plan `docs/superpowers/plans/2026-12-01-exposed-sets.md`).
+
+- **What shipped.** `Card.ExposesSets` (monster card data `exposes_sets`), `SpellSlot.Shown` / `ExposeLogged`, the view flag `exposed`, `Game.setVisible` read by `Game.side`, `SpellCards` and (through `exposed`) `MaskHidden`; the public `expose` event logged at the end of `Apply`; the `opp_summon` result `{ reveal_sets = true }` (`SummonTrapRevealSets`). My Chau (MYT 66) and Fiery Golden Eyes (MYT 67) with art. UI "Lộ" pill and log line; prompt; HowToPlay.
+- **Owner decisions 2026-12-01.** Revealed cards stay face down and still fire; Mị Châu exposes only while she is on the field (cards set later included, hidden again when she leaves); both cards ship with art.
+- **Builder calls.** The exposure follows the controller's side (a stolen Mị Châu exposes the thief's cards). `ViewEvents` stays stateless and keeps blanking the `set` event; the reveal is logged by `expose` instead (also for a card set while exposed). No event when a card hides again. `reveal_sets` must stand alone. Divine Crossbow's +2 for My Chau was already in its script.
+- **Guards.** `internal/engine/expose_test.go`, `internal/effects/reveal_sets_test.go`, `internal/effects/expose_cards_test.go`, `TestExposesSetsParsed`, `TestExposedFaceDownIsPublic`, `TestPromptExposedSets`, the vitest `expose` case, story `Board/SpellZone` `FaceDownExposed`.
+
 ## `EFX-061`
 
 **An equip can grant DEF and Bay and trigger when it attaches; a monster can be summoned only by a tagged card and be one per field (Lua API v54); the five wedding-gift cards ship.** Closed 2026-12-01; spec `docs/superpowers/specs/2026-12-01-equip-attach-design.md`, plan `docs/superpowers/plans/2026-12-01-equip-attach.md`.

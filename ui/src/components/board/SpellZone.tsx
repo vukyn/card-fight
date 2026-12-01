@@ -35,7 +35,9 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 	// A face-down card: the owner still reads its name; the opponent's copy is blank and is never named.
 	const faceDown = card !== undefined && slot?.face_down === true;
 	const hidden = faceDown && !card.name;
-	const parts = [`Phép ${index + 1}`, hidden ? "Lá úp" : faceDown ? `${card.name}, đang úp` : card ? cardLabel(card) : "trống"];
+	// EFX-063: an exposed face-down card is named to both seats.
+	const exposed = faceDown && !hidden && slot?.exposed === true;
+	const parts = [`Phép ${index + 1}`, hidden ? "Lá úp" : faceDown ? `${card.name}, đang úp${exposed ? ", đã bị lộ" : ""}` : card ? cardLabel(card) : "trống"];
 	if (equipped) parts.push(`trang bị cho Ô ${slot.equip_to + 1}${equippedName ? ` (${equippedName})` : ""}`);
 	// A continuous spell's countdown (RUL-015), from the view.
 	const turnsLeft = card ? (slot?.turns_left ?? 0) : 0;
@@ -53,7 +55,7 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 			aria-current={cursor ? "true" : undefined}
 			data-spell-zone={index}
 			data-filled={card ? true : undefined}
-			data-face-down={faceDown ? (hidden ? "hidden" : "own") : undefined}
+			data-face-down={faceDown ? (hidden ? "hidden" : exposed ? "exposed" : "own") : undefined}
 			position="relative"
 			flexShrink={0}
 			align="center"
@@ -89,6 +91,11 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 					{faceDown && (
 						<Text aria-hidden flexShrink={0} px="1" rounded="sm" fontSize="2xs" fontWeight="800" lineHeight="1.4" bg={typeTone(type, "edge")} color={typeTone(type, "ink")}>
 							úp
+						</Text>
+					)}
+					{exposed && (
+						<Text aria-hidden data-exposed flexShrink={0} px="1" rounded="sm" fontSize="2xs" fontWeight="800" lineHeight="1.4" bg="counter.immune.bg" color="counter.immune.fg">
+							Lộ
 						</Text>
 					)}
 					{turnsLeft > 0 && (

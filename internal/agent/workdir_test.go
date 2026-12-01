@@ -584,6 +584,24 @@ func TestPromptBabyGoblin(t *testing.T) {
 
 // TestPromptTurnStart: the agent learns Đầu lượt (EFX-050) and the Goblin Drummer line.
 // TestPromptCreatedAndAsleep: the agent learns created cards (EFX-065, Lang Lieu) and attack_needs (EFX-072).
+// TestPromptExposedSets (EFX-063): the agent learns that a face-down card can be exposed and still fires.
+func TestPromptExposedSets(t *testing.T) {
+	m := newTestMatch(t, "m-exposed")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"My Chau (`my_chau`", "Fiery Golden Eyes (`fiery_golden_eyes`", "`exposed`", "`expose` event"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 func TestPromptCreatedAndAsleep(t *testing.T) {
 	m := newTestMatch(t, "m-created")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -1231,8 +1249,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 32 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings
-		t.Fatalf("found %d Tây Du Vietnamese names, want 32 (29 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 33 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings; EFX-063: Fiery Golden Eyes
+		t.Fatalf("found %d Tây Du Vietnamese names, want 33 (30 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

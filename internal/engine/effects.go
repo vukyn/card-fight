@@ -579,6 +579,9 @@ const (
 	// SummonTrapSleep (EFX-070): to Phòng thủ and locked out of attacking through the end of its
 	// owner's next turn (AttackLockTurn = turn + 2).
 	SummonTrapSleep = "sleep"
+	// SummonTrapRevealSets (EFX-063, Hoả Nhãn Kim Tinh): every face-down card of the summoner is
+	// shown to both seats until it leaves its zone (it still fires).
+	SummonTrapRevealSets = "reveal_sets"
 )
 
 // SummonTrapResult is what a fired summon trap does; an empty Action does nothing.
@@ -849,8 +852,10 @@ func (a effectAPI) SpellCards() []SpellRef {
 				continue
 			}
 			var ref SpellRef
-			if s.FaceDown {
+			if s.FaceDown && !a.g.setVisible(p, z) {
 				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), FaceDown: true}
+			} else if s.FaceDown {
+				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name, FaceDown: true}
 			} else {
 				ref = SpellRef{Player: p, Zone: strconv.Itoa(z), ID: s.Card.ID, Name: s.Card.Name}
 			}
