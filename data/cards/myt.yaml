@@ -366,6 +366,9 @@ cards:
         - trigger: per_turn
           text: "hiến tế 1 quái khác của bạn, rút 2 lá."
           text_en: "sacrifice 1 of your other monsters, draw 2 cards."
+        - trigger: summoned
+          text: "lấy {card:alchemy_furnace} từ deck lên tay."
+          text_en: "take {card:alchemy_furnace} from your deck to your hand."
     printings:
       - style: normal
         image: taishang_laojun.webp
@@ -1124,6 +1127,86 @@ cards:
         image: hundred_knot_bamboo.webp
       - style: foil
         image: hundred_knot_bamboo.webp
+  - id: kinh_duong_vuong
+    no: 55
+    name: Kinh Duong Vuong
+    name_vi: Kinh Dương Vương
+    atk: 3
+    def: 4
+    rarity: rare
+    faction: lac_hong
+    effects:
+      script: kinh_duong_vuong.lua
+      list:
+        - trigger: destroyed
+          text: "lấy {card:lac_long_quan} từ deck lên tay."
+          text_en: "take {card:lac_long_quan} from your deck to your hand."
+    printings:
+      - style: normal
+        image: kinh_duong_vuong.webp
+      - style: foil
+        image: kinh_duong_vuong.webp
+  - id: cao_lo
+    no: 56
+    name: Cao Lo
+    name_vi: Cao Lỗ
+    atk: 3
+    def: 3
+    rarity: rare
+    faction: lac_hong
+    effects:
+      script: cao_lo.lua
+      list:
+        - trigger: summoned
+          text: "lấy {card:divine_crossbow} từ deck lên tay."
+          text_en: "take {card:divine_crossbow} from your deck to your hand."
+    printings:
+      - style: normal
+        image: cao_lo.webp
+      - style: foil
+        image: cao_lo.webp
+  - id: golden_silver_horn_kings
+    no: 57
+    name: Golden & Silver Horn Kings
+    name_vi: Kim Giác Ngân Giác
+    atk: 4
+    def: 4
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: golden_silver_horn_kings.lua
+      list:
+        - trigger: summoned
+          text: "lấy {card:purple_gold_gourd} từ deck lên tay."
+          text_en: "take {card:purple_gold_gourd} from your deck to your hand."
+    printings:
+      - style: normal
+        image: golden_silver_horn_kings.webp
+      - style: foil
+        image: golden_silver_horn_kings.webp
+  - id: hung_king_xviii
+    no: 58
+    name: Hung King XVIII
+    name_vi: Vua Hùng Thứ 18
+    atk: 4
+    def: 6
+    rarity: legendary
+    faction: lac_hong
+    cost: { sacrifice: 1 }
+    effects:
+      script: hung_king_xviii.lua
+      list:
+        - trigger: per_turn
+          text: "trả 2 HP, lấy 1 lá Lễ vật từ deck lên tay."
+          text_en: "pay 2 HP, take 1 Offering card from your deck to your hand."
+    printings:
+      - style: normal
+        image: hung_king_xviii.webp
+      - style: foil
+        image: hung_king_xviii.webp
+      - style: fullart
+        image: hung_king_xviii.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

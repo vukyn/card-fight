@@ -1,4 +1,4 @@
-# Cao Lỗ (`cao_lo`, `MYT-055`)
+# Cao Lỗ (`cao_lo`, `MYT-056`)
 
 Tên: Cao Lo / Cao Lỗ. Cao Lo là quái Phe Lạc Hồng, độ hiếm Hiếm, 3/3. Hiệu ứng: "Khi được Triệu hồi thường: lấy Nỏ Thần từ deck lên tay." Tướng và thợ tài của nước Âu Lạc, người chế Nỏ Thần.
 

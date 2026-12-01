@@ -1,4 +1,4 @@
-# Kinh Dương Vương (`kinh_duong_vuong`, `MYT-054`)
+# Kinh Dương Vương (`kinh_duong_vuong`, `MYT-055`)
 
 Tên: Kinh Duong Vuong / Kinh Dương Vương. Kinh Duong Vuong là quái Phe Lạc Hồng, độ hiếm Hiếm, 3/4. Hiệu ứng: "Bị phá: lấy Lạc Long Quân từ deck lên tay." Vị vua tổ của nước Xích Quỷ, cha của Lạc Long Quân.
 

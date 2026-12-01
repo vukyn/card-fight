@@ -1,4 +1,4 @@
-# Vua Hùng Thứ 18 (`hung_king_xviii`, `MYT-057`)
+# Vua Hùng Thứ 18 (`hung_king_xviii`, `MYT-058`)
 
 Tên: Hung King XVIII / Vua Hùng Thứ 18. Hung King XVIII là quái Phe Lạc Hồng, độ hiếm Huyền thoại, 4/6, Hiến tế 1. Hiệu ứng: "Mỗi lượt: trả 2 HP, lấy 1 lá Lễ vật từ deck lên tay." Vị vua Hùng cuối cùng, người kén rể bằng sính lễ.
 

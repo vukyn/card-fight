@@ -1,4 +1,4 @@
-# Kim Giác Ngân Giác (`golden_silver_horn_kings`, `MYT-056`)
+# Kim Giác Ngân Giác (`golden_silver_horn_kings`, `MYT-057`)
 
 Tên: Golden & Silver Horn Kings / Kim Giác Ngân Giác. Golden & Silver Horn Kings là quái Phe Tây Du, độ hiếm Sử thi, 4/4, Hiến tế 1. Hiệu ứng: "Khi được Triệu hồi thường: lấy Bình Hồ Lô từ deck lên tay." Hai anh em yêu vương động Liên Hoa.
 
