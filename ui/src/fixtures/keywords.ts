@@ -126,4 +126,10 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.ally_battle_destroyed",
     explain: "Lá Bẫy: úp trên field, kích hoạt khi một quái của bạn bị phá trong battle (tấn công hoặc bị tấn công) và quái đã phá nó vẫn còn trên field. Mở ở lượt của cả hai bên, trước Bị phá / Xuống mộ của quái bị phá. Hoà (cả hai cùng bị phá) và quái được Bất tử giữ lại thì không mở. Mỗi trận đánh chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
   },
+  {
+    id: "leave",
+    label: "Rời sân",
+    color: "keyword.leave",
+    explain: "Kích hoạt khi quái này rời sân bằng bất cứ cách nào: bị phá, bị hiến tế, Thu hồi, bị đưa về tay hay deck, hoặc làm nguyên liệu Khắc nhập. Quái được Bất tử giữ lại thì không rời sân. Hiệu ứng chạy cho chủ sở hữu lá bài.",
+  },
 ];

@@ -103,7 +103,12 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
 	if (card.recall) out.push({ id: "recall", text: `${afterAttackPrefix(keywordLabel("recall", keywords))}${keywordLabel("recall", keywords)}` });
 	// RUL-016: no keyword of its own; the Triệu hồi thường term explains it.
-	if (card.no_special_summon) out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
+	// RUL-021: a summon-to-opponent card names where it lands and who controls it.
+	if (card.summon_to === "opponent") {
+		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)} lên sân đối thủ; đối thủ điều khiển` });
+	} else if (card.no_special_summon) {
+		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
+	}
 	// EFX-072: no keyword of its own.
 	const needs = matchText(card.attack_needs, factions);
 	if (needs) out.push({ id: "attack_needs", text: `Chỉ tấn công khi có ${needs} trên sân của bạn` });

@@ -112,6 +112,11 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "search":
 			// An effect put a card from the deck into the hand, shown to both seats (EFX-055, Wayfinding).
 			return line(who, plain(" lấy "), name, plain(" từ deck lên tay"));
+		case "steal": {
+			// A unit's owner took a random card from its controller's hand (RUL-021); the card is public to both seats.
+			const from: Segment = { text: mine ? "Claude" : "bạn", kind: mine ? "opponent" : "me" };
+			return line(who, plain(" lấy "), name, plain(" từ tay "), from, ...(e.target ? [plain(" ("), card(e.target.name), plain(")")] : []));
+		}
 		case "create":
 			// An effect created a card into the hand (EFX-065, Lang Liêu); the card is public.
 			return line(who, plain(" tạo 1 lá "), name, plain(" trên tay"));
@@ -121,6 +126,11 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "turn_start":
 			return line(plain(`Lượt ${e.turn} - `), who);
 		case "summon":
+			// A summon onto the opponent's field (RUL-021): `player` is the field's controller, the summoner the other seat.
+			if (e.foreign) {
+				const summoner: Segment = { text: mine ? "Claude" : "Bạn", kind: mine ? "opponent" : "me" };
+				return line(summoner, plain(" summon "), name, plain(` lên sân ${mine ? "của bạn" : "đối thủ"}`), ...(e.slot !== undefined ? [plain(` vào ô ${e.slot + 1}`)] : []), ...detail(" ("));
+			}
 			// Slots are shown 1-based.
 			return line(who, plain(" summon "), name, ...(e.from === "grave" ? [plain(" từ mộ")] : []), ...(e.slot !== undefined ? [plain(` vào ô ${e.slot + 1}`)] : []), ...detail(" ("));
 		case "change_stance":
@@ -183,7 +193,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// A continuous spell's upkeep carries the spell (RUL-015); a summon's HP cost carries none.
 			return e.card ? line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`), plain(` (${e.card.name})`)) : line(who, plain(" trả "), damage(`${e.amount ?? 0} máu`));
 		case "sacrifice":
-			return line(who, plain(" hiến tế "), name);
+			// A foreign unit (RUL-021) is the controller's to sacrifice but the other player's card.
+			return line(who, plain(" hiến tế "), name, ...(e.foreign ? [plain(` (lá của ${mine ? "đối thủ" : "bạn"})`)] : []));
 		case "protect":
 			return line(name, plain(" Bất tử: không bị phá"));
 		case "ward":

@@ -118,7 +118,8 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				const idx = firstSlot(sideOf(owner).field, entry.card?.id, destroyed[owner]);
 				if (idx === undefined || !entry.card) break;
 				destroyed[owner].add(idx);
-				effects.push({ kind: "destroy", from: { row: FIELD_ROW[owner], idx }, owner, card: entry.card });
+				// A foreign unit (RUL-021) leaves its controller's row for its owner's graveyard.
+				effects.push({ kind: "destroy", from: { row: FIELD_ROW[owner], idx }, owner: entry.foreign ? foe : owner, card: entry.card });
 				break;
 			}
 			case "sacrifice": {
@@ -126,7 +127,7 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				const idx = entry.slot ?? firstSlot(sideOf(owner).field, entry.card?.id, destroyed[owner]);
 				if (idx === undefined || !entry.card) break;
 				destroyed[owner].add(idx);
-				effects.push({ kind: "destroy", from: { row: FIELD_ROW[owner], idx }, owner, card: entry.card });
+				effects.push({ kind: "destroy", from: { row: FIELD_ROW[owner], idx }, owner: entry.foreign ? foe : owner, card: entry.card });
 				break;
 			}
 			case "draw":
@@ -154,7 +155,8 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				// A token Thu hồi vanishes (EFX-073): nothing flies.
 				if (entry.detail === "token") break;
 				if (entry.slot !== undefined && entry.card) {
-					const from = { row: FIELD_ROW[owner], idx: entry.slot };
+					// A foreign unit (RUL-021): `player` is its owner, but it stood on the other row.
+					const from = { row: FIELD_ROW[entry.foreign ? foe : owner], idx: entry.slot };
 					effects.push(
 						entry.detail === "deck"
 							? { kind: "return", owner, from, card: entry.card, to: "deck" }

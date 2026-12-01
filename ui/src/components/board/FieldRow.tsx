@@ -66,6 +66,7 @@ export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs =
 						equips={equips}
 						equipTarget={equipTargetIdxs.includes(index)}
 						sideLock={sideLock}
+						fieldOwner={owner}
 					/>
 				);
 			})}

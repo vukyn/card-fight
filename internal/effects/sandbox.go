@@ -297,6 +297,9 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	if hook == hookDestroyed && trigger == cards.TriggerEquipDestroyed {
 		shown = hookEquipDestroyed
 	}
+	if hook == hookDestroyed && trigger == cards.TriggerLeave {
+		shown = hookLeave
+	}
 	ctx := L.NewTable()
 	ctx.RawSetString("owner", lua.LNumber(owner))
 	ctx.RawSetString("card", c)
@@ -1063,6 +1066,24 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}
 	ctx.RawSetString("raise_water", waterMove("raise_water", api.RaiseWater))
 	ctx.RawSetString("lower_water", waterMove("lower_water", api.LowerWater))
+	// take_random_opp_hand() (v52, RUL-021): only in on_turn_start; moves one random card of the opponent's
+	// hand to the owner's and returns {id, name}, or nil when that hand is empty.
+	ctx.RawSetString("take_random_opp_hand", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "take_random_opp_hand()", 0)
+		if hook != hookTurnStart || trigger != cards.TriggerTurnStart {
+			L.RaiseError("take_random_opp_hand is only allowed in %s, not in %s", hookTurnStart, shown)
+		}
+		c, ok := api.TakeRandomOppHand()
+		if !ok {
+			L.Push(lua.LNil)
+			return 1
+		}
+		t := L.NewTable()
+		t.RawSetString("id", lua.LString(c.ID))
+		t.RawSetString("name", lua.LString(c.Name))
+		L.Push(t)
+		return 1
+	}))
 	// deck_count() (v33): the owner's deck size, read-only, every hook.
 	ctx.RawSetString("deck_count", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "deck_count()", 0)

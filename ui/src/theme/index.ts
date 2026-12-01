@@ -199,6 +199,8 @@ const config = defineConfig({
 					asleep: { bg: { value: "#4c1d95" }, fg: { value: "#ede9fe" } },
 					// "Khắc nhập": the unit holds a material card (RUL-022); a bamboo green.
 					merged: { bg: { value: "#3f6212" }, fg: { value: "#ecfccb" } },
+					// "Của đối thủ" / "Của bạn": the unit is owned by the other player (RUL-021); a muted violet.
+					foreign: { bg: { value: "#5b3a8c" }, fg: { value: "#f3ecff" } },
 					ward: { bg: { value: "#134e4a" }, fg: { value: "#ccfbf1" } },
 				},
 				// The Mực nước marker on the table (RUL-020): a deep sea fill with sky-blue pips, lit up to the level.
@@ -247,6 +249,8 @@ const config = defineConfig({
 						turn_start: { text: { value: "#9a4a0a" }, textOnDark: { value: "#fdba74" } },
 						// Đầu lượt của đối thủ (EFX-071): ember red, Đầu lượt's dawn turned against the other side.
 						opp_turn_start: { text: { value: "#a12a12" }, textOnDark: { value: "#fca48a" } },
+						// Rời sân (RUL-021): slate violet, the quiet exit.
+						leave: { text: { value: "#5b3a8c" }, textOnDark: { value: "#c9b0f2" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },

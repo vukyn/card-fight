@@ -180,6 +180,7 @@ should not copy it.
 | timed buff: +ATK this turn (more with no equip) | Golden Bamboo / Tre Đằng Ngà (`EFX-059`) |
 | DEF buff until the end of the opponent's turn, with a stance change by effect (one choice per unit) | Fifty Up, Fifty Down / 50 Lên Non, 50 Xuống Biển (`EFX-059`) |
 | merge two own monsters into one slot, ATK and DEF added (Khắc nhập: the second card is material, its effects off; both leave together) | Hundred-Knot Bamboo / Cây Tre Trăm Đốt (`RUL-022`, MYT 54) |
+| summon onto the opponent's field under their control (`summon_to: opponent`); the owner steals a random hand card at their turn start (`take_random_opp_hand`); every leave goes to the owner's zones and the owner draws (`leave`, "Rời sân") | Trong Thuy / Trọng Thủy (`RUL-021`, MYT 59) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
 | deck search from a monster (Bị phá / Khi được Triệu hồi thường / Mỗi lượt; any card kind; a private step that always opens, card + skip; `EFX-058`) | Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun |
 | card tags (`tags`, `engine.Tags`; a group searched by `deck_cards{ tag }`; `EFX-058`) | Lễ vật: Hung King's Offering, Square Rice Cake |

@@ -34,6 +34,7 @@ func (g *Game) leaveField(p PlayerID, slot int, announce func(), onEquip func(z 
 		}
 		g.destroySpellZone(p, z)
 	}
+	g.raiseLeave(p, u) // Rời sân (RUL-021): every path out of the field comes through here
 	return u
 }
 

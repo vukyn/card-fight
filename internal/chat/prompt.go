@@ -109,6 +109,19 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 		}
 		return fmt.Sprintf("lượt %d · %s %s Mực nước %s %d (%s)", e.Turn, who(m, e.Player), verb, direction, e.Amount, name), true
 	}
+	// A steal (RUL-021) is public: the owner took a named card from the controller's hand.
+	if e.Type == engine.EvSteal && e.Card != nil {
+		line := fmt.Sprintf("lượt %d · %s lấy %s từ tay %s", e.Turn, who(m, e.Player), neutralise(e.Card.Name), who(m, 1-e.Player))
+		if e.Target != nil {
+			line += " (nhờ " + neutralise(e.Target.Name) + ")"
+		}
+		return line, true
+	}
+	// A summon onto the opponent's field (RUL-021): the event's player is the field's controller, the
+	// summoner is the other seat.
+	if e.Type == engine.EvSummon && e.Foreign && e.Card != nil {
+		return fmt.Sprintf("lượt %d · %s triệu hồi %s lên sân của %s", e.Turn, who(m, 1-e.Player), neutralise(e.Card.Name), who(m, e.Player)), true
+	}
 	verb, ok := eventVerbs[e.Type]
 	if !ok {
 		return "", false
@@ -147,6 +160,10 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 	case e.Type == engine.EvChangeStance && e.Detail == "effect":
 		verb = "bị hiệu ứng chuyển sang thế Phòng thủ:"
 		detail = ""
+	}
+	// A foreign unit's destroy or sacrifice names whose card it was (RUL-021).
+	if e.Foreign && (e.Type == engine.EvDestroy || e.Type == engine.EvSacrifice) {
+		suffix += " (lá của " + who(m, 1-e.Player) + ")"
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "lượt %d · %s %s", e.Turn, who(m, e.Player), verb)

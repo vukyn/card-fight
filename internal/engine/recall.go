@@ -28,6 +28,10 @@ func (g *Game) recall(p PlayerID, slot int, to RecallTo) {
 	}
 	c := g.fields[p][slot].Card
 	mat := g.fields[p][slot].Material
+	if home := g.homeOf(p, g.fields[p][slot]); home != p {
+		g.recallForeign(p, slot, home, to) // a foreign unit goes to its owner's hand or deck (RUL-021)
+		return
+	}
 	switch {
 	case c.Token || (c.Created && to == RecallDeck): // a created card never enters a deck (EFX-065)
 		g.leaveField(p, slot, func() {

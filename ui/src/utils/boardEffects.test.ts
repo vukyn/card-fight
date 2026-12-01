@@ -120,6 +120,30 @@ describe("boardEffects", () => {
 		});
 	});
 
+	describe("foreign units (RUL-021)", () => {
+		const thuy = card("knight");
+		const foreignUnit = (): Unit => ({ ...unit("knight"), foreign: true });
+
+		it("a destroyed foreign unit flies from its controller's row to its owner's graveyard", () => {
+			// Seat 1 controls it on seat 1's row (opponent); its owner is seat 0 (me).
+			const before = view({}, { field: [foreignUnit()] });
+			const step: Step = { entries: [ev(1, { type: "destroy", player: 1, card: thuy, foreign: true })], view: view({}, {}), legal: [], before };
+			expect(boardEffects(step, 0)).toEqual([{ kind: "destroy", from: { row: "oppField", idx: 0 }, owner: "me", card: thuy }]);
+		});
+
+		it("a sacrificed foreign unit goes to its owner's graveyard too", () => {
+			const before = view({ field: [foreignUnit()] }, {});
+			const step: Step = { entries: [ev(1, { type: "sacrifice", player: 0, card: thuy, slot: 0, foreign: true })], view: view({}, {}), legal: [], before };
+			expect(boardEffects(step, 0)).toEqual([{ kind: "destroy", from: { row: "myField", idx: 0 }, owner: "opponent", card: thuy }]);
+		});
+
+		it("a returned foreign unit leaves the controller's row and flies to its owner's hand", () => {
+			const before = view({}, { field: [foreignUnit()] });
+			const step: Step = { entries: [ev(1, { type: "return", player: 0, card: thuy, slot: 0, hand_idx: 1, foreign: true })], view: view({}, {}), legal: [], before };
+			expect(boardEffects(step, 0)).toEqual([{ kind: "return", owner: "me", from: { row: "oppField", idx: 0 }, card: thuy, handIdx: 1 }]);
+		});
+	});
+
 	it("a direct attack arrows to the opponent's HP and hits it by the damage amount", () => {
 		const before = view({ field: [unit("wolf_pup"), unit("knight")] }, {});
 		const step: Step = {

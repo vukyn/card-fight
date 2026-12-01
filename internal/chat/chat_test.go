@@ -862,6 +862,34 @@ func TestDescribeMergeEvent(t *testing.T) {
 	}
 }
 
+// TestDescribeStealAndForeignSummon: a steal names the card, the taker and the controller; a summon
+// onto the opponent's field names the summoner and the field's controller (RUL-021).
+func TestDescribeStealAndForeignSummon(t *testing.T) {
+	m := defaultMatch(t)
+	taken, source := engine.Card{Name: "Goblin Scout"}, engine.Card{Name: "Trong Thuy"}
+	got, ok := describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvSteal, Player: m.Agent, Turn: 5, Card: &taken, Target: &source}})
+	if want := "lượt 5 · Claude lấy Goblin Scout từ tay người chơi (nhờ Trong Thuy)"; !ok || got != want {
+		t.Fatalf("steal: got %q ok=%v, want %q", got, ok, want)
+	}
+	got, ok = describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvSummon, Player: m.Human, Turn: 5, Card: &source, Foreign: true}})
+	if want := "lượt 5 · Claude triệu hồi Trong Thuy lên sân của người chơi"; !ok || got != want {
+		t.Fatalf("summon: got %q ok=%v, want %q", got, ok, want)
+	}
+	if strings.Contains(got, "[") {
+		t.Fatalf("placeholder in %q", got)
+	}
+}
+
+// TestDescribeForeignLeave: a foreign unit's sacrifice or destroy names whose card it was (RUL-021).
+func TestDescribeForeignLeave(t *testing.T) {
+	m := defaultMatch(t)
+	thuy := engine.Card{Name: "Trong Thuy"}
+	got, ok := describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvSacrifice, Player: m.Human, Turn: 5, Card: &thuy, Foreign: true}})
+	if want := "lượt 5 · người chơi hiến tế quái Trong Thuy (lá của Claude)"; !ok || got != want {
+		t.Fatalf("got %q ok=%v, want %q", got, ok, want)
+	}
+}
+
 // TestDescribeChainEvents: the banter chat reads a chain link as a sentence (RUL-018).
 func TestDescribeChainEvents(t *testing.T) {
 	m := defaultMatch(t)

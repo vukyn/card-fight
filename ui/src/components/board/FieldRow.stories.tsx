@@ -173,6 +173,28 @@ export const MergedSlot: Story = {
 	},
 };
 
+/** RUL-021: a unit the other player owns (Trọng Thủy) says so with a pill and to a screen reader, on either side. */
+export const ForeignUnit: Story = {
+	args: {
+		units: [{ ...unit("knight", "attack"), foreign: true }, unit("archer", "attack")],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-foreign]")).toHaveLength(1);
+		await expect(canvas.getByText("Của đối thủ")).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 1, Knight.*Của đối thủ: lá bài thuộc về đối thủ, bạn điều khiển/)).toBeInTheDocument();
+		await expect(canvasElement.querySelector('[data-zone="1"] [data-foreign]')).toBeNull();
+	},
+};
+
+/** RUL-021: on the opponent's row the same unit reads "Của bạn" (you own it, they control it). */
+export const ForeignUnitOnOpponentRow: Story = {
+	args: { owner: "opponent", units: [{ ...unit("knight", "attack"), foreign: true }] },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("Của bạn")).toBeInTheDocument();
+	},
+};
+
 /** EFX-072: a unit whose attack condition is unmet shows a "Đang ngủ" pill and says so to a screen reader. */
 export const AttackAsleep: Story = {
 	args: {

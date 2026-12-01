@@ -33,6 +33,8 @@ export interface Card {
   };
   /** "Chỉ Triệu hồi thường": never Triệu hồi ĐB, only a normal summon with its cost paid (RUL-016). Absent when false. */
   no_special_summon?: boolean;
+  /** RUL-021: "opponent" = the normal summon lands on the opponent's field, under their control. Absent otherwise. */
+  summon_to?: "opponent";
   /** EFX-072: the unit attacks only while another unit on its owner's field matches (Hiện diện's matcher). */
   attack_needs?: { name?: string; contains?: string; faction?: string };
   /** EFX-065: an effect created this card into a hand; it vanishes instead of reaching the graveyard. */
@@ -178,6 +180,8 @@ export interface Unit {
   attack_asleep?: boolean;
   /** The second card of a merged slot (RUL-022, Khắc nhập): public, its printed ATK/DEF are inside `atk_aura` / `def_aura`, its effects are off. Absent when the slot holds one card. */
   material?: Card;
+  /** RUL-021: the card is owned by the other player than the one whose field it stands on (controlled by this side, owned by the other). Absent when false. */
+  foreign?: boolean;
 }
 
 export interface SideView {
@@ -317,6 +321,8 @@ export interface GameEvent {
   label?: string;
   /** English twin of `label` (AGT-016). */
   label_en?: string;
+  /** `summon` events: the unit landed on the opponent's field (RUL-021); `player` is the field's controller. */
+  foreign?: boolean;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;
   /** `return` events: where the card went in its owner's hand; sent only to that owner (EFX-021). */
