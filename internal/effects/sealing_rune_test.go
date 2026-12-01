@@ -147,9 +147,9 @@ func TestSealingRuneNegatesKill(t *testing.T) {
 	mustApply(t, g, 0, "to_battle")
 	mustApply(t, g, 0, "attack:0:0")
 	negated(t, runeWindow(t, g, 1), 0)
-	// 5 ATK against 3 DEF: the battle itself costs 2 HP, the Tiêu diệt damage of 2 is negated.
-	if got := g.View(1).Me.HP; got != hp-2 {
-		t.Fatalf("P1 HP %d -> %d, want only the 2 of battle damage", hp, got)
+	// 5 ATK against 3 DEF in Defense: the battle deals no HP damage (RUL-026), and the Tiêu diệt damage of 2 is negated.
+	if got := g.View(1).Me.HP; got != hp {
+		t.Fatalf("P1 HP %d -> %d, want no damage at all", hp, got)
 	}
 }
 

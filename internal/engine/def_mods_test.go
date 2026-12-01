@@ -179,8 +179,9 @@ func TestTrapTargetDEFIgnoredWithRedirect(t *testing.T) {
 	g.fields[1][2].Card.DEF = 5
 	apply(t, g, 0, "attack:0:1")
 	apply(t, g, 1, "choose:trap:0")
-	// Gawain keeps DEF 5 (no +3): 8 against 5 deals 3 and destroys it.
-	if g.hp[1] != 27 || g.fields[1][2] != nil {
+	// Gawain keeps DEF 5 (no +3): 8 against 5 destroys it (with +3 it would tie and stay), and a
+	// won Defense battle deals no HP damage (RUL-026).
+	if g.hp[1] != 30 || g.fields[1][2] != nil {
 		t.Fatalf("hp %v gawain %v", g.hp, g.fields[1][2])
 	}
 }

@@ -42,8 +42,8 @@ func TestAttackModDefenseTarget(t *testing.T) {
 	g, _ := knightDuel(t, AttackMod{TargetATK: -2, TargetDEF: -2}, unit(6, 4, StanceDefense, 1))
 	hp := g.hp[human]
 	mustApply(t, g, agent, "attack:0:0")
-	// DEF 4-2 = 2: 8 beats it by 6.
-	if g.fields[human][0] != nil || g.hp[human] != hp-6 || g.fields[agent][0] == nil {
+	// DEF 4-2 = 2: 8 beats it, and a won Defense battle deals no HP damage (RUL-026).
+	if g.fields[human][0] != nil || g.hp[human] != hp || g.fields[agent][0] == nil {
 		t.Fatalf("target %+v, hp %d -> %d, knight %+v", g.fields[human][0], hp, g.hp[human], g.fields[agent][0])
 	}
 }
@@ -62,8 +62,8 @@ func TestAttackModFloorsAtZero(t *testing.T) {
 	g, _ := knightDuel(t, AttackMod{TargetATK: -9, TargetDEF: -9}, unit(1, 2, StanceDefense, 1))
 	hp := g.hp[human]
 	mustApply(t, g, agent, "attack:0:0")
-	if g.fields[human][0] != nil || g.hp[human] != hp-8 {
-		t.Fatalf("target %+v, hp %d -> %d, want 8 damage (DEF floored at 0)", g.fields[human][0], hp, g.hp[human])
+	if g.fields[human][0] != nil || g.hp[human] != hp {
+		t.Fatalf("target %+v, hp %d -> %d, want no damage (DEF floored at 0, Defense win)", g.fields[human][0], hp, g.hp[human])
 	}
 }
 

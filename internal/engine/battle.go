@@ -91,7 +91,10 @@ func (b *battle) values(g *Game) {
 		}
 	case diff > 0:
 		// HP damage is applied first; the destroyed monster's Bị phá / Xuống mộ run after it.
-		g.damage(opp, diff)
+		// A battle won against a Defense monster deals no HP damage (RUL-026).
+		if !defDefending {
+			g.damage(opp, diff)
+		}
 		saved := g.battleDestroy(opp, b.ti)
 		if !saved { // Tiêu diệt needs the defender really destroyed
 			g.kill(p, b.ai, b.atk)
