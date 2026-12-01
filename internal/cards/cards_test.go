@@ -80,7 +80,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"dragon", "forest", "goblin", "knight"} {
+	for _, k := range []string{"dragon", "forest", "goblin", "knight", "lac_hong_swarm", "lac_hong_water", "lac_hong_crossbow", "lac_hong_growth"} { // CRD-020: the four Lạc Hồng decks
 		d, ok := decks[k]
 		if !ok || len(d.Cards) != 30 {
 			t.Fatalf("deck %s: %v", k, d)

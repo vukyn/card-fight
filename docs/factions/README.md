@@ -15,7 +15,7 @@ Flow: design cards -> write the planned list in `<id>.md` outside the markers (`
 | Goblin (`goblin`) | `BAS` | [goblin.md](goblin.md) | shipped |
 | Rừng (`forest`) | `BAS` | [forest.md](forest.md) | shipped |
 | Hiệp sĩ (`knight`) | `BAS` | [knight.md](knight.md) | shipped |
-| Lạc Hồng (`lac_hong`) | `MYT` | [lac_hong.md](lac_hong.md) | partly shipped, rest planned (`CRD-010`) |
+| Lạc Hồng (`lac_hong`) | `MYT` | [lac_hong.md](lac_hong.md) | shipped (`CRD-010`), four decks (`CRD-020`) |
 | Cổ Tích (`fairy_tale`) | `MYT` | [fairy_tale.md](fairy_tale.md) | 3 cards shipped (`EFX-070`), rest planned (`CRD-011`) |
 | Tây Du (`tay_du`) | `MYT` | [tay_du.md](tay_du.md) | wave 1 shipped (`CRD-016`, 19 cards), rest planned (`CRD-013`) |
 | Dùng chung (no faction) | all | [shared.md](shared.md) | shipped |

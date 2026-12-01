@@ -1956,6 +1956,25 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **UI and agent.** `DecisionDialog` titled "Phản hồi quái bị phá", naming "<victim> bị <killer> phá" from the last attack and the last own destroy event (an equip's destroy, which has a zone, is skipped); the table hint names no card. The prompt and the `play` description cover the window, including in the agent's own turn.
 - **Guards:** listed in CLAUDE.md under **Battle-destroy traps and Lời Hẹn Ước**.
 
+## `CRD-010`
+
+**The MYT faction Lạc Hồng is complete: all 34 approved cards shipped (36 card rows, the three wedding gifts counted apart).** Raised 2026-11-29 out of `CRD-006`, the list and every effect approved by the owner 2026-11-29, closed 2026-12-01.
+
+- **What shipped, by item.** `CRD-015` (the first wave, MYT 1-5), `EFX-059` (Saint Giong, Golden Bamboo, Fifty Up Fifty Down, Rising Mountain), `EFX-064` (Promise), `EFX-056` (Lac Lord, Bo Chinh), `EFX-062` (Divine Crossbow, Golden Turtle, An Duong Vuong), `EFX-065` (Lang Lieu), `RUL-019` (Lac Long Quan), `RUL-020` (Thuy Tinh, Son Tinh, Tsunami, Van Lang, Lac Hau), `RUL-022` (Hundred-Knot Bamboo), `EFX-058` (Kinh Duong Vuong, Cao Lo, Hung King XVIII), `RUL-021` (Trong Thuy), `EFX-066` (Hung Temple), `EFX-061` (the three wedding gifts, Iron Horse, Mi Nuong), `EFX-063` (My Chau), `EFX-057` (Au Co and the egg sac's hatch), `EFX-067` (Cuoi). The three tokens (egg sac, Lac Viet Child, Pearl) carry art.
+- **The list** stays in `docs/factions/lac_hong.md` (generated rows, the counts and the owner's approval); its "planned" tables were removed once empty.
+- **Decks.** One shipped deck per play style, `CRD-020`.
+
+## `CRD-020`
+
+**Four shipped Lạc Hồng decks, one per play style, with faction-less BAS cards as mercenaries.** Raised and closed 2026-12-01 on the owner's request ("build dc bao nhiêu deck lạc hồng, có thể kết hợp bài của series bas1 nếu dc"), each 30 cards, at most 3 copies, the limit list kept.
+
+- **Con Rồng Cháu Tiên** (`lac_hong_swarm`): Au Co, Lac Lord, Bo Chinh, Slime (tokens feed the auras), Fifty Up Fifty Down, Kinh Duong Vuong for Lac Long Quan, Cuoi, Promise; Blood Resurrection, Guardian Veil, Gust.
+- **Kén Rể** (`lac_hong_water`): Son Tinh, Thuy Tinh, Tsunami, Van Lang, Lac Hau, Mi Nuong and the three gifts, Hung King XVIII with Hung King's Offering and Square Rice Cake (Lễ vật), Coconut Boy, Rising Mountain; Ancient Guardian, Wayfinding, Sealing Rune, Guardian Veil.
+- **Cổ Loa** (`lac_hong_crossbow`): Divine Crossbow ×2, Cao Lo, Golden Turtle, An Duong Vuong, My Chau, one Trong Thuy, walls (Coconut Boy, Son Tinh, Ancient Guardian); Battle Mage, the wards, Nullify, Sealing Rune, Gust, Lucky Rummage.
+- **Phù Đổng** (`lac_hong_growth`): Saint Giong ×2, Lac Viet Warrior, Cuoi, Mai An Tiem, Lang Lieu, Golden Bamboo, Iron Horse, Hundred-Knot Bamboo, Hung Temple, Promise; Shadow Assassin, Wayfinding, Blood Resurrection, Guardian Veil, Lucky Rummage.
+- **Builder calls.** No Iron Sword or Arcane Ward in Phù Đổng (Golden Bamboo gives +5 only to a monster with no equip); Mị Châu stays in Cổ Loa although she exposes the set wards (they still fire); Trọng Thủy at one copy. Unmeasured in play.
+- **Guard.** `TestShippedDataLoads` loads all eight shipped decks at 30 cards.
+
 ## `CRD-019`
 
 **The four shipped decks (`data/decks/`) take the shared `EFX-055` cards for their play styles.** Raised and closed 2026-12-01 on the owner's request ("deck cho rồng, rừng, hiệp sĩ, goblin, có thay đổi và bổ sung các lá sau cho phù hợp lối chơi deck ko"), each deck kept at 30 cards. The reasons come from `agent/lessons.md` (5 matches, all played before cards 56-65 existed), so the changes are hypotheses, **unmeasured** in play.

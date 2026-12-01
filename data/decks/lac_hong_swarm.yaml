@@ -1,0 +1,24 @@
+# Phe Lạc Hồng, Con Rồng Cháu Tiên (CRD-020): Âu Cơ's egg sac hatches into Lac Viet Children, Slime leaves
+# a token when it dies, and Lac Lord / Bo Chinh turn every token into ATK. Fifty Up, Fifty Down splits the
+# swarm between a wall and an attack; Kinh Duong Vuong fetches Lac Long Quan, whom one Lạc Hồng monster
+# pays alone. Cuoi passes an attack onto a token. Mercenaries: Slime (more tokens), Blood Resurrection
+# (brings back Lac Long Quan or Au Co), Guardian Veil, Gust.
+name: Lạc Hồng · Con Rồng Cháu Tiên
+cards:
+  - { id: au_co, count: 3 }
+  - { id: lac_lord, count: 3 }
+  - { id: bo_chinh, count: 2 }
+  - { id: lac_viet_warrior, count: 2 }
+  - { id: cuoi, count: 2 }
+  - { id: coconut_boy, count: 2 }
+  - { id: kinh_duong_vuong, count: 2 }
+  - { id: lac_long_quan, count: 1 }
+  - { id: fifty_mountains_fifty_sea, count: 2 }
+  - { id: golden_bamboo, count: 2 }
+  - { id: hundred_knot_bamboo, count: 1 }
+  - { id: promise, count: 2 }
+  # mercenaries
+  - { id: slime, count: 3 }
+  - { id: blood_resurrection, count: 1 }
+  - { id: guardian_veil, count: 1 }
+  - { id: gust, count: 1 }

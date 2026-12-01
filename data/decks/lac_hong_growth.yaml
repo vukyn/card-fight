@@ -1,0 +1,24 @@
+# Phe Lạc Hồng, Phù Đổng (CRD-020): an attacking deck. Thánh Gióng grows +2/+2 every turn, Tre Đằng Ngà
+# gives +5 to a monster with no equip, Ngựa Sắt gives +2 and Bay to the one that should fly over a wall,
+# and Cây Tre Trăm Đốt merges two bodies into one big one. Lang Liêu makes Bánh Chưng; Mai An Tiêm draws on
+# a turn it does not attack; Đền Hùng (+1 DEF) shuffles a dead Lạc Hồng monster back. Mercenaries: Shadow
+# Assassin (5 ATK, Thu hồi), Wayfinding (fetches Đền Hùng), Blood Resurrection, Guardian Veil, Lucky
+# Rummage.
+name: Lạc Hồng · Phù Đổng
+cards:
+  - { id: saint_giong, count: 2 }
+  - { id: lac_viet_warrior, count: 3 }
+  - { id: cuoi, count: 3 }
+  - { id: mai_an_tiem, count: 2 }
+  - { id: lang_lieu, count: 3 }
+  - { id: golden_bamboo, count: 3 }
+  - { id: iron_horse, count: 2 }
+  - { id: hundred_knot_bamboo, count: 2 }
+  - { id: den_hung, count: 1 }
+  - { id: promise, count: 2 }
+  # mercenaries
+  - { id: shadow_assassin, count: 3 }
+  - { id: wayfinding, count: 1 }
+  - { id: blood_resurrection, count: 1 }
+  - { id: guardian_veil, count: 1 }
+  - { id: lucky_rummage, count: 1 }
