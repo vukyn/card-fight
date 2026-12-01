@@ -832,6 +832,26 @@ func TestDescribeTrapEvents(t *testing.T) {
 	}
 }
 
+// TestDescribeWaterEvents: the Mực nước changing reads as a sentence naming the new level and the source (RUL-020).
+func TestDescribeWaterEvents(t *testing.T) {
+	m := defaultMatch(t)
+	tsunami := engine.Card{Name: "Tsunami"}
+	for _, c := range []struct {
+		e    match.Entry
+		want string
+	}{
+		{match.Entry{Event: engine.Event{Type: engine.EvWater, Player: m.Agent, Turn: 5, Card: &tsunami, Amount: 2, Detail: "raise"}}, "lượt 5 · Claude nâng Mực nước lên 2 (Tsunami)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvWater, Player: m.Human, Turn: 5, Card: &tsunami, Amount: 1, Detail: "lower"}}, "lượt 5 · người chơi hạ Mực nước xuống 1 (Tsunami)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvWater, Player: m.Human, Turn: 5, Amount: 0, Detail: "lower"}}, "lượt 5 · người chơi hạ Mực nước xuống 0 (một lá)"},
+		{match.Entry{Event: engine.Event{Type: engine.EvWater, Player: m.Agent, Turn: 6, Amount: 2, Detail: "recede"}}, "lượt 6 · nước rút, Mực nước xuống 2"},
+	} {
+		got, ok := describeEvent(m, c.e)
+		if !ok || got != c.want {
+			t.Errorf("%s: got %q ok=%v, want %q", c.e.Type, got, ok, c.want)
+		}
+	}
+}
+
 // TestDescribeChainEvents: the banter chat reads a chain link as a sentence (RUL-018).
 func TestDescribeChainEvents(t *testing.T) {
 	m := defaultMatch(t)

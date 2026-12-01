@@ -129,6 +129,16 @@ export const MyMain1: Story = {
 	},
 };
 
+/** The Mực nước (RUL-020) is a public marker above the hint row, at level 3 here; the table still fits the viewport. */
+export const WaterRising: Story = {
+	args: { ...fromScenario(main1), view: { ...main1.view, water_level: 3 } },
+	globals: DESKTOP,
+	play: async ({ canvasElement }) => {
+		await expectNoPageScroll();
+		await expect(within(canvasElement).getByRole("img", { name: "Mực nước 3/5" })).toBeInTheDocument();
+	},
+};
+
 /** View mode: the cursor rests on Claude's field on your turn and the table says it only inspects. */
 export const Viewing: Story = {
 	args: {

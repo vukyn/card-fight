@@ -757,6 +757,17 @@
       "text": "Equip only to a Knight monster. The equipped monster has Taunt."
     },
     {
+      "id": "lac_hau",
+      "name": "Lac Hau",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "Raise or lower the Water Level by 1."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "lac_long_quan",
       "name": "Lac Long Quan",
       "effects": [
@@ -1001,6 +1012,21 @@
       "text": ""
     },
     {
+      "id": "son_tinh",
+      "name": "Son Tinh",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Lower the Water Level by 1."
+        },
+        {
+          "trigger": "on_field",
+          "text": "+1 DEF for each Water Level."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "spider_web",
       "name": "Spider Web",
       "effects": [
@@ -1108,6 +1134,17 @@
       "text": ""
     },
     {
+      "id": "thuy_tinh",
+      "name": "Thuy Tinh",
+      "effects": [
+        {
+          "trigger": "turn_start",
+          "text": "Raise the Water Level by 1. Is never Recalled by the Water Level."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "treant",
       "name": "Treant",
       "effects": [
@@ -1117,6 +1154,28 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "tsunami",
+      "name": "Tsunami",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Raise the Water Level by 2. When the Water Level rises, every monster with DEF lower than the Water Level is Recalled."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "van_lang",
+      "name": "Van Lang",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Raise or lower the Water Level by 1."
+        }
+      ],
+      "text": "All Lac Hong monsters on the field get +1 ATK. Once per Turn: raise or lower the Water Level by 1."
     },
     {
       "id": "vine_trap",

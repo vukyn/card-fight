@@ -72,6 +72,8 @@ func TestFactionLoaded(t *testing.T) {
 		// the trap aftermath cards (EFX-070) and the first Cổ Tích cards
 		"spider_web": "tay_du", "brick_house_pig": "fairy_tale", "brick_wall": "fairy_tale", "cursed_spindle": "fairy_tale",
 		"lac_long_quan": "lac_hong", // the card-level sacrifice weight (RUL-019)
+		// the Mực nước cards (RUL-020)
+		"thuy_tinh": "lac_hong", "son_tinh": "lac_hong", "tsunami": "lac_hong", "van_lang": "lac_hong", "lac_hau": "lac_hong",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

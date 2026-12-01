@@ -25,6 +25,7 @@ func (g *Game) enterPhase(next Phase) {
 	if g.phase == PhaseEnd && next == PhaseDraw {
 		g.current = other(g.current)
 		g.turn++
+		g.waterRaised = false
 		g.emit(Event{Player: g.current, Type: EvTurnStart})
 	}
 	g.phase = next
@@ -52,6 +53,8 @@ func (g *Game) enterPhase(next Phase) {
 			// discard (RUL-015); this runs once, on entering End, not on resumeEnd.
 			func(g *Game) { g.continuousUpkeep(cur) },
 			stepCheckpoint,
+			// The water recedes after the upkeep when nothing raised it this turn (RUL-020).
+			(*Game).waterRecede,
 			(*Game).endPhase,
 		)
 	}

@@ -20,6 +20,10 @@ type Game struct {
 	// Reset at the owner's turn start and whenever the zone receives a new card or empties.
 	envUsed [2]bool
 	hp      [2]int
+	// water is the Mực nước (RUL-020), shared by both players, 0..MaxWater.
+	water int
+	// waterRaised marks a raise call this turn; without one the water recedes 1 at the End phase.
+	waterRaised bool
 
 	turn     int
 	current  PlayerID

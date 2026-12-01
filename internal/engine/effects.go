@@ -322,6 +322,14 @@ type EffectAPI interface {
 	// SpellCounter is the count of kind on the owner's own continuous spell named name (the lowest
 	// zone), 0 when absent. Read-only, every hook.
 	SpellCounter(name, kind string) int
+	// Water is the Mực nước level 0..MaxWater (RUL-020); public, read-only, every hook.
+	Water() int
+	// RaiseWater lifts the Mực nước by n (1..MaxWater, clamped) and returns the new level; after a
+	// real rise every unit whose effective DEF is below the level goes back to its owner's hand
+	// (except WaterImmune cards). LowerWater drops it and moves nothing. Both change nothing in a
+	// read-only hook or after game over; a bad n is an error wrapping ErrBadWater.
+	RaiseWater(n int) (int, error)
+	LowerWater(n int) (int, error)
 }
 
 // ActivationGate is implemented by an Effects that can keep a Mỗi lượt (per_turn) activation
@@ -336,6 +344,8 @@ type ActivationGate interface {
 // other unit on its owner's field, tokens included.
 type FieldBonus struct {
 	Self, Others int
+	// SelfDEF is DEF the source unit gives itself (RUL-020), read live like Self; battle uses it.
+	SelfDEF int
 	// Grants are targeted ATK / Bất tử gifts to other units on the owner's field (EFX-056).
 	Grants []AuraGrant
 }
@@ -1433,7 +1443,16 @@ func (g *Game) modsDEF(u *Unit) int {
 // active timed mods, capped at MaxDEF.
 func (g *Game) effectiveDEF(p PlayerID, slot int) int {
 	u := g.fields[p][slot]
-	return min(u.EffectiveDEF()+g.modsDEF(u), MaxDEF)
+	return min(u.EffectiveDEF()+g.modsDEF(u)+g.defAura(p, slot), MaxDEF)
+}
+
+// defAura is the continuous DEF the unit in slot gives itself through its on_field SelfDEF (RUL-020).
+func (g *Game) defAura(p PlayerID, slot int) int {
+	b, ok := g.fieldBonus(p, slot)
+	if !ok {
+		return 0
+	}
+	return max(b.SelfDEF, 0)
 }
 
 // equipped reports whether an equip is attached to p's unit in slot.

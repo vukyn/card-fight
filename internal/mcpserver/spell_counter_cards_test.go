@@ -59,3 +59,37 @@ func TestZoneCountersInAgentView(t *testing.T) {
 		t.Fatalf("Vietnamese text reaches the agent: %s", state)
 	}
 }
+
+// TestWaterLevelInAgentView (RUL-020): the Mực nước is public, so get_state carries top-level
+// water_level for the agent too, in English only.
+func TestWaterLevelInAgentView(t *testing.T) {
+	pool, _, _, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	deck := slices.Repeat([]engine.Card{pool["tsunami"]}, 30)
+	_, cs := readyGame(t, deck, func(g *engine.Game) bool {
+		return handIndexOf(g, "tsunami") >= 0
+	},
+		func(g *engine.Game, do func(engine.PlayerID, string)) {
+			do(0, fmt.Sprintf("cast:%d", handIndexOf(g, "tsunami")))
+		})
+	state, isErr := call(t, cs, "get_state", nil)
+	if isErr {
+		t.Fatalf("get_state: %s", state)
+	}
+	var out struct {
+		View struct {
+			WaterLevel int `json:"water_level"`
+		} `json:"view"`
+	}
+	if err := json.Unmarshal([]byte(state), &out); err != nil {
+		t.Fatal(err)
+	}
+	if out.View.WaterLevel != 2 {
+		t.Fatalf("water_level %d, want 2: %s", out.View.WaterLevel, state)
+	}
+	if strings.Contains(state, "Mực nước") || strings.Contains(state, "Sóng Thần") {
+		t.Fatalf("Vietnamese text reaches the agent: %s", state)
+	}
+}

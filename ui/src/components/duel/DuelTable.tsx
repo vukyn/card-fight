@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { Box, Button, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import { LuSettings } from "react-icons/lu";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView } from "@/types";
-import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, type PhaseButton } from "@/components/board";
+import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, WaterLevel, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion, useSettings } from "@/hooks";
@@ -542,6 +542,7 @@ export function DuelTable({
 					</Flex>
 					{view.chain && view.chain.length > 0 && <ChainStrip chain={view.chain} me={view.you} keywords={keywords} />}
 					<Flex justify="center" align="center" gap="3" minH="7" mt="1.5">
+						<WaterLevel level={view.water_level} />
 						<TableHint
 							viewing={viewing}
 							view={view}

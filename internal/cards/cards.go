@@ -199,6 +199,8 @@ type cardYAML struct {
 	Undying      int            `yaml:"undying"` // Bất tử: battle saves per turn, 1-MaxUndying; 0 = none
 	Recall       bool           `yaml:"recall"`  // Thu hồi
 	Flying       bool           `yaml:"flying"`  // Bay
+	// WaterImmune (RUL-020): a rising Mực nước never recalls the unit; monsters only.
+	WaterImmune bool `yaml:"water_immune"`
 	// NoSpecialSummon: "Chỉ Triệu hồi thường", never Triệu hồi ĐB (RUL-016).
 	NoSpecialSummon bool `yaml:"no_special_summon"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
@@ -705,6 +707,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			card.Undying = c.Undying
 			card.Recall = c.Recall
 			card.Flying = c.Flying
+			card.WaterImmune = c.WaterImmune
 			card.NoSpecialSummon = c.NoSpecialSummon
 			needs, err := parsePresence(f, c.ID, "attack_needs", c.AttackNeeds)
 			if err != nil {
@@ -811,6 +814,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "recall"
 	case c.Flying:
 		bad = "flying"
+	case c.WaterImmune:
+		bad = "water_immune"
 	case c.NoSpecialSummon:
 		bad = "no_special_summon"
 	case c.AttackNeeds != nil:

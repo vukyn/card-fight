@@ -198,6 +198,13 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			if (e.detail === "deck") return line(name, plain(" bị Thu hồi về deck"));
 			if (e.detail === "token") return line(name, plain(" bị Thu hồi và biến mất"));
 			return line(name, plain(" trở về tay"));
+		case "water": {
+			// The Mực nước changed (RUL-020): `player` owns the effect, `amount` is the new level, `card` the source. The recalls it causes log as `return`.
+			// The End-phase drop (detail "recede") has no card and no owner's effect.
+			if (e.detail === "recede") return line(plain(`Nước rút: Mực nước xuống ${e.amount ?? 0}`));
+			const lowered = e.detail === "lower";
+			return line(who, plain(` ${lowered ? "hạ" : "nâng"} Mực nước ${lowered ? "xuống" : "lên"} ${e.amount ?? 0} (`), name, plain(")"));
+		}
 		case "self_destruct": {
 			const id = e.detail ?? "";
 			const label = keywords?.find((keyword) => keyword.id === "self_destruct")?.conditions?.find((condition) => condition.id === id)?.label;
