@@ -214,6 +214,8 @@ type cardYAML struct {
 	SummonByTag string `yaml:"summon_by_tag"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
 	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
+	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down cards are visible.
+	ExposesSets bool `yaml:"exposes_sets"`
 	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Tags        []string        `yaml:"tags"`    // EFX-058: engine.Tags ids; cards only
 	Text        string          `yaml:"text"`    // display text of an equip / environment / continuous spell
@@ -757,6 +759,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, err
 			}
 			card.AttackNeeds = needs
+			card.ExposesSets = c.ExposesSets
 			if faction := strings.TrimSpace(c.Faction); faction != "" {
 				if !engine.ValidFaction(faction) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q faction %q is not a faction", f, c.ID, faction)
@@ -872,6 +875,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "summon_by_tag"
 	case c.AttackNeeds != nil:
 		bad = "attack_needs"
+	case c.ExposesSets:
+		bad = "exposes_sets"
 	}
 	if bad != "" {
 		return false, fmt.Errorf("%s: card %q is a %s and cannot have %s", f, c.ID, kind, bad)

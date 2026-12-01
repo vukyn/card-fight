@@ -175,6 +175,10 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v55 (EFX-063): v54 plus an opp_summon trap's on_trigger may return { reveal_sets = true }
+// (alone): every face-down card of the summoner stays visible to both seats until it leaves its zone,
+// and still fires. ctx.spell_cards() names a face-down card that is visible (exposed or shown).
+
 // Lua API v39 (turn wards): v38 plus a trap may list the two triggers attacked and opp_effect
 // together; its one on_trigger (and optional can_trigger) serves both and ctx.trigger tells which.
 // on_trigger may return ward = "destroy" (the owner's monsters are not destroyed for the rest of
@@ -1793,16 +1797,27 @@ func battleDestroyResult(v lua.LValue) (engine.BattleDestroyResult, error) {
 }
 
 // summonTrapResult reads what an opp_summon trap's on_trigger returned: a table whose only key
-// is summoned, "return", "destroy" or "sleep"; an empty table does nothing.
+// is summoned, "return", "destroy" or "sleep", or (v55, EFX-063) reveal_sets = true; an empty
+// table does nothing.
 func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
-	bad := fmt.Errorf(`must return { summoned = "return" | "destroy" | "sleep" } or {}, got %s`, v.String())
+	bad := fmt.Errorf(`must return { summoned = "return" | "destroy" | "sleep" }, { reveal_sets = true } or {}, got %s`, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.SummonTrapResult{}, bad
 	}
 	var res engine.SummonTrapResult
 	valid := true
+	keys := 0
 	t.ForEach(func(k, val lua.LValue) {
+		keys++
+		if k == lua.LString("reveal_sets") {
+			if val != lua.LTrue {
+				valid = false
+				return
+			}
+			res.Action = engine.SummonTrapRevealSets
+			return
+		}
 		s, isString := val.(lua.LString)
 		if k != lua.LString("summoned") || !isString || (s != engine.SummonTrapReturn && s != engine.SummonTrapDestroy && s != engine.SummonTrapSleep) {
 			valid = false
@@ -1810,7 +1825,7 @@ func summonTrapResult(v lua.LValue) (engine.SummonTrapResult, error) {
 		}
 		res.Action = string(s)
 	})
-	if !valid {
+	if !valid || keys > 1 {
 		return engine.SummonTrapResult{}, bad
 	}
 	return res, nil
