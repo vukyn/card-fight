@@ -939,3 +939,13 @@ func TestDescribeMaterialDestroy(t *testing.T) {
 		t.Errorf("got %q ok=%v, want %q", got, ok, want)
 	}
 }
+
+// TestDescribeGraveToDeck: Hung Temple's move reads as a sentence naming the public card (EFX-066).
+func TestDescribeGraveToDeck(t *testing.T) {
+	m := defaultMatch(t)
+	mai := engine.Card{Name: "Mai An Tiem"}
+	got, ok := describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvGraveToDeck, Player: m.Agent, Turn: 7, Card: &mai}})
+	if want := "lượt 7 · Claude xáo Mai An Tiem từ mộ vào deck"; !ok || got != want {
+		t.Fatalf("got %q ok=%v, want %q", got, ok, want)
+	}
+}

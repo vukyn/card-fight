@@ -119,6 +119,13 @@ function place(effects: BoardEffect[], root: Element, handLength: number): Place
 				if (from && to) placed.push({ kind: "return", owner: effect.owner, from, to, card: effect.card, delay: 0 });
 				break;
 			}
+			case "graveToDeck": {
+				// A graveyard card shuffled into the deck (EFX-066): the Thu hồi flight, from one pile to the other.
+				const from = rect(ANCHOR.pile(effect.owner, "discard"));
+				const to = rect(ANCHOR.pile(effect.owner, "deck"));
+				if (from && to) placed.push({ kind: "return", owner: effect.owner, from, to, card: effect.card, delay: 0 });
+				break;
+			}
 			case "shuffle": {
 				const deck = rect(ANCHOR.pile(effect.owner, "deck"));
 				if (deck) placed.push({ kind: "shuffle", owner: effect.owner, rect: deck, delay: flightsEnd() });

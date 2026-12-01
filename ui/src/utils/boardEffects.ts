@@ -39,6 +39,8 @@ export type BoardEffect =
 	 * the way and carry no card (the opponent's set); your own shows its face, with `handIdx` / `handCount` as for a cast.
 	 */
 	| { kind: "set"; owner: EffectOwner; to: CursorPos; faceDown: boolean; card?: Card; handIdx?: number; handCount?: number }
+	/** A graveyard card an effect shuffled into its owner's deck (EFX-066): it flies from the graveyard pile to the deck pile, face up. */
+	| { kind: "graveToDeck"; owner: EffectOwner; card: Card }
 	/** The owner's deck was shuffled (match start, or a card taken from the deck by an effect). */
 	| { kind: "shuffle"; owner: EffectOwner }
 	/** Bất tử kept the unit in slot `at`: its shield flashes, or breaks when that was the last save (FieldZone, not EffectsLayer). */
@@ -139,6 +141,9 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				// A searched card flies into the hand like a draw, face up for both: the event shows it (EFX-055).
 				// It lands at a random place, like a Thu hồi return: `hand_idx`, sent only to its owner (EFX-021).
 				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx });
+				break;
+			case "grave_to_deck":
+				if (entry.card) effects.push({ kind: "graveToDeck", owner, card: entry.card });
 				break;
 			case "shuffle":
 				effects.push({ kind: "shuffle", owner });

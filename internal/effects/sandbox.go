@@ -1021,6 +1021,8 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	searchAllowed := engine.SearchTrigger(trigger)
 	ctx.RawSetString("mill", deckMove("mill", trigger == cards.TriggerCast, "a cast decision", api.Mill))
 	ctx.RawSetString("search", deckMove("search", searchAllowed, "a cast, destroyed, graveyard, summoned or per_turn decision", api.Search))
+	// grave_to_deck(id) (v53, EFX-066): an own graveyard monster shuffled into the deck; per_turn only.
+	ctx.RawSetString("grave_to_deck", deckMove("grave_to_deck", trigger == cards.TriggerPerTurn, "a per_turn decision", api.GraveToDeck))
 	// create_card(id) (v46, EFX-065): a Created copy of a pool card into the owner's hand, where draw is allowed.
 	ctx.RawSetString("create_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "create_card(id)", 1)

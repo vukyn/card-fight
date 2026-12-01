@@ -69,6 +69,7 @@ type recAPI struct {
 	deckFilters   []engine.DeckFilter   // DeckCards calls' filters (EFX-058)
 	milled        []string              // Mill calls
 	searched      []string              // Search calls
+	toDeck        []string              // GraveToDeck calls (EFX-066)
 	created       []string              // CreateInHand calls (EFX-065)
 	deckErr       error                 // Mill's and Search's error, when set
 	deckCount     int                   // DeckCount's answer (v33)
@@ -316,6 +317,11 @@ func (a *recAPI) DeckCards(kind string, filter engine.DeckFilter) []engine.Card 
 
 func (a *recAPI) Mill(id string) error {
 	a.milled = append(a.milled, id)
+	return a.deckErr
+}
+
+func (a *recAPI) GraveToDeck(id string) error {
+	a.toDeck = append(a.toDeck, id)
 	return a.deckErr
 }
 

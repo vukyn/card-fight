@@ -135,7 +135,7 @@ first: those are where repeats were found.
 | Khiêu khích, Mỗi lượt: lower the water level 1, Trên sân: +1 DEF per level (`self_def`) | Son Tinh / Sơn Tinh | Lạc Hồng | shipped (`RUL-020`) |
 | instant: raise the water level 2; the rise recalls every monster with DEF below the level | Tsunami / Sóng Thần | Lạc Hồng | shipped (`RUL-020`) |
 | Khi được Triệu hồi thường: raise or lower the water level 1 | Lac Hau / Lạc Hầu | Lạc Hồng | shipped (`RUL-020`) |
-| +1 DEF, Mỗi lượt: shuffle a graveyard monster into the deck, heal 2 | Hung Temple / Đền Hùng | Lạc Hồng | planned `CRD-010` |
+| +1 DEF (environment `def`), Mỗi lượt: shuffle a Lạc Hồng graveyard monster into the deck (a public pick, no skip; `ctx.grave_to_deck`), then heal 2 | Hung Temple / Đền Hùng | Lạc Hồng | shipped (`EFX-066`) |
 | +1 ATK, Mỗi lượt: a token | Heavenly Palace / Thiên Đình | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, the opponent's turn start (`opp_turn_start`): 1 damage to them | Flaming Mountains / Hoả Diệm Sơn | Tây Du | shipped (`EFX-071`) |

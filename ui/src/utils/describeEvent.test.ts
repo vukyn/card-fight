@@ -82,6 +82,8 @@ describe("describeEvent", () => {
 		["mill (EFX-055)", ev({ type: "mill", player: 1, card: slime }), 0, "Claude đưa Slime từ deck xuống mộ"],
 		["reveal mine (EFX-055)", ev({ type: "reveal", player: 0, card: slime, detail: "0" }), 0, "Bạn lật lá đầu deck: Slime"],
 		["reveal theirs (EFX-055)", ev({ type: "reveal", player: 1, card: slime, detail: "1" }), 0, "Claude lật lá đầu deck: Slime"],
+		["grave to deck, mine (EFX-066)", ev({ type: "grave_to_deck", player: 0, card: slime }), 0, "Bạn xáo Slime từ mộ vào deck"],
+		["grave to deck, theirs (EFX-066)", ev({ type: "grave_to_deck", player: 1, card: slime }), 0, "Claude xáo Slime từ mộ vào deck"],
 		["search (EFX-055)", ev({ type: "search", player: 0, card: slime }), 0, "Bạn lấy Slime từ deck lên tay"],
 		["create (EFX-065)", ev({ type: "create", player: 0, card: slime }), 0, "Bạn tạo 1 lá Slime trên tay"],
 		["water rises, mine (RUL-020)", ev({ type: "water", player: 0, card: slime, amount: 2, detail: "raise" }), 0, "Bạn nâng Mực nước lên 2 (Slime)"],

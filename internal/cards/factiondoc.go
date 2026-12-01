@@ -217,9 +217,9 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 		}
 		parts = append(parts, fmt.Sprintf("%s (%s).", keywordLabel("self_destruct"), strings.Join(labels, ", ")))
 	}
-	// An environment's rules text (with its ATK bonus) is replaced by its effects, so the bonus is
-	// printed on its own, as the UI does (CRD-016).
-	if card.Spell == engine.SpellEnvironment && card.Environment.ATK > 0 && len(card.Effects) > 0 {
+	// An environment's rules text (with its ATK / DEF bonus) is replaced by its effects, so the bonus
+	// is printed on its own, as the UI does (CRD-016, EFX-066).
+	if env := card.Environment; card.Spell == engine.SpellEnvironment && (env.ATK > 0 || env.DEF > 0) && len(card.Effects) > 0 {
 		target := "mọi quái"
 		if card.Environment.Faction != "" {
 			target = "quái Phe " + card.Environment.Faction
@@ -229,7 +229,7 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 				}
 			}
 		}
-		parts = append(parts, fmt.Sprintf("+%d ATK cho %s.", card.Environment.ATK, target))
+		parts = append(parts, envBonusText(env)+" cho "+target+".")
 	}
 	for i, effect := range card.Effects {
 		text := effect.Text
@@ -318,4 +318,16 @@ func UpdateFactionDoc(existing []byte, doc FactionDoc) []byte {
 		}
 	}
 	return append([]byte(doc.Block+"\n\n"), existing...)
+}
+
+// envBonusText is an environment's stat bonus in words: "+1 ATK", "+1 DEF" or "+1 ATK, +1 DEF".
+func envBonusText(env engine.EnvStats) string {
+	var stats []string
+	if env.ATK > 0 {
+		stats = append(stats, fmt.Sprintf("+%d ATK", env.ATK))
+	}
+	if env.DEF > 0 {
+		stats = append(stats, fmt.Sprintf("+%d DEF", env.DEF))
+	}
+	return strings.Join(stats, ", ")
 }

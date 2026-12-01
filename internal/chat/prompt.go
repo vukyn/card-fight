@@ -109,6 +109,10 @@ func describeEvent(m *match.Match, e match.Entry) (string, bool) {
 		}
 		return fmt.Sprintf("lượt %d · %s %s Mực nước %s %d (%s)", e.Turn, who(m, e.Player), verb, direction, e.Amount, name), true
 	}
+	// A graveyard card shuffled back into its owner's deck (EFX-066) is public: the graveyard is.
+	if e.Type == engine.EvGraveToDeck && e.Card != nil {
+		return fmt.Sprintf("lượt %d · %s xáo %s từ mộ vào deck", e.Turn, who(m, e.Player), neutralise(e.Card.Name)), true
+	}
 	// A steal (RUL-021) is public: the owner took a named card from the controller's hand.
 	if e.Type == engine.EvSteal && e.Card != nil {
 		line := fmt.Sprintf("lượt %d · %s lấy %s từ tay %s", e.Turn, who(m, e.Player), neutralise(e.Card.Name), who(m, 1-e.Player))

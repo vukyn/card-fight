@@ -52,6 +52,22 @@ describe("rulesLines", () => {
 		expect(rulesLines(village, KEYWORDS, FACTIONS)).toEqual(["Mỗi lượt: rút 1 lá."]);
 	});
 
+	it("shows an environment's DEF bonus beside its effect, alone or with ATK (EFX-066)", () => {
+		const temple: Card = {
+			id: "den_hung",
+			name: "Hung Temple",
+			atk: 0,
+			def: 0,
+			type: "spell",
+			spell: "environment",
+			environment: { atk: 0, def: 1, faction: "lac_hong" },
+			text: "+1 DEF cho quái Phe Lạc Hồng. Mỗi lượt: hồi 2 HP.",
+			effects: [{ trigger: "per_turn", text: "hồi 2 HP." }],
+		};
+		expect(rulesLines(temple, KEYWORDS, FACTIONS)).toEqual(["+1 DEF cho quái Phe Lạc Hồng.", "Mỗi lượt: hồi 2 HP."]);
+		expect(rulesLines({ ...temple, environment: { atk: 2, def: 1 } }, KEYWORDS, FACTIONS)[0]).toBe("+2 ATK, +1 DEF cho mọi quái.");
+	});
+
 	it("gives cost, self-destruct and effect lines in order", () => {
 		expect(rulesLines(full, KEYWORDS)).toEqual([
 			"Hiến tế (2) · Trả máu (3)",

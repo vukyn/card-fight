@@ -254,6 +254,7 @@ type equipBonusYAML struct {
 
 type envYAML struct {
 	ATK             *int                 `yaml:"atk"`
+	DEF             *int                 `yaml:"def"`
 	Faction         *string              `yaml:"faction"`
 	SacrificeWeight *sacrificeWeightYAML `yaml:"sacrifice_weight"`
 }
@@ -958,12 +959,22 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		}
 		return nil
 	}
-	// An environment with effects may leave out its ATK bonus; without effects it needs one.
-	if c.Effects == nil && (c.Environment == nil || c.Environment.ATK == nil) {
-		return fmt.Errorf("%s: card %q is an environment spell and needs environment: {atk}", f, c.ID)
+	// An environment with effects may leave out its environment block; without effects it needs
+	// one, and a block always gives ATK or DEF (EFX-066).
+	if c.Effects == nil && c.Environment == nil {
+		return fmt.Errorf("%s: card %q is an environment spell and needs environment: {atk and/or def}", f, c.ID)
 	}
 	if c.Environment == nil {
 		return nil
+	}
+	if c.Environment.ATK == nil && c.Environment.DEF == nil {
+		return fmt.Errorf("%s: card %q environment needs atk and/or def", f, c.ID)
+	}
+	if c.Environment.DEF != nil {
+		if v := *c.Environment.DEF; v < 1 || v > maxEffect {
+			return fmt.Errorf("%s: card %q environment.def %d out of range 1-%d", f, c.ID, v, maxEffect)
+		}
+		card.Environment.DEF = *c.Environment.DEF
 	}
 	if c.Environment.ATK != nil {
 		if v := *c.Environment.ATK; v < 1 || v > maxEffect {
