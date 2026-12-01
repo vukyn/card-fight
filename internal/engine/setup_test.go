@@ -100,8 +100,9 @@ func TestOrderFirst(t *testing.T) {
 	if _, err := g.Apply(w, "order:first"); err != nil {
 		t.Fatal(err)
 	}
-	if g.Current() != w || g.Turn() != 1 || g.Phase() != PhaseMain1 {
-		t.Fatalf("current=%d turn=%d phase=%q", g.Current(), g.Turn(), g.Phase())
+	// The deal opens the opening step (RUL-027); turn 1 starts once both kept.
+	if g.Current() != w || g.Turn() != 1 || g.Phase() != PhaseSetup || !g.opening {
+		t.Fatalf("current=%d turn=%d phase=%q opening=%v", g.Current(), g.Turn(), g.Phase(), g.opening)
 	}
 	if len(g.hands[0]) != 4 || len(g.hands[1]) != 4 {
 		t.Fatalf("hands %d/%d", len(g.hands[0]), len(g.hands[1]))
@@ -123,8 +124,16 @@ func TestOrderFirst(t *testing.T) {
 	if !slices.Equal(drawers, []PlayerID{w, other(w), w, other(w), w, other(w), w, other(w)}) {
 		t.Fatalf("deal order %v", drawers)
 	}
-	if evs[10].Type != EvTurnStart || evs[10].Player != w {
-		t.Fatalf("turn_start %+v", evs[10])
+	if len(evs) != 10 {
+		t.Fatalf("order emitted %d events, want 10 (no turn_start before the opening step)", len(evs))
+	}
+	mustApply(t, g, w, "keep")
+	evs = mustApply(t, g, other(w), "keep")
+	if evs[1].Type != EvTurnStart || evs[1].Player != w {
+		t.Fatalf("turn_start %+v", evs[1])
+	}
+	if g.Phase() != PhaseMain1 {
+		t.Fatalf("phase=%q", g.Phase())
 	}
 }
 
@@ -134,6 +143,8 @@ func TestOrderSecond(t *testing.T) {
 	if _, err := g.Apply(w, "order:second"); err != nil {
 		t.Fatal(err)
 	}
+	mustApply(t, g, 0, "keep")
+	mustApply(t, g, 1, "keep")
 	if g.Current() != other(w) || g.Turn() != 1 || g.Phase() != PhaseMain1 {
 		t.Fatalf("current=%d turn=%d phase=%q", g.Current(), g.Turn(), g.Phase())
 	}

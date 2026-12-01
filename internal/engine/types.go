@@ -574,6 +574,16 @@ const (
 	EvNegate       EventType = "negate"        // a link was negated and resolved as nothing (RUL-018); Player its controller, Card, Link its depth
 )
 
+// Opening step events (RUL-027).
+const (
+	// EvOpeningChoice: a player answered the opening redraw. No detail: the answer stays hidden
+	// until both have answered.
+	EvOpeningChoice EventType = "opening_choice"
+	// EvRedraw: the opening step resolved a player's redraw (whole hand shuffled back into the
+	// deck, the same count drawn). No cards; the draws are draw events.
+	EvRedraw EventType = "redraw"
+)
+
 // ChoiceOption is one answer to a pending decision.
 type ChoiceOption struct {
 	ID    string `json:"id"`

@@ -13,12 +13,18 @@ func deckOf(n int, atk, def int) []Card {
 	return d
 }
 
-// started plays order:first for the toss winner, so the game is dealt and in turn 1 with the
-// same first player and hands a seed gave before the setup phase existed.
+// started plays order:first for the toss winner, then keep for both players (RUL-027), so the
+// game is dealt and in turn 1 with the same first player and hands a seed gave before the setup
+// phase existed.
 func started(t *testing.T, g *Game) *Game {
 	t.Helper()
 	if _, err := g.Apply(g.Actor(), "order:first"); err != nil {
 		t.Fatal(err)
+	}
+	for _, p := range []PlayerID{g.Current(), other(g.Current())} {
+		if _, err := g.Apply(p, "keep"); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return g
 }
