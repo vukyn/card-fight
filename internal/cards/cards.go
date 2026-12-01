@@ -271,6 +271,14 @@ type costYAML struct {
 	SacrificeMatch *presenceYAML `yaml:"sacrifice_match"`
 	// SacrificeAll names each sacrificed monster (RUL-016); replaces sacrifice / sacrifice_match.
 	SacrificeAll []presenceYAML `yaml:"sacrifice_all"`
+	// SacrificeWeight makes matching own monsters count more toward this card's sacrifice (RUL-019).
+	SacrificeWeight *costWeightYAML `yaml:"sacrifice_weight"`
+}
+
+// costWeightYAML is a cost's `sacrifice_weight: {name | contains | faction, weight}`.
+type costWeightYAML struct {
+	presenceYAML `yaml:",inline"`
+	Weight       *int `yaml:"weight"`
 }
 
 // presenceYAML: exactly one of name / contains, 1-maxPresenceText characters after trimming.
@@ -320,6 +328,26 @@ func parsePresence(file, id, field string, pr *presenceYAML) (*engine.Presence, 
 		return &engine.Presence{Name: text}, nil
 	}
 	return &engine.Presence{Contains: text}, nil
+}
+
+// parseCostWeight validates a cost's sacrifice_weight (RUL-019): it needs a sacrifice of at
+// least 2, never goes with sacrifice_match or sacrifice_all, takes one presence-shaped match and
+// a weight of 2-engine.MaxSacrificeWeight.
+func parseCostWeight(file, id string, cost *costYAML, sw *costWeightYAML) (*engine.MatchWeight, error) {
+	if cost.SacrificeMatch != nil || cost.SacrificeAll != nil {
+		return nil, fmt.Errorf("%s: card %q cost.sacrifice_weight cannot go with cost.sacrifice_match or cost.sacrifice_all", file, id)
+	}
+	if cost.Sacrifice == nil || *cost.Sacrifice < 2 {
+		return nil, fmt.Errorf("%s: card %q cost.sacrifice_weight needs cost.sacrifice of at least 2", file, id)
+	}
+	if sw.Weight == nil || *sw.Weight < 2 || *sw.Weight > engine.MaxSacrificeWeight {
+		return nil, fmt.Errorf("%s: card %q cost.sacrifice_weight.weight must be 2-%d", file, id, engine.MaxSacrificeWeight)
+	}
+	match, err := parsePresence(file, id, "cost.sacrifice_weight", &sw.presenceYAML)
+	if err != nil {
+		return nil, err
+	}
+	return &engine.MatchWeight{Match: *match, Weight: *sw.Weight}, nil
 }
 
 // Cost ranges: sacrifice 1-maxCostSacrifice, hp 1-maxStat.
@@ -620,6 +648,13 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 						return nil, nil, nil, fmt.Errorf("%s: card %q cost.sacrifice %d out of range 1-%d", f, c.ID, *v, maxCostSacrifice)
 					}
 					card.Cost.Sacrifice = *v
+				}
+				if sw := c.Cost.SacrificeWeight; sw != nil {
+					mw, err := parseCostWeight(f, c.ID, c.Cost, sw)
+					if err != nil {
+						return nil, nil, nil, err
+					}
+					card.Cost.SacrificeWeight = mw
 				}
 				if v := c.Cost.HP; v != nil {
 					if *v < 1 || *v > maxStat {

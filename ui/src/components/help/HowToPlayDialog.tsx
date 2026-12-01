@@ -447,6 +447,9 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 							<b>Hiến tế</b>: chọn đúng số quái của bạn trên field, kể cả token. <b>Hiến tế (1 &quot;XXX&quot;)</b> chỉ nhận quái đúng tên XXX; <b>Hiến tế (1 tên có &quot;XXX&quot;)</b> chỉ nhận quái có tên chứa XXX; <b>Hiến tế (1 Phe X)</b> chỉ nhận quái thuộc Phe X (token không tính). Lá mới được vào cả ô vừa được giải phóng. Quái bị hiến tế vào mộ của người sở hữu nó và chỉ kích hoạt <b>Xuống mộ</b>, không kích hoạt <b>Bị phá</b>. Một lá Môi trường có thể làm một quái tính là 2 vật hiến tế: dưới <b>Dragon Sanctuary</b> của bạn, mỗi Dragon Egg của bạn tính là 2 (một Egg trả đủ Hiến tế 2; trả Hiến tế 1 thì phần thừa mất). Chỉ chọn được bộ vừa đủ: bỏ bất kỳ quái nào ra là thiếu.
 						</>,
 						<>
+							<b>Hiến tế (N; quái X tính 2)</b>: chính lá này cho quái khớp X của bạn (không tính token) tính là 2 vật hiến tế, chỉ khi trả giá của lá này. <b>Lac Long Quan</b>: Hiến tế (2; quái Phe Lạc Hồng tính 2), nên một quái Phe Lạc Hồng trả đủ một mình, hoặc hai quái bất kỳ. Nếu Môi trường cũng làm quái đó tính 2, lấy số lớn hơn (không nhân lên). Vẫn chỉ chọn được bộ vừa đủ: một quái Phe Lạc Hồng cùng một quái khác là thừa, không chọn được.
+						</>,
+						<>
 							<b>Hiến tế (1 &quot;A&quot; + 1 &quot;B&quot;)</b>: phải hiến tế mỗi yêu cầu một quái khác nhau khớp đúng yêu cầu đó (Knight Commander: 1 Elite Swordsman và 1 Dark Knight). Ở loại giá này, quái tính 2 vật hiến tế vẫn chỉ trả được một yêu cầu.
 						</>,
 						<>

@@ -975,6 +975,28 @@ cards:
         image: cursed_spindle.webp
       - style: fullart
         image: cursed_spindle.webp
+  - id: lac_long_quan
+    no: 48
+    name: Lac Long Quan
+    name_vi: Lạc Long Quân
+    atk: 8
+    def: 7
+    rarity: legendary
+    faction: lac_hong
+    cost: { sacrifice: 2, sacrifice_weight: { faction: lac_hong, weight: 2 } }
+    effects:
+      script: lac_long_quan.lua
+      list:
+        - trigger: on_field
+          text: "Mọi quái Phe Lạc Hồng khác trên sân của bạn +1 ATK."
+          text_en: "Every other Lac Hong faction monster on your field gets +1 ATK."
+    printings:
+      - style: normal
+        image: lac_long_quan.webp
+      - style: foil
+        image: lac_long_quan.webp
+      - style: fullart
+        image: lac_long_quan.webp
 tokens:
   # Lạc Hồng tokens (declared ahead of their sources, CRD-010): Bọc Trăm Trứng comes from Âu Cơ and
   # hatches into Con Lạc Việt (EFX-057), Ngọc Trai from Mị Châu. No card summons them yet;

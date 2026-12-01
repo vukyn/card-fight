@@ -203,6 +203,16 @@ type Cost struct {
 	// never set together with SacrificeMatch. Sacrifice weights (RUL-014) do not apply. A pointer
 	// keeps Cost comparable; read it through Requirements.
 	SacrificeAll *[]Presence `json:"sacrifice_all,omitempty"`
+	// SacrificeWeight makes the summoner's own monsters it matches (never a token) count more
+	// than 1 toward this card's Sacrifice only (RUL-019); never set with SacrificeMatch or
+	// SacrificeAll. A pointer keeps Cost comparable.
+	SacrificeWeight *MatchWeight `json:"sacrifice_weight,omitempty"`
+}
+
+// MatchWeight is the weight a monster matching Match counts toward one Hiến tế cost.
+type MatchWeight struct {
+	Match  Presence `json:"match"`
+	Weight int      `json:"weight"`
 }
 
 // Requirements is SacrificeAll's list, nil when the cost has none.

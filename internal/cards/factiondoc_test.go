@@ -112,3 +112,20 @@ func TestFactionDocEnvironmentATKLine(t *testing.T) {
 		t.Fatalf("text-only env cell = %q", got)
 	}
 }
+
+// TestFactionDocCostSacrificeWeight: a card-level sacrifice weight (RUL-019) reads after the count.
+func TestFactionDocCostSacrificeWeight(t *testing.T) {
+	for _, c := range []struct {
+		match engine.Presence
+		want  string
+	}{
+		{engine.Presence{Faction: "lac_hong"}, "Hiến tế 2 (quái Phe Lạc Hồng tính 2)"},
+		{engine.Presence{Name: "X"}, `Hiến tế 2 (quái "X" tính 2)`},
+		{engine.Presence{Contains: "X"}, `Hiến tế 2 (quái tên có "X" tính 2)`},
+	} {
+		cost := engine.Cost{Sacrifice: 2, SacrificeWeight: &engine.MatchWeight{Match: c.match, Weight: 2}}
+		if got := factionDocCost(cost); got != c.want {
+			t.Errorf("cost %+v = %q, want %q", c.match, got, c.want)
+		}
+	}
+}

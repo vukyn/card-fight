@@ -129,6 +129,10 @@ describe("localizeCard", () => {
 		expect(localizeCard(card, ctx("vi", "vi")).cost?.sacrifice_all).toEqual([{ name: "Nữ Hoàng Goblin" }, { contains: "Goblin" }]);
 		const match: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 1, def: 1, cost: { sacrifice: 1, sacrifice_match: { name: "Wolf Pup" } } };
 		expect(localizeCard(match, ctx("vi", "vi")).cost?.sacrifice_match).toEqual({ name: "Sói Con" });
+		const weighted: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 1, def: 1, cost: { sacrifice: 2, sacrifice_weight: { match: { name: "Wolf Pup" }, weight: 2 } } };
+		expect(localizeCard(weighted, ctx("vi", "vi")).cost?.sacrifice_weight).toEqual({ match: { name: "Sói Con" }, weight: 2 });
+		const byFaction: Card = { ...weighted, cost: { sacrifice: 2, sacrifice_weight: { match: { faction: "lac_hong" }, weight: 2 } } };
+		expect(localizeCard(byFaction, ctx("vi", "vi")).cost).toBe(byFaction.cost);
 	});
 });
 

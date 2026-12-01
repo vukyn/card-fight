@@ -757,6 +757,17 @@
       "text": "Equip only to a Knight monster. The equipped monster has Taunt."
     },
     {
+      "id": "lac_long_quan",
+      "name": "Lac Long Quan",
+      "effects": [
+        {
+          "trigger": "on_field",
+          "text": "Every other Lac Hong faction monster on your field gets +1 ATK."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "lac_lord",
       "name": "Lac Lord",
       "effects": [

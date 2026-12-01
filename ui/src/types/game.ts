@@ -26,6 +26,8 @@ export interface Card {
     sacrifice_match?: { name?: string; contains?: string; faction?: string };
     /** One requirement per sacrificed monster, each filled by a distinct unit (RUL-016); `sacrifice` is then its length. */
     sacrifice_all?: { name?: string; contains?: string; faction?: string }[];
+    /** An own monster that `match` names (never a token) counts `weight` toward this card's `sacrifice` only (RUL-019). */
+    sacrifice_weight?: { match: { name?: string; contains?: string; faction?: string }; weight: number };
     hp?: number;
     presence?: { name?: string; contains?: string; faction?: string };
   };

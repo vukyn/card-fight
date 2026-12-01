@@ -164,6 +164,8 @@ func factionDocCost(cost engine.Cost) string {
 		parts = append(parts, keywordLabel("sacrifice")+" ("+strings.Join(items, " + ")+")")
 	case cost.Sacrifice > 0 && cost.SacrificeMatch != nil:
 		parts = append(parts, fmt.Sprintf("%s (%d %s)", keywordLabel("sacrifice"), cost.Sacrifice, presenceText(*cost.SacrificeMatch)))
+	case cost.Sacrifice > 0 && cost.SacrificeWeight != nil:
+		parts = append(parts, fmt.Sprintf("%s %d (quái %s tính %d)", keywordLabel("sacrifice"), cost.Sacrifice, presenceText(cost.SacrificeWeight.Match), cost.SacrificeWeight.Weight))
 	case cost.Sacrifice > 0:
 		parts = append(parts, fmt.Sprintf("%s %d", keywordLabel("sacrifice"), cost.Sacrifice))
 	}

@@ -257,7 +257,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 				}
 			}
 		}
-		sets := g.sacrificeSets(p, candidates, c.Cost.Sacrifice)
+		sets := g.sacrificeSets(p, candidates, c)
 		if reqs := c.Cost.Requirements(); len(reqs) > 0 {
 			sets = nil
 			for _, set := range combinations(candidates, len(reqs)) {
@@ -290,24 +290,33 @@ func (g *Game) summonActions(p PlayerID) []Action {
 	return acts
 }
 
-// sacrificeWeight is how many sacrifices p's unit in slot counts toward a Hiến tế cost: the
-// Weight of p's own environment when its SacrificeWeight names the unit's card (never a token),
-// else 1 (RUL-014).
-func (g *Game) sacrificeWeight(p PlayerID, slot int) int {
+// sacrificeWeight is how many sacrifices p's unit in slot counts toward card's Hiến tế cost:
+// the larger of the Weight of p's own environment when its SacrificeWeight names the unit's
+// card (RUL-014) and card's own SacrificeWeight when its Match matches the unit (RUL-019),
+// else 1. A token always counts 1.
+func (g *Game) sacrificeWeight(p PlayerID, slot int, card Card) int {
 	u := g.fields[p][slot]
-	if env := g.envs[p]; env != nil && u != nil && !u.Card.Token {
+	if u == nil || u.Card.Token {
+		return 1
+	}
+	w := 1
+	if env := g.envs[p]; env != nil {
 		if sw := env.Environment.SacrificeWeight; sw.Weight > 1 && sw.ID == u.Card.ID {
-			return sw.Weight
+			w = sw.Weight
 		}
 	}
-	return 1
+	if cw := card.Cost.SacrificeWeight; cw != nil && cw.Weight > w && cw.Match.Matches(u.Card) {
+		w = cw.Weight
+	}
+	return min(w, MaxSacrificeWeight)
 }
 
-// sacrificeSets lists the sets of candidate slots that pay a Hiến tế cost of n: total weight
+// sacrificeSets lists the sets of candidate slots that pay card's Hiến tế cost n: total weight
 // >= n with no spare unit (dropping any one leaves less than n), so a weight-2 unit may pay
 // a cost of 1 alone and the listing never grows past the minimal sets. Order: by size, then
 // lexicographic; with every weight 1 it is exactly combinations(candidates, n).
-func (g *Game) sacrificeSets(p PlayerID, candidates []int, n int) [][]int {
+func (g *Game) sacrificeSets(p PlayerID, candidates []int, card Card) [][]int {
+	n := card.Cost.Sacrifice
 	if n <= 0 {
 		return [][]int{nil}
 	}
@@ -316,7 +325,7 @@ func (g *Game) sacrificeSets(p PlayerID, candidates []int, n int) [][]int {
 		for _, set := range combinations(candidates, k) {
 			total, least := 0, MaxSacrificeWeight
 			for _, s := range set {
-				w := g.sacrificeWeight(p, s)
+				w := g.sacrificeWeight(p, s, card)
 				total += w
 				least = min(least, w)
 			}

@@ -127,6 +127,20 @@ export const NamedSacrificeNoSpecial: Story = {
 	},
 };
 
+/** A card-level sacrifice weight (RUL-019): only "Hiến tế" sits in the chip, the weight wraps after it. */
+export const WeightedSacrifice: Story = {
+	args: {
+		factions: FACTIONS,
+		card: { ...base, cost: { sacrifice: 2, sacrifice_weight: { match: { faction: "lac_hong" }, weight: 2 } } },
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement).toHaveTextContent("Hiến tế (2; quái Phe Lạc Hồng tính 2)");
+		await userEvent.hover(canvas.getByText("Hiến tế"));
+		await waitFor(() => expect(screen.getByText(explain("sacrifice"))).toBeVisible());
+	},
+};
+
 export const TauntOnDarkPanel: Story = {
 	...Taunt,
 	render: (args) => (

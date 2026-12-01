@@ -131,6 +131,20 @@ describe("rulesLines", () => {
 		expect(hasRules({ ...vanilla, no_special_summon: true })).toBe(true);
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_all: [{ faction: "knight" }] } }, KEYWORDS, FACTIONS)).toEqual(["Hiến tế (1 Phe Hiệp sĩ)"]);
 	});
+	it("prints a card-level sacrifice weight (RUL-019)", () => {
+		const weighted = (match: { name?: string; contains?: string; faction?: string }): Card => ({
+			...vanilla,
+			cost: { sacrifice: 2, sacrifice_weight: { match, weight: 2 } },
+		});
+		expect(rulesLines(weighted({ faction: "lac_hong" }), KEYWORDS, FACTIONS)).toEqual(["Hiến tế (2; quái Phe Lạc Hồng tính 2)"]);
+		expect(rulesLines(weighted({ name: "X" }), KEYWORDS)).toEqual(['Hiến tế (2; quái "X" tính 2)']);
+		expect(rulesLines(weighted({ contains: "X" }), undefined)).toEqual(['Hiến tế (2; quái tên có "X" tính 2)']);
+		const english = KEYWORDS.map((keyword) => (keyword.id === "sacrifice" ? { ...keyword, label: "Sacrifice" } : keyword));
+		const factionsEN = FACTIONS.map((faction) => (faction.id === "lac_hong" ? { ...faction, label: "Lac Hong" } : faction));
+		expect(rulesLines(weighted({ faction: "lac_hong" }), english, factionsEN)).toEqual(["Sacrifice (2; a Lac Hong faction monster counts 2)"]);
+		expect(rulesLines(weighted({ name: "X" }), english)).toEqual(['Sacrifice (2; a "X" monster counts 2)']);
+		expect(rulesLines(weighted({ contains: "X" }), english)).toEqual(['Sacrifice (2; a monster with "X" in its name counts 2)']);
+	});
 	it("prints an attack condition chip (EFX-072)", () => {
 		expect(flagLines({ ...vanilla, attack_needs: { name: "Prince Charming" } }, undefined)).toEqual([
 			{ id: "attack_needs", text: 'Chỉ tấn công khi có "Prince Charming" trên sân của bạn' },
