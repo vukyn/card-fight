@@ -9,7 +9,8 @@ Basic tips (written from the rules; lessons from real games are in the "Lessons"
 - **Defense for high-DEF cards** when the opponent has a card whose ATK beats that card's ATK: in Defense, an attacker with ATK < DEF loses HP itself and your card survives.
   But a Defense card is still destroyed if the opponent's ATK > its DEF.
 - **Work out every attack first**: `diff = your ATK − (DEF if the target is in Defense, otherwise ATK)`.
-  - `diff > 0`: the opponent loses `diff` HP and the target is destroyed — good.
+  - `diff > 0` against an Attack target: the opponent loses `diff` HP and the target is destroyed — good.
+  - `diff > 0` against a Defense target: the target is destroyed but its owner loses **no** HP (a Defense monster only dies, it does not pass damage on) — so attacking Defense monsters is about clearing the way, not damage.
   - `diff < 0`: you lose `−diff` HP; if the target is in Attack, your card is destroyed too — **do not attack when your stats lose**.
   - Both in Attack with equal ATK: both are destroyed — only worth it when the opponent's card is worth more than yours.
   - `diff = 0` against a Defense target: the attack is wasted but you lose nothing.

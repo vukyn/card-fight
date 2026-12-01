@@ -128,7 +128,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 **Bất tử:**
 - Every battle destroy in `resolveAttack` goes through `battleDestroy`. While `Unit.UndyingUsed < Card.Undying`, the unit stays, `UndyingUsed` goes up by one, and the engine logs `protect` (player = owner, card, slot) instead of `destroy`.
-- HP damage still applies, and the attacker's Tiêu diệt does not fire on a saved defender.
+- HP damage still applies (except when the saved defender is in Defense: a win over a Defense monster deals none, `RUL-026`), and the attacker's Tiêu diệt does not fire on a saved defender.
 - `undying_used` resets for both seats at every turn start (`drawPhase`).
 - Self-destruct, sacrifice and effect destroys are never stopped.
 

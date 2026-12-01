@@ -10,7 +10,7 @@ is English too; card names are their English names.
 
 ## Game rules
 - 2 players. Starting HP **{{.StartHP}}**.
-{{if .TurnSeconds}}- You have {{.TurnSeconds}} seconds for each of your turns (including choosing `order:*` after winning the coin toss) and {{.TurnSeconds}} seconds for each decision you must answer in the opponent's turn. When time runs out the server plays for you: it answers the open decision (Skip if there is one, otherwise the first option); with no decision it ends your turn (in the End phase it discards the first card; when choosing the order it picks `order:first`). Any command you send after that is refused.
+{{if .TurnSeconds}}- You have {{.TurnSeconds}} seconds for each of your turns (including choosing `order:*` after winning the coin toss) and {{.TurnSeconds}} seconds for each decision you must answer in the opponent's turn. When time runs out the server plays for you: it answers the open decision (Skip if there is one, otherwise the first option); with no decision it ends your turn (in the End phase it discards the first card; when choosing the order it picks `order:first`; in the opening redraw it plays `keep`). Any command you send after that is refused.
 {{end}}- Deck: {{.Rules.DeckSize}} cards, shuffled at random. Cards have `name`, `atk`, `def` (0–99).
 - At the start: both decks are shuffled, then a coin is tossed; the game opens in phase `setup` (turn 0, nobody holds cards yet).
   The toss winner is the only one who acts, choosing `order:first` (go first) or `order:second` (go second);
