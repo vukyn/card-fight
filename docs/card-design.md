@@ -5,7 +5,7 @@ approved while fixing the MYT factions (Lạc Hồng `CRD-010`, Tây Du `CRD-013
 the mistakes caught on the way, and a **register of every mechanic in use**, so a new card can be checked for
 repeats before it is proposed.
 
-The card rules themselves live in `CLAUDE.md` (the Lua API, keywords, engine invariants) and `docs/HowToPlay.md`.
+The card rules themselves live in `docs/mechanics.md` (keywords and mechanics), `docs/lua-api.md` (the Lua API), `CLAUDE.md` (engine invariants) and `docs/HowToPlay.md`.
 This file does not repeat them; it says how to use them when designing.
 
 ## The process
@@ -216,4 +216,4 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 | 2026-11-30 | Heaven's Net only stopped Bay monsters, about four in the whole game | No dead card |
 | 2026-11-30 | The Cổ Tích environments copied Tây Du's "+1 ATK + a perk" shape | Environments differ in kind |
 | 2026-11-30 | "Hút" (suck in) used for Bình Hồ Lô | Words match the engine: "Thu hồi về deck" |
-| 2026-11-29 | Card 10 of `EFX-055` was called buildable but `sacrifice_self` was choice-only | Check the hook permissions in `CLAUDE.md` before marking ✓ |
+| 2026-11-29 | Card 10 of `EFX-055` was called buildable but `sacrifice_self` was choice-only | Check the hook permissions in `docs/lua-api.md` before marking ✓ |
