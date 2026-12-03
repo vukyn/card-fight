@@ -57,7 +57,7 @@ func checkAgentTurnTimeout(d time.Duration) error {
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	data := flag.String("data", "data", "data directory (cards/, decks/, packs/)")
-	agentDir := flag.String("agent-dir", "agent", "directory with strategy.md and lessons.md")
+	agentDir := flag.String("agent-dir", "agent", "directory with strategy.md and the lessons/ files")
 	runs := flag.String("runs", "runs", "directory for match logs")
 	claudeBin := flag.String("claude", "claude", "claude CLI binary")
 	model := flag.String("model", "sonnet", "agent model")
@@ -137,7 +137,7 @@ func main() {
 		cfg.Chat = chatService
 	}
 	srv := server.New(cfg, pool, shipped, launcher)
-	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.FileLessons{Dir: *agentDir}))
+	srv.SetMCPHandler(mcpserver.Handler(srv.Match, agent.ScopedLessons{Dir: *agentDir}))
 	hs := &http.Server{Addr: *addr, Handler: srv.Handler()}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)

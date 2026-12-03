@@ -44,9 +44,6 @@ func TestPromptIsEnglish(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(ad, "strategy.md"), strategy, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(ad, "lessons.md"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
 	dir, err := PrepareWorkdir(Config{AgentDir: ad, ServerURL: "http://127.0.0.1:9999"}, m)
 	if err != nil {
 		t.Fatal(err)

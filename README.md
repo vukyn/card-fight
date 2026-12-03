@@ -29,7 +29,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 |---|---|---|
 | `-addr` | `127.0.0.1:8080` | địa chỉ lắng nghe; chỉ chấp nhận loopback (`127.0.0.1`, `localhost`, `::1`) vì MCP không có xác thực |
 | `-data` | `data` | thư mục chứa `cards/` và `decks/` |
-| `-agent-dir` | `agent` | thư mục chứa `strategy.md`, `lessons.md` |
+| `-agent-dir` | `agent` | thư mục chứa `strategy.md` và `lessons/` |
 | `-runs` | `runs` | thư mục log mỗi ván |
 | `-claude` | `claude` | đường dẫn/tên binary `claude` |
 | `-state` | `state` | thư mục chứa `cardfight.db` (SQLite: tài khoản và phiên đăng nhập); gitignore |
@@ -48,7 +48,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 - `data/packs/*.yaml` — gói bài của cửa hàng, mỗi file một gói (`series`, `size`, bảng tỉ lệ theo slot, `printing` = tỉ lệ từng bản in, tổng 100); server nạp và kiểm tra khi khởi động.
 - `state/cardfight.db` (gitignore, flag `-state`) — tài khoản, phiên đăng nhập, bộ sưu tập và deck tự xây. Mật khẩu lưu bằng argon2id, phiên là cookie `cf_session` (HttpOnly, 30 ngày; chỉ lưu SHA-256 của token). Chưa đăng nhập thì mọi `/api/` (trừ `/api/auth/`) và `/ws/` trả 401; `/mcp/` không cần đăng nhập (agent không có tài khoản, chỉ loopback bảo vệ nó).
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
-- `agent/lessons.md` — bài học agent tự ghi sau mỗi ván (được git theo dõi). Bản cũ nằm ở `agent/lessons.history/<match-id>.md` (gitignore).
+- `agent/lessons/` — bài học agent tự ghi sau mỗi ván (được git theo dõi), mỗi phạm vi một file: `general.md` (chung), `as-<deck>.md` (cách chơi deck Claude cầm), `vs-<phe>.md` (cách đánh phe đối thủ). Mỗi ván chỉ đọc ba file khớp với hai deck. Bản cũ nằm ở `agent/lessons.history/<match-id>-<file>.md` (gitignore).
 - `runs/<match-id>/` (gitignore): `log.jsonl` (event log đầy đủ, kèm `reason` của agent), `agent-stream.jsonl` (stream thô từ claude), `agent/` (thư mục làm việc của agent: `CLAUDE.md` sinh ra + `.mcp.json`), `chat.jsonl` (lịch sử chat), `chat/` (thư mục làm việc của chat Claude).
 
 ## Lưu ý

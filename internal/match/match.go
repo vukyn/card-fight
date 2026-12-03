@@ -139,6 +139,7 @@ type Match struct {
 	sealed     []int       // indexes in entries of the sealed opening answers (RUL-027)
 
 	namesVI map[string]string // id -> Vietnamese name, masked like the English one (SetNamesVI)
+	scopes  LessonScopes      // which lesson files this match reads and writes (AGT-019)
 
 	mcpToken string // per-match secret the agent sends on /mcp/{id}; never logged
 
