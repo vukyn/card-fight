@@ -165,7 +165,8 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
 
 **Hidden information.**
 
-- Every action goes through `engine.Apply`, which rejects anything not in `LegalActions`; the UI and MCP never
+- Every action goes through `engine.Apply`, which rejects anything not in `LegalActions` (the one exception is
+  `concede`, `RUL-023`: accepted from either seat whenever `Game.CanConcede`, never listed); the UI and MCP never
   evaluate rules. MCP results are filtered through `View`/`ViewEvents` for the agent's seat, WS messages through the
   human's seat, so neither side sees the other's draws (`TestNoLeakAcrossTools`). The agent reads and writes English
   only (`AGT-016`).

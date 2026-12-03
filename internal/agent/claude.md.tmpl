@@ -282,6 +282,7 @@ There is no `end_turn` tool (nor `mcp__cardfight__end_turn`). Always call `play(
 - If `play` reports an error, read the `Legal` list in the error and choose again.
 - If `legal` is empty while the game is not over (for example the opponent is deciding an effect) → call `wait_for_my_turn`.
 - Never end the session while the game is not over.
+- **Conceding (RUL-023).** `legal` also lists `concede` whenever you may act (any phase, even while a decision or the opening is open; never before the order choice). Playing it ends the game at once: the opponent wins (`game_over` with `detail` `concede`), the post-game review still runs and the game counts as a loss. Concede **only when the loss is certain**: the opponent has lethal damage on board for their next turn and you have no way to stop it (no set trap or effect that can answer, no monster that can block or survive, no heal that is enough), or your deck runs out before you can possibly win. While any real chance remains, play on. Give a short `reason` saying why the game is lost. The human may concede too: you then see `game_over` with `detail` `concede`.
 
 ## Strategy
 {{.Strategy}}

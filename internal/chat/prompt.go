@@ -77,6 +77,7 @@ var eventVerbs = map[engine.EventType]string{
 	engine.EvMerge:        "khắc nhập",
 	engine.EvEndTurn:      "kết thúc lượt",
 	engine.EvGameOver:     "ván kết thúc",
+	engine.EvConcede:      "đầu hàng", // RUL-023
 }
 
 // describeEvent renders one event from the human's point of view. Draws and phase

@@ -281,6 +281,8 @@ export interface PlayerView {
   chain?: ChainLink[];
   /** The Mực nước, 0..5, one public level for both players (RUL-020); omitted at 0. */
   water_level?: number;
+  /** RUL-023: this seat may play `concede` now (any phase after the order choice, the game not over). Absent when not. */
+  can_concede?: boolean;
   phase: Phase;
   me: SideView;
   opponent: SideView;

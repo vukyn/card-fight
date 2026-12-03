@@ -655,6 +655,8 @@ const (
 	// EvRedraw: the opening step resolved a player's redraw (whole hand shuffled back into the
 	// deck, the same count drawn). No cards; the draws are draw events.
 	EvRedraw EventType = "redraw"
+	// EvConcede: Player conceded (RUL-023); a game_over with detail "concede" for the other seat follows.
+	EvConcede EventType = "concede"
 )
 
 // ChoiceOption is one answer to a pending decision.

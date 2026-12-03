@@ -122,6 +122,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const { cursor, step, point } = useDuelCursor(view, legal);
 	const [logMode, setLogMode] = useState(false);
 	const [confirmNew, setConfirmNew] = useState(false);
+	// RUL-023: the concede confirm (`Q`, or `Đầu hàng` in the side panel), open only while the server says the seat may concede.
+	const [confirmConcede, setConfirmConcede] = useState(false);
+	const canConcede = view?.can_concede === true && !gone;
 	// The rules guide (`H`, or `Cách chơi` in the side panel); the duel keys are off while it is open.
 	const [help, setHelp] = useState(false);
 	// The settings (`S`, or `Cài đặt` in the side panel); the duel keys are off while it is open.
@@ -204,6 +207,10 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (key === "L") return setLogMode(true);
 				if (key === "H") return setHelp(true);
 				if (key === "S") return openSettings();
+				if (key === "Q") {
+					setLogMode(false);
+					return canConcede ? setConfirmConcede(true) : undefined;
+				}
 				if (key === "G") {
 					setLogMode(false);
 					return openGraveyard("me");
@@ -217,7 +224,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				if (action) play(action.id);
 			},
 		},
-		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew, logMode, decisionOpen: myDecision !== undefined || redrawOpen, graveyardOpen, openingOpen, settingsOpen }) && !help,
+		duelKeysEnabled({ ready: view !== undefined, gone, confirmOpen: confirmNew || confirmConcede, logMode, decisionOpen: myDecision !== undefined || redrawOpen, graveyardOpen, openingOpen, settingsOpen }) && !help,
 	);
 
 	// The log owns the keyboard: arrows scroll it natively (it has focus), Esc returns.
@@ -301,6 +308,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				onNewGame={() => (view.over ? onLeave({ force: false }) : setConfirmNew(true))}
 				onHelp={() => setHelp(true)}
 				onSettings={openSettings}
+				onConcede={canConcede ? () => setConfirmConcede(true) : undefined}
 				panels={panels}
 				onOpenGraveyard={(owner) => {
 					setLogMode(false);
@@ -393,6 +401,18 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 					onLeave({ force: true });
 				}}
 				onCancel={() => setConfirmNew(false)}
+				finalFocusEl={() => tableRef.current}
+			/>
+			<ConfirmDialog
+				open={confirmConcede && canConcede}
+				title="Đầu hàng?"
+				body="Claude sẽ thắng ván này. Không thể hoàn tác."
+				confirmLabel="Đầu hàng"
+				onConfirm={() => {
+					setConfirmConcede(false);
+					play("concede");
+				}}
+				onCancel={() => setConfirmConcede(false)}
 				finalFocusEl={() => tableRef.current}
 			/>
 			{/* The rules guide stays Vietnamese: it gets the server's keywords, not the localized ones. */}

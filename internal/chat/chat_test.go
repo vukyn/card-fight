@@ -852,6 +852,15 @@ func TestDescribeWaterEvents(t *testing.T) {
 	}
 }
 
+// TestDescribeConcedeEvent: a concession reads as "<who> đầu hàng" (RUL-023).
+func TestDescribeConcedeEvent(t *testing.T) {
+	m := defaultMatch(t)
+	got, ok := describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvConcede, Player: m.Human, Turn: 7}})
+	if !ok || got != "lượt 7 · người chơi đầu hàng" {
+		t.Fatalf("got %q ok=%v", got, ok)
+	}
+}
+
 // TestDescribeMergeEvent: a merge reads as a sentence naming the top and the material (RUL-022).
 func TestDescribeMergeEvent(t *testing.T) {
 	m := defaultMatch(t)

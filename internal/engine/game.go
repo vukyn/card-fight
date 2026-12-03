@@ -264,6 +264,17 @@ func (g *Game) CanAct(p PlayerID) bool {
 	return p == g.Actor()
 }
 
+// CanConcede reports whether p may concede now (RUL-023): any time the game is not over, in
+// either seat's turn and while any decision, chain or the opening step is open; only not during
+// the coin toss's order choice (PhaseSetup before the deal).
+func (g *Game) CanConcede(p PlayerID) bool {
+	return !g.over && (g.phase != PhaseSetup || g.opening)
+}
+
+// ConcedeAction is the concede action (RUL-023) as a list entry, for a seat layer that offers it
+// beside LegalActions (the agent's MCP legal).
+func ConcedeAction() Action { return newAction(ActionConcede, ActConcede) }
+
 func (g *Game) Turn() int { return g.turn }
 
 func (g *Game) Winner() (PlayerID, bool) { return g.winner, g.over }

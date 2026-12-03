@@ -112,7 +112,8 @@ func TestDecisionInToolResults(t *testing.T) {
 		if d == nil || d.Decider != 1 || d.Card.ID != "slime" || len(d.Options) != 2 || d.Options[1] != (engine.ChoiceOption{ID: "skip", Label: "Skip"}) {
 			t.Fatalf("%s decision %+v", label, d)
 		}
-		if len(out.Legal) != 2 || out.Legal[0].ID != "choose:summon" {
+		// The two choices, then concede (RUL-023), which the agent may always play.
+		if len(out.Legal) != 3 || out.Legal[0].ID != "choose:summon" || out.Legal[2].ID != engine.ActionConcede {
 			t.Fatalf("%s legal %+v, want only the choices", label, out.Legal)
 		}
 		if strings.Contains(txt, "printing") || strings.Contains(txt, "foil") {

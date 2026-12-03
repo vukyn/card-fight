@@ -659,3 +659,14 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - The End phase stops while any decision is open or queued, then waits for discards, and only then passes the turn.
 - So `end_turn` does not always end in the opponent's `turn_start` within one apply: the `turn_start` arrives with the answer to the decision.
 - The UI replay is driven by entry/state pairs, not by `end_turn`, so it needs no special case.
+
+## Conceding
+
+`RUL-023`; record in `docs/decisions.md` under `RUL-023`.
+
+- **The action.** Id `concede` (`engine.ActionConcede`, type `concede`). `Apply` accepts it from either seat whenever `Game.CanConcede(p)`: the game is not over and it is past the coin toss's order choice (any phase, either seat's turn, while a decision, a chain or the opening step is open). It is **never in `LegalActions`**, so the UI menus and every timeout auto-play skip it; the agent's MCP `legal` appends it (`engine.ConcedeAction()`) while that list is not empty and `view.can_concede` is set.
+- **Effect.** Event `concede` {player}, then `game_over` with `detail` `concede` and the other seat as winner, through the one `gameOver` path (decisions, chains, pending steps cleared; the opening step closed), so masking, the timers, the post-game review and `submit_lessons` behave as after any loss. Seed + log still replay a match.
+- **Views.** `PlayerView.can_concede` (omitted when false).
+- **UI.** `Đầu hàng` in the side panel's action row and the `Q` key open a confirm (`ConfirmDialog`, focus on Huỷ); log lines "<ai> đầu hàng" and "Hết ván: đầu hàng" (`game_over` details read "hết HP" / "hết bài" / "đầu hàng").
+- **Agent.** The prompt's **Conceding** bullet: concede only when the loss is certain (lethal on board next turn with no answer, or a deck-out before any possible win); the `play` description names it. The banter chat reads "<ai> đầu hàng".
+- **Guards:** `internal/engine/concede_test.go`, `internal/mcpserver/concede_test.go`, `TestPromptConcede` (`internal/agent`), `TestDescribeConcedeEvent` (`internal/chat`), the vitest `describeEvent` concede cases, stories `Pages/DuelPage` `ConcedeConfirm` / `ConcedeUnavailable`.

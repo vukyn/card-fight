@@ -28,6 +28,11 @@ const (
 	ActCast ActionType = "cast"
 	// ActSet sets a trap face down from the hand: "set:<hand>".
 	ActSet ActionType = "set"
+	// ActionConcede is the action id a seat plays to concede (RUL-023): the other seat wins at
+	// once. Apply accepts it whenever CanConcede says so; it is never in LegalActions.
+	ActionConcede = "concede"
+	// ActConcede is the type of the concede action a seat layer may list beside LegalActions.
+	ActConcede ActionType = "concede"
 )
 
 // Action is one legal move. Unused index fields are -1.
@@ -482,6 +487,23 @@ func (g *Game) attackActions(p PlayerID) []Action {
 func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 	if g.over {
 		return nil, ErrGameOver
+	}
+	// Conceding (RUL-023) is open to either seat at any time after the order choice, whoever must
+	// act; it is never listed in LegalActions, so the UI menus and the timeout auto-plays never
+	// pick it.
+	if actionID == ActionConcede {
+		if !g.CanConcede(p) {
+			return nil, fmt.Errorf("%w: %q", ErrIllegalAction, actionID)
+		}
+		start := len(g.log)
+		g.emit(Event{Player: p, Type: EvConcede})
+		g.opening = false
+		g.gameOver(other(p), "concede")
+		out := make([]Event, 0, len(g.log)-start)
+		for _, e := range g.log[start:] {
+			out = append(out, cloneEvent(e))
+		}
+		return out, nil
 	}
 	if !g.CanAct(p) {
 		return nil, ErrNotYourTurn

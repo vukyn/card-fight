@@ -590,7 +590,7 @@ func TestWaitReturnsYourTurnDuringDiscard(t *testing.T) {
 		t.Fatalf("%s", txt)
 	}
 	for _, a := range out.Legal {
-		if !strings.HasPrefix(a.ID, "discard:") {
+		if !strings.HasPrefix(a.ID, "discard:") && a.ID != engine.ActionConcede { // RUL-023
 			t.Fatalf("non-discard legal action %s", a.ID)
 		}
 	}
