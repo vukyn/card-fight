@@ -1443,7 +1443,7 @@ cards:
         image: cuoi.webp
       - style: foil
         image: cuoi.webp
-  # EFX-068: an equip cast on an opponent's monster; art not drawn yet (prompt in data/cards/art/golden_headband.md).
+  # EFX-068: an equip cast on an opponent's monster; art 2026-12-03, record in data/cards/art/golden_headband.md.
   - id: golden_headband
     no: 70
     name: Golden Headband

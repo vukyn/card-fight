@@ -55,7 +55,7 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 | Tang Sanzang / Đường Tăng | monster · rare · 0/4 | Khiêu khích. Trên sân: Tôn Ngộ Không, Trư Bát Giới, Sa Tăng của bạn +2 ATK. | `EFX-056` |
 | White Dragon Horse / Bạch Long Mã | monster · rare · 3/2 · Hiện diện ("Tang Sanzang") | Bay. | `EFX-056` (deferred out of `CRD-016`: its Hiện diện names Tang Sanzang) |
 | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | equip · epic | Chỉ gắn cho quái Phe Tây Du: +2 ATK; gắn cho Tôn Ngộ Không thì +4. | `EFX-056` |
-| Golden Headband / Vòng Kim Cô | equip · rare | Gắn lên 1 quái đối thủ: −2 ATK (không dưới 0). Khi bạn có Đường Tăng trên sân, quái đó không tấn công được. | shipped (`EFX-068`, MYT 70; art not drawn yet) |
+| Golden Headband / Vòng Kim Cô | equip · rare | Gắn lên 1 quái đối thủ: −2 ATK (không dưới 0). Khi bạn có Đường Tăng trên sân, quái đó không tấn công được. | shipped (`EFX-068`, MYT 70) |
 | Eighty-One Tribulations / 81 Kiếp Nạn | continuous spell · epic | Mỗi khi 1 quái Phe Tây Du của bạn bị phá: +1 Nạn. Đủ 9 Nạn: rút 3 lá, rồi phép này vào mộ. | `EFX-069` |
 
 **2. Thiên Đình** (strong monsters, costly, lock the opponent)
