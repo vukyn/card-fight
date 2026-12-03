@@ -175,6 +175,12 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v57 (CRD-022): v56 plus, on an equip, the trigger kill (Tiêu diệt: on_kill runs for the
+// equip's owner when the monster it is attached to destroys a monster in battle and survives; no
+// source unit, ctx.equipped() names the killer; on_kill's powers, add_atk and add_counter fail with
+// no unit), ctx.grant_extra_attack() in on_attached (the equipped unit gets one more attack), and
+// equip data water_immune (a rising Mực nước never recalls the equipped unit).
+
 // Lua API v56 (EFX-069): v55 plus a continuous spell's trigger ally_destroyed (Khi quái của bạn bị
 // phá) and its hook on_ally_destroyed(ctx), run when a unit on the spell owner's field is destroyed
 // (battle, effect, Tự huỷ; never a sacrifice, a recall or a save), after that unit's Bị phá / Xuống
@@ -890,8 +896,9 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	ctx.RawSetString("grant_extra_attack", L.NewFunction(func(L *lua.LState) int {
 		switch L.GetTop() {
 		case 0:
-			if hook != hookActivate || trigger != cards.TriggerPerTurn {
-				L.RaiseError("grant_extra_attack is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerPerTurn, shown, trigger)
+			// CRD-022: an equip's Khi gắn (on_attached) gives the unit it was attached to one more attack.
+			if (hook != hookActivate || trigger != cards.TriggerPerTurn) && trigger != cards.TriggerEquipAttached {
+				L.RaiseError("grant_extra_attack is only allowed for a %s effect or in %s, not in %s (trigger %s)", cards.TriggerPerTurn, hookEquipAttached, shown, trigger)
 			}
 			if err := api.GrantExtraAttack(); err != nil {
 				L.RaiseError("grant_extra_attack: %v", err)

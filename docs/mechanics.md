@@ -270,7 +270,9 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 
 ## Equip trigger and Seed of Life
 
-`EFX-048`, widened by `EFX-061`.
+`EFX-048`, widened by `EFX-061` and `CRD-022`.
+
+- **Equip Tiêu diệt and the wedding gifts' own effects** (`CRD-022`, Lua API v57). An equip may also list `kill`: `equipKills` (`internal/engine/battle.go`) raises it for the equip's owner, after the killer's own Tiêu diệt, whenever the monster it is attached to destroys a monster in battle and survives (never a tie, a direct attack or a Bất tử save); it resolves only while the killer and the equip are both still in place. Equip data `water_immune: true` (`EquipStats.WaterImmune`, read by `effectiveWaterImmune`, unit view `water_immune_granted`) keeps a rising Mực nước from recalling the unit. `ctx.grant_extra_attack()` in `on_attached` gives the equipped unit one more attack. The gifts: **Nine-Tusk Elephant** `water_immune`; **Nine-Spur Rooster** `immune_effect_destroy` + Tiêu diệt draw 1 (`nine_spur_rooster.lua`); **Nine-Mane Horse** one more attack on attach (`nine_mane_horse.lua`); all keep +2 ATK / +2 DEF and the Mị Nương clause. UI: `equipGrantLine` prints an effect equip's stats and protections, which its hidden `text` named; the detail note "Không bị Mực nước Thu hồi (trang bị)". Guards: `internal/engine/wedding_gift_grants_test.go`, `internal/cards/gift_grants_test.go`, `TestWeddingCardsData`, `TestNineManeHorseGrantsExtraAttack`, `TestNineSpurRoosterDrawsOnKill` (`internal/effects`), `TestPromptEquipAttach`, the vitest `equipGrantLine` cases.
 
 - **Card data.** An equip may carry `effects` with one effect per trigger, `equip_attached` (Khi gắn: once its cast resolved onto the monster) and/or `equip_destroyed`, plus one script.
   - With an effect it may grant no stat. Without one it needs `atk`, `def`, `undying`, `taunt: true`, `flying: true` or `immune_effect_destroy: true`.

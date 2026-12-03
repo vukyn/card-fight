@@ -75,7 +75,7 @@ func TestSpellKindValidated(t *testing.T) {
 	cases := map[string]struct{ yml, want string }{
 		"no spell kind": {strings.Replace(spellCard(""), "    spell: instant\n", "", 1), "needs spell"},
 		// An equip may carry only an equip_destroyed effect (EFX-048), so a cast effect is refused there.
-		"equip":            {strings.Replace(spellCard(""), "spell: instant", "spell: equip", 1), `may only use triggers "equip_attached" and "equip_destroyed", not "cast"`},
+		"equip":            {strings.Replace(spellCard(""), "spell: instant", "spell: equip", 1), `may only use triggers "equip_attached", "equip_destroyed" and "kill", not "cast"`},
 		"environment":      {strings.Replace(spellCard(""), "spell: instant", "spell: environment", 1), "may only use trigger"},
 		"bogus kind":       {strings.Replace(spellCard(""), "spell: instant", "spell: bogus", 1), "bogus"},
 		"spell on monster": {spellHeader + monsterBody + "    spell: instant\n", "not a spell"},

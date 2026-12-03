@@ -713,7 +713,8 @@ func (a effectAPI) Equipped() *FieldUnit {
 	if e == nil || !validPlayer(e.owner) || e.slot < 0 || e.slot >= len(a.g.fields[e.owner]) || a.g.fields[e.owner][e.slot] != e.unit || e.unit == nil {
 		return nil
 	}
-	if a.hook != hookDestroyed && a.hook != hookOptions && a.hook != hookChoice {
+	// hookKill: an equip's Tiêu diệt (CRD-022) names the killer it is attached to.
+	if a.hook != hookDestroyed && a.hook != hookOptions && a.hook != hookChoice && a.hook != hookKill {
 		return nil
 	}
 	faction := e.unit.Card.Faction
@@ -1658,6 +1659,18 @@ func (a effectAPI) PayHP(n int) error {
 }
 
 func (a effectAPI) GrantExtraAttack() error {
+	// CRD-022 (Nine-Mane Horse): an equip's Khi gắn gives the unit it was attached to one more attack.
+	if a.trigger == TriggerEquipAttached {
+		e := a.equip
+		switch {
+		case a.g.over:
+			return fmt.Errorf("%w: game over", ErrBadExtraAttack)
+		case e == nil || !validPlayer(e.owner) || e.slot < 0 || e.slot >= len(a.g.fields[e.owner]) || a.g.fields[e.owner][e.slot] != e.unit || e.unit == nil:
+			return fmt.Errorf("%w: the equipped unit left the field", ErrBadExtraAttack)
+		}
+		e.unit.ExtraAttacks++
+		return nil
+	}
 	switch {
 	case a.hook != hookActivate || a.trigger != TriggerPerTurn:
 		return fmt.Errorf("%w: only allowed in a per_turn activation", ErrBadExtraAttack)

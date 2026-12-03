@@ -34,7 +34,7 @@ func TestEquipTriggerValidated(t *testing.T) {
     rarity: common
     printings: [{style: normal}]
 ` + equipTriggerLines
-	onEquip := `is an equip spell and its effects may only use triggers "equip_attached" and "equip_destroyed"`
+	onEquip := `is an equip spell and its effects may only use triggers "equip_attached", "equip_destroyed" and "kill"`
 	forEquips := `trigger "equip_destroyed" is for equips only`
 	for name, tc := range map[string]struct{ yml, want string }{
 		"no effect, no grant":   {fieldSpell("equip", forestEquip, textLine), "needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}"},

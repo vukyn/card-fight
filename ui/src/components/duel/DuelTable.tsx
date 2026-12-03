@@ -333,6 +333,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
 	const lockNote = attackLockNote(unit);
 	if (lockNote) parts.push(lockNote);
+	if (unit.water_immune_granted) parts.push("Không bị Mực nước Thu hồi (trang bị)");
 	if (unit.attack_asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
 	const sideLock = sideLockName(side, side === view.me ? view.opponent : view.me);
 	if (sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);

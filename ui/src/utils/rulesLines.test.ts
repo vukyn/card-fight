@@ -1,7 +1,30 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "@/types";
 import { card, FACTIONS, KEYWORDS } from "@/fixtures";
-import { costParts, flagLines, hasRules, rulesLines } from "./rulesLines";
+import { costParts, equipGrantLine, flagLines, hasRules, rulesLines } from "./rulesLines";
+
+describe("equipGrantLine (CRD-022)", () => {
+	const gift: Card = {
+		id: "nine_spur_rooster",
+		name: "Nine-Spur Rooster",
+		atk: 0,
+		def: 0,
+		type: "spell",
+		spell: "equip",
+		text: "x",
+		equip: { atk: 2, def: 2, faction: "lac_hong", immune_effect_destroy: true },
+		effects: [{ trigger: "kill", text: "rút 1 lá." }],
+	};
+	it("prints an effect equip's stats and protections, which its hidden text would have named", () => {
+		expect(equipGrantLine(gift)).toBe("Quái được gắn: +2 ATK / +2 DEF; không bị phá huỷ bởi hiệu ứng.");
+		expect(equipGrantLine({ ...gift, equip: { atk: 2, def: 2, water_immune: true } })).toBe("Quái được gắn: +2 ATK / +2 DEF; không bị Mực nước Thu hồi.");
+		expect(rulesLines(gift, KEYWORDS, FACTIONS)).toContain("Quái được gắn: +2 ATK / +2 DEF; không bị phá huỷ bởi hiệu ứng.");
+	});
+	it("prints nothing for an equip that grants nothing or whose text is drawn", () => {
+		expect(equipGrantLine({ ...gift, equip: {} })).toBeUndefined();
+		expect(equipGrantLine({ ...gift, effects: undefined })).toBeUndefined();
+	});
+});
 
 const vanilla: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
 const full: Card = {

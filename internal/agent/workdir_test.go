@@ -895,6 +895,7 @@ func TestPromptEquipAttach(t *testing.T) {
 	for _, s := range []string{
 		"Wedding gifts (EFX-061)", "When attached", "`flying_granted`", "adds DEF", "Nine-Tusk Elephant", "Iron Horse",
 		"`choose:hand`", "`choose:deck`", "`choose:skip`", "Mi Nuong", "only enters the field", "One copy per field",
+		"one effect of its own (CRD-022)", "`water_immune_granted`", "you draw 1 card", "attack 1 more time this turn",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

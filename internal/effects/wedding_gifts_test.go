@@ -25,11 +25,24 @@ func TestWeddingCardsData(t *testing.T) {
 		"nine_spur_rooster":  {"Nine-Spur Rooster", "Gà Chín Cựa"},
 		"nine_mane_horse":    {"Nine-Mane Horse", "Ngựa Chín Hồng Mao"},
 	}
+	const bride = "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+	// CRD-022: each gift keeps the +2/+2 and the Mi Nuong clause and gains one effect of its own.
+	equips := map[string]engine.EquipStats{
+		"nine_tusk_elephant": {ATK: 2, DEF: 2, Faction: "lac_hong", WaterImmune: true},
+		"nine_spur_rooster":  {ATK: 2, DEF: 2, Faction: "lac_hong", ImmuneEffectDestroy: true},
+		"nine_mane_horse":    {ATK: 2, DEF: 2, Faction: "lac_hong"},
+	}
+	effects := map[string][]engine.Effect{
+		"nine_tusk_elephant": {{Trigger: cards.TriggerEquipAttached, Text: bride}},
+		"nine_spur_rooster": {{Trigger: cards.TriggerEquipAttached, Text: bride},
+			{Trigger: cards.TriggerKill, Text: "When the equipped monster destroys a monster in battle: draw 1 card."}},
+		"nine_mane_horse": {{Trigger: cards.TriggerEquipAttached, Text: "The equipped monster may attack 1 more time this turn. " + bride}},
+	}
 	for i, id := range giftIDs {
 		c, m := pool[id], meta[id]
 		if c.Name != gifts[id][0] || m.NameVI != gifts[id][1] || m.No != 61+i || m.Rarity != "epic" || c.Faction != "lac_hong" ||
-			c.Equip != (engine.EquipStats{ATK: 2, DEF: 2, Faction: "lac_hong"}) || !slices.Equal(c.Tags, []string{"offering"}) || !r.Handles(id) ||
-			!slices.Equal(c.Effects, []engine.Effect{{Trigger: cards.TriggerEquipAttached, Text: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."}}) {
+			c.Equip != equips[id] || !slices.Equal(c.Tags, []string{"offering"}) || !r.Handles(id) ||
+			!slices.Equal(c.Effects, effects[id]) {
 			t.Errorf("%s: card %+v meta %+v", id, c, m)
 		}
 	}
@@ -274,6 +287,46 @@ func TestMiNuongNeverSummonedByHand(t *testing.T) {
 		if a.HandIdx == h && (a.Type == "summon" || a.Type == "set") {
 			t.Fatalf("Mi Nuong has a hand summon: %s", a.ID)
 		}
+	}
+}
+
+// CRD-022: Nine-Mane Horse gives its monster one more attack this turn, on any Lạc Hồng monster.
+func TestNineManeHorseGrantsExtraAttack(t *testing.T) {
+	g := weddingDuel(t, []string{"coconut_boy", "nine_mane_horse"}, "none", 3)
+	playHand(t, g, 0, "coconut_boy", "summon:%d:0:attack")
+	playHand(t, g, 0, "nine_mane_horse", "cast:%d:0")
+	if u := g.View(0).Me.Field[0]; u == nil || u.ExtraAttacks != 1 {
+		t.Fatalf("unit %+v, want one extra attack", u)
+	}
+	if g.View(0).Decision != nil {
+		t.Fatal("the horse opened a decision on a monster that is not a groom")
+	}
+}
+
+// CRD-022: Nine-Spur Rooster draws its owner a card when its monster destroys one in battle.
+func TestNineSpurRoosterDrawsOnKill(t *testing.T) {
+	g := weddingDuel(t, []string{"coconut_boy", "nine_spur_rooster"}, "none", 3)
+	playHand(t, g, 0, "coconut_boy", "summon:%d:0:attack")
+	playHand(t, g, 0, "nine_spur_rooster", "cast:%d:0")
+	if u := g.View(0).Me.Field[0]; u == nil || !u.EffectImmune {
+		t.Fatalf("unit %+v, want effect_immune", u)
+	}
+	mustApply(t, g, 0, "end_turn")
+	playHand(t, g, 1, "pad", "summon:%d:0:attack")
+	mustApply(t, g, 1, "end_turn")
+	mustApply(t, g, 0, "to_battle")
+	hand := len(g.View(0).Me.Hand)
+	evs := mustApply(t, g, 0, "attack:0:0") // 0+2 ATK against a 1/1 Pad
+	if g.View(1).Me.Field[0] != nil {
+		t.Fatal("the Pad survived")
+	}
+	if got := len(g.View(0).Me.Hand); got != hand+1 {
+		t.Fatalf("hand %d, want %d", got, hand+1)
+	}
+	if !slices.ContainsFunc(evs, func(e engine.Event) bool {
+		return e.Type == engine.EvEffect && e.Detail == cards.TriggerKill && e.Card != nil && e.Card.ID == "nine_spur_rooster"
+	}) {
+		t.Fatalf("no Tiêu diệt effect event for the rooster: %+v", evs)
 	}
 }
 

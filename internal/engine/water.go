@@ -71,7 +71,7 @@ func (g *Game) waterRecalls() {
 	var targets []target
 	for _, p := range []PlayerID{g.current, other(g.current)} {
 		for slot, u := range g.fields[p] {
-			if u == nil || u.Card.WaterImmune || g.effectiveDEF(p, slot) >= g.water {
+			if u == nil || g.effectiveWaterImmune(p, slot) || g.effectiveDEF(p, slot) >= g.water {
 				continue
 			}
 			targets = append(targets, target{p, slot, u})
