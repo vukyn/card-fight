@@ -49,14 +49,14 @@ func TestEquipListsAttachedAndDestroyed(t *testing.T) {
 
 func TestEquipAttachedValidated(t *testing.T) {
 	attachedLines := strings.Replace(equipTriggerLines, "equip_destroyed", "equip_attached", 1)
-	both := `triggers "equip_attached" and "equip_destroyed"`
+	both := `triggers "equip_attached", "equip_destroyed" and "kill"`
 	for name, tc := range map[string]struct{ yml, want string }{
 		"on a monster": {monsterWith(attachedLines), `trigger "equip_attached" is for equips only`},
 		"on an instant": {strings.Replace(spellCard(""), "{trigger: cast, text: \"Rút 1 lá.\", text_en: en}", "{trigger: equip_attached, text: \"Rút 1 lá.\", text_en: en}", 1),
 			`trigger "equip_attached" is for equips only`},
 		"on an environment": {fieldSpell("environment", envData, textLine+attachedLines), `trigger "equip_attached" is for equips only`},
 		"twice":             {fieldSpell("equip", forestEquip, textLine+strings.Replace(attachedLines, "]\n", ", {trigger: equip_attached, text: \"x\", text_en: en}]\n", 1)), `effect trigger "equip_attached" twice`},
-		"other trigger":     {fieldSpell("equip", forestEquip, textLine+strings.Replace(attachedLines, "equip_attached", "kill", 1)), both + `, not "kill"`},
+		"other trigger":     {fieldSpell("equip", forestEquip, textLine+strings.Replace(attachedLines, "equip_attached", "destroyed", 1)), both + `, not "destroyed"`},
 	} {
 		wantLoadError(t, name, tc.yml, tc.want)
 	}

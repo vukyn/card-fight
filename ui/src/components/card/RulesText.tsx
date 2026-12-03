@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
 import type { Card, Faction, Keyword, Tag } from "@/types";
-import { conditionLabel, costParts, costSuffix, envBonusLine, equipLimitLine, flagLines, hasEffectBody, keywordLabel } from "@/utils";
+import { conditionLabel, costParts, costSuffix, envBonusLine, equipGrantLine, equipLimitLine, flagLines, hasEffectBody, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
 import { KeywordToneContext, type KeywordTone } from "./keywordTone";
@@ -59,6 +59,9 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 	// An equip whose rules are an effect still prints its faction limit (EFX-048).
 	const limit = equipLimitLine(card, factions);
 	if (limit) items.push(limit);
+	// ...and what it grants (CRD-022): the stats and protections its hidden `text` names.
+	const grant = equipGrantLine(card);
+	if (grant) items.push(grant);
 	// Likewise an environment with an effect still prints its ATK bonus (CRD-016).
 	const bonus = envBonusLine(card, factions);
 	if (bonus) items.push(bonus);

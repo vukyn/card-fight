@@ -108,6 +108,7 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 			c.UndyingBonus = g.effectiveUndying(p, i) - u.Card.Undying
 			c.TauntGranted = !u.Card.Taunt && g.effectiveTaunt(p, i)
 			c.FlyingGranted = !u.Card.Flying && g.effectiveFlying(p, i)
+			c.WaterImmuneGranted = !u.Card.WaterImmune && g.effectiveWaterImmune(p, i)
 			c.EffectImmune = g.effectImmune(p, i)
 			c.AttackLockWhile = g.equipLock(p, i)
 			c.AttackLocked = g.attackLocked(u) || c.AttackLockWhile != nil

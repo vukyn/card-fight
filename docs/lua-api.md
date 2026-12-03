@@ -1,4 +1,4 @@
-# Card effect Lua API (v56)
+# Card effect Lua API (v57)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -35,7 +35,7 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
 |---|---|---|---|
 | `destroyed` | Bị phá | `on_destroyed` | monster |
 | `graveyard` | Xuống mộ | `on_graveyard` | monster |
-| `kill` | Tiêu diệt | `on_kill` | monster |
+| `kill` | Tiêu diệt | `on_kill` | monster; equip (CRD-022: when the equipped monster slays) |
 | `turn_end` | Cuối lượt | `on_turn_end` | monster; continuous spell zone |
 | `turn_start` | Đầu lượt | `on_turn_start` | monster, environment; continuous spell zone |
 | `opp_turn_start` | Đầu lượt của đối thủ | `on_opp_turn_start` | environment only |
@@ -57,7 +57,10 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
 ### on_destroyed, on_graveyard, on_kill
 
 - `on_kill`: may `draw`, `summon_token`, `add_atk`, the one-argument `add_counter`, `add_def`, `heal`, `damage`;
-  **not** `offer`.
+  **not** `offer`. On an **equip** (v57, `CRD-022`) it runs for the equip's owner when the monster it is attached to
+  destroys a monster in battle and survives (after that monster's own Tiêu diệt), with no source unit: `ctx.equipped()`
+  names the killer, and `add_atk` / the one-argument `add_counter` / `add_def` fail (no unit). The `effect` event carries
+  the equip's `zone`. Nine-Spur Rooster draws 1.
 - `on_destroyed` / `on_graveyard`: may `offer`, `draw`, `summon_token`, `heal`, `damage`, placement short forms.
 - Firing order and conditions: see **Firing rules**.
 
@@ -455,8 +458,8 @@ Allowed in every hook unless noted.
 - `ctx.set_stance(slot, "defense")`: `on_choice` of a cast only. Does not set `StanceChanged`. No event when already
   in defense; otherwise `change_stance` `detail` `effect`.
 - Engine: `EffectAPI.AddDEF` / `Bonus` / `Turn` / `Boost` / `SetStanceDefense`.
-- `ctx.grant_extra_attack()`: `per_turn` only; `Unit.ExtraAttacks` (`extra_attacks` in views, reset at turn start);
-  one more attack. `ctx.grant_extra_attack(slot)`: own unit in slot, only `on_choice` of a `cast` decision
+- `ctx.grant_extra_attack()`: `per_turn` only, or (v57, `CRD-022`) in an equip's `on_attached`, where it goes to the
+  equipped unit (Nine-Mane Horse); `Unit.ExtraAttacks` (`extra_attacks` in views, reset at turn start); one more attack. `ctx.grant_extra_attack(slot)`: own unit in slot, only `on_choice` of a `cast` decision
   (`EffectAPI.GrantExtraAttackAt`; Declaration of War).
 - `ctx.end_attacks()`: `per_turn` `on_activate` (and `cost`) only; sets `Unit.Attacked`, clears `ExtraAttacks`.
 - `ctx.lock_attack(slot)` (`EFX-038`): locks the opponent's unit in `slot` until the end of its owner's next turn.

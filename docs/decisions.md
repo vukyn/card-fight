@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-022`
+
+**Each wedding gift has an effect of its own, so none is a dead card without Sơn Tinh / Thủy Tinh (Lua API v57).** Raised 2026-12-01 by the owner ("voi, gà, ngựa bổ sung thêm 1 hiệu ứng độc nhất mỗi lá, hiện tại 3 lá trùng nhau và khá vô dụng"), designed through the `card-design` skill and closed 2026-12-03.
+
+- **Owner answers 2026-12-03** (one proposal round): Nine-Tusk Elephant / Voi Chín Ngà: the equipped monster is never recalled by the Mực nước (the elephant stands in Thủy Tinh's flood); Nine-Spur Rooster / Gà Chín Cựa: the equipped monster cannot be destroyed by effects, and its owner draws 1 each time it destroys a monster in battle; Nine-Mane Horse / Ngựa Chín Hồng Mao: when attached, the monster may attack 1 more time this turn. Each keeps +2 ATK / +2 DEF to a Phe Lạc Hồng monster and the Mị Nương clause. ⚠️ The Rooster's immunity repeats Arcane Ward's; the owner picked that option knowing the register (its Tiêu diệt draw is the part no other card has).
+- **Engine.** Equip data `water_immune` (`EquipStats.WaterImmune`; `effectiveWaterImmune` replaces the card-only check in `waterRecalls`; view `water_immune_granted`). An equip may list `kill`: `equipKills` raises it for the equip's owner after the killer's own Tiêu diệt, resolving only while the killer and the equip are both still in place; `ctx.equipped()` answers in that `on_kill`. `GrantExtraAttack` in `on_attached` (trigger `equip_attached`) goes to the equipped unit. Loader: an equip lists `equip_attached`, `equip_destroyed` and `kill`, each at most once; `water_immune` is a grant on its own; an opponent equip refuses it.
+- **Scripts.** `nine_gifts.lua` stays the Elephant's; `nine_spur_rooster.lua` and `nine_mane_horse.lua` carry the same Mị Nương step beside their own hook (a script may define only the hooks of its card's triggers, so the three could no longer share one file).
+- **A gap fixed on the way.** An equip whose rules are an effect drew only its faction limit and its effect body, so the gifts' +2 ATK / +2 DEF never showed on the card face. `equipGrantLine` (`ui/src/utils/rulesLines.ts`) now prints "Quái được gắn: +2 ATK / +2 DEF; …" from `equip`.
+- **Mị Nương in `lac_hong_water`:** re-checked as the item asked; she stays at 2 copies (one per field, still only through a gift on a groom), unmeasured in play.
+- **Agent.** The **Wedding gifts** prompt bullet names each gift's own effect; `agent_text.golden.json` regenerated (the three gifts' texts only).
+- **Guards:** `internal/engine/wedding_gift_grants_test.go`, `internal/cards/gift_grants_test.go` (+ the message pins in `equip_attached_test.go`, `equip_trigger_test.go`, `spell_test.go`), `TestWeddingCardsData`, `TestNineManeHorseGrantsExtraAttack`, `TestNineSpurRoosterDrawsOnKill` (`internal/effects`), `TestPromptEquipAttach` (`internal/agent`), the vitest `equipGrantLine` cases.
+
 ## `CRD-026`
 
 **Three shipped Tây Du decks, one per play style, with faction-less BAS cards as mercenaries.** Raised 2026-12-03 out of `CRD-013`, closed the same day on the owner's request ("cho bas bổ sung nếu cần, chia deck theo lối chơi"), each 30 cards, at most 3 copies, the limit list kept.

@@ -254,6 +254,8 @@ type equipYAML struct {
 	Taunt   *bool   `yaml:"taunt"`
 	DEF     *int    `yaml:"def"`    // DEF the equip gives, 1-maxEffect (EFX-061)
 	Flying  *bool   `yaml:"flying"` // grants Bay while attached (EFX-061)
+	// WaterImmune: a rising Mực nước never recalls the equipped unit (CRD-022, Nine-Tusk Elephant).
+	WaterImmune *bool `yaml:"water_immune"`
 	Faction *string `yaml:"faction"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055).
 	ImmuneEffectDestroy *bool `yaml:"immune_effect_destroy"`
@@ -601,12 +603,13 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					if (e.Trigger == TriggerEquipDestroyed || e.Trigger == TriggerEquipAttached) && !equip {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for equips only", f, c.ID, e.Trigger)
 					}
-					if equip && e.Trigger != TriggerEquipDestroyed && e.Trigger != TriggerEquipAttached {
-						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and its effects may only use triggers %q and %q, not %q", f, c.ID, TriggerEquipAttached, TriggerEquipDestroyed, e.Trigger)
+					// CRD-022: an equip may also list kill (Tiêu diệt: its monster destroyed one in battle).
+					if equip && e.Trigger != TriggerEquipDestroyed && e.Trigger != TriggerEquipAttached && e.Trigger != TriggerKill {
+						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and its effects may only use triggers %q, %q and %q, not %q", f, c.ID, TriggerEquipAttached, TriggerEquipDestroyed, TriggerKill, e.Trigger)
 					}
-					// An equip lists equip_attached and/or equip_destroyed, each at most once (EFX-061).
-					if equip && len(c.Effects.List) > 2 {
-						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and may list at most one %s and one %s effect", f, c.ID, TriggerEquipAttached, TriggerEquipDestroyed)
+					// An equip lists equip_attached, equip_destroyed and kill, each at most once (EFX-061, CRD-022).
+					if equip && len(c.Effects.List) > 3 {
+						return nil, nil, nil, fmt.Errorf("%s: card %q is an equip spell and may list at most one %s, one %s and one %s effect", f, c.ID, TriggerEquipAttached, TriggerEquipDestroyed, TriggerKill)
 					}
 					env := spell && c.Spell == engine.SpellEnvironment
 					// An environment may list per_turn (EFX-044), turn_start and opp_turn_start (EFX-071);
@@ -987,7 +990,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		if c.Equip != nil && c.Equip.Target != nil {
 			return parseOppEquip(f, c, card)
 		}
-		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && c.Equip.DEF == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.Flying) && !isTrue(c.Equip.ImmuneEffectDestroy))) {
+		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && c.Equip.DEF == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.Flying) && !isTrue(c.Equip.ImmuneEffectDestroy) && !isTrue(c.Equip.WaterImmune))) {
 			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}", f, c.ID)
 		}
 		if c.Equip == nil {
@@ -1019,6 +1022,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		}
 		card.Equip.Flying = isTrue(c.Equip.Flying)
 		card.Equip.ImmuneEffectDestroy = isTrue(c.Equip.ImmuneEffectDestroy)
+		card.Equip.WaterImmune = isTrue(c.Equip.WaterImmune)
 		if b := c.Equip.Bonus; b != nil {
 			if b.Name == nil || b.ATK == nil {
 				return fmt.Errorf("%s: card %q equip.bonus needs name and atk", f, c.ID)
@@ -1093,7 +1097,7 @@ func parseOppEquip(f string, c cardYAML, card *engine.Card) error {
 	if *e.Target != "opponent" {
 		return fmt.Errorf("%s: card %q equip.target %q must be opponent", f, c.ID, *e.Target)
 	}
-	if e.Undying != nil || e.DEF != nil || e.Taunt != nil || e.Flying != nil || e.ImmuneEffectDestroy != nil || e.Bonus != nil {
+	if e.Undying != nil || e.DEF != nil || e.Taunt != nil || e.Flying != nil || e.ImmuneEffectDestroy != nil || e.WaterImmune != nil || e.Bonus != nil {
 		return fmt.Errorf("%s: card %q equip with target: opponent takes only atk, lock_attack_while and faction", f, c.ID)
 	}
 	if c.Effects != nil {

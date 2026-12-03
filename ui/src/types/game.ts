@@ -83,7 +83,7 @@ export interface Card {
   /** Display rules text of an equip or environment spell (they have no `effects`); plain text, no keywords. */
   text?: string;
   /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`) and/or `taunt` (Khiêu khích, see `Unit.taunt_granted`) and/or `def` (already inside `def_aura`) and/or `flying` (Bay, see `Unit.flying_granted`); `faction` limits which Phe it may go on. With `opponent` (EFX-068) it goes on an opponent's monster: `atk` is then negative and `lock_attack_while` names what locks that monster's attacks while it stands on the caster's field. */
-  equip?: { atk?: number; undying?: number; def?: number; taunt?: boolean; flying?: boolean; faction?: string; immune_effect_destroy?: boolean; opponent?: boolean; lock_attack_while?: Presence };
+  equip?: { atk?: number; undying?: number; def?: number; taunt?: boolean; flying?: boolean; faction?: string; immune_effect_destroy?: boolean; water_immune?: boolean; opponent?: boolean; lock_attack_while?: Presence };
   /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`) and `def` (EFX-066, already inside `def_aura`; absent when none). */
   environment?: { atk: number; def?: number; faction?: string };
   /** A continuous (Liên tục) spell's data (RUL-015): it lives `turns` of its owner's turns, costs `upkeep_hp` at each own End phase, and with `lock_opponent_attacks` no unit of the other side can attack while it stands. */
@@ -171,6 +171,8 @@ export interface Unit {
   taunt_granted?: boolean;
   /** True when the unit has Bay only through an attached equip (EFX-061), not printed. */
   flying_granted?: boolean;
+  /** CRD-022: a rising Mực nước never recalls the unit, only through an attached equip (Nine-Tusk Elephant); display only. */
+  water_immune_granted?: boolean;
   /** An attached equip (Arcane Ward) keeps this unit from being destroyed by effects (EFX-055; display only). Absent when false. */
   effect_immune?: boolean;
   stance_changed: boolean;

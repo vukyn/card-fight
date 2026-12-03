@@ -1263,9 +1263,9 @@ cards:
     rarity: epic
     faction: lac_hong
     tags: [offering]
-    equip: { atk: 2, def: 2, faction: lac_hong }
-    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
-    text_en: "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    equip: { atk: 2, def: 2, faction: lac_hong, water_immune: true }
+    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng; nó không bị Mực nước Thu hồi. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+    text_en: "+2 ATK / +2 DEF to a Lac Hong monster; it is never Recalled by the Water Level. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
     effects:
       script: nine_gifts.lua
       list:
@@ -1286,15 +1286,18 @@ cards:
     rarity: epic
     faction: lac_hong
     tags: [offering]
-    equip: { atk: 2, def: 2, faction: lac_hong }
-    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
-    text_en: "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    equip: { atk: 2, def: 2, faction: lac_hong, immune_effect_destroy: true }
+    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng; nó không bị phá huỷ bởi hiệu ứng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck. Khi nó Tiêu diệt: rút 1 lá."
+    text_en: "+2 ATK / +2 DEF to a Lac Hong monster; it cannot be destroyed by effects. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck. When it Slays: draw 1 card."
     effects:
-      script: nine_gifts.lua
+      script: nine_spur_rooster.lua
       list:
         - trigger: equip_attached
           text: "Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
           text_en: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+        - trigger: kill
+          text: "Khi quái được gắn tiêu diệt quái đối thủ trong chiến đấu: rút 1 lá."
+          text_en: "When the equipped monster destroys a monster in battle: draw 1 card."
     printings:
       - style: normal
         image: nine_spur_rooster.webp
@@ -1310,14 +1313,14 @@ cards:
     faction: lac_hong
     tags: [offering]
     equip: { atk: 2, def: 2, faction: lac_hong }
-    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
-    text_en: "+2 ATK / +2 DEF to a Lac Hong monster. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+    text: "+2 ATK / +2 DEF cho quái Phe Lạc Hồng; khi gắn, nó đánh thêm 1 lần lượt này. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+    text_en: "+2 ATK / +2 DEF to a Lac Hong monster; when attached, it may attack 1 more time this turn. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
     effects:
-      script: nine_gifts.lua
+      script: nine_mane_horse.lua
       list:
         - trigger: equip_attached
-          text: "Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
-          text_en: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
+          text: "Quái được gắn đánh thêm 1 lần lượt này. Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
+          text_en: "The equipped monster may attack 1 more time this turn. If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
     printings:
       - style: normal
         image: nine_mane_horse.webp

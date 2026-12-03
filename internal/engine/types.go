@@ -117,8 +117,10 @@ type EquipStats struct {
 	// DEF is the DEF it gives (EFX-061), read live in defAura.
 	DEF int `json:"def,omitempty"`
 	// Flying grants Bay while attached (EFX-061).
-	Flying  bool   `json:"flying,omitempty"`
-	Faction string `json:"faction,omitempty"`
+	Flying bool `json:"flying,omitempty"`
+	// WaterImmune keeps the equipped unit from being recalled by a rising Mực nước (CRD-022, Nine-Tusk Elephant).
+	WaterImmune bool   `json:"water_immune,omitempty"`
+	Faction     string `json:"faction,omitempty"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055, Arcane Ward).
 	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
 	// Bonus: extra ATK when the equipped unit's card has exactly this name (EFX-056).
@@ -432,6 +434,8 @@ type Unit struct {
 	// FlyingGranted marks a unit whose Bay comes only from an equip (EFX-061), set only on view
 	// copies like TauntGranted.
 	FlyingGranted bool `json:"flying_granted,omitempty"`
+	// WaterImmuneGranted: the unit is water immune only through an attached equip (CRD-022); view copies only.
+	WaterImmuneGranted bool `json:"water_immune_granted,omitempty"`
 	// EffectImmune marks a unit an attached equip keeps from being destroyed by effects
 	// (EFX-055, Arcane Ward), set only on view copies like TauntGranted.
 	EffectImmune bool `json:"effect_immune,omitempty"`

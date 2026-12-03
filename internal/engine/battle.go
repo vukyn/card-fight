@@ -1,6 +1,9 @@
 package engine
 
-import "fmt"
+import (
+	"fmt"
+	"strconv"
+)
 
 // spendAttack uses up one attack of u: its first, or one extra attack when it already attacked
 // (legality checked it had one). A resolved attack and a cancelled one (EFX-034) both spend it.
@@ -206,11 +209,16 @@ func (g *Game) destroy(owner PlayerID, idx int) {
 	g.materialToGraveyard(owner, u.Material) // the material's own Xuống mộ comes after the top's (RUL-022)
 }
 
-// kill raises the attacker's Tiêu diệt effect when its trigger is "kill"; it resolves only if
-// that same unit is still in its slot and the game is not over.
+// kill raises the attacker's Tiêu diệt effect when its trigger is "kill", then the Tiêu diệt of
+// every attached equip that lists it (CRD-022, Nine-Spur Rooster); each resolves only if that same
+// unit is still in its slot and the game is not over.
 func (g *Game) kill(p PlayerID, ai int, atkUnit *Unit) {
+	if g.effects == nil || g.over {
+		return
+	}
+	defer g.equipKills(p, ai, atkUnit)
 	c := atkUnit.Card
-	if g.effects == nil || g.over || !c.HasTrigger("kill") || !g.effects.Handles(c.ID) {
+	if !c.HasTrigger("kill") || !g.effects.Handles(c.ID) {
 		return
 	}
 	g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: "kill", slot: ai, unit: atkUnit, zone: -1, resolve: func(g *Game) {
@@ -220,6 +228,29 @@ func (g *Game) kill(p PlayerID, ai int, atkUnit *Unit) {
 		g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: "kill"})
 		g.effects.OnKill(effectAPI{g: g, hook: hookKill, owner: p, card: c, slot: ai, unit: atkUnit, trigger: "kill"}, p, c)
 	}})
+}
+
+// equipKills raises the Tiêu diệt of each equip attached to the killer (CRD-022), in
+// attachedEquips order, for the equip's owner: an effect event with the equip's zone, then on_kill
+// with no source unit and ctx.equipped() naming the killer. It resolves only while the killer is
+// still in its slot and the equip is still in its zone, attached to it.
+func (g *Game) equipKills(p PlayerID, ai int, atkUnit *Unit) {
+	if g.over || g.fields[p][ai] != atkUnit {
+		return
+	}
+	for _, r := range g.attachedEquips(p, ai) {
+		c, owner, z, slot := r.slot.Card, r.owner, r.zone, r.slot
+		if !c.HasTrigger("kill") || !g.effects.Handles(c.ID) {
+			continue
+		}
+		g.raise(&link{kind: linkTrigger, controller: owner, card: c, trigger: "kill", slot: -1, zone: z, resolve: func(g *Game) {
+			if g.over || g.fields[p][ai] != atkUnit || g.spells[owner][z] != slot || slot.EquipTo != ai {
+				return
+			}
+			g.emit(Event{Player: owner, Type: EvEffect, Card: &c, Zone: strconv.Itoa(z), Detail: "kill"})
+			g.effects.OnKill(effectAPI{g: g, hook: hookKill, owner: owner, card: c, slot: -1, trigger: "kill", equip: &equipSource{owner: p, slot: ai, unit: atkUnit}}, owner, c)
+		}})
+	}
 }
 
 // toGraveyard puts a card into its owner's discard and raises its Xuống mộ effect when its

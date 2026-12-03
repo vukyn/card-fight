@@ -1,4 +1,5 @@
--- Nine-Tusk Elephant, Nine-Spur Rooster and Nine-Mane Horse (the wedding gifts, MYT 61-63, EFX-061).
+-- Nine-Tusk Elephant (MYT 61, EFX-061; its own water immunity is equip data, CRD-022). Nine-Spur Rooster and
+-- Nine-Mane Horse carry this same Khi gắn in their own scripts beside their own effects.
 -- Khi gắn: only on Son Tinh or Thuy Tinh, while Mi Nuong is not on the owner's field and a slot is free
 -- (public facts only), open one private step that always opens: from the hand and from the deck are
 -- offered only while that zone holds Mi Nuong, Bỏ qua always, so opening it tells the opponent

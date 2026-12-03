@@ -142,6 +142,26 @@ export function equipLimitLine(card: Card, factions: Faction[] | undefined): str
 }
 
 /**
+ * What an equip whose rules are an effect grants (CRD-022): its `text` is replaced by the effect body, so the stats and
+ * the protections are drawn from `equip` instead ("+2 ATK / +2 DEF; không bị phá huỷ bởi hiệu ứng"). Undefined for every
+ * other card, for an equip that grants nothing (Seed of Life), and for one whose `text` is drawn.
+ */
+export function equipGrantLine(card: Card): string | undefined {
+	if (card.spell !== "equip" || !card.equip || !hasEffectBody(card)) return undefined;
+	const { atk, def, undying, taunt, flying, immune_effect_destroy, water_immune } = card.equip;
+	const stats = [atk ? `+${atk} ATK` : "", def ? `+${def} DEF` : ""].filter(Boolean).join(" / ");
+	const parts = [
+		stats,
+		undying ? `Bất tử (${undying})` : "",
+		taunt ? "Khiêu khích" : "",
+		flying ? "Bay" : "",
+		immune_effect_destroy ? "không bị phá huỷ bởi hiệu ứng" : "",
+		water_immune ? "không bị Mực nước Thu hồi" : "",
+	].filter(Boolean);
+	return parts.length > 0 ? `Quái được gắn: ${parts.join("; ")}.` : undefined;
+}
+
+/**
  * The ATK / DEF bonus of an environment whose rules are an effect (CRD-016, EFX-066): its `text` ("+N ATK cho quái Phe X. …")
  * is replaced by the effect body, so the bonus is drawn from `environment` instead. Undefined for every other card, for an
  * environment without a bonus, and for one whose `text` is drawn (that sentence already names the bonus).
@@ -175,6 +195,8 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 	}
 	const limit = equipLimitLine(card, factions);
 	if (limit) lines.push(limit);
+	const grant = equipGrantLine(card);
+	if (grant) lines.push(grant);
 	const bonus = envBonusLine(card, factions);
 	if (bonus) lines.push(bonus);
 	for (const effect of card.effects ?? []) {

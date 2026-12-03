@@ -313,6 +313,24 @@ func (g *Game) effectiveFlying(p PlayerID, slot int) bool {
 	return false
 }
 
+// effectiveWaterImmune reports whether a rising Mực nước leaves p's unit in slot alone: its card
+// has WaterImmune (RUL-020) or an attached equip grants it (CRD-022). False for an empty slot.
+func (g *Game) effectiveWaterImmune(p PlayerID, slot int) bool {
+	u := g.fields[p][slot]
+	if u == nil {
+		return false
+	}
+	if u.Card.WaterImmune {
+		return true
+	}
+	for _, r := range g.attachedEquips(p, slot) {
+		if r.slot.Card.Equip.WaterImmune {
+			return true
+		}
+	}
+	return false
+}
+
 // effectImmune reports whether p's unit in slot wears an equip that keeps it from being destroyed
 // by effects (EFX-055, Arcane Ward). False for an empty slot. Read from the zones, never stored.
 func (g *Game) effectImmune(p PlayerID, slot int) bool {
