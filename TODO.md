@@ -162,6 +162,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-018` | done | The post-game review lost 10 games of merged lessons when its merge hit the 1500-word cap; the review prompt and the refusal now say to compress, never drop the old set, and `submit_lessons` refuses a text under 60% of the old word count (old file ≥ 500 words); closed 2026-12-01 |
 | `AGT-019` | done | The agent's lessons are split by scope: `general` (1200 words), `as-<deck>` and `vs-<faction>` (600 each); a match reads and rewrites only its three files, closed 2026-12-03 |
 | `AGT-020` | done | The MCP tool `search_lessons(query)` reads every lesson file and the game log `agent/lessons/games.md` (one line per finished game), in play and in the review, closed 2026-12-03 |
+| `AGT-021` | open | The banter chat confuses whose cards are whose and comments a turn or more late |
+| `AGT-022` | open | The agent does not know its own decklist; it casts Wayfinding "to see which Environment cards my deck holds" |
+| `AGT-023` | open | The agent never concedes a lost game: HP 23 to 0 over turns 20-27 with its field emptied every turn |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -299,6 +302,26 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
 
+
+- [ ] `AGT-021` **The banter chat names the wrong owner for cards and comments on events a turn or more after they happened.**
+      Raised 2026-12-04 by the owner ("phần chat claude bị lệch thông tin nghiêm trọng so với nhịp độ trận đấu") after `runs/20261204-001638` (Tây Du `tay_du_pilgrims`, Claude, against Kén Rể `lac_hong_water`, human; lost turn 27). Read, not measured beyond this one match.
+      **The evidence** (`chat.jsonl`, 9 lines in 27 turns): "bạn vẫn còn Tang Sanzang và Hung King" (Tang Sanzang is Claude's), "tôi vẫn còn Hung King" twice (Hung King XVIII is the human's), "Tang Sanzang bị phá rồi" stamped turn 8 for a destroy on turn 7.
+      **Why (read in `internal/chat`):**
+      - `BuildPrompt` calls the model "bạn (Claude)" but `describeEvent` writes every line in the third person ("lượt 7 · Claude bị phá quái Tang Sanzang"), and the prompt holds no board state, so the model guesses each card's owner from its name.
+      - `notable` starts at most one event comment per turn (`autoTurn`) and none while a call is running (`busy`); the trigger is generic ("quái của Claude bị phá", no card), so the model picks any destroy among the last 20 lines, often an older one; the reply lands seconds later, after the agent has played on, and is stamped with the turn it arrives in.
+      **Proposed (not designed):** a "Sân hiện tại" block in the prompt (each side's field and environment, by owner); event lines in the model's own person ("bạn" / "người chơi"); the trigger names the card and its turn; drop a reply that arrives after the turn moved on.
+      → `internal/chat/prompt.go` (`BuildPrompt`, `describeEvent`), `internal/chat/service.go` (`notable`, `notableEvent`, `run`).
+
+- [ ] `AGT-022` **The agent does not know which cards its own deck holds until it draws or searches them.**
+      Raised 2026-12-04 by the owner ("claude ko hề dc đọc trước deck mình có những lá bài nào") after `runs/20261204-001638`: on turn 8 the agent cast Wayfinding with the reason "Search for an Environment card to build an engine", and its stream says "I'll cast Wayfinding first to see which Environment cards my deck holds". A human builds or picks the deck and knows its list; the agent's prompt lists only rules, keywords, strategy and lessons, and `View(seat)` never shows the deck.
+      **Proposed (not designed):** put the agent's own decklist (card ids, names, counts, one line each, no order) into its generated prompt at match start, or serve it through an MCP tool. ⚠️ The **order** of the deck stays hidden (`Deterministic shuffle`, hidden information); only the list, which the human also knows of their own deck. Check the masking (`AGT-010`): the human must not read the agent's decklist through the panel.
+      → `internal/agent/workdir.go` (`PrepareWorkdir`), `internal/agent/claude.md.tmpl`, `internal/server/server.go` (the agent deck at creation).
+
+- [ ] `AGT-023` **The agent plays a lost game to the end instead of conceding.**
+      Raised 2026-12-04 by the owner ("trận vừa rồi claude mất thế liên tục vài lượt nhưng ko quyết định đầu hàng sớm") after `runs/20261204-001638`. The agent's HP went 23 → 25 → 21 → 23 → 13 → 19 → 6 → 8 → 0 over turns 20-27, its field emptied by the Mực nước every opponent turn (Tang Sanzang recalled four times) while the opponent hit for 7-13 a turn; it never played `concede`.
+      **Why:** the prompt (`RUL-023`, `claude.md.tmpl` "Conceding") allows it only when the loss is **certain** (lethal on board next turn and no answer, or a deck-out it cannot outrun). Turn 26 (HP 6 against two big attackers) probably met that bar; earlier turns did not.
+      **Open (owner decision):** keep the strict rule and fix only the missed case, or loosen it (e.g. concede after N turns with no way back: empty field each turn, HP below the opponent's damage per turn, no card that changes it). A looser rule risks conceding games it could still turn.
+      → `internal/agent/claude.md.tmpl` (Conceding), `agent/strategy.md`.
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, and there is no pity or duplicate rule.** Pack prices and the starter wallet were split off on 2026-11-26 and shipped as `COL-007`.
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned now that packs cost 100 (a match win, a daily grant); whether a torn pack whose open call failed has been paid for (`Buy` charges only on success today); pity rules (the duplicate cap and trading spare copies moved to `COL-008` on 2026-11-28); whether the agent has a collection. ⚠️ With a 1000 starter balance and no way to earn, an account that has spent it can no longer open packs: earning is the next piece.
