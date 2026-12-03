@@ -311,3 +311,43 @@ func (a effectAPI) SpellCounter(name, kind string) int {
 	}
 	return 0
 }
+
+// raiseAllyDestroyed raises the ally_destroyed trigger (EFX-069) of each of p's continuous spells
+// that lists it, in zone order, for a unit destroyed on p's field; each resolves only while the same
+// spell is in its zone and the game goes on, with Cuối lượt's powers on the zone (hookTurnEnd) plus
+// Retire. Nothing is raised unless Effects implements AllyDestroyedEffects.
+func (g *Game) raiseAllyDestroyed(p PlayerID, d AttackSide) {
+	ae, ok := g.effects.(AllyDestroyedEffects)
+	if !ok || g.over {
+		return
+	}
+	for z, s := range g.spells[p] {
+		if !g.zoneSpellFires(s, TriggerAllyDestroyed) {
+			continue
+		}
+		c, src := s.Card, &zoneSource{owner: p, zone: z, slot: s}
+		g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerAllyDestroyed, slot: -1, zone: z, resolve: func(g *Game) {
+			if g.over || !src.live(g) {
+				return
+			}
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerAllyDestroyed, Zone: strconv.Itoa(src.zone)})
+			ae.OnAllyDestroyed(effectAPI{g: g, hook: hookTurnEnd, owner: p, card: c, slot: -1, trigger: TriggerAllyDestroyed, zone: src}, p, c, src.zone, d)
+		}})
+	}
+}
+
+// ErrBadRetire is returned when an effect may not retire its spell.
+var ErrBadRetire = errors.New("bad retire")
+
+func (a effectAPI) Retire() error {
+	g := a.g
+	if g.over || a.trigger != TriggerAllyDestroyed || !a.zone.live(g) {
+		return fmt.Errorf("%w: only a continuous spell's ally_destroyed hook, while it is in its zone", ErrBadRetire)
+	}
+	p, z := a.zone.owner, a.zone.zone
+	c := g.spells[p][z].Card
+	g.spells[p][z] = nil
+	g.emit(Event{Player: p, Type: EvRetire, Card: &c, Zone: strconv.Itoa(z)})
+	g.toGraveyard(p, c)
+	return nil
+}

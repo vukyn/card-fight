@@ -134,6 +134,12 @@ export const KEYWORDS: Keyword[] = [
     explain: "Lá Bẫy: úp trên field, kích hoạt khi một quái của bạn bị phá trong battle (tấn công hoặc bị tấn công) và quái đã phá nó vẫn còn trên field. Mở ở lượt của cả hai bên, trước Bị phá / Xuống mộ của quái bị phá. Hoà (cả hai cùng bị phá) và quái được Bất tử giữ lại thì không mở. Mỗi trận đánh chỉ một bẫy, và bẫy không kích hoạt trong lượt nó được úp.",
   },
   {
+    id: "ally_destroyed",
+    label: "Khi quái của bạn bị phá",
+    color: "keyword.ally_destroyed",
+    explain: "Lá Phép Liên tục: chạy mỗi khi một quái đứng trên sân của bạn bị phá (trong chiến đấu, bởi hiệu ứng hoặc Tự huỷ), sau Bị phá / Xuống mộ của quái đó. Hiến tế, Thu hồi, Bất tử giữ lại hay khiên chặn phá thì không tính.",
+  },
+  {
     id: "leave",
     label: "Rời sân",
     color: "keyword.leave",

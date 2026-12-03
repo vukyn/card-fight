@@ -120,6 +120,18 @@ describe("boardEffects", () => {
 		});
 	});
 
+	it("a retired spell (EFX-069) flies from its zone to its owner's graveyard like a zoned destroy", () => {
+		const sword = card("iron_sword");
+		const before = view({}, { spells: [null, { card: sword, equip_to: -1 }, null] });
+		const step: Step = {
+			entries: [ev(1, { type: "retire", player: 1, card: sword, zone: "1" })],
+			view: view({}, {}),
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([{ kind: "destroy", from: { row: "oppSpells", idx: 1 }, owner: "opponent", card: sword }]);
+	});
+
 	describe("foreign units (RUL-021)", () => {
 		const thuy = card("knight");
 		const foreignUnit = (): Unit => ({ ...unit("knight"), foreign: true });

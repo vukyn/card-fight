@@ -86,7 +86,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 `RUL-015` (the side half of `EFX-046`); zone counters and hooks `EFX-062`.
 
 - **Card data.** `type: spell`, `spell: continuous`, `continuous: { turns: 1-9, upkeep_hp?: 1-99, lock_opponent_attacks: true }`, plus `text:` as for an equip. A card with no effects (Forest Labyrinth) has no script (owner rule: same rule with another number = data).
-  - A continuous spell may carry `effects` (a script; triggers `turn_start`, `turn_end`, `per_turn` only, each at most once). Then `turns` may be omitted: it never expires. Without an effect `turns` is required.
+  - A continuous spell may carry `effects` (a script; triggers `turn_start`, `turn_end`, `per_turn`, `ally_destroyed` only, each at most once). Then `turns` may be omitted: it never expires. Without an effect `turns` is required.
   - `one_per_field: true`: a second cast is not legal while one with that id is in a zone of the owner (`Card.OnePerField`).
   - `counters_start: { <zone kind>: n }`: counters the zone gets at cast (`Card.CountersStart`).
   - Load errors: missing `continuous`; out-of-range values; no lasting effect (no lock, no effects); effects with any other trigger; `one_per_field` / `counters_start` off a continuous spell; an unknown kind; `continuous:` on any other card.
@@ -108,6 +108,22 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - **Forest Labyrinth** (`forest_labyrinth`, no 50, epic, Phe Rừng): `continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }`; limited to 1 copy in `data/limits.yaml`.
 - **UI.** Kind "Liên tục" (`SPELL_KIND_LABEL.continuous`, `typeName` "Lá Phép Liên tục", hourglass emblem); a "N lượt" countdown on the strip and detail note "Liên tục · còn N lượt" (`continuousNote`, `WEB-020`); every unit of a locked side shows "Bị trói: không tấn công được khi <tên lá> còn trên sân" (`sideLockName`, `ui/src/utils/spell.ts`, fallback "lá Liên tục"). Logs: a `cost` with a card appends "(<card>)"; `expired` reads "<card> hết hạn"; `upkeep` reads "<card> bị phá: không đủ HP trả phí duy trì".
 
+
+## Eighty-One Tribulations and the ally-destroyed trigger
+
+`EFX-069` (Lua API v56; hook details in `docs/lua-api.md`).
+
+- **Trigger** `ally_destroyed` = "Khi quái của bạn bị phá": a continuous spell's effect, run each time a unit on its
+  owner's field is destroyed (battle, effect, Tự huỷ). The **field** decides (owner decision): a foreign unit standing on
+  your field counts for you, not for its owner. Hiến tế, Thu hồi, Mực nước recalls, Bất tử saves and wards never count.
+  Tokens count with no faction; a merged unit counts once.
+- **Order**: after the destroyed card's Bị phá / Xuống mộ (and its material's), as a trigger link of its own.
+- **Retire**: `ctx.retire()` sends the spell to the graveyard with the event `retire`, not a destroy (owner decision):
+  no `destroy` event, nothing that answers a destroy. UI log "<lá> của <ai> vào mộ"; the card flies from its zone to the
+  graveyard.
+- **Counter** `tribulation` = "Nạn" / Tribulation (zone kind, max 9).
+- **Eighty-One Tribulations** / 81 Kiếp Nạn (`eighty_one_tribulations`, MYT 71, epic continuous spell, Phe Tây Du, never
+  expires): each own Tây Du monster destroyed adds 1 Nạn; at 9 its owner draws 3, then it retires.
 ## Bất tử and Thu hồi
 
 `EFX-012`, `EFX-014`.

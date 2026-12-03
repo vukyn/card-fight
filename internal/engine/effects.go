@@ -334,6 +334,10 @@ type EffectAPI interface {
 	// SetZoneCounter sets that zone's count of kind to n (0..counterMax(kind)), with a counter event
 	// when it changes. Only in a zone's per_turn activation or its choice; anything else is an error.
 	SetZoneCounter(kind string, n int) error
+	// Retire sends the zone's own continuous spell to its owner's graveyard, with a public retire
+	// event and no destroy event (EFX-069). Only in its ally_destroyed hook while the spell is still
+	// in its zone; an error anywhere else, a second time or after game over.
+	Retire() error
 	// AddSpellCounter adds one counter of kind to the owner's own continuous spell named name (exact
 	// English name; the lowest zone when several), up to its max. Only in a field monster's per_turn
 	// activation; false there when no such spell or at the max, and anywhere else.
@@ -508,6 +512,14 @@ type ZoneEffects interface {
 	OnZoneActivate(api EffectAPI, owner PlayerID, card Card, zone int)
 	// CanActivateZone is the optional read-only gate of that activation (no gate = true).
 	CanActivateZone(api EffectAPI, owner PlayerID, card Card, zone int) bool
+}
+
+// AllyDestroyedEffects is implemented by an Effects that runs a continuous spell's Khi quái của bạn
+// bị phá (EFX-069). The engine type-asserts it; without it the trigger never fires. owner is the
+// spell's owner, zone its zone, destroyed the unit that left its field (slot, id, name, faction).
+// The hook runs with Cuối lượt's powers on the zone (no offer) plus Retire.
+type AllyDestroyedEffects interface {
+	OnAllyDestroyed(api EffectAPI, owner PlayerID, card Card, zone int, destroyed AttackSide)
 }
 
 // TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;

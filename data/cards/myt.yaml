@@ -1465,6 +1465,30 @@ cards:
         image: golden_headband.webp
       - style: fullart
         image: golden_headband.webp
+  # EFX-069: a continuous spell counting its owner's destroyed Tây Du monsters; record in data/cards/art/eighty_one_tribulations.md.
+  - id: eighty_one_tribulations
+    no: 71
+    name: Eighty-One Tribulations
+    name_vi: 81 Kiếp Nạn
+    type: spell
+    spell: continuous
+    rarity: epic
+    faction: tay_du
+    text: "Không hết hạn."
+    text_en: "Never expires."
+    effects:
+      script: eighty_one_tribulations.lua
+      list:
+        - trigger: ally_destroyed
+          text: "nếu đó là quái Phe Tây Du: +1 Nạn. Đủ 9 Nạn: rút 3 lá, rồi phép này vào mộ."
+          text_en: "if it is a Journey West monster: +1 Tribulation. At 9 Tribulation: draw 3 cards, then this card goes to the graveyard."
+    printings:
+      - style: normal
+        image: eighty_one_tribulations.webp
+      - style: foil
+        image: eighty_one_tribulations.webp
+      - style: fullart
+        image: eighty_one_tribulations.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

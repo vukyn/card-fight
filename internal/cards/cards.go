@@ -139,6 +139,8 @@ const (
 	TriggerOppEffect = engine.TriggerOppEffect
 	// TriggerAllyBattleDestroyed: the effect of a trap set face down, run when one of its owner's monsters is destroyed in battle (EFX-064). Traps only.
 	TriggerAllyBattleDestroyed = engine.TriggerAllyBattleDestroyed
+	// TriggerAllyDestroyed: Khi quái của bạn bị phá, continuous spells only (EFX-069).
+	TriggerAllyDestroyed = engine.TriggerAllyDestroyed
 	// TriggerLeave: runs when the monster leaves the field by any path (RUL-021). Monsters only.
 	TriggerLeave = engine.TriggerLeave
 	// TriggerHeal: runs whenever the owner heals while the monster is on the field. Monsters only.
@@ -150,7 +152,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerLeave}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -611,6 +613,10 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					// opp_turn_start belongs to environments only.
 					if e.Trigger == TriggerOppTurnStart && !env {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for environments only", f, c.ID, e.Trigger)
+					}
+					// ally_destroyed belongs to continuous spells only (EFX-069).
+					if e.Trigger == TriggerAllyDestroyed && !(spell && c.Spell == engine.SpellContinuous) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for continuous spells only", f, c.ID, e.Trigger)
 					}
 					if spell && c.Spell == engine.SpellContinuous {
 						if !slices.Contains(continuousTriggers, e.Trigger) {
@@ -1146,7 +1152,7 @@ func parseContinuous(f string, c cardYAML, card *engine.Card) error {
 }
 
 // continuousTriggers are the only triggers a continuous spell's effects may use (EFX-062).
-var continuousTriggers = []string{TriggerTurnStart, TriggerTurnEnd, TriggerPerTurn}
+var continuousTriggers = []string{TriggerTurnStart, TriggerTurnEnd, TriggerPerTurn, TriggerAllyDestroyed}
 
 // zoneCounterKinds lists the counter kinds a spell's zone may carry, from the engine table.
 func zoneCounterKinds() []string {

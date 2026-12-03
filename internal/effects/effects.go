@@ -66,6 +66,9 @@ const (
 	hookLeave = "on_leave"
 	// hookEquipAttached: an equip's Khi gắn (EFX-061), run with on_destroyed's permissions too.
 	hookEquipAttached = "on_attached"
+	// hookAllyDestroyed: a continuous spell's Khi quái của bạn bị phá (EFX-069), run with on_turn_end's
+	// permissions on its zone plus ctx.retire (see OnAllyDestroyed).
+	hookAllyDestroyed = "on_ally_destroyed"
 	// hookTrapGate is the optional, read-only gate on a set trap answering an attack.
 	hookTrapGate = "can_trigger"
 	hookOptions  = "choice_options"
@@ -73,10 +76,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -101,6 +104,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerEquipDestroyed:      hookEquipDestroyed,
 	cards.TriggerLeave:               hookLeave,
 	cards.TriggerEquipAttached:       hookEquipAttached,
+	cards.TriggerAllyDestroyed:       hookAllyDestroyed,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -429,6 +433,26 @@ func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card eng
 		return []lua.LValue{newCtx(L, r.lib(), hookTurnEnd, cards.TriggerTurnEnd, api, owner, card)}
 	}, nil))
 }
+
+// OnAllyDestroyed runs a continuous spell's on_ally_destroyed (Khi quái của bạn bị phá, EFX-069,
+// Lua API v56) when a unit on its owner's field was destroyed. Its ctx is on_turn_end's on the zone
+// (draw, summon_token, add_counter on the zone, heal, damage, getters; no offer), plus
+// ctx.event.destroyed = {slot, id, name, faction} and ctx.retire().
+func (r *Runner) OnAllyDestroyed(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int, destroyed engine.AttackSide) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookAllyDestroyed, r.call(s, hookAllyDestroyed, 0, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.lib(), hookTurnEnd, cards.TriggerAllyDestroyed, api, owner, card)
+		e := L.NewTable()
+		e.RawSetString("destroyed", attackSideTable(L, destroyed, false))
+		ctx.RawSetString("event", e)
+		return []lua.LValue{ctx}
+	}, nil))
+}
+
+var _ engine.AllyDestroyedEffects = (*Runner)(nil)
 
 // OnTurnStart runs the card's on_turn_start hook (Đầu lượt, EFX-050), with on_turn_end's rules:
 // it may draw, summon_token, add_counter (its own unit), heal and damage; offer and the rest raise.
