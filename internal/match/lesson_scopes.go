@@ -13,7 +13,18 @@ import (
 type LessonScopes struct {
 	AsDeck    string
 	VsFaction string
+	// VsDeck is the human deck's key (a shipped key or "my:<id>"), only for the game log line (AGT-020).
+	VsDeck string
 }
+
+// LessonFile is one file of the agent's lessons directory and its word count (AGT-020).
+type LessonFile struct {
+	Name  string // file stem: general, as-<deck>, vs-<faction> or games
+	Words int
+}
+
+// GamesFile is the game log's stem: one line per finished match, read only through search_lessons.
+const GamesFile = "games"
 
 // GeneralScope is the lesson file every match reads.
 const GeneralScope = "general"

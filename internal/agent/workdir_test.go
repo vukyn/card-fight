@@ -52,6 +52,21 @@ func testAgentDir(t *testing.T) string {
 	return dir
 }
 
+// AGT-020: the prompt tells the agent that search_lessons reaches its other lesson files and the game log.
+func TestPromptSearchLessons(t *testing.T) {
+	m := newTestMatch(t, "m-search-lessons")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://x"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"`search_lessons`", "`games`"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // AGT-019: the prompt merges general + as-<agent deck> + vs-<human faction>, never another scope.
 func TestPrepareWorkdirMergesLessonScopes(t *testing.T) {
 	m := newTestMatch(t, "m-scopes")

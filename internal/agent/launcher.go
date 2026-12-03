@@ -386,6 +386,10 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 // review runs after the game ends: it waits for the play process to exit (killing it
 // after reviewWait), then resumes the session with the review prompt.
 func (l *Launcher) review(m *match.Match) {
+	// The game log (AGT-020) records every finished match, reviewed or not.
+	if err := (ScopedLessons{Dir: l.cfg.AgentDir}).AppendGame(m.ID, gameLine(m)); err != nil {
+		log.Printf("agent: game log for %s: %v", m.ID, err)
+	}
 	l.mu.Lock()
 	r := l.runs[m.ID]
 	if l.closed || r == nil || r.stopped {
@@ -458,4 +462,32 @@ func (t *tailBuffer) String() string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return string(t.b)
+}
+
+// gameLine is the match's line in the game log (AGT-020): "<id>: as <agent deck> vs <human deck>
+// (<human faction>) - won|lost|draw, turn N, <reason>", from the agent seat's final view.
+func gameLine(m *match.Match) string {
+	v, _ := m.View(m.Agent)
+	outcome := "draw"
+	if v.Winner != nil {
+		outcome = "lost"
+		if *v.Winner == m.Agent {
+			outcome = "won"
+		}
+	}
+	reason := "unknown"
+	for _, e := range m.History(m.Agent, 0) {
+		if e.Type == engine.EvGameOver && e.Detail != "" {
+			reason = e.Detail
+		}
+	}
+	sc := m.LessonScopes()
+	orUnknown := func(s string) string {
+		if s == "" {
+			return "unknown"
+		}
+		return s
+	}
+	return fmt.Sprintf("%s: as %s vs %s (%s) - %s, turn %d, %s", m.ID, orUnknown(sc.AsDeck), orUnknown(sc.VsDeck),
+		match.FactionLabel(orUnknown(sc.VsFaction)), outcome, v.Turn, strings.NewReplacer("\r", " ", "\n", " ").Replace(reason))
 }

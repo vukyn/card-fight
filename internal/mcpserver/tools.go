@@ -22,6 +22,8 @@ import (
 type Lessons interface {
 	Read(scope string) (string, error)
 	Write(matchID, scope, text string) error
+	// Files lists the lesson files and the game log with their word counts (AGT-020).
+	Files() ([]match.LessonFile, error)
 }
 
 // maxWait is how long wait_for_my_turn blocks; newServer takes it as a parameter, so a test
@@ -373,6 +375,20 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 		}
 		m.MarkLessonsSaved() // a review that ends without this can be restarted (AGT-005)
 		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "saved"}}}, nil, nil
+	})
+
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "search_lessons",
+		Description: "Look up your lessons from earlier games, any time (read-only): no query lists the files (general, as-<deck>, vs-<faction>, games = one line per game played); a file name returns it; any other word returns the matching lines. Use it for a card, faction or deck you do not know well.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchLessonsInput) (*mcp.CallToolResult, any, error) {
+		if lessons == nil {
+			return errResult("lessons not configured"), nil, nil
+		}
+		text, err := searchLessons(lessons, in.Query)
+		if err != nil {
+			return errResult(err.Error()), nil, nil
+		}
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: text}}}, nil, nil
 	})
 
 	return s

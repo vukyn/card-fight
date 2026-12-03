@@ -33,6 +33,24 @@ func (f *fakeLessons) Write(id, scope, t string) error {
 	return nil
 }
 
+// Files lists the fake's files in ScopedLessons' order: general, as-*, vs-*, then games.
+func (f *fakeLessons) Files() ([]match.LessonFile, error) {
+	var out []match.LessonFile
+	for _, prefix := range []string{"general", "as-", "vs-", "games"} {
+		var names []string
+		for name := range f.files {
+			if strings.HasPrefix(name, prefix) {
+				names = append(names, name)
+			}
+		}
+		slices.Sort(names)
+		for _, n := range names {
+			out = append(out, match.LessonFile{Name: n, Words: len(strings.Fields(f.files[n]))})
+		}
+	}
+	return out, nil
+}
+
 func namedDeck(n int, format, idp string) []engine.Card {
 	d := make([]engine.Card, n)
 	for i := range d {
@@ -163,12 +181,12 @@ func TestToolsListed(t *testing.T) {
 	for _, tl := range res.Tools {
 		got[tl.Name] = true
 	}
-	for _, n := range []string{"wait_for_my_turn", "get_state", "legal_actions", "play", "get_history", "submit_lessons"} {
+	for _, n := range []string{"wait_for_my_turn", "get_state", "legal_actions", "play", "get_history", "submit_lessons", "search_lessons"} {
 		if !got[n] {
 			t.Errorf("missing tool %s", n)
 		}
 	}
-	if len(got) != 6 {
+	if len(got) != 7 {
 		t.Errorf("tools = %v", got)
 	}
 }

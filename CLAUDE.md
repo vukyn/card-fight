@@ -214,6 +214,12 @@ prompt; the agent calls `submit_lessons` once with `general`, `as_deck`, `vs_fac
   before writing any, and refuses a text under 60% of that file's old word count once it holds a third of its cap
   (`lessonsShrinkRefusal`, `AGT-018`). Keep all of these. Scope stems are checked (`^[a-z0-9_]{1,40}$` keys) before they
   become a path.
+- `agent/lessons/games.md` (`AGT-020`) is the game log: at game over `Launcher.review` appends one line per match
+  (`gameLine`: decks, the human deck's main faction, result, turn, reason; `ScopedLessons.AppendGame`, idempotent by match
+  id). It is tracked too, never in the prompt, and `submit_lessons` cannot write it.
+- The read-only MCP tool `search_lessons(query)` (`internal/mcpserver/search_lessons.go`, any time, play or review) lists
+  the lesson files, returns one by name, or the lines containing a word, at most 40 lines / 8 KiB. It reads **only** the
+  lesson files and the game log, never a log of a match or anything hidden.
 
 **Deterministic shuffle.** `internal/engine/game.go` seeds `math/rand/v2` PCG from the match seed on purpose: a seed
 reproduces a match, and tests pick seeds for a known first player. It is not a security token; do not switch it to

@@ -322,7 +322,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	m.SetNamesVI(s.namesVI())
 	m.SetAgentTurnTimeout(s.cfg.AgentTurnTimeout)
 	// The agent reads and writes the lessons of its own deck and of the human deck's faction (AGT-019).
-	m.SetLessonScopes(match.LessonScopes{AsDeck: req.AgentDeck, VsFaction: match.MainFaction(hd.Cards)})
+	m.SetLessonScopes(match.LessonScopes{AsDeck: req.AgentDeck, VsFaction: match.MainFaction(hd.Cards), VsDeck: req.HumanDeck})
 	if err := s.launcher.Start(m); err != nil {
 		m.Close()
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "start agent: " + err.Error()})

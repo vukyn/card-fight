@@ -316,7 +316,7 @@ func TestCreateMatchSetsLessonScopes(t *testing.T) {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	want := match.LessonScopes{AsDeck: "aggro", VsFaction: "goblin"}
+	want := match.LessonScopes{AsDeck: "aggro", VsFaction: "goblin", VsDeck: "goblins"}
 	if len(l.startScopes) != 1 || l.startScopes[0] != want {
 		t.Fatalf("scopes at Start = %v, want %+v", l.startScopes, want)
 	}
