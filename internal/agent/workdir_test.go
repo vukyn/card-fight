@@ -902,6 +902,24 @@ func TestPromptEquipAttach(t *testing.T) {
 	}
 }
 
+// TestPromptConcede: the agent learns when it may concede and that it should only when the loss is certain (RUL-023).
+func TestPromptConcede(t *testing.T) {
+	m := newTestMatch(t, "m-concede")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Conceding (RUL-023)", "`concede`", "only when the loss is certain", "play on", "`detail` `concede`"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptOpponentEquip: the agent learns Golden Headband, an equip cast on the opponent's
 // monster with a negative ATK floored at 0 and a lock while Tang Sanzang is on its field (EFX-068).
 func TestPromptOpponentEquip(t *testing.T) {

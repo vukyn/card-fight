@@ -258,6 +258,40 @@ export const SettingsShortcut: Story = {
 };
 
 /**
+ * RUL-023: `Q` (or `Đầu hàng` in the action row) opens the concede confirm. Focus starts on Huỷ, so a
+ * stray Enter cancels; Esc cancels too; the confirm button sends `concede`. Without `can_concede`
+ * there is no button and `Q` does nothing.
+ */
+export const ConcedeConfirm: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot({ ...main1.view, can_concede: true }));
+		const canvas = within(canvasElement);
+		await userEvent.keyboard("q");
+		let dialog = await screen.findByRole("alertdialog", { name: "Đầu hàng?" });
+		await waitFor(() => expect(dialog).toBeVisible());
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(screen.queryByRole("alertdialog", { name: "Đầu hàng?" })).toBeNull());
+		await expect(plays()).toEqual([]);
+		await userEvent.click(canvas.getByRole("button", { name: "Đầu hàng" }));
+		dialog = await screen.findByRole("alertdialog", { name: "Đầu hàng?" });
+		await userEvent.click(within(dialog).getByRole("button", { name: "Đầu hàng" }));
+		await waitFor(() => expect(plays()).toEqual(["concede"]));
+	},
+};
+
+export const ConcedeUnavailable: Story = {
+	play: async ({ canvasElement }) => {
+		await connect(snapshot(main1.view));
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("button", { name: "Đầu hàng" })).toBeNull();
+		await userEvent.keyboard("q");
+		await expect(screen.queryByRole("alertdialog")).toBeNull();
+		await userEvent.keyboard("t");
+		await expect(plays().at(-1)).toBe("end_turn");
+	},
+};
+
+/**
  * With the log and the chat hidden, `L` and `C` do nothing: neither takes the keyboard, so `T`
  * right after still ends the turn (log mode would have turned the duel keys off; the chat input
  * would have typed the "t").

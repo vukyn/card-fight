@@ -49,6 +49,8 @@ type PlayerView struct {
 	Opening *OpeningView `json:"opening,omitempty"`
 	// WaterLevel is the Mực nước 0..MaxWater, public and shared (RUL-020); omitted at 0.
 	WaterLevel int `json:"water_level,omitempty"`
+	// CanConcede tells the seat it may play "concede" now (RUL-023); omitted when false.
+	CanConcede bool `json:"can_concede,omitempty"`
 }
 
 // OpeningView is what a seat knows of the opening step: whether it answered, and whether the
@@ -139,6 +141,7 @@ func (g *Game) View(p PlayerID) PlayerView {
 		Decision:   g.viewDecision(p),
 		Chain:      g.viewChain(),
 		WaterLevel: g.water,
+		CanConcede: g.CanConcede(p),
 	}
 	if g.over {
 		w := g.winner

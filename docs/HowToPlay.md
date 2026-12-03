@@ -6,6 +6,8 @@ Game đấu bài 1-vs-1 trên trình duyệt: bạn (người chơi 0) đấu v�
 
 Đưa HP đối thủ về 0 hoặc thấp hơn, hoặc để đối thủ phải rút khi deck đã hết (deck-out).
 
+Mỗi bên có thể **đầu hàng** bất cứ lúc nào sau khi đã chọn đi trước / đi sau, kể cả trong lượt của đối thủ: ván kết thúc ngay và bên kia thắng. Claude cũng có thể đầu hàng khi chắc chắn thua.
+
 ### Thiết lập
 
 - HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.
@@ -282,6 +284,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 | `G` | mở mộ của bạn: `↑` `↓` chọn lá, `Enter` kích hoạt lá Dưới mộ, `Esc` đóng; phím đấu bài tắt khi mộ mở |
 | `C` | vào ô chat (`Enter` gửi, `Esc` về bàn đấu); khi đang gõ chat, phím đấu bài không có tác dụng; không có tác dụng khi Chat bị ẩn trong Cài đặt |
 | `S` | mở Cài đặt (cũng là nút "Cài đặt" ở hàng nút trên cùng của panel phải): ngôn ngữ lá bài, ẩn / hiện các khung bên phải; `Esc` đóng; phím đấu bài tắt khi Cài đặt mở |
+| `Q` | đầu hàng (cũng là nút "Đầu hàng" ở hàng nút trên cùng của panel phải): hỏi lại "Đầu hàng?", nút mặc định là Huỷ; Claude thắng ván |
 | `Space` | bỏ qua phát lại nước đi của Claude |
 | bước hiến tế (khi summon lá có giá hiến tế) | chọn thế, rồi `←` `→` trỏ quái và `Enter` bật/tắt chọn, rồi chọn ô; `Esc` lùi một bước (về bước chọn quái với lựa chọn được giữ; ở bước chọn quái thì về menu thế) |
 | bước trang bị (khi Dùng lá Trang bị) | `←` `→` đổi quái được trang bị, `Enter` trang bị, `Esc` về menu của lá |

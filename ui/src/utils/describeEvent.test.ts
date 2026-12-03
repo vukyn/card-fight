@@ -146,6 +146,10 @@ describe("describeEvent", () => {
 		["end_turn", ev({ type: "end_turn" }), 0, "Bạn kết thúc lượt"],
 		["game_over", ev({ type: "game_over" }), 0, "Hết ván"],
 		["game_over detail", ev({ type: "game_over", detail: "hp" }), 0, "Hết ván: hp"],
+		["game_over by concession (RUL-023)", ev({ type: "game_over", player: 1, detail: "concede" }), 0, "Hết ván: đầu hàng"],
+		["game_over at 0 HP", ev({ type: "game_over", detail: "hp_zero" }), 0, "Hết ván: hết HP"],
+		["you concede", ev({ type: "concede" }), 0, "Bạn đầu hàng"],
+		["Claude concedes", ev({ type: "concede", player: 1 }), 0, "Claude đầu hàng"],
 		["unknown type", ev({ type: "foo", detail: "x" }), 0, "foo x"],
 		["unknown type no detail", ev({ type: "foo" }), 0, "foo"],
 	])("%s", (_, event, you, want) => {

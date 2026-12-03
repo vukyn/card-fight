@@ -184,6 +184,17 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-023`
+
+**Either seat may concede; the match ends at once for the other seat.** Closed 2026-12-03.
+
+- **Owner answers 2026-12-03:** concede is open **any time after the coin toss's order choice** (both seats' turns, any phase, while a decision, chain or the opening redraw / keep is open); the human concedes with a button `Đầu hàng` in the side panel's action row and the key `Q`, through a confirm whose default button is Huỷ; the agent concedes **only when the loss is certain** (lethal on board next turn with no answer, or a deck-out before any possible win).
+- **Engine.** `Apply` handles the id `concede` before the `CanAct` check: `Game.CanConcede(p)` (`!over && (phase != setup || opening)`) else `ErrIllegalAction`; then event `concede` {player}, the opening step closed, and `gameOver(other(p), "concede")`. **It is never listed in `LegalActions`** (builder call): the UI menus, `isEnvActivation`'s "only legal action", the agent timeout's "first `discard:*` / `order:*`" and every test that compares a legal list stay as they were. `PlayerView.can_concede` tells each seat.
+- **Agent.** `withCards` (MCP) appends `engine.ConcedeAction()` to the agent's `legal` while that list is non-empty and `can_concede` is set (owner decision 2026-11-29: "the action is in its legal"); `play` accepts it (the card guard ignores it). The prompt bullet **Conceding (RUL-023)** and the `play` description say when. The review prompt already names the reason ("you lost (concede)").
+- **Human.** `ws.go` passes any id to `Match.Play`, so the confirm sends `concede` as a play; `ConfirmDialog` is reused; `confirmOpen` covers it so no duel key acts while it is open. `Q` is inert while a decision, the opening dialog, the graveyard or the settings are open (the duel keys are off there); the button stays reachable from the panel outside those modals.
+- **Log.** UI "<ai> đầu hàng" and "Hết ván: đầu hàng" (`game_over` details now read "hết HP" / "hết bài" / "đầu hàng"); the banter chat reads "<ai> đầu hàng".
+- **Guards:** `internal/engine/concede_test.go` (own turn, opponent's turn, not in `LegalActions`, with a decision open, refused before the order choice, during the opening step), `internal/mcpserver/concede_test.go`, `TestPromptConcede`, `TestDescribeConcedeEvent`, the vitest `describeEvent` cases, stories `Pages/DuelPage` `ConcedeConfirm` / `ConcedeUnavailable`; `TestDecisionInToolResults` and `TestWaitReturnsYourTurnDuringDiscard` now expect `concede` at the end of the agent's legal.
+
 ## `EFX-068`
 
 **An equip can go on an opponent's monster, with a negative ATK floored at 0 and a lock while a named card stands on its caster's field; Golden Headband / Vòng Kim Cô ships (MYT 70).** Closed 2026-12-03.

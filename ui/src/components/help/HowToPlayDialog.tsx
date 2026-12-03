@@ -256,6 +256,9 @@ function BasicsSection({ catalog }: CatalogProps) {
 					Bạn đấu 1 chọi 1 với đối phương. Thắng khi <b>HP của đối phương về 0</b> (hoặc thấp hơn), hoặc khi đối phương phải rút bài mà deck đã hết
 					(<i>deck-out</i>).
 				</Text>
+				<Text>
+					Mỗi bên có thể <b>đầu hàng</b> bất cứ lúc nào sau khi đã chọn đi trước / đi sau, kể cả trong lượt của đối thủ: ván kết thúc ngay và bên kia thắng. Claude cũng có thể đầu hàng khi chắc chắn thua.
+				</Text>
 			</Stack>
 			<Stack gap="2">
 				<SectionTitle>Thiết lập</SectionTitle>
@@ -921,6 +924,7 @@ const KEY_ROWS: { keys: string[]; what: string }[] = [
 	{ keys: ["G"], what: "Mở mộ của bạn: ↑ ↓ chọn lá, Enter kích hoạt lá Dưới mộ, Esc đóng" },
 	{ keys: ["H"], what: "Mở hướng dẫn này" },
 	{ keys: ["S"], what: "Mở Cài đặt: ngôn ngữ lá bài, ẩn / hiện các khung bên phải. Esc đóng" },
+	{ keys: ["Q"], what: "Đầu hàng (cũng là nút Đầu hàng ở panel phải): hỏi lại trước, nút mặc định là Huỷ; Claude thắng ván" },
 ];
 
 function KeysSection() {

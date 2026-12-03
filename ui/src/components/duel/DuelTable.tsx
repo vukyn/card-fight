@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Box, Button, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
-import { LuSettings } from "react-icons/lu";
+import { LuFlag, LuSettings } from "react-icons/lu";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView, Tag } from "@/types";
 import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, WaterLevel, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
@@ -104,6 +104,8 @@ export interface DuelTableProps {
 	onHelp?: () => void;
 	/** Opens the settings (`Cài đặt` in the side panel's action row, also the `S` key). */
 	onSettings?: () => void;
+	/** Opens the concede confirm (`Đầu hàng` in the side panel's action row, also the `Q` key; RUL-023); absent while the seat may not concede. */
+	onConcede?: () => void;
 	/** Which side-panel blocks are shown (the settings); default all. The card detail is always shown. */
 	panels?: Record<PanelId, boolean>;
 	/** A click on a graveyard pile: opens that player's graveyard viewer. */
@@ -114,10 +116,16 @@ export interface DuelTableProps {
  * The side panel's always-visible top row: `Cách chơi`, `Ván mới` and `Cài đặt`, each shown when its
  * handler is given. It sits outside every block the settings can hide, so the three stay reachable.
  */
-function PanelActions({ onHelp, onNewGame, onSettings }: { onHelp?: () => void; onNewGame?: () => void; onSettings?: () => void }) {
-	if (!onHelp && !onNewGame && !onSettings) return null;
+function PanelActions({ onHelp, onNewGame, onSettings, onConcede }: { onHelp?: () => void; onNewGame?: () => void; onSettings?: () => void; onConcede?: () => void }) {
+	if (!onHelp && !onNewGame && !onSettings && !onConcede) return null;
 	return (
 		<HStack gap="1" justify="flex-end">
+			{onConcede && (
+				<Button size="xs" variant="outline" colorPalette="red" onClick={onConcede} aria-keyshortcuts="Q" data-concede>
+					<LuFlag aria-hidden />
+					Đầu hàng
+				</Button>
+			)}
 			{onHelp && (
 				<Button size="xs" variant="outline" colorPalette="gray" onClick={onHelp} aria-keyshortcuts="H">
 					Cách chơi
@@ -380,6 +388,7 @@ export function DuelTable({
 	onNewGame,
 	onHelp,
 	onSettings,
+	onConcede,
 	panels = DEFAULT_SETTINGS.panels,
 	onOpenGraveyard,
 }: DuelTableProps) {
@@ -632,7 +641,7 @@ export function DuelTable({
 
 			<Box h="100dvh" minH="0" overflowY="auto">
 				<SidePanel
-					actions={<PanelActions onHelp={onHelp} onNewGame={onNewGame} onSettings={onSettings} />}
+					actions={<PanelActions onHelp={onHelp} onNewGame={onNewGame} onSettings={onSettings} onConcede={onConcede} />}
 					panels={panels}
 					detail={<CardDetail card={detailCard} art={detailCard && cardArt(catalog, detailCard)} note={detailNote} atkBonus={detailBonus} defBonus={detailDefBonus} counters={detailCounters} extraAttacks={detailExtra} keywords={keywords} factions={factions} tags={tags} />}
 					bubble={

@@ -73,6 +73,9 @@ function effectParts(e: GameEvent, keywords: Keyword[] | undefined): Segment[] {
 const damage = (text: string): Segment => ({ text, kind: "damage" });
 const heal = (text: string): Segment => ({ text, kind: "heal" });
 
+/** How a game ended, from the `game_over` detail; an unknown detail shows as is. */
+const GAME_OVER_DETAIL: Record<string, string> = { hp_zero: "hết HP", deck_out: "hết bài", concede: "đầu hàng" };
+
 /**
  * Vietnamese log text for one event, seen from seat `you`. Pure display; no rules. `labels` names
  * the options of decision answers; an unknown option shows its raw id. `keywords` names an
@@ -281,8 +284,11 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(" kết thúc battle"));
 		case "end_turn":
 			return line(who, plain(" kết thúc lượt"));
+		case "concede":
+			// RUL-023: the game_over line that follows says who won.
+			return line(who, plain(" đầu hàng"));
 		case "game_over":
-			return line(plain("Hết ván" + (e.detail ? `: ${e.detail}` : "")));
+			return line(plain("Hết ván" + (e.detail ? `: ${GAME_OVER_DETAIL[e.detail] ?? e.detail}` : "")));
 		default:
 			return line(plain(e.type + (e.detail ? ` ${e.detail}` : "")));
 	}

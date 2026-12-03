@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { CursorEvent, PanelId } from "@/utils";
 
-export type DuelShortcut = "B" | "E" | "T" | "L" | "C" | "H" | "G" | "S" | "Space";
+export type DuelShortcut = "B" | "E" | "T" | "L" | "C" | "H" | "G" | "S" | "Q" | "Space";
 
 export interface DuelKeyHandlers {
 	onCursor(e: CursorEvent): void;
@@ -17,7 +17,7 @@ const CURSOR_KEYS: Record<string, CursorEvent> = {
 	Escape: "esc",
 };
 
-const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "L", "C", "H", "G", "S"]);
+const LETTERS = new Set<DuelShortcut>(["B", "E", "T", "L", "C", "H", "G", "S", "Q"]);
 
 /** The letter that moves focus into the chat input. */
 const CHAT_KEY = "C";
