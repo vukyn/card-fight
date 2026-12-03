@@ -1,6 +1,6 @@
 import { Flex } from "@chakra-ui/react";
 import type { CardInfo, SpellSlot, Unit } from "@/types";
-import { cardArt } from "@/utils";
+import { cardArt, equipsOn } from "@/utils";
 import { FieldZone } from "./FieldZone";
 
 export interface FieldRowProps {
@@ -27,6 +27,8 @@ export interface FieldRowProps {
 	sacrifice?: { offered: number[]; chosen: number[] };
 	/** The same side's Phép/Bẫy zones: each equip marks the unit it is attached to. */
 	spells?: (SpellSlot | null)[];
+	/** The other side's Phép/Bẫy zones: an equip cast on this side's unit from there (EFX-068, `equip_opp`) marks it too. */
+	otherSpells?: (SpellSlot | null)[];
 	/** Units the equip being cast may go on; copied from `legal`. */
 	equipTargetIdxs?: number[];
 	/** Name of the other side's continuous spell locking this side's attacks (RUL-015); every unit shows "Bị trói". */
@@ -42,12 +44,12 @@ const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
  * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
  * never dropped); empty ones (`null`) draw a dashed outline in their own place.
  */
-export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], wardingIdxs = [], pickableIdxs = [], sacrifice, spells = [], equipTargetIdxs = [], sideLock }: FieldRowProps) {
+export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], wardingIdxs = [], pickableIdxs = [], sacrifice, spells = [], otherSpells = [], equipTargetIdxs = [], sideLock }: FieldRowProps) {
 	return (
 		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
 			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
 				const unit = units[index] ?? undefined;
-				const equips = spells.flatMap((zone, zoneIdx) => (zone && zone.equip_to === index ? [{ zone: zoneIdx, name: zone.card.name }] : []));
+				const equips = equipsOn(spells, otherSpells, index);
 				return (
 					<FieldZone
 						key={index}

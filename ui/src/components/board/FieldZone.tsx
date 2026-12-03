@@ -2,7 +2,7 @@ import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Unit } from "@/types";
 import { CARD_BOX, CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
-import { cardLabel, effectiveUndying, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
+import { attackLockNote, cardLabel, effectiveUndying, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
 import { CounterPills } from "./CounterPills";
 import { EquipMark } from "./EquipMark";
 import { ZONE_SIZE } from "./zone";
@@ -29,7 +29,7 @@ export interface FieldZoneProps {
 	/** The summon being placed gives this unit up: `offered` may be toggled, `chosen` is picked. */
 	sacrifice?: "offered" | "chosen";
 	/** Equip spells attached to this unit: their Phép/Bẫy zone (the badge both carry) and name. */
-	equips?: { zone: number; name: string }[];
+	equips?: { zone: number; name: string; opp?: boolean }[];
 	/** The equip spell being cast may go on this unit (the target step of the keyboard). */
 	equipTarget?: boolean;
 	/** Name of the other side's continuous spell that locks this side's attacks (RUL-015, EFX-046); the unit shows "Bị trói". */
@@ -168,7 +168,8 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
 	// Worded so it holds in both turns the lock covers: the caster's (ends after the owner's next turn) and the owner's (ends with it).
-	if (unit?.attack_locked) parts.push("Bị trói: Không tấn công được cho đến khi lượt của chủ nó kết thúc");
+	if (unit?.attack_lock_while) parts.push(attackLockNote(unit) ?? "");
+	else if (unit?.attack_locked) parts.push("Bị trói: Không tấn công được cho đến khi lượt của chủ nó kết thúc");
 	if (unit && sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
 	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const immune = unit?.effect_immune === true;
@@ -180,7 +181,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	if (asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
 	if (immune) parts.push("Miễn phá: không bị phá huỷ bởi hiệu ứng");
 	const attached = unit ? equips : [];
-	if (attached.length > 0) parts.push(`Trang bị: ${attached.map((equip) => equip.name).join(", ")}`);
+	if (attached.length > 0) parts.push(`Trang bị: ${attached.map((equip) => (equip.opp ? `${equip.name} (của bên kia)` : equip.name)).join(", ")}`);
 	// Bất tử with a save left this turn: it cannot be destroyed in battle yet. Read from the view only.
 	const shielded = unit !== undefined && effectiveUndying(unit) > (unit.undying_used ?? 0);
 	if (shielded) parts.push("còn Bất tử");
@@ -247,7 +248,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				// The badge the equip's own zone carries, so the two read as linked; under the card's corner, clear of the shield.
 				<Flex aria-hidden position="absolute" bottom="-8px" left="-8px" gap="1" zIndex="2" pointerEvents="none">
 					{attached.map((equip) => (
-						<EquipMark key={equip.zone} zone={equip.zone} />
+						<EquipMark key={`${equip.opp ? "o" : "m"}${equip.zone}`} zone={equip.zone} />
 					))}
 				</Flex>
 			)}

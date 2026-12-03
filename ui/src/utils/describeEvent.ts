@@ -253,7 +253,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "cast":
 			// `detail` is the spell kind. A field spell names where it went (an equip's `target` is its monster);
 			// an instant's effect line follows and shows what it does.
-			if (e.detail === "equip") return line(who, plain(" trang bị "), name, plain(" cho "), card(e.target?.name ?? "?"));
+			if (e.detail === "equip") return line(who, plain(" trang bị "), name, plain(" cho "), card(e.target?.name ?? "?"), ...(e.foreign ? [plain(" của đối phương")] : []));
 			if (e.detail === "environment") return line(who, plain(" đặt môi trường "), name);
 			return line(who, plain(" dùng "), name);
 		case "effect":

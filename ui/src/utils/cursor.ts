@@ -36,7 +36,7 @@ export type CursorMode =
 			idx: number;
 			menuAt: CursorPos;
 	  }
-	| { kind: "equip"; handIdx: number; slots: number[]; idx: number; menuAt: CursorPos }
+	| { kind: "equip"; handIdx: number; slots: number[]; idx: number; menuAt: CursorPos; row: "myField" | "oppField" }
 	| { kind: "view"; back: CursorPos };
 
 export type CursorState = { pos: CursorPos; mode: CursorMode };
@@ -395,8 +395,10 @@ export function cursorReducer(
 				const casts = equipCastsOf(action.hand_idx, ctx.legal);
 				if (casts.length === 1) return { state: browse(mode.at), send: casts[0].id };
 				const slots = uniqueSorted(casts.map((a) => a.field_idx));
+				// An opponent equip (EFX-068) targets the opponent's monsters.
+				const row = ctx.view.me.hand?.[action.hand_idx]?.equip?.opponent ? "oppField" : "myField";
 				return {
-					state: { pos: { row: "myField", idx: slots[0] }, mode: { kind: "equip", handIdx: action.hand_idx, slots, idx: 0, menuAt: mode.at } },
+					state: { pos: { row, idx: slots[0] }, mode: { kind: "equip", handIdx: action.hand_idx, slots, idx: 0, menuAt: mode.at, row } },
 				};
 			}
 			if (action.type !== "attack") return { state: browse(mode.at), send: action.id };
@@ -463,7 +465,7 @@ export function cursorReducer(
 			if (e === "esc") return { state: menuAtCast(mode.menuAt, ctx.legal) };
 			if (e === "left" || e === "right") {
 				const idx = Math.min(Math.max(mode.idx + (e === "right" ? 1 : -1), 0), mode.slots.length - 1);
-				return { state: { pos: { row: "myField", idx: mode.slots[idx] }, mode: { ...mode, idx } } };
+				return { state: { pos: { row: mode.row, idx: mode.slots[idx] }, mode: { ...mode, idx } } };
 			}
 			if (e !== "enter") return { state: s };
 			// The step is a snapshot of `legal`, like a menu: a cast that left it is dropped.
@@ -495,11 +497,11 @@ export function toTableProps(s: CursorState): {
 	targeting?: { attackerIdx: number; targetIdxs: number[]; direct?: boolean };
 	slotPicking?: { slots: number[]; handIdx: number; stance: string; chosen?: number[] };
 	sacrificing?: { need: number; candidates: number[]; chosen: number[]; handIdx: number; stance: string };
-	equipping?: { handIdx: number; slots: number[] };
+	equipping?: { handIdx: number; slots: number[]; opponent?: boolean };
 	viewing: boolean;
 } {
 	const { mode } = s;
-	if (mode.kind === "equip") return { cursor: s.pos, equipping: { handIdx: mode.handIdx, slots: mode.slots }, viewing: false };
+	if (mode.kind === "equip") return { cursor: s.pos, equipping: { handIdx: mode.handIdx, slots: mode.slots, ...(mode.row === "oppField" && { opponent: true }) }, viewing: false };
 	if (mode.kind === "slot") {
 		const slotPicking = { slots: mode.slots, handIdx: mode.handIdx, stance: mode.stance, ...(mode.chosen && { chosen: mode.chosen }) };
 		return { cursor: s.pos, slotPicking, viewing: false };

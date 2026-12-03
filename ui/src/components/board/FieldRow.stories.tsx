@@ -153,6 +153,35 @@ export const AttackLocked: Story = {
 	},
 };
 
+/**
+ * EFX-068: the other side's Golden Headband on slot 1 (its zone 1 badge, from `otherSpells`): a red "−2" pill,
+ * ATK floored at 0 on a 1-ATK unit in slot 2, and the equip lock with its condition in the accessible name.
+ */
+export const OpponentEquip: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), atk_aura: -2, attack_locked: true, attack_lock_while: { name: "Tang Sanzang" } },
+			{ ...unit("wolf_pup", "attack"), atk_aura: -card("wolf_pup").atk },
+			unit("archer", "attack"),
+		],
+		otherSpells: [
+			{ card: { id: "golden_headband", name: "Golden Headband", atk: 0, def: 0, type: "spell", spell: "equip", equip: { atk: -2, opponent: true } }, equip_to: 0, equip_opp: true },
+			{ card: { id: "golden_headband", name: "Golden Headband", atk: 0, def: 0, type: "spell", spell: "equip", equip: { atk: -2, opponent: true } }, equip_to: 1, equip_opp: true },
+			null,
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-malus]")).toHaveLength(2);
+		await expect(canvas.getAllByText("−2")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 2, Wolf Pup, ATK 0, trừ 2 ATK/)).toBeInTheDocument();
+		await expect(canvas.getByText(/Ô 1, Knight.*trừ 2 ATK.*khi chủ lá trang bị còn Tang Sanzang trên sân.*Golden Headband \(của bên kia\)/)).toBeInTheDocument();
+		await expect(canvasElement.querySelectorAll("[data-equip-mark]")).toHaveLength(2);
+		await expect(canvas.queryByText(/Ô 3, Archer.*Trang bị/)).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /** RUL-022: a merged slot shows the second card's edge behind the top, a "Khắc nhập" pill and says it to a screen reader. */
 export const MergedSlot: Story = {
 	args: {

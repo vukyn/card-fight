@@ -38,7 +38,7 @@ export function SpellZone({ index, slot, equippedName, cursor = false, arriving 
 	// EFX-063: an exposed face-down card is named to both seats.
 	const exposed = faceDown && !hidden && slot?.exposed === true;
 	const parts = [`Phép ${index + 1}`, hidden ? "Lá úp" : faceDown ? `${card.name}, đang úp${exposed ? ", đã bị lộ" : ""}` : card ? cardLabel(card) : "trống"];
-	if (equipped) parts.push(`trang bị cho Ô ${slot.equip_to + 1}${equippedName ? ` (${equippedName})` : ""}`);
+	if (equipped) parts.push(`trang bị cho Ô ${slot.equip_to + 1}${slot.equip_opp ? " bên kia" : ""}${equippedName ? ` (${equippedName})` : ""}`);
 	// A continuous spell's countdown (RUL-015), from the view.
 	const turnsLeft = card ? (slot?.turns_left ?? 0) : 0;
 	if (turnsLeft > 0) parts.push(`còn ${turnsLeft} lượt`);

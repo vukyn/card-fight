@@ -642,6 +642,12 @@
       "text": ""
     },
     {
+      "id": "golden_headband",
+      "name": "Golden Headband",
+      "effects": [],
+      "text": "Attach to 1 opponent's monster: -2 ATK (not below 0). While you have Tang Sanzang on your field, it cannot attack."
+    },
+    {
       "id": "golden_silver_horn_kings",
       "name": "Golden \u0026 Silver Horn Kings",
       "effects": [

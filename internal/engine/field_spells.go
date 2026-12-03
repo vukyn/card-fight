@@ -11,28 +11,29 @@ const ZoneEnv = "env"
 // leaveField is the only code that empties a monster slot. It takes p's unit in slot off the
 // field, calls announce (the caller emits the unit's own leave event there), and only then
 // detaches the unit's equips, cause before effect: all of them are detached at once, then each
-// goes to its owner's graveyard with a destroy event, in ascending spell slot order. onEquip, when
-// not nil, runs for each such equip just before it leaves (destroy passes it to fire Khi quái được
-// gắn bị phá, EFX-048: it raises the trigger, which resolves at the next checkpoint). It returns
-// the unit that left.
-func (g *Game) leaveField(p PlayerID, slot int, announce func(), onEquip func(z int, equip Card)) *Unit {
+// goes to its owner's graveyard with a destroy event, in attachedEquips order (p's own zones
+// ascending, then the opponent's equips on it, EFX-068). onEquip, when not nil, runs for each such
+// equip just before it leaves, with the equip's owner (destroy passes it to fire Khi quái được gắn
+// bị phá, EFX-048: it raises the trigger, which resolves at the next checkpoint). It returns the
+// unit that left.
+func (g *Game) leaveField(p PlayerID, slot int, announce func(), onEquip func(owner PlayerID, z int, equip Card)) *Unit {
 	u := g.fields[p][slot]
+	refs := g.attachedEquips(p, slot)
 	g.fields[p][slot] = nil
 	announce()
 	// Every equip is detached before the first hook runs (EFX-053): a hook that places a unit into
 	// the emptied slot must not see that unit wear a later equip still waiting to leave.
-	var zones []int
-	for z, s := range g.spells[p] {
-		if s != nil && s.EquipTo == slot {
-			zones = append(zones, z)
-			s.EquipTo = -1
-		}
+	for _, r := range refs {
+		r.slot.EquipTo, r.slot.EquipOpp = -1, false
 	}
-	for _, z := range zones {
-		if onEquip != nil {
-			onEquip(z, g.spells[p][z].Card)
+	for _, r := range refs {
+		if g.spells[r.owner][r.zone] != r.slot {
+			continue
 		}
-		g.destroySpellZone(p, z)
+		if onEquip != nil {
+			onEquip(r.owner, r.zone, r.slot.Card)
+		}
+		g.destroySpellZone(r.owner, r.zone)
 	}
 	g.raiseLeave(p, u) // Rời sân (RUL-021): every path out of the field comes through here
 	return u
@@ -158,6 +159,49 @@ func (g *Game) freeSpellSlot(p PlayerID) int {
 	return -1
 }
 
+// equipRef is one equip attached to a unit: the zone that holds it and that zone's owner.
+type equipRef struct {
+	owner PlayerID
+	zone  int
+	slot  *SpellSlot
+}
+
+// attachedEquips lists the equips attached to p's unit in slot: p's own equips (EquipOpp unset),
+// then the opponent's equips cast on it (EquipOpp, EFX-068), each in ascending zone order. A
+// Pending cast attaches to nothing yet. Every equip reader goes through it.
+func (g *Game) attachedEquips(p PlayerID, slot int) []equipRef {
+	var out []equipRef
+	for _, owner := range []PlayerID{p, other(p)} {
+		for z, s := range g.spells[owner] {
+			if s != nil && !s.Pending && s.Card.Spell == SpellEquip && s.EquipTo == slot && s.EquipOpp == (owner != p) {
+				out = append(out, equipRef{owner: owner, zone: z, slot: s})
+			}
+		}
+	}
+	return out
+}
+
+// equipLock is the condition of the first equip lock (EFX-068) that holds on p's unit in slot: an
+// attached equip with LockAttackWhile whose owner has a matching monster on their own field. nil
+// when none holds. Read live, so it lifts the moment the named monster or the equip leaves.
+func (g *Game) equipLock(p PlayerID, slot int) *Presence {
+	if g.fields[p][slot] == nil {
+		return nil
+	}
+	for _, r := range g.attachedEquips(p, slot) {
+		w := r.slot.Card.Equip.LockAttackWhile
+		if w == nil {
+			continue
+		}
+		for _, u := range g.fields[r.owner] {
+			if u != nil && w.Matches(u.Card) {
+				return w
+			}
+		}
+	}
+	return nil
+}
+
 // spellBonus is the ATK field spells give p's unit in slot: the sum of its equips plus every
 // environment, on both sides, whose faction the unit matches (every unit, tokens included,
 // when the environment has no faction; a token never matches a faction). 0 for an empty slot.
@@ -167,12 +211,10 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 		return 0
 	}
 	total := 0
-	for _, s := range g.spells[p] {
-		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
-			total += s.Card.Equip.ATK
-			if b := s.Card.Equip.Bonus; b != nil && b.Name == u.Card.Name {
-				total += b.ATK
-			}
+	for _, r := range g.attachedEquips(p, slot) {
+		total += r.slot.Card.Equip.ATK // negative on an opponent equip (EFX-068)
+		if b := r.slot.Card.Equip.Bonus; b != nil && b.Name == u.Card.Name {
+			total += b.ATK
 		}
 	}
 	for _, env := range g.envs {
@@ -216,10 +258,8 @@ func (g *Game) effectiveUndying(p PlayerID, slot int) int {
 		return 0
 	}
 	total := u.Card.Undying
-	for _, s := range g.spells[p] {
-		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
-			total += s.Card.Equip.Undying
-		}
+	for _, r := range g.attachedEquips(p, slot) {
+		total += r.slot.Card.Equip.Undying
 	}
 	_, granted := g.grantsFor(p, slot)
 	return min(total+granted, MaxUndying)
@@ -235,8 +275,8 @@ func (g *Game) effectiveTaunt(p PlayerID, slot int) bool {
 	if u.Card.Taunt {
 		return true
 	}
-	for _, s := range g.spells[p] {
-		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip && s.Card.Equip.Taunt {
+	for _, r := range g.attachedEquips(p, slot) {
+		if r.slot.Card.Equip.Taunt {
 			return true
 		}
 	}
@@ -249,10 +289,8 @@ func (g *Game) equipDEF(p PlayerID, slot int) int {
 		return 0
 	}
 	total := 0
-	for _, s := range g.spells[p] {
-		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip {
-			total += s.Card.Equip.DEF
-		}
+	for _, r := range g.attachedEquips(p, slot) {
+		total += r.slot.Card.Equip.DEF
 	}
 	return total
 }
@@ -267,8 +305,8 @@ func (g *Game) effectiveFlying(p PlayerID, slot int) bool {
 	if u.Card.Flying {
 		return true
 	}
-	for _, s := range g.spells[p] {
-		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip && s.Card.Equip.Flying {
+	for _, r := range g.attachedEquips(p, slot) {
+		if r.slot.Card.Equip.Flying {
 			return true
 		}
 	}
@@ -281,8 +319,8 @@ func (g *Game) effectImmune(p PlayerID, slot int) bool {
 	if g.fields[p][slot] == nil {
 		return false
 	}
-	for _, s := range g.spells[p] {
-		if s != nil && s.EquipTo == slot && s.Card.Spell == SpellEquip && s.Card.Equip.ImmuneEffectDestroy {
+	for _, r := range g.attachedEquips(p, slot) {
+		if r.slot.Card.Equip.ImmuneEffectDestroy {
 			return true
 		}
 	}
@@ -311,7 +349,7 @@ func (g *Game) destroyByEffect(p PlayerID, slot int) bool {
 
 // fieldCastActions lists the casts of hand card h, an equip or environment spell: an
 // environment is always "cast:<h>"; an equip is "cast:<h>:<slot>" for each of p's monsters
-// while a Phép/Bẫy slot is free. A one-per-field card (EFX-062) lists nothing while p's own zones
+// (each of the opponent's for an Opponent equip, EFX-068) while a Phép/Bẫy slot is free. A one-per-field card (EFX-062) lists nothing while p's own zones
 // hold its id.
 func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 	if g.onePerFieldBlocked(p, c) {
@@ -334,7 +372,11 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 			return nil
 		}
 		var acts []Action
-		for s, u := range g.fields[p] {
+		side := p
+		if c.Equip.Opponent {
+			side = other(p)
+		}
+		for s, u := range g.fields[side] {
 			if u == nil || (c.Equip.Faction != "" && !(Presence{Faction: c.Equip.Faction}).Matches(u.Card)) {
 				continue
 			}
@@ -369,21 +411,31 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 		}
 		if c.Spell == SpellEquip {
 			target := act.FieldIdx
-			tu := g.fields[p][target]
-			// Target names the equipped monster (public: it is on the field), for the log line.
+			// An Opponent equip (EFX-068) goes on the opponent's monster; its zone stays p's.
+			side, opp := p, c.Equip.Opponent
+			if opp {
+				side = other(p)
+			}
+			tu := g.fields[side][target]
+			// Target names the equipped monster (public: it is on the field), for the log line;
+			// Foreign marks it as the opponent's.
 			monster := tu.Card
-			g.emit(Event{Player: p, Type: EvCast, Card: &c, Target: &monster, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z)})
-			l.slot, l.unit = target, tu
+			g.emit(Event{Player: p, Type: EvCast, Card: &c, Target: &monster, Detail: c.Spell, Slot: &target, Zone: strconv.Itoa(z), Foreign: opp})
+			if !opp {
+				l.slot, l.unit = target, tu
+			}
 			l.resolve = func(g *Game) {
 				if g.spells[p][z] != slot {
 					return
 				}
-				if g.fields[p][target] != tu {
+				if g.fields[side][target] != tu {
 					g.destroySpellZoneDetail(p, z, "no_target")
 					return
 				}
-				slot.Pending, slot.EquipTo = false, target
-				g.fireEquipAttached(p, z, c, target, tu)
+				slot.Pending, slot.EquipTo, slot.EquipOpp = false, target, opp
+				if !opp {
+					g.fireEquipAttached(p, z, c, target, tu)
+				}
 			}
 		} else {
 			// The lowest free zone, attached to no unit; its lifetime starts on resolution (RUL-015).

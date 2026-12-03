@@ -93,8 +93,9 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 	for i, u := range g.fields[p] {
 		if u != nil {
 			c := *u
-			// Only the part of the aura that fits under MaxATK, so the view's sum is what battle uses.
-			c.ATKAura = min(g.atkAura(p, i)+g.modsATK(u), max(MaxATK-u.EffectiveATK(), 0))
+			// Only the part of the aura that fits in 0..MaxATK, so the view's sum is what battle uses
+			// (a negative aura from an opponent's equip stops at 0 ATK, EFX-068).
+			c.ATKAura = max(min(g.atkAura(p, i)+g.modsATK(u), max(MaxATK-u.EffectiveATK(), 0)), -u.EffectiveATK())
 			c.DEFAura = min(g.defAura(p, i)+g.modsDEF(u), max(MaxDEF-u.EffectiveDEF(), 0))
 			c.Mods = nil
 			for _, m := range u.Mods {
@@ -106,7 +107,8 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 			c.TauntGranted = !u.Card.Taunt && g.effectiveTaunt(p, i)
 			c.FlyingGranted = !u.Card.Flying && g.effectiveFlying(p, i)
 			c.EffectImmune = g.effectImmune(p, i)
-			c.AttackLocked = g.attackLocked(u)
+			c.AttackLockWhile = g.equipLock(p, i)
+			c.AttackLocked = g.attackLocked(u) || c.AttackLockWhile != nil
 			c.AttackAsleep = g.attackAsleep(p, i)
 			c.Counters = nil
 			c.CounterView = counterViews(u.Counters)

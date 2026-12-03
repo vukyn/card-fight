@@ -83,6 +83,7 @@ func TestFactionLoaded(t *testing.T) {
 		"nine_tusk_elephant": "lac_hong", "nine_spur_rooster": "lac_hong", "nine_mane_horse": "lac_hong", "iron_horse": "lac_hong", "mi_nuong": "lac_hong",
 		"my_chau": "lac_hong", "fiery_golden_eyes": "tay_du", // EFX-063
 		"au_co": "lac_hong", "cuoi": "lac_hong", // EFX-057, EFX-067
+		"golden_headband": "tay_du", // EFX-068
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

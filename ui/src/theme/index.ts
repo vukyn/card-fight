@@ -220,6 +220,8 @@ const config = defineConfig({
 					def: { value: "#7ab8ff" },
 					// HP gained: a `+N` over the HP box; clears 4.5:1 on felt (#14301f) and panel.bg.
 					heal: { value: "#4ade80" },
+					// A stat lowered by an opponent's equip (EFX-068): the "−N" pill's fill; white text on it clears 4.5:1.
+					malus: { value: "#b91c1c" },
 				},
 					// Effect keyword text colours (no fill): `text` is for light faces (parchment, manga, colorless,
 					// foil, token), `textOnDark` for the dark panel and the full-art scrim. Each keeps its hue and
