@@ -1,0 +1,12 @@
+PLAYING tay_du_pilgrims (Journey West) - game 16, LOSS (turn 27) vs Lac Hong water deck.
+Cards seen: Sha Wujing 2/5 (Destroyed: draw 1), Tang Sanzang 0/4 Taunt (+2 ATK to Wukong/Bajie/Sha), Heavenly Soldier 4/2 (presence: any Journey West monster), White Dragon Horse 3/2 Flying (presence Tang), Sun Wukong 7/5 Flying Undying 2 (Sacrifice 2!), Peach (heal 4, draw 2 with Wukong), Golden Headband (equip on OPPONENT monster -2 ATK; locks its attack only while Tang is on my field), Ruyi Jingu Bang (+2 ATK equip), 72 Transformations / Flowing Sand River / Guardian Veil (traps), Eighty-One Tribulations (continuous, needs 9 counters), Flower-Fruit Mountain (env: +1 ATK to Journey West monsters on BOTH fields, once per turn heal 2), Wayfinding (finds the Environment).
+LESSONS:
+1. Redraw hands whose monsters all need Presence (Horse/Soldier) with no base monster: right call.
+2. The deck is slow and defensive. Do not coast: I passed turns 10-17 with nothing to do while the opponent built an engine. Use every turn to build the board; Sun Wukong needs 2 bodies already on the field, so keep two monsters standing before drawing it (I held it in hand dead at the end).
+3. Only 3 Spell/Trap slots. I filled them with Eighty-One Tribulations (needs 9 counters, reached 3), Golden Headband and a trap, and then could not cast Ruyi or a second Headband when I needed them. Do not cast Tribulations early; keep slots free for equips.
+4. Stance: change stance in Main 1 BEFORE to_battle. A monster that attacked stays in Attack stance and takes damage next turn: attack only if I accept losing it.
+5. Golden Headband on a big attacker only reduces ATK by 2; the Tang lock fails if Tang is Recalled by the water. Do not rely on the lock against Lac Hong.
+6. DEF 5+ bodies matter vs water decks (Sha Wujing 5 survives level 5; Tang 4 and Soldier 4/2 do not). Keep Sha Wujings in Defense, do not trade or switch them to Attack cheaply.
+7. Peach / Flower-Fruit heal (4 + 2 per turn) is not enough: with an empty field I took 10, then 13, then lethal. Never let the field become empty at the end of my turn when the opponent has 2 big attackers.
+8. At HP 25 I skipped Flowing Sand River to take 4 damage; later I needed every HP. Early HP matters more than a trap's flexibility.
+9. Good plays: 72 Transformations + Guardian Veil blanked a double attack on Tang; Flower-Fruit Mountain +1 ATK made Heavenly Soldier (5) trade with Son Tinh (5) and kill its equip.
