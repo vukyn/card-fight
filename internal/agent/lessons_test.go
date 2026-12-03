@@ -13,68 +13,122 @@ import (
 	"github.com/vukyn/card-fight/internal/match"
 )
 
-func TestLessonsWriteBacksUp(t *testing.T) {
-	dir := t.TempDir()
-	fl := FileLessons{Dir: dir}
-	if err := fl.Write("m0", "first"); err != nil { // no old file: no backup, no error
+func writeScope(t *testing.T, dir, scope, text string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(dir, "lessons"), 0o750); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "lessons.md"), []byte("old"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "lessons", scope+".md"), []byte(text), 0o644); err != nil {
 		t.Fatal(err)
-	}
-	if err := fl.Write("m1", "new"); err != nil {
-		t.Fatal(err)
-	}
-	got, err := os.ReadFile(filepath.Join(dir, "lessons.md"))
-	if err != nil || string(got) != "new" {
-		t.Fatalf("lessons.md = %q, %v", got, err)
-	}
-	bak, err := os.ReadFile(filepath.Join(dir, "lessons.history", "m1.md"))
-	if err != nil || string(bak) != "old" {
-		t.Fatalf("backup = %q, %v", bak, err)
-	}
-	if s, err := fl.Read(); err != nil || s != "new" {
-		t.Fatalf("Read = %q, %v", s, err)
 	}
 }
 
-// A second submit_lessons in the same match must keep the pre-match backup.
+func TestLessonsWriteBacksUp(t *testing.T) {
+	dir := t.TempDir()
+	sl := ScopedLessons{Dir: dir}
+	if err := sl.Write("m0", "general", "first"); err != nil { // no old file: no backup, no error
+		t.Fatal(err)
+	}
+	writeScope(t, dir, "as-knight", "old")
+	if err := sl.Write("m1", "as-knight", "new"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "lessons", "as-knight.md"))
+	if err != nil || string(got) != "new" {
+		t.Fatalf("as-knight.md = %q, %v", got, err)
+	}
+	bak, err := os.ReadFile(filepath.Join(dir, "lessons.history", "m1-as-knight.md"))
+	if err != nil || string(bak) != "old" {
+		t.Fatalf("backup = %q, %v", bak, err)
+	}
+	if s, err := sl.Read("as-knight"); err != nil || s != "new" {
+		t.Fatalf("Read = %q, %v", s, err)
+	}
+	if s, err := sl.Read("general"); err != nil || s != "first" {
+		t.Fatalf("Read general = %q, %v", s, err)
+	}
+}
+
+// A second submit_lessons in the same match must keep the pre-match backup of each scope.
 func TestLessonsSecondWriteKeepsFirstBackup(t *testing.T) {
 	dir := t.TempDir()
-	fl := FileLessons{Dir: dir}
-	if err := os.WriteFile(filepath.Join(dir, "lessons.md"), []byte("pre-match"), 0o644); err != nil {
+	sl := ScopedLessons{Dir: dir}
+	writeScope(t, dir, "general", "pre-match")
+	if err := sl.Write("m1", "general", "v1"); err != nil {
 		t.Fatal(err)
 	}
-	if err := fl.Write("m1", "v1"); err != nil {
+	if err := sl.Write("m1", "general", "v2"); err != nil {
 		t.Fatal(err)
 	}
-	if err := fl.Write("m1", "v2"); err != nil {
-		t.Fatal(err)
-	}
-	bak, err := os.ReadFile(filepath.Join(dir, "lessons.history", "m1.md"))
+	bak, err := os.ReadFile(filepath.Join(dir, "lessons.history", "m1-general.md"))
 	if err != nil || string(bak) != "pre-match" {
 		t.Fatalf("backup = %q, %v", bak, err)
 	}
-	if s, _ := fl.Read(); s != "v2" {
+	if s, _ := sl.Read("general"); s != "v2" {
 		t.Fatalf("lessons = %q", s)
 	}
 }
 
 func TestLessonsRejectsBadMatchID(t *testing.T) {
 	dir := t.TempDir()
-	fl := FileLessons{Dir: dir}
+	sl := ScopedLessons{Dir: dir}
 	for _, id := range []string{"", "..", ".", "../x", "a/b", `a\b`, "/abs"} {
-		if err := fl.Write(id, "text"); err == nil {
+		if err := sl.Write(id, "general", "text"); err == nil {
 			t.Errorf("Write(%q) accepted", id)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(dir, "lessons.md")); err == nil {
-		t.Error("lessons.md written despite bad match id")
+	if _, err := os.Stat(filepath.Join(dir, "lessons", "general.md")); err == nil {
+		t.Error("general.md written despite bad match id")
+	}
+}
+
+// A scope is a file stem the server built from match.LessonScopes; anything else is refused.
+func TestLessonsRejectsBadScope(t *testing.T) {
+	dir := t.TempDir()
+	sl := ScopedLessons{Dir: dir}
+	for _, s := range []string{"", "lessons", "as-", "vs-../x", "as-Knight", "general.md", "../general", "vs-a/b"} {
+		if err := sl.Write("m1", s, "text"); err == nil {
+			t.Errorf("Write scope %q accepted", s)
+		}
+		if _, err := sl.Read(s); err == nil {
+			t.Errorf("Read scope %q accepted", s)
+		}
+	}
+}
+
+// The repo's lesson files are named as scopes and fit their caps, so the next review can
+// rewrite every one of them (AGT-019); the old single file is gone.
+func TestShippedLessonsScopes(t *testing.T) {
+	dir := filepath.Join("..", "..", "agent", "lessons")
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ents) == 0 {
+		t.Fatal("no lesson files")
+	}
+	for _, e := range ents {
+		stem, ok := strings.CutSuffix(e.Name(), ".md")
+		if !ok || !validScope.MatchString(stem) {
+			t.Errorf("%s is not a scope file", e.Name())
+			continue
+		}
+		b, _ := os.ReadFile(filepath.Join(dir, e.Name()))
+		limit := match.ScopedLessonsWords
+		if stem == match.GeneralScope {
+			limit = match.GeneralLessonsWords
+		}
+		if n := len(strings.Fields(string(b))); n > limit {
+			t.Errorf("%s: %d words, cap %d", e.Name(), n, limit)
+		}
+	}
+	if _, err := os.Stat(filepath.Join("..", "..", "agent", "lessons.md")); err == nil {
+		t.Error("agent/lessons.md still exists; lessons live in agent/lessons/")
 	}
 }
 
 func TestLessonsReadMissing(t *testing.T) {
-	s, err := FileLessons{Dir: t.TempDir()}.Read()
+	s, err := ScopedLessons{Dir: t.TempDir()}.Read("vs-dragon")
 	if err != nil || s != "" {
 		t.Fatalf("Read = %q, %v", s, err)
 	}
@@ -156,6 +210,23 @@ func TestReviewSpawnedOnGameOver(t *testing.T) {
 	}
 	if !strings.Contains(p, "won") && !strings.Contains(p, "lost") {
 		t.Errorf("prompt has no outcome: %s", p)
+	}
+}
+
+// AGT-019: the review shows each scope's current text with its cap and asks for one call with
+// the three fields.
+func TestReviewPromptScopes(t *testing.T) {
+	l, _ := newTestLauncher(t)
+	writeScope(t, l.cfg.AgentDir, "as-knight", "AS-MARK knight lessons")
+	writeScope(t, l.cfg.AgentDir, "vs-dragon", "VS-MARK dragon lessons")
+	m := newShortMatch(t, "m-review-scopes")
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
+	p := l.reviewPrompt(m)
+	for _, s := range []string{"submit_lessons", "`general`", "`as_deck`", "`vs_faction`", "1200", "600",
+		"LESSON-MARK", "AS-MARK", "VS-MARK", "knight", "Dragon"} {
+		if !strings.Contains(p, s) {
+			t.Errorf("review prompt missing %q:\n%s", s, p)
+		}
 	}
 }
 

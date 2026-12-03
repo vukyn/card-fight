@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -365,11 +366,21 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 			reason = e.Detail
 		}
 	}
-	lessons, _ := FileLessons{Dir: l.cfg.AgentDir}.Read()
-	if lessons == "" {
-		lessons = "(none yet)"
+	ls, _ := matchLessons(l.cfg.AgentDir, m.LessonScopes())
+	var b strings.Builder
+	fmt.Fprintf(&b, "The game is over, you %s (%s). Call get_history and draw lessons from it. Your lessons are kept in separate files; this game used the ones below. "+
+		"Then call submit_lessons ONCE with one field per file: each field is ONE NEW MERGED text of that file (rewrite it all, in English) holding its old lessons that still hold + the new ones. "+
+		"Put points about playing your own deck in `as_deck`, points about the opponent's faction in `vs_faction`, and rules, action syntax and habits that hold for every game in `general`. "+
+		"Leave a field empty to keep that file unchanged. If a merge runs over its cap, compress the old points and drop only the weakest or outdated ones until it fits. "+
+		"Never drop all the old lessons of a file: a text holding only this game's notes is refused.", outcome, reason)
+	for _, s := range ls {
+		text := s.Text
+		if text == "" {
+			text = "(none yet)"
+		}
+		fmt.Fprintf(&b, "\n\n`%s` (%s, at most %d words):\n%s", s.Field, s.Heading, s.Cap, text)
 	}
-	return fmt.Sprintf("The game is over, you %s (%s). Call get_history, draw lessons from it, then call submit_lessons with ONE NEW MERGED set of lessons (rewrite it all, at most 1500 words, in English) holding the old lessons that still hold + the new ones. If the merge runs over 1500 words, compress the old points and drop only the weakest or outdated ones until it fits. Never drop all the old lessons: a set holding only this game's notes is refused. Current lessons:\n%s", outcome, reason, lessons)
+	return b.String()
 }
 
 // review runs after the game ends: it waits for the play process to exit (killing it

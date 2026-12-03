@@ -19,11 +19,17 @@ import (
 	"github.com/vukyn/card-fight/internal/match"
 )
 
-type fakeLessons struct{ id, text string }
+type fakeLessons struct {
+	id    string
+	files map[string]string // scope -> text
+}
 
-func (f *fakeLessons) Read() (string, error) { return f.text, nil }
-func (f *fakeLessons) Write(id, t string) error {
-	f.id, f.text = id, t
+func (f *fakeLessons) Read(scope string) (string, error) { return f.files[scope], nil }
+func (f *fakeLessons) Write(id, scope, t string) error {
+	if f.files == nil {
+		f.files = map[string]string{}
+	}
+	f.id, f.files[scope] = id, t
 	return nil
 }
 
@@ -354,21 +360,21 @@ func TestAgentNeverSeesPrinting(t *testing.T) {
 
 func TestSubmitLessonsBeforeGameOver(t *testing.T) {
 	_, cs, l := setup(t, true)
-	_, isErr := call(t, cs, "submit_lessons", map[string]any{"text": "hi"})
-	if !isErr || l.text != "" {
-		t.Fatalf("isErr=%v written=%q", isErr, l.text)
+	_, isErr := call(t, cs, "submit_lessons", map[string]any{"general": "hi"})
+	if !isErr || len(l.files) != 0 {
+		t.Fatalf("isErr=%v written=%v", isErr, l.files)
 	}
 }
 
 func TestSubmitLessonsTooLong(t *testing.T) {
 	m, cs, l := setup(t, true)
 	toGameOver(t, m)
-	_, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1501)})
-	if !isErr || l.text != "" || m.LessonsSaved() {
+	_, isErr := call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("w ", 1201)})
+	if !isErr || len(l.files) != 0 || m.LessonsSaved() {
 		t.Fatalf("isErr=%v saved=%v", isErr, m.LessonsSaved())
 	}
-	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1500)})
-	if isErr || txt != "saved" || l.id != "m1" {
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("w ", 1200)})
+	if isErr || txt != "saved" || l.id != "m1" || l.files["general"] == "" {
 		t.Fatalf("isErr=%v txt=%q id=%q", isErr, txt, l.id)
 	}
 	if !m.LessonsSaved() {
@@ -380,9 +386,68 @@ func TestSubmitLessonsTooLong(t *testing.T) {
 func TestSubmitLessonsTooLongSaysCompress(t *testing.T) {
 	m, cs, _ := setup(t, true)
 	toGameOver(t, m)
-	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w ", 1501)})
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("w ", 1201)})
 	if !isErr || !strings.Contains(txt, "compress") || !strings.Contains(txt, "never drop all") {
 		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+}
+
+// AGT-019: each scope file goes to its own stem, with its own cap.
+func TestSubmitLessonsScopes(t *testing.T) {
+	m, cs, l := setup(t, true)
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
+	toGameOver(t, m)
+	for _, f := range []string{"as_deck", "vs_faction"} {
+		if _, isErr := call(t, cs, "submit_lessons", map[string]any{f: strings.Repeat("w ", 601)}); !isErr || len(l.files) != 0 {
+			t.Fatalf("%s over 600 words accepted: %v", f, l.files)
+		}
+	}
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{
+		"general": "G", "as_deck": strings.Repeat("a ", 600), "vs_faction": "V",
+	})
+	if isErr || txt != "saved" {
+		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+	if l.files["general"] != "G" || l.files["vs-dragon"] != "V" || !strings.HasPrefix(l.files["as-knight"], "a a") {
+		t.Fatalf("files = %v", l.files)
+	}
+}
+
+// An empty field keeps that file; all empty is an error.
+func TestSubmitLessonsEmptyFieldKeepsFile(t *testing.T) {
+	m, cs, l := setup(t, true)
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
+	toGameOver(t, m)
+	l.files = map[string]string{"general": "OLD"}
+	if txt, isErr := call(t, cs, "submit_lessons", map[string]any{}); !isErr || !strings.Contains(txt, "nothing") || m.LessonsSaved() {
+		t.Fatalf("empty submit: isErr=%v txt=%q", isErr, txt)
+	}
+	if txt, isErr := call(t, cs, "submit_lessons", map[string]any{"vs_faction": "V"}); isErr || txt != "saved" {
+		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+	if l.files["general"] != "OLD" || l.files["vs-dragon"] != "V" {
+		t.Fatalf("files = %v", l.files)
+	}
+}
+
+// A field for a scope the match lacks is refused, and nothing is written.
+func TestSubmitLessonsFieldWithoutScope(t *testing.T) {
+	m, cs, l := setup(t, true)
+	toGameOver(t, m)
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": "G", "as_deck": "A"})
+	if !isErr || !strings.Contains(txt, "as_deck") || len(l.files) != 0 {
+		t.Fatalf("isErr=%v txt=%q files=%v", isErr, txt, l.files)
+	}
+}
+
+// Every field is checked before any file is written.
+func TestSubmitLessonsValidatesAllBeforeWriting(t *testing.T) {
+	m, cs, l := setup(t, true)
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
+	toGameOver(t, m)
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": "G", "vs_faction": strings.Repeat("v ", 601)})
+	if !isErr || !strings.Contains(txt, "vs_faction") || len(l.files) != 0 || m.LessonsSaved() {
+		t.Fatalf("isErr=%v txt=%q files=%v", isErr, txt, l.files)
 	}
 }
 
@@ -390,15 +455,29 @@ func TestSubmitLessonsRefusesLosingOldLessons(t *testing.T) {
 	m, cs, l := setup(t, true)
 	toGameOver(t, m)
 	old := strings.Repeat("o ", 1000)
-	l.text = old
+	l.files = map[string]string{"general": old}
 	// 599 words < 60% of 1000: refused, the old text stays.
-	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("n ", 599)})
-	if !isErr || l.text != old || m.LessonsSaved() || !strings.Contains(txt, "1000") {
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("n ", 599)})
+	if !isErr || l.files["general"] != old || m.LessonsSaved() || !strings.Contains(txt, "1000") {
 		t.Fatalf("isErr=%v txt=%q saved=%v", isErr, txt, m.LessonsSaved())
 	}
 	// 600 words = 60%: saved.
-	txt, isErr = call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("n ", 600)})
+	txt, isErr = call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("n ", 600)})
 	if isErr || txt != "saved" {
+		t.Fatalf("isErr=%v txt=%q", isErr, txt)
+	}
+}
+
+// The shrink guard applies per scope file, against that file's own old text.
+func TestSubmitLessonsShrinkGuardPerScope(t *testing.T) {
+	m, cs, l := setup(t, true)
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
+	toGameOver(t, m)
+	l.files = map[string]string{"as-knight": strings.Repeat("o ", 600)}
+	if txt, isErr := call(t, cs, "submit_lessons", map[string]any{"as_deck": strings.Repeat("n ", 359)}); !isErr || !strings.Contains(txt, "as_deck") {
+		t.Fatalf("359 of 600 accepted: isErr=%v txt=%q", isErr, txt)
+	}
+	if txt, isErr := call(t, cs, "submit_lessons", map[string]any{"as_deck": strings.Repeat("n ", 360)}); isErr || txt != "saved" {
 		t.Fatalf("isErr=%v txt=%q", isErr, txt)
 	}
 }
@@ -406,8 +485,8 @@ func TestSubmitLessonsRefusesLosingOldLessons(t *testing.T) {
 func TestSubmitLessonsShrinkGuardNeedsOldText(t *testing.T) {
 	m, cs, l := setup(t, true)
 	toGameOver(t, m)
-	l.text = strings.Repeat("o ", minGuardedLessonsWords-1)
-	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": "one short lesson"})
+	l.files = map[string]string{"general": strings.Repeat("o ", match.GeneralLessonsWords/3-1)}
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": "one short lesson"})
 	if isErr || txt != "saved" {
 		t.Fatalf("a short old file must not guard: isErr=%v txt=%q", isErr, txt)
 	}
@@ -416,8 +495,8 @@ func TestSubmitLessonsShrinkGuardNeedsOldText(t *testing.T) {
 func TestSubmitLessonsShrinkFloorWithinCap(t *testing.T) {
 	m, cs, l := setup(t, true)
 	toGameOver(t, m)
-	l.text = strings.Repeat("o ", 4000) // over the cap: edited by hand
-	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("n ", 900)})
+	l.files = map[string]string{"general": strings.Repeat("o ", 4000)} // over the cap: edited by hand
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("n ", 720)})
 	if isErr || txt != "saved" {
 		t.Fatalf("60%% of the cap must pass: isErr=%v txt=%q", isErr, txt)
 	}
@@ -427,13 +506,13 @@ func TestSubmitLessonsTooManyBytes(t *testing.T) {
 	m, cs, l := setup(t, true)
 	toGameOver(t, m)
 	// One word, so only the byte cap can reject it.
-	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w", maxLessonsBytes+1)})
-	if !isErr || l.text != "" || !strings.Contains(txt, "bytes") {
-		t.Fatalf("isErr=%v txt=%q written=%d bytes", isErr, txt, len(l.text))
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("w", maxLessonsBytes+1)})
+	if !isErr || len(l.files) != 0 || !strings.Contains(txt, "bytes") {
+		t.Fatalf("isErr=%v txt=%q written=%v", isErr, txt, len(l.files))
 	}
-	txt, isErr = call(t, cs, "submit_lessons", map[string]any{"text": strings.Repeat("w", maxLessonsBytes)})
-	if isErr || txt != "saved" || len(l.text) != maxLessonsBytes {
-		t.Fatalf("isErr=%v txt=%q written=%d bytes", isErr, txt, len(l.text))
+	txt, isErr = call(t, cs, "submit_lessons", map[string]any{"general": strings.Repeat("w", maxLessonsBytes)})
+	if isErr || txt != "saved" || len(l.files["general"]) != maxLessonsBytes {
+		t.Fatalf("isErr=%v txt=%q written=%d bytes", isErr, txt, len(l.files["general"]))
 	}
 }
 

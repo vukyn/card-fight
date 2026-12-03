@@ -17,10 +17,11 @@ import (
 	"github.com/vukyn/card-fight/internal/match"
 )
 
-// Lessons stores the agent's cross-game notes.
+// Lessons stores the agent's cross-game notes, one text per scope (AGT-019): scope is a
+// file stem from match.LessonScopes.Files ("general", "as-<deck>", "vs-<faction>").
 type Lessons interface {
-	Read() (string, error)
-	Write(matchID, text string) error
+	Read(scope string) (string, error)
+	Write(matchID, scope, text string) error
 }
 
 // maxWait is how long wait_for_my_turn blocks; newServer takes it as a parameter, so a test
@@ -28,11 +29,10 @@ type Lessons interface {
 const maxWait = 45 * time.Second
 
 const (
-	maxLessonsWords = 1500
-	// maxLessonsBytes caps the raw text too: the word limit alone admits huge words.
+	// maxLessonsBytes caps each scope's raw text too: the word limit alone admits huge words.
+	// The word caps are match.GeneralLessonsWords and match.ScopedLessonsWords (AGT-019).
 	maxLessonsBytes = 16 << 10
-	// minGuardedLessonsWords: below this the old lessons are too few to guard (AGT-018).
-	minGuardedLessonsWords = 500
+	// An old file under a third of its cap is too short to guard (AGT-018).
 	// minKeptLessonsPercent: a new set must keep at least this share of the old word count, so a
 	// review that overran the cap cannot pass by dropping every old lesson (AGT-018).
 	minKeptLessonsPercent = 60
@@ -91,7 +91,40 @@ type historyInput struct {
 }
 
 type lessonsInput struct {
-	Text string `json:"text" jsonschema:"your lessons, at most 1500 words"`
+	General   string `json:"general,omitempty" jsonschema:"the merged general lessons (rules, action syntax, habits for every game), at most 1200 words; empty keeps the file"`
+	AsDeck    string `json:"as_deck,omitempty" jsonschema:"the merged lessons on playing the deck you held this game, at most 600 words; empty keeps the file"`
+	VsFaction string `json:"vs_faction,omitempty" jsonschema:"the merged lessons on the opponent's faction and how to beat it, at most 600 words; empty keeps the file"`
+}
+
+// lessonsField is one submit_lessons field bound to its scope file.
+type lessonsField struct {
+	name, scope, text string
+	cap               int
+}
+
+// lessonsFields binds the submitted texts to the match's scope files; a non-empty field
+// whose scope the match lacks is an error.
+func lessonsFields(m *match.Match, in lessonsInput) ([]lessonsField, string) {
+	gen, as, vs := m.LessonScopes().Files()
+	all := []lessonsField{
+		{"general", gen, in.General, match.GeneralLessonsWords},
+		{"as_deck", as, in.AsDeck, match.ScopedLessonsWords},
+		{"vs_faction", vs, in.VsFaction, match.ScopedLessonsWords},
+	}
+	var out []lessonsField
+	for _, f := range all {
+		if f.text == "" {
+			continue
+		}
+		if f.scope == "" {
+			return nil, fmt.Sprintf("%s: this match has no such lessons file; leave it empty", f.name)
+		}
+		out = append(out, f)
+	}
+	if len(out) == 0 {
+		return nil, "nothing to save: fill general, as_deck and/or vs_faction"
+	}
+	return out, ""
 }
 
 // agentAction is a legal action as the agent sees it: an action with a hand index also names
@@ -304,25 +337,34 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "submit_lessons",
-		Description: "After the game is over, save lessons learned (max 1500 words) for future games.",
+		Description: "After the game is over, save lessons learned for future games: general (max 1200 words), as_deck and vs_faction (max 600 words each); each field replaces that whole file, an empty field keeps it.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in lessonsInput) (*mcp.CallToolResult, any, error) {
 		if v, _ := m.View(me); !v.Over {
 			return errResult("game is not over yet"), nil, nil
 		}
-		if n := len(in.Text); n > maxLessonsBytes {
-			return errResult(fmt.Sprintf("too long: %d bytes (max %d)", n, maxLessonsBytes)), nil, nil
-		}
-		if n := len(strings.Fields(in.Text)); n > maxLessonsWords {
-			return errResult(fmt.Sprintf("too long: %d words (max %d). Shorten the merged set: compress the old lessons and drop only the weakest or outdated points; never drop all the old lessons.", n, maxLessonsWords)), nil, nil
-		}
 		if lessons == nil {
 			return errResult("lessons not configured"), nil, nil
 		}
-		if msg := lessonsShrinkRefusal(lessons, in.Text); msg != "" {
+		fields, msg := lessonsFields(m, in)
+		if msg != "" {
 			return errResult(msg), nil, nil
 		}
-		if err := lessons.Write(m.ID, in.Text); err != nil {
-			return errResult(err.Error()), nil, nil
+		// Every field is checked before any file is written.
+		for _, f := range fields {
+			if n := len(f.text); n > maxLessonsBytes {
+				return errResult(fmt.Sprintf("%s too long: %d bytes (max %d)", f.name, n, maxLessonsBytes)), nil, nil
+			}
+			if n := len(strings.Fields(f.text)); n > f.cap {
+				return errResult(fmt.Sprintf("%s too long: %d words (max %d). Shorten the merged set: compress the old lessons and drop only the weakest or outdated points; never drop all the old lessons.", f.name, n, f.cap)), nil, nil
+			}
+			if msg := lessonsShrinkRefusal(lessons, f); msg != "" {
+				return errResult(msg), nil, nil
+			}
+		}
+		for _, f := range fields {
+			if err := lessons.Write(m.ID, f.scope, f.text); err != nil {
+				return errResult(err.Error()), nil, nil
+			}
 		}
 		m.MarkLessonsSaved() // a review that ends without this can be restarted (AGT-005)
 		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "saved"}}}, nil, nil
@@ -346,24 +388,25 @@ func viewEntries(m *match.Match, es []match.Entry) []match.Entry {
 	return match.StripPrintingEntries(out)
 }
 
-// lessonsShrinkRefusal refuses a new lessons text that keeps less than minKeptLessonsPercent of
-// the old word count, once the old text has at least minGuardedLessonsWords words (AGT-018).
-// An unreadable old file guards nothing; the old count is clamped to maxLessonsWords.
-func lessonsShrinkRefusal(lessons Lessons, text string) string {
-	old, err := lessons.Read()
+// lessonsShrinkRefusal refuses a new text for one scope file that keeps less than
+// minKeptLessonsPercent of that file's old word count, once the old text holds at least a third
+// of the file's cap (AGT-018, per file since AGT-019). An unreadable old file guards nothing; the
+// old count is clamped to the cap.
+func lessonsShrinkRefusal(lessons Lessons, f lessonsField) string {
+	old, err := lessons.Read(f.scope)
 	if err != nil {
 		return ""
 	}
 	oldWords := len(strings.Fields(old))
-	if oldWords < minGuardedLessonsWords {
+	if oldWords < f.cap/3 {
 		return ""
 	}
 	// An old file over the cap (edited by hand) must not push the floor past the cap.
-	oldWords = min(oldWords, maxLessonsWords)
-	n := len(strings.Fields(text))
+	oldWords = min(oldWords, f.cap)
+	n := len(strings.Fields(f.text))
 	if n*100 >= oldWords*minKeptLessonsPercent {
 		return ""
 	}
-	return fmt.Sprintf("refused: %d words would replace %d words of existing lessons. Submit ONE merged set that keeps the old lessons that still hold (compressed) plus the new ones, at least %d words and at most %d.",
-		n, oldWords, (oldWords*minKeptLessonsPercent+99)/100, maxLessonsWords)
+	return fmt.Sprintf("%s refused: %d words would replace %d words of existing lessons. Submit ONE merged text that keeps the old lessons that still hold (compressed) plus the new ones, at least %d words and at most %d.",
+		f.name, n, oldWords, (oldWords*minKeptLessonsPercent+99)/100, f.cap)
 }

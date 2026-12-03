@@ -45,10 +45,55 @@ func testAgentDir(t *testing.T) string {
 	if err := os.WriteFile(filepath.Join(dir, "strategy.md"), []byte("STRAT-MARK keep the field full"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "lessons.md"), []byte("LESSON-MARK do not attack into defense"), 0o644); err != nil {
+	writeScope(t, dir, "general", "LESSON-MARK do not attack into defense")
+	writeScope(t, dir, "as-knight", "AS-MARK pay Dark Knight in Main 1")
+	writeScope(t, dir, "vs-dragon", "VS-MARK kill the egg early")
+	writeScope(t, dir, "as-goblin", "OTHER-MARK goblin lessons")
+	return dir
+}
+
+// AGT-019: the prompt merges general + as-<agent deck> + vs-<human faction>, never another scope.
+func TestPrepareWorkdirMergesLessonScopes(t *testing.T) {
+	m := newTestMatch(t, "m-scopes")
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://x"}, m)
+	if err != nil {
 		t.Fatal(err)
 	}
-	return dir
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"### General\nLESSON-MARK", "### Playing this deck (knight)\nAS-MARK", "### Against Dragon decks\nVS-MARK"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	if strings.Contains(string(md), "OTHER-MARK") {
+		t.Error("CLAUDE.md holds another deck's lessons")
+	}
+}
+
+// A scope with no file yet reads (none yet); a match without scopes reads general only.
+func TestPrepareWorkdirScopeWithoutFile(t *testing.T) {
+	m := newTestMatch(t, "m-scope-new")
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "lac_hong_water", VsFaction: "mixed"})
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://x"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"### Playing this deck (lac_hong_water)\n(none yet)", "### Against mixed decks\n(none yet)"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+	m2 := newTestMatch(t, "m-scope-zero")
+	dir, err = PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://x"}, m2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ = os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if !strings.Contains(string(md), "LESSON-MARK") || strings.Contains(string(md), "### Playing this deck") || strings.Contains(string(md), "AS-MARK") {
+		t.Errorf("zero scopes should give general only:\n%s", md)
+	}
 }
 
 func TestPrepareWorkdirFiles(t *testing.T) {
@@ -168,7 +213,7 @@ func TestBuildArgsResume(t *testing.T) {
 func TestPrepareWorkdirEmptyLessonsTitleOnly(t *testing.T) {
 	m := newTestMatch(t, "m-3")
 	ad := t.TempDir()
-	os.WriteFile(filepath.Join(ad, "lessons.md"), []byte("# Lessons from previous games\n\n"), 0o644)
+	writeScope(t, ad, "general", "# Lessons from previous games\n\n")
 	dir, err := PrepareWorkdir(Config{AgentDir: ad, ServerURL: "http://x"}, m)
 	if err != nil {
 		t.Fatal(err)
@@ -1397,9 +1442,6 @@ func TestPromptStrategyStatesDefenseRule(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(ad, "strategy.md"), strategy, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(ad, "lessons.md"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	dir, err := PrepareWorkdir(Config{AgentDir: ad, ServerURL: "http://127.0.0.1:9999"}, m)

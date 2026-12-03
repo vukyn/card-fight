@@ -1964,6 +1964,14 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **The list** stays in `docs/factions/lac_hong.md` (generated rows, the counts and the owner's approval); its "planned" tables were removed once empty.
 - **Decks.** One shipped deck per play style, `CRD-020`.
 
+## `AGT-019`
+
+**The agent's lessons are split by scope, so the prompt grows with decks and factions, not with games.** Raised 2026-12-02 by the owner ("có cách nào chia nhỏ lession ra cho dù sau này 100, 1000 ván vẫn có thể tra cứu ko"), built and closed 2026-12-03 (spec `docs/superpowers/specs/2026-12-03-lessons-scopes-design.md`, plan `docs/superpowers/plans/2026-12-03-lessons-scopes.md`). Before: one `agent/lessons.md` at 1490 of 1500 words after 15 games.
+
+- **What shipped.** `agent/lessons/general.md`, `as-<agent deck key>.md`, `vs-<faction id>.md` (`agent.ScopedLessons`, replacing `FileLessons`). The server sets `match.LessonScopes{AsDeck, VsFaction}` at creation (`VsFaction` = `match.MainFaction` of the human deck: most cards' faction, ties by `engine.Factions` order, `mixed` with none). The workdir merges the three files under `### General` / `### Playing this deck (<key>)` / `### Against <Faction> decks`; a match without scopes reads `general` only. `submit_lessons` takes `general`, `as_deck`, `vs_faction` (empty keeps the file, all empty or a field without a scope is refused), checks every field before writing any, caps each file and keeps the `AGT-018` shrink guard per file (guarded once the old file holds a third of its cap). History: `agent/lessons.history/<match-id>-<scope>.md`.
+- **Owner decisions 2026-12-03.** Caps: `general` 1200 words, `as_deck` / `vs_faction` 600 (prompt at most 2400 words of lessons). `search_lessons` later, filed as `AGT-020`. The 15-game file was split by hand (28 general, Knight 7, Dragon 1, Forest 1, vs Dragon / Goblin / Forest / Knight 1 each, vs Lac Hong 3) and removed.
+- **Guards.** `TestMainFaction`, `TestLessonScopesFiles`, `TestMatchLessonScopes` (`internal/match`), `TestLessons*`, `TestShippedLessonsScopes`, `TestPrepareWorkdirMergesLessonScopes`, `TestPrepareWorkdirScopeWithoutFile`, `TestReviewPromptScopes` (`internal/agent`), `TestSubmitLessons*` (`internal/mcpserver`), `TestCreateMatchSetsLessonScopes` (`internal/server`).
+
 ## `CRD-023`
 
 **Ancient Guardian left the Lạc Hồng decks, for cost-free bodies.** Raised 2026-12-01 by the owner ("giảm ancient guardian trong deck, quá nhiều quái hiến tế") from the 2026-12-01 bo3 (`runs/20261201-231918`, `-233157`, `-234556`, game 2: the human paid Hiến tế with Sơn Tinh, Coconut Boy and Hung King XVIII, so the walls and the gift targets went first); closed 2026-12-03 with `CRD-024`.

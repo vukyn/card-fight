@@ -61,7 +61,9 @@ type fakeLauncher struct {
 	stops    []*match.Match
 	// startTimeout records m.AgentTurnTimeout() as Start saw it.
 	startTimeout []time.Duration
-	busy         map[*match.Match]bool
+	// startScopes records m.LessonScopes() as Start saw it (AGT-019).
+	startScopes []match.LessonScopes
+	busy        map[*match.Match]bool
 	// onStop, when set, runs after Stop is recorded (outside f.mu) and is Stop's result.
 	onStop func(*match.Match) error
 }
@@ -104,6 +106,7 @@ func (f *fakeLauncher) Start(m *match.Match) error {
 	defer f.mu.Unlock()
 	f.starts = append(f.starts, m)
 	f.startTimeout = append(f.startTimeout, m.AgentTurnTimeout())
+	f.startScopes = append(f.startScopes, m.LessonScopes())
 	return nil
 }
 
@@ -290,6 +293,32 @@ func TestCreateMatchSetsAgentTurnTimeout(t *testing.T) {
 	defer l.mu.Unlock()
 	if len(l.startTimeout) != 1 || l.startTimeout[0] != 75*time.Second {
 		t.Fatalf("the launcher saw %v at Start, want 75s (set before Start)", l.startTimeout)
+	}
+}
+
+// AGT-019: the match reads the agent deck's and the human deck's faction lessons, set before Start.
+func TestCreateMatchSetsLessonScopes(t *testing.T) {
+	pool, decks := testDecks()
+	gob := engine.Card{ID: "gob", Name: "Gob", ATK: 1, DEF: 1, Faction: "goblin"}
+	var cs []engine.Card
+	for i := 0; i < 30; i++ {
+		cs = append(cs, gob)
+	}
+	pool["gob"] = gob
+	decks["goblins"] = cards.Deck{Name: "Goblins", Cards: cs}
+	seed := humanFirstSeed(t)
+	l := &fakeLauncher{}
+	s := New(Config{RunsDir: filepath.Join(t.TempDir(), "runs"), Seed: func() int64 { return seed }, UI: fakeUI()}, pool, decks, l)
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	if code, _, body := postMatch(t, ts, `{"human_deck":"goblins","agent_deck":"aggro"}`); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("create: %d %s", code, body)
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	want := match.LessonScopes{AsDeck: "aggro", VsFaction: "goblin"}
+	if len(l.startScopes) != 1 || l.startScopes[0] != want {
+		t.Fatalf("scopes at Start = %v, want %+v", l.startScopes, want)
 	}
 }
 

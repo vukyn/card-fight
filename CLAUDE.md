@@ -65,7 +65,7 @@ data/cards/effects    card effect scripts (.lua), named by a card's `effects.scr
 data/cards/art        one prompt record per art file (`<card_id>.md`), added in the same commit as the image
 data/packs            pack YAML (shop packs and their roll tables)
 agent/strategy.md     hand-written strategy, merged into the agent prompt
-agent/lessons.md      lessons the agent writes itself (see invariants)
+agent/lessons/        lessons the agent writes itself, one file per scope (see invariants)
 runs/<match-id>/      per-match logs + the agent workdir (gitignored)
 ```
 
@@ -196,16 +196,23 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
   `tool_result` is forwarded with empty text; an error keeps only its message before ". Legal:" with `choose:` ids masked
   (`errorSummary`, 200 runes).
 
-**`agent/lessons.md` is written at runtime and read back into the next prompt.** After game over the launcher resumes
-the session with a review prompt; the agent calls `submit_lessons`, which `FileLessons.Write` saves atomically (temp +
-rename) after copying the old text to `agent/lessons.history/<match-id>.md` (gitignored). The next workdir merges
-`strategy.md` + `lessons.md` into its generated `CLAUDE.md`. So:
+**`agent/lessons/` is written at runtime and read back into the next prompt** (`AGT-019`). One file per scope:
+`general.md`, `as-<agent deck key>.md`, `vs-<faction id>.md`. The server sets the match's `match.LessonScopes` at creation
+(`AsDeck` = the agent's deck key, `VsFaction` = `match.MainFaction` of the human deck, `mixed` when it has no faction).
+The next workdir merges `strategy.md` + `general` + `as-<deck>` + `vs-<faction>` into its generated `CLAUDE.md`, so the
+prompt grows with decks and factions, not with games. After game over the launcher resumes the session with a review
+prompt; the agent calls `submit_lessons` once with `general`, `as_deck`, `vs_faction` (empty = keep that file), which
+`ScopedLessons.Write` saves atomically (temp + rename) after copying each old text to
+`agent/lessons.history/<match-id>-<scope>.md` (gitignored). So:
 
-- It is a **tracked** file that changes when you play. Review its diff before committing; never commit a play
+- They are **tracked** files that change when you play. Review their diff before committing; never commit a play
   session's lessons by accident.
-- It is model-written text that becomes prompt input. `submit_lessons` caps it at 1500 words and 16 KiB
-  (`maxLessonsWords`, `maxLessonsBytes`, `internal/mcpserver/tools.go`), only after game over, and refuses a text under
-  60% of the old word count once the old file has 500+ words (`lessonsShrinkRefusal`, `AGT-018`). Keep all three.
+- They are model-written text that becomes prompt input. `submit_lessons` caps each file (`general` 1200 words,
+  `as_deck` / `vs_faction` 600: `match.GeneralLessonsWords`, `match.ScopedLessonsWords`) and 16 KiB (`maxLessonsBytes`,
+  `internal/mcpserver/tools.go`), only after game over, refuses a field whose scope the match lacks, checks every field
+  before writing any, and refuses a text under 60% of that file's old word count once it holds a third of its cap
+  (`lessonsShrinkRefusal`, `AGT-018`). Keep all of these. Scope stems are checked (`^[a-z0-9_]{1,40}$` keys) before they
+  become a path.
 
 **Deterministic shuffle.** `internal/engine/game.go` seeds `math/rand/v2` PCG from the match seed on purpose: a seed
 reproduces a match, and tests pick seeds for a known first player. It is not a security token; do not switch it to

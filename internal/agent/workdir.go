@@ -25,7 +25,7 @@ type Config struct {
 	ClaudeBin string // claude CLI binary (name on PATH or path)
 	Model     string // --model; "" means "sonnet"
 	Effort    string // --effort; "" means "high" (needed for thinking blocks)
-	AgentDir  string // holds strategy.md and lessons.md
+	AgentDir  string // holds strategy.md and lessons/<scope>.md (AGT-019)
 	ServerURL string // base URL of this server, e.g. http://127.0.0.1:8080
 }
 
@@ -58,6 +58,59 @@ func readOptional(path string) (string, error) {
 	return s, nil
 }
 
+// lessonScope is one lesson file a match uses, with the heading the prompt shows for it.
+type lessonScope struct {
+	Field   string // submit_lessons field: general, as_deck, vs_faction
+	Stem    string // file stem (match.LessonScopes.Files)
+	Heading string
+	Cap     int // word cap
+	Text    string
+}
+
+// matchLessons reads the lesson files of the match's scopes (AGT-019): general always,
+// as-<deck> and vs-<faction> when set. A missing file reads as "".
+func matchLessons(agentDir string, sc match.LessonScopes) ([]lessonScope, error) {
+	gen, as, vs := sc.Files()
+	out := []lessonScope{{Field: "general", Stem: gen, Heading: "General", Cap: match.GeneralLessonsWords}}
+	if as != "" {
+		out = append(out, lessonScope{Field: "as_deck", Stem: as, Heading: "Playing this deck (" + sc.AsDeck + ")", Cap: match.ScopedLessonsWords})
+	}
+	if vs != "" {
+		out = append(out, lessonScope{Field: "vs_faction", Stem: vs, Heading: "Against " + match.FactionLabel(sc.VsFaction) + " decks", Cap: match.ScopedLessonsWords})
+	}
+	for i := range out {
+		t, err := readOptional(filepath.Join(agentDir, "lessons", out[i].Stem+".md"))
+		if err != nil {
+			return nil, err
+		}
+		out[i].Text = t
+	}
+	return out, nil
+}
+
+// lessonsText is the prompt's lessons block: the general text alone for a match without
+// scopes, else one "### <heading>" section per scope; an empty one reads (none yet).
+func lessonsText(agentDir string, sc match.LessonScopes) (string, error) {
+	ls, err := matchLessons(agentDir, sc)
+	if err != nil {
+		return "", err
+	}
+	orNone := func(s string) string {
+		if s == "" {
+			return "(none yet)"
+		}
+		return s
+	}
+	if len(ls) == 1 {
+		return orNone(ls[0].Text), nil
+	}
+	parts := make([]string, len(ls))
+	for i, l := range ls {
+		parts[i] = "### " + l.Heading + "\n" + orNone(l.Text)
+	}
+	return strings.Join(parts, "\n\n"), nil
+}
+
 // PrepareWorkdir creates <RunDir>/agent containing only CLAUDE.md (template + strategy +
 // lessons) and .mcp.json pointing at ServerURL/mcp/<matchID>. It returns the directory.
 func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
@@ -69,15 +122,12 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	lessons, err := readOptional(filepath.Join(cfg.AgentDir, "lessons.md"))
+	lessons, err := lessonsText(cfg.AgentDir, m.LessonScopes())
 	if err != nil {
 		return "", err
 	}
 	if strategy == "" {
 		strategy = "(none yet)"
-	}
-	if lessons == "" {
-		lessons = "(none yet)"
 	}
 	// The rule numbers come from the match's Ruleset, never fixed text (AGT-007).
 	rules := m.Rules()
