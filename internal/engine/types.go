@@ -339,6 +339,9 @@ const (
 	// TriggerAllyBattleDestroyed (Khi quái của bạn bị phá trong chiến đấu) is a set trap, after one of
 	// its owner's monsters was destroyed in battle by a monster that survived (EFX-064).
 	TriggerAllyBattleDestroyed = "ally_battle_destroyed"
+	// TriggerAllyDestroyed (EFX-069): a continuous spell, when a unit on its owner's field is destroyed
+	// (battle, effect, Tự huỷ; never a sacrifice, a recall or a save).
+	TriggerAllyDestroyed = "ally_destroyed"
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -491,7 +494,8 @@ var CounterKinds = []CounterKind{
 	{"evil", "Ác", "Evil", MaxCounters, false},
 	{"bolt", "Lẫy", "Bolt", 5, true},
 	{"elixir", "Kim Đan", "Elixir", 3, true},
-	{"egg", "Trứng", "Egg", 2, false}, // EFX-057: a hatching token's counter
+	{"egg", "Trứng", "Egg", 2, false},              // EFX-057: a hatching token's counter
+	{"tribulation", "Nạn", "Tribulation", 9, true}, // EFX-069: Eighty-One Tribulations' zone counter
 }
 
 // MaxCounters is the cap of the unit counter kinds (growth, good, evil); see counterMax for the
@@ -622,6 +626,7 @@ const (
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
 	EvHatch        EventType = "hatch"         // a hatching token left the field to hatch (EFX-057); Slot its slot
 	EvExpose       EventType = "expose"        // a face-down card became visible to the opponent (EFX-063); public, Zone its zone
+	EvRetire       EventType = "retire"        // a continuous spell left its zone for the graveyard on its own effect, not destroyed (EFX-069); public, Zone its zone
 	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
 	EvSteal        EventType = "steal"         // an effect moved a random card from the opponent's hand to the owner's, shown to both (RUL-021)
 	EvGraveToDeck  EventType = "grave_to_deck" // an effect shuffled a monster from the player's graveyard into their deck (EFX-066); public

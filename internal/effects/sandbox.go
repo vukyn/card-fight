@@ -175,6 +175,15 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v56 (EFX-069): v55 plus a continuous spell's trigger ally_destroyed (Khi quái của bạn bị
+// phá) and its hook on_ally_destroyed(ctx), run when a unit on the spell owner's field is destroyed
+// (battle, effect, Tự huỷ; never a sacrifice, a recall or a save), after that unit's Bị phá / Xuống
+// mộ. Its ctx is on_turn_end's on the zone (draw, summon_token, add_counter on the zone, heal,
+// damage, getters; no offer) with ctx.event.destroyed = {slot, id, name, faction} (faction "" for a
+// token). ctx.retire() (no argument, only there) sends the spell to its owner's graveyard with a
+// public retire event and no destroy event; a second call is a script error. Zone counter kind
+// tribulation (max 9).
+
 // Lua API v55 (EFX-063): v54 plus an opp_summon trap's on_trigger may return { reveal_sets = true }
 // (alone): every face-down card of the summoner stays visible to both seats until it leaves its zone,
 // and still fires. ctx.spell_cards() names a face-down card that is visible (exposed or shown).
@@ -315,6 +324,9 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	if hook == hookDestroyed && trigger == cards.TriggerEquipAttached {
 		shown = hookEquipAttached
 	}
+	if hook == hookTurnEnd && trigger == cards.TriggerAllyDestroyed {
+		shown = hookAllyDestroyed
+	}
 	ctx := L.NewTable()
 	ctx.RawSetString("owner", lua.LNumber(owner))
 	ctx.RawSetString("card", c)
@@ -326,6 +338,18 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	if inZone {
 		ctx.RawSetString("zone", lua.LNumber(zone))
 	}
+	// ctx.retire (EFX-069): the spell leaves its zone for the graveyard, no destroy event; only in its
+	// on_ally_destroyed.
+	ctx.RawSetString("retire", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "retire()", 0)
+		if !inZone || trigger != cards.TriggerAllyDestroyed {
+			L.RaiseError("retire is only allowed in a continuous spell's %s, not in %s", hookAllyDestroyed, shown)
+		}
+		if err := api.Retire(); err != nil {
+			L.RaiseError("retire: %v", err)
+		}
+		return 0
+	}))
 	ctx.RawSetString("draw", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "draw(player, n)", 2)
 		if hook == hookOptions || hook == hookField || hook == hookGate || hook == hookAttack || hook == hookCastGate || hook == hookTrap || hook == hookTrapGate || hook == hookHeal || hook == hookCost {

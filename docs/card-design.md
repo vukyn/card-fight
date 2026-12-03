@@ -162,7 +162,7 @@ should not copy it.
 | continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 39) |
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 40-41) |
 | continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 42) |
-| continuous: count your monsters destroyed, draw at a threshold | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | planned `CRD-013` |
+| continuous, scripted, trigger Khi quái của bạn bị phá (`ally_destroyed`): +1 Nạn (Tribulation, max 9) per own Tây Du monster destroyed; at 9 draw 3 and retire to the graveyard (`ctx.retire`, no destroy event); never expires | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | shipped (`EFX-069`, MYT 71) |
 
 ### Instant spells
 

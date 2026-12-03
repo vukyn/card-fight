@@ -647,6 +647,24 @@ func TestPromptHatchDeflect(t *testing.T) {
 	}
 }
 
+// TestPromptAllyDestroyed (EFX-069): the agent learns the ally_destroyed trigger and the retire event.
+func TestPromptAllyDestroyed(t *testing.T) {
+	m := newTestMatch(t, "m-ally-destroyed")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Eighty-One Tribulations (`eighty_one_tribulations`", "Tribulation counter", "`retire` event", "Sacrifice"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptExposedSets (EFX-063): the agent learns that a face-down card can be exposed and still fires.
 func TestPromptExposedSets(t *testing.T) {
 	m := newTestMatch(t, "m-exposed")
@@ -1334,8 +1352,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 34 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings; EFX-063: Fiery Golden Eyes; EFX-068: Golden Headband
-		t.Fatalf("found %d Tây Du Vietnamese names, want 34 (31 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 35 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings; EFX-063: Fiery Golden Eyes; EFX-068: Golden Headband; EFX-069: Eighty-One Tribulations
+		t.Fatalf("found %d Tây Du Vietnamese names, want 35 (32 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

@@ -89,6 +89,7 @@ describe("describeEvent", () => {
 		["create (EFX-065)", ev({ type: "create", player: 0, card: slime }), 0, "Bạn tạo 1 lá Slime trên tay"],
 		["expose (EFX-063)", ev({ type: "expose", player: 1, card: slime, zone: "0" }), 0, "Slime của Claude bị lộ"],
 		["hatch (EFX-057)", ev({ type: "hatch", player: 0, card: slime, slot: 1 }), 0, "Slime của Bạn nở"],
+		["retire (EFX-069)", ev({ type: "retire", player: 1, card: slime, zone: "0" }), 0, "Slime của Claude vào mộ"],
 		["water rises, mine (RUL-020)", ev({ type: "water", player: 0, card: slime, amount: 2, detail: "raise" }), 0, "Bạn nâng Mực nước lên 2 (Slime)"],
 		["water rises, theirs", ev({ type: "water", player: 1, card: slime, amount: 5, detail: "raise" }), 0, "Claude nâng Mực nước lên 5 (Slime)"],
 		["water lowers (RUL-020)", ev({ type: "water", player: 0, card: slime, amount: 1, detail: "lower" }), 0, "Bạn hạ Mực nước xuống 1 (Slime)"],

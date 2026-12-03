@@ -123,6 +123,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "hatch":
 			// A hatching token left the field to hatch (EFX-057); the placements follow.
 			return line(name, plain(" của "), who, plain(" nở"));
+		case "retire":
+			// A continuous spell left its zone for the graveyard on its own effect, not destroyed (EFX-069).
+			return line(name, plain(" của "), who, plain(" vào mộ"));
 		case "expose":
 			// A face-down card became visible to the opponent (EFX-063); public.
 			return line(name, plain(" của "), who, plain(" bị lộ"));

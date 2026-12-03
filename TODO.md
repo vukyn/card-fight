@@ -94,7 +94,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-066` | done | Hung Temple / Đền Hùng (MYT 60): environment `def` aura and `ctx.grave_to_deck` (Lua API v53; a public pick of a Lạc Hồng graveyard monster, shuffled into the deck, then heal 2), closed 2026-12-01 |
 | `EFX-067` | done | A monster that deflects an attack once per turn (`deflect` card data, a public slot-or-skip decision after the trap window); Cuoi (MYT 69), closed 2026-12-01 |
 | `EFX-068` | done | An equip cast on an opponent's monster (equip `target: opponent`, zone `equip_opp`), with a negative ATK grant floored at 0 and a lock while a named card is on the caster's field, closed 2026-12-03; Golden Headband / Vòng Kim Cô (MYT 70) |
-| `EFX-069` | open | A continuous spell that counts its owner's own monsters destroyed and acts at a threshold (81 Kiếp Nạn) |
+| `EFX-069` | done | A continuous spell that counts its owner's own monsters destroyed and acts at a threshold: trigger `ally_destroyed`, `ctx.retire`, counter `tribulation`; Eighty-One Tribulations (MYT 71), closed 2026-12-03 |
 | `EFX-070` | done | Traps that act after firing, closed 2026-12-01: `attacked` results gain `token`, `lock_attacker`, `summon`; `opp_summon` gains `summoned = "sleep"` (Lua API v47); Spider Web (MYT 44), Brick House Pig, Brick Wall, Cursed Spindle (MYT 45-47, faction `fairy_tale`) and 72 Transformations' Monkey Clone token |
 | `EFX-071` | done | An environment may carry Đầu lượt (`turn_start`) and the new Đầu lượt của đối thủ (`opp_turn_start`), Lua API v44, closed 2026-11-30; Flaming Mountains (MYT 38) |
 | `EFX-072` | done | `attack_needs` card data: a monster attacks only while another unit on its field matches ("Đang ngủ" otherwise), closed 2026-12-01; Sleeping Beauty ships with `CRD-017` |
@@ -125,7 +125,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-010` | done | MYT faction Lạc Hồng: the 34 approved cards in four play styles (36 shipped, the three wedding gifts counted apart), every one shipped, closed 2026-12-01 |
 | `CRD-011` | open | MYT faction Cổ Tích (Fairy Tale): 21 cards in two play styles, list and effects fixed 2026-11-30; 18 buildable today, 1 of them partly (`CRD-017`; Sleeping Beauty since `EFX-072`); Brick House Pig, Brick Wall and Cursed Spindle shipped with `EFX-070` (MYT 45-47, the `fairy_tale` faction id exists); Lâu Đài Phép also needs an environment DEF aura (moved off `EFX-059`) |
 | `CRD-012` | open | MYT faction Nghìn Lẻ Một Đêm (Arabian Nights) and its cards |
-| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 29 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; `EFX-071`: Flaming Mountains; `EFX-062`, `EFX-058`: Alchemy Furnace, Taishang Laojun; `EFX-058`: Golden & Silver Horn Kings; `EFX-070`: Spider Web, and 72 Transformations is whole), `EFX-063`: Fiery Golden Eyes; the other 2 wait on `EFX-068`, `EFX-069` |
+| `CRD-013` | open | MYT faction Tây Du: 32 cards in three play styles, list and effects fixed 2026-11-30 (traps reworked the same day); 29 shipped (`CRD-016`, `EFX-056`: Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang; `EFX-060`, `EFX-073`: Princess Iron Fan, Purple-Gold Gourd; `EFX-071`: Flaming Mountains; `EFX-062`, `EFX-058`: Alchemy Furnace, Taishang Laojun; `EFX-058`: Golden & Silver Horn Kings; `EFX-070`: Spider Web, and 72 Transformations is whole), `EFX-063`: Fiery Golden Eyes; `EFX-068`: Golden Headband; `EFX-069`: Eighty-One Tribulations; nothing left waits on the engine |
 | `CRD-014` | open | Launch the MYT pack: its art, drop `coming_soon`, a series pin, faction-less cards to reach about 55 |
 | `CRD-015` | done | First Lạc Hồng wave shipped: Lac Viet Warrior, Coconut Boy, Mai An Tiem, Square Rice Cake, Hung King's Offering (MYT 1-5, with art), the `lac_hong` faction and `own_field()` in `on_cast` (Lua API v34), closed 2026-11-29 |
 | `CRD-016` | done | First Tây Du wave shipped: 19 cards (MYT 11-29, Taishang Laojun partly, 72 Transformations without its token until `EFX-070`), 3 tokens and the `tay_du` faction, closed 2026-11-30 |
@@ -267,10 +267,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       - **The chain strip's `role="status"` live region** re-announces the whole chain on every change; screen readers hear it often.
       - **The `negated` / `no_target` log lines omit the owner** ("<card> bị vô hiệu"), unlike the neighbouring lines.
       → `ui/src/utils/boardEffects.ts`, `ui/src/utils/describeEvent.ts`, `ui/src/components/duel/ChainStrip.tsx`.
-
-- [ ] `EFX-069` **Nothing counts a player's own monsters as they are destroyed.**
-      Raised 2026-11-30 out of `CRD-013` (81 Kiếp Nạn: +1 Nạn per Phe Tây Du monster of yours destroyed; at 9, draw 3 and the spell goes to the graveyard). Needs a trigger on a continuous spell when its owner's monster is destroyed (after Bị phá / Xuống mộ, any destroy route), on top of the zone counters on a spell that `EFX-062` shipped. Unmeasured.
-      → `internal/engine` (`destroy`, continuous spells), `internal/effects`.
 
 - [ ] `RUL-023` **A match can only end by HP or an empty deck; the human cannot concede when the game is lost.**
       Raised 2026-11-29 by the owner: "cơ chế đầu hàng sớm, khi bị bất lợi ko thể lật kèo". Nothing designed.

@@ -1,4 +1,4 @@
-# Card effect Lua API (v55)
+# Card effect Lua API (v56)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -240,6 +240,21 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
 - Counter calls act on the zone (see **Counters**). `ctx.damage` from a zone hook takes up to 99 (`maxZoneDamage`).
   `ctx.boost` works in `on_choice` of a `per_turn` decision.
 - Cards: Divine Crossbow, Golden Turtle, An Duong Vuong, Alchemy Furnace.
+
+### on_ally_destroyed (`ally_destroyed`, Khi quái của bạn bị phá; `EFX-069`)
+
+- Continuous spells only (a load error on any other card). Runs when a unit standing on the spell owner's field leaves
+  through `Game.destroy` (battle, effect, Tự huỷ); never for Hiến tế, Thu hồi, a Mực nước recall, a Bất tử save or a
+  ward. Raised after that card's Bị phá / Xuống mộ; one link per firing spell, zone order; resolves only while the same
+  spell is in its zone.
+- `ctx.event.destroyed = {slot, id, name, faction}` (`faction` `""` for a token or a created card).
+- Powers: `on_turn_end`'s on the zone (`draw`, `summon_token`, `add_counter` on the zone, `heal`, `damage` up to 99,
+  getters); no `offer`.
+- `ctx.retire()` (no argument; only here, a script error elsewhere or a second time): the spell leaves its zone for its
+  owner's graveyard (`toGraveyard`) with the public event `retire` {player, card, zone}; **no `destroy` event**.
+- Engine side: optional `engine.AllyDestroyedEffects{OnAllyDestroyed(api, owner, card, zone, destroyed AttackSide)}`,
+  `EffectAPI.Retire()`.
+- Card: Eighty-One Tribulations (counter `tribulation`, max 9).
 
 ## Decisions: offer, choice_options, on_choice
 

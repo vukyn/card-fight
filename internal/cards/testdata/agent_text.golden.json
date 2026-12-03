@@ -363,6 +363,17 @@
       "text": ""
     },
     {
+      "id": "eighty_one_tribulations",
+      "name": "Eighty-One Tribulations",
+      "effects": [
+        {
+          "trigger": "ally_destroyed",
+          "text": "if it is a Journey West monster: +1 Tribulation. At 9 Tribulation: draw 3 cards, then this card goes to the graveyard."
+        }
+      ],
+      "text": "Never expires."
+    },
+    {
       "id": "elf_archer",
       "name": "Elf Archer",
       "effects": [
@@ -1661,6 +1672,12 @@
       "conditions": []
     },
     {
+      "id": "ally_destroyed",
+      "label": "When Your Monster Is Destroyed",
+      "explain": "Continuous Spell: runs each time a monster on your field is destroyed (in battle, by an effect or by Self-Destruct), after that monster's Destroyed / Sent to Graveyard effects. A Sacrifice, a Recall, an Undying save or a destroy ward does not count.",
+      "conditions": []
+    },
+    {
       "id": "leave",
       "label": "On Leave",
       "explain": "Triggers when this monster leaves the field by any route: destroyed, sacrificed, recalled, returned to hand or deck, or taken as merge material. A monster kept by Undying has not left. The effect runs for the card's owner.",
@@ -1721,6 +1738,10 @@
     {
       "id": "egg",
       "label": "Egg"
+    },
+    {
+      "id": "tribulation",
+      "label": "Tribulation"
     }
   ]
 }

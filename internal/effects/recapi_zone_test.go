@@ -9,3 +9,4 @@ func (a *recAPI) UseZoneCounter(string) bool          { return false }
 func (a *recAPI) SetZoneCounter(string, int) error    { return nil }
 func (a *recAPI) AddSpellCounter(string, string) bool { return false }
 func (a *recAPI) SpellCounter(string, string) int     { return 0 }
+func (a *recAPI) Retire() error                       { return nil }

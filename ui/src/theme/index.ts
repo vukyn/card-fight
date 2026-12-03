@@ -255,6 +255,8 @@ const config = defineConfig({
 						opp_turn_start: { text: { value: "#a12a12" }, textOnDark: { value: "#fca48a" } },
 						// Rời sân (RUL-021): slate violet, the quiet exit.
 						leave: { text: { value: "#5b3a8c" }, textOnDark: { value: "#c9b0f2" } },
+						// Khi quái của bạn bị phá (EFX-069): dusk maroon, the loss counted rather than answered.
+						ally_destroyed: { text: { value: "#7a2e3b" }, textOnDark: { value: "#e8a3ae" } },
 						per_turn: { text: { value: "#0a524c" }, textOnDark: { value: "#4fd1c5" } },
 						from_graveyard: { text: { value: "#3730a3" }, textOnDark: { value: "#aab6ff" } },
 						on_field: { text: { value: "#7a4a00" }, textOnDark: { value: "#f6c453" } },

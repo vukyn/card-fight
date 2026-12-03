@@ -110,6 +110,12 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				// The event's player is the one healed.
 				effects.push({ kind: "heal", at: owner === "me" ? "hp-me" : "hp-opp", amount: entry.amount ?? 0 });
 				break;
+			case "retire": {
+				// A continuous spell that retired on its own effect (EFX-069) flies from its zone like a zoned destroy.
+				const zone = zonePos(owner, entry.zone);
+				if (zone && entry.card) effects.push({ kind: "destroy", from: zone, owner, card: entry.card });
+				break;
+			}
 			case "destroy": {
 				// A spell leaving its zone flies from that zone; it never stood in a monster slot.
 				const zone = zonePos(owner, entry.zone);
