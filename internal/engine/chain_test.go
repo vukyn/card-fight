@@ -413,6 +413,46 @@ func TestNegatedWindowTrapAttackAsSkipped(t *testing.T) {
 	}
 }
 
+// RUL-024: a negated opp_summon window trap does nothing; the summoned monster stays and its
+// Khi được Triệu hồi thường still runs, and the trap reaches the graveyard (summonChainFake:
+// trap_aftermath_test.go, its chain trap always negates).
+func TestNegatedWindowTrapSummonAsSkipped(t *testing.T) {
+	g, f := summonTrapGame(t, true, SummonTrapReturn)
+	f.handled["seal"] = true
+	g.effects = &summonChainFake{f}
+	setChainTrap(g, 0, 0, chainTrap("seal"))
+	mustApply(t, g, 0, "summon:0:1:attack")
+	if g.decision == nil || g.decision.Window != trapWindow || g.decision.Trigger != TriggerOppSummon {
+		t.Fatalf("no summon trap window: %+v", g.decision)
+	}
+	mustApply(t, g, 1, "choose:trap:0")
+	if g.decision == nil || g.decision.Window != chainWindow || g.decision.Decider != 0 || g.decision.Card.ID != "gtrap" {
+		t.Fatalf("no chain window on the fired summon trap: %+v", g.decision)
+	}
+	if len(f.summoned) != 0 {
+		t.Fatal("Khi được Triệu hồi thường ran before the chain resolved")
+	}
+	evs := mustApply(t, g, 0, "choose:trap:0")
+	if len(f.fires) != 0 {
+		t.Fatal("the negated summon trap ran")
+	}
+	if neg := eventsOf(evs, EvNegate); len(neg) != 1 || neg[0].Player != 1 || neg[0].Card.ID != "gtrap" || neg[0].Link != 1 {
+		t.Fatalf("negate %+v", neg)
+	}
+	if u := g.fields[0][1]; u == nil || u.Card.ID != "pup" {
+		t.Fatalf("the summoned monster left: %+v", u)
+	}
+	if !slices.Equal(f.summoned, []string{"pup"}) || len(eventsOf(evs, EvReturn)) != 0 {
+		t.Fatalf("summoned %v, returns %+v", f.summoned, eventsOf(evs, EvReturn))
+	}
+	if g.spells[1][0] != nil || !slices.ContainsFunc(g.discard[1], func(c Card) bool { return c.ID == "gtrap" }) {
+		t.Fatalf("gtrap not in the graveyard: %+v %v", g.spells[1][0], g.discard[1])
+	}
+	if g.decision != nil {
+		t.Fatalf("a decision is still open: %+v", g.decision)
+	}
+}
+
 func TestFieldSpellReservesZoneUntilResolved(t *testing.T) {
 	prepare := func(t *testing.T) *Game {
 		var calls []string

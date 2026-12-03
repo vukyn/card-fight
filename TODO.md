@@ -211,7 +211,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-021` | done | Ownership vs control, closed 2026-12-01: `summon_to: opponent` lands a monster on the opponent's field under their control, every leave goes to the owner's zones and the owner draws (`leave` trigger, "Rời sân"), the owner steals a random hand card at their turn start (public `steal` event); Trọng Thủy (MYT 59) ships; Lua API v52 |
 | `RUL-022` | done | Khắc nhập, merge two own monsters into one slot, closed 2026-12-01: the second card lies under the first as material (its printed ATK and DEF added, its effects off); both leave together; Lua API v49 `ctx.merge`; Hundred-Knot Bamboo (MYT 54) |
 | `RUL-023` | done | Either seat may concede at any time after the order choice (`concede` through `Apply`, never in `LegalActions`; UI `Đầu hàng` / `Q` with a confirm; the agent only when the loss is certain), closed 2026-12-03 |
-| `RUL-024` | open | Chain test gaps left by `RUL-018`: no test for a negated `opp_summon` window trap or a negated / targetless equip (the two weak tests were tightened 2026-11-30) |
+| `RUL-024` | done | Chain test gaps left by `RUL-018` closed: a negated `opp_summon` window trap (`TestNegatedWindowTrapSummonAsSkipped`) and a negated / targetless equip or continuous spell flight (`boardEffects` cases), closed 2026-12-03 |
 | `RUL-025` | done | Small engine follow-ups of `RUL-018`, all five settled 2026-11-30: the reveal ends before a chain window, one hand_empty check per action, two top-level runs at load, a const `maxWait`, and the spec (not the code) now lists `free_slots` in `cost` |
 | `RUL-026` | done | A battle won against a Defense monster destroys it but deals no HP damage to its owner; a higher DEF still costs the attacker `DEF − ATK` (owner 2026-12-01) |
 | `RUL-027` | done | Opening redraw: after `order`, both players answer `redraw` / `keep` at the same time, once, free; the other side learns only that you decided, then that you redrew (owner 2026-12-01) |
@@ -248,17 +248,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **The agent reads English.** The Claude agent reads and writes English only: the engine card copy and the counter labels in views are English, every `choice_options` entry carries a required `label_en` that the agent seam serves as its `label` (Lua API v43), and the prompt, strategy, tool descriptions and review prompt are English, so its reasons, panel text and lessons are too. The player keeps Vietnamese, the UI picks each option label by the text language, and `[lá ẩn]` and the banter chat stay Vietnamese (`AGT-016`, `EFX-074`).
 
 ## Not done
-
-- [ ] `RUL-024` **The chain work left two test gaps; the code behind them was read and judged right, but no test would catch a regression.**
-      Raised 2026-11-30 out of the `RUL-018` reviews (task reviews and the final whole-branch review, by reading; nothing measured, no run failed).
-
-      - **A negated `opp_summon` window trap has no test.** The path (`answerSummonTrap` with an empty result, then `resumeSummon`) leaves the summoned monster and still runs its Khi được Triệu hồi thường; only the attack case is pinned (`TestNegatedWindowTrapAttackAsSkipped`). No shipped card reaches it: only card 9 (`EFX-055`) can negate a trap.
-      - **No test flies a negated or targetless equip / continuous spell** (`destroy` with `detail` `negated` / `no_target`) through `boardEffects`; only the negated environment case exists.
-
-      Two more were raised with these and fixed 2026-11-30, in the same commit as a test cleanup: `TestChainTrapHooksReadOnly` called each refused function with bad arguments, so an argument error passed it even if the call had been allowed (it now uses valid arguments and requires the refusal message; it fails when the `heal` refusal is removed), and `TestOppEffectTrapOnly`'s "two effects" case asserted only the substring "trap" (it now asserts "needs effects with exactly one").
-
-      ⚠️ Add them with card 9 at the latest: it is the first card that negates a spell or a trap, so the two untested paths become live then.
-      → `internal/engine/chain_test.go`, `internal/engine/summon_trap.go`, `ui/src/utils/boardEffects.test.ts`.
 
 - [ ] `WEB-027` **Four chain UI details from `RUL-018` are slightly off; none hides or leaks information.**
       Raised 2026-11-30 out of the `RUL-018` final review and the Task 7 review (read, not measured).
