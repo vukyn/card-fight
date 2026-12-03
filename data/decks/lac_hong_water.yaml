@@ -1,9 +1,11 @@
 # Phe Lạc Hồng, Kén Rể (CRD-020): Sơn Tinh (3/7, Khiêu khích) holds the line and lowers the water, Thủy Tinh
 # and Sóng Thần raise it so the opponent's low-DEF monsters go home. Lạc Hầu nudges the level each time it
 # is summoned (a recall just lets it come back). A wedding gift on Sơn Tinh or Thủy Tinh calls Mị Nương;
-# Hung King XVIII and Hung King's Offering dig the gifts (Lễ vật) out of the deck. Coconut Boy and Ancient
-# Guardian sit above the water. Mercenaries: Ancient Guardian, Wayfinding (fetches Văn Lang), Sealing Rune,
-# Guardian Veil.
+# Hung King XVIII and Hung King's Offering dig the gifts (Lễ vật) out of the deck. Coconut Boy sits above
+# the water. Two environments (CRD-024): Văn Lang, and Đền Hùng (+1 DEF to Lạc Hồng, so the walls stay
+# above the water; it shuffles a dead Lạc Hồng monster back), so one Gust does not stop the engine.
+# CRD-023 took Ancient Guardian out (too many Hiến tế monsters). Mercenaries: Wayfinding (fetches either
+# environment), Sealing Rune, Guardian Veil.
 name: Lạc Hồng · Kén Rể
 cards:
   - { id: son_tinh, count: 3 }
@@ -17,11 +19,11 @@ cards:
   - { id: square_rice_cake, count: 2 }
   - { id: tsunami, count: 2 }
   - { id: van_lang, count: 1 }
+  - { id: den_hung, count: 1 }
   - { id: lac_hau, count: 3 }
   - { id: coconut_boy, count: 3 }
   - { id: rising_mountain, count: 2 }
   # mercenaries
-  - { id: ancient_guardian, count: 1 }
   - { id: wayfinding, count: 1 }
   - { id: sealing_rune, count: 1 }
   - { id: guardian_veil, count: 1 }

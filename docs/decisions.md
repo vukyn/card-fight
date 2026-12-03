@@ -1964,6 +1964,24 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **The list** stays in `docs/factions/lac_hong.md` (generated rows, the counts and the owner's approval); its "planned" tables were removed once empty.
 - **Decks.** One shipped deck per play style, `CRD-020`.
 
+## `CRD-023`
+
+**Ancient Guardian left the Lạc Hồng decks, for cost-free bodies.** Raised 2026-12-01 by the owner ("giảm ancient guardian trong deck, quá nhiều quái hiến tế") from the 2026-12-01 bo3 (`runs/20261201-231918`, `-233157`, `-234556`, game 2: the human paid Hiến tế with Sơn Tinh, Coconut Boy and Hung King XVIII, so the walls and the gift targets went first); closed 2026-12-03 with `CRD-024`.
+
+- **Kén Rể** (`lac_hong_water`): − Ancient Guardian ×1, + Hung Temple ×1 (the `CRD-024` environment). Hiến tế monsters 4 to 3 (Thuy Tinh ×2, Hung King XVIII).
+- **Cổ Loa** (`lac_hong_crossbow`): − Ancient Guardian ×2, + Mai An Tiem ×2 (1/3, no cost; the stall deck rarely attacks, so it draws most turns). Hiến tế monsters 3 to 1 (An Duong Vuong).
+- **Con Rồng Cháu Tiên** (`lac_hong_swarm`) is unchanged: no Ancient Guardian, and Âu Cơ pays her Hiến tế 1 with the swarm's tokens (owner approved the builder's call 2026-12-03). **Phù Đổng** has no Hiến tế monster.
+- **Unmeasured:** no game has been played with the new lists.
+- **Guard.** `TestShippedDataLoads` loads every shipped deck at 30 cards.
+
+## `CRD-024`
+
+**Kén Rể runs two environments, so one Gust no longer stops the water engine.** Raised 2026-12-01 by the owner ("thêm lá môi trường deck kén rể, chỉ 1 lá môi trường dễ bị phá"); Claude's lessons named Gust on Văn Lang as the answer. Closed 2026-12-03 with `CRD-023`.
+
+- **What changed.** `lac_hong_water` adds Hung Temple ×1 (the Ancient Guardian slot, `CRD-023`) beside Văn Lang ×1; Wayfinding fetches either. Hung Temple gives +1 DEF to Phe Lạc Hồng, which keeps Coconut Boy and Sơn Tinh above a rising Mực nước one level longer, and shuffles a dead Lạc Hồng monster back.
+- **Options not taken.** A second Văn Lang (the same card lost the same way); a new Lạc Hồng environment (a card-design item, not needed for this).
+- **Unmeasured:** no game has been played with the new list.
+
 ## `CRD-020`
 
 **Four shipped Lạc Hồng decks, one per play style, with faction-less BAS cards as mercenaries.** Raised and closed 2026-12-01 on the owner's request ("build dc bao nhiêu deck lạc hồng, có thể kết hợp bài của series bas1 nếu dc"), each 30 cards, at most 3 copies, the limit list kept.
