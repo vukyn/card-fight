@@ -49,6 +49,7 @@ Server chỉ nhận Host `127.0.0.1`/`localhost`; WebSocket cần Origin trùng 
 - `state/cardfight.db` (gitignore, flag `-state`) — tài khoản, phiên đăng nhập, bộ sưu tập và deck tự xây. Mật khẩu lưu bằng argon2id, phiên là cookie `cf_session` (HttpOnly, 30 ngày; chỉ lưu SHA-256 của token). Chưa đăng nhập thì mọi `/api/` (trừ `/api/auth/`) và `/ws/` trả 401; `/mcp/` không cần đăng nhập (agent không có tài khoản, chỉ loopback bảo vệ nó).
 - `agent/strategy.md` — mẹo chiến thuật viết tay, nạp vào prompt của agent.
 - `agent/lessons/` — bài học agent tự ghi sau mỗi ván (được git theo dõi), mỗi phạm vi một file: `general.md` (chung), `as-<deck>.md` (cách chơi deck Claude cầm), `vs-<phe>.md` (cách đánh phe đối thủ). Mỗi ván chỉ đọc ba file khớp với hai deck. Bản cũ nằm ở `agent/lessons.history/<match-id>-<file>.md` (gitignore).
+- `agent/lessons/games.md` — nhật ký ván: mỗi ván xong server ghi một dòng (deck hai bên, phe, thắng/thua, lượt, lý do). Không vào prompt; agent tra bằng tool `search_lessons`, cùng các file bài học khác.
 - `runs/<match-id>/` (gitignore): `log.jsonl` (event log đầy đủ, kèm `reason` của agent), `agent-stream.jsonl` (stream thô từ claude), `agent/` (thư mục làm việc của agent: `CLAUDE.md` sinh ra + `.mcp.json`), `chat.jsonl` (lịch sử chat), `chat/` (thư mục làm việc của chat Claude).
 
 ## Lưu ý

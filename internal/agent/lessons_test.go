@@ -96,6 +96,61 @@ func TestLessonsRejectsBadScope(t *testing.T) {
 	}
 }
 
+// AGT-020: Files lists every lesson file (general, as-*, vs-*, then games) with its word count.
+func TestLessonsFilesOrder(t *testing.T) {
+	dir := t.TempDir()
+	writeScope(t, dir, "vs-dragon", "a b")
+	writeScope(t, dir, "general", "one two three")
+	writeScope(t, dir, "as-knight", "x")
+	writeScope(t, dir, "games", "m1: line")
+	writeScope(t, dir, "notes", "ignored, not a lesson file")
+	got, err := ScopedLessons{Dir: dir}.Files()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []LessonFile{{"general", 3}, {"as-knight", 1}, {"vs-dragon", 2}, {"games", 2}}
+	if !slices.Equal(got, want) {
+		t.Fatalf("Files = %v, want %v", got, want)
+	}
+	if got, err := (ScopedLessons{Dir: t.TempDir()}).Files(); err != nil || len(got) != 0 {
+		t.Fatalf("empty dir: %v %v", got, err)
+	}
+}
+
+// games.md is read like a scope but never written through Write; AppendGame adds one line per match.
+func TestLessonsGamesFile(t *testing.T) {
+	dir := t.TempDir()
+	sl := ScopedLessons{Dir: dir}
+	if err := sl.Write("m1", "games", "x"); err == nil {
+		t.Fatal("Write accepted the games file")
+	}
+	if err := sl.AppendGame("m1", "m1: as knight vs dragon (Dragon) - won, turn 7, hp_zero"); err != nil {
+		t.Fatal(err)
+	}
+	if err := sl.AppendGame("m1", "m1: duplicate"); err != nil {
+		t.Fatal(err)
+	}
+	if err := sl.AppendGame("m2", "m2: as goblin vs forest (Forest) - lost, turn 12, deck_out"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := sl.Read("games")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "m1: as knight vs dragon (Dragon) - won, turn 7, hp_zero\nm2: as goblin vs forest (Forest) - lost, turn 12, deck_out\n"
+	if got != want {
+		t.Fatalf("games.md = %q, want %q", got, want)
+	}
+	for _, bad := range []string{"", "../x", "a/b"} {
+		if err := sl.AppendGame(bad, bad+": x"); err == nil {
+			t.Errorf("AppendGame(%q) accepted", bad)
+		}
+	}
+	if err := sl.AppendGame("m3", "m3: two\nlines"); err == nil {
+		t.Error("a multi-line game entry was accepted")
+	}
+}
+
 // The repo's lesson files are named as scopes and fit their caps, so the next review can
 // rewrite every one of them (AGT-019); the old single file is gone.
 func TestShippedLessonsScopes(t *testing.T) {
@@ -109,6 +164,9 @@ func TestShippedLessonsScopes(t *testing.T) {
 	}
 	for _, e := range ents {
 		stem, ok := strings.CutSuffix(e.Name(), ".md")
+		if ok && stem == gamesFile {
+			continue // the game log (AGT-020): one line per game, no word cap, never in the prompt
+		}
 		if !ok || !validScope.MatchString(stem) {
 			t.Errorf("%s is not a scope file", e.Name())
 			continue
@@ -227,6 +285,34 @@ func TestReviewPromptScopes(t *testing.T) {
 		if !strings.Contains(p, s) {
 			t.Errorf("review prompt missing %q:\n%s", s, p)
 		}
+	}
+}
+
+// AGT-020: at game over the launcher logs one line for the match in agent/lessons/games.md.
+func TestGameOverLogsGameLine(t *testing.T) {
+	l, _ := newTestLauncher(t)
+	m := newShortMatch(t, "m-gamelog")
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "goblin", VsDeck: "goblins"})
+	c := subscribe(t, m)
+	if err := l.Start(m); err != nil {
+		t.Fatal(err)
+	}
+	c.waitStopped(t, 1)
+	m.MarkLessonsSaved()
+	playToEnd(t, m)
+	c.waitStopped(t, 2)
+	got, err := ScopedLessons{Dir: l.cfg.AgentDir}.Read("games")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(got), "\n")
+	if len(lines) != 1 {
+		t.Fatalf("games.md = %q, want one line", got)
+	}
+	ln := lines[0]
+	if !strings.HasPrefix(ln, "m-gamelog: as knight vs goblins (Goblin) - ") || !strings.Contains(ln, ", turn ") || !strings.HasSuffix(ln, "deck_out") ||
+		(!strings.Contains(ln, " won,") && !strings.Contains(ln, " lost,")) {
+		t.Fatalf("game line %q", ln)
 	}
 }
 

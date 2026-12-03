@@ -161,7 +161,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-017` | done | The hidden-card mask also hides a hidden card's whole `name_vi` (diacritic- and case-insensitive), wired from the server's meta, closed 2026-11-30 |
 | `AGT-018` | done | The post-game review lost 10 games of merged lessons when its merge hit the 1500-word cap; the review prompt and the refusal now say to compress, never drop the old set, and `submit_lessons` refuses a text under 60% of the old word count (old file ≥ 500 words); closed 2026-12-01 |
 | `AGT-019` | done | The agent's lessons are split by scope: `general` (1200 words), `as-<deck>` and `vs-<faction>` (600 each); a match reads and rewrites only its three files, closed 2026-12-03 |
-| `AGT-020` | open | An MCP tool `search_lessons(query)` so the agent can look up lessons of decks and factions outside this match's three files |
+| `AGT-020` | done | The MCP tool `search_lessons(query)` reads every lesson file and the game log `agent/lessons/games.md` (one line per finished game), in play and in the review, closed 2026-12-03 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -301,12 +301,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **The evidence:** game 2, 26 turns: Claude never attacked past the Taunt walls and won on pings: 17 activations, 34 damage, the human dealt 0. At DEF 5 the Mage is also above the Mực nước until level 5. It sits in 5 of the 8 shipped decks (Knight 2, Dragon 2, Goblin 2, Forest 1, Cổ Loa 2). One game.
       **Open:** whether to change the card (once per turn per player, a HP cost, a field requirement) or give stall decks an answer; the owner has not decided.
       → `data/cards/basic.yaml` (`battle_mage`), `data/cards/effects/battle_mage.lua`, `data/decks/*.yaml`.
-
-- [ ] `AGT-020` **The agent sees only this match's three lesson files; what it learned with another deck or against another faction is out of reach.**
-      Raised 2026-12-03 out of `AGT-019` (owner: "làm sau"). `AGT-019` merges `general` + `as-<agent deck>` + `vs-<human faction>` into the prompt; the other scope files stay unread.
-      **Proposed (not designed):** an MCP tool `search_lessons(query)` over `agent/lessons/*.md` plus a few lines per finished game (decks, winner, turn, deciding cards), returning lesson text only.
-      ⚠️ Lessons are model-written text fed back into a prompt: the tool must return only lesson text, never logs (hidden information), and stays read-only.
-      → `internal/mcpserver/tools.go`, `internal/agent/lessons.go`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.

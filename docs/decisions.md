@@ -2008,6 +2008,15 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **The list** stays in `docs/factions/lac_hong.md` (generated rows, the counts and the owner's approval); its "planned" tables were removed once empty.
 - **Decks.** One shipped deck per play style, `CRD-020`.
 
+## `AGT-020`
+
+**The agent can look up every lesson file and a log of its past games with `search_lessons`.** Raised 2026-12-03 out of `AGT-019`, built and closed the same day (spec `docs/superpowers/specs/2026-12-03-search-lessons-design.md`, plan `docs/superpowers/plans/2026-12-03-search-lessons.md`).
+
+- **What shipped.** MCP tool `search_lessons(query)` (read-only, any time): an empty query lists the files of `agent/lessons/` with word counts (`ScopedLessons.Files`: general, as-*, vs-*, games); a file name returns that file; any other text returns the lines containing it, case-insensitive, as `[<file>] <line>`, at most 40 lines / 8 KiB (`maxSearchLines`, `maxSearchBytes`) with a note when cut. `Lessons` gains `Files()`; `match.LessonFile`, `match.GamesFile`. The game log `agent/lessons/games.md`: `Launcher.review` appends `<id>: as <agent deck> vs <human deck> (<faction>) - won|lost|draw, turn N, <reason>` once per match (`AppendGame`, idempotent, one line only); `match.LessonScopes` gains `VsDeck`. `submit_lessons` cannot write `games`. One prompt line points the agent at the tool.
+- **Owner decisions 2026-12-03.** The game summaries ship now; the tool works in play and in the review.
+- **Boundary.** The tool reads only the lesson files and the game log: never `log.jsonl`, the stream or another seat's view.
+- **Guards.** `TestLessonsFilesOrder`, `TestLessonsGamesFile`, `TestGameOverLogsGameLine`, `TestPromptSearchLessons` (`internal/agent`), `TestSearchLessons*`, `TestToolsListed` (`internal/mcpserver`), `TestCreateMatchSetsLessonScopes` (`internal/server`).
+
 ## `RUL-024`
 
 **The two chain test gaps left by `RUL-018` are pinned.** Raised 2026-11-30 out of the `RUL-018` reviews (read, not measured), closed 2026-12-03. Test only: no code changed.

@@ -7,7 +7,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
+
+	"github.com/vukyn/card-fight/internal/match"
 )
 
 // ScopedLessons stores the agent's lessons split by scope (AGT-019) in
@@ -26,11 +29,21 @@ func (f ScopedLessons) path(scope string) (string, error) {
 	return filepath.Join(f.Dir, "lessons", scope+".md"), nil
 }
 
-// Read returns the lessons of one scope; a missing file is empty, not an error.
+// LessonFile is one lessons file and its word count (match.LessonFile).
+type LessonFile = match.LessonFile
+
+// gamesFile is the game log's stem (AGT-020): readable like a scope, written only by AppendGame.
+const gamesFile = match.GamesFile
+
+// Read returns the lessons of one scope, or the game log ("games"); a missing file is empty, not
+// an error.
 func (f ScopedLessons) Read(scope string) (string, error) {
-	path, err := f.path(scope)
-	if err != nil {
-		return "", err
+	path := filepath.Join(f.Dir, "lessons", gamesFile+".md")
+	if scope != gamesFile {
+		var err error
+		if path, err = f.path(scope); err != nil {
+			return "", err
+		}
 	}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -84,4 +97,79 @@ func (f ScopedLessons) Write(matchID, scope, text string) error {
 		return err
 	}
 	return nil
+}
+
+// Files lists the lesson files that exist (AGT-020): general, then as-* and vs-* by name, then the
+// game log, each with its word count. Any other file in the directory is ignored.
+func (f ScopedLessons) Files() ([]LessonFile, error) {
+	ents, err := os.ReadDir(filepath.Join(f.Dir, "lessons"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	rank := func(stem string) int {
+		switch {
+		case stem == match.GeneralScope:
+			return 0
+		case strings.HasPrefix(stem, "as-"):
+			return 1
+		case strings.HasPrefix(stem, "vs-"):
+			return 2
+		}
+		return 3 // games
+	}
+	var out []LessonFile
+	for _, e := range ents {
+		stem, ok := strings.CutSuffix(e.Name(), ".md")
+		if !ok || e.IsDir() || (stem != gamesFile && !validScope.MatchString(stem)) {
+			continue
+		}
+		text, err := f.Read(stem)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, LessonFile{Name: stem, Words: len(strings.Fields(text))})
+	}
+	slices.SortStableFunc(out, func(a, b LessonFile) int {
+		if r := rank(a.Name) - rank(b.Name); r != 0 {
+			return r
+		}
+		return strings.Compare(a.Name, b.Name)
+	})
+	return out, nil
+}
+
+// AppendGame adds one line to the game log (AGT-020), once per match: a line starting with
+// "<matchID>:" already there is kept and the call does nothing. The line must be a single line.
+func (f ScopedLessons) AppendGame(matchID, line string) error {
+	if matchID == "" || matchID == "." || matchID == ".." || filepath.Base(matchID) != matchID || strings.ContainsAny(matchID, `/\`) {
+		return fmt.Errorf("invalid match id %q", matchID)
+	}
+	if strings.ContainsAny(line, "\r\n") {
+		return fmt.Errorf("a game log entry must be one line")
+	}
+	dir := filepath.Join(f.Dir, "lessons")
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		return err
+	}
+	old, err := f.Read(gamesFile)
+	if err != nil {
+		return err
+	}
+	for _, l := range strings.Split(old, "\n") {
+		if strings.HasPrefix(l, matchID+":") {
+			return nil
+		}
+	}
+	file, err := os.OpenFile(filepath.Join(dir, gamesFile+".md"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o600)
+	if err != nil {
+		return err
+	}
+	_, werr := file.WriteString(line + "\n")
+	if cerr := file.Close(); werr == nil {
+		werr = cerr
+	}
+	return werr
 }

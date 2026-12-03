@@ -50,7 +50,7 @@ The agent only sees what `View(seat)` and `ViewEvents(events, seat)` expose: own
 
 ### MCP tools (server `cardfight`)
 
-`wait_for_my_turn` (blocks up to ~45 s; returns `{status, view, legal, decision?, new_events}`), `get_state` (`{view, legal, decision?}`), `legal_actions` (`{legal, decision?}`, an object, no longer a bare array), `play(action_id, reason)`, `get_history(since_turn?)` (filtered to the agent's view), `submit_lessons(text)` (review step only). `decision` is present only when the agent must answer it; `view.decision` shows any open decision, since decisions are public.
+`wait_for_my_turn` (blocks up to ~45 s; returns `{status, view, legal, decision?, new_events}`), `get_state` (`{view, legal, decision?}`), `legal_actions` (`{legal, decision?}`, an object, no longer a bare array), `play(action_id, reason)`, `get_history(since_turn?)` (filtered to the agent's view), `submit_lessons(general?, as_deck?, vs_faction?)` (review step only), `search_lessons(query?)` (any time, read-only: lists the lesson files, returns one, or the matching lines across them and the game log `agent/lessons/games.md`, at most 40 lines / 8 KiB; `AGT-020`). `decision` is present only when the agent must answer it; `view.decision` shows any open decision, since decisions are public.
 
 ### Spell cards (`RUL-011`)
 
