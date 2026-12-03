@@ -183,7 +183,7 @@ func (g *Game) battleDestroy(owner PlayerID, idx int) (saved bool) {
 func (g *Game) destroy(owner PlayerID, idx int) {
 	c := g.fields[owner][idx].Card
 	home := g.homeOf(owner, g.fields[owner][idx]) // a foreign unit goes to its owner's graveyard (RUL-021)
-	u := g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c, Foreign: home != owner}) }, func(z int, equip Card) { g.fireEquipDestroyed(owner, z, equip) })
+	u := g.leaveField(owner, idx, func() { g.emit(Event{Player: owner, Type: EvDestroy, Card: &c, Foreign: home != owner}) }, func(eo PlayerID, z int, equip Card) { g.fireEquipDestroyed(eo, z, equip) })
 	g.announceMaterialDestroy(owner, idx, u)
 	if c.Token || c.Created {
 		g.materialToGraveyard(owner, u.Material)

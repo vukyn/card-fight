@@ -6,7 +6,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion, useSettings } from "@/hooks";
-import { DEFAULT_SETTINGS, cardArt, continuousNote, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, attackLockNote, cardArt, continuousNote, equippedUnit, equipsOn, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
@@ -62,7 +62,7 @@ export interface DuelTableProps {
 	 * Picking the monster an equip spell goes on: your monsters its legal casts name (slot ids from
 	 * the `field_idx` of the legal casts, never inferred).
 	 */
-	equipping?: { handIdx: number; slots: number[] };
+	equipping?: { handIdx: number; slots: number[]; opponent?: boolean };
 	/** View mode: the cursor only inspects cards, so the table says so instead of offering actions. */
 	viewing?: boolean;
 	/**
@@ -311,18 +311,20 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 		// The opponent's face-down card is blank: nothing to show. Your own shows, marked face down.
 		if (zone.face_down) return cursor.row === "oppSpells" ? {} : { card: zone.card, note: "Đang úp" };
 		if (zone.equip_to < 0) return { card: zone.card, note: continuousNote(zone), counters: zone.counters };
-		const monster = side.field[zone.equip_to];
-		return { card: zone.card, note: `Trang bị cho Ô ${zone.equip_to + 1}${monster ? ` (${monster.card.name})` : ""}` };
+		const otherSide = side === view.me ? view.opponent : view.me;
+		const monster = equippedUnit(zone, side, otherSide);
+		return { card: zone.card, note: `Trang bị cho Ô ${zone.equip_to + 1}${zone.equip_opp ? " bên kia" : ""}${monster ? ` (${monster.card.name})` : ""}` };
 	}
 	const unit = side.field[cursor.idx];
 	if (!unit) return {};
 	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
-	const equips = side.spells.flatMap((zone) => (zone && zone.equip_to === cursor.idx ? [zone.card.name] : []));
-	if (equips.length > 0) parts.push(`Trang bị: ${equips.join(", ")}`);
+	const equips = equipsOn(side.spells, (side === view.me ? view.opponent : view.me).spells, cursor.idx);
+	if (equips.length > 0) parts.push(`Trang bị: ${equips.map((equip) => (equip.opp ? `${equip.name} (của bên kia)` : equip.name)).join(", ")}`);
 	if (unit.foreign) parts.push(side === view.me ? "Của đối thủ: lá bài thuộc về đối thủ, bạn điều khiển" : "Của bạn: lá bài thuộc về bạn, đối thủ điều khiển");
 	if (unit.material) parts.push(`Nguyên liệu: ${unit.material.name} (ATK ${unit.material.atk} / DEF ${unit.material.def})`);
 	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
-	if (unit.attack_locked) parts.push("Bị trói: không tấn công được cho đến khi lượt của chủ nó kết thúc");
+	const lockNote = attackLockNote(unit);
+	if (lockNote) parts.push(lockNote);
 	if (unit.attack_asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
 	const sideLock = sideLockName(side, side === view.me ? view.opponent : view.me);
 	if (sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
@@ -508,7 +510,7 @@ export function DuelTable({
 						<PileZone kind="discard" labelPlacement="top" count={opponent.discard.length} top={opponentTop} art={opponentTop && cardArt(catalog, opponentTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("opponent"))} />
 					</Box>
 					<Box data-region="oppSpells" gridColumn="3" gridRow="1">
-						<SpellRow owner="opponent" spells={opponent.spells} units={opponent.field} slots={SPELL_SLOTS} cursorIdx={cursor?.row === "oppSpells" ? cursor.idx : undefined} arrivingIdxs={arriving("oppSpells")} />
+						<SpellRow owner="opponent" spells={opponent.spells} units={opponent.field} otherUnits={me.field} slots={SPELL_SLOTS} cursorIdx={cursor?.row === "oppSpells" ? cursor.idx : undefined} arrivingIdxs={arriving("oppSpells")} />
 					</Box>
 					<Box data-region="oppEnv" gridColumn="2" gridRow="2">
 						<EnvZone owner="opponent" card={opponent.env} art={opponent.env && cardArt(catalog, opponent.env)} cursor={cursor?.row === "oppEnv"} activated={opponent.env_activated} arriving={arriving("oppEnv").length > 0} />
@@ -520,10 +522,13 @@ export function DuelTable({
 							slots={fieldSlots}
 							catalog={catalog}
 							spells={opponent.spells}
+							otherSpells={me.spells}
 							sideLock={sideLockName(opponent, me)}
 							cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 							targetIdxs={targeting?.targetIdxs}
 							usedIdxs={usedTheirs}
+							actionableIdxs={equipping?.opponent ? equipping.slots : undefined}
+							equipTargetIdxs={equipping?.opponent ? equipping.slots : undefined}
 							arrivingIdxs={arriving("oppField")}
 							protectingIdxs={protecting("oppField")}
 							wardingIdxs={warding("oppField")}
@@ -585,15 +590,16 @@ export function DuelTable({
 							slots={fieldSlots}
 							catalog={catalog}
 							spells={me.spells}
+							otherSpells={opponent.spells}
 							sideLock={sideLockName(me, opponent)}
 							cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 							usedIdxs={usedMine}
-							actionableIdxs={equipping ? equipping.slots : actionableMine}
+							actionableIdxs={equipping && !equipping.opponent ? equipping.slots : actionableMine}
 							arrivingIdxs={arriving("myField")}
 							protectingIdxs={protecting("myField")}
 							wardingIdxs={warding("myField")}
 							pickableIdxs={slotPicking?.slots}
-							equipTargetIdxs={equipping?.slots}
+							equipTargetIdxs={equipping && !equipping.opponent ? equipping.slots : undefined}
 							sacrifice={
 								sacrificing
 									? { offered: sacrificing.candidates, chosen: sacrificing.chosen }
@@ -607,7 +613,7 @@ export function DuelTable({
 						<PileZone kind="discard" count={me.discard.length} top={myTop} art={myTop && cardArt(catalog, myTop)} onOpen={onOpenGraveyard && (() => onOpenGraveyard("me"))} />
 					</Box>
 					<Box data-region="mySpells" gridColumn="3" gridRow="2">
-						<SpellRow owner="me" spells={me.spells} units={me.field} slots={SPELL_SLOTS} cursorIdx={cursor?.row === "mySpells" ? cursor.idx : undefined} arrivingIdxs={arriving("mySpells")} />
+						<SpellRow owner="me" spells={me.spells} units={me.field} otherUnits={opponent.field} slots={SPELL_SLOTS} cursorIdx={cursor?.row === "mySpells" ? cursor.idx : undefined} arrivingIdxs={arriving("mySpells")} />
 					</Box>
 				</Grid>
 

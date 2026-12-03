@@ -6,6 +6,8 @@ export type Phase = "setup" | "draw" | "main1" | "battle" | "main2" | "end";
 
 export type PrintingStyle = "normal" | "fullart" | "foil" | "colorless" | "manga";
 export type Rarity = "common" | "rare" | "epic" | "legendary";
+/** A Hiện diện-shaped match: exactly one of a full `name`, a name part (`contains`) or a `faction` id. */
+export type Presence = { name?: string; contains?: string; faction?: string };
 
 /** One effect of a card. */
 export interface CardEffect {
@@ -80,18 +82,20 @@ export interface Card {
   spell?: "instant" | "equip" | "environment" | "continuous";
   /** Display rules text of an equip or environment spell (they have no `effects`); plain text, no keywords. */
   text?: string;
-  /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`) and/or `taunt` (Khiêu khích, see `Unit.taunt_granted`) and/or `def` (already inside `def_aura`) and/or `flying` (Bay, see `Unit.flying_granted`); `faction` limits which Phe it may go on. */
-  equip?: { atk?: number; undying?: number; def?: number; taunt?: boolean; flying?: boolean; faction?: string; immune_effect_destroy?: boolean };
+  /** An equip spell's grants: `atk` more ATK (already inside that unit's `atk_aura`) and/or `undying` more Bất tử (see `Unit.undying_bonus`) and/or `taunt` (Khiêu khích, see `Unit.taunt_granted`) and/or `def` (already inside `def_aura`) and/or `flying` (Bay, see `Unit.flying_granted`); `faction` limits which Phe it may go on. With `opponent` (EFX-068) it goes on an opponent's monster: `atk` is then negative and `lock_attack_while` names what locks that monster's attacks while it stands on the caster's field. */
+  equip?: { atk?: number; undying?: number; def?: number; taunt?: boolean; flying?: boolean; faction?: string; immune_effect_destroy?: boolean; opponent?: boolean; lock_attack_while?: Presence };
   /** An environment spell's bonus: every unit on both fields matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`) and `def` (EFX-066, already inside `def_aura`; absent when none). */
   environment?: { atk: number; def?: number; faction?: string };
   /** A continuous (Liên tục) spell's data (RUL-015): it lives `turns` of its owner's turns, costs `upkeep_hp` at each own End phase, and with `lock_opponent_attacks` no unit of the other side can attack while it stands. */
   continuous?: { turns: number; upkeep_hp?: number; lock_opponent_attacks?: boolean };
 }
 
-/** One card in a Phép/Bẫy slot; `equip_to` is the owner's monster slot an equip is attached to, -1 for any other card. */
+/** One card in a Phép/Bẫy slot; `equip_to` is the monster slot an equip is attached to (the owner's, or the opponent's with `equip_opp`), -1 for any other card. */
 export interface SpellSlot {
   card: Card;
   equip_to: number;
+  /** EFX-068: the equip sits in its owner's zone but is attached to the opponent's monster in `equip_to`. */
+  equip_opp?: true;
   /** A set trap, face down: the owner's view still names it, the opponent's carries only `{type: "trap"}`. Absent when face up. */
   face_down?: true;
   /** EFX-063: a face-down card shown to both seats (Mị Châu, Hoả Nhãn Kim Tinh); the opponent's copy then carries the card. */
@@ -188,6 +192,8 @@ export interface Unit {
   extra_attacks?: number;
   /** An effect locked the unit out of attacking until the end of its owner's next turn (EFX-046). Absent when false. */
   attack_locked?: boolean;
+  /** EFX-068: the attack lock comes from an opponent's equip and holds while its caster has a monster matching this on their field. */
+  attack_lock_while?: Presence;
   /** EFX-072: the card's `attack_needs` is unmet now, so it cannot attack ("Đang ngủ"). */
   attack_asleep?: boolean;
   /** The second card of a merged slot (RUL-022, Khắc nhập): public, its printed ATK/DEF are inside `atk_aura` / `def_aura`, its effects are off. Absent when the slot holds one card. */
@@ -333,7 +339,7 @@ export interface GameEvent {
   label?: string;
   /** English twin of `label` (AGT-016). */
   label_en?: string;
-  /** `summon` events: the unit landed on the opponent's field (RUL-021); `player` is the field's controller. */
+  /** `summon` events: the unit landed on the opponent's field (RUL-021); `player` is the field's controller. An equip `cast`: its target is the caster's opponent's monster (EFX-068). */
   foreign?: boolean;
   /** Field slot a summon went into (0-based slot id). */
   slot?: number;

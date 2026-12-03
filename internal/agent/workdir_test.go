@@ -884,6 +884,28 @@ func TestPromptEquipAttach(t *testing.T) {
 	}
 }
 
+// TestPromptOpponentEquip: the agent learns Golden Headband, an equip cast on the opponent's
+// monster with a negative ATK floored at 0 and a lock while Tang Sanzang is on its field (EFX-068).
+func TestPromptOpponentEquip(t *testing.T) {
+	m := newTestMatch(t, "m-opp-equip")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"Golden Headband", "`equip_opp: true`", "negative `atk_aura`", "no ATK ever goes below 0", "`attack_lock_while`",
+		"Tang Sanzang", "goes to **your** graveyard", "opponent's monster in slot",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptContinuousSpells: the agent learns the Liên tục kind (turns_left, the upkeep at its
 // own End phase), the side lock (attacks_locked) and Forest Labyrinth (RUL-015, EFX-046).
 func TestPromptContinuousSpells(t *testing.T) {
@@ -1312,8 +1334,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 33 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings; EFX-063: Fiery Golden Eyes
-		t.Fatalf("found %d Tây Du Vietnamese names, want 33 (30 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 34 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings; EFX-063: Fiery Golden Eyes; EFX-068: Golden Headband
+		t.Fatalf("found %d Tây Du Vietnamese names, want 34 (31 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

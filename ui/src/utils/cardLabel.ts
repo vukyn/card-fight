@@ -15,7 +15,7 @@ const STANCE_LABEL: Record<Stance, string> = {
 export function cardLabel(card: Card, stance?: Stance, atkBonus = 0, defBonus = 0): string {
 	const type = typeName(card);
 	if (type) return `${card.name}, ${type}`;
-	const atk = atkBonus > 0 ? `${card.atk + atkBonus}, cộng ${atkBonus} ATK` : `${card.atk}`;
+	const atk = atkBonus > 0 ? `${card.atk + atkBonus}, cộng ${atkBonus} ATK` : atkBonus < 0 ? `${card.atk + atkBonus}, trừ ${-atkBonus} ATK` : `${card.atk}`;
 	const def = defBonus > 0 ? `${card.def + defBonus}, cộng ${defBonus} DEF` : `${card.def}`;
 	const base = `${card.name}${card.token ? " (token)" : ""}, ATK ${atk} DEF ${def}`;
 	return stance ? `${base}, ${STANCE_LABEL[stance]}` : base;

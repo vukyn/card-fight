@@ -110,6 +110,7 @@ const MaxUndying = 9
 // EquipStats is the data of an equip spell: ATK, Bất tử and Khiêu khích it gives its monster, and the
 // faction (empty = any) of the monsters it may be cast on.
 type EquipStats struct {
+	// ATK is negative only on an Opponent equip (EFX-068); the effective ATK floors at 0.
 	ATK     int  `json:"atk,omitempty"`
 	Undying int  `json:"undying,omitempty"`
 	Taunt   bool `json:"taunt,omitempty"`
@@ -122,6 +123,12 @@ type EquipStats struct {
 	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
 	// Bonus: extra ATK when the equipped unit's card has exactly this name (EFX-056).
 	Bonus *EquipBonus `json:"bonus,omitempty"`
+	// Opponent (EFX-068, Golden Headband): the equip is cast on one of the opponent's monsters and
+	// stays in its caster's zone (SpellSlot.EquipOpp).
+	Opponent bool `json:"opponent,omitempty"`
+	// LockAttackWhile (EFX-068): the equipped monster cannot attack while the equip's owner has a
+	// monster matching it on their own field. Read live.
+	LockAttackWhile *Presence `json:"lock_attack_while,omitempty"`
 }
 
 // EquipBonus is an equip's name-matched ATK bonus, on top of its base grant.
@@ -356,11 +363,13 @@ func DefaultRuleset() Ruleset {
 	return Ruleset{StartHP: 30, StartHand: 4, MaxField: 3, DeckSize: 30, MaxHand: 5, SummonedCanAttack: true, SpellSlots: DefaultSpellSlots}
 }
 
-// SpellSlot is one card in a Phép/Bẫy slot. EquipTo is the owner's monster slot an equip is
-// attached to, -1 for a card that is not an equip.
+// SpellSlot is one card in a Phép/Bẫy slot. EquipTo is the monster slot an equip is attached to,
+// -1 for a card that is not an equip: the owner's slot, or the opponent's when EquipOpp is set.
 type SpellSlot struct {
 	Card    Card `json:"card"`
 	EquipTo int  `json:"equip_to"`
+	// EquipOpp marks an equip attached to the opponent's monster in EquipTo (EFX-068).
+	EquipOpp bool `json:"equip_opp,omitempty"`
 	// FaceDown marks a set trap: the opponent's view blanks the card. SetTurn is the turn it was
 	// set (engine-only).
 	FaceDown bool `json:"face_down,omitempty"`
@@ -442,6 +451,8 @@ type Unit struct {
 	DeflectTurn int `json:"-"`
 	// AttackLocked marks a unit whose attack lock is active, set only on view copies (Game.side).
 	AttackLocked bool `json:"attack_locked,omitempty"`
+	// AttackLockWhile names the condition of an equip lock (EFX-068) while it holds, view copies only.
+	AttackLockWhile *Presence `json:"attack_lock_while,omitempty"`
 	// AttackAsleep marks a unit whose AttackNeeds is unmet (EFX-072), set only on view copies.
 	AttackAsleep bool `json:"attack_asleep,omitempty"`
 	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like

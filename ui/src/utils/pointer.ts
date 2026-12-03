@@ -28,8 +28,9 @@ export function pointerStep(s: CursorState, target: TablePointer, ctx: CursorCtx
 	}
 	if (mode.kind === "equip") {
 		// Picking an equip's monster: a lit target casts on it; anything else cancels and is handled as a normal click.
-		const idx = target.row === "myField" ? mode.slots.indexOf(target.idx) : -1;
-		if (idx >= 0) return cursorReducer({ pos: { row: "myField", idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);
+		// An opponent equip (EFX-068) lights the opponent's row instead.
+		const idx = target.row === mode.row ? mode.slots.indexOf(target.idx) : -1;
+		if (idx >= 0) return cursorReducer({ pos: { row: mode.row, idx: target.idx }, mode: { ...mode, idx } }, "enter", ctx);
 		return pointerStep({ pos: mode.menuAt, mode: { kind: "browse" } }, target, ctx);
 	}
 	if (mode.kind === "slot") {

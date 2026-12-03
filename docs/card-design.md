@@ -155,7 +155,7 @@ should not copy it.
 | immune to effect destroys | Arcane Ward | — | shipped |
 | heal when the monster dies | Seed of Life | Rừng | shipped |
 | +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | shipped (`EFX-056`, MYT 33) |
-| on an opponent's monster: −ATK, lock while a named card stands | Golden Headband / Vòng Kim Cô | Tây Du | planned `CRD-013` |
+| on an opponent's monster: −ATK (floored at 0), lock while a named card stands on the caster's field (equip `target: opponent`, `lock_attack_while`, zone `equip_opp`) | Golden Headband / Vòng Kim Cô | Tây Du | shipped (`EFX-068`, MYT 70) |
 | +2/+2, special-summons a named card on attach (`equip_attached`, `ctx.equipped()`; private hand / deck / skip step, then placement; `offering` tag) | Nine-Tusk Elephant / Voi Chín Ngà, Nine-Spur Rooster / Gà Chín Cựa, Nine-Mane Horse / Ngựa Chín Hồng Mao | Lạc Hồng | shipped (`EFX-061`, MYT 61-63) |
 | +ATK and Bay (equip `flying: true`, `flying_granted`), no faction limit | Iron Horse / Ngựa Sắt | Lạc Hồng | shipped (`EFX-061`, MYT 64) |
 | continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |

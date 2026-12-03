@@ -1443,6 +1443,28 @@ cards:
         image: cuoi.webp
       - style: foil
         image: cuoi.webp
+  # EFX-068: an equip cast on an opponent's monster; art 2026-12-03, record in data/cards/art/golden_headband.md.
+  - id: golden_headband
+    no: 70
+    name: Golden Headband
+    name_vi: Vòng Kim Cô
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: tay_du
+    equip:
+      target: opponent
+      atk: -2
+      lock_attack_while: { name: "Tang Sanzang" }
+    text: "Gắn lên 1 quái của đối thủ: −2 ATK (không dưới 0). Khi bạn có {card:tang_sanzang} trên sân, quái đó không tấn công được."
+    text_en: "Attach to 1 opponent's monster: -2 ATK (not below 0). While you have {card:tang_sanzang} on your field, it cannot attack."
+    printings:
+      - style: normal
+        image: golden_headband.webp
+      - style: foil
+        image: golden_headband.webp
+      - style: fullart
+        image: golden_headband.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

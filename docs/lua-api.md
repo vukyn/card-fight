@@ -301,7 +301,8 @@ Allowed in every hook unless noted.
 - `ctx.own_field()` (`EFX-026`): array of `{slot, id, name, def, faction, attack_locked, effect_immune, equipped,
   merged}` for the owner's own units, tokens and the caller included. `faction` `""` for a card without one and
   always for a token (`FieldUnit.Faction`). Allowed in `choice_options`, `on_choice`, `can_activate`, `can_cast`,
-  `on_cast`, every `on_activate`, and the trap hooks; nil/raise elsewhere.
+  `on_cast`, every `on_activate`, and the trap hooks; nil/raise elsewhere. `equipped` and `attack_locked` count an
+  opponent's equip on the unit too (`EFX-068`: Golden Headband and its lock).
 - `ctx.opp_field()`: the same for the opponent's units, same hooks; public (`EffectAPI.OppField`).
 - `ctx.count_own_field{ name | contains | faction | token, exclude_self }` (`EFX-007`): only in `on_field`.
   Exactly one of `name` (equality), `contains` (substring, 1-40 chars, case-sensitive), `faction` (tokens never

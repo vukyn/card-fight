@@ -650,6 +650,19 @@ describe("cursor", () => {
 			expect(back.mode).toMatchObject({ kind: "menu", at: { row: "hand", idx: 1 } });
 		});
 
+		it("an opponent equip's target step walks the opponent's row (EFX-068)", () => {
+			const headband = { ...sword, id: "golden_headband", name: "Golden Headband", equip: { atk: -2, opponent: true } };
+			const legal = [castAt(0, 0), castAt(0, 1), ...endTurn];
+			const ctx = { view: { ...spellView, me: { ...spellView.me, hand: [headband] } }, legal };
+			const menu = cursorReducer({ pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } }, "enter", ctx).state;
+			const step = cursorReducer(menu, "enter", ctx);
+			expect(step.state.pos).toEqual({ row: "oppField", idx: 0 });
+			expect(toTableProps(step.state).equipping).toEqual({ handIdx: 0, slots: [0, 1], opponent: true });
+			const right = cursorReducer(step.state, "right", ctx).state;
+			expect(right.pos).toEqual({ row: "oppField", idx: 1 });
+			expect(cursorReducer(right, "enter", ctx).send).toBe("cast:0:1");
+		});
+
 		it("an equip with one legal target sends at once", () => {
 			const legal = [castAt(0, 2), ...endTurn];
 			const ctx = { view: { ...spellView, me: { ...spellView.me, hand: [sword] } }, legal };

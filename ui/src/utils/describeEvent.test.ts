@@ -38,6 +38,7 @@ describe("describeEvent", () => {
 		["cast, theirs", ev({ type: "cast", player: 1, card: rummage, detail: "instant" }), 0, "Claude dùng Lucky Rummage"],
 		["cast an equip", ev({ type: "cast", card: sword, target: wolf, detail: "equip", zone: "0", slot: 1 }), 0, "Bạn trang bị Iron Sword cho Wolf Pup"],
 		["cast an equip, theirs", ev({ type: "cast", player: 1, card: sword, target: slime, detail: "equip", zone: "2", slot: 0 }), 0, "Claude trang bị Iron Sword cho Slime"],
+		["cast an equip on the opponent's monster (EFX-068)", ev({ type: "cast", card: sword, target: slime, detail: "equip", zone: "0", slot: 0, foreign: true }), 0, "Bạn trang bị Iron Sword cho Slime của đối phương"],
 		["cast an environment", ev({ type: "cast", player: 1, card: forest, detail: "environment", zone: "env" }), 0, "Claude đặt môi trường Ancient Forest"],
 		["a spell destroyed from its zone", ev({ type: "destroy", card: sword, zone: "1" }), 0, "Iron Sword của bạn bị phá"],
 		["an environment destroyed", ev({ type: "destroy", player: 1, card: forest, zone: "env" }), 0, "Ancient Forest của Claude bị phá"],

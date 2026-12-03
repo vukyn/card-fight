@@ -1260,7 +1260,7 @@ func (a effectAPI) fieldUnits(p PlayerID) []FieldUnit {
 			if u.Card.Token {
 				faction = ""
 			}
-			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u), EffectImmune: a.g.effectImmune(p, slot), Equipped: a.g.equipped(p, slot), Merged: u.Material != nil})
+			out = append(out, FieldUnit{Slot: slot, ID: u.Card.ID, Name: u.Card.Name, DEF: u.Card.DEF, Faction: faction, AttackLocked: a.g.attackLocked(u) || a.g.equipLock(p, slot) != nil, EffectImmune: a.g.effectImmune(p, slot), Equipped: a.g.equipped(p, slot), Merged: u.Material != nil})
 		}
 	}
 	return out
@@ -1462,10 +1462,12 @@ func (g *Game) fieldBonus(p PlayerID, slot int) (FieldBonus, bool) {
 }
 
 // effectiveATK is the ATK p's unit in slot fights with: the card's ATK, its ATKBonus and its
-// continuous bonus (Trên sân aura and field spells, atkAura), capped at MaxATK. It is read live, so the aura always follows the field.
+// continuous bonus (Trên sân aura and field spells, atkAura), clamped to 0..MaxATK: an opponent's
+// equip may lower it (EFX-068) but no ATK reads below 0 (owner decision 2026-11-30). It is read
+// live, so the aura always follows the field.
 func (g *Game) effectiveATK(p PlayerID, slot int) int {
 	u := g.fields[p][slot]
-	return min(u.EffectiveATK()+g.atkAura(p, slot)+g.modsATK(u), MaxATK)
+	return max(min(u.EffectiveATK()+g.atkAura(p, slot)+g.modsATK(u), MaxATK), 0)
 }
 
 // modsATK / modsDEF sum the active timed mods of u (EFX-059): a mod is active while g.turn <= UntilTurn.
@@ -1507,14 +1509,9 @@ func (g *Game) defAura(p PlayerID, slot int) int {
 	return max(b.SelfDEF, 0) + g.materialDEF(p, slot) + g.envDEF(p, slot) + g.equipDEF(p, slot)
 }
 
-// equipped reports whether an equip is attached to p's unit in slot.
+// equipped reports whether an equip is attached to p's unit in slot, the opponent's included (EFX-068).
 func (g *Game) equipped(p PlayerID, slot int) bool {
-	for _, sp := range g.spells[p] {
-		if sp != nil && !sp.Pending && sp.EquipTo == slot && sp.Card.Spell == SpellEquip {
-			return true
-		}
-	}
-	return false
+	return len(g.attachedEquips(p, slot)) > 0
 }
 
 func (a effectAPI) HasCard(zone Zone, id string) bool {

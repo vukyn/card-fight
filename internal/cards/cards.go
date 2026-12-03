@@ -257,6 +257,10 @@ type equipYAML struct {
 	ImmuneEffectDestroy *bool `yaml:"immune_effect_destroy"`
 	// Bonus: name-matched extra ATK on top of the base grant (EFX-056).
 	Bonus *equipBonusYAML `yaml:"bonus"`
+	// Target "opponent" (EFX-068): cast on an opponent's monster; then atk is -maxEffect..-1 and
+	// lock_attack_while may be set, every other grant is refused.
+	Target          *string       `yaml:"target"`
+	LockAttackWhile *presenceYAML `yaml:"lock_attack_while"`
 }
 
 type equipBonusYAML struct {
@@ -974,11 +978,17 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		// An equip with an effect (equip_destroyed, EFX-048) may grant nothing, as an environment
 		// with an effect may leave out its ATK; without one it needs a grant.
 		isTrue := func(b *bool) bool { return b != nil && *b }
+		if c.Equip != nil && c.Equip.Target != nil {
+			return parseOppEquip(f, c, card)
+		}
 		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && c.Equip.DEF == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.Flying) && !isTrue(c.Equip.ImmuneEffectDestroy))) {
 			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}", f, c.ID)
 		}
 		if c.Equip == nil {
 			return nil
+		}
+		if c.Equip.LockAttackWhile != nil {
+			return fmt.Errorf("%s: card %q equip.lock_attack_while needs target: opponent", f, c.ID)
 		}
 		if c.Equip.ATK != nil {
 			if v := *c.Equip.ATK; v < 1 || v > maxEffect {
@@ -1064,6 +1074,46 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 			return fmt.Errorf("%s: card %q environment.sacrifice_weight.weight %d out of range 2-%d", f, c.ID, sw.Weight, engine.MaxSacrificeWeight)
 		}
 		card.Environment.SacrificeWeight = engine.SacrificeWeight{ID: id, Weight: sw.Weight}
+	}
+	return nil
+}
+
+// parseOppEquip validates an equip with target: opponent (EFX-068, Golden Headband): it is cast on
+// an opponent's monster, takes atk -maxEffect..-1 and/or lock_attack_while (a Hiện diện-shaped
+// match read on its caster's field), an optional faction limiting its targets, and no effects or
+// other grant.
+func parseOppEquip(f string, c cardYAML, card *engine.Card) error {
+	e := c.Equip
+	if *e.Target != "opponent" {
+		return fmt.Errorf("%s: card %q equip.target %q must be opponent", f, c.ID, *e.Target)
+	}
+	if e.Undying != nil || e.DEF != nil || e.Taunt != nil || e.Flying != nil || e.ImmuneEffectDestroy != nil || e.Bonus != nil {
+		return fmt.Errorf("%s: card %q equip with target: opponent takes only atk, lock_attack_while and faction", f, c.ID)
+	}
+	if c.Effects != nil {
+		return fmt.Errorf("%s: card %q equip with target: opponent takes no effects", f, c.ID)
+	}
+	if e.ATK == nil && e.LockAttackWhile == nil {
+		return fmt.Errorf("%s: card %q equip with target: opponent needs atk or lock_attack_while", f, c.ID)
+	}
+	card.Equip.Opponent = true
+	if e.ATK != nil {
+		if v := *e.ATK; v < -maxEffect || v > -1 {
+			return fmt.Errorf("%s: card %q equip.atk %d out of range -%d to -1 (target: opponent)", f, c.ID, v, maxEffect)
+		}
+		card.Equip.ATK = *e.ATK
+	}
+	lock, err := parsePresence(f, c.ID, "equip.lock_attack_while", e.LockAttackWhile)
+	if err != nil {
+		return err
+	}
+	card.Equip.LockAttackWhile = lock
+	if e.Faction != nil {
+		faction, err := parseFaction(f, c.ID, "equip.faction", *e.Faction)
+		if err != nil {
+			return err
+		}
+		card.Equip.Faction = faction
 	}
 	return nil
 }
