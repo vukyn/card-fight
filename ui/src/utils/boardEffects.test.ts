@@ -83,6 +83,28 @@ describe("boardEffects", () => {
 			expect(boardEffects(step, 0)).toEqual([{ kind: "cast", owner: "opponent", to: { row: "oppEnv", idx: 0 }, card: forest }]);
 		});
 
+		// RUL-024: a reserved equip or continuous zone whose cast was negated, or whose equip target left, flies from
+		// that zone to the graveyard (destroy detail "negated" / "no_target"), after its cast flight.
+		it.each([
+			["a negated equip", "equip", "negated"],
+			["a targetless equip", "equip", "no_target"],
+			["a negated continuous spell", "continuous", "negated"],
+		])("%s flies from its reserved zone to the graveyard (RUL-018)", (_name, kind, detail) => {
+			const step: Step = {
+				entries: [
+					ev(1, { type: "cast", player: 1, card: sword, detail: kind, zone: "2", ...(kind === "equip" ? { target: card("knight"), slot: 0 } : {}) }),
+					ev(2, { type: "destroy", player: 1, card: sword, zone: "2", detail }),
+				],
+				view: view({}, { field: [unit("knight")] }),
+				legal: [],
+				before: view({}, { field: [unit("knight")] }),
+			};
+			expect(boardEffects(step, 0)).toEqual([
+				{ kind: "cast", owner: "opponent", to: { row: "oppSpells", idx: 2 }, card: sword },
+				{ kind: "destroy", from: { row: "oppSpells", idx: 2 }, owner: "opponent", card: sword },
+			]);
+		});
+
 		it("a negated environment flies to the graveyard from its zone and leaves the old environment shown (RUL-018)", () => {
 			const before = view({}, { env: card("ancient_oath") });
 			const step: Step = {

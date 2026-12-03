@@ -2008,6 +2008,14 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **The list** stays in `docs/factions/lac_hong.md` (generated rows, the counts and the owner's approval); its "planned" tables were removed once empty.
 - **Decks.** One shipped deck per play style, `CRD-020`.
 
+## `RUL-024`
+
+**The two chain test gaps left by `RUL-018` are pinned.** Raised 2026-11-30 out of the `RUL-018` reviews (read, not measured), closed 2026-12-03. Test only: no code changed.
+
+- **Negated `opp_summon` window trap.** `TestNegatedWindowTrapSummonAsSkipped` (`internal/engine/chain_test.go`, reusing `summonChainFake` from `trap_aftermath_test.go`): the summoner's `opp_effect` trap negates the fired summon trap; its `on_trigger` never runs, the `negate` event names it at link 1, the summoned monster stays (a `return` result is not applied), its Khi được Triệu hồi thường runs after the chain, and the trap reaches the graveyard. `TestNegatedAftermathAppliesNothing`'s `sleep` case (`EFX-070`) already covered the stance and lock only.
+- **Negated or targetless equip / continuous flight.** Three `boardEffects` cases: a cast to a reserved zone, then `destroy` with `detail` `negated` or `no_target`, fly from that zone to the graveyard.
+- **Checked by mutation.** Applying the summon trap's result on negate fails the engine test (the monster left); dropping the zoned flight for `no_target` fails the UI case. Both mutations were reverted.
+
 ## `EFX-069`
 
 **A continuous spell can count its owner's destroyed monsters: trigger `ally_destroyed`, `ctx.retire()`, counter `tribulation`. Eighty-One Tribulations ships with it.** Raised 2026-11-30 out of `CRD-013`, built and closed 2026-12-03 (spec `docs/superpowers/specs/2026-12-03-ally-destroyed-design.md`, plan `docs/superpowers/plans/2026-12-03-ally-destroyed.md`, Lua API v56).
