@@ -135,8 +135,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-020` | done | Four shipped Lạc Hồng decks, one per play style, with faction-less BAS cards as mercenaries (`lac_hong_swarm`, `lac_hong_water`, `lac_hong_crossbow`, `lac_hong_growth`), closed 2026-12-01; unmeasured in play |
 | `CRD-021` | open | Dark Knight (8/4, Hiến tế 1, −2/−2 on attack, 2 HP for a second attack) is too strong; rebalance it |
 | `CRD-022` | open | The three wedding gifts (Nine-Tusk Elephant, Nine-Spur Rooster, Nine-Mane Horse) are the same card three times and dead without Sơn Tinh / Thủy Tinh; give each one effect of its own |
-| `CRD-023` | open | The Lạc Hồng decks run too many Hiến tế monsters; cut Ancient Guardian |
-| `CRD-024` | open | Kén Rể (`lac_hong_water`) has one environment, easy to lose; add a second one |
+| `CRD-023` | done | Ancient Guardian out of the Lạc Hồng decks: Kén Rể takes Hung Temple, Cổ Loa two Mai An Tiem; Hiến tế monsters 4 to 3 and 3 to 1, closed 2026-12-03; unmeasured in play |
+| `CRD-024` | done | Kén Rể (`lac_hong_water`) runs a second environment, Hung Temple, beside Văn Lang, closed 2026-12-03; unmeasured in play |
 | `CRD-025` | open | Battle Mage's 2-damage ping beats wall decks with no answer (17 pings, 34 damage in one game); review it |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
@@ -323,17 +323,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **The evidence** (the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`, game 2, 26 turns): the human drew all three gifts and Mị Nương and cast none; three of the four were discarded at the End phase, since Sơn Tinh had been sacrificed and Thủy Tinh destroyed. Mị Nương in hand is a dead card (`summon_by_tag: offering`).
       **Asked:** one extra effect per card, each different, from the legend (Voi: …, Gà: …, Ngựa: …), designed through the `card-design` skill; keep the shared Mị Nương clause. Re-check Mị Nương's two copies in `lac_hong_water` with it.
       → `data/cards/myt.yaml` (MYT 61-63), `data/cards/effects/nine_gifts.lua`, `docs/factions/lac_hong.md`, `docs/card-design.md` register.
-
-- [ ] `CRD-023` **The Lạc Hồng decks hold too many Hiến tế monsters.**
-      Raised 2026-12-01 by the owner ("giảm ancient guardian trong deck, quá nhiều quái hiến tế"). Hiến tế monsters per deck: Kén Rể 4 (Thủy Tinh ×2, Hung King XVIII, Ancient Guardian), Cổ Loa 3 (An Dương Vương, Hiến tế 2; Ancient Guardian ×2), Con Rồng Cháu Tiên 4 (Âu Cơ ×3, Lạc Long Quân).
-      **The evidence** (the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`, game 2): the human paid Hiến tế with Sơn Tinh, Coconut Boy and Hung King XVIII, so the wall and the gift targets went first.
-      **Asked:** take Ancient Guardian out (or down to 1) and put in cost-free bodies; the owner did not name the deck, so all three with Ancient Guardian or many Hiến tế.
-      → `data/decks/lac_hong_water.yaml`, `data/decks/lac_hong_crossbow.yaml`, `data/decks/lac_hong_swarm.yaml`.
-
-- [ ] `CRD-024` **Kén Rể runs one environment, and losing it stops the water engine.**
-      Raised 2026-12-01 by the owner ("thêm lá môi trường deck kén rể, chỉ 1 lá môi trường dễ bị phá"). `lac_hong_water` has Văn Lang ×1 plus Wayfinding ×1; Claude's lessons name Gust on Văn Lang as the answer ("kill an Environment engine").
-      **Options:** a second Văn Lang, Đền Hùng (+1 DEF to Lạc Hồng, which also lifts the walls above the water), or a new Lạc Hồng environment (a card-design item then).
-      → `data/decks/lac_hong_water.yaml`.
 
 - [ ] `CRD-025` **Battle Mage's ping wins against a wall deck that has no answer to it.**
       Raised 2026-12-01 from the review of the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`. Battle Mage (rare 4/5, no cost): Mỗi lượt, if it did not attack, 2 damage to the opponent.
