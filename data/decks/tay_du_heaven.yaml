@@ -1,0 +1,27 @@
+# Phe Tây Du, Thiên Đình (CRD-026): strong, costly monsters and locks. Jade Emperor (Hiến tế 2) calls Erlang Shen
+# or Nezha from the hand or deck; Erlang Shen leaves a Celestial Hound and cuts a defender's DEF; Nezha flies and
+# buys a second attack. Guanyin brings a Tây Du monster back from the graveyard each turn. The sacrifices come
+# from tokens (Heavenly Palace's guards, the hound, Slime) and cheap bodies: Heavenly Soldier, Taishang Laojun
+# (who fetches Alchemy Furnace and trades a body for 2 cards). Five Elements Mountain locks an attacker, Heaven's
+# Net stops a direct hit, Fiery Golden Eyes shows the opponent's set cards. Hiến tế copies: 5, fed by tokens.
+# Mercenaries: Slime (fodder), Wayfinding (fetches Heavenly Palace), Sealing Rune, Guardian Veil, Warding Charm, Gust.
+name: Tây Du · Thiên Đình
+cards:
+  - { id: jade_emperor, count: 2 }
+  - { id: erlang_shen, count: 2 }
+  - { id: nezha, count: 3 }
+  - { id: guanyin, count: 1 }
+  - { id: taishang_laojun, count: 2 }
+  - { id: heavenly_soldier, count: 3 }
+  - { id: alchemy_furnace, count: 1 }
+  - { id: heavenly_palace, count: 2 }
+  - { id: five_elements_mountain, count: 3 }
+  - { id: fiery_golden_eyes, count: 2 }
+  - { id: heavens_net, count: 2 }
+  # mercenaries
+  - { id: slime, count: 2 }
+  - { id: wayfinding, count: 1 }
+  - { id: sealing_rune, count: 1 }
+  - { id: guardian_veil, count: 1 }
+  - { id: warding_charm, count: 1 }
+  - { id: gust, count: 1 }

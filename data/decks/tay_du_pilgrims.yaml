@@ -1,0 +1,25 @@
+# Phe Tây Du, Thầy trò thỉnh kinh (CRD-026): Tang Sanzang (0/4, Khiêu khích) draws the attacks and gives Sun
+# Wukong, Zhu Bajie and Sha Wujing +2 ATK; White Dragon Horse needs him on the field. Golden Headband takes 2 ATK
+# off the opponent's best attacker and locks it while Tang stands. Flowing Sand River moves an attack onto Sha
+# Wujing (who draws when destroyed) and 72 Transformations cancels one on a Tây Du monster. Ruyi Jingu Bang and
+# Peach of Immortality pay off on Wukong; Eighty-One Tribulations turns the losses into cards. Hiến tế copies: 3
+# (Wukong x2, Bajie). Mercenaries: Wayfinding (fetches Flower-Fruit Mountain), Guardian Veil, Lucky Rummage.
+name: Tây Du · Thầy Trò Thỉnh Kinh
+cards:
+  - { id: tang_sanzang, count: 3 }
+  - { id: sun_wukong, count: 2 }
+  - { id: zhu_bajie, count: 1 }
+  - { id: sha_wujing, count: 3 }
+  - { id: white_dragon_horse, count: 3 }
+  - { id: heavenly_soldier, count: 3 }
+  - { id: golden_headband, count: 2 }
+  - { id: ruyi_jingu_bang, count: 2 }
+  - { id: peach_of_immortality, count: 2 }
+  - { id: flowing_sand_river, count: 2 }
+  - { id: seventy_two_transformations, count: 2 }
+  - { id: eighty_one_tribulations, count: 1 }
+  - { id: flower_fruit_mountain, count: 1 }
+  # mercenaries
+  - { id: wayfinding, count: 1 }
+  - { id: guardian_veil, count: 1 }
+  - { id: lucky_rummage, count: 1 }

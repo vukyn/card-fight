@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-026`
+
+**Three shipped Tây Du decks, one per play style, with faction-less BAS cards as mercenaries.** Raised 2026-12-03 out of `CRD-013`, closed the same day on the owner's request ("cho bas bổ sung nếu cần, chia deck theo lối chơi"), each 30 cards, at most 3 copies, the limit list kept.
+
+- **Thầy trò thỉnh kinh** (`tay_du_pilgrims`): Tang Sanzang x3, Sun Wukong x2, Zhu Bajie, Sha Wujing x3, White Dragon Horse x3, Heavenly Soldier x3, Golden Headband x2, Ruyi Jingu Bang x2, Peach of Immortality x2, Flowing Sand River x2, 72 Transformations x2, Eighty-One Tribulations, Flower-Fruit Mountain; Wayfinding, Guardian Veil, Lucky Rummage.
+- **Thiên Đình** (`tay_du_heaven`): Jade Emperor x2, Erlang Shen x2, Nezha x3, Guanyin, Taishang Laojun x2, Heavenly Soldier x3, Alchemy Furnace, Heavenly Palace x2, Five Elements Mountain x3, Fiery Golden Eyes x2, Heaven's Net x2; Slime x2, Wayfinding, Sealing Rune, Guardian Veil, Warding Charm, Gust.
+- **Yêu quái động** (`tay_du_demons`): Bull Demon King x2, Princess Iron Fan x3, Red Boy x3, White Bone Demon x3, Minor Demon x3, Golden & Silver Horn Kings, Purple-Gold Gourd x2, Flaming Mountains x2, Spider Web x3, Eighty-One Tribulations; Shadow Assassin x2, Iron Sword, Blood Resurrection, Lucky Rummage, Gust, Wayfinding.
+- **Builder calls.** Hiến tế copies kept at 3 in the pilgrims and the demons decks (the `CRD-023` lesson from the Lạc Hồng bo3); Thiên Đình keeps 5 on purpose (its style is costly monsters) and feeds them with tokens (Heavenly Palace's guards, Erlang Shen's hound, Slime) and cheap bodies. No Battle Mage (`CRD-025` is reviewing its ping). Golden Headband only in the pilgrims deck, the one with Tang Sanzang for its lock. Every card of the faction is in at least one deck. Unmeasured in play.
+- **Guard.** `TestShippedDataLoads` loads all eleven shipped decks at 30 cards.
+
 ## `CRD-013`
 
 **The MYT faction Tây Du is complete: all 32 approved cards shipped, each with art on every printing.** Raised 2026-11-29 out of `CRD-006`, the list and every effect approved by the owner 2026-11-30 (traps reworked the same day), closed 2026-12-03.

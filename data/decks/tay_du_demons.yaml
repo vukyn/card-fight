@@ -1,0 +1,27 @@
+# Phe Tây Du, Yêu quái động (CRD-026): fast hitters, direct damage, disruption. Red Boy burns 2 on each kill;
+# Princess Iron Fan sends an opponent's monster home every turn; Bull Demon King grows on kills and gives both of
+# them +2 ATK. Cheap demons trade freely: White Bone Demon calls another from the deck, Minor Demon draws, and
+# Eighty-One Tribulations counts every Tây Du loss. Golden & Silver Horn Kings fetch Purple-Gold Gourd (which
+# sends an attacker back to its owner's deck and draws with them on the field); Spider Web cancels and locks an
+# attack; Flaming Mountains burns 1 at each opponent turn start. Hiến tế copies: 3 (Bull x2, Horn Kings).
+# Mercenaries: Shadow Assassin (hit and Thu hồi), Iron Sword, Blood Resurrection (revives Bull), Lucky Rummage,
+# Gust, Wayfinding (fetches Flaming Mountains).
+name: Tây Du · Yêu Quái Động
+cards:
+  - { id: bull_demon_king, count: 2 }
+  - { id: princess_iron_fan, count: 3 }
+  - { id: red_boy, count: 3 }
+  - { id: white_bone_demon, count: 3 }
+  - { id: minor_demon, count: 3 }
+  - { id: golden_silver_horn_kings, count: 1 }
+  - { id: purple_gold_gourd, count: 2 }
+  - { id: flaming_mountains, count: 2 }
+  - { id: spider_web, count: 3 }
+  - { id: eighty_one_tribulations, count: 1 }
+  # mercenaries
+  - { id: shadow_assassin, count: 2 }
+  - { id: iron_sword, count: 1 }
+  - { id: blood_resurrection, count: 1 }
+  - { id: lucky_rummage, count: 1 }
+  - { id: gust, count: 1 }
+  - { id: wayfinding, count: 1 }
