@@ -11,10 +11,10 @@ The method, the checklist, the proposal format and the **register of every mecha
 ## Steps
 
 1. **Read** `docs/card-design.md`, the faction's entry in `TODO.md` and its card list in `docs/factions/` (theme, owner decisions), the open engine
-   items in `TODO.md` (`EFX-*`, `RUL-*`), and the Lua API section of `CLAUDE.md` (what each hook may call).
+   items in `TODO.md` (`EFX-*`, `RUL-*`), and `docs/lua-api.md` (what each hook may call).
 2. **Draft from the story.** Pick two to four play styles, then cards that carry the legend's best-known
    moments. Write each effect as the legend asks, then mark it ✓ only after checking the exact hook
-   permissions in `CLAUDE.md`; otherwise name the existing engine item, or say what is new.
+   permissions in `docs/lua-api.md`; otherwise name the existing engine item, or say what is new.
 3. **Run the checklist** in `docs/card-design.md` on the draft, and look every trap, environment and equip up
    in the register. Fix repeats and dead cards before showing the list, not after the owner finds them.
 4. **Propose** in the table format of `docs/card-design.md`: one table per style, the counts, the ✓ list. Ask
