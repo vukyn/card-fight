@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-013`
+
+**The MYT faction Tây Du is complete: all 32 approved cards shipped, each with art on every printing.** Raised 2026-11-29 out of `CRD-006`, the list and every effect approved by the owner 2026-11-30 (traps reworked the same day), closed 2026-12-03.
+
+- **What shipped, by item.** `CRD-016` (the first wave, 19 cards, MYT 11-29), `EFX-056` (Tang Sanzang, White Dragon Horse, Bull Demon King, Ruyi Jingu Bang), `EFX-060` / `EFX-073` (Princess Iron Fan, Purple-Gold Gourd), `EFX-071` (Flaming Mountains), `EFX-062` / `EFX-058` (Alchemy Furnace, Taishang Laojun's search), `EFX-058` (Golden & Silver Horn Kings), `EFX-070` (Spider Web; 72 Transformations whole), `EFX-063` (Fiery Golden Eyes), `EFX-068` (Golden Headband, MYT 70), `EFX-069` (Eighty-One Tribulations, MYT 71).
+- **Checked at close (2026-12-03):** the generated block of `docs/factions/tay_du.md` lists 32 Tây Du cards (6 common, 13 rare, 10 epic, 3 legendary; 17 monsters, 9 spells, 6 traps); every printing of every Tây Du card in `data/cards/myt.yaml` names an image present in `data/cards/images/`, and every card has `data/cards/art/<id>.md`; no card shipped with part of its effect.
+- **A wrong count, corrected in place.** The approved list's count line read "16 monsters, 16 spells and traps (7 traps, 3 environments)" from 2026-11-30 (`b7c361c`); the approved table in that same commit held 17 monsters and 6 traps, as shipped. The table was right, the sentence was not.
+- **The list** stays in `docs/factions/tay_du.md` (generated rows, the counts and the owner's approval); its "planned" tables were removed once empty, as for Lạc Hồng (`CRD-010`).
+- **Decks.** None shipped yet; filed as `CRD-026` (Lạc Hồng's came as `CRD-020`).
+
 ## `RUL-023`
 
 **Either seat may concede; the match ends at once for the other seat.** Closed 2026-12-03.
