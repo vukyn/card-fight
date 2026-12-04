@@ -31,7 +31,7 @@ Only one change is needed: **an environment may carry no aura** when it has a `p
 | Grandmother / Bà Ngoại (`grandmother`, 75, common 0/3) | | `on_destroyed` → `heal(3)` |
 | Straw House Pig / Heo Nhà Rơm (`straw_house_pig`, 76, common 1/1) | | `on_destroyed`: a private step that always opens: `card:wood_house_pig` "Lấy Heo Nhà Gỗ" when the deck holds it, plus `skip`; a pick calls `summon_card("deck", "wood_house_pig")` |
 | Wood House Pig / Heo Nhà Gỗ (`wood_house_pig`, 77, common 1/3) | | the same, with `brick_house_pig` |
-| Dark Forest / Khu Rừng Tối (`dark_forest`, 78, epic environment, normal + foil + fullart) | no aura; `tokens`: `wolf_cub_token` | `per_turn`; `can_activate`: `#own_field() < max_field()`; `on_activate`: `summon_token(owner, {id = "wolf_cub_token"})` |
+| Dark Forest / Khu Rừng Tối (`dark_forest`, 78, epic environment, normal + foil + fullart) | no aura; the token `wolf_cub_token` is top-level only, not declared on the card | `per_turn`; `can_activate`: `#own_field() < max_field()`; `on_activate`: `summon_token(owner, {id = "wolf_cub_token"})` |
 | Wolf Cub / Sói Con (`wolf_cub_token`, token 2/1) | image `wolf_cub_token.webp` | none |
 
 Card texts are the list's Vietnamese wording, with English twins in the GLOSSARY style:

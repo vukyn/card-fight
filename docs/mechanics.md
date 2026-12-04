@@ -326,7 +326,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 `RUL-011`.
 
 - **Card data.** `type: spell` + `spell: instant | equip | environment | continuous` (continuous: `RUL-015`, see **Continuous spells**). No ATK/DEF, no monster keys; a spell cannot be a token.
-  - An instant needs effects. An equip or environment takes none and no script, except an environment's `per_turn` (`EFX-044`) and an equip's `equip_attached` / `equip_destroyed` (`EFX-061`, `EFX-048`).
+  - An instant needs effects. An equip or environment takes none and no script, except an environment's `per_turn` (`EFX-044`) and an equip's `equip_attached` / `equip_destroyed` (`EFX-061`, `EFX-048`). An environment with an `effects` block may have no aura (no `environment:`, or an empty one: Dark Forest, `CRD-011`); without effects it still needs atk and/or def (`TestEnvironmentWithoutAuraLoads`, `TestEnvironmentWithoutAuraOrEffectsFails`).
   - Equip and environment display text is `text:` (`Card.Text`, plain rules text on faces and in the detail), since they have no `effects.list`.
 - **Equip data** `equip: {atk?, def?, undying?, taunt?, flying?, faction?, bonus?}`:
   - At least one of `atk` / `def` / `undying` / `taunt` / `flying`, unless it carries an `equip_attached` or `equip_destroyed` effect.

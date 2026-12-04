@@ -1645,3 +1645,21 @@ func TestPromptHungTemple(t *testing.T) {
 		t.Error("CLAUDE.md names Hung Temple in Vietnamese")
 	}
 }
+
+// TestPromptDeepForest: the agent learns the Deep Forest private steps, Dark Forest and the battle mods.
+func TestPromptDeepForest(t *testing.T) {
+	m := newTestMatch(t, "m-deep-forest")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Little Red Riding Hood", "choose:hand", "choose:card:<id>", "choose:skip", "Dark Forest", "Wolf Cub", "activate:env", "Big Bad Wolf", "-4 DEF", "The Huntsman", "-2 ATK"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

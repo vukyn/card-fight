@@ -184,6 +184,19 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-011`
+
+**Progress 2026-12-04: Cổ Tích Rừng sâu shipped, 10 of 21 cards (MYT 72-78, the Sói Con token, environments without an aura).** The faction's list is fixed 2026-11-30 in `docs/factions/fairy_tale.md`; this section covers the first of its sections, spec `docs/superpowers/specs/2026-12-04-deep-forest-design.md`. The palace section (Lâu Đài Phép and the rest) remains, so `CRD-011` stays open; `CRD-017` no longer lists these cards as pending.
+
+- **Cards.** Sói Già (MYT 72, On Attack: the attacked monster gets -4 DEF for that battle, floor 0; Tiêu diệt: heal 2), Cô Bé Quàng Khăn Đỏ (73), Người Thợ Săn (74, On Attack: -2 ATK and -2 DEF for that battle), Bà Ngoại (75), Heo Nhà Rơm (76), Heo Nhà Gỗ (77), Khu Rừng Tối (78, epic environment). Token `wolf_cub_token` (Sói Con, 2/1). Scripts under `data/cards/effects/`.
+- **Owner answers 2026-12-04.** (1) Khu Rừng Tối is activated (Mỗi lượt, once per turn by the player), with no aura. (2) Every Triệu hồi ĐB here (Thợ Săn, Heo Gỗ, Heo Gạch) and the Sói Con token: the player picks the stance. (3) Sói Già's Tiêu diệt (heal 2) uses the existing rule: only when it destroys the defender and survives. (4) No limit on Khu Rừng Tối in `limits.yaml`.
+- **An environment may have no aura.** The loader already accepted an environment with effects and no `environment:` block; it now also accepts an empty one (`environment: {}`, a bare key, `~`). A block holding only `faction` or `sacrifice_weight` still fails, and no aura plus no effects still fails. Readers are zero-safe: the engine takes a value `EnvStats`, `/api/cards` sends a zeroed environment, the faction doc skips the bonus line for 0/0, the UI `envBonusLine` returns nothing for 0/0. Guards: `TestEnvironmentWithoutAuraLoads`, `TestEnvironmentWithoutAuraOrEffectsFails` (`internal/cards/env_no_aura_test.go`).
+- **Private steps.** Cô Bé and the pigs, destroyed, open a one-step `private` decision (`choose:hand` / `choose:deck` for Cô Bé, `choose:card:<id>` for a pig, `choose:skip`), then the usual slot and stance decision. The step returns no options when no slot is free (like `nine_gifts`); otherwise it always opens, so opening it reveals nothing about hand or deck.
+- **Dark Forest text uses a comma form** ("Mỗi lượt, đặt 1 token ..."): the loader rejects a text that starts with a keyword label.
+- **The token has a fullart printing too**, following token precedent.
+- **Pins moved.** Pool 137 -> 144, faction map, Big Bad Wolf in the sacrifice test, the agent-text golden (regenerated with the owner's approval for this card set; it only adds the cards, the token has no agent text), `make faction-docs`. The agent prompt gained one bullet and `TestPromptDeepForest`.
+- **Mutation check.** Changing the wolf to -1 DEF fails 3 wolf tests. The MCP no-leak test checks the quoted id `"huntsman"`, not the name, since Cô Bé's public text names The Huntsman.
+
 ## `CRD-022`
 
 **Each wedding gift has an effect of its own, so none is a dead card without Sơn Tinh / Thủy Tinh (Lua API v57).** Raised 2026-12-01 by the owner ("voi, gà, ngựa bổ sung thêm 1 hiệu ứng độc nhất mỗi lá, hiện tại 3 lá trùng nhau và khá vô dụng"), designed through the `card-design` skill and closed 2026-12-03.
