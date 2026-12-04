@@ -81,7 +81,9 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 		const idx = field.findIndex((unit, index) => unit?.card.id === id && !skip.has(index));
 		return idx >= 0 ? idx : undefined;
 	};
+	const afterSide = (owner: EffectOwner): PlayerView["me"] => (owner === "me" ? step.view.me : step.view.opponent);
 	const destroyed: Record<EffectOwner, Set<number>> = { me: new Set(), opponent: new Set() };
+	const spent: Record<EffectOwner, Set<number>> = { me: new Set(), opponent: new Set() };
 	const effects: BoardEffect[] = [];
 
 	for (const entry of step.entries) {
@@ -120,6 +122,10 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				// A spell leaving its zone flies from that zone; it never stood in a monster slot.
 				const zone = zonePos(owner, entry.zone);
 				if (zone) {
+					// A negated environment never replaced the one still shown in the zone: a flight from that zone would
+					// read as the old one leaving, so only its cast flight plays; the log says it was negated (WEB-027).
+					const kept = afterSide(owner).env;
+					if (entry.zone === "env" && entry.detail === "negated" && kept && kept.id !== entry.card?.id) break;
 					if (entry.card) effects.push({ kind: "destroy", from: zone, owner, card: entry.card });
 					break;
 				}
@@ -206,7 +212,25 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 			case "trap": {
 				// A fired trap is revealed and goes to its owner's graveyard; no `destroy` event follows.
 				const from = zonePos(owner, entry.zone);
-				if (from && entry.card) effects.push({ kind: "destroy", from, owner, card: entry.card });
+				if (!from || !entry.card) break;
+				// A trap answering a chain (RUL-018 Ruling 7) stays face up in its zone until its link resolves; it
+				// flies then, on that link's `effect` / `negate` (WEB-027).
+				const after = afterSide(owner).spells[Number(entry.zone)];
+				if (after && !after.face_down && after.card.id === entry.card.id) break;
+				effects.push({ kind: "destroy", from, owner, card: entry.card });
+				break;
+			}
+			case "effect":
+			case "negate": {
+				// The link of a trap that waited face up in its zone is done: the trap leaves it now (WEB-027).
+				if (entry.card?.type !== "trap") break;
+				const id = entry.card.id;
+				const zone = sideOf(owner).spells.findIndex(
+					(slot, idx) => slot && !slot.face_down && slot.card.id === id && afterSide(owner).spells[idx]?.card.id !== id && !spent[owner].has(idx),
+				);
+				if (zone < 0) break;
+				spent[owner].add(zone);
+				effects.push({ kind: "destroy", from: { row: SPELL_ROW[owner], idx: zone }, owner, card: entry.card });
 				break;
 			}
 			case "summon": {

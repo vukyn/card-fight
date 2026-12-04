@@ -28,6 +28,11 @@ export const TwoLinks: Story = {
 		await expect(links[1]).toHaveTextContent("2 · Bạn");
 		await expect(links[0]).not.toHaveAttribute("data-newest");
 		await expect(links[1]).toHaveAttribute("data-newest");
+		// WEB-027: only the newest link is a live region; the strip is a plain group.
+		await expect(canvasElement.querySelector("[data-chain-strip]")).toHaveAttribute("role", "group");
+		const live = canvasElement.querySelectorAll("[role='status']");
+		await expect(live).toHaveLength(1);
+		await expect(live[0]).toHaveTextContent("Mắt 2: Bạn, Sealing Rune");
 	},
 };
 
