@@ -958,3 +958,76 @@ func TestDescribeGraveToDeck(t *testing.T) {
 		t.Fatalf("got %q ok=%v, want %q", got, ok, want)
 	}
 }
+
+// TestChatPromptBoardByOwner (AGT-021): the prompt names who "Claude" is and lists each side's
+// field by owner, from the human's view; a face-down card is only counted.
+func TestChatPromptBoardByOwner(t *testing.T) {
+	m := defaultMatch(t)
+	for _, step := range []struct {
+		p  engine.PlayerID
+		id string
+	}{{m.Human, "summon:0:0:attack"}, {m.Human, "end_turn"}, {m.Agent, "summon:0:1:defense"}} {
+		if _, err := m.Play(step.p, step.id, "x"); err != nil {
+			t.Fatalf("%s: %v", step.id, err)
+		}
+	}
+	p := BuildPrompt(m, Trigger{Player: "chào"})
+	for _, want := range []string{
+		`"Claude" chính là bạn`,
+		"- Sân của bạn (Claude): quái: Ogre 3/2 (phòng thủ)",
+		"- Sân của người chơi: quái: Grunt 3/2 (tấn công)",
+	} {
+		if !strings.Contains(p, want) {
+			t.Fatalf("prompt lacks %q:\n%s", want, p)
+		}
+	}
+}
+
+// TestNotableEventNamesCardOwnerTurn (AGT-021): the trigger names the destroyed card, its owner
+// in the chat Claude's person and the turn; a foreign unit goes to its owner; a spell's destroy
+// is not a monster's.
+func TestNotableEventNamesCardOwnerTurn(t *testing.T) {
+	m := defaultMatch(t)
+	ogre := &engine.Card{Name: "Ogre"}
+	cases := []struct {
+		e    engine.Event
+		want string
+	}{
+		{engine.Event{Type: engine.EvDestroy, Player: m.Agent, Turn: 7, Card: ogre}, "quái Ogre của bạn (Claude) bị phá ở lượt 7"},
+		{engine.Event{Type: engine.EvDestroy, Player: m.Human, Turn: 8, Card: ogre}, "quái Ogre của người chơi bị phá ở lượt 8"},
+		{engine.Event{Type: engine.EvDestroy, Player: m.Agent, Turn: 9, Card: ogre, Foreign: true}, "quái Ogre của người chơi bị phá ở lượt 9"},
+		{engine.Event{Type: engine.EvDamage, Player: m.Human, Turn: 4, Amount: 6}, "người chơi mất 6 HP ở lượt 4"},
+		{engine.Event{Type: engine.EvDestroy, Player: m.Agent, Turn: 5, Card: &engine.Card{Name: "Sword", Type: engine.CardTypeSpell, Spell: engine.SpellEquip}}, ""},
+	}
+	for _, c := range cases {
+		if got := notableEvent(m, []match.Entry{{Event: c.e}}); got != c.want {
+			t.Errorf("%+v: got %q, want %q", c.e, got, c.want)
+		}
+	}
+}
+
+// TestChatDropsLateEventComment (AGT-021): an event comment whose reply arrives after the turn
+// moved on is dropped; a reply to the player still shows.
+func TestChatDropsLateEventComment(t *testing.T) {
+	m := defaultMatch(t)
+	r := &fakeRunner{reply: "ối", block: make(chan struct{})}
+	s := newService(t, r, Options{})
+	s.Attach(m)
+	s.notable(m, []match.Entry{{Event: engine.Event{Type: engine.EvDestroy, Player: m.Agent, Turn: m.Turn(), Card: &engine.Card{Name: "Ogre"}}}})
+	if _, err := m.Play(m.Human, "end_turn", ""); err != nil {
+		t.Fatal(err)
+	}
+	r.block <- struct{}{}
+	waitIdle(t, s, m)
+	if l := claudeLines(m); len(l) != 0 {
+		t.Fatalf("a late event comment was shown: %+v", l)
+	}
+	r.mu.Lock()
+	r.block = nil
+	r.mu.Unlock()
+	say(t, s, m, "chào")
+	waitIdle(t, s, m)
+	if l := claudeLines(m); len(l) != 1 {
+		t.Fatalf("the reply to the player was dropped: %+v", l)
+	}
+}
