@@ -100,6 +100,23 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-072` | done | `attack_needs` card data: a monster attacks only while another unit on its field matches ("Đang ngủ" otherwise), closed 2026-12-01; Sleeping Beauty ships with `CRD-017` |
 | `EFX-073` | done | Thu hồi a monster to its owner's deck by effect, then shuffle (a token vanishes), shipped with `EFX-060`, closed 2026-11-30; Purple-Gold Gourd (its draw clause matches Golden & Silver Horn Kings since `EFX-058`) |
 | `EFX-074` | done | Decision options follow the language, superseded by `AGT-016` (a required `label_en` twin on every option, Lua API v43) rather than ids the client resolves; the dialog window titles and log sentences stay Vietnamese on purpose (UI chrome, `WEB-026`), only option labels follow the language; closed 2026-11-30 |
+| `EFX-075` | open | A Lua call that heals the opponent, for Borrowed Luck (draw 1, the opponent heals 2 HP) |
+| `EFX-076` | open | The Cự Thú group: one per field across both fields by tag, and a free summon to your own field while the opponent has one (River Serpent) |
+| `EFX-077` | open | A turn-start effect that runs for a foreign unit's controller (Molten Giant: its controller loses 2 HP) |
+| `EFX-078` | open | A trigger on the opponent's third summon of a turn, any kind, tokens counted, with the monsters summoned that turn readable (Omen Comet, Falling Stars) |
+| `EFX-079` | open | An effect that sacrifices every monster on both fields (Omen Comet) |
+| `EFX-080` | open | Negate monsters' effects and keywords, until the end of a turn or while a card stands (Royal Edict, Silencing Seal) |
+| `EFX-081` | open | A step the opponent decides, and Thu hồi về deck from a spell (Scales of Fate) |
+| `EFX-082` | open | A trigger on each Special Summon of the opponent, for the rest of a turn or while a continuous spell stands (Night Owl, Lookout Tower) |
+| `EFX-083` | open | An attack lock on a condition that is read all the time (Barren Waste: the side with more monsters cannot attack; it destroys itself at the end of a turn with equal counts) |
+| `EFX-084` | open | Mill the top N cards of the opponent's deck (Bookworm, Hungry Ghost, Whirlpool, Bottomless Well) |
+| `EFX-085` | open | Summon limits by faction while a continuous spell stands, with a purge when it lands (Law of One, Single Banner) |
+| `EFX-086` | open | A trap trigger on the opponent's draw or search effect (Bottomless Well) |
+| `EFX-087` | open | Discard the whole hand by an effect and draw that many, both players (Clean Slate) |
+| `EFX-088` | open | `ctx.damage` in a spell's `on_cast` (Fireball, Volcanic Burst) |
+| `EFX-089` | open | A trigger on the opponent taking effect damage (Nightmare Room: +1 more) |
+| `EFX-090` | open | Turn the opponent's heals into HP loss while a card stands (Bitter Fruit) |
+| `EFX-091` | open | A trap result that deals damage (Backfire) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -140,6 +157,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-025` | open | Battle Mage's 2-damage ping beats wall decks with no answer (17 pings, 34 damage in one game); review it |
 | `CRD-026` | done | Three shipped Tây Du decks, one per play style, with faction-less BAS cards as mercenaries (`tay_du_pilgrims`, `tay_du_heaven`, `tay_du_demons`), closed 2026-12-03; unmeasured in play |
 | `CRD-027` | done | Two shipped Cổ Tích decks, one per play style (`fairy_tale_forest` Rừng sâu, `fairy_tale_palace` Cung điện), with faction-less BAS cards as mercenaries, closed 2026-12-05; unmeasured in play |
+| `CRD-028` | open | New faction-less (mercenary) cards modelled on the roles Yu-Gi-Oh staples play (hand traps, board breakers, draw, floodgates); card list not designed |
+| `CRD-029` | open | Wave: Shared Fortune, Blood Price, Heaven's Bounty, Typhoon and Ember Imp, faction-less MYT cards buildable today (`CRD-028`); Heaven's Bounty after `RUL-032`, Ember Imp balanced with `CRD-025` |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -221,6 +240,9 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-027` | done | Opening redraw: after `order`, both players answer `redraw` / `keep` at the same time, once, free; the other side learns only that you decided, then that you redrew (owner 2026-12-01) |
 | `RUL-028` | done | The opening hand is 4 cards (`DefaultRuleset.StartHand`; owner 2026-12-01) |
 | `RUL-029` | done | Review leftovers of `RUL-026`/`RUL-027` settled 2026-12-01: a Bất tử-in-Defense test, the opening seal finds `opening_choice` by type, `redrawOpen` reads the action type, two test/comment nits |
+| `RUL-030` | open | Hand traps: a card activated from the hand on the opponent's turn to answer a chain (Yu-Gi-Oh's Ash Blossom / Effect Veiler role); rule not decided |
+| `RUL-031` | open | Special Summon a monster from the hand onto the opponent's field by sacrificing the opponent's monsters (River Serpent, Molten Giant) |
+| `RUL-032` | open | Drawing from an empty deck by an effect loses too (owner, 2026-12-05); today only the Draw phase draw loses |
 
 ## Done
 
@@ -254,7 +276,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 ## Not done
 
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
-      Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS). Nothing waits any more: the owner dropped the fourth faction (`CRD-012`, 2026-12-05), and Lạc Hồng, Tây Du and Cổ Tích are complete, 89 cards, past the planned 55, so no faction-less filler is needed. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
+      Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS). Nothing waits any more: the owner dropped the fourth faction (`CRD-012`, 2026-12-05), and Lạc Hồng, Tây Du and Cổ Tích are complete, 89 cards, past the planned 55, so no faction-less filler is needed. The planned faction-less cards (`CRD-029`, `EFX-075`) also go into MYT: if they ship before the launch, the pack roll table takes them. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
       → `data/packs/myt_booster.yaml`, `data/cards/myt.yaml`, `internal/shop` (`TestLoadBasBooster` pins the MYT pack as coming soon), `internal/cards`.
 
 - [ ] `CRD-008` **A card can hold only one faction.**
@@ -268,8 +290,144 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `CRD-025` **Battle Mage's ping wins against a wall deck that has no answer to it.**
       Raised 2026-12-01 from the review of the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`. Battle Mage (rare 4/5, no cost): Mỗi lượt, if it did not attack, 2 damage to the opponent.
       **The evidence:** game 2, 26 turns: Claude never attacked past the Taunt walls and won on pings: 17 activations, 34 damage, the human dealt 0. At DEF 5 the Mage is also above the Mực nước until level 5. It sat in 5 of the 8 decks shipped on 2026-12-01 (Knight 2, Dragon 2, Goblin 2, Forest 1, Cổ Loa 2; 11 decks ship since). One game.
+      **Owner (2026-12-05):** balance it together with the planned burn cards (`CRD-028`: Nightmare Room makes each ping 3, Ember Imp, Fireball, Volcanic Burst), which feed the same stall-and-burn plan.
       **Open:** whether to change the card (once per turn per player, a HP cost, a field requirement) or give stall decks an answer; the owner has not decided.
       → `data/cards/basic.yaml` (`battle_mage`), `data/cards/effects/battle_mage.lua`, `data/decks/*.yaml`.
+
+- [ ] `CRD-028` **The mercenary pool is small and has no card for several roles a splash card plays in other games.**
+      Raised 2026-12-05 by the owner ("dựa trên ý tưởng của yugioh tạo ra các lá bài mới"), after asking which cards today's Yu-Gi-Oh meta splashes into every deck. Nothing designed, nothing measured.
+
+      **Today.** 19 faction-less non-token cards (read from `data/cards/*.yaml` on 2026-12-05): Ancient Guardian, Arcane Ward, Battle Mage, Blood Resurrection, Cataclysm, Fortune Reading, Grave Calling, Guardian Veil, Gust, Iron Sword, Lucky Rummage, Nullify, Phoenix Warrior, Sealing Rune, Shadow Assassin, Slime, Wandering Scholar, Warding Charm, Wayfinding. The catalog filters them as "Không phe (đánh thuê)".
+
+      **The roles to borrow** (Yu-Gi-Oh staples as of mid-2026, from memory, not checked against a current ban list):
+
+      | role | Yu-Gi-Oh examples | what it would be here |
+      | --- | --- | --- |
+      | hand trap | Ash Blossom, Infinite Impermanence, Effect Veiler, Droll & Lock Bird, Nibiru, Mulcharmy | a card answering from the hand on the opponent's turn |
+      | protect / bait the answer | Called by the Grave, Crossout Designator, Triple Tactics Talent | answer an answer (a chain link against a trap) |
+      | board breaker | Dark Ruler No More, Harpie's Feather Duster, Lightning Storm, Evenly Matched, Forbidden Droplet, Kaiju, Lava Golem | clear or swap out a built field |
+      | draw / consistency | Pot of Prosperity, Pot of Extravagance, Upstart Goblin | draw or dig at a price |
+      | floodgate (side) | Dimensional Barrier, Anti-Spell Fragrance, Skill Drain, Mystic Mine | a lasting lock against one play style |
+
+      ⚠️ **A hand trap is an engine change, not a card.** Today only a set trap answers a chain (`answerChain` takes `trap:<zone>`, `internal/engine/chain.go`); nothing activates from the hand on the opponent's turn. The rule is `RUL-030`.
+      ⚠️ Some roles already have a card: Nullify and Sealing Rune negate, Cataclysm clears, Fortune Reading / Lucky Rummage / Wandering Scholar draw. Check each new card against the register in `docs/card-design.md` so it does not repeat one.
+
+      **Fixed so far** (2026-12-05): three Upstart-role draw spells, planned in `docs/factions/shared.md` (wave `CRD-029`, engine `EFX-075`).
+      Also fixed (2026-12-05): two Kaiju-role monsters (River Serpent, Molten Giant) and two Nibiru-role cards (Omen Comet, Falling Stars), none buildable today (`RUL-030`, `RUL-031`, `EFX-076`..`EFX-079`).
+      Also fixed (2026-12-05): six anti-meta cards (Night Owl, Lookout Tower, Scales of Fate, Royal Edict, Silencing Seal, Barren Waste), none buildable today (`EFX-080`..`EFX-083`).
+      Also fixed (2026-12-05): two faction locks (Law of One, Single Banner), four mill cards (Bookworm, Hungry Ghost, Whirlpool, Bottomless Well), two forced-draw cards (Heaven's Bounty, Clean Slate); `RUL-032`, `EFX-084`..`EFX-087`; Heaven's Bounty joins the wave `CRD-029`.
+      Also fixed (2026-12-05): Typhoon (Gust upgrade, 4 HP) and six burn cards (Fireball, Volcanic Burst, Nightmare Room, Bitter Fruit, Ember Imp, Backfire); `EFX-088`..`EFX-091`; Typhoon and Ember Imp join `CRD-029`.
+      **Open:** the card list (design with the `card-design` skill: story first, buildable today or not, register check), and whether a hand-trap rule is wanted at all (`RUL-030`). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
+      → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
+
+- [ ] `RUL-030` **No card can answer from the hand: only a set trap answers on the opponent's turn.**
+      Raised 2026-12-05 by the owner ("làm cơ chế hand trap"), out of `CRD-028`. Nothing built, nothing measured.
+
+      **Today.** A chain window offers `trap:<zone>` / `skip` only (`answerChain`, `internal/engine/chain.go`), and it opens only when a **set** trap can fire (owner decision under `RUL-018`, `docs/mechanics.md` § chains: the pause tells the opponent "a set card fits"; accepted because the card is already on the table, face down).
+
+      ⚠️ **That window rule leaks a hand card if reused as is.** A window that opens only when a hand trap can fire tells the opponent what is in the hand, which the hidden-information invariants in `CLAUDE.md` forbid (the private-step rule exists for exactly this). A hand-trap rule needs one of: a window that opens on every eligible event whatever the hand holds (slower: the human's 45 s timer, the agent's round trip), a cost that is public anyway (discard the card, reveal it), or a limit that makes the pause carry no information.
+
+      **Open (owner):**
+      - which events open a hand window (an effect activating, a search / draw by effect, a summon, an attack);
+      - the price (discard itself, as in Yu-Gi-Oh) and a per-turn limit;
+      - how the window stays hidden: always offered vs. only with a hand trap, and the timing cost of always;
+      - the card type: a monster with a Lá Bẫy-like hand effect, or a new kind; how the agent's `legal`, the MCP `play` description and the prompt name it;
+      - the first cards (`CRD-028`): a negate-on-search (Ash), a negate-a-monster-effect (Veiler), a limit-on-adding-cards (Droll).
+      Waiting on it: Omen Comet / Sao Chổi Điềm Dữ (owner, 2026-12-05: wait for this rule rather than ship as a set card; `docs/factions/shared.md`).
+      Also waiting: Night Owl / Cú Mèo Canh Đêm (draws on the opponent's Special Summons, `EFX-082`).
+      → `internal/engine/chain.go`, `internal/engine/types.go`, `docs/mechanics.md` § chains, `docs/lua-api.md`, `internal/agent/claude.md.tmpl`, `ui/src/components/duel/` (the window dialog).
+
+- [ ] `CRD-029` **Five approved faction-less cards buildable today are not built.**
+      Raised 2026-12-05 out of `CRD-028`; the owner approved the list the same day. The list, texts and gates: `docs/factions/shared.md` § Planned cards.
+      - Shared Fortune / Lộc Chia Đôi (instant, common): Rút 1 lá; đối thủ cũng rút 1 lá. `on_cast`: `ctx.draw(owner, 1)`, `ctx.draw(opp, 1)`.
+      - Blood Price / Giá Máu (instant, common): Chọn 1: trả 3 HP, rút 1 lá; hoặc trả 5 HP, rút 2 lá (owner, 2026-12-05). `on_cast` offers a public choice; `on_choice` (trigger `cast`) does `pay_hp` + `draw`; `can_cast` needs HP above 3, the 5-HP option HP above 5.
+      - Heaven's Bounty / Lộc Trời (instant, rare): Đối thủ rút 3 lá. `on_cast`: `ctx.draw(opp, 3)`. Build after `RUL-032`, without which it only hands the opponent cards.
+      - Typhoon / Cuồng Phong (instant, epic): Trả 4 HP: phá mọi lá Phép/Bẫy trên sân đối thủ. Gust's calls plus `pay_hp(4)`; `can_cast`: HP above 4 and an opponent Phép/Bẫy.
+      - Ember Imp / Tiểu Hoả Quỷ (monster, common, 2/2): Mỗi lượt: gây 1 sát thương cho mỗi quái trên sân đối thủ (tối đa 3). `on_activate`: `opp_field()`, `damage`; gate: an opponent monster. Balance it with Battle Mage (`CRD-025`).
+      Series: MYT (owner, 2026-12-05), in `data/cards/myt.yaml`, the first faction-less MYT cards. **Open:** card numbers; art. Pins move: `TestShippedDataLoads`, the agent-text golden (owner approval), `make faction-docs`.
+      → `data/cards/*.yaml`, `data/cards/effects/`, `docs/factions/shared.md`.
+
+- [ ] `EFX-075` **No Lua call heals the opponent: `ctx.heal(n)` heals the owner only.**
+      Raised 2026-12-05 out of `CRD-028` for Borrowed Luck / Vận May Vay Mượn (instant, common: Rút 1 lá. Đối thủ hồi 2 HP), approved by the owner the same day.
+      **Open:** the call's shape (a new `ctx.heal_opponent(n)` or a player argument on `heal`), where it is allowed (at least `on_cast`), the `heal` event's player and the UI heal flight for the opponent's HP box, and whether `on_heal` hooks (`EFX-045`) fire for it. Widening the Lua API needs the owner (`CLAUDE.md`).
+      → `internal/effects/`, `docs/lua-api.md`, `docs/factions/shared.md`.
+
+- [ ] `RUL-031` **No monster can be summoned onto the opponent's field by sacrificing the opponent's monsters.**
+      Raised 2026-12-05 out of `CRD-028` (Yu-Gi-Oh's Kaiju / Lava Golem). Hiến tế today takes only your own monsters; a foreign unit exists (`RUL-021`, Trong Thuy's `summon_to: opponent`), but only from a spell.
+      Cards: River Serpent / Thuồng Luồng (sacrifice 1 of the opponent's), Molten Giant / Khổng Lồ Dung Nham (sacrifice 2, only Special Summoned). The unit stays the owner's card (it leaves to its owner's zones, `RUL-021`).
+      **Open:** the action id and how `legal` lists it, whether the sacrificed monsters' Xuống mộ fire, the agent prompt.
+      → `internal/engine/`, `docs/mechanics.md`, `docs/factions/shared.md`.
+
+- [ ] `EFX-076` **There is no card group that limits itself to one per field across both fields.**
+      Raised 2026-12-05 out of `CRD-028`. `one_per_field` (`EFX-061`) counts one card id on its owner's field. River Serpent / Thuồng Luồng needs a Cự Thú tag: at most one Cự Thú on each field, and while the opponent has one, a free Special Summon from the hand to your own field.
+      → `internal/engine/`, `internal/cards`, `docs/factions/shared.md`.
+
+- [ ] `EFX-077` **A foreign unit's turn-start effect cannot hit its controller.**
+      Raised 2026-12-05 out of `CRD-028` for Molten Giant / Khổng Lồ Dung Nham (Đầu lượt of the player controlling it: that player loses 2 HP). Check what `turn_start` and `ctx.damage` do on a foreign unit today before building.
+      → `internal/effects/`, `docs/lua-api.md`.
+
+- [ ] `EFX-078` **No trigger counts the opponent's summons in a turn.**
+      Raised 2026-12-05 out of `CRD-028`. The `opp_summon` trap trigger fires on a Normal Summon only. Omen Comet / Sao Chổi Điềm Dữ and Falling Stars / Mưa Sao Băng fire on the opponent's third summon of a turn, Special Summons and tokens counted; Falling Stars destroys every monster of the opponent's summoned that turn, so those must be readable.
+      → `internal/engine/`, `docs/lua-api.md`, `docs/factions/shared.md`.
+
+- [ ] `EFX-079` **No effect sacrifices every monster on both fields.**
+      Raised 2026-12-05 out of `CRD-028` for Omen Comet / Sao Chổi Điềm Dữ (then it is Special Summoned to its owner's field, and the opponent gets a Mảnh Sao 6/2 token: `summon_token(player, …)` already does that part). `destroy_all_monsters` destroys; a sacrifice fires Xuống mộ and no Bị phá.
+      → `internal/effects/`, `docs/lua-api.md`.
+
+- [ ] `RUL-032` **Drawing from an empty deck by an effect does not lose; the owner wants it to.**
+      Raised 2026-12-05 by the owner ("thêm luật cho thua"), with the deck-out cards of `CRD-028`. Today only the Draw phase draw loses (`drawPhase`, `internal/engine/phase.go`, "deck_out"); `Effects.Draw` and `ctx.draw` stop on an empty deck and never lose (`internal/engine/effects.go`, `docs/lua-api.md`).
+      ⚠️ **It changes shipped cards.** Every effect that makes the opponent draw becomes a kill (Nullify's `opp_draw`, planned Shared Fortune, Heaven's Bounty, Clean Slate), and every own draw effect (Lucky Rummage, Goblin Scout, Wandering Scholar, Mai An Tiem …) can lose its own player the game. Leave-field draws (Rời sân, `RUL-021`) too.
+      **Open:** both players emptied by one effect (Clean Slate) — who loses, or a draw; a partial draw (2 asked, 1 left); the agent prompt's deck-out and Conceding lines; `docs/HowToPlay.md` + `HowToPlayDialog` (both, per `CLAUDE.md`); `docs/mechanics.md`.
+      → `internal/engine/effects.go`, `internal/engine/phase.go`, `docs/HowToPlay.md`, `internal/agent/claude.md.tmpl`.
+
+- [ ] `EFX-080` **Nothing negates a monster's effects and keywords for a while.**
+      Raised 2026-12-05 out of `CRD-028`. Sealing Rune negates one activation; no card turns a face-up monster's effects off. Royal Edict / Chiếu Chỉ: every face-up monster of the opponent until the end of the turn (and the opponent takes no damage this turn). Silencing Seal / Ấn Phong Ấn: every face-up monster on both fields while it stands (pay 4 HP, 3 turns).
+      **Owner decision** (2026-12-05): the negation also turns off keywords (Khiêu khích, Bay, Bất tử, Thu hồi, Tự huỷ …), not only effect lines. **Open:** whether auras already granted to others stop, the view field and pill, the agent prompt.
+      → `internal/engine/`, `internal/effects/`, `docs/mechanics.md`, `docs/factions/shared.md`.
+
+- [ ] `EFX-081` **No step is decided by the opponent of the card's owner, and no spell sends a monster back to its deck.**
+      Raised 2026-12-05 out of `CRD-028` for Scales of Fate / Cán Cân Định Mệnh (only while the opponent has more monsters: the opponent picks their own monsters to Thu hồi về deck until the counts match). Thu hồi về deck exists only as a trap result (`EFX-073`).
+      → `internal/engine/`, `internal/effects/`, `docs/lua-api.md`.
+
+- [ ] `EFX-082` **No card reacts to each Special Summon of the opponent.**
+      Raised 2026-12-05 out of `CRD-028`. Night Owl / Cú Mèo Canh Đêm (from the hand, `RUL-030`: for the rest of the turn, draw 1 per opponent Special Summon, at most 2) and Lookout Tower / Chòi Canh (continuous, 3 turns: the first opponent Special Summon of each opponent turn draws 1). ⚠️ Close to `EFX-078` (count the opponent's summons in a turn): build both on one summon hook.
+      → `internal/engine/`, `docs/lua-api.md`.
+
+- [ ] `EFX-083` **An attack lock cannot depend on the board.**
+      Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.
+      → `internal/engine/`, `docs/mechanics.md`.
+
+- [ ] `EFX-084` **No effect mills the opponent's deck.**
+      Raised 2026-12-05 out of `CRD-028`. `ctx.mill(id)` takes one named card from the owner's own deck, in a cast choice. Needed: the top N of the opponent's deck to their graveyard (public `mill` events; Xuống mộ fires), from `on_summoned` (Bookworm / Mọt Sách, 3), a Mỗi lượt activation (Hungry Ghost / Ma Đói, 2), the opponent's turn start on a continuous spell (Whirlpool / Xoáy Nước, 2; check whether `EFX-071`'s opponent-turn-start reaches continuous spells) and a trap result (Bottomless Well / Giếng Không Đáy, 3).
+      → `internal/effects/`, `docs/lua-api.md`.
+
+- [ ] `EFX-085` **No card limits summons by faction.**
+      Raised 2026-12-05 out of `CRD-028`. While it stands (5 turns): Law of One / Luật Độc Tôn — at most 1 monster of each faction per side, faction-less free; when it lands a side over the limit picks monsters to send to the graveyard (an opponent-decided step, `EFX-081`). Single Banner / Cờ Đơn Phe — one faction per side, faction-less counted as their own faction. **Open:** what happens to summons the limit forbids (not in `legal`), tokens, a monster that changes control (`RUL-021`).
+      → `internal/engine/`, `docs/mechanics.md`.
+
+- [ ] `EFX-086` **No trap fires on the opponent drawing or searching by an effect.**
+      Raised 2026-12-05 out of `CRD-028` for Bottomless Well / Giếng Không Đáy (the opponent mills 3). `opp_effect` fires on any activation, without its kind.
+      → `internal/engine/`, `docs/lua-api.md`.
+
+- [ ] `EFX-087` **No effect discards a whole hand.**
+      Raised 2026-12-05 out of `CRD-028` for Clean Slate / Làm Lại Từ Đầu (both players discard their hands, then each draws as many). With `RUL-032` a player whose deck runs short loses.
+      → `internal/effects/`, `docs/lua-api.md`.
+
+- [ ] `EFX-088` **A spell cannot deal damage when cast.**
+      Raised 2026-12-05 out of `CRD-028`. `ctx.damage` is refused in `on_cast` (allowed hooks: `internal/effects/sandbox.go`, the `damage` call). Fireball / Hoả Cầu (3), Volcanic Burst / Núi Lửa Phun (5, and the caster loses 2: `pay_hp`). A small widening of the Lua API, which needs the owner (`CLAUDE.md`); the owner approved the cards.
+      → `internal/effects/sandbox.go`, `docs/lua-api.md`.
+
+- [ ] `EFX-089` **No card reacts to the opponent taking effect damage.**
+      Raised 2026-12-05 out of `CRD-028` for Nightmare Room / Phòng Ác Mộng (continuous, 5 turns: each time the opponent takes effect damage from another source, 1 more). **Open:** no loop on its own damage; battle damage excluded; one extra per damage event.
+      → `internal/engine/`, `docs/lua-api.md`.
+
+- [ ] `EFX-090` **Nothing turns a heal into HP loss.**
+      Raised 2026-12-05 out of `CRD-028` for Bitter Fruit / Trái Đắng (continuous, 5 turns: the opponent's heals become HP loss). **Open:** how `on_heal` hooks (`EFX-045`) and the `heal` event read it; whether the loss is damage (Nightmare Room would add 1).
+      → `internal/engine/`, `docs/mechanics.md`.
+
+- [ ] `EFX-091` **A trap cannot deal damage.**
+      Raised 2026-12-05 out of `CRD-028` for Backfire / Phản Hoả (Khi quái của bạn bị phá trong chiến đấu, `ally_battle_destroyed`: 3 damage to the opponent). Trap hooks return results; `damage` is not one, and `ctx.damage` is refused in trap hooks.
+      → `internal/effects/sandbox.go`, `docs/lua-api.md`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.

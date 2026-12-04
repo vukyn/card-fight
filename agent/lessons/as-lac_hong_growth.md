@@ -1,0 +1,8 @@
+LAC HONG (lac_hong_growth) deck notes (1 game: WIN t17 vs Journey West, I stayed at 30 HP).
+- Saint Giong is the engine: summon it turn 1 in Defense and protect it (Guardian Veil when it was attacked). It grows +2/+2 each of my turn starts, up to +8. A second copy can be played later to start another growth.
+- Opponent Golden Headbands (-2 ATK each) cut my maxed Giong to 5 ATK and lock it from attacking while Tang Sanzang is on their field. Kill Tang (DEF 4, Taunt) with a 5+ ATK monster; the lock lifts at once, so Giong can attack directly the same turn. Put Giong in Attack stance in Main 1 first.
+- Shadow Assassin (5/2, Recall) is the best Tang killer and trap probe: it kills DEF-4 targets and returns to hand (re-summon each turn). Golden Bamboo gives +5 ATK (+3 if equipped, and enemy Headbands count as equips): good for turning a 4 ATK Lac Viet Warrior into a Taunt killer.
+- Lac Viet Warrior (4/2) needs a Lac Hong monster on my field (Presence). Cuoi (4/2 Recall) cannot kill a DEF 4 wall alone.
+- Mai An Tiem: summon in Defense and do not attack, and it draws at end of turn (it dies easily to a 5 ATK attacker though). Hung Temple (+1 DEF Lac Hong) shuffles Lac Hong monsters from the graveyard back into the deck; it can be used in Main 2 even at full HP. Assassin is not Lac Hong so it cannot be recycled.
+- Promise: the AI attacks a weak defender into the set trap and loses its monster. Lucky Rummage: discard Hundred-Knot Bamboo (merge is weak, the material loses its growth bonuses). Blood Resurrection was never needed.
+- Sequence that won: kill Taunt, hit directly with everything every turn, add an extra attacker (Warrior or Assassin) each turn; about 14 damage per turn beats a 2 HP/turn heal.
