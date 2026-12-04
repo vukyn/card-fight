@@ -1492,6 +1492,150 @@ cards:
         image: eighty_one_tribulations.webp
       - style: fullart
         image: eighty_one_tribulations.webp
+  # CRD-011 section 1 (Rừng sâu): the seven remaining Cổ Tích fairy-tale cards; art supplied 2026-12-04.
+  - id: big_bad_wolf
+    no: 72
+    name: Big Bad Wolf
+    name_vi: Sói Già
+    atk: 7
+    def: 4
+    rarity: legendary
+    faction: fairy_tale
+    cost: { sacrifice: 2 }
+    effects:
+      script: big_bad_wolf.lua
+      list:
+        - trigger: attack
+          text: "quái bị tấn công −4 DEF."
+          text_en: "the attacked monster gets −4 DEF."
+        - trigger: kill
+          text: "hồi 2 HP."
+          text_en: "heal 2 HP."
+    printings:
+      - style: normal
+        image: big_bad_wolf.webp
+      - style: foil
+        image: big_bad_wolf.webp
+      - style: fullart
+        image: big_bad_wolf.webp
+  - id: little_red_riding_hood
+    no: 73
+    name: Little Red Riding Hood
+    name_vi: Cô Bé Quàng Khăn Đỏ
+    atk: 1
+    def: 3
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: little_red_riding_hood.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB {card:huntsman} từ tay hoặc deck."
+          text_en: "Special Summon {card:huntsman} from your hand or deck."
+    printings:
+      - style: normal
+        image: little_red_riding_hood.webp
+      - style: foil
+        image: little_red_riding_hood.webp
+  - id: huntsman
+    no: 74
+    name: The Huntsman
+    name_vi: Người Thợ Săn
+    atk: 4
+    def: 3
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: huntsman.lua
+      list:
+        - trigger: attack
+          text: "quái bị tấn công −2 ATK và −2 DEF."
+          text_en: "the attacked monster gets −2 ATK and −2 DEF."
+    printings:
+      - style: normal
+        image: huntsman.webp
+      - style: foil
+        image: huntsman.webp
+  - id: grandmother
+    no: 75
+    name: Grandmother
+    name_vi: Bà Ngoại
+    atk: 0
+    def: 3
+    rarity: common
+    faction: fairy_tale
+    effects:
+      script: grandmother.lua
+      list:
+        - trigger: destroyed
+          text: "hồi 3 HP."
+          text_en: "heal 3 HP."
+    printings:
+      - style: normal
+        image: grandmother.webp
+      - style: foil
+        image: grandmother.webp
+  - id: straw_house_pig
+    no: 76
+    name: Straw House Pig
+    name_vi: Heo Nhà Rơm
+    atk: 1
+    def: 1
+    rarity: common
+    faction: fairy_tale
+    effects:
+      script: straw_house_pig.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB {card:wood_house_pig} từ deck."
+          text_en: "Special Summon {card:wood_house_pig} from your deck."
+    printings:
+      - style: normal
+        image: straw_house_pig.webp
+      - style: foil
+        image: straw_house_pig.webp
+  - id: wood_house_pig
+    no: 77
+    name: Wood House Pig
+    name_vi: Heo Nhà Gỗ
+    atk: 1
+    def: 3
+    rarity: common
+    faction: fairy_tale
+    effects:
+      script: wood_house_pig.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB {card:brick_house_pig} từ deck."
+          text_en: "Special Summon {card:brick_house_pig} from your deck."
+    printings:
+      - style: normal
+        image: wood_house_pig.webp
+      - style: foil
+        image: wood_house_pig.webp
+  - id: dark_forest
+    no: 78
+    name: Dark Forest
+    name_vi: Khu Rừng Tối
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: fairy_tale
+    text: "Mỗi lượt, đặt 1 token {card:wolf_cub_token} (2/1) vào ô trống của bạn."
+    text_en: "Once per Turn, place 1 {card:wolf_cub_token} token (2/1) on an empty slot of yours."
+    effects:
+      script: dark_forest.lua
+      list:
+        - trigger: per_turn
+          text: "Đặt 1 token {card:wolf_cub_token} (2/1) vào ô trống của bạn."
+          text_en: "Place 1 {card:wolf_cub_token} token (2/1) on an empty slot of yours."
+    printings:
+      - style: normal
+        image: dark_forest.webp
+      - style: foil
+        image: dark_forest.webp
+      - style: fullart
+        image: dark_forest.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.
@@ -1558,3 +1702,14 @@ tokens:
         image: heavenly_guard_token.webp
       - style: fullart
         image: heavenly_guard_token.webp
+  # CRD-011: Dark Forest places the Wolf Cub each turn; art 2026-12-04, record in data/cards/art/wolf_cub_token.md.
+  - id: wolf_cub_token
+    name: Wolf Cub
+    name_vi: Sói Con
+    atk: 2
+    def: 1
+    printings:
+      - style: normal
+        image: wolf_cub_token.webp
+      - style: fullart
+        image: wolf_cub_token.webp

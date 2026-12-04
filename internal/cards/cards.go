@@ -217,11 +217,11 @@ type cardYAML struct {
 	// SummonByTag (EFX-061): a tag id; the monster enters only through a summon_card of a card with it.
 	SummonByTag string `yaml:"summon_by_tag"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
-	AttackNeeds *presenceYAML   `yaml:"attack_needs"`
+	AttackNeeds *presenceYAML `yaml:"attack_needs"`
 	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down cards are visible.
 	ExposesSets bool `yaml:"exposes_sets"`
 	// Deflect (EFX-067, Chú Cuội): once per turn, its owner may move an attack on it to another own unit.
-	Deflect bool `yaml:"deflect"`
+	Deflect     bool            `yaml:"deflect"`
 	Faction     string          `yaml:"faction"` // Phe: an engine.Factions id; omitted = none
 	Tags        []string        `yaml:"tags"`    // EFX-058: engine.Tags ids; cards only
 	Text        string          `yaml:"text"`    // display text of an equip / environment / continuous spell
@@ -249,14 +249,14 @@ const (
 
 // equipYAML and envYAML keep the keys as pointers so an absent key is told from 0.
 type equipYAML struct {
-	ATK     *int    `yaml:"atk"`
-	Undying *int    `yaml:"undying"`
-	Taunt   *bool   `yaml:"taunt"`
-	DEF     *int    `yaml:"def"`    // DEF the equip gives, 1-maxEffect (EFX-061)
-	Flying  *bool   `yaml:"flying"` // grants Bay while attached (EFX-061)
+	ATK     *int  `yaml:"atk"`
+	Undying *int  `yaml:"undying"`
+	Taunt   *bool `yaml:"taunt"`
+	DEF     *int  `yaml:"def"`    // DEF the equip gives, 1-maxEffect (EFX-061)
+	Flying  *bool `yaml:"flying"` // grants Bay while attached (EFX-061)
 	// WaterImmune: a rising Mực nước never recalls the equipped unit (CRD-022, Nine-Tusk Elephant).
-	WaterImmune *bool `yaml:"water_immune"`
-	Faction *string `yaml:"faction"`
+	WaterImmune *bool   `yaml:"water_immune"`
+	Faction     *string `yaml:"faction"`
 	// ImmuneEffectDestroy: the equipped unit is not destroyed by effects (EFX-055).
 	ImmuneEffectDestroy *bool `yaml:"immune_effect_destroy"`
 	// Bonus: name-matched extra ATK on top of the base grant (EFX-056).
@@ -493,7 +493,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 	pool := map[string]engine.Card{}
 	meta := map[string]CardMeta{}
 	tokens := map[string]Token{}
-	hatches := map[string]fileHatch{} // EFX-057, resolved once every token is loaded
+	hatches := map[string]fileHatch{}        // EFX-057, resolved once every token is loaded
 	seriesFile := map[string]string{}        // series code -> file that declared it
 	seriesNos := map[string]map[int]string{} // series code -> no -> card id
 	var refSources []refSource               // every card's raw texts, resolved once all names are known
@@ -1054,6 +1054,12 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		return nil
 	}
 	if c.Environment.ATK == nil && c.Environment.DEF == nil {
+		// An empty block (`environment: {}` or a bare key) on an environment with effects is the same
+		// as leaving it out: no aura (CRD-011). A block that sets only a faction or a sacrifice weight
+		// is still a mistake.
+		if c.Effects != nil && c.Environment.Faction == nil && c.Environment.SacrificeWeight == nil {
+			return nil
+		}
 		return fmt.Errorf("%s: card %q environment needs atk and/or def", f, c.ID)
 	}
 	if c.Environment.DEF != nil {
