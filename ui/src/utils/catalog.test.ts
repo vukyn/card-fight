@@ -3,6 +3,7 @@ import type { CardInfo } from "../types/game";
 import {
 	clampCursor,
 	DEFAULT_FILTER,
+	FACTIONLESS,
 	filterCatalog,
 	foldText,
 	missingArt,
@@ -118,6 +119,8 @@ describe("filterCatalog", () => {
 		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "goblin" }).map((c) => c.id)).toEqual(["goblin_scout"]);
 		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "knight" }).map((c) => c.id)).toEqual(["knight"]);
 		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: "all" })).toHaveLength(4);
+		// "none": only the cards without a faction (mercenaries).
+		expect(filterCatalog(members, { ...DEFAULT_FILTER, faction: FACTIONLESS }).map((c) => c.id)).toEqual([slime.id, other.id]);
 	});
 	it("token only", () => {
 		expect(filterCatalog(all, { ...DEFAULT_FILTER, token: "only" }).map((c) => c.id)).toEqual(["slime_token", "a_token"]);

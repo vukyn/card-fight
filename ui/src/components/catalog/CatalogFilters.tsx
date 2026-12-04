@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { Input, NativeSelect, Stack, Text } from "@chakra-ui/react";
 import type { Faction, Rarity } from "@/types";
-import { RARITY_LABEL, type CatalogFilter, type Tri } from "@/utils";
+import { FACTIONLESS, RARITY_LABEL, type CatalogFilter, type Tri } from "@/utils";
 
 export interface CatalogFiltersProps {
 	filter: CatalogFilter;
@@ -66,7 +66,7 @@ export function CatalogFilters({ filter, onChange, total, shown, searchRef, coll
 			<Pick
 				label="Phe"
 				value={filter.faction}
-				options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label])]}
+				options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label]), [FACTIONLESS, "Không phe (đánh thuê)"]]}
 				onPick={(value) => set({ faction: value })}
 			/>
 			<Pick label="Art" value={filter.art} options={TRI("Có art", "Thiếu art")} onPick={(value) => set({ art: value as Tri })} />

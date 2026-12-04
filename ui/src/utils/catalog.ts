@@ -11,12 +11,15 @@ export interface CatalogFilter {
 	effect: Tri;
 	token: "hide" | "only" | "all";
 	owned: Tri;
-	/** `all` or a faction id. */
+	/** `all`, a faction id, or `none` (`FACTIONLESS`): only cards without a faction, the mercenaries any deck may run. */
 	faction: string;
 }
 
 /** Owned copies per card id and printing. */
 export type OwnedCounts = Record<string, Partial<Record<PrintingStyle, number>>>;
+
+/** The faction filter value for cards without a faction ("đánh thuê"); no faction id is `none`. */
+export const FACTIONLESS = "none";
 
 export const DEFAULT_FILTER: CatalogFilter = { query: "", rarity: "all", art: "all", effect: "all", token: "all", owned: "all", faction: "all" };
 
@@ -70,7 +73,9 @@ export function ownedTotal(counts: OwnedCounts[string] | undefined): number {
 export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: OwnedCounts): CardInfo[] {
 	const query = foldText(f.query.trim());
 	return cards.filter((card) => {
-		if (f.faction !== "all" && card.faction !== f.faction) return false;
+		if (f.faction === FACTIONLESS) {
+			if (card.faction) return false;
+		} else if (f.faction !== "all" && card.faction !== f.faction) return false;
 		if (f.token === "hide" && card.token) return false;
 		if (f.token === "only" && !card.token) return false;
 		if (f.rarity !== "all" && card.rarity !== f.rarity) return false;
