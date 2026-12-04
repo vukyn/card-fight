@@ -73,6 +73,9 @@ describe("rulesLines", () => {
 		expect(rulesLines(passive, KEYWORDS, FACTIONS)).toEqual(["+1 ATK cho quái Phe Tây Du."]);
 		const village: Card = { ...palace, environment: undefined };
 		expect(rulesLines(village, KEYWORDS, FACTIONS)).toEqual(["Mỗi lượt: rút 1 lá."]);
+		// An aura-less environment arrives from /api/cards with a zeroed `environment` (CRD-011): no "+0 ATK" line.
+		const dark: Card = { ...palace, environment: { atk: 0, def: 0 } };
+		expect(rulesLines(dark, KEYWORDS, FACTIONS)).toEqual(["Mỗi lượt: rút 1 lá."]);
 	});
 
 	it("shows an environment's DEF bonus beside its effect, alone or with ATK (EFX-066)", () => {

@@ -326,7 +326,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 `RUL-011`.
 
 - **Card data.** `type: spell` + `spell: instant | equip | environment | continuous` (continuous: `RUL-015`, see **Continuous spells**). No ATK/DEF, no monster keys; a spell cannot be a token.
-  - An instant needs effects. An equip or environment takes none and no script, except an environment's `per_turn` (`EFX-044`) and an equip's `equip_attached` / `equip_destroyed` (`EFX-061`, `EFX-048`).
+  - An instant needs effects. An equip or environment takes none and no script, except an environment's `per_turn` (`EFX-044`) and an equip's `equip_attached` / `equip_destroyed` (`EFX-061`, `EFX-048`). An environment with an `effects` block may have no aura (no `environment:`, or an empty one: Dark Forest, `CRD-011`); without effects it still needs atk and/or def (`TestEnvironmentWithoutAuraLoads`, `TestEnvironmentWithoutAuraOrEffectsFails`).
   - Equip and environment display text is `text:` (`Card.Text`, plain rules text on faces and in the detail), since they have no `effects.list`.
 - **Equip data** `equip: {atk?, def?, undying?, taunt?, flying?, faction?, bonus?}`:
   - At least one of `atk` / `def` / `undying` / `taunt` / `flying`, unless it carries an `equip_attached` or `equip_destroyed` effect.
@@ -335,7 +335,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - `taunt` (boolean, `EFX-047`) grants Khiêu khích while attached: a unit counts as a taunt monster when its card or an attached equip has it, and the attack-target rule reads that. Unit views carry `taunt_granted` only when the equip grants it and the card does not print it.
   - `faction` (an id from `engine.Factions`, `EFX-041`) limits it to that Phe: `cast:<hand>:<slot>` is listed only for own units of it, never a token.
   - `bonus: { name, atk }` (`EFX-056`): `atk` 1-9 extra ATK while the attached unit is named `name`; read in `spellBonus`, so it lands in `atk_aura`; needs a base `atk`.
-- **Environment data** `environment: {atk?, def?, faction?}`: ATK and DEF each 1-9, at least one (a load error otherwise). DEF is added like the ATK, into `def_aura` (`EFX-066`). `faction` is an id from `engine.Factions`; none = every monster.
+- **Environment data** `environment: {atk?, def?, faction?}`: ATK and DEF each 1-9; at least one is required (a load error otherwise), except an environment with an `effects` block, which may have no aura (Khu Rừng Tối). DEF is added like the ATK, into `def_aura` (`EFX-066`). `faction` is an id from `engine.Factions`; none = every monster.
 - **Activated environment** (`EFX-044`): `effects` with only the trigger `per_turn`, a script, an optional `can_activate` gate, and its own `text:` (still required; the UI draws the effect and skips `text` when an effect body exists, `hasEffectBody`).
   - The owner activates it with `activate:env` (type `activate`, no `field_idx` / `grave_idx`), once per turn in their own Main 1 / Main 2 with no decision open.
   - The mark (`SideView.env_activated`, omitted when false) resets at the owner's turn start, when a new environment is placed and when the zone is destroyed.

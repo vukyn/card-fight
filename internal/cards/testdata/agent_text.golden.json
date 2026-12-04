@@ -97,6 +97,21 @@
       "text": ""
     },
     {
+      "id": "big_bad_wolf",
+      "name": "Big Bad Wolf",
+      "effects": [
+        {
+          "trigger": "attack",
+          "text": "the attacked monster gets −4 DEF."
+        },
+        {
+          "trigger": "kill",
+          "text": "heal 2 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "binding_roots",
       "name": "Binding Roots",
       "effects": [
@@ -238,6 +253,17 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "dark_forest",
+      "name": "Dark Forest",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Place 1 Wolf Cub token (2/1) on an empty slot of yours."
+        }
+      ],
+      "text": "Once per Turn, place 1 Wolf Cub token (2/1) on an empty slot of yours."
     },
     {
       "id": "dark_knight",
@@ -681,6 +707,17 @@
       "text": ""
     },
     {
+      "id": "grandmother",
+      "name": "Grandmother",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "heal 3 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "grave_calling",
       "name": "Grave Calling",
       "effects": [
@@ -785,6 +822,17 @@
         {
           "trigger": "cast",
           "text": "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "huntsman",
+      "name": "The Huntsman",
+      "effects": [
+        {
+          "trigger": "attack",
+          "text": "the attacked monster gets −2 ATK and −2 DEF."
         }
       ],
       "text": ""
@@ -934,6 +982,17 @@
         {
           "trigger": "kill",
           "text": "+1 ATK."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "little_red_riding_hood",
+      "name": "Little Red Riding Hood",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Special Summon The Huntsman from your hand or deck."
         }
       ],
       "text": ""
@@ -1274,6 +1333,17 @@
       "text": ""
     },
     {
+      "id": "straw_house_pig",
+      "name": "Straw House Pig",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Special Summon Wood House Pig from your deck."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "sun_wukong",
       "name": "Sun Wukong",
       "effects": [
@@ -1463,6 +1533,17 @@
         {
           "trigger": "destroyed",
           "text": "Special Summon another Wolf Pup from your deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "wood_house_pig",
+      "name": "Wood House Pig",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "Special Summon Brick House Pig from your deck."
         }
       ],
       "text": ""

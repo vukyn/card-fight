@@ -139,7 +139,7 @@ first: those are where repeats were found.
 | +1 ATK, Mỗi lượt: a token | Heavenly Palace / Thiên Đình | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, the opponent's turn start (`opp_turn_start`): 1 damage to them | Flaming Mountains / Hoả Diệm Sơn | Tây Du | shipped (`EFX-071`) |
-| Mỗi lượt: a token, no ATK bonus | Dark Forest / Khu Rừng Tối | Cổ Tích | planned `CRD-011` |
+| Mỗi lượt: a token, no aura (an environment may have no `environment:` block when it has effects) | Dark Forest / Khu Rừng Tối | Cổ Tích | shipped `CRD-011` (MYT 78) |
 | your Phòng thủ monsters +2 DEF | Enchanted Castle / Lâu Đài Phép | Cổ Tích | planned `CRD-011` |
 
 ⚠️ The three Tây Du environments share one shape (approved before the "differ in kind" rule). A new faction
@@ -193,10 +193,10 @@ should not copy it.
 Common and fine to reuse with a different twist; listed so a faction does not lean on one alone.
 
 - **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman, White Bone Demon;
-  planned Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick).
-- **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; planned Grandmother.
-- **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; planned Big Bad Wolf (−4 DEF), Huntsman. Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
-- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); planned Big Bad Wolf (heal).
+  Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick; Brick shipped with `EFX-070`), shipped `CRD-011` (Straw House Pig MYT 76, Wood House Pig MYT 77; Brick House Pig MYT 45).
+- **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; Grandmother (shipped `CRD-011`, MYT 75).
+- **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; Big Bad Wolf (−4 DEF), Huntsman (shipped `CRD-011`, MYT 72, 74). Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
+- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
 - **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); Sóng Thần (`RUL-020`) and the Mực nước rule recall by the level (see the Mực nước row below).
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen, Lang Lieu (creates a Square Rice Cake that vanishes, `EFX-065`); planned Cinderella, Snow White (tokens).

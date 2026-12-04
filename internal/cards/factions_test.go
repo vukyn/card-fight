@@ -71,6 +71,9 @@ func TestFactionLoaded(t *testing.T) {
 		"divine_crossbow": "lac_hong", "golden_turtle": "lac_hong", "an_duong_vuong": "lac_hong", "alchemy_furnace": "tay_du",
 		// the trap aftermath cards (EFX-070) and the first Cổ Tích cards
 		"spider_web": "tay_du", "brick_house_pig": "fairy_tale", "brick_wall": "fairy_tale", "cursed_spindle": "fairy_tale",
+		// the Rừng sâu cards (CRD-011)
+		"big_bad_wolf": "fairy_tale", "little_red_riding_hood": "fairy_tale", "huntsman": "fairy_tale", "grandmother": "fairy_tale",
+		"straw_house_pig": "fairy_tale", "wood_house_pig": "fairy_tale", "dark_forest": "fairy_tale",
 		"lac_long_quan": "lac_hong", // the card-level sacrifice weight (RUL-019)
 		// the Mực nước cards (RUL-020)
 		"thuy_tinh": "lac_hong", "son_tinh": "lac_hong", "tsunami": "lac_hong", "van_lang": "lac_hong", "lac_hau": "lac_hong",
