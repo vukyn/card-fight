@@ -140,7 +140,7 @@ first: those are where repeats were found.
 | +1 ATK, Mỗi lượt: heal 2 | Flower-Fruit Mountain / Hoa Quả Sơn | Tây Du | shipped (`CRD-016`) |
 | +1 ATK, the opponent's turn start (`opp_turn_start`): 1 damage to them | Flaming Mountains / Hoả Diệm Sơn | Tây Du | shipped (`EFX-071`) |
 | Mỗi lượt: a token, no aura (an environment may have no `environment:` block when it has effects) | Dark Forest / Khu Rừng Tối | Cổ Tích | shipped `CRD-011` (MYT 78) |
-| your Phòng thủ monsters +2 DEF | Enchanted Castle / Lâu Đài Phép | Cổ Tích | planned `CRD-011` |
+| your Phòng thủ monsters +2 DEF (`environment: {stance: defense, own_only: true}`) | Enchanted Castle / Lâu Đài Phép | Cổ Tích | shipped `CRD-011` (MYT 89) |
 
 ⚠️ The three Tây Du environments share one shape (approved before the "differ in kind" rule). A new faction
 should not copy it.

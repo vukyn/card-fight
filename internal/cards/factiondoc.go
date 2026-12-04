@@ -233,14 +233,29 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	// An environment's rules text (with its ATK / DEF bonus) is replaced by its effects, so the bonus
 	// is printed on its own, as the UI does (CRD-016, EFX-066).
 	if env := card.Environment; card.Spell == engine.SpellEnvironment && (env.ATK > 0 || env.DEF > 0) && len(card.Effects) > 0 {
-		target := "mọi quái"
-		if card.Environment.Faction != "" {
-			target = "quái Phe " + card.Environment.Faction
+		// The stance and own-side filters (CRD-011) are named as the UI's envBonusLine names them.
+		var words []string
+		switch env.Stance {
+		case engine.StanceDefense:
+			words = append(words, "Phòng thủ")
+		case engine.StanceAttack:
+			words = append(words, "Tấn công")
+		}
+		if env.Faction != "" {
+			label := env.Faction
 			for _, faction := range engine.Factions {
-				if faction.ID == card.Environment.Faction {
-					target = "quái Phe " + faction.Label
+				if faction.ID == env.Faction {
+					label = faction.Label
 				}
 			}
+			words = append(words, "Phe "+label)
+		}
+		if env.OwnOnly {
+			words = append(words, "của bạn")
+		}
+		target := "mọi quái"
+		if len(words) > 0 {
+			target = "quái " + strings.Join(words, " ")
 		}
 		parts = append(parts, envBonusText(env)+" cho "+target+".")
 	}

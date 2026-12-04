@@ -196,6 +196,13 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 
 ## `CRD-011`
 
+**Done 2026-12-04: the Cổ Tích faction is complete, 21 of 21 cards with art.** The last card, Enchanted Castle / Lâu Đài Phép (MYT 89, epic environment, "Tường gai hoa hồng: quái Phòng thủ của bạn +2 DEF."), shipped with two environment data keys (spec `docs/superpowers/specs/2026-12-04-enchanted-castle-design.md`). The palace is `CRD-017`; the progress record of Rừng sâu follows.
+
+- **Environment `stance` and `own_only`.** `engine.EnvStats` gained `Stance` (`attack` | `defense`) and `OwnOnly`; `envReaches(env, owner, p, u)` drops a unit in the other stance and, with `own_only`, a unit off the environment owner's field. Both filters apply to the ATK (`spellBonus`) and the DEF (`envDEF`) alike and are read on every use, so a stance change switches the bonus at once. The loader accepts only `attack` / `defense` and refuses either key in a block with no atk or def (even on an environment with effects). Approach: card data, not a Lua aura hook (the API has none) and not Go code for one card.
+- **Owner answers 2026-12-04.** Only your own monsters, as the text says; tokens included (Snow White's Dwarfs enter in Phòng thủ and get +2 DEF). No faction, so every own Phòng thủ monster gets it.
+- **Text lines.** The UI `envBonusLine` and the faction doc name the filters ("+2 DEF cho quái Phòng thủ của bạn.") for an environment whose rules are an effect; the Castle has no effect, so its `text` is drawn as is.
+- **Guards.** `internal/engine/env_filters_test.go` (own Phòng thủ unit +2, own Tấn công unit and the opponent's unit 0, stance change, a token, the ATK side), `internal/cards/env_filters_test.go`, `TestFactionDocEnvironmentDEFLine`, `rulesLines.test.ts`.
+
 **Progress 2026-12-04: Cổ Tích Rừng sâu shipped, 10 of 21 cards (MYT 72-78, the Sói Con token, environments without an aura).** The faction's list is fixed 2026-11-30 in `docs/factions/fairy_tale.md`; this section covers the first of its sections, spec `docs/superpowers/specs/2026-12-04-deep-forest-design.md`. The palace section (Lâu Đài Phép and the rest) remains, so `CRD-011` stays open; `CRD-017` no longer lists these cards as pending.
 
 - **Cards.** Sói Già (MYT 72, On Attack: the attacked monster gets -4 DEF for that battle, floor 0; Tiêu diệt: heal 2), Cô Bé Quàng Khăn Đỏ (73), Người Thợ Săn (74, On Attack: -2 ATK and -2 DEF for that battle), Bà Ngoại (75), Heo Nhà Rơm (76), Heo Nhà Gỗ (77), Khu Rừng Tối (78, epic environment). Token `wolf_cub_token` (Sói Con, 2/1). Scripts under `data/cards/effects/`.

@@ -124,6 +124,15 @@ func TestFactionDocEnvironmentDEFLine(t *testing.T) {
 	if got := factionDocEffectCell(both, CardMeta{}); !strings.HasPrefix(got, "+2 ATK, +1 DEF cho mọi quái. ") {
 		t.Fatalf("both env cell = %q", got)
 	}
+	// CRD-011: the stance and own-side filters are named, in the UI's order.
+	castle := engine.Card{Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Environment: engine.EnvStats{DEF: 2, Stance: engine.StanceDefense, OwnOnly: true}, Text: "x", Effects: effects}
+	if got := factionDocEffectCell(castle, CardMeta{}); !strings.HasPrefix(got, "+2 DEF cho quái Phòng thủ của bạn. ") {
+		t.Fatalf("castle env cell = %q", got)
+	}
+	banner := engine.Card{Type: engine.CardTypeSpell, Spell: engine.SpellEnvironment, Environment: engine.EnvStats{ATK: 1, Stance: engine.StanceAttack, Faction: "lac_hong"}, Text: "x", Effects: effects}
+	if got := factionDocEffectCell(banner, CardMeta{}); !strings.HasPrefix(got, "+1 ATK cho quái Tấn công Phe Lạc Hồng. ") {
+		t.Fatalf("banner env cell = %q", got)
+	}
 }
 
 // TestFactionDocCostSacrificeWeight: a card-level sacrifice weight (RUL-019) reads after the count.

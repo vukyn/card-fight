@@ -146,6 +146,10 @@ type EnvStats struct {
 	// DEF is added to the effective DEF of the same units the ATK reaches (EFX-066); zero = none.
 	DEF     int    `json:"def,omitempty"`
 	Faction string `json:"faction,omitempty"`
+	// Stance limits the ATK / DEF to units in that stance (CRD-011, Enchanted Castle); empty = any.
+	Stance Stance `json:"stance,omitempty"`
+	// OwnOnly limits the ATK / DEF to the units on the environment owner's field (CRD-011).
+	OwnOnly bool `json:"own_only,omitempty"`
 	// SacrificeWeight makes the env owner's monsters of one card id count more than 1 toward a
 	// Hiến tế cost (RUL-014); zero = none.
 	SacrificeWeight SacrificeWeight `json:"sacrifice_weight,omitzero"`
