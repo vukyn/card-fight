@@ -1,11 +1,11 @@
 package effects
 
 import (
-	"github.com/vukyn/card-fight/internal/cards"
 	"reflect"
 	"slices"
 	"testing"
 
+	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )

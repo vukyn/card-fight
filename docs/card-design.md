@@ -193,7 +193,7 @@ should not copy it.
 Common and fine to reuse with a different twist; listed so a faction does not lean on one alone.
 
 - **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman, White Bone Demon;
-  Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick; Brick shipped with `EFX-070`), shipped `CRD-011` (MYT 73-77).
+  Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick; Brick shipped with `EFX-070`), shipped `CRD-011` (Straw House Pig MYT 76, Wood House Pig MYT 77; Brick House Pig MYT 45).
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; Grandmother (shipped `CRD-011`, MYT 75).
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; Big Bad Wolf (−4 DEF), Huntsman (shipped `CRD-011`, MYT 72, 74). Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
