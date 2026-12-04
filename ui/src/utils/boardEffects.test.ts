@@ -69,6 +69,34 @@ describe("boardEffects", () => {
 			expect(boardEffects(step, 0)).toEqual([{ kind: "destroy", from: { row: "oppSpells", idx: 1 }, owner: "opponent", card: oath }]);
 		});
 
+		// WEB-027 (RUL-018 Ruling 7): a trap answering a chain stays face up in its zone until its link is done.
+		it("a trap answering a chain stays in its zone while its link waits, then flies when the link resolves", () => {
+			const rune = { ...card("ancient_oath"), type: "trap" as const };
+			const faceUp = { card: rune, equip_to: -1 };
+			const revealed: Step = {
+				entries: [ev(1, { type: "trap", card: rune, zone: "1" })],
+				view: view({ spells: [null, faceUp, null] }, {}),
+				legal: [],
+				before: view({ spells: [null, { ...faceUp, face_down: true as const }, null] }, {}),
+			};
+			expect(boardEffects(revealed, 0)).toEqual([]);
+			for (const type of ["effect", "negate"] as const) {
+				const done: Step = { entries: [ev(2, { type, card: rune })], view: view({}, {}), legal: [], before: view({ spells: [null, faceUp, null] }, {}) };
+				expect(boardEffects(done, 0)).toEqual([{ kind: "destroy", from: { row: "mySpells", idx: 1 }, owner: "me", card: rune }]);
+			}
+		});
+
+		it("a trap fired and resolved in one step flies once, on its trap event", () => {
+			const rune = { ...card("ancient_oath"), type: "trap" as const };
+			const step: Step = {
+				entries: [ev(1, { type: "trap", card: rune, zone: "0" }), ev(2, { type: "effect", card: rune })],
+				view: view({}, {}),
+				legal: [],
+				before: view({ spells: [{ card: rune, equip_to: -1, face_down: true }, null, null] }, {}),
+			};
+			expect(boardEffects(step, 0)).toEqual([{ kind: "destroy", from: { row: "mySpells", idx: 0 }, owner: "me", card: rune }]);
+		});
+
 		it("Claude's environment flies from its hand to its environment zone; an instant spell flies nowhere", () => {
 			const before = view({}, {});
 			const step: Step = {
@@ -105,7 +133,7 @@ describe("boardEffects", () => {
 			]);
 		});
 
-		it("a negated environment flies to the graveyard from its zone and leaves the old environment shown (RUL-018)", () => {
+		it("a negated environment only flies in: the old environment stays shown, so nothing leaves its zone (WEB-027)", () => {
 			const before = view({}, { env: card("ancient_oath") });
 			const step: Step = {
 				entries: [
@@ -115,6 +143,19 @@ describe("boardEffects", () => {
 				view: view({}, { env: card("ancient_oath") }),
 				legal: [],
 				before,
+			};
+			expect(boardEffects(step, 0)).toEqual([{ kind: "cast", owner: "opponent", to: { row: "oppEnv", idx: 0 }, card: forest }]);
+		});
+
+		it("a negated environment over an empty zone still flies from the zone to the graveyard", () => {
+			const step: Step = {
+				entries: [
+					ev(1, { type: "cast", player: 1, card: forest, zone: "env", detail: "environment" }),
+					ev(2, { type: "destroy", player: 1, card: forest, zone: "env", detail: "negated" }),
+				],
+				view: view({}, {}),
+				legal: [],
+				before: view({}, {}),
 			};
 			expect(boardEffects(step, 0)).toEqual([
 				{ kind: "cast", owner: "opponent", to: { row: "oppEnv", idx: 0 }, card: forest },

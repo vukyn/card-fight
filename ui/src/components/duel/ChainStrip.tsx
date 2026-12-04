@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { ChainLink, Keyword, PlayerId } from "@/types";
 import { keywordLabel } from "@/utils";
 
@@ -14,14 +14,16 @@ export interface ChainStripProps {
 
 /**
  * The open chain (RUL-018) as one small card per link, bottom first, the newest (the one a window answers) marked
- * `data-newest`. Pure display; renders nothing while no chain is open.
+ * `data-newest`. Pure display; renders nothing while no chain is open. The strip itself is no live region: only the
+ * newest link is announced, so a screen reader hears one short line per new link, not the whole chain again (WEB-027).
  */
 export function ChainStrip({ chain, me, keywords }: ChainStripProps) {
 	if (chain.length === 0) return null;
+	const top = chain[chain.length - 1];
 	return (
 		<Flex
 			data-chain-strip
-			role="status"
+			role="group"
 			aria-label="Chuỗi hiệu ứng"
 			justify="center"
 			align="stretch"
@@ -30,6 +32,9 @@ export function ChainStrip({ chain, me, keywords }: ChainStripProps) {
 			overflowX="auto"
 			py="1"
 		>
+			<VisuallyHidden role="status" data-chain-announce>
+				{`Mắt ${chain.length}: ${top.player === me ? "Bạn" : "Claude"}, ${top.card.name}`}
+			</VisuallyHidden>
 			{chain.map((link, index) => {
 				const newest = index === chain.length - 1;
 				const mine = link.player === me;

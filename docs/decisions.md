@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `WEB-027`
+
+**Four chain UI details from `RUL-018` fixed.** Raised 2026-11-30 out of the `RUL-018` final review, closed 2026-12-05. None hid or leaked information.
+
+- **Answering trap** (`ui/src/utils/boardEffects.ts`): on its `trap` event a trap still face up in its zone in the step's view does not fly; it flies from that zone on the `effect` or `negate` event of its link, once the view after shows the zone without it. A trap fired and resolved in one step still flies once, on `trap` (its zone was face down before the step).
+- **Negated environment:** when the environment zone still shows another card after the step, the `destroy{zone: env, detail: negated}` flight is dropped (it read as the old environment leaving); only the cast flight plays and the log says it was negated. Over an empty zone it still flies to the graveyard.
+- **Chain strip** (`ChainStrip.tsx`): the strip is `role="group"`; a visually hidden `role="status"` reads only "Mắt N: <Bạn|Claude>, <card>", so a screen reader hears one line per new link instead of the whole chain.
+- **Log** (`describeEvent.ts`): "<card> của bạn / của Claude bị vô hiệu" and "… không còn mục tiêu", like the zone destroy line. "hết hạn" / upkeep lines unchanged.
+- **Guards:** `boardEffects.test.ts` (answering trap waits then flies on `effect` and `negate`; one-step trap flies once; negated environment with and without an old one), `describeEvent.test.ts` (owner in both lines), the `ChainStrip` `TwoLinks` story (one live region, newest link only).
+
 ## `CRD-021`
 
 **Dark Knight is weaker: 7/4, −1/−1 on attack, 3 HP for the extra attack.** Raised 2026-12-01 by the owner ("cân bằng lại dark knight: khá mạnh"), closed 2026-12-04.

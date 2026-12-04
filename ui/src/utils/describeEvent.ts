@@ -188,8 +188,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			return line(who, plain(" hồi "), heal(`${e.amount ?? 0} HP`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "destroy":
 			// A negated or targetless field spell never took effect (RUL-018); a negated environment leaves the old one in place.
-			if (e.detail === "negated") return line(name, plain(" bị vô hiệu"));
-			if (e.detail === "no_target") return line(name, plain(" không còn mục tiêu"));
+			// Both name the owner, like the zone destroy line below (WEB-027).
+			if (e.detail === "negated") return line(name, plain(` ${mine ? "của bạn" : "của Claude"} bị vô hiệu`));
+			if (e.detail === "no_target") return line(name, plain(` ${mine ? "của bạn" : "của Claude"} không còn mục tiêu`));
 			// A continuous spell leaving at its owner's End phase (RUL-015): its lifetime ran out, or its upkeep was not paid.
 			if (e.detail === "expired") return line(name, plain(" hết hạn"));
 			if (e.detail === "upkeep") return line(name, plain(" bị phá: không đủ HP trả phí duy trì"));

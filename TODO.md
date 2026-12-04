@@ -185,7 +185,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-024` | done | A decision option may name a card (`card`, Lua API v41); the dialog shows its face on focus plus a thumbnail per row, closed 2026-11-30 |
 | `WEB-025` | done | Settings: card name language (EN/VI), card text language (EN/VI), show or hide the reason bubble, agent panel, chat and log, agent view; one versioned `localStorage` store, a start-screen page and an in-match dialog (`S`), closed 2026-11-30 |
 | `WEB-026` | open | A full English UI: chrome, log sentences, type line, pills, chips, cost-line connectives and the Sacrifice explanation follow the language |
-| `WEB-027` | open | Chain UI follow-ups from `RUL-018`: a fired trap flies to the graveyard before its link resolves, a negated environment's flight reads like the old one leaving, a noisy live region, owner-less negate lines |
+| `WEB-027` | done | Four chain UI details after `RUL-018`: an answering trap flies when its link is done, a negated environment no longer flies out of the old one's zone, the chain strip announces only its newest link, the negated / no-target log lines name the owner, closed 2026-12-05 |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -251,15 +251,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 **The agent reads English.** The Claude agent reads and writes English only: the engine card copy and the counter labels in views are English, every `choice_options` entry carries a required `label_en` that the agent seam serves as its `label` (Lua API v43), and the prompt, strategy, tool descriptions and review prompt are English, so its reasons, panel text and lessons are too. The player keeps Vietnamese, the UI picks each option label by the text language, and `[lá ẩn]` and the banter chat stay Vietnamese (`AGT-016`, `EFX-074`).
 
 ## Not done
-
-- [ ] `WEB-027` **Four chain UI details from `RUL-018` are slightly off; none hides or leaks information.**
-      Raised 2026-11-30 out of the `RUL-018` final review and the Task 7 review (read, not measured).
-
-      - **A fired trap flies to the graveyard on its `trap` event** (`ui/src/utils/boardEffects.ts`), while the engine keeps it face up in its zone until its link resolves (plan Ruling 7). Today the two moments are the same unless the trap is answered, which only card 9 can do.
-      - **A negated environment flies from the environment zone to the graveyard** (`destroy{zone: env, detail: negated}`) while the old environment stays shown: the log line is right, the flight looks like the old one leaving.
-      - **The chain strip's `role="status"` live region** re-announces the whole chain on every change; screen readers hear it often.
-      - **The `negated` / `no_target` log lines omit the owner** ("<card> bị vô hiệu"), unlike the neighbouring lines.
-      → `ui/src/utils/boardEffects.ts`, `ui/src/utils/describeEvent.ts`, `ui/src/components/duel/ChainStrip.tsx`.
 
 - [ ] `CRD-012` **MYT has no Nghìn Lẻ Một Đêm faction or cards yet.**
       Raised 2026-11-29 out of `CRD-006`. Theme: Arabian Nights, e.g. the lamp djinn, the flying carpet (Bay), the forty thieves, the roc (proposals). About 12-13 cards.
