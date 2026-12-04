@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-021`
+
+**Dark Knight is weaker: 7/4, −1/−1 on attack, 3 HP for the extra attack.** Raised 2026-12-01 by the owner ("cân bằng lại dark knight: khá mạnh"), closed 2026-12-04.
+
+- **Why:** the 2026-12-01 bo3 (`runs/20261201-234556`, game 3): the Knight deck won on turn 7 with 0 damage taken; the finish was Dark Knight breaking Coconut Boy (0/4) through −2 DEF, then a second attack for 9 (Elite's aura) on 6 HP. The line comes through Squire's Special Summon from the deck, so the Hiến tế price was not the lever.
+- **Owner chose** (2026-12-04): ATK 8 → 7, Khi tấn công −2/−2 → −1/−1, the Mỗi lượt extra attack 2 HP → 3 HP (listed only while HP is above 3). Hiến tế 1 unchanged. With Elite's aura it now hits 8 twice (16 for 3 HP) instead of 9 twice (18 for 2 HP).
+- **Not changed:** Knight Commander keeps its own −2/−2 (it no longer reads like Dark Knight's; `TestKnightCommanderData` pins its text); the Knight deck keeps 2 copies; unmeasured in play.
+- **Moved:** `basic.yaml` (`dark_knight`), `dark_knight.lua`, the agent prompt (`claude.md.tmpl`: −1/−1, HP above 3, "wastes 3 HP"), `HowToPlay.md` + `HowToPlayDialog`, `mechanics.md`, `lua-api.md`, `card-design.md`, `docs/factions/knight.md`, the agent-text golden (regenerated under this owner decision), and the numbers in `agent/lessons/as-knight.md`'s fast line.
+- **Guards:** `TestDarkKnightTexts`, `TestDarkKnightWeakensTarget` (mod `-1/-1`), `TestDarkKnightGate` (HP 3 no, HP 4 yes), `TestDarkKnightExtraAttack` (pays 3).
+
 ## `CRD-011`
 
 **Progress 2026-12-04: Cổ Tích Rừng sâu shipped, 10 of 21 cards (MYT 72-78, the Sói Con token, environments without an aura).** The faction's list is fixed 2026-11-30 in `docs/factions/fairy_tale.md`; this section covers the first of its sections, spec `docs/superpowers/specs/2026-12-04-deep-forest-design.md`. The palace section (Lâu Đài Phép and the rest) remains, so `CRD-011` stays open; `CRD-017` no longer lists these cards as pending.

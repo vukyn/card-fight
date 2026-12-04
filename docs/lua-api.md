@@ -174,7 +174,7 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
   attack, not when the target self-destructs on `targeted`.
 - Order (`RUL-018` Order change 4): `attack` event, then `effect` (`detail` `attack`, carries `mod`), then battle.
   A negated Khi tấn công gives no modifier.
-- Cards: Dark Knight (-2/-2), Elf Archer (`target_def = -3`), Cavalier, Knight Commander.
+- Cards: Dark Knight (-1/-1), Elf Archer (`target_def = -3`), Cavalier, Knight Commander.
 
 ### Spells: on_cast and can_cast (`cast`; `RUL-011`)
 

@@ -496,7 +496,7 @@ func TestPromptEliteAndDarkKnight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"On Attack", "extra_attacks", "Elite Swordsman", "Dark Knight", "From graveyard", "all your other monsters", "wastes 2 HP"} {
+	for _, s := range []string{"On Attack", "extra_attacks", "Elite Swordsman", "Dark Knight", "From graveyard", "all your other monsters", "wastes 3 HP"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
@@ -974,7 +974,7 @@ func TestPromptContinuousSpells(t *testing.T) {
 	for _, s := range []string{
 		"**Continuous**", "`turns_left`", "`attacks_locked`", "Forest Labyrinth", "loses 3 HP", "HP ≤ 3", "Gust", "Goblin Village",
 		// AGT-009: the side lock carries the same Dark Knight warning as Bị trói.
-		"activating Dark Knight while your side is `attacks_locked` wastes 2 HP",
+		"activating Dark Knight while your side is `attacks_locked` wastes 3 HP",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
@@ -1022,7 +1022,7 @@ func TestPromptBindingRoots(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range []string{
-		"Binding Roots", "`attack_locked`", "cannot attack", "next turn", "its owner's turn ends", "still changes stance", "wastes 2 HP", "choose:slot:<slot>",
+		"Binding Roots", "`attack_locked`", "cannot attack", "next turn", "its owner's turn ends", "still changes stance", "wastes 3 HP", "choose:slot:<slot>",
 	} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)

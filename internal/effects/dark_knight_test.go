@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	knightAttackText  = "the attacked monster gets −2 ATK / −2 DEF for that battle."
-	knightPerTurnText = "pay 2 HP: it can attack 1 more time."
+	knightAttackText  = "the attacked monster gets −1 ATK / −1 DEF for that battle."
+	knightPerTurnText = "pay 3 HP: it can attack 1 more time."
 )
 
 var (
@@ -90,7 +90,7 @@ func TestDarkKnightWeakensTarget(t *testing.T) {
 			mod = e.Mod
 		}
 	}
-	if mod != "-2/-2" || g.View(0).Opponent.Field[0] != nil {
+	if mod != "-1/-1" || g.View(0).Opponent.Field[0] != nil {
 		t.Fatalf("mod %q, target still there %v", mod, g.View(0).Opponent.Field[0] != nil)
 	}
 	// A survivor gets its stats back after the battle.
@@ -107,11 +107,11 @@ func TestDarkKnightWeakensTarget(t *testing.T) {
 
 func TestDarkKnightGate(t *testing.T) {
 	pool, r := loadReal(t)
-	if g := knightGame(t, r, pool, 2, wall); legalHas(g, "activate:field:0") {
-		t.Fatal("activate listed at HP 2")
+	if g := knightGame(t, r, pool, 3, wall); legalHas(g, "activate:field:0") {
+		t.Fatal("activate listed at HP 3")
 	}
-	if g := knightGame(t, r, pool, 3, wall); !legalHas(g, "activate:field:0") {
-		t.Fatal("activate missing at HP 3")
+	if g := knightGame(t, r, pool, 4, wall); !legalHas(g, "activate:field:0") {
+		t.Fatal("activate missing at HP 4")
 	}
 }
 
@@ -123,7 +123,7 @@ func TestDarkKnightExtraAttack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if g.View(0).Me.HP != before-2 || !slices.Contains(typesOfEvents(evs, engine.EvCost), string(engine.EvCost)) {
+	if g.View(0).Me.HP != before-3 || !slices.Contains(typesOfEvents(evs, engine.EvCost), string(engine.EvCost)) {
 		t.Fatalf("hp %d -> %d, events %v", before, g.View(0).Me.HP, typesOfEvents(evs, engine.EvCost))
 	}
 	g.Apply(0, "to_battle")

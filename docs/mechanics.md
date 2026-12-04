@@ -74,7 +74,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 `EFX-038` (the per-unit half of `EFX-046`).
 
 - **The lock.** `Unit.AttackLockTurn` (never serialised) is the last turn the unit cannot attack. `lock_attack` sets it to `g.turn + 1`: a cast happens only in the caster's own turn, so this is the opponent's next turn. Active while `AttackLockTurn > 0 && g.turn <= AttackLockTurn` (0 = never locked, so nothing reads locked in turn 0; `EFX-052`). Needs no reset.
-- **Attack listing.** `attackActions` skips a locked unit: no monster target, direct, Bay direct or `ExtraAttacks`. Stance changes and activations stay legal. Owner decision: a locked Dark Knight may still pay 2 HP for an extra attack it cannot use; the prompt warns the agent.
+- **Attack listing.** `attackActions` skips a locked unit: no monster target, direct, Bay direct or `ExtraAttacks`. Stance changes and activations stay legal. Owner decision: a locked Dark Knight may still pay 3 HP for an extra attack it cannot use; the prompt warns the agent.
 - **Lifetime.** The lock belongs to the `*Unit`: any leave drops it, a Bất tử save keeps it.
 - **Event and views.** Public event `lock`: `player` = locked unit's owner, `card`, `slot`, `detail` `"attack"`. Views carry `attack_locked` (omitted when false) on view copies only, like `atk_aura`.
 - **Effect targeting** never counts as "bị nhắm đến" (`self_destruct: targeted` stays attack-only).
@@ -248,13 +248,13 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 `EFX-018`, `EFX-019`.
 
 - Elite Swordsman: Trên sân +1 ATK to the owner's other monsters (tokens included). Bị phá summons a Squire from hand, grave or deck (private source step, as Dragon Egg).
-- Dark Knight: Khi tấn công, the attacked monster fights at -2 ATK / -2 DEF (that battle only, floor 0). Mỗi lượt, pay 2 HP (needs HP > 2) for one more attack (`Unit.ExtraAttacks`; UI pill `+N lượt đánh`).
+- Dark Knight (7/4): Khi tấn công, the attacked monster fights at -1 ATK / -1 DEF (that battle only, floor 0). Mỗi lượt, pay 3 HP (needs HP > 3) for one more attack (`Unit.ExtraAttacks`; UI pill `+N lượt đánh`).
 
 ## Elf Archer and Dark Elf
 
 `EFX-022`, `EFX-023`.
 
-- Elf Archer: Khi tấn công, the attacked monster fights at -3 DEF (that battle only, floor 0): Dark Knight's `on_attack` with `{ target_def = -3 }`. Matters only against a defense-stance monster. A win over a defense-stance monster destroys it but deals **no** HP damage to its owner (`RUL-026`; only a higher DEF still costs the attacker `DEF − ATK`), so the −DEF only helps kill.
+- Elf Archer: Khi tấn công, the attacked monster fights at -3 DEF (that battle only, floor 0): an `on_attack` returning `{ target_def = -3 }`. Matters only against a defense-stance monster. A win over a defense-stance monster destroys it but deals **no** HP damage to its owner (`RUL-026`; only a higher DEF still costs the attacker `DEF − ATK`), so the −DEF only helps kill.
 - Dark Elf: Dưới mộ, pay 3 HP (needs HP > 3) and Triệu hồi ĐB itself in defense through `ctx.summon_self`. One free slot summons at once; several open the engine's public slot step (`WEB-023`).
 - Activating with a full field or HP <= 3 is legal and wastes the once-per-turn mark.
 - ⚠️ Both spams are owner-approved, do not "fix" them: several copies each activating once; revive, use as Hiến tế, revive again.
@@ -645,7 +645,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - A set is legal only when each requirement takes a **distinct** unit it matches (`fillsRequirements`, every assignment tried). Sacrifice weights do not apply to it.
   - UI: the cost reads `Hiến tế (1 "A" + 1 "B")`; the sacrifice step hint spells out the requirements.
 - **Chỉ Triệu hồi thường** (`RUL-016`): `no_special_summon: true` (monsters only; `engine.Card.NoSpecialSummon`, served as `no_special_summon`) makes `summon_card` and `summon_self` refuse the card (`ErrBadSummon`, a script error), so it reaches the field only by a Triệu hồi thường. UI flag chip `Chỉ Triệu hồi thường`, explained by the `normal_summon` term (no keyword of its own).
-- **Knight Commander** (no 46, `knight_commander`, legendary 9/8 Phe Hiệp sĩ): `sacrifice_all` Elite Swordsman + Dark Knight, `no_special_summon`, Khi tấn công −2 ATK / −2 DEF (Dark Knight's) and Trên sân +1 ATK to the others (Elite's).
+- **Knight Commander** (no 46, `knight_commander`, legendary 9/8 Phe Hiệp sĩ): `sacrifice_all` Elite Swordsman + Dark Knight, `no_special_summon`, Khi tấn công −2 ATK / −2 DEF (Dark Knight's before `CRD-021`) and Trên sân +1 ATK to the others (Elite's).
 - The new card may take a slot that is empty after the sacrifices. Still one summon per turn.
 - **Action ids:** `summon:<hand>:<slot>:<stance>` or `summon:<hand>:<slot>:<stance>:<s1>,<s2>` (`Action.sacrifice`). Listing order: hand, sacrifice set, slot, stance.
 - **Apply order:** hand -> HP paid (`cost` event) -> sacrificed leave the field (`sacrifice` events, no `destroy`) -> new card placed (`summon`) -> sacrificed go to the graveyard, firing Xuống mộ only.
