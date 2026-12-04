@@ -2093,3 +2093,13 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **Hiệp sĩ:** + Blood Resurrection, Arcane Ward, Fortune Reading, Guardian Veil; − Slime ×2, Iron Sword, Lucky Rummage. Blood Resurrection brings back Elite Swordsman and Dark Knight together (Knight Commander's sacrifices; lesson 16: Commander too hard), Arcane Ward on Dark Knight, Fortune Reading digs without a discard (lesson 20), Guardian Veil keeps a Squire alive.
 - **Left out:** Wandering Scholar and second copies of the new traps.
 - **Guard.** `TestDeckExpansionOrderUnchanged` re-pinned (a seed from before no longer replays a shipped deck; there is no replay feature yet, `RPL-001`).
+
+## `AGT-023`
+
+**The agent concedes a game that is lost, not only one that is certainly lost.** Raised 2026-12-04 by the owner ("trận vừa rồi claude mất thế liên tục vài lượt nhưng ko quyết định đầu hàng sớm") after `runs/20261204-001638`, closed the same day. The agent's HP went 23 → 25 → 21 → 23 → 13 → 19 → 6 → 8 → 0 over turns 20-27, its field emptied by the Mực nước every opponent turn, and it never played `concede`.
+
+- **Why it never conceded.** The `RUL-023` prompt allowed it only when the loss was **certain** (lethal on board next turn and no answer, or a deck-out), and nothing told it to check that each turn; turn 26 (HP 6 against two big attackers) probably met the bar.
+- **Owner decision 2026-12-04:** loosen the rule (option "thua thế kéo dài"), accepting that it may concede a game it could still turn.
+- **What shipped (prompt only, `internal/agent/claude.md.tmpl` "Conceding").** Two cases, checked at the start of each of its turns before it plays: (1) the certain loss, now with an explicit lethal count (the opponent's on-board ATK against its HP); (2) a lost position that has lasted: **2 of its turns in a row** with its field emptied by the opponent's turn, HP at or below the opponent's last-turn damage or on-board ATK, and no card it holds, has set, can activate from the graveyard or can draw that turn that changes it. Otherwise it plays on; one bad turn is not enough. The `reason` names the case and the numbers.
+- **Ruling (controller).** The owner's option said "2-3 turns"; the prompt uses 2, the shorter end, since the other two conditions already require no way back. Unmeasured: no game has been played with the new text yet.
+- **Guard.** `TestPromptConcede` (`internal/agent`).
