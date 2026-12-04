@@ -1,5 +1,5 @@
 # Series MYT "Miền Cổ Tích" (CRD-006): fairy tales and legends. Its cards arrive one faction at a
-# time (CRD-010 Lạc Hồng, CRD-011 Cổ Tích, CRD-012 Nghìn Lẻ Một Đêm, CRD-013 Tây Du); its pack
+# time (CRD-010 Lạc Hồng, CRD-011 Cổ Tích, CRD-013 Tây Du; CRD-012 Nghìn Lẻ Một Đêm was dropped 2026-12-05); its pack
 # (data/packs/myt_booster.yaml) stays coming soon until CRD-014. The first Lạc Hồng wave is
 # CRD-015: the five cards today's engine builds (art 2026-11-29, records in data/cards/art/).
 series: { code: MYT, name: Miền Cổ Tích }
