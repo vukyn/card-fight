@@ -391,6 +391,13 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: text}}}, nil, nil
 	})
 
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "my_decklist",
+		Description: "Your own deck, any time (read-only): `start` = every card your deck held as the match started, `in_deck` = the cards still in your deck now, as counts per card sorted by name (never the order, which is random and hidden). Use it to plan what you can still draw or search; never name a card you have not played.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ noInput) (*mcp.CallToolResult, any, error) {
+		return textResult(myDecklist(m)), nil, nil
+	})
+
 	return s
 }
 

@@ -1,6 +1,9 @@
 package engine
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // SideView is one player's side of the table as seen by a viewer.
 // Hand is only populated for the viewer's own side.
@@ -296,5 +299,15 @@ func englishOptions(opts []ChoiceOption) []ChoiceOption {
 		}
 		out[i].LabelEN = ""
 	}
+	return out
+}
+
+// DeckContents returns the cards in p's deck sorted by name, id, then printing: what the deck
+// holds, never its order. The order is hidden information, so callers get no way to read it here.
+func (g *Game) DeckContents(p PlayerID) []Card {
+	out := slices.Clone(g.decks[p])
+	slices.SortFunc(out, func(a, b Card) int {
+		return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.ID, b.ID), cmp.Compare(a.Printing, b.Printing))
+	})
 	return out
 }
