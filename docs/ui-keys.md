@@ -70,6 +70,7 @@ The UI never evaluates rules: it only offers `legal` actions. Rules text lives i
   - Every code box has a small copy icon (`LuCopy` → `LuCheck`, `aria-label` `Sao chép` / `Đã chép`), hidden without `navigator.clipboard`.
 - Esc steps back one level: in a form field it blurs, else an open detail closes, else it leaves to the start screen. While `SourceDialog` is open, Esc closes only it and every catalog key stands down (`sourceOpen`).
 - A filter change re-clamps the cursor; the detail follows it (closed when nothing matches). The grid is `sortCatalog(filterCatalog(...))`; the count is over all cards, tokens included.
+- `Phe` select: `Tất cả`, each faction from `/api/factions` in order, then `Không phe (đánh thuê)` (value `none`, `FACTIONLESS`): only cards without a faction, the mercenaries any deck may run.
 - `Sở hữu` select (`Tất cả` / `Đã có` / `Chưa có`, left column) filters by `GET /api/collection`. Tiles show `×N`; the detail shows `Đang có: N` / `Chưa có` per printing. When the collection fails to load, the select is disabled with the note `Không tải được bộ sưu tập` and no counts show.
 
 ## Shop
