@@ -94,6 +94,24 @@ describe("rulesLines", () => {
 		expect(rulesLines({ ...temple, environment: { atk: 2, def: 1 } }, KEYWORDS, FACTIONS)[0]).toBe("+2 ATK, +1 DEF cho mọi quái.");
 	});
 
+	it("names an environment's stance and own-side filters (CRD-011)", () => {
+		const castle: Card = {
+			id: "castle",
+			name: "Castle",
+			atk: 0,
+			def: 0,
+			type: "spell",
+			spell: "environment",
+			environment: { atk: 0, def: 2, stance: "defense", own_only: true },
+			text: "x",
+			effects: [{ trigger: "per_turn", text: "hồi 2 HP." }],
+		};
+		expect(rulesLines(castle, KEYWORDS, FACTIONS)[0]).toBe("+2 DEF cho quái Phòng thủ của bạn.");
+		expect(rulesLines({ ...castle, environment: { atk: 1, stance: "attack", faction: "lac_hong" } }, KEYWORDS, FACTIONS)[0]).toBe(
+			"+1 ATK cho quái Tấn công Phe Lạc Hồng.",
+		);
+	});
+
 	it("gives cost, self-destruct and effect lines in order", () => {
 		expect(rulesLines(full, KEYWORDS)).toEqual([
 			"Hiến tế (2) · Trả máu (3)",

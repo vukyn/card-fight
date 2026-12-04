@@ -277,6 +277,9 @@ type envYAML struct {
 	DEF             *int                 `yaml:"def"`
 	Faction         *string              `yaml:"faction"`
 	SacrificeWeight *sacrificeWeightYAML `yaml:"sacrifice_weight"`
+	// Stance and OwnOnly filter which units the aura reaches (CRD-011, Enchanted Castle).
+	Stance  *string `yaml:"stance"`
+	OwnOnly bool    `yaml:"own_only"`
 }
 
 // sacrificeWeightYAML is an environment's `sacrifice_weight: {id, weight}` (RUL-014).
@@ -1057,7 +1060,8 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		// An empty block (`environment: {}` or a bare key) on an environment with effects is the same
 		// as leaving it out: no aura (CRD-011). A block that sets only a faction or a sacrifice weight
 		// is still a mistake.
-		if c.Effects != nil && c.Environment.Faction == nil && c.Environment.SacrificeWeight == nil {
+		if c.Effects != nil && c.Environment.Faction == nil && c.Environment.SacrificeWeight == nil &&
+			c.Environment.Stance == nil && !c.Environment.OwnOnly {
 			return nil
 		}
 		return fmt.Errorf("%s: card %q environment needs atk and/or def", f, c.ID)
@@ -1081,6 +1085,15 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		}
 		card.Environment.Faction = faction
 	}
+	if st := c.Environment.Stance; st != nil {
+		switch engine.Stance(*st) {
+		case engine.StanceAttack, engine.StanceDefense:
+			card.Environment.Stance = engine.Stance(*st)
+		default:
+			return fmt.Errorf("%s: card %q environment.stance %q must be attack or defense", f, c.ID, *st)
+		}
+	}
+	card.Environment.OwnOnly = c.Environment.OwnOnly
 	if sw := c.Environment.SacrificeWeight; sw != nil {
 		id := strings.TrimSpace(sw.ID)
 		if id == "" {

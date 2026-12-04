@@ -217,18 +217,25 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 			total += b.ATK
 		}
 	}
-	for _, env := range g.envs {
-		if envReaches(env, u) {
+	for owner, env := range g.envs {
+		if envReaches(env, PlayerID(owner), p, u) {
 			total += env.Environment.ATK
 		}
 	}
 	return total
 }
 
-// envReaches reports whether the environment env gives its bonus to u: every unit, tokens
-// included, when it has no faction; otherwise a non-token monster of that faction.
-func envReaches(env *Card, u *Unit) bool {
+// envReaches reports whether the environment env, on owner's side, gives its bonus to u on p's
+// field: every unit, tokens included, when it has no faction; otherwise a non-token monster of that
+// faction. A stance filter keeps only units in that stance, own_only only owner's field (CRD-011).
+func envReaches(env *Card, owner, p PlayerID, u *Unit) bool {
 	if env == nil {
+		return false
+	}
+	if env.Environment.OwnOnly && owner != p {
+		return false
+	}
+	if env.Environment.Stance != "" && u.Stance != env.Environment.Stance {
 		return false
 	}
 	return env.Environment.Faction == "" || (Presence{Faction: env.Environment.Faction}).Matches(u.Card)
@@ -242,8 +249,8 @@ func (g *Game) envDEF(p PlayerID, slot int) int {
 		return 0
 	}
 	total := 0
-	for _, env := range g.envs {
-		if envReaches(env, u) {
+	for owner, env := range g.envs {
+		if envReaches(env, PlayerID(owner), p, u) {
 			total += env.Environment.DEF
 		}
 	}

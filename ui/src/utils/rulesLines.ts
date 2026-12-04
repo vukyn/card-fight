@@ -168,10 +168,16 @@ export function equipGrantLine(card: Card): string | undefined {
  */
 export function envBonusLine(card: Card, factions: Faction[] | undefined): string | undefined {
 	if (card.spell !== "environment" || !card.environment || !hasEffectBody(card)) return undefined;
-	const { atk, def, faction } = card.environment;
+	const { atk, def, faction, stance, own_only } = card.environment;
 	const stats = [atk ? `+${atk} ATK` : "", def ? `+${def} DEF` : ""].filter(Boolean);
 	if (stats.length === 0) return undefined;
-	return `${stats.join(", ")} cho ${faction ? `quái Phe ${factionLabel(faction, factions)}` : "mọi quái"}.`;
+	// CRD-011: a stance filter and an own-side filter narrow who gets it.
+	const words = [
+		stance === "defense" ? "Phòng thủ" : stance === "attack" ? "Tấn công" : "",
+		faction ? `Phe ${factionLabel(faction, factions)}` : "",
+		own_only ? "của bạn" : "",
+	].filter(Boolean);
+	return `${stats.join(", ")} cho ${words.length > 0 ? `quái ${words.join(" ")}` : "mọi quái"}.`;
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bay, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */

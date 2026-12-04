@@ -76,7 +76,7 @@ func TestFactionLoaded(t *testing.T) {
 		"straw_house_pig": "fairy_tale", "wood_house_pig": "fairy_tale", "dark_forest": "fairy_tale",
 		"fairy_godmother": "fairy_tale", "evil_queen": "fairy_tale", "cinderella": "fairy_tale", "prince_charming": "fairy_tale", // CRD-017
 		"sleeping_beauty": "fairy_tale", "snow_white": "fairy_tale", "frog_prince": "fairy_tale", "glass_slipper": "fairy_tale",
-		"poisoned_apple": "fairy_tale", "magic_mirror": "fairy_tale",
+		"poisoned_apple": "fairy_tale", "magic_mirror": "fairy_tale", "enchanted_castle": "fairy_tale", // CRD-011
 		"lac_long_quan": "lac_hong", // the card-level sacrifice weight (RUL-019)
 		// the Mực nước cards (RUL-020)
 		"thuy_tinh": "lac_hong", "son_tinh": "lac_hong", "tsunami": "lac_hong", "van_lang": "lac_hong", "lac_hau": "lac_hong",

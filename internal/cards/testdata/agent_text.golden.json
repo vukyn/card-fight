@@ -437,6 +437,12 @@
       "text": ""
     },
     {
+      "id": "enchanted_castle",
+      "name": "Enchanted Castle",
+      "effects": [],
+      "text": "Rose-thorn walls: your Defense monsters get +2 DEF."
+    },
+    {
       "id": "erlang_shen",
       "name": "Erlang Shen",
       "effects": [

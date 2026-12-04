@@ -1831,6 +1831,28 @@ cards:
         image: magic_mirror.webp
       - style: fullart
         image: magic_mirror.webp
+  # CRD-011, the last Cổ Tích card: an environment aura filtered by stance and to its owner's field.
+  - id: enchanted_castle
+    no: 89
+    name: Enchanted Castle
+    name_vi: Lâu Đài Phép
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: fairy_tale
+    environment:
+      def: 2
+      stance: defense
+      own_only: true
+    text: "Tường gai hoa hồng: quái Phòng thủ của bạn +2 DEF."
+    text_en: "Rose-thorn walls: your Defense monsters get +2 DEF."
+    printings:
+      - style: normal
+        image: enchanted_castle.webp
+      - style: foil
+        image: enchanted_castle.webp
+      - style: fullart
+        image: enchanted_castle.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.
