@@ -194,6 +194,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Log** (`describeEvent.ts`): "<card> của bạn / của Claude bị vô hiệu" and "… không còn mục tiêu", like the zone destroy line. "hết hạn" / upkeep lines unchanged.
 - **Guards:** `boardEffects.test.ts` (answering trap waits then flies on `effect` and `negate`; one-step trap flies once; negated environment with and without an old one), `describeEvent.test.ts` (owner in both lines), the `ChainStrip` `TwoLinks` story (one live region, newest link only).
 
+## `CRD-027`
+
+**Two shipped Cổ Tích decks, one per play style, with faction-less BAS cards as mercenaries.** Raised and closed 2026-12-05 on the owner's request ("build thêm các deck cho những phe đã thêm": Lạc Hồng had four, Tây Du three, Cổ Tích none). Each 30 cards, at most 3 copies, the limit list kept. Unmeasured in play.
+
+- **Rừng sâu** (`fairy_tale_forest`): Big Bad Wolf x2, Little Red Riding Hood x3, Huntsman x3, Grandmother x3, Straw / Wood / Brick House Pig x3 each, Dark Forest x2, Enchanted Castle, Brick Wall x3, Cursed Spindle x2; Wayfinding, Gust.
+- **Cung điện** (`fairy_tale_palace`): Fairy Godmother x2, Evil Queen, Cinderella x3, Prince Charming x2, Sleeping Beauty x2, Snow White x3, Frog Prince x3, Glass Slipper x2, Poisoned Apple x2, Magic Mirror x3, Enchanted Castle x2; Grave Calling, Wayfinding, Lucky Rummage, Guardian Veil, Gust.
+- **Builder calls.** Hiến tế copies: 2 in Rừng sâu (the Wolf, fed by Wolf Cubs and the pig chain), 5 in Cung điện on purpose (the princesses come free through Fairy Godmother and the Prince; Snow White's Dwarfs feed the costs). Prince Charming x2 only: Cinderella and Frog Prince fetch him from the deck. Grave Calling feeds the Prince's revive. No Battle Mage (`CRD-025`).
+- **Guard.** `TestShippedDataLoads` loads all thirteen shipped decks at 30 cards.
+
 ## `CRD-021`
 
 **Dark Knight is weaker: 7/4, −1/−1 on attack, 3 HP for the extra attack.** Raised 2026-12-01 by the owner ("cân bằng lại dark knight: khá mạnh"), closed 2026-12-04.
