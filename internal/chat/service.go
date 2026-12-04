@@ -188,21 +188,39 @@ func (s *Service) notable(m *match.Match, es []match.Entry) {
 		return
 	}
 	st.autoTurn = st.turn
-	s.startLocked(m, st, Trigger{Event: desc})
+	s.startLocked(m, st, Trigger{Event: desc, Turn: st.turn})
+}
+
+// atTurn is " ở lượt N", or nothing for an event without a turn.
+func atTurn(turn int) string {
+	if turn <= 0 {
+		return ""
+	}
+	return fmt.Sprintf(" ở lượt %d", turn)
 }
 
 // notableEvent picks the most notable thing in es: game over, then a destroyed unit,
-// then a hit of at least bigHit. Only public facts are used.
+// then a hit of at least bigHit. Only public facts are used. A destroy names the card,
+// its owner in the chat Claude's own person and the turn (AGT-021), so the comment is about
+// that event and not an older one among the recent lines.
 func notableEvent(m *match.Match, es []match.Entry) string {
 	var destroy, hit string
 	for _, e := range es {
 		switch {
 		case e.Type == engine.EvGameOver:
 			return "ván đấu vừa kết thúc"
-		case e.Type == engine.EvDestroy && destroy == "":
-			destroy = "quái của " + who(m, e.Player) + " bị phá"
+		case e.Type == engine.EvDestroy && destroy == "" && (e.Card == nil || !e.Card.IsSpell()):
+			owner := e.Player
+			if e.Foreign {
+				owner = 1 - e.Player // a foreign unit goes home to its owner (RUL-021)
+			}
+			name := "một quái"
+			if e.Card != nil {
+				name = "quái " + neutralise(e.Card.Name)
+			}
+			destroy = fmt.Sprintf("%s của %s bị phá%s", name, ownerOf(m, owner), atTurn(e.Turn))
 		case e.Type == engine.EvDamage && e.Amount >= bigHit && hit == "":
-			hit = fmt.Sprintf("%s mất %d HP", who(m, e.Player), e.Amount)
+			hit = fmt.Sprintf("%s mất %d HP%s", ownerOf(m, e.Player), e.Amount, atTurn(e.Turn))
 		}
 	}
 	if destroy != "" {
@@ -229,6 +247,12 @@ func (s *Service) run(m *match.Match, st *state, t Trigger) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// AGT-021: an event comment that lands after the turn moved on would read as news about
+	// the new turn; drop it. A reply to the player is still shown.
+	if reply != "" && t.Event != "" && t.Turn != 0 && m.Turn() != t.Turn {
+		log.Printf("chat %s: dropped a late comment on turn %d (now turn %d)", m.ID, t.Turn, m.Turn())
+		reply = ""
+	}
 	if reply != "" && st.ctx.Err() == nil && m.ChatEnabled() {
 		if _, err := m.AddChat("claude", reply); err != nil {
 			log.Printf("chat %s: %v", m.ID, err)

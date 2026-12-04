@@ -197,6 +197,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Pins moved.** Pool 137 -> 144, faction map, Big Bad Wolf in the sacrifice test, the agent-text golden (regenerated with the owner's approval for this card set; it only adds the cards, the token has no agent text), `make faction-docs`. The agent prompt gained one bullet and `TestPromptDeepForest`.
 - **Mutation check.** Changing the wolf to -1 DEF fails 3 wolf tests. The MCP no-leak test checks the quoted id `"huntsman"`, not the name, since Cô Bé's public text names The Huntsman.
 
+## `AGT-021`
+
+**The banter chat knows whose card is whose and comments on the event that triggered it, in its turn.** Raised 2026-12-04 by the owner ("phần chat claude bị lệch thông tin nghiêm trọng so với nhịp độ trận đấu") after `runs/20261204-001638`, closed the same day.
+
+- **What was wrong** (read in `internal/chat`, one match): the prompt calls the model "bạn (Claude)" while every event line reads "Claude …" in the third person, and it held no board, so the model guessed owners from card names ("bạn vẫn còn Tang Sanzang" to the player, whose card it was not). The event trigger was generic ("quái của Claude bị phá"), so the model picked any destroy among the last 20 lines; the reply landed seconds later, after the agent played on, stamped with the new turn.
+- **What shipped.**
+  - `BuildPrompt` states once that "Claude" is the model and "người chơi" its opponent, and adds a **Sân hiện tại** block from `View(human)`: each side's monsters (effective ATK/DEF, stance, a foreign unit's owner), environment and face-up Phép/Bẫy by name, face-down cards only counted (`sideLine`). Public facts only; the agent's hand and face-down cards never appear.
+  - `notableEvent` names the destroyed monster, its owner in the model's own person (`ownerOf`: "bạn (Claude)" / "người chơi"; a foreign unit counts for its owner) and the turn ("quái Ogre của bạn (Claude) bị phá ở lượt 7"); a big hit names the turn too. A spell's own destroy (an equip leaving) no longer counts as a monster destroyed.
+  - `Trigger.Turn`: `run` drops an event comment whose reply arrives after the engine turn moved on (logged); a reply to the player still shows.
+- **Not done:** the event lines stay in the third person ("Claude …"), explained by the new header line rather than rewritten (every `describeEvent` pin would move); unmeasured in play.
+- **Guards:** `TestChatPromptBoardByOwner`, `TestNotableEventNamesCardOwnerTurn`, `TestChatDropsLateEventComment` (`internal/chat/chat_test.go`); `TestChatPromptHasNoAgentHand` still holds.
+
 ## `CRD-022`
 
 **Each wedding gift has an effect of its own, so none is a dead card without Sơn Tinh / Thủy Tinh (Lua API v57).** Raised 2026-12-01 by the owner ("voi, gà, ngựa bổ sung thêm 1 hiệu ứng độc nhất mỗi lá, hiện tại 3 lá trùng nhau và khá vô dụng"), designed through the `card-design` skill and closed 2026-12-03.

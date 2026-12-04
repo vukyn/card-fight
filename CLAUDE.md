@@ -158,7 +158,8 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
   cwd `runs/<id>/chat/` holding only an empty `{"mcpServers":{}}` (if that dir cannot be prepared, calls are skipped,
   never run in the process cwd). No tools, no MCP server, no `--allowedTools`, no `--resume`, no session files; detached
   when its match is replaced; 30 s timeout, one call at a time, at most 3 replies per turn. Its prompt is built from the
-  human seat's `History` + the chat (player text framed as untrusted), never the agent's `View` or hand. **The playing
+  human seat's `History` + the chat (player text framed as untrusted) + both fields as the human's `View` shows them
+  (face-down cards only counted, `AGT-021`), never the agent's `View` or hand. **The playing
   agent never receives chat**: chat is not in entries, `History`, `View`, MCP results or `log.jsonl` (it goes to
   `runs/<id>/chat.jsonl`), and `agent`/`mcpserver` do not import `internal/chat` (`TestChatNeverReachesPlayingAgent`).
   Keep the chat sandbox at least as strict as the agent's.

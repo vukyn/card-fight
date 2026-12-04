@@ -162,7 +162,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-018` | done | The post-game review lost 10 games of merged lessons when its merge hit the 1500-word cap; the review prompt and the refusal now say to compress, never drop the old set, and `submit_lessons` refuses a text under 60% of the old word count (old file ≥ 500 words); closed 2026-12-01 |
 | `AGT-019` | done | The agent's lessons are split by scope: `general` (1200 words), `as-<deck>` and `vs-<faction>` (600 each); a match reads and rewrites only its three files, closed 2026-12-03 |
 | `AGT-020` | done | The MCP tool `search_lessons(query)` reads every lesson file and the game log `agent/lessons/games.md` (one line per finished game), in play and in the review, closed 2026-12-03 |
-| `AGT-021` | open | The banter chat confuses whose cards are whose and comments a turn or more late |
+| `AGT-021` | done | The banter chat's prompt now shows both fields by owner and says "Claude" is the model; an event trigger names the card, its owner and its turn, and a comment landing after the turn moved on is dropped, closed 2026-12-04; unmeasured in play |
 | `AGT-022` | done | The agent knows its own decklist: a "Your deck" prompt section (counts sorted by name, never order) and the read-only MCP tool `my_decklist`; its deck cards are masked like hand cards, closed 2026-12-04 |
 | `AGT-023` | done | The agent concedes a lost game: a certain loss, or a lost position that has lasted 2 of its turns (field emptied each opponent turn, HP at or below their damage, no card that changes it), checked at each turn start; prompt only, closed 2026-12-04 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
@@ -304,15 +304,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
 
-
-- [ ] `AGT-021` **The banter chat names the wrong owner for cards and comments on events a turn or more after they happened.**
-      Raised 2026-12-04 by the owner ("phần chat claude bị lệch thông tin nghiêm trọng so với nhịp độ trận đấu") after `runs/20261204-001638` (Tây Du `tay_du_pilgrims`, Claude, against Kén Rể `lac_hong_water`, human; lost turn 27). Read, not measured beyond this one match.
-      **The evidence** (`chat.jsonl`, 9 lines in 27 turns): "bạn vẫn còn Tang Sanzang và Hung King" (Tang Sanzang is Claude's), "tôi vẫn còn Hung King" twice (Hung King XVIII is the human's), "Tang Sanzang bị phá rồi" stamped turn 8 for a destroy on turn 7.
-      **Why (read in `internal/chat`):**
-      - `BuildPrompt` calls the model "bạn (Claude)" but `describeEvent` writes every line in the third person ("lượt 7 · Claude bị phá quái Tang Sanzang"), and the prompt holds no board state, so the model guesses each card's owner from its name.
-      - `notable` starts at most one event comment per turn (`autoTurn`) and none while a call is running (`busy`); the trigger is generic ("quái của Claude bị phá", no card), so the model picks any destroy among the last 20 lines, often an older one; the reply lands seconds later, after the agent has played on, and is stamped with the turn it arrives in.
-      **Proposed (not designed):** a "Sân hiện tại" block in the prompt (each side's field and environment, by owner); event lines in the model's own person ("bạn" / "người chơi"); the trigger names the card and its turn; drop a reply that arrives after the turn moved on.
-      → `internal/chat/prompt.go` (`BuildPrompt`, `describeEvent`), `internal/chat/service.go` (`notable`, `notableEvent`, `run`).
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, and there is no pity or duplicate rule.** Pack prices and the starter wallet were split off on 2026-11-26 and shipped as `COL-007`.
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned now that packs cost 100 (a match win, a daily grant); whether a torn pack whose open call failed has been paid for (`Buy` charges only on success today); pity rules (the duplicate cap and trading spare copies moved to `COL-008` on 2026-11-28); whether the agent has a collection. ⚠️ With a 1000 starter balance and no way to earn, an account that has spent it can no longer open packs: earning is the next piece.

@@ -16,11 +16,70 @@ const (
 )
 
 // Trigger is why the chat Claude is asked to speak: a player line (Player, with its
-// chat Seq) or a notable event (Event, a short description).
+// chat Seq) or a notable event (Event, a short description naming the card, its owner and
+// its turn; Turn is the engine turn it happened in, so a reply that lands after the turn
+// moved on is dropped, AGT-021).
 type Trigger struct {
 	Player string
 	Seq    int
 	Event  string
+	Turn   int
+}
+
+// ownerOf names a seat in the chat Claude's own person (AGT-021): it is "bạn (Claude)",
+// the human is "người chơi".
+func ownerOf(m *match.Match, p engine.PlayerID) string {
+	if p == m.Human {
+		return "người chơi"
+	}
+	return "bạn (Claude)"
+}
+
+// sideLine lists one side as the human sees it (AGT-021): each monster with its effective
+// ATK/DEF and stance (a unit owned by the other seat says so), the environment, the face-up
+// Phép/Bẫy cards by name and the face-down ones only as a count. Public facts only.
+func sideLine(m *match.Match, side engine.SideView, controller engine.PlayerID) string {
+	var parts []string
+	for _, u := range side.Field {
+		if u == nil {
+			continue
+		}
+		stance := "tấn công"
+		if u.Stance == engine.StanceDefense {
+			stance = "phòng thủ"
+		}
+		s := fmt.Sprintf("%s %d/%d (%s)", neutralise(u.Card.Name), u.Card.ATK+u.ATKBonus+u.ATKAura, u.Card.DEF+u.DEFBonus+u.DEFAura, stance)
+		if u.Foreign {
+			s += " (lá của " + ownerOf(m, 1-controller) + ")"
+		}
+		parts = append(parts, s)
+	}
+	monsters := "không có quái"
+	if len(parts) > 0 {
+		monsters = strings.Join(parts, ", ")
+	}
+	var spells []string
+	down := 0
+	for _, z := range side.Spells {
+		switch {
+		case z == nil:
+		case z.FaceDown:
+			down++
+		default:
+			spells = append(spells, neutralise(z.Card.Name))
+		}
+	}
+	line := "quái: " + monsters
+	if side.Env != nil {
+		line += "; môi trường: " + neutralise(side.Env.Name)
+	}
+	if len(spells) > 0 {
+		line += "; Phép/Bẫy ngửa: " + strings.Join(spells, ", ")
+	}
+	if down > 0 {
+		line += fmt.Sprintf("; %d lá úp", down)
+	}
+	return line
 }
 
 // neutralise keeps text on one line and makes it unable to open or close a frame tag.
@@ -224,6 +283,11 @@ func BuildPrompt(m *match.Match, t Trigger) string {
 	} else {
 		fmt.Fprintf(&b, "Tâm trạng của bạn: %s.\n", mood(claudeHP, playerHP))
 	}
+	// AGT-021: who owns which card, stated once, so the model never guesses an owner from a name.
+	b.WriteString("Trong các dòng dưới, \"Claude\" chính là bạn và \"người chơi\" là đối thủ của bạn. Chỉ nhắc một lá theo đúng chủ của nó ở khối Sân hiện tại; đừng đoán chủ từ tên lá.\n")
+	b.WriteString("\nSân hiện tại:\n")
+	fmt.Fprintf(&b, "- Sân của bạn (Claude): %s\n", sideLine(m, v.Opponent, m.Agent))
+	fmt.Fprintf(&b, "- Sân của người chơi: %s\n", sideLine(m, v.Me, m.Human))
 
 	var events []string
 	for _, e := range m.History(m.Human, 0) {
