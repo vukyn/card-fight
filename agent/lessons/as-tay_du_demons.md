@@ -1,0 +1,7 @@
+PLAYING tay_du_demons (Journey West demons; 1 win: vs Journey West, t10, opponent conceded, I took 0 damage).
+Deck: Red Boy x3 (4/1, Slay: 2 dmg), Shadow Assassin x2 (5/2 Recall), Princess Iron Fan x3 (3/3, once per turn Recall 1 opponent monster), Bull Demon King x2, White Bone Demon x3 (2/2, replaces itself when destroyed), Minor Demon x3, Golden & Silver Horn Kings, Iron Sword, Spider Web x3 (cancel attack + lock attacker), Purple-Gold Gourd x2, Flaming Mountains x2, Gust, Lucky Rummage, Wayfinding, Blood Resurrection, Eighty-One Tribulations.
+- Opening: keep Red Boy + Shadow Assassin hands. Summon Assassin turn 1 (5 ATK, no cost), Red Boy turn 3.
+- Shadow Assassin returns to hand after attacking, so don't equip it. Put Iron Sword on Red Boy (6 ATK, stays on field). Attack with Assassin first as a probe, then Red Boy. Re-summon Assassin each turn as the free 5-ATK direct hit (but this uses the turn's summon, so alternate with Fan when a blocker appears).
+- Princess Iron Fan: summon, activate (Main 1) to recall their only blocker/Taunt, then attack directly with everything. If their blocker has DEF below Red Boy ATK, killing it with Red Boy gives +2 Slay damage and is permanent.
+- Set Spider Web traps in Main 2 after attacking; they were never needed against a passive opponent, but hold them for aggressive ones.
+- Untested so far: Bull Demon King (needs sacrifice), Horn Kings, Gourd, Flaming Mountains; note their behaviour when drawn.
