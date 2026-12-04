@@ -409,6 +409,14 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Owner answers 2026-12-01.** One PR for the three; `agent/lessons.md` is not edited and the prompt states the new Defense rule and that it overrides older lessons; the redraw is simultaneous; the dialog has two buttons.
 - **Controller rulings.** Resolution is first player first whatever the answer order; the choice stays hidden until both have answered and the reasons are revealed after (the agent panel shows the placeholder `[Claude đang chọn đổi bài]` during the step, `entry_patch` / `agent_patch` after); `enginetest.Start` plays `keep` for both.
 - **Replay note.** A seed's RNG order changes from the first redraw on; the deal itself differs only in size.
+## `RUL-027`
+
+Recorded with `RUL-026` above (opening redraw).
+
+## `RUL-028`
+
+Recorded with `RUL-026` above (the four-card opening hand).
+
 ## `RUL-020`
 
 **One water level for the whole table, public, that cards raise and lower and that sends low-DEF monsters home when it rises; Thủy Tinh, Sơn Tinh, Sóng Thần, Văn Lang and Lạc Hầu ship with it (closed 2026-12-01).**
