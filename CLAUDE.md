@@ -180,11 +180,11 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
 - **Face-down cards**: nothing may let the other seat (view, event, MCP result, Lua) learn a face-down id or name before
   it fires or leaves the field, except an explicit, logged exposure (`EFX-063`). Details in `docs/mechanics.md`.
 - **The agent's own hidden cards are masked in what the human reads** (`AGT-010`, `AGT-012`..`AGT-015`, `AGT-017`).
-  The prompt asks the agent never to name its unplayed hand or face-down cards; the server enforces it:
+  The prompt asks the agent never to name its unplayed hand, deck or face-down cards; the server enforces it:
   `match.(*Match).MaskHidden` replaces, while the game is not over, every hidden name of the agent with `[lá ẩn]`
-  (`match.HiddenMark`). Hidden = the agent's hand and face-down Phép/Bẫy minus every name public on the table. Masked =
-  each full name and id as a whole token (case-insensitive), each distinctive name word (3+ letters, not part of a
-  public name, not in `genericNameWords`), and the full `name_vi` (diacritic- and case-insensitive, via
+  (`match.HiddenMark`). Hidden = the agent's hand, its deck (`AGT-022`) and face-down Phép/Bẫy minus every name public
+  on the table. Masked = each full name and id as a whole token (case-insensitive), each distinctive name word (3+
+  letters, not part of a public name, not in `genericNameWords`), and the full `name_vi` (diacritic- and case-insensitive, via
   `Match.SetNamesVI`). `playLocked` stores each `play` reason masked against the state **after** the action (a card set
   by `set:` stays masked even when a copy is public); WS entries, the human's `History`, `log.jsonl` and the chat prompt
   read it masked, the agent's own seat reads it raw (`Entry.raw`, `seatReason`). `Launcher.pump` publishes every stream
@@ -220,6 +220,10 @@ prompt; the agent calls `submit_lessons` once with `general`, `as_deck`, `vs_fac
 - The read-only MCP tool `search_lessons(query)` (`internal/mcpserver/search_lessons.go`, any time, play or review) lists
   the lesson files, returns one by name, or the lines containing a word, at most 40 lines / 8 KiB. It reads **only** the
   lesson files and the game log, never a log of a match or anything hidden.
+- The read-only MCP tool `my_decklist` (`internal/mcpserver/my_decklist.go`, any time; `AGT-022`) and the prompt's
+  "Your deck" section give the agent its **own** deck: the list as the match started (`Match.AgentStartDeck`, fixed at
+  `match.New`) and, in the tool, what the deck holds now, as counts sorted by name then id (`Game.DeckContents`), never
+  the deck order and never the opponent's deck.
 
 **Deterministic shuffle.** `internal/engine/game.go` seeds `math/rand/v2` PCG from the match seed on purpose: a seed
 reproduces a match, and tests pick seeds for a known first player. It is not a security token; do not switch it to

@@ -111,6 +111,18 @@ func lessonsText(agentDir string, sc match.LessonScopes) (string, error) {
 	return strings.Join(parts, "\n\n"), nil
 }
 
+// decklistText is the prompt's deck list (AGT-022): one "- <count> × <name> (`<id>`)" line per
+// distinct card, in the order given (sorted by name then id, never the deck order), and the total.
+func decklistText(ls []match.DeckLine) (string, int) {
+	lines := make([]string, len(ls))
+	total := 0
+	for i, l := range ls {
+		lines[i] = "- " + strconv.Itoa(l.Count) + " × " + l.Name + " (`" + l.ID + "`)"
+		total += l.Count
+	}
+	return strings.Join(lines, "\n"), total
+}
+
 // PrepareWorkdir creates <RunDir>/agent containing only CLAUDE.md (template + strategy +
 // lessons) and .mcp.json pointing at ServerURL/mcp/<matchID>. It returns the directory.
 func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
@@ -135,12 +147,14 @@ func PrepareWorkdir(cfg Config, m *match.Match) (string, error) {
 	for i := range slotIDs {
 		slotIDs[i] = strconv.Itoa(i)
 	}
+	deck, deckTotal := decklistText(m.AgentStartDeck())
 	var buf bytes.Buffer
 	if err := claudeTmpl.Execute(&buf, map[string]any{
 		"Seat": int(m.Agent), "Opponent": int(m.Human), "Strategy": strategy, "Lessons": lessons,
 		"Keywords": cards.LiveKeywords(), "Factions": engine.Factions, "StartHP": m.MaxHP(),
 		"Rules": rules, "SlotIDs": strings.Join(slotIDs, ", "),
 		"TurnSeconds": int(m.AgentTurnTimeout() / time.Second),
+		"Decklist":    deck, "DeckTotal": deckTotal,
 	}); err != nil {
 		return "", err
 	}

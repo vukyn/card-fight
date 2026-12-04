@@ -35,8 +35,8 @@ const minMaskedWord = 3
 
 var nameWord = regexp.MustCompile(`\p{L}+`)
 
-// MaskHidden replaces, in text the human will read, the agent's hidden cards (its hand and its
-// face-down Phép/Bẫy cards) with HiddenMark: their full names, their ids and their distinctive
+// MaskHidden replaces, in text the human will read, the agent's hidden cards (its hand, its deck
+// and its face-down Phép/Bẫy cards) with HiddenMark: their full names, their ids and their distinctive
 // name words, case-insensitive. A name or id the human can already see on the table is kept,
 // and after game over the text is returned unchanged.
 func (m *Match) MaskHidden(text string) string {
@@ -56,6 +56,7 @@ func (m *Match) maskLocked(text string, forced ...engine.Card) string {
 		return text
 	}
 	hidden, public := hiddenAndPublic(v)
+	hidden = append(hidden, m.g.DeckContents(m.Agent)...)
 	return maskCards(text, hidden, public, forced, m.namesVI)
 }
 
@@ -507,6 +508,9 @@ func (m *Match) currentMaskLocked() func(text string, forced []engine.Card) stri
 	for _, c := range hidden {
 		hiddenIDs[c.ID] = true
 	}
+	// The deck is hidden too (AGT-022), but a deck copy does not keep a set card forced: once
+	// the set card leaves the field its name reads like any public name.
+	hidden = append(hidden, m.g.DeckContents(m.Agent)...)
 	// One masker per distinct set of still-forced cards: patterns compile once per pass, not per
 	// text (AGT-015).
 	maskers := map[string]*masker{}

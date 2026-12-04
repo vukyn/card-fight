@@ -141,6 +141,8 @@ type Match struct {
 	namesVI map[string]string // id -> Vietnamese name, masked like the English one (SetNamesVI)
 	scopes  LessonScopes      // which lesson files this match reads and writes (AGT-019)
 
+	startDeck []DeckLine // the agent's deck as the match started (AGT-022); fixed after New
+
 	mcpToken string // per-match secret the agent sends on /mcp/{id}; never logged
 
 	chat      []ChatLine
@@ -324,6 +326,7 @@ func New(id string, g *engine.Game, human engine.PlayerID, runDir string) (*Matc
 		chatState: ChatStatus{On: true},
 		afterFunc: func(d time.Duration, f func()) stopper { return time.AfterFunc(d, f) }, now: time.Now, logger: slog.Default(),
 	}
+	m.startDeck = startDeckOf(g, m.Agent)
 	for _, e := range g.Log() {
 		m.entries = append(m.entries, Entry{Event: e})
 	}

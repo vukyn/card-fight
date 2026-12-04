@@ -181,12 +181,12 @@ func TestToolsListed(t *testing.T) {
 	for _, tl := range res.Tools {
 		got[tl.Name] = true
 	}
-	for _, n := range []string{"wait_for_my_turn", "get_state", "legal_actions", "play", "get_history", "submit_lessons", "search_lessons"} {
+	for _, n := range []string{"wait_for_my_turn", "get_state", "legal_actions", "play", "get_history", "submit_lessons", "search_lessons", "my_decklist"} {
 		if !got[n] {
 			t.Errorf("missing tool %s", n)
 		}
 	}
-	if len(got) != 7 {
+	if len(got) != 8 {
 		t.Errorf("tools = %v", got)
 	}
 }

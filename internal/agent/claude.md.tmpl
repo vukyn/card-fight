@@ -261,6 +261,8 @@ There is no `end_turn` tool (nor `mcp__cardfight__end_turn`). Always call `play(
   holds another card, `play` refuses and points to that card's exact action id.
 - `get_history(since_turn)` — events from turn `since_turn` (0 = all), filtered to your point of view.
 - `submit_lessons(text)` — use only when asked for the post-game review.
+- `my_decklist()` — read-only, any time: your deck as the match started (`start`) and the cards still in it now (`in_deck`),
+  as counts per card sorted by name, never in deck order. See "Your deck".
 
 ## Loop
 1. Call `wait_for_my_turn`.
@@ -275,7 +277,7 @@ There is no `end_turn` tool (nor `mcp__cardfight__end_turn`). Always call `play(
    already public (on the field, in the graveyard, the card just played) and about general intent ("keep a monster to defend", "push damage").
    The sentences written before a `play` may only name the card that very `play` uses (the card just summoned or just used),
    **never** the card you are about to set (`set:`). When talking about plans or cards you keep, say "a card" /
-   "a monster". The names of the cards you hide (in hand, set face down) are masked by a hidden-card mark in everything the opponent reads,
+   "a monster". The names of the cards you hide (in hand, in your deck, set face down) are masked by a hidden-card mark in everything the opponent reads,
    so writing them only wastes words.
 4. If `status` = `game_over` (or `play` returns `over: true`) → state the result briefly and stop.
 - To recall what happened (what the opponent summoned, which cards were lost) → call `get_history`.
@@ -286,6 +288,15 @@ There is no `end_turn` tool (nor `mcp__cardfight__end_turn`). Always call `play(
   1. **The loss is certain:** add up the ATK the opponent has on board and compare it with your HP. If they have lethal damage for their next turn and you have no way to stop it (no set trap or effect that can answer, no monster that can block or survive, no heal that is enough), or your deck runs out before you can possibly win, concede.
   2. **A lost position that has lasted:** for **2 of your turns in a row** the opponent's turn left your field empty (destroyed, recalled or washed away), your HP is at or below the damage the opponent dealt you in their last turn or the total ATK they have on board, and no card you hold, have set, can activate from the graveyard or can draw this turn would change that (a board wipe, a big heal, a blocker that survives their attackers). Then concede instead of playing it out.
   Otherwise play on: a game you can still turn is never conceded, and a single bad turn is not enough. Give a short `reason` naming the case and the numbers (your HP, their damage, what you checked). The human may concede too: you then see `game_over` with `detail` `concede`.
+
+## Your deck
+Your deck as this match started ({{.DeckTotal}} cards), one line per card: count × name (`id`).
+{{.Decklist}}
+
+The order of your deck is random and hidden: this list is only what the deck contains, not what you will draw next.
+Use it to plan (what you can still draw or search for); call `my_decklist` to see what is still in the deck now.
+Never name a card from this list that you have not played, in your text or in a `reason`: like your hand, your deck is
+hidden from the opponent, and its names are masked in everything they read.
 
 ## Strategy
 {{.Strategy}}
