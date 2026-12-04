@@ -596,8 +596,8 @@ spent. A negated trap applies nothing.
 - `attack_needs: {name | contains | faction}` (`EFX-072`; Hiện diện's parser and matcher; `Card.AttackNeeds`):
   while no **other** own unit matches (a token counts by name), `attackActions` lists no attack for it
   (`attackAsleep`); stance changes and activations stay legal; read live. Views carry `attack_asleep`. UI: "Đang
-  ngủ" pill (`CounterPills` `asleep`, `counter.asleep`), chip "Chỉ tấn công khi có X trên sân của bạn". No shipped
-  card yet (Sleeping Beauty, `CRD-017`).
+  ngủ" pill (`CounterPills` `asleep`, `counter.asleep`), chip "Chỉ tấn công khi có X trên sân của bạn". Card:
+  Sleeping Beauty (MYT 83, `attack_needs: { name: "Prince Charming" }`, `CRD-017`).
 - Exposed face-down cards (`EFX-063`): visible to the opponent when its zone is `Shown` (`SpellSlot.Shown`, kept
   until the card leaves its zone) or while its side's field holds a unit with `exposes_sets: true`
   (`Card.ExposesSets`, read live; the controller's side). `Game.setVisible(p, z)` is the one check: `Game.side` gives

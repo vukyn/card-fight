@@ -40,3 +40,15 @@ func TestEquipBonusRejected(t *testing.T) {
 		}
 	}
 }
+
+// CRD-017 (owner 2026-12-04): an equip with Undying and no base ATK may still carry a name bonus
+// (Glass Slipper: Undying (1), +3 ATK on Cinderella).
+func TestEquipBonusWithoutBaseATK(t *testing.T) {
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("equip", "    equip: {undying: 1, bonus: {name: Cinderella, atk: 3}}\n", textLine)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pool["x"].Equip; got.ATK != 0 || got.Undying != 1 || got.Bonus == nil || got.Bonus.ATK != 3 {
+		t.Fatalf("equip = %+v", got)
+	}
+}

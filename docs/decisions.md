@@ -2045,6 +2045,16 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **The list** stays in `docs/factions/lac_hong.md` (generated rows, the counts and the owner's approval); its "planned" tables were removed once empty.
 - **Decks.** One shipped deck per play style, `CRD-020`.
 
+## `CRD-017`
+
+**The Cổ Tích cards today's engine can build have shipped: Rừng sâu, then the palace.** Raised 2026-11-30 out of `CRD-011`; Rừng sâu (MYT 72-78, Wolf Cub token) shipped earlier on 2026-12-04, the palace closed it the same day (spec `docs/superpowers/specs/2026-12-04-palace-cards-design.md`). No engine change.
+
+- **The palace (MYT 79-88, Phe `fairy_tale`, art on every printing, records in `data/cards/art/`):** Fairy Godmother (legendary 2/6, Hiến tế 1; Mỗi lượt a private step over the hand's Cinderella / Snow White / Sleeping Beauty), Evil Queen (legendary 5/6, Hiến tế 2; Mỗi lượt, HP above 2: `cost` pays 2, then 3 damage), Cinderella (epic 3/4; Khi được Triệu hồi thường a private `hand` / `deck` step for Prince Charming), Prince Charming (rare 4/4; Mỗi lượt, gate a free slot and a sleeper in the graveyard: a public pick revives Sleeping Beauty or Snow White), Sleeping Beauty (epic 6/6, Hiến tế 1, `attack_needs: { name: "Prince Charming" }`), Snow White (rare 2/4; a `dwarf_token` 1/1 in Phòng thủ on every empty own slot), Frog Prince (common 1/1; Mỗi lượt the Cinderella step, then `sacrifice_self` and the Prince), Glass Slipper (rare equip, Phe Cổ Tích only: Bất tử 1, `bonus` +3 ATK on Cinderella), Poisoned Apple (rare trap: destroys the attacker while the Evil Queen is on its owner's field) and Magic Mirror (rare trap: −1 ATK to the attacker per own Phe Cổ Tích monster, tokens not counted, at most −9).
+- **Owner decisions.** The card list and effects (2026-11-30); Glass Slipper ships with its +3 now (2026-12-04, option (a): the loader already accepts a name bonus on an equip with Undying and no base ATK, pinned by `TestEquipBonusWithoutBaseATK`).
+- **Builder calls.** Sleeping Beauty joins the wave (two card texts name it); the Dwarfs go in Phòng thủ with no slot step; private steps open whenever a slot is free, even with nothing to pick.
+- **Art.** Gemini refused the first prompts for Cinderella, Prince Charming and Snow White ("interests of third-party content providers"); the shipped prompts drop the tale names and film-like details (see each record).
+- **Guards.** `internal/effects/palace_test.go` (incl. `TestSnowWhiteDwarfsInGame`), `TestEquipBonusWithoutBaseATK`, `TestPromptPalace`, the pool / faction / price pins, the agent-text golden (+100 lines, additions only).
+
 ## `AGT-020`
 
 **The agent can look up every lesson file and a log of its past games with `search_lessons`.** Raised 2026-12-03 out of `AGT-019`, built and closed the same day (spec `docs/superpowers/specs/2026-12-03-search-lessons-design.md`, plan `docs/superpowers/plans/2026-12-03-search-lessons.md`).

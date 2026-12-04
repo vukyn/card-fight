@@ -1636,6 +1636,201 @@ cards:
         image: dark_forest.webp
       - style: fullart
         image: dark_forest.webp
+  # CRD-017 (CRD-011 section 2, Cung điện và lời nguyền): the princesses, the Prince, the Evil Queen and her
+  # traps; art 2026-12-04, records in data/cards/art/.
+  - id: fairy_godmother
+    no: 79
+    name: Fairy Godmother
+    name_vi: Bà Tiên Đỡ Đầu
+    atk: 2
+    def: 6
+    rarity: legendary
+    faction: fairy_tale
+    cost: { sacrifice: 1 }
+    effects:
+      script: fairy_godmother.lua
+      list:
+        - trigger: per_turn
+          text: "Triệu hồi ĐB 1 {card:cinderella}, {card:snow_white} hoặc {card:sleeping_beauty} từ tay."
+          text_en: "Special Summon 1 {card:cinderella}, {card:snow_white} or {card:sleeping_beauty} from your hand."
+    printings:
+      - style: normal
+        image: fairy_godmother.webp
+      - style: foil
+        image: fairy_godmother.webp
+      - style: fullart
+        image: fairy_godmother.webp
+  - id: evil_queen
+    no: 80
+    name: Evil Queen
+    name_vi: Hoàng Hậu Độc Ác
+    atk: 5
+    def: 6
+    rarity: legendary
+    faction: fairy_tale
+    cost: { sacrifice: 2 }
+    effects:
+      script: evil_queen.lua
+      list:
+        - trigger: per_turn
+          text: "trả 2 HP: đối thủ mất 3 HP."
+          text_en: "pay 2 HP: the opponent loses 3 HP."
+    printings:
+      - style: normal
+        image: evil_queen.webp
+      - style: foil
+        image: evil_queen.webp
+      - style: fullart
+        image: evil_queen.webp
+  - id: cinderella
+    no: 81
+    name: Cinderella
+    name_vi: Lọ Lem
+    atk: 3
+    def: 4
+    rarity: epic
+    faction: fairy_tale
+    effects:
+      script: cinderella.lua
+      list:
+        - trigger: summoned
+          text: "Triệu hồi ĐB {card:prince_charming} từ tay hoặc deck."
+          text_en: "Special Summon {card:prince_charming} from your hand or deck."
+    printings:
+      - style: normal
+        image: cinderella.webp
+      - style: foil
+        image: cinderella.webp
+  - id: prince_charming
+    no: 82
+    name: Prince Charming
+    name_vi: Hoàng Tử
+    atk: 4
+    def: 4
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: prince_charming.lua
+      list:
+        - trigger: per_turn
+          text: "Triệu hồi ĐB {card:sleeping_beauty} hoặc {card:snow_white} từ mộ của bạn."
+          text_en: "Special Summon {card:sleeping_beauty} or {card:snow_white} from your graveyard."
+    printings:
+      - style: normal
+        image: prince_charming.webp
+      - style: foil
+        image: prince_charming.webp
+  - id: sleeping_beauty
+    no: 83
+    name: Sleeping Beauty
+    name_vi: Người Đẹp Ngủ Trong Rừng
+    atk: 6
+    def: 6
+    rarity: epic
+    faction: fairy_tale
+    cost: { sacrifice: 1 }
+    attack_needs: { name: "Prince Charming" }
+    printings:
+      - style: normal
+        image: sleeping_beauty.webp
+      - style: foil
+        image: sleeping_beauty.webp
+  - id: snow_white
+    no: 84
+    name: Snow White
+    name_vi: Bạch Tuyết
+    atk: 2
+    def: 4
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: snow_white.lua
+      list:
+        - trigger: summoned
+          text: "đặt 1 token {card:dwarf_token} ở thế Phòng thủ vào mỗi ô trống của bạn."
+          text_en: "place 1 {card:dwarf_token} token in defense stance on each of your empty slots."
+    printings:
+      - style: normal
+        image: snow_white.webp
+      - style: foil
+        image: snow_white.webp
+  - id: frog_prince
+    no: 85
+    name: Frog Prince
+    name_vi: Hoàng Tử Ếch
+    atk: 1
+    def: 1
+    rarity: common
+    faction: fairy_tale
+    effects:
+      script: frog_prince.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế lá này, Triệu hồi ĐB {card:prince_charming} từ tay hoặc deck."
+          text_en: "sacrifice this card, then Special Summon {card:prince_charming} from your hand or deck."
+    printings:
+      - style: normal
+        image: frog_prince.webp
+      - style: foil
+        image: frog_prince.webp
+  - id: glass_slipper
+    no: 86
+    name: Glass Slipper
+    name_vi: Giày Thuỷ Tinh
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: fairy_tale
+    equip: { faction: fairy_tale, undying: 1, bonus: { name: "Cinderella", atk: 3 } }
+    text: "Chỉ gắn cho quái Phe Cổ Tích: Bất tử (1); gắn cho {card:cinderella} thì thêm +3 ATK."
+    text_en: "Equip only to a Fairy Tale monster: Undying (1); on {card:cinderella}, also +3 ATK."
+    printings:
+      - style: normal
+        image: glass_slipper.webp
+      - style: foil
+        image: glass_slipper.webp
+      - style: fullart
+        image: glass_slipper.webp
+  - id: poisoned_apple
+    no: 87
+    name: Poisoned Apple
+    name_vi: Táo Độc
+    type: trap
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: poisoned_apple.lua
+      list:
+        - trigger: attacked
+          text: "nếu {card:evil_queen} của bạn trên sân, phá huỷ quái tấn công."
+          text_en: "if your {card:evil_queen} is on the field, destroy the attacking monster."
+    printings:
+      - style: normal
+        image: poisoned_apple.webp
+      - style: foil
+        image: poisoned_apple.webp
+      - style: fullart
+        image: poisoned_apple.webp
+  - id: magic_mirror
+    no: 88
+    name: Magic Mirror
+    name_vi: Gương Thần
+    type: trap
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: magic_mirror.lua
+      list:
+        - trigger: attacked
+          text: "quái tấn công −1 ATK cho mỗi quái Phe Cổ Tích của bạn trên sân."
+          text_en: "the attacking monster gets −1 ATK for each Fairy Tale monster on your field."
+    printings:
+      - style: normal
+        image: magic_mirror.webp
+      - style: foil
+        image: magic_mirror.webp
+      - style: fullart
+        image: magic_mirror.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.
@@ -1713,3 +1908,14 @@ tokens:
         image: wolf_cub_token.webp
       - style: fullart
         image: wolf_cub_token.webp
+  # Snow White's Dwarf (CRD-017); art 2026-12-04, record in data/cards/art/dwarf_token.md.
+  - id: dwarf_token
+    name: Dwarf
+    name_vi: Chú Lùn
+    atk: 1
+    def: 1
+    printings:
+      - style: normal
+        image: dwarf_token.webp
+      - style: fullart
+        image: dwarf_token.webp

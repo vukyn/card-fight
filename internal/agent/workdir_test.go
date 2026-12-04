@@ -1646,6 +1646,21 @@ func TestPromptHungTemple(t *testing.T) {
 	}
 }
 
+// TestPromptPalace (CRD-017): the agent learns the palace cards' steps and the two traps' conditions.
+func TestPromptPalace(t *testing.T) {
+	m := newTestMatch(t, "m-palace")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"Fairy Godmother", "Evil Queen", "Cinderella", "Prince Charming", "Sleeping Beauty", "Snow White", "Dwarf", "Frog Prince", "Glass Slipper", "Poisoned Apple", "Magic Mirror"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptDeepForest: the agent learns the Deep Forest private steps, Dark Forest and the battle mods.
 func TestPromptDeepForest(t *testing.T) {
 	m := newTestMatch(t, "m-deep-forest")
