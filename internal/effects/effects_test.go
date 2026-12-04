@@ -20,18 +20,19 @@ const goblinText = "draw 1 card."
 // recAPI records every Draw call and draws nothing, counts offers and reports free as
 // every player's empty slots.
 type recAPI struct {
-	stealCard *engine.Card // TakeRandomOppHand's answer (RUL-021); nil = an empty hand
-	stolen    int          // TakeRandomOppHand calls that took a card
-	placed    []string     // every short-form placement (WEB-023): "card:<zone>:<id>:<stance>", "self:<stance>", "token:<id>:<stance>"
-	placeErr  error        // answer of the Place* calls
-	calls     [][2]int
-	offers    int
-	offered   []offerRec // every Offer call
-	step      string
-	private   bool
-	hand      []engine.Card
-	free      []int
-	atk       []int
+	stealCard  *engine.Card // TakeRandomOppHand's answer (RUL-021); nil = an empty hand
+	stolen     int          // TakeRandomOppHand calls that took a card
+	tokenCalls []string     // every long-form SummonToken: "<player>:<slot>:<stance>:<id>"
+	placed     []string     // every short-form placement (WEB-023): "card:<zone>:<id>:<stance>", "self:<stance>", "token:<id>:<stance>"
+	placeErr   error        // answer of the Place* calls
+	calls      [][2]int
+	offers     int
+	offered    []offerRec // every Offer call
+	step       string
+	private    bool
+	hand       []engine.Card
+	free       []int
+	atk        []int
 
 	def                []int    // AddDEF calls
 	defErr             error    // AddDEF's error
@@ -239,7 +240,10 @@ func (a *recAPI) HandCount() int { return len(a.hand) }
 
 func (a *recAPI) FreeSlots(engine.PlayerID) []int { return a.free }
 
-func (a *recAPI) SummonToken(engine.PlayerID, int, engine.Stance, engine.Card) error { return nil }
+func (a *recAPI) SummonToken(p engine.PlayerID, slot int, stance engine.Stance, c engine.Card) error {
+	a.tokenCalls = append(a.tokenCalls, fmt.Sprintf("%d:%d:%s:%s", p, slot, stance, c.ID))
+	return nil
+}
 
 func (a *recAPI) HasCard(zone engine.Zone, id string) bool { return a.has[string(zone)+":"+id] }
 

@@ -216,6 +216,17 @@
       "text": ""
     },
     {
+      "id": "cinderella",
+      "name": "Cinderella",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "Special Summon Prince Charming from your hand or deck."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "coconut_boy",
       "name": "Coconut Boy",
       "effects": [
@@ -441,6 +452,28 @@
       "text": ""
     },
     {
+      "id": "evil_queen",
+      "name": "Evil Queen",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "pay 2 HP: the opponent loses 3 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "fairy_godmother",
+      "name": "Fairy Godmother",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Special Summon 1 Cinderella, Snow White or Sleeping Beauty from your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "fiery_golden_eyes",
       "name": "Fiery Golden Eyes",
       "effects": [
@@ -566,6 +599,23 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "frog_prince",
+      "name": "Frog Prince",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "sacrifice this card, then Special Summon Prince Charming from your hand or deck."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "glass_slipper",
+      "name": "Glass Slipper",
+      "effects": [],
+      "text": "Equip only to a Fairy Tale monster: Undying (1); on Cinderella, also +3 ATK."
     },
     {
       "id": "goblin_axe",
@@ -1009,6 +1059,17 @@
       "text": ""
     },
     {
+      "id": "magic_mirror",
+      "name": "Magic Mirror",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "the attacking monster gets −1 ATK for each Fairy Tale monster on your field."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "mai_an_tiem",
       "name": "Mai An Tiem",
       "effects": [
@@ -1130,6 +1191,28 @@
       "id": "phoenix_warrior",
       "name": "Phoenix Warrior",
       "effects": [],
+      "text": ""
+    },
+    {
+      "id": "poisoned_apple",
+      "name": "Poisoned Apple",
+      "effects": [
+        {
+          "trigger": "attacked",
+          "text": "if your Evil Queen is on the field, destroy the attacking monster."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "prince_charming",
+      "name": "Prince Charming",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Special Summon Sleeping Beauty or Snow White from your graveyard."
+        }
+      ],
       "text": ""
     },
     {
@@ -1255,12 +1338,29 @@
       "text": ""
     },
     {
+      "id": "sleeping_beauty",
+      "name": "Sleeping Beauty",
+      "effects": [],
+      "text": ""
+    },
+    {
       "id": "slime",
       "name": "Slime",
       "effects": [
         {
           "trigger": "destroyed",
           "text": "you may Special Summon 1 Baby Slime (ATK 1 / DEF 1)."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "snow_white",
+      "name": "Snow White",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "place 1 Dwarf token in defense stance on each of your empty slots."
         }
       ],
       "text": ""

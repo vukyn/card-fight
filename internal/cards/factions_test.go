@@ -74,6 +74,9 @@ func TestFactionLoaded(t *testing.T) {
 		// the Rừng sâu cards (CRD-011)
 		"big_bad_wolf": "fairy_tale", "little_red_riding_hood": "fairy_tale", "huntsman": "fairy_tale", "grandmother": "fairy_tale",
 		"straw_house_pig": "fairy_tale", "wood_house_pig": "fairy_tale", "dark_forest": "fairy_tale",
+		"fairy_godmother": "fairy_tale", "evil_queen": "fairy_tale", "cinderella": "fairy_tale", "prince_charming": "fairy_tale", // CRD-017
+		"sleeping_beauty": "fairy_tale", "snow_white": "fairy_tale", "frog_prince": "fairy_tale", "glass_slipper": "fairy_tale",
+		"poisoned_apple": "fairy_tale", "magic_mirror": "fairy_tale",
 		"lac_long_quan": "lac_hong", // the card-level sacrifice weight (RUL-019)
 		// the Mực nước cards (RUL-020)
 		"thuy_tinh": "lac_hong", "son_tinh": "lac_hong", "tsunami": "lac_hong", "van_lang": "lac_hong", "lac_hau": "lac_hong",

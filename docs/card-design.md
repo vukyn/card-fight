@@ -102,7 +102,7 @@ first: those are where repeats were found.
 | mechanic | card | faction | status |
 | --- | --- | --- | --- |
 | −ATK, fixed, on a condition | Ancient Oath (−3 when the target is Phe Rồng) | Rồng | shipped |
-| −ATK scaling with your faction's monsters | Magic Mirror / Gương Thần | Cổ Tích | planned `CRD-011` |
+| −ATK scaling with your faction's monsters | Magic Mirror / Gương Thần | Cổ Tích | shipped (`CRD-017`, MYT 88) |
 | target +DEF in the battle, cancel when a named card is the target | Rising Mountain / Núi Dâng | Lạc Hồng | shipped (`EFX-059`) |
 | redirect to a faction monster | Knight's Challenge | Hiệp sĩ | shipped |
 | redirect to a named monster (also on a direct attack) | Flowing Sand River / Lưu Sa Hà (to Sa Tăng) | Tây Du | shipped (`CRD-016`) |
@@ -111,7 +111,7 @@ first: those are where repeats were found.
 | cancel + lock the attacker through its owner's next turn | Spider Web / Tơ Nhện | Tây Du | shipped (`EFX-070`) |
 | cancel for a faction target (+ a token on a named target) | 72 Transformations / 72 Phép Thần Thông | Tây Du | cancel shipped (`CRD-016`), the Monkey Clone token on a Sun Wukong target shipped (`EFX-070`) |
 | cancel a direct attack (+ destroy a Bay attacker) | Heaven's Net / Thiên La Địa Võng | Tây Du | shipped (`CRD-016`) |
-| destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | planned `CRD-011` |
+| destroy the attacker while a named card is on your field | Poisoned Apple / Táo Độc (Evil Queen) | Cổ Tích | shipped (`CRD-017`, MYT 87) |
 | Thu hồi the attacker to its owner's deck (`attacker = "deck"`, + `draw = 1` with a named card on your field) | Purple-Gold Gourd / Bình Hồ Lô | Tây Du | shipped (`EFX-073`; the draw clause matches Golden & Silver Horn Kings since `EFX-058`) |
 | when your monster dies in battle, destroy its killer (trap on an own battle destroy, window before Bị phá) | Promise / Lời Hẹn Ước | Lạc Hồng | shipped (`EFX-064`) |
 | a trap destroys a monster by effect (`destroy = "killer"` / `"attacker"`; Arcane Ward keeps it) | Promise (killer); Poisoned Apple and Heaven's Net (attacker) | Lạc Hồng; Cổ Tích; Tây Du | shipped (`EFX-064`; Heaven's Net `CRD-016`), Poisoned Apple planned |
@@ -151,7 +151,7 @@ should not copy it.
 | --- | --- | --- | --- |
 | +ATK | Iron Sword, Goblin Axe (faction) | —, Goblin | shipped |
 | grants Khiêu khích | Knight's Shield | Hiệp sĩ | shipped |
-| grants Bất tử | Dragon Scale Armor; Glass Slipper / Giày Thuỷ Tinh (+3 ATK on Lọ Lem) | Rồng; Cổ Tích | shipped; planned `CRD-011` |
+| grants Bất tử | Dragon Scale Armor; Glass Slipper / Giày Thuỷ Tinh (+3 ATK on Lọ Lem) | Rồng; Cổ Tích | shipped; shipped (`CRD-017`, MYT 86) |
 | immune to effect destroys | Arcane Ward | — | shipped |
 | heal when the monster dies | Seed of Life | Rừng | shipped |
 | +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | shipped (`EFX-056`, MYT 33) |
@@ -197,9 +197,9 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; Grandmother (shipped `CRD-011`, MYT 75).
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight, Knight Commander (−2/−2), Erlang Shen; Big Bad Wolf (−4 DEF), Huntsman (shipped `CRD-011`, MYT 72, 74). Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
-- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin; planned Fairy Godmother, Prince Charming), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
+- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin, Fairy Godmother, Prince Charming; Frog Prince sacrifices itself for the Prince, `CRD-017`), pay 2 HP for 3 damage (Evil Queen), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight, Nezha), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
 - **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); Sóng Thần (`RUL-020`) and the Mực nước rule recall by the level (see the Mực nước row below).
-- **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen, Lang Lieu (creates a Square Rice Cake that vanishes, `EFX-065`); planned Cinderella, Snow White (tokens).
+- **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen, Lang Lieu (creates a Square Rice Cake that vanishes, `EFX-065`); Cinderella (summons Prince Charming), Snow White (a Dwarf token in Phòng thủ on every empty slot), `CRD-017`.
 - **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal). An environment may carry Đầu lượt or Đầu lượt của đối thủ (`EFX-071`): Flaming Mountains (damage at the opponent's turn start).
 - **Token hatch** (`EFX-057`, token data `hatch`): Hundred-Egg Sac (from Au Co) gains an egg at its owner's turn start and hatches into 2 Lac Viet Child tokens. **Deflect** (`EFX-067`, monster data `deflect`): Cuoi moves an attack on himself to another own monster once per turn (a monster's own redirect, beside the trap redirects).
 - **Hiến tế costs:** by count; filtered (`sacrifice_match`: Goblin Queen); named per monster (`sacrifice_all`, `RUL-016`: Knight Commander); weighted by an environment (`RUL-014`: Dragon Sanctuary) or by the card itself (`cost.sacrifice_weight`, `RUL-019`: Lac Long Quan, a Phe Lạc Hồng monster counts 2).
