@@ -918,7 +918,8 @@ func TestPromptEquipAttach(t *testing.T) {
 	}
 }
 
-// TestPromptConcede: the agent learns when it may concede and that it should only when the loss is certain (RUL-023).
+// TestPromptConcede: the agent learns when it may concede (RUL-023): a certain loss, or a lost position that has
+// lasted two of its turns (AGT-023), checked each turn start, and to play on otherwise.
 func TestPromptConcede(t *testing.T) {
 	m := newTestMatch(t, "m-concede")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
@@ -929,7 +930,7 @@ func TestPromptConcede(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range []string{"Conceding (RUL-023)", "`concede`", "only when the loss is certain", "play on", "`detail` `concede`"} {
+	for _, s := range []string{"Conceding (RUL-023)", "`concede`", "The loss is certain", "A lost position that has lasted", "2 of your turns in a row", "at the start of each of your turns", "play on", "`detail` `concede`"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}

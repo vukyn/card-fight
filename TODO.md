@@ -164,7 +164,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-020` | done | The MCP tool `search_lessons(query)` reads every lesson file and the game log `agent/lessons/games.md` (one line per finished game), in play and in the review, closed 2026-12-03 |
 | `AGT-021` | open | The banter chat confuses whose cards are whose and comments a turn or more late |
 | `AGT-022` | open | The agent does not know its own decklist; it casts Wayfinding "to see which Environment cards my deck holds" |
-| `AGT-023` | open | The agent never concedes a lost game: HP 23 to 0 over turns 20-27 with its field emptied every turn |
+| `AGT-023` | done | The agent concedes a lost game: a certain loss, or a lost position that has lasted 2 of its turns (field emptied each opponent turn, HP at or below their damage, no card that changes it), checked at each turn start; prompt only, closed 2026-12-04 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |
 | `RUL-004` | done | Summoned monsters attack the same turn (from turn 2); `SummonedCanAttack` defaults to true |
@@ -316,12 +316,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-04 by the owner ("claude ko hề dc đọc trước deck mình có những lá bài nào") after `runs/20261204-001638`: on turn 8 the agent cast Wayfinding with the reason "Search for an Environment card to build an engine", and its stream says "I'll cast Wayfinding first to see which Environment cards my deck holds". A human builds or picks the deck and knows its list; the agent's prompt lists only rules, keywords, strategy and lessons, and `View(seat)` never shows the deck.
       **Proposed (not designed):** put the agent's own decklist (card ids, names, counts, one line each, no order) into its generated prompt at match start, or serve it through an MCP tool. ⚠️ The **order** of the deck stays hidden (`Deterministic shuffle`, hidden information); only the list, which the human also knows of their own deck. Check the masking (`AGT-010`): the human must not read the agent's decklist through the panel.
       → `internal/agent/workdir.go` (`PrepareWorkdir`), `internal/agent/claude.md.tmpl`, `internal/server/server.go` (the agent deck at creation).
-
-- [ ] `AGT-023` **The agent plays a lost game to the end instead of conceding.**
-      Raised 2026-12-04 by the owner ("trận vừa rồi claude mất thế liên tục vài lượt nhưng ko quyết định đầu hàng sớm") after `runs/20261204-001638`. The agent's HP went 23 → 25 → 21 → 23 → 13 → 19 → 6 → 8 → 0 over turns 20-27, its field emptied by the Mực nước every opponent turn (Tang Sanzang recalled four times) while the opponent hit for 7-13 a turn; it never played `concede`.
-      **Why:** the prompt (`RUL-023`, `claude.md.tmpl` "Conceding") allows it only when the loss is **certain** (lethal on board next turn and no answer, or a deck-out it cannot outrun). Turn 26 (HP 6 against two big attackers) probably met that bar; earlier turns did not.
-      **Open (owner decision):** keep the strict rule and fix only the missed case, or loosen it (e.g. concede after N turns with no way back: empty field each turn, HP below the opponent's damage per turn, no card that changes it). A looser rule risks conceding games it could still turn.
-      → `internal/agent/claude.md.tmpl` (Conceding), `agent/strategy.md`.
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, and there is no pity or duplicate rule.** Pack prices and the starter wallet were split off on 2026-11-26 and shipped as `COL-007`.
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned now that packs cost 100 (a match win, a daily grant); whether a torn pack whose open call failed has been paid for (`Buy` charges only on success today); pity rules (the duplicate cap and trading spare copies moved to `COL-008` on 2026-11-28); whether the agent has a collection. ⚠️ With a 1000 starter balance and no way to earn, an account that has spent it can no longer open packs: earning is the next piece.
