@@ -1,0 +1,27 @@
+# Phe Cổ Tích, Cung điện (CRD-027): the princesses call the Prince, the Prince wakes them. Cinderella fetches
+# Prince Charming on her normal summon; Frog Prince sacrifices itself for him. The Prince revives Sleeping
+# Beauty (6/6, attacks only with a Prince on the field) or Snow White from the graveyard each turn; Grave
+# Calling sends one there from the deck. Fairy Godmother summons a princess from the hand each turn. Snow
+# White fills every empty slot with Dwarfs in defense (Enchanted Castle: +2 DEF), bodies for the Hiến tế.
+# The Evil Queen burns 3 a turn and arms Poisoned Apple; Magic Mirror scales with the faction; Glass Slipper
+# gives Bất tử and +3 ATK on Cinderella. Hiến tế copies: 5 (Godmother x2, Beauty x2, Queen), fed by Dwarfs.
+# Mercenaries: Grave Calling, Wayfinding, Lucky Rummage, Guardian Veil, Gust.
+name: Cổ Tích · Cung Điện
+cards:
+  - { id: fairy_godmother, count: 2 }
+  - { id: evil_queen, count: 1 }
+  - { id: cinderella, count: 3 }
+  - { id: prince_charming, count: 2 }
+  - { id: sleeping_beauty, count: 2 }
+  - { id: snow_white, count: 3 }
+  - { id: frog_prince, count: 3 }
+  - { id: glass_slipper, count: 2 }
+  - { id: poisoned_apple, count: 2 }
+  - { id: magic_mirror, count: 3 }
+  - { id: enchanted_castle, count: 2 }
+  # mercenaries
+  - { id: grave_calling, count: 1 }
+  - { id: wayfinding, count: 1 }
+  - { id: lucky_rummage, count: 1 }
+  - { id: guardian_veil, count: 1 }
+  - { id: gust, count: 1 }
