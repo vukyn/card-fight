@@ -26,8 +26,10 @@ func TestKnightCommanderData(t *testing.T) {
 	if c.Cost.Sacrifice != 2 || !slices.Equal(c.Cost.Requirements(), want) || c.Cost.HP != 0 || c.Cost.Presence != nil || c.Cost.SacrificeMatch != nil {
 		t.Errorf("cost %+v requirements %+v", c.Cost, c.Cost.Requirements())
 	}
-	// Both effects read exactly like the cards they come from.
-	wantEffects := []engine.Effect{{Trigger: "attack", Text: knightAttackText}, {Trigger: "on_field", Text: eliteOnFieldText}}
+	// Elite's effect reads like Elite's; the Khi tấn công keeps Dark Knight's old −2/−2 (CRD-021 cut
+	// only Dark Knight's to −1/−1).
+	commanderAttackText := "the attacked monster gets −2 ATK / −2 DEF for that battle."
+	wantEffects := []engine.Effect{{Trigger: "attack", Text: commanderAttackText}, {Trigger: "on_field", Text: eliteOnFieldText}}
 	if !slices.Equal(c.Effects, wantEffects) || m.Effects == nil || m.Effects.Script != "knight_commander.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

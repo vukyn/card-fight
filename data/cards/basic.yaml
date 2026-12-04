@@ -350,7 +350,7 @@ cards:
     no: 17
     name: Dark Knight
     name_vi: Hiệp Sĩ Bóng Tối
-    atk: 8
+    atk: 7
     def: 4
     rarity: epic
     faction: knight
@@ -366,11 +366,11 @@ cards:
       script: dark_knight.lua
       list:
         - trigger: attack
-          text: "quái bị tấn công −2 ATK / −2 DEF trong trận đó."
-          text_en: "the attacked monster gets −2 ATK / −2 DEF for that battle."
+          text: "quái bị tấn công −1 ATK / −1 DEF trong trận đó."
+          text_en: "the attacked monster gets −1 ATK / −1 DEF for that battle."
         - trigger: per_turn
-          text: "trả 2 HP: được tấn công thêm 1 lần."
-          text_en: "pay 2 HP: it can attack 1 more time."
+          text: "trả 3 HP: được tấn công thêm 1 lần."
+          text_en: "pay 3 HP: it can attack 1 more time."
   - id: ancient_guardian
     no: 18
     name: Ancient Guardian

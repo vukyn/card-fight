@@ -282,11 +282,11 @@
       "effects": [
         {
           "trigger": "attack",
-          "text": "the attacked monster gets −2 ATK / −2 DEF for that battle."
+          "text": "the attacked monster gets −1 ATK / −1 DEF for that battle."
         },
         {
           "trigger": "per_turn",
-          "text": "pay 2 HP: it can attack 1 more time."
+          "text": "pay 3 HP: it can attack 1 more time."
         }
       ],
       "text": ""
