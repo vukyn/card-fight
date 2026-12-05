@@ -152,7 +152,8 @@ should not copy it.
 
 | mechanic | card | faction | status |
 | --- | --- | --- | --- |
-| +ATK | Iron Sword, Goblin Axe (faction) | —, Goblin | shipped |
+| +ATK | Iron Sword | — | shipped |
+| +2 ATK per other own monster of its faction, max +4 (`equip.per_ally`) | Goblin Axe | Goblin | shipped (`CRD-031`; was a Goblin-only Iron Sword) |
 | grants Khiêu khích | Knight's Shield | Hiệp sĩ | shipped |
 | grants Bất tử | Dragon Scale Armor; Glass Slipper / Giày Thuỷ Tinh (+3 ATK on Lọ Lem) | Rồng; Cổ Tích | shipped; shipped (`CRD-017`, MYT 86) |
 | immune to effect destroys | Arcane Ward | — | shipped |
@@ -233,4 +234,5 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 | 2026-11-30 | Heaven's Net only stopped Bay monsters, about four in the whole game | No dead card |
 | 2026-11-30 | The Cổ Tích environments copied Tây Du's "+1 ATK + a perk" shape | Environments differ in kind |
 | 2026-11-30 | "Hút" (suck in) used for Bình Hồ Lô | Words match the engine: "Thu hồi về deck" |
+| 2026-12-06 | Goblin Axe "+1 per other Goblin, max +4" could reach only +2 on a 3-slot field (`MaxField`) | Check a per-unit grant and its cap against the field size |
 | 2026-11-29 | Card 10 of `EFX-055` was called buildable but `sacrifice_self` was choice-only | Check the hook permissions in `docs/lua-api.md` before marking ✓ |

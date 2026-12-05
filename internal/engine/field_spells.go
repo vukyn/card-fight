@@ -216,6 +216,9 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 		if b := r.slot.Card.Equip.Bonus; b != nil && b.Name == u.Card.Name {
 			total += b.ATK
 		}
+		if pa := r.slot.Card.Equip.PerAlly; pa != nil {
+			total += perAllyBonus(g.fields[p], slot, pa)
+		}
 	}
 	for owner, env := range g.envs {
 		if envReaches(env, PlayerID(owner), p, u) {
@@ -223,6 +226,18 @@ func (g *Game) spellBonus(p PlayerID, slot int) int {
 		}
 	}
 	return total
+}
+
+// perAllyBonus is pa's ATK for the unit in slot: pa.ATK for each other unit on field whose card is of
+// pa.Faction (a token has no faction), at most pa.Max (CRD-031).
+func perAllyBonus(field []*Unit, slot int, pa *EquipPerAlly) int {
+	n := 0
+	for i, other := range field {
+		if i != slot && other != nil && pa.Faction != "" && other.Card.Faction == pa.Faction {
+			n++
+		}
+	}
+	return min(n*pa.ATK, pa.Max)
 }
 
 // envReaches reports whether the environment env, on owner's side, gives its bonus to u on p's

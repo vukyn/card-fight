@@ -601,7 +601,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - `destroy` picks an own Goblin (`sac:<slot>`, labelled "<name> (ô N)"), then an opponent spell; the sacrifice happens only when the spell is picked.
 - **Dragon Scale Armor** (no 39, `dragon_scale_armor`): Trang bị, Phe Rồng only, Bất tử 1.
 - **Dragon Heart** (no 40, `dragon_heart`, instant): a **public** pick of an own Dragon Whelp, +1 Trưởng thành via `add_counter`. Gate: a Whelp on the field. No skip; the spell is spent even at the counter cap.
-- **Goblin Axe** (no 41, `goblin_axe`): Trang bị, Phe Goblin only, +2 ATK.
+- **Goblin Axe** (BAS 19, `goblin_axe`): Trang bị, Phe Goblin only; +2 ATK for each other Goblin monster on the equipped unit's side, at most +4 (`CRD-031`: equip data `per_ally: {atk, max, faction?}`, `EquipStats.PerAlly`, read live in `spellBonus`; a token has no faction, so it never counts). Before `CRD-031` it was a flat +2, a Goblin-only Iron Sword.
 - **Goblin Rally** (no 42, `goblin_rally`, instant): castable only with no own monster on the field. Up to two **private** steps, each picking a Goblin from the deck (not King/Queen), placed in defense in the slot its owner picks (`WEB-023`). Each step can be skipped; skipping the first ends the effect. The Goblin id list lives in the script and is pinned by a test.
 - **Knighting Ceremony** (no 43, `knighting_ceremony`, instant): a **public** pick of Thiện or Ác on an own Squire. Gate: a Squire on the field. No skip; spent even at the cap.
 

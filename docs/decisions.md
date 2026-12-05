@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-031`
+
+**Goblin Axe grows with the swarm instead of copying Iron Sword.** Raised 2026-12-05 by the owner ("lá bas23 và bas41 hiện đang giống nhau"; Iron Sword BAS 54 and Goblin Axe BAS 19 since `CRD-032`), closed 2026-12-06.
+
+- **Why:** both were common equips with +2 ATK; Goblin Axe only added the Goblin limit, so it was a strictly worse Iron Sword ("one role per card", `docs/card-design.md`).
+- **Owner chose** (2026-12-05, option A of three: the others were a deck summon on the monster's death, or +3 ATK): "Chỉ gắn cho quái Phe Goblin. Quái được gắn +1 ATK cho mỗi quái Phe Goblin khác của bạn trên sân (tối đa +4)." Iron Sword unchanged.
+- **Corrected before merge (owner, 2026-12-06):** a field has 3 slots (`MaxField`), so at most 2 other Goblins: +1 each topped out at +2, the old flat value, and the "+4" could never be reached (the first engine test hid it by capping at `MaxField-1`). The owner chose **+2 ATK per other Goblin, at most +4** (0 / +2 / +4); the cap test now fails if a 3-slot field cannot reach it. ⚠️ Check a "per X" grant against `MaxField` before proposing its cap.
+- **How (card data, no script):** equip YAML `per_ally: {atk, max, faction?}` (faction defaults to `equip.faction`; atk 1-9, max atk-9), `engine.EquipStats.PerAlly` (`EquipPerAlly{Faction, ATK, Max}`), read live in `spellBonus` by `perAllyBonus`: every other unit on the equipped unit's side whose card has the faction. A token has no faction and never counts, the same as Goblin King's `count_own_field` (the owner's open question, answered by that reference). Not allowed on an opponent equip (`target: opponent` refuses other grants).
+- **Moved:** `docs/HowToPlay.md` + `HowToPlayDialog`, `docs/mechanics.md`, the agent prompt's faction-cards line, the register in `docs/card-design.md`, the UI `Card.equip` type (`per_ally`), the agent-text golden (regenerated under the owner's choice), `make faction-docs`. The Goblin deck keeps 2 copies.
+- **Guards:** `TestEquipPerAllyCountsOtherGoblins`, `TestEquipPerAllyCapsAtMax` (`internal/engine`), `TestGoblinAxeLoaded` (now compares `EquipStats` with `reflect.DeepEqual`), `TestFactionEquipsTarget` (the axe on a lone Goblin beside a token and a Dragon Egg gives +0).
+- **Not done:** unmeasured in play.
+
 ## `CRD-029`
 
 **The first faction-less MYT cards ship: five mercenaries buildable on today's engine.** Raised 2026-12-05 out of `CRD-028` (owner-approved list), closed 2026-12-06.

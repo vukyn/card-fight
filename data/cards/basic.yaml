@@ -390,10 +390,10 @@ cards:
     rarity: common
     faction: goblin
     equip:
-      atk: 2
       faction: goblin
-    text: "Chỉ gắn cho quái Phe Goblin. +2 ATK."
-    text_en: "Equip only to a Goblin monster. +2 ATK."
+      per_ally: { atk: 2, max: 4 }
+    text: "Chỉ gắn cho quái Phe Goblin. Quái được gắn +2 ATK cho mỗi quái Phe Goblin khác của bạn trên sân (tối đa +4)."
+    text_en: "Equip only to a Goblin monster. The equipped monster gets +2 ATK for each other Goblin monster on your field (max +4)."
     printings:
       - style: normal
         image: goblin_axe.webp

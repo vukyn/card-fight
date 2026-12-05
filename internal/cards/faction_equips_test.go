@@ -1,6 +1,7 @@
 package cards
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/engine"
@@ -21,7 +22,7 @@ func shippedEquip(t *testing.T, id, name, nameVI, rarity, text string, no int, e
 	if c.Name != name || m.NameVI != nameVI || m.No != no || m.Rarity != rarity || c.Faction != equip.Faction {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}
-	if !c.IsSpell() || c.Spell != engine.SpellEquip || c.Equip != equip || c.Text != text || len(c.Effects) != 0 {
+	if !c.IsSpell() || c.Spell != engine.SpellEquip || !reflect.DeepEqual(c.Equip, equip) || c.Text != text || len(c.Effects) != 0 {
 		t.Fatalf("spell %q equip %+v text %q effects %+v", c.Spell, c.Equip, c.Text, c.Effects)
 	}
 	img := id + ".webp"
@@ -38,6 +39,6 @@ func TestDragonScaleArmorLoaded(t *testing.T) {
 
 func TestGoblinAxeLoaded(t *testing.T) {
 	shippedEquip(t, "goblin_axe", "Goblin Axe", "Rìu Goblin", "common",
-		"Equip only to a Goblin monster. +2 ATK.", 19,
-		engine.EquipStats{ATK: 2, Faction: "goblin"})
+		"Equip only to a Goblin monster. The equipped monster gets +2 ATK for each other Goblin monster on your field (max +4).", 19,
+		engine.EquipStats{Faction: "goblin", PerAlly: &engine.EquipPerAlly{Faction: "goblin", ATK: 2, Max: 4}})
 }

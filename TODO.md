@@ -160,7 +160,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-028` | open | New faction-less (mercenary) cards modelled on the roles Yu-Gi-Oh staples play (hand traps, board breakers, draw, floodgates); card list not designed |
 | `CRD-029` | done | Five faction-less MYT cards shipped (MYT 90-94): Shared Fortune, Blood Price, Heaven's Bounty, Typhoon, Ember Imp, with art; Lua API v58 lets `destroy_spell` run in `on_cast` (Typhoon has no confirm step), closed 2026-12-06; unmeasured in play |
 | `CRD-030` | open | `tay_du_pilgrims` won 1 of 7 games; the deck list changed (3 no-cost bodies for Flowing Sand River x2 and a Golden Headband); measuring before any card change |
-| `CRD-031` | open | Goblin Axe (BAS 19) is Iron Sword (BAS 54) limited to Goblins; it becomes +1 ATK per other own Goblin monster (max +4) |
+| `CRD-031` | done | Goblin Axe (BAS 19) gives +2 ATK per other own Goblin monster, at most +4 (two others on a 3-slot field), instead of a flat +2 (equip data `per_ally`), so it is no longer a Goblin-only Iron Sword, closed 2026-12-06; unmeasured in play |
 | `CRD-032` | done | Card numbers run faction by faction inside each series (engine.Factions order, faction-less last), YAML in number order, and the catalog and deck builder gained a Series filter, closed 2026-12-06 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
@@ -315,15 +315,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Step 1, done 2026-12-05 (owner):** the deck list, not the cards. −2 Flowing Sand River, −1 Golden Headband; +2 Slime (sacrifice fodder), +1 Battle Mage (a 5 DEF wall, no cost). 30 cards; no-cost bodies 6 → 9.
       **Step 2, open:** about 10 games with one pilot (Claude on `tay_du_pilgrims`, the owner rotating opponents, both other Tây Du decks included), read from `games.md`. At about 35% or more, keep; under about 30%, and with the lessons naming a card, rebalance that card (e.g. Wukong's Hiến tế 2, Tang's DEF 4). ⚠️ Battle Mage is under review (`CRD-025`); a change there moves this deck too.
       → `data/decks/tay_du_pilgrims.yaml`, `agent/lessons/as-tay_du_pilgrims.md`, `agent/lessons/games.md`.
-
-- [ ] `CRD-031` **Goblin Axe is a worse Iron Sword.**
-      Raised 2026-12-05 by the owner ("lá bas23 và bas41 hiện đang giống nhau"). Iron Sword / Kiếm Sắt (BAS 54, common equip): +2 ATK, any monster. Goblin Axe / Rìu Goblin (BAS 19, common equip, Phe Goblin): +2 ATK, Goblin monsters only (`data/cards/basic.yaml`). Same grant, one more restriction: the "one role per card" rule of `docs/card-design.md` fails.
-
-      **Owner chose** (2026-12-05, option A of three; the others were a deck summon when the monster dies, or +3 ATK): keep Iron Sword; Goblin Axe becomes "Chỉ gắn cho quái Phe Goblin. Quái được gắn +1 ATK cho mỗi quái Phe Goblin khác của bạn trên sân (tối đa +4)." / "Equip only to a Goblin monster. The equipped monster gets +1 ATK for each other Goblin monster on your field (max +4)." The swarm theme of Goblin King, on an equip.
-
-      **How:** card data, not a script (engine design rule in `CLAUDE.md`): `EquipStats` gains a per-ally grant (faction, ATK each, cap), read live in `spellBonus` (`internal/engine/field_spells.go`) like Goblin King's aura; the base `atk` goes to 0. Tokens: decide whether a Goblin token counts (Goblin King's rule is the reference).
-      ⚠️ Moves: the Goblin deck (2 copies), the agent-text golden (owner approval), `make faction-docs`, `internal/cards` equip pins (`faction_equips_test.go`), `ui/src/utils/equips.ts` (the equip grant line) and the `StatValue` breakdown, `docs/mechanics.md`, the register row "+ATK | Iron Sword, Goblin Axe (faction)" in `docs/card-design.md`.
-      → `data/cards/basic.yaml` (`goblin_axe`), `internal/engine/types.go` (`EquipStats`), `internal/engine/field_spells.go`, `internal/cards`.
 
 - [ ] `CRD-028` **The mercenary pool is small and has no card for several roles a splash card plays in other games.**
       Raised 2026-12-05 by the owner ("dựa trên ý tưởng của yugioh tạo ra các lá bài mới"), after asking which cards today's Yu-Gi-Oh meta splashes into every deck. Nothing designed, nothing measured.
