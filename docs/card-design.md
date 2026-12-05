@@ -179,9 +179,9 @@ should not copy it.
 
 | mechanic | cards |
 | --- | --- |
-| draw / discard-and-draw | Lucky Rummage; Hung King's Offering; Square Rice Cake (+heal); planned (`CRD-028`): draw 1 for a price: the opponent heals 2 (Borrowed Luck, `EFX-075`), the opponent draws 1 (Shared Fortune), pay 3 HP for 1 or 5 HP for 2, the player picks (Blood Price) |
+| draw / discard-and-draw | Lucky Rummage; Hung King's Offering; Square Rice Cake (+heal); draw 1 for a price: the opponent draws 1 (Shared Fortune), pay 3 HP for 1 or 5 HP for 2, the player picks (Blood Price) (shipped `CRD-029`); planned: the opponent heals 2 (Borrowed Luck, `EFX-075`) |
 | heal | Forest Rain; Peach of Immortality / Bàn Đào |
-| destroy a spell or trap | Gust; every opponent spell or trap for 4 HP: Typhoon (planned `CRD-028`) |
+| destroy a spell or trap | Gust; every opponent spell or trap for 4 HP: Typhoon (shipped `CRD-029`) |
 | effect damage | planned (`CRD-028`): Fireball (3), Volcanic Burst (5, caster loses 2) (`EFX-088`) |
 | destroy every monster | Cataclysm |
 | the opponent Thu hồi về deck monsters until both fields match (only while behind) | Scales of Fate / Cán Cân Định Mệnh (planned, `EFX-081`) |
@@ -197,7 +197,7 @@ should not copy it.
 | summon onto the opponent's field under their control (`summon_to: opponent`); the owner steals a random hand card at their turn start (`take_random_opp_hand`); every leave goes to the owner's zones and the owner draws (`leave`, "Rời sân") | Trong Thuy / Trọng Thủy (`RUL-021`, MYT 27) |
 | Special Summon from the hand onto the opponent's field by sacrificing N of their monsters (`summon_opp`; no summon used, no summon trap, their Xuống mộ fire); never Normal Summoned (`special_only`) | planned River Serpent, Molten Giant (`RUL-031` built 2026-12-06; they still need `EFX-076`, `EFX-077`) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
-| mill the opponent / force the opponent to draw (deck-out, `RUL-032`) | planned (`CRD-028`): Bookworm (summoned, 3), Hungry Ghost (Mỗi lượt, 2), Whirlpool (continuous, 2 per opponent turn), Bottomless Well (trap, 3); Heaven's Bounty (opponent draws 3), Clean Slate (both discard the hand and redraw) |
+| mill the opponent / force the opponent to draw (deck-out, `RUL-032`) | Heaven's Bounty (opponent draws 3, shipped `CRD-029`); planned (`CRD-028`): Bookworm (summoned, 3), Hungry Ghost (Mỗi lượt, 2), Whirlpool (continuous, 2 per opponent turn), Bottomless Well (trap, 3), Clean Slate (both discard the hand and redraw) |
 | deck search from a monster (Bị phá / Khi được Triệu hồi thường / Mỗi lượt; any card kind; a private step that always opens, card + skip; `EFX-058`) | Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun |
 | card tags (`tags`, `engine.Tags`; a group searched by `deck_cards{ tag }`; `EFX-058`) | Lễ vật: Hung King's Offering, Square Rice Cake |
 
@@ -210,7 +210,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; Grandmother (shipped `CRD-011`, MYT 75).
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight (−1/−1), Knight Commander (−2/−2), Erlang Shen; Big Bad Wolf (−4 DEF), Huntsman (shipped `CRD-011`, MYT 72, 74). Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 58); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
-- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage; planned Ember Imp, 1 per opponent monster, max 3), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin, Fairy Godmother, Prince Charming; Frog Prince sacrifices itself for the Prince, `CRD-017`), pay 2 HP for 3 damage (Evil Queen), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight 3 HP, Nezha 2 HP), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
+- **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage; Ember Imp, 1 per opponent monster, max 3, shipped `CRD-029`), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin, Fairy Godmother, Prince Charming; Frog Prince sacrifices itself for the Prince, `CRD-017`), pay 2 HP for 3 damage (Evil Queen), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight 3 HP, Nezha 2 HP), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
 - **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); Sóng Thần (`RUL-020`) and the Mực nước rule recall by the level (see the Mực nước row below).
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen, Lang Lieu (creates a Square Rice Cake that vanishes, `EFX-065`); Cinderella (summons Prince Charming), Snow White (a Dwarf token in Phòng thủ on every empty slot), `CRD-017`.
 - **Đầu lượt / Cuối lượt:** Goblin Drummer (damage), Squire (counter), Mai An Tiem (draw), Saint Giong (+2 ATK +2 DEF, capped); Zhu Bajie (heal). An environment may carry Đầu lượt or Đầu lượt của đối thủ (`EFX-071`): Flaming Mountains (damage at the opponent's turn start).

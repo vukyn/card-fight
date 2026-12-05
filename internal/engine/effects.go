@@ -939,8 +939,9 @@ var ErrBadDestroySpell = errors.New("bad destroy_spell")
 func (a effectAPI) DestroySpell(p PlayerID, zone string) error {
 	g := a.g
 	switch {
-	case a.hook != hookChoice || (a.trigger != TriggerCast && a.trigger != TriggerPerTurn):
-		return fmt.Errorf("%w: only allowed in on_choice of a cast or a per_turn effect", ErrBadDestroySpell)
+	// Lua API v58 (CRD-029, Typhoon): a cast's on_cast too.
+	case !(a.hook == hookCast && a.trigger == TriggerCast) && (a.hook != hookChoice || (a.trigger != TriggerCast && a.trigger != TriggerPerTurn)):
+		return fmt.Errorf("%w: only allowed in on_cast, or in on_choice of a cast or a per_turn effect", ErrBadDestroySpell)
 	case g.over:
 		return fmt.Errorf("%w: game over", ErrBadDestroySpell)
 	case !validPlayer(p):

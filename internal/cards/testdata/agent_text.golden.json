@@ -123,6 +123,17 @@
       "text": ""
     },
     {
+      "id": "blood_price",
+      "name": "Blood Price",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Choose 1: pay 3 HP, draw 1 card; or pay 5 HP, draw 2 cards."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "blood_resurrection",
       "name": "Blood Resurrection",
       "effects": [
@@ -432,6 +443,17 @@
         {
           "trigger": "on_field",
           "text": "+1 ATK to all your other monsters."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "ember_imp",
+      "name": "Ember Imp",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Deal 1 damage to your opponent for each monster on their field (max 3)."
         }
       ],
       "text": ""
@@ -836,6 +858,17 @@
       "id": "heavenly_soldier",
       "name": "Heavenly Soldier",
       "effects": [],
+      "text": ""
+    },
+    {
+      "id": "heavens_bounty",
+      "name": "Heaven's Bounty",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Your opponent draws 3 cards."
+        }
+      ],
       "text": ""
     },
     {
@@ -1344,6 +1377,17 @@
       "text": ""
     },
     {
+      "id": "shared_fortune",
+      "name": "Shared Fortune",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Draw 1 card; your opponent also draws 1 card."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "sleeping_beauty",
       "name": "Sleeping Beauty",
       "effects": [],
@@ -1552,6 +1596,17 @@
         {
           "trigger": "cast",
           "text": "Raise the Water Level by 2. When the Water Level rises, every monster with DEF lower than the Water Level is Recalled."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "typhoon",
+      "name": "Typhoon",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Pay 4 HP: destroy every Spell/Trap on your opponent's field."
         }
       ],
       "text": ""

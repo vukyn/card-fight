@@ -1853,6 +1853,99 @@ cards:
         image: enchanted_castle.webp
       - style: fullart
         image: enchanted_castle.webp
+  # CRD-029: the first faction-less MYT cards (mercenaries, CRD-028). Art 2026-12-06, records in data/cards/art/.
+  - id: shared_fortune
+    no: 90
+    name: Shared Fortune
+    name_vi: Lộc Chia Đôi
+    type: spell
+    spell: instant
+    rarity: common
+    effects:
+      script: shared_fortune.lua
+      list:
+        - trigger: cast
+          text: "Rút 1 lá; đối thủ cũng rút 1 lá."
+          text_en: "Draw 1 card; your opponent also draws 1 card."
+    printings:
+      - style: normal
+        image: shared_fortune.webp
+      - style: foil
+        image: shared_fortune.webp
+  - id: blood_price
+    no: 91
+    name: Blood Price
+    name_vi: Giá Máu
+    type: spell
+    spell: instant
+    rarity: common
+    effects:
+      script: blood_price.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1: trả 3 HP, rút 1 lá; hoặc trả 5 HP, rút 2 lá."
+          text_en: "Choose 1: pay 3 HP, draw 1 card; or pay 5 HP, draw 2 cards."
+    printings:
+      - style: normal
+        image: blood_price.webp
+      - style: foil
+        image: blood_price.webp
+  - id: heavens_bounty
+    no: 92
+    name: Heaven's Bounty
+    name_vi: Lộc Trời
+    type: spell
+    spell: instant
+    rarity: rare
+    effects:
+      script: heavens_bounty.lua
+      list:
+        - trigger: cast
+          text: "Đối thủ rút 3 lá."
+          text_en: "Your opponent draws 3 cards."
+    printings:
+      - style: normal
+        image: heavens_bounty.webp
+      - style: foil
+        image: heavens_bounty.webp
+  - id: typhoon
+    no: 93
+    name: Typhoon
+    name_vi: Cuồng Phong
+    type: spell
+    spell: instant
+    rarity: epic
+    effects:
+      script: typhoon.lua
+      list:
+        - trigger: cast
+          text: "Trả 4 HP: phá mọi lá Phép/Bẫy trên sân đối thủ."
+          text_en: "Pay 4 HP: destroy every Spell/Trap on your opponent's field."
+    printings:
+      - style: normal
+        image: typhoon.webp
+      - style: foil
+        image: typhoon.webp
+      - style: fullart
+        image: typhoon.webp
+  - id: ember_imp
+    no: 94
+    name: Ember Imp
+    name_vi: Tiểu Hoả Quỷ
+    atk: 2
+    def: 2
+    rarity: common
+    effects:
+      script: ember_imp.lua
+      list:
+        - trigger: per_turn
+          text: "Gây 1 sát thương cho đối thủ cho mỗi quái trên sân đối thủ (tối đa 3)."
+          text_en: "Deal 1 damage to your opponent for each monster on their field (max 3)."
+    printings:
+      - style: normal
+        image: ember_imp.webp
+      - style: foil
+        image: ember_imp.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

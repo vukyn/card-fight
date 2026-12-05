@@ -175,6 +175,9 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v58 (CRD-029): v57 plus ctx.destroy_spell(player, zone) in on_cast (owner, 2026-12-06), so
+// Typhoon destroys every opponent Phép/Bẫy card when it resolves, with no confirm step.
+
 // Lua API v57 (CRD-022): v56 plus, on an equip, the trigger kill (Tiêu diệt: on_kill runs for the
 // equip's owner when the monster it is attached to destroys a monster in battle and survives; no
 // source unit, ctx.equipped() names the killer; on_kill's powers, add_atk and add_counter fail with
@@ -524,8 +527,9 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}))
 	ctx.RawSetString("destroy_spell", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "destroy_spell(player, zone)", 2)
-		if hook != hookChoice || (trigger != cards.TriggerCast && trigger != cards.TriggerPerTurn) {
-			L.RaiseError("destroy_spell is only allowed in %s of a %s or %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerCast, cards.TriggerPerTurn, shown, trigger)
+		// v58 (CRD-029, Typhoon): on_cast too, so a spell can destroy without a step.
+		if hook != hookCast && (hook != hookChoice || (trigger != cards.TriggerCast && trigger != cards.TriggerPerTurn)) {
+			L.RaiseError("destroy_spell is only allowed in %s, or in %s of a %s or %s effect, not in %s (trigger %s)", hookCast, hookChoice, cards.TriggerCast, cards.TriggerPerTurn, shown, trigger)
 		}
 		player := intArg(L, "destroy_spell", 1, "player", 0, 1)
 		zone := stringArg(L, "destroy_spell", 2, "zone")

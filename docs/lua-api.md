@@ -1,4 +1,4 @@
-# Card effect Lua API (v57)
+# Card effect Lua API (v58)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -515,8 +515,8 @@ Allowed in every hook unless noted.
 ## Spells, zones and battle flags
 
 - `ctx.destroy_spell(player, zone)`: destroys one spell/trap through the single `destroySpellZone` path (an equip's
-  bonus is gone on the next read). Only `on_choice` with `ctx.trigger` `cast` or `per_turn` (an environment's
-  activation, Goblin Village). A script error elsewhere, for a bad zone or an empty zone (sandbox and
+  bonus is gone on the next read). Only `on_cast` (v58, `CRD-029`: Typhoon, no confirm step) and `on_choice` with
+  `ctx.trigger` `cast` or `per_turn` (an environment's activation, Goblin Village). A script error elsewhere, for a bad zone or an empty zone (sandbox and
   `EffectAPI.DestroySpell` both check). Gust uses `spell_cards` + `destroy_spell`.
 - `ctx.destroy_all_monsters()` (`EFX-055`): only `on_cast` (a script error elsewhere, its `on_choice` included,
   and with any argument). Destroys every unit on both fields **by effect**, returns the number destroyed. Card:

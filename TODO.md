@@ -158,7 +158,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-026` | done | Three shipped Tây Du decks, one per play style, with faction-less BAS cards as mercenaries (`tay_du_pilgrims`, `tay_du_heaven`, `tay_du_demons`), closed 2026-12-03; unmeasured in play |
 | `CRD-027` | done | Two shipped Cổ Tích decks, one per play style (`fairy_tale_forest` Rừng sâu, `fairy_tale_palace` Cung điện), with faction-less BAS cards as mercenaries, closed 2026-12-05; unmeasured in play |
 | `CRD-028` | open | New faction-less (mercenary) cards modelled on the roles Yu-Gi-Oh staples play (hand traps, board breakers, draw, floodgates); card list not designed |
-| `CRD-029` | open | Wave: Shared Fortune, Blood Price, Heaven's Bounty, Typhoon and Ember Imp, faction-less MYT cards buildable today (`CRD-028`); Heaven's Bounty buildable since `RUL-032` (done), Ember Imp balanced with `CRD-025` |
+| `CRD-029` | done | Five faction-less MYT cards shipped (MYT 90-94): Shared Fortune, Blood Price, Heaven's Bounty, Typhoon, Ember Imp, with art; Lua API v58 lets `destroy_spell` run in `on_cast` (Typhoon has no confirm step), closed 2026-12-06; unmeasured in play |
 | `CRD-030` | open | `tay_du_pilgrims` won 1 of 7 games; the deck list changed (3 no-cost bodies for Flowing Sand River x2 and a Golden Headband); measuring before any card change |
 | `CRD-031` | open | Goblin Axe (BAS 19) is Iron Sword (BAS 54) limited to Goblins; it becomes +1 ATK per other own Goblin monster (max +4) |
 | `CRD-032` | done | Card numbers run faction by faction inside each series (engine.Factions order, faction-less last), YAML in number order, and the catalog and deck builder gained a Series filter, closed 2026-12-06 |
@@ -347,6 +347,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Also fixed (2026-12-05): six anti-meta cards (Night Owl, Lookout Tower, Scales of Fate, Royal Edict, Silencing Seal, Barren Waste), none buildable today (`EFX-080`..`EFX-083`).
       Also fixed (2026-12-05): two faction locks (Law of One, Single Banner), four mill cards (Bookworm, Hungry Ghost, Whirlpool, Bottomless Well), two forced-draw cards (Heaven's Bounty, Clean Slate); `RUL-032`, `EFX-084`..`EFX-087`; Heaven's Bounty joins the wave `CRD-029`.
       Also fixed (2026-12-05): Typhoon (Gust upgrade, 4 HP) and six burn cards (Fireball, Volcanic Burst, Nightmare Room, Bitter Fruit, Ember Imp, Backfire); `EFX-088`..`EFX-091`; Typhoon and Ember Imp join `CRD-029`.
+      Shipped 2026-12-06 (`CRD-029`): Shared Fortune, Blood Price, Heaven's Bounty, Typhoon, Ember Imp (MYT 90-94); the rest waits on its engine items.
       **Open:** the card list (design with the `card-design` skill: story first, buildable today or not, register check), and whether a hand-trap rule is wanted at all (`RUL-030`). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
@@ -366,16 +367,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Waiting on it: Omen Comet / Sao Chổi Điềm Dữ (owner, 2026-12-05: wait for this rule rather than ship as a set card; `docs/factions/shared.md`).
       Also waiting: Night Owl / Cú Mèo Canh Đêm (draws on the opponent's Special Summons, `EFX-082`).
       → `internal/engine/chain.go`, `internal/engine/types.go`, `docs/mechanics.md` § chains, `docs/lua-api.md`, `internal/agent/claude.md.tmpl`, `ui/src/components/duel/` (the window dialog).
-
-- [ ] `CRD-029` **Five approved faction-less cards buildable today are not built.**
-      Raised 2026-12-05 out of `CRD-028`; the owner approved the list the same day. The list, texts and gates: `docs/factions/shared.md` § Planned cards.
-      - Shared Fortune / Lộc Chia Đôi (instant, common): Rút 1 lá; đối thủ cũng rút 1 lá. `on_cast`: `ctx.draw(owner, 1)`, `ctx.draw(opp, 1)`.
-      - Blood Price / Giá Máu (instant, common): Chọn 1: trả 3 HP, rút 1 lá; hoặc trả 5 HP, rút 2 lá (owner, 2026-12-05). `on_cast` offers a public choice; `on_choice` (trigger `cast`) does `pay_hp` + `draw`; `can_cast` needs HP above 3, the 5-HP option HP above 5.
-      - Heaven's Bounty / Lộc Trời (instant, rare): Đối thủ rút 3 lá. `on_cast`: `ctx.draw(opp, 3)`. Buildable since `RUL-032` (closed 2026-12-06): a draw from an empty deck loses.
-      - Typhoon / Cuồng Phong (instant, epic): Trả 4 HP: phá mọi lá Phép/Bẫy trên sân đối thủ. Gust's calls plus `pay_hp(4)`; `can_cast`: HP above 4 and an opponent Phép/Bẫy.
-      - Ember Imp / Tiểu Hoả Quỷ (monster, common, 2/2): Mỗi lượt: gây 1 sát thương cho mỗi quái trên sân đối thủ (tối đa 3). `on_activate`: `opp_field()`, `damage`; gate: an opponent monster. Balance it with Battle Mage (`CRD-025`).
-      Series: MYT (owner, 2026-12-05), in `data/cards/myt.yaml`, the first faction-less MYT cards. **Open:** card numbers; art. Pins move: `TestShippedDataLoads`, the agent-text golden (owner approval), `make faction-docs`.
-      → `data/cards/*.yaml`, `data/cards/effects/`, `docs/factions/shared.md`.
 
 - [ ] `EFX-075` **No Lua call heals the opponent: `ctx.heal(n)` heals the owner only.**
       Raised 2026-12-05 out of `CRD-028` for Borrowed Luck / Vận May Vay Mượn (instant, common: Rút 1 lá. Đối thủ hồi 2 HP), approved by the owner the same day.

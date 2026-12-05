@@ -62,8 +62,8 @@ function on_choice(ctx, id)
 end
 `
 
-// TestDestroySpellStillRaisesElsewhere: destroy_spell is a script error in every hook except
-// on_choice of a cast or a per_turn decision, and nothing is destroyed.
+// TestDestroySpellStillRaisesElsewhere: destroy_spell is a script error in every hook except on_cast
+// (v58) and on_choice of a cast or a per_turn decision, and nothing is destroyed.
 func TestDestroySpellStillRaisesElsewhere(t *testing.T) {
 	body := `ctx.destroy_spell(0, "1")`
 	type tc struct {
@@ -81,7 +81,6 @@ func TestDestroySpellStillRaisesElsewhere(t *testing.T) {
 		}},
 		"on_field":     {"function on_field(ctx) " + body + " return 0 end\n", cards.TriggerOnField, func(r *Runner, api *recAPI) { r.OnField(api, 0, probe) }},
 		"on_attack":    {"function on_attack(ctx) " + body + " return {} end\n", cards.TriggerAttack, func(r *Runner, api *recAPI) { r.OnAttack(api, 0, probe) }},
-		"on_cast":      {"function on_cast(ctx) " + body + " end\n", cards.TriggerCast, func(r *Runner, api *recAPI) { r.OnCast(api, 0, spellCard()) }},
 		"can_activate": {"function on_activate(ctx) end\nfunction can_activate(ctx) " + body + " return true end\n", cards.TriggerPerTurn, func(r *Runner, api *recAPI) { r.CanActivate(api, 0, probe) }},
 		"can_cast":     {"function on_cast(ctx) end\nfunction can_cast(ctx) " + body + " return true end\n", cards.TriggerCast, func(r *Runner, api *recAPI) { r.CanCast(api, 0, spellCard()) }},
 		"choice_options": {"function on_destroyed(ctx) end\nfunction choice_options(ctx) " + body + " return {} end\nfunction on_choice(ctx, id) end\n", cards.TriggerDestroyed, func(r *Runner, api *recAPI) {
