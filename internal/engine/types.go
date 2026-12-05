@@ -170,6 +170,9 @@ type EnvStats struct {
 	// SacrificeWeight makes the env owner's monsters of one card id count more than 1 toward a
 	// Hiến tế cost (RUL-014); zero = none.
 	SacrificeWeight SacrificeWeight `json:"sacrifice_weight,omitzero"`
+	// HealBonus (CRD-033, Ancient Forest): each time the env owner heals by an effect, they heal this
+	// much more (still capped at the starting HP); zero = none.
+	HealBonus int `json:"heal_bonus,omitempty"`
 }
 
 // SacrificeWeight: each of the env owner's field monsters whose card id is ID (never a token)

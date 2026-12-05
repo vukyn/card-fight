@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-033`
+
+**Ancient Forest becomes a real Forest environment.** Raised 2026-12-06 by the owner ("lá bas29 khá yếu so với các lá cùng loại"), closed the same day.
+
+- **Why:** "Mọi quái Phe Rừng trên sân +1 ATK" and nothing else, while every other environment has an extra (Dragon Sanctuary's sacrifice weight, the Tây Du per-turn effects, Đền Hùng's recycle). It also helped the opponent's Forest monsters, and the Forest deck plays walls and heals (Treant, Forest Cleric, Forest Rain, Sylvan Sovereign), where +1 ATK does little. Read, not measured.
+- **Owner chose** (2026-12-06) two of three proposals together: A, your Forest monsters only (`own_only`) with +2 DEF, and C, every heal of yours 1 more. The third (a per-turn summon from the graveyard) was not picked.
+- **New text:** "Quái Phe Rừng của bạn +1 ATK / +2 DEF. Mỗi khi bạn hồi HP: hồi thêm 1." / "Your Forest monsters get +1 ATK / +2 DEF. Whenever you heal HP, heal 1 more."
+- **How (card data, no script; engine design rule):** environment YAML `heal_bonus` (1-9) → `engine.EnvStats.HealBonus`; `effectAPI.Heal` adds the owner's environment bonus before the starting-HP cap, so the `heal` event and every Khi hồi máu trigger (Sylvan Sovereign's damage) read the larger amount; nothing at full HP. Only effect heals pass through `Heal` (there is no other heal path).
+- **Moved:** `docs/HowToPlay.md` + `HowToPlayDialog`, `docs/mechanics.md`, the agent prompt's Environment line, the register in `docs/card-design.md`, the UI `Card.environment` type (`heal_bonus`), the agent-text golden (regenerated under the owner's choice), `make faction-docs`. Field-spell tests that counted the opponent's Ancient Forest on the caster's sprout now expect its own side only (`TestAncientForestOwnSideOnly`, `TestGustDestroysEquipAndEnv`).
+- **Guards:** `TestEnvHealBonus`, `TestEnvOwnForestAura` (`internal/engine`), `TestFieldSpellCardsTextMatchesData`.
+- **Not done:** unmeasured in play.
+
 ## `CRD-031`
 
 **Goblin Axe grows with the swarm instead of copying Iron Sword.** Raised 2026-12-05 by the owner ("lá bas23 và bas41 hiện đang giống nhau"; Iron Sword BAS 54 and Goblin Axe BAS 19 since `CRD-032`), closed 2026-12-06.

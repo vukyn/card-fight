@@ -104,7 +104,7 @@ func TestFieldSpellCardsTextMatchesData(t *testing.T) {
 	}
 	table := map[string]want{
 		"iron_sword":     {"Iron Sword", "common", "The equipped monster gets +2 ATK.", engine.SpellEquip, 54},
-		"ancient_forest": {"Ancient Forest", "rare", "All Forest monsters on the field get +1 ATK.", engine.SpellEnvironment, 29},
+		"ancient_forest": {"Ancient Forest", "rare", "Your Forest monsters get +1 ATK / +2 DEF. Whenever you heal HP, heal 1 more.", engine.SpellEnvironment, 29},
 		"gust":           {"Gust", "rare", "Destroy 1 Spell/Trap on the field.", engine.SpellInstant, 55},
 	}
 	for id, w := range table {
@@ -156,7 +156,8 @@ func TestIronSwordEquips(t *testing.T) {
 	}
 }
 
-func TestAncientForestBothSides(t *testing.T) {
+// TestAncientForestOwnSideOnly: since CRD-033 the aura reaches only its owner's Forest monsters.
+func TestAncientForestOwnSideOnly(t *testing.T) {
 	g := spellDuel(t,
 		shipped(t, "sprout", "bulwark", "ancient_forest", "gust", "gust"),
 		shipped(t, "sprout", "bulwark", "ancient_forest", "gust", "gust"))
@@ -164,10 +165,13 @@ func TestAncientForestBothSides(t *testing.T) {
 	playHand(t, g, 0, "ancient_forest", "cast:%d")
 	mustApply(t, g, 0, "end_turn")
 	playHand(t, g, 1, "sprout", "summon:%d:0:attack")
+	if got := unitATK(g.View(0).Opponent.Field[0]); got != 2 {
+		t.Fatalf("seat 0's environment reached seat 1's sprout: ATK %d, want 2", got)
+	}
 	playHand(t, g, 1, "ancient_forest", "cast:%d")
 	v := g.View(0)
-	if unitATK(v.Me.Field[0]) != 4 || unitATK(v.Opponent.Field[0]) != 4 {
-		t.Fatalf("both environments must reach both sprouts: %d / %d", unitATK(v.Me.Field[0]), unitATK(v.Opponent.Field[0]))
+	if unitATK(v.Me.Field[0]) != 3 || unitATK(v.Opponent.Field[0]) != 3 {
+		t.Fatalf("each environment must reach only its own sprout: %d / %d", unitATK(v.Me.Field[0]), unitATK(v.Opponent.Field[0]))
 	}
 	mustApply(t, g, 1, "end_turn")
 	playHand(t, g, 0, "bulwark", "summon:%d:1:attack")
@@ -202,8 +206,8 @@ func TestGustDestroysEquipAndEnv(t *testing.T) {
 	mustApply(t, g, 0, "end_turn")
 	playHand(t, g, 1, "ancient_forest", "cast:%d")
 	mustApply(t, g, 1, "end_turn")
-	if got := unitATK(g.View(0).Me.Field[0]); got != 6 {
-		t.Fatalf("sword 2 + two environments 2 + base 2 = 6, got %d", got)
+	if got := unitATK(g.View(0).Me.Field[0]); got != 5 {
+		t.Fatalf("sword 2 + own environment 1 + base 2 = 5 (the opponent's reaches only its side, CRD-033), got %d", got)
 	}
 
 	playHand(t, g, 0, "gust", "cast:%d")
@@ -236,7 +240,7 @@ func TestGustDestroysEquipAndEnv(t *testing.T) {
 		t.Fatalf("no destroy event with zone 0: %+v", evs)
 	}
 	v := g.View(0)
-	if v.Me.Spells[0] != nil || unitATK(v.Me.Field[0]) != 4 {
+	if v.Me.Spells[0] != nil || unitATK(v.Me.Field[0]) != 3 {
 		t.Fatalf("equip must be gone at once: spells %+v ATK %d", v.Me.Spells, unitATK(v.Me.Field[0]))
 	}
 	if n := countID(v.Me.Discard, "iron_sword"); n != 1 {
@@ -250,6 +254,7 @@ func TestGustDestroysEquipAndEnv(t *testing.T) {
 	}
 	mustApply(t, g, 0, "choose:p1:env")
 	v = g.View(0)
+	// The opponent's Ancient Forest never reached seat 0's sprout (CRD-033): its ATK stays 3.
 	if v.Opponent.Env != nil || v.Me.Env == nil || unitATK(v.Me.Field[0]) != 3 {
 		t.Fatalf("opponent environment must drop, mine stay: opp %+v me %+v ATK %d", v.Opponent.Env, v.Me.Env, unitATK(v.Me.Field[0]))
 	}

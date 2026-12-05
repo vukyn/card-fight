@@ -162,6 +162,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-030` | open | `tay_du_pilgrims` won 1 of 7 games; the deck list changed (3 no-cost bodies for Flowing Sand River x2 and a Golden Headband); measuring before any card change |
 | `CRD-031` | done | Goblin Axe (BAS 19) gives +2 ATK per other own Goblin monster, at most +4 (two others on a 3-slot field), instead of a flat +2 (equip data `per_ally`), so it is no longer a Goblin-only Iron Sword, closed 2026-12-06; unmeasured in play |
 | `CRD-032` | done | Card numbers run faction by faction inside each series (engine.Factions order, faction-less last), YAML in number order, and the catalog and deck builder gained a Series filter, closed 2026-12-06 |
+| `CRD-033` | done | Ancient Forest (BAS 29) was a bare +1 ATK for Forest on both fields; now your Forest monsters +1 ATK / +2 DEF and each of your heals 1 more (environment `heal_bonus`), closed 2026-12-06; unmeasured in play |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |

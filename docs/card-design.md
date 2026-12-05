@@ -129,7 +129,7 @@ first: those are where repeats were found.
 
 | mechanic | card | faction | status |
 | --- | --- | --- | --- |
-| +1 ATK to a faction | Ancient Forest | Rừng | shipped |
+| your faction +1 ATK / +2 DEF (`own_only`), and each heal of yours 1 more (`heal_bonus`) | Ancient Forest | Rừng | shipped (`CRD-033`; was +1 ATK to the faction on both fields) |
 | +1 ATK to a faction, a monster weighs 2 as a sacrifice | Dragon Sanctuary | Rồng | shipped |
 | Mỗi lượt: summon from hand, or sacrifice to destroy a spell | Goblin Village | Goblin | shipped |
 | +1 ATK, Mỗi lượt: raise or lower the water level (a public pick of the legal moves) | Van Lang / Văn Lang | Lạc Hồng | shipped (`RUL-020`) |
