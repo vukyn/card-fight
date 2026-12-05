@@ -1,7 +1,241 @@
 series: { code: BAS, name: Thế giới Huyền ảo }
 cards:
-  - id: goblin_scout
+  - id: dragon_egg
     no: 1
+    name: Dragon Egg
+    name_vi: Trứng Rồng
+    atk: 0
+    def: 6
+    rarity: rare
+    faction: dragon
+    effects:
+      script: dragon_egg.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB {card:dragon_whelp} từ tay hoặc deck."
+          text_en: "Special Summon {card:dragon_whelp} from your hand or deck."
+    printings:
+      - style: normal
+        image: dragon_egg.webp
+      - style: foil
+        image: dragon_egg.webp
+      - style: fullart
+        image: dragon_egg.webp
+      - style: manga
+        image: dragon_egg_manga.webp
+  - id: dragon_whelp
+    no: 2
+    name: Dragon Whelp
+    name_vi: Rồng Con
+    atk: 7
+    def: 5
+    rarity: epic
+    faction: dragon
+    cost: { sacrifice: 1 }
+    printings:
+      - style: normal
+        image: dragon_whelp.webp
+      - style: foil
+        image: dragon_whelp.webp
+      - style: fullart
+        image: dragon_whelp.webp
+      - style: manga
+        image: dragon_whelp_manga.webp
+    effects:
+      script: dragon_whelp.lua
+      list:
+        - trigger: kill
+          text: "+1 counter Trưởng thành (tối đa 2)."
+          text_en: "+1 Growth counter (max 2)."
+        - trigger: per_turn
+          text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB {card:legendary_dragon} từ tay hoặc deck."
+          text_en: "With 2 Growth counters: sacrifice this card, Special Summon {card:legendary_dragon} from your hand or deck."
+  - id: legendary_dragon
+    no: 3
+    name: Legendary Dragon
+    name_vi: Rồng Huyền Thoại
+    atk: 9
+    def: 7
+    rarity: legendary
+    faction: dragon
+    printings:
+      - style: normal
+        image: legendary_dragon.webp
+      - style: foil
+        image: legendary_dragon.webp
+      - style: fullart
+        image: legendary_dragon.webp
+      - style: manga
+        image: legendary_dragon_manga.webp
+    cost:
+      sacrifice: 2
+    effects:
+      script: legendary_dragon.lua
+      list:
+        - trigger: kill
+          text: "+1 ATK."
+          text_en: "+1 ATK."
+  - id: dragon_matriarch
+    no: 4
+    name: Dragon Matriarch
+    name_vi: Rồng Mẹ
+    atk: 6
+    def: 7
+    rarity: epic
+    faction: dragon
+    cost:
+      sacrifice: 1
+    effects:
+      script: dragon_matriarch.lua
+      list:
+        - trigger: per_turn
+          text: "Triệu hồi ĐB 1 {card:dragon_egg} từ tay hoặc deck ở thế Phòng thủ."
+          text_en: "Special Summon 1 {card:dragon_egg} from your hand or deck in defense stance."
+    printings:
+      - style: normal
+        image: dragon_matriarch.webp
+      - style: foil
+        image: dragon_matriarch.webp
+  - id: fire_dragonkin
+    no: 5
+    name: Fire Dragonkin
+    name_vi: Hoả Long Nhân
+    atk: 5
+    def: 2
+    rarity: common
+    faction: dragon
+    effects:
+      script: fire_dragonkin.lua
+      list:
+        - trigger: kill
+          text: "gây 2 sát thương cho đối thủ."
+          text_en: "deal 2 damage to the opponent."
+    printings:
+      - style: normal
+        image: fire_dragonkin.webp
+      - style: foil
+        image: fire_dragonkin.webp
+  - id: ancient_oath
+    no: 6
+    name: Ancient Oath
+    name_vi: Lời Thề Cổ Xưa
+    type: trap
+    rarity: rare
+    faction: dragon
+    effects:
+      script: ancient_oath.lua
+      list:
+        - trigger: attacked
+          text: "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó."
+          text_en: "If the target is one of your Dragon monsters, the attacking monster gets −3 ATK for that battle."
+    printings:
+      - style: normal
+        image: ancient_oath.webp
+      - style: foil
+        image: ancient_oath.webp
+      - style: fullart
+        image: ancient_oath.webp
+  - id: dragon_scale_armor
+    no: 7
+    name: Dragon Scale Armor
+    name_vi: Giáp Vảy Rồng
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: dragon
+    equip:
+      undying: 1
+      faction: dragon
+    text: "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
+    text_en: "Equip only to a Dragon monster. The equipped monster has Undying (1)."
+    printings:
+      - style: normal
+        image: dragon_scale_armor.webp
+      - style: foil
+        image: dragon_scale_armor.webp
+      - style: fullart
+        image: dragon_scale_armor.webp
+  - id: dragon_heart
+    no: 8
+    name: Dragon Heart
+    name_vi: Tim Rồng
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: dragon
+    printings:
+      - style: normal
+        image: dragon_heart.webp
+      - style: foil
+        image: dragon_heart.webp
+      - style: fullart
+        image: dragon_heart.webp
+    effects:
+      script: dragon_heart.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 {card:dragon_whelp} của bạn: +1 Trưởng thành."
+          text_en: "Choose 1 {card:dragon_whelp} you control: +1 Growth counter."
+  - id: celestial_dragonkin
+    no: 9
+    name: Celestial Dragonkin
+    name_vi: Thiên Long Nhân
+    atk: 3
+    def: 3
+    rarity: rare
+    faction: dragon
+    flying: true
+    cost:
+      presence: { faction: dragon }
+    printings:
+      - style: normal
+        image: celestial_dragonkin.webp
+      - style: foil
+        image: celestial_dragonkin.webp
+  - id: dragon_sanctuary
+    no: 10
+    name: Dragon Sanctuary
+    name_vi: Thánh Địa Loài Rồng
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: dragon
+    environment:
+      atk: 1
+      faction: dragon
+      sacrifice_weight: { id: dragon_egg, weight: 2 }
+    text: "Mọi quái Phe Rồng trên sân +1 ATK. {card:dragon_egg} của bạn tính là 2 vật hiến tế."
+    text_en: "All Dragon monsters on the field get +1 ATK. Your {card:dragon_egg} counts as 2 sacrifices."
+    printings:
+      - style: normal
+        image: dragon_sanctuary.webp
+      - style: foil
+        image: dragon_sanctuary.webp
+      - style: fullart
+        image: dragon_sanctuary.webp
+  - id: dragon_tomb
+    no: 11
+    name: Dragon Tomb
+    name_vi: Long Mộ
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: dragon
+    printings:
+      - style: normal
+        image: dragon_tomb.webp
+      - style: foil
+        image: dragon_tomb.webp
+      - style: fullart
+        image: dragon_tomb.webp
+    effects:
+      script: dragon_tomb.lua
+      list:
+        - trigger: cast
+          text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
+          text_en: "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."
+  - id: goblin_scout
+    no: 12
     name: Goblin Scout
     name_vi: Goblin Trinh Sát
     atk: 2
@@ -21,28 +255,214 @@ cards:
         - trigger: graveyard
           text: "rút 1 lá."
           text_en: "draw 1 card."
-  - id: slime
-    no: 2
-    name: Slime
-    name_vi: Slime
+  - id: goblin_warrior
+    no: 13
+    name: Goblin Warrior
+    name_vi: Goblin Chiến Binh
+    atk: 3
+    def: 3
+    rarity: common
+    faction: goblin
+    taunt: true
+    printings:
+      - style: normal
+        image: goblin_warrior.webp
+      - style: foil
+        image: goblin_warrior.webp
+      - style: fullart
+        image: goblin_warrior.webp
+  - id: goblin_queen
+    no: 14
+    name: Goblin Queen
+    name_vi: Goblin Nữ Hoàng
+    atk: 6
+    def: 5
+    rarity: epic
+    faction: goblin
+    cost: { sacrifice: 1, sacrifice_match: { faction: goblin } }
+    effects:
+      script: goblin_queen.lua
+      list:
+        - trigger: per_turn
+          text: 'Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.'
+          text_en: "Special Summon 1 Goblin monster (except King, Queen) from your hand."
+    printings:
+      - style: normal
+        image: goblin_queen.webp
+      - style: foil
+        image: goblin_queen.webp
+      - style: fullart
+        image: goblin_queen.webp
+      - style: manga
+        image: goblin_queen_manga.webp
+  - id: goblin_king
+    no: 15
+    name: Goblin King
+    name_vi: Goblin Vương
+    atk: 8
+    def: 6
+    rarity: legendary
+    faction: goblin
+    cost:
+      presence: { name: "Goblin Queen" }
+    effects:
+      script: goblin_king.lua
+      list:
+        - trigger: on_field
+          text: '+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn.'
+          text_en: "+1 ATK for each other Goblin monster on your field."
+    printings:
+      - style: normal
+        image: goblin_king.webp
+      - style: foil
+        image: goblin_king.webp
+      - style: fullart
+        image: goblin_king.webp
+      - style: manga
+        image: goblin_king_manga.webp
+  - id: goblin_elder
+    no: 16
+    name: Goblin Elder
+    name_vi: Goblin Già Làng
+    atk: 2
+    def: 4
+    rarity: rare
+    faction: goblin
+    effects:
+      script: goblin_elder.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
+          text_en: "sacrifice 1 of your other Goblin monsters, draw 1 card."
+    printings:
+      - style: normal
+        image: goblin_elder.webp
+      - style: foil
+        image: goblin_elder.webp
+  - id: goblin_village
+    no: 17
+    name: Goblin Village
+    name_vi: Làng Goblin
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: goblin
+    text: "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+    text_en: "Once per Turn, choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
+    effects:
+      script: goblin_village.lua
+      list:
+        - trigger: per_turn
+          text: "Chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
+          text_en: "Choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
+    printings:
+      - style: normal
+        image: goblin_village.webp
+      - style: foil
+        image: goblin_village.webp
+      - style: fullart
+        image: goblin_village.webp
+  - id: baby_goblin
+    no: 18
+    name: Baby Goblin
+    name_vi: Goblin Con
+    atk: 1
+    def: 1
+    rarity: common
+    faction: goblin
+    effects:
+      script: baby_goblin.lua
+      list:
+        - trigger: summoned
+          text: "Triệu hồi ĐB 1 {card:baby_goblin} khác từ tay hoặc deck."
+          text_en: "Special Summon another {card:baby_goblin} from your hand or deck."
+    printings:
+      - style: normal
+        image: baby_goblin.webp
+      - style: foil
+        image: baby_goblin.webp
+  - id: goblin_axe
+    no: 19
+    name: Goblin Axe
+    name_vi: Rìu Goblin
+    type: spell
+    spell: equip
+    rarity: common
+    faction: goblin
+    equip:
+      atk: 2
+      faction: goblin
+    text: "Chỉ gắn cho quái Phe Goblin. +2 ATK."
+    text_en: "Equip only to a Goblin monster. +2 ATK."
+    printings:
+      - style: normal
+        image: goblin_axe.webp
+      - style: foil
+        image: goblin_axe.webp
+      - style: fullart
+        image: goblin_axe.webp
+  - id: goblin_rally
+    no: 20
+    name: Goblin Rally
+    name_vi: Hiệu Triệu Khẩn Cấp
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: goblin
+    printings:
+      - style: normal
+        image: goblin_rally.webp
+      - style: foil
+        image: goblin_rally.webp
+      - style: fullart
+        image: goblin_rally.webp
+    effects:
+      script: goblin_rally.lua
+      list:
+        - trigger: cast
+          text: "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ."
+          text_en: "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance."
+  - id: goblin_trap
+    no: 21
+    name: Goblin Trap
+    name_vi: Bẫy Goblin
+    type: trap
+    rarity: rare
+    faction: goblin
+    effects:
+      script: goblin_trap.lua
+      list:
+        - trigger: opp_summon
+          text: "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay."
+          text_en: "that monster returns to its owner's hand. If you have a Goblin monster on the field, destroy it instead of returning it."
+    printings:
+      - style: normal
+        image: goblin_trap.webp
+      - style: foil
+        image: goblin_trap.webp
+      - style: fullart
+        image: goblin_trap.webp
+  - id: goblin_drummer
+    no: 22
+    name: Goblin Drummer
+    name_vi: Goblin Đánh Trống
     atk: 1
     def: 2
     rarity: common
+    faction: goblin
+    effects:
+      script: goblin_drummer.lua
+      list:
+        - trigger: turn_start
+          text: "Gây 1 sát thương cho đối thủ."
+          text_en: "Deal 1 damage to the opponent."
     printings:
       - style: normal
-        image: slime.webp
+        image: goblin_drummer.webp
       - style: foil
-        image: slime.webp
-      - style: fullart
-        image: slime.webp
-    effects:
-      script: slime.lua
-      list:
-        - trigger: destroyed
-          text: "có thể Triệu hồi ĐB 1 {card:slime_token} (ATK 1 / DEF 1)."
-          text_en: "you may Special Summon 1 {card:slime_token} (ATK 1 / DEF 1)."
+        image: goblin_drummer.webp
   - id: wolf_pup
-    no: 3
+    no: 23
     name: Wolf Pup
     name_vi: Sói Con
     atk: 2
@@ -63,7 +483,7 @@ cards:
           text: "Triệu hồi ĐB 1 {card:wolf_pup} khác từ deck."
           text_en: "Special Summon another {card:wolf_pup} from your deck."
   - id: elf_archer
-    no: 4
+    no: 24
     name: Elf Archer
     name_vi: Tiên Cung Thủ
     atk: 3
@@ -83,24 +503,8 @@ cards:
         - trigger: attack
           text: "quái bị tấn công −3 DEF trong trận này."
           text_en: "the attacked monster gets −3 DEF for this battle."
-  - id: goblin_warrior
-    no: 5
-    name: Goblin Warrior
-    name_vi: Goblin Chiến Binh
-    atk: 3
-    def: 3
-    rarity: common
-    faction: goblin
-    taunt: true
-    printings:
-      - style: normal
-        image: goblin_warrior.webp
-      - style: foil
-        image: goblin_warrior.webp
-      - style: fullart
-        image: goblin_warrior.webp
   - id: dark_elf
-    no: 6
+    no: 25
     name: Dark Elf
     name_vi: Tiên Hắc Ám
     atk: 2
@@ -120,8 +524,256 @@ cards:
         - trigger: from_graveyard
           text: "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ."
           text_en: "pay 3 HP, Special Summon this card from your graveyard in defense stance."
+  - id: stone_golem
+    no: 26
+    name: Stone Golem
+    name_vi: Người Đá
+    atk: 2
+    def: 6
+    rarity: rare
+    faction: forest
+    printings:
+      - style: normal
+        image: stone_golem.webp
+      - style: foil
+        image: stone_golem.webp
+      - style: fullart
+        image: stone_golem.webp
+    effects:
+      script: stone_golem.lua
+      list:
+        - trigger: destroyed
+          text: "Triệu hồi ĐB 2 token \"{card:rubble_token}\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
+          text_en: "Special Summon 2 \"{card:rubble_token}\" tokens (0/2) in defense stance (if slots are free)."
+  - id: forest_guardian
+    no: 27
+    name: Forest Guardian
+    name_vi: Vệ Binh Rừng
+    atk: 3
+    def: 4
+    rarity: rare
+    faction: forest
+    effects:
+      script: forest_guardian.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế lá này, hồi 4 HP."
+          text_en: "sacrifice this card, heal 4 HP."
+    printings:
+      - style: normal
+        image: forest_guardian.webp
+      - style: foil
+        image: forest_guardian.webp
+      - style: fullart
+        image: forest_guardian.webp
+  - id: treant
+    no: 28
+    name: Treant
+    name_vi: Thần Cây
+    atk: 3
+    def: 7
+    rarity: rare
+    faction: forest
+    effects:
+      script: treant.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
+          text_en: "sacrifice 1 of your other monsters, heal HP equal to its DEF."
+    printings:
+      - style: normal
+        image: treant.webp
+      - style: foil
+        image: treant.webp
+      - style: fullart
+        image: treant.webp
+  - id: ancient_forest
+    no: 29
+    name: Ancient Forest
+    name_vi: Rừng Cổ Thụ
+    type: spell
+    spell: environment
+    rarity: rare
+    faction: forest
+    environment:
+      atk: 1
+      faction: forest
+    text: "Mọi quái Phe Rừng trên sân +1 ATK."
+    text_en: "All Forest monsters on the field get +1 ATK."
+    printings:
+      - style: normal
+        image: ancient_forest.webp
+      - style: foil
+        image: ancient_forest.webp
+      - style: fullart
+        image: ancient_forest.webp
+  - id: forest_cleric
+    no: 30
+    name: Forest Cleric
+    name_vi: Tu Sĩ Rừng
+    atk: 2
+    def: 3
+    rarity: common
+    faction: forest
+    effects:
+      script: forest_cleric.lua
+      list:
+        - trigger: per_turn
+          text: "hồi 2 HP."
+          text_en: "heal 2 HP."
+    printings:
+      - style: normal
+        image: forest_cleric.webp
+      - style: foil
+        image: forest_cleric.webp
+  - id: thornbush
+    no: 31
+    name: Thornbush
+    name_vi: Bụi Gai
+    atk: 0
+    def: 5
+    rarity: common
+    faction: forest
+    effects:
+      script: thornbush.lua
+      list:
+        - trigger: destroyed
+          text: "đối thủ mất 2 HP."
+          text_en: "the opponent loses 2 HP."
+    printings:
+      - style: normal
+        image: thornbush.webp
+      - style: foil
+        image: thornbush.webp
+  - id: forest_rain
+    no: 32
+    name: Forest Rain
+    name_vi: Mưa Rừng
+    type: spell
+    spell: instant
+    rarity: common
+    faction: forest
+    printings:
+      - style: normal
+        image: forest_rain.webp
+      - style: foil
+        image: forest_rain.webp
+      - style: fullart
+        image: forest_rain.webp
+    effects:
+      script: forest_rain.lua
+      list:
+        - trigger: cast
+          text: "Hồi 4 HP."
+          text_en: "Heal 4 HP."
+  - id: sylvan_sovereign
+    no: 33
+    name: Sylvan Sovereign
+    name_vi: Thần Rừng
+    atk: 7
+    def: 7
+    rarity: legendary
+    faction: forest
+    printings:
+      - style: normal
+        image: sylvan_sovereign.webp
+      - style: foil
+        image: sylvan_sovereign.webp
+      - style: fullart
+        image: sylvan_sovereign.webp
+    cost:
+      sacrifice: 2
+    effects:
+      script: sylvan_sovereign.lua
+      list:
+        - trigger: heal
+          text: "đối thủ mất số HP bằng số HP bạn vừa hồi."
+          text_en: "the opponent loses HP equal to the HP you just healed."
+  - id: binding_roots
+    no: 34
+    name: Binding Roots
+    name_vi: Rễ Quấn
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: forest
+    printings:
+      - style: normal
+        image: binding_roots.webp
+      - style: foil
+        image: binding_roots.webp
+      - style: fullart
+        image: binding_roots.webp
+    effects:
+      script: binding_roots.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+          text_en: "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
+  - id: forest_labyrinth
+    no: 35
+    name: Forest Labyrinth
+    name_vi: Mê Cung Rừng Rậm
+    type: spell
+    spell: continuous
+    rarity: epic
+    faction: forest
+    continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }
+    text: "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
+    text_en: "Lasts up to 3 turns. While this card is on the field, the opponent's monsters cannot attack. Each of your End phases: lose 3 HP."
+    printings:
+      - style: normal
+        image: forest_labyrinth.webp
+      - style: foil
+        image: forest_labyrinth.webp
+      - style: fullart
+        image: forest_labyrinth.webp
+  - id: seed_of_life
+    no: 36
+    name: Seed of Life
+    name_vi: Hạt Giống Sự Sống
+    type: spell
+    spell: equip
+    rarity: rare
+    faction: forest
+    equip: { faction: forest }
+    text: "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
+    text_en: "Equip only to a Forest monster. When the equipped monster is destroyed: heal 4 HP."
+    printings:
+      - style: normal
+        image: seed_of_life.webp
+      - style: foil
+        image: seed_of_life.webp
+      - style: fullart
+        image: seed_of_life.webp
+    effects:
+      script: seed_of_life.lua
+      list:
+        - trigger: equip_destroyed
+          text: "hồi 4 HP."
+          text_en: "heal 4 HP."
+  - id: vine_trap
+    no: 37
+    name: Vine Trap
+    name_vi: Bẫy Dây Leo
+    type: trap
+    rarity: rare
+    faction: forest
+    effects:
+      script: vine_trap.lua
+      list:
+        - trigger: attacked
+          text: "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ."
+          text_en: "cancel that attack; the attacking monster switches to defense stance."
+    printings:
+      - style: normal
+        image: vine_trap.webp
+      - style: foil
+        image: vine_trap.webp
+      - style: fullart
+        image: vine_trap.webp
   - id: squire
-    no: 7
+    no: 38
     name: Squire
     name_vi: Hiệp Sĩ Tập Sự
     atk: 3
@@ -149,153 +801,8 @@ cards:
         - trigger: per_turn
           text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB {card:elite_swordsman} (Thiện) hoặc {card:dark_knight} (Ác) từ tay hoặc deck."
           text_en: "With 2 Good or 2 Evil counters: sacrifice this card, Special Summon {card:elite_swordsman} (Good) or {card:dark_knight} (Evil) from your hand or deck."
-  - id: shadow_assassin
-    no: 8
-    name: Shadow Assassin
-    name_vi: Sát Thủ Bóng Đêm
-    atk: 5
-    def: 2
-    rarity: common
-    recall: true
-    printings:
-      - style: normal
-        image: shadow_assassin.webp
-      - style: foil
-        image: shadow_assassin.webp
-      - style: fullart
-        image: shadow_assassin.webp
-  - id: stone_golem
-    no: 9
-    name: Stone Golem
-    name_vi: Người Đá
-    atk: 2
-    def: 6
-    rarity: rare
-    faction: forest
-    printings:
-      - style: normal
-        image: stone_golem.webp
-      - style: foil
-        image: stone_golem.webp
-      - style: fullart
-        image: stone_golem.webp
-    effects:
-      script: stone_golem.lua
-      list:
-        - trigger: destroyed
-          text: "Triệu hồi ĐB 2 token \"{card:rubble_token}\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
-          text_en: "Special Summon 2 \"{card:rubble_token}\" tokens (0/2) in defense stance (if slots are free)."
-  - id: forest_guardian
-    no: 10
-    name: Forest Guardian
-    name_vi: Vệ Binh Rừng
-    atk: 3
-    def: 4
-    rarity: rare
-    faction: forest
-    effects:
-      script: forest_guardian.lua
-      list:
-        - trigger: per_turn
-          text: "hiến tế lá này, hồi 4 HP."
-          text_en: "sacrifice this card, heal 4 HP."
-    printings:
-      - style: normal
-        image: forest_guardian.webp
-      - style: foil
-        image: forest_guardian.webp
-      - style: fullart
-        image: forest_guardian.webp
-  - id: dragon_egg
-    no: 11
-    name: Dragon Egg
-    name_vi: Trứng Rồng
-    atk: 0
-    def: 6
-    rarity: rare
-    faction: dragon
-    effects:
-      script: dragon_egg.lua
-      list:
-        - trigger: destroyed
-          text: "Triệu hồi ĐB {card:dragon_whelp} từ tay hoặc deck."
-          text_en: "Special Summon {card:dragon_whelp} from your hand or deck."
-    printings:
-      - style: normal
-        image: dragon_egg.webp
-      - style: foil
-        image: dragon_egg.webp
-      - style: fullart
-        image: dragon_egg.webp
-      - style: manga
-        image: dragon_egg_manga.webp
-  - id: goblin_queen
-    no: 12
-    name: Goblin Queen
-    name_vi: Goblin Nữ Hoàng
-    atk: 6
-    def: 5
-    rarity: epic
-    faction: goblin
-    cost: { sacrifice: 1, sacrifice_match: { faction: goblin } }
-    effects:
-      script: goblin_queen.lua
-      list:
-        - trigger: per_turn
-          text: 'Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay.'
-          text_en: "Special Summon 1 Goblin monster (except King, Queen) from your hand."
-    printings:
-      - style: normal
-        image: goblin_queen.webp
-      - style: foil
-        image: goblin_queen.webp
-      - style: fullart
-        image: goblin_queen.webp
-      - style: manga
-        image: goblin_queen_manga.webp
-  - id: battle_mage
-    no: 13
-    name: Battle Mage
-    name_vi: Pháp Sư Chiến Trận
-    atk: 4
-    def: 5
-    rarity: rare
-    effects:
-      script: battle_mage.lua
-      list:
-        - trigger: per_turn
-          text: "gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
-          text_en: "deal 2 damage to the opponent; this monster cannot attack that turn."
-    printings:
-      - style: normal
-        image: battle_mage.webp
-      - style: foil
-        image: battle_mage.webp
-      - style: fullart
-        image: battle_mage.webp
-  - id: treant
-    no: 14
-    name: Treant
-    name_vi: Thần Cây
-    atk: 3
-    def: 7
-    rarity: rare
-    faction: forest
-    effects:
-      script: treant.lua
-      list:
-        - trigger: per_turn
-          text: "hiến tế 1 quái khác của bạn, hồi HP bằng DEF của quái đó."
-          text_en: "sacrifice 1 of your other monsters, heal HP equal to its DEF."
-    printings:
-      - style: normal
-        image: treant.webp
-      - style: foil
-        image: treant.webp
-      - style: fullart
-        image: treant.webp
   - id: elite_swordsman
-    no: 15
+    no: 39
     name: Elite Swordsman
     name_vi: Kiếm Sĩ Tinh Nhuệ
     atk: 6
@@ -319,35 +826,8 @@ cards:
         image: elite_swordsman.webp
       - style: fullart
         image: elite_swordsman.webp
-  - id: dragon_whelp
-    no: 16
-    name: Dragon Whelp
-    name_vi: Rồng Con
-    atk: 7
-    def: 5
-    rarity: epic
-    faction: dragon
-    cost: { sacrifice: 1 }
-    printings:
-      - style: normal
-        image: dragon_whelp.webp
-      - style: foil
-        image: dragon_whelp.webp
-      - style: fullart
-        image: dragon_whelp.webp
-      - style: manga
-        image: dragon_whelp_manga.webp
-    effects:
-      script: dragon_whelp.lua
-      list:
-        - trigger: kill
-          text: "+1 counter Trưởng thành (tối đa 2)."
-          text_en: "+1 Growth counter (max 2)."
-        - trigger: per_turn
-          text: "Khi có 2 counter Trưởng thành: hiến tế lá này, Triệu hồi ĐB {card:legendary_dragon} từ tay hoặc deck."
-          text_en: "With 2 Growth counters: sacrifice this card, Special Summon {card:legendary_dragon} from your hand or deck."
   - id: dark_knight
-    no: 17
+    no: 40
     name: Dark Knight
     name_vi: Hiệp Sĩ Bóng Tối
     atk: 7
@@ -371,289 +851,8 @@ cards:
         - trigger: per_turn
           text: "trả 3 HP: được tấn công thêm 1 lần."
           text_en: "pay 3 HP: it can attack 1 more time."
-  - id: ancient_guardian
-    no: 18
-    name: Ancient Guardian
-    name_vi: Vệ Binh Cổ Đại
-    atk: 5
-    def: 8
-    rarity: epic
-    cost: { sacrifice: 1 }
-    taunt: true
-    undying: 1
-    printings:
-      - style: normal
-        image: ancient_guardian.webp
-      - style: foil
-        image: ancient_guardian.webp
-      - style: fullart
-        image: ancient_guardian.webp
-  - id: phoenix_warrior
-    no: 19
-    name: Phoenix Warrior
-    name_vi: Chiến Binh Phượng Hoàng
-    atk: 7
-    def: 6
-    rarity: legendary
-    cost: { sacrifice: 2 }
-    undying: 2
-    printings:
-      - style: normal
-        image: phoenix_warrior.webp
-      - style: foil
-        image: phoenix_warrior.webp
-      - style: fullart
-        image: phoenix_warrior.webp
-      - style: manga
-        image: phoenix_warrior_manga.webp
-  - id: legendary_dragon
-    no: 20
-    name: Legendary Dragon
-    name_vi: Rồng Huyền Thoại
-    atk: 9
-    def: 7
-    rarity: legendary
-    faction: dragon
-    printings:
-      - style: normal
-        image: legendary_dragon.webp
-      - style: foil
-        image: legendary_dragon.webp
-      - style: fullart
-        image: legendary_dragon.webp
-      - style: manga
-        image: legendary_dragon_manga.webp
-    cost:
-      sacrifice: 2
-    effects:
-      script: legendary_dragon.lua
-      list:
-        - trigger: kill
-          text: "+1 ATK."
-          text_en: "+1 ATK."
-  - id: goblin_king
-    no: 21
-    name: Goblin King
-    name_vi: Goblin Vương
-    atk: 8
-    def: 6
-    rarity: legendary
-    faction: goblin
-    cost:
-      presence: { name: "Goblin Queen" }
-    effects:
-      script: goblin_king.lua
-      list:
-        - trigger: on_field
-          text: '+1 ATK cho mỗi quái Phe Goblin khác trên sân của bạn.'
-          text_en: "+1 ATK for each other Goblin monster on your field."
-    printings:
-      - style: normal
-        image: goblin_king.webp
-      - style: foil
-        image: goblin_king.webp
-      - style: fullart
-        image: goblin_king.webp
-      - style: manga
-        image: goblin_king_manga.webp
-  - id: lucky_rummage
-    no: 22
-    name: Lucky Rummage
-    name_vi: Lục Túi
-    type: spell
-    spell: instant
-    rarity: common
-    printings:
-      - style: normal
-        image: lucky_rummage.webp
-      - style: foil
-        image: lucky_rummage.webp
-      - style: fullart
-        image: lucky_rummage.webp
-    effects:
-      script: lucky_rummage.lua
-      list:
-        - trigger: cast
-          text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
-          text_en: "Discard 1 card from your hand, then draw 2 cards."
-  - id: iron_sword
-    no: 23
-    name: Iron Sword
-    name_vi: Kiếm Sắt
-    type: spell
-    spell: equip
-    rarity: common
-    equip:
-      atk: 2
-    text: "Quái được trang bị +2 ATK."
-    text_en: "The equipped monster gets +2 ATK."
-    printings:
-      - style: normal
-        image: iron_sword.webp
-      - style: foil
-        image: iron_sword.webp
-      - style: fullart
-        image: iron_sword.webp
-  - id: ancient_forest
-    no: 24
-    name: Ancient Forest
-    name_vi: Rừng Cổ Thụ
-    type: spell
-    spell: environment
-    rarity: rare
-    faction: forest
-    environment:
-      atk: 1
-      faction: forest
-    text: "Mọi quái Phe Rừng trên sân +1 ATK."
-    text_en: "All Forest monsters on the field get +1 ATK."
-    printings:
-      - style: normal
-        image: ancient_forest.webp
-      - style: foil
-        image: ancient_forest.webp
-      - style: fullart
-        image: ancient_forest.webp
-  - id: gust
-    no: 25
-    name: Gust
-    name_vi: Gió Lốc
-    type: spell
-    spell: instant
-    rarity: rare
-    printings:
-      - style: normal
-        image: gust.webp
-      - style: foil
-        image: gust.webp
-      - style: fullart
-        image: gust.webp
-    effects:
-      script: gust.lua
-      list:
-        - trigger: cast
-          text: "Phá 1 lá Phép/Bẫy trên sân."
-          text_en: "Destroy 1 Spell/Trap on the field."
-  - id: dragon_matriarch
-    no: 26
-    name: Dragon Matriarch
-    name_vi: Rồng Mẹ
-    atk: 6
-    def: 7
-    rarity: epic
-    faction: dragon
-    cost:
-      sacrifice: 1
-    effects:
-      script: dragon_matriarch.lua
-      list:
-        - trigger: per_turn
-          text: "Triệu hồi ĐB 1 {card:dragon_egg} từ tay hoặc deck ở thế Phòng thủ."
-          text_en: "Special Summon 1 {card:dragon_egg} from your hand or deck in defense stance."
-    printings:
-      - style: normal
-        image: dragon_matriarch.webp
-      - style: foil
-        image: dragon_matriarch.webp
-  - id: fire_dragonkin
-    no: 27
-    name: Fire Dragonkin
-    name_vi: Hoả Long Nhân
-    atk: 5
-    def: 2
-    rarity: common
-    faction: dragon
-    effects:
-      script: fire_dragonkin.lua
-      list:
-        - trigger: kill
-          text: "gây 2 sát thương cho đối thủ."
-          text_en: "deal 2 damage to the opponent."
-    printings:
-      - style: normal
-        image: fire_dragonkin.webp
-      - style: foil
-        image: fire_dragonkin.webp
-  - id: goblin_elder
-    no: 28
-    name: Goblin Elder
-    name_vi: Goblin Già Làng
-    atk: 2
-    def: 4
-    rarity: rare
-    faction: goblin
-    effects:
-      script: goblin_elder.lua
-      list:
-        - trigger: per_turn
-          text: "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
-          text_en: "sacrifice 1 of your other Goblin monsters, draw 1 card."
-    printings:
-      - style: normal
-        image: goblin_elder.webp
-      - style: foil
-        image: goblin_elder.webp
-  - id: forest_cleric
-    no: 29
-    name: Forest Cleric
-    name_vi: Tu Sĩ Rừng
-    atk: 2
-    def: 3
-    rarity: common
-    faction: forest
-    effects:
-      script: forest_cleric.lua
-      list:
-        - trigger: per_turn
-          text: "hồi 2 HP."
-          text_en: "heal 2 HP."
-    printings:
-      - style: normal
-        image: forest_cleric.webp
-      - style: foil
-        image: forest_cleric.webp
-  - id: thornbush
-    no: 30
-    name: Thornbush
-    name_vi: Bụi Gai
-    atk: 0
-    def: 5
-    rarity: common
-    faction: forest
-    effects:
-      script: thornbush.lua
-      list:
-        - trigger: destroyed
-          text: "đối thủ mất 2 HP."
-          text_en: "the opponent loses 2 HP."
-    printings:
-      - style: normal
-        image: thornbush.webp
-      - style: foil
-        image: thornbush.webp
-  - id: forest_rain
-    no: 31
-    name: Forest Rain
-    name_vi: Mưa Rừng
-    type: spell
-    spell: instant
-    rarity: common
-    faction: forest
-    printings:
-      - style: normal
-        image: forest_rain.webp
-      - style: foil
-        image: forest_rain.webp
-      - style: fullart
-        image: forest_rain.webp
-    effects:
-      script: forest_rain.lua
-      list:
-        - trigger: cast
-          text: "Hồi 4 HP."
-          text_en: "Heal 4 HP."
   - id: knights_page
-    no: 32
+    no: 41
     name: Knight's Page
     name_vi: Thị Đồng
     atk: 2
@@ -672,7 +871,7 @@ cards:
       - style: foil
         image: knights_page.webp
   - id: cavalier
-    no: 33
+    no: 42
     name: Cavalier
     name_vi: Kỵ Binh
     atk: 5
@@ -691,7 +890,7 @@ cards:
       - style: foil
         image: cavalier.webp
   - id: knights_shield
-    no: 34
+    no: 43
     name: Knight's Shield
     name_vi: Khiên Hiệp Sĩ
     type: spell
@@ -710,175 +909,8 @@ cards:
         image: knights_shield.webp
       - style: fullart
         image: knights_shield.webp
-  - id: ancient_oath
-    no: 35
-    name: Ancient Oath
-    name_vi: Lời Thề Cổ Xưa
-    type: trap
-    rarity: rare
-    faction: dragon
-    effects:
-      script: ancient_oath.lua
-      list:
-        - trigger: attacked
-          text: "Nếu mục tiêu là quái Phe Rồng của bạn, quái tấn công −3 ATK trong trận đó."
-          text_en: "If the target is one of your Dragon monsters, the attacking monster gets −3 ATK for that battle."
-    printings:
-      - style: normal
-        image: ancient_oath.webp
-      - style: foil
-        image: ancient_oath.webp
-      - style: fullart
-        image: ancient_oath.webp
-  - id: goblin_village
-    no: 36
-    name: Goblin Village
-    name_vi: Làng Goblin
-    type: spell
-    spell: environment
-    rarity: epic
-    faction: goblin
-    text: "Mỗi lượt, chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
-    text_en: "Once per Turn, choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
-    effects:
-      script: goblin_village.lua
-      list:
-        - trigger: per_turn
-          text: "Chọn 1: Triệu hồi ĐB 1 quái Phe Goblin (trừ King, Queen) từ tay; hoặc hiến tế 1 quái Phe Goblin của bạn, phá 1 lá Phép/Bẫy của đối thủ."
-          text_en: "Choose 1: Special Summon 1 Goblin monster (except King, Queen) from your hand; or sacrifice 1 of your Goblin monsters, destroy 1 of the opponent's Spells/Traps."
-    printings:
-      - style: normal
-        image: goblin_village.webp
-      - style: foil
-        image: goblin_village.webp
-      - style: fullart
-        image: goblin_village.webp
-  - id: baby_goblin
-    no: 37
-    name: Baby Goblin
-    name_vi: Goblin Con
-    atk: 1
-    def: 1
-    rarity: common
-    faction: goblin
-    effects:
-      script: baby_goblin.lua
-      list:
-        - trigger: summoned
-          text: "Triệu hồi ĐB 1 {card:baby_goblin} khác từ tay hoặc deck."
-          text_en: "Special Summon another {card:baby_goblin} from your hand or deck."
-    printings:
-      - style: normal
-        image: baby_goblin.webp
-      - style: foil
-        image: baby_goblin.webp
-  - id: sylvan_sovereign
-    no: 38
-    name: Sylvan Sovereign
-    name_vi: Thần Rừng
-    atk: 7
-    def: 7
-    rarity: legendary
-    faction: forest
-    printings:
-      - style: normal
-        image: sylvan_sovereign.webp
-      - style: foil
-        image: sylvan_sovereign.webp
-      - style: fullart
-        image: sylvan_sovereign.webp
-    cost:
-      sacrifice: 2
-    effects:
-      script: sylvan_sovereign.lua
-      list:
-        - trigger: heal
-          text: "đối thủ mất số HP bằng số HP bạn vừa hồi."
-          text_en: "the opponent loses HP equal to the HP you just healed."
-  - id: dragon_scale_armor
-    no: 39
-    name: Dragon Scale Armor
-    name_vi: Giáp Vảy Rồng
-    type: spell
-    spell: equip
-    rarity: rare
-    faction: dragon
-    equip:
-      undying: 1
-      faction: dragon
-    text: "Chỉ gắn cho quái Phe Rồng. Quái được gắn có Bất tử (1)."
-    text_en: "Equip only to a Dragon monster. The equipped monster has Undying (1)."
-    printings:
-      - style: normal
-        image: dragon_scale_armor.webp
-      - style: foil
-        image: dragon_scale_armor.webp
-      - style: fullart
-        image: dragon_scale_armor.webp
-  - id: dragon_heart
-    no: 40
-    name: Dragon Heart
-    name_vi: Tim Rồng
-    type: spell
-    spell: instant
-    rarity: rare
-    faction: dragon
-    printings:
-      - style: normal
-        image: dragon_heart.webp
-      - style: foil
-        image: dragon_heart.webp
-      - style: fullart
-        image: dragon_heart.webp
-    effects:
-      script: dragon_heart.lua
-      list:
-        - trigger: cast
-          text: "Chọn 1 {card:dragon_whelp} của bạn: +1 Trưởng thành."
-          text_en: "Choose 1 {card:dragon_whelp} you control: +1 Growth counter."
-  - id: goblin_axe
-    no: 41
-    name: Goblin Axe
-    name_vi: Rìu Goblin
-    type: spell
-    spell: equip
-    rarity: common
-    faction: goblin
-    equip:
-      atk: 2
-      faction: goblin
-    text: "Chỉ gắn cho quái Phe Goblin. +2 ATK."
-    text_en: "Equip only to a Goblin monster. +2 ATK."
-    printings:
-      - style: normal
-        image: goblin_axe.webp
-      - style: foil
-        image: goblin_axe.webp
-      - style: fullart
-        image: goblin_axe.webp
-  - id: goblin_rally
-    no: 42
-    name: Goblin Rally
-    name_vi: Hiệu Triệu Khẩn Cấp
-    type: spell
-    spell: instant
-    rarity: rare
-    faction: goblin
-    printings:
-      - style: normal
-        image: goblin_rally.webp
-      - style: foil
-        image: goblin_rally.webp
-      - style: fullart
-        image: goblin_rally.webp
-    effects:
-      script: goblin_rally.lua
-      list:
-        - trigger: cast
-          text: "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ."
-          text_en: "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance."
   - id: knighting_ceremony
-    no: 43
+    no: 44
     name: Knighting Ceremony
     name_vi: Lễ Phong Tước
     type: spell
@@ -898,45 +930,8 @@ cards:
         - trigger: cast
           text: "Chọn 1 {card:squire} của bạn: +1 counter Thiện hoặc Ác."
           text_en: "Choose 1 {card:squire} you control: +1 Good or Evil counter."
-  - id: celestial_dragonkin
-    no: 44
-    name: Celestial Dragonkin
-    name_vi: Thiên Long Nhân
-    atk: 3
-    def: 3
-    rarity: rare
-    faction: dragon
-    flying: true
-    cost:
-      presence: { faction: dragon }
-    printings:
-      - style: normal
-        image: celestial_dragonkin.webp
-      - style: foil
-        image: celestial_dragonkin.webp
-  - id: dragon_sanctuary
-    no: 45
-    name: Dragon Sanctuary
-    name_vi: Thánh Địa Loài Rồng
-    type: spell
-    spell: environment
-    rarity: epic
-    faction: dragon
-    environment:
-      atk: 1
-      faction: dragon
-      sacrifice_weight: { id: dragon_egg, weight: 2 }
-    text: "Mọi quái Phe Rồng trên sân +1 ATK. {card:dragon_egg} của bạn tính là 2 vật hiến tế."
-    text_en: "All Dragon monsters on the field get +1 ATK. Your {card:dragon_egg} counts as 2 sacrifices."
-    printings:
-      - style: normal
-        image: dragon_sanctuary.webp
-      - style: foil
-        image: dragon_sanctuary.webp
-      - style: fullart
-        image: dragon_sanctuary.webp
   - id: knight_commander
-    no: 46
+    no: 45
     name: Knight Commander
     name_vi: Thống Lĩnh Hiệp Sĩ
     atk: 9
@@ -962,88 +957,8 @@ cards:
         - trigger: on_field
           text: "+1 ATK cho mọi quái khác của bạn."
           text_en: "+1 ATK to all your other monsters."
-  - id: binding_roots
-    no: 47
-    name: Binding Roots
-    name_vi: Rễ Quấn
-    type: spell
-    spell: instant
-    rarity: rare
-    faction: forest
-    printings:
-      - style: normal
-        image: binding_roots.webp
-      - style: foil
-        image: binding_roots.webp
-      - style: fullart
-        image: binding_roots.webp
-    effects:
-      script: binding_roots.lua
-      list:
-        - trigger: cast
-          text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
-          text_en: "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
-  - id: dragon_tomb
-    no: 48
-    name: Dragon Tomb
-    name_vi: Long Mộ
-    type: spell
-    spell: instant
-    rarity: rare
-    faction: dragon
-    printings:
-      - style: normal
-        image: dragon_tomb.webp
-      - style: foil
-        image: dragon_tomb.webp
-      - style: fullart
-        image: dragon_tomb.webp
-    effects:
-      script: dragon_tomb.lua
-      list:
-        - trigger: cast
-          text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
-          text_en: "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."
-  - id: goblin_trap
-    no: 49
-    name: Goblin Trap
-    name_vi: Bẫy Goblin
-    type: trap
-    rarity: rare
-    faction: goblin
-    effects:
-      script: goblin_trap.lua
-      list:
-        - trigger: opp_summon
-          text: "quái đó trở về tay. Nếu bạn có quái Phe Goblin trên sân, phá huỷ nó thay vì trả về tay."
-          text_en: "that monster returns to its owner's hand. If you have a Goblin monster on the field, destroy it instead of returning it."
-    printings:
-      - style: normal
-        image: goblin_trap.webp
-      - style: foil
-        image: goblin_trap.webp
-      - style: fullart
-        image: goblin_trap.webp
-  - id: forest_labyrinth
-    no: 50
-    name: Forest Labyrinth
-    name_vi: Mê Cung Rừng Rậm
-    type: spell
-    spell: continuous
-    rarity: epic
-    faction: forest
-    continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }
-    text: "Tồn tại tối đa 3 lượt. Khi lá này còn trên sân, quái của đối thủ không được tấn công. Mỗi End phase của bạn: mất 3 HP."
-    text_en: "Lasts up to 3 turns. While this card is on the field, the opponent's monsters cannot attack. Each of your End phases: lose 3 HP."
-    printings:
-      - style: normal
-        image: forest_labyrinth.webp
-      - style: foil
-        image: forest_labyrinth.webp
-      - style: fullart
-        image: forest_labyrinth.webp
   - id: knights_challenge
-    no: 51
+    no: 46
     name: Knight's Challenge
     name_vi: Lời Thách Đấu
     type: trap
@@ -1063,7 +978,7 @@ cards:
       - style: fullart
         image: knights_challenge.webp
   - id: declaration_of_war
-    no: 52
+    no: 47
     name: Declaration of War
     name_vi: Lời Tuyên Chiến
     type: spell
@@ -1083,69 +998,154 @@ cards:
         - trigger: cast
           text: "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
           text_en: "Choose 1 of your Knight monsters: it can attack 1 more time this turn."
-  - id: seed_of_life
-    no: 53
-    name: Seed of Life
-    name_vi: Hạt Giống Sự Sống
-    type: spell
-    spell: equip
-    rarity: rare
-    faction: forest
-    equip: { faction: forest }
-    text: "Chỉ gắn cho quái Phe Rừng. Khi quái được gắn bị phá: hồi 4 HP."
-    text_en: "Equip only to a Forest monster. When the equipped monster is destroyed: heal 4 HP."
-    printings:
-      - style: normal
-        image: seed_of_life.webp
-      - style: foil
-        image: seed_of_life.webp
-      - style: fullart
-        image: seed_of_life.webp
-    effects:
-      script: seed_of_life.lua
-      list:
-        - trigger: equip_destroyed
-          text: "hồi 4 HP."
-          text_en: "heal 4 HP."
-  - id: vine_trap
-    no: 54
-    name: Vine Trap
-    name_vi: Bẫy Dây Leo
-    type: trap
-    rarity: rare
-    faction: forest
-    effects:
-      script: vine_trap.lua
-      list:
-        - trigger: attacked
-          text: "huỷ đòn tấn công đó, quái tấn công chuyển sang thế Phòng thủ."
-          text_en: "cancel that attack; the attacking monster switches to defense stance."
-    printings:
-      - style: normal
-        image: vine_trap.webp
-      - style: foil
-        image: vine_trap.webp
-      - style: fullart
-        image: vine_trap.webp
-  - id: goblin_drummer
-    no: 55
-    name: Goblin Drummer
-    name_vi: Goblin Đánh Trống
+  - id: slime
+    no: 48
+    name: Slime
+    name_vi: Slime
     atk: 1
     def: 2
     rarity: common
-    faction: goblin
-    effects:
-      script: goblin_drummer.lua
-      list:
-        - trigger: turn_start
-          text: "Gây 1 sát thương cho đối thủ."
-          text_en: "Deal 1 damage to the opponent."
     printings:
       - style: normal
-        image: goblin_drummer.webp
+        image: slime.webp
       - style: foil
-        image: goblin_drummer.webp
+        image: slime.webp
+      - style: fullart
+        image: slime.webp
+    effects:
+      script: slime.lua
+      list:
+        - trigger: destroyed
+          text: "có thể Triệu hồi ĐB 1 {card:slime_token} (ATK 1 / DEF 1)."
+          text_en: "you may Special Summon 1 {card:slime_token} (ATK 1 / DEF 1)."
+  - id: shadow_assassin
+    no: 49
+    name: Shadow Assassin
+    name_vi: Sát Thủ Bóng Đêm
+    atk: 5
+    def: 2
+    rarity: common
+    recall: true
+    printings:
+      - style: normal
+        image: shadow_assassin.webp
+      - style: foil
+        image: shadow_assassin.webp
+      - style: fullart
+        image: shadow_assassin.webp
+  - id: battle_mage
+    no: 50
+    name: Battle Mage
+    name_vi: Pháp Sư Chiến Trận
+    atk: 4
+    def: 5
+    rarity: rare
+    effects:
+      script: battle_mage.lua
+      list:
+        - trigger: per_turn
+          text: "gây 2 sát thương cho đối phương; lượt đó quái này không được tấn công."
+          text_en: "deal 2 damage to the opponent; this monster cannot attack that turn."
+    printings:
+      - style: normal
+        image: battle_mage.webp
+      - style: foil
+        image: battle_mage.webp
+      - style: fullart
+        image: battle_mage.webp
+  - id: ancient_guardian
+    no: 51
+    name: Ancient Guardian
+    name_vi: Vệ Binh Cổ Đại
+    atk: 5
+    def: 8
+    rarity: epic
+    cost: { sacrifice: 1 }
+    taunt: true
+    undying: 1
+    printings:
+      - style: normal
+        image: ancient_guardian.webp
+      - style: foil
+        image: ancient_guardian.webp
+      - style: fullart
+        image: ancient_guardian.webp
+  - id: phoenix_warrior
+    no: 52
+    name: Phoenix Warrior
+    name_vi: Chiến Binh Phượng Hoàng
+    atk: 7
+    def: 6
+    rarity: legendary
+    cost: { sacrifice: 2 }
+    undying: 2
+    printings:
+      - style: normal
+        image: phoenix_warrior.webp
+      - style: foil
+        image: phoenix_warrior.webp
+      - style: fullart
+        image: phoenix_warrior.webp
+      - style: manga
+        image: phoenix_warrior_manga.webp
+  - id: lucky_rummage
+    no: 53
+    name: Lucky Rummage
+    name_vi: Lục Túi
+    type: spell
+    spell: instant
+    rarity: common
+    printings:
+      - style: normal
+        image: lucky_rummage.webp
+      - style: foil
+        image: lucky_rummage.webp
+      - style: fullart
+        image: lucky_rummage.webp
+    effects:
+      script: lucky_rummage.lua
+      list:
+        - trigger: cast
+          text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
+          text_en: "Discard 1 card from your hand, then draw 2 cards."
+  - id: iron_sword
+    no: 54
+    name: Iron Sword
+    name_vi: Kiếm Sắt
+    type: spell
+    spell: equip
+    rarity: common
+    equip:
+      atk: 2
+    text: "Quái được trang bị +2 ATK."
+    text_en: "The equipped monster gets +2 ATK."
+    printings:
+      - style: normal
+        image: iron_sword.webp
+      - style: foil
+        image: iron_sword.webp
+      - style: fullart
+        image: iron_sword.webp
+  - id: gust
+    no: 55
+    name: Gust
+    name_vi: Gió Lốc
+    type: spell
+    spell: instant
+    rarity: rare
+    printings:
+      - style: normal
+        image: gust.webp
+      - style: foil
+        image: gust.webp
+      - style: fullart
+        image: gust.webp
+    effects:
+      script: gust.lua
+      list:
+        - trigger: cast
+          text: "Phá 1 lá Phép/Bẫy trên sân."
+          text_en: "Destroy 1 Spell/Trap on the field."
   - id: wandering_scholar
     no: 56
     name: Wandering Scholar

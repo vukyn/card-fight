@@ -65,9 +65,9 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - Card YAML (monster cards only; a token, spell or trap with it is a load error): `flying: true`; omitted in JSON when false. Engine rule, no script, not a trigger.
 - In `attackActions`, an attack-stance unit with Bay gets `attack:<i>:direct` **in addition to** its monster targets (listed after them) when the defender has monsters and **no** effective taunt monster. An equip-granted taunt (`EFX-047`) caps it too; while a taunt monster stands, a Bay unit may only pick taunt monsters. An empty field is unchanged (direct only).
 - The direct attack uses the normal direct-attack path: damage = effective ATK, Thu hồi as usual, Tiêu diệt never fires. A trap window opens as for any declared attack; Ancient Oath's gate needs a target, so it does not fire.
-- Equip grant (`EFX-061`, equip data `flying: true`, Iron Horse MYT 62): `effectiveFlying(p, slot)` is true when the card prints Bay or an attached equip grants it. `attackActions`, the `AttackSide.Flying` a trap reads and the killer's Flying in a battle-destroy trap all use it. Unit views carry `flying_granted` only when the equip grants it and the card does not print it. The field detail chip reads `effectiveFlying` (`ui/src/utils/effectiveFlying.ts`); hand, catalog and deck builder keep the printed value. The grant goes with the equip.
+- Equip grant (`EFX-061`, equip data `flying: true`, Iron Horse MYT 30): `effectiveFlying(p, slot)` is true when the card prints Bay or an attached equip grants it. `attackActions`, the `AttackSide.Flying` a trap reads and the killer's Flying in a battle-destroy trap all use it. Unit views carry `flying_granted` only when the equip grants it and the card does not print it. The field detail chip reads `effectiveFlying` (`ui/src/utils/effectiveFlying.ts`); hand, catalog and deck builder keep the printed value. The grant goes with the equip.
 - UI: the `Bay` chip after Khiêu khích in `flagLines`; it reads `legal`.
-- Cards: Celestial Dragonkin (no 44, 3/3, Hiện diện Phe Rồng, `EFX-032`), Sun Wukong (MYT 11), Nezha (MYT 17).
+- Cards: Celestial Dragonkin (no 44, 3/3, Hiện diện Phe Rồng, `EFX-032`), Sun Wukong (MYT 37), Nezha (MYT 43).
 
 ## Attack lock and Binding Roots
 
@@ -122,7 +122,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   no `destroy` event, nothing that answers a destroy. UI log "<lá> của <ai> vào mộ"; the card flies from its zone to the
   graveyard.
 - **Counter** `tribulation` = "Nạn" / Tribulation (zone kind, max 9).
-- **Eighty-One Tribulations** / 81 Kiếp Nạn (`eighty_one_tribulations`, MYT 71, epic continuous spell, Phe Tây Du, never
+- **Eighty-One Tribulations** / 81 Kiếp Nạn (`eighty_one_tribulations`, MYT 68, epic continuous spell, Phe Tây Du, never
   expires): each own Tây Du monster destroyed adds 1 Nạn; at 9 its owner draws 3, then it retires.
 ## Bất tử and Thu hồi
 
@@ -159,7 +159,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - **The water recedes** (owner decision): at the End phase, after the continuous upkeep, of a turn with no raise call (a clamped raise counts as a call; `Game.waterRaised`, reset at the turn pass), `waterRecede` drops the level by 1 and emits `water` detail `recede` with no card. It moves nothing.
 - **Effective DEF** (`Game.effectiveDEF`) is the one number battle uses: printed DEF + `def_bonus` + active timed mods + the unit's own on_field `self_def` (`defAura`; Sơn Tinh's DEF = the level) + every matching environment's `def` (`EFX-066`) + its attached equips' DEF (`EFX-061`), capped at `MaxDEF`, either stance. The view's `def_aura` carries the mods and the Trên sân part.
 - UI: `Mực nước N/5` pill in the table's hint row; logs "nâng Mực nước lên N (<lá>)" / "hạ Mực nước xuống N (<lá>)". Agent prompt: the **Water Level** bullet.
-- Cards: `thuy_tinh` (MYT 49), `son_tinh` (50; the id Rising Mountain checks), `tsunami` (51), `van_lang` (52), `lac_hau` (53).
+- Cards: `thuy_tinh` (MYT 18), `son_tinh` (50; the id Rising Mountain checks), `tsunami` (51), `van_lang` (52), `lac_hau` (53).
 
 ## Khắc nhập
 
@@ -175,7 +175,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - `sacrificeUnitWithMaterial` / `sacrificeToGraveyard` and the summon cost: one Hiến tế at the top's weight; both go to the graveyard.
   - A token or created material vanishes.
 - A Bất tử save keeps the material.
-- **Hundred-Knot Bamboo** (`hundred_knot_bamboo`, MYT 54, epic instant, Phe Lạc Hồng): `can_cast` needs two unmerged own units; public steps `top` then `material:<top slot>`, no skip; then `ctx.merge`.
+- **Hundred-Knot Bamboo** (`hundred_knot_bamboo`, MYT 23, epic instant, Phe Lạc Hồng): `can_cast` needs two unmerged own units; public steps `top` then `material:<top slot>`, no skip; then `ctx.merge`.
 - UI: a second card edge behind the top, a "Khắc nhập" pill, detail note "Nguyên liệu: <card> (ATK a / DEF d)", log "<who> khắc nhập <material> vào <top>".
 
 ## Ownership and control
@@ -183,7 +183,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 `RUL-021`.
 
 - A unit may stand on one player's field (its **controller**) while the other player **owns** it. `Unit.Foreign` (`foreign` in views, public) is true exactly then; the owner is the other seat.
-- Only a card with `summon_to: opponent` makes one (Trọng Thủy, MYT 59).
+- Only a card with `summon_to: opponent` makes one (Trọng Thủy, MYT 27).
 - The controller treats it as their own monster: attacks once summoning sickness allows, changes stance, pays it as a Hiến tế cost; that field's auras and equips apply; it counts for that field's faction counts. The owner's effects read it as an enemy unit.
 - **Every leave goes home to the owner** through `Game.homeOf`: `destroy` (battle, effect, Tự huỷ), `sacrificeToGraveyard` and the summon cost, `returnToHand` and `recall` (`recallForeign`: owner's hand at a random position, or owner's deck, shuffled; the `return` event's `player` is the owner, so `hand_idx` reaches only them), Mực nước recalls. Bị phá / Xuống mộ links belong to the owner.
 - Collection and decks are never touched. A token or created card keeps its own rule.
@@ -364,7 +364,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - **ATK floor.** `effectiveATK` is clamped to 0..`MaxATK` (owner decision 2026-11-30: no ATK reads below 0). The view's `atk_aura` is clamped the same way, so `card.atk + atk_bonus + atk_aura` is the battle ATK and never negative.
 - **Lock.** `equipLock(p, slot)`: the unit cannot attack while the owner of an attached equip with `LockAttackWhile` has a matching monster on **their own** field. Read live (it lifts when that monster or the equip leaves). `attackActions` skips the unit; unit views carry `attack_locked` and `attack_lock_while` (the match); Lua `attack_locked` includes it.
 - **Leaving.** `leaveField` detaches the equips of both sides before any hook and sends each to **its owner's** graveyard (`destroy` event with the owner and zone).
-- **Golden Headband / Vòng Kim Cô** (`golden_headband`, MYT 70, rare equip, Phe Tây Du): `equip: {target: opponent, atk: -2, lock_attack_while: {name: "Tang Sanzang"}}`. Art `golden_headband.webp` on `normal` + `foil` + `fullart` (record `data/cards/art/golden_headband.md`).
+- **Golden Headband / Vòng Kim Cô** (`golden_headband`, MYT 67, rare equip, Phe Tây Du): `equip: {target: opponent, atk: -2, lock_attack_while: {name: "Tang Sanzang"}}`. Art `golden_headband.webp` on `normal` + `foil` + `fullart` (record `data/cards/art/golden_headband.md`).
 - **UI.** `ui/src/utils/equips.ts` (`equipsOn`, `equippedUnit`, `attackLockNote`); `FieldRow` `otherSpells`, `SpellRow` `otherUnits`; the equip target step walks the opponent's row; a negative bonus is a red "−N" pill (`stat.malus`), "ATK 2 (4−2)", "trừ 2 ATK"; the log line adds "của đối phương". Rules text in `docs/HowToPlay.md` + `HowToPlayDialog` (edit both).
 - **Guards:** `internal/engine/opp_equip_test.go`, `internal/cards/opp_equip_test.go`, `TestGoldenHeadbandInGame` (`internal/effects`), `TestPromptOpponentEquip` (`internal/agent`), vitest `equips.test.ts`, the `cursor` and `describeEvent` cases, story `Board/FieldRow` `OpponentEquip`.
 
@@ -638,7 +638,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - Load error without `sacrifice` >= 2, with `sacrifice_match` or `sacrifice_all`, or for a weight out of range.
   - Sets `Cost.SacrificeWeight` (`*engine.MatchWeight{Match, Weight}`, JSON `sacrifice_weight: {match, weight}`): each own monster it matches (never a token, whatever its name) counts `weight` toward **this card's** cost only.
   - `sacrificeWeight(p, slot, card)` takes the larger of the environment weight and the card weight (never the product). `sacrificeSets` stays the one listing path.
-  - Lac Long Quan (MYT 48, legendary 8/7 Phe Lạc Hồng, Hiến tế 2 with Phe Lạc Hồng counting 2; Trên sân grants every other own Phe Lạc Hồng monster +1 ATK): one Lạc Hồng monster pays alone, any two others pay, and a Lạc Hồng + another pair is never listed.
+  - Lac Long Quan (MYT 17, legendary 8/7 Phe Lạc Hồng, Hiến tế 2 with Phe Lạc Hồng counting 2; Trên sân grants every other own Phe Lạc Hồng monster +1 ATK): one Lạc Hồng monster pays alone, any two others pay, and a Lạc Hồng + another pair is never listed.
   - Shown `Hiến tế (2; quái Phe Lạc Hồng tính 2)` / `Sacrifice (2; a Lac Hong faction monster counts 2)` (`costSuffix`; factiondoc `factionDocCost`).
 - **Named sacrifice** (`RUL-016`): `cost: {sacrifice_all: [{name|contains|faction}, ...]}` (1-3 entries, each parsed like `sacrifice_match`). It replaces `sacrifice` and `sacrifice_match`; a load error with either.
   - Sets `Cost.SacrificeAll` (a `*[]Presence`, so `Cost` stays comparable; read it with `Cost.Requirements()`) and `Cost.Sacrifice` = its length.

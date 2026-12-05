@@ -16,14 +16,14 @@ var readyFactionData = []struct {
 	id, name, nameVI, rarity, faction, trigger, text string
 	no, atk, def                                     int
 }{
-	{"dragon_matriarch", "Dragon Matriarch", "Rồng Mẹ", "epic", "dragon", "per_turn", "Special Summon 1 Dragon Egg from your hand or deck in defense stance.", 26, 6, 7},
-	{"fire_dragonkin", "Fire Dragonkin", "Hoả Long Nhân", "common", "dragon", "kill", "deal 2 damage to the opponent.", 27, 5, 2},
-	{"goblin_elder", "Goblin Elder", "Goblin Già Làng", "rare", "goblin", "per_turn", "sacrifice 1 of your other Goblin monsters, draw 1 card.", 28, 2, 4},
-	{"forest_cleric", "Forest Cleric", "Tu Sĩ Rừng", "common", "forest", "per_turn", "heal 2 HP.", 29, 2, 3},
-	{"thornbush", "Thornbush", "Bụi Gai", "common", "forest", "destroyed", "the opponent loses 2 HP.", 30, 0, 5},
-	{"forest_rain", "Forest Rain", "Mưa Rừng", "common", "forest", "cast", "Heal 4 HP.", 31, 0, 0},
-	{"knights_page", "Knight's Page", "Thị Đồng", "common", "knight", "destroyed", "Special Summon 1 Squire from your deck.", 32, 2, 2},
-	{"cavalier", "Cavalier", "Kỵ Binh", "rare", "knight", "attack", "the attacked monster gets −3 DEF for that battle.", 33, 5, 3},
+	{"dragon_matriarch", "Dragon Matriarch", "Rồng Mẹ", "epic", "dragon", "per_turn", "Special Summon 1 Dragon Egg from your hand or deck in defense stance.", 4, 6, 7},
+	{"fire_dragonkin", "Fire Dragonkin", "Hoả Long Nhân", "common", "dragon", "kill", "deal 2 damage to the opponent.", 5, 5, 2},
+	{"goblin_elder", "Goblin Elder", "Goblin Già Làng", "rare", "goblin", "per_turn", "sacrifice 1 of your other Goblin monsters, draw 1 card.", 16, 2, 4},
+	{"forest_cleric", "Forest Cleric", "Tu Sĩ Rừng", "common", "forest", "per_turn", "heal 2 HP.", 30, 2, 3},
+	{"thornbush", "Thornbush", "Bụi Gai", "common", "forest", "destroyed", "the opponent loses 2 HP.", 31, 0, 5},
+	{"forest_rain", "Forest Rain", "Mưa Rừng", "common", "forest", "cast", "Heal 4 HP.", 32, 0, 0},
+	{"knights_page", "Knight's Page", "Thị Đồng", "common", "knight", "destroyed", "Special Summon 1 Squire from your deck.", 41, 2, 2},
+	{"cavalier", "Cavalier", "Kỵ Binh", "rare", "knight", "attack", "the attacked monster gets −3 DEF for that battle.", 42, 5, 3},
 }
 
 // TestReadyFactionTextMatchesData is the anti-drift guard for the eight cards' data.

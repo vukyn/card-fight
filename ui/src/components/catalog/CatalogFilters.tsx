@@ -13,6 +13,8 @@ export interface CatalogFiltersProps {
 	collectionFailed?: boolean;
 	/** Factions (Phe) from the API, in order; absent or empty (not loaded): the `Phe` select still offers `Tất cả`. */
 	factions?: Faction[];
+	/** The series of the listed cards, by code (`catalogSeries`); the `Series` select offers `Tất cả` plus each. */
+	series?: { code: string; name: string }[];
 }
 
 const RARITIES = Object.keys(RARITY_LABEL) as Rarity[];
@@ -43,8 +45,8 @@ const TRI = (yes: string, no: string): [string, string][] => [
 	["no", no],
 ];
 
-/** Search plus rarity / faction / art / effect / token filters and the `N / M lá` count, stacked in one column. */
-export function CatalogFilters({ filter, onChange, total, shown, searchRef, collectionFailed = false, factions }: CatalogFiltersProps) {
+/** Search plus rarity / series / faction / art / effect / token filters and the `N / M lá` count, stacked in one column. */
+export function CatalogFilters({ filter, onChange, total, shown, searchRef, collectionFailed = false, factions, series }: CatalogFiltersProps) {
 	const set = (patch: Partial<CatalogFilter>) => onChange({ ...filter, ...patch });
 	return (
 		<Stack gap="4">
@@ -62,6 +64,12 @@ export function CatalogFilters({ filter, onChange, total, shown, searchRef, coll
 				value={filter.rarity}
 				options={[["all", "Tất cả"], ...RARITIES.map((rarity): [string, string] => [rarity, RARITY_LABEL[rarity]])]}
 				onPick={(value) => set({ rarity: value as Rarity | "all" })}
+			/>
+			<Pick
+				label="Series"
+				value={filter.series}
+				options={[["all", "Tất cả"], ...(series ?? []).map((entry): [string, string] => [entry.code, `${entry.code} · ${entry.name}`])]}
+				onPick={(value) => set({ series: value })}
 			/>
 			<Pick
 				label="Phe"

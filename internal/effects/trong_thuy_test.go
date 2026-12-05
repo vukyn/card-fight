@@ -19,7 +19,7 @@ func TestTrongThuyData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["trong_thuy"], meta["trong_thuy"]
-	if c.Name != "Trong Thuy" || m.NameVI != "Trọng Thủy" || m.Series.Code != "MYT" || m.No != 59 || m.Rarity != "epic" ||
+	if c.Name != "Trong Thuy" || m.NameVI != "Trọng Thủy" || m.Series.Code != "MYT" || m.No != 27 || m.Rarity != "epic" ||
 		c.Faction != "lac_hong" || c.ATK != 4 || c.DEF != 3 || c.SummonTo != engine.SummonToOpponent || !c.NoSpecialSummon || !r.Handles("trong_thuy") {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}

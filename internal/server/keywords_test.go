@@ -58,7 +58,7 @@ func TestKeywordsEndpointConditions(t *testing.T) {
 
 func TestCardsEndpointTrigger(t *testing.T) {
 	pool := map[string]engine.Card{
-		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 1, DEF: 1, Effects: []engine.Effect{{Trigger: "graveyard"}}},
+		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 12, DEF: 1, Effects: []engine.Effect{{Trigger: "graveyard"}}},
 		"plain":        {ID: "plain", Name: "Plain", ATK: 1, DEF: 1},
 	}
 	s := New(Config{RunsDir: t.TempDir()}, pool, map[string]cards.Deck{}, &fakeLauncher{})

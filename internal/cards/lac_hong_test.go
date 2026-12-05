@@ -27,9 +27,9 @@ func TestLacHongWaveData(t *testing.T) {
 		"mai_an_tiem":         {3, 1, 3, "common", "If it did not attack this turn, draw 1 card.", ""},
 		"square_rice_cake":    {4, 0, 0, "common", "Heal 3 HP, draw 1 card. Use only while you are below full HP.", engine.CardTypeSpell},
 		"hung_kings_offering": {5, 0, 0, "rare", "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card.", engine.CardTypeSpell},
-		"lac_lord":            {34, 2, 3, "common", "+1 ATK for each token on your field.", ""},
-		"bo_chinh":            {35, 1, 2, "common", "Your tokens get +1 ATK.", ""},
-		"lang_lieu":           {43, 2, 3, "common", "Add 1 Square Rice Cake to your hand. It vanishes when it leaves your hand.", ""},
+		"lac_lord":            {11, 2, 3, "common", "+1 ATK for each token on your field.", ""},
+		"bo_chinh":            {12, 1, 2, "common", "Your tokens get +1 ATK.", ""},
+		"lang_lieu":           {16, 2, 3, "common", "Add 1 Square Rice Cake to your hand. It vanishes when it leaves your hand.", ""},
 	}
 	for id, w := range cases {
 		c, m := pool[id], meta[id]
@@ -70,11 +70,12 @@ func TestLacHongWaveData(t *testing.T) {
 	if err := yaml.Unmarshal(raw, &file); err != nil {
 		t.Fatal(err)
 	}
-	// The Lạc Hồng cards in file order: nos 1-10, then 34 (lac_lord) and 35 (bo_chinh), the two Trên sân
-	// cards of EFX-056 numbered after the Tây Du wave, then 39-41 (EFX-062: Nỏ Thần, Thần Kim Quy,
-	// An Dương Vương), 43 (EFX-065: Lang Liêu), 48 (RUL-019: Lạc Long Quân), 49-53 (RUL-020: Thủy Tinh, Sơn Tinh,
-	// Sóng Thần, Văn Lang, Lạc Hầu), 54 (RUL-022: Cây Tre Trăm Đốt), 55, 56, 58 (EFX-058: Kinh Dương Vương, Cao Lỗ, Vua Hùng Thứ 18), 59 (RUL-021: Trọng Thủy), 60 (EFX-066: Đền Hùng), 61-65 (EFX-061: three wedding gifts, Ngựa Sắt, Mị Nương), 66 (EFX-063: Mị Châu).
-	wantNos := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 34, 35, 39, 40, 41, 43, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 65, 66, 68, 69}
+	// The Lạc Hồng cards in file order: MYT 1-36. Since the catalog renumbering (2026-12-06) each series runs faction
+	// by faction (engine.Factions order, faction-less last), so the 36 Lạc Hồng cards are numbered 1 to 36.
+	wantNos := make([]int, 36)
+	for i := range wantNos {
+		wantNos[i] = i + 1
+	}
 	var gotNos []int
 	for _, c := range file.Cards {
 		if c.Faction == "lac_hong" {

@@ -53,7 +53,7 @@ func TestSylvanSovereignTextMatchesData(t *testing.T) {
 		t.Fatal("sylvan_sovereign missing from the pool")
 	}
 	m := meta["sylvan_sovereign"]
-	if c.Name != "Sylvan Sovereign" || m.NameVI != "Thần Rừng" || m.No != 38 || m.Rarity != "legendary" || c.Faction != "forest" {
+	if c.Name != "Sylvan Sovereign" || m.NameVI != "Thần Rừng" || m.No != 33 || m.Rarity != "legendary" || c.Faction != "forest" {
 		t.Errorf("name %q vi %q no %d rarity %q faction %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction)
 	}
 	if c.ATK != 7 || c.DEF != 7 || c.Cost != (engine.Cost{Sacrifice: 2}) {

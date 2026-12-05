@@ -572,7 +572,7 @@ func TestShippedCardPrices(t *testing.T) {
 		"lac_long_quan":       true, // RUL-019: TestLacLongQuanData (internal/effects) pins it
 	}
 	sacrificeOne := map[string]bool{"fairy_godmother": true, "sleeping_beauty": true, "elite_swordsman": true, "dark_knight": true, "dragon_whelp": true, "ancient_guardian": true, "dragon_matriarch": true, "zhu_bajie": true, "erlang_shen": true, "guanyin": true, "thuy_tinh": true, "golden_silver_horn_kings": true, "hung_king_xviii": true, "au_co": true} // EFX-015; Thuy Tinh RUL-020; Zhu Bajie, Erlang Shen, Guanyin CRD-016; Dragon Whelp by owner decision 2026-11-26; Ancient Guardian EFX-027; Dragon Matriarch EFX-032
-	sacrificeTwo := map[string]bool{"evil_queen": true, "sylvan_sovereign": true, "sun_wukong": true, "jade_emperor": true, "bull_demon_king": true, "an_duong_vuong": true, "big_bad_wolf": true}                                                                                                                                    // EFX-045; Sun Wukong, Jade Emperor CRD-016; Bull Demon King EFX-056; An Duong Vuong EFX-062; Big Bad Wolf CRD-011
+	sacrificeTwo := map[string]bool{"evil_queen": true, "sylvan_sovereign": true, "sun_wukong": true, "jade_emperor": true, "bull_demon_king": true, "an_duong_vuong": true, "big_bad_wolf": true}                                                                                                                                                                  // EFX-045; Sun Wukong, Jade Emperor CRD-016; Bull Demon King EFX-056; An Duong Vuong EFX-062; Big Bad Wolf CRD-011
 	for id, card := range pool {
 		if id == "phoenix_warrior" { // EFX-012: TestShippedUndyingRecall pins it
 			continue

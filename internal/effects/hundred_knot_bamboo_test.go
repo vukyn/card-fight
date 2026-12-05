@@ -20,7 +20,7 @@ func TestHundredKnotBambooData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["hundred_knot_bamboo"], meta["hundred_knot_bamboo"]
-	if c.Name != "Hundred-Knot Bamboo" || m.NameVI != "Cây Tre Trăm Đốt" || m.Series.Code != "MYT" || m.No != 54 || m.Rarity != "epic" ||
+	if c.Name != "Hundred-Knot Bamboo" || m.NameVI != "Cây Tre Trăm Đốt" || m.Series.Code != "MYT" || m.No != 23 || m.Rarity != "epic" ||
 		c.Faction != "lac_hong" || !c.IsSpell() || c.Spell != engine.SpellInstant || !r.Handles("hundred_knot_bamboo") {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}

@@ -19,7 +19,7 @@ func TestDenHungData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["den_hung"], meta["den_hung"]
-	if c.Name != "Hung Temple" || m.NameVI != "Đền Hùng" || m.No != 60 || m.Rarity != "epic" || c.Faction != "lac_hong" || c.Spell != engine.SpellEnvironment {
+	if c.Name != "Hung Temple" || m.NameVI != "Đền Hùng" || m.No != 28 || m.Rarity != "epic" || c.Faction != "lac_hong" || c.Spell != engine.SpellEnvironment {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
 	if c.Environment != (engine.EnvStats{DEF: 1, Faction: "lac_hong"}) {

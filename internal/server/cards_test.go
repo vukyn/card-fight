@@ -189,7 +189,7 @@ func TestCardImageNameWithSpace(t *testing.T) {
 // TestAPICardsText: a card's effect text is listed, and omitted when it has none.
 func TestAPICardsText(t *testing.T) {
 	pool := map[string]engine.Card{
-		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: "destroyed", Text: "rút 1 lá."}}},
+		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 12, Effects: []engine.Effect{{Trigger: "destroyed", Text: "rút 1 lá."}}},
 		"slime":        {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
 	}
 	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
@@ -278,9 +278,9 @@ func TestAPICardsListsTokens(t *testing.T) {
 // still present); every other card and every token has none (RUL-015, the deck builder reads it).
 func TestAPICardsLimit(t *testing.T) {
 	pool := map[string]engine.Card{
-		"wolf_pup":         {ID: "wolf_pup", Name: "Wolf Pup", ATK: 3, DEF: 2},
+		"wolf_pup":         {ID: "wolf_pup", Name: "Wolf Pup", ATK: 23, DEF: 2},
 		"forest_labyrinth": {ID: "forest_labyrinth", Name: "Forest Labyrinth", Type: engine.CardTypeSpell, Spell: engine.SpellContinuous},
-		"slime":            {ID: "slime", Name: "Slime", ATK: 1, DEF: 2},
+		"slime":            {ID: "slime", Name: "Slime", ATK: 1, DEF: 48},
 	}
 	s := New(Config{
 		RunsDir: t.TempDir(),

@@ -15,7 +15,7 @@ func TestCelestialDragonkinData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["celestial_dragonkin"], meta["celestial_dragonkin"]
-	if c.Name != "Celestial Dragonkin" || m.NameVI != "Thiên Long Nhân" || m.No != 44 || m.Rarity != "rare" || c.Faction != "dragon" {
+	if c.Name != "Celestial Dragonkin" || m.NameVI != "Thiên Long Nhân" || m.No != 9 || m.Rarity != "rare" || c.Faction != "dragon" {
 		t.Errorf("identity: %q %q no %d %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction)
 	}
 	if c.ATK != 3 || c.DEF != 3 || !c.Flying || len(c.Effects) != 0 {

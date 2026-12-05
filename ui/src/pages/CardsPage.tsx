@@ -5,7 +5,7 @@ import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui
 import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
 import { fetchCardArt, fetchCardScript, getCards, getCollection, getFactions, getKeywords, getTags } from "@/apis";
 import { useCatalogKeys, useLocale } from "@/hooks";
-import { clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
+import { catalogSeries, clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Faction, Keyword, Tag } from "@/types";
 
 export interface CardsPageApi {
@@ -253,7 +253,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 					// Three columns: search and filters, the grid, the detail of the highlighted card.
 					<Flex gap="6" align="start">
 						<Box as="section" aria-label="Tìm và lọc" w="56" flexShrink={0} position="sticky" top="4">
-							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} collectionFailed={collectionFailed} factions={factions} />
+							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} collectionFailed={collectionFailed} factions={factions} series={catalogSeries(all)} />
 						</Box>
 						<Box flex="1" minW="0">
 							<CatalogGrid

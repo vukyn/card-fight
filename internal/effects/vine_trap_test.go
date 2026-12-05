@@ -16,7 +16,7 @@ func TestVineTrapData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["vine_trap"], meta["vine_trap"]
-	if c.Name != "Vine Trap" || m.NameVI != "Bẫy Dây Leo" || m.No != 54 || m.Rarity != "rare" || c.Faction != "forest" || !c.IsTrap() {
+	if c.Name != "Vine Trap" || m.NameVI != "Bẫy Dây Leo" || m.No != 37 || m.Rarity != "rare" || c.Faction != "forest" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerAttacked, Text: "cancel that attack; the attacking monster switches to defense stance."}}
