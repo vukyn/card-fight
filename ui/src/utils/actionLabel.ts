@@ -9,6 +9,8 @@ export function actionLabel(a: Action, card?: Card): string {
 	switch (a.type) {
 		case "summon":
 			return `${a.stance === "defense" ? "Summon (phòng thủ)" : "Summon (tấn công)"}${costSuffix(a, card)}`;
+		case "summon_free":
+			return `${FREE_SUMMON} (${a.stance === "defense" ? "phòng thủ" : "tấn công"})`;
 		case "summon_opp":
 			return `${OPP_SUMMON} (${a.stance === "defense" ? "phòng thủ" : "tấn công"})${oppCostSuffix(a)}`;
 		case "change_stance":
@@ -47,11 +49,15 @@ export function actionLabel(a: Action, card?: Card): string {
  */
 export function summonEntryLabel(a: Action, card?: Card): string {
 	if (a.type === "summon_opp") return `${OPP_SUMMON}${oppCostSuffix(a)}`;
+	if (a.type === "summon_free") return FREE_SUMMON;
 	return `Summon${costSuffix(a, card)}`;
 }
 
 /** RUL-031: a summon onto the opponent's field, paid with their monsters. */
 const OPP_SUMMON = "Triệu hồi lên sân đối thủ";
+
+/** EFX-076: a free Special Summon to your own field while the opponent holds the card's tag. */
+const FREE_SUMMON = "Triệu hồi ĐB miễn phí";
 
 function oppCostSuffix(a: Action): string {
 	return ` (Hiến tế ${a.sacrifice?.length ?? 0} quái đối thủ)`;

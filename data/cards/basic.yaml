@@ -1370,6 +1370,30 @@ cards:
         image: nullify.webp
       - style: fullart
         image: nullify.webp
+  # Kaiju role (CRD-028, EFX-077): only Special Summoned, onto the opponent's field by sacrificing two
+  # of theirs (RUL-031); it burns whoever controls it at the start of their turn.
+  - id: molten_giant
+    no: 67
+    name: Molten Giant
+    name_vi: Khổng Lồ Dung Nham
+    atk: 6
+    def: 6
+    rarity: epic
+    special_only: true
+    summon_opp: { sacrifice: 2 }
+    effects:
+      script: molten_giant.lua
+      list:
+        - trigger: controller_turn_start
+          text: "Người điều khiển lá này mất 2 HP."
+          text_en: "Its controller loses 2 HP."
+    printings:
+      - style: normal
+        image: molten_giant.webp
+      - style: foil
+        image: molten_giant.webp
+      - style: fullart
+        image: molten_giant.webp
 tokens:
   - id: slime_token
     name: Baby Slime

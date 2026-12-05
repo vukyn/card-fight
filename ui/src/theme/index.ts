@@ -253,6 +253,8 @@ const config = defineConfig({
 						turn_start: { text: { value: "#9a4a0a" }, textOnDark: { value: "#fdba74" } },
 						// Đầu lượt của đối thủ (EFX-071): ember red, Đầu lượt's dawn turned against the other side.
 						opp_turn_start: { text: { value: "#a12a12" }, textOnDark: { value: "#fca48a" } },
+						// Đầu lượt của người điều khiển (EFX-077): molten crimson-orange, a dawn that burns whoever holds it.
+						controller_turn_start: { text: { value: "#b3360b" }, textOnDark: { value: "#ffb37a" } },
 						// Rời sân (RUL-021): slate violet, the quiet exit.
 						leave: { text: { value: "#5b3a8c" }, textOnDark: { value: "#c9b0f2" } },
 						// Khi quái của bạn bị phá (EFX-069): dusk maroon, the loss counted rather than answered.

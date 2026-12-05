@@ -1946,6 +1946,24 @@ cards:
         image: ember_imp.webp
       - style: foil
         image: ember_imp.webp
+  # Kaiju role (CRD-028, EFX-076): Special Summoned onto the opponent's field by sacrificing one of
+  # theirs (RUL-031), free to your own field while they hold a Cự Thú, one Cự Thú per field.
+  - id: river_serpent
+    no: 95
+    name: River Serpent
+    name_vi: Thuồng Luồng
+    atk: 5
+    def: 6
+    rarity: rare
+    tags: [kaiju]
+    tag_limit: kaiju
+    summon_opp: { sacrifice: 1 }
+    summon_free: { opp_tag: kaiju }
+    printings:
+      - style: normal
+        image: river_serpent.webp
+      - style: foil
+        image: river_serpent.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

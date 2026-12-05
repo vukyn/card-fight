@@ -1,6 +1,9 @@
 package engine
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // ActSummonOpp Special Summons a hand monster onto the opponent's field, under their control, by
 // sacrificing their monsters (RUL-031): "summon_opp:<hand>:<slot>:<stance>:<sacrificed slots>".
@@ -35,6 +38,9 @@ func (g *Game) summonOppActions(p PlayerID) []Action {
 			continue
 		}
 		for _, set := range combinations(occupied, c.SummonOpp.Sacrifice) {
+			if g.fieldRefuses(opp, c, set) { // EFX-076: checked once the sacrifices left
+				continue
+			}
 			for _, s := range mergeSlots(free, set) {
 				for _, st := range []Stance{StanceAttack, StanceDefense} {
 					a := newAction(fmt.Sprintf("summon_opp:%d:%d:%s:%s", h, s, st, joinSlots(set)), ActSummonOpp)
@@ -76,5 +82,57 @@ func (g *Game) summonOpp(p PlayerID, act *Action) {
 		}
 		g.materialToGraveyard(opp, materials[i])
 	}
+	g.then(stepCheckpoint)
+}
+
+// ActSummonFree Special Summons a hand monster to its owner's own field at no cost while the
+// opponent's field holds a unit with its SummonFree tag (EFX-076): "summon_free:<hand>:<slot>:<stance>".
+const ActSummonFree ActionType = "summon_free"
+
+// SummonFree is a monster's summon_free rule (EFX-076).
+type SummonFree struct {
+	OppTag string `json:"opp_tag"`
+}
+
+// fieldHasTag reports whether p's field holds a unit carrying tag.
+func (g *Game) fieldHasTag(p PlayerID, tag string) bool {
+	for _, u := range g.fields[p] {
+		if u != nil && slices.Contains(u.Card.Tags, tag) {
+			return true
+		}
+	}
+	return false
+}
+
+// summonFreeActions lists p's summon_free actions: for each hand card with SummonFree while the
+// opponent's field holds its tag, every free own slot, both stances. Like summon_opp it does not
+// read g.summoned (owner, 2026-12-06); the card's own limits (tag_limit, one per field) still hold.
+// Main phases only (caller).
+func (g *Game) summonFreeActions(p PlayerID) []Action {
+	free := g.freeSlots(p)
+	var acts []Action
+	for h, c := range g.hands[p] {
+		if !c.IsMonster() || c.SummonFree == nil || !g.fieldHasTag(other(p), c.SummonFree.OppTag) || g.specialSummonRefusal(p, c, nil) != "" {
+			continue
+		}
+		for _, s := range free {
+			for _, st := range []Stance{StanceAttack, StanceDefense} {
+				a := newAction(fmt.Sprintf("summon_free:%d:%d:%s", h, s, st), ActSummonFree)
+				a.HandIdx, a.FieldIdx, a.Stance = h, s, st
+				acts = append(acts, a)
+			}
+		}
+	}
+	return acts
+}
+
+// summonFree applies a summon_free action: the card leaves p's hand and takes the slot in the
+// summoner's stance; a summon event without normal. No summon mark, no opp_summon window.
+func (g *Game) summonFree(p PlayerID, act *Action) {
+	c := g.hands[p][act.HandIdx]
+	g.hands[p] = append(g.hands[p][:act.HandIdx:act.HandIdx], g.hands[p][act.HandIdx+1:]...)
+	g.fields[p][act.FieldIdx] = &Unit{Card: c, Stance: act.Stance, SummonedTurn: g.turn}
+	slot := act.FieldIdx
+	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance)})
 	g.then(stepCheckpoint)
 }

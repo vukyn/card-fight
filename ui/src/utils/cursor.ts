@@ -99,7 +99,7 @@ export function cursorStops(view: PlayerView, legal: Action[]): Record<Row, numb
 	for (const a of legal) {
 		if (isEnvActivation(a)) myEnv = [0];
 		else if (isZoneActivation(a)) mySpells.push(zoneOf(a));
-		else if (a.type === "summon" || a.type === "summon_opp" || a.type === "discard" || a.type === "cast" || a.type === "set") hand.push(a.hand_idx);
+		else if (a.type === "summon" || a.type === "summon_opp" || a.type === "summon_free" || a.type === "discard" || a.type === "cast" || a.type === "set") hand.push(a.hand_idx);
 		else if (a.type === "change_stance" || (a.type === "activate" && a.field_idx >= 0)) myField.push(a.field_idx);
 		else if (a.type === "attack") myField.push(a.attacker_idx);
 		else buttons.push(BUTTON_TYPES.indexOf(a.type));
@@ -139,12 +139,19 @@ export function actionsAt(pos: CursorPos, legal: Action[]): Action[] {
 		case "hand": {
 			let summonSeen = false;
 			let summonOppSeen = false;
+			let summonFreeSeen = false;
 			let equipSeen = false;
 			return legal.filter((a) => {
 				// RUL-031: the summon_opp actions of one hand card collapse into one entry too.
 				if (a.type === "summon_opp") {
 					if (a.hand_idx !== pos.idx || summonOppSeen) return false;
 					summonOppSeen = true;
+					return true;
+				}
+				// EFX-076: so do its summon_free actions.
+				if (a.type === "summon_free") {
+					if (a.hand_idx !== pos.idx || summonFreeSeen) return false;
+					summonFreeSeen = true;
 					return true;
 				}
 				if (a.type === "cast" && a.field_idx >= 0) {
@@ -205,10 +212,11 @@ function menuAtCast(at: CursorPos, legal: Action[]): CursorState {
 
 /**
  * How a summon's steps run: `opp` walks the opponent's row (a summon_opp, RUL-031, or a
- * `summon_to: opponent` card, WEB-028), `via` reads the summon_opp actions instead of the summons.
+ * `summon_to: opponent` card, WEB-028), `via` reads the summon_opp (or summon_free, EFX-076) actions
+ * instead of the summons.
  * Both absent for a summon onto your own field, so its modes keep their shape.
  */
-export type Flow = { opp?: true; via?: "summon_opp" };
+export type Flow = { opp?: true; via?: "summon_opp" | "summon_free" };
 const viaOf = (flow: Flow): Action["type"] => flow.via ?? "summon";
 const rowOf = (opp?: true): "myField" | "oppField" => (opp ? "oppField" : "myField");
 const flowOf = (flow: Flow): Flow => ({ ...(flow.opp && { opp: flow.opp }), ...(flow.via && { via: flow.via }) });
@@ -391,13 +399,15 @@ export function cursorReducer(
 				if (!ctx.legal.some((a) => a.id === action.id)) return stale;
 				return { state: browse(mode.at), send: action.id };
 			}
-			if (action.type === "summon" || action.type === "summon_opp") {
+			if (action.type === "summon" || action.type === "summon_opp" || action.type === "summon_free") {
 				// The entry stands for every summon of the card; slots and stances come from `legal` (WEB-023:
 				// sacrifice step, then slot step, then stance pick). A summon_opp (RUL-031) runs the same steps
 				// on the opponent's row; so does a summon_to: opponent card's slot step (WEB-028).
 				const flow: Flow =
 					action.type === "summon_opp"
 						? { opp: true, via: "summon_opp" }
+						: action.type === "summon_free"
+							? { via: "summon_free" }
 						: ctx.view.me.hand?.[action.hand_idx]?.summon_to === "opponent"
 							? { opp: true }
 							: {};
