@@ -314,7 +314,7 @@ const PHASE_ROWS: { phase: string; what: ReactNode; you: ReactNode }[] = [
 		phase: "Draw",
 		what: (
 			<>
-				Tự rút 1 lá. Deck rỗng khi phải rút thì <b>thua ngay</b>. Người đi trước không rút ở lượt 1.
+				Tự rút 1 lá. Deck rỗng khi phải rút thì <b>thua ngay</b> (mọi lần rút, cả rút từ hiệu ứng). Người đi trước không rút ở lượt 1.
 			</>
 		),
 		you: "Không cần làm gì",
@@ -623,7 +623,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Triệu hồi ĐB (Triệu hồi đặc biệt): hiệu ứng đưa quái lên field, chỉ khi còn ô trống; không dùng lượt summon, không trả giá, tấn công được ngay nhưng không đổi thế được trong lượt đó. Không ghi thế thì người sở hữu chọn. Hiệu ứng nào đưa quái lên cũng hỏi chọn ô trước (còn đúng 1 ô thì bỏ qua), rồi chọn thế (lá ghi sẵn thế thì bỏ qua); hai bước này công khai và không có Bỏ qua.",
 							"Triệu hồi thường: đưa quái từ tay lên field bằng lượt summon của lượt và trả giá của nó (Hiến tế, Trả máu, Hiện diện). Triệu hồi ĐB, token xuất hiện hay quái do hiệu ứng đưa lên đều không phải Triệu hồi thường.",
 							"Rút bài từ hiệu ứng không bị giới hạn 5 lá; phần dư phải bỏ ở phase End.",
-							"Deck hết thì hiệu ứng rút không làm gì, và không làm bạn thua.",
+							"Deck hết mà hiệu ứng bắt rút thì người rút thua ngay (deck-out), như ở phase Draw; rút 2 mà deck còn 1 thì rút lá đó rồi thua.",
 							"Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.",
 						]}
 					/>

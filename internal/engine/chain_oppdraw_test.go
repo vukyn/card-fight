@@ -68,14 +68,19 @@ func TestOppDrawAfterNegate(t *testing.T) {
 	}
 }
 
-// TestOppDrawCappedAndEmptyDeck: more than 2 counts as 2; an empty deck draws nothing, no loss.
+// TestOppDrawCappedAndEmptyDeck: more than 2 counts as 2; a draw from an empty deck loses the
+// drawing player the game (RUL-032), after the cards that were there (2 asked, 1 left: 1 drawn, then the loss).
 func TestOppDrawCappedAndEmptyDeck(t *testing.T) {
 	g, _ := oppDrawGame(t, ChainTrapResult{OppDraw: 5}, 5)
 	if len(g.hands[1]) != 2 {
 		t.Fatalf("hand %d, want the cap of 2", len(g.hands[1]))
 	}
 	g, evs := oppDrawGame(t, ChainTrapResult{Negate: true, OppDraw: 1}, 0)
-	if len(g.hands[1]) != 0 || g.over || len(eventsOf(evs, EvDraw)) != 0 {
-		t.Fatalf("hand %d over %v", len(g.hands[1]), g.over)
+	if w, over := g.Winner(); len(g.hands[1]) != 0 || !over || w != 0 || len(eventsOf(evs, EvDraw)) != 0 {
+		t.Fatalf("hand %d winner %v over %v", len(g.hands[1]), w, over)
+	}
+	g, _ = oppDrawGame(t, ChainTrapResult{OppDraw: 2}, 1)
+	if w, over := g.Winner(); len(g.hands[1]) != 1 || !over || w != 0 {
+		t.Fatalf("partial draw: hand %d winner %v over %v, want 1 drawn then a loss", len(g.hands[1]), w, over)
 	}
 }

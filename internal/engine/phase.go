@@ -185,8 +185,7 @@ func (g *Game) drawPhase() {
 		}
 	}
 	if g.turn != 1 || g.rules.FirstPlayerDrawsTurn1 {
-		if !g.draw(g.current) {
-			g.gameOver(other(g.current), "deck_out")
+		if !g.drawOrLose(g.current) {
 			return
 		}
 	}

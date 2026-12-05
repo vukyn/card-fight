@@ -158,7 +158,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-026` | done | Three shipped Tây Du decks, one per play style, with faction-less BAS cards as mercenaries (`tay_du_pilgrims`, `tay_du_heaven`, `tay_du_demons`), closed 2026-12-03; unmeasured in play |
 | `CRD-027` | done | Two shipped Cổ Tích decks, one per play style (`fairy_tale_forest` Rừng sâu, `fairy_tale_palace` Cung điện), with faction-less BAS cards as mercenaries, closed 2026-12-05; unmeasured in play |
 | `CRD-028` | open | New faction-less (mercenary) cards modelled on the roles Yu-Gi-Oh staples play (hand traps, board breakers, draw, floodgates); card list not designed |
-| `CRD-029` | open | Wave: Shared Fortune, Blood Price, Heaven's Bounty, Typhoon and Ember Imp, faction-less MYT cards buildable today (`CRD-028`); Heaven's Bounty after `RUL-032`, Ember Imp balanced with `CRD-025` |
+| `CRD-029` | open | Wave: Shared Fortune, Blood Price, Heaven's Bounty, Typhoon and Ember Imp, faction-less MYT cards buildable today (`CRD-028`); Heaven's Bounty buildable since `RUL-032` (done), Ember Imp balanced with `CRD-025` |
 | `CRD-030` | open | `tay_du_pilgrims` won 1 of 7 games; the deck list changed (3 no-cost bodies for Flowing Sand River x2 and a Golden Headband); measuring before any card change |
 | `CRD-031` | open | Goblin Axe (BAS 41) is Iron Sword (BAS 23) limited to Goblins; it becomes +1 ATK per other own Goblin monster (max +4) |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
@@ -244,7 +244,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-029` | done | Review leftovers of `RUL-026`/`RUL-027` settled 2026-12-01: a Bất tử-in-Defense test, the opening seal finds `opening_choice` by type, `redrawOpen` reads the action type, two test/comment nits |
 | `RUL-030` | open | Hand traps: a card activated from the hand on the opponent's turn to answer a chain (Yu-Gi-Oh's Ash Blossom / Effect Veiler role); rule not decided |
 | `RUL-031` | open | Special Summon a monster from the hand onto the opponent's field by sacrificing the opponent's monsters (River Serpent, Molten Giant) |
-| `RUL-032` | open | Drawing from an empty deck by an effect loses too (owner, 2026-12-05); today only the Draw phase draw loses |
+| `RUL-032` | done | Every draw from an empty deck loses, an effect's too (owner, 2026-12-05): a partial draw draws what is left then loses, the first player to draw from an empty deck loses; closed 2026-12-06 |
 
 ## Done
 
@@ -370,7 +370,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-05 out of `CRD-028`; the owner approved the list the same day. The list, texts and gates: `docs/factions/shared.md` § Planned cards.
       - Shared Fortune / Lộc Chia Đôi (instant, common): Rút 1 lá; đối thủ cũng rút 1 lá. `on_cast`: `ctx.draw(owner, 1)`, `ctx.draw(opp, 1)`.
       - Blood Price / Giá Máu (instant, common): Chọn 1: trả 3 HP, rút 1 lá; hoặc trả 5 HP, rút 2 lá (owner, 2026-12-05). `on_cast` offers a public choice; `on_choice` (trigger `cast`) does `pay_hp` + `draw`; `can_cast` needs HP above 3, the 5-HP option HP above 5.
-      - Heaven's Bounty / Lộc Trời (instant, rare): Đối thủ rút 3 lá. `on_cast`: `ctx.draw(opp, 3)`. Build after `RUL-032`, without which it only hands the opponent cards.
+      - Heaven's Bounty / Lộc Trời (instant, rare): Đối thủ rút 3 lá. `on_cast`: `ctx.draw(opp, 3)`. Buildable since `RUL-032` (closed 2026-12-06): a draw from an empty deck loses.
       - Typhoon / Cuồng Phong (instant, epic): Trả 4 HP: phá mọi lá Phép/Bẫy trên sân đối thủ. Gust's calls plus `pay_hp(4)`; `can_cast`: HP above 4 and an opponent Phép/Bẫy.
       - Ember Imp / Tiểu Hoả Quỷ (monster, common, 2/2): Mỗi lượt: gây 1 sát thương cho mỗi quái trên sân đối thủ (tối đa 3). `on_activate`: `opp_field()`, `damage`; gate: an opponent monster. Balance it with Battle Mage (`CRD-025`).
       Series: MYT (owner, 2026-12-05), in `data/cards/myt.yaml`, the first faction-less MYT cards. **Open:** card numbers; art. Pins move: `TestShippedDataLoads`, the agent-text golden (owner approval), `make faction-docs`.
@@ -402,12 +402,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-079` **No effect sacrifices every monster on both fields.**
       Raised 2026-12-05 out of `CRD-028` for Omen Comet / Sao Chổi Điềm Dữ (then it is Special Summoned to its owner's field, and the opponent gets a Mảnh Sao 6/2 token: `summon_token(player, …)` already does that part). `destroy_all_monsters` destroys; a sacrifice fires Xuống mộ and no Bị phá.
       → `internal/effects/`, `docs/lua-api.md`.
-
-- [ ] `RUL-032` **Drawing from an empty deck by an effect does not lose; the owner wants it to.**
-      Raised 2026-12-05 by the owner ("thêm luật cho thua"), with the deck-out cards of `CRD-028`. Today only the Draw phase draw loses (`drawPhase`, `internal/engine/phase.go`, "deck_out"); `Effects.Draw` and `ctx.draw` stop on an empty deck and never lose (`internal/engine/effects.go`, `docs/lua-api.md`).
-      ⚠️ **It changes shipped cards.** Every effect that makes the opponent draw becomes a kill (Nullify's `opp_draw`, planned Shared Fortune, Heaven's Bounty, Clean Slate), and every own draw effect (Lucky Rummage, Goblin Scout, Wandering Scholar, Mai An Tiem …) can lose its own player the game. Leave-field draws (Rời sân, `RUL-021`) too.
-      **Open:** both players emptied by one effect (Clean Slate) — who loses, or a draw; a partial draw (2 asked, 1 left); the agent prompt's deck-out and Conceding lines; `docs/HowToPlay.md` + `HowToPlayDialog` (both, per `CLAUDE.md`); `docs/mechanics.md`.
-      → `internal/engine/effects.go`, `internal/engine/phase.go`, `docs/HowToPlay.md`, `internal/agent/claude.md.tmpl`.
 
 - [ ] `EFX-080` **Nothing negates a monster's effects and keywords for a while.**
       Raised 2026-12-05 out of `CRD-028`. Sealing Rune negates one activation; no card turns a face-up monster's effects off. Royal Edict / Chiếu Chỉ: every face-up monster of the opponent until the end of the turn (and the opponent takes no damage this turn). Silencing Seal / Ấn Phong Ấn: every face-up monster on both fields while it stands (pay 4 HP, 3 turns).

@@ -257,7 +257,7 @@ func TestPromptExplainsCardText(t *testing.T) {
 	} else {
 		rules = rules[i:j]
 	}
-	for _, s := range []string{"`effects`", "`trigger`", "`text`", "several effects", "draw 1 card.", "applied by the engine automatically", "the deck is empty", "does not lose"} {
+	for _, s := range []string{"`effects`", "`trigger`", "`text`", "several effects", "draw 1 card.", "applied by the engine automatically", "the deck is empty", "**loses** (deck-out)"} {
 		if !strings.Contains(rules, s) {
 			t.Errorf("rules section missing %q", s)
 		}
@@ -1676,5 +1676,22 @@ func TestPromptDeepForest(t *testing.T) {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
+	}
+}
+
+// TestPromptDeckOutByEffect (RUL-032): the prompt says every draw from an empty deck loses, an
+// effect's too, and no longer says an effect draw never loses.
+func TestPromptDeckOutByEffect(t *testing.T) {
+	m := newTestMatch(t, "m-deckout")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if strings.Contains(string(md), "does not lose") {
+		t.Error("CLAUDE.md still says an effect draw from an empty deck does not lose")
+	}
+	if !strings.Contains(string(md), "any draw from an empty deck, by an effect too") {
+		t.Error("CLAUDE.md missing the RUL-032 deck-out line")
 	}
 }

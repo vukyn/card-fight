@@ -229,13 +229,14 @@ func TestForeignReturnEventNamesOwner(t *testing.T) {
 	}
 }
 
-func TestForeignLeaveEmptyDeckNoDrawNoLoss(t *testing.T) {
+// TestForeignLeaveEmptyDeckLoses: the leave draw from an empty deck loses the drawer (RUL-032).
+func TestForeignLeaveEmptyDeckLoses(t *testing.T) {
 	g, _ := foreignGame(t)
 	g.decks[0] = nil
 	g.destroy(1, 0)
 	g.resolveQueued()
-	if g.over || len(g.hands[0]) != 0 || !inGrave(g, 0, "thuy") {
-		t.Fatalf("over %v hand %d", g.over, len(g.hands[0]))
+	if w, over := g.Winner(); !over || w != 1 || len(g.hands[0]) != 0 || !inGrave(g, 0, "thuy") {
+		t.Fatalf("winner %v over %v hand %d", w, over, len(g.hands[0]))
 	}
 }
 

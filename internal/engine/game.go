@@ -210,6 +210,20 @@ func (g *Game) draw(p PlayerID) bool {
 	return true
 }
 
+// drawOrLose draws one card for p. An empty deck loses p the game (RUL-032: every draw, the Draw
+// phase's and every effect's, owner 2026-12-05); a partial draw keeps the cards drawn before. It
+// returns false when nothing was drawn, also when the game is already over.
+func (g *Game) drawOrLose(p PlayerID) bool {
+	if g.over {
+		return false
+	}
+	if !g.draw(p) {
+		g.gameOver(other(p), "deck_out")
+		return false
+	}
+	return true
+}
+
 // freeSlots lists p's empty field slots in ascending order.
 func (g *Game) freeSlots(p PlayerID) []int {
 	var free []int

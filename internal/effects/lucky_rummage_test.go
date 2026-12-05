@@ -191,8 +191,9 @@ func TestLuckyRummageShortDeck(t *testing.T) {
 			pick := g.View(0).Decision.Options[0].ID
 			mustApply(t, g, 0, "choose:"+pick)
 			v := g.View(0)
-			// -1 spell, -1 discarded, + draws (left, at most 2).
-			if want := hand - 2 + left; len(v.Me.Hand) != want || v.Me.DeckCount != 0 || v.Over {
+			// -1 spell, -1 discarded, + draws (left, at most 2); the second draw finds no card and
+			// loses the game (RUL-032).
+			if want := hand - 2 + left; len(v.Me.Hand) != want || v.Me.DeckCount != 0 || !v.Over {
 				t.Fatalf("hand %d want %d, deck %d, over %v", len(v.Me.Hand), want, v.Me.DeckCount, v.Over)
 			}
 		})

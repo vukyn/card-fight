@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-032`
+
+**Every draw from an empty deck loses, an effect's too, not only the Draw phase draw.** Raised 2026-12-05 by the owner ("thêm luật cho thua") with the deck-out cards of `CRD-028`, closed 2026-12-06.
+
+- **Engine.** One path, `Game.drawOrLose(p)` (`internal/engine/game.go`): nothing once the game is over; an empty deck ends the game for the other seat (`game_over`, `detail` `deck_out`). The Draw phase, `ctx.draw` (`effectAPI.Draw`), a trap's `draw`, a chain trap's `opp_draw` and the On Leave draw all use it. The opening deal and the opening redraw keep the plain `draw` (a 30-card deck cannot run out there).
+- **Owner answers 2026-12-06.** (1) A partial draw (2 asked, 1 left) draws the card that is there, then loses. (2) When one effect empties both decks, the first player to draw from an empty deck loses; the effect's script order decides (a card that makes both draw lists its user first). No draw result was added.
+- **Shipped cards that change.** Every forced draw can now kill (Nullify's `opp_draw`), every own draw can lose (Lucky Rummage, Goblin Scout, the On Leave draw of a foreign unit). Heaven's Bounty (`CRD-029`) is buildable.
+- **Text.** `docs/HowToPlay.md` and `HowToPlayDialog` (both), `docs/lua-api.md` (`ctx.draw`, trap `draw`, `opp_draw`), `docs/mechanics.md` (On Leave), the agent prompt (Draw phase line, the Goblin Scout example, ownership, Conceding).
+- **Guards.** `internal/engine/draw_loss_test.go` (partial draw, the first drawer loses, a trap's draw), `TestEffectDrawFromEmptyDeckLoses`, `TestOppDrawCappedAndEmptyDeck`, `TestForeignLeaveEmptyDeckLoses`, `TestLuckyRummageShortDeck`, `TestNullifyEmptyDeckLoses`, `TestPromptDeckOutByEffect`. The old tests that pinned "no loss" were turned over, not deleted.
+
 ## `WEB-027`
 
 **Four chain UI details from `RUL-018` fixed.** Raised 2026-11-30 out of the `RUL-018` final review, closed 2026-12-05. None hid or leaked information.

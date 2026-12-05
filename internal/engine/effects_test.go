@@ -89,7 +89,9 @@ func TestEffectTieBothDraw(t *testing.T) {
 	}
 }
 
-func TestEffectEmptyDeckDrawsNothingNoLoss(t *testing.T) {
+// TestEffectDrawFromEmptyDeckLoses (RUL-032): a draw by an effect from an empty deck loses the game
+// for the drawing player, as the Draw phase draw does.
+func TestEffectDrawFromEmptyDeckLoses(t *testing.T) {
 	f := &fakeEffects{}
 	g := effectDuel(t, f, unit(7, 0, StanceAttack, 1), goblin(0, 3, StanceDefense))
 	g.decks[1] = nil
@@ -97,20 +99,14 @@ func TestEffectEmptyDeckDrawsNothingNoLoss(t *testing.T) {
 	if f.calls != 1 {
 		t.Fatalf("hook calls %d, want 1", f.calls)
 	}
-	fired := false
-	for _, e := range g.Log() {
-		if e.Type == EvEffect {
-			fired = true
-		}
-	}
-	if !fired {
-		t.Fatal("no effect event")
-	}
 	if len(g.hands[1]) != 0 {
 		t.Fatal("drew from empty deck")
 	}
-	if _, over := g.Winner(); over {
-		t.Fatal("game ended by empty-deck effect draw")
+	if w, over := g.Winner(); !over || w != 0 {
+		t.Fatalf("winner %v over %v, want seat 0 to win", w, over)
+	}
+	if last := g.Log()[len(g.Log())-1]; last.Type != EvGameOver || last.Detail != "deck_out" {
+		t.Fatalf("last event %+v, want game_over deck_out", last)
 	}
 }
 
