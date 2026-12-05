@@ -293,6 +293,8 @@ type envYAML struct {
 	// Stance and OwnOnly filter which units the aura reaches (CRD-011, Enchanted Castle).
 	Stance  *string `yaml:"stance"`
 	OwnOnly bool    `yaml:"own_only"`
+	// HealBonus (CRD-033): the env owner heals this much more on every effect heal, 1-maxEffect.
+	HealBonus *int `yaml:"heal_bonus"`
 }
 
 // summonOppYAML is a monster's `summon_opp: {sacrifice}` (RUL-031).
@@ -1115,7 +1117,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		// as leaving it out: no aura (CRD-011). A block that sets only a faction or a sacrifice weight
 		// is still a mistake.
 		if c.Effects != nil && c.Environment.Faction == nil && c.Environment.SacrificeWeight == nil &&
-			c.Environment.Stance == nil && !c.Environment.OwnOnly {
+			c.Environment.Stance == nil && !c.Environment.OwnOnly && c.Environment.HealBonus == nil {
 			return nil
 		}
 		return fmt.Errorf("%s: card %q environment needs atk and/or def", f, c.ID)
@@ -1148,6 +1150,12 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		}
 	}
 	card.Environment.OwnOnly = c.Environment.OwnOnly
+	if hb := c.Environment.HealBonus; hb != nil {
+		if *hb < 1 || *hb > maxEffect {
+			return fmt.Errorf("%s: card %q environment.heal_bonus %d out of range 1-%d", f, c.ID, *hb, maxEffect)
+		}
+		card.Environment.HealBonus = *hb
+	}
 	if sw := c.Environment.SacrificeWeight; sw != nil {
 		id := strings.TrimSpace(sw.ID)
 		if id == "" {

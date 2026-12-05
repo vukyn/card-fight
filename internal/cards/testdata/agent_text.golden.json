@@ -34,7 +34,7 @@
       "id": "ancient_forest",
       "name": "Ancient Forest",
       "effects": [],
-      "text": "All Forest monsters on the field get +1 ATK."
+      "text": "Your Forest monsters get +1 ATK / +2 DEF. Whenever you heal HP, heal 1 more."
     },
     {
       "id": "ancient_guardian",

@@ -597,9 +597,12 @@ cards:
     faction: forest
     environment:
       atk: 1
+      def: 2
       faction: forest
-    text: "Mọi quái Phe Rừng trên sân +1 ATK."
-    text_en: "All Forest monsters on the field get +1 ATK."
+      own_only: true
+      heal_bonus: 1
+    text: "Quái Phe Rừng của bạn +1 ATK / +2 DEF. Mỗi khi bạn hồi HP: hồi thêm 1."
+    text_en: "Your Forest monsters get +1 ATK / +2 DEF. Whenever you heal HP, heal 1 more."
     printings:
       - style: normal
         image: ancient_forest.webp

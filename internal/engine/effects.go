@@ -1714,6 +1714,10 @@ func (a effectAPI) Heal(n int) int {
 	if n < 1 || n > maxHeal || g.over || !validPlayer(a.owner) || g.hp[a.owner] <= 0 {
 		return 0
 	}
+	// CRD-033: the owner's environment may add to every heal (Ancient Forest +1).
+	if env := g.envs[a.owner]; env != nil {
+		n += env.Environment.HealBonus
+	}
 	gained := min(n, g.rules.StartHP-g.hp[a.owner])
 	if gained <= 0 {
 		return 0
