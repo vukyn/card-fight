@@ -568,14 +568,14 @@ func TestSpellCardsEveryHook(t *testing.T) {
 }
 
 // TestDestroySpellOnlyInCastOrPerTurnChoice: DestroySpell runs only in on_choice of a cast or
-// (Lua API v18) a per_turn decision; every other hook and trigger is refused.
+// (Lua API v18) a per_turn decision, or (v58, CRD-029) a cast's on_cast; every other hook and trigger is refused.
 func TestDestroySpellOnlyInCastOrPerTurnChoice(t *testing.T) {
 	g := setup(t)
 	g.setField(0, unit(2, 2, StanceAttack, 1))
 	g.equipOn(0, 0, 0, swordCard())
 	for _, h := range allHooks {
 		for _, trig := range []string{TriggerCast, TriggerPerTurn, TriggerFromGraveyard, "graveyard", "destroyed", ""} {
-			if h == hookChoice && (trig == TriggerCast || trig == TriggerPerTurn) {
+			if h == hookChoice && (trig == TriggerCast || trig == TriggerPerTurn) || h == hookCast && trig == TriggerCast {
 				continue
 			}
 			api := effectAPI{g: g, hook: h, owner: 0, slot: -1, trigger: trig}

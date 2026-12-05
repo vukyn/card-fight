@@ -184,6 +184,25 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-029`
+
+**The first faction-less MYT cards ship: five mercenaries buildable on today's engine.** Raised 2026-12-05 out of `CRD-028` (owner-approved list), closed 2026-12-06.
+
+| no | card | kind | effect | how |
+| --- | --- | --- | --- | --- |
+| MYT 90 | Shared Fortune / Lộc Chia Đôi | instant · common | Rút 1 lá; đối thủ cũng rút 1 lá. | `on_cast`: `draw(owner, 1)` then `draw(opp, 1)`; castable while the caster's deck holds a card |
+| MYT 91 | Blood Price / Giá Máu | instant · common | Chọn 1: trả 3 HP, rút 1 lá; hoặc trả 5 HP, rút 2 lá. | public step `pay3` / `pay5`; HP paid in `on_choice` (the price depends on the pick, so a negated cast pays nothing); castable while HP > 3 and the deck holds a card; `pay5` listed only while HP > 5 |
+| MYT 92 | Heaven's Bounty / Lộc Trời | instant · rare | Đối thủ rút 3 lá. | `on_cast`: `draw(opp, 3)`; a finisher against a short deck since `RUL-032` |
+| MYT 93 | Typhoon / Cuồng Phong | instant · epic | Trả 4 HP: phá mọi lá Phép/Bẫy trên sân đối thủ. | `cost` pays 4 HP (RUL-018, paid even when negated); `on_cast` destroys every opponent Phép/Bẫy (face-down and environment included), no confirm step; castable while HP > 4 and the opponent has one |
+| MYT 94 | Ember Imp / Tiểu Hoả Quỷ | monster · common · 2/2 | Mỗi lượt: 1 sát thương cho đối thủ cho mỗi quái trên sân đối thủ (tối đa 3). | `on_activate`: `damage(min(#opp_field(), 3))`, tokens counted; listed while the opponent has a monster; it may still attack (unlike Battle Mage) |
+
+- **Numbers:** faction-less cards come last in a series (`CRD-032`), so they take MYT 90-94; the MYT pack rolls by series and takes them.
+- **Lua API v58** (owner approved the widening, 2026-12-06): `ctx.destroy_spell` is allowed in `on_cast` too (sandbox guard and `effectAPI.DestroySpell`), so Typhoon needs no one-option step; the first build had one.
+- **Art** (2026-12-06, Gemini): `normal` + `foil` (Typhoon also `fullart`), each image cropped 160px at the bottom to drop Gemini's mark, records in `data/cards/art/<id>.md`.
+- **Not done:** Ember Imp is to be balanced with Battle Mage (`CRD-025`); unmeasured in play.
+- **Moved:** `TestShippedDataLoads` (160), the agent-text golden (regenerated: the owner approved the cards in `CRD-028`), `make faction-docs`, `docs/factions/shared.md` (shipped rows left the planned list), the register in `docs/card-design.md`.
+- **Guards:** `TestDestroySpellOnlyInCastOrPerTurnChoice` (engine, v58), `TestDestroySpellStillRaisesElsewhere`, `internal/effects/mercenary_cards_test.go` (data, both draw, both Blood Price options and the HP gates, deck-out by Heaven's Bounty, Typhoon keeps the caster's own spells, Ember Imp burns 1 per monster and keeps its attack).
+
 ## `RUL-031`
 
 **A monster can be Special Summoned from the hand onto the opponent's field by sacrificing the opponent's monsters (Kaiju role).** Raised 2026-12-05 out of `CRD-028` for River Serpent / Thuồng Luồng and Molten Giant / Khổng Lồ Dung Nham, closed 2026-12-06. Spec: `docs/superpowers/specs/2026-12-06-opponent-sacrifice-summon-design.md`.
