@@ -194,6 +194,13 @@ describe("rulesLines", () => {
 			{ id: "normal_summon", text: "Chỉ Triệu hồi thường lên sân đối thủ; đối thủ điều khiển" },
 		]);
 		expect(rulesLines({ ...vanilla, cost: { sacrifice: 1, sacrifice_all: [{ faction: "knight" }] } }, KEYWORDS, FACTIONS)).toEqual(["Hiến tế (1 Phe Hiệp sĩ)"]);
+		// RUL-031: a Special-Summon-only card, and the summon onto the opponent's field by sacrificing theirs.
+		expect(flagLines({ ...vanilla, special_only: true, summon_opp: { sacrifice: 2 } }, undefined)).toEqual([
+			{ id: "special_summon", text: "Chỉ Triệu hồi ĐB" },
+			{ id: "special_summon", text: "Triệu hồi ĐB từ tay lên sân đối thủ (đối thủ điều khiển) bằng cách hiến tế 2 quái của đối thủ" },
+		]);
+		expect(hasRules({ ...vanilla, summon_opp: { sacrifice: 1 } })).toBe(true);
+		expect(hasRules({ ...vanilla, special_only: true })).toBe(true);
 	});
 	it("prints a card-level sacrifice weight (RUL-019)", () => {
 		const weighted = (match: { name?: string; contains?: string; faction?: string }): Card => ({

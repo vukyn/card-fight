@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Action, ActionType } from "@/types";
-import { actionLabel } from "@/utils/actionLabel";
+import { actionLabel, summonEntryLabel } from "@/utils/actionLabel";
 
 function act(type: ActionType, over: Partial<Action> = {}): Action {
 	return {
@@ -34,6 +34,12 @@ describe("actionLabel", () => {
 		["order second", act("order", { id: "order:second" }), "Đi sau"],
 	])("%s", (_, action, want) => {
 		expect(actionLabel(action)).toBe(want);
+	});
+
+	it("labels a summon onto the opponent's field with its sacrifice of their monsters (RUL-031)", () => {
+		const a = act("summon_opp", { hand_idx: 0, field_idx: 1, stance: "attack", sacrifice: [0, 2] });
+		expect(actionLabel(a)).toBe("Triệu hồi lên sân đối thủ (tấn công) (Hiến tế 2 quái đối thủ)");
+		expect(summonEntryLabel(a)).toBe("Triệu hồi lên sân đối thủ (Hiến tế 2 quái đối thủ)");
 	});
 
 	it("labels from the structured fields, never the id", () => {

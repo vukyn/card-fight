@@ -51,6 +51,8 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		Deflect      bool               `json:"deflect,omitempty"`           // EFX-067: once per turn, may move an attack on it to another own unit
 		Hatch        *engine.Hatch      `json:"hatch,omitempty"`             // EFX-057: a token's hatching rule
 		SummonByTag  string             `json:"summon_by_tag,omitempty"`     // EFX-061: enters only through a summon_card of a card with this tag
+		SummonOpp    *engine.SummonOpp  `json:"summon_opp,omitempty"`        // RUL-031: Special Summon onto the opponent's field by sacrificing their monsters
+		SpecialOnly  bool               `json:"special_only,omitempty"`      // RUL-031: never Normal Summoned
 		OnePerField  bool               `json:"one_per_field,omitempty"`     // EFX-061/062: one copy per owner's field (monsters) or zones (spells)
 		Recall       bool               `json:"recall,omitempty"`            // Thu hồi: back to hand after its attack; omitted when false
 		Faction      string             `json:"faction,omitempty"`           // Phe id; omitted for none and for tokens
@@ -110,7 +112,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if len(m.Loc.Effects) > 0 || m.Loc.Text != nil {
 			loc = &m.Loc
 		}
-		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, AttackNeeds: c.AttackNeeds, Deflect: c.Deflect, SummonByTag: c.SummonByTag, OnePerField: c.OnePerField, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Tags: c.Tags, Script: script, ArtRecord: hasArtRecord(id), Limit: limit, Equip: equip, Environment: environment, Loc: loc})
+		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, AttackNeeds: c.AttackNeeds, Deflect: c.Deflect, SummonByTag: c.SummonByTag, SummonOpp: c.SummonOpp, SpecialOnly: c.SpecialOnly, OnePerField: c.OnePerField, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Tags: c.Tags, Script: script, ArtRecord: hasArtRecord(id), Limit: limit, Equip: equip, Environment: environment, Loc: loc})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, NameVI: t.NameVI, ATK: t.ATK, DEF: t.DEF, Type: typeMonster, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id), Hatch: t.Hatch})

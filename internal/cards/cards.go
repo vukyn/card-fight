@@ -216,6 +216,11 @@ type cardYAML struct {
 	SummonTo string `yaml:"summon_to"`
 	// SummonByTag (EFX-061): a tag id; the monster enters only through a summon_card of a card with it.
 	SummonByTag string `yaml:"summon_by_tag"`
+	// SummonOpp (RUL-031): `{sacrifice: 1-3}`, Special Summon from the hand onto the opponent's field
+	// by sacrificing that many of their monsters. Monsters only.
+	SummonOpp *summonOppYAML `yaml:"summon_opp"`
+	// SpecialOnly (RUL-031): never Normal Summoned. Monsters only.
+	SpecialOnly bool `yaml:"special_only"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
 	AttackNeeds *presenceYAML `yaml:"attack_needs"`
 	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down cards are visible.
@@ -280,6 +285,11 @@ type envYAML struct {
 	// Stance and OwnOnly filter which units the aura reaches (CRD-011, Enchanted Castle).
 	Stance  *string `yaml:"stance"`
 	OwnOnly bool    `yaml:"own_only"`
+}
+
+// summonOppYAML is a monster's `summon_opp: {sacrifice}` (RUL-031).
+type summonOppYAML struct {
+	Sacrifice int `yaml:"sacrifice"`
 }
 
 // sacrificeWeightYAML is an environment's `sacrifice_weight: {id, weight}` (RUL-014).
@@ -778,6 +788,16 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if c.Type == "" {
 				card.OnePerField = c.OnePerField
 			}
+			if so := c.SummonOpp; so != nil {
+				if so.Sacrifice < 1 || so.Sacrifice > engine.MaxSummonOppSacrifice {
+					return nil, nil, nil, fmt.Errorf("%s: card %q summon_opp.sacrifice %d out of range 1-%d", f, c.ID, so.Sacrifice, engine.MaxSummonOppSacrifice)
+				}
+				if c.SummonTo != "" || strings.TrimSpace(c.SummonByTag) != "" || c.NoSpecialSummon {
+					return nil, nil, nil, fmt.Errorf("%s: card %q summon_opp cannot go with summon_to, summon_by_tag or no_special_summon", f, c.ID)
+				}
+				card.SummonOpp = &engine.SummonOpp{Sacrifice: so.Sacrifice}
+			}
+			card.SpecialOnly = c.SpecialOnly
 			if tag := strings.TrimSpace(c.SummonByTag); tag != "" {
 				if !engine.ValidTag(tag) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q summon_by_tag %q is not a known tag", f, c.ID, tag)
@@ -922,6 +942,10 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "summon_to"
 	case c.SummonByTag != "":
 		bad = "summon_by_tag"
+	case c.SummonOpp != nil:
+		bad = "summon_opp"
+	case c.SpecialOnly:
+		bad = "special_only"
 	case c.AttackNeeds != nil:
 		bad = "attack_needs"
 	case c.ExposesSets:

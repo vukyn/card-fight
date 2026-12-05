@@ -416,7 +416,7 @@ func TestCardsArtRecordDisabled(t *testing.T) {
 // and omitted for one that does not.
 func TestAPICardsRulesFields(t *testing.T) {
 	pool := map[string]engine.Card{
-		"wall":  {ID: "wall", Name: "Wall", ATK: 1, DEF: 4, Taunt: true, Flying: true, Undying: 1, Recall: true, NoSpecialSummon: true, Deflect: true, Cost: engine.Cost{Sacrifice: 1, HP: 3}, SelfDestruct: []string{engine.SDAfterAttack}},
+		"wall":  {ID: "wall", Name: "Wall", ATK: 1, DEF: 4, Taunt: true, Flying: true, Undying: 1, Recall: true, NoSpecialSummon: true, Deflect: true, SummonOpp: &engine.SummonOpp{Sacrifice: 2}, SpecialOnly: true, Cost: engine.Cost{Sacrifice: 1, HP: 3}, SelfDestruct: []string{engine.SDAfterAttack}},
 		"slime": {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
 	}
 	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
@@ -444,6 +444,9 @@ func TestAPICardsRulesFields(t *testing.T) {
 	if wall["flying"] != true || wall["no_special_summon"] != true || wall["deflect"] != true { // deflect: EFX-067
 		t.Fatalf("wall flying / no_special_summon = %v / %v", wall["flying"], wall["no_special_summon"])
 	}
+	if so, _ := wall["summon_opp"].(map[string]any); so["sacrifice"] != float64(2) || wall["special_only"] != true { // RUL-031
+		t.Fatalf("wall summon_opp / special_only = %v / %v", wall["summon_opp"], wall["special_only"])
+	}
 	cost, _ := wall["cost"].(map[string]any)
 	if cost["sacrifice"] != float64(1) || cost["hp"] != float64(3) {
 		t.Fatalf("wall cost = %v", wall["cost"])
@@ -451,7 +454,7 @@ func TestAPICardsRulesFields(t *testing.T) {
 	if sd, _ := wall["self_destruct"].([]any); len(sd) != 1 || sd[0] != "after_attack" {
 		t.Fatalf("wall self_destruct = %v", wall["self_destruct"])
 	}
-	for _, key := range []string{"taunt", "flying", "undying", "recall", "no_special_summon", "cost", "self_destruct"} {
+	for _, key := range []string{"taunt", "flying", "undying", "recall", "no_special_summon", "summon_opp", "special_only", "cost", "self_destruct"} {
 		if _, has := slime[key]; has {
 			t.Fatalf("slime has no %s, must be omitted: %v", key, slime)
 		}

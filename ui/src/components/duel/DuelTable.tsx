@@ -52,12 +52,12 @@ export interface DuelTableProps {
 	 * Picking the slot a summon lands in: your empty slots it may take (slot ids, copied from the
 	 * `field_idx` of the legal summons, never inferred).
 	 */
-	slotPicking?: { slots: number[]; handIdx: number; stance: string; chosen?: number[] };
+	slotPicking?: { slots: number[]; handIdx: number; stance: string; chosen?: number[]; opponent?: true };
 	/**
 	 * Choosing the monsters a summon sacrifices: how many (`need`), which ones may be picked and
 	 * which already are (slot ids from the legal summons, never inferred).
 	 */
-	sacrificing?: { need: number; candidates: number[]; chosen: number[]; handIdx: number; stance: string };
+	sacrificing?: { need: number; candidates: number[]; chosen: number[]; handIdx: number; stance: string; opponent?: true };
 	/**
 	 * Picking the monster an equip spell goes on: your monsters its legal casts name (slot ids from
 	 * the `field_idx` of the legal casts, never inferred).
@@ -450,6 +450,12 @@ export function DuelTable({
 
 	// While picking a summon slot the cursor sits on an empty slot, so the panel shows the hand card being summoned.
 	const placing = slotPicking ?? sacrificing;
+	// The monsters a summon sacrifices, on the row they stand in (RUL-031: a summon_opp sacrifices the opponent's).
+	const sacrificeMarks = sacrificing
+		? { offered: sacrificing.candidates, chosen: sacrificing.chosen }
+		: slotPicking?.chosen
+			? { offered: [], chosen: slotPicking.chosen }
+			: undefined;
 	const pointed: { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } = placing
 		? {
 				card: view.me.hand?.[placing.handIdx],
@@ -542,6 +548,8 @@ export function DuelTable({
 							arrivingIdxs={arriving("oppField")}
 							protectingIdxs={protecting("oppField")}
 							wardingIdxs={warding("oppField")}
+							pickableIdxs={slotPicking?.opponent ? slotPicking.slots : undefined}
+							sacrifice={placing?.opponent ? sacrificeMarks : undefined}
 						/>
 					</Box>
 					<Box gridColumn="4" gridRow="1 / span 2">
@@ -608,15 +616,9 @@ export function DuelTable({
 							arrivingIdxs={arriving("myField")}
 							protectingIdxs={protecting("myField")}
 							wardingIdxs={warding("myField")}
-							pickableIdxs={slotPicking?.slots}
+							pickableIdxs={slotPicking && !slotPicking.opponent ? slotPicking.slots : undefined}
 							equipTargetIdxs={equipping && !equipping.opponent ? equipping.slots : undefined}
-							sacrifice={
-								sacrificing
-									? { offered: sacrificing.candidates, chosen: sacrificing.chosen }
-									: slotPicking?.chosen
-										? { offered: [], chosen: slotPicking.chosen }
-										: undefined
-							}
+							sacrifice={placing && !placing.opponent ? sacrificeMarks : undefined}
 						/>
 					</Box>
 					<Box gridColumn="4" gridRow="1 / span 2">
@@ -749,7 +751,7 @@ function TableHint({
 	targeting: boolean;
 	equipping: boolean;
 	slotPicking: boolean;
-	sacrificing?: { need: number; handIdx: number };
+	sacrificing?: { need: number; handIdx: number; opponent?: true };
 	replaying: boolean;
 	agentStatus: AgentStatus;
 }) {
@@ -788,7 +790,9 @@ function TableHint({
 		const named = card ? costParts(card).find((part) => part.id === "sacrifice" && part.all) : undefined;
 		content = (
 			<>
-				{named
+				{sacrificing.opponent
+					? `Chọn ${sacrificing.need} quái của đối thủ để hiến tế`
+					: named
 					? `Chọn quái để hiến tế ${costSuffix(named)}`
 					: cost === sacrificing.need
 						? `Chọn ${cost} quái để hiến tế`

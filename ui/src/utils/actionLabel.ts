@@ -9,6 +9,8 @@ export function actionLabel(a: Action, card?: Card): string {
 	switch (a.type) {
 		case "summon":
 			return `${a.stance === "defense" ? "Summon (phòng thủ)" : "Summon (tấn công)"}${costSuffix(a, card)}`;
+		case "summon_opp":
+			return `${OPP_SUMMON} (${a.stance === "defense" ? "phòng thủ" : "tấn công"})${oppCostSuffix(a)}`;
 		case "change_stance":
 			return "Đổi thế";
 		case "attack":
@@ -44,7 +46,15 @@ export function actionLabel(a: Action, card?: Card): string {
  * comes last (WEB-023), so it shows only the cost.
  */
 export function summonEntryLabel(a: Action, card?: Card): string {
+	if (a.type === "summon_opp") return `${OPP_SUMMON}${oppCostSuffix(a)}`;
 	return `Summon${costSuffix(a, card)}`;
+}
+
+/** RUL-031: a summon onto the opponent's field, paid with their monsters. */
+const OPP_SUMMON = "Triệu hồi lên sân đối thủ";
+
+function oppCostSuffix(a: Action): string {
+	return ` (Hiến tế ${a.sacrifice?.length ?? 0} quái đối thủ)`;
 }
 
 /** The label of one entry of a summon's stance pick (WEB-023). */

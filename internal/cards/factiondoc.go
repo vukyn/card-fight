@@ -210,6 +210,13 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	} else if card.NoSpecialSummon {
 		parts = append(parts, "Chỉ "+keywordLabel("normal_summon")+".")
 	}
+	// RUL-031: a Special-Summon-only card and the summon onto the opponent's field.
+	if card.SpecialOnly {
+		parts = append(parts, "Chỉ "+keywordLabel("special_summon")+".")
+	}
+	if so := card.SummonOpp; so != nil {
+		parts = append(parts, fmt.Sprintf("%s từ tay lên sân đối thủ (đối thủ điều khiển) bằng cách hiến tế %d quái của đối thủ.", keywordLabel("special_summon"), so.Sacrifice))
+	}
 	// EFX-061: the monster flags with no keyword of their own.
 	if card.SummonByTag != "" {
 		label := card.SummonByTag

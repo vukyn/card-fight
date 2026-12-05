@@ -13,6 +13,7 @@ const FALLBACK_LABEL: Record<string, string> = {
 	undying: "Bất tử",
 	recall: "Thu hồi",
 	normal_summon: "Triệu hồi thường",
+	special_summon: "Triệu hồi ĐB",
 };
 const FALLBACK_CONDITION: Record<string, string> = {
 	after_attack: "sau khi đánh",
@@ -111,6 +112,14 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)} lên sân đối thủ; đối thủ điều khiển` });
 	} else if (card.no_special_summon) {
 		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
+	}
+	// RUL-031: a Special-Summon-only card, and the summon onto the opponent's field by sacrificing theirs.
+	if (card.special_only) out.push({ id: "special_summon", text: `Chỉ ${keywordLabel("special_summon", keywords)}` });
+	if (card.summon_opp) {
+		out.push({
+			id: "special_summon",
+			text: `${keywordLabel("special_summon", keywords)} từ tay lên sân đối thủ (đối thủ điều khiển) bằng cách hiến tế ${card.summon_opp.sacrifice} quái của đối thủ`,
+		});
 	}
 	// EFX-072: no keyword of its own.
 	const needs = matchText(card.attack_needs, factions);
@@ -222,6 +231,8 @@ export function hasRules(card: Card): boolean {
 		!!card.undying ||
 		!!card.recall ||
 		!!card.no_special_summon ||
+		!!card.special_only ||
+		!!card.summon_opp ||
 		!!card.summon_by_tag ||
 		!!card.one_per_field ||
 		!!card.attack_needs ||
