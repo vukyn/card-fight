@@ -588,6 +588,44 @@ describe("cursor", () => {
 		});
 	});
 
+	describe("summon_to: opponent picks its slot on the opponent's row (WEB-028)", () => {
+		const base = SCENARIOS.fieldGap;
+		const hand = (base.view.me.hand ?? []).map((c, i) => (i === 0 ? { ...c, summon_to: "opponent" as const } : c));
+		// Their slots 0 and 2 are free, slot 1 holds a monster; your own slot 0 is free too.
+		const view: PlayerView = {
+			...base.view,
+			me: { ...base.view.me, hand },
+			opponent: { ...base.view.opponent, field: [null, base.view.opponent.field[0], null] },
+		};
+		const summon = (slot: number, stance: Stance): Action => ({
+			id: `summon:0:${slot}:${stance}`,
+			type: "summon",
+			hand_idx: 0,
+			field_idx: slot,
+			attacker_idx: -1,
+			target_idx: -1,
+			grave_idx: -1,
+			direct: false,
+			stance,
+		});
+		const legal = [summon(0, "attack"), summon(0, "defense"), summon(2, "attack"), summon(2, "defense")];
+		const ctx = { view, legal };
+		const hand0: CursorState = { pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } };
+		const press = (state: CursorState, ...events: CursorEvent[]) => events.reduce((acc, e) => cursorReducer(acc.state, e, ctx), { state } as { state: CursorState; send?: string });
+
+		it("walks the opponent's row and highlights it", () => {
+			const slotStep = press(hand0, "enter", "enter").state;
+			expect(slotStep.pos).toEqual({ row: "oppField", idx: 0 });
+			expect(slotStep.mode).toMatchObject({ kind: "slot", slots: [0, 2], opp: true });
+			expect(toTableProps(slotStep).slotPicking).toMatchObject({ slots: [0, 2], opponent: true });
+			expect(press(slotStep, "right").state.pos).toEqual({ row: "oppField", idx: 2 });
+			const pick = press(slotStep, "right", "enter").state;
+			expect(pick.mode.kind === "menu" && pick.mode.actions.map((a) => a.id)).toEqual(["summon:0:2:attack", "summon:0:2:defense"]);
+			expect(press(pick, "esc").state.pos).toEqual({ row: "oppField", idx: 2 });
+			expect(press(pick, "enter").send).toBe("summon:0:2:attack");
+		});
+	});
+
 	describe("view mode", () => {
 		const own = SCENARIOS.myMain1;
 		const ctx = { view: own.view, legal: own.legal };

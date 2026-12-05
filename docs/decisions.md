@@ -203,6 +203,14 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Moved:** `TestShippedDataLoads` (160), the agent-text golden (regenerated: the owner approved the cards in `CRD-028`), `make faction-docs`, `docs/factions/shared.md` (shipped rows left the planned list), the register in `docs/card-design.md`.
 - **Guards:** `TestDestroySpellOnlyInCastOrPerTurnChoice` (engine, v58), `TestDestroySpellStillRaisesElsewhere`, `internal/effects/mercenary_cards_test.go` (data, both draw, both Blood Price options and the HP gates, deck-out by Heaven's Bounty, Typhoon keeps the caster's own spells, Ember Imp burns 1 per monster and keeps its attack).
 
+## `WEB-028`
+
+**A `summon_to: opponent` card picks its slot on the opponent's row.** Found 2026-12-06 while building `RUL-031`, closed the same day.
+
+- **What was wrong.** The engine lists Trọng Thủy's `summon:<h>:<slot>:<stance>` over the opponent's free slots (`RUL-021`), but the cursor's slot step always sat on `myField` and `DuelTable` lit your own row: with 2+ free opponent slots the player saw your slot of the same index (possibly holding your monster). Enter still sent the right `field_idx`, so the card always landed right; only the pointer was wrong. With 1 free slot the step is skipped, which hid it.
+- **Fix.** `cursor.ts` splits the summon flow into `Flow = { opp, via }`: `opp` walks the opponent's row (a summon_opp, or a hand card with `summon_to: "opponent"`, read from the view when its entry opens), `via: "summon_opp"` reads the summon_opp actions. `toTableProps` then sets `slotPicking.opponent`, which `DuelTable` already draws on the opponent's `FieldRow` (`RUL-031`).
+- **Guard.** `cursor.test.ts` "summon_to: opponent picks its slot on the opponent's row (WEB-028)".
+
 ## `RUL-031`
 
 **A monster can be Special Summoned from the hand onto the opponent's field by sacrificing the opponent's monsters (Kaiju role).** Raised 2026-12-05 out of `CRD-028` for River Serpent / Thuồng Luồng and Molten Giant / Khổng Lồ Dung Nham, closed 2026-12-06. Spec: `docs/superpowers/specs/2026-12-06-opponent-sacrifice-summon-design.md`.
@@ -212,7 +220,7 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Owner answers 2026-12-06 (all "a").** (1) It does not use the turn's summon. (2) The summoner picks the stance. (3) It opens no `opp_summon` trap window. (4) The sacrificed monsters' Xuống mộ fire.
 - **Resolution** (`Game.summonOpp`, `internal/engine/summon_opp.go`): the units are sacrificed (no destroy: Bất tử does not save them; each goes to its owner's graveyard through `homeOf`, a token vanishes, merge material follows), the card lands with `Foreign: true` (`RUL-021` rules from there), `summon` event with `foreign: true` and no `normal`, then each sacrificed card's Xuống mộ.
 - **UI.** One "Triệu hồi lên sân đối thủ" hand-menu entry; the sacrifice and slot steps walk the opponent's row (`oppField`, `opp` on the cursor modes, `opponent` on `slotPicking` / `sacrificing`), then the stance pick. Agent prompt: the RUL-031 bullet.
-- ⚠️ **Not fixed here:** a `summon_to: opponent` Normal Summon (Trọng Thủy) still runs its slot step on your own row although its slots are the opponent's (cursor `summon` mode has no row of its own).
+- ⚠️ **Not fixed here:** a `summon_to: opponent` Normal Summon (Trọng Thủy) still ran its slot step on your own row although its slots are the opponent's; fixed in `WEB-028`.
 - **Guards.** `internal/engine/summon_opp_test.go` (listing, not gated by the summon, apply, own foreign unit goes home, Xuống mộ fires, no summon window, `special_only`), `TestSummonOppParsed`, `TestSummonOppInvalid`, `TestFactionDocSummonOpp`, `TestAPICardsRulesFields`, `TestPromptSummonOpp`, `cursor.test.ts` ("summon onto the opponent's field (RUL-031)"), `actionLabel.test.ts`, `rulesLines.test.ts`.
 
 ## `CRD-032`
