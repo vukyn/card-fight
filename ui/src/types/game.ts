@@ -41,6 +41,10 @@ export interface Card {
   summon_opp?: { sacrifice: number };
   /** RUL-031: never Normal Summoned. Absent when false. */
   special_only?: boolean;
+  /** EFX-076: a field holding a unit with this tag refuses the card (one per field). */
+  tag_limit?: string;
+  /** EFX-076: free Special Summon to your own field while the opponent's field holds `opp_tag`. */
+  summon_free?: { opp_tag: string };
   /** Tag id: the card enters only through an effect of a card with this tag (EFX-061). */
   summon_by_tag?: string;
   /** One copy per field (EFX-061 monsters, EFX-062 continuous spells). */
@@ -300,6 +304,8 @@ export type ActionType =
   | "summon"
   /** RUL-031: Special Summon a hand monster onto the opponent's field by sacrificing their monsters (`summon_opp:<hand>:<slot>:<stance>:<sacrificed slots>`). */
   | "summon_opp"
+  /** EFX-076: a free Special Summon to your own field while the opponent holds the card's tag (`summon_free:<hand>:<slot>:<stance>`). */
+  | "summon_free"
   | "change_stance"
   | "to_battle"
   | "attack"

@@ -115,6 +115,15 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	}
 	// RUL-031: a Special-Summon-only card, and the summon onto the opponent's field by sacrificing theirs.
 	if (card.special_only) out.push({ id: "special_summon", text: `Chỉ ${keywordLabel("special_summon", keywords)}` });
+	// EFX-076: the Cự Thú group.
+	const tagName = (id: string) => tags?.find((tag) => tag.id === id)?.label ?? id;
+	if (card.tag_limit) out.push({ id: "special_summon", text: `Mỗi sân chỉ 1 quái ${tagName(card.tag_limit)}` });
+	if (card.summon_free) {
+		out.push({
+			id: "special_summon",
+			text: `Nếu sân đối thủ có quái ${tagName(card.summon_free.opp_tag)}: có thể ${keywordLabel("special_summon", keywords)} lá này từ tay lên sân bạn, không tốn gì`,
+		});
+	}
 	if (card.summon_opp) {
 		out.push({
 			id: "special_summon",
@@ -233,6 +242,8 @@ export function hasRules(card: Card): boolean {
 		!!card.no_special_summon ||
 		!!card.special_only ||
 		!!card.summon_opp ||
+		!!card.tag_limit ||
+		!!card.summon_free ||
 		!!card.summon_by_tag ||
 		!!card.one_per_field ||
 		!!card.attack_needs ||

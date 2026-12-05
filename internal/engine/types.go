@@ -64,6 +64,12 @@ type Card struct {
 	// SpecialOnly (RUL-031) keeps the card out of every Normal Summon: it reaches the field only by
 	// a Special Summon (its summon_opp, or an effect).
 	SpecialOnly bool `json:"special_only,omitempty"`
+	// TagLimit (EFX-076) names a tag the card carries: a field that holds a unit with that tag
+	// refuses the card (every placement; a foreign unit counts for its controller's field).
+	TagLimit string `json:"tag_limit,omitempty"`
+	// SummonFree (EFX-076): while the opponent's field holds a unit with SummonFree.OppTag, the card
+	// may be Special Summoned from the hand to its owner's own field at no cost; nil = no such rule.
+	SummonFree *SummonFree `json:"summon_free,omitempty"`
 	// SummonByTag (EFX-061) names a tag id: the card is never normal summoned or set and reaches
 	// the field only through a summon_card run by a card carrying that tag. Every other
 	// special summon (trap, summon_self) refuses it.
@@ -344,24 +350,27 @@ const (
 
 // Triggers of the effects a player activates.
 const (
-	TriggerDestroyed      = "destroyed"       // Bị phá (EFX-058 search allow-list)
-	TriggerGraveyard      = "graveyard"       // Xuống mộ (EFX-058 search allow-list)
-	TriggerPerTurn        = "per_turn"        // Mỗi lượt: a field monster, once per turn
-	TriggerFromGraveyard  = "from_graveyard"  // Dưới mộ: a graveyard card, once per turn per index
-	TriggerOnField        = "on_field"        // Trên sân: a continuous ATK bonus while on its owner's field
-	TriggerTurnEnd        = "turn_end"        // Cuối lượt: a field monster, at the start of its owner's End phase
-	TriggerTurnStart      = "turn_start"      // Đầu lượt: a field monster or an environment, at its owner's turn start, after the draw (EFX-050, EFX-071)
-	TriggerOppTurnStart   = "opp_turn_start"  // Đầu lượt của đối thủ: an environment, at the opponent's turn start, after the draw (EFX-071)
-	TriggerAttack         = "attack"          // Khi tấn công: a monster attacks a monster, before the battle
-	TriggerCast           = "cast"            // Kích hoạt: an instant spell is cast from the hand
-	TriggerAttacked       = "attacked"        // Khi bị tấn công: a set trap, when the opponent attacks
-	TriggerSummoned       = "summoned"        // Khi được Triệu hồi thường: a monster placed by a normal summon
-	TriggerHeal           = "heal"            // Khi hồi máu: a field monster, whenever its owner heals
-	TriggerLeave          = "leave"           // Rời sân: a monster, whenever it leaves the field by any path (RUL-021)
-	TriggerEquipDestroyed = "equip_destroyed" // Khi quái được gắn bị phá: an equip, when its monster is destroyed (EFX-048)
-	TriggerEquipAttached  = "equip_attached"  // Khi gắn: an equip, once its cast resolves onto its monster (EFX-061)
-	TriggerOppSummon      = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
-	TriggerOppEffect      = "opp_effect"      // Khi đối thủ kích hoạt hiệu ứng: a set trap, answering an opponent's link in a chain (RUL-018)
+	TriggerDestroyed     = "destroyed"      // Bị phá (EFX-058 search allow-list)
+	TriggerGraveyard     = "graveyard"      // Xuống mộ (EFX-058 search allow-list)
+	TriggerPerTurn       = "per_turn"       // Mỗi lượt: a field monster, once per turn
+	TriggerFromGraveyard = "from_graveyard" // Dưới mộ: a graveyard card, once per turn per index
+	TriggerOnField       = "on_field"       // Trên sân: a continuous ATK bonus while on its owner's field
+	TriggerTurnEnd       = "turn_end"       // Cuối lượt: a field monster, at the start of its owner's End phase
+	TriggerTurnStart     = "turn_start"     // Đầu lượt: a field monster or an environment, at its owner's turn start, after the draw (EFX-050, EFX-071)
+	TriggerOppTurnStart  = "opp_turn_start" // Đầu lượt của đối thủ: an environment, at the opponent's turn start, after the draw (EFX-071)
+	// TriggerControllerTurnStart (EFX-077): a field monster, at the turn start of the player whose
+	// field it stands on (its controller), whoever owns it; after that player's turn_start units.
+	TriggerControllerTurnStart = "controller_turn_start"
+	TriggerAttack              = "attack"          // Khi tấn công: a monster attacks a monster, before the battle
+	TriggerCast                = "cast"            // Kích hoạt: an instant spell is cast from the hand
+	TriggerAttacked            = "attacked"        // Khi bị tấn công: a set trap, when the opponent attacks
+	TriggerSummoned            = "summoned"        // Khi được Triệu hồi thường: a monster placed by a normal summon
+	TriggerHeal                = "heal"            // Khi hồi máu: a field monster, whenever its owner heals
+	TriggerLeave               = "leave"           // Rời sân: a monster, whenever it leaves the field by any path (RUL-021)
+	TriggerEquipDestroyed      = "equip_destroyed" // Khi quái được gắn bị phá: an equip, when its monster is destroyed (EFX-048)
+	TriggerEquipAttached       = "equip_attached"  // Khi gắn: an equip, once its cast resolves onto its monster (EFX-061)
+	TriggerOppSummon           = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
+	TriggerOppEffect           = "opp_effect"      // Khi đối thủ kích hoạt hiệu ứng: a set trap, answering an opponent's link in a chain (RUL-018)
 	// TriggerAllyBattleDestroyed (Khi quái của bạn bị phá trong chiến đấu) is a set trap, after one of
 	// its owner's monsters was destroyed in battle by a monster that survived (EFX-064).
 	TriggerAllyBattleDestroyed = "ally_battle_destroyed"

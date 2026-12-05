@@ -1710,3 +1710,18 @@ func TestPromptSummonOpp(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptKaiju (EFX-076, EFX-077): the prompt explains summon_free, tag_limit and controller_turn_start.
+func TestPromptKaiju(t *testing.T) {
+	m := newTestMatch(t, "m-kaiju")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"summon_free:<hand>:<slot>:<stance>", "tag_limit", "controller_turn_start"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

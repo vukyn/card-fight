@@ -95,6 +95,7 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 func (g *Game) mainActions(p PlayerID) []Action {
 	acts := g.summonActions(p)
 	acts = append(acts, g.summonOppActions(p)...)
+	acts = append(acts, g.summonFreeActions(p)...)
 	for i, u := range g.fields[p] {
 		if u == nil || u.StanceChanged || u.Attacked || u.SummonedTurn == g.turn {
 			continue
@@ -531,6 +532,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.chooseOpening(p, act.ID)
 	case ActSummon:
 		g.summon(p, act)
+	case ActSummonFree:
+		g.summonFree(p, act)
 	case ActSummonOpp:
 		g.summonOpp(p, act)
 	case ActChangeStance:

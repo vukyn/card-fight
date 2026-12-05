@@ -312,6 +312,10 @@ type EffectAPI interface {
 	// dealt. It works only in OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate and
 	// OnChoice; in a read-only hook or once the game is over it deals nothing and returns 0.
 	Damage(n int) int
+	// LoseHP (EFX-077) makes the controller of the unit running a controller_turn_start effect lose
+	// n HP (1 .. MaxEffectDamage) through the damage path (damage event with the source card,
+	// hp_zero and game over), and returns the HP lost. Not a cost. Anywhere else it returns 0.
+	LoseHP(n int) int
 	// EndAttacks makes the field unit running a per_turn activation unable to attack for the
 	// rest of the turn (Unit.Attacked set, Unit.ExtraAttacks cleared). Anywhere else it is an
 	// error; after game over or once the unit left the field it does nothing.
@@ -487,6 +491,15 @@ type TurnStartEffects interface {
 	// owner's field monsters that lists turn_start, then for the owner's environment if it lists it
 	// (EFX-071; no unit there). It has OnTurnEnd's powers: no offer.
 	OnTurnStart(api EffectAPI, owner PlayerID, card Card)
+}
+
+// ControllerTurnStartEffects is implemented by an Effects that runs the controller_turn_start
+// trigger (Đầu lượt của người điều khiển, EFX-077), asserted like TurnStartEffects.
+type ControllerTurnStartEffects interface {
+	// OnControllerTurnStart runs at the turn start of the player whose field holds the unit (its
+	// controller), after that player's turn_start units, for each non-token unit there that lists
+	// controller_turn_start, in slot order; owner is the card's owner. Đầu lượt's powers, plus LoseHP.
+	OnControllerTurnStart(api EffectAPI, owner PlayerID, card Card)
 }
 
 // OppTurnStartEffects is implemented by an Effects that runs the opp_turn_start trigger (Đầu lượt
@@ -697,6 +710,9 @@ type effectAPI struct {
 	zone *zoneSource
 	// equip is the unit an equip_attached hook (or a decision it offered) is about (EFX-061).
 	equip *equipSource
+	// controller is the player whose field holds the unit of a controller_turn_start call (EFX-077);
+	// nil elsewhere. LoseHP hits them.
+	controller *PlayerID
 }
 
 // equipSource names the monster an attaching equip is on: identity, so a unit that left (or a
@@ -1771,6 +1787,18 @@ func (a effectAPI) Damage(n int) int {
 		return 0
 	}
 	victim := other(a.owner)
+	before := g.hp[victim]
+	c := a.card
+	g.damageFrom(victim, n, &c)
+	return before - g.hp[victim]
+}
+
+func (a effectAPI) LoseHP(n int) int {
+	g := a.g
+	if a.controller == nil || a.trigger != TriggerControllerTurnStart || n < 1 || n > MaxEffectDamage || g.over {
+		return 0
+	}
+	victim := *a.controller
 	before := g.hp[victim]
 	c := a.card
 	g.damageFrom(victim, n, &c)

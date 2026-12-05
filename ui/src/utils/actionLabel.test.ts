@@ -42,6 +42,12 @@ describe("actionLabel", () => {
 		expect(summonEntryLabel(a)).toBe("Triệu hồi lên sân đối thủ (Hiến tế 2 quái đối thủ)");
 	});
 
+	it("labels a free summon to your own field (EFX-076)", () => {
+		const a = act("summon_free", { hand_idx: 0, field_idx: 1, stance: "defense" });
+		expect(actionLabel(a)).toBe("Triệu hồi ĐB miễn phí (phòng thủ)");
+		expect(summonEntryLabel(a)).toBe("Triệu hồi ĐB miễn phí");
+	});
+
 	it("labels from the structured fields, never the id", () => {
 		expect(actionLabel(act("summon", { id: "attack:0:0", stance: "defense" }))).toBe("Summon (phòng thủ)");
 	});

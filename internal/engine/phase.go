@@ -106,6 +106,11 @@ func (g *Game) turnStart() {
 	ts, ok := g.effects.(TurnStartEffects)
 	if ok {
 		g.raiseTurnStartUnits(ts, p)
+	}
+	if cts, ok := g.effects.(ControllerTurnStartEffects); ok {
+		g.raiseControllerTurnStart(cts, p)
+	}
+	if ok {
 		g.raiseEnvTurnStart(p, TriggerTurnStart, ts.OnTurnStart)
 	}
 	if ots, ok := g.effects.(OppTurnStartEffects); ok {
@@ -153,6 +158,31 @@ func (g *Game) raiseTurnStartUnits(ts TurnStartEffects, p PlayerID) {
 				ts.OnTurnStart(api, p, c)
 			}})
 		}
+	}
+}
+
+// raiseControllerTurnStart raises the Đầu lượt của người điều khiển links (EFX-077) of the units on
+// p's field, in slot order, whoever owns them: the link's controller is p, the hook's owner the
+// card's owner. A foreign unit's call has no slot or unit of its owner's field (it is not there).
+func (g *Game) raiseControllerTurnStart(cts ControllerTurnStartEffects, p PlayerID) {
+	for slot, u := range g.fields[p] {
+		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerControllerTurnStart) || !g.effects.Handles(u.Card.ID) {
+			continue
+		}
+		c, s, u := u.Card, slot, u
+		owner := g.homeOf(p, u)
+		g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerControllerTurnStart, slot: s, unit: u, zone: -1, resolve: func(g *Game) {
+			if g.over || g.fields[p][s] != u {
+				return
+			}
+			g.emit(Event{Player: p, Type: EvEffect, Card: &c, Detail: TriggerControllerTurnStart})
+			ctrl := p
+			api := effectAPI{g: g, hook: hookTurnStart, owner: owner, card: c, slot: s, unit: u, trigger: TriggerControllerTurnStart, controller: &ctrl}
+			if owner != p {
+				api.slot, api.unit = -1, nil
+			}
+			cts.OnControllerTurnStart(api, owner, c)
+		}})
 	}
 }
 

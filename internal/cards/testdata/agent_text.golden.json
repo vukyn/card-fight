@@ -1142,6 +1142,17 @@
       "text": ""
     },
     {
+      "id": "molten_giant",
+      "name": "Molten Giant",
+      "effects": [
+        {
+          "trigger": "controller_turn_start",
+          "text": "Its controller loses 2 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "my_chau",
       "name": "My Chau",
       "effects": [
@@ -1307,6 +1318,12 @@
           "text": "When your monster is attacked: it gets +3 DEF for the battle. If it is Son Tinh: cancel the attack."
         }
       ],
+      "text": ""
+    },
+    {
+      "id": "river_serpent",
+      "name": "River Serpent",
+      "effects": [],
       "text": ""
     },
     {
@@ -1927,6 +1944,12 @@
       "id": "leave",
       "label": "On Leave",
       "explain": "Triggers when this monster leaves the field by any route: destroyed, sacrificed, recalled, returned to hand or deck, or taken as merge material. A monster kept by Undying has not left. The effect runs for the card's owner.",
+      "conditions": []
+    },
+    {
+      "id": "controller_turn_start",
+      "label": "Start of Controller's Turn",
+      "explain": "Monster: triggers at the start of the turn of the player who controls it (whose field it stands on, even when its owner is the opponent), after they draw and before their Main 1.",
       "conditions": []
     }
   ],

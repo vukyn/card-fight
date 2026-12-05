@@ -227,6 +227,27 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Moved:** `TestShippedDataLoads` (160), the agent-text golden (regenerated: the owner approved the cards in `CRD-028`), `make faction-docs`, `docs/factions/shared.md` (shipped rows left the planned list), the register in `docs/card-design.md`.
 - **Guards:** `TestDestroySpellOnlyInCastOrPerTurnChoice` (engine, v58), `TestDestroySpellStillRaisesElsewhere`, `internal/effects/mercenary_cards_test.go` (data, both draw, both Blood Price options and the HP gates, deck-out by Heaven's Bounty, Typhoon keeps the caster's own spells, Ember Imp burns 1 per monster and keeps its attack).
 
+## `EFX-076`
+
+**The Cự Thú group: one per field by tag, and a free summon against it.** Raised 2026-12-05 out of `CRD-028` for River Serpent / Thuồng Luồng, closed 2026-12-06. Spec: `docs/superpowers/specs/2026-12-06-kaiju-cards-design.md`.
+
+- **Owner answers 2026-12-06.** (1) A field holding a Cự Thú refuses every summon of another (Normal, Special, `summon_opp`); a foreign Cự Thú counts for its controller's field. (2) While the opponent's field holds a Cự Thú, River Serpent may be Special Summoned from the hand to your own field at no cost: no summon used, the summoner picks the stance, no summon trap. (3) Ship the cards with the mechanics; River Serpent goes to MYT (95).
+- **Builder's call:** a `summon_opp` checks the tag after its sacrifices, so sacrificing their Cự Thú lets yours land (Yu-Gi-Oh's Kaiju play). Cheap to flip: `summonOppActions` passes the set to `fieldRefuses`.
+- **Data.** Tag `kaiju` (Cự Thú / Kaiju) in `engine.Tags`; `tag_limit: <tag>` (one of the card's tags) and `summon_free: {opp_tag}`, monsters only, `summon_free` refused with `summon_to`, `summon_by_tag`, `no_special_summon`. `/api/cards`, the faction docs and the rules panel print both.
+- **Engine.** `fieldHoldsOnePer` now reads `fieldRefuses(p, c, freed)`: the id check of `one_per_field` and the tag check, so every placement path that refused a one-per-field copy refuses a second Cự Thú. `summonFreeActions` / `summonFree` (`internal/engine/summon_opp.go`): `summon_free:<hand>:<slot>:<stance>`.
+- **UI.** A "Triệu hồi ĐB miễn phí" hand-menu entry, slot step on your row, stance pick (cursor `Flow.via = "summon_free"`).
+- **Guards.** `internal/engine/kaiju_test.go`, `TestKaijuDataParsed`, `TestKaijuDataInvalid`, `TestFactionDocKaiju`, `TestAPICardsRulesFields`, `TestPromptKaiju`, `TestKaijuCardsData`, `TestRiverSerpentFreeSummonAgainstAKaiju`, `cursor.test.ts` "summon_free onto your own field (EFX-076)", `actionLabel.test.ts`, `rulesLines.test.ts`.
+
+## `EFX-077`
+
+**A monster trigger at the start of its controller's turn, and a call that burns that controller.** Raised 2026-12-05 out of `CRD-028` for Molten Giant / Khổng Lồ Dung Nham, closed 2026-12-06.
+
+- **What was there.** A foreign unit's `turn_start` ran at its **owner's** turn start, and `ctx.damage` hit the owner's opponent: a Molten Giant on the opponent's field would burn them at the wrong turn, and one on its owner's field would burn the wrong player.
+- **Owner chose** a new trigger over a card-data field or a reworded text (2026-12-06; it widens the Lua API).
+- **Built.** Trigger `controller_turn_start` (keyword "Đầu lượt của người điều khiển", live, colour `keyword.controller_turn_start`, monsters only): `raiseControllerTurnStart` raises it after the current player's `turn_start` units, before the environments, for every non-token unit on the current player's field, whoever owns it. `ctx.lose_hp(n)` (`EffectAPI.LoseHP`, 1-9, only there): the controller loses n through the damage path; not a cost. Lua API v59.
+- **Card.** Molten Giant ships as **BAS 67** (owner), epic 6/6, `special_only`, `summon_opp: {sacrifice: 2}`, `molten_giant.lua` `ctx.lose_hp(2)`.
+- **Guards.** `TestControllerTurnStartHitsItsController`, `TestControllerTurnStartOnItsOwnersField`, `TestLoseHPOnlyInControllerTurnStart` (engine and effects), `TestLoseHPCanEndTheGame`, `TestControllerTurnStartHookLoseHP`, `TestControllerTurnStartHookLoadErrors`, `TestMoltenGiantBurnsItsController`; keyword pins (32 live).
+
 ## `WEB-028`
 
 **A `summon_to: opponent` card picks its slot on the opponent's row.** Found 2026-12-06 while building `RUL-031`, closed the same day.

@@ -175,6 +175,11 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v59 (EFX-077): v58 plus the monster trigger controller_turn_start (Đầu lượt của người điều
+// khiển): on_controller_turn_start(ctx) runs at the turn start of the player whose field holds the
+// monster, whoever owns it, with on_turn_start's powers, plus ctx.lose_hp(n) (1-9, only there): that
+// controller loses n HP (not a cost; it can end the game).
+
 // Lua API v58 (CRD-029): v57 plus ctx.destroy_spell(player, zone) in on_cast (owner, 2026-12-06), so
 // Typhoon destroys every opponent Phép/Bẫy card when it resolves, with no confirm step.
 
@@ -950,6 +955,15 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		}
 		n := intArg(L, "damage", 1, "n", 1, limit)
 		L.Push(lua.LNumber(api.Damage(n)))
+		return 1
+	}))
+	ctx.RawSetString("lose_hp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "lose_hp(n)", 1)
+		if trigger != cards.TriggerControllerTurnStart {
+			L.RaiseError("lose_hp is only allowed for a %s effect, not in %s (trigger %s)", cards.TriggerControllerTurnStart, shown, trigger)
+		}
+		n := intArg(L, "lose_hp", 1, "n", 1, engine.MaxEffectDamage)
+		L.Push(lua.LNumber(api.LoseHP(n)))
 		return 1
 	}))
 	ctx.RawSetString("end_attacks", L.NewFunction(func(L *lua.LState) int {

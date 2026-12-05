@@ -626,6 +626,42 @@ describe("cursor", () => {
 		});
 	});
 
+	describe("summon_free onto your own field (EFX-076)", () => {
+		const base = SCENARIOS.fieldGap;
+		const free = (slot: number, stance: Stance): Action => ({
+			id: `summon_free:0:${slot}:${stance}`,
+			type: "summon_free",
+			hand_idx: 0,
+			field_idx: slot,
+			attacker_idx: -1,
+			target_idx: -1,
+			grave_idx: -1,
+			direct: false,
+			stance,
+		});
+		// Your slots 0 and 2 are free.
+		const legal = [...base.legal.filter((a) => a.type === "summon" && a.hand_idx === 0), free(0, "attack"), free(0, "defense"), free(2, "attack"), free(2, "defense")];
+		const ctx = { view: base.view, legal };
+		const hand0: CursorState = { pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } };
+		const press = (state: CursorState, ...events: CursorEvent[]) => events.reduce((acc, e) => cursorReducer(acc.state, e, ctx), { state } as { state: CursorState; send?: string });
+
+		it("has its own entry and walks your row, then the stance", () => {
+			const types = actionsAt({ row: "hand", idx: 0 }, legal).map((a) => a.type);
+			expect(types.filter((t) => t === "summon_free")).toHaveLength(1);
+			expect(cursorStops(base.view, legal.filter((a) => a.type === "summon_free")).hand).toEqual([0]);
+			const menu = cursorReducer(hand0, "enter", ctx).state;
+			const at = menu.mode.kind === "menu" ? menu.mode.actions.findIndex((a) => a.type === "summon_free") : -1;
+			const slotStep = press(menu, ...Array<CursorEvent>(at).fill("down"), "enter").state;
+			expect(slotStep.pos).toEqual({ row: "myField", idx: 0 });
+			expect(slotStep.mode).toMatchObject({ kind: "slot", slots: [0, 2], via: "summon_free" });
+			expect(toTableProps(slotStep).slotPicking?.opponent).toBeUndefined();
+			const pick = press(slotStep, "right", "enter").state;
+			expect(pick.mode.kind === "menu" && pick.mode.actions.map((a) => a.id)).toEqual(["summon_free:0:2:attack", "summon_free:0:2:defense"]);
+			expect(press(pick, "down", "enter").send).toBe("summon_free:0:2:defense");
+			expect(press(pick, "esc").state.mode).toMatchObject({ kind: "slot", via: "summon_free" });
+		});
+	});
+
 	describe("view mode", () => {
 		const own = SCENARIOS.myMain1;
 		const ctx = { view: own.view, legal: own.legal };

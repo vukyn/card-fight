@@ -74,7 +74,7 @@ export function ActionMenu({ actions, focusedIdx, title, card, stancePick }: Act
 							<Box as="span" aria-hidden w="3" textAlign="center">
 								{focused ? "▸" : ""}
 							</Box>
-							{action.type !== "summon" && action.type !== "summon_opp" ? actionLabel(action, card) : stancePick ? stancePickLabel(action) : summonEntryLabel(action, card)}
+							{action.type !== "summon" && action.type !== "summon_opp" && action.type !== "summon_free" ? actionLabel(action, card) : stancePick ? stancePickLabel(action) : summonEntryLabel(action, card)}
 						</Flex>
 					);
 				})}

@@ -111,6 +111,7 @@ type recAPI struct {
 	discarded  []string // id per Discard call that succeeded
 	discardErr error    // Discard's error, when set
 	damaged    []int    // n per Damage call
+	lost       []int    // n per LoseHP call (EFX-077)
 	ended      int      // EndAttacks calls
 
 	spellCards []engine.SpellRef // SpellCards' answer
@@ -169,6 +170,11 @@ func (a *recAPI) MaxField() int { return a.maxField }
 
 func (a *recAPI) Damage(n int) int {
 	a.damaged = append(a.damaged, n)
+	return n
+}
+
+func (a *recAPI) LoseHP(n int) int {
+	a.lost = append(a.lost, n)
 	return n
 }
 

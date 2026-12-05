@@ -217,6 +217,13 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	if so := card.SummonOpp; so != nil {
 		parts = append(parts, fmt.Sprintf("%s từ tay lên sân đối thủ (đối thủ điều khiển) bằng cách hiến tế %d quái của đối thủ.", keywordLabel("special_summon"), so.Sacrifice))
 	}
+	// EFX-076: the Cự Thú group (one per field by tag, a free summon while the opponent holds one).
+	if card.TagLimit != "" {
+		parts = append(parts, "Mỗi sân chỉ 1 quái "+tagLabel(card.TagLimit)+".")
+	}
+	if sf := card.SummonFree; sf != nil {
+		parts = append(parts, fmt.Sprintf("Nếu sân đối thủ có quái %s: có thể %s lá này từ tay lên sân bạn, không tốn gì.", tagLabel(sf.OppTag), keywordLabel("special_summon")))
+	}
 	// EFX-061: the monster flags with no keyword of their own.
 	if card.SummonByTag != "" {
 		label := card.SummonByTag
@@ -365,4 +372,14 @@ func envBonusText(env engine.EnvStats) string {
 		stats = append(stats, fmt.Sprintf("+%d DEF", env.DEF))
 	}
 	return strings.Join(stats, ", ")
+}
+
+// tagLabel is a tag's Vietnamese label (EFX-058), the id when unknown.
+func tagLabel(id string) string {
+	for _, tag := range engine.Tags {
+		if tag.ID == id {
+			return tag.Label
+		}
+	}
+	return id
 }

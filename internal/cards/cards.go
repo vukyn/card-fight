@@ -125,6 +125,9 @@ const (
 	TriggerTurnStart = engine.TriggerTurnStart
 	// TriggerOppTurnStart: runs at the opponent's turn start, after the draw, while the environment is in its zone (EFX-071). Environments only.
 	TriggerOppTurnStart = engine.TriggerOppTurnStart
+	// TriggerControllerTurnStart: runs at the turn start of the player whose field holds the monster
+	// (its controller), whoever owns it (EFX-077). Monsters only.
+	TriggerControllerTurnStart = engine.TriggerControllerTurnStart
 	// TriggerAttack: runs when the monster attacks a monster, before the battle.
 	TriggerAttack = engine.TriggerAttack
 	// TriggerCast: the effect of an instant spell, run when it is cast. Spells only.
@@ -152,7 +155,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave, TriggerControllerTurnStart}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -221,6 +224,11 @@ type cardYAML struct {
 	SummonOpp *summonOppYAML `yaml:"summon_opp"`
 	// SpecialOnly (RUL-031): never Normal Summoned. Monsters only.
 	SpecialOnly bool `yaml:"special_only"`
+	// TagLimit (EFX-076): a tag the card carries; a field holding a unit with it refuses the card. Monsters only.
+	TagLimit string `yaml:"tag_limit"`
+	// SummonFree (EFX-076): `{opp_tag}`, a free Special Summon to your own field while the opponent's
+	// field holds a unit with that tag. Monsters only.
+	SummonFree *summonFreeYAML `yaml:"summon_free"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
 	AttackNeeds *presenceYAML `yaml:"attack_needs"`
 	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down cards are visible.
@@ -295,6 +303,11 @@ type envYAML struct {
 	OwnOnly bool    `yaml:"own_only"`
 	// HealBonus (CRD-033): the env owner heals this much more on every effect heal, 1-maxEffect.
 	HealBonus *int `yaml:"heal_bonus"`
+}
+
+// summonFreeYAML is a monster's `summon_free: {opp_tag}` (EFX-076).
+type summonFreeYAML struct {
+	OppTag string `yaml:"opp_tag"`
 }
 
 // summonOppYAML is a monster's `summon_opp: {sacrifice}` (RUL-031).
@@ -808,6 +821,16 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				card.SummonOpp = &engine.SummonOpp{Sacrifice: so.Sacrifice}
 			}
 			card.SpecialOnly = c.SpecialOnly
+			if sf := c.SummonFree; sf != nil {
+				tag := strings.TrimSpace(sf.OppTag)
+				if !engine.ValidTag(tag) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q summon_free.opp_tag %q is not a known tag", f, c.ID, sf.OppTag)
+				}
+				if c.SummonTo != "" || strings.TrimSpace(c.SummonByTag) != "" || c.NoSpecialSummon {
+					return nil, nil, nil, fmt.Errorf("%s: card %q summon_free cannot go with summon_to, summon_by_tag or no_special_summon", f, c.ID)
+				}
+				card.SummonFree = &engine.SummonFree{OppTag: tag}
+			}
 			if tag := strings.TrimSpace(c.SummonByTag); tag != "" {
 				if !engine.ValidTag(tag) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q summon_by_tag %q is not a known tag", f, c.ID, tag)
@@ -832,6 +855,12 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				return nil, nil, nil, err
 			}
 			card.Tags = tags
+			if lim := strings.TrimSpace(c.TagLimit); lim != "" {
+				if !slices.Contains(tags, lim) {
+					return nil, nil, nil, fmt.Errorf("%s: card %q tag_limit %q must be one of its tags", f, c.ID, c.TagLimit)
+				}
+				card.TagLimit = lim
+			}
 			pool[c.ID] = card
 			meta[c.ID] = CardMeta{NameVI: strings.TrimSpace(c.NameVI), Series: series, No: c.No, Rarity: c.Rarity, Printings: printings, Effects: effectsMeta, Type: card.Type, Loc: loc}
 			refSources = append(refSources, refSource{file: f, kind: "card", id: c.ID, loc: loc})
@@ -956,6 +985,10 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "summon_opp"
 	case c.SpecialOnly:
 		bad = "special_only"
+	case c.TagLimit != "":
+		bad = "tag_limit"
+	case c.SummonFree != nil:
+		bad = "summon_free"
 	case c.AttackNeeds != nil:
 		bad = "attack_needs"
 	case c.ExposesSets:

@@ -172,12 +172,26 @@ func (g *Game) onePerFieldBlocked(p PlayerID, c Card) bool {
 
 // fieldHoldsOnePer reports whether c is a one-per-field monster (EFX-061) and p's own field already
 // holds a unit with its id: it is then listed by no summon and refused by every placement.
+//
+// It also covers a tag limit (EFX-076): c names TagLimit and p's field holds a unit carrying it.
 func (g *Game) fieldHoldsOnePer(p PlayerID, c Card) bool {
-	if !c.OnePerField || !c.IsMonster() {
+	return g.fieldRefuses(p, c, nil)
+}
+
+// fieldRefuses is fieldHoldsOnePer with the slots in freed read as empty (a summon_opp's sacrifices
+// leave before the card lands).
+func (g *Game) fieldRefuses(p PlayerID, c Card, freed []int) bool {
+	if !c.IsMonster() || (!c.OnePerField && c.TagLimit == "") {
 		return false
 	}
-	for _, u := range g.fields[p] {
-		if u != nil && u.Card.ID == c.ID {
+	for s, u := range g.fields[p] {
+		if u == nil || slices.Contains(freed, s) {
+			continue
+		}
+		if c.OnePerField && u.Card.ID == c.ID {
+			return true
+		}
+		if c.TagLimit != "" && slices.Contains(u.Card.Tags, c.TagLimit) {
 			return true
 		}
 	}

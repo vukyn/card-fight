@@ -1,4 +1,4 @@
-# Card effect Lua API (v58)
+# Card effect Lua API (v59)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -39,6 +39,7 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
 | `turn_end` | Cuối lượt | `on_turn_end` | monster; continuous spell zone |
 | `turn_start` | Đầu lượt | `on_turn_start` | monster, environment; continuous spell zone |
 | `opp_turn_start` | Đầu lượt của đối thủ | `on_opp_turn_start` | environment only |
+| `controller_turn_start` | Đầu lượt của người điều khiển | `on_controller_turn_start` | monster only (v59, `EFX-077`) |
 | `per_turn` | Mỗi lượt | `on_activate` (+ `can_activate`) | monster, environment, continuous spell zone |
 | `from_graveyard` | Dưới mộ | `on_activate` | monster |
 | `on_field` | Trên sân | `on_field` | monster |
@@ -101,6 +102,21 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
   `engine.OppTurnStartEffects{OnOppTurnStart}`.
 - Card: Flaming Mountains (`flaming_mountains`, environment, `environment: {atk: 1, faction: tay_du}`,
   `opp_turn_start` `ctx.damage(1)`).
+
+### on_controller_turn_start (`controller_turn_start`, Đầu lượt của người điều khiển; `EFX-077`, v59)
+
+- A monster's `effects` may list `controller_turn_start`; on any other card kind it is a load error (an
+  environment, continuous spell, equip or trap lists its own triggers). Colour `keyword.controller_turn_start`.
+- At each turn start, after the current player's monster `turn_start` links and before the environments'
+  (`raiseControllerTurnStart`), every non-token unit **on the current player's field** that lists it fires, in slot
+  order, **whoever owns it**: a foreign unit (`RUL-021`) fires at its controller's turn start, never its owner's.
+  The link's controller is the field's player; the hook's `owner` (and `ctx.owner`) is the card's owner. A foreign
+  unit runs with no unit (slot -1), like a foreign `turn_start`.
+- Đầu lượt's powers, plus **`ctx.lose_hp(n)`** (only here; integer 1-9): the unit's **controller** loses n HP
+  through the damage path (`damage` event with the source card, `hp_zero`, game over; a damage ward stops it). Not a
+  cost. Returns the HP lost. Anywhere else `lose_hp` is a script error. Engine
+  `engine.ControllerTurnStartEffects{OnControllerTurnStart}`, `EffectAPI.LoseHP`.
+- Card: Molten Giant (`molten_giant`, BAS 67): `ctx.lose_hp(2)`.
 
 ### on_activate and can_activate (`per_turn`, `from_graveyard`)
 
@@ -579,7 +595,11 @@ spent. A negated trap applies nothing.
 - `summon_by_tag: <tag>` (monster; `Card.SummonByTag`): never Normal Summoned or Set; enters only through a
   `summon_card` run by a card with that tag. `summon_self`, summon traps and every other special summon refuse it.
   Card: Mi Nuong (`summon_by_tag: offering`, `one_per_field`).
-- `tags` on cards (`engine.Tags`, `offering` = Lễ vật; `GET /api/tags`).
+- `tags` on cards (`engine.Tags`, `offering` = Lễ vật, `kaiju` = Cự Thú; `GET /api/tags`).
+- `tag_limit: <tag>` on a monster (`EFX-076`; must be one of its `tags`): a field that holds a unit with that tag
+  refuses the card, in every placement that checks `one_per_field` (`fieldRefuses`); a foreign unit counts for its
+  controller's field; a `summon_opp` checks after its sacrifices. `summon_free: {opp_tag}` on a monster: the
+  `summon_free` action (`docs/mechanics.md`). Card: River Serpent (`river_serpent`, MYT 95).
 - `one_per_field: true` on a monster: a summon or placement is refused while the owner's field holds the same id;
   rechecked at `landPlacement`; trap summons check it in `trapSummonZones` and `placeTrapSummon`.
 - Equip data: `def`, `flying`, and `bonus: { name, atk }` (`EquipStats.Bonus`, read in `spellBonus`: extra ATK on

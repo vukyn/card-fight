@@ -162,3 +162,14 @@ func TestFactionDocSummonOpp(t *testing.T) {
 		}
 	}
 }
+
+// TestFactionDocKaiju (EFX-076): tag_limit and summon_free print as rule lines.
+func TestFactionDocKaiju(t *testing.T) {
+	c := engine.Card{ID: "serpent", Name: "Serpent", ATK: 5, DEF: 6, Tags: []string{"kaiju"}, TagLimit: "kaiju", SummonFree: &engine.SummonFree{OppTag: "kaiju"}}
+	got := factionDocEffectCell(c, CardMeta{})
+	for _, want := range []string{"Mỗi sân chỉ 1 quái Cự Thú.", "Nếu sân đối thủ có quái Cự Thú: có thể Triệu hồi ĐB lá này từ tay lên sân bạn, không tốn gì."} {
+		if !strings.Contains(got, want) {
+			t.Errorf("cell %q missing %q", got, want)
+		}
+	}
+}

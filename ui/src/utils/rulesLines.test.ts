@@ -201,6 +201,13 @@ describe("rulesLines", () => {
 		]);
 		expect(hasRules({ ...vanilla, summon_opp: { sacrifice: 1 } })).toBe(true);
 		expect(hasRules({ ...vanilla, special_only: true })).toBe(true);
+		// EFX-076: the Cự Thú group.
+		const tags = [{ id: "kaiju", label: "Cự Thú", label_en: "Kaiju" }];
+		expect(flagLines({ ...vanilla, tag_limit: "kaiju", summon_free: { opp_tag: "kaiju" } }, undefined, undefined, tags)).toEqual([
+			{ id: "special_summon", text: "Mỗi sân chỉ 1 quái Cự Thú" },
+			{ id: "special_summon", text: "Nếu sân đối thủ có quái Cự Thú: có thể Triệu hồi ĐB lá này từ tay lên sân bạn, không tốn gì" },
+		]);
+		expect(hasRules({ ...vanilla, summon_free: { opp_tag: "kaiju" } })).toBe(true);
 	});
 	it("prints a card-level sacrifice weight (RUL-019)", () => {
 		const weighted = (match: { name?: string; contains?: string; faction?: string }): Card => ({

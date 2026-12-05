@@ -35,6 +35,7 @@ Vietnamese one, not a summary.
 | `summoned` | Khi được Triệu hồi thường | On Normal Summon |
 | `turn_start` | Đầu lượt | Start of Turn |
 | `opp_turn_start` | Đầu lượt của đối thủ | Start of Opponent's Turn |
+| `controller_turn_start` | Đầu lượt của người điều khiển | Start of Controller's Turn |
 | `turn_end` | Cuối lượt | End of Turn |
 | `attack` | Khi tấn công | On Attack |
 | `heal` | Khi hồi máu | On Heal |
@@ -71,6 +72,7 @@ Vietnamese one, not a summary.
 | `summoned` | Triggers when this monster is Normal Summoned from the hand onto the field. A Special Summon, a token appearing, or a monster placed by an effect does not trigger this effect. |
 | `turn_start` | Triggers at the start of its owner's turn, after the draw and before Main 1, while this card is on the field (a monster, or an Environment in its zone). |
 | `opp_turn_start` | Environment Spell: triggers at the start of the opponent's turn, after they draw and before their Main 1, while this card is in its Environment zone. |
+| `controller_turn_start` | Monster: triggers at the start of the turn of the player who controls it (whose field it stands on, even when its owner is the opponent), after they draw and before their Main 1. |
 | `turn_end` | Triggers at the start of the End phase of its owner's turn, while this monster is on the field. |
 | `attack` | Triggers when this monster attacks one of the opponent's monsters, before the battle is resolved. |
 | `heal` | Triggers each time you heal (gain at least 1 HP) while this monster is on your field. |
@@ -113,6 +115,7 @@ Vietnamese one, not a summary.
 | id | Vietnamese | English |
 |---|---|---|
 | `offering` | Lễ vật | Offering |
+| `kaiju` | Cự Thú | Kaiju |
 
 ## Counter kinds
 
