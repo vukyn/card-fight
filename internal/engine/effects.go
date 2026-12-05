@@ -752,7 +752,7 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 	n = min(max(n, 0), maxEffectDraw)
 	drawn := 0
 	for ; drawn < n; drawn++ {
-		if !a.g.draw(p) {
+		if !a.g.drawOrLose(p) {
 			break
 		}
 	}

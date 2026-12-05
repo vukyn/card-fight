@@ -187,7 +187,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - The controller treats it as their own monster: attacks once summoning sickness allows, changes stance, pays it as a Hiến tế cost; that field's auras and equips apply; it counts for that field's faction counts. The owner's effects read it as an enemy unit.
 - **Every leave goes home to the owner** through `Game.homeOf`: `destroy` (battle, effect, Tự huỷ), `sacrificeToGraveyard` and the summon cost, `returnToHand` and `recall` (`recallForeign`: owner's hand at a random position, or owner's deck, shuffled; the `return` event's `player` is the owner, so `hand_idx` reaches only them), Mực nước recalls. Bị phá / Xuống mộ links belong to the owner.
 - Collection and decks are never touched. A token or created card keeps its own rule.
-- `leaveField` raises Rời sân (`raiseLeave`) for the owner, who draws through the normal path (an empty deck draws nothing and never loses).
+- `leaveField` raises Rời sân (`raiseLeave`) for the owner, who draws through the normal path (from an empty deck that draw loses, `RUL-032`).
 - A foreign unit cannot be merged (top or material).
 - **Summon.** `summonActions` lists `summon:<h>:<slot>:<stance>` over the opponent's free slots only: no legal summon with a full field, never the own field, nothing sacrificed. The `summon` event's `player` is the controller, with `foreign: true`. The controller answers `opp_summon` traps (`pendingSummon.field`).
 - **Steal.** At the owner's turn start, after the draw, `take_random_opp_hand` takes a random card of the controller's hand. The `steal` event (`player` = owner, `card` = taken card, `target` = source unit's card, `hand_idx` owner-only) shows the card to **both** seats (owner decision).

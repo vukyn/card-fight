@@ -23,7 +23,7 @@ Một lượt có 5 phase: `draw → main1 → battle → main2 → end`, rồi 
 
 | Phase | Diễn biến | Bạn làm được |
 |---|---|---|
-| **Draw** | Engine tự chạy: rút 1 lá. Deck rỗng khi phải rút thì thua ngay. **Người đi trước không rút ở lượt 1.** | không có |
+| **Draw** | Engine tự chạy: rút 1 lá. Deck rỗng khi phải rút thì thua ngay (mọi lần rút, cả rút từ hiệu ứng). **Người đi trước không rút ở lượt 1.** | không có |
 | **Main 1** | Chơi bài trước battle | Summon, đổi stance, dùng Lá Phép, "Vào battle" (`to_battle`), kết thúc lượt. **Lượt 1 của cả ván không có "Vào battle".** |
 | **Battle** | Tấn công | Attack, "End battle" (sang Main 2), kết thúc lượt |
 | **Main 2** | Chơi bài sau battle | Summon, đổi stance, dùng Lá Phép, kết thúc lượt |
@@ -126,7 +126,7 @@ Một số lá có hiệu ứng, ghi ở dòng chữ trong khung chi tiết củ
 - **khi bị nhắm đến**: khi bị chọn làm mục tiêu tấn công: quái bị phá trước khi trận đánh diễn ra, kẻ tấn công vẫn tính là đã tấn công và không ai mất HP.
 Phase End chờ các lựa chọn hiệu ứng được trả lời.
 
-Ví dụ Goblin Scout: **Xuống mộ**, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ ở phase End). Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài thì hiệu ứng rút không làm gì và không thua. Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.
+Ví dụ Goblin Scout: **Xuống mộ**, rút 1 lá (nó rút cả khi bị phá lẫn khi bị bỏ ở phase End). Rút bài từ hiệu ứng không bị giới hạn bởi tay 5 lá; phần dư vẫn phải bỏ ở phase End. Deck hết bài mà hiệu ứng bắt rút thì người rút **thua ngay** (deck-out), như ở phase Draw; rút 2 mà deck còn 1 thì rút lá đó rồi thua. Hiệu ứng kích hoạt ở phase End: lượt chỉ chuyển sau khi mọi lựa chọn đang mở đã được trả lời.
 
 Có hiệu ứng hỏi người sở hữu lá **chọn**. Ví dụ Slime: **Bị phá**, có thể **Triệu hồi ĐB** 1 Baby Slime (ATK 1 / DEF 1). Khi Slime bị phá, người sở hữu nó chọn `Triệu hồi Baby Slime` hoặc `Bỏ qua`, rồi chọn ô và thế cho Baby Slime; không còn ô trống thì không có gì để chọn. Lựa chọn diễn ra cả trong lượt của đối thủ: trong lúc chờ, không ai làm được gì khác, kể cả người đang có lượt. Bạn chọn trong một hộp thoại (mũi tên đổi lựa chọn, `Enter` chọn; `Esc` không đóng hộp thoại, muốn từ chối thì chọn `Bỏ qua`). Bạn có 45 giây cho mỗi lựa chọn (hộp thoại đếm ngược): hết giờ thì tự chọn `Bỏ qua`, lựa chọn không có `Bỏ qua` thì tự chọn lựa chọn đầu tiên; Claude không bị hẹn giờ kiểu này. Khi Claude chọn, bàn hiện `Claude đang quyết định hiệu ứng Slime…`. Lựa chọn thường công khai: cả hai bên đều thấy ai đang chọn và đã chọn gì. Một bước riêng tư thì đối thủ chỉ thấy bạn đang quyết định, không thấy các lựa chọn, rồi thấy nhãn đã chọn. Baby Slime không có hiệu ứng, và khi bị phá thì biến mất (không vào mộ). Baby Slime là token: viền nét đứt và dấu T tròn thay cho viên độ hiếm, không có mã sưu tập.
 

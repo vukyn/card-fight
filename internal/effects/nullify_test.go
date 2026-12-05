@@ -158,8 +158,8 @@ func TestNullifyNegatedGivesNoDraw(t *testing.T) {
 	}
 }
 
-// TestNullifyEmptyDeckDrawsNothing: a dry deck gives no draw and loses nothing.
-func TestNullifyEmptyDeckDrawsNothing(t *testing.T) {
+// TestNullifyEmptyDeckLoses: a dry deck gives no draw and loses its player the game (RUL-032).
+func TestNullifyEmptyDeckLoses(t *testing.T) {
 	var g *engine.Game
 	for size := 10; size <= 12; size++ {
 		g = spellDuelDeck(t, shipped(t, "battle_mage"), shipped(t, "nullify"), size)
@@ -177,7 +177,7 @@ func TestNullifyEmptyDeckDrawsNothing(t *testing.T) {
 	mustApply(t, g, 0, "activate:field:0")
 	evs := answerNullify(t, g, 1)
 	negated(t, evs, 0)
-	if drawsOf(evs, 0) != 0 || g.View(0).Over {
-		t.Fatalf("draws %d, over %v", drawsOf(evs, 0), g.View(0).Over)
+	if w, over := g.Winner(); drawsOf(evs, 0) != 0 || !over || w != 1 {
+		t.Fatalf("draws %d, winner %v over %v", drawsOf(evs, 0), w, over)
 	}
 }

@@ -331,8 +331,8 @@ Allowed in every hook unless noted.
 
 ## Hand, deck and graveyard
 
-- `ctx.draw(player, n)`: player 0/1, integer 1-5, anything else is a script error. Returns the number drawn. An empty
-  deck draws nothing and never loses. Allowed in `on_destroyed`, `on_graveyard`, `on_kill`, `on_summoned`,
+- `ctx.draw(player, n)`: player 0/1, integer 1-5, anything else is a script error. Returns the number drawn. A draw from
+  an empty deck loses that player the game (`deck_out`, `RUL-032`); a partial draw keeps the cards drawn first. Allowed in `on_destroyed`, `on_graveyard`, `on_kill`, `on_summoned`,
   `on_turn_end`, `on_turn_start`, `on_activate`, `on_cast`, every `on_choice`, `on_leave`, equip hooks.
 - `ctx.has_card(zone, id)` (`EFX-006`): `zone` `"hand"`, `"deck"` or `"grave"`, the **owner's own** only; true when
   at least one card with that id is there. Only in `choice_options` / `on_choice` of a private decision and in a
@@ -551,7 +551,7 @@ spent. A negated trap applies nothing.
   - `attacker = "hand" | "deck"` (`TrapResult.AttackerTo`): Thu hồi the attacker if still the same unit in its slot;
     the attack is not resumed. Invalid with `cancel`, a non-empty `redirect`, non-zero `attacker_atk`, `target_def`,
     `destroy` or `ward`.
-  - `draw = 1..2` (`TrapResult.Draw`): the trap's owner draws after the result; an empty deck draws nothing.
+  - `draw = 1..2` (`TrapResult.Draw`): the trap's owner draws after the result; a draw from an empty deck loses (`RUL-032`).
   - Answer order with `attacker`/`draw`: `trap`, `effect`, `on_trigger`, the trap leaves its zone, the `attacker`
     recall, `draw`, then the attack resumes only if the attacker is still there.
   - `token = "<token id>"` (`TrapResult.Token`, `EFX-070`): a declared token the owner places through the placement
@@ -570,7 +570,7 @@ spent. A negated trap applies nothing.
   `ChainTrapResult.Ward`), `opp_draw = 1..2` (`ChainTrapResult.OppDraw`; alone or with `negate` / `ward`; 0, 3, a
   non-integer or non-number invalidates the whole result). The opponent of the trap's owner draws: with `negate`,
   right after the `negate` event (via the link's `onNegate`); without, when the trap resolves (normal draw path,
-  empty deck draws nothing, never loses). `opp_draw` is not a key of other trap results. Card: Nullify
+  a draw from an empty deck loses, `RUL-032`). `opp_draw` is not a key of other trap results. Card: Nullify
   (`{ negate = true, opp_draw = 1 }`, no gate).
 - `ally_battle_destroyed`: `destroy = "killer"` (`BattleDestroyResult.DestroyKiller`) or `{}`.
 
