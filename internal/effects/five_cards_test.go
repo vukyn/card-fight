@@ -61,8 +61,9 @@ func TestFactionEquipsTarget(t *testing.T) {
 	playHand(t, g, 0, "goblin_axe", "cast:%d:1")
 	playHand(t, g, 0, "dragon_scale_armor", "cast:%d:2")
 	v := g.View(0)
-	if got := unitATK(v.Me.Field[1]); got != 4 {
-		t.Fatalf("Goblin Scout with the axe: ATK %d, want 4", got)
+	// CRD-031: the axe gives +2 per other Goblin; the Slime token and the Dragon Egg are none, so +0.
+	if got := unitATK(v.Me.Field[1]); got != 2 {
+		t.Fatalf("Goblin Scout with the axe: ATK %d, want 2 (no other Goblin)", got)
 	}
 	if u := v.Me.Field[2]; u == nil || u.UndyingBonus != 1 {
 		t.Fatalf("Dragon Egg with the armor: %+v, want undying bonus 1", u)
@@ -78,7 +79,7 @@ var fiveCardsData = []struct {
 }{
 	{"dragon_scale_armor", "Dragon Scale Armor", "Giáp Vảy Rồng", "rare", "dragon", engine.SpellEquip, "Equip only to a Dragon monster. The equipped monster has Undying (1).", 7},
 	{"dragon_heart", "Dragon Heart", "Tim Rồng", "rare", "dragon", engine.SpellInstant, "Choose 1 Dragon Whelp you control: +1 Growth counter.", 8},
-	{"goblin_axe", "Goblin Axe", "Rìu Goblin", "common", "goblin", engine.SpellEquip, "Equip only to a Goblin monster. +2 ATK.", 19},
+	{"goblin_axe", "Goblin Axe", "Rìu Goblin", "common", "goblin", engine.SpellEquip, "Equip only to a Goblin monster. The equipped monster gets +2 ATK for each other Goblin monster on your field (max +4).", 19},
 	{"goblin_rally", "Goblin Rally", "Hiệu Triệu Khẩn Cấp", "rare", "goblin", engine.SpellInstant, "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance.", 20},
 	{"knighting_ceremony", "Knighting Ceremony", "Lễ Phong Tước", "common", "knight", engine.SpellInstant, "Choose 1 Squire you control: +1 Good or Evil counter.", 44},
 }

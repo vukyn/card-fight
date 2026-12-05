@@ -649,7 +649,7 @@
       "id": "goblin_axe",
       "name": "Goblin Axe",
       "effects": [],
-      "text": "Equip only to a Goblin monster. +2 ATK."
+      "text": "Equip only to a Goblin monster. The equipped monster gets +2 ATK for each other Goblin monster on your field (max +4)."
     },
     {
       "id": "goblin_drummer",

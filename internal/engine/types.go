@@ -131,12 +131,23 @@ type EquipStats struct {
 	ImmuneEffectDestroy bool `json:"immune_effect_destroy,omitempty"`
 	// Bonus: extra ATK when the equipped unit's card has exactly this name (EFX-056).
 	Bonus *EquipBonus `json:"bonus,omitempty"`
+	// PerAlly (CRD-031, Goblin Axe): extra ATK for each other monster of a faction on the equipped unit's
+	// side, capped. Read live in spellBonus.
+	PerAlly *EquipPerAlly `json:"per_ally,omitempty"`
 	// Opponent (EFX-068, Golden Headband): the equip is cast on one of the opponent's monsters and
 	// stays in its caster's zone (SpellSlot.EquipOpp).
 	Opponent bool `json:"opponent,omitempty"`
 	// LockAttackWhile (EFX-068): the equipped monster cannot attack while the equip's owner has a
 	// monster matching it on their own field. Read live.
 	LockAttackWhile *Presence `json:"lock_attack_while,omitempty"`
+}
+
+// EquipPerAlly is an equip's ATK per other ally of Faction on the equipped unit's side (tokens have no
+// faction, so they never count), at most Max in all.
+type EquipPerAlly struct {
+	Faction string `json:"faction"`
+	ATK     int    `json:"atk"`
+	Max     int    `json:"max"`
 }
 
 // EquipBonus is an equip's name-matched ATK bonus, on top of its base grant.

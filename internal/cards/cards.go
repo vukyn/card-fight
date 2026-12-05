@@ -266,10 +266,18 @@ type equipYAML struct {
 	ImmuneEffectDestroy *bool `yaml:"immune_effect_destroy"`
 	// Bonus: name-matched extra ATK on top of the base grant (EFX-056).
 	Bonus *equipBonusYAML `yaml:"bonus"`
+	// PerAlly (CRD-031): {atk, max, faction?} ATK per other own monster of the faction (default: equip.faction).
+	PerAlly *equipPerAllyYAML `yaml:"per_ally"`
 	// Target "opponent" (EFX-068): cast on an opponent's monster; then atk is -maxEffect..-1 and
 	// lock_attack_while may be set, every other grant is refused.
 	Target          *string       `yaml:"target"`
 	LockAttackWhile *presenceYAML `yaml:"lock_attack_while"`
+}
+
+type equipPerAllyYAML struct {
+	ATK     *int    `yaml:"atk"`
+	Max     *int    `yaml:"max"`
+	Faction *string `yaml:"faction"`
 }
 
 type equipBonusYAML struct {
@@ -1017,7 +1025,7 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 		if c.Equip != nil && c.Equip.Target != nil {
 			return parseOppEquip(f, c, card)
 		}
-		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.Undying == nil && c.Equip.DEF == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.Flying) && !isTrue(c.Equip.ImmuneEffectDestroy) && !isTrue(c.Equip.WaterImmune))) {
+		if c.Effects == nil && (c.Equip == nil || (c.Equip.ATK == nil && c.Equip.PerAlly == nil && c.Equip.Undying == nil && c.Equip.DEF == nil && !isTrue(c.Equip.Taunt) && !isTrue(c.Equip.Flying) && !isTrue(c.Equip.ImmuneEffectDestroy) && !isTrue(c.Equip.WaterImmune))) {
 			return fmt.Errorf("%s: card %q is an equip spell and needs equip: {atk}, {undying}, {def}, {taunt: true}, {flying: true} or {immune_effect_destroy: true}", f, c.ID)
 		}
 		if c.Equip == nil {
@@ -1069,6 +1077,28 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 				return err
 			}
 			card.Equip.Faction = faction
+		}
+		if pa := c.Equip.PerAlly; pa != nil {
+			if pa.ATK == nil || pa.Max == nil {
+				return fmt.Errorf("%s: card %q equip.per_ally needs atk and max", f, c.ID)
+			}
+			if v := *pa.ATK; v < 1 || v > maxEffect {
+				return fmt.Errorf("%s: card %q equip.per_ally.atk %d out of range 1-%d", f, c.ID, v, maxEffect)
+			}
+			if v := *pa.Max; v < *pa.ATK || v > maxEffect {
+				return fmt.Errorf("%s: card %q equip.per_ally.max %d out of range %d-%d", f, c.ID, v, *pa.ATK, maxEffect)
+			}
+			faction := card.Equip.Faction
+			if pa.Faction != nil {
+				var err error
+				if faction, err = parseFaction(f, c.ID, "equip.per_ally.faction", *pa.Faction); err != nil {
+					return err
+				}
+			}
+			if faction == "" {
+				return fmt.Errorf("%s: card %q equip.per_ally needs a faction (its own or equip.faction)", f, c.ID)
+			}
+			card.Equip.PerAlly = &engine.EquipPerAlly{Faction: faction, ATK: *pa.ATK, Max: *pa.Max}
 		}
 		return nil
 	}
