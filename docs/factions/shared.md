@@ -50,7 +50,7 @@ Three faction-less draw spells in Yu-Gi-Oh's Upstart Goblin role (`CRD-028`): ea
 
 ### Kaiju and Nibiru roles (`CRD-028`)
 
-Owner approved 2026-12-05 (MYT): two Kaiju-style board breakers that swap an opponent's monster for one of yours, and two Nibiru-style punishers of a turn with many summons (a hand-trap monster and a trap with a near role). None is buildable today.
+Owner approved 2026-12-05 (MYT): two Kaiju-style board breakers that swap an opponent's monster for one of yours, and two Nibiru-style punishers of a turn with many summons (a hand-trap monster and a trap with a near role). None is buildable today. The summon onto the opponent's field itself is built (`RUL-031`, 2026-12-06: `summon_opp`, `special_only`); River Serpent still needs `EFX-076`, Molten Giant `EFX-077`.
 
 **1. Cự Thú** (break a board by giving the opponent a body: Yu-Gi-Oh's Kaiju, Lava Golem)
 

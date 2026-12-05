@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-031`
+
+**A monster can be Special Summoned from the hand onto the opponent's field by sacrificing the opponent's monsters (Kaiju role).** Raised 2026-12-05 out of `CRD-028` for River Serpent / Thuồng Luồng and Molten Giant / Khổng Lồ Dung Nham, closed 2026-12-06. Spec: `docs/superpowers/specs/2026-12-06-opponent-sacrifice-summon-design.md`.
+
+- **Card data.** `summon_opp: {sacrifice: N}` (1..`engine.MaxSummonOppSacrifice` = 3) and `special_only` (never Normal Summoned), monsters only; `summon_opp` refused with `summon_to`, `summon_by_tag` or `no_special_summon`. Both reach `/api/cards`, the faction docs and the rules panel ("Chỉ Triệu hồi ĐB", "Triệu hồi ĐB từ tay lên sân đối thủ … hiến tế N quái của đối thủ").
+- **Action.** `summon_opp:<hand>:<slot>:<stance>:<sacrificed slots>` (type `summon_opp`, `sacrifice` = the opponent's slots), listed in the owner's Main phases by `summonOppActions`: every set of exactly N occupied opponent slots (any unit, Bất tử, foreign and token included, each counts 1), every slot free after them, both stances.
+- **Owner answers 2026-12-06 (all "a").** (1) It does not use the turn's summon. (2) The summoner picks the stance. (3) It opens no `opp_summon` trap window. (4) The sacrificed monsters' Xuống mộ fire.
+- **Resolution** (`Game.summonOpp`, `internal/engine/summon_opp.go`): the units are sacrificed (no destroy: Bất tử does not save them; each goes to its owner's graveyard through `homeOf`, a token vanishes, merge material follows), the card lands with `Foreign: true` (`RUL-021` rules from there), `summon` event with `foreign: true` and no `normal`, then each sacrificed card's Xuống mộ.
+- **UI.** One "Triệu hồi lên sân đối thủ" hand-menu entry; the sacrifice and slot steps walk the opponent's row (`oppField`, `opp` on the cursor modes, `opponent` on `slotPicking` / `sacrificing`), then the stance pick. Agent prompt: the RUL-031 bullet.
+- ⚠️ **Not fixed here:** a `summon_to: opponent` Normal Summon (Trọng Thủy) still runs its slot step on your own row although its slots are the opponent's (cursor `summon` mode has no row of its own).
+- **Guards.** `internal/engine/summon_opp_test.go` (listing, not gated by the summon, apply, own foreign unit goes home, Xuống mộ fires, no summon window, `special_only`), `TestSummonOppParsed`, `TestSummonOppInvalid`, `TestFactionDocSummonOpp`, `TestAPICardsRulesFields`, `TestPromptSummonOpp`, `cursor.test.ts` ("summon onto the opponent's field (RUL-031)"), `actionLabel.test.ts`, `rulesLines.test.ts`.
+
 ## `CRD-032`
 
 **Card numbers follow the factions; the catalog filters by series.** Raised 2026-12-06 by the owner ("sắp xếp lại thứ tự của bas và myt theo series và phe cho khớp, hiện tại còn lộn xộn quá, và có filter theo từng phe ko"), closed the same day.

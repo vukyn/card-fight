@@ -244,7 +244,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-028` | done | The opening hand is 4 cards (`DefaultRuleset.StartHand`; owner 2026-12-01) |
 | `RUL-029` | done | Review leftovers of `RUL-026`/`RUL-027` settled 2026-12-01: a Bất tử-in-Defense test, the opening seal finds `opening_choice` by type, `redrawOpen` reads the action type, two test/comment nits |
 | `RUL-030` | open | Hand traps: a card activated from the hand on the opponent's turn to answer a chain (Yu-Gi-Oh's Ash Blossom / Effect Veiler role); rule not decided |
-| `RUL-031` | open | Special Summon a monster from the hand onto the opponent's field by sacrificing the opponent's monsters (River Serpent, Molten Giant) |
+| `RUL-031` | done | Special Summon a monster from the hand onto the opponent's field by sacrificing the opponent's monsters (`summon_opp: {sacrifice: N}`, `special_only`), closed 2026-12-06: no summon used, no summon trap, their Xuống mộ fire, the summoner picks the stance; River Serpent / Molten Giant still need `EFX-076` / `EFX-077` |
 | `RUL-032` | done | Every draw from an empty deck loses, an effect's too (owner, 2026-12-05): a partial draw draws what is left then loses, the first player to draw from an empty deck loses; closed 2026-12-06 |
 
 ## Done
@@ -381,12 +381,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-05 out of `CRD-028` for Borrowed Luck / Vận May Vay Mượn (instant, common: Rút 1 lá. Đối thủ hồi 2 HP), approved by the owner the same day.
       **Open:** the call's shape (a new `ctx.heal_opponent(n)` or a player argument on `heal`), where it is allowed (at least `on_cast`), the `heal` event's player and the UI heal flight for the opponent's HP box, and whether `on_heal` hooks (`EFX-045`) fire for it. Widening the Lua API needs the owner (`CLAUDE.md`).
       → `internal/effects/`, `docs/lua-api.md`, `docs/factions/shared.md`.
-
-- [ ] `RUL-031` **No monster can be summoned onto the opponent's field by sacrificing the opponent's monsters.**
-      Raised 2026-12-05 out of `CRD-028` (Yu-Gi-Oh's Kaiju / Lava Golem). Hiến tế today takes only your own monsters; a foreign unit exists (`RUL-021`, Trong Thuy's `summon_to: opponent`), but only from a spell.
-      Cards: River Serpent / Thuồng Luồng (sacrifice 1 of the opponent's), Molten Giant / Khổng Lồ Dung Nham (sacrifice 2, only Special Summoned). The unit stays the owner's card (it leaves to its owner's zones, `RUL-021`).
-      **Open:** the action id and how `legal` lists it, whether the sacrificed monsters' Xuống mộ fire, the agent prompt.
-      → `internal/engine/`, `docs/mechanics.md`, `docs/factions/shared.md`.
 
 - [ ] `EFX-076` **There is no card group that limits itself to one per field across both fields.**
       Raised 2026-12-05 out of `CRD-028`. `one_per_field` (`EFX-061`) counts one card id on its owner's field. River Serpent / Thuồng Luồng needs a Cự Thú tag: at most one Cự Thú on each field, and while the opponent has one, a free Special Summon from the hand to your own field.

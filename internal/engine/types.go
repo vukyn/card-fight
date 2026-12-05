@@ -58,6 +58,12 @@ type Card struct {
 	// SummonTo names whose field the card's normal summon lands on (RUL-021): "opponent" puts it into
 	// an empty slot of the opponent's field, under the opponent's control; empty = the summoner's own.
 	SummonTo string `json:"summon_to,omitempty"`
+	// SummonOpp (RUL-031): the card may be Special Summoned from the hand onto the opponent's field,
+	// under their control, by sacrificing SummonOpp.Sacrifice of their monsters; nil = no such rule.
+	SummonOpp *SummonOpp `json:"summon_opp,omitempty"`
+	// SpecialOnly (RUL-031) keeps the card out of every Normal Summon: it reaches the field only by
+	// a Special Summon (its summon_opp, or an effect).
+	SpecialOnly bool `json:"special_only,omitempty"`
 	// SummonByTag (EFX-061) names a tag id: the card is never normal summoned or set and reaches
 	// the field only through a summon_card run by a card carrying that tag. Every other
 	// special summon (trap, summon_self) refuses it.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Action, PlayerView, Scenario } from "@/types";
+import type { Action, PlayerView, Scenario, Stance } from "@/types";
 import { card, SCENARIOS } from "@/fixtures";
 import {
 	actionsAt,
@@ -521,6 +521,70 @@ describe("cursor", () => {
 			const plainCtx = { view: base.view, legal: base.legal };
 			const out = cursorReducer(cursorReducer(hand0, "enter", plainCtx).state, "enter", plainCtx);
 			expect(out.state.mode.kind).toBe("slot");
+		});
+	});
+
+	describe("summon onto the opponent's field (RUL-031)", () => {
+		const base = SCENARIOS.fieldGap;
+		const opp = (slot: number, stance: Stance, sacrifice: number[]): Action => ({
+			id: `summon_opp:0:${slot}:${stance}:${sacrifice.join(",")}`,
+			type: "summon_opp",
+			hand_idx: 0,
+			field_idx: slot,
+			attacker_idx: -1,
+			target_idx: -1,
+			grave_idx: -1,
+			direct: false,
+			stance,
+			sacrifice,
+		});
+		// Their slots 0 and 2 hold monsters, slot 1 is free: sacrifice one of them.
+		const legal = [
+			...base.legal.filter((a) => a.type === "summon" && a.hand_idx === 0),
+			opp(0, "attack", [0]),
+			opp(0, "defense", [0]),
+			opp(1, "attack", [0]),
+			opp(1, "defense", [0]),
+			opp(1, "attack", [2]),
+			opp(1, "defense", [2]),
+			opp(2, "attack", [2]),
+			opp(2, "defense", [2]),
+		];
+		const ctx = { view: base.view, legal };
+		const hand0: CursorState = { pos: { row: "hand", idx: 0 }, mode: { kind: "browse" } };
+		const press = (state: CursorState, ...events: CursorEvent[]) => events.reduce((acc, e) => cursorReducer(acc.state, e, ctx), { state } as { state: CursorState; send?: string });
+
+		it("the hand card's menu has one summon entry and one summon_opp entry", () => {
+			const types = actionsAt({ row: "hand", idx: 0 }, legal).map((a) => a.type);
+			expect(types.filter((t) => t === "summon_opp")).toHaveLength(1);
+			expect(types.filter((t) => t === "summon")).toHaveLength(1);
+			expect(cursorStops(base.view, legal.filter((a) => a.type === "summon_opp")).hand).toEqual([0]);
+		});
+
+		it("its sacrifice step walks the opponent's row", () => {
+			const menu = cursorReducer(hand0, "enter", ctx).state;
+			const at = menu.mode.kind === "menu" ? menu.mode.actions.findIndex((a) => a.type === "summon_opp") : -1;
+			const out = press(menu, ...Array<CursorEvent>(at).fill("down"), "enter");
+			expect(out.state.pos).toEqual({ row: "oppField", idx: 0 });
+			expect(out.state.mode).toMatchObject({ kind: "sacrifice", need: 1, candidates: [0, 2], chosen: [], opp: true });
+			expect(toTableProps(out.state).sacrificing).toMatchObject({ candidates: [0, 2], opponent: true });
+			// Slot 2 sacrificed: it may land in slot 1 or 2, on their row, then the stance.
+			const slotStep = press(out.state, "right", "enter").state;
+			expect(slotStep.pos).toEqual({ row: "oppField", idx: 1 });
+			expect(slotStep.mode).toMatchObject({ kind: "slot", slots: [1, 2], chosen: [2], opp: true });
+			expect(toTableProps(slotStep).slotPicking).toMatchObject({ slots: [1, 2], opponent: true });
+			const pick = press(slotStep, "right", "enter").state;
+			expect(pick.mode.kind === "menu" && pick.mode.actions.map((a) => a.id)).toEqual(["summon_opp:0:2:attack:2", "summon_opp:0:2:defense:2"]);
+			expect(press(pick, "down", "enter").send).toBe("summon_opp:0:2:defense:2");
+		});
+
+		it("Esc from its slot step goes back to its sacrifice step on the opponent's row", () => {
+			const menu = cursorReducer(hand0, "enter", ctx).state;
+			const at = menu.mode.kind === "menu" ? menu.mode.actions.findIndex((a) => a.type === "summon_opp") : -1;
+			const slotStep = press(menu, ...Array<CursorEvent>(at).fill("down"), "enter", "right", "enter").state;
+			const back = press(slotStep, "esc").state;
+			expect(back.pos.row).toBe("oppField");
+			expect(back.mode).toMatchObject({ kind: "sacrifice", chosen: [2], opp: true });
 		});
 	});
 

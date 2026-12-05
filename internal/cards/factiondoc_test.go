@@ -151,3 +151,14 @@ func TestFactionDocCostSacrificeWeight(t *testing.T) {
 		}
 	}
 }
+
+// TestFactionDocSummonOpp (RUL-031): summon_opp and special_only print as rule lines.
+func TestFactionDocSummonOpp(t *testing.T) {
+	c := engine.Card{ID: "serpent", Name: "Serpent", ATK: 5, DEF: 6, SummonOpp: &engine.SummonOpp{Sacrifice: 2}, SpecialOnly: true}
+	got := factionDocEffectCell(c, CardMeta{})
+	for _, want := range []string{"Chỉ Triệu hồi ĐB.", "Triệu hồi ĐB từ tay lên sân đối thủ (đối thủ điều khiển) bằng cách hiến tế 2 quái của đối thủ."} {
+		if !strings.Contains(got, want) {
+			t.Errorf("cell %q missing %q", got, want)
+		}
+	}
+}

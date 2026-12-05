@@ -1695,3 +1695,18 @@ func TestPromptDeckOutByEffect(t *testing.T) {
 		t.Error("CLAUDE.md missing the RUL-032 deck-out line")
 	}
 }
+
+// TestPromptSummonOpp (RUL-031): the prompt explains summon_opp actions.
+func TestPromptSummonOpp(t *testing.T) {
+	m := newTestMatch(t, "m-summonopp")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"summon_opp:<hand>:<slot>:<stance>:<sacrificed slots>", "special_only", "does not use your summon"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

@@ -183,7 +183,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 `RUL-021`.
 
 - A unit may stand on one player's field (its **controller**) while the other player **owns** it. `Unit.Foreign` (`foreign` in views, public) is true exactly then; the owner is the other seat.
-- Only a card with `summon_to: opponent` makes one (Trọng Thủy, MYT 27).
+- Two ways make one: a card with `summon_to: opponent` (Trọng Thủy, MYT 27), and a `summon_opp` (`RUL-031`, below).
 - The controller treats it as their own monster: attacks once summoning sickness allows, changes stance, pays it as a Hiến tế cost; that field's auras and equips apply; it counts for that field's faction counts. The owner's effects read it as an enemy unit.
 - **Every leave goes home to the owner** through `Game.homeOf`: `destroy` (battle, effect, Tự huỷ), `sacrificeToGraveyard` and the summon cost, `returnToHand` and `recall` (`recallForeign`: owner's hand at a random position, or owner's deck, shuffled; the `return` event's `player` is the owner, so `hand_idx` reaches only them), Mực nước recalls. Bị phá / Xuống mộ links belong to the owner.
 - Collection and decks are never touched. A token or created card keeps its own rule.
@@ -192,6 +192,12 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - **Summon.** `summonActions` lists `summon:<h>:<slot>:<stance>` over the opponent's free slots only: no legal summon with a full field, never the own field, nothing sacrificed. The `summon` event's `player` is the controller, with `foreign: true`. The controller answers `opp_summon` traps (`pendingSummon.field`).
 - **Steal.** At the owner's turn start, after the draw, `take_random_opp_hand` takes a random card of the controller's hand. The `steal` event (`player` = owner, `card` = taken card, `target` = source unit's card, `hand_idx` owner-only) shows the card to **both** seats (owner decision).
 - UI: "Của đối thủ" / "Của bạn" pill and detail note; logs "<ai> lấy <lá> từ tay <ai> (<nguồn>)" and "<ai> summon <lá> lên sân …". Agent prompt: the **Ownership and control** bullet.
+- **Summon onto the opponent's field by sacrificing theirs** (`RUL-031`, Kaiju role). Card data `summon_opp: {sacrifice: N}` (1..`engine.MaxSummonOppSacrifice` = 3; not with `summon_to`, `summon_by_tag` or `no_special_summon`; monsters only).
+  - `summonOppActions` lists, in the Main phases of the card's owner, `summon_opp:<hand>:<slot>:<stance>:<sacrificed slots>` (type `summon_opp`, `sacrifice` = the opponent's slots): every set of exactly N occupied opponent slots (any unit, Bất tử, foreign and token included, each counts 1, no weight), every slot free after them, both stances (the summoner picks).
+  - It is a Special Summon: it does **not** read or set the turn's summon (owner, 2026-12-06), pays no other cost, opens **no** `opp_summon` window; its controller first acts with it on their own next turn.
+  - `summonOpp` sacrifices the units first (no destroy, so Bất tử does not save them; each goes to its owner's graveyard through `homeOf`, a token vanishes, merge material follows), places the card with `Foreign: true`, emits `summon` (`player` = controller, `foreign: true`, no `normal`), then raises each sacrificed card's Xuống mộ (owner, 2026-12-06). A sacrificed foreign unit of the summoner goes home and its On Leave draw runs.
+  - `special_only` (card data, monsters only): never in `summonActions`, so never Normal Summoned (Molten Giant).
+  - UI: the hand menu gets one "Triệu hồi lên sân đối thủ" entry; the sacrifice step and the slot step walk the opponent's row (`oppField`), then the stance pick. Agent prompt: the RUL-031 bullet. Faction docs and the rules panel print "Chỉ Triệu hồi ĐB" and the summon line.
 
 ## Phe (factions)
 

@@ -37,6 +37,10 @@ export interface Card {
   no_special_summon?: boolean;
   /** RUL-021: "opponent" = the normal summon lands on the opponent's field, under their control. Absent otherwise. */
   summon_to?: "opponent";
+  /** RUL-031: Special Summon from the hand onto the opponent's field by sacrificing `sacrifice` of their monsters. */
+  summon_opp?: { sacrifice: number };
+  /** RUL-031: never Normal Summoned. Absent when false. */
+  special_only?: boolean;
   /** Tag id: the card enters only through an effect of a card with this tag (EFX-061). */
   summon_by_tag?: string;
   /** One copy per field (EFX-061 monsters, EFX-062 continuous spells). */
@@ -294,6 +298,8 @@ export interface PlayerView {
 
 export type ActionType =
   | "summon"
+  /** RUL-031: Special Summon a hand monster onto the opponent's field by sacrificing their monsters (`summon_opp:<hand>:<slot>:<stance>:<sacrificed slots>`). */
+  | "summon_opp"
   | "change_stance"
   | "to_battle"
   | "attack"

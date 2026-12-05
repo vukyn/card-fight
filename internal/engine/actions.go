@@ -94,6 +94,7 @@ func (g *Game) LegalActions(p PlayerID) []Action {
 // (see activateActions) and the casts (see castActions).
 func (g *Game) mainActions(p PlayerID) []Action {
 	acts := g.summonActions(p)
+	acts = append(acts, g.summonOppActions(p)...)
 	for i, u := range g.fields[p] {
 		if u == nil || u.StanceChanged || u.Attacked || u.SummonedTurn == g.turn {
 			continue
@@ -244,7 +245,7 @@ func (g *Game) summonActions(p PlayerID) []Action {
 	}
 	var acts []Action
 	for h, c := range g.hands[p] {
-		if !c.IsMonster() || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) || c.SummonByTag != "" || g.fieldHoldsOnePer(summonField(p, c), c) {
+		if !c.IsMonster() || c.SpecialOnly || (c.Cost.HP > 0 && g.hp[p] <= c.Cost.HP) || c.SummonByTag != "" || g.fieldHoldsOnePer(summonField(p, c), c) {
 			continue
 		}
 		if summonsToOpponent(c) {
@@ -530,6 +531,8 @@ func (g *Game) Apply(p PlayerID, actionID string) ([]Event, error) {
 		g.chooseOpening(p, act.ID)
 	case ActSummon:
 		g.summon(p, act)
+	case ActSummonOpp:
+		g.summonOpp(p, act)
 	case ActChangeStance:
 		u := g.fields[p][act.FieldIdx]
 		if u.Stance == StanceAttack {
