@@ -18,7 +18,7 @@ func TestGoblinDrummerData(t *testing.T) {
 		t.Fatal("goblin_drummer is not in the pool")
 	}
 	m := meta["goblin_drummer"]
-	if c.Name != "Goblin Drummer" || m.NameVI != "Goblin Đánh Trống" || m.No != 55 || m.Rarity != "common" || c.Faction != "goblin" ||
+	if c.Name != "Goblin Drummer" || m.NameVI != "Goblin Đánh Trống" || m.No != 22 || m.Rarity != "common" || c.Faction != "goblin" ||
 		c.ATK != 1 || c.DEF != 2 || c.Cost != (engine.Cost{}) || !r.Handles("goblin_drummer") {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}

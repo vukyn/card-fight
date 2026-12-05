@@ -13,6 +13,7 @@ import {
 	clearDeckDraft,
 	deckDraftKey,
 	deckProblem,
+	catalogSeries,
 	DEFAULT_FILTER,
 	defaultPrinting,
 	filterCatalog,
@@ -223,7 +224,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 			)}
 			<Flex gap="5" align="start">
 				<Box as="section" aria-label="Tìm và lọc" w="48" flexShrink={0} position="sticky" top="4">
-					<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} factions={factions} />
+					<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} factions={factions} series={catalogSeries(all)} />
 				</Box>
 				<Box flex="1" minW="0" borderRadius="md" outline={zone === "grid" ? "2px solid" : "none"} outlineColor="cursor.ring" outlineOffset="4px" data-zone="grid">
 					<CatalogGrid

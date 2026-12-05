@@ -83,15 +83,15 @@ func TestWaterCardsData(t *testing.T) {
 		textVI, textEN string
 	}
 	wants := map[string]want{
-		"thuy_tinh": {49, "Thủy Tinh", "epic", 6, 3, "", "thuy_tinh.lua", []string{"turn_start"}, false, true, 1,
+		"thuy_tinh": {18, "Thủy Tinh", "epic", 6, 3, "", "thuy_tinh.lua", []string{"turn_start"}, false, true, 1,
 			"Nâng Mực nước 1. Không bị Mực nước Thu hồi.", "Raise the Water Level by 1. Is never Recalled by the Water Level."},
-		"son_tinh": {50, "Sơn Tinh", "epic", 3, 7, "", "son_tinh.lua", []string{"per_turn", "on_field"}, true, false, 0,
+		"son_tinh": {19, "Sơn Tinh", "epic", 3, 7, "", "son_tinh.lua", []string{"per_turn", "on_field"}, true, false, 0,
 			"Hạ Mực nước 1.", "Lower the Water Level by 1."},
-		"tsunami": {51, "Sóng Thần", "epic", 0, 0, "instant", "tsunami.lua", []string{"cast"}, false, false, 0,
+		"tsunami": {20, "Sóng Thần", "epic", 0, 0, "instant", "tsunami.lua", []string{"cast"}, false, false, 0,
 			"Nâng Mực nước 2. Khi Mực nước dâng, mọi quái có DEF thấp hơn Mực nước bị Thu hồi.", "Raise the Water Level by 2. When the Water Level rises, every monster with DEF lower than the Water Level is Recalled."},
-		"van_lang": {52, "Văn Lang", "epic", 0, 0, "environment", "van_lang.lua", []string{"per_turn"}, false, false, 0,
+		"van_lang": {21, "Văn Lang", "epic", 0, 0, "environment", "van_lang.lua", []string{"per_turn"}, false, false, 0,
 			"Nâng hoặc hạ Mực nước 1.", "Raise or lower the Water Level by 1."},
-		"lac_hau": {53, "Lạc Hầu", "common", 1, 2, "", "lac_hau.lua", []string{"summoned"}, false, false, 0,
+		"lac_hau": {22, "Lạc Hầu", "common", 1, 2, "", "lac_hau.lua", []string{"summoned"}, false, false, 0,
 			"Nâng hoặc hạ Mực nước 1.", "Raise or lower the Water Level by 1."},
 	}
 	for id, w := range wants {

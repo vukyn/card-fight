@@ -38,7 +38,7 @@ One table per play style, a one-line description of the style in its heading:
 | lá | loại · độ hiếm · ATK/DEF · cost | hiệu ứng | cần |
 |---|---|---|---|
 | Sun Wukong / Tôn Ngộ Không | quái · legendary · 7/5 · Hiến tế 2 | Bay (Cân Đẩu Vân). Bất tử (2). Mỗi lượt: ... | ✓ |
-| Tang Sanzang / Đường Tăng | quái · rare · 0/4 | Khiêu khích. Trên sân: +2 ATK cho Sun Wukong, Zhu Bajie, Sha Wujing | shipped (`EFX-056`, MYT 30) |
+| Tang Sanzang / Đường Tăng | quái · rare · 0/4 | Khiêu khích. Trên sân: +2 ATK cho Sun Wukong, Zhu Bajie, Sha Wujing | shipped (`EFX-056`, MYT 56) |
 ```
 
 - **Name:** English `name` (ASCII) / Vietnamese `name_vi` (every word capitalised, at most 30 characters).
@@ -157,23 +157,23 @@ should not copy it.
 | grants Bất tử | Dragon Scale Armor; Glass Slipper / Giày Thuỷ Tinh (+3 ATK on Lọ Lem) | Rồng; Cổ Tích | shipped; shipped (`CRD-017`, MYT 86) |
 | immune to effect destroys | Arcane Ward | — | shipped |
 | heal when the monster dies | Seed of Life | Rừng | shipped |
-| +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | shipped (`EFX-056`, MYT 33) |
-| on an opponent's monster: −ATK (floored at 0), lock while a named card stands on the caster's field (equip `target: opponent`, `lock_attack_while`, zone `equip_opp`) | Golden Headband / Vòng Kim Cô | Tây Du | shipped (`EFX-068`, MYT 70) |
-| +2/+2, special-summons a named card on attach (`equip_attached`, `ctx.equipped()`; private hand / deck / skip step, then placement; `offering` tag) | Nine-Tusk Elephant / Voi Chín Ngà, Nine-Spur Rooster / Gà Chín Cựa, Nine-Mane Horse / Ngựa Chín Hồng Mao | Lạc Hồng | shipped (`EFX-061`, MYT 61-63) |
+| +ATK, more on a named monster | Ruyi Jingu Bang / Như Ý Kim Cô Bổng | Tây Du | shipped (`EFX-056`, MYT 59) |
+| on an opponent's monster: −ATK (floored at 0), lock while a named card stands on the caster's field (equip `target: opponent`, `lock_attack_while`, zone `equip_opp`) | Golden Headband / Vòng Kim Cô | Tây Du | shipped (`EFX-068`, MYT 67) |
+| +2/+2, special-summons a named card on attach (`equip_attached`, `ctx.equipped()`; private hand / deck / skip step, then placement; `offering` tag) | Nine-Tusk Elephant / Voi Chín Ngà, Nine-Spur Rooster / Gà Chín Cựa, Nine-Mane Horse / Ngựa Chín Hồng Mao | Lạc Hồng | shipped (`EFX-061`, MYT 29-31) |
 | the equipped unit is never recalled by the Mực nước (equip `water_immune`) | Nine-Tusk Elephant / Voi Chín Ngà | Lạc Hồng | shipped (`CRD-022`) |
 | immune to effect destroys + Tiêu diệt on the equip: draw 1 when the equipped monster slays | Nine-Spur Rooster / Gà Chín Cựa | Lạc Hồng | shipped (`CRD-022`; the immunity repeats Arcane Ward's, owner's choice) |
 | on attach, the equipped monster may attack 1 more time this turn | Nine-Mane Horse / Ngựa Chín Hồng Mao | Lạc Hồng | shipped (`CRD-022`) |
-| +ATK and Bay (equip `flying: true`, `flying_granted`), no faction limit | Iron Horse / Ngựa Sắt | Lạc Hồng | shipped (`EFX-061`, MYT 64) |
+| +ATK and Bay (equip `flying: true`, `flying_granted`), no faction limit | Iron Horse / Ngựa Sắt | Lạc Hồng | shipped (`EFX-061`, MYT 32) |
 | continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |
 | continuous: the first opponent Special Summon of each of their turns draws you 1 | Lookout Tower / Chòi Canh | — | planned (`CRD-028`, `EFX-082`) |
 | continuous: negate every face-up monster's effects and keywords, both fields, 4 HP | Silencing Seal / Ấn Phong Ấn | — | planned (`CRD-028`, `EFX-080`) |
 | continuous, 5 turns: +1 to each effect damage the opponent takes | Nightmare Room / Phòng Ác Mộng | — | planned (`CRD-028`, `EFX-089`) |
 | continuous, 5 turns: the opponent's heals become HP loss | Bitter Fruit / Trái Đắng | — | planned (`CRD-028`, `EFX-090`) |
 | continuous, 5 turns: one monster per faction per side (purge on landing) / one faction per side | Law of One / Luật Độc Tôn, Single Banner / Cờ Đơn Phe | — | planned (`CRD-028`, `EFX-085`) |
-| continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 39) |
-| a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 40-41) |
-| continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 42) |
-| continuous, scripted, trigger Khi quái của bạn bị phá (`ally_destroyed`): +1 Nạn (Tribulation, max 9) per own Tây Du monster destroyed; at 9 draw 3 and retire to the graveyard (`ctx.retire`, no destroy event); never expires | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | shipped (`EFX-069`, MYT 71) |
+| continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 13) |
+| a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 14-15) |
+| continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 63) |
+| continuous, scripted, trigger Khi quái của bạn bị phá (`ally_destroyed`): +1 Nạn (Tribulation, max 9) per own Tây Du monster destroyed; at 9 draw 3 and retire to the graveyard (`ctx.retire`, no destroy event); never expires | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | shipped (`EFX-069`, MYT 68) |
 
 ### Instant spells
 
@@ -193,8 +193,8 @@ should not copy it.
 | summon from the deck | Goblin Rally (empty field only) |
 | timed buff: +ATK this turn (more with no equip) | Golden Bamboo / Tre Đằng Ngà (`EFX-059`) |
 | DEF buff until the end of the opponent's turn, with a stance change by effect (one choice per unit) | Fifty Up, Fifty Down / 50 Lên Non, 50 Xuống Biển (`EFX-059`) |
-| merge two own monsters into one slot, ATK and DEF added (Khắc nhập: the second card is material, its effects off; both leave together) | Hundred-Knot Bamboo / Cây Tre Trăm Đốt (`RUL-022`, MYT 54) |
-| summon onto the opponent's field under their control (`summon_to: opponent`); the owner steals a random hand card at their turn start (`take_random_opp_hand`); every leave goes to the owner's zones and the owner draws (`leave`, "Rời sân") | Trong Thuy / Trọng Thủy (`RUL-021`, MYT 59) |
+| merge two own monsters into one slot, ATK and DEF added (Khắc nhập: the second card is material, its effects off; both leave together) | Hundred-Knot Bamboo / Cây Tre Trăm Đốt (`RUL-022`, MYT 23) |
+| summon onto the opponent's field under their control (`summon_to: opponent`); the owner steals a random hand card at their turn start (`take_random_opp_hand`); every leave goes to the owner's zones and the owner draws (`leave`, "Rời sân") | Trong Thuy / Trọng Thủy (`RUL-021`, MYT 27) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
 | mill the opponent / force the opponent to draw (deck-out, `RUL-032`) | planned (`CRD-028`): Bookworm (summoned, 3), Hungry Ghost (Mỗi lượt, 2), Whirlpool (continuous, 2 per opponent turn), Bottomless Well (trap, 3); Heaven's Bounty (opponent draws 3), Clean Slate (both discard the hand and redraw) |
 | deck search from a monster (Bị phá / Khi được Triệu hồi thường / Mỗi lượt; any card kind; a private step that always opens, card + skip; `EFX-058`) | Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun |
@@ -205,10 +205,10 @@ should not copy it.
 Common and fine to reuse with a different twist; listed so a faction does not lean on one alone.
 
 - **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman, White Bone Demon;
-  Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick; Brick shipped with `EFX-070`), shipped `CRD-011` (Straw House Pig MYT 76, Wood House Pig MYT 77; Brick House Pig MYT 45).
+  Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick; Brick shipped with `EFX-070`), shipped `CRD-011` (Straw House Pig MYT 76, Wood House Pig MYT 77; Brick House Pig MYT 69).
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; Grandmother (shipped `CRD-011`, MYT 75).
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight (−1/−1), Knight Commander (−2/−2), Erlang Shen; Big Bad Wolf (−4 DEF), Huntsman (shipped `CRD-011`, MYT 72, 74). Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
-- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 32); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
+- **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 58); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage; planned Ember Imp, 1 per opponent monster, max 3), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin, Fairy Godmother, Prince Charming; Frog Prince sacrifices itself for the Prince, `CRD-017`), pay 2 HP for 3 damage (Evil Queen), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight 3 HP, Nezha 2 HP), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
 - **Thu hồi** (one term: a monster leaves the field to its owner's hand at a random position, or, when the text says "về deck", into its deck, shuffled; not a destroy, a token vanishes): after attacking, as card data (Shadow Assassin); by effect, `ctx.recall` (Princess Iron Fan) or a trap's `attacker` result (Purple-Gold Gourd); Sóng Thần (`RUL-020`) and the Mực nước rule recall by the level (see the Mực nước row below).
 - **Khi được Triệu hồi thường:** Baby Goblin, Jade Emperor, Erlang Shen, Lang Lieu (creates a Square Rice Cake that vanishes, `EFX-065`); Cinderella (summons Prince Charming), Snow White (a Dwarf token in Phòng thủ on every empty slot), `CRD-017`.

@@ -11,6 +11,8 @@ export interface CatalogFilter {
 	effect: Tri;
 	token: "hide" | "only" | "all";
 	owned: Tri;
+	/** `all` or a series code (`BAS`, `MYT`); a token has no series, so picking one hides tokens. */
+	series: string;
 	/** `all`, a faction id, or `none` (`FACTIONLESS`): only cards without a faction, the mercenaries any deck may run. */
 	faction: string;
 }
@@ -21,7 +23,7 @@ export type OwnedCounts = Record<string, Partial<Record<PrintingStyle, number>>>
 /** The faction filter value for cards without a faction ("đánh thuê"); no faction id is `none`. */
 export const FACTIONLESS = "none";
 
-export const DEFAULT_FILTER: CatalogFilter = { query: "", rarity: "all", art: "all", effect: "all", token: "all", owned: "all", faction: "all" };
+export const DEFAULT_FILTER: CatalogFilter = { query: "", rarity: "all", art: "all", effect: "all", token: "all", owned: "all", faction: "all", series: "all" };
 
 /** Lowercase, accent-free text for searching (`đ` has no decomposition, so it is mapped by hand). */
 export function foldText(s: string): string {
@@ -57,6 +59,13 @@ export function sortCatalog(cards: CardInfo[]): CardInfo[] {
 	});
 }
 
+/** The series the cards belong to, one entry each, by code (tokens have none). */
+export function catalogSeries(cards: CardInfo[]): { code: string; name: string }[] {
+	const seen = new Map<string, string>();
+	for (const card of cards) if (card.series && !seen.has(card.series.code)) seen.set(card.series.code, card.series.name);
+	return [...seen].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([code, name]) => ({ code, name }));
+}
+
 /** Groups collection entries by card id, then printing. */
 export function ownedCounts(entries: CollectionEntry[]): OwnedCounts {
 	const owned: OwnedCounts = {};
@@ -73,6 +82,7 @@ export function ownedTotal(counts: OwnedCounts[string] | undefined): number {
 export function filterCatalog(cards: CardInfo[], f: CatalogFilter, owned?: OwnedCounts): CardInfo[] {
 	const query = foldText(f.query.trim());
 	return cards.filter((card) => {
+		if (f.series !== "all" && card.series?.code !== f.series) return false;
 		if (f.faction === FACTIONLESS) {
 			if (card.faction) return false;
 		} else if (f.faction !== "all" && card.faction !== f.faction) return false;

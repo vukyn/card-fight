@@ -16,7 +16,7 @@ func TestDragonTombData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["dragon_tomb"], meta["dragon_tomb"]
-	if c.Name != "Dragon Tomb" || m.NameVI != "Long Mộ" || m.No != 48 || m.Rarity != "rare" || c.Faction != "dragon" || c.Spell != engine.SpellInstant {
+	if c.Name != "Dragon Tomb" || m.NameVI != "Long Mộ" || m.No != 11 || m.Rarity != "rare" || c.Faction != "dragon" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
 	want := []engine.Effect{{Trigger: "cast", Text: "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."}}

@@ -321,6 +321,22 @@ export const FactionFilter: Story = {
 	},
 };
 
+/** `Series` lists Tất cả and each series of the cards by code; picking one keeps only that series. */
+export const SeriesFilter: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		const select = canvas.getByLabelText("Series");
+		const values = Array.from(select.querySelectorAll("option")).map((option) => option.value);
+		await expect(values[0]).toBe("all");
+		await expect(values.length).toBeGreaterThan(1);
+		const total = tiles(canvasElement).length;
+		await userEvent.selectOptions(select, values[1]);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeLessThanOrEqual(total));
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(0));
+	},
+};
+
 /** Without the factions API the select still offers `Tất cả` and `Không phe`. */
 export const FactionsFail: Story = {
 	args: { api: { getCards: () => Promise.resolve(WITH_FIELDS), getKeywords: () => Promise.resolve(KEYWORDS), getFactions: () => Promise.reject(new Error("no factions")) } },

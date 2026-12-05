@@ -184,6 +184,17 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-032`
+
+**Card numbers follow the factions; the catalog filters by series.** Raised 2026-12-06 by the owner ("sắp xếp lại thứ tự của bas và myt theo series và phe cho khớp, hiện tại còn lộn xộn quá, và có filter theo từng phe ko"), closed the same day.
+
+- **Why:** the catalog sorts by series, then number, and the numbers followed the order cards shipped in, so factions were interleaved (BAS 23 Iron Sword, 24 Ancient Forest, …; MYT Lạc Hồng 1-10, then Tây Du, then Lạc Hồng again at 34).
+- **Owner chose** renumbering the cards over a display-only sort (asked 2026-12-06), knowing the collector codes change.
+- **What changed:** inside each series, cards are numbered by faction in `engine.Factions` order (Rồng, Goblin, Rừng, Hiệp sĩ, Lạc Hồng, Tây Du, Cổ Tích), faction-less cards last; inside a faction the old order is kept. BAS 55 of 66 and MYT 61 of 89 cards moved. `data/cards/basic.yaml` and `myt.yaml` list cards in number order (`TestBasicPoolHasSixtySixCardsNormalFirst`, the MYT order check); a wave comment now sits above the first card it named, not always beside its whole wave. Ids, art files, collections (keyed by card id and printing) and decks are untouched.
+- **Docs:** `make faction-docs`; collector codes in `TODO.md`, `docs/card-design.md`, `docs/mechanics.md`, `docs/TECHNICAL_OVERVIEW.md` rewritten. ⚠️ **Older records keep the old numbers:** every `MYT n` / `BAS n` in the records below this one and in `docs/superpowers/` is the number before 2026-12-06; look the card up by its id.
+- **Series filter:** `CatalogFilter.series` (`all` or a code; a token has no series, so a pick hides tokens), `catalogSeries(cards)`, a `Series` select before `Phe` in the catalog and the deck builder. The `Phe` filter already existed (with `Không phe (đánh thuê)`).
+- **Guards:** the shipped-data pins in `internal/cards` and `internal/effects` (numbers updated), `catalog.test.ts` (series filter), the `CardsPage` `SeriesFilter` story.
+
 ## `RUL-032`
 
 **Every draw from an empty deck loses, an effect's too, not only the Draw phase draw.** Raised 2026-12-05 by the owner ("thêm luật cho thua") with the deck-out cards of `CRD-028`, closed 2026-12-06.

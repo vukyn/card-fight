@@ -27,7 +27,7 @@ func TestAncientOathTextMatchesData(t *testing.T) {
 		t.Fatal("ancient_oath is not in the pool")
 	}
 	m := meta["ancient_oath"]
-	if c.Name != "Ancient Oath" || m.NameVI != "Lời Thề Cổ Xưa" || m.No != 35 || m.Rarity != "rare" || c.Faction != "dragon" || !c.IsTrap() {
+	if c.Name != "Ancient Oath" || m.NameVI != "Lời Thề Cổ Xưa" || m.No != 6 || m.Rarity != "rare" || c.Faction != "dragon" || !c.IsTrap() {
 		t.Errorf("card %+v meta %+v", c, m)
 	}
 	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: "attacked", Text: ancientOathText}}) || !r.Handles("ancient_oath") {

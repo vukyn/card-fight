@@ -76,11 +76,11 @@ var fiveCardsData = []struct {
 	id, name, nameVI, rarity, faction, kind, text string
 	no                                            int
 }{
-	{"dragon_scale_armor", "Dragon Scale Armor", "Giáp Vảy Rồng", "rare", "dragon", engine.SpellEquip, "Equip only to a Dragon monster. The equipped monster has Undying (1).", 39},
-	{"dragon_heart", "Dragon Heart", "Tim Rồng", "rare", "dragon", engine.SpellInstant, "Choose 1 Dragon Whelp you control: +1 Growth counter.", 40},
-	{"goblin_axe", "Goblin Axe", "Rìu Goblin", "common", "goblin", engine.SpellEquip, "Equip only to a Goblin monster. +2 ATK.", 41},
-	{"goblin_rally", "Goblin Rally", "Hiệu Triệu Khẩn Cấp", "rare", "goblin", engine.SpellInstant, "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance.", 42},
-	{"knighting_ceremony", "Knighting Ceremony", "Lễ Phong Tước", "common", "knight", engine.SpellInstant, "Choose 1 Squire you control: +1 Good or Evil counter.", 43},
+	{"dragon_scale_armor", "Dragon Scale Armor", "Giáp Vảy Rồng", "rare", "dragon", engine.SpellEquip, "Equip only to a Dragon monster. The equipped monster has Undying (1).", 7},
+	{"dragon_heart", "Dragon Heart", "Tim Rồng", "rare", "dragon", engine.SpellInstant, "Choose 1 Dragon Whelp you control: +1 Growth counter.", 8},
+	{"goblin_axe", "Goblin Axe", "Rìu Goblin", "common", "goblin", engine.SpellEquip, "Equip only to a Goblin monster. +2 ATK.", 19},
+	{"goblin_rally", "Goblin Rally", "Hiệu Triệu Khẩn Cấp", "rare", "goblin", engine.SpellInstant, "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance.", 20},
+	{"knighting_ceremony", "Knighting Ceremony", "Lễ Phong Tước", "common", "knight", engine.SpellInstant, "Choose 1 Squire you control: +1 Good or Evil counter.", 44},
 }
 
 // TestFiveCardsTextMatchesData is the anti-drift guard for the five cards' data.

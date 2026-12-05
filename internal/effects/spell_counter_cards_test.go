@@ -32,18 +32,18 @@ func TestSpellCounterCardsTextMatchesData(t *testing.T) {
 		effects                           []effect
 		styles                            []string
 	}{
-		{"divine_crossbow", "Divine Crossbow", "Nỏ Thần", "epic", "lac_hong", 39, []effect{
+		{"divine_crossbow", "Divine Crossbow", "Nỏ Thần", "epic", "lac_hong", 13, []effect{
 			{cards.TriggerTurnStart, "+1 Lẫy (tối đa 5).", "+1 Bolt (up to 5)."},
 			{cards.TriggerPerTurn, "Gây sát thương bằng số Lẫy cho đối thủ, rồi Lẫy về 1.", "Deal damage equal to the Bolt counters to the opponent, then reset Bolt to 1."},
 		}, []string{"normal", "foil", "fullart"}},
-		{"golden_turtle", "Golden Turtle", "Thần Kim Quy", "rare", "lac_hong", 40, []effect{
+		{"golden_turtle", "Golden Turtle", "Thần Kim Quy", "rare", "lac_hong", 14, []effect{
 			{cards.TriggerPerTurn, "+1 Lẫy cho Nỏ Thần của bạn.", "+1 Bolt on your Divine Crossbow."},
 		}, []string{"normal", "foil"}},
-		{"an_duong_vuong", "An Duong Vuong", "An Dương Vương", "legendary", "lac_hong", 41, []effect{
+		{"an_duong_vuong", "An Duong Vuong", "An Dương Vương", "legendary", "lac_hong", 15, []effect{
 			{cards.TriggerOnField, "Nỏ Thần gây thêm 2 sát thương.", "Divine Crossbow deals 2 more damage."},
 			{cards.TriggerDestroyed, "Triệu hồi ĐB Thần Kim Quy từ deck.", "Special Summon Golden Turtle from the deck."},
 		}, []string{"normal", "foil", "fullart"}},
-		{"alchemy_furnace", "Alchemy Furnace", "Lò Luyện Đan", "epic", "tay_du", 42, []effect{
+		{"alchemy_furnace", "Alchemy Furnace", "Lò Luyện Đan", "epic", "tay_du", 63, []effect{
 			{cards.TriggerTurnEnd, "+1 Kim Đan (tối đa 3).", "+1 Elixir (up to 3)."},
 			{cards.TriggerPerTurn, "Dùng 1 Kim Đan: hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt.", "Spend 1 Elixir: heal 3 HP or give 1 monster +2 ATK until end of turn."},
 		}, []string{"normal", "foil", "fullart"}},

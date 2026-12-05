@@ -31,7 +31,7 @@ func TestGoblinVillageTextMatchesData(t *testing.T) {
 		t.Fatal("goblin_village missing from the pool")
 	}
 	m := meta["goblin_village"]
-	if c.Name != "Goblin Village" || m.NameVI != "Làng Goblin" || m.No != 36 || m.Rarity != "epic" || c.Faction != "goblin" {
+	if c.Name != "Goblin Village" || m.NameVI != "Làng Goblin" || m.No != 17 || m.Rarity != "epic" || c.Faction != "goblin" {
 		t.Errorf("name %q vi %q no %d rarity %q faction %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction)
 	}
 	if c.Type != engine.CardTypeSpell || c.Spell != engine.SpellEnvironment || c.Environment.ATK != 0 {

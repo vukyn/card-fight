@@ -19,7 +19,7 @@ func TestLacLongQuanData(t *testing.T) {
 	}
 	_, r := loadReal(t)
 	c, m := pool["lac_long_quan"], meta["lac_long_quan"]
-	if c.Name != "Lac Long Quan" || m.NameVI != "Lạc Long Quân" || m.Series.Code != "MYT" || m.No != 48 ||
+	if c.Name != "Lac Long Quan" || m.NameVI != "Lạc Long Quân" || m.Series.Code != "MYT" || m.No != 17 ||
 		m.Rarity != "legendary" || c.Faction != "lac_hong" || c.ATK != 8 || c.DEF != 7 || !r.Handles("lac_long_quan") {
 		t.Fatalf("identity: %+v meta %+v", c, m)
 	}

@@ -302,10 +302,10 @@ func TestFairyTaleFaction(t *testing.T) {
 		faction string
 		trap    bool
 	}{
-		"spider_web":      {44, "common", "tay_du", true},
-		"brick_house_pig": {45, "common", "fairy_tale", false},
-		"brick_wall":      {46, "rare", "fairy_tale", true},
-		"cursed_spindle":  {47, "epic", "fairy_tale", true},
+		"spider_web":      {64, "common", "tay_du", true},
+		"brick_house_pig": {69, "common", "fairy_tale", false},
+		"brick_wall":      {70, "rare", "fairy_tale", true},
+		"cursed_spindle":  {71, "epic", "fairy_tale", true},
 	}
 	for id, w := range want {
 		c, m := pool[id], meta[id]

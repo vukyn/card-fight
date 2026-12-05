@@ -204,486 +204,8 @@ cards:
         image: promise.webp
       - style: fullart
         image: promise.webp
-  - id: sun_wukong
-    no: 11
-    name: Sun Wukong
-    name_vi: Tôn Ngộ Không
-    atk: 7
-    def: 5
-    rarity: legendary
-    faction: tay_du
-    flying: true
-    undying: 2
-    cost: { sacrifice: 2 }
-    effects:
-      script: sun_wukong.lua
-      list:
-        - trigger: per_turn
-          text: "Đặt 1 token {card:monkey_clone_token} vào ô trống."
-          text_en: "Place 1 {card:monkey_clone_token} token on an empty slot."
-    printings:
-      - style: normal
-        image: sun_wukong.webp
-      - style: foil
-        image: sun_wukong.webp
-      - style: fullart
-        image: sun_wukong.webp
-  - id: zhu_bajie
-    no: 12
-    name: Zhu Bajie
-    name_vi: Trư Bát Giới
-    atk: 5
-    def: 6
-    rarity: epic
-    faction: tay_du
-    cost: { sacrifice: 1 }
-    effects:
-      script: zhu_bajie.lua
-      list:
-        - trigger: turn_end
-          text: "Nếu lượt này không tấn công, hồi 2 HP."
-          text_en: "If it did not attack this turn, heal 2 HP."
-    printings:
-      - style: normal
-        image: zhu_bajie.webp
-      - style: foil
-        image: zhu_bajie.webp
-  - id: sha_wujing
-    no: 13
-    name: Sha Wujing
-    name_vi: Sa Tăng
-    atk: 2
-    def: 5
-    rarity: common
-    faction: tay_du
-    effects:
-      script: sha_wujing.lua
-      list:
-        - trigger: destroyed
-          text: "Rút 1 lá."
-          text_en: "Draw 1 card."
-    printings:
-      - style: normal
-        image: sha_wujing.webp
-      - style: foil
-        image: sha_wujing.webp
-  - id: flowing_sand_river
-    no: 14
-    name: Flowing Sand River
-    name_vi: Lưu Sa Hà
-    type: trap
-    rarity: common
-    faction: tay_du
-    effects:
-      script: flowing_sand_river.lua
-      list:
-        - trigger: attacked
-          text: "chuyển đòn sang {card:sha_wujing} của bạn."
-          text_en: "move the attack to your {card:sha_wujing}."
-    printings:
-      - style: normal
-        image: flowing_sand_river.webp
-      - style: foil
-        image: flowing_sand_river.webp
-      - style: fullart
-        image: flowing_sand_river.webp
-  - id: jade_emperor
-    no: 15
-    name: Jade Emperor
-    name_vi: Ngọc Hoàng
-    atk: 4
-    def: 8
-    rarity: legendary
-    faction: tay_du
-    cost: { sacrifice: 2 }
-    effects:
-      script: jade_emperor.lua
-      list:
-        - trigger: summoned
-          text: "có thể Triệu hồi ĐB {card:erlang_shen} hoặc {card:nezha} từ tay hoặc deck."
-          text_en: "you may Special Summon {card:erlang_shen} or {card:nezha} from your hand or deck."
-    printings:
-      - style: normal
-        image: jade_emperor.webp
-      - style: foil
-        image: jade_emperor.webp
-      - style: fullart
-        image: jade_emperor.webp
-  - id: erlang_shen
-    no: 16
-    name: Erlang Shen
-    name_vi: Nhị Lang Thần
-    atk: 6
-    def: 4
-    rarity: epic
-    faction: tay_du
-    cost: { sacrifice: 1 }
-    effects:
-      script: erlang_shen.lua
-      list:
-        - trigger: summoned
-          text: "Đặt 1 token {card:celestial_hound_token} vào ô trống."
-          text_en: "Place 1 {card:celestial_hound_token} token on an empty slot."
-        - trigger: attack
-          text: "Quái bị tấn công −3 DEF trong trận đó."
-          text_en: "The attacked monster gets −3 DEF for that battle."
-    printings:
-      - style: normal
-        image: erlang_shen.webp
-      - style: foil
-        image: erlang_shen.webp
-  - id: nezha
-    no: 17
-    name: Nezha
-    name_vi: Na Tra
-    atk: 4
-    def: 2
-    rarity: rare
-    faction: tay_du
-    flying: true
-    effects:
-      script: nezha.lua
-      list:
-        - trigger: per_turn
-          text: "Trả 2 HP, đánh thêm 1 lần."
-          text_en: "Pay 2 HP to attack one more time."
-    printings:
-      - style: normal
-        image: nezha.webp
-      - style: foil
-        image: nezha.webp
-  - id: taishang_laojun
-    no: 18
-    name: Taishang Laojun
-    name_vi: Thái Thượng Lão Quân
-    atk: 1
-    def: 4
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: taishang_laojun.lua
-      list:
-        - trigger: per_turn
-          text: "hiến tế 1 quái khác của bạn, rút 2 lá."
-          text_en: "sacrifice 1 of your other monsters, draw 2 cards."
-        - trigger: summoned
-          text: "lấy {card:alchemy_furnace} từ deck lên tay."
-          text_en: "take {card:alchemy_furnace} from your deck to your hand."
-    printings:
-      - style: normal
-        image: taishang_laojun.webp
-      - style: foil
-        image: taishang_laojun.webp
-  - id: guanyin
-    no: 19
-    name: Guanyin
-    name_vi: Quan Âm Bồ Tát
-    atk: 2
-    def: 6
-    rarity: epic
-    faction: tay_du
-    cost: { sacrifice: 1 }
-    effects:
-      script: guanyin.lua
-      list:
-        - trigger: per_turn
-          text: "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn."
-          text_en: "Special Summon 1 Journey West monster from your graveyard."
-    printings:
-      - style: normal
-        image: guanyin.webp
-      - style: foil
-        image: guanyin.webp
-  - id: heavenly_soldier
-    no: 20
-    name: Heavenly Soldier
-    name_vi: Thiên Binh
-    atk: 4
-    def: 2
-    rarity: common
-    faction: tay_du
-    cost:
-      presence: { faction: tay_du }
-    printings:
-      - style: normal
-        image: heavenly_soldier.webp
-      - style: foil
-        image: heavenly_soldier.webp
-  - id: five_elements_mountain
-    no: 21
-    name: Five Elements Mountain
-    name_vi: Ngũ Hành Sơn
-    type: spell
-    spell: instant
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: five_elements_mountain.lua
-      list:
-        - trigger: cast
-          text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
-          text_en: "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
-    printings:
-      - style: normal
-        image: five_elements_mountain.webp
-      - style: foil
-        image: five_elements_mountain.webp
-      - style: fullart
-        image: five_elements_mountain.webp
-  - id: peach_of_immortality
-    no: 22
-    name: Peach of Immortality
-    name_vi: Bàn Đào
-    type: spell
-    spell: instant
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: peach_of_immortality.lua
-      list:
-        - trigger: cast
-          text: "Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá."
-          text_en: "Heal 4 HP. If {card:sun_wukong} is on your field: draw 2 cards."
-    printings:
-      - style: normal
-        image: peach_of_immortality.webp
-      - style: foil
-        image: peach_of_immortality.webp
-      - style: fullart
-        image: peach_of_immortality.webp
-  - id: heavenly_palace
-    no: 23
-    name: Heavenly Palace
-    name_vi: Thiên Đình
-    type: spell
-    spell: environment
-    rarity: epic
-    faction: tay_du
-    environment:
-      atk: 1
-      faction: tay_du
-    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: đặt 1 token {card:heavenly_guard_token} vào ô trống."
-    text_en: "All Journey West monsters on the field get +1 ATK. Once per Turn: place 1 {card:heavenly_guard_token} token on an empty slot."
-    effects:
-      script: heavenly_palace.lua
-      list:
-        - trigger: per_turn
-          text: "Đặt 1 token {card:heavenly_guard_token} vào ô trống."
-          text_en: "Place 1 {card:heavenly_guard_token} token on an empty slot."
-    printings:
-      - style: normal
-        image: heavenly_palace.webp
-      - style: foil
-        image: heavenly_palace.webp
-      - style: fullart
-        image: heavenly_palace.webp
-  - id: heavens_net
-    no: 24
-    name: Heaven's Net
-    name_vi: Thiên La Địa Võng
-    type: trap
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: heavens_net.lua
-      list:
-        - trigger: attacked
-          text: "nếu đối thủ đánh thẳng vào bạn, huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó."
-          text_en: "if the opponent attacks you directly, cancel the attack. If the attacking monster has Flying, destroy it."
-    printings:
-      - style: normal
-        image: heavens_net.webp
-      - style: foil
-        image: heavens_net.webp
-      - style: fullart
-        image: heavens_net.webp
-  - id: seventy_two_transformations
-    no: 25
-    name: 72 Transformations
-    name_vi: 72 Phép Thần Thông
-    type: trap
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: seventy_two_transformations.lua
-      list:
-        - trigger: attacked
-          text: "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn. Nếu đó là {card:sun_wukong}, đặt thêm 1 token {card:monkey_clone_token}."
-          text_en: "if the attacked monster is a Journey West monster, cancel the attack. If it is {card:sun_wukong}, also place 1 {card:monkey_clone_token} token."
-    printings:
-      - style: normal
-        image: seventy_two_transformations.webp
-      - style: foil
-        image: seventy_two_transformations.webp
-      - style: fullart
-        image: seventy_two_transformations.webp
-  - id: red_boy
-    no: 26
-    name: Red Boy
-    name_vi: Hồng Hài Nhi
-    atk: 4
-    def: 1
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: red_boy.lua
-      list:
-        - trigger: kill
-          text: "Gây 2 sát thương cho đối thủ."
-          text_en: "Deal 2 damage to the opponent."
-    printings:
-      - style: normal
-        image: red_boy.webp
-      - style: foil
-        image: red_boy.webp
-  - id: white_bone_demon
-    no: 27
-    name: White Bone Demon
-    name_vi: Bạch Cốt Tinh
-    atk: 2
-    def: 2
-    rarity: common
-    faction: tay_du
-    effects:
-      script: white_bone_demon.lua
-      list:
-        - trigger: destroyed
-          text: "có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck."
-          text_en: "you may Special Summon 1 {card:white_bone_demon} from your deck."
-    printings:
-      - style: normal
-        image: white_bone_demon.webp
-      - style: foil
-        image: white_bone_demon.webp
-  - id: minor_demon
-    no: 28
-    name: Minor Demon
-    name_vi: Tiểu Yêu
-    atk: 2
-    def: 1
-    rarity: common
-    faction: tay_du
-    effects:
-      script: minor_demon.lua
-      list:
-        - trigger: graveyard
-          text: "Rút 1 lá."
-          text_en: "Draw 1 card."
-    printings:
-      - style: normal
-        image: minor_demon.webp
-      - style: foil
-        image: minor_demon.webp
-  - id: flower_fruit_mountain
-    no: 29
-    name: Flower-Fruit Mountain
-    name_vi: Hoa Quả Sơn
-    type: spell
-    spell: environment
-    rarity: rare
-    faction: tay_du
-    environment:
-      atk: 1
-      faction: tay_du
-    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: hồi 2 HP."
-    text_en: "All Journey West monsters on the field get +1 ATK. Once per Turn: heal 2 HP."
-    effects:
-      script: flower_fruit_mountain.lua
-      list:
-        - trigger: per_turn
-          text: "Hồi 2 HP."
-          text_en: "Heal 2 HP."
-    printings:
-      - style: normal
-        image: flower_fruit_mountain.webp
-      - style: foil
-        image: flower_fruit_mountain.webp
-      - style: fullart
-        image: flower_fruit_mountain.webp
-  - id: tang_sanzang
-    no: 30
-    name: Tang Sanzang
-    name_vi: Đường Tăng
-    atk: 0
-    def: 4
-    rarity: rare
-    faction: tay_du
-    taunt: true
-    effects:
-      script: tang_sanzang.lua
-      list:
-        - trigger: on_field
-          text: "Tôn Ngộ Không, Trư Bát Giới, Sa Tăng của bạn +2 ATK."
-          text_en: "Your Sun Wukong, Zhu Bajie and Sha Wujing get +2 ATK."
-    printings:
-      - style: normal
-        image: tang_sanzang.webp
-      - style: foil
-        image: tang_sanzang.webp
-  - id: white_dragon_horse
-    no: 31
-    name: White Dragon Horse
-    name_vi: Bạch Long Mã
-    atk: 3
-    def: 2
-    rarity: rare
-    faction: tay_du
-    flying: true
-    cost:
-      presence: { name: "Tang Sanzang" }
-    printings:
-      - style: normal
-        image: white_dragon_horse.webp
-      - style: foil
-        image: white_dragon_horse.webp
-  - id: bull_demon_king
-    no: 32
-    name: Bull Demon King
-    name_vi: Ngưu Ma Vương
-    atk: 7
-    def: 6
-    rarity: legendary
-    faction: tay_du
-    cost: { sacrifice: 2 }
-    effects:
-      script: bull_demon_king.lua
-      list:
-        - trigger: kill
-          text: "+1 ATK."
-          text_en: "+1 ATK."
-        - trigger: on_field
-          text: "Thiết Phiến Công Chúa và Hồng Hài Nhi của bạn +2 ATK."
-          text_en: "Your Princess Iron Fan and Red Boy get +2 ATK."
-    printings:
-      - style: normal
-        image: bull_demon_king.webp
-      - style: foil
-        image: bull_demon_king.webp
-      - style: fullart
-        image: bull_demon_king.webp
-  - id: ruyi_jingu_bang
-    no: 33
-    name: Ruyi Jingu Bang
-    name_vi: Như Ý Kim Cô Bổng
-    type: spell
-    spell: equip
-    rarity: epic
-    faction: tay_du
-    equip:
-      atk: 2
-      faction: tay_du
-      bonus: { name: "Sun Wukong", atk: 2 }
-    text: "Chỉ gắn cho quái Phe Tây Du: +2 ATK; gắn cho Tôn Ngộ Không thì +4 ATK."
-    text_en: "Only for Journey West monsters: +2 ATK; on Sun Wukong, +4 ATK."
-    printings:
-      - style: normal
-        image: ruyi_jingu_bang.webp
-      - style: foil
-        image: ruyi_jingu_bang.webp
-      - style: fullart
-        image: ruyi_jingu_bang.webp
   - id: lac_lord
-    no: 34
+    no: 11
     name: Lac Lord
     name_vi: Lạc Tướng
     atk: 2
@@ -702,7 +224,7 @@ cards:
       - style: foil
         image: lac_lord.webp
   - id: bo_chinh
-    no: 35
+    no: 12
     name: Bo Chinh
     name_vi: Bồ Chính
     atk: 1
@@ -720,75 +242,10 @@ cards:
         image: bo_chinh.webp
       - style: foil
         image: bo_chinh.webp
-  - id: princess_iron_fan
-    no: 36
-    name: Princess Iron Fan
-    name_vi: Thiết Phiến Công Chúa
-    atk: 3
-    def: 3
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: princess_iron_fan.lua
-      list:
-        - trigger: per_turn
-          text: "Thu hồi 1 quái đối thủ (Quạt Ba Tiêu)."
-          text_en: "Recall 1 opponent monster (Banana Leaf Fan)."
-    printings:
-      - style: normal
-        image: princess_iron_fan.webp
-      - style: foil
-        image: princess_iron_fan.webp
-  - id: purple_gold_gourd
-    no: 37
-    name: Purple-Gold Gourd
-    name_vi: Bình Hồ Lô
-    type: trap
-    rarity: epic
-    faction: tay_du
-    effects:
-      script: purple_gold_gourd.lua
-      list:
-        - trigger: attacked
-          text: "Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá."
-          text_en: "Recall the attacking monster to its owner's deck. If you have Golden & Silver Horn Kings on the field: draw 1 card."
-    printings:
-      - style: normal
-        image: purple_gold_gourd.webp
-      - style: foil
-        image: purple_gold_gourd.webp
-      - style: fullart
-        image: purple_gold_gourd.webp
-  - id: flaming_mountains
-    no: 38
-    name: Flaming Mountains
-    name_vi: Hoả Diệm Sơn
-    type: spell
-    spell: environment
-    rarity: epic
-    faction: tay_du
-    environment:
-      atk: 1
-      faction: tay_du
-    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Đầu lượt của đối thủ: gây 1 sát thương cho đối thủ."
-    text_en: "All Journey West monsters on the field get +1 ATK. Start of Opponent's Turn: deal 1 damage to the opponent."
-    effects:
-      script: flaming_mountains.lua
-      list:
-        - trigger: opp_turn_start
-          text: "Gây 1 sát thương cho đối thủ."
-          text_en: "Deal 1 damage to the opponent."
-    printings:
-      - style: normal
-        image: flaming_mountains.webp
-      - style: foil
-        image: flaming_mountains.webp
-      - style: fullart
-        image: flaming_mountains.webp
   # Spell counters (EFX-062): continuous spells that carry scripts and counters. Nỏ Thần enters with
   # 1 Lẫy; Thần Kim Quy and An Dương Vương feed it. Art 2026-11-30, records in data/cards/art/.
   - id: divine_crossbow
-    no: 39
+    no: 13
     name: Divine Crossbow
     name_vi: Nỏ Thần
     type: spell
@@ -816,7 +273,7 @@ cards:
       - style: fullart
         image: divine_crossbow.webp
   - id: golden_turtle
-    no: 40
+    no: 14
     name: Golden Turtle
     name_vi: Thần Kim Quy
     atk: 2
@@ -836,7 +293,7 @@ cards:
       - style: foil
         image: golden_turtle.webp
   - id: an_duong_vuong
-    no: 41
+    no: 15
     name: An Duong Vuong
     name_vi: An Dương Vương
     atk: 6
@@ -860,35 +317,8 @@ cards:
         image: an_duong_vuong.webp
       - style: fullart
         image: an_duong_vuong.webp
-  - id: alchemy_furnace
-    no: 42
-    name: Alchemy Furnace
-    name_vi: Lò Luyện Đan
-    type: spell
-    spell: continuous
-    rarity: epic
-    faction: tay_du
-    continuous: { turns: 3 }
-    text: "Tồn tại tối đa 3 lượt."
-    text_en: "Lasts up to 3 turns."
-    effects:
-      script: alchemy_furnace.lua
-      list:
-        - trigger: turn_end
-          text: "+1 Kim Đan (tối đa 3)."
-          text_en: "+1 Elixir (up to 3)."
-        - trigger: per_turn
-          text: "Dùng 1 Kim Đan: hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt."
-          text_en: "Spend 1 Elixir: heal 3 HP or give 1 monster +2 ATK until end of turn."
-    printings:
-      - style: normal
-        image: alchemy_furnace.webp
-      - style: foil
-        image: alchemy_furnace.webp
-      - style: fullart
-        image: alchemy_furnace.webp
   - id: lang_lieu
-    no: 43
+    no: 16
     name: Lang Lieu
     name_vi: Lang Liêu
     atk: 2
@@ -906,82 +336,8 @@ cards:
         image: lang_lieu.webp
       - style: foil
         image: lang_lieu.webp
-  - id: spider_web
-    no: 44
-    name: Spider Web
-    name_vi: Tơ Nhện
-    type: trap
-    rarity: common
-    faction: tay_du
-    effects:
-      script: spider_web.lua
-      list:
-        - trigger: attacked
-          text: "huỷ đòn, và quái tấn công bị trói đến hết lượt sau."
-          text_en: "cancel the attack, and the attacking monster cannot attack until the end of its owner's next turn."
-    printings:
-      - style: normal
-        image: spider_web.webp
-      - style: foil
-        image: spider_web.webp
-      - style: fullart
-        image: spider_web.webp
-  - id: brick_house_pig
-    no: 45
-    name: Brick House Pig
-    name_vi: Heo Nhà Gạch
-    atk: 1
-    def: 6
-    rarity: common
-    faction: fairy_tale
-    taunt: true
-    printings:
-      - style: normal
-        image: brick_house_pig.webp
-      - style: foil
-        image: brick_house_pig.webp
-  - id: brick_wall
-    no: 46
-    name: Brick Wall
-    name_vi: Bức Tường Gạch
-    type: trap
-    rarity: rare
-    faction: fairy_tale
-    effects:
-      script: brick_wall.lua
-      list:
-        - trigger: attacked
-          text: "Triệu hồi ĐB {card:brick_house_pig} từ tay hoặc deck, rồi chuyển đòn sang nó."
-          text_en: "Special Summon {card:brick_house_pig} from your hand or deck, then move the attack to it."
-    printings:
-      - style: normal
-        image: brick_wall.webp
-      - style: foil
-        image: brick_wall.webp
-      - style: fullart
-        image: brick_wall.webp
-  - id: cursed_spindle
-    no: 47
-    name: Cursed Spindle
-    name_vi: Con Thoi Nguyền Rủa
-    type: trap
-    rarity: epic
-    faction: fairy_tale
-    effects:
-      script: cursed_spindle.lua
-      list:
-        - trigger: opp_summon
-          text: "quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau."
-          text_en: "that monster falls asleep: it switches to defense stance and cannot attack until the end of its owner's next turn."
-    printings:
-      - style: normal
-        image: cursed_spindle.webp
-      - style: foil
-        image: cursed_spindle.webp
-      - style: fullart
-        image: cursed_spindle.webp
   - id: lac_long_quan
-    no: 48
+    no: 17
     name: Lac Long Quan
     name_vi: Lạc Long Quân
     atk: 8
@@ -1003,7 +359,7 @@ cards:
       - style: fullart
         image: lac_long_quan.webp
   - id: thuy_tinh
-    no: 49
+    no: 18
     name: Thuy Tinh
     name_vi: Thủy Tinh
     atk: 6
@@ -1024,7 +380,7 @@ cards:
       - style: foil
         image: thuy_tinh.webp
   - id: son_tinh
-    no: 50
+    no: 19
     name: Son Tinh
     name_vi: Sơn Tinh
     atk: 3
@@ -1047,7 +403,7 @@ cards:
       - style: foil
         image: son_tinh.webp
   - id: tsunami
-    no: 51
+    no: 20
     name: Tsunami
     name_vi: Sóng Thần
     type: spell
@@ -1066,7 +422,7 @@ cards:
       - style: foil
         image: tsunami.webp
   - id: van_lang
-    no: 52
+    no: 21
     name: Van Lang
     name_vi: Văn Lang
     type: spell
@@ -1090,7 +446,7 @@ cards:
       - style: foil
         image: van_lang.webp
   - id: lac_hau
-    no: 53
+    no: 22
     name: Lac Hau
     name_vi: Lạc Hầu
     atk: 1
@@ -1109,7 +465,7 @@ cards:
       - style: foil
         image: lac_hau.webp
   - id: hundred_knot_bamboo
-    no: 54
+    no: 23
     name: Hundred-Knot Bamboo
     name_vi: Cây Tre Trăm Đốt
     type: spell
@@ -1128,7 +484,7 @@ cards:
       - style: foil
         image: hundred_knot_bamboo.webp
   - id: kinh_duong_vuong
-    no: 55
+    no: 24
     name: Kinh Duong Vuong
     name_vi: Kinh Dương Vương
     atk: 3
@@ -1147,7 +503,7 @@ cards:
       - style: foil
         image: kinh_duong_vuong.webp
   - id: cao_lo
-    no: 56
+    no: 25
     name: Cao Lo
     name_vi: Cao Lỗ
     atk: 3
@@ -1165,28 +521,8 @@ cards:
         image: cao_lo.webp
       - style: foil
         image: cao_lo.webp
-  - id: golden_silver_horn_kings
-    no: 57
-    name: Golden & Silver Horn Kings
-    name_vi: Kim Giác Ngân Giác
-    atk: 4
-    def: 4
-    rarity: epic
-    faction: tay_du
-    cost: { sacrifice: 1 }
-    effects:
-      script: golden_silver_horn_kings.lua
-      list:
-        - trigger: summoned
-          text: "lấy {card:purple_gold_gourd} từ deck lên tay."
-          text_en: "take {card:purple_gold_gourd} from your deck to your hand."
-    printings:
-      - style: normal
-        image: golden_silver_horn_kings.webp
-      - style: foil
-        image: golden_silver_horn_kings.webp
   - id: hung_king_xviii
-    no: 58
+    no: 26
     name: Hung King XVIII
     name_vi: Vua Hùng Thứ 18
     atk: 4
@@ -1208,7 +544,7 @@ cards:
       - style: fullart
         image: hung_king_xviii.webp
   - id: trong_thuy
-    no: 59
+    no: 27
     name: Trong Thuy
     name_vi: Trọng Thủy
     atk: 4
@@ -1231,7 +567,7 @@ cards:
       - style: foil
         image: trong_thuy.webp
   - id: den_hung
-    no: 60
+    no: 28
     name: Hung Temple
     name_vi: Đền Hùng
     type: spell
@@ -1255,7 +591,7 @@ cards:
       - style: foil
         image: den_hung.webp
   - id: nine_tusk_elephant
-    no: 61
+    no: 29
     name: Nine-Tusk Elephant
     name_vi: Voi Chín Ngà
     type: spell
@@ -1278,7 +614,7 @@ cards:
       - style: foil
         image: nine_tusk_elephant.webp
   - id: nine_spur_rooster
-    no: 62
+    no: 30
     name: Nine-Spur Rooster
     name_vi: Gà Chín Cựa
     type: spell
@@ -1304,7 +640,7 @@ cards:
       - style: foil
         image: nine_spur_rooster.webp
   - id: nine_mane_horse
-    no: 63
+    no: 31
     name: Nine-Mane Horse
     name_vi: Ngựa Chín Hồng Mao
     type: spell
@@ -1327,7 +663,7 @@ cards:
       - style: foil
         image: nine_mane_horse.webp
   - id: iron_horse
-    no: 64
+    no: 32
     name: Iron Horse
     name_vi: Ngựa Sắt
     type: spell
@@ -1343,7 +679,7 @@ cards:
       - style: foil
         image: iron_horse.webp
   - id: mi_nuong
-    no: 65
+    no: 33
     name: Mi Nuong
     name_vi: Mị Nương
     atk: 2
@@ -1365,7 +701,7 @@ cards:
         image: mi_nuong.webp
   # EFX-063: face-down cards shown to the opponent. Art 2026-12-01, records in data/cards/art/.
   - id: my_chau
-    no: 66
+    no: 34
     name: My Chau
     name_vi: Mị Châu
     atk: 1
@@ -1387,29 +723,9 @@ cards:
         image: my_chau.webp
       - style: foil
         image: my_chau.webp
-  - id: fiery_golden_eyes
-    no: 67
-    name: Fiery Golden Eyes
-    name_vi: Hoả Nhãn Kim Tinh
-    type: trap
-    rarity: rare
-    faction: tay_du
-    effects:
-      script: fiery_golden_eyes.lua
-      list:
-        - trigger: opp_summon
-          text: "lật ngửa mọi lá úp của đối thủ: cả hai bên thấy chúng cho tới khi rời sân (chúng vẫn kích hoạt được)."
-          text_en: "reveal every face-down card of the opponent: both players see them until they leave the field (they can still activate)."
-    printings:
-      - style: normal
-        image: fiery_golden_eyes.webp
-      - style: foil
-        image: fiery_golden_eyes.webp
-      - style: fullart
-        image: fiery_golden_eyes.webp
   # EFX-057, EFX-067: Âu Cơ places the hatching egg sac; Chú Cuội deflects an attack. Art 2026-12-01.
   - id: au_co
-    no: 68
+    no: 35
     name: Au Co
     name_vi: Âu Cơ
     atk: 2
@@ -1432,7 +748,7 @@ cards:
       - style: foil
         image: au_co.webp
   - id: cuoi
-    no: 69
+    no: 36
     name: Cuoi
     name_vi: Chú Cuội
     atk: 4
@@ -1446,9 +762,639 @@ cards:
         image: cuoi.webp
       - style: foil
         image: cuoi.webp
+  - id: sun_wukong
+    no: 37
+    name: Sun Wukong
+    name_vi: Tôn Ngộ Không
+    atk: 7
+    def: 5
+    rarity: legendary
+    faction: tay_du
+    flying: true
+    undying: 2
+    cost: { sacrifice: 2 }
+    effects:
+      script: sun_wukong.lua
+      list:
+        - trigger: per_turn
+          text: "Đặt 1 token {card:monkey_clone_token} vào ô trống."
+          text_en: "Place 1 {card:monkey_clone_token} token on an empty slot."
+    printings:
+      - style: normal
+        image: sun_wukong.webp
+      - style: foil
+        image: sun_wukong.webp
+      - style: fullart
+        image: sun_wukong.webp
+  - id: zhu_bajie
+    no: 38
+    name: Zhu Bajie
+    name_vi: Trư Bát Giới
+    atk: 5
+    def: 6
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: zhu_bajie.lua
+      list:
+        - trigger: turn_end
+          text: "Nếu lượt này không tấn công, hồi 2 HP."
+          text_en: "If it did not attack this turn, heal 2 HP."
+    printings:
+      - style: normal
+        image: zhu_bajie.webp
+      - style: foil
+        image: zhu_bajie.webp
+  - id: sha_wujing
+    no: 39
+    name: Sha Wujing
+    name_vi: Sa Tăng
+    atk: 2
+    def: 5
+    rarity: common
+    faction: tay_du
+    effects:
+      script: sha_wujing.lua
+      list:
+        - trigger: destroyed
+          text: "Rút 1 lá."
+          text_en: "Draw 1 card."
+    printings:
+      - style: normal
+        image: sha_wujing.webp
+      - style: foil
+        image: sha_wujing.webp
+  - id: flowing_sand_river
+    no: 40
+    name: Flowing Sand River
+    name_vi: Lưu Sa Hà
+    type: trap
+    rarity: common
+    faction: tay_du
+    effects:
+      script: flowing_sand_river.lua
+      list:
+        - trigger: attacked
+          text: "chuyển đòn sang {card:sha_wujing} của bạn."
+          text_en: "move the attack to your {card:sha_wujing}."
+    printings:
+      - style: normal
+        image: flowing_sand_river.webp
+      - style: foil
+        image: flowing_sand_river.webp
+      - style: fullart
+        image: flowing_sand_river.webp
+  - id: jade_emperor
+    no: 41
+    name: Jade Emperor
+    name_vi: Ngọc Hoàng
+    atk: 4
+    def: 8
+    rarity: legendary
+    faction: tay_du
+    cost: { sacrifice: 2 }
+    effects:
+      script: jade_emperor.lua
+      list:
+        - trigger: summoned
+          text: "có thể Triệu hồi ĐB {card:erlang_shen} hoặc {card:nezha} từ tay hoặc deck."
+          text_en: "you may Special Summon {card:erlang_shen} or {card:nezha} from your hand or deck."
+    printings:
+      - style: normal
+        image: jade_emperor.webp
+      - style: foil
+        image: jade_emperor.webp
+      - style: fullart
+        image: jade_emperor.webp
+  - id: erlang_shen
+    no: 42
+    name: Erlang Shen
+    name_vi: Nhị Lang Thần
+    atk: 6
+    def: 4
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: erlang_shen.lua
+      list:
+        - trigger: summoned
+          text: "Đặt 1 token {card:celestial_hound_token} vào ô trống."
+          text_en: "Place 1 {card:celestial_hound_token} token on an empty slot."
+        - trigger: attack
+          text: "Quái bị tấn công −3 DEF trong trận đó."
+          text_en: "The attacked monster gets −3 DEF for that battle."
+    printings:
+      - style: normal
+        image: erlang_shen.webp
+      - style: foil
+        image: erlang_shen.webp
+  - id: nezha
+    no: 43
+    name: Nezha
+    name_vi: Na Tra
+    atk: 4
+    def: 2
+    rarity: rare
+    faction: tay_du
+    flying: true
+    effects:
+      script: nezha.lua
+      list:
+        - trigger: per_turn
+          text: "Trả 2 HP, đánh thêm 1 lần."
+          text_en: "Pay 2 HP to attack one more time."
+    printings:
+      - style: normal
+        image: nezha.webp
+      - style: foil
+        image: nezha.webp
+  - id: taishang_laojun
+    no: 44
+    name: Taishang Laojun
+    name_vi: Thái Thượng Lão Quân
+    atk: 1
+    def: 4
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: taishang_laojun.lua
+      list:
+        - trigger: per_turn
+          text: "hiến tế 1 quái khác của bạn, rút 2 lá."
+          text_en: "sacrifice 1 of your other monsters, draw 2 cards."
+        - trigger: summoned
+          text: "lấy {card:alchemy_furnace} từ deck lên tay."
+          text_en: "take {card:alchemy_furnace} from your deck to your hand."
+    printings:
+      - style: normal
+        image: taishang_laojun.webp
+      - style: foil
+        image: taishang_laojun.webp
+  - id: guanyin
+    no: 45
+    name: Guanyin
+    name_vi: Quan Âm Bồ Tát
+    atk: 2
+    def: 6
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: guanyin.lua
+      list:
+        - trigger: per_turn
+          text: "Triệu hồi ĐB 1 quái Phe Tây Du từ mộ của bạn."
+          text_en: "Special Summon 1 Journey West monster from your graveyard."
+    printings:
+      - style: normal
+        image: guanyin.webp
+      - style: foil
+        image: guanyin.webp
+  - id: heavenly_soldier
+    no: 46
+    name: Heavenly Soldier
+    name_vi: Thiên Binh
+    atk: 4
+    def: 2
+    rarity: common
+    faction: tay_du
+    cost:
+      presence: { faction: tay_du }
+    printings:
+      - style: normal
+        image: heavenly_soldier.webp
+      - style: foil
+        image: heavenly_soldier.webp
+  - id: five_elements_mountain
+    no: 47
+    name: Five Elements Mountain
+    name_vi: Ngũ Hành Sơn
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: five_elements_mountain.lua
+      list:
+        - trigger: cast
+          text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
+          text_en: "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
+    printings:
+      - style: normal
+        image: five_elements_mountain.webp
+      - style: foil
+        image: five_elements_mountain.webp
+      - style: fullart
+        image: five_elements_mountain.webp
+  - id: peach_of_immortality
+    no: 48
+    name: Peach of Immortality
+    name_vi: Bàn Đào
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: peach_of_immortality.lua
+      list:
+        - trigger: cast
+          text: "Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá."
+          text_en: "Heal 4 HP. If {card:sun_wukong} is on your field: draw 2 cards."
+    printings:
+      - style: normal
+        image: peach_of_immortality.webp
+      - style: foil
+        image: peach_of_immortality.webp
+      - style: fullart
+        image: peach_of_immortality.webp
+  - id: heavenly_palace
+    no: 49
+    name: Heavenly Palace
+    name_vi: Thiên Đình
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: tay_du
+    environment:
+      atk: 1
+      faction: tay_du
+    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: đặt 1 token {card:heavenly_guard_token} vào ô trống."
+    text_en: "All Journey West monsters on the field get +1 ATK. Once per Turn: place 1 {card:heavenly_guard_token} token on an empty slot."
+    effects:
+      script: heavenly_palace.lua
+      list:
+        - trigger: per_turn
+          text: "Đặt 1 token {card:heavenly_guard_token} vào ô trống."
+          text_en: "Place 1 {card:heavenly_guard_token} token on an empty slot."
+    printings:
+      - style: normal
+        image: heavenly_palace.webp
+      - style: foil
+        image: heavenly_palace.webp
+      - style: fullart
+        image: heavenly_palace.webp
+  - id: heavens_net
+    no: 50
+    name: Heaven's Net
+    name_vi: Thiên La Địa Võng
+    type: trap
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: heavens_net.lua
+      list:
+        - trigger: attacked
+          text: "nếu đối thủ đánh thẳng vào bạn, huỷ đòn. Nếu quái tấn công có Bay, phá huỷ nó."
+          text_en: "if the opponent attacks you directly, cancel the attack. If the attacking monster has Flying, destroy it."
+    printings:
+      - style: normal
+        image: heavens_net.webp
+      - style: foil
+        image: heavens_net.webp
+      - style: fullart
+        image: heavens_net.webp
+  - id: seventy_two_transformations
+    no: 51
+    name: 72 Transformations
+    name_vi: 72 Phép Thần Thông
+    type: trap
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: seventy_two_transformations.lua
+      list:
+        - trigger: attacked
+          text: "nếu quái bị tấn công thuộc Phe Tây Du, huỷ đòn. Nếu đó là {card:sun_wukong}, đặt thêm 1 token {card:monkey_clone_token}."
+          text_en: "if the attacked monster is a Journey West monster, cancel the attack. If it is {card:sun_wukong}, also place 1 {card:monkey_clone_token} token."
+    printings:
+      - style: normal
+        image: seventy_two_transformations.webp
+      - style: foil
+        image: seventy_two_transformations.webp
+      - style: fullart
+        image: seventy_two_transformations.webp
+  - id: red_boy
+    no: 52
+    name: Red Boy
+    name_vi: Hồng Hài Nhi
+    atk: 4
+    def: 1
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: red_boy.lua
+      list:
+        - trigger: kill
+          text: "Gây 2 sát thương cho đối thủ."
+          text_en: "Deal 2 damage to the opponent."
+    printings:
+      - style: normal
+        image: red_boy.webp
+      - style: foil
+        image: red_boy.webp
+  - id: white_bone_demon
+    no: 53
+    name: White Bone Demon
+    name_vi: Bạch Cốt Tinh
+    atk: 2
+    def: 2
+    rarity: common
+    faction: tay_du
+    effects:
+      script: white_bone_demon.lua
+      list:
+        - trigger: destroyed
+          text: "có thể Triệu hồi ĐB 1 {card:white_bone_demon} từ deck."
+          text_en: "you may Special Summon 1 {card:white_bone_demon} from your deck."
+    printings:
+      - style: normal
+        image: white_bone_demon.webp
+      - style: foil
+        image: white_bone_demon.webp
+  - id: minor_demon
+    no: 54
+    name: Minor Demon
+    name_vi: Tiểu Yêu
+    atk: 2
+    def: 1
+    rarity: common
+    faction: tay_du
+    effects:
+      script: minor_demon.lua
+      list:
+        - trigger: graveyard
+          text: "Rút 1 lá."
+          text_en: "Draw 1 card."
+    printings:
+      - style: normal
+        image: minor_demon.webp
+      - style: foil
+        image: minor_demon.webp
+  - id: flower_fruit_mountain
+    no: 55
+    name: Flower-Fruit Mountain
+    name_vi: Hoa Quả Sơn
+    type: spell
+    spell: environment
+    rarity: rare
+    faction: tay_du
+    environment:
+      atk: 1
+      faction: tay_du
+    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Mỗi lượt: hồi 2 HP."
+    text_en: "All Journey West monsters on the field get +1 ATK. Once per Turn: heal 2 HP."
+    effects:
+      script: flower_fruit_mountain.lua
+      list:
+        - trigger: per_turn
+          text: "Hồi 2 HP."
+          text_en: "Heal 2 HP."
+    printings:
+      - style: normal
+        image: flower_fruit_mountain.webp
+      - style: foil
+        image: flower_fruit_mountain.webp
+      - style: fullart
+        image: flower_fruit_mountain.webp
+  - id: tang_sanzang
+    no: 56
+    name: Tang Sanzang
+    name_vi: Đường Tăng
+    atk: 0
+    def: 4
+    rarity: rare
+    faction: tay_du
+    taunt: true
+    effects:
+      script: tang_sanzang.lua
+      list:
+        - trigger: on_field
+          text: "Tôn Ngộ Không, Trư Bát Giới, Sa Tăng của bạn +2 ATK."
+          text_en: "Your Sun Wukong, Zhu Bajie and Sha Wujing get +2 ATK."
+    printings:
+      - style: normal
+        image: tang_sanzang.webp
+      - style: foil
+        image: tang_sanzang.webp
+  - id: white_dragon_horse
+    no: 57
+    name: White Dragon Horse
+    name_vi: Bạch Long Mã
+    atk: 3
+    def: 2
+    rarity: rare
+    faction: tay_du
+    flying: true
+    cost:
+      presence: { name: "Tang Sanzang" }
+    printings:
+      - style: normal
+        image: white_dragon_horse.webp
+      - style: foil
+        image: white_dragon_horse.webp
+  - id: bull_demon_king
+    no: 58
+    name: Bull Demon King
+    name_vi: Ngưu Ma Vương
+    atk: 7
+    def: 6
+    rarity: legendary
+    faction: tay_du
+    cost: { sacrifice: 2 }
+    effects:
+      script: bull_demon_king.lua
+      list:
+        - trigger: kill
+          text: "+1 ATK."
+          text_en: "+1 ATK."
+        - trigger: on_field
+          text: "Thiết Phiến Công Chúa và Hồng Hài Nhi của bạn +2 ATK."
+          text_en: "Your Princess Iron Fan and Red Boy get +2 ATK."
+    printings:
+      - style: normal
+        image: bull_demon_king.webp
+      - style: foil
+        image: bull_demon_king.webp
+      - style: fullart
+        image: bull_demon_king.webp
+  - id: ruyi_jingu_bang
+    no: 59
+    name: Ruyi Jingu Bang
+    name_vi: Như Ý Kim Cô Bổng
+    type: spell
+    spell: equip
+    rarity: epic
+    faction: tay_du
+    equip:
+      atk: 2
+      faction: tay_du
+      bonus: { name: "Sun Wukong", atk: 2 }
+    text: "Chỉ gắn cho quái Phe Tây Du: +2 ATK; gắn cho Tôn Ngộ Không thì +4 ATK."
+    text_en: "Only for Journey West monsters: +2 ATK; on Sun Wukong, +4 ATK."
+    printings:
+      - style: normal
+        image: ruyi_jingu_bang.webp
+      - style: foil
+        image: ruyi_jingu_bang.webp
+      - style: fullart
+        image: ruyi_jingu_bang.webp
+  - id: princess_iron_fan
+    no: 60
+    name: Princess Iron Fan
+    name_vi: Thiết Phiến Công Chúa
+    atk: 3
+    def: 3
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: princess_iron_fan.lua
+      list:
+        - trigger: per_turn
+          text: "Thu hồi 1 quái đối thủ (Quạt Ba Tiêu)."
+          text_en: "Recall 1 opponent monster (Banana Leaf Fan)."
+    printings:
+      - style: normal
+        image: princess_iron_fan.webp
+      - style: foil
+        image: princess_iron_fan.webp
+  - id: purple_gold_gourd
+    no: 61
+    name: Purple-Gold Gourd
+    name_vi: Bình Hồ Lô
+    type: trap
+    rarity: epic
+    faction: tay_du
+    effects:
+      script: purple_gold_gourd.lua
+      list:
+        - trigger: attacked
+          text: "Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá."
+          text_en: "Recall the attacking monster to its owner's deck. If you have Golden & Silver Horn Kings on the field: draw 1 card."
+    printings:
+      - style: normal
+        image: purple_gold_gourd.webp
+      - style: foil
+        image: purple_gold_gourd.webp
+      - style: fullart
+        image: purple_gold_gourd.webp
+  - id: flaming_mountains
+    no: 62
+    name: Flaming Mountains
+    name_vi: Hoả Diệm Sơn
+    type: spell
+    spell: environment
+    rarity: epic
+    faction: tay_du
+    environment:
+      atk: 1
+      faction: tay_du
+    text: "Mọi quái Phe Tây Du trên sân +1 ATK. Đầu lượt của đối thủ: gây 1 sát thương cho đối thủ."
+    text_en: "All Journey West monsters on the field get +1 ATK. Start of Opponent's Turn: deal 1 damage to the opponent."
+    effects:
+      script: flaming_mountains.lua
+      list:
+        - trigger: opp_turn_start
+          text: "Gây 1 sát thương cho đối thủ."
+          text_en: "Deal 1 damage to the opponent."
+    printings:
+      - style: normal
+        image: flaming_mountains.webp
+      - style: foil
+        image: flaming_mountains.webp
+      - style: fullart
+        image: flaming_mountains.webp
+  - id: alchemy_furnace
+    no: 63
+    name: Alchemy Furnace
+    name_vi: Lò Luyện Đan
+    type: spell
+    spell: continuous
+    rarity: epic
+    faction: tay_du
+    continuous: { turns: 3 }
+    text: "Tồn tại tối đa 3 lượt."
+    text_en: "Lasts up to 3 turns."
+    effects:
+      script: alchemy_furnace.lua
+      list:
+        - trigger: turn_end
+          text: "+1 Kim Đan (tối đa 3)."
+          text_en: "+1 Elixir (up to 3)."
+        - trigger: per_turn
+          text: "Dùng 1 Kim Đan: hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt."
+          text_en: "Spend 1 Elixir: heal 3 HP or give 1 monster +2 ATK until end of turn."
+    printings:
+      - style: normal
+        image: alchemy_furnace.webp
+      - style: foil
+        image: alchemy_furnace.webp
+      - style: fullart
+        image: alchemy_furnace.webp
+  - id: spider_web
+    no: 64
+    name: Spider Web
+    name_vi: Tơ Nhện
+    type: trap
+    rarity: common
+    faction: tay_du
+    effects:
+      script: spider_web.lua
+      list:
+        - trigger: attacked
+          text: "huỷ đòn, và quái tấn công bị trói đến hết lượt sau."
+          text_en: "cancel the attack, and the attacking monster cannot attack until the end of its owner's next turn."
+    printings:
+      - style: normal
+        image: spider_web.webp
+      - style: foil
+        image: spider_web.webp
+      - style: fullart
+        image: spider_web.webp
+  - id: golden_silver_horn_kings
+    no: 65
+    name: Golden & Silver Horn Kings
+    name_vi: Kim Giác Ngân Giác
+    atk: 4
+    def: 4
+    rarity: epic
+    faction: tay_du
+    cost: { sacrifice: 1 }
+    effects:
+      script: golden_silver_horn_kings.lua
+      list:
+        - trigger: summoned
+          text: "lấy {card:purple_gold_gourd} từ deck lên tay."
+          text_en: "take {card:purple_gold_gourd} from your deck to your hand."
+    printings:
+      - style: normal
+        image: golden_silver_horn_kings.webp
+      - style: foil
+        image: golden_silver_horn_kings.webp
+  - id: fiery_golden_eyes
+    no: 66
+    name: Fiery Golden Eyes
+    name_vi: Hoả Nhãn Kim Tinh
+    type: trap
+    rarity: rare
+    faction: tay_du
+    effects:
+      script: fiery_golden_eyes.lua
+      list:
+        - trigger: opp_summon
+          text: "lật ngửa mọi lá úp của đối thủ: cả hai bên thấy chúng cho tới khi rời sân (chúng vẫn kích hoạt được)."
+          text_en: "reveal every face-down card of the opponent: both players see them until they leave the field (they can still activate)."
+    printings:
+      - style: normal
+        image: fiery_golden_eyes.webp
+      - style: foil
+        image: fiery_golden_eyes.webp
+      - style: fullart
+        image: fiery_golden_eyes.webp
   # EFX-068: an equip cast on an opponent's monster; art 2026-12-03, record in data/cards/art/golden_headband.md.
   - id: golden_headband
-    no: 70
+    no: 67
     name: Golden Headband
     name_vi: Vòng Kim Cô
     type: spell
@@ -1470,7 +1416,7 @@ cards:
         image: golden_headband.webp
   # EFX-069: a continuous spell counting its owner's destroyed Tây Du monsters; record in data/cards/art/eighty_one_tribulations.md.
   - id: eighty_one_tribulations
-    no: 71
+    no: 68
     name: Eighty-One Tribulations
     name_vi: 81 Kiếp Nạn
     type: spell
@@ -1492,6 +1438,60 @@ cards:
         image: eighty_one_tribulations.webp
       - style: fullart
         image: eighty_one_tribulations.webp
+  - id: brick_house_pig
+    no: 69
+    name: Brick House Pig
+    name_vi: Heo Nhà Gạch
+    atk: 1
+    def: 6
+    rarity: common
+    faction: fairy_tale
+    taunt: true
+    printings:
+      - style: normal
+        image: brick_house_pig.webp
+      - style: foil
+        image: brick_house_pig.webp
+  - id: brick_wall
+    no: 70
+    name: Brick Wall
+    name_vi: Bức Tường Gạch
+    type: trap
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: brick_wall.lua
+      list:
+        - trigger: attacked
+          text: "Triệu hồi ĐB {card:brick_house_pig} từ tay hoặc deck, rồi chuyển đòn sang nó."
+          text_en: "Special Summon {card:brick_house_pig} from your hand or deck, then move the attack to it."
+    printings:
+      - style: normal
+        image: brick_wall.webp
+      - style: foil
+        image: brick_wall.webp
+      - style: fullart
+        image: brick_wall.webp
+  - id: cursed_spindle
+    no: 71
+    name: Cursed Spindle
+    name_vi: Con Thoi Nguyền Rủa
+    type: trap
+    rarity: epic
+    faction: fairy_tale
+    effects:
+      script: cursed_spindle.lua
+      list:
+        - trigger: opp_summon
+          text: "quái đó ngủ, chuyển sang thế Phòng thủ và bị trói đến hết lượt sau."
+          text_en: "that monster falls asleep: it switches to defense stance and cannot attack until the end of its owner's next turn."
+    printings:
+      - style: normal
+        image: cursed_spindle.webp
+      - style: foil
+        image: cursed_spindle.webp
+      - style: fullart
+        image: cursed_spindle.webp
   # CRD-011 section 1 (Rừng sâu): the seven remaining Cổ Tích fairy-tale cards; art supplied 2026-12-04.
   - id: big_bad_wolf
     no: 72

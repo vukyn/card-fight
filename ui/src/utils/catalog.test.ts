@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardInfo } from "../types/game";
 import {
+	catalogSeries,
 	clampCursor,
 	DEFAULT_FILTER,
 	FACTIONLESS,
@@ -60,6 +61,14 @@ describe("missingArt / missingEffect", () => {
 });
 
 describe("sortCatalog", () => {
+	it("series keeps one series and hides tokens; catalogSeries lists each series once, by code", () => {
+		const cards = [other, goblin, knight, slime];
+		expect(filterCatalog(cards, { ...DEFAULT_FILTER, token: "all", series: "BAS" }).map((c) => c.id).sort()).toEqual(["goblin_scout", "knight"]);
+		expect(filterCatalog(cards, { ...DEFAULT_FILTER, token: "all", series: "EXP" }).map((c) => c.id)).toEqual(["zed"]);
+		expect(filterCatalog(cards, { ...DEFAULT_FILTER, token: "all" })).toHaveLength(4);
+		expect(catalogSeries(cards)).toEqual([{ code: "BAS", name: "Base" }, { code: "EXP", name: "Exp" }]);
+	});
+
 	it("orders series by code then no, tokens last by id", () => {
 		const input = [slime, other, goblin, another, knight];
 		const sorted = sortCatalog(input);
