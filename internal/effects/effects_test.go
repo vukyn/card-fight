@@ -109,11 +109,12 @@ type recAPI struct {
 	phase   engine.Phase // Phase's answer
 	skipped int          // SkipBattle calls
 
-	discarded  []string // id per Discard call that succeeded
-	discardErr error    // Discard's error, when set
-	damaged    []int    // n per Damage call
-	lost       []int    // n per LoseHP call (EFX-077)
-	ended      int      // EndAttacks calls
+	discarded    []string          // id per Discard call that succeeded
+	handDiscards []engine.PlayerID // player per DiscardHand call (EFX-087)
+	discardErr   error             // Discard's error, when set
+	damaged      []int             // n per Damage call
+	lost         []int             // n per LoseHP call (EFX-077)
+	ended        int               // EndAttacks calls
 
 	spellCards []engine.SpellRef // SpellCards' answer
 	graveCards []engine.Card     // GraveCards' answer
@@ -225,6 +226,11 @@ func (a *recAPI) HandCards(match engine.Presence, _ []string) []engine.Card {
 }
 
 func (a *recAPI) AllHandCards() []engine.Card { return a.hand }
+
+func (a *recAPI) DiscardHand(p engine.PlayerID) (int, error) {
+	a.handDiscards = append(a.handDiscards, p)
+	return 2, nil
+}
 
 func (a *recAPI) Discard(id string) error {
 	if a.discardErr != nil {
