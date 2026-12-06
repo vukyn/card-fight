@@ -154,13 +154,13 @@ export const CapByServerLimit: Story = {
 	},
 };
 
-/** Fewer than 30 cards: `Lưu` stays disabled and the first broken rule shows; Ctrl+S does nothing. */
+/** Fewer than 20 cards: `Lưu` stays disabled and the first broken rule shows; Ctrl+S does nothing. */
 export const IncompleteNoSave: Story = {
-	args: { deck: { id: 3, name: "Dở dang", cards: FULL.slice(1) } },
+	args: { deck: { id: 3, name: "Dở dang", cards: FULL.slice(4) } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByRole("button", { name: "Lưu" })).toBeDisabled();
-		await expect(canvas.getByText("Deck cần đúng 30 lá (đang có 27)")).toBeVisible();
+		await expect(canvas.getByText("Deck cần ít nhất 20 lá (đang có 18)")).toBeVisible();
 		await userEvent.keyboard("{Control>}s{/Control}");
 		await expect(onSave).not.toHaveBeenCalled();
 	},

@@ -25,12 +25,12 @@ func TestHealEventInAgentView(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6}
-	human := make([]engine.Card, rs.DeckSize)
+	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckMin: 6, DeckMax: 6}
+	human := make([]engine.Card, rs.DeckMax)
 	for i := range human {
 		human[i] = engine.Card{ID: "healer", Name: "HealerCard", ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: cards.TriggerPerTurn, Text: "hồi máu"}}}
 	}
-	m, cs, _ := setupGame(t, rs, [2][]engine.Card{human, namedDeck(rs.DeckSize, "Agent%02d", "a")}, true, engine.WithEffects(runner))
+	m, cs, _ := setupGame(t, rs, [2][]engine.Card{human, namedDeck(rs.DeckMax, "Agent%02d", "a")}, true, engine.WithEffects(runner))
 
 	mustPlay(t, m, 1, "summon:0:0:attack")
 	mustPlay(t, m, 1, "end_turn")

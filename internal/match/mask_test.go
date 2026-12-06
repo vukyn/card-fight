@@ -29,7 +29,7 @@ func handIdx(m *Match, p engine.PlayerID, id string) int {
 func maskMatch(t *testing.T) *Match {
 	t.Helper()
 	rules := engine.DefaultRuleset()
-	rules.StartHand, rules.MaxHand, rules.DeckSize = 5, 7, 8
+	rules.StartHand, rules.MaxHand, rules.DeckMin, rules.DeckMax = 5, 7, 8, 8
 	deck := []engine.Card{maskArcher, maskVine, maskPup, maskWarrior, maskPad, maskPad, maskPad, maskPad}
 	for seed := int64(1); seed < 3000; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{slices.Clone(deck), slices.Clone(deck)}, seed)
@@ -187,7 +187,7 @@ func TestMaskCardsForcedOverPublic(t *testing.T) {
 func TestSetReasonMaskedWithPublicCopy(t *testing.T) {
 	twin := engine.Card{ID: "vine_twin", Name: "Vine Trap", ATK: 1, DEF: 1}
 	rules := engine.DefaultRuleset()
-	rules.StartHand, rules.MaxHand, rules.DeckSize = 5, 7, 8
+	rules.StartHand, rules.MaxHand, rules.DeckMin, rules.DeckMax = 5, 7, 8, 8
 	human := []engine.Card{twin, twin, twin, twin, maskPad, maskPad, maskPad, maskPad}
 	agent := []engine.Card{maskVine, maskVine, maskVine, maskPad, maskPad, maskPad, maskPad, maskPad}
 	for seed := int64(1); seed < 3000; seed++ {
@@ -383,7 +383,7 @@ func TestMaskCardsVietnameseOddRunes(t *testing.T) {
 
 func TestMaskHiddenUsesNamesVI(t *testing.T) {
 	rules := engine.DefaultRuleset()
-	rules.StartHand, rules.MaxHand, rules.DeckSize = 5, 7, 8
+	rules.StartHand, rules.MaxHand, rules.DeckMin, rules.DeckMax = 5, 7, 8, 8
 	deck := []engine.Card{viPromise, maskPad, maskPad, maskPad, maskPad, maskPad, maskPad, maskPad}
 	var m *Match
 	for seed := int64(1); seed < 3000 && m == nil; seed++ {

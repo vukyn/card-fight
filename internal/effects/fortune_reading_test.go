@@ -110,10 +110,10 @@ func fortuneDuel(t *testing.T, deckLeft int) *engine.Game {
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = 9 + deckLeft
-	fillers := make([]engine.Card, 0, rules.DeckSize)
+	rules.DeckMin, rules.DeckMax = 9+deckLeft, 9+deckLeft
+	fillers := make([]engine.Card, 0, rules.DeckMax)
 	fillers = append(fillers, shipped(t, "fortune_reading")...)
-	for len(fillers) < rules.DeckSize {
+	for len(fillers) < rules.DeckMax {
 		fillers = append(fillers, pad)
 	}
 	for seed := int64(1); seed < 5000; seed++ {
@@ -220,7 +220,7 @@ func TestFortuneReadingDuplicatesOfferedTwice(t *testing.T) {
 	for i := 1; len(deck) < 15; i++ {
 		deck = append(deck, engine.Card{ID: fmt.Sprintf("solo%d", i), Name: fmt.Sprintf("Solo %d", i), ATK: 1, DEF: 1})
 	}
-	rules.DeckSize = len(deck)
+	rules.DeckMin, rules.DeckMax = len(deck), len(deck)
 	// inDeck counts id in seat 0's deck: the deck list minus the hand, the graveyard and the field.
 	inDeck := func(g *engine.Game, id string) int {
 		v := g.View(0).Me

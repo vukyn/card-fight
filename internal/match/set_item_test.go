@@ -15,7 +15,7 @@ func twinMatch(t *testing.T) (m *Match, v int) {
 	t.Helper()
 	twin := engine.Card{ID: "vine_twin", Name: "Vine Trap", ATK: 1, DEF: 1}
 	rules := engine.DefaultRuleset()
-	rules.StartHand, rules.MaxHand, rules.DeckSize = 5, 7, 8
+	rules.StartHand, rules.MaxHand, rules.DeckMin, rules.DeckMax = 5, 7, 8, 8
 	human := []engine.Card{twin, twin, twin, twin, maskPad, maskPad, maskPad, maskPad}
 	agent := []engine.Card{maskVine, maskVine, maskVine, maskPad, maskPad, maskPad, maskPad, maskPad}
 	for seed := int64(1); seed < 3000; seed++ {

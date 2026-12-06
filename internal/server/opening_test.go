@@ -15,10 +15,10 @@ import (
 func openingStepMatch(t *testing.T) *match.Match {
 	t.Helper()
 	rs := engine.DefaultRuleset()
-	rs.DeckSize = 14
+	rs.DeckMin, rs.DeckMax = 14, 14
 	twig := engine.Card{ID: "twig", Name: "Twig", ATK: 1, DEF: 1}
 	var deck []engine.Card
-	for range rs.DeckSize {
+	for range rs.DeckMax {
 		deck = append(deck, twig)
 	}
 	g, err := engine.New(rs, [2][]engine.Card{deck, deck}, 1)

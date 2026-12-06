@@ -60,7 +60,7 @@ internal/agent/       spawns/restarts `claude`, parses stream-json, builds the a
 internal/proctree/    starts a child so killing it ends its whole process tree (unix: process group; windows: Job Object)
 state/                SQLite database dir, flag `-state` (gitignored)
 ui/                   React UI source (Vite -> ui/dist -> internal/web/dist by build-web)
-data/cards, data/decks  card and deck YAML (decks are 30 cards, at most `cards.MaxCopies` = 3 copies of a card, printings counted together)
+data/cards, data/decks  card and deck YAML (decks are 20-30 cards, `Ruleset.DeckMin`/`DeckMax`, each seat its own size (`RUL-033`); at most `cards.MaxCopies` = 3 copies of a card, printings counted together)
 data/limits.yaml      limit list `limits: {<card id>: 1 | 2 | ban}`; `LoadDecks` refuses a deck over it, startup stops
 data/cards/effects    card effect scripts (.lua), named by a card's `effects.script`
 data/cards/art        one prompt record per art file (`<card_id>.md`), added in the same commit as the image

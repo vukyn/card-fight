@@ -28,7 +28,7 @@ func knightGame(t *testing.T, r *Runner, pool map[string]engine.Card, startHP in
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 5
 	rules.StartHP = startHP
-	rules.DeckSize = len(d0)
+	rules.DeckMin, rules.DeckMax = len(d0), len(d0)
 	rules.MaxHand = 10
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{d0, d1}, seed, engine.WithEffects(r))

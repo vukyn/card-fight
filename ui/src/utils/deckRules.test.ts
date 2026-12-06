@@ -48,9 +48,16 @@ describe("deckProblem", () => {
 		const over = legal.map((line) => (line.card_id === "archer" ? { ...line, count: 2 } : line.card_id === "slime" && line.printing === "normal" ? { ...line, count: 2 } : line));
 		expect(deckProblem(over, ctx())).toBe("Slime: tối đa 3 bản");
 	});
-	it("names the size with the current count", () => {
-		expect(deckProblem(full().slice(1), ctx())).toBe("Deck cần đúng 30 lá (đang có 27)");
-		expect(deckProblem([], ctx())).toBe("Deck cần đúng 30 lá (đang có 0)");
+	it("accepts 20 to 30 cards (RUL-033) and names a size outside it with the current count", () => {
+		expect(deckProblem(full().slice(3), ctx())).toBeUndefined();
+		expect(deckProblem(full().slice(1), ctx())).toBeUndefined();
+		const twenty = [...full().slice(4), { card_id: "slime", printing: "normal", count: 2 }] as DeckCard[];
+		expect(deckSize(twenty)).toBe(20);
+		expect(deckProblem(twenty, ctx())).toBeUndefined();
+		expect(deckProblem(full().slice(4), ctx())).toBe("Deck cần ít nhất 20 lá (đang có 18)");
+		expect(deckProblem([], ctx())).toBe("Deck cần ít nhất 20 lá (đang có 0)");
+		const over = full().map((line) => (line.card_id === "slime" ? { ...line, count: 4 } : line));
+		expect(deckProblem(over, ctx())).toBe("Deck tối đa 30 lá (đang có 31)");
 	});
 	it("refuses a ban and a lower limit by name", () => {
 		expect(deckProblem(full(), ctx(plenty, (id) => (id === "knight" ? 0 : 3)))).toBe("Knight bị cấm");
@@ -71,7 +78,7 @@ describe("deckProblem", () => {
 		const manga = full().map((line) => (line.card_id === "archer" ? { ...line, printing: "manga" as const } : line));
 		expect(deckProblem(manga, { cards: noManga, owned: plenty })).toBe("Archer không có bản in Manga");
 		// Size before ban, ban before ownership.
-		expect(deckProblem(full().slice(1), ctx({}, () => 0))).toBe("Deck cần đúng 30 lá (đang có 27)");
+		expect(deckProblem(full().slice(4), ctx({}, () => 0))).toBe("Deck cần ít nhất 20 lá (đang có 18)");
 		expect(deckProblem(full(), ctx({}, (id) => (id === "archer" ? 0 : 3)))).toBe("Archer bị cấm");
 		expect(deckProblem(full(), ctx({}))).toBe("Goblin Scout (Thường): bạn chỉ có 0 bản");
 	});

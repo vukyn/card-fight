@@ -27,16 +27,16 @@ func queenOnField(t *testing.T, r *Runner, pool map[string]engine.Card, hand ...
 	dealt := append([]string{"goblin_warrior", "goblin_queen"}, hand...)
 	rules := engine.DefaultRuleset()
 	rules.StartHand = len(dealt)
-	rules.DeckSize = len(dealt) + queenFillers
+	rules.DeckMin, rules.DeckMax = len(dealt)+queenFillers, len(dealt)+queenFillers
 	rules.MaxHand = 10
-	deck := make([]engine.Card, 0, rules.DeckSize)
+	deck := make([]engine.Card, 0, rules.DeckMax)
 	for _, id := range dealt {
 		deck = append(deck, pool[id])
 	}
 	for range queenFillers {
 		deck = append(deck, ogre)
 	}
-	ogres := make([]engine.Card, rules.DeckSize)
+	ogres := make([]engine.Card, rules.DeckMax)
 	for i := range ogres {
 		ogres[i] = ogre
 	}

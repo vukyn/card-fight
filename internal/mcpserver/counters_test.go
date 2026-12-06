@@ -40,7 +40,7 @@ func whelpGame(t *testing.T) (*match.Match, *mcp.ClientSession) {
 	for len(deck) < 9 {
 		deck = append(deck, ogre)
 	}
-	rs.DeckSize = len(deck)
+	rs.DeckMin, rs.DeckMax = len(deck), len(deck)
 	victims := slices.Repeat([]engine.Card{victim}, len(deck))
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{deck, victims}, seed, engine.WithEffects(runner))

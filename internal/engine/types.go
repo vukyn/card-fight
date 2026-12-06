@@ -383,10 +383,12 @@ const (
 var SelfDestructConditions = []string{SDAfterAttack, SDOwnTurnEnd, SDOpponentTurnEnd, SDHandEmpty, SDTargeted}
 
 type Ruleset struct {
-	StartHP               int  `json:"start_hp"`
-	StartHand             int  `json:"start_hand"`
-	MaxField              int  `json:"max_field"`
-	DeckSize              int  `json:"deck_size"`
+	StartHP   int `json:"start_hp"`
+	StartHand int `json:"start_hand"`
+	MaxField  int `json:"max_field"`
+	// DeckMin and DeckMax bound each seat's deck (RUL-033: 20 to 30); the two seats may differ.
+	DeckMin               int  `json:"deck_min"`
+	DeckMax               int  `json:"deck_max"`
 	FirstPlayerDrawsTurn1 bool `json:"first_player_draws_turn1"`
 	SummonedCanAttack     bool `json:"summoned_can_attack"`
 	MaxHand               int  `json:"max_hand"`
@@ -398,7 +400,7 @@ type Ruleset struct {
 const DefaultSpellSlots = 3
 
 func DefaultRuleset() Ruleset {
-	return Ruleset{StartHP: 30, StartHand: 4, MaxField: 3, DeckSize: 30, MaxHand: 5, SummonedCanAttack: true, SpellSlots: DefaultSpellSlots}
+	return Ruleset{StartHP: 30, StartHand: 4, MaxField: 3, DeckMin: 20, DeckMax: 30, MaxHand: 5, SummonedCanAttack: true, SpellSlots: DefaultSpellSlots}
 }
 
 // SpellSlot is one card in a Phép/Bẫy slot. EquipTo is the monster slot an equip is attached to,

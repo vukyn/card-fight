@@ -78,9 +78,9 @@ func trapTimeoutMatch(t *testing.T, humanSeat engine.PlayerID) (*Match, *fakeClo
 	rs := engine.DefaultRuleset()
 	rs.StartHand = 9
 	rs.MaxHand = 12
-	rs.DeckSize = 14
+	rs.DeckMin, rs.DeckMax = 14, 14
 	pad := func(d []engine.Card) []engine.Card {
-		for len(d) < rs.DeckSize {
+		for len(d) < rs.DeckMax {
 			d = append(d, ttTwig)
 		}
 		return d

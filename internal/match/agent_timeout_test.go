@@ -120,7 +120,7 @@ func assertTimeoutEntry(t *testing.T, m *Match, from int, p engine.PlayerID, typ
 
 func twigDecks(rs engine.Ruleset, extra0, extra1 []engine.Card) [2][]engine.Card {
 	pad := func(d []engine.Card) []engine.Card {
-		for len(d) < rs.DeckSize {
+		for len(d) < rs.DeckMax {
 			d = append(d, ttTwig)
 		}
 		return d
@@ -132,7 +132,7 @@ func bigHandRules() engine.Ruleset {
 	rs := engine.DefaultRuleset()
 	rs.StartHand = 9
 	rs.MaxHand = 12
-	rs.DeckSize = 14
+	rs.DeckMin, rs.DeckMax = 14, 14
 	return rs
 }
 
@@ -525,7 +525,7 @@ func TestAgentCoinTossZeroLimitArmsNothing(t *testing.T) {
 // empty deck, who loses at the draw: the clocks are disarmed and the game-over callbacks run once.
 func TestAgentAutoPlayGameOverDisarms(t *testing.T) {
 	rs := bigHandRules()
-	rs.DeckSize = rs.StartHand
+	rs.DeckMin, rs.DeckMax = rs.StartHand, rs.StartHand
 	m, c := agentClockMatch(t, rs, twigDecks(rs, nil, nil), 1, nil)
 	overs := 0
 	m.OnGameOver(func() { overs++ })

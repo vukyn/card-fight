@@ -26,7 +26,7 @@ func wolfPupGame(t *testing.T, humanOwns bool) (*match.Match, *mcp.ClientSession
 	if err != nil {
 		t.Fatal(err)
 	}
-	pups := slices.Repeat([]engine.Card{pool["wolf_pup"]}, engine.DefaultRuleset().DeckSize)
+	pups := slices.Repeat([]engine.Card{pool["wolf_pup"]}, engine.DefaultRuleset().DeckMax)
 	bruisers := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(pups))
 	decks := [2][]engine.Card{pups, bruisers}
 	owner := engine.PlayerID(0)
@@ -136,7 +136,7 @@ func TestWolfPupAgentSeesOwnPrivateStep(t *testing.T) {
 // no MCP result for the agent seat carries that index, though the return itself stays public.
 func TestRecallHandIdxHiddenFromAgent(t *testing.T) {
 	recaller := engine.Card{ID: "assassin", Name: "Assassin", ATK: 5, DEF: 2, Recall: true}
-	size := engine.DefaultRuleset().DeckSize
+	size := engine.DefaultRuleset().DeckMax
 	decks := [2][]engine.Card{slices.Repeat([]engine.Card{recaller}, size), slices.Repeat([]engine.Card{recaller}, size)}
 	for seed := int64(1); seed < 200; seed++ {
 		g, err := engine.New(engine.DefaultRuleset(), decks, seed)

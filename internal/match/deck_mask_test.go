@@ -16,7 +16,7 @@ var deckOgre = engine.Card{ID: "stone_ogre", Name: "Stone Ogre", ATK: 2, DEF: 2}
 func deckMaskMatch(t *testing.T, humanDeck []engine.Card) *Match {
 	t.Helper()
 	rules := engine.DefaultRuleset()
-	rules.StartHand, rules.MaxHand, rules.DeckSize = 1, 7, 6
+	rules.StartHand, rules.MaxHand, rules.DeckMin, rules.DeckMax = 1, 7, 6, 6
 	agentDeck := []engine.Card{maskPad, maskArcher, maskPad, maskPad, maskPad, maskPad}
 	for seed := int64(1); seed < 3000; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{slices.Clone(humanDeck), slices.Clone(agentDeck)}, seed)

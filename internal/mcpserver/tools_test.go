@@ -62,13 +62,13 @@ func namedDeck(n int, format, idp string) []engine.Card {
 // setup: human seat 0 (secret-named deck), agent seat 1. Picks a seed so the desired seat moves first.
 func setup(t *testing.T, agentFirst bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
-	return setupRules(t, engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}, agentFirst)
+	return setupRules(t, engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckMin: 5, DeckMax: 5}, agentFirst)
 }
 
-// setupRules is setup with a caller-chosen ruleset; decks hold rs.DeckSize cards.
+// setupRules is setup with a caller-chosen ruleset; decks hold rs.DeckMax cards.
 func setupRules(t *testing.T, rs engine.Ruleset, agentFirst bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
-	return setupGame(t, rs, [2][]engine.Card{namedDeck(rs.DeckSize, "SECRETx%03d", "s"), namedDeck(rs.DeckSize, "AGENTx%03d", "a")}, agentFirst)
+	return setupGame(t, rs, [2][]engine.Card{namedDeck(rs.DeckMax, "SECRETx%03d", "s"), namedDeck(rs.DeckMax, "AGENTx%03d", "a")}, agentFirst)
 }
 
 // setupGame is setupRules with caller-chosen decks and engine options.
@@ -95,8 +95,8 @@ func setupGame(t *testing.T, rs engine.Ruleset, decks [2][]engine.Card, agentFir
 // winner when agentWins, else the human.
 func setupToss(t *testing.T, agentWins bool) (*match.Match, *mcp.ClientSession, *fakeLessons) {
 	t.Helper()
-	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
-	decks := [2][]engine.Card{namedDeck(rs.DeckSize, "SECRETx%03d", "s"), namedDeck(rs.DeckSize, "AGENTx%03d", "a")}
+	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckMin: 5, DeckMax: 5}
+	decks := [2][]engine.Card{namedDeck(rs.DeckMax, "SECRETx%03d", "s"), namedDeck(rs.DeckMax, "AGENTx%03d", "a")}
 	for seed := int64(1); seed < 100; seed++ {
 		g, err := engine.New(rs, decks, seed)
 		if err != nil {
@@ -586,7 +586,7 @@ func TestHandlerHTTP(t *testing.T) {
 }
 
 func TestWaitReturnsYourTurnDuringDiscard(t *testing.T) {
-	rs := engine.Ruleset{StartHP: 1, StartHand: 3, MaxField: 3, DeckSize: 10, MaxHand: 5}
+	rs := engine.Ruleset{StartHP: 1, StartHand: 3, MaxField: 3, DeckMin: 10, DeckMax: 10, MaxHand: 5}
 	m, cs, _ := setupRules(t, rs, false)
 	// human first: the agent draws on turns 2, 4 and 6 and reaches 6 cards before the human does.
 	for range 3 {

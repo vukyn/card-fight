@@ -83,7 +83,7 @@ func bloodDuelMilling(t *testing.T, hp, maxField int, summoned engine.Card, deck
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = deckSize
+	rules.DeckMin, rules.DeckMax = deckSize, deckSize
 	rules.StartHP = hp
 	rules.MaxField = maxField
 	d0 := append(shipped(t, "blood_resurrection", "cataclysm", "grave_calling"), summoned)

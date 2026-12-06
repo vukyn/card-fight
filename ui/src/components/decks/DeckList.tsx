@@ -14,7 +14,7 @@ export function DeckList({ decks, onCreate, onEdit, onDelete }: DeckListProps) {
 		<Stack gap="4">
 			<HStack justify="space-between">
 				<Text fontSize="sm" color="panel.muted">
-					Deck 30 lá, tối đa 3 bản mỗi lá, chỉ dùng lá bạn có.
+					Deck 20-30 lá, tối đa 3 bản mỗi lá, chỉ dùng lá bạn có.
 				</Text>
 				<Button onClick={onCreate} bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }}>
 					Tạo deck

@@ -31,7 +31,7 @@ func duelGame(t *testing.T, r *Runner, d0, d1 []engine.Card, startHand int, move
 	t.Helper()
 	rules := engine.DefaultRuleset()
 	rules.StartHand = startHand
-	rules.DeckSize = len(d0)
+	rules.DeckMin, rules.DeckMax = len(d0), len(d0)
 	rules.MaxHand = 10
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{d0, d1}, seed, engine.WithEffects(r))

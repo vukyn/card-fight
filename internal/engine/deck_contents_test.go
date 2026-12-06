@@ -18,7 +18,7 @@ func TestDeckContentsSortedNeverInOrder(t *testing.T) {
 	}
 	other := []Card{{ID: "opp", Name: "Opp", ATK: 1, DEF: 1}, {ID: "opp", Name: "Opp", ATK: 1, DEF: 1}}
 	rs := DefaultRuleset()
-	rs.DeckSize = len(deck)
+	rs.DeckMin, rs.DeckMax = len(deck), len(deck)
 	other = append(other, other...)
 	other = append(other, other[:2]...)
 	g, err := New(rs, [2][]Card{other, deck}, 7)

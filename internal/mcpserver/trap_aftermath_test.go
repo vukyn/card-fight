@@ -26,7 +26,7 @@ func brickWallGame(t *testing.T) *engine.Game {
 	rs := engine.DefaultRuleset()
 	rs.StartHand = 9
 	rs.MaxHand = 12
-	rs.DeckSize = 14
+	rs.DeckMin, rs.DeckMax = 14, 14
 	pad := func(d []engine.Card) []engine.Card {
 		for len(d) < 14 {
 			d = append(d, engine.Card{ID: "twig", Name: "Twig", ATK: 1, DEF: 1})

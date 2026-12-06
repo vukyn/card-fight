@@ -37,7 +37,7 @@ func eliteGame(t *testing.T, evolved string, prepare func(do func(engine.PlayerI
 	for len(deck) < 10 {
 		deck = append(deck, ogre)
 	}
-	rs.DeckSize = len(deck)
+	rs.DeckMin, rs.DeckMax = len(deck), len(deck)
 	agentDeck := slices.Repeat([]engine.Card{bruiser}, len(deck))
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{deck, agentDeck}, seed, engine.WithEffects(runner))
@@ -140,7 +140,7 @@ func TestDarkElfReviveInAgentView(t *testing.T) {
 	rs.StartHand = 3
 	rs.MaxHand = 1
 	deck := slices.Repeat([]engine.Card{pool["dark_elf"]}, 10)
-	rs.DeckSize = len(deck)
+	rs.DeckMin, rs.DeckMax = len(deck), len(deck)
 	agentDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(deck))
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{deck, agentDeck}, seed, engine.WithEffects(runner))

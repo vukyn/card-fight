@@ -42,7 +42,7 @@ func trapGameWith(t *testing.T, trapID string, oathSeat engine.PlayerID, extra .
 	rs := engine.DefaultRuleset()
 	rs.StartHand = 9
 	rs.MaxHand = 12
-	rs.DeckSize = 14
+	rs.DeckMin, rs.DeckMax = 14, 14
 	mk := func(own bool) []engine.Card {
 		d := []engine.Card{trapRaider}
 		if own {

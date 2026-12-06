@@ -30,10 +30,10 @@ func trapDeadlineMatch(t *testing.T) *match.Match {
 	rs := engine.DefaultRuleset()
 	rs.StartHand = 9
 	rs.MaxHand = 12
-	rs.DeckSize = 14
+	rs.DeckMin, rs.DeckMax = 14, 14
 	twig := engine.Card{ID: "twig", Name: "Twig", ATK: 1, DEF: 1}
 	pad := func(d []engine.Card) []engine.Card {
-		for len(d) < rs.DeckSize {
+		for len(d) < rs.DeckMax {
 			d = append(d, twig)
 		}
 		return d

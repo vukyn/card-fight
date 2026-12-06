@@ -28,7 +28,7 @@ func rummageGame(t *testing.T, r *Runner, d0 []engine.Card, startHand, maxHand i
 	rules := engine.DefaultRuleset()
 	rules.StartHand = startHand
 	rules.MaxHand = maxHand
-	rules.DeckSize = len(d0)
+	rules.DeckMin, rules.DeckMax = len(d0), len(d0)
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{d0, cardsOf(ogre, len(d0))}, seed, engine.WithEffects(r))
 		if err != nil {

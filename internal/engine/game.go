@@ -96,8 +96,8 @@ type Game struct {
 // keep (the opening, RUL-027).
 func New(r Ruleset, decks [2][]Card, seed int64, opts ...Option) (*Game, error) {
 	for p, d := range decks {
-		if len(d) != r.DeckSize {
-			return nil, fmt.Errorf("%w: player %d deck has %d cards, want %d", ErrBadDeck, p, len(d), r.DeckSize)
+		if len(d) < r.DeckMin || len(d) > r.DeckMax {
+			return nil, fmt.Errorf("%w: player %d deck has %d cards, want %d-%d", ErrBadDeck, p, len(d), r.DeckMin, r.DeckMax)
 		}
 		for _, c := range d {
 			if c.ATK < 0 || c.ATK > 99 || c.DEF < 0 || c.DEF > 99 {

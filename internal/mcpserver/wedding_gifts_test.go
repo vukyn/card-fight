@@ -24,7 +24,7 @@ func TestWeddingGiftStepNoLeak(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	size := engine.DefaultRuleset().DeckSize
+	size := engine.DefaultRuleset().DeckMax
 	human := []engine.Card{pool["son_tinh"], pool["nine_tusk_elephant"], pool["mi_nuong"], pool["mi_nuong"], pool["mi_nuong"]}
 	human = append(human, slices.Repeat([]engine.Card{{ID: "pad", Name: "Pad", ATK: 1, DEF: 1}}, size-len(human))...)
 	bruisers := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, size)

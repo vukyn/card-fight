@@ -39,7 +39,7 @@ func readyGame(t *testing.T, deck0 []engine.Card, ok func(g *engine.Game) bool, 
 	}
 	bruisers := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(deck0))
 	rules := engine.DefaultRuleset()
-	rules.DeckSize = len(deck0)
+	rules.DeckMin, rules.DeckMax = len(deck0), len(deck0)
 	for seed := int64(1); seed < 400; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{deck0, bruisers}, seed, engine.WithEffects(runner))
 		if err != nil {

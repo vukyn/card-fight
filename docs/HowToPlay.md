@@ -10,7 +10,7 @@ Mỗi bên có thể **đầu hàng** bất cứ lúc nào sau khi đã chọn �
 
 ### Thiết lập
 
-- HP khởi đầu **30**. Deck **30** lá, được xáo bằng RNG có seed. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.
+- HP khởi đầu **30**. Deck từ **20** đến **30** lá (mỗi người tự chọn cỡ deck của mình), được xáo bằng RNG có seed. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.
 - Mỗi lá tối đa **3** bản trong một deck (các bản in cộng chung). Danh sách giới hạn (`data/limits.yaml`) có thể hạ một lá xuống **2**, **1** bản, hoặc **cấm** hẳn.
 - Deck của bạn (mục "Bộ deck") chỉ dùng **lá bạn đang có**: mỗi bản in không quá số bản trong bộ sưu tập. Claude luôn dùng các deck có sẵn (Rồng, Goblin, Rừng, Hiệp sĩ).
 - Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.
@@ -298,7 +298,7 @@ Goblin Queen: **Mỗi lượt**, **Triệu hồi ĐB** 1 quái Phe Goblin (trừ
 
 ### Bộ deck
 
-Từ màn hình chính bấm "Bộ deck" (hoặc mở `#decks`): danh sách deck của bạn, "Tạo deck", "Sửa", "Xoá" (hỏi lại trước khi xoá). Trong trình sửa, lưới lá bài lọc sẵn "Sở hữu: Đã có"; chọn một lá để xem bản in và số bản đang có, Enter (hoặc click) thêm một bản theo bản in đang chọn. Cột deck bên phải liệt kê các dòng (lá, bản in, số bản, `−` / `+`), bộ đếm `N / 30` và luật đầu tiên đang sai (ví dụ `Deck cần đúng 30 lá (đang có 28)`). "Lưu" chỉ bật khi deck đủ đúng 30 lá, mỗi lá tối đa 3 bản (các bản in cộng chung), chỉ lá bạn có. Danh sách giới hạn (lá chỉ được 2, 1 bản hoặc bị cấm) do máy chủ kiểm tra khi lưu: deck vượt giới hạn bị từ chối và lý do hiện ngay dưới nút "Lưu". Thay đổi chưa lưu được giữ làm bản nháp trên trình duyệt; rời trình sửa khi chưa lưu sẽ hỏi "Bỏ thay đổi chưa lưu?".
+Từ màn hình chính bấm "Bộ deck" (hoặc mở `#decks`): danh sách deck của bạn, "Tạo deck", "Sửa", "Xoá" (hỏi lại trước khi xoá). Trong trình sửa, lưới lá bài lọc sẵn "Sở hữu: Đã có"; chọn một lá để xem bản in và số bản đang có, Enter (hoặc click) thêm một bản theo bản in đang chọn. Cột deck bên phải liệt kê các dòng (lá, bản in, số bản, `−` / `+`), bộ đếm `N / 30` và luật đầu tiên đang sai (ví dụ `Deck cần ít nhất 20 lá (đang có 18)`). "Lưu" chỉ bật khi deck có từ 20 đến 30 lá, mỗi lá tối đa 3 bản (các bản in cộng chung), chỉ lá bạn có. Danh sách giới hạn (lá chỉ được 2, 1 bản hoặc bị cấm) do máy chủ kiểm tra khi lưu: deck vượt giới hạn bị từ chối và lý do hiện ngay dưới nút "Lưu". Thay đổi chưa lưu được giữ làm bản nháp trên trình duyệt; rời trình sửa khi chưa lưu sẽ hỏi "Bỏ thay đổi chưa lưu?".
 
 | phím | tác dụng |
 |---|---|

@@ -35,7 +35,7 @@ func TestGoblinKingTextMatchesBehaviour(t *testing.T) {
 // it fights at 9.
 func TestGoblinKingInGame(t *testing.T) {
 	pool, r := loadReal(t)
-	deck := make([]engine.Card, engine.DefaultRuleset().DeckSize)
+	deck := make([]engine.Card, engine.DefaultRuleset().DeckMax)
 	for i := range deck {
 		deck[i] = []engine.Card{pool["goblin_queen"], pool["goblin_king"], pool["goblin_warrior"]}[i%3]
 	}

@@ -43,12 +43,13 @@ func PrintingLabel(style string) string {
 
 // BuildDeck is the one deck rule set, shared by the YAML loader and account decks.
 // Lines expand in order, then by count. Rules, first broken wins: ids in the pool
-// (never tokens), count >= 1, the printing is one the card has, exactly
-// Ruleset.DeckSize cards, then per card (printings added together) not banned and
+// (never tokens), count >= 1, the printing is one the card has, Ruleset.DeckMin to
+// Ruleset.DeckMax cards (RUL-033: 20 to 30), then per card (printings added together) not banned and
 // at most limits.Max(id) copies.
 func BuildDeck(name string, lines []DeckLine, pool map[string]engine.Card, meta map[string]CardMeta, limits Limits) (Deck, error) {
 	d := Deck{Name: name}
-	want := engine.DefaultRuleset().DeckSize
+	rules := engine.DefaultRuleset()
+	want := rules.DeckMax
 	copies := map[string]int{}
 	total := 0
 	for _, l := range lines {
@@ -83,8 +84,11 @@ func BuildDeck(name string, lines []DeckLine, pool map[string]engine.Card, meta 
 		}
 		copies[l.ID] += l.Count
 	}
-	if total != want {
-		return Deck{}, deckErr("Deck cần đúng %d lá (đang có %d)", want, total)
+	if total < rules.DeckMin {
+		return Deck{}, deckErr("Deck cần ít nhất %d lá (đang có %d)", rules.DeckMin, total)
+	}
+	if total > want {
+		return Deck{}, deckErr("Deck tối đa %d lá (đang có %d)", want, total)
 	}
 	for _, l := range lines {
 		limit := limits.Max(l.ID)

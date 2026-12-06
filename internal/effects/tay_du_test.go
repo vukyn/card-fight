@@ -229,7 +229,7 @@ func TestMinorDemonDrawsOnGraveyard(t *testing.T) {
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 3
 	rules.MaxHand = 2
-	rules.DeckSize = 10
+	rules.DeckMin, rules.DeckMax = 10, 10
 	deck := append([]engine.Card{card}, cardsOf(ogre, 9)...)
 	for seed := int64(1); seed < 5000; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{deck, cardsOf(ogre, 10)}, seed, engine.WithEffects(r))

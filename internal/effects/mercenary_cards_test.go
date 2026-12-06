@@ -52,7 +52,7 @@ func mercDuel(t *testing.T, d0, d1 []engine.Card, deckSize, hp int) *engine.Game
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = deckSize
+	rules.DeckMin, rules.DeckMax = deckSize, deckSize
 	rules.StartHP = hp
 	padTo := func(d []engine.Card) []engine.Card {
 		return append(slices.Clone(d), slices.Repeat([]engine.Card{pad}, deckSize-len(d))...)

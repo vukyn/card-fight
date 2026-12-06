@@ -22,8 +22,8 @@ func TestMCPViewCarriesAura(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6}
-	kings := make([]engine.Card, rs.DeckSize)
+	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckMin: 6, DeckMax: 6}
+	kings := make([]engine.Card, rs.DeckMax)
 	for i := range kings {
 		kings[i] = engine.Card{ID: "goblin_king", Name: "Goblin King", Faction: "goblin", ATK: 8, DEF: 6, Effects: []engine.Effect{{Trigger: cards.TriggerOnField, Text: text}}}
 	}

@@ -26,7 +26,7 @@ func benchRemaskMatch(tb testing.TB) *Match {
 		return engine.Card{ID: id, Name: name, Type: engine.CardTypeTrap, Effects: []engine.Effect{{Trigger: "attacked", Text: "x"}}}
 	}
 	rules := engine.DefaultRuleset()
-	rules.StartHand, rules.MaxHand, rules.DeckSize = 7, 9, 14
+	rules.StartHand, rules.MaxHand, rules.DeckMin, rules.DeckMax = 7, 9, 14, 14
 	deck := []engine.Card{
 		monster("elf_archer", "Elf Archer"), monster("wolf_pup", "Wolf Pup"), monster("dark_elf", "Dark Elf"),
 		monster("battle_mage", "Battle Mage"), monster("stone_golem", "Stone Golem"),

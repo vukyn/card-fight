@@ -67,7 +67,7 @@ func weddingDuel(t *testing.T, hand []string, bride string, maxField int) *engin
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = deckSize
+	rules.DeckMin, rules.DeckMax = deckSize, deckSize
 	rules.MaxField = maxField
 	var d0 []engine.Card
 	for _, id := range hand {
