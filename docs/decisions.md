@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-075`
+
+**A script can heal the opponent: `ctx.heal_opponent(n)`; Borrowed Luck ships.** Raised 2026-12-05 out of `CRD-028` (the owner approved Borrowed Luck), built 2026-12-07 when the owner asked for it ("làm efx75"), which is the approval to widen the Lua API.
+
+- **Shape:** a new call rather than a player argument on `ctx.heal`, so no shipped script changes. `EffectAPI.HealOpponent(n)` and `Heal(n)` share one path, `effectAPI.healSeat(p, n)` (`internal/engine/effects.go`): the same hooks, 1-99, the `Ruleset.StartHP` cap, nothing after game over or at 0 HP.
+- **Answers to the open points:** the `heal` event's player is the healed seat (the UI's heal flight and the log line "<seat> hồi N HP (card)" already follow the event's player); that seat's own environment `heal_bonus` (Ancient Forest, `CRD-033`) adds to it and its Khi hồi máu monsters trigger (so Borrowed Luck against a Sylvan Sovereign costs its caster HP). The caster's own `heal_bonus` never applies to it.
+- **Borrowed Luck / Vận May Vay Mượn** (MYT 97, instant, common, faction-less): "Rút 1 lá. Đối thủ hồi 2 HP." `on_cast`: `draw(owner, 1)`, then `heal_opponent(2)`; castable while the caster's deck holds a card. MYT, as the owner set for new mercenaries (2026-12-05). Art 2026-12-07 (`data/cards/art/borrowed_luck.md`).
+- **Guards:** `TestHealOpponent` (`internal/engine`: event, the healed seat's bonus only, cap, read-only hook), `TestHealOpponentSandbox`, `TestBorrowedLuckData`, `TestBorrowedLuckDrawsAndHealsOpponent` (`internal/effects`).
+- **Moved:** `docs/lua-api.md` (v61), `docs/factions/shared.md` (planned row removed), the register, the agent-text golden (owner-approved card), `TestShippedDataLoads` (165).
+
 ## `CRD-033`
 
 **Ancient Forest becomes a real Forest environment.** Raised 2026-12-06 by the owner ("lá bas29 khá yếu so với các lá cùng loại"), closed the same day.

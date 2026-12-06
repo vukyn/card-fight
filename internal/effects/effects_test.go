@@ -102,6 +102,7 @@ type recAPI struct {
 	extraAtErr error // GrantExtraAttackAt's error, when set
 	hp         int   // OwnerHP's answer
 	healed     []int // n per Heal call
+	oppHealed  []int // n per HealOpponent call (EFX-075)
 	maxHP      int   // MaxHP's answer
 	maxField   int   // MaxField's answer
 
@@ -161,6 +162,11 @@ func (a *recAPI) OwnerHP() int { return a.hp }
 
 func (a *recAPI) Heal(n int) int {
 	a.healed = append(a.healed, n)
+	return n
+}
+
+func (a *recAPI) HealOpponent(n int) int {
+	a.oppHealed = append(a.oppHealed, n)
 	return n
 }
 

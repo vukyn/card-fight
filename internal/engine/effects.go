@@ -302,6 +302,11 @@ type EffectAPI interface {
 	// OnKill, OnTurnEnd, OnActivate and OnChoice; in a read-only hook, once the game is over
 	// or at 0 HP it gains nothing and returns 0 (the Lua layer raises in the read-only hooks).
 	Heal(n int) int
+	// HealOpponent raises the owner's opponent's HP by n (1-99) through the same path as Heal
+	// (EFX-075, Borrowed Luck): never above Ruleset.StartHP, the healed seat's own environment
+	// heal_bonus applies, its Khi hồi máu monsters trigger, and the heal event names that seat.
+	// The same hooks as Heal; anywhere else it gains nothing and returns 0.
+	HealOpponent(n int) int
 	// MaxHP is the HP cap, Ruleset.StartHP. It is public, so every hook may read it.
 	MaxHP() int
 	// MaxField is the number of field slots per side, Ruleset.MaxField. It is public, so every
@@ -1722,27 +1727,42 @@ func (a effectAPI) OwnerHP() int {
 }
 
 func (a effectAPI) Heal(n int) int {
+	if !validPlayer(a.owner) {
+		return 0
+	}
+	return a.healSeat(a.owner, n)
+}
+
+func (a effectAPI) HealOpponent(n int) int {
+	if !validPlayer(a.owner) {
+		return 0
+	}
+	return a.healSeat(other(a.owner), n)
+}
+
+// healSeat is the one effect-heal path (Heal, HealOpponent): it heals p by n from a.card.
+func (a effectAPI) healSeat(p PlayerID, n int) int {
 	g := a.g
 	switch a.hook {
 	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookCast, hookSummoned:
 	default:
 		return 0
 	}
-	if n < 1 || n > maxHeal || g.over || !validPlayer(a.owner) || g.hp[a.owner] <= 0 {
+	if n < 1 || n > maxHeal || g.over || g.hp[p] <= 0 {
 		return 0
 	}
-	// CRD-033: the owner's environment may add to every heal (Ancient Forest +1).
-	if env := g.envs[a.owner]; env != nil {
+	// CRD-033: the healed seat's environment may add to every heal (Ancient Forest +1).
+	if env := g.envs[p]; env != nil {
 		n += env.Environment.HealBonus
 	}
-	gained := min(n, g.rules.StartHP-g.hp[a.owner])
+	gained := min(n, g.rules.StartHP-g.hp[p])
 	if gained <= 0 {
 		return 0
 	}
-	g.hp[a.owner] += gained
+	g.hp[p] += gained
 	c := a.card
-	g.emit(Event{Player: a.owner, Type: EvHeal, Card: &c, Amount: gained})
-	g.onHealTriggers(a.owner, gained)
+	g.emit(Event{Player: p, Type: EvHeal, Card: &c, Amount: gained})
+	g.onHealTriggers(p, gained)
 	return gained
 }
 

@@ -183,7 +183,7 @@ should not copy it.
 
 | mechanic | cards |
 | --- | --- |
-| draw / discard-and-draw | Lucky Rummage; Hung King's Offering; Square Rice Cake (+heal); draw 1 for a price: the opponent draws 1 (Shared Fortune), pay 3 HP for 1 or 5 HP for 2, the player picks (Blood Price) (shipped `CRD-029`); planned: the opponent heals 2 (Borrowed Luck, `EFX-075`) |
+| draw / discard-and-draw | Lucky Rummage; Hung King's Offering; Square Rice Cake (+heal); draw 1 for a price: the opponent draws 1 (Shared Fortune), pay 3 HP for 1 or 5 HP for 2, the player picks (Blood Price) (shipped `CRD-029`); the opponent heals 2 (Borrowed Luck, shipped `EFX-075`) |
 | heal | Forest Rain; Peach of Immortality / Bàn Đào |
 | destroy a spell or trap | Gust; every opponent spell or trap for 4 HP: Typhoon (shipped `CRD-029`) |
 | effect damage | Fireball (3, BAS 68); Volcanic Burst (pay 2 HP: 5, MYT 96) (shipped `EFX-088`) |
