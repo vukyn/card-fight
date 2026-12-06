@@ -9,3 +9,8 @@
 20261206-031638: as tay_du_pilgrims vs fairy_tale_forest (Fairy Tale) - lost, turn 15, concede
 20261206-032405: as tay_du_pilgrims vs lac_hong_growth (Lac Hong) - won, turn 20, hp_zero
 20261206-033532: as tay_du_pilgrims vs lac_hong_growth (Lac Hong) - lost, turn 16, concede
+20261207-005108: as tay_du_pilgrims vs goblin (Goblin) - lost, turn 23, concede
+20261207-005948: as tay_du_pilgrims vs dragon (Dragon) - lost, turn 15, concede
+20261207-010526: as tay_du_pilgrims vs knight (Knight) - won, turn 19, concede
+20261207-011349: as tay_du_pilgrims vs forest (Forest) - lost, turn 10, concede
+20261207-011910: as tay_du_pilgrims vs forest (Forest) - won, turn 20, hp_zero

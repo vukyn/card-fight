@@ -1,2 +1,7 @@
 AGAINST FOREST DECKS.
-1. AI Forest: Vine Trap set turn 2, Binding Roots, Gust, mostly ATK 2-3. ATK 5-6 early dominates.
+1. AI Forest g31 (W): T1 Wolf Pup + Ancient Forest, T3 Forest Cleric, then PASSIVE (everything in Defense). Set Vine Trap x2, later Dark Elf (revived from graveyard for 3 HP via Grave Calling), Binding Roots on my best attacker, Lucky Rummage, Forest Rain (+5 with Ancient Forest), Forest Labyrinth (lost 3 HP per End phase, locked my attacks 2 turns), Seed of Life on Wolf Pup. It never attacked into my Taunt Tang except a Pup poking a token.
+2. AI Forest g30 (L): T1 Wolf Pup, T3 Shadow Assassin 5/2 Recall (hits direct, returns to hand), T5 Elf Archer 3/1 (-3 DEF on attack kills Sha/Tang in Defense), T7 Ancient Forest +1/+2, T9 Seed of Life. With my field empty it swings everything (5+4+3 per turn: 30 -> 8 by t9).
+3. A body on turn 2 is essential; ATK 5-6 bodies dominate (their monsters are ATK 2-3, DEF 4-5 with Forest). Wolf Pup respawns, so ignore it and kill Cleric/Archer/Assassin. Do not wait behind a wall when Archer is out: kill Archer on my turn.
+4. Vine Trap cancels an attack and flips the attacker to Defense: probe with a cheap body first. Binding Roots locks one attacker for a turn: keep spare bodies.
+5. Forest Labyrinth: do not panic; keep a full board, build a second finisher, strike the turn it expires.
+6. Flying vs a Taunt-less Forest board = direct damage every turn; the Forest AI has no flying or Taunt answer. Kill the Cleric (heals 2+1).
