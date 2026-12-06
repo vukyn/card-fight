@@ -18,6 +18,7 @@ own machine; never deployed.
 | `TODO.md` | open work by code (`AREA-NNN`); full record of a finished item in `docs/decisions.md` under the same code |
 | `docs/superpowers/` | design specs + plans |
 | `docs/card-design.md` | card design method, checklist, the register of every mechanic (update it when a card list is fixed or a card ships); skill `.claude/skills/card-design` |
+| `docs/card-watchlist.md` | shipped cards suspected weak, dead or stuck in hand, with the evidence from lessons and play, before a `TODO.md` item |
 | `docs/notes/claude-cli-spike.md` | CLI behaviour notes |
 | `docs/frontend-structure.md`, `docs/chakra-v3.md` | UI conventions |
 
