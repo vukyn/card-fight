@@ -370,7 +370,7 @@ func TestPromptRecallPosition(t *testing.T) {
 // TestWorkdirRulesFromRuleset: the prompt's rule numbers come from the match's Ruleset, not
 // fixed text (AGT-007).
 func TestWorkdirRulesFromRuleset(t *testing.T) {
-	rules := engine.Ruleset{StartHP: 25, StartHand: 4, MaxField: 4, DeckSize: 20, MaxHand: 6, SpellSlots: 2,
+	rules := engine.Ruleset{StartHP: 25, StartHand: 4, MaxField: 4, DeckMin: 20, DeckMax: 25, MaxHand: 6, SpellSlots: 2,
 		FirstPlayerDrawsTurn1: true, SummonedCanAttack: false}
 	deck := testDeck()[:20]
 	g, err := engine.New(rules, [2][]engine.Card{deck, deck}, 1)
@@ -393,7 +393,7 @@ func TestWorkdirRulesFromRuleset(t *testing.T) {
 	}
 	md := string(b)
 	for _, s := range []string{
-		"Starting HP **25**", "Deck: 20 cards", "each player draws **4** cards", "more than **6** cards", "the hand holds 6",
+		"Starting HP **25**", "Deck: 20 to 25 cards", "each player draws **4** cards", "more than **6** cards", "the hand holds 6",
 		"exactly **4** fixed slots (slot ids 0, 1, 2, 3)", "**2 Spell/Trap slots**", "At most 6 cards in hand",
 		"**The first player also draws in turn 1.**", "**A card just summoned cannot attack in that turn**",
 	} {
@@ -401,7 +401,7 @@ func TestWorkdirRulesFromRuleset(t *testing.T) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}
 	}
-	for _, s := range []string{"Deck: 30 cards", "exactly **3** fixed slots", "**3 Spell/Trap slots**", "more than **5**", "The first player does not draw in turn 1", "can attack right away"} {
+	for _, s := range []string{"Deck: 20 to 30 cards", "exactly **3** fixed slots", "**3 Spell/Trap slots**", "more than **5**", "The first player does not draw in turn 1", "can attack right away"} {
 		if strings.Contains(md, s) {
 			t.Errorf("CLAUDE.md still states the fixed rule %q", s)
 		}

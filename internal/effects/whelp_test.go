@@ -46,7 +46,7 @@ func counterGame(t *testing.T, r *Runner, d0 []engine.Card, startHand int, moves
 	t.Helper()
 	rules := engine.DefaultRuleset()
 	rules.StartHand = startHand
-	rules.DeckSize = len(d0)
+	rules.DeckMin, rules.DeckMax = len(d0), len(d0)
 	rules.MaxHand = 10
 	victims := make([]engine.Card, len(d0))
 	for i := range victims {

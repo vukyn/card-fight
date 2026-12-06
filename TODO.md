@@ -250,7 +250,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-030` | open | Hand traps: a card activated from the hand on the opponent's turn to answer a chain (Yu-Gi-Oh's Ash Blossom / Effect Veiler role); rule not decided |
 | `RUL-031` | done | Special Summon a monster from the hand onto the opponent's field by sacrificing the opponent's monsters (`summon_opp: {sacrifice: N}`, `special_only`), closed 2026-12-06: no summon used, no summon trap, their Xuống mộ fire, the summoner picks the stance; River Serpent / Molten Giant still need `EFX-076` / `EFX-077` |
 | `RUL-032` | done | Every draw from an empty deck loses, an effect's too (owner, 2026-12-05): a partial draw draws what is left then loses, the first player to draw from an empty deck loses; closed 2026-12-06 |
-| `RUL-033` | open | A deck holds 20 to 30 cards (owner), not exactly 30, so a thin deck finds its key cards sooner |
+| `RUL-033` | done | A deck holds 20 to 30 cards (owner), each seat its own size, closed 2026-12-07: `Ruleset.DeckMin` / `DeckMax` checked by `engine.New` and `cards.BuildDeck`; the shipped decks stay 30 until `CRD-035` |
 
 ## Done
 
@@ -372,14 +372,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-05 out of `CRD-028` for Omen Comet / Sao Chổi Điềm Dữ (then it is Special Summoned to its owner's field, and the opponent gets a Mảnh Sao 6/2 token: `summon_token(player, …)` already does that part). `destroy_all_monsters` destroys; a sacrifice fires Xuống mộ and no Bị phá.
       → `internal/effects/`, `docs/lua-api.md`.
 
-- [ ] `RUL-033` **A deck must hold exactly 30 cards; the owner wants 20 to 30.**
-      Raised 2026-12-07 by the owner ("giới hạn của card trong deck sẽ là 20-30 lá, mục tiêu là deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê"). Nothing built.
-      **Today:** `engine.New` refuses a deck whose size is not `Ruleset.DeckSize` (30, `internal/engine/game.go`); `cards.BuildDeck` checks the same number ("Deck cần đúng 30 lá", `internal/cards/deck.go`); the account deck builder and `Resolve` go through `BuildDeck`.
-      **Owner decision:** 20 minimum, 30 maximum; `cards.MaxCopies` (3) and the limit list stay. Each seat picks its own size (owner, 2026-12-07: "2 bên thoải mái xài deck miễn số lá trong khoảng cho phép"), so the engine checks each deck against the range, not one `DeckSize` for both.
-      ⚠️ **A thin deck decks out sooner.** `StartHand` 4 + one draw per own turn empties a 20-card deck after about 16 of its owner's turns (30 cards: 26), and since `RUL-032` an effect draw from an empty deck loses too: Heaven's Bounty (`CRD-029`) and the planned mill cards (`CRD-028`) get stronger against thin decks, and recycling to the deck (`CRD-034`) gets more valuable. Weigh this before fixing the minimum.
-      **Open:** the agent's deck tools and prompt ("Your deck", `my_decklist`) and the deck builder UI counter (`deckProblem`); `docs/HowToPlay.md` + `HowToPlayDialog`; the starter / shipped decks (`CRD-035`).
-      → `internal/engine/game.go`, `internal/engine/types.go` (`Ruleset`), `internal/cards/deck.go`, `ui/src/utils/deckRules.ts`, `docs/HowToPlay.md`.
-
 - [ ] `EFX-080` **Nothing negates a monster's effects and keywords for a while.**
       Raised 2026-12-05 out of `CRD-028`. Sealing Rune negates one activation; no card turns a face-up monster's effects off. Royal Edict / Chiếu Chỉ: every face-up monster of the opponent until the end of the turn (and the opponent takes no damage this turn). Silencing Seal / Ấn Phong Ấn: every face-up monster on both fields while it stands (pay 4 HP, 3 turns).
       **Owner decision** (2026-12-05): the negation also turns off keywords (Khiêu khích, Bay, Bất tử, Thu hồi, Tự huỷ …), not only effect lines. **Open:** whether auras already granted to others stop, the view field and pill, the agent prompt.
@@ -432,7 +424,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `docs/card-watchlist.md`, `docs/card-design.md`, `docs/factions/*.md`.
 
 - [ ] `CRD-035` **The shipped decks are built for exactly 30 cards with many mercenaries.**
-      Raised 2026-12-07 by the owner with `RUL-033`: "build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê". **Needs `RUL-033` first.**
+      Raised 2026-12-07 by the owner with `RUL-033`: "build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê". `RUL-033` shipped 2026-12-07, so the decks may now hold 20-30 cards.
       **To do:** rebuild the 13 shipped decks (`data/decks/*.yaml`) thinner, each core card at 2-3 copies, few faction-less cards; keep one deck per play style. Watch the cards in `docs/card-watchlist.md` while cutting (brick cards are the first to go). Then measure: the `CRD-030` plan (about 10 games, one pilot) applies to each changed deck.
       → `data/decks/*.yaml`, `internal/cards` (deck pins), `docs/factions/*.md` (deck lists).
 

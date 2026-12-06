@@ -302,6 +302,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Series filter:** `CatalogFilter.series` (`all` or a code; a token has no series, so a pick hides tokens), `catalogSeries(cards)`, a `Series` select before `Phe` in the catalog and the deck builder. The `Phe` filter already existed (with `Không phe (đánh thuê)`).
 - **Guards:** the shipped-data pins in `internal/cards` and `internal/effects` (numbers updated), `catalog.test.ts` (series filter), the `CardsPage` `SeriesFilter` story.
 
+## `RUL-033`
+
+**A deck holds 20 to 30 cards.** Raised 2026-12-07 by the owner ("giới hạn của card trong deck sẽ là 20-30 lá, mục tiêu là deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê"), closed the same day. Spec: `docs/superpowers/specs/2026-12-07-deck-size-range-design.md`.
+
+- **Owner decisions.** 20 minimum, 30 maximum; `cards.MaxCopies` (3) and the limit list stay; each seat picks its own size ("2 bên thoải mái xài deck miễn số lá trong khoảng cho phép"). The engine checks the range too (refused: only `BuildDeck` checking the minimum, which would let code start a 5-card game). The deck builder counter keeps `N / 30`.
+- **Built.** `Ruleset.DeckSize` became `DeckMin` (20) and `DeckMax` (30) (json `deck_min`, `deck_max`); `engine.New` refuses each deck outside the range ("player %d deck has %d cards, want 20-30"). `cards.BuildDeck`: `Deck cần ít nhất 20 lá (đang có N)` / `Deck tối đa 30 lá (đang có N)`; account decks (save, `Resolve`) and the YAML loader go through it. UI `deckRules.ts` `DECK_MIN` / `DECK_MAX` with the same two messages, `+` stops at 30, the counter is bright from 20 to 30. The agent prompt says "Deck: 20 to 30 cards, each player picks its own size (`my_decklist` gives yours)".
+- **Not done.** The shipped decks stay 30 cards (legal) until `CRD-035`. ⚠️ A thin deck decks out sooner: about 16 of its owner's turns at 20 cards (26 at 30), and since `RUL-032` an effect draw from an empty deck loses too; unmeasured in play.
+- **Moved.** Test fixtures that set `DeckSize = n` set both bounds to n (mechanical); messages in `internal/cards`, `internal/decks`, `internal/server` and `deckRules.test.ts` tests; `docs/HowToPlay.md` + `HowToPlayDialog`, `README.md`, `CLAUDE.md`, `docs/TECHNICAL_OVERVIEW.md`.
+- **Guards.** `TestNewDeckSizeRange`, `TestBuildDeckSizeRange`, `TestBuildDeckMessages`, `TestLoadDeckWrongSize`, `TestRuleErrors`, `TestMyDecksErrors`, `TestWorkdirRulesFromRuleset`, `deckRules.test.ts` "accepts 20 to 30 cards (RUL-033)".
+
 ## `RUL-032`
 
 **Every draw from an empty deck loses, an effect's too, not only the Draw phase draw.** Raised 2026-12-05 by the owner ("thêm luật cho thua") with the deck-out cards of `CRD-028`, closed 2026-12-06.

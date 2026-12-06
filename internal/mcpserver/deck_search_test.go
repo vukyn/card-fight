@@ -23,7 +23,7 @@ func TestDeckSearchStepNoLeak(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	size := engine.DefaultRuleset().DeckSize
+	size := engine.DefaultRuleset().DeckMax
 	human := append(slices.Repeat([]engine.Card{pool["cao_lo"]}, size/2), slices.Repeat([]engine.Card{pool["divine_crossbow"]}, size-size/2)...)
 	bruisers := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, size)
 	for seed := int64(1); seed < 500; seed++ {

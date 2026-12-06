@@ -34,6 +34,24 @@ func TestBuildDeckLegalKeepsOrder(t *testing.T) {
 	}
 }
 
+// TestBuildDeckSizeRange (RUL-033): 20 to 30 cards build.
+func TestBuildDeckSizeRange(t *testing.T) {
+	pool, meta := tenCards()
+	for _, lines := range [][]DeckLine{
+		append(legalLines()[:6:6], DeckLine{ID: "c6", Count: 2}),
+		legalLines()[:9],
+		legalLines(),
+	} {
+		d, err := BuildDeck("D", lines, pool, meta, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := len(d.Cards); n < 20 || n > 30 {
+			t.Fatalf("len %d", n)
+		}
+	}
+}
+
 func TestBuildDeckMessages(t *testing.T) {
 	pool, meta := tenCards()
 	with := func(f func([]DeckLine) []DeckLine) []DeckLine { return f(legalLines()) }
@@ -43,8 +61,9 @@ func TestBuildDeckMessages(t *testing.T) {
 		limits Limits
 		want   string
 	}{
-		{"size", legalLines()[:9], nil, "Deck cần đúng 30 lá (đang có 27)"},
-		{"size 28", with(func(l []DeckLine) []DeckLine { l[9].Count = 1; return l }), nil, "Deck cần đúng 30 lá (đang có 28)"},
+		{"size 18", legalLines()[:6], nil, "Deck cần ít nhất 20 lá (đang có 18)"},
+		{"size 19", with(func(l []DeckLine) []DeckLine { l = l[:7]; l[6].Count = 1; return l }), nil, "Deck cần ít nhất 20 lá (đang có 19)"},
+		{"size 31", append(legalLines(), DeckLine{ID: "c0", Count: 1}), nil, "Deck tối đa 30 lá (đang có 31)"},
 		{"four copies across printings", with(func(l []DeckLine) []DeckLine {
 			l[0].Count = 2
 			l[9].Count = 2
@@ -55,8 +74,8 @@ func TestBuildDeckMessages(t *testing.T) {
 		{"unknown printing", with(func(l []DeckLine) []DeckLine { l[0].Printing = "manga"; return l }), nil, "c0 không có bản in Manga"},
 		{"unknown id", append(legalLines(), DeckLine{ID: "ghost", Count: 1}), nil, "Lá không tồn tại: ghost"},
 		{"token id", append(legalLines(), DeckLine{ID: "slime_token", Count: 1}), nil, "Lá không tồn tại: slime_token"},
-		{"huge count", append(legalLines(), DeckLine{ID: "c0", Count: 1_000_000_000}), nil, "Deck cần đúng 30 lá (đang có 1000000030)"},
-		{"count overflow", append(legalLines(), DeckLine{ID: "c0", Count: math.MaxInt}), nil, fmt.Sprintf("Deck cần đúng 30 lá (đang có %d)", math.MaxInt)},
+		{"huge count", append(legalLines(), DeckLine{ID: "c0", Count: 1_000_000_000}), nil, "Deck tối đa 30 lá (đang có 1000000030)"},
+		{"count overflow", append(legalLines(), DeckLine{ID: "c0", Count: math.MaxInt}), nil, fmt.Sprintf("Deck tối đa 30 lá (đang có %d)", math.MaxInt)},
 		{"count zero", with(func(l []DeckLine) []DeckLine { l[0].Count = 0; return l }), nil, "c0: số lượng phải ≥ 1"},
 	}
 	for _, tc := range cases {

@@ -33,7 +33,7 @@ func spellDuelDeck(t *testing.T, d0, d1 []engine.Card, deckSize int) *engine.Gam
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = deckSize
+	rules.DeckMin, rules.DeckMax = deckSize, deckSize
 	padTo := func(d []engine.Card) []engine.Card {
 		return append(slices.Clone(d), slices.Repeat([]engine.Card{pad}, deckSize-len(d))...)
 	}

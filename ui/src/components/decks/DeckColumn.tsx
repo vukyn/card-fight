@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { Box, Button, chakra, Flex, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, DeckCard } from "@/types";
-import { DECK_SIZE, PRINTING_LABEL } from "@/utils";
+import { DECK_MAX, DECK_MIN, PRINTING_LABEL } from "@/utils";
 
 export interface DeckColumnProps {
 	name: string;
@@ -51,8 +51,8 @@ export function DeckColumn({ name, onNameChange, nameRef, lines, cards, addBlock
 				<Input id="deck-name" ref={nameRef} size="sm" maxLength={40} value={name} placeholder="Tên deck  (N)" onChange={(event) => onNameChange(event.target.value)} />
 			</Stack>
 			<HStack justify="space-between">
-				<Text data-deck-count fontSize="lg" fontWeight="800" color={size === DECK_SIZE ? "panel.fg" : "panel.muted"}>
-					{size} / {DECK_SIZE}
+				<Text data-deck-count fontSize="lg" fontWeight="800" color={size >= DECK_MIN && size <= DECK_MAX ? "panel.fg" : "panel.muted"}>
+					{size} / {DECK_MAX}
 				</Text>
 				<Button size="sm" onClick={onSave} disabled={problem !== undefined || saving} bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} data-native-keys>
 					Lưu

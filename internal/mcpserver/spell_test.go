@@ -32,7 +32,7 @@ func TestLuckyRummagePrivateNoLeak(t *testing.T) {
 	for i := 1; i <= 9; i++ {
 		deck = append(deck, engine.Card{ID: fmt.Sprintf("zqsecret%d", i), Name: fmt.Sprintf("Zqname%d", i), ATK: 1, DEF: 1})
 	}
-	rs.DeckSize = len(deck)
+	rs.DeckMin, rs.DeckMax = len(deck), len(deck)
 	agentDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(deck))
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{deck, agentDeck}, seed, engine.WithEffects(runner))
@@ -99,7 +99,7 @@ func TestLuckyRummageAgentCastsThroughMCP(t *testing.T) {
 	for i := 1; i <= 9; i++ {
 		agentDeck = append(agentDeck, engine.Card{ID: fmt.Sprintf("zqsecret%d", i), Name: fmt.Sprintf("Zqname%d", i), ATK: 1, DEF: 1})
 	}
-	rs.DeckSize = len(agentDeck)
+	rs.DeckMin, rs.DeckMax = len(agentDeck), len(agentDeck)
 	humanDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(agentDeck))
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{humanDeck, agentDeck}, seed, engine.WithEffects(runner))
@@ -174,7 +174,7 @@ func agentFieldSpellGame(t *testing.T, ids ...string) *engine.Game {
 	for len(agentDeck) < 14 {
 		agentDeck = append(agentDeck, engine.Card{ID: "twig", Name: "Twig", ATK: 1, DEF: 1})
 	}
-	rs.DeckSize = len(agentDeck)
+	rs.DeckMin, rs.DeckMax = len(agentDeck), len(agentDeck)
 	humanDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(agentDeck))
 	for seed := int64(1); seed < 5000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{humanDeck, agentDeck}, seed, engine.WithEffects(runner))

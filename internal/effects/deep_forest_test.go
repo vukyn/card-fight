@@ -164,7 +164,7 @@ func forestDuel(t *testing.T, hand, deck []string, startHP int, ok func(g *engin
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = deckSize
+	rules.DeckMin, rules.DeckMax = deckSize, deckSize
 	if startHP > 0 {
 		rules.StartHP = startHP
 	}

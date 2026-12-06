@@ -32,7 +32,7 @@ func TestFortuneReadingAgentCastsThroughMCP(t *testing.T) {
 	for i := 1; i <= 9; i++ {
 		agentDeck = append(agentDeck, engine.Card{ID: fmt.Sprintf("zqsecret%d", i), Name: fmt.Sprintf("Zqname%d", i), ATK: 1, DEF: 1})
 	}
-	rs.DeckSize = len(agentDeck)
+	rs.DeckMin, rs.DeckMax = len(agentDeck), len(agentDeck)
 	humanDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(agentDeck))
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{humanDeck, agentDeck}, seed, engine.WithEffects(runner))
@@ -107,7 +107,7 @@ func TestSearchHandIdxHiddenFromAgent(t *testing.T) {
 	for i := 1; i <= 9; i++ {
 		humanDeck = append(humanDeck, engine.Card{ID: fmt.Sprintf("hcard%d", i), Name: fmt.Sprintf("Hname%d", i), ATK: 1, DEF: 1})
 	}
-	rs.DeckSize = len(humanDeck)
+	rs.DeckMin, rs.DeckMax = len(humanDeck), len(humanDeck)
 	agentDeck := slices.Repeat([]engine.Card{{ID: "bruiser", Name: "Bruiser", ATK: 9, DEF: 9}}, len(humanDeck))
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rs, [2][]engine.Card{humanDeck, agentDeck}, seed, engine.WithEffects(runner))

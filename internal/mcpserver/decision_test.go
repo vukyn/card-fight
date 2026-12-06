@@ -30,11 +30,11 @@ func slimeDecks(t *testing.T, slimeSeat engine.PlayerID, agentFirst bool) (*matc
 	if err != nil {
 		t.Fatal(err)
 	}
-	rs := engine.Ruleset{StartHP: 30, StartHand: 2, MaxField: 3, DeckSize: 8, MaxHand: 5, SummonedCanAttack: true}
+	rs := engine.Ruleset{StartHP: 30, StartHand: 2, MaxField: 3, DeckMin: 8, DeckMax: 8, MaxHand: 5, SummonedCanAttack: true}
 	var decks [2][]engine.Card
 	for p := range 2 {
 		prefix := map[int]string{0: "HumanSecret", 1: "AgentCard"}[p]
-		decks[p] = make([]engine.Card, rs.DeckSize)
+		decks[p] = make([]engine.Card, rs.DeckMax)
 		for i := range decks[p] {
 			c := engine.Card{ID: "ogre", Name: fmt.Sprintf("%s%02d", prefix, i), ATK: 5, DEF: 5, Printing: "foil"}
 			if engine.PlayerID(p) == slimeSeat {
@@ -264,17 +264,17 @@ func queenGame(t *testing.T) (*match.Match, *mcp.ClientSession) {
 	dealt := []string{"goblin_scout", "goblin_queen", "goblin_warrior", "goblin_king"}
 	rs := engine.DefaultRuleset()
 	rs.StartHand = len(dealt)
-	rs.DeckSize = len(dealt) + 3
+	rs.DeckMin, rs.DeckMax = len(dealt)+3, len(dealt)+3
 	rs.MaxHand = 10
 	ogre := engine.Card{ID: "ogre", Name: "Ogre", ATK: 5, DEF: 5, Printing: "foil"}
 	var deck, other []engine.Card
 	for _, id := range dealt {
 		deck = append(deck, pool[id])
 	}
-	for len(deck) < rs.DeckSize {
+	for len(deck) < rs.DeckMax {
 		deck = append(deck, ogre)
 	}
-	for range rs.DeckSize {
+	for range rs.DeckMax {
 		other = append(other, ogre)
 	}
 	want := slices.Sorted(slices.Values(dealt))

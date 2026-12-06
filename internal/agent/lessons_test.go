@@ -194,7 +194,7 @@ func TestLessonsReadMissing(t *testing.T) {
 
 func newShortMatch(t *testing.T, id string) *match.Match {
 	t.Helper()
-	rules := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
+	rules := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckMin: 5, DeckMax: 5}
 	deck := testDeck()[:5]
 	g, err := engine.New(rules, [2][]engine.Card{deck, deck}, 1)
 	if err != nil {

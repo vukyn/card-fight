@@ -22,13 +22,13 @@ func TestEffectDrawHiddenFromOpponentMCP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckSize: 6}
+	rs := engine.Ruleset{StartHP: 30, StartHand: 1, MaxField: 3, DeckMin: 6, DeckMax: 6}
 	// Plain names: JSON escapes "<" and ">", which would hide a leak from strings.Contains.
-	human := make([]engine.Card, rs.DeckSize)
+	human := make([]engine.Card, rs.DeckMax)
 	for i := range human {
 		human[i] = engine.Card{ID: "goblin_scout", Name: fmt.Sprintf("HumanSecret%02d", i), ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: "graveyard", Text: text}}}
 	}
-	agentDeck := namedDeck(rs.DeckSize, "Agent%02d", "a")
+	agentDeck := namedDeck(rs.DeckMax, "Agent%02d", "a")
 	m, cs, _ := setupGame(t, rs, [2][]engine.Card{human, agentDeck}, true, engine.WithEffects(runner))
 
 	play := func(id string) string {

@@ -36,7 +36,7 @@ func TestPrivateOfferDropsWhenFieldFilledMeanwhile(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			rules := engine.DefaultRuleset()
 			rules.MaxField = 1
-			deck := make([]engine.Card, rules.DeckSize)
+			deck := make([]engine.Card, rules.DeckMax)
 			for i := range deck {
 				deck[i] = pool[c.fill]
 			}

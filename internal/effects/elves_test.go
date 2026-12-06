@@ -21,7 +21,7 @@ func elfGame(t *testing.T, r *Runner, d0, d1 []engine.Card, startHP int, moves f
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 5
 	rules.StartHP = startHP
-	rules.DeckSize = len(d0)
+	rules.DeckMin, rules.DeckMax = len(d0), len(d0)
 	rules.MaxHand = 10
 	for seed := int64(1); seed < 20000; seed++ {
 		g, err := engine.New(rules, [2][]engine.Card{d0, d1}, seed, engine.WithEffects(r))

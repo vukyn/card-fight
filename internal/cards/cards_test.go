@@ -63,7 +63,7 @@ func TestLoadDeckUnknownCard(t *testing.T) {
 
 func TestLoadDeckWrongSize(t *testing.T) {
 	err := decksFrom(t, "size.yaml")
-	if err == nil || !strings.Contains(err.Error(), "Deck cần đúng 30 lá") {
+	if err == nil || !strings.Contains(err.Error(), "Deck cần ít nhất 20 lá") {
 		t.Fatalf("err=%v", err)
 	}
 }

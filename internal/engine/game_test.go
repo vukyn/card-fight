@@ -48,10 +48,22 @@ func TestNewSameSeedSameGame(t *testing.T) {
 	}
 }
 
-func TestNewRejectsWrongDeckSize(t *testing.T) {
-	_, err := New(DefaultRuleset(), [2][]Card{deckOf(29, 1, 1), deckOf(30, 1, 1)}, 1)
-	if !errors.Is(err, ErrBadDeck) {
-		t.Fatalf("err=%v", err)
+// TestNewDeckSizeRange (RUL-033): each seat's deck holds DeckMin (20) to DeckMax (30) cards; the
+// two seats may differ.
+func TestNewDeckSizeRange(t *testing.T) {
+	r := DefaultRuleset()
+	if r.DeckMin != 20 || r.DeckMax != 30 {
+		t.Fatalf("ruleset deck range %d-%d", r.DeckMin, r.DeckMax)
+	}
+	for _, n := range [][2]int{{20, 30}, {30, 20}, {20, 20}, {25, 30}} {
+		if _, err := New(r, [2][]Card{deckOf(n[0], 1, 1), deckOf(n[1], 1, 1)}, 1); err != nil {
+			t.Fatalf("decks %v: %v", n, err)
+		}
+	}
+	for _, n := range [][2]int{{19, 30}, {30, 31}, {0, 20}} {
+		if _, err := New(r, [2][]Card{deckOf(n[0], 1, 1), deckOf(n[1], 1, 1)}, 1); !errors.Is(err, ErrBadDeck) {
+			t.Fatalf("decks %v: err=%v", n, err)
+		}
 	}
 }
 
@@ -63,7 +75,7 @@ func TestNewRejectsStatOutOfRange(t *testing.T) {
 }
 
 func TestNewHonorsRuleset(t *testing.T) {
-	r := Ruleset{StartHP: 1, StartHand: 2, MaxField: 3, DeckSize: 5}
+	r := Ruleset{StartHP: 1, StartHand: 2, MaxField: 3, DeckMin: 5, DeckMax: 5}
 	g, err := New(r, [2][]Card{deckOf(5, 1, 1), deckOf(5, 1, 1)}, 3)
 	if err != nil {
 		t.Fatal(err)

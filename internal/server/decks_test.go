@@ -215,7 +215,7 @@ func TestMyDecksErrors(t *testing.T) {
 		{"duplicate name", legalDeckJSON(" Goblin "), http.StatusConflict, "Tên deck đã có"},
 		{"blank name", legalDeckJSON("  "), http.StatusBadRequest, "Tên deck 1–40 ký tự"},
 		{"long name", legalDeckJSON(strings.Repeat("a", 41)), http.StatusBadRequest, "Tên deck 1–40 ký tự"},
-		{"short deck", `{"name":"Short","cards":[{"card_id":"m0","printing":"normal","count":3}]}`, http.StatusBadRequest, "Deck cần đúng 30 lá (đang có 3)"},
+		{"short deck", `{"name":"Short","cards":[{"card_id":"m0","printing":"normal","count":3}]}`, http.StatusBadRequest, "Deck cần ít nhất 20 lá (đang có 3)"},
 		{"not owned", strings.Replace(legalDeckJSON("Foil"), `"m0","printing":"normal"`, `"m0","printing":"foil"`, 1),
 			http.StatusBadRequest, "Mine 0 (Foil): bạn chỉ có 0 bản"},
 		{"unknown field", `{"name":"X","cards":[],"extra":1}`, http.StatusBadRequest, "bad json"},

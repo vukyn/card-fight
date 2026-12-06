@@ -43,7 +43,7 @@ func TestPlayGuardedRefusesAndChangesNothing(t *testing.T) {
 }
 
 func smallRules() engine.Ruleset {
-	return engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: 5}
+	return engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckMin: 5, DeckMax: 5}
 }
 
 func smallDeck() []engine.Card {

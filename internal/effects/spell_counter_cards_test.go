@@ -95,7 +95,7 @@ func counterDuel(t *testing.T, startHP int, d0, d1 []engine.Card, ok func(g *eng
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = deckSize
+	rules.DeckMin, rules.DeckMax = deckSize, deckSize
 	if startHP > 0 {
 		rules.StartHP = startHP
 	}
@@ -369,7 +369,7 @@ func counterDuelDeck(t *testing.T, d0, d1 []engine.Card, deckCard engine.Card) *
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = deckSize
+	rules.DeckMin, rules.DeckMax = deckSize, deckSize
 	full := func(d []engine.Card, extra ...engine.Card) []engine.Card {
 		out := append(slices.Clone(d), extra...)
 		return append(out, slices.Repeat([]engine.Card{pad}, deckSize-len(out))...)

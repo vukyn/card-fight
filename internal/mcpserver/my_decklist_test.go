@@ -41,8 +41,8 @@ func TestMyDecklist(t *testing.T) {
 		{ID: "ant", Name: "Ant", ATK: 5, DEF: 1},
 		{ID: "moth", Name: "Moth", ATK: 5, DEF: 1},
 	}
-	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckSize: len(agent)}
-	m, cs, _ := setupGame(t, rs, [2][]engine.Card{namedDeck(rs.DeckSize, "SECRETx%03d", "s"), agent}, true)
+	rs := engine.Ruleset{StartHP: 1, StartHand: 1, MaxField: 3, DeckMin: len(agent), DeckMax: len(agent)}
+	m, cs, _ := setupGame(t, rs, [2][]engine.Card{namedDeck(rs.DeckMax, "SECRETx%03d", "s"), agent}, true)
 	r := callDecklist(t, func() (string, bool) { return call(t, cs, "my_decklist", map[string]any{}) })
 	wantStart := []match.DeckLine{{Count: 2, ID: "ant", Name: "Ant"}, {Count: 1, ID: "bear", Name: "Bear"}, {Count: 1, ID: "moth", Name: "Moth"}, {Count: 1, ID: "zed", Name: "Zed Wolf"}}
 	if !slices.Equal(r.Start, wantStart) || r.StartTotal != 5 {

@@ -8,8 +8,11 @@ import { PRINTING_LABEL } from "./cardLabels";
  * The server stays the authority: its 400 message is what a refused save shows.
  */
 
-/** Cards in a deck (`Ruleset.DeckSize`). */
-export const DECK_SIZE = 30;
+/** Fewest cards in a deck (`Ruleset.DeckMin`, RUL-033). */
+export const DECK_MIN = 20;
+
+/** Most cards in a deck (`Ruleset.DeckMax`, RUL-033); the counter reads `N / DECK_MAX`. */
+export const DECK_MAX = 30;
 
 /**
  * Copies of one card, printings added together. The server lowers it per card from
@@ -63,7 +66,8 @@ export function deckProblem(lines: DeckCard[], ctx: DeckRuleContext): string | u
 		if (!card.printings.some((printing) => printing.style === line.printing)) return `${card.name} không có bản in ${PRINTING_LABEL[line.printing] ?? line.printing}`;
 	}
 	const size = deckSize(lines);
-	if (size !== DECK_SIZE) return `Deck cần đúng ${DECK_SIZE} lá (đang có ${size})`;
+	if (size < DECK_MIN) return `Deck cần ít nhất ${DECK_MIN} lá (đang có ${size})`;
+	if (size > DECK_MAX) return `Deck tối đa ${DECK_MAX} lá (đang có ${size})`;
 	for (const line of lines) {
 		const name = ctx.cards[line.card_id].name;
 		const limit = limitOf(ctx, line.card_id);
@@ -81,7 +85,7 @@ export function deckProblem(lines: DeckCard[], ctx: DeckRuleContext): string | u
 export function addBlock(lines: DeckCard[], id: string, printing: PrintingStyle, ctx: DeckRuleContext): string | undefined {
 	const card = deckCard(ctx, id);
 	if (!card) return `Lá không tồn tại: ${id}`;
-	if (deckSize(lines) >= DECK_SIZE) return `Deck đã đủ ${DECK_SIZE} lá`;
+	if (deckSize(lines) >= DECK_MAX) return `Deck đã đủ ${DECK_MAX} lá`;
 	const limit = limitOf(ctx, id);
 	if (limit === 0) return `${card.name} bị cấm`;
 	if (copiesOf(lines, id) >= limit) return `${card.name}: tối đa ${limit} bản`;

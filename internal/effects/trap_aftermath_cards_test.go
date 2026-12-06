@@ -161,7 +161,7 @@ func TestBrickWallHandAndDeckSources(t *testing.T) {
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 9
 	rules.MaxHand = 12
-	rules.DeckSize = 14
+	rules.DeckMin, rules.DeckMax = 14, 14
 	base := append(shipped(t, "brick_wall", "bulwark", "brick_house_pig", "brick_house_pig"), slices.Repeat([]engine.Card{pad}, 10)...)
 	var g *engine.Game
 	for seed := int64(1); seed < 5000 && g == nil; seed++ {

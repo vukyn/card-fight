@@ -488,7 +488,7 @@ func writeScript(t *testing.T, name, src string) string {
 var probe = engine.Card{ID: "probe", Name: "Probe", ATK: 2, DEF: 1, Effects: []engine.Effect{{Trigger: cards.TriggerDestroyed}}}
 
 func deckOf(c engine.Card) []engine.Card {
-	d := make([]engine.Card, engine.DefaultRuleset().DeckSize)
+	d := make([]engine.Card, engine.DefaultRuleset().DeckMax)
 	for i := range d {
 		d[i] = c
 	}

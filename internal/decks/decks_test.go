@@ -278,10 +278,10 @@ func TestRuleErrors(t *testing.T) {
 	ctx := context.Background()
 	alice := f.user(t, "alice")
 	// Owns nothing: a rule error still wins over ownership.
-	lines := legalLines()
-	lines[0].Count = 2
+	lines := legalLines()[:6]
+	lines[0].Count = 1
 	_, err := f.svc.Create(ctx, alice, "Short", lines)
-	if msg := deckMsg(t, err); msg != "Deck cần đúng 30 lá (đang có 29)" {
+	if msg := deckMsg(t, err); msg != "Deck cần ít nhất 20 lá (đang có 16)" {
 		t.Fatalf("msg = %q", msg)
 	}
 	_, err = f.svc.Create(ctx, alice, "Bad", []Line{{CardID: "nope", Count: 30}})

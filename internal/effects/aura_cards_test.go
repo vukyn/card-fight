@@ -18,7 +18,7 @@ func auraGame(t *testing.T, r *Runner, d0 []engine.Card, moves func(p *play)) *e
 	t.Helper()
 	rules := engine.DefaultRuleset()
 	rules.StartHand = 5
-	rules.DeckSize = len(d0)
+	rules.DeckMin, rules.DeckMax = len(d0), len(d0)
 	rules.MaxHand = 10
 	rules.MaxField = 5
 	for seed := int64(1); seed < 20000; seed++ {
