@@ -112,7 +112,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-084` | open | Mill the top N cards of the opponent's deck (Bookworm, Hungry Ghost, Whirlpool, Bottomless Well) |
 | `EFX-085` | open | Summon limits by faction while a continuous spell stands, with a purge when it lands (Law of One, Single Banner) |
 | `EFX-086` | open | A trap trigger on the opponent's draw or search effect (Bottomless Well) |
-| `EFX-087` | open | Discard the whole hand by an effect and draw that many, both players (Clean Slate) |
+| `EFX-087` | done | `ctx.discard_hand(player)` (Lua API v62) empties a hand into the graveyard; Clean Slate ships (MYT 98: both discard, each redraws as many, max 5), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-088` | done | `ctx.damage` in an instant spell's `on_cast` (Lua API v60), closed 2026-12-07; Fireball ships as BAS 68, Volcanic Burst (pay 2 HP as a cost) as MYT 96 |
 | `EFX-089` | open | A trigger on the opponent taking effect damage (Nightmare Room: +1 more) |
 | `EFX-090` | open | Turn the opponent's heals into HP loss while a card stands (Bitter Fruit) |
@@ -400,10 +400,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-086` **No trap fires on the opponent drawing or searching by an effect.**
       Raised 2026-12-05 out of `CRD-028` for Bottomless Well / Giếng Không Đáy (the opponent mills 3). `opp_effect` fires on any activation, without its kind.
       → `internal/engine/`, `docs/lua-api.md`.
-
-- [ ] `EFX-087` **No effect discards a whole hand.**
-      Raised 2026-12-05 out of `CRD-028` for Clean Slate / Làm Lại Từ Đầu (both players discard their hands, then each draws as many). With `RUL-032` a player whose deck runs short loses.
-      → `internal/effects/`, `docs/lua-api.md`.
 
 - [ ] `EFX-089` **No card reacts to the opponent taking effect damage.**
       Raised 2026-12-05 out of `CRD-028` for Nightmare Room / Phòng Ác Mộng (continuous, 5 turns: each time the opponent takes effect damage from another source, 1 more). **Open:** no loop on its own damage; battle damage excluded; one extra per damage event.

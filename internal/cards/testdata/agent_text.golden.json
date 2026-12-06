@@ -249,6 +249,17 @@
       "text": ""
     },
     {
+      "id": "clean_slate",
+      "name": "Clean Slate",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Both players discard their whole hand, then each draws as many cards as they discarded (max 5)."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "coconut_boy",
       "name": "Coconut Boy",
       "effects": [

@@ -100,6 +100,11 @@ type EffectAPI interface {
 	// a discard event. It works only inside OnChoice of a decision a cast offered; anywhere else,
 	// or for a card not in the hand, it is an error and moves nothing.
 	Discard(id string) error
+	// DiscardHand moves every card of player p's hand (either seat) to its owner's graveyard, in hand
+	// order, one public discard event each (a created card vanishes, EFX-065), and returns how many
+	// left the hand (EFX-087, Clean Slate). Their Xuống mộ effects fire as for any discard. Only in an
+	// instant spell's on_cast; anywhere else, or after game over, it is an error and moves nothing.
+	DiscardHand(p PlayerID) (int, error)
 	// SpellCards lists the Phép/Bẫy and environment cards on both fields, public and read-only,
 	// in every hook: player 0 then 1, zones "0", "1", "2", then "env". The slice is a fresh copy.
 	SpellCards() []SpellRef
@@ -867,6 +872,28 @@ func (a effectAPI) Discard(id string) error {
 	g.emit(Event{Player: a.owner, Type: EvDiscard, Card: &c})
 	g.toGraveyard(a.owner, c)
 	return nil
+}
+
+// ErrBadDiscardHand is returned by DiscardHand when the rules do not allow it; nothing moves.
+var ErrBadDiscardHand = errors.New("bad discard_hand")
+
+func (a effectAPI) DiscardHand(p PlayerID) (int, error) {
+	g := a.g
+	switch {
+	case a.hook != hookCast:
+		return 0, fmt.Errorf("%w: only allowed in on_cast", ErrBadDiscardHand)
+	case g.over:
+		return 0, fmt.Errorf("%w: game over", ErrBadDiscardHand)
+	case !validPlayer(p):
+		return 0, fmt.Errorf("%w: bad player %d", ErrBadDiscardHand, p)
+	}
+	hand := g.hands[p]
+	g.hands[p] = nil
+	for _, c := range hand {
+		g.emit(Event{Player: p, Type: EvDiscard, Card: &c})
+		g.toGraveyard(p, c)
+	}
+	return len(hand), nil
 }
 
 // SpellRef is one entry of EffectAPI.SpellCards: a spell card on a field and its zone.

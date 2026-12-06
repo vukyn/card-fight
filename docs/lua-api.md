@@ -1,4 +1,4 @@
-# Card effect Lua API (v61)
+# Card effect Lua API (v62)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -382,6 +382,9 @@ Allowed in every hook unless noted.
   `shuffle`. Missing card or wrong kind: script error, nothing moves (`ErrBadDeckMove`). After game over: nothing.
 - `ctx.discard(id)`: one string; only `on_choice` with `ctx.trigger == "cast"`. Discards that hand card through
   `toGraveyard`, emits `discard`; its Xuống mộ runs.
+- `ctx.discard_hand(player)` (v62, `EFX-087`): player 0/1; only an instant spell's `on_cast` (a script error elsewhere).
+  Every card of that seat's hand goes to its owner's graveyard in hand order, one public `discard` event each (a
+  created card vanishes), Xuống mộ effects run; returns the number that left the hand. Card: Clean Slate.
 - `ctx.create_card(id)` (`EFX-065`): wherever `draw` is allowed. Copies pool card `id` (never a token; pool from
   `Runner.SetCards`) with `Card.Created = true` to a random hand position (`EffectAPI.CreateInHand`,
   `insertInHand`), emits `create` {player, card, hand_idx}; card public, `hand_idx` owner only. A created card never

@@ -2002,6 +2002,26 @@ cards:
         image: borrowed_luck.webp
       - style: foil
         image: borrowed_luck.webp
+  # EFX-087: a forced-draw card of CRD-028 (deck-out with RUL-032): both hands to the graveyard, then redraw.
+  # Art 2026-12-07, record in data/cards/art/clean_slate.md.
+  - id: clean_slate
+    no: 98
+    name: Clean Slate
+    name_vi: Làm Lại Từ Đầu
+    type: spell
+    spell: instant
+    rarity: rare
+    effects:
+      script: clean_slate.lua
+      list:
+        - trigger: cast
+          text: "Cả hai người bỏ hết bài trên tay vào mộ, rồi mỗi người rút số lá bằng số đã bỏ (tối đa 5)."
+          text_en: "Both players discard their whole hand, then each draws as many cards as they discarded (max 5)."
+    printings:
+      - style: normal
+        image: clean_slate.webp
+      - style: foil
+        image: clean_slate.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

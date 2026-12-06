@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-087`
+
+**A script can discard a whole hand: `ctx.discard_hand(player)`; Clean Slate ships.** Raised 2026-12-05 out of `CRD-028` (the owner approved Clean Slate), built 2026-12-07 when the owner asked for it ("làm efx87"), which is the approval to widen the Lua API.
+
+- **The call:** `EffectAPI.DiscardHand(p)` (`internal/engine/effects.go`), Lua `ctx.discard_hand(player)`, player 0 or 1, only in an instant spell's `on_cast` (`ErrBadDiscardHand` / a script error elsewhere). Every card of that hand goes through `toGraveyard` in hand order with one `discard` event each: a created card vanishes (`EFX-065`), Xuống mộ effects run. Returns the number of cards that left the hand.
+- **Hidden information:** the discarded cards become public, as every discard and graveyard card is; the call reveals nothing about the deck.
+- **Clean Slate / Làm Lại Từ Đầu** (MYT 98, instant, rare, faction-less): "Cả hai người bỏ hết bài trên tay vào mộ, rồi mỗi người rút số lá bằng số đã bỏ (tối đa 5)." The "(tối đa 5)" is new against the `CRD-028` text: `ctx.draw` draws 1-5, and a hand rarely holds more than 5 on its owner's turn. The caster discards and draws first, so under `RUL-032` (an empty-deck draw loses) a caster with the shorter deck loses first. Castable while the caster holds another card (`hand_count() >= 2`): there is no read of the opponent's hand size, and this keeps it from only refreshing the opponent. Art 2026-12-07 (`data/cards/art/clean_slate.md`).
+- **Guards:** `TestDiscardHand` (`internal/engine`: both seats, a created card vanishes, events, refused in `on_choice`, bad player), `TestDiscardHandSandbox`, `TestCleanSlateData`, `TestCleanSlateRefreshesBothHands`, `TestCleanSlateNeedsAnotherCard` (`internal/effects`).
+- **Moved:** `docs/lua-api.md` (v62), `docs/factions/shared.md` (planned row removed), the register, the agent-text golden (owner-approved card), `TestShippedDataLoads` (166).
+
 ## `EFX-075`
 
 **A script can heal the opponent: `ctx.heal_opponent(n)`; Borrowed Luck ships.** Raised 2026-12-05 out of `CRD-028` (the owner approved Borrowed Luck), built 2026-12-07 when the owner asked for it ("làm efx75"), which is the approval to widen the Lua API.

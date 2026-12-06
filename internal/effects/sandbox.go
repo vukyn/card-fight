@@ -175,6 +175,9 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v62 (EFX-087): v61 plus ctx.discard_hand(player) in an instant spell's on_cast: the whole hand of
+// either seat to its graveyard, one public discard event per card, returns the count (Clean Slate).
+
 // Lua API v61 (EFX-075): v60 plus ctx.heal_opponent(n), allowed where ctx.heal is: heals the owner's
 // opponent through the same path (cap, that seat's heal_bonus, its Khi hồi máu triggers). Borrowed Luck.
 
@@ -490,6 +493,19 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 			L.RaiseError("discard: %v", err)
 		}
 		return 0
+	}))
+	ctx.RawSetString("discard_hand", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "discard_hand(player)", 1)
+		if hook != hookCast {
+			L.RaiseError("discard_hand is only allowed in %s, not in %s", hookCast, shown)
+		}
+		player := intArg(L, "discard_hand", 1, "player", 0, 1)
+		n, err := api.DiscardHand(engine.PlayerID(player))
+		if err != nil {
+			L.RaiseError("discard_hand: %v", err)
+		}
+		L.Push(lua.LNumber(n))
+		return 1
 	}))
 	ctx.RawSetString("spell_cards", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "spell_cards()", 0)
