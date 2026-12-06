@@ -1964,6 +1964,24 @@ cards:
         image: river_serpent.webp
       - style: foil
         image: river_serpent.webp
+  - id: volcanic_burst
+    no: 96
+    name: Volcanic Burst
+    name_vi: Núi Lửa Phun
+    type: spell
+    spell: instant
+    rarity: rare
+    effects:
+      script: volcanic_burst.lua
+      list:
+        - trigger: cast
+          text: "Trả 2 HP: gây 5 sát thương cho đối thủ."
+          text_en: "Pay 2 HP: deal 5 damage to your opponent."
+    printings:
+      - style: normal
+        image: volcanic_burst.webp
+      - style: foil
+        image: volcanic_burst.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

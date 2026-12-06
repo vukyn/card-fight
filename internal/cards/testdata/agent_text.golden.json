@@ -535,6 +535,17 @@
       "text": ""
     },
     {
+      "id": "fireball",
+      "name": "Fireball",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Deal 3 damage to your opponent."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "five_elements_mountain",
       "name": "Five Elements Mountain",
       "effects": [
@@ -1646,6 +1657,17 @@
         {
           "trigger": "attacked",
           "text": "cancel that attack; the attacking monster switches to defense stance."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "volcanic_burst",
+      "name": "Volcanic Burst",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Pay 2 HP: deal 5 damage to your opponent."
         }
       ],
       "text": ""

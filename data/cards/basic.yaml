@@ -1394,6 +1394,24 @@ cards:
         image: molten_giant.webp
       - style: fullart
         image: molten_giant.webp
+  - id: fireball
+    no: 68
+    name: Fireball
+    name_vi: Hoả Cầu
+    type: spell
+    spell: instant
+    rarity: common
+    effects:
+      script: fireball.lua
+      list:
+        - trigger: cast
+          text: "Gây 3 sát thương cho đối thủ."
+          text_en: "Deal 3 damage to your opponent."
+    printings:
+      - style: normal
+        image: fireball.webp
+      - style: foil
+        image: fireball.webp
 tokens:
   - id: slime_token
     name: Baby Slime

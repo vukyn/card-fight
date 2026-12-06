@@ -238,6 +238,19 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **UI.** A "Triệu hồi ĐB miễn phí" hand-menu entry, slot step on your row, stance pick (cursor `Flow.via = "summon_free"`).
 - **Guards.** `internal/engine/kaiju_test.go`, `TestKaijuDataParsed`, `TestKaijuDataInvalid`, `TestFactionDocKaiju`, `TestAPICardsRulesFields`, `TestPromptKaiju`, `TestKaijuCardsData`, `TestRiverSerpentFreeSummonAgainstAKaiju`, `cursor.test.ts` "summon_free onto your own field (EFX-076)", `actionLabel.test.ts`, `rulesLines.test.ts`.
 
+## `EFX-088`
+
+**A spell deals damage when cast.** Raised 2026-12-05 out of `CRD-028` for Fireball and Volcanic Burst, closed 2026-12-07. Spec: `docs/superpowers/specs/2026-12-07-cast-damage-design.md`.
+
+- **What was there.** `ctx.damage` raised in `on_cast` (the `damage` call's allowed hooks in `internal/effects/sandbox.go`; `effectAPI.Damage` returned 0 for `hookCast`).
+- **Built.** Both accept an instant spell's `on_cast`; `can_cast` and `cost` still refuse it. Same rules as every other damage: the opponent only, 1-9, damage path (`damage` event with the source card, ward, `hp_zero`, game over). Lua API v60.
+- **Refused approach:** a card-data `damage: N` on spells. The cards already use `on_cast`, and Volcanic Burst needs the `cost` hook anyway.
+- **Owner answers 2026-12-07.** Fireball goes to BAS (68), Volcanic Burst to MYT (96). Volcanic Burst's 2 HP is a cost like Typhoon's (`can_cast` HP > 2, `cost` `pay_hp(2)`): paid before the link, so a negated cast still paid, and it never kills its caster.
+- **Cards.** Fireball / Hoả Cầu, common, `fireball.lua` `ctx.damage(3)`; Volcanic Burst / Núi Lửa Phun, rare, `volcanic_burst.lua`. Both faction-less instant spells, printings `normal` + `foil`, art (Gemini, 2026-12-07) with records in `data/cards/art/<id>.md`.
+- **Not done:** balance with Battle Mage and Ember Imp (`CRD-025`); unmeasured in play.
+- **Moved:** `TestShippedDataLoads` (164), the BAS count (68), the agent-text golden (cards approved in `CRD-028`), `make faction-docs`, `docs/factions/shared.md` (both rows left the planned list), the register in `docs/card-design.md`.
+- **Guards.** `TestDamageInCast` (engine), `TestOnCastMayDamage` (effects), `internal/effects/burn_spells_test.go` (data, Fireball deals 3, Volcanic Burst pays 2 and deals 5, not castable at 2 HP).
+
 ## `EFX-077`
 
 **A monster trigger at the start of its controller's turn, and a call that burns that controller.** Raised 2026-12-05 out of `CRD-028` for Molten Giant / Khổng Lồ Dung Nham, closed 2026-12-06.

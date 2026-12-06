@@ -186,7 +186,7 @@ should not copy it.
 | draw / discard-and-draw | Lucky Rummage; Hung King's Offering; Square Rice Cake (+heal); draw 1 for a price: the opponent draws 1 (Shared Fortune), pay 3 HP for 1 or 5 HP for 2, the player picks (Blood Price) (shipped `CRD-029`); planned: the opponent heals 2 (Borrowed Luck, `EFX-075`) |
 | heal | Forest Rain; Peach of Immortality / Bàn Đào |
 | destroy a spell or trap | Gust; every opponent spell or trap for 4 HP: Typhoon (shipped `CRD-029`) |
-| effect damage | planned (`CRD-028`): Fireball (3), Volcanic Burst (5, caster loses 2) (`EFX-088`) |
+| effect damage | Fireball (3, BAS 68); Volcanic Burst (pay 2 HP: 5, MYT 96) (shipped `EFX-088`) |
 | destroy every monster | Cataclysm |
 | the opponent Thu hồi về deck monsters until both fields match (only while behind) | Scales of Fate / Cán Cân Định Mệnh (planned, `EFX-081`) |
 | negate the opponent's monsters' effects and keywords this turn; they take no damage this turn | Royal Edict / Chiếu Chỉ (planned, `EFX-080`) |
