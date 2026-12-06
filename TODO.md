@@ -100,7 +100,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-072` | done | `attack_needs` card data: a monster attacks only while another unit on its field matches ("Đang ngủ" otherwise), closed 2026-12-01; Sleeping Beauty ships with `CRD-017` |
 | `EFX-073` | done | Thu hồi a monster to its owner's deck by effect, then shuffle (a token vanishes), shipped with `EFX-060`, closed 2026-11-30; Purple-Gold Gourd (its draw clause matches Golden & Silver Horn Kings since `EFX-058`) |
 | `EFX-074` | done | Decision options follow the language, superseded by `AGT-016` (a required `label_en` twin on every option, Lua API v43) rather than ids the client resolves; the dialog window titles and log sentences stay Vietnamese on purpose (UI chrome, `WEB-026`), only option labels follow the language; closed 2026-11-30 |
-| `EFX-075` | open | A Lua call that heals the opponent, for Borrowed Luck (draw 1, the opponent heals 2 HP) |
+| `EFX-075` | done | `ctx.heal_opponent(n)` (Lua API v61) heals the opponent through the heal path; Borrowed Luck ships (MYT 97: draw 1, the opponent heals 2), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-076` | done | The Cự Thú group, closed 2026-12-06: tag `kaiju`, `tag_limit` (one unit of the tag per field, a foreign one counting for its controller; a `summon_opp` checks after its sacrifices) and `summon_free` (free Special Summon to your own field while the opponent holds the tag); River Serpent ships as MYT 95 |
 | `EFX-077` | done | The monster trigger `controller_turn_start` (at the start of the controller's turn, whoever owns it) and `ctx.lose_hp(n)` (the controller loses n), Lua API v59, closed 2026-12-06; Molten Giant ships as BAS 67 |
 | `EFX-078` | open | A trigger on the opponent's third summon of a turn, any kind, tokens counted, with the monsters summoned that turn readable (Omen Comet, Falling Stars) |
@@ -363,11 +363,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Waiting on it: Omen Comet / Sao Chổi Điềm Dữ (owner, 2026-12-05: wait for this rule rather than ship as a set card; `docs/factions/shared.md`).
       Also waiting: Night Owl / Cú Mèo Canh Đêm (draws on the opponent's Special Summons, `EFX-082`).
       → `internal/engine/chain.go`, `internal/engine/types.go`, `docs/mechanics.md` § chains, `docs/lua-api.md`, `internal/agent/claude.md.tmpl`, `ui/src/components/duel/` (the window dialog).
-
-- [ ] `EFX-075` **No Lua call heals the opponent: `ctx.heal(n)` heals the owner only.**
-      Raised 2026-12-05 out of `CRD-028` for Borrowed Luck / Vận May Vay Mượn (instant, common: Rút 1 lá. Đối thủ hồi 2 HP), approved by the owner the same day.
-      **Open:** the call's shape (a new `ctx.heal_opponent(n)` or a player argument on `heal`), where it is allowed (at least `on_cast`), the `heal` event's player and the UI heal flight for the opponent's HP box, and whether `on_heal` hooks (`EFX-045`) fire for it. Widening the Lua API needs the owner (`CLAUDE.md`).
-      → `internal/effects/`, `docs/lua-api.md`, `docs/factions/shared.md`.
 
 - [ ] `EFX-078` **No trigger counts the opponent's summons in a turn.**
       Raised 2026-12-05 out of `CRD-028`. The `opp_summon` trap trigger fires on a Normal Summon only. Omen Comet / Sao Chổi Điềm Dữ and Falling Stars / Mưa Sao Băng fire on the opponent's third summon of a turn, Special Summons and tokens counted; Falling Stars destroys every monster of the opponent's summoned that turn, so those must be readable.

@@ -156,6 +156,17 @@
       "text": ""
     },
     {
+      "id": "borrowed_luck",
+      "name": "Borrowed Luck",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Draw 1 card. Your opponent heals 2 HP."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "brick_house_pig",
       "name": "Brick House Pig",
       "effects": [],

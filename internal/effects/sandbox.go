@@ -175,6 +175,9 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v61 (EFX-075): v60 plus ctx.heal_opponent(n), allowed where ctx.heal is: heals the owner's
+// opponent through the same path (cap, that seat's heal_bonus, its Khi hồi máu triggers). Borrowed Luck.
+
 // Lua API v60 (EFX-088): v59 plus ctx.damage(n) in an instant spell's on_cast (Fireball, Volcanic
 // Burst); can_cast and cost still refuse it.
 
@@ -943,6 +946,17 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		}
 		n := intArg(L, "heal", 1, "n", 1, maxHeal)
 		L.Push(lua.LNumber(api.Heal(n)))
+		return 1
+	}))
+	ctx.RawSetString("heal_opponent", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "heal_opponent(n)", 1)
+		switch hook {
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookCast:
+		default:
+			L.RaiseError("heal_opponent is not allowed in %s", shown)
+		}
+		n := intArg(L, "heal_opponent", 1, "n", 1, maxHeal)
+		L.Push(lua.LNumber(api.HealOpponent(n)))
 		return 1
 	}))
 	ctx.RawSetString("damage", L.NewFunction(func(L *lua.LState) int {

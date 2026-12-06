@@ -1,4 +1,4 @@
-# Card effect Lua API (v60)
+# Card effect Lua API (v61)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -511,6 +511,9 @@ Allowed in every hook unless noted.
   source). Returns the HP removed, 0 after game over. Allowed in `on_activate`, `on_choice`, `on_destroyed`,
   `on_graveyard`, `on_summoned`, `on_kill`, `on_turn_end`, `on_turn_start`, env turn starts, `on_heal`, `on_leave`,
   equip hooks, zone hooks, an instant spell's `on_cast` (v60, `EFX-088`). A script error in `on_field`, `on_attack`, `can_activate`, `choice_options`.
+- `ctx.heal_opponent(n)` (v61, `EFX-075`): the same as `ctx.heal` for the owner's **opponent**: the same hooks, cap and
+  checks; the opponent's own environment `heal_bonus` adds to it, their Khi hồi máu monsters trigger, and the `heal`
+  event's player is the opponent. Card: Borrowed Luck.
 - `ctx.heal(n)` (`EFX-024`): the **owner's** HP only; integer 1-99, anything else is a script error. Never above
   `Ruleset.StartHP` (30, read from the Ruleset). Returns HP gained. A `heal` event (player = owner, card = source,
   `amount`) only when the gain is > 0: none at the cap, after game over or at 0 HP (returns 0). Allowed in

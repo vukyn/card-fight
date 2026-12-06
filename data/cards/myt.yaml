@@ -1982,6 +1982,26 @@ cards:
         image: volcanic_burst.webp
       - style: foil
         image: volcanic_burst.webp
+  # EFX-075: the last Upstart-role draw spell of CRD-028; it heals the opponent (ctx.heal_opponent, Lua API v61).
+  # Art 2026-12-07, record in data/cards/art/borrowed_luck.md.
+  - id: borrowed_luck
+    no: 97
+    name: Borrowed Luck
+    name_vi: Vận May Vay Mượn
+    type: spell
+    spell: instant
+    rarity: common
+    effects:
+      script: borrowed_luck.lua
+      list:
+        - trigger: cast
+          text: "Rút 1 lá. Đối thủ hồi 2 HP."
+          text_en: "Draw 1 card. Your opponent heals 2 HP."
+    printings:
+      - style: normal
+        image: borrowed_luck.webp
+      - style: foil
+        image: borrowed_luck.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.
