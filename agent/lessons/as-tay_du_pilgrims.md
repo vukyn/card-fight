@@ -1,17 +1,17 @@
-PLAYING tay_du_pilgrims (Journey West). Record: g16 LOSS t27 vs Lac Hong water; g17 LOSS t10 vs JW Nezha; g21 LOSS t12 vs JW Bull Demon King; g22 WIN t13 vs Lac Hong Crossbow; g23 WIN t11 vs Fairy Tale; g24 LOSS t15 vs Fairy Tale Huntsman/Wolf; g25 WIN t20 vs Lac Hong merge/Cuoi; g26 LOSS t16 (conceded) vs Lac Hong merge/Iron Horse.
-Cards: Sha Wujing 2/5 (Destroyed: draw 1), Tang Sanzang 0/4 Taunt (+2 ATK to Wukong/Bajie/Sha), Heavenly Soldier 4/2 (presence: any JW), White Dragon Horse 3/2 Flying (presence Tang), Zhu Bajie 5/6 (Sacrifice 1), Sun Wukong 7/5 Flying Undying 2 (Sacrifice 2; Monkey Clone each turn), Battle Mage 4/5 (not JW), Peach (heal 4; draw 2 if Wukong on field), Golden Headband (-2 ATK on enemy), Ruyi Jingu Bang (+2 ATK, +4 on Wukong), 72 Transformations / Flowing Sand River / Guardian Veil (traps), Eighty-One Tribulations, Flower-Fruit Mountain (env +1 ATK to JW on BOTH fields, heal 2 via activate:env), Wayfinding (fetches the Mountain), Lucky Rummage, 2 Slime.
+PLAYING tay_du_pilgrims (Journey West). Record: g16 L, g17 L, g21 L, g22 W, g23 W, g24 L, g25 W, g26 L, g27 L (Goblin Cataclysm), g28 L (Dragon), g29 W t19 (Knight), g30 L (Forest, redraw into zero bodies), g31 W t20 (Forest, two Wukongs, 30 HP left).
+Cards: Sha Wujing 2/5 (Destroyed: draw 1), Tang Sanzang 0/4 Taunt (+2 ATK to Wukong/Bajie/Sha), Heavenly Soldier 4/2 (presence: any JW), White Dragon Horse 3/2 Flying (presence Tang), Zhu Bajie 5/6 (Sacrifice 1), Sun Wukong 7/5 Flying Undying 2 (Sacrifice 2; Clone token once per turn), Battle Mage 4/5, Peach (heal 4; draw 2 with Wukong), Golden Headband, Ruyi Jingu Bang, 72 Transformations / Guardian Veil, Flower-Fruit Mountain (env +1 ATK JW both sides, heal 2), Wayfinding (fetches Mountain), Lucky Rummage, Tribulations, 2 Slime.
 WINNING LINES:
-g23 (t11): T1 Tang Defense. T3 Sha Defense + Veil set. T5 Soldier + 72 set. T7 Wukong (sac Sha + Soldier, keep Tang), Ruyi on Wukong (13 flying), Clone in free slot, attack directly each turn.
-g22 (t13): T1 Tang + 72. Horse as second body. Sacrifice Horse + Tang for Wukong the turn it kills their Taunt.
-g25 (t20): slow Slime start; Veil kept my lone Slime alive; Sha as second body. T10 Wukong (sac Sha + Baby Slime), Peach drew 2, Clone; Wukong killed their merged unit, then flew direct 5 times.
-g26 LOSS: Tang t2, two Horses t4/t6 attacking for 3 each, then lone Sha t8/t10, Tang t12. Their merged 6/7 Iron Horse flyer + Warrior + Golden Bamboo killed one body per turn and hit for 9-13. Wukong x2 + Soldier + Horse sat in hand with no legal summon. I burned 72 on a Tang attack on turn 5. FIX: t2 Sha/Tang, t4 the other, t6 Wukong (sac the weaker, keep Tang) BEFORE exposing fodder; no Horse attacks while defenders are missing; keep 72/Veil for the turn Wukong lands.
+g31 (Forest, passive AI): T2 Slime defense + set Veil; T4 Slime; T6 Tang defense + set 72; T8 Rummage into Horse, Horse direct (ate Vine Trap); T10 Wayfinding -> Mountain, Bajie (sac Slime) ate second Vine Trap; T12 Bajie killed Cleric, Horse direct 4; T14 Wukong (sac bound Bajie + Horse) 10 flying direct (7 + Tang 2 + Mountain 1): 23 -> 13; T18 second Wukong (sac Tang + Clone); T20 two Wukongs, lethal.
+g29 (Knight): Tang T2, Mountain + Horse killed Squire, Horse sacrificed for Bajie, Headband on Elite so Bajie killed it, then Soldier + Bajie hit an empty field.
+g23/g22/g25: Tang T1 + a second body, Wukong the turn it kills their Taunt; Peach with Wukong draws 2.
+LOSSES: g26 Horses attacked while defenders died one per turn. g27 Cataclysm wiped t6. g28 one-real-body opener, no castable monster t5/t7. g30 redraw into zero bodies.
 LESSONS:
-1. True base bodies: 3 Sha, 3 Tang, Battle Mage, 2 Slime, Bajie (sac 1), Wukong x2 (sac 2). Soldier/Horse are Presence cards, dead without a body. Keep a hand with a real body; Wukong needs TWO bodies.
-2. Not purely defensive: Wukong is a 7-13 ATK flying clock. Sacrifice cheap bodies (Soldier/Sha/Slime tokens), keep Tang for aura/Taunt. Use a Monkey Clone each turn.
-3. Only 3 Spell/Trap slots. Tribulations is low value (1 counter g25, 6 in g26): cast only into a spare slot.
-4. Change stance in Main 1 BEFORE to_battle. A summon needs an EMPTY slot.
-5. DEF 5+ bodies (Sha, Battle Mage) are the wall, but on-attack DEF penalties and 6+ ATK pumped attackers kill them; Tang (DEF 4) dies to any 5 ATK monster, then attackers go direct. Headband is only -2 ATK and its Tang lock fails once Tang dies.
-6. Heals (Mountain 2/turn, Peach 4) only delay; never end my turn with an empty field.
-7. 72 only delays one attack, JW monsters only. Traps do nothing with an empty field; the AI Gusts them.
-8. Mountain +1 ATK is symmetric in a JW mirror; free value against non-JW (Wukong 8 kills a 6/7 merged unit).
-9. Keep Veil for the one attack that matters. Do not equip Ruyi on a fresh monster before the opponent's summon-trap window resolves.
+1. True base bodies: 3 Sha, 3 Tang, Battle Mage, 2 Slime, Bajie (sac 1), Wukong x2 (sac 2). Soldier/Horse are Presence cards (Horse needs literally Tang); a stranded one is sacrifice fodder. Keep any hand with a real body.
+2. Tang + Mountain + Wukong = 10 flying ATK. Without Taunt or flying blockers on their side, two hits is nearly a win from 30 HP.
+3. Wukong needs TWO bodies at the start of my turn; a Binding-Roots-bound Bajie or Horse is ideal fodder. Wukong's Clone refills an empty slot (a full field blocks non-sacrifice summons).
+4. Probe set traps with cheap bodies (Horse, Bajie before Wukong). Vine Trap only flips the attacker to Defense; do not waste Veil on it, tokens or Slime.
+5. Tang (DEF 4) dies to 5-6 ATK or -3 DEF effects; do not feed all 3 Tangs to one attacker. Do not play two Presence cards when the enabler is dying.
+6. Heal with Mountain in Main BEFORE battle. The AI Gusts Mountain, equips and 72: equip only for immediate payoff.
+7. Headband is removal: -2 ATK on their best attacker lets Bajie kill it. Discard it to Rummage when there is no use.
+8. Build two finishers before an opponent lock (Forest Labyrinth) ends. Vs Goblin/Cataclysm hold 1-2 monsters back; Sha is Goblin Trap bait.
+9. Emergency blocker: Slime in Defense gives two blockers (Baby Slime). With a clogged hand and no body, cast Peach/Mountain for HP rather than discard.
