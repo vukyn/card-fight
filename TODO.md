@@ -163,6 +163,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-031` | done | Goblin Axe (BAS 19) gives +2 ATK per other own Goblin monster, at most +4 (two others on a 3-slot field), instead of a flat +2 (equip data `per_ally`), so it is no longer a Goblin-only Iron Sword, closed 2026-12-06; unmeasured in play |
 | `CRD-032` | done | Card numbers run faction by faction inside each series (engine.Factions order, faction-less last), YAML in number order, and the catalog and deck builder gained a Series filter, closed 2026-12-06 |
 | `CRD-033` | done | Ancient Forest (BAS 29) was a bare +1 ATK for Forest on both fields; now your Forest monsters +1 ATK / +2 DEF and each of your heals 1 more (environment `heal_bonus`), closed 2026-12-06; unmeasured in play |
+| `CRD-034` | open | Recycling cards: each faction gets 1-2 ways back from the graveyard (to hand, deck or field), plus a faction-less one; 4 shipped decks have none |
+| `CRD-035` | open | Rebuild the shipped decks for the 20-30 rule (`RUL-033`): thinner, few mercenaries |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -248,6 +250,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `RUL-030` | open | Hand traps: a card activated from the hand on the opponent's turn to answer a chain (Yu-Gi-Oh's Ash Blossom / Effect Veiler role); rule not decided |
 | `RUL-031` | done | Special Summon a monster from the hand onto the opponent's field by sacrificing the opponent's monsters (`summon_opp: {sacrifice: N}`, `special_only`), closed 2026-12-06: no summon used, no summon trap, their Xuống mộ fire, the summoner picks the stance; River Serpent / Molten Giant still need `EFX-076` / `EFX-077` |
 | `RUL-032` | done | Every draw from an empty deck loses, an effect's too (owner, 2026-12-05): a partial draw draws what is left then loses, the first player to draw from an empty deck loses; closed 2026-12-06 |
+| `RUL-033` | open | A deck holds 20 to 30 cards (owner), not exactly 30, so a thin deck finds its key cards sooner |
 
 ## Done
 
@@ -374,6 +377,14 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-05 out of `CRD-028` for Omen Comet / Sao Chổi Điềm Dữ (then it is Special Summoned to its owner's field, and the opponent gets a Mảnh Sao 6/2 token: `summon_token(player, …)` already does that part). `destroy_all_monsters` destroys; a sacrifice fires Xuống mộ and no Bị phá.
       → `internal/effects/`, `docs/lua-api.md`.
 
+- [ ] `RUL-033` **A deck must hold exactly 30 cards; the owner wants 20 to 30.**
+      Raised 2026-12-07 by the owner ("giới hạn của card trong deck sẽ là 20-30 lá, mục tiêu là deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê"). Nothing built.
+      **Today:** `engine.New` refuses a deck whose size is not `Ruleset.DeckSize` (30, `internal/engine/game.go`); `cards.BuildDeck` checks the same number ("Deck cần đúng 30 lá", `internal/cards/deck.go`); the account deck builder and `Resolve` go through `BuildDeck`.
+      **Owner decision:** 20 minimum, 30 maximum; `cards.MaxCopies` (3) and the limit list stay. Each seat picks its own size (owner, 2026-12-07: "2 bên thoải mái xài deck miễn số lá trong khoảng cho phép"), so the engine checks each deck against the range, not one `DeckSize` for both.
+      ⚠️ **A thin deck decks out sooner.** `StartHand` 4 + one draw per own turn empties a 20-card deck after about 16 of its owner's turns (30 cards: 26), and since `RUL-032` an effect draw from an empty deck loses too: Heaven's Bounty (`CRD-029`) and the planned mill cards (`CRD-028`) get stronger against thin decks, and recycling to the deck (`CRD-034`) gets more valuable. Weigh this before fixing the minimum.
+      **Open:** the agent's deck tools and prompt ("Your deck", `my_decklist`) and the deck builder UI counter (`deckProblem`); `docs/HowToPlay.md` + `HowToPlayDialog`; the starter / shipped decks (`CRD-035`).
+      → `internal/engine/game.go`, `internal/engine/types.go` (`Ruleset`), `internal/cards/deck.go`, `ui/src/utils/deckRules.ts`, `docs/HowToPlay.md`.
+
 - [ ] `EFX-080` **Nothing negates a monster's effects and keywords for a while.**
       Raised 2026-12-05 out of `CRD-028`. Sealing Rune negates one activation; no card turns a face-up monster's effects off. Royal Edict / Chiếu Chỉ: every face-up monster of the opponent until the end of the turn (and the opponent takes no damage this turn). Silencing Seal / Ấn Phong Ấn: every face-up monster on both fields while it stands (pay 4 HP, 3 turns).
       **Owner decision** (2026-12-05): the negation also turns off keywords (Khiêu khích, Bay, Bất tử, Thu hồi, Tự huỷ …), not only effect lines. **Open:** whether auras already granted to others stop, the view field and pill, the agent prompt.
@@ -422,6 +433,17 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-091` **A trap cannot deal damage.**
       Raised 2026-12-05 out of `CRD-028` for Backfire / Phản Hoả (Khi quái của bạn bị phá trong chiến đấu, `ally_battle_destroyed`: 3 damage to the opponent). Trap hooks return results; `damage` is not one, and `ctx.damage` is refused in trap hooks.
       → `internal/effects/sandbox.go`, `docs/lua-api.md`.
+
+- [ ] `CRD-034` **Most decks cannot get anything back from the graveyard.**
+      Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh, khó về lại deck hoặc kéo lên"). The audit is in `docs/card-watchlist.md` § Pool gaps: 7 recycling cards in the pool, none returns a card to the hand, 4 shipped decks (`tay_du_pilgrims`, `goblin`, `fairy_tale_forest`, `lac_hong_crossbow`) have none.
+      **To design** (`card-design` skill, story first, register check): 1-2 cards per faction in its own style (graveyard → hand, → deck or → field), plus one faction-less card (a Pot of Avarice role: shuffle graveyard cards into the deck, draw). Graveyard → deck also guards against deck-out since `RUL-032`, and matters more with thin decks (`RUL-033`).
+      ⚠️ The Lua API has `grave_cards` reads, `summon_card("grave", …)` and `grave_to_deck`; there is no graveyard → hand call yet (a new capability, its own engine item).
+      → `docs/card-watchlist.md`, `docs/card-design.md`, `docs/factions/*.md`.
+
+- [ ] `CRD-035` **The shipped decks are built for exactly 30 cards with many mercenaries.**
+      Raised 2026-12-07 by the owner with `RUL-033`: "build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê". **Needs `RUL-033` first.**
+      **To do:** rebuild the 13 shipped decks (`data/decks/*.yaml`) thinner, each core card at 2-3 copies, few faction-less cards; keep one deck per play style. Watch the cards in `docs/card-watchlist.md` while cutting (brick cards are the first to go). Then measure: the `CRD-030` plan (about 10 games, one pilot) applies to each changed deck.
+      → `data/decks/*.yaml`, `internal/cards` (deck pins), `docs/factions/*.md` (deck lists).
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.

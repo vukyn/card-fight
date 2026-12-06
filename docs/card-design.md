@@ -50,6 +50,9 @@ One table per play style, a one-line description of the style in its heading:
 - **After the tables:** counts by rarity (legendary / epic / rare / common), monsters vs spells and traps
   (traps and environments counted), the tokens, and the list of ✓ cards.
 
+Shipped cards suspected of being weak, dead or stuck in hand are tracked in `docs/card-watchlist.md` (evidence from
+the agent's lessons and play) until they earn a `TODO.md` item.
+
 ## Design principles
 
 - **Story first, engine second.** Write the effect the legend asks for. If the engine cannot do it, keep the
