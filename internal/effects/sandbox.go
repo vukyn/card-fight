@@ -175,6 +175,9 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v60 (EFX-088): v59 plus ctx.damage(n) in an instant spell's on_cast (Fireball, Volcanic
+// Burst); can_cast and cost still refuse it.
+
 // Lua API v59 (EFX-077): v58 plus the monster trigger controller_turn_start (Đầu lượt của người điều
 // khiển): on_controller_turn_start(ctx) runs at the turn start of the player whose field holds the
 // monster, whoever owns it, with on_turn_start's powers, plus ctx.lose_hp(n) (1-9, only there): that
@@ -945,7 +948,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	ctx.RawSetString("damage", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "damage(n)", 1)
 		switch hook {
-		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookHeal:
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookHeal, hookCast:
 		default:
 			L.RaiseError("damage is not allowed in %s", shown)
 		}

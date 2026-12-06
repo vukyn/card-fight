@@ -246,3 +246,13 @@ func TestOnCastMayHeal(t *testing.T) {
 		t.Fatalf("log %q healed %v", l.text(), api.healed)
 	}
 }
+
+// TestOnCastMayDamage (EFX-088, v60): ctx.damage works in on_cast; not in can_cast or cost.
+func TestOnCastMayDamage(t *testing.T) {
+	r, l := loadTriggers(t, "function on_cast(ctx) ctx.damage(3) end\n", cards.TriggerCast)
+	api := &recAPI{}
+	r.OnCast(api, 0, spellCard())
+	if l.text() != "" || len(api.damaged) != 1 || api.damaged[0] != 3 {
+		t.Fatalf("log %q damaged %v", l.text(), api.damaged)
+	}
+}

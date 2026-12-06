@@ -400,3 +400,17 @@ func TestTrapNeverSummoned(t *testing.T) {
 		t.Fatal("refused SummonCard moved something")
 	}
 }
+
+// TestDamageInCast (EFX-088): Damage hits the opponent from an instant spell's on_cast; the gates
+// and the cost hook deal nothing.
+func TestDamageInCast(t *testing.T) {
+	g := setup(t)
+	if n := castAPI(g, hookCast, TriggerCast).Damage(3); n != 3 || g.hp[1] != g.rules.StartHP-3 || g.hp[0] != g.rules.StartHP {
+		t.Fatalf("dealt %d hp %v", n, g.hp)
+	}
+	for _, h := range []hookKind{hookCastGate, hookCost} {
+		if n := castAPI(g, h, TriggerCast).Damage(3); n != 0 {
+			t.Fatalf("hook %v dealt %d", h, n)
+		}
+	}
+}

@@ -1,4 +1,4 @@
-# Card effect Lua API (v59)
+# Card effect Lua API (v60)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -195,7 +195,8 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
 ### Spells: on_cast and can_cast (`cast`; `RUL-011`)
 
 - `on_cast` may `draw`, `offer`, `summon_token`, `heal`, `pay_hp`, placement short forms, `own_field()` /
-  `opp_field()`, `create_card`, `destroy_all_monsters`, `skip_battle`, `reveal_top`.
+  `opp_field()`, `create_card`, `destroy_all_monsters`, `skip_battle`, `reveal_top`, and `damage` (v60, `EFX-088`:
+  Fireball, Volcanic Burst; not in `can_cast` or `cost`).
 - `can_cast`: optional read-only gate (`engine.CastGate`). `draw`, `summon_token` and `free_slots` raise;
   `own_field()` answers. An error or non-boolean counts as false. No `can_cast` = castable. `can_cast` without a
   `cast` effect is a load error.
@@ -509,7 +510,7 @@ Allowed in every hook unless noted.
   damage path (`damage` / `hp_zero` / game over; it can win the game). The `damage` event carries `card` (the
   source). Returns the HP removed, 0 after game over. Allowed in `on_activate`, `on_choice`, `on_destroyed`,
   `on_graveyard`, `on_summoned`, `on_kill`, `on_turn_end`, `on_turn_start`, env turn starts, `on_heal`, `on_leave`,
-  equip hooks, zone hooks. A script error in `on_field`, `on_attack`, `can_activate`, `choice_options`.
+  equip hooks, zone hooks, an instant spell's `on_cast` (v60, `EFX-088`). A script error in `on_field`, `on_attack`, `can_activate`, `choice_options`.
 - `ctx.heal(n)` (`EFX-024`): the **owner's** HP only; integer 1-99, anything else is a script error. Never above
   `Ruleset.StartHP` (30, read from the Ruleset). Returns HP gained. A `heal` event (player = owner, card = source,
   `amount`) only when the gain is > 0: none at the cap, after game over or at 0 HP (returns 0). Allowed in

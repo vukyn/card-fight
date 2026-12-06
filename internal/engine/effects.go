@@ -309,8 +309,9 @@ type EffectAPI interface {
 	MaxField() int
 	// Damage hurts the owner's opponent by n (1-9) through the same path as battle damage
 	// (damage event with the source card, hp_zero and game over), and returns the damage
-	// dealt. It works only in OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate and
-	// OnChoice; in a read-only hook or once the game is over it deals nothing and returns 0.
+	// dealt. It works only in OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate, OnChoice
+	// and an instant spell's OnCast (EFX-088); in a read-only hook or once the game is over it
+	// deals nothing and returns 0.
 	Damage(n int) int
 	// LoseHP (EFX-077) makes the controller of the unit running a controller_turn_start effect lose
 	// n HP (1 .. MaxEffectDamage) through the damage path (damage event with the source card,
@@ -1775,7 +1776,8 @@ func (a effectAPI) MaxField() int { return a.g.rules.MaxField }
 func (a effectAPI) Damage(n int) int {
 	g := a.g
 	switch a.hook {
-	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookHeal, hookSummoned:
+	// hookCast since EFX-088 (Lua API v60): an instant spell's on_cast deals damage (Fireball).
+	case hookDestroyed, hookGraveyard, hookKill, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookHeal, hookSummoned, hookCast:
 	default:
 		return 0
 	}
