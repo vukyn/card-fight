@@ -126,7 +126,7 @@ first: those are where repeats were found.
 | summon trap: put to sleep (Phòng thủ + lock through its owner's next turn) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | shipped (`EFX-070`) |
 | summon trap: reveal the opponent's face-down cards (`reveal_sets`; they still fire) | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | shipped (`EFX-063`) |
 | summon trap on the opponent's third summon of a turn: destroy every monster they summoned that turn | Falling Stars / Mưa Sao Băng | — | planned (`CRD-028`, `EFX-078`) |
-| Khi quái của bạn bị phá trong chiến đấu: 3 damage to the opponent | Backfire / Phản Hoả | — | planned (`CRD-028`, `EFX-091`) |
+| Khi quái của bạn bị phá trong chiến đấu: 3 damage to the opponent | Backfire / Phản Hoả | — | shipped (`EFX-091`, MYT 109) |
 
 ### Environments
 

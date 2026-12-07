@@ -2225,6 +2225,25 @@ cards:
         image: whirlpool.webp
       - style: foil
         image: whirlpool.webp
+  # EFX-091: a burn trap of CRD-028 (balanced with Battle Mage, CRD-025): damage in a battle-destroy trap result.
+  # Art 2026-12-07, record in data/cards/art/backfire.md.
+  - id: backfire
+    no: 109
+    name: Backfire
+    name_vi: Phản Hoả
+    type: trap
+    rarity: rare
+    effects:
+      script: backfire.lua
+      list:
+        - trigger: ally_battle_destroyed
+          text: "gây 3 sát thương cho đối thủ."
+          text_en: "deal 3 damage to your opponent."
+    printings:
+      - style: normal
+        image: backfire.webp
+      - style: foil
+        image: backfire.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

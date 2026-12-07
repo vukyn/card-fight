@@ -680,6 +680,9 @@ type BattleDestroyInfo struct {
 // killer by effect (Arcane Ward keeps it; Bất tử never saves). The zero value does nothing.
 type BattleDestroyResult struct {
 	DestroyKiller bool
+	// Damage (EFX-091, Backfire): effect damage to the trap owner's opponent, 1..MaxEffectDamage, through
+	// the normal effect-damage path; zero = none. It may stand with DestroyKiller (the destroy goes first).
+	Damage int
 }
 
 // BattleDestroyTrapEffects is implemented by an Effects that runs ally_battle_destroyed traps

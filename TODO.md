@@ -116,7 +116,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-088` | done | `ctx.damage` in an instant spell's `on_cast` (Lua API v60), closed 2026-12-07; Fireball ships as BAS 68, Volcanic Burst (pay 2 HP as a cost) as MYT 96 |
 | `EFX-089` | open | A trigger on the opponent taking effect damage (Nightmare Room: +1 more) |
 | `EFX-090` | done | Card data `continuous.opp_heal_to_damage`: while it stands, the opponent's heals become damage of what they would gain (damage path, no `heal` event, no `on_heal`), closed 2026-12-07; Bitter Fruit ships as MYT 99 |
-| `EFX-091` | open | A trap result that deals damage (Backfire) |
+| `EFX-091` | done | An `ally_battle_destroyed` trap may return `damage = 1..9` (Lua API v66); Backfire ships (MYT 109: 3 damage when your monster is destroyed in battle), with art, closed 2026-12-07; unmeasured in play |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -378,10 +378,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-089` **No card reacts to the opponent taking effect damage.**
       Raised 2026-12-05 out of `CRD-028` for Nightmare Room / Phòng Ác Mộng (continuous, 5 turns: each time the opponent takes effect damage from another source, 1 more). **Open:** no loop on its own damage; battle damage excluded; one extra per damage event.
       → `internal/engine/`, `docs/lua-api.md`.
-
-- [ ] `EFX-091` **A trap cannot deal damage.**
-      Raised 2026-12-05 out of `CRD-028` for Backfire / Phản Hoả (Khi quái của bạn bị phá trong chiến đấu, `ally_battle_destroyed`: 3 damage to the opponent). Trap hooks return results; `damage` is not one, and `ctx.damage` is refused in trap hooks.
-      → `internal/effects/sandbox.go`, `docs/lua-api.md`.
 
 - [ ] `CRD-034` **Most decks cannot get anything back from the graveyard.**
       Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh, khó về lại deck hoặc kéo lên"). The audit is in `docs/card-watchlist.md` § Pool gaps: 7 recycling cards in the pool, none returns a card to the hand, 4 shipped decks (`tay_du_pilgrims`, `goblin`, `fairy_tale_forest`, `lac_hong_crossbow`) have none.

@@ -1,4 +1,4 @@
-# Card effect Lua API (v65)
+# Card effect Lua API (v66)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -651,7 +651,9 @@ spent. A negated trap applies nothing.
     opponent draws 1 for the owner, at most that many times (a draw blocked by `deck_lock` still uses one). Other values invalidate the result.
   - Order inside one result: ward, `deck_lock`, `summon_draw`, then `opp_draw`. Cards: Moth Spirit
     (`{ negate = true }` against a spell), Hush Crow (`{ deck_lock = true }`), Night Owl (`{ summon_draw = 2 }`).
-- `ally_battle_destroyed`: `destroy = "killer"` (`BattleDestroyResult.DestroyKiller`) or `{}`.
+- `ally_battle_destroyed`: `destroy = "killer"` (`BattleDestroyResult.DestroyKiller`), `damage = 1..9` (v66, `EFX-091`,
+  `BattleDestroyResult.Damage`: effect damage to the trap owner's opponent through `damageFrom`, after the killer's
+  destroy when both are set), both, or `{}`. Cards: Promise (`destroy`), Backfire (`damage = 3`).
 
 ## Card-data rules read by the engine (no script)
 
