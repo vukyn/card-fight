@@ -1,4 +1,4 @@
-# Hồn Bướm Đêm (`moth_spirit`, `MYT-099`)
+# Hồn Bướm Đêm (`moth_spirit`, `MYT-102`)
 
 Tên: Moth Spirit / Hồn Bướm Đêm. Moth Spirit là quái không phe, độ hiếm Hiếm, 0/2. Hiệu ứng: "Từ tay, khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó." Hồn bướm đêm dập tắt phép thuật.
 

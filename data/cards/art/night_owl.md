@@ -1,4 +1,4 @@
-# Cú Mèo Canh Đêm (`night_owl`, `MYT-101`)
+# Cú Mèo Canh Đêm (`night_owl`, `MYT-104`)
 
 Tên: Night Owl / Cú Mèo Canh Đêm. Night Owl là quái không phe, độ hiếm Hiếm, 1/1. Hiệu ứng: "Trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: từ tay, bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2)." Con cú canh đêm học từ mỗi bước đi của kẻ địch.
 

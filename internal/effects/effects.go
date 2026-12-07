@@ -473,7 +473,7 @@ func (r *Runner) OnAllyDestroyed(api engine.EffectAPI, owner engine.PlayerID, ca
 var _ engine.AllyDestroyedEffects = (*Runner)(nil)
 
 // OnOppSpecialSummon runs a continuous spell's on_opp_special_summon (Khi đối thủ Triệu hồi ĐB,
-// EFX-082, Lua API v63) when its owner's opponent Special Summoned a monster. Its ctx is
+// EFX-082, Lua API v64) when its owner's opponent Special Summoned a monster. Its ctx is
 // on_turn_start's on the zone (draw, summon_token, add_counter on the zone, heal, damage, getters;
 // no offer), plus ctx.event = {count, card = {id, name, faction}, opp_turn}.
 func (r *Runner) OnOppSpecialSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int, ev engine.SpecialSummonInfo) {

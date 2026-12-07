@@ -1,4 +1,4 @@
-# Quạ Câm (`hush_crow`, `MYT-100`)
+# Quạ Câm (`hush_crow`, `MYT-103`)
 
 Tên: Hush Crow / Quạ Câm. Hush Crow là quái không phe, độ hiếm Hiếm, 1/1. Hiệu ứng: "Từ tay, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng." Con quạ câm canh giữ những gì người khác muốn lấy.
 

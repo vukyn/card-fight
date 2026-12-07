@@ -302,3 +302,24 @@ func TestHandWindowNeedsHandTrapEffects(t *testing.T) {
 		t.Fatalf("decision %+v", g.decision)
 	}
 }
+
+// TestHandTrapUnderMonsterNegation: monster negation (EFX-080) covers monsters on the field only.
+// With seat 1's side negated by a Royal Edict, seat 1's hand trap is still offered and still
+// answers; the negated field monster of seat 1 is not offered.
+func TestHandTrapUnderMonsterNegation(t *testing.T) {
+	var calls []string
+	g, f := handGame(t, &calls, true, handTrapCard("moth", false))
+	g.setField(1, &Unit{Card: handTrapCard("onfield", false), Stance: StanceDefense, SummonedTurn: 1})
+	castEdict(t, g, 0)
+	if !g.sideNegated(1) || !g.negated(1, 0) || g.sideNegated(0) {
+		t.Fatalf("negation: side 1 %v, slot 1/0 %v, side 0 %v", g.sideNegated(1), g.negated(1, 0), g.sideNegated(0))
+	}
+	mustApply(t, g, 0, "activate:field:0")
+	if got := optionIDs(g.decision); !reflect.DeepEqual(got, []string{"hand:0", "skip"}) {
+		t.Fatalf("options %v, want hand:0 and skip", got)
+	}
+	mustApply(t, g, 1, "choose:hand:0")
+	if len(f.seen) != 1 || slices.Contains(calls, "activate:owl") || slices.Contains(calls, "gate:onfield") {
+		t.Fatalf("seen %+v calls %v", f.seen, calls)
+	}
+}

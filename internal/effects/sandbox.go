@@ -2149,7 +2149,7 @@ func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
 
 // chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is
 // negate = true, a ward ("destroy" or "damage", v39), opp_draw = 1 or 2 (v50), any mix, or an empty
-// table; anything else is an error. A Từ tay monster's result (hand, v63) may also hold
+// table; anything else is an error. A Từ tay monster's result (hand, v64) may also hold
 // deck_lock = true and summon_draw = 1 or 2; on a trap they are errors.
 func chainTrapResult(v lua.LValue, hand bool) (engine.ChainTrapResult, error) {
 	shape := `{ negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, a mix or {}`

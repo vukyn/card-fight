@@ -1,4 +1,4 @@
-# Chòi Canh (`lookout_tower`, `MYT-102`)
+# Chòi Canh (`lookout_tower`, `MYT-105`)
 
 Tên: Lookout Tower / Chòi Canh. Lookout Tower là lá Phép Liên tục không phe, độ hiếm Hiếm. Hiệu ứng: "Tồn tại 3 lượt. Mỗi lượt đối thủ: lần đầu đối thủ Triệu hồi ĐB, bạn rút 1 lá." Chòi canh trên đồi nhìn xuống thung lũng.
 

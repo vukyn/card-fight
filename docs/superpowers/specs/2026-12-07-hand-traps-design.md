@@ -2,6 +2,8 @@
 
 Date 2026-12-07. Lua API v63.
 
+Renumbered to v64 at rebase: main took Lua API v63 (`EFX-080`) and MYT 99-101; the cards are MYT 102-105.
+
 ## Owner answers (2026-12-07)
 
 - **Events:** a hand window opens when the opponent activates an effect, which is every chain link. That holds in every turn.
@@ -78,14 +80,14 @@ A window with only `skip` is answered at once:
 
 The opponent may notice the delay when Claude has a real choice. The owner accepted that.
 
-## Cards (MYT 99-102, faction-less, art from the owner)
+## Cards (MYT 102-105, faction-less, art from the owner)
 
 | card | data | script |
 | --- | --- | --- |
-| Moth Spirit / Hồn Bướm Đêm (`moth_spirit`, 99, rare 0/2) | effect `from_hand` | `can_trigger`: `ctx.event.link.card.type == "spell"`; `on_trigger`: `{ negate = true }` |
-| Hush Crow / Quạ Câm (`hush_crow`, 100, rare 1/1) | effect `from_hand` | `on_trigger`: `{ deck_lock = true }` |
-| Night Owl / Cú Mèo Canh Đêm (`night_owl`, 101, rare 1/1) | effect `from_hand` | `can_trigger`: it is the opponent's turn (`ctx.phase` / turn owner read); `on_trigger`: `{ summon_draw = 2 }` |
-| Lookout Tower / Chòi Canh (`lookout_tower`, 102, rare continuous spell, `turns: 3`) | effect `opp_special_summon` | `on_opp_special_summon`: if `ctx.event.opp_turn` and `ctx.event.count == 1`, then `draw(owner, 1)` |
+| Moth Spirit / Hồn Bướm Đêm (`moth_spirit`, 102, rare 0/2) | effect `from_hand` | `can_trigger`: `ctx.event.link.card.type == "spell"`; `on_trigger`: `{ negate = true }` |
+| Hush Crow / Quạ Câm (`hush_crow`, 103, rare 1/1) | effect `from_hand` | `on_trigger`: `{ deck_lock = true }` |
+| Night Owl / Cú Mèo Canh Đêm (`night_owl`, 104, rare 1/1) | effect `from_hand` | `can_trigger`: it is the opponent's turn (`ctx.phase` / turn owner read); `on_trigger`: `{ summon_draw = 2 }` |
+| Lookout Tower / Chòi Canh (`lookout_tower`, 105, rare continuous spell, `turns: 3`) | effect `opp_special_summon` | `on_opp_special_summon`: if `ctx.event.opp_turn` and `ctx.event.count == 1`, then `draw(owner, 1)` |
 
 Texts:
 - **Moth Spirit:** "Từ tay, khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó."

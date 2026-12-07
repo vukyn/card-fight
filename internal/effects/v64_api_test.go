@@ -8,7 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// Lua API v63 (RUL-030): the monster trigger from_hand (Từ tay).
+// Lua API v64 (RUL-030): the monster trigger from_hand (Từ tay).
 
 var handProbe = engine.Card{ID: "probe", Name: "Probe Moth", ATK: 1, DEF: 1, Effects: []engine.Effect{{Trigger: cards.TriggerFromHand}}}
 

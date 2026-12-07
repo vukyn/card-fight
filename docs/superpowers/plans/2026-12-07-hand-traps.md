@@ -17,12 +17,13 @@
 ## Global Constraints
 
 - **Lua API v63.** Renumber at rebase if main took it.
+- Renumbered to v64 at rebase: main took Lua API v63 (`EFX-080`) and MYT 99-101; the cards are MYT 102-105, and the sandbox test file is `internal/effects/v64_api_test.go`.
 - **Trigger ids:** `from_hand` ("Từ tay" / "From hand", monsters only) and `opp_special_summon` ("Khi đối thủ Triệu hồi ĐB" / "When the opponent Special Summons", continuous spells only). Each gets a keyword plus a GLOSSARY twin plus a theme token.
 - **Window rule:** it opens when there is a firable set trap, OR when the answerer's hand is non-empty and the answerer has not used a hand trap this turn. Options are `trap:<z>`, `hand:<idx>` and `skip`.
 - **Answering `hand:<idx>`:** the card goes to the graveyard, `hand_trap` is emitted, the mark is set (reset at every turn start for both players), and a link of kind `hand` is pushed.
 - **Result keys:** `negate`, `opp_draw`, `ward`, `deck_lock = true`, `summon_draw = 1..2`.
 - **Deck lock:** it blocks effect draws, `search` and `take_revealed` for the locked side this turn. It never blocks the draw phase, and a blocked draw never loses.
-- **Cards:** MYT 99-102, faction-less, rare: `moth_spirit` 0/2, `hush_crow` 1/1, `night_owl` 1/1, and `lookout_tower` (continuous spell, `turns: 3`). Images come from the owner (`data/cards/images/<id>.webp`, art records exist).
+- **Cards:** MYT 102-105, faction-less, rare: `moth_spirit` 0/2, `hush_crow` 1/1, `night_owl` 1/1, and `lookout_tower` (continuous spell, `turns: 3`). Images come from the owner (`data/cards/images/<id>.webp`, art records exist).
 - **Gates:**
   - `go test ./cmd/... ./internal/... -race` (never `./...`) and `gofmt -l internal cmd`;
   - `cd ui && npx tsc -b && npx eslint .` (2 known errors);
