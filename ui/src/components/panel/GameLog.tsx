@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { Box, Stack, Text } from "@chakra-ui/react";
 import type { GameEvent, Keyword, PlayerId } from "@/types";
+import { useStickToBottom } from "@/hooks";
 import { describeEvent, skippedChainWindowSeqs, type Lang, type OptionLabels, type SegmentKind } from "@/utils";
 
 export interface GameLogProps {
@@ -26,13 +27,9 @@ const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
 
 /** Scrolling match log; phase changes are separators, a move's reason follows it in italics. */
 export function GameLog({ events, you, focused, labels, keywords, lang }: GameLogProps) {
-	const ref = useRef<HTMLDivElement>(null);
+	const ref = useStickToBottom<HTMLDivElement>(events.length);
 	// RUL-030: a skipped chain window changed nothing; its open, answer and `mắt 1` lines are left out.
 	const skipped = useMemo(() => skippedChainWindowSeqs(events), [events]);
-	useEffect(() => {
-		const node = ref.current;
-		if (node) node.scrollTop = node.scrollHeight;
-	}, [events.length]);
 	useEffect(() => {
 		const node = ref.current;
 		if (!node) return;

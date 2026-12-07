@@ -1,7 +1,6 @@
-import { useEffect, useRef } from "react";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { AgentItem, AgentStatus } from "@/types";
-import { useAgentView } from "@/hooks";
+import { useAgentView, useStickToBottom } from "@/hooks";
 import { agentModel } from "@/utils";
 
 export interface AgentPanelProps {
@@ -130,11 +129,7 @@ function AgentLine({ item }: { item: AgentItem }) {
  * `Ván mới` live in the side panel's action row, so hiding this panel never takes them away.
  */
 export function AgentPanel({ status, items, stderr, exitCode, onRestart }: AgentPanelProps) {
-	const streamRef = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const node = streamRef.current;
-		if (node) node.scrollTop = node.scrollHeight;
-	}, [items.length]);
+	const streamRef = useStickToBottom<HTMLDivElement>(items.length);
 
 	const { view, toggle } = useAgentView();
 	const model = agentModel(items);
