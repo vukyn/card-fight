@@ -51,8 +51,16 @@ func (g *Game) raiseZoneHooks(p PlayerID, trigger string) {
 	}
 	hook := hookTurnStart
 	run := ze.OnZoneTurnStart
-	if trigger == TriggerTurnEnd {
+	switch trigger {
+	case TriggerTurnEnd:
 		hook, run = hookTurnEnd, ze.OnZoneTurnEnd
+	case TriggerOppTurnStart:
+		// EFX-084: a continuous spell's Đầu lượt của đối thủ runs its on_opp_turn_start.
+		ots, ok := g.effects.(OppTurnStartEffects)
+		if !ok {
+			return
+		}
+		run = func(api EffectAPI, owner PlayerID, card Card, _ int) { ots.OnOppTurnStart(api, owner, card) }
 	}
 	for z, s := range g.spells[p] {
 		if !g.zoneSpellFires(s, trigger) {

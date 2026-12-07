@@ -203,7 +203,7 @@ should not copy it.
 | one monster of a tag per field, a foreign one counting for its controller (`tag_limit`); a free Special Summon to your own field while the opponent holds the tag (`summon_free`) | River Serpent / Thuồng Luồng (MYT 95, Cự Thú, `EFX-076`) |
 | an effect at the start of the controller's turn, burning the controller (`controller_turn_start`, `ctx.lose_hp`) | Molten Giant / Khổng Lồ Dung Nham (BAS 67, `EFX-077`) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
-| mill the opponent / force the opponent to draw (deck-out, `RUL-032`) | Heaven's Bounty (opponent draws 3, shipped `CRD-029`), Clean Slate (both discard the hand and redraw, max 5, shipped `EFX-087`); planned (`CRD-028`): Bookworm (summoned, 3), Hungry Ghost (Mỗi lượt, 2), Whirlpool (continuous, 2 per opponent turn), Bottomless Well (trap, 3) |
+| mill the opponent / force the opponent to draw (deck-out, `RUL-032`) | Heaven's Bounty (opponent draws 3, shipped `CRD-029`), Clean Slate (both discard the hand and redraw, max 5, shipped `EFX-087`); Bookworm (summoned, 3), Hungry Ghost (Mỗi lượt, 2), Whirlpool (continuous, 2 per opponent turn) (shipped `EFX-084`, `ctx.mill_opp`); planned (`CRD-028`): Bottomless Well (trap, 3, `EFX-086`) |
 | deck search from a monster (Bị phá / Khi được Triệu hồi thường / Mỗi lượt; any card kind; a private step that always opens, card + skip; `EFX-058`) | Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun |
 | card tags (`tags`, `engine.Tags`; a group searched by `deck_cards{ tag }`; `EFX-058`) | Lễ vật: Hung King's Offering, Square Rice Cake |
 

@@ -148,6 +148,12 @@ type EffectAPI interface {
 	// decision; Search in on_choice of a cast, destroyed, graveyard, summoned or per_turn decision
 	// (EFX-058); anything else moves nothing and is an error.
 	Mill(id string) error
+	// MillOpponent sends the top n (1-5) cards of the owner's opponent's deck to that player's graveyard,
+	// one public mill event each, Xuống mộ firing (EFX-084: Bookworm, Hungry Ghost, Whirlpool). A short
+	// deck mills what it holds and never loses. Allowed in the acting hooks (on_destroyed, on_graveyard,
+	// on_kill, on_summoned, on_turn_start / opp_turn_start, on_turn_end, on_activate, on_cast, on_choice);
+	// anywhere else it is an error and moves nothing. Returns the number milled.
+	MillOpponent(n int) (int, error)
 	// GraveToDeck shuffles the oldest monster with id from the owner's graveyard into their deck
 	// (EFX-066): a public grave_to_deck event, then shuffle. Only in on_choice of a per_turn
 	// decision; a missing card, a non-monster or any other hook moves nothing and is an error

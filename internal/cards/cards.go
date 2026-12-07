@@ -661,9 +661,9 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					}
 					env := spell && c.Spell == engine.SpellEnvironment
 					// An environment may list per_turn (EFX-044), turn_start and opp_turn_start (EFX-071);
-					// opp_turn_start belongs to environments only.
-					if e.Trigger == TriggerOppTurnStart && !env {
-						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for environments only", f, c.ID, e.Trigger)
+					// opp_turn_start belongs to environments and (EFX-084) continuous spells only.
+					if e.Trigger == TriggerOppTurnStart && !env && !(spell && c.Spell == engine.SpellContinuous) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for environments and continuous spells only", f, c.ID, e.Trigger)
 					}
 					// ally_destroyed (EFX-069) and opp_special_summon (EFX-082) belong to continuous spells only.
 					if (e.Trigger == TriggerAllyDestroyed || e.Trigger == TriggerOppSpecialSummon) && !(spell && c.Spell == engine.SpellContinuous) {
@@ -1298,7 +1298,7 @@ func parseCastHP(f, id string, k *continuousYAML, card *engine.Card) error {
 func isTrue(b *bool) bool { return b != nil && *b }
 
 // continuousTriggers are the only triggers a continuous spell's effects may use (EFX-062).
-var continuousTriggers = []string{TriggerTurnStart, TriggerTurnEnd, TriggerPerTurn, TriggerAllyDestroyed, TriggerOppSpecialSummon}
+var continuousTriggers = []string{TriggerTurnStart, TriggerTurnEnd, TriggerPerTurn, TriggerAllyDestroyed, TriggerOppSpecialSummon, TriggerOppTurnStart}
 
 // zoneCounterKinds lists the counter kinds a spell's zone may carry, from the engine table.
 func zoneCounterKinds() []string {

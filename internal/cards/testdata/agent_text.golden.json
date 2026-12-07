@@ -162,6 +162,17 @@
       "text": ""
     },
     {
+      "id": "bookworm",
+      "name": "Bookworm",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "Your opponent sends the top 3 cards of their deck to the graveyard."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "borrowed_luck",
       "name": "Borrowed Luck",
       "effects": [
@@ -950,6 +961,17 @@
         {
           "trigger": "cast",
           "text": "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "hungry_ghost",
+      "name": "Hungry Ghost",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Your opponent sends the top 2 cards of their deck to the graveyard."
         }
       ],
       "text": ""
@@ -1797,6 +1819,17 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "whirlpool",
+      "name": "Whirlpool",
+      "effects": [
+        {
+          "trigger": "opp_turn_start",
+          "text": "Your opponent sends the top 2 cards of their deck to the graveyard."
+        }
+      ],
+      "text": "Lasts up to 3 turns."
     },
     {
       "id": "white_bone_demon",

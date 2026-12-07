@@ -6,7 +6,7 @@ import (
 )
 
 // EFX-071: an environment may list turn_start (its owner's turn start) and opp_turn_start (the
-// opponent's), beside per_turn; opp_turn_start belongs to environments only.
+// opponent's), beside per_turn; opp_turn_start belongs to environments and (EFX-084) continuous spells only.
 const envTurnEffects = "    effects:\n      script: x.lua\n      list:\n" +
 	"        - {trigger: per_turn, text: \"Rút 1 lá.\", text_en: en}\n" +
 	"        - {trigger: turn_start, text: \"Hồi 1 HP.\", text_en: en}\n" +

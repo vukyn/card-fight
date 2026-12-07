@@ -109,7 +109,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-081` | open | A step the opponent decides, and Thu hồi về deck from a spell (Scales of Fate) |
 | `EFX-082` | done | Trigger `opp_special_summon` for continuous spells, hand-result keys `deck_lock` / `summon_draw` and a per-turn Special Summon count, closed 2026-12-07; Night Owl and Lookout Tower ship as MYT 104, 105 |
 | `EFX-083` | open | An attack lock on a condition that is read all the time (Barren Waste: the side with more monsters cannot attack; it destroys itself at the end of a turn with equal counts) |
-| `EFX-084` | open | Mill the top N cards of the opponent's deck (Bookworm, Hungry Ghost, Whirlpool, Bottomless Well) |
+| `EFX-084` | done | `ctx.mill_opp(n)` (Lua API v65) mills the opponent's top n; continuous spells may list `opp_turn_start`; Bookworm, Hungry Ghost, Whirlpool ship (MYT 106-108) with art; Bottomless Well waits on `EFX-086`, closed 2026-12-07; unmeasured in play |
 | `EFX-085` | open | Summon limits by faction while a continuous spell stands, with a purge when it lands (Law of One, Single Banner) |
 | `EFX-086` | open | A trap trigger on the opponent's draw or search effect (Bottomless Well) |
 | `EFX-087` | done | `ctx.discard_hand(player)` (Lua API v62) empties a hand into the graveyard; Clean Slate ships (MYT 98: both discard, each redraws as many, max 5), with art, closed 2026-12-07; unmeasured in play |
@@ -366,10 +366,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-083` **An attack lock cannot depend on the board.**
       Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.
       → `internal/engine/`, `docs/mechanics.md`.
-
-- [ ] `EFX-084` **No effect mills the opponent's deck.**
-      Raised 2026-12-05 out of `CRD-028`. `ctx.mill(id)` takes one named card from the owner's own deck, in a cast choice. Needed: the top N of the opponent's deck to their graveyard (public `mill` events; Xuống mộ fires), from `on_summoned` (Bookworm / Mọt Sách, 3), a Mỗi lượt activation (Hungry Ghost / Ma Đói, 2), the opponent's turn start on a continuous spell (Whirlpool / Xoáy Nước, 2; check whether `EFX-071`'s opponent-turn-start reaches continuous spells) and a trap result (Bottomless Well / Giếng Không Đáy, 3).
-      → `internal/effects/`, `docs/lua-api.md`.
 
 - [ ] `EFX-085` **No card limits summons by faction.**
       Raised 2026-12-05 out of `CRD-028`. While it stands (5 turns): Law of One / Luật Độc Tôn — at most 1 monster of each faction per side, faction-less free; when it lands a side over the limit picks monsters to send to the graveyard (an opponent-decided step, `EFX-081`). Single Banner / Cờ Đơn Phe — one faction per side, faction-less counted as their own faction. **Open:** what happens to summons the limit forbids (not in `legal`), tokens, a monster that changes control (`RUL-021`).

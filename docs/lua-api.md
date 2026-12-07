@@ -1,4 +1,4 @@
-# Card effect Lua API (v64)
+# Card effect Lua API (v65)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -45,7 +45,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 | `kill` | Tiêu diệt | `on_kill` | monster; equip (CRD-022: when the equipped monster slays) |
 | `turn_end` | Cuối lượt | `on_turn_end` | monster; continuous spell zone |
 | `turn_start` | Đầu lượt | `on_turn_start` | monster, environment; continuous spell zone |
-| `opp_turn_start` | Đầu lượt của đối thủ | `on_opp_turn_start` | environment only |
+| `opp_turn_start` | Đầu lượt của đối thủ | `on_opp_turn_start` | environment; continuous spell zone (v65, `EFX-084`) |
 | `controller_turn_start` | Đầu lượt của người điều khiển | `on_controller_turn_start` | monster only (v59, `EFX-077`) |
 | `per_turn` | Mỗi lượt | `on_activate` (+ `can_activate`) | monster, environment, continuous spell zone |
 | `from_graveyard` | Dưới mộ | `on_activate` | monster |
@@ -400,6 +400,12 @@ Allowed in every hook unless noted.
   the first matching card (nearest the top), shuffles the deck (`g.rng`, event `shuffle`), inserts the card at
   `g.rng.IntN(len(hand)+1)`, emits `search` {player, card, hand_idx}. Both seats see the card (owner decision);
   `hand_idx` only the owner (`ViewEvents`).
+- `ctx.mill_opp(n)` (v65, `EFX-084`): n 1-5; the acting hooks (`on_destroyed`, `on_graveyard`, `on_kill`, `on_summoned`,
+  `on_turn_start` / `on_opp_turn_start`, `on_turn_end`, `on_activate`, `on_cast`, `on_choice`; a script error in a
+  read-only hook). The top n cards of the **opponent's** deck go to their graveyard in order, one public `mill`
+  {player = the opponent, card} each, Xuống mộ fires; a short deck mills what it holds and never loses. Returns the
+  number milled. A continuous spell's `opp_turn_start` (Whirlpool) runs after the opponent's draw and after that
+  player's own turn-start effects. Cards: Bookworm, Hungry Ghost, Whirlpool.
 - `ctx.mill(id)`: only `on_choice` with `ctx.trigger == "cast"`. Takes the first card of that id and kind (nearest
   the top), shuffles, emits the public `mill` {player, card}, then sends it through `toGraveyard` (Xuống mộ fires).
 - `search` / `mill`: a missing card, wrong kind, bad argument or other hook is a script error and moves nothing

@@ -93,7 +93,9 @@ func (g *Game) turnEnd() {
 // unless Effects implements TurnStartEffects (OppTurnStartEffects for the last). Last (EFX-062),
 // the current player's continuous spells with turn_start, in zone order (ZoneEffects).
 func (g *Game) turnStart() {
-	// The continuous spells' Đầu lượt run after the monsters' and the environments' (EFX-062).
+	// The continuous spells' Đầu lượt run after the monsters' and the environments' (EFX-062); then the
+	// opponent's continuous spells' Đầu lượt của đối thủ (EFX-084). Deferred calls run last-in first-out.
+	defer g.raiseZoneHooks(other(g.current), TriggerOppTurnStart)
 	defer g.raiseZoneHooks(g.current, TriggerTurnStart)
 	if g.over || g.effects == nil {
 		return

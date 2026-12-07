@@ -184,6 +184,17 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-084`
+
+**A script can mill the opponent: `ctx.mill_opp(n)`; three mill cards ship.** Raised 2026-12-05 out of `CRD-028` (owner-approved cards), built 2026-12-07 when the owner asked for it ("làm efx84"), which is the approval to widen the Lua API and the triggers.
+
+- **The call:** `EffectAPI.MillOpponent(n)` (`internal/engine/deck_spells.go`), Lua `ctx.mill_opp(n)`, n 1-5, in the acting hooks (the same ones that may heal). The top n of the opponent's deck go to their graveyard in order, one public `mill` event each (player = the milled seat), through `toGraveyard` (Xuống mộ fires, a created card vanishes). A short deck mills what it holds; milling never loses (only a draw does, `RUL-032`). Returns the number milled. The top cards are public once milled, as every graveyard card.
+- **New trigger placement:** a continuous spell may list `opp_turn_start` (Đầu lượt của đối thủ; environments only before). `turnStart` raises the opponent's continuous spells' `opp_turn_start` after the current player's own zone `turn_start` (`raiseZoneHooks(other(p), TriggerOppTurnStart)`), i.e. after that player's draw. The loader accepts it on environments and continuous spells only.
+- **Cards (MYT, faction-less, art 2026-12-07, records in `data/cards/art/`):** Bookworm / Mọt Sách 106 (common 1/1; Khi được Triệu hồi thường: mill 3), Hungry Ghost / Ma Đói 107 (rare 2/4; Mỗi lượt: mill 2, may still attack, no gate: there is no read of the opponent's deck size), Whirlpool / Xoáy Nước 108 (rare continuous, 3 turns; Đầu lượt của đối thủ: mill 2).
+- **Not done:** Bottomless Well (trap, mill 3 when the opponent draws or searches by an effect) waits on `EFX-086`. Hungry Ghost is to be balanced with Battle Mage (`CRD-025`): the same stall-and-grind shape. Unmeasured in play.
+- **Guards:** `TestMillOpponent` (`internal/engine`: order, events, short deck, refused hook and n), `TestMillOppSandbox`, `TestMillCardsData`, `TestBookwormMillsThreeOnSummon`, `TestHungryGhostMillsTwo`, `TestWhirlpoolMillsAtOpponentTurnStart` (after the opponent's draw) (`internal/effects`); `TestOppTurnStartEnvOnly` still refuses a monster, an instant and a trap.
+- **Moved:** `docs/lua-api.md` (v65), `docs/factions/shared.md` (planned rows removed), the register, the agent-text golden (owner-approved cards), `TestShippedDataLoads` (176).
+
 ## `RUL-030`
 
 **Hand traps: a monster answers an opponent's chain link from the hand (trigger `from_hand`, "Từ tay").** Raised 2026-12-05 by the owner out of `CRD-028`, built 2026-12-07 (spec `docs/superpowers/specs/2026-12-07-hand-traps-design.md`, Lua API v64, branch `feat/hand-traps`).

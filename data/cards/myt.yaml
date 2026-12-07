@@ -2166,6 +2166,65 @@ cards:
         image: lookout_tower.webp
       - style: foil
         image: lookout_tower.webp
+  # EFX-084: mill cards of CRD-028 (deck-out with RUL-032): ctx.mill_opp (Lua API v65).
+  # Art 2026-12-07, records in data/cards/art/.
+  - id: bookworm
+    no: 106
+    name: Bookworm
+    name_vi: Mọt Sách
+    atk: 1
+    def: 1
+    rarity: common
+    effects:
+      script: bookworm.lua
+      list:
+        - trigger: summoned
+          text: "Đối thủ đưa 3 lá trên cùng deck xuống mộ."
+          text_en: "Your opponent sends the top 3 cards of their deck to the graveyard."
+    printings:
+      - style: normal
+        image: bookworm.webp
+      - style: foil
+        image: bookworm.webp
+  - id: hungry_ghost
+    no: 107
+    name: Hungry Ghost
+    name_vi: Ma Đói
+    atk: 2
+    def: 4
+    rarity: rare
+    effects:
+      script: hungry_ghost.lua
+      list:
+        - trigger: per_turn
+          text: "Đối thủ đưa 2 lá trên cùng deck xuống mộ."
+          text_en: "Your opponent sends the top 2 cards of their deck to the graveyard."
+    printings:
+      - style: normal
+        image: hungry_ghost.webp
+      - style: foil
+        image: hungry_ghost.webp
+  - id: whirlpool
+    no: 108
+    name: Whirlpool
+    name_vi: Xoáy Nước
+    type: spell
+    spell: continuous
+    rarity: rare
+    continuous: { turns: 3 }
+    text: "Tồn tại tối đa 3 lượt."
+    text_en: "Lasts up to 3 turns."
+    effects:
+      script: whirlpool.lua
+      list:
+        - trigger: opp_turn_start
+          text: "Đối thủ đưa 2 lá trên cùng deck xuống mộ."
+          text_en: "Your opponent sends the top 2 cards of their deck to the graveyard."
+    printings:
+      - style: normal
+        image: whirlpool.webp
+      - style: foil
+        image: whirlpool.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

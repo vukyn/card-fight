@@ -167,6 +167,39 @@ func (a effectAPI) Mill(id string) error {
 	return nil
 }
 
+// ErrBadMillOpponent is returned by MillOpponent when the rules do not allow it; nothing moves.
+var ErrBadMillOpponent = errors.New("bad mill_opp")
+
+func (a effectAPI) MillOpponent(n int) (int, error) {
+	g := a.g
+	switch a.hook {
+	case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnStart, hookTurnEnd, hookActivate, hookCast, hookChoice:
+	default:
+		return 0, fmt.Errorf("%w: not allowed in this hook", ErrBadMillOpponent)
+	}
+	switch {
+	case !validPlayer(a.owner):
+		return 0, fmt.Errorf("%w: bad owner", ErrBadMillOpponent)
+	case n < 1 || n > 5:
+		return 0, fmt.Errorf("%w: n %d out of range 1-5", ErrBadMillOpponent, n)
+	case g.over:
+		return 0, nil
+	}
+	p := other(a.owner)
+	milled := 0
+	for range n {
+		if len(g.decks[p]) == 0 {
+			break
+		}
+		c := g.decks[p][0]
+		g.decks[p] = g.decks[p][1:]
+		g.emit(Event{Player: p, Type: EvMill, Card: &c})
+		g.toGraveyard(p, c)
+		milled++
+	}
+	return milled, nil
+}
+
 // GraveToDeck takes the oldest monster with id out of the owner's graveyard (the Dưới mộ marks
 // stay aligned, as for a grave summon) into their deck, shuffled with the match RNG: a public
 // grave_to_deck event, then shuffle (EFX-066).
