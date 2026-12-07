@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 166 { // BAS 68 (EFX-088 Fireball 68, EFX-077 Molten Giant 67; EFX-055 cards 3, 4 and 9) + MYT 98 (EFX-087 Clean Slate 98, EFX-075 Borrowed Luck 97, EFX-088 Volcanic Burst 96, EFX-076 River Serpent 95, CRD-029 faction-less 90-94, CRD-017, CRD-011, EFX-069, EFX-068, EFX-057, EFX-067, EFX-063, EFX-061, EFX-066, RUL-021, EFX-058, CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019, RUL-020, RUL-022)
+	if len(pool) != 167 { // BAS 68 (EFX-088 Fireball 68, EFX-077 Molten Giant 67; EFX-055 cards 3, 4 and 9) + MYT 99 (EFX-090 Bitter Fruit 99, EFX-087 Clean Slate 98, EFX-075 Borrowed Luck 97, EFX-088 Volcanic Burst 96, EFX-076 River Serpent 95, CRD-029 faction-less 90-94, CRD-017, CRD-011, EFX-069, EFX-068, EFX-057, EFX-067, EFX-063, EFX-061, EFX-066, RUL-021, EFX-058, CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019, RUL-020, RUL-022)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)

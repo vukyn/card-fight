@@ -534,7 +534,7 @@ func TestPromptHeal(t *testing.T) {
 	}
 	prompt := string(md)
 	capText := fmt.Sprintf("maximum **%d**", engine.DefaultRuleset().StartHP)
-	for _, s := range []string{"a public `heal` event", "never goes above", capText, "only heals the owner of the card", "the battle's damage comes first, then the Destroyed and Sent to Graveyard effects of the monsters destroyed in that battle", "never saves anyone from a lethal attack", "runs only after the battle is over"} {
+	for _, s := range []string{"a public `heal` event", "never goes above", capText, "heals the owner of the card with the effect, unless its text says the opponent heals", "the battle's damage comes first, then the Destroyed and Sent to Graveyard effects of the monsters destroyed in that battle", "never saves anyone from a lethal attack", "runs only after the battle is over"} {
 		if !strings.Contains(prompt, s) {
 			t.Errorf("prompt missing %q", s)
 		}
@@ -1720,6 +1720,25 @@ func TestPromptKaiju(t *testing.T) {
 	}
 	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
 	for _, s := range []string{"summon_free:<hand>:<slot>:<stance>", "tag_limit", "controller_turn_start"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
+// TestPromptBitterFruit: the agent learns that an opponent's Bitter Fruit turns its heals into
+// damage, capped at the missing HP, with no heal event and no On Heal trigger (EFX-090).
+func TestPromptBitterFruit(t *testing.T) {
+	m := newTestMatch(t, "m-bitter-fruit")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Bitter Fruit", "`continuous.opp_heal_to_damage`", "only what is missing", "no `heal` event", "On Heal effects do not trigger", "a damage ward stops it", "your own Bitter Fruit never"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("CLAUDE.md missing %q", s)
 		}

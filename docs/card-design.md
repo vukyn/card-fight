@@ -172,7 +172,7 @@ should not copy it.
 | continuous: the first opponent Special Summon of each of their turns draws you 1 | Lookout Tower / Chòi Canh | — | planned (`CRD-028`, `EFX-082`) |
 | continuous: negate every face-up monster's effects and keywords, both fields, 4 HP | Silencing Seal / Ấn Phong Ấn | — | planned (`CRD-028`, `EFX-080`) |
 | continuous, 5 turns: +1 to each effect damage the opponent takes | Nightmare Room / Phòng Ác Mộng | — | planned (`CRD-028`, `EFX-089`) |
-| continuous, 5 turns: the opponent's heals become HP loss | Bitter Fruit / Trái Đắng | — | planned (`CRD-028`, `EFX-090`) |
+| continuous, 5 turns: the opponent's heals become damage (what the heal would gain; card data `opp_heal_to_damage`, no script) | Bitter Fruit / Trái Đắng | — | shipped (`EFX-090`, MYT 99) |
 | continuous, 5 turns: one monster per faction per side (purge on landing) / one faction per side | Law of One / Luật Độc Tôn, Single Banner / Cờ Đơn Phe | — | planned (`CRD-028`, `EFX-085`) |
 | continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 13) |
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 14-15) |

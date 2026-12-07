@@ -115,7 +115,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-087` | done | `ctx.discard_hand(player)` (Lua API v62) empties a hand into the graveyard; Clean Slate ships (MYT 98: both discard, each redraws as many, max 5), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-088` | done | `ctx.damage` in an instant spell's `on_cast` (Lua API v60), closed 2026-12-07; Fireball ships as BAS 68, Volcanic Burst (pay 2 HP as a cost) as MYT 96 |
 | `EFX-089` | open | A trigger on the opponent taking effect damage (Nightmare Room: +1 more) |
-| `EFX-090` | open | Turn the opponent's heals into HP loss while a card stands (Bitter Fruit) |
+| `EFX-090` | done | Card data `continuous.opp_heal_to_damage`: while it stands, the opponent's heals become damage of what they would gain (damage path, no `heal` event, no `on_heal`), closed 2026-12-07; Bitter Fruit ships as MYT 99 |
 | `EFX-091` | open | A trap result that deals damage (Backfire) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
@@ -344,6 +344,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Also fixed (2026-12-05): two faction locks (Law of One, Single Banner), four mill cards (Bookworm, Hungry Ghost, Whirlpool, Bottomless Well), two forced-draw cards (Heaven's Bounty, Clean Slate); `RUL-032`, `EFX-084`..`EFX-087`; Heaven's Bounty joins the wave `CRD-029`.
       Also fixed (2026-12-05): Typhoon (Gust upgrade, 4 HP) and six burn cards (Fireball, Volcanic Burst, Nightmare Room, Bitter Fruit, Ember Imp, Backfire); `EFX-088`..`EFX-091`; Typhoon and Ember Imp join `CRD-029`.
       Shipped 2026-12-06 (`CRD-029`): Shared Fortune, Blood Price, Heaven's Bounty, Typhoon, Ember Imp (MYT 90-94); the rest waits on its engine items.
+      Shipped 2026-12-07 (`EFX-090`): Bitter Fruit (MYT 99).
       **Open:** the card list (design with the `card-design` skill: story first, buildable today or not, register check), and whether a hand-trap rule is wanted at all (`RUL-030`). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
@@ -404,10 +405,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-089` **No card reacts to the opponent taking effect damage.**
       Raised 2026-12-05 out of `CRD-028` for Nightmare Room / Phòng Ác Mộng (continuous, 5 turns: each time the opponent takes effect damage from another source, 1 more). **Open:** no loop on its own damage; battle damage excluded; one extra per damage event.
       → `internal/engine/`, `docs/lua-api.md`.
-
-- [ ] `EFX-090` **Nothing turns a heal into HP loss.**
-      Raised 2026-12-05 out of `CRD-028` for Bitter Fruit / Trái Đắng (continuous, 5 turns: the opponent's heals become HP loss). **Open:** how `on_heal` hooks (`EFX-045`) and the `heal` event read it; whether the loss is damage (Nightmare Room would add 1).
-      → `internal/engine/`, `docs/mechanics.md`.
 
 - [ ] `EFX-091` **A trap cannot deal damage.**
       Raised 2026-12-05 out of `CRD-028` for Backfire / Phản Hoả (Khi quái của bạn bị phá trong chiến đấu, `ally_battle_destroyed`: 3 damage to the opponent). Trap hooks return results; `damage` is not one, and `ctx.damage` is refused in trap hooks.

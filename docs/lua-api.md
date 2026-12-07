@@ -143,6 +143,7 @@ A card lists any number of effects, one per trigger (`EFX-017`); its one script 
 - Monsters only. `on_heal` without a `heal` effect, or the reverse, is a load error.
 - Runs for each own non-token unit that lists it, in slot order, after every heal of its owner that gained at
   least 1 HP: `effect` event (`detail` `heal`), then the hook. A heal of 0 fires nothing (no loop). Stops at game over.
+  A heal turned into damage by the opponent's Bitter Fruit (`EFX-090`) gained nothing, so it fires nothing.
 - `amount` = HP actually gained.
 - Only `ctx.damage` acts. Read-only getters answer (`owner_hp`, `max_hp`, `max_field`, `hand_count`,
   `spell_cards`, `counter`, `free_slots`). Everything else raises, `heal` included.
@@ -524,6 +525,11 @@ Allowed in every hook unless noted.
   `on_cast`, `on_choice`, `on_leave`, equip hooks. A script error in the read-only hooks (`choice_options`,
   `can_activate`, `on_field`, `on_attack`) and in `on_heal`.
   - ⚠️ It is not negative damage: it never touches `damage`, `hp_zero`, Bất tử or game over.
+  - **Heal curse** (`EFX-090`, Bitter Fruit; no API change, no version bump): while the healed seat's opponent has a
+    continuous spell with `opp_heal_to_damage` in a zone, `ctx.heal` and `ctx.heal_opponent` turn what the heal would
+    gain (after `heal_bonus` and the cap) into damage to the healed seat through the damage path (`damage` event,
+    `card` = the spell; a damage ward stops it; it can end the game). They then return **0**: no `heal` event, no
+    `on_heal`. At full HP nothing happens. Details in `docs/mechanics.md` (Continuous spells).
   - Order (owner decision): in a battle, Bị phá / Xuống mộ of a monster destroyed in it (either side) run **after**
     that battle's HP damage (`resolveAttack` calls `damage` before `battleDestroy`), so a heal there never saves a
     lethal battle. If the damage ends the game the card still reaches the graveyard (`destroy` event) but its Bị phá

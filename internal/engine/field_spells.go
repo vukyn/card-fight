@@ -118,6 +118,19 @@ func (g *Game) attacksLocked(p PlayerID) bool {
 	return false
 }
 
+// healCurse returns the continuous spell of p's opponent that turns p's heals into damage
+// (EFX-090), the lowest zone first, or nil. Read live from the zones, like attacksLocked:
+// a Pending or face-down card grants nothing, and several copies still convert a heal once.
+func (g *Game) healCurse(p PlayerID) *Card {
+	for _, s := range g.spells[other(p)] {
+		if s != nil && !s.Pending && !s.FaceDown && s.Card.Spell == SpellContinuous && s.Card.Continuous.OppHealToDamage {
+			c := s.Card
+			return &c
+		}
+	}
+	return nil
+}
+
 // continuousUpkeep runs p's continuous spells at p's End phase, in ascending zone order: each
 // pays its HP upkeep (cost event) when p's HP is above it, else it is destroyed ("upkeep") with no
 // HP lost and no tick; a paid one ticks down and goes to the graveyard at 0 ("expired"), unless its

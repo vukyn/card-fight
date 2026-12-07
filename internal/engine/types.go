@@ -109,11 +109,15 @@ type Card struct {
 
 // ContinuousStats is the data of a continuous spell: how many of its owner's turns it lives
 // (the cast turn included), the HP upkeep paid at each of its owner's End phases (0 = none) and
-// its lasting effect, today only the side attack lock (EFX-046).
+// its lasting effects: the side attack lock (EFX-046) and the opponent's heals turned into damage
+// (EFX-090).
 type ContinuousStats struct {
 	Turns               int  `json:"turns"`
 	UpkeepHP            int  `json:"upkeep_hp,omitempty"`
 	LockOpponentAttacks bool `json:"lock_opponent_attacks,omitempty"`
+	// OppHealToDamage turns every heal of the other player into damage of what it would gain,
+	// dealt by this spell, while it stands (EFX-090).
+	OppHealToDamage bool `json:"opp_heal_to_damage,omitempty"`
 }
 
 // MaxUndying caps a unit's effective Bất tử: its own plus every equip's.
