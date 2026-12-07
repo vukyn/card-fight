@@ -7,6 +7,8 @@ export interface KeywordChipProps {
 	keyword: Keyword;
 	/** The keyword's text; its own label when absent. */
 	children?: ReactNode;
+	/** Let a long text break across lines; a keyword alone never does. */
+	wrap?: boolean;
 }
 
 /**
@@ -14,7 +16,7 @@ export interface KeywordChipProps {
  * hover-only: the keyword is not focusable, any keydown closes it (without being handled, so duel
  * keys still work), and it never takes focus.
  */
-export function KeywordChip({ keyword, children }: KeywordChipProps) {
+export function KeywordChip({ keyword, children, wrap }: KeywordChipProps) {
 	const [open, setOpen] = useState(false);
 	const tone = useContext(KeywordToneContext);
 
@@ -42,7 +44,7 @@ export function KeywordChip({ keyword, children }: KeywordChipProps) {
 					textShadow="none"
 					fontWeight="700"
 					// A keyword reads as one word: the line breaks around it, never inside it.
-					whiteSpace="nowrap"
+					whiteSpace={wrap ? "normal" : "nowrap"}
 					cursor="help"
 					color={`${keyword.color}.${tone === "light" ? "text" : "textOnDark"}`}
 				>

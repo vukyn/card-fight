@@ -17,6 +17,23 @@ export interface RulesTextProps {
 	tone?: KeywordTone;
 }
 
+/** The longest flag line kept whole in its no-wrap chip ("Sau khi tấn công: Thu hồi"); a longer one must wrap. */
+const FLAG_CHIP_MAX = 28;
+
+/** A flag line: whole in the chip when short; when long, only its keyword label is the chip and the rest wraps around it. */
+function flagItem(text: string, keyword: Keyword): ReactNode {
+	if (text.length <= FLAG_CHIP_MAX) return <KeywordChip keyword={keyword}>{text}</KeywordChip>;
+	const at = text.indexOf(keyword.label);
+	if (at < 0) return <KeywordChip keyword={keyword} wrap>{text}</KeywordChip>;
+	return (
+		<>
+			{text.slice(0, at)}
+			<KeywordChip keyword={keyword}>{keyword.label}</KeywordChip>
+			{text.slice(at + keyword.label.length)}
+		</>
+	);
+}
+
 /**
  * A card's rules as one flowing paragraph, items separated by " · " in order: summon cost, taunt, Bay, Bất tử, Thu hồi,
  * self-destruct conditions, one item per effect, then a field spell's `text` (plain: an equip or environment has no effects). Each keyword is coloured bold text with its tooltip; without the
@@ -45,7 +62,7 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 	}
 	for (const flag of flagLines(card, keywords, factions, tags)) {
 		const keyword = find(flag.id);
-		items.push(keyword ? <KeywordChip keyword={keyword}>{flag.text}</KeywordChip> : flag.text);
+		items.push(keyword ? flagItem(flag.text, keyword) : flag.text);
 	}
 	if (card.self_destruct?.length) {
 		const label = `${keywordLabel("self_destruct", keywords)}:`;
