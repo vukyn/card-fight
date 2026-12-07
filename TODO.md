@@ -106,7 +106,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-078` | open | A trigger on the opponent's third summon of a turn, any kind, tokens counted, with the monsters summoned that turn readable (Omen Comet, Falling Stars) |
 | `EFX-079` | open | An effect that sacrifices every monster on both fields (Omen Comet) |
 | `EFX-080` | done | Negate monsters' effects and keywords, until the end of a turn or while a card stands: one live predicate (`Game.negated`), Lua API v63 `ctx.negate_opponent_monsters()`, continuous data `negate_monsters` + `cast_hp`, closed 2026-12-07; Royal Edict and Silencing Seal ship as MYT 100, 101 |
-| `EFX-081` | open | A step the opponent decides, and Thu hồi về deck from a spell (Scales of Fate) |
+| `EFX-081` | done | A step the opponent decides (`ctx.offer{ decider = "opponent" }`, Lua API v67, `Decision.ByOpponent`), closed 2026-12-07; Scales of Fate ships as MYT 110 |
 | `EFX-082` | done | Trigger `opp_special_summon` for continuous spells, hand-result keys `deck_lock` / `summon_draw` and a per-turn Special Summon count, closed 2026-12-07; Night Owl and Lookout Tower ship as MYT 104, 105 |
 | `EFX-083` | open | An attack lock on a condition that is read all the time (Barren Waste: the side with more monsters cannot attack; it destroys itself at the end of a turn with equal counts) |
 | `EFX-084` | done | `ctx.mill_opp(n)` (Lua API v65) mills the opponent's top n; continuous spells may list `opp_turn_start`; Bookworm, Hungry Ghost, Whirlpool ship (MYT 106-108) with art; Bottomless Well waits on `EFX-086`, closed 2026-12-07; unmeasured in play |
@@ -347,6 +347,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Shipped 2026-12-07 (`EFX-090`): Bitter Fruit (MYT 99).
       Shipped 2026-12-07 (`EFX-080`): Royal Edict (MYT 100) and Silencing Seal (MYT 101), the Lật thế / Khoá group's first two; Scales of Fate and Barren Waste still wait on their engine items.
       Shipped 2026-12-07 (`RUL-030`, `EFX-082`): Moth Spirit, Hush Crow, Night Owl (hand traps, MYT 102-104) and Lookout Tower (MYT 105). Omen Comet now waits only on `EFX-078` / `EFX-079`.
+      Shipped 2026-12-07 (`EFX-081`): Scales of Fate (MYT 110), with a step the opponent decides; Law of One's purge (`EFX-085`) can reuse it.
       **Open:** the rest of the card list (design with the `card-design` skill: story first, buildable today or not, register check); the hand-trap rule is built (`RUL-030`). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
@@ -358,10 +359,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-079` **No effect sacrifices every monster on both fields.**
       Raised 2026-12-05 out of `CRD-028` for Omen Comet / Sao Chổi Điềm Dữ (then it is Special Summoned to its owner's field, and the opponent gets a Mảnh Sao 6/2 token: `summon_token(player, …)` already does that part). `destroy_all_monsters` destroys; a sacrifice fires Xuống mộ and no Bị phá.
       → `internal/effects/`, `docs/lua-api.md`.
-
-- [ ] `EFX-081` **No step is decided by the opponent of the card's owner, and no spell sends a monster back to its deck.**
-      Raised 2026-12-05 out of `CRD-028` for Scales of Fate / Cán Cân Định Mệnh (only while the opponent has more monsters: the opponent picks their own monsters to Thu hồi về deck until the counts match). Thu hồi về deck exists only as a trap result (`EFX-073`).
-      → `internal/engine/`, `internal/effects/`, `docs/lua-api.md`.
 
 - [ ] `EFX-083` **An attack lock cannot depend on the board.**
       Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.

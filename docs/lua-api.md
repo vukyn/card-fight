@@ -1,4 +1,4 @@
-# Card effect Lua API (v66)
+# Card effect Lua API (v67)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -307,13 +307,18 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 
 ## Decisions: offer, choice_options, on_choice
 
-- `ctx.offer()` or `ctx.offer{ step = "<s>", private = <bool> }`:
+- `ctx.offer()` or `ctx.offer{ step = "<s>", private = <bool>, decider = "owner" | "opponent" }`:
   - Allowed for `destroyed`, `graveyard`, `summoned`, `per_turn`, `from_graveyard`, `cast`, `equip_attached`,
     `equip_destroyed`, and in `on_choice`. A script error for `kill`, `turn_end`, `turn_start`, `on_field`,
     `attack`, `heal`, `leave`.
   - Queues one pending decision for `ctx.owner` about this card. Calling it twice in one hook queues two.
   - `step`: 0-32 chars of `[a-z0-9_:-]` (default empty). `private` defaults to false. Any other key or type is a
     script error.
+  - `decider` (v67, `EFX-081`): `"owner"` (default) or `"opponent"`, anything else a script error. With
+    `"opponent"` the opponent of `ctx.owner` answers a **public** step (`Decision.ByOpponent`, `by_opponent`;
+    `decider` = that seat); `choice_options` and `on_choice` still run with `ctx.owner` = the card's owner, so
+    `own_field()` is the owner's and `opp_field()` the deciding seat's. `private = true` with it is a script error.
+    Card: Scales of Fate.
   - The engine opens it after the action resolves and asks `choice_options`.
   - An offer made in `on_choice` is the **next step** of the same effect: it opens before other queued offers.
   - Multi-step ids carry state in the id (step and option ids capped at 32 chars).

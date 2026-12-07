@@ -2427,6 +2427,18 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **Not done:** unmeasured in play; balance with the other burn cards and Battle Mage (`CRD-025`).
 - **Guards.** `internal/engine/bitter_fruit_test.go` (conversion and cap, full HP, own heals, `heal_bonus`, damage ward, lethal, no `on_heal`, two copies, `Pending`, destroyed, cast and expired, every heal source), `TestContinuousHealCurse` (cards), `internal/effects/bitter_fruit_test.go` (data, Borrowed Luck under the Fruit, own Forest Rain), `TestBitterFruitDamageInAgentView` (mcpserver), `TestPromptBitterFruit` (agent).
 
+## `EFX-081`
+
+**A step the opponent decides; Scales of Fate.** Raised 2026-12-05 out of `CRD-028`, closed 2026-12-07. Spec: `docs/superpowers/specs/2026-12-07-opponent-decides-design.md`.
+
+- **What was there.** Every `ctx.offer` was decided by the card's owner. Thu hồi về deck from a spell already worked (`ctx.recall(player, slot, "deck")` in `on_choice` of a cast decision, `EFX-073`), so the entry's second half needed nothing new.
+- **Built.** `ctx.offer{ decider = "opponent" }` (Lua API v67): `EffectAPI.OfferOpponent(step)`, `offer.byOpponent`, `Decision.ByOpponent` (`by_opponent`), `Decider` = the other seat; the open and answer `decision` events carry the decider; `choice_options` / `on_choice` run with the card's owner. Public only: `private = true` with it is a script error. The agent prompt explains `by_opponent`; the decision dialog adds "Lá của Claude: bạn chọn." (`data-by-opponent`).
+- **Refused approaches.** An engine-built window for Scales alone (more code, and `EFX-085` would need another). One multi-select step (owner): the 16-option cap cannot list combinations; it would need a new decision kind.
+- **Owner answers 2026-12-07.** One monster per step; counts re-read each step; MYT, art from the owner.
+- **Card.** Scales of Fate / Cán Cân Định Mệnh, MYT 110, epic instant, faction-less, `scales_of_fate.lua`: `can_cast` the opponent has more monsters; each step lists the opponent's monsters (`pick:<slot>`, no skip) and Thu hồi về deck the pick (no Bị phá, no Xuống mộ, no Bất tử save; a token vanishes) until the opponent has no more than the caster. Art (Gemini, 2026-12-07), record `data/cards/art/scales_of_fate.md`.
+- **Moved.** `TestShippedDataLoads` (178), agent-text golden (card approved in `CRD-028`), `make faction-docs`, `docs/factions/shared.md`, `docs/card-design.md` register; positional `offerRec` literals in `internal/effects` tests gained the third field.
+- **Guards.** `TestOfferOpponentDecider`, `TestOfferOpponentAnswerRunsForOwner` (engine), `TestOfferDeciderOpponent` (sandbox), `TestScalesOfFateData`, `TestScalesOfFateOpponentRecallsUntilEven`, `TestPromptOpponentDecides`, story `Duel/DecisionDialog` `OpponentCardStep`.
+
 ## `EFX-080`
 
 **Negate monsters' effects and keywords, until the end of a turn or while a card stands.** Raised 2026-12-05 out of `CRD-028` for Royal Edict / Chiếu Chỉ and Silencing Seal / Ấn Phong Ấn, closed 2026-12-07.

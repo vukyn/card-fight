@@ -1802,3 +1802,19 @@ func TestPromptNegation(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptOpponentDecides: the agent learns that an opponent's card may give it a step to
+// answer (decision.by_opponent, EFX-081, Scales of Fate).
+func TestPromptOpponentDecides(t *testing.T) {
+	m := newTestMatch(t, "m-by-opponent")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"by_opponent", "Scales of Fate"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

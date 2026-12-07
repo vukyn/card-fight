@@ -210,13 +210,19 @@ func (a *recAPI) Draw(p engine.PlayerID, n int) int {
 }
 
 type offerRec struct {
-	step    string
-	private bool
+	step     string
+	private  bool
+	opponent bool // OfferOpponent (EFX-081)
 }
 
 func (a *recAPI) Offer(step string, private bool) {
 	a.offers++
-	a.offered = append(a.offered, offerRec{step, private})
+	a.offered = append(a.offered, offerRec{step: step, private: private})
+}
+
+func (a *recAPI) OfferOpponent(step string) {
+	a.offers++
+	a.offered = append(a.offered, offerRec{step: step, opponent: true})
 }
 
 func (a *recAPI) Step() string { return a.step }

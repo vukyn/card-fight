@@ -299,13 +299,13 @@ func TestGoblinRallyChoices(t *testing.T) {
 	rally := pool["goblin_rally"]
 	api := &recAPI{free: []int{0, 1, 2, 3, 4}}
 	r.OnCast(api, 0, rally)
-	if !reflect.DeepEqual(api.offered, []offerRec{{"pick:1", true}}) {
+	if !reflect.DeepEqual(api.offered, []offerRec{{"pick:1", true, false}}) {
 		t.Fatalf("offers %+v, want the private pick:1", api.offered)
 	}
 	api = &recAPI{step: "pick:1", free: []int{2, 4}}
 	r.OnChoice(api, 0, rally, cards.TriggerCast, "goblin_warrior")
 	// WEB-023: the engine asks for the slot; the stance is fixed in defense.
-	if !slices.Equal(api.placed, []string{"card:deck:goblin_warrior:defense"}) || !reflect.DeepEqual(api.offered, []offerRec{{"pick:2", true}}) {
+	if !slices.Equal(api.placed, []string{"card:deck:goblin_warrior:defense"}) || !reflect.DeepEqual(api.offered, []offerRec{{"pick:2", true, false}}) {
 		t.Fatalf("placed %v offers %+v", api.placed, api.offered)
 	}
 	api = &recAPI{step: "pick:2", free: []int{3}}

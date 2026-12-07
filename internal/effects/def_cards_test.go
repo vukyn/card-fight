@@ -206,14 +206,14 @@ func TestFiftySkipsEmptiedSlot(t *testing.T) {
 		t.Fatal("gate: castable with a unit only")
 	}
 	r.OnCast(api, 0, fifty)
-	if want := []offerRec{{"u:0", false}}; !slices.Equal(api.offered, want) {
+	if want := []offerRec{{"u:0", false, false}}; !slices.Equal(api.offered, want) {
 		t.Fatalf("opening offer %+v, want %+v", api.offered, want)
 	}
 	api.offered = nil
 	api.step = "u:0"
 	api.ownField = fiftyField(0, 2) // slot 1 emptied meanwhile
 	r.OnChoice(api, 0, fifty, cards.TriggerCast, "sea")
-	if want := []offerRec{{"u:2", false}}; !slices.Equal(api.offered, want) || !slices.Equal(api.boosts, [][4]int{{0, 2, 0, 5}}) {
+	if want := []offerRec{{"u:2", false, false}}; !slices.Equal(api.offered, want) || !slices.Equal(api.boosts, [][4]int{{0, 2, 0, 5}}) {
 		t.Fatalf("after slot 0: offers %+v boosts %v", api.offered, api.boosts)
 	}
 	api.offered = nil

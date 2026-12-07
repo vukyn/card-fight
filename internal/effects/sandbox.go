@@ -175,6 +175,9 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v67 (EFX-081): v66 plus ctx.offer{ decider = "opponent" }: a public step the opponent of
+// the card's owner answers; choice_options and on_choice still run for the owner (Scales of Fate).
+
 // Lua API v66 (EFX-091): v65 plus damage = 1..9 in an ally_battle_destroyed trap's result (alone or with
 // destroy = "killer"): effect damage to the trap owner's opponent. Backfire.
 
@@ -424,8 +427,12 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		if (hook != hookDestroyed && hook != hookGraveyard && hook != hookActivate && hook != hookChoice && hook != hookCast && hook != hookSummoned) || !offerTriggers[trigger] {
 			L.RaiseError("offer is only allowed in %s, %s, %s, %s, %s, %s or %s of a destroyed, graveyard, per_turn, from_graveyard, cast, summoned, equip_attached or equip_destroyed effect, not in %s (trigger %s)", hookDestroyed, hookGraveyard, hookActivate, hookChoice, hookCast, hookSummoned, hookEquipDestroyed, shown, trigger)
 		}
-		step, private := offerArgs(L)
-		api.Offer(step, private)
+		step, private, opponent := offerArgs(L)
+		if opponent {
+			api.OfferOpponent(step)
+		} else {
+			api.Offer(step, private)
+		}
 		return 0
 	}))
 	// ctx.equipped() (v54, EFX-061): the unit an attaching equip sits on; nil when none or gone.
@@ -1489,11 +1496,13 @@ const maxExcept = 8
 // maxStep caps an offer's step name.
 const maxStep = 32
 
-// offerArgs reads ctx.offer's optional table {step, private}; any other shape is a script error.
-func offerArgs(L *lua.LState) (string, bool) {
+// offerArgs reads ctx.offer's optional table {step, private, decider}; any other shape is a script
+// error. decider (v67, EFX-081) is "owner" (default) or "opponent"; a private opponent step is an
+// error, since a private step reads the owner's hand or deck.
+func offerArgs(L *lua.LState) (string, bool, bool) {
 	switch L.GetTop() {
 	case 0:
-		return "", false
+		return "", false, false
 	case 1:
 	default:
 		L.RaiseError("offer takes no argument or one table {step, private}, got %d arguments", L.GetTop())
@@ -1503,8 +1512,8 @@ func offerArgs(L *lua.LState) (string, bool) {
 		L.RaiseError("offer: argument must be a table {step, private}, got %s", L.Get(1).Type().String())
 	}
 	t.ForEach(func(k, _ lua.LValue) {
-		if ks, ok := k.(lua.LString); !ok || (ks != "step" && ks != "private") {
-			L.RaiseError("offer: unknown key %s (allowed: step, private)", k.String())
+		if ks, ok := k.(lua.LString); !ok || (ks != "step" && ks != "private" && ks != "decider") {
+			L.RaiseError("offer: unknown key %s (allowed: step, private, decider)", k.String())
 		}
 	})
 	step, private := "", false
@@ -1530,7 +1539,24 @@ func offerArgs(L *lua.LState) (string, bool) {
 	default:
 		L.RaiseError("offer: private must be a boolean, got %s", v.String())
 	}
-	return step, private
+	opponent := false
+	switch v := t.RawGetString("decider").(type) {
+	case *lua.LNilType:
+	case lua.LString:
+		switch v {
+		case "owner":
+		case "opponent":
+			opponent = true
+		default:
+			L.RaiseError("offer: decider must be \"owner\" or \"opponent\", got %q", string(v))
+		}
+	default:
+		L.RaiseError("offer: decider must be a string, got %s", v.String())
+	}
+	if opponent && private {
+		L.RaiseError("offer: a step the opponent decides cannot be private")
+	}
+	return step, private, opponent
 }
 
 // maxFilterText caps count_own_field's name/contains, like Hiện diện's text.
