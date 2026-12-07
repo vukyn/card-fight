@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from "react";
 import { Button, Flex, Input, Stack, Text } from "@chakra-ui/react";
 import type { ChatLine, ChatLock, ChatStatus } from "@/types";
+import { useStickToBottom } from "@/hooks";
 import { chatInputLock } from "@/utils";
 
 export interface ChatPanelProps {
@@ -40,11 +41,7 @@ const SPEAKER: Record<ChatLine["from"], { label: string; color: string }> = {
  */
 export function ChatPanel({ lines, status, onSend, onToggle, inputRef, onEscape }: ChatPanelProps) {
 	const [text, setText] = useState("");
-	const listRef = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const node = listRef.current;
-		if (node) node.scrollTop = node.scrollHeight;
-	}, [lines.length]);
+	const listRef = useStickToBottom<HTMLDivElement>(lines.length);
 
 	const lock = chatInputLock(status);
 	const trimmed = text.trim();
