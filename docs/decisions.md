@@ -184,6 +184,43 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `RUL-030`
+
+**Hand traps: a monster answers an opponent's chain link from the hand (trigger `from_hand`, "Từ tay").** Raised 2026-12-05 by the owner out of `CRD-028`, built 2026-12-07 (spec `docs/superpowers/specs/2026-12-07-hand-traps-design.md`, Lua API v64, branch `feat/hand-traps`).
+
+- **Owner answers (2026-12-07):**
+  - events: a hand window opens when the opponent activates an effect, that is every chain link, in every turn;
+  - price: the card goes from the hand to the graveyard, and each player uses at most one "Từ tay" card per turn;
+  - hiding: the window opens always (option A: it needs a non-empty hand and an unused mark, never what the hand holds);
+  - scope: the rule, two new mercenaries (Moth Spirit, Hush Crow), Night Owl and Lookout Tower (closes `EFX-082`);
+  - Night Owl: tied to the window, "khi đối thủ kích hoạt hiệu ứng".
+- **The window:** `handWindow` (`internal/engine/chain.go`): non-empty hand, mark unused, `HandTrapEffects` present, not game over. Options `trap:<zone>`, `hand:<idx>`, `skip`. The window is private, so the opponent sees `options: []`. A skip-only window is auto-skipped for the agent (`internal/match/follow_up.go`) and for the human (the UI's `isSkipOnlyChainWindow`).
+- **Hidden information:** the public `decision` answer reads `hand`, the `hand_trap` event names the card and never the index, and the agent panel rewrites `choose:hand:<n>` to `choose:hand` (`maskItem`). Guard: `TestHandTrapWindowNoLeakToAgent`, `TestMaskItemHidesHandAnswerIndex`.
+- **Rulings:**
+  - the order of one result is ward, then `deck_lock`, then `summon_draw`, then `opp_draw` (so a result with `deck_lock` and `opp_draw` draws nothing);
+  - `deck_lock` and `summon_draw` are hand-only: a set trap's result carrying either is invalid and counts as `{}`;
+  - the summoner of a Special Summon is the effect's owner (the player who plays the card for `summon_opp` / `summon_free`), so a token the owner puts on the opponent's field still counts for the owner;
+  - the `from_hand` rule needs `HandTrapEffects` (the production Runner always has it), so engine fakes without it open no new windows;
+  - the EFX-080 interaction: negation is field-only, so a negated side still answers from the hand (`TestHandTrapUnderMonsterNegation`);
+  - card texts drop the repeated "Từ tay," because the keyword chip already shows it, and Hush Crow reads "nếu" (the factiondoc loader refuses a text starting with another keyword's label, and "Khi đối thủ kích hoạt hiệu ứng" is `opp_effect`'s);
+  - `Play` and `PlayGuarded` return the entries of the auto-skips that directly follow the play (`finishWithSkips`), so the agent's result shows the whole resolution; the auto-skip reason is empty;
+  - test helpers: `enginetest.SkipEmptyChainWindows[Err]` answers skip-only windows the way play does, which replaced 140+ per-test edits; a window with any other option is never auto-answered;
+  - the card flight animation for `hand_trap` is not built (the log line ships).
+- **The settle fix:** `Game.settle` returned right after `openNextDecision` when no decision opened, so a trigger raised while a placement landed waited until the next checkpoint. It now keeps looping while triggers or pending steps remain. Guards: `TestPlacementLandingDrainsRaisedTriggers`, `TestLookoutTowerDrawsOnlyOnTheFirstSummon`.
+- **Moved:** `docs/mechanics.md` § chains, `docs/lua-api.md` (v64), `docs/HowToPlay.md` + `HowToPlayDialog.tsx`, `docs/TECHNICAL_OVERVIEW.md`, `CLAUDE.md` (hidden-information bullet), the register, the agent prompt (`TestPromptHandTraps`), the agent-text golden (owner-approved), the keyword pins (live 32 to 34), the pool pin (173).
+
+## `EFX-082`
+
+**A continuous spell and a hand trap react to the opponent's Special Summons: Night Owl and Lookout Tower ship.** Raised 2026-12-05 out of `CRD-028`, built 2026-12-07 with `RUL-030`.
+
+- **The count:** `Game.specialSummons[p]`, reset in the Draw phase, counts every unit an effect lands: `placeEffectUnit` (tokens, `summon_card`, `summon_self`, every queued placement, a summon trap's landing), `summonOpp` (`RUL-031`) and `summonFree` (`EFX-076`). A Triệu hồi thường, control changes, merges and recalls do not count; nothing counts after game over. `EFX-078` can reuse this count.
+- **The trigger:** `opp_special_summon` (keyword "Khi đối thủ Triệu hồi ĐB", continuous spells only), hook `on_opp_special_summon`, `ctx.event = {count, card, opp_turn}`, raised once per firing zone and resolved at the next checkpoint with a zone `on_turn_start`'s powers.
+- **Summon draw:** `summon_draw = 1 | 2` (a hand result): each Special Summon of the owner draws 1, at most n times in the turn. It runs inline in `noteSpecialSummon`, so the log reads `summon` then `draw`, and no window opens for it. A draw blocked by `deck_lock` still spends one of n (the count is "times it fired", not "cards drawn"). Night Owl counts tokens (Snow White's four Dwarf tokens draw 2, then it is spent).
+- **Deck lock:** `deck_lock = true` (a hand result): the answered side cannot move a card from deck to hand by an effect until the turn ends. Blocked: every `draw`, a chain `opp_draw`, an attack trap's `draw`, `Search`, `TakeRevealed` and the summon draw. Not blocked: the Draw phase and the opening deal. `Search` under the lock still validates its call first. An empty deck never loses under the lock.
+- **`ctx.is_opp_turn()` (Lua API v64): owner decision pending 2026-12-07.** Nothing in the sandbox said whose turn it is, and comparing a link's controller is wrong (the opponent can put a link on the chain during the owner's own turn). `EffectAPI.Current()` plus a read-only `ctx.is_opp_turn()` in every hook is the minimal read; Night Owl's gate is `return ctx.is_opp_turn()`. To revert: drop the call and gate Night Owl another way.
+- **Cards (MYT 102-105, faction-less, rare, normal + foil, art by the owner):** Moth Spirit / Hồn Bướm Đêm 0/2, Hush Crow / Quạ Câm 1/1, Night Owl / Cú Mèo Canh Đêm 1/1, Lookout Tower / Chòi Canh (continuous, 3 turns).
+- **Guards:** `internal/engine/{deck_lock,opp_special_summon,placement}_test.go`, `internal/effects/{v64_api,hand_trap_cards}_test.go`, `internal/cards/opp_special_summon_test.go`.
+
 ## `EFX-087`
 
 **A script can discard a whole hand: `ctx.discard_hand(player)`; Clean Slate ships.** Raised 2026-12-05 out of `CRD-028` (the owner approved Clean Slate), built 2026-12-07 when the owner asked for it ("làm efx87"), which is the approval to widen the Lua API.
