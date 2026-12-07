@@ -283,7 +283,7 @@ func queenGame(t *testing.T) (*match.Match, *mcp.ClientSession) {
 	}
 	apply := func(g *engine.Game, p engine.PlayerID, id string) {
 		t.Helper()
-		if _, err := g.Apply(p, id); err != nil {
+		if _, err := applySkip(g, p, id); err != nil {
 			t.Fatalf("apply %d %s: %v", p, id, err)
 		}
 	}

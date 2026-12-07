@@ -175,6 +175,12 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v64 (RUL-030): v63 plus the monster trigger from_hand (Từ tay): a monster in its owner's
+// hand answers an opponent's chain link. can_trigger (optional, read-only) and on_trigger (required)
+// run with ctx.trigger "from_hand" and ctx.event = { link = ... }, as an opp_effect trap's; on_trigger
+// returns an opp_effect trap's result ({ negate = true }, ward, opp_draw). The card goes to the
+// graveyard as the cost, at most one per player per turn. Monsters only: elsewhere a load error.
+
 // Lua API v63 (EFX-080): v62 plus ctx.negate_opponent_monsters() in an instant spell's on_cast: every
 // monster on the opponent's field is negated until the end of the turn, arrivals included, and the
 // opponent takes no battle damage this turn (Royal Edict).

@@ -534,7 +534,7 @@ func mustApply(t *testing.T, g *engine.Game, p engine.PlayerID, id string) []eng
 	if err != nil {
 		t.Fatalf("apply %d %s: %v", p, id, err)
 	}
-	return evts
+	return append(evts, enginetest.SkipEmptyChainWindows(t, g)...)
 }
 
 // duel: seat 0 summons a in Attack and ends its turn; seat 1 summons b in Attack and
@@ -1220,4 +1220,14 @@ func (a *recAPI) Merge(topSlot, materialSlot int) error {
 func (a *recAPI) Recall(player engine.PlayerID, slot int, to engine.RecallTo) error {
 	a.recalled = append(a.recalled, fmt.Sprintf("%d:%d:%s", player, slot, to))
 	return nil
+}
+
+// applySkip is g.Apply followed by enginetest.SkipEmptyChainWindowsErr (RUL-030), events joined.
+func applySkip(g *engine.Game, p engine.PlayerID, id string) ([]engine.Event, error) {
+	evts, err := g.Apply(p, id)
+	if err != nil {
+		return evts, err
+	}
+	more, err := enginetest.SkipEmptyChainWindowsErr(g)
+	return append(evts, more...), err
 }

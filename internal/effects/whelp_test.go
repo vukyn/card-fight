@@ -29,6 +29,9 @@ func (p *play) do(seat engine.PlayerID, id string) {
 	if p.err == nil {
 		_, p.err = p.g.Apply(seat, id)
 	}
+	if p.err == nil {
+		_, p.err = enginetest.SkipEmptyChainWindowsErr(p.g)
+	}
 }
 
 // summon plays seat's first hand card with this id into slot, in attack.

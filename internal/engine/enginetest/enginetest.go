@@ -2,6 +2,7 @@
 package enginetest
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/engine"
@@ -22,4 +23,40 @@ func Start(tb testing.TB, g *engine.Game) *engine.Game {
 		}
 	}
 	return g
+}
+
+// SkipEmptyChainWindows answers choose:skip, for whichever seat decides, while the open decision
+// is a chain window that offers only skip, and returns the events of those answers. In play both
+// seats answer such a window at once (RUL-030: it opens on every opponent link while the answerer
+// holds a card), so a test driving a game by hand calls this after each action to play the same.
+// A window with any other option is left open.
+func SkipEmptyChainWindows(tb testing.TB, g *engine.Game) []engine.Event {
+	tb.Helper()
+	evts, err := SkipEmptyChainWindowsErr(g)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return evts
+}
+
+// SkipEmptyChainWindowsErr is SkipEmptyChainWindows for a caller without a testing.TB.
+func SkipEmptyChainWindowsErr(g *engine.Game) ([]engine.Event, error) {
+	var out []engine.Event
+	for range 64 {
+		var d *engine.Decision
+		for _, p := range []engine.PlayerID{0, 1} {
+			if v := g.View(p).Decision; v != nil && v.Decider == p {
+				d = v
+			}
+		}
+		if d == nil || d.Window != engine.ChainWindow || len(d.Options) != 1 || d.Options[0].ID != "skip" {
+			return out, nil
+		}
+		evts, err := g.Apply(d.Decider, "choose:skip")
+		if err != nil {
+			return out, err
+		}
+		out = append(out, evts...)
+	}
+	return out, errors.New("enginetest: chain windows kept opening")
 }

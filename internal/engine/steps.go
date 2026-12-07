@@ -23,6 +23,7 @@ const (
 	linkCast     linkKind = "cast"
 	linkTrap     linkKind = "trap"
 	linkTrigger  linkKind = "trigger"
+	linkHand     linkKind = "hand" // a Từ tay answer from the hand (RUL-030)
 )
 
 // link is one entry of a chain: what runs when it resolves and who controls it.

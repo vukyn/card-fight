@@ -380,6 +380,9 @@ const (
 	TriggerEquipAttached       = "equip_attached"  // Khi gắn: an equip, once its cast resolves onto its monster (EFX-061)
 	TriggerOppSummon           = "opp_summon"      // Khi đối thủ Triệu hồi thường: a set trap, after the opponent's normal summon (EFX-033)
 	TriggerOppEffect           = "opp_effect"      // Khi đối thủ kích hoạt hiệu ứng: a set trap, answering an opponent's link in a chain (RUL-018)
+	// TriggerFromHand (Từ tay, RUL-030): a monster in its owner's hand, answering an opponent's link
+	// in a chain; the card is spent to the graveyard, at most one per player per turn.
+	TriggerFromHand = "from_hand"
 	// TriggerAllyBattleDestroyed (Khi quái của bạn bị phá trong chiến đấu) is a set trap, after one of
 	// its owner's monsters was destroyed in battle by a monster that survived (EFX-064).
 	TriggerAllyBattleDestroyed = "ally_battle_destroyed"
@@ -698,6 +701,8 @@ const (
 	// EvNegateMonsters: a spell negated every monster on the other player's field until the end of
 	// the turn, and that player takes no battle damage this turn (EFX-080); Player the caster, Card the spell.
 	EvNegateMonsters EventType = "negate_monsters"
+	// EvHandTrap: Player answered a chain from the hand (RUL-030); Card is the hand card, now in the graveyard.
+	EvHandTrap EventType = "hand_trap"
 )
 
 // Opening step events (RUL-027).

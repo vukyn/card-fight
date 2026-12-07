@@ -51,7 +51,7 @@ func readyGame(t *testing.T, deck0 []engine.Card, ok func(g *engine.Game) bool, 
 		}
 		moves(g, func(seat engine.PlayerID, id string) {
 			t.Helper()
-			if _, err := g.Apply(seat, id); err != nil {
+			if _, err := applySkip(g, seat, id); err != nil {
 				t.Fatalf("apply %d %s: %v", seat, id, err)
 			}
 		})

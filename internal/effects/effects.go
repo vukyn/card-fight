@@ -103,6 +103,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerAttacked:            hookTrap,
 	cards.TriggerOppSummon:           hookTrap,
 	cards.TriggerOppEffect:           hookTrap,
+	cards.TriggerFromHand:            hookTrap,
 	cards.TriggerAllyBattleDestroyed: hookTrap,
 	cards.TriggerHeal:                hookHeal,
 	cards.TriggerEquipDestroyed:      hookEquipDestroyed,
@@ -203,6 +204,10 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 		if err := matchTriggers(proto, meta[id].Effects.Triggers); err != nil {
 			return nil, fmt.Errorf("effects: card %q: %s: %w", id, name, err)
 		}
+		// Từ tay (RUL-030) answers from the hand: monsters only (a token has no effects).
+		if slices.Contains(meta[id].Effects.Triggers, cards.TriggerFromHand) && meta[id].Type != "" {
+			return nil, fmt.Errorf("effects: card %q: trigger %q is for monsters only", id, cards.TriggerFromHand)
+		}
 		r.scripts[id] = script{name: name, proto: proto, triggers: meta[id].Effects.Triggers}
 	}
 	return r, nil
@@ -266,8 +271,8 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
 	}
-	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) {
-		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed)
+	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) && !slices.Contains(triggers, cards.TriggerFromHand) {
+		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed, cards.TriggerFromHand)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -727,13 +732,24 @@ func (r *Runner) OnTriggerBattleDestroyed(api engine.EffectAPI, owner engine.Pla
 // CanTriggerChain runs an opp_effect trap's optional can_trigger gate for a chain link (RUL-018),
 // with the same rules as CanTriggerSummon. ctx.event.link is the link being answered.
 func (r *Runner) CanTriggerChain(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	return r.canTriggerLink(cards.TriggerOppEffect, api, owner, card, ev)
+}
+
+// CanTriggerHand runs a Từ tay monster's optional can_trigger gate for a chain link (RUL-030), as
+// CanTriggerChain does with ctx.trigger "from_hand".
+func (r *Runner) CanTriggerHand(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	return r.canTriggerLink(cards.TriggerFromHand, api, owner, card, ev)
+}
+
+// canTriggerLink runs the can_trigger gate of a card answering a chain link with trigger.
+func (r *Runner) canTriggerLink(trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return true
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.lib(), hookTrapGate, cards.TriggerOppEffect, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrapGate, trigger, api, owner, card)
 		setLinkEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -758,13 +774,24 @@ func (r *Runner) CanTriggerChain(api engine.EffectAPI, owner engine.PlayerID, ca
 // link: { negate = true }, or {} for nothing. Any other result, a script error or the deadline is
 // logged (rate-limited) and counts as {}. It is read-only: the engine applies the result.
 func (r *Runner) OnTriggerChain(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
+	return r.onTriggerLink(cards.TriggerOppEffect, api, owner, card, ev)
+}
+
+// OnTriggerHand runs a Từ tay monster's on_trigger hook once its link resolves (RUL-030), as
+// OnTriggerChain does with ctx.trigger "from_hand": the same result shape and the same rules.
+func (r *Runner) OnTriggerHand(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
+	return r.onTriggerLink(cards.TriggerFromHand, api, owner, card, ev)
+}
+
+// onTriggerLink runs the on_trigger hook of a card answering a chain link with trigger.
+func (r *Runner) onTriggerLink(trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return engine.ChainTrapResult{}
 	}
 	var res engine.ChainTrapResult
 	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.lib(), hookTrap, cards.TriggerOppEffect, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrap, trigger, api, owner, card)
 		setLinkEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -780,6 +807,7 @@ func (r *Runner) OnTriggerChain(api engine.EffectAPI, owner engine.PlayerID, car
 }
 
 var _ engine.ChainTrapEffects = (*Runner)(nil)
+var _ engine.HandTrapEffects = (*Runner)(nil)
 var _ engine.TrapEffects = (*Runner)(nil)
 var _ engine.SummonTrapEffects = (*Runner)(nil)
 var _ engine.SummonEffects = (*Runner)(nil)

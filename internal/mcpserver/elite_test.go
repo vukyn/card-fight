@@ -51,7 +51,7 @@ func eliteGame(t *testing.T, evolved string, prepare func(do func(engine.PlayerI
 		var failed error
 		do := func(seat engine.PlayerID, id string) {
 			if failed == nil {
-				_, failed = g.Apply(seat, id)
+				_, failed = applySkip(g, seat, id)
 			}
 		}
 		hand := func(seat engine.PlayerID, id string) int {
@@ -154,7 +154,7 @@ func TestDarkElfReviveInAgentView(t *testing.T) {
 		var failed error
 		do := func(seat engine.PlayerID, id string) {
 			if failed == nil {
-				_, failed = g.Apply(seat, id)
+				_, failed = applySkip(g, seat, id)
 			}
 		}
 		do(0, "end_turn")

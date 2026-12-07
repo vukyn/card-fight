@@ -140,6 +140,8 @@ const (
 	TriggerOppSummon = engine.TriggerOppSummon
 	// TriggerOppEffect: the effect of a trap set face down, run when the opponent puts an effect on the chain (RUL-018). Traps only.
 	TriggerOppEffect = engine.TriggerOppEffect
+	// TriggerFromHand: Từ tay, the effect of a monster in the hand, run when it answers an opponent's link in a chain (RUL-030). Monsters only.
+	TriggerFromHand = engine.TriggerFromHand
 	// TriggerAllyBattleDestroyed: the effect of a trap set face down, run when one of its owner's monsters is destroyed in battle (EFX-064). Traps only.
 	TriggerAllyBattleDestroyed = engine.TriggerAllyBattleDestroyed
 	// TriggerAllyDestroyed: Khi quái của bạn bị phá, continuous spells only (EFX-069).
@@ -155,7 +157,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave, TriggerControllerTurnStart}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave, TriggerControllerTurnStart, TriggerFromHand}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -637,6 +639,10 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					}
 					if !slices.Contains(Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q effect trigger %q must be one of %s", f, c.ID, e.Trigger, strings.Join(Triggers, ", "))
+					}
+					// Từ tay answers from the hand (RUL-030): monsters only.
+					if e.Trigger == TriggerFromHand && (spell || trap) {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for monsters only", f, c.ID, e.Trigger)
 					}
 					equip := spell && c.Spell == engine.SpellEquip
 					// Two messages (EFX-053): the equip trigger elsewhere, and another trigger on an equip.

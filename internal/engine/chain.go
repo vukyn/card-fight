@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -12,9 +13,17 @@ import (
 // side may answer it in turn. When the side to answer passes, or holds nothing that can fire, the
 // chain resolves last in, first out (resolveChain). A trap that negates marks the link directly
 // below it, which then resolves as nothing (a negate event), keeping whatever was paid to start it.
+//
+// Hand traps (RUL-030): the window also opens while the answerer's hand is not empty and that
+// player has not answered from the hand this turn, both public facts, so whether a window opens
+// says nothing about the hand. A Từ tay monster in the hand whose gate is open is offered as
+// "hand:<idx>"; answering with it spends the card to the graveyard and pushes it as a link.
 
 // chainWindow is the Window of the private decision that answers the newest link of a chain.
 const chainWindow = "chain"
+
+// ChainWindow is chainWindow for other packages (the match auto-skips a skip-only window, RUL-030).
+const ChainWindow = chainWindow
 
 // LinkCard is the public card of a chain link, as a chain trap reads it. Type is "monster",
 // "spell" or "trap"; Faction is "" when the card has none (always for a token).
@@ -52,6 +61,17 @@ type ChainTrapEffects interface {
 	OnTriggerChain(api EffectAPI, owner PlayerID, card Card, ev LinkInfo) ChainTrapResult
 }
 
+// HandTrapEffects is implemented by an Effects that runs Từ tay monsters (RUL-030). The engine
+// type-asserts it; without it no hand window ever opens.
+type HandTrapEffects interface {
+	// CanTriggerHand reports whether the owner's hand card may answer this link. It must not
+	// change the game.
+	CanTriggerHand(api EffectAPI, owner PlayerID, card Card, ev LinkInfo) bool
+	// OnTriggerHand runs when the hand card's own link resolves and returns what it does, with
+	// the shape of a chain trap's result. It must not change the game: the engine applies it.
+	OnTriggerHand(api EffectAPI, owner PlayerID, card Card, ev LinkInfo) ChainTrapResult
+}
+
 // ChainLinkView is one link of the open chain in a view. Every link's card is public.
 type ChainLinkView struct {
 	Player  PlayerID `json:"player"`
@@ -78,7 +98,8 @@ func (l *link) info() LinkInfo {
 }
 
 // push adds l to the open chain. When the side opposite its controller holds a trap that can
-// answer it, a private chain window opens for that side; otherwise the chain resolves at once.
+// answer it, or may still answer from the hand (handWindow), a private chain window opens for
+// that side; otherwise the chain resolves at once.
 // The chain event goes out for every link from the second on, and for link 1 only when a window
 // opens on it. Nothing is pushed after game over.
 func (g *Game) push(l *link) {
@@ -92,16 +113,21 @@ func (g *Game) push(l *link) {
 	}
 	answerer := other(l.controller)
 	zones := g.firableChainTraps(answerer, l)
-	if len(zones) == 0 {
+	if len(zones) == 0 && !g.handWindow(answerer, l) {
 		g.resolveChain()
 		return
 	}
 	if depth == 1 {
 		g.announce(l, depth)
 	}
-	opts := make([]ChoiceOption, 0, len(zones)+1)
+	idxs := g.firableHandTraps(answerer, l)
+	opts := make([]ChoiceOption, 0, len(zones)+len(idxs)+1)
 	for _, z := range zones {
 		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("trap:%d", z), Label: g.spells[answerer][z].Card.Name, LabelEN: g.spells[answerer][z].Card.Name})
+	}
+	for _, i := range idxs {
+		c := g.hands[answerer][i]
+		opts = append(opts, ChoiceOption{ID: fmt.Sprintf("hand:%d", i), Label: c.Name, LabelEN: c.Name, Card: c.ID})
 	}
 	opts = append(opts, ChoiceOption{ID: "skip", Label: skipLabel, LabelEN: skipLabelEN})
 	// The decision card is the link being answered: it is public, unlike the traps that may answer.
@@ -138,7 +164,38 @@ func (g *Game) firableChainTraps(answerer PlayerID, top *link) []int {
 	return zones
 }
 
-// answerChain closes the open chain window with the answer id. "skip" resolves the chain.
+// handWindow reports whether answerer may still answer top from the hand (RUL-030): its hand is
+// not empty and it has not answered from the hand this turn. It reads only public facts, so it
+// opens the window whatever the hand holds. Never on its own link, after game over or without
+// HandTrapEffects.
+func (g *Game) handWindow(answerer PlayerID, top *link) bool {
+	_, ok := g.effects.(HandTrapEffects)
+	return ok && !g.over && top.controller != answerer && len(g.hands[answerer]) > 0 && !g.handTrapUsed[answerer]
+}
+
+// firableHandTraps lists, in hand order, the indices of answerer's hand cards that may answer
+// top: a non-token monster with a loaded from_hand effect whose gate is open, while handWindow holds.
+func (g *Game) firableHandTraps(answerer PlayerID, top *link) []int {
+	if !g.handWindow(answerer, top) {
+		return nil
+	}
+	he := g.effects.(HandTrapEffects)
+	info := top.info()
+	var idxs []int
+	for i, c := range g.hands[answerer] {
+		if !c.IsMonster() || c.Token || !c.HasTrigger(TriggerFromHand) || !g.effects.Handles(c.ID) {
+			continue
+		}
+		api := effectAPI{g: g, hook: hookTrapGate, owner: answerer, card: c, slot: -1, trigger: TriggerFromHand}
+		if he.CanTriggerHand(api, answerer, c, info) {
+			idxs = append(idxs, i)
+		}
+	}
+	return idxs
+}
+
+// answerChain closes the open chain window with the answer id. "skip" resolves the chain;
+// "hand:<idx>" answers from the hand (answerHand).
 // "trap:<zone>" reveals that trap (trap event; it stays in its zone face up until its link
 // resolves) and pushes it as the next link, which the other side may answer in turn. When the
 // trap's link resolves it emits effect, runs OnTriggerChain and, on Negate, negates the link it
@@ -146,6 +203,10 @@ func (g *Game) firableChainTraps(answerer PlayerID, top *link) []int {
 func (g *Game) answerChain(id string) {
 	answerer := g.decision.Decider
 	g.decision = nil
+	if is, ok := strings.CutPrefix(id, "hand:"); ok {
+		g.answerHand(answerer, is)
+		return
+	}
 	zs, ok := strings.CutPrefix(id, "trap:")
 	if !ok {
 		g.resolveChain()
@@ -162,38 +223,75 @@ func (g *Game) answerChain(id string) {
 			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerOppEffect})
 			if ce, ok := g.effects.(ChainTrapEffects); ok {
 				api := effectAPI{g: g, hook: hookTrap, owner: answerer, card: c, slot: -1, trigger: TriggerOppEffect}
-				res := ce.OnTriggerChain(api, answerer, c, below.info())
-				if res.Negate {
-					below.negated = true
-				}
-				// Set before the answered link resolves, so it covers what that link does (EFX-055).
-				g.setWard(answerer, res.Ward)
-				// The opponent's draw comes after the negate (an empty deck loses, RUL-032; the
-				// engine caps the count). With a negate it waits for the answered link's negate
-				// event, so the log reads negate first, then draw.
-				oppDraw := func(g *Game) {
-					for range min(res.OppDraw, 2) {
-						if !g.drawOrLose(1 - answerer) {
-							break
-						}
-					}
-				}
-				if res.Negate && res.OppDraw > 0 {
-					prev := below.onNegate
-					below.onNegate = func(g *Game) {
-						if prev != nil {
-							prev(g)
-						}
-						oppDraw(g)
-					}
-				} else {
-					oppDraw(g)
-				}
+				g.applyChainResult(answerer, below, ce.OnTriggerChain(api, answerer, c, below.info()))
 			}
 			g.spendFiredTrap(answerer, z, s)
 		},
 		onNegate: func(g *Game) { g.spendFiredTrap(answerer, z, s) },
 	})
+}
+
+// answerHand answers the open chain from answerer's hand index is (RUL-030), in this order: the
+// card leaves the hand for the graveyard (its Xuống mộ is raised as for any card reaching it), a
+// public hand_trap event names it, the player's once-per-turn mark is set, and the card is pushed
+// as a link the other side may answer. When that link resolves it emits effect (detail
+// from_hand), runs OnTriggerHand and applies the result as a chain trap's; negated, it does
+// nothing (the card and the mark stay spent). An index that no longer holds a Từ tay card
+// resolves the chain instead.
+func (g *Game) answerHand(answerer PlayerID, is string) {
+	i, err := strconv.Atoi(is)
+	hand := g.hands[answerer]
+	if err != nil || i < 0 || i >= len(hand) || !hand[i].HasTrigger(TriggerFromHand) {
+		g.resolveChain()
+		return
+	}
+	c := hand[i]
+	g.hands[answerer] = slices.Delete(slices.Clone(hand), i, i+1)
+	g.toGraveyard(answerer, c)
+	g.emit(Event{Player: answerer, Type: EvHandTrap, Card: &c})
+	g.handTrapUsed[answerer] = true
+	below := g.chain[len(g.chain)-1]
+	g.push(&link{kind: linkHand, controller: answerer, card: c, trigger: TriggerFromHand, slot: -1, zone: -1,
+		resolve: func(g *Game) {
+			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerFromHand})
+			if he, ok := g.effects.(HandTrapEffects); ok {
+				api := effectAPI{g: g, hook: hookTrap, owner: answerer, card: c, slot: -1, trigger: TriggerFromHand}
+				g.applyChainResult(answerer, below, he.OnTriggerHand(api, answerer, c, below.info()))
+			}
+		},
+	})
+}
+
+// applyChainResult applies what owner's answering link (a chain trap or a hand trap) returned
+// against below, the link it answered: Negate negates below, Ward sets owner's turn-wide ward and
+// OppDraw makes owner's opponent draw.
+func (g *Game) applyChainResult(owner PlayerID, below *link, res ChainTrapResult) {
+	if res.Negate {
+		below.negated = true
+	}
+	// Set before the answered link resolves, so it covers what that link does (EFX-055).
+	g.setWard(owner, res.Ward)
+	// The opponent's draw comes after the negate (an empty deck loses, RUL-032; the engine caps
+	// the count). With a negate it waits for the answered link's negate event, so the log reads
+	// negate first, then draw.
+	oppDraw := func(g *Game) {
+		for range min(res.OppDraw, 2) {
+			if !g.drawOrLose(1 - owner) {
+				break
+			}
+		}
+	}
+	if res.Negate && res.OppDraw > 0 {
+		prev := below.onNegate
+		below.onNegate = func(g *Game) {
+			if prev != nil {
+				prev(g)
+			}
+			oppDraw(g)
+		}
+	} else {
+		oppDraw(g)
+	}
 }
 
 // spendFiredTrap sends a fired trap from p's zone z to the graveyard once its link is done, as an

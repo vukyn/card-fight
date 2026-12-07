@@ -190,6 +190,7 @@ func (g *Game) raiseControllerTurnStart(cts ControllerTurnStartEffects, p Player
 func (g *Game) drawPhase() {
 	g.summoned = false
 	g.noBattle = false
+	g.handTrapUsed = [2]bool{}
 	g.graveUsed[g.current] = nil
 	g.envUsed[g.current] = false
 	for _, s := range g.spells[g.current] {

@@ -44,11 +44,11 @@ func TestWeddingGiftStepNoLeak(t *testing.T) {
 		if groom < 0 || gift < 0 {
 			continue
 		}
-		if _, err := g.Apply(0, fmt.Sprintf("summon:%d:0:attack", groom)); err != nil {
+		if _, err := applySkip(g, 0, fmt.Sprintf("summon:%d:0:attack", groom)); err != nil {
 			t.Fatal(err)
 		}
 		gift = idx("nine_tusk_elephant")
-		if _, err := g.Apply(0, fmt.Sprintf("cast:%d:0", gift)); err != nil {
+		if _, err := applySkip(g, 0, fmt.Sprintf("cast:%d:0", gift)); err != nil {
 			t.Fatal(err)
 		}
 		m, cs, _ := connect(t, g)

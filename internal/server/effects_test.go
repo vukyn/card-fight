@@ -92,6 +92,27 @@ func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 	if err := json.Unmarshal(msgs["entries"], &es); err != nil {
 		t.Fatal(err)
 	}
+	// The Goblin's Xuống mộ is a link, and the human holds a hand, so the human's chain window
+	// opens first (RUL-030); the human skips it, as the UI does, and the draw follows.
+	if v, _ := m.View(0); v.Decision == nil || v.Decision.Window != engine.ChainWindow {
+		t.Fatalf("no human chain window: %+v", v.Decision)
+	}
+	readRaw(t, ctx, c) // state after the attack
+	c.Write(ctx, websocket.MessageText, []byte(`{"type":"play","action_id":"choose:skip"}`))
+	raw2, msgs2 := readRaw(t, ctx, c)
+	if msgType(msgs2) != "entries" {
+		t.Fatalf("type = %s", msgType(msgs2))
+	}
+	raw += raw2
+	var es2 []struct {
+		Type   engine.EventType `json:"type"`
+		Player engine.PlayerID  `json:"player"`
+		Card   *engine.Card     `json:"card"`
+	}
+	if err := json.Unmarshal(msgs2["entries"], &es2); err != nil {
+		t.Fatal(err)
+	}
+	es = append(es, es2...)
 	effect, drew := false, false
 	for _, e := range es {
 		switch {

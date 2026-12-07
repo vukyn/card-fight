@@ -39,7 +39,7 @@ func TestDeckSearchStepNoLeak(t *testing.T) {
 		if hand < 0 {
 			continue
 		}
-		if _, err := g.Apply(0, "summon:"+string(rune('0'+hand))+":0:attack"); err != nil {
+		if _, err := applySkip(g, 0, "summon:"+string(rune('0'+hand))+":0:attack"); err != nil {
 			t.Fatal(err)
 		}
 		m, cs, _ := connect(t, g)

@@ -194,10 +194,16 @@ func (m *Match) agentDecisionTimeout(key int) {
 // catchUpLocked plays for the agent while its current turn is expired and it is the one to act:
 // its open decision gets timeoutAnswer, else keep in the opening step, else end_turn when legal,
 // else the first legal discard (End phase) or order choice (coin toss). It stops when the turn changes, the game ends, the human must act or nothing
-// can be played. The plays it returns must be finished once m.mu is released.
+// can be played. Before each of those plays, and with or without a time limit, a chain window
+// that offers the agent only skip is answered at once (autoSkipLocked). The plays it returns must
+// be finished once m.mu is released.
 func (m *Match) catchUpLocked() []played {
 	var rs []played
 	for range maxCatchUp {
+		if r, ok := m.autoSkipLocked(); ok {
+			rs = append(rs, r)
+			continue
+		}
 		key, mine := m.agentClockLocked()
 		if m.agentLimit <= 0 || m.closed || m.agentExpired == noTurn || m.agentExpired != key || !mine || !m.g.CanAct(m.Agent) {
 			return rs
@@ -218,6 +224,30 @@ func (m *Match) catchUpLocked() []played {
 	}
 	m.logger.Error("agent timeout: catch-up did not end the turn", "match", m.ID, "plays", maxCatchUp)
 	return rs
+}
+
+// autoSkipLocked plays choose:skip for the agent when its open decision is a chain window
+// (RUL-030) whose only option is skip, so the agent is never woken for it: every play that may
+// open one runs catchUpLocked under the same lock, and a waiter only looks once it is released.
+// A window with any other option is the agent's to answer. ok is false when nothing was played.
+func (m *Match) autoSkipLocked() (played, bool) {
+	if m.closed {
+		return played{}, false
+	}
+	if _, over := m.g.Winner(); over {
+		return played{}, false
+	}
+	d := m.agentDecisionLocked()
+	if d == nil || d.Window != engine.ChainWindow || len(d.Options) != 1 || d.Options[0].ID != "skip" {
+		return played{}, false
+	}
+	r, err := m.playLocked(m.Agent, "choose:skip", "")
+	if err != nil {
+		m.logger.Error("chain auto-skip: apply", "match", m.ID, "seat", int(m.Agent), "err", err)
+		return played{}, false
+	}
+	r.autoSkip = true
+	return r, true
 }
 
 // agentTimeoutActionLocked is the action the match plays for the agent in an expired turn, or "".
