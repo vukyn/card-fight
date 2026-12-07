@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -80,39 +81,44 @@ func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 	c, ctx := dial(t, ts, id)
 	readRaw(t, ctx, c) // snapshot
 	c.Write(ctx, websocket.MessageText, []byte(`{"type":"play","action_id":"attack:0:0"}`))
-	raw, msgs := readRaw(t, ctx, c)
-	if msgType(msgs) != "entries" {
-		t.Fatalf("type = %s", msgType(msgs))
-	}
-	var es []struct {
-		Type   engine.EventType `json:"type"`
-		Player engine.PlayerID  `json:"player"`
-		Card   *engine.Card     `json:"card"`
-	}
-	if err := json.Unmarshal(msgs["entries"], &es); err != nil {
-		t.Fatal(err)
-	}
 	// The Goblin's Xuống mộ is a link, and the human holds a hand, so the human's chain window
-	// opens first (RUL-030); the human skips it, as the UI does, and the draw follows.
-	if v, _ := m.View(0); v.Decision == nil || v.Decision.Window != engine.ChainWindow {
-		t.Fatalf("no human chain window: %+v", v.Decision)
-	}
-	readRaw(t, ctx, c) // state after the attack
-	c.Write(ctx, websocket.MessageText, []byte(`{"type":"play","action_id":"choose:skip"}`))
-	raw2, msgs2 := readRaw(t, ctx, c)
-	if msgType(msgs2) != "entries" {
-		t.Fatalf("type = %s", msgType(msgs2))
-	}
-	raw += raw2
-	var es2 []struct {
+	// opens (RUL-030); it offers only skip, so the server answers it inside the same play: the
+	// attack's entries, then the auto-skip's entries, each followed by a state message that
+	// already has no window open, and the draw follows.
+	type wsEntry struct {
 		Type   engine.EventType `json:"type"`
 		Player engine.PlayerID  `json:"player"`
 		Card   *engine.Card     `json:"card"`
+		Detail string           `json:"detail"`
 	}
-	if err := json.Unmarshal(msgs2["entries"], &es2); err != nil {
-		t.Fatal(err)
+	var raw, stateRaw string
+	var es []wsEntry
+	for range 2 {
+		r, msgs := readRaw(t, ctx, c)
+		if msgType(msgs) != "entries" {
+			t.Fatalf("type = %s", msgType(msgs))
+		}
+		raw += r
+		var part []wsEntry
+		if err := json.Unmarshal(msgs["entries"], &part); err != nil {
+			t.Fatal(err)
+		}
+		es = append(es, part...)
+		sr, st := readRaw(t, ctx, c)
+		stateRaw = sr
+		if msgType(st) != "state" {
+			t.Fatalf("type = %s", msgType(st))
+		}
+		if strings.Contains(string(st["view"]), `"window":"chain"`) || st["decision_deadline"] != nil {
+			t.Fatalf("a state message shows the human's skip-only window: %s", st["view"])
+		}
 	}
-	es = append(es, es2...)
+	if !slices.ContainsFunc(es, func(e wsEntry) bool { return e.Type == engine.EvDecision && e.Player == 0 && e.Detail == "skip" }) {
+		t.Fatalf("no auto-skip of the human's window in %s", raw)
+	}
+	if v, _ := m.View(0); v.Decision != nil {
+		t.Fatalf("human decision still open: %+v", v.Decision)
+	}
 	effect, drew := false, false
 	for _, e := range es {
 		switch {
@@ -131,7 +137,6 @@ func TestEffectDrawHiddenFromOpponentWS(t *testing.T) {
 	if !strings.Contains(raw, victim) {
 		t.Fatalf("the destroyed Goblin %q is missing; name check would be vacuous: %s", victim, raw)
 	}
-	stateRaw, _ := readRaw(t, ctx, c)
 	c2, ctx2 := dial(t, ts, id)
 	snapRaw, _ := readRaw(t, ctx2, c2)
 	agentView, _ := m.View(1)

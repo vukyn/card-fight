@@ -179,7 +179,7 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
   chosen `label` / `label_en` (the opponent learns only what the answer reveals). **A private step always opens while a
   slot is free, even with nothing to pick** (only `Bỏ qua`), so opening it reveals nothing about hand or deck. Card ids
   stay <= 27 chars so `card:<id>` fits the 32-char option-id cap.
-- **The chain window opens on public facts only** (`RUL-030`): a non-empty hand and an unused hand-trap mark, never what the hand holds. The opponent sees the window open with `options: []`; a `hand:<idx>` answer is published as `hand` and the `hand_trap` event names the card, so the hand index never reaches a public event, the agent panel or MCP history. A skip-only window is auto-skipped.
+- **The chain window opens on public facts only** (`RUL-030`): a non-empty hand and an unused hand-trap mark, never what the hand holds. The opponent sees the window open with `options: []`; a `hand:<idx>` answer is published as `hand` and the `hand_trap` event names the card, so the hand index never reaches a public event, the agent panel or MCP history. A skip-only window is auto-skipped by the server, for both seats, inside the play that opened it (`autoSkipLocked`).
 - **Face-down cards**: nothing may let the other seat (view, event, MCP result, Lua) learn a face-down id or name before
   it fires or leaves the field, except an explicit, logged exposure (`EFX-063`). Details in `docs/mechanics.md`.
 - **The agent's own hidden cards are masked in what the human reads** (`AGT-010`, `AGT-012`..`AGT-015`, `AGT-017`).

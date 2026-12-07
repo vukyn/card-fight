@@ -1,11 +1,13 @@
 package match
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/effects"
@@ -314,5 +316,111 @@ func TestAgentChainWindowWithTrapLeftOpen(t *testing.T) {
 	d := v.Decision
 	if d == nil || d.Window != engine.ChainWindow || d.Decider != 1 || len(d.Options) != 2 || !strings.HasPrefix(d.Options[0].ID, "trap:") {
 		t.Fatalf("agent decision %+v, want its chain window with the trap", d)
+	}
+}
+
+// humanWindowMatch: the agent (seat 0) moves first and holds Battle Mage; the human (seat 1)
+// holds twigs plus extra. The shipped effects; the timers are fake.
+func humanWindowMatch(t *testing.T, extra ...string) (*Match, *fakeClock) {
+	t.Helper()
+	pool, _, _, err := cards.LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rs := bigHandRules()
+	var human []engine.Card
+	for _, id := range extra {
+		human = append(human, pool[id])
+	}
+	inHand := func(g *engine.Game, p engine.PlayerID, id string) bool {
+		return slices.ContainsFunc(g.View(p).Me.Hand, func(c engine.Card) bool { return c.ID == id })
+	}
+	return agentClockMatch(t, rs, twigDecks(rs, []engine.Card{pool["battle_mage"]}, human), 1, func(g *engine.Game) bool {
+		if !inHand(g, 0, "battle_mage") {
+			return false
+		}
+		for _, id := range extra {
+			if !inHand(g, 1, id) {
+				return false
+			}
+		}
+		return true
+	})
+}
+
+// TestHumanSkipOnlyChainWindowAutoSkipped: the agent's effect opens the human's chain window with
+// only skip (a hand, no hand trap); the match answers it for the human within the agent's play,
+// so the agent's play result already shows the effect resolved, its wait sees no pending human
+// decision, and no human decision timer is left running.
+func TestHumanSkipOnlyChainWindowAutoSkipped(t *testing.T) {
+	m, c := humanWindowMatch(t)
+	playCard(t, m, 0, "battle_mage", "summon:%d:0:attack")
+	from := entryCount(m)
+	got := mustPlay(t, m, 0, "activate:field:0")
+	if v, _ := m.View(1); v.Decision != nil {
+		t.Fatalf("human decision still open: %+v", v.Decision)
+	}
+	if !slices.ContainsFunc(got, func(e Entry) bool { return e.Type == engine.EvDecision && e.Player == 1 && e.Detail == "skip" }) {
+		t.Fatalf("the agent's play result lacks the human's auto-skip: %+v", got)
+	}
+	if !slices.ContainsFunc(got, func(e Entry) bool { return e.Type == engine.EvEffect && e.Card != nil && e.Card.ID == "battle_mage" }) {
+		t.Fatalf("the agent's play result lacks the resolved effect: %+v", got)
+	}
+	var human []string
+	for _, e := range entriesOf(m)[from:] {
+		if e.Type == engine.EvDecision && e.Player == 1 {
+			human = append(human, e.Detail)
+			if e.Detail == "skip" && e.Reason != "" {
+				t.Errorf("auto-skip reason %q, want none", e.Reason)
+			}
+		}
+	}
+	if !slices.Equal(human, []string{"open", "skip"}) {
+		t.Fatalf("human window entries %v, want open then skip", human)
+	}
+	if live := liveTimers(c); len(live) != 0 {
+		t.Fatalf("%d live timers after the auto-skip, want none", len(live))
+	}
+	if dl := m.DecisionDeadline(1); !dl.IsZero() {
+		t.Fatalf("human decision deadline %v, want none", dl)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	ti, err := m.WaitForTurn(ctx, 0, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ti.Decision != nil || ti.View.Decision != nil {
+		t.Fatalf("the agent's wait sees a pending decision: %+v", ti.View.Decision)
+	}
+}
+
+// TestHumanChainWindowWithRealOptionLeftOpen: a human window that offers a hand trap or a set
+// trap is the human's to answer; the match leaves it open, with its decision timer.
+func TestHumanChainWindowWithRealOptionLeftOpen(t *testing.T) {
+	for _, tc := range []struct {
+		name, card, prefix string
+	}{{"hand", "hush_crow", "hand:"}, {"trap", "sealing_rune", "trap:"}} {
+		t.Run(tc.name, func(t *testing.T) {
+			m, c := humanWindowMatch(t, tc.card)
+			if tc.prefix == "trap:" {
+				mustPlay(t, m, 0, "end_turn")
+				playCard(t, m, 1, tc.card, "set:%d")
+				mustPlay(t, m, 1, "end_turn")
+			}
+			playCard(t, m, 0, "battle_mage", "summon:%d:0:attack")
+			mustPlay(t, m, 0, "activate:field:0")
+			v, _ := m.View(1)
+			d := v.Decision
+			if d == nil || d.Window != engine.ChainWindow || d.Decider != 1 {
+				t.Fatalf("human decision %+v, want its chain window", d)
+			}
+			if !slices.ContainsFunc(d.Options, func(o engine.ChoiceOption) bool { return strings.HasPrefix(o.ID, tc.prefix) }) {
+				t.Fatalf("options %+v, want a %s option", d.Options, tc.prefix)
+			}
+			if len(liveTimers(c)) != 1 {
+				t.Fatalf("want the human decision timer live, got %d timers", len(liveTimers(c)))
+			}
+		})
 	}
 }

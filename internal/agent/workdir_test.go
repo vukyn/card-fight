@@ -258,6 +258,24 @@ func TestPromptHandTraps(t *testing.T) {
 			t.Errorf("prompt missing %q", s)
 		}
 	}
+	// The result keys act on the side the engine applies them to: deck_lock locks the hand trap
+	// owner's opponent, and summon_draw draws for the owner on the opponent's Special Summons. The
+	// rule line must agree with the card lines (Hush Crow applies it "to them").
+	for _, s := range []string{
+		"`deck_lock` (the **opponent** of the hand trap's owner cannot draw",
+		"each time the **opponent** Special Summons a monster, the hand trap's **owner** draws 1",
+		"discard it to apply `deck_lock` to them",
+		"you draw 1 each time the opponent Special Summons a monster",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("prompt missing the direction %q", s)
+		}
+	}
+	for _, s := range []string{"`deck_lock` (the owner cannot", "each time its owner Special Summons"} {
+		if strings.Contains(string(md), s) {
+			t.Errorf("prompt has the reversed direction %q", s)
+		}
+	}
 }
 
 func TestPromptExplainsCardText(t *testing.T) {

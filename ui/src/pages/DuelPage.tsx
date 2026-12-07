@@ -153,17 +153,21 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	// Your decision on a card effect opens only once the replay has shown the move that caused it.
 	const decision = view?.decision;
 	const myOpenDecision = decision && !replay.replaying && !view.over && decision.decider === view.you ? decision : undefined;
-	// RUL-030: a chain window with only `Bỏ qua` is answered at once and never shown.
+	// RUL-030: a chain window with only `Bỏ qua` is never shown. The server answers it inside the play that
+	// opened it, so a state message should never hold one; this is only a fallback, sent once per window,
+	// keyed on the seq of the window's `decision open` event (a later state copy of the same window is
+	// another object, so object identity would send a second skip).
 	const autoSkip = isSkipOnlyChainWindow(myOpenDecision);
 	const myDecision = autoSkip ? undefined : myOpenDecision;
-	const autoSkipped = useRef<unknown>(undefined);
+	const autoSkipKey = autoSkip ? ([...log].reverse().find((e) => e.type === "decision" && e.detail === "open" && e.player === view?.you)?.seq ?? -1) : undefined;
+	const autoSkipped = useRef<number | undefined>(undefined);
 	useEffect(() => {
-		if (!autoSkip || autoSkipped.current === myOpenDecision) return;
+		if (autoSkipKey === undefined || autoSkipped.current === autoSkipKey) return;
 		const action = legal.find((entry) => entry.id === "choose:skip");
 		if (!action) return;
-		autoSkipped.current = myOpenDecision;
+		autoSkipped.current = autoSkipKey;
 		play(action.id);
-	}, [autoSkip, myOpenDecision, legal, play]);
+	}, [autoSkipKey, legal, play]);
 	// The dialog takes the keyboard, so an open log would leave it dead once the dialog closes.
 	const decisionOpen = myDecision !== undefined;
 	// A decision takes the keyboard, so it wins over a graveyard left open.

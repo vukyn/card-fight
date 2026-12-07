@@ -148,6 +148,27 @@ func TestHandOptionOnlyForPassingHandTrap(t *testing.T) {
 	}
 }
 
+// TestHandOptionOnePerCardID (final review Minor 5): two copies of one hand trap are one option, at
+// the lowest index; another hand trap still gets its own. The second copy's gate is not asked.
+func TestHandOptionOnePerCardID(t *testing.T) {
+	var calls []string
+	g, _ := handGame(t, &calls, false, plainCard("twig"), handTrapCard("moth", false), handTrapCard("crow", false), handTrapCard("moth", false))
+	mustApply(t, g, 0, "activate:field:0")
+	d := g.decision
+	if d == nil {
+		t.Fatal("no window")
+	}
+	if got := optionIDs(d); !reflect.DeepEqual(got, []string{"hand:1", "hand:2", "skip"}) {
+		t.Fatalf("options %v, want hand:1 (moth), hand:2 (crow) and skip", got)
+	}
+	if n := len(slices.DeleteFunc(slices.Clone(calls), func(c string) bool { return c != "gate:moth" })); n != 1 {
+		t.Fatalf("moth gate asked %d times, want once: %v", n, calls)
+	}
+	if _, err := g.Apply(1, "choose:hand:3"); err == nil {
+		t.Fatal("choose:hand:3 (the second copy) accepted")
+	}
+}
+
 // TestHandAnswerSpendsCardAndNegates: answering spends the card to the graveyard (its Xuống mộ
 // fires), emits hand_trap, sets the mark and pushes a hand link whose negate cancels the owl.
 func TestHandAnswerSpendsCardAndNegates(t *testing.T) {

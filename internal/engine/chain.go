@@ -182,6 +182,7 @@ func (g *Game) handWindow(answerer PlayerID) bool {
 
 // firableHandTraps lists, in hand order, the indices of answerer's hand cards that may answer
 // top: a non-token monster with a loaded from_hand effect whose gate is open, while handWindow holds.
+// Copies of one card are one option: only the lowest index of each card id is listed.
 func (g *Game) firableHandTraps(answerer PlayerID, top *link) []int {
 	if !g.handWindow(answerer) {
 		return nil
@@ -189,10 +190,12 @@ func (g *Game) firableHandTraps(answerer PlayerID, top *link) []int {
 	he := g.effects.(HandTrapEffects)
 	info := top.info()
 	var idxs []int
+	seen := map[string]bool{}
 	for i, c := range g.hands[answerer] {
-		if !c.IsMonster() || c.Token || !c.HasTrigger(TriggerFromHand) || !g.effects.Handles(c.ID) {
+		if !c.IsMonster() || c.Token || !c.HasTrigger(TriggerFromHand) || !g.effects.Handles(c.ID) || seen[c.ID] {
 			continue
 		}
+		seen[c.ID] = true
 		api := effectAPI{g: g, hook: hookTrapGate, owner: answerer, card: c, slot: -1, trigger: TriggerFromHand}
 		if he.CanTriggerHand(api, answerer, c, info) {
 			idxs = append(idxs, i)

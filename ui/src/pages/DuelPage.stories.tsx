@@ -2193,8 +2193,9 @@ const skipOnlyWindowOpen: PlayerView = {
 };
 
 /**
- * Claude activates Battle Mage while you have nothing to answer with (RUL-030): the window offers only Bỏ qua, so the
- * duel sends `choose:skip` at once and never shows the dialog. The window with a real option stays (`SealingRuneNegates`).
+ * Claude activates Battle Mage while you have nothing to answer with (RUL-030): the window offers only Bỏ qua. The server
+ * answers it inside Claude's play, so a real state never holds it; this pins the UI fallback, which sends `choose:skip`
+ * once and never shows the dialog. The window with a real option stays (`SealingRuneNegates`).
  */
 export const SkipOnlyChainWindowAutoSkips: Story = {
 	play: async () => {

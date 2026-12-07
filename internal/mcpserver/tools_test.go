@@ -157,32 +157,25 @@ func call(t *testing.T, cs *mcp.ClientSession, name string, args map[string]any)
 	}
 	if name == "play" && !res.IsError {
 		if m, ok := sessionMatch.Load(cs); ok {
-			skipHumanEmptyWindows(t, m.(*match.Match))
+			assertNoHumanSkipOnlyWindow(t, m.(*match.Match))
 		}
 	}
 	return sb.String(), res.IsError
 }
 
-// sessionMatch maps each agent session made by connectWait to its match, so call can play the
-// human's side of an agent play (skipHumanEmptyWindows).
+// sessionMatch maps each agent session made by connectWait to its match, so call can check the
+// human's side of an agent play (assertNoHumanSkipOnlyWindow).
 var sessionMatch sync.Map
 
-// skipHumanEmptyWindows plays choose:skip for the human while its open decision is a chain window
-// that offers only skip, as the UI does (RUL-030: one opens on every agent link while the human
-// holds a card). The match answers the agent's own such windows itself.
-func skipHumanEmptyWindows(t *testing.T, m *match.Match) {
+// assertNoHumanSkipOnlyWindow fails when the human's open decision is a chain window that offers
+// only skip: the match answers such a window for either seat inside the play that opened it
+// (RUL-030: one opens on every link while the answerer holds a card), so none may be left open.
+func assertNoHumanSkipOnlyWindow(t *testing.T, m *match.Match) {
 	t.Helper()
-	for range 64 {
-		v, _ := m.View(m.Human)
-		d := v.Decision
-		if d == nil || d.Decider != m.Human || d.Window != engine.ChainWindow || len(d.Options) != 1 || d.Options[0].ID != "skip" {
-			return
-		}
-		if _, err := m.Play(m.Human, "choose:skip", ""); err != nil {
-			t.Fatalf("human skip: %v", err)
-		}
+	v, _ := m.View(m.Human)
+	if d := v.Decision; d != nil && d.Decider == m.Human && d.Window == engine.ChainWindow && len(d.Options) == 1 && d.Options[0].ID == "skip" {
+		t.Fatalf("the human's skip-only chain window was left open: %+v", d)
 	}
-	t.Fatal("human chain windows kept opening")
 }
 
 func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
@@ -190,7 +183,7 @@ func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
 	if _, err := m.Play(p, id, "r"); err != nil {
 		t.Fatalf("play %d %s: %v", p, id, err)
 	}
-	skipHumanEmptyWindows(t, m)
+	assertNoHumanSkipOnlyWindow(t, m)
 }
 
 // toGameOver: agent (first) summons, both end turn, agent enters battle and attacks direct for lethal.

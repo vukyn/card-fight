@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Box, Stack, Text } from "@chakra-ui/react";
 import type { GameEvent, Keyword, PlayerId } from "@/types";
-import { describeEvent, type Lang, type OptionLabels, type SegmentKind } from "@/utils";
+import { describeEvent, skippedChainWindowSeqs, type Lang, type OptionLabels, type SegmentKind } from "@/utils";
 
 export interface GameLogProps {
 	events: GameEvent[];
@@ -27,6 +27,8 @@ const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
 /** Scrolling match log; phase changes are separators, a move's reason follows it in italics. */
 export function GameLog({ events, you, focused, labels, keywords, lang }: GameLogProps) {
 	const ref = useRef<HTMLDivElement>(null);
+	// RUL-030: a skipped chain window changed nothing; its open, answer and `mắt 1` lines are left out.
+	const skipped = useMemo(() => skippedChainWindowSeqs(events), [events]);
 	useEffect(() => {
 		const node = ref.current;
 		if (node) node.scrollTop = node.scrollHeight;
@@ -58,6 +60,7 @@ export function GameLog({ events, you, focused, labels, keywords, lang }: GameLo
 				outlineOffset="2px"
 			>
 				{events.map((event) => {
+					if (skipped.has(event.seq)) return null;
 					const line = describeEvent(event, you, labels, keywords, lang);
 					if (line.kind === "hidden") return null;
 					if (line.kind === "phase") {

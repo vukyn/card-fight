@@ -22,7 +22,7 @@ placement, cancelled attacks, effect destroys) are described in `docs/mechanics.
 - `ctx.zone`: the 0-based zone in a continuous spell's zone hooks; nil elsewhere.
 - `ctx.attacked` (boolean): in `on_turn_end` and `can_activate` (`EFX-028`); whether the unit attacked this turn.
 - `ctx.event`: only in trap hooks (`can_trigger` / `on_trigger`), the `from_hand` hooks and `on_opp_special_summon`, nil elsewhere. See **Traps** and **Hand traps**.
-- `ctx.is_opp_turn()` (v64, `RUL-030`; **owner decision pending 2026-12-07**): read-only, every hook; true when the turn in progress is not the owner's. Night Owl's gate.
+- `ctx.is_opp_turn()` (v64, `RUL-030`; kept by owner decision 2026-12-07): read-only, every hook; true when the turn in progress is not the owner's. Night Owl's gate.
 - Optional engine interfaces (`CastGate`, `TrapEffects`, `SummonEffects`, `HealEffects`, `TurnStartEffects`,
   `OppTurnStartEffects`, `EquipEffects`, `LeaveEffects`, `FieldEffects`, `BattleDestroyTrapEffects`,
   `SummonTrapEffects`, `ZoneEffects`) are type-asserted; absent = nothing fires, no event.
@@ -638,11 +638,11 @@ spent. A negated trap applies nothing.
 - `from_hand` (v64): the `opp_effect` keys, plus two **hand-only** keys (invalid on a set trap, the whole result then
   counts as `{}`):
   - `deck_lock = true` (`ChainTrapResult.DeckLock`): until the end of the turn in progress the **answered** side
-    cannot take a card from its deck into its hand by an effect (every `draw`, `opp_draw`, search, `take_revealed`, a
+    (the opponent of the hand trap's owner) cannot take a card from its deck into its hand by an effect (every `draw`, `opp_draw`, search, `take_revealed`, a
     trap's `draw`, the summon draw). The Draw phase and the opening deal are not blocked, and a locked draw from an
     empty deck does not lose. Public `deck_lock` event.
-  - `summon_draw = 1 | 2` (`ChainTrapResult.SummonDraw`): until the end of the turn, each Special Summon the owner makes
-    draws 1, at most that many times (a draw blocked by `deck_lock` still uses one). Other values invalidate the result.
+  - `summon_draw = 1 | 2` (`ChainTrapResult.SummonDraw`): until the end of the turn, each Special Summon by the owner's
+    opponent draws 1 for the owner, at most that many times (a draw blocked by `deck_lock` still uses one). Other values invalidate the result.
   - Order inside one result: ward, `deck_lock`, `summon_draw`, then `opp_draw`. Cards: Moth Spirit
     (`{ negate = true }` against a spell), Hush Crow (`{ deck_lock = true }`), Night Owl (`{ summon_draw = 2 }`).
 - `ally_battle_destroyed`: `destroy = "killer"` (`BattleDestroyResult.DestroyKiller`) or `{}`.

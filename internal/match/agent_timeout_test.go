@@ -176,8 +176,9 @@ func TestAgentTurnTimeoutAnswersOpenDecision(t *testing.T) {
 	m.SetAgentTurnTimeout(agentLimit)
 	tm := oneAgentTimer(t, c)
 	playCard(t, m, 0, "fortune_reading", "cast:%d")
-	// The human holds a hand, so the cast opens its chain window first (RUL-030); it skips.
-	skipHumanChainWindow(t, m, 1)
+	// The human holds a hand, so the cast opens its chain window first (RUL-030); it offers only
+	// skip, so the match answers it inside the cast.
+	assertHumanWindowAutoSkipped(t, m, 1)
 	if v, _ := m.View(0); v.Decision == nil || v.Decision.Decider != 0 {
 		t.Fatalf("no agent decision open: %+v", v.Decision)
 	}
@@ -622,8 +623,9 @@ func TestAgentExpiredTurnAnswersLaterStep(t *testing.T) {
 		t.Fatal("the expiry played while the human window was open")
 	}
 	mustPlay(t, m, 1, "choose:skip")
-	// Baby Goblin's trigger is a link, and the human holds a hand: its chain window (RUL-030).
-	skipHumanChainWindow(t, m, 1)
+	// Baby Goblin's trigger is a link, and the human holds a hand: its skip-only chain window
+	// (RUL-030), which the match answers inside that same play.
+	assertHumanWindowAutoSkipped(t, m, 1)
 
 	i := assertTimeoutEntry(t, m, n, 0, engine.EvDecision, "skip")
 	assertTimeoutEntry(t, m, i+1, 0, engine.EvEndTurn, "")
@@ -632,12 +634,25 @@ func TestAgentExpiredTurnAnswersLaterStep(t *testing.T) {
 	}
 }
 
-// skipHumanChainWindow asserts the human's chain window is open (since RUL-030 one opens on every
-// opponent link while the human holds a card) and skips it.
-func skipHumanChainWindow(t *testing.T, m *Match, human engine.PlayerID) {
+// assertHumanWindowAutoSkipped asserts the human has no open decision and its last decision
+// entries are a chain window opened and then skipped by the match (no reason): since RUL-030 one
+// opens on every opponent link while the human holds a card, and a skip-only one is auto-skipped.
+func assertHumanWindowAutoSkipped(t *testing.T, m *Match, human engine.PlayerID) {
 	t.Helper()
-	if v, _ := m.View(human); v.Decision == nil || v.Decision.Decider != human || v.Decision.Window != engine.ChainWindow {
-		t.Fatalf("no chain window for the human: %+v", v.Decision)
+	if v, _ := m.View(human); v.Decision != nil && v.Decision.Decider == human {
+		t.Fatalf("human decision still open: %+v", v.Decision)
 	}
-	mustPlay(t, m, human, "choose:skip")
+	var last []Entry
+	for _, e := range entriesOf(m) {
+		if e.Type == engine.EvDecision && e.Player == human {
+			last = append(last, e)
+		}
+	}
+	if len(last) < 2 {
+		t.Fatalf("human decision entries %+v, want an open and a skip", last)
+	}
+	open, skip := last[len(last)-2], last[len(last)-1]
+	if open.Detail != "open" || open.Trigger != cards.TriggerOppEffect || skip.Detail != "skip" || skip.Reason != "" {
+		t.Fatalf("human decision entries end %+v, %+v; want its chain window opened then auto-skipped", open, skip)
+	}
 }
