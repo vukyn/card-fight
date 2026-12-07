@@ -2054,7 +2054,7 @@ cards:
       script: royal_edict.lua
       list:
         - trigger: cast
-          text: "Đến hết lượt, vô hiệu hiệu ứng mọi quái mặt ngửa của đối thủ. Lượt này đối thủ không nhận sát thương."
+          text: "Đến hết lượt, vô hiệu hiệu ứng mọi quái mặt ngửa của đối thủ. Lượt này đối thủ không nhận sát thương chiến đấu."
           text_en: "Until the end of the turn, negate the effects of every face-up monster on your opponent's field. Your opponent takes no battle damage this turn."
     printings:
       - style: normal
