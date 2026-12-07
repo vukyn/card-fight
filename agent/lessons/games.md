@@ -14,3 +14,4 @@
 20261207-010526: as tay_du_pilgrims vs knight (Knight) - won, turn 19, concede
 20261207-011349: as tay_du_pilgrims vs forest (Forest) - lost, turn 10, concede
 20261207-011910: as tay_du_pilgrims vs forest (Forest) - won, turn 20, hp_zero
+20261207-194145: as tay_du_pilgrims vs lac_hong_swarm (Lac Hong) - lost, turn 21, concede
