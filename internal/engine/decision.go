@@ -120,6 +120,16 @@ func (g *Game) choiceActions() []Action {
 	return acts
 }
 
+// publicAnswer is the answer id as the public decision event carries it. A chain window's hand
+// answer drops its index (RUL-030): "hand", since the hand_trap event names the card, while the
+// position it held stays hidden.
+func publicAnswer(d *Decision, id string) string {
+	if d.Window == chainWindow && strings.HasPrefix(id, "hand:") {
+		return "hand"
+	}
+	return id
+}
+
 // answer applies the decider's choice: it logs it with the chosen option's label, runs the
 // answer hook and closes the decision. Offers made by the answer hook, and by the triggers it
 // raised, are the next steps: they go ahead of every offer already queued, in the order made.
@@ -131,7 +141,7 @@ func (g *Game) answer(actionID string) {
 		label, labelEN = d.Options[i].Label, d.Options[i].LabelEN
 	}
 	c := d.Card
-	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: id, Trigger: d.Trigger, Label: label, LabelEN: labelEN})
+	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: publicAnswer(d, id), Trigger: d.Trigger, Label: label, LabelEN: labelEN})
 	if d.Window == chainWindow {
 		g.answerChain(id)
 		return

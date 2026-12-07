@@ -286,7 +286,7 @@ func (m *Match) trapTimeout(key int) {
 	r, err := m.playLocked(m.Human, action, trapTimeoutReason)
 	var rs []played
 	if err == nil {
-		rs = m.catchUpLocked()
+		rs = m.followUpLocked()
 	}
 	m.mu.Unlock()
 	if err != nil {
@@ -410,7 +410,7 @@ func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error
 	r, err := m.playLocked(p, actionID, reason)
 	var rs []played
 	if err == nil {
-		rs = m.catchUpLocked()
+		rs = m.followUpLocked()
 	}
 	m.mu.Unlock()
 	if err != nil {
@@ -433,7 +433,7 @@ func (m *Match) PlayGuarded(p engine.PlayerID, actionID, reason string, guard fu
 	r, err := m.playLocked(p, actionID, reason)
 	var rs []played
 	if err == nil {
-		rs = m.catchUpLocked()
+		rs = m.followUpLocked()
 	}
 	m.mu.Unlock()
 	if err != nil {

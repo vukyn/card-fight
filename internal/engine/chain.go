@@ -113,7 +113,7 @@ func (g *Game) push(l *link) {
 	}
 	answerer := other(l.controller)
 	zones := g.firableChainTraps(answerer, l)
-	if len(zones) == 0 && !g.handWindow(answerer, l) {
+	if len(zones) == 0 && !g.handWindow(answerer) {
 		g.resolveChain()
 		return
 	}
@@ -164,19 +164,19 @@ func (g *Game) firableChainTraps(answerer PlayerID, top *link) []int {
 	return zones
 }
 
-// handWindow reports whether answerer may still answer top from the hand (RUL-030): its hand is
+// handWindow reports whether answerer may still answer the top link from the hand (RUL-030): its hand is
 // not empty and it has not answered from the hand this turn. It reads only public facts, so it
-// opens the window whatever the hand holds. Never on its own link, after game over or without
-// HandTrapEffects.
-func (g *Game) handWindow(answerer PlayerID, top *link) bool {
+// opens the window whatever the hand holds. Never after game over or without HandTrapEffects.
+// answerer is always the side opposite top's controller (push).
+func (g *Game) handWindow(answerer PlayerID) bool {
 	_, ok := g.effects.(HandTrapEffects)
-	return ok && !g.over && top.controller != answerer && len(g.hands[answerer]) > 0 && !g.handTrapUsed[answerer]
+	return ok && !g.over && len(g.hands[answerer]) > 0 && !g.handTrapUsed[answerer]
 }
 
 // firableHandTraps lists, in hand order, the indices of answerer's hand cards that may answer
 // top: a non-token monster with a loaded from_hand effect whose gate is open, while handWindow holds.
 func (g *Game) firableHandTraps(answerer PlayerID, top *link) []int {
-	if !g.handWindow(answerer, top) {
+	if !g.handWindow(answerer) {
 		return nil
 	}
 	he := g.effects.(HandTrapEffects)

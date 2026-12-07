@@ -193,6 +193,16 @@ func TestHandAnswerSpendsCardAndNegates(t *testing.T) {
 	if i := slices.Index(calls, "graveyard:moth"); i < 0 || i < slices.Index(calls, "hand:moth") {
 		t.Fatalf("Xuống mộ not run after the chain: %v", calls)
 	}
+	// The public answer event hides the hand index: detail "hand", the card named by its label.
+	var answers []string
+	for _, e := range eventsOf(all, EvDecision) {
+		if e.Detail != "open" {
+			answers = append(answers, e.Detail+"|"+e.Label)
+		}
+	}
+	if !reflect.DeepEqual(answers, []string{"hand|Moth moth"}) {
+		t.Fatalf("answer events %v, want hand|Moth moth", answers)
+	}
 	ht := eventsOf(all, EvHandTrap)
 	if len(ht) != 1 || ht[0].Player != 1 {
 		t.Fatalf("hand_trap events %+v", ht)
@@ -277,7 +287,7 @@ func TestHandMarkBlocksSecondUseAndResets(t *testing.T) {
 	if g.handTrapUsed != [2]bool{} {
 		t.Fatalf("marks after turn start %v", g.handTrapUsed)
 	}
-	if !g.handWindow(1, &link{controller: 0}) {
+	if !g.handWindow(1) {
 		t.Fatal("seat 1 may not answer from the hand on the new turn")
 	}
 }

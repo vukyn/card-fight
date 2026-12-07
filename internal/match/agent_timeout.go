@@ -13,12 +13,9 @@ import (
 //   - the turn clock starts with each agent turn (and with the agent's order choice after it won
 //     the coin toss, turn 0, and when the opening begins for an undecided agent, RUL-027) and
 //     never resets on actions; it is keyed by the turn number (openingClock for the opening step). On expiry the turn is
-//     marked expired and caught up (see catchUpLocked).
+//     marked expired and caught up (see catchUpStepLocked).
 //   - the decision clock starts when an agent decision opens outside the agent's turn; it is
 //     keyed, like the human timer, by the index in entries of that decision's open event.
-
-// maxCatchUp bounds the plays one catch-up makes; a turn needs far fewer to end.
-const maxCatchUp = 64
 
 // noTurn marks an agent clock key or expired turn as unset (turn 0 is the coin toss).
 const noTurn = -1
@@ -153,7 +150,7 @@ func (m *Match) agentTurnTimeout(turn int) {
 	}
 	m.agentTurnTimer = nil // fired; agentTurnKey stays so the turn is not re-armed
 	m.agentExpired = turn
-	rs := m.catchUpLocked()
+	rs := m.followUpLocked()
 	m.mu.Unlock()
 	m.finishAll(rs)
 }
@@ -184,69 +181,35 @@ func (m *Match) agentDecisionTimeout(key int) {
 			m.logger.Error("agent timeout: apply answer", "match", m.ID, "seat", int(m.Agent), "answer", id, "err", err)
 		} else {
 			rs = append(rs, r)
-			rs = append(rs, m.catchUpLocked()...)
+			rs = append(rs, m.followUpLocked()...)
 		}
 	}
 	m.mu.Unlock()
 	m.finishAll(rs)
 }
 
-// catchUpLocked plays for the agent while its current turn is expired and it is the one to act:
-// its open decision gets timeoutAnswer, else keep in the opening step, else end_turn when legal,
-// else the first legal discard (End phase) or order choice (coin toss). It stops when the turn changes, the game ends, the human must act or nothing
-// can be played. Before each of those plays, and with or without a time limit, a chain window
-// that offers the agent only skip is answered at once (autoSkipLocked). The plays it returns must
-// be finished once m.mu is released.
-func (m *Match) catchUpLocked() []played {
-	var rs []played
-	for range maxCatchUp {
-		if r, ok := m.autoSkipLocked(); ok {
-			rs = append(rs, r)
-			continue
-		}
-		key, mine := m.agentClockLocked()
-		if m.agentLimit <= 0 || m.closed || m.agentExpired == noTurn || m.agentExpired != key || !mine || !m.g.CanAct(m.Agent) {
-			return rs
-		}
-		if _, over := m.g.Winner(); over {
-			return rs
-		}
-		id := m.agentTimeoutActionLocked()
-		if id == "" {
-			return rs
-		}
-		r, err := m.playLocked(m.Agent, id, trapTimeoutReason)
-		if err != nil {
-			m.logger.Error("agent timeout: apply", "match", m.ID, "seat", int(m.Agent), "action", id, "err", err)
-			return rs
-		}
-		rs = append(rs, r)
-	}
-	m.logger.Error("agent timeout: catch-up did not end the turn", "match", m.ID, "plays", maxCatchUp)
-	return rs
-}
-
-// autoSkipLocked plays choose:skip for the agent when its open decision is a chain window
-// (RUL-030) whose only option is skip, so the agent is never woken for it: every play that may
-// open one runs catchUpLocked under the same lock, and a waiter only looks once it is released.
-// A window with any other option is the agent's to answer. ok is false when nothing was played.
-func (m *Match) autoSkipLocked() (played, bool) {
-	if m.closed {
+// catchUpStepLocked makes one play for the agent while its current turn is expired and it is the
+// one to act: its open decision gets timeoutAnswer, else keep in the opening step, else end_turn
+// when legal, else the first legal discard (End phase) or order choice (coin toss). ok is false
+// when the turn is not expired, the game is over, the human must act or nothing can be played.
+// followUpLocked repeats it until the turn changes.
+func (m *Match) catchUpStepLocked() (played, bool) {
+	key, mine := m.agentClockLocked()
+	if m.agentLimit <= 0 || m.closed || m.agentExpired == noTurn || m.agentExpired != key || !mine || !m.g.CanAct(m.Agent) {
 		return played{}, false
 	}
 	if _, over := m.g.Winner(); over {
 		return played{}, false
 	}
-	d := m.agentDecisionLocked()
-	if d == nil || d.Window != engine.ChainWindow || len(d.Options) != 1 || d.Options[0].ID != "skip" {
+	id := m.agentTimeoutActionLocked()
+	if id == "" {
 		return played{}, false
 	}
-	r, err := m.playLocked(m.Agent, "choose:skip", "")
+	r, err := m.playLocked(m.Agent, id, trapTimeoutReason)
 	if err != nil {
-		m.logger.Error("chain auto-skip: apply", "match", m.ID, "seat", int(m.Agent), "err", err)
+		m.logger.Error("agent timeout: apply", "match", m.ID, "seat", int(m.Agent), "action", id, "err", err)
 		return played{}, false
 	}
-	r.autoSkip = true
 	return r, true
 }
 

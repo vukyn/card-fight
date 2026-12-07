@@ -49,8 +49,10 @@ func setCardOf(it StreamItem) []match.SetCard {
 }
 
 // maskItem returns it with the human-visible text passed through mask (AGT-010): Text for every
-// kind, and the string "reason" of a tool_use input object, whose "card" guard is dropped. Every
-// other input field is kept; an input that is not a JSON object is left as it was.
+// kind, and the string "reason" of a tool_use input object, whose "card" guard is dropped and whose
+// chain-window hand answer "choose:hand:<idx>" loses its index (RUL-030: the position stays hidden;
+// the card is named by the hand_trap event). Every other input field is kept; an input that is not
+// a JSON object is left as it was.
 func maskItem(it StreamItem, mask func(string) string) StreamItem {
 	it.Text = mask(it.Text)
 	if it.Kind != "tool_use" || len(it.Input) == 0 {
@@ -62,8 +64,13 @@ func maskItem(it StreamItem, mask func(string) string) StreamItem {
 	}
 	_, guard := in["card"]
 	reason, ok := in["reason"].(string)
-	if !ok && !guard {
+	action, _ := in["action_id"].(string)
+	handAnswer := handAnswerID.MatchString(action)
+	if !ok && !guard && !handAnswer {
 		return it
+	}
+	if handAnswer {
+		in["action_id"] = "choose:hand"
 	}
 	if ok {
 		in["reason"] = mask(reason)
@@ -85,6 +92,9 @@ const maxErrorRunes = 200
 
 // chooseID matches a decision answer id, which may name a hand or deck card.
 var chooseID = regexp.MustCompile(`choose:[A-Za-z0-9_:-]+`)
+
+// handAnswerID is a chain window's hand answer (RUL-030), whose index maskItem hides.
+var handAnswerID = regexp.MustCompile(`^choose:hand:[0-9]+$`)
 
 // errorSummary is what the panel may show of a tool error: the message before its
 // ". Legal:" list (the legal ids can name the agent's hand or deck cards), with every

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -114,7 +115,29 @@ func TestHandTrapWindowNoLeakToAgent(t *testing.T) {
 		}
 	}
 	mustPlay(t, m, 0, "choose:hand:"+itoa(idx))
-	if history, _ := call(t, cs, "get_history", map[string]any{"since_turn": 0}); !strings.Contains(history, `"hand_trap"`) || !strings.Contains(history, "SecretMoth") {
+	history, _ := call(t, cs, "get_history", map[string]any{"since_turn": 0})
+	if !strings.Contains(history, `"hand_trap"`) || !strings.Contains(history, "SecretMoth") {
 		t.Fatalf("the hand trap is not revealed once used: %s", history)
+	}
+	// Once answered, the card is public but the hand position it held is not (review I1).
+	indexed := regexp.MustCompile(`hand:[0-9]`)
+	wait, _ := call(t, cs, "wait_for_my_turn", nil)
+	state, _ := call(t, cs, "get_state", nil)
+	for name, txt := range map[string]string{"get_history": history, "wait_for_my_turn": wait, "get_state": state} {
+		if indexed.MatchString(txt) {
+			t.Errorf("%s carries a hand index: %s", name, txt)
+		}
+	}
+	for _, seat := range []engine.PlayerID{0, 1} {
+		for _, e := range engine.ViewEvents(g.Log(), seat) {
+			if indexed.MatchString(e.Detail) {
+				t.Errorf("seat %d event %+v carries a hand index", seat, e)
+			}
+		}
+	}
+	for _, e := range m.History(1, 0) {
+		if indexed.MatchString(e.Detail) {
+			t.Errorf("agent history entry %+v carries a hand index", e)
+		}
 	}
 }

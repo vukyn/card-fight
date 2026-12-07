@@ -200,3 +200,17 @@ func TestStreamItemJSONOmitsEmpty(t *testing.T) {
 		t.Errorf("got %s", b)
 	}
 }
+
+// TestMaskItemHidesHandAnswerIndex (RUL-030): the panel shows a chain-window hand answer without
+// its hand index; other choose ids are kept.
+func TestMaskItemHidesHandAnswerIndex(t *testing.T) {
+	id := func(s string) string { return s }
+	got := maskItem(StreamItem{Kind: "tool_use", Tool: "mcp__cardfight__play", Input: json.RawMessage(`{"action_id":"choose:hand:3"}`)}, id)
+	if string(got.Input) != `{"action_id":"choose:hand"}` {
+		t.Fatalf("input %s", got.Input)
+	}
+	got = maskItem(StreamItem{Kind: "tool_use", Tool: "mcp__cardfight__play", Input: json.RawMessage(`{"action_id":"choose:trap:1"}`)}, id)
+	if string(got.Input) != `{"action_id":"choose:trap:1"}` {
+		t.Fatalf("trap answer changed: %s", got.Input)
+	}
+}
