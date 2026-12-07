@@ -511,6 +511,7 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 				if g.spells[p][z] == slot {
 					slot.Pending, slot.TurnsLeft = false, c.Continuous.Turns
 					g.startZoneCounters(p, z, slot)
+					g.queuePurge(p, c)
 				}
 			}
 		}

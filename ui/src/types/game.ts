@@ -272,7 +272,7 @@ export interface Decision {
    * asks whether to answer the chain's newest link with a set trap (`card` is that link's card); `summon_source` (EFX-070, private) asks the trap's owner where its summon comes from (`hand` / `deck`; `card` is the fired trap). Absent for an
    * effect's decision.
    */
-  window?: "trap" | "redirect" | "place" | "chain" | "summon_source" | "deflect";
+  window?: "trap" | "redirect" | "place" | "chain" | "summon_source" | "deflect" | "purge";
 }
 
 /** One link of the open chain (RUL-018); every link's card is public. */

@@ -173,7 +173,7 @@ should not copy it.
 | continuous, 3 turns: negate every monster's effects and keywords, both fields (card data `negate_monsters`), 4 HP to cast (`cast_hp`) | Silencing Seal / Ấn Phong Ấn | — | shipped (`EFX-080`, MYT 101) |
 | continuous, 5 turns: +1 to each effect damage the opponent takes | Nightmare Room / Phòng Ác Mộng | — | planned (`CRD-028`, `EFX-089`) |
 | continuous, 5 turns: the opponent's heals become damage (what the heal would gain; card data `opp_heal_to_damage`, no script) | Bitter Fruit / Trái Đắng | — | shipped (`EFX-090`, MYT 99) |
-| continuous, 5 turns: one monster per faction per side (purge on landing) / one faction per side | Law of One / Luật Độc Tôn, Single Banner / Cờ Đơn Phe | — | planned (`CRD-028`, `EFX-085`) |
+| continuous, 5 turns: one monster per faction per side (purge on landing) / one faction per side | Law of One / Luật Độc Tôn, Single Banner / Cờ Đơn Phe | — | shipped (`EFX-085`, BAS 69, 70; card data `faction_limit`, purge like a sacrifice; art) |
 | continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 13) |
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 14-15) |
 | continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 63) |
