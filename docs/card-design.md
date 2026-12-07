@@ -188,7 +188,7 @@ should not copy it.
 | destroy a spell or trap | Gust; every opponent spell or trap for 4 HP: Typhoon (shipped `CRD-029`) |
 | effect damage | Fireball (3, BAS 68); Volcanic Burst (pay 2 HP: 5, MYT 96) (shipped `EFX-088`) |
 | destroy every monster | Cataclysm |
-| the opponent Thu hồi về deck monsters until both fields match (only while behind) | Scales of Fate / Cán Cân Định Mệnh (planned, `EFX-081`) |
+| the opponent Thu hồi về deck monsters until both fields match (only while behind) | Scales of Fate / Cán Cân Định Mệnh (MYT 110, shipped `EFX-081`: a step the opponent decides) |
 | negate the opponent's monsters' effects and keywords this turn, arrivals included; they take no battle damage this turn | Royal Edict / Chiếu Chỉ (shipped `EFX-080`, MYT 100, `ctx.negate_opponent_monsters`) |
 | lock one opponent monster | Binding Roots; Five Elements Mountain / Ngũ Hành Sơn |
 | extra attack | Declaration of War |

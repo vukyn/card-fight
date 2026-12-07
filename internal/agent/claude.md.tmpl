@@ -57,6 +57,7 @@ is English too; card names are their English names.
   each step is a new `decision` after the previous one was answered (for example pick a card, then a slot, then a stance).
   The field `private` = true means the choices of that step are hidden from the other side: when the opponent decides privately, you see a `decision`
   with empty `options`, and when you decide privately, the opponent cannot see your choices either. The answer to a step is public.
+  `by_opponent` = true means the step comes from the **opponent's** card but **you** decide it (`decider` is you): for example the opponent's Scales of Fate makes you pick your own monsters, one per step with no `Skip`, to return to your deck until you have as many monsters as the opponent. Pick the ones you can best afford to lose.
   If `view.decision` exists and you are not the one deciding (`decider` is not {{.Seat}}), you have no action yet:
   call `wait_for_my_turn` and wait for the opponent to choose, **do not** `end_turn` (and do not end the session); after the opponent chooses, call `wait_for_my_turn` again and follow what it returns (the turn may still be yours, or may have passed to the opponent if the decision happened in the End phase).
 - **Special Summon** (id "special_summon") is a term inside an effect's `text`, not a `trigger`: its rules are in the keyword list below. That is why Slime only asks while its owner's field has an empty slot, and its choices are each empty slot × the two stances, plus `skip`.

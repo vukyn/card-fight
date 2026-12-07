@@ -2244,6 +2244,26 @@ cards:
         image: backfire.webp
       - style: foil
         image: backfire.webp
+  # EFX-081: the balance of CRD-028. A step the opponent decides (ctx.offer{ decider = "opponent" }).
+  # Art 2026-12-07, record in data/cards/art/scales_of_fate.md.
+  - id: scales_of_fate
+    no: 110
+    name: Scales of Fate
+    name_vi: Cán Cân Định Mệnh
+    type: spell
+    spell: instant
+    rarity: epic
+    effects:
+      script: scales_of_fate.lua
+      list:
+        - trigger: cast
+          text: "Chỉ khi đối thủ có nhiều quái hơn bạn: đối thủ chọn quái của họ để Thu hồi về deck cho đến khi bằng số quái của bạn."
+          text_en: "Only while your opponent has more monsters than you: your opponent picks their own monsters to return to their deck until they have as many as you."
+    printings:
+      - style: normal
+        image: scales_of_fate.webp
+      - style: foil
+        image: scales_of_fate.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

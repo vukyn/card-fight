@@ -122,12 +122,12 @@ func TestGoblinVillageActivateOffersPublicPick(t *testing.T) {
 	pool, r := loadReal(t)
 	api := &recAPI{}
 	r.OnActivate(api, 0, pool["goblin_village"], cards.TriggerPerTurn)
-	if !reflect.DeepEqual(api.offered, []offerRec{{"pick", false}}) {
+	if !reflect.DeepEqual(api.offered, []offerRec{{"pick", false, false}}) {
 		t.Fatalf("offers %+v, want one public pick", api.offered)
 	}
 	for id, want := range map[string][]offerRec{
-		"summon":  {{"card", true}},
-		"destroy": {{"sac", false}},
+		"summon":  {{"card", true, false}},
+		"destroy": {{"sac", false, false}},
 		"skip":    nil,
 	} {
 		api := &recAPI{step: "pick"}
@@ -165,7 +165,7 @@ func TestGoblinVillageSacrificeOptions(t *testing.T) {
 	}
 	api = &recAPI{step: "sac"}
 	r.OnChoice(api, 0, card, cards.TriggerPerTurn, "sac:1")
-	if !reflect.DeepEqual(api.offered, []offerRec{{"spell:1", false}}) || len(api.slotSacrificed) != 0 {
+	if !reflect.DeepEqual(api.offered, []offerRec{{"spell:1", false, false}}) || len(api.slotSacrificed) != 0 {
 		t.Fatalf("offers %+v sacrificed %v, want the spell step and nothing paid yet", api.offered, api.slotSacrificed)
 	}
 }

@@ -1471,6 +1471,17 @@
       "text": ""
     },
     {
+      "id": "scales_of_fate",
+      "name": "Scales of Fate",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Only while your opponent has more monsters than you: your opponent picks their own monsters to return to their deck until they have as many as you."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "sealing_rune",
       "name": "Sealing Rune",
       "effects": [

@@ -33,7 +33,7 @@ func TestDragonEggStepOptions(t *testing.T) {
 
 	api := &recAPI{free: []int{0, 2}}
 	r.OnDestroyed(api, 0, egg)
-	if want := []offerRec{{"source", true}}; !reflect.DeepEqual(api.offered, want) {
+	if want := []offerRec{{"source", true, false}}; !reflect.DeepEqual(api.offered, want) {
 		t.Fatalf("offered %+v, want %+v", api.offered, want)
 	}
 	full := &recAPI{}

@@ -81,6 +81,9 @@ type EffectAPI interface {
 	// OnGraveyard, OnActivate and OnChoice; anywhere else it does nothing. An offer made inside
 	// OnChoice is the next step: it opens before every offer already queued.
 	Offer(step string, private bool)
+	// OfferOpponent (EFX-081) queues a public step like Offer, but the opponent of the card's owner
+	// decides it. ChoiceOptions and OnChoice still run for the owner. Same hooks as Offer.
+	OfferOpponent(step string)
 	// Step is the step of the decision being asked (ChoiceOptions) or answered (OnChoice);
 	// "" anywhere else.
 	Step() string
@@ -829,6 +832,14 @@ func (a effectAPI) Offer(step string, private bool) {
 		src = &selfSource{unit: a.unit, slot: a.slot}
 	}
 	a.g.offers = append(a.g.offers, offer{owner: a.owner, card: a.card, trigger: a.trigger, step: step, private: private, src: src, grave: a.grave, zone: a.zone, equip: a.equip})
+}
+
+func (a effectAPI) OfferOpponent(step string) {
+	n := len(a.g.offers)
+	a.Offer(step, false)
+	if len(a.g.offers) > n {
+		a.g.offers[n].byOpponent = true
+	}
 }
 
 func (a effectAPI) Step() string {

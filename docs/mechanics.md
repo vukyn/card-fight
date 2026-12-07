@@ -164,6 +164,11 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - The card goes to a random hand position, `g.rng.IntN(len(hand)+1)`, one draw per return (`EFX-021`). The hand may pass 5; the End-phase discard handles it.
   - Event `return` (public: the card was on the field) carries `hand_idx` (the insert index). `ViewEvents` keeps it only in the owner's view; `log.jsonl` keeps it.
   - The extra `g.rng` draw means an old log stops replaying from its first return (no replay feature yet, `RPL-001`).
+- **A step the opponent decides** (`EFX-081`): `ctx.offer{ decider = "opponent" }` opens a public decision whose
+  `decider` is the other seat and `by_opponent` is true; the card's hooks run for its owner. Scales of Fate (MYT 110,
+  instant, only while the opponent has more monsters): the opponent picks one of their own monsters per step (no
+  skip; the human's 45 s timeout picks the first) to Thu hồi về deck, counts re-read each step, until they have no
+  more than the caster. The decision dialog says "Lá của Claude: bạn chọn." (`data-by-opponent`).
 - **UI.** Chips `Bất tử (N)` / `Thu hồi` after Khiêu khích (`flagLines`); a shield on a slot while a save remains, flashed on `protect`, broken on the last save; `return` flies the card to its `hand_idx` (`handArrivals`: draw = end, return = insert at `hand_idx`, earlier arrivals in the same step shift, a missing `hand_idx` counts as the end; `WEB-017`).
 - **Cards.** Phoenix Warrior: Hiến tế 2 + `undying: 2` (`EFX-029`). Ancient Guardian: Hiến tế 1 + `taunt: true` + `undying: 1` (`EFX-027`). Shadow Assassin: `recall: true`.
 

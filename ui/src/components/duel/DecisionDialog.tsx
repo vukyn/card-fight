@@ -153,6 +153,11 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 									{`${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords)}` : ""} (${newestLink.player === shown?.decider ? "Bạn" : "Claude"})`}
 								</Text>
 							)}
+							{shown?.by_opponent && (
+								<Text data-by-opponent fontSize="sm" color="panel.muted">
+									{lang === "en" ? "Claude's card: you choose." : "Lá của Claude: bạn chọn."}
+								</Text>
+							)}
 							{hasHandOption && (
 								<Text data-hand-hint fontSize="sm" color="panel.muted">
 									Từ tay: bỏ 1 lá từ tay vào mộ để phản hồi (mỗi lượt 1 lá).

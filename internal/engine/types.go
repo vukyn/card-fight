@@ -747,6 +747,9 @@ type Decision struct {
 	Step string `json:"-"`
 	// Window names an engine-built response window ("trap"); empty for a decision an effect offered.
 	Window string `json:"window,omitempty"`
+	// ByOpponent (EFX-081): the decider is the opponent of the card's owner (ctx.offer{ decider =
+	// "opponent" }); the card and its hooks stay the owner's.
+	ByOpponent bool `json:"by_opponent,omitempty"`
 }
 
 type Event struct {

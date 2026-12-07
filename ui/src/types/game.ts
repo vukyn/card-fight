@@ -262,6 +262,8 @@ export interface Decision {
   options: ChoiceOption[];
   /** The opponent decides privately: `options` is empty and nothing is shown to the other seat. */
   private?: boolean;
+  /** EFX-081: the decider is the opponent of `card`'s owner (Scales of Fate); the card and its effect stay the owner's. */
+  by_opponent?: boolean;
   /**
    * An engine-built response window instead of a card's effect: `trap` asks the defender whether to fire a set
    * trap against the attack just declared (`card` is then a blank `{type: "trap"}`); `redirect` picks a redirected

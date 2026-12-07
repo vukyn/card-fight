@@ -490,6 +490,27 @@ export const BoardUnitPick: Story = {
 	},
 };
 
+/** EFX-081: Claude's card asks you (`by_opponent`): the header says so; you pick your own monster. */
+export const OpponentCardStep: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			by_opponent: true,
+			card: card("goblin_queen"),
+			trigger: "cast",
+			options: [
+				{ id: "pick:0", label: "Knight (ô 1)", card: "knight" },
+				{ id: "pick:1", label: "Baby Slime (ô 2)", card: "slime_token" },
+			],
+		},
+	},
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: /Hiệu ứng Goblin Queen/ });
+		await expect(dialog.querySelector("[data-by-opponent]")).toHaveTextContent("Lá của Claude: bạn chọn.");
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Knight (ô 1)", "Baby Slime (ô 2)"]);
+	},
+};
+
 /** A face-down spell has no card: its row has no thumbnail and no empty box. */
 export const FaceDownOptionNoThumb: Story = {
 	args: {

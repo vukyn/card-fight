@@ -50,7 +50,7 @@ func TestOfferTableValidated(t *testing.T) {
 	if log := runHook(t, "on_destroyed", `ctx.offer{ step = "slot:goblin_scout", private = true }`, api); log != "" {
 		t.Fatalf("log %q", log)
 	}
-	if len(api.offered) != 1 || api.offered[0] != (offerRec{"slot:goblin_scout", true}) {
+	if len(api.offered) != 1 || api.offered[0] != (offerRec{step: "slot:goblin_scout", private: true}) {
 		t.Fatalf("offered %+v", api.offered)
 	}
 	api = &recAPI{}
