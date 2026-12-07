@@ -48,8 +48,10 @@ Vietnamese one, not a summary.
 | `attacked` | Khi bị tấn công | When Attacked |
 | `opp_summon` | Khi đối thủ Triệu hồi thường | On Opponent's Normal Summon |
 | `opp_effect` | Khi đối thủ kích hoạt hiệu ứng | On Opponent's Effect |
+| `from_hand` | Từ tay | From hand |
 | `ally_battle_destroyed` | Khi quái của bạn bị phá trong chiến đấu | When Your Monster Is Destroyed in Battle |
 | `ally_destroyed` | Khi quái của bạn bị phá | When Your Monster Is Destroyed |
+| `opp_special_summon` | Khi đối thủ Triệu hồi ĐB | When the Opponent Special Summons |
 
 ## Keyword explanations (English)
 
@@ -84,8 +86,10 @@ Vietnamese one, not a summary.
 | `attacked` | Trap: set face down on the field, triggers when the opponent attacks you. Only one trap per attack, and a trap cannot trigger in the turn it was set. |
 | `opp_summon` | Trap: set face down on the field, triggers right after the opponent Normal Summons a monster, before that monster's On Normal Summon effect. A Special Summon cannot open it. Only one trap per summon, and a trap cannot trigger in the turn it was set. |
 | `opp_effect` | Face-down Trap: triggers when the opponent adds an effect to the chain. The trap resolves before the effect it answers. |
+| `from_hand` | Monster in the hand: when the opponent activates an effect, send this card from the hand to the graveyard to answer it. Each player uses at most one From hand card per turn. |
 | `ally_battle_destroyed` | Trap: set face down on the field, triggers when one of your monsters is destroyed in battle (attacking or defending) and the monster that destroyed it is still on the field. It opens in either player's turn, before the destroyed monster's Destroyed / Sent to Graveyard effects. A tie (both destroyed) or a monster saved by Undying does not open it. Only one trap per battle, and a trap cannot trigger in the turn it was set. |
 | `ally_destroyed` | Continuous Spell: runs each time a monster on your field is destroyed (in battle, by an effect or by Self-Destruct), after that monster's Destroyed / Sent to Graveyard effects. A Sacrifice, a Recall, an Undying save or a destroy ward does not count. |
+| `opp_special_summon` | Continuous Spell: runs each time the opponent Special Summons a monster (any summon that is not a Normal Summon, tokens included), after that monster lands on the field. |
 | `leave` | Triggers when this monster leaves the field by any route: destroyed, sacrificed, recalled, returned to hand or deck, or taken as merge material. A monster kept by Undying has not left. The effect runs for the card's owner. |
 
 ## Self-destruct conditions

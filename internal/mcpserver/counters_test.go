@@ -54,7 +54,7 @@ func whelpGame(t *testing.T) (*match.Match, *mcp.ClientSession) {
 		var failed error
 		do := func(seat engine.PlayerID, id string) {
 			if failed == nil {
-				_, failed = g.Apply(seat, id)
+				_, failed = applySkip(g, seat, id)
 			}
 		}
 		hand := func(seat engine.PlayerID, id string) int {

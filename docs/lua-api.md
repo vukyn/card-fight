@@ -1,4 +1,4 @@
-# Card effect Lua API (v63)
+# Card effect Lua API (v64)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -21,7 +21,8 @@ placement, cancelled attacks, effect destroys) are described in `docs/mechanics.
   (offers from `on_summoned`, `on_equip_destroyed`, an environment or a zone).
 - `ctx.zone`: the 0-based zone in a continuous spell's zone hooks; nil elsewhere.
 - `ctx.attacked` (boolean): in `on_turn_end` and `can_activate` (`EFX-028`); whether the unit attacked this turn.
-- `ctx.event`: only in trap hooks (`can_trigger` / `on_trigger`), nil elsewhere. See **Traps**.
+- `ctx.event`: only in trap hooks (`can_trigger` / `on_trigger`), the `from_hand` hooks and `on_opp_special_summon`, nil elsewhere. See **Traps** and **Hand traps**.
+- `ctx.is_opp_turn()` (v64, `RUL-030`; kept by owner decision 2026-12-07): read-only, every hook; true when the turn in progress is not the owner's. Night Owl's gate.
 - Optional engine interfaces (`CastGate`, `TrapEffects`, `SummonEffects`, `HealEffects`, `TurnStartEffects`,
   `OppTurnStartEffects`, `EquipEffects`, `LeaveEffects`, `FieldEffects`, `BattleDestroyTrapEffects`,
   `SummonTrapEffects`, `ZoneEffects`) are type-asserted; absent = nothing fires, no event.
@@ -60,6 +61,8 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 | `opp_summon` | Khi đối thủ Triệu hồi thường | `can_trigger` / `on_trigger` | trap only |
 | `opp_effect` | Khi đối thủ kích hoạt hiệu ứng | `can_trigger` / `on_trigger` | trap only |
 | `ally_battle_destroyed` | Khi quái của bạn bị phá trong chiến đấu | `can_trigger` / `on_trigger` | trap only (load error on monster or spell) |
+| `from_hand` | Từ tay | `can_trigger` / `on_trigger` | monster only, runs from the hand (v64, `RUL-030`; load error on a spell or trap) |
+| `opp_special_summon` | Khi đối thủ Triệu hồi ĐB | `on_opp_special_summon` | continuous spell only (v64, `EFX-082`) |
 
 ### on_destroyed, on_graveyard, on_kill
 
@@ -267,6 +270,25 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 - Counter calls act on the zone (see **Counters**). `ctx.damage` from a zone hook takes up to 99 (`maxZoneDamage`).
   `ctx.boost` works in `on_choice` of a `per_turn` decision.
 - Cards: Divine Crossbow, Golden Turtle, An Duong Vuong, Alchemy Furnace.
+
+### Hand traps: from_hand (`RUL-030`, v64)
+
+- A monster card may list `from_hand` with `can_trigger` (optional gate) and `on_trigger`. The hooks run for the card
+  **in the hand** when the opponent's link opens a chain window (`hookTrapGate` / `hookTrap`, so read-only like a trap's;
+  `ctx.trigger == "from_hand"`). A copy on the field never answers.
+- `ctx.event = { link = {kind, trigger, controller, card = {id, name, type, faction}} }`, as `opp_effect`'s.
+- The result is a chain result (see **Trap results**): `negate`, `ward`, `opp_draw`, plus the two hand-only keys.
+  The hand card goes to the graveyard before the hook runs; the window is once per turn per seat.
+- Engine: `engine.HandTrapEffects{CanTriggerHand, OnTriggerHand}`; without it no hand window ever opens.
+
+### on_opp_special_summon (`opp_special_summon`, Khi đối thủ Triệu hồi ĐB; `EFX-082`, v64)
+
+- Continuous spells only (load error elsewhere). Runs once per Special Summon the opponent makes, per firing zone,
+  as a queued trigger (zone `on_turn_start` powers: `draw`, `summon_token`, `add_counter` on the zone; the same
+  refusals as `on_turn_start`).
+- `ctx.event = {count, card = {id, name, faction}, opp_turn}`: `count` = the opponent's Special Summons this turn so
+  far (tokens included), `opp_turn` = the turn in progress is the opponent's.
+- Engine: `engine.OppSpecialSummonEffects{OnOppSpecialSummon}`.
 
 ### on_ally_destroyed (`ally_destroyed`, Khi quái của bạn bị phá; `EFX-069`)
 
@@ -613,6 +635,16 @@ spent. A negated trap applies nothing.
   right after the `negate` event (via the link's `onNegate`); without, when the trap resolves (normal draw path,
   a draw from an empty deck loses, `RUL-032`). `opp_draw` is not a key of other trap results. Card: Nullify
   (`{ negate = true, opp_draw = 1 }`, no gate).
+- `from_hand` (v64): the `opp_effect` keys, plus two **hand-only** keys (invalid on a set trap, the whole result then
+  counts as `{}`):
+  - `deck_lock = true` (`ChainTrapResult.DeckLock`): until the end of the turn in progress the **answered** side
+    (the opponent of the hand trap's owner) cannot take a card from its deck into its hand by an effect (every `draw`, `opp_draw`, search, `take_revealed`, a
+    trap's `draw`, the summon draw). The Draw phase and the opening deal are not blocked, and a locked draw from an
+    empty deck does not lose. Public `deck_lock` event.
+  - `summon_draw = 1 | 2` (`ChainTrapResult.SummonDraw`): until the end of the turn, each Special Summon by the owner's
+    opponent draws 1 for the owner, at most that many times (a draw blocked by `deck_lock` still uses one). Other values invalidate the result.
+  - Order inside one result: ward, `deck_lock`, `summon_draw`, then `opp_draw`. Cards: Moth Spirit
+    (`{ negate = true }` against a spell), Hush Crow (`{ deck_lock = true }`), Night Owl (`{ summon_draw = 2 }`).
 - `ally_battle_destroyed`: `destroy = "killer"` (`BattleDestroyResult.DestroyKiller`) or `{}`.
 
 ## Card-data rules read by the engine (no script)

@@ -151,7 +151,7 @@ func TestModsLostOnLeave(t *testing.T) {
 		t.Fatal("unit still there")
 	}
 	// The slot is refilled through the engine's own placement path.
-	g.placeEffectUnit(0, 0, StanceAttack, Card{ID: "new", Name: "New", ATK: 1, DEF: 1}, "")
+	g.placeEffectUnit(0, 0, StanceAttack, Card{ID: "new", Name: "New", ATK: 1, DEF: 1}, "", 0)
 	if g.effectiveATK(0, 0) != 1 || g.effectiveDEF(0, 0) != 1 || len(g.View(0).Me.Field[0].ModView) != 0 || g.fields[0][0].DEFBonus != 0 {
 		t.Fatalf("the mod followed the slot: atk %d def %d", g.effectiveATK(0, 0), g.effectiveDEF(0, 0))
 	}

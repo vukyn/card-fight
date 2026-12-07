@@ -136,8 +136,8 @@ func (a effectAPI) Revealed() []RevealedCard {
 // TakeRevealed moves the card revealed at pos to a random position of the owner's hand (EFX-021:
 // the card is public), with a search event both seats see; its hand_idx only the owner keeps. Only
 // in on_choice of a cast decision of the revealing card, once per reveal. After game over it does
-// nothing. The insert index is drawn now, before the end-of-effect shuffle (endRevealIfDone), so
-// the RNG order is take-insert, then shuffle.
+// nothing, as it does under a deck_lock on the owner (RUL-030). The insert index is drawn now,
+// before the end-of-effect shuffle (endRevealIfDone), so the RNG order is take-insert, then shuffle.
 func (a effectAPI) TakeRevealed(pos int) error {
 	g := a.g
 	switch {
@@ -147,6 +147,8 @@ func (a effectAPI) TakeRevealed(pos int) error {
 		return nil
 	case !a.revealOf():
 		return fmt.Errorf("%w: no active reveal of this card", ErrBadReveal)
+	case g.deckLocked(g.reveal.owner):
+		return nil // a deck_lock (RUL-030): the card stays in the deck
 	case g.reveal.taken >= 0:
 		return fmt.Errorf("%w: a revealed card was already taken", ErrBadReveal)
 	}

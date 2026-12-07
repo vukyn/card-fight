@@ -41,7 +41,7 @@ func TestFortuneReadingAgentCastsThroughMCP(t *testing.T) {
 		}
 		enginetest.Start(t, g)
 		if g.Current() == 0 {
-			if _, err := g.Apply(0, "end_turn"); err != nil {
+			if _, err := applySkip(g, 0, "end_turn"); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -119,10 +119,10 @@ func TestSearchHandIdxHiddenFromAgent(t *testing.T) {
 		if g.Current() != 0 || i < 0 {
 			continue
 		}
-		if _, err := g.Apply(0, fmt.Sprintf("cast:%d", i)); err != nil {
+		if _, err := applySkip(g, 0, fmt.Sprintf("cast:%d", i)); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := g.Apply(0, "choose:top:0"); err != nil {
+		if _, err := applySkip(g, 0, "choose:top:0"); err != nil {
 			t.Fatal(err)
 		}
 		searched := false

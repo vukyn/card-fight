@@ -145,4 +145,16 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.leave",
     explain: "Kích hoạt khi quái này rời sân bằng bất cứ cách nào: bị phá, bị hiến tế, Thu hồi, bị đưa về tay hay deck, hoặc làm nguyên liệu Khắc nhập. Quái được Bất tử giữ lại thì không rời sân. Hiệu ứng chạy cho chủ sở hữu lá bài.",
   },
+  {
+    id: "from_hand",
+    label: "Từ tay",
+    color: "keyword.from_hand",
+    explain: "Quái trên tay: khi đối thủ kích hoạt hiệu ứng, bỏ lá này từ tay xuống mộ để đáp lại. Mỗi người chơi chỉ dùng một lá Từ tay mỗi lượt.",
+  },
+  {
+    id: "opp_special_summon",
+    label: "Khi đối thủ Triệu hồi ĐB",
+    color: "keyword.opp_special_summon",
+    explain: "Lá Phép Liên tục: chạy mỗi khi đối thủ Triệu hồi ĐB một quái (mọi lần triệu hồi không phải Triệu hồi thường, kể cả token), sau khi quái đó lên sân.",
+  },
 ];

@@ -34,10 +34,12 @@ func TestRecallToDeckNoLeakToAgent(t *testing.T) {
 	if isErr {
 		t.Fatalf("choose refused: %s", play)
 	}
-	if !strings.Contains(play, `"return"`) || !strings.Contains(play, `"deck"`) || !strings.Contains(play, `"shuffle"`) {
-		t.Fatalf("play result lacks the public return / shuffle: %s", play)
-	}
+	// The trap's link opens the human's chain window first (RUL-030), which the human skips; the
+	// return then reaches the agent in its history rather than in the play result.
 	history, _ := call(t, cs, "get_history", map[string]any{"since_turn": 0})
+	if !strings.Contains(history, `"return"`) || !strings.Contains(history, `"deck"`) || !strings.Contains(history, `"shuffle"`) {
+		t.Fatalf("history lacks the public return / shuffle: %s", history)
+	}
 	state, isErr := call(t, cs, "get_state", nil)
 	if isErr {
 		t.Fatal(state)

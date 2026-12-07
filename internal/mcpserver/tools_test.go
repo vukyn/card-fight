@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -137,6 +138,8 @@ func connectWait(t *testing.T, g *engine.Game, wait time.Duration) (*match.Match
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { cs.Close() })
+	sessionMatch.Store(cs, m)
+	t.Cleanup(func() { sessionMatch.Delete(cs) })
 	return m, cs, l
 }
 
@@ -152,7 +155,27 @@ func call(t *testing.T, cs *mcp.ClientSession, name string, args map[string]any)
 			sb.WriteString(tc.Text)
 		}
 	}
+	if name == "play" && !res.IsError {
+		if m, ok := sessionMatch.Load(cs); ok {
+			assertNoHumanSkipOnlyWindow(t, m.(*match.Match))
+		}
+	}
 	return sb.String(), res.IsError
+}
+
+// sessionMatch maps each agent session made by connectWait to its match, so call can check the
+// human's side of an agent play (assertNoHumanSkipOnlyWindow).
+var sessionMatch sync.Map
+
+// assertNoHumanSkipOnlyWindow fails when the human's open decision is a chain window that offers
+// only skip: the match answers such a window for either seat inside the play that opened it
+// (RUL-030: one opens on every link while the answerer holds a card), so none may be left open.
+func assertNoHumanSkipOnlyWindow(t *testing.T, m *match.Match) {
+	t.Helper()
+	v, _ := m.View(m.Human)
+	if d := v.Decision; d != nil && d.Decider == m.Human && d.Window == engine.ChainWindow && len(d.Options) == 1 && d.Options[0].ID == "skip" {
+		t.Fatalf("the human's skip-only chain window was left open: %+v", d)
+	}
 }
 
 func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
@@ -160,6 +183,7 @@ func mustPlay(t *testing.T, m *match.Match, p engine.PlayerID, id string) {
 	if _, err := m.Play(p, id, "r"); err != nil {
 		t.Fatalf("play %d %s: %v", p, id, err)
 	}
+	assertNoHumanSkipOnlyWindow(t, m)
 }
 
 // toGameOver: agent (first) summons, both end turn, agent enters battle and attacks direct for lethal.
@@ -634,4 +658,15 @@ func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
 	r = r.Clone(r.Context())
 	r.Header.Set("Authorization", "Bearer "+b.token)
 	return http.DefaultTransport.RoundTrip(r)
+}
+
+// applySkip is g.Apply followed by enginetest.SkipEmptyChainWindowsErr (RUL-030), for a game
+// driven by hand before it is wrapped in a match; events joined.
+func applySkip(g *engine.Game, p engine.PlayerID, id string) ([]engine.Event, error) {
+	evts, err := g.Apply(p, id)
+	if err != nil {
+		return evts, err
+	}
+	more, err := enginetest.SkipEmptyChainWindowsErr(g)
+	return append(evts, more...), err
 }

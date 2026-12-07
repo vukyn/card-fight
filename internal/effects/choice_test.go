@@ -400,14 +400,21 @@ func TestSlimeReplayDeterministic(t *testing.T) {
 	if !reflect.DeepEqual(first, second) {
 		t.Fatalf("logs differ:\n%+v\n%+v", first, second)
 	}
-	decisions := 0
+	decisions, windows := 0, 0
 	for _, e := range first {
-		if e.Type == engine.EvDecision {
+		switch {
+		case e.Type == engine.EvDecision && e.Trigger == cards.TriggerOppEffect:
+			windows++
+		case e.Type == engine.EvDecision:
 			decisions++
 		}
 	}
 	if decisions != 6 { // the Slime's step, then the engine's slot and stance steps (WEB-023), each open + answer
 		t.Fatalf("%d decision events, want 3 x (open + answer)", decisions)
+	}
+	// The Slime's Bị phá link opens seat 1's chain window (RUL-030: it holds a hand), skipped.
+	if windows != 2 {
+		t.Fatalf("%d chain window events, want 1 x (open + skip)", windows)
 	}
 }
 

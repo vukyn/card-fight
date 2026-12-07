@@ -119,6 +119,8 @@ type EffectAPI interface {
 	GraveCards(match Presence) []Card
 	// Phase is the game's current phase. Read-only, answers in every hook (v32).
 	Phase() Phase
+	// Current is the player whose turn it is. Read-only, answers in every hook (v64).
+	Current() PlayerID
 	// SkipBattle takes the Battle phase away for the rest of the current turn (v32): to_battle is no
 	// longer legal until the next turn starts, and a battle_skip event is emitted. Only in on_cast;
 	// any other hook is an error wrapping ErrBadSkipBattle and changes nothing. After game over it
@@ -553,6 +555,22 @@ type AllyDestroyedEffects interface {
 	OnAllyDestroyed(api EffectAPI, owner PlayerID, card Card, zone int, destroyed AttackSide)
 }
 
+// SpecialSummonInfo is an opponent's Special Summon as a continuous spell's opp_special_summon
+// hook reads it (EFX-082): Count is the summoner's Special Summons this turn, this one included;
+// Card the summoned card (Faction "" for a token); OppTurn whether it is the summoner's turn.
+type SpecialSummonInfo struct {
+	Count   int
+	Card    LinkCard
+	OppTurn bool
+}
+
+// OppSpecialSummonEffects is implemented by an Effects that runs a continuous spell's Khi đối thủ
+// Triệu hồi ĐB (EFX-082). The engine type-asserts it; without it the trigger never fires. owner is
+// the spell's owner, zone its zone. The hook runs with Đầu lượt's powers on the zone (no offer).
+type OppSpecialSummonEffects interface {
+	OnOppSpecialSummon(api EffectAPI, owner PlayerID, card Card, zone int, ev SpecialSummonInfo)
+}
+
 // TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
 // without it no trap ever fires.
 type TrapEffects interface {
@@ -786,7 +804,7 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 	n = min(max(n, 0), maxEffectDraw)
 	drawn := 0
 	for ; drawn < n; drawn++ {
-		if !a.g.drawOrLose(p) {
+		if !a.g.effectDraw(p) {
 			break
 		}
 	}
@@ -1065,17 +1083,19 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
 	}
 	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true, Hatch: c.Hatch} // Printing is display-only; Hatch (EFX-057) rides along
-	a.g.placeEffectUnit(p, slot, stance, tok, "")
+	a.g.placeEffectUnit(p, slot, stance, tok, "", a.owner)
 	return nil
 }
 
 // placeEffectUnit puts a unit an effect summoned in p's empty slot and logs the summon.
 // It does not use the turn's summon. The unit may attack in the turn it appears but
-// cannot change stance in it. from is the summon event's From.
-func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from string) {
+// cannot change stance in it. from is the summon event's From. by is the summoner, the owner of the
+// effect (EFX-082): a token an effect puts on the opponent's field is still by's Special Summon.
+func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from string, by PlayerID) {
 	g.fields[p][slot] = &Unit{Card: c, Stance: stance, SummonedTurn: g.turn, StanceChanged: true}
 	s := slot
 	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &s, Detail: string(stance), From: from})
+	g.noteSpecialSummon(by, c)
 }
 
 func (a effectAPI) AddATK(n int) error {
@@ -1144,6 +1164,8 @@ func (a effectAPI) Bonus() (atk, def int, err error) {
 }
 
 func (a effectAPI) Turn() int { return a.g.turn }
+
+func (a effectAPI) Current() PlayerID { return a.g.current }
 
 // ownUnitAt returns the owner's unit in slot (no hook rule); nil unit with nil error means the game
 // is over.
@@ -1630,7 +1652,7 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 		from = string(ZoneGrave) // the graveyard keeps its order: no shuffle
 		g.dropGraveMark(a.owner, i)
 	}
-	g.placeEffectUnit(a.owner, slot, stance, c, from)
+	g.placeEffectUnit(a.owner, slot, stance, c, from, a.owner)
 	if zone == ZoneDeck {
 		// Logged after the summon, so the UI shows the card leave the deck, then the shuffle.
 		g.emit(Event{Player: a.owner, Type: EvShuffle})
@@ -1665,7 +1687,7 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 	c := g.discard[a.owner][i]
 	g.discard[a.owner] = slices.Delete(g.discard[a.owner], i, i+1)
 	g.dropGraveMark(a.owner, i) // also sets gs.idx to -1: the card has left
-	g.placeEffectUnit(a.owner, slot, stance, c, string(ZoneGrave))
+	g.placeEffectUnit(a.owner, slot, stance, c, string(ZoneGrave), a.owner)
 	return nil
 }
 

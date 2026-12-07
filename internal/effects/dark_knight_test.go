@@ -79,8 +79,8 @@ func TestDarkKnightTexts(t *testing.T) {
 func TestDarkKnightWeakensTarget(t *testing.T) {
 	pool, r := loadReal(t)
 	g := knightGame(t, r, pool, 30, wall)
-	g.Apply(0, "to_battle")
-	evs, err := g.Apply(0, "attack:0:0")
+	applySkip(g, 0, "to_battle")
+	evs, err := applySkip(g, 0, "attack:0:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,8 +95,8 @@ func TestDarkKnightWeakensTarget(t *testing.T) {
 	}
 	// A survivor gets its stats back after the battle.
 	g = knightGame(t, r, pool, 30, tank)
-	g.Apply(0, "to_battle")
-	if _, err := g.Apply(0, "attack:0:0"); err != nil {
+	applySkip(g, 0, "to_battle")
+	if _, err := applySkip(g, 0, "attack:0:0"); err != nil {
 		t.Fatal(err)
 	}
 	u := g.View(0).Opponent.Field[0]
@@ -119,16 +119,16 @@ func TestDarkKnightExtraAttack(t *testing.T) {
 	pool, r := loadReal(t)
 	g := knightGame(t, r, pool, 30, tank)
 	before := g.View(0).Me.HP
-	evs, err := g.Apply(0, "activate:field:0")
+	evs, err := applySkip(g, 0, "activate:field:0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if g.View(0).Me.HP != before-3 || !slices.Contains(typesOfEvents(evs, engine.EvCost), string(engine.EvCost)) {
 		t.Fatalf("hp %d -> %d, events %v", before, g.View(0).Me.HP, typesOfEvents(evs, engine.EvCost))
 	}
-	g.Apply(0, "to_battle")
+	applySkip(g, 0, "to_battle")
 	for i := range 2 {
-		if _, err := g.Apply(0, "attack:0:0"); err != nil {
+		if _, err := applySkip(g, 0, "attack:0:0"); err != nil {
 			t.Fatalf("attack %d: %v", i+1, err)
 		}
 	}
@@ -142,7 +142,7 @@ func TestDarkKnightExtraAttack(t *testing.T) {
 func TestDarkKnightOncePerTurn(t *testing.T) {
 	pool, r := loadReal(t)
 	g := knightGame(t, r, pool, 30, tank)
-	if _, err := g.Apply(0, "activate:field:0"); err != nil {
+	if _, err := applySkip(g, 0, "activate:field:0"); err != nil {
 		t.Fatal(err)
 	}
 	if legalHas(g, "activate:field:0") {

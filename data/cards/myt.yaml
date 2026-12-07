@@ -2083,6 +2083,89 @@ cards:
         image: silencing_seal.webp
       - style: fullart
         image: silencing_seal.webp
+  # RUL-030: the hand-trap answer of CRD-028. From hand (Từ tay): when the opponent activates an effect,
+  # this card goes from the hand to the graveyard and answers it (once per player per turn). Art 2026-12-07,
+  # record in data/cards/art/moth_spirit.md.
+  - id: moth_spirit
+    no: 102
+    name: Moth Spirit
+    name_vi: Hồn Bướm Đêm
+    atk: 0
+    def: 2
+    rarity: rare
+    effects:
+      script: moth_spirit.lua
+      list:
+        - trigger: from_hand
+          text: "khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó."
+          text_en: "when your opponent uses a Spell: send this card to the graveyard, negate that Spell."
+    printings:
+      - style: normal
+        image: moth_spirit.webp
+      - style: foil
+        image: moth_spirit.webp
+  # RUL-030, EFX-082: the deck-lock hand trap. Art 2026-12-07, record in data/cards/art/hush_crow.md.
+  - id: hush_crow
+    no: 103
+    name: Hush Crow
+    name_vi: Quạ Câm
+    atk: 1
+    def: 1
+    rarity: rare
+    effects:
+      script: hush_crow.lua
+      list:
+        - trigger: from_hand
+          text: "nếu đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng."
+          text_en: "if your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect."
+    printings:
+      - style: normal
+        image: hush_crow.webp
+      - style: foil
+        image: hush_crow.webp
+  # RUL-030, EFX-082: the hand trap that punishes a Special Summon plan, opponent's turn only (its can_trigger
+  # reads ctx.is_opp_turn(), Lua API v64). Art 2026-12-07, record in data/cards/art/night_owl.md.
+  - id: night_owl
+    no: 104
+    name: Night Owl
+    name_vi: Cú Mèo Canh Đêm
+    atk: 1
+    def: 1
+    rarity: rare
+    effects:
+      script: night_owl.lua
+      list:
+        - trigger: from_hand
+          text: "trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2)."
+          text_en: "during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2)."
+    printings:
+      - style: normal
+        image: night_owl.webp
+      - style: foil
+        image: night_owl.webp
+  # EFX-082: the watchtower of CRD-028. Draws on the opponent's first Special Summon of each opponent turn.
+  # Art 2026-12-07, record in data/cards/art/lookout_tower.md.
+  - id: lookout_tower
+    no: 105
+    name: Lookout Tower
+    name_vi: Chòi Canh
+    type: spell
+    spell: continuous
+    rarity: rare
+    continuous: { turns: 3 }
+    text: "Tồn tại 3 lượt."
+    text_en: "Lasts 3 turns."
+    effects:
+      script: lookout_tower.lua
+      list:
+        - trigger: opp_special_summon
+          text: "lần đầu trong mỗi lượt của đối thủ, bạn rút 1 lá."
+          text_en: "the first time in each of your opponent's turns, you draw 1 card."
+    printings:
+      - style: normal
+        image: lookout_tower.webp
+      - style: foil
+        image: lookout_tower.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

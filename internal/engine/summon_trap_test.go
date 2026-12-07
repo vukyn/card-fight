@@ -184,7 +184,7 @@ func TestSummonTrapNoWindow(t *testing.T) {
 
 func TestSummonTrapNotForSpecialSummon(t *testing.T) {
 	g, f := summonTrapGame(t, true, SummonTrapReturn)
-	g.placeEffectUnit(0, 1, StanceAttack, pup(), "")
+	g.placeEffectUnit(0, 1, StanceAttack, pup(), "", 0)
 	if g.decision != nil || len(f.gates) != 0 {
 		t.Fatalf("a Triệu hồi ĐB opened the window: %+v", g.decision)
 	}

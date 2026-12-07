@@ -23,6 +23,7 @@ const (
 	linkCast     linkKind = "cast"
 	linkTrap     linkKind = "trap"
 	linkTrigger  linkKind = "trigger"
+	linkHand     linkKind = "hand" // a Từ tay answer from the hand (RUL-030)
 )
 
 // link is one entry of a chain: what runs when it resolves and who controls it.
@@ -140,6 +141,11 @@ func (g *Game) settle() {
 		}
 		g.openNextDecision()
 		g.endRevealIfDone()
+		// An offer that landed a unit (a placement) may have raised a trigger or queued a step:
+		// run them now, not at the next action.
+		if g.decision == nil && !g.over && (len(g.triggers) > 0 || len(g.pending) > 0) {
+			continue
+		}
 		if g.decision != nil || !g.resumeEnd() {
 			return
 		}

@@ -111,24 +111,41 @@ func SearchTrigger(t string) bool {
 	return false
 }
 
+// deckMoveIndex checks a deck move as takeFromDeck does and returns the deck index of the card it
+// would take, changing nothing.
+func (a effectAPI) deckMoveIndex(kind, id string, allowed func(string) bool) (int, error) {
+	g := a.g
+	switch {
+	case a.hook != hookChoice || !allowed(a.trigger):
+		return -1, fmt.Errorf("%w: not allowed in this hook", ErrBadDeckMove)
+	case g.over:
+		return -1, fmt.Errorf("%w: game over", ErrBadDeckMove)
+	case !validPlayer(a.owner):
+		return -1, fmt.Errorf("%w: bad owner", ErrBadDeckMove)
+	}
+	i := slices.IndexFunc(g.decks[a.owner], func(c Card) bool { return c.ID == id && deckKindMatches(kind, c) })
+	if i < 0 {
+		return -1, fmt.Errorf("%w: no %s %q in the deck", ErrBadDeckMove, kind, id)
+	}
+	return i, nil
+}
+
+// checkDeckMove reports deckMoveIndex's error only.
+func (a effectAPI) checkDeckMove(kind, id string, allowed func(string) bool) error {
+	_, err := a.deckMoveIndex(kind, id, allowed)
+	return err
+}
+
 // takeFromDeck removes the first card of kind with id from the owner's deck (nearest the top) and
 // shuffles what is left with the match RNG. It is only allowed in on_choice of a decision whose
 // trigger allowed(trigger) accepts.
 func (a effectAPI) takeFromDeck(kind, id string, allowed func(string) bool) (Card, error) {
+	i, err := a.deckMoveIndex(kind, id, allowed)
+	if err != nil {
+		return Card{}, err
+	}
 	g := a.g
-	switch {
-	case a.hook != hookChoice || !allowed(a.trigger):
-		return Card{}, fmt.Errorf("%w: not allowed in this hook", ErrBadDeckMove)
-	case g.over:
-		return Card{}, fmt.Errorf("%w: game over", ErrBadDeckMove)
-	case !validPlayer(a.owner):
-		return Card{}, fmt.Errorf("%w: bad owner", ErrBadDeckMove)
-	}
 	d := g.decks[a.owner]
-	i := slices.IndexFunc(d, func(c Card) bool { return c.ID == id && deckKindMatches(kind, c) })
-	if i < 0 {
-		return Card{}, fmt.Errorf("%w: no %s %q in the deck", ErrBadDeckMove, kind, id)
-	}
 	c := d[i]
 	d = slices.Delete(d, i, i+1)
 	g.rng.Shuffle(len(d), func(i, j int) { d[i], d[j] = d[j], d[i] })
@@ -181,8 +198,13 @@ func (a effectAPI) GraveToDeck(id string) error {
 // Search puts any non-token card from the owner's deck at a random position of their hand
 // (Wayfinding; EFX-021, the card is public): a search event the opponent sees in full (owner
 // decision 2026-11-28) whose hand_idx only the owner keeps, then the shuffle. RNG order: the
-// deck shuffle, then the insert index.
+// deck shuffle, then the insert index. Under a deck_lock on the owner it does nothing.
 func (a effectAPI) Search(id string) error {
+	if validPlayer(a.owner) && a.g.deckLocked(a.owner) {
+		// Under a deck_lock (RUL-030) a valid search does nothing: no move, no shuffle. An invalid
+		// one is still an error.
+		return a.checkDeckMove("card", id, SearchTrigger)
+	}
 	c, err := a.takeFromDeck("card", id, SearchTrigger)
 	if err != nil {
 		return err

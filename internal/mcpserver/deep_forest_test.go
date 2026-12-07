@@ -42,12 +42,12 @@ func TestRedRidingHoodStepNoLeak(t *testing.T) {
 			continue
 		}
 		for _, action := range []string{fmt.Sprintf("summon:%d:0:attack", girl), "end_turn"} {
-			if _, err := g.Apply(0, action); err != nil {
+			if _, err := applySkip(g, 0, action); err != nil {
 				t.Fatal(err)
 			}
 		}
 		for _, action := range []string{"summon:0:0:attack", "to_battle", "attack:0:0"} {
-			if _, err := g.Apply(1, action); err != nil {
+			if _, err := applySkip(g, 1, action); err != nil {
 				t.Fatal(err)
 			}
 		}

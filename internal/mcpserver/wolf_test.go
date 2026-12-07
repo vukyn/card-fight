@@ -45,7 +45,7 @@ func wolfPupGame(t *testing.T, humanOwns bool) (*match.Match, *mcp.ClientSession
 		}
 		do := func(seat engine.PlayerID, id string) {
 			t.Helper()
-			if _, err := g.Apply(seat, id); err != nil {
+			if _, err := applySkip(g, seat, id); err != nil {
 				t.Fatalf("apply %d %s: %v", seat, id, err)
 			}
 		}
@@ -149,7 +149,7 @@ func TestRecallHandIdxHiddenFromAgent(t *testing.T) {
 		}
 		do := func(seat engine.PlayerID, id string) {
 			t.Helper()
-			if _, err := g.Apply(seat, id); err != nil {
+			if _, err := applySkip(g, seat, id); err != nil {
 				t.Fatalf("apply %d %s: %v", seat, id, err)
 			}
 		}

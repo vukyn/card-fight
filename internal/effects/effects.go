@@ -72,6 +72,9 @@ const (
 	// hookAllyDestroyed: a continuous spell's Khi quái của bạn bị phá (EFX-069), run with on_turn_end's
 	// permissions on its zone plus ctx.retire (see OnAllyDestroyed).
 	hookAllyDestroyed = "on_ally_destroyed"
+	// hookOppSpecialSummon: a continuous spell's Khi đối thủ Triệu hồi ĐB (EFX-082), run with
+	// on_turn_start's permissions on its zone (see OnOppSpecialSummon).
+	hookOppSpecialSummon = "on_opp_special_summon"
 	// hookTrapGate is the optional, read-only gate on a set trap answering an attack.
 	hookTrapGate = "can_trigger"
 	hookOptions  = "choice_options"
@@ -79,10 +82,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed, hookOppSpecialSummon, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed, hookOppSpecialSummon}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -103,12 +106,14 @@ var triggerHooks = map[string]string{
 	cards.TriggerAttacked:            hookTrap,
 	cards.TriggerOppSummon:           hookTrap,
 	cards.TriggerOppEffect:           hookTrap,
+	cards.TriggerFromHand:            hookTrap,
 	cards.TriggerAllyBattleDestroyed: hookTrap,
 	cards.TriggerHeal:                hookHeal,
 	cards.TriggerEquipDestroyed:      hookEquipDestroyed,
 	cards.TriggerLeave:               hookLeave,
 	cards.TriggerEquipAttached:       hookEquipAttached,
 	cards.TriggerAllyDestroyed:       hookAllyDestroyed,
+	cards.TriggerOppSpecialSummon:    hookOppSpecialSummon,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -203,6 +208,15 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 		if err := matchTriggers(proto, meta[id].Effects.Triggers); err != nil {
 			return nil, fmt.Errorf("effects: card %q: %s: %w", id, name, err)
 		}
+		// Từ tay (RUL-030) answers from the hand: monsters only (a token has no effects).
+		if slices.Contains(meta[id].Effects.Triggers, cards.TriggerFromHand) && meta[id].Type != "" {
+			return nil, fmt.Errorf("effects: card %q: trigger %q is for monsters only", id, cards.TriggerFromHand)
+		}
+		// Khi đối thủ Triệu hồi ĐB (EFX-082) belongs to continuous spells; the card loader checks the
+		// spell kind, this layer what it can see.
+		if slices.Contains(meta[id].Effects.Triggers, cards.TriggerOppSpecialSummon) && meta[id].Type != engine.CardTypeSpell {
+			return nil, fmt.Errorf("effects: card %q: trigger %q is for continuous spells only", id, cards.TriggerOppSpecialSummon)
+		}
 		r.scripts[id] = script{name: name, proto: proto, triggers: meta[id].Effects.Triggers}
 	}
 	return r, nil
@@ -266,8 +280,8 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
 	}
-	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) {
-		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed)
+	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) && !slices.Contains(triggers, cards.TriggerFromHand) {
+		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed, cards.TriggerFromHand)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -457,6 +471,32 @@ func (r *Runner) OnAllyDestroyed(api engine.EffectAPI, owner engine.PlayerID, ca
 }
 
 var _ engine.AllyDestroyedEffects = (*Runner)(nil)
+
+// OnOppSpecialSummon runs a continuous spell's on_opp_special_summon (Khi đối thủ Triệu hồi ĐB,
+// EFX-082, Lua API v64) when its owner's opponent Special Summoned a monster. Its ctx is
+// on_turn_start's on the zone (draw, summon_token, add_counter on the zone, heal, damage, getters;
+// no offer), plus ctx.event = {count, card = {id, name, faction}, opp_turn}.
+func (r *Runner) OnOppSpecialSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int, ev engine.SpecialSummonInfo) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookOppSpecialSummon, r.call(s, hookOppSpecialSummon, 0, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.lib(), hookTurnStart, cards.TriggerOppSpecialSummon, api, owner, card)
+		c := L.NewTable()
+		c.RawSetString("id", lua.LString(ev.Card.ID))
+		c.RawSetString("name", lua.LString(ev.Card.Name))
+		c.RawSetString("faction", lua.LString(ev.Card.Faction))
+		e := L.NewTable()
+		e.RawSetString("count", lua.LNumber(ev.Count))
+		e.RawSetString("card", c)
+		e.RawSetString("opp_turn", lua.LBool(ev.OppTurn))
+		ctx.RawSetString("event", e)
+		return []lua.LValue{ctx}
+	}, nil))
+}
+
+var _ engine.OppSpecialSummonEffects = (*Runner)(nil)
 
 // OnTurnStart runs the card's on_turn_start hook (Đầu lượt, EFX-050), with on_turn_end's rules:
 // it may draw, summon_token, add_counter (its own unit), heal and damage; offer and the rest raise.
@@ -727,13 +767,24 @@ func (r *Runner) OnTriggerBattleDestroyed(api engine.EffectAPI, owner engine.Pla
 // CanTriggerChain runs an opp_effect trap's optional can_trigger gate for a chain link (RUL-018),
 // with the same rules as CanTriggerSummon. ctx.event.link is the link being answered.
 func (r *Runner) CanTriggerChain(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	return r.canTriggerLink(cards.TriggerOppEffect, api, owner, card, ev)
+}
+
+// CanTriggerHand runs a Từ tay monster's optional can_trigger gate for a chain link (RUL-030), as
+// CanTriggerChain does with ctx.trigger "from_hand".
+func (r *Runner) CanTriggerHand(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	return r.canTriggerLink(cards.TriggerFromHand, api, owner, card, ev)
+}
+
+// canTriggerLink runs the can_trigger gate of a card answering a chain link with trigger.
+func (r *Runner) canTriggerLink(trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return true
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.lib(), hookTrapGate, cards.TriggerOppEffect, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrapGate, trigger, api, owner, card)
 		setLinkEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
@@ -758,17 +809,28 @@ func (r *Runner) CanTriggerChain(api engine.EffectAPI, owner engine.PlayerID, ca
 // link: { negate = true }, or {} for nothing. Any other result, a script error or the deadline is
 // logged (rate-limited) and counts as {}. It is read-only: the engine applies the result.
 func (r *Runner) OnTriggerChain(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
+	return r.onTriggerLink(cards.TriggerOppEffect, api, owner, card, ev)
+}
+
+// OnTriggerHand runs a Từ tay monster's on_trigger hook once its link resolves (RUL-030), as
+// OnTriggerChain does with ctx.trigger "from_hand": the same result shape and the same rules.
+func (r *Runner) OnTriggerHand(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
+	return r.onTriggerLink(cards.TriggerFromHand, api, owner, card, ev)
+}
+
+// onTriggerLink runs the on_trigger hook of a card answering a chain link with trigger.
+func (r *Runner) onTriggerLink(trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
 	s, ok := r.script(card.ID)
 	if !ok {
 		return engine.ChainTrapResult{}
 	}
 	var res engine.ChainTrapResult
 	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
-		ctx := newCtx(L, r.lib(), hookTrap, cards.TriggerOppEffect, api, owner, card)
+		ctx := newCtx(L, r.lib(), hookTrap, trigger, api, owner, card)
 		setLinkEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
-		v, err := chainTrapResult(L.Get(-1))
+		v, err := chainTrapResult(L.Get(-1), trigger == cards.TriggerFromHand)
 		res = v
 		return err
 	})
@@ -780,6 +842,7 @@ func (r *Runner) OnTriggerChain(api engine.EffectAPI, owner engine.PlayerID, car
 }
 
 var _ engine.ChainTrapEffects = (*Runner)(nil)
+var _ engine.HandTrapEffects = (*Runner)(nil)
 var _ engine.TrapEffects = (*Runner)(nil)
 var _ engine.SummonTrapEffects = (*Runner)(nil)
 var _ engine.SummonEffects = (*Runner)(nil)

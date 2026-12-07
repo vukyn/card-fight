@@ -2184,3 +2184,32 @@ export const SealingRuneNegates: Story = {
 		await expect(canvasElement.querySelector("[data-chain-strip]")).toBeNull();
 	},
 };
+
+// A chain window with only Bỏ qua (RUL-030: it opens whenever the opponent's hand is not empty).
+const skipOnlyWindowOpen: PlayerView = {
+	...chainWindowOpen,
+	me: { ...chainWindowOpen.me, spells: [null, null, null] },
+	decision: { ...chainWindowOpen.decision!, options: [{ id: "skip", label: "Bỏ qua" }] },
+};
+
+/**
+ * Claude activates Battle Mage while you have nothing to answer with (RUL-030): the window offers only Bỏ qua. The server
+ * answers it inside Claude's play, so a real state never holds it; this pins the UI fallback, which sends `choose:skip`
+ * once and never shows the dialog. The window with a real option stays (`SealingRuneNegates`).
+ */
+export const SkipOnlyChainWindowAutoSkips: Story = {
+	play: async () => {
+		await connect(snapshot(chainHome, []));
+		transport.emit({
+			type: "entries",
+			entries: [
+				ev(80, { turn: 4, player: 1, type: "activate", card: card("battle_mage"), slot: 0 }),
+				ev(81, { turn: 4, player: 1, type: "chain", card: card("battle_mage"), detail: "activate", trigger: "per_turn", link: 1 }),
+				ev(82, { turn: 4, player: 0, type: "decision", card: card("battle_mage"), detail: "open", trigger: "opp_effect" }),
+			],
+		});
+		transport.emit({ type: "state", view: skipOnlyWindowOpen, legal: legalFor(skipOnlyWindowOpen), decision_deadline: Date.now() + 45_000 });
+		await waitFor(() => expect(plays()).toEqual(["choose:skip"]), { timeout: 4000 });
+		await expect(chainDialog()).toBeNull();
+	},
+};

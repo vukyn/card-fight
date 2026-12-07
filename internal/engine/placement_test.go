@@ -199,3 +199,37 @@ func TestPlaceCardRefusedOutsideOfferHooks(t *testing.T) {
 		t.Fatal("PlaceCard allowed in a kill hook")
 	}
 }
+
+// placeTowerFake adds a continuous spell's opp_special_summon to the placement fake.
+type placeTowerFake struct {
+	*placeFake
+	calls int
+}
+
+func (f *placeTowerFake) Handles(id string) bool {
+	return id == "lookout_tower" || f.placeFake.Handles(id)
+}
+
+func (f *placeTowerFake) OnOppSpecialSummon(EffectAPI, PlayerID, Card, int, SpecialSummonInfo) {
+	f.calls++
+}
+
+// A trigger raised when a placement lands (the slot answer) runs inside that action, not at the next one.
+func TestPlacementLandingDrainsRaisedTriggers(t *testing.T) {
+	g := placeGame(t, func(api EffectAPI) {
+		if err := api.PlaceToken(0, Card{ID: "rock_token", Name: "Rock", DEF: 2}, StanceDefense); err != nil {
+			t.Errorf("PlaceToken: %v", err)
+		}
+	})
+	f := &placeTowerFake{placeFake: g.effects.(*placeFake)}
+	g.effects = f
+	placeZone(g, 1, 0, lookoutTower())
+	mustApply(t, g, 0, "cast:0")
+	mustApply(t, g, 0, "choose:slot:2")
+	if g.fields[0][2] == nil {
+		t.Fatal("the token did not land")
+	}
+	if f.calls != 1 || len(g.triggers) != 0 {
+		t.Fatalf("opp_special_summon ran %d times with %d links still queued; want 1 and 0 right after the answer", f.calls, len(g.triggers))
+	}
+}

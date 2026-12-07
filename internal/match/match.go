@@ -286,7 +286,7 @@ func (m *Match) trapTimeout(key int) {
 	r, err := m.playLocked(m.Human, action, trapTimeoutReason)
 	var rs []played
 	if err == nil {
-		rs = m.catchUpLocked()
+		rs = m.followUpLocked()
 	}
 	m.mu.Unlock()
 	if err != nil {
@@ -410,13 +410,13 @@ func (m *Match) Play(p engine.PlayerID, actionID, reason string) ([]Entry, error
 	r, err := m.playLocked(p, actionID, reason)
 	var rs []played
 	if err == nil {
-		rs = m.catchUpLocked()
+		rs = m.followUpLocked()
 	}
 	m.mu.Unlock()
 	if err != nil {
 		return nil, err
 	}
-	es, err := r.finish()
+	es, err := r.finishWithSkips(&rs)
 	m.finishAll(rs)
 	return m.seatEntries(p, es), err
 }
@@ -433,13 +433,13 @@ func (m *Match) PlayGuarded(p engine.PlayerID, actionID, reason string, guard fu
 	r, err := m.playLocked(p, actionID, reason)
 	var rs []played
 	if err == nil {
-		rs = m.catchUpLocked()
+		rs = m.followUpLocked()
 	}
 	m.mu.Unlock()
 	if err != nil {
 		return nil, err
 	}
-	es, err := r.finish()
+	es, err := r.finishWithSkips(&rs)
 	m.finishAll(rs)
 	return m.seatEntries(p, es), err
 }
@@ -450,6 +450,8 @@ type played struct {
 	werr     error
 	entryCbs []func([]Entry)
 	overCbs  []func()
+	// autoSkip marks the match's own answer to a skip-only chain window (autoSkipLocked).
+	autoSkip bool
 }
 
 // playLocked applies actionID for p and records the result: entries, log.jsonl, broadcast,
@@ -527,6 +529,22 @@ func (m *Match) unsealLocked() {
 		m.broadcastLocked(Update{Kind: "entry_patch", Entries: []Entry{{Event: e.Event, Reason: e.Reason}}})
 	}
 	m.sealed = nil
+}
+
+// finishWithSkips finishes r and then the auto-skips that directly follow it in *rs, which it
+// removes, and returns their entries joined: the skip-only windows r opened are part of what it
+// did (RUL-030). The first error wins.
+func (r played) finishWithSkips(rs *[]played) ([]Entry, error) {
+	es, err := r.finish()
+	for len(*rs) > 0 && (*rs)[0].autoSkip {
+		more, ferr := (*rs)[0].finish()
+		es = append(es, more...)
+		if err == nil {
+			err = ferr
+		}
+		*rs = (*rs)[1:]
+	}
+	return es, err
 }
 
 // finish runs the callbacks of a play, without the match lock, and returns its result.

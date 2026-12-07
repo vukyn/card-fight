@@ -36,8 +36,13 @@ func TestVineTrapCancelInAgentView(t *testing.T) {
 	if isErr {
 		t.Fatalf("choose refused: %s", txt)
 	}
-	if !strings.Contains(txt, `"attack_cancel"`) || strings.Contains(txt, `"type":"attack"`) {
+	if strings.Contains(txt, `"type":"attack"`) {
 		t.Fatalf("play result: %s", txt)
+	}
+	// The trap's link opens the human's chain window first (RUL-030), which the human skips; the
+	// cancel then reaches the agent in its history rather than in the play result.
+	if history, _ := call(t, cs, "get_history", map[string]any{"since_turn": 0}); !strings.Contains(history, `"attack_cancel"`) {
+		t.Fatalf("history lacks the cancel: %s", history)
 	}
 	state, isErr := call(t, cs, "get_state", nil)
 	if isErr {

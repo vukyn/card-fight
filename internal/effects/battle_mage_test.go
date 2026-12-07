@@ -48,7 +48,7 @@ func TestBattleMageDeals2AndCannotAttack(t *testing.T) {
 	pool, r := loadReal(t)
 	g := mageGame(t, r, pool, 30, "attack", false)
 	before := g.View(0).Opponent.HP
-	evs, err := g.Apply(0, "activate:field:0")
+	evs, err := applySkip(g, 0, "activate:field:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestBattleMageDeals2AndCannotAttack(t *testing.T) {
 	if hit == nil || hit.Player != 1 || hit.Amount != 2 || hit.Card == nil || hit.Card.ID != "battle_mage" {
 		t.Fatalf("damage event %+v", hit)
 	}
-	if _, err := g.Apply(0, "to_battle"); err != nil {
+	if _, err := applySkip(g, 0, "to_battle"); err != nil {
 		t.Fatal(err)
 	}
 	if hasAttack(g) {
@@ -77,7 +77,7 @@ func TestBattleMageDeals2AndCannotAttack(t *testing.T) {
 func TestBattleMageAttackLegalWithoutActivation(t *testing.T) {
 	pool, r := loadReal(t)
 	g := mageGame(t, r, pool, 30, "attack", false)
-	if _, err := g.Apply(0, "to_battle"); err != nil {
+	if _, err := applySkip(g, 0, "to_battle"); err != nil {
 		t.Fatal(err)
 	}
 	if !hasAttack(g) {
@@ -91,16 +91,16 @@ func TestBattleMageGateAfterAttack(t *testing.T) {
 	if !legalHas(g, "activate:field:0") {
 		t.Fatal("activate missing before the Mage attacked")
 	}
-	if _, err := g.Apply(0, "to_battle"); err != nil {
+	if _, err := applySkip(g, 0, "to_battle"); err != nil {
 		t.Fatal(err)
 	}
 	if !hasAttack(g) {
 		t.Fatalf("no attack to test with: %v", actionIDs(g.LegalActions(0)))
 	}
-	if _, err := g.Apply(0, "attack:0:direct"); err != nil {
+	if _, err := applySkip(g, 0, "attack:0:direct"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := g.Apply(0, "end_battle"); err != nil {
+	if _, err := applySkip(g, 0, "end_battle"); err != nil {
 		t.Fatal(err)
 	}
 	if legalHas(g, "activate:field:0") {
@@ -115,7 +115,7 @@ func TestBattleMageDefenseStanceAndTurn1(t *testing.T) {
 		t.Fatal("activate missing for a Mage in defense")
 	}
 	before := g.View(0).Opponent.HP
-	if _, err := g.Apply(0, "activate:field:0"); err != nil {
+	if _, err := applySkip(g, 0, "activate:field:0"); err != nil {
 		t.Fatal(err)
 	}
 	if g.View(0).Opponent.HP != before-2 {
@@ -127,7 +127,7 @@ func TestBattleMageDefenseStanceAndTurn1(t *testing.T) {
 		t.Fatal("activate missing on the turn the Mage was summoned")
 	}
 	before = g.View(0).Opponent.HP
-	if _, err := g.Apply(0, "activate:field:0"); err != nil {
+	if _, err := applySkip(g, 0, "activate:field:0"); err != nil {
 		t.Fatal(err)
 	}
 	if g.View(0).Opponent.HP != before-2 {
@@ -138,7 +138,7 @@ func TestBattleMageDefenseStanceAndTurn1(t *testing.T) {
 func TestBattleMageLethal(t *testing.T) {
 	pool, r := loadReal(t)
 	g := mageGame(t, r, pool, 2, "attack", false)
-	if _, err := g.Apply(0, "activate:field:0"); err != nil {
+	if _, err := applySkip(g, 0, "activate:field:0"); err != nil {
 		t.Fatal(err)
 	}
 	if winner, over := g.Winner(); !over || winner != 0 {

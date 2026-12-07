@@ -966,6 +966,17 @@
       "text": ""
     },
     {
+      "id": "hush_crow",
+      "name": "Hush Crow",
+      "effects": [
+        {
+          "trigger": "from_hand",
+          "text": "if your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "iron_horse",
       "name": "Iron Horse",
       "effects": [],
@@ -1126,6 +1137,17 @@
       "text": ""
     },
     {
+      "id": "lookout_tower",
+      "name": "Lookout Tower",
+      "effects": [
+        {
+          "trigger": "opp_special_summon",
+          "text": "the first time in each of your opponent's turns, you draw 1 card."
+        }
+      ],
+      "text": "Lasts 3 turns."
+    },
+    {
       "id": "lucky_rummage",
       "name": "Lucky Rummage",
       "effects": [
@@ -1192,6 +1214,17 @@
       "text": ""
     },
     {
+      "id": "moth_spirit",
+      "name": "Moth Spirit",
+      "effects": [
+        {
+          "trigger": "from_hand",
+          "text": "when your opponent uses a Spell: send this card to the graveyard, negate that Spell."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "my_chau",
       "name": "My Chau",
       "effects": [
@@ -1213,6 +1246,17 @@
         {
           "trigger": "per_turn",
           "text": "Pay 2 HP to attack one more time."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "night_owl",
+      "name": "Night Owl",
+      "effects": [
+        {
+          "trigger": "from_hand",
+          "text": "during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2)."
         }
       ],
       "text": ""
@@ -2017,6 +2061,18 @@
       "id": "controller_turn_start",
       "label": "Start of Controller's Turn",
       "explain": "Monster: triggers at the start of the turn of the player who controls it (whose field it stands on, even when its owner is the opponent), after they draw and before their Main 1.",
+      "conditions": []
+    },
+    {
+      "id": "from_hand",
+      "label": "From hand",
+      "explain": "Monster in the hand: when the opponent activates an effect, send this card from the hand to the graveyard to answer it. Each player uses at most one From hand card per turn.",
+      "conditions": []
+    },
+    {
+      "id": "opp_special_summon",
+      "label": "When the Opponent Special Summons",
+      "explain": "Continuous Spell: runs each time the opponent Special Summons a monster (any summon that is not a Normal Summon, tokens included), after that monster lands on the field.",
       "conditions": []
     }
   ],

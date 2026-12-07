@@ -241,6 +241,43 @@ func TestPrepareWorkdirEmptyLessonsTitleOnly(t *testing.T) {
 
 // TestPromptExplainsCardText: the agent learns what a card's `text` means, with the
 // Goblin Scout example and the empty-deck rule.
+// TestPromptHandTraps: the agent learns the hand window, its limits, the two hand-only
+// effects, the special-summon trigger and the four cards (RUL-030, EFX-082).
+func TestPromptHandTraps(t *testing.T) {
+	m := newTestMatch(t, "m-hand")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"choose:hand:<idx>", "From hand", "once per turn", "graveyard", "skip-only", "deck_lock", "summon_draw", "opp_special_summon", "Moth Spirit", "Hush Crow", "Night Owl", "Lookout Tower", "Keeping a hand trap"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("prompt missing %q", s)
+		}
+	}
+	// The result keys act on the side the engine applies them to: deck_lock locks the hand trap
+	// owner's opponent, and summon_draw draws for the owner on the opponent's Special Summons. The
+	// rule line must agree with the card lines (Hush Crow applies it "to them").
+	for _, s := range []string{
+		"`deck_lock` (the **opponent** of the hand trap's owner cannot draw",
+		"each time the **opponent** Special Summons a monster, the hand trap's **owner** draws 1",
+		"discard it to apply `deck_lock` to them",
+		"you draw 1 each time the opponent Special Summons a monster",
+	} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("prompt missing the direction %q", s)
+		}
+	}
+	for _, s := range []string{"`deck_lock` (the owner cannot", "each time its owner Special Summons"} {
+		if strings.Contains(string(md), s) {
+			t.Errorf("prompt has the reversed direction %q", s)
+		}
+	}
+}
+
 func TestPromptExplainsCardText(t *testing.T) {
 	m := newTestMatch(t, "m-text")
 	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
