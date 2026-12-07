@@ -175,6 +175,10 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v65 (EFX-084): v64 plus ctx.mill_opp(n), n 1-5, in the acting hooks: the top n cards of the
+// opponent's deck to their graveyard (public mill events, Xuống mộ fires, a short deck mills what it holds); and
+// a continuous spell may list opp_turn_start (Đầu lượt của đối thủ). Bookworm, Hungry Ghost, Whirlpool.
+
 // Lua API v64 (RUL-030): v63 plus the monster trigger from_hand (Từ tay): a monster in its owner's
 // hand answers an opponent's chain link. can_trigger (optional, read-only) and on_trigger (required)
 // run with ctx.trigger "from_hand" and ctx.event = { link = ... }, as an opp_effect trap's; on_trigger
@@ -514,6 +518,21 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 			L.RaiseError("discard: %v", err)
 		}
 		return 0
+	}))
+	ctx.RawSetString("mill_opp", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "mill_opp(n)", 1)
+		switch hook {
+		case hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookTurnEnd, hookTurnStart, hookActivate, hookChoice, hookCast:
+		default:
+			L.RaiseError("mill_opp is not allowed in %s", shown)
+		}
+		n := intArg(L, "mill_opp", 1, "n", 1, 5)
+		milled, err := api.MillOpponent(n)
+		if err != nil {
+			L.RaiseError("mill_opp: %v", err)
+		}
+		L.Push(lua.LNumber(milled))
+		return 1
 	}))
 	ctx.RawSetString("discard_hand", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "discard_hand(player)", 1)
