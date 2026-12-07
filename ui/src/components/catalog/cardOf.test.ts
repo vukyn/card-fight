@@ -57,4 +57,33 @@ describe("cardOf", () => {
 		const knight: CardInfo = { ...base, id: "knight", name: "Knight", atk: 4, def: 4, type: "monster" };
 		expect(cardOf(knight).type).toBeUndefined();
 	});
+
+	it("keeps every summon and attack rule the rules block prints, so a monster with no effect still shows its text", () => {
+		const serpent: CardInfo = {
+			...base,
+			id: "river_serpent",
+			name: "River Serpent",
+			tags: ["kaiju"],
+			tag_limit: "kaiju",
+			summon_opp: { sacrifice: 1 },
+			summon_free: { opp_tag: "kaiju" },
+		};
+		expect(cardOf(serpent)).toMatchObject({ tag_limit: "kaiju", summon_opp: { sacrifice: 1 }, summon_free: { opp_tag: "kaiju" } });
+		expect(hasRules(cardOf(serpent))).toBe(true);
+		const rules = {
+			no_special_summon: true,
+			summon_to: "opponent" as const,
+			special_only: true,
+			summon_by_tag: "nine_gifts",
+			one_per_field: true,
+			attack_needs: { faction: "forest" },
+			deflect: true,
+			hatch: { at: 2, count: 1, into: { id: "chick", name: "Chick", atk: 1, def: 1 } },
+		};
+		for (const [key, value] of Object.entries(rules)) {
+			const card = cardOf({ ...base, id: "x", name: "X", [key]: value });
+			expect(card, key).toMatchObject({ [key]: value });
+			expect(hasRules(card), key).toBe(key !== "summon_to");
+		}
+	});
 });
