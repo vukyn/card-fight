@@ -281,7 +281,9 @@ func TestReviewPromptScopes(t *testing.T) {
 	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
 	p := l.reviewPrompt(m)
 	for _, s := range []string{"submit_lessons", "`general`", "`as_deck`", "`vs_faction`", "1200", "600",
-		"LESSON-MARK", "AS-MARK", "VS-MARK", "knight", "Dragon"} {
+		"LESSON-MARK", "AS-MARK", "VS-MARK", "knight", "Dragon",
+		// AGT-024: numbered lines, edited one by one; a delete needs a why.
+		"1| AS-MARK knight lessons", "1| VS-MARK dragon lessons", "LIST OF LINE EDITS", "op: delete, line, why", "stays word for word"} {
 		if !strings.Contains(p, s) {
 			t.Errorf("review prompt missing %q:\n%s", s, p)
 		}

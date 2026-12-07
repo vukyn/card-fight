@@ -190,6 +190,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `AGT-020` | done | The MCP tool `search_lessons(query)` reads every lesson file and the game log `agent/lessons/games.md` (one line per finished game), in play and in the review, closed 2026-12-03 |
 | `AGT-021` | done | The banter chat's prompt now shows both fields by owner and says "Claude" is the model; an event trigger names the card, its owner and its turn, and a comment landing after the turn moved on is dropped, closed 2026-12-04; unmeasured in play |
 | `AGT-022` | done | The agent knows its own decklist: a "Your deck" prompt section (counts sorted by name, never order) and the read-only MCP tool `my_decklist`; its deck cards are masked like hand cards, closed 2026-12-04 |
+| `AGT-024` | done | `submit_lessons` takes line edits (`add` / `replace` / `delete` with a required `why`) against the numbered lines of the review prompt instead of a whole rewritten file, so a lesson leaves only through an explicit delete; once per match; closed 2026-12-08 |
 | `AGT-023` | done | The agent concedes a lost game: a certain loss, or a lost position that has lasted 2 of its turns (field emptied each opponent turn, HP at or below their damage, no card that changes it), checked at each turn start; prompt only, closed 2026-12-04 |
 | `WEB-008` | done | Game log highlights card names, players and damage |
 | `WEB-009` | done | Animate board changes (hits, destroy → graveyard, draw) and arrow the player's attacks too |

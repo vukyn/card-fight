@@ -94,13 +94,13 @@ func TestPromptLessonsLanguageAndTurnOne(t *testing.T) {
 	}
 }
 
-// TestReviewPromptKeepsOldLessons (AGT-018): over the cap, the review must compress the old
-// lessons, never replace them with this game's notes alone.
+// TestReviewPromptKeepsOldLessons (AGT-018, AGT-024): the review edits lines, keeps every line it
+// does not name, deletes only with a reason and compresses only over the cap.
 func TestReviewPromptKeepsOldLessons(t *testing.T) {
 	m := newTestMatch(t, "m-review-keep")
 	l := NewLauncher(Config{AgentDir: t.TempDir()})
 	review := l.reviewPrompt(m)
-	for _, want := range []string{"compress", "weakest", "Never drop all the old lessons"} {
+	for _, want := range []string{"stays word for word", "why is required", "Compress (replace with a shorter line) or delete only when a file would run over its cap"} {
 		if !strings.Contains(review, want) {
 			t.Errorf("review prompt lacks %q:\n%s", want, review)
 		}

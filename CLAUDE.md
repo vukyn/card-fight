@@ -205,16 +205,17 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
 (`AsDeck` = the agent's deck key, `VsFaction` = `match.MainFaction` of the human deck, `mixed` when it has no faction).
 The next workdir merges `strategy.md` + `general` + `as-<deck>` + `vs-<faction>` into its generated `CLAUDE.md`, so the
 prompt grows with decks and factions, not with games. After game over the launcher resumes the session with a review
-prompt; the agent calls `submit_lessons` once with `general`, `as_deck`, `vs_faction` (empty = keep that file), which
-`ScopedLessons.Write` saves atomically (temp + rename) after copying each old text to
+prompt that shows each file with numbered lines; the agent calls `submit_lessons` once with `general`, `as_deck`,
+`vs_faction`, each a list of line edits (`add` / `replace` / `delete` with a required `why`; a line not named stays word
+for word; empty = keep that file; `AGT-024`), and the result `ScopedLessons.Write` saves atomically (temp + rename) after copying each old text to
 `agent/lessons.history/<match-id>-<scope>.md` (gitignored). So:
 
 - They are **tracked** files that change when you play. Review their diff before committing; never commit a play
   session's lessons by accident.
 - They are model-written text that becomes prompt input. `submit_lessons` caps each file (`general` 1200 words,
   `as_deck` / `vs_faction` 600: `match.GeneralLessonsWords`, `match.ScopedLessonsWords`) and 16 KiB (`maxLessonsBytes`,
-  `internal/mcpserver/tools.go`), only after game over, refuses a field whose scope the match lacks, checks every field
-  before writing any, and refuses a text under 60% of that file's old word count once it holds a third of its cap
+  `internal/mcpserver/tools.go`), only after game over and once per match, refuses a field whose scope the match lacks or a
+  malformed edit (`applyLessonEdits`), checks every field before writing any, and refuses a text under 60% of that file's old word count once it holds a third of its cap
   (`lessonsShrinkRefusal`, `AGT-018`). Keep all of these. Scope stems are checked (`^[a-z0-9_]{1,40}$` keys) before they
   become a path.
 - `agent/lessons/games.md` (`AGT-020`) is the game log: at game over `Launcher.review` appends one line per match
