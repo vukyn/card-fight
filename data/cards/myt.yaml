@@ -2022,6 +2022,23 @@ cards:
         image: clean_slate.webp
       - style: foil
         image: clean_slate.webp
+  # EFX-090: a floodgate of CRD-028; its lasting effect is card data (continuous.opp_heal_to_damage),
+  # no script. Art not made yet: the missing image only logs.
+  - id: bitter_fruit
+    no: 99
+    name: Bitter Fruit
+    name_vi: Trái Đắng
+    type: spell
+    spell: continuous
+    rarity: rare
+    continuous: { turns: 5, opp_heal_to_damage: true }
+    text: "Tồn tại 5 lượt. Khi lá này trên sân, mỗi lần đối thủ hồi HP, họ mất số HP đó thay vì hồi."
+    text_en: "Lasts 5 turns. While this card is on the field, each time your opponent heals HP, they lose that much HP instead."
+    printings:
+      - style: normal
+        image: bitter_fruit.webp
+      - style: foil
+        image: bitter_fruit.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

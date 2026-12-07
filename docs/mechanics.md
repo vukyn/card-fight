@@ -83,16 +83,21 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 
 ## Continuous spells and Forest Labyrinth
 
-`RUL-015` (the side half of `EFX-046`); zone counters and hooks `EFX-062`.
+`RUL-015` (the side half of `EFX-046`); zone counters and hooks `EFX-062`; the heal curse `EFX-090`.
 
-- **Card data.** `type: spell`, `spell: continuous`, `continuous: { turns: 1-9, upkeep_hp?: 1-99, lock_opponent_attacks: true }`, plus `text:` as for an equip. A card with no effects (Forest Labyrinth) has no script (owner rule: same rule with another number = data).
+- **Card data.** `type: spell`, `spell: continuous`, `continuous: { turns: 1-9, upkeep_hp?: 1-99, lock_opponent_attacks?: true, opp_heal_to_damage?: true }` with at least one of the two lasting effects, plus `text:` as for an equip. A card with no effects (Forest Labyrinth, Bitter Fruit) has no script (owner rule: same rule with another number = data).
   - A continuous spell may carry `effects` (a script; triggers `turn_start`, `turn_end`, `per_turn`, `ally_destroyed` only, each at most once). Then `turns` may be omitted: it never expires. Without an effect `turns` is required.
   - `one_per_field: true`: a second cast is not legal while one with that id is in a zone of the owner (`Card.OnePerField`).
   - `counters_start: { <zone kind>: n }`: counters the zone gets at cast (`Card.CountersStart`).
-  - Load errors: missing `continuous`; out-of-range values; no lasting effect (no lock, no effects); effects with any other trigger; `one_per_field` / `counters_start` off a continuous spell; an unknown kind; `continuous:` on any other card.
+  - Load errors: missing `continuous`; out-of-range values; no lasting effect (no lock, no heal curse, no effects; a key set to `false` counts as absent); effects with any other trigger; `one_per_field` / `counters_start` off a continuous spell; an unknown kind; `continuous:` on any other card.
   - Engine: `Card.Continuous` (`ContinuousStats`), `SpellContinuous`.
 - **Cast.** `cast:<h>` in Main 1 / Main 2 while a Phép/Bẫy zone is free. Takes the lowest free zone as `SpellSlot{EquipTo: -1, TurnsLeft: turns}`. Event `cast`: `detail` `continuous`, `zone`. Views carry `turns_left` (omitted when 0).
 - **Side lock.** `attacksLocked(p)` is true while the other side has a continuous spell with `lock_opponent_attacks` in a zone. `attackActions` then returns nothing (no monster, direct, Bay or extra attack). Stance changes, activations and `to_battle` stay legal. `SideView.attacks_locked` sits on the locked side in both views. Read live: destroying the spell lifts it at once.
+- **Heal curse** (`EFX-090`, `opp_heal_to_damage`). `healCurse(p)` returns the first continuous spell of the other side with the flag in a zone, not `Pending`, not face-down; read live, so destroying it or its expiry lifts it at once. Every effect heal goes through `healSeat` (`Heal`, `HealOpponent`), which checks it after the cap:
+  - The amount is what the heal would really gain: `min(n + heal_bonus, max_hp - hp)`, the healed seat's own `heal_bonus` included. At full HP that is 0: nothing happens, no event.
+  - Otherwise the healed seat takes that amount through `damageFrom` with the spell as source: a `damage` event (`player` the damaged seat, `card` the spell), a damage ward stops it (`ward` event instead), 0 HP ends the game (`hp_zero`). The spell's owner is the dealer.
+  - No HP is gained: no `heal` event, no Khi hồi máu trigger, and `Heal` / `HealOpponent` return 0 (so `ctx.heal` / `ctx.heal_opponent` too).
+  - One conversion per heal however many copies stand. A player's own curse never touches their own heals. Borrowed Luck cast by the curse's owner costs the opponent 2.
 - **Zone counters, hooks, activation.**
   - `SpellSlot.Counters` (by kind, `json:"-"`, in the view as `counters: [{kind,label,count}]` on the zone) and `SpellSlot.Activated`; both clear when the spell leaves. A zone `counter` event carries `zone` (a unit one carries `slot`).
   - Turn start: a zone `turn_start` runs after the monsters' Đầu lượt and after the environment turn starts (`EFX-071`), before Main 1.
@@ -106,6 +111,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - Example: cast in turn T with 3 turns, it pays at the End of T, T+2, T+4 and locks T+1 and T+3.
   - `destroySpellZoneDetail` is `destroySpellZone` with that detail, so Gust and Goblin Village remove it through the one path.
 - **Forest Labyrinth** (`forest_labyrinth`, no 50, epic, Phe Rừng): `continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }`; limited to 1 copy in `data/limits.yaml`.
+- **Bitter Fruit** (`bitter_fruit`, MYT 99, rare, faction-less, `EFX-090`): `continuous: { turns: 5, opp_heal_to_damage: true }`, no upkeep, no script. The log reads the converted heal as the existing effect-damage line ("… gây N sát thương (Trái Đắng)").
 - **UI.** Kind "Liên tục" (`SPELL_KIND_LABEL.continuous`, `typeName` "Lá Phép Liên tục", hourglass emblem); a "N lượt" countdown on the strip and detail note "Liên tục · còn N lượt" (`continuousNote`, `WEB-020`); every unit of a locked side shows "Bị trói: không tấn công được khi <tên lá> còn trên sân" (`sideLockName`, `ui/src/utils/spell.ts`, fallback "lá Liên tục"). Logs: a `cost` with a card appends "(<card>)"; `expired` reads "<card> hết hạn"; `upkeep` reads "<card> bị phá: không đủ HP trả phí duy trì".
 
 
@@ -599,7 +605,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 - **Knight's Page** (2/2 common, knight; `destroyed`): Wolf Pup's one private step, with `squire` from the deck.
 - **Cavalier** (5/3 rare, knight; `attack`): Elf Archer's `on_attack`, `{ target_def = -3 }`.
 - **Knight's Shield** (no 34, `EFX-047`): Trang bị that grants Khiêu khích to a Phe Hiệp sĩ unit.
-- **Sylvan Sovereign** (no 38, `EFX-045`, legendary Rừng monster, Hiến tế 2; `heal`): the opponent loses the HP you just healed, no cap; two add up.
+- **Sylvan Sovereign** (no 38, `EFX-045`, legendary Rừng monster, Hiến tế 2; `heal`): the opponent loses the HP you just healed, no cap; two add up. A heal turned into damage by the opponent's Bitter Fruit (`EFX-090`) is not a heal: it never fires.
 - **Goblin Village** (no 36, `EFX-044`, epic Môi trường, Phe Goblin, `per_turn`): `activate:env` opens a public `pick` of `summon` / `destroy` / `skip`.
   - `summon` is Goblin Queen's private steps minus King and Queen.
   - `destroy` picks an own Goblin (`sac:<slot>`, labelled "<name> (ô N)"), then an opponent spell; the sacrifice happens only when the spell is picked.

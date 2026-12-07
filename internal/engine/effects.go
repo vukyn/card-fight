@@ -306,6 +306,8 @@ type EffectAPI interface {
 	// actually gained. A gain of 0 emits no event. It works only in OnDestroyed, OnGraveyard,
 	// OnKill, OnTurnEnd, OnActivate and OnChoice; in a read-only hook, once the game is over
 	// or at 0 HP it gains nothing and returns 0 (the Lua layer raises in the read-only hooks).
+	// Under the opponent's heal curse (EFX-090) the would-be gain is dealt as damage instead and
+	// it returns 0.
 	Heal(n int) int
 	// HealOpponent raises the owner's opponent's HP by n (1-99) through the same path as Heal
 	// (EFX-075, Borrowed Luck): never above Ruleset.StartHP, the healed seat's own environment
@@ -1767,7 +1769,8 @@ func (a effectAPI) HealOpponent(n int) int {
 	return a.healSeat(other(a.owner), n)
 }
 
-// healSeat is the one effect-heal path (Heal, HealOpponent): it heals p by n from a.card.
+// healSeat is the one effect-heal path (Heal, HealOpponent): it heals p by n from a.card, or
+// turns the heal into damage under the opponent's heal curse (EFX-090).
 func (a effectAPI) healSeat(p PlayerID, n int) int {
 	g := a.g
 	switch a.hook {
@@ -1784,6 +1787,12 @@ func (a effectAPI) healSeat(p PlayerID, n int) int {
 	}
 	gained := min(n, g.rules.StartHP-g.hp[p])
 	if gained <= 0 {
+		return 0
+	}
+	// EFX-090: under the opponent's heal curse the would-be gain is damage dealt by that spell
+	// instead; no HP is gained, no heal event, no Khi hồi máu trigger.
+	if curse := g.healCurse(p); curse != nil {
+		g.damageFrom(p, gained, curse)
 		return 0
 	}
 	g.hp[p] += gained

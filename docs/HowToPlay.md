@@ -10,7 +10,7 @@ Mỗi bên có thể **đầu hàng** bất cứ lúc nào sau khi đã chọn �
 
 ### Thiết lập
 
-- HP khởi đầu **30**. Deck từ **20** đến **30** lá (mỗi người tự chọn cỡ deck của mình), được xáo bằng RNG có seed. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.
+- HP khởi đầu **30**. Deck từ **20** đến **30** lá (mỗi người tự chọn cỡ deck của mình), được xáo bằng RNG có seed. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30. Khi đối thủ có **Trái Đắng** trên sân, mỗi lần bạn hồi HP thành mất HP: bạn mất đúng số HP lẽ ra hồi được (đầy HP thì không có gì xảy ra).
 - Mỗi lá tối đa **3** bản trong một deck (các bản in cộng chung). Danh sách giới hạn (`data/limits.yaml`) có thể hạ một lá xuống **2**, **1** bản, hoặc **cấm** hẳn.
 - Deck của bạn (mục "Bộ deck") chỉ dùng **lá bạn đang có**: mỗi bản in không quá số bản trong bộ sưu tập. Claude luôn dùng các deck có sẵn (Rồng, Goblin, Rừng, Hiệp sĩ).
 - Bài có `Name`, `ATK`, `DEF` (0–99). Một số lá còn có giá summon (Hiện diện, Hiến tế, Trả máu) hoặc điều kiện Tự huỷ.

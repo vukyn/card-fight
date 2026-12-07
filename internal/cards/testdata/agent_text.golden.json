@@ -123,6 +123,12 @@
       "text": ""
     },
     {
+      "id": "bitter_fruit",
+      "name": "Bitter Fruit",
+      "effects": [],
+      "text": "Lasts 5 turns. While this card is on the field, each time your opponent heals HP, they lose that much HP instead."
+    },
+    {
       "id": "blood_price",
       "name": "Blood Price",
       "effects": [

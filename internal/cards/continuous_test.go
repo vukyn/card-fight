@@ -63,3 +63,44 @@ func TestContinuousValidated(t *testing.T) {
 		t.Errorf("unknown sub-key: err %v", err)
 	}
 }
+
+// EFX-090: opp_heal_to_damage is a lasting effect of its own, alone or beside the attack lock, and
+// only on a continuous spell.
+func TestContinuousHealCurse(t *testing.T) {
+	for data, want := range map[string]engine.ContinuousStats{
+		"    continuous: {turns: 5, opp_heal_to_damage: true}\n":                              {Turns: 5, OppHealToDamage: true},
+		"    continuous: {turns: 2, lock_opponent_attacks: true, opp_heal_to_damage: true}\n": {Turns: 2, LockOpponentAttacks: true, OppHealToDamage: true},
+		"    continuous: {turns: 3, upkeep_hp: 1, opp_heal_to_damage: true}\n":                {Turns: 3, UpkeepHP: 1, OppHealToDamage: true},
+	} {
+		pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", data, textLine)))
+		if err != nil {
+			t.Fatalf("%q: %v", data, err)
+		}
+		if got := pool["x"].Continuous; got != want {
+			t.Errorf("%q: continuous = %+v, want %+v", data, got, want)
+		}
+	}
+	// A continuous spell with effects may carry it too.
+	scripted := "    effects:\n      script: x.lua\n      list: [{trigger: turn_end, text: \"Rút 1 lá.\", text_en: en}]\n"
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", "    continuous: {turns: 5, opp_heal_to_damage: true}\n", textLine+scripted)))
+	if err != nil {
+		t.Fatalf("with effects: %v", err)
+	}
+	if got := pool["x"].Continuous; got != (engine.ContinuousStats{Turns: 5, OppHealToDamage: true}) {
+		t.Errorf("with effects: continuous = %+v", got)
+	}
+	healCurse := "    continuous: {turns: 5, opp_heal_to_damage: true}\n"
+	for name, yml := range map[string]string{
+		"curse false":    fieldSpell("continuous", "    continuous: {turns: 5, opp_heal_to_damage: false}\n", textLine),
+		"both false":     fieldSpell("continuous", "    continuous: {turns: 5, lock_opponent_attacks: false, opp_heal_to_damage: false}\n", textLine),
+		"no turns":       fieldSpell("continuous", "    continuous: {opp_heal_to_damage: true}\n", textLine),
+		"on an instant":  spellCard(healCurse),
+		"on an equip":    fieldSpell("equip", equipData+healCurse, textLine),
+		"on environment": fieldSpell("environment", "    environment: {atk: 1}\n"+healCurse, textLine),
+	} {
+		_, _, _, err := LoadPool(tokenDir(t, yml))
+		if err == nil || !strings.Contains(err.Error(), `"x"`) {
+			t.Errorf("%s: err %v, want a load error naming card x", name, err)
+		}
+	}
+}
