@@ -5,7 +5,7 @@ import { CATALOG, KEYWORDS, card, slimeDecision } from "@/fixtures";
 import { DecisionDialog, type DecisionDialogProps } from "@/components/duel";
 import { updateSettings } from "@/hooks";
 import { battleDestroyLine } from "@/utils";
-import type { Card, ChainLink, Decision, GameEvent, SpellSlot } from "@/types";
+import type { Card, CardInfo, ChainLink, Decision, GameEvent, SpellSlot } from "@/types";
 
 const meta = {
 	title: "Duel/DecisionDialog",
@@ -372,6 +372,58 @@ export const ChainWindow: Story = {
 		await userEvent.keyboard("{Enter}{Enter}");
 		await expect(args.onChoose).toHaveBeenCalledOnce();
 		await expect(args.onChoose).toHaveBeenCalledWith("trap:0");
+	},
+};
+
+// Two Từ tay monsters in your hand (RUL-030), with the owner's art as the catalogue serves it.
+const handTrapInfo = (id: string, name: string, atk: number, def: number, text: string): CardInfo => ({
+	...CATALOG.wolf_pup,
+	id,
+	name,
+	atk,
+	def,
+	effects: [{ trigger: "from_hand", text }],
+	printings: [
+		{ style: "normal", image: `/cards/img/${id}.webp` },
+		{ style: "foil", image: `/cards/img/${id}.webp` },
+	],
+});
+const handTrapCatalog: Record<string, CardInfo> = {
+	...CATALOG,
+	moth_spirit: handTrapInfo("moth_spirit", "Moth Spirit", 0, 2, "Từ tay, khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó."),
+	hush_crow: handTrapInfo("hush_crow", "Hush Crow", 1, 1, "Từ tay, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng."),
+};
+const handTrapWindow: Decision = {
+	decider: 0,
+	card: card("battle_mage"),
+	trigger: "opp_effect",
+	private: true,
+	window: "chain",
+	options: [
+		{ id: "trap:0", label: "Sealing Rune" },
+		{ id: "hand:3", label: "Moth Spirit", label_en: "Moth Spirit", card: "moth_spirit" },
+		{ id: "hand:5", label: "Hush Crow", label_en: "Hush Crow", card: "hush_crow" },
+		{ id: "skip", label: "Bỏ qua" },
+	],
+};
+
+/**
+ * RUL-030: the chain window also lists the hand cards that can answer, each with its face, beside the trap and Bỏ qua.
+ * A one-line hint says the card goes to the graveyard (one per turn); the detail follows the focused option.
+ */
+export const HandTrapWindow: Story = {
+	args: { decision: handTrapWindow, chain: openChain, spells: runeSpells, catalog: handTrapCatalog },
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi hiệu ứng" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Sealing Rune", "Moth Spirit", "Hush Crow", "Bỏ qua"]);
+		await expect(dialog.querySelector("[data-hand-hint]")).toHaveTextContent("Từ tay: bỏ 1 lá từ tay vào mộ để phản hồi (mỗi lượt 1 lá).");
+		await expect(dialog.querySelectorAll('button[data-option^="hand:"] img').length).toBe(2);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await expect(dialog.querySelector('[data-card="sealing_rune"]')).toHaveAttribute("data-size", "detail");
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() => expect(detailText()).toContain("Moth Spirit"));
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("hand:3");
 	},
 };
 

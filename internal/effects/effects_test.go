@@ -20,6 +20,7 @@ const goblinText = "draw 1 card."
 // recAPI records every Draw call and draws nothing, counts offers and reports free as
 // every player's empty slots.
 type recAPI struct {
+	current    engine.PlayerID
 	stealCard  *engine.Card // TakeRandomOppHand's answer (RUL-021); nil = an empty hand
 	stolen     int          // TakeRandomOppHand calls that took a card
 	tokenCalls []string     // every long-form SummonToken: "<player>:<slot>:<stance>:<id>"
@@ -429,6 +430,7 @@ func (a *recAPI) AddDEF(n int) error {
 }
 func (a *recAPI) Bonus() (int, int, error) { return a.bonusATK, a.bonusDEF, a.bonusErr }
 func (a *recAPI) Turn() int                { return a.turn }
+func (a *recAPI) Current() engine.PlayerID { return a.current }
 func (a *recAPI) Boost(slot, atk, def, until int) error {
 	if a.boostErr != nil {
 		return a.boostErr

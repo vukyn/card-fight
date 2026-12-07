@@ -104,7 +104,13 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 	// Any other window: the focused option's card when it names one, else (before any focus) the first such card, else the source card.
 	const focusedOption = shown?.options.find((option) => option.id === focusedId);
 	const namedOption = focusedOption ?? (focusedId === undefined ? shown?.options.find((option) => option.card !== undefined) : undefined);
-	const detailCard = trapWindow || chainWindow ? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap)) : (optionCard(catalog, namedOption) ?? shown?.card);
+	// A chain window also lists the hand cards that can answer (RUL-030, `hand:<idx>`, each with its face): the detail follows the focused one.
+	const hasHandOption = chainWindow && !!shown?.options.some((option) => option.id.startsWith("hand:"));
+	const detailCard = chainWindow
+		? (trapCard(spells, focusedId) ?? optionCard(catalog, focusedOption) ?? trapCard(spells, firstTrap) ?? optionCard(catalog, shown?.options.find((option) => option.card !== undefined)))
+		: trapWindow
+			? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap))
+			: (optionCard(catalog, namedOption) ?? shown?.card);
 
 	// On the whole dialog: after a click elsewhere in it, an arrow brings the keyboard back to the options.
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -145,6 +151,11 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 							{chainWindow && newestLink && (
 								<Text data-chain-subtitle fontSize="sm" color="panel.muted">
 									{`${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords)}` : ""} (${newestLink.player === shown?.decider ? "Bạn" : "Claude"})`}
+								</Text>
+							)}
+							{hasHandOption && (
+								<Text data-hand-hint fontSize="sm" color="panel.muted">
+									Từ tay: bỏ 1 lá từ tay vào mộ để phản hồi (mỗi lượt 1 lá).
 								</Text>
 							)}
 							{battleWindow && battleLine && (

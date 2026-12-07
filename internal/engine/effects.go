@@ -119,6 +119,8 @@ type EffectAPI interface {
 	GraveCards(match Presence) []Card
 	// Phase is the game's current phase. Read-only, answers in every hook (v32).
 	Phase() Phase
+	// Current is the player whose turn it is. Read-only, answers in every hook (v64).
+	Current() PlayerID
 	// SkipBattle takes the Battle phase away for the rest of the current turn (v32): to_battle is no
 	// longer legal until the next turn starts, and a battle_skip event is emitted. Only in on_cast;
 	// any other hook is an error wrapping ErrBadSkipBattle and changes nothing. After game over it
@@ -1162,6 +1164,8 @@ func (a effectAPI) Bonus() (atk, def int, err error) {
 }
 
 func (a effectAPI) Turn() int { return a.g.turn }
+
+func (a effectAPI) Current() PlayerID { return a.g.current }
 
 // ownUnitAt returns the owner's unit in slot (no hook rule); nil unit with nil error means the game
 // is over.

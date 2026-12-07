@@ -173,6 +173,12 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// A trap cancelled the declared attack (EFX-034): no `attack` line follows. `detail` "defense" = the
 			// attacker was sent to Phòng thủ.
 			return line(plain("Đòn tấn công của "), name, plain(" bị huỷ"), ...(e.detail === "defense" ? [plain("; "), name, plain(" chuyển sang thế Phòng thủ")] : []));
+		case "hand_trap":
+			// A Từ tay card answered from the hand (RUL-030); the card is named, never its hand position.
+			return line(who, plain(" dùng "), name, plain(" từ tay"));
+		case "deck_lock":
+			// Hush Crow (RUL-030): `player` is the locked side.
+			return line(who, plain(" không thêm được lá từ deck lên tay đến hết lượt"));
 		case "negate_monsters":
 			// Royal Edict (EFX-080): `player` is the caster; the other side's monsters are negated until the end of the turn.
 			return line(who, plain(` vô hiệu hiệu ứng mọi quái của ${mine ? "Claude" : "bạn"} đến hết lượt`), ...(e.card ? [plain(" ("), name, plain(")")] : []));

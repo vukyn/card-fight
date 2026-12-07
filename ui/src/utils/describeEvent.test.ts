@@ -11,6 +11,7 @@ const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def:
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip", text: "Quái được trang bị +2 ATK.", equip: { atk: 2 } };
 const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", text: "Tồn tại tối đa 3 lượt.", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
 const edict: Card = { id: "royal_edict", name: "Royal Edict", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Đến hết lượt, vô hiệu hiệu ứng mọi quái mặt ngửa của đối thủ." }] };
+const moth: Card = { id: "moth_spirit", name: "Moth Spirit", atk: 0, def: 2, effects: [{ trigger: "from_hand", text: "Từ tay, khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó." }] };
 const forest: Card = { id: "ancient_forest", name: "Ancient Forest", atk: 0, def: 0, type: "spell", spell: "environment", text: "Mọi quái Phe Rừng trên sân +1 ATK.", environment: { atk: 1, faction: "forest" } };
 
 function ev(over: Partial<GameEvent>): GameEvent {
@@ -103,6 +104,10 @@ describe("describeEvent", () => {
 		["turn ward on damage, theirs", ev({ type: "ward", player: 1, amount: 3, detail: "damage" }), 0, "Claude không nhận 3 sát thương"],
 		["edict negates, mine (EFX-080)", ev({ type: "negate_monsters", player: 0, card: edict }), 0, "Bạn vô hiệu hiệu ứng mọi quái của Claude đến hết lượt (Royal Edict)"],
 		["edict negates, theirs (EFX-080)", ev({ type: "negate_monsters", player: 1, card: edict }), 0, "Claude vô hiệu hiệu ứng mọi quái của bạn đến hết lượt (Royal Edict)"],
+		["hand trap, mine (RUL-030)", ev({ type: "hand_trap", player: 0, card: moth }), 0, "Bạn dùng Moth Spirit từ tay"],
+		["hand trap, theirs (RUL-030)", ev({ type: "hand_trap", player: 1, card: moth }), 0, "Claude dùng Moth Spirit từ tay"],
+		["deck lock, mine (RUL-030)", ev({ type: "deck_lock", player: 0 }), 0, "Bạn không thêm được lá từ deck lên tay đến hết lượt"],
+		["deck lock, theirs (RUL-030)", ev({ type: "deck_lock", player: 1 }), 0, "Claude không thêm được lá từ deck lên tay đến hết lượt"],
 		["edict blocks battle damage, theirs (EFX-080)", ev({ type: "ward", player: 1, amount: 3, detail: "battle", card: edict }), 0, "Claude không nhận 3 sát thương chiến đấu lượt này (Royal Edict)"],
 		["edict blocks battle damage, mine (EFX-080)", ev({ type: "ward", player: 0, amount: 5, detail: "battle", card: edict }), 0, "Bạn không nhận 5 sát thương chiến đấu lượt này (Royal Edict)"],
 		["game_start", ev({ type: "game_start" }), 0, "Bắt đầu ván"],

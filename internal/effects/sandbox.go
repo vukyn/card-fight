@@ -186,7 +186,8 @@ import (
 // many); both are errors on an opp_effect trap's result. Plus the continuous-spell trigger
 // opp_special_summon (EFX-082, Khi đối thủ Triệu hồi ĐB) and its hook on_opp_special_summon(ctx),
 // raised after each Special Summon by the owner's opponent, with on_turn_start's powers on the zone
-// and ctx.event = { count, card = {id, name, faction}, opp_turn }.
+// and ctx.event = { count, card = {id, name, faction}, opp_turn }. Also the read-only
+// ctx.is_opp_turn() (true on the opponent of the owner's turn; every hook), for Night Owl's gate.
 
 // Lua API v63 (EFX-080): v62 plus ctx.negate_opponent_monsters() in an instant spell's on_cast: every
 // monster on the opponent's field is negated until the end of the turn, arrivals included, and the
@@ -1048,6 +1049,13 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	ctx.RawSetString("phase", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "phase()", 0)
 		L.Push(lua.LString(string(api.Phase())))
+		return 1
+	}))
+	// is_opp_turn() (v64): true when it is the turn of the opponent of the card's owner; read-only,
+	// every hook. A Từ tay card's can_trigger reads it (Night Owl).
+	ctx.RawSetString("is_opp_turn", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "is_opp_turn()", 0)
+		L.Push(lua.LBool(api.Current() != owner))
 		return 1
 	}))
 	// skip_battle() (v32): only in on_cast; the caster has no Battle phase this turn.

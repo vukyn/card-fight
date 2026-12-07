@@ -10,7 +10,7 @@ import { getCards, getCounters, getFactions, getKeywords, getTags } from "@/apis
 import { ARROW_MS, FIELD_SLOTS } from "@/consts";
 import { duelKeysEnabled, shortcutShown, useDuelCursor, useDuelKeys, useLocale, useMatch, useSettings, type DuelShortcut, type UseMatchDeps } from "@/hooks";
 import type { Action, CardInfo, CounterKindInfo, Faction, Keyword, PlayerId, Tag } from "@/types";
-import { battleDestroyLine, boardEffects, chatInputLock, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
+import { battleDestroyLine, boardEffects, chatInputLock, isSkipOnlyChainWindow, localizeEvents, localizeView, openingFrom, replayMarks, toTableProps, type BoardEffect, type LocaleContext, type Step } from "@/utils";
 
 export interface DuelPageProps {
 	matchId: string;
@@ -152,7 +152,18 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 	const arrowFresh = useFresh(replay.current, ARROW_MS);
 	// Your decision on a card effect opens only once the replay has shown the move that caused it.
 	const decision = view?.decision;
-	const myDecision = decision && !replay.replaying && !view.over && decision.decider === view.you ? decision : undefined;
+	const myOpenDecision = decision && !replay.replaying && !view.over && decision.decider === view.you ? decision : undefined;
+	// RUL-030: a chain window with only `Bỏ qua` is answered at once and never shown.
+	const autoSkip = isSkipOnlyChainWindow(myOpenDecision);
+	const myDecision = autoSkip ? undefined : myOpenDecision;
+	const autoSkipped = useRef<unknown>(undefined);
+	useEffect(() => {
+		if (!autoSkip || autoSkipped.current === myOpenDecision) return;
+		const action = legal.find((entry) => entry.id === "choose:skip");
+		if (!action) return;
+		autoSkipped.current = myOpenDecision;
+		play(action.id);
+	}, [autoSkip, myOpenDecision, legal, play]);
 	// The dialog takes the keyboard, so an open log would leave it dead once the dialog closes.
 	const decisionOpen = myDecision !== undefined;
 	// A decision takes the keyboard, so it wins over a graveyard left open.
