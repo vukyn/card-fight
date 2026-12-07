@@ -184,6 +184,16 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-091`
+
+**A battle-destroy trap can deal damage; Backfire ships.** Raised 2026-12-05 out of `CRD-028` (owner-approved card), built 2026-12-07 when the owner asked for it ("làm efx91"), which is the approval to widen the Lua API.
+
+- **Shape:** a trap result key, not `ctx.damage` in trap hooks: trap hooks stay read-only and return what they do. `ally_battle_destroyed` results take `damage = 1..9` (`BattleDestroyResult.Damage`), alone or with `destroy = "killer"`. The engine applies it when the trap's link resolves (`internal/engine/battle_destroy_trap.go`), after the killer's destroy, through `damageFrom` to the trap owner's opponent: the normal effect-damage path (a damage ward stops it; it can end the game). A bad value invalidates the whole result (logged, nothing happens).
+- **Backfire / Phản Hoả** (MYT 109, trap, rare, faction-less): "Khi quái của bạn bị phá trong chiến đấu: gây 3 sát thương cho đối thủ." No `can_trigger`, as Promise: the window opens whenever it was set in an earlier turn. A negated Backfire deals nothing (the link does not resolve). Art 2026-12-07 (`data/cards/art/backfire.md`).
+- **Not done:** balanced together with Battle Mage and the other burn cards (`CRD-025`); unmeasured in play.
+- **Guards:** `TestBattleDestroyResultDamage` (valid, combined, 0 / 10 / 1.5 / string refused), `TestBackfireData`, `TestBackfireBurnsOnBattleDestroy` (`internal/effects`).
+- **Moved:** `docs/lua-api.md` (v66), `docs/factions/shared.md` (planned row removed), the register, the agent-text golden (owner-approved card), `TestShippedDataLoads` (177).
+
 ## `EFX-084`
 
 **A script can mill the opponent: `ctx.mill_opp(n)`; three mill cards ship.** Raised 2026-12-05 out of `CRD-028` (owner-approved cards), built 2026-12-07 when the owner asked for it ("làm efx84"), which is the approval to widen the Lua API and the triggers.

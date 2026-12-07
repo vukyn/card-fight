@@ -175,6 +175,9 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v66 (EFX-091): v65 plus damage = 1..9 in an ally_battle_destroyed trap's result (alone or with
+// destroy = "killer"): effect damage to the trap owner's opponent. Backfire.
+
 // Lua API v65 (EFX-084): v64 plus ctx.mill_opp(n), n 1-5, in the acting hooks: the top n cards of the
 // opponent's deck to their graveyard (public mill events, Xuống mộ fires, a short deck mills what it holds); and
 // a continuous spell may list opp_turn_start (Đầu lượt của đối thủ). Bookworm, Hungry Ghost, Whirlpool.
@@ -1912,10 +1915,10 @@ func setBattleDestroyEvent(L *lua.LState, ctx *lua.LTable, ev engine.BattleDestr
 	ctx.RawSetString("event", e)
 }
 
-// battleDestroyResult reads what an ally_battle_destroyed trap's on_trigger returned: a table whose
-// only key is destroy = "killer"; an empty table does nothing.
+// battleDestroyResult reads what an ally_battle_destroyed trap's on_trigger returned: a table with
+// destroy = "killer" and/or (v66, EFX-091) damage = 1..9; an empty table does nothing.
 func battleDestroyResult(v lua.LValue) (engine.BattleDestroyResult, error) {
-	bad := fmt.Errorf(`must return { destroy = "killer" } or {}, got %s`, v.String())
+	bad := fmt.Errorf(`must return { destroy = "killer" }, { damage = 1..%d }, both or {}, got %s`, engine.MaxEffectDamage, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.BattleDestroyResult{}, bad
@@ -1923,11 +1926,19 @@ func battleDestroyResult(v lua.LValue) (engine.BattleDestroyResult, error) {
 	var res engine.BattleDestroyResult
 	valid := true
 	t.ForEach(func(k, val lua.LValue) {
-		if k != lua.LString("destroy") || val != lua.LString("killer") {
+		switch {
+		case k == lua.LString("destroy") && val == lua.LString("killer"):
+			res.DestroyKiller = true
+		case k == lua.LString("damage"):
+			n, ok := val.(lua.LNumber)
+			if !ok || float64(n) != float64(int(n)) || int(n) < 1 || int(n) > engine.MaxEffectDamage {
+				valid = false
+				return
+			}
+			res.Damage = int(n)
+		default:
 			valid = false
-			return
 		}
-		res.DestroyKiller = true
 	})
 	if !valid {
 		return engine.BattleDestroyResult{}, bad

@@ -113,6 +113,9 @@ func (g *Game) answerBattleDestroyTrap(id string) {
 			if res.DestroyKiller && !g.over && g.fields[kp][pb.killerSlot] == pb.killer {
 				g.destroyByEffect(kp, pb.killerSlot)
 			}
+			if res.Damage > 0 && res.Damage <= MaxEffectDamage && !g.over {
+				g.damageFrom(kp, res.Damage, &c)
+			}
 		},
 		onNegate: func(g *Game) { g.spendFiredTrap(owner, z, s) },
 	})

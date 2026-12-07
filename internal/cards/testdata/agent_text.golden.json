@@ -86,6 +86,17 @@
       "text": ""
     },
     {
+      "id": "backfire",
+      "name": "Backfire",
+      "effects": [
+        {
+          "trigger": "ally_battle_destroyed",
+          "text": "deal 3 damage to your opponent."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "battle_mage",
       "name": "Battle Mage",
       "effects": [
