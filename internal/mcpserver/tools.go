@@ -92,30 +92,37 @@ type historyInput struct {
 	SinceTurn int `json:"since_turn" jsonschema:"return events from this turn onward (0 for all)"`
 }
 
+// lessonsInput holds one list of line edits per lesson file (AGT-024): the agent edits its
+// lessons line by line and never resubmits a whole file, so an old lesson leaves only through an
+// explicit delete with a reason.
 type lessonsInput struct {
-	General   string `json:"general,omitempty" jsonschema:"the merged general lessons (rules, action syntax, habits for every game), at most 1200 words; empty keeps the file"`
-	AsDeck    string `json:"as_deck,omitempty" jsonschema:"the merged lessons on playing the deck you held this game, at most 600 words; empty keeps the file"`
-	VsFaction string `json:"vs_faction,omitempty" jsonschema:"the merged lessons on the opponent's faction and how to beat it, at most 600 words; empty keeps the file"`
+	General   []lessonEdit `json:"general,omitempty" jsonschema:"edits to the general lessons (rules, action syntax, habits for every game), file at most 1200 words; empty keeps the file"`
+	AsDeck    []lessonEdit `json:"as_deck,omitempty" jsonschema:"edits to the lessons on playing the deck you held this game, file at most 600 words; empty keeps the file"`
+	VsFaction []lessonEdit `json:"vs_faction,omitempty" jsonschema:"edits to the lessons on the opponent's faction and how to beat it, file at most 600 words; empty keeps the file"`
 }
 
-// lessonsField is one submit_lessons field bound to its scope file.
+// lessonsField is one submit_lessons field bound to its scope file; text is the file after the
+// edits, filled by the handler.
 type lessonsField struct {
-	name, scope, text string
-	cap               int
+	name, scope string
+	edits       []lessonEdit
+	cap         int
+	text        string
+	counts      lessonEditCounts
 }
 
-// lessonsFields binds the submitted texts to the match's scope files; a non-empty field
+// lessonsFields binds the submitted edits to the match's scope files; a non-empty field
 // whose scope the match lacks is an error.
 func lessonsFields(m *match.Match, in lessonsInput) ([]lessonsField, string) {
 	gen, as, vs := m.LessonScopes().Files()
 	all := []lessonsField{
-		{"general", gen, in.General, match.GeneralLessonsWords},
-		{"as_deck", as, in.AsDeck, match.ScopedLessonsWords},
-		{"vs_faction", vs, in.VsFaction, match.ScopedLessonsWords},
+		{name: "general", scope: gen, edits: in.General, cap: match.GeneralLessonsWords},
+		{name: "as_deck", scope: as, edits: in.AsDeck, cap: match.ScopedLessonsWords},
+		{name: "vs_faction", scope: vs, edits: in.VsFaction, cap: match.ScopedLessonsWords},
 	}
 	var out []lessonsField
 	for _, f := range all {
-		if f.text == "" {
+		if len(f.edits) == 0 {
 			continue
 		}
 		if f.scope == "" {
@@ -344,7 +351,7 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "submit_lessons",
-		Description: "After the game is over, save lessons learned for future games: general (max 1200 words), as_deck and vs_faction (max 600 words each); each field replaces that whole file, an empty field keeps it.",
+		Description: "After the game is over, save lessons learned for future games, ONCE: each field is a list of line edits to one lesson file (op add / replace / delete, line = the number the review prompt shows; delete needs a why). Lines you do not name stay word for word. Files: general (max 1200 words), as_deck and vs_faction (max 600 words each); an empty field keeps the file.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in lessonsInput) (*mcp.CallToolResult, any, error) {
 		if v, _ := m.View(me); !v.Over {
 			return errResult("game is not over yet"), nil, nil
@@ -352,29 +359,46 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 		if lessons == nil {
 			return errResult("lessons not configured"), nil, nil
 		}
+		// Edits name the line numbers of the files as the review prompt showed them; after a save
+		// those numbers no longer hold, so a second call would edit the wrong lines (AGT-024).
+		if m.LessonsSaved() {
+			return errResult("lessons already saved for this match"), nil, nil
+		}
 		fields, msg := lessonsFields(m, in)
 		if msg != "" {
 			return errResult(msg), nil, nil
 		}
 		// Every field is checked before any file is written.
-		for _, f := range fields {
+		for i := range fields {
+			f := &fields[i]
+			old, err := lessons.Read(f.scope)
+			if err != nil {
+				return errResult(fmt.Sprintf("%s: cannot read the old lessons: %v", f.name, err)), nil, nil
+			}
+			text, counts, err := applyLessonEdits(f.name, old, f.edits)
+			if err != nil {
+				return errResult(err.Error()), nil, nil
+			}
+			f.text, f.counts = text, counts
 			if n := len(f.text); n > maxLessonsBytes {
 				return errResult(fmt.Sprintf("%s too long: %d bytes (max %d)", f.name, n, maxLessonsBytes)), nil, nil
 			}
 			if n := len(strings.Fields(f.text)); n > f.cap {
-				return errResult(fmt.Sprintf("%s too long: %d words (max %d). Shorten the merged set: compress the old lessons and drop only the weakest or outdated points; never drop all the old lessons.", f.name, n, f.cap)), nil, nil
+				return errResult(fmt.Sprintf("%s too long: %d words after the edits (max %d). Use replace to compress old lines and delete (with a why) only the weakest or outdated ones; never drop all the old lessons.", f.name, n, f.cap)), nil, nil
 			}
-			if msg := lessonsShrinkRefusal(lessons, f); msg != "" {
+			if msg := lessonsShrinkRefusal(old, *f); msg != "" {
 				return errResult(msg), nil, nil
 			}
 		}
+		var done []string
 		for _, f := range fields {
 			if err := lessons.Write(m.ID, f.scope, f.text); err != nil {
 				return errResult(err.Error()), nil, nil
 			}
+			done = append(done, f.name+": "+f.counts.String())
 		}
 		m.MarkLessonsSaved() // a review that ends without this can be restarted (AGT-005)
-		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "saved"}}}, nil, nil
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "saved (" + strings.Join(done, "; ") + ")"}}}, nil, nil
 	})
 
 	mcp.AddTool(s, &mcp.Tool{
@@ -418,13 +442,9 @@ func viewEntries(m *match.Match, es []match.Entry) []match.Entry {
 
 // lessonsShrinkRefusal refuses a new text for one scope file that keeps less than
 // minKeptLessonsPercent of that file's old word count, once the old text holds at least a third
-// of the file's cap (AGT-018, per file since AGT-019). An unreadable old file guards nothing; the
-// old count is clamped to the cap.
-func lessonsShrinkRefusal(lessons Lessons, f lessonsField) string {
-	old, err := lessons.Read(f.scope)
-	if err != nil {
-		return ""
-	}
+// of the file's cap (AGT-018, per file since AGT-019). Since AGT-024 the text comes from line
+// edits, so only a run of deletes can trip it. The old count is clamped to the cap.
+func lessonsShrinkRefusal(old string, f lessonsField) string {
 	oldWords := len(strings.Fields(old))
 	if oldWords < f.cap/3 {
 		return ""
@@ -435,6 +455,6 @@ func lessonsShrinkRefusal(lessons Lessons, f lessonsField) string {
 	if n*100 >= oldWords*minKeptLessonsPercent {
 		return ""
 	}
-	return fmt.Sprintf("%s refused: %d words would replace %d words of existing lessons. Submit ONE merged text that keeps the old lessons that still hold (compressed) plus the new ones, at least %d words and at most %d.",
+	return fmt.Sprintf("%s refused: the edits leave %d words of %d words of existing lessons. Delete only lessons that no longer hold and compress with replace; keep at least %d words and at most %d.",
 		f.name, n, oldWords, (oldWords*minKeptLessonsPercent+99)/100, f.cap)
 }

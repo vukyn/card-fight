@@ -368,17 +368,19 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 	}
 	ls, _ := matchLessons(l.cfg.AgentDir, m.LessonScopes())
 	var b strings.Builder
-	fmt.Fprintf(&b, "The game is over, you %s (%s). Call get_history and draw lessons from it. Your lessons are kept in separate files; this game used the ones below. "+
-		"Then call submit_lessons ONCE with one field per file: each field is ONE NEW MERGED text of that file (rewrite it all, in English) holding its old lessons that still hold + the new ones. "+
+	fmt.Fprintf(&b, "The game is over, you %s (%s). Call get_history and draw lessons from it. Your lessons are kept in separate files; this game used the ones below, each line numbered. "+
+		"Then call submit_lessons ONCE with one field per file: each field is a LIST OF LINE EDITS to that file, in English. "+
+		"{op: add, text, line: insert after that line, 0 = at the end} adds a lesson; {op: replace, line, text} rewrites one line (to correct it, add this game's evidence or compress it); "+
+		"{op: delete, line, why} removes a lesson that no longer holds, and why is required. Every line you do not name stays word for word, so do NOT re-add or rewrite lessons that still hold. "+
+		"Line numbers are the ones shown below, before any edit. "+
 		"Put points about playing your own deck in `as_deck`, points about the opponent's faction in `vs_faction`, and rules, action syntax and habits that hold for every game in `general`. "+
-		"Leave a field empty to keep that file unchanged. If a merge runs over its cap, compress the old points and drop only the weakest or outdated ones until it fits. "+
-		"Never drop all the old lessons of a file: a text holding only this game's notes is refused.", outcome, reason)
+		"Leave a field empty to keep that file unchanged. Compress (replace with a shorter line) or delete only when a file would run over its cap; the reply to a call over the cap says so.", outcome, reason)
 	for _, s := range ls {
-		text := s.Text
+		text := match.NumberLessonLines(s.Text)
 		if text == "" {
 			text = "(none yet)"
 		}
-		fmt.Fprintf(&b, "\n\n`%s` (%s, at most %d words):\n%s", s.Field, s.Heading, s.Cap, text)
+		fmt.Fprintf(&b, "\n\n`%s` (%s, %d of at most %d words):\n%s", s.Field, s.Heading, len(strings.Fields(s.Text)), s.Cap, text)
 	}
 	return b.String()
 }

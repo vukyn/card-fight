@@ -184,6 +184,17 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `AGT-024`
+
+**The review edits its lessons line by line; a whole-file rewrite no longer drops details.** Raised and decided 2026-12-08 by the owner ("vấn đề bị cắt bài học có cách nào giải quyết ko", then "làm cách 3 luôn").
+
+- **What happened.** The review of `20261207-233347` (g33, `tay_du_pilgrims` vs `lac_hong_crossbow`) rewrote `general.md` from 1033 to 859 words while under its 1200 cap, and squeezed `as-tay_du_pilgrims.md` and `vs-lac_hong.md` the same way. It lost standing facts (Golden Bamboo +5 in their Main 1, Kinh's death fetches Lac Long Quan, Au Co fetches a spell, water level 5 recalls DEF < 5, the AI fires a trap on the first attack, the old point 31 "do not overwrite older notes"). The `AGT-018` guard (refuse under 60% of the old count) let 83% through. Cause: the prompt asked for "ONE NEW MERGED text ... rewrite it all".
+- **Options shown:** (1) prompt only: keep old lines unless over the cap; (2) a tighter server floor; (3) line edits; (4) report dropped lines after the fact. **Owner chose (3).**
+- **What shipped.** `submit_lessons` fields are lists of edits (`internal/mcpserver/lesson_edits.go`, `applyLessonEdits`): `add` (after a line; 0 or none = at the end), `replace` (one line, by number), `delete` (by number, `why` required). Numbers are the old file's lines as `match.NumberLessonLines` shows them in the review prompt (`match.LessonLines`, shared by the prompt and the tool), before any edit of the call, so edit order never shifts a number. A line no edit names is kept byte for byte. Refused, nothing written: unknown op, line out of range, a line replaced or deleted twice, an empty add/replace text, a delete without `why`, more than 80 edits (`maxLessonEdits`), a second call after a save (the numbers would be stale). The caps, the byte limit and the `AGT-018` floor still apply to the edited result, so only a run of deletes can trip the floor. The reply counts what each field did (`saved (general: 2 added, 1 replaced, 0 deleted)`); the `why` stays in the tool call in `runs/<id>/agent-stream.jsonl`.
+- **Prompt.** `reviewPrompt` (`internal/agent/launcher.go`) shows each file numbered with its word count and cap and says: lines not named stay word for word, do not re-add lessons that still hold, compress or delete only when a file would run over its cap.
+- **Restored by hand the same day:** the facts the g33 review dropped, merged back into the three files with its new lessons.
+- **Guards:** `TestSubmitLessonsEditsLines`, `TestSubmitLessonsRefusesBadEdits`, `TestSubmitLessonsOnce` and the reworked `TestSubmitLessons*` (`internal/mcpserver`); `TestReviewPromptScopes`, `TestReviewPromptKeepsOldLessons` (`internal/agent`).
+
 ## `EFX-091`
 
 **A battle-destroy trap can deal damage; Backfire ships.** Raised 2026-12-05 out of `CRD-028` (owner-approved card), built 2026-12-07 when the owner asked for it ("làm efx91"), which is the approval to widen the Lua API.
