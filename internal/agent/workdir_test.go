@@ -1818,3 +1818,18 @@ func TestPromptOpponentDecides(t *testing.T) {
 		}
 	}
 }
+
+// EFX-085: the prompt explains the faction-limit purge window and the summon limit.
+func TestPromptFactionLimit(t *testing.T) {
+	m := newTestMatch(t, "m-faction-limit")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{`"purge"`, "faction_limit", "Law of One", "Single Banner"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

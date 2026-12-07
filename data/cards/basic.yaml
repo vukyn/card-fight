@@ -1412,6 +1412,36 @@ cards:
         image: fireball.webp
       - style: foil
         image: fireball.webp
+  - id: law_of_one
+    no: 69
+    name: Law of One
+    name_vi: Luật Độc Tôn
+    type: spell
+    spell: continuous
+    rarity: epic
+    continuous: { turns: 5, faction_limit: one_each }
+    text: "Tồn tại 5 lượt. Mỗi bên chỉ được có 1 quái mỗi phe (quái không phe tự do). Khi lá vào sân, bên có 2+ quái cùng phe chọn quái đưa vào mộ đến khi còn 1."
+    text_en: "Lasts 5 turns. Each side may have only 1 monster per faction (faction-less monsters are free). When this lands, a side with 2+ of one faction sends monsters to the graveyard until 1 is left."
+    printings:
+      - style: normal
+        image: law_of_one.webp
+      - style: foil
+        image: law_of_one.webp
+  - id: single_banner
+    no: 70
+    name: Single Banner
+    name_vi: Cờ Đơn Phe
+    type: spell
+    spell: continuous
+    rarity: rare
+    continuous: { turns: 5, faction_limit: one_faction }
+    text: "Tồn tại 5 lượt. Mỗi bên chỉ được có quái của 1 phe (quái không phe tính là 1 phe). Khi lá vào sân, bên có quái của 2+ phe chọn quái đưa vào mộ đến khi còn 1 phe."
+    text_en: "Lasts 5 turns. Each side may only have monsters of 1 faction (faction-less counts as one). When this lands, a side with 2+ factions sends monsters to the graveyard until 1 faction is left."
+    printings:
+      - style: normal
+        image: single_banner.webp
+      - style: foil
+        image: single_banner.webp
 tokens:
   - id: slime_token
     name: Baby Slime

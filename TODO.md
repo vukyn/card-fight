@@ -110,7 +110,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-082` | done | Trigger `opp_special_summon` for continuous spells, hand-result keys `deck_lock` / `summon_draw` and a per-turn Special Summon count, closed 2026-12-07; Night Owl and Lookout Tower ship as MYT 104, 105 |
 | `EFX-083` | open | An attack lock on a condition that is read all the time (Barren Waste: the side with more monsters cannot attack; it destroys itself at the end of a turn with equal counts) |
 | `EFX-084` | done | `ctx.mill_opp(n)` (Lua API v65) mills the opponent's top n; continuous spells may list `opp_turn_start`; Bookworm, Hungry Ghost, Whirlpool ship (MYT 106-108) with art; Bottomless Well waits on `EFX-086`, closed 2026-12-07; unmeasured in play |
-| `EFX-085` | open | Summon limits by faction while a continuous spell stands, with a purge when it lands (Law of One, Single Banner) |
+| `EFX-085` | done | Card data `continuous.faction_limit` (`one_each` / `one_faction`): summons over the limit are not legal while it stands, a `purge` window sends the excess to the graveyard when it lands, closed 2026-12-07; Law of One and Single Banner ship as BAS 69, 70 |
 | `EFX-086` | open | A trap trigger on the opponent's draw or search effect (Bottomless Well) |
 | `EFX-087` | done | `ctx.discard_hand(player)` (Lua API v62) empties a hand into the graveyard; Clean Slate ships (MYT 98: both discard, each redraws as many, max 5), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-088` | done | `ctx.damage` in an instant spell's `on_cast` (Lua API v60), closed 2026-12-07; Fireball ships as BAS 68, Volcanic Burst (pay 2 HP as a cost) as MYT 96 |
@@ -347,7 +347,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Shipped 2026-12-07 (`EFX-090`): Bitter Fruit (MYT 99).
       Shipped 2026-12-07 (`EFX-080`): Royal Edict (MYT 100) and Silencing Seal (MYT 101), the Lật thế / Khoá group's first two; Scales of Fate and Barren Waste still wait on their engine items.
       Shipped 2026-12-07 (`RUL-030`, `EFX-082`): Moth Spirit, Hush Crow, Night Owl (hand traps, MYT 102-104) and Lookout Tower (MYT 105). Omen Comet now waits only on `EFX-078` / `EFX-079`.
-      Shipped 2026-12-07 (`EFX-081`): Scales of Fate (MYT 110), with a step the opponent decides; Law of One's purge (`EFX-085`) can reuse it.
+      Shipped 2026-12-07 (`EFX-081`): Scales of Fate (MYT 110), with a step the opponent decides.
+      Shipped 2026-12-07 (`EFX-085`): Law of One and Single Banner, moved to BAS 69, 70 by the owner.
       **Open:** the rest of the card list (design with the `card-design` skill: story first, buildable today or not, register check); the hand-trap rule is built (`RUL-030`). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
@@ -362,10 +363,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `EFX-083` **An attack lock cannot depend on the board.**
       Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.
-      → `internal/engine/`, `docs/mechanics.md`.
-
-- [ ] `EFX-085` **No card limits summons by faction.**
-      Raised 2026-12-05 out of `CRD-028`. While it stands (5 turns): Law of One / Luật Độc Tôn — at most 1 monster of each faction per side, faction-less free; when it lands a side over the limit picks monsters to send to the graveyard (an opponent-decided step, `EFX-081`). Single Banner / Cờ Đơn Phe — one faction per side, faction-less counted as their own faction. **Open:** what happens to summons the limit forbids (not in `legal`), tokens, a monster that changes control (`RUL-021`).
       → `internal/engine/`, `docs/mechanics.md`.
 
 - [ ] `EFX-086` **No trap fires on the opponent drawing or searching by an effect.**

@@ -1148,6 +1148,12 @@
       "text": ""
     },
     {
+      "id": "law_of_one",
+      "name": "Law of One",
+      "effects": [],
+      "text": "Lasts 5 turns. Each side may have only 1 monster per faction (faction-less monsters are free). When this lands, a side with 2+ of one faction sends monsters to the graveyard until 1 is left."
+    },
+    {
       "id": "legendary_dragon",
       "name": "Legendary Dragon",
       "effects": [
@@ -1547,6 +1553,12 @@
       "name": "Silencing Seal",
       "effects": [],
       "text": "Pay 4 HP to cast. Lasts 3 turns. While this card is on the field: negate the effects of every face-up monster on both fields."
+    },
+    {
+      "id": "single_banner",
+      "name": "Single Banner",
+      "effects": [],
+      "text": "Lasts 5 turns. Each side may only have monsters of 1 faction (faction-less counts as one). When this lands, a side with 2+ factions sends monsters to the graveyard until 1 faction is left."
     },
     {
       "id": "sleeping_beauty",

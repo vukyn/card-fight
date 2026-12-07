@@ -189,7 +189,13 @@ func (g *Game) fieldHoldsOnePer(p PlayerID, c Card) bool {
 // fieldRefuses is fieldHoldsOnePer with the slots in freed read as empty (a summon_opp's sacrifices
 // leave before the card lands).
 func (g *Game) fieldRefuses(p PlayerID, c Card, freed []int) bool {
-	if !c.IsMonster() || (!c.OnePerField && c.TagLimit == "") {
+	if !c.IsMonster() {
+		return false
+	}
+	if g.factionLimitRefuses(p, c, freed) {
+		return true
+	}
+	if !c.OnePerField && c.TagLimit == "" {
 		return false
 	}
 	for s, u := range g.fields[p] {

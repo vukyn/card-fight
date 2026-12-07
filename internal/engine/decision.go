@@ -39,18 +39,27 @@ type offer struct {
 	place *placement
 	// byOpponent gives the step to the opponent of owner (EFX-081); never private.
 	byOpponent bool
+	// purge makes it an engine-built purge step of owner's side for the spell card (EFX-085).
+	purge bool
 }
 
 // openNextDecision opens the next queued offer when no decision is open. An offer whose
 // options are empty or invalid is dropped and the next one is tried; game over drops them all.
 func (g *Game) openNextDecision() {
 	for g.decision == nil && len(g.offers) > 0 {
-		if g.over || g.effects == nil {
+		if g.over {
 			g.offers = nil
 			return
 		}
 		o := g.offers[0]
 		g.offers = g.offers[1:]
+		if o.purge {
+			g.openPurge(o.owner, o.card)
+			continue
+		}
+		if g.effects == nil {
+			continue
+		}
 		if o.place != nil {
 			g.openPlacement(o.place)
 			continue
@@ -150,6 +159,10 @@ func (g *Game) answer(actionID string) {
 	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: publicAnswer(d, id), Trigger: d.Trigger, Label: label, LabelEN: labelEN})
 	if d.Window == chainWindow {
 		g.answerChain(id)
+		return
+	}
+	if d.Window == purgeWindow {
+		g.answerPurge(id)
 		return
 	}
 	if g.pendingAttack != nil {

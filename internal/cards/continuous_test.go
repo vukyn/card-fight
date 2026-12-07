@@ -144,3 +144,47 @@ func TestContinuousNegateMonstersAndCastHP(t *testing.T) {
 		}
 	}
 }
+
+// EFX-085: faction_limit (one_each | one_faction) is a lasting effect of its own, on a continuous
+// spell only.
+func TestContinuousFactionLimit(t *testing.T) {
+	for data, want := range map[string]engine.ContinuousStats{
+		"    continuous: {turns: 5, faction_limit: one_each}\n":    {Turns: 5, FactionLimit: engine.FactionLimitOneEach},
+		"    continuous: {turns: 5, faction_limit: one_faction}\n": {Turns: 5, FactionLimit: engine.FactionLimitOneFaction},
+	} {
+		pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", data, textLine)))
+		if err != nil {
+			t.Fatalf("%q: %v", data, err)
+		}
+		if got := pool["x"].Continuous; got != want {
+			t.Errorf("%q: continuous = %+v, want %+v", data, got, want)
+		}
+	}
+	limit := "    continuous: {turns: 5, faction_limit: one_each}\n"
+	for name, yml := range map[string]string{
+		"unknown value": fieldSpell("continuous", "    continuous: {turns: 5, faction_limit: two_each}\n", textLine),
+		"empty value":   fieldSpell("continuous", "    continuous: {turns: 5, faction_limit: \"\"}\n", textLine),
+		"on an instant": spellCard(limit),
+		"on an equip":   fieldSpell("equip", equipData+limit, textLine),
+	} {
+		_, _, _, err := LoadPool(tokenDir(t, yml))
+		if err == nil || !strings.Contains(err.Error(), `"x"`) {
+			t.Errorf("%s: err %v, want a load error naming card x", name, err)
+		}
+	}
+}
+
+// EFX-085: Law of One and Single Banner ship as faction-less BAS continuous spells, 5 turns.
+func TestShippedFactionLimitSpells(t *testing.T) {
+	pool, meta, _, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, limit := range map[string]string{"law_of_one": engine.FactionLimitOneEach, "single_banner": engine.FactionLimitOneFaction} {
+		c := pool[id]
+		want := engine.ContinuousStats{Turns: 5, FactionLimit: limit}
+		if c.Spell != engine.SpellContinuous || c.Faction != "" || c.Continuous != want || meta[id].Series.Code != "BAS" {
+			t.Errorf("%s: spell %q faction %q continuous %+v series %q", id, c.Spell, c.Faction, c.Continuous, meta[id].Series.Code)
+		}
+	}
+}

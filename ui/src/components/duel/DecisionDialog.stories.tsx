@@ -287,6 +287,28 @@ export const PlaceWindow: Story = {
 	},
 };
 
+/** EFX-085: a faction-limit purge step (`window: "purge"`), titled with the spell; one row per monster over the limit, no Bỏ qua. */
+export const PurgeWindow: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: { id: "law_of_one", name: "Law of One", atk: 0, def: 0, type: "spell", spell: "continuous" },
+			window: "purge",
+			options: [
+				{ id: "slot:0", label: "Ô 1: Goblin", card: "goblin" },
+				{ id: "slot:1", label: "Ô 2: Goblin", card: "goblin" },
+			],
+		},
+	},
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Đưa quái vào mộ (Law of One)" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Ô 1: Goblin", "Ô 2: Goblin"]);
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("slot:1");
+	},
+};
+
 /** EFX-067: Chú Cuội's deflect step: titled with the deflecting card, one row per other own monster plus Bỏ qua. */
 export const DeflectWindow: Story = {
 	args: {

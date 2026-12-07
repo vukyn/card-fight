@@ -2427,6 +2427,18 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **Not done:** unmeasured in play; balance with the other burn cards and Battle Mage (`CRD-025`).
 - **Guards.** `internal/engine/bitter_fruit_test.go` (conversion and cap, full HP, own heals, `heal_bonus`, damage ward, lethal, no `on_heal`, two copies, `Pending`, destroyed, cast and expired, every heal source), `TestContinuousHealCurse` (cards), `internal/effects/bitter_fruit_test.go` (data, Borrowed Luck under the Fruit, own Forest Rain), `TestBitterFruitDamageInAgentView` (mcpserver), `TestPromptBitterFruit` (agent).
 
+## `EFX-085`
+
+**Summon limits by faction; Law of One and Single Banner.** Raised 2026-12-05 out of `CRD-028`, closed 2026-12-07. Spec: `docs/superpowers/specs/2026-12-07-faction-limits-design.md`.
+
+- **Built.** Card data `continuous.faction_limit` (`ContinuousStats.FactionLimit`, `one_each` / `one_faction`), no Lua (engine design rule: the same rule with another value). `fieldRefuses` checks every standing limit, so every summon path that already asked about one-per-field copies refuses a summon over it. When the cast resolves, the engine queues `purge` steps (caster's side first): a public decision per monster, no skip, sent through `sacrificeToGraveyard`.
+- **Refused approach.** A Lua script per card: it needed a new "send an opponent unit to the graveyard" call and a summon gate hook on every path. The `EFX-081` opponent-decided step was not needed: each side picks its own monsters in an engine-built window, like the placement window.
+- **Owner answers 2026-12-07.** Both cards to BAS 69, 70 (not MYT). The purge is "Sent to graveyard" like a sacrifice (Xuống mộ fires, no Bị phá, Bất tử does not stop it). Single Banner purges too. A forbidden summon is not in `legal`; a control change (`RUL-021`) is not blocked.
+- **My calls.** Tokens count as faction-less (free under `one_each`, one group with faction-less under `one_faction`). A purge step stops once no spell with that limit stands. Purge steps open with nil effects (`openNextDecision` handles them before the drop), so engine tests need no Lua.
+- **Moved.** `TestShippedDataLoads` (180), `TestBasicPoolHasSixtySixCardsNormalFirst` (BAS 70), agent-text golden (cards approved in `CRD-028`), `make faction-docs`, `docs/factions/shared.md`, `docs/card-design.md` register, `docs/HowToPlay.md` + `HowToPlayDialog`.
+- **Art.** Gemini, 2026-12-07; records `data/cards/art/law_of_one.md`, `data/cards/art/single_banner.md`.
+- **Guards.** `TestFactionLimitOneEachBlocksSummons`, `TestFactionLimitOneFactionBlocksSummons`, `TestFactionLimitOneEachPurgesWhenItLands`, `TestFactionLimitOneFactionPurgesUntilOne`, `TestFactionLimitTokensAreFactionless` (engine), `TestContinuousFactionLimit`, `TestShippedFactionLimitSpells` (cards), `TestPromptFactionLimit`, story `Duel/DecisionDialog` `PurgeWindow`.
+
 ## `EFX-081`
 
 **A step the opponent decides; Scales of Fate.** Raised 2026-12-05 out of `CRD-028`, closed 2026-12-07. Spec: `docs/superpowers/specs/2026-12-07-opponent-decides-design.md`.

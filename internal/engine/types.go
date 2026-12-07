@@ -123,7 +123,20 @@ type ContinuousStats struct {
 	// CastHP is the HP its caster pays when casting it (EFX-080); the cast is legal only while the
 	// caster's HP is above it. 0 = free.
 	CastHP int `json:"cast_hp,omitempty"`
+	// FactionLimit limits every field's monsters by faction while the spell stands, and purges each
+	// side over the limit when it lands (EFX-085): FactionLimitOneEach or FactionLimitOneFaction.
+	FactionLimit string `json:"faction_limit,omitempty"`
 }
+
+// The faction limits of a continuous spell (EFX-085).
+const (
+	// FactionLimitOneEach: at most 1 monster of each faction per field; faction-less monsters and
+	// tokens are free.
+	FactionLimitOneEach = "one_each"
+	// FactionLimitOneFaction: one faction per field; faction-less monsters and tokens count as one
+	// faction of their own.
+	FactionLimitOneFaction = "one_faction"
+)
 
 // MaxUndying caps a unit's effective Bất tử: its own plus every equip's.
 const MaxUndying = 9
