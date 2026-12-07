@@ -181,8 +181,12 @@ func (a effectAPI) GraveToDeck(id string) error {
 // Search puts any non-token card from the owner's deck at a random position of their hand
 // (Wayfinding; EFX-021, the card is public): a search event the opponent sees in full (owner
 // decision 2026-11-28) whose hand_idx only the owner keeps, then the shuffle. RNG order: the
-// deck shuffle, then the insert index.
+// deck shuffle, then the insert index. Under a deck_lock on the owner it does nothing.
 func (a effectAPI) Search(id string) error {
+	// Under a deck_lock (RUL-030) a valid search does nothing: no move, no shuffle, no error.
+	if validPlayer(a.owner) && a.g.deckLocked(a.owner) && a.hook == hookChoice && SearchTrigger(a.trigger) && !a.g.over {
+		return nil
+	}
 	c, err := a.takeFromDeck("card", id, SearchTrigger)
 	if err != nil {
 		return err

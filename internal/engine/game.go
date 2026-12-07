@@ -35,6 +35,15 @@ type Game struct {
 	// handTrapUsed is, per player, whether that player answered a chain from the hand this turn
 	// (RUL-030); drawPhase clears both at every turn start.
 	handTrapUsed [2]bool
+	// specialSummons counts, per player, the Special Summons that player made this turn (EFX-082);
+	// drawPhase clears both at every turn start.
+	specialSummons [2]int
+	// deckLock is, per player, the turn a hand trap's deck_lock holds that player's deck (RUL-030);
+	// 0 = none. Active while turn == value, so it ends at the next turn start with no reset.
+	deckLock [2]int
+	// summonDraw is, per player, a hand trap's summon_draw (RUL-030): that player draws 1 each time
+	// the opponent Special Summons during turn, at most left more times.
+	summonDraw [2]summonDraw
 	// wardDestroy and wardDamage are, per player, the last turn a trap's turn-wide ward lasts
 	// (EFX-055, wards.go); 0 = none. Active while turn <= value, so no reset.
 	wardDestroy [2]int
@@ -214,6 +223,20 @@ func (g *Game) draw(p PlayerID) bool {
 	g.hands[p] = append(g.hands[p], c)
 	g.emit(Event{Player: p, Type: EvDraw, Card: &c})
 	return true
+}
+
+// deckLocked reports whether a deck_lock holds p's deck this turn (RUL-030).
+func (g *Game) deckLocked(p PlayerID) bool {
+	return g.deckLock[p] != 0 && g.deckLock[p] == g.turn
+}
+
+// effectDraw draws one card for p by an effect: as drawOrLose, except that under a deck_lock
+// (RUL-030) it draws nothing and never loses. Every draw but the Draw phase's own comes here.
+func (g *Game) effectDraw(p PlayerID) bool {
+	if g.over || g.deckLocked(p) {
+		return false
+	}
+	return g.drawOrLose(p)
 }
 
 // drawOrLose draws one card for p. An empty deck loses p the game (RUL-032: every draw, the Draw

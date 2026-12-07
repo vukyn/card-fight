@@ -280,6 +280,8 @@ const config = defineConfig({
 						opp_effect: { text: { value: "#4b2a7a" }, textOnDark: { value: "#c7b0ef" } },
 						// Từ tay (RUL-030): moth-wing brown, an answer held in the hand rather than set on the field.
 						from_hand: { text: { value: "#5c3d2e" }, textOnDark: { value: "#e4b9a0" } },
+						// Khi đối thủ Triệu hồi ĐB (EFX-082): watchtower olive, a lookout on the opponent's side of the field.
+						opp_special_summon: { text: { value: "#55661c" }, textOnDark: { value: "#cbe07f" } },
 						// Khi quái của bạn bị phá trong chiến đấu (a trap's trigger, EFX-064): crimson-rose, the red end of the trap family.
 						ally_battle_destroyed: { text: { value: "#a32d3c" }, textOnDark: { value: "#f19aa5" } },
 					},

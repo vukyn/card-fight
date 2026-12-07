@@ -553,6 +553,22 @@ type AllyDestroyedEffects interface {
 	OnAllyDestroyed(api EffectAPI, owner PlayerID, card Card, zone int, destroyed AttackSide)
 }
 
+// SpecialSummonInfo is an opponent's Special Summon as a continuous spell's opp_special_summon
+// hook reads it (EFX-082): Count is the summoner's Special Summons this turn, this one included;
+// Card the summoned card (Faction "" for a token); OppTurn whether it is the summoner's turn.
+type SpecialSummonInfo struct {
+	Count   int
+	Card    LinkCard
+	OppTurn bool
+}
+
+// OppSpecialSummonEffects is implemented by an Effects that runs a continuous spell's Khi đối thủ
+// Triệu hồi ĐB (EFX-082). The engine type-asserts it; without it the trigger never fires. owner is
+// the spell's owner, zone its zone. The hook runs with Đầu lượt's powers on the zone (no offer).
+type OppSpecialSummonEffects interface {
+	OnOppSpecialSummon(api EffectAPI, owner PlayerID, card Card, zone int, ev SpecialSummonInfo)
+}
+
 // TrapEffects is implemented by an Effects that runs set traps. The engine type-asserts it;
 // without it no trap ever fires.
 type TrapEffects interface {
@@ -786,7 +802,7 @@ func (a effectAPI) Draw(p PlayerID, n int) int {
 	n = min(max(n, 0), maxEffectDraw)
 	drawn := 0
 	for ; drawn < n; drawn++ {
-		if !a.g.drawOrLose(p) {
+		if !a.g.effectDraw(p) {
 			break
 		}
 	}
@@ -1076,6 +1092,7 @@ func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from
 	g.fields[p][slot] = &Unit{Card: c, Stance: stance, SummonedTurn: g.turn, StanceChanged: true}
 	s := slot
 	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &s, Detail: string(stance), From: from})
+	g.noteSpecialSummon(p, c)
 }
 
 func (a effectAPI) AddATK(n int) error {

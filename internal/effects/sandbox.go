@@ -180,6 +180,13 @@ import (
 // run with ctx.trigger "from_hand" and ctx.event = { link = ... }, as an opp_effect trap's; on_trigger
 // returns an opp_effect trap's result ({ negate = true }, ward, opp_draw). The card goes to the
 // graveyard as the cost, at most one per player per turn. Monsters only: elsewhere a load error.
+// A from_hand result may also return deck_lock = true (the opponent adds no card from the deck to
+// the hand by an effect for the rest of the turn; a public deck_lock event) and summon_draw = 1 or 2
+// (for the rest of the turn the owner draws 1 each time the opponent Special Summons, at most that
+// many); both are errors on an opp_effect trap's result. Plus the continuous-spell trigger
+// opp_special_summon (EFX-082, Khi đối thủ Triệu hồi ĐB) and its hook on_opp_special_summon(ctx),
+// raised after each Special Summon by the owner's opponent, with on_turn_start's powers on the zone
+// and ctx.event = { count, card = {id, name, faction}, opp_turn }.
 
 // Lua API v63 (EFX-080): v62 plus ctx.negate_opponent_monsters() in an instant spell's on_cast: every
 // monster on the opponent's field is negated until the end of the turn, arrivals included, and the
@@ -359,6 +366,9 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}
 	if hook == hookTurnEnd && trigger == cards.TriggerAllyDestroyed {
 		shown = hookAllyDestroyed
+	}
+	if hook == hookTurnStart && trigger == cards.TriggerOppSpecialSummon {
+		shown = hookOppSpecialSummon
 	}
 	ctx := L.NewTable()
 	ctx.RawSetString("owner", lua.LNumber(owner))
@@ -2138,15 +2148,28 @@ func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
 }
 
 // chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is
-// negate = true, a ward ("destroy" or "damage", v39), opp_draw = 1 or 2 (v50), any mix, or an empty table; anything else is an error.
-func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
-	bad := fmt.Errorf(`must return { negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, a mix or {}, got %s`, v.String())
+// negate = true, a ward ("destroy" or "damage", v39), opp_draw = 1 or 2 (v50), any mix, or an empty
+// table; anything else is an error. A Từ tay monster's result (hand, v63) may also hold
+// deck_lock = true and summon_draw = 1 or 2; on a trap they are errors.
+func chainTrapResult(v lua.LValue, hand bool) (engine.ChainTrapResult, error) {
+	shape := `{ negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, a mix or {}`
+	if hand {
+		shape = `{ negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, { deck_lock = true }, { summon_draw = 1 | 2 }, a mix or {}`
+	}
+	bad := fmt.Errorf("must return %s, got %s", shape, v.String())
 	t, ok := v.(*lua.LTable)
 	if !ok {
 		return engine.ChainTrapResult{}, bad
 	}
 	var res engine.ChainTrapResult
 	valid := true
+	oneOrTwo := func(val lua.LValue) (int, bool) {
+		n, isNum := val.(lua.LNumber)
+		if !isNum || float64(n) != math.Trunc(float64(n)) || n < 1 || n > 2 {
+			return 0, false
+		}
+		return int(n), true
+	}
 	t.ForEach(func(k, val lua.LValue) {
 		switch k {
 		case lua.LString("negate"):
@@ -2163,12 +2186,25 @@ func chainTrapResult(v lua.LValue) (engine.ChainTrapResult, error) {
 			}
 			res.Ward = string(w)
 		case lua.LString("opp_draw"):
-			n, isNum := val.(lua.LNumber)
-			if !isNum || float64(n) != math.Trunc(float64(n)) || n < 1 || n > 2 {
+			n, ok := oneOrTwo(val)
+			if !ok {
 				valid = false
 				return
 			}
-			res.OppDraw = int(n)
+			res.OppDraw = n
+		case lua.LString("deck_lock"):
+			if !hand || val != lua.LTrue {
+				valid = false
+				return
+			}
+			res.DeckLock = true
+		case lua.LString("summon_draw"):
+			n, ok := oneOrTwo(val)
+			if !hand || !ok {
+				valid = false
+				return
+			}
+			res.SummonDraw = n
 		default:
 			valid = false
 		}

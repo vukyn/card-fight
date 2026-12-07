@@ -187,7 +187,7 @@ func (g *Game) answerTrap(id string) {
 		}
 		// A trap draws at most 2, whatever the effects layer returned (as AttackerATK is clamped).
 		for range min(res.Draw, 2) {
-			if !g.drawOrLose(owner) {
+			if !g.effectDraw(owner) {
 				break
 			}
 		}

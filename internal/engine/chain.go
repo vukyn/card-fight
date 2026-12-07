@@ -44,10 +44,17 @@ type LinkInfo struct {
 // Ward (EFX-055, WardDestroy or WardDamage, "" = none) sets the trap owner's turn-wide ward when
 // the trap's link resolves, alone or with Negate. OppDraw (1..2, 0 = none; EFX-055 card 9) makes the
 // opponent of the trap's owner draw that many once the result is applied.
+//
+// Two keys belong to a hand trap's result only (RUL-030); the engine ignores them on a chain
+// trap's. DeckLock locks the opponent's deck for the rest of the turn: no effect moves a card from
+// it to the hand. SummonDraw (1..2, 0 = none) makes the owner draw 1 each time the opponent Special
+// Summons for the rest of the turn, at most that many times.
 type ChainTrapResult struct {
-	Negate  bool
-	Ward    string
-	OppDraw int
+	Negate     bool
+	Ward       string
+	OppDraw    int
+	DeckLock   bool
+	SummonDraw int
 }
 
 // ChainTrapEffects is implemented by an Effects that runs opp_effect traps (RUL-018). The engine
@@ -223,7 +230,7 @@ func (g *Game) answerChain(id string) {
 			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerOppEffect})
 			if ce, ok := g.effects.(ChainTrapEffects); ok {
 				api := effectAPI{g: g, hook: hookTrap, owner: answerer, card: c, slot: -1, trigger: TriggerOppEffect}
-				g.applyChainResult(answerer, below, ce.OnTriggerChain(api, answerer, c, below.info()))
+				g.applyChainResult(answerer, below, ce.OnTriggerChain(api, answerer, c, below.info()), false)
 			}
 			g.spendFiredTrap(answerer, z, s)
 		},
@@ -256,7 +263,7 @@ func (g *Game) answerHand(answerer PlayerID, is string) {
 			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerFromHand})
 			if he, ok := g.effects.(HandTrapEffects); ok {
 				api := effectAPI{g: g, hook: hookTrap, owner: answerer, card: c, slot: -1, trigger: TriggerFromHand}
-				g.applyChainResult(answerer, below, he.OnTriggerHand(api, answerer, c, below.info()))
+				g.applyChainResult(answerer, below, he.OnTriggerHand(api, answerer, c, below.info()), true)
 			}
 		},
 	})
@@ -264,19 +271,27 @@ func (g *Game) answerHand(answerer PlayerID, is string) {
 
 // applyChainResult applies what owner's answering link (a chain trap or a hand trap) returned
 // against below, the link it answered: Negate negates below, Ward sets owner's turn-wide ward and
-// OppDraw makes owner's opponent draw.
-func (g *Game) applyChainResult(owner PlayerID, below *link, res ChainTrapResult) {
+// OppDraw makes owner's opponent draw. A hand trap's result (hand) may also set DeckLock on the
+// opponent and SummonDraw for owner (RUL-030); both are set before the opponent's draw, so a lock
+// covers it.
+func (g *Game) applyChainResult(owner PlayerID, below *link, res ChainTrapResult, hand bool) {
 	if res.Negate {
 		below.negated = true
 	}
 	// Set before the answered link resolves, so it covers what that link does (EFX-055).
 	g.setWard(owner, res.Ward)
+	if hand && res.DeckLock {
+		g.setDeckLock(other(owner))
+	}
+	if hand && res.SummonDraw > 0 {
+		g.summonDraw[owner] = summonDraw{turn: g.turn, left: min(res.SummonDraw, maxSummonDraw)}
+	}
 	// The opponent's draw comes after the negate (an empty deck loses, RUL-032; the engine caps
 	// the count). With a negate it waits for the answered link's negate event, so the log reads
 	// negate first, then draw.
 	oppDraw := func(g *Game) {
 		for range min(res.OppDraw, 2) {
-			if !g.drawOrLose(1 - owner) {
+			if !g.effectDraw(1 - owner) {
 				break
 			}
 		}

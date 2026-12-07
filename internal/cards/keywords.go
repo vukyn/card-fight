@@ -79,6 +79,8 @@ var keywords = []Keyword{
 	{ID: "controller_turn_start", Label: "Đầu lượt của người điều khiển", LabelEN: "Start of Controller's Turn", Color: "keyword.controller_turn_start", Explain: "Quái: kích hoạt ở đầu lượt của người đang điều khiển nó (người có quái trên sân mình, kể cả khi lá thuộc về đối thủ), sau khi người đó rút bài và trước Main 1 của họ.", ExplainEN: "Monster: triggers at the start of the turn of the player who controls it (whose field it stands on, even when its owner is the opponent), after they draw and before their Main 1.", Live: true},
 	// Từ tay (RUL-030): a monster answering a chain from the hand, spent to the graveyard; one per player per turn.
 	{ID: "from_hand", Label: "Từ tay", LabelEN: "From hand", Color: "keyword.from_hand", Explain: "Quái trên tay: khi đối thủ kích hoạt hiệu ứng, bỏ lá này từ tay xuống mộ để đáp lại. Mỗi người chơi chỉ dùng một lá Từ tay mỗi lượt.", ExplainEN: "Monster in the hand: when the opponent activates an effect, send this card from the hand to the graveyard to answer it. Each player uses at most one From hand card per turn.", Live: true},
+	// Khi đối thủ Triệu hồi ĐB (EFX-082): a continuous spell, each time the opponent Special Summons.
+	{ID: "opp_special_summon", Label: "Khi đối thủ Triệu hồi ĐB", LabelEN: "When the Opponent Special Summons", Color: "keyword.opp_special_summon", Explain: "Lá Phép Liên tục: chạy mỗi khi đối thủ Triệu hồi ĐB một quái (mọi lần triệu hồi không phải Triệu hồi thường, kể cả token), sau khi quái đó lên sân.", ExplainEN: "Continuous Spell: runs each time the opponent Special Summons a monster (any summon that is not a Normal Summon, tokens included), after that monster lands on the field.", Live: true},
 }
 
 // Keywords returns every keyword definition, live or not.

@@ -72,6 +72,9 @@ const (
 	// hookAllyDestroyed: a continuous spell's Khi quái của bạn bị phá (EFX-069), run with on_turn_end's
 	// permissions on its zone plus ctx.retire (see OnAllyDestroyed).
 	hookAllyDestroyed = "on_ally_destroyed"
+	// hookOppSpecialSummon: a continuous spell's Khi đối thủ Triệu hồi ĐB (EFX-082), run with
+	// on_turn_start's permissions on its zone (see OnOppSpecialSummon).
+	hookOppSpecialSummon = "on_opp_special_summon"
 	// hookTrapGate is the optional, read-only gate on a set trap answering an attack.
 	hookTrapGate = "can_trigger"
 	hookOptions  = "choice_options"
@@ -79,10 +82,10 @@ const (
 )
 
 // knownHooks are the on_* names a script may define; any other on_* is a typo.
-var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed, hookChoice}
+var knownHooks = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed, hookOppSpecialSummon, hookChoice}
 
 // triggerHookNames are the trigger hooks, in a fixed order for error messages.
-var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed}
+var triggerHookNames = []string{hookDestroyed, hookGraveyard, hookKill, hookSummoned, hookActivate, hookField, hookTurnEnd, hookTurnStart, hookOppTurnStart, hookControllerTurnStart, hookAttack, hookCast, hookTrap, hookHeal, hookEquipDestroyed, hookEquipAttached, hookLeave, hookAllyDestroyed, hookOppSpecialSummon}
 
 // triggerHooks maps a card trigger to the hook that implements it.
 var triggerHooks = map[string]string{
@@ -110,6 +113,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerLeave:               hookLeave,
 	cards.TriggerEquipAttached:       hookEquipAttached,
 	cards.TriggerAllyDestroyed:       hookAllyDestroyed,
+	cards.TriggerOppSpecialSummon:    hookOppSpecialSummon,
 }
 
 // Runner implements engine.Effects with the compiled scripts of every card. It holds no
@@ -207,6 +211,11 @@ func Load(dir string, meta map[string]cards.CardMeta, tokens map[string]cards.To
 		// Từ tay (RUL-030) answers from the hand: monsters only (a token has no effects).
 		if slices.Contains(meta[id].Effects.Triggers, cards.TriggerFromHand) && meta[id].Type != "" {
 			return nil, fmt.Errorf("effects: card %q: trigger %q is for monsters only", id, cards.TriggerFromHand)
+		}
+		// Khi đối thủ Triệu hồi ĐB (EFX-082) belongs to continuous spells; the card loader checks the
+		// spell kind, this layer what it can see.
+		if slices.Contains(meta[id].Effects.Triggers, cards.TriggerOppSpecialSummon) && meta[id].Type != engine.CardTypeSpell {
+			return nil, fmt.Errorf("effects: card %q: trigger %q is for continuous spells only", id, cards.TriggerOppSpecialSummon)
 		}
 		r.scripts[id] = script{name: name, proto: proto, triggers: meta[id].Effects.Triggers}
 	}
@@ -462,6 +471,32 @@ func (r *Runner) OnAllyDestroyed(api engine.EffectAPI, owner engine.PlayerID, ca
 }
 
 var _ engine.AllyDestroyedEffects = (*Runner)(nil)
+
+// OnOppSpecialSummon runs a continuous spell's on_opp_special_summon (Khi đối thủ Triệu hồi ĐB,
+// EFX-082, Lua API v63) when its owner's opponent Special Summoned a monster. Its ctx is
+// on_turn_start's on the zone (draw, summon_token, add_counter on the zone, heal, damage, getters;
+// no offer), plus ctx.event = {count, card = {id, name, faction}, opp_turn}.
+func (r *Runner) OnOppSpecialSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int, ev engine.SpecialSummonInfo) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return
+	}
+	r.logErr(card, s, hookOppSpecialSummon, r.call(s, hookOppSpecialSummon, 0, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.lib(), hookTurnStart, cards.TriggerOppSpecialSummon, api, owner, card)
+		c := L.NewTable()
+		c.RawSetString("id", lua.LString(ev.Card.ID))
+		c.RawSetString("name", lua.LString(ev.Card.Name))
+		c.RawSetString("faction", lua.LString(ev.Card.Faction))
+		e := L.NewTable()
+		e.RawSetString("count", lua.LNumber(ev.Count))
+		e.RawSetString("card", c)
+		e.RawSetString("opp_turn", lua.LBool(ev.OppTurn))
+		ctx.RawSetString("event", e)
+		return []lua.LValue{ctx}
+	}, nil))
+}
+
+var _ engine.OppSpecialSummonEffects = (*Runner)(nil)
 
 // OnTurnStart runs the card's on_turn_start hook (Đầu lượt, EFX-050), with on_turn_end's rules:
 // it may draw, summon_token, add_counter (its own unit), heal and damage; offer and the rest raise.
@@ -795,7 +830,7 @@ func (r *Runner) onTriggerLink(trigger string, api engine.EffectAPI, owner engin
 		setLinkEvent(L, ctx, ev)
 		return []lua.LValue{ctx}
 	}, func(L *lua.LState) error {
-		v, err := chainTrapResult(L.Get(-1))
+		v, err := chainTrapResult(L.Get(-1), trigger == cards.TriggerFromHand)
 		res = v
 		return err
 	})

@@ -389,6 +389,9 @@ const (
 	// TriggerAllyDestroyed (EFX-069): a continuous spell, when a unit on its owner's field is destroyed
 	// (battle, effect, Tự huỷ; never a sacrifice, a recall or a save).
 	TriggerAllyDestroyed = "ally_destroyed"
+	// TriggerOppSpecialSummon (EFX-082): a continuous spell, each time its owner's opponent Special
+	// Summons a monster (every summon that is not a Triệu hồi thường, tokens included).
+	TriggerOppSpecialSummon = "opp_special_summon"
 )
 
 // SelfDestructConditions lists every valid condition.
@@ -703,6 +706,9 @@ const (
 	EvNegateMonsters EventType = "negate_monsters"
 	// EvHandTrap: Player answered a chain from the hand (RUL-030); Card is the hand card, now in the graveyard.
 	EvHandTrap EventType = "hand_trap"
+	// EvDeckLock: a hand trap's deck_lock (RUL-030) locks Player's deck for the rest of the turn: no
+	// effect moves a card from it to the hand.
+	EvDeckLock EventType = "deck_lock"
 )
 
 // Opening step events (RUL-027).
