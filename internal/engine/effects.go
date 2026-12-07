@@ -1081,18 +1081,19 @@ func (a effectAPI) SummonToken(p PlayerID, slot int, stance Stance, c Card) erro
 		return fmt.Errorf("%w: name must be 1-%d characters", ErrBadToken, maxTokenName)
 	}
 	tok := Card{ID: c.ID, Name: c.Name, ATK: c.ATK, DEF: c.DEF, Printing: c.Printing, Token: true, Hatch: c.Hatch} // Printing is display-only; Hatch (EFX-057) rides along
-	a.g.placeEffectUnit(p, slot, stance, tok, "")
+	a.g.placeEffectUnit(p, slot, stance, tok, "", a.owner)
 	return nil
 }
 
 // placeEffectUnit puts a unit an effect summoned in p's empty slot and logs the summon.
 // It does not use the turn's summon. The unit may attack in the turn it appears but
-// cannot change stance in it. from is the summon event's From.
-func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from string) {
+// cannot change stance in it. from is the summon event's From. by is the summoner, the owner of the
+// effect (EFX-082): a token an effect puts on the opponent's field is still by's Special Summon.
+func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from string, by PlayerID) {
 	g.fields[p][slot] = &Unit{Card: c, Stance: stance, SummonedTurn: g.turn, StanceChanged: true}
 	s := slot
 	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &s, Detail: string(stance), From: from})
-	g.noteSpecialSummon(p, c)
+	g.noteSpecialSummon(by, c)
 }
 
 func (a effectAPI) AddATK(n int) error {
@@ -1647,7 +1648,7 @@ func (a effectAPI) SummonCard(zone Zone, id string, slot int, stance Stance) err
 		from = string(ZoneGrave) // the graveyard keeps its order: no shuffle
 		g.dropGraveMark(a.owner, i)
 	}
-	g.placeEffectUnit(a.owner, slot, stance, c, from)
+	g.placeEffectUnit(a.owner, slot, stance, c, from, a.owner)
 	if zone == ZoneDeck {
 		// Logged after the summon, so the UI shows the card leave the deck, then the shuffle.
 		g.emit(Event{Player: a.owner, Type: EvShuffle})
@@ -1682,7 +1683,7 @@ func (a effectAPI) SummonSelf(slot int, stance Stance) error {
 	c := g.discard[a.owner][i]
 	g.discard[a.owner] = slices.Delete(g.discard[a.owner], i, i+1)
 	g.dropGraveMark(a.owner, i) // also sets gs.idx to -1: the card has left
-	g.placeEffectUnit(a.owner, slot, stance, c, string(ZoneGrave))
+	g.placeEffectUnit(a.owner, slot, stance, c, string(ZoneGrave), a.owner)
 	return nil
 }
 

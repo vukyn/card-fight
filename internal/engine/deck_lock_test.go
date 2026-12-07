@@ -145,3 +145,43 @@ func TestChainTrapIgnoresHandOnlyKeys(t *testing.T) {
 		t.Fatalf("deckLock %v summonDraw %v, want seat 0 locked and seat 1's draw capped at 2", g.deckLock, g.summonDraw)
 	}
 }
+
+// Under the lock a search for a card the deck lacks is still a script error; a valid one moves nothing.
+func TestDeckLockSearchStillValidates(t *testing.T) {
+	g := setup(t)
+	g.decks[0] = []Card{plainCard("a"), plainCard("b")}
+	g.deckLock[0] = g.turn
+	if err := castChoice(g, 0).Search("nope"); err == nil {
+		t.Fatal("a missing card searched without an error under the lock")
+	}
+	if err := castChoice(g, 0).Search("b"); err != nil || len(g.hands[0]) != 0 || len(g.decks[0]) != 2 {
+		t.Fatalf("err %v hand %v deck %v", err, g.hands[0], g.decks[0])
+	}
+}
+
+// An attack trap's draw result is an effect draw: the lock on its owner blocks it, and a blocked
+// draw from an empty deck does not lose.
+func TestDeckLockBlocksAttackTrapDraw(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		locked bool
+		deck   []Card
+		want   int
+	}{
+		{"unlocked", false, []Card{plainCard("o1"), plainCard("o2")}, 2},
+		{"locked", true, []Card{plainCard("o1"), plainCard("o2")}, 0},
+		{"locked empty deck", true, nil, 0},
+	} {
+		g, f := trapGame(t, true, 0)
+		f.draw = 2
+		g.decks[1] = tc.deck
+		if tc.locked {
+			g.deckLock[1] = g.turn
+		}
+		apply(t, g, 0, "attack:0:1")
+		apply(t, g, 1, "choose:trap:0")
+		if len(g.hands[1]) != tc.want || g.over {
+			t.Errorf("%s: seat 1 hand %d over %v, want %d cards and no game over", tc.name, len(g.hands[1]), g.over, tc.want)
+		}
+	}
+}

@@ -6,7 +6,8 @@ import "strconv"
 //
 // A Special Summon is every unit landing that is not a Triệu hồi thường: an effect's summon
 // (placeEffectUnit: summon_card, summon_self, tokens, placements, a trap's summon) and the hand
-// actions summon_opp and summon_free. Each one is counted for the summoner, then, in this order,
+// actions summon_opp and summon_free. The summoner is the effect's owner, or the player who plays
+// the card, whichever field the unit lands on. Each one is counted for the summoner, then, in this order,
 // the opponent's summon_draw draws (inline, so the log reads summon, then draw) and the opponent's
 // continuous spells that list opp_special_summon are raised as links (resolved at the next
 // checkpoint, like every triggered effect).

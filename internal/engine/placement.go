@@ -199,7 +199,7 @@ func (g *Game) landPlacement(pl *placement) {
 	}
 	switch {
 	case pl.token:
-		g.placeEffectUnit(p, pl.slot, pl.stance, pl.card, "")
+		g.placeEffectUnit(p, pl.slot, pl.stance, pl.card, "", p)
 	case pl.grave != nil:
 		gs := pl.grave
 		if gs.owner != p || gs.idx < 0 || gs.idx >= len(g.discard[p]) || g.discard[p][gs.idx].ID != gs.card.ID {
@@ -212,7 +212,7 @@ func (g *Game) landPlacement(pl *placement) {
 		}
 		g.discard[p] = slices.Delete(g.discard[p], i, i+1)
 		g.dropGraveMark(p, i)
-		g.placeEffectUnit(p, pl.slot, pl.stance, c, string(ZoneGrave))
+		g.placeEffectUnit(p, pl.slot, pl.stance, c, string(ZoneGrave), p)
 	default:
 		api := effectAPI{g: g, owner: p}
 		pile := api.pile(pl.zone)
@@ -238,7 +238,7 @@ func (g *Game) landPlacement(pl *placement) {
 			from = string(ZoneGrave)
 			g.dropGraveMark(p, i)
 		}
-		g.placeEffectUnit(p, pl.slot, pl.stance, c, from)
+		g.placeEffectUnit(p, pl.slot, pl.stance, c, from, p)
 		if pl.zone == ZoneDeck {
 			g.emit(Event{Player: p, Type: EvShuffle})
 		}

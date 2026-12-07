@@ -228,3 +228,30 @@ func TestOppSpecialSummonDrawsAndStopsAtGameOver(t *testing.T) {
 		t.Fatalf("fired after game over: %d calls", len(f.calls))
 	}
 }
+
+// A token an effect puts on the opponent's field is the effect owner's Special Summon: it feeds
+// neither the owner's own summon_draw nor the owner's opp_special_summon spell, and it does feed
+// the opponent's.
+func TestTokenOnOpponentFieldIsTheEffectOwnersSummon(t *testing.T) {
+	g := setup(t)
+	f := &oppSSFake{}
+	g.effects = f
+	g.decks[0] = []Card{plainCard("a1"), plainCard("a2")}
+	g.decks[1] = []Card{plainCard("b1"), plainCard("b2")}
+	placeZone(g, 1, 0, lookoutTower())
+	g.summonDraw[1] = summonDraw{turn: g.turn, left: 2}
+	g.summonDraw[0] = summonDraw{turn: g.turn, left: 2}
+	if err := castChoice(g, 1).SummonToken(0, 0, StanceAttack, impToken()); err != nil {
+		t.Fatal(err)
+	}
+	g.resolveQueued()
+	if g.fields[0][0] == nil || g.specialSummons != [2]int{0, 1} {
+		t.Fatalf("field %v counts %v, want the token on seat 0's field counted for seat 1", g.fields[0][0], g.specialSummons)
+	}
+	if len(g.hands[1]) != 0 || len(f.calls) != 0 {
+		t.Fatalf("seat 1 hand %d, tower calls %d: its own summon fed them", len(g.hands[1]), len(f.calls))
+	}
+	if len(g.hands[0]) != 1 {
+		t.Fatalf("seat 0 hand %d, want its summon_draw to draw 1", len(g.hands[0]))
+	}
+}
