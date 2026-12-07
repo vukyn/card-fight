@@ -289,3 +289,16 @@ export const ThreeEffects: Story = {
 		await expect(canvasElement.querySelectorAll("[data-keyword]").length).toBe(3);
 	},
 };
+
+/** A long summon line (RUL-031, EFX-076): only "Triệu hồi ĐB" is the chip, the sentence wraps inside the face's width. */
+export const LongSummonLines: Story = {
+	args: { card: { ...base, special_only: true, summon_opp: { sacrifice: 1 }, summon_free: { opp_tag: "kaiju" } } },
+	play: async ({ canvasElement }) => {
+		const rules = canvasElement.querySelector<HTMLElement>("[data-rules]")!;
+		await expect(rules.textContent).toMatch(/Triệu hồi ĐB từ tay lên sân đối thủ \(đối thủ điều khiển\) bằng cách hiến tế 1 quái của đối thủ/);
+		const chips = [...rules.querySelectorAll<HTMLElement>("[data-keyword]")];
+		await expect(chips.map((chip) => chip.textContent)).toEqual(["Chỉ Triệu hồi ĐB", "Triệu hồi ĐB", "Triệu hồi ĐB"]);
+		for (const chip of chips) await expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(rules.getBoundingClientRect().right + 1);
+		await expect(rules.scrollWidth).toBeLessThanOrEqual(rules.clientWidth);
+	},
+};
