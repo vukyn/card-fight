@@ -1,4 +1,4 @@
-# Card effect Lua API (v62)
+# Card effect Lua API (v63)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -30,6 +30,12 @@ placement, cancelled attacks, effect destroys) are described in `docs/mechanics.
 
 A card lists any number of effects, one per trigger (`EFX-017`); its one script defines one hook per listed trigger.
 `choice_options` / `on_choice` must come as a pair.
+
+A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none of its hooks while it stands:
+`on_field` is not called (no bonus), `on_attack`, `on_kill`, `on_turn_start`, `on_turn_end`, `on_heal`,
+`on_summoned` and the controller's turn start are not raised, and its `per_turn` activation is not listed (so
+`can_activate` is not asked). Its leave hooks (`on_destroyed`, `on_graveyard`, `on_leave`) still run, and a
+`from_graveyard` activation works from the graveyard. Equip hooks belong to the equip and still run.
 
 | Trigger | Label | Hook | Card types |
 |---|---|---|---|
@@ -386,6 +392,12 @@ Allowed in every hook unless noted.
 - `ctx.discard_hand(player)` (v62, `EFX-087`): player 0/1; only an instant spell's `on_cast` (a script error elsewhere).
   Every card of that seat's hand goes to its owner's graveyard in hand order, one public `discard` event each (a
   created card vanishes), Xuống mộ effects run; returns the number that left the hand. Card: Clean Slate.
+- `ctx.negate_opponent_monsters()` (v63, `EFX-080`): no arguments; only an instant spell's `on_cast` (a script error
+  elsewhere, with an argument, or after game over; nothing changes). Until the end of the current turn every monster on
+  the caster's opponent's field is negated, arrivals included (read live, not a snapshot; see "Negated monsters" in
+  `docs/mechanics.md`), and that opponent takes no battle damage this turn (effect damage still hits). Emits the public
+  `negate_monsters` event {player = caster, card = the spell}. Card: Royal Edict (its `can_cast` needs a monster in
+  `opp_field()`).
 - `ctx.create_card(id)` (`EFX-065`): wherever `draw` is allowed. Copies pool card `id` (never a token; pool from
   `Runner.SetCards`) with `Card.Created = true` to a random hand position (`EffectAPI.CreateInHand`,
   `insertInHand`), emits `create` {player, card, hand_idx}; card public, `hand_idx` owner only. A created card never

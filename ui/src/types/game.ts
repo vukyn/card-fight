@@ -94,8 +94,8 @@ export interface Card {
   equip?: { atk?: number; undying?: number; def?: number; taunt?: boolean; flying?: boolean; faction?: string; immune_effect_destroy?: boolean; water_immune?: boolean; opponent?: boolean; lock_attack_while?: Presence; /** CRD-031: +atk per other own monster of `faction`, at most `max` (already inside the unit's ATK). */ per_ally?: { faction: string; atk: number; max: number } };
   /** An environment spell's bonus: every unit on both fields (only its owner's with `own_only`, only in `stance` when set; CRD-011) matching `faction` (every unit without one) gets `atk` (already inside `atk_aura`) and `def` (EFX-066, already inside `def_aura`; absent when none). */
   environment?: { atk: number; def?: number; faction?: string; stance?: "attack" | "defense"; own_only?: boolean; /** CRD-033: the owner heals this much more on every effect heal. */ heal_bonus?: number };
-  /** A continuous (Liên tục) spell's data (RUL-015): it lives `turns` of its owner's turns, costs `upkeep_hp` at each own End phase, with `lock_opponent_attacks` no unit of the other side can attack while it stands, and with `opp_heal_to_damage` (EFX-090) every heal of the other side becomes damage. */
-  continuous?: { turns: number; upkeep_hp?: number; lock_opponent_attacks?: boolean; opp_heal_to_damage?: boolean };
+  /** A continuous (Liên tục) spell's data (RUL-015): it lives `turns` of its owner's turns, costs `upkeep_hp` at each own End phase, with `lock_opponent_attacks` no unit of the other side can attack while it stands, and with `opp_heal_to_damage` (EFX-090) every heal of the other side becomes damage; `cast_hp` (EFX-080) is paid to cast it, and with `negate_monsters` every monster on both fields is negated while it stands. */
+  continuous?: { turns: number; upkeep_hp?: number; lock_opponent_attacks?: boolean; opp_heal_to_damage?: boolean; cast_hp?: number; negate_monsters?: boolean };
 }
 
 /** One card in a Phép/Bẫy slot; `equip_to` is the monster slot an equip is attached to (the owner's, or the opponent's with `equip_opp`), -1 for any other card. */
@@ -210,6 +210,11 @@ export interface Unit {
   material?: Card;
   /** RUL-021: the card is owned by the other player than the one whose field it stands on (controlled by this side, owned by the other). Absent when false. */
   foreign?: boolean;
+  /**
+   * EFX-080: the unit's effects and printed keywords are off (Silencing Seal, Royal Edict). Its equips' grants stay, and
+   * the server then reports them as granted (`undying_bonus`, `taunt_granted`, `flying_granted`, `water_immune_granted`). Absent when false.
+   */
+  negated?: boolean;
 }
 
 export interface SideView {
@@ -229,6 +234,8 @@ export interface SideView {
   attacks_locked?: boolean;
   /** Turn wards a trap set on this side, one entry per kind: "destroy" (units are not destroyed this turn) or "damage" (no damage this turn). Absent when none. */
   wards?: ("destroy" | "damage")[];
+  /** EFX-080: a Royal Edict keeps this side from taking battle damage for the rest of the turn. Absent when false. */
+  no_battle_damage?: boolean;
   /** Only present on the viewer's own side. */
   hand?: Card[];
   /** Top deck cards a spell turned face up for both seats, top first, while the reveal is open (EFX-055); absent when none. */

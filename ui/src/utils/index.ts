@@ -3,6 +3,7 @@ export * from "./actionLabel";
 export * from "./cardLabel";
 export * from "./effectiveUndying";
 export * from "./effectiveTaunt";
+export * from "./negation";
 export * from "./effectiveFlying";
 export * from "./unitBonus";
 export * from "./cardArt";

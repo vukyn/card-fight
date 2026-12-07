@@ -2,9 +2,10 @@ package engine
 
 import "slices"
 
-// hasSD reports whether the unit is on the field and carries the self-destruct condition.
-func (g *Game) hasSD(u *Unit, cond string) bool {
-	return u != nil && slices.Contains(u.Card.SelfDestruct, cond)
+// hasSD reports whether the unit is on p's field, carries the self-destruct condition and is not
+// negated (EFX-080: a negated unit has no Tự huỷ).
+func (g *Game) hasSD(p PlayerID, u *Unit, cond string) bool {
+	return u != nil && slices.Contains(u.Card.SelfDestruct, cond) && !g.unitNegated(p, u)
 }
 
 // selfDestructAll fixes one snapshot of the owners' monsters that carry cond (owners in the
@@ -24,7 +25,7 @@ func (g *Game) selfDestructAll(cond string, owners ...PlayerID) {
 	var hits []hit
 	for _, p := range owners {
 		for s, u := range g.fields[p] {
-			if g.hasSD(u, cond) {
+			if g.hasSD(p, u, cond) {
 				hits = append(hits, hit{p, s, u})
 			}
 		}
@@ -54,7 +55,7 @@ func (g *Game) selfDestruct(owner PlayerID, slot int, cond string) {
 // afterAttack destroys an after_attack attacker once its attack has resolved, if that same
 // unit is still in its slot and the game is not over.
 func (g *Game) afterAttack(p PlayerID, ai int, atkUnit *Unit) {
-	if g.over || g.fields[p][ai] != atkUnit || !g.hasSD(atkUnit, SDAfterAttack) {
+	if g.over || g.fields[p][ai] != atkUnit || !g.hasSD(p, atkUnit, SDAfterAttack) {
 		return
 	}
 	g.selfDestruct(p, ai, SDAfterAttack)

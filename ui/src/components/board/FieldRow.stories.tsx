@@ -238,6 +238,30 @@ export const AttackAsleep: Story = {
 	},
 };
 
+/**
+ * EFX-080: negated units (Silencing Seal, Royal Edict) show a "Bị vô hiệu" pill and say so to a screen reader. A printed
+ * Bất tử is off, so its shield goes; one an equip grants (`undying_bonus`) stays.
+ */
+export const NegatedUnit: Story = {
+	args: {
+		units: [
+			{ ...unit("knight", "attack"), card: { ...unit("knight", "attack").card, undying: 1 }, negated: true },
+			{ ...unit("wolf_pup", "defense"), negated: true, undying_bonus: 1 },
+			unit("archer", "attack"),
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelectorAll("[data-negated]")).toHaveLength(2);
+		await expect(canvas.getAllByText("Bị vô hiệu")).toHaveLength(2);
+		await expect(canvas.getByText(/Ô 1, Knight.*Bị vô hiệu: hiệu ứng và từ khoá không có tác dụng/)).toBeInTheDocument();
+		await expect(canvas.queryByText(/Ô 1, Knight.*còn Bất tử/)).toBeNull();
+		await expect(canvas.getByText(/Ô 2, Wolf Pup.*còn Bất tử/)).toBeInTheDocument();
+		await expect(canvas.queryByText(/Ô 3, Archer.*Bị vô hiệu/)).toBeNull();
+		await expectNoOverlap(canvasElement);
+	},
+};
+
 /** EFX-055: a unit wearing Arcane Ward shows a "Miễn phá" pill; one also locked shows both. */
 export const EffectImmune: Story = {
 	args: {

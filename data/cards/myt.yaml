@@ -2039,6 +2039,50 @@ cards:
         image: bitter_fruit.webp
       - style: foil
         image: bitter_fruit.webp
+  # EFX-080: the anti-meta Lật thế card of CRD-028. Negates every monster on the opponent's field
+  # until the end of the turn, arrivals included; the price is that the opponent takes no battle
+  # damage this turn (owner decision 2026-12-07: battle damage only). Art 2026-12-07, record in
+  # data/cards/art/royal_edict.md.
+  - id: royal_edict
+    no: 100
+    name: Royal Edict
+    name_vi: Chiếu Chỉ
+    type: spell
+    spell: instant
+    rarity: epic
+    effects:
+      script: royal_edict.lua
+      list:
+        - trigger: cast
+          text: "Đến hết lượt, vô hiệu hiệu ứng mọi quái mặt ngửa của đối thủ. Lượt này đối thủ không nhận sát thương chiến đấu."
+          text_en: "Until the end of the turn, negate the effects of every face-up monster on your opponent's field. Your opponent takes no battle damage this turn."
+    printings:
+      - style: normal
+        image: royal_edict.webp
+      - style: foil
+        image: royal_edict.webp
+      - style: fullart
+        image: royal_edict.webp
+  # EFX-080: the anti-meta Khoá card of CRD-028. Card data only (no script): 4 HP to cast, 3 turns,
+  # every monster on both fields negated while it stands. Art 2026-12-07, record in
+  # data/cards/art/silencing_seal.md.
+  - id: silencing_seal
+    no: 101
+    name: Silencing Seal
+    name_vi: Ấn Phong Ấn
+    type: spell
+    spell: continuous
+    rarity: epic
+    continuous: { turns: 3, cast_hp: 4, negate_monsters: true }
+    text: "Trả 4 HP khi kích hoạt. Tồn tại 3 lượt. Khi lá này trên sân: vô hiệu hiệu ứng mọi quái mặt ngửa trên sân cả hai bên."
+    text_en: "Pay 4 HP to cast. Lasts 3 turns. While this card is on the field: negate the effects of every face-up monster on both fields."
+    printings:
+      - style: normal
+        image: silencing_seal.webp
+      - style: foil
+        image: silencing_seal.webp
+      - style: fullart
+        image: silencing_seal.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

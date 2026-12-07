@@ -22,7 +22,7 @@ func (g *Game) hatchUnits(p PlayerID) {
 		if g.over {
 			return
 		}
-		if u == nil || u.Card.Hatch == nil {
+		if u == nil || u.Card.Hatch == nil || g.negated(p, slot) {
 			continue
 		}
 		h := *u.Card.Hatch
@@ -48,7 +48,7 @@ const deflectWindow = "deflect"
 // unit, while its owner has another unit: a public decision slot:<n> per other own unit plus skip.
 // It marks the turn whatever the answer, and reports whether it opened.
 func (g *Game) openDeflect(pa *pendingAttack) bool {
-	if pa.direct || pa.deflected || pa.def == nil || !pa.def.Card.Deflect || pa.def.DeflectTurn == g.turn {
+	if pa.direct || pa.deflected || pa.def == nil || !pa.def.Card.Deflect || pa.def.DeflectTurn == g.turn || g.unitNegated(other(pa.player), pa.def) {
 		return false
 	}
 	owner := other(pa.player)

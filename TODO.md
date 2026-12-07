@@ -105,7 +105,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-077` | done | The monster trigger `controller_turn_start` (at the start of the controller's turn, whoever owns it) and `ctx.lose_hp(n)` (the controller loses n), Lua API v59, closed 2026-12-06; Molten Giant ships as BAS 67 |
 | `EFX-078` | open | A trigger on the opponent's third summon of a turn, any kind, tokens counted, with the monsters summoned that turn readable (Omen Comet, Falling Stars) |
 | `EFX-079` | open | An effect that sacrifices every monster on both fields (Omen Comet) |
-| `EFX-080` | open | Negate monsters' effects and keywords, until the end of a turn or while a card stands (Royal Edict, Silencing Seal) |
+| `EFX-080` | done | Negate monsters' effects and keywords, until the end of a turn or while a card stands: one live predicate (`Game.negated`), Lua API v63 `ctx.negate_opponent_monsters()`, continuous data `negate_monsters` + `cast_hp`, closed 2026-12-07; Royal Edict and Silencing Seal ship as MYT 100, 101 |
 | `EFX-081` | open | A step the opponent decides, and Thu hồi về deck from a spell (Scales of Fate) |
 | `EFX-082` | open | A trigger on each Special Summon of the opponent, for the rest of a turn or while a continuous spell stands (Night Owl, Lookout Tower) |
 | `EFX-083` | open | An attack lock on a condition that is read all the time (Barren Waste: the side with more monsters cannot attack; it destroys itself at the end of a turn with equal counts) |
@@ -345,6 +345,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Also fixed (2026-12-05): Typhoon (Gust upgrade, 4 HP) and six burn cards (Fireball, Volcanic Burst, Nightmare Room, Bitter Fruit, Ember Imp, Backfire); `EFX-088`..`EFX-091`; Typhoon and Ember Imp join `CRD-029`.
       Shipped 2026-12-06 (`CRD-029`): Shared Fortune, Blood Price, Heaven's Bounty, Typhoon, Ember Imp (MYT 90-94); the rest waits on its engine items.
       Shipped 2026-12-07 (`EFX-090`): Bitter Fruit (MYT 99).
+      Shipped 2026-12-07 (`EFX-080`): Royal Edict (MYT 100) and Silencing Seal (MYT 101), the Lật thế / Khoá group's first two; Scales of Fate, Barren Waste, Night Owl and Lookout Tower still wait on their engine items.
       **Open:** the card list (design with the `card-design` skill: story first, buildable today or not, register check), and whether a hand-trap rule is wanted at all (`RUL-030`). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
@@ -372,11 +373,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-079` **No effect sacrifices every monster on both fields.**
       Raised 2026-12-05 out of `CRD-028` for Omen Comet / Sao Chổi Điềm Dữ (then it is Special Summoned to its owner's field, and the opponent gets a Mảnh Sao 6/2 token: `summon_token(player, …)` already does that part). `destroy_all_monsters` destroys; a sacrifice fires Xuống mộ and no Bị phá.
       → `internal/effects/`, `docs/lua-api.md`.
-
-- [ ] `EFX-080` **Nothing negates a monster's effects and keywords for a while.**
-      Raised 2026-12-05 out of `CRD-028`. Sealing Rune negates one activation; no card turns a face-up monster's effects off. Royal Edict / Chiếu Chỉ: every face-up monster of the opponent until the end of the turn (and the opponent takes no damage this turn). Silencing Seal / Ấn Phong Ấn: every face-up monster on both fields while it stands (pay 4 HP, 3 turns).
-      **Owner decision** (2026-12-05): the negation also turns off keywords (Khiêu khích, Bay, Bất tử, Thu hồi, Tự huỷ …), not only effect lines. **Open:** whether auras already granted to others stop, the view field and pill, the agent prompt.
-      → `internal/engine/`, `internal/effects/`, `docs/mechanics.md`, `docs/factions/shared.md`.
 
 - [ ] `EFX-081` **No step is decided by the opponent of the card's owner, and no spell sends a monster back to its deck.**
       Raised 2026-12-05 out of `CRD-028` for Scales of Fate / Cán Cân Định Mệnh (only while the opponent has more monsters: the opponent picks their own monsters to Thu hồi về deck until the counts match). Thu hồi về deck exists only as a trap result (`EFX-073`).

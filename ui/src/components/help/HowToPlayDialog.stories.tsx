@@ -127,6 +127,9 @@ export const FieldSpells: Story = {
 		await expect(text).toContain("3 ô Phép/Bẫy");
 		await expect(text).toContain("1 ô Môi trường");
 		await expect(text).toContain("Iron Sword +2");
+		// EFX-080: negated monsters, Silencing Seal and Royal Edict's battle-damage drawback.
+		await expect(text).toContain("Quái bị vô hiệu (nhãn Bị vô hiệu trên ô)");
+		await expect(text).toContain("lượt này đối thủ không nhận sát thương chiến đấu (sát thương từ hiệu ứng vẫn tính)");
 		await expect(text).toContain("Ancient Forest");
 		await expect(text).toContain("khi quái của nó rời field");
 		await expect(text).toContain("Bất tử cứu quái thì lá trang bị vẫn ở lại");

@@ -29,6 +29,9 @@ type SideView struct {
 	// Wards are this side's active turn-wide wards (EFX-055): "destroy" and/or "damage", destroy
 	// first. Public; omitted when none.
 	Wards []string `json:"wards,omitempty"`
+	// NoBattleDamage is true while this side takes no battle damage this turn (EFX-080, Royal Edict).
+	// Public; omitted when false.
+	NoBattleDamage bool `json:"no_battle_damage,omitempty"`
 }
 
 // PlayerView is everything a player is allowed to know about the game.
@@ -76,6 +79,8 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 		AttacksLocked: g.attacksLocked(p),
 		Revealed:      g.sideRevealed(p),
 		Wards:         g.activeWards(p),
+		// Read live from the Royal Edict on this side (EFX-080).
+		NoBattleDamage: g.noBattleDamage(p),
 	}
 	for z, sp := range g.spells[p] {
 		if sp != nil {
@@ -108,10 +113,18 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 					c.ModView = append(c.ModView, StatModView{ATK: m.ATK, DEF: m.DEF, UntilTurn: m.UntilTurn})
 				}
 			}
-			c.UndyingBonus = g.effectiveUndying(p, i) - u.Card.Undying
-			c.TauntGranted = !u.Card.Taunt && g.effectiveTaunt(p, i)
-			c.FlyingGranted = !u.Card.Flying && g.effectiveFlying(p, i)
-			c.WaterImmuneGranted = !u.Card.WaterImmune && g.effectiveWaterImmune(p, i)
+			// A negated unit's printed keywords are off (EFX-080): whatever it still has comes from its
+			// equips, so it reads as granted.
+			neg := g.negated(p, i)
+			c.Negated = neg
+			printed := u.Card
+			if neg {
+				printed = Card{}
+			}
+			c.UndyingBonus = g.effectiveUndying(p, i) - printed.Undying
+			c.TauntGranted = !printed.Taunt && g.effectiveTaunt(p, i)
+			c.FlyingGranted = !printed.Flying && g.effectiveFlying(p, i)
+			c.WaterImmuneGranted = !printed.WaterImmune && g.effectiveWaterImmune(p, i)
 			c.EffectImmune = g.effectImmune(p, i)
 			c.AttackLockWhile = g.equipLock(p, i)
 			c.AttackLocked = g.attackLocked(u) || c.AttackLockWhile != nil

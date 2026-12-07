@@ -123,7 +123,7 @@ func (g *Game) activateActions(p PlayerID) []Action {
 	}
 	acts = append(acts, g.zoneActions(p)...)
 	for i, u := range g.fields[p] {
-		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) || !g.gateOpen(p, i, u) {
+		if u == nil || u.Activated || !g.activatable(u.Card, TriggerPerTurn) || g.negated(p, i) || !g.gateOpen(p, i, u) {
 			continue
 		}
 		a := newAction(fmt.Sprintf("activate:field:%d", i), ActActivate)
@@ -684,7 +684,7 @@ func (g *Game) fireSummoned(p PlayerID, slot int, u *Unit) {
 		return
 	}
 	c := u.Card
-	if c.Token || !c.HasTrigger(TriggerSummoned) || !g.effects.Handles(c.ID) {
+	if c.Token || !c.HasTrigger(TriggerSummoned) || !g.effects.Handles(c.ID) || g.negated(p, slot) {
 		return
 	}
 	g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerSummoned, slot: slot, unit: u, zone: -1, resolve: func(g *Game) {
@@ -719,10 +719,11 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 }
 
 // attackAsleep reports whether p's unit in slot has an AttackNeeds no other unit on p's field
-// matches (EFX-072): it then gets no attack. Read live; the unit never counts for itself.
+// matches (EFX-072): it then gets no attack. Read live; the unit never counts for itself. A
+// negated unit has no condition (EFX-080).
 func (g *Game) attackAsleep(p PlayerID, slot int) bool {
 	u := g.fields[p][slot]
-	if u == nil || u.Card.AttackNeeds == nil {
+	if u == nil || u.Card.AttackNeeds == nil || g.negated(p, slot) {
 		return false
 	}
 	for j, o := range g.fields[p] {

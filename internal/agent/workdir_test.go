@@ -1744,3 +1744,24 @@ func TestPromptBitterFruit(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptNegation: the agent learns what a negated monster loses and keeps, Silencing Seal's
+// cost and reach, and Royal Edict's battle-damage drawback (EFX-080).
+func TestPromptNegation(t *testing.T) {
+	m := newTestMatch(t, "m-negation")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"`\"negated\": true`", "its effects **and** its keywords off", "printed ATK/DEF", "everything its equips grant", "Its leave effects still run",
+		"Silencing Seal", "`continuous.negate_monsters`", "every monster on **both** fields is negated",
+		"Royal Edict", "including monsters that arrive later that turn", "**no battle damage**", "`\"no_battle_damage\": true`", "Effect damage still hits them", "never for damage"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

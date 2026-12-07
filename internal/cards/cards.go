@@ -253,12 +253,15 @@ type continuousYAML struct {
 	UpkeepHP            *int  `yaml:"upkeep_hp"`
 	LockOpponentAttacks *bool `yaml:"lock_opponent_attacks"`
 	OppHealToDamage     *bool `yaml:"opp_heal_to_damage"`
+	NegateMonsters      *bool `yaml:"negate_monsters"` // EFX-080
+	CastHP              *int  `yaml:"cast_hp"`         // EFX-080
 }
 
-// maxContinuousTurns caps a continuous spell's lifetime; maxUpkeepHP its upkeep.
+// maxContinuousTurns caps a continuous spell's lifetime; maxUpkeepHP its upkeep; maxCastHP its cast cost.
 const (
 	maxContinuousTurns = 9
 	maxUpkeepHP        = 99
+	maxCastHP          = 99
 )
 
 // equipYAML and envYAML keep the keys as pointers so an absent key is told from 0.
@@ -1246,27 +1249,40 @@ func parseOppEquip(f string, c cardYAML, card *engine.Card) error {
 // parseContinuous validates a continuous spell's `continuous:` and fills card.Continuous. A spell
 // with effects goes to parseContinuousEffects instead (optional block, no lasting data). Without
 // effects: turns
-// 1-maxContinuousTurns, an optional upkeep_hp 1-maxUpkeepHP, and at least one lasting effect:
-// lock_opponent_attacks: true (RUL-015), opp_heal_to_damage: true (EFX-090). turns: 1 loads but
+// 1-maxContinuousTurns, an optional upkeep_hp 1-maxUpkeepHP, an optional cast_hp 1-maxCastHP (EFX-080)
+// and at least one lasting effect: lock_opponent_attacks: true (RUL-015), opp_heal_to_damage: true
+// (EFX-090), negate_monsters: true (EFX-080). turns: 1 loads but
 // locks nothing: cast in turn T, the spell expires at the End of T, before the opponent's turn (RUL-017).
 func parseContinuous(f string, c cardYAML, card *engine.Card) error {
 	k := c.Continuous
 	if c.Effects != nil {
 		return parseContinuousEffects(f, c, card)
 	}
-	if k == nil || k.Turns == nil || (!isTrue(k.LockOpponentAttacks) && !isTrue(k.OppHealToDamage)) {
-		return fmt.Errorf("%s: card %q is a continuous spell and needs continuous: {turns, lock_opponent_attacks: true and/or opp_heal_to_damage: true}", f, c.ID)
+	if k == nil || k.Turns == nil || (!isTrue(k.LockOpponentAttacks) && !isTrue(k.OppHealToDamage) && !isTrue(k.NegateMonsters)) {
+		return fmt.Errorf("%s: card %q is a continuous spell and needs continuous: {turns, and lock_opponent_attacks, opp_heal_to_damage and/or negate_monsters: true}", f, c.ID)
 	}
 	if v := *k.Turns; v < 1 || v > maxContinuousTurns {
 		return fmt.Errorf("%s: card %q continuous.turns %d out of range 1-%d", f, c.ID, v, maxContinuousTurns)
 	}
-	card.Continuous = engine.ContinuousStats{Turns: *k.Turns, LockOpponentAttacks: isTrue(k.LockOpponentAttacks), OppHealToDamage: isTrue(k.OppHealToDamage)}
+	card.Continuous = engine.ContinuousStats{Turns: *k.Turns, LockOpponentAttacks: isTrue(k.LockOpponentAttacks), OppHealToDamage: isTrue(k.OppHealToDamage), NegateMonsters: isTrue(k.NegateMonsters)}
 	if k.UpkeepHP != nil {
 		if v := *k.UpkeepHP; v < 1 || v > maxUpkeepHP {
 			return fmt.Errorf("%s: card %q continuous.upkeep_hp %d out of range 1-%d", f, c.ID, v, maxUpkeepHP)
 		}
 		card.Continuous.UpkeepHP = *k.UpkeepHP
 	}
+	return parseCastHP(f, c.ID, k, card)
+}
+
+// parseCastHP reads a continuous spell's optional cast_hp (EFX-080), 1-maxCastHP.
+func parseCastHP(f, id string, k *continuousYAML, card *engine.Card) error {
+	if k.CastHP == nil {
+		return nil
+	}
+	if v := *k.CastHP; v < 1 || v > maxCastHP {
+		return fmt.Errorf("%s: card %q continuous.cast_hp %d out of range 1-%d", f, id, v, maxCastHP)
+	}
+	card.Continuous.CastHP = *k.CastHP
 	return nil
 }
 
@@ -1306,6 +1322,10 @@ func parseContinuousEffects(f string, c cardYAML, card *engine.Card) error {
 		}
 		card.Continuous.LockOpponentAttacks = isTrue(k.LockOpponentAttacks)
 		card.Continuous.OppHealToDamage = isTrue(k.OppHealToDamage)
+		card.Continuous.NegateMonsters = isTrue(k.NegateMonsters)
+		if err := parseCastHP(f, c.ID, k, card); err != nil {
+			return err
+		}
 	}
 	card.OnePerField = c.OnePerField
 	zoneKinds := zoneCounterKinds()

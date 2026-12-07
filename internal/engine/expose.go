@@ -3,10 +3,11 @@ package engine
 import "strconv"
 
 // exposed reports whether p's face-down cards are visible to the opponent now (EFX-063): p's field
-// holds a unit whose card has ExposesSets. Read live, so it ends when that unit leaves.
+// holds a unit whose card has ExposesSets and is not negated (EFX-080). Read live, so it ends when
+// that unit leaves.
 func (g *Game) exposed(p PlayerID) bool {
 	for _, u := range g.fields[p] {
-		if u != nil && u.Card.ExposesSets {
+		if u != nil && u.Card.ExposesSets && !g.sideNegated(p) {
 			return true
 		}
 	}

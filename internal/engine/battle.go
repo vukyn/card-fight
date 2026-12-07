@@ -38,7 +38,7 @@ func (g *Game) resolveAttack(p PlayerID, ai, ti int, direct bool, attackerMod, t
 		return
 	}
 	defUnit := g.fields[opp][ti]
-	if g.hasSD(defUnit, SDTargeted) {
+	if g.hasSD(opp, defUnit, SDTargeted) {
 		def := defUnit.Card
 		g.emit(Event{Player: p, Type: EvAttack, Card: &atk, Target: &def})
 		g.selfDestruct(opp, ti, SDTargeted)
@@ -117,7 +117,7 @@ func (b *battle) values(g *Game) {
 // not a destroy: no Bị phá, no Xuống mộ; what the unit gained on the field is lost. A targeted
 // self-destruct is no battle, so that branch never calls it.
 func (g *Game) recallAfterAttack(p PlayerID, ai int, atkUnit *Unit) {
-	if g.over || g.fields[p][ai] != atkUnit || !atkUnit.Card.Recall {
+	if g.over || g.fields[p][ai] != atkUnit || !atkUnit.Card.Recall || g.negated(p, ai) {
 		return
 	}
 	g.returnToHand(p, ai)
@@ -130,7 +130,7 @@ func (g *Game) recallAfterAttack(p PlayerID, ai int, atkUnit *Unit) {
 func (g *Game) raiseAttack(b *battle) {
 	p, ai, atkUnit := b.p, b.ai, b.atk
 	c := atkUnit.Card
-	if g.effects == nil || g.over || c.Token || !c.HasTrigger(TriggerAttack) || !g.effects.Handles(c.ID) {
+	if g.effects == nil || g.over || c.Token || !c.HasTrigger(TriggerAttack) || !g.effects.Handles(c.ID) || g.negated(p, ai) {
 		return
 	}
 	g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: TriggerAttack, slot: ai, unit: atkUnit, zone: -1, resolve: func(g *Game) {
@@ -218,7 +218,8 @@ func (g *Game) kill(p PlayerID, ai int, atkUnit *Unit) {
 	}
 	defer g.equipKills(p, ai, atkUnit)
 	c := atkUnit.Card
-	if !c.HasTrigger("kill") || !g.effects.Handles(c.ID) {
+	// A negated killer runs no Tiêu diệt of its own; its equips' still fire (EFX-080).
+	if !c.HasTrigger("kill") || !g.effects.Handles(c.ID) || g.negated(p, ai) {
 		return
 	}
 	g.raise(&link{kind: linkTrigger, controller: p, card: c, trigger: "kill", slot: ai, unit: atkUnit, zone: -1, resolve: func(g *Game) {
@@ -278,7 +279,15 @@ func (g *Game) raiseGraveyard(owner PlayerID, c Card) {
 	}})
 }
 
+// damage is battle damage: every caller is a battle or a direct attack. While a Royal Edict covers
+// the victim's side (EFX-080) a positive amount is prevented: no HP change, a ward event with detail
+// "battle", Amount the prevented damage and the spell as Card.
 func (g *Game) damage(victim PlayerID, amt int) {
+	if amt > 0 && g.noBattleDamage(victim) {
+		c := g.edict[victim].card
+		g.emit(Event{Player: victim, Type: EvWard, Amount: amt, Detail: wardDetailBattle, Card: &c})
+		return
+	}
 	g.damageFrom(victim, amt, nil)
 }
 

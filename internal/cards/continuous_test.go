@@ -104,3 +104,43 @@ func TestContinuousHealCurse(t *testing.T) {
 		}
 	}
 }
+
+// EFX-080: negate_monsters is a lasting effect of its own; cast_hp (1-99) is the HP paid to cast.
+func TestContinuousNegateMonstersAndCastHP(t *testing.T) {
+	for data, want := range map[string]engine.ContinuousStats{
+		"    continuous: {turns: 3, cast_hp: 4, negate_monsters: true}\n":       {Turns: 3, CastHP: 4, NegateMonsters: true},
+		"    continuous: {turns: 3, negate_monsters: true}\n":                   {Turns: 3, NegateMonsters: true},
+		"    continuous: {turns: 2, cast_hp: 1, lock_opponent_attacks: true}\n": {Turns: 2, CastHP: 1, LockOpponentAttacks: true},
+	} {
+		pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", data, textLine)))
+		if err != nil {
+			t.Fatalf("%q: %v", data, err)
+		}
+		if got := pool["x"].Continuous; got != want {
+			t.Errorf("%q: continuous = %+v, want %+v", data, got, want)
+		}
+	}
+	scripted := "    effects:\n      script: x.lua\n      list: [{trigger: turn_end, text: \"Rút 1 lá.\", text_en: en}]\n"
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", "    continuous: {cast_hp: 2, negate_monsters: true}\n", textLine+scripted)))
+	if err != nil {
+		t.Fatalf("with effects: %v", err)
+	}
+	if got := pool["x"].Continuous; got != (engine.ContinuousStats{CastHP: 2, NegateMonsters: true}) {
+		t.Errorf("with effects: continuous = %+v", got)
+	}
+	negate := "    continuous: {turns: 3, negate_monsters: true}\n"
+	for name, yml := range map[string]string{
+		"negate false":      fieldSpell("continuous", "    continuous: {turns: 3, negate_monsters: false}\n", textLine),
+		"cast_hp alone":     fieldSpell("continuous", "    continuous: {turns: 3, cast_hp: 4}\n", textLine),
+		"cast_hp 0":         fieldSpell("continuous", "    continuous: {turns: 3, cast_hp: 0, negate_monsters: true}\n", textLine),
+		"cast_hp 100":       fieldSpell("continuous", "    continuous: {turns: 3, cast_hp: 100, negate_monsters: true}\n", textLine),
+		"effects cast_hp 0": fieldSpell("continuous", "    continuous: {cast_hp: 0}\n", textLine+scripted),
+		"on an instant":     spellCard(negate),
+		"on an equip":       fieldSpell("equip", equipData+negate, textLine),
+	} {
+		_, _, _, err := LoadPool(tokenDir(t, yml))
+		if err == nil || !strings.Contains(err.Error(), `"x"`) {
+			t.Errorf("%s: err %v, want a load error naming card x", name, err)
+		}
+	}
+}

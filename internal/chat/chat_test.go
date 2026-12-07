@@ -821,6 +821,7 @@ func TestDescribeTrapEvents(t *testing.T) {
 		{match.Entry{Event: engine.Event{Type: engine.EvAttackCancel, Player: m.Agent, Turn: 4, Card: &berserker, Detail: "defense"}}, "lượt 4 · Claude bị huỷ đòn tấn công của Berserker [defense]"},
 		{match.Entry{Event: engine.Event{Type: engine.EvReveal, Player: m.Agent, Turn: 4, Card: &whelp, Detail: "0"}}, "lượt 4 · Claude lật lá đầu deck Dragon Whelp"},
 		{match.Entry{Event: engine.Event{Type: engine.EvBattleSkip, Player: m.Agent, Turn: 4, Card: &vine}}, "lượt 4 · Claude bỏ Battle phase lượt này bằng Vine Trap"},
+		{match.Entry{Event: engine.Event{Type: engine.EvNegateMonsters, Player: m.Agent, Turn: 4, Card: &vine}}, "lượt 4 · Claude vô hiệu mọi quái của đối thủ đến hết lượt bằng Vine Trap"}, // EFX-080
 		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Agent, Turn: 4, Card: &whelp}}, "lượt 4 · Claude thu hồi về tay Dragon Whelp"},
 		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Agent, Turn: 4, Card: &whelp, Detail: "deck"}}, "lượt 4 · Claude thu hồi về deck Dragon Whelp"},
 		{match.Entry{Event: engine.Event{Type: engine.EvReturn, Player: m.Agent, Turn: 4, Card: &whelp, Detail: "token"}}, "lượt 4 · Claude mất token Dragon Whelp"},
