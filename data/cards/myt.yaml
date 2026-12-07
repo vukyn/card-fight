@@ -2097,8 +2097,8 @@ cards:
       script: moth_spirit.lua
       list:
         - trigger: from_hand
-          text: "Từ tay, khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó."
-          text_en: "From hand, when your opponent uses a Spell: send this card to the graveyard, negate that Spell."
+          text: "khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó."
+          text_en: "when your opponent uses a Spell: send this card to the graveyard, negate that Spell."
     printings:
       - style: normal
         image: moth_spirit.webp
@@ -2116,8 +2116,8 @@ cards:
       script: hush_crow.lua
       list:
         - trigger: from_hand
-          text: "Từ tay, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng."
-          text_en: "From hand, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect."
+          text: "nếu đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng."
+          text_en: "if your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect."
     printings:
       - style: normal
         image: hush_crow.webp
@@ -2136,8 +2136,8 @@ cards:
       script: night_owl.lua
       list:
         - trigger: from_hand
-          text: "Từ tay, trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2)."
-          text_en: "From hand, during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2)."
+          text: "trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2)."
+          text_en: "during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2)."
     printings:
       - style: normal
         image: night_owl.webp
@@ -2159,8 +2159,8 @@ cards:
       script: lookout_tower.lua
       list:
         - trigger: opp_special_summon
-          text: "Mỗi lượt đối thủ: lần đầu đối thủ Triệu hồi ĐB, bạn rút 1 lá."
-          text_en: "Each opponent turn: the first time your opponent Special Summons, you draw 1 card."
+          text: "lần đầu trong mỗi lượt của đối thủ, bạn rút 1 lá."
+          text_en: "the first time in each of your opponent's turns, you draw 1 card."
     printings:
       - style: normal
         image: lookout_tower.webp

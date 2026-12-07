@@ -22,9 +22,9 @@ func TestHandTrapCardsData(t *testing.T) {
 		id, name, vi, trigger, text, viText string
 		no, atk, def                        int
 	}{
-		{"moth_spirit", "Moth Spirit", "Hồn Bướm Đêm", "from_hand", "From hand, when your opponent uses a Spell: send this card to the graveyard, negate that Spell.", "Từ tay, khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó.", 102, 0, 2},
-		{"hush_crow", "Hush Crow", "Quạ Câm", "from_hand", "From hand, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect.", "Từ tay, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng.", 103, 1, 1},
-		{"night_owl", "Night Owl", "Cú Mèo Canh Đêm", "from_hand", "From hand, during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2).", "Từ tay, trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2).", 104, 1, 1},
+		{"moth_spirit", "Moth Spirit", "Hồn Bướm Đêm", "from_hand", "when your opponent uses a Spell: send this card to the graveyard, negate that Spell.", "khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó.", 102, 0, 2},
+		{"hush_crow", "Hush Crow", "Quạ Câm", "from_hand", "if your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect.", "nếu đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng.", 103, 1, 1},
+		{"night_owl", "Night Owl", "Cú Mèo Canh Đêm", "from_hand", "during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2).", "trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2).", 104, 1, 1},
 	}
 	for _, w := range cases {
 		c, m := pool[w.id], meta[w.id]
@@ -48,8 +48,8 @@ func TestHandTrapCardsData(t *testing.T) {
 	if !c.IsSpell() || c.Spell != engine.SpellContinuous || c.Continuous.Turns != 3 {
 		t.Fatalf("lookout_tower kind: %+v", c)
 	}
-	if len(c.Effects) != 1 || c.Effects[0].Trigger != "opp_special_summon" || c.Effects[0].Text != "Each opponent turn: the first time your opponent Special Summons, you draw 1 card." ||
-		m.ViResolved.Effects[0] != "Mỗi lượt đối thủ: lần đầu đối thủ Triệu hồi ĐB, bạn rút 1 lá." {
+	if len(c.Effects) != 1 || c.Effects[0].Trigger != "opp_special_summon" || c.Effects[0].Text != "the first time in each of your opponent's turns, you draw 1 card." ||
+		m.ViResolved.Effects[0] != "lần đầu trong mỗi lượt của đối thủ, bạn rút 1 lá." {
 		t.Fatalf("lookout_tower effects %+v", c.Effects)
 	}
 }
@@ -330,4 +330,90 @@ func wideDuel(t *testing.T, d0, d1 []engine.Card) *engine.Game {
 	}
 	t.Fatal("no seed deals both hands")
 	return nil
+}
+
+// Night Owl's gate reads ctx.is_opp_turn(): open only while the current player is not the owner.
+func TestIsOppTurnGate(t *testing.T) {
+	pool, r := loadReal(t)
+	ev := engine.LinkInfo{Kind: "activate", Trigger: "per_turn", Controller: 1, Card: engine.LinkCard{ID: "x", Name: "X", Type: "monster"}}
+	for _, w := range []struct {
+		current engine.PlayerID
+		open    bool
+	}{{1, true}, {0, false}} {
+		if got := r.CanTriggerHand(&recAPI{current: w.current}, 0, pool["night_owl"], ev); got != w.open {
+			t.Errorf("owner 0, current %d: gate %v, want %v", w.current, got, w.open)
+		}
+	}
+	// The same read from the other seat.
+	if !r.CanTriggerHand(&recAPI{current: 0}, 1, pool["night_owl"], ev) {
+		t.Error("owner 1, current 0: gate closed")
+	}
+}
+
+// Lookout Tower draws only on count 1 of an opponent turn: not when opp_turn is false, not on count 2.
+func TestLookoutTowerHookConditions(t *testing.T) {
+	pool, r := loadReal(t)
+	card := func(count int, oppTurn bool) []([2]int) {
+		api := newZoneAPI(2)
+		r.OnOppSpecialSummon(api, 0, pool["lookout_tower"], 2, engine.SpecialSummonInfo{Count: count, Card: engine.LinkCard{ID: "imp_token", Name: "Imp", Type: "monster"}, OppTurn: oppTurn})
+		return api.recAPI.calls
+	}
+	if calls := card(1, true); len(calls) != 1 || calls[0] != [2]int{0, 1} {
+		t.Fatalf("first summon on the opponent's turn: draws %v, want one for seat 0", calls)
+	}
+	if calls := card(1, false); len(calls) != 0 {
+		t.Fatalf("opp_turn false: draws %v, want none", calls)
+	}
+	if calls := card(2, true); len(calls) != 0 {
+		t.Fatalf("second summon: draws %v, want none", calls)
+	}
+}
+
+// Hush Crow blocks the search that resolves under it: Wayfinding fetches Dark Forest, unless the crow answered.
+func TestHushCrowBlocksTheAnsweredSearch(t *testing.T) {
+	run := func(answer bool) bool {
+		pool, r := loadReal(t)
+		rules := engine.DefaultRuleset()
+		rules.StartHand, rules.MaxHand, rules.DeckMin, rules.DeckMax = 9, 12, 14, 14
+		deck := func(c ...engine.Card) []engine.Card {
+			return append(slices.Clone(c), slices.Repeat([]engine.Card{pad}, 14-len(c))...)
+		}
+		var g *engine.Game
+		for seed := int64(1); seed < 5000 && g == nil; seed++ {
+			cand, err := engine.New(rules, [2][]engine.Card{deck(pool["wayfinding"], pool["dark_forest"]), deck(pool["hush_crow"])}, seed, engine.WithEffects(r))
+			if err != nil {
+				t.Fatal(err)
+			}
+			enginetest.Start(t, cand)
+			if cand.Current() == 0 && handOf(cand, 0, "wayfinding") >= 0 && handOf(cand, 0, "dark_forest") < 0 && handOf(cand, 1, "hush_crow") >= 0 {
+				g = cand
+			}
+		}
+		if g == nil {
+			t.Fatal("no seed holds Wayfinding with Dark Forest still in the deck")
+		}
+		idx := handOf(g, 1, "hush_crow")
+		playHand(t, g, 0, "wayfinding", "cast:%d")
+		answerID := "choose:skip"
+		if answer {
+			answerID = fmt.Sprintf("choose:hand:%d", idx)
+		}
+		mustApply(t, g, 1, answerID)
+		for range 10 {
+			if d := g.View(0).Decision; d != nil && d.Decider == 0 && d.Window != "chain" {
+				mustApply(t, g, 0, "choose:"+d.Options[0].ID)
+			} else if d := chainWindow(g, 0); d != nil {
+				mustApply(t, g, 0, "choose:skip")
+			} else if d := chainWindow(g, 1); d != nil {
+				mustApply(t, g, 1, "choose:skip")
+			}
+		}
+		return handOf(g, 0, "dark_forest") >= 0
+	}
+	if !run(false) {
+		t.Fatal("control: Wayfinding did not add Dark Forest to the hand")
+	}
+	if run(true) {
+		t.Fatal("Dark Forest was searched under Hush Crow's lock")
+	}
 }
