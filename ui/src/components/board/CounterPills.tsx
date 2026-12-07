@@ -15,6 +15,8 @@ export interface CounterPillsProps {
 	merged?: boolean;
 	/** Who owns the unit when that is not the side it stands on (RUL-021): "Của đối thủ" / "Của bạn"; shown as a pill. */
 	foreign?: string;
+	/** The unit's effects and keywords are off (EFX-080, Silencing Seal / Royal Edict); shown as a "Bị vô hiệu" pill. */
+	negated?: boolean;
 	/** Small pills for a board slot; the default reads at detail size. */
 	compact?: boolean;
 }
@@ -31,8 +33,8 @@ type Kind = keyof typeof PILL;
  * A unit's pills in one row: a "label count" pill per counter, then "+N lượt đánh" (extra attacks)
  * and "Bị trói" (an attack lock, per unit or for its whole side). Draws nothing when the unit has none of the three.
  */
-export function CounterPills({ counters, extraAttacks = 0, attackLocked = false, effectImmune = false, asleep = false, merged = false, foreign, compact = false }: CounterPillsProps) {
-	if ((!counters || counters.length === 0) && extraAttacks <= 0 && !attackLocked && !effectImmune && !asleep && !merged && !foreign) return null;
+export function CounterPills({ counters, extraAttacks = 0, attackLocked = false, effectImmune = false, asleep = false, merged = false, foreign, negated = false, compact = false }: CounterPillsProps) {
+	if ((!counters || counters.length === 0) && extraAttacks <= 0 && !attackLocked && !effectImmune && !asleep && !merged && !foreign && !negated) return null;
 	return (
 		<Flex data-counters wrap="nowrap" gap="1" justify="center" maxW="full">
 			{(counters ?? []).map((counter) => {
@@ -139,6 +141,23 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					flexShrink={0}
 				>
 					Đang ngủ
+				</Flex>
+			)}
+			{negated && (
+				<Flex
+					data-negated
+					align="center"
+					px={compact ? "1" : "2"}
+					rounded="full"
+					bg="counter.negated.bg"
+					color="counter.negated.fg"
+					fontSize={compact ? "2xs" : "xs"}
+					fontWeight="700"
+					lineHeight={compact ? "1.4" : "1.5"}
+					whiteSpace="nowrap"
+					flexShrink={0}
+				>
+					Bị vô hiệu
 				</Flex>
 			)}
 			{effectImmune && (

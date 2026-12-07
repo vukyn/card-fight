@@ -105,6 +105,11 @@ type EffectAPI interface {
 	// left the hand (EFX-087, Clean Slate). Their Xuống mộ effects fire as for any discard. Only in an
 	// instant spell's on_cast; anywhere else, or after game over, it is an error and moves nothing.
 	DiscardHand(p PlayerID) (int, error)
+	// NegateOpponentMonsters negates every monster on the opponent's field until the end of this
+	// turn, arrivals included, and that opponent takes no battle damage this turn (EFX-080, Royal
+	// Edict). Only in an instant spell's on_cast; anywhere else, or after game over, it is an error
+	// and changes nothing.
+	NegateOpponentMonsters() error
 	// SpellCards lists the Phép/Bẫy and environment cards on both fields, public and read-only,
 	// in every hook: player 0 then 1, zones "0", "1", "2", then "env". The slice is a fresh copy.
 	SpellCards() []SpellRef
@@ -1512,10 +1517,10 @@ func grantATK(b FieldBonus, c Card) int {
 }
 
 // fieldBonus runs the on_field effect of p's unit in slot; false for an empty slot, a token, a
-// card without an on_field effect, or an Effects that runs no continuous effects.
+// card without an on_field effect, a negated unit (EFX-080) or an Effects that runs no continuous effects.
 func (g *Game) fieldBonus(p PlayerID, slot int) (FieldBonus, bool) {
 	u := g.fields[p][slot]
-	if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerOnField) || g.effects == nil || !g.effects.Handles(u.Card.ID) {
+	if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerOnField) || g.effects == nil || !g.effects.Handles(u.Card.ID) || g.negated(p, slot) {
 		return FieldBonus{}, false
 	}
 	fe, ok := g.effects.(FieldEffects)
@@ -1811,7 +1816,7 @@ func (g *Game) onHealTriggers(owner PlayerID, amount int) {
 		return
 	}
 	for slot, u := range g.fields[owner] {
-		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerHeal) || !g.effects.Handles(u.Card.ID) {
+		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerHeal) || !g.effects.Handles(u.Card.ID) || g.negated(owner, slot) {
 			continue
 		}
 		c, s, u := u.Card, slot, u

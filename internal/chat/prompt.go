@@ -123,20 +123,22 @@ var eventVerbs = map[engine.EventType]string{
 	engine.EvTrap:         "kích hoạt bẫy",
 	engine.EvAttackCancel: "bị huỷ đòn tấn công của",
 	engine.EvBattleSkip:   "bỏ Battle phase lượt này bằng",
-	engine.EvActivate:     "kích hoạt hiệu ứng",
-	engine.EvDamage:       "mất HP",
-	engine.EvDestroy:      "bị phá quái",
-	engine.EvDiscard:      "bỏ bài",
-	engine.EvCost:         "trả máu để triệu hồi",
-	engine.EvSacrifice:    "hiến tế quái",
-	engine.EvSelfDestruct: "quái tự huỷ",
-	engine.EvBuff:         "quái được cộng ATK",
-	engine.EvProtect:      "được Bất tử cứu quái",
-	engine.EvReturn:       "thu hồi về tay",
-	engine.EvMerge:        "khắc nhập",
-	engine.EvEndTurn:      "kết thúc lượt",
-	engine.EvGameOver:     "ván kết thúc",
-	engine.EvConcede:      "đầu hàng", // RUL-023
+	// Royal Edict (EFX-080): the caster negates the other side's monsters for the turn.
+	engine.EvNegateMonsters: "vô hiệu mọi quái của đối thủ đến hết lượt bằng",
+	engine.EvActivate:       "kích hoạt hiệu ứng",
+	engine.EvDamage:         "mất HP",
+	engine.EvDestroy:        "bị phá quái",
+	engine.EvDiscard:        "bỏ bài",
+	engine.EvCost:           "trả máu để triệu hồi",
+	engine.EvSacrifice:      "hiến tế quái",
+	engine.EvSelfDestruct:   "quái tự huỷ",
+	engine.EvBuff:           "quái được cộng ATK",
+	engine.EvProtect:        "được Bất tử cứu quái",
+	engine.EvReturn:         "thu hồi về tay",
+	engine.EvMerge:          "khắc nhập",
+	engine.EvEndTurn:        "kết thúc lượt",
+	engine.EvGameOver:       "ván kết thúc",
+	engine.EvConcede:        "đầu hàng", // RUL-023
 }
 
 // describeEvent renders one event from the human's point of view. Draws and phase

@@ -201,6 +201,8 @@ const config = defineConfig({
 					merged: { bg: { value: "#3f6212" }, fg: { value: "#ecfccb" } },
 					// "Của đối thủ" / "Của bạn": the unit is owned by the other player (RUL-021); a muted violet.
 					foreign: { bg: { value: "#5b3a8c" }, fg: { value: "#f3ecff" } },
+					// "Bị vô hiệu": the unit's effects and keywords are off (EFX-080); a muted slate.
+					negated: { bg: { value: "#3f3f46" }, fg: { value: "#f4f4f5" } },
 					ward: { bg: { value: "#134e4a" }, fg: { value: "#ccfbf1" } },
 				},
 				// The Mực nước marker on the table (RUL-020): a deep sea fill with sky-blue pips, lit up to the level.

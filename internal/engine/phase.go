@@ -71,7 +71,7 @@ func (g *Game) turnEnd() {
 	// The continuous spells' Cuối lượt run after the monsters' (EFX-062).
 	defer g.raiseZoneHooks(p, TriggerTurnEnd)
 	for slot, u := range g.fields[p] {
-		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerTurnEnd) || !g.effects.Handles(u.Card.ID) {
+		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerTurnEnd) || !g.effects.Handles(u.Card.ID) || g.negated(p, slot) {
 			continue
 		}
 		c, s, u := u.Card, slot, u
@@ -142,7 +142,7 @@ func (g *Game) raiseEnvTurnStart(owner PlayerID, trigger string, hook func(Effec
 func (g *Game) raiseTurnStartUnits(ts TurnStartEffects, p PlayerID) {
 	for _, fp := range []PlayerID{p, other(p)} {
 		for slot, u := range g.fields[fp] {
-			if u == nil || u.Card.Token || g.homeOf(fp, u) != p || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) {
+			if u == nil || u.Card.Token || g.homeOf(fp, u) != p || !u.Card.HasTrigger(TriggerTurnStart) || !g.effects.Handles(u.Card.ID) || g.negated(fp, slot) {
 				continue
 			}
 			c, s, u, fp := u.Card, slot, u, fp
@@ -166,7 +166,7 @@ func (g *Game) raiseTurnStartUnits(ts TurnStartEffects, p PlayerID) {
 // card's owner. A foreign unit's call has no slot or unit of its owner's field (it is not there).
 func (g *Game) raiseControllerTurnStart(cts ControllerTurnStartEffects, p PlayerID) {
 	for slot, u := range g.fields[p] {
-		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerControllerTurnStart) || !g.effects.Handles(u.Card.ID) {
+		if u == nil || u.Card.Token || !u.Card.HasTrigger(TriggerControllerTurnStart) || !g.effects.Handles(u.Card.ID) || g.negated(p, slot) {
 			continue
 		}
 		c, s, u := u.Card, slot, u

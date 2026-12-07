@@ -175,6 +175,10 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v63 (EFX-080): v62 plus ctx.negate_opponent_monsters() in an instant spell's on_cast: every
+// monster on the opponent's field is negated until the end of the turn, arrivals included, and the
+// opponent takes no battle damage this turn (Royal Edict).
+
 // Lua API v62 (EFX-087): v61 plus ctx.discard_hand(player) in an instant spell's on_cast: the whole hand of
 // either seat to its graveyard, one public discard event per card, returns the count (Clean Slate).
 
@@ -506,6 +510,16 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		}
 		L.Push(lua.LNumber(n))
 		return 1
+	}))
+	ctx.RawSetString("negate_opponent_monsters", L.NewFunction(func(L *lua.LState) int {
+		argCount(L, "negate_opponent_monsters()", 0)
+		if hook != hookCast {
+			L.RaiseError("negate_opponent_monsters is only allowed in %s, not in %s", hookCast, shown)
+		}
+		if err := api.NegateOpponentMonsters(); err != nil {
+			L.RaiseError("negate_opponent_monsters: %v", err)
+		}
+		return 0
 	}))
 	ctx.RawSetString("spell_cards", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "spell_cards()", 0)

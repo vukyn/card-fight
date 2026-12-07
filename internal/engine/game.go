@@ -36,6 +36,9 @@ type Game struct {
 	// (EFX-055, wards.go); 0 = none. Active while turn <= value, so no reset.
 	wardDestroy [2]int
 	wardDamage  [2]int
+	// edict holds, per player, the Royal Edict cast on that player's side (EFX-080, negate.go): its
+	// monsters are negated and it takes no battle damage while turn <= edict.until; 0 = none.
+	edict [2]edictFlag
 	// graveUsed holds, per player, the graveyard indices whose Dưới mộ effect was activated
 	// this turn; reset at that player's turn start.
 	graveUsed [2]map[int]bool

@@ -111,6 +111,7 @@ type recAPI struct {
 
 	discarded    []string          // id per Discard call that succeeded
 	handDiscards []engine.PlayerID // player per DiscardHand call (EFX-087)
+	negations    int               // NegateOpponentMonsters calls (EFX-080)
 	discardErr   error             // Discard's error, when set
 	damaged      []int             // n per Damage call
 	lost         []int             // n per LoseHP call (EFX-077)
@@ -230,6 +231,11 @@ func (a *recAPI) AllHandCards() []engine.Card { return a.hand }
 func (a *recAPI) DiscardHand(p engine.PlayerID) (int, error) {
 	a.handDiscards = append(a.handDiscards, p)
 	return 2, nil
+}
+
+func (a *recAPI) NegateOpponentMonsters() error {
+	a.negations++
+	return nil
 }
 
 func (a *recAPI) Discard(id string) error {

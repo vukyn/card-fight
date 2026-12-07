@@ -25,6 +25,8 @@ export interface PlayerStripProps {
 	hpCursor?: boolean;
 	/** Turn wards active on this side (a trap's "no destroy" / "no damage" for the turn): one pill each. */
 	wards?: ("destroy" | "damage")[];
+	/** A Royal Edict keeps this side from taking battle damage this turn (EFX-080); one more pill. */
+	noBattleDamage?: boolean;
 	/** Whether `L` opens the log; its key hint goes while the log is hidden (settings). Default true. */
 	logKey?: boolean;
 }
@@ -37,7 +39,7 @@ const KEY_HINTS: { keys: string; text: string }[] = [
 ];
 
 /** A player's row: HP, whose turn it is, and either the opponent's hand count or your key hints and phase buttons. */
-export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false, logKey = true, wards = [] }: PlayerStripProps) {
+export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false, logKey = true, wards = [], noBattleDamage = false }: PlayerStripProps) {
 	const hints = logKey ? KEY_HINTS : KEY_HINTS.filter((hint) => hint.keys !== "L");
 	return (
 		<Flex
@@ -101,6 +103,7 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 			{wards.map((ward) => (
 				<WardPill key={ward} ward={ward} />
 			))}
+			{noBattleDamage && <WardPill ward="battle" />}
 
 			<Box flex="1" />
 
@@ -184,10 +187,12 @@ function HandCount({ count }: { count: number }) {
 const WARD_PILL = {
 	destroy: { label: "Không bị phá", hint: "Lượt này quái không bị phá" },
 	damage: { label: "Không nhận sát thương", hint: "Lượt này không nhận sát thương" },
+	// EFX-080: Royal Edict's drawback on the side it negated.
+	battle: { label: "Không nhận sát thương chiến đấu", hint: "Lượt này không nhận sát thương chiến đấu (hiệu ứng vẫn gây sát thương)" },
 } as const;
 
 /** One turn ward as a pill; the hint is the tooltip and the accessible text. */
-function WardPill({ ward }: { ward: "destroy" | "damage" }) {
+function WardPill({ ward }: { ward: keyof typeof WARD_PILL }) {
 	const { label, hint } = WARD_PILL[ward];
 	return (
 		<Flex

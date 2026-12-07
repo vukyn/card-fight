@@ -173,6 +173,9 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// A trap cancelled the declared attack (EFX-034): no `attack` line follows. `detail` "defense" = the
 			// attacker was sent to Phòng thủ.
 			return line(plain("Đòn tấn công của "), name, plain(" bị huỷ"), ...(e.detail === "defense" ? [plain("; "), name, plain(" chuyển sang thế Phòng thủ")] : []));
+		case "negate_monsters":
+			// Royal Edict (EFX-080): `player` is the caster; the other side's monsters are negated until the end of the turn.
+			return line(who, plain(` vô hiệu hiệu ứng mọi quái của ${mine ? "Claude" : "bạn"} đến hết lượt`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 		case "battle_skip":
 			// A spell took away its caster's Battle phase for the turn (EFX-055, Blood Resurrection); public.
 			return line(who, plain(" bỏ Battle phase lượt này"), ...(e.card ? [plain(" ("), name, plain(")")] : []));
@@ -217,6 +220,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// A trap's turn ward (EFX-055): a unit kept from being destroyed, or damage kept off the player this turn.
 			if (e.detail === "turn") return line(name, plain(" không bị phá (lượt này)"));
 			if (e.detail === "damage") return line(who, plain(` không nhận ${e.amount ?? 0} sát thương`));
+			// A Royal Edict on this side (EFX-080) kept a battle's damage off the player; `card` is the spell.
+			if (e.detail === "battle") return line(who, plain(` không nhận ${e.amount ?? 0} sát thương chiến đấu lượt này`), ...(e.card ? [plain(" ("), name, plain(")")] : []));
 			// An attached equip (Arcane Ward) kept the unit from an effect destroy (EFX-055); `player` is its owner.
 			return line(name, plain(" miễn phá huỷ bởi hiệu ứng: không bị phá"));
 		case "merge":

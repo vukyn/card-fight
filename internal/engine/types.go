@@ -108,9 +108,9 @@ type Card struct {
 }
 
 // ContinuousStats is the data of a continuous spell: how many of its owner's turns it lives
-// (the cast turn included), the HP upkeep paid at each of its owner's End phases (0 = none) and
-// its lasting effects: the side attack lock (EFX-046) and the opponent's heals turned into damage
-// (EFX-090).
+// (the cast turn included), the HP paid to cast it and at each of its owner's End phases (0 = none)
+// and its lasting effects: the side attack lock (EFX-046), the opponent's heals turned into damage
+// (EFX-090) and every monster negated (EFX-080).
 type ContinuousStats struct {
 	Turns               int  `json:"turns"`
 	UpkeepHP            int  `json:"upkeep_hp,omitempty"`
@@ -118,6 +118,11 @@ type ContinuousStats struct {
 	// OppHealToDamage turns every heal of the other player into damage of what it would gain,
 	// dealt by this spell, while it stands (EFX-090).
 	OppHealToDamage bool `json:"opp_heal_to_damage,omitempty"`
+	// NegateMonsters negates every monster on both fields while the spell stands (EFX-080).
+	NegateMonsters bool `json:"negate_monsters,omitempty"`
+	// CastHP is the HP its caster pays when casting it (EFX-080); the cast is legal only while the
+	// caster's HP is above it. 0 = free.
+	CastHP int `json:"cast_hp,omitempty"`
 }
 
 // MaxUndying caps a unit's effective Bất tử: its own plus every equip's.
@@ -501,6 +506,8 @@ type Unit struct {
 	AttackLockWhile *Presence `json:"attack_lock_while,omitempty"`
 	// AttackAsleep marks a unit whose AttackNeeds is unmet (EFX-072), set only on view copies.
 	AttackAsleep bool `json:"attack_asleep,omitempty"`
+	// Negated marks a unit whose effects and keywords are off (EFX-080), set only on view copies.
+	Negated bool `json:"negated,omitempty"`
 	// Counters holds the unit's counters by kind (CounterKinds), each 1..MaxCounters. Like
 	// ATKBonus they belong to the unit and are lost when it leaves the field.
 	Counters map[string]int `json:"-"`
@@ -643,7 +650,7 @@ const (
 	EvDraw         EventType = "draw"
 	EvTurnStart    EventType = "turn_start"
 	EvSummon       EventType = "summon"
-	EvCost         EventType = "cost"      // HP was paid; Amount is the HP. Detail "hp": a summon's cost or pay_hp; "upkeep": a continuous spell's upkeep (Card, Zone)
+	EvCost         EventType = "cost"      // HP was paid; Amount is the HP. Detail "hp": a summon's cost, pay_hp or a continuous spell's cast cost (Card, Zone; EFX-080); "upkeep": a continuous spell's upkeep (Card, Zone)
 	EvSacrifice    EventType = "sacrifice" // a monster left the field to pay a summon; Slot is its slot
 	EvChangeStance EventType = "change_stance"
 	EvAttack       EventType = "attack"
@@ -665,7 +672,7 @@ const (
 	EvGameOver     EventType = "game_over"
 	EvShuffle      EventType = "shuffle"       // a player's deck was shuffled; no card
 	EvProtect      EventType = "protect"       // Bất tử kept a unit on the field instead of a battle destroy; Slot its slot
-	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot
+	EvWard         EventType = "ward"          // an equip kept a unit from an effect destroy (EFX-055); Slot its slot. Detail "turn" / "damage": a turn ward; "battle": battle damage a Royal Edict prevented (EFX-080), Card the spell, Amount the damage
 	EvMill         EventType = "mill"          // an effect sent a monster from the player's deck to the graveyard (EFX-055); public
 	EvHatch        EventType = "hatch"         // a hatching token left the field to hatch (EFX-057); Slot its slot
 	EvExpose       EventType = "expose"        // a face-down card became visible to the opponent (EFX-063); public, Zone its zone
@@ -688,6 +695,9 @@ const (
 	EvChain        EventType = "chain"         // a link entered a chain that a window opened on (RUL-018); Player its controller, Card, Detail the link kind, Trigger, Link its depth
 	EvWater        EventType = "water"         // the Mực nước changed (RUL-020); Player the effect's owner, Card the source, Amount the new level, Detail "raise", "lower" or "recede" (the End-phase drop, no card)
 	EvNegate       EventType = "negate"        // a link was negated and resolved as nothing (RUL-018); Player its controller, Card, Link its depth
+	// EvNegateMonsters: a spell negated every monster on the other player's field until the end of
+	// the turn, and that player takes no battle damage this turn (EFX-080); Player the caster, Card the spell.
+	EvNegateMonsters EventType = "negate_monsters"
 )
 
 // Opening step events (RUL-027).

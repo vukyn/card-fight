@@ -6,7 +6,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion, useSettings } from "@/hooks";
-import { DEFAULT_SETTINGS, attackLockNote, cardArt, continuousNote, equippedUnit, equipsOn, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, attackLockNote, cardArt, continuousNote, equippedUnit, equipsOn, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, NEGATED_NOTE, negatedCard, handArrivals, modNotes, sideLockName, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
@@ -335,6 +335,7 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (lockNote) parts.push(lockNote);
 	if (unit.water_immune_granted) parts.push("Không bị Mực nước Thu hồi (trang bị)");
 	if (unit.attack_asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
+	if (unit.negated) parts.push(NEGATED_NOTE);
 	const sideLock = sideLockName(side, side === view.me ? view.opponent : view.me);
 	if (sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
 	parts.push(...modNotes(unit, view.turn));
@@ -342,7 +343,9 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
 	const taunt = effectiveTaunt(unit);
 	const flying = effectiveFlying(unit);
-	return { card: undying > 0 || taunt || flying ? { ...unit.card, ...(undying > 0 ? { undying } : {}), ...(taunt ? { taunt } : {}), ...(flying ? { flying } : {}) } : unit.card, note: parts.join(" · "), atkBonus: unitBonus(unit), defBonus: unitDefBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
+	// A negated unit (EFX-080) shows no printed keyword chip; what its equips grant is added back below.
+	const base = unit.negated ? negatedCard(unit.card) : unit.card;
+	return { card: undying > 0 || taunt || flying ? { ...base, ...(undying > 0 ? { undying } : {}), ...(taunt ? { taunt } : {}), ...(flying ? { flying } : {}) } : base, note: parts.join(" · "), atkBonus: unitBonus(unit), defBonus: unitDefBonus(unit), counters: unit.counters, extraAttacks: unit.extra_attacks };
 }
 
 /** The latest event of the other seat that carries a reason. */
@@ -516,6 +519,7 @@ export function DuelTable({
 					status={<AgentChip status={agentStatus} />}
 					hpTarget={targeting?.direct === true}
 					wards={opponent.wards}
+					noBattleDamage={opponent.no_battle_damage}
 					hpCursor={cursor?.row === "oppHp"}
 				/>
 
@@ -639,7 +643,7 @@ export function DuelTable({
 					/>
 				</Box>
 
-				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} logKey={panels.log} wards={me.wards} />
+				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} logKey={panels.log} wards={me.wards} noBattleDamage={me.no_battle_damage} />
 			</Flex>
 
 			<Box h="100dvh" minH="0" overflowY="auto">

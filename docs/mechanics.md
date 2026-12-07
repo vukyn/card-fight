@@ -83,13 +83,14 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 
 ## Continuous spells and Forest Labyrinth
 
-`RUL-015` (the side half of `EFX-046`); zone counters and hooks `EFX-062`; the heal curse `EFX-090`.
+`RUL-015` (the side half of `EFX-046`); zone counters and hooks `EFX-062`; the heal curse `EFX-090`; negation and the cast cost `EFX-080`.
 
-- **Card data.** `type: spell`, `spell: continuous`, `continuous: { turns: 1-9, upkeep_hp?: 1-99, lock_opponent_attacks?: true, opp_heal_to_damage?: true }` with at least one of the two lasting effects, plus `text:` as for an equip. A card with no effects (Forest Labyrinth, Bitter Fruit) has no script (owner rule: same rule with another number = data).
+- **Card data.** `type: spell`, `spell: continuous`, `continuous: { turns: 1-9, upkeep_hp?: 1-99, cast_hp?: 1-99, lock_opponent_attacks?: true, opp_heal_to_damage?: true, negate_monsters?: true }` with at least one of the three lasting effects, plus `text:` as for an equip. A card with no effects (Forest Labyrinth, Bitter Fruit) has no script (owner rule: same rule with another number = data).
   - A continuous spell may carry `effects` (a script; triggers `turn_start`, `turn_end`, `per_turn`, `ally_destroyed` only, each at most once). Then `turns` may be omitted: it never expires. Without an effect `turns` is required.
   - `one_per_field: true`: a second cast is not legal while one with that id is in a zone of the owner (`Card.OnePerField`).
   - `counters_start: { <zone kind>: n }`: counters the zone gets at cast (`Card.CountersStart`).
-  - Load errors: missing `continuous`; out-of-range values; no lasting effect (no lock, no heal curse, no effects; a key set to `false` counts as absent); effects with any other trigger; `one_per_field` / `counters_start` off a continuous spell; an unknown kind; `continuous:` on any other card.
+  - `cast_hp` (`EFX-080`): the HP its caster pays to cast it. `cast:<h>` is listed only while the caster's HP is above it; it is paid right after the `cast` event and before the link (`cost` event, `detail` `"hp"`, `card`, `zone`), so a negated cast has still paid, as with a `cost` hook.
+  - Load errors: missing `continuous`; out-of-range values; no lasting effect (no lock, no heal curse, no negation, no effects; a key set to `false` counts as absent); effects with any other trigger; `one_per_field` / `counters_start` off a continuous spell; an unknown kind; `continuous:` on any other card.
   - Engine: `Card.Continuous` (`ContinuousStats`), `SpellContinuous`.
 - **Cast.** `cast:<h>` in Main 1 / Main 2 while a Phép/Bẫy zone is free. Takes the lowest free zone as `SpellSlot{EquipTo: -1, TurnsLeft: turns}`. Event `cast`: `detail` `continuous`, `zone`. Views carry `turns_left` (omitted when 0).
 - **Side lock.** `attacksLocked(p)` is true while the other side has a continuous spell with `lock_opponent_attacks` in a zone. `attackActions` then returns nothing (no monster, direct, Bay or extra attack). Stance changes, activations and `to_battle` stay legal. `SideView.attacks_locked` sits on the locked side in both views. Read live: destroying the spell lifts it at once.
@@ -112,10 +113,25 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - `destroySpellZoneDetail` is `destroySpellZone` with that detail, so Gust and Goblin Village remove it through the one path.
 - **Forest Labyrinth** (`forest_labyrinth`, no 50, epic, Phe Rừng): `continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true }`; limited to 1 copy in `data/limits.yaml`.
 - **Bitter Fruit** (`bitter_fruit`, MYT 99, rare, faction-less, `EFX-090`): `continuous: { turns: 5, opp_heal_to_damage: true }`, no upkeep, no script. The log reads the converted heal as the existing effect-damage line ("… gây N sát thương (Trái Đắng)").
+- **Silencing Seal** (`silencing_seal`, MYT 101, epic, faction-less, `EFX-080`): `continuous: { turns: 3, cast_hp: 4, negate_monsters: true }`, no script; see **Negated monsters**.
 - **UI.** Kind "Liên tục" (`SPELL_KIND_LABEL.continuous`, `typeName` "Lá Phép Liên tục", hourglass emblem); a "N lượt" countdown on the strip and detail note "Liên tục · còn N lượt" (`continuousNote`, `WEB-020`); every unit of a locked side shows "Bị trói: không tấn công được khi <tên lá> còn trên sân" (`sideLockName`, `ui/src/utils/spell.ts`, fallback "lá Liên tục"). Logs: a `cost` with a card appends "(<card>)"; `expired` reads "<card> hết hạn"; `upkeep` reads "<card> bị phá: không đủ HP trả phí duy trì".
 
 
-## Eighty-One Tribulations and the ally-destroyed trigger
+## Negated monsters
+
+`EFX-080`; Lua API v63; record in `docs/decisions.md` under `EFX-080`.
+
+- **What it means.** A negated monster has its effects **and** its keywords off while it stands on a field (owner decisions 2026-12-05 and 2026-12-07). One predicate, `Game.negated(p, slot)` (`internal/engine/negate.go`; `unitNegated` for a unit known by pointer, `sideNegated` for a whole field), read live; every reader of a field monster's effects or keywords asks it:
+  - **Trên sân off** (`fieldBonus` returns nothing): no `self` / `self_def` for itself, no `others` / `grants` for anyone else. A unit keeps auras from monsters that are not negated (under both sources a whole field is negated, so in practice none).
+  - **Triggers not raised:** Khi tấn công (`raiseAttack`), its own Tiêu diệt (`kill`; an equip's Tiêu diệt still fires), Đầu lượt, Đầu lượt của người điều khiển, Cuối lượt, Khi hồi máu, Khi được Triệu hồi thường. Its `per_turn` is not listed in `LegalActions`.
+  - **Keywords off:** Khiêu khích (`effectiveTaunt`), Bay (`effectiveFlying`), Bất tử (`effectiveUndying`: the printed part is 0), Thu hồi after attack, every Tự huỷ condition (`hasSD`), `attack_needs` (a negated unit has no condition, so it may attack), `water_immune`, `exposes_sets` (Mị Châu), `deflect` (Chú Cuội), a token's `hatch` (no egg counter while negated).
+  - **Stays:** printed ATK/DEF; what it gained on the field (`atk_bonus` / `def_bonus`, timed mods, counters, Bất tử saves used); environments; a Khắc nhập material's printed stats; **everything its equips grant** (ATK, DEF, Bất tử, Khiêu khích, Bay, water immunity, effect immunity: those come from the equip, not the monster). Summon rules of the card being placed (`tag_limit`, `one_per_field`, `summon_free`, sacrifice weights, Hiện diện) and ownership (`foreign`) are not effects of a field monster and stay.
+  - **Leave effects still run** (owner, 2026-12-07): a negated monster that is destroyed, sacrificed or returned fires its Bị phá, Xuống mộ and Rời sân as usual (negation covers it only on the field); a Dưới mộ activation works from the graveyard later.
+- **Silencing Seal** (continuous data `negate_monsters`): while a resolved, face-up continuous spell with it stands in **either** player's zone, every monster on **both** fields is negated. A `Pending` cast negates nothing; destroying it or its expiry lifts it at once.
+- **Royal Edict** (`ctx.negate_opponent_monsters()`, on_cast only): sets a side flag on the caster's opponent until the end of the turn (`Game.edict`, active while `turn <= until`, no reset, like the wards). Every monster on that field is negated, **including monsters that arrive after the cast** (owner, 2026-12-07); the field decides, so a unit the caster owns standing there is negated too. The drawback: that side takes **no battle damage** this turn (owner, 2026-12-07: battle only). `Game.damage` (the battle-damage path: direct attacks and battle excess) prevents a positive amount and emits `ward` {player = victim, amount, `detail` `"battle"`, card = the spell}. Effect damage (`ctx.damage`) still hits, and the caster's own battle damage applies.
+- **Events and views.** Public event `negate_monsters` {player = caster, card = Royal Edict}. Unit views carry `negated: true` (omitted when false) on view copies; a negated unit's `undying_bonus`, `taunt_granted`, `flying_granted` and `water_immune_granted` count what its equips give, so the UI's sum reads right. `SideView.no_battle_damage` sits on the covered side in both views.
+- **Cards.** Royal Edict / Chiếu Chỉ (`royal_edict`, MYT 100, epic instant, faction-less; `can_cast` needs an opponent monster). Silencing Seal / Ấn Phong Ấn (`silencing_seal`, MYT 101, epic continuous, faction-less, 4 HP, 3 turns, card data only).
+- **UI.** A "Bị vô hiệu" pill on the slot (`counter.negated`), the slot's hidden text and a detail note; the field detail hides printed keyword chips of a negated unit (equip-granted ones stay); a "Không nhận sát thương chiến đấu" pill on the covered side's strip; log lines for `negate_monsters` and the battle ward. Rules text in `docs/HowToPlay.md` + `HowToPlayDialog`.
 
 `EFX-069` (Lua API v56; hook details in `docs/lua-api.md`).
 

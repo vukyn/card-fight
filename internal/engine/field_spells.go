@@ -285,14 +285,18 @@ func (g *Game) envDEF(p PlayerID, slot int) int {
 	return total
 }
 
-// effectiveUndying is the Bất tử saves p's unit in slot has per turn: its card's plus every
-// equip's, capped at MaxUndying. 0 for an empty slot. Read from the zones, never stored.
+// effectiveUndying is the Bất tử saves p's unit in slot has per turn: its card's (none while it is
+// negated, EFX-080) plus every equip's, capped at MaxUndying. 0 for an empty slot. Read from the
+// zones, never stored.
 func (g *Game) effectiveUndying(p PlayerID, slot int) int {
 	u := g.fields[p][slot]
 	if u == nil {
 		return 0
 	}
 	total := u.Card.Undying
+	if g.negated(p, slot) {
+		total = 0 // a negated unit keeps only what its equips grant (EFX-080)
+	}
 	for _, r := range g.attachedEquips(p, slot) {
 		total += r.slot.Card.Equip.Undying
 	}
@@ -300,14 +304,15 @@ func (g *Game) effectiveUndying(p PlayerID, slot int) int {
 	return min(total+granted, MaxUndying)
 }
 
-// effectiveTaunt reports whether p's unit in slot has Khiêu khích: printed on its card or
-// granted by an attached equip. False for an empty slot. Read from the zones, never stored.
+// effectiveTaunt reports whether p's unit in slot has Khiêu khích: printed on its card (unless it
+// is negated, EFX-080) or granted by an attached equip. False for an empty slot. Read from the
+// zones, never stored.
 func (g *Game) effectiveTaunt(p PlayerID, slot int) bool {
 	u := g.fields[p][slot]
 	if u == nil {
 		return false
 	}
-	if u.Card.Taunt {
+	if u.Card.Taunt && !g.negated(p, slot) {
 		return true
 	}
 	for _, r := range g.attachedEquips(p, slot) {
@@ -330,14 +335,15 @@ func (g *Game) equipDEF(p PlayerID, slot int) int {
 	return total
 }
 
-// effectiveFlying reports whether p's unit in slot has Bay: printed on its card or granted by an
-// attached equip (EFX-061). False for an empty slot. Read from the zones, never stored.
+// effectiveFlying reports whether p's unit in slot has Bay: printed on its card (unless it is
+// negated, EFX-080) or granted by an attached equip (EFX-061). False for an empty slot. Read from
+// the zones, never stored.
 func (g *Game) effectiveFlying(p PlayerID, slot int) bool {
 	u := g.fields[p][slot]
 	if u == nil {
 		return false
 	}
-	if u.Card.Flying {
+	if u.Card.Flying && !g.negated(p, slot) {
 		return true
 	}
 	for _, r := range g.attachedEquips(p, slot) {
@@ -349,13 +355,14 @@ func (g *Game) effectiveFlying(p PlayerID, slot int) bool {
 }
 
 // effectiveWaterImmune reports whether a rising Mực nước leaves p's unit in slot alone: its card
-// has WaterImmune (RUL-020) or an attached equip grants it (CRD-022). False for an empty slot.
+// has WaterImmune (RUL-020; not while it is negated, EFX-080) or an attached equip grants it
+// (CRD-022). False for an empty slot.
 func (g *Game) effectiveWaterImmune(p PlayerID, slot int) bool {
 	u := g.fields[p][slot]
 	if u == nil {
 		return false
 	}
-	if u.Card.WaterImmune {
+	if u.Card.WaterImmune && !g.negated(p, slot) {
 		return true
 	}
 	for _, r := range g.attachedEquips(p, slot) {
@@ -403,7 +410,7 @@ func (g *Game) destroyByEffect(p PlayerID, slot int) bool {
 // fieldCastActions lists the casts of hand card h, an equip or environment spell: an
 // environment is always "cast:<h>"; an equip is "cast:<h>:<slot>" for each of p's monsters
 // (each of the opponent's for an Opponent equip, EFX-068) while a Phép/Bẫy slot is free. A one-per-field card (EFX-062) lists nothing while p's own zones
-// hold its id.
+// hold its id; a continuous spell with a cast HP cost (EFX-080) nothing while p's HP is not above it.
 func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 	if g.onePerFieldBlocked(p, c) {
 		return nil
@@ -414,7 +421,8 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 		a.HandIdx = h
 		return []Action{a}
 	case SpellContinuous:
-		if g.freeSpellSlot(p) < 0 {
+		// A cast HP cost (EFX-080) needs more HP than it costs, like a summon's.
+		if g.freeSpellSlot(p) < 0 || (c.Continuous.CastHP > 0 && g.hp[p] <= c.Continuous.CastHP) {
 			return nil
 		}
 		a := newAction(fmt.Sprintf("cast:%d", h), ActCast)
@@ -447,7 +455,8 @@ func (g *Game) fieldCastActions(p PlayerID, h int, c Card) []Action {
 // when the link resolves. An equip or continuous spell reserves p's lowest free Phép/Bẫy slot at
 // once (Pending: it grants nothing yet); on resolution the equip attaches to the monster in
 // act.FieldIdx if that same unit is still there (else it is destroyed, "no_target") and the
-// continuous spell starts its turns and gets its starting zone counters (EFX-062). An environment reserves nothing: on resolution it takes p's
+// continuous spell starts its turns and gets its starting zone counters (EFX-062); its cast HP cost
+// (EFX-080) is paid right after the cast event, before the link. An environment reserves nothing: on resolution it takes p's
 // zone and the environment already there goes to the graveyard (destroy event). A negated field
 // spell leaves for the graveyard with a destroy event "negated". No script runs.
 func (g *Game) castField(p PlayerID, act *Action, c Card) {
@@ -493,6 +502,11 @@ func (g *Game) castField(p PlayerID, act *Action, c Card) {
 		} else {
 			// The lowest free zone, attached to no unit; its lifetime starts on resolution (RUL-015).
 			g.emit(Event{Player: p, Type: EvCast, Card: &c, Detail: c.Spell, Zone: strconv.Itoa(z)})
+			// Its cast HP cost (EFX-080) is paid before the link, so a negated cast has still paid.
+			if cost := c.Continuous.CastHP; cost > 0 {
+				g.hp[p] -= cost
+				g.emit(Event{Player: p, Type: EvCost, Card: &c, Amount: cost, Detail: "hp", Zone: strconv.Itoa(z)})
+			}
 			l.resolve = func(g *Game) {
 				if g.spells[p][z] == slot {
 					slot.Pending, slot.TurnsLeft = false, c.Continuous.Turns

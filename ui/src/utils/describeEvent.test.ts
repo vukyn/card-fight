@@ -10,6 +10,7 @@ const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def:
 
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip", text: "Quái được trang bị +2 ATK.", equip: { atk: 2 } };
 const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", text: "Tồn tại tối đa 3 lượt.", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
+const edict: Card = { id: "royal_edict", name: "Royal Edict", atk: 0, def: 0, type: "spell", spell: "instant", effects: [{ trigger: "cast", text: "Đến hết lượt, vô hiệu hiệu ứng mọi quái mặt ngửa của đối thủ." }] };
 const forest: Card = { id: "ancient_forest", name: "Ancient Forest", atk: 0, def: 0, type: "spell", spell: "environment", text: "Mọi quái Phe Rừng trên sân +1 ATK.", environment: { atk: 1, faction: "forest" } };
 
 function ev(over: Partial<GameEvent>): GameEvent {
@@ -100,6 +101,10 @@ describe("describeEvent", () => {
 		["turn ward keeps a unit", ev({ type: "ward", player: 1, card: slime, slot: 0, detail: "turn" }), 0, "Slime không bị phá (lượt này)"],
 		["turn ward on damage, mine", ev({ type: "ward", player: 0, amount: 4, detail: "damage" }), 0, "Bạn không nhận 4 sát thương"],
 		["turn ward on damage, theirs", ev({ type: "ward", player: 1, amount: 3, detail: "damage" }), 0, "Claude không nhận 3 sát thương"],
+		["edict negates, mine (EFX-080)", ev({ type: "negate_monsters", player: 0, card: edict }), 0, "Bạn vô hiệu hiệu ứng mọi quái của Claude đến hết lượt (Royal Edict)"],
+		["edict negates, theirs (EFX-080)", ev({ type: "negate_monsters", player: 1, card: edict }), 0, "Claude vô hiệu hiệu ứng mọi quái của bạn đến hết lượt (Royal Edict)"],
+		["edict blocks battle damage, theirs (EFX-080)", ev({ type: "ward", player: 1, amount: 3, detail: "battle", card: edict }), 0, "Claude không nhận 3 sát thương chiến đấu lượt này (Royal Edict)"],
+		["edict blocks battle damage, mine (EFX-080)", ev({ type: "ward", player: 0, amount: 5, detail: "battle", card: edict }), 0, "Bạn không nhận 5 sát thương chiến đấu lượt này (Royal Edict)"],
 		["game_start", ev({ type: "game_start" }), 0, "Bắt đầu ván"],
 		["first_player", ev({ type: "first_player", player: 1 }), 0, "Claude đi trước"],
 		["shuffle, mine", ev({ type: "shuffle" }), 0, "Bạn xào bài"],

@@ -170,7 +170,7 @@ should not copy it.
 | +ATK and Bay (equip `flying: true`, `flying_granted`), no faction limit | Iron Horse / Ngựa Sắt | Lạc Hồng | shipped (`EFX-061`, MYT 32) |
 | continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |
 | continuous: the first opponent Special Summon of each of their turns draws you 1 | Lookout Tower / Chòi Canh | — | planned (`CRD-028`, `EFX-082`) |
-| continuous: negate every face-up monster's effects and keywords, both fields, 4 HP | Silencing Seal / Ấn Phong Ấn | — | planned (`CRD-028`, `EFX-080`) |
+| continuous, 3 turns: negate every monster's effects and keywords, both fields (card data `negate_monsters`), 4 HP to cast (`cast_hp`) | Silencing Seal / Ấn Phong Ấn | — | shipped (`EFX-080`, MYT 101) |
 | continuous, 5 turns: +1 to each effect damage the opponent takes | Nightmare Room / Phòng Ác Mộng | — | planned (`CRD-028`, `EFX-089`) |
 | continuous, 5 turns: the opponent's heals become damage (what the heal would gain; card data `opp_heal_to_damage`, no script) | Bitter Fruit / Trái Đắng | — | shipped (`EFX-090`, MYT 99) |
 | continuous, 5 turns: one monster per faction per side (purge on landing) / one faction per side | Law of One / Luật Độc Tôn, Single Banner / Cờ Đơn Phe | — | planned (`CRD-028`, `EFX-085`) |
@@ -189,7 +189,7 @@ should not copy it.
 | effect damage | Fireball (3, BAS 68); Volcanic Burst (pay 2 HP: 5, MYT 96) (shipped `EFX-088`) |
 | destroy every monster | Cataclysm |
 | the opponent Thu hồi về deck monsters until both fields match (only while behind) | Scales of Fate / Cán Cân Định Mệnh (planned, `EFX-081`) |
-| negate the opponent's monsters' effects and keywords this turn; they take no damage this turn | Royal Edict / Chiếu Chỉ (planned, `EFX-080`) |
+| negate the opponent's monsters' effects and keywords this turn, arrivals included; they take no battle damage this turn | Royal Edict / Chiếu Chỉ (shipped `EFX-080`, MYT 100, `ctx.negate_opponent_monsters`) |
 | lock one opponent monster | Binding Roots; Five Elements Mountain / Ngũ Hành Sơn |
 | extra attack | Declaration of War |
 | counters on a named unit | Dragon Heart, Knighting Ceremony |

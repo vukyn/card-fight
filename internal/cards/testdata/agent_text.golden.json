@@ -1366,6 +1366,17 @@
       "text": ""
     },
     {
+      "id": "royal_edict",
+      "name": "Royal Edict",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Until the end of the turn, negate the effects of every face-up monster on your opponent's field. Your opponent takes no battle damage this turn."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "ruyi_jingu_bang",
       "name": "Ruyi Jingu Bang",
       "effects": [],
@@ -1442,6 +1453,12 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "silencing_seal",
+      "name": "Silencing Seal",
+      "effects": [],
+      "text": "Pay 4 HP to cast. Lasts 3 turns. While this card is on the field: negate the effects of every face-up monster on both fields."
     },
     {
       "id": "sleeping_beauty",
