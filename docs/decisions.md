@@ -184,6 +184,14 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-030`
+
+**The Thầy trò thỉnh kinh deck keeps its list: 4 wins in 11 games after the change.** Raised 2026-12-05 by the owner ("deck thỉnh kinh có đang ổn ko"); closed 2026-12-08 in a todo audit.
+
+- **Step 1 (owner, 2026-12-05):** −2 Flowing Sand River, −1 Golden Headband; +2 Slime, +1 Battle Mage. No-cost bodies 6 → 9. Before it: 1 win in 7 (mixed pilots).
+- **Step 2, measured from `agent/lessons/games.md`:** 11 games after the change, all piloted by Claude, 2026-12-06 to 2026-12-07: won 4 (vs `fairy_tale_palace`, `lac_hong_growth`, `knight`, `forest`), lost 7 (vs `fairy_tale_forest`, `lac_hong_growth`, `goblin`, `dragon`, `forest`, `lac_hong_swarm`, `lac_hong_crossbow`). 36%, at the plan's keep line (about 35%); 11 games is a small sample.
+- **Ruling:** list kept, no card changed. What the lessons keep naming (Heavenly Soldier and White Dragon Horse stuck in hand, Golden Headband dead against walls, a full field stranding non-sacrifice cards in g33) is in `docs/card-watchlist.md`; the thinner rebuild and the next measurement belong to `CRD-035` (`RUL-033`).
+
 ## `AGT-024`
 
 **The review edits its lessons line by line; a whole-file rewrite no longer drops details.** Raised and decided 2026-12-08 by the owner ("vấn đề bị cắt bài học có cách nào giải quyết ko", then "làm cách 3 luôn").
