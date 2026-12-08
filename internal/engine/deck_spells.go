@@ -215,8 +215,8 @@ func (g *Game) millTop(p PlayerID, n int) int {
 func (a effectAPI) GraveToDeck(id string) error {
 	g := a.g
 	switch {
-	case a.hook != hookChoice || a.trigger != TriggerPerTurn:
-		return fmt.Errorf("%w: only allowed in on_choice of a per_turn decision", ErrBadDeckMove)
+	case a.hook != hookChoice || (a.trigger != TriggerPerTurn && a.trigger != TriggerCast):
+		return fmt.Errorf("%w: only allowed in on_choice of a per_turn or cast decision", ErrBadDeckMove)
 	case !validPlayer(a.owner):
 		return fmt.Errorf("%w: bad owner", ErrBadDeckMove)
 	case g.over:
@@ -234,6 +234,42 @@ func (a effectAPI) GraveToDeck(id string) error {
 	g.decks[a.owner] = d
 	g.emit(Event{Player: a.owner, Type: EvGraveToDeck, Card: &c})
 	g.emit(Event{Player: a.owner, Type: EvShuffle})
+	return nil
+}
+
+// GraveToHand takes the oldest card with id (the newest under ally_destroyed) out of the owner's
+// graveyard into a random hand position (EFX-092): a public grave_to_hand event whose hand_idx only
+// the owner keeps. The Dưới mộ marks stay aligned. No shuffle, no deck_lock check: the deck is untouched.
+func (a effectAPI) GraveToHand(id string) error {
+	g := a.g
+	switch {
+	case !(a.hook == hookChoice && SearchTrigger(a.trigger)) && a.trigger != TriggerAllyDestroyed:
+		return fmt.Errorf("%w: not allowed in this hook", ErrBadDeckMove)
+	case !validPlayer(a.owner):
+		return fmt.Errorf("%w: bad owner", ErrBadDeckMove)
+	case g.over:
+		return nil
+	}
+	match := func(c Card) bool { return c.ID == id && !c.Token && !c.Created }
+	pile := g.discard[a.owner]
+	i := slices.IndexFunc(pile, match)
+	if a.trigger == TriggerAllyDestroyed {
+		// The destroyed unit just joined the graveyard: it is the newest copy.
+		i = -1
+		for j := len(pile) - 1; j >= 0 && i < 0; j-- {
+			if match(pile[j]) {
+				i = j
+			}
+		}
+	}
+	if i < 0 {
+		return fmt.Errorf("%w: no card %q in the graveyard", ErrBadDeckMove, id)
+	}
+	c := pile[i]
+	g.discard[a.owner] = slices.Delete(pile, i, i+1)
+	g.dropGraveMark(a.owner, i)
+	handIdx := g.insertInHand(a.owner, c)
+	g.emit(Event{Player: a.owner, Type: EvGraveToHand, Card: &c, HandIdx: &handIdx})
 	return nil
 }
 

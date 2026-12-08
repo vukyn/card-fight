@@ -720,6 +720,7 @@ const (
 	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
 	EvSteal        EventType = "steal"         // an effect moved a random card from the opponent's hand to the owner's, shown to both (RUL-021)
 	EvGraveToDeck  EventType = "grave_to_deck" // an effect shuffled a monster from the player's graveyard into their deck (EFX-066); public
+	EvGraveToHand  EventType = "grave_to_hand" // an effect took a card from the player's graveyard into their hand (EFX-092); card public, hand_idx the owner's only
 	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
 	EvReveal       EventType = "reveal"        // an effect revealed one of the player's top deck cards to both (EFX-055); Detail its position, 0 = top
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand, or into its owner's deck (Detail "deck", followed by a shuffle); a token vanishes (Detail "token"); Slot the slot it left

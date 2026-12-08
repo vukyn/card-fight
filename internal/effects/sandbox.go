@@ -633,7 +633,7 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 			match = filterArg(L, "grave_cards", t)
 		}
 		out := L.NewTable()
-		for _, c := range api.GraveCards(match) {
+		for _, c := range api.GraveCards("", match) {
 			card := L.NewTable()
 			card.RawSetString("id", lua.LString(c.ID))
 			card.RawSetString("name", lua.LString(c.Name))

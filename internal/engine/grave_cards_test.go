@@ -25,15 +25,15 @@ func TestGraveCardsOwnMatchingMonsters(t *testing.T) {
 	g.discard[1] = []Card{{ID: "foe", Name: "Foe", Faction: "dragon"}}
 	for _, hook := range []hookKind{hookCast, hookCastGate, hookOptions, hookField} {
 		a := effectAPI{g: g, hook: hook, owner: 0}
-		if got := graveIDs(a.GraveCards(Presence{Faction: "dragon"})); !slices.Equal(got, []string{"egg", "whelp"}) {
+		if got := graveIDs(a.GraveCards("", Presence{Faction: "dragon"})); !slices.Equal(got, []string{"egg", "whelp"}) {
 			t.Fatalf("hook %d: grave_cards %v, want [egg whelp]", hook, got)
 		}
 	}
 	a := effectAPI{g: g, hook: hookCast, owner: 1}
-	if got := graveIDs(a.GraveCards(Presence{Faction: "dragon"})); !slices.Equal(got, []string{"foe"}) {
+	if got := graveIDs(a.GraveCards("", Presence{Faction: "dragon"})); !slices.Equal(got, []string{"foe"}) {
 		t.Fatalf("seat 1: %v, want [foe]", got)
 	}
-	if got := a.GraveCards(Presence{Name: "Egg"}); len(got) != 0 {
+	if got := a.GraveCards("", Presence{Name: "Egg"}); len(got) != 0 {
 		t.Fatalf("seat 1 sees seat 0's grave: %v", got)
 	}
 }
