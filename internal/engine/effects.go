@@ -637,6 +637,32 @@ type TrapResult struct {
 	Summon string
 }
 
+// ThirdSummonResult is what a third-summon link (EFX-078) returns, applied by the engine when the
+// link resolves, in this order: SacrificeBoard (EFX-079) sacrifices every unit on both fields;
+// SummonSelf (a hand card only) Special Summons the card from its owner's graveyard; OppToken (a
+// hand card only) puts one token of that id on the opponent's field, OppTokenCard being that token
+// as the effects layer built it (its ID must equal OppToken). DestroySummoned (a trap only)
+// destroys every unit the turn player controls that was summoned this turn. A key on the wrong
+// kind of card refuses the whole result: nothing applies (the effects layer reports it as a script
+// error).
+type ThirdSummonResult struct {
+	SacrificeBoard, SummonSelf, DestroySummoned bool
+	OppToken                                    string
+	OppTokenCard                                Card
+}
+
+// ThirdSummonEffects is implemented by an Effects that runs the cards answering the third-summon
+// window (EFX-078): a hand card with from_hand and a set trap with opp_third_summon. The engine
+// type-asserts it; without it the window never opens.
+type ThirdSummonEffects interface {
+	// CanTriggerThirdSummon reports whether the owner's hand card or face-down trap may answer the
+	// window. It must not change the game.
+	CanTriggerThirdSummon(api EffectAPI, owner PlayerID, c Card, ev LinkInfo) bool
+	// OnTriggerThirdSummon runs when the card's link resolves and returns what it does. It must
+	// not change the game: the engine applies the result. An error applies nothing.
+	OnTriggerThirdSummon(api EffectAPI, owner PlayerID, c Card, ev LinkInfo) (ThirdSummonResult, error)
+}
+
 // SummonInfo is a Triệu hồi thường a summon trap may answer: the monster just placed (its
 // effective ATK included; a token never has a faction).
 type SummonInfo struct {

@@ -827,14 +827,16 @@ function TableHint({
 	} else if (decision && decision.decider !== view.you) {
 		hint = "deciding";
 		// A trap window names no card: whether Claude holds a trap at all stays hidden.
-		content = decision.window === "trap" || decision.window === "chain" || decision.window === "summon_source" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
+		content = decision.window === "trap" || decision.window === "chain" || decision.window === "third_summon" || decision.window === "summon_source" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
 	} else if (decision) {
 		hint = "decide";
 		strong = true;
 		content =
 			decision.window === "chain"
 				? "Phản hồi hiệu ứng: chọn trong hộp thoại"
-				: decision.window === "trap"
+				: decision.window === "third_summon"
+					? "Phản hồi Triệu hồi lá thứ 3: chọn trong hộp thoại"
+					: decision.window === "trap"
 					? `${decision.trigger === "opp_summon" ? "Phản hồi Triệu hồi thường" : decision.trigger === "ally_battle_destroyed" ? "Phản hồi quái bị phá" : "Phản hồi đòn tấn công"}: chọn trong hộp thoại`
 					: `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
 	} else if (!myMove) {

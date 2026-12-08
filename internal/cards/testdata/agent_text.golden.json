@@ -552,6 +552,17 @@
       "text": ""
     },
     {
+      "id": "falling_stars",
+      "name": "Falling Stars",
+      "effects": [
+        {
+          "trigger": "opp_third_summon",
+          "text": "destroy every monster your opponent summoned this turn."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "fiery_golden_eyes",
       "name": "Fiery Golden Eyes",
       "effects": [
@@ -1355,6 +1366,17 @@
       "text": ""
     },
     {
+      "id": "omen_comet",
+      "name": "Omen Comet",
+      "effects": [
+        {
+          "trigger": "from_hand",
+          "text": "during your opponent's turn, when they summon their third monster of the turn (Special Summons and tokens included): sacrifice every monster on both fields, then Special Summon this card to your field; your opponent gets 1 Star Shard."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "peach_of_immortality",
       "name": "Peach of Immortality",
       "effects": [
@@ -2146,6 +2168,12 @@
       "id": "opp_special_summon",
       "label": "When the Opponent Special Summons",
       "explain": "Continuous Spell: runs each time the opponent Special Summons a monster (any summon that is not a Normal Summon, tokens included), after that monster lands on the field.",
+      "conditions": []
+    },
+    {
+      "id": "opp_third_summon",
+      "label": "On Opponent's Third Summon",
+      "explain": "Trap: set face down on the field, triggers when the opponent summons their third monster of their turn (Normal Summons, Special Summons and tokens all count, 1 per monster). It opens once per turn, after that summon and every effect it set off have resolved. A trap cannot trigger in the turn it was set.",
       "conditions": []
     }
   ],

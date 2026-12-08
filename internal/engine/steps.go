@@ -146,6 +146,11 @@ func (g *Game) settle() {
 		if g.decision == nil && !g.over && (len(g.triggers) > 0 || len(g.pending) > 0) {
 			continue
 		}
+		// The third-summon window (EFX-078) opens once the summon and everything it set off have
+		// settled: no chain, decision, trigger or step left, and before a paused End phase goes on.
+		if g.decision == nil && g.openThirdSummon() {
+			return
+		}
 		if g.decision != nil || !g.resumeEnd() {
 			return
 		}

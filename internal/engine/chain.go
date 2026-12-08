@@ -33,11 +33,17 @@ type LinkCard struct {
 
 // LinkInfo is a chain link as an opp_effect trap reads it: what started it (Kind: "activate",
 // "cast", "trap" or "trigger"), its trigger id, its controller and its card. Only public data.
+//
+// Window is the window being answered: "chain" (RUL-030) or "third_summon" (EFX-078). In the
+// third-summon window there is no link: Controller is the turn player, Count their summon count
+// this turn, and Kind, Trigger and Card are empty.
 type LinkInfo struct {
 	Kind       string
 	Trigger    string
 	Controller PlayerID
 	Card       LinkCard
+	Window     string
+	Count      int
 }
 
 // ChainTrapResult is what a fired opp_effect trap does: Negate negates the link it answered;
@@ -101,7 +107,7 @@ func linkCardOf(c Card) LinkCard {
 
 // info is l as a chain trap reads it.
 func (l *link) info() LinkInfo {
-	return LinkInfo{Kind: string(l.kind), Trigger: l.trigger, Controller: l.controller, Card: linkCardOf(l.card)}
+	return LinkInfo{Kind: string(l.kind), Trigger: l.trigger, Controller: l.controller, Card: linkCardOf(l.card), Window: chainWindow}
 }
 
 // push adds l to the open chain. When the side opposite its controller holds a trap that can
@@ -189,6 +195,13 @@ func (g *Game) firableHandTraps(answerer PlayerID, top *link) []int {
 	}
 	he := g.effects.(HandTrapEffects)
 	info := top.info()
+	return g.handTrapOptions(answerer, func(api EffectAPI, c Card) bool { return he.CanTriggerHand(api, answerer, c, info) })
+}
+
+// handTrapOptions lists, in hand order, the indices of answerer's hand cards whose gate opens: a
+// non-token monster with a loaded from_hand effect, one per card id (the lowest index). The
+// caller checks the window's public facts first.
+func (g *Game) handTrapOptions(answerer PlayerID, gate func(api EffectAPI, c Card) bool) []int {
 	var idxs []int
 	seen := map[string]bool{}
 	for i, c := range g.hands[answerer] {
@@ -197,7 +210,7 @@ func (g *Game) firableHandTraps(answerer PlayerID, top *link) []int {
 		}
 		seen[c.ID] = true
 		api := effectAPI{g: g, hook: hookTrapGate, owner: answerer, card: c, slot: -1, trigger: TriggerFromHand}
-		if he.CanTriggerHand(api, answerer, c, info) {
+		if gate(api, c) {
 			idxs = append(idxs, i)
 		}
 	}

@@ -81,7 +81,7 @@ func matchID(r *http.Request) string {
 type noInput struct{}
 
 type playInput struct {
-	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:1:attack (hand card 0 into field slot 1, which is empty or freed by a sacrifice), cast:<hand> (cast a spell card from your hand), cast:<hand>:<slot> (cast an equip spell onto your monster in that slot), set:<hand> (set a trap card face down in your lowest free Spell/Trap slot), choose:trap:<slot> / choose:hand:<idx> / choose:skip (answer a trap window: an attack on you, or the opponent's normal summon; or a chain window, where choose:hand:<idx> answers with a From-hand card) or end_turn"`
+	ActionID string `json:"action_id" jsonschema:"id of a legal action, e.g. summon:0:1:attack (hand card 0 into field slot 1, which is empty or freed by a sacrifice), cast:<hand> (cast a spell card from your hand), cast:<hand>:<slot> (cast an equip spell onto your monster in that slot), set:<hand> (set a trap card face down in your lowest free Spell/Trap slot), choose:trap:<slot> / choose:hand:<idx> / choose:skip (answer a trap window: an attack on you, or the opponent's normal summon; or a chain or third-summon window, where choose:hand:<idx> answers with a From-hand card) or end_turn"`
 	Reason   string `json:"reason" jsonschema:"one sentence explaining why you chose this action"`
 	// Card guards a hand action (AGT-011): when set and the action has a hand index, play is
 	// refused unless that hand card has this id.

@@ -108,6 +108,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerOppEffect:           hookTrap,
 	cards.TriggerFromHand:            hookTrap,
 	cards.TriggerAllyBattleDestroyed: hookTrap,
+	cards.TriggerOppThirdSummon:      hookTrap,
 	cards.TriggerHeal:                hookHeal,
 	cards.TriggerEquipDestroyed:      hookEquipDestroyed,
 	cards.TriggerLeave:               hookLeave,
@@ -280,8 +281,8 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
 	}
-	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) && !slices.Contains(triggers, cards.TriggerFromHand) {
-		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed, cards.TriggerFromHand)
+	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) && !slices.Contains(triggers, cards.TriggerFromHand) && !slices.Contains(triggers, cards.TriggerOppThirdSummon) {
+		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed, cards.TriggerFromHand, cards.TriggerOppThirdSummon)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -778,9 +779,15 @@ func (r *Runner) CanTriggerHand(api engine.EffectAPI, owner engine.PlayerID, car
 
 // canTriggerLink runs the can_trigger gate of a card answering a chain link with trigger.
 func (r *Runner) canTriggerLink(trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	return r.gateLink(trigger, true, api, owner, card, ev)
+}
+
+// gateLink runs the can_trigger gate of a card answering a window with trigger; noHook is the
+// answer when the script defines no can_trigger.
+func (r *Runner) gateLink(trigger string, noHook bool, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
 	s, ok := r.script(card.ID)
 	if !ok {
-		return true
+		return noHook
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
@@ -796,7 +803,7 @@ func (r *Runner) canTriggerLink(trigger string, api engine.EffectAPI, owner engi
 		return nil
 	})
 	if errors.Is(err, errNoHook) {
-		return true
+		return noHook
 	}
 	if err != nil {
 		r.logLimitedErr(card, s, hookTrapGate, err)
@@ -841,8 +848,66 @@ func (r *Runner) onTriggerLink(trigger string, api engine.EffectAPI, owner engin
 	return res
 }
 
+// thirdSummonTrigger is the trigger a card answers the third-summon window with (EFX-078): a
+// trap's opp_third_summon, a hand monster's from_hand. card.Type decides, because the engine offers
+// the window only to traps (opp_third_summon) and monsters (from_hand).
+func thirdSummonTrigger(card engine.Card) string {
+	if card.Type == engine.CardTypeTrap {
+		return cards.TriggerOppThirdSummon
+	}
+	return cards.TriggerFromHand
+}
+
+// CanTriggerThirdSummon runs the can_trigger gate of a hand monster (from_hand) or a set
+// opp_third_summon trap for the third-summon window (EFX-078), with the same rules as
+// CanTriggerSummon, except that a from_hand card without can_trigger is closed: a hand card answers
+// this window only through an explicit gate, so the RUL-030 hand traps stay out of it. ctx.event is
+// { kind = "third_summon", count = n }.
+func (r *Runner) CanTriggerThirdSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	trigger := thirdSummonTrigger(card)
+	return r.gateLink(trigger, trigger == cards.TriggerOppThirdSummon, api, owner, card, ev)
+}
+
+// OnTriggerThirdSummon runs the on_trigger hook of a card answering the third-summon window once its
+// link resolves (EFX-078) and returns its result (thirdSummonResult): sacrifice_board on both
+// kinds, summon_self and opp_token on a hand monster, destroy_summoned on a trap. opp_token must be
+// a declared token id; the engine gets that token built from its data (printing following the
+// card's). A key the card's kind may not return, any other result, a script error or the deadline
+// is logged with the card id (rate-limited) and returned as the error: nothing applies. It is
+// read-only: the engine applies the result.
+func (r *Runner) OnTriggerThirdSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) (engine.ThirdSummonResult, error) {
+	s, ok := r.script(card.ID)
+	if !ok {
+		return engine.ThirdSummonResult{}, nil
+	}
+	trigger := thirdSummonTrigger(card)
+	var res engine.ThirdSummonResult
+	err := r.call(s, hookTrap, 1, func(L *lua.LState) []lua.LValue {
+		ctx := newCtx(L, r.lib(), hookTrap, trigger, api, owner, card)
+		setLinkEvent(L, ctx, ev)
+		return []lua.LValue{ctx}
+	}, func(L *lua.LState) error {
+		v, err := thirdSummonResult(L.Get(-1), trigger == cards.TriggerFromHand)
+		if err == nil && v.OppToken != "" {
+			def, known := r.tokens[v.OppToken]
+			if !known {
+				return fmt.Errorf("opp_token %q is not a declared token id", v.OppToken)
+			}
+			v.OppTokenCard = tokenCard(def, card.Printing)
+		}
+		res = v
+		return err
+	})
+	if err != nil {
+		r.logLimitedErr(card, s, hookTrap, err)
+		return engine.ThirdSummonResult{}, err
+	}
+	return res, nil
+}
+
 var _ engine.ChainTrapEffects = (*Runner)(nil)
 var _ engine.HandTrapEffects = (*Runner)(nil)
+var _ engine.ThirdSummonEffects = (*Runner)(nil)
 var _ engine.TrapEffects = (*Runner)(nil)
 var _ engine.SummonTrapEffects = (*Runner)(nil)
 var _ engine.SummonEffects = (*Runner)(nil)
