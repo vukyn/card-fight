@@ -123,6 +123,7 @@ type recAPI struct {
 	spellCards []engine.SpellRef // SpellCards' answer
 	graveCards []engine.Card     // GraveCards' answer
 	graveMatch []engine.Presence // the filter per GraveCards call
+	graveKind  []string          // the kind per GraveCards call
 	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
 	merged     []string          // "<top>:<material>" per Merge call
 	recalled   []string          // "<player>:<slot>:<to>" per Recall call
@@ -261,7 +262,8 @@ func (a *recAPI) Discard(id string) error {
 }
 
 func (a *recAPI) SpellCards() []engine.SpellRef { return a.spellCards }
-func (a *recAPI) GraveCards(_ string, match engine.Presence) []engine.Card {
+func (a *recAPI) GraveCards(kind string, match engine.Presence) []engine.Card {
+	a.graveKind = append(a.graveKind, kind)
 	a.graveMatch = append(a.graveMatch, match)
 	return a.graveCards
 }

@@ -457,7 +457,7 @@ func (r *Runner) OnTurnEnd(api engine.EffectAPI, owner engine.PlayerID, card eng
 // OnAllyDestroyed runs a continuous spell's on_ally_destroyed (Khi quái của bạn bị phá, EFX-069,
 // Lua API v56) when a unit on its owner's field was destroyed. Its ctx is on_turn_end's on the zone
 // (draw, summon_token, add_counter on the zone, heal, damage, getters; no offer), plus
-// ctx.event.destroyed = {slot, id, name, faction} and ctx.retire().
+// ctx.event.destroyed = {slot, id, name, faction, owner} and ctx.retire().
 func (r *Runner) OnAllyDestroyed(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, _ int, destroyed engine.AttackSide) {
 	s, ok := r.script(card.ID)
 	if !ok {
@@ -466,7 +466,9 @@ func (r *Runner) OnAllyDestroyed(api engine.EffectAPI, owner engine.PlayerID, ca
 	r.logErr(card, s, hookAllyDestroyed, r.call(s, hookAllyDestroyed, 0, func(L *lua.LState) []lua.LValue {
 		ctx := newCtx(L, r.lib(), hookTurnEnd, cards.TriggerAllyDestroyed, api, owner, card)
 		e := L.NewTable()
-		e.RawSetString("destroyed", attackSideTable(L, destroyed, false))
+		side := attackSideTable(L, destroyed, false)
+		side.RawSetString("owner", lua.LNumber(destroyed.Owner))
+		e.RawSetString("destroyed", side)
 		ctx.RawSetString("event", e)
 		return []lua.LValue{ctx}
 	}, nil))
