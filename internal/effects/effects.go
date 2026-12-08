@@ -779,9 +779,15 @@ func (r *Runner) CanTriggerHand(api engine.EffectAPI, owner engine.PlayerID, car
 
 // canTriggerLink runs the can_trigger gate of a card answering a chain link with trigger.
 func (r *Runner) canTriggerLink(trigger string, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	return r.gateLink(trigger, true, api, owner, card, ev)
+}
+
+// gateLink runs the can_trigger gate of a card answering a window with trigger; noHook is the
+// answer when the script defines no can_trigger.
+func (r *Runner) gateLink(trigger string, noHook bool, api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
 	s, ok := r.script(card.ID)
 	if !ok {
-		return true
+		return noHook
 	}
 	open := false
 	err := r.call(s, hookTrapGate, 1, func(L *lua.LState) []lua.LValue {
@@ -797,7 +803,7 @@ func (r *Runner) canTriggerLink(trigger string, api engine.EffectAPI, owner engi
 		return nil
 	})
 	if errors.Is(err, errNoHook) {
-		return true
+		return noHook
 	}
 	if err != nil {
 		r.logLimitedErr(card, s, hookTrapGate, err)
@@ -843,7 +849,8 @@ func (r *Runner) onTriggerLink(trigger string, api engine.EffectAPI, owner engin
 }
 
 // thirdSummonTrigger is the trigger a card answers the third-summon window with (EFX-078): a
-// trap's opp_third_summon, a hand monster's from_hand.
+// trap's opp_third_summon, a hand monster's from_hand. card.Type decides, because the engine offers
+// the window only to traps (opp_third_summon) and monsters (from_hand).
 func thirdSummonTrigger(card engine.Card) string {
 	if card.Type == engine.CardTypeTrap {
 		return cards.TriggerOppThirdSummon
@@ -851,11 +858,14 @@ func thirdSummonTrigger(card engine.Card) string {
 	return cards.TriggerFromHand
 }
 
-// CanTriggerThirdSummon runs the optional can_trigger gate of a hand monster (from_hand) or a set
+// CanTriggerThirdSummon runs the can_trigger gate of a hand monster (from_hand) or a set
 // opp_third_summon trap for the third-summon window (EFX-078), with the same rules as
-// CanTriggerSummon. ctx.event is { kind = "third_summon", count = n }.
+// CanTriggerSummon, except that a from_hand card without can_trigger is closed: a hand card answers
+// this window only through an explicit gate, so the RUL-030 hand traps stay out of it. ctx.event is
+// { kind = "third_summon", count = n }.
 func (r *Runner) CanTriggerThirdSummon(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
-	return r.canTriggerLink(thirdSummonTrigger(card), api, owner, card, ev)
+	trigger := thirdSummonTrigger(card)
+	return r.gateLink(trigger, trigger == cards.TriggerOppThirdSummon, api, owner, card, ev)
 }
 
 // OnTriggerThirdSummon runs the on_trigger hook of a card answering the third-summon window once its

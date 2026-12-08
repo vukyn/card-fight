@@ -162,3 +162,46 @@ func TestV68GateErrorClosed(t *testing.T) {
 }
 
 var _ engine.ThirdSummonEffects = (*Runner)(nil)
+
+// TestV68HandNoGateClosed: a from_hand card without can_trigger stays out of the third-summon window
+// (closed, nothing logged) and keeps its open gate in the chain window; a trap without one is open.
+func TestV68HandNoGateClosed(t *testing.T) {
+	r, l := loadTrap(t, `function on_trigger(ctx) return {} end`, cards.TriggerFromHand)
+	if r.CanTriggerThirdSummon(&recAPI{}, 0, handProbe, thirdSummonLink) || l.text() != "" {
+		t.Fatalf("hand card without a gate opens the window: log %q", l.text())
+	}
+	if !r.CanTriggerHand(&recAPI{}, 0, handProbe, chainLink) {
+		t.Fatal("chain gate closed")
+	}
+	r, l = loadTrap(t, `function on_trigger(ctx) return {} end`, cards.TriggerOppThirdSummon)
+	if !r.CanTriggerThirdSummon(&recAPI{}, 0, thirdSummonTrap, thirdSummonLink) || l.text() != "" {
+		t.Fatalf("trap without a gate closed: log %q", l.text())
+	}
+}
+
+// TestV68ShippedHandTrapsStayOut: the RUL-030 hand traps never answer the third-summon window, on
+// either player's turn, without a script error; their chain gates are unchanged.
+func TestV68ShippedHandTrapsStayOut(t *testing.T) {
+	pool, r := loadReal(t)
+	l := &logs{}
+	r.logf = l.logf
+	for _, id := range []string{"hush_crow", "night_owl", "moth_spirit"} {
+		for _, current := range []engine.PlayerID{0, 1} {
+			if r.CanTriggerThirdSummon(&recAPI{current: current}, 0, pool[id], thirdSummonLink) {
+				t.Errorf("%s (current %d) answers the third-summon window", id, current)
+			}
+		}
+	}
+	if l.text() != "" {
+		t.Fatalf("script errors: %q", l.text())
+	}
+	spell := engine.LinkInfo{Kind: "cast", Trigger: "cast", Controller: 1, Card: engine.LinkCard{ID: "s", Name: "S", Type: "spell"}, Window: engine.ChainWindow}
+	for id, open := range map[string]bool{"hush_crow": true, "night_owl": true, "moth_spirit": true} {
+		if got := r.CanTriggerHand(&recAPI{current: 1}, 0, pool[id], spell); got != open {
+			t.Errorf("%s chain gate %v, want %v", id, got, open)
+		}
+	}
+	if l.text() != "" {
+		t.Fatalf("script errors: %q", l.text())
+	}
+}
