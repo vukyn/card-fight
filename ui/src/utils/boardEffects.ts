@@ -23,7 +23,7 @@ export type BoardEffect =
 	 * `card` is set only for your own draw; the opponent's stays face down. A searched card (EFX-055) is a draw
 	 * face up for both, and `handIdx` is where it was inserted in the hand, sent only to its owner (absent: the end).
 	 */
-	| { kind: "draw"; owner: EffectOwner; card?: Card; handIdx?: number }
+	| { kind: "draw"; owner: EffectOwner; card?: Card; handIdx?: number; from?: "grave" }
 	/**
 	 * A card summoned from its owner's hand into the field slot `to`. `handIdx` / `handCount`
 	 * (its place in your hand before the summon) are set only for your own summon.
@@ -155,8 +155,8 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx });
 				break;
 			case "grave_to_hand":
-				// A graveyard card taken into the hand (EFX-092) arrives like a searched one: public card, `hand_idx` for its owner only.
-				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx });
+				// A graveyard card taken into the hand (EFX-092) arrives like a searched one (public card, `hand_idx` for its owner only), but leaves the graveyard pile.
+				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx, from: "grave" });
 				break;
 			case "grave_to_deck":
 				if (entry.card) effects.push({ kind: "graveToDeck", owner, card: entry.card });

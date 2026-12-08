@@ -631,9 +631,11 @@ describe("handArrivals", () => {
 			before,
 		};
 		expect(boardEffects(step, 0)).toEqual([
-			{ kind: "draw", owner: "opponent", card: card("archer"), handIdx: undefined },
-			{ kind: "draw", owner: "me", card: card("slime"), handIdx: 1 },
+			{ kind: "draw", owner: "opponent", card: card("archer"), handIdx: undefined, from: "grave" },
+			{ kind: "draw", owner: "me", card: card("slime"), handIdx: 1, from: "grave" },
 		]);
+		// still a hand arrival
+		expect(handArrivals([{ kind: "draw", owner: "me", card: card("slime"), handIdx: 1, from: "grave" }], 3)).toEqual([{ idx: 1, delay: 0 }]);
 	});
 
 	it("leaves the cards already in your hand alone", () => {

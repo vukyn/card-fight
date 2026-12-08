@@ -104,7 +104,7 @@ function place(effects: BoardEffect[], root: Element, handLength: number): Place
 				break;
 			}
 			case "draw": {
-				const from = rect(ANCHOR.pile(effect.owner, "deck"));
+				const from = rect(ANCHOR.pile(effect.owner, effect.from === "grave" ? "discard" : "deck"));
 				const to = (effect.card ? handTarget(effect) : undefined) ?? rect(ANCHOR.hand(effect.owner));
 				if (from && to) placed.push({ kind: "draw", owner: effect.owner, from, to, card: effect.card, delay: draws++ * DRAW_STAGGER_MS });
 				break;
