@@ -175,6 +175,21 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v69 (EFX-078, EFX-079): v68 plus the trap trigger opp_third_summon (Khi đối thủ Triệu hồi
+// lá thứ 3): a set trap answering the third-summon window, which opens for the non-turn player once
+// per turn when the turn player lands their third unit of the turn. A from_hand monster answers the
+// same window with its own hooks. In that window can_trigger (optional, read-only) and on_trigger
+// (required, read-only) run with ctx.trigger "opp_third_summon" (trap) or "from_hand" (hand) and
+// ctx.event = { kind = "third_summon", count = n } (n the turn player's summon count, no link); the
+// RUL-030 chain-window event gains kind = "chain", nothing else in it changes. on_trigger returns
+// engine-applied keys: sacrifice_board = true (both kinds: every unit on both fields is sacrificed,
+// owner's first), summon_self = true and opp_token = "<token id>" (hand only: the card from its
+// owner's graveyard to its owner's field; one declared token on the opponent's field), or
+// destroy_summoned = true (trap only: every unit the turn player controls summoned this turn is
+// destroyed). A key of the other kind, an unknown token id, an unknown key or a wrong type is a
+// script error for that effect, logged with the card id: nothing applies. The four keys are errors
+// in a chain-window result.
+
 // Lua API v68 (EFX-089): v67 with ctx.damage and ctx.lose_hp returning the total HP the victim lost,
 // every Nightmare Room extra that followed the base included (0 when a ward stopped the base).
 
@@ -2195,10 +2210,18 @@ func intArray(v lua.LValue) ([]int, bool) {
 	return out, valid
 }
 
-// setLinkEvent puts the chain link being answered on ctx.event: { link = {kind, trigger,
-// controller, card = {id, name, type, faction}} }. Public data only; the table is fresh per call
-// (RUL-018).
+// setLinkEvent puts the chain link being answered on ctx.event: { kind = "chain", link = {kind,
+// trigger, controller, card = {id, name, type, faction}} }. In the third-summon window (EFX-078)
+// there is no link: { kind = "third_summon", count = n }. Public data only; the table is fresh per
+// call (RUL-018).
 func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
+	if ev.Window == engine.ThirdSummonWindow {
+		e := L.NewTable()
+		e.RawSetString("kind", lua.LString(engine.ThirdSummonWindow))
+		e.RawSetString("count", lua.LNumber(ev.Count))
+		ctx.RawSetString("event", e)
+		return
+	}
 	card := L.NewTable()
 	card.RawSetString("id", lua.LString(ev.Card.ID))
 	card.RawSetString("name", lua.LString(ev.Card.Name))
@@ -2210,8 +2233,51 @@ func setLinkEvent(L *lua.LState, ctx *lua.LTable, ev engine.LinkInfo) {
 	link.RawSetString("controller", lua.LNumber(ev.Controller))
 	link.RawSetString("card", card)
 	e := L.NewTable()
+	e.RawSetString("kind", lua.LString(engine.ChainWindow))
 	e.RawSetString("link", link)
 	ctx.RawSetString("event", e)
+}
+
+// thirdSummonResult reads what a card answering the third-summon window returned (EFX-078): a
+// table of sacrifice_board = true, then for a hand monster (hand) summon_self = true and
+// opp_token = "<id>" (a string; the caller checks the id), for a trap destroy_summoned = true; any
+// mix of the card's own keys, or an empty table. Anything else (a key of the other kind, an unknown
+// key, a wrong type, false) is an error.
+func thirdSummonResult(v lua.LValue, hand bool) (engine.ThirdSummonResult, error) {
+	shape := `{ sacrifice_board = true }, { destroy_summoned = true }, a mix or {}`
+	if hand {
+		shape = `{ sacrifice_board = true }, { summon_self = true }, { opp_token = "<token id>" }, a mix or {}`
+	}
+	bad := fmt.Errorf("must return %s, got %s", shape, v.String())
+	t, ok := v.(*lua.LTable)
+	if !ok {
+		return engine.ThirdSummonResult{}, bad
+	}
+	var res engine.ThirdSummonResult
+	valid := true
+	t.ForEach(func(k, val lua.LValue) {
+		switch k {
+		case lua.LString("sacrifice_board"):
+			res.SacrificeBoard = val == lua.LTrue
+			valid = valid && res.SacrificeBoard
+		case lua.LString("summon_self"):
+			res.SummonSelf = val == lua.LTrue
+			valid = valid && hand && res.SummonSelf
+		case lua.LString("opp_token"):
+			id, isStr := val.(lua.LString)
+			res.OppToken = string(id)
+			valid = valid && hand && isStr && id != ""
+		case lua.LString("destroy_summoned"):
+			res.DestroySummoned = val == lua.LTrue
+			valid = valid && !hand && res.DestroySummoned
+		default:
+			valid = false
+		}
+	})
+	if !valid {
+		return engine.ThirdSummonResult{}, bad
+	}
+	return res, nil
 }
 
 // chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is

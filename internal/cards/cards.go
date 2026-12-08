@@ -148,6 +148,8 @@ const (
 	TriggerAllyDestroyed = engine.TriggerAllyDestroyed
 	// TriggerOppSpecialSummon: Khi đối thủ Triệu hồi ĐB, continuous spells only (EFX-082).
 	TriggerOppSpecialSummon = engine.TriggerOppSpecialSummon
+	// TriggerOppThirdSummon: Khi đối thủ Triệu hồi lá thứ 3, the effect of a trap set face down, run when it answers the third-summon window (EFX-078). Traps only.
+	TriggerOppThirdSummon = engine.TriggerOppThirdSummon
 	// TriggerLeave: runs when the monster leaves the field by any path (RUL-021). Monsters only.
 	TriggerLeave = engine.TriggerLeave
 	// TriggerHeal: runs whenever the owner heals while the monster is on the field. Monsters only.
@@ -159,7 +161,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave, TriggerControllerTurnStart, TriggerFromHand, TriggerOppSpecialSummon}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave, TriggerControllerTurnStart, TriggerFromHand, TriggerOppSpecialSummon, TriggerOppThirdSummon}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -624,7 +626,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if trap {
 				card.Type = engine.CardTypeTrap
 				if c.Effects == nil || !(len(c.Effects.List) == 1 || isWardPair(c.Effects.List)) {
-					return nil, nil, nil, fmt.Errorf("%s: card %q is a trap and needs effects with exactly one %s, %s, %s or %s effect (or the pair %s + %s)", f, c.ID, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed, TriggerAttacked, TriggerOppEffect)
+					return nil, nil, nil, fmt.Errorf("%s: card %q is a trap and needs effects with exactly one %s, %s, %s, %s or %s effect (or the pair %s + %s)", f, c.ID, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed, TriggerOppThirdSummon, TriggerAttacked, TriggerOppEffect)
 				}
 			}
 			var effectsMeta *EffectsMeta
@@ -684,8 +686,8 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					} else if !equip && (e.Trigger == TriggerCast) != spell {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for spells only, and a spell lists only it", f, c.ID, e.Trigger)
 					}
-					if (e.Trigger == TriggerAttacked || e.Trigger == TriggerOppSummon || e.Trigger == TriggerOppEffect || e.Trigger == TriggerAllyBattleDestroyed) != trap {
-						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for traps only, and a trap lists only %s, %s, %s or %s", f, c.ID, e.Trigger, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed)
+					if (e.Trigger == TriggerAttacked || e.Trigger == TriggerOppSummon || e.Trigger == TriggerOppEffect || e.Trigger == TriggerAllyBattleDestroyed || e.Trigger == TriggerOppThirdSummon) != trap {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for traps only, and a trap lists only %s, %s, %s, %s or %s", f, c.ID, e.Trigger, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed, TriggerOppThirdSummon)
 					}
 					if slices.Contains(effectsMeta.Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q lists effect trigger %q twice", f, c.ID, e.Trigger)
