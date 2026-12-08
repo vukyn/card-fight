@@ -240,10 +240,11 @@ func (a effectAPI) GraveToDeck(id string) error {
 // GraveToHand takes the oldest card with id (the newest under ally_destroyed) out of the owner's
 // graveyard into a random hand position (EFX-092): a public grave_to_hand event whose hand_idx only
 // the owner keeps. The Dưới mộ marks stay aligned. No shuffle, no deck_lock check: the deck is untouched.
+// Allowed in on_choice of the search triggers, in an instant's on_cast and in on_ally_destroyed.
 func (a effectAPI) GraveToHand(id string) error {
 	g := a.g
 	switch {
-	case !(a.hook == hookChoice && SearchTrigger(a.trigger)) && a.trigger != TriggerAllyDestroyed:
+	case !(a.hook == hookChoice && SearchTrigger(a.trigger)) && a.hook != hookCast && a.trigger != TriggerAllyDestroyed:
 		return fmt.Errorf("%w: not allowed in this hook", ErrBadDeckMove)
 	case !validPlayer(a.owner):
 		return fmt.Errorf("%w: bad owner", ErrBadDeckMove)

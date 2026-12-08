@@ -60,9 +60,15 @@ func TestGraveToHandHooks(t *testing.T) {
 	if err := hookChoiceAPI(graveGame(t), TriggerAttack).GraveToHand("a"); !errors.Is(err, ErrBadDeckMove) {
 		t.Fatalf("attack: %v", err)
 	}
-	cast := effectAPI{g: graveGame(t), hook: hookCast, owner: 0, slot: -1, trigger: TriggerCast}
-	if err := cast.GraveToHand("a"); !errors.Is(err, ErrBadDeckMove) {
-		t.Fatalf("hookCast: %v", err)
+	// An instant's on_cast may take a card with no step (Turtle Claw).
+	g = graveGame(t)
+	cast := effectAPI{g: g, hook: hookCast, owner: 0, slot: -1, trigger: TriggerCast}
+	if err := cast.GraveToHand("a"); err != nil || len(g.hands[0]) != 1 || g.hands[0][0].ID != "a" {
+		t.Fatalf("hookCast: %v hand %+v", err, g.hands[0])
+	}
+	field := effectAPI{g: graveGame(t), hook: hookField, owner: 0, slot: -1, trigger: TriggerOnField}
+	if err := field.GraveToHand("a"); !errors.Is(err, ErrBadDeckMove) {
+		t.Fatalf("hookField: %v", err)
 	}
 }
 
@@ -128,15 +134,44 @@ func TestGraveCardsKind(t *testing.T) {
 		return out
 	}
 	for kind, want := range map[string][]string{
-		"":        {"a", "b", "tok"},
-		"monster": {"a", "b", "tok"},
+		"":        {"a", "b", "a", "tok"},
+		"monster": {"a", "b", "a", "tok"},
 		"spell":   {"bolt"},
 		"trap":    {"trp"},
-		"card":    {"a", "bolt", "b", "trp"},
+		"card":    {"a", "bolt", "b", "a", "trp"},
 		"bogus":   nil,
 	} {
 		if got := ids(kind); !slices.Equal(got, want) {
 			t.Errorf("kind %q: %v want %v", kind, got, want)
+		}
+	}
+}
+
+// A filter with a kind other than monster tests that kind's cards (EFX-092: Turtle Claw finds the
+// Divine Crossbow by name); kind monster keeps Presence.Matches.
+func TestGraveCardsKindWithFilter(t *testing.T) {
+	g := graveGame(t)
+	crossbow := Card{ID: "divine_crossbow", Name: "Divine Crossbow", Type: CardTypeSpell, Spell: SpellContinuous, Faction: "lac_hong"}
+	g.discard[0] = append(g.discard[0], crossbow, Card{ID: "trp", Name: "Lac Trap", Type: CardTypeTrap, Faction: "lac_hong"},
+		Card{ID: "tok", Name: "Lac Tok", Token: true, Faction: "lac_hong"})
+	a := effectAPI{g: g, hook: hookCastGate, owner: 0, slot: -1}
+	cases := []struct {
+		kind  string
+		match Presence
+		want  []string
+	}{
+		{"spell", Presence{Name: "Divine Crossbow"}, []string{"divine_crossbow"}},
+		{"spell", Presence{Faction: "lac_hong"}, []string{"divine_crossbow"}},
+		{"spell", Presence{Contains: "Bo"}, []string{"bolt"}},
+		{"trap", Presence{Contains: "Lac"}, []string{"trp"}},
+		{"card", Presence{Faction: "lac_hong"}, []string{"a", "b", "a", "divine_crossbow", "trp"}},
+		{"monster", Presence{Faction: "lac_hong"}, []string{"a", "b", "a"}},
+		{"", Presence{Name: "Divine Crossbow"}, nil},
+		{"monster", Presence{Contains: "Lac"}, []string{"tok"}},
+	}
+	for _, c := range cases {
+		if got := graveIDs(a.GraveCards(c.kind, c.match)); !slices.Equal(got, c.want) {
+			t.Errorf("kind %q %+v: %v, want %v", c.kind, c.match, got, c.want)
 		}
 	}
 }

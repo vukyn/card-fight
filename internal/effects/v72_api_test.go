@@ -34,12 +34,23 @@ func TestV72GraveToHandInChoice(t *testing.T) {
 	}
 }
 
-func TestV72GraveToHandRefused(t *testing.T) {
+// An instant's on_cast may take a card with no step (Turtle Claw takes the Divine Crossbow).
+func TestV72GraveToHandInCast(t *testing.T) {
 	r, l := loadTriggers(t, "function on_cast(ctx) ctx.grave_to_hand(\"c\") end\n", cards.TriggerCast)
 	api := &recAPI{}
 	r.OnCast(api, 0, probeAs(cards.TriggerCast))
-	if len(api.toHand) != 0 || !strings.Contains(l.text(), "grave_to_hand is only allowed") || !strings.Contains(l.text(), "on_choice") || !strings.Contains(l.text(), "on_ally_destroyed") {
+	if !slices.Equal(api.toHand, []string{"c"}) || l.text() != "" {
 		t.Fatalf("on_cast: moved %v log %q", api.toHand, l.text())
+	}
+}
+
+func TestV72GraveToHandRefused(t *testing.T) {
+	r, l := loadTriggers(t, "function on_destroyed(ctx) ctx.grave_to_hand(\"c\") end\n", cards.TriggerDestroyed)
+	api := &recAPI{}
+	r.OnDestroyed(api, 0, probeAs(cards.TriggerDestroyed))
+	if len(api.toHand) != 0 || !strings.Contains(l.text(), "grave_to_hand is only allowed") || !strings.Contains(l.text(), "on_choice") ||
+		!strings.Contains(l.text(), "on_cast") || !strings.Contains(l.text(), "on_ally_destroyed") {
+		t.Fatalf("on_destroyed: moved %v log %q", api.toHand, l.text())
 	}
 	for _, call := range []string{`ctx.grave_to_hand()`, `ctx.grave_to_hand("")`, `ctx.grave_to_hand(3)`} {
 		api, log := runChoice(t, cards.TriggerCast, call)
@@ -86,5 +97,22 @@ end`, cards.TriggerAllyDestroyed)
 	r.OnAllyDestroyed(api, 0, probe, 1, engine.AttackSide{Slot: 2, ID: "wk", Name: "W", Faction: "tay_du", Owner: 1})
 	if l.text() != "" || !slices.Equal(api.toHand, []string{"wk"}) {
 		t.Fatalf("moved %v log %q", api.toHand, l.text())
+	}
+}
+
+// Each grave_cards entry folds the copies of one id into a count (Gleaning's gate counts copies).
+func TestV72GraveCardsCount(t *testing.T) {
+	r, l := loadTriggers(t, `
+function on_activate(ctx)
+  local list = ctx.grave_cards{}
+  assert(#list == 2, "entries " .. #list)
+  assert(list[1].id == "a" and list[1].count == 2, "a count " .. tostring(list[1].count))
+  assert(list[2].id == "b" and list[2].count == 1, "b count " .. tostring(list[2].count))
+  ctx.draw(ctx.owner, 1)
+end`, cards.TriggerPerTurn)
+	api := &recAPI{graveCards: []engine.Card{{ID: "a", Name: "A"}, {ID: "b", Name: "B"}, {ID: "a", Name: "A"}}}
+	r.OnActivate(api, 0, probeAs(cards.TriggerPerTurn), cards.TriggerPerTurn)
+	if l.text() != "" || len(api.calls) != 1 {
+		t.Fatalf("calls %v log %q", api.calls, l.text())
 	}
 }

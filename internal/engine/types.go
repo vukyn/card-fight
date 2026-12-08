@@ -345,6 +345,18 @@ func (pr Presence) Matches(c Card) bool {
 	return pr.Contains != "" && strings.Contains(c.Name, pr.Contains)
 }
 
+// matchesAny is Matches without the monster-only rule (EFX-092: grave_cards with a kind other than
+// monster): name equality, faction (never a token) or contains, on a card of any type.
+func (pr Presence) matchesAny(c Card) bool {
+	if pr.Name != "" {
+		return c.Name == pr.Name
+	}
+	if pr.Faction != "" {
+		return !c.Token && c.Faction == pr.Faction
+	}
+	return pr.Contains != "" && strings.Contains(c.Name, pr.Contains)
+}
+
 // AuraTarget picks the units a Trên sân grant reaches (EFX-056). Token true matches tokens only;
 // Names matches a card whose name equals any entry, tokens included; otherwise the embedded
 // Presence (Name, Faction) decides, and tokens never match a faction.

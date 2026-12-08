@@ -116,12 +116,13 @@ type EffectAPI interface {
 	// SpellCards lists the Phép/Bẫy and environment cards on both fields, public and read-only,
 	// in every hook: player 0 then 1, zones "0", "1", "2", then "env". The slice is a fresh copy.
 	SpellCards() []SpellRef
-	// GraveCards lists the cards of kind in the owner's own graveyard that match: the first card of
-	// each distinct id, oldest first. kind "" or "monster" lists monsters (Presence.Matches, so never
-	// a spell or trap); "spell" and "trap" list that card type; "card" lists everything but tokens
-	// and created cards. The zero Presence matches every card of the kind; a non-zero one still
-	// names monsters only. An unknown kind lists nothing. The graveyard is public, so it answers in
-	// every hook (EFX-049, EFX-092). The slice is a fresh copy.
+	// GraveCards lists the cards of kind in the owner's own graveyard that match, every copy, oldest
+	// first (the sandbox folds copies into one entry with a count). kind "" or "monster" lists
+	// monsters (Presence.Matches); "spell" and "trap" list that card type; "card" lists everything but
+	// tokens and created cards. The zero Presence matches every card of the kind; a non-zero one
+	// applies its name, contains or faction test to cards of that kind. An unknown kind lists
+	// nothing. The graveyard is public, so it answers in every hook (EFX-049, EFX-092). The slice is a
+	// fresh copy.
 	GraveCards(kind string, match Presence) []Card
 	// Phase is the game's current phase. Read-only, answers in every hook (v32).
 	Phase() Phase
@@ -923,14 +924,18 @@ func (a effectAPI) GraveCards(kind string, match Presence) []Card {
 	default:
 		return nil
 	}
-	// The zero Presence means every card of the kind (v32); Presence.Matches itself stays strict.
+	// The zero Presence means every card of the kind (v32). For monsters a filter is Presence.Matches
+	// itself; for the other kinds the same name / contains / faction test runs on that kind's cards.
 	all := match == Presence{}
+	monsters := kind == "" || kind == "monster"
 	var out []Card
 	for _, c := range a.g.discard[a.owner] {
-		if all && !kindOK(c) {
+		switch {
+		case all && !kindOK(c):
 			continue
-		}
-		if !all && !match.Matches(c) || slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
+		case !all && monsters && !match.Matches(c):
+			continue
+		case !all && !monsters && (!kindOK(c) || !match.matchesAny(c)):
 			continue
 		}
 		out = append(out, c)

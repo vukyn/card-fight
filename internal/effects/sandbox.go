@@ -178,10 +178,11 @@ import (
 // Lua API v72 (EFX-092): v71 plus ctx.grave_to_hand(id): an own graveyard card (any non-token, non-Created
 // kind; the oldest copy, the newest in on_ally_destroyed) to a random hand position, public like a search
 // (the opponent sees the card, only the owner keeps the hand index). Allowed in on_choice of a cast,
-// destroyed, graveyard, summoned or per_turn decision, and in a continuous spell's on_ally_destroyed.
-// ctx.grave_cards{kind = "monster"|"spell"|"trap"|"card"} filters the graveyard by kind beside at most
-// one of name, contains or faction; no kind still lists monsters only, and an unknown or non-string kind
-// is a script error. ctx.grave_to_deck is also allowed in on_choice of a cast decision. In on_ally_destroyed
+// destroyed, graveyard, summoned or per_turn decision, in an instant's on_cast, and in a continuous
+// spell's on_ally_destroyed. ctx.grave_cards{kind = "monster"|"spell"|"trap"|"card"} filters the
+// graveyard by kind beside at most one of name, contains or faction (the filter applies to cards of
+// that kind, spells and traps included); no kind still lists monsters only, and an unknown or
+// non-string kind is a script error. Each grave_cards entry carries count, the copies of that id. ctx.grave_to_deck is also allowed in on_choice of a cast decision. In on_ally_destroyed
 // ctx.event.destroyed.owner (0 or 1) is the player whose unit was destroyed.
 // Lua API v71 (EFX-093): v70 plus ctx.sacrifice(slot) in on_choice of a cast (every own unit, as an
 // environment's decision: a cast has no source unit) and ctx.has_card(zone, id) in can_cast (the
@@ -658,13 +659,21 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		if filters > 0 {
 			match = filterArg(L, "grave_cards", t)
 		}
+		// One entry per distinct id, oldest first; count (v72) is the copies of that id listed.
 		out := L.NewTable()
+		byID := map[string]*lua.LTable{}
 		for _, c := range api.GraveCards(kind, match) {
+			if card, seen := byID[c.ID]; seen {
+				card.RawSetString("count", card.RawGetString("count").(lua.LNumber)+1)
+				continue
+			}
 			card := L.NewTable()
 			card.RawSetString("id", lua.LString(c.ID))
 			card.RawSetString("name", lua.LString(c.Name))
 			card.RawSetString("no_special_summon", lua.LBool(c.NoSpecialSummon))
 			card.RawSetString("summon_by_tag", lua.LString(c.SummonByTag))
+			card.RawSetString("count", lua.LNumber(1))
+			byID[c.ID] = card
 			out.Append(card)
 		}
 		L.Push(out)
@@ -1242,11 +1251,12 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}))
 	// mill(id) (monster, cast only) / search(id) (any non-token card; on_choice of cast, destroyed,
 	// graveyard, summoned or per_turn since v51): deck to graveyard / deck to hand.
-	// inAllyDestroyed (v72, grave_to_hand only) also allows on_ally_destroyed, which is not a choice hook.
-	deckMove := func(name string, allowed bool, inAllyDestroyed bool, where string, move func(string) error) *lua.LFunction {
+	// graveToHand (v72, grave_to_hand only) also allows on_ally_destroyed, which is not a choice hook,
+	// and an instant's on_cast.
+	deckMove := func(name string, allowed bool, graveToHand bool, where string, move func(string) error) *lua.LFunction {
 		return L.NewFunction(func(L *lua.LState) int {
 			argCount(L, name+"(id)", 1)
-			if (hook != hookChoice || !allowed) && !(inAllyDestroyed && trigger == cards.TriggerAllyDestroyed) {
+			if (hook != hookChoice || !allowed) && !(graveToHand && (trigger == cards.TriggerAllyDestroyed || hook == hookCast)) {
 				L.RaiseError("%s is only allowed in %s of %s, not in %s", name, hookChoice, where, shown)
 			}
 			id, ok := L.Get(1).(lua.LString)
@@ -1264,8 +1274,8 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	ctx.RawSetString("search", deckMove("search", searchAllowed, false, "a cast, destroyed, graveyard, summoned or per_turn decision", api.Search))
 	// grave_to_deck(id) (v53, EFX-066): an own graveyard monster shuffled into the deck; per_turn, and cast since v72.
 	ctx.RawSetString("grave_to_deck", deckMove("grave_to_deck", trigger == cards.TriggerPerTurn || trigger == cards.TriggerCast, false, "a per_turn or cast decision", api.GraveToDeck))
-	// grave_to_hand(id) (v72, EFX-092): an own graveyard card to the hand; on_choice of the search triggers, or on_ally_destroyed.
-	ctx.RawSetString("grave_to_hand", deckMove("grave_to_hand", searchAllowed, true, "a cast, destroyed, graveyard, summoned or per_turn decision, or in on_ally_destroyed", api.GraveToHand))
+	// grave_to_hand(id) (v72, EFX-092): an own graveyard card to the hand; on_choice of the search triggers, on_cast or on_ally_destroyed.
+	ctx.RawSetString("grave_to_hand", deckMove("grave_to_hand", searchAllowed, true, "a cast, destroyed, graveyard, summoned or per_turn decision, or in on_cast or on_ally_destroyed", api.GraveToHand))
 	// create_card(id) (v46, EFX-065): a Created copy of a pool card into the owner's hand, where draw is allowed.
 	ctx.RawSetString("create_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "create_card(id)", 1)
