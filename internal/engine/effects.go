@@ -380,8 +380,8 @@ type EffectAPI interface {
 	// when it changes. Only in a zone's per_turn activation or its choice; anything else is an error.
 	SetZoneCounter(kind string, n int) error
 	// Retire sends the zone's own continuous spell to its owner's graveyard, with a public retire
-	// event and no destroy event (EFX-069). Only in its ally_destroyed hook while the spell is still
-	// in its zone; an error anywhere else, a second time or after game over.
+	// event and no destroy event (EFX-069). Only in its ally_destroyed or (EFX-094) turn_start hook
+	// while the spell is still in its zone; an error anywhere else, a second time or after game over.
 	Retire() error
 	// AddSpellCounter adds one counter of kind to the owner's own continuous spell named name (exact
 	// English name; the lowest zone when several), up to its max. Only in a field monster's per_turn

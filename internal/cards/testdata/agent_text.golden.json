@@ -498,11 +498,15 @@
       "name": "Eighty-One Tribulations",
       "effects": [
         {
+          "trigger": "turn_start",
+          "text": "+1 Tribulation."
+        },
+        {
           "trigger": "ally_destroyed",
-          "text": "if it is a Journey West monster: +1 Tribulation. At 9 Tribulation: draw 3 cards, then this card goes to the graveyard."
+          "text": "if it is a Journey West monster: +1 Tribulation."
         }
       ],
-      "text": "Never expires."
+      "text": "Never expires. At 3 and at 6 Tribulation: draw 1 card. At 9 Tribulation: draw 2 cards, then this card goes to the graveyard."
     },
     {
       "id": "elf_archer",

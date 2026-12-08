@@ -150,12 +150,13 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   your field counts for you, not for its owner. Hiến tế, Thu hồi, Mực nước recalls, Bất tử saves and wards never count.
   Tokens count with no faction; a merged unit counts once.
 - **Order**: after the destroyed card's Bị phá / Xuống mộ (and its material's), as a trigger link of its own.
-- **Retire**: `ctx.retire()` sends the spell to the graveyard with the event `retire`, not a destroy (owner decision):
+- **Retire**: `ctx.retire()` (in `on_ally_destroyed`, and since v73 `EFX-094` in a zone's `on_turn_start`) sends the spell to the graveyard with the event `retire`, not a destroy (owner decision):
   no `destroy` event, nothing that answers a destroy. UI log "<lá> của <ai> vào mộ"; the card flies from its zone to the
   graveyard.
 - **Counter** `tribulation` = "Nạn" / Tribulation (zone kind, max 9).
 - **Eighty-One Tribulations** / 81 Kiếp Nạn (`eighty_one_tribulations`, MYT 69, epic continuous spell, Phe Tây Du, never
-  expires): each own Tây Du monster destroyed adds 1 Nạn; at 9 its owner draws 3, then it retires.
+  expires; reworked `CRD-039`): +1 Nạn at its owner's Đầu lượt and +1 for each own Tây Du monster destroyed; at 3 and at 6
+  its owner draws 1, at 9 draws 2, then it retires.
 ## Bất tử and Thu hồi
 
 `EFX-012`, `EFX-014`.

@@ -1,4 +1,4 @@
-# Card effect Lua API (v72)
+# Card effect Lua API (v73)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -341,7 +341,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 - `ctx.event.destroyed = {slot, id, name, faction, owner}` (`faction` `""` for a token or a created card; `owner` 0/1, v72 `EFX-092`, the player whose unit was destroyed).
 - Powers: `on_turn_end`'s on the zone (`draw`, `summon_token`, `add_counter` on the zone, `heal`, `damage` up to 99,
   getters); no `offer`.
-- `ctx.retire()` (no argument; only here, a script error elsewhere or a second time): the spell leaves its zone for its
+- `ctx.retire()` (no argument; only here and, since v73 `EFX-094`, in a continuous spell's zone `on_turn_start`; a script error elsewhere or a second time): the spell leaves its zone for its
   owner's graveyard (`toGraveyard`) with the public event `retire` {player, card, zone}; **no `destroy` event**.
 - Engine side: optional `engine.AllyDestroyedEffects{OnAllyDestroyed(api, owner, card, zone, destroyed AttackSide)}`,
   `EffectAPI.Retire()`.
